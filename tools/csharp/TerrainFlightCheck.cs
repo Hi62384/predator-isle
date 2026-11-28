@@ -160,7 +160,7 @@ public partial class TerrainFlightCheck : Node
                     var progress=terrain.get_ring_progress();
                     GD.Print($"Frame pacing startup: {(now-start)/1000.0:F1}s active={progress.GetValueOrDefault("active")} ready={progress.GetValueOrDefault("ready")}/{progress.GetValueOrDefault("requested")} workers={progress.GetValueOrDefault("workers")} jobs={progress.GetValueOrDefault("job_stages")} cave={terrain._cave_streamer?.debug_text()} error={terrain.last_error}");
                 }
-                if (now-start>90000){GD.PushError("Terrain did not finish test setup: "+terrain.last_error);SetProcess(false);GetTree().Quit(1);}
+                if (now-start>(framePacing?180000UL:90000UL)){GD.PushError("Terrain did not finish test setup: "+terrain.last_error);SetProcess(false);GetTree().Quit(1);}
                 return;
             }
             if(framePacing)
