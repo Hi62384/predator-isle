@@ -25,6 +25,12 @@ internal static class TerrainFramePacingChecks
         settings.adaptive_budgets=false;
         budget.Observe(.2,100,settings);
         require(budget.WorkerAllowance==4&&budget.UploadMilliseconds==1.5,"Explicit fixed budget was overridden");
+        settings.adaptive_budgets=true;
+        var startup=new TerrainRingBudget(settings,4);
+        for(int i=0;i<120;i++)startup.Observe(1.0/20,6,settings,true);
+        require(startup.WorkerAllowance==2,"Initial coverage was starved by slow rendering despite spare worker cores");
+        for(int i=0;i<120;i++)startup.Observe(1.0/20,6,settings);
+        require(startup.WorkerAllowance==1,"Startup floor did not release after coverage");
         var gate=new TerrainFrameGate();
         require(gate.TryAcquire(1)&&!gate.TryAcquire(1)&&gate.TryAcquire(2),
             "Independent numerical GPU services exceeded one operation in a frame");

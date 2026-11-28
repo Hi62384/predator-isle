@@ -29,7 +29,8 @@ void shade_coast(vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 colo
   vec4 s=mountain_average(id);vec3 g=vec3(0);
   float detail=1.0-smoothstep(id<3?700.0:100.0,id<3?4000.0:600.0,view_distance);
   if(detail>.003){vec4 base;mountain_sample(id,metres,dx,dy,projection,n,fine,base,g,material_origin);s=mix(s,base,detail);g*=detail;}
-  if(id<3){vec4 macro;vec3 ignored;mountain_sample(id,metres*18.0,dx,dy,projection,n,0.0,macro,ignored,material_origin);s=mix(s,macro,coast_macro_strength*(1.0-smoothstep(6000.0,18000.0,view_distance)));}
+  float macro_weight=coast_macro_strength*(1.0-smoothstep(6000.0,18000.0,view_distance));
+  if(id<3&&(!terrain_material_sample_pruning||macro_weight!=0.0)){vec4 macro;vec3 ignored;mountain_sample(id,metres*18.0,dx,dy,projection,n,0.0,macro,ignored,material_origin);s=mix(s,macro,macro_weight);}
   s.rgb*=coast_gain*mix(1.0,.48,dark)*(1.0-wet*.28);
   float salt=(1.0-splash)*exp(-max(relative,0.0)/35.0)*exposure*coast_salt;
   s.rgb=mix(s.rgb,s.rgb*1.12,salt);

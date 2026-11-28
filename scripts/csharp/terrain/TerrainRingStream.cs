@@ -434,7 +434,7 @@ public sealed class TerrainRingStream : IDisposable
             startedJobs++;
             TerrainMeshBuilder builder;try{builder=idle.Count>0?idle.Dequeue().Builder:createBuilder();}catch(Exception error){LastError=error.ToString();pending.Insert(0,key);return;}
             var cancellation=new CancellationTokenSource();var token=cancellation.Token;
-            var progress=new BuildProgress();TerrainSharedSamples? samples=ShareSamples?sharedSamples:null;ulong started=Time.GetTicksUsec();var sameTile=key.Patch.Key.Z>0
+            var progress=new BuildProgress();TerrainSharedSamples? samples=ShareSamples&&key.Patch.Key.Z<=1?sharedSamples:null;ulong started=Time.GetTicksUsec();var sameTile=key.Patch.Key.Z>0
                 ? cache.FirstOrDefault(pair=>SameLattice(pair.Key,key)).Value?.Data : null;
             // Committed products are already resident even if their LRU entry
             // was evicted. Every ring uses the same vertex lattice for all
@@ -452,6 +452,8 @@ public sealed class TerrainRingStream : IDisposable
                     long evaluations=builder._native_height.CanonicalEvaluations,hits=builder._native_grass.GpuSampleHits;
                     using var attempt=gpuPreparation?.Begin(builder,key.Patch,key.Resolution,key.SourceRevision);
                     TerrainBiomeNoiseCache? biomeNoise=null;
+                    try
+                    {
                     if(gpuPreparation is not null&&attempt is {UseGpu:true})
                     {
                         Volatile.Write(ref progress.Stage,"GPU heightmap");ulong gpuStart=Time.GetTicksUsec();
@@ -459,7 +461,10 @@ public sealed class TerrainRingStream : IDisposable
                         biomeNoise=await gpuPreparation.PrepareBiomeNoiseAsync(builder,key.Patch,key.Resolution,token).ConfigureAwait(false);
                         progress.GpuPreparationMilliseconds=(Time.GetTicksUsec()-gpuStart)/1000.0;
                         progress.GpuSamples=result.Samples;progress.GpuRejected=result.Rejected;progress.GpuMaximumHeightError=result.MaximumHeightError;
-                        if(result.Samples>0||biomeNoise is {Count:>0})geometry.InvalidateHeightFilter(builder);
+                        if(result.Samples>0||biomeNoise is {Count:>0})
+                        {builder._native_height.ClearSampleCaches();geometry.InvalidateHeightFilter(builder);}
+                        // Never populate the shared exact CPU cache with GPU approximations.
+                        samples=null;
                     }
                     token.ThrowIfCancellationRequested();
                     // Allocation measurement begins after the await, on the same thread
@@ -473,6 +478,18 @@ public sealed class TerrainRingStream : IDisposable
                     }
                     progress.CanonicalEvaluations=builder._native_height.CanonicalEvaluations-evaluations;
                     progress.GpuSampleHits=builder._native_grass.GpuSampleHits-hits;progress.Finish();attempt?.Complete();return data;
+                    }
+                    finally
+                    {
+                        if(attempt is {UseGpu:true})
+                        {
+                            // Purge derived heights too: the next job may use
+                            // the authoritative CPU path or shared CPU cache.
+                            builder._native_grass.DiscardGpuSamples();
+                            builder._native_height.ClearSampleCaches();
+                            geometry.InvalidateHeightFilter(builder);
+                        }
+                    }
                 },token);
                 jobs[key]=new Job(key,builder,cancellation,task,started,progress);
             }

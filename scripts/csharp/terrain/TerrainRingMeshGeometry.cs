@@ -93,7 +93,7 @@ public sealed class TerrainRingMeshGeometry
             var detail=structuresBuilder.RefinementRegions.ToList();if(features.TryGetValue("waterfalls",out var falls))foreach(var value in falls.AsGodotArray()){var fall=value.AsGodotDictionary();if(fall.TryGetValue("position",out var p))detail.Add(new Rect2(p.AsVector2()-Vector2.One*160,Vector2.One*320));}
             if(GenerateShapeRefinement)detail.AddRange(ShapeRefinement(builder,data,cancelled));
             stage?.Invoke("collision");var ground=sameTile is not null && sameTile.AuthoritativeGround.Count>0
-                ? RemaskGround(sameTile.AuthoritativeGround,patch) : BuildAuthoritativeGround(builder,patch,cancelled,shared);
+                ? RemaskGround(sameTile.AuthoritativeGround,patch) : BuildAuthoritativeGround(builder,patch,cancelled,shared,data);
             using var collision=new TerrainCollision();var collisionData=collision.prepare_irregular(ground,ground.Count>0,structures,features,true);
             long bytes=TerrainPayloadMemory.Estimate(structures)+TerrainPayloadMemory.Estimate(features)+TerrainPayloadMemory.Estimate(flow)+detail.Count*16L+TerrainPayloadMemory.Estimate(ground)+TerrainPayloadMemory.Estimate(collisionData);return data with{Structures=structures,Features=features,StructureFlow=flow,AuthoritativeGround=ground,Collision=collisionData,AdditionalBytes=bytes,WaterEnabled=builder.RingWaterEnabled,BeachesEnabled=builder.RingBeachesEnabled,WaterLevel=builder.water_level,RefinementRegions=detail.ToArray()};
         }
@@ -105,10 +105,20 @@ public sealed class TerrainRingMeshGeometry
         arrays[(int)Mesh.ArrayType.Index]=topology.Get((int)Math.Ceiling(patch.Size),true,patch.Hole).Indices.ToArray();
         return arrays;
     }
-    private A BuildAuthoritativeGround(TerrainMeshBuilder builder,TerrainRingLayout.Patch patch,Func<bool>? cancelled,TerrainSharedSamples? shared)
+    private A BuildAuthoritativeGround(TerrainMeshBuilder builder,TerrainRingLayout.Patch patch,Func<bool>? cancelled,TerrainSharedSamples? shared,Data data)
     {
         var arrays=new A();if(patch.Key.Z>1)return arrays;
-        int resolution=checked((int)Math.Ceiling(patch.Size));var grid=topology.Get(resolution,patch.Key.Z>0,patch.Hole);var axis=grid.Axis.Span;int row=axis.Length;var vertices=new Vector3[grid.VertexCount];
+        int resolution=checked((int)Math.Ceiling(patch.Size));var grid=topology.Get(resolution,patch.Key.Z>0,patch.Hole);var axis=grid.Axis.Span;int row=axis.Length;
+        // Only the identical unfiltered lattice is eligible. A higher or
+        // lower visual profile still uses the fixed metre collision grid.
+        if(ReferenceEquals(grid,data.Topology)&&data.Products is not null)
+        {
+            arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex]=data.Products.Vertices;
+            arrays[(int)Mesh.ArrayType.Index]=grid.Indices.ToArray();
+            return arrays;
+        }
+        var vertices=new Vector3[grid.VertexCount];
         for(int z=0;z<row;z++)
         {
             if(cancelled?.Invoke()==true)throw new OperationCanceledException();

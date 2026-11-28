@@ -48,9 +48,27 @@ public partial class CaveSurfaceRenderer : RefCounted
     public D capture(A nodes, D columns)
     {
         var records = new A(); var sources = new D();
-        foreach (var value in nodes)
+        var candidates=new List<MeshInstance3D>();var coverage=new List<Rect2>();
+        foreach(var value in nodes)
         {
-            var node = value.As<MeshInstance3D>(); if (!touches(node, columns)) continue;
+            var node=value.As<MeshInstance3D>();if(!touches(node,columns))continue;
+            if(!node.GlobalBasis.IsEqualApprox(Basis.Identity))return Reject("Unsupported rotated/scaled terrain parent");
+            var mesh=node.Mesh;
+            var span=mesh.HasMeta("terrain_render_bounds")?mesh.GetMeta("terrain_render_bounds").AsAabb().Size.X:mesh.GetAabb().Size.X;
+            int resolution=node.GetMeta("resolution",0).AsInt32();var key=node.GetMeta("tile",Vector3I.Zero).AsVector3I();
+            bool ringGround=mesh.GetMeta("terrain_canonical_surface",false).AsBool();
+            if(resolution<1||(ringGround?span/resolution>9:key.Z!=0||span/(double)resolution>2.00001))
+                return Reject($"Portal awaits fine terrain parent at {key} ({span} m, {resolution} subdivisions)");
+            candidates.Add(node);coverage.Add(new Rect2(new Vector2(node.GlobalPosition.X,node.GlobalPosition.Z),Vector2.One*span));
+        }
+        if(candidates.Count==0)return Reject("No parent coverage for portal");
+        foreach(var key in columns.Keys)foreach(var fraction in new[]{new Vector2(.001f,.001f),new Vector2(.999f,.001f),new Vector2(.001f,.999f),new Vector2(.999f,.999f)})
+        {
+            var point=((Vector2)key.AsVector2I()+fraction)*64;
+            if(!coverage.Exists(bounds=>bounds.HasPoint(point)))return Reject("Incomplete fine parent coverage");
+        }
+        foreach (var node in candidates)
+        {
             PredatorIsle.Terrain.TerrainGpuGrids.EnsureCpuSurface(node);
             if (!node.GlobalBasis.IsEqualApprox(Basis.Identity)) return Reject("Unsupported rotated/scaled terrain parent");
             int resolution = node.GetMeta("resolution", 0).AsInt32(); var key = node.GetMeta("tile", Vector3I.Zero).AsVector3I(); float span = node.Mesh.GetAabb().Size.X;

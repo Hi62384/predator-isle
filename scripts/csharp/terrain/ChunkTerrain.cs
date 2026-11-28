@@ -272,7 +272,7 @@ public partial class ChunkTerrain : Node3D
     public override void _Process(double delta)
     {
         NumericalFrameGate?.Observe(delta);
-        ringBudget?.Observe(delta,ringLastUploadMilliseconds,ring_settings);
+        ringBudget?.Observe(delta,ringLastUploadMilliseconds,ring_settings,!authority_only&&_active_chunks.Count==0);
         _cliff_poll_time += delta;
         if (_cliff_poll_time >= .5)
         {

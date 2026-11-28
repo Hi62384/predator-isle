@@ -192,7 +192,8 @@ public partial class ChunkTerrain
         }
         var caves=CaveStreams().ToArray();bool underground=caves.Length==1&&caves[0].underground_interest(point);
         int capacity=Math.Min(worker_count,FrameWorkerLimit);
-        int reserve=underground||caves.Any(stream=>stream.PreparingEntrance)?Math.Max(1,capacity/2):caves.Length>0&&capacity>1?1:0;
+        bool caveDemand=caves.Any(stream=>stream.NeedsWorker||stream.PreparingEntrance);
+        int reserve=underground||caves.Any(stream=>stream.PreparingEntrance)?Math.Max(1,capacity/2):caveDemand&&capacity>1?1:0;
         // Alternate actual admission opportunities, not frame parity. A
         // numerical build can finish on the same parity repeatedly and starve
         // the other producer indefinitely when only one slot is available.
