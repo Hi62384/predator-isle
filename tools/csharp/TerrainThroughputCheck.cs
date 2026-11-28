@@ -13,7 +13,7 @@ public partial class TerrainThroughputCheck:Node
     private Vector3 origin;
     private ulong start,first,terrainReady,cavesReady,flightStart,settledAt,nextReport;
     private int peakWorkers,peakJobs,holes,coverageSamples;
-    private readonly List<double> frameTimes=new();
+    private readonly List<double> frameTimes=new(),streamingTimes=new();
     private double lastFlightDistance;
     private string label="candidate";
     public override void _Ready()
@@ -58,6 +58,7 @@ public partial class TerrainThroughputCheck:Node
         }
         double distance=Math.Min(420,(now-flightStart)/1000.0*35);
         frameTimes.Add(delta*1000);
+        streamingTimes.Add(terrain.LastTerrainStreamingMilliseconds);
         camera.GlobalPosition=origin+Vector3.Right*(float)distance;
         var tile=terrain.world_to_chunk(camera.GlobalPosition);
         for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++)
@@ -71,6 +72,7 @@ public partial class TerrainThroughputCheck:Node
         {if(now-settledAt>90000)Fail("Terrain failed to settle after movement");return;}
         var profile=terrain.get_ring_progress();
         var sorted=frameTimes.OrderBy(v=>v).ToArray();
+        var streaming=streamingTimes.OrderBy(v=>v).ToArray();
         var result=new D
         {
             ["label"]=label,["first_visible_ms"]=(long)(first-start),["terrain_complete_ms"]=(long)(terrainReady-start),
@@ -78,6 +80,8 @@ public partial class TerrainThroughputCheck:Node
             ["settle_after_flight_ms"]=(long)(now-settledAt),["peak_workers"]=peakWorkers,["peak_jobs"]=peakJobs,
             ["coverage_samples"]=coverageSamples,["holes"]=holes,["distance_metres"]=distance,
             ["headless_process_p95_ms"]=sorted[(int)Math.Ceiling(sorted.Length*.95)-1],
+            ["streaming_p95_ms"]=streaming[(int)Math.Ceiling(streaming.Length*.95)-1],
+            ["streaming_p99_ms"]=streaming[(int)Math.Ceiling(streaming.Length*.99)-1],
             ["canonical_evaluations"]=profile.GetValueOrDefault("canonical_evaluations"),
             ["compiled_cache_hits"]=profile.GetValueOrDefault("cave_compiled_cache_hits"),
             ["compiled_field_builds"]=profile.GetValueOrDefault("cave_compiled_field_builds")

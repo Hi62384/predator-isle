@@ -199,16 +199,20 @@ public partial class TerrainCollision : RefCounted
             var data = mesh.GetMeta("collision_data").AsGodotDictionary(); ulong nodesEnd = profiling ? Time.GetTicksUsec() : 0;
             if (enabled && !groundReady)
             {
-                var ground = data["ground_faces"].AsVector3Array(); var heights = data["heights"].AsFloat32Array();
+                var ground = data["ground_faces"].AsVector3Array();
                 if (ground.Length > 0) SetGround(terrainShape, ground);
-                else if (heights.Length > 0) SetHeightfield(terrainShape, heights, resolution, span);
+                else
+                {
+                    var heights=data["heights"].AsFloat32Array();
+                    if(heights.Length>0)SetHeightfield(terrainShape,heights,resolution,span);
+                }
                 body.SetMeta(GroundReady, true);
             }
             ulong terrainEnd = profiling ? Time.GetTicksUsec() : 0;
             var cell = StructureCell(structurePoint);
             if (!structuresReady || data.ContainsKey("structure_index") && node.GetMeta("structure_collision_cell", Vector3.Inf).AsVector3() != cell)
             {
-                set_structure_subset(node, structureShape, data, structurePoint);
+                InstallStructureSubset(node,structureShape,data,structurePoint,sameSource&&structuresReady);
                 body.SetMeta(StructuresReady, true);
             }
             ulong structuresEnd = profiling ? Time.GetTicksUsec() : 0;
@@ -275,7 +279,7 @@ public partial class TerrainCollision : RefCounted
     }
     private static void ClearStructureSelection(MeshInstance3D node)
     {
-        foreach (string name in new[] { "structure_collision_cell", "structure_collision_triangles" })
+        foreach (string name in new[] { "structure_collision_cell", "structure_collision_triangles", "structure_collision_face_count", "structure_collision_ranges" })
             if (node.HasMeta(name)) node.RemoveMeta(name);
     }
     private static void ClearShapes(StaticBody3D body)
@@ -302,10 +306,33 @@ public partial class TerrainCollision : RefCounted
         node.Position = new Vector3((float)(span * .5), 0, (float)(span * .5)); node.Scale = new Vector3((float)(span / resolution), 1, (float)(span / resolution));
     }
     public void set_structure_subset(MeshInstance3D node, CollisionShape3D shape_node, D data, Vector3 point)
+        =>InstallStructureSubset(node,shape_node,data,point,false);
+
+    private void InstallStructureSubset(MeshInstance3D node,CollisionShape3D shape,D data,Vector3 point,bool retain)
     {
-        var selected = _index.select(data["structure_faces"].AsVector3Array(), data.TryGetValue("structure_index", out var metadata) ? metadata.AsGodotDictionary() : new(), point);
-        var faces = selected["faces"].AsVector3Array(); shape_node.Shape = faces.Length == 0 ? null : Concave(faces);
-        node.SetMeta("structure_collision_cell", StructureCell(point)); node.SetMeta("structure_collision_triangles", faces.Length / 3);
+        var index=data.TryGetValue("structure_index",out var metadata)?metadata.AsGodotDictionary():new D();
+        // Only stage/refresh callers that have established identical mesh,
+        // span and resolution may reuse the validated range identity.
+        if(retain&&node.HasMeta("structure_collision_face_count")&&node.HasMeta("structure_collision_ranges"))
+        {
+            int count=node.GetMeta("structure_collision_face_count").AsInt32();
+            var next=_index.SelectRanges(count,index,point);
+            int triangles=node.GetMeta("structure_collision_triangles",0).AsInt32();
+            if(next.Ranges.AsSpan().SequenceEqual(node.GetMeta("structure_collision_ranges").AsInt32Array())&&
+                (triangles==0?shape.Shape is null:shape.Shape is ConcavePolygonShape3D))
+            {
+                node.SetMeta("structure_collision_cell",StructureCell(point));
+                return;
+            }
+        }
+        var allFaces=data["structure_faces"].AsVector3Array();
+        var selection=_index.SelectRanges(allFaces.Length,index,point);
+        var faces=StructureCollisionIndex.CopySelected(allFaces,selection.Ranges);
+        shape.Shape=faces.Length==0?null:Concave(faces);
+        node.SetMeta("structure_collision_cell",StructureCell(point));
+        node.SetMeta("structure_collision_triangles",faces.Length/3);
+        node.SetMeta("structure_collision_face_count",allFaces.Length);
+        node.SetMeta("structure_collision_ranges",selection.Ranges);
     }
     public void refresh_structure_subset(MeshInstance3D node, Vector3 point)
     {
@@ -318,7 +345,7 @@ public partial class TerrainCollision : RefCounted
         if (body.GetMeta(SourceMesh, -1L).AsInt64() != unchecked((long)node.Mesh.GetInstanceId())) return;
         var key = StructureCell(point);
         if (node.GetMeta("structure_collision_cell", Vector3.Inf).AsVector3() == key) return;
-        set_structure_subset(node, body.GetNode<CollisionShape3D>("Structures"), data, point);
+        InstallStructureSubset(node,body.GetNode<CollisionShape3D>("Structures"),data,point,true);
     }
     public void activate(MeshInstance3D node, bool enabled)
     {

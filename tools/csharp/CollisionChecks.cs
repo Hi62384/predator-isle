@@ -86,6 +86,42 @@ internal static class CollisionChecks
         }
         GD.Print($"Uncut collision faces={actualFaces.Length/3}, managed_bytes={allocated}");
         CheckRetention(owner, candidate, require);
+        CheckChangedRanges(owner,candidate,require);
+    }
+
+    private static void CheckChangedRanges(Node owner,TerrainCollision collision,Action<bool,string> require)
+    {
+        const int resolution=8;
+        var arrays=Grid(resolution,.001f);
+        var faces=new Vector3[5*StructureCollisionIndex.TrianglesPerBlock*3];
+        float[] positions={-5000,0,1500,3000,6000};
+        for(int block=0;block<positions.Length;block++)
+        for(int triangle=0;triangle<StructureCollisionIndex.TrianglesPerBlock;triangle++)
+        {
+            int i=(block*StructureCollisionIndex.TrianglesPerBlock+triangle)*3;
+            var p=new Vector3(positions[block]+triangle*.1f,0,triangle*.1f);
+            faces[i]=p;faces[i+1]=p+Vector3.Right;faces[i+2]=p+Vector3.Up;
+        }
+        var data=collision.prepare(arrays,resolution,true,new A{Surface(faces)},new D(),true);
+        using var mesh=new ArrayMesh();mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);mesh.SetMeta("collision_data",data);
+        var node=new MeshInstance3D{Mesh=mesh};owner.AddChild(node);
+        collision.stage(node,64,resolution,true,true,Vector3.Zero);
+        var details=node.GetNode<CollisionShape3D>("NearTerrainCollision/Structures");
+        using var index=new StructureCollisionIndex();
+        var metadata=data["structure_index"].AsGodotDictionary();
+        var expected=index.select(faces,metadata,Vector3.Zero)["faces"].AsVector3Array();
+        require(details.Shape is ConcavePolygonShape3D initial&&initial.GetFaces().SequenceEqual(expected),"Initial indexed subset differs");
+        var first=details.Shape;
+        var far=new Vector3(1500,0,0);
+        var next=index.select(faces,metadata,far)["faces"].AsVector3Array();
+        require(!expected.SequenceEqual(next),"Changed range fixture did not change the selected triangles");
+        collision.refresh_structure_subset(node,far);
+        require(!ReferenceEquals(first,details.Shape)&&details.Shape is ConcavePolygonShape3D updated&&updated.GetFaces().SequenceEqual(next),
+            "Changed ranges failed to replace the collision with the exact selected triangles");
+        var second=details.Shape;
+        collision.refresh_structure_subset(node,far+Vector3.Right);
+        require(ReferenceEquals(second,details.Shape),"Same-cell refresh regenerated collision");
+        collision.release(node);node.Free();
     }
 
     private static void CheckRetention(Node owner, TerrainCollision collision, Action<bool, string> require)
@@ -117,8 +153,9 @@ internal static class CollisionChecks
             "Reentering a resident chunk rebuilt retained collision or left it disabled");
 
         collision.refresh_structure_subset(node, new Vector3(300, 0, 0));
-        require(!ReferenceEquals(initialDetails, details.Shape) && ReferenceEquals(initialGround, ground.Shape) && ReferenceEquals(initialCavity, cavity.Shape),
-            "Structure interest movement rebuilt ground/cavities or failed to refresh its indexed subset");
+        require(ReferenceEquals(initialDetails,details.Shape)&&ReferenceEquals(initialGround,ground.Shape)&&ReferenceEquals(initialCavity,cavity.Shape)&&
+            node.GetMeta("structure_collision_cell").AsVector3()==Vector3.Right,
+            "Identical indexed ranges rebuilt physics or failed to update the interest cell");
         var shiftedDetails = details.Shape;
         collision.refresh_structure_subset(node, new Vector3(301, 0, 0));
         require(ReferenceEquals(shiftedDetails, details.Shape), "An unchanged structure cell regenerated collision");

@@ -70,7 +70,7 @@ public partial class ChunkTerrain
         }
         else mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,null,null,(Mesh.ArrayFormat)flags);
         if(gridData is not null){mesh.SetMeta("collision_data",gridData.Collision);mesh.SetMeta("edge_profiles",new D());}
-        else{mesh.SetMeta("collision_data",result!["collision_data"]);mesh.SetMeta("edge_profiles",result["edge_profiles"]);}
+        else{mesh.SetMeta("collision_data",result!["collision_data"]);mesh.SetMeta("edge_profiles",result!["edge_profiles"]);}
         if(gridData?.GpuPage is null&&_cave_streamer is not null&&key.Z<=1)mesh.SetMeta("terrain_cpu_arrays",arrays);
         surfaceEnd=Time.GetTicksUsec();
         var material=_tile_material(key);var bytes=gridData?.ExtensionData??result!["extension_data"].AsByteArray();
@@ -179,7 +179,14 @@ public partial class ChunkTerrain
         if(terrain_collision_enabled&&Valid(target))
         {
             foreach(string name in new[]{"extension_structures","cavity_collision"})if(node.Mesh.HasMeta(name))nearStructures|=Obj<Mesh>(node.Mesh.GetMeta(name)).GetAabb().Grow(600).HasPoint(local);
-            if(node.Mesh.HasMeta("collision_data")){var data=node.Mesh.GetMeta("collision_data").AsGodotDictionary();if(data["cavity_faces"].AsVector3Array().Length>0)nearStructures|=data["cavity_bounds"].AsAabb().Grow(600).HasPoint(local);}
+            if(!nearStructures&&node.Mesh.HasMeta("collision_data"))
+            {
+                var data=node.Mesh.GetMeta("collision_data").AsGodotDictionary();
+                // Reject distant cave bounds before decoding a potentially
+                // large packed triangle array from Godot.
+                if(data["cavity_bounds"].AsAabb().Grow(600).HasPoint(local))
+                    nearStructures=data["cavity_faces"].AsVector3Array().Length>0;
+            }
         }
         var state=new Vector2I(nearTerrain?1:0,nearStructures?1:0);
         if(force||node.GetMeta("collision_state",new Vector2I(-1,-1)).AsVector2I()!=state)
