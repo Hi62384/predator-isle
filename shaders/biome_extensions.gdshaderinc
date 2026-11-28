@@ -14,7 +14,7 @@ vec3 extension_tint(int family,int type){
  if(family==6)return type==2?vec3(.58,.47,.32):(type==4?vec3(.47,.43,.36):vec3(.46,.26,.13));
  return type==2?vec3(.14,.12,.12):(type==5?vec3(.23,.21,.19):(type==1?vec3(.44,.38,.35):vec3(.24,.12,.11)));
 }
-void shade_extension(int family,vec3 control,vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 emission,vec3 material_origin){
+void shade_extension(float view_distance,int family,vec3 control,vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 emission,vec3 material_origin){
  float region=control.x*5.0,wet=control.y,feature=control.z,slope=1.0-clamp(n.y,0.0,1.0);
  float spore_light=family==3?smoothstep(.5,.8,feature):0.0;
  if(family==3)feature=clamp(feature*2.0,0.0,1.0);

@@ -93,7 +93,7 @@ void badlands_sample(int id,float metres,vec3 dx,vec3 dy,vec3 projection,vec3 n,
  if(projection.y>.002){vec4 s;vec3 t;badlands_projected(id,vec2(p.x,-p.z*sign(n.y)),vec2(wp.x,-wp.z*sign(n.y)),vec2(dx.x,-dx.z*sign(n.y)),vec2(dy.x,-dy.z*sign(n.y)),fine,s,t);surface+=s*projection.y;gradient+=vec3(t.x,0,-t.y*sign(n.y))*projection.y;}
  if(projection.z>.002){vec4 s;vec3 t;badlands_projected(id,vec2(p.x,p.y*sign(n.z)),vec2(wp.x,wp.y*sign(n.z)),vec2(dx.x,dx.y*sign(n.z)),vec2(dy.x,dy.y*sign(n.z)),fine,s,t);surface+=s*projection.z;gradient+=vec3(t.x,t.y*sign(n.z),0)*projection.z;}
 }
-void shade_badlands(vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 materials,out vec3 masks,vec3 material_origin,float material_water){
+void shade_badlands(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 materials,out vec3 masks,vec3 material_origin,float material_water){
  float coordinate=badlands_coordinate();
  float region=badlands_control.y*15.0,phase=mod(coordinate,5.0),slope=1.0-clamp(n.y,0.0,1.0);
  float hard=badlands_hardness(phase);

@@ -82,7 +82,7 @@ void mountain_sample(int id,float metres,vec3 dx,vec3 dy,vec3 projection,vec3 n,
 }
 
 
-void shade_mountain(vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 materials,out vec3 overlays,vec3 material_origin,float material_water){
+void shade_mountain(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 materials,out vec3 overlays,vec3 material_origin,float material_water){
  float slope=1.0-clamp(n.y,0.0,1.0);
  float ridge=mountain_shape.x,valley=mountain_geology.z;
  float rock=clamp(mountain_control.x*mountain_rock_exposure*.7+smoothstep(.08,.5,slope)*.7+ridge*.15-valley*.15,0.0,1.0);

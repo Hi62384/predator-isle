@@ -15,6 +15,9 @@ public partial class CaveNetwork : RefCounted
     private readonly CaveSeepageBasins Basins = new();
     internal double OceanLevel {get;set;}=double.NegativeInfinity;
     internal int EntrancesPerRegion {get;set;}=1;
+    // Native parity fixtures can replay the pre-optimization join decisions
+    // against the current procedural generator, not the retired square graph.
+    internal bool OptimizeRouteJoins {get;set;}=true;
     public double REGION_METRES => 1536; public int MAX_REGIONS => 32;
     private Callable _height,_water;
     private Func<double,double,double>? _sampleHeight,_sampleWater;
@@ -123,15 +126,18 @@ public partial class CaveNetwork : RefCounted
     public bool supported_join(D candidate, A retained)
     {
         last_support_conflict = new D(); var points = candidate["points"].AsVector3Array();
-        var bounds=RouteBounds(points);
+        var bounds=OptimizeRouteJoins?RouteBounds(points):default;
         double candidateWidth=Number(candidate,"half_width"),candidateRoom=Number(candidate,"headroom");
         foreach (var value in retained)
         {
             var edge = value.AsGodotDictionary(); var previous = edge["points"].AsVector3Array(); double clearance = candidateWidth + Number(edge, "half_width") + 2;
             if(points.Length<2||previous.Length<2)continue;
-            var other=RouteBounds(previous);
-            if(bounds.Y+clearance<other.X || bounds.X-clearance>other.Y ||
-                bounds.W+clearance<other.Z || bounds.Z-clearance>other.W)continue;
+            if(OptimizeRouteJoins)
+            {
+                var other=RouteBounds(previous);
+                if(bounds.Y+clearance<other.X || bounds.X-clearance>other.Y ||
+                    bounds.W+clearance<other.Z || bounds.Z-clearance>other.W)continue;
+            }
             double maxSeparation=Math.Max(candidateRoom,Number(edge,"headroom"))+3;
             for (int i = 0; i < points.Length - 1; i++)
             {
@@ -212,7 +218,7 @@ public partial class CaveNetwork : RefCounted
                         for (int cornerId = 0; cornerId < 4; cornerId++) winding.Add(center + new Vector2(-450, -450).Rotated((float)(turn + clockwise * cornerId * Math.PI * .5)));
                         winding.Add(b); connection = route(previous, node, winding.ToArray());
                     }
-                    if (!verified && connection.Count > 0 && !supported_join(connection, edges)) connection = new D();
+                    if ((!verified||!OptimizeRouteJoins) && connection.Count > 0 && !supported_join(connection, edges)) connection = new D();
                 }
                 if (connection.Count == 0) break; nodes.Add(node); edges.Add(connection); layerNodes.Add(node); previous = node;
             }
@@ -307,7 +313,7 @@ public partial class CaveNetwork : RefCounted
         double reserve = Get(a, "cave_family", -1).AsInt32() == 7 || Get(b, "cave_family", -1).AsInt32() == 7 ? 2 : 0; var solved = route(from, to, new[] { p, mid, q }, false, reserve);
         bool verified=false;
         foreach (double offset in new[] { 0.0, .12, -.12, .24, -.24, .36, -.36 }) { if (solved.Count > 0 && supported_join(solved, protectedEdges)){verified=true;break;} mid = (p + q) * .5f + new Vector2(-delta.Y, delta.X) * (float)offset; solved = route(from, to, new[] { p, mid, q }, false, reserve); }
-        if (!verified && solved.Count > 0 && !supported_join(solved, protectedEdges)) return new(); if (solved.Count > 0) { solved["id"] = FormattableString.Invariant($"{first.X}:{first.Y}>{second.X}:{second.Y}"); if (geological_morphology) solved["cross_section_style"] = Get(a, "cross_section_style", 0); } return solved;
+        if ((!verified||!OptimizeRouteJoins) && solved.Count > 0 && !supported_join(solved, protectedEdges)) return new(); if (solved.Count > 0) { solved["id"] = FormattableString.Invariant($"{first.X}:{first.Y}>{second.X}:{second.Y}"); if (geological_morphology) solved["cross_section_style"] = Get(a, "cross_section_style", 0); } return solved;
     }
 }
 

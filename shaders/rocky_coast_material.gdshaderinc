@@ -7,7 +7,7 @@ uniform float coast_normal_strength=.8;
 uniform float coast_macro_strength=.5;
 uniform float coast_salt=.35;
 uniform int coast_quality=3;
-void shade_coast(vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 mix_ids,vec3 material_origin,vec4 material_coast){
+void shade_coast(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 mix_ids,vec3 material_origin,vec4 material_coast){
  float region=material_coast.xyz.y*15.0;
  float layered=clamp(1.0-smoothstep(.5,1.5,abs(region-8.0))+1.0-smoothstep(.5,1.5,abs(region)),0.0,1.0);
  float granite=1.0-smoothstep(.5,1.7,abs(region-7.0));

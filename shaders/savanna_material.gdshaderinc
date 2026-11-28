@@ -83,7 +83,7 @@ void savanna_sample(int id,float metres,vec3 dx,vec3 dy,vec3 projection,vec3 n,f
  if(projection.z>.002){vec4 s;vec3 t;savanna_projected(id,vec2(p.x,p.y*sign(n.z)),vec2(wp.x,wp.y*sign(n.z)),vec2(dx.x,dx.y*sign(n.z)),vec2(dy.x,dy.y*sign(n.z)),fine,s,t);surface+=s*projection.z;gradient+=vec3(t.x,t.y*sign(n.z),0)*projection.z;}
 }
 
-void shade_savanna(vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 materials,out vec3 masks,vec3 material_origin){
+void shade_savanna(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 materials,out vec3 masks,vec3 material_origin){
  float moisture=clamp(savanna_control.x+savanna_season*.4*(1.0-savanna_surface.x*.5),0.0,1.0);
  float drain=savanna_control.y,slope=1.0-clamp(n.y,0.0,1.0);
  float rock=clamp(savanna_geology.x*savanna_bedrock*(.65+smoothstep(.04,.42,slope)),0.0,1.0);
