@@ -75,7 +75,7 @@ public sealed class TerrainRingStream : IDisposable
     private TerrainRingMeshGeometry.Data[] committedSources=Array.Empty<TerrainRingMeshGeometry.Data>(),preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();
     private long committedSourceRevision=-1;
     private int lastLocalAttempt=-1;
-    private (long Generation,int Ready,int Published,bool AllowLocal)? lastPreparationAttempt;
+    private (long Generation,int Ready,int Published,bool AllowLocal,long EntranceVersion)? lastPreparationAttempt;
     public long LocalPublications{get;private set;}
     public bool AllowLocalPublication{get;set;}=true;
     public bool IsNearbyPublished
@@ -474,6 +474,7 @@ public sealed class TerrainRingStream : IDisposable
     }
 
     internal Func<TerrainRingLayout.Patch,bool>? EntranceSupport { get; set; }
+    internal long EntranceSupportVersion{get;set;}
     private void TryStartPreparation(int allowance)
     {
         if(preparation is not null||preparedCut is not null||requested is null||ReferenceEquals(requested,committed)||allowance<=0)return;
@@ -491,7 +492,7 @@ public sealed class TerrainRingStream : IDisposable
         // Once all requested meshes are ready, speculative workers must not delay their swap.
         if(RunningJobs>=allowance)return;
         if(local&&available<=lastLocalAttempt)return;
-        var stamp=(generation,available,publishedCount,AllowLocalPublication);
+        var stamp=(generation,available,publishedCount,AllowLocalPublication,EntranceSupportVersion);
         if(lastPreparationAttempt==stamp)return;
         lastPreparationAttempt=stamp;
         if(local)lastLocalAttempt=available;

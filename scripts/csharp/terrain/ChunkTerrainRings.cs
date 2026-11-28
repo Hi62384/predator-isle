@@ -31,6 +31,7 @@ public partial class ChunkTerrain
     private ulong ringLastPlanTime;
     private ulong ringPublicationStarted;
     private int ringCaveCursor;
+    private D? previousEntranceSupport;
     private Vector2 ringPreviousFocus;
     private bool ringHasPreviousFocus;
     private double ringPrefetchClock;
@@ -194,6 +195,9 @@ public partial class ChunkTerrain
         if(capacity==1)reserve=caves.Length>0&&Engine.GetProcessFrames()%2!=0?1:0;
         int caveJobs=caves.Sum(stream=>stream.job_count()),terrainSlots=Math.Max(0,capacity-Math.Max(caveJobs,reserve));ringStream.MaximumWorkers=capacity;ringStream.MaxStartsPerTick=ring_settings.adaptive_budgets?1:int.MaxValue;ringStream.CacheBudgetBytes=(long)ring_settings.cache_mebibytes*1024*1024;
         ringStream.FollowCamera(planar,!authority_only&&!_teleport_pending,velocity);
+        var currentEntranceSupport=_cave_streamer?._detail_columns;
+        if(!ReferenceEquals(previousEntranceSupport,currentEntranceSupport))
+        {previousEntranceSupport=currentEntranceSupport;ringStream.EntranceSupportVersion++;}
         ringStream.EntranceSupport = caves.Length==0 ? null : patch => patch.Key.Z==0 && caves.Any(stream=>stream.needs_fine_surface(patch.Key));
         ringStream.AllowLocalPublication=!_teleport_pending;ringStream.Tick(terrainSlots,()=>{var builder=new TerrainMeshBuilder{settings=_settings_snapshot.DuplicateDeep(Resource.DeepDuplicateMode.All),world_seed=world_seed,water_level=water_level,chunk_size=chunk_size};builder._configure_noise();return builder;});
         Mark("jobs");
@@ -207,10 +211,16 @@ public partial class ChunkTerrain
         bool allowPreview=!ring_settings.adaptive_budgets||previewTurn||
             (Time.GetTicksUsec()-frameStart)/1000.0<ringBudget.UploadMilliseconds;
         UpdateFlightSurface(point,allowPreview);Mark("edges");RefreshAuthorityGroundCuts();
-        ringLastStreamingMilliseconds=(Time.GetTicksUsec()-frameStart)/1000.0;
-        ringWorstStreamingMilliseconds=Math.Max(ringWorstStreamingMilliseconds,ringLastStreamingMilliseconds);
+        RecordStreamingFrame((Time.GetTicksUsec()-frameStart)/1000.0);
+    }
+    internal double LastTerrainStreamingMilliseconds=>ringLastStreamingMilliseconds;
+    internal long StreamingFrameSerial=>ringStreamingFrames;
+    private void RecordStreamingFrame(double milliseconds)
+    {
+        ringLastStreamingMilliseconds=milliseconds;
+        ringWorstStreamingMilliseconds=Math.Max(ringWorstStreamingMilliseconds,milliseconds);
         ringStreamingFrames++;
-        if(ringLastStreamingMilliseconds>4)ringOverBudgetFrames++;
+        if(milliseconds>4)ringOverBudgetFrames++;
     }
     private static D RingUploadPayload(TerrainRingMeshGeometry.Data data,A arrays,bool groundOnly=false)
     {

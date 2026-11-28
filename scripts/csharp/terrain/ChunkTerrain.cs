@@ -300,7 +300,17 @@ public partial class ChunkTerrain : Node3D
         }
         if (!authority_only && _cave_streamer is not null && _cave_streamer.underground_interest(focus))
         {
-            _cave_streamer.tick(focus, point, Math.Max(0,Math.Min(worker_count,FrameWorkerLimit)-(ringStream?.RunningJobs??0)), false);
+            ringStream?.Tick(0,()=>throw new InvalidOperationException("Surface generation is paused underground."));
+            double savedBudget=upload_budget_ms;
+            try
+            {
+                upload_budget_ms=ringBudget?.UploadMilliseconds??savedBudget;
+                ulong caveStart=Time.GetTicksUsec();
+                _cave_streamer.tick(focus,point,Math.Max(0,Math.Min(worker_count,FrameWorkerLimit)-(ringStream?.RunningJobs??0)),false);
+                ringLastUploadMilliseconds=0;
+                RecordStreamingFrame((Time.GetTicksUsec()-caveStart)/1000.0);
+            }
+            finally{upload_budget_ms=savedBudget;}
             if (_teleport_pending && _cave_streamer.position_ready(focus))
             {
                 target.GlobalPosition = focus;
@@ -350,7 +360,7 @@ public partial class ChunkTerrain : Node3D
         return _sampler._jungle_weight>w[strongest]?4:strongest;
     }
     internal string GetCaveName(Vector3 point) =>
-        _cave_streamer is not null && point.Y < get_height_at(point) ? _cave_streamer.CaveNameAt(point) : "";
+        _cave_streamer is not null && _cave_streamer.underground_interest(point) ? _cave_streamer.CaveNameAt(point) : "";
 
     public string get_location_biome(Vector3 point)
     {

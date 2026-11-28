@@ -1,0 +1,82 @@
+name: Terrain frame pacing and streaming regression
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/csharp/terrain/**'
+      - 'scripts/csharp/caves/**'
+      - 'tools/csharp/**'
+      - '.github/workflows/terrain-frame-pacing.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: terrain-pacing-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install source-independent NuGet configuration
+        run: |
+          cat > NuGet.Config <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration>
+            <packageSources>
+              <clear />
+              <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+            </packageSources>
+          </configuration>
+          XML
+      - name: Install Godot 4.6.1 .NET for Linux
+        run: |
+          mkdir -p .tools/godot-ci
+          if ! find .tools/godot-ci -type f -name 'Godot_v4.6.1-stable_mono_linux.x86_64' -print -quit | grep -q .; then
+            curl --fail --location --retry 3 --retry-delay 2 \
+              'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' \
+              --output "$RUNNER_TEMP/godot.zip"
+            unzip -q "$RUNNER_TEMP/godot.zip" -d .tools/godot-ci
+          fi
+          ENGINE="$(find .tools/godot-ci -type f -name 'Godot_v4.6.1-stable_mono_linux.x86_64' -print -quit)"
+          test -n "$ENGINE"
+          chmod +x "$ENGINE"
+          echo "GODOT_BIN=$GITHUB_WORKSPACE/$ENGINE" >> "$GITHUB_ENV"
+      - name: Restore and compile the runtime
+        run: |
+          dotnet restore PredatorIsle.csproj --nologo
+          dotnet build PredatorIsle.csproj --no-restore --configuration Debug --nologo -warnaserror
+          dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --configuration Debug --nologo -warnaserror
+      - name: Import Godot resources
+        timeout-minutes: 8
+        run: |
+          "$GODOT_BIN" --headless --editor --path . --import --quit
+      - name: Verify native worker limits, terrain and collision
+        timeout-minutes: 6
+        run: dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- gpu-pipeline rings collision discovery
+      - name: Verify renderer queues and sample parity
+        timeout-minutes: 6
+        run: |
+          if ! command -v xvfb-run >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y xvfb libgl1-mesa-dri
+          fi
+          LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 PREDATOR_ISLE_TEST_DUMMY_AUDIO=1 xvfb-run -a dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- gpu-queues gpu-sampler
+      - name: Sample real terrain scene frame times during stationary view and flight
+        timeout-minutes: 4
+        run: |
+          LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a "$GODOT_BIN" --path . --audio-driver Dummy --resolution 640x360 --windowed --log-file data/frame-pacing-flight.log res://tools/csharp/terrain_flight_check.tscn -- frame-pacing warm audit-ground
+      - name: Save diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: terrain-frame-pacing
+          if-no-files-found: ignore
+          path: |
+            data/csharp_check_*_latest.json
+            data/frame-pacing-flight.log
+            .godot/csharp_checks/**/*.log

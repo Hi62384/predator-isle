@@ -815,6 +815,7 @@ public partial class CaveStreamer : Node3D
             var remaining=_surface_staging["remaining"].AsGodotArray();
             if(remaining.Count>0)
             {
+                if(host!.Get("upload_budget_ms").AsDouble()<=0)return;
                 var data=remaining[0].AsGodotDictionary();remaining.RemoveAt(0);var interior=material_for(data["key"].AsVector3I(),Get(data,"biome_ids",new A()).AsGodotArray());
                 if(interior==null){clear_surface_staging();surface_status="Cave biome material rejected";return;}
                 int style=interior.GetMeta("cave_style",0).AsInt32();var built=_renderer.node(data,snapshot["sources"].AsGodotDictionary(),interior,style,HostFlag("terrain_shadows"),Flag("specialize_insect_palette"));

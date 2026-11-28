@@ -143,7 +143,8 @@ public partial class TerrainCollision : RefCounted
             body = new StaticBody3D { Name = "NearTerrainCollision" }; node.AddChild(body);
             foreach (string name in new[] { "Heightfield", "Structures", "Cavities" }) body.AddChild(new CollisionShape3D { Name = name });
         }
-        body.CollisionLayer = 0; body.CollisionMask = 0;
+        if(body.CollisionLayer!=0)body.CollisionLayer=0;
+        if(body.CollisionMask!=0)body.CollisionMask=0;
         var terrainShape = body.GetNode<CollisionShape3D>("Heightfield"); var structureShape = body.GetNode<CollisionShape3D>("Structures"); var cavityShape = body.GetNode<CollisionShape3D>("Cavities");
         var mesh = node.Mesh;
         long identity = unchecked((long)(mesh?.GetInstanceId() ?? 0));
@@ -159,7 +160,9 @@ public partial class TerrainCollision : RefCounted
             ClearStructureSelection(node);
         }
         bool detailsEnabled = enabled || structure_enabled;
-        terrainShape.Disabled = !enabled; structureShape.Disabled = cavityShape.Disabled = !detailsEnabled;
+        if(terrainShape.Disabled==enabled)terrainShape.Disabled=!enabled;
+        if(structureShape.Disabled==detailsEnabled)structureShape.Disabled=!detailsEnabled;
+        if(cavityShape.Disabled==detailsEnabled)cavityShape.Disabled=!detailsEnabled;
         if (mesh is null || !detailsEnabled) return;
         bool groundReady = body.GetMeta(GroundReady, false).AsBool();
         bool structuresReady = body.GetMeta(StructuresReady, false).AsBool();
@@ -292,7 +295,7 @@ public partial class TerrainCollision : RefCounted
     }
     public void activate(MeshInstance3D node, bool enabled)
     {
-        var body = node.GetNodeOrNull<StaticBody3D>("NearTerrainCollision"); if (body != null) body.CollisionLayer = enabled ? 1u : 0u;
+        var body = node.GetNodeOrNull<StaticBody3D>("NearTerrainCollision"); uint layer=enabled?1u:0u;if(body!=null&&body.CollisionLayer!=layer)body.CollisionLayer=layer;
     }
     public void release(MeshInstance3D node)
     {
