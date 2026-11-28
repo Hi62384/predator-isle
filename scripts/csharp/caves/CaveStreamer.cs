@@ -721,8 +721,7 @@ public partial class CaveStreamer : Node3D
         }
         initialUpload=new EntranceUpload(columns,sourceColumns,sources,cells,point,append);
         if(OS.GetCmdlineUserArgs().Contains("trace"))GD.Print($"Queued entrance {point} at camera {_surface_interest}, cells={cells.Count}");
-        // Even startup geometry is uploaded incrementally. A large portal
-        // must never monopolize a frame before the first terrain publication.
+        if(terrain._active_chunks.Count==0)UploadInitialEntrance(useFrameBudget:false);
     }
 
     private sealed record EntranceUpload(D Columns,D NewColumns,D Sources,A Cells,Vector3 Mouth,bool Append)
@@ -757,7 +756,7 @@ public partial class CaveStreamer : Node3D
                 AddChild(node);
                 upload.Nodes.Add(node);
             }
-            if(useFrameBudget && Time.GetTicksUsec()-began>=Math.Max(.25,host!.Get("upload_budget_ms").AsDouble())*1000)return;
+            if(useFrameBudget && Time.GetTicksUsec()-began>=Math.Max(2.0,host!.Get("upload_budget_ms").AsDouble())*1000)return;
         }
 
         var patches=new A(upload.Nodes);

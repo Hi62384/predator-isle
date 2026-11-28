@@ -306,7 +306,7 @@ public partial class ChunkTerrain : Node3D
             {
                 upload_budget_ms=ringBudget?.UploadMilliseconds??savedBudget;
                 ulong caveStart=Time.GetTicksUsec();
-                _cave_streamer.tick(focus,point,Math.Max(0,Math.Min(worker_count,FrameWorkerLimit)-(ringStream?.RunningJobs??0)),false);
+                _cave_streamer.tick(focus,point,worker_count,false);
                 ringLastUploadMilliseconds=0;
                 RecordStreamingFrame((Time.GetTicksUsec()-caveStart)/1000.0);
             }

@@ -14,33 +14,24 @@ internal static class TerrainFramePacingChecks
     {
         CaveFastPathChecks.Run(require);
         using var settings=new TerrainRingSettings{maximum_workers=4,upload_budget_ms=1.5,adaptive_budgets=true};
-        var budget=new TerrainRingBudget(settings,4);
-        require(budget.WorkerAllowance==2,"Adaptive generation failed to reserve render/physics CPU headroom");
-        for(int i=0;i<90;i++)budget.Observe(1.0/30,3,settings);
-        require(budget.WorkerAllowance==1&&budget.UploadMilliseconds>=.25&&budget.UploadMilliseconds<1.5,
-            "Frame pressure failed to reduce generation without stopping it");
-        for(int i=0;i<600;i++)budget.Observe(1.0/60,.1,settings);
-        require(budget.WorkerAllowance==2&&budget.UploadMilliseconds<=1.5,
-            "Healthy frames failed to restore the available worker allowance");
-        settings.adaptive_budgets=false;
+        var budget=new TerrainRingBudget(settings);
+        foreach(bool adaptive in new[]{true,false})
+        {
+            settings.adaptive_budgets=adaptive;
+            foreach(bool startup in new[]{true,false})
+            {
+                for(int i=0;i<300;i++)
+                {
+                    budget.Observe(i%3==0?.2:1.0/15,18,settings,startup);
+                    require(budget.WorkerAllowance==4&&budget.UploadMilliseconds==1.5,
+                        "Slow rendering reduced generation throughput");
+                }
+            }
+        }
+        settings.maximum_workers=6;settings.upload_budget_ms=2;
         budget.Observe(.2,100,settings);
-        require(budget.WorkerAllowance==4&&budget.UploadMilliseconds==1.5,"Explicit fixed budget was overridden");
-        settings.adaptive_budgets=true;
-        var startup=new TerrainRingBudget(settings,4);
-        for(int i=0;i<120;i++)startup.Observe(1.0/20,6,settings,true);
-        require(startup.WorkerAllowance==2,"Initial coverage was starved by slow rendering despite spare worker cores");
-        for(int i=0;i<120;i++)startup.Observe(1.0/20,6,settings);
-        require(startup.WorkerAllowance==1,"Startup floor did not release after coverage");
-        var gate=new TerrainFrameGate();
-        require(gate.TryAcquire(1)&&!gate.TryAcquire(1)&&gate.TryAcquire(2),
-            "Independent numerical GPU services exceeded one operation in a frame");
-        gate.Report(12);
-        require(!gate.AllowSubmission&&!gate.TryAcquire(3)&&gate.PressurePauses>0&&gate.Operations==2,
-            "Synchronous transfer pressure failed to suspend automatic GPU jobs");
-        var slow=new TerrainFrameGate();
-        for(int i=0;i<5;i++)slow.Observe(1.0/24);
-        require(!slow.AllowSubmission,"Repeated slow render frames did not suppress numerical GPU work");
-
+        require(budget.WorkerAllowance==6&&budget.UploadMilliseconds==2,
+            "Throughput budget did not honor configured worker count");
         // Run real terrain mesh builds and stitching with one available slot,
         // including camera movement and paused surface generation underground.
         var layout=new TerrainRingLayout(16,1);

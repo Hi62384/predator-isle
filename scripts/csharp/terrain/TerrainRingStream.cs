@@ -267,6 +267,7 @@ public sealed class TerrainRingStream : IDisposable
     }
     public bool PublicationInProgress => preparation is not null || preparedCut is not null;
     public int RunningJobs=>jobs.Count+(preparation is not null?1:0);
+    internal int NumericalJobs=>ConcurrentPublication?jobs.Count:RunningJobs;
     public int PendingPatches=>pending.Count(key=>wanted.Contains(key));
     internal bool NeedsWorker=>requested is not null&&
         (!IsCoverageComplete||pending.Count>0||flightQueue.Any(key=>!FlightFinished(key)&&!jobs.ContainsKey(key)));
@@ -276,6 +277,7 @@ public sealed class TerrainRingStream : IDisposable
     public long Generation=>generation;
     internal long FlightProductRevision{get;private set;}
     internal int MaxStartsPerTick{get;set;}=int.MaxValue;
+    internal bool ConcurrentPublication{get;set;}
     public TerrainRingLayout.Plan? Requested=>requested;
     public TerrainRingLayout.Plan? Committed=>committed;
     public bool IsCoverageComplete=>requested is not null&&ReferenceEquals(requested,committed);
@@ -429,7 +431,7 @@ public sealed class TerrainRingStream : IDisposable
         // Near terrain changes priority, not concurrency. Stitching owns a
         // worker slot too; there is no special path around the shared limit.
         int startedJobs=0;
-        while(RunningJobs<allowance && startedJobs<MaxStartsPerTick && NextBuild(out var key))
+        while((ConcurrentPublication?jobs.Count:RunningJobs)<allowance && startedJobs<MaxStartsPerTick && NextBuild(out var key))
         {
             startedJobs++;
             TerrainMeshBuilder builder;try{builder=idle.Count>0?idle.Dequeue().Builder:createBuilder();}catch(Exception error){LastError=error.ToString();pending.Insert(0,key);return;}
@@ -515,7 +517,7 @@ public sealed class TerrainRingStream : IDisposable
         // Let a ready nearby grid reach publication even when distant jobs occupy
         // the worker slots. Other stitching stays within the normal budget.
         // Once all requested meshes are ready, speculative workers must not delay their swap.
-        if(RunningJobs>=allowance)return;
+        if(RunningJobs>=allowance&&(!ConcurrentPublication||!complete&&!local&&!startup))return;
         if(local&&available<=lastLocalAttempt)return;
         var stamp=(generation,available,publishedCount,AllowLocalPublication,EntranceSupportVersion);
         if(lastPreparationAttempt==stamp)return;
