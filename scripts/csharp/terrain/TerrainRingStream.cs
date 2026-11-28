@@ -184,7 +184,7 @@ public sealed class TerrainRingStream : IDisposable
     }
     private static bool SameLattice(Key a,Key b)=>a.Patch.Key==b.Patch.Key && a.Patch.Size==b.Patch.Size &&
         a.Resolution==b.Resolution && a.SourceRevision==b.SourceRevision;
-    private bool ReusableJob(Key key)=>key.Patch.Key.Z is 1 or 2 && wanted.Any(candidate=>SameLattice(candidate,key));
+    private bool ReusableJob(Key key)=>key.Patch.Key.Z>0 && wanted.Any(candidate=>SameLattice(candidate,key));
     private bool FlightFinished(Key key)=>flightReady.ContainsKey(key)||ready.ContainsKey(key)||cache.ContainsKey(key);
     private int nextPriorityLevel;
     private bool NextBuild(out Key key)
@@ -256,14 +256,14 @@ public sealed class TerrainRingStream : IDisposable
             }
             int index = pending.FindIndex(candidate => candidate.Patch.Key.Z == level &&
                 wanted.Contains(candidate) && !ready.ContainsKey(candidate) && !jobs.ContainsKey(candidate) &&
-                !(level is 1 or 2 && jobs.Keys.Any(job => SameLattice(job, candidate))));
+                !(level>0 && jobs.Keys.Any(job => SameLattice(job, candidate))));
             if (index < 0) continue;
             key = pending[index];
             pending.RemoveAt(index);
             return true;
         }
         return TryDequeueAvailable(pending,candidate=>(wanted.Contains(candidate)||prefetch.Contains(candidate))&&!ready.ContainsKey(candidate),
-            candidate=>jobs.ContainsKey(candidate) || (candidate.Patch.Key.Z is 1 or 2 && jobs.Keys.Any(k=>SameLattice(k,candidate))),out key);
+            candidate=>jobs.ContainsKey(candidate) || (candidate.Patch.Key.Z>0 && jobs.Keys.Any(k=>SameLattice(k,candidate))),out key);
     }
     public bool PublicationInProgress => preparation is not null || preparedCut is not null;
     public int RunningJobs=>jobs.Count+(preparation is not null?1:0);
@@ -434,8 +434,14 @@ public sealed class TerrainRingStream : IDisposable
             startedJobs++;
             TerrainMeshBuilder builder;try{builder=idle.Count>0?idle.Dequeue().Builder:createBuilder();}catch(Exception error){LastError=error.ToString();pending.Insert(0,key);return;}
             var cancellation=new CancellationTokenSource();var token=cancellation.Token;
-            var progress=new BuildProgress();TerrainSharedSamples? samples=ShareSamples?sharedSamples:null;ulong started=Time.GetTicksUsec();var sameTile=key.Patch.Key.Z is 1 or 2
+            var progress=new BuildProgress();TerrainSharedSamples? samples=ShareSamples?sharedSamples:null;ulong started=Time.GetTicksUsec();var sameTile=key.Patch.Key.Z>0
                 ? cache.FirstOrDefault(pair=>SameLattice(pair.Key,key)).Value?.Data : null;
+            // Committed products are already resident even if their LRU entry
+            // was evicted. Every ring uses the same vertex lattice for all
+            // ownership masks; changing a hole never needs new field samples.
+            if(sameTile is null&&key.Patch.Key.Z>0&&committedSourceRevision==key.SourceRevision)
+                sameTile=committedSources.FirstOrDefault(data=>data.Patch.Key==key.Patch.Key&&
+                    data.Patch.Size==key.Patch.Size&&data.Topology.Denominator==key.Resolution*3);
             bool prepareFlightWater=key.Patch.Key.Z<=2 && key.Patch.Hole.Empty;
             bool backdrop=key.Resolution!=resolution;
             var gpuPreparation=sameTile is null&&!backdrop?GpuPreparation:null;

@@ -40,6 +40,20 @@ public static class TerrainRingTransitions
         // otherwise a fine corner can see two valid but millimetres-apart owners.
         NormalizeBoundaries(plan,originals,cancelled,cache,out int stitched,out double maxAdjustment);
         double epsilon=plan.BaseSize*.0001;
+        var byLevel=plan.Patches.GroupBy(p=>p.Key.Z).OrderBy(g=>g.Key)
+            .Select(g=>(Level:g.Key,Size:g.First().Size,Uniform:g.All(p=>p.Size==g.First().Size),
+                Tiles:g.ToDictionary(p=>p.Key))).ToArray();
+        TerrainRingLayout.Patch? Owner(double x,double z)
+        {
+            foreach(var level in byLevel)
+            {
+                if(!level.Uniform)return plan.Owner(x,z);
+                double cx=Math.Floor(x/level.Size),cz=Math.Floor(z/level.Size);
+                if(cx<int.MinValue||cx>int.MaxValue||cz<int.MinValue||cz>int.MaxValue)return plan.Owner(x,z);
+                if(level.Tiles.TryGetValue(new Vector3I((int)cx,(int)cz,level.Level),out var candidate)&&candidate.Contains(x,z))return candidate;
+            }
+            return null;
+        }
         // Coarser rings are finalized first, so a corner shared by three levels has one height.
         foreach(var patch in plan.Patches.OrderByDescending(p=>p.Key.Z))
         {
@@ -79,7 +93,7 @@ public static class TerrainRingTransitions
                 // Probe the open edge, including at its endpoint. A half-open corner
                 // otherwise selects a diagonal tile, which need not be an edge neighbor.
                 double px=dx==0?Math.Clamp(x,patch.OriginX+epsilon,patch.OriginX+patch.Size-epsilon):x+dx,pz=dz==0?Math.Clamp(z,patch.OriginZ+epsilon,patch.OriginZ+patch.Size-epsilon):z+dz;
-                var owner=plan.Owner(px,pz);if(owner is null||owner.Value.Key.Z<=patch.Key.Z)return;if(owner.Value.Key.Z!=patch.Key.Z+1)throw new InvalidOperationException($"Adjacent terrain ring boundaries must differ by exactly one ternary level: {patch.Key} -> {owner.Value.Key}.");visits.Add((index,owner.Value));
+                var owner=Owner(px,pz);if(owner is null||owner.Value.Key.Z<=patch.Key.Z)return;if(owner.Value.Key.Z!=patch.Key.Z+1)throw new InvalidOperationException($"Adjacent terrain ring boundaries must differ by exactly one ternary level: {patch.Key} -> {owner.Value.Key}.");visits.Add((index,owner.Value));
             }
         }
         if(cache is not null)cache.Entries=next;return new Result(plan.Patches.Select(p=>final[p.Key]).ToArray(),stitched,maxAdjustment);

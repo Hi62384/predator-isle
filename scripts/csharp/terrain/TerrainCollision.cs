@@ -97,13 +97,40 @@ public partial class TerrainCollision : RefCounted
     public Vector3[] clipped_indexed_ground(A arrays,Vector4[] portals)=>ClipGround(arrays,portals,int.MaxValue);
     private Vector3[] ClipGround(A arrays, Vector4[] portals, int maximumIndices)
     {
-        var source = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array(); var indices = arrays[(int)Mesh.ArrayType.Index].AsInt32Array(); var faces = new List<Vector3>();
-        for (int i = 0; i < Math.Min(indices.Length, maximumIndices); i += 3)
+        var source = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var indices = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+        int count=Math.Min(indices.Length,maximumIndices);
+        // The common terrain ring has no special surface cavity. Expand the
+        // exact indexed triangles once; do not allocate a List per triangle.
+        if(portals.Length==0)
         {
-            var polygon = new List<Vector3> { source[indices[i]], source[indices[i + 1]], source[indices[i + 2]] };
+            var uncut=new Vector3[count];
+            for(int i=0;i<count;i++)uncut[i]=source[indices[i]];
+            return uncut;
+        }
+        var faces=new List<Vector3>(count);
+        // Two reusable polygon buffers also cover the uncommon clipping path.
+        var polygon=new List<Vector3>(8);var clipped=new List<Vector3>(8);
+        for(int i=0;i<count;i+=3)
+        {
+            polygon.Clear();polygon.Add(source[indices[i]]);polygon.Add(source[indices[i+1]]);polygon.Add(source[indices[i+2]]);
             foreach (var portal in portals)
             {
-                var clipped = new List<Vector3>();
+                if(polygon.Count==0)break;
+                // Every point of the radial opening lies within 1.16 * radius.
+                // All-outside polygons are unchanged by the existing clipping
+                // algorithm. A conservative rectangle rejects remote openings
+                // before any atan2/sin or iterative boundary calculation.
+                if(portal.IsFinite()&&portal.Z>0)
+                {
+                    var lo=polygon[0];var hi=lo;
+                    foreach(var vertex in polygon){lo=lo.Min(vertex);hi=hi.Max(vertex);}
+                    double slack=.01+Math.Max(Math.Abs((double)portal.X),Math.Abs((double)portal.Y))*1e-6;
+                    double reach=portal.Z*1.16+slack;
+                    if((double)lo.X>portal.X+reach||(double)hi.X<portal.X-reach||
+                        (double)lo.Z>portal.Y+reach||(double)hi.Z<portal.Y-reach)continue;
+                }
+                clipped.Clear();
                 for (int j = 0; j < polygon.Count; j++)
                 {
                     var p = polygon[j]; var q = polygon[(j + 1) % polygon.Count]; bool outsideP = portal_distance(p, portal) >= 0, outsideQ = portal_distance(q, portal) >= 0;
@@ -117,7 +144,7 @@ public partial class TerrainCollision : RefCounted
                     }
                     clipped.Add(a);
                 }
-                polygon = clipped;
+                (polygon,clipped)=(clipped,polygon);
             }
             for (int j = 1; j < polygon.Count - 1; j++) { faces.Add(polygon[0]); faces.Add(polygon[j]); faces.Add(polygon[j + 1]); }
         }
