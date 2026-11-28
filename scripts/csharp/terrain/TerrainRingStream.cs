@@ -186,6 +186,8 @@ public sealed class TerrainRingStream : IDisposable
         a.Resolution==b.Resolution && a.SourceRevision==b.SourceRevision;
     private bool ReusableJob(Key key)=>key.Patch.Key.Z>0 && wanted.Any(candidate=>SameLattice(candidate,key));
     private bool FlightFinished(Key key)=>flightReady.ContainsKey(key)||ready.ContainsKey(key)||cache.ContainsKey(key);
+    private bool LatticeJobPending(Key key)=>jobs.ContainsKey(key)||
+        (key.Patch.Key.Z>0&&jobs.Keys.Any(other=>SameLattice(other,key)));
     private int nextPriorityLevel;
     private bool NextBuild(out Key key)
     {
@@ -211,7 +213,7 @@ public sealed class TerrainRingStream : IDisposable
             // worker is free. Visibility is ordered by the publication code.
             return TryDequeueAvailable(pending,
                 candidate=>wanted.Contains(candidate)&&!ready.ContainsKey(candidate),
-                candidate=>jobs.ContainsKey(candidate),out key);
+                candidate=>LatticeJobPending(candidate),out key);
         }
         // Keep one worker on the next fine tile during fast travel; farther
         // rings can use the other workers without exhausting all near capacity.
@@ -239,7 +241,7 @@ public sealed class TerrainRingStream : IDisposable
         }
         foreach(var preview in flightQueue)
         {
-            if(preview.Resolution==resolution || FlightFinished(preview) || jobs.ContainsKey(preview))continue;
+            if(preview.Resolution==resolution || FlightFinished(preview) || LatticeJobPending(preview))continue;
             key=preview;
             return true;
         }
@@ -250,7 +252,7 @@ public sealed class TerrainRingStream : IDisposable
             nextPriorityLevel = (level + 1) % PriorityLayerCount;
             foreach (var candidate in flightQueue)
             {
-                if (candidate.Patch.Key.Z != level || FlightFinished(candidate) || jobs.ContainsKey(candidate)) continue;
+                if (candidate.Patch.Key.Z != level || FlightFinished(candidate) || LatticeJobPending(candidate)) continue;
                 key = candidate;
                 return true;
             }
@@ -267,6 +269,7 @@ public sealed class TerrainRingStream : IDisposable
     }
     public bool PublicationInProgress => preparation is not null || preparedCut is not null;
     public int RunningJobs=>jobs.Count+(preparation is not null?1:0);
+    internal int NumericalJobs=>ConcurrentPublication?jobs.Count:RunningJobs;
     public int PendingPatches=>pending.Count(key=>wanted.Contains(key));
     internal bool NeedsWorker=>requested is not null&&
         (!IsCoverageComplete||pending.Count>0||flightQueue.Any(key=>!FlightFinished(key)&&!jobs.ContainsKey(key)));
@@ -276,6 +279,7 @@ public sealed class TerrainRingStream : IDisposable
     public long Generation=>generation;
     internal long FlightProductRevision{get;private set;}
     internal int MaxStartsPerTick{get;set;}=int.MaxValue;
+    internal bool ConcurrentPublication{get;set;}
     public TerrainRingLayout.Plan? Requested=>requested;
     public TerrainRingLayout.Plan? Committed=>committed;
     public bool IsCoverageComplete=>requested is not null&&ReferenceEquals(requested,committed);
@@ -426,16 +430,18 @@ public sealed class TerrainRingStream : IDisposable
         }
         Trim();if(LastError.Length>0)return;int allowance=Math.Max(0,Math.Min(MaximumWorkers,availableSharedWorkers));
         TryStartPreparation(allowance);
-        // Near terrain changes priority, not concurrency. Stitching owns a
-        // worker slot too; there is no special path around the shared limit.
+        // Near terrain changes priority, not numerical concurrency. Live
+        // multi-worker streams can stitch on a separate publication lane.
         int startedJobs=0;
-        while(RunningJobs<allowance && startedJobs<MaxStartsPerTick && NextBuild(out var key))
+        while((ConcurrentPublication?jobs.Count:RunningJobs)<allowance && startedJobs<MaxStartsPerTick && NextBuild(out var key))
         {
             startedJobs++;
             TerrainMeshBuilder builder;try{builder=idle.Count>0?idle.Dequeue().Builder:createBuilder();}catch(Exception error){LastError=error.ToString();pending.Insert(0,key);return;}
             var cancellation=new CancellationTokenSource();var token=cancellation.Token;
             var progress=new BuildProgress();TerrainSharedSamples? samples=ShareSamples&&key.Patch.Key.Z<=1?sharedSamples:null;ulong started=Time.GetTicksUsec();var sameTile=key.Patch.Key.Z>0
-                ? cache.FirstOrDefault(pair=>SameLattice(pair.Key,key)).Value?.Data : null;
+                ? ready.FirstOrDefault(pair=>SameLattice(pair.Key,key)).Value
+                    ??flightReady.FirstOrDefault(pair=>SameLattice(pair.Key,key)).Value
+                    ??cache.FirstOrDefault(pair=>SameLattice(pair.Key,key)).Value?.Data : null;
             // Committed products are already resident even if their LRU entry
             // was evicted. Every ring uses the same vertex lattice for all
             // ownership masks; changing a hole never needs new field samples.
@@ -515,7 +521,7 @@ public sealed class TerrainRingStream : IDisposable
         // Let a ready nearby grid reach publication even when distant jobs occupy
         // the worker slots. Other stitching stays within the normal budget.
         // Once all requested meshes are ready, speculative workers must not delay their swap.
-        if(RunningJobs>=allowance)return;
+        if(RunningJobs>=allowance&&(!ConcurrentPublication||!complete&&!local&&!startup))return;
         if(local&&available<=lastLocalAttempt)return;
         var stamp=(generation,available,publishedCount,AllowLocalPublication,EntranceSupportVersion);
         if(lastPreparationAttempt==stamp)return;

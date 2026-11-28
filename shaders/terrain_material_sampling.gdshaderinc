@@ -7,4 +7,14 @@
 uniform bool terrain_material_sample_pruning=true;
 bool terrain_sample_first(float blend){return !terrain_material_sample_pruning || blend<1.0;}
 bool terrain_sample_second(float blend){return !terrain_material_sample_pruning || blend>0.0;}
+// The lower bound of the shortest projected pixel axis, not just the
+// largest derivative. Grazing-angle surfaces retain their resolved axis.
+// No new textures, CPU baking, or generation work is required.
+uniform bool terrain_footprint_lod=true;
+float terrain_min_pixel_span(vec2 dx,vec2 dy){
+ return abs(dx.x*dy.y-dx.y*dy.x)/max(sqrt(dot(dx,dx)+dot(dy,dy)),0.000001);
+}
+bool terrain_full_repeat(vec2 dx,vec2 dy){
+ return terrain_footprint_lod && terrain_min_pixel_span(dx,dy)>=1.25;
+}
 #endif

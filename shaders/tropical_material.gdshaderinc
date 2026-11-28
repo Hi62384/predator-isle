@@ -32,6 +32,10 @@ vec4 tropical_average(int id){
  return textureLod(mountain_colors,vec3(.5,.5,id==5?0.0:1.0),11.0);
 }
 void tropical_projected(int id,vec2 uv,vec2 world_uv,vec2 dx,vec2 dy,float fine,out vec4 s,out vec3 t){
+ // When both pixel axes span a complete repeat and bump detail is off,
+ // offset variants read the same fully minified material. Avoid the hash,
+ // two offset calculations and redundant anisotropic texture reads.
+ if(fine<=.001 && terrain_full_repeat(dx,dy)){s=tropical_texel(id,uv,dx,dy);t=vec3(0,0,1);return;}
  float k=field(world_uv*.09+vec2(19.3,67.1))*8.0,index=floor(k),blend=smoothstep(.1,.9,fract(k));
  // Exact endpoints omit their unused scan and offset calculation.
  vec4 first=vec4(0),second=vec4(0);

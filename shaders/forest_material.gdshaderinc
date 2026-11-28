@@ -34,6 +34,10 @@ vec2 forest_normal_texel(int id,vec2 uv,vec2 dx,vec2 dy){
  return textureGrad(jungle_normals,vec3(uv,float(forest_shared_id(id))),dx,dy).rg;
 }
 void forest_projected(int id,vec2 uv,vec2 world_uv,vec2 dx,vec2 dy,float fine,out vec4 surface,out vec3 t){
+ // When both pixel axes span a complete repeat and bump detail is off,
+ // offset variants read the same fully minified material. Avoid the hash,
+ // two offset calculations and redundant anisotropic texture reads.
+ if(fine<=.001 && terrain_full_repeat(dx,dy)){surface=forest_texel(id,uv,dx,dy);t=vec3(0,0,1);return;}
  // Texture phase uses local coordinates + wrapped chunk origin. Only the broad
  // anti-repeat selector uses world UV: no quarter-metre texel quantization at
  // multi-million-metre saved-world starts, and no chunk-local noise resets.

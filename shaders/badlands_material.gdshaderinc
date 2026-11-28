@@ -60,6 +60,10 @@ vec3 badlands_working_color(vec3 srgb){
  return mix(srgb/12.92,pow((srgb+vec3(.055))/1.055,vec3(2.4)),step(vec3(.04045),srgb));
 }
 void badlands_projected(int id,vec2 uv,vec2 world_uv,vec2 dx,vec2 dy,float fine,out vec4 s,out vec3 t){
+ // When both pixel axes span a complete repeat and bump detail is off,
+ // offset variants read the same fully minified material. Avoid the hash,
+ // two offset calculations and redundant anisotropic texture reads.
+ if(fine<=.001 && terrain_full_repeat(dx,dy)){s=badlands_texel(id,uv,dx,dy);t=vec3(0,0,1);return;}
  float k=field(world_uv*.09+vec2(19.3,67.1))*8.0,index=floor(k),blend=smoothstep(.1,.9,fract(k));
  // Exact endpoints omit their unused scan and offset calculation.
  vec4 first=vec4(0),second=vec4(0);

@@ -80,7 +80,7 @@ public partial class CaveWorkload : RefCounted
         _biomes.geometry_provider = Callable.From<D, D>(region => Features.decorate(region, configuration, _seed, Height, _magma_heat));
         network.region_finalizer = new Callable(_biomes, "decorate");
         field = new PortalCaveField { RoundEntrance = true, maximum_depth = Number("maximum_depth_metres"), minimum_roof = Number("minimum_rock_cover_metres") };
-        bundle_key = new(int.MaxValue, int.MaxValue); return true;
+        bundle_key = new(int.MaxValue, int.MaxValue); compiledBundleId=-1; return true;
     }
     public D discover(Vector2I cell)
     {
@@ -97,7 +97,7 @@ public partial class CaveWorkload : RefCounted
                 var other = new Vector2I(x,z) + offset; if (other.X > cell.X + halo || other.Y > cell.Y + halo) continue;
                 var edge = network.connection(new(x,z), other); if (edge.Count > 0) edges.Add(edge);
             }
-        var bundle = new D { ["cell"] = cell, ["regions"] = regions, ["connections"] = edges, ["entrances"] = entrances };
+        var bundle = Stamp(new D { ["cell"] = cell, ["regions"] = regions, ["connections"] = edges, ["entrances"] = entrances });
         if (Registry.Get("enabled").AsBool()) bundle["cave_biome_regions"] = Regions.combine(regions, edges, Registry.Get("fallback_biome_id").AsString());
         if (!use_bundle(bundle)) return new D { ["error"] = "Cave bundle exceeds numeric field bounds" };
         bundle["cells"] = new A(field.Get("chunks").AsGodotDictionary().Keys);
@@ -115,8 +115,8 @@ public partial class CaveWorkload : RefCounted
             var mouth = value.AsGodotDictionary();
             mouth["columns"] = exposed_columns(mouth);
         }
-        return new D { ["cell"]=cell, ["regions"]=new A{local}, ["connections"]=new A(),
-            ["entrances"]=mouths, ["local_only"]=true };
+        return Stamp(new D { ["cell"]=cell, ["regions"]=new A{local}, ["connections"]=new A(),
+            ["entrances"]=mouths, ["local_only"]=true });
     }
     internal static string StartupMapPath(Vector2I cell) => $"res://data/caves/region_{cell.X}_{cell.Y}.res";
     private string? mapSignature;
@@ -129,7 +129,7 @@ public partial class CaveWorkload : RefCounted
         if(resource == null || resource.GetMeta("signature","").AsString()!=MapSignature())return null;
         var map=GD.BytesToVar(resource.GetMeta("map").AsByteArray()).AsGodotDictionary();
         map["baked_signature"]=resource.GetMeta("signature");
-        return map;
+        return Stamp(map);
     }
     // The baked surface carries the same material channels, frontiers and collision as a streamed portal.
     internal static string EntrancePath(Vector3 mouth) => $"res://data/caves/entrance_{Mathf.RoundToInt(mouth.X)}_{Mathf.RoundToInt(mouth.Z)}.res";
@@ -223,8 +223,8 @@ public partial class CaveWorkload : RefCounted
             }
             if(cursor.Bundle is null)
             {
-                cursor.Bundle=new D{["cell"]=cell,["regions"]=cursor.Regions,
-                    ["connections"]=cursor.Edges,["entrances"]=cursor.Entrances};
+                cursor.Bundle=Stamp(new D{["cell"]=cell,["regions"]=cursor.Regions,
+                    ["connections"]=cursor.Edges,["entrances"]=cursor.Entrances});
                 if(Registry.Get("enabled").AsBool())
                     cursor.Bundle["cave_biome_regions"]=Regions.combine(cursor.Regions,
                         cursor.Edges,Registry.Get("fallback_biome_id").AsString());
@@ -254,16 +254,31 @@ public partial class CaveWorkload : RefCounted
     }
     internal bool PublishLocalEntrances;
     internal bool IndexLiveMeshes;
+    internal CaveCompiledFields? CompiledFields{get;set;}
+    private long compiledBundleId=-1;
     private bool localBundle;
+    private D Stamp(D bundle)=>CompiledFields?.Stamp(bundle)??bundle;
     public bool use_bundle(D bundle)
     {
         if (field == null || !bundle.ContainsKey("cell") || !bundle.ContainsKey("regions") || !bundle.ContainsKey("connections")) return false;
         bool local = bundle.ContainsKey("local_only");
-        if (bundle_key == bundle["cell"].AsVector2I() && localBundle == local) return true;
-        var regions = bundle["regions"].AsGodotArray(); var connections = bundle["connections"].AsGodotArray();
-        var assignment = Registry.Get("enabled").AsBool() ? Regions.combine(regions, connections, Registry.Get("fallback_biome_id").AsString()) : new D();
-        if (!Get(assignment, "valid", true).AsBool() || !field.Call("compile", regions, Height, connections, assignment).AsBool()) return false;
-        localBundle = local; _regions = regions; bundle_key = bundle["cell"].AsVector2I(); _water_cache.Clear(); return true;
+        long id=CompiledFields is not null&&bundle.TryGetValue(CaveCompiledFields.BundleId,out var stamp)?stamp.AsInt64():-1;
+        if(id>=0?compiledBundleId==id:bundle_key==bundle["cell"].AsVector2I()&&localBundle==local&&compiledBundleId<0)return true;
+        var regions=bundle["regions"].AsGodotArray();var connections=bundle["connections"].AsGodotArray();
+        bool Compile()
+        {
+            var assignment=Registry.Get("enabled").AsBool()
+                ?id>=0&&bundle.TryGetValue("cave_biome_regions",out var combined)
+                    ?combined.AsGodotDictionary()
+                    :Regions.combine(regions,connections,Registry.Get("fallback_biome_id").AsString())
+                :new D();
+            if(!Get(assignment,"valid",true).AsBool())return false;
+            return field is CaveField native?native.compile(regions,Height,connections,assignment):
+                field.Call("compile",regions,Height,connections,assignment).AsBool();
+        }
+        bool valid=id>=0&&field is CaveField target?CompiledFields!.Use(id,target,Height,Compile):Compile();
+        if(!valid){bundle_key=new(int.MaxValue,int.MaxValue);compiledBundleId=-1;return false;}
+        compiledBundleId=id;localBundle=local;_regions=regions;bundle_key=bundle["cell"].AsVector2I();_water_cache.Clear();return true;
     }
     // HUD queries reuse an idle worker's canonical field instead of rebuilding
     // the complete halo and sampling terrain on the main/render thread.

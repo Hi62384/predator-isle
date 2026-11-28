@@ -26,7 +26,15 @@ internal static class TerrainGpuMaterialSceneChecks
         string source=FileAccess.GetFileAsString("res://shaders/terrain_biomes.gdshader");
         require(source.Length>0,"The production terrain spatial shader is missing");
         bool legacyInterpolation=RenderingServer.GetCurrentRenderingMethod()=="gl_compatibility";
-        require(System.Text.RegularExpressions.Regex.Matches(source,@"(?m)^varying ").Count==16,
+        // view_distance is assigned in fragment(), not transported from vertex().
+        // It therefore does not consume the vertex-to-fragment varying budget.
+        const string fragmentVarying="varying float view_distance;";
+        int fragmentStart=source.IndexOf("void fragment()",StringComparison.Ordinal);
+        require(fragmentStart>=0&&source.Contains(fragmentVarying,StringComparison.Ordinal)
+            &&!source[..fragmentStart].Contains("view_distance=",StringComparison.Ordinal)
+            &&source[fragmentStart..].Contains("view_distance=length(VERTEX);",StringComparison.Ordinal),
+            "Unexpected view-distance interpolation ownership");
+        require(System.Text.RegularExpressions.Regex.Matches(source.Replace(fragmentVarying,"",StringComparison.Ordinal),@"(?m)^varying ").Count==16,
             "The production surface interface must leave one varying location for cave controls");
         var topology=new TerrainRingTopology().Get(1,false,TerrainRingLayout.Mask.None);
         var grids=new TerrainGpuGrids();var template=grids.Template(topology);
@@ -66,6 +74,9 @@ internal static class TerrainGpuMaterialSceneChecks
                     foreach(string name in new[]{"grass_macro","meso_mask"})material.SetShaderParameter(name,mask);
                     foreach(string name in new[]{"cavity_portals","alien_tissue_flow"})material.SetShaderParameter(name,emptyTexture);
                     material.SetShaderParameter("terrain_material_sample_pruning",variant==1);
+                    // The production-scene test compares exact projection
+                    // pruning. Separate minification tests cover footprint LOD.
+                    material.SetShaderParameter("terrain_footprint_lod",false);
                     material.SetShaderParameter("terrain_trail_bounds",variant==1);
                     material.SetShaderParameter("terrain_grid_enabled",true);
                     material.SetShaderParameter("terrain_grid_rows",2);

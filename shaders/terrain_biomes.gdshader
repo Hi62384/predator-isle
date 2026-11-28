@@ -136,13 +136,15 @@ float field(vec2 p) {
 // colors: the latter exposes flat square cells once the PBR layer fades out.
 float ground_field(vec2 p) {
  p=mat2(vec2(0.8,0.6),vec2(-0.6,0.8))*p;
+ float footprint=max(length(dFdx(p)),length(dFdy(p)));
+ // This is exactly the previous fully minified result.
+ if(footprint>=1.0)return 0.5;
  vec2 i=floor(p),f=fract(p);
  vec2 u=f*f*f*(f*(f*6.0-15.0)+10.0);
  vec4 a=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1,0),vec2(127.1,311.7)),dot(i+vec2(0,1),vec2(127.1,311.7)),dot(i+vec2(1,1),vec2(127.1,311.7))))*43758.5453)*6.283185;
  vec4 v=vec4(dot(vec2(cos(a.x),sin(a.x)),f),dot(vec2(cos(a.y),sin(a.y)),f-vec2(1,0)),dot(vec2(cos(a.z),sin(a.z)),f-vec2(0,1)),dot(vec2(cos(a.w),sin(a.w)),f-vec2(1,1)));
  float value=mix(mix(v.x,v.y,u.x),mix(v.z,v.w,u.x),u.y);
  // Subpixel fields converge smoothly to their mean instead of aliasing.
- float footprint=max(length(dFdx(p)),length(dFdy(p)));
  return clamp(0.5+value*0.7*(1.0-smoothstep(0.3,1.0,footprint)),0.0,1.0);
 }
 #include "res://shaders/terrain_control_decode.gdshaderinc"
@@ -470,7 +472,7 @@ void ambient_band(bool macro_band,vec3 dx,vec3 dy,vec3 n,vec3 projection,out vec
     float metres=max(cliff_layer_params[id].y,0.5);
     float footprint=max(length(dx),length(dy))/metres;
     w*=1.0-smoothstep(0.12,0.4,footprint);
-    g+=ambient_gradient(id,metres,dx,dy,n,projection)*w*cliff_layer_params[id].x;
+    if(w>0.0)g+=ambient_gradient(id,metres,dx,dy,n,projection)*w*cliff_layer_params[id].x;
     coverage+=w;
     selected+=(0.5+0.45*cos(vec3(0.0,2.1,4.2)+float(id)*2.4))*w;
    }
@@ -699,8 +701,15 @@ if(.001<jungle_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec
  float ridge_soil=0.0; // Removed: curvature-colored ridge blotches.
  float broken_soil=smoothstep(0.68,0.87,sward)*sparse_family*ground_dirt_coverage*0.4;
  vec2 trail=vec2(0.0);
- if(slope<0.22 && ground_path_coverage>0.0 && shoreline<1.0 && underwater<1.0) trail=ground_trail(gp,max(ground_wear_size,40.0)*2.5,ground_wear_width,max(length(position_dx.xz),length(position_dy.xz)),path_edge_softness_metres);
- trail*= (1.0-smoothstep(0.10,0.22,slope))*(1.0-shoreline)*(1.0-underwater);
+ float path_visibility=1.0;
+ // A distant pixel that spans several path widths cannot resolve the
+ // spline network. Preserve full near detail and fade rather than pop.
+ if(terrain_footprint_lod && debug_view==0){
+  float path_width=max(ground_wear_width,0.25);
+  path_visibility=1.0-smoothstep(path_width*2.0,path_width*5.0,terrain_min_pixel_span(position_dx.xz,position_dy.xz));
+ }
+ if(path_visibility>0.0 && slope<0.22 && ground_path_coverage>0.0 && shoreline<1.0 && underwater<1.0) trail=ground_trail(gp,max(ground_wear_size,40.0)*2.5,ground_wear_width,max(length(position_dx.xz),length(position_dy.xz)),path_edge_softness_metres);
+ trail*=path_visibility*(1.0-smoothstep(0.10,0.22,slope))*(1.0-shoreline)*(1.0-underwater);
  float worn=(trail.x+trail.y*0.22)*ground_path_coverage;
  // Shore succession replaces inland soil instead of adding random patches to it.
  float inland_soil=clamp(bare+erosion+ridge_soil+broken_soil,0.0,0.85);

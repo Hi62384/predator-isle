@@ -32,6 +32,9 @@ public partial class CaveStreamer : Node3D
     public long discovery_worker_resumes {get;private set;}
     public D discovery_progress{get;set;}=new();
     private readonly CaveDiscoveryCache discoveryCache=new();
+    private readonly CaveCompiledFields compiledFields=new();
+    public long compiled_field_cache_hits=>compiledFields.Hits;
+    public long compiled_field_builds=>compiledFields.Compiles;
     public long discovery_cache_bytes=>discoveryCache.ResidentBytes;
     public long discovery_cache_hits=>discoveryCache.Hits;
     public long discovery_cache_misses=>discoveryCache.Misses;
@@ -81,7 +84,7 @@ public partial class CaveStreamer : Node3D
     private static Vector2I Region(Vector3 point)=>new((int)Math.Floor(point.X/1536.0),(int)Math.Floor(point.Z/1536.0));
     public void initialize(Node3D terrain_node)
     {
-        discoveryCache.Clear();host=terrain_node;
+        discoveryCache.Clear();compiledFields.Clear();host=terrain_node;
         configuration=host.Get("cave_settings").As<Resource>().DuplicateDeep(Resource.DeepDuplicateMode.All);
         // Automatic mode samples full cave mesh latency; explicit GPU mode
         // still exercises the backend on a software graphics device for tests.
@@ -113,7 +116,7 @@ public partial class CaveStreamer : Node3D
     public CaveWorkload? worker()
     {
         if(_idle.Count>0){var value=_idle[^1].As<CaveWorkload>();_idle.RemoveAt(_idle.Count-1);return value;}
-        var work=new CaveWorkload{GpuLattice=caveGpu,PublishLocalEntrances=true,IndexLiveMeshes=true};if(!work.configure(host!.Get("_settings_snapshot").As<Resource>(),configuration!,host.Get("world_seed").AsInt64(),host.Get("water_level").AsDouble())){work.Dispose();return null;}return work;
+        var work=new CaveWorkload{GpuLattice=caveGpu,PublishLocalEntrances=true,IndexLiveMeshes=true,CompiledFields=compiledFields};if(!work.configure(host!.Get("_settings_snapshot").As<Resource>(),configuration!,host.Get("world_seed").AsInt64(),host.Get("water_level").AsDouble())){work.Dispose();return null;}return work;
     }
     public int dispatch_allowance(long terrain_free_slots,long cave_jobs,bool terrain_waiting)=>dispatch_allowance(terrain_free_slots,cave_jobs,terrain_waiting,4);
     public int dispatch_allowance(long terrain_free_slots,long cave_jobs,bool terrain_waiting,long total_workers)
@@ -205,7 +208,7 @@ public partial class CaveStreamer : Node3D
                 _discovery_pending=false;var region=_region;
                 // Amortize thread-pool dispatch overhead while keeping individual
                 // steps small enough to release old interests promptly.
-                execute=()=>work.discover_step(region,4,5);
+                execute=()=>work.discover_step(region,16,25);
             }
             else if(_surface_batch!=null&&_surface_batch.pending())
             {
@@ -482,6 +485,15 @@ public partial class CaveStreamer : Node3D
                     return true;
             }
             if (_rebuild_nodes.Count > 0 && _rebuild_nodes.RecursiveEqual(nodes)) return false;
+            if(host is ChunkTerrain { nested_rings:true,authority_only:false }&&!Teleport&&
+                (previewPending||initialUpload!=null||generatedSurface!=null||attemptedColumns is null||
+                    !attemptedColumns.RecursiveEqual(_detail_columns)))
+            {
+                // The preview will cut whatever parent terrain is current.
+                // Rebind a previously published mouth without rebuilding it.
+                if(_surface_transaction!=null&&RebindRingParents(nodes))return true;
+                return !nodes.Any(raw=>_renderer.touches(raw.As<MeshInstance3D>(),_detail_columns))&&_surface_transaction==null;
+            }
             var staged = _renderer.capture(nodes,_detail_columns);
             if (staged["valid"].AsBool())
             {
@@ -721,8 +733,7 @@ public partial class CaveStreamer : Node3D
         }
         initialUpload=new EntranceUpload(columns,sourceColumns,sources,cells,point,append);
         if(OS.GetCmdlineUserArgs().Contains("trace"))GD.Print($"Queued entrance {point} at camera {_surface_interest}, cells={cells.Count}");
-        // Even startup geometry is uploaded incrementally. A large portal
-        // must never monopolize a frame before the first terrain publication.
+        if(terrain._active_chunks.Count==0)UploadInitialEntrance(useFrameBudget:false);
     }
 
     private sealed record EntranceUpload(D Columns,D NewColumns,D Sources,A Cells,Vector3 Mouth,bool Append)
@@ -757,7 +768,7 @@ public partial class CaveStreamer : Node3D
                 AddChild(node);
                 upload.Nodes.Add(node);
             }
-            if(useFrameBudget && Time.GetTicksUsec()-began>=Math.Max(.25,host!.Get("upload_budget_ms").AsDouble())*1000)return;
+            if(useFrameBudget && Time.GetTicksUsec()-began>=Math.Max(2.0,host!.Get("upload_budget_ms").AsDouble())*1000)return;
         }
 
         var patches=new A(upload.Nodes);
@@ -895,7 +906,12 @@ public partial class CaveStreamer : Node3D
         reserve_detail(wantedColumns);
         // Canonical previews already contain both the opening and its collision.
         // Only extract from the live parents when that path cannot build the cut.
-        if (initialUpload != null || previewPending && attemptedColumns?.RecursiveEqual(wantedColumns) == true) return;
+        if(initialUpload!=null||previewPending)return;
+        // A full worker pool defers the canonical preview; it is not a failed
+        // preview. Do not start a redundant parent-dependent extraction while
+        // that preferred job is merely waiting for a free lane.
+        if(host is ChunkTerrain { nested_rings:true,authority_only:false }&&!Teleport&&
+            (attemptedColumns is null||!attemptedColumns.RecursiveEqual(wantedColumns)))return;
         var parents=_rebuild_nodes.Count>0?_rebuild_nodes:active_parent_nodes();
         if(_surface_transaction!=null&&wantedColumns.RecursiveEqual(_surface_columns)&&_renderer.matches(_surface_snapshot,parents,wantedColumns)){surface_status="active";_rebuild_nodes=new();return;}
         var capture=_renderer.capture(parents,wantedColumns);if(!capture["valid"].AsBool()){surface_status=capture["reason"].AsString();return;}

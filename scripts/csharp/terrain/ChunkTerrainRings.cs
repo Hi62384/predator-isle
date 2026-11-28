@@ -101,6 +101,8 @@ public partial class ChunkTerrain
             ["shared_sample_misses"]=ringStream.SharedSampleMisses,
             ["canonical_evaluations"]=ringStream.CanonicalEvaluations,
             ["cave_discovery_cache_hits"]=CaveStreams().Sum(stream=>stream.discovery_cache_hits),
+            ["cave_compiled_cache_hits"]=CaveStreams().Sum(stream=>stream.compiled_field_cache_hits),
+            ["cave_compiled_field_builds"]=CaveStreams().Sum(stream=>stream.compiled_field_builds),
             ["cave_discovery_cache_bytes"]=CaveStreams().Sum(stream=>stream.discovery_cache_bytes),
             ["prefetch_patches"]=ringStream.PrefetchPatches,
             ["prefetch_completions"]=ringStream.PrefetchCompletions,
@@ -126,8 +128,9 @@ public partial class ChunkTerrain
         chunk_size=ring_settings.base_patch_metres;maximum_lod=ring_settings.outer_rings;chunk_resolution=close_resolution=middle_resolution=ring_settings.subdivisions();worker_count=Math.Max(1,Math.Min(worker_count,ring_settings.maximum_workers));upload_budget_ms=ring_settings.upload_budget_ms;ringLayout=new TerrainRingLayout(chunk_size,maximum_lod);
         var topology=new TerrainRingTopology();
         ringStream=new TerrainRingStream(topology,ring_settings.filtered_distant_heights){GenerateShapeRefinement=false,ShareSamples=(ring_settings.shared_samples||OS.GetCmdlineUserArgs().Contains("terrain-shared-samples=on"))&&!OS.GetCmdlineUserArgs().Contains("terrain-shared-samples=off"),GpuGrids=!authority_only&&(ring_settings.gpu_render_grids||OS.GetCmdlineUserArgs().Contains("terrain-render=grid"))&&!OS.GetCmdlineUserArgs().Contains("terrain-render=cpu"),MaximumWorkers=worker_count,CacheBudgetBytes=(long)ring_settings.cache_mebibytes*1024*1024};ringBudget=new TerrainRingBudget(ring_settings);
-        if(ring_settings.adaptive_budgets&&ring_settings.generation_backend==2&&!authority_only)
-            NumericalFrameGate=new TerrainFrameGate();
+        // Automatic generation selects CPU/GPU using completed job latency.
+        // Do not globally pause generation or shrink GPU batches due to FPS.
+        NumericalFrameGate=null;
         if(UseGpuGeneration(ring_settings.generation_backend,authority_only,DisplayServer.GetName(),RenderingServer.GetVideoAdapterName()))
         {
             ringGpuSampler=new TerrainGpuSampler
@@ -200,7 +203,7 @@ public partial class ChunkTerrain
         bool terrainDemand=capacity==1&&ringStream.NeedsWorker;
         bool caveTurn=capacity==1&&caves.Any(stream=>stream.NeedsWorker)&&(preferCaveLane||!terrainDemand);
         if(capacity==1)reserve=caveTurn?1:0;
-        int caveJobs=caves.Sum(stream=>stream.job_count()),terrainSlots=Math.Max(0,capacity-Math.Max(caveJobs,reserve));ringStream.MaximumWorkers=capacity;ringStream.MaxStartsPerTick=ring_settings.adaptive_budgets?1:int.MaxValue;ringStream.CacheBudgetBytes=(long)ring_settings.cache_mebibytes*1024*1024;
+        int caveJobs=caves.Sum(stream=>stream.job_count()),terrainSlots=Math.Max(0,capacity-Math.Max(caveJobs,reserve));ringStream.MaximumWorkers=capacity;ringStream.MaxStartsPerTick=int.MaxValue;ringStream.ConcurrentPublication=capacity>1;ringStream.CacheBudgetBytes=(long)ring_settings.cache_mebibytes*1024*1024;
         ringStream.FollowCamera(planar,!authority_only&&!_teleport_pending,velocity);
         var currentEntranceSupport=_cave_streamer?._detail_columns;
         if(!ReferenceEquals(previousEntranceSupport,currentEntranceSupport))
@@ -209,17 +212,14 @@ public partial class ChunkTerrain
         ringStream.AllowLocalPublication=!_teleport_pending;ringStream.Tick(terrainSlots,()=>{var builder=new TerrainMeshBuilder{settings=_settings_snapshot.DuplicateDeep(Resource.DeepDuplicateMode.All),world_seed=world_seed,water_level=water_level,chunk_size=chunk_size};builder._configure_noise();return builder;});
         if(capacity==1&&!caveTurn&&ringStream.RunningJobs>0)preferCaveLane=true;
         Mark("jobs");
-        // Spend a frame on either a near-flight preview or the regular cut;
-        // preserve complete old coverage while a replacement is staged.
-        bool previewTurn=!authority_only&&_active_chunks.Count>0&&HasPendingFlightPreview&&Engine.GetProcessFrames()%3==0;
-        if(ringStream.LastError.Length>0)last_error=ringStream.LastError;ulong begin=Time.GetTicksUsec();if(ringStream.LastError.Length==0&&!previewTurn)try{UploadRings();}catch(Exception error){ringStream.RejectPrepared(ringUploadGeneration,error);last_error=error.ToString();DiscardRingStaging();GD.PushError("Terrain publication failed; existing terrain retained: "+error.Message);}ringLastUploadMilliseconds=(Time.GetTicksUsec()-begin)/1000.0;
+        // Keep both the published cut and preview moving. Ready geometry
+        // cannot be held until a render frame happens to have spare budget.
+        if(ringStream.LastError.Length>0)last_error=ringStream.LastError;ulong begin=Time.GetTicksUsec();if(ringStream.LastError.Length==0)try{UploadRings();}catch(Exception error){ringStream.RejectPrepared(ringUploadGeneration,error);last_error=error.ToString();DiscardRingStaging();GD.PushError("Terrain publication failed; existing terrain retained: "+error.Message);}ringLastUploadMilliseconds=(Time.GetTicksUsec()-begin)/1000.0;
         Mark("upload");
-        double savedBudget=upload_budget_ms;try{upload_budget_ms=Math.Max(0,ringBudget.UploadMilliseconds-ringLastUploadMilliseconds)/Math.Max(1,caves.Length);for(int index=0;index<caves.Length;index++){var stream=caves[(ringCaveCursor+index)%caves.Length];var actor=authorityCaves.FirstOrDefault(pair=>pair.Value==stream);var protectedPoint=actor.Value is not null&&authorityActors.TryGetValue(actor.Key,out var body)?body.GlobalPosition:point;int otherJobs=caves.Where(other=>other!=stream).Sum(other=>other.job_count());int caveSlots=capacity==1&&!caveTurn&&terrainDemand?0:Math.Max(0,capacity-ringStream.RunningJobs-otherJobs);stream.tick(_teleport_pending?_teleport_destination:protectedPoint,protectedPoint,caveSlots,!caveTurn&&ringStream.LastError.Length==0&&ringStream.PendingPatches>0);}ringCaveCursor=caves.Length>0?(ringCaveCursor+1)%caves.Length:0;}finally{upload_budget_ms=savedBudget;}
+        double savedBudget=upload_budget_ms;try{upload_budget_ms=ringBudget.UploadMilliseconds/Math.Max(1,caves.Length);for(int index=0;index<caves.Length;index++){var stream=caves[(ringCaveCursor+index)%caves.Length];var actor=authorityCaves.FirstOrDefault(pair=>pair.Value==stream);var protectedPoint=actor.Value is not null&&authorityActors.TryGetValue(actor.Key,out var body)?body.GlobalPosition:point;int otherJobs=caves.Where(other=>other!=stream).Sum(other=>other.job_count());int caveSlots=capacity==1&&!caveTurn&&terrainDemand?0:Math.Max(0,capacity-ringStream.NumericalJobs-otherJobs);stream.tick(_teleport_pending?_teleport_destination:protectedPoint,protectedPoint,caveSlots,!caveTurn&&ringStream.LastError.Length==0&&ringStream.PendingPatches>0);}ringCaveCursor=caves.Length>0?(ringCaveCursor+1)%caves.Length:0;}finally{upload_budget_ms=savedBudget;}
         if(capacity==1&&caveTurn&&ringStream.RunningJobs==0)preferCaveLane=false;
         Mark("cave");CommitRings();Mark("commit");
-        bool allowPreview=!ring_settings.adaptive_budgets||previewTurn||
-            (Time.GetTicksUsec()-frameStart)/1000.0<ringBudget.UploadMilliseconds;
-        UpdateFlightSurface(point,allowPreview);Mark("edges");RefreshAuthorityGroundCuts();
+        UpdateFlightSurface(point);Mark("edges");RefreshAuthorityGroundCuts();
         RecordStreamingFrame((Time.GetTicksUsec()-frameStart)/1000.0);
     }
     internal double LastTerrainStreamingMilliseconds=>ringLastStreamingMilliseconds;
@@ -248,7 +248,7 @@ public partial class ChunkTerrain
             }
             var result=RingUploadPayload(data,data.GpuPage is null?data.Arrays:new A());
             var mesh=Upload(result,key,out _,data);if(data.GpuPage is not null)ringGpuGrids.AttachPayload(mesh,data);mesh.SetMeta("terrain_canonical_surface",true);var owned=new A();foreach(var region in data.Patch.OwnedRegions())owned.Add(region);mesh.SetMeta("terrain_owned_regions",owned);_stage_chunk(key,data.Topology.Axis.Length-1,mesh);var node=Obj<MeshInstance3D>(_staged[key]);node.SetMeta("ring_source_revision",ringSourceRevision);node.SetMeta("ring_geometry_fingerprint",data.GeometryFingerprint);ringNext[key]=node;uploaded++;
-            if(uploaded>=Math.Min(chunks_created_per_frame,ring_settings.adaptive_budgets?2:int.MaxValue)||(Time.GetTicksUsec()-begin)/1000.0>=ringBudget.UploadMilliseconds)break;
+            if(uploaded>=chunks_created_per_frame||(Time.GetTicksUsec()-begin)/1000.0>=ringBudget.UploadMilliseconds)break;
         }
     }
     private void CommitRings()

@@ -21,6 +21,10 @@ float beach_wet(){
  return (1.0-smoothstep(-.4,beach_intertidal,h-swash*exp(-abs(h)/3.0)))*beach_wetness;
 }
 void beach_plane(int id,vec2 uv,vec2 wp,vec2 dx,vec2 dy,float fine,out vec4 s,out vec3 t){
+ // When both pixel axes span a complete repeat and bump detail is off,
+ // offset variants read the same fully minified material. Avoid the hash,
+ // two offset calculations and redundant anisotropic texture reads.
+ if(fine<=.001 && terrain_full_repeat(dx,dy)){s=textureGrad(beach_colors,vec3(uv,float(id)),dx,dy);t=vec3(0,0,1);return;}
  float index=field(wp*.08+vec2(53,91))*8.0;
  float cell=floor(index),blend=smoothstep(.1,.9,fract(index));
  // Exact endpoints omit their unused scan and offset calculation.

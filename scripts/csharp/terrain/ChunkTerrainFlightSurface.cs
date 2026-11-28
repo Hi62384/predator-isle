@@ -113,10 +113,10 @@ public partial class ChunkTerrain
                 var node=new MeshInstance3D{Position=new Vector3((float)data.Patch.OriginX,0,(float)data.Patch.OriginZ)};
                 AddChild(node);AddFlightWater(node,data);flightNodes.Add(cell,new FlightTile(node,data));SetFlightCell(cell,true);
                 changed=true;
-                if(++addedFine>=1){previewNeedsRetry=true;break;}
+                if(++addedFine>=2){previewNeedsRetry=true;break;}
             }
         }
-        bool middleChanged=UpdateMiddleSurface(center,allowAdditions&&addedFine==0);
+        bool middleChanged=UpdateMiddleSurface(center,allowAdditions);
         foreach(var pair in flightNodes)
         {
             var cell=pair.Key;
