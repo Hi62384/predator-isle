@@ -105,7 +105,7 @@ void shade_tropical(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,f
   s.rgb*=tropical_gain*(1.0-wet*.14);s.a=mix(s.a,max(.48,s.a*.8),wet*.6);
   color+=s.rgb*amount;rough+=s.a*amount;gradient+=g*amount*tropical_normal_strength;materials+=id_color(id)*amount;
  }
- if(tropical_normal_strength>.001 && rock>.25 && enable_ambient_cliff_normals && fine>.001){vec3 a,b,ai,bi;float ac,bc;ambient_band(true,dx,dy,n,projection,a,ac,ai);ambient_band(false,dx,dy,n,projection,b,bc,bi);gradient+=(a*.25+b*.3)*rock*tropical_normal_strength;}
+ if(tropical_normal_strength>.001 && rock>.25 && enable_ambient_cliff_normals && fine>.001){vec3 a,b,ai,bi;float ac,bc;ambient_band_at_distance(true,dx,dy,n,vec4(projection,view_distance),a,ac,ai);ambient_band_at_distance(false,dx,dy,n,vec4(projection,view_distance),b,bc,bi);gradient+=(a*.25+b*.3)*rock*tropical_normal_strength;}
  color*=1.0+tropical_macro*(wet*.25-slope*.2+(meso-.5)*.2);rough=clamp(rough,.48,1.0);masks=vec3(rock,wet,path);
 }
 vec3 tropical_debug(vec3 n,vec3 mapped,vec3 materials,vec3 masks,float material_water){

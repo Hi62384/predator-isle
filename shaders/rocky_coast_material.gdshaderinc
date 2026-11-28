@@ -38,7 +38,7 @@ void shade_coast(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,floa
  }
  if(debug_view!=7 && debug_view!=18 && coast_normal_strength>.001 && enable_ambient_cliff_normals && diagnostic_surface!=2){
   vec3 macro_g,meso_g,ids1,ids2;float c1,c2;
-  ambient_band(true,dx,dy,n,projection,macro_g,c1,ids1);ambient_band(false,dx,dy,n,projection,meso_g,c2,ids2);
+  ambient_band_at_distance(true,dx,dy,n,vec4(projection,view_distance),macro_g,c1,ids1);ambient_band_at_distance(false,dx,dy,n,vec4(projection,view_distance),meso_g,c2,ids2);
   gradient+=(macro_g*.45+meso_g*.4)*coast_normal_strength*(1.0-sediment*.7);
  }
  rough=clamp(rough,.3,.95);
