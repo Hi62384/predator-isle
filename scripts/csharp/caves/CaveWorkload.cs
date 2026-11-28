@@ -253,6 +253,7 @@ public partial class CaveWorkload : RefCounted
             ["entrances_measured"]=cursor.EntranceIndex};
     }
     internal bool PublishLocalEntrances;
+    internal bool IndexLiveMeshes;
     private bool localBundle;
     public bool use_bundle(D bundle)
     {
@@ -263,6 +264,39 @@ public partial class CaveWorkload : RefCounted
         var assignment = Registry.Get("enabled").AsBool() ? Regions.combine(regions, connections, Registry.Get("fallback_biome_id").AsString()) : new D();
         if (!Get(assignment, "valid", true).AsBool() || !field.Call("compile", regions, Height, connections, assignment).AsBool()) return false;
         localBundle = local; _regions = regions; bundle_key = bundle["cell"].AsVector2I(); _water_cache.Clear(); return true;
+    }
+    // HUD queries reuse an idle worker's canonical field instead of rebuilding
+    // the complete halo and sampling terrain on the main/render thread.
+    internal string location_name(D bundle,Vector3 point)
+    {
+        if(!use_bundle(bundle)||field is not CaveField native)return "";
+        bool wasPortal=native is PortalCaveField {include_surface_air:true};
+        double oldCover=native.opening_rock_cover;
+        if(native is PortalCaveField portal)portal.include_surface_air=false;
+        native.opening_rock_cover=0;
+        try
+        {
+            if(native.sample(point)>=0)return "";
+            var ids=native.biome_ids_for_cell((Vector3I)(point/64).Floor());
+            string best=Registry.Get("fallback_biome_id").AsString();float highest=0;
+            for(int offset=0;offset<ids.Count;offset+=4)
+            {
+                var group=new A();for(int j=offset;j<Math.Min(offset+4,ids.Count);j++)group.Add(ids[j]);
+                var weights=native.biome_weights_at(point,group);
+                for(int j=0;j<group.Count;j++)if(weights[j]>highest){highest=weights[j];best=group[j].AsString();}
+            }
+            foreach(var raw in Registry.Get("definitions").AsGodotArray())
+            {
+                var definition=raw.AsGodotObject();
+                if(definition.Get("biome_id").AsString()==best)return definition.Get("display_name").AsString();
+            }
+            return "Cave";
+        }
+        finally
+        {
+            native.opening_rock_cover=oldCover;
+            if(native is PortalCaveField restore)restore.include_surface_air=wasPortal;
+        }
     }
     private static void AppendEntrances(D region,A output)
     {
@@ -336,6 +370,11 @@ public partial class CaveWorkload : RefCounted
     public D build_cell(Vector3I key)
     {
         var arrays = build(key,Enabled("seal_stream_frontiers")); var result = new D { ["key"] = key, ["arrays"] = arrays, ["water"] = water_cell(key), ["valid"] = _last_valid };
+        if(IndexLiveMeshes&&arrays.Count>0)
+        {
+            var indexed=CaveRenderIndex.Weld(arrays,out var faces);
+            if(!ReferenceEquals(indexed,arrays)){result["arrays"]=indexed;result["collision_faces"]=faces;}
+        }
         if (Enabled("seal_stream_frontiers")) result["frontiers"] = _last_frontiers;
         if (_last_biome_ids.Count > 0)
         {

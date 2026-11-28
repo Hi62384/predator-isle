@@ -24,6 +24,7 @@ public partial class TerrainGpuSampler : Node
     // the canonical double-coordinate terrain. Use the CPU there, even on fast GPUs.
     public const float MaximumCoordinate = 32768;
     public int MaximumInFlight { get; set; } = 2;
+    internal TerrainFrameGate? FrameGate{get;set;}
     // Experimental until actual shader parity and GPU timings have passed on
     // the active driver. Existing fragment baking is the safe default.
     public bool PreferVertexBake { get; set; }
@@ -35,6 +36,8 @@ public partial class TerrainGpuSampler : Node
     public int MaximumQueuedRequests { get; set; } = 16;
     public double RequestTimeoutSeconds { get; set; } = 30;
     public bool Available => Volatile.Read(ref available)!=0&&Volatile.Read(ref disabledByValidation)==0;
+    internal bool AcceptingNumericalWork=>Available&&FrameGate is not {AllowSubmission:false};
+    private const int AutomaticRawBatch=8192;
     public int QueuedRequests => Volatile.Read(ref queued);
     public long RawCacheHits => Interlocked.Read(ref rawCacheHits);
     public int RawCacheEntries { get { lock (rawCacheLock) return rawCache.Count; } }
@@ -117,6 +120,26 @@ public partial class TerrainGpuSampler : Node
         public required int Rows;
         public required long DrawVersion;
         public bool SampleMajor;
+        public Task<DecodedFlight>? DecodeTask;
+    }
+    private sealed record DecodedFlight(float[][]? Values,string Error);
+    private static DecodedFlight DecodeFlight(byte[] bytes,int count,int columns,int rows,bool sampleMajor,int[][] maps)
+    {
+        try
+        {
+            var values=Decode(bytes,count,columns,rows,sampleMajor);
+            var result=new float[maps.Length][];
+            for(int request=0;request<maps.Length;request++)
+            {
+                var indices=maps[request];var output=new float[indices.Length*RawScalarsPerSample];
+                for(int sample=0;sample<indices.Length;sample++)
+                    values.AsSpan(indices[sample]*RawScalarsPerSample,RawScalarsPerSample)
+                        .CopyTo(output.AsSpan(sample*RawScalarsPerSample));
+                result[request]=output;
+            }
+            return new(result,"");
+        }
+        catch(Exception error){return new(null,error.Message);}
     }
     private readonly ConcurrentQueue<Request> pending = new();
     private readonly List<Flight> flights = new();
@@ -161,9 +184,9 @@ public partial class TerrainGpuSampler : Node
         }
         if(EnableBiomeNoise)
         {
-            BiomeNoise=new TerrainBiomeNoiseGpu{Name="BiomeNoiseGeneration",RequestTimeoutSeconds=RequestTimeoutSeconds};
+            BiomeNoise=new TerrainBiomeNoiseGpu{Name="BiomeNoiseGeneration",RequestTimeoutSeconds=RequestTimeoutSeconds,FrameGate=FrameGate};
             AddChild(BiomeNoise);
-            BiomeShape=new TerrainBiomeNoiseGpu{Name="BiomeShapeGeneration",ShaderPath=TerrainBiomeShapePlan.ShaderPath,RequestTimeoutSeconds=RequestTimeoutSeconds};
+            BiomeShape=new TerrainBiomeNoiseGpu{Name="BiomeShapeGeneration",ShaderPath=TerrainBiomeShapePlan.ShaderPath,RequestTimeoutSeconds=RequestTimeoutSeconds,FrameGate=FrameGate};
             AddChild(BiomeShape);
         }
         RenderingServer.FramePostDraw+=OnPostDraw;
@@ -180,7 +203,7 @@ public partial class TerrainGpuSampler : Node
     /// </summary>
     public async Task<float[]?> SampleAsync(GrasslandField field,Vector2[] positions,CancellationToken cancellation=default)
     {
-        if(!Available||positions.Length==0||positions.Length>MaximumSamples||cancellation.IsCancellationRequested)
+        if(!AcceptingNumericalWork||positions.Length==0||positions.Length>MaximumSamples||cancellation.IsCancellationRequested)
             return null;
         foreach(var point in positions)if(!SupportedPosition(point))return null;
         var parameters=GrasslandGpuParameters.Capture(field);
@@ -190,12 +213,12 @@ public partial class TerrainGpuSampler : Node
         var result=new float[checked(positions.Length*ScalarsPerSample)];
         // Each interpolated query needs at most four coarse corners and one exact
         // relief point. Split before expansion so every graphics job stays bounded.
-        const int queryBatch=MaximumSamples/5;
+        int queryBatch=(FrameGate is null?MaximumSamples:AutomaticRawBatch)/5;
         try
         {
             for(int offset=0;offset<positions.Length;offset+=queryBatch)
             {
-                if(cancellation.IsCancellationRequested)return null;
+                if(cancellation.IsCancellationRequested||!AcceptingNumericalWork)return null;
                 int length=Math.Min(queryBatch,positions.Length-offset);
                 var plan=GrasslandGpuSamplePlan.Create(positions.AsSpan(offset,length),step,cancellation);
                 if(plan is null)return null;
@@ -268,11 +291,12 @@ public partial class TerrainGpuSampler : Node
     private static bool SupportedPosition(Vector2 point)=>float.IsFinite(point.X)&&float.IsFinite(point.Y)&&Math.Abs(point.X)<=MaximumCoordinate&&Math.Abs(point.Y)<=MaximumCoordinate;
     private Task<float[]?> Enqueue(GrasslandField field,GrasslandGpuParameters parameters,Vector2[] positions,GrasslandGpuHydrology hydrology,CancellationToken cancellation)
     {
+        if(!AcceptingNumericalWork)return Task.FromResult<float[]?>(null);
         var coordinates=GrasslandGpuCoordinates.Capture(field,parameters,positions,cancellation);
         lock(lifecycle)
         {
             // Shutdown cannot drain the queue between the availability check and enqueue.
-            if(!Available||queued>=MaximumQueuedRequests)return Task.FromResult<float[]?>(null);
+            if(!Available||FrameGate is {AllowSubmission:false}||queued>=MaximumQueuedRequests)return Task.FromResult<float[]?>(null);
             Interlocked.Increment(ref queued);
             var request=new Request(parameters,positions,hydrology,coordinates,cancellation,RequestTimeoutSeconds);
             pending.Enqueue(request);return request.Completion.Task;
@@ -283,13 +307,47 @@ public partial class TerrainGpuSampler : Node
     {
         if(Volatile.Read(ref disabledByValidation)!=0){Shutdown();return;}
         if(!Available)return;
+        if(FrameGate is {AllowSubmission:false})
+        {
+            // Resolve queued/in-flight consumers immediately to canonical CPU.
+            // No render-thread readback is necessary for a discarded flight.
+            while(pending.TryDequeue(out var dropped))
+            {Interlocked.Decrement(ref queued);dropped.Completion.TrySetResult(null);dropped.Dispose();}
+            for(int i=flights.Count-1;i>=0;i--)
+            {foreach(var item in flights[i].Requests)item.Completion.TrySetResult(null);Retire(i);}
+            return;
+        }
+        long frame=(long)Engine.GetProcessFrames();
         int remaining=Math.Max(0,MaximumReadbacksPerFrame);
         for(int i=flights.Count-1;i>=0;i--)
         {
             var flight=flights[i];
             if(flight.Requests.All(request=>request.Completion.Task.IsCompleted)){Retire(i);continue;}
+            if(flight.DecodeTask is {} decoding)
+            {
+                if(!decoding.IsCompleted)continue;
+                var decoded=decoding.GetAwaiter().GetResult();
+                if(decoded.Values is {} values)
+                {
+                    for(int requestIndex=0;requestIndex<flight.Requests.Length;requestIndex++)
+                    {
+                        var request=flight.Requests[requestIndex];
+                        if(!request.Cancellation.IsCancellationRequested&&request.Completion.TrySetResult(values[requestIndex]))
+                        {CompletedRequests++;CompletedSamples+=request.Positions.Length;}
+                    }
+                }
+                else
+                {
+                    if(flight.SampleMajor)PreferVertexBake=false;
+                    FailedRequests+=flight.Requests.Length;LastFailure=decoded.Error;
+                    foreach(var request in flight.Requests)request.Completion.TrySetResult(null);
+                }
+                Retire(i);continue;
+            }
             if(remaining==0||Interlocked.Read(ref drawVersion)<=flight.DrawVersion)continue;
+            if(FrameGate is not null&&!FrameGate.TryAcquire(frame))break;
             remaining--;
+            ulong operationStart=Time.GetTicksUsec();
             try
             {
                 ulong start=Time.GetTicksUsec();
@@ -298,17 +356,10 @@ public partial class TerrainGpuSampler : Node
                     throw new InvalidOperationException("GPU heightmap readback returned an unexpected image layout.");
                 var bytes=image.GetData();
                 ReadbackMilliseconds+=(Time.GetTicksUsec()-start)/1000.0;
-                var values=Decode(bytes,flight.SampleCount,flight.Columns,flight.Rows,flight.SampleMajor);
                 Readbacks++;ReadbackBytes+=bytes.LongLength;GeneratedRawSamples+=flight.SampleCount;
-                for(int requestIndex=0;requestIndex<flight.Requests.Length;requestIndex++)
-                {
-                    var request=flight.Requests[requestIndex];
-                    if(request.Cancellation.IsCancellationRequested)continue;
-                    var indices=flight.SampleIndices[requestIndex];var ownValues=new float[indices.Length*RawScalarsPerSample];
-                    for(int sample=0;sample<indices.Length;sample++)
-                        values.AsSpan(indices[sample]*RawScalarsPerSample,RawScalarsPerSample).CopyTo(ownValues.AsSpan(sample*RawScalarsPerSample));
-                    if(request.Completion.TrySetResult(ownValues)){CompletedRequests++;CompletedSamples+=request.Positions.Length;}
-                }
+                int count=flight.SampleCount,columns=flight.Columns,rows=flight.Rows;bool sampleMajor=flight.SampleMajor;
+                var maps=flight.SampleIndices;
+                flight.DecodeTask=Task.Run(()=>DecodeFlight(bytes,count,columns,rows,sampleMajor,maps));
             }
             catch(Exception error)
             {
@@ -316,17 +367,20 @@ public partial class TerrainGpuSampler : Node
                 FailedRequests+=flight.Requests.Length;LastFailure=error.Message;
                 foreach(var request in flight.Requests)request.Completion.TrySetResult(null);
             }
-            finally{Retire(i);}
+            finally{if(flight.DecodeTask is null)Retire(i);FrameGate?.Report((Time.GetTicksUsec()-operationStart)/1000.0);}
         }
-        while(flights.Count<Math.Clamp(MaximumInFlight,1,4)&&pending.TryDequeue(out var request))
+        while(flights.Count<Math.Clamp(MaximumInFlight,1,4)&&!pending.IsEmpty)
         {
+            if(FrameGate is not null&&!FrameGate.TryAcquire(frame))break;
+            if(!pending.TryDequeue(out var request))break;
+            ulong operationStart=Time.GetTicksUsec();
             Interlocked.Decrement(ref queued);
             if(request.Completion.Task.IsCompleted){request.Dispose();continue;}
             var batch=new List<Request>{request};int points=request.Positions.Length;
             while(batch.Count<8&&pending.TryPeek(out var next))
             {
                 if(next.Completion.Task.IsCompleted){if(pending.TryDequeue(out next)){Interlocked.Decrement(ref queued);next.Dispose();}continue;}
-                if(points+next.Positions.Length>MaximumSamples||!request.Parameters.Equivalent(next.Parameters))break;
+                if(points+next.Positions.Length>(FrameGate is null?MaximumSamples:AutomaticRawBatch)||!request.Parameters.Equivalent(next.Parameters))break;
                 if(!pending.TryDequeue(out next))continue;
                 Interlocked.Decrement(ref queued);points+=next.Positions.Length;batch.Add(next);
             }
@@ -337,6 +391,7 @@ public partial class TerrainGpuSampler : Node
                 FailedRequests+=batch.Count;LastFailure=error.Message;
                 foreach(var item in batch){item.Completion.TrySetResult(null);item.Dispose();}
             }
+            finally{FrameGate?.Report((Time.GetTicksUsec()-operationStart)/1000.0);}
         }
     }
 

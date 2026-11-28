@@ -37,6 +37,10 @@ public partial class GrasslandField
     }
 
     internal bool HasGpuSample(Vector2 position)=>gpuSamples.ContainsKey(position);
+    internal void DiscardGpuSamples()
+    {
+        gpuSamples.Clear();gpuSampleOrder.Clear();
+    }
 
     internal GpuSample CpuReference(Vector2 position)
     {

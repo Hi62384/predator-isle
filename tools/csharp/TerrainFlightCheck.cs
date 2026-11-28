@@ -27,6 +27,24 @@ public partial class TerrainFlightCheck : Node
     private double longest;
     private Label fps=null!,speedReadout=null!;
     private int hudStep;
+    private bool framePacing;
+    private ulong stationaryStart,lastSetupReport;
+    private readonly List<double> stationaryFrames=new(),movingFrames=new(),stationaryStreaming=new(),movingStreaming=new();
+    private long lastStreamingSerial=-1;
+    private static string FrameStats(List<double> source)
+    {
+        var values=source.OrderBy(v=>v).ToArray();
+        if(values.Length==0)return "no samples";
+        double Q(double q)=>values[Math.Clamp((int)Math.Ceiling(q*values.Length)-1,0,values.Length-1)];
+        return $"n={values.Length} mean={values.Average():F3}ms p50={Q(.5):F3}ms p95={Q(.95):F3}ms p99={Q(.99):F3}ms max={values[^1]:F3}ms";
+    }
+    private void RecordFrame(double delta,bool moving)
+    {
+        (moving?movingFrames:stationaryFrames).Add(delta*1000);
+        if(lastStreamingSerial==terrain.StreamingFrameSerial)return;
+        lastStreamingSerial=terrain.StreamingFrameSerial;
+        (moving?movingStreaming:stationaryStreaming).Add(terrain.LastTerrainStreamingMilliseconds);
+    }
 
     private readonly HashSet<int> completedLevels = new();
     private readonly ulong[] firstLayer=new ulong[5];
@@ -44,6 +62,7 @@ public partial class TerrainFlightCheck : Node
             await TerrainShaderPreparation.Prepare(GetTree(),
                 GD.Load<Resource>("res://config/world/terrain_settings.tres"));
         }
+        framePacing=OS.GetCmdlineUserArgs().Contains("frame-pacing");
         sprint = Array.IndexOf(OS.GetCmdlineUserArgs(),"sprint")>=0;
         warm = Array.IndexOf(OS.GetCmdlineUserArgs(),"warm")>=0;
         bend=Array.IndexOf(OS.GetCmdlineUserArgs(),"turn")>=0;
@@ -51,8 +70,14 @@ public partial class TerrainFlightCheck : Node
         cavePass=Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-pass")>=0;
         auditGround=cavePass || Array.IndexOf(OS.GetCmdlineUserArgs(),"audit-ground")>=0;
         var world = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
-        AddChild(world);
         terrain = world.GetNode<ChunkTerrain>("Terrain");
+        if(OS.GetCmdlineUserArgs().Contains("frame-pacing-fixture"))
+        {
+            terrain.ring_settings=(TerrainRingSettings)terrain.ring_settings.Duplicate();
+            terrain.ring_settings.outer_rings=3;
+            GD.Print("Frame pacing software fixture: 3 outer rings; production terrain settings unchanged.");
+        }
+        AddChild(world);
         camera = world.GetNode<Node3D>("FreeCamera");
         fps=world.GetNode<Label>("Interface/FrameRate");
         speedReadout=world.GetNode<Label>("Interface/FlightSpeed");
@@ -129,14 +154,27 @@ public partial class TerrainFlightCheck : Node
             if (terrain._active_chunks.Count == 0 || warm && terrain.committed_revision!=terrain.partition_revision ||
                 auditGround && !(terrain.RequestedRingPlan?.Patches.Where(p=>p.Key.Z<=2).All(p=>terrain._active_chunks.ContainsKey(p.Key)) ?? false))
             {
-                if (now-start>90000){GD.PushError("Terrain did not finish test setup");SetProcess(false);GetTree().Quit(1);}
+                if(framePacing&&now-lastSetupReport>=5000)
+                {
+                    lastSetupReport=now;
+                    var progress=terrain.get_ring_progress();
+                    GD.Print($"Frame pacing startup: {(now-start)/1000.0:F1}s active={progress.GetValueOrDefault("active")} ready={progress.GetValueOrDefault("ready")}/{progress.GetValueOrDefault("requested")} workers={progress.GetValueOrDefault("workers")} jobs={progress.GetValueOrDefault("job_stages")} cave={terrain._cave_streamer?.debug_text()} error={terrain.last_error}");
+                }
+                if (now-start>(framePacing?180000UL:90000UL)){GD.PushError("Terrain did not finish test setup: "+terrain.last_error);SetProcess(false);GetTree().Quit(1);}
                 return;
+            }
+            if(framePacing)
+            {
+                if(stationaryStart==0)stationaryStart=now;
+                RecordFrame(delta,false);
+                if(now-stationaryStart<3000)return;
             }
             GD.Print($"Flight starts with {terrain._active_chunks.Count} published chunks");
             foreach(var item in terrain._active_chunks.Keys)initialRings.Add(item.AsVector3I());
             flight = last = now;
         }
         double t = (now-flight)/1000.0;
+        if(framePacing)RecordFrame(delta,true);
         if(t>=12 && Array.IndexOf(OS.GetCmdlineUserArgs(),"settle")>=0)
         {
             if(stopped==0)
@@ -241,12 +279,25 @@ public partial class TerrainFlightCheck : Node
             if(tile.Z==2 && firstThird<0)firstThird=t;
         }
         if(t < 12) return;
+        if(framePacing)
+        {
+            GD.Print("Frame pacing stationary frame: "+FrameStats(stationaryFrames));
+            GD.Print("Frame pacing moving frame: "+FrameStats(movingFrames));
+            GD.Print("Frame pacing stationary streaming CPU: "+FrameStats(stationaryStreaming));
+            GD.Print("Frame pacing moving streaming CPU: "+FrameStats(movingStreaming));
+            GD.Print($"Frame pacing coverage: {near}/{ticks}, ground holes={holes}/{groundChecks}, initial={initialRings.Count}, active={terrain._active_chunks.Count}, new_cells={seen.Count}, error={terrain.last_error}");
+        }
         GD.Print($"Moving ring 2/3 newly visible tiles: {System.Linq.Enumerable.Count(movingRings,p=>p.Z==1)}/{System.Linq.Enumerable.Count(movingRings,p=>p.Z==2)}; first seen at {firstSecond:F2}/{firstThird:F2} seconds");
         longest=Math.Max(longest,(now-last)/1000.0);
         GD.Print($"FLIGHT speed={(sprint?105:35)} cells={seen.Count} near={near}/{ticks} longest={longest:F2}s active={terrain._active_chunks.Count} error={terrain.last_error}");
         if(auditGround)GD.Print($"Coverage audit: {groundChecks} terrain samples, {holes} uncovered, {caveChecks} entrance frames, {caveGaps} unstitched");
         if (cavePass) GD.Print($"Beach entrance disappeared in {beachEntranceDropouts} frames after first publication");
         SetProcess(false);
+        if(framePacing)
+        {
+            GetTree().Quit(stationaryFrames.Count>0&&movingFrames.Count>0&&movingRings.Count>0&&near>0&&(!auditGround||groundChecks>0&&holes==0)&&terrain.last_error.Length==0?0:1);
+            return;
+        }
         GetTree().Quit((!auditGround || groundChecks>0 && holes==0 && (!cavePass || caveChecks>0 && caveGaps==0 && beachEntranceDropouts==0)) && firstSecond>=0 && firstThird>=0 && System.Linq.Enumerable.Count(movingRings,p=>p.Z==1)>=6 && System.Linq.Enumerable.Count(movingRings,p=>p.Z==2)>=3 && seen.Count>=Math.Ceiling(18*16/terrain.chunk_size) && longest<2 && near>=ticks*.8 && terrain.last_error.Length==0 && hudStep==3 && !speedReadout.Visible ? 0 : 1);
     }
 }

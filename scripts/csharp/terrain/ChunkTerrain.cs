@@ -271,6 +271,8 @@ public partial class ChunkTerrain : Node3D
     }
     public override void _Process(double delta)
     {
+        NumericalFrameGate?.Observe(delta);
+        ringBudget?.Observe(delta,ringLastUploadMilliseconds,ring_settings,!authority_only&&_active_chunks.Count==0);
         _cliff_poll_time += delta;
         if (_cliff_poll_time >= .5)
         {
@@ -298,7 +300,17 @@ public partial class ChunkTerrain : Node3D
         }
         if (!authority_only && _cave_streamer is not null && _cave_streamer.underground_interest(focus))
         {
-            _cave_streamer.tick(focus, point, worker_count, false);
+            ringStream?.Tick(0,()=>throw new InvalidOperationException("Surface generation is paused underground."));
+            double savedBudget=upload_budget_ms;
+            try
+            {
+                upload_budget_ms=ringBudget?.UploadMilliseconds??savedBudget;
+                ulong caveStart=Time.GetTicksUsec();
+                _cave_streamer.tick(focus,point,Math.Max(0,Math.Min(worker_count,FrameWorkerLimit)-(ringStream?.RunningJobs??0)),false);
+                ringLastUploadMilliseconds=0;
+                RecordStreamingFrame((Time.GetTicksUsec()-caveStart)/1000.0);
+            }
+            finally{upload_budget_ms=savedBudget;}
             if (_teleport_pending && _cave_streamer.position_ready(focus))
             {
                 target.GlobalPosition = focus;
@@ -323,6 +335,7 @@ public partial class ChunkTerrain : Node3D
     }
     public void _configure_noise()
     {
+        heightQueryFrame=ulong.MaxValue;heightQueryPosition=Vector2.Inf;
         if(nested_rings)ringSourceRevision++;
         foreach (var cache in new[] { _badlands_mesh_tiles, _coast_mesh_tiles, _jungle_mesh_tiles, _forest_mesh_tiles, _savanna_mesh_tiles, _swamp_mesh_tiles, _mountain_mesh_tiles, _tropical_mesh_tiles }) cache.Clear();
         _settings_snapshot ??= settings.DuplicateDeep(Resource.DeepDuplicateMode.All);
@@ -333,7 +346,20 @@ public partial class ChunkTerrain : Node3D
     public Vector2I get_target_chunk() => _target_chunk;
     public Vector4 _biome_weights(double x, double z) => _sampler._biome_weights(x,z);
     public double _get_height(double x, double z) => _sampler._get_height(x,z);
-    public double get_height_at(Vector3 p) => _get_height(p.X,p.Z);
+    private ulong heightQueryFrame=ulong.MaxValue;
+    private Vector2 heightQueryPosition=Vector2.Inf;
+    private double heightQueryResult;
+    public double get_height_at(Vector3 p)
+    {
+        ulong frame=Engine.GetProcessFrames();
+        var position=new Vector2(p.X,p.Z);
+        if(heightQueryFrame!=frame||heightQueryPosition!=position)
+        {
+            heightQueryResult=_get_height(p.X,p.Z);
+            heightQueryPosition=position;heightQueryFrame=frame;
+        }
+        return heightQueryResult;
+    }
     public double get_temperature_at(Vector3 p) => _sampler.get_temperature(p.X,p.Z);
     public string get_climate_description(Vector3 p) => B("temperature_enabled") ? "regional climate (Grass / Forest / Jungle / Savanna / Swamp / Mountains / Tropical)" : "climate OFF";
     public int _get_biome(double x, double z)
@@ -348,7 +374,7 @@ public partial class ChunkTerrain : Node3D
         return _sampler._jungle_weight>w[strongest]?4:strongest;
     }
     internal string GetCaveName(Vector3 point) =>
-        _cave_streamer is not null && point.Y < get_height_at(point) ? _cave_streamer.CaveNameAt(point) : "";
+        _cave_streamer is not null && _cave_streamer.underground_interest(point) ? _cave_streamer.CaveNameAt(point) : "";
 
     public string get_location_biome(Vector3 point)
     {

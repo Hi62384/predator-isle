@@ -238,6 +238,11 @@ vec2 path_curve(vec2 a,vec2 c1,vec2 c2,vec2 b,float t) {
  float u=1.0-t;
  return a*u*u*u+3.0*c1*u*u*t+3.0*c2*u*t*t+b*t*t*t;
 }
+float trail_box_distance2(vec2 p,vec2 a,vec2 b,vec2 c,vec2 d){
+ vec2 low=min(min(a,b),min(c,d)),high=max(max(a,b),max(c,d));
+ vec2 delta=max(max(low-p,p-high),vec2(0.0));
+ return dot(delta,delta);
+}
 vec2 ground_trail(vec2 p,float size,float width,float pixel_width,float edge_falloff) {
  p=mat2(vec2(0.9135,0.4067),vec2(-0.4067,0.9135))*p;
  // Warp the entire connected network, including its junctions. Unlike moving
@@ -282,6 +287,19 @@ vec2 ground_trail(vec2 p,float size,float width,float pixel_width,float edge_fal
      if(dot(tb,direction)<0.0) tb=-tb;
      float handle=length(ab)*0.36;
      vec2 c1=a+ta*handle,c2=b-tb*handle;
+     if(terrain_trail_bounds && width>0.0){
+      // Both path masks (including junctions) vanish beyond this support.
+      // 1.28 * 1.04 is the maximum authored width multiplier; the largest
+      // join-mask radius is 2.35*w. Account for all noise and AA feathering.
+      float reach=width*1.28*1.04*(2.35+0.5*abs(path_edge_noise_strength))+
+        max(edge_falloff,0.05)+min(pixel_width,size*0.05);
+      reach+=size*0.001+max(abs(p.x),abs(p.y))*0.00001;
+      float reach2=reach*reach;
+      if(trail_box_distance2(p,a,c1,c2,b)>reach2)continue;
+      vec2 ab1=(a+c1)*0.5,bc=(c1+c2)*0.5,cd=(c2+b)*0.5;
+      vec2 m1=(ab1+bc)*0.5,m2=(bc+cd)*0.5,mid=(m1+m2)*0.5;
+      if(min(trail_box_distance2(p,a,ab1,m1,mid),trail_box_distance2(p,mid,m2,cd,b))>reach2)continue;
+     }
      float closest=1e20;
      for(int probe=0;probe<=6;probe++) {
       float candidate=float(probe)/6.0;
@@ -681,7 +699,7 @@ if(.001<jungle_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec
  float ridge_soil=0.0; // Removed: curvature-colored ridge blotches.
  float broken_soil=smoothstep(0.68,0.87,sward)*sparse_family*ground_dirt_coverage*0.4;
  vec2 trail=vec2(0.0);
- if(slope<0.22 && ground_path_coverage>0.0) trail=ground_trail(gp,max(ground_wear_size,40.0)*2.5,ground_wear_width,max(length(position_dx.xz),length(position_dy.xz)),path_edge_softness_metres);
+ if(slope<0.22 && ground_path_coverage>0.0 && shoreline<1.0 && underwater<1.0) trail=ground_trail(gp,max(ground_wear_size,40.0)*2.5,ground_wear_width,max(length(position_dx.xz),length(position_dy.xz)),path_edge_softness_metres);
  trail*= (1.0-smoothstep(0.10,0.22,slope))*(1.0-shoreline)*(1.0-underwater);
  float worn=(trail.x+trail.y*0.22)*ground_path_coverage;
  // Shore succession replaces inland soil instead of adding random patches to it.

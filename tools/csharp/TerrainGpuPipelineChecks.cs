@@ -15,6 +15,7 @@ internal static class TerrainGpuPipelineChecks
     internal static void Run(Node host, Action<bool, string> require)
     {
         using var resources = FixtureResources();
+        TerrainFramePacingChecks.Run(require,resources.Retain(GrassSettings()));
         var policy=new TerrainGpuAdaptivePolicy();
         var policyKey=new TerrainGpuAdaptivePolicy.Key(1,2,16,128);
         using(var baseline=policy.Begin(policyKey)){require(!baseline.UseGpu,"Automatic policy skipped CPU baseline");baseline.Complete(10);}

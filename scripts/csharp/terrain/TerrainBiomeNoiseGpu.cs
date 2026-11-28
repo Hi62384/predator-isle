@@ -14,7 +14,7 @@ public partial class TerrainBiomeNoiseGpu:Node
 {
     private sealed record Request(Vector4[] Input,int Count,int Columns,int Rows,int InputRows,int LatticeRow=0)
     {
-        internal readonly TaskCompletionSource<float[]?> Completion=new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal readonly TaskCompletionSource<byte[]?> Completion=new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
     private readonly ConcurrentQueue<Request> pending=new();
     private readonly object lifecycle=new();
@@ -35,8 +35,15 @@ public partial class TerrainBiomeNoiseGpu:Node
     internal string ShaderPath{get;set;}="res://shaders/terrain_biome_noise_gpu.gdshader";
     internal string? TopologyShaderPath{get;set;}
     internal TerrainGpuAdaptivePolicy? AdaptivePolicy{get;set;}
+    internal TerrainFrameGate? FrameGate{get;set;}
     internal bool TopologyAvailable=>Available&&topologyShader is not null;
     internal bool Available=>Volatile.Read(ref available)!=0;
+    internal bool AcceptingNumericalWork=>Available&&FrameGate is not {AllowSubmission:false};
+    // In automatic mode cap both output and uploaded numeric input. Very
+    // large cave grids remain exact on a worker rather than causing a burst
+    // of texture allocation and synchronous transfer on the render thread.
+    internal bool AllowsBatch(int count,int inputElements)=>FrameGate is null||
+        count<=65536&&inputElements<=65536;
     internal double RequestTimeoutSeconds{get;set;}=30;
     internal long CompletedScalars=>Interlocked.Read(ref completed);
     internal long CacheHits=>Interlocked.Read(ref hitCount);
@@ -62,7 +69,7 @@ public partial class TerrainBiomeNoiseGpu:Node
     private void OnDraw()=>Interlocked.Increment(ref drawVersion);
     internal async Task<TerrainBiomeNoiseCache?> BakeAsync(TerrainBiomeNoisePlan plan,CancellationToken cancellation=default)
     {
-        if(!Available||plan.Count==0||cancellation.IsCancellationRequested)return null;
+        if(!AcceptingNumericalWork||plan.Count==0||cancellation.IsCancellationRequested)return null;
         int columns=Math.Min(256,Math.Max(2,plan.Count)),rows=Math.Max(2,(plan.Count+columns-1)/columns);
         var values=await BakeRawAsync(plan.Inputs(columns,rows),plan.Count,columns,rows,rows*2,cancellation).ConfigureAwait(false);
         if(values is null||cancellation.IsCancellationRequested)return null;
@@ -80,7 +87,7 @@ public partial class TerrainBiomeNoiseGpu:Node
     internal async Task<float[]?> BakeRawAsync(Vector4[] inputs,int count,int columns,int rows,int inputRows,
         CancellationToken cancellation=default)
     {
-        if(!Available||count<1||columns<2||rows<2||inputRows<1||
+        if(!AcceptingNumericalWork||!AllowsBatch(count,inputs.Length)||count<1||columns<2||rows<2||inputRows<1||
             columns>1024||rows>2048||inputRows>2048||count>columns*rows||
             inputs.Length!=columns*inputRows||cancellation.IsCancellationRequested)return null;
         return await Submit(new Request(inputs,count,columns,rows,inputRows),cancellation).ConfigureAwait(false);
@@ -91,10 +98,11 @@ public partial class TerrainBiomeNoiseGpu:Node
     internal Task<float[]?> BakeCaveTopologyAsync(Vector4[] inputs,int latticeRow,int columns,int inputRows,
         CancellationToken cancellation=default)
     {
-        if(!TopologyAvailable||latticeRow is not (17 or 33 or 65)||columns!=256||
+        if(!AcceptingNumericalWork||!TopologyAvailable||latticeRow is not (17 or 33 or 65)||columns!=256||
             inputRows<1||inputRows>2048||inputs.Length!=columns*inputRows)
             return Task.FromResult<float[]?>(null);
         int cells=latticeRow-1,count=cells*cells*cells;
+        if(!AllowsBatch(count,inputs.Length))return Task.FromResult<float[]?>(null);
         int rows=Math.Max(2,(count+columns-1)/columns);
         return Submit(new Request(inputs,count,columns,rows,inputRows,latticeRow),cancellation);
     }
@@ -103,12 +111,22 @@ public partial class TerrainBiomeNoiseGpu:Node
         if(cancellation.IsCancellationRequested)return null;
         lock(lifecycle)
         {
-            if(!Available||pending.Count>=8)return null;
+            if(!Available||FrameGate is {AllowSubmission:false}||pending.Count>=8)return null;
             pending.Enqueue(request);
         }
         try
         {
-            return await request.Completion.Task.WaitAsync(TimeSpan.FromSeconds(RequestTimeoutSeconds),cancellation).ConfigureAwait(false);
+            var bytes=await request.Completion.Task.WaitAsync(TimeSpan.FromSeconds(RequestTimeoutSeconds),cancellation).ConfigureAwait(false);
+            if(bytes is null||cancellation.IsCancellationRequested)return null;
+            var values=new float[request.Count];
+            for(int i=0;i<values.Length;i++)
+            {
+                if((i&1023)==0)cancellation.ThrowIfCancellationRequested();
+                values[i]=BitConverter.Int32BitsToSingle(BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(i*4,4)));
+                if(!float.IsFinite(values[i])){LastFailure="Non-finite biome noise result.";return null;}
+            }
+            Interlocked.Add(ref completed,values.Length);
+            return values;
         }
         catch(TimeoutException){return null;}
         catch(OperationCanceledException){return null;}
@@ -118,6 +136,13 @@ public partial class TerrainBiomeNoiseGpu:Node
     public override void _Process(double delta)
     {
         if(!Available)return;
+        if(FrameGate is {AllowSubmission:false})
+        {
+            if(active is not null){active.Completion.TrySetResult(null);StopFlight();active=null;}
+            while(pending.TryDequeue(out var dropped))dropped.Completion.TrySetResult(null);
+            return;
+        }
+        long frame=(long)Engine.GetProcessFrames();
         if(active is Request flight)
         {
             if(flight.Completion.Task.IsCompleted)
@@ -127,6 +152,8 @@ public partial class TerrainBiomeNoiseGpu:Node
             }
             else if(Interlocked.Read(ref drawVersion)>activeVersion)
             {
+                if(FrameGate is not null&&!FrameGate.TryAcquire(frame))return;
+                ulong operationStart=Time.GetTicksUsec();
                 try
                 {
                     if(flight.LatticeRow>0&&!topologyPass)
@@ -141,13 +168,7 @@ public partial class TerrainBiomeNoiseGpu:Node
                     var bytes=image.GetData();
                     if(bytes.Length!=checked(flight.Columns*flight.Rows*4))
                         throw new InvalidOperationException("Unexpected biome noise readback size.");
-                    var values=new float[flight.Count];
-                    for(int i=0;i<values.Length;i++)
-                    {
-                        values[i]=BitConverter.Int32BitsToSingle(BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(i*4,4)));
-                        if(!float.IsFinite(values[i]))throw new InvalidOperationException("Non-finite biome noise result.");
-                    }
-                    if(flight.Completion.TrySetResult(values))Interlocked.Add(ref completed,values.Length);
+                    flight.Completion.TrySetResult(bytes);
                 }
                 catch(Exception ex){LastFailure=ex.Message;flight.Completion.TrySetResult(null);}
                 finally
@@ -156,15 +177,20 @@ public partial class TerrainBiomeNoiseGpu:Node
                     // primary target and flight until that draw has completed.
                     if(!topologyPass||flight.Completion.Task.IsCompleted)
                     {StopFlight();active=null;}
+                    FrameGate?.Report((Time.GetTicksUsec()-operationStart)/1000.0);
                 }
             }
         }
         if(active is not null)return;
-        while(pending.TryDequeue(out var request))
+        while(!pending.IsEmpty)
         {
+            if(FrameGate is not null&&!FrameGate.TryAcquire(frame))return;
+            if(!pending.TryDequeue(out var request))break;
             if(request.Completion.Task.IsCompleted)continue;
+            ulong operationStart=Time.GetTicksUsec();
             try{Dispatch(request);break;}
             catch(Exception ex){LastFailure=ex.Message;request.Completion.TrySetResult(null);active=null;ReleaseTarget();}
+            finally{FrameGate?.Report((Time.GetTicksUsec()-operationStart)/1000.0);}
         }
     }
     private void Dispatch(Request request)

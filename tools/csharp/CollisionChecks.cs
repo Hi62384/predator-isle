@@ -67,6 +67,24 @@ internal static class CollisionChecks
                 oldNode.Free(); newNode.Free();
             }
         }
+        // Production 96 m collision lattice: exact ordered triangles and
+        // bounded managed allocation with and without distant openings.
+        var large=Grid(96,.23f);var expectedFaces=candidate.surface_faces(large,96);
+        candidate.clipped_indexed_ground(large,Array.Empty<Vector4>());
+        long before=GC.GetAllocatedBytesForCurrentThread();
+        var actualFaces=candidate.clipped_indexed_ground(large,Array.Empty<Vector4>());
+        long allocated=GC.GetAllocatedBytesForCurrentThread()-before;
+        require(actualFaces.SequenceEqual(expectedFaces),"Uncut indexed collision lost triangles");
+        require(allocated<expectedFaces.Length*24L+250000,"Uncut collision allocated temporary polygons");
+        foreach(var portals in new[]{new[]{new Vector4(1000,1000,7,.4f)},
+            new[]{new Vector4(16,18,9,.5f),new Vector4(30,30,12,.2f)}})
+        {
+            var small=Grid(16,.4f);
+            var expected=reference.Call("clipped_ground",small,portals,16).AsVector3Array();
+            require(candidate.clipped_ground(small,portals,16).SequenceEqual(expected),
+                "Collision clipping broadphase changed canonical triangles");
+        }
+        GD.Print($"Uncut collision faces={actualFaces.Length/3}, managed_bytes={allocated}");
         CheckRetention(owner, candidate, require);
     }
 

@@ -64,11 +64,21 @@ public partial class ChunkTerrain
         }
         return flightNodes.TryGetValue(cell,out var tile)&&tile.Node.Mesh!=null&&tile.Node.IsVisibleInTree();
     }
-    private void UpdateFlightSurface(Vector3 point)
+    private (Vector2I Center,Vector2I Ahead,long Product,long Revision,object Render,bool Teleport,
+        object? CaveCut,object? CaveDetail,bool Awaiting)? lastPreviewState;
+    private bool previewNeedsRetry;
+    private long previewIdleSkips,previewRebuilds;
+    private bool HasPendingFlightPreview=>previewNeedsRetry||
+        ringStream is not null&&lastPreviewState?.Product!=ringStream.FlightProductRevision;
+    private void UpdateFlightSurface(Vector3 point,bool allowAdditions=true)
     {
         if(flightMask is null || ringStream is null)return;
         var center=world_to_chunk(point);
         var ahead=ringStream.FlightFocus;
+        var state=(center,ahead,ringStream.FlightProductRevision,ringSourceRevision,(object)committedRender,_teleport_pending,
+            (object?)_cave_streamer?._surface_transaction,(object?)_cave_streamer?._detail_columns,_cave_streamer?.AwaitingLocalMap==true);
+        if(lastPreviewState==state&&!previewNeedsRetry){previewIdleSkips++;return;}
+        lastPreviewState=state;previewNeedsRetry=false;
         var caves=CaveStreams().ToArray();
         bool changed=false;
         foreach(var cell in flightNodes.Keys.ToArray())
@@ -84,6 +94,7 @@ public partial class ChunkTerrain
             SetFlightCell(cell,false);changed=true;
         }
         flightRevision=ringSourceRevision;
+        int addedFine=0;
         if(!_teleport_pending)
         {
             // Upload the tile under the camera and one ahead before side
@@ -92,20 +103,20 @@ public partial class ChunkTerrain
             for(int dz=-1;dz<=1;dz++)
             for(int dx=-1;dx<=1;dx++)
                 if(dx!=0 || dz!=0)candidates.Add(center+new Vector2I(dx,dz));
-            int uploaded=0;
-            foreach(var cell in candidates)
+            foreach(var cell in candidates.Distinct())
             {
                 var key=new Vector3I(cell.X,cell.Y,0);
                 if(flightNodes.ContainsKey(cell)||_active_chunks.ContainsKey(key)||CaveOwnsTerrainCell(cell))continue;
                 var data=ringStream.ReadyFine(cell);
                 if(data is null||caves.Any(c=>c.DeferFinePreview(key)))continue;
+                if(!allowAdditions){previewNeedsRetry=true;break;}
                 var node=new MeshInstance3D{Position=new Vector3((float)data.Patch.OriginX,0,(float)data.Patch.OriginZ)};
                 AddChild(node);AddFlightWater(node,data);flightNodes.Add(cell,new FlightTile(node,data));SetFlightCell(cell,true);
                 changed=true;
-                if(++uploaded>=2)break;
+                if(++addedFine>=1){previewNeedsRetry=true;break;}
             }
         }
-        bool middleChanged=UpdateMiddleSurface(center);
+        bool middleChanged=UpdateMiddleSurface(center,allowAdditions&&addedFine==0);
         foreach(var pair in flightNodes)
         {
             var cell=pair.Key;
@@ -125,8 +136,11 @@ public partial class ChunkTerrain
             }
             if(!rebuild)continue;
             var arrays=data.Arrays.Duplicate();
+            var fittedVertices=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            var fittedNormals=arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
             for(int side=0;side<4;side++)
-                if(tile.Neighbors[side] is {} ground)MatchFlightEdges(arrays,data,ground,1<<side);
+                if(tile.Neighbors[side] is {} ground)MatchFlightEdges(fittedVertices,fittedNormals,data,ground,side);
+            arrays[(int)Mesh.ArrayType.Vertex]=fittedVertices;arrays[(int)Mesh.ArrayType.Normal]=fittedNormals;
             if(node.Mesh is null)
             {
                 var result=RingUploadPayload(data,arrays,groundOnly:true);
@@ -141,14 +155,17 @@ public partial class ChunkTerrain
                 mesh.SurfaceSetMaterial(0,node.Mesh.SurfaceGetMaterial(0));
                 node.Mesh=mesh;
             }
-            tile.DrawVertices=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            tile.DrawVertices=fittedVertices;
             changed=true;
 
         }
         if(changed)flightTexture!.Update(flightMask);
-        if(changed || middleChanged)UpdatePreviewSeams();
+        if(changed || middleChanged){previewRebuilds++;UpdatePreviewSeams();}
     }
     private Image? middleMask;
+    private readonly Color[] middleCoverage=new Color[64*64];
+    private static int MiddleIndex(int x,int z)=>(x&63)+(z&63)*64;
+    private Color MiddlePixel(int x,int z)=>middleCoverage[MiddleIndex(x,z)];
     private ImageTexture? middleTexture;
     private readonly Dictionary<Vector3I,MeshInstance3D> middleNodes=new();
     internal readonly HashSet<Vector3I> VisibleMiddle=new();
@@ -177,7 +194,7 @@ public partial class ChunkTerrain
         return false;
     }
 
-    private bool UpdateMiddleSurface(Vector2I center)
+    private bool UpdateMiddleSurface(Vector2I center,bool allowAdditions)
     {
         var state=(center,ringSourceRevision,(object)committedRender,_teleport_pending,(object?)_cave_streamer?._surface_transaction);
         bool changed=middleState!=state;
@@ -203,16 +220,17 @@ public partial class ChunkTerrain
                 if(middleNodes.ContainsKey(key) || committedRender.TryGetValue(key,out var existing)&&existing.Patch.Hole.Empty)continue;
                 var data=ringStream!.ReadyFlight(key);
                 if(data is null)continue;
+                if(!allowAdditions){previewNeedsRetry=true;continue;}
                 var mesh=Upload(RingUploadPayload(data,data.Arrays,true),key,out _,data);
                 var material=(ShaderMaterial)mesh.SurfaceGetMaterial(0).Duplicate();
                 material.SetShaderParameter("middle_preview",true);
                 mesh.SurfaceSetMaterial(0,material);
                 var node=new MeshInstance3D{Position=new Vector3((float)data.Patch.OriginX,0,(float)data.Patch.OriginZ),Mesh=mesh};
-                AddChild(node);AddFlightWater(node,data);middleNodes.Add(key,node);middleSources.Add(key,data);added=changed=true;
+                AddChild(node);AddFlightWater(node,data);middleNodes.Add(key,node);middleSources.Add(key,data);added=changed=true;previewNeedsRetry=true;
             }
         }
         if(!changed)return false;
-        middleState=state;middleMask!.Fill(Colors.Transparent);VisibleMiddle.Clear();
+        middleState=state;Array.Clear(middleCoverage);VisibleMiddle.Clear();
         // Each base cell belongs to the finest available draw. Canonical terrain wins ties.
         foreach(var key in middleNodes.Keys.OrderByDescending(k=>k.Z))
         {
@@ -227,7 +245,7 @@ public partial class ChunkTerrain
                     cave._surface_columns.ContainsKey(new Vector2I((int)Math.Floor((x+.5)*size/64),(int)Math.Floor((z+.5)*size/64))))continue;
                 var owner=CommittedSurface(new Vector2I(x,z))?.Patch;
                 if(owner.HasValue && owner.Value.Key.Z<=key.Z)continue;
-                middleMask.SetPixel(x&63,z&63,new Color(x,z,key.Z,1));
+                middleCoverage[MiddleIndex(x,z)]=new Color(x,z,key.Z,1);
             }
         }
         foreach(var (key,node) in middleNodes)
@@ -238,13 +256,15 @@ public partial class ChunkTerrain
             for(int dx=0;dx<span&&!visible;dx++)
             {
                 int x=key.X*span+dx,z=key.Y*span+dz;
-                var pixel=middleMask.GetPixel(x&63,z&63);
+                var pixel=MiddlePixel(x,z);
                 visible=pixel.A>0 && pixel.R==x && pixel.G==z && pixel.B==key.Z;
             }
             node.Visible=visible;if(visible)VisibleMiddle.Add(key);
         }
         foreach(var key in VisibleMiddle.OrderByDescending(k=>k.Z))
             FitMiddleEdges(key);
+        // Image is RGBA float; the managed array retains the same four lanes.
+        middleMask!.SetData(64,64,false,Image.Format.Rgbaf,System.Runtime.InteropServices.MemoryMarshal.AsBytes(middleCoverage.AsSpan()).ToArray());
         middleTexture!.Update(middleMask);
         return true;
     }
@@ -268,36 +288,39 @@ public partial class ChunkTerrain
         if(middleNeighbors.TryGetValue(key,out var old) && old.SequenceEqual(neighbors))return;
         middleNeighbors[key]=neighbors;
         var arrays=source.Arrays.Duplicate();
+        var fittedVertices=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var fittedNormals=arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
         for(int i=0;i<neighbors.Length;i++)
             if(neighbors[i] is {} ground)
-                MatchFlightEdges(arrays,source,ground,1<<(i/span),i%span,span);
+                MatchFlightEdges(fittedVertices,fittedNormals,source,ground,i/span,i%span,span);
+        arrays[(int)Mesh.ArrayType.Vertex]=fittedVertices;arrays[(int)Mesh.ArrayType.Normal]=fittedNormals;
         var mesh=new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,flags:TerrainGpuGrids.ControlFlags);
         var node=middleNodes[key];
         mesh.SurfaceSetMaterial(0,node.Mesh.SurfaceGetMaterial(0));
         node.Mesh=mesh;
         middleDraw[key]=source with{Arrays=arrays,Products=source.Products! with{
-            Vertices=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array(),
-            Normals=arrays[(int)Mesh.ArrayType.Normal].AsVector3Array()}};
+            Vertices=fittedVertices,
+            Normals=fittedNormals}};
     }
     private static readonly Vector2I[] FlightSides={Vector2I.Left,Vector2I.Right,Vector2I.Up,Vector2I.Down};
     private void SetFlightCell(Vector2I cell,bool covered)
     {
         flightMask!.SetPixel(cell.X&7,cell.Y&7,covered?new Color(cell.X,cell.Y,1):Colors.Transparent);
     }
-    private static void MatchFlightEdges(A arrays,TerrainRingMeshGeometry.Data fine,TerrainRingMeshGeometry.Data coarse,int borders,int part=0,int parts=1)
+    // Walk only the selected edge, not the entire two-dimensional grid.
+    // Both vertex arrays are decoded and written once per mesh, not per edge.
+    private static void MatchFlightEdges(Vector3[] verts,Vector3[] normals,TerrainRingMeshGeometry.Data fine,TerrainRingMeshGeometry.Data coarse,int side,int part=0,int parts=1)
     {
-        var verts=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-        var normals=arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
         var coarseNormals=coarse.Products?.Normals??coarse.Arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
         var surface=coarse.Products?.Vertices??coarse.Arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
         var axis=coarse.Topology.Axis.Span;int row=fine.Topology.Axis.Length,n=axis.Length;
-        for(int z=0;z<row;z++)
-        for(int x=0;x<row;x++)
+        for(int station=0;station<row;station++)
         {
-            if(!((x==0&&(borders&1)!=0)||(x==row-1&&(borders&2)!=0)||(z==0&&(borders&4)!=0)||(z==row-1&&(borders&8)!=0)))continue;
+            int x=side==0?0:side==1?row-1:station;
+            int z=side==2?0:side==3?row-1:station;
             ref var v=ref verts[z*row+x];
-            double along=(borders&3)!=0?v.Z:v.X;
+            double along=side<2?v.Z:v.X;
             if(along<fine.Patch.Size*part/parts || along>fine.Patch.Size*(part+1)/parts)continue;
             double scale=coarse.Topology.Denominator/coarse.Patch.Size;
             double u=(fine.Patch.OriginX+v.X-coarse.Patch.OriginX)*scale,w=(fine.Patch.OriginZ+v.Z-coarse.Patch.OriginZ)*scale;
@@ -310,8 +333,6 @@ public partial class ChunkTerrain
             v.Y=surface[first].Y*w0+surface[a+1].Y*wx+surface[a+n].Y*wz;
             normals[z*row+x]=(coarseNormals[first]*w0+coarseNormals[a+1]*wx+coarseNormals[a+n]*wz).Normalized();
         }
-        arrays[(int)Mesh.ArrayType.Normal]=normals;
-        arrays[(int)Mesh.ArrayType.Vertex]=verts;
     }
     private static int Segment(ReadOnlySpan<int> axis,double coordinate)
     {

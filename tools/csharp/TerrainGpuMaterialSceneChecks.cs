@@ -66,6 +66,7 @@ internal static class TerrainGpuMaterialSceneChecks
                     foreach(string name in new[]{"grass_macro","meso_mask"})material.SetShaderParameter(name,mask);
                     foreach(string name in new[]{"cavity_portals","alien_tissue_flow"})material.SetShaderParameter(name,emptyTexture);
                     material.SetShaderParameter("terrain_material_sample_pruning",variant==1);
+                    material.SetShaderParameter("terrain_trail_bounds",variant==1);
                     material.SetShaderParameter("terrain_grid_enabled",true);
                     material.SetShaderParameter("terrain_grid_rows",2);
                     material.SetShaderParameter("terrain_grid_scale",span/topology.Denominator);

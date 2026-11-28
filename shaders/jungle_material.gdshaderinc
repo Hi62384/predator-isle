@@ -55,10 +55,12 @@ void shade_jungle(vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 col
  vec4 leaves=soil;vec3 lg=sg;
  if(litter>.001)jungle_sample(0,jungle_ground_metres*1.2,dx,dy,projection,n,fine,leaves,lg);
  color=mix(soil.rgb,leaves.rgb,litter);rough=mix(soil.a,leaves.a,litter);gradient=mix(sg,lg,litter)*jungle_normal_strength;
- vec4 cover;vec3 cover_g;jungle_sample(6,jungle_ground_metres,dx,dy,projection,n,fine,cover,cover_g);
+ float ground_moss=smoothstep(.7,.94,wet)*jungle_moss*(1.0-mud)*(1.0-rock)*.3;
+ float living_amount=jungle_green_coverage*(1.0-mud*.7);
+ vec4 cover=vec4(0);vec3 cover_g=vec3(0);
+ if(!terrain_material_sample_pruning||living_amount!=0.0||ground_moss>.001)jungle_sample(6,jungle_ground_metres,dx,dy,projection,n,fine,cover,cover_g);
  float cover_luma=dot(cover.rgb,vec3(.2126,.7152,.0722));
  vec3 living_cover=mix(cover.rgb,jungle_green_tint*clamp(cover_luma/.42,.35,1.8),.85);
- float living_amount=jungle_green_coverage*(1.0-mud*.7);
  color=mix(color,living_cover,living_amount);rough=mix(rough,max(cover.a,.78),living_amount);gradient=mix(gradient,cover_g*jungle_normal_strength,living_amount);
  if(mud>.001){vec4 s;vec3 g;jungle_sample(2,jungle_ground_metres*1.7,dx,dy,projection,n,fine,s,g);color=mix(color,s.rgb,mud);rough=mix(rough,max(s.a,.48),mud);gradient=mix(gradient,g*jungle_normal_strength*.65,mud);}
  float gravel=bank*(1.0-mud*.6)*(1.0-rock)*.65;
@@ -71,7 +73,6 @@ void shade_jungle(vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 col
   if(moss>.001){vec4 ms;vec3 mg;jungle_sample(5,jungle_rock_metres,dx,dy,projection,n,fine,ms,mg);s=mix(s,ms,moss);g=mix(g,mg,moss);}
   color=mix(color,s.rgb,rock);rough=mix(rough,s.a,rock);gradient=mix(gradient,g*jungle_rock_normal,rock);
  }
- float ground_moss=smoothstep(.7,.94,wet)*jungle_moss*(1.0-mud)*(1.0-rock)*.3;
  if(ground_moss>.001){vec4 s=cover;vec3 g=cover_g;if(!terrain_material_sample_pruning)jungle_sample(6,jungle_ground_metres,dx,dy,projection,n,fine,s,g);color=mix(color,s.rgb,ground_moss);gradient=mix(gradient,g*jungle_normal_strength,ground_moss);rough=mix(rough,s.a,ground_moss);}
  color*=jungle_albedo_gain*mix(1.0,.88,wet*.6)*(1.0+(macro-.5)*jungle_macro);
  rough=clamp(rough,mix(.74,.54,mud),.98);gradient-=n*dot(n,gradient);

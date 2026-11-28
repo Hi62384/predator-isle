@@ -16,7 +16,7 @@ internal sealed class TerrainGpuPreparation
     private readonly TerrainGpuAdaptivePolicy policy=new();
     internal TerrainGpuAdaptivePolicy.Attempt Begin(TerrainMeshBuilder builder,TerrainRingLayout.Patch patch,int resolution,long revision)
     {
-        if(!sampler.Available)return TerrainGpuAdaptivePolicy.Explicit(false);
+        if(!sampler.AcceptingNumericalWork)return TerrainGpuAdaptivePolicy.Explicit(false);
         if(!automatic)return TerrainGpuAdaptivePolicy.Explicit(true);
         if(patch.Size/resolution<4)return TerrainGpuAdaptivePolicy.Explicit(false);
         var regions=builder._native_regions;int mask=0;
@@ -38,11 +38,11 @@ internal sealed class TerrainGpuPreparation
     internal async Task<TerrainBiomeNoiseCache?> PrepareBiomeNoiseAsync(TerrainMeshBuilder builder,
         TerrainRingLayout.Patch patch,int resolution,CancellationToken cancellation)
     {
-        if(sampler.BiomeNoise is not {Available:true} noise||automatic&&patch.Size/resolution<4)return null;
+        if(sampler.BiomeNoise is not {AcceptingNumericalWork:true} noise||automatic&&patch.Size/resolution<4)return null;
         var plan=TerrainBiomeNoisePlan.Create(builder,topology,patch,resolution,filterDistant,includeShapeRefinement,cancellation);
         if(plan.Count<(automatic?1024:64))return null;
         var cache=await noise.BakeAsync(plan,cancellation).ConfigureAwait(false);
-        if(cache is not null&&sampler.BiomeShape is {Available:true} shape)
+        if(cache is not null&&sampler.BiomeShape is {AcceptingNumericalWork:true} shape)
         {
             cancellation.ThrowIfCancellationRequested();
             var shapes=TerrainBiomeShapePlan.Create(plan,cache,cancellation);
@@ -53,7 +53,7 @@ internal sealed class TerrainGpuPreparation
 
     internal async Task<Result> PrepareAsync(TerrainMeshBuilder builder,TerrainRingLayout.Patch patch,int resolution,CancellationToken cancellation)
     {
-        if(!sampler.Available)return default;
+        if(!sampler.AcceptingNumericalWork)return default;
         // A tiny nearby grid already shares a very small set of cached 4 m field
         // nodes. Avoid adding a render/readback round trip to its physics readiness.
         if(automatic&&patch.Size/resolution<4)return default;
