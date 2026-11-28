@@ -156,6 +156,7 @@ public partial class CaveField : RefCounted, ICaveField
     internal long SpatialReferences;
     public D chunks { get; set; } = new();
     public D _biome_assignment { get; set; } = new();
+    internal CaveBiomeSelection.WeightSampler? CompilationWeights;
     public D _biome_locks { get; set; } = new();
     public A _protected_shores { get; set; } = new();
     public A precise_shores { get; set; } = new();

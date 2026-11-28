@@ -26,7 +26,15 @@ internal static class TerrainGpuMaterialSceneChecks
         string source=FileAccess.GetFileAsString("res://shaders/terrain_biomes.gdshader");
         require(source.Length>0,"The production terrain spatial shader is missing");
         bool legacyInterpolation=RenderingServer.GetCurrentRenderingMethod()=="gl_compatibility";
-        require(System.Text.RegularExpressions.Regex.Matches(source,@"(?m)^varying ").Count==16,
+        // view_distance is assigned in fragment(), not transported from vertex().
+        // It therefore does not consume the vertex-to-fragment varying budget.
+        const string fragmentVarying="varying float view_distance;";
+        int fragmentStart=source.IndexOf("void fragment()",StringComparison.Ordinal);
+        require(fragmentStart>=0&&source.Contains(fragmentVarying,StringComparison.Ordinal)
+            &&!source[..fragmentStart].Contains("view_distance=",StringComparison.Ordinal)
+            &&source[fragmentStart..].Contains("view_distance=length(VERTEX);",StringComparison.Ordinal),
+            "Unexpected view-distance interpolation ownership");
+        require(System.Text.RegularExpressions.Regex.Matches(source.Replace(fragmentVarying,"",StringComparison.Ordinal),@"(?m)^varying ").Count==16,
             "The production surface interface must leave one varying location for cave controls");
         var topology=new TerrainRingTopology().Get(1,false,TerrainRingLayout.Mask.None);
         var grids=new TerrainGpuGrids();var template=grids.Template(topology);

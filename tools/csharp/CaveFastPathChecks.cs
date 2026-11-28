@@ -11,6 +11,7 @@ internal static class CaveFastPathChecks
     internal static void Run(Action<bool,string> require)
     {
         CheckSharedGeometry(require);
+        CheckCompiledWeights(require);
         int tested=0;
         foreach(int style in Enumerable.Range(0,8))
         {
@@ -52,6 +53,29 @@ internal static class CaveFastPathChecks
             }
         }
         GD.Print($"Cave scalar pruning parity: {tested} exact comparisons");
+    }
+    private static void CheckCompiledWeights(Action<bool,string> require)
+    {
+        var assignment=new Godot.Collections.Dictionary{["fallback"]="default"};
+        var candidates=new A();
+        for(int i=0;i<12;i++)candidates.Add(new Godot.Collections.Dictionary{
+            ["biome_id"]=i%3==0?"frozen":i%3==1?"crystal":"fungal",["id"]="zone-"+(12-i),
+            ["reach_m"]=100d+i*17,["transition_m"]=25d+i*3,
+            ["distances"]=new Godot.Collections.Dictionary{["a"]=i*8d,["b"]=(12-i)*11d,["c"]=i*2d}});
+        assignment["candidates"]=candidates;
+        var sampler=new CaveBiomeSelection.WeightSampler(assignment);
+        foreach(var pair in new[]{("a","b"),("b","a"),("c","c"),("missing","b"),("missing","missing")})
+        foreach(double length in new[]{0d,79d,240d})
+        for(int i=-1;i<=101;i++)
+        {
+            double station=i*length/100;
+            var expected=CaveBiomeSelection.AlongEdge(assignment,pair.Item1,pair.Item2,station,length)["weights"].AsGodotDictionary();
+            var actual=sampler.Sample(pair.Item1,pair.Item2,station,length);
+            require(expected.Count==actual.Count,"Compiled biome weight count differs");
+            foreach(var entry in expected)require(actual.TryGetValue(entry.Key.AsString(),out var v)&&v==entry.Value.AsDouble(),
+                "Compiled biome weights differ from canonical graph blending");
+            require(ReferenceEquals(actual,sampler.Sample(pair.Item1,pair.Item2,station,length)),"Repeated station was recomputed");
+        }
     }
     private static void CheckSharedGeometry(Action<bool,string> require)
     {

@@ -42,6 +42,9 @@ internal static class CaveFieldCompiler
             specialized.Add(candidate); f.BiomeFields[id] = new();
         }
         if (specialized.Count > 0) { f._biome_assignment = assignment.Duplicate(); f._biome_assignment["candidates"] = specialized; }
+        f.CompilationWeights=f.BiomeFields.Count>0?new CaveBiomeSelection.WeightSampler(f._biome_assignment):null;
+        try
+        {
         var edges = extraEdges.Duplicate();
         foreach (var item in regions)
         {
@@ -157,5 +160,7 @@ internal static class CaveFieldCompiler
         }
         foreach (var bucket in f.Bins.Values) f.references += bucket.Count;
         f.InvalidatePacked(); return true;
+        }
+        finally{f.CompilationWeights=null;}
     }
 }

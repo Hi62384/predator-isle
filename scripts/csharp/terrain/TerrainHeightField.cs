@@ -423,6 +423,14 @@ public partial class TerrainHeightField : RefCounted
         bool coastalOrganic = coastal_structure_height_cache_enabled && _coast is not null && _extras[7] is not null && chunkSize >= 8192;
         normal_height_cache_capacity=coastalOrganic?65536:8192;while(normalHeights.Count>normal_height_cache_capacity&&normalOrder.TryDequeue(out var old))normalHeights.Remove(old);
     }
+    internal void RetainRingCollisionSamples(int vertexCount)
+    {
+        // A 96 m ring's one-metre collision lattice alone exceeds the old
+        // 8192-entry memo. Retain the complete working set, including normal
+        // probes and material samples, rather than evicting the first rows.
+        int needed=Math.Min(65536,Math.Max(8192,vertexCount*2+2048));
+        normal_height_cache_capacity=Math.Max(normal_height_cache_capacity,needed);
+    }
     public double normal_height(double x, double z)
     {
         query_changed = false;

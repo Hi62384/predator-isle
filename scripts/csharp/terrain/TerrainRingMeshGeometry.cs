@@ -73,6 +73,11 @@ public sealed class TerrainRingMeshGeometry
         {
             stage?.Invoke("surface samples");
             builder.chunk_size=patch.Size;builder.PrepareRing();builder._native_height.select_normal_cache_capacity(patch.Size);
+            if(patch.Key.Z<=1&&!surfaceOnly)
+            {
+                int groundRow=(int)Math.Ceiling(patch.Size)+3;
+                builder._native_height.RetainRingCollisionSamples(groundRow*groundRow);
+            }
             // The hole changes triangle ownership, not the world-space sample lattice.
             if(sameTile is not null&&(sameTile.Patch.Key!=patch.Key||sameTile.Patch.Size!=patch.Size||
                 sameTile.Products is null||sameTile.Topology.Denominator!=resolution*3))sameTile=null;

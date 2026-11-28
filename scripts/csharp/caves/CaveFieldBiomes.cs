@@ -12,6 +12,14 @@ internal static class CaveFieldBiomes
 {
     internal static void Bind(CaveField f, int feature, string from, string to, double first, double last, double length)
     {
+        if(f.CompilationWeights is {} sampler)
+        {
+            var firstWeights=sampler.Sample(from,to,first,length);
+            var lastWeights=sampler.Sample(from,to,last,length);
+            foreach(var pair in f.BiomeFields)pair.Value[feature]=new Vector2(
+                (float)firstWeights.GetValueOrDefault(pair.Key),(float)lastWeights.GetValueOrDefault(pair.Key));
+            f.InvalidatePacked();return;
+        }
         var a = CaveBiomeSelection.AlongEdge(f._biome_assignment, from, to, first, length)["weights"].AsGodotDictionary();
         var b = CaveBiomeSelection.AlongEdge(f._biome_assignment, from, to, last, length)["weights"].AsGodotDictionary();
         foreach (var pair in f.BiomeFields) pair.Value[feature] = new Vector2((float)Num(a, pair.Key), (float)Num(b, pair.Key));
