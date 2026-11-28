@@ -220,7 +220,40 @@ public partial class CaveMesher : RefCounted
                 screened=CaveGpuLattice.TryFill(gpu,native,origin,row,(float)step_metres,values,out exactSamples);
             if(screened){GpuLatticeSamples=latticeCount;GpuLatticeExactSamples=exactSamples;}
         }
-        if(!screened)
+        if(!screened && !reuseSurface && Field is CaveField sparse &&
+            (sparse.GetType()==typeof(CaveField)||sparse.GetType()==typeof(PortalCaveField)) &&
+            CaveField.SafePoint(origin)&&CaveField.SafePoint(origin+Vector3.One*64))
+        {
+            // A 16 m spatial bin owns a contiguous run of X samples. Resolve
+            // its feature list once and write empty bins in bulk; retain
+            // exactly the same scalar values, order, and 2 m lattice.
+            Span<int> bx=stackalloc int[row],by=stackalloc int[row],bz=stackalloc int[row];
+            for(int i=0;i<row;i++)
+            {
+                bx[i]=(int)Math.Floor(xs[i]/CaveField.BinMetres);
+                by[i]=(int)Math.Floor(ys[i]/CaveField.BinMetres);
+                bz[i]=(int)Math.Floor(zs[i]/CaveField.BinMetres);
+            }
+            for(int z=0;z<row;z++)for(int y=0;y<row;y++)
+            {
+                int first=0;
+                while(first<row)
+                {
+                    int last=first+1;while(last<row&&bx[last]==bx[first])last++;
+                    int offset=row*y+plane*z;
+                    if(!sparse.Bins.TryGetValue(new Vector3I(bx[first],by[y],bz[z]),out var features))
+                        values.AsSpan(offset+first,last-first).Fill((float)CaveField.Far);
+                    else
+                    {
+                        var span=System.Runtime.InteropServices.CollectionsMarshal.AsSpan(features);
+                        for(int x=first;x<last;x++)
+                            values[offset+x]=(float)sparse.Evaluate(new Vector3(xs[x],ys[y],zs[z]),span);
+                    }
+                    first=last;
+                }
+            }
+        }
+        else if(!screened)
         for (int z = 0; z < row; z++)
         for (int y = 0; y < row; y++)
         for (int x = 0; x < row; x++)

@@ -177,14 +177,27 @@ internal static class CaveFieldEvaluation
                 }
             }
             double y = point.Y - floorY;
-            double arch = (new Vector2((float)(radius / size.X), (float)((y - f.ArchCenter[feature]) / f.ArchHeight[feature])).Length() - 1.0) * f.ArchScale[feature];
             int style = f.Styles[feature];
+            double radial=radius/size.X,vertical=(y-f.ArchCenter[feature])/f.ArchHeight[feature];
+            if(f.PruneDistantFeatures)
+            {
+                double best=f.Kinds[feature]==1?opening:closed;
+                // Both the floor and a lower bound on the Lp arch must
+                // improve the current union. All joints/folds and wall noise
+                // are bounded; floor relief only increases the distance.
+                if(-y>=best)continue;
+                double norm=Math.Max(Math.Abs(radial),Math.Abs(vertical));
+                double scale=f.ArchScale[feature];
+                double slack=.001+.00001*(1+norm*scale);
+                if(double.IsFinite(norm)&&(norm-1)*scale-.77-slack>=best)continue;
+            }
+            double arch;
             if (style is 1 or 2 or 3 or 5)
             {
                 double exponent = style == 1 ? 4 : style == 2 ? 3.4 : style == 3 ? 2.8 : 2.5;
-                double radial = Math.Abs(radius / size.X), vertical = Math.Abs((y - f.ArchCenter[feature]) / f.ArchHeight[feature]);
-                arch = (Math.Pow(Math.Pow(radial, exponent) + Math.Pow(vertical, exponent), 1 / exponent) - 1) * f.ArchScale[feature];
+                arch = (Math.Pow(Math.Pow(Math.Abs(radial), exponent) + Math.Pow(Math.Abs(vertical), exponent), 1 / exponent) - 1) * f.ArchScale[feature];
             }
+            else arch=(new Vector2((float)radial,(float)vertical).Length()-1.0)*f.ArchScale[feature];
             if (style is 2 or 3 or 4)
             {
                 double joint = .5 + .5 * Math.Sin(point.Y * (style == 2 ? .61 : .19) + point.X * .013 + point.Z * .017);

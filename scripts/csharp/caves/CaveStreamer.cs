@@ -113,7 +113,7 @@ public partial class CaveStreamer : Node3D
     public CaveWorkload? worker()
     {
         if(_idle.Count>0){var value=_idle[^1].As<CaveWorkload>();_idle.RemoveAt(_idle.Count-1);return value;}
-        var work=new CaveWorkload{GpuLattice=caveGpu,PublishLocalEntrances=true};if(!work.configure(host!.Get("_settings_snapshot").As<Resource>(),configuration!,host.Get("world_seed").AsInt64(),host.Get("water_level").AsDouble())){work.Dispose();return null;}return work;
+        var work=new CaveWorkload{GpuLattice=caveGpu,PublishLocalEntrances=true,IndexLiveMeshes=true};if(!work.configure(host!.Get("_settings_snapshot").As<Resource>(),configuration!,host.Get("world_seed").AsInt64(),host.Get("water_level").AsDouble())){work.Dispose();return null;}return work;
     }
     public int dispatch_allowance(long terrain_free_slots,long cave_jobs,bool terrain_waiting)=>dispatch_allowance(terrain_free_slots,cave_jobs,terrain_waiting,4);
     public int dispatch_allowance(long terrain_free_slots,long cave_jobs,bool terrain_waiting,long total_workers)
@@ -173,7 +173,15 @@ public partial class CaveStreamer : Node3D
         }
         PreloadAcrossBoundary(point);
         bool underground=underground_interest(point);
-        if(underground!=wasUnderground){_last_plan=Vector3.Inf;wasUnderground=underground;}
+        if(underground!=wasUnderground)
+        {
+            _last_plan=Vector3.Inf;wasUnderground=underground;
+            if(!underground){_wanted.Clear();_pending.Clear();_ready.Clear();}
+        }
+        if(!underground&&now-lastInteriorTrim>=250000)
+        {
+            lastInteriorTrim=now;TrimInterior(point,protected_point);
+        }
         if(underground&&_bundle.Count>0){if(!_last_plan.IsFinite()||_last_plan.DistanceTo(point)>=16)plan(point,protected_point);else if(_pending.Count==0)refill_pending();}
         if(host!.HasMethod("_commit_partition"))service_surface(point);
         if(_surface_batch==null&&_surface_request.Count>0)
@@ -297,7 +305,7 @@ public partial class CaveStreamer : Node3D
             {
                 var mesh=new ArrayMesh();mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);mesh.SurfaceSetMaterial(0,interior);
                 node=new MeshInstance3D{Mesh=mesh,Position=(Vector3)key*64,CastShadow=HostFlag("terrain_shadows")?GeometryInstance3D.ShadowCastingSetting.DoubleSided:GeometryInstance3D.ShadowCastingSetting.Off};
-                var body=new StaticBody3D{Name="CaveCollision",CollisionMask=0,CollisionLayer=HostFlag("terrain_collision_enabled")?1u:0};var shape=new ConcavePolygonShape3D{BackfaceCollision=true};shape.SetFaces(arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array());body.AddChild(new CollisionShape3D{Shape=shape});node.AddChild(body);AddChild(node);
+                var body=new StaticBody3D{Name="CaveCollision",CollisionMask=0,CollisionLayer=HostFlag("terrain_collision_enabled")?1u:0};var shape=new ConcavePolygonShape3D{BackfaceCollision=true};shape.SetFaces(data.TryGetValue("collision_faces",out var collisionFaces)?collisionFaces.AsVector3Array():arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array());body.AddChild(new CollisionShape3D{Shape=shape});node.AddChild(body);AddChild(node);
                 _water.attach(node,Get(data,"water",new D()).AsGodotDictionary(),Flag("common_vertex_projection"));
             }
             else if(frontiers.Count>0||features.Count>0)
@@ -313,11 +321,45 @@ public partial class CaveStreamer : Node3D
     }
     private static Variant Get(D data,Vector3I key,Variant fallback)=>data.ContainsKey(key)?data[key]:fallback;
     public void refresh_frontiers(){if(!_frontiers_dirty)return;_frontiers.synchronize(_cells,HostFlag("terrain_collision_enabled"));_frontiers_dirty=false;}
+    private ulong lastInteriorTrim;
+    private void TrimInterior(Vector3 point,Vector3 protectedPoint)
+    {
+        double radius=Number("preload_radius_metres")+64;
+        foreach(var raw in _cells.Keys.ToArray())
+        {
+            var key=raw.AsVector3I();if(_surface_owned.ContainsKey(key))continue;
+            var lo=(Vector3)key*64;var hi=lo+Vector3.One*64;
+            if(point.DistanceTo(point.Clamp(lo,hi))<=radius||
+                protectedPoint.DistanceTo(protectedPoint.Clamp(lo,hi))<=radius)continue;
+            var node=_cells[key].As<MeshInstance3D>();
+            if(Valid(node)){node!.GetNode<StaticBody3D>("CaveCollision").CollisionLayer=0;node.QueueFree();}
+            _cells.Remove(key);_frontiers_dirty=true;
+        }
+        refresh_frontiers();
+    }
+    private D? indexedBundle;
+    private readonly Dictionary<Vector3I,int> cellOrdinals=new();
     public void plan(Vector3 point,Vector3 protected_point)
     {
-        _last_plan=point;var ranked=new List<(Vector3I Key,double Distance,int Ordinal)>();int ordinal=0;
-        foreach(var value in Get(_bundle,"cells",new A()).AsGodotArray())
-        {var key=value.AsVector3I();var origin=(Vector3)key*64;double distance=point.DistanceTo(point.Clamp(origin,origin+Vector3.One*64));if(distance<=Number("preload_radius_metres"))ranked.Add((key,distance,ordinal));ordinal++;}
+        _last_plan=point;var ranked=new List<(Vector3I Key,double Distance,int Ordinal)>();
+        var keys=Get(_bundle,"cells",new A()).AsGodotArray();
+        if(!ReferenceEquals(indexedBundle,_bundle)||cellOrdinals.Count!=keys.Count)
+        {
+            cellOrdinals.Clear();int ordinal=0;
+            foreach(var raw in keys)cellOrdinals.TryAdd(raw.AsVector3I(),ordinal++);
+            indexedBundle=_bundle;
+        }
+        double radius=Number("preload_radius_metres");
+        var first=(Vector3I)((point-Vector3.One*(float)radius)/64).Floor()-Vector3I.One;
+        var last=(Vector3I)((point+Vector3.One*(float)radius)/64).Floor();
+        for(int z=first.Z;z<=last.Z;z++)for(int y=first.Y;y<=last.Y;y++)for(int x=first.X;x<=last.X;x++)
+        {
+            var key=new Vector3I(x,y,z);
+            if(!cellOrdinals.TryGetValue(key,out int ordinal))continue;
+            var origin=(Vector3)key*64;
+            double distance=point.DistanceTo(point.Clamp(origin,origin+Vector3.One*64));
+            if(distance<=radius)ranked.Add((key,distance,ordinal));
+        }
         ranked.Sort((a,b)=>a.Distance!=b.Distance?a.Distance.CompareTo(b.Distance):a.Ordinal.CompareTo(b.Ordinal));_wanted.Clear();foreach(var record in ranked.Take((int)Number("resident_cell_limit")))_wanted[record.Key]=true;
         _pending.Clear();refill_pending();
         foreach(var value in _cells.Keys.ToArray())
@@ -376,6 +418,7 @@ public partial class CaveStreamer : Node3D
         discoveryCache.Clear();
         foreach(var controller in _biome_runtime_controllers)controller.AsGodotObject().Call("release");_biome_runtime_controllers.Clear();foreach(var task in _jobs.Keys)WorkerThreadPool.WaitForTaskCompletion(task.AsInt64());
         locationRequested=Vector3.Inf;locationResultPoint=Vector3.Inf;locationPending=false;locationName="";
+        indexedBundle=null;cellOrdinals.Clear();
         if(parkedDiscoveryWorker is not null){_idle.Add(parkedDiscoveryWorker);parkedDiscoveryWorker=null;}
         _jobs.Clear();_ready.Clear();_idle.Clear();_surface_batch=null;_surface_request=new();_surface_build_pending=false;_surface_transaction?.reset();clear_surface_staging();_frontiers.synchronize(_cells,false);
         foreach(var value in _cells.Values){var node=value.As<Node3D>();if(Valid(node))node!.GetNode<StaticBody3D>("CaveCollision").CollisionLayer=0;}_cells.Clear();

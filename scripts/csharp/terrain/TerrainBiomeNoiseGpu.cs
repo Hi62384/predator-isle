@@ -14,7 +14,7 @@ public partial class TerrainBiomeNoiseGpu:Node
 {
     private sealed record Request(Vector4[] Input,int Count,int Columns,int Rows,int InputRows,int LatticeRow=0)
     {
-        internal readonly TaskCompletionSource<float[]?> Completion=new(TaskCreationOptions.RunContinuationsAsynchronously);
+        internal readonly TaskCompletionSource<byte[]?> Completion=new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
     private readonly ConcurrentQueue<Request> pending=new();
     private readonly object lifecycle=new();
@@ -116,7 +116,17 @@ public partial class TerrainBiomeNoiseGpu:Node
         }
         try
         {
-            return await request.Completion.Task.WaitAsync(TimeSpan.FromSeconds(RequestTimeoutSeconds),cancellation).ConfigureAwait(false);
+            var bytes=await request.Completion.Task.WaitAsync(TimeSpan.FromSeconds(RequestTimeoutSeconds),cancellation).ConfigureAwait(false);
+            if(bytes is null||cancellation.IsCancellationRequested)return null;
+            var values=new float[request.Count];
+            for(int i=0;i<values.Length;i++)
+            {
+                if((i&1023)==0)cancellation.ThrowIfCancellationRequested();
+                values[i]=BitConverter.Int32BitsToSingle(BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(i*4,4)));
+                if(!float.IsFinite(values[i])){LastFailure="Non-finite biome noise result.";return null;}
+            }
+            Interlocked.Add(ref completed,values.Length);
+            return values;
         }
         catch(TimeoutException){return null;}
         catch(OperationCanceledException){return null;}
@@ -158,13 +168,7 @@ public partial class TerrainBiomeNoiseGpu:Node
                     var bytes=image.GetData();
                     if(bytes.Length!=checked(flight.Columns*flight.Rows*4))
                         throw new InvalidOperationException("Unexpected biome noise readback size.");
-                    var values=new float[flight.Count];
-                    for(int i=0;i<values.Length;i++)
-                    {
-                        values[i]=BitConverter.Int32BitsToSingle(BinaryPrimitives.ReadInt32LittleEndian(bytes.AsSpan(i*4,4)));
-                        if(!float.IsFinite(values[i]))throw new InvalidOperationException("Non-finite biome noise result.");
-                    }
-                    if(flight.Completion.TrySetResult(values))Interlocked.Add(ref completed,values.Length);
+                    flight.Completion.TrySetResult(bytes);
                 }
                 catch(Exception ex){LastFailure=ex.Message;flight.Completion.TrySetResult(null);}
                 finally

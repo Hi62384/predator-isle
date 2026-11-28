@@ -12,6 +12,7 @@ internal static class TerrainFramePacingChecks
 {
     internal static void Run(Action<bool,string> require,Resource terrainSettings)
     {
+        CaveFastPathChecks.Run(require);
         using var settings=new TerrainRingSettings{maximum_workers=4,upload_budget_ms=1.5,adaptive_budgets=true};
         var budget=new TerrainRingBudget(settings,4);
         require(budget.WorkerAllowance==2,"Adaptive generation failed to reserve render/physics CPU headroom");

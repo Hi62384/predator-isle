@@ -253,6 +253,7 @@ public partial class CaveWorkload : RefCounted
             ["entrances_measured"]=cursor.EntranceIndex};
     }
     internal bool PublishLocalEntrances;
+    internal bool IndexLiveMeshes;
     private bool localBundle;
     public bool use_bundle(D bundle)
     {
@@ -369,6 +370,11 @@ public partial class CaveWorkload : RefCounted
     public D build_cell(Vector3I key)
     {
         var arrays = build(key,Enabled("seal_stream_frontiers")); var result = new D { ["key"] = key, ["arrays"] = arrays, ["water"] = water_cell(key), ["valid"] = _last_valid };
+        if(IndexLiveMeshes&&arrays.Count>0)
+        {
+            var indexed=CaveRenderIndex.Weld(arrays,out var faces);
+            if(!ReferenceEquals(indexed,arrays)){result["arrays"]=indexed;result["collision_faces"]=faces;}
+        }
         if (Enabled("seal_stream_frontiers")) result["frontiers"] = _last_frontiers;
         if (_last_biome_ids.Count > 0)
         {
