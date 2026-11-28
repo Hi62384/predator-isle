@@ -32,6 +32,9 @@ public partial class CaveStreamer : Node3D
     public long discovery_worker_resumes {get;private set;}
     public D discovery_progress{get;set;}=new();
     private readonly CaveDiscoveryCache discoveryCache=new();
+    private readonly CaveCompiledFields compiledFields=new();
+    public long compiled_field_cache_hits=>compiledFields.Hits;
+    public long compiled_field_builds=>compiledFields.Compiles;
     public long discovery_cache_bytes=>discoveryCache.ResidentBytes;
     public long discovery_cache_hits=>discoveryCache.Hits;
     public long discovery_cache_misses=>discoveryCache.Misses;
@@ -81,7 +84,7 @@ public partial class CaveStreamer : Node3D
     private static Vector2I Region(Vector3 point)=>new((int)Math.Floor(point.X/1536.0),(int)Math.Floor(point.Z/1536.0));
     public void initialize(Node3D terrain_node)
     {
-        discoveryCache.Clear();host=terrain_node;
+        discoveryCache.Clear();compiledFields.Clear();host=terrain_node;
         configuration=host.Get("cave_settings").As<Resource>().DuplicateDeep(Resource.DeepDuplicateMode.All);
         // Automatic mode samples full cave mesh latency; explicit GPU mode
         // still exercises the backend on a software graphics device for tests.
@@ -113,7 +116,7 @@ public partial class CaveStreamer : Node3D
     public CaveWorkload? worker()
     {
         if(_idle.Count>0){var value=_idle[^1].As<CaveWorkload>();_idle.RemoveAt(_idle.Count-1);return value;}
-        var work=new CaveWorkload{GpuLattice=caveGpu,PublishLocalEntrances=true,IndexLiveMeshes=true};if(!work.configure(host!.Get("_settings_snapshot").As<Resource>(),configuration!,host.Get("world_seed").AsInt64(),host.Get("water_level").AsDouble())){work.Dispose();return null;}return work;
+        var work=new CaveWorkload{GpuLattice=caveGpu,PublishLocalEntrances=true,IndexLiveMeshes=true,CompiledFields=compiledFields};if(!work.configure(host!.Get("_settings_snapshot").As<Resource>(),configuration!,host.Get("world_seed").AsInt64(),host.Get("water_level").AsDouble())){work.Dispose();return null;}return work;
     }
     public int dispatch_allowance(long terrain_free_slots,long cave_jobs,bool terrain_waiting)=>dispatch_allowance(terrain_free_slots,cave_jobs,terrain_waiting,4);
     public int dispatch_allowance(long terrain_free_slots,long cave_jobs,bool terrain_waiting,long total_workers)
@@ -205,7 +208,7 @@ public partial class CaveStreamer : Node3D
                 _discovery_pending=false;var region=_region;
                 // Amortize thread-pool dispatch overhead while keeping individual
                 // steps small enough to release old interests promptly.
-                execute=()=>work.discover_step(region,4,5);
+                execute=()=>work.discover_step(region,16,25);
             }
             else if(_surface_batch!=null&&_surface_batch.pending())
             {

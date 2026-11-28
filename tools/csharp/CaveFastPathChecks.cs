@@ -10,6 +10,7 @@ internal static class CaveFastPathChecks
 {
     internal static void Run(Action<bool,string> require)
     {
+        CheckSharedGeometry(require);
         int tested=0;
         foreach(int style in Enumerable.Range(0,8))
         {
@@ -51,5 +52,29 @@ internal static class CaveFastPathChecks
             }
         }
         GD.Print($"Cave scalar pruning parity: {tested} exact comparisons");
+    }
+    private static void CheckSharedGeometry(Action<bool,string> require)
+    {
+        var cache=new CaveCompiledFields();
+        var surface=Callable.From<double,double,double>((x,z)=>130);
+        using var first=new CaveField{maximum_depth=1200};
+        using var second=new CaveField{maximum_depth=1200};
+        require(cache.Use(1,first,surface,()=>{
+            first.height=surface;
+            return first.append_feature(new Vector3(12,-48,12),new Vector3(48,-48,36),new Vector2(6,10),0,7);
+        }),"Initial shared cave field compilation failed");
+        require(cache.Use(1,second,surface,()=>throw new InvalidOperationException("Repeated field compilation")),"Shared geometry could not be adopted");
+        var probe=new Vector3(28,-44,23);
+        double original=second.sample(probe);
+        require(original<0&&first.sample(probe)==original&&cache.Compiles==1&&cache.Hits==1,"Shared scalar geometry changed");
+        // Portal options and height callbacks must remain worker local.
+        first.opening_rock_cover=300;
+        require(second.opening_rock_cover==0,"Shared field leaked worker-specific settings");
+        first.clear();
+        require(first.Begins.Count==0&&second.Begins.Count==1&&second.sample(probe)==original,"Clearing a worker corrupted shared cave geometry");
+        require(second.append_feature(new Vector3(22,-50,22),new Vector3(22,-50,22),new Vector2(8,12),2),"Copy-on-write append failed");
+        using var third=new CaveField{maximum_depth=1200};
+        require(cache.Use(1,third,surface,()=>false)&&third.Begins.Count==1&&third.sample(probe)==original,"Appending to an adopted field mutated the cached geometry");
+        GD.Print($"Compiled cave geometry cache: builds={cache.Compiles}, hits={cache.Hits}, worker-local mutation parity passed");
     }
 }

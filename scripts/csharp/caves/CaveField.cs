@@ -11,12 +11,141 @@ namespace PredatorIsle.Caves;
 public partial class CaveField : RefCounted, ICaveField
 {
     internal const double BinMetres = 16, Far = 4;
-    internal readonly List<Vector2> Directions = new(), Dimensions = new();
-    internal readonly List<Vector3> Begins = new(), Ends = new();
-    internal readonly List<double> SpanSquared = new(), SpanLength = new(), ArchHeight = new(), ArchCenter = new(), ArchScale = new(), EndpointGrades = new();
-    internal readonly List<byte> Kinds = new(), Styles = new();
-    internal readonly Dictionary<Vector3I, List<int>> Bins = new(), ThermalBins = new();
-    internal readonly Dictionary<string, List<Vector2>> BiomeFields = new();
+    internal List<Vector2> Directions = new(), Dimensions = new();
+    internal List<Vector3> Begins = new(), Ends = new();
+    internal List<double> SpanSquared = new(), SpanLength = new(), ArchHeight = new(), ArchCenter = new(), ArchScale = new(), EndpointGrades = new();
+    internal List<byte> Kinds = new(), Styles = new();
+    internal Dictionary<Vector3I, List<int>> Bins = new(), ThermalBins = new();
+    internal Dictionary<string, List<Vector2>> BiomeFields = new();
+    private bool geometryShared;
+    // Does not retain a worker or its height callable. A snapshot can survive
+    // the discovery worker switching regions, or the cache evicting a bundle.
+    internal sealed class CompiledGeometry
+    {
+        internal readonly List<Vector2> Directions;
+        internal readonly List<Vector2> Dimensions;
+        internal readonly List<Vector3> Begins;
+        internal readonly List<Vector3> Ends;
+        internal readonly List<double> SpanSquared;
+        internal readonly List<double> SpanLength;
+        internal readonly List<double> ArchHeight;
+        internal readonly List<double> ArchCenter;
+        internal readonly List<double> ArchScale;
+        internal readonly List<double> EndpointGrades;
+        internal readonly List<byte> Kinds;
+        internal readonly List<byte> Styles;
+        internal readonly Dictionary<Vector3I,List<int>> Bins;
+        internal readonly Dictionary<Vector3I,List<int>> ThermalBins;
+        internal readonly Dictionary<string,List<Vector2>> BiomeFields;
+        internal readonly D chunks;
+        internal readonly D _biome_assignment;
+        internal readonly D _biome_locks;
+        internal readonly A _protected_shores;
+        internal readonly A precise_shores;
+        internal readonly D floor_relief;
+        internal readonly A thermal_sources;
+        internal readonly long SpatialReferences;
+        internal readonly long references;
+        internal readonly long thermal_references;
+        internal CompiledGeometry(CaveField f)
+        {
+            Directions=f.Directions;
+            Dimensions=f.Dimensions;
+            Begins=f.Begins;
+            Ends=f.Ends;
+            SpanSquared=f.SpanSquared;
+            SpanLength=f.SpanLength;
+            ArchHeight=f.ArchHeight;
+            ArchCenter=f.ArchCenter;
+            ArchScale=f.ArchScale;
+            EndpointGrades=f.EndpointGrades;
+            Kinds=f.Kinds;
+            Styles=f.Styles;
+            Bins=f.Bins;
+            ThermalBins=f.ThermalBins;
+            BiomeFields=f.BiomeFields;
+            chunks=f.chunks;
+            _biome_assignment=f._biome_assignment;
+            _biome_locks=f._biome_locks;
+            _protected_shores=f._protected_shores;
+            precise_shores=f.precise_shores;
+            floor_relief=f.floor_relief;
+            thermal_sources=f.thermal_sources;
+            SpatialReferences=f.SpatialReferences;
+            references=f.references;
+            thermal_references=f.thermal_references;
+        }
+    }
+    internal CompiledGeometry ShareGeometry()
+    {
+        geometryShared=true;
+        return new CompiledGeometry(this);
+    }
+    internal void AdoptGeometry(CompiledGeometry geometry,Callable surface)
+    {
+        InvalidatePacked();
+        Directions=geometry.Directions;
+        Dimensions=geometry.Dimensions;
+        Begins=geometry.Begins;
+        Ends=geometry.Ends;
+        SpanSquared=geometry.SpanSquared;
+        SpanLength=geometry.SpanLength;
+        ArchHeight=geometry.ArchHeight;
+        ArchCenter=geometry.ArchCenter;
+        ArchScale=geometry.ArchScale;
+        EndpointGrades=geometry.EndpointGrades;
+        Kinds=geometry.Kinds;
+        Styles=geometry.Styles;
+        Bins=geometry.Bins;
+        ThermalBins=geometry.ThermalBins;
+        BiomeFields=geometry.BiomeFields;
+        chunks=geometry.chunks;
+        _biome_assignment=geometry._biome_assignment;
+        _biome_locks=geometry._biome_locks;
+        _protected_shores=geometry._protected_shores;
+        precise_shores=geometry.precise_shores;
+        floor_relief=geometry.floor_relief;
+        thermal_sources=geometry.thermal_sources;
+        SpatialReferences=geometry.SpatialReferences;
+        references=geometry.references;
+        thermal_references=geometry.thermal_references;
+        geometryShared=true;
+        height=surface;
+    }
+    private void DetachGeometry(bool copy)
+    {
+        if(!geometryShared)return;
+        geometryShared=false;
+        Directions=copy?new List<Vector2>(Directions):new();
+        Dimensions=copy?new List<Vector2>(Dimensions):new();
+        Begins=copy?new List<Vector3>(Begins):new();
+        Ends=copy?new List<Vector3>(Ends):new();
+        SpanSquared=copy?new List<double>(SpanSquared):new();
+        SpanLength=copy?new List<double>(SpanLength):new();
+        ArchHeight=copy?new List<double>(ArchHeight):new();
+        ArchCenter=copy?new List<double>(ArchCenter):new();
+        ArchScale=copy?new List<double>(ArchScale):new();
+        EndpointGrades=copy?new List<double>(EndpointGrades):new();
+        Kinds=copy?new List<byte>(Kinds):new();
+        Styles=copy?new List<byte>(Styles):new();
+        Bins=copy?CloneBuckets(Bins):new();
+        ThermalBins=copy?CloneBuckets(ThermalBins):new();
+        BiomeFields=copy?CloneBuckets(BiomeFields):new();
+        chunks=copy?chunks.Duplicate(true):new();
+        _biome_assignment=copy?_biome_assignment.Duplicate(true):new();
+        _biome_locks=copy?_biome_locks.Duplicate(true):new();
+        _protected_shores=copy?_protected_shores.Duplicate(true):new();
+        precise_shores=copy?precise_shores.Duplicate(true):new();
+        floor_relief=copy?floor_relief.Duplicate(true):new();
+        thermal_sources=copy?thermal_sources.Duplicate(true):new();
+        InvalidatePacked();
+    }
+    private static Dictionary<K,List<V>> CloneBuckets<K,V>(Dictionary<K,List<V>> source) where K:notnull
+    {
+        var result=new Dictionary<K,List<V>>(source.Count,source.Comparer);
+        foreach(var entry in source)result.Add(entry.Key,new List<V>(entry.Value));
+        return result;
+    }
     private readonly Dictionary<Vector2, double> _heightMemo = new();
     // Retain hot X/Z columns across the capacity boundary instead of invalidating
     // the entire cache mid-cave (normal and lattice probes revisit these columns).
@@ -93,6 +222,7 @@ public partial class CaveField : RefCounted, ICaveField
     }
     public void clear()
     {
+        DetachGeometry(false);
         SpatialReferences = 0; precise_shores.Clear(); floor_relief.Clear(); thermal_sources.Clear(); ThermalBins.Clear(); thermal_references = 0;
         Directions.Clear(); SpanSquared.Clear(); SpanLength.Clear(); ArchHeight.Clear(); ArchCenter.Clear(); ArchScale.Clear(); Begins.Clear(); Ends.Clear(); Dimensions.Clear(); Kinds.Clear(); Styles.Clear(); EndpointGrades.Clear(); _heightMemo.Clear(); _heightOrder.Clear(); Bins.Clear(); chunks.Clear(); references = 0;
         _biome_assignment = new(); BiomeFields.Clear(); _biome_locks = new(); _protected_shores.Clear(); InvalidatePacked();
@@ -127,6 +257,7 @@ public partial class CaveField : RefCounted, ICaveField
     public bool append_feature(Vector3 a, Vector3 b, Vector2 size, int kind) => append_feature(a, b, size, kind, 0);
     public bool append_feature(Vector3 a, Vector3 b, Vector2 size, int kind, int style)
     {
+        DetachGeometry(true);
         if (!a.IsFinite() || !b.IsFinite() || !size.IsFinite() || size.X <= 0 || size.Y <= 0 || Begins.Count >= 65536) return false;
         var low = a.Min(b) - new Vector3(size.X + 4, 4, size.X + 4); var high = a.Max(b) + new Vector3(size.X + 4, size.Y + 4, size.X + 4);
         foreach (float component in new[] { low.X, low.Y, low.Z, high.X, high.Y, high.Z }) if (Math.Abs((double)component) > 2147483646.0 * BinMetres) return false;
@@ -149,11 +280,12 @@ public partial class CaveField : RefCounted, ICaveField
     public bool compile(A regions, Callable surface) => compile(regions, surface, new(), new());
     public bool compile(A regions, Callable surface, A extra_edges) => compile(regions, surface, extra_edges, new());
     public bool compile(A regions, Callable surface, A extra_edges, D biome_assignment) => CaveFieldCompiler.Compile(this, regions, surface, extra_edges, biome_assignment);
-    public void bind_feature_biomes(int feature, string from_id, string to_id, double first, double last, double length_m) => CaveFieldBiomes.Bind(this, feature, from_id, to_id, first, last, length_m);
+    public void bind_feature_biomes(int feature, string from_id, string to_id, double first, double last, double length_m)
+    {DetachGeometry(true);CaveFieldBiomes.Bind(this, feature, from_id, to_id, first, last, length_m);}
     public A biome_ids_for_cell(Vector3I key) => CaveFieldBiomes.Ids(this, key);
     public Vector4 biome_weights_at(Vector3 point, A ids) => CaveFieldBiomes.Weights(this, point, ids);
     public double biome_admission(Vector3 point) => CaveFieldBiomes.Admission(this, point);
-    public bool append_thermal_source(D source) => CaveFieldThermal.Append(this, source);
+    public bool append_thermal_source(D source){DetachGeometry(true);return CaveFieldThermal.Append(this, source);}
     public double source_heat(D source, Vector3 point) => CaveFieldThermal.SourceHeat(source, point);
     public double heat_at(Vector3 point) => CaveFieldThermal.HeatAt(this, point);
     public bool hot_bounds(Aabb bounds) => hot_bounds(bounds, .08);
