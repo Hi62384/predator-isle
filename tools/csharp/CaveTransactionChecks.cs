@@ -39,7 +39,55 @@ internal static class CaveTransactionChecks
             require(parent.GetSurfaceOverrideMaterial(0) == null && parent.GetNode<CollisionShape3D>("NearTerrainCollision/Heightfield").Shape is BoxShape3D, "Replacement reset restored a previous mask instead of original terrain");
             parent.Free(); initial.Free(); replacement.Free();
         }
+        CheckRetainedPublication(owner, require);
     }
+
+    private static void CheckRetainedPublication(Node owner, Action<bool, string> require)
+    {
+        using var first = new CaveSurfaceTransaction();
+        using var second = new CaveSurfaceTransaction();
+        var parent = Parent(owner);
+        var removed = Parent(owner);
+        var patch = Patch(owner);
+        var columns = new D { [Vector2I.Zero] = true };
+        var heightfield = parent.GetNode<CollisionShape3D>("NearTerrainCollision/Heightfield");
+        var oldShape = heightfield.Shape;
+        var oldTransform = heightfield.Transform;
+        try
+        {
+            require(first.prepare(new A { parent, removed }, new A { patch }, columns, Vector2.Zero)
+                && first.commit(), "Retained cut fixture failed to publish");
+            var cutShape = heightfield.Shape;
+            var cutTransform = heightfield.Transform;
+            var cutMaterial = parent.GetSurfaceOverrideMaterial(0);
+            require(first.StateWrites > 0 && cutMaterial != null && cutShape != oldShape, "Fixture did not cut the parent");
+            require(second.prepare(new A { parent }, new A { patch }, columns, Vector2.Zero, first)
+                && second.mask_texture == first.mask_texture, "Retained parent failed to reuse its mask");
+            require(second.commit() && second.StateWrites == 0, "Retained publication made redundant server writes");
+            require(!first.committed && second.committed && patch.Visible &&
+                parent.GetSurfaceOverrideMaterial(0) == cutMaterial && heightfield.Shape == cutShape &&
+                heightfield.Transform == cutTransform, "Retained publication altered the cave surface");
+            require(removed.GetSurfaceOverrideMaterial(0) == null &&
+                removed.GetNode<CollisionShape3D>("NearTerrainCollision/Heightfield").Shape is BoxShape3D,
+                "Parent leaving the transaction was not restored");
+            for (int i=0; i<20; i++) second.apply_node(parent);
+            require(second.StateWrites == 0, "Unchanged parent was republished");
+            parent.SetSurfaceOverrideMaterial(0, null);
+            heightfield.Shape = oldShape;
+            heightfield.Transform = oldTransform;
+            second.apply_node(parent);
+            require(second.StateWrites > 0 && parent.GetSurfaceOverrideMaterial(0) == cutMaterial &&
+                heightfield.Shape == cutShape && heightfield.Transform == cutTransform,
+                "Retained publication did not repair externally changed state");
+            second.reset();
+            require(parent.GetSurfaceOverrideMaterial(0) == null && heightfield.Shape == oldShape &&
+                heightfield.Transform == oldTransform && !patch.Visible &&
+                patch.GetNode<StaticBody3D>("CaveCollision").CollisionLayer == 0,
+                "Reset after retained publication did not restore the original cut");
+        }
+        finally { parent.Free(); removed.Free(); patch.Free(); }
+    }
+
     private static A Arrays()
     {
         var arrays = new A(); arrays.Resize((int)Mesh.ArrayType.Max);

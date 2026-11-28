@@ -528,10 +528,11 @@ public partial class CaveStreamer : Node3D
         if (_surface_transaction is not { committed: true } current) return false;
         var parents = new A();
         var sources = new D();
+        var columnBounds = CaveSurfaceRenderer.ColumnBounds(_surface_columns);
         foreach (var value in nodes)
         {
             var node = value.As<MeshInstance3D>();
-            if (!_renderer.touches(node, _surface_columns)) continue;
+            if (!_renderer.Touches(node, columnBounds)) continue;
             if (!node.Mesh.GetMeta("terrain_canonical_surface", false).AsBool()) return false;
             parents.Add(node);
             sources[node.GetMeta("tile").AsVector3I().ToString()] = new D
@@ -585,17 +586,22 @@ public partial class CaveStreamer : Node3D
     }
     public D nearby_columns(Vector3 point)
     {
-        var columns=new D();var nearby=Get(_bundle,"entrances",new A()).AsGodotArray().Select((v,i)=>(Data:v.AsGodotDictionary(),Ordinal:i)).ToList();
+        var columns=new D();
         var origin = new Vector2(point.X,point.Z);
+        bool teleport = Teleport;
+        float leadSquared = flightLead.LengthSquared();
         float Score(D entrance)
         {
             var mouth = entrance["point"].AsVector3();
             var offset = new Vector2(mouth.X,mouth.Z)-origin;
-            if (Teleport || flightLead.LengthSquared()<1) return offset.LengthSquared();
-            float ahead = Mathf.Clamp(offset.Dot(flightLead)/flightLead.LengthSquared(),0,1);
+            if (teleport || leadSquared<1) return offset.LengthSquared();
+            float ahead = Mathf.Clamp(offset.Dot(flightLead)/leadSquared,0,1);
             return (offset-flightLead*ahead).LengthSquared() + offset.LengthSquared()*.015f;
         }
-        nearby.Sort((a,b)=>{int order=Score(a.Data).CompareTo(Score(b.Data));return order!=0?order:a.Ordinal.CompareTo(b.Ordinal);});
+        var nearby=Get(_bundle,"entrances",new A()).AsGodotArray().Select((v,i)=>{
+            var data=v.AsGodotDictionary();return (Data:data,Ordinal:i,Distance:Score(data));
+        }).ToList();
+        nearby.Sort((a,b)=>{int order=a.Distance.CompareTo(b.Distance);return order!=0?order:a.Ordinal.CompareTo(b.Ordinal);});
         // Keep a published mouth on the flight path until the camera has
         // passed it. The nearest-mouth poll must not close a preloaded exit.
         if (_surface_transaction!=null && !Teleport)
@@ -788,10 +794,11 @@ public partial class CaveStreamer : Node3D
         }
         var parents=new A();
         var liveSources=new D();
+        var columnBounds = CaveSurfaceRenderer.ColumnBounds(upload.Columns);
         foreach(var item in active_parent_nodes())
         {
             var parent=item.As<MeshInstance3D>();
-            if(!_renderer.touches(parent,upload.Columns))continue;
+            if(!_renderer.Touches(parent,columnBounds))continue;
             TerrainGpuGrids.EnsureCpuSurface(parent);
             parents.Add(parent);
             liveSources[parent.GetMeta("tile").AsVector3I().ToString()]=new D

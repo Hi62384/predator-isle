@@ -21,6 +21,14 @@ internal static class CaveRendererChecks
         material.SetMeta("biome_registry", GD.Load<Resource>("res://config/caves/cave_biome_regions.tres"));
         var parent = new MeshInstance3D { Mesh = mesh }; parent.SetMeta("tile", Vector3I.Zero); parent.SetMeta("resolution", 32); owner.AddChild(parent);
         var nodes = new A { parent }; var columns = new D { [Vector2I.Zero] = true };
+        // Compare batched overlap against the independent legacy AABB path,
+        // including negative cells and the exact touching-but-not-overlapping edge.
+        foreach(int x in new[]{-2,-1,0,1,2}) foreach(int z in new[]{-2,-1,0,1,2})
+        {
+            var cells=new D{[new Vector2I(x,z)]=true};
+            require(old.Call("touches",parent,cells).AsBool()==current.Touches(parent,CaveSurfaceRenderer.ColumnBounds(cells)),
+                "Batched cave column overlap differs");
+        }
         foreach (int resolution in new[] { 0, 1, 32 })
         {
             parent.SetMeta("resolution", resolution); var expected = old.Call("capture", nodes, columns); var actual = current.capture(nodes, columns);

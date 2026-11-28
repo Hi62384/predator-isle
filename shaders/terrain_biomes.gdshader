@@ -430,7 +430,9 @@ vec3 ambient_gradient(int id,float metres,vec3 dx,vec3 dy,vec3 n,vec3 projection
  }
  return g-n*dot(g,n);
 }
-void ambient_band(float view_distance,bool macro_band,vec3 dx,vec3 dy,vec3 n,vec3 projection,out vec3 g,out float coverage,out vec3 selected) {
+void ambient_band_at_distance(bool macro_band,vec3 dx,vec3 dy,vec3 n,vec4 projection_distance,out vec3 g,out float coverage,out vec3 selected) {
+ vec3 projection=projection_distance.xyz;
+ float view_distance=projection_distance.w;
  g=vec3(0.0);coverage=0.0;selected=vec3(0.0);
  int limit=macro_band ? max_active_macro_layers : max_active_medium_layers;
  float fade=macro_band ? 1.0-smoothstep(distance_fade_start,max(distance_fade_end,distance_fade_start+1.0),view_distance) : 1.0-smoothstep(medium_fade_start,max(medium_fade_end,medium_fade_start+1.0),view_distance);
@@ -850,8 +852,8 @@ if(.001<jungle_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec
   float macro_coverage=0.0,medium_coverage=0.0;
   bool use_detail=enable_ambient_cliff_normals && cliff_normal_debug!=1 && debug_view!=27 && debug_view!=7 && diagnostic_surface!=2;
   if(use_detail) {
-   if(cliff_normal_debug!=3) ambient_band(view_distance,true,position_dx,position_dy,n,projection,macro_g,macro_coverage,macro_ids);
-   if(cliff_normal_debug!=2 && (terrain_shader_quality>0 || cliff_normal_debug==3)) ambient_band(view_distance,false,position_dx,position_dy,n,projection,medium_g,medium_coverage,medium_ids);
+   if(cliff_normal_debug!=3) ambient_band_at_distance(true,position_dx,position_dy,n,vec4(projection,view_distance),macro_g,macro_coverage,macro_ids);
+   if(cliff_normal_debug!=2 && (terrain_shader_quality>0 || cliff_normal_debug==3)) ambient_band_at_distance(false,position_dx,position_dy,n,vec4(projection,view_distance),medium_g,medium_coverage,medium_ids);
   }
   if(cliff_normal_debug==2 || cliff_normal_debug==3) gradient*=1.0-cliff;
   // Surface-gradient addition preserves a neutral overlay and avoids RGB-normal blending.
