@@ -12,6 +12,7 @@ internal static class CaveFastPathChecks
     {
         CheckSharedGeometry(require);
         CheckCompiledWeights(require);
+        CheckParentBoundary(require);
         int tested=0;
         foreach(int style in Enumerable.Range(0,8))
         {
@@ -53,6 +54,39 @@ internal static class CaveFastPathChecks
             }
         }
         GD.Print($"Cave scalar pruning parity: {tested} exact comparisons");
+    }
+    private static void CheckParentBoundary(Action<bool,string> require)
+    {
+        using var context=new CaveSurfaceContext();
+        var arrays=new A();arrays.Resize((int)Mesh.ArrayType.Max);
+        arrays[(int)Mesh.ArrayType.Vertex]=new[]{new Vector3(0,0,0),new Vector3(32,0,0),new Vector3(0,0,32),new Vector3(32,0,32)};
+        arrays[(int)Mesh.ArrayType.Normal]=Enumerable.Repeat(Vector3.Up,4).ToArray();
+        arrays[(int)Mesh.ArrayType.Color]=Enumerable.Repeat(Colors.White,4).ToArray();
+        arrays[(int)Mesh.ArrayType.TexUV]=new Vector2[4];arrays[(int)Mesh.ArrayType.TexUV2]=new Vector2[4];
+        for(int slot=(int)Mesh.ArrayType.Custom0;slot<=(int)Mesh.ArrayType.Custom3;slot++)arrays[slot]=new float[16];
+        var records=new A();
+        for(int i=0;i<2;i++)records.Add(new Godot.Collections.Dictionary{["id"]="parent"+i,["origin"]=new Vector3(i*32,0,0),["span"]=32d,["resolution"]=1,["arrays"]=arrays,["canonical_surface"]=true});
+        require(context.configure(records,Callable.From<double,double,double>((x,z)=>0)),"Adjacent portal parents rejected");
+        var mesh=new A();mesh.Resize((int)Mesh.ArrayType.Max);
+        var faces=new[]{new Vector3(31,0,10),new Vector3(33,0,10),new Vector3(31,0,12)};
+        mesh[(int)Mesh.ArrayType.Vertex]=faces;mesh[(int)Mesh.ArrayType.Normal]=Enumerable.Repeat(Vector3.Up,3).ToArray();
+        foreach(bool indexed in new[]{false,true})
+        {
+            var output=indexed?context.surfaces_indexed(mesh,Vector3.Zero,true):context.surfaces(mesh,Vector3.Zero);
+            require(output["valid"].AsBool(),"Portal triangle crossing adjacent parent boundary rejected");
+            require(output["collision_faces"].AsVector3Array().SequenceEqual(faces),"Portal boundary split changed collision");
+            var groups=output["groups"].AsGodotDictionary();
+            require(groups.Count==2,"Crossing surface was not divided across both parents");
+            float area=0;
+            foreach(var entry in groups)
+            {
+                var group=entry.Value.AsGodotDictionary();var points=group["vertices"].AsVector3Array();
+                int[] indices=indexed?group["indices"].AsInt32Array():Enumerable.Range(0,points.Length).ToArray();
+                for(int i=0;i<indices.Length;i+=3)area+=(points[indices[i+1]]-points[indices[i]]).Cross(points[indices[i+2]]-points[indices[i]]).Length()*.5f;
+                require(points.All(point=>entry.Key.AsString()=="parent0"?point.X<=32:point.X>=32),"Split triangle escaped its owner");
+            }
+            require(Math.Abs(area-2)<.00001,"Portal boundary split lost or duplicated surface area");
+        }
     }
     private static void CheckCompiledWeights(Action<bool,string> require)
     {

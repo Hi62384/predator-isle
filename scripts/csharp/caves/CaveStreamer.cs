@@ -485,6 +485,15 @@ public partial class CaveStreamer : Node3D
                     return true;
             }
             if (_rebuild_nodes.Count > 0 && _rebuild_nodes.RecursiveEqual(nodes)) return false;
+            if(host is ChunkTerrain { nested_rings:true,authority_only:false }&&!Teleport&&
+                (previewPending||initialUpload!=null||generatedSurface!=null||attemptedColumns is null||
+                    !attemptedColumns.RecursiveEqual(_detail_columns)))
+            {
+                // The preview will cut whatever parent terrain is current.
+                // Rebind a previously published mouth without rebuilding it.
+                if(_surface_transaction!=null&&RebindRingParents(nodes))return true;
+                return !nodes.Any(raw=>_renderer.touches(raw.As<MeshInstance3D>(),_detail_columns))&&_surface_transaction==null;
+            }
             var staged = _renderer.capture(nodes,_detail_columns);
             if (staged["valid"].AsBool())
             {
@@ -897,7 +906,12 @@ public partial class CaveStreamer : Node3D
         reserve_detail(wantedColumns);
         // Canonical previews already contain both the opening and its collision.
         // Only extract from the live parents when that path cannot build the cut.
-        if (initialUpload != null || previewPending && attemptedColumns?.RecursiveEqual(wantedColumns) == true) return;
+        if(initialUpload!=null||previewPending)return;
+        // A full worker pool defers the canonical preview; it is not a failed
+        // preview. Do not start a redundant parent-dependent extraction while
+        // that preferred job is merely waiting for a free lane.
+        if(host is ChunkTerrain { nested_rings:true,authority_only:false }&&!Teleport&&
+            (attemptedColumns is null||!attemptedColumns.RecursiveEqual(wantedColumns)))return;
         var parents=_rebuild_nodes.Count>0?_rebuild_nodes:active_parent_nodes();
         if(_surface_transaction!=null&&wantedColumns.RecursiveEqual(_surface_columns)&&_renderer.matches(_surface_snapshot,parents,wantedColumns)){surface_status="active";_rebuild_nodes=new();return;}
         var capture=_renderer.capture(parents,wantedColumns);if(!capture["valid"].AsBool()){surface_status=capture["reason"].AsString();return;}

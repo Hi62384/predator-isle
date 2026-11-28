@@ -142,6 +142,44 @@ public partial class CaveSurfaceContext : RefCounted
             BitConverter.SingleToInt32Bits(n.X), BitConverter.SingleToInt32Bits(n.Y), BitConverter.SingleToInt32Bits(n.Z),
             BitConverter.SingleToInt32Bits(c.R), BitConverter.SingleToInt32Bits(c.G), BitConverter.SingleToInt32Bits(c.B), BitConverter.SingleToInt32Bits(c.A));
     }
+    private readonly record struct SurfaceVertex(Vector3 Position,Vector3 Normal,Color Color)
+    {
+        internal SurfaceVertex Lerp(SurfaceVertex b,float t)=>new(Position.Lerp(b.Position,t),Normal.Lerp(b.Normal,t),Color.Lerp(b.Color,t));
+    }
+    private static bool HasArea(SurfaceVertex a,SurfaceVertex b,SurfaceVertex c)=>
+        (b.Position-a.Position).Cross(c.Position-a.Position).LengthSquared()>0;
+    private static List<SurfaceVertex> ClipParent(List<SurfaceVertex> polygon,Parent parent,Vector3 origin,List<List<SurfaceVertex>> outside)
+    {
+        var remaining=polygon;
+        for(int plane=0;plane<4&&remaining.Count>=3;plane++)
+        {
+            int axis=plane<2?0:2;
+            double bound=(double)parent.Origin[axis]+(plane%2==0?0:parent.Span)-origin[axis];
+            double sign=plane%2==0?1:-1;
+            var inner=new List<SurfaceVertex>(remaining.Count+1);
+            var outer=new List<SurfaceVertex>(remaining.Count+1);
+            bool negative=false,positive=false;
+            for(int j=0;j<remaining.Count;j++)
+            {
+                var a=remaining[j];var b=remaining[(j+1)%remaining.Count];
+                double da=((double)a.Position[axis]-bound)*sign,db=((double)b.Position[axis]-bound)*sign;
+                negative|=da<0;positive|=da>0;
+                if(da>=0)inner.Add(a);if(da<=0)outer.Add(a);
+                if(da<0&&db>0||da>0&&db<0)
+                {
+                    var cut=a.Lerp(b,(float)(da/(da-db)));
+                    var point=cut.Position;point[axis]=(float)bound;
+                    cut=cut with{Position=point};inner.Add(cut);outer.Add(cut);
+                }
+            }
+            // A polygon on the plane belongs to its first admitted parent.
+            if(!negative)continue;
+            if(outer.Count>=3)outside.Add(outer);
+            if(!positive)return new();
+            remaining=inner;
+        }
+        return remaining;
+    }
     private sealed class Group
     {
         internal readonly List<Vector3> Vertices = new(), Normals = new(); internal readonly List<Color> Colors = new();
@@ -155,35 +193,71 @@ public partial class CaveSurfaceContext : RefCounted
         if (arrays.Count == 0) return new D { ["valid"] = true, ["groups"] = new D(), ["collision_faces"] = System.Array.Empty<Vector3>() };
         var groups = new Dictionary<string, Group>(StringComparer.Ordinal); var positions = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array(); var normals = arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
         var colors = arrays[(int)Mesh.ArrayType.Color].VariantType == Variant.Type.Nil ? null : arrays[(int)Mesh.ArrayType.Color].AsColorArray();
-        for (int i = 0; i < positions.Length; i += 3)
+        bool Emit(string id,SurfaceVertex vertex)
         {
-            var center = (positions[i] + positions[i + 1] + positions[i + 2]) / 3 + chunkOrigin; double ground = height_at(center.X, center.Z);
-            string id = ground - center.Y < 12 ? triangle_owner(positions, i, chunkOrigin, owner_at(new Vector2(center.X, center.Z))) : "", groupKey = id.Length == 0 ? "__interior__" : id;
-            if (!groups.TryGetValue(groupKey, out var group)) groups[groupKey] = group = new();
-            for (int j = 0; j < 3; j++)
+            string groupKey=id.Length==0?"__interior__":id;
+            if(!groups.TryGetValue(groupKey,out var group))groups[groupKey]=group=new();
+            var local=vertex.Position;var n=vertex.Normal;var color=vertex.Color;
+            if(indexed)
             {
-                var local = positions[i + j]; var n = normals[i + j]; var color = colors == null ? new Color(.38f, .35f, .30f, 1) : colors[i + j];
-                if (indexed)
+                var key=VertexKey.Create(local,n,color);
+                if(group.Lookup.TryGetValue(key,out int previous)){group.Indices.Add(previous);return true;}
+                int index=group.Vertices.Count;group.Lookup[key]=index;group.Indices.Add(index);
+            }
+            var world=local+chunkOrigin;
+            if(id.Length>0)
+            {
+                var point=new Vector2(world.X,world.Z);
+                var payload=controls(id,point);
+                if(payload.Length==0)return false;
+                double depth=height_at(world.X,world.Z)-world.Y;payload[67]=(float)Math.Max(0,depth);group.Payload.AddRange(payload);
+                if(depth<1.25&&n.Y>0)
                 {
-                    var key = VertexKey.Create(local, n, color);
-                    if (group.Lookup.TryGetValue(key, out int previous)) { group.Indices.Add(previous); continue; }
-                    int index = group.Vertices.Count; group.Lookup[key] = index; group.Indices.Add(index);
+                    float top=(1-Mathf.SmoothStep(0,1.25f,(float)depth))*Mathf.SmoothStep(0,.65f,n.Y);
+                    n=n.Lerp(normal_at(id,point),top).Normalized();
                 }
-                var world = local + chunkOrigin;
-                if (id.Length > 0)
+            }
+            group.Vertices.Add(local);group.Normals.Add(n);group.Colors.Add(color);return true;
+        }
+        SurfaceVertex At(int i)=>new(positions[i],normals[i],colors==null?new Color(.38f,.35f,.30f,1):colors[i]);
+        // The regular path still emits the original triangle verbatim.
+        // Only a rare parent-boundary crossing requires geometric clipping.
+        KeyValuePair<string,Parent>[]? ordered=null;
+        for(int i=0;i<positions.Length;i+=3)
+        {
+            var center=(positions[i]+positions[i+1]+positions[i+2])/3+chunkOrigin;double ground=height_at(center.X,center.Z);
+            string id=ground-center.Y<12?triangle_owner(positions,i,chunkOrigin,owner_at(new Vector2(center.X,center.Z))):"";
+            if(id.Length==0||contains_triangle(id,positions,i,chunkOrigin))
+            {
+                if(!Emit(id,At(i))||!Emit(id,At(i+1))||!Emit(id,At(i+2)))return Failure();
+                continue;
+            }
+            ordered??=_parents.OrderBy(entry=>entry.Value.Span).ToArray();
+            var remaining=new List<List<SurfaceVertex>>{new(){At(i),At(i+1),At(i+2)}};
+            foreach(var entry in ordered)
+            {
+                var parent=entry.Value;
+                var outside=new List<List<SurfaceVertex>>();
+                foreach(var polygon in remaining)
                 {
-                    var payload = controls(id, new Vector2(world.X, world.Z));
-                    if (payload.Length == 0) return new D { ["valid"] = false, ["reason"] = "Surface replacement triangle crosses unsupported parent boundary" };
-                    double depth = height_at(world.X, world.Z) - world.Y; payload[67] = (float)Math.Max(0, depth); group.Payload.AddRange(payload);
-                    if (depth < 1.25 && n.Y > 0)
+                    var inside=ClipParent(polygon,parent,chunkOrigin,outside);
+                    for(int j=1;j+1<inside.Count;j++)
                     {
-                        float top = (1 - Mathf.SmoothStep(0, 1.25f, (float)depth)) * Mathf.SmoothStep(0, .65f, n.Y);
-                        n = n.Lerp(normal_at(id, new Vector2(world.X, world.Z)), top).Normalized();
+                        var a=inside[0];var b=inside[j];var c=inside[j+1];
+                        if(!HasArea(a,b,c))continue;
+                        if(!Emit(entry.Key,a)||!Emit(entry.Key,b)||!Emit(entry.Key,c))return Failure();
                     }
                 }
-                group.Vertices.Add(local); group.Normals.Add(n); group.Colors.Add(color);
+                remaining=outside;
+                if(remaining.Count==0)break;
             }
+            // Preserve the transactional failure for actually missing coverage.
+            // Do not silently discard unsupported surface triangles.
+            foreach(var polygon in remaining)
+                for(int j=1;j+1<polygon.Count;j++)
+                    if(HasArea(polygon[0],polygon[j],polygon[j+1]))return Failure();
         }
+        static D Failure()=>new(){["valid"]=false,["reason"]="Surface replacement triangle crosses unsupported parent boundary"};
         var result = new D();
         foreach (var entry in groups)
         {
