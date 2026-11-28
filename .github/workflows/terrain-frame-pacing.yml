@@ -58,7 +58,7 @@ jobs:
           "$GODOT_BIN" --headless --editor --path . --import --quit
       - name: Verify native worker limits, terrain and collision
         timeout-minutes: 6
-        run: dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- gpu-pipeline rings collision discovery
+        run: dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- gpu-pipeline rings collision discovery network
       - name: Verify renderer queues and sample parity
         timeout-minutes: 6
         run: |
@@ -124,7 +124,7 @@ jobs:
         timeout-minutes: 12
         run: |
           mkdir -p "$RUNNER_TEMP/throughput"
-          benchmark() {
+          prepare() {
             local label="$1" root="$2"
             cp "$RUNNER_TEMP/NuGet.Config" "$root/NuGet.Config"
             if [ "$root" != "$GITHUB_WORKSPACE" ]; then
@@ -133,32 +133,46 @@ jobs:
             fi
             (cd "$root" && dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror)
             "$GODOT_BIN" --headless --editor --path "$root" --import --quit > "$RUNNER_TEMP/throughput/$label-import.log" 2>&1
-            timeout 250s "$GODOT_BIN" --headless --path "$root" --audio-driver Dummy --max-fps 60 res://tools/csharp/terrain_throughput_check.tscn -- "benchmark-label=$label" 2>&1 | tee "$RUNNER_TEMP/throughput/$label.log"
+          }
+          benchmark() {
+            local label="$1" root="$2"
+            timeout 180s "$GODOT_BIN" --headless --path "$root" --audio-driver Dummy --max-fps 60 res://tools/csharp/terrain_throughput_check.tscn -- "benchmark-label=$label" 2>&1 | tee "$RUNNER_TEMP/throughput/$label.log"
           }
           set -o pipefail
-          benchmark candidate "$GITHUB_WORKSPACE"
-          # Compare against the current verified throughput repair, rather than
-          # repeatedly benchmarking the already diagnosed throttled versions.
+          # Prepare both trees before timing. Alternate order so the first
+          # process does not systematically penalize one side. Three independent
+          # fresh processes per revision, no averaging away coverage failures.
           git worktree add --detach "$RUNNER_TEMP/baseline" 581db9bb25b0a4839aee2e1f72e9c1a531f6f722
-          benchmark baseline "$RUNNER_TEMP/baseline"
+          prepare candidate "$GITHUB_WORKSPACE"
+          prepare baseline "$RUNNER_TEMP/baseline"
+          benchmark baseline-1 "$RUNNER_TEMP/baseline"
+          benchmark candidate-1 "$GITHUB_WORKSPACE"
+          benchmark candidate-2 "$GITHUB_WORKSPACE"
+          benchmark baseline-2 "$RUNNER_TEMP/baseline"
+          benchmark baseline-3 "$RUNNER_TEMP/baseline"
+          benchmark candidate-3 "$GITHUB_WORKSPACE"
           python3 - "$RUNNER_TEMP/throughput" <<'PY'
-          import json,pathlib,sys
+          import json,pathlib,sys,statistics
           root=pathlib.Path(sys.argv[1])
           rows={}
-          for name in ('candidate','baseline'):
-              lines=(root/(name+'.log')).read_text().splitlines()
-              rows[name]=json.loads(next(line.split('THROUGHPUT_RESULT ',1)[1] for line in lines if 'THROUGHPUT_RESULT ' in line))
-          print('THROUGHPUT_COMPARISON '+json.dumps(rows))
-          (root/'comparison.json').write_text(json.dumps(rows,indent=2))
-          if any(row['holes'] for row in rows.values()):
+          for revision in ('candidate','baseline'):
+              rows[revision]=[]
+              for i in range(1,4):
+                  lines=(root/(f'{revision}-{i}.log')).read_text().splitlines()
+                  rows[revision].append(json.loads(next(line.split('THROUGHPUT_RESULT ',1)[1] for line in lines if 'THROUGHPUT_RESULT ' in line)))
+          metrics=('first_visible_ms','terrain_complete_ms','cave_discovery_ms','initial_complete_ms','settle_after_flight_ms','streaming_p95_ms','streaming_p99_ms','headless_process_p95_ms')
+          medians={name:{key:statistics.median(row[key] for row in runs) for key in metrics} for name,runs in rows.items()}
+          print('THROUGHPUT_COMPARISON '+json.dumps({'runs':rows,'medians':medians}))
+          (root/'comparison.json').write_text(json.dumps({'runs':rows,'medians':medians},indent=2))
+          if any(row['holes'] for runs in rows.values() for row in runs):
               raise SystemExit('Terrain coverage regression')
-          c,o=rows['candidate'],rows['baseline']
-          # Avoid approving a large generation regression simply because a
-          # slow renderer was given less work. Timing noise has a tolerance.
-          if c['terrain_complete_ms']>o['terrain_complete_ms']*1.2+1000:
-              raise SystemExit('Initial terrain generation slower than the verified throughput repair')
-          if c['cave_discovery_ms']>o['cave_discovery_ms']*1.2+1000:
-              raise SystemExit('Cave discovery slower than the verified throughput repair')
+          c,o=medians['candidate'],medians['baseline']
+          # The old single-sample 20% + 1000 ms gate could admit a
+          # substantial regression in a short startup. Use tighter median
+          # limits and include actual streaming CPU-tail latency.
+          for key,ratio,margin in [('first_visible_ms',1.15,150),('terrain_complete_ms',1.10,250),('cave_discovery_ms',1.10,250),('streaming_p95_ms',1.10,1),('streaming_p99_ms',1.10,2)]:
+              if c[key]>o[key]*ratio+margin:
+                  raise SystemExit(f'{key} regression: candidate {c[key]}, baseline {o[key]}')
           PY
       - name: Save same-runner throughput diagnostics
         if: always()

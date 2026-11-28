@@ -49,6 +49,31 @@ internal static class CaveRouteChecks
         require(!bad["valid"].AsBool() && bad["reason"].AsString() == "invalid_input", "Null route surface accepted");
         var networkScript = GD.Load<GDScript>("res://scripts/caves/network.gd");
         using var curveReference = networkScript.New().AsGodotObject(); using var curveCandidate = new CaveNetwork();
+        // Exact admission and first-conflict parity, including distant routes,
+        // touching bounds, same-height connections and separated crossings.
+        D Route(Vector3[] points,string name,double width=4)=>new()
+        {
+            ["points"]=points,["half_width"]=width,["headroom"]=8d,
+            ["from"]=name+"-start",["to"]=name+"-end"
+        };
+        int broadphaseCases=0;
+        foreach(int offset in new[]{-10000,-40,-10,0,10,40,10000})
+        foreach(int height in new[]{-30,-5,0,5,30})
+        foreach(int width in new[]{2,4,12})
+        {
+            var route=Route(new[]{new Vector3(-30,0,0),Vector3.Zero,new Vector3(30,0,0)},"candidate",width);
+            var retained=new Godot.Collections.Array{
+                Route(new[]{new Vector3(300,5,300),new Vector3(400,5,400)},"distant"),
+                Route(new[]{new Vector3(offset,height,-30),new Vector3(offset,height,0),new Vector3(offset,height,30)},"crossing"),
+                Route(new[]{new Vector3(0,5,-30),new Vector3(0,5,30)},"later")
+            };
+            bool expected=curveReference.Call("supported_join",route,retained).AsBool();
+            bool actual=curveCandidate.supported_join(route,retained);
+            require(expected==actual&&GD.VarToBytes(curveReference.Get("last_support_conflict")).SequenceEqual(GD.VarToBytes(curveCandidate.last_support_conflict)),
+                $"Route broadphase changed first conflict: {offset}/{height}/{width}");
+            broadphaseCases++;
+        }
+        GD.Print($"Route broadphase parity: {broadphaseCases} admission and first-conflict comparisons");
         foreach (var controls in new[] { new[] { Vector2.Zero, new Vector2(100, 30) }, new[] { new Vector2(-1000, 100), new Vector2(350, -240), new Vector2(500, 600) } })
         {
             var expected = curveReference.Call("curve", controls); Variant actual = curveCandidate.curve(controls);
