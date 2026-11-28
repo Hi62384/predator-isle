@@ -27,7 +27,7 @@ internal static class TerrainGpuMaterialSamplingChecks
         const int size=48;
         var viewports=new List<SubViewport>();
         var materials=new List<ShaderMaterial>();
-        int cases=0,pixels=0,maximum=0,negativeDifferences=0;
+        int cases=0,pixels=0,maximum=0,negativeDifferences=0,farPixels=0,farMaximum=0;
         var records=new Godot.Collections.Array();
         try
         {
@@ -37,6 +37,7 @@ internal static class TerrainGpuMaterialSamplingChecks
             {
                 var material=new ShaderMaterial{Shader=shader};
                 material.SetShaderParameter("terrain_material_sample_pruning",variant==1);
+                material.SetShaderParameter("terrain_footprint_lod",variant==1);
                 material.SetShaderParameter("test_shift",variant==2?.173f:0f);
                 foreach(string family in Families)
                 {
@@ -103,6 +104,27 @@ internal static class TerrainGpuMaterialSamplingChecks
                 }
                 require(familyMax<=1,"Exact endpoint pruning changed "+Families[family]+
                     " material sampling by "+familyMax+" RGBA8 levels");
+                if(family<8)
+                {
+                    foreach(var material in materials)material.SetShaderParameter("test_minified",true);
+                    try
+                    {
+                        for(int output=0;output<2;output++)
+                        {
+                            foreach(var material in materials)material.SetShaderParameter("test_output",output);
+                            for(int frame=0;frame<4;frame++)await host.ToSignal(host.GetTree(),SceneTree.SignalName.ProcessFrame);
+                            using var referenceImage=viewports[0].GetTexture().GetImage();
+                            using var optimizedImage=viewports[1].GetTexture().GetImage();
+                            referenceImage.Convert(Image.Format.Rgba8);optimizedImage.Convert(Image.Format.Rgba8);
+                            var a=referenceImage.GetData();var b=optimizedImage.GetData();
+                            require(a.Length==size*size*4&&b.Length==a.Length,"Minified projection readback dimensions changed");
+                            for(int i=0;i<a.Length;i++)farMaximum=Math.Max(farMaximum,Math.Abs(a[i]-b[i]));
+                            farPixels+=size*size;
+                        }
+                        require(farMaximum<=2,"Fully minified projection changed mip color by "+farMaximum+" levels");
+                    }
+                    finally{foreach(var material in materials)material.SetShaderParameter("test_minified",false);}
+                }
                 maximum=Math.Max(maximum,familyMax);negativeDifferences+=familyNegative;
                 records.Add(new D{["family"]=Families[family],["maximum_byte_difference"]=familyMax,
                     ["negative_control_different_channels"]=familyNegative});
@@ -120,6 +142,7 @@ internal static class TerrainGpuMaterialSamplingChecks
             ["adapter"]=RenderingServer.GetVideoAdapterName(),["cases"]=cases,
             ["pixels_compared"]=pixels,["maximum_rgba8_difference"]=maximum,
             ["negative_control_different_channels"]=negativeDifferences,["materials"]=records,
+            ["minified_pixels"]=farPixels,["minified_maximum_rgba8_difference"]=farMaximum,
             ["scope"]="Actual primary/coastal/snow projection procedures; all eight extension families use the tested badlands helper. Numerical terrain generation and full-world frame rate are separate checks."
         };
         for(int frame=0;frame<4;frame++)await host.ToSignal(host.GetTree(),SceneTree.SignalName.ProcessFrame);
@@ -158,7 +181,7 @@ internal static class TerrainGpuMaterialSamplingChecks
     {
         var source=new StringBuilder("shader_type canvas_item;render_mode unshaded,blend_disabled;\n");
         source.AppendLine("#include \"res://shaders/terrain_material_sampling.gdshaderinc\"");
-        source.AppendLine("uniform int test_family=0;uniform int test_output=0;uniform int test_roles=7;uniform float test_shift=0.0;uniform bool alien_tissue_variation_enabled=true;");
+        source.AppendLine("uniform int test_family=0;uniform int test_output=0;uniform int test_roles=7;uniform float test_shift=0.0;uniform bool test_minified=false;uniform bool alien_tissue_variation_enabled=true;");
         foreach(string family in Families)
         {
             source.AppendLine($"uniform sampler2DArray {family}_colors:source_color,filter_linear_mipmap,repeat_enable;");
@@ -193,7 +216,7 @@ internal static class TerrainGpuMaterialSamplingChecks
         source.AppendLine(Function(flow,"alien_flow_mirrored"));
         source.AppendLine(WithBlendTest(Function(flow,"alien_flow_varied")));
         source.AppendLine("void fragment(){vec2 uv=UV*4.0+vec2(test_shift);vec2 world_uv=uv*11.0+vec2(-137,291);");
-        source.AppendLine("float footprint=mix(.003,.18,UV.y);vec2 dx=vec2(footprint,0),dy=vec2(0,footprint*1.3);float fine=fract(UV.x*2.0)<.5?0.0:1.0;int id=int(floor(UV.x*float(test_roles)));vec4 s;vec3 t;");
+        source.AppendLine("float footprint=test_minified?3.0:mix(.003,.18,UV.y);vec2 dx=vec2(footprint,0),dy=vec2(0,footprint*1.3);float fine=test_minified?0.0:(fract(UV.x*2.0)<.5?0.0:1.0);int id=int(floor(UV.x*float(test_roles)));vec4 s;vec3 t;");
         for(int family=0;family<Families.Length;family++)
         {
             string name=Families[family];

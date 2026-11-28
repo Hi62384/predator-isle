@@ -34,6 +34,10 @@ vec4 mountain_average(int id){
  return textureLod(savanna_colors,vec3(.5,.5,float(mountain_savanna_id(id))),8.0);
 }
 void mountain_projected(int id,vec2 uv,vec2 world_uv,vec2 dx,vec2 dy,float fine,out vec4 surface,out vec3 t){
+ // When both pixel axes span a complete repeat and bump detail is off,
+ // offset variants read the same fully minified material. Avoid the hash,
+ // two offset calculations and redundant anisotropic texture reads.
+ if(fine<=.001 && terrain_full_repeat(dx,dy)){surface=mountain_texel(id,uv,dx,dy);t=vec3(0,0,1);return;}
  // Texture phase uses local coordinates + wrapped chunk origin. Only the broad
  // anti-repeat selector uses world UV: no quarter-metre texel quantization at
  // multi-million-metre saved-world starts, and no chunk-local noise resets.

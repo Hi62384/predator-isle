@@ -101,6 +101,8 @@ public partial class ChunkTerrain
             ["shared_sample_misses"]=ringStream.SharedSampleMisses,
             ["canonical_evaluations"]=ringStream.CanonicalEvaluations,
             ["cave_discovery_cache_hits"]=CaveStreams().Sum(stream=>stream.discovery_cache_hits),
+            ["cave_compiled_cache_hits"]=CaveStreams().Sum(stream=>stream.compiled_field_cache_hits),
+            ["cave_compiled_field_builds"]=CaveStreams().Sum(stream=>stream.compiled_field_builds),
             ["cave_discovery_cache_bytes"]=CaveStreams().Sum(stream=>stream.discovery_cache_bytes),
             ["prefetch_patches"]=ringStream.PrefetchPatches,
             ["prefetch_completions"]=ringStream.PrefetchCompletions,

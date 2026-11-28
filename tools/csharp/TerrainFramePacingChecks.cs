@@ -32,6 +32,15 @@ internal static class TerrainFramePacingChecks
         budget.Observe(.2,100,settings);
         require(budget.WorkerAllowance==6&&budget.UploadMilliseconds==2,
             "Throughput budget did not honor configured worker count");
+        // A live stream must fill its configured lanes in the same tick,
+        // even if the renderer just reported a very slow frame.
+        using(var parallel=new TerrainRingStream(new TerrainRingTopology())
+            {MaximumWorkers=4,ConcurrentPublication=true,GenerateShapeRefinement=false})
+        {
+            parallel.Request(new TerrainRingLayout(16,1).Select(Vector2.Zero),8,1);
+            parallel.Tick(4,()=>TerrainGpuPipelineChecks.Builder(terrainSettings));
+            require(parallel.NumericalJobs==4,"Available numerical workers were not filled");
+        }
         // Run real terrain mesh builds and stitching with one available slot,
         // including camera movement and paused surface generation underground.
         var layout=new TerrainRingLayout(16,1);

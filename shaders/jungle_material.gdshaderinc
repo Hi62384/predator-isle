@@ -19,6 +19,10 @@ uniform float jungle_rock_normal=.8;
 uniform float jungle_canopy=.8;
 uniform float jungle_clearing=.12;
 void jungle_projected(int id,vec2 uv,vec2 dx,vec2 dy,float fine,out vec4 surface,out vec3 t){
+ // When both pixel axes span a complete repeat and bump detail is off,
+ // offset variants read the same fully minified material. Avoid the hash,
+ // two offset calculations and redundant anisotropic texture reads.
+ if(fine<=.001 && terrain_full_repeat(dx,dy)){surface=textureGrad(jungle_colors,vec3(uv,float(id)),dx,dy);t=vec3(0,0,1);return;}
  float k=field(uv*.19+vec2(63.7,11.3))*8.0;
  float index=floor(k),blend=smoothstep(.1,.9,fract(k));
  // Exact endpoints omit their unused scan and offset calculation.

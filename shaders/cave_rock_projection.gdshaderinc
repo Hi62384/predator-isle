@@ -1,3 +1,6 @@
+// Normal textures are unnecessary when a pixel covers complete repeats.
+// Keep the near surface and grazing-angle detail, and fade continuously.
+uniform bool cave_footprint_lod=true;
 vec2 cave_rock_slope(vec2 encoded) {
 	vec2 xy = encoded * 2.0 - 1.0;
 	return xy / max(sqrt(max(1.0 - dot(xy, xy), .001)), .3);
@@ -23,6 +26,10 @@ vec4 cave_rock_axis(sampler2DArray colors, sampler2DArray normals, vec2 uv, vec2
 
 void project_cave_rock(sampler2DArray colors, sampler2DArray normals, vec3 p, vec3 dx, vec3 dy, vec3 n,
 		float wall, float floor_layer, float gravel, float bump_strength, out vec4 surface, out vec3 mapped) {
+	if(cave_footprint_lod){
+		float footprint=length(cross(dx,dy))/max(sqrt(dot(dx,dx)+dot(dy,dy)),.000001);
+		bump_strength*=1.0-smoothstep(.35,1.25,footprint);
+	}
 	// An interpolated normal can point across a triangle whose texture
 	// projection along that axis is nearly edge-on. Downweight that projection.
 	vec3 face = normalize(cross(dx, dy));
