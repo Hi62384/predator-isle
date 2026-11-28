@@ -35,6 +35,7 @@ public partial class TerrainBiomeNoiseGpu:Node
     internal string ShaderPath{get;set;}="res://shaders/terrain_biome_noise_gpu.gdshader";
     internal string? TopologyShaderPath{get;set;}
     internal TerrainGpuAdaptivePolicy? AdaptivePolicy{get;set;}
+    internal TerrainFrameGate? FrameGate{get;set;}
     internal bool TopologyAvailable=>Available&&topologyShader is not null;
     internal bool Available=>Volatile.Read(ref available)!=0;
     internal double RequestTimeoutSeconds{get;set;}=30;
@@ -103,7 +104,7 @@ public partial class TerrainBiomeNoiseGpu:Node
         if(cancellation.IsCancellationRequested)return null;
         lock(lifecycle)
         {
-            if(!Available||pending.Count>=8)return null;
+            if(!Available||FrameGate is {AllowSubmission:false}||pending.Count>=8)return null;
             pending.Enqueue(request);
         }
         try
@@ -118,6 +119,13 @@ public partial class TerrainBiomeNoiseGpu:Node
     public override void _Process(double delta)
     {
         if(!Available)return;
+        if(FrameGate is {AllowSubmission:false})
+        {
+            if(active is not null){active.Completion.TrySetResult(null);StopFlight();active=null;}
+            while(pending.TryDequeue(out var dropped))dropped.Completion.TrySetResult(null);
+            return;
+        }
+        long frame=(long)Engine.GetProcessFrames();
         if(active is Request flight)
         {
             if(flight.Completion.Task.IsCompleted)
@@ -127,6 +135,8 @@ public partial class TerrainBiomeNoiseGpu:Node
             }
             else if(Interlocked.Read(ref drawVersion)>activeVersion)
             {
+                if(FrameGate is not null&&!FrameGate.TryAcquire(frame))return;
+                ulong operationStart=Time.GetTicksUsec();
                 try
                 {
                     if(flight.LatticeRow>0&&!topologyPass)
@@ -156,15 +166,20 @@ public partial class TerrainBiomeNoiseGpu:Node
                     // primary target and flight until that draw has completed.
                     if(!topologyPass||flight.Completion.Task.IsCompleted)
                     {StopFlight();active=null;}
+                    FrameGate?.Report((Time.GetTicksUsec()-operationStart)/1000.0);
                 }
             }
         }
         if(active is not null)return;
-        while(pending.TryDequeue(out var request))
+        while(!pending.IsEmpty)
         {
+            if(FrameGate is not null&&!FrameGate.TryAcquire(frame))return;
+            if(!pending.TryDequeue(out var request))break;
             if(request.Completion.Task.IsCompleted)continue;
+            ulong operationStart=Time.GetTicksUsec();
             try{Dispatch(request);break;}
             catch(Exception ex){LastFailure=ex.Message;request.Completion.TrySetResult(null);active=null;ReleaseTarget();}
+            finally{FrameGate?.Report((Time.GetTicksUsec()-operationStart)/1000.0);}
         }
     }
     private void Dispatch(Request request)

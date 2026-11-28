@@ -91,7 +91,8 @@ public partial class CaveStreamer : Node3D
            (forced||ChunkTerrain.UseGpuGeneration(terrain.ring_settings.generation_backend,false,DisplayServer.GetName(),RenderingServer.GetVideoAdapterName())))
         {
             caveGpu=new TerrainBiomeNoiseGpu{Name="CaveLatticeGeneration",ShaderPath=CaveGpuLattice.ShaderPath,TopologyShaderPath=CaveGpuLattice.TopologyShaderPath,RequestTimeoutSeconds=8,
-                AdaptivePolicy=!forced&&terrain.ring_settings.generation_backend==2?new TerrainGpuAdaptivePolicy():null};
+                AdaptivePolicy=!forced&&terrain.ring_settings.generation_backend==2?new TerrainGpuAdaptivePolicy():null,
+                FrameGate=forced?null:terrain.NumericalFrameGate};
             AddChild(caveGpu);
         }
         configure_biome_runtime();
@@ -134,8 +135,10 @@ public partial class CaveStreamer : Node3D
     private Vector2 previousFocus = Vector2.Inf, flightLead;
     private ulong previousFocusTime;
     internal bool PreparingEntrance => previewPending || initialUpload != null || _surface_batch?.pending() == true || _surface_request.Count > 0;
+    private long auxiliaryWorkerLimit=long.MaxValue;
     public void tick(Vector3 point,Vector3 protected_point,long terrain_free_slots,bool terrain_waiting)
     {
+        auxiliaryWorkerLimit=Math.Max(0,terrain_free_slots);
         var focus = new Vector2(point.X,point.Z);
         ulong now = Time.GetTicksUsec();
         if (previousFocus.IsFinite() && now > previousFocusTime)
@@ -563,7 +566,7 @@ public partial class CaveStreamer : Node3D
     // Build the projected landing area's entrance while the current region streams.
     private void PreloadAcrossBoundary(Vector3 point)
     {
-        if(prefetchPending || flightLead.LengthSquared()<128*128 || underground_interest(point))return;
+        if(_jobs.Count>=auxiliaryWorkerLimit||prefetchPending || flightLead.LengthSquared()<128*128 || underground_interest(point))return;
         var lead=flightLead.Normalized()*Math.Clamp(flightLead.Length(),448f,560f);
         var ahead=new Vector3(point.X+lead.X,point.Y,point.Z+lead.Y);
         var region=Region(ahead);
@@ -640,6 +643,7 @@ public partial class CaveStreamer : Node3D
         if(cells.Count==0 && (!allowBuild || previewPending || attemptedColumns?.RecursiveEqual(columns)==true))return;
         attemptedColumns=columns.Duplicate();
         if(cells.Count==0){
+            if(_jobs.Count>=auxiliaryWorkerLimit){attemptedColumns=null;return;}
             var work=worker();
             if(work==null)return;
             var map=_bundle;

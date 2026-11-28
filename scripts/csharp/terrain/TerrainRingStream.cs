@@ -420,10 +420,9 @@ public sealed class TerrainRingStream : IDisposable
         }
         Trim();if(LastError.Length>0)return;int allowance=Math.Max(0,Math.Min(MaximumWorkers,availableSharedWorkers));
         TryStartPreparation(allowance);
-        // Retuning the background budget must not serialize live near terrain behind stitching.
-        while(jobs.Count<availableSharedWorkers &&
-              (jobs.Count<allowance || flightQueue.Any(k=>!FlightFinished(k)&&!jobs.ContainsKey(k)) ||
-               pending.Any(k=>k.Patch.Key.Z<PriorityLayerCount&&wanted.Contains(k)&&!jobs.ContainsKey(k))) && NextBuild(out var key))
+        // Near terrain changes priority, not concurrency. Stitching owns a
+        // worker slot too; there is no special path around the shared limit.
+        while(RunningJobs<allowance && NextBuild(out var key))
         {
             TerrainMeshBuilder builder;try{builder=idle.Count>0?idle.Dequeue().Builder:createBuilder();}catch(Exception error){LastError=error.ToString();pending.Insert(0,key);return;}
             var cancellation=new CancellationTokenSource();var token=cancellation.Token;
@@ -484,7 +483,7 @@ public sealed class TerrainRingStream : IDisposable
         // Let a ready nearby grid reach publication even when distant jobs occupy
         // the worker slots. Other stitching stays within the normal budget.
         // Once all requested meshes are ready, speculative workers must not delay their swap.
-          if(!complete && RunningJobs>=allowance && !local && !startup)return;
+        if(RunningJobs>=allowance)return;
         if(local&&available<=lastLocalAttempt)return;
         if(local)lastLocalAttempt=available;
         {

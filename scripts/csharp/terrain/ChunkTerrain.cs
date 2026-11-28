@@ -271,6 +271,8 @@ public partial class ChunkTerrain : Node3D
     }
     public override void _Process(double delta)
     {
+        NumericalFrameGate?.Observe(delta);
+        ringBudget?.Observe(delta,ringLastUploadMilliseconds,ring_settings);
         _cliff_poll_time += delta;
         if (_cliff_poll_time >= .5)
         {
@@ -298,7 +300,7 @@ public partial class ChunkTerrain : Node3D
         }
         if (!authority_only && _cave_streamer is not null && _cave_streamer.underground_interest(focus))
         {
-            _cave_streamer.tick(focus, point, worker_count, false);
+            _cave_streamer.tick(focus, point, Math.Max(0,Math.Min(worker_count,FrameWorkerLimit)-(ringStream?.RunningJobs??0)), false);
             if (_teleport_pending && _cave_streamer.position_ready(focus))
             {
                 target.GlobalPosition = focus;
