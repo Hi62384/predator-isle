@@ -335,6 +335,7 @@ public partial class ChunkTerrain : Node3D
     }
     public void _configure_noise()
     {
+        heightQueryFrame=ulong.MaxValue;heightQueryPosition=Vector2.Inf;
         if(nested_rings)ringSourceRevision++;
         foreach (var cache in new[] { _badlands_mesh_tiles, _coast_mesh_tiles, _jungle_mesh_tiles, _forest_mesh_tiles, _savanna_mesh_tiles, _swamp_mesh_tiles, _mountain_mesh_tiles, _tropical_mesh_tiles }) cache.Clear();
         _settings_snapshot ??= settings.DuplicateDeep(Resource.DeepDuplicateMode.All);
@@ -345,7 +346,20 @@ public partial class ChunkTerrain : Node3D
     public Vector2I get_target_chunk() => _target_chunk;
     public Vector4 _biome_weights(double x, double z) => _sampler._biome_weights(x,z);
     public double _get_height(double x, double z) => _sampler._get_height(x,z);
-    public double get_height_at(Vector3 p) => _get_height(p.X,p.Z);
+    private ulong heightQueryFrame=ulong.MaxValue;
+    private Vector2 heightQueryPosition=Vector2.Inf;
+    private double heightQueryResult;
+    public double get_height_at(Vector3 p)
+    {
+        ulong frame=Engine.GetProcessFrames();
+        var position=new Vector2(p.X,p.Z);
+        if(heightQueryFrame!=frame||heightQueryPosition!=position)
+        {
+            heightQueryResult=_get_height(p.X,p.Z);
+            heightQueryPosition=position;heightQueryFrame=frame;
+        }
+        return heightQueryResult;
+    }
     public double get_temperature_at(Vector3 p) => _sampler.get_temperature(p.X,p.Z);
     public string get_climate_description(Vector3 p) => B("temperature_enabled") ? "regional climate (Grass / Forest / Jungle / Savanna / Swamp / Mountains / Tropical)" : "climate OFF";
     public int _get_biome(double x, double z)

@@ -69,7 +69,7 @@ jobs:
       - name: Sample real terrain scene frame times during stationary view and flight
         timeout-minutes: 4
         run: |
-          LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a "$GODOT_BIN" --path . --audio-driver Dummy --resolution 640x360 --windowed --log-file data/frame-pacing-flight.log res://tools/csharp/terrain_flight_check.tscn -- frame-pacing warm audit-ground
+          LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a "$GODOT_BIN" --path . --audio-driver Dummy --resolution 640x360 --windowed --log-file data/frame-pacing-flight.log res://tools/csharp/terrain_flight_check.tscn -- frame-pacing frame-pacing-fixture warm audit-ground
       - name: Save diagnostics
         if: always()
         uses: actions/upload-artifact@v4

@@ -28,7 +28,7 @@ public partial class TerrainFlightCheck : Node
     private Label fps=null!,speedReadout=null!;
     private int hudStep;
     private bool framePacing;
-    private ulong stationaryStart;
+    private ulong stationaryStart,lastSetupReport;
     private readonly List<double> stationaryFrames=new(),movingFrames=new(),stationaryStreaming=new(),movingStreaming=new();
     private long lastStreamingSerial=-1;
     private static string FrameStats(List<double> source)
@@ -70,8 +70,14 @@ public partial class TerrainFlightCheck : Node
         cavePass=Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-pass")>=0;
         auditGround=cavePass || Array.IndexOf(OS.GetCmdlineUserArgs(),"audit-ground")>=0;
         var world = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
-        AddChild(world);
         terrain = world.GetNode<ChunkTerrain>("Terrain");
+        if(OS.GetCmdlineUserArgs().Contains("frame-pacing-fixture"))
+        {
+            terrain.ring_settings=(TerrainRingSettings)terrain.ring_settings.Duplicate();
+            terrain.ring_settings.outer_rings=3;
+            GD.Print("Frame pacing software fixture: 3 outer rings; production terrain settings unchanged.");
+        }
+        AddChild(world);
         camera = world.GetNode<Node3D>("FreeCamera");
         fps=world.GetNode<Label>("Interface/FrameRate");
         speedReadout=world.GetNode<Label>("Interface/FlightSpeed");
@@ -148,7 +154,13 @@ public partial class TerrainFlightCheck : Node
             if (terrain._active_chunks.Count == 0 || warm && terrain.committed_revision!=terrain.partition_revision ||
                 auditGround && !(terrain.RequestedRingPlan?.Patches.Where(p=>p.Key.Z<=2).All(p=>terrain._active_chunks.ContainsKey(p.Key)) ?? false))
             {
-                if (now-start>90000){GD.PushError("Terrain did not finish test setup");SetProcess(false);GetTree().Quit(1);}
+                if(framePacing&&now-lastSetupReport>=5000)
+                {
+                    lastSetupReport=now;
+                    var progress=terrain.get_ring_progress();
+                    GD.Print($"Frame pacing startup: {(now-start)/1000.0:F1}s active={progress.GetValueOrDefault("active")} ready={progress.GetValueOrDefault("ready")}/{progress.GetValueOrDefault("requested")} workers={progress.GetValueOrDefault("workers")} jobs={progress.GetValueOrDefault("job_stages")} cave={terrain._cave_streamer?.debug_text()} error={terrain.last_error}");
+                }
+                if (now-start>90000){GD.PushError("Terrain did not finish test setup: "+terrain.last_error);SetProcess(false);GetTree().Quit(1);}
                 return;
             }
             if(framePacing)
@@ -283,7 +295,7 @@ public partial class TerrainFlightCheck : Node
         SetProcess(false);
         if(framePacing)
         {
-            GetTree().Quit(stationaryFrames.Count>0&&movingFrames.Count>0&&movingRings.Count>0&&near>0&&terrain.last_error.Length==0?0:1);
+            GetTree().Quit(stationaryFrames.Count>0&&movingFrames.Count>0&&movingRings.Count>0&&near>0&&(!auditGround||groundChecks>0&&holes==0)&&terrain.last_error.Length==0?0:1);
             return;
         }
         GetTree().Quit((!auditGround || groundChecks>0 && holes==0 && (!cavePass || caveChecks>0 && caveGaps==0 && beachEntranceDropouts==0)) && firstSecond>=0 && firstThird>=0 && System.Linq.Enumerable.Count(movingRings,p=>p.Z==1)>=6 && System.Linq.Enumerable.Count(movingRings,p=>p.Z==2)>=3 && seen.Count>=Math.Ceiling(18*16/terrain.chunk_size) && longest<2 && near>=ticks*.8 && terrain.last_error.Length==0 && hudStep==3 && !speedReadout.Visible ? 0 : 1);

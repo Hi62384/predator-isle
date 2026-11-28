@@ -38,6 +38,12 @@ public partial class TerrainBiomeNoiseGpu:Node
     internal TerrainFrameGate? FrameGate{get;set;}
     internal bool TopologyAvailable=>Available&&topologyShader is not null;
     internal bool Available=>Volatile.Read(ref available)!=0;
+    internal bool AcceptingNumericalWork=>Available&&FrameGate is not {AllowSubmission:false};
+    // In automatic mode cap both output and uploaded numeric input. Very
+    // large cave grids remain exact on a worker rather than causing a burst
+    // of texture allocation and synchronous transfer on the render thread.
+    internal bool AllowsBatch(int count,int inputElements)=>FrameGate is null||
+        count<=65536&&inputElements<=65536;
     internal double RequestTimeoutSeconds{get;set;}=30;
     internal long CompletedScalars=>Interlocked.Read(ref completed);
     internal long CacheHits=>Interlocked.Read(ref hitCount);
@@ -63,7 +69,7 @@ public partial class TerrainBiomeNoiseGpu:Node
     private void OnDraw()=>Interlocked.Increment(ref drawVersion);
     internal async Task<TerrainBiomeNoiseCache?> BakeAsync(TerrainBiomeNoisePlan plan,CancellationToken cancellation=default)
     {
-        if(!Available||plan.Count==0||cancellation.IsCancellationRequested)return null;
+        if(!AcceptingNumericalWork||plan.Count==0||cancellation.IsCancellationRequested)return null;
         int columns=Math.Min(256,Math.Max(2,plan.Count)),rows=Math.Max(2,(plan.Count+columns-1)/columns);
         var values=await BakeRawAsync(plan.Inputs(columns,rows),plan.Count,columns,rows,rows*2,cancellation).ConfigureAwait(false);
         if(values is null||cancellation.IsCancellationRequested)return null;
@@ -81,7 +87,7 @@ public partial class TerrainBiomeNoiseGpu:Node
     internal async Task<float[]?> BakeRawAsync(Vector4[] inputs,int count,int columns,int rows,int inputRows,
         CancellationToken cancellation=default)
     {
-        if(!Available||count<1||columns<2||rows<2||inputRows<1||
+        if(!AcceptingNumericalWork||!AllowsBatch(count,inputs.Length)||count<1||columns<2||rows<2||inputRows<1||
             columns>1024||rows>2048||inputRows>2048||count>columns*rows||
             inputs.Length!=columns*inputRows||cancellation.IsCancellationRequested)return null;
         return await Submit(new Request(inputs,count,columns,rows,inputRows),cancellation).ConfigureAwait(false);
@@ -92,10 +98,11 @@ public partial class TerrainBiomeNoiseGpu:Node
     internal Task<float[]?> BakeCaveTopologyAsync(Vector4[] inputs,int latticeRow,int columns,int inputRows,
         CancellationToken cancellation=default)
     {
-        if(!TopologyAvailable||latticeRow is not (17 or 33 or 65)||columns!=256||
+        if(!AcceptingNumericalWork||!TopologyAvailable||latticeRow is not (17 or 33 or 65)||columns!=256||
             inputRows<1||inputRows>2048||inputs.Length!=columns*inputRows)
             return Task.FromResult<float[]?>(null);
         int cells=latticeRow-1,count=cells*cells*cells;
+        if(!AllowsBatch(count,inputs.Length))return Task.FromResult<float[]?>(null);
         int rows=Math.Max(2,(count+columns-1)/columns);
         return Submit(new Request(inputs,count,columns,rows,inputRows,latticeRow),cancellation);
     }

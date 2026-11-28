@@ -135,6 +135,10 @@ public partial class CaveStreamer : Node3D
     private Vector2 previousFocus = Vector2.Inf, flightLead;
     private ulong previousFocusTime;
     internal bool PreparingEntrance => previewPending || initialUpload != null || _surface_batch?.pending() == true || _surface_request.Count > 0;
+    internal bool NeedsWorker=>AwaitingLocalMap||_discovery_pending||_surface_request.Count>0||
+        _surface_batch?.pending()==true||wasUnderground&&_pending.Count>0||
+        _detail_columns.Count>0&&initialUpload is null&&!previewPending&&
+        (attemptedColumns is null||!attemptedColumns.RecursiveEqual(_detail_columns));
     private long auxiliaryWorkerLimit=long.MaxValue;
     public void tick(Vector3 point,Vector3 protected_point,long terrain_free_slots,bool terrain_waiting)
     {

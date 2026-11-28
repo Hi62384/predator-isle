@@ -268,6 +268,8 @@ public sealed class TerrainRingStream : IDisposable
     public bool PublicationInProgress => preparation is not null || preparedCut is not null;
     public int RunningJobs=>jobs.Count+(preparation is not null?1:0);
     public int PendingPatches=>pending.Count(key=>wanted.Contains(key));
+    internal bool NeedsWorker=>requested is not null&&
+        (!IsCoverageComplete||pending.Count>0||flightQueue.Any(key=>!FlightFinished(key)&&!jobs.ContainsKey(key)));
     public int ReadyPatches=>ready.Count;
     public Godot.Collections.Array JobStages{get{var result=new Godot.Collections.Array();foreach(var job in jobs.Values)result.Add(new Godot.Collections.Dictionary{["level"]=job.Key.Patch.Key.Z,["seconds"]=(Time.GetTicksUsec()-job.Started)/1000000.0,["stage"]=Volatile.Read(ref job.Progress.Stage)});return result;}}
     public long ResidentCacheBytes=>cacheBytes;

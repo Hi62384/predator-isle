@@ -32,6 +32,7 @@ public partial class ChunkTerrain
     private ulong ringPublicationStarted;
     private int ringCaveCursor;
     private D? previousEntranceSupport;
+    private bool preferCaveLane=true;
     private Vector2 ringPreviousFocus;
     private bool ringHasPreviousFocus;
     private double ringPrefetchClock;
@@ -192,7 +193,12 @@ public partial class ChunkTerrain
         var caves=CaveStreams().ToArray();bool underground=caves.Length==1&&caves[0].underground_interest(point);
         int capacity=Math.Min(worker_count,FrameWorkerLimit);
         int reserve=underground||caves.Any(stream=>stream.PreparingEntrance)?Math.Max(1,capacity/2):caves.Length>0&&capacity>1?1:0;
-        if(capacity==1)reserve=caves.Length>0&&Engine.GetProcessFrames()%2!=0?1:0;
+        // Alternate actual admission opportunities, not frame parity. A
+        // numerical build can finish on the same parity repeatedly and starve
+        // the other producer indefinitely when only one slot is available.
+        bool terrainDemand=capacity==1&&ringStream.NeedsWorker;
+        bool caveTurn=capacity==1&&caves.Any(stream=>stream.NeedsWorker)&&(preferCaveLane||!terrainDemand);
+        if(capacity==1)reserve=caveTurn?1:0;
         int caveJobs=caves.Sum(stream=>stream.job_count()),terrainSlots=Math.Max(0,capacity-Math.Max(caveJobs,reserve));ringStream.MaximumWorkers=capacity;ringStream.MaxStartsPerTick=ring_settings.adaptive_budgets?1:int.MaxValue;ringStream.CacheBudgetBytes=(long)ring_settings.cache_mebibytes*1024*1024;
         ringStream.FollowCamera(planar,!authority_only&&!_teleport_pending,velocity);
         var currentEntranceSupport=_cave_streamer?._detail_columns;
@@ -200,13 +206,15 @@ public partial class ChunkTerrain
         {previousEntranceSupport=currentEntranceSupport;ringStream.EntranceSupportVersion++;}
         ringStream.EntranceSupport = caves.Length==0 ? null : patch => patch.Key.Z==0 && caves.Any(stream=>stream.needs_fine_surface(patch.Key));
         ringStream.AllowLocalPublication=!_teleport_pending;ringStream.Tick(terrainSlots,()=>{var builder=new TerrainMeshBuilder{settings=_settings_snapshot.DuplicateDeep(Resource.DeepDuplicateMode.All),world_seed=world_seed,water_level=water_level,chunk_size=chunk_size};builder._configure_noise();return builder;});
+        if(capacity==1&&!caveTurn&&ringStream.RunningJobs>0)preferCaveLane=true;
         Mark("jobs");
         // Spend a frame on either a near-flight preview or the regular cut;
         // preserve complete old coverage while a replacement is staged.
         bool previewTurn=!authority_only&&_active_chunks.Count>0&&HasPendingFlightPreview&&Engine.GetProcessFrames()%3==0;
         if(ringStream.LastError.Length>0)last_error=ringStream.LastError;ulong begin=Time.GetTicksUsec();if(ringStream.LastError.Length==0&&!previewTurn)try{UploadRings();}catch(Exception error){ringStream.RejectPrepared(ringUploadGeneration,error);last_error=error.ToString();DiscardRingStaging();GD.PushError("Terrain publication failed; existing terrain retained: "+error.Message);}ringLastUploadMilliseconds=(Time.GetTicksUsec()-begin)/1000.0;
         Mark("upload");
-        double savedBudget=upload_budget_ms;try{upload_budget_ms=Math.Max(0,ringBudget.UploadMilliseconds-ringLastUploadMilliseconds)/Math.Max(1,caves.Length);for(int index=0;index<caves.Length;index++){var stream=caves[(ringCaveCursor+index)%caves.Length];var actor=authorityCaves.FirstOrDefault(pair=>pair.Value==stream);var protectedPoint=actor.Value is not null&&authorityActors.TryGetValue(actor.Key,out var body)?body.GlobalPosition:point;int otherJobs=caves.Where(other=>other!=stream).Sum(other=>other.job_count());stream.tick(_teleport_pending?_teleport_destination:protectedPoint,protectedPoint,Math.Max(0,capacity-ringStream.RunningJobs-otherJobs),ringStream.LastError.Length==0&&ringStream.PendingPatches>0);}ringCaveCursor=caves.Length>0?(ringCaveCursor+1)%caves.Length:0;}finally{upload_budget_ms=savedBudget;}
+        double savedBudget=upload_budget_ms;try{upload_budget_ms=Math.Max(0,ringBudget.UploadMilliseconds-ringLastUploadMilliseconds)/Math.Max(1,caves.Length);for(int index=0;index<caves.Length;index++){var stream=caves[(ringCaveCursor+index)%caves.Length];var actor=authorityCaves.FirstOrDefault(pair=>pair.Value==stream);var protectedPoint=actor.Value is not null&&authorityActors.TryGetValue(actor.Key,out var body)?body.GlobalPosition:point;int otherJobs=caves.Where(other=>other!=stream).Sum(other=>other.job_count());int caveSlots=capacity==1&&!caveTurn&&terrainDemand?0:Math.Max(0,capacity-ringStream.RunningJobs-otherJobs);stream.tick(_teleport_pending?_teleport_destination:protectedPoint,protectedPoint,caveSlots,!caveTurn&&ringStream.LastError.Length==0&&ringStream.PendingPatches>0);}ringCaveCursor=caves.Length>0?(ringCaveCursor+1)%caves.Length:0;}finally{upload_budget_ms=savedBudget;}
+        if(capacity==1&&caveTurn&&ringStream.RunningJobs==0)preferCaveLane=false;
         Mark("cave");CommitRings();Mark("commit");
         bool allowPreview=!ring_settings.adaptive_budgets||previewTurn||
             (Time.GetTicksUsec()-frameStart)/1000.0<ringBudget.UploadMilliseconds;

@@ -36,6 +36,8 @@ public partial class TerrainGpuSampler : Node
     public int MaximumQueuedRequests { get; set; } = 16;
     public double RequestTimeoutSeconds { get; set; } = 30;
     public bool Available => Volatile.Read(ref available)!=0&&Volatile.Read(ref disabledByValidation)==0;
+    internal bool AcceptingNumericalWork=>Available&&FrameGate is not {AllowSubmission:false};
+    private const int AutomaticRawBatch=8192;
     public int QueuedRequests => Volatile.Read(ref queued);
     public long RawCacheHits => Interlocked.Read(ref rawCacheHits);
     public int RawCacheEntries { get { lock (rawCacheLock) return rawCache.Count; } }
@@ -181,7 +183,7 @@ public partial class TerrainGpuSampler : Node
     /// </summary>
     public async Task<float[]?> SampleAsync(GrasslandField field,Vector2[] positions,CancellationToken cancellation=default)
     {
-        if(!Available||positions.Length==0||positions.Length>MaximumSamples||cancellation.IsCancellationRequested)
+        if(!AcceptingNumericalWork||positions.Length==0||positions.Length>MaximumSamples||cancellation.IsCancellationRequested)
             return null;
         foreach(var point in positions)if(!SupportedPosition(point))return null;
         var parameters=GrasslandGpuParameters.Capture(field);
@@ -191,12 +193,12 @@ public partial class TerrainGpuSampler : Node
         var result=new float[checked(positions.Length*ScalarsPerSample)];
         // Each interpolated query needs at most four coarse corners and one exact
         // relief point. Split before expansion so every graphics job stays bounded.
-        const int queryBatch=MaximumSamples/5;
+        int queryBatch=(FrameGate is null?MaximumSamples:AutomaticRawBatch)/5;
         try
         {
             for(int offset=0;offset<positions.Length;offset+=queryBatch)
             {
-                if(cancellation.IsCancellationRequested)return null;
+                if(cancellation.IsCancellationRequested||!AcceptingNumericalWork)return null;
                 int length=Math.Min(queryBatch,positions.Length-offset);
                 var plan=GrasslandGpuSamplePlan.Create(positions.AsSpan(offset,length),step,cancellation);
                 if(plan is null)return null;
@@ -269,6 +271,7 @@ public partial class TerrainGpuSampler : Node
     private static bool SupportedPosition(Vector2 point)=>float.IsFinite(point.X)&&float.IsFinite(point.Y)&&Math.Abs(point.X)<=MaximumCoordinate&&Math.Abs(point.Y)<=MaximumCoordinate;
     private Task<float[]?> Enqueue(GrasslandField field,GrasslandGpuParameters parameters,Vector2[] positions,GrasslandGpuHydrology hydrology,CancellationToken cancellation)
     {
+        if(!AcceptingNumericalWork)return Task.FromResult<float[]?>(null);
         var coordinates=GrasslandGpuCoordinates.Capture(field,parameters,positions,cancellation);
         lock(lifecycle)
         {
@@ -343,7 +346,7 @@ public partial class TerrainGpuSampler : Node
             while(batch.Count<8&&pending.TryPeek(out var next))
             {
                 if(next.Completion.Task.IsCompleted){if(pending.TryDequeue(out next)){Interlocked.Decrement(ref queued);next.Dispose();}continue;}
-                if(points+next.Positions.Length>(FrameGate is null?MaximumSamples:8192)||!request.Parameters.Equivalent(next.Parameters))break;
+                if(points+next.Positions.Length>(FrameGate is null?MaximumSamples:AutomaticRawBatch)||!request.Parameters.Equivalent(next.Parameters))break;
                 if(!pending.TryDequeue(out next))continue;
                 Interlocked.Decrement(ref queued);points+=next.Positions.Length;batch.Add(next);
             }

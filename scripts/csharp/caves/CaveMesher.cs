@@ -201,13 +201,13 @@ public partial class CaveMesher : RefCounted
         var surfaceColumns = reuseSurface?ArrayPool<double>.Shared.Rent(plane):null;
         var surfaceReady = reuseSurface?ArrayPool<bool>.Shared.Rent(plane):null;
         if(surfaceReady is not null)Array.Clear(surfaceReady,0,plane);
-        using var attempt=GpuLattice is {Available:true,AdaptivePolicy:not null} adaptive&&Field is CaveField cave
+        using var attempt=GpuLattice is {AcceptingNumericalWork:true,AdaptivePolicy:not null} adaptive&&Field is CaveField cave
             ?adaptive.AdaptivePolicy!.Begin(new(0,row,reuseSurface?1:0,Math.Min(cave.Bins.Count/32,31))):null;
         try
         {
         bool screened=false;
         int[]? gpuCases=null;
-        if((attempt is null||attempt.UseGpu)&&GpuLattice is {Available:true} gpu&&Field is CaveField native)
+        if((attempt is null||attempt.UseGpu)&&GpuLattice is {AcceptingNumericalWork:true} gpu&&Field is CaveField native)
         {
             int exactSamples=0;
             if(gpu.TopologyAvailable)
