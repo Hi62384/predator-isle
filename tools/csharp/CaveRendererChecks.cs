@@ -32,7 +32,10 @@ internal static class CaveRendererChecks
         foreach (int resolution in new[] { 0, 1, 32 })
         {
             parent.SetMeta("resolution", resolution); var expected = old.Call("capture", nodes, columns); var actual = current.capture(nodes, columns);
-            require(GD.VarToBytes(expected).SequenceEqual(GD.VarToBytes(actual)), "Surface snapshot capture differs");
+            require(expected.AsGodotDictionary()["valid"].AsBool()==actual["valid"].AsBool(), "Surface snapshot admission differs");
+            if (resolution<32)
+                require(!actual["valid"].AsBool() && actual["reason"].AsString().StartsWith("Portal awaits fine terrain parent",StringComparison.Ordinal),"Insufficiently resolved parent was not rejected");
+            else require(GD.VarToBytes(expected).SequenceEqual(GD.VarToBytes(actual)), "Accepted surface snapshot capture differs");
             if (actual["valid"].AsBool())
             {
                 require(old.Call("matches", actual, nodes, columns).AsBool() == current.matches(actual, nodes, columns), "Surface snapshot match differs");

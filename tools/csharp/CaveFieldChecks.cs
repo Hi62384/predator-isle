@@ -23,7 +23,8 @@ internal static class CaveFieldChecks
             using var old = original.New().AsGodotObject(); using var current = new CaveField { continuous_route_floors = cap };
             old.Set("continuous_route_floors", cap);
             var basis = new Vector3(offset, 20, -offset);
-            var room = new D { ["id"] = "A", ["level"] = 1, ["point"] = basis + new Vector3(24, 0, 24), ["chamber_radius"] = 22.0, ["chamber_height"] = 34.0 };
+            // A fixed primitive fixture, not a generated fractured chamber. Preserve the independent scalar/mesh oracle.
+            var room = new D { ["id"] = "A", ["parent"] = "A", ["level"] = 1, ["point"] = basis + new Vector3(24, 0, 24), ["chamber_radius"] = 22.0, ["chamber_height"] = 34.0 };
             var edge = new D { ["from"] = "A", ["to"] = "B", ["points"] = new[] { basis, basis + new Vector3(12, -2.4f, 0), basis + new Vector3(24, 0, 0), basis + new Vector3(36, 2.4f, 4) }, ["half_width"] = 4.0, ["headroom"] = 8.0, ["entrance"] = false };
             var region = new D { ["valid"] = true, ["id"] = Vector2I.Zero, ["nodes"] = new A { room }, ["edges"] = new A { edge }, ["cross_section_style"] = style };
             var assignment = Assignment("crystal"); var surface = Callable.From<double, double, double>((x, z) => 200);
@@ -54,6 +55,7 @@ internal static class CaveFieldChecks
         }
         GD.Print($"Field scalar diagnostic: {scalarRoundingDifferences} double rounding differences; maximum absolute error {maximumScalarError:R} m. Float32 extraction samples and signs must match.");
         CheckReliefThermalAndPortal(require, Equal);
+        CheckProceduralGeometry(require);
         using var bridge = new CaveField();
         var callable = Callable.From<double, double, double>((x, z) => 200);
         require(bridge.Call("compile", new A(), callable).AsBool(), "Default arguments unavailable through the field bridge");
@@ -62,6 +64,37 @@ internal static class CaveFieldChecks
         Measurements = new D { ["geometric_cases"] = 80, ["scalar_normal_weight_probe_sets"] = 28800, ["whole_mesh_cases"] = 3,
             ["double_rounding_differences"] = scalarRoundingDifferences, ["maximum_scalar_error_m"] = maximumScalarError,
             ["scalar_acceptance"] = "At most 1e-12m absolute error, identical Float32 extraction samples and identical signs. Normals/weights and three complete mesh payloads required exact equality. Not exact Float64 equality across math libraries." };
+    }
+
+    private static void CheckProceduralGeometry(Action<bool, string> require)
+    {
+        // Use the production compiler, including generated vaults, lobes and varied routes.
+        // Compare the optimized implementation with the exact uncached evaluation.
+        var region = new D { ["valid"] = true, ["id"] = Vector2I.Zero, ["cross_section_style"] = 3,
+            ["nodes"] = new A {
+                new D { ["id"] = "A:0", ["level"] = 1, ["point"] = new Vector3(24,-90,24), ["chamber_radius"] = 16d, ["chamber_height"] = 25d },
+                new D { ["id"] = "B", ["level"] = 1, ["point"] = new Vector3(46,-90,36), ["chamber_radius"] = 13d, ["chamber_height"] = 20d } },
+            ["edges"] = new A { new D { ["from"] = "A:0", ["to"] = "B", ["points"] = new[] { new Vector3(24,-90,24),new Vector3(34,-90,28),new Vector3(46,-90,36) },
+                ["half_width"] = 5d, ["headroom"] = 10d, ["profile_phase"] = .4d, ["entrance"] = false } } };
+        var assignment = Assignment("crystal","frozen");
+        var surface = Callable.From<double,double,double>((x,z)=>130);
+        using var reference = new CaveField { maximum_depth = 1200, PruneDistantFeatures = false, CacheCompilationWeights = false };
+        using var actual = new CaveField { maximum_depth = 1200 };
+        require(reference.compile(new A { region },surface,new A(),assignment) && actual.compile(new A { region },surface,new A(),assignment), "Current procedural field rejected");
+        require(actual.Kinds.Contains(3) && actual.Begins.Count > 4, "Procedural vault/lobe fixture did not exercise generated geometry");
+        foreach (string name in new[] { "directions", "span_squared", "span_length", "arch_height", "arch_center", "arch_scale", "begins", "ends", "dimensions", "kinds", "styles", "endpoint_grades", "bins", "chunks", "_biome_fields" })
+            require(GD.VarToBytes(reference.Get(name)).SequenceEqual(GD.VarToBytes(actual.Get(name))), "Procedural compiled geometry differs: " + name);
+        var ids = new A { "crystal","frozen" };
+        for (int i=0;i<3600;i++)
+        {
+            var point = new Vector3((i*17%641)*.125f-8,-113+(i*31%401)*.125f,(i*47%631)*.125f-8);
+            require(reference.sample(point)==actual.sample(point),"Procedural scalar pruning differs");
+            require(reference.biome_weights_at(point,ids)==actual.biome_weights_at(point,ids),"Procedural material weights differ");
+        }
+        using var a = new CaveMesher { SmoothSurface = true }; using var b = new CaveMesher { SmoothSurface = true };
+        var expected=a.build(reference,new Vector3I(0,-2,0),2);var result=b.build(actual,new Vector3I(0,-2,0),2);
+        require(expected.Count>0 && GD.VarToBytes(expected).SequenceEqual(GD.VarToBytes(result)),"Current procedural mesh differs");
+        GD.Print("Procedural vault/lobe and profiled route: 3600 exact scalar and material probes plus complete smoothed mesh passed");
     }
 
     private static void CheckGraphBlending(Action<bool, string> require)

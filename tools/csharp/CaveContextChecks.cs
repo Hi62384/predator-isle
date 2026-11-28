@@ -28,10 +28,37 @@ internal static class CaveContextChecks
             require(old.Call("normal_at", id, p).AsVector3() == current.normal_at(id, p), "Parent normal differs");
         }
         var source = new A(); source.Resize((int)Mesh.ArrayType.Max);
-        source[(int)Mesh.ArrayType.Vertex] = new[] { new Vector3(4, -1, 4), new Vector3(8, -1, 4), new Vector3(4, -1, 8), new Vector3(8, -1, 4), new Vector3(8, -1, 8), new Vector3(4, -1, 8), new Vector3(20, -30, 20), new Vector3(24, -30, 20), new Vector3(20, -30, 24) };
+        // Below both normal-blend ranges, every legacy payload byte must still match.
+        source[(int)Mesh.ArrayType.Vertex] = new[] { new Vector3(4, -3, 4), new Vector3(8, -3, 4), new Vector3(4, -3, 8), new Vector3(8, -3, 4), new Vector3(8, -3, 8), new Vector3(4, -3, 8), new Vector3(20, -30, 20), new Vector3(24, -30, 20), new Vector3(20, -30, 24) };
         source[(int)Mesh.ArrayType.Normal] = Enumerable.Repeat(Vector3.Up, 9).ToArray(); source[(int)Mesh.ArrayType.Color] = Enumerable.Repeat(new Color(.4f, .3f, .2f, 1), 9).ToArray();
         require(Equal(old.Call("surfaces", source, Vector3.Zero), current.surfaces(source, Vector3.Zero)), "Decoded replacement surfaces differ");
         foreach (bool retain in new[] { false, true }) require(Equal(old.Call("surfaces_indexed", source, Vector3.Zero, retain), current.surfaces_indexed(source, Vector3.Zero, retain)), "Indexed replacement surfaces differ");
+        // Current portals blend only upward-facing shallow surfaces. Verify the
+        // exact input triangle, interpolated normals and wall preservation independently.
+        foreach (float depth in new[]{0f,.4f,1f,1.25f,2f})
+        foreach (var normal in new[]{Vector3.Up,Vector3.Right,Vector3.Down,new Vector3(.8f,.6f,0)})
+        {
+            var triangle=new[]{new Vector3(4,0,4),new Vector3(8,0,4),new Vector3(4,0,8)};
+            for(int j=0;j<triangle.Length;j++)triangle[j].Y=(float)current.height_at(triangle[j].X,triangle[j].Z)-depth;
+            var test=new A();test.Resize((int)Mesh.ArrayType.Max);
+            test[(int)Mesh.ArrayType.Vertex]=triangle;test[(int)Mesh.ArrayType.Normal]=Enumerable.Repeat(normal,3).ToArray();
+            var result=current.surfaces(test,Vector3.Zero);
+            require(result["valid"].AsBool() && result["collision_faces"].AsVector3Array().SequenceEqual(triangle),"Portal blend changed physical faces");
+            var group=result["groups"].AsGodotDictionary()["parent"].AsGodotDictionary();
+            var ns=group["normals"].AsVector3Array();var payload=group["payload"].AsFloat32Array();
+            for(int j=0;j<3;j++)
+            {
+                var pos=triangle[j];var d=current.height_at(pos.X,pos.Z)-pos.Y;
+                var expected=normal;
+                if(d<1.25 && normal.Y>0)
+                {
+                    float t=Math.Clamp((float)d/1.25f,0,1),u=Math.Clamp(normal.Y/.65f,0,1);
+                    float w=(1-t*t*(3-2*t))*(u*u*(3-2*u));
+                    expected=normal.Lerp(current.normal_at("parent",new Vector2(pos.X,pos.Z)),w).Normalized();
+                }
+                require(expected.DistanceTo(ns[j])<.000002f && Math.Abs(payload[j*68+67]-Math.Max(0,d))<.000002,"Current portal normal/depth blend differs");
+            }
+        }
         require(!current.configure(new A { new D() }, height) && current.parents.Count == 0, "Invalid parent retained stale surface state");
     }
 }

@@ -165,6 +165,7 @@ public partial class CaveField : RefCounted, ICaveField
     public bool continuous_route_floors { get; set; } = true;
     public bool cache_height_samples { get; set; } = true;
     internal bool PruneDistantFeatures{get;set;}=true;
+    internal bool CacheCompilationWeights{get;set;}=true;
     public bool enable_thermal_sources { get; set; } = true;
     public double maximum_depth { get; set; } = 400;
     public double minimum_roof { get; set; } = 10;
