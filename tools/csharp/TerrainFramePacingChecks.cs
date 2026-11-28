@@ -10,9 +10,48 @@ namespace PredatorIsle.Checks;
 
 internal static class TerrainFramePacingChecks
 {
+    private static void CheckPreviewKnots(Action<bool,string> require)
+    {
+        var topology=new TerrainRingTopology();
+        var random=new Random(73921);
+        int comparisons=0;
+        foreach(int resolution in new[]{1,8,12,17,64,128,256})
+        foreach(bool thirds in new[]{false,true})
+        {
+            var grid=topology.Get(resolution,thirds,TerrainRingLayout.Mask.None);
+            var axis=grid.Axis.Span;
+            for(int i=0;i<96;i++)
+            {
+                double unit=new[]{.5,1.0/3,9.0,81.0}[i%4];
+                double origin=i%2==0?-12345.125:987654.5;
+                double fixedAxis=random.NextDouble()*grid.Denominator;
+                double start=origin+(random.NextDouble()*1.2-.1)*grid.Denominator*unit;
+                if(i%4==0)start=origin+axis[i%axis.Length]*unit;
+                double end=start+unit*(i%3==0?grid.Denominator:1+random.NextDouble()*12);
+                int k=axis.BinarySearch((int)Math.Floor(fixedAxis));
+                k=Math.Clamp(k<0?~k-1:k,0,axis.Length-2);
+                double fraction=Math.Clamp((fixedAxis-axis[k])/(axis[k+1]-axis[k]),0,1);
+                var expected=new SortedSet<double>{start,end};
+                for(int station=0;station<axis.Length-1;station++)
+                {
+                    double edge=origin+axis[station]*unit;
+                    double diagonal=edge+(1-fraction)*(axis[station+1]-axis[station])*unit;
+                    if(edge>start&&edge<end)expected.Add(edge);
+                    if(diagonal>start&&diagonal<end)expected.Add(diagonal);
+                }
+                var actual=new SortedSet<double>{start,end};
+                ChunkTerrain.AddPreviewKnots(actual,axis,unit,origin,fixedAxis,start,end);
+                require(expected.SetEquals(actual),"Bounded preview knot search changed a seam");
+                comparisons++;
+            }
+        }
+        GD.Print($"Preview seam knot parity: {comparisons} exact comparisons");
+    }
+
     internal static void Run(Action<bool,string> require,Resource terrainSettings)
     {
         CaveFastPathChecks.Run(require);
+        CheckPreviewKnots(require);
         using var settings=new TerrainRingSettings{maximum_workers=4,upload_budget_ms=1.5,adaptive_budgets=true};
         var budget=new TerrainRingBudget(settings);
         foreach(bool adaptive in new[]{true,false})

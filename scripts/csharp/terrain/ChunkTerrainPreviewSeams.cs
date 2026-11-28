@@ -288,11 +288,24 @@ public partial class ChunkTerrain
         double unit=data.Patch.Size/data.Topology.Denominator;
         double origin=alongZ?data.Patch.OriginZ:data.Patch.OriginX;
         double fixedAxis=(line-(alongZ?data.Patch.OriginX:data.Patch.OriginZ))/unit;
+        AddPreviewKnots(knots,axis,unit,origin,fixedAxis,start,end);
+    }
+
+    internal static void AddPreviewKnots(SortedSet<double> knots,ReadOnlySpan<int> axis,
+        double unit,double origin,double fixedAxis,double start,double end)
+    {
         int k=Segment(axis,fixedAxis);
         double fraction=Math.Clamp((fixedAxis-axis[k])/(axis[k+1]-axis[k]),0,1);
-        for(int i=0;i<axis.Length-1;i++)
+        // A seam covers one base cell, not an entire distant ring tile.
+        // Start at the interval intersecting its left edge, allowing one
+        // extra interval for floating-point boundary roundoff.
+        double local=Math.Clamp((start-origin)/unit,axis[0],axis[^1]);
+        int first=Math.Max(0,Segment(axis,local)-1);
+        for(int i=first;i<axis.Length-1;i++)
         {
-            double edge=origin+axis[i]*unit,diagonal=edge+(1-fraction)*(axis[i+1]-axis[i])*unit;
+            double edge=origin+axis[i]*unit;
+            if(edge>=end)break;
+            double diagonal=edge+(1-fraction)*(axis[i+1]-axis[i])*unit;
             if(edge>start && edge<end)knots.Add(edge);
             if(diagonal>start && diagonal<end)knots.Add(diagonal);
         }
