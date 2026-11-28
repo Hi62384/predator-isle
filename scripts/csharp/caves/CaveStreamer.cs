@@ -209,6 +209,7 @@ public partial class CaveStreamer : Node3D
             else{_idle.Add(work);break;}
             long task=WorkerThreadPool.AddTask(Callable.From(()=>result.Add(execute())));_jobs[task]=job;allowance--;
         }
+        ScheduleLocationQuery(auxiliaryWorkerLimit);
     }
     public void collect()
     {
@@ -225,6 +226,16 @@ public partial class CaveStreamer : Node3D
                     forecastSurface=results[0].AsGodotDictionary();
                     if(_bundle.Count==0 && forecastRegion==_region)_bundle=forecastSurface["map"].AsGodotDictionary();
                     attemptedColumns=null;
+                }
+                _idle.Add(work);continue;
+            }
+            if(kind=="location")
+            {
+                locationPending=false;
+                if(generation==_generation&&results.Count>0)
+                {
+                    locationResultGeneration=generation;locationResultPoint=job["point"].AsVector3();
+                    locationName=results[0].AsGodotDictionary()["name"].AsString();
                 }
                 _idle.Add(work);continue;
             }
@@ -272,7 +283,7 @@ public partial class CaveStreamer : Node3D
             else _ready.Add(data);
         }
         ulong begin=Time.GetTicksUsec();
-        while(_ready.Count>0)
+        while(_ready.Count>0&&host!.Get("upload_budget_ms").AsDouble()>0)
         {
             var data=_ready[0].AsGodotDictionary();_ready.RemoveAt(0);var key=data["key"].AsVector3I();if(!_wanted.ContainsKey(key)||_cells.ContainsKey(key))continue;
             if(!data["valid"].AsBool()){last_error="Cave worker field compilation rejected";continue;}
@@ -360,7 +371,7 @@ public partial class CaveStreamer : Node3D
         if(caveGpu is not null&&GodotObject.IsInstanceValid(caveGpu))caveGpu.Shutdown();
         discoveryCache.Clear();
         foreach(var controller in _biome_runtime_controllers)controller.AsGodotObject().Call("release");_biome_runtime_controllers.Clear();foreach(var task in _jobs.Keys)WorkerThreadPool.WaitForTaskCompletion(task.AsInt64());
-        locationField?.Dispose();locationField=null;locationBundle=null;
+        locationRequested=Vector3.Inf;locationResultPoint=Vector3.Inf;locationPending=false;locationName="";
         if(parkedDiscoveryWorker is not null){_idle.Add(parkedDiscoveryWorker);parkedDiscoveryWorker=null;}
         _jobs.Clear();_ready.Clear();_idle.Clear();_surface_batch=null;_surface_request=new();_surface_build_pending=false;_surface_transaction?.reset();clear_surface_staging();_frontiers.synchronize(_cells,false);
         foreach(var value in _cells.Values){var node=value.As<Node3D>();if(Valid(node))node!.GetNode<StaticBody3D>("CaveCollision").CollisionLayer=0;}_cells.Clear();
@@ -663,7 +674,8 @@ public partial class CaveStreamer : Node3D
         }
         initialUpload=new EntranceUpload(columns,sourceColumns,sources,cells,point,append);
         if(OS.GetCmdlineUserArgs().Contains("trace"))GD.Print($"Queued entrance {point} at camera {_surface_interest}, cells={cells.Count}");
-        if(terrain._active_chunks.Count==0)UploadInitialEntrance(useFrameBudget:false);
+        // Even startup geometry is uploaded incrementally. A large portal
+        // must never monopolize a frame before the first terrain publication.
     }
 
     private sealed record EntranceUpload(D Columns,D NewColumns,D Sources,A Cells,Vector3 Mouth,bool Append)
@@ -698,7 +710,7 @@ public partial class CaveStreamer : Node3D
                 AddChild(node);
                 upload.Nodes.Add(node);
             }
-            if(useFrameBudget && Time.GetTicksUsec()-began>=2000)return;
+            if(useFrameBudget && Time.GetTicksUsec()-began>=Math.Max(.25,host!.Get("upload_budget_ms").AsDouble())*1000)return;
         }
 
         var patches=new A(upload.Nodes);
@@ -794,7 +806,7 @@ public partial class CaveStreamer : Node3D
         if(initialUpload!=null)
         {
             if(Teleport)CancelInitialUpload();
-            else {UploadInitialEntrance();return;}
+            else {if(host!.Get("upload_budget_ms").AsDouble()>0)UploadInitialEntrance();return;}
         }
         if(_surface_staging.Count>0)
         {
@@ -859,37 +871,28 @@ public partial class CaveStreamer : Node3D
         var result=new A();if(_surface_transaction==null)return result;foreach(var value in _surface_transaction.materials())result.Add(value);
         foreach(var value in _surface_transaction.patches){var node=value.As<MeshInstance3D>();if(Valid(node))for(int i=0;i<node.Mesh.GetSurfaceCount();i++)result.Add(node.Mesh.SurfaceGetMaterial(i));}return result;
     }
-    private CaveField? locationField;
-    private D? locationBundle;
+    private Vector3 locationRequested=Vector3.Inf,locationResultPoint=Vector3.Inf;
+    private long locationResultGeneration=-1;
+    private bool locationPending;
+    private string locationName="";
     public string CaveNameAt(Vector3 point)
     {
-        if(_bundle.Count==0 || !_bundle.ContainsKey("regions") || Registry is null)return "";
-        if(!ReferenceEquals(locationBundle,_bundle))
-        {
-            locationField?.Dispose();
-            locationField=new CaveField{maximum_depth=Number("maximum_depth_metres"),minimum_roof=Number("minimum_rock_cover_metres")};
-            var terrain=(PredatorIsle.Terrain.ChunkTerrain)host!;
-            var height=Callable.From<double,double,double>((x,z)=>terrain.get_height_at(new Vector3((float)x,0,(float)z)));
-            locationBundle=_bundle;
-            if(!locationField.compile(_bundle["regions"].AsGodotArray(),height,_bundle["connections"].AsGodotArray(),
-                Get(_bundle,"cave_biome_regions",new D()).AsGodotDictionary())){locationField.Dispose();locationField=null;}
-        }
-        if(locationField is null || locationField.sample(point)>=0)return "";
-        var cell=(Vector3I)(point/64).Floor();
-        var ids=locationField.biome_ids_for_cell(cell);
-        string best=Registry.Get("fallback_biome_id").AsString();float highest=0;
-        for(int offset=0;offset<ids.Count;offset+=4)
-        {
-            var group=new A();for(int j=offset;j<Math.Min(offset+4,ids.Count);j++)group.Add(ids[j]);
-            var weights=locationField.biome_weights_at(point,group);
-            for(int j=0;j<group.Count;j++)if(weights[j]>highest){highest=weights[j];best=group[j].AsString();}
-        }
-        foreach(var item in Registry.Get("definitions").AsGodotArray())
-        {
-            var definition=item.AsGodotObject();
-            if(definition.Get("biome_id").AsString()==best)return definition.Get("display_name").AsString();
-        }
-        return "Cave";
+        if(_bundle.Count==0||!_bundle.ContainsKey("regions")||Registry is null)return "";
+        if(locationResultGeneration==_generation&&locationResultPoint.DistanceSquaredTo(point)<=16)
+            return locationName;
+        locationRequested=point;
+        return locationResultGeneration==_generation&&locationResultPoint.DistanceSquaredTo(point)<=64?locationName:"";
+    }
+    private void ScheduleLocationQuery(long allowance)
+    {
+        if(locationPending||!locationRequested.IsFinite()||_bundle.Count==0||_jobs.Count>=allowance||
+            _discovery_pending||PreparingEntrance||_pending.Count>0||_idle.Count==0)return;
+        var point=locationRequested;locationRequested=Vector3.Inf;
+        var bundle=_bundle;var work=worker();if(work is null)return;
+        var result=new A();long generation=_generation;
+        var task=WorkerThreadPool.AddTask(Callable.From(()=>result.Add(new D{["name"]=work.location_name(bundle,point)})));
+        _jobs[task]=new D{["kind"]="location",["generation"]=generation,["work"]=work,["result"]=result,["point"]=point};
+        locationPending=true;
     }
     public string debug_text()=>$"Shared caves: {_cells.Count}/{_wanted.Count} cells, {_jobs.Count} jobs; entrance {surface_status}\n{_biome_debug}";
 }

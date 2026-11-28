@@ -17,7 +17,7 @@ public partial class ChunkTerrain
     {
         if(flightNodes.TryGetValue(cell,out var fine))
             return new(fine.Source,fine.DrawVertices,true);
-        var pixel=middleMask!.GetPixel(cell.X&63,cell.Y&63);
+        var pixel=MiddlePixel(cell.X,cell.Y);
         if(pixel.A>0 && pixel.R==cell.X && pixel.G==cell.Y)
         {
             int level=(int)pixel.B;
