@@ -32,9 +32,42 @@ internal static class CaveEntryGuardChecks
             }
             var baseRegion=graph.region(Vector2I.Zero);require(baseRegion["valid"].AsBool(),"Cave family graph fixture not admitted");
             var description=family=="insect_colony"?new D {["family"]=6,["colony_id"]="fixture-colony",["surface_center"]=Vector2.Zero}:new D {["family"]=7,["hive_id"]="fixture-hive",["surface_center"]=Vector2.Zero,["hive_region"]=2.5};
-            var expectedRegion=referenceColony.Call("decorate",baseRegion.Duplicate(true),description);var actualRegion=nativeColony.Call("decorate",baseRegion.Duplicate(true),description);
-            require(GD.VarToBytes(expectedRegion).SequenceEqual(GD.VarToBytes(actualRegion)),"Cave family chambers, lobes or secondary routes differ: "+MigrationComparison.FirstDifference(expectedRegion,actualRegion));
-            require(actualRegion.AsGodotDictionary()["cave_family"].AsInt32()==(family=="insect_colony"?6:7),"Cave family fixture did not run its decorator");
+            // Keep the independent GDScript parity oracle for its original
+            // contract (first node is the mouth, and the depth is relative).
+            var legacy=baseRegion.Duplicate(true);legacy.Remove("procedural_growth");
+            legacy["nodes"]=new A(legacy["nodes"].AsGodotArray().OrderBy(n=>n.AsGodotDictionary()["level"].AsInt32()<0?0:1));
+            caves.Set("use_absolute_world_floor",false);
+            var expectedRegion=referenceColony.Call("decorate",legacy.Duplicate(true),description);
+            var legacyActual=nativeColony.Call("decorate",legacy.Duplicate(true),description);
+            require(GD.VarToBytes(expectedRegion).SequenceEqual(GD.VarToBytes(legacyActual)),"Legacy cave family chambers, lobes or secondary routes differ: "+MigrationComparison.FirstDifference(expectedRegion,legacyActual));
+            // The new graph deliberately does not use the old station order.
+            // Assert stronger current invariants instead of requiring it to
+            // reproduce the old topology or decorate surface mouths as rooms.
+            caves.Set("use_absolute_world_floor",true);
+            var actualRegion=nativeColony.decorate(baseRegion.Duplicate(true),description);
+            require(actualRegion["cave_family"].AsInt32()==(family=="insect_colony"?6:7),"Cave family fixture did not run its decorator");
+            var nodes=actualRegion["nodes"].AsGodotArray().Select(v=>v.AsGodotDictionary()).ToDictionary(n=>n["id"].AsString());
+            var role=family=="insect_colony"?"excavation_role":"hive_role";
+            foreach(var value in baseRegion["nodes"].AsGodotArray())
+            {
+                var original=value.AsGodotDictionary();var node=nodes[original["id"].AsString()];
+                require(node["point"].AsVector3()==original["point"].AsVector3(),"Biome decorator moved a mandatory graph junction");
+                if(original["level"].AsInt32()<0)
+                    require(!node.ContainsKey(role)&&!node.ContainsKey("chamber_radius"),"Biome decorator turned a surface mouth into a buried chamber");
+                else
+                    require(node.ContainsKey(role),"Procedural buried chamber was skipped by biome decoration");
+            }
+            var reached=new System.Collections.Generic.HashSet<string>(actualRegion["entrances"].AsGodotArray().Select(v=>v.AsString()));
+            var routes=actualRegion["edges"].AsGodotArray().Select(v=>v.AsGodotDictionary()).ToArray();
+            foreach(var edge in routes)
+                require(nodes.ContainsKey(edge["from"].AsString())&&nodes.ContainsKey(edge["to"].AsString()),"Biome decorator created an orphan graph edge");
+            for(int i=0;i<nodes.Count;i++)
+                foreach(var edge in routes)
+                {
+                    var a=edge["from"].AsString();var b=edge["to"].AsString();
+                    if(reached.Contains(a))reached.Add(b);if(reached.Contains(b))reached.Add(a);
+                }
+            require(nodes.Keys.All(reached.Contains),"Biome decorator disconnected an underground chamber");
             require(graph.half_width==4&&graph.headroom==8,"Secondary family passage leaked temporary route dimensions");
             for(int i=0;i<24;i++)
             {
