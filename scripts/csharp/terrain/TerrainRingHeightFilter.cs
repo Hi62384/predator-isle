@@ -42,6 +42,7 @@ public sealed class TerrainRingHeightFilter
         }
         var key=new Key(x,z,footprint);if(values.TryGetValue(key,out var saved))return saved;
         double center=canonicalCenter??Tap(x,z),result=center;
+        if(canonicalCenter.HasValue){if(taps.Count>=Capacity*2)taps.Clear();taps[(x,z)]=center;}
         // This retention band already selects the unchanged canonical height.
         // Do not perform eight expensive geographic queries whose contribution is zero.
         if(Math.Abs(center-waterLevel)<=footprint*.75)return Store(key,center);

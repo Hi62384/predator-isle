@@ -37,8 +37,21 @@ public partial class TerrainRegions : RefCounted
     public double badlands_weight {get;set;}
     public double[] extra_weights {get;set;}=new double[8];
     public bool extras_enabled {get;set;}
-    public D label_cache {get;set;}=new();
-    public D cell_cache {get;set;}=new();
+    // Keep the numerical hot path managed. Accessing a legacy live dictionary
+    // migrates that cache to the original mutable compatibility path.
+    private readonly Dictionary<Vector2I,int> labels=new();
+    private readonly Dictionary<Vector2I,Vector4I> cells=new();
+    private D? labelMirror,cellMirror;
+    public D label_cache
+    {
+        get{if(labelMirror is null){labelMirror=new D();foreach(var pair in labels)labelMirror[pair.Key]=pair.Value;labels.Clear();}return labelMirror;}
+        set{labelMirror=value;labels.Clear();}
+    }
+    public D cell_cache
+    {
+        get{if(cellMirror is null){cellMirror=new D();foreach(var pair in cells)cellMirror[pair.Key]=pair.Value;cells.Clear();}return cellMirror;}
+        set{cellMirror=value;cells.Clear();}
+    }
     public FastNoiseLite warp_large {get;}=new();
     public FastNoiseLite warp_small {get;}=new();
     private readonly TerrainParameterSnapshot _parameters=new();
@@ -48,7 +61,7 @@ public partial class TerrainRegions : RefCounted
     {noise.Seed=unchecked((int)seed);noise.NoiseType=FastNoiseLite.NoiseTypeEnum.SimplexSmooth;noise.Frequency=(float)frequency;noise.FractalType=FastNoiseLite.FractalTypeEnum.Fbm;noise.FractalOctaves=1;noise.FractalGain=.5f;return noise;}
     public void configure(Resource configuration,long seed,bool extension_samplers_enabled,double[] extension_coverage)
     {
-        settings=configuration;world_seed=seed;extras_enabled=extension_samplers_enabled;extra_coverage=(double[])extension_coverage.Clone();enabled.Clear();levels.Clear();probabilities.Clear();label_cache.Clear();cell_cache.Clear();
+        settings=configuration;world_seed=seed;extras_enabled=extension_samplers_enabled;extra_coverage=(double[])extension_coverage.Clone();enabled.Clear();levels.Clear();probabilities.Clear();labels.Clear();cells.Clear();labelMirror?.Clear();cellMirror?.Clear();
         _parameters.Capture(configuration);
         double grassSize=P("grass_region_size");var regionSizes=new List<double>{grassSize,P("forest_coverage")>0?P("forest_region_size"):grassSize,P("savanna_coverage")>0?P("savanna_region_size"):grassSize,P("swamp_coverage")>0?P("swamp_region_size"):grassSize};
         coverage=new Vector4((float)Math.Max(P("grass_coverage"),0),(float)Math.Max(P("forest_coverage"),0),(float)Math.Max(P("savanna_coverage"),0),(float)Math.Max(P("swamp_coverage"),0));double total=(double)coverage.X+coverage.Y+coverage.Z+coverage.W;
@@ -102,10 +115,15 @@ public partial class TerrainRegions : RefCounted
         var key=new Vector2I(unchecked((int)x),unchecked((int)z));
         // Avoid two Godot Dictionary/Variant crossings for every cached
         // biome ownership probe. A newly computed value is returned directly.
-        if(label_cache.TryGetValue(key,out var cached))return cached.AsInt32();
-        if(label_cache.Count>=4096)label_cache.Clear();
-        int selected=owner(warp_point(x*step,z*step));
-        label_cache[key]=selected;return selected;
+        if(labelMirror is null)
+        {
+            if(labels.TryGetValue(key,out int found))return found;
+            if(labels.Count>=4096)labels.Clear();
+            int selected=owner(warp_point(x*step,z*step));labels[key]=selected;return selected;
+        }
+        if(labelMirror.TryGetValue(key,out var cached))return cached.AsInt32();
+        if(labelMirror.Count>=4096)labelMirror.Clear();
+        int legacy=owner(warp_point(x*step,z*step));labelMirror[key]=legacy;return legacy;
     }
     private double Coverage(int id)=>id<4?coverage[id]:id==4?jungle_coverage:id==5?mountain_coverage:id==6?tropical_coverage:id==7?badlands_coverage:extra_coverage[id-8];
     public bool pure_rect(Rect2 bounds,int id)
@@ -126,13 +144,23 @@ public partial class TerrainRegions : RefCounted
         // Every mixed-biome height sample calls weights(). A single native
         // TryGetValue replaces ContainsKey followed by the Variant indexer,
         // without changing the public cache or its 4,096-entry eviction order.
-        if(cell_cache.TryGetValue(cell,out var cached))labels=cached.AsVector4I();
+        if(cellMirror is null)
+        {
+            if(!cells.TryGetValue(cell,out labels))
+            {
+                if(cells.Count>=4096)cells.Clear();
+                labels=new Vector4I(grid_owner(ix,iz,step),grid_owner(ix+1,iz,step),
+                    grid_owner(ix,iz+1,step),grid_owner(ix+1,iz+1,step));
+                cells[cell]=labels;
+            }
+        }
+        else if(cellMirror.TryGetValue(cell,out var cached))labels=cached.AsVector4I();
         else
         {
-            if(cell_cache.Count>=4096)cell_cache.Clear();
+            if(cellMirror.Count>=4096)cellMirror.Clear();
             labels=new Vector4I(grid_owner(ix,iz,step),grid_owner(ix+1,iz,step),
                 grid_owner(ix,iz+1,step),grid_owner(ix+1,iz+1,step));
-            cell_cache[cell]=labels;
+            cellMirror[cell]=labels;
         }
         var result=Vector4.Zero;
         if(labels.X==labels.Y&&labels.X==labels.Z&&labels.X==labels.W){Set(labels.X,1);return result;}

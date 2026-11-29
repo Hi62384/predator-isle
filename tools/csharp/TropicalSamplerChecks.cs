@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Linq;
 using PredatorIsle.Biomes;
+using PredatorIsle.Terrain;
 
 namespace PredatorIsle.Checks;
 internal static class TropicalSamplerChecks
@@ -21,6 +22,9 @@ internal static class TropicalSamplerChecks
             terrain.Set("island_size",60000.0);terrain.Set("island_position_jitter",0.0);terrain.Set("island_size_variation",0.0);terrain.Set("island_coast_irregularity",0.0);
             host.Set("settings",terrain);host.Set("world_seed",seed);host.Set("water_level",0.0);host.Call("_configure_noise");
             var config=terrain.Get("tropical").As<Resource>();
+            using var managedHost=new TerrainMeshBuilder{settings=terrain.DuplicateDeep(Resource.DeepDuplicateMode.All),world_seed=seed,water_level=0};
+            managedHost._configure_noise();
+            using var managedSampler=new TropicalSampler();managedSampler.configure(config,seed,managedHost);
             using var original=script.New().AsGodotObject();using var native=new TropicalSampler();
             original.Call("configure",config,seed,host);native.configure(config,seed,host);
             require(GD.VarToBytes(script.GetScriptConstantMap()["NAMES"]).SequenceEqual(GD.VarToBytes(native.NAMES)),"Tropical public region names differ");
@@ -36,6 +40,17 @@ internal static class TropicalSamplerChecks
                 Equal(original.Call("_structural_center",x,i%7-3).AsDouble(),native._structural_center(x,i%7-3),"Broad drainage center");
                 require(original.Call("_carrier",x,i%7-3).AsVector3()==native._carrier(x,i%7-3),"Fractional drainage carrier differs");
             }
+            // Exercise native host dispatch after collection and compare its
+            // exact products with the existing adapter on the same seed.
+            for(int i=0;i<32;i++)
+            {
+                double x=(i-16)*512.25,z=(i%9-4)*1037.125;
+                if(i==16){GC.Collect();GC.WaitForPendingFinalizers();GC.Collect();}
+                Equal(native.sample(x,z,true),managedSampler.sample(x,z,true),"Direct managed tropical height");
+                Compare(native.state,managedSampler.state,"Direct managed tropical controls");
+                require(native._carrier(x,i%7-3)==managedSampler._carrier(x,i%7-3),"Direct managed tropical carrier differs");
+            }
+            GC.KeepAlive(managedHost);
             // Descriptor-centered probes require actual rivers, tributaries and cascades.
             config.Set("river_frequency",1.0);config.Set("stream_frequency",1.0);config.Set("waterfall_frequency",1.0);config.Set("lake_frequency",1.0);config.Set("basin_frequency",1.0);
             original.Call("configure",config,seed,host);native.configure(config,seed,host);
