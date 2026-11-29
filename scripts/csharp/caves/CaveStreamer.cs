@@ -637,8 +637,17 @@ public partial class CaveStreamer : Node3D
             if (!entrance_needed(item.Data,point)) continue;
             var mouthColumns = item.Data["columns"].AsGodotDictionary();
             if (mouthColumns.Count is 0 or >64) continue;
-            foreach (var key in mouthColumns.Keys) columns[key]=true;
-            if (columns.Count > 64) return _surface_columns.Duplicate();
+            var proposed=columns.Duplicate();
+            foreach(var key in mouthColumns.Keys)proposed[key]=true;
+            if(proposed.Count>64)return _surface_columns.Duplicate();
+            // Discovery and prefetch can see mouths beyond currently drawn
+            // terrain. Keep the published cut while waiting for rim support
+            // for another mouth, without preventing ordinary terrain builds.
+            if(!teleport && host is ChunkTerrain {nested_rings:true,authority_only:false} terrain &&
+                (_surface_transaction?.committed==true || new Vector2(item.Data["point"].AsVector3().X-origin.X,item.Data["point"].AsVector3().Z-origin.Y).LengthSquared()>128*128) &&
+                !mouthColumns.Keys.All(key=>_surface_columns.ContainsKey(key)) &&
+                !terrain.HasCaveRimCoverage(proposed))continue;
+            columns=proposed;
             break;
         }
         return columns;
@@ -693,6 +702,11 @@ public partial class CaveStreamer : Node3D
     {
         if(initialUpload!=null || host is not ChunkTerrain terrain || terrain.authority_only || Teleport ||
            columns.RecursiveEqual(_surface_columns))return;
+        // Near the initial spawn, terrain and its first cut may publish
+        // together. Subsequent/preloaded cuts must never appear as isolated
+        // islands before the existing terrain can support their full rim.
+        if((_surface_transaction?.committed==true || !allowBuild) &&
+            terrain.nested_rings && !terrain.HasCaveRimCoverage(columns))return;
         var cells=new A();
         var sourceColumns=columns;
         bool append=_surface_transaction?.committed==true &&
@@ -786,6 +800,16 @@ public partial class CaveStreamer : Node3D
                 upload.Nodes.Add(node);
             }
             if(useFrameBudget && Time.GetTicksUsec()-began>=Math.Max(2.0,host!.Get("upload_budget_ms").AsDouble())*1000)return;
+        }
+
+        // Recheck after the multi-frame upload: the camera may have moved
+        // and the previous surrounding preview may no longer be displayed.
+        if(_surface_transaction?.committed==true && host is ChunkTerrain {nested_rings:true} terrain &&
+            !terrain.HasCaveRimCoverage(upload.Columns))
+        {
+            CancelInitialUpload();
+            attemptedColumns=null;
+            return;
         }
 
         var patches=new A(upload.Nodes);

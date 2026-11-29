@@ -81,6 +81,32 @@ public partial class ChunkTerrain
         previewSeams.Mesh=mesh;previewSeams.Show();
     }
 
+    // A new entrance replaces entire 64m columns, but its fitted ground
+    // terminates on terrain outside those columns. Preloaded geometry alone
+    // does not provide coverage for that rim.
+    internal bool HasCaveRimCoverage(Godot.Collections.Dictionary columns)
+    {
+        if(ringLayout is null||columns.Count==0)return false;
+        double size=ringLayout.BaseSize;
+        if(size>64||64%size!=0)return false;
+        int span=(int)(64/size);
+        foreach(var raw in columns.Keys)
+        {
+            var column=raw.AsVector2I();
+            foreach(var side in FlightSides)
+            {
+                if(columns.ContainsKey(column+side))continue;
+                for(int i=0;i<span;i++)
+                {
+                    var cell=new Vector2I(column.X*span+(side.X<0?-1:side.X>0?span:i),
+                        column.Y*span+(side.Y<0?-1:side.Y>0?span:i));
+                    if(SurfaceAt(cell) is null)return false;
+                }
+            }
+        }
+        return true;
+    }
+
     private sealed record CaveBorder(MeshInstance3D Node,int Side,bool AlongZ, double Line, Vector2I Neighbor, Vector3 Start, Vector3 End);
     private readonly List<MeshInstance3D> caveBorderNodes = new();
     private readonly HashSet<Vector2I> drawnCaveColumns = new();
