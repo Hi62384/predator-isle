@@ -10,6 +10,40 @@ namespace PredatorIsle.Terrain;
 public partial class TerrainCollision : RefCounted
 {
     private readonly StructureCollisionIndex _index = new();
+    private sealed record CachedGround(ConcavePolygonShape3D Shape,long Bytes,LinkedListNode<long> Order);
+    private readonly Dictionary<long,CachedGround> groundShapes=new();
+    private readonly LinkedList<long> groundOrder=new();
+    private long groundShapeBytes;
+    internal long GroundShapeHits{get;private set;}
+    internal long GroundShapeBuilds{get;private set;}
+    internal void ClearGroundShapeCache(){groundShapes.Clear();groundOrder.Clear();groundShapeBytes=0;}
+
+    private void InstallRingGround(CollisionShape3D node,Mesh mesh,D data)
+    {
+        if(mesh.HasMeta("ring_ground_shape")&&mesh.GetMeta("ring_ground_shape").As<ConcavePolygonShape3D>() is {} prepared)
+        {
+            node.Shape=prepared;node.Position=Vector3.Zero;node.Scale=Vector3.One;GroundShapeHits++;return;
+        }
+        long identity=mesh.GetMeta("ring_ground_revision",0L).AsInt64();
+        if(identity!=0&&groundShapes.TryGetValue(identity,out var cached))
+        {
+            GroundShapeHits++;groundOrder.Remove(cached.Order);groundOrder.AddLast(cached.Order);
+            node.Shape=cached.Shape;node.Position=Vector3.Zero;node.Scale=Vector3.One;return;
+        }
+        var faces=data["ground_faces"].AsVector3Array();
+        if(faces.Length==0)return;
+        var shape=Concave(faces);GroundShapeBuilds++;
+        node.Shape=shape;node.Position=Vector3.Zero;node.Scale=Vector3.One;
+        // Conservative accounting for packed triangles and the native BVH.
+        long bytes=faces.LongLength*48+4096;const long budget=64L*1024*1024;
+        if(identity==0||bytes>budget)return;
+        while((groundShapeBytes+bytes>budget||groundShapes.Count>=128)&&groundOrder.First is {} oldest)
+        {
+            groundOrder.RemoveFirst();
+            if(groundShapes.Remove(oldest.Value,out var prior))groundShapeBytes-=prior.Bytes;
+        }
+        groundShapes[identity]=new CachedGround(shape,bytes,groundOrder.AddLast(identity));groundShapeBytes+=bytes;
+    }
     private const string SourceMesh = "terrain_collision_source_mesh";
     private const string SourceSpan = "terrain_collision_source_span";
     private const string SourceResolution = "terrain_collision_source_resolution";
@@ -150,6 +184,13 @@ public partial class TerrainCollision : RefCounted
         }
         return faces.ToArray();
     }
+    internal D remask_ground(A arrays,D prior,D features)
+    {
+        var data=prior.Duplicate();
+        data["ground_faces"]=clipped_indexed_ground(arrays,features.TryGetValue("openings",out var portals)?portals.AsVector4Array():System.Array.Empty<Vector4>());
+        return data;
+    }
+
     public D prepare_irregular(A arrays,bool terrainEnabled,A structures,D features,bool indexStructures)
     {
         var data=prepare(arrays,1,false,structures,features,indexStructures);
@@ -199,12 +240,16 @@ public partial class TerrainCollision : RefCounted
             var data = mesh.GetMeta("collision_data").AsGodotDictionary(); ulong nodesEnd = profiling ? Time.GetTicksUsec() : 0;
             if (enabled && !groundReady)
             {
-                var ground = data["ground_faces"].AsVector3Array();
-                if (ground.Length > 0) SetGround(terrainShape, ground);
+                if(mesh.HasMeta("ring_ground_revision"))InstallRingGround(terrainShape,mesh,data);
                 else
                 {
-                    var heights=data["heights"].AsFloat32Array();
-                    if(heights.Length>0)SetHeightfield(terrainShape,heights,resolution,span);
+                    var ground=data["ground_faces"].AsVector3Array();
+                    if(ground.Length>0)SetGround(terrainShape,ground);
+                    else
+                    {
+                        var heights=data["heights"].AsFloat32Array();
+                        if(heights.Length>0)SetHeightfield(terrainShape,heights,resolution,span);
+                    }
                 }
                 body.SetMeta(GroundReady, true);
             }
@@ -295,6 +340,7 @@ public partial class TerrainCollision : RefCounted
         for (int i = 0; i < mesh.GetSurfaceCount(); i++) faces.AddRange(mesh.SurfaceGetArrays(i)[(int)Mesh.ArrayType.Vertex].AsVector3Array());
         return faces.ToArray();
     }
+    internal static ConcavePolygonShape3D CreateRingGroundShape(Vector3[] faces)=>Concave(faces);
     private static ConcavePolygonShape3D Concave(Vector3[] faces, bool backface = false)
     {
         var shape = new ConcavePolygonShape3D { BackfaceCollision = backface }; shape.SetFaces(faces); return shape;

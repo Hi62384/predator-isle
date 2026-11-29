@@ -40,6 +40,8 @@ internal static class TerrainLocalPublication
             bool hit=Regions(a).Any(x=>Regions(b).Any(x.Overlaps));
             overlapping[(a,b)]=hit;return hit;
         }
+        // A tile key identifies one mesh, even when two ownership variants do not overlap.
+        bool Conflicts(TerrainRingLayout.Patch a,TerrainRingLayout.Patch b)=>a.Key==b.Key||Overlap(a,b);
         bool Touch(TerrainRingLayout.Patch a,TerrainRingLayout.Patch b)
         {
             if(!EnvelopesMeet(a,b,false))return false;
@@ -80,8 +82,8 @@ internal static class TerrainLocalPublication
                     }
                     if (!valid) break;
                 }
-                foreach(var old in accepted)if(!removals.Contains(old)&&additions.Any(p=>Overlap(old,p))){removals.Add(old);changed=true;}
-                foreach(var next in requested)if(!additions.Contains(next)&&removals.Any(p=>Overlap(p,next)))
+                foreach(var old in accepted)if(!removals.Contains(old)&&additions.Any(p=>Conflicts(old,p))){removals.Add(old);changed=true;}
+                foreach(var next in requested)if(!additions.Contains(next)&&removals.Any(p=>Conflicts(p,next)))
                 {if(!ready.Contains(next)&&!accepted.Contains(next)){valid=false;break;}additions.Add(next);changed=true;}
                 if(!valid)break;
                 var mixed=accepted.Where(p=>!removals.Contains(p)).Concat(additions).Distinct().ToArray();

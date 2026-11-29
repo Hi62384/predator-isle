@@ -15,11 +15,11 @@ internal static class TerrainGenerationPerformanceChecks
     internal static D Measurements { get; private set; } = new();
     internal const long Seed = 73921;
     internal const int Resolution = 16;
-    internal static readonly int[] Levels = { 0, 2, 4 };
+    internal static readonly int[] Levels = { 0, 1, 2, 3 };
 
     internal static TerrainRingLayout.Patch Patch(int level)
     {
-        double size = 16 * Math.Pow(3, level);
+        double size = TerrainRingResidency.Size(level);
         return new TerrainRingLayout.Patch(new Vector3I(0, (int)Math.Floor(70 / size), level), size, TerrainRingLayout.Mask.None);
     }
 
@@ -59,7 +59,7 @@ internal static class TerrainGenerationPerformanceChecks
             ["repetitions"] = 1,
             ["processor_count"] = System.Environment.ProcessorCount,
             ["records"] = records,
-            ["scope"] = "Three direct full terrain-product builds from fresh builders using the saved world settings. Includes surface, normals, features, structures, refinement, and collision products. Excludes scene streaming, GPU upload, physics installation, and frame rate. Warm JIT; each measured builder has cold terrain caches. Timings depend on the machine and must be compared on the same environment."
+            ["scope"] = "Four direct full terrain-product builds from fresh builders using the saved world settings. Includes surface, normals, features, structures, refinement, and collision products. Excludes scene streaming, GPU upload, physics installation, and frame rate. Warm JIT; each measured builder has cold terrain caches. Timings depend on the machine and must be compared on the same environment."
         };
     }
 

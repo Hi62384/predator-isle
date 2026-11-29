@@ -13,7 +13,7 @@ namespace PredatorIsle.Terrain;
 /// </summary>
 public sealed class TerrainRingStream : IDisposable
 {
-    private const int PriorityLayerCount=5;
+    private const int PriorityLayerCount=3;
     private const int FlightBackdropResolution=12;
     private readonly record struct Key(TerrainRingLayout.Patch Patch,int Resolution,long SourceRevision);
     private sealed class BuildProgress
@@ -27,21 +27,26 @@ public sealed class TerrainRingStream : IDisposable
         public long GpuSampleHits;
         public int GpuSamples;
         public bool GpuRejected;
+        public bool ReusedNumericalProducts;
         public double GpuPreparationMilliseconds;
         public double GpuMaximumHeightError;
         public void Mark(string next){ulong now=Time.GetTicksUsec();if(start!=0)Milliseconds[Stage]=Milliseconds.GetValueOrDefault(Stage)+(now-start)/1000.0;else allocationStart=GC.GetAllocatedBytesForCurrentThread();start=now;Volatile.Write(ref Stage,next);}
         public void Finish(){Mark("complete");AllocatedBytes=GC.GetAllocatedBytesForCurrentThread()-allocationStart;}
     }
     private readonly Dictionary<string,double> stageMilliseconds=new();
-    private long allocatedWorkerBytes,completedJobs,gpuSamples,gpuSampleHits,gpuRejected;
+    private long allocatedWorkerBytes,completedJobs,gpuSamples,gpuSampleHits,gpuRejected,reusedNumericalProducts;
     private double gpuPreparationMilliseconds,gpuMaximumHeightError;
-    public Godot.Collections.Dictionary Profile {get{var stages=new Godot.Collections.Dictionary();foreach(var pair in stageMilliseconds)stages[pair.Key]=pair.Value;return new Godot.Collections.Dictionary{["worker_stage_ms"]=stages,["managed_worker_allocated_bytes"]=allocatedWorkerBytes,["completed_jobs"]=completedJobs,["cancelled_jobs"]=CancelledJobs,["gpu_generated_samples"]=gpuSamples,["gpu_sample_cache_hits"]=gpuSampleHits,["gpu_rejected_batches"]=gpuRejected,["gpu_preparation_ms"]=gpuPreparationMilliseconds,["gpu_maximum_checked_height_error"]=gpuMaximumHeightError};}}
+    public Godot.Collections.Dictionary Profile {get{var stages=new Godot.Collections.Dictionary();foreach(var pair in stageMilliseconds)stages[pair.Key]=pair.Value;return new Godot.Collections.Dictionary{["worker_stage_ms"]=stages,["managed_worker_allocated_bytes"]=allocatedWorkerBytes,["completed_jobs"]=completedJobs,["fresh_surface_builds"]=completedJobs-reusedNumericalProducts,["reused_surface_builds"]=reusedNumericalProducts,["cancelled_jobs"]=CancelledJobs,["gpu_generated_samples"]=gpuSamples,["gpu_sample_cache_hits"]=gpuSampleHits,["gpu_rejected_batches"]=gpuRejected,["gpu_preparation_ms"]=gpuPreparationMilliseconds,["gpu_maximum_checked_height_error"]=gpuMaximumHeightError};}}
     private sealed record Job(Key Key,TerrainMeshBuilder Builder,CancellationTokenSource Cancellation,Task<TerrainRingMeshGeometry.Data> Task,ulong Started,BuildProgress Progress);
     private sealed record Cached(TerrainRingMeshGeometry.Data Data,long Bytes,LinkedListNode<Key> Order);
     private readonly TerrainRingMeshGeometry geometry;
     internal TerrainGpuPreparation? GpuPreparation{get;set;}
     private readonly TerrainRingTransitions.Cache transitionCache=new();
     private TerrainSharedSamples sharedSamples=new();
+    private TerrainRingGround.Cache groundCells=new();
+    internal long GroundCellCacheHits=>groundCells.Hits;
+    internal long GroundCellCacheMisses=>groundCells.Misses;
+    internal long GroundCellCacheBytes=>groundCells.Bytes;
     public bool ShareSamples {get;set;}=true;
     public bool GpuGrids{get;set;}
     public bool GenerateShapeRefinement
@@ -74,7 +79,6 @@ public sealed class TerrainRingStream : IDisposable
     private Task<Prepared>? preparation;
     private TerrainRingMeshGeometry.Data[] committedSources=Array.Empty<TerrainRingMeshGeometry.Data>(),preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();
     private long committedSourceRevision=-1;
-    private int lastLocalAttempt=-1;
     private (long Generation,int Ready,int Published,bool AllowLocal,long EntranceVersion)? lastPreparationAttempt;
     public long LocalPublications{get;private set;}
     public bool AllowLocalPublication{get;set;}=true;
@@ -94,10 +98,13 @@ public sealed class TerrainRingStream : IDisposable
     private CancellationTokenSource? preparationCancellation;
     private long preparationGeneration=-1;
     private int resolution;
+    private Key KeyFor(TerrainRingLayout.Patch patch)=>new(patch,patch.VisualResolution(resolution),revision);
     private bool disposed;
     public long CacheBudgetBytes{get;set;}=128L*1024*1024;
     public int MaximumWorkers{get;set;}=4;
     public string LastError{get;private set;}="";
+    internal readonly long[] RingCacheHits=new long[4],RingCacheMisses=new long[4],RingFreshBuilds=new long[4],RingRemasks=new long[4];
+    internal int RingJobs(int level)=>jobs.Keys.Count(k=>k.Patch.Key.Z==level);
     public long CacheHits{get;private set;}
     public long CacheMisses{get;private set;}
     public long CancelledJobs{get;private set;}
@@ -109,8 +116,9 @@ public sealed class TerrainRingStream : IDisposable
     internal TerrainRingMeshGeometry.Data? ReadyFlight(Vector3I tile)
     {
         if(requested is null)return null;
-        var patch=new TerrainRingLayout.Patch(tile,requested.BaseSize*Math.Pow(3,tile.Z),default);
-        var key=new Key(patch,resolution,revision);
+        var patch=new TerrainRingLayout.Patch(tile,requested.BaseSize*Math.Pow(TerrainRingLayout.Nesting,tile.Z),default);
+        var key=KeyFor(patch);
+        if(!wanted.Contains(key)&&!flightQueue.Contains(key))return null;
         var data=ready.GetValueOrDefault(key)??flightReady.GetValueOrDefault(key)??cache.GetValueOrDefault(key)?.Data;
         if(data is not null || tile.Z!=2)return data;
         var preview=key with{Resolution=FlightBackdropResolution};
@@ -148,26 +156,26 @@ public sealed class TerrainRingStream : IDisposable
         foreach(var nextCell in nearby.OrderBy(p=>((Vector2)p*size+Vector2.One*size*.5f).DistanceSquaredTo(lead)))
         {
             var patch=new TerrainRingLayout.Patch(new Vector3I(nextCell.X,nextCell.Y,0),size,default);
-            flightQueue.Add(new Key(patch,resolution,revision));
+            flightQueue.Add(KeyFor(patch));
         }
         for(int radius=0;radius<=1;radius++)
         for(int level=1;level<=Math.Min(2,requested.OuterRings);level++)
         {
-            double span=size*Math.Pow(3,level);
+            double span=size*Math.Pow(TerrainRingLayout.Nesting,level);
             var middle=(Vector2I)(position/(float)span).Floor();
             for(int z=-radius;z<=radius;z++)
             for(int x=-radius;x<=radius;x++)
             {
                 if(Math.Max(Math.Abs(x),Math.Abs(z))!=radius)continue;
                 var patch=new TerrainRingLayout.Patch(new Vector3I(middle.X+x,middle.Y+z,level),span,default);
-                flightQueue.Add(new Key(patch,resolution,revision));
+                flightQueue.Add(KeyFor(patch));
             }
         }
         // One cheap coarse tile covers the next stretch when sprinting
         // outside the terrain already published around the camera.
         if(velocity.LengthSquared()>25*25 && resolution>FlightBackdropResolution)
         {
-            double span=size*9;
+            double span=size*TerrainRingLayout.Nesting*TerrainRingLayout.Nesting;
             var ahead=(Vector2I)((position+(velocity*.65f).LimitLength(size*2))/(float)span).Floor();
             var patch=new TerrainRingLayout.Patch(new Vector3I(ahead.X,ahead.Y,2),span,default);
             double centerX=patch.OriginX+span*.5,centerZ=patch.OriginZ+span*.5;
@@ -195,19 +203,12 @@ public sealed class TerrainRingStream : IDisposable
             (flightWindow is null || flightWindow.Value.Cell == (Vector2I)(requested.Camera/(float)requested.BaseSize).Floor());
         if (stationaryStartup)
         {
-            // Reserve one worker for the handoff to layers four and five.
-            // Their first full-resolution patches can build alongside layer three.
-            if (AllowLocalPublication && CentralReady() && !jobs.Keys.Any(k=>k.Patch.Key.Z is 3 or 4))
+            // Reserve one worker for the first fixed-size distant owner.
+            if (AllowLocalPublication && CentralReady() && !jobs.Keys.Any(k=>k.Patch.Key.Z==3)
+                && !ready.Keys.Any(k=>k.Patch.Key.Z==3))
             {
-                for (int level=3;level<=4;level++)
-                {
-                    if (ready.Keys.Any(k=>k.Patch.Key.Z==level)) continue;
-                    int index=pending.FindIndex(k=>wanted.Contains(k) && k.Patch.Key.Z==level && !jobs.ContainsKey(k));
-                    if(index<0)continue;
-                    key=pending[index];
-                    pending.RemoveAt(index);
-                    return true;
-                }
+                int index=pending.FindIndex(k=>wanted.Contains(k) && k.Patch.Key.Z==3 && !jobs.ContainsKey(k));
+                if(index>=0){key=pending[index];pending.RemoveAt(index);return true;}
             }
             // Dispatch nearest layers first, but start the next layer whenever a
             // worker is free. Visibility is ordered by the publication code.
@@ -288,17 +289,23 @@ public sealed class TerrainRingStream : IDisposable
     public bool Request(TerrainRingLayout.Plan plan,int subdivisions,long sourceRevision)
     {
         ObjectDisposedException.ThrowIf(disposed,this);if(subdivisions<1||subdivisions>256)throw new ArgumentOutOfRangeException(nameof(subdivisions));
-        if(requested is not null&&sourceRevision==revision&&subdivisions==resolution&&requested.BaseSize==plan.BaseSize&&requested.Patches.SequenceEqual(plan.Patches))return false;
-        FlightProductRevision++;bool newSource=sourceRevision!=revision;if(newSource)prefetch.Clear();requested=plan;revision=sourceRevision;resolution=subdivisions;generation++;preparationCancellation?.Cancel();preparedGeneration=-1;preparedCut=null;preparedPlan=null;publishedCount=0;LastError="";wanted.Clear();pending.Clear();foreach(var patch in plan.Patches)wanted.Add(new Key(patch,subdivisions,sourceRevision));
-        lastLocalAttempt=-1;preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();
+        if(requested is not null&&sourceRevision==revision&&subdivisions==resolution&&requested.BaseSize==plan.BaseSize&&requested.Patches.SequenceEqual(plan.Patches)){bool fullyPublished=ReferenceEquals(requested,committed);requested=plan;if(fullyPublished)committed=plan;return false;}
+        FlightProductRevision++;bool newSource=sourceRevision!=revision;if(newSource)prefetch.Clear();requested=plan;revision=sourceRevision;resolution=subdivisions;generation++;preparationCancellation?.Cancel();preparedGeneration=-1;preparedCut=null;preparedPlan=null;publishedCount=0;LastError="";wanted.Clear();pending.Clear();foreach(var patch in plan.Patches)wanted.Add(KeyFor(patch));
+        preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();
         foreach(var job in jobs.Values)if(!wanted.Contains(job.Key)&&!prefetch.Contains(job.Key)&&!flightQueue.Contains(job.Key)&&!ReusableJob(job.Key)&&!job.Cancellation.IsCancellationRequested){job.Cancellation.Cancel();CancelledJobs++;}
-        foreach(var key in ready.Keys.ToArray())if(!wanted.Contains(key))ready.Remove(key);
-        if(newSource){sharedSamples=new();foreach(var item in idle)item.Builder.Dispose();idle.Clear();foreach(var key in cache.Keys.Where(k=>k.SourceRevision!=sourceRevision).ToArray())RemoveCache(key);}
+        foreach(var key in ready.Keys.ToArray())if(!wanted.Contains(key))
+        {
+            // Active tiles can outlive their LRU entries. Keep the most recently retired
+            // exact products available for a return trip, within the same cache budget.
+            if(key.SourceRevision==sourceRevision){Store(key,ready[key]);Trim();}
+            ready.Remove(key);
+        }
+        if(newSource){sharedSamples=new();groundCells=new();foreach(var item in idle)item.Builder.Dispose();idle.Clear();foreach(var key in cache.Keys.Where(k=>k.SourceRevision!=sourceRevision).ToArray())RemoveCache(key);}
         sharedSamples.Protect(plan.Camera.X,plan.Camera.Y,plan.BaseSize*2+2);
         foreach(var key in wanted)
         {
             if(ready.ContainsKey(key)||jobs.TryGetValue(key,out var job)&&!job.Cancellation.IsCancellationRequested)continue;
-            if(cache.TryGetValue(key,out var entry)){ready[key]=entry.Data;Touch(entry);CacheHits++;if(prefetched.Remove(key))PrefetchHits++;}else{pending.Add(key);CacheMisses++;}
+            if(cache.TryGetValue(key,out var entry)){ready[key]=entry.Data;Touch(entry);CacheHits++;RingCacheHits[Math.Clamp(key.Patch.Key.Z,0,3)]++;if(prefetched.Remove(key))PrefetchHits++;}else{pending.Add(key);CacheMisses++;RingCacheMisses[Math.Clamp(key.Patch.Key.Z,0,3)]++;}
         }
         SortPending();
         if (AllowLocalPublication && committed is not null && pending.Count > 0)
@@ -320,6 +327,8 @@ public sealed class TerrainRingStream : IDisposable
     private void SortPending()
     {
         if (requested is not { } plan) return;
+        if(pending.Count<2)return;
+        var publishedByKey=committed?.Patches.ToDictionary(p=>p.Key);
         var tiers = pending.Distinct().ToDictionary(key => key, Tier);
         var distances = tiers.Keys.ToDictionary(key=>key,key=>Distance(key.Patch,plan));
         pending.Sort((a, b) =>
@@ -335,7 +344,14 @@ public sealed class TerrainRingStream : IDisposable
             return row != 0 ? row : a.Patch.Key.X.CompareTo(b.Patch.Key.X);
         });
 
-        int Tier(Key key) => wanted.Contains(key) ? PriorityTier(key.Patch, plan, committed) : 3;
+        int Tier(Key key)
+        {
+            if(!wanted.Contains(key))return 3;
+            if(key.Patch.Key.Z<PriorityLayerCount)return 0;
+            if(publishedByKey is not null&&publishedByKey.TryGetValue(key.Patch.Key,out var prior)&&
+                (prior.Hole.Empty||prior.Hole==key.Patch.Hole))return 2;
+            return PriorityTier(key.Patch,plan,committed);
+        }
     }
 
     internal static int PriorityTier(TerrainRingLayout.Patch patch, TerrainRingLayout.Plan desired,
@@ -374,6 +390,12 @@ public sealed class TerrainRingStream : IDisposable
 
     private static double DistanceTo(TerrainRingLayout.Patch patch, Vector2 focus)
     {
+        if(patch.Hole.Empty)
+        {
+            double dx=Math.Max(0,Math.Max(patch.OriginX-focus.X,focus.X-patch.OriginX-patch.Size));
+            double dz=Math.Max(0,Math.Max(patch.OriginZ-focus.Y,focus.Y-patch.OriginZ-patch.Size));
+            return dx*dx+dz*dz;
+        }
         double nearest = double.PositiveInfinity;
         foreach (var region in patch.OwnedRegions())
         {
@@ -389,7 +411,7 @@ public sealed class TerrainRingStream : IDisposable
     {
         if(!completeEver||requested is null||CacheBudgetBytes<=0)return;
         var candidates=TerrainPrefetch.Select(focus,velocity,NearBuildSeconds,requested.BaseSize);
-        prefetch.Clear();foreach(var patch in candidates){var key=new Key(patch,resolution,revision);if(!wanted.Contains(key))prefetch.Add(key);}
+        prefetch.Clear();foreach(var patch in candidates){var key=KeyFor(patch);if(!wanted.Contains(key))prefetch.Add(key);}
         pending.RemoveAll(key=>!wanted.Contains(key));
         foreach(var job in jobs.Values)if(!wanted.Contains(job.Key)&&!prefetch.Contains(job.Key)&&!flightQueue.Contains(job.Key)&&!ReusableJob(job.Key)&&!job.Cancellation.IsCancellationRequested){job.Cancellation.Cancel();CancelledJobs++;}
         foreach(var key in prefetch)if(!cache.ContainsKey(key)&&!jobs.ContainsKey(key))pending.Add(key);
@@ -412,11 +434,12 @@ public sealed class TerrainRingStream : IDisposable
     public void Tick(int availableSharedWorkers,Func<TerrainMeshBuilder> createBuilder)
     {
         ObjectDisposedException.ThrowIf(disposed,this);
+        if(IsCoverageComplete&&jobs.Count==0&&pending.Count==0&&preparation is null&&flightQueue.Count==0){Trim();return;}
         TerrainWorkerScripts.Prepare();
         foreach(var job in jobs.Values.ToArray())
         {
             if(!job.Task.IsCompleted)continue;jobs.Remove(job.Key);
-            try{var data=job.Task.GetAwaiter().GetResult();completedJobs++;if(job.Key.Patch.Key.Z==0)NearBuildSeconds=NearBuildSeconds*.8+Math.Clamp((Time.GetTicksUsec()-job.Started)/1000000.0,.001,2)*.2;canonicalEvaluations+=job.Progress.CanonicalEvaluations;allocatedWorkerBytes+=job.Progress.AllocatedBytes;gpuSamples+=job.Progress.GpuSamples;gpuSampleHits+=job.Progress.GpuSampleHits;if(job.Progress.GpuRejected)gpuRejected++;gpuPreparationMilliseconds+=job.Progress.GpuPreparationMilliseconds;gpuMaximumHeightError=Math.Max(gpuMaximumHeightError,job.Progress.GpuMaximumHeightError);foreach(var pair in job.Progress.Milliseconds)stageMilliseconds[pair.Key]=stageMilliseconds.GetValueOrDefault(pair.Key)+pair.Value;if(job.Key.SourceRevision==revision){Store(job.Key,data);if(job.Key.Patch.Key.Z<=2)FlightProductRevision++;if(flightQueue.Contains(job.Key))flightReady[job.Key]=data;if(wanted.Contains(job.Key))ready[job.Key]=data;else {PrefetchCompletions++;if(cache.ContainsKey(job.Key))prefetched.Add(job.Key);}}}
+            try{var data=job.Task.GetAwaiter().GetResult();completedJobs++;if(job.Progress.ReusedNumericalProducts){reusedNumericalProducts++;RingRemasks[Math.Clamp(job.Key.Patch.Key.Z,0,3)]++;}else RingFreshBuilds[Math.Clamp(job.Key.Patch.Key.Z,0,3)]++;if(job.Key.Patch.Key.Z==0)NearBuildSeconds=NearBuildSeconds*.8+Math.Clamp((Time.GetTicksUsec()-job.Started)/1000000.0,.001,2)*.2;canonicalEvaluations+=job.Progress.CanonicalEvaluations;allocatedWorkerBytes+=job.Progress.AllocatedBytes;gpuSamples+=job.Progress.GpuSamples;gpuSampleHits+=job.Progress.GpuSampleHits;if(job.Progress.GpuRejected)gpuRejected++;gpuPreparationMilliseconds+=job.Progress.GpuPreparationMilliseconds;gpuMaximumHeightError=Math.Max(gpuMaximumHeightError,job.Progress.GpuMaximumHeightError);foreach(var pair in job.Progress.Milliseconds)stageMilliseconds[pair.Key]=stageMilliseconds.GetValueOrDefault(pair.Key)+pair.Value;if(job.Key.SourceRevision==revision){Store(job.Key,data);if(job.Key.Patch.Key.Z<=2)FlightProductRevision++;if(flightQueue.Contains(job.Key))flightReady[job.Key]=data;if(wanted.Contains(job.Key))ready[job.Key]=data;else {PrefetchCompletions++;if(cache.ContainsKey(job.Key))prefetched.Add(job.Key);}}}
             catch(OperationCanceledException){if(wanted.Contains(job.Key)&&!pending.Contains(job.Key)){pending.Add(job.Key);SortPending();}}
             catch(Exception error){if(wanted.Contains(job.Key))LastError=error.ToString();else LastRetiredWorkerError=error.ToString();}
             finally{job.Cancellation.Dispose();if(job.Key.SourceRevision==revision&&idle.Count<Math.Max(Math.Max(availableSharedWorkers,MaximumWorkers),1))idle.Enqueue((revision,job.Builder));else job.Builder.Dispose();}
@@ -447,10 +470,20 @@ public sealed class TerrainRingStream : IDisposable
             // ownership masks; changing a hole never needs new field samples.
             if(sameTile is null&&key.Patch.Key.Z>0&&committedSourceRevision==key.SourceRevision)
                 sameTile=committedSources.FirstOrDefault(data=>data.Patch.Key==key.Patch.Key&&
-                    data.Patch.Size==key.Patch.Size&&data.Topology.Denominator==key.Resolution*3);
+                    data.Patch.Size==key.Patch.Size&&data.Topology.Denominator==key.Resolution*TerrainRingLayout.Nesting);
+            TerrainRingMeshGeometry.Data? sameWorldTile=null;
+            if(sameTile is null&&key.Patch.Key.Z==3)
+            {
+                bool Matches(Key other)=>other.SourceRevision==key.SourceRevision&&other.Patch.Key==key.Patch.Key&&other.Patch.Size==key.Patch.Size;
+                sameWorldTile=ready.FirstOrDefault(pair=>Matches(pair.Key)&&pair.Value.Sidecars is not null).Value
+                    ??cache.FirstOrDefault(pair=>Matches(pair.Key)&&pair.Value.Data.Sidecars is not null).Value?.Data;
+                if(sameWorldTile is null&&committedSourceRevision==key.SourceRevision)
+                    sameWorldTile=committedSources.FirstOrDefault(data=>data.Patch.Key==key.Patch.Key&&data.Patch.Size==key.Patch.Size&&data.Sidecars is not null);
+            }
             bool prepareFlightWater=key.Patch.Key.Z<=2 && key.Patch.Hole.Empty;
-            bool backdrop=key.Resolution!=resolution;
+            bool backdrop=key.Resolution!=key.Patch.VisualResolution(resolution);
             var gpuPreparation=sameTile is null&&!backdrop?GpuPreparation:null;
+            var groundCache=groundCells;
             try
             {
                 var task=Task.Run(async ()=>
@@ -458,10 +491,15 @@ public sealed class TerrainRingStream : IDisposable
                     long evaluations=builder._native_height.CanonicalEvaluations,hits=builder._native_grass.GpuSampleHits;
                     using var attempt=gpuPreparation?.Begin(builder,key.Patch,key.Resolution,key.SourceRevision);
                     TerrainBiomeNoiseCache? biomeNoise=null;
+                    Godot.Collections.Array? prebuiltGround=null;
                     try
                     {
                     if(gpuPreparation is not null&&attempt is {UseGpu:true})
                     {
+                        // The shared collision-cell cache contains only CPU-canonical samples.
+                        // GPU approximations are limited to the visual/feature products.
+                        if(key.Patch.LocalGround)
+                            prebuiltGround=TerrainRingMeshGeometry.BuildLocalGround(builder,key.Patch,groundCache,()=>token.IsCancellationRequested);
                         Volatile.Write(ref progress.Stage,"GPU heightmap");ulong gpuStart=Time.GetTicksUsec();
                         var result=await gpuPreparation.PrepareAsync(builder,key.Patch,key.Resolution,token).ConfigureAwait(false);
                         biomeNoise=await gpuPreparation.PrepareBiomeNoiseAsync(builder,key.Patch,key.Resolution,token).ConfigureAwait(false);
@@ -476,7 +514,19 @@ public sealed class TerrainRingStream : IDisposable
                     // Allocation measurement begins after the await, on the same thread
                     // that performs the numerical build; thread-local counters cannot span awaits.
                     using var biomeScope=biomeNoise?.Activate();
-                    var data=geometry.Build(builder,key.Patch,key.Resolution,()=>token.IsCancellationRequested,progress.Mark,samples,sameTile,surfaceOnly:backdrop);
+                    var data=geometry.Build(builder,key.Patch,key.Resolution,()=>token.IsCancellationRequested,progress.Mark,samples,sameTile,surfaceOnly:backdrop,sameWorldTile:sameWorldTile,groundCache:groundCache,prebuiltGround:prebuiltGround);
+                    if(!backdrop&&data.AuthoritativeGround.Count>0)
+                    {
+                        progress.Mark("physics shape");
+                        var faces=data.Collision["ground_faces"].AsVector3Array();
+                        if(faces.Length>0)
+                        {
+                            token.ThrowIfCancellationRequested();
+                            var shape=TerrainCollision.CreateRingGroundShape(faces);
+                            data=data with{PreparedGroundShape=shape,AdditionalBytes=data.AdditionalBytes+faces.LongLength*36+4096};
+                        }
+                    }
+                    progress.ReusedNumericalProducts=sameTile?.Products is not null&&ReferenceEquals(data.Products,sameTile.Products);
                     if(prepareFlightWater)
                     {
                         var water=TerrainRingWater.Build(data,data.WaterLevel,data.BeachesEnabled,data.WaterEnabled);
@@ -509,26 +559,20 @@ public sealed class TerrainRingStream : IDisposable
     private void TryStartPreparation(int allowance)
     {
         if(preparation is not null||preparedCut is not null||requested is null||ReferenceEquals(requested,committed)||allowance<=0)return;
-        bool complete=wanted.All(key=>ready.ContainsKey(key)),startup=!completeEver&&(committed is null||(committedSourceRevision==revision && committed.Patches.All(p=>wanted.Contains(new Key(p,resolution,revision))))||!AllowLocalPublication||committedSourceRevision!=revision||requested.BaseSize!=committed.BaseSize);int available=wanted.Count(key=>ready.ContainsKey(key));
-        // A finished numerical queue can still contain dozens of unshown meshes.
-        // Present nearby closures first even if the last worker has already finished.
-        if (complete && AllowLocalPublication && committed is not null && committedSourceRevision==revision &&
-            committed.BaseSize==requested.BaseSize && requested.Patches.Except(committed.Patches).Skip(1).Any() &&
-            lastLocalAttempt!=available)
-            complete=false;
+        int available=ready.Count;
+        bool complete=available==wanted.Count,startup=!completeEver&&(committed is null||(committedSourceRevision==revision && committed.Patches.All(p=>wanted.Contains(KeyFor(p))))||!AllowLocalPublication||committedSourceRevision!=revision||requested.BaseSize!=committed.BaseSize);
+        // If every replacement is ready, publish the exact cut once.
         bool local=AllowLocalPublication&&!complete&&!startup&&committed is not null&&committedSourceRevision==revision&&requested.BaseSize==committed.BaseSize;
         if(!complete&&!local&&(!startup||available<=publishedCount||!CentralReady()))return;
         // Let a ready nearby grid reach publication even when distant jobs occupy
         // the worker slots. Other stitching stays within the normal budget.
         // Once all requested meshes are ready, speculative workers must not delay their swap.
         if(RunningJobs>=allowance&&(!ConcurrentPublication||!complete&&!local&&!startup))return;
-        if(local&&available<=lastLocalAttempt)return;
         var stamp=(generation,available,publishedCount,AllowLocalPublication,EntranceSupportVersion);
         if(lastPreparationAttempt==stamp)return;
         lastPreparationAttempt=stamp;
-        if(local)lastLocalAttempt=available;
         {
-            var ordered = requested.Patches.OrderBy(p=>PriorityTier(p,requested,committed)).ThenBy(p=>Math.Min(p.Key.Z,PriorityLayerCount)).ThenBy(p => Distance(p, requested)).ThenBy(p => p.Key.Z).ToArray();
+            var ordered = requested.Patches;
             // A slow tile must not hold up completed neighbors on the same ring.
             var candidates = ordered.AsEnumerable();
             if (startup && AllowLocalPublication)
@@ -536,35 +580,42 @@ public sealed class TerrainRingStream : IDisposable
                 var visible = committed?.Patches.ToHashSet();
                 int firstMissingLevel = ordered.Where(p => visible?.Contains(p)!=true)
                     .Select(p => p.Key.Z).DefaultIfEmpty(int.MaxValue).Min();
+                // Do not restitch the whole horizon for each individual far tile.
+                // Nearby and entrance publications remain immediately eligible.
+                if(firstMissingLevel==3&&!complete&&available-publishedCount<12)return;
                 int lastLevel=firstMissingLevel;
-                if (firstMissingLevel is >=2 and <=4)
+                if (firstMissingLevel is >=2 and <=3)
                 {
-                    // Publish ready outer owners in the cut that finishes layer
-                    // three. Layer five can keep growing while layer four fills.
+                    // Publish ready distant owners with the final middle-ring batch.
                     bool thirdReady=ordered.Where(p=>p.Key.Z==2).All(IsReady);
                     if(thirdReady)
                     {
-                        // Both next levels must have a full-resolution owner
-                        // before the final layer-three batch goes visible.
-                        for(int level=3;level<=4;level++)
-                            if(ordered.Any(p=>p.Key.Z==level) && !ordered.Any(p=>p.Key.Z==level && IsReady(p)))
-                                return;
-                        lastLevel=4;
+                        if(ordered.Any(p=>p.Key.Z==3) && !ordered.Any(p=>p.Key.Z==3 && IsReady(p)))
+                            return;
+                        lastLevel=3;
                     }
                     else lastLevel=2;
                 }
                 candidates = ordered.Where(p => p.Key.Z <= lastLevel);
                 if(ordered.Any(p=>p.Key.Z>lastLevel))complete=false;
-                if (EntranceSupport is {} support && ordered.Any(p => support(p) && !ready.ContainsKey(new Key(p,resolution,revision))))
+                if (EntranceSupport is {} support && ordered.Any(p => support(p) && !ready.ContainsKey(KeyFor(p))))
                     candidates = candidates.Where(p => !support(p));
             }
-            var source=candidates.Select(p=>new Key(p,resolution,revision)).Where(key=>ready.ContainsKey(key)).Select(key=>ready[key]).ToArray();if(startup && !complete && source.Length<=publishedCount)return;var plan=complete?requested:requested with{Patches=source.Select(data=>data.Patch).ToArray()};var desired=requested;var prior=committed;var originals=committedSources;long requestedGeneration=generation;preparationGeneration=generation;preparationCancellation=new CancellationTokenSource();var token=preparationCancellation.Token;
+            var source=candidates.Select(p=>KeyFor(p)).Where(key=>ready.ContainsKey(key)).Select(key=>ready[key]).ToArray();if(startup && !complete && source.Length<=publishedCount)return;var plan=complete?requested:requested with{Patches=source.Select(data=>data.Patch).ToArray(),Residency=committed?.Residency};var desired=requested;var prior=committed;var originals=committedSources;long requestedGeneration=generation;preparationGeneration=generation;preparationCancellation=new CancellationTokenSource();var token=preparationCancellation.Token;
             var entranceGroup = local && EntranceSupport is {} includes ? ordered.Where(includes).ToHashSet() : null;
             preparation=Task.Run(()=>
             {
                 if(local)
                 {
-                    var next=source.ToDictionary(d=>d.Patch);var patches=TerrainLocalPublication.Select(prior!.Patches,ordered,next.Keys.ToHashSet(),()=>token.IsCancellationRequested,4,entranceGroup);
+                    var next=source.ToDictionary(d=>d.Patch);
+                    var retained=prior!.Patches.ToHashSet();
+                    // Rank only changed ready owners. Keep all requested owners
+                    // in the closure so unready dependencies still block a swap.
+                    var ranked=ordered.Where(p=>!retained.Contains(p)&&next.ContainsKey(p))
+                        .OrderBy(p=>PriorityTier(p,desired,prior)).ThenBy(p=>Math.Min(p.Key.Z,PriorityLayerCount))
+                        .ThenBy(p=>Distance(p,desired)).ThenBy(p=>p.Key.Z)
+                        .Concat(ordered.Where(p=>retained.Contains(p)||!next.ContainsKey(p))).ToArray();
+                    var patches=TerrainLocalPublication.Select(prior.Patches,ranked,next.Keys.ToHashSet(),()=>token.IsCancellationRequested,4,entranceGroup);
                     if(patches is null)return new Prepared(requestedGeneration,plan,null,false,Array.Empty<TerrainRingMeshGeometry.Data>());
                     var old=originals.ToDictionary(d=>d.Patch);source=patches.Select(p=>next.TryGetValue(p,out var data)?data:old[p]).ToArray();plan=prior with{Patches=patches,Camera=desired.Camera,CollisionInterests=desired.CollisionInterests};
                 }
@@ -572,11 +623,11 @@ public sealed class TerrainRingStream : IDisposable
             },token);
         }
     }
-    private bool IsReady(TerrainRingLayout.Patch patch) => ready.ContainsKey(new Key(patch,resolution,revision));
+    private bool IsReady(TerrainRingLayout.Patch patch) => ready.ContainsKey(KeyFor(patch));
     private bool CentralReady()
     {
         if (requested?.Owner(requested.Camera.X, requested.Camera.Y) is not { } center) return false;
-        return ready.ContainsKey(new Key(center,resolution,revision));
+        return ready.ContainsKey(KeyFor(center));
     }
     public bool TryPrepare(out long preparedGeneration,out TerrainRingTransitions.Result? cut)
     {
@@ -591,7 +642,7 @@ public sealed class TerrainRingStream : IDisposable
     }
     public bool Acknowledge(long preparedGeneration)
     {
-        if(!IsCurrent(preparedGeneration)||this.preparedGeneration!=preparedGeneration||preparedCut is null||preparedPlan is null||requested is null)return false;if(completeEver&&!preparedComplete)LocalPublications++;committed=preparedComplete?requested:preparedPlan;committedSources=preparedSources;committedSourceRevision=revision;lastLocalAttempt=-1;lastPreparationAttempt=null;SortPending();preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();completeEver|=preparedComplete;publishedCount=preparedCut.Meshes.Length;preparedCut=null;preparedPlan=null;this.preparedGeneration=-1;return true;
+        if(!IsCurrent(preparedGeneration)||this.preparedGeneration!=preparedGeneration||preparedCut is null||preparedPlan is null||requested is null)return false;if(completeEver&&!preparedComplete)LocalPublications++;committed=preparedComplete?requested:preparedPlan;committedSources=preparedSources;committedSourceRevision=revision;lastPreparationAttempt=null;if(pending.Any(k=>k.Patch.Key.Z>=PriorityLayerCount))SortPending();preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();completeEver|=preparedComplete;publishedCount=preparedCut.Meshes.Length;preparedCut=null;preparedPlan=null;this.preparedGeneration=-1;return true;
     }
     private void Store(Key key,TerrainRingMeshGeometry.Data data)
     {
@@ -605,7 +656,7 @@ public sealed class TerrainRingStream : IDisposable
     }
     private void Touch(Cached entry){lru.Remove(entry.Order);lru.AddLast(entry.Order);}
     private void RemoveCache(Key key){if(!cache.Remove(key,out var entry))return;prefetched.Remove(key);lru.Remove(entry.Order);cacheBytes-=entry.Bytes;}
-    private void Trim(){while(cacheBytes>Math.Max(CacheBudgetBytes-(ShareSamples?TerrainSharedSamples.BudgetBytes:0),0)&&lru.First is not null)RemoveCache(lru.First.Value);}
+    private void Trim(){while(cacheBytes>Math.Max(CacheBudgetBytes-(ShareSamples?TerrainSharedSamples.BudgetBytes:0)-groundCells.Bytes,0)&&lru.First is not null)RemoveCache(lru.First.Value);}
     public void Dispose()
     {
         if(disposed)return;disposed=true;preparationCancellation?.Cancel();foreach(var job in jobs.Values)job.Cancellation.Cancel();foreach(var job in jobs.Values){try{job.Task.GetAwaiter().GetResult();}catch(OperationCanceledException){}catch(Exception error){LastError=error.ToString();}finally{job.Cancellation.Dispose();job.Builder.Dispose();}}jobs.Clear();if(preparation is not null){try{preparation.GetAwaiter().GetResult();}catch(OperationCanceledException){}catch(Exception error){LastError=error.ToString();}preparation=null;}preparationCancellation?.Dispose();preparationCancellation=null;foreach(var entry in idle)entry.Builder.Dispose();idle.Clear();ready.Clear();cache.Clear();lru.Clear();wanted.Clear();prefetch.Clear();prefetched.Clear();pending.Clear();transitionCache.Clear();committedSources=preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();preparedCut=null;committed=preparedPlan=requested=null;cacheBytes=0;

@@ -145,7 +145,7 @@ jobs:
           # Prepare both trees before timing. Alternate order so the first
           # process does not systematically penalize one side. Three independent
           # fresh processes per revision, no averaging away coverage failures.
-          git worktree add --detach "$RUNNER_TEMP/baseline" 581db9bb25b0a4839aee2e1f72e9c1a531f6f722
+          git worktree add --detach "$RUNNER_TEMP/baseline" 1ff1a3e442d60d494f7ef89961827d5c12ad5b9a
           prepare candidate "$GITHUB_WORKSPACE"
           prepare baseline "$RUNNER_TEMP/baseline"
           benchmark baseline-1 "$RUNNER_TEMP/baseline"

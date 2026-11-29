@@ -26,7 +26,23 @@ public partial class TropicalSampler : RefCounted
     public double[] state {get;set;}=System.Array.Empty<double>();
     public bool profile {get;set;}
     public D timings {get;set;}=new();
+    private WeakReference<TerrainMeshBuilder>? nativeHost;
+    // Native workers already retain their configured builder. Avoid routing
+    // every scalar through the native WeakRef/Variant bridge.
+    private TerrainMeshBuilder? NativeHost()
+    {
+        if(nativeHost is null)return null;
+        if(nativeHost.TryGetTarget(out var host))return host;
+        throw new InvalidOperationException("The tropical sampler outlived its terrain worker.");
+    }
     private GodotObject Host()=>_host!.GetRef().AsGodotObject();
+    private double Island(double x,double z)=>NativeHost() is {} host?host._island_mask(x,z):Host().Call("_island_mask",x,z).AsDouble();
+    private double IslandSize()=>NativeHost() is {} host
+        ?(host.settings is TerrainConfiguration config?config.island_size:host.settings.Get("island_size").AsDouble())
+        :Host().Get("settings").AsGodotObject().Get("island_size").AsDouble();
+    private double RiverFrequency()=>NativeHost() is {} host
+        ?(host.settings is TerrainConfiguration config?config.grass_river_frequency:host.settings.Get("grass_river_frequency").AsDouble())
+        :Host().Get("settings").AsGodotObject().Get("grass_river_frequency").AsDouble();
     private readonly TerrainParameterSnapshot _parameters=new();
     private double P(string key)=>_parameters[key];
     private static double Smooth(double a,double b,double value){double t=Math.Clamp((value-a)/(b-a),0,1);return t*t*(3-2*t);}
@@ -34,7 +50,7 @@ public partial class TropicalSampler : RefCounted
     private static Vector2I Cell(Vector2 p,double step)=>new((int)Math.Floor(p.X/step),(int)Math.Floor(p.Y/step));
     public void configure(Resource config,long world_seed,RefCounted host)
     {
-        settings=config;_parameters.Capture(config);seed_value=world_seed;_host?.Dispose();_host=GodotObject.WeakRef(host);var noises=new[]{_macro,_hills,_weather};int[] seeds={24101,24117,24139};double[] frequencies={1.0/6500,1/Math.Max(P("hill_width"),200),1.0/350};
+        settings=config;_parameters.Capture(config);seed_value=world_seed;_host?.Dispose();nativeHost=host is TerrainMeshBuilder builder?new WeakReference<TerrainMeshBuilder>(builder):null;_host=nativeHost is null?GodotObject.WeakRef(host):null;var noises=new[]{_macro,_hills,_weather};int[] seeds={24101,24117,24139};double[] frequencies={1.0/6500,1/Math.Max(P("hill_width"),200),1.0/350};
         for(int i=0;i<3;i++){var n=noises[i];n.Seed=unchecked((int)(world_seed+seeds[i]));n.Frequency=(float)frequencies[i];n.NoiseType=FastNoiseLite.NoiseTypeEnum.SimplexSmooth;n.FractalType=FastNoiseLite.FractalTypeEnum.Fbm;n.FractalOctaves=2;n.FractalGain=.35f;}_nodes.Clear();_regions.Clear();_carriers.Clear();_structuralNodes.Clear();_cascadeCache.Clear();timings.Clear();
     }
     public double random(long x,long z,long salt){long h=unchecked(x*374761393+z*668265263+seed_value*69069+salt*1274126177)&0x7fffffff;h=unchecked((h^(h>>13))*1274126177)&0x7fffffff;return (double)(h^(h>>16))/2147483647;}
@@ -45,7 +61,7 @@ public partial class TropicalSampler : RefCounted
         {
             var q=center+new Vector2I(x,z);var site=((Vector2)q+new Vector2((float)(.15+random(q.X,q.Y,3)*.7),(float)(.15+random(q.X,q.Y,5)*.7)))*(float)span;double roll=random(q.X,q.Y,7)*mass;int id=1;
             if(mass>0)for(int i=0;i<16;i++){roll-=Math.Max(occurrence[i],0);if(roll<=0){id=i;break;}}
-            if(id is 0 or 13 or 14){var host=Host();double coastDistance=Math.Abs(host.Call("_island_mask",site.X,site.Y).AsDouble()*host.Get("settings").AsGodotObject().Get("island_size").AsDouble()*.5);if(coastDistance>6000)id=id==0?1:id==13?4:11;}double d=p.DistanceTo(site);closest=Math.Min(closest,d);sites.Add((d,id));
+            if(id is 0 or 13 or 14){double coastDistance=Math.Abs(Island(site.X,site.Y)*IslandSize()*.5);if(coastDistance>6000)id=id==0?1:id==13?4:11;}double d=p.DistanceTo(site);closest=Math.Min(closest,d);sites.Add((d,id));
         }
         var result=new float[16];double total=0;foreach(var site in sites){double amount=1-Smooth(0,span*.18,site.Distance-closest);result[site.Kind]=(float)(result[site.Kind]+amount);total+=amount;}for(int i=0;i<16;i++)result[i]=(float)(result[i]/Math.Max(total,.001));_regions[cell]=result;return result;
     }
@@ -53,19 +69,19 @@ public partial class TropicalSampler : RefCounted
     {
         var q=p/512;var cell=Cell(q,1);var f=q-(Vector2)cell;var a=_region_node(cell);if(f==Vector2.Zero)return a;var b=_region_node(cell+Vector2I.Right);var c=_region_node(cell+Vector2I.Down);var d=_region_node(cell+Vector2I.One);if(a.SequenceEqual(b)&&a.SequenceEqual(c)&&a.SequenceEqual(d))return a;f=new Vector2((float)Smooth(0,1,f.X),(float)Smooth(0,1,f.Y));var result=new float[16];for(int i=0;i<16;i++)result[i]=(float)Lerp(Lerp(a[i],b[i],f.X),Lerp(c[i],d[i],f.X),f.Y);return result;
     }
-    public double _spacing()=>4000/Math.Max(Host().Get("settings").AsGodotObject().Get("grass_river_frequency").AsDouble(),.01);
+    public double _spacing()=>4000/Math.Max(RiverFrequency(),.01);
     public Vector3 _carrier(double x,long lane)
-    {var key=new Vector2I(unchecked((int)x),unchecked((int)lane));bool exact=x==Math.Floor(x)&&Math.Abs(x)<2000000000;if(exact&&_carriers.TryGetValue(key,out var found))return found;var result=Host().Call("_river_column",x,lane,_spacing()).AsVector3();if(exact){_carriers[key]=result;}return result;}
+    {var key=new Vector2I(unchecked((int)x),unchecked((int)lane));bool exact=x==Math.Floor(x)&&Math.Abs(x)<2000000000;if(exact&&_carriers.TryGetValue(key,out var found))return found;var result=NativeHost() is {} host?host._river_column(x,lane,_spacing()):Host().Call("_river_column",x,lane,_spacing()).AsVector3();if(exact){_carriers[key]=result;}return result;}
     public double water_potential(double x){double t=Mathf.PosMod(x+(seed_value%31)*139.0,18000)/18000;return 22+110*Math.Pow(Math.Sin(t*Math.PI),2);}
     public double cascade_height(long segment,long lane,double r)
     {
-        if(P("waterfall_frequency")<=0||P("stream_frequency")<=0||P("river_frequency")<=0||r>P("waterfall_frequency")*P("stream_frequency")||random(lane,0,139)>P("river_frequency"))return 0;var key=new Vector2I(unchecked((int)segment),unchecked((int)lane));if(_cascadeCache.TryGetValue(key,out double found))return found;var center=cascade_point(segment,lane,.5);var w=region_weights(center);double rocky=(double)w[3]+w[4]+w[5]+w[9]+w[10]+w[12]+w[15],drop=0;if(rocky>.45&&Host().Call("_island_mask",center.X,center.Y).AsDouble()>.1)drop=P("waterfall_drop")*(.75+random(segment,lane,173)*.5);_cascadeCache[key]=drop;return drop;
+        if(P("waterfall_frequency")<=0||P("stream_frequency")<=0||P("river_frequency")<=0||r>P("waterfall_frequency")*P("stream_frequency")||random(lane,0,139)>P("river_frequency"))return 0;var key=new Vector2I(unchecked((int)segment),unchecked((int)lane));if(_cascadeCache.TryGetValue(key,out double found))return found;var center=cascade_point(segment,lane,.5);var w=region_weights(center);double rocky=(double)w[3]+w[4]+w[5]+w[9]+w[10]+w[12]+w[15],drop=0;if(rocky>.45&&Island(center.X,center.Y)>.1)drop=P("waterfall_drop")*(.75+random(segment,lane,173)*.5);_cascadeCache[key]=drop;return drop;
     }
     public Vector2 cascade_point(long segment,long lane,double t)
     {double spacing=_spacing(),span=spacing*.6,r=random(segment,lane,131),x=(segment+.15+r*.3)*span+t*span*.7,side=random(segment,lane,137)<.5?-1:1;return new Vector2((float)x,(float)(_carrier(x,lane).X+side*spacing*.22*t*t));}
     public double cascade_rise(double t){double half=64/(_spacing()*.6*.7);return Smooth(.5-half,.5+half,t);}
     public double _structural_node(long index,long lane)
-    {var key=new Vector2I(unchecked((int)index),unchecked((int)lane));if(_structuralNodes.TryGetValue(key,out double found))return found;double value=Host().Call("_grass_river_center",index*2048.0,lane,_spacing()).AsDouble();_structuralNodes[key]=value;return value;}
+    {var key=new Vector2I(unchecked((int)index),unchecked((int)lane));if(_structuralNodes.TryGetValue(key,out double found))return found;double value=NativeHost() is {} host?host._grass_river_center(index*2048.0,lane,_spacing()):Host().Call("_grass_river_center",index*2048.0,lane,_spacing()).AsDouble();_structuralNodes[key]=value;return value;}
     public double _structural_center(double x,long lane)
     {double q=x/2048;long index=(long)Math.Floor(q);return cubic(_structural_node(index-1,lane),_structural_node(index,lane),_structural_node(index+1,lane),_structural_node(index+2,lane),q-index);}
     private (double Height,double Ridge,double Branches) BaseShape(Vector2 p,ReadOnlySpan<double> w,double a,double b,
@@ -136,7 +152,7 @@ public partial class TropicalSampler : RefCounted
         if(TerrainBiomeNoiseCache.TryShape(this,p,-1,out var baked)){h=baked.Value.X;ridge=baked.Value.Y;branches=baked.Value.Z;}
         else (h,ridge,branches)=BaseShape(p,w,a,b,nearestLane,calm,rugged,water);
         double valleyWidth=P("valley_width")*(1+w[6]*.8+w[7]*.5-w[12]*.65),valley=1-Smooth(40,valleyWidth,distance);h=Lerp(h,water+5+b*2,valley*P("valley_depth"));double erosion=(1-Smooth(.025,.19,Math.Abs(c+b*.15)))*ridge*(1-valley*.8)*rugged*P("erosion");h-=erosion*(35+P("hill_height")*.12)*P("gullies");double shelf=Smooth(-.08,.17,b+a*.3);h+=shelf*(w[11]*150+w[14]*65+w[15]*120)*(1-valley)*P("weathering");double stream=0,lake=0,channel=0;
-        bool rivers=P("river_frequency")>0&&Host().Get("settings").AsGodotObject().Get("grass_river_frequency").AsDouble()>0&&random(nearestLane,0,139)<=P("river_frequency");
+        bool rivers=P("river_frequency")>0&&RiverFrequency()>0&&random(nearestLane,0,139)<=P("river_frequency");
         if(rivers)
         {
             double width=P("river_width")*(.7+w[6]+w[8]*.35)*(1+near.Z*.2),riverBank=1-Smooth(width*1.8,width*1.8+Math.Max(150,Math.Max(h-water,0)/.45),best);h=Lerp(h,Math.Min(h,water+5),riverBank);channel=1-Smooth(width*.4,width*1.8,channelDistance);h=Lerp(h,water-3,channel);
@@ -192,7 +208,7 @@ public partial class TropicalSampler : RefCounted
     public double sample(double x,double z,bool publish)
     {
         var q=new Vector2((float)x,(float)z)/16;var cell=Cell(q,1);var f=q-(Vector2)cell;if(f==Vector2.Zero){var value=_node(cell);if(publish)state=value;return value[0];}Span<double> rows=stackalloc double[4],waters=stackalloc double[4];
-        for(int j=-1;j<3;j++){var a=_node(cell+new Vector2I(-1,j));var b=_node(cell+new Vector2I(0,j));var c=_node(cell+new Vector2I(1,j));var d=_node(cell+new Vector2I(2,j));rows[j+1]=cubic(a[0],b[0],c[0],d[0],f.X);waters[j+1]=cubic(a[1],b[1],c[1],d[1],f.X);}double h=cubic(rows[0],rows[1],rows[2],rows[3],f.Y);
+        for(int j=-1;j<3;j++){var a=_node(cell+new Vector2I(-1,j));var b=_node(cell+new Vector2I(0,j));var c=_node(cell+new Vector2I(1,j));var d=_node(cell+new Vector2I(2,j));rows[j+1]=cubic(a[0],b[0],c[0],d[0],f.X);if(publish)waters[j+1]=cubic(a[1],b[1],c[1],d[1],f.X);}double h=cubic(rows[0],rows[1],rows[2],rows[3],f.Y);
         if(publish){var a=_node(cell);var b=_node(cell+Vector2I.Right);var c=_node(cell+Vector2I.Down);var d=_node(cell+Vector2I.One);state=new double[16];state[0]=h;state[1]=cubic(waters[0],waters[1],waters[2],waters[3],f.Y);for(int k=2;k<16;k++)state[k]=Math.Clamp(Lerp(Lerp(a[k],b[k],f.X),Lerp(c[k],d[k],f.X),f.Y),0,1);}return h;
     }
     public void clear_numeric_caches(){_nodes.Clear();_regions.Clear();_carriers.Clear();_structuralNodes.Clear();_cascadeCache.Clear();}

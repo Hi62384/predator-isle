@@ -30,7 +30,7 @@ CPU implementation.
 `TerrainGpuSamplePlan` forms a bounded, deduplicated union of the positions a
 chunk will actually query: visual vertices, derivative probes, distant filter
 support, refinement probes, and the nearby one-metre physics grid. It includes
-the inserted third-boundary knots used by the ternary ring layout. It does not
+the fifth-boundary knots used by the five-to-one ring layout. Coarse subdivisions align to those knots. Distant normals are reconstructed from the resulting mesh; local second-ring collision uses a CPU-canonical cell cache. It does not
 allocate a uniformly oversampled rectangle merely to include these knots.
 
 The GPU service further deduplicates the coarse grassland nodes and exact relief

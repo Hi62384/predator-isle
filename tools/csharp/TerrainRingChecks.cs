@@ -11,6 +11,11 @@ internal static class TerrainRingChecks
 {
     internal static void Run(Action<bool,string> require)
     {
+        TerrainRingResidencyChecks.Run(require);
+        TerrainRingSidecarChecks.Run(require);
+        TerrainRingGroundChecks.Run(require);
+        TerrainDistantNormalChecks.Run(require);
+        CheckAlignedCoarseGrids(require);
         TerrainSharedSampleChecks.Run(require);
         // Shared biome caches keep hot entries across rollover and reset on
         // reconfiguration; replacing a key must not enqueue duplicate keys.
@@ -49,7 +54,7 @@ internal static class TerrainRingChecks
             require(ring.GenerateShapeRefinement,"Production shape refinement was incorrectly disabled by default");
             ring.GenerateShapeRefinement=false;
             require(!ring.GenerateShapeRefinement,"Disabled selective refinement still schedules shape probes");
-        }var layout=new TerrainRingLayout(16,6);
+        }var layout=new TerrainRingLayout(16,3,4000);
         // All terrain above the maximum possible local-water excursion can
         // skip the expensive local-water builder without creating a surface.
         {
@@ -64,8 +69,8 @@ internal static class TerrainRingChecks
         CheckMixedBackendSeams(require,topology);
         {
             var raw=Surface(new TerrainRingLayout.Patch(new Vector3I(-1,2,0),16,TerrainRingLayout.Mask.None),topology);var data=raw with{GpuPage=TerrainGpuGridPage.Create(raw.Arrays,raw.Topology.Axis.Length)};
-            var grids=new TerrainGpuGrids();require(ReferenceEquals(grids.Template(data.Topology),grids.Template(data.Topology)),"Grid instances did not share the actual mesh resource");
-            using var shader=new Shader{Code="shader_type spatial;uniform bool terrain_grid_enabled=false;uniform sampler2D terrain_grid_payload;uniform int terrain_grid_rows=17;uniform int terrain_grid_control_mask=15;"};using var material=new ShaderMaterial{Shader=shader};
+            var grids=new TerrainGpuGrids();require(ReferenceEquals(grids.Template(data.Topology,data.Patch.Size),grids.Template(data.Topology,data.Patch.Size)),"Grid instances did not share the actual mesh resource");
+            using var shader=new Shader{Code="shader_type spatial;uniform bool terrain_grid_enabled=false;uniform sampler2D terrain_grid_payload;uniform int terrain_grid_rows=17;uniform int terrain_grid_control_mask=15;uniform float terrain_grid_scale=1.0;"};using var material=new ShaderMaterial{Shader=shader};
             using var carrier=new ArrayMesh();var a=new A();a.Resize((int)Mesh.ArrayType.Max);a[(int)Mesh.ArrayType.Vertex]=new[]{data.GpuPage.Bounds.Position,data.GpuPage.Bounds.End,data.GpuPage.Bounds.Position};carrier.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,a);carrier.SurfaceSetMaterial(0,material);carrier.SetMeta("collision_data",new Godot.Collections.Dictionary{["proof"]=7});grids.AttachPayload(carrier,data);
             // An unchanged stitched product can be republished in another
             // mesh instance without another image transfer. Changing only
@@ -98,7 +103,7 @@ internal static class TerrainRingChecks
                 "Different numerical payload objects incorrectly reused an older GPU upload");
             require(((ShaderMaterial)carrier.GetMeta("terrain_gpu_material").As<ShaderMaterial>()).GetShaderParameter("terrain_grid_control_mask").AsInt32()==data.GpuPage.ControlMask,
                 "The GPU grid did not receive its exact per-patch control-bank mask");
-            var node=new MeshInstance3D{Mesh=carrier};TerrainGpuGrids.Stage(node);var child=node.GetNode<MeshInstance3D>("TerrainGrid");require(child.Mesh==grids.Template(data.Topology)&&((ShaderMaterial)child.MaterialOverride).GetShaderParameter("terrain_grid_enabled").AsBool(),"Shared grid payload was not installed on its render instance");
+            var node=new MeshInstance3D{Mesh=carrier};TerrainGpuGrids.Stage(node);var child=node.GetNode<MeshInstance3D>("TerrainGrid");require(child.Mesh==grids.Template(data.Topology,data.Patch.Size)&&((ShaderMaterial)child.MaterialOverride).GetShaderParameter("terrain_grid_enabled").AsBool()&&((ShaderMaterial)child.MaterialOverride).GetShaderParameter("terrain_grid_scale").AsDouble()==1,"Shared grid payload was not installed with exact local coordinates");
             require(node.Mesh.GetAabb().Size.IsEqualApprox(data.GpuPage.Bounds.Size),"Carrier bounds lost displaced terrain extent");
             TerrainGpuGrids.EnsureCpuSurface(node);require(node.Mesh!=carrier&&child.Mesh is null&&node.Mesh.GetMeta("collision_data").AsGodotDictionary()["proof"].AsInt32()==7,"Cave CPU fallback lost original collision or left the grid drawing");
             require(((ArrayMesh)node.Mesh).SurfaceGetArrays(0)[(int)Mesh.ArrayType.Vertex].AsVector3Array().SequenceEqual(data.Arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array()),"Cave fallback changed emitted terrain positions");
@@ -107,14 +112,14 @@ internal static class TerrainRingChecks
                 "GPU page cache retained native images after a scene shutdown");
         }
         foreach(var focus in new[]{new Vector2(1,1),new Vector2(-31,-31),new Vector2(16385,-32735)})
-        foreach(var move in new[]{new Vector2(16,0),new Vector2(16,16)})
+        foreach(var move in new[]{new Vector2(32,0),new Vector2(32,32)})
         {
-            var old=layout.Select(focus);var next=layout.Select(focus+move);
+            var old=layout.Select(focus);var next=layout.Select(focus+move,old);
             var available=next.Patches.Where(p=>p.Key.Z<=1||old.Patches.Contains(p)).ToHashSet();
             var local=TerrainLocalPublication.Select(old.Patches,next.Patches,available);
             require(local is not null,"Ready nearby replacement waited for unrelated distant patches");
             var plan=old with{Patches=local!,Camera=next.Camera};Check(plan);
-            require(plan.Patches.Any(p=>p.Key.Z==6&&old.Patches.Contains(p)),"Local publication lost distant published coverage");
+            require(plan.Patches.Any(p=>p.Key.Z==3&&old.Patches.Contains(p)),"Local publication lost distant published coverage");
             var fineOnly=next.Patches.Where(p=>p.Key.Z==0||old.Patches.Contains(p)).ToHashSet();
             var partial=TerrainLocalPublication.Select(old.Patches,next.Patches,fineOnly);
             // A diagonal move can entirely fill a previously partial coarse cell;
@@ -122,19 +127,30 @@ internal static class TerrainRingChecks
             if(partial is not null){require(partial.All(p=>fineOnly.Contains(p)||old.Patches.Contains(p)),"Unready owner entered a local cut");Check(old with{Patches=partial,Camera=next.Camera});}
             require(TerrainLocalPublication.Select(next.Patches,next.Patches,next.Patches.ToHashSet()) is null,"Unchanged owners triggered another transaction");
         }
-        var parent=new TerrainRingLayout.Patch(new Vector3I(0,0,1),48,TerrainRingLayout.Mask.None);
-        var children=Enumerable.Range(0,9).Select(i=>new TerrainRingLayout.Patch(new Vector3I(i%3,i/3,0),16,TerrainRingLayout.Mask.None)).ToArray();
-        require(TerrainLocalPublication.Select(new[]{parent},children,children.Skip(1).ToHashSet()) is null,"Eight ready children exposed the ninth child's hole");
-        require(TerrainLocalPublication.Select(new[]{parent},children,children.ToHashSet())?.Length==9,"A complete nine-child closure waited for unrelated data");
+        var parent=new TerrainRingLayout.Patch(new Vector3I(0,0,1),80,TerrainRingLayout.Mask.None);
+        var children=Enumerable.Range(0,25).Select(i=>new TerrainRingLayout.Patch(new Vector3I(i%5,i/5,0),16,TerrainRingLayout.Mask.None)).ToArray();
+        require(TerrainLocalPublication.Select(new[]{parent},children,children.Skip(1).ToHashSet()) is null,"Twenty-four ready children exposed the remaining child's hole");
+        require(TerrainLocalPublication.Select(new[]{parent},children,children.ToHashSet())?.Length==25,"A complete twenty-five-child closure waited for unrelated data");
+        // Opposite ownership masks are spatially disjoint but still identify
+        // the very same coarse tile. Swapping them must include both child groups.
+        var oldWest=parent with{Hole=new TerrainRingLayout.Mask(2,0,5,5)};
+        var newEast=parent with{Hole=new TerrainRingLayout.Mask(0,0,2,5)};
+        var westCut=new[]{oldWest}.Concat(children.Where(p=>p.Key.X>=2)).ToArray();
+        var eastCut=new[]{newEast}.Concat(children.Where(p=>p.Key.X<2)).ToArray();
+        require(TerrainLocalPublication.Select(westCut,eastCut,eastCut.Skip(1).ToHashSet()) is null,
+            "Missing coarse replacement allowed a partially covered tile to disappear");
+        var opposite=TerrainLocalPublication.Select(westCut,eastCut,eastCut.ToHashSet());
+        require(opposite is not null&&opposite.ToHashSet().SetEquals(eastCut)&&opposite.Select(p=>p.Key).Distinct().Count()==opposite.Length,
+            "Disjoint mask swap published duplicate tile identities or incomplete coverage");
         var distant = children.Select(p => p with { Key = p.Key + new Vector3I(3072, 3072, 0) }).ToArray();
         var edgeTargets=new[]{children[0],distant[0]};
         var edgeSwap=TerrainLocalPublication.Select(new[]{parent},edgeTargets,new[]{children[0]}.ToHashSet(),additionBudget:1);
         require(edgeSwap is not null && edgeSwap.SequenceEqual(new[]{children[0]}),"A ready edge replacement waited for unrelated terrain outside its footprint");
         var flightPlan = layout.Select(new Vector2(49160, 49160));
         var publishedPlan = layout.Select(Vector2.Zero);
-        require(flightPlan.Patches.Where(p=>p.Key.Z<5).All(p=>TerrainRingStream.PriorityTier(p,flightPlan,publishedPlan)==0),
-            "All five inner levels must precede distant terrain");
-        var outer=publishedPlan.Patches.First(p=>p.Key.Z==5);
+        require(flightPlan.Patches.Where(p=>p.Key.Z<3).All(p=>TerrainRingStream.PriorityTier(p,flightPlan,publishedPlan)==0),
+            "All three inner levels must precede distant terrain");
+        var outer=publishedPlan.Patches.First(p=>p.Key.Z==3);
         var missing=outer with {Key=outer.Key+new Vector3I(10000,0,0)};
         require(TerrainRingStream.PriorityTier(missing,flightPlan,publishedPlan)==1 &&
                 TerrainRingStream.PriorityTier(outer,flightPlan,publishedPlan)==2,
@@ -150,12 +166,22 @@ internal static class TerrainRingChecks
             var plan=layout.Select(focus);Check(plan);
             Check(TerrainRingRefinement.Apply(plan,new[]{new Rect2(focus-Vector2.One*24,Vector2.One*64)}));
         }
+        var distantDetail=new Rect2(new Vector2(3008,3008),new Vector2(64,64));
+        var unrefined=layout.Select(Vector2.Zero);
+        var refined=TerrainRingRefinement.Apply(unrefined,new[]{distantDetail});
+        require(refined.Patches.Length<unrefined.Patches.Length+25,
+            "A small cave entrance replaced an entire distant parent");
+        require(refined.Residency==unrefined.Residency,"Cave refinement moved a ring loading anchor");
+        for(int z=0;z<64;z+=8)for(int x=0;x<64;x+=8)
+            require(refined.Owner(distantDetail.Position.X+x+.5,distantDetail.Position.Y+z+.5)?.Key.Z==0,"Cave refinement left a coarse owner inside the entrance");
+        Check(refined);
         void Check(TerrainRingLayout.Plan plan)
         {
             var regions=plan.Patches.SelectMany(p=>p.OwnedRegions().Select(r=>new Rect2(r.Position+new Vector2((float)p.OriginX,(float)p.OriginZ),r.Size))).ToArray();
             double area=regions.Sum(r=>(double)r.Size.X*r.Size.Y);require(Math.Abs(area-(double)plan.Bounds.Size.X*plan.Bounds.Size.Y)<.01,"Ring cut does not cover its complete bounds");
             for(int i=0;i<regions.Length;i++)for(int j=i+1;j<regions.Length;j++)require(!regions[i].Intersects(regions[j]),"Ring ownership overlaps");
             var source=plan.Patches.Select(p=>Surface(p,topology)).ToArray();
+            var exactTemplates=new TerrainGpuGrids();
             foreach(var data in source)
             {
                 var page=TerrainGpuGridPage.Create(data.Arrays,data.Topology.Axis.Length);var points=data.Arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
@@ -170,13 +196,17 @@ internal static class TerrainRingChecks
                         require((offset<0?0:BitConverter.ToSingle(page.Bytes,(offset*points.Length*4+i)*sizeof(float)))==controls[i],
                             "Direct GPU upload changed a terrain material control");
                 }
+                var template=exactTemplates.Template(data.Topology,data.Patch.Size);
+                require(ReferenceEquals(template,exactTemplates.Template(data.Topology,data.Patch.Size)),"Same-span grid template was not retained");
+                var xy=template.SurfaceGetArrays(0)[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                require(xy.Length==points.Length,"GPU template lost vertices");
                 for(int i=0;i<points.Length;i++)
                 {
-                    float scale=(float)(data.Patch.Size/data.Topology.Denominator);var axis=data.Topology.Axis.Span;
-                    var reconstructed=new Vector3(axis[i%page.Rows]*scale,BitConverter.ToSingle(page.Bytes,(i*4+3)*sizeof(float)),axis[i/page.Rows]*scale);
+                    var reconstructed=new Vector3(xy[i].X,BitConverter.ToSingle(page.Bytes,(i*4+3)*sizeof(float)),xy[i].Z);
                     require(reconstructed==points[i],"GPU page reconstruction changed emitted canonical or stitched vertices");
                 }
             }
+            exactTemplates.Clear();
             foreach(var data in source)
             {
                 var vertices=data.Arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();var indices=data.Topology.Indices.Span;double triangleArea=0;
@@ -196,7 +226,7 @@ internal static class TerrainRingChecks
                 for(int i=0;i<row;i++){Edge(i,0,-.001);Edge((row-1)*row+i,0,.001);Edge(i*row,-.001,0);Edge(i*row+row-1,.001,0);}
                 void Edge(int index,double dx,double dz)
                 {
-                    var v=vertices[index];double x=data.Patch.OriginX+v.X,z=data.Patch.OriginZ+v.Z;double px=dx==0?Math.Clamp(x,data.Patch.OriginX+.001,data.Patch.OriginX+data.Patch.Size-.001):x+dx,pz=dz==0?Math.Clamp(z,data.Patch.OriginZ+.001,data.Patch.OriginZ+data.Patch.Size-.001):z+dz;var owner=plan.Owner(px,pz);if(owner is null||owner.Value.Key.Z<=data.Patch.Key.Z)return;
+                    var v=vertices[index];double x=data.Patch.OriginX+v.X,z=data.Patch.OriginZ+v.Z;double px=dx==0?Math.Clamp(x,data.Patch.OriginX+.001,data.Patch.OriginX+data.Patch.Size-.001):x+dx,pz=dz==0?Math.Clamp(z,data.Patch.OriginZ+.001,data.Patch.OriginZ+data.Patch.Size-.001):z+dz;var owner=plan.Owner(px,pz);if(owner is null||owner.Value.Key.Z<data.Patch.Key.Z||owner.Value.Key.Z==data.Patch.Key.Z&&owner.Value.VisualResolution(16)>=data.Patch.VisualResolution(16))return;
                     var other=cut.Meshes.Single(m=>m.Patch.Key==owner.Value.Key);var grid=other.Topology;var points=other.Arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();double lx=x-other.Patch.OriginX,lz=z-other.Patch.OriginZ;double expected=double.NaN;var axis=grid.Axis.Span;
                     for(int iz=0;iz<axis.Length-1;iz++)for(int ix=0;ix<axis.Length-1;ix++)
                     {
@@ -212,9 +242,46 @@ internal static class TerrainRingChecks
     }
     private static TerrainRingMeshGeometry.Data Surface(TerrainRingLayout.Patch patch,TerrainRingTopology topology)
     {
-        var grid=topology.Get(16,patch.Key.Z>0,patch.Hole);int row=grid.Axis.Length,count=grid.VertexCount;var vertices=new Vector3[count];var normals=new Vector3[count];var colors=new Color[count];var uv=new Vector2[count];var controls=new float[count*4];var axis=grid.Axis.Span;
+        var grid=topology.Get(patch.VisualResolution(16),patch.Key.Z>0,patch.Hole);int row=grid.Axis.Length,count=grid.VertexCount;var vertices=new Vector3[count];var normals=new Vector3[count];var colors=new Color[count];var uv=new Vector2[count];var controls=new float[count*4];var axis=grid.Axis.Span;
         for(int z=0;z<row;z++)for(int x=0;x<row;x++){double lx=patch.Size*axis[x]/grid.Denominator,lz=patch.Size*axis[z]/grid.Denominator;int i=z*row+x;vertices[i]=new Vector3((float)lx,(float)(Math.Sin((patch.OriginX+lx)*.003)*3+Math.Cos((patch.OriginZ+lz)*.002)),(float)lz);normals[i]=Vector3.Up;colors[i]=new Color(0,0,0,1);uv[i]=new Vector2(1000,0);controls[i*4]=255*65536;}
         var arrays=new A();arrays.Resize((int)Mesh.ArrayType.Max);arrays[(int)Mesh.ArrayType.Vertex]=vertices;arrays[(int)Mesh.ArrayType.Normal]=normals;arrays[(int)Mesh.ArrayType.Color]=colors;arrays[(int)Mesh.ArrayType.TexUV]=uv;for(int i=0;i<3;i++)arrays[(int)Mesh.ArrayType.Custom0+i]=new float[count*4];arrays[(int)Mesh.ArrayType.Custom3]=controls;arrays[(int)Mesh.ArrayType.Index]=grid.Indices.ToArray();return new(patch,grid,arrays,Array.Empty<byte>(),0,0,-1,Array.Empty<byte>(),0);
+    }
+
+    private static void CheckAlignedCoarseGrids(Action<bool,string> require)
+    {
+        var topology=new TerrainRingTopology();
+        var templates=new TerrainGpuGrids();
+        foreach(int baseResolution in new[]{16,32,64})
+        for(int level=0;level<4;level++)
+        foreach(int divisor in level==3?new[]{1,2,4}:new[]{1})
+        {
+            var patch=new TerrainRingLayout.Patch(new Vector3I(-2,3,level),TerrainRingResidency.Size(level),TerrainRingLayout.Mask.None)
+                {DetailDivisor=divisor};
+            int nominal=baseResolution/divisor,actual=patch.VisualResolution(baseResolution);
+            require(level==0?actual==baseResolution:actual%5==0,"Visual lattice lost the five-way alignment");
+            if(level==0)continue;
+            var old=topology.Get(nominal,true,TerrainRingLayout.Mask.None);
+            var grid=topology.Get(actual,true,new TerrainRingLayout.Mask(1,1,4,4));
+            require(grid.Axis.Length==actual+1&&grid.VertexCount<=old.VertexCount,"Aligned lattice grew the previous vertex budget");
+            var shared=templates.Template(grid,patch.Size);
+            var other=templates.Template(grid,patch.Size*5);
+            require(!ReferenceEquals(shared,other),"Different physical spans aliased one GPU grid");
+            var emitted=shared.SurfaceGetArrays(0)[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            var knots=grid.Axis.Span;
+            for(int i=0;i<emitted.Length;i++)require(emitted[i].X==(float)(patch.Size*knots[i%knots.Length]/grid.Denominator)&&emitted[i].Z==(float)(patch.Size*knots[i/knots.Length]/grid.Denominator),"Non-binary lattice was rounded twice on GPU");
+            require(level!=1||patch.Size/actual<=9,"Low quality lost cave-parent support spacing");
+            double area=0;
+            var axis=grid.Axis.Span;var indices=grid.Indices.Span;int row=axis.Length;
+            for(int i=0;i<indices.Length;i+=3)
+            {
+                int a=indices[i],b=indices[i+1],c=indices[i+2];
+                area+=((axis[b%row]-axis[a%row])*(axis[c/row]-axis[a/row])-
+                    (axis[b/row]-axis[a/row])*(axis[c%row]-axis[a%row]))*.5;
+            }
+            require(Math.Abs(area/(grid.Denominator*(double)grid.Denominator)-16.0/25)<1e-10,
+                "Aligned grid changed masked ownership area");
+        }
+        templates.Clear();
     }
 
     private static void CheckMixedBackendSeams(Action<bool,string> require,TerrainRingTopology topology)
@@ -224,7 +291,7 @@ internal static class TerrainRingChecks
         // meet two different coarse owners. Offset layouts exercise masked cells.
         foreach(var focus in new[]{Vector2.Zero,new Vector2(16,16),new Vector2(15.99f,47.99f),new Vector2(-49,-145)})
         {
-            var plan=new TerrainRingLayout(16,6).Select(focus);
+            var plan=new TerrainRingLayout(16,3,4000).Select(focus);
             var source=plan.Patches.Select(p=>Surface(p,topology)).ToArray();
             var originalArrays=new byte[source.Length][];var originalGround=new byte[source.Length][];
             for(int patchIndex=0;patchIndex<source.Length;patchIndex++)
@@ -281,7 +348,7 @@ internal static class TerrainRingChecks
                     var point=vertices[index];double x=data.Patch.OriginX+point.X,z=data.Patch.OriginZ+point.Z;
                     double px=dx==0?Math.Clamp(x,data.Patch.OriginX+.001,data.Patch.OriginX+data.Patch.Size-.001):x+dx;
                     double pz=dz==0?Math.Clamp(z,data.Patch.OriginZ+.001,data.Patch.OriginZ+data.Patch.Size-.001):z+dz;
-                    var owner=plan.Owner(px,pz);if(owner is null||owner.Value.Key.Z<=data.Patch.Key.Z)return;
+                    var owner=plan.Owner(px,pz);if(owner is null||owner.Value.Key.Z<data.Patch.Key.Z||owner.Value.Key.Z==data.Patch.Key.Z&&owner.Value.VisualResolution(16)>=data.Patch.VisualResolution(16))return;
                     if(!coarseOwners.TryGetValue(index,out var owners))coarseOwners[index]=owners=new HashSet<Vector3I>();owners.Add(owner.Value.Key);
                     var coarse=byKey[owner.Value.Key];var knots=coarse.Topology.Axis.Span;var points=coarse.Arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
                     double ux=(x-coarse.Patch.OriginX)/coarse.Patch.Size*coarse.Topology.Denominator,uz=(z-coarse.Patch.OriginZ)/coarse.Patch.Size*coarse.Topology.Denominator;

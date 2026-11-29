@@ -7,37 +7,53 @@ Both paths use the native C# world generators. No Hoogie code or textures are us
 ## Configuration
 
 Edit `config/world/terrain_rings.tres`, then restart the scene. The default is
-Medium: 16 m patches, 1 m nearby visual spacing, six outer rings, up to four
-terrain/cave workers shared with the main controller, 1.5 ms upload budget,
-and a 128 MiB numerical LRU cache. The controller's existing `worker_count`
+Medium: 32 m fine patches, 1 m nearby visual spacing, four nested scales,
+a 23,328 m configured render distance, up to four terrain/cave workers shared
+with the main controller, 1.5 ms upload budget and a 128 MiB numerical LRU cache. The controller's existing `worker_count`
 remains an upper limit; a profile cannot silently increase that limit.
 
 Select a profile and click **Apply selected profile** in the resource Inspector.
 `TerrainRingSettings.apply_profile(0..3)` also fills Low, Medium, High and Ultra
 settings from C#. A launch argument such as `-- terrain-profile=low` applies the selected
 profile to a private copy, leaving the saved resource unchanged. Low selects
-2 m visual spacing, fewer rings and conservative budgets; Ultra selects 0.5 m
-visual spacing. Inner spacing, ring count, shader quality, worker allowance,
-upload time and cache memory can also be edited separately. Optimized CPU
-generation remains the default. An optional grassland generator uses a fragment
+2 m visual spacing, a shorter outer coverage distance and conservative budgets;
+Ultra selects 0.5 m visual spacing and a longer distance. Visual spacing, render
+distance, shader quality, worker allowance, upload time and cache memory can also
+be edited separately. The four production tile sizes are fixed. The saved
+resource uses automatic numerical backend selection. An optional grassland generator uses a fragment
 shader and numerical readback in Compatibility; it does not require compute
 shaders. See [GPU terrain generation](GPU_TERRAIN_GENERATION.md) for its scope,
 backend controls and performance limits.
 
-The frame-time budget controller slowly reduces dispatch/upload allowance under
-sustained pressure and restores it after sustained recovery. It does not change
-geometry resolution or material quality while moving. Low shader quality reduces
+Worker allowance and upload limits follow the configured profile. Generation
+does not stop merely because rendering is slow. Distant visual detail bands use
+anchor-relative distance and a deadband; a retained anchor keeps its bands stable. Low shader quality reduces
 medium cliff-normal work and distant microtexture sampling; the higher profiles
 extend material detail distance. The current terrain shader has been exercised by
 rendered CPU and shared-grid startup checks; this does not certify every scenic outcome.
 
 ## Geometry and publication
 
-Every ring uses an independently snapped world grid with a 3:1 size ratio. Partial
-coarse patches retain exact masks for finer ownership. Explicit third-boundary
-knots and coarse-to-fine edge stitching support this ratio without giant skirts.
-Fine boundaries follow coarse polylines and normals. This is spatial stitching;
-temporal animation of an entire LOD replacement is not implemented.
+| Ring | Tile width | Base resident window | Recenter trigger |
+| --- | ---: | --- | --- |
+| 1 | 32 m | 5×5 | Two tile steps from its anchor |
+| 2 | 160 m | 5×5 | Two tile steps from its anchor |
+| 3 | 800 m | 5×5 | Two tile steps from its anchor |
+| 4 | 4,000 m | 5×5 minimum, extended to render distance | Two tile steps from its anchor |
+
+Each anchor changes independently only at the third layer (outer border of the
+5×5 window); ordinary movement within its center and second layer does not
+schedule generation. Distant tiles never exceed 4 km. Their square coverage
+includes a margin for anchor hysteresis. Negative coordinates use floor
+division, not truncation. Fully covered coarse owners are omitted, while
+partially covered owners use a 25-bit mask. Requested and committed cuts are
+separate; unchanged products remain resident across replacements.
+
+Explicit fifth-boundary knots, uniform aligned coarse subdivisions and
+coarse-to-fine edge stitching prevent cracks without giant skirts. Fine edges
+follow coarse polylines and normals. Spatial stitching is implemented; temporal
+animation of entire LOD replacements is not. Distant normals/curvature derive
+from the emitted nonuniform mesh rather than additional canonical probes.
 
 The scheduler retains unchanged source patches, reuses worker-local generators,
 cancels obsolete work and caches canonical arrays and fixed collision data.
@@ -47,14 +63,14 @@ reuse their numerical products and uploaded meshes, including material/water/col
 invalidation through the source product identity. Uploads are spread across frames.
 During movement, complete local overlap/boundary closures can replace nearby owners
 while distant owners remain published. Equal area, exact coverage, non-overlap and
-3:1 edge guards remain required. Teleports retain the full destination/cave gate.
+5:1 edge guards remain required. Teleports retain the full destination/cave gate.
 Worker or upload failure retains the committed cut and exposes an error.
 
 Far terrain uses footprint-sized height filtering with continuous protection for
-shorelines, peaks, valleys and sharp escarpments. Nearby steep/curved land and
-geological footprints can request local refinement. Cave entrance support always
-requests fine coverage. Refinement balances shared edges to at most one ternary
-level and rejects plans exceeding 4096 patches. Topology, height-filter and source
+shorelines, peaks, valleys and sharp escarpments. Cave entrance support always
+requests fine coverage. Local refinement splits only affected child ownership
+cells, balances shared edges to at most one five-to-one level and rejects plans
+exceeding 4096 patches. Topology, height-filter and source
 caches have finite limits. Cache allowance is not a limit on total process memory:
 active meshes, wanted source patches, physics, materials and worker caches also
 occupy memory.
@@ -65,12 +81,20 @@ structure admission/model guards and cave transaction checks remain in use.
 
 ## Canonical ground and world changes
 
-Nearby ground collision is sampled on a one-metre physics grid independently of
-visual spacing and stitching. Distant visual patches do not receive ground
-collision. Cave surface snapshots use canonical heights in ring mode, so their
-extraction does not depend on the client's terrain quality. Visible stitched
-boundaries may differ from this fixed ground grid; the magnitude and playability
-of these differences still require runtime checks, especially at steep slopes.
+Ground collision is independent of visual spacing and stitching. The fine ring
+and a two-fine-cell halo around it use canonical one-metre collision samples.
+Other second-ring cells have four-metre interiors and one-metre boundary knots
+with canonical heights; higher visual rings do not receive walking ground.
+Cave detail retains the exact collision sampling where needed. Cached cell
+samples survive coverage changes, and numerical workers prepare physics shapes
+before the main-thread publication. Authoritative actor/server ground stays at
+one metre. Visible coarse surfaces may differ from exact nearby physics, especially
+at steep slopes; actual-device scenic and playability testing remains valuable.
+
+Launch with `-- terrain-ring-debug-map` or enable `show_ring_debug_map` on the
+Terrain node for the optional overhead view. `get_ring_progress()` reports
+requested/committed anchors, layer, tile coverage, recenter counts, retained and
+incoming owners, cache/build/remask counters, worker statistics and upload time.
 
 `TerrainConfiguration.terrain_changes` stores an ordered array of
 `Vector4(world_x, world_z, radius_metres, height_delta_metres)`. Changes use a
@@ -111,7 +135,15 @@ the game's networking layer; no networking layer existed in the supplied runtime
 
 ## Verification status
 
-### Nearby loading request: implementation in progress
+### Current overhaul and historical evidence
+
+The 5:1 overhaul has separate residency, mask, terrain-ground, nonuniform-normal
+and biome-root checks. The GitHub native, Vulkan, cave-quality and frame-pacing
+workflows run against the actual branch revision. Throughput uses three fresh
+processes per revision with unchanged acceptance thresholds. Historical reports
+below describe the earlier 3:1 system and are not evidence of the new layout.
+
+### Earlier nearby loading request (historical checkpoint)
 
 `data/near_terrain_optimization_current.json` records the comparison checkpoints.
 Local replacement transactions, dependency-based transition reuse, numerical height
@@ -146,9 +178,9 @@ before clipping. Grid rendering itself does not require GPU readback for walking
 collision. When the optional GPU numerical generator is selected, its decoded
 samples also feed the fixed physics grid, as described in the GPU terrain notes.
 
-Prefetch predicts incoming rows from velocity and measured near-build latency, retains
+The earlier implementation's prefetch predicted incoming rows from velocity and measured near-build latency, retained
 a reversal margin, caps its local candidate set at 24 patches and uses the existing
-worker/cache limits. Current requested work has priority. Completed cave discoveries
+worker/cache limits. The 5×5 movement loop no longer calls that speculative path. Current requested work has priority. Completed cave discoveries
 are cached independently within a 16 MiB/eight-bundle bound per immutable stream world
 snapshot. Region/connection/exposure discovery yields between products while preserving
 the complete deterministic graph and existing entrance transaction gates. This is not

@@ -20,8 +20,17 @@ public partial class GrasslandField : RefCounted
     public FastNoiseLite water { get; set; } = null!;
     public bool profile { get; set; }
     public D field_timings { get; set; } = new();
-    public D river_cache { get; private set; } = new();
-    public D river_columns { get; private set; } = new();
+    private readonly Dictionary<Vector2I,double> riverCenters=new();
+    private readonly Dictionary<Vector2I,Vector3> riverColumns=new();
+    private D? centerMirror,columnMirror;
+    public D river_cache
+    {
+        get{if(centerMirror is null){centerMirror=new D();foreach(var pair in riverCenters)centerMirror[pair.Key]=pair.Value;riverCenters.Clear();}return centerMirror;}
+    }
+    public D river_columns
+    {
+        get{if(columnMirror is null){columnMirror=new D();foreach(var pair in riverColumns)columnMirror[pair.Key]=pair.Value;riverColumns.Clear();}return columnMirror;}
+    }
     public D lake_cache { get; private set; } = new();
     // Legacy diagnostic projection. Numeric sampling never marshals cached nodes
     // into native Arrays/Variants just to read them back into the managed cache.
@@ -62,7 +71,7 @@ public partial class GrasslandField : RefCounted
         settings = config; world_seed = seed; region = regionNoise; macro = macroNoise; forms = formsNoise;
         _parameters.Capture(config, "grass_");
         ridges = ridgesNoise; fractal = fractalNoise; detail = detailNoise; water = waterNoise;
-        river_cache.Clear(); river_columns.Clear(); lake_cache.Clear(); _grid.Clear();
+        riverCenters.Clear();riverColumns.Clear();centerMirror?.Clear();columnMirror?.Clear();lake_cache.Clear(); _grid.Clear();
         ClearGpuSamples();
         river_cache_spacing = double.PositiveInfinity; river_column_spacing = double.PositiveInfinity;
     }
@@ -78,12 +87,18 @@ public partial class GrasslandField : RefCounted
         if (exact)
         {
             key = new Vector2I((int)x, (int)lane);
-            if (spacing != river_cache_spacing) { river_cache.Clear(); river_cache_spacing = spacing; }
-            if (river_cache.TryGetValue(key, out var cached)) return cached.AsDouble();
+            if (spacing != river_cache_spacing) { riverCenters.Clear();centerMirror?.Clear();river_cache_spacing = spacing; }
+            if(centerMirror is null){if(riverCenters.TryGetValue(key,out double saved))return saved;}
+            else if(centerMirror.TryGetValue(key,out var cached))return cached.AsDouble();
         }
         double seed = Random(lane, 0, 93, 541), broad = N(water, x * .3, lane * 7919.0), bends = N(water, x * 1.15 + 3171, lane * 7919.0 + 137);
         double value = lane * spacing + (seed - .5) * spacing * .3 + broad * spacing * .32 + bends * spacing * .075;
-        if (exact) { if (river_cache.Count >= 4096) river_cache.Clear(); river_cache[key] = value; } return value;
+        if(exact)
+        {
+            if(centerMirror is null){if(riverCenters.Count>=4096)riverCenters.Clear();riverCenters[key]=value;}
+            else{if(centerMirror.Count>=4096)centerMirror.Clear();centerMirror[key]=value;}
+        }
+        return value;
     }
     public Godot.Collections.Array<Vector4> lake_sites(Vector2I cell, double pitch)
     {
@@ -110,11 +125,17 @@ public partial class GrasslandField : RefCounted
         if (exact)
         {
             key = new Vector2I((int)x, (int)lane);
-            if (spacing != river_column_spacing) { river_columns.Clear(); river_column_spacing = spacing; }
-            if (river_columns.TryGetValue(key, out var cached)) return cached.AsVector3();
+            if (spacing != river_column_spacing) { riverColumns.Clear();columnMirror?.Clear();river_column_spacing = spacing; }
+            if(columnMirror is null){if(riverColumns.TryGetValue(key,out var saved))return saved;}
+            else if(columnMirror.TryGetValue(key,out var cached))return cached.AsVector3();
         }
         var result = new Vector3((float)river_center(x, lane, spacing), (float)((river_center(x + 8, lane, spacing) - river_center(x - 8, lane, spacing)) / 16), (float)N(water, x * .6, lane * 711.0));
-        if (exact) { if (river_columns.Count >= 2048) river_columns.Clear(); river_columns[key] = result; } return result;
+        if(exact)
+        {
+            if(columnMirror is null){if(riverColumns.Count>=2048)riverColumns.Clear();riverColumns[key]=result;}
+            else{if(columnMirror.Count>=2048)columnMirror.Clear();columnMirror[key]=result;}
+        }
+        return result;
     }
     private Node Grid(Vector2I cell, double step)
     {

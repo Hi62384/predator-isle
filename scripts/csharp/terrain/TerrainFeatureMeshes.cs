@@ -16,6 +16,11 @@ public partial class TerrainFeatureMeshes : RefCounted
     public A surfaces {get;set;}=new();
     public Vector3 interior_reference {get;set;}
     private readonly RetainedLiquidGeometry _retained=new();
+    internal List<TerrainOwnedRange> RootRanges{get;}=new();
+    private void RecordRoot(int surface,Vector2 root,int first)
+    {
+        if(g.VertexCount>first)RootRanges.Add(new TerrainOwnedRange(surface,root,first,g.VertexCount-first));
+    }
     // Production terrain workers are native C# samplers. Keep exact GDScript
     // fallbacks for reference fixtures, but avoid Variant/Callable crossings
     // for thousands of cave feature/waterfall placement probes.
@@ -66,10 +71,10 @@ public partial class TerrainFeatureMeshes : RefCounted
     private bool Owns(Vector2 p)=>builder is not TerrainMeshBuilder native||native.RingOwns is null||native.RingOwns(p);
     public A portal_sites(Rect2 bounds)
     {
-        var sites=new A();var extras=builder is TerrainMeshBuilder native?native._extras:builder.Get("_extras").AsGodotArray();
+        var sites=new A();
         foreach(int family in new[]{1,2,6,7})
         {
-            var sampler=extras[family].AsGodotObject();if(sampler==null)continue;var config=sampler.Get("settings").AsGodotObject();if(!config.Get("caves_enabled").AsBool())continue;double span=8192*N(config,"feature_scale");var first=new Vector2I((int)Math.Floor((bounds.Position.X-320.0)/span)-1,(int)Math.Floor((bounds.Position.Y-320.0)/span)-1);var last=new Vector2I((int)Math.Ceiling((bounds.End.X+320.0)/span),(int)Math.Ceiling((bounds.End.Y+320.0)/span));
+            var sampler=builder is TerrainMeshBuilder native?native._native_height.NativeExtension(family):builder.Get("_extras").AsGodotArray()[family].AsGodotObject();if(sampler==null)continue;var config=sampler is BiomeExtensionSampler typed?typed.settings:sampler.Get("settings").AsGodotObject();if(!config.Get("caves_enabled").AsBool())continue;double span=8192*N(config,"feature_scale");var first=new Vector2I((int)Math.Floor((bounds.Position.X-320.0)/span)-1,(int)Math.Floor((bounds.Position.Y-320.0)/span)-1);var last=new Vector2I((int)Math.Ceiling((bounds.End.X+320.0)/span),(int)Math.Ceiling((bounds.End.Y+320.0)/span));
             for(int z=first.Y;z<=last.Y;z++)for(int x=first.X;x<=last.X;x++)
             {
                 var d=Descriptor(sampler,new Vector2I(x,z),span);if(N(d,"chance")>N(config,"cave_frequency"))continue;var raw=d["position"].AsVector2()/32;var p=new Vector2((float)Math.Round(raw.X,MidpointRounding.AwayFromZero),(float)Math.Round(raw.Y,MidpointRounding.AwayFromZero))*32;
@@ -140,7 +145,7 @@ public partial class TerrainFeatureMeshes : RefCounted
     }
     public A liquid_sites(Rect2 bounds,int family_id)
     {
-        var sites=new A();var sampler=(builder is TerrainMeshBuilder native?native._extras:builder.Get("_extras").AsGodotArray())[family_id].AsGodotObject();if(sampler==null)return sites;var config=sampler.Get("settings").AsGodotObject();if(!config.Get("special_liquids_enabled").AsBool())return sites;double span=(family_id==2?7200:4096)*N(config,"feature_scale");var first=new Vector2I((int)Math.Floor(bounds.Position.X/span)-1,(int)Math.Floor(bounds.Position.Y/span)-1);var last=new Vector2I((int)Math.Ceiling(bounds.End.X/span),(int)Math.Ceiling(bounds.End.Y/span));
+        var sites=new A();var sampler=(builder is TerrainMeshBuilder native?native._native_height.NativeExtension(family_id):builder.Get("_extras").AsGodotArray()[family_id].AsGodotObject());if(sampler==null)return sites;var config=sampler.Get("settings").AsGodotObject();if(!config.Get("special_liquids_enabled").AsBool())return sites;double span=(family_id==2?7200:4096)*N(config,"feature_scale");var first=new Vector2I((int)Math.Floor(bounds.Position.X/span)-1,(int)Math.Floor(bounds.Position.Y/span)-1);var last=new Vector2I((int)Math.Ceiling(bounds.End.X/span),(int)Math.Ceiling(bounds.End.Y/span));
         for(int z=first.Y;z<=last.Y;z++)for(int x=first.X;x<=last.X;x++)
         {
             var cell=new Vector2I(x,z);var d=Descriptor(sampler,cell,span);var p=family_id==2?d["position"].AsVector2():HiveNode(sampler,cell);if(!bounds.HasPoint(p)||!Owns(p))continue;if(family_id==2&&N(d,"chance")>=N(config,"active_frequency"))continue;if(family_id==2&&Region(sampler,p)>2.65)continue;if(family_id==7&&(Region(sampler,p)<2.65||Region(sampler,p)>3.4))continue;
@@ -150,19 +155,36 @@ public partial class TerrainFeatureMeshes : RefCounted
     }
     public D build(GodotObject host,Vector2I coordinate)
     {
-        builder=host;double size=N(builder,"chunk_size");origin=new Vector3((float)(coordinate.X*size),0,(float)(coordinate.Y*size));var bounds=new Rect2(new Vector2(origin.X,origin.Z),Vector2.One*(float)size);var portals=portal_sites(bounds);var openings=new List<Vector4>();var owned=new A();
+        RootRanges.Clear();builder=host;double size=N(builder,"chunk_size");origin=new Vector3((float)(coordinate.X*size),0,(float)(coordinate.Y*size));var bounds=new Rect2(new Vector2(origin.X,origin.Z),Vector2.One*(float)size);var portals=portal_sites(bounds);var openings=new List<Vector4>();var owned=new A();
         foreach(var value in portals){var site=value.AsGodotDictionary();var p=site["position"].AsVector2();double half=N(site,"half");var q=p-new Vector2(origin.X,origin.Z);if(bounds.Intersects(new Rect2(p-Vector2.One*(float)half*1.2f,Vector2.One*(float)half*2.4f)))openings.Add(new Vector4(q.X,q.Y,(float)half,(float)N(site,"phase")));if(bounds.HasPoint(site["owner"].AsVector2())&&Owns(site["owner"].AsVector2()))owned.Add(site);}
-        reset();foreach(var value in owned)cavern(value.AsGodotDictionary());var output=new A{arrays()};var liquids=new A();
-        foreach(int family in new[]{2,7}){reset();foreach(var value in liquid_sites(bounds,family)){var site=value.AsGodotDictionary();if(pool(site["position"].AsVector2(),N(site,"radius"),family==2?new Color(1,.24f,.025f):new Color(.18f,.42f,.27f)))liquids.Add(new D{["family"]=family,["position"]=site["position"],["id"]=site["id"]});}output.Add(arrays());}
+        reset();foreach(var value in owned)
+        {
+            var site=value.AsGodotDictionary();int first=g.VertexCount;
+            cavern(site);RecordRoot(0,site["owner"].AsVector2(),first);
+        }
+        var output=new A{arrays()};var liquids=new A();
+        foreach(int family in new[]{2,7})
+        {
+            reset();foreach(var value in liquid_sites(bounds,family))
+            {
+                var site=value.AsGodotDictionary();var root=site["position"].AsVector2();int first=g.VertexCount;
+                if(pool(root,N(site,"radius"),family==2?new Color(1,.24f,.025f):new Color(.18f,.42f,.27f)))
+                    liquids.Add(new D{["family"]=family,["position"]=root,["id"]=site["id"]});
+                RecordRoot(family==2?1:2,root,first);
+            }
+            output.Add(arrays());
+        }
         reset();var falls=waterfalls(bounds);output.Add(arrays());if(!builder.Get("_extras_enabled").AsBool()&&falls.Count==0)return new();return new D{["surfaces"]=output,["openings"]=openings.ToArray(),["cavities"]=owned,["liquids"]=liquids,["waterfalls"]=falls};
     }
     public A waterfalls(Rect2 bounds)
     {
-        var records=tropical_waterfalls(bounds);var sampler=(builder is TerrainMeshBuilder native?native._extras:builder.Get("_extras").AsGodotArray())[1].AsGodotObject();if(sampler==null||!sampler.Get("settings").AsGodotObject().Get("waterfalls_enabled").AsBool())return records;double spacing=4000/Math.Max(N(builder.Get("settings").AsGodotObject(),"grass_river_frequency"),.01);
+        var records=tropical_waterfalls(bounds);var sampler=(builder is TerrainMeshBuilder native?native._native_height.NativeExtension(1):builder.Get("_extras").AsGodotArray()[1].AsGodotObject());if(sampler==null||!sampler.Get("settings").AsGodotObject().Get("waterfalls_enabled").AsBool())return records;double spacing=4000/Math.Max(N(builder.Get("settings").AsGodotObject(),"grass_river_frequency"),.01);
         for(int ix=(int)Math.Floor(bounds.Position.X/4096.0)-1;ix<(int)Math.Ceiling(bounds.End.X/4096.0)+1;ix++)for(int lane=(int)Math.Floor(bounds.Position.Y/spacing)-1;lane<(int)Math.Ceiling(bounds.End.Y/spacing)+1;lane++)
         {
             double x=ix*4096.0+Math.Sin(ix*1.7+Seed(sampler))*180,outlet=RiverCenter(x,lane,spacing),side=ExtRandom(sampler,ix,lane,921)>.5?1:-1;var p=new Vector2((float)x,(float)(outlet+side*500));if(!bounds.HasPoint(p)||!Owns(p))continue;Weigh(p);if(ExtraWeight(1)<.95||IslandMask(p)<.1)continue;if(Water(p)<20||Height(p)>Water(p)-.5)continue;
+            int first=g.VertexCount;
             for(int i=0;i<24;i++){double za=outlet+side*(470+i*2.5),zb=za+side*2.5,ha=Tributary(sampler,new Vector2((float)x,(float)za)).X+.12,hb=Tributary(sampler,new Vector2((float)x,(float)zb)).X+.12;g.quad(new Vector3((float)(x-10),(float)ha,(float)za),new Vector3((float)(x+10),(float)ha,(float)za),new Vector3((float)(x+10),(float)hb,(float)zb),new Vector3((float)(x-10),(float)hb,(float)zb),new Color(.65f,.78f,.81f));}
+            RecordRoot(3,p,first);
             records.Add(new D{["position"]=p,["outlet"]=new Vector2((float)x,(float)outlet),["drop_metres"]=34.0,["connected_to_carrier"]=true});
         }
         return records;
@@ -178,7 +200,8 @@ public partial class TerrainFeatureMeshes : RefCounted
             for(int i=0;i<33;i++){double t=Lerp(.5-extent,.5+extent,i/32.0);var p=CascadePoint(sampler,segment,lane,t);double bed=Height(p),level=LastWater;if(level<bed+.12||level<WaterLevel+4||level<previous-.001){valid=false;break;}points.Add(new Vector3(p.X,(float)(level+.12),p.Y));stations.Add(p);previous=level;}
             if(!valid||points.Count!=33)continue;double actual=(double)points[^1].Y-points[0].Y;if(actual<Math.Max(6,drop*Math.Max(N(builder.Get("settings").AsGodotObject(),"height_multiplier"),.01)*.35))continue;var sections=new List<Vector3[]>();
             for(int i=0;i<points.Count;i++){var tangent=(stations[Math.Min(i+1,32)]-stations[Math.Max(i-1,0)]).Normalized();var side=new Vector2(-tangent.Y,tangent.X)*(float)(3+r*2);var section=new List<Vector3>();foreach(var p in new[]{stations[i]-side,stations[i]+side}){double bed=Height(p),level=LastWater;if(level<bed+.05){valid=false;break;}section.Add(new Vector3(p.X,(float)(level+.12),p.Y));}if(!valid)break;sections.Add(section.ToArray());}
-            if(!valid)continue;for(int i=0;i<32;i++)g.quad(sections[i][0],sections[i][1],sections[i+1][1],sections[i+1][0],color);
+            if(!valid)continue;int first=g.VertexCount;for(int i=0;i<32;i++)g.quad(sections[i][0],sections[i][1],sections[i+1][1],sections[i+1][0],color);
+            RecordRoot(3,center,first);
             records.Add(new D{["id"]="tropical:"+segment+":"+lane,["position"]=center,["segment"]=segment,["lane"]=lane,["drop_metres"]=actual,["connected_to_carrier"]=true,["kind"]="rocky_tributary_cascade",["canonical_water_profile"]=points,["pool_t"]=.4,["renderer"]="existing terrain_features kind 3; no water collision"});
         }
         return records;

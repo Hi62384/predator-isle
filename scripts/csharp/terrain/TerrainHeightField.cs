@@ -36,6 +36,7 @@ public partial class TerrainHeightField : RefCounted
     private BadlandsSampler? _badlands;
     private BiomeExtensionSampler?[] _extras = new BiomeExtensionSampler?[8];
     private bool _extrasEnabled;
+    internal BiomeExtensionSampler? NativeExtension(int family)=>_extras[family];
     private double _coastLimit;
     public Vector4 last_weights { get; private set; }
     public Vector2 last_surface { get; private set; }
@@ -437,6 +438,16 @@ public partial class TerrainHeightField : RefCounted
         if(normalHeights.TryGetValue((x,z),out double saved))return saved;
         if(Exact(x,z)&&height_grid_cache.TryGetValue(new Vector2I((int)x,(int)z),out var payload))return payload.AsGodotArray()[0].AsDouble();
         double h=height(x,z,false);RememberNormal(x,z,h);return h;
+    }
+    // Keep reusable perimeter samples without filling the FIFO with one-use
+    // interior samples from a dense authoritative collision lattice.
+    internal double CollisionLatticeHeight(double x,double z,bool reusable)
+    {
+        if(reusable)return normal_height(x,z);
+        query_changed=false;
+        if(normalHeights.TryGetValue((x,z),out double saved))return saved;
+        if(Exact(x,z)&&height_grid_cache.TryGetValue(new Vector2I((int)x,(int)z),out var payload))return payload.AsGodotArray()[0].AsDouble();
+        return height(x,z,false);
     }
     private void RememberNormal(double x,double z,double height)
     {

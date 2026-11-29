@@ -24,12 +24,14 @@ public partial class TerrainThroughputCheck:Node
         var world=GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
         terrain=world.GetNode<ChunkTerrain>("Terrain");
         terrain.ring_settings=(TerrainRingSettings)terrain.ring_settings.Duplicate();
-        terrain.ring_settings.outer_rings=3;
+        // Compare the actual saved view distance on both revisions rather than
+        // equating an old 864 m outer tile with the new 4 km horizon.
+        // The baseline fixture is copied verbatim into the earlier source tree.
         terrain.ring_settings.maximum_workers=4;
         terrain.worker_count=4;
         AddChild(world);
         camera=world.GetNode<Node3D>("FreeCamera");origin=camera.GlobalPosition;
-        GD.Print("Throughput fixture: "+label+", 3 outer rings, 4 configured workers, actual configured world and cave resources");
+        GD.Print("Throughput fixture: "+label+", configured render distance, 4 workers, actual configured world and cave resources");
     }
     public override void _Process(double delta)
     {
@@ -75,7 +77,7 @@ public partial class TerrainThroughputCheck:Node
         var streaming=streamingTimes.OrderBy(v=>v).ToArray();
         var result=new D
         {
-            ["label"]=label,["first_visible_ms"]=(long)(first-start),["terrain_complete_ms"]=(long)(terrainReady-start),
+            ["label"]=label,["render_width_metres"]=terrain.RequestedRingPlan?.Bounds.Size.X??0,["requested_tiles"]=profile.GetValueOrDefault("requested"),["first_visible_ms"]=(long)(first-start),["terrain_complete_ms"]=(long)(terrainReady-start),
             ["cave_discovery_ms"]=(long)(cavesReady-start),["initial_complete_ms"]=(long)(Math.Max(terrainReady,cavesReady)-start),
             ["settle_after_flight_ms"]=(long)(now-settledAt),["peak_workers"]=peakWorkers,["peak_jobs"]=peakJobs,
             ["coverage_samples"]=coverageSamples,["holes"]=holes,["distance_metres"]=distance,
@@ -83,6 +85,12 @@ public partial class TerrainThroughputCheck:Node
             ["streaming_p95_ms"]=streaming[(int)Math.Ceiling(streaming.Length*.95)-1],
             ["streaming_p99_ms"]=streaming[(int)Math.Ceiling(streaming.Length*.99)-1],
             ["canonical_evaluations"]=profile.GetValueOrDefault("canonical_evaluations"),
+            ["worker_stage_ms"]=profile.GetValueOrDefault("profile").AsGodotDictionary().GetValueOrDefault("worker_stage_ms"),
+            ["managed_worker_allocated_bytes"]=profile.GetValueOrDefault("profile").AsGodotDictionary().GetValueOrDefault("managed_worker_allocated_bytes"),
+            ["ground_cell_cache_hits"]=profile.GetValueOrDefault("ground_cell_cache_hits"),
+            ["cache_bytes"]=profile.GetValueOrDefault("cache_bytes"),
+            ["grid_page_bytes_uploaded"]=profile.GetValueOrDefault("grid_page_bytes_uploaded"),
+            ["mean_frame_ms"]=frameTimes.Average(),
             ["compiled_cache_hits"]=profile.GetValueOrDefault("cave_compiled_cache_hits"),
             ["compiled_field_builds"]=profile.GetValueOrDefault("cave_compiled_field_builds")
         };

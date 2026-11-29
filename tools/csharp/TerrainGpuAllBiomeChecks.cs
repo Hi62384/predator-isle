@@ -103,7 +103,7 @@ internal static class TerrainGpuAllBiomeChecks
                         "GPU "+biome+" palette-only atlas includes unused family strips");
                 var surface=product.AuthoritativeGround[(int)Mesh.ArrayType.Vertex].AsVector3Array();
                 require(surface.Length==count,"GPU "+biome+" mode changed authoritative near-collision grid");
-                var shared=templates.Template(product.Topology);
+                var shared=templates.Template(product.Topology,product.Patch.Size);
                 first??=shared;
                 require(ReferenceEquals(first,shared),"GPU "+biome+" mesh failed to share grid topology");
 
@@ -177,6 +177,21 @@ internal static class TerrainGpuAllBiomeChecks
                             unchecked((int)0x80000000),
                         "GPU renderer incorrectly removed or rounded an IEEE-754 signed-zero bank");
                 }
+                // A real canonical worker must reuse its immutable surface and
+                // biome roots while the five-cell ownership mask changes.
+                var coarse=new TerrainRingLayout.Patch(new Vector3I(-1,2,1),80,TerrainRingLayout.Mask.None);
+                var unmasked=geometry.Build(builder,coarse,16);
+                long evaluations=builder._native_height.CanonicalEvaluations;
+                var masked=geometry.Build(builder,coarse with{Hole=new TerrainRingLayout.Mask(0,0,2,5)},16,sameTile:unmasked);
+                require(ReferenceEquals(unmasked.Products,masked.Products)&&ReferenceEquals(unmasked.Sidecars,masked.Sidecars),
+                    "Coverage update rebuilt immutable terrain or root products: "+biome);
+                require(masked.Topology.Indices.Length<unmasked.Topology.Indices.Length,"Coverage update did not remove triangles: "+biome);
+                var restored=geometry.Build(builder,coarse,16,sameTile:masked);
+                require(ReferenceEquals(unmasked.Products,restored.Products)&&ReferenceEquals(unmasked.Sidecars,restored.Sidecars)&&
+                    GD.VarToBytes(unmasked.AuthoritativeGround).AsSpan().SequenceEqual(GD.VarToBytes(restored.AuthoritativeGround)),
+                    "Uncovering a tile changed its canonical collision or terrain products: "+biome);
+                require(builder._native_height.CanonicalEvaluations==evaluations,
+                    "Coverage-only changes resampled canonical terrain: "+biome);
                 completed++;
                 perBiome.Add(new D
                 {
@@ -194,7 +209,7 @@ internal static class TerrainGpuAllBiomeChecks
                         product.ExtensionRows*product.ExtensionRows*
                             (10+(product.BadlandsSlot>=0?1:0))*4
                 });
-                require(ReferenceEquals(templates.Template(product.Topology),shared),
+                require(ReferenceEquals(templates.Template(product.Topology,product.Patch.Size),shared),
                     "GPU "+biome+" shared topology changed between repeated requests");
             }
             require(completed==(onlyBiome is null?Names.Length:1),

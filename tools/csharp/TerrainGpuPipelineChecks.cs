@@ -187,7 +187,7 @@ internal static class TerrainGpuPipelineChecks
         var grids = new TerrainGpuGrids();
         try
         {
-            require(ReferenceEquals(grids.Template(generated.Topology), grids.Template(reference.Topology)), "Generated chunks did not share topology meshes");
+            require(ReferenceEquals(grids.Template(generated.Topology,generated.Patch.Size), grids.Template(reference.Topology,reference.Patch.Size)), "Generated chunks did not share topology meshes");
         }
         finally { grids.Clear(); }
 

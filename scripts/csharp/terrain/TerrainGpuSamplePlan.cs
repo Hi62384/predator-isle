@@ -8,7 +8,7 @@ namespace PredatorIsle.Terrain;
 /// <summary>
 /// Enumerates the actual canonical queries used by a ring, including filter/normal
 /// support and the independent one-metre physics grid. This is a sparse union, not
-/// a large rectangular texture with unused samples between the ternary knots.
+/// a large rectangular texture with unused samples between the five-to-one knots.
 /// </summary>
 internal static class TerrainGpuSamplePlan
 {
@@ -63,13 +63,19 @@ internal static class TerrainGpuSamplePlan
             {
                 double lx=patch.Size*axis[x]/grid.Denominator,lz=patch.Size*axis[z]/grid.Denominator;
                 AddFiltered(patch.OriginX+lx,patch.OriginZ+lz);
-                // Normals use the stored float local vertex position in the existing builder.
-                double wx=patch.OriginX+(float)lx,wz=patch.OriginZ+(float)lz;
-                AddFiltered(wx-derivative,wz);AddFiltered(wx+derivative,wz);
-                AddFiltered(wx,wz-derivative);AddFiltered(wx,wz+derivative);
+                // Only near normals query the canonical field. Distant normals
+                // are reconstructed from the generated, nonuniform lattice.
+                if(patch.Key.Z<=1)
+                {
+                    double wx=patch.OriginX+(float)lx,wz=patch.OriginZ+(float)lz;
+                    AddFiltered(wx-derivative,wz);AddFiltered(wx+derivative,wz);
+                    AddFiltered(wx,wz-derivative);AddFiltered(wx,wz+derivative);
+                }
             }
         }
-        if(patch.Key.Z<=1)
+        // Local second-ring collision uses its own CPU-canonical cell cache.
+        // GPU preparation must not enumerate or transfer those samples again.
+        if(patch.Key.Z<=1&&!patch.LocalGround)
         {
             var ground=topology.Get(checked((int)Math.Ceiling(patch.Size)),patch.Key.Z>0,patch.Hole);
             var groundAxis=ground.Axis.Span;
