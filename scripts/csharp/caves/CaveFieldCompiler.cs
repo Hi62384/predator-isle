@@ -220,16 +220,37 @@ internal static class CaveFieldCompiler
                 }
                 if (!f.append_feature(points[i], points[i + 1], section, Flag(edge, "entrance") ? 1 : 0, Int(edge, "cross_section_style"))) return Failed();
                 int feature = f.Begins.Count - 1;
+                int sideFeature = -1;
+                if(procedural && !Flag(edge,"entrance") && edge.ContainsKey("admission_half_width"))
+                {
+                    var direction=points[i+1]-points[i];
+                    var lateral=new Vector3(-direction.Z,0,direction.X).Normalized();
+                    var midpoint=(points[i]+points[i+1])*.5f;
+                    double strength=CaveGeology.Sample(midpoint,(long)(phase*1000000)+311,76)*2-1;
+                    float space=Math.Max(0,(float)Num(edge,"admission_half_width")-size.X);
+                    var offset=lateral*(float)(space*strength);
+                    if(offset.LengthSquared()>.01f)
+                    {
+                        if(!f.append_feature(points[i]+offset,points[i+1]+offset,size,0,Int(edge,"cross_section_style")))return Failed();
+                        sideFeature=f.Begins.Count-1;
+                    }
+                }
                 if (f.continuous_route_floors)
                 {
                     if (i > 0) f.EndpointGrades[feature * 2] = ((double)points[i].Y - points[i - 1].Y) / Math.Max(new Vector2(points[i].X - points[i - 1].X, points[i].Z - points[i - 1].Z).Length(), .000001);
                     if (i + 2 < points.Length) f.EndpointGrades[feature * 2 + 1] = ((double)points[i + 2].Y - points[i + 1].Y) / Math.Max(new Vector2(points[i + 2].X - points[i + 1].X, points[i + 2].Z - points[i + 1].Z).Length(), .000001);
+                    if(sideFeature>=0)
+                    {
+                        f.EndpointGrades[sideFeature*2]=f.EndpointGrades[feature*2];
+                        f.EndpointGrades[sideFeature*2+1]=f.EndpointGrades[feature*2+1];
+                    }
                 }
                 if (f.BiomeFields.Count == 0)station+=points[i].DistanceTo(points[i+1]);
                 else
                 {
                     double end = station + points[i].DistanceTo(points[i + 1]); string parent = Text(edge, "biome_parent");
                     f.bind_feature_biomes(feature, parent.Length == 0 ? Text(edge, "from") : parent, parent.Length == 0 ? Text(edge, "to") : parent, station, end, parent.Length == 0 ? length : 0); station = end;
+                    if(sideFeature>=0)f.bind_feature_biomes(sideFeature, parent.Length == 0 ? Text(edge, "from") : parent, parent.Length == 0 ? Text(edge, "to") : parent, end-points[i].DistanceTo(points[i+1]), end, parent.Length == 0 ? length : 0);
                 }
             }
         }
