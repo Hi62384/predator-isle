@@ -120,8 +120,13 @@ internal static class TerrainGpuMaterialSceneChecks
                             foreach(int debug in new[]{3,4,8})
                             {
                                 material.SetShaderParameter("debug_view",debug);
-                                for(int frame=0;frame<5;frame++)
+                                // Warm the first full pipeline, then wait for
+                                // a completed render instead of five identical
+                                // software-rasterized frames per sample.
+                                int frames=owner==0&&scenario==0&&debug==3?5:2;
+                                for(int frame=0;frame<frames;frame++)
                                     await host.ToSignal(host.GetTree(),SceneTree.SignalName.ProcessFrame);
+                                await host.ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
                                 using var image=viewport.GetTexture().GetImage();
                                 require(image is not null&&!image.IsEmpty(),"Production material shader returned no image for "+Owners[owner]);
                                 if(image!.GetFormat()!=Image.Format.Rgba8)image.Convert(Image.Format.Rgba8);

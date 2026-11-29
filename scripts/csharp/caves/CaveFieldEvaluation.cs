@@ -152,7 +152,9 @@ internal static class CaveFieldEvaluation
 
     internal static double Evaluate(CaveField f, Vector3 point, ReadOnlySpan<int> features)
     {
-        double closed = Far, opening = Far, floorOffset = 0, retainedRock = -Far;
+        // Only an actual vault contributes a retained-rock constraint. A finite
+        // sentinel flattened all ordinary deep chamber samples and normals.
+        double closed = Far, opening = Far, floorOffset = 0, retainedRock = double.NegativeInfinity;
         if (f.floor_relief.Count > 0)
             foreach (int feature in features)
                 if (f.Kinds[feature] == 2 && Math.Abs((double)point.Y - f.Begins[feature].Y) <= 5)

@@ -13,6 +13,12 @@ internal static class CaveFieldChecks
     internal static void Run(Action<bool, string> require)
     {
         CheckGraphBlending(require);
+        using(var chamber=new CaveField { height=Callable.From<double,double,double>((x,z)=>200) })
+        {
+            require(chamber.append_feature(new Vector3(32,20,32),new Vector3(32,20,32),new Vector2(22,34),2,0),"Deep chamber fixture rejected");
+            var center=new Vector3(32,33.6f,32);
+            require(chamber.sample(center)<-10,"A non-vault chamber was incorrectly clamped by a retained-rock constraint");
+        }
         var original = GD.Load<GDScript>("res://scripts/caves/field.gd");
         double maximumScalarError = 0; int scalarRoundingDifferences = 0;
         bool Equal(Variant a, Variant b) => GD.VarToBytes(a).SequenceEqual(GD.VarToBytes(b));

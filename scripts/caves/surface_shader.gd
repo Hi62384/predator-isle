@@ -54,13 +54,15 @@ static func code(original:String,parent_space:bool=false,entry_transition:bool=f
 		if final<0:return ""
 		var blend:String='''
  if(debug_view==0 && ground_debug==0 && cliff_normal_debug==0){
-  float entry_amount=smoothstep(1.0,10.0,cave_entry_depth);
+  vec3 entry_position=forest_local_position+mod(forest_origin,vec3(3840.0));
+  vec3 entry_dx=dFdx(entry_position),entry_dy=dFdy(entry_position);
+  float wall_amount=(1.0-smoothstep(.25,.76,n.y))*smoothstep(.15,2.3,cave_entry_depth);
+  float entry_amount=max(smoothstep(.5,8.0,cave_entry_depth),.94*wall_amount);
   if(entry_amount>.0001){
    vec3 entry_base,entry_mapped;float entry_rough;
-   vec3 entry_position=forest_local_position+mod(forest_origin,vec3(3840.0));
-   shade_cave_entry(entry_position,n,dFdx(entry_position),dFdy(entry_position),entry_base,entry_rough,entry_mapped);
+   shade_cave_entry(entry_position,n,entry_dx,entry_dy,entry_base,entry_rough,entry_mapped);
    vec3 entry_previous=normalize((INV_VIEW_MATRIX*vec4(NORMAL,0)).xyz);
-   ALBEDO=mix(ALBEDO,entry_base,entry_amount);ROUGHNESS=mix(ROUGHNESS,entry_rough,entry_amount);SPECULAR=mix(SPECULAR,.2,entry_amount);EMISSION*=1.0-entry_amount;
+   ALBEDO=mix(ALBEDO,entry_base,entry_amount);ROUGHNESS=mix(ROUGHNESS,entry_rough,entry_amount);SPECULAR=mix(SPECULAR,.2,entry_amount);EMISSION=mix(EMISSION,cave_fill_light(entry_base,entry_mapped),entry_amount);
    AO=mix(AO,.08,entry_amount);AO_LIGHT_AFFECT=0.0;
    NORMAL=normalize((VIEW_MATRIX*vec4(normalize(mix(entry_previous,entry_mapped,entry_amount)),0)).xyz);
   }
@@ -69,7 +71,7 @@ static func code(original:String,parent_space:bool=false,entry_transition:bool=f
 		if hive_entry:blend='''
  if(debug_view==0 && ground_debug==0 && cliff_normal_debug==0){
   float entry_amount=smoothstep(1.0,10.0,cave_entry_depth);
-  AO=mix(AO,.08,entry_amount);AO_LIGHT_AFFECT=0.0;EMISSION*=1.0-entry_amount;
+  AO=mix(AO,.08,entry_amount);AO_LIGHT_AFFECT=0.0;EMISSION=mix(EMISSION,ALBEDO*(.72+.16*clamp(n.y,-1.0,1.0)),entry_amount);
  }
 '''
 		result=result.substr(0,final)+blend+result.substr(final)

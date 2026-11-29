@@ -34,15 +34,17 @@ permissions:
 
 jobs:
   vulkan:
-    name: ${{ matrix.method }} (Mesa Vulkan)
+    name: ${{ matrix.method }} (Mesa Vulkan) / ${{ matrix.suite }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 28
+    timeout-minutes: 18
     strategy:
       fail-fast: false
-      # Software Vulkan reserves several GiB. Avoid concurrent OOM on hosted VMs.
-      max-parallel: 1
+      # Each hosted matrix job has its own VM. Keep one engine process at a
+      # time per VM, while checking independent renderer suites concurrently.
+      max-parallel: 4
       matrix:
         method: [forward_plus, mobile]
+        suite: [terrain, cave-ordinary, cave-mixed]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -86,7 +88,7 @@ jobs:
         run: |
           xvfb-run -a vulkaninfo --summary | head -n 100
       - name: Validate all-biome materials, cave shaders, and GPU collision
-        timeout-minutes: 24
+        timeout-minutes: 15
         env:
           PREDATOR_ISLE_TEST_RENDER_METHOD: ${{ matrix.method }}
           PREDATOR_ISLE_TEST_DUMMY_AUDIO: '1'
@@ -102,26 +104,24 @@ jobs:
           [threading]
           worker_pool/max_threads=2
           CFG
-          if [ "$PREDATOR_ISLE_TEST_RENDER_METHOD" = "mobile" ]; then
-            # The 3,504-point sampler fixture exceeded the software Mobile
-            # driver's 120-second first-compile timeout. The focused actual
-            # GPU heightmap, CPU-reference and Jolt test passed in that run.
-            echo "::notice::Software Mobile: run focused GPU collision and explicit vertex-fallback checks; comprehensive 3,504-point sampler remains unverified."
-            xvfb-run -a dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- \
-              gpu-vertex gpu-extension gpu-materials gpu-caves gpu-terrain \
-              gpu-cave-scene-0 gpu-cave-scene-1 gpu-cave-scene-2 gpu-cave-scene-3 \
-              gpu-cave-scene-4 gpu-cave-scene-5 gpu-cave-scene-6 gpu-cave-scene-7
-          else
-            xvfb-run -a dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- \
-              gpu-sampler gpu-vertex gpu-extension gpu-materials gpu-caves gpu-terrain \
-              gpu-cave-scene-0 gpu-cave-scene-1 gpu-cave-scene-2 gpu-cave-scene-3 \
-              gpu-cave-scene-4 gpu-cave-scene-5 gpu-cave-scene-6 gpu-cave-scene-7
-          fi
+          case "${{ matrix.suite }}" in
+            terrain)
+              if [ "$PREDATOR_ISLE_TEST_RENDER_METHOD" = "mobile" ]; then
+                echo "::notice::Software Mobile: focused GPU collision and explicit vertex-fallback checks; comprehensive 3,504-point sampler remains unverified."
+                modes=(gpu-vertex gpu-extension gpu-materials gpu-caves gpu-terrain)
+              else
+                modes=(gpu-sampler gpu-vertex gpu-extension gpu-materials gpu-caves gpu-terrain)
+              fi
+              ;;
+            cave-ordinary) modes=(gpu-cave-scene-0 gpu-cave-scene-1 gpu-cave-scene-2 gpu-cave-scene-3) ;;
+            cave-mixed) modes=(gpu-cave-scene-4 gpu-cave-scene-5 gpu-cave-scene-6 gpu-cave-scene-7) ;;
+          esac
+          xvfb-run -a dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- "${modes[@]}"
       - name: Upload semantic and renderer logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: terrain-vulkan-${{ matrix.method }}
+          name: terrain-vulkan-${{ matrix.method }}-${{ matrix.suite }}
           if-no-files-found: ignore
           retention-days: 7
           path: |
