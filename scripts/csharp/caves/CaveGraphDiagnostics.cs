@@ -64,7 +64,15 @@ internal static class CaveGraphDiagnostics
             {
                 var s=sh.AsGodotDictionary();shafts++;chimneys.Add(new D{["parent"]=s["parent"],["start"]=Vec(s["start"].AsVector3()),["end"]=Vec(s["end"].AsVector3()),["radius"]=s["radius"]});
             }
+            var volumes=new A();
+            foreach(var entry in Items(r,"geological_volumes"))
+            {
+                var v=entry.AsGodotDictionary();
+                volumes.Add(new D{["parent"]=v["parent"],["a"]=Vec(v["a"].AsVector3()),["b"]=Vec(v["b"].AsVector3()),
+                    ["radius_m"]=v["radius"],["height_m"]=v["height"],["kind"]=v["kind"]});
+            }
             report.Add(new D{["cell"]=Cell(r["id"].AsVector2I()),["valid"]=valid,["reason"]=reason,["nodes"]=nodes,["edges"]=edges,
+                ["geological_volumes"]=volumes,
                 ["shafts"]=chimneys,["rejected_candidates"]=Number(r,"rejected_growth_candidates"),["target_floor_y"]=Number(r,"target_floor_y")});
         }
         foreach(var e in connections)Edge(e.AsGodotDictionary(),allEdges,true);

@@ -165,7 +165,12 @@ public partial class CaveNetwork : RefCounted
         }
         if(region_decorator.Target is CaveHiveNetwork decoration&&region_decorator.Method==nameof(CaveHiveNetwork.decorate))result=decoration.decorate(result,_active_context);else if(Valid(region_decorator))result=region_decorator.Call(result,_active_context).AsGodotDictionary();
         if (chamber_variety && !result.ContainsKey("pockets")) { result["pockets"] = Profiles.make(result, height, seed_id, max_depth, minimum_roof); result["pocket_passages"] = Profiles.passages(result, result["pockets"].AsGodotArray()); }
-        if(seepage_density>0)result["pools"]=Basins.make(result,seed_id,seepage_density);if(region_finalizer.Target is CaveBiomeRegions finalizer&&region_finalizer.Method==nameof(CaveBiomeRegions.decorate))result=finalizer.decorate(result);else if(Valid(region_finalizer))result=region_finalizer.Call(result).AsGodotDictionary();return result;
+        if(seepage_density>0)result["pools"]=Basins.make(result,seed_id,seepage_density);if(region_finalizer.Target is CaveBiomeRegions finalizer&&region_finalizer.Method==nameof(CaveBiomeRegions.decorate))result=finalizer.decorate(result);else if(Valid(region_finalizer))result=region_finalizer.Call(result).AsGodotDictionary();
+        // Grow optional connected cavern complexes after all biome decorators,
+        // so their actual lake, room and route envelopes are protected.
+        if(max_depth<0&&chamber_variety&&geological_morphology&&Get(result,"valid",false).AsBool())
+            result["geological_volumes"]=GrowCavernComplexes(cell,result);
+        return result;
     }
     public D region(Vector2I cell)
     {
@@ -204,6 +209,15 @@ public partial class CaveNetwork : RefCounted
             protectedEdges.AddRange(Items(data, "pocket_passages")); protectedEdges.AddRange(Profiles.protected_edges(Items(data, "pockets"))); var beds = new A();
             foreach (var value in Items(data, "pools")) { var pool = value.AsGodotDictionary(); var guard = pool["bed"].AsGodotDictionary().Duplicate(); guard["chamber_radius"] = pool["radius"]; beds.Add(guard); beds.AddRange(Items(pool, "bank_lobes")); protectedEdges.AddRange(Items(pool, "stream_edges")); }
             protectedEdges.AddRange(Profiles.protected_edges(beds));
+            // The walking route may join a cavern at its existing floor, but
+            // must not split an elevated gallery or undermine another floor.
+            foreach(var item in Items(data,"geological_volumes"))
+            {
+                var v=item.AsGodotDictionary();var start=v["a"].AsVector3();var end=v["b"].AsVector3();
+                double radius=Number(v,"radius"),height=Number(v,"height");
+                if(Get(v,"kind",0).AsInt32()==4){start.Y-=(float)height;end.Y-=(float)height;height*=2;}
+                protectedEdges.Add(new D{["from"]=v["parent"],["to"]=v["parent"],["points"]=new[]{start,end},["half_width"]=radius,["headroom"]=height});
+            }
         }
         double reserve = Get(a, "cave_family", -1).AsInt32() == 7 || Get(b, "cave_family", -1).AsInt32() == 7 ? 2 : 0;
         // The canonical owner chooses a shared depth and a bounded set of

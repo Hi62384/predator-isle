@@ -1,0 +1,143 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using A=Godot.Collections.Array;
+using D=Godot.Collections.Dictionary;
+
+namespace PredatorIsle.Caves;
+
+public partial class CaveNetwork
+{
+    // World-space erosion growth is optional geometry above an already
+    // connected walking graph. No required traversal route is replaced.
+    private readonly record struct ErosionBounds(Vector3 Low,Vector3 High,string Owner,bool Route,float Floor);
+    private A GrowCavernComplexes(Vector2I cell,D region)
+    {
+        var result=new A();
+        var rooms=Items(region,"nodes").Where(v=>Get(v.AsGodotDictionary(),"level",-1).AsInt32()>=0)
+            .Select(v=>v.AsGodotDictionary()).ToArray();
+        var edges=Items(region,"edges").Concat(Items(region,"pocket_passages")).Concat(Items(region,"fracture_passages"))
+            .Select(v=>v.AsGodotDictionary()).ToArray();
+        var obstacles=new List<ErosionBounds>();
+        void AddRoom(D node)
+        {
+            var p=node["point"].AsVector3();float r=(float)Number(node,"chamber_radius")+3;
+            float h=(float)Number(node,"chamber_height")+3;
+            obstacles.Add(new ErosionBounds(p-new Vector3(r,2,r),p+new Vector3(r,h,r),node["id"].AsString(),false,p.Y));
+        }
+        foreach(var node in rooms)AddRoom(node);
+        foreach(var item in Items(region,"pockets"))AddRoom(item.AsGodotDictionary());
+        foreach(var item in Items(region,"pools"))
+        {
+            var pool=item.AsGodotDictionary();var p=pool["center"].AsVector3();float r=(float)Number(pool,"radius")+8;
+            obstacles.Add(new ErosionBounds(p-new Vector3(r,10,r),p+new Vector3(r,18,r),"pool",false,p.Y));
+        }
+        foreach(var edge in edges)
+        {
+            var points=edge["points"].AsVector3Array();
+            float width=(float)Number(edge,"admission_half_width",Number(edge,"half_width"))+3;
+            float height=(float)Number(edge,"admission_headroom",Number(edge,"headroom"))+3;
+            for(int i=1;i<points.Length;i++)
+            {
+                var p=points[i-1];var q=points[i];
+                obstacles.Add(new ErosionBounds(p.Min(q)-new Vector3(width,2,width),
+                    p.Max(q)+new Vector3(width,height,width),"",true,Math.Max(p.Y,q.Y)));
+            }
+        }
+        foreach(var raw in Items(region,"geological_shafts"))
+        {
+            var sh=raw.AsGodotDictionary();var a=sh["start"].AsVector3();var b=sh["end"].AsVector3();float r=(float)Number(sh,"radius")+3;
+            obstacles.Add(new ErosionBounds(a.Min(b)-Vector3.One*r,a.Max(b)+Vector3.One*r,sh["parent"].AsString(),false,a.Y-r));
+        }
+        var low=(Vector2)cell*(float)REGION_METRES+Vector2.One*80;
+        var high=(Vector2)(cell+Vector2I.One)*(float)REGION_METRES-Vector2.One*80;
+        var eligible=rooms.Where(n=>Number(n,"local_depth_m")>300&&Number(n,"chamber_radius")>=16)
+            .OrderByDescending(n=>Number(n,"local_depth_m")*.0003+
+                CaveGeology.Sample(n["point"].AsVector3(),seed_id+921,170)).Take(10).ToArray();
+        int complexes=0;
+        for(int roomIndex=0;roomIndex<eligible.Length&&complexes<2;roomIndex++)
+        {
+            var room=eligible[roomIndex];var origin=room["point"].AsVector3();string id=room["id"].AsString();
+            long salt=(long)(Number(room,"geological_seed")*2147483000);
+            int draw=0;
+            double Next()=>CaveGeology.Hash(cell.X*1536L+cell.Y, salt,++draw,seed_id);
+            var frontier=new List<Vector3>{origin};
+            int additions=0;
+            int limit=6+(int)(Next()*9);
+            bool Fits(Vector3 a,Vector3 b,float width,float height,int kind)
+            {
+                // Match compiler AABB bounds before admission. Keep a finite
+                // local primitive budget instead of risking rejection of an
+                // entire regional field from one enormous optional volume.
+                var bl=a.Min(b)-new Vector3(width+4,kind==4?height+4:4,width+4);
+                var bh=a.Max(b)+new Vector3(width+4,height+4,width+4);
+                int nx=Mathf.FloorToInt(bh.X/16)-Mathf.FloorToInt(bl.X/16)+1;
+                int ny=Mathf.FloorToInt(bh.Y/16)-Mathf.FloorToInt(bl.Y/16)+1;
+                int nz=Mathf.FloorToInt(bh.Z/16)-Mathf.FloorToInt(bl.Z/16)+1;
+                if((long)nx*ny*nz>256)return false;
+                var lo=a.Min(b)-new Vector3(width,kind==4?height:0,width);
+                var hi=a.Max(b)+new Vector3(width,height,width);
+                if(lo.Y<origin.Y-.01f||lo.X<low.X||hi.X>high.X||lo.Z<low.Y||hi.Z>high.Y)return false;
+                foreach(var obstacle in obstacles)
+                {
+                    if(obstacle.Owner==id&&!obstacle.Route)continue;
+                    if(lo.X>obstacle.High.X||hi.X<obstacle.Low.X||lo.Y>obstacle.High.Y||hi.Y<obstacle.Low.Y||lo.Z>obstacle.High.Z||hi.Z<obstacle.Low.Z)continue;
+                    // Joining an existing level floor or hollowing its roof
+                    // is safe; cutting under an unrelated walking floor is not.
+                    if(obstacle.Route&&lo.Y>=obstacle.Floor-.1f)continue;
+                    return false;
+                }
+                // Conservative footprint samples in both height frames.
+                // The scalar field independently clips any remaining roof
+                // or world-floor violation at extraction precision.
+                for(int z=0;z<=2;z++)for(int x=0;x<=2;x++)
+                {
+                    double h=Height(Lerp(lo.X,hi.X,x*.5),Lerp(lo.Z,hi.Z,z*.5));
+                    if(!double.IsFinite(h)||lo.Y<CaveDepthLimit.LowerFloor(h,max_depth,4)||hi.Y>h-minimum_roof-3)return false;
+                }
+                return true;
+            }
+            bool Add(Vector3 a,Vector3 b,float width,float height,int kind)
+            {
+                if(!Fits(a,b,width,height,kind))return false;
+                result.Add(new D{["parent"]=id,["a"]=a,["b"]=b,["radius"]=width,["height"]=height,["kind"]=kind});
+                var lo=a.Min(b)-new Vector3(width,kind==4?height:0,width);
+                var hi=a.Max(b)+new Vector3(width,height,width);
+                obstacles.Add(new ErosionBounds(lo,hi,id,false,lo.Y));
+                return true;
+            }
+            // The frontier walks through a coherent erosion field. It can
+            // split, reconnect, wrap around a resistant rock mass, or grow
+            // outward as a broad chamber. No fixed angular station pattern.
+            for(int attempt=0;attempt<limit*5&&additions<limit;attempt++)
+            {
+                var a=frontier[Math.Min(frontier.Count-1,(int)(Math.Pow(Next(),.62)*frontier.Count))];
+                double angle=Next()*Math.Tau;
+                double fracture=CaveGeology.Sample(a,seed_id+117,80);
+                if(Next()<.56)angle=(fracture+(Next()-.5)*.46)*Math.Tau+(Next()<.5?0:Math.PI);
+                float span=(float)(18+Next()*14),width=(float)(8+Next()*11);
+                var b=a+new Vector3((float)Math.Cos(angle)*span,0,(float)Math.Sin(angle)*span);
+                if(Xz(b-origin).Length()>100||frontier.Any(p=>Xz(p-b).Length()<12))continue;
+                double resistance=CaveGeology.Sample(b,seed_id+17,31);
+                if(resistance>.76&&additions>1)continue;
+                float height=(float)(13+Next()*18+12*(1-resistance));
+                if(!Add(a,b,width,height,0))continue;
+                frontier.Add(b);additions++;
+                // A second 3-D growth direction can form raised shelves,
+                // chasms and tall irregular ceilings while retaining rock
+                // between independently eroded lobes.
+                if(Next()<.7)
+                {
+                    float vertical=(float)(6+Next()*8);
+                    var start=a.Lerp(b,.55f)+Vector3.Up*(height*.42f+vertical*.25f);
+                    var end=b+new Vector3((float)Math.Cos(angle+.8)*10,(float)(9+Next()*22),(float)Math.Sin(angle+.8)*10);
+                    end.Y+=start.Y-b.Y;
+                    Add(start,end,Math.Min(13,width*.77f),vertical,4);
+                }
+            }
+            if(additions>0)complexes++;
+        }
+        return result;
+    }
+}

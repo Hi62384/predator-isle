@@ -17,7 +17,8 @@ internal static class CaveGenerationQualityChecks
     internal static void Run(Action<bool,string> require,bool extended)
     {
         int requested=extended?256:32,valid=0,deep=0,mountainMouths=0,shaftCount=0;
-        int rejected=0,edgesTotal=0,roomsTotal=0,connections=0;
+        int rejected=0,edgesTotal=0,roomsTotal=0,connections=0,erosionVolumes=0,complexRegions=0;
+        double maxComplexReach=0;
         double totalLength=0,deepLength=0,totalVolume=0,deepVolume=0,lowest=double.PositiveInfinity;
         var topology=new HashSet<string>();
         var cases=new A();var reasons=new Dictionary<string,int>();
@@ -104,6 +105,17 @@ internal static class CaveGenerationQualityChecks
                 if(reachesDeep){deep++;deepInLandscape++;}
                 if(landscape==2&&mouths.Any(id=>nodes[id]["point"].AsVector3().Y>1400))mountainMouths++;
                 int shafts=region["geological_shafts"].AsGodotArray().Count;shaftCount+=shafts;
+                var volumes=region["geological_volumes"].AsGodotArray();
+                erosionVolumes+=volumes.Count;if(volumes.Count>0)complexRegions++;
+                foreach(var raw in volumes)
+                {
+                    var v=raw.AsGodotDictionary();var a=v["a"].AsVector3();var b=v["b"].AsVector3();
+                    var parent=nodes[v["parent"].AsString()]["point"].AsVector3();
+                    double radius=v["radius"].AsDouble(),height=v["height"].AsDouble();int kind=v["kind"].AsInt32();
+                    require(a.IsFinite()&&b.IsFinite()&&radius>0&&height>0,"Invalid connected erosion volume");
+                    require(Math.Min(a.Y,b.Y)-(kind==4?height:0)>=parent.Y-.01,"Erosion volume undercuts its protected parent floor");
+                    maxComplexReach=Math.Max(maxComplexReach,new Vector2(b.X-parent.X,b.Z-parent.Z).Length()+radius);
+                }
                 topology.Add($"{rooms.Length}/{edges.Length-nodes.Count+1}/{string.Join(",",degrees.Values.GroupBy(d=>d).OrderBy(g=>g.Key).Select(g=>$"{g.Key}:{g.Count()}"))}");
                 roomsTotal+=rooms.Length;edgesTotal+=edges.Length;
                 // Compile actual field in one representative graph for each landscape.
@@ -115,6 +127,12 @@ internal static class CaveGenerationQualityChecks
                     var p=room["point"].AsVector3();
                     require(field.sample(p+Vector3.Up*(float)Math.Min(3,room["chamber_height"].AsDouble()*.3))<0,"Deep room has no actual void in scalar field");
                     require(field.sample(new Vector3(p.X,-1001,p.Z))>=0,"Generated field crosses absolute floor");
+                    foreach(var raw in volumes)
+                    {
+                        var v=raw.AsGodotDictionary();var midpoint=v["a"].AsVector3().Lerp(v["b"].AsVector3(),.5f);
+                        if(v["kind"].AsInt32()==0)midpoint.Y+=(float)Math.Min(4,v["height"].AsDouble()*.4);
+                        require(field.sample(midpoint)<0,"Admitted cavern erosion sweep has no actual void");
+                    }
                     var report=CaveGraphDiagnostics.Build(new A{region},new A());
                     require(report["summary"].AsGodotDictionary()["rooms"].AsInt32()==rooms.Length,"Developer graph report lost generated rooms");
                 }
@@ -128,6 +146,7 @@ internal static class CaveGenerationQualityChecks
         require(deepLength>totalLength*.55&&deepVolume>totalVolume*.55,"Most passage length or estimated volume remains shallow");
         require(mountainMouths>0,"No high-altitude cave entrances were admitted");
         require(shaftCount>0,"No optional volumetric chimneys were admitted");
+        require(complexRegions>0&&erosionVolumes>0&&maxComplexReach>50,"No substantial connected cavern complexes were admitted");
         require(connections>0,"No tested neighbour pair established a canonical connection");
         using var underwater=new CaveNetwork{activity=1,EntrancesPerRegion=3,OceanLevel=0};
         underwater.configure(Callable.From<double,double,double>((x,z)=>-2),dry,17,-1000);
@@ -136,6 +155,7 @@ internal static class CaveGenerationQualityChecks
         Measurements=new D{["requested"]=requested,["admitted"]=valid,["rejected"]=rejected,["rejection_reasons"]=rejectionCounts,
             ["deep_networks"]=deep,["deepest_y"]=lowest,["mountain_mouth_regions"]=mountainMouths,["unique_topologies"]=topology.Count,
             ["optional_shafts"]=shaftCount,["rooms"]=roomsTotal,["edges"]=edgesTotal,["tested_connections"]=connections,
+            ["cavern_complex_regions"]=complexRegions,["connected_erosion_volumes"]=erosionVolumes,["maximum_complex_reach_m"]=maxComplexReach,
             ["passage_length_m"]=totalLength,["length_below_local_300m_fraction"]=deepLength/totalLength,
             ["estimated_volume_m3"]=totalVolume,["estimated_volume_below_local_300m_fraction"]=deepVolume/totalVolume,
             ["elapsed_ms"]=sw.Elapsed.TotalMilliseconds,["landscapes"]=cases};
