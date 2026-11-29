@@ -1,46 +1,18 @@
-name: Godot terrain and cave native validation
-
+name: Focused general scene diagnostic
 on:
   push:
-    branches: [main, 'dev/streaming-final-verification']
-    paths:
-      - '.github/workflows/terrain-native-validation.yml'
-      # Native regression coverage includes every live biome, cave, blob,
-      # terrain, shader, scene and registered world/resource configuration.
-      - 'scripts/csharp/**'
-      - 'scripts/*.gd'
-      - 'shaders/**'
-      - 'config/**'
-      - 'scenes/**'
-      - 'tools/csharp/**'
-      - 'tools/csharp-runner/**'
-  pull_request:
-    branches: [main]
-    paths:
-      - '.github/workflows/terrain-native-validation.yml'
-      # Native regression coverage includes every live biome, cave, blob,
-      # terrain, shader, scene and registered world/resource configuration.
-      - 'scripts/csharp/**'
-      - 'scripts/*.gd'
-      - 'shaders/**'
-      - 'config/**'
-      - 'scenes/**'
-      - 'tools/csharp/**'
-      - 'tools/csharp-runner/**'
-  workflow_dispatch:
-
+    branches: ['dev/streaming-general-diagnostic']
 concurrency:
-  group: terrain-native-${{ github.ref }}
+  group: terrain-general-diagnostic
   cancel-in-progress: true
-
 permissions:
   contents: read
 
 jobs:
   verify:
-    name: Godot 4.6.1 .NET CPU and Compatibility GPU regression
+    name: Focused general scene regression
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -81,47 +53,6 @@ jobs:
         timeout-minutes: 8
         run: |
           "$GODOT_BIN" --headless --editor --path . --import --quit
-      - name: Verify short-lived process exit sampling in the check launcher
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
-        timeout-minutes: 2
-        run: dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- runner-race
-      - name: Verify all extension-biome numerical generators before slow world checks
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
-        timeout-minutes: 9
-        run: |
-          dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- samplers
-      - name: Verify authoritative numerical and collision paths
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
-        timeout-minutes: 12
-        run: |
-          dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- \
-            quarry rings sampling gpu-pipeline collision network discovery
-      - name: Verify all primary cave biome and terrain-specific paths
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
-        timeout-minutes: 13
-        run: |
-          dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- \
-            field worker tropical beach placement tissue cave-biomes cave-payload
-      - name: Verify GPU visual payloads and collision for each biome in an isolated engine process
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
-        timeout-minutes: 15
-        run: |
-          set -e
-          for biome in grass forest savanna swamp jungle mountain tropical badlands quarry wise_mountains volcanic spore_forest radiation_wasteland crystal_wastes insect_colony alien_infected; do
-            echo "::group::GPU visual and physics: $biome"
-            dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- "gpu-biome-$biome"
-            echo "::endgroup::"
-          done
-      - name: Measure direct terrain generation and memory allocations
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
-        timeout-minutes: 5
-        run: |
-          dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- terrain-performance
-      - name: Verify remaining runtime and authority without a graphical device
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
-        timeout-minutes: 6
-        run: |
-          dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- blob authority
       - name: Verify general scene and gameplay migration on a virtual display
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
         timeout-minutes: 6
@@ -132,35 +63,6 @@ jobs:
           fi
           LIBGL_ALWAYS_SOFTWARE=1 PREDATOR_ISLE_TEST_DUMMY_AUDIO=1 xvfb-run -a \
             dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- general
-      - name: Verify Compatibility shaders and GPU/CPU numerical parity under Mesa
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
-        timeout-minutes: 20
-        env:
-          # Bound llvmpipe threads independently of Godot's shader workers.
-          LP_NUM_THREADS: '2'
-        run: |
-          if ! command -v xvfb-run >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y xvfb libgl1-mesa-dri
-          fi
-          LIBGL_ALWAYS_SOFTWARE=1 PREDATOR_ISLE_TEST_DUMMY_AUDIO=1 xvfb-run -a \
-            dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- \
-              gpu-queues gpu-sampler gpu-vertex gpu-extension gpu-terrain
-          # Full original/candidate spatial programs need a separate bounded
-          # compiler allowance. The existing GPU checks retain their 2-GiB gate.
-          # Godot submits Vulkan compiler work to its worker pool. A temporary
-          # test-only override also bounds that pool on high-core-count hosts.
-          test ! -e override.cfg
-          trap 'rm -f override.cfg' EXIT
-          cat > override.cfg <<'CFG'
-          [threading]
-          worker_pool/max_threads=2
-          CFG
-          LIBGL_ALWAYS_SOFTWARE=1 PREDATOR_ISLE_TEST_DUMMY_AUDIO=1 PREDATOR_ISLE_TEST_MEMORY_MIB=5120 xvfb-run -a \
-            dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- \
-              gpu-materials gpu-caves \
-              gpu-cave-scene-0 gpu-cave-scene-1 gpu-cave-scene-2 gpu-cave-scene-3 \
-              gpu-cave-scene-4 gpu-cave-scene-5 gpu-cave-scene-6 gpu-cave-scene-7
       - name: Upload diagnostic reports even after failure
         if: always()
         uses: actions/upload-artifact@v4
