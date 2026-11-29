@@ -241,7 +241,7 @@ public partial class CaveMesher : RefCounted
                 {
                     int last=first+1;while(last<row&&bx[last]==bx[first])last++;
                     int offset=row*y+plane*z;
-                    if(!sparse.Bins.TryGetValue(new Vector3I(bx[first],by[y],bz[z]),out var features))
+                    if(!sparse.TryGetBin(new Vector3I(bx[first],by[y],bz[z]),out var features))
                         values.AsSpan(offset+first,last-first).Fill((float)CaveField.Far);
                     else
                     {

@@ -31,7 +31,7 @@ internal static class CaveFieldBiomes
         var found = new HashSet<string>(); var first = key * 4;
         for (int z = 0; z < 4; z++) for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++)
         {
-            if (!f.Bins.TryGetValue(first + new Vector3I(x, y, z), out var features)) continue;
+            if (!f.TryGetBin(first + new Vector3I(x, y, z), out var features)) continue;
             foreach (int feature in features)
                 foreach (var pair in f.BiomeFields) { var weights = pair.Value[feature]; if (Math.Max(weights.X, weights.Y) > .00001) found.Add(pair.Key); }
         }
@@ -42,7 +42,7 @@ internal static class CaveFieldBiomes
         double admission = Admission(f, point); if (admission <= 0) return Vector4.Zero;
         double best = Far; var result = Vector4.Zero;
         Span<int> singleFeature = stackalloc int[1];
-        if (f.Bins.TryGetValue(f.bin_cell(point), out var features))
+        if (f.TryGetBin(f.bin_cell(point), out var features))
             foreach (int feature in features)
             {
                 singleFeature[0] = feature;

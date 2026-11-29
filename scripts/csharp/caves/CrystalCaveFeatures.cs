@@ -143,7 +143,7 @@ public partial class CrystalCaveFeatures : RefCounted
         var center=room["point"].AsVector3();
         if(field is CaveField native)
         {
-            if(!native.Bins.TryGetValue(native.bin_cell(point),out var features))return false;Span<int> one=stackalloc int[1];
+            if(!native.TryGetBin(native.bin_cell(point),out var features))return false;Span<int> one=stackalloc int[1];
             foreach(int feature in features)if(native.Kinds[feature]==2&&native.Begins[feature]==center){one[0]=feature;if(Math.Abs(native.Evaluate(point,one))<=.2)return true;}return false;
         }
         var bins=field.Get("bins").AsGodotDictionary();var cell=field.Call("bin_cell",point).AsVector3I();if(!bins.ContainsKey(cell))return false;var kinds=field.Get("kinds").AsByteArray();var begins=field.Get("begins").AsVector3Array();

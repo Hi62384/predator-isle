@@ -29,16 +29,18 @@ internal static class CaveGpuLatticeChecks
                     "Complementary tetrahedron case table changed");
             }
             var cases=new A();
-            for(int style=0;style<8;style++)
+            for(int index=0;index<9;index++)
             {
+                int style=index%8;
+                bool largeVolume=index==8;
                 var key=new Vector3I(-2,style==0?-16:-1,1);var origin=(Vector3)key*64;
                 using var field=new PortalCaveField{include_surface_air=style==7,opening_rock_cover=style==7?0:6};
                 field.height=Callable.From<double,double,double>((x,z)=>style==0?1800:100);
                 if(style==0)field.maximum_depth=-1000;
                 field.top_height=Callable.From<double,double,double>((x,z)=>origin.Y+57);
                 if(style==7)field.surface_columns[new Vector2I(key.X,key.Z)]=true;
-                var center=origin+new Vector3(32,18,32);
-                require(field.append_feature(center,center,new Vector2(23,27),2,style),
+                var center=origin+new Vector3(largeVolume?-85:32,18,32);
+                require(field.append_feature(center,center,(largeVolume?new Vector2(125,85):new Vector2(23,27)),2,style),
                     "Cave GPU fixture rejected its chamber");
                 require(field.append_feature(origin+new Vector3(2,12,9),origin+new Vector3(61,20,45),new Vector2(7,15),1,style),
                     "Cave GPU fixture rejected its route");
@@ -61,7 +63,7 @@ internal static class CaveGpuLatticeChecks
                     "Cave GPU screening changed exact mesh topology, crossings or normals for style "+style);
                 require(GD.VarToBytes(cpu.boundary_values).SequenceEqual(GD.VarToBytes(candidate.boundary_values)),
                     "Cave GPU screening changed exact chunk frontier for style "+style);
-                cases.Add(new D{["style"]=style,["gpu_samples"]=candidate.GpuLatticeSamples,
+                cases.Add(new D{["style"]=style,["large_volume"]=largeVolume,["gpu_samples"]=candidate.GpuLatticeSamples,
                     ["cpu_exact_samples"]=candidate.GpuLatticeExactSamples,["gpu_topology_cubes"]=candidate.GpuTopologyCubes});
             }
             return new D{["styles"]=cases,["gpu_topology_scalars"]=gpu.CompletedScalars};

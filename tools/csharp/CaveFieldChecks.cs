@@ -13,6 +13,7 @@ internal static class CaveFieldChecks
     internal static void Run(Action<bool, string> require)
     {
         CheckGraphBlending(require);
+        CheckLargeVolumeIndex(require);
         using(var volumetric=new CaveField {height=Callable.From<double,double,double>((x,z)=>1850),maximum_depth=-1000})
         {
             require(volumetric.append_feature(new Vector3(32,-1002,32),new Vector3(32,-940,32),new Vector2(7,8),4,0),"Vertical sweep rejected");
@@ -170,5 +171,26 @@ internal static class CaveFieldChecks
             require(old.Call("has_chunk", key).AsBool() == current.has_chunk(key), "Portal chunk extent differs");
         foreach (var bounds in new[] { new Aabb(new Vector3(30, 20, 30), new Vector3(2, 2, 2)), new Aabb(new Vector3(-100, -100, -100), Vector3.One) })
             require(old.Call("hot_bounds", bounds).AsBool() == current.hot_bounds(bounds), "Thermal bounds exclusion differs");
+    }
+    private static void CheckLargeVolumeIndex(Action<bool,string> require)
+    {
+        var surface=Callable.From<double,double,double>((x,z)=>200);
+        using var field=new CaveField{height=surface,maximum_depth=-1000};
+        var center=new Vector3(-65,-160,-63);
+        require(field.append_feature(center,center,new Vector2(125,85),2),"250 m cavern rejected by spatial index");
+        require(field.SpatialReferences<256&&field.chunks.Count>1,"Large cavern was expanded into fine bins");
+        var probe=center+new Vector3(49,30,-40);
+        require(field.sample(probe)<0&&field.sample(center+new Vector3(150,30,0))>=0,"Large cavern field bounds incorrect");
+        var key=field.bin_cell(probe);
+        require(field.TryGetBin(key,out var coarse)&&coarse.SequenceEqual(new[]{0}),"Cross-chunk cavern missing from resolved bin");
+        using var copy=new CaveField{maximum_depth=-1000};
+        copy.AdoptGeometry(field.ShareGeometry(),surface);
+        require(copy.sample(probe)==field.sample(probe),"Compiled geometry lost large cavern bins");
+        require(copy.append_feature(probe,probe,new Vector2(3,5),2),"Fine feature rejected after geometry sharing");
+        require(copy.TryGetBin(key,out var merged)&&merged.SequenceEqual(new[]{0,1}),"Merged bin lost stable feature order");
+        require(field.TryGetBin(key,out var original)&&original.SequenceEqual(new[]{0}),"Copy-on-write changed the original spatial index");
+        require(copy.Get("bins").AsGodotDictionary()[key].AsInt32Array().SequenceEqual(merged),"Compatibility bins lost large features");
+        copy.clear();
+        require(!copy.TryGetBin(key,out _)&&field.sample(probe)<0,"Clearing copied field corrupted shared large features");
     }
 }

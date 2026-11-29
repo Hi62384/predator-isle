@@ -33,7 +33,7 @@ public partial class CaveFormations : RefCounted
         var bins=native==null?field.Get("bins").AsGodotDictionary():null;var kinds=native==null?field.Get("kinds").AsByteArray():null;var begins=native==null?field.Get("begins").AsVector3Array():null;var ends=native==null?field.Get("ends").AsVector3Array():null;var dimensions=native==null?field.Get("dimensions").AsVector2Array():null;
         for(int z=first.Z;z<=last.Z;z++)for(int y=first.Y;y<=last.Y;y++)for(int x=first.X;x<=last.X;x++)
         {
-            var key=new Vector3I(x,y,z);IEnumerable<int> features=native!=null?(native.Bins.TryGetValue(key,out var found)?found:System.Array.Empty<int>()):(bins!.ContainsKey(key)?bins[key].AsInt32Array():System.Array.Empty<int>());
+            var key=new Vector3I(x,y,z);IEnumerable<int> features=native!=null?(native.TryGetBin(key,out var found)?found:System.Array.Empty<int>()):(bins!.ContainsKey(key)?bins[key].AsInt32Array():System.Array.Empty<int>());
             foreach(int feature in features)
             {
                 if(visited.Contains(feature)||(native!=null?native.Kinds[feature]:kinds![feature])==2)continue;visited.Add(feature);var a=native!=null?native.Begins[feature]:begins![feature];var b=native!=null?native.Ends[feature]:ends![feature];var size=native!=null?native.Dimensions[feature]:dimensions![feature];var ab=new Vector2(b.X-a.X,b.Z-a.Z);var q=new Vector2(point.X-a.X,point.Z-a.Z);double t=Math.Clamp(q.Dot(ab)/Math.Max(ab.LengthSquared(),.000001),0,1),floor=a.Y+((double)b.Y-a.Y)*t;

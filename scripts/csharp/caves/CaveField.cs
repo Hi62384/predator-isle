@@ -15,6 +15,9 @@ public partial class CaveField : RefCounted, ICaveField
     internal List<Vector3> Begins = new(), Ends = new();
     internal List<double> SpanSquared = new(), SpanLength = new(), ArchHeight = new(), ArchCenter = new(), ArchScale = new(), EndpointGrades = new();
     internal List<byte> Kinds = new(), Styles = new();
+    private readonly record struct LargeFeature(int Index, Vector3I First, Vector3I Last);
+    private Dictionary<Vector3I,List<LargeFeature>> largeBins=new();
+    private readonly Dictionary<Vector3I,List<int>> resolvedBins=new();
     internal Dictionary<Vector3I, List<int>> Bins = new(), ThermalBins = new();
     internal Dictionary<string, List<Vector2>> BiomeFields = new();
     private bool geometryShared;
@@ -35,6 +38,8 @@ public partial class CaveField : RefCounted, ICaveField
         internal readonly List<byte> Kinds;
         internal readonly List<byte> Styles;
         internal readonly Dictionary<Vector3I,List<int>> Bins;
+        private readonly Dictionary<Vector3I,List<LargeFeature>> largeBins;
+        internal void AdoptLargeBins(CaveField target) => target.largeBins=largeBins;
         internal readonly Dictionary<Vector3I,List<int>> ThermalBins;
         internal readonly Dictionary<string,List<Vector2>> BiomeFields;
         internal readonly D chunks;
@@ -62,6 +67,7 @@ public partial class CaveField : RefCounted, ICaveField
             Kinds=f.Kinds;
             Styles=f.Styles;
             Bins=f.Bins;
+            largeBins=f.largeBins;
             ThermalBins=f.ThermalBins;
             BiomeFields=f.BiomeFields;
             chunks=f.chunks;
@@ -97,6 +103,7 @@ public partial class CaveField : RefCounted, ICaveField
         Kinds=geometry.Kinds;
         Styles=geometry.Styles;
         Bins=geometry.Bins;
+        geometry.AdoptLargeBins(this);
         ThermalBins=geometry.ThermalBins;
         BiomeFields=geometry.BiomeFields;
         chunks=geometry.chunks;
@@ -129,6 +136,7 @@ public partial class CaveField : RefCounted, ICaveField
         Kinds=copy?new List<byte>(Kinds):new();
         Styles=copy?new List<byte>(Styles):new();
         Bins=copy?CloneBuckets(Bins):new();
+        largeBins=copy?CloneBuckets(largeBins):new();
         ThermalBins=copy?CloneBuckets(ThermalBins):new();
         BiomeFields=copy?CloneBuckets(BiomeFields):new();
         chunks=copy?chunks.Duplicate(true):new();
@@ -198,9 +206,32 @@ public partial class CaveField : RefCounted, ICaveField
         "arch_height" => Packed("arch_height", ArchHeight, a => a), "arch_center" => Packed("arch_center", ArchCenter, a => a),
         "arch_scale" => Packed("arch_scale", ArchScale, a => a), "endpoint_grades" => Packed("endpoint_grades", EndpointGrades, a => a),
         "kinds" => Packed("kinds", Kinds, a => a), "styles" => Packed("styles", Styles, a => a),
-        "bins" => PackedBins("bins", Bins), "thermal_bins" => PackedBins("thermal_bins", ThermalBins),
+        "bins" => PackedFeatureBins(), "thermal_bins" => PackedBins("thermal_bins", ThermalBins),
         "_biome_fields" => PackedBiomes(), _ => default
     };
+    private Variant PackedFeatureBins()
+    {
+        if(largeBins.Count==0)return PackedBins("bins",Bins);
+        if(_packed.TryGetValue("bins",out var cached))return cached;
+        var result=new D();
+        foreach(var (key,features) in Bins)result[key]=features.ToArray();
+        // Compatibility snapshot only. Runtime meshing and GPU packing query
+        // the bounded native index directly and never expand the entire field.
+        foreach(var coarse in largeBins.Keys)
+        {
+            var first=coarse*4;
+            for(int z=0;z<4;z++)
+            for(int y=0;y<4;y++)
+            for(int x=0;x<4;x++)
+            {
+                var key=first+new Vector3I(x,y,z);
+                if(TryGetBin(key,out var features))result[key]=features.ToArray();
+            }
+        }
+        _packed["bins"]=result;
+        return result;
+    }
+
     private Variant PackedBins(string key, Dictionary<Vector3I, List<int>> source)
     {
         if (_packed.TryGetValue(key, out var value)) return value;
@@ -217,6 +248,7 @@ public partial class CaveField : RefCounted, ICaveField
     {
         foreach (var value in _packed.Values) value.Dispose();
         _packed.Clear();
+        resolvedBins.Clear();
     }
     public override void _Notification(int what)
     {
@@ -226,7 +258,7 @@ public partial class CaveField : RefCounted, ICaveField
     {
         DetachGeometry(false);
         SpatialReferences = 0; precise_shores.Clear(); floor_relief.Clear(); thermal_sources.Clear(); ThermalBins.Clear(); thermal_references = 0;
-        Directions.Clear(); SpanSquared.Clear(); SpanLength.Clear(); ArchHeight.Clear(); ArchCenter.Clear(); ArchScale.Clear(); Begins.Clear(); Ends.Clear(); Dimensions.Clear(); Kinds.Clear(); Styles.Clear(); EndpointGrades.Clear(); _heightMemo.Clear(); _heightOrder.Clear(); Bins.Clear(); chunks.Clear(); references = 0;
+        Directions.Clear(); SpanSquared.Clear(); SpanLength.Clear(); ArchHeight.Clear(); ArchCenter.Clear(); ArchScale.Clear(); Begins.Clear(); Ends.Clear(); Dimensions.Clear(); Kinds.Clear(); Styles.Clear(); EndpointGrades.Clear(); _heightMemo.Clear(); _heightOrder.Clear(); Bins.Clear(); largeBins.Clear(); chunks.Clear(); references = 0;
         _biome_assignment = new(); BiomeFields.Clear(); _biome_locks = new(); _protected_shores.Clear(); InvalidatePacked();
     }
     public double ground_height(Vector3 p)
@@ -265,20 +297,63 @@ public partial class CaveField : RefCounted, ICaveField
         foreach (float component in new[] { low.X, low.Y, low.Z, high.X, high.Y, high.Z }) if (Math.Abs((double)component) > 2147483646.0 * BinMetres) return false;
         var first = bin_cell(low); var last = bin_cell(high);
         long sx = (long)last.X - first.X + 1, sy = (long)last.Y - first.Y + 1, sz = (long)last.Z - first.Z + 1;
-        if (sx > 256 || sy > 256 || sz > 256 || sx * sy * sz > (kind==3 ? 1024 : 256) || SpatialReferences + sx * sy * sz > 2097152) return false;
-        SpatialReferences += sx * sy * sz;
+        if (sx>256 || sy>256 || sz>256)return false;
+        long fineReferences=sx*sy*sz;
+        bool large=fineReferences>(kind==3?1024:256);
+        var firstChunk=CoarseBin(first);
+        var lastChunk=CoarseBin(last);
+        long coarseReferences=((long)lastChunk.X-firstChunk.X+1)*(lastChunk.Y-firstChunk.Y+1)*(lastChunk.Z-firstChunk.Z+1);
+        long indexReferences=large?coarseReferences:fineReferences;
+        if((large&&coarseReferences>256)||SpatialReferences+indexReferences>2097152)return false;
+        SpatialReferences+=indexReferences;
         var ab = new Vector2(b.X - a.X, b.Z - a.Z); Directions.Add(ab); SpanSquared.Add(Math.Max(ab.LengthSquared(), .000001)); SpanLength.Add(ab.Length()); ArchHeight.Add(kind==4?size.Y:size.Y * .6); ArchCenter.Add(kind==4?0:size.Y * .4); ArchScale.Add(Math.Min(size.X, kind==4?size.Y:size.Y * .6));
         int feature = Begins.Count; Begins.Add(a); Ends.Add(b); Dimensions.Add(size); Kinds.Add((byte)kind); Styles.Add((byte)Math.Clamp(style, 0, 7));
         if (continuous_route_floors) { EndpointGrades.Add(double.PositiveInfinity); EndpointGrades.Add(double.PositiveInfinity); }
         foreach (var weights in BiomeFields.Values) weights.Add(Vector2.Zero);
-        var firstChunk = cell(low); var lastChunk = cell(high);
+
         for (int z = firstChunk.Z; z <= lastChunk.Z; z++) for (int y = firstChunk.Y; y <= lastChunk.Y; y++) for (int x = firstChunk.X; x <= lastChunk.X; x++) chunks[new Vector3I(x, y, z)] = true;
-        for (int z = first.Z; z <= last.Z; z++) for (int y = first.Y; y <= last.Y; y++) for (int x = first.X; x <= last.X; x++)
+        if(large)
+        {
+            var item=new LargeFeature(feature,first,last);
+            for(int z=firstChunk.Z;z<=lastChunk.Z;z++)
+            for(int y=firstChunk.Y;y<=lastChunk.Y;y++)
+            for(int x=firstChunk.X;x<=lastChunk.X;x++)
+            {
+                var key=new Vector3I(x,y,z);
+                if(!largeBins.TryGetValue(key,out var bucket))largeBins[key]=bucket=new();
+                bucket.Add(item);
+            }
+        }
+        else for (int z = first.Z; z <= last.Z; z++) for (int y = first.Y; y <= last.Y; y++) for (int x = first.X; x <= last.X; x++)
         {
             var key = new Vector3I(x, y, z); if (!Bins.TryGetValue(key, out var bucket)) Bins[key] = bucket = new(); bucket.Add(feature);
         }
         InvalidatePacked(); return true;
     }
+    // Four fine bins per chunk. Arithmetic shifts also floor negative keys.
+    private static Vector3I CoarseBin(Vector3I bin)=>new(bin.X>>2,bin.Y>>2,bin.Z>>2);
+
+    internal bool TryGetBin(Vector3I key,out List<int> features)
+    {
+        bool hasFine=Bins.TryGetValue(key,out var fine);
+        if(!largeBins.TryGetValue(CoarseBin(key),out var large))
+        {
+            features=fine!;
+            return hasFine;
+        }
+        if(resolvedBins.TryGetValue(key,out features!))return features.Count>0;
+        features=hasFine?new List<int>(fine!):new List<int>();
+        foreach(var item in large)
+            if(key.X>=item.First.X&&key.X<=item.Last.X&&key.Y>=item.First.Y&&key.Y<=item.Last.Y&&
+                key.Z>=item.First.Z&&key.Z<=item.Last.Z)
+                features.Add(item.Index);
+        // Evaluation order is part of CPU/GPU parity and material attribution.
+        if(hasFine)features.Sort();
+        if(resolvedBins.Count>=2048)resolvedBins.Clear();
+        resolvedBins[key]=features;
+        return features.Count>0;
+    }
+
     public bool compile(A regions, Callable surface) => compile(regions, surface, new(), new());
     public bool compile(A regions, Callable surface, A extra_edges) => compile(regions, surface, extra_edges, new());
     public bool compile(A regions, Callable surface, A extra_edges, D biome_assignment) => CaveFieldCompiler.Compile(this, regions, surface, extra_edges, biome_assignment);
@@ -297,7 +372,7 @@ public partial class CaveField : RefCounted, ICaveField
     public virtual double sample(Vector3 point)
     {
         if (!SafePoint(point)) return Far;
-        return Bins.TryGetValue(bin_cell(point), out var features) ? Evaluate(point, CollectionsMarshal.AsSpan(features)) : Far;
+        return TryGetBin(bin_cell(point), out var features) ? Evaluate(point, CollectionsMarshal.AsSpan(features)) : Far;
     }
     internal static bool SafePoint(Vector3 point) => point.IsFinite() && Math.Abs((double)point.X) <= 2147483646.0 * BinMetres && Math.Abs((double)point.Y) <= 2147483646.0 * BinMetres && Math.Abs((double)point.Z) <= 2147483646.0 * BinMetres;
     public Vector3 normal(Vector3 point)

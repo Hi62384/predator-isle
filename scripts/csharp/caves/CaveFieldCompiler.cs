@@ -233,7 +233,7 @@ internal static class CaveFieldCompiler
                 }
             }
         }
-        foreach (var bucket in f.Bins.Values) f.references += bucket.Count;
+        f.references = f.SpatialReferences;
         f.InvalidatePacked(); return true;
         }
         finally{f.CompilationWeights=null;}

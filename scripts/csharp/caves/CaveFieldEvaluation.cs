@@ -32,7 +32,7 @@ internal static class CaveFieldEvaluation
             if(f is PortalCaveField { RoundEntrance: true } &&
                 top.Value - point.Y < PortalCaveField.EntranceFillet)return null;
         }
-        if(!f.Bins.TryGetValue(f.bin_cell(point),out var features))return false;
+        if(!f.TryGetBin(f.bin_cell(point),out var features))return false;
         if(!double.IsFinite(ground))return false;
         double depth=ground-point.Y;
         double depthViolation=CaveDepthLimit.Violation(ground,point.Y,f.maximum_depth);
@@ -252,7 +252,7 @@ internal static class FloorRelief
         if (strength <= 0 || !f.BiomeFields.TryGetValue(biome, out var field)) return 0;
         double admission = f.biome_admission(point); if (admission <= 0) return 0;
         double amount = 0, mask = 1;
-        if (f.Bins.TryGetValue(f.bin_cell(point), out var features))
+        if (f.TryGetBin(f.bin_cell(point), out var features))
             foreach (int feature in features)
             {
                 if(f.Kinds[feature]==4)continue; // volumetric chimneys are not floor supports

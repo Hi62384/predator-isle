@@ -49,7 +49,7 @@ internal static class CaveGpuLattice
         for(int y=0;y<BinsPerAxis;y++)
         for(int x=0;x<BinsPerAxis;x++)
         {
-            if(!f.Bins.TryGetValue(first+new Vector3I(x,y,z),out var features)||features.Count==0)continue;
+            if(!f.TryGetBin(first+new Vector3I(x,y,z),out var features)||features.Count==0)continue;
             if(features.Count>64||references+features.Count>8192)return null;
             references+=features.Count;active[x+z*BinsPerAxis]=true;
             int bin=Header+x+y*BinsPerAxis+z*BinsPerAxis*BinsPerAxis;
