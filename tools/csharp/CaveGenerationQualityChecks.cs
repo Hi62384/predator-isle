@@ -208,7 +208,12 @@ internal static class CaveGenerationQualityChecks
             ["height_m"]=Distribution(geometrySections.Select(s=>s.Height)),
             ["lateral_asymmetry"]=Distribution(geometrySections.Select(s=>s.Asymmetry)),
             ["forward_sightline_m"]=Distribution(geometrySections.Select(s=>s.Sightline)),
-            ["sightlines_censored_at_96m"]=geometrySections.Count(s=>s.Sightline>=96)
+            ["sightlines_censored_at_96m"]=geometrySections.Count(s=>s.Sightline>=96),
+            // A local indicator, rather than a classification of a whole
+            // passage. Longitudinal width and floor variation require
+            // separately sampled connected sections.
+            ["symmetric_narrow_sections_with_64m_sightline"]=geometrySections.Count(
+                s=>s.Width<20 && s.Asymmetry<.05f && s.Sightline>=64)
         };
         require(cavernSections.Any(s=>s.Width>=80 && s.Height>=20),
             "Generated field contains no verified broad, tall cavern in the sample");
