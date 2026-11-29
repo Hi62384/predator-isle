@@ -128,7 +128,13 @@ public partial class CaveWorkload : RefCounted
         if (!ResourceLoader.Exists(path)) return null;
         var resource=GD.Load<Resource>(path);
         if(resource == null || resource.GetMeta("signature","").AsString()!=MapSignature())return null;
-        var map=GD.BytesToVar(resource.GetMeta("map").AsByteArray()).AsGodotDictionary();
+        var bytes=resource.GetMeta("map",Array.Empty<byte>()).AsByteArray();
+        if(bytes.Length==0)return null;
+        var raw=GD.BytesToVar(bytes);
+        if(raw.VariantType!=Variant.Type.Dictionary)return null;
+        var map=raw.AsGodotDictionary();
+        if(!map.ContainsKey("cell")||map["cell"].AsVector2I()!=cell||!map.ContainsKey("regions")||
+            !map.ContainsKey("entrances")||!map.ContainsKey("connections")||!map.ContainsKey("local_only"))return null;
         map["baked_signature"]=resource.GetMeta("signature");
         return Stamp(map);
     }

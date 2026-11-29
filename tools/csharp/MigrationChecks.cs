@@ -25,7 +25,9 @@ public partial class MigrationChecks : Node
                 GetTree().Quit();
                 return;
             }
-            if (Array.IndexOf(OS.GetCmdlineUserArgs(),"bake-startup-caves")>=0)
+            bool bakeCaves=Array.IndexOf(OS.GetCmdlineUserArgs(),"bake-startup-caves")>=0;
+            bool verifyBakedCaves=Array.IndexOf(OS.GetCmdlineUserArgs(),"verify-startup-caves")>=0;
+            if(bakeCaves||verifyBakedCaves)
             {
                 var world=GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
                 AddChild(world);
@@ -35,14 +37,28 @@ public partial class MigrationChecks : Node
                 for(int z=-1;z<=1;z++) for(int x=-1;x<=1;x++)
                 {
                     var cell=new Vector2I(x,z);
-                    using var resource=new Resource();
                     var map=work.BuildLocalMap(cell);
-                    resource.SetMeta("map",GD.VarToBytes(map));
-                    if(cell==Vector2I.Zero) work.BakeEntranceGeometry(map,signature);
-                    resource.SetMeta("signature",signature);
-                    Require(ResourceSaver.Save(resource,CaveWorkload.StartupMapPath(cell),ResourceSaver.SaverFlags.Compress)==Error.Ok,"Saving startup cave map failed");
+                    if(bakeCaves)
+                    {
+                        using var resource=new Resource();
+                        resource.SetMeta("map",GD.VarToBytes(map));
+                        work.BakeEntranceGeometry(map,signature);
+                        resource.SetMeta("signature",signature);
+                        Require(ResourceSaver.Save(resource,CaveWorkload.StartupMapPath(cell),ResourceSaver.SaverFlags.Compress)==Error.Ok,"Saving startup cave map failed");
+                    }
+                    else
+                    {
+                        var cached=work.ReadStartupMap(cell);
+                        Require(cached!=null,"Startup cave map absent or stale at "+cell);
+                        cached!.Remove("baked_signature");cached.Remove(CaveCompiledFields.BundleId);
+                        map.Remove(CaveCompiledFields.BundleId);
+                        Require(GD.VarToBytes(map).AsSpan().SequenceEqual(GD.VarToBytes(cached)),"Baked map changed the canonical cave graph at "+cell);
+                        Require(work.use_bundle(work.BuildLocalMap(cell)),"Baked local cave field failed at "+cell);
+                    }
+                    GD.Print($"STARTUP_CAVE_MAP {cell}: {map["entrances"].AsGodotArray().Count} mouths; signature={signature}");
                 }
-                GetTree().Quit();return;
+                GD.Print($"Startup cave {(bakeCaves?"bake":"verification")} passed: {_checks} checks");
+                await Finish();return;
             }
             if(Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-graph-export")>=0)
             {
