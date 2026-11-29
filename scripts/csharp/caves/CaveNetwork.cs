@@ -145,6 +145,7 @@ public partial class CaveNetwork : RefCounted
         if (!planner.Build()) { empty["reason"]=planner.Failure; return empty; }
         var result = new D { ["id"] = cell, ["center"] = center, ["nodes"] = nodes, ["edges"] = edges, ["entrances"] = entrances, ["valid"] = true, ["reason"] = "", ["default_biome_id"] = 0, ["geology"] = Math.Min(5, (int)(random(cell, 102) * 6)) };
         result["procedural_growth"]=true;
+        result["geological_shafts"]=planner.Shafts;
         result["deepest_world_y"]=planner.Deepest;
         result["target_floor_y"]=planner.TargetFloor;
         result["rejected_growth_candidates"]=planner.Rejections;

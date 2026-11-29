@@ -111,6 +111,13 @@ internal static class CaveFieldCompiler
             {
                 var edge = raw.AsGodotDictionary(); var decorated = edge.Duplicate(); decorated["cross_section_style"] = Flag(edge, "retain_cross_section_style") ? Int(edge, "cross_section_style", style) : style; edges.Add(decorated);
             }
+            foreach(var raw in Arr(region,"geological_shafts"))
+            {
+                var shaft=raw.AsGodotDictionary();
+                float radius=(float)Num(shaft,"radius");
+                if(!f.append_feature(shaft["start"].AsVector3(),shaft["end"].AsVector3(),new Vector2(radius,radius),4,style))return Failed();
+                if(f.BiomeFields.Count>0){string id=Text(shaft,"parent");f.bind_feature_biomes(f.Begins.Count-1,id,id,0,0,0);}
+            }
             var rooms = Arr(region, "nodes").Duplicate(); foreach (var room in Arr(region, "pockets")) rooms.Add(room);
             foreach (var raw in Arr(region, "pools"))
             {

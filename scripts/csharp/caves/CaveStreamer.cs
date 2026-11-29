@@ -904,7 +904,7 @@ public partial class CaveStreamer : Node3D
         {
             if(_surface_transaction!=null&&_rebuild_nodes.Count==0)
             {
-                if(Teleport){reserve_detail(new D());surface_status="active retained entrance";return;}
+                if(Teleport||_discovery_pending||_bundle.ContainsKey("local_only")){surface_status="active retained entrance";return;}
                 if(surface_distance(_protected_point)<=96){surface_status="active retained entrance";return;}close_surface();
             }
             attemptedColumns=null;reserve_detail(new D());surface_status="no nearby admitted entrance";return;
@@ -928,7 +928,7 @@ public partial class CaveStreamer : Node3D
     {
 
         var retained=new D();foreach(var value in transaction.patches){var node=value.As<MeshInstance3D>();retained[node.GetMeta("cave_cell")]=node;}
-        foreach(var key in _surface_owned.Keys){var old=_cells.ContainsKey(key)?_cells[key].As<Node>():null;if(Valid(old)&&!retained.Values.Contains(ObjectValue(old)))old!.QueueFree();if(!retained.ContainsKey(key))_cells.Remove(key);}
+        foreach(var key in _surface_owned.Keys){var old=_cells.ContainsKey(key)?_cells[key].As<Node>():null;if(Valid(old)&&!retained.Values.Contains(ObjectValue(old))){if(old is MeshInstance3D mesh){mesh.Visible=false;var body=mesh.GetNodeOrNull<StaticBody3D>("CaveCollision");if(body!=null)body.CollisionLayer=0;}old!.QueueFree();}if(!retained.ContainsKey(key))_cells.Remove(key);}
         _surface_owned.Clear();
         foreach(var value in data["cells"].AsGodotArray())
         {

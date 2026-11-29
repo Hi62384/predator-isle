@@ -255,6 +255,7 @@ internal static class FloorRelief
         if (f.Bins.TryGetValue(f.bin_cell(point), out var features))
             foreach (int feature in features)
             {
+                if(f.Kinds[feature]==4)continue; // volumetric chimneys are not floor supports
                 var a = f.Begins[feature]; var b = f.Ends[feature]; var q = new Vector2(point.X - a.X, point.Z - a.Z);
                 double t = 0, distance = q.Length(), floorY = a.Y, width = f.Dimensions[feature].X;
                 if (f.Kinds[feature] != 2)

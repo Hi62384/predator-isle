@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Linq;
 using A = Godot.Collections.Array;
 using D = Godot.Collections.Dictionary;
 
@@ -22,14 +23,16 @@ public partial class CaveColonyNetwork : CaveHiveNetwork
         if(Family(description)!=6||!region.ContainsKey("valid")||!region["valid"].AsBool()) return region;
         region["cave_family"]=6;region["geology"]=6;region["render_style"]=6;region["cross_section_style"]=0;region["colony_id"]=description["colony_id"];region["surface_colony_center"]=description["surface_center"];region["construction"]="excavated_compacted_earth";
         var nodes=Items(region,"nodes");var edges=Items(region,"edges");int enlarged=0;
-        for(int index=1;index<nodes.Count;index++)
+        bool procedural=Procedural(region);
+        var anchors=Anchors(region,nodes,edges);
+        for(int index=procedural?0:1;index<nodes.Count;index++)
         {
-            var node=nodes[index].AsGodotDictionary();bool major=(index-1)%4==0;var candidate=node.Duplicate();candidate["chamber_radius"]=major?26:20;candidate["chamber_height"]=major?24:18;
+            var node=nodes[index].AsGodotDictionary();if(procedural&&node["level"].AsInt32()<0)continue;bool major=procedural?anchors.Contains(index)||Degree(node,edges)>=3:(index-1)%4==0;var candidate=node.Duplicate();candidate["chamber_radius"]=major?26:20;candidate["chamber_height"]=major?24:18;
             if(room_fits(candidate)&&Profiles.compatible(candidate["point"].AsVector3(),candidate["chamber_radius"].AsDouble(),candidate["chamber_height"].AsDouble(),region,new A())){node["chamber_radius"]=candidate["chamber_radius"];node["chamber_height"]=candidate["chamber_height"];if(major) enlarged++;}
             node["excavation_role"]=major?"major_chamber":"secondary_chamber";
         }
-        region["underground_colony_center"]=nodes[nodes.Count>5?5:1].AsGodotDictionary()["point"];int branches=0,originalCount=nodes.Count;var cell=region["id"].AsVector2I();
-        foreach(int parentIndex in new[]{5,9})
+        region["underground_colony_center"]=nodes[procedural?anchors[0]:nodes.Count>5?5:1].AsGodotDictionary()["point"];int branches=0,originalCount=nodes.Count;var cell=region["id"].AsVector2I();
+        foreach(int parentIndex in anchors)
         {
             if(parentIndex>=originalCount) continue;var parent=nodes[parentIndex].AsGodotDictionary();
             for(int attempt=0;attempt<8;attempt++)

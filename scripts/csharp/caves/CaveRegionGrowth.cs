@@ -27,6 +27,7 @@ public partial class CaveNetwork
         internal double Deepest {get;private set;}=double.PositiveInfinity;
         internal double TargetFloor {get;private set;}
         internal int Rejections {get;private set;}
+        internal A Shafts {get;}=new();
         internal RegionGrowth(CaveNetwork graph,Vector2I region,Vector2 origin,A n,A e,A entry)
         {
             g=graph;cell=region;nodes=n;edges=e;entrances=entry;
@@ -242,6 +243,65 @@ public partial class CaveNetwork
                 route["loop"]=true;edges.Add(route);loops--;
             }
         }
+        // Optional geological chimneys. These have no role in graph reachability:
+        // the entire walkable backbone remains traversable without climbing.
+        private void GrowShafts()
+        {
+            int count=Math.Min(6,buried.Count/5+1);
+            var candidates=buried.Where(v=>Number(v,"local_depth_m")>140).ToArray();
+            var used=new HashSet<string>();
+            for(int attempt=0;attempt<count*5&&Shafts.Count<count&&candidates.Length>0;attempt++)
+            {
+                var room=candidates[Math.Min(candidates.Length-1,(int)(R()*candidates.Length))];
+                string id=room["id"].AsString();if(used.Contains(id))continue;
+                var floor=room["point"].AsVector3();
+                float radius=(float)(4+R()*4);
+                var dir=Direction(R()*Math.Tau);
+                var start=floor+Vector3.Up*(float)Math.Min(Number(room,"chamber_height")*.45,10);
+                var end=start+Vector3.Up*(float)(24+R()*65)+new Vector3(dir.X,0,dir.Y)*(float)(R()*32);
+                bool clear=true;
+                int stations=Math.Max(1,(int)Math.Ceiling(start.DistanceTo(end)/8));
+                for(int i=0;i<=stations&&clear;i++)
+                {
+                    var p=start.Lerp(end,(float)i/stations);var q=Xz(p);
+                    if(!Inside(q)){clear=false;break;}
+                    for(int z=-1;z<=1&&clear;z++)for(int x=-1;x<=1;x++)
+                    {
+                        double h=H(q+new Vector2(x,z)*(radius+2));
+                        if(!double.IsFinite(h)||p.Y-radius<MinFloor(h)||p.Y+radius>h-g.minimum_roof-3){clear=false;break;}
+                    }
+                }
+                if(!clear)continue;
+                // Avoid ending inside a neighbouring chamber or cutting into
+                // a higher walking floor. The parent is the only intended join.
+                foreach(var other in buried)
+                {
+                    if(other==room)continue;
+                    var p=other["point"].AsVector3();
+                    var axis=end-start;float t=Math.Clamp((p-start).Dot(axis)/axis.LengthSquared(),0,1);
+                    var nearest=start+axis*t;
+                    if(Xz(nearest-p).Length()<Number(other,"chamber_radius")+radius+4&&
+                        nearest.Y>=p.Y-radius-4&&nearest.Y<=p.Y+Number(other,"chamber_height")+radius+4){clear=false;break;}
+                }
+                if(!clear)continue;
+                foreach(var raw in edges)
+                {
+                    var edge=raw.AsGodotDictionary();var points=edge["points"].AsVector3Array();
+                    var axis=end-start;
+                    for(int i=0;i<points.Length&&clear;i++)
+                    {
+                        var p=points[i];float t=Math.Clamp((p-start).Dot(axis)/axis.LengthSquared(),0,1);
+                        var nearest=start+axis*t;
+                        if(nearest.Y<=start.Y+radius)continue;
+                        if(Xz(nearest-p).Length()<Number(edge,"half_width")+radius+5&&
+                            nearest.Y>=p.Y-radius-5&&nearest.Y<=p.Y+Number(edge,"headroom")+radius+5)clear=false;
+                    }
+                    if(!clear)break;
+                }
+                if(!clear)continue;
+                used.Add(id);Shafts.Add(new D{["parent"]=id,["start"]=start,["end"]=end,["radius"]=radius,["traversal"]="optional_chimney"});
+            }
+        }
         private void ExtraMouths()
         {
             int cap=Math.Clamp(g.EntrancesPerRegion,1,24);
@@ -287,6 +347,7 @@ public partial class CaveNetwork
             {Failure="deep_progression_unreachable";return false;}
             Branches();
             ExtraMouths();
+            GrowShafts();
             Failure="";
             return true;
         }
