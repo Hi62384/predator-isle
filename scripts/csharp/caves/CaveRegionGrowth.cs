@@ -304,7 +304,10 @@ public partial class CaveNetwork
                 var floor=room["point"].AsVector3();
                 float radius=(float)(4+R()*4);
                 var dir=Direction(R()*Math.Tau);
-                var start=floor+Vector3.Up*(float)Math.Min(Number(room,"chamber_height")*.45,10);
+                // A chimney may begin above the protected walking surface,
+                // never excavate a trap in the chamber's mandatory dry floor.
+                float lift=(float)Math.Max(radius+2,Math.Min(Number(room,"chamber_height")*.45,10));
+                var start=floor+Vector3.Up*lift;
                 var end=start+Vector3.Up*(float)(24+R()*65)+new Vector3(dir.X,0,dir.Y)*(float)(R()*32);
                 bool clear=true;
                 int stations=Math.Max(1,(int)Math.Ceiling(start.DistanceTo(end)/8));
@@ -339,7 +342,8 @@ public partial class CaveNetwork
                     {
                         var p=points[i];float t=Math.Clamp((p-start).Dot(axis)/axis.LengthSquared(),0,1);
                         var nearest=start+axis*t;
-                        if(nearest.Y<=start.Y+radius)continue;
+                        if(nearest.Y<=start.Y+radius &&
+                            (edge["from"].AsString()==id||edge["to"].AsString()==id))continue;
                         if(Xz(nearest-p).Length()<Number(edge,"half_width")+radius+5&&
                             nearest.Y>=p.Y-radius-5&&nearest.Y<=p.Y+Number(edge,"headroom")+radius+5)clear=false;
                     }

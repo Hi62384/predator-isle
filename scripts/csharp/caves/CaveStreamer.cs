@@ -164,6 +164,7 @@ public partial class CaveStreamer : Node3D
             if(parkedDiscoveryWorker is not null)
             {_idle.Add(parkedDiscoveryWorker);parkedDiscoveryWorker=null;}
             clear_surface_staging();_surface_request=new();_surface_batch=null;_surface_build_pending=false;_rebuild_nodes=new();_rebuild_columns=new();
+            ringRebind=null;ringRebindSources=null;_close_surface_on_partition=false;
             CancelInitialUpload();
             attemptedColumns=null;generatedSurface=null;reserve_detail(new D());
             _region=cell;_generation++;_wanted.Clear();_pending.Clear();_ready.Clear();_last_plan=Vector3.Inf;_discovery_pending=!discoveryCache.TryGet(cell,out var cached);_bundle=cached;
@@ -454,8 +455,13 @@ public partial class CaveStreamer : Node3D
     {if(key.Z!=0)return false;float span=(float)host!.Get("chunk_size").AsDouble();var bounds=new Rect2(new Vector2(key.X,key.Y)*span,Vector2.One*span);foreach(var keyValue in _detail_columns.Keys)if(bounds.Intersects(new Rect2((Vector2)keyValue.AsVector2I()*64,Vector2.One*64)))return true;return false;}
     public void reserve_detail(D columns)
     {if(columns.RecursiveEqual(_detail_columns))return;_detail_columns=columns.Duplicate();_rebuild_nodes=new();host!.Call("_refresh_visible_chunks",Teleport?host.Get("_teleport_destination").AsVector3():Vector3.Inf);}
+    // A local preview proves only one region, never the absence of an
+    // existing entrance in another region. During a discovery handoff retain
+    // the old canonical cut and rebind its current parents.
+    internal bool CanRetireSurface => _bundle.Count>0 && !_bundle.ContainsKey("local_only") && !_discovery_pending;
     public bool partition_ready(A nodes)
     {
+        ringRebind=null;ringRebindSources=null;_close_surface_on_partition=false;
         if(Teleport)
         {
             var destination=nearby_columns(host!.Get("_teleport_destination").AsVector3());
@@ -507,7 +513,7 @@ public partial class CaveStreamer : Node3D
         }
         if(_surface_transaction==null)return true;
         if(_renderer.matches(_surface_snapshot,nodes,_surface_columns))return true;
-        if((surface_distance(_protected_point)>96 && !_detail_columns.RecursiveEqual(_surface_columns))||Teleport){_close_surface_on_partition=true;return true;}
+        if((CanRetireSurface && surface_distance(_protected_point)>96 && !_detail_columns.RecursiveEqual(_surface_columns))||Teleport){_close_surface_on_partition=true;return true;}
         if(_surface_prepared?.ready_to_commit()==true)
         {
             var prepared=_surface_staging["request"].AsGodotDictionary();
@@ -568,8 +574,13 @@ public partial class CaveStreamer : Node3D
         if(_close_surface_on_partition){close_surface();_close_surface_on_partition=false;_rebuild_nodes=new();_rebuild_columns=new();}
         if(_surface_prepared!=null&&_surface_prepared.ready_to_commit())
         {
-            if(_surface_prepared.commit())adopt_surface(_surface_prepared,_surface_staging["request"].AsGodotDictionary()["snapshot"].AsGodotDictionary(),_surface_staging["data"].AsGodotDictionary());
-            _surface_prepared=null;_surface_staging=new();_rebuild_nodes=new();_rebuild_columns=new();
+            if(_surface_prepared.commit())
+            {
+                adopt_surface(_surface_prepared,_surface_staging["request"].AsGodotDictionary()["snapshot"].AsGodotDictionary(),_surface_staging["data"].AsGodotDictionary());
+                _surface_prepared=null;_surface_staging=new();
+            }
+            else clear_surface_staging();
+            _rebuild_nodes=new();_rebuild_columns=new();
         }
         if(_surface_transaction!=null)foreach(var value in active_parent_nodes())_surface_transaction.apply_node(value.As<MeshInstance3D>());
     }
@@ -895,7 +906,14 @@ public partial class CaveStreamer : Node3D
                 _surface_prepared=transaction;
             }
             if(_rebuild_nodes.Count==0&&!Teleport&&_surface_prepared.ready_to_commit())
-            {if(_surface_prepared.commit())adopt_surface(_surface_prepared,snapshot,_surface_staging["data"].AsGodotDictionary());_surface_prepared=null;_surface_staging=new();}return;
+            {
+                if(_surface_prepared.commit())
+                {
+                    adopt_surface(_surface_prepared,snapshot,_surface_staging["data"].AsGodotDictionary());
+                    _surface_prepared=null;_surface_staging=new();
+                }
+                else clear_surface_staging();
+            }return;
         }
         if (_detail_columns.Count>0 && _bundle.Count>0) ShowInitialEntrance(_detail_columns);
         if(_bundle.Count==0||_surface_build_pending||_surface_request.Count>0||now-_surface_poll_usec<250000)return;
@@ -904,7 +922,7 @@ public partial class CaveStreamer : Node3D
         {
             if(_surface_transaction!=null&&_rebuild_nodes.Count==0)
             {
-                if(Teleport||_discovery_pending||_bundle.ContainsKey("local_only")){surface_status="active retained entrance";return;}
+                if(Teleport||!CanRetireSurface){surface_status="active retained entrance";return;}
                 if(surface_distance(_protected_point)<=96){surface_status="active retained entrance";return;}close_surface();
             }
             attemptedColumns=null;reserve_detail(new D());surface_status="no nearby admitted entrance";return;

@@ -362,9 +362,8 @@ public partial class CaveWorkload : RefCounted
         if (field != null) { ClearSurface(); field.Set("include_surface_air", false); field.Set("opening_rock_cover", 6.0); }
         _last_frontiers = new(); _last_biome_ids = new(); _last_valid = true; if (field == null) return new();
         mesher.capture_boundary_values=capture_frontiers; mesher.GpuLattice=GpuLattice; var arrays = mesher.build(field,key,2);
-        if (capture_frontiers) _last_frontiers = Frontiers.build(field,key,mesher.boundary_values);
+        if (capture_frontiers) _last_frontiers = Frontiers.BuildCollision(field,key,mesher.boundary_values);
         var bound = SurfaceBiomes.bind(decorated(arrays,key),field,key); _last_biome_ids = bound["ids"].AsGodotArray(); _last_valid = bound["valid"].AsBool();
-        if (capture_frontiers) foreach (var face in _last_frontiers.Keys.ToArray()) _last_frontiers[face] = SurfaceBiomes.bind(_last_frontiers[face].AsGodotArray(),field,key,_last_biome_ids)["arrays"];
         return bound["arrays"].AsGodotArray();
     }
     public A decorated(A arrays, Vector3I key)
@@ -435,8 +434,7 @@ public partial class CaveWorkload : RefCounted
                     }
                     if (Enabled("seal_stream_frontiers"))
                     {
-                        var frontiers = Frontiers.build(field,key); groups["frontiers"] = frontiers;
-                        foreach (var face in frontiers.Keys.ToArray()) frontiers[face] = SurfaceBiomes.bind(frontiers[face].AsGodotArray(),field,key,ids)["arrays"];
+                        groups["frontiers"] = Frontiers.BuildCollision(field,key,new A());
                     }
                     result.Add(groups);
                 }

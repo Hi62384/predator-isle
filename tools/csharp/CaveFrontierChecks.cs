@@ -18,6 +18,17 @@ internal static class CaveFrontierChecks
         {
             var expected = old.Call("build", field, key); var actual = current.build(field, key);
             require(GD.VarToBytes(expected).SequenceEqual(GD.VarToBytes(actual)), "Frontier seal differs: " + key);
+            var collisionOnly=current.BuildCollision(field,key,new A());
+            require(collisionOnly.Count==actual.Count,"Physics-only frontier changed the sealed faces");
+            foreach(var face in collisionOnly.Keys)
+            {
+                var seal=collisionOnly[face].AsGodotArray();
+                var reference=actual[face].AsGodotArray();
+                require(seal[(int)Mesh.ArrayType.Vertex].AsVector3Array().SequenceEqual(reference[(int)Mesh.ArrayType.Vertex].AsVector3Array()),
+                    "Physics-only frontier changed collision triangles");
+                require(seal[(int)Mesh.ArrayType.Normal].VariantType==Variant.Type.Nil&&seal[(int)Mesh.ArrayType.Color].VariantType==Variant.Type.Nil,
+                    "Physics-only frontier allocated unused rendering channels");
+            }
             require(field.opening_rock_cover == 10, "Frontier failed to restore roof clip");
             if (actual.Count == 0) continue;
             var mesh = new MeshInstance3D(); owner.AddChild(mesh); using var material = new StandardMaterial3D();
