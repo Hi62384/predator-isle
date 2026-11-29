@@ -13,6 +13,10 @@ public partial class CaveStreamFrontiers : RefCounted
     private static readonly Vector3[] Other = { Vector3.Back, Vector3.Back, Vector3.Back, Vector3.Back, Vector3.Up, Vector3.Up };
     public D build(GodotObject volume, Vector3I key) => build(volume, key, new A());
     public D build(GodotObject volume, Vector3I key, A boundary_values)
+        => Build(volume,key,boundary_values,false);
+    internal D BuildCollision(GodotObject volume,Vector3I key,A boundaryValues)
+        => Build(volume,key,boundaryValues,true);
+    private D Build(GodotObject volume,Vector3I key,A boundary_values,bool collisionOnly)
     {
         var result = new D(); var origin = (Vector3)key * 64; using var mesher = new CaveMesher();
         if (!volume.Call("has_chunk", key).AsBool()) return result;
@@ -39,9 +43,14 @@ public partial class CaveStreamFrontiers : RefCounted
                     Emit(a, a + 1, a + 34); Emit(a, a + 34, a + 33);
                 }
                 if (vertices.Count == 0) continue;
-                var normals = new Vector3[vertices.Count]; var colors = new Color[vertices.Count];
-                System.Array.Fill(normals, inward); System.Array.Fill(colors, new Color(.38f, .35f, .3f, 1));
-                var arrays = new A(); arrays.Resize((int)Mesh.ArrayType.Max); arrays[(int)Mesh.ArrayType.Vertex] = vertices.ToArray(); arrays[(int)Mesh.ArrayType.Normal] = normals; arrays[(int)Mesh.ArrayType.Color] = colors; result[face] = arrays;
+                var arrays = new A(); arrays.Resize((int)Mesh.ArrayType.Max); arrays[(int)Mesh.ArrayType.Vertex] = vertices.ToArray();
+                if(!collisionOnly)
+                {
+                    var normals = new Vector3[vertices.Count]; var colors = new Color[vertices.Count];
+                    System.Array.Fill(normals, inward); System.Array.Fill(colors, new Color(.38f, .35f, .3f, 1));
+                    arrays[(int)Mesh.ArrayType.Normal] = normals; arrays[(int)Mesh.ArrayType.Color] = colors;
+                }
+                result[face] = arrays;
                 void Emit(int a, int b, int c)
                 {
                     if (values[a] >= 0 && values[b] >= 0 && values[c] >= 0) return;
@@ -70,8 +79,10 @@ public partial class CaveStreamFrontiers : RefCounted
         var container = new Node3D { Name = "CaveFrontiers" }; parent.AddChild(container);
         foreach (var entry in payload)
         {
-            var arrays = entry.Value.AsGodotArray(); var mesh = new ArrayMesh(); mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays); mesh.SurfaceSetMaterial(0, material);
-            var node = new MeshInstance3D { Mesh = mesh, CastShadow = shadows ? GeometryInstance3D.ShadowCastingSetting.DoubleSided : GeometryInstance3D.ShadowCastingSetting.Off }; node.SetMeta("face", entry.Key);
+            var arrays = entry.Value.AsGodotArray();
+            // The frontier is a physics-only streaming guard, never cave geometry.
+            // Do not upload a planar cap to the renderer or let it cast shadows.
+            var node = new MeshInstance3D { Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off }; node.SetMeta("face", entry.Key);
             var body = new StaticBody3D { Name = "FrontierCollision", CollisionLayer = 0, CollisionMask = 0 };
             var shape = new ConcavePolygonShape3D { BackfaceCollision = true, Data = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array() };
             body.AddChild(new CollisionShape3D { Shape = shape }); node.AddChild(body); container.AddChild(node);
@@ -87,7 +98,7 @@ public partial class CaveStreamFrontiers : RefCounted
             foreach (var child in container.GetChildren())
             {
                 var node = (MeshInstance3D)child; bool closed = !cells.ContainsKey(entry.Key.AsVector3I() + Directions[node.GetMeta("face").AsInt32()]);
-                node.Visible = closed; node.GetNode<StaticBody3D>("FrontierCollision").CollisionLayer = closed && collision_enabled ? 1u : 0u;
+                node.Visible = false; node.GetNode<StaticBody3D>("FrontierCollision").CollisionLayer = closed && collision_enabled ? 1u : 0u;
             }
         }
     }

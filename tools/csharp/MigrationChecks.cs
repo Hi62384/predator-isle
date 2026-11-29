@@ -25,7 +25,9 @@ public partial class MigrationChecks : Node
                 GetTree().Quit();
                 return;
             }
-            if (Array.IndexOf(OS.GetCmdlineUserArgs(),"bake-startup-caves")>=0)
+            bool bakeCaves=Array.IndexOf(OS.GetCmdlineUserArgs(),"bake-startup-caves")>=0;
+            bool verifyBakedCaves=Array.IndexOf(OS.GetCmdlineUserArgs(),"verify-startup-caves")>=0;
+            if(bakeCaves||verifyBakedCaves)
             {
                 var world=GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
                 AddChild(world);
@@ -35,44 +37,48 @@ public partial class MigrationChecks : Node
                 for(int z=-1;z<=1;z++) for(int x=-1;x<=1;x++)
                 {
                     var cell=new Vector2I(x,z);
-                    using var resource=new Resource();
                     var map=work.BuildLocalMap(cell);
-                    resource.SetMeta("map",GD.VarToBytes(map));
-                    if(cell==Vector2I.Zero) work.BakeEntranceGeometry(map,signature);
-                    resource.SetMeta("signature",signature);
-                    Require(ResourceSaver.Save(resource,CaveWorkload.StartupMapPath(cell),ResourceSaver.SaverFlags.Compress)==Error.Ok,"Saving startup cave map failed");
-                }
-                GetTree().Quit();return;
-            }
-            if (Array.IndexOf(OS.GetCmdlineUserArgs(),"tributary-layouts") >= 0)
-            {
-                foreach (long seed in new long[]{73921,2063,118})
-                {
-                    using var network = new CaveNetwork { activity=1, geological_morphology=true, EntrancesPerRegion=18 };
-                    network.configure(Callable.From<double,double,double>((x,z)=>72), Callable.From<double,double,double>((x,z)=>0), seed,1200);
-                    var region = network.region(Vector2I.Zero);
-                    int sideJoins=0, winding=0;
-                    foreach (var item in region["edges"].AsGodotArray())
+                    if(bakeCaves)
                     {
-                        var edge = item.AsGodotDictionary();
-                        if (!edge["entrance"].AsBool()) continue;
-                        var path = edge["points"].AsVector3Array();
-                        float length=0;
-                        for(int i=1;i<path.Length;i++) length+=path[i-1].DistanceTo(path[i]);
-                        if(length > path[0].DistanceTo(path[^1])*1.04f) winding++;
-                        string own = edge["from"].AsString()+":confluence";
-                        string end = edge["to"].AsString();
-                        if(end==own)
-                            foreach(var other in region["edges"].AsGodotArray())
-                            {
-                                var reach=other.AsGodotDictionary();
-                                if(reach["from"].AsString()==own){end=reach["to"].AsString();break;}
-                            }
-                        if(end.EndsWith(":confluence",StringComparison.Ordinal))sideJoins++;
+                        using var resource=new Resource();
+                        resource.SetMeta("map",GD.VarToBytes(map));
+                        work.BakeEntranceGeometry(map,signature);
+                        resource.SetMeta("signature",signature);
+                        Require(ResourceSaver.Save(resource,CaveWorkload.StartupMapPath(cell),ResourceSaver.SaverFlags.Compress)==Error.Ok,"Saving startup cave map failed");
                     }
-                    GD.Print($"Seed {seed}: {sideJoins} entrances joined earlier passages, {winding} curved approaches");
-                    Require(sideJoins>0 && winding>0,"Repeated radial entrance layout");
+                    else
+                    {
+                        var cached=work.ReadStartupMap(cell);
+                        Require(cached!=null,"Startup cave map absent or stale at "+cell);
+                        cached!.Remove("baked_signature");cached.Remove(CaveCompiledFields.BundleId);
+                        map.Remove(CaveCompiledFields.BundleId);
+                        Require(GD.VarToBytes(map).AsSpan().SequenceEqual(GD.VarToBytes(cached)),"Baked map changed the canonical cave graph at "+cell);
+                        Require(work.use_bundle(work.BuildLocalMap(cell)),"Baked local cave field failed at "+cell);
+                    }
+                    GD.Print($"STARTUP_CAVE_MAP {cell}: {map["entrances"].AsGodotArray().Count} mouths; signature={signature}");
                 }
+                GD.Print($"Startup cave {(bakeCaves?"bake":"verification")} passed: {_checks} checks");
+                await Finish();return;
+            }
+            if(Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-graph-export")>=0)
+            {
+                using var work=new CaveWorkload();
+                Require(work.configure(GD.Load<Resource>("res://config/world/terrain_settings.tres"),GD.Load<Resource>("res://config/caves/cave_settings.tres"),73921,0),"Cave survey configuration rejected");
+                var bundle=work.discover(Vector2I.Zero);
+                Require(!bundle.ContainsKey("error"),"Cave survey discovery failed");
+                var report=CaveGraphDiagnostics.Build(bundle["regions"].AsGodotArray(),bundle["connections"].AsGodotArray());
+                using var output=Godot.FileAccess.Open("user://cave_debug_graph.json",Godot.FileAccess.ModeFlags.Write);
+                Require(output!=null,"Cannot write cave graph report");output!.StoreString(Json.Stringify(report,"  "));
+                GD.Print("Cave graph report: "+ProjectSettings.GlobalizePath("user://cave_debug_graph.json"));
+                await Finish();return;
+            }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(),"tributary-layouts") >= 0 ||
+                Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-quality-only") >= 0 ||
+                Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-mouths-only") >= 0)
+            {
+                _mode="cave-quality";
+                CaveGenerationQualityChecks.Run(Require,Array.IndexOf(OS.GetCmdlineUserArgs(),"extended-cave-quality")>=0);
+                MigrationEvidence.Write(_mode,_checks,true,CaveGenerationQualityChecks.Measurements);
                 await Finish();return;
             }
             if (Array.IndexOf(OS.GetCmdlineUserArgs(),"distance-key") >= 0)
@@ -110,6 +116,16 @@ public partial class MigrationChecks : Node
                 Require(!stream.entrance_needed(entrance,mouth+Vector3.Right*1000),"Distant mouth requested");
                 await Finish();return;
             }
+            // Previous diagnostic names remain accepted, but all use the
+            // current generated graph rather than retired beach/vault IDs.
+            if(Array.Exists(OS.GetCmdlineUserArgs(),arg=>arg is "live-procedural-cave" or "live-beach-mouth" or
+                "fly-to-beach-mouth" or "live-underground" or "vault-flight"))
+            {
+                _mode="live-procedural-cave";
+                var evidence=await CaveLiveOverhaulCheck.Run(this,Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                await Finish();return;
+            }
             var flightArg=Array.Find(OS.GetCmdlineUserArgs(),arg=>arg.StartsWith("interior-flight="));
             if(flightArg!=null){
                 int seed=int.Parse(flightArg.Split('=')[1]);
@@ -128,54 +144,6 @@ public partial class MigrationChecks : Node
                     if(map["entrances"].AsGodotArray().Count>0)break;
                 }
                 GD.Print("Buried split-and-rejoin passages: "+map["regions"].AsGodotArray()[0].AsGodotDictionary()["fracture_passages"].AsGodotArray().Count);
-                if(Array.IndexOf(OS.GetCmdlineUserArgs(),"vault-flight")>=0){
-                    var nodes=map["regions"].AsGodotArray()[0].AsGodotDictionary()["nodes"].AsGodotArray();
-                    var center=nodes[0].AsGodotDictionary()["point"].AsVector3();
-                    foreach(var raw in nodes){
-                        var n=raw.AsGodotDictionary();
-                        if(n["id"].AsString().EndsWith(":1:0")){center=n["point"].AsVector3();break;}
-                    }
-                    float angle=Mathf.Sin(center.X*.031f+center.Z*.013f)*Mathf.Pi;
-                    var across=new Vector3(Mathf.Cos(angle),0,Mathf.Sin(angle));
-                    var forward=new Vector3(-across.Z,0,across.X);
-                    Vector3 Spot(float x,float y,float z)=>center+x*across+y*Vector3.Up+z*forward;
-                    if(!gameLighting)foreach(var position in new[]{Spot(-17,5,8),Spot(16,-7,-14),Spot(-3,13,-3)}){
-                        world.AddChild(new OmniLight3D{Position=position,OmniRange=64,OmniAttenuation=.5f,LightEnergy=1.7f});
-                    }
-                    var poses=new[]{Spot(-12,-10,-30),Spot(12,-11,15),Spot(20,10,24)};
-                    var aims=new[]{Spot(3,-2,3),Spot(-7,-1,-6),Spot(-14,-4,-12)};
-                    flightCamera.GlobalPosition=poses[0];flightCamera.LookAt(aims[0]);
-                    var space=flightCamera.GetWorld3D().DirectSpaceState;
-                    var deadline=Time.GetTicksMsec()+120000;
-                    bool Hit(Vector3 a,Vector3 b)=>space.IntersectRay(PhysicsRayQueryParameters3D.Create(a,b)).Count>0;
-                    bool BridgeSupportsCrossing(){
-                        for(int x=-18;x<=18;x+=3){
-                            float z=4*Mathf.Sin(x*.067f+center.X*.043f)+2.5f*Mathf.Sin(x*.12f+center.X*.043f*.6f);
-                            if(!Hit(Spot(x,7,z),Spot(x,-5,z)))return false;
-                        }
-                        return true;
-                    }
-                    while(!BridgeSupportsCrossing() ||
-                          !Hit(poses[0],poses[0]+Vector3.Down*25) || !Hit(poses[1],poses[1]+Vector3.Down*25)){
-                        Require(Time.GetTicksMsec()<deadline,"Chamber bridge or lower floor failed to stream at "+center+" "+caves.debug_text());
-                        await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);
-                    }
-                    for(int n=0;n<3;n++){
-                        var startPosition=flightCamera.GlobalPosition;
-                        for(int frame=1;frame<=90;frame++){
-                            flightCamera.GlobalPosition=startPosition.Lerp(poses[n],frame/90f);
-                            flightCamera.LookAt(aims[n]);
-                            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
-                        }
-                        await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
-                        if(gameLighting)Require(flightCamera.GetNodeOrNull<OmniLight3D>("CaveLight")==null,
-                            "Cave visibility still depends on a camera light switch");
-                        var pathName=System.IO.Path.Combine(System.IO.Path.GetTempPath(),$"vault-{seed}-{n}.png");
-                        Require(GetViewport().GetTexture().GetImage().SavePng(pathName)==Error.Ok,"Capture failed");
-                        GD.Print($"Vault {seed} at {center} view {n}");
-                    }
-                    await Finish();return;
-                }
                 var entrance=map["entrances"].AsGodotArray()[0].AsGodotDictionary();
                 var path=entrance["access"].AsGodotDictionary()["points"].AsVector3Array();
                 // Follow the entrance through its buried junction into an adjoining passage.
@@ -287,112 +255,6 @@ public partial class MigrationChecks : Node
                 Require(samples>=2,"Flight did not traverse passage");
                 await Finish();return;
             }
-            bool approach = Array.IndexOf(OS.GetCmdlineUserArgs(),"fly-to-beach-mouth")>=0;
-            if(approach || Array.IndexOf(OS.GetCmdlineUserArgs(),"live-beach-mouth")>=0)
-            {
-                bool fromBootstrap = Array.IndexOf(OS.GetCmdlineUserArgs(), "from-world-startup") >= 0;
-                ulong boot = Time.GetTicksMsec();
-                if (fromBootstrap)
-                {
-                    // Exercise the same shader preparation as the playable game's startup scene.
-                    await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
-                    TerrainWorkerScripts.Prepare();
-                    await TerrainShaderPreparation.Prepare(GetTree(), GD.Load<Resource>("res://config/world/terrain_settings.tres"));
-                    GD.Print($"World shader preparation: {Time.GetTicksMsec() - boot} ms");
-                }
-                ulong start = Time.GetTicksMsec();
-                var world=GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
-                AddChild(world);
-                var terrain=world.GetNode<ChunkTerrain>("Terrain");
-                var caves=terrain.GetNode<CaveStreamer>("CaveStreaming");
-                var beachCamera=world.GetNode<Node3D>("FreeCamera");
-                beachCamera.GlobalPosition=new Vector3(51,85,378);
-                beachCamera.LookAt(new Vector3(49.65f,25.48f,371.20f));
-                ulong firstOpen=0, firstFineGround=0, firstGround=0;
-                ulong next=Time.GetTicksMsec();
-                if (approach) beachCamera.GlobalPosition = new Vector3(51,105,1070);
-                while(Time.GetTicksMsec()-start<180000)
-                {
-                    await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
-                    if (approach)
-                    {
-                        float remaining = Math.Max(0,700 - (Time.GetTicksMsec()-start)*.035f);
-                        beachCamera.GlobalPosition = new Vector3(51,105,370+remaining);
-                        beachCamera.LookAt(new Vector3(49.65f,25.48f,371.20f));
-                    }
-                    bool bakedVisible=caves.InitialEntranceVisible(new Vector2I(0,5));
-                    if(firstGround==0 && (bakedVisible || terrain.HasVisibleGround(terrain.world_to_chunk(new Vector3(50,26,371))))) firstGround=Time.GetTicksMsec();
-                    if (firstFineGround==0 && terrain.HasVisibleFineCell(terrain.world_to_chunk(new Vector3(50,26,371))))
-                        firstFineGround=Time.GetTicksMsec();
-                    if(bakedVisible || caves._surface_transaction?.committed==true && caves._surface_columns.ContainsKey(new Vector2I(0,5)))
-                    {
-                        if (firstOpen == 0)
-                        {
-                        firstOpen = Time.GetTicksMsec();
-                        GD.Print($"Beach mouth visible (initial surface={bakedVisible}) at {Time.GetTicksMsec()-start} ms, distance {Math.Abs(beachCamera.GlobalPosition.Z-370):0} m");
-                        if (fromBootstrap)
-                        {
-                            var cut = caves._surface_transaction!;
-                            var parentShader = terrain._terrain_material.Shader;
-                            bool shared = false;
-                            foreach (var patch in cut.patches)
-                            {
-                                var mesh = patch.As<MeshInstance3D>().Mesh;
-                                for (int i = 0; i < mesh.GetSurfaceCount(); i++)
-                                {
-                                    if (mesh.SurfaceGetMaterial(i) is not ShaderMaterial material ||
-                                        material.GetShaderParameter("cave_surface_payload").VariantType == Variant.Type.Nil) continue;
-                                    Require(material.Shader == parentShader, "Entrance surface compiled its own terrain shader");
-                                    shared = true;
-                                }
-                            }
-                            Require(shared, "No terrain-facing cave surface was rendered");
-                            GD.Print($"Beach uses the prepared terrain shader. Total elapsed from boot: {firstOpen - boot} ms");
-                        }
-                        if (approach) Require(beachCamera.GlobalPosition.Z > 405,"Entrance missed the approach deadline");
-                        }
-                        if (Time.GetTicksMsec()-start < (approach ? 20500UL : 32000UL)) continue;
-                        GD.Print($"First visible fine beach tile: {(firstFineGround==0 ? -1L : (long)(firstFineGround-start))} ms; mouth: {firstOpen-start} ms");
-                        GD.Print($"First ground at any visible layer {(long)firstGround-(long)start} ms, delay to opening {(long)firstOpen-(long)firstGround} ms");
-                        Require(firstGround!=0 && (long)firstOpen-(long)firstGround<=3000,"Mouth appeared over three seconds after terrain");
-                        Require(firstOpen-start<=3000,"Cold entrance exceeded three seconds");
-                        GD.Print($"Cave border segments in rendered cut {terrain.CaveBorderSegments}");
-                        Require(terrain.CaveBorderSegments>0,"Cave perimeter missing from seam stitch");
-                        Require(firstFineGround!=0 && firstOpen<=firstFineGround,"Fine beach was visible before cave cut");
-                        if (DisplayServer.GetName()!="headless")
-                        {
-                            await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
-                            GetViewport().GetTexture().GetImage().SavePng(System.IO.Path.Combine(System.IO.Path.GetTempPath(),"predator-beach-mouth.png"));
-                        }
-                        await Finish();return;
-                    }
-                    if (firstOpen != 0) throw new Exception("Beach entrance disappeared during approach");
-                    if(Time.GetTicksMsec()>=next)
-                    {GD.Print($"Beach at {Time.GetTicksMsec()-start} ms, ground {terrain.get_height_at(beachCamera.GlobalPosition)}, {caves.surface_status}, {caves.discovery_progress}, {caves.last_error}, active {terrain._active_chunks.Count}, wanted {terrain._wanted.Count}, {terrain.last_error}, columns {caves._detail_columns.Count}, batch {caves._surface_batch?.cursor}/{caves._surface_batch?.received.Count}");next=Time.GetTicksMsec()+250;}
-                }
-                throw new Exception("Beach entrance failed to open: "+caves.surface_status+" "+caves.last_error);
-            }
-            if(Array.IndexOf(OS.GetCmdlineUserArgs(),"live-underground")>=0)
-            {
-                var world=GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
-                AddChild(world);
-                var terrain=world.GetNode<ChunkTerrain>("Terrain");
-                var caveCamera=world.GetNode<Node3D>("FreeCamera");
-                var caves=terrain.GetNode<CaveStreamer>("CaveStreaming");
-                var key=new Vector3I(8,-1,9);
-                caveCamera.GlobalPosition=(Vector3)key*64+Vector3.One*32;
-                ulong start=Time.GetTicksMsec();
-                while(Time.GetTicksMsec()-start<120000)
-                {
-                    await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
-                    if(caves._cells.TryGetValue(key,out var value)&&value.AsGodotObject() is MeshInstance3D node&&node.Mesh!=null&&node.IsVisibleInTree())
-                    {
-                        GD.Print($"Live underground cell {key} visible after {Time.GetTicksMsec()-start} ms");
-                        await Finish();return;
-                    }
-                }
-                throw new Exception("Underground cell timed out: "+caves.debug_text()+" "+caves.discovery_progress+" "+caves.last_error);
-            }
             if(Array.IndexOf(OS.GetCmdlineUserArgs(),"world-cave-mouths")>=0)
             {
                 using var work=new PredatorIsle.Caves.CaveWorkload();
@@ -400,7 +262,13 @@ public partial class MigrationChecks : Node
                     GD.Load<Resource>("res://config/caves/cave_settings.tres"),73921,0),"Game cave configuration rejected");
                 var position=Vector2I.Zero;
                 var region=work.network.region(position);
-                Require(region["valid"].AsBool(),"No generated cave network in the origin region");
+                for(int radius=1;radius<=2&&!region["valid"].AsBool();radius++)
+                    for(int z=-radius;z<=radius&&!region["valid"].AsBool();z++)
+                        for(int x=-radius;x<=radius&&!region["valid"].AsBool();x++)
+                        {
+                            position=new Vector2I(x,z);region=work.network.region(position);
+                        }
+                Require(region["valid"].AsBool(),"No generated cave network near the origin");
                 var bundle=new Godot.Collections.Dictionary{["cell"]=position,["regions"]=new Godot.Collections.Array{region},["connections"]=new Godot.Collections.Array()};
                 Require(work.use_bundle(bundle),"Generated network did not compile");
                 int mouths=0;bool underground=false;
@@ -424,56 +292,8 @@ public partial class MigrationChecks : Node
 
                 }
                 GD.Print($"Streamable entrances in origin region: {mouths}");
-                Require(mouths>=12 && underground,"Expected multiple exposed entrances and underground geometry");
+                Require(mouths>=1 && mouths<=3 && underground,"Expected sparse exposed entrances and real underground geometry");
                 await Finish();return;
-            }
-            if(Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-mouths-only")>=0)
-            {
-                using var network=new PredatorIsle.Caves.CaveNetwork{EntrancesPerRegion=3,OceanLevel=0,activity=1};
-                var flat=Callable.From<double,double,double>((x,z)=>100);
-                var dry=Callable.From<double,double,double>((x,z)=>-1000);
-                network.configure(flat,dry,17,1200);
-                var region=network.region(Vector2I.Zero);
-                Require(region["entrances"].AsGodotArray().Count==3,"Expected three dry entrances on the flat fixture");
-                double lowest=double.PositiveInfinity;
-                foreach(var value in region["nodes"].AsGodotArray())
-                    lowest=Math.Min(lowest,value.AsGodotDictionary()["point"].AsVector3().Y);
-                GD.Print($"Deepest generated floor Y {lowest}");
-                Require(lowest <= -950,"Expected a route to approximately Y -1000");
-                var layouts = new System.Collections.Generic.HashSet<string>();
-                for (int x=0; x<4; x++)
-                {
-                    var sample = network.region(new Vector2I(x,0));
-                    var counts = new int[4];
-                    var reachable = new System.Collections.Generic.HashSet<string>();
-                    var entrances = sample["entrances"].AsGodotArray();
-                    Require(entrances.Count == 3,"Missing flat-world entrance");
-                    reachable.Add(entrances[0].AsString());
-                    int before;
-                    do
-                    {
-                        before = reachable.Count;
-                        foreach (var value in sample["edges"].AsGodotArray())
-                        {
-                            var edge = value.AsGodotDictionary();
-                            string a = edge["from"].AsString(), b = edge["to"].AsString();
-                            if (reachable.Contains(a) || reachable.Contains(b)) { reachable.Add(a); reachable.Add(b); }
-                        }
-                    } while (reachable.Count != before);
-                    foreach (var value in sample["nodes"].AsGodotArray())
-                    {
-                        var node = value.AsGodotDictionary();
-                        Require(reachable.Contains(node["id"].AsString()),"Disconnected cave node");
-                        int level = node["level"].AsInt32();
-                        if (level >= 0) counts[level]++;
-                    }
-                    layouts.Add(string.Join("/",counts));
-                }
-                Require(layouts.Count >= 3,"Repeated cave layouts across regions");
-                GD.Print("Connected chamber counts by depth: "+string.Join(", ",layouts));
-                network.configure(Callable.From<double,double,double>((x,z)=>-2),dry,17);
-                Require(!network.region(Vector2I.Zero)["valid"].AsBool(),"An entrance was admitted below the global ocean");
-                GD.Print("Three dry entrances generated; submerged terrain rejected.");await Finish();return;
             }
             if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"blob-only")){_mode="blob";BlobRuntimeChecks.Run(this,Require);MigrationEvidence.Write(_mode,_checks,true);GD.Print($"C# blob runtime checks passed: {_checks}");await Finish();return;}
             if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"rings-only")){_mode="rings";TerrainRingChecks.Run(Require);MigrationEvidence.Write(_mode,_checks,true);GD.Print($"C# ring checks passed: {_checks}");await Finish();return;}
@@ -620,7 +440,7 @@ public partial class MigrationChecks : Node
             }
             if (System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "network-only"))
             {
-                _mode = "network"; CaveRouteChecks.Run(Require); MigrationEvidence.Write(_mode, _checks, true);
+                _mode = "network"; CaveRouteChecks.Run(Require); CaveGenerationQualityChecks.Run(Require,false); MigrationEvidence.Write(_mode, _checks, true,CaveGenerationQualityChecks.Measurements);
                 GD.Print($"C# cave network checks passed: {_checks}"); await Finish(); return;
             }
             if (System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "field-only"))

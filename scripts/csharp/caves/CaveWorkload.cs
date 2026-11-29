@@ -61,8 +61,9 @@ public partial class CaveWorkload : RefCounted
         mapSignature=null;_water_cache.Clear();discovery=null;configuration = caves.DuplicateDeep(Resource.DeepDuplicateMode.All); _seed = seed_value; _regions = new();
         builder = new TerrainMeshBuilder(); builder.Set("settings", terrain_settings.DuplicateDeep(Resource.DeepDuplicateMode.All));
         builder.Set("world_seed", seed_value); builder.Set("water_level", water); builder.Call("_configure_noise");
-        network = new CaveNetwork(); network.configure(Height, new Callable(builder, "get_water_surface_height"), seed_value, Number("maximum_depth_metres"));
+        network = new CaveNetwork(); network.configure(Height, new Callable(builder, "get_water_surface_height"), seed_value, CaveDepthLimit.FromSettings(configuration));
         network.EntrancesPerRegion=Math.Clamp((int)Number("entrances_per_region"),1,24);
+        network.BranchDensity=Number("underground_branch_density");
         network.OceanLevel=water;
         network.activity = Number("regional_activity"); network.half_width = Number("main_route_width_metres") * .5; network.headroom = Number("main_route_height_metres");
         network.minimum_roof = Number("minimum_rock_cover_metres"); network.maximum_grade = Number("maximum_route_grade");
@@ -79,7 +80,7 @@ public partial class CaveWorkload : RefCounted
         }
         _biomes.geometry_provider = Callable.From<D, D>(region => Features.decorate(region, configuration, _seed, Height, _magma_heat));
         network.region_finalizer = new Callable(_biomes, "decorate");
-        field = new PortalCaveField { RoundEntrance = true, maximum_depth = Number("maximum_depth_metres"), minimum_roof = Number("minimum_rock_cover_metres") };
+        field = new PortalCaveField { RoundEntrance = true, maximum_depth = CaveDepthLimit.FromSettings(configuration), minimum_roof = Number("minimum_rock_cover_metres") };
         bundle_key = new(int.MaxValue, int.MaxValue); compiledBundleId=-1; return true;
     }
     public D discover(Vector2I cell)
@@ -95,7 +96,7 @@ public partial class CaveWorkload : RefCounted
             foreach (var offset in new[] { Vector2I.Right, Vector2I.Down })
             {
                 var other = new Vector2I(x,z) + offset; if (other.X > cell.X + halo || other.Y > cell.Y + halo) continue;
-                var edge = network.connection(new(x,z), other); if (edge.Count > 0) edges.Add(edge);
+                edges.AddRange(network.connections(new(x,z),other));
             }
         var bundle = Stamp(new D { ["cell"] = cell, ["regions"] = regions, ["connections"] = edges, ["entrances"] = entrances });
         if (Registry.Get("enabled").AsBool()) bundle["cave_biome_regions"] = Regions.combine(regions, edges, Registry.Get("fallback_biome_id").AsString());
@@ -127,7 +128,13 @@ public partial class CaveWorkload : RefCounted
         if (!ResourceLoader.Exists(path)) return null;
         var resource=GD.Load<Resource>(path);
         if(resource == null || resource.GetMeta("signature","").AsString()!=MapSignature())return null;
-        var map=GD.BytesToVar(resource.GetMeta("map").AsByteArray()).AsGodotDictionary();
+        var bytes=resource.GetMeta("map",Array.Empty<byte>()).AsByteArray();
+        if(bytes.Length==0)return null;
+        var raw=GD.BytesToVar(bytes);
+        if(raw.VariantType!=Variant.Type.Dictionary)return null;
+        var map=raw.AsGodotDictionary();
+        if(!map.ContainsKey("cell")||map["cell"].AsVector2I()!=cell||!map.ContainsKey("regions")||
+            !map.ContainsKey("entrances")||!map.ContainsKey("connections")||!map.ContainsKey("local_only"))return null;
         map["baked_signature"]=resource.GetMeta("signature");
         return Stamp(map);
     }
@@ -216,8 +223,7 @@ public partial class CaveWorkload : RefCounted
                 {
                     var other=here+offset;
                     if(other.X>cell.X+cursor.Halo||other.Y>cell.Y+cursor.Halo)continue;
-                    var edge=network.connection(here,other);
-                    if(edge.Count>0)cursor.Edges.Add(edge);
+                    cursor.Edges.AddRange(network.connections(here,other));
                 }
                 continue;
             }
@@ -362,9 +368,8 @@ public partial class CaveWorkload : RefCounted
         if (field != null) { ClearSurface(); field.Set("include_surface_air", false); field.Set("opening_rock_cover", 6.0); }
         _last_frontiers = new(); _last_biome_ids = new(); _last_valid = true; if (field == null) return new();
         mesher.capture_boundary_values=capture_frontiers; mesher.GpuLattice=GpuLattice; var arrays = mesher.build(field,key,2);
-        if (capture_frontiers) _last_frontiers = Frontiers.build(field,key,mesher.boundary_values);
+        if (capture_frontiers) _last_frontiers = Frontiers.BuildCollision(field,key,mesher.boundary_values);
         var bound = SurfaceBiomes.bind(decorated(arrays,key),field,key); _last_biome_ids = bound["ids"].AsGodotArray(); _last_valid = bound["valid"].AsBool();
-        if (capture_frontiers) foreach (var face in _last_frontiers.Keys.ToArray()) _last_frontiers[face] = SurfaceBiomes.bind(_last_frontiers[face].AsGodotArray(),field,key,_last_biome_ids)["arrays"];
         return bound["arrays"].AsGodotArray();
     }
     public A decorated(A arrays, Vector3I key)
@@ -435,8 +440,7 @@ public partial class CaveWorkload : RefCounted
                     }
                     if (Enabled("seal_stream_frontiers"))
                     {
-                        var frontiers = Frontiers.build(field,key); groups["frontiers"] = frontiers;
-                        foreach (var face in frontiers.Keys.ToArray()) frontiers[face] = SurfaceBiomes.bind(frontiers[face].AsGodotArray(),field,key,ids)["arrays"];
+                        groups["frontiers"] = Frontiers.BuildCollision(field,key,new A());
                     }
                     result.Add(groups);
                 }

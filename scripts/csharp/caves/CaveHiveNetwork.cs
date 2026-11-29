@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Linq;
 using A = Godot.Collections.Array;
 using D = Godot.Collections.Dictionary;
 
@@ -33,8 +34,9 @@ public partial class CaveHiveNetwork : RefCounted
         for(int z=-2;z<=2;z++) for(int x=-2;x<=2;x++)
         {
             if(new Vector2(x,z).Length()>2.1) continue;
-            double depth=builder.Call("_get_height",point.X+x*radius*.5,point.Z+z*radius*.5).AsDouble()-point.Y;
-            if(!double.IsFinite(depth)||depth>Number("maximum_depth_metres")-4||depth<room["chamber_height"].AsDouble()+Number("minimum_rock_cover_metres")+4) return false;
+            double surface=builder.Call("_get_height",point.X+x*radius*.5,point.Z+z*radius*.5).AsDouble();
+            double depth=surface-point.Y;
+            if(!double.IsFinite(depth)||CaveDepthLimit.Violation(surface,point.Y,CaveDepthLimit.FromSettings(configuration)) > -4||depth<room["chamber_height"].AsDouble()+Number("minimum_rock_cover_metres")+4) return false;
         }
         return true;
     }
@@ -45,18 +47,35 @@ public partial class CaveHiveNetwork : RefCounted
         try {var a=parent["point"].AsVector3();var b=child["point"].AsVector3();return graph.Call("route",parent,child,new[]{new Vector2(a.X,a.Z),new Vector2(b.X,b.Z)}).AsGodotDictionary();}
         finally {graph.Set("half_width",width);graph.Set("headroom",height);}
     }
+    protected static bool Procedural(D region)=>region.ContainsKey("procedural_growth")&&region["procedural_growth"].AsBool();
+    protected static int Degree(D node,A edges)
+    {
+        string id=node["id"].AsString();return edges.Count(raw=>{var e=raw.AsGodotDictionary();return e["from"].AsString()==id||e["to"].AsString()==id;});
+    }
+    // Use actual connected chambers rather than positional slots in a
+    // fixed four-layer graph. Legacy reference fixtures keep their ordering.
+    protected static int[] Anchors(D region,A nodes,A edges)
+    {
+        if(!Procedural(region))return new[]{5,9}.Where(i=>i<nodes.Count).ToArray();
+        return Enumerable.Range(0,nodes.Count).Where(i=>nodes[i].AsGodotDictionary()["level"].AsInt32()>=0)
+            .OrderByDescending(i=>Degree(nodes[i].AsGodotDictionary(),edges))
+            .ThenByDescending(i=>nodes[i].AsGodotDictionary()["chamber_radius"].AsDouble()*nodes[i].AsGodotDictionary()["chamber_height"].AsDouble())
+            .ThenBy(i=>i).Take(2).ToArray();
+    }
     public virtual D decorate(D region,D description)
     {
         if(Family(description)!=7||!region.ContainsKey("valid")||!region["valid"].AsBool()) return region;
         region["cave_family"]=7;region["geology"]=7;region["render_style"]=7;region["cross_section_style"]=7;region["hive_id"]=description["hive_id"];region["surface_hive_center"]=description["surface_center"];region["hive_region"]=description["hive_region"];region["construction"]="assimilated_organic_volume";
         var nodes=Items(region,"nodes");var edges=Items(region,"edges");int enlarged=0;var cell=region["id"].AsVector2I();
-        for(int i=1;i<nodes.Count;i++)
+        bool procedural=Procedural(region);
+        var anchors=Anchors(region,nodes,edges);
+        for(int i=procedural?0:1;i<nodes.Count;i++)
         {
-            var node=nodes[i].AsGodotDictionary();bool major=(i-1)%4==0;var candidate=node.Duplicate();candidate["chamber_radius"]=major?26:22;candidate["chamber_height"]=major?26:20;
+            var node=nodes[i].AsGodotDictionary();if(procedural&&node["level"].AsInt32()<0)continue;bool major=procedural?anchors.Contains(i)||(Degree(node,edges)>=3):(i-1)%4==0;var candidate=node.Duplicate();candidate["chamber_radius"]=major?26:22;candidate["chamber_height"]=major?26:20;
             if(room_fits(candidate)&&Profiles.compatible(candidate["point"].AsVector3(),candidate["chamber_radius"].AsDouble(),candidate["chamber_height"].AsDouble(),region,new A())){node["chamber_radius"]=candidate["chamber_radius"];node["chamber_height"]=candidate["chamber_height"];if(major) enlarged++;}
             node["hive_role"]=major?"primary_nerve_junction":"organic_chamber";
         }
-        var core=nodes[nodes.Count>9?9:nodes.Count>5?5:1].AsGodotDictionary();region["underground_hive_center"]=core["point"];region["hive_core_node"]=core["id"];region["underground_geometry"]=true;var pockets=new A();var corePoint=core["point"].AsVector3();
+        var core=nodes[procedural?anchors[0]:nodes.Count>9?9:nodes.Count>5?5:1].AsGodotDictionary();region["underground_hive_center"]=core["point"];region["hive_core_node"]=core["id"];region["underground_geometry"]=true;var pockets=new A();var corePoint=core["point"].AsVector3();
         for(int lobe=0;lobe<6;lobe++)
         {
             double angle=Random(cell,4300)*Math.Tau+lobe*Math.Tau/6,span=30+Random(cell,4310+lobe)*8;
@@ -67,7 +86,7 @@ public partial class CaveHiveNetwork : RefCounted
             if(clear) pockets.Add(room);
         }
         region["pockets"]=pockets;region["pocket_passages"]=Profiles.passages(region,pockets);int branches=0,originalCount=nodes.Count;
-        foreach(int parentIndex in new[]{5,9})
+        foreach(int parentIndex in anchors)
         {
             if(parentIndex>=originalCount) continue;var parent=nodes[parentIndex].AsGodotDictionary();
             for(int attempt=0;attempt<8;attempt++)

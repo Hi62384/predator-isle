@@ -14,6 +14,14 @@ internal static class CaveFieldEvaluation
     /// (p >= 2), max(|x|,|y|) <= Lp <= Euclidean; a generous relative margin
     /// rejects uncertain near-surface arithmetic instead of trusting a GPU sign.
     /// Returns null whenever these bounds cannot determine the canonical sign.</summary>
+    private static double VolumeDistance(Vector3 point,Vector3 a,Vector3 b,Vector2 radius)
+    {
+        var scale=new Vector3(radius.X,radius.Y,radius.X);
+        var q=(point-a)/scale;var axis=(b-a)/scale;
+        float t=Math.Clamp(q.Dot(axis)/Math.Max(axis.LengthSquared(),.000001f),0,1);
+        return ((q-axis*t).Length()-1.0)*Math.Min(radius.X,radius.Y);
+    }
+
     internal static bool? CertifySign(CaveField f,Vector3 point,double ground,double? top=null)
     {
         if(!CaveField.SafePoint(point))return false;
@@ -27,7 +35,8 @@ internal static class CaveFieldEvaluation
         if(!f.Bins.TryGetValue(f.bin_cell(point),out var features))return false;
         if(!double.IsFinite(ground))return false;
         double depth=ground-point.Y;
-        if(depth>=f.maximum_depth)return false;
+        double depthViolation=CaveDepthLimit.Violation(ground,point.Y,f.maximum_depth);
+        if(depthViolation>=0)return false;
         const double margin=.0001;
         // Anything extremely close to a depth constraint takes the original
         // scalar path (including float-cast signed-zero behavior).
@@ -45,6 +54,13 @@ internal static class CaveFieldEvaluation
             int kind=f.Kinds[feature];if(kind==3)return null;bool opening=kind==1;
             if(opening?!openingAllowed:!closedAllowed)continue;
             var a=f.Begins[feature];var b=f.Ends[feature];var size=f.Dimensions[feature];
+            if(kind==4)
+            {
+                double d=VolumeDistance(point,a,b,size);
+                if(d-.12>margin)continue;
+                if(d+.12<-margin&&depthViolation < -margin&&depth-f.minimum_roof>margin)return true;
+                uncertain=true;continue;
+            }
             double floorY=a.Y,radius;
             if(kind==2)radius=new Vector2(point.X-a.X,point.Z-a.Z).Length();
             else
@@ -87,7 +103,7 @@ internal static class CaveFieldEvaluation
             double shift=style==7?.65:style==3?.24:(style is 2 or 4) ? .12 : 0;
             if(double.IsFinite(lower)&&lower-shift-.12>margin)continue;
             bool floorUnknown=kind==2&&floorReliefPossible;
-            bool depthSafe=f.maximum_depth-depth>margin&&
+            bool depthSafe=depthViolation < -margin&&
                 (opening?f.opening_rock_cover<=0||depth-f.opening_rock_cover>margin:depth-f.minimum_roof>margin);
             if(!floorUnknown&&depthSafe&&y>margin&&double.IsFinite(upper)&&upper+.12<-margin)return true;
             uncertain=true;
@@ -167,6 +183,7 @@ internal static class CaveFieldEvaluation
         {
             var a = f.Begins[feature]; var b = f.Ends[feature]; var size = f.Dimensions[feature]; double floorY = a.Y, radius;
             if(f.Kinds[feature]==3){closed=Math.Min(closed,Vault(point,a,size.X,out var rock));retainedRock=Math.Max(retainedRock,rock);continue;}
+            if(f.Kinds[feature]==4){closed=Math.Min(closed,VolumeDistance(point,a,b,size)+wall);continue;}
             if (f.Kinds[feature] == 2) radius = new Vector2(point.X - a.X, point.Z - a.Z).Length();
             else
             {
@@ -218,7 +235,7 @@ internal static class CaveFieldEvaluation
         double ground = f.ground_height(point); if (!double.IsFinite(ground)) return Far;
         double depth = ground - point.Y;
         if (f.opening_rock_cover > 0) opening = Math.Max(opening, f.opening_rock_cover - depth);
-        return Math.Min(Far, Math.Max(retainedRock,Math.Max(Math.Min(Math.Max(closed, f.minimum_roof - depth), opening), depth - f.maximum_depth)));
+        return Math.Min(Far, Math.Max(retainedRock,Math.Max(Math.Min(Math.Max(closed, f.minimum_roof - depth), opening), CaveDepthLimit.Violation(ground,point.Y,f.maximum_depth))));
     }
 }
 
@@ -238,6 +255,7 @@ internal static class FloorRelief
         if (f.Bins.TryGetValue(f.bin_cell(point), out var features))
             foreach (int feature in features)
             {
+                if(f.Kinds[feature]==4)continue; // volumetric chimneys are not floor supports
                 var a = f.Begins[feature]; var b = f.Ends[feature]; var q = new Vector2(point.X - a.X, point.Z - a.Z);
                 double t = 0, distance = q.Length(), floorY = a.Y, width = f.Dimensions[feature].X;
                 if (f.Kinds[feature] != 2)

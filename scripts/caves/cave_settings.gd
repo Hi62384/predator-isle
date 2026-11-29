@@ -6,12 +6,15 @@ extends Resource
 @export_group("Shared Cave Foundation")
 @export var enabled:bool=false
 @export_range(350,2000,1) var maximum_depth_metres:float=400
+@export var use_absolute_world_floor:bool=false
+@export_range(-10000,-1,1) var minimum_world_y:float=-1000
 @export_range(0,1,.01) var regional_activity:float=.85
 @export_range(8,24,.5) var minimum_rock_cover_metres:float=10
 @export_range(6,16,.5) var main_route_width_metres:float=8
 @export_range(6,16,.5) var main_route_height_metres:float=8
 @export_range(.1,.25,.01) var maximum_route_grade:float=.2
 @export_range(1,24,1) var entrances_per_region:int=1
+@export_range(0,2,.05) var underground_branch_density:float=1
 @export_group("Graph-Aware Cave Biomes")
 @export var biome_regions:Resource=preload("res://config/caves/cave_biome_regions.tres")
 @export_group("Default Geology")
@@ -57,7 +60,9 @@ func validation_errors()->Array[String]:
 	for value:float in [maximum_depth_metres,regional_activity,minimum_rock_cover_metres,main_route_width_metres,main_route_height_metres,maximum_route_grade,visible_radius_metres,preload_radius_metres,formation_density,seepage_density]:
 		if not is_finite(value):errors.append("Cave settings must be finite");return errors
 	if maximum_depth_metres<350 or maximum_depth_metres>2000:errors.append("Maximum cave depth must be350–2000m below the actual local surface")
+	if not is_finite(minimum_world_y) or minimum_world_y < -10000 or minimum_world_y>=0:errors.append("Absolute cave floor must be finite and between -10000 and -1m")
 	if regional_activity<0 or regional_activity>1:errors.append("Regional activity must be0–1")
+	if not is_finite(underground_branch_density) or underground_branch_density<0 or underground_branch_density>2:errors.append("Underground branch density must be finite0–2")
 	if formation_density<0 or formation_density>1:errors.append("Formation density must be0–1")
 	if seepage_density<0 or seepage_density>1:errors.append("Seepage density must be0–1")
 	if minimum_rock_cover_metres<8:errors.append("Closed routes require at least8m rock cover")

@@ -24,7 +24,7 @@ public partial class RouteSolver : RefCounted
         if (!validSurface || stations.Length < 2 || stations.Length > 4096) return reject;
         var sampleSurface=CaveHeightSampler.Bind(surface);
         foreach (double number in new[] { half_width, headroom, roof, maximum_depth, grade, start_floor, end_floor, flat_start_metres, flat_end_metres }) if (!double.IsFinite(number)) return reject;
-        if (half_width <= 0 || headroom <= 0 || roof < 0 || maximum_depth <= roof + headroom + 2 || grade <= 0 || grade > .5 || flat_start_metres < 0 || flat_end_metres < 0) return reject;
+        if (half_width <= 0 || headroom <= 0 || roof < 0 || (maximum_depth >= 0 && maximum_depth <= roof + headroom + 2) || grade <= 0 || grade > .5 || flat_start_metres < 0 || flat_end_metres < 0) return reject;
         cover ??= System.Array.Empty<float>();
         if (cover.Length > 0 && cover.Length != stations.Length) return reject;
         int count = stations.Length;
@@ -43,7 +43,7 @@ public partial class RouteSolver : RefCounted
             }
             double coverage = cover.Length > 0 ? cover[i] : 1;
             if (!double.IsFinite(coverage) || coverage < 0 || coverage > 1) return reject;
-            lower[i] = highest - maximum_depth + 4; upper[i] = lowest - (roof + headroom) * coverage; fieldBounds[i] = new((float)lowest, (float)highest);
+            lower[i] = CaveDepthLimit.LowerFloor(highest, maximum_depth, 4); upper[i] = lowest - (roof + headroom) * coverage; fieldBounds[i] = new((float)lowest, (float)highest);
             double distance = i > 0 ? stations[i].DistanceTo(stations[i - 1]) : 0;
             if (i > 0 && distance < .01) return reject;
             distances[i] = distance; length += distance; cumulative[i] = length;

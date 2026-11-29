@@ -28,11 +28,17 @@ internal static class CaveFeatureDispatchChecks
             require(actual["valid"].AsBool() == (settings.Count == 0), "Feature rejection/budget fixture did not exercise refusal");
         }
         using var thermal = new CaveFeatureTestProvider();
+        configuration.Set("use_absolute_world_floor",false);
         foreach (bool withContext in new[] { false, true })
         {
             var region = new D { ["valid"] = true }; var height = Callable.From<double, double, double>((x,z) => x + z + 100); Variant context = withContext ? Variant.From(thermal) : default;
             var expected = old.Call("decorate", region.Duplicate(true), configuration, 17, height, context); var actual = current.decorate(region.Duplicate(true), configuration, 17, height, withContext ? thermal : null);
-            require(GD.VarToBytes(expected).SequenceEqual(GD.VarToBytes(actual)), "Region provider dispatch/thermal annotation differs");
+            require(GD.VarToBytes(expected).SequenceEqual(GD.VarToBytes(actual)), "Relative-depth provider dispatch/thermal annotation differs");
         }
+        configuration.Set("use_absolute_world_floor",true);configuration.Set("minimum_world_y",-1000d);
+        var absolute=current.decorate(new D{["valid"]=true},configuration,17,Callable.From<double,double,double>((x,z)=>1800),thermal);
+        var fixture=absolute["fixture"].AsGodotDictionary();
+        require(fixture["depth"].AsDouble()==-1000&&fixture["context"].AsBool()&&absolute["thermal_marker"].AsInt64()==99,
+            "Absolute world floor or thermal context was not forwarded to biome geometry");
     }
 }

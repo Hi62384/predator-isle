@@ -15,7 +15,7 @@ public partial class MagmaCaveTubes : RefCounted
         if(!Profiles.compatible(p,width,headroom,region,Items(region,"pockets")))return false;
         foreach(var offset in new[]{Vector2.Zero,new Vector2((float)width,0),new Vector2((float)-width,0),new Vector2(0,(float)width),new Vector2(0,(float)-width)})
         {
-            double surface=height.Call((double)p.X+offset.X,(double)p.Z+offset.Y).AsDouble();if(!double.IsFinite(surface)||surface-p.Y>maximum_depth-4||surface-p.Y<headroom+minimum_roof+4)return false;
+            double surface=height.Call((double)p.X+offset.X,(double)p.Z+offset.Y).AsDouble();if(!double.IsFinite(surface)||CaveDepthLimit.Violation(surface,p.Y,maximum_depth)>-4||surface-p.Y<headroom+minimum_roof+4)return false;
         }
         foreach(var item in Items(region,"pools"))
         {

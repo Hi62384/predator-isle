@@ -54,6 +54,24 @@ public partial class ChunkTerrain
     internal bool HasCavePreviewOverlap =>
         flightNodes.Keys.Any(cell => CaveOwnsTerrainCell(cell));
 
+    // A portal can be published against temporary flight/middle coverage
+    // before the complete surrounding partition is ready. Do not retire the
+    // last displayed terrain alongside an exposed portal edge merely because
+    // the camera crossed a preview interest boundary.
+    private bool CaveRimNeedsFallback(Vector2I cell)
+    {
+        if(_cave_streamer?._surface_transaction is not { committed:true } ||
+           CaveOwnsTerrainCell(cell) || CommittedCell(cell.X,cell.Y))return false;
+        return FlightSides.Any(side=>CaveOwnsTerrainCell(cell+side));
+    }
+    private bool CaveRimNeedsMiddleFallback(Vector3I key,int span)
+    {
+        if(_cave_streamer?._surface_transaction is not { committed:true })return false;
+        for(int z=0;z<span;z++)for(int x=0;x<span;x++)
+            if(CaveRimNeedsFallback(new Vector2I(key.X*span+x,key.Y*span+z)))return true;
+        return false;
+    }
+
     internal bool HasVisibleFineCell(Vector2I cell)
     {
         if(_active_chunks.TryGetValue(new Vector3I(cell.X,cell.Y,0),out var value))
@@ -78,6 +96,8 @@ public partial class ChunkTerrain
         var state=(center,ahead,ringStream.FlightProductRevision,ringSourceRevision,(object)committedRender,_teleport_pending,
             (object?)_cave_streamer?._surface_transaction,(object?)_cave_streamer?._detail_columns,_cave_streamer?.AwaitingLocalMap==true);
         if(lastPreviewState==state&&!previewNeedsRetry){previewIdleSkips++;return;}
+        bool caveSeamChanged=lastPreviewState?.CaveCut!=state.Item7 ||
+            state.Item7!=null && !ReferenceEquals(lastPreviewState?.Render,state.Item5);
         lastPreviewState=state;previewNeedsRetry=false;
         var caves=CaveStreams().ToArray();
         bool changed=false;
@@ -86,10 +106,11 @@ public partial class ChunkTerrain
             var key=new Vector3I(cell.X,cell.Y,0);
             if(flightRevision==ringSourceRevision && !_teleport_pending && !_active_chunks.ContainsKey(key) &&
                !CaveOwnsTerrainCell(cell) &&
-               (Math.Max(Math.Abs(cell.X-center.X),Math.Abs(cell.Y-center.Y))<=1 ||
-                cell==ahead ||
-                Math.Max(Math.Abs(cell.X-center.X),Math.Abs(cell.Y-center.Y))<=2 && !CommittedCell(cell.X,cell.Y)) &&
-               !caves.Any(c=>c.DeferFinePreview(key)))continue;
+               (CaveRimNeedsFallback(cell) ||
+                ((Math.Max(Math.Abs(cell.X-center.X),Math.Abs(cell.Y-center.Y))<=1 ||
+                 cell==ahead ||
+                 Math.Max(Math.Abs(cell.X-center.X),Math.Abs(cell.Y-center.Y))<=2 && !CommittedCell(cell.X,cell.Y)) &&
+                 !caves.Any(c=>c.DeferFinePreview(key)))))continue;
             var node=flightNodes[cell].Node;node.Hide();node.QueueFree();flightNodes.Remove(cell);
             SetFlightCell(cell,false);changed=true;
         }
@@ -107,6 +128,9 @@ public partial class ChunkTerrain
             {
                 var key=new Vector3I(cell.X,cell.Y,0);
                 if(flightNodes.ContainsKey(cell)||_active_chunks.ContainsKey(key)||CaveOwnsTerrainCell(cell))continue;
+                // Retained rim support can be outside the regular fine window;
+                // never alias its wrapped coverage-mask texel with a new tile.
+                if(flightNodes.Keys.Any(other=>(other.X&7)==(cell.X&7)&&(other.Y&7)==(cell.Y&7)))continue;
                 var data=ringStream.ReadyFine(cell);
                 if(data is null||caves.Any(c=>c.DeferFinePreview(key)))continue;
                 if(!allowAdditions){previewNeedsRetry=true;break;}
@@ -159,7 +183,7 @@ public partial class ChunkTerrain
 
         }
         if(changed)flightTexture!.Update(flightMask);
-        if(changed || middleChanged){previewRebuilds++;UpdatePreviewSeams();}
+        if(changed || middleChanged || caveSeamChanged){previewRebuilds++;UpdatePreviewSeams();}
     }
     private Image? middleMask;
     private readonly Color[] middleCoverage=new Color[64*64];
@@ -215,8 +239,9 @@ public partial class ChunkTerrain
             int factor=key.Z==1?3:9;
             var pivot=(Vector2I)(((Vector2)center)/factor).Floor();
             if(!_teleport_pending && middleState?.Revision==ringSourceRevision &&
-               Math.Max(Math.Abs(key.X-pivot.X),Math.Abs(key.Y-pivot.Y))<=2 &&
-               (Math.Abs(key.X-pivot.X)<=1 && Math.Abs(key.Y-pivot.Y)<=1 || NeedsMiddleFallback(key,factor)))continue;
+               (CaveRimNeedsMiddleFallback(key,factor) ||
+                Math.Max(Math.Abs(key.X-pivot.X),Math.Abs(key.Y-pivot.Y))<=2 &&
+                (Math.Abs(key.X-pivot.X)<=1 && Math.Abs(key.Y-pivot.Y)<=1 || NeedsMiddleFallback(key,factor))))continue;
             node.Hide();node.QueueFree();middleNodes.Remove(key);middleSources.Remove(key);middleDraw.Remove(key);middleNeighbors.Remove(key);changed=true;
         }
         bool added=false;

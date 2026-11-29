@@ -18,6 +18,17 @@ internal static class CaveFrontierChecks
         {
             var expected = old.Call("build", field, key); var actual = current.build(field, key);
             require(GD.VarToBytes(expected).SequenceEqual(GD.VarToBytes(actual)), "Frontier seal differs: " + key);
+            var collisionOnly=current.BuildCollision(field,key,new A());
+            require(collisionOnly.Count==actual.Count,"Physics-only frontier changed the sealed faces");
+            foreach(var face in collisionOnly.Keys)
+            {
+                var seal=collisionOnly[face].AsGodotArray();
+                var reference=actual[face].AsGodotArray();
+                require(seal[(int)Mesh.ArrayType.Vertex].AsVector3Array().SequenceEqual(reference[(int)Mesh.ArrayType.Vertex].AsVector3Array()),
+                    "Physics-only frontier changed collision triangles");
+                require(seal[(int)Mesh.ArrayType.Normal].VariantType==Variant.Type.Nil&&seal[(int)Mesh.ArrayType.Color].VariantType==Variant.Type.Nil,
+                    "Physics-only frontier allocated unused rendering channels");
+            }
             require(field.opening_rock_cover == 10, "Frontier failed to restore roof clip");
             if (actual.Count == 0) continue;
             var mesh = new MeshInstance3D(); owner.AddChild(mesh); using var material = new StandardMaterial3D();
@@ -25,7 +36,7 @@ internal static class CaveFrontierChecks
             foreach (var node in mesh.GetNode<Node3D>("CaveFrontiers").GetChildren().Cast<MeshInstance3D>())
             {
                 sealedFaces++;
-                require(node.Visible && node.GetNode<StaticBody3D>("FrontierCollision").CollisionLayer == 1, "Missing neighbour not sealed");
+                require(!node.Visible && node.Mesh == null && node.GetNode<StaticBody3D>("FrontierCollision").CollisionLayer == 1, "Missing neighbour not sealed with invisible physics guard");
                 require(node.GetNode<StaticBody3D>("FrontierCollision").GetChild<CollisionShape3D>(0).Shape is ConcavePolygonShape3D, "Frontier physics shape missing");
             }
             var neighbour = new MeshInstance3D(); owner.AddChild(neighbour);
@@ -38,7 +49,7 @@ internal static class CaveFrontierChecks
             foreach (var node in mesh.GetNode<Node3D>("CaveFrontiers").GetChildren().Cast<MeshInstance3D>()) require(node.GetNode<StaticBody3D>("FrontierCollision").CollisionLayer == 0, "Disabled frontier collision remained active");
             mesh.Free();
         }
-        require(sealedFaces > 0, "Frontier fixture never exercised visible seals or native collision");
+        require(sealedFaces > 0, "Frontier fixture never exercised invisible seals or native collision");
         var captured = new A(); for (int i = 0; i < 6; i++) { var values = new float[1089]; for (int j = 0; j < values.Length; j++) values[j] = j % 3 == 0 ? -.5f : 1.5f; captured.Add(values); }
         require(GD.VarToBytes(old.Call("build", field, Vector3I.Zero, captured)).SequenceEqual(GD.VarToBytes(current.build(field, Vector3I.Zero, captured))), "Captured frontier lattice differs");
         using var water = new CaveWaterRenderer(); var originalWater = GD.Load<GDScript>("res://scripts/caves/water_renderer.gd");

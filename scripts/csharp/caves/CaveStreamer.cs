@@ -164,6 +164,7 @@ public partial class CaveStreamer : Node3D
             if(parkedDiscoveryWorker is not null)
             {_idle.Add(parkedDiscoveryWorker);parkedDiscoveryWorker=null;}
             clear_surface_staging();_surface_request=new();_surface_batch=null;_surface_build_pending=false;_rebuild_nodes=new();_rebuild_columns=new();
+            ringRebind=null;ringRebindSources=null;_close_surface_on_partition=false;
             CancelInitialUpload();
             attemptedColumns=null;generatedSurface=null;reserve_detail(new D());
             _region=cell;_generation++;_wanted.Clear();_pending.Clear();_ready.Clear();_last_plan=Vector3.Inf;_discovery_pending=!discoveryCache.TryGet(cell,out var cached);_bundle=cached;
@@ -454,8 +455,13 @@ public partial class CaveStreamer : Node3D
     {if(key.Z!=0)return false;float span=(float)host!.Get("chunk_size").AsDouble();var bounds=new Rect2(new Vector2(key.X,key.Y)*span,Vector2.One*span);foreach(var keyValue in _detail_columns.Keys)if(bounds.Intersects(new Rect2((Vector2)keyValue.AsVector2I()*64,Vector2.One*64)))return true;return false;}
     public void reserve_detail(D columns)
     {if(columns.RecursiveEqual(_detail_columns))return;_detail_columns=columns.Duplicate();_rebuild_nodes=new();host!.Call("_refresh_visible_chunks",Teleport?host.Get("_teleport_destination").AsVector3():Vector3.Inf);}
+    // A local preview proves only one region, never the absence of an
+    // existing entrance in another region. During a discovery handoff retain
+    // the old canonical cut and rebind its current parents.
+    internal bool CanRetireSurface => _bundle.Count>0 && !_bundle.ContainsKey("local_only") && !_discovery_pending;
     public bool partition_ready(A nodes)
     {
+        ringRebind=null;ringRebindSources=null;_close_surface_on_partition=false;
         if(Teleport)
         {
             var destination=nearby_columns(host!.Get("_teleport_destination").AsVector3());
@@ -507,7 +513,7 @@ public partial class CaveStreamer : Node3D
         }
         if(_surface_transaction==null)return true;
         if(_renderer.matches(_surface_snapshot,nodes,_surface_columns))return true;
-        if((surface_distance(_protected_point)>96 && !_detail_columns.RecursiveEqual(_surface_columns))||Teleport){_close_surface_on_partition=true;return true;}
+        if((CanRetireSurface && surface_distance(_protected_point)>96 && !_detail_columns.RecursiveEqual(_surface_columns))||Teleport){_close_surface_on_partition=true;return true;}
         if(_surface_prepared?.ready_to_commit()==true)
         {
             var prepared=_surface_staging["request"].AsGodotDictionary();
@@ -568,8 +574,13 @@ public partial class CaveStreamer : Node3D
         if(_close_surface_on_partition){close_surface();_close_surface_on_partition=false;_rebuild_nodes=new();_rebuild_columns=new();}
         if(_surface_prepared!=null&&_surface_prepared.ready_to_commit())
         {
-            if(_surface_prepared.commit())adopt_surface(_surface_prepared,_surface_staging["request"].AsGodotDictionary()["snapshot"].AsGodotDictionary(),_surface_staging["data"].AsGodotDictionary());
-            _surface_prepared=null;_surface_staging=new();_rebuild_nodes=new();_rebuild_columns=new();
+            if(_surface_prepared.commit())
+            {
+                adopt_surface(_surface_prepared,_surface_staging["request"].AsGodotDictionary()["snapshot"].AsGodotDictionary(),_surface_staging["data"].AsGodotDictionary());
+                _surface_prepared=null;_surface_staging=new();
+            }
+            else clear_surface_staging();
+            _rebuild_nodes=new();_rebuild_columns=new();
         }
         if(_surface_transaction!=null)foreach(var value in active_parent_nodes())_surface_transaction.apply_node(value.As<MeshInstance3D>());
     }
@@ -626,8 +637,17 @@ public partial class CaveStreamer : Node3D
             if (!entrance_needed(item.Data,point)) continue;
             var mouthColumns = item.Data["columns"].AsGodotDictionary();
             if (mouthColumns.Count is 0 or >64) continue;
-            foreach (var key in mouthColumns.Keys) columns[key]=true;
-            if (columns.Count > 64) return _surface_columns.Duplicate();
+            var proposed=columns.Duplicate();
+            foreach(var key in mouthColumns.Keys)proposed[key]=true;
+            if(proposed.Count>64)return _surface_columns.Duplicate();
+            // Discovery and prefetch can see mouths beyond currently drawn
+            // terrain. Keep the published cut while waiting for rim support
+            // for another mouth, without preventing ordinary terrain builds.
+            if(!teleport && host is ChunkTerrain {nested_rings:true,authority_only:false} terrain &&
+                (_surface_transaction?.committed==true || new Vector2(item.Data["point"].AsVector3().X-origin.X,item.Data["point"].AsVector3().Z-origin.Y).LengthSquared()>128*128) &&
+                !mouthColumns.Keys.All(key=>_surface_columns.ContainsKey(key)) &&
+                !terrain.HasCaveRimCoverage(proposed))continue;
+            columns=proposed;
             break;
         }
         return columns;
@@ -682,6 +702,11 @@ public partial class CaveStreamer : Node3D
     {
         if(initialUpload!=null || host is not ChunkTerrain terrain || terrain.authority_only || Teleport ||
            columns.RecursiveEqual(_surface_columns))return;
+        // Near the initial spawn, terrain and its first cut may publish
+        // together. Subsequent/preloaded cuts must never appear as isolated
+        // islands before the existing terrain can support their full rim.
+        if((_surface_transaction?.committed==true || !allowBuild) &&
+            terrain.nested_rings && !terrain.HasCaveRimCoverage(columns))return;
         var cells=new A();
         var sourceColumns=columns;
         bool append=_surface_transaction?.committed==true &&
@@ -775,6 +800,16 @@ public partial class CaveStreamer : Node3D
                 upload.Nodes.Add(node);
             }
             if(useFrameBudget && Time.GetTicksUsec()-began>=Math.Max(2.0,host!.Get("upload_budget_ms").AsDouble())*1000)return;
+        }
+
+        // Recheck after the multi-frame upload: the camera may have moved
+        // and the previous surrounding preview may no longer be displayed.
+        if(_surface_transaction?.committed==true && host is ChunkTerrain {nested_rings:true} terrain &&
+            !terrain.HasCaveRimCoverage(upload.Columns))
+        {
+            CancelInitialUpload();
+            attemptedColumns=null;
+            return;
         }
 
         var patches=new A(upload.Nodes);
@@ -895,7 +930,14 @@ public partial class CaveStreamer : Node3D
                 _surface_prepared=transaction;
             }
             if(_rebuild_nodes.Count==0&&!Teleport&&_surface_prepared.ready_to_commit())
-            {if(_surface_prepared.commit())adopt_surface(_surface_prepared,snapshot,_surface_staging["data"].AsGodotDictionary());_surface_prepared=null;_surface_staging=new();}return;
+            {
+                if(_surface_prepared.commit())
+                {
+                    adopt_surface(_surface_prepared,snapshot,_surface_staging["data"].AsGodotDictionary());
+                    _surface_prepared=null;_surface_staging=new();
+                }
+                else clear_surface_staging();
+            }return;
         }
         if (_detail_columns.Count>0 && _bundle.Count>0) ShowInitialEntrance(_detail_columns);
         if(_bundle.Count==0||_surface_build_pending||_surface_request.Count>0||now-_surface_poll_usec<250000)return;
@@ -904,7 +946,7 @@ public partial class CaveStreamer : Node3D
         {
             if(_surface_transaction!=null&&_rebuild_nodes.Count==0)
             {
-                if(Teleport){reserve_detail(new D());surface_status="active retained entrance";return;}
+                if(Teleport||!CanRetireSurface){surface_status="active retained entrance";return;}
                 if(surface_distance(_protected_point)<=96){surface_status="active retained entrance";return;}close_surface();
             }
             attemptedColumns=null;reserve_detail(new D());surface_status="no nearby admitted entrance";return;
@@ -928,7 +970,7 @@ public partial class CaveStreamer : Node3D
     {
 
         var retained=new D();foreach(var value in transaction.patches){var node=value.As<MeshInstance3D>();retained[node.GetMeta("cave_cell")]=node;}
-        foreach(var key in _surface_owned.Keys){var old=_cells.ContainsKey(key)?_cells[key].As<Node>():null;if(Valid(old)&&!retained.Values.Contains(ObjectValue(old)))old!.QueueFree();if(!retained.ContainsKey(key))_cells.Remove(key);}
+        foreach(var key in _surface_owned.Keys){var old=_cells.ContainsKey(key)?_cells[key].As<Node>():null;if(Valid(old)&&!retained.Values.Contains(ObjectValue(old))){if(old is MeshInstance3D mesh){mesh.Visible=false;var body=mesh.GetNodeOrNull<StaticBody3D>("CaveCollision");if(body!=null)body.CollisionLayer=0;}old!.QueueFree();}if(!retained.ContainsKey(key))_cells.Remove(key);}
         _surface_owned.Clear();
         foreach(var value in data["cells"].AsGodotArray())
         {
@@ -964,6 +1006,34 @@ public partial class CaveStreamer : Node3D
         var task=WorkerThreadPool.AddTask(Callable.From(()=>result.Add(new D{["name"]=work.location_name(bundle,point)})));
         _jobs[task]=new D{["kind"]="location",["generation"]=generation,["work"]=work,["result"]=result,["point"]=point};
         locationPending=true;
+    }
+    public D debug_graph()
+    {
+        if(!OS.IsDebugBuild())return new();
+        var report=CaveGraphDiagnostics.Build(Get(_bundle,"regions",new A()).AsGodotArray(),Get(_bundle,"connections",new A()).AsGodotArray());
+        var frontierFaces=new A();
+        foreach(var pair in _cells)
+        {
+            var node=pair.Value.As<Node>();
+            if(!Valid(node))continue;
+            var root=node!.GetNodeOrNull<Node3D>("CaveFrontiers");if(root==null)continue;
+            foreach(var child in root.GetChildren())
+            {
+                var body=child.GetNodeOrNull<StaticBody3D>("FrontierCollision");
+                if(body!=null&&body.CollisionLayer!=0)frontierFaces.Add(new D{["cell"]=pair.Key,["face"]=child.GetMeta("face")});
+            }
+        }
+        report["streaming"]=new D{["region"]=_region,["discovery_pending"]=_discovery_pending,["discovery_progress"]=discovery_progress.Duplicate(true),
+            ["resident_cells"]=new A(_cells.Keys),["wanted_cells"]=new A(_wanted.Keys),["pending_cells"]=_pending.Duplicate(),["all_bundle_cells"]=Get(_bundle,"cells",new A()),
+            ["active_collision_frontiers"]=frontierFaces,["surface_status"]=surface_status,["last_error"]=last_error};
+        return report;
+    }
+    public bool debug_export_graph()
+    {
+        if(!OS.IsDebugBuild())return false;
+        using var file=Godot.FileAccess.Open("user://cave_debug_graph.json",Godot.FileAccess.ModeFlags.Write);
+        if(file==null)return false;
+        file.StoreString(Json.Stringify(debug_graph(),"  "));return true;
     }
     public string debug_text()=>$"Shared caves: {_cells.Count}/{_wanted.Count} cells, {_jobs.Count} jobs; entrance {surface_status}\n{_biome_debug}";
 }

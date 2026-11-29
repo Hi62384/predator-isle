@@ -1,0 +1,78 @@
+name: Procedural cave quality and live entrance validation
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/csharp/caves/**'
+      - 'scripts/csharp/terrain/**'
+      - 'tools/csharp/**'
+      - 'tools/caves/plot_cave_graph.py'
+      - 'data/caves/**'
+      - 'config/caves/**'
+      - '.github/workflows/cave-startup-rebuild.yml'
+  workflow_dispatch:
+# Godot 4.6.1 targets .NET 8. Do not bind its native interop to a newer preview runtime.
+env:
+  DOTNET_ROLL_FORWARD: LatestMinor
+permissions:
+  contents: read
+concurrency:
+  group: cave-quality-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  survey:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install Godot .NET and compile
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot"
+          curl --fail --location --retry 3 'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          ENGINE="$(find "$RUNNER_TEMP/godot" -type f -name 'Godot_v4.6.1-stable_mono_linux.x86_64' -print -quit)"
+          test -n "$ENGINE"
+          chmod +x "$ENGINE"
+          echo "GODOT_BIN=$ENGINE" >> "$GITHUB_ENV"
+          cat > NuGet.Config <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration><packageSources><clear/><add key="nuget.org" value="https://api.nuget.org/v3/index.json"/></packageSources></configuration>
+          XML
+          dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
+          "$ENGINE" --headless --editor --path . --import --quit
+      - name: Verify baked startup maps match live deterministic generation
+        run: |
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- verify-startup-caves
+      - name: Run extended native cave graph and actual scalar-volume survey
+        if: ${{ !cancelled() }}
+        run: |
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- cave-quality-only extended-cave-quality
+      - name: Verify actual entrance and deep collision during terrain LOD movement
+        if: ${{ !cancelled() }}
+        run: |
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy --max-fps 60 res://tools/csharp/migration_checks.tscn -- live-procedural-cave
+      - name: Export and visualize the actual production-world graph
+        if: ${{ !cancelled() }}
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- cave-graph-export
+          graph="$(find "$HOME/.local/share/godot/app_userdata" -name cave_debug_graph.json -print -quit)"
+          test -n "$graph"
+          mkdir -p "$RUNNER_TEMP/cave-survey"
+          cp "$graph" "$RUNNER_TEMP/cave-survey/"
+          python3 tools/caves/plot_cave_graph.py "$graph" "$RUNNER_TEMP/cave-survey"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: procedural-cave-evidence
+          path: |
+            data/csharp_check_cave-quality_latest.json
+            data/csharp_check_live-procedural-cave_latest.json
+            ${{ runner.temp }}/cave-survey/
+          if-no-files-found: warn

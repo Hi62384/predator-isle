@@ -76,7 +76,7 @@ public partial class CaveChamberProfiles : RefCounted
                 {
                     if (new Vector2(x, z).Length() > 2.1) continue;
                     double surface = sampleHeight(p.X + x * radius * .5, p.Z + z * radius * .5);
-                    if (!double.IsFinite(surface) || surface - p.Y > maximum_depth - 4 || surface - p.Y < headroom + minimum_roof + 4) { admitted = false; if(shortCircuit)break; }
+                    if (!double.IsFinite(surface) || CaveDepthLimit.Violation(surface,p.Y,maximum_depth) > -4 || surface - p.Y < headroom + minimum_roof + 4) { admitted = false; if(shortCircuit)break; }
                 }
                 if (admitted) pockets.Add(new D { ["id"] = node["id"].AsString() + ":lobe:" + lobe, ["point"] = p, ["level"] = node["level"], ["chamber_radius"] = radius, ["chamber_height"] = headroom, ["parent"] = node["id"] });
             }

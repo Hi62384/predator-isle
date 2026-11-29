@@ -13,6 +13,15 @@ internal static class CaveFieldChecks
     internal static void Run(Action<bool, string> require)
     {
         CheckGraphBlending(require);
+        using(var volumetric=new CaveField {height=Callable.From<double,double,double>((x,z)=>1850),maximum_depth=-1000})
+        {
+            require(volumetric.append_feature(new Vector3(32,-1002,32),new Vector3(32,-940,32),new Vector2(7,8),4,0),"Vertical sweep rejected");
+            require(volumetric.sample(new Vector3(32,-970,32))<0,"Vertical shaft center was not air");
+            require(volumetric.sample(new Vector3(32,-1001,32))>=0,"Absolute floor was breached");
+            require(volumetric.sample(new Vector3(42,-970,32))>=0,"Volumetric shaft leaked sideways");
+            require(volumetric.append_feature(new Vector3(32,1760,32),new Vector3(32,1800,32),new Vector2(6,6),4,0),"High-altitude sweep rejected");
+            require(volumetric.sample(new Vector3(32,1780,32))<0,"High-altitude underground volume was clipped");
+        }
         using(var chamber=new CaveField { height=Callable.From<double,double,double>((x,z)=>200) })
         {
             require(chamber.append_feature(new Vector3(32,20,32),new Vector3(32,20,32),new Vector2(22,34),2,0),"Deep chamber fixture rejected");

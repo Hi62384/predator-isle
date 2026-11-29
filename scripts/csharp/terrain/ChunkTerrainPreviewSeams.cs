@@ -81,6 +81,32 @@ public partial class ChunkTerrain
         previewSeams.Mesh=mesh;previewSeams.Show();
     }
 
+    // A new entrance replaces entire 64m columns, but its fitted ground
+    // terminates on terrain outside those columns. Preloaded geometry alone
+    // does not provide coverage for that rim.
+    internal bool HasCaveRimCoverage(Godot.Collections.Dictionary columns)
+    {
+        if(ringLayout is null||columns.Count==0)return false;
+        double size=ringLayout.BaseSize;
+        if(size>64||64%size!=0)return false;
+        int span=(int)(64/size);
+        foreach(var raw in columns.Keys)
+        {
+            var column=raw.AsVector2I();
+            foreach(var side in FlightSides)
+            {
+                if(columns.ContainsKey(column+side))continue;
+                for(int i=0;i<span;i++)
+                {
+                    var cell=new Vector2I(column.X*span+(side.X<0?-1:side.X>0?span:i),
+                        column.Y*span+(side.Y<0?-1:side.Y>0?span:i));
+                    if(SurfaceAt(cell) is null)return false;
+                }
+            }
+        }
+        return true;
+    }
+
     private sealed record CaveBorder(MeshInstance3D Node,int Side,bool AlongZ, double Line, Vector2I Neighbor, Vector3 Start, Vector3 End);
     private readonly List<MeshInstance3D> caveBorderNodes = new();
     private readonly HashSet<Vector2I> drawnCaveColumns = new();
@@ -94,15 +120,19 @@ public partial class ChunkTerrain
     private readonly Dictionary<MeshInstance3D,CaveBorderMesh> caveBorderMeshes = new();
     internal int CaveBorderSegments => caveBorders.Count;
     internal int UncoveredCaveBorderSegments { get; private set; }
+    internal Vector2I? FirstUncoveredCaveBorderCell {get;private set;}
+    private Godot.Collections.Dictionary? caveBorderColumns;
     private void AddCaveTerrainSeams(List<Vector3> vertices)
     {
-        UncoveredCaveBorderSegments=0;
+        UncoveredCaveBorderSegments=0;FirstUncoveredCaveBorderCell=null;
         var cut = _cave_streamer?._surface_transaction;
-        if (cut is null) { caveBorders.Clear(); caveBorderNodes.Clear(); drawnCaveColumns.Clear(); caveBorderMeshes.Clear(); return; }
+        if (cut is null || !cut.committed) { caveBorders.Clear(); caveBorderNodes.Clear(); drawnCaveColumns.Clear(); caveBorderMeshes.Clear(); caveBorderColumns=null; return; }
         float size = (float)ringLayout!.BaseSize;
         if (size > 64 || 64 % size != 0) return;
-        if (cut.patches.Count!=caveBorderNodes.Count || cut.patches.Where((node,i)=>node.As<MeshInstance3D>()!=caveBorderNodes[i]).Any())
+        if (caveBorderColumns==null || !caveBorderColumns.RecursiveEqual(cut.columns) ||
+            cut.patches.Count!=caveBorderNodes.Count || cut.patches.Where((node,i)=>node.As<MeshInstance3D>()!=caveBorderNodes[i]).Any())
         {
+            caveBorderColumns=cut.columns.Duplicate();
             caveBorderNodes.Clear();
             drawnCaveColumns.Clear();
             foreach(var old in caveBorderMeshes.Keys.ToArray())
@@ -172,6 +202,7 @@ public partial class ChunkTerrain
             if(visible is not {} terrain)
             {
                 UncoveredCaveBorderSegments++;
+                FirstUncoveredCaveBorderCell??=edge.Neighbor;
                 continue;
             }
             double start=edge.AlongZ?edge.Start.Z:edge.Start.X,end=edge.AlongZ?edge.End.Z:edge.End.X;

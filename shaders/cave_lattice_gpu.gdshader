@@ -26,6 +26,13 @@ float field_value(int index){
   int at=int(range.x)+i*5;
   vec4 a=data_at(at),b=data_at(at+1),shape=data_at(at+2),direction=data_at(at+3),grades=data_at(at+4);
   int kind=int(a.w),style=int(b.w);
+  if(kind==4){
+   vec3 scale=vec3(shape.x,shape.y,shape.x);
+   vec3 q3=(p-a.xyz)/scale,axis=(b.xyz-a.xyz)/scale;
+   float t=clamp(dot(q3,axis)/max(dot(axis,axis),.000001),0.0,1.0);
+   closed_value=min(closed_value,(length(q3-axis*t)-1.0)*shape.w+wall);
+   continue;
+  }
   float floor_y=a.y,radius=0.0;
   vec2 q=p.xz-a.xz;
   if(kind==2){
@@ -64,7 +71,7 @@ float field_value(int index){
  if(min(closed_value,opening)<4.0&&column.z>0.5){
   float depth=column.x-p.y;
   if(limits.w>0.0)opening=max(opening,limits.w-depth);
-  result=min(4.0,max(min(max(closed_value,limits.z-depth),opening),depth-limits.y));
+  result=min(4.0,max(min(max(closed_value,limits.z-depth),opening),(limits.y<0.0?limits.y-world.y:depth-limits.y)));
  }
  if(options.y>0.5)result=min(result,column.y-p.y);
  return result;

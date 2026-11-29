@@ -66,7 +66,7 @@ public partial class ShallowCaveChambers : RefCounted
                 if(++attempts>12)return region;var lateral=new Vector2(-heading.Y,heading.X)*(float)side;var diagonal=heading*(float)(23*Math.Cos(Math.PI/7.2))+lateral*(float)(23*Math.Sin(Math.PI/7.2));
                 var join=start+V(diagonal.X,grade*23*Math.Cos(Math.PI/7.2),diagonal.Y);var point=join+new Vector3(lateral.X,0,lateral.Y)*30;double finalDepth=height.Call(point.X,point.Z).AsDouble()-point.Y;
                 if(finalDepth<24||finalDepth>=40||!Profiles.compatible(point,14,10,region,Items(region,"pockets")))continue;
-                bool safe=true;for(int z=-2;z<=2;z++)for(int x=-2;x<=2;x++){double cover=height.Call(point.X+x*7,point.Z+z*7).AsDouble()-point.Y;if(!double.IsFinite(cover)||cover<minimum_roof+14||cover>maximum_depth-4)safe=false;}if(!safe)continue;
+                bool safe=true;for(int z=-2;z<=2;z++)for(int x=-2;x<=2;x++){double cover=height.Call(point.X+x*7,point.Z+z*7).AsDouble()-point.Y;if(!double.IsFinite(cover)||cover<minimum_roof+14||CaveDepthLimit.Violation(cover+point.Y,point.Y,maximum_depth)>-4)safe=false;}if(!safe)continue;
                 var path=new List<Vector3>();for(int retained=points.Length-1;retained>=index;retained--)path.Add(points[retained]);path.Add(join);path.Add(point);
                 string id=access["to"].AsString()+":shallow:0";var proposal=region.Duplicate(true);
                 proposal["pockets"].AsGodotArray().Add(new D {["id"]=id,["parent"]=access["to"].AsString(),["point"]=point,["level"]=0,["chamber_radius"]=14.0,["chamber_height"]=10.0,["shallow_chamber"]=true});

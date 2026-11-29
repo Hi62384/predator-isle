@@ -49,6 +49,12 @@ internal static class CaveDiscoveryChecks
         // A changed interest discards partial cursor state while retaining valid region memoization.
         incremental.discover_step(new Vector2I(3,4));var restarted=incremental.discover_step(new Vector2I(-5,-6));require(restarted["regions_ready"].AsInt32()==1,"A stale regional cursor crossed destination changes");
         var stream=new CaveStreamer{configuration=reference.configuration.DuplicateDeep(Resource.DeepDuplicateMode.All),_surface_transaction=new CaveSurfaceTransaction{committed=true}};stream.configuration.Set("seal_stream_frontiers",false);var point=new Vector3(10,20,10);stream._cells[Vector3I.Zero]=true;
+        
+        require(!stream.CanRetireSurface,"Empty discovery could retire a published cut");
+        stream._bundle["local_only"]=true;require(!stream.CanRetireSurface,"Local preview could retire a published cut");
+        stream._bundle.Remove("local_only");stream._bundle["regions"]=new Godot.Collections.Array();
+        stream._discovery_pending=true;require(!stream.CanRetireSurface,"Pending graph could retire a published cut");
+        stream._discovery_pending=false;require(stream.CanRetireSurface,"Completed graph could not retire an obsolete cut");
         stream._bundle["entrances"]=new Godot.Collections.Array{new Godot.Collections.Dictionary{["point"]=point,["columns"]=new Godot.Collections.Dictionary{[Vector2I.Zero]=true}}};
         require(!stream.traversal_ready(point),"Cave traversal accepted an unpublished entrance column");stream._surface_columns[Vector2I.Zero]=true;require(stream.traversal_ready(point),"Cave traversal did not read exposure dictionary keys");stream.Free();
     }
