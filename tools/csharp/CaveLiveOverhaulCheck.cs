@@ -133,12 +133,23 @@ internal static class CaveLiveOverhaulCheck
             }
             require(Time.GetTicksMsec()-deepStart<120000,"Deep generated chamber or its real floor collision failed to stream: "+stream.debug_text());
         }
+        ulong floorReady=Time.GetTicksMsec();
+        // The first floor can arrive before adjacent wall and ceiling cells.
+        // Capture only after the streaming plan around the camera has settled.
+        ulong settleDeadline=Time.GetTicksMsec()+120000;
+        while(!stream.position_ready(deep))
+        {
+            Healthy();
+            require(Time.GetTicksMsec()<settleDeadline,"Deep cave cells did not settle: "+stream.debug_text());
+            await owner.ToSignal(owner.GetTree(),SceneTree.SignalName.ProcessFrame);
+        }
         AuditFrontiers();
         require(invisibleGuards>0&&activeGuards>0,"Live cave test never exercised unloaded-neighbour collision guards");
         var evidence=new D{["mouth"]=new A{mouth.X,mouth.Y,mouth.Z},["deep_chamber"]=new A{deep.X,deep.Y,deep.Z},
             ["entrance_open_ms"]=(long)(opened-started),["stable_lod_frames"]=frames,
             ["entrance_after_visible_ground_ms"]=firstGround==0?0L:(long)(opened-firstGround),
-            ["deep_floor_ready_ms"]=(long)(Time.GetTicksMsec()-deepStart),["invisible_frontiers_checked"]=invisibleGuards,
+            ["deep_floor_ready_ms"]=(long)(floorReady-deepStart),
+            ["deep_cells_settled_ms"]=(long)(Time.GetTicksMsec()-deepStart),["invisible_frontiers_checked"]=invisibleGuards,
             ["active_collision_frontiers_checked"]=activeGuards,["dropouts"]=0};
         GD.Print("LIVE_CAVE_OVERHAUL "+Json.Stringify(evidence));
         if(DisplayServer.GetName()!="headless")
