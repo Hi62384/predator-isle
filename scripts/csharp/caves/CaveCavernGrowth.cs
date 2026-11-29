@@ -114,7 +114,10 @@ public partial class CaveNetwork
                 angle+=(Next()-.5)*Math.Tau*(1-rock.Fracture*.8);
                 float span=(float)(15+rock.Discharge*42+Next()*10);
                 var b=a+new Vector3((float)Math.Cos(angle)*span,
-                    (float)Math.Max(0,rock.Grain.Y*span*.36),(float)Math.Sin(angle)*span);
+                    (float)(rock.Grain.Y*span*.36),(float)Math.Sin(angle)*span);
+                // The protected parent floor remains intact while a lobe can
+                // follow descending bedding back toward that level.
+                b.Y=Math.Max(origin.Y,b.Y);
                 if(Xz(b-origin).Length()>reach||frontier.Any(p=>p.DistanceTo(b)<12))continue;
                 var nextRock=CaveGeology.At(b,seed_id);
                 if(nextRock.Dissolution<.12&&additions>1)continue;

@@ -24,7 +24,7 @@ internal static class CaveGenerationQualityChecks
         var sampledDepth=new double[6];
         var topology=new HashSet<string>();
         var geometrySections=new List<(float Width,float Height,float Asymmetry,float Sightline)>();
-        int geometryRegions=0;
+        int geometryRegions=0,descendingErosionVolumes=0;
         var cavernSections=new List<(float Width,float Height)>();
         var cases=new A();var reasons=new Dictionary<string,int>();
         var dry=Callable.From<double,double,double>((x,z)=>-2000);
@@ -118,6 +118,7 @@ internal static class CaveGenerationQualityChecks
                     var parent=nodes[v["parent"].AsString()]["point"].AsVector3();
                     double radius=v["radius"].AsDouble(),height=v["height"].AsDouble();int kind=v["kind"].AsInt32();
                     require(a.IsFinite()&&b.IsFinite()&&radius>0&&height>0,"Invalid connected erosion volume");
+                    if(b.Y<a.Y-.1f)descendingErosionVolumes++;
                     require(Math.Min(a.Y,b.Y)-(kind==4?height:0)>=parent.Y-.01,"Erosion volume undercuts its protected parent floor");
                     maxComplexReach=Math.Max(maxComplexReach,new Vector2(b.X-parent.X,b.Z-parent.Z).Length()+radius);
                 }
@@ -189,7 +190,8 @@ internal static class CaveGenerationQualityChecks
         Measurements=new D{["requested"]=requested,["admitted"]=valid,["rejected"]=rejected,["rejection_reasons"]=rejectionCounts,
             ["deep_networks"]=deep,["deepest_y"]=lowest,["mountain_mouth_regions"]=mountainMouths,["unique_topologies"]=topology.Count,
             ["optional_shafts"]=shaftCount,["rooms"]=roomsTotal,["edges"]=edgesTotal,["tested_connections"]=connections,
-            ["cavern_complex_regions"]=complexRegions,["connected_erosion_volumes"]=erosionVolumes,["maximum_complex_reach_m"]=maxComplexReach,
+            ["cavern_complex_regions"]=complexRegions,["connected_erosion_volumes"]=erosionVolumes,
+            ["descending_erosion_volumes"]=descendingErosionVolumes,["maximum_complex_reach_m"]=maxComplexReach,
             ["passage_length_m"]=totalLength,["length_below_local_300m_fraction"]=deepLength/totalLength,
             ["estimated_volume_m3"]=totalVolume,["estimated_volume_below_local_300m_fraction"]=deepVolume/totalVolume,
             ["elapsed_ms"]=sw.Elapsed.TotalMilliseconds,["landscapes"]=cases,
