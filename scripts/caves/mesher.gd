@@ -70,7 +70,10 @@ func tetra(points:PackedVector3Array,values:PackedFloat32Array,indices:Array)->v
 func build(volume,coordinate:Vector3i,step_metres:float=2)->Array:
 	vertices.clear();normals.clear();colors.clear();normal_cache.clear();boundary_values=[];field=volume;origin=Vector3(coordinate)*64
 	var shores=field.get("precise_shores");precise_shores=shores if shores is Array else []
-	if step_metres not in [1.0,2.0,4.0] or not field.has_chunk(coordinate):return []
+	if step_metres not in [1.0,2.0,4.0] or not field.has_chunk(coordinate):
+		field=null
+		precise_shores=[]
+		return []
 	var count:int=roundi(64/step_metres);var row:int=count+1;var plane:int=row*row;var points:=PackedVector3Array();var values:=PackedFloat32Array();points.resize(row*plane);values.resize(row*plane)
 	for z in range(row):
 		for y in range(row):
@@ -95,5 +98,10 @@ func build(volume,coordinate:Vector3i,step_metres:float=2)->Array:
 				var cube_points:=PackedVector3Array();var cube_values:=PackedFloat32Array()
 				for offset:int in offsets:cube_points.append(points[base+offset]);cube_values.append(values[base+offset])
 				for indices_tet:Array in TETS:tetra(cube_points,cube_values,indices_tet)
+	# The extraction is finished. In particular, do not keep a reference
+	# to a managed RefCounted field when its caller disposes it or reuses
+	# this mesher for another region.
+	field=null
+	precise_shores=[]
 	if vertices.is_empty():return []
 	var arrays:Array=[];arrays.resize(Mesh.ARRAY_MAX);arrays[Mesh.ARRAY_VERTEX]=vertices;arrays[Mesh.ARRAY_NORMAL]=normals;arrays[Mesh.ARRAY_COLOR]=colors;return arrays

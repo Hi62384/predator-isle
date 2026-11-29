@@ -11,6 +11,9 @@ on:
       - 'config/caves/**'
       - '.github/workflows/cave-startup-rebuild.yml'
   workflow_dispatch:
+# Godot 4.6.1 targets .NET 8. Do not bind its native interop to a newer preview runtime.
+env:
+  DOTNET_ROLL_FORWARD: LatestMinor
 permissions:
   contents: read
 concurrency:

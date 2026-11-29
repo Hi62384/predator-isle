@@ -63,6 +63,8 @@ internal static class CaveMesherOptimizationChecks
         // material geometry as the reference GDScript. GPU cave rendering uses
         // this immutable mesh without changing physics topology.
         var expected=reference.Call("build",field,Vector3I.Zero,4.0).AsGodotArray();
+        require(reference.Get("field").VariantType==Variant.Type.Nil,
+            "Legacy mesher retained a managed field after extraction");
         var actual=optimized.build(field,Vector3I.Zero,4);
         require(expected.Count>0&&actual.Count>0,"Cave fixture did not produce a surface");
         require(GD.VarToBytes(expected).SequenceEqual(GD.VarToBytes(actual)),
@@ -91,6 +93,8 @@ internal static class CaveMesherOptimizationChecks
             optimized.capture_boundary_values=true;
             reference.Set("capture_boundary_values",true);
             var original=reference.Call("build",styled,chunk,step).AsGodotArray();
+            require(reference.Get("field").VariantType==Variant.Type.Nil,
+                "Reused reference mesher retained its previous native field");
             var candidate=optimized.build(styled,chunk,step);
             require(original.Count>0&&GD.VarToBytes(original).SequenceEqual(GD.VarToBytes(candidate)),
                 "Reconstructed cave lattice changed style "+style+" geometry");
@@ -112,6 +116,8 @@ internal static class CaveMesherOptimizationChecks
             using var portalReference=GD.Load<GDScript>("res://scripts/caves/portal_mesher.gd").New().AsGodotObject();
             using var portalNative=new PortalCaveMesher();
             var originalMesh=portalReference.Call("build",portal,Vector3I.Zero,4.0).AsGodotArray();
+            require(portalReference.Get("field").VariantType==Variant.Type.Nil,
+                "Portal reference retained its managed field after extraction");
             var cachedMesh=portalNative.build(portal,Vector3I.Zero,4);
             require(originalMesh.Count>0&&
                 GD.VarToBytes(originalMesh).SequenceEqual(GD.VarToBytes(cachedMesh)),
