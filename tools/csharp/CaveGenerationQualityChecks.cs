@@ -23,6 +23,8 @@ internal static class CaveGenerationQualityChecks
         double sampledVolume=0,sampledDeepVolume=0;long fieldSamples=0,airSamples=0;
         var sampledDepth=new double[6];
         var topology=new HashSet<string>();
+        var geometrySections=new List<(float Width,float Height,float Asymmetry,float Sightline)>();
+        int geometryRegions=0;
         var cases=new A();var reasons=new Dictionary<string,int>();
         var dry=Callable.From<double,double,double>((x,z)=>-2000);
         var sw=System.Diagnostics.Stopwatch.StartNew();
@@ -120,8 +122,8 @@ internal static class CaveGenerationQualityChecks
                 }
                 topology.Add($"{rooms.Length}/{edges.Length-nodes.Count+1}/{string.Join(",",degrees.Values.GroupBy(d=>d).OrderBy(g=>g.Key).Select(g=>$"{g.Key}:{g.Count()}"))}");
                 roomsTotal+=rooms.Length;edgesTotal+=edges.Length;
-                // Compile actual field in one representative graph for each landscape.
-                if(admitted==1)
+                // Sample multiple admitted regions per landscape to build a field-based baseline.
+                if(admitted<=(extended?8:3))
                 {
                     using var field=new CaveField{maximum_depth=-1000,minimum_roof=graph.minimum_roof};
                     require(field.compile(new A{region},surface),"Representative procedural field exceeds native compiler limits");
@@ -135,6 +137,8 @@ internal static class CaveGenerationQualityChecks
                         if(v["kind"].AsInt32()==0)midpoint.Y+=(float)Math.Min(4,v["height"].AsDouble()*.4);
                         require(field.sample(midpoint)<0,"Admitted cavern erosion sweep has no actual void");
                     }
+                    if(MeasureSections(field,edges,seed,geometrySections)>0)geometryRegions++;
+                    if(admitted!=1)continue;
                     // A stratified subsample of spatially indexed native field
                     // cells estimates the actual void, rather than counting
                     // nominal chamber/tunnel envelopes (which can overlap).
@@ -186,6 +190,69 @@ internal static class CaveGenerationQualityChecks
             ["sampled_void_volume_m3"]=sampledVolume,["sampled_void_below_local_300m_fraction"]=sampledDeepVolume/sampledVolume,
             ["sampled_void_volume_by_depth_m3"]=new D{["0-100"]=sampledDepth[0],["100-250"]=sampledDepth[1],["250-500"]=sampledDepth[2],
                 ["500-750"]=sampledDepth[3],["750-1000"]=sampledDepth[4],["1000+"]=sampledDepth[5]}};
+        require(geometryRegions>=8 && geometrySections.Count>=80,"Insufficient valid cave cross-sections for a geometry baseline");
+        Measurements["field_cross_sections"]=new D
+        {
+            ["regions"]=geometryRegions,
+            ["count"]=geometrySections.Count,
+            ["width_m"]=Distribution(geometrySections.Select(s=>s.Width)),
+            ["height_m"]=Distribution(geometrySections.Select(s=>s.Height)),
+            ["lateral_asymmetry"]=Distribution(geometrySections.Select(s=>s.Asymmetry)),
+            ["forward_sightline_m"]=Distribution(geometrySections.Select(s=>s.Sightline)),
+            ["sightlines_censored_at_96m"]=geometrySections.Count(s=>s.Sightline>=96)
+        };
         GD.Print("Procedural cave quality: "+Json.Stringify(Measurements));
+    }
+
+    private static int MeasureSections(CaveField field,D[] edges,long seed,
+        List<(float Width,float Height,float Asymmetry,float Sightline)> sections)
+    {
+        int start=sections.Count;
+        var candidates=edges.SelectMany((edge,index)=>
+        {
+            if(edge.GetValueOrDefault("entrance").AsBool())return Enumerable.Empty<(Vector3 A,Vector3 B,double Rank)>();
+            var points=edge["points"].AsVector3Array();
+            return Enumerable.Range(1,points.Length-1)
+                .Where(i=>points[i].DistanceSquaredTo(points[i-1])>=4)
+                .Select(i=>(A:points[i-1],B:points[i],Rank:CaveGeology.Hash(index,i,0,seed)));
+        }).OrderBy(candidate=>candidate.Rank).Take(48);
+        foreach(var (a,b,_) in candidates)
+        {
+            var tangent=new Vector3(b.X-a.X,0,b.Z-a.Z).Normalized();
+            if(tangent==Vector3.Zero)continue;
+            var center=a.Lerp(b,.5f)+Vector3.Up*1.5f;
+            if(field.sample(center)>=0)continue;
+            var lateral=tangent.Cross(Vector3.Up);
+            float left=Clearance(field,center,lateral,64,.5f);
+            float right=Clearance(field,center,-lateral,64,.5f);
+            float width=left+right;
+            float height=Clearance(field,center,Vector3.Up,64,.5f)+Clearance(field,center,Vector3.Down,32,.5f);
+            float sightline=Clearance(field,center,(b-a).Normalized(),96,1);
+            sections.Add((width,height,Math.Abs(left-right)/Math.Max(width,.5f),sightline));
+        }
+        return sections.Count-start;
+    }
+
+    private static float Clearance(CaveField field,Vector3 center,Vector3 direction,float limit,float step)
+    {
+        for(float distance=step;distance<=limit;distance+=step)
+        {
+            if(field.sample(center+direction*distance)<0)continue;
+            float air=distance-step,rock=distance;
+            for(int i=0;i<3;i++)
+            {
+                float middle=(air+rock)*.5f;
+                if(field.sample(center+direction*middle)<0)air=middle;else rock=middle;
+            }
+            return (air+rock)*.5f;
+        }
+        return limit;
+    }
+
+    private static D Distribution(IEnumerable<float> source)
+    {
+        var sorted=source.OrderBy(value=>value).ToArray();
+        float Quantile(double q)=>sorted[(int)Math.Round((sorted.Length-1)*q)];
+        return new D{["p10"]=Quantile(.1),["p50"]=Quantile(.5),["p90"]=Quantile(.9)};
     }
 }
