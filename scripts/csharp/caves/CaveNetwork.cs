@@ -15,6 +15,7 @@ public partial class CaveNetwork : RefCounted
     private readonly CaveSeepageBasins Basins = new();
     internal double OceanLevel {get;set;}=double.NegativeInfinity;
     internal int EntrancesPerRegion {get;set;}=1;
+    internal double BranchDensity {get;set;}=1;
     // Native parity fixtures can replay the pre-optimization join decisions
     // against the current procedural generator, not the retired square graph.
     internal bool OptimizeRouteJoins {get;set;}=true;
@@ -97,10 +98,10 @@ public partial class CaveNetwork : RefCounted
         last_support_conflict = new D(); var points = candidate["points"].AsVector3Array();
         var bounds=OptimizeRouteJoins?RouteBounds(points):default;
         float minY=points.Length==0?0:points.Min(p=>p.Y),maxY=points.Length==0?0:points.Max(p=>p.Y);
-        double candidateWidth=Number(candidate,"half_width"),candidateRoom=Number(candidate,"headroom");
+        double candidateWidth=Number(candidate,"admission_half_width",Number(candidate,"half_width")),candidateRoom=Number(candidate,"admission_headroom",Number(candidate,"headroom"));
         foreach (var value in retained)
         {
-            var edge = value.AsGodotDictionary(); var previous = edge["points"].AsVector3Array(); double clearance = candidateWidth + Number(edge, "half_width") + 2;
+            var edge = value.AsGodotDictionary(); var previous = edge["points"].AsVector3Array(); double clearance = candidateWidth + Number(edge,"admission_half_width",Number(edge,"half_width")) + 2;
             if(points.Length<2||previous.Length<2)continue;
             if(OptimizeRouteJoins)
             {
@@ -108,7 +109,7 @@ public partial class CaveNetwork : RefCounted
                 if(bounds.Y+clearance<other.X || bounds.X-clearance>other.Y ||
                     bounds.W+clearance<other.Z || bounds.Z-clearance>other.W)continue;
             }
-            double maxSeparation=Math.Max(candidateRoom,Number(edge,"headroom"))+3;
+            double maxSeparation=Math.Max(candidateRoom,Number(edge,"admission_headroom",Number(edge,"headroom")))+3;
             if(OptimizeRouteJoins&&(minY>=previous.Max(p=>p.Y)+maxSeparation||maxY<=previous.Min(p=>p.Y)-maxSeparation))continue;
             for (int i = 0; i < points.Length - 1; i++)
             {
@@ -142,7 +143,7 @@ public partial class CaveNetwork : RefCounted
         var center = ((Vector2)cell + new Vector2((float)(.4 + .2 * random(cell, 1)), (float)(.4 + .2 * random(cell, 2)))) * (float)REGION_METRES;
         var nodes = new A(); var edges = new A(); var entrances = new A();
         var planner = new RegionGrowth(this,cell,center,nodes,edges,entrances);
-        if (!planner.Build()) { empty["reason"]=planner.Failure; return empty; }
+        if (!planner.Build()) { empty["reason"]=planner.Failure;empty["rejected_growth_candidates"]=planner.Rejections;empty["deepest_world_y"]=double.IsFinite(planner.Deepest)?planner.Deepest:0;return empty; }
         var result = new D { ["id"] = cell, ["center"] = center, ["nodes"] = nodes, ["edges"] = edges, ["entrances"] = entrances, ["valid"] = true, ["reason"] = "", ["default_biome_id"] = 0, ["geology"] = Math.Min(5, (int)(random(cell, 102) * 6)) };
         result["procedural_growth"]=true;
         result["geological_shafts"]=planner.Shafts;
@@ -174,11 +175,30 @@ public partial class CaveNetwork : RefCounted
         if (_active_context.ContainsKey("render_style")) data["render_style"] = _active_context["render_style"]; if (_active_context.ContainsKey("hive_region")) data["hive_region"] = _active_context["hive_region"]; _active_context = new D();
         if (_ring.Count >= 32) _regions.Remove(_ring.Dequeue()); _ring.Enqueue(cell); _regions[cell] = data; return data;
     }
-    public D connection(Vector2I first, Vector2I second)
+    public D connection(Vector2I first,Vector2I second)
+    {
+        var links=connections(first,second);return links.Count>0?links[0].AsGodotDictionary():new();
+    }
+    public A connections(Vector2I first,Vector2I second)
+    {
+        var result=new A();
+        if(Math.Abs((long)first.X-second.X)+Math.Abs((long)first.Y-second.Y)!=1)return result;
+        if(first.X>second.X||first.X==second.X&&first.Y>second.Y)(first,second)=(second,first);
+        var primary=connection_at(first,second,result,false);
+        if(primary.Count==0)return result;
+        result.Add(primary);
+        if(random(first,75000+second.X*23L+second.Y*37L)<.35)
+        {
+            var secondary=connection_at(first,second,result,true);
+            if(secondary.Count>0)result.Add(secondary);
+        }
+        return result;
+    }
+    private D connection_at(Vector2I first, Vector2I second,A existing,bool secondary)
     {
         if (Math.Abs((long)first.X - second.X) + Math.Abs((long)first.Y - second.Y) != 1) return new(); if (first.X > second.X || first.X == second.X && first.Y > second.Y) (first, second) = (second, first);
         var a = region(first); var b = region(second); if (!a["valid"].AsBool() || !b["valid"].AsBool()) return new();
-        var protectedEdges = Items(a, "edges").Duplicate(); protectedEdges.AddRange(Items(b, "edges"));
+        var protectedEdges = Items(a, "edges").Duplicate(); protectedEdges.AddRange(Items(b, "edges"));protectedEdges.AddRange(existing);
         foreach (var data in new[] { a, b })
         {
             protectedEdges.AddRange(Items(data, "pocket_passages")); protectedEdges.AddRange(Profiles.protected_edges(Items(data, "pockets"))); var beds = new A();
@@ -193,11 +213,14 @@ public partial class CaveNetwork : RefCounted
         if(left.Length==0||right.Length==0)return new();
         double low=Math.Max(left.Min(v=>v["point"].AsVector3().Y),right.Min(v=>v["point"].AsVector3().Y));
         double high=Math.Min(left.Max(v=>v["point"].AsVector3().Y),right.Max(v=>v["point"].AsVector3().Y));
-        double target=Lerp(low,Math.Max(low,high),Math.Pow(random(first,73000+second.X*19L+second.Y*31L),1.8));
+        double fraction=Math.Pow(random(first,73000+second.X*19L+second.Y*31L),1.8);
+        double target=Lerp(low,Math.Max(low,high),secondary?(fraction<.5?.78:.17):fraction);
+        string previousFrom=existing.Count>0?existing[0].AsGodotDictionary()["from"].AsString():"";
+        string previousTo=existing.Count>0?existing[0].AsGodotDictionary()["to"].AsString():"";
         var candidates=(from fromNode in left from toNode in right
             let p=fromNode["point"].AsVector3() let q=toNode["point"].AsVector3()
             let distance=Xz(p).DistanceTo(Xz(q))
-            where distance>flat_radius*2+20 && Math.Abs(p.Y-q.Y)<maximum_grade*(distance-flat_radius*2)*.95
+            where distance>flat_radius*2+20 && Math.Abs(p.Y-q.Y)<maximum_grade*(distance-flat_radius*2)*.95 && (!secondary||(fromNode["id"].AsString()!=previousFrom&&toNode["id"].AsString()!=previousTo))
             orderby distance+Math.Abs(p.Y-target)*1.5+Math.Abs(q.Y-target)*1.5+Math.Abs(p.Y-q.Y)*3
             select (fromNode,toNode)).Take(8);
         foreach(var pair in candidates)
@@ -207,7 +230,7 @@ public partial class CaveNetwork : RefCounted
             {
                 var solved=route(pair.fromNode,pair.toNode,new[]{p,(p+q)*.5f+side*(float)offset,q},false,reserve);
                 if(solved.Count==0||!supported_join(solved,protectedEdges))continue;
-                solved["id"]=FormattableString.Invariant($"{first.X}:{first.Y}>{second.X}:{second.Y}");
+                solved["id"]=FormattableString.Invariant($"{first.X}:{first.Y}>{second.X}:{second.Y}{(secondary?":secondary":"")}");
                 if(geological_morphology){solved["cross_section_style"]=Get(a,"cross_section_style",0);solved["procedural_profile"]=true;solved["profile_phase"]=random(first,74000+second.X*19L+second.Y*31L)*Math.Tau;}
                 return solved;
             }

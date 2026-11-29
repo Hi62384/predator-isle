@@ -965,6 +965,34 @@ public partial class CaveStreamer : Node3D
         _jobs[task]=new D{["kind"]="location",["generation"]=generation,["work"]=work,["result"]=result,["point"]=point};
         locationPending=true;
     }
+    public D debug_graph()
+    {
+        if(!OS.IsDebugBuild())return new();
+        var report=CaveGraphDiagnostics.Build(Get(_bundle,"regions",new A()).AsGodotArray(),Get(_bundle,"connections",new A()).AsGodotArray());
+        var frontierFaces=new A();
+        foreach(var pair in _cells)
+        {
+            var node=pair.Value.As<Node>();
+            if(!Valid(node))continue;
+            var root=node!.GetNodeOrNull<Node3D>("CaveFrontiers");if(root==null)continue;
+            foreach(var child in root.GetChildren())
+            {
+                var body=child.GetNodeOrNull<StaticBody3D>("FrontierCollision");
+                if(body!=null&&body.CollisionLayer!=0)frontierFaces.Add(new D{["cell"]=pair.Key,["face"]=child.GetMeta("face")});
+            }
+        }
+        report["streaming"]=new D{["region"]=_region,["discovery_pending"]=_discovery_pending,["discovery_progress"]=discovery_progress.Duplicate(true),
+            ["resident_cells"]=_cells.Keys,["wanted_cells"]=_wanted.Keys,["pending_cells"]=_pending.Duplicate(),["all_bundle_cells"]=Get(_bundle,"cells",new A()),
+            ["active_collision_frontiers"]=frontierFaces,["surface_status"]=surface_status,["last_error"]=last_error};
+        return report;
+    }
+    public bool debug_export_graph()
+    {
+        if(!OS.IsDebugBuild())return false;
+        using var file=Godot.FileAccess.Open("user://cave_debug_graph.json",Godot.FileAccess.ModeFlags.Write);
+        if(file==null)return false;
+        file.StoreString(Json.Stringify(debug_graph(),"  "));return true;
+    }
     public string debug_text()=>$"Shared caves: {_cells.Count}/{_wanted.Count} cells, {_jobs.Count} jobs; entrance {surface_status}\n{_biome_debug}";
 }
 

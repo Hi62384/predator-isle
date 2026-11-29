@@ -63,6 +63,7 @@ public partial class CaveWorkload : RefCounted
         builder.Set("world_seed", seed_value); builder.Set("water_level", water); builder.Call("_configure_noise");
         network = new CaveNetwork(); network.configure(Height, new Callable(builder, "get_water_surface_height"), seed_value, CaveDepthLimit.FromSettings(configuration));
         network.EntrancesPerRegion=Math.Clamp((int)Number("entrances_per_region"),1,24);
+        network.BranchDensity=Number("underground_branch_density");
         network.OceanLevel=water;
         network.activity = Number("regional_activity"); network.half_width = Number("main_route_width_metres") * .5; network.headroom = Number("main_route_height_metres");
         network.minimum_roof = Number("minimum_rock_cover_metres"); network.maximum_grade = Number("maximum_route_grade");
@@ -95,7 +96,7 @@ public partial class CaveWorkload : RefCounted
             foreach (var offset in new[] { Vector2I.Right, Vector2I.Down })
             {
                 var other = new Vector2I(x,z) + offset; if (other.X > cell.X + halo || other.Y > cell.Y + halo) continue;
-                var edge = network.connection(new(x,z), other); if (edge.Count > 0) edges.Add(edge);
+                edges.AddRange(network.connections(new(x,z),other));
             }
         var bundle = Stamp(new D { ["cell"] = cell, ["regions"] = regions, ["connections"] = edges, ["entrances"] = entrances });
         if (Registry.Get("enabled").AsBool()) bundle["cave_biome_regions"] = Regions.combine(regions, edges, Registry.Get("fallback_biome_id").AsString());
@@ -216,8 +217,7 @@ public partial class CaveWorkload : RefCounted
                 {
                     var other=here+offset;
                     if(other.X>cell.X+cursor.Halo||other.Y>cell.Y+cursor.Halo)continue;
-                    var edge=network.connection(here,other);
-                    if(edge.Count>0)cursor.Edges.Add(edge);
+                    cursor.Edges.AddRange(network.connections(here,other));
                 }
                 continue;
             }

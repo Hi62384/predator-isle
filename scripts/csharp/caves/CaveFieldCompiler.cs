@@ -193,7 +193,7 @@ internal static class CaveFieldCompiler
                     double fracture=CaveGeology.Sample(midpoint,key,43),dissolution=CaveGeology.Sample(midpoint,key+91,85);
                     // Never reduce the admitted mandatory walking clearance.
                     // Greater rock cover permits local expansions.
-                    double allowance=Math.Clamp((Num(edge,"minimum_measured_roof_m")-f.minimum_roof)/18,0,1);
+                    double allowance=edge.ContainsKey("admission_half_width")?Math.Clamp((Num(edge,"minimum_measured_roof_m")-f.minimum_roof)/18,0,1):0;
                     section.X *= (float)(1+allowance*(.15+.65*fracture));
                     section.Y *= (float)(1+allowance*(.10+.50*dissolution));
                 }

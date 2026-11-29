@@ -44,6 +44,18 @@ public partial class MigrationChecks : Node
                 }
                 GetTree().Quit();return;
             }
+            if(Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-graph-export")>=0)
+            {
+                using var work=new CaveWorkload();
+                Require(work.configure(GD.Load<Resource>("res://config/world/terrain_settings.tres"),GD.Load<Resource>("res://config/caves/cave_settings.tres"),73921,0),"Cave survey configuration rejected");
+                var bundle=work.discover(Vector2I.Zero);
+                Require(!bundle.ContainsKey("error"),"Cave survey discovery failed");
+                var report=CaveGraphDiagnostics.Build(bundle["regions"].AsGodotArray(),bundle["connections"].AsGodotArray());
+                using var output=Godot.FileAccess.Open("user://cave_debug_graph.json",Godot.FileAccess.ModeFlags.Write);
+                Require(output!=null,"Cannot write cave graph report");output!.StoreString(Json.Stringify(report,"  "));
+                GD.Print("Cave graph report: "+ProjectSettings.GlobalizePath("user://cave_debug_graph.json"));
+                await Finish();return;
+            }
             if (Array.IndexOf(OS.GetCmdlineUserArgs(),"tributary-layouts") >= 0 ||
                 Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-quality-only") >= 0 ||
                 Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-mouths-only") >= 0)

@@ -20,7 +20,7 @@ public partial class CaveNetwork
         private readonly List<D> buried=new();
         private readonly Dictionary<Vector2,double> heightCache=new();
         private long salt=90000;
-        private readonly Vector2 lower,upper;
+        private Vector2 lower,upper;
         private readonly double geology;
         private D? mouth;
         internal string Failure {get;private set;}="no_admitted_dry_return_route";
@@ -179,7 +179,7 @@ public partial class CaveNetwork
                     if(!Inside(xz))return new();
                     for(int f=-2;f<=2;f++)
                     {
-                        double terrain=H(xz+lateral*(float)((g.half_width+2)*f*.5));
+                        double terrain=H(xz+lateral*(float)((g.half_width*1.8+2)*f*.5));
                         if(!double.IsFinite(terrain)||y<MinFloor(terrain)||terrain-y<g.minimum_roof+g.headroom)return new();
                         minRoof=Math.Min(minRoof,terrain-y-g.headroom);maxDepth=Math.Max(maxDepth,terrain-y);
                     }
@@ -192,7 +192,8 @@ public partial class CaveNetwork
             if(maxGrade>g.maximum_grade+.00001)return new();
             return new D{["from"]=a["id"],["to"]=b["id"],["points"]=samples.ToArray(),["half_width"]=g.half_width,["headroom"]=g.headroom,
                 ["entrance"]=false,["maximum_grade"]=maxGrade,["minimum_measured_roof_m"]=minRoof,["maximum_measured_depth_m"]=maxDepth,
-                ["traversal"]="walkable",["growth_profile"]=R(),["procedural_profile"]=true};
+                ["traversal"]="walkable",["growth_profile"]=R(),["procedural_profile"]=true,
+                ["admission_half_width"]=g.half_width*1.8,["admission_headroom"]=g.headroom*(1+.6*Math.Clamp((minRoof-g.minimum_roof)/18,0,1))};
         }
         private bool GrowFrom(D parent,bool descend)
         {
@@ -219,7 +220,7 @@ public partial class CaveNetwork
         }
         private void Branches()
         {
-            int count=8+(int)(R()*11)+Math.Min(10,buried.Count/4);
+            int count=(int)Math.Round((8+R()*11+Math.Min(10,buried.Count/4))*g.BranchDensity);
             for(int i=0;i<count&&buried.Count<88;i++)
             {
                 // Larger, deeper graphs get more branch opportunities; avoid
@@ -228,7 +229,7 @@ public partial class CaveNetwork
                 int index=Math.Min(ordered.Length-1,(int)(Math.Pow(R(),2.5)*ordered.Length));
                 GrowFrom(ordered[index],false);
             }
-            int loops=2+(int)(R()*6);
+            int loops=(int)Math.Round((2+R()*6)*g.BranchDensity);
             for(int attempt=0;attempt<loops*4&&loops>0;attempt++)
             {
                 var a=buried[Math.Min(buried.Count-1,(int)(R()*buried.Count))];
@@ -241,6 +242,52 @@ public partial class CaveNetwork
                 var route=PlannedRoute(a,b,(R()-.5)*.22);
                 if(route.Count==0||!g.supported_join(route,edges))continue;
                 route["loop"]=true;edges.Add(route);loops--;
+            }
+        }
+        // A neighbouring inactive tile can contain a deep connected system
+        // without adding another mouth. Exactly one active neighbour owns
+        // each extension; this decision depends only on seed and coordinates.
+        private void GrowEntranceFreeExtension()
+        {
+            if(g.BranchDensity<=0||R()>.62)return;
+            var directions=new[]{Vector2I.Left,Vector2I.Right,Vector2I.Up,Vector2I.Down};
+            foreach(var delta in directions.OrderBy(d=>CaveGeology.Hash(g.seed_id,cell.X+d.X,cell.Y+d.Y,612)))
+            {
+                var neighbour=cell+delta;
+                if(g.random(neighbour,17)<=g.activity)continue;
+                var owners=directions.Select(d=>neighbour+d).Where(c=>g.random(c,17)<=g.activity)
+                    .OrderBy(c=>CaveGeology.Hash(g.seed_id,c.X,c.Y,318)).ThenBy(c=>c.X).ThenBy(c=>c.Y).ToArray();
+                if(owners.Length==0||owners[0]!=cell)continue;
+                var oldLower=lower;var oldUpper=upper;
+                var nLower=(Vector2)neighbour*(float)g.REGION_METRES+Vector2.One*72;
+                var nUpper=(Vector2)(neighbour+Vector2I.One)*(float)g.REGION_METRES-Vector2.One*72;
+                lower=lower.Min(nLower);upper=upper.Max(nUpper);
+                try
+                {
+                    var dir=(Vector2)delta;var boundary=((Vector2)cell+Vector2.One*.5f+dir*.5f)*(float)g.REGION_METRES;
+                    var anchors=buried.Where(v=>Number(v,"local_depth_m")>300)
+                        .OrderBy(v=>Math.Abs((Xz(v["point"].AsVector3())-boundary).Dot(dir))+Math.Max(0,v["point"].AsVector3().Y-TargetFloor)*.2).Take(6).ToArray();
+                    foreach(var anchor in anchors)
+                    {
+                        var p=anchor["point"].AsVector3();
+                        var origin=Xz(p);
+                        double distanceToBoundary=(boundary-origin).Dot(dir);
+                        if(distanceToBoundary>650)continue;
+                        var target=origin+dir*(float)(distanceToBoundary+110+R()*260)+dir.Orthogonal()*(float)((R()-.5)*180);
+                        if(target.X<nLower.X||target.X>nUpper.X||target.Y<nLower.Y||target.Y>nUpper.Y)continue;
+                        var child=Room(target,p.Y+(R()-.5)*24);
+                        if(child==null)continue;
+                        var route=PlannedRoute(anchor,child,(R()-.5)*.16);
+                        if(route.Count==0||!g.supported_join(route,edges))continue;
+                        child["entrance_free_extension"]=neighbour;
+                        route["entrance_free_extension"]=neighbour;
+                        Add(child,route);
+                        // One connected annex is sufficient; its parent graph
+                        // remains the single source of geometry and access.
+                        return;
+                    }
+                }
+                finally{lower=oldLower;upper=oldUpper;}
             }
         }
         // Optional geological chimneys. These have no role in graph reachability:
@@ -347,6 +394,7 @@ public partial class CaveNetwork
             {Failure="deep_progression_unreachable";return false;}
             Branches();
             ExtraMouths();
+            GrowEntranceFreeExtension();
             GrowShafts();
             Failure="";
             return true;
