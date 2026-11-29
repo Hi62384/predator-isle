@@ -477,7 +477,7 @@ public partial class CaveStreamer : Node3D
         // prepared entrance is ready. Disjoint terrain continues publishing.
         if(_surface_transaction==null && _detail_columns.Count>0 &&
             (initialUpload!=null || previewPending || generatedSurface!=null) &&
-            nodes.Any(raw=>_renderer.touches(raw.As<MeshInstance3D>(),_detail_columns)))
+            _renderer.TouchesAny(nodes,_detail_columns))
             return false;
 
         // Build against the incoming terrain while it is still staged. Commit
@@ -498,7 +498,7 @@ public partial class CaveStreamer : Node3D
                 // The preview will cut whatever parent terrain is current.
                 // Rebind a previously published mouth without rebuilding it.
                 if(_surface_transaction!=null&&RebindRingParents(nodes))return true;
-                return !nodes.Any(raw=>_renderer.touches(raw.As<MeshInstance3D>(),_detail_columns))&&_surface_transaction==null;
+                return !_renderer.TouchesAny(nodes,_detail_columns)&&_surface_transaction==null;
             }
             var staged = _renderer.capture(nodes,_detail_columns);
             if (staged["valid"].AsBool())

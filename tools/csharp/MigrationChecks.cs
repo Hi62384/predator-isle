@@ -18,6 +18,37 @@ public partial class MigrationChecks : Node
     {
         try
         {
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), "ocean-coverage") >= 0)
+            {
+                var world = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
+                AddChild(world);
+                var terrain = world.GetNode<ChunkTerrain>("Terrain");
+                var oceanCamera = world.GetNode<Camera3D>("FreeCamera");
+                var ocean = terrain.GetNode<MeshInstance3D>("InfiniteWater");
+                for (int heading = 0; heading < 360; heading += 15)
+                {
+                    oceanCamera.GlobalPosition = new Vector3(3874 + heading * 250, 6151, 30059);
+                    oceanCamera.RotationDegrees = new Vector3(-15, heading, 0);
+                    terrain._update_water_position();
+                    var bounds = ocean.GetAabb();
+                    var screen = GetViewport().GetVisibleRect();
+                    for (int y = 0; y <= 8; y++)
+                    for (int x = 0; x <= 8; x++)
+                    {
+                        var pixel = screen.Position + screen.Size * new Vector2(x / 8f, y / 8f);
+                        var ray = oceanCamera.ProjectPosition(pixel, oceanCamera.Far) - oceanCamera.GlobalPosition;
+                        float hit = (ocean.GlobalPosition.Y - oceanCamera.GlobalPosition.Y) / ray.Y;
+                        if (hit is < 0 or > 1 || !float.IsFinite(hit)) continue;
+                        var local = ocean.ToLocal(oceanCamera.GlobalPosition + ray * hit);
+                        Require(local.X >= bounds.Position.X && local.X <= bounds.End.X &&
+                            local.Z >= bounds.Position.Z && local.Z <= bounds.End.Z, "Visible ray missed the ocean mesh");
+                    }
+                }
+                Require(_checks > 100, "Ocean fixture did not exercise visible rays");
+                GD.Print($"Ocean coverage passed for {_checks} high-altitude rays across 24 headings");
+                await Finish();
+                return;
+            }
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "cave-smoothing") >= 0)
             {
                 CaveMesherOptimizationChecks.RunSmoothing(Require);

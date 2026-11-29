@@ -16,9 +16,13 @@ uniform float beach_wind_variation=.43;
 float beach_angle(){return beach_wind+beach_wind_variation*sin(world_position.x/18000.0+sin(world_position.z/21000.0));}
 float beach_wet(){
  float h=world_position.y-water_level;
+ float attenuation=exp(-abs(h)/3.0);
+ float max_swash=abs(beach_swash)*attenuation;
+ if(h-max_swash>=beach_intertidal)return 0.0;
+ if(h+max_swash<=-.4)return beach_wetness;
  // Mean sea level owns geometry. Bounded swash changes appearance only.
  float swash=sin(TIME*.8+world_position.x*.017+world_position.z*.011)*beach_swash;
- return (1.0-smoothstep(-.4,beach_intertidal,h-swash*exp(-abs(h)/3.0)))*beach_wetness;
+ return (1.0-smoothstep(-.4,beach_intertidal,h-swash*attenuation))*beach_wetness;
 }
 void beach_plane(int id,vec2 uv,vec2 wp,vec2 dx,vec2 dy,float fine,out vec4 s,out vec3 t){
  // When both pixel axes span a complete repeat and bump detail is off,
@@ -73,12 +77,15 @@ void shade_beach(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,floa
  float wet=beach_wet(),region=beach_control.y*15.0,angle=beach_angle();
  float coarse=(1.0-smoothstep(.5,1.5,abs(region-14.0))+.4*(1.0-smoothstep(.5,1.5,abs(region-1.0))))*beach_coarse;
  int dry=coarse>.2?2:0;float ripple=beach_ripples*(1.0-wet)*(1.0-smoothstep(.12,.3,1.0-n.y));
- vec4 a=textureLod(beach_colors,vec3(.5,.5,float(dry)),8.0),b=textureLod(beach_colors,vec3(.5,.5,1),8.0);vec3 ga=vec3(0),gb=vec3(0);
- float detail=1.0-smoothstep(100.0,900.0,view_distance);
+ vec4 a=textureLod(beach_colors,vec3(.5,.5,float(dry)),8.0),b=vec4(0);
+ if(terrain_sample_second(wet))b=textureLod(beach_colors,vec3(.5,.5,1),8.0);vec3 ga=vec3(0),gb=vec3(0);
+ // Fine sand layers converge to their existing material averages in the distance.
+ float detail=1.0-smoothstep(55.0,280.0,view_distance);
  if(detail>.001){
   vec4 sa,sb;beach_sample(dry,beach_metres,angle,dx,dy,projection,n,fine,sa,ga,material_origin);
   // Compacted wet photograph is not merely darkened dry sand.
-  beach_sample(1,1.75,angle+1.5708,dx,dy,projection,n,fine,sb,gb,material_origin);
+  sb=vec4(0);
+  if(terrain_sample_second(wet))beach_sample(1,1.75,angle+1.5708,dx,dy,projection,n,fine,sb,gb,material_origin);
   a=mix(a,sa,detail);b=mix(b,sb,detail);ga*=detail;gb*=detail;
   ripple*=detail*(1.0-smoothstep(.1,.5,max(length(dx.xz),length(dy.xz))/3.5));
   if(ripple>.005){vec4 sr;vec3 gr;beach_sample(3,3.5,angle,dx,dy,projection,n,fine,sr,gr,material_origin);a=mix(a,sr,ripple*.5);ga=mix(ga,gr,ripple);}

@@ -4,12 +4,13 @@
 
 [resource]
 script = ExtResource("1")
-gpu_render_grids = true
-generation_backend = 2
+gpu_render_grids = false
+generation_backend = 0
 base_patch_metres = 32.0
 outer_rings = 3
 render_distance_metres = 23328.0
 profile = 1
+shader_detail_quality = 0
 nearby_vertex_metres = 1.0
 maximum_workers = 4
 upload_budget_ms = 1.5

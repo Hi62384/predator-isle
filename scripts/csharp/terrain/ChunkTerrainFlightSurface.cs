@@ -27,7 +27,7 @@ public partial class ChunkTerrain
         if(flightMask!=null)return;
         flightMask=Image.CreateEmpty(8,8,false,Image.Format.Rgbaf);
         flightMask.Fill(Colors.Transparent);
-        middleMask=Image.CreateEmpty(64,64,false,Image.Format.Rgbaf);
+        middleMask=Image.CreateEmpty(MiddleMaskSize,MiddleMaskSize,false,Image.Format.Rgbaf);
         middleMask.Fill(Colors.Transparent);middleTexture=ImageTexture.CreateFromImage(middleMask);
         flightTexture=ImageTexture.CreateFromImage(flightMask);
         if(_swamp_water_material is not null)
@@ -91,8 +91,7 @@ public partial class ChunkTerrain
     private void UpdateFlightSurface(Vector3 point,bool allowAdditions=true)
     {
         if(flightMask is null || ringStream is null)return;
-        var anchor=ringStream.Requested?.Residency?.Fine.Anchor;
-        var center=anchor is {} cellAnchor?new Vector2I(cellAnchor.X,cellAnchor.Z):world_to_chunk(point);
+        var center=world_to_chunk(point);
         var ahead=center;
         var state=(center,ahead,ringStream.FlightProductRevision,ringSourceRevision,(object)committedRender,_teleport_pending,
             (object?)_cave_streamer?._surface_transaction,(object?)_cave_streamer?._detail_columns,_cave_streamer?.AwaitingLocalMap==true);
@@ -101,7 +100,7 @@ public partial class ChunkTerrain
             state.Item7!=null && !ReferenceEquals(lastPreviewState?.Render,state.Item5);
         lastPreviewState=state;previewNeedsRetry=false;
         var caves=CaveStreams().ToArray();
-        bool changed=false;
+        bool changed=false,coverageChanged=false;
         foreach(var cell in flightNodes.Keys.ToArray())
         {
             var key=new Vector3I(cell.X,cell.Y,0);
@@ -113,7 +112,7 @@ public partial class ChunkTerrain
                  Math.Max(Math.Abs(cell.X-center.X),Math.Abs(cell.Y-center.Y))<=2 && !CommittedCell(cell.X,cell.Y)) &&
                  !caves.Any(c=>c.DeferFinePreview(key)))))continue;
             var node=flightNodes[cell].Node;node.Hide();node.QueueFree();flightNodes.Remove(cell);
-            SetFlightCell(cell,false);changed=true;
+            SetFlightCell(cell,false);changed=coverageChanged=true;
         }
         flightRevision=ringSourceRevision;
         int addedFine=0;
@@ -129,7 +128,11 @@ public partial class ChunkTerrain
             {
                 var key=new Vector3I(cell.X,cell.Y,0);
                 if(flightNodes.ContainsKey(cell)||_active_chunks.ContainsKey(key)||CaveOwnsTerrainCell(cell))continue;
-                if(CommittedCell(cell.X,cell.Y)&&!CaveRimNeedsFallback(cell))continue;
+                // Coarse terrain remains collision support until the normal
+                // stitched cut commits. The preview mask replaces its draw only.
+                if (CommittedCell(cell.X,cell.Y) &&
+                    ringStream.Requested?.Owner((cell.X + .5) * chunk_size, (cell.Y + .5) * chunk_size)?.Key != key &&
+                    !CaveRimNeedsFallback(cell))continue;
                 // Retained rim support can be outside the regular fine window;
                 // never alias its wrapped coverage-mask texel with a new tile.
                 if(flightNodes.Keys.Any(other=>(other.X&7)==(cell.X&7)&&(other.Y&7)==(cell.Y&7)))continue;
@@ -139,8 +142,8 @@ public partial class ChunkTerrain
                 var node=new MeshInstance3D{Position=new Vector3((float)data.Patch.OriginX,0,(float)data.Patch.OriginZ),
                     CastShadow=terrain_shadows?GeometryInstance3D.ShadowCastingSetting.On:GeometryInstance3D.ShadowCastingSetting.Off};
                 AddChild(node);AddFlightWater(node,data);flightNodes.Add(cell,new FlightTile(node,data));SetFlightCell(cell,true);
-                changed=true;
-                if(++addedFine>=2){previewNeedsRetry=true;break;}
+                changed=coverageChanged=true;
+                if(++addedFine>=1){previewNeedsRetry=true;break;}
             }
         }
         bool middleChanged=UpdateMiddleSurface(center,allowAdditions);
@@ -184,17 +187,20 @@ public partial class ChunkTerrain
             changed=true;
 
         }
-        if(changed)flightTexture!.Update(flightMask);
+        if(coverageChanged)flightTexture!.Update(flightMask);
         if(changed || middleChanged || caveSeamChanged){previewRebuilds++;UpdatePreviewSeams();}
     }
     private Image? middleMask;
-    private readonly Color[] middleCoverage=new Color[64*64];
-    private static int MiddleIndex(int x,int z)=>(x&63)+(z&63)*64;
+    // Five retained ring-3 tiles span at most 125 fine cells per axis.
+    private const int MiddleMaskSize=128;
+    private readonly Color[] middleCoverage=new Color[MiddleMaskSize*MiddleMaskSize];
+    private readonly Color[] uploadedMiddleCoverage=new Color[MiddleMaskSize*MiddleMaskSize];
+    private static int MiddleIndex(int x,int z)=>(x&(MiddleMaskSize-1))+(z&(MiddleMaskSize-1))*MiddleMaskSize;
     private Color MiddlePixel(int x,int z)=>middleCoverage[MiddleIndex(x,z)];
     private ImageTexture? middleTexture;
     private readonly Dictionary<Vector3I,MeshInstance3D> middleNodes=new();
     internal readonly HashSet<Vector3I> VisibleMiddle=new();
-    private (Vector2I Cell,long Revision,object Render,bool Teleport,object? CaveCut)? middleState;
+    private (Vector2I Near,Vector2I Middle,long Revision,object Render,bool Teleport,object? CaveCut)? middleState;
 
     private readonly Dictionary<Vector2I,TerrainRingMeshGeometry.Data?> committedCellOwners=new();
     private object? committedCellOwnerRevision;
@@ -234,12 +240,16 @@ public partial class ChunkTerrain
 
     private bool UpdateMiddleSurface(Vector2I center,bool allowAdditions)
     {
-        var state=(center,ringSourceRevision,(object)committedRender,_teleport_pending,(object?)_cave_streamer?._surface_transaction);
-        bool changed=middleState!=state;
-        if(changed)foreach(var (key,node) in middleNodes.ToArray())
+        var near=(Vector2I)(((Vector2)center)/5).Floor();
+        var middle=(Vector2I)(((Vector2)center)/25).Floor();
+        var state=(near,middle,ringSourceRevision,(object)committedRender,_teleport_pending,(object?)_cave_streamer?._surface_transaction);
+        bool changed=middleState is not {} prior || prior.Revision!=ringSourceRevision ||
+            !ReferenceEquals(prior.Render,committedRender) || prior.Teleport!=_teleport_pending ||
+            !ReferenceEquals(prior.CaveCut,state.Item6);
+        if(middleState!=state)foreach(var (key,node) in middleNodes.ToArray())
         {
             int factor=key.Z==1?5:25;
-            var pivot=(Vector2I)(((Vector2)center)/factor).Floor();
+            var pivot=key.Z==1?near:middle;
             if(!_teleport_pending && middleState?.Revision==ringSourceRevision &&
                (CaveRimNeedsMiddleFallback(key,factor) ||
                 Math.Max(Math.Abs(key.X-pivot.X),Math.Abs(key.Y-pivot.Y))<=2 &&
@@ -250,7 +260,7 @@ public partial class ChunkTerrain
         for(int radius=0;radius<=1&&!added&&!_teleport_pending;radius++)
         for(int level=1;level<=Math.Min(2,ringLayout!.OuterRings)&&!added;level++)
         {
-            var pivot=(Vector2I)(((Vector2)center)/(level==1?5:25)).Floor();
+            var pivot=level==1?near:middle;
             for(int z=-radius;z<=radius&&!added;z++)
             for(int x=-radius;x<=radius&&!added;x++)
             {
@@ -260,7 +270,10 @@ public partial class ChunkTerrain
                 var data=ringStream!.ReadyFlight(key);
                 if(data is null)continue;
                 int span=level==1?5:25;
-                if(!NeedsMiddleFallback(key,span)&&!CaveRimNeedsMiddleFallback(key,span))continue;
+                // A ready, unmasked requested tile can replace the coarser draw
+                // while the canonical cut waits for its neighboring owners.
+                if(!ringStream.WantsFlightTile(data) && !NeedsMiddleFallback(key,span) &&
+                    !CaveRimNeedsMiddleFallback(key,span))continue;
                 if(!allowAdditions){previewNeedsRetry=true;continue;}
                 var mesh=UploadRing(data,data.Arrays,groundOnly:true);
                 var material=(ShaderMaterial)mesh.SurfaceGetMaterial(0).Duplicate();
@@ -271,8 +284,12 @@ public partial class ChunkTerrain
                 AddChild(node);AddFlightWater(node,data);middleNodes.Add(key,node);middleSources.Add(key,data);added=changed=true;previewNeedsRetry=true;
             }
         }
+        middleState=state;
         if(!changed)return false;
-        middleState=state;Array.Clear(middleCoverage);VisibleMiddle.Clear();
+        // The blank mask is already resident. An ordinary cut update with
+        // no temporary middle tiles has no mask or middle seams to rebuild.
+        if(middleNodes.Count==0&&VisibleMiddle.Count==0)return false;
+        Array.Clear(middleCoverage);VisibleMiddle.Clear();
         // Each base cell belongs to the finest available draw. Canonical terrain wins ties.
         foreach(var key in middleNodes.Keys.OrderByDescending(k=>k.Z))
         {
@@ -306,8 +323,14 @@ public partial class ChunkTerrain
         foreach(var key in VisibleMiddle.OrderByDescending(k=>k.Z))
             FitMiddleEdges(key);
         // Image is RGBA float; the managed array retains the same four lanes.
-        middleMask!.SetData(64,64,false,Image.Format.Rgbaf,System.Runtime.InteropServices.MemoryMarshal.AsBytes(middleCoverage.AsSpan()).ToArray());
-        middleTexture!.Update(middleMask);
+        var pixels=System.Runtime.InteropServices.MemoryMarshal.AsBytes(middleCoverage.AsSpan());
+        var uploaded=System.Runtime.InteropServices.MemoryMarshal.AsBytes(uploadedMiddleCoverage.AsSpan());
+        if(!pixels.SequenceEqual(uploaded))
+        {
+            middleMask!.SetData(MiddleMaskSize,MiddleMaskSize,false,Image.Format.Rgbaf,pixels.ToArray());
+            middleTexture!.Update(middleMask);
+            pixels.CopyTo(uploaded);
+        }
         return true;
     }
     private readonly Dictionary<Vector3I,TerrainRingMeshGeometry.Data> middleDraw=new();

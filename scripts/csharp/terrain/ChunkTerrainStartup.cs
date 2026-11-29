@@ -155,10 +155,29 @@ public partial class ChunkTerrain
     public void _create_water()
     {
         if(authority_only)return;
-        if(!B("water_enabled"))return;double span=TileSpan(maximum_lod)*5;
+        if(!B("water_enabled"))return;
         var material=new ShaderMaterial{Shader=GD.Load<Shader>(B("rocky_coast_enabled")||B("beaches_enabled")?"res://shaders/coastal_ocean.gdshader":"res://shaders/ocean.gdshader")};
         foreach(string p in new[]{"wave_height","wave_speed","water_roughness","shallow_color","deep_color"})material.SetShaderParameter(p,_settings_snapshot.Get(p));
-        _water=new MeshInstance3D{Name="InfiniteWater",CastShadow=GeometryInstance3D.ShadowCastingSetting.Off,Mesh=new PlaneMesh{Size=new Vector2((float)span,(float)span),SubdivideWidth=96,SubdivideDepth=96,Material=material}};AddChild(_water);
+        _water=new MeshInstance3D{Name="InfiniteWater",CastShadow=GeometryInstance3D.ShadowCastingSetting.Off,Mesh=new PlaneMesh{Material=material}};AddChild(_water);
+        _update_water_position();
     }
-    public void _update_water_position(){if(_water is null||_teleport_pending)return;_water.Position=new Vector3((float)((_target_chunk.X+.5)*chunk_size),(float)water_level,(float)((_target_chunk.Y+.5)*chunk_size));}
+    public void _update_water_position()
+    {
+        if (_water?.Mesh is not PlaneMesh plane) return;
+        var camera = GetViewport().GetCamera3D();
+        var center = camera?.GlobalPosition ?? target?.GlobalPosition ?? GlobalPosition;
+        float radius = (float)(TileSpan(maximum_lod) * 2.5);
+        if (camera is not null)
+        {
+            // A far-plane corner can be farther away than the camera's
+            // axial far distance, especially on a wide viewport.
+            var viewport = GetViewport().GetVisibleRect();
+            var corner = camera.ProjectPosition(viewport.End, camera.Far);
+            var opposite = camera.ProjectPosition(viewport.Position, camera.Far);
+            radius = Mathf.Max(radius, Mathf.Max(center.DistanceTo(corner), center.DistanceTo(opposite)));
+        }
+        float span = Mathf.Ceil(radius * 2 + 2);
+        if (!Mathf.IsEqualApprox(plane.Size.X, span)) plane.Size = new Vector2(span, span);
+        _water.GlobalPosition = new Vector3(center.X, (float)water_level, center.Z);
+    }
 }

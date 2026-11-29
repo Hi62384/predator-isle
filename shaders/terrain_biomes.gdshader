@@ -499,7 +499,7 @@ void fragment() {
  if(flight_cell_size>0.0){
   vec2 cell=floor(world_position.xz/flight_cell_size);
   vec4 cover=texelFetch(flight_coverage,ivec2(mod(cell,8.0)),0);
-  vec4 mid=texelFetch(middle_coverage,ivec2(mod(cell,64.0)),0);
+  vec4 mid=texelFetch(middle_coverage,ivec2(mod(cell,vec2(textureSize(middle_coverage,0)))),0);
   bool matched=mid.a>0.5 && all(equal(cell,mid.xy));
   if(middle_preview ? (!matched || mid.z!=chunk_lod) : (matched && mid.z<chunk_lod))discard;
   if(cover.a>0.5 && all(equal(cell,cover.xy)))discard;
@@ -773,17 +773,19 @@ if(.001<jungle_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec
   if(terrain_shader_quality==0) micro*=1.0-smoothstep(35.0,70.0,view_distance);
   if(debug_view==18 || debug_view==20) micro=0.0;
   surface=material_mean(id);g=vec3(0.0);
+  // Establish the distant color before adding the near sample. Applying a
+  // second micro blend after sampling creates an intermediate band of mean color.
+  if((id==0 || id==4 || id==5) && debug_view!=18 && debug_view!=20 && (!terrain_material_sample_pruning || micro<1.0)) {
+   float planar=smoothstep(.94,.999,ground_only)*smoothstep(.86,.98,n.y);
+   if(planar>0.0){
+    vec4 ground_color=textureGrad(palette_color,vec3(world_position.x/metres,-world_position.z/metres,float(id)),vec2(position_dx.x,-position_dx.z)/metres,vec2(position_dy.x,-position_dy.z)/metres);
+    surface=mix(surface,ground_color,planar);
+   }
+  }
   if(micro>0.003) {
    vec4 sampled;
    sample_layer(id,world_position/metres,position_dx/metres,position_dy/metres,projection,n,fine*micro,sampled,g);
    surface=mix(surface,sampled,micro);g*=micro;
-  }
-  // Keep mip-filtered ground albedo at medium/far range. Previously an early
-  // footprint cutoff replaced it with a flat color, exposing the mask grid.
-  // This costs one planar color fetch, not distant normal/triplanar samples.
-  if((id==0 || id==4 || id==5) && ground_only>0.99 && debug_view!=18 && debug_view!=20 && (!terrain_material_sample_pruning || micro<1.0)) {
-   vec4 ground_color=textureGrad(palette_color,vec3(world_position.x/metres,-world_position.z/metres,float(id)),vec2(position_dx.x,-position_dx.z)/metres,vec2(position_dy.x,-position_dy.z)/metres);
-   surface=mix(ground_color,surface,micro);
   }
   vec3 tint=vec3(1.0);
   if(id==0) {surface.rgb=mix(vec3(dot(surface.rgb,vec3(0.2126,0.7152,0.0722))),surface.rgb,0.76);tint=mix(vec3(0.67,0.76,0.57),vec3(0.77,0.79,0.60),broad);tint*=mix(vec3(1.0),vec3(0.72,0.85,0.74),drainage*0.65);g*=grass_normal_scale;surface.a=max(surface.a,grass_roughness_floor);}

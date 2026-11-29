@@ -9,6 +9,7 @@ public partial class ChunkTerrain
 {
     private readonly Dictionary<Vector3I,TerrainRingMeshGeometry.Data> middleSources=new();
     private MeshInstance3D? previewSeams;
+    private Vector3[] uploadedSeamVertices=Array.Empty<Vector3>();
     private StandardMaterial3D? seamMaterial;
     private readonly record struct DrawSurface(TerrainRingMeshGeometry.Data Data,Vector3[] Vertices,bool Preview);
 
@@ -67,6 +68,12 @@ public partial class ChunkTerrain
         }
         AddCaveTerrainSeams(vertices);
         if(vertices.Count==0){previewSeams?.Hide();return;}
+        if(previewSeams is not null &&
+            System.Runtime.InteropServices.CollectionsMarshal.AsSpan(vertices).SequenceEqual(uploadedSeamVertices))
+        {
+            previewSeams.Show();
+            return;
+        }
         if(previewSeams is null)
         {
             seamMaterial=new StandardMaterial3D{CullMode=BaseMaterial3D.CullModeEnum.Disabled,AlbedoColor=new Color(.43f,.40f,.32f),Roughness=1};
@@ -74,11 +81,12 @@ public partial class ChunkTerrain
             AddChild(previewSeams);
         }
         var arrays=new Godot.Collections.Array();arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex]=vertices.ToArray();
+        var packedVertices=vertices.ToArray();
+        arrays[(int)Mesh.ArrayType.Vertex]=packedVertices;
         var normals=new Vector3[vertices.Count];Array.Fill(normals,Vector3.Up);
         arrays[(int)Mesh.ArrayType.Normal]=normals;
         var mesh=new ArrayMesh();mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
-        previewSeams.Mesh=mesh;previewSeams.Show();
+        previewSeams.Mesh=mesh;uploadedSeamVertices=packedVertices;previewSeams.Show();
     }
 
     // A new entrance replaces entire 64m columns, but its fitted ground

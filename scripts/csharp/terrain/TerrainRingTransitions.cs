@@ -80,7 +80,19 @@ public static class TerrainRingTransitions
                     var value=SampleEdge(coarse,patch.OriginX+vertex.X,patch.OriginZ+vertex.Z);
                     if(resolved.TryGetValue(visit.Index,out var prior)&&Math.Abs((double)prior.Height-value.Height)>1e-4)throw new InvalidOperationException("Coarse ring corner heights disagree; the cut must remain hidden.");resolved.TryAdd(visit.Index,value);
                 }
-                foreach(var pair in resolved){int i=pair.Key;adjustment=Math.Max(adjustment,Math.Abs((double)mesh.Vertices[i].Y-pair.Value.Height));var position=mesh.Vertices[i];position.Y=pair.Value.Height;mesh.Vertices[i]=position;mesh.Normals[i]=pair.Value.Normal;mesh.Colors[i]=pair.Value.Weights;}mesh.Publish();
+                bool changed=false;
+                foreach(var (i,value) in resolved)
+                {
+                    var position=mesh.Vertices[i];
+                    if(position.Y==value.Height&&mesh.Normals[i]==value.Normal&&mesh.Colors[i]==value.Weights)continue;
+                    changed=true;
+                    adjustment=Math.Max(adjustment,Math.Abs((double)position.Y-value.Height));
+                    position.Y=value.Height;
+                    mesh.Vertices[i]=position;
+                    mesh.Normals[i]=value.Normal;
+                    mesh.Colors[i]=value.Weights;
+                }
+                if(changed)mesh.Publish();else mesh=null;
             }
             var data=mesh is null?original:mesh.Data with{ProductRevision=TerrainRingMeshGeometry.Data.NewRevision()};
             data=data with{GeometryFingerprint=data.ProductRevision.ToString(System.Globalization.CultureInfo.InvariantCulture)};

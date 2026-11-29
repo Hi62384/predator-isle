@@ -250,7 +250,7 @@ public partial class ChunkTerrain
         {
             if(!trace)return;
             ulong now=Time.GetTicksMsec();
-            if(now-queued>150)GD.Print($"Terrain flight frame {phase} took {now-queued} ms");
+            if(now-queued>12)GD.Print($"Terrain flight frame {phase} took {now-queued} ms");
             queued=now;
         }
         var planar=new Vector2(point.X,point.Z);
@@ -262,9 +262,10 @@ public partial class ChunkTerrain
             // Keep an in-progress upload long enough to go visible. Replacing it
             // every time the camera crosses a cell can starve publication.
             bool publishing=ringUploading is not null&&now-ringPublicationStarted<1250;
-            if(!publishing&&(ringStream.IsCoverageComplete||(!ringStream.PublicationInProgress&&now-ringLastPlanTime>=100)))
+            if(!publishing && (ringStream.IsCoverageComplete || now-ringLastPlanTime>=100))
                 RefreshRings(Vector3.Inf);
         }
+        Mark("plan");
         var caves=CaveStreams().ToArray();bool underground=caves.Length==1&&caves[0].underground_interest(point);
         int capacity=Math.Min(worker_count,FrameWorkerLimit);
         bool caveDemand=caves.Any(stream=>stream.NeedsWorker||stream.PreparingEntrance);
@@ -310,10 +311,11 @@ public partial class ChunkTerrain
         while(ringUploadIndex<ringUploading.Meshes.Length)
         {
             var data=ringUploading.Meshes[ringUploadIndex++];var key=data.Patch.Key;
-            if(_active_chunks.TryGetValue(key,out var value))
+            if(committedRender.TryGetValue(key,out var published)&&published.GeometryFingerprint==data.GeometryFingerprint&&
+                _active_chunks.TryGetValue(key,out var existing))
             {
-                var prior=Obj<MeshInstance3D>(value);
-                if(committedRender.TryGetValue(key,out var published)&&published.GeometryFingerprint==data.GeometryFingerprint){ringNext[key]=prior;continue;}
+                ringNext[key]=existing;
+                continue;
             }
             var mesh=UploadRing(data,data.GpuPage is null?data.Arrays:new A());if(data.GpuPage is not null)ringGpuGrids.AttachPayload(mesh,data);mesh.SetMeta("terrain_canonical_surface",true);var owned=new A();foreach(var region in data.Patch.OwnedRegions())owned.Add(region);mesh.SetMeta("terrain_owned_regions",owned);_stage_chunk(key,data.Topology.Axis.Length-1,mesh);var node=Obj<MeshInstance3D>(_staged[key]);node.SetMeta("ring_source_revision",ringSourceRevision);node.SetMeta("ring_geometry_fingerprint",data.GeometryFingerprint);ringNext[key]=node;uploaded++;
             if(uploaded>=chunks_created_per_frame||(Time.GetTicksUsec()-begin)/1000.0>=ringBudget.UploadMilliseconds)break;
@@ -324,9 +326,16 @@ public partial class ChunkTerrain
         if(ringStream is null||ringStream.LastError.Length>0||ringUploading is null||ringUploadIndex<ringUploading.Meshes.Length)return;if(!ringStream.IsCurrent(ringUploadGeneration)){DiscardRingStaging();return;}
         if(!authority_only && _cave_streamer?.AwaitingLocalMap==true && _active_chunks.Count==0)return;
         if(_teleport_pending&&_cave_streamer is not null&&!_cave_streamer.position_ready(_teleport_destination))return;foreach(var stream in CaveStreams())if(!stream.partition_ready(Values(ringNext)))return;if(!ringStream.Acknowledge(ringUploadGeneration))return;
+        var previousRender=committedRender;
         committedRender=ringUploading.Meshes.ToDictionary(data=>data.Patch.Key);
         ulong begin=Time.GetTicksUsec();
-        foreach(var key in _active_chunks.Keys)if(!ringNext.TryGetValue(key,out var next)||Obj<MeshInstance3D>(next)!=Obj<MeshInstance3D>(_active_chunks[key]))_release_node(Obj<MeshInstance3D>(_active_chunks[key]));
+        // Every staged key replaces its former node. Other existing keys can
+        // be checked in the managed render map without converting Godot Variants.
+        foreach(var (key,previous) in previousRender)
+        {
+            if(committedRender.TryGetValue(key,out var current)&&current.GeometryFingerprint==previous.GeometryFingerprint)continue;
+            if(_active_chunks.TryGetValue(key,out var old))_release_node(Obj<MeshInstance3D>(old));
+        }
         _active_chunks=ringNext;
         ringCollisionNodes=committedRender.Values.Where(d=>d.Patch.Key.Z<=1||d.HasStructureCollision)
             .Select(d=>Obj<MeshInstance3D>(_active_chunks[d.Patch.Key])).ToArray();

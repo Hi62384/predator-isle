@@ -24,7 +24,7 @@ void fragment(){
  if(flight_cell_size>0.0 && water_ring!=0.0){
   vec2 cell=floor(water_world.xz/flight_cell_size);
   vec4 fine=texelFetch(flight_coverage,ivec2(mod(cell,8.0)),0);
-  vec4 mid=texelFetch(middle_coverage,ivec2(mod(cell,64.0)),0);
+  vec4 mid=texelFetch(middle_coverage,ivec2(mod(cell,vec2(textureSize(middle_coverage,0)))),0);
   bool covered=mid.a>0.5 && all(equal(cell,mid.xy));
   if(fine.a>0.5 && all(equal(cell,fine.xy)))discard;
   if(water_ring<0.0 ? (!covered || mid.z!=-water_ring) : (covered && mid.z<water_ring))discard;

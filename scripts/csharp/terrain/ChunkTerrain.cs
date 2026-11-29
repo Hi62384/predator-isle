@@ -290,6 +290,7 @@ public partial class ChunkTerrain : Node3D
         if(authority_only){foreach(var id in authorityActors.Where(pair=>!Valid(pair.Value)||!pair.Value.IsInsideTree()||!pair.Value.GlobalPosition.IsFinite()).Select(pair=>pair.Key).ToArray())unregister_collision_actor(id);if(authorityActors.Count==0)return;}
         if (!Valid(target)) { target = GetViewport().GetCamera3D(); if (target is null) return; }
         var point = target!.GlobalPosition;
+        _update_water_position();
         var focus = _teleport_pending ? _teleport_destination : point;
         // The island-wide sea plane extends through inland tunnels as well.
         // Use the current view, even while streaming a teleport destination.

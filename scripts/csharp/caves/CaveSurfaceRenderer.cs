@@ -28,6 +28,15 @@ public partial class CaveSurfaceRenderer : RefCounted
 
     public bool touches(MeshInstance3D node, D columns) => Touches(node, ColumnBounds(columns));
 
+    internal bool TouchesAny(A nodes, D columns)
+    {
+        var bounds=ColumnBounds(columns);
+        if(bounds.Length==0)return false;
+        foreach(var value in nodes)
+            if(Touches(value.As<MeshInstance3D>(),bounds))return true;
+        return false;
+    }
+
     internal bool Touches(MeshInstance3D node, ReadOnlySpan<Rect2> columns)
     {
         if (columns.IsEmpty || !GodotObject.IsInstanceValid(node) || node.Mesh == null) return false;
