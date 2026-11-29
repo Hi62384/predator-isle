@@ -96,7 +96,7 @@ internal static class CaveFieldCompiler
                 float radius=(float)Num(node,"chamber_radius"), roof=(float)Num(node,"chamber_height");
                 bool fractured=region.ContainsKey("cross_section_style") && node.ContainsKey("level") &&
                     !node.ContainsKey("parent") && !node.ContainsKey("confluence") && !node.ContainsKey("biome_parent") && family is not (6 or 7);
-                if(fractured && Text(node,"id").EndsWith(":0",StringComparison.Ordinal)){
+                if(fractured && !Flag(region,"procedural_growth") && Text(node,"id").EndsWith(":0",StringComparison.Ordinal)){
                     var floor=point-Vector3.Up*18;
                     float span=48+8*Mathf.Sin(point.Z*.037f);
                     if(!f.append_feature(floor,floor,new Vector2(span,56),3,style))return Failed();
