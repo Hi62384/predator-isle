@@ -635,37 +635,46 @@ public partial class MigrationChecks : Node
                 _mode = "worker";
                 CrystalHelperChecks.Run(Require); CrystalGeometryChecks.Run(Require); FrozenFeatureChecks.Run(Require); MagmaFeatureChecks.Run(Require); MagmaCascadeChecks.Run(Require); MagmaIntrusionChecks.Run(Require); MagmaLakeChecks.Run(Require); MagmaTubeChecks.Run(Require); CaveFormationChecks.Run(Require); CaveSeepageChecks.Run(Require); CaveEntryGuardChecks.Run(Require); CaveWorkloadChecks.Run(Require); MigrationEvidence.Write(_mode, _checks, true, CaveWorkloadChecks.Measurements); GD.Print($"C# actual cave worker checks passed: {_checks}"); await Finish(); return;
             }
-            CaveSettingsChecks.Run(Require); CaveDefinitionChecks.Run(Require);
-            CaveBiomeRegionChecks.Run(Require);
-            CaveSurfaceCutChecks.Run(Require);
-            CavePayloadChecks.Run(Require);
-            CaveContextChecks.Run(Require);
-            CaveTransactionChecks.Run(this, Require);
-            CaveRendererChecks.Run(this, Require);
-            CaveBiomeMaterialChecks.Run(this, Require);
-            FrozenSurfaceChecks.Run(Require);
-            MagmaSurfaceChecks.Run(this, Require);
-            CrystalSurfaceChecks.Run(Require);
-            CaveFeatureDispatchChecks.Run(Require);
-            CaveFrontierChecks.Run(this, Require);
-            ForestSamplerChecks.Run(Require);
-            JungleSamplerChecks.Run(Require);
-            JunglePlacementChecks.Run(Require);
-            SavannaSamplerChecks.Run(Require);
-            SwampSamplerChecks.Run(Require);
-            MountainSamplerChecks.Run(Require);
-            ExtensionSamplerChecks.Run(Require);
-            BeachSamplerChecks.Run(Require);
-            CoastSamplerChecks.Run(Require);
-            TropicalSamplerChecks.Run(Require); BadlandsFanChecks.Run(Require);
-            CheckPlanner();
-            CheckShaderVariants();
-            CheckReadyCut();
-            CheckCaveMesher();
-            CheckExistingCaveField();
-            CollisionChecks.Run(this, Require);
-            CaveRouteChecks.Run(Require);
-            SurfaceBatchChecks.Run(Require);
+            var diagnosticFailures = new System.Collections.Generic.List<string>();
+            void GeneralSection(string name, Action run)
+            {
+                try { run(); GD.Print("GENERAL SECTION PASS: " + name); }
+                catch (Exception error) { diagnosticFailures.Add(name + ": " + error.Message); GD.Print("GENERAL SECTION FAIL: " + name + ": " + error.ToString()); }
+            }
+            GeneralSection("CaveSettingsChecks", () => CaveSettingsChecks.Run(Require));
+            GeneralSection("CaveDefinitionChecks", () => CaveDefinitionChecks.Run(Require));
+            GeneralSection("CaveBiomeRegionChecks", () => CaveBiomeRegionChecks.Run(Require));
+            GeneralSection("CaveSurfaceCutChecks", () => CaveSurfaceCutChecks.Run(Require));
+            GeneralSection("CavePayloadChecks", () => CavePayloadChecks.Run(Require));
+            GeneralSection("CaveContextChecks", () => CaveContextChecks.Run(Require));
+            GeneralSection("CaveTransactionChecks", () => CaveTransactionChecks.Run(this, Require));
+            GeneralSection("CaveRendererChecks", () => CaveRendererChecks.Run(this, Require));
+            GeneralSection("CaveBiomeMaterialChecks", () => CaveBiomeMaterialChecks.Run(this, Require));
+            GeneralSection("FrozenSurfaceChecks", () => FrozenSurfaceChecks.Run(Require));
+            GeneralSection("MagmaSurfaceChecks", () => MagmaSurfaceChecks.Run(this, Require));
+            GeneralSection("CrystalSurfaceChecks", () => CrystalSurfaceChecks.Run(Require));
+            GeneralSection("CaveFeatureDispatchChecks", () => CaveFeatureDispatchChecks.Run(Require));
+            GeneralSection("CaveFrontierChecks", () => CaveFrontierChecks.Run(this, Require));
+            GeneralSection("ForestSamplerChecks", () => ForestSamplerChecks.Run(Require));
+            GeneralSection("JungleSamplerChecks", () => JungleSamplerChecks.Run(Require));
+            GeneralSection("JunglePlacementChecks", () => JunglePlacementChecks.Run(Require));
+            GeneralSection("SavannaSamplerChecks", () => SavannaSamplerChecks.Run(Require));
+            GeneralSection("SwampSamplerChecks", () => SwampSamplerChecks.Run(Require));
+            GeneralSection("MountainSamplerChecks", () => MountainSamplerChecks.Run(Require));
+            GeneralSection("ExtensionSamplerChecks", () => ExtensionSamplerChecks.Run(Require));
+            GeneralSection("BeachSamplerChecks", () => BeachSamplerChecks.Run(Require));
+            GeneralSection("CoastSamplerChecks", () => CoastSamplerChecks.Run(Require));
+            GeneralSection("TropicalSamplerChecks", () => TropicalSamplerChecks.Run(Require));
+            GeneralSection("BadlandsFanChecks", () => BadlandsFanChecks.Run(Require));
+            GeneralSection("CheckPlanner", () => CheckPlanner());
+            GeneralSection("CheckShaderVariants", () => CheckShaderVariants());
+            GeneralSection("CheckReadyCut", () => CheckReadyCut());
+            GeneralSection("CheckCaveMesher", () => CheckCaveMesher());
+            GeneralSection("CheckExistingCaveField", () => CheckExistingCaveField());
+            GeneralSection("CollisionChecks", () => CollisionChecks.Run(this, Require));
+            GeneralSection("CaveRouteChecks", () => CaveRouteChecks.Run(Require));
+            GeneralSection("SurfaceBatchChecks", () => SurfaceBatchChecks.Run(Require));
+            if (diagnosticFailures.Count > 0) throw new InvalidOperationException(string.Join(" | ", diagnosticFailures));
             var camera = new FreeCamera(); AddChild(camera);
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             CheckCamera(camera);
