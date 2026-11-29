@@ -11,6 +11,7 @@ internal static class TerrainRingChecks
 {
     internal static void Run(Action<bool,string> require)
     {
+        TerrainRingResidencyChecks.Run(require);
         TerrainSharedSampleChecks.Run(require);
         // Shared biome caches keep hot entries across rollover and reset on
         // reconfiguration; replacing a key must not enqueue duplicate keys.
