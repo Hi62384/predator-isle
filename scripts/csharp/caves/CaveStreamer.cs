@@ -982,7 +982,7 @@ public partial class CaveStreamer : Node3D
             }
         }
         report["streaming"]=new D{["region"]=_region,["discovery_pending"]=_discovery_pending,["discovery_progress"]=discovery_progress.Duplicate(true),
-            ["resident_cells"]=_cells.Keys,["wanted_cells"]=_wanted.Keys,["pending_cells"]=_pending.Duplicate(),["all_bundle_cells"]=Get(_bundle,"cells",new A()),
+            ["resident_cells"]=new A(_cells.Keys),["wanted_cells"]=new A(_wanted.Keys),["pending_cells"]=_pending.Duplicate(),["all_bundle_cells"]=Get(_bundle,"cells",new A()),
             ["active_collision_frontiers"]=frontierFaces,["surface_status"]=surface_status,["last_error"]=last_error};
         return report;
     }

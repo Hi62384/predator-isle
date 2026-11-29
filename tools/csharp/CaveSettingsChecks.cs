@@ -16,7 +16,7 @@ internal static class CaveSettingsChecks
             string name=property["name"].AsString();if((property["usage"].AsInt32()&(int)PropertyUsageFlags.ScriptVariable)==0||name=="biome_regions")continue;
             require(GD.VarToBytes(baseline.Get(name)).SequenceEqual(GD.VarToBytes(original.Get(name))),"Default shared cave setting differs: "+name);
         }
-        foreach(string name in new[]{"maximum_depth_metres","regional_activity","minimum_rock_cover_metres","main_route_width_metres","main_route_height_metres","maximum_route_grade","visible_radius_metres","preload_radius_metres","formation_density","seepage_density"})
+        foreach(string name in new[]{"maximum_depth_metres","regional_activity","minimum_rock_cover_metres","main_route_width_metres","main_route_height_metres","maximum_route_grade","visible_radius_metres","preload_radius_metres","formation_density","seepage_density","underground_branch_density","minimum_world_y"})
         foreach(double value in new[]{-1.0,0,.1,.25,.85,1,6,8,96,160,256,350,400,450,451,double.NaN,double.PositiveInfinity,double.NegativeInfinity})
         {
             using var current=new SharedCaveSettings();using var old=reference.New().AsGodotObject();current.Set(name,value);old.Set(name,value);

@@ -46,9 +46,15 @@ internal static class CaveGenerationQualityChecks
                 {
                     reverse.region(cell+Vector2I.Right);
                     require(GD.VarToBytes(region).SequenceEqual(GD.VarToBytes(reverse.region(cell))),"Generation depends on neighbouring discovery order");
-                    var ab=graph.connection(cell,cell+Vector2I.Right);var ba=reverse.connection(cell+Vector2I.Right,cell);
+                    var ab=graph.connections(cell,cell+Vector2I.Right);var ba=reverse.connections(cell+Vector2I.Right,cell);
                     require(GD.VarToBytes(ab).SequenceEqual(GD.VarToBytes(ba)),"Canonical cross-region connection changes with discovery order");
-                    if(ab.Count>0)connections++;
+                    connections+=ab.Count;
+                    require(ab.Count<=2,"Canonical pair exceeded bounded link budget");
+                    if(ab.Count==2)
+                    {
+                        var a=ab[0].AsGodotDictionary();var b=ab[1].AsGodotDictionary();
+                        require(a["from"].AsString()!=b["from"].AsString()&&a["to"].AsString()!=b["to"].AsString(),"Secondary cross-region link duplicates endpoints");
+                    }
                 }
                 if(!region["valid"].AsBool())
                 {
@@ -109,6 +115,8 @@ internal static class CaveGenerationQualityChecks
                     var p=room["point"].AsVector3();
                     require(field.sample(p+Vector3.Up*(float)Math.Min(3,room["chamber_height"].AsDouble()*.3))<0,"Deep room has no actual void in scalar field");
                     require(field.sample(new Vector3(p.X,-1001,p.Z))>=0,"Generated field crosses absolute floor");
+                    var report=CaveGraphDiagnostics.Build(new A{region},new A());
+                    require(report["summary"].AsGodotDictionary()["rooms"].AsInt32()==rooms.Length,"Developer graph report lost generated rooms");
                 }
             }
             require(admitted>=count/2,$"Landscape {landscape}: excessive rejected cave systems ({admitted}/{count})");
