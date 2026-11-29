@@ -94,15 +94,19 @@ public partial class ChunkTerrain
     private readonly Dictionary<MeshInstance3D,CaveBorderMesh> caveBorderMeshes = new();
     internal int CaveBorderSegments => caveBorders.Count;
     internal int UncoveredCaveBorderSegments { get; private set; }
+    internal Vector2I? FirstUncoveredCaveBorderCell {get;private set;}
+    private Godot.Collections.Dictionary? caveBorderColumns;
     private void AddCaveTerrainSeams(List<Vector3> vertices)
     {
-        UncoveredCaveBorderSegments=0;
+        UncoveredCaveBorderSegments=0;FirstUncoveredCaveBorderCell=null;
         var cut = _cave_streamer?._surface_transaction;
-        if (cut is null) { caveBorders.Clear(); caveBorderNodes.Clear(); drawnCaveColumns.Clear(); caveBorderMeshes.Clear(); return; }
+        if (cut is null || !cut.committed) { caveBorders.Clear(); caveBorderNodes.Clear(); drawnCaveColumns.Clear(); caveBorderMeshes.Clear(); caveBorderColumns=null; return; }
         float size = (float)ringLayout!.BaseSize;
         if (size > 64 || 64 % size != 0) return;
-        if (cut.patches.Count!=caveBorderNodes.Count || cut.patches.Where((node,i)=>node.As<MeshInstance3D>()!=caveBorderNodes[i]).Any())
+        if (caveBorderColumns==null || !caveBorderColumns.RecursiveEqual(cut.columns) ||
+            cut.patches.Count!=caveBorderNodes.Count || cut.patches.Where((node,i)=>node.As<MeshInstance3D>()!=caveBorderNodes[i]).Any())
         {
+            caveBorderColumns=cut.columns.Duplicate();
             caveBorderNodes.Clear();
             drawnCaveColumns.Clear();
             foreach(var old in caveBorderMeshes.Keys.ToArray())
@@ -172,6 +176,7 @@ public partial class ChunkTerrain
             if(visible is not {} terrain)
             {
                 UncoveredCaveBorderSegments++;
+                FirstUncoveredCaveBorderCell??=edge.Neighbor;
                 continue;
             }
             double start=edge.AlongZ?edge.Start.Z:edge.Start.X,end=edge.AlongZ?edge.End.Z:edge.End.X;

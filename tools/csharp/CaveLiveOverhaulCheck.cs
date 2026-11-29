@@ -113,7 +113,8 @@ internal static class CaveLiveOverhaulCheck
             camera.LookAt(mouth);
             await owner.ToSignal(owner.GetTree(),SceneTree.SignalName.ProcessFrame);
             Healthy();require(Open(),"Generated mouth flashed or disappeared during live terrain LOD movement");
-            require(!terrain.HasCavePreviewOverlap&&terrain.UncoveredCaveBorderSegments==0,"Generated entrance seam broke during LOD movement");
+            require(!terrain.HasCavePreviewOverlap&&terrain.UncoveredCaveBorderSegments==0,
+                $"Generated entrance seam broke during LOD movement at frame {i}, camera={camera.GlobalPosition}, overlap={terrain.HasCavePreviewOverlap}, uncovered={terrain.UncoveredCaveBorderSegments}/{terrain.CaveBorderSegments}, firstMissing={terrain.FirstUncoveredCaveBorderCell}, ring={Json.Stringify(terrain.get_ring_progress())}");
             frames++;
         }
         AuditFrontiers();
