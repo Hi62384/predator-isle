@@ -45,7 +45,7 @@ public sealed class TerrainRingMeshGeometry
     // refinement. Do not execute those probes in that configuration.
     internal bool GenerateShapeRefinement {get;set;}=true;
     private static readonly double[] SupportSteps=CreateSupportSteps();
-    private static double[] CreateSupportSteps(){var steps=new SortedSet<double>();for(int level=0;level<=8;level++)foreach(double nearSpacing in new[]{.5,1.0,2.0})steps.Add(nearSpacing*Math.Pow(3,level));return steps.ToArray();}
+    private static double[] CreateSupportSteps(){var steps=new SortedSet<double>();for(int level=0;level<=3;level++)foreach(double nearSpacing in new[]{.5,1.0,2.0})steps.Add(nearSpacing*Math.Pow(TerrainRingLayout.Nesting,level));return steps.ToArray();}
     private readonly ConditionalWeakTable<TerrainMeshBuilder,TerrainRingHeightFilter> filters=new();
     public TerrainRingMeshGeometry(TerrainRingTopology sharedTopology,bool filteredDistantHeights=true){topology=sharedTopology;filterDistant=filteredDistantHeights;}
     internal void InvalidateHeightFilter(TerrainMeshBuilder builder)=>filters.Remove(builder);
@@ -80,7 +80,7 @@ public sealed class TerrainRingMeshGeometry
             }
             // The hole changes triangle ownership, not the world-space sample lattice.
             if(sameTile is not null&&(sameTile.Patch.Key!=patch.Key||sameTile.Patch.Size!=patch.Size||
-                sameTile.Products is null||sameTile.Topology.Denominator!=resolution*3))sameTile=null;
+                sameTile.Products is null||sameTile.Topology.Denominator!=resolution*TerrainRingLayout.Nesting))sameTile=null;
             var data=sameTile is null?BuildSurface(builder,patch,resolution,cancelled,stage,shared):
                 new Data(patch,topology.Get(resolution,true,patch.Hole),null!,sameTile.ExtensionData,sameTile.ExtensionRows,
                     sameTile.ExtensionMask,sameTile.BadlandsSlot,sameTile.AlienFlow,sameTile.AlienFlowRows)
@@ -181,7 +181,7 @@ public sealed class TerrainRingMeshGeometry
         bool extras=builder._extras_enabled;
         var palette=badlands?new byte[atlasRow*atlasRow*4]:Array.Empty<byte>();
         var mapping=new int[atlasRow];
-        for(int k=0;k<atlasRow;k++)mapping[k]=axis.BinarySearch(k*3);
+        for(int k=0;k<atlasRow;k++)mapping[k]=axis.BinarySearch(k*TerrainRingLayout.Nesting);
         if(extras)
         {
             for(int z=0;z<atlasRow;z++)

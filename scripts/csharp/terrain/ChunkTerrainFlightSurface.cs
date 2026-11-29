@@ -91,8 +91,9 @@ public partial class ChunkTerrain
     private void UpdateFlightSurface(Vector3 point,bool allowAdditions=true)
     {
         if(flightMask is null || ringStream is null)return;
-        var center=world_to_chunk(point);
-        var ahead=ringStream.FlightFocus;
+        var anchor=ringStream.Requested?.Residency?.Fine.Anchor;
+        var center=anchor is {} cellAnchor?new Vector2I(cellAnchor.X,cellAnchor.Z):world_to_chunk(point);
+        var ahead=center;
         var state=(center,ahead,ringStream.FlightProductRevision,ringSourceRevision,(object)committedRender,_teleport_pending,
             (object?)_cave_streamer?._surface_transaction,(object?)_cave_streamer?._detail_columns,_cave_streamer?.AwaitingLocalMap==true);
         if(lastPreviewState==state&&!previewNeedsRetry){previewIdleSkips++;return;}
@@ -209,7 +210,7 @@ public partial class ChunkTerrain
         if(committedCellOwners.TryGetValue(cell,out var owner))return owner;
         double baseSize=ringLayout!.BaseSize;
         double x=(cell.X+.5)*baseSize,z=(cell.Y+.5)*baseSize,span=baseSize;
-        for(int level=0;level<=ringLayout.OuterRings;level++,span*=3)
+        for(int level=0;level<=ringLayout.OuterRings;level++,span*=TerrainRingLayout.Nesting)
         {
             var key=new Vector3I((int)Math.Floor(x/span),(int)Math.Floor(z/span),level);
             if(committedRender.TryGetValue(key,out var data)&&data.Patch.Contains(x,z)){owner=data;break;}
@@ -236,7 +237,7 @@ public partial class ChunkTerrain
         bool changed=middleState!=state;
         if(changed)foreach(var (key,node) in middleNodes.ToArray())
         {
-            int factor=key.Z==1?3:9;
+            int factor=key.Z==1?5:25;
             var pivot=(Vector2I)(((Vector2)center)/factor).Floor();
             if(!_teleport_pending && middleState?.Revision==ringSourceRevision &&
                (CaveRimNeedsMiddleFallback(key,factor) ||
@@ -248,7 +249,7 @@ public partial class ChunkTerrain
         for(int radius=0;radius<=1&&!added&&!_teleport_pending;radius++)
         for(int level=1;level<=Math.Min(2,ringLayout!.OuterRings)&&!added;level++)
         {
-            var pivot=(Vector2I)(((Vector2)center)/(level==1?3:9)).Floor();
+            var pivot=(Vector2I)(((Vector2)center)/(level==1?5:25)).Floor();
             for(int z=-radius;z<=radius&&!added;z++)
             for(int x=-radius;x<=radius&&!added;x++)
             {
@@ -272,7 +273,7 @@ public partial class ChunkTerrain
         // Each base cell belongs to the finest available draw. Canonical terrain wins ties.
         foreach(var key in middleNodes.Keys.OrderByDescending(k=>k.Z))
         {
-            int span=key.Z==1?3:9;
+            int span=key.Z==1?5:25;
             for(int dz=0;dz<span;dz++)
             for(int dx=0;dx<span;dx++)
             {
@@ -288,7 +289,7 @@ public partial class ChunkTerrain
         }
         foreach(var (key,node) in middleNodes)
         {
-            int span=key.Z==1?3:9;
+            int span=key.Z==1?5:25;
             bool visible=false;
             for(int dz=0;dz<span&&!visible;dz++)
             for(int dx=0;dx<span&&!visible;dx++)
@@ -311,7 +312,7 @@ public partial class ChunkTerrain
     private void FitMiddleEdges(Vector3I key)
     {
         var source=middleSources[key];
-        int span=key.Z==1?3:9;
+        int span=key.Z==1?5:25;
         var neighbors=new TerrainRingMeshGeometry.Data?[span*4];
         for(int side=0;side<4;side++)
         for(int part=0;part<span;part++)

@@ -21,7 +21,7 @@ public partial class ChunkTerrain
         if(pixel.A>0 && pixel.R==cell.X && pixel.G==cell.Y)
         {
             int level=(int)pixel.B;
-            var parent=(Vector2I)(((Vector2)cell)/(level==1?3:9)).Floor();
+            var parent=(Vector2I)(((Vector2)cell)/(level==1?5:25)).Floor();
             var key=new Vector3I(parent.X,parent.Y,level);
             var middle=middleDraw.GetValueOrDefault(key)??middleSources[key];
             return new(middle,middle.Products!.Vertices,true);
@@ -36,7 +36,7 @@ public partial class ChunkTerrain
         var cells=new HashSet<Vector2I>(flightNodes.Keys);
         foreach(var key in VisibleMiddle)
         {
-            int span=key.Z==1?3:9;
+            int span=key.Z==1?5:25;
             for(int z=0;z<span;z++)
             for(int x=0;x<span;x++)cells.Add(new(key.X*span+x,key.Y*span+z));
         }

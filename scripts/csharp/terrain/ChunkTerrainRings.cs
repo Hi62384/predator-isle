@@ -33,9 +33,6 @@ public partial class ChunkTerrain
     private int ringCaveCursor;
     private D? previousEntranceSupport;
     private bool preferCaveLane=true;
-    private Vector2 ringPreviousFocus;
-    private bool ringHasPreviousFocus;
-    private double ringPrefetchClock;
     public D get_ring_progress()
     {
         if(ringStream is null)return new D();
@@ -125,7 +122,7 @@ public partial class ChunkTerrain
         }
         if(authority_only){ring_settings.nearby_vertex_metres=1;ring_settings.outer_rings=0;ring_settings.filtered_distant_heights=false;ring_settings.selective_geometry_refinement=false;ring_settings.generation_backend=0;Visible=false;}
         var errors=ring_settings.validation_errors();if(errors.Count>0)throw new InvalidOperationException("Invalid ring configuration: "+string.Join(" ",errors));
-        chunk_size=ring_settings.base_patch_metres;maximum_lod=ring_settings.outer_rings;chunk_resolution=close_resolution=middle_resolution=ring_settings.subdivisions();worker_count=Math.Max(1,Math.Min(worker_count,ring_settings.maximum_workers));upload_budget_ms=ring_settings.upload_budget_ms;ringLayout=new TerrainRingLayout(chunk_size,maximum_lod);
+        chunk_size=ring_settings.base_patch_metres;maximum_lod=ring_settings.outer_rings;chunk_resolution=close_resolution=middle_resolution=ring_settings.subdivisions();worker_count=Math.Max(1,Math.Min(worker_count,ring_settings.maximum_workers));upload_budget_ms=ring_settings.upload_budget_ms;ringLayout=new TerrainRingLayout(chunk_size,maximum_lod,ring_settings.render_distance_metres);maximum_lod=ringLayout.OuterRings;
         var topology=new TerrainRingTopology();
         ringStream=new TerrainRingStream(topology,ring_settings.filtered_distant_heights){GenerateShapeRefinement=false,ShareSamples=(ring_settings.shared_samples||OS.GetCmdlineUserArgs().Contains("terrain-shared-samples=on"))&&!OS.GetCmdlineUserArgs().Contains("terrain-shared-samples=off"),GpuGrids=!authority_only&&(ring_settings.gpu_render_grids||OS.GetCmdlineUserArgs().Contains("terrain-render=grid"))&&!OS.GetCmdlineUserArgs().Contains("terrain-render=cpu"),MaximumWorkers=worker_count,CacheBudgetBytes=(long)ring_settings.cache_mebibytes*1024*1024};ringBudget=new TerrainRingBudget(ring_settings);
         // Automatic generation selects CPU/GPU using completed job latency.
@@ -152,7 +149,7 @@ public partial class ChunkTerrain
         if(backend==1)return true;
         return !new[]{"llvmpipe","lavapipe","softpipe","swiftshader","software","microsoft basic render"}.Any(name=>adapter.Contains(name,StringComparison.OrdinalIgnoreCase));
     }
-    private double TileSpan(int level)=>nested_rings?ring_settings.base_patch_metres*Math.Pow(3,level):chunk_size*(1L<<level);
+    private double TileSpan(int level)=>nested_rings?ring_settings.base_patch_metres*Math.Pow(TerrainRingLayout.Nesting,Math.Clamp(level,0,3)):chunk_size*(1L<<level);
     private void RefreshRings(Vector3 destination)
     {
         if(ringLayout is null||ringStream is null||!Valid(target))return;var focus=destination.IsFinite()?destination:_teleport_pending?_teleport_destination:target!.GlobalPosition;
@@ -161,7 +158,7 @@ public partial class ChunkTerrain
             var focusXZ = new Vector2(focus.X,focus.Z);
             var plan = authority_only
                 ? AuthorityPlan(focusXZ, CaveStreams().SelectMany(stream=>stream.detail_rectangles()).ToList())
-                : TerrainRingRefinement.Apply(ringLayout.Select(focusXZ),CaveStreams().SelectMany(stream=>stream.detail_rectangles()).ToArray());
+                : TerrainRingRefinement.Apply(ringLayout.Select(focusXZ,_teleport_pending?null:ringStream.Requested),CaveStreams().SelectMany(stream=>stream.detail_rectangles()).ToArray());
             if(!ringStream.Request(plan,ring_settings.subdivisions(),ringSourceRevision))return;last_error="";DiscardRingStaging();ringLastPlanTime=Time.GetTicksMsec();_last_plan_position=new Vector2(focus.X,focus.Z);_target_chunk=world_to_chunk(focus);_wanted=new D();foreach(var patch in plan.Patches)_wanted[patch.Key]=true;partition_revision++;_update_water_position();
         }
         catch(Exception error){last_error=error.ToString();GD.PushError("Terrain ring plan rejected; existing terrain retained: "+error.Message);}
@@ -180,11 +177,10 @@ public partial class ChunkTerrain
             if(now-queued>150)GD.Print($"Terrain flight frame {phase} took {now-queued} ms");
             queued=now;
         }
-        var planar=new Vector2(point.X,point.Z);var velocity=ringHasPreviousFocus&&delta>0?(planar-ringPreviousFocus)/(float)delta:Vector2.Zero;ringPreviousFocus=planar;ringHasPreviousFocus=true;ringPrefetchClock+=delta;
-        if(!authority_only&&!_teleport_pending&&ringPrefetchClock>=.2){ringPrefetchClock=0;ringStream.Prefetch(planar,velocity);}
+        var planar=new Vector2(point.X,point.Z);
         var collisionCell=(point/256f).Floor();if(collisionCell!=_last_structure_collision_cell){_last_structure_collision_cell=collisionCell;foreach(var value in _active_chunks.Values)_update_near_collision(Obj<MeshInstance3D>(value),false,true);}
         if(authority_only){long signature=AuthorityInterestSignature();if(signature!=authorityPlanSignature&&(ringStream.IsCoverageComplete||Time.GetTicksMsec()-ringLastPlanTime>=500)){authorityPlanSignature=signature;RefreshRings(Vector3.Inf);}authorityCollisionRefresh+=delta;if(authorityCollisionRefresh>=1){authorityCollisionRefresh=0;foreach(var value in _active_chunks.Values)_update_near_collision(Obj<MeshInstance3D>(value),false,true);}}
-        else if(!_teleport_pending&&(planar / (float)ring_settings.base_patch_metres).Floor()!=(_last_plan_position / (float)ring_settings.base_patch_metres).Floor())
+        else if(!_teleport_pending&&ringLayout!.NeedsUpdate(planar,ringStream.Requested))
         {
             ulong now=Time.GetTicksMsec();
             // Keep an in-progress upload long enough to go visible. Replacing it
@@ -204,7 +200,6 @@ public partial class ChunkTerrain
         bool caveTurn=capacity==1&&caves.Any(stream=>stream.NeedsWorker)&&(preferCaveLane||!terrainDemand);
         if(capacity==1)reserve=caveTurn?1:0;
         int caveJobs=caves.Sum(stream=>stream.job_count()),terrainSlots=Math.Max(0,capacity-Math.Max(caveJobs,reserve));ringStream.MaximumWorkers=capacity;ringStream.MaxStartsPerTick=int.MaxValue;ringStream.ConcurrentPublication=capacity>1;ringStream.CacheBudgetBytes=(long)ring_settings.cache_mebibytes*1024*1024;
-        ringStream.FollowCamera(planar,!authority_only&&!_teleport_pending,velocity);
         var currentEntranceSupport=_cave_streamer?._detail_columns;
         if(!ReferenceEquals(previousEntranceSupport,currentEntranceSupport))
         {previousEntranceSupport=currentEntranceSupport;ringStream.EntranceSupportVersion++;}
@@ -264,6 +259,6 @@ public partial class ChunkTerrain
     }
     private string RingDebug()
     {
-        string message=$"Nested 3×3 rings · {_active_chunks.Count} active · {_staged.Count} staged · {ringStream?.RunningJobs??0} jobs\nCut {committed_revision}/{partition_revision} · {ring_settings.nearby_vertex_metres:0.##} m nearby vertices · {(ringStream?.ResidentCacheBytes??0)/1048576.0:0.0} MiB numerical cache";if(_cave_streamer is not null)message+="\n"+_cave_streamer.debug_text();if(last_error.Length>0)message+="\nTerrain retained after failure: "+last_error;return message;
+        string message=$"Nested 5×5 rings · {_active_chunks.Count} active · {_staged.Count} staged · {ringStream?.RunningJobs??0} jobs\nCut {committed_revision}/{partition_revision} · {ring_settings.nearby_vertex_metres:0.##} m nearby vertices · {(ringStream?.ResidentCacheBytes??0)/1048576.0:0.0} MiB numerical cache";if(_cave_streamer is not null)message+="\n"+_cave_streamer.debug_text();if(last_error.Length>0)message+="\nTerrain retained after failure: "+last_error;return message;
     }
 }

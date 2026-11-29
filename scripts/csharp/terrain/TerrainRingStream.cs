@@ -13,7 +13,7 @@ namespace PredatorIsle.Terrain;
 /// </summary>
 public sealed class TerrainRingStream : IDisposable
 {
-    private const int PriorityLayerCount=5;
+    private const int PriorityLayerCount=3;
     private const int FlightBackdropResolution=12;
     private readonly record struct Key(TerrainRingLayout.Patch Patch,int Resolution,long SourceRevision);
     private sealed class BuildProgress
@@ -109,8 +109,9 @@ public sealed class TerrainRingStream : IDisposable
     internal TerrainRingMeshGeometry.Data? ReadyFlight(Vector3I tile)
     {
         if(requested is null)return null;
-        var patch=new TerrainRingLayout.Patch(tile,requested.BaseSize*Math.Pow(3,tile.Z),default);
+        var patch=new TerrainRingLayout.Patch(tile,requested.BaseSize*Math.Pow(TerrainRingLayout.Nesting,tile.Z),default);
         var key=new Key(patch,resolution,revision);
+        if(!wanted.Contains(key)&&!flightQueue.Contains(key))return null;
         var data=ready.GetValueOrDefault(key)??flightReady.GetValueOrDefault(key)??cache.GetValueOrDefault(key)?.Data;
         if(data is not null || tile.Z!=2)return data;
         var preview=key with{Resolution=FlightBackdropResolution};
@@ -153,7 +154,7 @@ public sealed class TerrainRingStream : IDisposable
         for(int radius=0;radius<=1;radius++)
         for(int level=1;level<=Math.Min(2,requested.OuterRings);level++)
         {
-            double span=size*Math.Pow(3,level);
+            double span=size*Math.Pow(TerrainRingLayout.Nesting,level);
             var middle=(Vector2I)(position/(float)span).Floor();
             for(int z=-radius;z<=radius;z++)
             for(int x=-radius;x<=radius;x++)
@@ -167,7 +168,7 @@ public sealed class TerrainRingStream : IDisposable
         // outside the terrain already published around the camera.
         if(velocity.LengthSquared()>25*25 && resolution>FlightBackdropResolution)
         {
-            double span=size*9;
+            double span=size*TerrainRingLayout.Nesting*TerrainRingLayout.Nesting;
             var ahead=(Vector2I)((position+(velocity*.65f).LimitLength(size*2))/(float)span).Floor();
             var patch=new TerrainRingLayout.Patch(new Vector3I(ahead.X,ahead.Y,2),span,default);
             double centerX=patch.OriginX+span*.5,centerZ=patch.OriginZ+span*.5;
@@ -288,7 +289,7 @@ public sealed class TerrainRingStream : IDisposable
     public bool Request(TerrainRingLayout.Plan plan,int subdivisions,long sourceRevision)
     {
         ObjectDisposedException.ThrowIf(disposed,this);if(subdivisions<1||subdivisions>256)throw new ArgumentOutOfRangeException(nameof(subdivisions));
-        if(requested is not null&&sourceRevision==revision&&subdivisions==resolution&&requested.BaseSize==plan.BaseSize&&requested.Patches.SequenceEqual(plan.Patches))return false;
+        if(requested is not null&&sourceRevision==revision&&subdivisions==resolution&&requested.BaseSize==plan.BaseSize&&requested.Patches.SequenceEqual(plan.Patches)){bool fullyPublished=ReferenceEquals(requested,committed);requested=plan;if(fullyPublished)committed=plan;return false;}
         FlightProductRevision++;bool newSource=sourceRevision!=revision;if(newSource)prefetch.Clear();requested=plan;revision=sourceRevision;resolution=subdivisions;generation++;preparationCancellation?.Cancel();preparedGeneration=-1;preparedCut=null;preparedPlan=null;publishedCount=0;LastError="";wanted.Clear();pending.Clear();foreach(var patch in plan.Patches)wanted.Add(new Key(patch,subdivisions,sourceRevision));
         lastLocalAttempt=-1;preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();
         foreach(var job in jobs.Values)if(!wanted.Contains(job.Key)&&!prefetch.Contains(job.Key)&&!flightQueue.Contains(job.Key)&&!ReusableJob(job.Key)&&!job.Cancellation.IsCancellationRequested){job.Cancellation.Cancel();CancelledJobs++;}
@@ -447,7 +448,7 @@ public sealed class TerrainRingStream : IDisposable
             // ownership masks; changing a hole never needs new field samples.
             if(sameTile is null&&key.Patch.Key.Z>0&&committedSourceRevision==key.SourceRevision)
                 sameTile=committedSources.FirstOrDefault(data=>data.Patch.Key==key.Patch.Key&&
-                    data.Patch.Size==key.Patch.Size&&data.Topology.Denominator==key.Resolution*3);
+                    data.Patch.Size==key.Patch.Size&&data.Topology.Denominator==key.Resolution*TerrainRingLayout.Nesting);
             bool prepareFlightWater=key.Patch.Key.Z<=2 && key.Patch.Hole.Empty;
             bool backdrop=key.Resolution!=resolution;
             var gpuPreparation=sameTile is null&&!backdrop?GpuPreparation:null;

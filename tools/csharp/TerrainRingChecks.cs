@@ -50,7 +50,7 @@ internal static class TerrainRingChecks
             require(ring.GenerateShapeRefinement,"Production shape refinement was incorrectly disabled by default");
             ring.GenerateShapeRefinement=false;
             require(!ring.GenerateShapeRefinement,"Disabled selective refinement still schedules shape probes");
-        }var layout=new TerrainRingLayout(16,6);
+        }var layout=new TerrainRingLayout(16,3,4000);
         // All terrain above the maximum possible local-water excursion can
         // skip the expensive local-water builder without creating a surface.
         {
@@ -108,14 +108,14 @@ internal static class TerrainRingChecks
                 "GPU page cache retained native images after a scene shutdown");
         }
         foreach(var focus in new[]{new Vector2(1,1),new Vector2(-31,-31),new Vector2(16385,-32735)})
-        foreach(var move in new[]{new Vector2(16,0),new Vector2(16,16)})
+        foreach(var move in new[]{new Vector2(32,0),new Vector2(32,32)})
         {
-            var old=layout.Select(focus);var next=layout.Select(focus+move);
+            var old=layout.Select(focus);var next=layout.Select(focus+move,old);
             var available=next.Patches.Where(p=>p.Key.Z<=1||old.Patches.Contains(p)).ToHashSet();
             var local=TerrainLocalPublication.Select(old.Patches,next.Patches,available);
             require(local is not null,"Ready nearby replacement waited for unrelated distant patches");
             var plan=old with{Patches=local!,Camera=next.Camera};Check(plan);
-            require(plan.Patches.Any(p=>p.Key.Z==6&&old.Patches.Contains(p)),"Local publication lost distant published coverage");
+            require(plan.Patches.Any(p=>p.Key.Z==3&&old.Patches.Contains(p)),"Local publication lost distant published coverage");
             var fineOnly=next.Patches.Where(p=>p.Key.Z==0||old.Patches.Contains(p)).ToHashSet();
             var partial=TerrainLocalPublication.Select(old.Patches,next.Patches,fineOnly);
             // A diagonal move can entirely fill a previously partial coarse cell;
@@ -123,19 +123,19 @@ internal static class TerrainRingChecks
             if(partial is not null){require(partial.All(p=>fineOnly.Contains(p)||old.Patches.Contains(p)),"Unready owner entered a local cut");Check(old with{Patches=partial,Camera=next.Camera});}
             require(TerrainLocalPublication.Select(next.Patches,next.Patches,next.Patches.ToHashSet()) is null,"Unchanged owners triggered another transaction");
         }
-        var parent=new TerrainRingLayout.Patch(new Vector3I(0,0,1),48,TerrainRingLayout.Mask.None);
-        var children=Enumerable.Range(0,9).Select(i=>new TerrainRingLayout.Patch(new Vector3I(i%3,i/3,0),16,TerrainRingLayout.Mask.None)).ToArray();
-        require(TerrainLocalPublication.Select(new[]{parent},children,children.Skip(1).ToHashSet()) is null,"Eight ready children exposed the ninth child's hole");
-        require(TerrainLocalPublication.Select(new[]{parent},children,children.ToHashSet())?.Length==9,"A complete nine-child closure waited for unrelated data");
+        var parent=new TerrainRingLayout.Patch(new Vector3I(0,0,1),80,TerrainRingLayout.Mask.None);
+        var children=Enumerable.Range(0,25).Select(i=>new TerrainRingLayout.Patch(new Vector3I(i%5,i/5,0),16,TerrainRingLayout.Mask.None)).ToArray();
+        require(TerrainLocalPublication.Select(new[]{parent},children,children.Skip(1).ToHashSet()) is null,"Twenty-four ready children exposed the remaining child's hole");
+        require(TerrainLocalPublication.Select(new[]{parent},children,children.ToHashSet())?.Length==25,"A complete twenty-five-child closure waited for unrelated data");
         var distant = children.Select(p => p with { Key = p.Key + new Vector3I(3072, 3072, 0) }).ToArray();
         var edgeTargets=new[]{children[0],distant[0]};
         var edgeSwap=TerrainLocalPublication.Select(new[]{parent},edgeTargets,new[]{children[0]}.ToHashSet(),additionBudget:1);
         require(edgeSwap is not null && edgeSwap.SequenceEqual(new[]{children[0]}),"A ready edge replacement waited for unrelated terrain outside its footprint");
         var flightPlan = layout.Select(new Vector2(49160, 49160));
         var publishedPlan = layout.Select(Vector2.Zero);
-        require(flightPlan.Patches.Where(p=>p.Key.Z<5).All(p=>TerrainRingStream.PriorityTier(p,flightPlan,publishedPlan)==0),
-            "All five inner levels must precede distant terrain");
-        var outer=publishedPlan.Patches.First(p=>p.Key.Z==5);
+        require(flightPlan.Patches.Where(p=>p.Key.Z<3).All(p=>TerrainRingStream.PriorityTier(p,flightPlan,publishedPlan)==0),
+            "All three inner levels must precede distant terrain");
+        var outer=publishedPlan.Patches.First(p=>p.Key.Z==3);
         var missing=outer with {Key=outer.Key+new Vector3I(10000,0,0)};
         require(TerrainRingStream.PriorityTier(missing,flightPlan,publishedPlan)==1 &&
                 TerrainRingStream.PriorityTier(outer,flightPlan,publishedPlan)==2,
@@ -225,7 +225,7 @@ internal static class TerrainRingChecks
         // meet two different coarse owners. Offset layouts exercise masked cells.
         foreach(var focus in new[]{Vector2.Zero,new Vector2(16,16),new Vector2(15.99f,47.99f),new Vector2(-49,-145)})
         {
-            var plan=new TerrainRingLayout(16,6).Select(focus);
+            var plan=new TerrainRingLayout(16,3,4000).Select(focus);
             var source=plan.Patches.Select(p=>Surface(p,topology)).ToArray();
             var originalArrays=new byte[source.Length][];var originalGround=new byte[source.Length][];
             for(int patchIndex=0;patchIndex<source.Length;patchIndex++)
