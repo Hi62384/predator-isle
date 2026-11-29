@@ -155,6 +155,7 @@ public partial class ChunkTerrain
             ["cache_misses"]=ringStream.CacheMisses,
             ["cache_bytes"]=ringStream.ResidentCacheBytes,
             ["ground_shape_cache_hits"]=_collision.GroundShapeHits,["ground_shape_builds"]=_collision.GroundShapeBuilds,
+            ["ground_cell_cache_hits"]=ringStream.GroundCellCacheHits,["ground_cell_cache_misses"]=ringStream.GroundCellCacheMisses,["ground_cell_cache_bytes"]=ringStream.GroundCellCacheBytes,
             ["last_upload_ms"]=ringLastUploadMilliseconds,
         };
     }
@@ -215,9 +216,10 @@ public partial class ChunkTerrain
         try
         {
             var focusXZ = new Vector2(focus.X,focus.Z);
+            var detail=CaveStreams().SelectMany(stream=>stream.detail_rectangles()).ToArray();
             var plan = authority_only
-                ? AuthorityPlan(focusXZ, CaveStreams().SelectMany(stream=>stream.detail_rectangles()).ToList())
-                : TerrainRingRefinement.Apply(ringLayout.Select(focusXZ,_teleport_pending?null:ringStream.Requested),CaveStreams().SelectMany(stream=>stream.detail_rectangles()).ToArray());
+                ? AuthorityPlan(focusXZ, detail.ToList())
+                : TerrainRingGround.Apply(TerrainRingRefinement.Apply(ringLayout.Select(focusXZ,_teleport_pending?null:ringStream.Requested),detail),detail);
             var previousPlan=ringStream.Requested;
             var previousResidency=previousPlan?.Residency;
             if(!ringStream.Request(plan,ring_settings.subdivisions(),ringSourceRevision))return;

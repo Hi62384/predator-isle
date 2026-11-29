@@ -69,7 +69,9 @@ internal static class TerrainGpuSamplePlan
                 AddFiltered(wx,wz-derivative);AddFiltered(wx,wz+derivative);
             }
         }
-        if(patch.Key.Z<=1)
+        // Local second-ring collision uses its own CPU-canonical cell cache.
+        // GPU preparation must not enumerate or transfer those samples again.
+        if(patch.Key.Z<=1&&!patch.LocalGround)
         {
             var ground=topology.Get(checked((int)Math.Ceiling(patch.Size)),patch.Key.Z>0,patch.Hole);
             var groundAxis=ground.Axis.Span;

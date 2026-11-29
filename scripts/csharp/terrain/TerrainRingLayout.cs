@@ -33,6 +33,8 @@ public sealed class TerrainRingLayout
         // Far quality changes only with the independent 4 km loading window.
         // A power-of-two divisor retains nested edge knots in every quality profile.
         public int DetailDivisor{get;init;}=1;
+        internal bool LocalGround{get;init;}
+        internal uint ExactGroundCells{get;init;}=TerrainRingResidency.AllCells;
         public int VisualResolution(int resolution)=>Math.Max(1,resolution/Math.Max(1,DetailDivisor));
         public double OriginX=>Key.X*Size;
         public double OriginZ=>Key.Y*Size;
@@ -119,8 +121,8 @@ public sealed class TerrainRingLayout
                     // Preserve high quality around the middle footprint. Retain
                     // the current band in a one-tile deadband at either threshold.
                     int previousDivisor=priorFar?.GetValueOrDefault(cell,0)??0;
-                    divisor=distance<=2?1:distance>=6?4:distance==3
-                        ?(previousDivisor==1?1:2):distance==5
+                    divisor=distance<=1?1:distance>=5?4:distance==2
+                        ?(previousDivisor==1?1:2):distance==4
                         ?(previousDivisor==4?4:2):2;
                 }
                 patches.Add(new Patch(new Vector3I(cell.X,cell.Z,level),size,hole){DetailDivisor=divisor});

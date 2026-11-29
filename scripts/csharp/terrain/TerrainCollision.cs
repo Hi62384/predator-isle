@@ -20,6 +20,10 @@ public partial class TerrainCollision : RefCounted
 
     private void InstallRingGround(CollisionShape3D node,Mesh mesh,D data)
     {
+        if(mesh.HasMeta("ring_ground_shape")&&mesh.GetMeta("ring_ground_shape").As<ConcavePolygonShape3D>() is {} prepared)
+        {
+            node.Shape=prepared;node.Position=Vector3.Zero;node.Scale=Vector3.One;GroundShapeHits++;return;
+        }
         long identity=mesh.GetMeta("ring_ground_revision",0L).AsInt64();
         if(identity!=0&&groundShapes.TryGetValue(identity,out var cached))
         {
@@ -336,6 +340,7 @@ public partial class TerrainCollision : RefCounted
         for (int i = 0; i < mesh.GetSurfaceCount(); i++) faces.AddRange(mesh.SurfaceGetArrays(i)[(int)Mesh.ArrayType.Vertex].AsVector3Array());
         return faces.ToArray();
     }
+    internal static ConcavePolygonShape3D CreateRingGroundShape(Vector3[] faces)=>Concave(faces);
     private static ConcavePolygonShape3D Concave(Vector3[] faces, bool backface = false)
     {
         var shape = new ConcavePolygonShape3D { BackfaceCollision = backface }; shape.SetFaces(faces); return shape;
