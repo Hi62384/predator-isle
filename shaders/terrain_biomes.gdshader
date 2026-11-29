@@ -768,14 +768,16 @@ if(.001<jungle_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec
   if(id==7) metres=6.0;
   if(id==0) metres=mix(tile_metres.x,ground_grass_metres,ground_only);
   vec4 surface; vec3 g;
-  float footprint=max(length(position_dx),length(position_dy))/metres;
-  float micro=1.0-smoothstep(0.045,0.18,footprint);
-  if(terrain_shader_quality==0) micro*=1.0-smoothstep(35.0,70.0,view_distance);
+  bool soil_layer=id==0 || id==4 || id==5;
+  // Texture gradients still drive mip filtering. A triangle's screen footprint
+  // must not decide when its base color is replaced by a palette average.
+  float micro=1.0-smoothstep(35.0,70.0,view_distance);
+  if(terrain_shader_quality>0)micro=1.0-smoothstep(120.0,240.0,view_distance);
   if(debug_view==18 || debug_view==20) micro=0.0;
   surface=material_mean(id);g=vec3(0.0);
   // Establish the distant color before adding the near sample. Applying a
   // second micro blend after sampling creates an intermediate band of mean color.
-  if((id==0 || id==4 || id==5) && debug_view!=18 && debug_view!=20 && (!terrain_material_sample_pruning || micro<1.0)) {
+  if(soil_layer && debug_view!=18 && debug_view!=20 && (!terrain_material_sample_pruning || micro<1.0)) {
    float planar=smoothstep(.94,.999,ground_only)*smoothstep(.86,.98,n.y);
    if(planar>0.0){
     vec4 ground_color=textureGrad(palette_color,vec3(world_position.x/metres,-world_position.z/metres,float(id)),vec2(position_dx.x,-position_dx.z)/metres,vec2(position_dy.x,-position_dy.z)/metres);
