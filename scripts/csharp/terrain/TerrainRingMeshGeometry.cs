@@ -24,6 +24,7 @@ public sealed class TerrainRingMeshGeometry
         internal static long NewRevision()=>System.Threading.Interlocked.Increment(ref nextRevision);
         public TerrainGpuGridPage? GpuPage{get;init;}
         public bool HasMountain{get;init;}
+        public bool CoverageInvariantSidecars{get;init;}
         public A Structures{get;init;}=new();
         public D Features{get;init;}=new();
         public D StructureFlow{get;init;}=new();
@@ -68,6 +69,26 @@ public sealed class TerrainRingMeshGeometry
     }
     internal Data Build(TerrainMeshBuilder builder,TerrainRingLayout.Patch patch,int resolution,Func<bool>? cancelled=null,Action<string>? stage=null,TerrainSharedSamples? shared=null,Data? sameTile=null,bool surfaceOnly=false)
     {
+        // A coverage-only change must not resample an identical world lattice.
+        if(sameTile is not null&&(sameTile.Patch.Key!=patch.Key||sameTile.Patch.Size!=patch.Size||
+            sameTile.Products is null||sameTile.Topology.Denominator!=resolution*TerrainRingLayout.Nesting))sameTile=null;
+        if(!surfaceOnly&&sameTile is {CoverageInvariantSidecars:true}&&!GenerateShapeRefinement)
+        {
+            if(cancelled?.Invoke()==true)throw new OperationCanceledException();
+            stage?.Invoke("coverage remask");
+            var grid=topology.Get(resolution,patch.Key.Z>0,patch.Hole);
+            var ground=sameTile.AuthoritativeGround.Count>0?RemaskGround(sameTile.AuthoritativeGround,patch):sameTile.AuthoritativeGround;
+            var collisionData=sameTile.Collision;
+            if(ground.Count>0)
+            {
+                using var collision=new TerrainCollision();
+                collisionData=collision.prepare_irregular(ground,true,sameTile.Structures,sameTile.Features,true);
+            }
+            long bytes=TerrainPayloadMemory.Estimate(sameTile.Structures)+TerrainPayloadMemory.Estimate(sameTile.Features)+
+                TerrainPayloadMemory.Estimate(sameTile.StructureFlow)+TerrainPayloadMemory.Estimate(ground)+TerrainPayloadMemory.Estimate(collisionData);
+            return sameTile with{Patch=patch,Topology=grid,Arrays=null!,ProductRevision=Data.NewRevision(),GpuPage=null,
+                AuthoritativeGround=ground,Collision=collisionData,AdditionalBytes=bytes,LocalWater=new A(),GeometryFingerprint=""};
+        }
         builder.RingOwns=p=>patch.Contains(p.X,p.Y);
         try
         {
@@ -79,8 +100,6 @@ public sealed class TerrainRingMeshGeometry
                 builder._native_height.RetainRingCollisionSamples(groundRow*groundRow);
             }
             // The hole changes triangle ownership, not the world-space sample lattice.
-            if(sameTile is not null&&(sameTile.Patch.Key!=patch.Key||sameTile.Patch.Size!=patch.Size||
-                sameTile.Products is null||sameTile.Topology.Denominator!=resolution*TerrainRingLayout.Nesting))sameTile=null;
             var data=sameTile is null?BuildSurface(builder,patch,resolution,cancelled,stage,shared):
                 new Data(patch,topology.Get(resolution,true,patch.Hole),null!,sameTile.ExtensionData,sameTile.ExtensionRows,
                     sameTile.ExtensionMask,sameTile.BadlandsSlot,sameTile.AlienFlow,sameTile.AlienFlowRows)
@@ -100,7 +119,7 @@ public sealed class TerrainRingMeshGeometry
             stage?.Invoke("collision");var ground=sameTile is not null && sameTile.AuthoritativeGround.Count>0
                 ? RemaskGround(sameTile.AuthoritativeGround,patch) : BuildAuthoritativeGround(builder,patch,cancelled,shared,data);
             using var collision=new TerrainCollision();var collisionData=collision.prepare_irregular(ground,ground.Count>0,structures,features,true);
-            long bytes=TerrainPayloadMemory.Estimate(structures)+TerrainPayloadMemory.Estimate(features)+TerrainPayloadMemory.Estimate(flow)+detail.Count*16L+TerrainPayloadMemory.Estimate(ground)+TerrainPayloadMemory.Estimate(collisionData);return data with{Structures=structures,Features=features,StructureFlow=flow,AuthoritativeGround=ground,Collision=collisionData,AdditionalBytes=bytes,WaterEnabled=builder.RingWaterEnabled,BeachesEnabled=builder.RingBeachesEnabled,WaterLevel=builder.water_level,RefinementRegions=detail.ToArray()};
+            long bytes=TerrainPayloadMemory.Estimate(structures)+TerrainPayloadMemory.Estimate(features)+TerrainPayloadMemory.Estimate(flow)+detail.Count*16L+TerrainPayloadMemory.Estimate(ground)+TerrainPayloadMemory.Estimate(collisionData);return data with{Structures=structures,Features=features,StructureFlow=flow,AuthoritativeGround=ground,Collision=collisionData,AdditionalBytes=bytes,WaterEnabled=builder.RingWaterEnabled,BeachesEnabled=builder.RingBeachesEnabled,WaterLevel=builder.water_level,RefinementRegions=detail.ToArray(),CoverageInvariantSidecars=!enabled&&!builder._extras_enabled&&!GenerateShapeRefinement};
         }
         finally{builder.RingOwns=null;}
     }

@@ -27,15 +27,16 @@ public sealed class TerrainRingStream : IDisposable
         public long GpuSampleHits;
         public int GpuSamples;
         public bool GpuRejected;
+        public bool ReusedNumericalProducts;
         public double GpuPreparationMilliseconds;
         public double GpuMaximumHeightError;
         public void Mark(string next){ulong now=Time.GetTicksUsec();if(start!=0)Milliseconds[Stage]=Milliseconds.GetValueOrDefault(Stage)+(now-start)/1000.0;else allocationStart=GC.GetAllocatedBytesForCurrentThread();start=now;Volatile.Write(ref Stage,next);}
         public void Finish(){Mark("complete");AllocatedBytes=GC.GetAllocatedBytesForCurrentThread()-allocationStart;}
     }
     private readonly Dictionary<string,double> stageMilliseconds=new();
-    private long allocatedWorkerBytes,completedJobs,gpuSamples,gpuSampleHits,gpuRejected;
+    private long allocatedWorkerBytes,completedJobs,gpuSamples,gpuSampleHits,gpuRejected,reusedNumericalProducts;
     private double gpuPreparationMilliseconds,gpuMaximumHeightError;
-    public Godot.Collections.Dictionary Profile {get{var stages=new Godot.Collections.Dictionary();foreach(var pair in stageMilliseconds)stages[pair.Key]=pair.Value;return new Godot.Collections.Dictionary{["worker_stage_ms"]=stages,["managed_worker_allocated_bytes"]=allocatedWorkerBytes,["completed_jobs"]=completedJobs,["cancelled_jobs"]=CancelledJobs,["gpu_generated_samples"]=gpuSamples,["gpu_sample_cache_hits"]=gpuSampleHits,["gpu_rejected_batches"]=gpuRejected,["gpu_preparation_ms"]=gpuPreparationMilliseconds,["gpu_maximum_checked_height_error"]=gpuMaximumHeightError};}}
+    public Godot.Collections.Dictionary Profile {get{var stages=new Godot.Collections.Dictionary();foreach(var pair in stageMilliseconds)stages[pair.Key]=pair.Value;return new Godot.Collections.Dictionary{["worker_stage_ms"]=stages,["managed_worker_allocated_bytes"]=allocatedWorkerBytes,["completed_jobs"]=completedJobs,["fresh_surface_builds"]=completedJobs-reusedNumericalProducts,["reused_surface_builds"]=reusedNumericalProducts,["cancelled_jobs"]=CancelledJobs,["gpu_generated_samples"]=gpuSamples,["gpu_sample_cache_hits"]=gpuSampleHits,["gpu_rejected_batches"]=gpuRejected,["gpu_preparation_ms"]=gpuPreparationMilliseconds,["gpu_maximum_checked_height_error"]=gpuMaximumHeightError};}}
     private sealed record Job(Key Key,TerrainMeshBuilder Builder,CancellationTokenSource Cancellation,Task<TerrainRingMeshGeometry.Data> Task,ulong Started,BuildProgress Progress);
     private sealed record Cached(TerrainRingMeshGeometry.Data Data,long Bytes,LinkedListNode<Key> Order);
     private readonly TerrainRingMeshGeometry geometry;
@@ -293,7 +294,13 @@ public sealed class TerrainRingStream : IDisposable
         FlightProductRevision++;bool newSource=sourceRevision!=revision;if(newSource)prefetch.Clear();requested=plan;revision=sourceRevision;resolution=subdivisions;generation++;preparationCancellation?.Cancel();preparedGeneration=-1;preparedCut=null;preparedPlan=null;publishedCount=0;LastError="";wanted.Clear();pending.Clear();foreach(var patch in plan.Patches)wanted.Add(new Key(patch,subdivisions,sourceRevision));
         lastLocalAttempt=-1;preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();
         foreach(var job in jobs.Values)if(!wanted.Contains(job.Key)&&!prefetch.Contains(job.Key)&&!flightQueue.Contains(job.Key)&&!ReusableJob(job.Key)&&!job.Cancellation.IsCancellationRequested){job.Cancellation.Cancel();CancelledJobs++;}
-        foreach(var key in ready.Keys.ToArray())if(!wanted.Contains(key))ready.Remove(key);
+        foreach(var key in ready.Keys.ToArray())if(!wanted.Contains(key))
+        {
+            // Active tiles can outlive their LRU entries. Keep the most recently retired
+            // exact products available for a return trip, within the same cache budget.
+            if(key.SourceRevision==sourceRevision){Store(key,ready[key]);Trim();}
+            ready.Remove(key);
+        }
         if(newSource){sharedSamples=new();foreach(var item in idle)item.Builder.Dispose();idle.Clear();foreach(var key in cache.Keys.Where(k=>k.SourceRevision!=sourceRevision).ToArray())RemoveCache(key);}
         sharedSamples.Protect(plan.Camera.X,plan.Camera.Y,plan.BaseSize*2+2);
         foreach(var key in wanted)
@@ -417,7 +424,7 @@ public sealed class TerrainRingStream : IDisposable
         foreach(var job in jobs.Values.ToArray())
         {
             if(!job.Task.IsCompleted)continue;jobs.Remove(job.Key);
-            try{var data=job.Task.GetAwaiter().GetResult();completedJobs++;if(job.Key.Patch.Key.Z==0)NearBuildSeconds=NearBuildSeconds*.8+Math.Clamp((Time.GetTicksUsec()-job.Started)/1000000.0,.001,2)*.2;canonicalEvaluations+=job.Progress.CanonicalEvaluations;allocatedWorkerBytes+=job.Progress.AllocatedBytes;gpuSamples+=job.Progress.GpuSamples;gpuSampleHits+=job.Progress.GpuSampleHits;if(job.Progress.GpuRejected)gpuRejected++;gpuPreparationMilliseconds+=job.Progress.GpuPreparationMilliseconds;gpuMaximumHeightError=Math.Max(gpuMaximumHeightError,job.Progress.GpuMaximumHeightError);foreach(var pair in job.Progress.Milliseconds)stageMilliseconds[pair.Key]=stageMilliseconds.GetValueOrDefault(pair.Key)+pair.Value;if(job.Key.SourceRevision==revision){Store(job.Key,data);if(job.Key.Patch.Key.Z<=2)FlightProductRevision++;if(flightQueue.Contains(job.Key))flightReady[job.Key]=data;if(wanted.Contains(job.Key))ready[job.Key]=data;else {PrefetchCompletions++;if(cache.ContainsKey(job.Key))prefetched.Add(job.Key);}}}
+            try{var data=job.Task.GetAwaiter().GetResult();completedJobs++;if(job.Progress.ReusedNumericalProducts)reusedNumericalProducts++;if(job.Key.Patch.Key.Z==0)NearBuildSeconds=NearBuildSeconds*.8+Math.Clamp((Time.GetTicksUsec()-job.Started)/1000000.0,.001,2)*.2;canonicalEvaluations+=job.Progress.CanonicalEvaluations;allocatedWorkerBytes+=job.Progress.AllocatedBytes;gpuSamples+=job.Progress.GpuSamples;gpuSampleHits+=job.Progress.GpuSampleHits;if(job.Progress.GpuRejected)gpuRejected++;gpuPreparationMilliseconds+=job.Progress.GpuPreparationMilliseconds;gpuMaximumHeightError=Math.Max(gpuMaximumHeightError,job.Progress.GpuMaximumHeightError);foreach(var pair in job.Progress.Milliseconds)stageMilliseconds[pair.Key]=stageMilliseconds.GetValueOrDefault(pair.Key)+pair.Value;if(job.Key.SourceRevision==revision){Store(job.Key,data);if(job.Key.Patch.Key.Z<=2)FlightProductRevision++;if(flightQueue.Contains(job.Key))flightReady[job.Key]=data;if(wanted.Contains(job.Key))ready[job.Key]=data;else {PrefetchCompletions++;if(cache.ContainsKey(job.Key))prefetched.Add(job.Key);}}}
             catch(OperationCanceledException){if(wanted.Contains(job.Key)&&!pending.Contains(job.Key)){pending.Add(job.Key);SortPending();}}
             catch(Exception error){if(wanted.Contains(job.Key))LastError=error.ToString();else LastRetiredWorkerError=error.ToString();}
             finally{job.Cancellation.Dispose();if(job.Key.SourceRevision==revision&&idle.Count<Math.Max(Math.Max(availableSharedWorkers,MaximumWorkers),1))idle.Enqueue((revision,job.Builder));else job.Builder.Dispose();}
@@ -478,6 +485,7 @@ public sealed class TerrainRingStream : IDisposable
                     // that performs the numerical build; thread-local counters cannot span awaits.
                     using var biomeScope=biomeNoise?.Activate();
                     var data=geometry.Build(builder,key.Patch,key.Resolution,()=>token.IsCancellationRequested,progress.Mark,samples,sameTile,surfaceOnly:backdrop);
+                    progress.ReusedNumericalProducts=sameTile?.Products is not null&&ReferenceEquals(data.Products,sameTile.Products);
                     if(prepareFlightWater)
                     {
                         var water=TerrainRingWater.Build(data,data.WaterLevel,data.BeachesEnabled,data.WaterEnabled);
@@ -538,19 +546,15 @@ public sealed class TerrainRingStream : IDisposable
                 int firstMissingLevel = ordered.Where(p => visible?.Contains(p)!=true)
                     .Select(p => p.Key.Z).DefaultIfEmpty(int.MaxValue).Min();
                 int lastLevel=firstMissingLevel;
-                if (firstMissingLevel is >=2 and <=4)
+                if (firstMissingLevel is >=2 and <=3)
                 {
-                    // Publish ready outer owners in the cut that finishes layer
-                    // three. Layer five can keep growing while layer four fills.
+                    // Publish ready distant owners with the final middle-ring batch.
                     bool thirdReady=ordered.Where(p=>p.Key.Z==2).All(IsReady);
                     if(thirdReady)
                     {
-                        // Both next levels must have a full-resolution owner
-                        // before the final layer-three batch goes visible.
-                        for(int level=3;level<=4;level++)
-                            if(ordered.Any(p=>p.Key.Z==level) && !ordered.Any(p=>p.Key.Z==level && IsReady(p)))
-                                return;
-                        lastLevel=4;
+                        if(ordered.Any(p=>p.Key.Z==3) && !ordered.Any(p=>p.Key.Z==3 && IsReady(p)))
+                            return;
+                        lastLevel=3;
                     }
                     else lastLevel=2;
                 }
@@ -559,7 +563,7 @@ public sealed class TerrainRingStream : IDisposable
                 if (EntranceSupport is {} support && ordered.Any(p => support(p) && !ready.ContainsKey(new Key(p,resolution,revision))))
                     candidates = candidates.Where(p => !support(p));
             }
-            var source=candidates.Select(p=>new Key(p,resolution,revision)).Where(key=>ready.ContainsKey(key)).Select(key=>ready[key]).ToArray();if(startup && !complete && source.Length<=publishedCount)return;var plan=complete?requested:requested with{Patches=source.Select(data=>data.Patch).ToArray()};var desired=requested;var prior=committed;var originals=committedSources;long requestedGeneration=generation;preparationGeneration=generation;preparationCancellation=new CancellationTokenSource();var token=preparationCancellation.Token;
+            var source=candidates.Select(p=>new Key(p,resolution,revision)).Where(key=>ready.ContainsKey(key)).Select(key=>ready[key]).ToArray();if(startup && !complete && source.Length<=publishedCount)return;var plan=complete?requested:requested with{Patches=source.Select(data=>data.Patch).ToArray(),Residency=committed?.Residency};var desired=requested;var prior=committed;var originals=committedSources;long requestedGeneration=generation;preparationGeneration=generation;preparationCancellation=new CancellationTokenSource();var token=preparationCancellation.Token;
             var entranceGroup = local && EntranceSupport is {} includes ? ordered.Where(includes).ToHashSet() : null;
             preparation=Task.Run(()=>
             {

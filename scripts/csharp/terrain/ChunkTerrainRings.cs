@@ -28,16 +28,56 @@ public partial class ChunkTerrain
     private double ringLastUploadMilliseconds;
     private double ringLastStreamingMilliseconds,ringWorstStreamingMilliseconds;
     private long ringStreamingFrames,ringOverBudgetFrames;
+    private readonly long[] ringRecenters=new long[TerrainRingResidency.LevelCount];
     private ulong ringLastPlanTime;
     private ulong ringPublicationStarted;
     private int ringCaveCursor;
     private D? previousEntranceSupport;
     private bool preferCaveLane=true;
+    private Godot.Collections.Array RingResidencyProgress()
+    {
+        var result=new Godot.Collections.Array();
+        if(ringLayout is null||ringStream?.Requested is not {} requested||requested.Residency is not {} state)return result;
+        var committed=ringStream.Committed;
+        var player=Valid(target)?target!.GlobalPosition:new Vector3(requested.Camera.X,0,requested.Camera.Y);
+        double scale=32/ringLayout.BaseSize;
+        for(int level=0;level<=ringLayout.OuterRings;level++)
+        {
+            var window=state.At(level);
+            var cell=TerrainRingResidency.At(player.X*scale,player.Z*scale,level);
+            var patches=requested.Patches.Where(p=>p.Key.Z==level).ToArray();
+            var entry=new D
+            {
+                ["ring"]=level+1,["chunk_metres"]=ringLayout.Size(level),
+                ["player_chunk"]=new Vector2I(cell.X,cell.Z),
+                ["requested_anchor"]=new Vector2I(window.Anchor.X,window.Anchor.Z),
+                ["requested_layer"]=TerrainRingResidency.Layer(cell,window.Anchor),
+                ["requested_tiles"]=patches.Length,
+                ["requested_full_tiles"]=patches.Count(p=>p.Hole.Empty),
+                ["requested_partial_tiles"]=patches.Count(p=>!p.Hole.Empty),
+                ["committed_tiles"]=committed?.Patches.Count(p=>p.Key.Z==level)??0,
+                ["recenter_requests"]=ringRecenters[level]
+            };
+            if(committed?.Residency is {} published)
+            {
+                var anchor=published.At(level).Anchor;
+                entry["committed_anchor"]=new Vector2I(anchor.X,anchor.Z);
+                entry["committed_layer"]=TerrainRingResidency.Layer(cell,anchor);
+                entry["anchor_pending"]=anchor!=window.Anchor;
+            }
+            else entry["anchor_pending"]=true;
+            if(level>0)
+                entry["nominal_covered_tiles"]=window.Cells().Count(p=>TerrainRingResidency.VisibleMask(p,state.At(level-1))==0);
+            result.Add(entry);
+        }
+        return result;
+    }
     public D get_ring_progress()
     {
         if(ringStream is null)return new D();
         return new D
         {
+            ["rings"]=RingResidencyProgress(),
             ["requested"]=ringStream.Requested?.Patches.Length??0,
             ["ready"]=ringStream.ReadyPatches,
             ["pending"]=ringStream.PendingPatches,
@@ -159,7 +199,12 @@ public partial class ChunkTerrain
             var plan = authority_only
                 ? AuthorityPlan(focusXZ, CaveStreams().SelectMany(stream=>stream.detail_rectangles()).ToList())
                 : TerrainRingRefinement.Apply(ringLayout.Select(focusXZ,_teleport_pending?null:ringStream.Requested),CaveStreams().SelectMany(stream=>stream.detail_rectangles()).ToArray());
-            if(!ringStream.Request(plan,ring_settings.subdivisions(),ringSourceRevision))return;last_error="";DiscardRingStaging();ringLastPlanTime=Time.GetTicksMsec();_last_plan_position=new Vector2(focus.X,focus.Z);_target_chunk=world_to_chunk(focus);_wanted=new D();foreach(var patch in plan.Patches)_wanted[patch.Key]=true;partition_revision++;_update_water_position();
+            var previousResidency=ringStream.Requested?.Residency;
+            if(!ringStream.Request(plan,ring_settings.subdivisions(),ringSourceRevision))return;
+            if(previousResidency is {} previous&&plan.Residency is {} next)
+                for(int level=0;level<=ringLayout.OuterRings;level++)
+                    if(previous.At(level).Anchor!=next.At(level).Anchor)ringRecenters[level]++;
+            last_error="";DiscardRingStaging();ringLastPlanTime=Time.GetTicksMsec();_last_plan_position=new Vector2(focus.X,focus.Z);_target_chunk=world_to_chunk(focus);_wanted=new D();foreach(var patch in plan.Patches)_wanted[patch.Key]=true;partition_revision++;_update_water_position();
         }
         catch(Exception error){last_error=error.ToString();GD.PushError("Terrain ring plan rejected; existing terrain retained: "+error.Message);}
     }

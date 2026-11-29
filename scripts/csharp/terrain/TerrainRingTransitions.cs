@@ -93,7 +93,7 @@ public static class TerrainRingTransitions
                 // Probe the open edge, including at its endpoint. A half-open corner
                 // otherwise selects a diagonal tile, which need not be an edge neighbor.
                 double px=dx==0?Math.Clamp(x,patch.OriginX+epsilon,patch.OriginX+patch.Size-epsilon):x+dx,pz=dz==0?Math.Clamp(z,patch.OriginZ+epsilon,patch.OriginZ+patch.Size-epsilon):z+dz;
-                var owner=Owner(px,pz);if(owner is null||owner.Value.Key.Z<=patch.Key.Z)return;if(owner.Value.Key.Z!=patch.Key.Z+1)throw new InvalidOperationException($"Adjacent terrain ring boundaries must differ by exactly one ternary level: {patch.Key} -> {owner.Value.Key}.");visits.Add((index,owner.Value));
+                var owner=Owner(px,pz);if(owner is null||owner.Value.Key.Z<=patch.Key.Z)return;if(owner.Value.Key.Z!=patch.Key.Z+1)throw new InvalidOperationException($"Adjacent terrain ring boundaries must differ by exactly one five-to-one level: {patch.Key} -> {owner.Value.Key}.");visits.Add((index,owner.Value));
             }
         }
         if(cache is not null)cache.Entries=next;return new Result(plan.Patches.Select(p=>final[p.Key]).ToArray(),stitched,maxAdjustment);

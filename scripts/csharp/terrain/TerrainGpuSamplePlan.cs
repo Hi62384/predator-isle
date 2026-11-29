@@ -8,7 +8,7 @@ namespace PredatorIsle.Terrain;
 /// <summary>
 /// Enumerates the actual canonical queries used by a ring, including filter/normal
 /// support and the independent one-metre physics grid. This is a sparse union, not
-/// a large rectangular texture with unused samples between the ternary knots.
+/// a large rectangular texture with unused samples between the five-to-one knots.
 /// </summary>
 internal static class TerrainGpuSamplePlan
 {

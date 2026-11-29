@@ -127,6 +127,17 @@ internal static class TerrainRingChecks
         var children=Enumerable.Range(0,25).Select(i=>new TerrainRingLayout.Patch(new Vector3I(i%5,i/5,0),16,TerrainRingLayout.Mask.None)).ToArray();
         require(TerrainLocalPublication.Select(new[]{parent},children,children.Skip(1).ToHashSet()) is null,"Twenty-four ready children exposed the remaining child's hole");
         require(TerrainLocalPublication.Select(new[]{parent},children,children.ToHashSet())?.Length==25,"A complete twenty-five-child closure waited for unrelated data");
+        // Opposite ownership masks are spatially disjoint but still identify
+        // the very same coarse tile. Swapping them must include both child groups.
+        var oldWest=parent with{Hole=new TerrainRingLayout.Mask(2,0,5,5)};
+        var newEast=parent with{Hole=new TerrainRingLayout.Mask(0,0,2,5)};
+        var westCut=new[]{oldWest}.Concat(children.Where(p=>p.Key.X>=2)).ToArray();
+        var eastCut=new[]{newEast}.Concat(children.Where(p=>p.Key.X<2)).ToArray();
+        require(TerrainLocalPublication.Select(westCut,eastCut,eastCut.Skip(1).ToHashSet()) is null,
+            "Missing coarse replacement allowed a partially covered tile to disappear");
+        var opposite=TerrainLocalPublication.Select(westCut,eastCut,eastCut.ToHashSet());
+        require(opposite is not null&&opposite.ToHashSet().SetEquals(eastCut)&&opposite.Select(p=>p.Key).Distinct().Count()==opposite.Length,
+            "Disjoint mask swap published duplicate tile identities or incomplete coverage");
         var distant = children.Select(p => p with { Key = p.Key + new Vector3I(3072, 3072, 0) }).ToArray();
         var edgeTargets=new[]{children[0],distant[0]};
         var edgeSwap=TerrainLocalPublication.Select(new[]{parent},edgeTargets,new[]{children[0]}.ToHashSet(),additionBudget:1);

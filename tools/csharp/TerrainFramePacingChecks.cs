@@ -104,8 +104,20 @@ internal static class TerrainFramePacingChecks
         }
         while(!stream.IsCoverageComplete&&stopwatch.Elapsed.TotalSeconds<40){Advance(1);Thread.Sleep(1);}
         require(stream.IsCoverageComplete,"One-slot generation did not finish the initial terrain");
-        stream.Request(layout.Select(new Vector2(32,0)),8,1);
-        stream.FollowCamera(new Vector2(32,0),true,new Vector2(50,0));
+        long stableGeneration=stream.Generation;
+        foreach(float x in new[]{-15f,-.1f,0f,15.9f,16f,31.9f,0f})
+        {
+            var position=new Vector2(x,0);
+            require(!layout.NeedsUpdate(position,stream.Requested),"Protected movement requested a new ring");
+            Advance(1);
+            require(stream.Generation==stableGeneration&&stream.RunningJobs==0,"Protected movement started work");
+        }
+        var trigger=new Vector2(32,0);
+        require(layout.NeedsUpdate(trigger,stream.Requested),"Layer three failed to trigger a recenter");
+        var replacement=layout.Select(trigger,stream.Requested);
+        require(stream.Request(replacement,8,1),"Layer-three request was not accepted");
+        require(!layout.NeedsUpdate(trigger,stream.Requested)&&!stream.Request(replacement,8,1),
+            "Pending replacement was requested twice");
         Advance(1);
         while(stream.RunningJobs>0&&stopwatch.Elapsed.TotalSeconds<60){Advance(0);Thread.Sleep(1);}
         require(stream.RunningJobs==0,"Paused surface work kept occupied slots after completion");
