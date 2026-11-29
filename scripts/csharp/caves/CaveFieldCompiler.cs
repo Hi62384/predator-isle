@@ -29,6 +29,49 @@ internal static class CaveFieldCompiler
         if(f.BiomeFields.Count>0)f.bind_feature_biomes(f.Begins.Count-1,Text(edge,"from"),Text(edge,"to"),station,station+a.DistanceTo(b),length);
         return true;
     }
+    // A protected walking core and irregular 3-D erosion sweeps share the
+    // admitted room envelope. Unlike circular lobes or the fixed bridge vault,
+    // each sweep has independent orientation, reach, roof and elevation.
+    private static bool ProceduralRoom(CaveField f,D node,Vector3 floor,float radius,float height,int style)
+    {
+        double seed=Num(node,"geological_seed"),bearing=Num(node,"geological_bearing");
+        double aspect=Num(node,"geological_aspect",.7);
+        int salt=(int)(seed*2147483000);
+        double R(int i)=>CaveGeology.Hash(salt,i,17,9331);
+        string id=Text(node,"biome_parent",Text(node,"id"));
+        bool Add(Vector3 a,Vector3 b,Vector2 size,int kind)
+        {
+            if(!f.append_feature(a,b,size,kind,style))return false;
+            if(f.BiomeFields.Count>0)f.bind_feature_biomes(f.Begins.Count-1,id,id,0,0,0);
+            return true;
+        }
+        float core=Math.Max((float)Num(node,"half_width",4)+1,radius*(float)(.43+.17*R(1)));
+        float clearance=Math.Max((float)Num(node,"headroom",8),height*(float)(.5+.22*R(2)));
+        if(!Add(floor,floor,new Vector2(core,Math.Min(height,clearance)),2))return false;
+        int arms=2+(int)(R(3)*4);
+        for(int i=0;i<arms;i++)
+        {
+            double angle=bearing+(R(10+i*5)-.5)*Math.Tau;
+            var direction=new Vector3((float)Math.Cos(angle),0,(float)Math.Sin(angle));
+            float width=radius*(float)(.26+.15*R(11+i*5));
+            float reach=(radius-width)*(float)(.56+.42*R(12+i*5));
+            float roomHeight=height*(float)(.42+.56*R(13+i*5));
+            var end=floor+direction*reach;
+            if(!Add(floor,end,new Vector2(width,roomHeight),0))return false;
+            // Erosion across an oblique fracture yields overhanging shelves,
+            // high pockets and interconnected chasms, without a fixed floor
+            // formula or an identical central chamber.
+            float verticalRadius=height*(float)(.16+.17*R(14+i*5));
+            float y0=Math.Min(height-verticalRadius,Math.Max(verticalRadius+1,roomHeight*.55f));
+            float y1=Math.Min(height-verticalRadius,Math.Max(verticalRadius+1,height*(float)(.47+.42*R(40+i))));
+            var lateral=direction.Cross(Vector3.Up)*(float)(width*(R(51+i)-.5)*aspect);
+            var a=floor+direction*(reach*.22f)+Vector3.Up*y0;
+            var b=floor+direction*(reach*.83f)+lateral+Vector3.Up*y1;
+            if(!Add(a,b,new Vector2(width*(float)(.65+.25*R(60+i)),verticalRadius),4))return false;
+        }
+        return true;
+    }
+
     internal static bool Compile(CaveField f, A regions, Callable surface, A extraEdges, D assignment)
     {
         f.clear(); f.height = surface;
@@ -94,6 +137,11 @@ internal static class CaveFieldCompiler
                 var node = raw.AsGodotDictionary(); if (Int(node, "level", -1) < 0) continue;
                 var point = node["point"].AsVector3();
                 float radius=(float)Num(node,"chamber_radius"), roof=(float)Num(node,"chamber_height");
+                if(node.ContainsKey("geological_seed"))
+                {
+                    if(!ProceduralRoom(f,node,point,radius,roof,Int(node,"cross_section_style",style)))return Failed();
+                    continue;
+                }
                 bool fractured=region.ContainsKey("cross_section_style") && node.ContainsKey("level") &&
                     !node.ContainsKey("parent") && !node.ContainsKey("confluence") && !node.ContainsKey("biome_parent") && family is not (6 or 7);
                 if(fractured && !Flag(region,"procedural_growth") && Text(node,"id").EndsWith(":0",StringComparison.Ordinal)){
@@ -125,12 +173,24 @@ internal static class CaveFieldCompiler
             var edge = raw.AsGodotDictionary(); var points = edge["points"].AsVector3Array(); double length = 0, station = 0;
             var size = new Vector2((float)Num(edge,"half_width"), (float)Num(edge,"headroom"));
             bool varied = edge.ContainsKey("profile_phase");
+            bool procedural=Flag(edge,"procedural_profile");
             double phase = Num(edge,"profile_phase");
             if (f.BiomeFields.Count > 0) for (int i = 1; i < points.Length; i++) length += points[i - 1].DistanceTo(points[i]);
             for (int i = 0; i < points.Length - 1; i++)
             {
                 var section = size;
-                if (varied)
+                if(procedural && !Flag(edge,"entrance"))
+                {
+                    var midpoint=(points[i]+points[i+1])*.5f;
+                    long key=(long)(phase*1000000);
+                    double fracture=CaveGeology.Sample(midpoint,key,43),dissolution=CaveGeology.Sample(midpoint,key+91,85);
+                    // Never reduce the admitted mandatory walking clearance.
+                    // Greater rock cover permits local expansions.
+                    double allowance=Math.Clamp((Num(edge,"minimum_measured_roof_m")-f.minimum_roof)/18,0,1);
+                    section.X *= (float)(1+allowance*(.15+.65*fracture));
+                    section.Y *= (float)(1+allowance*(.10+.50*dissolution));
+                }
+                else if (varied && !procedural)
                 {
                     var midpoint = (points[i]+points[i+1])*.5f;
                     double bedding = Math.Sin(midpoint.X*.041 + midpoint.Z*.027 + phase);
@@ -138,7 +198,7 @@ internal static class CaveFieldCompiler
                     section.X *= (float)(.72 + .28*bedding);
                     section.Y *= (float)(.72 + .28*fissure);
                 }
-                if(varied && !edge.ContainsKey("bypass") && (!Flag(edge,"entrance") || i>5)){
+                if(varied && !procedural && !edge.ContainsKey("bypass") && (!Flag(edge,"entrance") || i>5)){
                     double distance=station+points[i].DistanceTo(points[i+1])*.5;
                     float swell=Mathf.SmoothStep(.23f,.95f,(float)Math.Sin(distance/(17+phase*2)+phase));
                     if(swell>.03f && !AddGallery(f,edge,points[i],points[i+1],size,swell,phase,Int(edge,"cross_section_style"),station,length))return Failed();

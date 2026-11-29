@@ -158,6 +158,7 @@ public partial class CaveNetwork : RefCounted
             {
                 var edge=raw.AsGodotDictionary();
                 edge["profile_phase"]=random(cell, 52000 + ordinal++) * Math.Tau;
+                edge["procedural_profile"]=true;
             }
         }
         if(region_decorator.Target is CaveHiveNetwork decoration&&region_decorator.Method==nameof(CaveHiveNetwork.decorate))result=decoration.decorate(result,_active_context);else if(Valid(region_decorator))result=region_decorator.Call(result,_active_context).AsGodotDictionary();
@@ -206,7 +207,7 @@ public partial class CaveNetwork : RefCounted
                 var solved=route(pair.fromNode,pair.toNode,new[]{p,(p+q)*.5f+side*(float)offset,q},false,reserve);
                 if(solved.Count==0||!supported_join(solved,protectedEdges))continue;
                 solved["id"]=FormattableString.Invariant($"{first.X}:{first.Y}>{second.X}:{second.Y}");
-                if(geological_morphology)solved["cross_section_style"]=Get(a,"cross_section_style",0);
+                if(geological_morphology){solved["cross_section_style"]=Get(a,"cross_section_style",0);solved["procedural_profile"]=true;solved["profile_phase"]=random(first,74000+second.X*19L+second.Y*31L)*Math.Tau;}
                 return solved;
             }
         }

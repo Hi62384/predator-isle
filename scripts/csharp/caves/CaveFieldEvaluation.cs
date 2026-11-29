@@ -14,6 +14,14 @@ internal static class CaveFieldEvaluation
     /// (p >= 2), max(|x|,|y|) <= Lp <= Euclidean; a generous relative margin
     /// rejects uncertain near-surface arithmetic instead of trusting a GPU sign.
     /// Returns null whenever these bounds cannot determine the canonical sign.</summary>
+    private static double VolumeDistance(Vector3 point,Vector3 a,Vector3 b,Vector2 radius)
+    {
+        var scale=new Vector3(radius.X,radius.Y,radius.X);
+        var q=(point-a)/scale;var axis=(b-a)/scale;
+        float t=Math.Clamp(q.Dot(axis)/Math.Max(axis.LengthSquared(),.000001f),0,1);
+        return ((q-axis*t).Length()-1.0)*Math.Min(radius.X,radius.Y);
+    }
+
     internal static bool? CertifySign(CaveField f,Vector3 point,double ground,double? top=null)
     {
         if(!CaveField.SafePoint(point))return false;
@@ -46,6 +54,13 @@ internal static class CaveFieldEvaluation
             int kind=f.Kinds[feature];if(kind==3)return null;bool opening=kind==1;
             if(opening?!openingAllowed:!closedAllowed)continue;
             var a=f.Begins[feature];var b=f.Ends[feature];var size=f.Dimensions[feature];
+            if(kind==4)
+            {
+                double d=VolumeDistance(point,a,b,size);
+                if(d-.12>margin)continue;
+                if(d+.12<-margin&&depthViolation < -margin&&depth-f.minimum_roof>margin)return true;
+                uncertain=true;continue;
+            }
             double floorY=a.Y,radius;
             if(kind==2)radius=new Vector2(point.X-a.X,point.Z-a.Z).Length();
             else
@@ -168,6 +183,7 @@ internal static class CaveFieldEvaluation
         {
             var a = f.Begins[feature]; var b = f.Ends[feature]; var size = f.Dimensions[feature]; double floorY = a.Y, radius;
             if(f.Kinds[feature]==3){closed=Math.Min(closed,Vault(point,a,size.X,out var rock));retainedRock=Math.Max(retainedRock,rock);continue;}
+            if(f.Kinds[feature]==4){closed=Math.Min(closed,VolumeDistance(point,a,b,size)+wall);continue;}
             if (f.Kinds[feature] == 2) radius = new Vector2(point.X - a.X, point.Z - a.Z).Length();
             else
             {

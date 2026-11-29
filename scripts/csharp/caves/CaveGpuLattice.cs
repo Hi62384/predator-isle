@@ -61,7 +61,7 @@ internal static class CaveGpuLattice
                    !Finite(f.ArchHeight[i])||f.ArchHeight[i]<=0||f.ArchHeight[i]>512||
                    !Finite(f.ArchCenter[i])||!Finite(f.ArchScale[i])||
                    !Finite(f.SpanLength[i])||f.SpanLength[i]>512||!Finite(f.SpanSquared[i])||
-                   (f.Kinds[i]!=2&&f.SpanSquared[i]<.01))return null;
+                   (f.Kinds[i]!=2&&f.Kinds[i]!=4&&f.SpanSquared[i]<.01))return null;
                 double firstGrade=double.PositiveInfinity,lastGrade=double.PositiveInfinity;
                 if(f.continuous_route_floors)
                 {

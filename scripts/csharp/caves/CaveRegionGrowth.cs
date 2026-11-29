@@ -16,7 +16,6 @@ public partial class CaveNetwork
     {
         private readonly CaveNetwork g;
         private readonly Vector2I cell;
-        private readonly Vector2 center;
         private readonly A nodes,edges,entrances;
         private readonly List<D> buried=new();
         private readonly Dictionary<Vector2,double> heightCache=new();
@@ -24,17 +23,16 @@ public partial class CaveNetwork
         private readonly Vector2 lower,upper;
         private readonly double geology;
         private D? mouth;
-        private D? access;
         internal string Failure {get;private set;}="no_admitted_dry_return_route";
         internal double Deepest {get;private set;}=double.PositiveInfinity;
         internal double TargetFloor {get;private set;}
         internal int Rejections {get;private set;}
         internal RegionGrowth(CaveNetwork graph,Vector2I region,Vector2 origin,A n,A e,A entry)
         {
-            g=graph;cell=region;center=origin;nodes=n;edges=e;entrances=entry;
+            g=graph;cell=region;nodes=n;edges=e;entrances=entry;
             lower=(Vector2)cell*(float)g.REGION_METRES+Vector2.One*72;
             upper=(Vector2)(cell+Vector2I.One)*(float)g.REGION_METRES-Vector2.One*72;
-            geology=R();
+            geology=CaveGeology.Sample(new Vector3(origin.X,0,origin.Y),g.seed_id,620);
         }
         private double R()=>g.random(cell,salt++);
         private double H(Vector2 p)
@@ -128,7 +126,7 @@ public partial class CaveNetwork
                         ["inward_direction"]=inward,["surface_height"]=h};
                     var route=g.route(entry,root,new[]{p,p+inward*(float)(span*.35),q},true);
                     if(route.Count==0||!AdmittedAccess(route)){Rejections++;continue;}
-                    Add(root);mouth=entry;access=route;edges.Add(route);return true;
+                    Add(root);mouth=entry;edges.Add(route);return true;
                 }
             }
             return false;
@@ -149,42 +147,51 @@ public partial class CaveNetwork
             var p=Xz(start)+delta*firstT+side*(float)(bend*distance);
             var q=Xz(start)+delta*secondT-side*(float)(bend*distance*(.22+R()*.6));
             if(!Inside(p)||!Inside(q))return new();
-            var planar=new[]{Xz(start),p,q,Xz(finish)};
-            var path=g.curve(planar);
-            var cumulative=new double[path.Length];
-            for(int i=1;i<path.Length;i++)cumulative[i]=cumulative[i-1]+path[i].DistanceTo(path[i-1]);
-            double length=cumulative[^1],flat=g.flat_radius,walk=length-2*flat;
-            if(walk<=0||Math.Abs(finish.Y-start.Y)>walk*g.maximum_grade*.97)return new();
-            // Elevation progresses on a seeded non-periodic 3-D profile;
-            // reserve grade headroom for a single coherent rise/fall.
+            var startFlat=Xz(start)+(p-Xz(start)).Normalized()*(float)g.flat_radius;
+            var endFlat=Xz(finish)+(q-Xz(finish)).Normalized()*(float)g.flat_radius;
+            double one=startFlat.DistanceTo(p),two=p.DistanceTo(q),three=q.DistanceTo(endFlat);
+            double walk=one+two+three;
+            if(walk<=0||Math.Abs(finish.Y-start.Y)>walk*g.maximum_grade*.94)return new();
+            // Build the world-space route before performing terrain queries.
+            // A nonperiodic vertical bend varies the profile within grade
+            // headroom; actual 3-D controls, not planar stations with a solved
+            // floor assigned afterward, define the route.
             double slope=(finish.Y-start.Y)/walk;
-            double amplitude=(g.maximum_grade-Math.Abs(slope)) * walk *.12*(R()-.5)*2;
-            var samples=new Vector3[path.Length];double maxGrade=0,minRoof=double.PositiveInfinity,maxDepth=0;
-            for(int i=0;i<path.Length;i++)
+            double amplitude=(g.maximum_grade-Math.Abs(slope))*Math.Min(one,Math.Min(two,three))*.35*(R()-.5)*2;
+            var control=new[]{start,new Vector3(startFlat.X,start.Y,startFlat.Y),
+                new Vector3(p.X,(float)(start.Y+one*slope+amplitude),p.Y),
+                new Vector3(q.X,(float)(start.Y+(one+two)*slope-amplitude*.55),q.Y),
+                new Vector3(endFlat.X,finish.Y,endFlat.Y),finish};
+            var samples=new List<Vector3>{start};double maxGrade=0,minRoof=double.PositiveInfinity,maxDepth=0;
+            for(int segment=1;segment<control.Length;segment++)
             {
-                double t=Math.Clamp((cumulative[i]-flat)/walk,0,1);
-                double y=Lerp(start.Y,finish.Y,t)+amplitude*4*t*(1-t);
-                if(i==0)y=start.Y;else if(i==path.Length-1)y=finish.Y;
-                var lateral=(path[Math.Min(i+1,path.Length-1)]-path[Math.Max(i-1,0)]).Normalized().Orthogonal();
-                if(!Inside(path[i]))return new();
-                for(int f=-2;f<=2;f++)
+                var from=control[segment-1];var to=control[segment];
+                var horizontal=Xz(to-from);double run=horizontal.Length();
+                if(run<.01)return new();
+                maxGrade=Math.Max(maxGrade,Math.Abs(to.Y-from.Y)/run);
+                if(maxGrade>g.maximum_grade+.00001)return new();
+                var lateral=horizontal.Normalized().Orthogonal();
+                int probes=Math.Max(1,(int)Math.Ceiling(run/6));
+                for(int i=0;i<=probes;i++)
                 {
-                    double terrain=H(path[i]+lateral*(float)((g.half_width+2)*f*.5));
-                    if(!double.IsFinite(terrain)||y<MinFloor(terrain)||terrain-y<g.minimum_roof+g.headroom)return new();
-                    minRoof=Math.Min(minRoof,terrain-y-g.headroom);maxDepth=Math.Max(maxDepth,terrain-y);
+                    var station=from.Lerp(to,(float)i/probes);var xz=Xz(station);double y=station.Y;
+                    if(!Inside(xz))return new();
+                    for(int f=-2;f<=2;f++)
+                    {
+                        double terrain=H(xz+lateral*(float)((g.half_width+2)*f*.5));
+                        if(!double.IsFinite(terrain)||y<MinFloor(terrain)||terrain-y<g.minimum_roof+g.headroom)return new();
+                        minRoof=Math.Min(minRoof,terrain-y-g.headroom);maxDepth=Math.Max(maxDepth,terrain-y);
+                    }
                 }
-                samples[i]=new Vector3(path[i].X,(float)y,path[i].Y);
-                if(i>0)
-                {
-                    double run=path[i].DistanceTo(path[i-1]);
-                    if(run<.01)return new();
-                    maxGrade=Math.Max(maxGrade,Math.Abs(samples[i].Y-samples[i-1].Y)/run);
-                }
+                // A straight, fully admitted control span needs fewer scalar
+                // primitives than its conservative terrain probes.
+                int geometryStations=Math.Max(1,(int)Math.Ceiling(run/12));
+                for(int i=1;i<=geometryStations;i++)samples.Add(from.Lerp(to,(float)i/geometryStations));
             }
             if(maxGrade>g.maximum_grade+.00001)return new();
-            return new D{["from"]=a["id"],["to"]=b["id"],["points"]=samples,["half_width"]=g.half_width,["headroom"]=g.headroom,
+            return new D{["from"]=a["id"],["to"]=b["id"],["points"]=samples.ToArray(),["half_width"]=g.half_width,["headroom"]=g.headroom,
                 ["entrance"]=false,["maximum_grade"]=maxGrade,["minimum_measured_roof_m"]=minRoof,["maximum_measured_depth_m"]=maxDepth,
-                ["traversal"]="walkable",["growth_profile"]=R()};
+                ["traversal"]="walkable",["growth_profile"]=R(),["procedural_profile"]=true};
         }
         private bool GrowFrom(D parent,bool descend)
         {
@@ -194,7 +201,7 @@ public partial class CaveNetwork
                 double angle=R()*Math.Tau;
                 // Regional fracture anisotropy influences headings without
                 // forcing a fixed orientation or sequence of turns.
-                if(attempt<3&&R()<.58)angle=geology*Math.Tau+(R()-.5)*2.3+(R()<.5?0:Math.PI);
+                if(attempt<3&&R()<.58)angle=(geology*.4+CaveGeology.Sample(start,g.seed_id,260)*.6)*Math.Tau+(R()-.5)*2.3+(R()<.5?0:Math.PI);
                 double span=descend?300+R()*330:110+R()*290;
                 var q=Xz(start)+Direction(angle)*(float)span;
                 if(!Inside(q)){Rejections++;continue;}
@@ -264,7 +271,8 @@ public partial class CaveNetwork
             var root=buried[0]["point"].AsVector3();
             double available=Math.Max(0,root.Y-MinFloor(H(Xz(root)))-20);
             bool major=R()<.78;
-            TargetFloor=root.Y-available*(major?.97:(.37+.42*R()));
+            TargetFloor=major?MinFloor(H(Xz(root)))+12+R()*10:root.Y-available*(.37+.42*R());
+            TargetFloor=Math.Min(root.Y-10,TargetFloor);
             // Continuous, bounded downhill growth. Retry from several deepest
             // connected anchors after failures; never discard valid branches
             // because a secondary proposal failed.
@@ -275,7 +283,7 @@ public partial class CaveNetwork
                 int index=Math.Min(deepest.Length-1,consecutiveFailures%deepest.Length);
                 if(GrowFrom(deepest[index],true))consecutiveFailures=0;else consecutiveFailures++;
             }
-            if(buried.Count<2 || major&&Deepest>TargetFloor+Math.Max(65,available*.12))
+            if(buried.Count<2 || major&&Deepest>TargetFloor+45)
             {Failure="deep_progression_unreachable";return false;}
             Branches();
             ExtraMouths();
