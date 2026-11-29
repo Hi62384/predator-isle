@@ -49,7 +49,21 @@ public sealed class TerrainRingMeshGeometry
     // refinement. Do not execute those probes in that configuration.
     internal bool GenerateShapeRefinement {get;set;}=true;
     private static readonly double[] SupportSteps=CreateSupportSteps();
-    private static double[] CreateSupportSteps(){var steps=new SortedSet<double>();for(int level=0;level<=3;level++)foreach(double nearSpacing in new[]{.5,1.0,2.0})steps.Add(nearSpacing*Math.Pow(TerrainRingLayout.Nesting,level));return steps.ToArray();}
+    private static double[] CreateSupportSteps()
+    {
+        // All visual quality bands participate in the same deterministic
+        // structure foundation. Ownership or graphics changes cannot move roots.
+        var steps=new SortedSet<double>{1};
+        for(int level=0;level<4;level++)
+        foreach(int baseResolution in new[]{16,32,64})
+        foreach(int divisor in level==3?new[]{1,2,4}:new[]{1})
+        {
+            int size=TerrainRingResidency.Size(level);
+            var patch=new TerrainRingLayout.Patch(new Vector3I(0,0,level),size,TerrainRingLayout.Mask.None){DetailDivisor=divisor};
+            steps.Add(size/(double)patch.VisualResolution(baseResolution));
+        }
+        return steps.ToArray();
+    }
     private readonly ConditionalWeakTable<TerrainMeshBuilder,TerrainRingHeightFilter> filters=new();
     public TerrainRingMeshGeometry(TerrainRingTopology sharedTopology,bool filteredDistantHeights=true){topology=sharedTopology;filterDistant=filteredDistantHeights;}
     internal void InvalidateHeightFilter(TerrainMeshBuilder builder)=>filters.Remove(builder);

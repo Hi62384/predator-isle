@@ -31,11 +31,22 @@ public sealed class TerrainRingLayout
     public readonly record struct Patch(Vector3I Key,double Size,Mask Hole)
     {
         // Far quality changes only with the independent 4 km loading window.
-        // A power-of-two divisor retains nested edge knots in every quality profile.
         public int DetailDivisor{get;init;}=1;
         internal bool LocalGround{get;init;}
         internal uint ExactGroundCells{get;init;}=TerrainRingResidency.AllCells;
-        public int VisualResolution(int resolution)=>Math.Max(1,resolution/Math.Max(1,DetailDivisor));
+        public int VisualResolution(int resolution)
+        {
+            int nominal=Math.Max(1,resolution/Math.Max(1,DetailDivisor));
+            if(Key.Z==0||nominal<4)return nominal;
+            // A uniform lattice divisible by five already contains every
+            // child-cell boundary. Avoid four extra rows/columns of fractional
+            // knots while retaining approximately the same nominal spacing.
+            int aligned=Math.Clamp(((nominal+Nesting/2)/Nesting)*Nesting,Nesting,255);
+            // Keep the minimum fine-parent density accepted by cave projection
+            // at the supported production visual profiles, including Low.
+            if(Key.Z==1&&resolution>=16&&Size==160)aligned=Math.Max(20,aligned);
+            return aligned;
+        }
         public double OriginX=>Key.X*Size;
         public double OriginZ=>Key.Y*Size;
         public Rect2 Bounds=>new(new Vector2((float)OriginX,(float)OriginZ),Vector2.One*(float)Size);

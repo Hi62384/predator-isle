@@ -15,6 +15,7 @@ internal static class TerrainRingChecks
         TerrainRingSidecarChecks.Run(require);
         TerrainRingGroundChecks.Run(require);
         TerrainDistantNormalChecks.Run(require);
+        CheckAlignedCoarseGrids(require);
         TerrainSharedSampleChecks.Run(require);
         // Shared biome caches keep hot entries across rollover and reset on
         // reconfiguration; replacing a key must not enqueue duplicate keys.
@@ -239,6 +240,35 @@ internal static class TerrainRingChecks
         var grid=topology.Get(patch.VisualResolution(16),patch.Key.Z>0,patch.Hole);int row=grid.Axis.Length,count=grid.VertexCount;var vertices=new Vector3[count];var normals=new Vector3[count];var colors=new Color[count];var uv=new Vector2[count];var controls=new float[count*4];var axis=grid.Axis.Span;
         for(int z=0;z<row;z++)for(int x=0;x<row;x++){double lx=patch.Size*axis[x]/grid.Denominator,lz=patch.Size*axis[z]/grid.Denominator;int i=z*row+x;vertices[i]=new Vector3((float)lx,(float)(Math.Sin((patch.OriginX+lx)*.003)*3+Math.Cos((patch.OriginZ+lz)*.002)),(float)lz);normals[i]=Vector3.Up;colors[i]=new Color(0,0,0,1);uv[i]=new Vector2(1000,0);controls[i*4]=255*65536;}
         var arrays=new A();arrays.Resize((int)Mesh.ArrayType.Max);arrays[(int)Mesh.ArrayType.Vertex]=vertices;arrays[(int)Mesh.ArrayType.Normal]=normals;arrays[(int)Mesh.ArrayType.Color]=colors;arrays[(int)Mesh.ArrayType.TexUV]=uv;for(int i=0;i<3;i++)arrays[(int)Mesh.ArrayType.Custom0+i]=new float[count*4];arrays[(int)Mesh.ArrayType.Custom3]=controls;arrays[(int)Mesh.ArrayType.Index]=grid.Indices.ToArray();return new(patch,grid,arrays,Array.Empty<byte>(),0,0,-1,Array.Empty<byte>(),0);
+    }
+
+    private static void CheckAlignedCoarseGrids(Action<bool,string> require)
+    {
+        var topology=new TerrainRingTopology();
+        foreach(int baseResolution in new[]{16,32,64})
+        for(int level=0;level<4;level++)
+        foreach(int divisor in level==3?new[]{1,2,4}:new[]{1})
+        {
+            var patch=new TerrainRingLayout.Patch(new Vector3I(-2,3,level),TerrainRingResidency.Size(level),TerrainRingLayout.Mask.None)
+                {DetailDivisor=divisor};
+            int nominal=baseResolution/divisor,actual=patch.VisualResolution(baseResolution);
+            require(level==0?actual==baseResolution:actual%5==0,"Visual lattice lost the five-way alignment");
+            if(level==0)continue;
+            var old=topology.Get(nominal,true,TerrainRingLayout.Mask.None);
+            var grid=topology.Get(actual,true,new TerrainRingLayout.Mask(1,1,4,4));
+            require(grid.Axis.Length==actual+1&&grid.VertexCount<=old.VertexCount,"Aligned lattice grew the previous vertex budget");
+            require(level!=1||patch.Size/actual<=9,"Low quality lost cave-parent support spacing");
+            double area=0;
+            var axis=grid.Axis.Span;var indices=grid.Indices.Span;int row=axis.Length;
+            for(int i=0;i<indices.Length;i+=3)
+            {
+                int a=indices[i],b=indices[i+1],c=indices[i+2];
+                area+=((axis[b%row]-axis[a%row])*(axis[c/row]-axis[a/row])-
+                    (axis[b/row]-axis[a/row])*(axis[c%row]-axis[a%row]))*.5;
+            }
+            require(Math.Abs(area/(grid.Denominator*(double)grid.Denominator)-16.0/25)<1e-10,
+                "Aligned grid changed masked ownership area");
+        }
     }
 
     private static void CheckMixedBackendSeams(Action<bool,string> require,TerrainRingTopology topology)

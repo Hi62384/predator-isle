@@ -34,12 +34,17 @@ checks; performance measurements cover their recorded cases.
 Mouse movement looks around. **Escape** releases the cursor; click the game
 to capture it again. **Backtick (`)** shows or hides terrain diagnostics.
 
-The main world now selects world-aligned nested 3×3 terrain rings. The standard
-profile uses 16 m nearby patches with 1 m visual vertices; Low uses 2 m and Ultra
-uses 0.5 m. Nearby ground collision uses a fixed 1 m grid from the numerical
-terrain field for every profile.
-The startup path can publish the central nine patches while distant work continues.
-These behaviors have component tests plus a saved-launch physical move and return.
+The main world uses four independently anchored, world-aligned 5×5 terrain rings:
+32 m, 160 m, 800 m and 4,000 m tiles. Beyond the fourth ring, tile size stays at
+4,000 m and residency follows the configured render distance. Movement within the
+central three-by-three protected area of each ring does not recenter it; entering
+its outer layer triggers an incremental replacement.
+The standard profile uses 1 m nearby visual vertices; Low uses 2 m and Ultra 0.5 m.
+The one-metre canonical collision window includes a two-cell safety halo outside
+the fine visual ring. More distant second-ring collision uses coarser interiors
+with matching one-metre edges. Authoritative server collision remains one metre.
+Nearby owners can publish while distant work continues. See the source-bound
+validation workflows for current correctness and performance results.
 The saved world uses a broader biome height blend
 (`height_blend = 3`) so mountain borders develop more gradually. Restart after
 changing world generation settings.
@@ -47,8 +52,8 @@ changing world generation settings.
 Ring settings, quality profiles, server residency, canonical height changes and
 current limitations are described in [the ring streaming notes](docs/terrain/TERRAIN_RING_STREAMING.md).
 
-The saved profile now enables shared GPU terrain grids with the optimized CPU
-generator. GPU-assisted grassland generation is also available through the
+The saved profile enables shared GPU terrain grids and automatic selection of
+the numerical generation backend. GPU-assisted grassland generation is also available through the
 Compatibility renderer using `terrain-generation=gpu` or `terrain-generation=auto`.
 GPU numerical readback feeds the terrain/collision pipeline, while headless
 authority and unsupported requests
