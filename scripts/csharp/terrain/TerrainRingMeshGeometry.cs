@@ -81,7 +81,7 @@ public sealed class TerrainRingMeshGeometry
             if(cancelled?.Invoke()==true)throw new OperationCanceledException();
             stage?.Invoke("coverage remask");
             var grid=topology.Get(resolution,patch.Key.Z>0,patch.Hole);
-            var ground=patch.LocalGround?(sameTile.Patch.Hole==patch.Hole&&sameTile.Patch.ExactGroundCells==patch.ExactGroundCells
+            var ground=patch.LocalGround?(sameTile.AuthoritativeGround.Count>0&&sameTile.Patch.LocalGround&&sameTile.Patch.Hole==patch.Hole&&sameTile.Patch.ExactGroundCells==patch.ExactGroundCells
                 ?sameTile.AuthoritativeGround:prebuiltGround??BuildLocalGround(builder,patch,groundCache,cancelled)):
                 sameTile.AuthoritativeGround.Count>0?RemaskGround(sameTile.AuthoritativeGround,patch):sameTile.AuthoritativeGround;
             var collisionData=sameTile.Collision;
@@ -149,7 +149,7 @@ public sealed class TerrainRingMeshGeometry
             var detail=sidecars.StructureDetail(patch).ToList();if(features.TryGetValue("waterfalls",out var falls))foreach(var value in falls.AsGodotArray()){var fall=value.AsGodotDictionary();if(fall.TryGetValue("position",out var p))detail.Add(new Rect2(p.AsVector2()-Vector2.One*160,Vector2.One*320));}
             if(GenerateShapeRefinement)detail.AddRange(ShapeRefinement(builder,data,cancelled));
             stage?.Invoke("collision");var ground=patch.LocalGround?
-                (sameTile is not null&&sameTile.Patch.Hole==patch.Hole&&sameTile.Patch.ExactGroundCells==patch.ExactGroundCells
+                (sameTile is not null&&sameTile.AuthoritativeGround.Count>0&&sameTile.Patch.LocalGround&&sameTile.Patch.Hole==patch.Hole&&sameTile.Patch.ExactGroundCells==patch.ExactGroundCells
                     ?sameTile.AuthoritativeGround:prebuiltGround??BuildLocalGround(builder,patch,groundCache,cancelled)):
                 sameTile is not null && sameTile.AuthoritativeGround.Count>0
                     ?RemaskGround(sameTile.AuthoritativeGround,patch):BuildAuthoritativeGround(builder,patch,cancelled,shared,data);
@@ -224,15 +224,29 @@ public sealed class TerrainRingMeshGeometry
             if(cancelled?.Invoke()==true)throw new OperationCanceledException();for(int x=0;x<row;x++){int i=z*row+x;double lx=patch.Size*axis[x]/grid.Denominator,lz=patch.Size*axis[z]/grid.Denominator;double wx=patch.OriginX+lx,wz=patch.OriginZ+lz;var captured=shared?.GetSurface(wx,wz,()=>{var controls=Capture(builder,wx,wz,out double height);return new TerrainSharedSamples.Surface(height,controls);});double canonicalHeight;Sample sample;if(captured is not null){canonicalHeight=captured.Height;sample=captured.Controls;}else sample=Capture(builder,wx,wz,out canonicalHeight);if(filter is not null)sample=sample with{Height=(float)filter.Sample(patch.OriginX+lx,patch.OriginZ+lz,footprint,builder.water_level,canonicalHeight)};samples[i]=sample;vertices[i]=new Vector3((float)lx,sample.Height,(float)lz);mountain|=sample.Mountain.X>=65536;badlands|=sample.Badlands.X>0;}
         }
         stage?.Invoke("filtered normals");
-        // Height-only probes never request material payloads. Canonical positions are independent of ring level.
-        // Match the filtered grid footprint. Off-grid 32 m probes repeated entire
-        // nine-tap filters four times per far vertex and sampled unresolved relief.
+        // Distant normals describe the emitted mesh, not additional unrendered
+        // noise samples. Near terrain retains the existing canonical probes.
+        var distantStencils=patch.Key.Z>=2?TerrainDistantNormals.Create(axis,patch.Size/grid.Denominator):null;
         double derivative=Math.Max(1,footprint);
         for(int z=0;z<row;z++)
         {
             if(cancelled?.Invoke()==true)throw new OperationCanceledException();for(int x=0;x<row;x++)
             {
-                int i=z*row+x;var v=vertices[i];double wx=patch.OriginX+v.X,wz=patch.OriginZ+v.Z;double Height(double px,double pz)=>filter?.Sample(px,pz,footprint,builder.water_level)??(shared?.GetHeight(px,pz,()=>field.normal_height(px,pz))??field.normal_height(px,pz));double left=Height(wx-derivative,wz),right=Height(wx+derivative,wz),back=Height(wx,wz-derivative),front=Height(wx,wz+derivative),curvature=(left+right+back+front-4*samples[i].Height)/derivative;normals[i]=new Vector3((float)(left-right),(float)(2*derivative),(float)(back-front)).Normalized();var s=samples[i];colors[i]=new Color(s.Weights.X,s.Weights.Y,s.Weights.Z,s.Weights.W);uv[i]=new Vector2(s.Water,(float)curvature);surface[i]=s.Surface;int at=i*4;geology[at]=s.Geology.X;geology[at+1]=s.Geology.Y;geology[at+2]=s.Geology.Z;geology[at+3]=s.Jungle;Store(forest,at,s.Forest);Store(savanna,at,s.Savanna);Store(swamp,at,s.Swamp);
+                int i=z*row+x;double curvature;
+                if(distantStencils is not null)
+                {
+                    var shape=TerrainDistantNormals.At(vertices,distantStencils,x,z,derivative);
+                    normals[i]=shape.Normal;curvature=shape.Curvature;
+                }
+                else
+                {
+                    var v=vertices[i];double wx=patch.OriginX+v.X,wz=patch.OriginZ+v.Z;
+                    double Height(double px,double pz)=>shared?.GetHeight(px,pz,()=>field.normal_height(px,pz))??field.normal_height(px,pz);
+                    double left=Height(wx-derivative,wz),right=Height(wx+derivative,wz),back=Height(wx,wz-derivative),front=Height(wx,wz+derivative);
+                    curvature=(left+right+back+front-4*samples[i].Height)/derivative;
+                    normals[i]=new Vector3((float)(left-right),(float)(2*derivative),(float)(back-front)).Normalized();
+                }
+                var s=samples[i];colors[i]=new Color(s.Weights.X,s.Weights.Y,s.Weights.Z,s.Weights.W);uv[i]=new Vector2(s.Water,(float)curvature);surface[i]=s.Surface;int at=i*4;geology[at]=s.Geology.X;geology[at+1]=s.Geology.Y;geology[at+2]=s.Geology.Z;geology[at+3]=s.Jungle;Store(forest,at,s.Forest);Store(savanna,at,s.Savanna);Store(swamp,at,s.Swamp);
                 if(s.Mountain.X>=65536){var m=s.Mountain;geology[at]=(float)(-field.pack(s.Geology.X,s.Geology.Y,s.Geology.Z)-1);geology[at+1]=m.X;geology[at+2]=m.Y;int q=(int)m.Z;surface[i]=new Vector2((float)field.pack(surface[i].X,surface[i].Y,(q&255)/255.0),(float)field.pack(((q>>8)&255)/255.0,((q>>16)&255)/255.0,m.W));}
                 if(s.Coast.X>0 || s.Coast.W<0){var c=s.Coast;double forestWater=forest[at+3];forest[at+2]=(float)(-field.pack(forest[at+2],c.X,c.Y)-1);forest[at+3]=(float)field.pack(forest[at+3],c.Z,c.W);if(c.W<0){int sand=(int)(-c.W-1);forest[at+3]=(float)(-field.pack(forestWater,(sand&255)/255.0,((sand>>8)&255)/255.0)-1);}}
                 if(s.Tropical.X>0){var t=s.Tropical;forest[at]=(float)(-(((int)forest[at]&65535)+Round(t.Z*255.0)*65536.0)-1);savanna[at]=(float)(-(((int)savanna[at]&65535)+Round(t.X*255.0)*65536.0)-1);swamp[at]=(float)(-(((int)swamp[at]&65535)+Round(t.Y*255.0)*65536.0)-1);}

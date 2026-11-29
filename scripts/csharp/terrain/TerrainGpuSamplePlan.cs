@@ -63,10 +63,14 @@ internal static class TerrainGpuSamplePlan
             {
                 double lx=patch.Size*axis[x]/grid.Denominator,lz=patch.Size*axis[z]/grid.Denominator;
                 AddFiltered(patch.OriginX+lx,patch.OriginZ+lz);
-                // Normals use the stored float local vertex position in the existing builder.
-                double wx=patch.OriginX+(float)lx,wz=patch.OriginZ+(float)lz;
-                AddFiltered(wx-derivative,wz);AddFiltered(wx+derivative,wz);
-                AddFiltered(wx,wz-derivative);AddFiltered(wx,wz+derivative);
+                // Only near normals query the canonical field. Distant normals
+                // are reconstructed from the generated, nonuniform lattice.
+                if(patch.Key.Z<=1)
+                {
+                    double wx=patch.OriginX+(float)lx,wz=patch.OriginZ+(float)lz;
+                    AddFiltered(wx-derivative,wz);AddFiltered(wx+derivative,wz);
+                    AddFiltered(wx,wz-derivative);AddFiltered(wx,wz+derivative);
+                }
             }
         }
         // Local second-ring collision uses its own CPU-canonical cell cache.

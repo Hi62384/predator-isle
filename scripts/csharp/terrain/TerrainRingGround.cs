@@ -33,7 +33,7 @@ internal static class TerrainRingGround
                 if(support.Contains(cell)||caveDetail.Any(region=>region.Grow((float)span).Intersects(bounds)))
                     exact|=1u<<(z*5+x);
             }
-            return patch with{LocalGround=true,ExactGroundCells=exact};
+            return patch with{LocalGround=true,ExactGroundCells=exact&~patch.Hole.CoveredBits};
         }).ToArray();
         return plan with{Patches=patches};
     }
