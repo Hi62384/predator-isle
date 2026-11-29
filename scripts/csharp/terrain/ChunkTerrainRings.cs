@@ -37,18 +37,18 @@ public partial class ChunkTerrain
     private Godot.Collections.Array RingResidencyProgress()
     {
         var result=new Godot.Collections.Array();
-        if(ringLayout is null||ringStream?.Requested is not {} requested||requested.Residency is not {} state)return result;
-        var committed=ringStream.Committed;
+        if(ringLayout is not {} layout||ringStream is not {} stream||stream.Requested is not {} requested||requested.Residency is not {} state)return result;
+        var committed=stream.Committed;
         var player=Valid(target)?target!.GlobalPosition:new Vector3(requested.Camera.X,0,requested.Camera.Y);
-        double scale=32/ringLayout.BaseSize;
-        for(int level=0;level<=ringLayout.OuterRings;level++)
+        double scale=32/layout.BaseSize;
+        for(int level=0;level<=layout.OuterRings;level++)
         {
             var window=state.At(level);
             var cell=TerrainRingResidency.At(player.X*scale,player.Z*scale,level);
             var patches=requested.Patches.Where(p=>p.Key.Z==level).ToArray();
             var entry=new D
             {
-                ["ring"]=level+1,["chunk_metres"]=ringLayout.Size(level),
+                ["ring"]=level+1,["chunk_metres"]=layout.Size(level),
                 ["player_chunk"]=new Vector2I(cell.X,cell.Z),
                 ["requested_anchor"]=new Vector2I(window.Anchor.X,window.Anchor.Z),
                 ["requested_layer"]=TerrainRingResidency.Layer(cell,window.Anchor),

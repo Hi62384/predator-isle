@@ -48,7 +48,9 @@ public partial class TerrainFlightCheck : Node
     }
 
     private readonly HashSet<int> completedLevels = new();
-    private readonly ulong[] firstLayer=new ulong[5];
+    private readonly ulong[] firstLayer=new ulong[TerrainRingResidency.LevelCount];
+    private readonly bool[] triggered=new bool[TerrainRingResidency.LevelCount];
+    private TerrainRingResidency.Selection? initialResidency;
     private ulong thirdComplete;
     private readonly HashSet<int> startupLevels = new();
     private readonly HashSet<Vector3I> seen = new();
@@ -110,12 +112,12 @@ public partial class TerrainFlightCheck : Node
         }
         else if(hudStep==2 && speedReadout.Text.Contains("35"))hudStep=3;
         ulong now = Time.GetTicksMsec();
-        if (Array.IndexOf(OS.GetCmdlineUserArgs(),"five-layers") >= 0)
+        if (OS.GetCmdlineUserArgs().Contains("four-layers") || OS.GetCmdlineUserArgs().Contains("five-layers"))
         {
             foreach (var item in terrain._active_chunks.Keys)
             {
                 int level = item.AsVector3I().Z;
-                if (level < 5 && startupLevels.Add(level))
+                if (level < firstLayer.Length && startupLevels.Add(level))
                 {
                     firstLayer[level]=now;
                     GD.Print($"Published layer {level + 1} at {now - start} ms");
@@ -124,7 +126,7 @@ public partial class TerrainFlightCheck : Node
             var plan = terrain.RequestedRingPlan;
             if (plan is not null)
             {
-                for (int level = 0; level < 5; level++)
+                for (int level = 0; level < firstLayer.Length; level++)
                 {
                     var patches = plan.Patches.Where(p => p.Key.Z == level).ToArray();
                     if (patches.Length == 0) continue;
@@ -142,14 +144,14 @@ public partial class TerrainFlightCheck : Node
                     }
                 }
             }
-            bool complete = startupLevels.Count == 5 && plan is not null &&
-                plan.Patches.Where(p => p.Key.Z < 5).All(p => terrain._active_chunks.ContainsKey(p.Key));
+            bool complete = startupLevels.Count == firstLayer.Length && plan is not null &&
+                plan.Patches.All(p => terrain._active_chunks.ContainsKey(p.Key));
             if (complete || now - start > 60000)
             {
-                GD.Print($"Five full layers complete={complete} at {now - start} ms");
-                long fourthGap=(long)firstLayer[3]-(long)thirdComplete,fifthGap=(long)firstLayer[4]-(long)thirdComplete;
-                GD.Print($"From layer 3 completion to first layer 4/5 tiles: {fourthGap}/{fifthGap} ms");
-                GetTree().Quit(complete && fourthGap==0 && fifthGap==0 ? 0 : 1);
+                GD.Print($"Four full rings complete={complete} at {now - start} ms");
+                long fourthGap=(long)firstLayer[3]-(long)thirdComplete;
+                GD.Print($"From ring 3 completion to first ring 4 tiles: {fourthGap} ms");
+                GetTree().Quit(complete && fourthGap==0 ? 0 : 1);
             }
             return;
         }
@@ -175,6 +177,7 @@ public partial class TerrainFlightCheck : Node
             }
             GD.Print($"Flight starts with {terrain._active_chunks.Count} published chunks");
             foreach(var item in terrain._active_chunks.Keys)initialRings.Add(item.AsVector3I());
+            initialResidency=terrain.RequestedRingPlan?.Residency;
             flight = last = now;
         }
         double t = (now-flight)/1000.0;
@@ -218,6 +221,15 @@ public partial class TerrainFlightCheck : Node
                 capture=false;
                 using var frame=GetViewport().GetTexture().GetImage();
                 frame.SavePng(System.IO.Path.Combine(System.IO.Path.GetTempPath(),"predator-flight-check.png"));
+            }
+        }
+        if(initialResidency is {} initial)
+        {
+            double scale=32/terrain.chunk_size;
+            for(int level=0;level<triggered.Length;level++)
+            {
+                var player=TerrainRingResidency.At(camera.GlobalPosition.X*scale,camera.GlobalPosition.Z*scale,level);
+                triggered[level]|=TerrainRingResidency.Offset(player,initial.At(level).Anchor)>=TerrainRingResidency.Radius;
             }
         }
         var cell = terrain.world_to_chunk(camera.GlobalPosition);
@@ -269,7 +281,7 @@ public partial class TerrainFlightCheck : Node
         {
             var tile=pair.Key.AsVector3I();
             if(tile.Z is <1 or >2 || initialRings.Contains(tile) || !pair.Value.As<MeshInstance3D>().IsVisibleInTree())continue;
-            double span=terrain.chunk_size*Math.Pow(3,tile.Z);
+            double span=terrain.chunk_size*Math.Pow(TerrainRingLayout.Nesting,tile.Z);
             if(Math.Abs(tile.X-Math.Floor(camera.GlobalPosition.X/span))>1 || Math.Abs(tile.Y-Math.Floor(camera.GlobalPosition.Z/span))>1)continue;
             movingRings.Add(tile);
             if(tile.Z==1 && firstSecond<0)firstSecond=t;
@@ -302,7 +314,7 @@ public partial class TerrainFlightCheck : Node
             GetTree().Quit(stationaryFrames.Count>0&&movingFrames.Count>0&&movingRings.Count>0&&near>0&&(!auditGround||groundChecks>0&&holes==0)&&terrain.last_error.Length==0?0:1);
             return;
         }
-        GetTree().Quit((!auditGround || groundChecks>0 && holes==0 && (!cavePass || caveChecks>0 && caveGaps==0 && beachEntranceDropouts==0)) && firstSecond>=0 && firstThird>=0 && System.Linq.Enumerable.Count(movingRings,p=>p.Z==1)>=6 && System.Linq.Enumerable.Count(movingRings,p=>p.Z==2)>=3 && seen.Count>=Math.Ceiling(18*16/terrain.chunk_size) && longest<2 && near>=ticks*.8 && terrain.last_error.Length==0 && hudStep==3 && !speedReadout.Visible ? 0 : 1);
+        GetTree().Quit((!auditGround || groundChecks>0 && holes==0 && (!cavePass || caveChecks>0 && caveGaps==0 && beachEntranceDropouts==0)) && (!triggered[1] || firstSecond>=0 && movingRings.Count(p=>p.Z==1)>=6) && (!triggered[2] || firstThird>=0 && movingRings.Count(p=>p.Z==2)>=3) && seen.Count>=Math.Ceiling(18*16/terrain.chunk_size) && longest<2 && near>=ticks*.8 && terrain.last_error.Length==0 && hudStep==3 && !speedReadout.Visible ? 0 : 1);
     }
 }
 

@@ -197,19 +197,12 @@ public sealed class TerrainRingStream : IDisposable
             (flightWindow is null || flightWindow.Value.Cell == (Vector2I)(requested.Camera/(float)requested.BaseSize).Floor());
         if (stationaryStartup)
         {
-            // Reserve one worker for the handoff to layers four and five.
-            // Their first full-resolution patches can build alongside layer three.
-            if (AllowLocalPublication && CentralReady() && !jobs.Keys.Any(k=>k.Patch.Key.Z is 3 or 4))
+            // Reserve one worker for the first fixed-size distant owner.
+            if (AllowLocalPublication && CentralReady() && !jobs.Keys.Any(k=>k.Patch.Key.Z==3)
+                && !ready.Keys.Any(k=>k.Patch.Key.Z==3))
             {
-                for (int level=3;level<=4;level++)
-                {
-                    if (ready.Keys.Any(k=>k.Patch.Key.Z==level)) continue;
-                    int index=pending.FindIndex(k=>wanted.Contains(k) && k.Patch.Key.Z==level && !jobs.ContainsKey(k));
-                    if(index<0)continue;
-                    key=pending[index];
-                    pending.RemoveAt(index);
-                    return true;
-                }
+                int index=pending.FindIndex(k=>wanted.Contains(k) && k.Patch.Key.Z==3 && !jobs.ContainsKey(k));
+                if(index>=0){key=pending[index];pending.RemoveAt(index);return true;}
             }
             // Dispatch nearest layers first, but start the next layer whenever a
             // worker is free. Visibility is ordered by the publication code.
