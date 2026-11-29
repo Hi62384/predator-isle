@@ -27,7 +27,8 @@ internal static class CaveFieldEvaluation
         if(!f.Bins.TryGetValue(f.bin_cell(point),out var features))return false;
         if(!double.IsFinite(ground))return false;
         double depth=ground-point.Y;
-        if(depth>=f.maximum_depth)return false;
+        double depthViolation=CaveDepthLimit.Violation(ground,point.Y,f.maximum_depth);
+        if(depthViolation>=0)return false;
         const double margin=.0001;
         // Anything extremely close to a depth constraint takes the original
         // scalar path (including float-cast signed-zero behavior).
@@ -87,7 +88,7 @@ internal static class CaveFieldEvaluation
             double shift=style==7?.65:style==3?.24:(style is 2 or 4) ? .12 : 0;
             if(double.IsFinite(lower)&&lower-shift-.12>margin)continue;
             bool floorUnknown=kind==2&&floorReliefPossible;
-            bool depthSafe=f.maximum_depth-depth>margin&&
+            bool depthSafe=depthViolation < -margin&&
                 (opening?f.opening_rock_cover<=0||depth-f.opening_rock_cover>margin:depth-f.minimum_roof>margin);
             if(!floorUnknown&&depthSafe&&y>margin&&double.IsFinite(upper)&&upper+.12<-margin)return true;
             uncertain=true;
@@ -218,7 +219,7 @@ internal static class CaveFieldEvaluation
         double ground = f.ground_height(point); if (!double.IsFinite(ground)) return Far;
         double depth = ground - point.Y;
         if (f.opening_rock_cover > 0) opening = Math.Max(opening, f.opening_rock_cover - depth);
-        return Math.Min(Far, Math.Max(retainedRock,Math.Max(Math.Min(Math.Max(closed, f.minimum_roof - depth), opening), depth - f.maximum_depth)));
+        return Math.Min(Far, Math.Max(retainedRock,Math.Max(Math.Min(Math.Max(closed, f.minimum_roof - depth), opening), CaveDepthLimit.Violation(ground,point.Y,f.maximum_depth))));
     }
 }
 

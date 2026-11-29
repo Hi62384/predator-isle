@@ -33,7 +33,7 @@ public partial class CrystalConnectedProfiles : RefCounted
         for(int z=-2;z<=2;z++)for(int x=-2;x<=2;x++)
         {
             if(new Vector2(x,z).Length()>2.1)continue;double surface=height.Call(point.X+x*radius*.5,point.Z+z*radius*.5).AsDouble();
-            if(!double.IsFinite(surface)||surface-point.Y>maximum_depth-4||surface-point.Y<headroom+minimum_roof+4)return false;
+            if(!double.IsFinite(surface)||CaveDepthLimit.Violation(surface,point.Y,maximum_depth)>-4||surface-point.Y<headroom+minimum_roof+4)return false;
         }
         return true;
     }

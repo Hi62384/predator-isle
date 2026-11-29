@@ -60,7 +60,7 @@ public partial class CaveNetwork : RefCounted
         for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++)
         {
             double h = Height((double)p.X + dx * 24, (double)p.Y + dz * 24); if (!double.IsFinite(h)) return new();
-            low = Math.Max(low, h - max_depth + 4 + Number(_active_context, "planning_depth_reserve")); high = Math.Min(high, h - minimum_roof - 18);
+            low = Math.Max(low, CaveDepthLimit.LowerFloor(h,max_depth,4 + Number(_active_context, "planning_depth_reserve"))); high = Math.Min(high, h - minimum_roof - 18);
         }
         if (low > high) return new();
         return new D { ["point"] = new Vector3(p.X, (float)Math.Clamp(Height(p.X, p.Y) - depth, low, high), p.Y), ["half_width"] = half_width, ["headroom"] = headroom, ["chamber_radius"] = 18.0, ["chamber_height"] = 18.0 };
@@ -73,8 +73,8 @@ public partial class CaveNetwork : RefCounted
         if (entry)
         { double length = 0; var distances = new double[path.Length]; for (int i = 1; i < path.Length; i++) { length += path[i].DistanceTo(path[i - 1]); distances[i] = length; } cover = new float[path.Length]; for (int i = 0; i < path.Length; i++) cover[i] = (float)Smooth(0, .75, distances[i] / length); }
         double reserve = Math.Max(extra_depth_reserve, Number(_active_context, "planning_depth_reserve"));
-        var solved = Solver is RouteSolver native ? native.solve(path, height, half_width, headroom, minimum_roof, max_depth - reserve, maximum_grade, a["point"].AsVector3().Y, b["point"].AsVector3().Y, cover, entry ? 0 : flat_radius, flat_radius)
-            : Solver.Call("solve", path, height, half_width, headroom, minimum_roof, max_depth - reserve, maximum_grade, a["point"].AsVector3().Y, b["point"].AsVector3().Y, cover, entry ? 0 : flat_radius, flat_radius).AsGodotDictionary();
+        var solved = Solver is RouteSolver native ? native.solve(path, height, half_width, headroom, minimum_roof, CaveDepthLimit.Reserve(max_depth,reserve), maximum_grade, a["point"].AsVector3().Y, b["point"].AsVector3().Y, cover, entry ? 0 : flat_radius, flat_radius)
+            : Solver.Call("solve", path, height, half_width, headroom, minimum_roof, CaveDepthLimit.Reserve(max_depth,reserve), maximum_grade, a["point"].AsVector3().Y, b["point"].AsVector3().Y, cover, entry ? 0 : flat_radius, flat_radius).AsGodotDictionary();
         if (!solved["valid"].AsBool()) return new();
         return new D { ["from"] = a["id"], ["to"] = b["id"], ["points"] = solved["points"], ["half_width"] = half_width, ["headroom"] = headroom, ["entrance"] = entry, ["maximum_grade"] = solved["maximum_grade"], ["minimum_measured_roof_m"] = solved["minimum_measured_roof_m"], ["maximum_measured_depth_m"] = solved["maximum_measured_depth_m"] };
     }

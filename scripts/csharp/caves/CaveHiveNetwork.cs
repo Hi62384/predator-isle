@@ -33,8 +33,9 @@ public partial class CaveHiveNetwork : RefCounted
         for(int z=-2;z<=2;z++) for(int x=-2;x<=2;x++)
         {
             if(new Vector2(x,z).Length()>2.1) continue;
-            double depth=builder.Call("_get_height",point.X+x*radius*.5,point.Z+z*radius*.5).AsDouble()-point.Y;
-            if(!double.IsFinite(depth)||depth>Number("maximum_depth_metres")-4||depth<room["chamber_height"].AsDouble()+Number("minimum_rock_cover_metres")+4) return false;
+            double surface=builder.Call("_get_height",point.X+x*radius*.5,point.Z+z*radius*.5).AsDouble();
+            double depth=surface-point.Y;
+            if(!double.IsFinite(depth)||CaveDepthLimit.Violation(surface,point.Y,CaveDepthLimit.FromSettings(configuration)) > -4||depth<room["chamber_height"].AsDouble()+Number("minimum_rock_cover_metres")+4) return false;
         }
         return true;
     }

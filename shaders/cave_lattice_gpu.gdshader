@@ -64,7 +64,7 @@ float field_value(int index){
  if(min(closed_value,opening)<4.0&&column.z>0.5){
   float depth=column.x-p.y;
   if(limits.w>0.0)opening=max(opening,limits.w-depth);
-  result=min(4.0,max(min(max(closed_value,limits.z-depth),opening),depth-limits.y));
+  result=min(4.0,max(min(max(closed_value,limits.z-depth),opening),(limits.y<0.0?limits.y-world.y:depth-limits.y)));
  }
  if(options.y>0.5)result=min(result,column.y-p.y);
  return result;

@@ -16,8 +16,8 @@ public partial class CaveBiomeFeatures : RefCounted
         {
             var definition = value.As<Resource>(); var script = definition.Get("feature_provider").As<Script>(); if (!definition.Get("enabled").AsBool() || script == null) continue;
             using var provider = script.Call("new").AsGodotObject();
-            if (provider.HasMethod("decorate_region_with_context")) region = provider.Call("decorate_region_with_context", region, height, seed_id, definition.Get("feature_configuration"), configuration.Get("maximum_depth_metres"), configuration.Get("minimum_rock_cover_metres"), ObjectValue(thermal_context)).AsGodotDictionary();
-            else if (provider.HasMethod("decorate_region")) region = provider.Call("decorate_region", region, height, seed_id, definition.Get("feature_configuration"), configuration.Get("maximum_depth_metres"), configuration.Get("minimum_rock_cover_metres")).AsGodotDictionary();
+            if (provider.HasMethod("decorate_region_with_context")) region = provider.Call("decorate_region_with_context", region, height, seed_id, definition.Get("feature_configuration"), CaveDepthLimit.FromSettings(configuration), configuration.Get("minimum_rock_cover_metres"), ObjectValue(thermal_context)).AsGodotDictionary();
+            else if (provider.HasMethod("decorate_region")) region = provider.Call("decorate_region", region, height, seed_id, definition.Get("feature_configuration"), CaveDepthLimit.FromSettings(configuration), configuration.Get("minimum_rock_cover_metres")).AsGodotDictionary();
         }
         return thermal_context != null ? thermal_context.Call("annotate_region", region).AsGodotDictionary() : region;
     }

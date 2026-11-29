@@ -64,7 +64,7 @@ public partial class CrystalCaveFeatures : RefCounted
                 string identity=Get(assignment["candidate_ids"].AsGodotDictionary(),"crystal",nodeId).AsString();int layout=Math.Min(5,(int)(_regions.random(identity,seed_id,"crystal/layout")*6));
                 double radius=Math.Max(N(node,"chamber_radius"),22+_regions.random(nodeId,seed_id,"crystal/radius")*6),headroom=Math.Max(N(node,"chamber_height"),28+_regions.random(nodeId,seed_id,"crystal/vault")*20);var p=node["point"].AsVector3();
                 if(!_profiles.compatible(p,radius,headroom,region,Items(region,"pockets")))continue;bool admitted=true;
-                for(int z=-2;z<=2;z++)for(int x=-2;x<=2;x++){if(new Vector2(x,z).Length()>2.1)continue;double surface=height.Call(p.X+x*radius*.5,p.Z+z*radius*.5).AsDouble();if(!double.IsFinite(surface)||surface-p.Y>maximum_depth-4||surface-p.Y<headroom+minimum_roof+4)admitted=false;}
+                for(int z=-2;z<=2;z++)for(int x=-2;x<=2;x++){if(new Vector2(x,z).Length()>2.1)continue;double surface=height.Call(p.X+x*radius*.5,p.Z+z*radius*.5).AsDouble();if(!double.IsFinite(surface)||CaveDepthLimit.Violation(surface,p.Y,maximum_depth)>-4||surface-p.Y<headroom+minimum_roof+4)admitted=false;}
                 if(!admitted)continue;var grown=node.Duplicate();grown["chamber_radius"]=radius;grown["chamber_height"]=headroom;grown["cross_section_style"]=layout is 0 or 3 or 4?0:layout is 1 or 2?1:3;grown["crystal_layout"]=layout;grown["crystal_region"]=identity;rooms[i]=grown;
                 if(!changed){result=region.Duplicate();changed=true;}
             }

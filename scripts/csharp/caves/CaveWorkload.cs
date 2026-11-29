@@ -61,7 +61,7 @@ public partial class CaveWorkload : RefCounted
         mapSignature=null;_water_cache.Clear();discovery=null;configuration = caves.DuplicateDeep(Resource.DeepDuplicateMode.All); _seed = seed_value; _regions = new();
         builder = new TerrainMeshBuilder(); builder.Set("settings", terrain_settings.DuplicateDeep(Resource.DeepDuplicateMode.All));
         builder.Set("world_seed", seed_value); builder.Set("water_level", water); builder.Call("_configure_noise");
-        network = new CaveNetwork(); network.configure(Height, new Callable(builder, "get_water_surface_height"), seed_value, Number("maximum_depth_metres"));
+        network = new CaveNetwork(); network.configure(Height, new Callable(builder, "get_water_surface_height"), seed_value, CaveDepthLimit.FromSettings(configuration));
         network.EntrancesPerRegion=Math.Clamp((int)Number("entrances_per_region"),1,24);
         network.OceanLevel=water;
         network.activity = Number("regional_activity"); network.half_width = Number("main_route_width_metres") * .5; network.headroom = Number("main_route_height_metres");
@@ -79,7 +79,7 @@ public partial class CaveWorkload : RefCounted
         }
         _biomes.geometry_provider = Callable.From<D, D>(region => Features.decorate(region, configuration, _seed, Height, _magma_heat));
         network.region_finalizer = new Callable(_biomes, "decorate");
-        field = new PortalCaveField { RoundEntrance = true, maximum_depth = Number("maximum_depth_metres"), minimum_roof = Number("minimum_rock_cover_metres") };
+        field = new PortalCaveField { RoundEntrance = true, maximum_depth = CaveDepthLimit.FromSettings(configuration), minimum_roof = Number("minimum_rock_cover_metres") };
         bundle_key = new(int.MaxValue, int.MaxValue); compiledBundleId=-1; return true;
     }
     public D discover(Vector2I cell)
