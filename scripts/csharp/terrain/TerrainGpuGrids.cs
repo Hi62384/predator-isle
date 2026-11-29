@@ -8,8 +8,9 @@ namespace PredatorIsle.Terrain;
 /// <summary>Shared GPU vertex/index buffers with per-patch immutable displacement pages and culling.</summary>
 public sealed class TerrainGpuGrids
 {
-    private readonly Dictionary<TerrainRingTopology.Grid,(ArrayMesh Mesh,long Bytes)> templates=new();
-    private readonly Queue<TerrainRingTopology.Grid> order=new();
+    private readonly record struct TemplateKey(TerrainRingTopology.Grid Grid,double Span);
+    private readonly Dictionary<TemplateKey,(ArrayMesh Mesh,long Bytes)> templates=new();
+    private readonly Queue<TemplateKey> order=new();
     // Render pages are immutable by product revision. A revisited patch can
     // reference the same native image without another GPU transfer. Page
     // identity also rejects a rebuilt page under an accidentally reused
@@ -30,13 +31,21 @@ public sealed class TerrainGpuGrids
     public long PageUploads{get;private set;}
     public long PageBytesUploaded{get;private set;}
     public long CachedTemplateBytes{get;private set;}
-    public ArrayMesh Template(TerrainRingTopology.Grid topology)
+    public ArrayMesh Template(TerrainRingTopology.Grid topology)=>Template(topology,topology.Denominator);
+    public ArrayMesh Template(TerrainRingTopology.Grid topology,double span)
     {
-        if(templates.TryGetValue(topology,out var existing))return existing.Mesh;
+        if(!double.IsFinite(span)||span<=0)throw new ArgumentOutOfRangeException(nameof(span));
+        var templateKey=new TemplateKey(topology,span);
+        if(templates.TryGetValue(templateKey,out var existing))return existing.Mesh;
         var arrays=new A();arrays.Resize((int)Mesh.ArrayType.Max);int row=topology.Axis.Length;var vertex=new Vector3[topology.VertexCount];var axis=topology.Axis.Span;
-        for(int z=0;z<row;z++)for(int x=0;x<row;x++)vertex[z*row+x]=new Vector3(axis[x],0,axis[z]);
+        // A Float32 reciprocal times an integer knot is not necessarily the
+        // correctly rounded rational coordinate (e.g. 800m / 30). Share exact
+        // local-space vertices by topology AND span instead of shader scaling.
+        var positions=new float[row];
+        for(int i=0;i<row;i++)positions[i]=(float)(span*axis[i]/topology.Denominator);
+        for(int z=0;z<row;z++)for(int x=0;x<row;x++)vertex[z*row+x]=new Vector3(positions[x],0,positions[z]);
         arrays[(int)Mesh.ArrayType.Vertex]=vertex;arrays[(int)Mesh.ArrayType.Index]=topology.Indices.ToArray();
-        var mesh=new ArrayMesh();mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);long bytes=(long)topology.VertexCount*12+(long)topology.Indices.Length*4+4096;templates[topology]=(mesh,bytes);CachedTemplateBytes+=bytes;order.Enqueue(topology);TemplatesCreated++;
+        var mesh=new ArrayMesh();mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);long bytes=(long)topology.VertexCount*12+(long)topology.Indices.Length*4+4096;templates[templateKey]=(mesh,bytes);CachedTemplateBytes+=bytes;order.Enqueue(templateKey);TemplatesCreated++;
         // Evicted templates remain alive while instances reference them; no shared mesh is mutated.
         while(templates.Count>128||CachedTemplateBytes>16L*1024*1024){var key=order.Dequeue();CachedTemplateBytes-=templates[key].Bytes;templates.Remove(key);}return mesh;
     }
@@ -46,11 +55,11 @@ public sealed class TerrainGpuGrids
         var original=(ShaderMaterial)carrier.SurfaceGetMaterial(0);var material=(ShaderMaterial)original.Duplicate();
         var texture=PageTexture(data.ProductRevision,page);
         material.SetShaderParameter("terrain_grid_payload",texture);material.SetShaderParameter("terrain_grid_rows",page.Rows);material.SetShaderParameter("terrain_grid_enabled",true);
-        material.SetShaderParameter("terrain_grid_scale",data.Patch.Size/data.Topology.Denominator);
+        material.SetShaderParameter("terrain_grid_scale",1f);
         material.SetShaderParameter("terrain_grid_control_mask",page.ControlMask);
         material.SetShaderParameter("terrain_grid_color_is_constant",page.HasConstantColor);
         material.SetShaderParameter("terrain_grid_constant_color",page.ConstantColor);
-        carrier.SetMeta("terrain_gpu_template",Template(data.Topology));carrier.SetMeta("terrain_gpu_material",material);carrier.SetMeta("terrain_render_bounds",page.Bounds);carrier.SetMeta("terrain_cpu_payload",new TerrainCpuSurfacePayload{Data=data});
+        carrier.SetMeta("terrain_gpu_template",Template(data.Topology,data.Patch.Size));carrier.SetMeta("terrain_gpu_material",material);carrier.SetMeta("terrain_render_bounds",page.Bounds);carrier.SetMeta("terrain_cpu_payload",new TerrainCpuSurfacePayload{Data=data});
     }
     private ImageTexture PageTexture(long revision,TerrainGpuGridPage page)
     {

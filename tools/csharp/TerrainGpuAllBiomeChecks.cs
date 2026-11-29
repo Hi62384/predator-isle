@@ -103,7 +103,7 @@ internal static class TerrainGpuAllBiomeChecks
                         "GPU "+biome+" palette-only atlas includes unused family strips");
                 var surface=product.AuthoritativeGround[(int)Mesh.ArrayType.Vertex].AsVector3Array();
                 require(surface.Length==count,"GPU "+biome+" mode changed authoritative near-collision grid");
-                var shared=templates.Template(product.Topology);
+                var shared=templates.Template(product.Topology,product.Patch.Size);
                 first??=shared;
                 require(ReferenceEquals(first,shared),"GPU "+biome+" mesh failed to share grid topology");
 
@@ -209,7 +209,7 @@ internal static class TerrainGpuAllBiomeChecks
                         product.ExtensionRows*product.ExtensionRows*
                             (10+(product.BadlandsSlot>=0?1:0))*4
                 });
-                require(ReferenceEquals(templates.Template(product.Topology),shared),
+                require(ReferenceEquals(templates.Template(product.Topology,product.Patch.Size),shared),
                     "GPU "+biome+" shared topology changed between repeated requests");
             }
             require(completed==(onlyBiome is null?Names.Length:1),

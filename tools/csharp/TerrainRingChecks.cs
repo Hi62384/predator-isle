@@ -69,8 +69,8 @@ internal static class TerrainRingChecks
         CheckMixedBackendSeams(require,topology);
         {
             var raw=Surface(new TerrainRingLayout.Patch(new Vector3I(-1,2,0),16,TerrainRingLayout.Mask.None),topology);var data=raw with{GpuPage=TerrainGpuGridPage.Create(raw.Arrays,raw.Topology.Axis.Length)};
-            var grids=new TerrainGpuGrids();require(ReferenceEquals(grids.Template(data.Topology),grids.Template(data.Topology)),"Grid instances did not share the actual mesh resource");
-            using var shader=new Shader{Code="shader_type spatial;uniform bool terrain_grid_enabled=false;uniform sampler2D terrain_grid_payload;uniform int terrain_grid_rows=17;uniform int terrain_grid_control_mask=15;"};using var material=new ShaderMaterial{Shader=shader};
+            var grids=new TerrainGpuGrids();require(ReferenceEquals(grids.Template(data.Topology,data.Patch.Size),grids.Template(data.Topology,data.Patch.Size)),"Grid instances did not share the actual mesh resource");
+            using var shader=new Shader{Code="shader_type spatial;uniform bool terrain_grid_enabled=false;uniform sampler2D terrain_grid_payload;uniform int terrain_grid_rows=17;uniform int terrain_grid_control_mask=15;uniform float terrain_grid_scale=1.0;"};using var material=new ShaderMaterial{Shader=shader};
             using var carrier=new ArrayMesh();var a=new A();a.Resize((int)Mesh.ArrayType.Max);a[(int)Mesh.ArrayType.Vertex]=new[]{data.GpuPage.Bounds.Position,data.GpuPage.Bounds.End,data.GpuPage.Bounds.Position};carrier.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,a);carrier.SurfaceSetMaterial(0,material);carrier.SetMeta("collision_data",new Godot.Collections.Dictionary{["proof"]=7});grids.AttachPayload(carrier,data);
             // An unchanged stitched product can be republished in another
             // mesh instance without another image transfer. Changing only
@@ -103,7 +103,7 @@ internal static class TerrainRingChecks
                 "Different numerical payload objects incorrectly reused an older GPU upload");
             require(((ShaderMaterial)carrier.GetMeta("terrain_gpu_material").As<ShaderMaterial>()).GetShaderParameter("terrain_grid_control_mask").AsInt32()==data.GpuPage.ControlMask,
                 "The GPU grid did not receive its exact per-patch control-bank mask");
-            var node=new MeshInstance3D{Mesh=carrier};TerrainGpuGrids.Stage(node);var child=node.GetNode<MeshInstance3D>("TerrainGrid");require(child.Mesh==grids.Template(data.Topology)&&((ShaderMaterial)child.MaterialOverride).GetShaderParameter("terrain_grid_enabled").AsBool(),"Shared grid payload was not installed on its render instance");
+            var node=new MeshInstance3D{Mesh=carrier};TerrainGpuGrids.Stage(node);var child=node.GetNode<MeshInstance3D>("TerrainGrid");require(child.Mesh==grids.Template(data.Topology,data.Patch.Size)&&((ShaderMaterial)child.MaterialOverride).GetShaderParameter("terrain_grid_enabled").AsBool()&&((ShaderMaterial)child.MaterialOverride).GetShaderParameter("terrain_grid_scale").AsDouble()==1,"Shared grid payload was not installed with exact local coordinates");
             require(node.Mesh.GetAabb().Size.IsEqualApprox(data.GpuPage.Bounds.Size),"Carrier bounds lost displaced terrain extent");
             TerrainGpuGrids.EnsureCpuSurface(node);require(node.Mesh!=carrier&&child.Mesh is null&&node.Mesh.GetMeta("collision_data").AsGodotDictionary()["proof"].AsInt32()==7,"Cave CPU fallback lost original collision or left the grid drawing");
             require(((ArrayMesh)node.Mesh).SurfaceGetArrays(0)[(int)Mesh.ArrayType.Vertex].AsVector3Array().SequenceEqual(data.Arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array()),"Cave fallback changed emitted terrain positions");
@@ -181,6 +181,7 @@ internal static class TerrainRingChecks
             double area=regions.Sum(r=>(double)r.Size.X*r.Size.Y);require(Math.Abs(area-(double)plan.Bounds.Size.X*plan.Bounds.Size.Y)<.01,"Ring cut does not cover its complete bounds");
             for(int i=0;i<regions.Length;i++)for(int j=i+1;j<regions.Length;j++)require(!regions[i].Intersects(regions[j]),"Ring ownership overlaps");
             var source=plan.Patches.Select(p=>Surface(p,topology)).ToArray();
+            var exactTemplates=new TerrainGpuGrids();
             foreach(var data in source)
             {
                 var page=TerrainGpuGridPage.Create(data.Arrays,data.Topology.Axis.Length);var points=data.Arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
@@ -195,13 +196,17 @@ internal static class TerrainRingChecks
                         require((offset<0?0:BitConverter.ToSingle(page.Bytes,(offset*points.Length*4+i)*sizeof(float)))==controls[i],
                             "Direct GPU upload changed a terrain material control");
                 }
+                var template=exactTemplates.Template(data.Topology,data.Patch.Size);
+                require(ReferenceEquals(template,exactTemplates.Template(data.Topology,data.Patch.Size)),"Same-span grid template was not retained");
+                var xy=template.SurfaceGetArrays(0)[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                require(xy.Length==points.Length,"GPU template lost vertices");
                 for(int i=0;i<points.Length;i++)
                 {
-                    float scale=(float)(data.Patch.Size/data.Topology.Denominator);var axis=data.Topology.Axis.Span;
-                    var reconstructed=new Vector3(axis[i%page.Rows]*scale,BitConverter.ToSingle(page.Bytes,(i*4+3)*sizeof(float)),axis[i/page.Rows]*scale);
+                    var reconstructed=new Vector3(xy[i].X,BitConverter.ToSingle(page.Bytes,(i*4+3)*sizeof(float)),xy[i].Z);
                     require(reconstructed==points[i],"GPU page reconstruction changed emitted canonical or stitched vertices");
                 }
             }
+            exactTemplates.Clear();
             foreach(var data in source)
             {
                 var vertices=data.Arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();var indices=data.Topology.Indices.Span;double triangleArea=0;
@@ -245,6 +250,7 @@ internal static class TerrainRingChecks
     private static void CheckAlignedCoarseGrids(Action<bool,string> require)
     {
         var topology=new TerrainRingTopology();
+        var templates=new TerrainGpuGrids();
         foreach(int baseResolution in new[]{16,32,64})
         for(int level=0;level<4;level++)
         foreach(int divisor in level==3?new[]{1,2,4}:new[]{1})
@@ -257,6 +263,12 @@ internal static class TerrainRingChecks
             var old=topology.Get(nominal,true,TerrainRingLayout.Mask.None);
             var grid=topology.Get(actual,true,new TerrainRingLayout.Mask(1,1,4,4));
             require(grid.Axis.Length==actual+1&&grid.VertexCount<=old.VertexCount,"Aligned lattice grew the previous vertex budget");
+            var shared=templates.Template(grid,patch.Size);
+            var other=templates.Template(grid,patch.Size*5);
+            require(!ReferenceEquals(shared,other),"Different physical spans aliased one GPU grid");
+            var emitted=shared.SurfaceGetArrays(0)[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            var knots=grid.Axis.Span;
+            for(int i=0;i<emitted.Length;i++)require(emitted[i].X==(float)(patch.Size*knots[i%knots.Length]/grid.Denominator)&&emitted[i].Z==(float)(patch.Size*knots[i/knots.Length]/grid.Denominator),"Non-binary lattice was rounded twice on GPU");
             require(level!=1||patch.Size/actual<=9,"Low quality lost cave-parent support spacing");
             double area=0;
             var axis=grid.Axis.Span;var indices=grid.Indices.Span;int row=axis.Length;
@@ -269,6 +281,7 @@ internal static class TerrainRingChecks
             require(Math.Abs(area/(grid.Denominator*(double)grid.Denominator)-16.0/25)<1e-10,
                 "Aligned grid changed masked ownership area");
         }
+        templates.Clear();
     }
 
     private static void CheckMixedBackendSeams(Action<bool,string> require,TerrainRingTopology topology)
