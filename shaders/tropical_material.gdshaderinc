@@ -65,7 +65,7 @@ void tropical_sample(int id,float metres,vec3 dx,vec3 dy,vec3 projection,vec3 n,
  if(projection.y>.002){vec4 s;vec3 t;tropical_projected(id,vec2(p.x,-p.z*sign(n.y)),vec2(wp.x,-wp.z*sign(n.y)),vec2(dx.x,-dx.z*sign(n.y)),vec2(dy.x,-dy.z*sign(n.y)),fine,s,t);surface+=s*projection.y;gradient+=vec3(t.x,0,-t.y*sign(n.y))*projection.y;}
  if(projection.z>.002){vec4 s;vec3 t;tropical_projected(id,vec2(p.x,p.y*sign(n.z)),vec2(wp.x,wp.y*sign(n.z)),vec2(dx.x,dx.y*sign(n.z)),vec2(dy.x,dy.y*sign(n.z)),fine,s,t);surface+=s*projection.z;gradient+=vec3(t.x,t.y*sign(n.z),0)*projection.z;}
 }
-void shade_tropical(vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 materials,out vec3 masks,vec3 material_origin,float material_water){
+void shade_tropical(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 materials,out vec3 masks,vec3 material_origin,float material_water){
  float slope=1.0-clamp(n.y,0.0,1.0),region=tropical_control.z*15.0;
  float volcanic=1.0-smoothstep(.5,1.5,abs(region-9.0)),lime=1.0-smoothstep(.5,1.5,abs(region-10.0));
  float rocky=clamp((1.0-smoothstep(.5,1.8,abs(region-4.0)))+volcanic*.5+lime*.7,0.0,1.0);
@@ -105,7 +105,7 @@ void shade_tropical(vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 c
   s.rgb*=tropical_gain*(1.0-wet*.14);s.a=mix(s.a,max(.48,s.a*.8),wet*.6);
   color+=s.rgb*amount;rough+=s.a*amount;gradient+=g*amount*tropical_normal_strength;materials+=id_color(id)*amount;
  }
- if(tropical_normal_strength>.001 && rock>.25 && enable_ambient_cliff_normals && fine>.001){vec3 a,b,ai,bi;float ac,bc;ambient_band(true,dx,dy,n,projection,a,ac,ai);ambient_band(false,dx,dy,n,projection,b,bc,bi);gradient+=(a*.25+b*.3)*rock*tropical_normal_strength;}
+ if(tropical_normal_strength>.001 && rock>.25 && enable_ambient_cliff_normals && fine>.001){vec3 a,b,ai,bi;float ac,bc;ambient_band_at_distance(true,dx,dy,n,vec4(projection,view_distance),a,ac,ai);ambient_band_at_distance(false,dx,dy,n,vec4(projection,view_distance),b,bc,bi);gradient+=(a*.25+b*.3)*rock*tropical_normal_strength;}
  color*=1.0+tropical_macro*(wet*.25-slope*.2+(meso-.5)*.2);rough=clamp(rough,.48,1.0);masks=vec3(rock,wet,path);
 }
 vec3 tropical_debug(vec3 n,vec3 mapped,vec3 materials,vec3 masks,float material_water){

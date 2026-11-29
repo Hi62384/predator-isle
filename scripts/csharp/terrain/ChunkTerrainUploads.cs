@@ -34,12 +34,34 @@ public partial class ChunkTerrain
         parent.AddChild(new MeshInstance3D{Mesh=CreateWaterMesh(arrays,data.Patch.Key.Z,true),
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off});
     }
-    private ArrayMesh Upload(D result,Vector3I key,out ulong surfaceEnd,TerrainRingMeshGeometry.Data? gridData=null)
+    private ArrayMesh Upload(D result,Vector3I key,out ulong surfaceEnd,TerrainRingMeshGeometry.Data? gridData=null) =>
+        UploadSurface(result["arrays"].AsGodotArray(),result,key,out surfaceEnd,gridData,false);
+
+    // Numerical ring products already hold these arrays and texture bytes in
+    // managed memory. Do not pack them into a Variant dictionary only to
+    // immediately copy them back on the rendering thread.
+    private ArrayMesh UploadRing(TerrainRingMeshGeometry.Data data,A arrays,bool groundOnly=false) =>
+        UploadSurface(arrays,null,data.Patch.Key,out _,data,groundOnly);
+
+    private ArrayMesh UploadSurface(A arrays,D? result,Vector3I key,out ulong surfaceEnd,
+        TerrainRingMeshGeometry.Data? gridData,bool groundOnly)
     {
-        var arrays=result["arrays"].AsGodotArray();var mesh=new ArrayMesh();int vertices=gridData?.GpuPage is not null?gridData.Topology.VertexCount:arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array().Length;
-        ulong flags=(ulong)(gridData?.GpuPage is not null||arrays[(int)Mesh.ArrayType.Custom0].AsFloat32Array().Length==vertices*4?Mesh.ArrayCustomFormat.RgbaFloat:Mesh.ArrayCustomFormat.RgbFloat)<<(int)Mesh.ArrayFormat.FormatCustom0Shift;
-        var shifts=new[]{Mesh.ArrayFormat.FormatCustom1Shift,Mesh.ArrayFormat.FormatCustom2Shift,Mesh.ArrayFormat.FormatCustom3Shift};
-        for(int i=0;i<3;i++)if(gridData?.GpuPage is null&&arrays[(int)Mesh.ArrayType.Custom1+i].VariantType!=Variant.Type.Nil)flags|=(ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)shifts[i];
+        var mesh=new ArrayMesh();
+        ulong flags=0;
+        if(gridData?.GpuPage is null)
+        {
+            if(gridData?.Products is not null)
+                flags=(ulong)TerrainGpuGrids.ControlFlags;
+            else
+            {
+                // Preserve support for legacy meshes with three-channel controls.
+                int vertices=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array().Length;
+                flags=(ulong)(arrays[(int)Mesh.ArrayType.Custom0].AsFloat32Array().Length==vertices*4?Mesh.ArrayCustomFormat.RgbaFloat:Mesh.ArrayCustomFormat.RgbFloat)<<(int)Mesh.ArrayFormat.FormatCustom0Shift;
+                var shifts=new[]{Mesh.ArrayFormat.FormatCustom1Shift,Mesh.ArrayFormat.FormatCustom2Shift,Mesh.ArrayFormat.FormatCustom3Shift};
+                for(int i=0;i<3;i++)if(arrays[(int)Mesh.ArrayType.Custom1+i].VariantType!=Variant.Type.Nil)
+                    flags|=(ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)shifts[i];
+            }
+        }
         if(gridData?.GpuPage is TerrainGpuGridPage page)
         {
             // Legacy consumers retain a per-patch resource identity and material. Its single
@@ -47,13 +69,15 @@ public partial class ChunkTerrain
             var carrier=new A();carrier.Resize((int)Mesh.ArrayType.Max);carrier[(int)Mesh.ArrayType.Vertex]=new[]{page.Bounds.Position,page.Bounds.End,page.Bounds.Position};mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,carrier);
         }
         else mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,null,null,(Mesh.ArrayFormat)flags);
-        mesh.SetMeta("collision_data",result["collision_data"]);mesh.SetMeta("edge_profiles",result["edge_profiles"]);
+        if(gridData is not null){mesh.SetMeta("collision_data",gridData.Collision);mesh.SetMeta("edge_profiles",new D());}
+        else{mesh.SetMeta("collision_data",result!["collision_data"]);mesh.SetMeta("edge_profiles",result!["edge_profiles"]);}
         if(gridData?.GpuPage is null&&_cave_streamer is not null&&key.Z<=1)mesh.SetMeta("terrain_cpu_arrays",arrays);
         surfaceEnd=Time.GetTicksUsec();
-        var material=_tile_material(key);var bytes=result["extension_data"].AsByteArray();
-        if(bytes.Length>0)
+        var material=_tile_material(key);var bytes=gridData?.ExtensionData??result!["extension_data"].AsByteArray();
+        bool hasExtension=bytes.Length>0;
+        if(hasExtension)
         {
-            material=(ShaderMaterial)material.Duplicate();int rows=result["extension_rows"].AsInt32();material.SetShaderParameter("extension_payload",Texture(bytes.Length/(rows*4),rows,Image.Format.Rgba8,bytes));material.SetShaderParameter("extension_payload_enabled",true);material.SetShaderParameter("extension_active_mask",result["extension_mask"]);
+            material=(ShaderMaterial)material.Duplicate();int rows=gridData?.ExtensionRows??result!["extension_rows"].AsInt32();material.SetShaderParameter("extension_payload",Texture(bytes.Length/(rows*4),rows,Image.Format.Rgba8,bytes));material.SetShaderParameter("extension_payload_enabled",true);material.SetShaderParameter("extension_active_mask",gridData?.ExtensionMask??result!["extension_mask"].AsInt32());
             // Canonical ring products use compact RGBA8 family controls.
             // GDScript and legacy non-ring payloads remain fixed-format.
             if(gridData is not null&&gridData.ExtensionMask!=0)
@@ -65,31 +89,38 @@ public partial class ChunkTerrain
                 material.SetShaderParameter("extension_pure_family",layout.PureFamily(bytes,rows,gridData.BadlandsSlot>=0));
             }
         }
-        if(result["badlands_palette_slot"].AsInt32()>=0){material.SetShaderParameter("badlands_palette_slot",result["badlands_palette_slot"]);material.SetShaderParameter("badlands_palette_enabled",true);}
-        bytes=result["alien_flow"].AsByteArray();
+        int badlandsSlot=gridData?.BadlandsSlot??result!["badlands_palette_slot"].AsInt32();
+        if(badlandsSlot>=0){material.SetShaderParameter("badlands_palette_slot",badlandsSlot);material.SetShaderParameter("badlands_palette_enabled",true);}
+        bytes=gridData?.AlienFlow??result!["alien_flow"].AsByteArray();
         if(bytes.Length>0)
         {
-            int rows=result["alien_flow_rows"].AsInt32();var texture=Texture(rows,rows,Image.Format.Rgbaf,bytes);material.SetShaderParameter("alien_tissue_flow",texture);material.SetShaderParameter("alien_tissue_flow_enabled",true);material.SetShaderParameter("alien_tissue_flow_span",Vector2.One*(float)TileSpan(key.Z));mesh.SetMeta("alien_tissue_flow",texture);
+            int rows=gridData?.AlienFlowRows??result!["alien_flow_rows"].AsInt32();var texture=Texture(rows,rows,Image.Format.Rgbaf,bytes);material.SetShaderParameter("alien_tissue_flow",texture);material.SetShaderParameter("alien_tissue_flow_enabled",true);material.SetShaderParameter("alien_tissue_flow_span",Vector2.One*(float)TileSpan(key.Z));mesh.SetMeta("alien_tissue_flow",texture);
         }
-        var features=result["features"].AsGodotDictionary();
+        var features=gridData?.Features??result!["features"].AsGodotDictionary();
         if(features.Count>0)
         {
             if(features.TryGetValue("ground_collision",out var faces))mesh.SetMeta("cavity_ground_faces",faces);
             var openings=features["openings"].AsVector4Array();
             if(openings.Length>0)
             {
-                if(result["extension_data"].AsByteArray().Length==0)material=(ShaderMaterial)material.Duplicate();var values=new float[openings.Length*4];
+                if(!hasExtension)material=(ShaderMaterial)material.Duplicate();var values=new float[openings.Length*4];
                 for(int i=0;i<openings.Length;i++){values[i*4]=openings[i].X;values[i*4+1]=openings[i].Y;values[i*4+2]=openings[i].Z;values[i*4+3]=openings[i].W;}
                 var data=new byte[values.Length*sizeof(float)];Buffer.BlockCopy(values,0,data,0,data.Length);material.SetShaderParameter("cavity_portals",Texture(openings.Length,1,Image.Format.Rgbaf,data));material.SetShaderParameter("cavity_portal_count",openings.Length);mesh.SetMeta("cavity_portals",openings);
             }
-            var featureMesh=new ArrayMesh();var surfaces=features["surfaces"].AsGodotArray();
-            for(int i=0;i<4;i++){var a=surfaces[i].AsGodotArray();if(a.Count==0)continue;featureMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,a);featureMesh.SurfaceSetMaterial(featureMesh.GetSurfaceCount()-1,_feature_materials[i]);}
-            if(featureMesh.GetSurfaceCount()>0)mesh.SetMeta("terrain_features",featureMesh);else featureMesh.Dispose();
+            // Flight previews draw only ground and separate local water.
+            // Keep the portal material controls above, but don't allocate or
+            // upload feature surfaces that have no corresponding draw node.
+            if(!groundOnly)
+            {
+                var featureMesh=new ArrayMesh();var surfaces=features["surfaces"].AsGodotArray();
+                for(int i=0;i<4;i++){var a=surfaces[i].AsGodotArray();if(a.Count==0)continue;featureMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,a);featureMesh.SurfaceSetMaterial(featureMesh.GetSurfaceCount()-1,_feature_materials[i]);}
+                if(featureMesh.GetSurfaceCount()>0)mesh.SetMeta("terrain_features",featureMesh);else featureMesh.Dispose();
+            }
         }
-        mesh.SurfaceSetMaterial(0,material);var structures=result["structures"].AsGodotArray();
+        mesh.SurfaceSetMaterial(0,material);var structures=groundOnly?new A():gridData?.Structures??result!["structures"].AsGodotArray();
         if(structures.Count>0)
         {
-            var structureMesh=new ArrayMesh();var flow=result["structure_flow"].AsGodotDictionary();ImageTexture? texture=null;
+            var structureMesh=new ArrayMesh();var flow=gridData?.StructureFlow??result!["structure_flow"].AsGodotDictionary();ImageTexture? texture=null;
             if(flow.Count>0){texture=Texture(flow["columns"].AsInt32(),flow["rows"].AsInt32(),Image.Format.Rgbaf,flow["data"].AsByteArray());structureMesh.SetMeta("alien_tissue_flow",texture);structureMesh.SetMeta("alien_tissue_flow_span",flow["span"]);structureMesh.SetMeta("alien_tissue_flow_offset",flow["offset"]);}
             for(int i=0;i<3;i++)
             {
@@ -99,7 +130,7 @@ public partial class ChunkTerrain
             }
             if(structureMesh.GetSurfaceCount()>0)mesh.SetMeta("extension_structures",structureMesh);else structureMesh.Dispose();
         }
-        var localWater=result["swamp_water"].AsGodotArray();if(localWater.Count>0){var waterMesh=CreateWaterMesh(localWater,key.Z,false);mesh.SetMeta("swamp_water_mesh",waterMesh);}
+        var localWater=groundOnly?new A():gridData?.LocalWater??result!["swamp_water"].AsGodotArray();if(localWater.Count>0){var waterMesh=CreateWaterMesh(localWater,key.Z,false);mesh.SetMeta("swamp_water_mesh",waterMesh);}
         return mesh;
     }
     public void _collect_jobs()
@@ -148,7 +179,14 @@ public partial class ChunkTerrain
         if(terrain_collision_enabled&&Valid(target))
         {
             foreach(string name in new[]{"extension_structures","cavity_collision"})if(node.Mesh.HasMeta(name))nearStructures|=Obj<Mesh>(node.Mesh.GetMeta(name)).GetAabb().Grow(600).HasPoint(local);
-            if(node.Mesh.HasMeta("collision_data")){var data=node.Mesh.GetMeta("collision_data").AsGodotDictionary();if(data["cavity_faces"].AsVector3Array().Length>0)nearStructures|=data["cavity_bounds"].AsAabb().Grow(600).HasPoint(local);}
+            if(!nearStructures&&node.Mesh.HasMeta("collision_data"))
+            {
+                var data=node.Mesh.GetMeta("collision_data").AsGodotDictionary();
+                // Reject distant cave bounds before decoding a potentially
+                // large packed triangle array from Godot.
+                if(data["cavity_bounds"].AsAabb().Grow(600).HasPoint(local))
+                    nearStructures=data["cavity_faces"].AsVector3Array().Length>0;
+            }
         }
         var state=new Vector2I(nearTerrain?1:0,nearStructures?1:0);
         if(force||node.GetMeta("collision_state",new Vector2I(-1,-1)).AsVector2I()!=state)

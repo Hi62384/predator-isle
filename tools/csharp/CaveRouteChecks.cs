@@ -49,6 +49,31 @@ internal static class CaveRouteChecks
         require(!bad["valid"].AsBool() && bad["reason"].AsString() == "invalid_input", "Null route surface accepted");
         var networkScript = GD.Load<GDScript>("res://scripts/caves/network.gd");
         using var curveReference = networkScript.New().AsGodotObject(); using var curveCandidate = new CaveNetwork();
+        // Exact admission and first-conflict parity, including distant routes,
+        // touching bounds, same-height connections and separated crossings.
+        D Route(Vector3[] points,string name,double width=4)=>new()
+        {
+            ["points"]=points,["half_width"]=width,["headroom"]=8d,
+            ["from"]=name+"-start",["to"]=name+"-end"
+        };
+        int broadphaseCases=0;
+        foreach(int offset in new[]{-10000,-40,-10,0,10,40,10000})
+        foreach(int height in new[]{-30,-5,0,5,30})
+        foreach(int width in new[]{2,4,12})
+        {
+            var route=Route(new[]{new Vector3(-30,0,0),Vector3.Zero,new Vector3(30,0,0)},"candidate",width);
+            var retained=new Godot.Collections.Array{
+                Route(new[]{new Vector3(300,5,300),new Vector3(400,5,400)},"distant"),
+                Route(new[]{new Vector3(offset,height,-30),new Vector3(offset,height,0),new Vector3(offset,height,30)},"crossing"),
+                Route(new[]{new Vector3(0,5,-30),new Vector3(0,5,30)},"later")
+            };
+            bool expected=curveReference.Call("supported_join",route,retained).AsBool();
+            bool actual=curveCandidate.supported_join(route,retained);
+            require(expected==actual&&GD.VarToBytes(curveReference.Get("last_support_conflict")).SequenceEqual(GD.VarToBytes(curveCandidate.last_support_conflict)),
+                $"Route broadphase changed first conflict: {offset}/{height}/{width}");
+            broadphaseCases++;
+        }
+        GD.Print($"Route broadphase parity: {broadphaseCases} admission and first-conflict comparisons");
         foreach (var controls in new[] { new[] { Vector2.Zero, new Vector2(100, 30) }, new[] { new Vector2(-1000, 100), new Vector2(350, -240), new Vector2(500, 600) } })
         {
             var expected = curveReference.Call("curve", controls); Variant actual = curveCandidate.curve(controls);
@@ -56,21 +81,45 @@ internal static class CaveRouteChecks
         }
         foreach (int seed in new[] { 17, 73921 })
         {
-            using var oldNetwork = networkScript.New().AsGodotObject(); using var newNetwork = new CaveNetwork();
-            oldNetwork.Set("Solver", reference);
+            // The original GDScript network is intentionally the retired
+            // square/single-mouth topology. Compare the exact current graph
+            // with and without the join fast paths; retain the independent
+            // GDScript oracle for scalar route solving and conflict checks above.
+            using var oldNetwork = new CaveNetwork{OptimizeRouteJoins=false}; using var newNetwork = new CaveNetwork();
             var surface = Callable.From<double, double, double>((x, z) => 100 + 8 * Math.Sin(x * .001) + 5 * Math.Sin(z * .002));
             var water = Callable.From<double, double, double>((x, z) => -1000);
-            foreach (var network in new[] { oldNetwork, newNetwork }) { network.Call("configure", surface, water, seed, 400.0); network.Set("activity", 1.0); }
+            foreach (var network in new[] { oldNetwork, newNetwork })
+            {network.configure(surface,water,seed,1200);network.activity=1;network.EntrancesPerRegion=3;network.geological_morphology=true;network.chamber_variety=true;network.seepage_density=.4;}
             foreach (var cell in new[] { Vector2I.Zero, new Vector2I(-2, 3), new Vector2I(9, -3) })
             {
-                var expected = oldNetwork.Call("region", cell); var actual = newNetwork.Call("region", cell);
-                require(GD.VarToBytes(expected).SequenceEqual(GD.VarToBytes(actual)), $"Complete cave region differs after route migration: {seed}/{cell}; {MigrationComparison.FirstDifference(expected, actual)}");
-                require(actual.AsGodotDictionary()["valid"].AsBool(), "Cave region fixture was not admitted");
+                var expected = oldNetwork.region(cell); var actual = newNetwork.region(cell);
+                require(GD.VarToBytes(expected).SequenceEqual(GD.VarToBytes(actual)), $"Optimized procedural cave region differs: {seed}/{cell}; {MigrationComparison.FirstDifference(expected, actual)}");
+                require(actual["valid"].AsBool(), "Cave region fixture was not admitted");
+                var nodes=actual["nodes"].AsGodotArray().Select(value=>value.AsGodotDictionary()).ToDictionary(node=>node["id"].AsString());
+                var entrances=actual["entrances"].AsGodotArray();
+                require(entrances.Count is >0 and <=3,"Cave region violated entrance limit");
+                var reached=new System.Collections.Generic.HashSet<string>(entrances.Select(value=>value.AsString()));
+                var edges=actual["edges"].AsGodotArray().Select(value=>value.AsGodotDictionary()).ToArray();
+                foreach(var edge in edges)
+                {
+                    require(nodes.ContainsKey(edge["from"].AsString())&&nodes.ContainsKey(edge["to"].AsString()),"Cave route lost an endpoint");
+                    var stations=edge["points"].AsVector3Array();
+                    require(stations.Length>=2&&stations.All(p=>p.IsFinite()),"Cave route produced invalid stations");
+                    require(edge["maximum_grade"].AsDouble()<=newNetwork.maximum_grade+.00001,"Cave route exceeded its solved grade");
+                }
+                for(int i=0;i<nodes.Count;i++)
+                    foreach(var edge in edges)
+                    {
+                        string from=edge["from"].AsString(),to=edge["to"].AsString();
+                        if(reached.Contains(from))reached.Add(to);
+                        if(reached.Contains(to))reached.Add(from);
+                    }
+                require(nodes.Keys.All(reached.Contains),"Admitted cave graph contains a region unreachable from its own entrances");
             }
             foreach (var pair in new[] { (Vector2I.Zero, Vector2I.Right), (new Vector2I(-2,3), new Vector2I(-2,4)) })
-                require(GD.VarToBytes(oldNetwork.Call("connection", pair.Item1, pair.Item2)).SequenceEqual(GD.VarToBytes(newNetwork.connection(pair.Item1, pair.Item2))), "Canonical inter-region connection differs");
+                require(GD.VarToBytes(oldNetwork.connection(pair.Item1, pair.Item2)).SequenceEqual(GD.VarToBytes(newNetwork.connection(pair.Item1, pair.Item2))), "Canonical inter-region connection differs");
         }
-        using var contextualReference = networkScript.New().AsGodotObject(); using var contextualCandidate = new CaveNetwork();
+        using var contextualReference = new CaveNetwork{OptimizeRouteJoins=false}; using var contextualCandidate = new CaveNetwork();
         var context = Callable.From<Vector2I, D>(cell => new D { ["half_width"] = 5.0, ["headroom"] = 9.0, ["flat_radius"] = 30.0, ["planning_depth_reserve"] = 2.0, ["render_style"] = 7, ["hive_region"] = "fixture" });
         var decorate = Callable.From<D, D, D>((region, active) => { region["decorated"] = true; return region; });
         var finalize = Callable.From<D, D>(region => { region["finalized"] = true; return region; });
@@ -80,7 +129,8 @@ internal static class CaveRouteChecks
             network.Set("activity", 1.0); network.Set("chamber_variety", true); network.Set("geological_morphology", true); network.Set("seepage_density", .6);
             network.Set("region_context", context); network.Set("region_decorator", decorate); network.Set("region_finalizer", finalize); network.Set("access_admission", Callable.From<D,bool>(edge => true));
         }
-        var contextualExpected = contextualReference.Call("region", Vector2I.Zero); var contextualActual = contextualCandidate.region(Vector2I.Zero);
+        var contextualExpected = contextualReference.region(Vector2I.Zero); var contextualActual = contextualCandidate.region(Vector2I.Zero);
+        require(contextualActual["valid"].AsBool()&&contextualActual["decorated"].AsBool()&&contextualActual["finalized"].AsBool(),"Contextual graph lost admitted region or provider callbacks");
         require(GD.VarToBytes(contextualExpected).SequenceEqual(GD.VarToBytes(contextualActual)), "Contextual cave graph/profile/seepage differs: " + MigrationComparison.FirstDifference(contextualExpected, contextualActual));
         require(contextualCandidate.half_width == 4 && contextualCandidate.headroom == 8 && contextualCandidate.flat_radius == 26, "Context overrides leaked into later regions");
         foreach (var network in new GodotObject[] { contextualReference, contextualCandidate }) network.Set("activity", -1.0);

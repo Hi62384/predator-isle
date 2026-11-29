@@ -82,7 +82,7 @@ void mountain_sample(int id,float metres,vec3 dx,vec3 dy,vec3 projection,vec3 n,
 }
 
 
-void shade_mountain(vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 materials,out vec3 overlays,vec3 material_origin,float material_water){
+void shade_mountain(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 materials,out vec3 overlays,vec3 material_origin,float material_water){
  float slope=1.0-clamp(n.y,0.0,1.0);
  float ridge=mountain_shape.x,valley=mountain_geology.z;
  float rock=clamp(mountain_control.x*mountain_rock_exposure*.7+smoothstep(.08,.5,slope)*.7+ridge*.15-valley*.15,0.0,1.0);
@@ -131,8 +131,8 @@ void shade_mountain(vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 c
  }
  if(debug_view!=7 && debug_view!=18 && mountain_normal_strength>.001 && rock>.25 && enable_ambient_cliff_normals && diagnostic_surface!=2){
   vec3 macro_g,meso_g,macro_ids,meso_ids;float macro_c,meso_c;
-  ambient_band(true,dx,dy,n,projection,macro_g,macro_c,macro_ids);
-  ambient_band(false,dx,dy,n,projection,meso_g,meso_c,meso_ids);
+  ambient_band_at_distance(true,dx,dy,n,vec4(projection,view_distance),macro_g,macro_c,macro_ids);
+  ambient_band_at_distance(false,dx,dy,n,vec4(projection,view_distance),meso_g,meso_c,meso_ids);
   gradient+=(macro_g*mountain_macro_strength+meso_g*mountain_meso_strength)*rock*mountain_normal_strength;
   overlays=vec3(macro_c,meso_c,0);
  }

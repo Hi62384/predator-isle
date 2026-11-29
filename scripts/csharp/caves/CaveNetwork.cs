@@ -15,6 +15,9 @@ public partial class CaveNetwork : RefCounted
     private readonly CaveSeepageBasins Basins = new();
     internal double OceanLevel {get;set;}=double.NegativeInfinity;
     internal int EntrancesPerRegion {get;set;}=1;
+    // Native parity fixtures can replay the pre-optimization join decisions
+    // against the current procedural generator, not the retired square graph.
+    internal bool OptimizeRouteJoins {get;set;}=true;
     public double REGION_METRES => 1536; public int MAX_REGIONS => 32;
     private Callable _height,_water;
     private Func<double,double,double>? _sampleHeight,_sampleWater;
@@ -106,19 +109,45 @@ public partial class CaveNetwork : RefCounted
         }
         return bypasses;
     }
+    // Conservative whole-route bounds: a distant route cannot conflict with any
+    // of its constituent segments. Keep the original pair and probe ordering
+    // for overlapping bounds so the first reported conflict is unchanged.
+    private static Vector4 RouteBounds(Vector3[] points)
+    {
+        float minX=float.PositiveInfinity,maxX=float.NegativeInfinity,minZ=float.PositiveInfinity,maxZ=float.NegativeInfinity;
+        foreach(var p in points)
+        {
+            minX=Math.Min(minX,p.X);maxX=Math.Max(maxX,p.X);
+            minZ=Math.Min(minZ,p.Z);maxZ=Math.Max(maxZ,p.Z);
+        }
+        return new(minX,maxX,minZ,maxZ);
+    }
+
     public bool supported_join(D candidate, A retained)
     {
         last_support_conflict = new D(); var points = candidate["points"].AsVector3Array();
+        var bounds=OptimizeRouteJoins?RouteBounds(points):default;
+        double candidateWidth=Number(candidate,"half_width"),candidateRoom=Number(candidate,"headroom");
         foreach (var value in retained)
         {
-            var edge = value.AsGodotDictionary(); var previous = edge["points"].AsVector3Array(); double clearance = Number(candidate, "half_width") + Number(edge, "half_width") + 2;
+            var edge = value.AsGodotDictionary(); var previous = edge["points"].AsVector3Array(); double clearance = candidateWidth + Number(edge, "half_width") + 2;
+            if(points.Length<2||previous.Length<2)continue;
+            if(OptimizeRouteJoins)
+            {
+                var other=RouteBounds(previous);
+                if(bounds.Y+clearance<other.X || bounds.X-clearance>other.Y ||
+                    bounds.W+clearance<other.Z || bounds.Z-clearance>other.W)continue;
+            }
+            double maxSeparation=Math.Max(candidateRoom,Number(edge,"headroom"))+3;
             for (int i = 0; i < points.Length - 1; i++)
             {
                 var a = points[i]; var b = points[i + 1]; var ab = Xz(b - a);
+                double minX=Math.Min(a.X,b.X)-clearance,maxX=Math.Max(a.X,b.X)+clearance;
+                double minZ=Math.Min(a.Z,b.Z)-clearance,maxZ=Math.Max(a.Z,b.Z)+clearance;
                 for (int j = 0; j < previous.Length - 1; j++)
                 {
                     var c = previous[j]; var d = previous[j + 1];
-                    if (Math.Max(a.X, b.X) + clearance < Math.Min(c.X, d.X) || Math.Min(a.X, b.X) - clearance > Math.Max(c.X, d.X) || Math.Max(a.Z, b.Z) + clearance < Math.Min(c.Z, d.Z) || Math.Min(a.Z, b.Z) - clearance > Math.Max(c.Z, d.Z)) continue;
+                    if (maxX < Math.Min(c.X, d.X) || minX > Math.Max(c.X, d.X) || maxZ < Math.Min(c.Z, d.Z) || minZ > Math.Max(c.Z, d.Z)) continue;
                     var cd = Xz(d - c);
                     for (int step = 0; step < 3; step++)
                     { double t = step * .5; var p = a.Lerp(b, (float)t); var q = Xz(p - c); double u = Math.Clamp(q.Dot(cd) / Math.Max(cd.LengthSquared(), .000001), 0, 1); if ((q - cd * (float)u).Length() >= clearance) continue; double separation = Math.Abs(p.Y - Lerp(c.Y, d.Y, u)); if (Conflict(separation, p, edge)) return false; }
@@ -127,7 +156,7 @@ public partial class CaveNetwork : RefCounted
                 }
             }
             bool Conflict(double separation, Vector3 point, D e)
-            { if (separation <= .35 || separation >= Math.Max(Number(candidate, "headroom"), Number(e, "headroom")) + 3) return false; last_support_conflict = new D { ["point"] = point, ["separation"] = separation, ["edge"] = e["from"].AsString() + ">" + e["to"].AsString() }; return true; }
+            { if (separation <= .35 || separation >= maxSeparation) return false; last_support_conflict = new D { ["point"] = point, ["separation"] = separation, ["edge"] = e["from"].AsString() + ">" + e["to"].AsString() }; return true; }
         }
         return true;
     }
@@ -182,13 +211,14 @@ public partial class CaveNetwork : RefCounted
                 var connection = route(previous, node, controls);
                 if (corner == 0)
                 {
+                    bool verified=false;
                     for (int alternative = 0; alternative < 8; alternative++)
                     {
-                        if (connection.Count > 0 && supported_join(connection, edges)) break; connection = new D(); var winding = new List<Vector2> { a }; double turn = angle + (alternative / 2) * Math.PI * .5, clockwise = alternative % 2 == 0 ? 1 : -1;
+                        if (connection.Count > 0 && supported_join(connection, edges)){verified=true;break;} connection = new D(); var winding = new List<Vector2> { a }; double turn = angle + (alternative / 2) * Math.PI * .5, clockwise = alternative % 2 == 0 ? 1 : -1;
                         for (int cornerId = 0; cornerId < 4; cornerId++) winding.Add(center + new Vector2(-450, -450).Rotated((float)(turn + clockwise * cornerId * Math.PI * .5)));
                         winding.Add(b); connection = route(previous, node, winding.ToArray());
                     }
-                    if (connection.Count > 0 && !supported_join(connection, edges)) connection = new D();
+                    if ((!verified||!OptimizeRouteJoins) && connection.Count > 0 && !supported_join(connection, edges)) connection = new D();
                 }
                 if (connection.Count == 0) break; nodes.Add(node); edges.Add(connection); layerNodes.Add(node); previous = node;
             }
@@ -281,8 +311,9 @@ public partial class CaveNetwork : RefCounted
             protectedEdges.AddRange(Profiles.protected_edges(beds));
         }
         double reserve = Get(a, "cave_family", -1).AsInt32() == 7 || Get(b, "cave_family", -1).AsInt32() == 7 ? 2 : 0; var solved = route(from, to, new[] { p, mid, q }, false, reserve);
-        foreach (double offset in new[] { 0.0, .12, -.12, .24, -.24, .36, -.36 }) { if (solved.Count > 0 && supported_join(solved, protectedEdges)) break; mid = (p + q) * .5f + new Vector2(-delta.Y, delta.X) * (float)offset; solved = route(from, to, new[] { p, mid, q }, false, reserve); }
-        if (solved.Count > 0 && !supported_join(solved, protectedEdges)) return new(); if (solved.Count > 0) { solved["id"] = FormattableString.Invariant($"{first.X}:{first.Y}>{second.X}:{second.Y}"); if (geological_morphology) solved["cross_section_style"] = Get(a, "cross_section_style", 0); } return solved;
+        bool verified=false;
+        foreach (double offset in new[] { 0.0, .12, -.12, .24, -.24, .36, -.36 }) { if (solved.Count > 0 && supported_join(solved, protectedEdges)){verified=true;break;} mid = (p + q) * .5f + new Vector2(-delta.Y, delta.X) * (float)offset; solved = route(from, to, new[] { p, mid, q }, false, reserve); }
+        if ((!verified||!OptimizeRouteJoins) && solved.Count > 0 && !supported_join(solved, protectedEdges)) return new(); if (solved.Count > 0) { solved["id"] = FormattableString.Invariant($"{first.X}:{first.Y}>{second.X}:{second.Y}"); if (geological_morphology) solved["cross_section_style"] = Get(a, "cross_section_style", 0); } return solved;
     }
 }
 

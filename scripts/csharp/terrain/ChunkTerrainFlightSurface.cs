@@ -110,7 +110,8 @@ public partial class ChunkTerrain
                 var data=ringStream.ReadyFine(cell);
                 if(data is null||caves.Any(c=>c.DeferFinePreview(key)))continue;
                 if(!allowAdditions){previewNeedsRetry=true;break;}
-                var node=new MeshInstance3D{Position=new Vector3((float)data.Patch.OriginX,0,(float)data.Patch.OriginZ)};
+                var node=new MeshInstance3D{Position=new Vector3((float)data.Patch.OriginX,0,(float)data.Patch.OriginZ),
+                    CastShadow=terrain_shadows?GeometryInstance3D.ShadowCastingSetting.On:GeometryInstance3D.ShadowCastingSetting.Off};
                 AddChild(node);AddFlightWater(node,data);flightNodes.Add(cell,new FlightTile(node,data));SetFlightCell(cell,true);
                 changed=true;
                 if(++addedFine>=2){previewNeedsRetry=true;break;}
@@ -123,7 +124,6 @@ public partial class ChunkTerrain
             var tile=pair.Value;
             var node=tile.Node;
             var data=tile.Source;
-            var p=data.Patch;
             bool rebuild=node.Mesh is null;
             for(int side=0;side<4;side++)
             {
@@ -136,15 +136,14 @@ public partial class ChunkTerrain
             }
             if(!rebuild)continue;
             var arrays=data.Arrays.Duplicate();
-            var fittedVertices=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-            var fittedNormals=arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
+            var fittedVertices=data.Products is {} products?(Vector3[])products.Vertices.Clone():arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            var fittedNormals=data.Products is {} normals?(Vector3[])normals.Normals.Clone():arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
             for(int side=0;side<4;side++)
                 if(tile.Neighbors[side] is {} ground)MatchFlightEdges(fittedVertices,fittedNormals,data,ground,side);
             arrays[(int)Mesh.ArrayType.Vertex]=fittedVertices;arrays[(int)Mesh.ArrayType.Normal]=fittedNormals;
             if(node.Mesh is null)
             {
-                var result=RingUploadPayload(data,arrays,groundOnly:true);
-                node.Mesh=Upload(result,p.Key,out _,data);
+                node.Mesh=UploadRing(data,arrays,groundOnly:true);
             }
             else
             {
@@ -171,16 +170,29 @@ public partial class ChunkTerrain
     internal readonly HashSet<Vector3I> VisibleMiddle=new();
     private (Vector2I Cell,long Revision,object Render,bool Teleport,object? CaveCut)? middleState;
 
+    private readonly Dictionary<Vector2I,TerrainRingMeshGeometry.Data?> committedCellOwners=new();
+    private object? committedCellOwnerRevision;
     private TerrainRingMeshGeometry.Data? CommittedSurface(Vector2I cell)
     {
+        // Middle coverage, fitted edges and cave seams repeatedly ask who
+        // owns the same base cell. A published cut is immutable; invalidate
+        // on replacement, and cap memory even during prolonged flight.
+        if(!ReferenceEquals(committedCellOwnerRevision,committedRender))
+        {
+            committedCellOwnerRevision=committedRender;
+            committedCellOwners.Clear();
+        }
+        if(committedCellOwners.TryGetValue(cell,out var owner))return owner;
         double baseSize=ringLayout!.BaseSize;
         double x=(cell.X+.5)*baseSize,z=(cell.Y+.5)*baseSize,span=baseSize;
         for(int level=0;level<=ringLayout.OuterRings;level++,span*=3)
         {
             var key=new Vector3I((int)Math.Floor(x/span),(int)Math.Floor(z/span),level);
-            if(committedRender.TryGetValue(key,out var data)&&data.Patch.Contains(x,z))return data;
+            if(committedRender.TryGetValue(key,out var data)&&data.Patch.Contains(x,z)){owner=data;break;}
         }
-        return null;
+        if(committedCellOwners.Count>=4096)committedCellOwners.Clear();
+        committedCellOwners[cell]=owner;
+        return owner;
     }
     private bool CommittedCell(int x,int z)
     {
@@ -221,11 +233,12 @@ public partial class ChunkTerrain
                 var data=ringStream!.ReadyFlight(key);
                 if(data is null)continue;
                 if(!allowAdditions){previewNeedsRetry=true;continue;}
-                var mesh=Upload(RingUploadPayload(data,data.Arrays,true),key,out _,data);
+                var mesh=UploadRing(data,data.Arrays,groundOnly:true);
                 var material=(ShaderMaterial)mesh.SurfaceGetMaterial(0).Duplicate();
                 material.SetShaderParameter("middle_preview",true);
                 mesh.SurfaceSetMaterial(0,material);
-                var node=new MeshInstance3D{Position=new Vector3((float)data.Patch.OriginX,0,(float)data.Patch.OriginZ),Mesh=mesh};
+                var node=new MeshInstance3D{Position=new Vector3((float)data.Patch.OriginX,0,(float)data.Patch.OriginZ),Mesh=mesh,
+                    CastShadow=terrain_shadows&&key.Z<=1?GeometryInstance3D.ShadowCastingSetting.On:GeometryInstance3D.ShadowCastingSetting.Off};
                 AddChild(node);AddFlightWater(node,data);middleNodes.Add(key,node);middleSources.Add(key,data);added=changed=true;previewNeedsRetry=true;
             }
         }
@@ -285,11 +298,15 @@ public partial class ChunkTerrain
                 other.Data.Patch.Key.Z==key.Z && !other.Preview))
                 neighbors[side*span+part]=other.Data;
         }
-        if(middleNeighbors.TryGetValue(key,out var old) && old.SequenceEqual(neighbors))return;
+        bool previouslyFitted=middleNeighbors.TryGetValue(key,out var old);
+        if(previouslyFitted && old!.SequenceEqual(neighbors))return;
         middleNeighbors[key]=neighbors;
+        // A fresh tile with no coarser neighbours is already the exact mesh.
+        // If it had a previous morph we must still restore the original edge.
+        if(!previouslyFitted && Array.TrueForAll(neighbors,ground=>ground is null))return;
         var arrays=source.Arrays.Duplicate();
-        var fittedVertices=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-        var fittedNormals=arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
+        var fittedVertices=source.Products is {} products?(Vector3[])products.Vertices.Clone():arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var fittedNormals=source.Products is {} normals?(Vector3[])normals.Normals.Clone():arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
         for(int i=0;i<neighbors.Length;i++)
             if(neighbors[i] is {} ground)
                 MatchFlightEdges(fittedVertices,fittedNormals,source,ground,i/span,i%span,span);

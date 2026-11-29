@@ -231,10 +231,6 @@ public partial class ChunkTerrain
         ringStreamingFrames++;
         if(milliseconds>4)ringOverBudgetFrames++;
     }
-    private static D RingUploadPayload(TerrainRingMeshGeometry.Data data,A arrays,bool groundOnly=false)
-    {
-        return new D{["arrays"]=arrays,["collision_data"]=data.Collision,["edge_profiles"]=new D(),["extension_data"]=data.ExtensionData,["extension_rows"]=data.ExtensionRows,["extension_mask"]=data.ExtensionMask,["badlands_palette_slot"]=data.BadlandsSlot,["alien_flow"]=data.AlienFlow,["alien_flow_rows"]=data.AlienFlowRows,["features"]=data.Features,["structures"]=groundOnly?new A():data.Structures,["structure_flow"]=data.StructureFlow,["swamp_water"]=groundOnly?new A():data.LocalWater};
-    }
     private void UploadRings()
     {
         if(ringStream is null||ringBudget is null)return;if(ringUploading is null){if(!ringStream.TryPrepare(out ringUploadGeneration,out ringUploading)||ringUploading is null)return;ringNext=new D();ringUploadIndex=0;ringPublicationStarted=Time.GetTicksMsec();}
@@ -246,8 +242,7 @@ public partial class ChunkTerrain
             {
                 var prior=Obj<MeshInstance3D>(value);if(prior.GetMeta("ring_source_revision",-1L).AsInt64()==ringSourceRevision&&prior.GetMeta("ring_geometry_fingerprint","").AsString()==data.GeometryFingerprint){ringNext[key]=prior;continue;}
             }
-            var result=RingUploadPayload(data,data.GpuPage is null?data.Arrays:new A());
-            var mesh=Upload(result,key,out _,data);if(data.GpuPage is not null)ringGpuGrids.AttachPayload(mesh,data);mesh.SetMeta("terrain_canonical_surface",true);var owned=new A();foreach(var region in data.Patch.OwnedRegions())owned.Add(region);mesh.SetMeta("terrain_owned_regions",owned);_stage_chunk(key,data.Topology.Axis.Length-1,mesh);var node=Obj<MeshInstance3D>(_staged[key]);node.SetMeta("ring_source_revision",ringSourceRevision);node.SetMeta("ring_geometry_fingerprint",data.GeometryFingerprint);ringNext[key]=node;uploaded++;
+            var mesh=UploadRing(data,data.GpuPage is null?data.Arrays:new A());if(data.GpuPage is not null)ringGpuGrids.AttachPayload(mesh,data);mesh.SetMeta("terrain_canonical_surface",true);var owned=new A();foreach(var region in data.Patch.OwnedRegions())owned.Add(region);mesh.SetMeta("terrain_owned_regions",owned);_stage_chunk(key,data.Topology.Axis.Length-1,mesh);var node=Obj<MeshInstance3D>(_staged[key]);node.SetMeta("ring_source_revision",ringSourceRevision);node.SetMeta("ring_geometry_fingerprint",data.GeometryFingerprint);ringNext[key]=node;uploaded++;
             if(uploaded>=chunks_created_per_frame||(Time.GetTicksUsec()-begin)/1000.0>=ringBudget.UploadMilliseconds)break;
         }
     }

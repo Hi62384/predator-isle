@@ -91,6 +91,11 @@ internal static class CaveGpuMaterialSceneChecks
             {
                 // Compile/draw one full spatial program at a time. Readback
                 // arrays survive after its viewport and material are released.
+                // Mobile's AO attenuation and the intentionally compensating
+                // cave fill light can cancel under strong ambient lighting.
+                // In a dim cave the fill itself must visibly distinguish the
+                // positive and zero-depth controls, not merely compile.
+                environment.AmbientLightEnergy = hive ? .10f : 1f;
                 var a = await Draw(reference, mesh, atlas, texture, hive, label);
                 if (reference != packed)
                 {
@@ -110,7 +115,7 @@ internal static class CaveGpuMaterialSceneChecks
                 for (int i = 0; i < b.Length; i += 4)
                     if (b[i] > 8 || b[i + 1] > 8 || b[i + 2] > 8) distinct.Add((uint)(b[i] | b[i + 1] << 8 | b[i + 2] << 16));
                 require(visible > output * 4 && distinct.Count > 8, "Complete cave shader did not draw varying visible material: " + label);
-                require(changed > output, "Cave shader negative control did not detect the entrance material: " + label);
+                require(changed > output, "Cave shader negative control did not detect the entrance material: " + label + " (changed="+changed+", visible="+visible+")");
                 require(difference <= 1, "Packed cave varying interpolation changed full spatial output by " + difference + ": " + label);
                 maximum = Math.Max(maximum, difference); pixels += output * output;
                 records.Add(new D { ["entrance"] = label, ["maximum_byte_difference"] = difference,
@@ -157,9 +162,10 @@ internal static class CaveGpuMaterialSceneChecks
                     Size = span * 1.25f, Near = .01f, Far = 80, Position = new Vector3(span * .5f, 20, span * .5f),
                     RotationDegrees = new Vector3(-90, 0, 0), Current = true });
                 viewport.AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-65, -30, 0),
-                    LightEnergy = 1, ShadowEnabled = false });
+                    LightEnergy = hive ? .15f : 1f, ShadowEnabled = false });
                 viewport.RenderTargetUpdateMode = SubViewport.UpdateMode.Always;
                 for (int frame = 0; frame < 6; frame++) await host.ToSignal(host.GetTree(), SceneTree.SignalName.ProcessFrame);
+                await host.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
                 using var rendered = viewport.GetTexture().GetImage();
                 require(rendered is not null && !rendered.IsEmpty(), "Complete cave shader produced no readback: " + label);
                 if (rendered!.GetFormat() != Image.Format.Rgba8) rendered.Convert(Image.Format.Rgba8);

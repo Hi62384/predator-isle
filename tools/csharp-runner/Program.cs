@@ -104,6 +104,10 @@ foreach (string mode in modes)
     if(mode is "startup-grid" or "startup-vulkan-grid"){start.ArgumentList.Add("--");start.ArgumentList.Add("terrain-render=grid");}
     if(mode=="startup-path"){start.ArgumentList.Add("--");start.ArgumentList.Add("terrain-path-check");}
     if(mode=="startup-shared"){start.ArgumentList.Add("--");start.ArgumentList.Add("terrain-render=cpu");start.ArgumentList.Add("terrain-shared-samples=on");}
+    // The full material comparison compiles two large production spatial
+    // programs on software Vulkan. Bound only this semantic fixture separately;
+    // neither a gameplay performance threshold nor any memory gate is relaxed.
+    int deadlineSeconds=mode=="gpu-materials" && Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_RENDER_METHOD") is "forward_plus" or "mobile" ? 300 : 180;
     DateTime started = DateTime.UtcNow; long peak = 0; string failure = "";
     using var process = Process.Start(start) ?? throw new IOException("Could not start owned Godot check.");
     Task<string> stdout = process.StandardOutput.ReadToEndAsync(), stderr = process.StandardError.ReadToEndAsync();
@@ -113,9 +117,9 @@ foreach (string mode in modes)
         {
             if(!TrySampleRunningMemory(process,out long usedBytes))break;
             peak=Math.Max(peak,usedBytes);
-            if((DateTime.UtcNow-started).TotalSeconds>180||usedBytes>memoryLimitMiB*1024L*1024)
+            if((DateTime.UtcNow-started).TotalSeconds>deadlineSeconds||usedBytes>memoryLimitMiB*1024L*1024)
             {
-                failure=$"Owned check exceeded its 180-second/{memoryLimitMiB}MiB bound.";
+                failure=$"Owned check exceeded its {deadlineSeconds}-second/{memoryLimitMiB}MiB bound.";
                 StopOwnedProcess(process);
                 break;
             }
@@ -148,12 +152,12 @@ foreach (string mode in modes)
     string capture=Path.Combine(project,"data","startup_verified_render.png");if(mode.StartsWith("startup",StringComparison.Ordinal)&&File.Exists(capture)&&File.GetLastWriteTimeUtc(capture)>=started.AddSeconds(-2))File.Copy(capture,prefix+".png",true);
     bool ok = failure.Length == 0;
     records.Add(new { mode, passed = ok, started_utc = started, completed_utc = DateTime.UtcNow, exit_code = process.ExitCode,
-        sampled_peak_private_bytes = peak > 0 ? (long?)peak : null, environment_messages = environmentMessages, log_prefix = prefix, failure });
+        deadline_seconds=deadlineSeconds, sampled_peak_private_bytes = peak > 0 ? (long?)peak : null, environment_messages = environmentMessages, log_prefix = prefix, failure });
     Console.WriteLine($"{mode}: {(ok ? "PASS" : "FAIL")}; sampled private peak {(peak > 0 ? (peak / 1048576.0).ToString("F1") + " MiB" : "unsampled")}");
     foreach (string line in output.Split('\n').Where(line => line.Contains("checks passed") || line.Contains("startup check passed") || line.Contains("Actual volcanic cave cell"))) Console.WriteLine(line.Trim());
     if (!ok) { Console.Error.WriteLine(failure); passed = false; }
 }
-var receipt = new { passed, memory_limit_mib = memoryLimitMiB, deadline_seconds_per_mode = 180, sample_period_ms = 500, records,
+var receipt = new { passed, memory_limit_mib = memoryLimitMiB, deadline_seconds_per_mode = 180, software_vulkan_material_deadline_seconds=300, sample_period_ms = 500, records,
     scope = "Only processes started by this runner are managed. Private memory is sampled, not an absolute peak. Existing project sessions are untouched. Certificate-store failures from the restricted execution environment are retained as environment messages; other runtime errors fail the run. No isolated or full-world performance claim." };
 string receiptJson = JsonSerializer.Serialize(receipt, new JsonSerializerOptions { WriteIndented = true });
 await File.WriteAllTextAsync(Path.Combine(logDirectory, "receipt.json"), receiptJson);

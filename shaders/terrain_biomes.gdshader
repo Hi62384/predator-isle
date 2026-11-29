@@ -86,10 +86,11 @@ uniform sampler2D flight_coverage : filter_nearest, repeat_disable;
 uniform float flight_cell_size=0.0;
 uniform float chunk_size_metres=256.0;
 // Sixteen custom interpolators leave one location for composed cave controls
-// under the tested 32-location Vulkan limit (Godot reserves fifteen). Reuse COLOR/UV2
+// under the tested 32-location Vulkan limit (Godot reserves fifteen). The
+// shader compiler also counts fragment-only varyings, so view distance is a
+// fragment-local value passed explicitly to material functions. Reuse COLOR/UV2
 // only after decoding their vertex inputs. Coordinates retain full precision.
 varying vec3 world_position;
-varying float view_distance;
 varying vec4 terrain_geology_values;
 #define geology_control terrain_geology_values.xyz
 varying vec4 terrain_jungle_control_values;
@@ -429,7 +430,9 @@ vec3 ambient_gradient(int id,float metres,vec3 dx,vec3 dy,vec3 n,vec3 projection
  }
  return g-n*dot(g,n);
 }
-void ambient_band(bool macro_band,vec3 dx,vec3 dy,vec3 n,vec3 projection,out vec3 g,out float coverage,out vec3 selected) {
+void ambient_band_at_distance(bool macro_band,vec3 dx,vec3 dy,vec3 n,vec4 projection_distance,out vec3 g,out float coverage,out vec3 selected) {
+ vec3 projection=projection_distance.xyz;
+ float view_distance=projection_distance.w;
  g=vec3(0.0);coverage=0.0;selected=vec3(0.0);
  int limit=macro_band ? max_active_macro_layers : max_active_medium_layers;
  float fade=macro_band ? 1.0-smoothstep(distance_fade_start,max(distance_fade_end,distance_fade_start+1.0),view_distance) : 1.0-smoothstep(medium_fade_start,max(medium_fade_end,medium_fade_start+1.0),view_distance);
@@ -492,7 +495,7 @@ void ambient_band(bool macro_band,vec3 dx,vec3 dy,vec3 n,vec3 projection,out vec
 #include "res://shaders/badlands_material.gdshaderinc"
 #include "res://shaders/biome_extensions.gdshaderinc"
 void fragment() {
- view_distance=length(VERTEX);
+ float view_distance=length(VERTEX);
  if(flight_cell_size>0.0){
   vec2 cell=floor(world_position.xz/flight_cell_size);
   vec4 cover=texelFetch(flight_coverage,ivec2(mod(cell,8.0)),0);
@@ -521,17 +524,17 @@ void fragment() {
  if(debug_view==7 || debug_view==18 || diagnostic_surface==2) fine=0.0;
 
 vec3 cache_badlands_color=vec3(0),cache_badlands_gradient=vec3(0),cache_badlands_materials=vec3(0),cache_badlands_extra=vec3(0);float cache_badlands_rough=1.0;
-if(.001<badlands_control.x && coast_control.x<=.999 && dot(extension_weights_a,vec4(1))+dot(extension_weights_b,vec4(1))<=.999){shade_badlands(n,forest_dx,forest_dy,projection,fine,cache_badlands_color,cache_badlands_rough,cache_badlands_gradient,cache_badlands_materials,cache_badlands_extra,forest_origin,swamp_water_level);}
+if(.001<badlands_control.x && coast_control.x<=.999 && dot(extension_weights_a,vec4(1))+dot(extension_weights_b,vec4(1))<=.999){shade_badlands(view_distance,n,forest_dx,forest_dy,projection,fine,cache_badlands_color,cache_badlands_rough,cache_badlands_gradient,cache_badlands_materials,cache_badlands_extra,forest_origin,swamp_water_level);}
 vec3 cache_tropical_color=vec3(0),cache_tropical_gradient=vec3(0),cache_tropical_materials=vec3(0),cache_tropical_extra=vec3(0);float cache_tropical_rough=1.0;
-if(.001<tropical_control.x && coast_control.x<=.999 && dot(extension_weights_a,vec4(1))+dot(extension_weights_b,vec4(1))<=.999 && badlands_control.x<=.999){shade_tropical(n,forest_dx,forest_dy,projection,fine,cache_tropical_color,cache_tropical_rough,cache_tropical_gradient,cache_tropical_materials,cache_tropical_extra,forest_origin,swamp_water_level);}
+if(.001<tropical_control.x && coast_control.x<=.999 && dot(extension_weights_a,vec4(1))+dot(extension_weights_b,vec4(1))<=.999 && badlands_control.x<=.999){shade_tropical(view_distance,n,forest_dx,forest_dy,projection,fine,cache_tropical_color,cache_tropical_rough,cache_tropical_gradient,cache_tropical_materials,cache_tropical_extra,forest_origin,swamp_water_level);}
 vec3 cache_mountain_color=vec3(0),cache_mountain_gradient=vec3(0),cache_mountain_materials=vec3(0),cache_mountain_extra=vec3(0);float cache_mountain_rough=1.0;
-if(.001<mountain_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec4(1))+dot(extension_weights_b,vec4(1))<=.999 && badlands_control.x<=.999 && tropical_control.x<=.999){shade_mountain(n,forest_dx,forest_dy,projection,fine,cache_mountain_color,cache_mountain_rough,cache_mountain_gradient,cache_mountain_materials,cache_mountain_extra,forest_origin,swamp_water_level);}
+if(.001<mountain_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec4(1))+dot(extension_weights_b,vec4(1))<=.999 && badlands_control.x<=.999 && tropical_control.x<=.999){shade_mountain(view_distance,n,forest_dx,forest_dy,projection,fine,cache_mountain_color,cache_mountain_rough,cache_mountain_gradient,cache_mountain_materials,cache_mountain_extra,forest_origin,swamp_water_level);}
 vec3 cache_swamp_color=vec3(0),cache_swamp_gradient=vec3(0),cache_swamp_materials=vec3(0),cache_swamp_extra=vec3(0);float cache_swamp_rough=1.0;
-if(.001<swamp_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec4(1))+dot(extension_weights_b,vec4(1))<=.999 && badlands_control.x<=.999 && tropical_control.x<=.999 && mountain_control.z<=.999){shade_swamp(n,forest_dx,forest_dy,projection,fine,cache_swamp_color,cache_swamp_rough,cache_swamp_gradient,cache_swamp_materials,cache_swamp_extra,forest_origin,swamp_water_level);}
+if(.001<swamp_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec4(1))+dot(extension_weights_b,vec4(1))<=.999 && badlands_control.x<=.999 && tropical_control.x<=.999 && mountain_control.z<=.999){shade_swamp(view_distance,n,forest_dx,forest_dy,projection,fine,cache_swamp_color,cache_swamp_rough,cache_swamp_gradient,cache_swamp_materials,cache_swamp_extra,forest_origin,swamp_water_level);}
 vec3 cache_savanna_color=vec3(0),cache_savanna_gradient=vec3(0),cache_savanna_materials=vec3(0),cache_savanna_extra=vec3(0);float cache_savanna_rough=1.0;
-if(.001<savanna_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec4(1))+dot(extension_weights_b,vec4(1))<=.999 && badlands_control.x<=.999 && tropical_control.x<=.999 && mountain_control.z<=.999 && swamp_control.z<=.999){shade_savanna(n,forest_dx,forest_dy,projection,fine,cache_savanna_color,cache_savanna_rough,cache_savanna_gradient,cache_savanna_materials,cache_savanna_extra,forest_origin);}
+if(.001<savanna_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec4(1))+dot(extension_weights_b,vec4(1))<=.999 && badlands_control.x<=.999 && tropical_control.x<=.999 && mountain_control.z<=.999 && swamp_control.z<=.999){shade_savanna(view_distance,n,forest_dx,forest_dy,projection,fine,cache_savanna_color,cache_savanna_rough,cache_savanna_gradient,cache_savanna_materials,cache_savanna_extra,forest_origin);}
 vec3 cache_forest_color=vec3(0),cache_forest_gradient=vec3(0),cache_forest_materials=vec3(0),cache_forest_extra=vec3(0);float cache_forest_rough=1.0;
-if(.001<forest_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec4(1))+dot(extension_weights_b,vec4(1))<=.999 && badlands_control.x<=.999 && tropical_control.x<=.999 && mountain_control.z<=.999 && swamp_control.z<=.999 && savanna_control.z<=.999){shade_forest(n,forest_dx,forest_dy,projection,fine,cache_forest_color,cache_forest_rough,cache_forest_gradient,cache_forest_materials,cache_forest_extra,forest_origin);}
+if(.001<forest_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec4(1))+dot(extension_weights_b,vec4(1))<=.999 && badlands_control.x<=.999 && tropical_control.x<=.999 && mountain_control.z<=.999 && swamp_control.z<=.999 && savanna_control.z<=.999){shade_forest(view_distance,n,forest_dx,forest_dy,projection,fine,cache_forest_color,cache_forest_rough,cache_forest_gradient,cache_forest_materials,cache_forest_extra,forest_origin);}
 vec3 cache_jungle_color=vec3(0),cache_jungle_gradient=vec3(0),cache_jungle_materials=vec3(0),cache_jungle_extra=vec3(0);float cache_jungle_rough=1.0;
 if(.001<jungle_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec4(1))+dot(extension_weights_b,vec4(1))<=.999 && badlands_control.x<=.999 && tropical_control.x<=.999 && mountain_control.z<=.999 && swamp_control.z<=.999 && savanna_control.z<=.999 && forest_control.z<=.999){shade_jungle(n,position_dx,position_dy,projection,fine,cache_jungle_color,cache_jungle_rough,cache_jungle_gradient,cache_jungle_materials);}
  if(coast_control.x>.999){ALBEDO=vec3(0);NORMAL=normalize((VIEW_MATRIX*vec4(n,0)).xyz);}
@@ -849,8 +852,8 @@ if(.001<jungle_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec
   float macro_coverage=0.0,medium_coverage=0.0;
   bool use_detail=enable_ambient_cliff_normals && cliff_normal_debug!=1 && debug_view!=27 && debug_view!=7 && diagnostic_surface!=2;
   if(use_detail) {
-   if(cliff_normal_debug!=3) ambient_band(true,position_dx,position_dy,n,projection,macro_g,macro_coverage,macro_ids);
-   if(cliff_normal_debug!=2 && (terrain_shader_quality>0 || cliff_normal_debug==3)) ambient_band(false,position_dx,position_dy,n,projection,medium_g,medium_coverage,medium_ids);
+   if(cliff_normal_debug!=3) ambient_band_at_distance(true,position_dx,position_dy,n,vec4(projection,view_distance),macro_g,macro_coverage,macro_ids);
+   if(cliff_normal_debug!=2 && (terrain_shader_quality>0 || cliff_normal_debug==3)) ambient_band_at_distance(false,position_dx,position_dy,n,vec4(projection,view_distance),medium_g,medium_coverage,medium_ids);
   }
   if(cliff_normal_debug==2 || cliff_normal_debug==3) gradient*=1.0-cliff;
   // Surface-gradient addition preserves a neutral overlay and avoids RGB-normal blending.
@@ -951,7 +954,7 @@ if(.001<jungle_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec
   vec3 ec=vec3(0),eg=vec3(0),ee=vec3(0);float er=0.0,total=0.0;
   for(int i=0;i<8;i++){
    float weight=i<4?extension_weights_a[i]:extension_weights_b[i-4];if(weight<.001)continue;
-   vec3 c,g,e;float r;shade_extension(i,extension_control(i),n,forest_dx,forest_dy,projection,fine,c,r,g,e,forest_origin);
+   vec3 c,g,e;float r;shade_extension(view_distance,i,extension_control(i),n,forest_dx,forest_dy,projection,fine,c,r,g,e,forest_origin);
    ec+=c*weight;eg+=g*weight;ee+=e*weight;er+=r*weight;total+=weight;
   }
   if(total>.001){
@@ -965,8 +968,8 @@ if(.001<jungle_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec
  }
  if(coast_control.x>.001){
   vec3 cc=vec3(0),cg=vec3(0),cm=vec3(0);float cr=1.0;
-  if(beach_control.x<.999)shade_coast(n,forest_dx,forest_dy,projection,fine,cc,cr,cg,cm,forest_origin,terrain_coast_values);
-  if(beach_control.x>.001){vec3 sc,sg,sm;float sr;shade_beach(n,forest_dx,forest_dy,projection,fine,sc,sr,sg,sm,forest_origin);cc=mix(cc,sc,beach_control.x);cr=mix(cr,sr,beach_control.x);cg=mix(cg,sg,beach_control.x);cm=mix(cm,sm,beach_control.x);}
+  if(beach_control.x<.999)shade_coast(view_distance,n,forest_dx,forest_dy,projection,fine,cc,cr,cg,cm,forest_origin,terrain_coast_values);
+  if(beach_control.x>.001){vec3 sc,sg,sm;float sr;shade_beach(view_distance,n,forest_dx,forest_dy,projection,fine,sc,sr,sg,sm,forest_origin);cc=mix(cc,sc,beach_control.x);cr=mix(cr,sr,beach_control.x);cg=mix(cg,sg,beach_control.x);cm=mix(cm,sm,beach_control.x);}
   vec3 previous=normalize((INV_VIEW_MATRIX*vec4(NORMAL,0)).xyz);
   vec3 mapped=normalize(n+cg);float amount=coast_control.x;
   ALBEDO=mix(ALBEDO,cc,amount);ROUGHNESS=mix(ROUGHNESS,cr,amount);SPECULAR=mix(SPECULAR,.22,amount);

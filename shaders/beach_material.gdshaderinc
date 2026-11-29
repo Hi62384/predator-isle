@@ -69,7 +69,7 @@ void beach_sample(int id,float metres,float angle,vec3 dx,vec3 dy,vec3 projectio
  }
  if(projection.z>.002){vec4 a;vec3 t;beach_plane(id,vec2(p.x,p.y*sign(n.z)),vec2(wp.x,wp.y*sign(n.z)),vec2(dx.x,dx.y*sign(n.z)),vec2(dy.x,dy.y*sign(n.z)),fine,a,t);s+=a*projection.z;g+=vec3(t.x,t.y*sign(n.z),0)*projection.z;}
 }
-void shade_beach(vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 mixture,vec3 material_origin){
+void shade_beach(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 mixture,vec3 material_origin){
  float wet=beach_wet(),region=beach_control.y*15.0,angle=beach_angle();
  float coarse=(1.0-smoothstep(.5,1.5,abs(region-14.0))+.4*(1.0-smoothstep(.5,1.5,abs(region-1.0))))*beach_coarse;
  int dry=coarse>.2?2:0;float ripple=beach_ripples*(1.0-wet)*(1.0-smoothstep(.12,.3,1.0-n.y));

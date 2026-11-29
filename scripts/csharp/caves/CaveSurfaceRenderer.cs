@@ -17,27 +17,41 @@ public partial class CaveSurfaceRenderer : RefCounted
     private static Shader? _grassAndCoastShader;
     private static Variant Get(D d, string key, Variant fallback = default) => d.ContainsKey(key) ? d[key] : fallback;
     private static string Hash(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value))).ToLowerInvariant();
-    public bool touches(MeshInstance3D node, D columns)
+    internal static Rect2[] ColumnBounds(D columns)
     {
-        if (!GodotObject.IsInstanceValid(node) || node.Mesh == null) return false;
+        var result = new Rect2[columns.Count];
+        int index = 0;
+        foreach (var key in columns.Keys)
+            result[index++] = new Rect2((Vector2)key.AsVector2I()*64, Vector2.One*64);
+        return result;
+    }
+
+    public bool touches(MeshInstance3D node, D columns) => Touches(node, ColumnBounds(columns));
+
+    internal bool Touches(MeshInstance3D node, ReadOnlySpan<Rect2> columns)
+    {
+        if (columns.IsEmpty || !GodotObject.IsInstanceValid(node) || node.Mesh == null) return false;
+        var position = node.GlobalPosition;
+        var offset = new Vector2(position.X, position.Z);
         if(node.HasMeta("terrain_owned_regions"))
         {
             foreach(var value in node.GetMeta("terrain_owned_regions").AsGodotArray())
             {
-                var owned=value.AsRect2();owned.Position+=new Vector2(node.GlobalPosition.X,node.GlobalPosition.Z);
-                foreach(var key in columns.Keys)if(owned.Intersects(new Rect2((Vector2)key.AsVector2I()*64,Vector2.One*64)))return true;
+                var owned=value.AsRect2();owned.Position+=offset;
+                foreach(var column in columns)if(owned.Intersects(column))return true;
             }
             return false;
         }
-        var aabb = node.GetAabb(); var bounds = new Rect2(new Vector2(node.GlobalPosition.X + aabb.Position.X, node.GlobalPosition.Z + aabb.Position.Z), new Vector2(aabb.Size.X, aabb.Size.Z));
-        foreach (var key in columns.Keys) if (bounds.Intersects(new Rect2((Vector2)key.AsVector2I() * 64, Vector2.One * 64))) return true; return false;
+        var aabb = node.GetAabb(); var bounds = new Rect2(offset + new Vector2(aabb.Position.X, aabb.Position.Z), new Vector2(aabb.Size.X, aabb.Size.Z));
+        foreach (var column in columns) if (bounds.Intersects(column)) return true; return false;
     }
     public bool matches(D snapshot, A nodes, D columns)
     {
         var seen = new HashSet<string>(); var sources = snapshot["sources"].AsGodotDictionary();
+        var bounds = ColumnBounds(columns);
         foreach (var value in nodes)
         {
-            var node = value.As<MeshInstance3D>(); if (!touches(node, columns)) continue;
+            var node = value.As<MeshInstance3D>(); if (!Touches(node, bounds)) continue;
             string id = node.GetMeta("tile", Vector3I.Zero).AsVector3I().ToString(); if (!sources.ContainsKey(id)) return false;
             var source = sources[id].AsGodotDictionary();
             if (source["node"].AsGodotObject() != node || source["mesh"].As<Mesh>() != node.Mesh || source["origin"].AsVector3() != node.GlobalPosition || !node.GlobalBasis.IsEqualApprox(Basis.Identity)) return false;
@@ -49,9 +63,10 @@ public partial class CaveSurfaceRenderer : RefCounted
     {
         var records = new A(); var sources = new D();
         var candidates=new List<MeshInstance3D>();var coverage=new List<Rect2>();
+        var columnBounds = ColumnBounds(columns);
         foreach(var value in nodes)
         {
-            var node=value.As<MeshInstance3D>();if(!touches(node,columns))continue;
+            var node=value.As<MeshInstance3D>();if(!Touches(node,columnBounds))continue;
             if(!node.GlobalBasis.IsEqualApprox(Basis.Identity))return Reject("Unsupported rotated/scaled terrain parent");
             var mesh=node.Mesh;
             var span=mesh.HasMeta("terrain_render_bounds")?mesh.GetMeta("terrain_render_bounds").AsAabb().Size.X:mesh.GetAabb().Size.X;

@@ -26,15 +26,13 @@ internal static class TerrainGpuMaterialSceneChecks
         string source=FileAccess.GetFileAsString("res://shaders/terrain_biomes.gdshader");
         require(source.Length>0,"The production terrain spatial shader is missing");
         bool legacyInterpolation=RenderingServer.GetCurrentRenderingMethod()=="gl_compatibility";
-        // view_distance is assigned in fragment(), not transported from vertex().
-        // It therefore does not consume the vertex-to-fragment varying budget.
-        const string fragmentVarying="varying float view_distance;";
+        // Godot's parser counts every declared varying, including values
+        // assigned only in fragment(). Keep one location for cave composition.
         int fragmentStart=source.IndexOf("void fragment()",StringComparison.Ordinal);
-        require(fragmentStart>=0&&source.Contains(fragmentVarying,StringComparison.Ordinal)
-            &&!source[..fragmentStart].Contains("view_distance=",StringComparison.Ordinal)
-            &&source[fragmentStart..].Contains("view_distance=length(VERTEX);",StringComparison.Ordinal),
-            "Unexpected view-distance interpolation ownership");
-        require(System.Text.RegularExpressions.Regex.Matches(source.Replace(fragmentVarying,"",StringComparison.Ordinal),@"(?m)^varying ").Count==16,
+        require(fragmentStart>=0&&!source.Contains("varying float view_distance;",StringComparison.Ordinal)
+            &&source[fragmentStart..].Contains("float view_distance=length(VERTEX);",StringComparison.Ordinal),
+            "View distance must remain an exact fragment-local value");
+        require(System.Text.RegularExpressions.Regex.Matches(source,@"(?m)^varying ").Count==16,
             "The production surface interface must leave one varying location for cave controls");
         var topology=new TerrainRingTopology().Get(1,false,TerrainRingLayout.Mask.None);
         var grids=new TerrainGpuGrids();var template=grids.Template(topology);
@@ -122,8 +120,13 @@ internal static class TerrainGpuMaterialSceneChecks
                             foreach(int debug in new[]{3,4,8})
                             {
                                 material.SetShaderParameter("debug_view",debug);
-                                for(int frame=0;frame<5;frame++)
+                                // Warm the first full pipeline, then wait for
+                                // a completed render instead of five identical
+                                // software-rasterized frames per sample.
+                                int frames=owner==0&&scenario==0&&debug==3?5:2;
+                                for(int frame=0;frame<frames;frame++)
                                     await host.ToSignal(host.GetTree(),SceneTree.SignalName.ProcessFrame);
+                                await host.ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
                                 using var image=viewport.GetTexture().GetImage();
                                 require(image is not null&&!image.IsEmpty(),"Production material shader returned no image for "+Owners[owner]);
                                 if(image!.GetFormat()!=Image.Format.Rgba8)image.Convert(Image.Format.Rgba8);
@@ -229,7 +232,7 @@ internal static class TerrainGpuMaterialSceneChecks
     // only the old normal varying, exactly filling the remaining 17 locations.
     internal static string OriginalVaryings(string source)
     {
-        source=source.Replace("varying float view_distance;","varying vec3 world_normal;\nvarying float view_distance;",StringComparison.Ordinal);
+        source=source.Replace("varying vec3 world_position;","varying vec3 world_position;\nvarying vec3 world_normal;",StringComparison.Ordinal);
         source=source.Replace("varying vec4 terrain_forest_local_values;\n#define forest_local_position terrain_forest_local_values.xyz",
             "varying vec3 forest_local_position;\nvarying flat vec3 forest_origin;",StringComparison.Ordinal);
         foreach(string name in new[]{"swamp_control","swamp_hydro"})
@@ -280,7 +283,7 @@ internal static class TerrainGpuMaterialSceneChecks
 
     private static string OriginalNormal(string source)
     {
-        source=source.Replace("varying float view_distance;","varying vec3 world_normal;\nvarying float view_distance;",StringComparison.Ordinal);
+        source=source.Replace("varying vec3 world_position;","varying vec3 world_position;\nvarying vec3 world_normal;",StringComparison.Ordinal);
         source=source.Replace(" world_position=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;",
             " world_position=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;\n world_normal=normalize(MODEL_NORMAL_MATRIX*NORMAL);",StringComparison.Ordinal);
         return source.Replace(" vec3 n=normalize((INV_VIEW_MATRIX*vec4(NORMAL,0.0)).xyz);\n if(!FRONT_FACING)n=-n; // Undo the engine's two-sided normal flip, matching the original world-space varying.",

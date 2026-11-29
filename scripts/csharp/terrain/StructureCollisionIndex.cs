@@ -68,15 +68,25 @@ public partial class StructureCollisionIndex : RefCounted
     public long numeric_bytes(D metadata) => metadata.Count == 0 ? 0 : metadata["bounds"].AsVector3Array().LongLength * 12
         + (metadata["references"].AsInt64() + metadata["overflow"].AsInt32Array().Length + metadata["extrema"].AsInt32Array().Length) * 4;
 
+    internal readonly record struct Selection(int[] Ranges,bool Fallback);
+
     public D select(Vector3[] faces, D metadata, Vector3 point)
     {
-        D Fallback() => new() { ["faces"] = faces, ["ranges"] = new[] { 0, faces.Length }, ["fallback"] = true };
-        if (!metadata.TryGetValue("version", out var version) || version.AsInt32() != 1 || !metadata.TryGetValue("faces_count", out var fc) || fc.AsInt32() != faces.Length
+        var selection=SelectRanges(faces.Length,metadata,point);
+        return new D { ["faces"] = CopySelected(faces,selection.Ranges), ["ranges"] = selection.Ranges, ["fallback"] = selection.Fallback };
+    }
+
+    // Resolve ordered ranges before materializing any triangle data. A
+    // stationary or adjacent interest cell often has the same selection.
+    internal Selection SelectRanges(int faceCount,D metadata,Vector3 point)
+    {
+        Selection Fallback() => new(new[]{0,faceCount},true);
+        if (!metadata.TryGetValue("version", out var version) || version.AsInt32() != 1 || !metadata.TryGetValue("faces_count", out var fc) || fc.AsInt32() != faceCount
             || !point.IsFinite() || Math.Max(Math.Abs(point.X), Math.Max(Math.Abs(point.Y), Math.Abs(point.Z))) > MaxCell * CellMetres) return Fallback();
         if (!Typed(metadata, "bounds", Variant.Type.PackedVector3Array) || !Typed(metadata, "bins", Variant.Type.Dictionary)
             || !Typed(metadata, "overflow", Variant.Type.PackedInt32Array) || !Typed(metadata, "extrema", Variant.Type.PackedInt32Array)) return Fallback();
         var bounds = metadata["bounds"].AsVector3Array(); var extrema = metadata["extrema"].AsInt32Array();
-        int count = (int)Math.Ceiling((double)faces.Length / BlockVertices);
+        int count = (int)Math.Ceiling((double)faceCount / BlockVertices);
         if (bounds.Length != count * 2 || extrema.Length != 6) return Fallback();
         var origin = (Vector3)Cell(point) * (float)CellMetres;
         var low = origin - Vector3.One * (float)PreloadMetres; var high = origin + Vector3.One * (float)(CellMetres + PreloadMetres);
@@ -106,15 +116,27 @@ public partial class StructureCollisionIndex : RefCounted
         chosen.Sort(); var ranges = new List<int>();
         foreach (int block in chosen)
         {
-            int begin = block * BlockVertices, end = Math.Min(begin + BlockVertices, faces.Length);
+            int begin = block * BlockVertices, end = Math.Min(begin + BlockVertices, faceCount);
             if (ranges.Count > 0 && ranges[^1] == begin) ranges[^1] = end;
             else { ranges.Add(begin); ranges.Add(end); }
         }
-        if (chosen.Count == count) return new D { ["faces"] = faces, ["ranges"] = ranges.ToArray(), ["fallback"] = false };
-        var selected = new List<Vector3>();
-        for (int i = 0; i < ranges.Count; i += 2)
-            for (int j = ranges[i]; j < ranges[i + 1]; j++) selected.Add(faces[j]);
-        return new D { ["faces"] = selected.ToArray(), ["ranges"] = ranges.ToArray(), ["fallback"] = false };
+        return new Selection(ranges.ToArray(),false);
+    }
+
+    internal static Vector3[] CopySelected(Vector3[] faces,int[] ranges)
+    {
+        if(ranges.Length==2&&ranges[0]==0&&ranges[1]==faces.Length)return faces;
+        int count=0;
+        for(int i=0;i<ranges.Length;i+=2)count+=ranges[i+1]-ranges[i];
+        var selected=new Vector3[count];
+        int offset=0;
+        for(int i=0;i<ranges.Length;i+=2)
+        {
+            int length=ranges[i+1]-ranges[i];
+            System.Array.Copy(faces,ranges[i],selected,offset,length);
+            offset+=length;
+        }
+        return selected;
     }
     private static bool Typed(D data, string key, Variant.Type type) => data.TryGetValue(key, out var value) && value.VariantType == type;
 }

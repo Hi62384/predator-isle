@@ -78,7 +78,7 @@ void swamp_sample(int id,float metres,vec3 dx,vec3 dy,vec3 projection,vec3 n,flo
 }
 
 
-void shade_swamp(vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 materials,out vec3 masks,vec3 material_origin,float material_water){
+void shade_swamp(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 materials,out vec3 masks,vec3 material_origin,float material_water){
  float relative=world_position.y-material_water-swamp_flood_stage*swamp_control.z;
  float wet=clamp(max(swamp_control.x,1.0-smoothstep(-.2,swamp_shore_width*2.0,relative))*swamp_wetness,0.0,1.0);
  float submerged=1.0-smoothstep(-.15,.15,relative);

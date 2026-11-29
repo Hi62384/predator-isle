@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 using PredatorIsle.Terrain;
 using A = Godot.Collections.Array;
 using D = Godot.Collections.Dictionary;
@@ -11,6 +12,8 @@ public partial class CaveSurfaceTransaction : RefCounted
     internal CaveSurfaceCut ParentCut { get; init; } = new();
     private readonly TerrainCollision _collision = new();
     private Vector2I maskOrigin;
+    private readonly HashSet<ulong> inheritedParents = new();
+    internal int StateWrites { get; private set; }
     public A records { get; set; } = new();
     public A patches { get; set; } = new();
     public D columns { get; set; } = new();
@@ -31,7 +34,7 @@ public partial class CaveSurfaceTransaction : RefCounted
     public bool prepare(A nodes, A replacements, D requested_columns, Vector2 center, GodotObject? prior, D prepared_ground)
     {
         if (prepared || committed || requested_columns.Count == 0) return false;
-        records.Clear(); patches.Clear(); columns.Clear(); mask_texture = null; previous = null;
+        records.Clear(); patches.Clear(); columns.Clear(); inheritedParents.Clear(); mask_texture = null; previous = null;
         var predecessor=prior as CaveSurfaceTransaction;
         bool reuseMask=predecessor?.mask_texture!=null &&
             predecessor.common_vertex_projection==common_vertex_projection &&
@@ -71,10 +74,11 @@ public partial class CaveSurfaceTransaction : RefCounted
         {
             if(raw.AsGodotObject() is MeshInstance3D candidate)TerrainGpuGrids.EnsureCpuSurface(candidate);
             if (raw.VariantType != Variant.Type.Object || raw.AsGodotObject() is not MeshInstance3D node || !GodotObject.IsInstanceValid(node) || node.Mesh == null || node.Mesh.GetSurfaceCount() == 0 || !node.GlobalBasis.IsEqualApprox(Basis.Identity)) return false;
-            var inherited = prior != null ? prior.Call("baseline", node).AsGodotDictionary() : new D();
+            var inherited = predecessor != null ? predecessor.baseline(node) : prior != null ? prior.Call("baseline", node).AsGodotDictionary() : new D();
             if(reuseMask && inherited.Count>0 && inherited["transform"].AsTransform3D()==node.GlobalTransform)
             {
                 records.Add(inherited);
+                inheritedParents.Add(node.GetInstanceId());
                 continue;
             }
             var originalOverride = inherited.Count == 0 ? node.GetSurfaceOverrideMaterial(0) : inherited["original_override"].As<Material>();
@@ -125,24 +129,73 @@ public partial class CaveSurfaceTransaction : RefCounted
     public void restore_node(D record)
     {
         var node = record["node"].As<MeshInstance3D>(); if (!GodotObject.IsInstanceValid(node) || node.Mesh != record["mesh"].As<Mesh>()) return;
-        node.SetSurfaceOverrideMaterial(0, record["original_override"].As<Material>()); var shapeNode = record["shape_node"].As<CollisionShape3D>();
-        if (GodotObject.IsInstanceValid(shapeNode)) { shapeNode.Shape = record["original_shape"].As<Shape3D>(); shapeNode.Transform = record["original_shape_transform"].AsTransform3D(); }
+        SetParentState(node, record, true);
     }
     public void apply_node(MeshInstance3D node)
     {
         var record = baseline(node); if (record.Count == 0) return;
-        node.SetSurfaceOverrideMaterial(0, record["material"].As<Material>()); var shapeNode = record["shape_node"].As<CollisionShape3D>();
-        if (GodotObject.IsInstanceValid(shapeNode)) { shapeNode.Shape = record["ground_shape"].As<Shape3D>(); if (record["ground_shape"].AsGodotObject() != record["original_shape"].AsGodotObject()) shapeNode.Transform = Transform3D.Identity; }
+        SetParentState(node, record, false);
+    }
+
+    // Avoid redundant RenderingServer/PhysicsServer updates, particularly when
+    // a camera changes terrain rings while the same cave mouth stays open.
+    private void SetParentState(MeshInstance3D node, D record, bool restore)
+    {
+        var material = record[restore ? "original_override" : "material"].As<Material>();
+        if (node.GetSurfaceOverrideMaterial(0) != material)
+        {
+            node.SetSurfaceOverrideMaterial(0, material);
+            StateWrites++;
+        }
+        var shapeNode = record["shape_node"].As<CollisionShape3D>();
+        if (!GodotObject.IsInstanceValid(shapeNode)) return;
+        var shape = record[restore ? "original_shape" : "ground_shape"].As<Shape3D>();
+        if (shapeNode.Shape != shape)
+        {
+            shapeNode.Shape = shape;
+            StateWrites++;
+        }
+        var transform = restore || shape == record["original_shape"].As<Shape3D>() ?
+            record["original_shape_transform"].AsTransform3D() : Transform3D.Identity;
+        if (shapeNode.Transform != transform)
+        {
+            shapeNode.Transform = transform;
+            StateWrites++;
+        }
+    }
+
+    private void SetPatchState(MeshInstance3D node, bool visible, uint layer)
+    {
+        if (node.Visible != visible) { node.Visible = visible; StateWrites++; }
+        var body = node.GetNode<StaticBody3D>("CaveCollision");
+        if (body.CollisionLayer != layer) { body.CollisionLayer = layer; StateWrites++; }
     }
     public bool commit()
     {
         if (!ready_to_commit()) return false;
-        if (previous != null) foreach (var value in previous.Get("records").AsGodotArray()) previous.Call("restore_node", value);
-        foreach (var value in records) apply_node(value.AsGodotDictionary()["node"].As<MeshInstance3D>());
-        foreach (var value in patches) { var node = value.As<MeshInstance3D>(); node.Visible = true; node.GetNode<StaticBody3D>("CaveCollision").CollisionLayer = collision_enabled ? 1u : 0u; }
+        if (previous is CaveSurfaceTransaction native)
+        {
+            foreach (var value in native.records)
+            {
+                var record = value.AsGodotDictionary();
+                var node = record["node"].As<MeshInstance3D>();
+                // A retained record already holds the new transaction's exact
+                // mask, material and clipped collision. Do not restore then cut.
+                if (GodotObject.IsInstanceValid(node) && inheritedParents.Contains(node.GetInstanceId())) continue;
+                native.restore_node(record);
+            }
+        }
+        else if (previous != null)
+            foreach (var value in previous.Get("records").AsGodotArray()) previous.Call("restore_node", value);
+        foreach (var value in records)
+        {
+            var record = value.AsGodotDictionary();
+            SetParentState(record["node"].As<MeshInstance3D>(), record, false);
+        }
+        foreach (var value in patches) SetPatchState(value.As<MeshInstance3D>(), true, collision_enabled ? 1u : 0u);
         if (previous != null)
         {
-            foreach (var value in previous.Get("patches").AsGodotArray()) { var node = value.As<MeshInstance3D>(); if (GodotObject.IsInstanceValid(node) && !patches.Contains(value)) { node.Visible = false; node.GetNode<StaticBody3D>("CaveCollision").CollisionLayer = 0; } }
+            foreach (var value in previous.Get("patches").AsGodotArray()) { var node = value.As<MeshInstance3D>(); if (GodotObject.IsInstanceValid(node) && !patches.Contains(value)) { SetPatchState(node, false, 0); } }
             previous.Set("committed", false);
         }
         previous = null; committed = true; return true;
@@ -150,7 +203,7 @@ public partial class CaveSurfaceTransaction : RefCounted
     public void reset()
     {
         if (committed) foreach (var value in records) restore_node(value.AsGodotDictionary());
-        foreach (var value in patches) { var node = value.As<MeshInstance3D>(); if (GodotObject.IsInstanceValid(node)) { node.Visible = false; node.GetNode<StaticBody3D>("CaveCollision").CollisionLayer = 0; } } committed = false;
+        foreach (var value in patches) { var node = value.As<MeshInstance3D>(); if (GodotObject.IsInstanceValid(node)) { SetPatchState(node, false, 0); } } committed = false;
     }
     public void release_node(MeshInstance3D node) { var record = baseline(node); if (record.Count > 0) restore_node(record); }
     public A materials() { var result = new A(); if (committed) foreach (var value in records) result.Add(value.AsGodotDictionary()["material"]); return result; }
