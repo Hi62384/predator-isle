@@ -2,7 +2,7 @@ name: Godot terrain and cave native validation
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'dev/streaming-final-verification']
     paths:
       - '.github/workflows/terrain-native-validation.yml'
       # Native regression coverage includes every live biome, cave, blob,
