@@ -14,6 +14,7 @@ public partial class BiomeStructureGeometry : RefCounted,IStructureGeometry
     protected readonly List<Color> Colors=new();
     protected readonly List<Vector2> UVs=new();
     internal List<Rect2> RefinementRegions{get;}=new();
+    internal List<TerrainOwnedRange> RootRanges{get;}=new();
     internal int VertexCount=>Vertices.Count;
     List<Vector3> IStructureGeometry.VertexBuffer=>Vertices;
     List<Vector3> IStructureGeometry.NormalBuffer=>Normals;
@@ -182,7 +183,7 @@ public partial class BiomeStructureGeometry : RefCounted,IStructureGeometry
         _conduit_memo=new();_conduit_byte_budget=0;bool memoChecked=false;var settings=builder.Get("settings").AsGodotObject();var alien=settings.Get("alien_infected").AsGodotObject();var crystal=settings.Get("crystal_wastes").AsGodotObject();var insect=settings.Get("insect_colony").AsGodotObject();var extras=builder.Get("_extras").AsGodotArray();
         conduit_grounded_shoulders=alien.Get("hive_grounded_shoulders").AsBool();crystal_grounded_roots=crystal.Get("crystal_grounded_roots").AsBool();crystal_bulk_material=crystal.Get("crystal_bulk_material").AsBool();nest_construction_profiles=insect.Get("nest_construction_profiles").AsBool();long budget=conduit_cache_enabled&&extras[7].AsGodotObject()!=null?Math.Clamp(alien.Get("conduit_cache_mib").AsInt64(),0,16)*1024*1024:0;
         if(builder.HasMeta(CONDUIT_MEMO_KEY)){var previous=builder.GetMeta(CONDUIT_MEMO_KEY).AsGodotDictionary();if(budget==0||Get(previous,"bytes",0).AsInt64()>budget)builder.RemoveMeta(CONDUIT_MEMO_KEY);}
-        var output=new A();output.Resize(3);RefinementRegions.Clear();double size=Number(builder,"chunk_size");origin=new Vector3((float)(coordinate.X*size),0,(float)(coordinate.Y*size));var bounds=new Rect2(new Vector2(origin.X,origin.Z),Vector2.One*(float)size);_support_steps=support_steps.Length>0?(double[])support_steps.Clone():support_grids();_support_heights.Clear();_protected_sites.Clear();bool hiveReady=false,insectReady=false;var insectPortals=new A();
+        var output=new A();output.Resize(3);RefinementRegions.Clear();RootRanges.Clear();double size=Number(builder,"chunk_size");origin=new Vector3((float)(coordinate.X*size),0,(float)(coordinate.Y*size));var bounds=new Rect2(new Vector2(origin.X,origin.Z),Vector2.One*(float)size);_support_steps=support_steps.Length>0?(double[])support_steps.Clone():support_grids();_support_heights.Clear();_protected_sites.Clear();bool hiveReady=false,insectReady=false;var insectPortals=new A();
         if(!lazy_hive_portal_queries&&extras[7].AsGodotObject()!=null&&Valid(portal_provider)){_protected_sites=portal_provider.Call(bounds.Grow((float)(8192*Number(extras[7].AsGodotObject().Get("settings").AsGodotObject(),"feature_scale")+512))).AsGodotArray();hiveReady=true;}
         try
         {
@@ -215,7 +216,7 @@ public partial class BiomeStructureGeometry : RefCounted,IStructureGeometry
                     }
                     if(builder is TerrainMeshBuilder{RingOwns:not null}&&Vertices.Count>firstRootVertex)
                     {
-                        var rootBounds=new Aabb(Vertices[firstRootVertex],Vector3.Zero);for(int vertex=firstRootVertex+1;vertex<Vertices.Count;vertex++)rootBounds=rootBounds.Expand(Vertices[vertex]);var min=new Vector2(rootBounds.Position.X+origin.X,rootBounds.Position.Z+origin.Z);var max=new Vector2(rootBounds.End.X+origin.X,rootBounds.End.Z+origin.Z);min=(min/32).Floor()*32-Vector2.One*32;max=(max/32).Ceil()*32+Vector2.One*32;RefinementRegions.Add(new Rect2(min,max-min));
+                        var rootBounds=new Aabb(Vertices[firstRootVertex],Vector3.Zero);for(int vertex=firstRootVertex+1;vertex<Vertices.Count;vertex++)rootBounds=rootBounds.Expand(Vertices[vertex]);var min=new Vector2(rootBounds.Position.X+origin.X,rootBounds.Position.Z+origin.Z);var max=new Vector2(rootBounds.End.X+origin.X,rootBounds.End.Z+origin.Z);min=(min/32).Floor()*32-Vector2.One*32;max=(max/32).Ceil()*32+Vector2.One*32;var detail=new Rect2(min,max-min);RefinementRegions.Add(detail);RootRanges.Add(new TerrainOwnedRange(family-5,p,firstRootVertex,Vertices.Count-firstRootVertex,detail));
                     }
                 }
                 if(Vertices.Count>0)output[family-5]=arrays();

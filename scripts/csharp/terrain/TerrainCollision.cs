@@ -150,6 +150,13 @@ public partial class TerrainCollision : RefCounted
         }
         return faces.ToArray();
     }
+    internal D remask_ground(A arrays,D prior,D features)
+    {
+        var data=prior.Duplicate();
+        data["ground_faces"]=clipped_indexed_ground(arrays,features.TryGetValue("openings",out var portals)?portals.AsVector4Array():System.Array.Empty<Vector4>());
+        return data;
+    }
+
     public D prepare_irregular(A arrays,bool terrainEnabled,A structures,D features,bool indexStructures)
     {
         var data=prepare(arrays,1,false,structures,features,indexStructures);
