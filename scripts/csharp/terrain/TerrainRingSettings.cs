@@ -12,7 +12,7 @@ public partial class TerrainRingSettings : Resource
     // Keep the proven fragment shader as default until renderer parity passes.
     [Export] public bool gpu_vertex_bake {get;set;}=false;
     [ExportGroup("World-aligned terrain rings")]
-    [Export(PropertyHint.Range,"16,64,16")] public double base_patch_metres{get;set;}=32;
+    [Export(PropertyHint.Range,"32,32,1")] public double base_patch_metres{get;set;}=32;
     // Legacy values above three are capped by the planner. They never create larger chunks.
     [Export(PropertyHint.Range,"0,3,1")] public int outer_rings{get;set;}=3;
     [Export(PropertyHint.Range,"4000,80000,1000")] public double render_distance_metres{get;set;}=23328;
@@ -35,7 +35,7 @@ public partial class TerrainRingSettings : Resource
     public int subdivisions()=>checked((int)Math.Round(base_patch_metres/nearby_vertex_metres,MidpointRounding.AwayFromZero));
     public Godot.Collections.Array<string> validation_errors()
     {
-        var errors=new Godot.Collections.Array<string>();if(!double.IsFinite(base_patch_metres)||base_patch_metres<16||base_patch_metres>64||base_patch_metres%16!=0)errors.Add("Terrain patch width must be 16, 32, 48 or 64 metres.");if(nearby_vertex_metres is not (.5 or 1 or 2))errors.Add("Nearby vertex spacing must be 0.5, 1 or 2 metres.");if(outer_rings<0||outer_rings>8)errors.Add("Invalid terrain ring count.");if(!double.IsFinite(render_distance_metres)||render_distance_metres<4000||render_distance_metres>80000)errors.Add("Render distance must be between 4,000 and 80,000 metres.");if(profile<0||profile>3||shader_detail_quality<0||shader_detail_quality>3)errors.Add("Terrain and shader quality must be between Low and Ultra.");if(generation_backend<0||generation_backend>2)errors.Add("Terrain generation must be CPU, GPU assisted, or Automatic.");if(maximum_workers<1||maximum_workers>16)errors.Add("Worker limit must be between one and sixteen.");if(!double.IsFinite(upload_budget_ms)||upload_budget_ms<.25||upload_budget_ms>5)errors.Add("Upload budget must be between 0.25 and 5 milliseconds.");if(cache_mebibytes<16||cache_mebibytes>1024)errors.Add("Cache budget must be between 16 and 1024 MiB.");return errors;
+        var errors=new Godot.Collections.Array<string>();if(base_patch_metres!=32)errors.Add("Production terrain patch width must be 32 metres.");if(nearby_vertex_metres is not (.5 or 1 or 2))errors.Add("Nearby vertex spacing must be 0.5, 1 or 2 metres.");if(outer_rings<0||outer_rings>8)errors.Add("Invalid terrain ring count.");if(!double.IsFinite(render_distance_metres)||render_distance_metres<4000||render_distance_metres>80000)errors.Add("Render distance must be between 4,000 and 80,000 metres.");if(profile<0||profile>3||shader_detail_quality<0||shader_detail_quality>3)errors.Add("Terrain and shader quality must be between Low and Ultra.");if(generation_backend<0||generation_backend>2)errors.Add("Terrain generation must be CPU, GPU assisted, or Automatic.");if(maximum_workers<1||maximum_workers>16)errors.Add("Worker limit must be between one and sixteen.");if(!double.IsFinite(upload_budget_ms)||upload_budget_ms<.25||upload_budget_ms>5)errors.Add("Upload budget must be between 0.25 and 5 milliseconds.");if(cache_mebibytes<16||cache_mebibytes>1024)errors.Add("Cache budget must be between 16 and 1024 MiB.");return errors;
     }
     public void apply_profile(int selected)
     {

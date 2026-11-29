@@ -257,10 +257,10 @@ public partial class ChunkTerrain
                 if(Math.Max(Math.Abs(x),Math.Abs(z))!=radius)continue;
                 var key=new Vector3I(pivot.X+x,pivot.Y+z,level);
                 if(middleNodes.ContainsKey(key) || committedRender.TryGetValue(key,out var existing)&&existing.Patch.Hole.Empty)continue;
-                int span=level==1?5:25;
-                if(!NeedsMiddleFallback(key,span)&&!CaveRimNeedsMiddleFallback(key,span))continue;
                 var data=ringStream!.ReadyFlight(key);
                 if(data is null)continue;
+                int span=level==1?5:25;
+                if(!NeedsMiddleFallback(key,span)&&!CaveRimNeedsMiddleFallback(key,span))continue;
                 if(!allowAdditions){previewNeedsRetry=true;continue;}
                 var mesh=UploadRing(data,data.Arrays,groundOnly:true);
                 var material=(ShaderMaterial)mesh.SurfaceGetMaterial(0).Duplicate();

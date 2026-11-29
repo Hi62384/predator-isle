@@ -169,6 +169,10 @@ public partial class ChunkTerrain
             string name=argument["terrain-generation=".Length..];int backend=Array.FindIndex(new[]{"cpu","gpu","auto"},value=>value.Equals(name,StringComparison.OrdinalIgnoreCase));
             if(backend<0)throw new ArgumentException("Unknown terrain generation backend: "+name);ring_settings.generation_backend=backend;
         }
+        // Production world coordinates always use the specified physical sizes.
+        // Smaller layouts remain available to standalone numerical fixtures.
+        ring_settings.base_patch_metres=32;
+        if(!authority_only)ring_settings.outer_rings=3;
         if(authority_only){ring_settings.nearby_vertex_metres=1;ring_settings.outer_rings=0;ring_settings.filtered_distant_heights=false;ring_settings.selective_geometry_refinement=false;ring_settings.generation_backend=0;Visible=false;}
         var errors=ring_settings.validation_errors();if(errors.Count>0)throw new InvalidOperationException("Invalid ring configuration: "+string.Join(" ",errors));
         chunk_size=ring_settings.base_patch_metres;maximum_lod=ring_settings.outer_rings;chunk_resolution=close_resolution=middle_resolution=ring_settings.subdivisions();worker_count=Math.Max(1,Math.Min(worker_count,ring_settings.maximum_workers));upload_budget_ms=ring_settings.upload_budget_ms;ringLayout=new TerrainRingLayout(chunk_size,maximum_lod,ring_settings.render_distance_metres);maximum_lod=ringLayout.OuterRings;

@@ -90,18 +90,26 @@ public static class TerrainRingTransitions
             void Find(int index,double dx,double dz)
             {
                 var axis=original.Topology.Axis.Span;double x=patch.OriginX+patch.Size*axis[index%row]/original.Topology.Denominator,z=patch.OriginZ+patch.Size*axis[index/row]/original.Topology.Denominator;
-                // Probe the open edge, including at its endpoint. A half-open corner
-                // otherwise selects a diagonal tile, which need not be an edge neighbor.
-                double px=dx==0?Math.Clamp(x,patch.OriginX+epsilon,patch.OriginX+patch.Size-epsilon):x+dx,pz=dz==0?Math.Clamp(z,patch.OriginZ+epsilon,patch.OriginZ+patch.Size-epsilon):z+dz;
-                var owner=Owner(px,pz);
-                if(owner is null||owner.Value.Key.Z<patch.Key.Z)return;
-                if(owner.Value.Key.Z==patch.Key.Z)
+                // At a masked boundary a vertex may touch an owned segment
+                // on just one side. Probe the actual open edge on both sides
+                // of each knot; never stitch unused vertices across a hole.
+                TerrainRingLayout.Patch? previousOwner=null;
+                for(int sign=-1;sign<=1;sign+=2)
                 {
-                    if(originals[owner.Value.Key].Topology.Denominator>=original.Topology.Denominator)return;
+                    double px=dx==0?Math.Clamp(x+sign*epsilon,patch.OriginX+epsilon,patch.OriginX+patch.Size-epsilon):x+dx;
+                    double pz=dz==0?Math.Clamp(z+sign*epsilon,patch.OriginZ+epsilon,patch.OriginZ+patch.Size-epsilon):z+dz;
+                    if(!patch.Hole.Empty&&!patch.Contains(px-2*dx,pz-2*dz))continue;
+                    var owner=Owner(px,pz);
+                    if(owner is null||owner==previousOwner||owner.Value.Key.Z<patch.Key.Z)continue;
+                    previousOwner=owner;
+                    if(owner.Value.Key.Z==patch.Key.Z)
+                    {
+                        if(originals[owner.Value.Key].Topology.Denominator>=original.Topology.Denominator)continue;
+                    }
+                    else if(owner.Value.Key.Z!=patch.Key.Z+1)
+                        throw new InvalidOperationException($"Adjacent terrain ring boundaries must differ by exactly one five-to-one level: {patch.Key} -> {owner.Value.Key}.");
+                    visits.Add((index,owner.Value));
                 }
-                else if(owner.Value.Key.Z!=patch.Key.Z+1)
-                    throw new InvalidOperationException($"Adjacent terrain ring boundaries must differ by exactly one five-to-one level: {patch.Key} -> {owner.Value.Key}.");
-                visits.Add((index,owner.Value));
             }
         }
         if(cache is not null)cache.Entries=next;return new Result(plan.Patches.Select(p=>final[p.Key]).ToArray(),stitched,maxAdjustment);

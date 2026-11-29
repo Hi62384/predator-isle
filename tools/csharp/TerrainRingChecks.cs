@@ -163,6 +163,15 @@ internal static class TerrainRingChecks
             var plan=layout.Select(focus);Check(plan);
             Check(TerrainRingRefinement.Apply(plan,new[]{new Rect2(focus-Vector2.One*24,Vector2.One*64)}));
         }
+        var distantDetail=new Rect2(new Vector2(3008,3008),new Vector2(64,64));
+        var unrefined=layout.Select(Vector2.Zero);
+        var refined=TerrainRingRefinement.Apply(unrefined,new[]{distantDetail});
+        require(refined.Patches.Length<unrefined.Patches.Length+25,
+            "A small cave entrance replaced an entire distant parent");
+        require(refined.Residency==unrefined.Residency,"Cave refinement moved a ring loading anchor");
+        for(int z=0;z<64;z+=8)for(int x=0;x<64;x+=8)
+            require(refined.Owner(distantDetail.Position.X+x+.5,distantDetail.Position.Y+z+.5)?.Key.Z==0,"Cave refinement left a coarse owner inside the entrance");
+        Check(refined);
         void Check(TerrainRingLayout.Plan plan)
         {
             var regions=plan.Patches.SelectMany(p=>p.OwnedRegions().Select(r=>new Rect2(r.Position+new Vector2((float)p.OriginX,(float)p.OriginZ),r.Size))).ToArray();
