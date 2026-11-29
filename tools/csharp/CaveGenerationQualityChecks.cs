@@ -20,6 +20,8 @@ internal static class CaveGenerationQualityChecks
         int rejected=0,edgesTotal=0,roomsTotal=0,connections=0,erosionVolumes=0,complexRegions=0;
         double maxComplexReach=0;
         double totalLength=0,deepLength=0,totalVolume=0,deepVolume=0,lowest=double.PositiveInfinity;
+        double sampledVolume=0,sampledDeepVolume=0;long fieldSamples=0,airSamples=0;
+        var sampledDepth=new double[6];
         var topology=new HashSet<string>();
         var cases=new A();var reasons=new Dictionary<string,int>();
         var dry=Callable.From<double,double,double>((x,z)=>-2000);
@@ -133,6 +135,26 @@ internal static class CaveGenerationQualityChecks
                         if(v["kind"].AsInt32()==0)midpoint.Y+=(float)Math.Min(4,v["height"].AsDouble()*.4);
                         require(field.sample(midpoint)<0,"Admitted cavern erosion sweep has no actual void");
                     }
+                    // A stratified subsample of spatially indexed native field
+                    // cells estimates the actual void, rather than counting
+                    // nominal chamber/tunnel envelopes (which can overlap).
+                    var cells=field.chunks.Keys.Select(v=>v.AsVector3I()).ToArray();
+                    var chosen=cells.OrderBy(k=>CaveGeology.Hash(k.X,k.Y,k.Z,seed)).Take(192).ToArray();
+                    const int resolution=6;
+                    double stride=64.0/resolution;
+                    double weight=stride*stride*stride*cells.Length/Math.Max(1,chosen.Length);
+                    foreach(var key in chosen)
+                    for(int z=0;z<resolution;z++)for(int y=0;y<resolution;y++)for(int x=0;x<resolution;x++)
+                    {
+                        var sample=(Vector3)key*64+new Vector3((float)((x+.5)*stride),(float)((y+.5)*stride),(float)((z+.5)*stride));
+                        fieldSamples++;
+                        if(field.sample(sample)>=0)continue;
+                        double depth=H(sample.X,sample.Z)-sample.Y;
+                        airSamples++;sampledVolume+=weight;
+                        if(depth>=300)sampledDeepVolume+=weight;
+                        int band=depth<100?0:depth<250?1:depth<500?2:depth<750?3:depth<1000?4:5;
+                        sampledDepth[band]+=weight;
+                    }
                     var report=CaveGraphDiagnostics.Build(new A{region},new A());
                     require(report["summary"].AsGodotDictionary()["rooms"].AsInt32()==rooms.Length,"Developer graph report lost generated rooms");
                 }
@@ -145,6 +167,7 @@ internal static class CaveGenerationQualityChecks
         require(deep>=valid/3,"Too few admitted networks extend near the absolute floor");
         require(deepLength>totalLength*.55&&deepVolume>totalVolume*.55,"Most passage length or estimated volume remains shallow");
         require(mountainMouths>0,"No high-altitude cave entrances were admitted");
+        require(airSamples>100&&sampledDeepVolume>sampledVolume*.5,"Native scalar-field sampling still concentrates actual void near the surface");
         require(shaftCount>0,"No optional volumetric chimneys were admitted");
         require(complexRegions>0&&erosionVolumes>0&&maxComplexReach>50,"No substantial connected cavern complexes were admitted");
         require(connections>0,"No tested neighbour pair established a canonical connection");
@@ -158,7 +181,11 @@ internal static class CaveGenerationQualityChecks
             ["cavern_complex_regions"]=complexRegions,["connected_erosion_volumes"]=erosionVolumes,["maximum_complex_reach_m"]=maxComplexReach,
             ["passage_length_m"]=totalLength,["length_below_local_300m_fraction"]=deepLength/totalLength,
             ["estimated_volume_m3"]=totalVolume,["estimated_volume_below_local_300m_fraction"]=deepVolume/totalVolume,
-            ["elapsed_ms"]=sw.Elapsed.TotalMilliseconds,["landscapes"]=cases};
+            ["elapsed_ms"]=sw.Elapsed.TotalMilliseconds,["landscapes"]=cases,
+            ["native_field_samples"]=fieldSamples,["native_air_samples"]=airSamples,
+            ["sampled_void_volume_m3"]=sampledVolume,["sampled_void_below_local_300m_fraction"]=sampledDeepVolume/sampledVolume,
+            ["sampled_void_volume_by_depth_m3"]=new D{["0-100"]=sampledDepth[0],["100-250"]=sampledDepth[1],["250-500"]=sampledDepth[2],
+                ["500-750"]=sampledDepth[3],["750-1000"]=sampledDepth[4],["1000+"]=sampledDepth[5]}};
         GD.Print("Procedural cave quality: "+Json.Stringify(Measurements));
     }
 }

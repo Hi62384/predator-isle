@@ -22,7 +22,8 @@ public partial class TerrainFlightCheck : Node
     private bool sawBeachEntrance;
     private int beachEntranceDropouts;
     private readonly double[] caveCaptureTimes={3.88,4.18,4.48};
-    private readonly Vector3 beachMouth=new(50,26,371);
+    private Vector3 beachMouth;
+    private Godot.Collections.Dictionary mouthColumns=new();
     private Vector3I? lastCell;
     private double longest;
     private Label fps=null!,speedReadout=null!;
@@ -84,6 +85,9 @@ public partial class TerrainFlightCheck : Node
         origin = camera.GlobalPosition;
         if(cavePass)
         {
+            using var work=terrain.GetNode<PredatorIsle.Caves.CaveStreamer>("CaveStreaming").worker()!;
+            var selected=PredatorIsle.Checks.CaveLiveOverhaulCheck.SelectMouth(work,origin);
+            beachMouth=selected["point"].AsVector3();mouthColumns=selected["columns"].AsGodotDictionary();
             origin=beachMouth+new Vector3(0,94,-450);
             camera.GlobalPosition=origin;
             camera.LookAt(beachMouth);
@@ -234,7 +238,7 @@ public partial class TerrainFlightCheck : Node
             if (cavePass && camera.GlobalPosition.Z - beachMouth.Z is >= -420 and <= 96)
             {
                 var stream=terrain.GetNode<PredatorIsle.Caves.CaveStreamer>("CaveStreaming");
-                bool visible = stream._surface_columns.ContainsKey(new Vector2I(0,5));
+                bool visible = stream._surface_transaction?.committed==true&&mouthColumns.Keys.All(key=>stream._surface_columns.ContainsKey(key));
                 if (sawBeachEntrance && !visible) beachEntranceDropouts++;
                 sawBeachEntrance |= visible;
                 if (Math.Abs(camera.GlobalPosition.Z-beachMouth.Z) < 96)
