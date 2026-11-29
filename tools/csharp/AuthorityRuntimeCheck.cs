@@ -19,14 +19,21 @@ public partial class AuthorityRuntimeCheck:Node
             Require(terrain.register_collision_actor(1,actors[0])&&terrain.register_collision_actor(2,actors[1]),"Server rejected valid actors");
             await WaitForActors(terrain,1,2);var query=PhysicsRayQueryParameters3D.Create(new Vector3(-714,2000,-548),new Vector3(-714,-1000,-548),1);
             using(query)Require(actors[0].GetWorld3D().DirectSpaceState.IntersectRay(query).Count>0,"Server actor has no physical ground");
-            var key = new Vector3I((int)Math.Floor(actors[0].GlobalPosition.X / 16), (int)Math.Floor(actors[0].GlobalPosition.Z / 16), 0);
-            var resident = terrain.Get("_active_chunks").AsGodotDictionary()[key].As<MeshInstance3D>();
+            // Use the live authoritative chunk scale, including saved ring
+            // settings. A hardcoded 16m key does not identify a 32m world tile.
+            var cell = terrain.world_to_chunk(actors[0].GlobalPosition);
+            var key = new Vector3I(cell.X, cell.Y, 0);
+            var active = terrain.Get("_active_chunks").AsGodotDictionary();
+            Require(active.TryGetValue(key, out var residentValue), "Ready actor has no active terrain chunk at " + key);
+            var resident = residentValue.As<MeshInstance3D>();
             var residentShape = resident.GetNode<CollisionShape3D>("NearTerrainCollision/Heightfield");
             Require(residentShape.Shape is not null, "Authoritative retention fixture has no ground shape");
             ulong shapeId = residentShape.Shape!.GetInstanceId(), nodeId = resident.GetInstanceId();
             await ToSignal(GetTree().CreateTimer(1.25), SceneTreeTimer.SignalName.Timeout);
             await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
-            var retained = terrain.Get("_active_chunks").AsGodotDictionary()[key].As<MeshInstance3D>();
+            active = terrain.Get("_active_chunks").AsGodotDictionary();
+            Require(active.TryGetValue(key, out var retainedValue), "Stable authoritative actor lost its resident terrain chunk");
+            var retained = retainedValue.As<MeshInstance3D>();
             Require(retained.GetInstanceId() == nodeId && retained.GetNode<CollisionShape3D>("NearTerrainCollision/Heightfield").Shape?.GetInstanceId() == shapeId,
                 "Stable authoritative actor refresh rebuilt resident ground collision");
             using (var retainedQuery = PhysicsRayQueryParameters3D.Create(new Vector3(-714, 2000, -548), new Vector3(-714, -1000, -548), 1))
