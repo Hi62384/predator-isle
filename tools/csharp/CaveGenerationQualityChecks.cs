@@ -1,0 +1,136 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using PredatorIsle.Caves;
+using A = Godot.Collections.Array;
+using D = Godot.Collections.Dictionary;
+
+namespace PredatorIsle.Checks;
+
+/// <summary>Exercises the actual native graph and field on reproducible
+/// synthetic terrain, without relying on the retired four-level planner.
+/// Passage-volume estimates are not voxelized measurements.</summary>
+internal static class CaveGenerationQualityChecks
+{
+    internal static D Measurements {get;private set;}=new();
+    internal static void Run(Action<bool,string> require,bool extended)
+    {
+        int requested=extended?256:32,valid=0,deep=0,mountainMouths=0,shaftCount=0;
+        int rejected=0,edgesTotal=0,roomsTotal=0,connections=0;
+        double totalLength=0,deepLength=0,totalVolume=0,deepVolume=0,lowest=double.PositiveInfinity;
+        var topology=new HashSet<string>();
+        var cases=new A();var reasons=new Dictionary<string,int>();
+        var dry=Callable.From<double,double,double>((x,z)=>-2000);
+        var sw=System.Diagnostics.Stopwatch.StartNew();
+        foreach(int landscape in Enumerable.Range(0,4))
+        {
+            int count=requested/4,admitted=0,deepInLandscape=0;
+            double H(double x,double z)=>landscape switch
+            {
+                0=>120,
+                1=>650+110*Math.Sin(x*.0017)+100*Math.Cos(z*.0012),
+                2=>1750+180*Math.Sin(x*.0011)+140*Math.Cos(z*.0016),
+                _=>750+220*Math.Sin(x*.003)+180*Math.Cos(z*.0032)
+            };
+            var surface=Callable.From<double,double,double>(H);
+            using var graph=new CaveNetwork{activity=1,EntrancesPerRegion=3,geological_morphology=true,chamber_variety=true};
+            using var reverse=new CaveNetwork{activity=1,EntrancesPerRegion=3,geological_morphology=true,chamber_variety=true};
+            for(int i=0;i<count;i++)
+            {
+                long seed=73921+7919L*(i/4);
+                if(i%4==0){graph.configure(surface,dry,seed,-1000);reverse.configure(surface,dry,seed,-1000);}
+                var cell=new Vector2I(i%4-2,i%3-1);
+                var region=graph.region(cell);
+                if(i%4==3)
+                {
+                    reverse.region(cell+Vector2I.Right);
+                    require(GD.VarToBytes(region).SequenceEqual(GD.VarToBytes(reverse.region(cell))),"Generation depends on neighbouring discovery order");
+                    var ab=graph.connection(cell,cell+Vector2I.Right);var ba=reverse.connection(cell+Vector2I.Right,cell);
+                    require(GD.VarToBytes(ab).SequenceEqual(GD.VarToBytes(ba)),"Canonical cross-region connection changes with discovery order");
+                    if(ab.Count>0)connections++;
+                }
+                if(!region["valid"].AsBool())
+                {
+                    rejected++;string reason=region["reason"].AsString();reasons[reason]=reasons.GetValueOrDefault(reason)+1;continue;
+                }
+                valid++;admitted++;
+                var nodes=region["nodes"].AsGodotArray().Select(v=>v.AsGodotDictionary()).ToDictionary(v=>v["id"].AsString());
+                var edges=region["edges"].AsGodotArray().Select(v=>v.AsGodotDictionary()).ToArray();
+                var mouths=region["entrances"].AsGodotArray().Select(v=>v.AsString()).ToArray();
+                require(mouths.Length is >=1 and <=3,"Surface entrance cap violated");
+                var reached=new HashSet<string>(mouths);var degrees=nodes.Keys.ToDictionary(id=>id,id=>0);
+                foreach(var edge in edges)
+                {
+                    string a=edge["from"].AsString(),b=edge["to"].AsString();
+                    require(nodes.ContainsKey(a)&&nodes.ContainsKey(b),"Orphan graph edge");
+                    degrees[a]++;degrees[b]++;
+                    var points=edge["points"].AsVector3Array();
+                    require(points.Length>=2&&points.All(p=>p.IsFinite()),"Invalid native route samples");
+                    require(edge["maximum_grade"].AsDouble()<=graph.maximum_grade+.00001,"Mandatory walkability grade exceeded");
+                    for(int j=1;j<points.Length;j++)
+                    {
+                        var p=points[j-1];var q=points[j];var mid=(p+q)*.5f;
+                        require(p.Y>=-1000&&q.Y>=-1000,"Route crosses absolute floor");
+                        double length=p.DistanceTo(q);totalLength+=length;
+                        double volume=length*edge["half_width"].AsDouble()*2*edge["headroom"].AsDouble()*.7;
+                        totalVolume+=volume;
+                        if(H(mid.X,mid.Z)-mid.Y>=300){deepLength+=length;deepVolume+=volume;}
+                    }
+                }
+                for(int j=0;j<nodes.Count;j++)
+                    foreach(var edge in edges)
+                    {
+                        string a=edge["from"].AsString(),b=edge["to"].AsString();
+                        if(reached.Contains(a))reached.Add(b);if(reached.Contains(b))reached.Add(a);
+                    }
+                require(nodes.Keys.All(reached.Contains),"Disconnected mandatory cave graph");
+                var rooms=nodes.Values.Where(n=>n["level"].AsInt32()>=0).ToArray();
+                foreach(var room in rooms)
+                {
+                    var p=room["point"].AsVector3();double r=room["chamber_radius"].AsDouble(),h=room["chamber_height"].AsDouble();
+                    require(p.Y>=-1000&&p.Y+h<=H(p.X,p.Z)-graph.minimum_roof,"Room violates floor or rock cover");
+                    lowest=Math.Min(lowest,p.Y);
+                    double volume=Math.PI*r*r*h*.5;totalVolume+=volume;
+                    if(H(p.X,p.Z)-p.Y>=300)deepVolume+=volume;
+                }
+                bool reachesDeep=rooms.Any(n=>n["point"].AsVector3().Y<=-930);
+                if(reachesDeep){deep++;deepInLandscape++;}
+                if(landscape==2&&mouths.Any(id=>nodes[id]["point"].AsVector3().Y>1400))mountainMouths++;
+                int shafts=region["geological_shafts"].AsGodotArray().Count;shaftCount+=shafts;
+                topology.Add($"{rooms.Length}/{edges.Length-nodes.Count+1}/{string.Join(",",degrees.Values.GroupBy(d=>d).OrderBy(g=>g.Key).Select(g=>$"{g.Key}:{g.Count()}"))}");
+                roomsTotal+=rooms.Length;edgesTotal+=edges.Length;
+                // Compile actual field in one representative graph for each landscape.
+                if(admitted==1)
+                {
+                    using var field=new CaveField{maximum_depth=-1000,minimum_roof=graph.minimum_roof};
+                    require(field.compile(new A{region},surface),"Representative procedural field exceeds native compiler limits");
+                    var room=rooms.OrderBy(n=>n["point"].AsVector3().Y).First();
+                    var p=room["point"].AsVector3();
+                    require(field.sample(p+Vector3.Up*(float)Math.Min(3,room["chamber_height"].AsDouble()*.3))<0,"Deep room has no actual void in scalar field");
+                    require(field.sample(new Vector3(p.X,-1001,p.Z))>=0,"Generated field crosses absolute floor");
+                }
+            }
+            require(admitted>=count/2,$"Landscape {landscape}: excessive rejected cave systems ({admitted}/{count})");
+            require(deepInLandscape>0,$"Landscape {landscape}: no accessible networks near Y=-1000");
+            cases.Add(new D{["landscape"]=landscape,["requested"]=count,["admitted"]=admitted,["deep"]=deepInLandscape});
+        }
+        require(valid>0&&topology.Count>=Math.Max(4,valid/3),"Cave topologies remain excessively repetitive");
+        require(deep>=valid/3,"Too few admitted networks extend near the absolute floor");
+        require(deepLength>totalLength*.55&&deepVolume>totalVolume*.55,"Most passage length or estimated volume remains shallow");
+        require(mountainMouths>0,"No high-altitude cave entrances were admitted");
+        require(shaftCount>0,"No optional volumetric chimneys were admitted");
+        require(connections>0,"No tested neighbour pair established a canonical connection");
+        using var underwater=new CaveNetwork{activity=1,EntrancesPerRegion=3,OceanLevel=0};
+        underwater.configure(Callable.From<double,double,double>((x,z)=>-2),dry,17,-1000);
+        require(!underwater.region(Vector2I.Zero)["valid"].AsBool(),"Mouth admitted underwater");
+        var rejectionCounts=new D();foreach(var pair in reasons)rejectionCounts[pair.Key]=pair.Value;
+        Measurements=new D{["requested"]=requested,["admitted"]=valid,["rejected"]=rejected,["rejection_reasons"]=rejectionCounts,
+            ["deep_networks"]=deep,["deepest_y"]=lowest,["mountain_mouth_regions"]=mountainMouths,["unique_topologies"]=topology.Count,
+            ["optional_shafts"]=shaftCount,["rooms"]=roomsTotal,["edges"]=edgesTotal,["tested_connections"]=connections,
+            ["passage_length_m"]=totalLength,["length_below_local_300m_fraction"]=deepLength/totalLength,
+            ["estimated_volume_m3"]=totalVolume,["estimated_volume_below_local_300m_fraction"]=deepVolume/totalVolume,
+            ["elapsed_ms"]=sw.Elapsed.TotalMilliseconds,["landscapes"]=cases};
+        GD.Print("Procedural cave quality: "+Json.Stringify(Measurements));
+    }
+}
