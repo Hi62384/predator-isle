@@ -1,6 +1,8 @@
 using Godot;
 using System;
 using System.Linq;
+using PredatorIsle.Terrain;
+using PredatorIsle.Biomes;
 using A = Godot.Collections.Array;
 using D = Godot.Collections.Dictionary;
 
@@ -14,12 +16,20 @@ public partial class CaveInsectEntryGuard : RefCounted
     public D _finite { get; set; } = new();
     public CaveHiveEntryGuard _hive { get; set; } = null!;
     public void configure(GodotObject owner) { builder=owner; _roots.Clear(); _finite.Clear(); _hive=new(); _hive.configure(owner); }
-    private GodotObject? Sampler => builder.Get("_extras").AsGodotArray()[6].AsGodotObject();
+    private GodotObject? Sampler => builder is TerrainMeshBuilder native?native._native_height.NativeExtension(6):builder.Get("_extras").AsGodotArray()[6].AsGodotObject();
+    private double Height(double x,double z)=>builder is TerrainMeshBuilder native?native._get_height(x,z):builder.Call("_get_height",x,z).AsDouble();
+    private double Water(double x,double z)=>builder is TerrainMeshBuilder native?native.get_water_surface_height(x,z):builder.Call("get_water_surface_height",x,z).AsDouble();
+    private double Island(double x,double z)=>builder is TerrainMeshBuilder native?native._island_mask(x,z):builder.Call("_island_mask",x,z).AsDouble();
+    private double InsectWeight(double x,double z)
+    {
+        if(builder is TerrainMeshBuilder native){native._biome_weights(x,z);return native._extra_weights[6];}
+        builder.Call("_biome_weights",x,z);return builder.Get("_extra_weights").AsFloat64Array()[6];
+    }
     private static D Roots(bool valid, A roots) => new() { ["valid"]=valid,["roots"]=roots };
     public D roots_near(Vector2 point,double radius)
     {
         var sampler=Sampler; if(sampler==null) return Roots(true,new());
-        var settings=sampler.Get("settings").AsGodotObject(); double density=settings.Get("structure_density").AsDouble(); if(density<=0) return Roots(true,new());
+        var settings=sampler is BiomeExtensionSampler typed?typed.settings:sampler.Get("settings").AsGodotObject(); double density=settings.Get("structure_density").AsDouble(); if(density<=0) return Roots(true,new());
         double span=2100*settings.Get("feature_scale").AsDouble(), pad=1+Math.Max(Math.Abs(point.X),Math.Abs(point.Y))*.000002;
         double nest=settings.Get("nest_height").AsDouble(), reach=nest*1.45*1.344+radius+8+pad;
         if(!double.IsFinite(reach)||!double.IsFinite(span)||span<=0) return Roots(false,new());
@@ -29,11 +39,11 @@ public partial class CaveInsectEntryGuard : RefCounted
         var result=new A();
         for(int z=cell.Y-ring;z<=cell.Y+ring;z++) for(int x=cell.X-ring;x<=cell.X+ring;x++)
         {
-            var descriptor=sampler.Call("descriptor",new Vector2I(x,z),span).AsGodotDictionary(); var p=descriptor["position"].AsVector2();
-            if(descriptor["chance"].AsDouble()>density||builder.Call("_island_mask",p.X,p.Y).AsDouble()<.03) continue;
-            builder.Call("_biome_weights",p.X,p.Y); if(builder.Get("_extra_weights").AsFloat64Array()[6]<.55) continue;
-            int kind=Math.Clamp((int)Math.Round(sampler.Call("region",p).AsDouble(),MidpointRounding.AwayFromZero),0,5); if(kind==1) continue;
-            double ground=builder.Call("_get_height",p.X,p.Y).AsDouble(); if(ground<builder.Call("get_water_surface_height",p.X,p.Y).AsDouble()+2) continue;
+            var descriptor=sampler is BiomeExtensionSampler ext?ext.descriptor(new Vector2I(x,z),span):sampler.Call("descriptor",new Vector2I(x,z),span).AsGodotDictionary(); var p=descriptor["position"].AsVector2();
+            if(descriptor["chance"].AsDouble()>density||Island(p.X,p.Y)<.03) continue;
+            if(InsectWeight(p.X,p.Y)<.55) continue;
+            int kind=Math.Clamp((int)Math.Round((sampler is BiomeExtensionSampler regionSampler?regionSampler.region(p):sampler.Call("region",p).AsDouble()),MidpointRounding.AwayFromZero),0,5); if(kind==1) continue;
+            double ground=Height(p.X,p.Y); if(ground<Water(p.X,p.Y)+2) continue;
             double scale=nest*(.45+descriptor["age"].AsDouble())*(1-.35*(kind==4?1:0)); bool dome=kind==3&&settings.Get("nest_broad_domes").AsBool();
             result.Add(new D { ["id"]=descriptor["id"],["point"]=p,["radius"]=scale*(dome?1.344:.8),["scale"]=scale,["archetype"]=kind,["phase"]=descriptor["angle"],["ground"]=ground,["broad_dome"]=dome });
         }
@@ -66,10 +76,10 @@ public partial class CaveInsectEntryGuard : RefCounted
         var first=points[0]; var direction=new Vector2(points[1].X-first.X,points[1].Z-first.Z).Normalized(); double width=edge["half_width"].AsDouble();
         for(int station=0;station<6;station++)
         {
-            var p=first-new Vector3(direction.X,0,direction.Y)*station*8; p.Y=(float)builder.Call("_get_height",p.X,p.Z).AsDouble();
-            if(p.Y<=builder.Call("get_water_surface_height",p.X,p.Z).AsDouble()+2||!clear_mounds(p,width)||!clear_finite(p,width)) return false;
+            var p=first-new Vector3(direction.X,0,direction.Y)*station*8; p.Y=(float)Height(p.X,p.Z);
+            if(p.Y<=Water(p.X,p.Z)+2||!clear_mounds(p,width)||!clear_finite(p,width)) return false;
         }
-        foreach(var point in points) {if(builder.Call("_get_height",point.X,point.Z).AsDouble()-point.Y>64) continue; if(!clear_mounds(point,width)||!clear_finite(point,width)) return false;}
+        foreach(var point in points) {if(Height(point.X,point.Z)-point.Y>64) continue; if(!clear_mounds(point,width)||!clear_finite(point,width)) return false;}
         return true;
     }
 }

@@ -177,7 +177,12 @@ public sealed class TerrainRingMeshGeometry
         for(int z=0;z<row;z++)
         {
             if(cancelled?.Invoke()==true)throw new OperationCanceledException();
-            for(int x=0;x<row;x++){double lx=patch.Size*axis[x]/grid.Denominator,lz=patch.Size*axis[z]/grid.Denominator;vertices[z*row+x]=new Vector3((float)lx,(float)(shared?.GetHeight(patch.OriginX+lx,patch.OriginZ+lz,()=>builder._native_height.normal_height(patch.OriginX+lx,patch.OriginZ+lz))??builder._native_height.normal_height(patch.OriginX+lx,patch.OriginZ+lz)),(float)lz);}
+            for(int x=0;x<row;x++)
+            {
+                double lx=patch.Size*axis[x]/grid.Denominator,lz=patch.Size*axis[z]/grid.Denominator,wx=patch.OriginX+lx,wz=patch.OriginZ+lz;
+                double h=shared is null?builder._native_height.CollisionLatticeHeight(wx,wz,x==0||z==0||x==row-1||z==row-1):shared.GetHeight(wx,wz,()=>builder._native_height.normal_height(wx,wz));
+                vertices[z*row+x]=new Vector3((float)lx,(float)h,(float)lz);
+            }
         }
         arrays.Resize((int)Mesh.ArrayType.Max);arrays[(int)Mesh.ArrayType.Vertex]=vertices;arrays[(int)Mesh.ArrayType.Index]=grid.Indices.ToArray();return arrays;
     }

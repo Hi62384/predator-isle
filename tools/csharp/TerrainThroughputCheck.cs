@@ -85,6 +85,11 @@ public partial class TerrainThroughputCheck:Node
             ["streaming_p95_ms"]=streaming[(int)Math.Ceiling(streaming.Length*.95)-1],
             ["streaming_p99_ms"]=streaming[(int)Math.Ceiling(streaming.Length*.99)-1],
             ["canonical_evaluations"]=profile.GetValueOrDefault("canonical_evaluations"),
+            ["worker_stage_ms"]=profile.GetValueOrDefault("worker_stage_ms"),
+            ["managed_worker_allocated_bytes"]=profile.GetValueOrDefault("managed_worker_allocated_bytes"),
+            ["cache_bytes"]=profile.GetValueOrDefault("cache_bytes"),
+            ["grid_page_bytes_uploaded"]=profile.GetValueOrDefault("grid_page_bytes_uploaded"),
+            ["mean_frame_ms"]=frameTimes.Average(),
             ["compiled_cache_hits"]=profile.GetValueOrDefault("cave_compiled_cache_hits"),
             ["compiled_field_builds"]=profile.GetValueOrDefault("cave_compiled_field_builds")
         };

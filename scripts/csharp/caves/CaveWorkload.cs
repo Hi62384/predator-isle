@@ -59,8 +59,8 @@ public partial class CaveWorkload : RefCounted
     {
         if (caves == null || caves.Call("validation_errors").AsGodotArray().Count > 0) return false;
         mapSignature=null;_water_cache.Clear();discovery=null;configuration = caves.DuplicateDeep(Resource.DeepDuplicateMode.All); _seed = seed_value; _regions = new();
-        builder = new TerrainMeshBuilder(); builder.Set("settings", terrain_settings.DuplicateDeep(Resource.DeepDuplicateMode.All));
-        builder.Set("world_seed", seed_value); builder.Set("water_level", water); builder.Call("_configure_noise");
+        var nativeBuilder=new TerrainMeshBuilder{settings=terrain_settings.DuplicateDeep(Resource.DeepDuplicateMode.All),world_seed=seed_value,water_level=water};
+        nativeBuilder._configure_noise();builder=nativeBuilder;
         network = new CaveNetwork(); network.configure(Height, new Callable(builder, "get_water_surface_height"), seed_value, CaveDepthLimit.FromSettings(configuration));
         network.EntrancesPerRegion=Math.Clamp((int)Number("entrances_per_region"),1,24);
         network.BranchDensity=Number("underground_branch_density");
@@ -121,7 +121,7 @@ public partial class CaveWorkload : RefCounted
     }
     internal static string StartupMapPath(Vector2I cell) => $"res://data/caves/region_{cell.X}_{cell.Y}.res";
     private string? mapSignature;
-    internal string MapSignature() => mapSignature ??= TerrainWorldIdentity.CaveLayoutSignature(_seed,builder.Get("water_level").AsDouble(),builder.Get("settings").As<Resource>(),configuration);
+    internal string MapSignature() => mapSignature ??= builder is TerrainMeshBuilder native?TerrainWorldIdentity.CaveLayoutSignature(_seed,native.water_level,native.settings,configuration):TerrainWorldIdentity.CaveLayoutSignature(_seed,builder.Get("water_level").AsDouble(),builder.Get("settings").As<Resource>(),configuration);
     internal D? ReadStartupMap(Vector2I cell)
     {
         string path=StartupMapPath(cell);

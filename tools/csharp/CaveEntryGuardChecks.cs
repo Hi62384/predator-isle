@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Linq;
 using PredatorIsle.Caves;
+using PredatorIsle.Terrain;
 using A = Godot.Collections.Array;
 using D = Godot.Collections.Dictionary;
 
@@ -20,6 +21,18 @@ internal static class CaveEntryGuardChecks
             settings.Set("beaches_enabled",false); settings.Set("rocky_coast_enabled",false);
             using var builder=GD.Load<GDScript>("res://scripts/terrain_mesh_builder.gd").New().AsGodotObject(); builder.Set("settings",settings); builder.Set("world_seed",17); builder.Call("_configure_noise");
             hive.configure(builder); insect.configure(builder); oldHive.Call("configure",builder); oldInsect.Call("configure",builder);
+            using var nativeBuilder=new TerrainMeshBuilder{settings=settings.DuplicateDeep(Resource.DeepDuplicateMode.All),world_seed=17};nativeBuilder._configure_noise();
+            using var nativeHive=new CaveHiveEntryGuard();using var nativeInsect=new CaveInsectEntryGuard();
+            nativeHive.configure(nativeBuilder);nativeInsect.configure(nativeBuilder);
+            int familyIndex=family=="insect_colony"?6:7;var extension=nativeBuilder._native_height.NativeExtension(familyIndex);
+            require(extension is not null,"Native entrance guard fixture failed to enable sampler");
+            var points=Enumerable.Range(0,4).Select(probe=>new Vector3(probe*1731.125f-2500,50,probe*1277.75f-1800)).ToArray();
+            var expectedHive=points.Select(p=>nativeHive.clear_point(p,4)).ToArray();var expectedInsect=points.Select(p=>nativeInsect.clear_mounds(p,4)).ToArray();
+            GC.Collect();GC.WaitForPendingFinalizers();GC.Collect();
+            require(ReferenceEquals(extension,nativeBuilder._native_height.NativeExtension(familyIndex)),"Native extension lifetime changed after collection");
+            nativeHive.configure(nativeBuilder);nativeInsect.configure(nativeBuilder);
+            require(points.Select(p=>nativeHive.clear_point(p,4)).SequenceEqual(expectedHive),"Native hive clearance changed after collection");
+            require(points.Select(p=>nativeInsect.clear_mounds(p,4)).SequenceEqual(expectedInsect),"Native insect clearance changed after collection");
             require(builder.Get("_extras").AsGodotArray()[family=="insect_colony"?6:7].VariantType!=Variant.Type.Nil,"Entrance guard fixture did not enable its structure sampler");
             var caves=GD.Load<Resource>("res://config/caves/cave_settings.tres").DuplicateDeep(Resource.DeepDuplicateMode.All); caves.Set("insect_networks",true); caves.Set("hive_networks",true);
             using var graph=new CaveNetwork();graph.configure(Callable.From<double,double,double>((x,z)=>100),Callable.From<double,double,double>((x,z)=>-1000),17,400);graph.activity=1;
