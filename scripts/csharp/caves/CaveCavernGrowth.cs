@@ -55,8 +55,9 @@ public partial class CaveNetwork
         var eligible=rooms.Where(n=>Number(n,"local_depth_m")>300&&Number(n,"chamber_radius")>=16)
             .OrderByDescending(n=>Number(n,"local_depth_m")*.0003+
                 CaveGeology.Sample(n["point"].AsVector3(),seed_id+921,170)).Take(10).ToArray();
-        int complexes=0;
-        for(int roomIndex=0;roomIndex<eligible.Length&&complexes<2;roomIndex++)
+        var regionalRock=CaveGeology.At(new Vector3((low.X+high.X)*.5f,-450,(low.Y+high.Y)*.5f),seed_id);
+        int volumeBudget=24+(int)(regionalRock.Dissolution*72);
+        for(int roomIndex=0;roomIndex<eligible.Length&&result.Count<volumeBudget;roomIndex++)
         {
             var room=eligible[roomIndex];var origin=room["point"].AsVector3();string id=room["id"].AsString();
             long salt=(long)(Number(room,"geological_seed")*2147483000);
@@ -64,18 +65,12 @@ public partial class CaveNetwork
             double Next()=>CaveGeology.Hash(cell.X*1536L+cell.Y, salt,++draw,seed_id);
             var frontier=new List<Vector3>{origin};
             int additions=0;
-            int limit=6+(int)(Next()*9);
+            var sourceRock=CaveGeology.At(origin,seed_id);
+            int limit=5+(int)(sourceRock.Dissolution*18);
+            float reach=(float)(74+sourceRock.Dissolution*260);
             bool Fits(Vector3 a,Vector3 b,float width,float height,int kind)
             {
-                // Match compiler AABB bounds before admission. Keep a finite
-                // local primitive budget instead of risking rejection of an
-                // entire regional field from one enormous optional volume.
-                var bl=a.Min(b)-new Vector3(width+4,kind==4?height+4:4,width+4);
-                var bh=a.Max(b)+new Vector3(width+4,height+4,width+4);
-                int nx=Mathf.FloorToInt(bh.X/16)-Mathf.FloorToInt(bl.X/16)+1;
-                int ny=Mathf.FloorToInt(bh.Y/16)-Mathf.FloorToInt(bl.Y/16)+1;
-                int nz=Mathf.FloorToInt(bh.Z/16)-Mathf.FloorToInt(bl.Z/16)+1;
-                if((long)nx*ny*nz>256)return false;
+                if(!CaveField.FitsSpatialIndex(a,b,new Vector2(width,height),kind))return false;
                 var lo=a.Min(b)-new Vector3(width,kind==4?height:0,width);
                 var hi=a.Max(b)+new Vector3(width,height,width);
                 if(lo.Y<origin.Y-.01f||lo.X<low.X||hi.X>high.X||lo.Z<low.Y||hi.Z>high.Y)return false;
@@ -113,21 +108,24 @@ public partial class CaveNetwork
             for(int attempt=0;attempt<limit*5&&additions<limit;attempt++)
             {
                 var a=frontier[Math.Min(frontier.Count-1,(int)(Math.Pow(Next(),.62)*frontier.Count))];
-                double angle=Next()*Math.Tau;
-                double fracture=CaveGeology.Sample(a,seed_id+117,80);
-                if(Next()<.56)angle=(fracture+(Next()-.5)*.46)*Math.Tau+(Next()<.5?0:Math.PI);
-                float span=(float)(18+Next()*14),width=(float)(8+Next()*11);
-                var b=a+new Vector3((float)Math.Cos(angle)*span,0,(float)Math.Sin(angle)*span);
-                if(Xz(b-origin).Length()>100||frontier.Any(p=>Xz(p-b).Length()<12))continue;
-                double resistance=CaveGeology.Sample(b,seed_id+17,31);
-                if(resistance>.76&&additions>1)continue;
-                float height=(float)(13+Next()*18+12*(1-resistance));
+                if(result.Count>=volumeBudget)break;
+                var rock=CaveGeology.At(a,seed_id);
+                double angle=Math.Atan2(rock.Grain.Z,rock.Grain.X)+(Next()<.5?0:Math.PI);
+                angle+=(Next()-.5)*Math.Tau*(1-rock.Fracture*.8);
+                float span=(float)(15+rock.Discharge*42+Next()*10);
+                var b=a+new Vector3((float)Math.Cos(angle)*span,
+                    (float)Math.Max(0,rock.Grain.Y*span*.36),(float)Math.Sin(angle)*span);
+                if(Xz(b-origin).Length()>reach||frontier.Any(p=>p.DistanceTo(b)<12))continue;
+                var nextRock=CaveGeology.At(b,seed_id);
+                if(nextRock.Dissolution<.12&&additions>1)continue;
+                float width=(float)(7+Math.Pow((rock.Dissolution+nextRock.Dissolution)*.5,1.25)*87);
+                float height=(float)(10+nextRock.Fracture*13+Math.Pow(nextRock.Bedding,2)*66);
                 if(!Add(a,b,width,height,0))continue;
                 frontier.Add(b);additions++;
                 // A second 3-D growth direction can form raised shelves,
                 // chasms and tall irregular ceilings while retaining rock
                 // between independently eroded lobes.
-                if(Next()<.7)
+                if(result.Count<volumeBudget&&Next()<rock.Fracture)
                 {
                     float vertical=(float)(6+Next()*8);
                     var start=a.Lerp(b,.55f)+Vector3.Up*(height*.42f+vertical*.25f);
@@ -136,7 +134,6 @@ public partial class CaveNetwork
                     Add(start,end,Math.Min(13,width*.77f),vertical,4);
                 }
             }
-            if(additions>0)complexes++;
         }
         return result;
     }

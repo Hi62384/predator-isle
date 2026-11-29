@@ -25,6 +25,7 @@ internal static class CaveGenerationQualityChecks
         var topology=new HashSet<string>();
         var geometrySections=new List<(float Width,float Height,float Asymmetry,float Sightline)>();
         int geometryRegions=0;
+        var cavernSections=new List<(float Width,float Height)>();
         var cases=new A();var reasons=new Dictionary<string,int>();
         var dry=Callable.From<double,double,double>((x,z)=>-2000);
         var sw=System.Diagnostics.Stopwatch.StartNew();
@@ -136,6 +137,12 @@ internal static class CaveGenerationQualityChecks
                         var v=raw.AsGodotDictionary();var midpoint=v["a"].AsVector3().Lerp(v["b"].AsVector3(),.5f);
                         if(v["kind"].AsInt32()==0)midpoint.Y+=(float)Math.Min(4,v["height"].AsDouble()*.4);
                         require(field.sample(midpoint)<0,"Admitted cavern erosion sweep has no actual void");
+                        var span=v["b"].AsVector3()-v["a"].AsVector3();
+                        var lateral=new Vector3(-span.Z,0,span.X).Normalized();
+                        if(lateral==Vector3.Zero)continue;
+                        float width=Clearance(field,midpoint,lateral,128,1)+Clearance(field,midpoint,-lateral,128,1);
+                        float height=Clearance(field,midpoint,Vector3.Up,128,1)+Clearance(field,midpoint,Vector3.Down,128,1);
+                        cavernSections.Add((width,height));
                     }
                     if(MeasureSections(field,edges,seed,geometrySections)>0)geometryRegions++;
                     if(admitted!=1)continue;
@@ -200,6 +207,15 @@ internal static class CaveGenerationQualityChecks
             ["lateral_asymmetry"]=Distribution(geometrySections.Select(s=>s.Asymmetry)),
             ["forward_sightline_m"]=Distribution(geometrySections.Select(s=>s.Sightline)),
             ["sightlines_censored_at_96m"]=geometrySections.Count(s=>s.Sightline>=96)
+        };
+        require(cavernSections.Any(s=>s.Width>=80 && s.Height>=20),
+            "Generated field contains no verified broad, tall cavern in the sample");
+        Measurements["cavern_field_cross_sections"]=new D
+        {
+            ["count"]=cavernSections.Count,
+            ["width_m"]=Distribution(cavernSections.Select(s=>s.Width)),
+            ["height_m"]=Distribution(cavernSections.Select(s=>s.Height)),
+            ["at_least_80m_wide_and_20m_high"]=cavernSections.Count(s=>s.Width>=80 && s.Height>=20)
         };
         GD.Print("Procedural cave quality: "+Json.Stringify(Measurements));
     }

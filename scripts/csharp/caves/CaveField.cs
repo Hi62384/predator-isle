@@ -293,18 +293,8 @@ public partial class CaveField : RefCounted, ICaveField
     {
         DetachGeometry(true);
         if (!a.IsFinite() || !b.IsFinite() || !size.IsFinite() || size.X <= 0 || size.Y <= 0 || Begins.Count >= 65536) return false;
-        var low = a.Min(b) - new Vector3(size.X + 4, kind==4?size.Y+4:4, size.X + 4); var high = a.Max(b) + new Vector3(size.X + 4, size.Y + 4, size.X + 4);
-        foreach (float component in new[] { low.X, low.Y, low.Z, high.X, high.Y, high.Z }) if (Math.Abs((double)component) > 2147483646.0 * BinMetres) return false;
-        var first = bin_cell(low); var last = bin_cell(high);
-        long sx = (long)last.X - first.X + 1, sy = (long)last.Y - first.Y + 1, sz = (long)last.Z - first.Z + 1;
-        if (sx>256 || sy>256 || sz>256)return false;
-        long fineReferences=sx*sy*sz;
-        bool large=fineReferences>(kind==3?1024:256);
-        var firstChunk=CoarseBin(first);
-        var lastChunk=CoarseBin(last);
-        long coarseReferences=((long)lastChunk.X-firstChunk.X+1)*(lastChunk.Y-firstChunk.Y+1)*(lastChunk.Z-firstChunk.Z+1);
-        long indexReferences=large?coarseReferences:fineReferences;
-        if((large&&coarseReferences>256)||SpatialReferences+indexReferences>2097152)return false;
+        if(!TryMeasureIndex(a,b,size,kind,out var first,out var last,out var firstChunk,out var lastChunk,
+            out bool large,out long indexReferences)||SpatialReferences+indexReferences>2097152)return false;
         SpatialReferences+=indexReferences;
         var ab = new Vector2(b.X - a.X, b.Z - a.Z); Directions.Add(ab); SpanSquared.Add(Math.Max(ab.LengthSquared(), .000001)); SpanLength.Add(ab.Length()); ArchHeight.Add(kind==4?size.Y:size.Y * .6); ArchCenter.Add(kind==4?0:size.Y * .4); ArchScale.Add(Math.Min(size.X, kind==4?size.Y:size.Y * .6));
         int feature = Begins.Count; Begins.Add(a); Ends.Add(b); Dimensions.Add(size); Kinds.Add((byte)kind); Styles.Add((byte)Math.Clamp(style, 0, 7));
@@ -330,6 +320,32 @@ public partial class CaveField : RefCounted, ICaveField
         }
         InvalidatePacked(); return true;
     }
+    internal static bool FitsSpatialIndex(Vector3 a,Vector3 b,Vector2 size,int kind)=>
+        TryMeasureIndex(a,b,size,kind,out _,out _,out _,out _,out _,out _);
+
+    private static Vector3I IndexCell(Vector3 point)=>new(
+        (int)Math.Floor(point.X/BinMetres),(int)Math.Floor(point.Y/BinMetres),(int)Math.Floor(point.Z/BinMetres));
+
+    private static bool TryMeasureIndex(Vector3 a,Vector3 b,Vector2 size,int kind,out Vector3I first,
+        out Vector3I last,out Vector3I firstChunk,out Vector3I lastChunk,out bool large,out long indexReferences)
+    {
+        first=last=firstChunk=lastChunk=default;
+        large=false;
+        indexReferences=0;
+        var low = a.Min(b) - new Vector3(size.X + 4, kind==4?size.Y+4:4, size.X + 4); var high = a.Max(b) + new Vector3(size.X + 4, size.Y + 4, size.X + 4);
+        foreach (float component in new[] { low.X, low.Y, low.Z, high.X, high.Y, high.Z }) if (Math.Abs((double)component) > 2147483646.0 * BinMetres) return false;
+        first=IndexCell(low); last=IndexCell(high);
+        long sx = (long)last.X - first.X + 1, sy = (long)last.Y - first.Y + 1, sz = (long)last.Z - first.Z + 1;
+        if (sx>256 || sy>256 || sz>256)return false;
+        long fineReferences=sx*sy*sz;
+        large=fineReferences>(kind==3?1024:256);
+        firstChunk=CoarseBin(first);
+        lastChunk=CoarseBin(last);
+        long coarseReferences=((long)lastChunk.X-firstChunk.X+1)*(lastChunk.Y-firstChunk.Y+1)*(lastChunk.Z-firstChunk.Z+1);
+        indexReferences=large?coarseReferences:fineReferences;
+        return !large||coarseReferences<=256;
+    }
+
     // Four fine bins per chunk. Arithmetic shifts also floor negative keys.
     private static Vector3I CoarseBin(Vector3I bin)=>new(bin.X>>2,bin.Y>>2,bin.Z>>2);
 
