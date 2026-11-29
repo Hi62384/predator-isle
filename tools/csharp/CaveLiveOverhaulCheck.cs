@@ -137,13 +137,17 @@ internal static class CaveLiveOverhaulCheck
         require(invisibleGuards>0&&activeGuards>0,"Live cave test never exercised unloaded-neighbour collision guards");
         var evidence=new D{["mouth"]=new A{mouth.X,mouth.Y,mouth.Z},["deep_chamber"]=new A{deep.X,deep.Y,deep.Z},
             ["entrance_open_ms"]=(long)(opened-started),["stable_lod_frames"]=frames,
+            ["entrance_after_visible_ground_ms"]=firstGround==0?0L:(long)(opened-firstGround),
             ["deep_floor_ready_ms"]=(long)(Time.GetTicksMsec()-deepStart),["invisible_frontiers_checked"]=invisibleGuards,
             ["active_collision_frontiers_checked"]=activeGuards,["dropouts"]=0};
         GD.Print("LIVE_CAVE_OVERHAUL "+Json.Stringify(evidence));
         if(DisplayServer.GetName()!="headless")
         {
             await owner.ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
-            owner.GetViewport().GetTexture().GetImage().SavePng("user://generated-deep-cave.png");
+            using var image=owner.GetViewport().GetTexture().GetImage();
+            var path=ProjectSettings.GlobalizePath("res://.godot/generated-deep-cave.png");
+            require(image.SavePng(path)==Error.Ok,"Could not save the rendered cave evidence to "+path);
+            evidence["capture"]=path;
         }
         return evidence;
     }
