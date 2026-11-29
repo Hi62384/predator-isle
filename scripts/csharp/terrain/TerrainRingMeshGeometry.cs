@@ -33,6 +33,8 @@ public sealed class TerrainRingMeshGeometry
         public bool BeachesEnabled{get;init;}
         public double WaterLevel{get;init;}
         public D Collision{get;init;}=new();
+        internal long GroundRevision{get;init;}=NewRevision();
+        internal bool HasStructureCollision{get;init;}
         // A fixed one-metre CPU grid, independent of the client's visual profile and edge morphs.
         public A AuthoritativeGround{get;init;}=new();
         public A LocalWater{get;init;}=new();
@@ -67,7 +69,7 @@ public sealed class TerrainRingMeshGeometry
         if(weights==Vector4.Zero&&f.last_island<=0)weights=builder._native_regions.weights(x,z);
         return new Sample(h,weights,f.last_surface,f.last_geology,(float)f.last_jungle,Four(f.last_forest),Four(f.last_savanna),Four(f.last_swamp),Four(f.last_mountain),f.last_coast,f.last_tropical,f.last_badlands,f.last_badlands_palette,e[0],e[1],e[2],e[3],e[4],e[5],e[6],e[7],(float)f.last_water);
     }
-    internal Data Build(TerrainMeshBuilder builder,TerrainRingLayout.Patch patch,int resolution,Func<bool>? cancelled=null,Action<string>? stage=null,TerrainSharedSamples? shared=null,Data? sameTile=null,bool surfaceOnly=false)
+    internal Data Build(TerrainMeshBuilder builder,TerrainRingLayout.Patch patch,int resolution,Func<bool>? cancelled=null,Action<string>? stage=null,TerrainSharedSamples? shared=null,Data? sameTile=null,bool surfaceOnly=false,Data? sameWorldTile=null)
     {
         // A coverage-only change must not resample an identical world lattice.
         if(sameTile is not null&&(sameTile.Patch.Key!=patch.Key||sameTile.Patch.Size!=patch.Size||
@@ -88,7 +90,7 @@ public sealed class TerrainRingMeshGeometry
             long bytes=retainedSidecars.Bytes+TerrainPayloadMemory.Estimate(sameTile.Structures)+TerrainPayloadMemory.Estimate(sameTile.Features)+
                 TerrainPayloadMemory.Estimate(sameTile.StructureFlow)+TerrainPayloadMemory.Estimate(ground)+TerrainPayloadMemory.Estimate(collisionData);
             return sameTile with{Patch=patch,Topology=grid,Arrays=null!,ProductRevision=Data.NewRevision(),GpuPage=null,
-                AuthoritativeGround=ground,Collision=collisionData,AdditionalBytes=bytes,LocalWater=new A(),GeometryFingerprint=""};
+                AuthoritativeGround=ground,Collision=collisionData,GroundRevision=Data.NewRevision(),AdditionalBytes=bytes,LocalWater=new A(),GeometryFingerprint=""};
         }
         builder.RingOwns=p=>patch.Contains(p.X,p.Y);
         try
@@ -112,7 +114,8 @@ public sealed class TerrainRingMeshGeometry
                 WaterLevel = builder.water_level
             };
             if(cancelled?.Invoke()==true)throw new OperationCanceledException();
-            var sidecars=sameTile?.Sidecars;
+            var sidecarSource=sameTile?.Sidecars is not null?sameTile:sameWorldTile;
+            var sidecars=sidecarSource?.Sidecars;
             if(sidecars is null)
             {
                 // Build each complete root once, including initially masked roots.
@@ -130,11 +133,11 @@ public sealed class TerrainRingMeshGeometry
                 builder.RingOwns=p=>patch.Contains(p.X,p.Y);
             }
             stage?.Invoke("feature ownership");
-            bool sameStructures=sameTile?.Sidecars is not null&&sidecars.SameStructureOwnership(sameTile.Patch,patch);
-            bool sameFeatures=sameTile?.Sidecars is not null&&sidecars.SameFeatureOwnership(sameTile.Patch,patch);
-            var structures=sameStructures?sameTile!.Structures:sidecars.Structures(patch);
-            var features=sameFeatures?sameTile!.Features:sidecars.Features(patch);
-            var flow=sameStructures?sameTile!.StructureFlow:new D();
+            bool sameStructures=sidecarSource?.Sidecars is not null&&sidecars.SameStructureOwnership(sidecarSource.Patch,patch);
+            bool sameFeatures=sidecarSource?.Sidecars is not null&&sidecars.SameFeatureOwnership(sidecarSource.Patch,patch);
+            var structures=sameStructures?sidecarSource!.Structures:sidecars.Structures(patch);
+            var features=sameFeatures?sidecarSource!.Features:sidecars.Features(patch);
+            var flow=sameStructures?sidecarSource!.StructureFlow:new D();
             if(!sameStructures&&structures.Count>2&&structures[2].VariantType!=Variant.Type.Nil&&structures[2].AsGodotArray().Count>0)
             {
                 using var coordinates=new AlienTissueCoordinates();
@@ -147,7 +150,7 @@ public sealed class TerrainRingMeshGeometry
             using var collision=new TerrainCollision();var collisionData=sameStructures&&sameFeatures&&sameTile is not null
                 ?(ground.Count>0?collision.remask_ground(ground,sameTile.Collision,features):sameTile.Collision)
                 :collision.prepare_irregular(ground,ground.Count>0,structures,features,true);
-            long bytes=sidecars.Bytes+TerrainPayloadMemory.Estimate(structures)+TerrainPayloadMemory.Estimate(features)+TerrainPayloadMemory.Estimate(flow)+detail.Count*16L+TerrainPayloadMemory.Estimate(ground)+TerrainPayloadMemory.Estimate(collisionData);return data with{Structures=structures,Features=features,StructureFlow=flow,AuthoritativeGround=ground,Collision=collisionData,AdditionalBytes=bytes,WaterEnabled=builder.RingWaterEnabled,BeachesEnabled=builder.RingBeachesEnabled,WaterLevel=builder.water_level,RefinementRegions=detail.ToArray(),Sidecars=sidecars};
+            long bytes=sidecars.Bytes+TerrainPayloadMemory.Estimate(structures)+TerrainPayloadMemory.Estimate(features)+TerrainPayloadMemory.Estimate(flow)+detail.Count*16L+TerrainPayloadMemory.Estimate(ground)+TerrainPayloadMemory.Estimate(collisionData);return data with{Structures=structures,Features=features,StructureFlow=flow,AuthoritativeGround=ground,Collision=collisionData,AdditionalBytes=bytes,WaterEnabled=builder.RingWaterEnabled,BeachesEnabled=builder.RingBeachesEnabled,WaterLevel=builder.water_level,RefinementRegions=detail.ToArray(),Sidecars=sidecars,HasStructureCollision=collisionData.ContainsKey("structure_index")||collisionData["cavity_faces"].AsVector3Array().Length>0};
         }
         finally{builder.RingOwns=null;}
     }

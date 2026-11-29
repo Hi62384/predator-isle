@@ -29,6 +29,10 @@ public partial class ChunkTerrain
     private double ringLastStreamingMilliseconds,ringWorstStreamingMilliseconds;
     private long ringStreamingFrames,ringOverBudgetFrames;
     private readonly long[] ringRecenters=new long[TerrainRingResidency.LevelCount];
+    private readonly int[] ringRetained=new int[4],ringIncoming=new int[4],ringCoverageChanges=new int[4],ringRetired=new int[4];
+    private MeshInstance3D[] ringCollisionNodes=Array.Empty<MeshInstance3D>();
+    private TerrainRingDebugMap? ringDebugMap;
+    [Export] public bool show_ring_debug_map{get;set;}
     private ulong ringLastPlanTime;
     private ulong ringPublicationStarted;
     private int ringCaveCursor;
@@ -56,7 +60,10 @@ public partial class ChunkTerrain
                 ["requested_full_tiles"]=patches.Count(p=>p.Hole.Empty),
                 ["requested_partial_tiles"]=patches.Count(p=>!p.Hole.Empty),
                 ["committed_tiles"]=committed?.Patches.Count(p=>p.Key.Z==level)??0,
-                ["recenter_requests"]=ringRecenters[level]
+                ["recenter_requests"]=ringRecenters[level],["retained"]=ringRetained[level],["incoming"]=ringIncoming[level],
+                ["coverage_changes"]=ringCoverageChanges[level],["retiring"]=ringRetired[level],
+                ["cache_hits"]=stream.RingCacheHits[level],["cache_misses"]=stream.RingCacheMisses[level],
+                ["fresh_builds"]=stream.RingFreshBuilds[level],["remasked_builds"]=stream.RingRemasks[level],["worker_jobs"]=stream.RingJobs(level)
             };
             if(committed?.Residency is {} published)
             {
@@ -147,6 +154,8 @@ public partial class ChunkTerrain
             ["cache_hits"]=ringStream.CacheHits,
             ["cache_misses"]=ringStream.CacheMisses,
             ["cache_bytes"]=ringStream.ResidentCacheBytes,
+            ["ground_shape_cache_hits"]=_collision.GroundShapeHits,["ground_shape_builds"]=_collision.GroundShapeBuilds,
+            ["last_upload_ms"]=ringLastUploadMilliseconds,
         };
     }
     private void InitializeRings()
@@ -165,6 +174,12 @@ public partial class ChunkTerrain
         chunk_size=ring_settings.base_patch_metres;maximum_lod=ring_settings.outer_rings;chunk_resolution=close_resolution=middle_resolution=ring_settings.subdivisions();worker_count=Math.Max(1,Math.Min(worker_count,ring_settings.maximum_workers));upload_budget_ms=ring_settings.upload_budget_ms;ringLayout=new TerrainRingLayout(chunk_size,maximum_lod,ring_settings.render_distance_metres);maximum_lod=ringLayout.OuterRings;
         var topology=new TerrainRingTopology();
         ringStream=new TerrainRingStream(topology,ring_settings.filtered_distant_heights){GenerateShapeRefinement=false,ShareSamples=(ring_settings.shared_samples||OS.GetCmdlineUserArgs().Contains("terrain-shared-samples=on"))&&!OS.GetCmdlineUserArgs().Contains("terrain-shared-samples=off"),GpuGrids=!authority_only&&(ring_settings.gpu_render_grids||OS.GetCmdlineUserArgs().Contains("terrain-render=grid"))&&!OS.GetCmdlineUserArgs().Contains("terrain-render=cpu"),MaximumWorkers=worker_count,CacheBudgetBytes=(long)ring_settings.cache_mebibytes*1024*1024};ringBudget=new TerrainRingBudget(ring_settings);
+        if(!authority_only&&(show_ring_debug_map||OS.GetCmdlineUserArgs().Contains("terrain-ring-debug-map")))
+        {
+            var overlay=new CanvasLayer{Layer=90};AddChild(overlay);
+            ringDebugMap=new TerrainRingDebugMap{Position=new Vector2(14,106),MouseFilter=Control.MouseFilterEnum.Ignore};
+            overlay.AddChild(ringDebugMap);
+        }
         // Automatic generation selects CPU/GPU using completed job latency.
         // Do not globally pause generation or shrink GPU batches due to FPS.
         NumericalFrameGate=null;
@@ -199,8 +214,18 @@ public partial class ChunkTerrain
             var plan = authority_only
                 ? AuthorityPlan(focusXZ, CaveStreams().SelectMany(stream=>stream.detail_rectangles()).ToList())
                 : TerrainRingRefinement.Apply(ringLayout.Select(focusXZ,_teleport_pending?null:ringStream.Requested),CaveStreams().SelectMany(stream=>stream.detail_rectangles()).ToArray());
-            var previousResidency=ringStream.Requested?.Residency;
+            var previousPlan=ringStream.Requested;
+            var previousResidency=previousPlan?.Residency;
             if(!ringStream.Request(plan,ring_settings.subdivisions(),ringSourceRevision))return;
+            var changes=TerrainRingLayout.Compare(previousPlan,plan);
+            var replacementKeys=changes.Replaced.Select(p=>p.Key).ToHashSet();
+            for(int level=0;level<=ringLayout.OuterRings;level++)
+            {
+                ringRetained[level]=changes.Retained.Count(p=>p.Key.Z==level);
+                ringIncoming[level]=changes.Required.Count(p=>p.Key.Z==level&&!replacementKeys.Contains(p.Key));
+                ringCoverageChanges[level]=changes.Replaced.Count(p=>p.Key.Z==level);
+                ringRetired[level]=changes.Retired.Count(p=>p.Key.Z==level);
+            }
             if(previousResidency is {} previous&&plan.Residency is {} next)
                 for(int level=0;level<=ringLayout.OuterRings;level++)
                     if(previous.At(level).Anchor!=next.At(level).Anchor)ringRecenters[level]++;
@@ -223,7 +248,7 @@ public partial class ChunkTerrain
             queued=now;
         }
         var planar=new Vector2(point.X,point.Z);
-        var collisionCell=(point/256f).Floor();if(collisionCell!=_last_structure_collision_cell){_last_structure_collision_cell=collisionCell;foreach(var value in _active_chunks.Values)_update_near_collision(Obj<MeshInstance3D>(value),false,true);}
+        var collisionCell=(point/256f).Floor();if(collisionCell!=_last_structure_collision_cell){_last_structure_collision_cell=collisionCell;foreach(var node in ringCollisionNodes)_update_near_collision(node,false,true);}
         if(authority_only){long signature=AuthorityInterestSignature();if(signature!=authorityPlanSignature&&(ringStream.IsCoverageComplete||Time.GetTicksMsec()-ringLastPlanTime>=500)){authorityPlanSignature=signature;RefreshRings(Vector3.Inf);}authorityCollisionRefresh+=delta;if(authorityCollisionRefresh>=1){authorityCollisionRefresh=0;foreach(var value in _active_chunks.Values)_update_near_collision(Obj<MeshInstance3D>(value),false,true);}}
         else if(!_teleport_pending&&ringLayout!.NeedsUpdate(planar,ringStream.Requested))
         {
@@ -260,6 +285,7 @@ public partial class ChunkTerrain
         if(capacity==1&&caveTurn&&ringStream.RunningJobs==0)preferCaveLane=false;
         Mark("cave");CommitRings();Mark("commit");
         UpdateFlightSurface(point);Mark("edges");RefreshAuthorityGroundCuts();
+        if(ringDebugMap is not null)ringDebugMap.SetSnapshot(ringStream.Requested,ringStream.Committed,planar);
         RecordStreamingFrame((Time.GetTicksUsec()-frameStart)/1000.0);
     }
     internal double LastTerrainStreamingMilliseconds=>ringLastStreamingMilliseconds;
@@ -296,6 +322,8 @@ public partial class ChunkTerrain
         ulong begin=Time.GetTicksUsec();
         foreach(var key in _active_chunks.Keys)if(!ringNext.TryGetValue(key,out var next)||Obj<MeshInstance3D>(next)!=Obj<MeshInstance3D>(_active_chunks[key]))_release_node(Obj<MeshInstance3D>(_active_chunks[key]));
         _active_chunks=ringNext;
+        ringCollisionNodes=committedRender.Values.Where(d=>d.Patch.Key.Z<=1||d.HasStructureCollision)
+            .Select(d=>Obj<MeshInstance3D>(_active_chunks[d.Patch.Key])).ToArray();
         // Staged owners have already prepared their collision. Unchanged owners
         // retain their nodes, shapes, material state and cave cut bindings.
         foreach(var value in _staged.Values)

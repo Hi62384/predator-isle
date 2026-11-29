@@ -129,6 +129,7 @@ public partial class ChunkTerrain
             {
                 var key=new Vector3I(cell.X,cell.Y,0);
                 if(flightNodes.ContainsKey(cell)||_active_chunks.ContainsKey(key)||CaveOwnsTerrainCell(cell))continue;
+                if(CommittedCell(cell.X,cell.Y)&&!CaveRimNeedsFallback(cell))continue;
                 // Retained rim support can be outside the regular fine window;
                 // never alias its wrapped coverage-mask texel with a new tile.
                 if(flightNodes.Keys.Any(other=>(other.X&7)==(cell.X&7)&&(other.Y&7)==(cell.Y&7)))continue;
@@ -256,6 +257,8 @@ public partial class ChunkTerrain
                 if(Math.Max(Math.Abs(x),Math.Abs(z))!=radius)continue;
                 var key=new Vector3I(pivot.X+x,pivot.Y+z,level);
                 if(middleNodes.ContainsKey(key) || committedRender.TryGetValue(key,out var existing)&&existing.Patch.Hole.Empty)continue;
+                int span=level==1?5:25;
+                if(!NeedsMiddleFallback(key,span)&&!CaveRimNeedsMiddleFallback(key,span))continue;
                 var data=ringStream!.ReadyFlight(key);
                 if(data is null)continue;
                 if(!allowAdditions){previewNeedsRetry=true;continue;}

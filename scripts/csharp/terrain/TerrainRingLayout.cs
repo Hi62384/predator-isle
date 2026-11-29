@@ -113,14 +113,14 @@ public sealed class TerrainRingLayout
                 var hole=level==0?Mask.None:Mask.FromVisible(TerrainRingResidency.VisibleMask(cell,residency.At(level-1)));
                 if(hole.Full)continue;
                 int divisor=1;
-                if(level==3 && hole.Empty)
+                if(level==3)
                 {
                     long distance=TerrainRingResidency.Offset(cell,window.Anchor);
                     // Preserve high quality around the middle footprint. Retain
                     // the current band in a one-tile deadband at either threshold.
                     int previousDivisor=priorFar?.GetValueOrDefault(cell,0)??0;
-                    divisor=distance<=1?1:distance>=5?4:distance==2
-                        ?(previousDivisor==1?1:2):distance==4
+                    divisor=distance<=2?1:distance>=6?4:distance==3
+                        ?(previousDivisor==1?1:2):distance==5
                         ?(previousDivisor==4?4:2):2;
                 }
                 patches.Add(new Patch(new Vector3I(cell.X,cell.Z,level),size,hole){DetailDivisor=divisor});

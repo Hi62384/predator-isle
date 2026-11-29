@@ -46,7 +46,7 @@ internal sealed class TerrainRingSidecars
     internal bool SameFeatureOwnership(TerrainRingLayout.Patch a,TerrainRingLayout.Patch b)=>
         a.Hole==b.Hole||featureRoots.All(root=>Owns(a,root)==Owns(b,root));
     internal A Structures(TerrainRingLayout.Patch patch)=>
-        SelectSurfaces(structures,structureRanges,patch);
+        SelectSurfaces(structures,structureRanges,patch,true);
     internal Rect2[] StructureDetail(TerrainRingLayout.Patch patch)=>
         structureRanges.Where(r=>r.Detail.HasValue&&Owns(patch,r.Root)).Select(r=>r.Detail!.Value).ToArray();
     internal D Features(TerrainRingLayout.Patch patch)
@@ -69,7 +69,7 @@ internal sealed class TerrainRingSidecars
         return output;
     }
 
-    private static A SelectSurfaces(A source,TerrainOwnedRange[] ranges,TerrainRingLayout.Patch patch)
+    private static A SelectSurfaces(A source,TerrainOwnedRange[] ranges,TerrainRingLayout.Patch patch,bool absentIsNil=false)
     {
         if(patch.Hole.Empty||ranges.All(r=>Owns(patch,r.Root)))return source;
         var result=source.Duplicate();
@@ -81,7 +81,7 @@ internal sealed class TerrainRingSidecars
             var roots=ranges.Where(r=>r.Surface==surface).ToArray();
             var visible=roots.Where(r=>Owns(patch,r.Root)).ToArray();
             if(visible.Length==roots.Length)continue;
-            if(visible.Length==0){result[surface]=new A();continue;}
+            if(visible.Length==0){result[surface]=absentIsNil?default(Variant):Variant.From(new A());continue;}
             int count=visible.Sum(r=>r.Count);
             var vertices=new Vector3[count];var normals=new Vector3[count];
             var colors=new Color[count];var uv=new Vector2[count];

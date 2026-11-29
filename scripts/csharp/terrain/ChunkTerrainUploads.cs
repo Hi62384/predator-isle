@@ -69,7 +69,8 @@ public partial class ChunkTerrain
             var carrier=new A();carrier.Resize((int)Mesh.ArrayType.Max);carrier[(int)Mesh.ArrayType.Vertex]=new[]{page.Bounds.Position,page.Bounds.End,page.Bounds.Position};mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,carrier);
         }
         else mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,null,null,(Mesh.ArrayFormat)flags);
-        if(gridData is not null){mesh.SetMeta("collision_data",gridData.Collision);mesh.SetMeta("edge_profiles",new D());}
+        if(gridData is not null){mesh.SetMeta("collision_data",gridData.Collision);mesh.SetMeta("edge_profiles",new D());
+            if(gridData.AuthoritativeGround.Count>0)mesh.SetMeta("ring_ground_revision",gridData.GroundRevision);}
         else{mesh.SetMeta("collision_data",result!["collision_data"]);mesh.SetMeta("edge_profiles",result!["edge_profiles"]);}
         if(gridData?.GpuPage is null&&_cave_streamer is not null&&key.Z<=1)mesh.SetMeta("terrain_cpu_arrays",arrays);
         surfaceEnd=Time.GetTicksUsec();
@@ -124,7 +125,7 @@ public partial class ChunkTerrain
             if(flow.Count>0){texture=Texture(flow["columns"].AsInt32(),flow["rows"].AsInt32(),Image.Format.Rgbaf,flow["data"].AsByteArray());structureMesh.SetMeta("alien_tissue_flow",texture);structureMesh.SetMeta("alien_tissue_flow_span",flow["span"]);structureMesh.SetMeta("alien_tissue_flow_offset",flow["offset"]);}
             for(int i=0;i<3;i++)
             {
-                if(structures[i].VariantType==Variant.Type.Nil)continue;var m=_extension_materials[i];
+                if(structures[i].VariantType==Variant.Type.Nil||structures[i].AsGodotArray().Count==0)continue;var m=_extension_materials[i];
                 if(i==2&&texture is not null){m=(ShaderMaterial)m.Duplicate();m.SetShaderParameter("alien_tissue_flow",texture);m.SetShaderParameter("alien_tissue_flow_enabled",true);m.SetShaderParameter("alien_tissue_flow_span",flow["span"]);m.SetShaderParameter("alien_tissue_flow_offset",flow["offset"]);}
                 structureMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,structures[i].AsGodotArray());structureMesh.SurfaceSetMaterial(structureMesh.GetSurfaceCount()-1,m);
             }
