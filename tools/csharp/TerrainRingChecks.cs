@@ -208,7 +208,7 @@ internal static class TerrainRingChecks
                 for(int i=0;i<row;i++){Edge(i,0,-.001);Edge((row-1)*row+i,0,.001);Edge(i*row,-.001,0);Edge(i*row+row-1,.001,0);}
                 void Edge(int index,double dx,double dz)
                 {
-                    var v=vertices[index];double x=data.Patch.OriginX+v.X,z=data.Patch.OriginZ+v.Z;double px=dx==0?Math.Clamp(x,data.Patch.OriginX+.001,data.Patch.OriginX+data.Patch.Size-.001):x+dx,pz=dz==0?Math.Clamp(z,data.Patch.OriginZ+.001,data.Patch.OriginZ+data.Patch.Size-.001):z+dz;var owner=plan.Owner(px,pz);if(owner is null||owner.Value.Key.Z<=data.Patch.Key.Z)return;
+                    var v=vertices[index];double x=data.Patch.OriginX+v.X,z=data.Patch.OriginZ+v.Z;double px=dx==0?Math.Clamp(x,data.Patch.OriginX+.001,data.Patch.OriginX+data.Patch.Size-.001):x+dx,pz=dz==0?Math.Clamp(z,data.Patch.OriginZ+.001,data.Patch.OriginZ+data.Patch.Size-.001):z+dz;var owner=plan.Owner(px,pz);if(owner is null||owner.Value.Key.Z<data.Patch.Key.Z||owner.Value.Key.Z==data.Patch.Key.Z&&owner.Value.VisualResolution(16)>=data.Patch.VisualResolution(16))return;
                     var other=cut.Meshes.Single(m=>m.Patch.Key==owner.Value.Key);var grid=other.Topology;var points=other.Arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();double lx=x-other.Patch.OriginX,lz=z-other.Patch.OriginZ;double expected=double.NaN;var axis=grid.Axis.Span;
                     for(int iz=0;iz<axis.Length-1;iz++)for(int ix=0;ix<axis.Length-1;ix++)
                     {
@@ -224,7 +224,7 @@ internal static class TerrainRingChecks
     }
     private static TerrainRingMeshGeometry.Data Surface(TerrainRingLayout.Patch patch,TerrainRingTopology topology)
     {
-        var grid=topology.Get(16,patch.Key.Z>0,patch.Hole);int row=grid.Axis.Length,count=grid.VertexCount;var vertices=new Vector3[count];var normals=new Vector3[count];var colors=new Color[count];var uv=new Vector2[count];var controls=new float[count*4];var axis=grid.Axis.Span;
+        var grid=topology.Get(patch.VisualResolution(16),patch.Key.Z>0,patch.Hole);int row=grid.Axis.Length,count=grid.VertexCount;var vertices=new Vector3[count];var normals=new Vector3[count];var colors=new Color[count];var uv=new Vector2[count];var controls=new float[count*4];var axis=grid.Axis.Span;
         for(int z=0;z<row;z++)for(int x=0;x<row;x++){double lx=patch.Size*axis[x]/grid.Denominator,lz=patch.Size*axis[z]/grid.Denominator;int i=z*row+x;vertices[i]=new Vector3((float)lx,(float)(Math.Sin((patch.OriginX+lx)*.003)*3+Math.Cos((patch.OriginZ+lz)*.002)),(float)lz);normals[i]=Vector3.Up;colors[i]=new Color(0,0,0,1);uv[i]=new Vector2(1000,0);controls[i*4]=255*65536;}
         var arrays=new A();arrays.Resize((int)Mesh.ArrayType.Max);arrays[(int)Mesh.ArrayType.Vertex]=vertices;arrays[(int)Mesh.ArrayType.Normal]=normals;arrays[(int)Mesh.ArrayType.Color]=colors;arrays[(int)Mesh.ArrayType.TexUV]=uv;for(int i=0;i<3;i++)arrays[(int)Mesh.ArrayType.Custom0+i]=new float[count*4];arrays[(int)Mesh.ArrayType.Custom3]=controls;arrays[(int)Mesh.ArrayType.Index]=grid.Indices.ToArray();return new(patch,grid,arrays,Array.Empty<byte>(),0,0,-1,Array.Empty<byte>(),0);
     }
@@ -293,7 +293,7 @@ internal static class TerrainRingChecks
                     var point=vertices[index];double x=data.Patch.OriginX+point.X,z=data.Patch.OriginZ+point.Z;
                     double px=dx==0?Math.Clamp(x,data.Patch.OriginX+.001,data.Patch.OriginX+data.Patch.Size-.001):x+dx;
                     double pz=dz==0?Math.Clamp(z,data.Patch.OriginZ+.001,data.Patch.OriginZ+data.Patch.Size-.001):z+dz;
-                    var owner=plan.Owner(px,pz);if(owner is null||owner.Value.Key.Z<=data.Patch.Key.Z)return;
+                    var owner=plan.Owner(px,pz);if(owner is null||owner.Value.Key.Z<data.Patch.Key.Z||owner.Value.Key.Z==data.Patch.Key.Z&&owner.Value.VisualResolution(16)>=data.Patch.VisualResolution(16))return;
                     if(!coarseOwners.TryGetValue(index,out var owners))coarseOwners[index]=owners=new HashSet<Vector3I>();owners.Add(owner.Value.Key);
                     var coarse=byKey[owner.Value.Key];var knots=coarse.Topology.Axis.Span;var points=coarse.Arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
                     double ux=(x-coarse.Patch.OriginX)/coarse.Patch.Size*coarse.Topology.Denominator,uz=(z-coarse.Patch.OriginZ)/coarse.Patch.Size*coarse.Topology.Denominator;

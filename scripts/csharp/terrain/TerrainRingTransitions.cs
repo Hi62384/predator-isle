@@ -55,7 +55,7 @@ public static class TerrainRingTransitions
             return null;
         }
         // Coarser rings are finalized first, so a corner shared by three levels has one height.
-        foreach(var patch in plan.Patches.OrderByDescending(p=>p.Key.Z))
+        foreach(var patch in plan.Patches.OrderByDescending(p=>p.Key.Z).ThenBy(p=>originals[p.Key].Topology.Denominator))
         {
             if(cancelled?.Invoke()==true)throw new OperationCanceledException();
             var original=originals[patch.Key];int row=original.Topology.Axis.Length;var visits=new List<(int Index,TerrainRingLayout.Patch Owner)>();
@@ -89,11 +89,19 @@ public static class TerrainRingTransitions
             final[patch.Key]=data;next[key]=(data,resolved.Count,adjustment);stitched+=resolved.Count;maxAdjustment=Math.Max(maxAdjustment,adjustment);
             void Find(int index,double dx,double dz)
             {
-                if(patch.Key.Z>=plan.OuterRings)return;var axis=original.Topology.Axis.Span;double x=patch.OriginX+patch.Size*axis[index%row]/original.Topology.Denominator,z=patch.OriginZ+patch.Size*axis[index/row]/original.Topology.Denominator;
+                var axis=original.Topology.Axis.Span;double x=patch.OriginX+patch.Size*axis[index%row]/original.Topology.Denominator,z=patch.OriginZ+patch.Size*axis[index/row]/original.Topology.Denominator;
                 // Probe the open edge, including at its endpoint. A half-open corner
                 // otherwise selects a diagonal tile, which need not be an edge neighbor.
                 double px=dx==0?Math.Clamp(x,patch.OriginX+epsilon,patch.OriginX+patch.Size-epsilon):x+dx,pz=dz==0?Math.Clamp(z,patch.OriginZ+epsilon,patch.OriginZ+patch.Size-epsilon):z+dz;
-                var owner=Owner(px,pz);if(owner is null||owner.Value.Key.Z<=patch.Key.Z)return;if(owner.Value.Key.Z!=patch.Key.Z+1)throw new InvalidOperationException($"Adjacent terrain ring boundaries must differ by exactly one five-to-one level: {patch.Key} -> {owner.Value.Key}.");visits.Add((index,owner.Value));
+                var owner=Owner(px,pz);
+                if(owner is null||owner.Value.Key.Z<patch.Key.Z)return;
+                if(owner.Value.Key.Z==patch.Key.Z)
+                {
+                    if(originals[owner.Value.Key].Topology.Denominator>=original.Topology.Denominator)return;
+                }
+                else if(owner.Value.Key.Z!=patch.Key.Z+1)
+                    throw new InvalidOperationException($"Adjacent terrain ring boundaries must differ by exactly one five-to-one level: {patch.Key} -> {owner.Value.Key}.");
+                visits.Add((index,owner.Value));
             }
         }
         if(cache is not null)cache.Entries=next;return new Result(plan.Patches.Select(p=>final[p.Key]).ToArray(),stitched,maxAdjustment);
@@ -107,7 +115,7 @@ public static class TerrainRingTransitions
         var views=new Dictionary<Vector3I,Working>();
         // Sorted ownership makes the choice independent of worker completion and
         // input enumeration. A shared vertex always takes one original product.
-        foreach(var patch in plan.Patches.OrderBy(p=>p.Key.X).ThenBy(p=>p.Key.Y))
+        foreach(var patch in plan.Patches.OrderBy(p=>originals[p.Key].Topology.Denominator).ThenBy(p=>p.Key.X).ThenBy(p=>p.Key.Y))
         {
             if(cancelled?.Invoke()==true)throw new OperationCanceledException();
             var data=originals[patch.Key];views.Add(patch.Key,new Working(data,false));

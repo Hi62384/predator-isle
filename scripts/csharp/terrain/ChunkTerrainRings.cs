@@ -280,7 +280,8 @@ public partial class ChunkTerrain
             var data=ringUploading.Meshes[ringUploadIndex++];var key=data.Patch.Key;
             if(_active_chunks.TryGetValue(key,out var value))
             {
-                var prior=Obj<MeshInstance3D>(value);if(prior.GetMeta("ring_source_revision",-1L).AsInt64()==ringSourceRevision&&prior.GetMeta("ring_geometry_fingerprint","").AsString()==data.GeometryFingerprint){ringNext[key]=prior;continue;}
+                var prior=Obj<MeshInstance3D>(value);
+                if(committedRender.TryGetValue(key,out var published)&&published.GeometryFingerprint==data.GeometryFingerprint){ringNext[key]=prior;continue;}
             }
             var mesh=UploadRing(data,data.GpuPage is null?data.Arrays:new A());if(data.GpuPage is not null)ringGpuGrids.AttachPayload(mesh,data);mesh.SetMeta("terrain_canonical_surface",true);var owned=new A();foreach(var region in data.Patch.OwnedRegions())owned.Add(region);mesh.SetMeta("terrain_owned_regions",owned);_stage_chunk(key,data.Topology.Axis.Length-1,mesh);var node=Obj<MeshInstance3D>(_staged[key]);node.SetMeta("ring_source_revision",ringSourceRevision);node.SetMeta("ring_geometry_fingerprint",data.GeometryFingerprint);ringNext[key]=node;uploaded++;
             if(uploaded>=chunks_created_per_frame||(Time.GetTicksUsec()-begin)/1000.0>=ringBudget.UploadMilliseconds)break;
@@ -293,8 +294,17 @@ public partial class ChunkTerrain
         if(_teleport_pending&&_cave_streamer is not null&&!_cave_streamer.position_ready(_teleport_destination))return;foreach(var stream in CaveStreams())if(!stream.partition_ready(Values(ringNext)))return;if(!ringStream.Acknowledge(ringUploadGeneration))return;
         committedRender=ringUploading.Meshes.ToDictionary(data=>data.Patch.Key);
         ulong begin=Time.GetTicksUsec();
-        foreach(var key in _active_chunks.Keys)if(!ringNext.TryGetValue(key,out var next)||Obj<MeshInstance3D>(next)!=Obj<MeshInstance3D>(_active_chunks[key]))_release_node(Obj<MeshInstance3D>(_active_chunks[key]));_active_chunks=ringNext;_staged.Clear();
-        foreach(var value in _active_chunks.Values){var node=Obj<MeshInstance3D>(value);if(!node.Visible)node.SetMeta("published_usec",(long)Time.GetTicksUsec());node.Visible=true;_update_near_collision(node);_collision.activate(node,terrain_collision_enabled);}
+        foreach(var key in _active_chunks.Keys)if(!ringNext.TryGetValue(key,out var next)||Obj<MeshInstance3D>(next)!=Obj<MeshInstance3D>(_active_chunks[key]))_release_node(Obj<MeshInstance3D>(_active_chunks[key]));
+        _active_chunks=ringNext;
+        // Staged owners have already prepared their collision. Unchanged owners
+        // retain their nodes, shapes, material state and cave cut bindings.
+        foreach(var value in _staged.Values)
+        {
+            var node=Obj<MeshInstance3D>(value);
+            node.SetMeta("published_usec",(long)Time.GetTicksUsec());node.Visible=true;
+            _collision.activate(node,terrain_collision_enabled);
+        }
+        _staged.Clear();
         if(ringStream.IsCoverageComplete)committed_revision=partition_revision;_startup_coverage_complete=ringStream.IsCoverageComplete;_ready_edge_certificates.Clear();foreach(var stream in CaveStreams())stream.partition_committed();ringNext=new D();ringUploading=null;
         if(_teleport_pending){target!.GlobalPosition=_teleport_destination;_teleport_pending=false;_update_water_position();}if(profile_streaming)max_partition_swap_ms=Math.Max(max_partition_swap_ms,(Time.GetTicksUsec()-begin)/1000.0);
     }

@@ -30,6 +30,10 @@ public sealed class TerrainRingLayout
     }
     public readonly record struct Patch(Vector3I Key,double Size,Mask Hole)
     {
+        // Far quality changes only with the independent 4 km loading window.
+        // A power-of-two divisor retains nested edge knots in every quality profile.
+        public int DetailDivisor{get;init;}=1;
+        public int VisualResolution(int resolution)=>Math.Max(1,resolution/Math.Max(1,DetailDivisor));
         public double OriginX=>Key.X*Size;
         public double OriginZ=>Key.Y*Size;
         public Rect2 Bounds=>new(new Vector2((float)OriginX,(float)OriginZ),Vector2.One*(float)Size);
@@ -99,6 +103,7 @@ public sealed class TerrainRingLayout
         double scale=32/BaseSize;
         var residency=TerrainRingResidency.Select(previous?.Residency,camera.X*scale,camera.Y*scale,RenderDistance*scale);
         var patches=new List<Patch>();
+        var priorFar=previous?.Patches.Where(p=>p.Key.Z==3).ToDictionary(p=>new TerrainRingResidency.Cell(p.Key.X,p.Key.Y),p=>p.DetailDivisor);
         for(int level=0;level<=OuterRings;level++)
         {
             double size=Size(level);
@@ -107,7 +112,18 @@ public sealed class TerrainRingLayout
             {
                 var hole=level==0?Mask.None:Mask.FromVisible(TerrainRingResidency.VisibleMask(cell,residency.At(level-1)));
                 if(hole.Full)continue;
-                patches.Add(new Patch(new Vector3I(cell.X,cell.Z,level),size,hole));
+                int divisor=1;
+                if(level==3 && hole.Empty)
+                {
+                    long distance=TerrainRingResidency.Offset(cell,window.Anchor);
+                    // Preserve high quality around the middle footprint. Retain
+                    // the current band in a one-tile deadband at either threshold.
+                    int previousDivisor=priorFar?.GetValueOrDefault(cell,0)??0;
+                    divisor=distance<=1?1:distance>=5?4:distance==2
+                        ?(previousDivisor==1?1:2):distance==4
+                        ?(previousDivisor==4?4:2):2;
+                }
+                patches.Add(new Patch(new Vector3I(cell.X,cell.Z,level),size,hole){DetailDivisor=divisor});
             }
         }
         double outerSize=Size(OuterRings);var outer=residency.At(OuterRings);
