@@ -102,9 +102,10 @@ public partial class CaveNetwork
             float reach=(float)(74+sourceRock.Dissolution*260);
             bool Fits(Vector3 a,Vector3 b,float width,float height,int kind)
             {
-                if(!CaveField.FitsSpatialIndex(a,b,new Vector2(width,height),kind))return false;
-                var lo=a.Min(b)-new Vector3(width,kind==4?height:0,width);
-                var hi=a.Max(b)+new Vector3(width,height,width);
+                if(!CaveField.FitsSpatialIndex(a,b,new Vector2(width,height),kind,kind==0?8:0))return false;
+                float margin=kind==0?CaveField.IndexPadding(new Vector2(width,height),kind,8):0;
+                var lo=a.Min(b)-new Vector3(width+margin,kind==4?height:0,width+margin);
+                var hi=a.Max(b)+new Vector3(width+margin,height+margin,width+margin);
                 if(lo.Y<origin.Y-.01f||lo.X<low.X||hi.X>high.X||lo.Z<low.Y||hi.Z>high.Y)return false;
                 foreach(var obstacle in obstacles)
                 {
@@ -129,8 +130,9 @@ public partial class CaveNetwork
             {
                 if(!Fits(a,b,width,height,kind))return false;
                 result.Add(new D{["parent"]=id,["a"]=a,["b"]=b,["radius"]=width,["height"]=height,["kind"]=kind,["route_growth_source"]=Get(room,"route_growth_source",false),["growth_origin"]=origin});
-                var lo=a.Min(b)-new Vector3(width,kind==4?height:0,width);
-                var hi=a.Max(b)+new Vector3(width,height,width);
+                float margin=kind==0?CaveField.IndexPadding(new Vector2(width,height),kind,8):0;
+                var lo=a.Min(b)-new Vector3(width+margin,kind==4?height:0,width+margin);
+                var hi=a.Max(b)+new Vector3(width+margin,height+margin,width+margin);
                 obstacles.Add(new ErosionBounds(lo,hi,id,false,lo.Y));
                 return true;
             }

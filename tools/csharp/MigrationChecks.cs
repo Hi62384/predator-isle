@@ -49,6 +49,12 @@ public partial class MigrationChecks : Node
                 await Finish();
                 return;
             }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), "cave-fast-path-only") >= 0)
+            {
+                CaveFastPathChecks.Run(Require);
+                GD.Print($"Cave fast path checks passed: {_checks}");
+                await Finish();return;
+            }
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "cave-smoothing") >= 0)
             {
                 CaveMesherOptimizationChecks.RunSmoothing(Require);

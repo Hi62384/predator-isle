@@ -293,11 +293,11 @@ public partial class CaveField : RefCounted, ICaveField
     {
         DetachGeometry(true);
         if (!a.IsFinite() || !b.IsFinite() || !size.IsFinite() || size.X <= 0 || size.Y <= 0 || Begins.Count >= 65536) return false;
-        if(!TryMeasureIndex(a,b,size,kind,out var first,out var last,out var firstChunk,out var lastChunk,
+        if(!TryMeasureIndex(a,b,size,kind,style,out var first,out var last,out var firstChunk,out var lastChunk,
             out bool large,out long indexReferences)||SpatialReferences+indexReferences>2097152)return false;
         SpatialReferences+=indexReferences;
         var ab = new Vector2(b.X - a.X, b.Z - a.Z); Directions.Add(ab); SpanSquared.Add(Math.Max(ab.LengthSquared(), .000001)); SpanLength.Add(ab.Length()); ArchHeight.Add(kind==4?size.Y:size.Y * .6); ArchCenter.Add(kind==4?0:size.Y * .4); ArchScale.Add(Math.Min(size.X, kind==4?size.Y:size.Y * .6));
-        int feature = Begins.Count; Begins.Add(a); Ends.Add(b); Dimensions.Add(size); Kinds.Add((byte)kind); Styles.Add((byte)Math.Clamp(style, 0, 7));
+        int feature = Begins.Count; Begins.Add(a); Ends.Add(b); Dimensions.Add(size); Kinds.Add((byte)kind); Styles.Add((byte)Math.Clamp(style, 0, 15));
         if (continuous_route_floors) { EndpointGrades.Add(double.PositiveInfinity); EndpointGrades.Add(double.PositiveInfinity); }
         foreach (var weights in BiomeFields.Values) weights.Add(Vector2.Zero);
 
@@ -320,19 +320,28 @@ public partial class CaveField : RefCounted, ICaveField
         }
         InvalidatePacked(); return true;
     }
-    internal static bool FitsSpatialIndex(Vector3 a,Vector3 b,Vector2 size,int kind)=>
-        TryMeasureIndex(a,b,size,kind,out _,out _,out _,out _,out _,out _);
+    internal static bool FitsSpatialIndex(Vector3 a,Vector3 b,Vector2 size,int kind,int style=0)=>
+        TryMeasureIndex(a,b,size,kind,style,out _,out _,out _,out _,out _,out _);
+
+    internal static float IndexPadding(Vector2 size,int kind,int style)
+    {
+        float archHeight=kind==4?size.Y:size.Y*.6f;
+        return style>=8?Math.Max(4f,3.8f+.77f*Math.Max(size.X,archHeight)/Math.Min(size.X,archHeight)):4f;
+    }
 
     private static Vector3I IndexCell(Vector3 point)=>new(
         (int)Math.Floor(point.X/BinMetres),(int)Math.Floor(point.Y/BinMetres),(int)Math.Floor(point.Z/BinMetres));
 
-    private static bool TryMeasureIndex(Vector3 a,Vector3 b,Vector2 size,int kind,out Vector3I first,
+    private static bool TryMeasureIndex(Vector3 a,Vector3 b,Vector2 size,int kind,int style,out Vector3I first,
         out Vector3I last,out Vector3I firstChunk,out Vector3I lastChunk,out bool large,out long indexReferences)
     {
         first=last=firstChunk=lastChunk=default;
         large=false;
         indexReferences=0;
-        var low = a.Min(b) - new Vector3(size.X + 4, kind==4?size.Y+4:4, size.X + 4); var high = a.Max(b) + new Vector3(size.X + 4, size.Y + 4, size.X + 4);
+        // A scalar offset expands an anisotropic arch more along its longer
+        // axis. Account for both the new deformation and legacy wall terms.
+        float pad=IndexPadding(size,kind,style);
+        var low = a.Min(b) - new Vector3(size.X + pad, kind==4?size.Y+pad:pad, size.X + pad); var high = a.Max(b) + new Vector3(size.X + pad, size.Y + pad, size.X + pad);
         foreach (float component in new[] { low.X, low.Y, low.Z, high.X, high.Y, high.Z }) if (Math.Abs((double)component) > 2147483646.0 * BinMetres) return false;
         first=IndexCell(low); last=IndexCell(high);
         long sx = (long)last.X - first.X + 1, sy = (long)last.Y - first.Y + 1, sz = (long)last.Z - first.Z + 1;

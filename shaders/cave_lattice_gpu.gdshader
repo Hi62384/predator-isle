@@ -25,7 +25,7 @@ float field_value(int index){
   if(i>=int(range.y))break;
   int at=int(range.x)+i*5;
   vec4 a=data_at(at),b=data_at(at+1),shape=data_at(at+2),direction=data_at(at+3),grades=data_at(at+4);
-  int kind=int(a.w),style=int(b.w);
+  int kind=int(a.w),raw_style=int(b.w),style=raw_style%8;
   if(kind==4){
    vec3 scale=vec3(shape.x,shape.y,shape.x);
    vec3 q3=(p-a.xyz)/scale,axis=(b.xyz-a.xyz)/scale;
@@ -64,7 +64,15 @@ float field_value(int index){
    float fold=.5+.5*sin(phase+y*.43+sin(world.y*.13)*.8);
    arch-=fold*fold*.65*smoothstep(1.0,4.0,y);
   }
-  float value=max(-y,arch+wall);
+  float deformation=0.0;
+  if(raw_style>=8){
+   float bound=2.8*shape.w/max(shape.x,shape.y);
+   float broad=sin(world.x*.071+world.y*.037+sin(world.z*.029)*1.4)*
+       sin(world.z*.057-world.y*.041+sin(world.x*.021));
+   float detail=sin(world.x*.21-world.z*.13+world.y*.17)*sin(world.z*.19+world.y*.11);
+   deformation=bound*(.5+.35*broad+.15*detail)*smoothstep(1.0,4.0,y);
+  }
+  float value=max(-y,arch+wall-deformation);
   if(kind==1)opening=min(opening,value);else closed_value=min(closed_value,value);
  }
  float result=4.0;

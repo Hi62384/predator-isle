@@ -14,7 +14,7 @@ internal static class CaveFastPathChecks
         CheckCompiledWeights(require);
         CheckParentBoundary(require);
         int tested=0;
-        foreach(int style in Enumerable.Range(0,8))
+        foreach(int style in Enumerable.Range(0,16))
         {
             using var field=new CaveField{maximum_depth=1200};
             field.height=Callable.From<double,double,double>((x,z)=>130);

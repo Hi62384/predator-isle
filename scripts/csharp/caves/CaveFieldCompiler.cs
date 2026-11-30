@@ -123,7 +123,7 @@ internal static class CaveFieldCompiler
                 var volume=raw.AsGodotDictionary();string parent=Text(volume,"parent");
                 if(!f.append_feature(volume["a"].AsVector3(),volume["b"].AsVector3(),
                     new Vector2((float)Num(volume,"radius"),(float)Num(volume,"height")),
-                    Int(volume,"kind"),style))return Failed();
+                    Int(volume,"kind"),Int(volume,"kind")==0?style+8:style))return Failed();
                 if(f.BiomeFields.Count>0)f.bind_feature_biomes(f.Begins.Count-1,parent,parent,0,0,0);
             }
             var rooms = Arr(region, "nodes").Duplicate(); foreach (var room in Arr(region, "pockets")) rooms.Add(room);

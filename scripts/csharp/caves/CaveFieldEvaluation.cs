@@ -83,7 +83,12 @@ internal static class CaveFieldEvaluation
                 scale=f.ArchScale[feature];
             if(!double.IsFinite(radial)||!double.IsFinite(vertical)||!double.IsFinite(scale)||scale<=0)
             {uncertain=true;continue;}
-            int style=f.Styles[feature];
+            int rawStyle=f.Styles[feature];
+            int style=rawStyle%8;
+            // Deformation only expands a closed geological sweep, by no
+            // more than three metres in any coordinate. Keep the sign test
+            // conservative even when it cannot resolve the boundary exactly.
+            double deformation=rawStyle>=8?2.8*scale/Math.Max(size.X,f.ArchHeight[feature]):0;
             double lower,upper;
             if(style is 1 or 2 or 3 or 5)
             {
@@ -101,7 +106,7 @@ internal static class CaveFieldEvaluation
                 lower=upper=arch;
             }
             double shift=style==7?.65:style==3?.24:(style is 2 or 4) ? .12 : 0;
-            if(double.IsFinite(lower)&&lower-shift-.12>margin)continue;
+            if(double.IsFinite(lower)&&lower-shift-.12-deformation>margin)continue;
             bool floorUnknown=kind==2&&floorReliefPossible;
             bool depthSafe=depthViolation < -margin&&
                 (opening?f.opening_rock_cover<=0||depth-f.opening_rock_cover>margin:depth-f.minimum_roof>margin);
@@ -196,7 +201,9 @@ internal static class CaveFieldEvaluation
                 }
             }
             double y = point.Y - floorY;
-            int style = f.Styles[feature];
+            int rawStyle = f.Styles[feature];
+            int style = rawStyle%8;
+            double deformationBound=rawStyle>=8?2.8*f.ArchScale[feature]/Math.Max(size.X,f.ArchHeight[feature]):0;
             double radial=radius/size.X,vertical=(y-f.ArchCenter[feature])/f.ArchHeight[feature];
             if(f.PruneDistantFeatures)
             {
@@ -208,7 +215,7 @@ internal static class CaveFieldEvaluation
                 double norm=Math.Max(Math.Abs(radial),Math.Abs(vertical));
                 double scale=f.ArchScale[feature];
                 double slack=.001+.00001*(1+norm*scale);
-                if(double.IsFinite(norm)&&(norm-1)*scale-.77-slack>=best)continue;
+                if(double.IsFinite(norm)&&(norm-1)*scale-.77-deformationBound-slack>=best)continue;
             }
             double arch;
             if (style is 1 or 2 or 3 or 5)
@@ -227,7 +234,24 @@ internal static class CaveFieldEvaluation
                 double phase = f.Kinds[feature] == 2 ? Math.Atan2((double)point.Z - a.Z, (double)point.X - a.X) * 9 : radius * .37 + point.X * .08 + point.Z * .11;
                 double fold = .5 + .5 * Math.Sin(phase + y * .43 + Math.Sin(point.Y * .13) * .8); arch -= fold * fold * .65 * Smooth(1, 4, y);
             }
-            double value = Math.Max(-y, arch + wall);
+            double deformation=0;
+            if(rawStyle>=8)
+            {
+                // Even the strongest permitted displacement cannot improve
+                // this union; avoid evaluating noise for distant overlaps.
+                double best=f.Kinds[feature]==1?opening:closed;
+                if(f.PruneDistantFeatures && Math.Max(-y,arch+wall-deformationBound)>=best)continue;
+                // Two oblique, slowly varying fields create coherent ledges
+                // and recesses in the actual surface. The displacement fades
+                // out at the protected floor; its bound is included in the
+                // spatial index and sign/pruning calculations above.
+                double broad=Math.Sin(point.X*.071+point.Y*.037+Math.Sin(point.Z*.029)*1.4)*
+                    Math.Sin(point.Z*.057-point.Y*.041+Math.Sin(point.X*.021));
+                double detail=Math.Sin(point.X*.21-point.Z*.13+point.Y*.17)*
+                    Math.Sin(point.Z*.19+point.Y*.11);
+                deformation=deformationBound*(.5+.35*broad+.15*detail)*Smooth(1,4,y);
+            }
+            double value = Math.Max(-y, arch + wall - deformation);
             if (floorOffset > 0 && f.Kinds[feature] == 2) value = Math.Max(value, -y + floorOffset);
             if (f.Kinds[feature] == 1) opening = Math.Min(opening, value); else closed = Math.Min(closed, value);
         }

@@ -82,7 +82,7 @@ internal static class CaveMesherOptimizationChecks
         // coordinates for all canonical cross-section styles. The two-metre
         // case also compares every captured frontier scalar.
         var chunk=new Vector3I(-3,-1,2);
-        for(int style=0;style<8;style++)
+        for(int style=0;style<16;style++)
         {
             using var styled=new CaveField();
             styled.height=Callable.From<double,double,double>((x,z)=>200);
@@ -141,7 +141,7 @@ internal static class CaveMesherOptimizationChecks
         {
             signs.height=Callable.From<double,double,double>((x,z)=>35+x*.01);
             signs.top_height=Callable.From<double,double,double>((x,z)=>38+z*.01);
-            for(int style=0;style<8;style++)
+            for(int style=0;style<16;style++)
             {
                 var begin=new Vector3(-15+style*4,-20+style,8);
                 require(signs.append_feature(begin,begin+new Vector3(12,3,17),new Vector2(4+style,9),style%2,style),

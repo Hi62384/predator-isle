@@ -29,9 +29,9 @@ internal static class CaveGpuLatticeChecks
                     "Complementary tetrahedron case table changed");
             }
             var cases=new A();
-            for(int index=0;index<9;index++)
+            for(int index=0;index<10;index++)
             {
-                int style=index%8;
+                int style=index==9?8:index%8;
                 bool largeVolume=index==8;
                 var key=new Vector3I(-2,style==0?-16:-1,1);var origin=(Vector3)key*64;
                 using var field=new PortalCaveField{include_surface_air=style==7,opening_rock_cover=style==7?0:6};
@@ -42,7 +42,7 @@ internal static class CaveGpuLatticeChecks
                 var center=origin+new Vector3(largeVolume?-85:32,18,32);
                 require(field.append_feature(center,center,(largeVolume?new Vector2(125,85):new Vector2(23,27)),2,style),
                     "Cave GPU fixture rejected its chamber");
-                require(field.append_feature(origin+new Vector3(2,12,9),origin+new Vector3(61,20,45),new Vector2(7,15),1,style),
+                require(field.append_feature(origin+new Vector3(2,12,9),origin+new Vector3(61,20,45),new Vector2(7,15),style==8?0:1,style),
                     "Cave GPU fixture rejected its route");
                 if(style==0)
                     require(field.append_feature(origin+new Vector3(32,20,32),origin+new Vector3(32,52,32),new Vector2(6,7),4,style),
