@@ -223,15 +223,18 @@ internal static class CaveFieldCompiler
                 int sideFeature = -1;
                 if(procedural && !Flag(edge,"entrance") && edge.ContainsKey("admission_half_width"))
                 {
-                    var direction=points[i+1]-points[i];
-                    var lateral=new Vector3(-direction.Z,0,direction.X).Normalized();
-                    var midpoint=(points[i]+points[i+1])*.5f;
-                    double strength=CaveGeology.Sample(midpoint,(long)(phase*1000000)+311,76)*2-1;
                     float space=Math.Max(0,(float)Num(edge,"admission_half_width")-size.X);
-                    var offset=lateral*(float)(space*strength);
-                    if(offset.LengthSquared()>.01f)
+                    Vector3 Offset(int index)
                     {
-                        if(!f.append_feature(points[i]+offset,points[i+1]+offset,size,0,Int(edge,"cross_section_style")))return Failed();
+                        var direction=points[Math.Min(index+1,points.Length-1)]-points[Math.Max(index-1,0)];
+                        var lateral=new Vector3(-direction.Z,0,direction.X).Normalized();
+                        double strength=CaveGeology.Sample(points[index],(long)(phase*1000000)+311,76)*2-1;
+                        return lateral*(float)(space*strength);
+                    }
+                    var fromOffset=Offset(i);var toOffset=Offset(i+1);
+                    if(fromOffset.LengthSquared()>.01f||toOffset.LengthSquared()>.01f)
+                    {
+                        if(!f.append_feature(points[i]+fromOffset,points[i+1]+toOffset,size,0,Int(edge,"cross_section_style")))return Failed();
                         sideFeature=f.Begins.Count-1;
                     }
                 }
