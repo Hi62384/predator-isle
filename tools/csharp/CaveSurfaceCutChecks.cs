@@ -48,7 +48,7 @@ internal static class CaveSurfaceCutChecks
             "shader_type spatial; void vertex(){ /* broken }", "shader_type spatial; void fragment(){}",
             "shader_type spatial; void vertex(){} void vertex(){}", "missing; void vertex(){}" })
             require(projection.Call("source", source).AsString() == CaveVertexProjection.Source(source), "Projection source differs: " + source);
-        string terrainSource = System.IO.File.ReadAllText(ProjectSettings.GlobalizePath("res://shaders/terrain_biomes.gdshader"));
+        string terrainSource = System.IO.File.ReadAllText(ProjectSettings.GlobalizePath("res://shaders/terrain_biomes.gdshader")).ReplaceLineEndings("\n");
         using var surfaceShader = new CaveSurfaceShader(); var referenceSurfaceShader = GD.Load<GDScript>("res://scripts/caves/surface_shader.gd");
         foreach (bool parent in new[] { false, true }) foreach (bool entry in new[] { false, true })
         foreach (bool hive in new[] { false, true }) foreach (bool common in new[] { false, true })
@@ -74,7 +74,13 @@ internal static class CaveSurfaceCutChecks
                     ";COLOR=terrain_coast_values;UV2=terrain_surface;\n", StringComparison.Ordinal);
                 if (parent) expected = expected.Replace("vec3 forest_origin=MODEL_MATRIX[3].xyz;", "vec3 forest_origin=cave_parent_origin;", StringComparison.Ordinal);
             }
-            require(expected == surfaceShader.code(terrainSource, parent, entry, hive, common), $"Cave surface decode shader differs: {parent}/{entry}/{hive}/{common}");
+            string actualCode=surfaceShader.code(terrainSource, parent, entry, hive, common).ReplaceLineEndings("\n");
+            int mismatch=0;
+            while(mismatch<expected.Length&&mismatch<actualCode.Length&&expected[mismatch]==actualCode[mismatch])mismatch++;
+            int contextStart=Math.Max(0,mismatch-60);
+            string Context(string text)=>text.Substring(contextStart,Math.Min(160,text.Length-contextStart)).Replace("\n","\\n");
+            require(expected==actualCode,
+                $"Cave surface decode shader differs: {parent}/{entry}/{hive}/{common}, offset={mismatch}, expected={Context(expected)}, actual={Context(actualCode)}");
         }
         require(surfaceShader.code("shader_type spatial; void vertex(){}") == "", "Unknown terrain payload layout accepted");
         foreach (bool common in new[] { false, true })

@@ -160,6 +160,11 @@ public partial class MigrationChecks : Node
             var flightArg=Array.Find(OS.GetCmdlineUserArgs(),arg=>arg.StartsWith("interior-flight="));
             if(flightArg!=null){
                 int seed=int.Parse(flightArg.Split('=')[1]);
+                if(Array.IndexOf(OS.GetCmdlineUserArgs(),"prepare-terrain")>=0)
+                {
+                    await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                    await TerrainShaderPreparation.Prepare(GetTree(),GD.Load<Resource>("res://config/world/terrain_settings.tres"));
+                }
                 var world=GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
                 var terrain=world.GetNode<ChunkTerrain>("Terrain");
                 terrain.world_seed=seed;
@@ -200,13 +205,19 @@ public partial class MigrationChecks : Node
                     flightCamera.GlobalPosition = path[underground] + Vector3.Up * 2;
                     flightCamera.LookAt(path[underground-1] + Vector3.Up * 2);
                     ulong entered = Time.GetTicksMsec();
+                    if(Array.IndexOf(OS.GetCmdlineUserArgs(),"trace")>=0)GD.Print($"Underground exit timing started at {entered} ms");
                     while (caves._surface_transaction?.committed != true ||
                            !System.Linq.Enumerable.All(columns.Keys, key => caves._surface_columns.ContainsKey(key)))
                     {
                         Require(caves.underground_interest(flightCamera.GlobalPosition), "Exit test left the cave before publication");
                         Require(Time.GetTicksMsec() - entered < 15000, "Exit stayed sealed below ground: " + caves.surface_status);
+                        ulong beforeFrame=Time.GetTicksMsec();
                         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+                        if(Array.IndexOf(OS.GetCmdlineUserArgs(),"trace")>=0 && Time.GetTicksMsec()-beforeFrame>500)
+                            GD.Print($"Exit frame interval {Time.GetTicksMsec()-beforeFrame} ms, cave status={caves.surface_status}");
                     }
+                    Require(Time.GetTicksMsec()-entered<15000,
+                        "Exit took too long to open from below, including the publication frame");
                     GD.Print($"Seed {seed}: Exit {path[0]} opened from below in {Time.GetTicksMsec()-entered} ms at {flightCamera.GlobalPosition}");
                     await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
                     var space = flightCamera.GetWorld3D().DirectSpaceState;
@@ -239,6 +250,7 @@ public partial class MigrationChecks : Node
                         GetViewport().GetTexture().GetImage().SavePng(
                             System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"cave-exit-{seed}.png"));
                     }
+                    world.QueueFree();
                     await Finish();return;
                 }
                 bool flyIn=Array.IndexOf(OS.GetCmdlineUserArgs(),"approach")>=0;

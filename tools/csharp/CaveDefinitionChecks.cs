@@ -11,6 +11,7 @@ internal static class CaveDefinitionChecks
     {
         var original = GD.Load<GDScript>("res://scripts/caves/biome_definition.gd");
         using var palette = new CaveMaterialPalette(); var originalPalette = GD.Load<GDScript>("res://scripts/caves/material_palette.gd");
+        palette.PrepareStandard();
         foreach (int style in Enumerable.Range(0, 8)) foreach (bool compact in new[] { false, true })
             require(GD.VarToBytes(originalPalette.Call("paths", style, compact)).SequenceEqual(GD.VarToBytes(palette.paths(style, compact))), "Geological palette changed");
         var pools = new Godot.Collections.Array { new D { ["center"] = Vector3.Zero, ["water_y"] = 1.0, ["radius"] = 2.0 }, new D { ["fluid_kind"] = "magma" }, new D { ["fluid_kind"] = "water", ["center"] = Vector3.One, ["water_y"] = 3.0, ["radius"] = 4.0 } };

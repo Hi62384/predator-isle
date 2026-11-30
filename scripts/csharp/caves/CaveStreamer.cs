@@ -67,6 +67,7 @@ public partial class CaveStreamer : Node3D
     private readonly CaveSurfaceCut parentCut=new();
     private readonly CaveWaterRenderer _water=new();
     private readonly CaveMaterialPalette _palette=new();
+    private ShaderMaterial? defaultMaterialTemplate;
     private readonly CaveStreamFrontiers _frontiers=new();
     private readonly CaveBiomeRegions _regions=new();
     private readonly CaveBiomeMaterials _biomeMaterials=new();
@@ -86,6 +87,11 @@ public partial class CaveStreamer : Node3D
     {
         discoveryCache.Clear();compiledFields.Clear();host=terrain_node;
         configuration=host.Get("cave_settings").As<Resource>().DuplicateDeep(Resource.DeepDuplicateMode.All);
+        if(Flag("enabled") && terrain_node is not ChunkTerrain { authority_only:true })
+        {
+            _palette.PrepareStandard();
+            defaultMaterialTemplate ??= new ShaderMaterial { Shader=GD.Load<Shader>("res://shaders/default_cave_rock.gdshader") };
+        }
         // Automatic mode samples full cave mesh latency; explicit GPU mode
         // still exercises the backend on a software graphics device for tests.
         var args=OS.GetCmdlineUserArgs();bool forced=args.Contains("terrain-cave-gpu=on");
@@ -148,6 +154,15 @@ public partial class CaveStreamer : Node3D
         auxiliaryWorkerLimit=Math.Max(0,terrain_free_slots);
         var focus = new Vector2(point.X,point.Z);
         ulong now = Time.GetTicksUsec();
+        bool trace=OS.GetCmdlineUserArgs().Contains("trace");
+        ulong phaseStart=now;
+        void Mark(string phase)
+        {
+            if(!trace)return;
+            ulong current=Time.GetTicksUsec();
+            if(current-phaseStart>12000)GD.Print($"Cave streaming {phase} took {(current-phaseStart)/1000.0:F1} ms");
+            phaseStart=current;
+        }
         if (previousFocus.IsFinite() && now > previousFocusTime)
         {
             float seconds = (now-previousFocusTime)/1000000f;
@@ -155,7 +170,7 @@ public partial class CaveStreamer : Node3D
             flightLead = travel.Length() > 128 ? Vector2.Zero : flightLead.Lerp((travel * (16 / seconds)).LimitLength(700),1-Mathf.Exp(-seconds*3));
         }
         previousFocus=focus; previousFocusTime=now;
-        _protected_point=protected_point;collect();var cell=Region(point);
+        _protected_point=protected_point;collect();Mark("collect");var cell=Region(point);
         foreach(var controller in _biome_runtime_controllers)controller.AsGodotObject().Call("update",this,protected_point);
         if(cell!=_region)
         {
@@ -176,6 +191,7 @@ public partial class CaveStreamer : Node3D
             discovery_progress=new D{["cached"]=!_discovery_pending};
         }
         PreloadAcrossBoundary(point);
+        Mark("region and preload");
         bool underground=underground_interest(point);
         if(underground!=wasUnderground)
         {
@@ -188,6 +204,7 @@ public partial class CaveStreamer : Node3D
         }
         if(underground&&_bundle.Count>0){if(!_last_plan.IsFinite()||_last_plan.DistanceTo(point)>=16)plan(point,protected_point);else if(_pending.Count==0)refill_pending();}
         if(host!.HasMethod("_commit_partition"))service_surface(point);
+        Mark("plan and surface");
         if(_surface_batch==null&&_surface_request.Count>0)
         {
             _surface_serial++;var batch=new SurfaceBatch();if(batch.configure(_surface_serial,_generation,_surface_request)){_surface_batch=batch;_surface_build_pending=true;}else surface_status="Invalid bounded surface batch";_surface_request=new();
@@ -226,9 +243,12 @@ public partial class CaveStreamer : Node3D
             long task=WorkerThreadPool.AddTask(Callable.From(()=>result.Add(execute())));_jobs[task]=job;allowance--;
         }
         ScheduleLocationQuery(auxiliaryWorkerLimit);
+        Mark("dispatch");
     }
     public void collect()
     {
+        bool trace=OS.GetCmdlineUserArgs().Contains("trace");
+        ulong collectStart=Time.GetTicksUsec();
         foreach(var taskValue in _jobs.Keys.ToArray())
         {
             long task=taskValue.AsInt64();if(!WorkerThreadPool.IsTaskCompleted(task))continue;WorkerThreadPool.WaitForTaskCompletion(task);
@@ -298,18 +318,33 @@ public partial class CaveStreamer : Node3D
             }
             else _ready.Add(data);
         }
+        if(trace && Time.GetTicksUsec()-collectStart>12000)
+            GD.Print($"Cave completed jobs took {(Time.GetTicksUsec()-collectStart)/1000.0:F1} ms");
         ulong begin=Time.GetTicksUsec();
         while(_ready.Count>0&&host!.Get("upload_budget_ms").AsDouble()>0)
         {
             var data=_ready[0].AsGodotDictionary();_ready.RemoveAt(0);var key=data["key"].AsVector3I();if(!_wanted.ContainsKey(key)||_cells.ContainsKey(key))continue;
             if(!data["valid"].AsBool()){last_error="Cave worker field compilation rejected";continue;}
+            var arrays=data["arrays"].AsGodotArray();var features=Get(data,"features",new A()).AsGodotArray();var frontiers=Get(data,"frontiers",new D()).AsGodotDictionary();
+            if(arrays.Count==0&&features.Count==0&&frontiers.Count==0)
+            {
+                _cells[key]=default(Variant);_frontiers_dirty=true;
+                if(Time.GetTicksUsec()-begin>=host!.Get("upload_budget_ms").AsDouble()*1000)break;
+                continue;
+            }
+            ulong materialStart=Time.GetTicksUsec();
             var interior=material_for(key,Get(data,"biome_ids",new A()).AsGodotArray());if(interior==null){last_error="Cave biome material rejected";continue;}
-            MeshInstance3D? node=null;var arrays=data["arrays"].AsGodotArray();var features=Get(data,"features",new A()).AsGodotArray();var frontiers=Get(data,"frontiers",new D()).AsGodotDictionary();
+            if(trace && Time.GetTicksUsec()-materialStart>12000)GD.Print($"Cave material preparation took {(Time.GetTicksUsec()-materialStart)/1000.0:F1} ms");
+            MeshInstance3D? node=null;
             if(arrays.Count>0)
             {
+                ulong partStart=Time.GetTicksUsec();
                 var mesh=new ArrayMesh();mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);mesh.SurfaceSetMaterial(0,interior);
+                if(trace && Time.GetTicksUsec()-partStart>12000)GD.Print($"Cave mesh construction took {(Time.GetTicksUsec()-partStart)/1000.0:F1} ms");
+                partStart=Time.GetTicksUsec();
                 node=new MeshInstance3D{Mesh=mesh,Position=(Vector3)key*64,CastShadow=HostFlag("terrain_shadows")?GeometryInstance3D.ShadowCastingSetting.DoubleSided:GeometryInstance3D.ShadowCastingSetting.Off};
                 var body=new StaticBody3D{Name="CaveCollision",CollisionMask=0,CollisionLayer=HostFlag("terrain_collision_enabled")?1u:0};var shape=new ConcavePolygonShape3D{BackfaceCollision=true};shape.SetFaces(data.TryGetValue("collision_faces",out var collisionFaces)?collisionFaces.AsVector3Array():arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array());body.AddChild(new CollisionShape3D{Shape=shape});node.AddChild(body);AddChild(node);
+                if(trace && Time.GetTicksUsec()-partStart>12000)GD.Print($"Cave collision construction took {(Time.GetTicksUsec()-partStart)/1000.0:F1} ms");
                 _water.attach(node,Get(data,"water",new D()).AsGodotDictionary(),Flag("common_vertex_projection"));
             }
             else if(frontiers.Count>0||features.Count>0)
@@ -321,7 +356,11 @@ public partial class CaveStreamer : Node3D
             }
             _cells[key]=ObjectValue(node);_frontiers_dirty=true;if(Time.GetTicksUsec()-begin>=host!.Get("upload_budget_ms").AsDouble()*1000)break;
         }
-        refresh_frontiers();
+        if(trace && Time.GetTicksUsec()-begin>12000)
+            GD.Print($"Cave mesh uploads took {(Time.GetTicksUsec()-begin)/1000.0:F1} ms");
+        begin=Time.GetTicksUsec();refresh_frontiers();
+        if(trace && Time.GetTicksUsec()-begin>12000)
+            GD.Print($"Cave frontier refresh took {(Time.GetTicksUsec()-begin)/1000.0:F1} ms");
     }
     private static Variant Get(D data,Vector3I key,Variant fallback)=>data.ContainsKey(key)?data[key]:fallback;
     public void refresh_frontiers(){if(!_frontiers_dirty)return;_frontiers.synchronize(_cells,HostFlag("terrain_collision_enabled"));_frontiers_dirty=false;}
@@ -404,15 +443,28 @@ public partial class CaveStreamer : Node3D
         var region=new Vector2I((int)Math.Floor(key.X/24.0),(int)Math.Floor(key.Z/24.0));int style=0;var pools=new A();double hiveRegion=1;
         foreach(var value in Get(_bundle,"regions",new A()).AsGodotArray()){var data=value.AsGodotDictionary();if(data["id"].AsVector2I()!=region)continue;style=Get(data,"render_style",Get(data,"geology",0)).AsInt32();pools=Get(data,"pools",new A()).AsGodotArray();hiveRegion=Get(data,"hive_region",1.0).AsDouble();break;}
         Variant cacheKey=biome_ids.Count==0?Variant.From(region):Variant.From(region.ToString()+"/"+biome_ids.ToString());if(_materials.ContainsKey(cacheKey))return _materials[cacheKey].As<ShaderMaterial>();if(_materials.Count>=16)_materials.Remove(_materials.Keys.First());
-        var material=new ShaderMaterial();
+        bool trace=OS.GetCmdlineUserArgs().Contains("trace");
+        ulong materialPhase=Time.GetTicksUsec();
+        var material=style==7||defaultMaterialTemplate==null
+            ? new ShaderMaterial()
+            : (ShaderMaterial)defaultMaterialTemplate.Duplicate();
         if(style==7)
         {
             bool variation=true;double strength=.7;var snapshot=Valid(host)?host!.Get("_settings_snapshot").AsGodotObject():null;
             if(snapshot!=null){var alien=snapshot.Get("alien_infected").AsGodotObject();variation=alien.Get("nerve_material_variation").AsBool();strength=alien.Get("normal_strength").AsDouble();}
             material.Shader=GD.Load<Shader>("res://shaders/hive_cave.gdshader");material.SetShaderParameter("biological_colors",GD.Load<Resource>("res://materials/biological_colors_v3.tres"));material.SetShaderParameter("hive_region",hiveRegion);material.SetShaderParameter("alien_tissue_variation_enabled",variation);material.SetShaderParameter("normal_strength",strength);
         }
-        else{material.Shader=GD.Load<Shader>("res://shaders/default_cave_rock.gdshader");_palette.bind(material,style,pools,configuration==null||Flag("specialize_insect_palette"));}
+        else
+        {
+            if(material.Shader==null)material.Shader=GD.Load<Shader>("res://shaders/default_cave_rock.gdshader");
+            if(trace&&Time.GetTicksUsec()-materialPhase>12000)GD.Print($"Cave shader assignment took {(Time.GetTicksUsec()-materialPhase)/1000.0:F1} ms");
+            materialPhase=Time.GetTicksUsec();
+            _palette.bind(material,style,pools,configuration==null||Flag("specialize_insect_palette"));
+        }
+        if(trace&&Time.GetTicksUsec()-materialPhase>12000)GD.Print($"Cave base material took {(Time.GetTicksUsec()-materialPhase)/1000.0:F1} ms, style={style}");
+        materialPhase=Time.GetTicksUsec();
         var context=new D{["pools"]=pools,["geology"]=style};if(biome_ids.Count>0){var adapted=_biomeMaterials.shader(material.Shader,biome_ids,Registry);if(adapted==null)return null;material.Shader=adapted;_biomeMaterials.bind(material,biome_ids,Registry,context);}
+        if(trace&&Time.GetTicksUsec()-materialPhase>12000)GD.Print($"Cave biome material took {(Time.GetTicksUsec()-materialPhase)/1000.0:F1} ms, biomes={biome_ids}");
         material.SetMeta("biome_context",context);bool common=configuration==null||Flag("common_vertex_projection");material.SetShaderParameter("cave_common_projection",common);material.SetMeta("cave_common_projection",common);material.SetMeta("cave_style",style);material.SetMeta("biome_ids",biome_ids);material.SetMeta("biome_registry",ObjectValue(Registry));_materials[cacheKey]=material;return material;
     }
     public void shutdown()
@@ -763,7 +815,7 @@ public partial class CaveStreamer : Node3D
             sources[column.ToString()]=new D {["origin"]=new Vector3(column.X*64,0,column.Y*64),["material"]=material};
         }
         initialUpload=new EntranceUpload(columns,sourceColumns,sources,cells,point,append);
-        if(OS.GetCmdlineUserArgs().Contains("trace"))GD.Print($"Queued entrance {point} at camera {_surface_interest}, cells={cells.Count}");
+        if(OS.GetCmdlineUserArgs().Contains("trace"))GD.Print($"Queued entrance {point} at camera {_surface_interest}, cells={cells.Count}, time_ms={Time.GetTicksMsec()}");
         if(terrain._active_chunks.Count==0)UploadInitialEntrance(useFrameBudget:false);
     }
 
@@ -860,7 +912,7 @@ public partial class CaveStreamer : Node3D
         _rebuild_nodes=new();
         _rebuild_columns=new();
         adopt_surface(transaction,new D{["sources"]=liveSources,["initial"]=true},new D{["cells"]=products,["columns"]=upload.Columns});
-        if(OS.GetCmdlineUserArgs().Contains("trace"))GD.Print($"Published entrance {upload.Mouth} at camera {_surface_interest}");
+        if(OS.GetCmdlineUserArgs().Contains("trace"))GD.Print($"Published entrance {upload.Mouth} at camera {_surface_interest}, time_ms={Time.GetTicksMsec()}");
     }
 
     private long lastFlightEntranceCheck;
