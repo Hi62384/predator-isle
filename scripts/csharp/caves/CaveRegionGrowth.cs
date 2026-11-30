@@ -76,10 +76,14 @@ public partial class CaveNetwork
             // At most84 surveyed volumes and two real floor levels per volume
             // provide bounded biome/access metadata. Full geological geometry
             // remains intact even when a level has no safe walking anchor.
-            int count=Math.Min(84,plan.Volumes.Count);
+            // Secondary hydraulic exchange volumes are real geometry but
+            // share their inlet's material-cell identity. Survey primary
+            // cells only so an exchange cannot emit duplicate landmark IDs.
+            int primaryCount=plan.Volumes.Count-plan.Transport.ExchangeVolumes;
+            int count=Math.Min(84,primaryCount);
             for(int ordinal=0;ordinal<count;ordinal++)
             {
-                int index=ordinal*plan.Volumes.Count/count;
+                int index=ordinal*primaryCount/count;
                 var v=plan.Volumes[index];
                 var levels=CaveGeologicalNavigation.Anchors(field,v,(float)g.half_width,(float)g.headroom,2);
                 int retained=Math.Max(1,levels.Length);
@@ -296,7 +300,7 @@ public partial class CaveNetwork
                     if(distance<nearest){nearest=distance;parent=candidate.Id;}
                 }
                 var record=new D{["a"]=v.A,["b"]=v.B,["radius"]=v.Radius,["height"]=v.Height,["kind"]=kind,
-                    ["parent"]=parent,["material_cell"]=v.Cell,["erosion"]=v.Erosion};
+                    ["parent"]=parent,["material_cell"]=v.Cell,["erosion"]=v.Erosion,["hydraulic_exchange"]=v.Exchange};
                 if(v.Shape.Enabled||v.Shape.Aperture!=Vector2.Zero)
                 {
                     record["section_bed"]=v.Shape.BedNormal;record["section_fault"]=v.Shape.FaultNormal;
@@ -356,6 +360,8 @@ public partial class CaveNetwork
             Mouths(field);g.LastGenerationProfile["entrances_ms"]=timer.Elapsed.TotalMilliseconds;timer.Restart();
             MandatoryComponents();Serialize();g.LastGenerationProfile["metadata_ms"]=timer.Elapsed.TotalMilliseconds;
             g.LastGenerationProfile["volumes"]=plan.Volumes.Count;g.LastGenerationProfile["remnants"]=plan.Remnants.Count;
+            g.LastGenerationProfile["hydraulic_exchange_volumes"]=plan.Transport.ExchangeVolumes;
+            g.LastGenerationProfile["hydraulic_exchange_work"]=plan.Transport.ExchangeWork;
             g.LastGenerationProfile["landmarks"]=nodes.Count;g.LastGenerationProfile["paths"]=edges.Count;
             Failure="";return true;
         }

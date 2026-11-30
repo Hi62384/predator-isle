@@ -1,9 +1,14 @@
-name: Focused cave collision facet diagnostic
+name: Geology-first cave candidate validation
 on:
   push:
     branches: ['codex/geology-first-cave-terrain']
     paths:
       - 'scripts/csharp/caves/**'
+      - 'scripts/csharp/terrain/**'
+      - 'shaders/cave_lattice_gpu.gdshader'
+      - 'tools/csharp/CaveErosionPlanChecks.cs'
+      - 'tools/csharp/CaveGeologicalFieldChecks.cs'
+      - 'tools/csharp/CaveMeshIntegrityChecks.cs'
       - 'tools/csharp/CaveGenerationSafetySurvey.cs'
       - 'tools/csharp/CaveGenerationQualityChecks.cs'
       - 'tools/csharp/CaveTraversalMeshChecks.cs'
@@ -18,10 +23,15 @@ concurrency:
 env:
   DOTNET_ROLL_FORWARD: LatestMinor
 jobs:
-  reproduce:
+  validate:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    steps:
+    timeout-minutes: 38
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [safety, geometry, native]
+    env:
+      LP_NUM_THREADS: '2'
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -44,25 +54,41 @@ jobs:
           XML
           dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
           "$ENGINE" --headless --editor --path . --import --quit
-      - name: Reproduce the two frozen collision-floor cases
-        timeout-minutes: 14
+      - name: Verify frozen route cases and complete 40-case safety cohort
+        if: matrix.suite == 'safety'
+        timeout-minutes: 20
         run: |
           set -o pipefail
           "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_generation_safety_survey.tscn -- known-facets 2>&1 | tee "$RUNNER_TEMP/cave-facet-diagnostic.log"
-      - name: Verify the complete unchanged safety cohort
-        timeout-minutes: 14
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_generation_safety_survey.tscn 2>&1 | tee "$RUNNER_TEMP/cave-full-safety.log"
+      - name: Compare fixed 48-case actual geometry with frozen v4 baseline
+        if: matrix.suite == 'geometry'
+        timeout-minutes: 27
         run: |
           set -o pipefail
-          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_generation_safety_survey.tscn 2>&1 | tee "$RUNNER_TEMP/cave-full-safety.log"
-      - name: Preserve results even when a protected facet fails
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_geometry_survey.tscn -- cases=32 actual-world=16 baseline=res://data/cave_geometry_baseline_v4.json output=res://data/cave_candidate_geometry_v4.json revision="${GITHUB_SHA}" 2>&1 | tee "$RUNNER_TEMP/cave-geometry.log"
+      - name: Field, mesh, and live cave integration
+        if: matrix.suite == 'native'
+        timeout-minutes: 14
+        run: |
+          set -euo pipefail
+          for suite in geological-field-only mesh-integrity-only surface-opening-only geological-entrance-only cave-integration-only cave-authority-only cave-exploration-only; do
+            "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- "$suite" 2>&1 | tee "$RUNNER_TEMP/$suite.log"
+          done
+      - name: Compatibility GPU lattice parity
+        if: matrix.suite == 'native' && !cancelled()
+        timeout-minutes: 8
+        run: |
+          set -o pipefail
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT_BIN" --rendering-method gl_compatibility --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- gpu-cave-lattice-only 2>&1 | tee "$RUNNER_TEMP/cave-gpu.log"
+      - name: Preserve results even when a gate fails
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: cave-known-facet-evidence
+          name: cave-candidate-${{ matrix.suite }}
           if-no-files-found: warn
           retention-days: 14
           path: |
-            data/csharp_check_cave-generation-safety-known-facets_latest.json
-            data/csharp_check_cave-generation-safety_latest.json
-            ${{ runner.temp }}/cave-full-safety.log
-            ${{ runner.temp }}/cave-facet-diagnostic.log
+            data/csharp_check_*_latest.json
+            data/cave_candidate_geometry_v4.json*
+            ${{ runner.temp }}/*.log

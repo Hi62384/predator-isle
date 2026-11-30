@@ -329,7 +329,7 @@ internal static class CaveFieldEvaluation
             if(f.Kinds[feature] is 4 or 5 or 7)
             {
                 bool natural=f.Styles[feature]>=8;
-                if(natural && !hasDeformed){deformed=CaveGeologicalSurface.Warp(point,f.GeologicalSeed);hasDeformed=true;}
+                if(natural && !hasDeformed){deformed=CaveGeologicalSurface.Warp(point,f.GeologicalSeed,f.StratigraphyEnabled);hasDeformed=true;}
                 double distance=VolumeDistance(natural?deformed:point,a,b,size,natural?f.GeologicalSections[feature]:default)+wall;
                 if(f.Kinds[feature]==5)
                 {

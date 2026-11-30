@@ -23,7 +23,13 @@ float rock_noise(vec3 p,uint seed){
             mix(mix(rock_hash(c+ivec3(0,0,1),seed),rock_hash(c+ivec3(1,0,1),seed),t.x),
                 mix(rock_hash(c+ivec3(0,1,1),seed),rock_hash(c+ivec3(1,1,1),seed),t.x),t.y),t.z);
 }
-vec3 rock_warp(vec3 p,uint seed){
+vec3 rock_warp(vec3 p,uint seed,bool stratified){
+ if(stratified){
+  float joint=rock_noise(p/23.0,seed^47963u),weathering=rock_noise(p/8.5,seed^17389u);
+  return p+vec3(rock_noise(p/vec3(73.0,109.0,61.0),seed^9721u)*9.0+joint*5.2+weathering*2.4,
+                rock_noise(p/vec3(97.0,57.0,113.0),seed^31337u)*9.0+joint*4.8-weathering*2.6,
+                rock_noise(p/vec3(59.0,89.0,101.0),seed^58153u)*9.0-joint*5.2+weathering*2.4);
+ }
  vec3 broad=p/97.0;float medium=rock_noise(p/29.0,seed^47963u),fine=rock_noise(p/6.3,seed^17389u);
  return p+vec3(rock_noise(broad,seed^9721u)*13.0+medium*3.0+fine*.6,
                rock_noise(broad,seed^31337u)*13.0+medium*2.7-fine*.65,
@@ -79,7 +85,7 @@ float field_value(int index){
   if(kind==3)return 5.0;
   if(kind==4||kind==5||kind==7){
    bool natural=raw_style>=8;
-   if(natural&&!has_deformed){deformed=rock_warp(world,uint(options.w))-header.xyz;has_deformed=true;}
+   if(natural&&!has_deformed){deformed=rock_warp(world,uint(options.w),options.z>=2.0)-header.xyz;has_deformed=true;}
    vec3 scale=vec3(shape.x,shape.y,shape.x);
    vec3 q3=((natural?deformed:p)-a.xyz)/scale,axis=(b.xyz-a.xyz)/scale;
    float length_squared=dot(axis,axis),projection=dot(q3,axis)/max(length_squared,.000001);

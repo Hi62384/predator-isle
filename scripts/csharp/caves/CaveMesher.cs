@@ -259,7 +259,34 @@ public partial class CaveMesher : RefCounted
         var c1 = Crossing(points[inside[0]], points[outside[1]], values[inside[0]], values[outside[1]], controllers[inside[0]], controllers[outside[1]]);
         var c2 = Crossing(points[inside[1]], points[outside[1]], values[inside[1]], values[outside[1]], controllers[inside[1]], controllers[outside[1]]);
         var c3 = Crossing(points[inside[1]], points[outside[0]], values[inside[1]], values[outside[0]], controllers[inside[1]], controllers[outside[0]]);
-        emit(c0, c1, c2); emit(c0, c2, c3);
+        // The diagonal lies strictly inside this tetrahedron: changing it
+        // cannot alter a shared face, its canonical edge cuts or frontier.
+        // Choose the better-conditioned pair only for the new formation;
+        // legacy fixtures keep their exact original triangle order.
+        if (Field is CaveField { StratigraphyEnabled: true } && BetterQuadDiagonal(c0,c1,c2,c3))
+        { emit(c0,c1,c3); emit(c1,c2,c3); }
+        else { emit(c0, c1, c2); emit(c0, c2, c3); }
+    }
+
+    internal static bool BetterQuadDiagonal(Vector3 a,Vector3 b,Vector3 c,Vector3 d)
+    {
+        // Maximize the smaller triangle's normalized area. Penalize a
+        // strongly folded diagonal, and keep the original on exact ties.
+        static float Quality(Vector3 p,Vector3 q,Vector3 r)
+        {
+            var x=q-p;var y=r-p;var z=r-q;
+            float total=x.LengthSquared()+y.LengthSquared()+z.LengthSquared();
+            return total>1e-12f?x.Cross(y).LengthSquared()/(total*total):0;
+        }
+        static float Pair(Vector3 a,Vector3 b,Vector3 c,Vector3 d)
+        {
+            var first=(b-a).Cross(c-a);var last=(c-a).Cross(d-a);
+            float alignment=first.Dot(last);
+            if(alignment<=0)return 0;
+            float cosine=alignment/MathF.Sqrt(first.LengthSquared()*last.LengthSquared());
+            return Math.Min(Quality(a,b,c),Quality(a,c,d))*Math.Clamp(cosine,0,1);
+        }
+        return Pair(b,c,d,a)>Pair(a,b,c,d)*1.00001f;
     }
 
     public A build(GodotObject volume, Vector3I coordinate) => build(volume, coordinate, 2);

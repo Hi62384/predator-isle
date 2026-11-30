@@ -20,7 +20,8 @@ internal static class CaveErosionPlan
 
     internal readonly record struct TransportReport(int Sources, int MaximumGeneration,
         int ExpandedCells, double SuppliedWork, double SpentWork,
-        double MeanSourceRadius, double MeanTransportedRadius);
+        double MeanSourceRadius, double MeanTransportedRadius,
+        int ExchangeVolumes = 0, double ExchangeWork = 0);
 
     /// <summary>
     /// Tapered hydraulic aperture with optional local profile constraints for
@@ -81,7 +82,7 @@ internal static class CaveErosionPlan
     }
 
     internal readonly record struct Volume(Vector3 A, Vector3 B, float Radius, float Height,
-        Vector3I Cell, double Erosion, CrossSection Shape = default)
+        Vector3I Cell, double Erosion, CrossSection Shape = default, bool Exchange = false)
     {
         internal Vector3 Center => (A + B) * .5f;
         internal Aabb Bounds => new(A.Min(B) - new Vector3(Radius, Height, Radius),
@@ -423,6 +424,7 @@ internal static class CaveErosionPlan
         var seen = new HashSet<Vector3I>[sources.Count];
         var remainingWork = new double[sources.Count];
         var expansionWork = new double[sources.Count];
+        var spentExpansion = new double[sources.Count];
         double suppliedWork = 0, spentWork = 0;
         long order = 0;
         for (int i = 0; i < sources.Count; i++)
@@ -571,7 +573,7 @@ internal static class CaveErosionPlan
                 if (admit(enlarged.A, enlarged.B, enlarged.Radius, enlarged.Height))
                 {
                     double extra = WorkCost(enlarged, rock) - originalCost;
-                    if (extra <= available + .001) { volume = enlarged; spentWork += extra; expandedCells++; }
+                    if (extra <= available + .001) { volume = enlarged; spentWork += extra; spentExpansion[source] += extra; expandedCells++; }
                     break;
                 }
                 factor = 1 + (factor - 1) * .5;
@@ -587,9 +589,92 @@ internal static class CaveErosionPlan
             if (acceptedGenerations[i] == 0) { sourceCells++; sourceRadii += output[i].Radius; }
             else { transportedCells++; transportedRadii += output[i].Radius; }
         }
+        // First-arrival invasion only admits one inlet per material cell. It
+        // is an efficient way to discover an aquifer, but it must not prohibit
+        // later cross-flow through an erodible partition between two invaded
+        // cells. Spend only the unconsumed historical work, in a bounded
+        // second reaction pass. This is geology, not a navigation graph.
+        int primaryCount = output.Count, exchangeCount = 0;
+        double exchangeSpent = 0;
+        int exchangeLimit = Math.Min(Math.Min(64, primaryCount / 5), budget - primaryCount);
+        if (exchangeLimit > 0)
+        {
+            var available = new double[sources.Count];
+            for (int i = 0; i < available.Length; i++)
+                available[i] = Math.Max(0, remainingWork[i]) + Math.Max(0, expansionWork[i] - spentExpansion[i]);
+            var exchanges = new List<(int Left, int Right, double Priority)>();
+            for (int i = 0; i < primaryCount; i++)
+            {
+                var cell = output[i].Cell; var here = Read(cell);
+                for (int dz = -1; dz <= 1; dz++)
+                for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    if (dx == 0 && dy == 0 && dz == 0) continue;
+                    if (!acceptedVolumes.TryGetValue(cell + new Vector3I(dx,dy,dz), out int j) || j <= i) continue;
+                    if (available[acceptedSources[i]] + available[acceptedSources[j]] < 1) continue;
+                    var there = Read(output[j].Cell);
+                    var delta = there.Point - here.Point;
+                    if (delta.LengthSquared() < 1) continue;
+                    var direction = delta.Normalized();
+                    double joint = 1 - .5 * (Math.Abs(direction.Dot(here.Rock.FractureNormal)) +
+                        Math.Abs(direction.Dot(there.Rock.FractureNormal)));
+                    double conductance = Math.Min(here.Rock.Permeability, there.Rock.Permeability) *
+                        (.25 + .75 * joint);
+                    double head = Math.Abs(here.Rock.HydraulicHead - there.Rock.HydraulicHead);
+                    double demand = conductance * (.2 + head + .5 * (here.Rock.Discharge + there.Rock.Discharge));
+                    exchanges.Add((i,j,demand));
+                }
+            }
+            foreach (var contact in exchanges.OrderByDescending(c => c.Priority).ThenBy(c => c.Left).ThenBy(c => c.Right))
+            {
+                if (exchangeCount >= exchangeLimit) break;
+                if (contact.Priority < .075) break;
+                var left = output[contact.Left]; var right = output[contact.Right];
+                int leftSource = acceptedSources[contact.Left], rightSource = acceptedSources[contact.Right];
+                double allowance = available[leftSource] + (leftSource == rightSource ? 0 : available[rightSource]);
+                if (allowance < 1000) continue;
+                var a = left.ClosestAxisPoint(right.Center); var b = right.ClosestAxisPoint(left.Center);
+                float span = a.DistanceTo(b);
+                if (span < 12 || span > CellSize * 2.5f) continue;
+                // Do not excavate a duplicate of an already merged pair or
+                // a long, resistant wall. Sample the actual separation in
+                // the pre-exchange envelopes, not the landmark positions.
+                double gap = double.NegativeInfinity;
+                for (int k = 1; k < 8; k++)
+                {
+                    var point = a.Lerp(b,k / 8f);
+                    gap = Math.Max(gap, Math.Min(left.Distance(point),right.Distance(point)));
+                }
+                if (gap < 1 || gap > 44) continue;
+                double pressure = Math.Min(acceptedPressure[left.Cell],acceptedPressure[right.Cell]);
+                var middle = a.Lerp(b,.5f); var rock = CaveGeology.At(middle,seed); faceSamples++;
+                if (!Dissolves(rock,pressure) || rock.Permeability < .11) continue;
+                var firstRock = CaveGeology.At(a.Lerp(b,.25f),seed);
+                var lastRock = CaveGeology.At(a.Lerp(b,.75f),seed); faceSamples += 2;
+                if (!Dissolves(firstRock,pressure) || !Dissolves(lastRock,pressure)) continue;
+                var reaction = ApertureResponse(rock,pressure);
+                // The same material may dissolve a narrow fracture or a wide
+                // partition. No fixed connection width or walkable height.
+                float radius = Math.Min(reaction.Size.X, Math.Max(left.Radius,right.Radius));
+                float height = Math.Min(reaction.Size.Y, Math.Max(left.Height,right.Height));
+                float taper = .6f + .4f * (float)Math.Min(firstRock.Dissolution,lastRock.Dissolution);
+                var shape = new CrossSection(default,default,default,
+                    firstRock.Dissolution >= lastRock.Dissolution ? new Vector2(1,taper) : new Vector2(taper,1));
+                var volume = new Volume(a,b,radius,height,left.Cell,reaction.Erosion,shape,true);
+                if (!Admitted(ref volume,true) || !MaterialAxis(ref volume,false)) continue;
+                volume = volume with { Shape = volume.Shape with { Aperture = ResolvedAperture(volume) } };
+                double cost = WorkCost(volume,rock);
+                if (cost > allowance || volume.Distance(a) >= -1.3 || volume.Distance(b) >= -1.3) continue;
+                double firstPayment = Math.Min(cost,available[leftSource]);
+                available[leftSource] -= firstPayment;
+                if (leftSource != rightSource) available[rightSource] -= cost - firstPayment;
+                output.Add(volume); exchangeCount++; exchangeSpent += cost; spentWork += cost;
+            }
+        }
         var transport = new TransportReport(sources.Count, maximumGeneration, expandedCells, suppliedWork, spentWork,
             sourceCells == 0 ? 0 : sourceRadii / sourceCells,
-            transportedCells == 0 ? 0 : transportedRadii / transportedCells);
+            transportedCells == 0 ? 0 : transportedRadii / transportedCells, exchangeCount, exchangeSpent);
 
         // Surviving resistant material is retained inside the eroded envelope.
         // It comes from the same lithology, not a pillar/bridge template menu.

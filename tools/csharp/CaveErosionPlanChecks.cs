@@ -28,7 +28,7 @@ internal static class CaveErosionPlanChecks
         var sequential = seeds.Select(Build).ToArray();
         var parallel = new CaveErosionPlan.Plan[seeds.Length];
         Parallel.For(0, seeds.Length, i => parallel[seeds.Length - 1 - i] = Build(seeds[seeds.Length - 1 - i]));
-        int witnesses = 0, floors = 0, scalarProbes = 0, axisProbes = 0;
+        int witnesses = 0, floors = 0, scalarProbes = 0, axisProbes = 0, exchangeVolumes = 0;
         var cases = new A();
         for (int i = 0; i < sequential.Length; i++)
         {
@@ -42,6 +42,13 @@ internal static class CaveErosionPlanChecks
                 plan.Transport.SpentWork <= plan.Transport.SuppliedWork + .001 &&
                 plan.Transport.ExpandedCells > 0 && plan.Transport.ExpandedCells <= plan.Volumes.Count,
                 "Historical dissolution exceeds finite supplied work or omits its residence phase");
+            int exchange=plan.Volumes.Count(v=>v.Exchange);
+            require(exchange==plan.Transport.ExchangeVolumes && plan.Transport.ExchangeWork>=0 &&
+                plan.Transport.ExchangeWork<=plan.Transport.SpentWork && exchange<=64,
+                "Hydraulic exchange accounting exceeded the bounded material budget");
+            require(plan.Volumes.Take(plan.Volumes.Count-exchange).All(v=>!v.Exchange) &&
+                plan.Volumes.Skip(plan.Volumes.Count-exchange).All(v=>v.Exchange),"Secondary exchange geometry changed primary material-cell identity");
+            exchangeVolumes+=exchange;
             foreach (var volume in plan.Volumes.Concat(plan.Remnants))
             {
                 require(volume.A.IsFinite() && volume.B.IsFinite() && float.IsFinite(volume.Radius) &&
@@ -125,10 +132,11 @@ internal static class CaveErosionPlanChecks
                 ["retained_rock_volumes"] = plan.Remnants.Count, ["geometric_components"] = plan.ComponentCount,
                 ["material_samples"] = plan.MaterialSamples, ["budget_reached"] = plan.BudgetReached,
                 ["hydraulic_sources"] = plan.Transport.Sources, ["maximum_material_front_generation"] = plan.Transport.MaximumGeneration,
-                ["residence_expanded_cells"] = plan.Transport.ExpandedCells, ["supplied_erosion_work"] = plan.Transport.SuppliedWork,
+                ["residence_expanded_cells"] = plan.Transport.ExpandedCells, ["hydraulic_exchange_volumes"] = exchange, ["hydraulic_exchange_work"] = plan.Transport.ExchangeWork, ["supplied_erosion_work"] = plan.Transport.SuppliedWork,
                 ["spent_erosion_work"] = plan.Transport.SpentWork, ["mean_source_radius"] = plan.Transport.MeanSourceRadius,
                 ["mean_transported_radius"] = plan.Transport.MeanTransportedRadius });
         }
+        require(exchangeVolumes>0,"Fixed aquifers produced no secondary hydraulic exchange geometry");
         require(witnesses > 0 && floors > 0, "Geological fixtures supplied no actual overlap or supported floor samples");
         require(sequential.Skip(1).Any(p => !p.Volumes.SequenceEqual(sequential[0].Volumes)), "Independent seeds produced identical geology");
         var closed = CaveErosionPlan.Build(bounds, seeds[0], 256, (_, _, _, _) => false);
@@ -152,7 +160,7 @@ internal static class CaveErosionPlanChecks
         require(CaveErosionPlan.Build(bounds, seeds[0], 256, Admit, _ => double.NaN).Volumes.Count == 0,
             "Unknown local terrain silently fabricates recharge sources");
         Measurements = new D { ["schema"] = "geological-plan-contracts-v5", ["cases"] = cases,
-            ["world_stratigraphy"] = stratigraphy, ["continuous_hydraulic_axis_samples"] = axisProbes,
+            ["world_stratigraphy"] = stratigraphy, ["hydraulic_exchange_volumes"] = exchangeVolumes, ["continuous_hydraulic_axis_samples"] = axisProbes,
             ["cached_local_surface_columns"] = surfaceCalls,
             ["open_overlap_witnesses"] = witnesses, ["supported_floor_samples"] = floors,
             ["order_independent_scalar_samples"] = scalarProbes, ["analytical_taper_reference_samples"] = taperProbes,

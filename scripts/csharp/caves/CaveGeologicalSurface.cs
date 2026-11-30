@@ -31,8 +31,22 @@ internal static class CaveGeologicalSurface
                    Mix(Mix(Hash(x,y,z+1,seed), Hash(x+1,y,z+1,seed), t.X),
                        Mix(Hash(x,y+1,z+1,seed), Hash(x+1,y+1,z+1,seed), t.X), t.Y), t.Z);
     }
-    internal static Vector3 Warp(Vector3 point, uint seed)
+    internal static Vector3 Warp(Vector3 point, uint seed, bool stratified = false)
     {
+        if (stratified)
+        {
+            // Allocate the same bounded five noise evaluations to shorter,
+            // anisotropic strata and stronger joint-scale relief. Independent
+            // axes change the passage silhouette instead of moving the whole
+            // surface as one nearly rigid blob. Maximum displacement on any
+            // axis is 16.6m, inside the existing 17m spatial proof.
+            float joint = Noise(point / 23f, seed ^ 47963u);
+            float weathering = Noise(point / 8.5f, seed ^ 17389u);
+            return point + new Vector3(
+                Noise(point / new Vector3(73,109,61), seed ^ 9721u) * 9f + joint * 5.2f + weathering * 2.4f,
+                Noise(point / new Vector3(97,57,113), seed ^ 31337u) * 9f + joint * 4.8f - weathering * 2.6f,
+                Noise(point / new Vector3(59,89,101), seed ^ 58153u) * 9f - joint * 5.2f + weathering * 2.4f);
+        }
         var broad = point / 97f;
         float middle = Noise(point / 29f, seed ^ 47963u), fine = Noise(point / 6.3f, seed ^ 17389u);
         return point + new Vector3(

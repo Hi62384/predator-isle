@@ -48,6 +48,12 @@ internal static class CaveMeshIntegrityChecks
     internal static void Run(Action<bool,string> require)
     {
         CheckEndpointWeld(require);
+        // Quad split must avoid an ill-conditioned diagonal without changing
+        // the four canonical boundary cuts. A perfect square keeps the old tie.
+        require(CaveMesher.BetterQuadDiagonal(new Vector3(0,0,0),new Vector3(1,0,0),
+            new Vector3(2,0,.01f),new Vector3(0,0,1)),"Geological quad split retained a nearly collinear sliver");
+        require(!CaveMesher.BetterQuadDiagonal(Vector3.Zero,Vector3.Right,Vector3.Right+Vector3.Back,Vector3.Back),
+            "Canonical quad diagonal tie is unstable");
         CaveSupportClearanceChecks.Run(require);
         var support=CaveTraversalMeshChecks.CheckFiniteSupportRegression(require);
         var generatedSupport=CaveProtectedFloorChecks.Run(require);

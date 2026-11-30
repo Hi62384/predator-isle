@@ -75,7 +75,7 @@ internal static class CaveSurfaceWeathering
                 }
                 if(!dry||volumes.Any(v=>!CaveField.FitsSpatialIndex(v.A,v.B,new Vector2(v.Radius,v.Height),7,8)||!admission(v)))continue;
                 var lip=new Vector3(xz.X,(float)ground,xz.Y);
-                var warpedLip=CaveGeologicalSurface.Warp(lip,CaveGeologicalSurface.FoldSeed(seed));
+                var warpedLip=CaveGeologicalSurface.Warp(lip,CaveGeologicalSurface.FoldSeed(seed),field.StratigraphyEnabled);
                 if(volumes.Min(v=>v.Distance(warpedLip))>=-1)continue;
                 var bounds=volumes[0].Bounds.Merge(volumes[1].Bounds).Grow(CaveGeologicalSurface.AxisBound+4);
                 result.Add(new Opening(parent,lip,volumes,bounds,cover,span,failure));

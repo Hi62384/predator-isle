@@ -30,6 +30,10 @@ internal static class CaveGeologicalFieldChecks
             bool? certified=CaveFieldEvaluation.CertifySign(field,p,120);
             require(!certified.HasValue || certified.Value==(indexed<0),"Geological interval sign disagreed with canonical CSG at "+p);
             var warp=CaveGeologicalSurface.Warp(p,field.GeologicalSeed)-p;
+            var mature=CaveGeologicalSurface.Warp(p,field.GeologicalSeed,true)-p;
+            require(Math.Abs(mature.X)<=CaveGeologicalSurface.AxisBound && Math.Abs(mature.Y)<=CaveGeologicalSurface.AxisBound &&
+                Math.Abs(mature.Z)<=CaveGeologicalSurface.AxisBound && mature.Length()<=CaveGeologicalSurface.DistanceBound,
+                "Stratified erosion relief exceeded the existing spatial/GPU proof");
             require(Math.Abs(warp.X)<=CaveGeologicalSurface.AxisBound && Math.Abs(warp.Y)<=CaveGeologicalSurface.AxisBound &&
                 Math.Abs(warp.Z)<=CaveGeologicalSurface.AxisBound,"Geological deformation exceeded conservative bounds");
             if(indexed<0)air++;

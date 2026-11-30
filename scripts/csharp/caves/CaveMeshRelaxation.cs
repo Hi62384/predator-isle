@@ -10,7 +10,7 @@ internal sealed class CaveMeshRelaxation
     private struct Corner
     {
         public Vector3 Point, Adjusted, Normal, Offset;
-        public float Area;
+        public float Area, MinimumAltitude;
         public bool Fixed;
     }
 
@@ -36,7 +36,7 @@ internal sealed class CaveMeshRelaxation
         if (!exists)
         {
             index = _corners.Count;
-            _corners.Add(new Corner { Point = point, Adjusted = point });
+            _corners.Add(new Corner { Point = point, Adjusted = point, MinimumAltitude = float.PositiveInfinity });
         }
         return index;
     }
@@ -69,6 +69,7 @@ internal sealed class CaveMeshRelaxation
         var corners = CollectionsMarshal.AsSpan(_corners);
         var faces = CollectionsMarshal.AsSpan(_faces);
         bool protectedFloors=field is CaveField native&&native.Kinds.Contains(6);
+        bool stratified=field is CaveField { StratigraphyEnabled:true };
         float absoluteBed=float.NegativeInfinity;
         if(field is CaveField depthField&&depthField.maximum_depth<0)
         {
@@ -87,6 +88,12 @@ internal sealed class CaveMeshRelaxation
             Accumulate(ref a, center, face.Cross, area);
             Accumulate(ref b, center, face.Cross, area);
             Accumulate(ref c, center, face.Cross, area);
+            if(stratified)
+            {
+                a.MinimumAltitude=Math.Min(a.MinimumAltitude,area/Math.Max(.00001f,b.Point.DistanceTo(c.Point)));
+                b.MinimumAltitude=Math.Min(b.MinimumAltitude,area/Math.Max(.00001f,a.Point.DistanceTo(c.Point)));
+                c.MinimumAltitude=Math.Min(c.MinimumAltitude,area/Math.Max(.00001f,a.Point.DistanceTo(b.Point)));
+            }
         }
         foreach (ref var corner in corners)
         {
@@ -103,7 +110,11 @@ internal sealed class CaveMeshRelaxation
             // walls and ceilings retain ordinary geometric relaxation.
             if (corner.Fixed || terrain || preciseShore || protectedFloors&&OnProtectedFloor(field,corner.Point)) continue;
             float offset = (corner.Offset / corner.Area).Dot(normal);
-            corner.Adjusted += normal * Mathf.Clamp(offset * .92f, -.40f, .40f);
+            // A 40cm normal move is tiny on a broad wall but enormous on
+            // a narrow CSG sliver. Bound it by the smallest incident altitude
+            // rather than allowing relaxation to manufacture a sawtooth.
+            float cap=stratified?Math.Min(.40f,corner.MinimumAltitude*.22f):.40f;
+            corner.Adjusted += normal * Mathf.Clamp(offset * .92f, -cap, cap);
             // Relaxation cannot move an exact hard-bed vertex, or a nearby
             // natural face, through the specified absolute world floor.
             corner.Adjusted.Y=Math.Max(corner.Adjusted.Y,absoluteBed);
