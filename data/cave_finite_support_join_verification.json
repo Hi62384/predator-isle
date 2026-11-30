@@ -1,0 +1,79 @@
+{
+  "status": "Verified collision-floor admission repair; not final cave-overhaul acceptance",
+  "candidate": "f3e02ffbaf5cf4769c65fde6c9cdf5ce3505ebe4",
+  "prior_failed_checkpoint": "fdf7ed736455ec0c2d136f3fab14302b508d873a",
+  "workflow_run_id": 46501590901,
+  "workflow_job_id": 142140737014,
+  "workflow_url": "https://github.com/Hi62384/predator-isle/actions/runs/46501590901",
+  "build": {
+    "passed": true,
+    "warnings": 0,
+    "errors": 0
+  },
+  "focused": {
+    "passed": true,
+    "checks": 191037,
+    "failures": 0,
+    "cases": [
+      {
+        "family": "synthetic",
+        "seed": 2092322397,
+        "region": [
+          7,
+          -3
+        ],
+        "prior_routes": 15,
+        "routes": 9,
+        "prior_maximum_facet_grade": 0.958725359454415,
+        "maximum_facet_grade": 0.196124181822301,
+        "failed_facets": 0
+      },
+      {
+        "family": "actual-world",
+        "seed": 39636828,
+        "region": [
+          -4,
+          8
+        ],
+        "prior_routes": 10,
+        "routes": 8,
+        "prior_maximum_facet_grade": 0.27004645061314,
+        "maximum_facet_grade": 0.196194781597332,
+        "failed_facets": 0
+      }
+    ]
+  },
+  "full": {
+    "passed": true,
+    "checks": 1028917,
+    "failures": 0,
+    "completed_cohort": true,
+    "synthetic_cases": 32,
+    "actual_world_cases": 8,
+    "elapsed_ms": 110352.462,
+    "maximum_facet_grade": 0.196766198681766,
+    "admitted_synthetic_regions": 26,
+    "rejected_synthetic_regions": 6,
+    "actual_air_probes": 2965,
+    "actual_air_remaining_without_routes": 2965,
+    "absolute_bed_mesh_vertices": 4849,
+    "prior_surface_entrances": 14,
+    "surface_entrances": 14,
+    "prior_synthetic_traversal_edges": 64,
+    "synthetic_traversal_edges": 54,
+    "prior_mandatory_anchors": 51,
+    "mandatory_anchors": 47,
+    "prior_collision_source_rays": 8490,
+    "collision_source_rays": 6954
+  },
+  "scope": "Native Godot 4.6.1 Mono Linux; warnings-as-errors build and production 2m collision-source checks. Same fixed seed schedules and tolerances. The admission guard rejects overlapping supports; it does not repair the underlying natural cave morphology or establish character physics, entrance seam acceptance, GPU parity, visual quality or 60 FPS. Natural-geometry sample retention and bed contact counts are unchanged. The reduction in walking routes and mandatory anchors remains an explicit exploration/connectivity trade-off.",
+  "remaining": [
+    "Ordinary geological morphology and visible crease/teeth defects; final fixed 48-case geometry comparison and live visual review",
+    "Final CPU/GPU parity and all biome/authority regression",
+    "Layout 24 startup-map and entrance rebakes with fresh-process validation and neighbour promotion",
+    "Actual current-formation entrance flight and graphical/physical seam coverage at 105 m/s",
+    "Stationary and moving frame pacing on Vulkan-capable hardware; no stable 60 FPS claim",
+    "Four unchanged oversized baseline animal model assets still exceed repository-wide 50 MiB gate"
+  ],
+  "publication": "Intermediate development branch only; main has not been changed."
+}
