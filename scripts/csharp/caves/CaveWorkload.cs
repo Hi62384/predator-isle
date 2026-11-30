@@ -151,7 +151,12 @@ public partial class CaveWorkload : RefCounted
             if(!Get(surface,"valid",false).AsBool())continue;
             using var resource=new Resource();
             resource.SetMeta("columns",columns);
-            resource.SetMeta("cells",surface["cells"]);
+            // Preserve the canonical numerical payload rather than relying on
+            // ResourceSaver to re-encode every nested Variant and packed array.
+            // Its exact byte representation is shared with streamed output.
+            byte[] cells=GD.VarToBytes(surface["cells"]);
+            resource.SetMeta("cells_bytes",cells);
+            resource.SetMeta("cells_sha256",Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(cells)));
             resource.SetMeta("signature",signature);
             var point=mouth["point"].AsVector3();
             string path=EntrancePath(point);
@@ -160,6 +165,28 @@ public partial class CaveWorkload : RefCounted
         }
         ClearSurface();
     }
+    internal static A? ReadEntranceCells(Resource resource)
+    {
+        if(!resource.HasMeta("cells_bytes")||!resource.HasMeta("cells_sha256"))return null;
+        var encoded=resource.GetMeta("cells_bytes");
+        if(encoded.VariantType!=Variant.Type.PackedByteArray)return null;
+        byte[] bytes=encoded.AsByteArray();
+        if(bytes.Length==0||bytes.Length>512*1024*1024)return null;
+        if(!StringComparer.Ordinal.Equals(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)),
+            resource.GetMeta("cells_sha256").AsString()))return null;
+        var decoded=GD.BytesToVar(bytes);
+        if(decoded.VariantType!=Variant.Type.Array)return null;
+        var cells=decoded.AsGodotArray();
+        if(cells.Count is 0 or >512)return null;
+        foreach(var item in cells)
+        {
+            if(item.VariantType!=Variant.Type.Dictionary)return null;
+            var cell=item.AsGodotDictionary();
+            if(!cell.ContainsKey("key")||!cell.ContainsKey("groups")||!cell.ContainsKey("collision_faces"))return null;
+        }
+        return cells;
+    }
+
     internal D BuildEntranceSurface(D map,D columns)
     {
         var geometry=new TerrainRingMeshGeometry(new TerrainRingTopology()) { GenerateShapeRefinement=false };

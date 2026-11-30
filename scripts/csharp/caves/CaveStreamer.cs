@@ -821,7 +821,7 @@ public partial class CaveStreamer : Node3D
                 var resource=GD.Load<Resource>(path);
                 if(resource.GetMeta("signature").AsString()==signature.AsString() &&
                     resource.GetMeta("columns").AsGodotDictionary().RecursiveEqual(sourceColumns))
-                    cells=resource.GetMeta("cells").AsGodotArray();
+                    cells=CaveWorkload.ReadEntranceCells(resource)??new A();
             }
             break;
         }

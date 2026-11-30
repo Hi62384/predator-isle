@@ -154,7 +154,10 @@ internal sealed class CaveMeshRelaxation
         // internal diagonal is supported by the canonical scalar on both
         // sides. The patch boundary, all vertices and winding stay intact.
         if(stratified&&!preciseShore)
+        {
             RepairSurfaceFolds(field,origin,portal,protectedFloors,corners,faces);
+            RelaxReversedStars(field,origin,portal,protectedFloors,corners,faces);
+        }
 
         foreach (ref var corner in corners) corner.Normal = Vector3.Zero;
         for (int i = 0; i < faces.Length; i++)
@@ -288,6 +291,125 @@ internal sealed class CaveMeshRelaxation
                 }
             }
             if(repairs==before)break;
+        }
+    }
+
+    private static Vector3 PreciseCenter(Vector3 a,Vector3 b,Vector3 c,Vector3 origin)
+        => ((a-origin)+(b-origin)+(c-origin))/3+origin;
+
+    private static bool Reversed(ICaveField field,Vector3 a,Vector3 b,Vector3 c,Vector3 origin)
+    {
+        var cross=FaceCross(a,b,c);
+        if(cross.LengthSquared()<1e-12f)return false;
+        var normal=cross.Normalized();var center=PreciseCenter(a,b,c,origin);
+        return field.Sample(center+normal*.5f)>.1&&field.Sample(center-normal*.5f)<-.1;
+    }
+
+    // An edge swap cannot repair every under-resolved CSG junction. A
+    // continuous local vertex-star move can re-approximate the same scalar
+    // surface without changing the patch boundary or its oriented topology.
+    // Search only actual reversed slivers and accept only a strictly better
+    // entire incident fan, never a flipped/deleted individual triangle.
+    private void RelaxReversedStars(ICaveField field,Vector3 origin,bool portal,bool protectedFloors,
+        Span<Corner> corners,Span<Face> faces)
+    {
+        int repaired=0;
+        var incident=new List<int>(24);
+        var neighbors=new List<int>(24);
+        var oldReversed=new List<bool>(24);
+        Span<int> ids=stackalloc int[3];
+        for(int i=0;i<faces.Length&&repaired<16;i++)
+        {
+            if(_discardedFaces.Contains(i))continue;
+            var f=faces[i];var a=corners[f.A].Adjusted;var b=corners[f.B].Adjusted;var c=corners[f.C].Adjusted;
+            float longest=Math.Max(a.DistanceSquaredTo(b),Math.Max(b.DistanceSquaredTo(c),c.DistanceSquaredTo(a)));
+            if(longest<=0||FaceCross(a,b,c).LengthSquared()/longest>.64f||!Reversed(field,a,b,c,origin))continue;
+            ids[0]=f.A;ids[1]=f.B;ids[2]=f.C;
+            bool done=false;
+            for(int vertex=0;vertex<3&&!done;vertex++)
+            {
+                int id=ids[vertex];var start=corners[id].Adjusted;
+                if(corners[id].Fixed||portal&&NearTerrain(field,start)||
+                    protectedFloors&&OnProtectedFloor(field,start,1))continue;
+                incident.Clear();neighbors.Clear();oldReversed.Clear();
+                Vector3 average=Vector3.Zero;
+                bool unsafeFan=false;
+                for(int j=0;j<faces.Length;j++)
+                {
+                    if(_discardedFaces.Contains(j))continue;
+                    var other=faces[j];
+                    if(other.A!=id&&other.B!=id&&other.C!=id)continue;
+                    var x=corners[other.A].Adjusted;var y=corners[other.B].Adjusted;var z=corners[other.C].Adjusted;
+                    if(portal&&(NearTerrain(field,x)||NearTerrain(field,y)||NearTerrain(field,z))||
+                        protectedFloors&&(OnProtectedFloor(field,x,1)||OnProtectedFloor(field,y,1)||OnProtectedFloor(field,z,1)))
+                    {unsafeFan=true;break;}
+                    incident.Add(j);oldReversed.Add(Reversed(field,x,y,z,origin));
+                    average+=FaceCross(x,y,z);
+                    if(other.A!=id&&!neighbors.Contains(other.A))neighbors.Add(other.A);
+                    if(other.B!=id&&!neighbors.Contains(other.B))neighbors.Add(other.B);
+                    if(other.C!=id&&!neighbors.Contains(other.C))neighbors.Add(other.C);
+                }
+                if(unsafeFan||incident.Count<3||incident.Count>32||neighbors.Count<3||
+                    average.LengthSquared()<1e-8f)continue;
+                var normal=field.Normal(start);
+                if(normal.LengthSquared()<.5f)continue;
+                // Tangential directions are anchored to the actual surface,
+                // with a field projection (not an arbitrary normal offset).
+                var tangent=normal.Cross(Math.Abs(normal.Y)<.85f?Vector3.Up:Vector3.Right).Normalized();
+                var bitangent=normal.Cross(tangent).Normalized();
+                float cap=.65f;
+                double startResidual=Math.Abs(field.Sample(start));
+                Vector3 best=start;double bestScore=double.PositiveInfinity;
+                for(int ring=0;ring<4;ring++)
+                for(int direction=0;direction<16;direction++)
+                {
+                    float angle=direction*MathF.Tau/16;
+                    var candidate=start+(tangent*MathF.Cos(angle)+bitangent*MathF.Sin(angle))*(.13f*(ring+1));
+                    // Find a nearby canonical zero, without crossing the fixed
+                    // world bed or permitting a nonlocal excursion.
+                    for(int iteration=0;iteration<4;iteration++)
+                    {
+                        double value=field.Sample(candidate);
+                        if(Math.Abs(value)<.006)break;
+                        var gradient=field.Normal(candidate);
+                        if(gradient.LengthSquared()<.5f)break;
+                        double slope=(field.Sample(candidate-gradient*.06f)-field.Sample(candidate+gradient*.06f))/.12;
+                        if(slope<=.02)break;
+                        candidate+=gradient*(float)Math.Clamp(value/slope,-.15,.15);
+                        if(candidate.DistanceSquaredTo(start)>cap*cap)break;
+                    }
+                    if(!candidate.IsFinite()||candidate.DistanceSquaredTo(start)>cap*cap||
+                        (candidate-origin).X<=0||(candidate-origin).X>=64||
+                        (candidate-origin).Y<=0||(candidate-origin).Y>=64||
+                        (candidate-origin).Z<=0||(candidate-origin).Z>=64)continue;
+                    if(field is CaveField native&&native.maximum_depth<0&&candidate.Y<native.maximum_depth)continue;
+                    if(protectedFloors&&OnProtectedFloor(field,candidate,1)||portal&&NearTerrain(field,candidate))continue;
+                    double residual=Math.Abs(field.Sample(candidate));
+                    if(residual>Math.Max(.045,startResidual+.01))continue;
+                    bool valid=true;double score=candidate.DistanceSquaredTo(start)+residual*residual*8;
+                    for(int k=0;k<incident.Count;k++)
+                    {
+                        var face=faces[incident[k]];
+                        var oldA=corners[face.A].Adjusted;var oldB=corners[face.B].Adjusted;var oldC=corners[face.C].Adjusted;
+                        var x=face.A==id?candidate:oldA;var y=face.B==id?candidate:oldB;var z=face.C==id?candidate:oldC;
+                        var cross=FaceCross(x,y,z);var oldCross=FaceCross(oldA,oldB,oldC);
+                        if(cross.LengthSquared()<1e-8f||
+                            (!oldReversed[k]&&cross.Dot(oldCross)<=.15f*MathF.Sqrt(cross.LengthSquared()*oldCross.LengthSquared())))
+                        {valid=false;break;}
+                        var n=cross.Normalized();var center=PreciseCenter(x,y,z,origin);
+                        double front=field.Sample(center+n*.5f),back=field.Sample(center-n*.5f);
+                        if(front>.1&&back<-.1||oldReversed[k]&&(front>=-.015||back<=.015)||
+                            Math.Abs(field.Sample(center))>Math.Max(.65,Math.Abs(field.Sample(PreciseCenter(oldA,oldB,oldC,origin)))+.05))
+                        {valid=false;break;}
+                        score+=.01*Math.Abs(field.Sample(center));
+                    }
+                    if(valid&&score<bestScore){best=candidate;bestScore=score;}
+                }
+                if(double.IsFinite(bestScore))
+                {
+                    corners[id].Adjusted=best;repaired++;done=true;
+                }
+            }
         }
     }
 

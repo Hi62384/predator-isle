@@ -35,13 +35,21 @@ internal static class CavePersistentDataChecks
             require(current,"Startup entrance bake missing or stale: "+path);
             require(cached!.GetMeta("columns").AsGodotDictionary().RecursiveEqual(columns),"Baked entrance surface mask changed: "+path);
             var cells=fresh["cells"].AsGodotArray();
-            require(GD.VarToBytes(cached.GetMeta("cells")).AsSpan().SequenceEqual(GD.VarToBytes(cells)),
-                "Baked entrance mesh, material payload, frontier or collision differs from fresh generation: "+path);
+            var stored=CaveWorkload.ReadEntranceCells(cached);
+            require(stored is not null,"Baked entrance payload is malformed or corrupted: "+path);
+            byte[] freshBytes=GD.VarToBytes(cells);
+            require(cached.GetMeta("cells_bytes").AsByteArray().AsSpan().SequenceEqual(GD.VarToBytes(stored!)),
+                "Entrance binary codec changed its own stored payload: "+path);
+            bool freshMatch=freshBytes.AsSpan().SequenceEqual(GD.VarToBytes(stored!));
+            require(freshMatch,"Baked entrance mesh, material payload, frontier or collision differs from fresh generation: "+path+
+                (freshMatch?"":"; first difference: "+FirstDifference(stored!,cells,"cells")));
             var promoted=work.BuildEntranceSurface(full,columns);
             require(promoted.TryGetValue("valid",out var promotedValid)&&promotedValid.AsBool(),
                 "Baked entrance became unsupported when full neighbouring geology was discovered: "+path);
-            require(GD.VarToBytes(cells).AsSpan().SequenceEqual(GD.VarToBytes(promoted["cells"])),
-                "Startup entrance geometry, collision or materials changed after neighbouring regions were discovered: "+path);
+            var promotedCells=promoted["cells"].AsGodotArray();
+            bool promotionMatch=freshBytes.AsSpan().SequenceEqual(GD.VarToBytes(promotedCells));
+            require(promotionMatch,"Startup entrance geometry, collision or materials changed after neighbouring regions were discovered: "+path+
+                (promotionMatch?"":"; first difference: "+FirstDifference(cells,promotedCells,"cells")));
             int localTriangles=0;
             foreach(var item in cells)
             {
@@ -62,6 +70,38 @@ internal static class CavePersistentDataChecks
                 ["full_discovery_payload_identical"]=true});
         }
         return new D{["baked_entrances"]=baked,["streamed_fallbacks"]=fallback,["collision_triangles"]=triangles,["entrances"]=rows};
+    }
+
+    private static string FirstDifference(Variant first,Variant second,string path)
+    {
+        if(first.VariantType!=second.VariantType)return path+" type "+first.VariantType+" / "+second.VariantType;
+        if(first.VariantType==Variant.Type.Dictionary)
+        {
+            var a=first.AsGodotDictionary();var b=second.AsGodotDictionary();
+            if(a.Count!=b.Count)return path+" count "+a.Count+" / "+b.Count;
+            if(!a.Keys.SequenceEqual(b.Keys))return path+" key order or key set";
+            foreach(var key in a.Keys)
+            {
+                string difference=FirstDifference(a[key],b[key],path+"."+key);
+                if(difference.Length>0)return difference;
+            }
+            return "";
+        }
+        if(first.VariantType==Variant.Type.Array)
+        {
+            var a=first.AsGodotArray();var b=second.AsGodotArray();
+            if(a.Count!=b.Count)return path+" length "+a.Count+" / "+b.Count;
+            for(int i=0;i<a.Count;i++)
+            {
+                string difference=FirstDifference(a[i],b[i],path+"["+i+"]");
+                if(difference.Length>0)return difference;
+            }
+            return "";
+        }
+        var x=GD.VarToBytes(first);var y=GD.VarToBytes(second);
+        if(x.AsSpan().SequenceEqual(y))return "";
+        int index=0;while(index<Math.Min(x.Length,y.Length)&&x[index]==y[index])index++;
+        return path+" "+first.VariantType+" byte "+index+" lengths "+x.Length+" / "+y.Length;
     }
 
     internal static void VerifyInvalidation(Resource terrain,Resource caves,long seed,double water,Action<bool,string> require)
