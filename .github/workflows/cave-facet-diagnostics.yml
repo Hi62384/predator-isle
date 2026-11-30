@@ -14,6 +14,8 @@ on:
       - 'tools/csharp/CaveTraversalMeshChecks.cs'
       - 'tools/csharp/CaveSupportClearanceChecks.cs'
       - 'tools/csharp/CavePersistentDataChecks.cs'
+      - 'tools/csharp/MigrationChecks.cs'
+      - 'tools/csharp/CaveLiveOverhaulCheck.cs'
       - '.github/workflows/cave-facet-diagnostics.yml'
   workflow_dispatch:
 permissions:
@@ -73,10 +75,12 @@ jobs:
         if: matrix.suite == 'native'
         timeout-minutes: 14
         run: |
-          set -euo pipefail
-          for suite in geological-field-only mesh-integrity-only surface-opening-only geological-entrance-only cave-integration-only cave-authority-only cave-exploration-only rings-only cave-biomes-only; do
-            "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- "$suite" 2>&1 | tee "$RUNNER_TEMP/$suite.log"
+          set -uo pipefail
+          failed=0
+          for suite in geological-field-only mesh-integrity-only surface-opening-only geological-entrance-only cave-integration-only cave-authority-only cave-exploration-only cave-lifetime-only discovery-only rings-only cave-biomes-only gpu-all-biomes-only; do
+            "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- "$suite" 2>&1 | tee "$RUNNER_TEMP/$suite.log" || failed=1
           done
+          exit "$failed"
       - name: Compatibility GPU lattice parity
         if: matrix.suite == 'native' && !cancelled()
         timeout-minutes: 8
@@ -88,15 +92,37 @@ jobs:
         timeout-minutes: 18
         run: |
           set -o pipefail
-          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/terrain_flight_observed.tscn -- sprint long-flight audit-ground flight-evidence-label=cave-layout-28 2>&1 | tee "$RUNNER_TEMP/terrain-flight.log"
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/terrain_flight_observed.tscn -- sprint long-flight audit-ground flight-evidence-label=cave-layout-29 2>&1 | tee "$RUNNER_TEMP/terrain-flight.log"
       - name: Regenerate and independently verify startup caches
         if: matrix.suite == 'persistence'
-        timeout-minutes: 14
+        timeout-minutes: 23
         run: |
           set -euo pipefail
+          # All .res files here are generated caches. No outdated resources
+          # may accidentally satisfy this fresh-process verification.
+          find data/caves -maxdepth 1 -type f -name '*.res' -delete
           "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- bake-startup-caves 2>&1 | tee "$RUNNER_TEMP/bake-startup-caves.log"
           "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- verify-startup-caves 2>&1 | tee "$RUNNER_TEMP/verify-startup-caves.log"
-          git diff --name-only > "$RUNNER_TEMP/cache-changed-paths.log"
+          git status --short -- data/caves > "$RUNNER_TEMP/cache-changed-paths.log"
+          test "$(find data/caves -maxdepth 1 -name 'region_*.res' | wc -l)" -eq 9
+          test -z "$(find data/caves -maxdepth 1 -name '*.res' -size +50M -print -quit)"
+      - name: Preserve independently verified startup resources
+        if: matrix.suite == 'persistence' && success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-canonical-startup-resources
+          path: data/caves/*.res
+          if-no-files-found: error
+          retention-days: 14
+      - name: Actual generated entrance, deep streaming and 105 m/s entrance flight
+        if: matrix.suite == 'persistence'
+        timeout-minutes: 10
+        run: |
+          set -uo pipefail
+          failed=0
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy --max-fps 60 res://tools/csharp/migration_checks.tscn -- live-procedural-cave 2>&1 | tee "$RUNNER_TEMP/live-entrance.log" || failed=1
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy --max-fps 60 res://tools/csharp/terrain_flight_observed.tscn -- sprint cave-pass audit-ground flight-evidence-label=cave-layout-29-entrance 2>&1 | tee "$RUNNER_TEMP/terrain-entrance-flight.log" || failed=1
+          exit "$failed"
       - name: Actual main scene inspection of fixed ordinary world cases
         if: matrix.suite == 'visual'
         timeout-minutes: 24
@@ -126,3 +152,40 @@ jobs:
             data/*flight*.json
             ${{ runner.temp }}/cave-visual/**
             ${{ runner.temp }}/*.log
+
+  publish-verified-caches:
+    needs: validate
+    if: success() && github.event_name == 'push' && github.ref == 'refs/heads/codex/geology-first-cave-terrain'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-canonical-startup-resources
+          path: ${{ runner.temp }}/verified-startup
+      - name: Publish only tested generated resources, with an unchanged branch lease
+        run: |
+          set -euo pipefail
+          remote_ref=refs/heads/codex/geology-first-cave-terrain
+          test "$(git ls-remote origin "$remote_ref" | cut -f1)" = "$GITHUB_SHA"
+          test "$(find "$RUNNER_TEMP/verified-startup" -maxdepth 1 -name 'region_*.res' | wc -l)" -eq 9
+          test -z "$(find "$RUNNER_TEMP/verified-startup" -type f -size +50M -print -quit)"
+          test -z "$(find "$RUNNER_TEMP/verified-startup" -type f ! -name '*.res' -print -quit)"
+          find data/caves -maxdepth 1 -type f -name '*.res' -delete
+          cp "$RUNNER_TEMP/verified-startup/"*.res data/caves/
+          git add -A -- data/caves
+          if git diff --cached --quiet; then
+            echo "Verified generated resources are already current."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Publish independently verified canonical cave startup resources" -m "Validated source: $GITHUB_SHA; run: $GITHUB_RUN_ID"
+          git push origin "HEAD:$remote_ref"
+          test "$(git ls-remote origin "$remote_ref" | cut -f1)" = "$(git rev-parse HEAD)"
+          git rev-parse HEAD

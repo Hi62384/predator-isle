@@ -15,10 +15,15 @@ internal static class CavePersistentDataChecks
         int baked=0,fallback=0,triangles=0;
         var rows=new A();
         var full=work.discover(map["cell"].AsVector2I());
-        require(!full.ContainsKey("error"),"Full discovery failed while checking persistent entrance promotion");
+        require(!full.ContainsKey("error")&&!map.ContainsKey("local_only"),"Full discovery failed while checking persistent entrance promotion");
+        require(CaveWorkload.StartupMapBytes(full).AsSpan().SequenceEqual(CaveWorkload.StartupMapBytes(map)),
+            "Repeated canonical discovery changed graph or neighbour biome context");
         foreach(var raw in map["entrances"].AsGodotArray())
         {
             var mouth=raw.AsGodotDictionary();var point=mouth["point"].AsVector3();
+            // Foreign mouths are verified by their own region's cache, not
+            // by reusing an asset from a different discovery halo.
+            if(mouth["region"].AsVector2I()!=map["cell"].AsVector2I())continue;
             var columns=mouth["columns"].AsGodotDictionary();
             require(columns.Count is >0 and <=64,"Generated startup entrance has no bounded exposed surface: "+point);
             string path=CaveWorkload.EntrancePath(point);
@@ -33,7 +38,10 @@ internal static class CavePersistentDataChecks
                 fallback++;rows.Add(new D{["mouth"]=point,["mode"]="streamed extension/local-water surface"});continue;
             }
             require(current,"Startup entrance bake missing or stale: "+path);
-            require(cached!.GetMeta("columns").AsGodotDictionary().RecursiveEqual(columns),"Baked entrance surface mask changed: "+path);
+            require(cached!.GetMeta("columns").AsGodotDictionary().RecursiveEqual(columns)&&
+                cached.HasMeta("scope")&&cached.GetMeta("scope").AsVector2I()==map["cell"].AsVector2I()&&
+                cached.HasMeta("mouth")&&cached.GetMeta("mouth").AsVector3()==point,
+                "Baked entrance surface mask or canonical ownership changed: "+path);
             var cells=fresh["cells"].AsGodotArray();
             var stored=CaveWorkload.ReadEntranceCells(cached);
             require(stored is not null,"Baked entrance payload is malformed or corrupted: "+path);
@@ -79,7 +87,8 @@ internal static class CavePersistentDataChecks
         {
             var a=first.AsGodotDictionary();var b=second.AsGodotDictionary();
             if(a.Count!=b.Count)return path+" count "+a.Count+" / "+b.Count;
-            if(!a.Keys.SequenceEqual(b.Keys))return path+" key order or key set";
+            if(!a.Keys.SequenceEqual(b.Keys))return path+" keys "+string.Join(",",a.Keys.Select(k=>k.ToString()))+
+                " / "+string.Join(",",b.Keys.Select(k=>k.ToString()));
             foreach(var key in a.Keys)
             {
                 string difference=FirstDifference(a[key],b[key],path+"."+key);

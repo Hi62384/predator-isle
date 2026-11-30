@@ -129,22 +129,41 @@ public partial class CaveWorkload : RefCounted
         var resource=GD.Load<Resource>(path);
         if(resource == null || resource.GetMeta("signature","").AsString()!=MapSignature())return null;
         var bytes=resource.GetMeta("map",Array.Empty<byte>()).AsByteArray();
-        if(bytes.Length==0)return null;
+        if(bytes.Length==0||bytes.Length>64*1024*1024||
+            !StringComparer.Ordinal.Equals(resource.GetMeta("map_sha256","").AsString(),
+                Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes))))return null;
         var raw=GD.BytesToVar(bytes);
         if(raw.VariantType!=Variant.Type.Dictionary)return null;
         var map=raw.AsGodotDictionary();
         if(!map.ContainsKey("cell")||map["cell"].AsVector2I()!=cell||!map.ContainsKey("regions")||
-            !map.ContainsKey("entrances")||!map.ContainsKey("connections")||!map.ContainsKey("local_only"))return null;
+            !map.ContainsKey("entrances")||!map.ContainsKey("connections")||!map.ContainsKey("cells")||
+            map.ContainsKey("local_only"))return null;
         map["baked_signature"]=resource.GetMeta("signature");
         return Stamp(map);
+    }
+    // Startup maps now contain the complete canonical discovery halo.
+    // A regional sketch cannot certify entrance geometry or biome weights:
+    // neighbouring candidates and cross-region links may change both.
+    internal static byte[] StartupMapBytes(D map)
+    {
+        using var canonical=map.Duplicate();
+        canonical.Remove(CaveCompiledFields.BundleId);
+        canonical.Remove("baked_signature");
+        return GD.VarToBytes(canonical);
     }
     // The baked surface carries the same material channels, frontiers and collision as a streamed portal.
     internal static string EntrancePath(Vector3 mouth) => $"res://data/caves/entrance_{Mathf.RoundToInt(mouth.X)}_{Mathf.RoundToInt(mouth.Z)}.res";
     internal void BakeEntranceGeometry(D map,string signature)
     {
+        if(map.ContainsKey("local_only")||!map.ContainsKey("cells"))
+            throw new InvalidOperationException("Cannot bake an incomplete discovery halo");
+        var scope=map["cell"].AsVector2I();
         foreach(var value in map["entrances"].AsGodotArray())
         {
             var mouth=value.AsGodotDictionary();
+            // A single resource path is owned by the entrance's home region.
+            // The payload is valid only for that exact canonical halo.
+            if(mouth["region"].AsVector2I()!=scope)continue;
             var columns=mouth["columns"].AsGodotDictionary();
             if(columns.Count is 0 or >64) continue;
             var surface=BuildEntranceSurface(map,columns);
@@ -158,7 +177,9 @@ public partial class CaveWorkload : RefCounted
             resource.SetMeta("cells_bytes",cells);
             resource.SetMeta("cells_sha256",Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(cells)));
             resource.SetMeta("signature",signature);
+            resource.SetMeta("scope",scope);
             var point=mouth["point"].AsVector3();
+            resource.SetMeta("mouth",point);
             string path=EntrancePath(point);
             if(ResourceSaver.Save(resource,path,ResourceSaver.SaverFlags.Compress)!=Error.Ok)
                 throw new InvalidOperationException("Failed to save entrance "+point);
@@ -230,11 +251,19 @@ public partial class CaveWorkload : RefCounted
             if (PublishLocalEntrances && !cursor.PublishedLocal)
             {
                 cursor.PublishedLocal = true;
-                var preview = ReadStartupMap(cell) ?? BuildLocalMap(cell);
-                if(use_bundle(preview))preview["cells"]=new A(field.Get("chunks").AsGodotDictionary().Keys);
-                var pending = Pending();
-                pending["local_bundle"] = preview;
-                return pending;
+                // An independently verified full-halo bake can complete
+                // discovery immediately. An uncached single-region sketch
+                // must never publish provisional cave meshes or cut terrain.
+                var cached=ReadStartupMap(cell);
+                if(cached is not null&&use_bundle(cached))
+                {
+                    DiscoveryBytes=TerrainPayloadMemory.Estimate(cached);
+                    discovery=null;
+                    return cached;
+                }
+                // Continue bounded canonical discovery without a speculative
+                // local field. The terrain remains intact until publication.
+                continue;
             }
             if(cursor.RegionIndex<total)
             {

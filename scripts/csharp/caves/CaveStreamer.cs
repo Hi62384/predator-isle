@@ -210,7 +210,7 @@ public partial class CaveStreamer : Node3D
         {
             lastInteriorTrim=now;TrimInterior(point,protected_point);
         }
-        if(underground&&_bundle.Count>0){if(!_last_plan.IsFinite()||_last_plan.DistanceTo(point)>=16)plan(point,protected_point);else if(_pending.Count==0)refill_pending();}
+        if(underground&&_bundle.Count>0&&!_bundle.ContainsKey("local_only")){if(!_last_plan.IsFinite()||_last_plan.DistanceTo(point)>=16)plan(point,protected_point);else if(_pending.Count==0)refill_pending();}
         if(host!.HasMethod("_commit_partition"))service_surface(point);
         Mark("plan and surface");
         if(_surface_batch==null&&_surface_request.Count>0)
@@ -314,7 +314,8 @@ public partial class CaveStreamer : Node3D
             _idle.Add(work);
             if(kind=="discovery")
             {if(data.ContainsKey("error")){last_error=data["error"].AsString();continue;}discovery_progress=new D{["complete"]=true};
-                if(_bundle.TryGetValue("baked_signature",out var signature))data["baked_signature"]=signature;
+                // The completed discovery owns its own cache provenance.
+                // Never copy a previous provisional or neighbouring scope.
                 _bundle=data;discoveryCache.Add(_region,data,work.DiscoveryBytes);_last_plan=Vector3.Inf;_biome_debug=_regions.description(Get(data,"cave_biome_regions",new D()).AsGodotDictionary());}
             else if(kind=="portal")
             {
@@ -767,7 +768,9 @@ public partial class CaveStreamer : Node3D
         forecastRegion=region;prefetchPending=true;
         var result=new A();
         long task=WorkerThreadPool.AddTask(Callable.From(()=>{
-            var map=work.ReadStartupMap(region) ?? work.BuildLocalMap(region);
+            var map=work.ReadStartupMap(region) ?? work.discover(region);
+            if(map.ContainsKey("error")||map.ContainsKey("local_only"))
+            {result.Add(new D{["valid"]=false});return;}
             D? best=null;float nearest=float.PositiveInfinity;
             foreach(var raw in map["entrances"].AsGodotArray()){
                 var mouth=raw.AsGodotDictionary();var position=mouth["point"].AsVector3();
@@ -794,7 +797,8 @@ public partial class CaveStreamer : Node3D
 
     private void ShowInitialEntrance(D columns,bool allowBuild=true)
     {
-        if(initialUpload!=null || host is not ChunkTerrain terrain || terrain.authority_only || Teleport ||
+        if(initialUpload!=null || _bundle.ContainsKey("local_only") ||
+           host is not ChunkTerrain terrain || terrain.authority_only || Teleport ||
            columns.RecursiveEqual(_surface_columns))return;
         // Near the initial spawn, terrain and its first cut may publish
         // together. Subsequent/preloaded cuts must never appear as isolated
@@ -819,13 +823,17 @@ public partial class CaveStreamer : Node3D
             string path=CaveWorkload.EntrancePath(point);
             if(_bundle.TryGetValue("baked_signature",out var signature) && ResourceLoader.Exists(path)){
                 var resource=GD.Load<Resource>(path);
-                if(resource.GetMeta("signature").AsString()==signature.AsString() &&
-                    resource.GetMeta("columns").AsGodotDictionary().RecursiveEqual(sourceColumns))
+                if(resource is not null&&resource.GetMeta("signature","").AsString()==signature.AsString() &&
+                    resource.HasMeta("scope")&&resource.GetMeta("scope").AsVector2I()==_bundle["cell"].AsVector2I()&&
+                    resource.HasMeta("mouth")&&resource.GetMeta("mouth").AsVector3()==point&&
+                    resource.GetMeta("columns",new D()).AsGodotDictionary().RecursiveEqual(sourceColumns))
                     cells=CaveWorkload.ReadEntranceCells(resource)??new A();
             }
             break;
         }
-        if(forecastSurface?.TryGetValue("columns",out var forecastColumns)==true && sourceColumns.RecursiveEqual(forecastColumns.AsGodotDictionary())){
+        if(forecastSurface?.TryGetValue("columns",out var forecastColumns)==true &&
+            forecastSurface["map"].AsGodotDictionary()["cell"].AsVector2I()==_bundle["cell"].AsVector2I()&&
+            sourceColumns.RecursiveEqual(forecastColumns.AsGodotDictionary())){
             cells=forecastSurface["cells"].AsGodotArray();
             forecastSurface=null;
         }
@@ -980,6 +988,7 @@ public partial class CaveStreamer : Node3D
     public void service_surface(Vector3 point)
     {
         _surface_interest=point;
+        if(_bundle.ContainsKey("local_only"))return;
         long now=(long)Time.GetTicksUsec();
         if(!wasUnderground && !Teleport && _bundle.Count>0 && flightLead.LengthSquared()>100*100 &&
             now-lastFlightEntranceCheck>=100000)

@@ -144,11 +144,15 @@ public partial class MigrationChecks : Node
                 for(int z=-1;z<=1;z++) for(int x=-1;x<=1;x++)
                 {
                     var cell=new Vector2I(x,z);
-                    var map=work.BuildLocalMap(cell);
+                    var map=work.discover(cell);
+                    Require(!map.ContainsKey("error")&&!map.ContainsKey("local_only")&&map.ContainsKey("cells"),
+                        "Canonical startup discovery failed at "+cell);
                     if(bakeCaves)
                     {
                         using var resource=new Resource();
-                        resource.SetMeta("map",GD.VarToBytes(map));
+                        byte[] mapBytes=CaveWorkload.StartupMapBytes(map);
+                        resource.SetMeta("map",mapBytes);
+                        resource.SetMeta("map_sha256",Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(mapBytes)));
                         work.BakeEntranceGeometry(map,signature);
                         resource.SetMeta("signature",signature);
                         Require(ResourceSaver.Save(resource,CaveWorkload.StartupMapPath(cell),ResourceSaver.SaverFlags.Compress)==Error.Ok,"Saving startup cave map failed");
@@ -157,10 +161,13 @@ public partial class MigrationChecks : Node
                     {
                         var cached=work.ReadStartupMap(cell);
                         Require(cached!=null,"Startup cave map absent or stale at "+cell);
-                        cached!.Remove("baked_signature");cached.Remove(CaveCompiledFields.BundleId);
-                        map.Remove(CaveCompiledFields.BundleId);
-                        Require(GD.VarToBytes(map).AsSpan().SequenceEqual(GD.VarToBytes(cached)),"Baked map changed the canonical cave graph at "+cell);
-                        Require(work.use_bundle(work.BuildLocalMap(cell)),"Baked local cave field failed at "+cell);
+                        Require(CaveWorkload.StartupMapBytes(map).AsSpan().SequenceEqual(CaveWorkload.StartupMapBytes(cached!)),
+                            "Baked map changed the complete canonical cave graph at "+cell);
+                        Require(work.use_bundle(cached!),"Baked canonical cave field failed at "+cell);
+                        var loaded=work.discover_step(cell,1,0);
+                        Require(!loaded.ContainsKey("local_only")&&!loaded.ContainsKey("discovery_pending")&&
+                            loaded.ContainsKey("baked_signature")&&CaveWorkload.StartupMapBytes(loaded).AsSpan().SequenceEqual(CaveWorkload.StartupMapBytes(map)),
+                            "Startup production discovery did not publish the verified complete halo at "+cell);
                         var row=CavePersistentDataChecks.VerifyEntrances(work,map,signature,Require);row["region"]=cell;persistentRows.Add(row);
                     }
                     GD.Print($"STARTUP_CAVE_MAP {cell}: {map["entrances"].AsGodotArray().Count} mouths; signature={signature}");

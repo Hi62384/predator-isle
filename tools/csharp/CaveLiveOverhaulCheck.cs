@@ -77,9 +77,12 @@ internal static class CaveLiveOverhaulCheck
                 foreach(var child in root.GetChildren())
                 {
                     var guard=(MeshInstance3D)child;
-                    require(guard.Mesh==null&&!guard.Visible&&guard.CastShadow==GeometryInstance3D.ShadowCastingSetting.Off,
-                        "A live procedural cave rendered a planar frontier");
                     var body=guard.GetNode<StaticBody3D>("FrontierCollision");
+                    bool render=DisplayServer.GetName()!="headless";
+                    bool closed=body.CollisionLayer!=0;
+                    require(guard.CastShadow==GeometryInstance3D.ShadowCastingSetting.Off&&
+                        (render&&closed?guard.Visible&&guard.Mesh is not null:!guard.Visible&&guard.Mesh is null),
+                        "Live cave aperture closure disagrees with streamed frontier state");
                     require(body.GetChild<CollisionShape3D>(0).Shape is ConcavePolygonShape3D,"Live frontier lacks physics");
                     invisibleGuards++;if(body.CollisionLayer!=0)activeGuards++;
                 }

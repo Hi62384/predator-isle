@@ -155,8 +155,23 @@ internal sealed class CaveMeshRelaxation
         // sides. The patch boundary, all vertices and winding stay intact.
         if(stratified&&!preciseShore)
         {
-            RepairSurfaceFolds(field,origin,portal,protectedFloors,corners,faces);
-            RelaxReversedStars(field,origin,portal,protectedFloors,corners,faces);
+            // Collect genuinely field-reversed slivers once. Earlier
+            // repair passes sampled the same thousands of unaffected faces
+            // repeatedly, even when no local repair was necessary.
+            var reversed=new List<int>();
+            for(int i=0;i<faces.Length;i++)
+            {
+                if(_discardedFaces.Contains(i))continue;
+                var f=faces[i];
+                if(ReversedSliver(field,corners[f.A].Adjusted,corners[f.B].Adjusted,corners[f.C].Adjusted,origin))
+                    reversed.Add(i);
+            }
+            if(reversed.Count>0)
+            {
+                RepairSurfaceFolds(field,origin,portal,protectedFloors,corners,faces,reversed);
+                RelaxReversedStars(field,origin,portal,protectedFloors,corners,faces,reversed);
+                ContractReversedEdges(field,origin,portal,protectedFloors,corners,faces,reversed);
+            }
         }
 
         foreach (ref var corner in corners) corner.Normal = Vector3.Zero;
@@ -219,18 +234,18 @@ internal sealed class CaveMeshRelaxation
 
     private static Vector3 FaceCross(Vector3 a,Vector3 b,Vector3 c)=>(c-a).Cross(b-a);
 
-    private static bool FieldAligned(ICaveField field,Vector3 a,Vector3 b,Vector3 c,Vector3 patchNormal)
+    private static bool FieldAligned(ICaveField field,Vector3 a,Vector3 b,Vector3 c,Vector3 patchNormal,Vector3 origin)
     {
         var cross=FaceCross(a,b,c);
         if(cross.LengthSquared()<.000001f||cross.Dot(patchNormal)<=0)return false;
-        var center=(a+b+c)/3;var normal=cross.Normalized();
+        var center=PreciseCenter(a,b,c,origin);var normal=cross.Normalized();
         double front=field.Sample(center+normal*.5f),back=field.Sample(center-normal*.5f);
         if(front>=-.015||back<=.015||Math.Abs(field.Sample(center))>.45)return false;
         return field.Sample(center+normal*.25f)<field.Sample(center-normal*.25f);
     }
 
     private void RepairSurfaceFolds(ICaveField field,Vector3 origin,bool portal,bool protectedFloors,
-        Span<Corner> corners,Span<Face> faces)
+        Span<Corner> corners,Span<Face> faces,List<int> reversed)
     {
         // Ordinary well-conditioned faces require no scalar resampling.
         // A local under-resolved crease generally appears as a thin triangle;
@@ -240,16 +255,16 @@ internal sealed class CaveMeshRelaxation
         for(int pass=0;pass<2&&repairs<64;pass++)
         {
             int before=repairs;
-            for(int i=0;i<faces.Length&&repairs<64;i++)
+            foreach(int i in reversed)
             {
+                if(repairs>=64)break;
                 if(_discardedFaces.Contains(i))continue;
                 var face=faces[i];
                 var a=corners[face.A].Adjusted;var b=corners[face.B].Adjusted;var c=corners[face.C].Adjusted;
                 var cross=FaceCross(a,b,c);float area=cross.LengthSquared();
                 float longest=Math.Max(a.DistanceSquaredTo(b),Math.Max(b.DistanceSquaredTo(c),c.DistanceSquaredTo(a)));
                 if(area<=0||longest<=0||area/longest>.64f)continue;
-                var normal=cross.Normalized();var center=(a+b+c)/3;
-                if(field.Sample(center+normal*.5f)<=.1||field.Sample(center-normal*.5f)>=-.1)continue;
+                if(!Reversed(field,a,b,c,origin))continue;
                 ids[0]=face.A;ids[1]=face.B;ids[2]=face.C;
                 for(int edge=0;edge<3;edge++)
                 {
@@ -278,7 +293,7 @@ internal sealed class CaveMeshRelaxation
                     var oldOther=FaceCross(pv,pu,pd);
                     var patchNormal=(cross+oldOther).Normalized();
                     if(patchNormal.LengthSquared()<.5f)continue;
-                    if(!FieldAligned(field,pw,pu,pd,patchNormal)||!FieldAligned(field,pw,pd,pv,patchNormal))continue;
+                    if(!FieldAligned(field,pw,pu,pd,patchNormal,origin)||!FieldAligned(field,pw,pd,pv,patchNormal,origin))continue;
                     // The new diagonal must stay within the sampled surface
                     // envelope, not form a bridge across the dissolved space.
                     bool close=true;
@@ -305,21 +320,28 @@ internal sealed class CaveMeshRelaxation
         return field.Sample(center+normal*.5f)>.1&&field.Sample(center-normal*.5f)<-.1;
     }
 
+    private static bool ReversedSliver(ICaveField field,Vector3 a,Vector3 b,Vector3 c,Vector3 origin)
+    {
+        float longest=Math.Max(a.DistanceSquaredTo(b),Math.Max(b.DistanceSquaredTo(c),c.DistanceSquaredTo(a)));
+        return longest>0&&FaceCross(a,b,c).LengthSquared()/longest<=.64f&&Reversed(field,a,b,c,origin);
+    }
+
     // An edge swap cannot repair every under-resolved CSG junction. A
     // continuous local vertex-star move can re-approximate the same scalar
     // surface without changing the patch boundary or its oriented topology.
     // Search only actual reversed slivers and accept only a strictly better
     // entire incident fan, never a flipped/deleted individual triangle.
     private void RelaxReversedStars(ICaveField field,Vector3 origin,bool portal,bool protectedFloors,
-        Span<Corner> corners,Span<Face> faces)
+        Span<Corner> corners,Span<Face> faces,List<int> reversed)
     {
         int repaired=0;
         var incident=new List<int>(24);
         var neighbors=new List<int>(24);
         var oldReversed=new List<bool>(24);
         Span<int> ids=stackalloc int[3];
-        for(int i=0;i<faces.Length&&repaired<16;i++)
+        foreach(int i in reversed)
         {
+            if(repaired>=16)break;
             if(_discardedFaces.Contains(i))continue;
             var f=faces[i];var a=corners[f.A].Adjusted;var b=corners[f.B].Adjusted;var c=corners[f.C].Adjusted;
             float longest=Math.Max(a.DistanceSquaredTo(b),Math.Max(b.DistanceSquaredTo(c),c.DistanceSquaredTo(a)));
@@ -409,6 +431,165 @@ internal sealed class CaveMeshRelaxation
                 {
                     corners[id].Adjusted=best;repaired++;done=true;
                 }
+            }
+        }
+    }
+
+    // A feature narrower than the tetrahedral sampling interval can
+    // produce a fold that no single-vertex move can resolve. Contract only
+    // a short internal edge with the manifold link condition: its two
+    // endpoints share exactly the two opposite vertices of its incident
+    // faces. The entire oriented perimeter stays unchanged. This is local
+    // topology-preserving remeshing, not dropping a bad face in isolation.
+    private void ContractReversedEdges(ICaveField field,Vector3 origin,bool portal,bool protectedFloors,
+        Span<Corner> corners,Span<Face> faces,List<int> reversed)
+    {
+        var incident=new List<int>(32);
+        var linkA=new HashSet<int>();var linkB=new HashSet<int>();
+        var opposite=new HashSet<int>();
+        var candidates=new List<Vector3>(24);
+        var proposed=new List<(int Index,Face Face)>(32);
+        var patchEdges=new Dictionary<(int,int),(int Count,int Balance)>();
+        Span<int> ids=stackalloc int[3];
+        bool Protected(Vector3 p)=>portal&&NearTerrain(field,p)||
+            protectedFloors&&OnProtectedFloor(field,p,1);
+        void Edge(int a,int b)
+        {
+            var key=(Math.Min(a,b),Math.Max(a,b));
+            var value=patchEdges.GetValueOrDefault(key);
+            patchEdges[key]=(value.Count+1,value.Balance+(a<b?1:-1));
+        }
+        int repairs=0;
+        foreach(int i in reversed)
+        {
+            if(repairs>=16||_discardedFaces.Contains(i))continue;
+            var face=faces[i];
+            if(!Reversed(field,corners[face.A].Adjusted,corners[face.B].Adjusted,corners[face.C].Adjusted,origin))continue;
+            ids[0]=face.A;ids[1]=face.B;ids[2]=face.C;
+            for(int e=0;e<3;e++)
+            {
+                int keep=ids[e],drop=ids[(e+1)%3];
+                var a=corners[keep].Adjusted;var b=corners[drop].Adjusted;
+                if(corners[keep].Fixed||corners[drop].Fixed||
+                    a.DistanceSquaredTo(b)>1f||Protected(a)||Protected(b))continue;
+                incident.Clear();linkA.Clear();linkB.Clear();opposite.Clear();
+                patchEdges.Clear();int forward=0,backward=0;bool safe=true;
+                for(int j=0;j<faces.Length;j++)
+                {
+                    if(_discardedFaces.Contains(j))continue;
+                    var f=faces[j];bool hasA=f.A==keep||f.B==keep||f.C==keep;
+                    bool hasB=f.A==drop||f.B==drop||f.C==drop;
+                    if(!hasA&&!hasB)continue;
+                    if(Protected(corners[f.A].Adjusted)||Protected(corners[f.B].Adjusted)||Protected(corners[f.C].Adjusted))
+                    {safe=false;break;}
+                    incident.Add(j);Edge(f.A,f.B);Edge(f.B,f.C);Edge(f.C,f.A);
+                    if(hasA)
+                    {
+                        if(f.A!=keep)linkA.Add(f.A);if(f.B!=keep)linkA.Add(f.B);if(f.C!=keep)linkA.Add(f.C);
+                    }
+                    if(hasB)
+                    {
+                        if(f.A!=drop)linkB.Add(f.A);if(f.B!=drop)linkB.Add(f.B);if(f.C!=drop)linkB.Add(f.C);
+                    }
+                    if(hasA&&hasB)
+                    {
+                        if(DirectedEdge(f,keep,drop,out int third)){forward++;opposite.Add(third);}
+                        else if(DirectedEdge(f,drop,keep,out third)){backward++;opposite.Add(third);}
+                        else{safe=false;break;}
+                    }
+                }
+                if(!safe||incident.Count<4||incident.Count>48||forward!=1||backward!=1||opposite.Count!=2)continue;
+                linkA.IntersectWith(linkB);
+                if(!linkA.SetEquals(opposite))continue;
+                // Every incident edge touching either contracted endpoint
+                // must already be an oriented manifold edge. Retain the
+                // exact remaining perimeter for the post-contraction check.
+                foreach(var pair in patchEdges)
+                {
+                    var (u,v)=pair.Key;
+                    if((u==keep||u==drop||v==keep||v==drop)&&
+                        (pair.Value.Count!=2||pair.Value.Balance!=0)){safe=false;break;}
+                    if(pair.Value.Count>2||pair.Value.Count==2&&pair.Value.Balance!=0){safe=false;break;}
+                }
+                if(!safe)continue;
+                var perimeter=new Dictionary<(int,int),int>();
+                foreach(var pair in patchEdges)
+                    if(pair.Value.Count==1)perimeter[pair.Key]=pair.Value.Balance;
+                // Try the original endpoints and several points on the
+                // short edge, projected toward the actual field zero.
+                candidates.Clear();
+                for(int k=0;k<=8;k++)
+                {
+                    var point=a.Lerp(b,k/8f);
+                    candidates.Add(point);
+                    for(int step=0;step<5;step++)
+                    {
+                        double value=field.Sample(point);
+                        if(Math.Abs(value)<.004)break;
+                        var normal=field.Normal(point);
+                        if(normal.LengthSquared()<.5f)break;
+                        double slope=(field.Sample(point-normal*.06f)-field.Sample(point+normal*.06f))/.12;
+                        if(slope<.02)break;
+                        point+=normal*(float)Math.Clamp(value/slope,-.12,.12);
+                    }
+                    if(!candidates.Contains(point))candidates.Add(point);
+                }
+                bool found=false;var best=Vector3.Zero;double bestScore=double.PositiveInfinity;
+                foreach(var point in candidates)
+                {
+                    var local=point-origin;
+                    if(!point.IsFinite()||local.X<=0||local.X>=64||local.Y<=0||local.Y>=64||local.Z<=0||local.Z>=64||
+                        point.DistanceSquaredTo(a)>1f||point.DistanceSquaredTo(b)>1f||Protected(point)||
+                        field is CaveField native&&native.maximum_depth<0&&point.Y<native.maximum_depth)continue;
+                    double residual=Math.Abs(field.Sample(point));
+                    if(residual>Math.Max(.08,Math.Min(Math.Abs(field.Sample(a)),Math.Abs(field.Sample(b)))+.02))continue;
+                    bool good=true;double score=point.DistanceSquaredTo(a)+point.DistanceSquaredTo(b)+8*residual*residual;
+                    foreach(int j in incident)
+                    {
+                        var f=faces[j];
+                        if(ContainsEdge(f,keep,drop))continue;
+                        var x=corners[f.A].Adjusted;var y=corners[f.B].Adjusted;var z=corners[f.C].Adjusted;
+                        var oldCross=FaceCross(x,y,z);
+                        var oldCenter=PreciseCenter(x,y,z,origin);
+                        bool oldBad=Reversed(field,x,y,z,origin);
+                        if(f.A==keep||f.A==drop)x=point;
+                        if(f.B==keep||f.B==drop)y=point;
+                        if(f.C==keep||f.C==drop)z=point;
+                        var cross=FaceCross(x,y,z);
+                        if(cross.LengthSquared()<1e-8f||
+                            !oldBad&&cross.Dot(oldCross)<=.1f*MathF.Sqrt(cross.LengthSquared()*oldCross.LengthSquared()))
+                        {good=false;break;}
+                        var normal=cross.Normalized();var center=PreciseCenter(x,y,z,origin);
+                        double front=field.Sample(center+normal*.5f),back=field.Sample(center-normal*.5f);
+                        if(front>.1&&back<-.1||oldBad&&(front>=-.015||back<=.015)||
+                            Math.Abs(field.Sample(center))>Math.Max(.65,Math.Abs(field.Sample(oldCenter))+.05))
+                        {good=false;break;}
+                        score+=.02*Math.Abs(field.Sample(center));
+                    }
+                    if(good&&score<bestScore){bestScore=score;best=point;found=true;}
+                }
+                if(!found)continue;
+                proposed.Clear();patchEdges.Clear();
+                foreach(int j in incident)
+                {
+                    var f=faces[j];if(ContainsEdge(f,keep,drop))continue;
+                    int x=f.A==drop?keep:f.A,y=f.B==drop?keep:f.B,z=f.C==drop?keep:f.C;
+                    proposed.Add((j,new Face(x,y,z,FaceCross(x==keep?best:corners[x].Adjusted,
+                        y==keep?best:corners[y].Adjusted,z==keep?best:corners[z].Adjusted))));
+                    Edge(x,y);Edge(y,z);Edge(z,x);
+                }
+                int boundary=0;
+                foreach(var pair in patchEdges)
+                {
+                    if(pair.Value.Count==1)
+                    {boundary++;if(!perimeter.TryGetValue(pair.Key,out int direction)||direction!=pair.Value.Balance){safe=false;break;}}
+                    else if(pair.Value.Count!=2||pair.Value.Balance!=0){safe=false;break;}
+                }
+                if(!safe||boundary!=perimeter.Count||proposed.Count!=incident.Count-2)continue;
+                // Replace the complete incident fan in one operation.
+                foreach(int j in incident)if(ContainsEdge(faces[j],keep,drop))_discardedFaces.Add(j);
+                foreach(var item in proposed)faces[item.Index]=item.Face;
+                corners[keep].Adjusted=best;repairs++;break;
             }
         }
     }
