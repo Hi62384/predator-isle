@@ -43,5 +43,20 @@ internal static class CaveSupportClearanceChecks
         require(CaveSupportClearance.Compatible(levelLoop,4,8,.2),"Safe closed route loop was rejected");
         require(!CaveSupportClearance.Compatible(new[]{Vector3.Zero,Vector3.Up},4,8,.2),"Vertical support route admitted");
         require(!CaveSupportClearance.Compatible(straight,float.NaN,8,.2),"Non-finite support width admitted");
+        var across=new[]{new Vector3(-12,0,0),new Vector3(12,0,0)};
+        var crossing=new[]{new Vector3(0,0,-10),new Vector3(0,0,10)};
+        var raised=crossing.Select(p=>p+Vector3.Up*.15f).ToArray();
+        require(CaveSupportClearance.CompatibleJoin(across,4,8,crossing,4,8,.2),"Coplanar route junction rejected");
+        require(!CaveSupportClearance.CompatibleJoin(across,4,8,raised,4,8,.2),"Small cross-route support step admitted");
+        require(!CaveSupportClearance.CompatibleJoin(raised.Reverse().ToArray(),4,8,across,4,8,.2),
+            "Small support step depends on admission or traversal order");
+        var beside=new[]{new Vector3(0,.12f,5.5f),new Vector3(12,.12f,5.5f)};
+        require(!CaveSupportClearance.CompatibleJoin(across,4,8,beside,4,8,.2),
+            "A support step inside the collision lattice halo escaped admission");
+        var upper=crossing.Select(p=>p+Vector3.Up*13).ToArray();
+        require(CaveSupportClearance.CompatibleJoin(across,4,8,upper,4,8,.2),"Separated traversable levels rejected");
+        var end=new[]{new Vector3(16,.15f,0),new Vector3(24,.15f,0)};
+        require(!CaveSupportClearance.CompatibleJoin(across,4,8,end,4,8,.2),
+            "Capsule tangency at a trace endpoint escaped one-sided admission");
     }
 }

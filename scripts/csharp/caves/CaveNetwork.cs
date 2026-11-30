@@ -112,11 +112,20 @@ public partial class CaveNetwork : RefCounted
                 if(bounds.Y+clearance<other.X || bounds.X-clearance>other.Y ||
                     bounds.W+clearance<other.Z || bounds.Z-clearance>other.W)continue;
             }
-            bool finiteSupport=candidate.TryGetValue("geological_path",out var candidateGeology)&&candidateGeology.AsBool() ||
-                edge.TryGetValue("geological_path",out var retainedGeology)&&retainedGeology.AsBool();
+            bool candidateFinite=candidate.TryGetValue("geological_path",out var candidateGeology)&&candidateGeology.AsBool();
+            bool retainedFinite=edge.TryGetValue("geological_path",out var retainedGeology)&&retainedGeology.AsBool();
+            bool finiteSupport=candidateFinite||retainedFinite;
             double maxSeparation=Math.Max(candidateRoom,Number(edge,"admission_headroom",Number(edge,"headroom")))+
                 (finiteSupport?CaveField.SupportThickness:3);
             if(OptimizeRouteJoins&&(minY>=previous.Max(p=>p.Y)+maxSeparation||maxY<=previous.Min(p=>p.Y)-maxSeparation))continue;
+            if(candidateFinite&&retainedFinite&&!CaveSupportClearance.CompatibleJoin(points,(float)candidateWidth,(float)candidateRoom,
+                previous,(float)Number(edge,"admission_half_width",Number(edge,"half_width")),
+                (float)Number(edge,"admission_headroom",Number(edge,"headroom")),maximum_grade))
+            {
+                last_support_conflict=new D{["edge"]=edge["from"].AsString()+">"+edge["to"].AsString(),
+                    ["reason"]="finite_support_envelope"};
+                return false;
+            }
             for (int i = 0; i < points.Length - 1; i++)
             {
                 var a = points[i]; var b = points[i + 1]; var ab = Xz(b - a);

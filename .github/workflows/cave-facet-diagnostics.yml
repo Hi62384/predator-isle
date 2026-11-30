@@ -7,6 +7,7 @@ on:
       - 'tools/csharp/CaveGenerationSafetySurvey.cs'
       - 'tools/csharp/CaveGenerationQualityChecks.cs'
       - 'tools/csharp/CaveTraversalMeshChecks.cs'
+      - 'tools/csharp/CaveSupportClearanceChecks.cs'
       - '.github/workflows/cave-facet-diagnostics.yml'
   workflow_dispatch:
 permissions:
@@ -48,6 +49,11 @@ jobs:
         run: |
           set -o pipefail
           "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_generation_safety_survey.tscn -- known-facets 2>&1 | tee "$RUNNER_TEMP/cave-facet-diagnostic.log"
+      - name: Verify the complete unchanged safety cohort
+        timeout-minutes: 14
+        run: |
+          set -o pipefail
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_generation_safety_survey.tscn 2>&1 | tee "$RUNNER_TEMP/cave-full-safety.log"
       - name: Preserve results even when a protected facet fails
         if: always()
         uses: actions/upload-artifact@v4
@@ -57,4 +63,6 @@ jobs:
           retention-days: 14
           path: |
             data/csharp_check_cave-generation-safety-known-facets_latest.json
+            data/csharp_check_cave-generation-safety_latest.json
+            ${{ runner.temp }}/cave-full-safety.log
             ${{ runner.temp }}/cave-facet-diagnostic.log

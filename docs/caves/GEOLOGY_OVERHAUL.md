@@ -140,3 +140,7 @@ Unavailable graphical or GPU checks remain explicitly unverified. A passing head
 ### Publishing size gate
 
 The repository-wide 50 MiB check reports four already-published animal `.blend` files (lion, cougar, polar bear and tiger). Their staged blob IDs are identical to the baseline. They are unrelated to this work and remain unchanged. Every added/modified cave, terrain and verification file in the first checkpoint is below 50 MiB (largest 72,861 bytes). The existing full-snapshot gate has not been weakened or reported as passing.
+
+### Collision support admission follow-up
+
+The focused native run at fdf7ed7 completed 193,821 assertions with exactly two failures. The synthetic and actual-world raw triangles had grades 95.87% and 27.00%, unchanged by relaxation; the local scalar grades were only 1.25% and 0.55%. Their triangle vertices were controlled by different finite walking supports. The candidate now checks both directions of cross-route capsule-envelope admission, adds probes in the two-metre extraction halo, and checks one-sided endpoint transitions. Natural erosion, stratigraphy and the collision grade thresholds are unchanged. This is a conservative, sampled admission guard, not a guarantee of mesh quality. The complete geometry and safety cohorts must be rerun to check lost routes, entrances and runtime cost. Layout 24 invalidates old route and entrance bakes; rebake only after geometry stabilizes.

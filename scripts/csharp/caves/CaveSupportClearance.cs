@@ -11,7 +11,7 @@ namespace PredatorIsle.Caves;
 internal static class CaveSupportClearance
 {
     private readonly record struct Segment(double X,double Z,double Y,double Dx,double Dz,double Dy,double Length,
-        double BeforeGrade,double AfterGrade)
+        double BeforeGrade,double AfterGrade,double Width,double Room)
     {
         internal double Along(double x,double z)=>((x-X)*Dx+(z-Z)*Dz)/(Length*Length);
         internal double Floor(double x,double z)
@@ -30,68 +30,120 @@ internal static class CaveSupportClearance
 
     internal static bool Compatible(Vector3[] points,float width,float room,double grade)
     {
+        var segments=Segments(points,width,room,grade);
+        return segments is not null && Check(segments,segments,grade);
+    }
+
+    // A new route must not introduce a step on either the new or an already
+    // protected route. The old centreline join tolerance permitted 0.35m
+    // differences even where the upper capsule ended inside the walking floor.
+    internal static bool CompatibleJoin(Vector3[] first,float firstWidth,float firstRoom,
+        Vector3[] second,float secondWidth,float secondRoom,double grade)
+    {
+        var a=Segments(first,firstWidth,firstRoom,grade);
+        var b=Segments(second,secondWidth,secondRoom,grade);
+        if(a is null||b is null)return false;
+        var combined=new Segment[a.Length+b.Length];
+        a.CopyTo(combined,0);b.CopyTo(combined,a.Length);
+        return Check(a,combined,grade)&&Check(b,combined,grade);
+    }
+
+    private static Segment[]? Segments(Vector3[] points,float width,float room,double grade)
+    {
         if(points.Length<2||points.Length>1024||!float.IsFinite(width)||width<=0||!float.IsFinite(room)||room<2||
-            !double.IsFinite(grade)||grade<=0)return false;
+            !double.IsFinite(grade)||grade<=0)return null;
         var segments=new Segment[points.Length-1];var grades=new double[segments.Length];
         for(int i=0;i<segments.Length;i++)
         {
-            var a=points[i];var b=points[i+1];if(!a.IsFinite()||!b.IsFinite())return false;
+            var a=points[i];var b=points[i+1];if(!a.IsFinite()||!b.IsFinite())return null;
             double dx=(double)b.X-a.X,dz=(double)b.Z-a.Z,dy=(double)b.Y-a.Y,run=Math.Sqrt(dx*dx+dz*dz);
-            if(run<.001||Math.Abs(dy)>run*(grade+.001))return false;
-            grades[i]=dy/run;segments[i]=new(a.X,a.Z,a.Y,dx,dz,dy,run,double.NaN,double.NaN);
+            if(run<.001||Math.Abs(dy)>run*(grade+.001))return null;
+            grades[i]=dy/run;segments[i]=new(a.X,a.Z,a.Y,dx,dz,dy,run,double.NaN,double.NaN,width,room);
         }
         for(int i=0;i<segments.Length;i++)segments[i]=segments[i] with
         {BeforeGrade=i>0?grades[i-1]:double.NaN,AfterGrade=i+1<grades.Length?grades[i+1]:double.NaN};
-        double radiusSquared=(double)width*width,laneWidth=Math.Min(.55,width*.25);
-        var critical=new List<double>(24);
-        foreach(var trace in segments)
-        foreach(double lane in new[]{-1d,-.5,0,.5,1})
+        return segments;
+    }
+
+    private static bool Check(Segment[] traces,Segment[] supports,double grade)
+    {
+        var critical=new List<double>(32);var nearby=new List<Segment>(24);
+        foreach(var trace in traces)
         {
-            double startX=trace.X-trace.Dz/trace.Length*laneWidth*lane;
-            double startZ=trace.Z+trace.Dx/trace.Length*laneWidth*lane;
-            double Envelope(double t)
+            double laneWidth=Math.Min(.55,trace.Width*.25);
+            // A 2m tetrahedral floor triangle can borrow a vertex from
+            // another support up to a horizontal cell diagonal away. Probe
+            // that halo as well as the actual player lanes. These are bounded
+            // geometric guards, not a substitute for extracted collision tests.
+            double halo=Math.Min(trace.Width*.98,laneWidth+2*Math.Sqrt(2));
+            nearby.Clear();
+            foreach(var support in supports)
             {
-                double x=startX+trace.Dx*t,z=startZ+trace.Dz*t,nominal=trace.Y+trace.Dy*t,top=nominal;
-                foreach(var support in segments)
+                double radius=halo+support.Width;
+                if(Math.Max(trace.X,trace.X+trace.Dx)+radius<Math.Min(support.X,support.X+support.Dx)||
+                   Math.Min(trace.X,trace.X+trace.Dx)-radius>Math.Max(support.X,support.X+support.Dx)||
+                   Math.Max(trace.Z,trace.Z+trace.Dz)+radius<Math.Min(support.Z,support.Z+support.Dz)||
+                   Math.Min(trace.Z,trace.Z+trace.Dz)-radius>Math.Max(support.Z,support.Z+support.Dz))continue;
+                nearby.Add(support);
+            }
+            foreach(double lane in new[]{-halo,-(halo+laneWidth)*.5,-laneWidth,-laneWidth*.5,0,
+                laneWidth*.5,laneWidth,(halo+laneWidth)*.5,halo})
+            {
+                double startX=trace.X-trace.Dz/trace.Length*lane;
+                double startZ=trace.Z+trace.Dx/trace.Length*lane;
+                double Envelope(double t)
                 {
-                    if(support.DistanceSquared(x,z)>radiusSquared+1e-9)continue;
-                    double floor=support.Floor(x,z);
-                    // A separate high level with full headroom is not a floor
-                    // conflict. A low overhead strip remains an obstruction.
-                    if(floor>=nominal+room+CaveField.SupportThickness)continue;
-                    top=Math.Max(top,floor);
+                    double x=startX+trace.Dx*t,z=startZ+trace.Dz*t,nominal=trace.Y+trace.Dy*t,top=nominal;
+                    foreach(var support in nearby)
+                    {
+                        if(support.DistanceSquared(x,z)>support.Width*support.Width+1e-9)continue;
+                        double floor=support.Floor(x,z);
+                        if(floor>=nominal+trace.Room+CaveField.SupportThickness)continue;
+                        top=Math.Max(top,floor);
+                    }
+                    return top;
                 }
-                return top;
-            }
-            bool HeightFits(double t,double height)=>height-(trace.Y+trace.Dy*t)<=.25;
-            critical.Clear();critical.Add(0);critical.Add(1);
-            foreach(var support in segments)
-            {
-                if(Math.Max(startX,startX+trace.Dx)<Math.Min(support.X,support.X+support.Dx)-width||
-                   Math.Min(startX,startX+trace.Dx)>Math.Max(support.X,support.X+support.Dx)+width||
-                   Math.Max(startZ,startZ+trace.Dz)<Math.Min(support.Z,support.Z+support.Dz)-width||
-                   Math.Min(startZ,startZ+trace.Dz)>Math.Max(support.Z,support.Z+support.Dz)+width)continue;
-                AddCapsuleIntersections(startX,startZ,trace.Dx,trace.Dz,support,width,critical);
-            }
-            critical.Sort();
-            double previousT=0,previous=Envelope(0);
-            if(!HeightFits(0,previous))return false;
-            foreach(double t in critical)
-            {
-                double delta=Math.Min(.005/trace.Length,Math.Min(t,1-t));
-                double beforeT=t-delta,afterT=t+delta;
-                double before=Envelope(beforeT),at=Envelope(t),after=Envelope(afterT);
-                if(!HeightFits(t,at)||!HeightFits(beforeT,before)||!HeightFits(afterT,after))return false;
-                // Between capsule boundaries the envelope is a maximum of
-                // continuous grade-bounded planes. At a boundary, prohibit a
-                // discontinuous riser instead of hiding it in long samples.
+                bool HeightFits(double t,double height)=>Math.Abs(lane)>laneWidth+1e-9||
+                    height-(trace.Y+trace.Dy*t)<=.25;
                 double Allowed(double run)=>run*(grade+.005)+.003;
-                if(Math.Abs(at-before)>Allowed((t-beforeT)*trace.Length)||
-                   Math.Abs(after-at)>Allowed((afterT-t)*trace.Length)||
-                   beforeT>previousT&&Math.Abs(before-previous)>Allowed((beforeT-previousT)*trace.Length))return false;
-                double middle=(previousT+beforeT)*.5;
-                if(middle>previousT&&!HeightFits(middle,Envelope(middle)))return false;
-                previousT=afterT;previous=after;
+                critical.Clear();critical.Add(0);critical.Add(1);
+                foreach(var support in nearby)
+                {
+                    AddCapsuleIntersections(startX,startZ,trace.Dx,trace.Dz,support,support.Width,critical);
+                    // The support's endpoint extension can change slope at
+                    // its projection boundaries, including inside a capsule.
+                    double u=support.Along(startX,startZ);
+                    double du=support.Along(startX+trace.Dx,startZ+trace.Dz)-u;
+                    if(Math.Abs(du)>1e-12)
+                        foreach(double boundary in new[]{0d,1d})
+                        {
+                            double t=(boundary-u)/du;
+                            if(t>0&&t<1)critical.Add(t);
+                        }
+                }
+                critical.Sort();
+                // Collapse duplicates before selecting one-sided probes. At
+                // endpoints, use the available side independently: a radius
+                // crossing exactly at t=0 or 1 must not evade the step test.
+                int count=1;
+                for(int i=1;i<critical.Count;i++)
+                    if(critical[i]-critical[count-1]>1e-10)critical[count++]=critical[i];
+                double previousT=0,previous=Envelope(0);
+                if(!HeightFits(0,previous))return false;
+                for(int i=0;i<count;i++)
+                {
+                    double t=critical[i],delta=.005/trace.Length;
+                    double beforeT=i==0?t:t-Math.Min(delta,(t-critical[i-1])*.25);
+                    double afterT=i==count-1?t:t+Math.Min(delta,(critical[i+1]-t)*.25);
+                    double before=Envelope(beforeT),at=Envelope(t),after=Envelope(afterT);
+                    if(!HeightFits(t,at)||!HeightFits(beforeT,before)||!HeightFits(afterT,after))return false;
+                    if(Math.Abs(at-before)>Allowed((t-beforeT)*trace.Length)||
+                       Math.Abs(after-at)>Allowed((afterT-t)*trace.Length)||
+                       beforeT>previousT&&Math.Abs(before-previous)>Allowed((beforeT-previousT)*trace.Length))return false;
+                    double middle=(previousT+beforeT)*.5;
+                    if(middle>previousT&&!HeightFits(middle,Envelope(middle)))return false;
+                    previousT=afterT;previous=after;
+                }
             }
         }
         return true;
