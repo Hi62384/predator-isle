@@ -142,10 +142,25 @@ public partial class RockyCoastSampler : RefCounted
     public double sample(double x,double z,double baseline,double distance_hint)=>sample(x,z,baseline,distance_hint,true);
     public double sample(double x,double z,double baseline,double distance_hint,bool publish)
     {
-        if(Math.Abs(distance_hint)>max_width()*(beach!=null?2:1)||(P("coverage")<=0&&beach==null)){if(publish)state=neutral;return baseline;}double qx=x/8,qz=z/8;var cell=new Vector2I((int)Math.Floor(qx),(int)Math.Floor(qz));var f=new Vector2((float)(qx-cell.X),(float)(qz-cell.Y));
-        if(f==Vector2.Zero){var exact=(double[])_node(cell).Clone();exact[2]=bounded_influence(exact[2]);if(publish)state=exact;return Lerp(baseline,exact[0],exact[2]);}
-        var coefficients=_patch(cell);var s=new double[21];Span<double> column=stackalloc double[4];for(int k=0;k<3;k++){int first=k*16;for(int i=0;i<4;i++){int offset=first+i*4;column[i]=coefficients[offset]+f.Y*(coefficients[offset+1]+f.Y*(coefficients[offset+2]+f.Y*coefficients[offset+3]));}s[k]=column[0]+f.X*(column[1]+f.X*(column[2]+f.X*column[3]));}
-        for(int k=3;k<21;k++){int offset=48+(k-3)*4;s[k]=coefficients[offset]+coefficients[offset+1]*f.X+coefficients[offset+2]*f.Y+coefficients[offset+3]*f.X*f.Y;}s[2]=bounded_influence(s[2]);s[3]=Math.Clamp(s[3],0,1);s[4]=Math.Clamp(s[4],0,1);s[5]=Math.Clamp(s[5],0,1);s[1]=Math.Max(s[1],0);if(publish)state=s;return Lerp(baseline,s[0],s[2]);
+        if(Outside(distance_hint)){if(publish)state=neutral;return baseline;}
+        if(!publish){Span<double> transient=stackalloc double[21];return FillSample(x,z,baseline,transient);}
+        // Public published controls remain independently owned snapshots.
+        var result=new double[21];double height=FillSample(x,z,baseline,result);state=result;return height;
+    }
+    private bool Outside(double hint)=>Math.Abs(hint)>max_width()*(beach!=null?2:1)||(P("coverage")<=0&&beach==null);
+    /// <summary>Exact channels for one native height probe; never publishes or retains the caller's buffer.</summary>
+    internal double SampleTransient(double x,double z,double baseline,double hint,Span<double> channels)
+    {
+        if(channels.Length<21)throw new ArgumentException("A coastal sample requires21channels.",nameof(channels));
+        if(Outside(hint)){neutral.AsSpan().CopyTo(channels);return baseline;}
+        return FillSample(x,z,baseline,channels);
+    }
+    private double FillSample(double x,double z,double baseline,Span<double> s)
+    {
+        double qx=x/8,qz=z/8;var cell=new Vector2I((int)Math.Floor(qx),(int)Math.Floor(qz));var f=new Vector2((float)(qx-cell.X),(float)(qz-cell.Y));
+        if(f==Vector2.Zero){_node(cell).AsSpan().CopyTo(s);s[2]=bounded_influence(s[2]);return Lerp(baseline,s[0],s[2]);}
+        var coefficients=_patch(cell);Span<double> column=stackalloc double[4];for(int k=0;k<3;k++){int first=k*16;for(int i=0;i<4;i++){int offset=first+i*4;column[i]=coefficients[offset]+f.Y*(coefficients[offset+1]+f.Y*(coefficients[offset+2]+f.Y*coefficients[offset+3]));}s[k]=column[0]+f.X*(column[1]+f.X*(column[2]+f.X*column[3]));}
+        for(int k=3;k<21;k++){int offset=48+(k-3)*4;s[k]=coefficients[offset]+coefficients[offset+1]*f.X+coefficients[offset+2]*f.Y+coefficients[offset+3]*f.X*f.Y;}s[2]=bounded_influence(s[2]);s[3]=Math.Clamp(s[3],0,1);s[4]=Math.Clamp(s[4],0,1);s[5]=Math.Clamp(s[5],0,1);s[1]=Math.Max(s[1],0);return Lerp(baseline,s[0],s[2]);
     }
     public double[] polynomial(double a,double b,double c,double d)=>new[]{b,(c-a)*.5,a-2.5*b+2*c-.5*d,-.5*a+1.5*b-1.5*c+.5*d};
     private static void Polynomial(double a,double b,double c,double d,Span<double> result)

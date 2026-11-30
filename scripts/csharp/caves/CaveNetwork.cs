@@ -70,13 +70,15 @@ public partial class CaveNetwork : RefCounted
     public D route(D a, D b, Vector2[] controls) => route(a, b, controls, false, 0);
     public D route(D a, D b, Vector2[] controls, bool entry) => route(a, b, controls, entry, 0);
     public D route(D a, D b, Vector2[] controls, bool entry, double extra_depth_reserve)
+        => route(a,b,controls,entry,extra_depth_reserve,flat_radius);
+    internal D route(D a,D b,Vector2[] controls,bool entry,double extra_depth_reserve,double end_flat_radius)
     {
         var path = curve(controls); float[] cover = System.Array.Empty<float>();
         if (entry)
         { double length = 0; var distances = new double[path.Length]; for (int i = 1; i < path.Length; i++) { length += path[i].DistanceTo(path[i - 1]); distances[i] = length; } cover = new float[path.Length]; for (int i = 0; i < path.Length; i++) cover[i] = (float)Smooth(0, .75, distances[i] / length); }
         double reserve = Math.Max(extra_depth_reserve, Number(_active_context, "planning_depth_reserve"));
-        var solved = Solver is RouteSolver native ? native.solve(path, height, half_width, headroom, minimum_roof, CaveDepthLimit.Reserve(max_depth,reserve), maximum_grade, a["point"].AsVector3().Y, b["point"].AsVector3().Y, cover, entry ? 0 : flat_radius, flat_radius)
-            : Solver.Call("solve", path, height, half_width, headroom, minimum_roof, CaveDepthLimit.Reserve(max_depth,reserve), maximum_grade, a["point"].AsVector3().Y, b["point"].AsVector3().Y, cover, entry ? 0 : flat_radius, flat_radius).AsGodotDictionary();
+        var solved = Solver is RouteSolver native ? native.solve(path, height, half_width, headroom, minimum_roof, CaveDepthLimit.Reserve(max_depth,reserve), maximum_grade, a["point"].AsVector3().Y, b["point"].AsVector3().Y, cover, entry ? 0 : flat_radius, end_flat_radius)
+            : Solver.Call("solve", path, height, half_width, headroom, minimum_roof, CaveDepthLimit.Reserve(max_depth,reserve), maximum_grade, a["point"].AsVector3().Y, b["point"].AsVector3().Y, cover, entry ? 0 : flat_radius, end_flat_radius).AsGodotDictionary();
         if (!solved["valid"].AsBool()) return new();
         return new D { ["from"] = a["id"], ["to"] = b["id"], ["points"] = solved["points"], ["half_width"] = half_width, ["headroom"] = headroom, ["entrance"] = entry, ["maximum_grade"] = solved["maximum_grade"], ["minimum_measured_roof_m"] = solved["minimum_measured_roof_m"], ["maximum_measured_depth_m"] = solved["maximum_measured_depth_m"] };
     }
@@ -110,7 +112,10 @@ public partial class CaveNetwork : RefCounted
                 if(bounds.Y+clearance<other.X || bounds.X-clearance>other.Y ||
                     bounds.W+clearance<other.Z || bounds.Z-clearance>other.W)continue;
             }
-            double maxSeparation=Math.Max(candidateRoom,Number(edge,"admission_headroom",Number(edge,"headroom")))+3;
+            bool finiteSupport=candidate.TryGetValue("geological_path",out var candidateGeology)&&candidateGeology.AsBool() ||
+                edge.TryGetValue("geological_path",out var retainedGeology)&&retainedGeology.AsBool();
+            double maxSeparation=Math.Max(candidateRoom,Number(edge,"admission_headroom",Number(edge,"headroom")))+
+                (finiteSupport?CaveField.SupportThickness:3);
             if(OptimizeRouteJoins&&(minY>=previous.Max(p=>p.Y)+maxSeparation||maxY<=previous.Min(p=>p.Y)-maxSeparation))continue;
             for (int i = 0; i < points.Length - 1; i++)
             {

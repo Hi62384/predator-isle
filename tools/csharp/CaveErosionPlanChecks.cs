@@ -17,6 +17,7 @@ internal static class CaveErosionPlanChecks
     internal static void Run(Action<bool, string> require)
     {
         int taperProbes = CheckTaper(require);
+        int transportProbes = CheckTransport(require);
         var materialMeasurements = CheckMaterials(require);
         var bounds = new Aabb(new Vector3(0, -1000, 0), new Vector3(1536, 1090, 1536));
         bool Admit(Vector3 a, Vector3 b, float radius, float height) =>
@@ -35,6 +36,11 @@ internal static class CaveErosionPlanChecks
             require(plan.Remnants.Count <= 96 && plan.MaterialSamples <= 20000, "Geological planning memory is unbounded");
             require(plan.Volumes.SequenceEqual(other.Volumes) && plan.Remnants.SequenceEqual(other.Remnants),
                 "Geological geometry changes with concurrent worker scheduling");
+            require(plan.Transport == other.Transport, "Historical transport changes with worker scheduling");
+            require(plan.Transport.SuppliedWork > 0 && plan.Transport.SpentWork > 0 &&
+                plan.Transport.SpentWork <= plan.Transport.SuppliedWork + .001 &&
+                plan.Transport.ExpandedCells > 0 && plan.Transport.ExpandedCells <= plan.Volumes.Count,
+                "Historical dissolution exceeds finite supplied work or omits its residence phase");
             foreach (var volume in plan.Volumes.Concat(plan.Remnants))
             {
                 require(volume.A.IsFinite() && volume.B.IsFinite() && float.IsFinite(volume.Radius) &&
@@ -106,7 +112,11 @@ internal static class CaveErosionPlanChecks
             }
             cases.Add(new D { ["seed"] = seeds[i], ["volumes"] = plan.Volumes.Count,
                 ["retained_rock_volumes"] = plan.Remnants.Count, ["geometric_components"] = plan.ComponentCount,
-                ["material_samples"] = plan.MaterialSamples, ["budget_reached"] = plan.BudgetReached });
+                ["material_samples"] = plan.MaterialSamples, ["budget_reached"] = plan.BudgetReached,
+                ["hydraulic_sources"] = plan.Transport.Sources, ["maximum_material_front_generation"] = plan.Transport.MaximumGeneration,
+                ["residence_expanded_cells"] = plan.Transport.ExpandedCells, ["supplied_erosion_work"] = plan.Transport.SuppliedWork,
+                ["spent_erosion_work"] = plan.Transport.SpentWork, ["mean_source_radius"] = plan.Transport.MeanSourceRadius,
+                ["mean_transported_radius"] = plan.Transport.MeanTransportedRadius });
         }
         require(witnesses > 0 && floors > 0, "Geological fixtures supplied no actual overlap or supported floor samples");
         require(sequential.Skip(1).Any(p => !p.Volumes.SequenceEqual(sequential[0].Volumes)), "Independent seeds produced identical geology");
@@ -117,10 +127,38 @@ internal static class CaveErosionPlanChecks
                      new Aabb(Vector3.Zero, new Vector3(10000000, 100, 100)) })
             require(CaveErosionPlan.Build(invalid, seeds[0], 256, Admit).Volumes.Count == 0,
                 "Invalid/unbounded formation envelope was accepted");
-        Measurements = new D { ["schema"] = "geological-plan-contracts-v3", ["cases"] = cases,
+        Measurements = new D { ["schema"] = "geological-plan-contracts-v4", ["cases"] = cases,
             ["open_overlap_witnesses"] = witnesses, ["supported_floor_samples"] = floors,
             ["order_independent_scalar_samples"] = scalarProbes, ["analytical_taper_reference_samples"] = taperProbes,
-            ["material_contrast"] = materialMeasurements };
+            ["material_contrast"] = materialMeasurements, ["transport_response_samples"] = transportProbes };
+    }
+
+    private static int CheckTransport(Action<bool, string> require)
+    {
+        double pressure = 1;
+        for (int hop = 0; hop < 32; hop++)
+            pressure = CaveErosionPlan.TransportPressure(pressure, .6, 1, 0);
+        require(pressure > .5 && pressure < .9,
+            "An ordinary connected aquifer either loses all head after a few cells or has no dissipative loss");
+        require(CaveErosionPlan.TransportPressure(.8, .8, 1, 0) > CaveErosionPlan.TransportPressure(.8, .2, 1, 0) &&
+            CaveErosionPlan.TransportPressure(.8, .6, 1, -.1) < CaveErosionPlan.TransportPressure(.8, .6, 1, .1),
+            "Permeability or world-space hydraulic head opposes the expected transport response");
+        int probes = 0;
+        foreach (long seed in new long[] { 73921, 178650, 283379, 388108 })
+        for (int i = 0; i < 128; i++)
+        {
+            var point = new Vector3((float)CaveGeology.Hash(i, 17, 3, seed) * 1536,
+                (float)CaveGeology.Hash(i, 19, 7, seed) * 1090 - 1000,
+                (float)CaveGeology.Hash(i, 23, 11, seed) * 1536);
+            var rock = CaveGeology.At(point, seed);
+            var source = CaveErosionPlan.ApertureResponse(rock, 1);
+            var downstream = CaveErosionPlan.ApertureResponse(rock, .4);
+            require(source.Size.X >= downstream.Size.X && source.Size.Y >= downstream.Size.Y &&
+                source.Size.X / downstream.Size.X < 1.18 && source.Size.Y / downstream.Size.Y < 1.18,
+                "Identical material has a privileged source cavern and a pressure-collapsed downstream tube");
+            probes++;
+        }
+        return probes;
     }
 
     private static D CheckMaterials(Action<bool, string> require)

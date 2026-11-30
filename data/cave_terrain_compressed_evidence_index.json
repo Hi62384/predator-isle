@@ -1,0 +1,61 @@
+{
+  "scope": "Lossless deterministic compression of new raw flight evidence only. Every sample, failed run and source identity remains intact. Original JSON files were retained outside the checkout. Summaries and pre-existing tracked data were not compressed.",
+  "reports": [
+    {
+      "path": "data/cave_terrain_flight-gc-new-cut-direct.json.gz",
+      "compression": "gzip (mtime=0, no filename)",
+      "compressed_sha256": "31d077062209d1e5bc48f3b5620395b0340b42bffe208069025dae2aafb26d9f",
+      "uncompressed_sha256": "1436d344b71dd885da8d3d15f003a745141f3061fcec10a402588205289aafe3",
+      "compressed_bytes": 290734,
+      "uncompressed_bytes": 4376756
+    },
+    {
+      "path": "data/cave_terrain_flight-gc-old-cut-copy.json.gz",
+      "compression": "gzip (mtime=0, no filename)",
+      "compressed_sha256": "b5dcc3d94c6d9c69be07e36fd0fefe7b85b7cfa67c5ba7a7fe630666f7e618de",
+      "uncompressed_sha256": "e79a415ae7a01332c1756e9da93195006a3fa8ca47f8207937e25df39d53830a",
+      "compressed_bytes": 293922,
+      "uncompressed_bytes": 4449983
+    },
+    {
+      "path": "data/cave_terrain_flight-live-priority-long-strict.json.gz",
+      "compression": "gzip (mtime=0, no filename)",
+      "compressed_sha256": "5e136051094f34d073784567cb2734749ce43061a63f2399681260aee03002bf",
+      "uncompressed_sha256": "fc80ba1e54a06e6a4ff7914d6a4b37a018fd0420cd4f0c01452979393c0526ff",
+      "compressed_bytes": 104671,
+      "uncompressed_bytes": 1014718
+    },
+    {
+      "path": "data/cave_terrain_flight-live-priority-strict.json.gz",
+      "compression": "gzip (mtime=0, no filename)",
+      "compressed_sha256": "d505235f644eba84ecffdcbeae7d649fca1aff6d6673e900ece0f9291d53ea7a",
+      "uncompressed_sha256": "c61679b68f8043372b49bc65b65306f7c2dda5c52f82cf5f54e537fe94263257",
+      "compressed_bytes": 69303,
+      "uncompressed_bytes": 543260
+    },
+    {
+      "path": "data/cave_terrain_flight-post-priority-allocation.json.gz",
+      "compression": "gzip (mtime=0, no filename)",
+      "compressed_sha256": "762c100ec4fc83bc802bda3409841668c535646b6f1372684747f54773809252",
+      "uncompressed_sha256": "52f501c72ef7d828630f291731b85017b4104cfad9ad8902740d25c9d5f67c43",
+      "compressed_bytes": 110691,
+      "uncompressed_bytes": 1148689
+    },
+    {
+      "path": "data/cave_terrain_flight-pre-priority-allocation.json.gz",
+      "compression": "gzip (mtime=0, no filename)",
+      "compressed_sha256": "edbc180fe04f85105c9590720bebc9e97ddbf12decda142b55a4ef9b5e389d4c",
+      "uncompressed_sha256": "bb650f47d80864c5b4b3f0bc073b0e93f2fa96458f280061025d1609f1259556",
+      "compressed_bytes": 112955,
+      "uncompressed_bytes": 1159273
+    },
+    {
+      "path": "data/cave_terrain_flight-preview-stage-diagnostic.json.gz",
+      "compression": "gzip (mtime=0, no filename)",
+      "compressed_sha256": "bb517603ea2aac5ceb274fa34623bb850c0b7d24561aeb143f9435e26a061fb9",
+      "uncompressed_sha256": "a4fc58f95597180ad6272a2bdda8572932a733a26eb5a6c8c8d16761b5035ff6",
+      "compressed_bytes": 118704,
+      "uncompressed_bytes": 1374924
+    }
+  ]
+}

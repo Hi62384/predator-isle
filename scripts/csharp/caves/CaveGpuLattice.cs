@@ -123,16 +123,16 @@ internal static class CaveGpuLattice
     /// corners that can affect geometry. Uniform interior cubes never need
     /// their CPU SDF values, and no intermediate GPU texture is read back.</summary>
     internal static int[]? TryFillTopology(TerrainBiomeNoiseGpu gpu,CaveField field,Vector3 origin,
-        int row,float step,float[] destination,out int exactSamples)
+        int row,float step,float[] destination,out int exactSamples,out string failure)
     {
-        exactSamples=0;
-        if(!gpu.TopologyAvailable)return null;
+        exactSamples=0;failure="";
+        if(!gpu.TopologyAvailable)return TopologyFallback("Topology shader unavailable",out failure);
         var plan=Create(field,origin,row,step);
-        if(plan is null)return null;
+        if(plan is null)return TopologyFallback("Input exceeds conservative GPU bounds",out failure);
         int cells=row-1,plane=row*row,count=row*plane;
         var raw=gpu.BakeCaveTopologyAsync(plan.Inputs,row,Columns,plan.InputRows)
             .GetAwaiter().GetResult();
-        if(raw is null||raw.Length!=cells*cells*cells)return null;
+        if(raw is null||raw.Length!=cells*cells*cells)return TopologyFallback("Topology readback missing or wrong size: "+gpu.LastFailure,out failure);
         var cases=new int[raw.Length];
         var ready=new bool[count];
         int checkedSamples=0;
@@ -153,7 +153,8 @@ internal static class CaveGpuLattice
         {
             int cell=x+cells*(y+cells*z),start=x+row*y+plane*z;
             float value=raw[cell];
-            if(!float.IsFinite(value)||value<0||value>UncertainCase||value!=MathF.Floor(value))return null;
+            if(!float.IsFinite(value)||value<0||value>UncertainCase||value!=MathF.Floor(value))
+                return TopologyFallback($"Invalid topology code {value} at cube {cell}",out failure);
             int packed=(int)value;
             // The CPU also independently requests every boundary cube, even if
             // a device failed to set the shader's uncertainty marker.
@@ -165,11 +166,12 @@ internal static class CaveGpuLattice
                 for(int i=0;i<8;i++)
                 {
                     int at=start+offsets[i];
-                    if(!Exact(at))return null;
+                    if(!Exact(at))return TopologyFallback($"Non-finite canonical corner {at}",out failure);
                     if(destination[at]<0)mask|=1<<i;
                 }
                 int canonical=PackCases(mask);
-                if(packed!=UncertainCase&&canonical!=packed)return null;
+                if(packed!=UncertainCase&&canonical!=packed)
+                    return TopologyFallback($"GPU/canonical topology disagreement at cube ({x},{y},{z}), origin={origin}: GPU={packed}, CPU={canonical}",out failure);
                 packed=canonical;
             }
             cases[cell]=packed;
@@ -189,7 +191,7 @@ internal static class CaveGpuLattice
                 int packed=cases[cx+cells*(cy+cells*cz)];
                 if(packed!=0&&packed!=0xffffff)continue;
                 bool air=packed==0xffffff;
-                if(expected.HasValue&&expected.Value!=air)return null;
+                if(expected.HasValue&&expected.Value!=air)return TopologyFallback($"Adjacent uniform cubes disagree at lattice point {i}",out failure);
                 expected=air;
             }
             if(!expected.HasValue)continue;
@@ -202,16 +204,19 @@ internal static class CaveGpuLattice
                 if(certified.HasValue)actual=certified.Value;
                 else
                 {
-                    if(!Exact(i))return null;
+                    if(!Exact(i))return TopologyFallback($"Non-finite canonical sample {i}",out failure);
                     actual=destination[i]<0;
                 }
             }
-            if(actual!=expected.Value)return null;
+            if(actual!=expected.Value)return TopologyFallback($"GPU/canonical sign disagreement at lattice point {i}, origin={origin}: GPU air={expected.Value}, CPU air={actual}",out failure);
         }
-        if(checkedSamples==count)return null;
+        if(checkedSamples==count)return TopologyFallback("All lattice samples require canonical evaluation",out failure);
         exactSamples=checkedSamples;
         return cases;
     }
+
+    private static int[]? TopologyFallback(string reason,out string failure)
+    {failure=reason;return null;}
 
     internal static bool TryFill(TerrainBiomeNoiseGpu gpu,CaveField field,Vector3 origin,int row,
         float step,float[] destination,out int exactSamples)

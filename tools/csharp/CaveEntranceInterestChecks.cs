@@ -14,6 +14,8 @@ internal static class CaveEntranceInterestChecks
     {
         using var host=new ChunkTerrain{nested_rings=false};
         using var stream=new CaveStreamer{configuration=GD.Load<Resource>("res://config/caves/cave_settings.tres"),host=host};
+        try
+        {
         var left=new D{[new Vector2I(23,0)]=true,[new Vector2I(23,1)]=true};
         var right=new D{[new Vector2I(24,0)]=true,[new Vector2I(24,1)]=true};
         D Mouth(float x,D columns)=>new(){["point"]=new Vector3(x,25,32),["columns"]=columns};
@@ -46,5 +48,7 @@ internal static class CaveEntranceInterestChecks
         stream._bundle["entrances"]=new A{westMouth,eastMouth};
         require(tie.Count==33&&tie.RecursiveEqual(stream.nearby_columns(new Vector3(1536,-500,32))),
             "Equal-distance mouths exceeding the shared budget depend on discovery order");
+        }
+        finally{stream.Free();host.Free();}
     }
 }

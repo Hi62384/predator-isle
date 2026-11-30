@@ -69,6 +69,12 @@ internal sealed class CaveMeshRelaxation
         var corners = CollectionsMarshal.AsSpan(_corners);
         var faces = CollectionsMarshal.AsSpan(_faces);
         bool protectedFloors=field is CaveField native&&native.Kinds.Contains(6);
+        float absoluteBed=float.NegativeInfinity;
+        if(field is CaveField depthField&&depthField.maximum_depth<0)
+        {
+            absoluteBed=(float)depthField.maximum_depth;
+            if(absoluteBed<depthField.maximum_depth)absoluteBed=MathF.BitIncrement(absoluteBed);
+        }
         for (int i = 0; i < faces.Length; i++)
         {
             if (_discardedFaces.Contains(i)) continue;
@@ -98,6 +104,9 @@ internal sealed class CaveMeshRelaxation
             if (corner.Fixed || terrain || preciseShore || protectedFloors&&OnProtectedFloor(field,corner.Point)) continue;
             float offset = (corner.Offset / corner.Area).Dot(normal);
             corner.Adjusted += normal * Mathf.Clamp(offset * .92f, -.40f, .40f);
+            // Relaxation cannot move an exact hard-bed vertex, or a nearby
+            // natural face, through the specified absolute world floor.
+            corner.Adjusted.Y=Math.Max(corner.Adjusted.Y,absoluteBed);
         }
         // Moving a corner shared by several faces must preserve every face's winding.
         // Reset corners of any face that would fold and recheck its neighbours.

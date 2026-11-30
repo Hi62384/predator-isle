@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
 using PredatorIsle.Caves;
 using PredatorIsle.Terrain;
 using A = Godot.Collections.Array;
@@ -82,8 +81,10 @@ public partial class CaveGeometrySurvey : Node
         };
         try
         {
-            using(var assembly=File.OpenRead(typeof(CaveGeometrySurvey).Assembly.Location))
-                report["assembly_sha256"]=Convert.ToHexString(SHA256.HashData(assembly)).ToLowerInvariant();
+            var assembly=MigrationEvidence.AssemblyIdentity();report["assembly_identity"]=assembly;
+            if(!assembly.TryGetValue("sha256",out var digest)||digest.AsString().Length!=64)
+                throw new InvalidDataException("Loaded assembly could not be identified: "+Json.Stringify(assembly));
+            report["assembly_sha256"]=digest;
             report["source_sha256"]=SourceGuards();
         }
         catch(Exception error){failures.Add("Source provenance: "+error.Message);}

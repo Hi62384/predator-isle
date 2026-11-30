@@ -18,15 +18,20 @@ internal sealed class TerrainGcEvents : EventListener
     private DateTime epoch;
     private double initialTicks;
     private bool ready;
+    private bool allocationTicks;
     private long dropped,errors;
 
-    internal TerrainGcEvents()
-    {epoch=DateTime.UtcNow;initialTicks=Time.GetTicksMsec();ready=true;}
+    internal TerrainGcEvents(bool sampleAllocations=false)
+    {
+        allocationTicks=sampleAllocations;
+        epoch=DateTime.UtcNow;initialTicks=Time.GetTicksMsec();ready=true;
+        foreach(var source in EventSource.GetSources())OnEventSourceCreated(source);
+    }
 
     protected override void OnEventSourceCreated(EventSource source)
     {
-        if(source.Name=="Microsoft-Windows-DotNETRuntime")
-            EnableEvents(source,EventLevel.Verbose,(EventKeywords)1);
+        if(ready&&source.Name=="Microsoft-Windows-DotNETRuntime")
+            EnableEvents(source,allocationTicks?EventLevel.Verbose:EventLevel.Informational,(EventKeywords)1);
     }
 
     protected override void OnEventWritten(EventWrittenEventArgs data)
@@ -88,6 +93,7 @@ internal sealed class TerrainGcEvents : EventListener
         }
         return new D{["runtime_events"]=rows,["allocation_tick_types"]=Counts(types),["pinned_types"]=Counts(pins),
             ["dropped_events"]=dropped,["decode_errors"]=errors,["events_observed"]=captured.Length,
-            ["scope"]="Diagnostic EventListener enabled only by gc-events. Timestamps are native runtime event times. Allocation ticks sample roughly each100KB and attribute a tick to its triggering type; these are not exact allocations by type. This instrumentation has overhead and is excluded from final uninstrumented timing."};
+            ["allocation_ticks_enabled"]=allocationTicks,
+            ["scope"]="Diagnostic EventListener enabled only by gc-events or gc-allocation-events. Timestamps are native runtime event times. Verbose allocation sampling is opt-in because event delivery itself allocates. Allocation ticks sample roughly each100KB and attribute a tick to its triggering type; these are not exact allocations by type. This instrumentation has overhead and is excluded from final uninstrumented timing."};
     }
 }

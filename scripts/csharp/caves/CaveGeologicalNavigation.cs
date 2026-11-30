@@ -154,6 +154,11 @@ internal static class CaveGeologicalNavigation
             }
             if(!valid)continue;
             result[0]=first;
+            // Individual segment grades are insufficient: a hairpin can lay
+            // one of its finite support strips over another at a different
+            // height. Try another existing-space route when that would create
+            // a step; geological formation is never changed by this rejection.
+            if(!CaveSupportClearance.Compatible(result,width,room,grade))continue;
             // Check intermediate body samples as well as the route stations;
             // small retained ribs cannot hide between the grid samples.
             for(int i=1;i<n && valid;i++)

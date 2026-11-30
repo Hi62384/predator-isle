@@ -4,6 +4,7 @@ uniform sampler2D numeric_inputs : filter_nearest, repeat_disable;
 uniform int sample_count=0;
 uniform int sample_columns=256;
 uniform int sample_rows=2;
+const float SUPPORT_THICKNESS=4.0; // CaveField.SupportThickness; parity checked in C#.
 
 vec4 data_at(int i){return texelFetch(numeric_inputs,ivec2(i%sample_columns,i/sample_columns),0);}
 vec4 numeric_bytes(float value){
@@ -112,7 +113,7 @@ float field_value(int index){
    else if(along>1.0&&grades.w>0.5)floor_y=b.y+(along-1.0)*direction.w*grades.y;
   }
   float y=p.y-floor_y;
-  if(kind==6)support_rock=max(support_rock,-max(radius-shape.x,max(y,-2.0-y)));
+  if(kind==6)support_rock=max(support_rock,-max(radius-shape.x,max(y,-SUPPORT_THICKNESS-y)));
   vec2 normalized=vec2(radius/shape.x,(y-shape.z)/shape.y);
   float arch=(length(normalized)-1.0)*shape.w;
   if(style==1||style==2||style==3||style==5){

@@ -71,6 +71,7 @@ public partial class CaveMesher : RefCounted
     internal int GpuLatticeSamples{get;private set;}
     internal int GpuLatticeExactSamples{get;private set;}
     internal int GpuTopologyCubes{get;private set;}
+    internal string GpuFallbackReason{get;private set;}="";
     protected ICaveField? Field;
     private A _shores = new();
     public Vector3 origin { get; set; }
@@ -117,15 +118,15 @@ public partial class CaveMesher : RefCounted
         // A single smooth primitive keeps the old crossing. Refine only a
         // change of CSG controller (or the nonlinear daylight fillet), so
         // ordinary wall extraction does not acquire extra field probes.
-        bool finiteSupport=controllerA>=0 && (controllerA&1)!=0 &&
-            ((CaveField)Field!).Kinds[controllerA/2]==6;
+        bool finiteSupport=controllerA>=0 && ((CaveField)Field!).Kinds[controllerA/2]==6;
         if (controllerA == controllerB && controllerA != -5 && !finiteSupport)
         {
             if (_refinedEdges.Count < RefinedEdgeCapacity) _refinedEdges[(a, b)] = original;
             return original;
         }
-        // A finite walking support has top, side and bottom faces under one
-        // feature controller. A 2m diagonal can straddle its medial plane and
+        // A finite walking support has top, side and bottom faces. Its air
+        // arch may control both endpoints while another support controls the
+        // zero in between, so both its air and rock owners require refinement. A 2m diagonal can straddle its medial plane and
         // its top surface even when the endpoint controller does not change;
         // linear interpolation then dents an otherwise grade-safe floor.
         // Intersecting dissolved volumes and retained rock make a continuous
@@ -270,6 +271,7 @@ public partial class CaveMesher : RefCounted
         GeologicalRefinedEdges = GeologicalRefinementEvaluations = 0;
         SurfaceColumnEvaluations = SurfaceColumnReuseHits = 0;
         GpuLatticeSamples=GpuLatticeExactSamples=GpuTopologyCubes=0;
+        GpuFallbackReason="";
         boundary_values = new();
         PrepareCrossings(volume); origin = (Vector3)coordinate * 64;
         if ((step_metres != 1 && step_metres != 2 && step_metres != 4) || !Field!.HasChunk(coordinate)) return new();
@@ -308,7 +310,8 @@ public partial class CaveMesher : RefCounted
             int exactSamples=0;
             if(gpu.TopologyAvailable)
             {
-                gpuCases=CaveGpuLattice.TryFillTopology(gpu,native,origin,row,(float)step_metres,values,out exactSamples);
+                gpuCases=CaveGpuLattice.TryFillTopology(gpu,native,origin,row,(float)step_metres,values,out exactSamples,out string fallback);
+                GpuFallbackReason=fallback;
                 screened=gpuCases is not null;
                 GpuTopologyCubes=gpuCases?.Length??0;
             }

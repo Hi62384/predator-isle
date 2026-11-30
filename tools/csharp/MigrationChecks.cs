@@ -55,6 +55,14 @@ public partial class MigrationChecks : Node
                 MigrationEvidence.Write(_mode,_checks,true);GD.Print($"Geological field checks passed: {_checks}");
                 await Finish();return;
             }
+            if(Array.IndexOf(OS.GetCmdlineUserArgs(),"geological-entrance-only")>=0)
+            {
+                _mode="geological-entrance";CaveGeologicalEntranceChecks.Run(Require);
+                var evidence=CaveGeologicalEntranceChecks.Production(Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Geological entrance checks passed: {_checks}");
+                await Finish();return;
+            }
             if(Array.IndexOf(OS.GetCmdlineUserArgs(),"mesh-integrity-only")>=0)
             {
                 _mode="mesh-integrity";CaveMeshIntegrityChecks.Run(Require);
@@ -206,6 +214,7 @@ public partial class MigrationChecks : Node
                 Require(!stream.entrance_needed(entrance,mouth+Vector3.Right*1000),"Distant mouth requested");
                 Require(!stream.entrance_needed(entrance,Vector3.Inf),"Non-finite entrance interest accepted");
                 MigrationEvidence.Write("airborne-entrance",_checks,true);GD.Print($"Entrance altitude/inside interest checks passed: {_checks}");
+                stream.Free();
                 await Finish();return;
             }
             // Previous diagnostic names remain accepted, but all use the
@@ -221,6 +230,12 @@ public partial class MigrationChecks : Node
             var flightArg=Array.Find(OS.GetCmdlineUserArgs(),arg=>arg.StartsWith("interior-flight="));
             if(flightArg!=null){
                 int seed=int.Parse(flightArg.Split('=')[1]);
+                _mode="cave-flight-"+seed;
+                string? captureArgument=Array.Find(OS.GetCmdlineUserArgs(),arg=>arg.StartsWith("capture-dir="));
+                string captureDirectory=captureArgument is null?ProjectSettings.GlobalizePath("res://.godot/cave-visual-evidence"):
+                    ProjectSettings.GlobalizePath(captureArgument[12..]);
+                if(DisplayServer.GetName()!="headless")System.IO.Directory.CreateDirectory(captureDirectory);
+                GD.Print($"Cave flight {seed}: creating live scene, renderer={DisplayServer.GetName()}");
                 if(Array.IndexOf(OS.GetCmdlineUserArgs(),"prepare-terrain")>=0)
                 {
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
@@ -230,6 +245,7 @@ public partial class MigrationChecks : Node
                 var terrain=world.GetNode<ChunkTerrain>("Terrain");
                 terrain.world_seed=seed;
                 AddChild(world);
+                GD.Print($"Cave flight {seed}: live scene ready, locating generated entrance");
                 var caves=terrain.GetNode<CaveStreamer>("CaveStreaming");
                 var flightCamera=world.GetNode<Camera3D>("FreeCamera");
                 bool gameLighting=Array.IndexOf(OS.GetCmdlineUserArgs(),"game-lighting")>=0;
@@ -258,6 +274,7 @@ public partial class MigrationChecks : Node
                 }
                 path=route.ToArray();
                 var columns=entrance["columns"].AsGodotDictionary();
+                GD.Print($"Cave flight {seed}: selected mouth {path[0]}, route stations={path.Length}");
                 if (Array.IndexOf(OS.GetCmdlineUserArgs(), "exit-from-below") >= 0)
                 {
                     _mode="cave-exit-"+seed;
@@ -314,7 +331,7 @@ public partial class MigrationChecks : Node
                         await ToSignal(GetTree().CreateTimer(3), SceneTreeTimer.SignalName.Timeout);
                         await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
                         GetViewport().GetTexture().GetImage().SavePng(
-                            System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"cave-exit-{seed}.png"));
+                            System.IO.Path.Combine(captureDirectory, $"cave-exit-{seed}.png"));
                     }
                     MigrationEvidence.Write(_mode,_checks,true,new GDictionary{
                         ["seed"]=seed,["mouth"]=path[0],["cold_underground_start"]=interior,
@@ -375,7 +392,7 @@ public partial class MigrationChecks : Node
                     if(DisplayServer.GetName()!="headless")
                     {
                         await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
-                        var file=System.IO.Path.Combine(System.IO.Path.GetTempPath(),$"cave-flight-{seed}-{samples}.png");
+                        var file=System.IO.Path.Combine(captureDirectory,$"cave-flight-{seed}-{samples}.png");
                         using var image=GetViewport().GetTexture().GetImage();
                         Require(image.SavePng(file)==Error.Ok,"Could not save actual interior flight screenshot");
                         sampleEvidence["capture"]=file;
@@ -384,8 +401,34 @@ public partial class MigrationChecks : Node
                     GD.Print($"Flight sample {samples++}: {to}");
                 }
                 Require(samples>=2,"Flight did not traverse passage");
+                int manualFrames=0,manualCaptures=0;
+                if(Array.IndexOf(OS.GetCmdlineUserArgs(),"hold-flight")>=0)
+                {
+                    Require(DisplayServer.GetName()!="headless","Manual flight requires a graphical viewport");
+                    GD.Print("Manual cave inspection: normal free-camera controls; Home captures the actual viewport, End finishes this check.");
+                    bool captured=false;
+                    while(!Input.IsPhysicalKeyPressed(Key.End))
+                    {
+                        await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);manualFrames++;
+                        Require(terrain.last_error.Length==0&&caves.last_error.Length==0,
+                            "Manual flight streaming failed: "+terrain.last_error+" "+caves.last_error);
+                        bool capture=Input.IsPhysicalKeyPressed(Key.Home);
+                        if(capture&&!captured)
+                        {
+                            await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                            string file=System.IO.Path.Combine(captureDirectory,$"cave-flight-{seed}-manual-{manualCaptures++}.png");
+                            using var frame=GetViewport().GetTexture().GetImage();
+                            Require(frame.SavePng(file)==Error.Ok,"Could not save manual flight screenshot");
+                            flightEvidence.Add(new GDictionary{["capture"]=file,["manual"]=true,
+                                ["position"]=flightCamera.GlobalPosition,["look_direction"]=-flightCamera.GlobalBasis.Z});
+                            GD.Print("Manual cave capture: "+file+" position="+flightCamera.GlobalPosition);
+                        }
+                        captured=capture;
+                    }
+                }
                 MigrationEvidence.Write(_mode,_checks,true,new GDictionary{
                     ["seed"]=seed,["mouth"]=path[0],["route_stations"]=path.Length,["flight_frames"]=flightFrames,
+                    ["manual_inspection_frames"]=manualFrames,["manual_captures"]=manualCaptures,
                     ["samples"]=flightEvidence,["graphical"]=DisplayServer.GetName()!="headless",
                     ["scope"]="Automated camera flight through a generated entrance and adjoining route with actual cave floor collision samples. Headless execution does not establish visual appearance, manual fly-through or rendered frame pacing."});
                 world.QueueFree();
@@ -660,7 +703,8 @@ public partial class MigrationChecks : Node
         catch (Exception error)
         {
             GD.PushError(error.ToString());
-            try{MigrationEvidence.Write(_mode, _checks, false, error: error.ToString());}
+            try{MigrationEvidence.Write(_mode, _checks, false,
+                _mode=="geological-entrance"?CaveGeologicalEntranceChecks.Measurements:null,error: error.ToString());}
             catch(Exception evidenceError){GD.PushError("Could not record failed check: "+evidenceError);}
             GetTree().Quit(1);
         }

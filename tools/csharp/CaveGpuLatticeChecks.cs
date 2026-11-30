@@ -71,7 +71,7 @@ internal static class CaveGpuLatticeChecks
                 var actual=await Task.Run(()=>candidate.build(field,key,step));
                 int cells=(int)(64/step);
                 require(candidate.GpuTopologyCubes==cells*cells*cells,
-                    "Cave topology GPU stage was not consumed for style "+style+": "+gpu.LastFailure);
+                    "Cave topology GPU stage was not consumed for case "+index+", style "+style+": "+candidate.GpuFallbackReason+" "+gpu.LastFailure);
                 require(candidate.GpuLatticeSamples>0&&candidate.GpuLatticeExactSamples<candidate.GpuLatticeSamples,
                     "Cave GPU style "+style+" fell back or did not save any field samples: "+gpu.LastFailure);
                 require(original.Count>0&&GD.VarToBytes(original).SequenceEqual(GD.VarToBytes(actual)),

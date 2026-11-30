@@ -111,13 +111,17 @@ public partial class TerrainHeightField : RefCounted
     }
     public double pack(double a, double b, double c) => Round(C(a) * 255) + Round(C(b) * 255) * 256 + Round(C(c) * 255) * 65536;
     public Vector4 coast_payload(double[] c)
+        =>CoastPayload(c);
+    private Vector4 CoastPayload(ReadOnlySpan<double> c)
     { double sediment = c[5]; if (c.Length > 20 && c[19] > .001) sediment = -pack(c[19], c[20], 0) - 1; return new Vector4((float)c[2], (float)c[3], (float)c[4], (float)sediment); }
     public double apply_coast(double baseHeight, bool publish, double[] c)
+        =>ApplyCoast(baseHeight,publish,c);
+    private double ApplyCoast(double baseHeight,bool publish,ReadOnlySpan<double> c)
     {
         publishedQuery = false;
         if (_coast is null || c.Length == 0 || c[2] <= 0) return baseHeight;
         double mult = Math.Max(P("height_multiplier"), .01); last_water = L(last_water, water_level + c[1] * mult, c[2]);
-        if (publish) last_coast = coast_payload(c);
+        if (publish) last_coast = CoastPayload(c);
         return water_level + L((baseHeight - water_level) / mult, c[0], c[2]) * mult;
     }
     public double jungle_height(double x, double z, double weight, bool publish)
@@ -326,16 +330,19 @@ public partial class TerrainHeightField : RefCounted
         last_water = water_level; if (_mountain is not null) last_mountain = Neutral;
         double island = _islands.mask(x, z, true, _coastLimit); last_island = island;
         double shoreDistance = island * Math.Max(P("island_size") * .5, 8), shoreTransition = Math.Max(P("coast_width") * 694.445, .1), scale = Math.Max(P("terrain_shape_scale"), .01);
-        double mult = Math.Max(P("height_multiplier"), .01); double[] coast = System.Array.Empty<double>();
+        double mult = Math.Max(P("height_multiplier"), .01);
+        scoped ReadOnlySpan<double> coast=ReadOnlySpan<double>.Empty;
+        Span<double> coastScratch=stackalloc double[21];
         if (_coast is not null && _coast.may_affect(x, z, shoreDistance))
         {
-            _coast.sample(x, z, 0, shoreDistance, true); coast = _coast.state;
-            if (coast[2] == 1) { last_weights = _regions.weights(x, z); if (publish) last_coast = coast_payload(coast); last_water = water_level + coast[1] * mult; return water_level + coast[0] * mult; }
+            if(publish){_coast.sample(x,z,0,shoreDistance,true);coast=_coast.state;}
+            else{_coast.SampleTransient(x,z,0,shoreDistance,coastScratch);coast=coastScratch;}
+            if (coast[2] == 1) { last_weights = _regions.weights(x, z); if (publish) last_coast = CoastPayload(coast); last_water = water_level + coast[1] * mult; return water_level + coast[0] * mult; }
         }
         if (island <= 0)
         {
             double detail = _grass.detail.GetNoise2D((float)(x / scale), (float)(z / scale)), floor = Math.Min(-Math.Max(P("ocean_depth"), 1) + detail * P("seabed_relief"), -1);
-            return apply_coast(water_level + floor * Math.Min(-shoreDistance / shoreTransition, 1) * mult, publish, coast);
+            return ApplyCoast(water_level + floor * Math.Min(-shoreDistance / shoreTransition, 1) * mult, publish, coast);
         }
         last_weights = _regions.weights(x, z); double jungleWeight = _regions.jungle_weight, mountainWeight = _regions.mountain_weight, tropicalWeight = _regions.tropical_weight, land = 0;
         if (last_weights.X > 0) { var p = _grass.sample(x / scale, z / scale); last_surface = _grass.last_surface; last_geology = _grass.last_geology; land = L(Math.Max(1, p.X), p.Z, p.Y) * last_weights.X; }
@@ -376,7 +383,7 @@ public partial class TerrainHeightField : RefCounted
                 }
             }
         }
-        return apply_coast(water_level + land * shore * mult, publish, coast);
+        return ApplyCoast(water_level + land * shore * mult, publish, coast);
     }
     public double water_surface_height(double x, double z)
     {

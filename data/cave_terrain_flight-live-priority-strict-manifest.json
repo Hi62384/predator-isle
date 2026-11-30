@@ -1,0 +1,46 @@
+{
+  "label": "flight-live-priority-strict",
+  "scope": "Headless strict 105m/s actual saved main scene, normal saved ring settings; earlier frozen cave geometry. Not a rendered FPS or final cave-bake acceptance test.",
+  "assembly_sha256": "efe91c61fb8243c4d9a9c09cded0be1cdc44018466e6629cee73960e5d0903a1",
+  "source_sha256": {
+    "scripts/csharp/terrain/ChunkTerrainRings.cs": "a4bc5b7b0c2492b820a62106002b28e8e37c1d3f2f706e5ddc8947bf119e0210",
+    "scripts/csharp/terrain/TerrainRingStream.cs": "c27f51cafbb04b2b46749b908c073689aac9b33832fafcd4f6c80a7e9063f8f6",
+    "tools/csharp/TerrainFlightObserver.cs": "b6164c9a1554b7004429fb58b044c3ef9f2b9b7d7d88e7f9612d486f3c4826a6",
+    "tools/csharp/TerrainFlightCheck.cs": "7d1a3de006e019de7e34414fc210af7945fe2fea9aa5d0a5a990603eaa5ba326",
+    "scripts/csharp/terrain/ChunkTerrainFlightSurface.cs": "6366e91cb0101399859d431978c25fc769cbd3f1283323f54cb1c49dc3586081",
+    "scripts/csharp/terrain/TerrainFlightPhysics.cs": "3fe3f1a9a8f7677d14d145c9c2bc7400440fe8497879022f4c22a4e543a42da3",
+    "config/world/terrain_rings.tres": "3b4071b58a3d1359078ada5e5a57b126e6162669d4f59471fca383b0522e2764"
+  },
+  "host_before": {
+    "meminfo": "MemTotal:       10206468 kB\nMemFree:         7988740 kB\nMemAvailable:    9050280 kB\nBuffers:           14592 kB\nCached:          1430844 kB\nSwapCached:            0 kB\nActive:           835172 kB\nInactive:         815040 kB\nActive(anon):     208812 kB\nInactive(anon):   234480 kB\nActive(file):     626360 kB\nInactive(file):   580560 kB\nUnevictable:       29944 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:              2148 kB\nWriteback:             0 kB\nAnonPages:        234936 kB\nMapped:           162020 kB\nShmem:            208640 kB\nKReclaimable:     167440 kB\nSlab:             232752 kB\nSReclaimable:     167440 kB\nSUnreclaim:        65312 kB\nKernelStack:        5836 kB\nPageTables:        10400 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     5103232 kB\nCommitted_AS:    1835008 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:        7180 kB\nVmallocChunk:          0 kB\nPercpu:             4608 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:     24576 kB\nFilePmdMapped:         0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      399360 kB\nDirectMap2M:     8939520 kB\nDirectMap1G:    17825792 kB\n",
+    "loadavg": "0.27 1.01 2.77 1/365 5\n"
+  },
+  "started_utc": "2026-11-30T07:14:02Z",
+  "command": [
+    "/workspace/scratch/4ce0f93711fe/runtime/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64",
+    "--headless",
+    "--path",
+    "/workspace/scratch/4ce0f93711fe/flight-current-snapshot",
+    "--scene",
+    "res://tools/csharp/terrain_flight_observed.tscn",
+    "--",
+    "sprint",
+    "audit-ground",
+    "trace",
+    "flight-evidence-label=flight-live-priority-strict"
+  ],
+  "exit_code": 0,
+  "host_after": {
+    "meminfo": "MemTotal:       10206468 kB\nMemFree:         7719400 kB\nMemAvailable:    9013804 kB\nBuffers:           14856 kB\nCached:          1663580 kB\nSwapCached:            0 kB\nActive:           937660 kB\nInactive:         947088 kB\nActive(anon):     208852 kB\nInactive(anon):   236112 kB\nActive(file):     728808 kB\nInactive(file):   710976 kB\nUnevictable:       29944 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:              2992 kB\nWriteback:             0 kB\nAnonPages:        236352 kB\nMapped:           162240 kB\nShmem:            208804 kB\nKReclaimable:     167440 kB\nSlab:             232708 kB\nSReclaimable:     167440 kB\nSUnreclaim:        65268 kB\nKernelStack:        6084 kB\nPageTables:        12068 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     5103232 kB\nCommitted_AS:    1832976 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:        7468 kB\nVmallocChunk:          0 kB\nPercpu:             4608 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:     24576 kB\nFilePmdMapped:         0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      399360 kB\nDirectMap2M:     8939520 kB\nDirectMap1G:    17825792 kB\n",
+    "loadavg": "0.98 1.12 2.76 2/366 32\n"
+  },
+  "ended_utc": "2026-11-30T07:14:23Z",
+  "archived_report": {
+    "path": "data/cave_terrain_flight-live-priority-strict.json.gz",
+    "compression": "gzip (mtime=0, no filename)",
+    "compressed_sha256": "d505235f644eba84ecffdcbeae7d649fca1aff6d6673e900ece0f9291d53ea7a",
+    "uncompressed_sha256": "c61679b68f8043372b49bc65b65306f7c2dda5c52f82cf5f54e537fe94263257",
+    "compressed_bytes": 69303,
+    "uncompressed_bytes": 543260
+  }
+}

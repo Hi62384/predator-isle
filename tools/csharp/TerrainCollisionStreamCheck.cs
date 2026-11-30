@@ -77,6 +77,16 @@ public partial class TerrainCollisionStreamCheck : Node3D
                     "A new source revision retained stale collision.");
             Require(stream.ResidentCacheBytes <= stream.CacheBudgetBytes,
                 "Terrain stream exceeded its own bounded cache estimate.");
+            foreach(var position in new[]{new Vector2(2031,-299),new Vector2(-2033,301),new Vector2(-.1f,1999)})
+            foreach(var velocity in new[]{new Vector2(0,-105),new Vector2(105,0),new Vector2(-75,75)})
+            {
+                stream.FollowCamera(position,true,velocity);
+                var cell=(Vector2I)(position/32).Floor();
+                Require(stream.NextBuild(out var selected)&&selected.Patch.Key.Z==0&&
+                    Math.Max(Math.Abs(selected.Patch.Key.X-cell.X),Math.Abs(selected.Patch.Key.Y-cell.Y))<=1,
+                    "A future flight lead tile displaced missing exact collision already under the player.");
+            }
+            stream.FollowCamera(Vector2.Zero,false);
 
             using var cancelled = new TerrainRingStream(new TerrainRingTopology())
             {

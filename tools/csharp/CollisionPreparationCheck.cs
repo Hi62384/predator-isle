@@ -26,9 +26,27 @@ public partial class CollisionPreparationCheck : Node3D
         var records = new A();
         try
         {
+            if(OS.GetCmdlineUserArgs().Contains("flight-scheduling-only"))
+            {
+                TerrainFlightSchedulingChecks.Run(Require);
+                MigrationEvidence.Write("flight-scheduling",checks,true);
+                GD.Print($"Flight scheduling checks passed: {checks}.");GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("coast-transient-only"))
+            {
+                var allocation=TerrainCoastTransientChecks.Run(Require);
+                MigrationEvidence.Write("coast-transient",checks,true,allocation);
+                GD.Print($"Transient coastal checks passed: {checks}.");GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("transition-allocation-only"))
+            {
+                var allocation=TerrainTransitionAllocationChecks.Run(Require);
+                MigrationEvidence.Write("transition-allocation",checks,true,allocation);
+                GD.Print($"Transition allocation checks passed: {checks}.");GetTree().Quit();return;
+            }
             if(OS.GetCmdlineUserArgs().Contains("gc-events-only"))
             {
-                using var events=new TerrainGcEvents();
+                using var events=new TerrainGcEvents(OS.GetCmdlineUserArgs().Contains("gc-allocation-events"));
                 var retained=new byte[16][];
                 for(int i=0;i<retained.Length;i++)retained[i]=new byte[1024*1024];
                 GC.Collect();GC.WaitForPendingFinalizers();

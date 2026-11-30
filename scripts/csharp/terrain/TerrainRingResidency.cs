@@ -73,6 +73,11 @@ internal static class TerrainRingResidency
     internal static int Layer(Cell cell, Cell anchor) =>
         (int)Math.Min(3L, Offset(cell, anchor) + 1);
 
+    // Distance layers beyond the protected three are meaningful only for the
+    // render-distance-driven 4 km window; they do not introduce new LOD sizes.
+    internal static int DistanceLayer(Cell cell, Cell anchor) =>
+        (int)Math.Min(int.MaxValue, Offset(cell, anchor) + 1);
+
     // The outer tiles are all 4 km. One extra tile accounts for the retained
     // anchor's one-cell hysteresis, including the player's fractional position.
     internal static int FarRadius(double renderDistance)

@@ -28,19 +28,31 @@ public partial class ChunkTerrain
     private double ringLastUploadMilliseconds;
     private double ringLastStreamingMilliseconds,ringWorstStreamingMilliseconds;
     private long ringStreamingFrames,ringOverBudgetFrames;
-    private readonly Dictionary<string,(double Total,double Worst,long Calls)> ringMainTimings=new();
-    private ulong RecordRingTiming(string phase,ulong began)
+    private readonly record struct RingTimingStamp(ulong Ticks,long Allocated,long PauseTicks);
+    private static RingTimingStamp BeginRingTiming()=>new(Time.GetTicksUsec(),
+        GC.GetAllocatedBytesForCurrentThread(),GC.GetTotalPauseDuration().Ticks);
+    private readonly Dictionary<string,(double Total,double Worst,long Calls,long Allocated,double Pause,
+        long WorstAllocated,double WorstPause,ulong WorstAt)> ringMainTimings=new();
+    private RingTimingStamp RecordRingTiming(string phase,RingTimingStamp began)
     {
-        ulong now=Time.GetTicksUsec();double elapsed=(now-began)/1000.0;
+        var now=BeginRingTiming();double elapsed=(now.Ticks-began.Ticks)/1000.0;
+        long allocated=now.Allocated-began.Allocated;
+        double pause=(now.PauseTicks-began.PauseTicks)/(double)TimeSpan.TicksPerMillisecond;
         var prior=ringMainTimings.GetValueOrDefault(phase);
-        ringMainTimings[phase]=(prior.Total+elapsed,Math.Max(prior.Worst,elapsed),prior.Calls+1);
+        bool worst=elapsed>=prior.Worst;
+        ringMainTimings[phase]=(prior.Total+elapsed,Math.Max(prior.Worst,elapsed),prior.Calls+1,
+            prior.Allocated+allocated,prior.Pause+pause,worst?allocated:prior.WorstAllocated,
+            worst?pause:prior.WorstPause,worst?now.Ticks:prior.WorstAt);
         return now;
     }
     private D RingMainTimingSnapshot()
     {
         var result=new D();
         foreach(var item in ringMainTimings)result[item.Key]=new D
-            {["total_ms"]=item.Value.Total,["worst_ms"]=item.Value.Worst,["calls"]=item.Value.Calls};
+            {["total_ms"]=item.Value.Total,["worst_ms"]=item.Value.Worst,["calls"]=item.Value.Calls,
+             ["main_allocated_bytes"]=item.Value.Allocated,["observed_gc_pause_counter_delta_ms"]=item.Value.Pause,
+             ["worst_main_allocated_bytes"]=item.Value.WorstAllocated,["worst_observed_gc_pause_counter_delta_ms"]=item.Value.WorstPause,
+             ["worst_end_usec"]=(long)item.Value.WorstAt};
         return result;
     }
     private readonly long[] ringRecenters=new long[TerrainRingResidency.LevelCount];
@@ -51,6 +63,8 @@ public partial class ChunkTerrain
     private ulong ringLastPlanTime;
     private ulong ringPublicationStarted;
     private int ringCaveCursor;
+    private (Vector2 Position,ulong Ticks)? ringFlightSample;
+    private Vector2 ringFlightVelocity;
     private D? previousEntranceSupport;
     private bool preferCaveLane=true;
     private Godot.Collections.Array RingResidencyProgress()
@@ -284,6 +298,24 @@ public partial class ChunkTerrain
                 RefreshRings(Vector3.Inf);
         }
         Mark("plan");
+        // The preview/prefetch queues must follow the live camera before
+        // worker admission. Previously their producer methods had no caller,
+        // so exact support was never requested ahead of fast movement.
+        ulong motionTicks=frameStart;
+        if(authority_only||_teleport_pending){ringFlightSample=null;ringFlightVelocity=Vector2.Zero;}
+        else if(ringFlightSample is not {} prior)ringFlightSample=(planar,motionTicks);
+        else if(motionTicks-prior.Ticks>=50000)
+        {
+            // A short real-time displacement window avoids quantized input
+            // and very short frames repeatedly disabling a live interest.
+            ringFlightVelocity=(planar-prior.Position)*(float)(1000000.0/(motionTicks-prior.Ticks));
+            ringFlightSample=(planar,motionTicks);
+        }
+        var velocity=ringFlightVelocity;
+        bool moving=!authority_only&&!_teleport_pending&&velocity.LengthSquared()>25*25;
+        ringStream.FollowCamera(planar,moving,velocity);
+        if(!authority_only&&!_teleport_pending&&velocity.LengthSquared()>.01)
+            ringStream.Prefetch(planar,velocity);
         var caves=CaveStreams().ToArray();bool underground=caves.Length==1&&caves[0].underground_interest(point);
         int capacity=Math.Min(worker_count,FrameWorkerLimit);
         bool caveDemand=caves.Any(stream=>stream.NeedsWorker||stream.PreparingEntrance);
@@ -341,7 +373,7 @@ public partial class ChunkTerrain
                 ringNext[key]=existing;
                 continue;
             }
-            ulong stage=Time.GetTicksUsec();
+            var stage=BeginRingTiming();
             var mesh=UploadRing(data,data.GpuPage is null?data.Arrays:new A());if(data.GpuPage is not null)ringGpuGrids.AttachPayload(mesh,data);
             stage=RecordRingTiming("upload_surface",stage);
             mesh.SetMeta("terrain_canonical_surface",true);var owned=new A();foreach(var region in data.Patch.OwnedRegions())owned.Add(region);mesh.SetMeta("terrain_owned_regions",owned);_stage_chunk(key,data.Topology.Axis.Length-1,mesh);var node=Obj<MeshInstance3D>(_staged[key]);node.SetMeta("ring_source_revision",ringSourceRevision);node.SetMeta("ring_geometry_fingerprint",data.GeometryFingerprint);ringNext[key]=node;uploaded++;
@@ -353,7 +385,7 @@ public partial class ChunkTerrain
     {
         if(ringStream is null||ringStream.LastError.Length>0||ringUploading is null||ringUploadIndex<ringUploading.Meshes.Length)return;if(!ringStream.IsCurrent(ringUploadGeneration)){DiscardRingStaging();return;}
         if(!authority_only && _cave_streamer?.AwaitingLocalMap==true && _active_chunks.Count==0)return;
-        ulong stage=Time.GetTicksUsec();
+        var stage=BeginRingTiming();
         if(_teleport_pending&&_cave_streamer is not null&&!_cave_streamer.position_ready(_teleport_destination))
         {RecordRingTiming("commit_parent_readiness",stage);return;}
         foreach(var stream in CaveStreams())if(!stream.partition_ready(Values(ringNext)))

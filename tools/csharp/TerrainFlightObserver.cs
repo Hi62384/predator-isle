@@ -23,6 +23,7 @@ public partial class TerrainFlightObserver : Node
     private long lastFrame;
     private ulong nextMemory,nextPhysics;
     private int physicalSamples,physicalMisses,visualMisses;
+    private int movingInterestSamples,activeInterestSamples;
     private double observerMilliseconds,largestAudit;
     private long peakWorkingSet,seed;
     private readonly A samples=new(),failures=new(),collections=new();
@@ -37,7 +38,8 @@ public partial class TerrainFlightObserver : Node
             if(arg.StartsWith("flight-evidence-label=",StringComparison.Ordinal))
                 label=new string(arg["flight-evidence-label=".Length..].Where(c=>char.IsAsciiLetterOrDigit(c)||c is '-' or '_').ToArray());
         if(label.Length==0)label="flight-observer";
-        if(OS.GetCmdlineUserArgs().Contains("gc-events"))gcEvents=new TerrainGcEvents();
+        bool allocations=OS.GetCmdlineUserArgs().Contains("gc-allocation-events");
+        if(allocations||OS.GetCmdlineUserArgs().Contains("gc-events"))gcEvents=new TerrainGcEvents(allocations);
     }
 
     private bool Bind()
@@ -93,6 +95,14 @@ public partial class TerrainFlightObserver : Node
         using var process=Process.GetCurrentProcess();
         long working=process.WorkingSet64;
         peakWorkingSet=Math.Max(peakWorkingSet,working);
+        var progress=terrain!.get_ring_progress();
+        if(began&&Moving())
+        {
+            movingInterestSamples++;
+            var profile=progress["profile"].AsGodotDictionary();
+            if(profile.TryGetValue("flight_interest_active",out var active)&&active.AsBool()&&
+                profile.GetValueOrDefault("flight_queue_patches").AsInt32()>0)activeInterestSamples++;
+        }
         samples.Add(new D
         {
             ["ticks_ms"]=now,["phase"]=!began?"startup":Moving()?"moving":"stationary",
@@ -100,7 +110,7 @@ public partial class TerrainFlightObserver : Node
             ["process_cpu_ms"]=process.TotalProcessorTime.TotalMilliseconds,
             ["managed_heap_bytes"]=GC.GetTotalMemory(false),["managed_total_allocated_bytes"]=GC.GetTotalAllocatedBytes(false),
             ["godot_static_memory_bytes"]=OS.GetStaticMemoryUsage(),["host"]=HostState(),
-            ["ring_progress"]=terrain!.get_ring_progress(),["terrain_error"]=terrain.last_error,
+            ["ring_progress"]=progress,["terrain_error"]=terrain.last_error,
             ["cave_error"]=terrain._cave_streamer?.last_error??""
         });
         }
@@ -164,6 +174,7 @@ public partial class TerrainFlightObserver : Node
     private bool Moving()=>new Vector2(camera!.GlobalPosition.X-origin.X,camera.GlobalPosition.Z-origin.Z).LengthSquared()>1;
 
     internal bool AcceptancePassed=>began&&physicalSamples>0&&physicalMisses==0&&visualMisses==0&&
+        (!OS.GetCmdlineUserArgs().Contains("sprint")||movingInterestSamples==0||activeInterestSamples>0)&&
         samples.All(value=>value.AsGodotDictionary()["terrain_error"].AsString().Length==0&&
             value.AsGodotDictionary()["cave_error"].AsString().Length==0);
 
@@ -175,6 +186,7 @@ public partial class TerrainFlightObserver : Node
         {
             ["seed"]=seed,["initial_position"]=origin,["physical_samples"]=physicalSamples,
             ["physical_misses"]=physicalMisses,["visual_misses_at_physics_audit"]=visualMisses,
+            ["moving_interest_samples"]=movingInterestSamples,["active_flight_interest_samples"]=activeInterestSamples,
             ["first_physical_failures"]=failures,["samples"]=samples,
             ["gc_collections"]=collections,
             ["gc_runtime_events"]=gcEvents?.Snapshot()??new D(),
@@ -182,7 +194,7 @@ public partial class TerrainFlightObserver : Node
             ["process_peak_working_set_bytes"]=Process.GetCurrentProcess().PeakWorkingSet64,
             ["stationary_wall_frame_ms"]=stationaryFrames.ToArray(),["moving_wall_frame_ms"]=movingFrames.ToArray(),
             ["observer_cpu_ms"]=observerMilliseconds,["maximum_physics_audit_ms"]=largestAudit,
-            ["observer_timing_note"]="Observer and main/worker stage durations use monotonic elapsed time and include any scheduling/GC suspension. Process CPU time is recorded separately in samples.",
+            ["observer_timing_note"]="Observer and main/worker stage durations use monotonic elapsed time and include scheduling/GC suspension. Process CPU time is separate. Nested stage totals overlap; GC-pause counter deltas are diagnostic counter changes, not a CPU-time subtraction.",
             ["scope"]="Unchanged saved-world TerrainFlightCheck observed in the actual game. Nine physical rays every100ms after initial near coverage; ownership, streaming stages, process/managed/static memory and real wall frame intervals recorded separately. Rendering and GPU frame rate are unverified when headless. Observer does not override the original runner's exit result."
         };
         MigrationEvidence.Write(label,physicalSamples,passed,measurements,

@@ -38,6 +38,38 @@ internal static class CaveTraversalMeshChecks
         return Run(field,new[]{edge},.2,require);
     }
 
+    internal static A CheckMaximumGradeSupport(Action<bool,string> require)
+    {
+        var cases=new A();
+        // A 45-degree horizontal path maximizes the floor-relative height
+        // swept by a tetrahedral diagonal at the supported 50% route grade.
+        foreach(float phase in new[]{.125f,.625f,1.125f,1.625f})
+        {
+            using var field=new CaveField{maximum_depth=-1000,minimum_roof=10,
+                height=Callable.From<double,double,double>((x,z)=>1000)};
+            field.GeologicalSeed=105784;
+            var a=new Vector3(1002,16+phase,1002);var b=a+new Vector3(32,MathF.Sqrt(2)*16,32);
+            require(field.append_feature(a+Vector3.Up*6,b+Vector3.Up*6,new Vector2(28,40),4,8),
+                "Maximum-grade support void rejected");
+            require(field.append_feature(a,b,new Vector2(4,8),6),"Maximum-grade support strip rejected");
+            var edge=new D{["from"]="maximum-grade-a",["to"]="maximum-grade-b",["points"]=new[]{a,b},
+                ["half_width"]=4,["headroom"]=8,["entrance"]=false};
+            var measured=Run(field,new[]{edge},.5,require);measured["height_phase_m"]=phase;
+            using var cache=new TriangleCache(field,true);
+            int undersideRays=0,clearanceRays=0;
+            for(int i=1;i<8;i++)
+            {
+                var p=a.Lerp(b,i/8f);var bottom=p-Vector3.Up*(float)CaveField.SupportThickness;
+                bool hit=cache.Raycast(bottom-Vector3.Up,bottom+Vector3.Up,out float distance);
+                require(hit&&Math.Abs(distance-1)<.03,"Actual maximum-grade support underside does not match its bounded depth");undersideRays++;
+                require(!cache.Raycast(bottom-Vector3.Up*7,bottom-Vector3.Up*.5f,out _),
+                    "Actual support underside violates the specified clearance in the void below");clearanceRays++;
+            }
+            measured["underside_collision_rays"]=undersideRays;measured["clearance_below_collision_rays"]=clearanceRays;cases.Add(measured);
+        }
+        return cases;
+    }
+
     internal static D InspectAbsoluteBed(CaveField field,Vector3I key,Vector3 witness,Action<bool,string> require)
     {
         using var mesher=new CaveMesher{SmoothSurface=true};
@@ -89,6 +121,7 @@ internal static class CaveTraversalMeshChecks
                 for(int step=segment==1?0:1;step<=steps;step++)
                 {
                     var point=a.Lerp(b,(float)step/steps);samples++;routeSamples++;
+                    var actualCenterFloor=point;
                     for(int lane=-1;lane<=1;lane++)
                     {
                         var foot=point+side*(float)(Math.Min(.55,width*.25)*lane);
@@ -110,6 +143,7 @@ internal static class CaveTraversalMeshChecks
                                 $"Collision floor facet exceeds protected grade on {label} at {floor}, lane {lane}: {grade} > {maximumGrade} + 0.05");
                         }
                         if(lane!=0)continue;
+                        actualCenterFloor=floor;
                         if(previousFloor is Vector3 previous)
                         {
                             double run=new Vector2(floor.X-previous.X,floor.Z-previous.Z).Length();
@@ -122,11 +156,11 @@ internal static class CaveTraversalMeshChecks
                         }
                         previousFloor=floor;
                     }
-                    var headStart=point+Vector3.Up;
-                    var headEnd=point+Vector3.Up*(float)(height-.5);
+                    var headStart=actualCenterFloor+Vector3.Up;
+                    var headEnd=actualCenterFloor+Vector3.Up*(float)(height-.5);
                     bool ceiling=cache.Raycast(headStart,headEnd,out float headDistance);clearanceRays++;
                     require(!ceiling,$"Collision ceiling violates protected headroom on {label} at {point}; distance={headDistance}");
-                    var shoulders=point+Vector3.Up*(float)(height*.4);
+                    var shoulders=actualCenterFloor+Vector3.Up*(float)(height*.4);
                     foreach(float sign in new[]{-1f,1f})
                     {
                         bool wall=cache.Raycast(shoulders,shoulders+side*(float)(width*.7)*sign,out float wallDistance);clearanceRays++;
@@ -147,7 +181,7 @@ internal static class CaveTraversalMeshChecks
             ["extracted_chunks"]=cache.Extractions,["maximum_cached_chunks"]=cache.PeakCount,
             ["maximum_cached_numeric_bytes"]=cache.PeakBytes,["mesh_generation_ms"]=cache.MeshMilliseconds,
             ["elapsed_ms"]=timer.Elapsed.TotalMilliseconds,
-            ["scope"]="Every protected edge, including endpoints, sampled at <=2m against production 2m collision-source triangles: three floor lanes, full nominal headroom minus 0.5m, shoulders at 70% half-width, sample-to-sample floor grade and the actual hit facet's grade in the walking direction. This does not replace live character/physics or composite terrain-entrance acceptance."};
+            ["scope"]="Every protected edge, including endpoints, sampled at <=2m against production 2m collision-source triangles: three floor lanes, nominal headroom minus 0.5m and shoulders at 70% half-width measured from the actual hit floor, sample-to-sample floor grade and the actual hit facet's grade in the walking direction. This does not replace live character/physics or composite terrain-entrance acceptance."};
     }
 
     private readonly record struct Triangle(Vector3 A,Vector3 E1,Vector3 E2,Vector3 Low,Vector3 High);

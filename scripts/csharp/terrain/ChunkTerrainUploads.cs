@@ -199,7 +199,7 @@ public partial class ChunkTerrain
     }
     public void _release_node(MeshInstance3D node)
     {
-        ulong stage=nested_rings?Time.GetTicksUsec():0;
+        var stage=nested_rings?BeginRingTiming():default;
         foreach(var stream in CaveStreams())stream.release_parent(node);
         if(nested_rings)stage=RecordRingTiming("retire_cave_binding",stage);
         _collision.release(node);

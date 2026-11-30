@@ -11,6 +11,11 @@ namespace PredatorIsle.Caves;
 public partial class CaveField : RefCounted, ICaveField
 {
     internal const double BinMetres = 16, Far = 4;
+    // The production collision lattice is 2m. At the supported 50% maximum
+    // grade, a tetrahedral edge spans up to 2*(1+sqrt(2)*.5)=3.415m in
+    // floor-relative height. A thinner slab can lose both crossings between
+    // equal-sign corners and join its underside through the walking surface.
+    internal const double SupportThickness = 4;
     internal List<Vector2> Directions = new(), Dimensions = new();
     internal List<Vector3> Begins = new(), Ends = new();
     internal List<double> SpanSquared = new(), SpanLength = new(), ArchHeight = new(), ArchCenter = new(), ArchScale = new(), EndpointGrades = new();
@@ -348,6 +353,13 @@ public partial class CaveField : RefCounted, ICaveField
     internal static float IndexPadding(Vector2 size,int kind,int style)
     {
         float archHeight=kind is 4 or 5?size.Y:size.Y*.6f;
+        if(kind==6)
+        {
+            float aspect=Math.Max(size.X,archHeight)/Math.Min(size.X,archHeight);
+            // Complete positive scalar band for the support's air arch;
+            // underside and endpoint extrapolation are reserved separately.
+            return Math.Max(4f,(float)(Far+.77)*aspect+(style>=8?2.8f:0));
+        }
         if (kind is 4 or 5 && style >= 8)
         {
             // To preserve the complete +Far scalar band, the second nearest
@@ -371,7 +383,20 @@ public partial class CaveField : RefCounted, ICaveField
         // A scalar offset expands an anisotropic arch more along its longer
         // axis. Account for both the new deformation and legacy wall terms.
         float pad=IndexPadding(size,kind,style);
-        var low = a.Min(b) - new Vector3(size.X + pad, kind is 4 or 5?size.Y+pad:pad, size.X + pad); var high = a.Max(b) + new Vector3(size.X + pad, size.Y + pad, size.X + pad);
+        float lowerPad=kind is 4 or 5?size.Y+pad:pad,upperPad=size.Y+pad;
+        if(kind==6)
+        {
+            double run=new Vector2(b.X-a.X,b.Z-a.Z).Length();
+            double grade=Math.Max(.5,Math.Abs((double)b.Y-a.Y)/Math.Max(run,.001));
+            double extension=(size.X+Far)*grade;
+            // Endpoint grades from supported route solvers are <=.5. Reserve
+            // their extrapolated floors plus the complete negative CSG band,
+            // even when this segment itself is locally level.
+            lowerPad=(float)(pad+SupportThickness+extension);
+            upperPad=Math.Max(upperPad,(float)(Far+extension));
+        }
+        var low = a.Min(b) - new Vector3(size.X + pad, lowerPad, size.X + pad);
+        var high = a.Max(b) + new Vector3(size.X + pad, upperPad, size.X + pad);
         foreach (float component in new[] { low.X, low.Y, low.Z, high.X, high.Y, high.Z }) if (Math.Abs((double)component) > 2147483646.0 * BinMetres) return false;
         first=IndexCell(low); last=IndexCell(high);
         long sx = (long)last.X - first.X + 1, sy = (long)last.Y - first.Y + 1, sz = (long)last.Z - first.Z + 1;

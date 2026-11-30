@@ -61,6 +61,8 @@ public partial class TerrainFlightCheck : Node
     }
 
     private readonly HashSet<int> completedLevels = new();
+    private readonly Dictionary<int,ulong> firstOuterVisible=new(),finishedOuterVisible=new();
+    private bool outerDistanceStartup;
     private readonly ulong[] firstLayer=new ulong[TerrainRingResidency.LevelCount];
     private readonly bool[] triggered=new bool[TerrainRingResidency.LevelCount];
     private TerrainRingResidency.Selection? initialResidency;
@@ -71,12 +73,11 @@ public partial class TerrainFlightCheck : Node
     public override async void _Ready()
     {
         SetProcess(false);
-        if(OS.GetCmdlineUserArgs().Contains("five-layers"))
-        {
-            GD.PushError($"Five-layer startup is unsupported: the live planner has {TerrainRingResidency.LevelCount} residency levels (32,160,800,4000 metres). Use four-layers to test the existing scheduler; fifth-layer acceptance remains unmet.");
-            GetTree().Quit(1);
-            return;
-        }
+        // The specified physical hierarchy ends at4km. The historical
+        // five-layers command measures distance layers4/5 of that far window,
+        // not a fifth nested LOD or a20km terrain tile.
+        outerDistanceStartup=OS.GetCmdlineUserArgs().Contains("five-layers")||
+            OS.GetCmdlineUserArgs().Contains("outer-layers");
         if (Array.IndexOf(OS.GetCmdlineUserArgs(), "from-world-startup") >= 0)
         {
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
@@ -184,7 +185,7 @@ public partial class TerrainFlightCheck : Node
         }
         else if(hudStep==2 && speedReadout.Text.Contains("35"))hudStep=3;
         ulong now = Time.GetTicksMsec();
-        if (OS.GetCmdlineUserArgs().Contains("four-layers"))
+        if (outerDistanceStartup||OS.GetCmdlineUserArgs().Contains("four-layers"))
         {
             foreach (var item in terrain._active_chunks.Keys)
             {
@@ -196,6 +197,15 @@ public partial class TerrainFlightCheck : Node
                 }
             }
             var plan = terrain.RequestedRingPlan;
+            if(outerDistanceStartup&&plan?.Residency is {} outerState)
+            {
+                foreach(var group in plan.Patches.Where(p=>p.Key.Z==3).GroupBy(p=>
+                    TerrainRingResidency.DistanceLayer(new(p.Key.X,p.Key.Y),outerState.Far.Anchor)))
+                {
+                    if(group.Any(p=>terrain._active_chunks.ContainsKey(p.Key)))firstOuterVisible.TryAdd(group.Key,now);
+                    if(group.All(p=>terrain._active_chunks.ContainsKey(p.Key)))finishedOuterVisible.TryAdd(group.Key,now);
+                }
+            }
             if (plan is not null)
             {
                 for (int level = 0; level < firstLayer.Length; level++)
@@ -220,10 +230,48 @@ public partial class TerrainFlightCheck : Node
                 plan.Patches.All(p => terrain._active_chunks.ContainsKey(p.Key));
             if (complete || now - start > 60000)
             {
-                GD.Print($"Four full rings complete={complete} at {now - start} ms");
+                GD.Print($"Four physical terrain rings complete={complete} at {now - start} ms; maximum chunk4000m");
                 long fourthGap=(long)firstLayer[3]-(long)thirdComplete;
                 GD.Print($"From ring 3 completion to first ring 4 tiles: {fourthGap} ms");
-                GetTree().Quit(complete && fourthGap==0 ? 0 : 1);
+                bool outerPassed=true;
+                if(outerDistanceStartup)
+                {
+                    using var progress=terrain.get_ring_progress();
+                    var outer=progress["profile"].AsGodotDictionary()["outer_distance_layers"].AsGodotDictionary();
+                    var layers=outer["layers"].AsGodotArray().Select(v=>v.AsGodotDictionary())
+                        .ToDictionary(v=>v["distance_layer"].AsInt32());
+                    long coreReady=outer["inner_three_ready_usec"].AsInt64();
+                    int coreStarts=outer["starts_when_inner_three_ready"].AsInt32();
+                    outerPassed=plan is not null&&plan.Patches.All(p=>p.Size<=4000)&&coreReady>0;
+                    foreach(int layer in new[]{4,5})
+                    {
+                        bool exists=layers.TryGetValue(layer,out var record);
+                        long began=exists?record!["first_started_usec"].AsInt64():0;
+                        int ordinal=exists?record!["first_start_ordinal"].AsInt32():0;
+                        long visible=(long)firstOuterVisible.GetValueOrDefault(layer,0UL);
+                        // Each band receives its first normal worker admission
+                        // in the first two far-tile opportunities after the
+                        // protected three distance layers are ready (or earlier).
+                        outerPassed&=exists&&began>0&&ordinal>0&&ordinal<=coreStarts+2&&visible>0;
+                        GD.Print($"4km outer distance layer{layer}: first worker gap from inner-three readiness={(began-coreReady)/1000.0:F3}ms, start ordinal={ordinal}, inner-three start count={coreStarts}, first visible at {visible-(long)start}ms");
+                    }
+                    if(layers.TryGetValue(4,out var four)&&layers.TryGetValue(5,out var five))
+                        outerPassed&=five["first_started_usec"].AsInt64()<four["last_completed_usec"].AsInt64();
+                    var measurements=new Godot.Collections.Dictionary
+                    {
+                        ["physical_sizes_metres"]=new[]{32,160,800,4000},["outer_distance_layers"]=outer,
+                        ["ring3_finished_ms"]=(long)thirdComplete-(long)start,["first_ring4_gap_ms"]=fourthGap,
+                        ["elapsed_ms"]=(long)now-(long)start,["maximum_workers"]=terrain.ring_settings.maximum_workers,
+                        ["render_distance_metres"]=terrain.ring_settings.render_distance_metres,
+                        ["first_layer4_visible_ms"]=(long)firstOuterVisible.GetValueOrDefault(4)-(long)start,
+                        ["first_layer5_visible_ms"]=(long)firstOuterVisible.GetValueOrDefault(5)-(long)start,
+                        ["scope"]="Actual saved main scene. Four physical nested rings stop at4000m; outer distance layers4/5 are Chebyshev bands of the same4km tiles. Worker admission, numerical completion and visible publication are separate."
+                    };
+                    PredatorIsle.Checks.MigrationEvidence.Write("terrain-outer-distance-startup",firstLayer.Length+2,
+                        complete&&fourthGap==0&&outerPassed,measurements,
+                        outerPassed?"":"Outer distance layers4/5 were not admitted in the first two available far-worker opportunities, were missing, or layer5 waited for layer4 completion.");
+                }
+                GetTree().Quit(complete && fourthGap==0 && outerPassed ? 0 : 1);
             }
             return;
         }

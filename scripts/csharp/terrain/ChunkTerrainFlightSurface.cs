@@ -97,7 +97,7 @@ public partial class ChunkTerrain
         var state=(center,ahead,ringStream.FlightProductRevision,ringSourceRevision,(object)committedRender,_teleport_pending,
             (object?)_cave_streamer?._surface_transaction,(object?)_cave_streamer?._detail_columns,_cave_streamer?.AwaitingLocalMap==true,terrain_collision_enabled);
         if(lastPreviewState==state&&!previewNeedsRetry){previewIdleSkips++;return;}
-        ulong phaseStarted=Time.GetTicksUsec();
+        var phaseStarted=BeginRingTiming();
         bool caveSeamChanged=lastPreviewState?.CaveCut!=state.Item7 ||
             state.Item7!=null && !ReferenceEquals(lastPreviewState?.Render,state.Item5);
         lastPreviewState=state;previewNeedsRetry=false;
@@ -164,12 +164,14 @@ public partial class ChunkTerrain
         phaseStarted=RecordRingTiming("preview_middle",phaseStarted);
         foreach(var pair in flightNodes)
         {
+            var tileStage=BeginRingTiming();
             var cell=pair.Key;
             var tile=pair.Value;
             var node=tile.Node;
             var data=tile.Source;
             TerrainCollision.SetFlightGround(node,data.PreparedGroundShape,
                 terrain_collision_enabled&&!CommittedPhysicalGround(cell)&&!flightPhysics.Contains(cell));
+            tileStage=RecordRingTiming("preview_ground_toggle",tileStage);
             bool rebuild=node.Mesh is null;
             for(int side=0;side<4;side++)
             {
@@ -180,6 +182,7 @@ public partial class ChunkTerrain
                 if(!ReferenceEquals(tile.Neighbors[side],ground))rebuild=true;
                 tile.Neighbors[side]=ground;
             }
+            tileStage=RecordRingTiming("preview_neighbor_search",tileStage);
             if(!rebuild)continue;
             var arrays=data.Arrays.Duplicate();
             var fittedVertices=data.Products is {} products?(Vector3[])products.Vertices.Clone():arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
@@ -187,6 +190,7 @@ public partial class ChunkTerrain
             for(int side=0;side<4;side++)
                 if(tile.Neighbors[side] is {} ground)MatchFlightEdges(fittedVertices,fittedNormals,data,ground,side);
             arrays[(int)Mesh.ArrayType.Vertex]=fittedVertices;arrays[(int)Mesh.ArrayType.Normal]=fittedNormals;
+            tileStage=RecordRingTiming("preview_edge_fit",tileStage);
             if(node.Mesh is null)
             {
                 node.Mesh=UploadRing(data,arrays,groundOnly:true);
@@ -201,6 +205,7 @@ public partial class ChunkTerrain
                 node.Mesh=mesh;
             }
             tile.DrawVertices=fittedVertices;
+            RecordRingTiming("preview_mesh_upload",tileStage);
             changed=true;
 
         }
@@ -282,6 +287,7 @@ public partial class ChunkTerrain
         {
             ["committed_level"]=source?.Patch.Key.Z??-1,["committed_physical"]=CommittedPhysicalGround(cell),
             ["fine_preview"]=preview is not null,["fine_ready"]=ringStream?.ReadyFine(cell) is not null,
+            ["fine_work"]=ringStream?.FineWorkState(cell)??new Godot.Collections.Dictionary(),
             ["preview_layer"]=body?.CollisionLayer??0,["cave_owns"]=CaveOwnsTerrainCell(cell),
             ["ready_physical_support"]=flightPhysics?.Contains(cell)==true,
             ["cave_deferred"]=CaveStreams().Any(stream=>stream.DeferFinePreview(new Vector3I(cell.X,cell.Y,0)))
@@ -297,6 +303,7 @@ public partial class ChunkTerrain
 
     private bool UpdateMiddleSurface(Vector2I center,bool allowAdditions)
     {
+        var middleStage=BeginRingTiming();
         var near=(Vector2I)(((Vector2)center)/5).Floor();
         var middle=(Vector2I)(((Vector2)center)/25).Floor();
         var state=(near,middle,ringSourceRevision,(object)committedRender,_teleport_pending,(object?)_cave_streamer?._surface_transaction);
@@ -342,6 +349,7 @@ public partial class ChunkTerrain
             }
         }
         middleState=state;
+        middleStage=RecordRingTiming("middle_preview_interest_upload",middleStage);
         if(!changed)return false;
         // The blank mask is already resident. An ordinary cut update with
         // no temporary middle tiles has no mask or middle seams to rebuild.
@@ -367,6 +375,7 @@ public partial class ChunkTerrain
                 middleCoverage[MiddleIndex(x,z)]=new Color(x,z,key.Z,1);
             }
         }
+        middleStage=RecordRingTiming("middle_preview_ownership",middleStage);
         foreach(var (key,node) in middleNodes)
         {
             int span=key.Z==1?5:25;
@@ -382,6 +391,7 @@ public partial class ChunkTerrain
         }
         foreach(var key in VisibleMiddle.OrderByDescending(k=>k.Z))
             FitMiddleEdges(key);
+        middleStage=RecordRingTiming("middle_preview_edge_fit",middleStage);
         // Image is RGBA float; the managed array retains the same four lanes.
         var pixels=System.Runtime.InteropServices.MemoryMarshal.AsBytes(middleCoverage.AsSpan());
         var uploaded=System.Runtime.InteropServices.MemoryMarshal.AsBytes(uploadedMiddleCoverage.AsSpan());
@@ -391,6 +401,7 @@ public partial class ChunkTerrain
             middleTexture!.Update(middleMask);
             pixels.CopyTo(uploaded);
         }
+        RecordRingTiming("middle_preview_texture",middleStage);
         return true;
     }
     private readonly Dictionary<Vector3I,TerrainRingMeshGeometry.Data> middleDraw=new();

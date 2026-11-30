@@ -14,10 +14,27 @@ public static class TerrainRingTransitions
     {
         internal Dictionary<string,(TerrainRingMeshGeometry.Data Data,int Count,double Adjustment)> Entries=new();
         internal Dictionary<string,(TerrainRingMeshGeometry.Data Data,int Count,double Adjustment)> Boundaries=new();
+        private Dictionary<BoundaryKey,BoundaryOwner> boundaryOwners=new();
+        private int boundaryCapacity;
+        internal int BoundaryScratchCapacity=>boundaryCapacity;
+        internal long BoundaryScratchBytes=>(long)boundaryCapacity*
+            (System.Runtime.CompilerServices.Unsafe.SizeOf<BoundaryKey>()+System.Runtime.CompilerServices.Unsafe.SizeOf<BoundaryOwner>()+12);
+        internal int BoundaryScratchCount=>boundaryOwners.Count;
+        internal Dictionary<BoundaryKey,BoundaryOwner> BoundaryScratch(int required)
+        {
+            // This cache is owned by one publication worker. Keep only a
+            // bounded scratch allocation for its current cut; no product,
+            // native resource or owner survives in this map between calls.
+            if(BoundaryScratchCapacity>Math.Max(256,(long)required*2))
+                boundaryOwners=new Dictionary<BoundaryKey,BoundaryOwner>(required);
+            boundaryCapacity=boundaryOwners.EnsureCapacity(required);
+            boundaryOwners.Clear();
+            return boundaryOwners;
+        }
         public long Hits{get;internal set;}
         public long Misses{get;internal set;}
         public long BoundaryHits{get;internal set;}
-        public void Clear(){Entries.Clear();Boundaries.Clear();}
+        public void Clear(){Entries.Clear();Boundaries.Clear();boundaryOwners=new();boundaryCapacity=0;}
     }
     private sealed class Working
     {
@@ -126,12 +143,17 @@ public static class TerrainRingTransitions
         }
         if(cache is not null)cache.Entries=next;return new Result(plan.Patches.Select(p=>final[p.Key]).ToArray(),stitched,maxAdjustment);
     }
-    private readonly record struct BoundaryKey(int Level,double X,double Z);
-    private readonly record struct BoundaryOwner(Vector3I Patch,int Index);
+    internal readonly record struct BoundaryKey(int Level,double X,double Z);
+    internal readonly record struct BoundaryOwner(Vector3I Patch,int Index);
     private static void NormalizeBoundaries(TerrainRingLayout.Plan plan,Dictionary<Vector3I,TerrainRingMeshGeometry.Data> originals,
         Func<bool>? cancelled,Cache? cache,out int count,out double adjustment)
     {
-        var owners=new Dictionary<BoundaryKey,BoundaryOwner>();
+        int maximumOwners=0;
+        foreach(var patch in plan.Patches)
+            maximumOwners=checked(maximumOwners+4*originals[patch.Key].Topology.Axis.Length-4);
+        var owners=cache?.BoundaryScratch(maximumOwners)??new Dictionary<BoundaryKey,BoundaryOwner>(maximumOwners);
+        try
+        {
         var views=new Dictionary<Vector3I,Working>();
         // Sorted ownership makes the choice independent of worker completion and
         // input enumeration. A shared vertex always takes one original product.
@@ -174,6 +196,8 @@ public static class TerrainRingTransitions
             originals[patch.Key]=normalized;next[key]=(normalized,updates.Count,maximum);count+=updates.Count;adjustment=Math.Max(adjustment,maximum);
         }
         if(cache is not null)cache.Boundaries=next;
+        }
+        finally{owners.Clear();}
     }
     private static BoundaryKey WorldKey(TerrainRingMeshGeometry.Data data,int index)
     {

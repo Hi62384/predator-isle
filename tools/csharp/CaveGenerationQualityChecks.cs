@@ -18,6 +18,7 @@ internal static class CaveGenerationQualityChecks
     internal static void Run(Action<bool, string> require, bool extended)
     {
         CaveErosionPlanChecks.Run(require);
+        CaveSupportClearanceChecks.Run(require);
         int requested=extended?128:32, admitted=0,rejected=0,mouthsTotal=0,noMouths=0,routes=0,mandatory=0;
         int probes=0,air=0,geologicalAir=0,collisionRays=0;
         int bedAir=0,bedVertices=0,bedRays=0;var bedCases=new A();

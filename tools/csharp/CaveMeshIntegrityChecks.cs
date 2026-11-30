@@ -48,8 +48,11 @@ internal static class CaveMeshIntegrityChecks
     internal static void Run(Action<bool,string> require)
     {
         CheckEndpointWeld(require);
+        CaveSupportClearanceChecks.Run(require);
         var support=CaveTraversalMeshChecks.CheckFiniteSupportRegression(require);
         var generatedSupport=CaveProtectedFloorChecks.Run(require);
+        var supportCrossing=CaveSupportCrossingChecks.Run(require);
+        var supportDepth=CaveSupportDepthChecks.Run(require);
         using var field=Fixture();var key=new Vector3I(-167,-9,140);
         using var mesher=new CaveMesher{SmoothSurface=true,capture_boundary_values=true};
         using var neighbour=new CaveMesher{SmoothSurface=true,capture_boundary_values=true};
@@ -90,6 +93,8 @@ internal static class CaveMeshIntegrityChecks
         stats["geological_refinement_evaluations"]=mesher.GeologicalRefinementEvaluations;
         stats["finite_support_collision_regression"]=support;
         stats["generated_support_collision_regression"]=generatedSupport;
+        stats["support_air_owner_collision_regression"]=supportCrossing;
+        stats["support_depth_collision_regression"]=supportDepth;
         Measurements=stats;
         GD.Print("Geological mesh integrity: "+Json.Stringify(stats));
     }

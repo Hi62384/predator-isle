@@ -23,7 +23,7 @@ public partial class CaveMeshEvidenceExport : Node
     private readonly A cases = new(), failures = new();
     private string output = "user://cave-mesh-evidence", revision = "unspecified";
     private int start, count = 1, maximumCells = 27;
-    private bool world, interior, fixedEye, ordinaryEye, floorEye, searchAir, surveySchedule, allCells, projectionOnly;
+    private bool world, interior, fixedEye, ordinaryEye, floorEye, searchAir, surveySchedule, allCells, projectionOnly, formationAudit;
     private long? explicitSeed;
     private Vector2I? explicitRegion;
     private Vector3? explicitAnchor;
@@ -46,6 +46,7 @@ public partial class CaveMeshEvidenceExport : Node
                 else if (arg == "survey-schedule") surveySchedule = true;
                 else if (arg == "all-cells") allCells = true;
                 else if (arg == "projection-only") projectionOnly = true;
+                else if (arg == "formation-audit") formationAudit = true;
                 else if (arg.StartsWith("output=")) output = arg[7..];
                 else if (arg.StartsWith("revision=")) revision = arg[9..];
                 else if (arg.StartsWith("start=")) start = Math.Clamp(int.Parse(arg[6..]), 0, 100000);
@@ -131,6 +132,7 @@ public partial class CaveMeshEvidenceExport : Node
         network.configure(surface, water, seed, -1000);
         var clock = Stopwatch.StartNew(); var region = network.region(cell);
         record["generation_ms"] = clock.Elapsed.TotalMilliseconds;
+        record["generation_profile"] = network.LastGenerationProfile.Duplicate();
         if (!Admitted(region, record)) return;
         using var field = new CaveField { maximum_depth = -1000, minimum_roof = network.minimum_roof };
         if (!field.compile(new A { region }, surface)) throw new InvalidOperationException("Generated region did not compile");
@@ -146,6 +148,7 @@ public partial class CaveMeshEvidenceExport : Node
         if (!work.configure(terrain, caves, seed, 0)) throw new InvalidOperationException("Production configuration rejected");
         var clock = Stopwatch.StartNew(); var region = work.network.region(cell);
         record["generation_ms"] = clock.Elapsed.TotalMilliseconds;
+        record["generation_profile"] = work.network.LastGenerationProfile.Duplicate();
         if (!Admitted(region, record)) return;
         var bundle = new D { ["cell"] = cell, ["regions"] = new A { region }, ["connections"] = new A(), ["local_only"] = true };
         if (!work.use_bundle(bundle) || work.field is not CaveField field) throw new InvalidOperationException("Production field rejected");
@@ -168,6 +171,12 @@ public partial class CaveMeshEvidenceExport : Node
         var volumes = region.TryGetValue("geological_volumes", out var raw) ? raw.AsGodotArray() : new A();
         record["geological_volumes"] = volumes.Count;
         record["geological_remnants"] = region.TryGetValue("geological_remnants", out var remnantRaw) ? remnantRaw.AsGodotArray().Count : 0;
+        if (formationAudit)
+        {
+            record["formation_audit"] = CaveFormationAudit.Measure(field, region, seed);
+            GD.Print("CAVE_FORMATION_AUDIT " + record["id"]);
+            return;
+        }
         Vector3 anchor;
         if (explicitAnchor.HasValue) anchor = explicitAnchor.Value;
         else if (volumes.Count > 0)

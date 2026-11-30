@@ -83,6 +83,39 @@ internal static class CaveGeologicalFieldChecks
         require(!supported.append_feature(Vector3.Zero,Vector3.Zero,Vector2.One,255),"Unknown CSG primitive kind accepted");
         CheckFilletInvariance(require);
         CheckImpermeableBed(require);
+        CheckMixedSignProofs(require);
+    }
+
+    private static void CheckMixedSignProofs(Action<bool,string> require)
+    {
+        int sampled=0,certified=0,air=0,solid=0;
+        foreach(float elevation in new[]{-985f,-100f,95f})
+        for(int style=0;style<16;style++)
+        {
+            var origin=new Vector3(0,elevation,0);
+            using var field=new PortalCaveField{maximum_depth=-1000,minimum_roof=10,opening_rock_cover=6,
+                height=Callable.From<double,double,double>((x,z)=>120),
+                top_height=Callable.From<double,double,double>((x,z)=>120),
+                include_surface_air=style%2==1,RoundEntrance=true};
+            field.GeologicalSeed=CaveGeologicalSurface.FoldSeed(104746+style*997);
+            require(field.append_feature(origin+new Vector3(-24,-5,-20),origin+new Vector3(24,8,20),new Vector2(30,24),4,8),"Mixed sign void rejected");
+            require(field.SetGeologicalSection(0,new CaveErosionPlan.CrossSection(new Vector3(.1f,1,.2f).Normalized(),
+                new Vector3(1,.2f,-.1f).Normalized(),new Vector4(.8f,.55f,.6f,1.1f),new Vector2(.48f,1))),"Mixed sign material faces rejected");
+            require(field.append_feature(origin+new Vector3(-4,-20,2),origin+new Vector3(5,24,-3),new Vector2(5,7),5,8),"Mixed sign remnant rejected");
+            require(field.append_feature(origin+new Vector3(-27,-12,5),origin+new Vector3(28,-7,5),new Vector2(4,8),6,0),"Mixed sign support rejected");
+            require(field.append_feature(origin+Vector3.Down*10,origin+Vector3.Down*10,new Vector2(22,20),2,style),"Mixed sign chamber rejected");
+            require(field.append_feature(origin+new Vector3(-30,-12,-15),origin+new Vector3(30,-9,15),new Vector2(8,14),1,style),"Mixed sign opening rejected");
+            if(style==5)field.floor_relief["fixture"]=1d;
+            for(int z=-40;z<=40;z+=5)for(int y=-40;y<=40;y+=5)for(int x=-40;x<=40;x+=5)
+            {
+                var point=origin+new Vector3(x,y,z);double actual=field.sample(point);sampled++;
+                bool? sign=CaveFieldEvaluation.CertifySign(field,point,120,field.include_surface_air?120:null);
+                require(!sign.HasValue||sign.Value==(actual<0),$"Mixed geometric sign proof changed topology at {point}, style {style}, scalar {actual}");
+                if(!sign.HasValue)continue;certified++;if(sign.Value)air++;else solid++;
+            }
+        }
+        require(certified>sampled/8&&air>100&&solid>100,"Mixed CSG proof cannot save useful GPU/CPU field work");
+        GD.Print($"Mixed geological sign proofs: {certified}/{sampled} certified, {air} air and {solid} rock; every proof matched the canonical field");
     }
 
     private static void CheckImpermeableBed(Action<bool,string> require)

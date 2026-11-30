@@ -1,0 +1,108 @@
+[
+  {
+    "label": "flight-pre-priority-allocation",
+    "exit_code": 1,
+    "utc_start": "2026-11-30T06:40:54.945612+00:00",
+    "elapsed_seconds": 41.282182431001274,
+    "host_before": {
+      "loadavg": "7.01 7.41 7.39 3/495 5",
+      "meminfo": {
+        "MemTotal": "10206468 kB",
+        "MemAvailable": "5209000 kB",
+        "SwapTotal": "0 kB",
+        "SwapFree": "0 kB"
+      }
+    },
+    "host_after": {
+      "loadavg": "8.51 7.74 7.50 9/436 33",
+      "meminfo": {
+        "MemTotal": "10206468 kB",
+        "MemAvailable": "5374804 kB",
+        "SwapTotal": "0 kB",
+        "SwapFree": "0 kB"
+      }
+    },
+    "variant_manifest": {
+      "variant": "pre-priority-allocation",
+      "changed_source_files": [
+        "scripts/csharp/biomes/RockyCoastSampler.cs",
+        "scripts/csharp/terrain/TerrainHeightField.cs",
+        "scripts/csharp/terrain/TerrainRingStream.cs",
+        "scripts/csharp/terrain/TerrainRingTransitions.cs",
+        "tools/csharp/CollisionPreparationCheck.cs",
+        "tools/csharp/TerrainCollisionStreamCheck.cs",
+        "tools/csharp/TerrainFlightObserver.cs",
+        "tools/csharp/TerrainGcEvents.cs"
+      ],
+      "added_source_files": [
+        "tools/csharp/TerrainCoastTransientChecks.cs",
+        "tools/csharp/TerrainTransitionAllocationChecks.cs"
+      ],
+      "dll_sha256": "43d6945ad0bf4f3c0cbc33ec30b406b56c607baf560b00792b7f8a519b5f1811",
+      "scope": "Identical frozen earlier cave geometry, settings and engine. No optional GC runtime listener. The post variant adds bounded transition scratch reuse, current-footprint-first fine collision priority, exact unpublished coast stack channels, and informational-only default for optional GC events (disabled in these flights)."
+    },
+    "log": "/workspace/scratch/4ce0f93711fe/flight-pre-priority-allocation.log",
+    "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+    "archived_report": {
+      "path": "data/cave_terrain_flight-pre-priority-allocation.json.gz",
+      "compression": "gzip (mtime=0, no filename)",
+      "compressed_sha256": "edbc180fe04f85105c9590720bebc9e97ddbf12decda142b55a4ef9b5e389d4c",
+      "uncompressed_sha256": "bb650f47d80864c5b4b3f0bc073b0e93f2fa96458f280061025d1609f1259556",
+      "compressed_bytes": 112955,
+      "uncompressed_bytes": 1159273
+    }
+  },
+  {
+    "label": "flight-post-priority-allocation",
+    "exit_code": 1,
+    "utc_start": "2026-11-30T06:41:36.873860+00:00",
+    "elapsed_seconds": 39.45797541599859,
+    "host_before": {
+      "loadavg": "8.51 7.74 7.50 11/436 33",
+      "meminfo": {
+        "MemTotal": "10206468 kB",
+        "MemAvailable": "5295592 kB",
+        "SwapTotal": "0 kB",
+        "SwapFree": "0 kB"
+      }
+    },
+    "host_after": {
+      "loadavg": "8.61 7.87 7.55 7/438 61",
+      "meminfo": {
+        "MemTotal": "10206468 kB",
+        "MemAvailable": "5372552 kB",
+        "SwapTotal": "0 kB",
+        "SwapFree": "0 kB"
+      }
+    },
+    "variant_manifest": {
+      "variant": "post-priority-allocation",
+      "changed_source_files": [
+        "scripts/csharp/biomes/RockyCoastSampler.cs",
+        "scripts/csharp/terrain/TerrainHeightField.cs",
+        "scripts/csharp/terrain/TerrainRingStream.cs",
+        "scripts/csharp/terrain/TerrainRingTransitions.cs",
+        "tools/csharp/CollisionPreparationCheck.cs",
+        "tools/csharp/TerrainCollisionStreamCheck.cs",
+        "tools/csharp/TerrainFlightObserver.cs",
+        "tools/csharp/TerrainGcEvents.cs"
+      ],
+      "added_source_files": [
+        "tools/csharp/TerrainCoastTransientChecks.cs",
+        "tools/csharp/TerrainTransitionAllocationChecks.cs"
+      ],
+      "dll_sha256": "1391ad740abd4ec3af2e86fd14389d674d5647611618a5dd16384f6f5930cfd2",
+      "scope": "Identical frozen earlier cave geometry, settings and engine. No optional GC runtime listener. The post variant adds bounded transition scratch reuse, current-footprint-first fine collision priority, exact unpublished coast stack channels, and informational-only default for optional GC events (disabled in these flights)."
+    },
+    "log": "/workspace/scratch/4ce0f93711fe/flight-post-priority-allocation.log",
+    "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+    "archived_report": {
+      "path": "data/cave_terrain_flight-post-priority-allocation.json.gz",
+      "compression": "gzip (mtime=0, no filename)",
+      "compressed_sha256": "762c100ec4fc83bc802bda3409841668c535646b6f1372684747f54773809252",
+      "uncompressed_sha256": "52f501c72ef7d828630f291731b85017b4104cfad9ad8902740d25c9d5f67c43",
+      "compressed_bytes": 110691,
+      "uncompressed_bytes": 1148689
+    }
+  }
+]

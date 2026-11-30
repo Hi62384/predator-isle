@@ -219,6 +219,8 @@ internal static class CaveFieldCompiler
             if (f.BiomeFields.Count > 0) for (int i = 1; i < points.Length; i++) length += points[i - 1].DistanceTo(points[i]);
             for (int i = 0; i < points.Length - 1; i++)
             {
+                bool naturalEntry=protectedPath&&Flag(edge,"entrance")&&edge.ContainsKey("natural_entry_station")&&
+                    i>=Int(edge,"natural_entry_station");
                 var section = size;
                 if(procedural && !Flag(edge,"entrance"))
                 {
@@ -244,10 +246,10 @@ internal static class CaveFieldCompiler
                     float swell=Mathf.SmoothStep(.23f,.95f,(float)Math.Sin(distance/(17+phase*2)+phase));
                     if(swell>.03f && !AddGallery(f,edge,points[i],points[i+1],size,swell,phase,Int(edge,"cross_section_style"),station,length))return Failed();
                 }
-                if (!f.append_feature(points[i], points[i + 1], section, Flag(edge, "entrance") ? 1 : protectedPath ? 6 : 0, protectedPath ? 0 : Int(edge, "cross_section_style"))) return Failed();
+                if (!f.append_feature(points[i], points[i + 1], section, Flag(edge, "entrance")&&!naturalEntry ? 1 : protectedPath ? 6 : 0, protectedPath ? 0 : Int(edge, "cross_section_style"))) return Failed();
                 int feature = f.Begins.Count - 1;
                 int sideFeature = -1;
-                if(protectedPath && Flag(edge,"entrance"))
+                if(protectedPath && Flag(edge,"entrance")&&!naturalEntry)
                 {
                     if(!f.append_feature(points[i],points[i+1],size,6,0))return Failed();
                     sideFeature=f.Begins.Count-1;

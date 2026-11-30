@@ -1,6 +1,6 @@
 {
-  "schema": 2,
-  "utc": "2026-11-30T05:57:38.698243+00:00",
+  "schema": 3,
+  "utc": "2026-11-30T07:38:13.654225+00:00",
   "baseline_commit": "4ef20db9581a622cb3b62d5e7ad74ba0f319fdc1",
   "engine": "Godot 4.6.1 stable mono, Linux headless, Jolt Physics unless noted",
   "scope": "Focused terrain collision preparation, stream cache invalidation, settings-snapshot reuse and bounded worker behavior. These measurements do not establish rendered-game FPS or the overall cave overhaul acceptance.",
@@ -2838,6 +2838,856 @@
         "structure geometry": 2011200,
         "surface samples": 1363397360
       }
+    },
+    {
+      "label": "flight-exact-cut-direct-faces",
+      "report": "data/cave_terrain_flight-exact-cut-direct-faces.json",
+      "passed": false,
+      "seed": 73921,
+      "initial_position": "(6.834559, 113.1399, 69.68923)",
+      "headless": true,
+      "cave_geometry_scope": "Earlier integrated immutable cave snapshot for terrain-only comparison; current final geology and baked entrances need separate verification.",
+      "physical_samples": 1359,
+      "physical_misses": 289,
+      "visual_misses_at_physics_audit": 0,
+      "moving_wall": {
+        "samples": 1216,
+        "mean_ms": 22.226717430921052,
+        "p95_ms": 36.499062,
+        "p99_ms": 368.403517,
+        "maximum_ms": 2359.284849,
+        "over_16_667_ms": 180
+      },
+      "stationary_during_loading_wall": {
+        "samples": 271,
+        "mean_ms": 11.074203243542435,
+        "p95_ms": 36.954795,
+        "p99_ms": 76.638966,
+        "maximum_ms": 193.195962,
+        "over_16_667_ms": 29
+      },
+      "peak_sampled_rss_bytes": 810057728,
+      "maximum_recorded_gc_pause_ms": 1489.672,
+      "last_sample_jobs_completed": 544,
+      "last_sample_managed_worker_allocated_bytes": 1287934544,
+      "last_sample_worker_stage_allocated_bytes": {
+        "collision": 181459648,
+        "coverage remask": 186748464,
+        "feature geometry": 1843088,
+        "feature ownership": 454376,
+        "filtered normals": 119202080,
+        "native collision preparation": 401040,
+        "physics faces": 21976736,
+        "structure geometry": 903176,
+        "surface samples": 774945936
+      }
+    },
+    {
+      "label": "flight-gc-old-cut-copy",
+      "report": "data/cave_terrain_flight-gc-old-cut-copy.json.gz",
+      "passed": false,
+      "seed": 73921,
+      "initial_position": "(6.834559, 113.1399, 69.68923)",
+      "headless": true,
+      "cave_geometry_scope": "Earlier integrated immutable cave snapshot for terrain-only comparison; current final geology and baked entrances need separate verification.",
+      "physical_samples": 2448,
+      "physical_misses": 26,
+      "visual_misses_at_physics_audit": 0,
+      "moving_wall": {
+        "samples": 3279,
+        "mean_ms": 8.239174238792314,
+        "p95_ms": 20.382404,
+        "p99_ms": 36.180167,
+        "maximum_ms": 96.296048,
+        "over_16_667_ms": 236
+      },
+      "stationary_during_loading_wall": {
+        "samples": 396,
+        "mean_ms": 7.585160651515151,
+        "p95_ms": 19.552769,
+        "p99_ms": 28.977746,
+        "maximum_ms": 60.170066,
+        "over_16_667_ms": 28
+      },
+      "peak_sampled_rss_bytes": 933068800,
+      "maximum_recorded_gc_pause_ms": 53.929,
+      "last_sample_jobs_completed": 1258,
+      "last_sample_managed_worker_allocated_bytes": 2841497616,
+      "last_sample_worker_stage_allocated_bytes": {
+        "collision": 271231480,
+        "coverage remask": 649064576,
+        "feature geometry": 3632816,
+        "feature ownership": 880184,
+        "filtered normals": 217636264,
+        "native collision preparation": 881552,
+        "physics faces": 331929440,
+        "structure geometry": 1751544,
+        "surface samples": 1364478336
+      },
+      "diagnostic_only": "Optional verbose runtime allocation listener enabled in BOTH crossed variants; event delivery itself allocated substantially. These are causal diagnostics, not final uninstrumented pacing.",
+      "runtime_event_decode_errors": 0,
+      "allocation_tick_largest_types": [
+        {
+          "bytes": 1245653208,
+          "samples": 11691,
+          "type": "System.Double[]"
+        },
+        {
+          "bytes": 918673280,
+          "samples": 4109,
+          "type": "Godot.Vector3[]"
+        },
+        {
+          "bytes": 676228352,
+          "samples": 1628,
+          "type": "Entry[PredatorIsle.Terrain.TerrainRingTransitions+BoundaryKey,PredatorIsle.Terrain.TerrainRingTransitions+BoundaryOwner][]"
+        },
+        {
+          "bytes": 649747264,
+          "samples": 6096,
+          "type": "MoreEventInfo"
+        },
+        {
+          "bytes": 440178032,
+          "samples": 4130,
+          "type": "System.Diagnostics.Tracing.EventWrittenEventArgs"
+        },
+        {
+          "bytes": 398445800,
+          "samples": 2746,
+          "type": "System.Int32[]"
+        },
+        {
+          "bytes": 338732480,
+          "samples": 3178,
+          "type": "System.IntPtr"
+        },
+        {
+          "bytes": 253135272,
+          "samples": 2376,
+          "type": "Node[System.WeakReference`1[System.IDisposable],System.Byte]"
+        }
+      ],
+      "report_uncompressed_sha256": "e79a415ae7a01332c1756e9da93195006a3fa8ca47f8207937e25df39d53830a"
+    },
+    {
+      "label": "flight-gc-new-cut-direct",
+      "report": "data/cave_terrain_flight-gc-new-cut-direct.json.gz",
+      "passed": false,
+      "seed": 73921,
+      "initial_position": "(6.834559, 113.1399, 69.68923)",
+      "headless": true,
+      "cave_geometry_scope": "Earlier integrated immutable cave snapshot for terrain-only comparison; current final geology and baked entrances need separate verification.",
+      "physical_samples": 2439,
+      "physical_misses": 29,
+      "visual_misses_at_physics_audit": 0,
+      "moving_wall": {
+        "samples": 3371,
+        "mean_ms": 8.018764489469,
+        "p95_ms": 19.331061,
+        "p99_ms": 33.372345,
+        "maximum_ms": 101.360916,
+        "over_16_667_ms": 230
+      },
+      "stationary_during_loading_wall": {
+        "samples": 383,
+        "mean_ms": 7.825277389033943,
+        "p95_ms": 18.526048,
+        "p99_ms": 35.626213,
+        "maximum_ms": 68.88574,
+        "over_16_667_ms": 31
+      },
+      "peak_sampled_rss_bytes": 924135424,
+      "maximum_recorded_gc_pause_ms": 68.724,
+      "last_sample_jobs_completed": 1226,
+      "last_sample_managed_worker_allocated_bytes": 2511292360,
+      "last_sample_worker_stage_allocated_bytes": {
+        "collision": 269051816,
+        "coverage remask": 620873096,
+        "feature geometry": 3545800,
+        "feature ownership": 862616,
+        "filtered normals": 214424056,
+        "native collision preparation": 834840,
+        "physics faces": 45010064,
+        "structure geometry": 1804616,
+        "surface samples": 1354874032
+      },
+      "diagnostic_only": "Optional verbose runtime allocation listener enabled in BOTH crossed variants; event delivery itself allocated substantially. These are causal diagnostics, not final uninstrumented pacing.",
+      "runtime_event_decode_errors": 0,
+      "allocation_tick_largest_types": [
+        {
+          "bytes": 1253768608,
+          "samples": 11765,
+          "type": "System.Double[]"
+        },
+        {
+          "bytes": 682755464,
+          "samples": 1645,
+          "type": "Entry[PredatorIsle.Terrain.TerrainRingTransitions+BoundaryKey,PredatorIsle.Terrain.TerrainRingTransitions+BoundaryOwner][]"
+        },
+        {
+          "bytes": 662988944,
+          "samples": 6219,
+          "type": "MoreEventInfo"
+        },
+        {
+          "bytes": 593248832,
+          "samples": 3132,
+          "type": "Godot.Vector3[]"
+        },
+        {
+          "bytes": 450995960,
+          "samples": 4231,
+          "type": "System.Diagnostics.Tracing.EventWrittenEventArgs"
+        },
+        {
+          "bytes": 388993680,
+          "samples": 2705,
+          "type": "System.Int32[]"
+        },
+        {
+          "bytes": 338160208,
+          "samples": 3172,
+          "type": "System.IntPtr"
+        },
+        {
+          "bytes": 251948472,
+          "samples": 2363,
+          "type": "Node[System.WeakReference`1[System.IDisposable],System.Byte]"
+        }
+      ],
+      "report_uncompressed_sha256": "1436d344b71dd885da8d3d15f003a745141f3061fcec10a402588205289aafe3"
+    },
+    {
+      "label": "flight-pre-priority-allocation",
+      "report": "data/cave_terrain_flight-pre-priority-allocation.json.gz",
+      "passed": false,
+      "seed": 73921,
+      "initial_position": "(6.834559, 113.1399, 69.68923)",
+      "headless": true,
+      "cave_geometry_scope": "Earlier integrated immutable cave snapshot for terrain streaming diagnosis; final current geology and baked entrances require separate checks.",
+      "physical_samples": 2439,
+      "physical_misses": 7,
+      "visual_misses_at_physics_audit": 0,
+      "moving_wall": {
+        "samples": 3419,
+        "mean_ms": 7.89981765720971,
+        "p95_ms": 17.887417,
+        "p99_ms": 33.019299,
+        "maximum_ms": 162.806764,
+        "over_16_667_ms": 194
+      },
+      "stationary_during_loading_wall": {
+        "samples": 383,
+        "mean_ms": 7.849562498694517,
+        "p95_ms": 22.432967,
+        "p99_ms": 31.454963,
+        "maximum_ms": 59.907262,
+        "over_16_667_ms": 32
+      },
+      "peak_sampled_rss_bytes": 917938176,
+      "maximum_recorded_gc_pause_ms": 47.606,
+      "last_sample_jobs_completed": 1265,
+      "last_sample_managed_worker_allocated_bytes": 2563684072,
+      "moving_interest_samples": null,
+      "active_flight_interest_samples": null,
+      "diagnostic_only": "Uninstrumented paired allocation comparison. Both variants failed strict physical coverage. No final performance success claim.",
+      "report_uncompressed_sha256": "bb650f47d80864c5b4b3f0bc073b0e93f2fa96458f280061025d1609f1259556"
+    },
+    {
+      "label": "flight-post-priority-allocation",
+      "report": "data/cave_terrain_flight-post-priority-allocation.json.gz",
+      "passed": false,
+      "seed": 73921,
+      "initial_position": "(6.834559, 113.1399, 69.68923)",
+      "headless": true,
+      "cave_geometry_scope": "Earlier integrated immutable cave snapshot for terrain streaming diagnosis; final current geology and baked entrances require separate checks.",
+      "physical_samples": 2385,
+      "physical_misses": 39,
+      "visual_misses_at_physics_audit": 0,
+      "moving_wall": {
+        "samples": 2849,
+        "mean_ms": 9.479708326781326,
+        "p95_ms": 26.96243,
+        "p99_ms": 51.355298,
+        "maximum_ms": 128.23421,
+        "over_16_667_ms": 346
+      },
+      "stationary_during_loading_wall": {
+        "samples": 402,
+        "mean_ms": 7.484258206467662,
+        "p95_ms": 17.718486,
+        "p99_ms": 34.06049,
+        "maximum_ms": 51.133782,
+        "over_16_667_ms": 23
+      },
+      "peak_sampled_rss_bytes": 930988032,
+      "maximum_recorded_gc_pause_ms": 78.157,
+      "last_sample_jobs_completed": 1202,
+      "last_sample_managed_worker_allocated_bytes": 2093937936,
+      "moving_interest_samples": null,
+      "active_flight_interest_samples": null,
+      "diagnostic_only": "Uninstrumented paired allocation comparison. Both variants failed strict physical coverage. No final performance success claim.",
+      "report_uncompressed_sha256": "52f501c72ef7d828630f291731b85017b4104cfad9ad8902740d25c9d5f67c43"
+    },
+    {
+      "label": "flight-live-interest-integration-untimed",
+      "report": "data/cave_terrain_flight-live-interest-integration-untimed.json",
+      "passed": false,
+      "seed": 73921,
+      "initial_position": "(6.834559, 113.1399, 69.68923)",
+      "headless": true,
+      "cave_geometry_scope": "Earlier integrated immutable cave snapshot for terrain streaming diagnosis; final current geology and baked entrances require separate checks.",
+      "physical_samples": 900,
+      "physical_misses": 63,
+      "visual_misses_at_physics_audit": 0,
+      "moving_wall": {
+        "samples": 947,
+        "mean_ms": 12.697649689545935,
+        "p95_ms": 40.659586,
+        "p99_ms": 87.098964,
+        "maximum_ms": 231.093466,
+        "over_16_667_ms": 183
+      },
+      "stationary_during_loading_wall": {
+        "samples": 0
+      },
+      "peak_sampled_rss_bytes": 690917376,
+      "maximum_recorded_gc_pause_ms": 170.929,
+      "last_sample_jobs_completed": 291,
+      "last_sample_managed_worker_allocated_bytes": 673751952,
+      "moving_interest_samples": 12,
+      "active_flight_interest_samples": 12,
+      "diagnostic_only": "Functional live-queue integration run overlapped other agent software rendering; frame timings are not isolated comparison evidence."
+    },
+    {
+      "label": "flight-live-priority-strict",
+      "report": "data/cave_terrain_flight-live-priority-strict.json.gz",
+      "manifest": "data/cave_terrain_flight-live-priority-strict-manifest.json",
+      "passed": true,
+      "seed": 73921,
+      "initial_position": "(6.834559, 113.1399, 69.68923)",
+      "headless": true,
+      "physical_samples": 972,
+      "physical_misses": 0,
+      "visual_misses_at_physics_audit": 0,
+      "moving_wall": {
+        "samples": 1563,
+        "mean_ms": 7.682945214971209,
+        "p95_ms": 18.062224,
+        "p99_ms": 26.905191,
+        "maximum_ms": 55.193036,
+        "over_16_667_ms": 96
+      },
+      "stationary_during_loading_wall": {
+        "samples": 2,
+        "mean_ms": 3.727345,
+        "p95_ms": 6.400603,
+        "p99_ms": 6.400603,
+        "maximum_ms": 6.400603,
+        "over_16_667_ms": 0
+      },
+      "peak_sampled_rss_bytes": 868384768,
+      "maximum_recorded_gc_pause_ms": 41.449,
+      "moving_interest_samples": 12,
+      "active_flight_interest_samples": 12,
+      "last_sample_jobs_completed": 676,
+      "last_sample_managed_worker_allocated_bytes": 1166012888,
+      "main_stage_timings": {
+        "commit_activation": {
+          "calls": 161,
+          "total_ms": 15.209,
+          "worst_ms": 2.126
+        },
+        "commit_cave_bindings": {
+          "calls": 161,
+          "total_ms": 227.172,
+          "worst_ms": 22.339
+        },
+        "commit_collision_registry": {
+          "calls": 161,
+          "total_ms": 74.694,
+          "worst_ms": 46.405
+        },
+        "commit_parent_readiness": {
+          "calls": 283,
+          "total_ms": 657.786,
+          "worst_ms": 101.834
+        },
+        "commit_render_map": {
+          "calls": 161,
+          "total_ms": 4.08899999999999,
+          "worst_ms": 0.443
+        },
+        "commit_retire_nodes": {
+          "calls": 161,
+          "total_ms": 121.448,
+          "worst_ms": 24.156
+        },
+        "preview_fine_interest": {
+          "calls": 612,
+          "total_ms": 285.354,
+          "worst_ms": 25.09
+        },
+        "preview_fine_mesh_collision": {
+          "calls": 612,
+          "total_ms": 250.593000000001,
+          "worst_ms": 22.364
+        },
+        "preview_middle": {
+          "calls": 612,
+          "total_ms": 734.385999999998,
+          "worst_ms": 31.601
+        },
+        "preview_seams": {
+          "calls": 612,
+          "total_ms": 713.460999999999,
+          "worst_ms": 46.275
+        },
+        "retire_cave_binding": {
+          "calls": 1005,
+          "total_ms": 12.913,
+          "worst_ms": 1.821
+        },
+        "retire_collision": {
+          "calls": 1005,
+          "total_ms": 80.1660000000003,
+          "worst_ms": 22.77
+        },
+        "retire_visual_resources": {
+          "calls": 1005,
+          "total_ms": 19.932,
+          "worst_ms": 0.844
+        },
+        "upload_nodes_and_collision": {
+          "calls": 1325,
+          "total_ms": 490.779,
+          "worst_ms": 22.5
+        },
+        "upload_surface": {
+          "calls": 1325,
+          "total_ms": 909.801,
+          "worst_ms": 24.01
+        }
+      },
+      "cave_geometry_scope": "Frozen earlier integrated cave geometry; these strict actual saved-main-scene terrain runs do not verify final geology, rebuilt mouths, cave flyby or representative rendering performance.",
+      "pacing_acceptance": false,
+      "report_uncompressed_sha256": "c61679b68f8043372b49bc65b65306f7c2dda5c52f82cf5f54e537fe94263257"
+    },
+    {
+      "label": "flight-live-priority-long-strict",
+      "report": "data/cave_terrain_flight-live-priority-long-strict.json.gz",
+      "manifest": "data/cave_terrain_flight-live-priority-long-strict-manifest.json",
+      "passed": true,
+      "seed": 73921,
+      "initial_position": "(6.834559, 113.1399, 69.68923)",
+      "headless": true,
+      "physical_samples": 2169,
+      "physical_misses": 0,
+      "visual_misses_at_physics_audit": 0,
+      "moving_wall": {
+        "samples": 3275,
+        "mean_ms": 8.243956164885496,
+        "p95_ms": 18.745628,
+        "p99_ms": 42.394144,
+        "maximum_ms": 149.558539,
+        "over_16_667_ms": 200
+      },
+      "stationary_during_loading_wall": {
+        "samples": 2,
+        "mean_ms": 2.8652534999999997,
+        "p95_ms": 4.602224,
+        "p99_ms": 4.602224,
+        "maximum_ms": 4.602224,
+        "over_16_667_ms": 0
+      },
+      "peak_sampled_rss_bytes": 975921152,
+      "maximum_recorded_gc_pause_ms": 58.609,
+      "moving_interest_samples": 27,
+      "active_flight_interest_samples": 26,
+      "last_sample_jobs_completed": 1249,
+      "last_sample_managed_worker_allocated_bytes": 2146631472,
+      "main_stage_timings": {
+        "commit_activation": {
+          "calls": 423,
+          "total_ms": 31.9,
+          "worst_ms": 4.194
+        },
+        "commit_cave_bindings": {
+          "calls": 423,
+          "total_ms": 260.005,
+          "worst_ms": 17.696
+        },
+        "commit_collision_registry": {
+          "calls": 423,
+          "total_ms": 54.906,
+          "worst_ms": 2.911
+        },
+        "commit_parent_readiness": {
+          "calls": 566,
+          "total_ms": 757.421000000001,
+          "worst_ms": 90.473
+        },
+        "commit_render_map": {
+          "calls": 423,
+          "total_ms": 15.55,
+          "worst_ms": 1.555
+        },
+        "commit_retire_nodes": {
+          "calls": 423,
+          "total_ms": 297.516,
+          "worst_ms": 11.626
+        },
+        "preview_fine_interest": {
+          "calls": 1422,
+          "total_ms": 576.198,
+          "worst_ms": 23.81
+        },
+        "preview_fine_mesh_collision": {
+          "calls": 1422,
+          "total_ms": 761.970999999995,
+          "worst_ms": 138.258
+        },
+        "preview_middle": {
+          "calls": 1422,
+          "total_ms": 1193.853,
+          "worst_ms": 99.207
+        },
+        "preview_seams": {
+          "calls": 1422,
+          "total_ms": 1747.22299999998,
+          "worst_ms": 62.691
+        },
+        "retire_cave_binding": {
+          "calls": 2427,
+          "total_ms": 22.7450000000004,
+          "worst_ms": 6.753
+        },
+        "retire_collision": {
+          "calls": 2427,
+          "total_ms": 195.849000000001,
+          "worst_ms": 11.295
+        },
+        "retire_visual_resources": {
+          "calls": 2427,
+          "total_ms": 58.3510000000005,
+          "worst_ms": 4.118
+        },
+        "upload_nodes_and_collision": {
+          "calls": 2730,
+          "total_ms": 896.208000000002,
+          "worst_ms": 20.43
+        },
+        "upload_surface": {
+          "calls": 2730,
+          "total_ms": 1145.209,
+          "worst_ms": 26.059
+        }
+      },
+      "cave_geometry_scope": "Frozen earlier integrated cave geometry; these strict actual saved-main-scene terrain runs do not verify final geology, rebuilt mouths, cave flyby or representative rendering performance.",
+      "pacing_acceptance": false,
+      "report_uncompressed_sha256": "fc80ba1e54a06e6a4ff7914d6a4b37a018fd0420cd4f0c01452979393c0526ff"
+    },
+    {
+      "label": "flight-preview-stage-diagnostic",
+      "report": "data/cave_terrain_flight-preview-stage-diagnostic.json.gz",
+      "manifest": "data/cave_terrain_flight-preview-stage-diagnostic-manifest.json",
+      "passed": true,
+      "seed": 73921,
+      "headless": true,
+      "physical_samples": 2205,
+      "physical_misses": 0,
+      "visual_misses_at_physics_audit": 0,
+      "moving_wall": {
+        "samples": 3428,
+        "mean_ms": 7.877214916569429,
+        "p99_ms": 31.01088,
+        "maximum_ms": 116.300114
+      },
+      "peak_sampled_rss_bytes": 996290560,
+      "main_stage_timings": {
+        "commit_activation": {
+          "calls": 376,
+          "main_allocated_bytes": 903696,
+          "observed_gc_pause_counter_delta_ms": 0.0,
+          "total_ms": 41.838,
+          "worst_end_usec": 19816013,
+          "worst_main_allocated_bytes": 9296,
+          "worst_ms": 6.779,
+          "worst_observed_gc_pause_counter_delta_ms": 0.0
+        },
+        "commit_cave_bindings": {
+          "calls": 376,
+          "main_allocated_bytes": 31829456,
+          "observed_gc_pause_counter_delta_ms": 137.857,
+          "total_ms": 584.938,
+          "worst_end_usec": 14808910,
+          "worst_main_allocated_bytes": 204848,
+          "worst_ms": 31.47,
+          "worst_observed_gc_pause_counter_delta_ms": 25.244
+        },
+        "commit_collision_registry": {
+          "calls": 376,
+          "main_allocated_bytes": 2601688,
+          "observed_gc_pause_counter_delta_ms": 8.817,
+          "total_ms": 45.954,
+          "worst_end_usec": 23137335,
+          "worst_main_allocated_bytes": 6872,
+          "worst_ms": 4.753,
+          "worst_observed_gc_pause_counter_delta_ms": 0.0
+        },
+        "commit_parent_readiness": {
+          "calls": 652,
+          "main_allocated_bytes": 52862552,
+          "observed_gc_pause_counter_delta_ms": 241.982,
+          "total_ms": 1035.79,
+          "worst_end_usec": 4852630,
+          "worst_main_allocated_bytes": 2611888,
+          "worst_ms": 33.157,
+          "worst_observed_gc_pause_counter_delta_ms": 0.0
+        },
+        "commit_render_map": {
+          "calls": 376,
+          "main_allocated_bytes": 3785200,
+          "observed_gc_pause_counter_delta_ms": 0.0,
+          "total_ms": 10.399,
+          "worst_end_usec": 14756523,
+          "worst_main_allocated_bytes": 10680,
+          "worst_ms": 0.721,
+          "worst_observed_gc_pause_counter_delta_ms": 0.0
+        },
+        "commit_retire_nodes": {
+          "calls": 376,
+          "main_allocated_bytes": 8030760,
+          "observed_gc_pause_counter_delta_ms": 30.286,
+          "total_ms": 313.917,
+          "worst_end_usec": 20517036,
+          "worst_main_allocated_bytes": 114984,
+          "worst_ms": 23.265,
+          "worst_observed_gc_pause_counter_delta_ms": 0.0
+        },
+        "middle_preview_edge_fit": {
+          "calls": 458,
+          "main_allocated_bytes": 2588224,
+          "observed_gc_pause_counter_delta_ms": 5.936,
+          "total_ms": 62.7850000000001,
+          "worst_end_usec": 5892566,
+          "worst_main_allocated_bytes": 128,
+          "worst_ms": 12.433,
+          "worst_observed_gc_pause_counter_delta_ms": 0.0
+        },
+        "middle_preview_interest_upload": {
+          "calls": 1439,
+          "main_allocated_bytes": 14075880,
+          "observed_gc_pause_counter_delta_ms": 59.723,
+          "total_ms": 372.518999999995,
+          "worst_end_usec": 19040593,
+          "worst_main_allocated_bytes": 85064,
+          "worst_ms": 28.799,
+          "worst_observed_gc_pause_counter_delta_ms": 27.609
+        },
+        "middle_preview_ownership": {
+          "calls": 458,
+          "main_allocated_bytes": 756064,
+          "observed_gc_pause_counter_delta_ms": 53.742,
+          "total_ms": 372.786,
+          "worst_end_usec": 23038138,
+          "worst_main_allocated_bytes": 560,
+          "worst_ms": 33.59,
+          "worst_observed_gc_pause_counter_delta_ms": 32.51
+        },
+        "middle_preview_texture": {
+          "calls": 458,
+          "main_allocated_bytes": 17827424,
+          "observed_gc_pause_counter_delta_ms": 0.0,
+          "total_ms": 132.778,
+          "worst_end_usec": 11929864,
+          "worst_main_allocated_bytes": 0,
+          "worst_ms": 104.454,
+          "worst_observed_gc_pause_counter_delta_ms": 0.0
+        },
+        "preview_edge_fit": {
+          "calls": 987,
+          "main_allocated_bytes": 33992752,
+          "observed_gc_pause_counter_delta_ms": 97.905,
+          "total_ms": 211.279,
+          "worst_end_usec": 29104159,
+          "worst_main_allocated_bytes": 52328,
+          "worst_ms": 26.033,
+          "worst_observed_gc_pause_counter_delta_ms": 25.375
+        },
+        "preview_fine_interest": {
+          "calls": 1439,
+          "main_allocated_bytes": 16096256,
+          "observed_gc_pause_counter_delta_ms": 126.27,
+          "total_ms": 466.469,
+          "worst_end_usec": 12852833,
+          "worst_main_allocated_bytes": 8024,
+          "worst_ms": 20.153,
+          "worst_observed_gc_pause_counter_delta_ms": 19.772
+        },
+        "preview_fine_mesh_collision": {
+          "calls": 1439,
+          "main_allocated_bytes": 36808640,
+          "observed_gc_pause_counter_delta_ms": 224.863,
+          "total_ms": 650.068999999998,
+          "worst_end_usec": 29108892,
+          "worst_main_allocated_bytes": 54536,
+          "worst_ms": 30.797,
+          "worst_observed_gc_pause_counter_delta_ms": 25.375
+        },
+        "preview_ground_toggle": {
+          "calls": 6039,
+          "main_allocated_bytes": 2020400,
+          "observed_gc_pause_counter_delta_ms": 34.229,
+          "total_ms": 111.043000000001,
+          "worst_end_usec": 15242717,
+          "worst_main_allocated_bytes": 400,
+          "worst_ms": 23.185,
+          "worst_observed_gc_pause_counter_delta_ms": 22.711
+        },
+        "preview_mesh_upload": {
+          "calls": 987,
+          "main_allocated_bytes": 788328,
+          "observed_gc_pause_counter_delta_ms": 86.552,
+          "total_ms": 305.291,
+          "worst_end_usec": 22847365,
+          "worst_main_allocated_bytes": 9304,
+          "worst_ms": 23.6,
+          "worst_observed_gc_pause_counter_delta_ms": 23.283
+        },
+        "preview_middle": {
+          "calls": 1439,
+          "main_allocated_bytes": 35247896,
+          "observed_gc_pause_counter_delta_ms": 119.401,
+          "total_ms": 950.426999999996,
+          "worst_end_usec": 11929867,
+          "worst_main_allocated_bytes": 43512,
+          "worst_ms": 106.174,
+          "worst_observed_gc_pause_counter_delta_ms": 0.0
+        },
+        "preview_neighbor_search": {
+          "calls": 6039,
+          "main_allocated_bytes": 7160,
+          "observed_gc_pause_counter_delta_ms": 6.177,
+          "total_ms": 13.2529999999999,
+          "worst_end_usec": 20008449,
+          "worst_main_allocated_bytes": 0,
+          "worst_ms": 0.314,
+          "worst_observed_gc_pause_counter_delta_ms": 0.0
+        },
+        "preview_seams": {
+          "calls": 1439,
+          "main_allocated_bytes": 137148000,
+          "observed_gc_pause_counter_delta_ms": 321.218,
+          "total_ms": 1059.368,
+          "worst_end_usec": 14465382,
+          "worst_main_allocated_bytes": 121176,
+          "worst_ms": 22.946,
+          "worst_observed_gc_pause_counter_delta_ms": 22.348
+        },
+        "retire_cave_binding": {
+          "calls": 2463,
+          "main_allocated_bytes": 1249424,
+          "observed_gc_pause_counter_delta_ms": 1.31,
+          "total_ms": 20.8330000000003,
+          "worst_end_usec": 7949385,
+          "worst_main_allocated_bytes": 3056,
+          "worst_ms": 3.832,
+          "worst_observed_gc_pause_counter_delta_ms": 1.31
+        },
+        "retire_collision": {
+          "calls": 2463,
+          "main_allocated_bytes": 5224928,
+          "observed_gc_pause_counter_delta_ms": 21.501,
+          "total_ms": 205.001,
+          "worst_end_usec": 20510703,
+          "worst_main_allocated_bytes": 2336,
+          "worst_ms": 16.927,
+          "worst_observed_gc_pause_counter_delta_ms": 0.0
+        },
+        "retire_visual_resources": {
+          "calls": 2463,
+          "main_allocated_bytes": 1320168,
+          "observed_gc_pause_counter_delta_ms": 0.0,
+          "total_ms": 65.7030000000006,
+          "worst_end_usec": 20515681,
+          "worst_main_allocated_bytes": 536,
+          "worst_ms": 3.459,
+          "worst_observed_gc_pause_counter_delta_ms": 0.0
+        },
+        "upload_nodes_and_collision": {
+          "calls": 2763,
+          "main_allocated_bytes": 24856264,
+          "observed_gc_pause_counter_delta_ms": 83.107,
+          "total_ms": 855.922000000001,
+          "worst_end_usec": 14560383,
+          "worst_main_allocated_bytes": 6864,
+          "worst_ms": 22.264,
+          "worst_observed_gc_pause_counter_delta_ms": 20.346
+        },
+        "upload_surface": {
+          "calls": 2763,
+          "main_allocated_bytes": 57571544,
+          "observed_gc_pause_counter_delta_ms": 230.263,
+          "total_ms": 1157.259,
+          "worst_end_usec": 12774222,
+          "worst_main_allocated_bytes": 40224,
+          "worst_ms": 17.998,
+          "worst_observed_gc_pause_counter_delta_ms": 17.533
+        }
+      },
+      "cave_parent_collision": {
+        "clipped_shapes": 17,
+        "clipped_triangles": 93128,
+        "clipping_managed_bytes": 3515584,
+        "clipping_ms": 62.222,
+        "parent_shape_assignment_ms": 0.325,
+        "parent_shape_assignments": 26,
+        "preparation_stages": {
+          "inherited_parent": {
+            "calls": 5,
+            "total_ms": 1.943,
+            "worst_ms": 1.718
+          },
+          "mask": {
+            "calls": 15,
+            "total_ms": 1.075,
+            "worst_ms": 0.906
+          },
+          "native_initialization": {
+            "calls": 15,
+            "total_ms": 2.719,
+            "worst_ms": 0.573
+          },
+          "parent_material": {
+            "calls": 23,
+            "total_ms": 37.129,
+            "worst_ms": 9.791
+          },
+          "parent_record": {
+            "calls": 23,
+            "total_ms": 1.514,
+            "worst_ms": 0.753
+          },
+          "parent_shape_and_clip": {
+            "calls": 23,
+            "total_ms": 85.779,
+            "worst_ms": 22.49
+          },
+          "patch_validation": {
+            "calls": 15,
+            "total_ms": 1.889,
+            "worst_ms": 1.17
+          }
+        },
+        "worst_clipping_ms": 14.492,
+        "worst_parent_shape_assignment_ms": 0.03
+      },
+      "cave_geometry_scope": "Earlier immutable cave snapshot for terrain diagnosis. Final new geology/bakes/cave entrance flight and renderedFPS acceptance remain separate.",
+      "pacing_acceptance": false,
+      "attribution": "Most mesh/preview/upload peaks coincide with observed cumulativeGC counter changes. A104.454ms middle texture-comparison phase recorded0main allocated bytes and0observedGC delta; unchanged data was not uploaded. ThreadCPU/wait attribution is unverified. Clipped-parent readiness peak33.157ms allocated2,611,888main-thread bytes.",
+      "report_uncompressed_sha256": "a4fc58f95597180ad6272a2bdda8572932a733a26eb5a6c8c8d16761b5035ff6"
     }
   ],
   "latest_native_correctness": {
@@ -2861,10 +3711,13 @@
     "timing_scope": "This focused correctness run was not CPU-isolated. Do not substitute its timings for the isolated paired benchmark."
   },
   "remaining_acceptance": [
-    "Stable rendered60FPS has not been demonstrated: no representative graphical/GPU flight in this Linux headless environment.",
-    "Latest measured earlier-geometry flight has zero sampled physical and visual gaps, but actual wall p99 remains21.48ms and max84.08ms.",
-    "Current final geology, rebaked entrances, multimouth visibility, settled stationary frame pacing, strict105m/s repetition, and long exploration remain to be checked separately.",
-    "New exact parent clipping and direct triangle handoff pass targeted native/payload/cut parity checks but have not yet received their isolated live timing and final paired-throughput retest."
+    "Stable rendered 60 FPS has not been demonstrated. These headless timings exclude representative GPU rendering; even the previously passing flight had p99 21.48ms and maximum84.08ms.",
+    "The later uninstrumented exact-cut/direct-face run FAILED:289/1359physical rays missed, mean22.23ms,p99 376.14ms,max2359.29ms and maximum reported GC pause1489.67ms. Preserve this failure; host scheduling/memory pressure is a possible contributor but was not established as its cause.",
+    "A crossed optional-allocation-trace diagnosis reproduced readiness misses in BOTH old-cut/copy(26/2448) and new-cut/direct(29/2439) paths. It did not reproduce the1.49sGC pause. Instrumentation allocated significantly and is excluded from final frame-pacing claims.",
+    "Current final geology, rebaked entrances, multiple visible mouths, settled stationary pacing, strict105m/s repetition and long exploration need separate verification.",
+    "Uninstrumented before/after allocation flights BOTH failed physical coverage (7/2439 and39/2385); allocation fell but pacing and readiness did not improve. Their manifests and raw reports are preserved.",
+    "Recovered original terrain specification explicitly stops physical nesting at4000m. Prior ledger wording that required a fifth nestedLOD was a misinterpretation; the20km experiment was saved outside the repository and fully reverted. Actual4km outer-distance layers4/5 startup ordering is verified by the before/after reports.",
+    "Live FollowCamera/Prefetch call-site integration and corrected startup/coverage admission now pass both12second and27second105m/s strict coverage runs (0/972 and0/2169physics misses). The27second run still has headlessp9942.394ms,max149.559ms; stable60FPS is not demonstrated."
   ],
   "implemented_followups": [
     "Prepared native acceleration for clipped cave parents with bounded shared-worker queue, cancellation/stale-source validation, empty-parent handling and shutdown join.",
@@ -2873,6 +3726,148 @@
     "Exact-sized collision arrays preserve full ordered geometry over16 masks/detail selections:941536managedbytes versus3827400 for the retained List baseline.",
     "Typed native waterfall settings access passes actual emitted cascade record/mesh equality before/after forced collection and concurrent workers.",
     "Preview seams skip same-source interiors before native cave-mask queries; middle cut masks are snapshotted once.",
-    "Observed flight exit now enforces physical coverage and producer errors; frame-pacing cave-pass also enforces entrance seams/dropouts."
-  ]
+    "Observed flight exit now enforces physical coverage and producer errors; frame-pacing cave-pass also enforces entrance seams/dropouts.",
+    "Bounded transition scratch map retains no owners between calls, releases on shutdown, shrinks with the current cut, and is charged to the terrain cache budget. Four unchanged144-patch cuts allocate971584bytes versus3040352bytes with new owner maps.",
+    "Unpublished coast height probes use exact stack channels while published controls retain owned snapshots. Across9seed/configuration cases,2048warm calls allocate0managedbytes versus393216published-state bytes; independent GDScript parity passed."
+  ],
+  "latest_paired_throughput": {
+    "manifest": "data/cave_collision_timing_manifest.json",
+    "candidate_reports": [
+      "data/cave_collision-stream-final-candidate-0.json",
+      "data/cave_collision-stream-final-candidate-1.json",
+      "data/cave_collision-stream-final-candidate-2.json"
+    ],
+    "baseline_reports": [
+      "data/cave_collision-stream-final-baseline-0.json",
+      "data/cave_collision-stream-final-baseline-1.json",
+      "data/cave_collision-stream-final-baseline-2.json"
+    ],
+    "scope": "Three alternating exact three-tile160m moving batches. Candidate allpass; original baseline retains known reused-plan source-change failure after measured phases. This does not supersede failed actual-scene coverage."
+  },
+  "allocation_followup_checks": [
+    {
+      "mode": "transition-allocation",
+      "report": "data/cave_terrain_transition_allocation_correctness.json",
+      "passed": true,
+      "checks": 13,
+      "scope": "Correctness/managed-allocation fixture. Whole-process timings are not treated as isolated frame-pacing evidence."
+    },
+    {
+      "mode": "collision-stream",
+      "report": "data/cave_collision_stream_priority_correctness.json",
+      "passed": true,
+      "checks": 466,
+      "scope": "Correctness/managed-allocation fixture. Whole-process timings are not treated as isolated frame-pacing evidence."
+    },
+    {
+      "mode": "coast-transient",
+      "report": "data/cave_terrain_coast_transient_correctness.json",
+      "passed": true,
+      "checks": 5478,
+      "scope": "Correctness/managed-allocation fixture. Whole-process timings are not treated as isolated frame-pacing evidence."
+    },
+    {
+      "mode": "coast",
+      "report": "data/cave_terrain_coast_gd_parity.json",
+      "passed": true,
+      "checks": 125572,
+      "scope": "Correctness/managed-allocation fixture. Whole-process timings are not treated as isolated frame-pacing evidence."
+    },
+    {
+      "mode": "rings",
+      "report": "data/cave_terrain_transition_ring_parity.json",
+      "passed": true,
+      "checks": 6572802,
+      "scope": "Correctness/managed-allocation fixture. Whole-process timings are not treated as isolated frame-pacing evidence."
+    },
+    {
+      "mode": "gc-events",
+      "report": "data/cave_collision_gc_event_correctness.json",
+      "passed": true,
+      "checks": 1,
+      "scope": "Correctness/managed-allocation fixture. Whole-process timings are not treated as isolated frame-pacing evidence."
+    }
+  ],
+  "outer_distance_layer_startup": {
+    "physical_ring_sizes_metres": [
+      32,
+      160,
+      800,
+      4000
+    ],
+    "distance_layer_definition": "Chebyshev cell offset+1 around the retained4km far-ring anchor; not extra nestedLOD sizes.",
+    "before_report": "data/cave_terrain_outer_distance_startup_before.json",
+    "after_report": "data/cave_terrain_outer_distance_startup_after.json",
+    "synthetic_report": "data/cave_terrain_flight_scheduling_correctness.json",
+    "before_passed": false,
+    "after_passed": true,
+    "before_first_layer5_start_ordinal": 41,
+    "after_first_layer5_start_ordinal": 36,
+    "starts_at_inner_three_completion": 35,
+    "before_layer5_gap_ms": 52.366,
+    "after_layer5_gap_ms": 2.718,
+    "physical_ring4_publication_gap_from_ring3_ms": 0,
+    "scope": "Actual saved main scene with normal settings; admission order is verified. These non-isolated startup runs do not establish a throughput speedup."
+  },
+  "compressed_raw_evidence": {
+    "scope": "Lossless deterministic compression of new raw flight evidence only. Every sample, failed run and source identity remains intact. Original JSON files were retained outside the checkout. Summaries and pre-existing tracked data were not compressed.",
+    "reports": [
+      {
+        "path": "data/cave_terrain_flight-gc-new-cut-direct.json.gz",
+        "compression": "gzip (mtime=0, no filename)",
+        "compressed_sha256": "31d077062209d1e5bc48f3b5620395b0340b42bffe208069025dae2aafb26d9f",
+        "uncompressed_sha256": "1436d344b71dd885da8d3d15f003a745141f3061fcec10a402588205289aafe3",
+        "compressed_bytes": 290734,
+        "uncompressed_bytes": 4376756
+      },
+      {
+        "path": "data/cave_terrain_flight-gc-old-cut-copy.json.gz",
+        "compression": "gzip (mtime=0, no filename)",
+        "compressed_sha256": "b5dcc3d94c6d9c69be07e36fd0fefe7b85b7cfa67c5ba7a7fe630666f7e618de",
+        "uncompressed_sha256": "e79a415ae7a01332c1756e9da93195006a3fa8ca47f8207937e25df39d53830a",
+        "compressed_bytes": 293922,
+        "uncompressed_bytes": 4449983
+      },
+      {
+        "path": "data/cave_terrain_flight-live-priority-long-strict.json.gz",
+        "compression": "gzip (mtime=0, no filename)",
+        "compressed_sha256": "5e136051094f34d073784567cb2734749ce43061a63f2399681260aee03002bf",
+        "uncompressed_sha256": "fc80ba1e54a06e6a4ff7914d6a4b37a018fd0420cd4f0c01452979393c0526ff",
+        "compressed_bytes": 104671,
+        "uncompressed_bytes": 1014718
+      },
+      {
+        "path": "data/cave_terrain_flight-live-priority-strict.json.gz",
+        "compression": "gzip (mtime=0, no filename)",
+        "compressed_sha256": "d505235f644eba84ecffdcbeae7d649fca1aff6d6673e900ece0f9291d53ea7a",
+        "uncompressed_sha256": "c61679b68f8043372b49bc65b65306f7c2dda5c52f82cf5f54e537fe94263257",
+        "compressed_bytes": 69303,
+        "uncompressed_bytes": 543260
+      },
+      {
+        "path": "data/cave_terrain_flight-post-priority-allocation.json.gz",
+        "compression": "gzip (mtime=0, no filename)",
+        "compressed_sha256": "762c100ec4fc83bc802bda3409841668c535646b6f1372684747f54773809252",
+        "uncompressed_sha256": "52f501c72ef7d828630f291731b85017b4104cfad9ad8902740d25c9d5f67c43",
+        "compressed_bytes": 110691,
+        "uncompressed_bytes": 1148689
+      },
+      {
+        "path": "data/cave_terrain_flight-pre-priority-allocation.json.gz",
+        "compression": "gzip (mtime=0, no filename)",
+        "compressed_sha256": "edbc180fe04f85105c9590720bebc9e97ddbf12decda142b55a4ef9b5e389d4c",
+        "uncompressed_sha256": "bb650f47d80864c5b4b3f0bc073b0e93f2fa96458f280061025d1609f1259556",
+        "compressed_bytes": 112955,
+        "uncompressed_bytes": 1159273
+      },
+      {
+        "path": "data/cave_terrain_flight-preview-stage-diagnostic.json.gz",
+        "compression": "gzip (mtime=0, no filename)",
+        "compressed_sha256": "bb517603ea2aac5ceb274fa34623bb850c0b7d24561aeb143f9435e26a061fb9",
+        "uncompressed_sha256": "a4fc58f95597180ad6272a2bdda8572932a733a26eb5a6c8c8d16761b5035ff6",
+        "compressed_bytes": 118704,
+        "uncompressed_bytes": 1374924
+      }
+    ]
+  }
 }

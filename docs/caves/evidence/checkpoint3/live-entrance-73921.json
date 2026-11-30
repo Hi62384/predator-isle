@@ -1,0 +1,19 @@
+{
+  "scope": "Diagnostic actual game flight before the later local reaction and support-crossing fixes; not final acceptance.",
+  "seed": 73921,
+  "region_schedule": "first admitted entrance in (1,0)..(7,0)",
+  "assembly_sha256_at_launch": "e80c1c45f11803f17429db858f741226dbef4a516d23c813c0a2bb627d937d9a",
+  "frozen_source_snapshot": "/workspace/scratch/4ce0f93711fe/cave-quality-hydraulic-snapshot",
+  "mode": "interior-flight=73921 game-lighting",
+  "log": "/workspace/scratch/4ce0f93711fe/desktop-cave-flight-73921.log",
+  "image_sha256": "df8481e295fc7e9e34d6b4f7854c505aaf1e68da010c8836105f4b96a141d15a",
+  "result": "Automated213-frame flight passed237 focused checks and3 actual CaveCollision samples; this frame fails morphology review because the access tunnel remains long and uniform. Software renderer showed3\u20135FPS; not a hardware performance result.",
+  "position": [
+    1715.6885,
+    -1.0991449,
+    1193.1309
+  ],
+  "capture": "live-entrance-73921.png",
+  "run_report": "data/csharp_check_cave-flight-73921_latest.json",
+  "viewport": "Exact saved actual-game viewport; no image editing or resolution reduction."
+}
