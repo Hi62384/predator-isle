@@ -52,10 +52,10 @@ internal static class CaveRendererChecks
         var released = data.Duplicate(); var referenceReleased = data.Duplicate(); current.release_uploaded_data(released); old.Call("release_uploaded_data", referenceReleased);
         require(GD.VarToBytes(released).SequenceEqual(GD.VarToBytes(referenceReleased)), "Uploaded surface buffers retained");
         expectedNode.Free(); actualNode.Free(); parent.Free();
-        CheckInvisibleFrontier(owner, require);
+        CheckTemporaryFrontier(owner, require);
     }
 
-    private static void CheckInvisibleFrontier(Node owner, Action<bool, string> require)
+    private static void CheckTemporaryFrontier(Node owner, Action<bool, string> require)
     {
         using var frontiers = new CaveStreamFrontiers();
         var parent = new MeshInstance3D();
@@ -70,18 +70,23 @@ internal static class CaveRendererChecks
             var collision = guard.GetNode<StaticBody3D>("FrontierCollision");
             var cells = new D { [Vector3I.Zero] = parent };
             frontiers.synchronize(cells);
-            require(!guard.Visible && guard.Mesh == null && guard.CastShadow == GeometryInstance3D.ShadowCastingSetting.Off,
-                "Unloaded neighbour produced a visible or shadow-casting planar frontier");
+            require(guard.Visible && guard.Mesh is ArrayMesh && guard.CastShadow == GeometryInstance3D.ShadowCastingSetting.Off,
+                "Unloaded neighbour lacks a bounded non-shadowing aperture occluder");
+            var initialMesh=guard.Mesh;
+            frontiers.synchronize(cells);
+            require(ReferenceEquals(guard.Mesh,initialMesh),"Unchanged frontier rebuilt its render mesh");
             require(collision.CollisionLayer == 1 && collision.GetChild<CollisionShape3D>(0).Shape is ConcavePolygonShape3D,
-                "Invisible frontier lost its collision guard");
+                "Frontier lost its collision guard");
             cells[Vector3I.Right] = neighbour;
             frontiers.synchronize(cells);
-            require(collision.CollisionLayer == 0 && !guard.Visible, "Resident neighbour retained frontier collision");
+            require(collision.CollisionLayer == 0 && !guard.Visible && guard.Mesh is null, "Resident neighbour retained frontier collision or render closure");
             cells.Remove(Vector3I.Right);
             frontiers.synchronize(cells);
-            require(collision.CollisionLayer == 1 && !guard.Visible, "Evicted neighbour was not guarded again");
-            frontiers.synchronize(cells, false);
-            require(collision.CollisionLayer == 0 && !guard.Visible, "Disabled collision still activated a frontier");
+            require(collision.CollisionLayer == 1 && guard.Visible && guard.Mesh is not null, "Evicted neighbour was not guarded again");
+            frontiers.Synchronize(cells, true,false);
+            require(collision.CollisionLayer == 1 && !guard.Visible && guard.Mesh is null, "Headless authority allocated a frontier render mesh");
+            frontiers.Synchronize(cells, false,false);
+            require(collision.CollisionLayer == 0 && !guard.Visible, "Shutdown still activated a frontier");
         }
         finally { parent.Free(); neighbour.Free(); }
     }

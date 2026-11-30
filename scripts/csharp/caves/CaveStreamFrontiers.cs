@@ -74,6 +74,30 @@ public partial class CaveStreamFrontiers : RefCounted
         }
         finally { volume.Set("opening_rock_cover", cover); }
     }
+    private Shader? occlusionShader;
+    private ShaderMaterial? sharedOcclusion, legacyOcclusion;
+    private ShaderMaterial Occlusion(bool commonProjection)
+    {
+        // A frontier is not rock geometry. Use a dark, opaque cave-air
+        // termination, without sky illumination, gloss, or cast shadows.
+        // Its only triangles are the canonical clipped air opening.
+        occlusionShader ??= new Shader { Code = """
+            shader_type spatial;
+            render_mode unshaded, cull_disabled, fog_disabled;
+            #include "res://shaders/cave_vertex_projection.gdshaderinc"
+            void vertex(){
+                POSITION=cave_project_vertex(VERTEX,MODEL_MATRIX,VIEW_MATRIX,INV_VIEW_MATRIX,PROJECTION_MATRIX,MODELVIEW_MATRIX);
+            }
+            void fragment(){ALBEDO=vec3(.012,.010,.008);}
+            """ };
+        if(commonProjection && sharedOcclusion is not null)return sharedOcclusion;
+        if(!commonProjection && legacyOcclusion is not null)return legacyOcclusion;
+        var material=new ShaderMaterial{Shader=occlusionShader};
+        material.SetShaderParameter("cave_common_projection",commonProjection);
+        if(commonProjection)sharedOcclusion=material;else legacyOcclusion=material;
+        return material;
+    }
+
     public void attach(MeshInstance3D parent, D payload, Material material, bool shadows)
     {
         if (payload.Count == 0) return;
@@ -81,9 +105,11 @@ public partial class CaveStreamFrontiers : RefCounted
         foreach (var entry in payload)
         {
             var arrays = entry.Value.AsGodotArray();
-            // The frontier is a physics-only streaming guard, never cave geometry.
-            // Do not upload a planar cap to the renderer or let it cast shadows.
-            var node = new MeshInstance3D { Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off }; node.SetMeta("face", entry.Key);
+            // Keep the seal initially hidden and use the same collision faces
+            // for a lazily allocated visual occluder if this neighbour is absent.
+            var node = new MeshInstance3D { Visible = false, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+            node.SetMeta("face", entry.Key);
+            node.SetMeta("common_projection",material.GetMeta("cave_common_projection",true));
             var body = new StaticBody3D { Name = "FrontierCollision", CollisionLayer = 0, CollisionMask = 0 };
             var shape = new ConcavePolygonShape3D { BackfaceCollision = true, Data = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array() };
             body.AddChild(new CollisionShape3D { Shape = shape }); node.AddChild(body); container.AddChild(node);
@@ -91,6 +117,9 @@ public partial class CaveStreamFrontiers : RefCounted
     }
     public void synchronize(D cells) => synchronize(cells, true);
     public void synchronize(D cells, bool collision_enabled)
+        => Synchronize(cells,collision_enabled,true);
+
+    internal void Synchronize(D cells,bool collisionEnabled,bool renderEnabled)
     {
         foreach (var entry in cells)
         {
@@ -99,7 +128,36 @@ public partial class CaveStreamFrontiers : RefCounted
             foreach (var child in container.GetChildren())
             {
                 var node = (MeshInstance3D)child; bool closed = !cells.ContainsKey(entry.Key.AsVector3I() + Directions[node.GetMeta("face").AsInt32()]);
-                node.Visible = false; node.GetNode<StaticBody3D>("FrontierCollision").CollisionLayer = closed && collision_enabled ? 1u : 0u;
+                var body=node.GetNode<StaticBody3D>("FrontierCollision");
+                uint layer=closed&&collisionEnabled?1u:0u;
+                if(body.CollisionLayer!=layer)body.CollisionLayer=layer;
+                if(closed&&renderEnabled)
+                {
+                    if(node.Mesh is null)
+                    {
+                        // Build only currently exposed faces, never duplicate
+                        // all interior caps or allocate their unused normals,
+                        // colours and biome payloads. The collision shape owns
+                        // the exact original clipped opening vertices.
+                        var shape=(ConcavePolygonShape3D)body.GetChild<CollisionShape3D>(0).Shape;
+                        using var arrays=new A();
+                        arrays.Resize((int)Mesh.ArrayType.Max);
+                        arrays[(int)Mesh.ArrayType.Vertex]=shape.Data;
+                        var mesh=new ArrayMesh();
+                        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
+                        mesh.SurfaceSetMaterial(0,Occlusion(node.GetMeta("common_projection",true).AsBool()));
+                        node.Mesh=mesh;
+                    }
+                    if(!node.Visible)node.Visible=true;
+                }
+                else
+                {
+                    if(node.Visible)node.Visible=false;
+                    // Resident neighbours are represented by their real cave
+                    // surfaces. Retire the temporary render mesh in the same
+                    // main-thread transaction as opening its collision guard.
+                    if(node.Mesh is not null)node.Mesh=null;
+                }
             }
         }
     }

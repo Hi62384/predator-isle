@@ -374,7 +374,7 @@ public partial class CaveStreamer : Node3D
             GD.Print($"Cave frontier refresh took {(Time.GetTicksUsec()-begin)/1000.0:F1} ms");
     }
     private static Variant Get(D data,Vector3I key,Variant fallback)=>data.ContainsKey(key)?data[key]:fallback;
-    public void refresh_frontiers(){if(!_frontiers_dirty)return;_frontiers.synchronize(_cells,HostFlag("terrain_collision_enabled"));_frontiers_dirty=false;}
+    public void refresh_frontiers(){if(!_frontiers_dirty)return;_frontiers.Synchronize(_cells,HostFlag("terrain_collision_enabled"),host is not ChunkTerrain {authority_only:true}&&DisplayServer.GetName()!="headless");_frontiers_dirty=false;}
     private ulong lastInteriorTrim;
     private void TrimInterior(Vector3 point,Vector3 protectedPoint)
     {
@@ -386,7 +386,7 @@ public partial class CaveStreamer : Node3D
             if(point.DistanceTo(point.Clamp(lo,hi))<=radius||
                 protectedPoint.DistanceTo(protectedPoint.Clamp(lo,hi))<=radius)continue;
             var node=_cells[key].As<MeshInstance3D>();
-            if(Valid(node)){node!.GetNode<StaticBody3D>("CaveCollision").CollisionLayer=0;node.QueueFree();}
+            if(Valid(node)){node!.Visible=false;node.GetNode<StaticBody3D>("CaveCollision").CollisionLayer=0;node.QueueFree();}
             _cells.Remove(key);_frontiers_dirty=true;
         }
         refresh_frontiers();
@@ -419,7 +419,7 @@ public partial class CaveStreamer : Node3D
         foreach(var value in _cells.Keys.ToArray())
         {
             var key=value.AsVector3I();if(_wanted.ContainsKey(key)||_surface_owned.ContainsKey(key))continue;var origin=(Vector3)key*64;if(protected_point.DistanceTo(protected_point.Clamp(origin,origin+Vector3.One*64))<=96)continue;
-            var node=_cells[key].As<MeshInstance3D>();if(Valid(node)){node!.GetNode<StaticBody3D>("CaveCollision").CollisionLayer=0;node.QueueFree();}_cells.Remove(key);_frontiers_dirty=true;
+            var node=_cells[key].As<MeshInstance3D>();if(Valid(node)){node!.Visible=false;node.GetNode<StaticBody3D>("CaveCollision").CollisionLayer=0;node.QueueFree();}_cells.Remove(key);_frontiers_dirty=true;
         }
         refresh_frontiers();
     }
@@ -493,7 +493,7 @@ public partial class CaveStreamer : Node3D
         locationRequested=Vector3.Inf;locationResultPoint=Vector3.Inf;locationPending=false;locationName="";
         indexedBundle=null;cellOrdinals.Clear();
         if(parkedDiscoveryWorker is not null){_idle.Add(parkedDiscoveryWorker);parkedDiscoveryWorker=null;}
-        _jobs.Clear();_ready.Clear();_idle.Clear();_surface_batch=null;_surface_request=new();_surface_build_pending=false;_surface_transaction?.reset();clear_surface_staging();_frontiers.synchronize(_cells,false);
+        _jobs.Clear();_ready.Clear();_idle.Clear();_surface_batch=null;_surface_request=new();_surface_build_pending=false;_surface_transaction?.reset();clear_surface_staging();_frontiers.Synchronize(_cells,false,false);
         foreach(var value in _cells.Values){var node=value.As<Node3D>();if(Valid(node))node!.GetNode<StaticBody3D>("CaveCollision").CollisionLayer=0;}_cells.Clear();
     }
     public A active_parent_nodes()=>new(host!.Get("_active_chunks").AsGodotDictionary().Values);

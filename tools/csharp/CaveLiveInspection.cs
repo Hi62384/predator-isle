@@ -154,6 +154,24 @@ public partial class CaveLiveInspection : Node
                 string file=Path.Combine(folder,$"cave-{seed}-{region.X}-{region.Y}-{captures.Count:00}-{(neutral?"neutral":"game")}.png");
                 using var frame=GetViewport().GetTexture().GetImage();
                 Require(frame.SavePng(file)==Error.Ok,"Could not save the actual game viewport");
+                int visibleFrontiers=0,closedFrontiers=0;
+                foreach(var value in caves._cells.Values)
+                {
+                    var mesh=value.As<MeshInstance3D>();
+                    if(!GodotObject.IsInstanceValid(mesh))continue;
+                    var root=mesh!.GetNodeOrNull<Node3D>("CaveFrontiers");
+                    if(root is null)continue;
+                    foreach(var child in root.GetChildren())
+                    {
+                        var guard=(MeshInstance3D)child;
+                        bool active=guard.GetNode<StaticBody3D>("FrontierCollision").CollisionLayer!=0;
+                        if(active)closedFrontiers++;
+                        if(guard.Visible)visibleFrontiers++;
+                        Require(!active||guard.Visible&&guard.Mesh is not null,"Live underground frontier collision exposes an unloaded visual aperture");
+                        Require(!guard.Visible||guard.Mesh is not null&&guard.CastShadow==GeometryInstance3D.ShadowCastingSetting.Off,
+                            "Live frontier has an invalid visual closure");
+                    }
+                }
                 captures.Add(new D{["file"]=file,["position"]=camera.GlobalPosition,["view_direction"]=-camera.GlobalBasis.Z,
                     ["neutral_material"]=neutral,["diagnostic_light"]=neutral,
                     ["neutral_shading"]="two view-space directions, actual mesh normals, no texture or fog, backface culling",
@@ -163,6 +181,7 @@ public partial class CaveLiveInspection : Node
                     ["rock_cover_m"]=canonical.ground_height(camera.GlobalPosition)-camera.GlobalPosition.Y,
                     ["cave_only_scalar"]=CaveOnly(camera.GlobalPosition),
                     ["loaded_cells"]=caves._cells.Count,["pending_cells"]=caves._pending.Count,["jobs"]=caves.job_count(),
+                    ["visible_frontier_occluders"]=visibleFrontiers,["closed_collision_frontiers"]=closedFrontiers,
                     ["viewport_size"]=frame.GetSize()});
                 GD.Print($"LIVE_CAVE_CAPTURE {file} eye={camera.GlobalPosition}");
             }
