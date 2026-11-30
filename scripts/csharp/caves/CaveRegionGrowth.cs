@@ -144,25 +144,57 @@ public partial class CaveNetwork
             var delta=Xz(finish-start);double distance=delta.Length();
             if(distance<g.flat_radius*2+12)return new();
             var side=delta.Orthogonal().Normalized();
-            float firstT=(float)(.28+R()*.12),secondT=(float)(.61+R()*.12);
-            var p=Xz(start)+delta*firstT+side*(float)(bend*distance);
-            var q=Xz(start)+delta*secondT-side*(float)(bend*distance*(.22+R()*.6));
-            if(!Inside(p)||!Inside(q))return new();
-            var startFlat=Xz(start)+(p-Xz(start)).Normalized()*(float)g.flat_radius;
-            var endFlat=Xz(finish)+(q-Xz(finish)).Normalized()*(float)g.flat_radius;
-            double one=startFlat.DistanceTo(p),two=p.DistanceTo(q),three=q.DistanceTo(endFlat);
-            double walk=one+two+three;
+            var along=delta.Normalized();
+            var startFlat=Xz(start)+along*(float)g.flat_radius;
+            var endFlat=Xz(finish)-along*(float)g.flat_radius;
+            double usable=startFlat.DistanceTo(endFlat);
+            if(usable<12)return new();
+            // Sample the same world-space fracture fields throughout the route,
+            // rather than giving every connection two identical bend stations.
+            // Pin the ends to the admitted junctions and smoothly fade lateral
+            // displacement into them; independently varying scales give the
+            // passage bends and recesses without a repeating wave.
+            int spans=Math.Clamp((int)Math.Ceiling(usable/65),2,12);
+            var planar=new List<Vector2>{Xz(start),startFlat};
+            double offsetScale=Math.Min(usable*.22,70);
+            for(int i=1;i<spans;i++)
+            {
+                float t=(float)i/spans;
+                var basePoint=startFlat.Lerp(endFlat,t);
+                var world=new Vector3(basePoint.X,Mathf.Lerp(start.Y,finish.Y,t),basePoint.Y);
+                double broad=CaveGeology.Sample(world,g.seed_id+2341,145)*2-1;
+                double fracture=CaveGeology.Sample(world,g.seed_id+2399,52)*2-1;
+                double fade=Math.Sin(Math.PI*t);
+                double displacement=(broad*.72+fracture*.28+bend*.5)*offsetScale*fade;
+                var point=basePoint+side*(float)displacement;
+                if(!Inside(point))return new();
+                planar.Add(point);
+            }
+            planar.Add(endFlat);planar.Add(Xz(finish));
+            double walk=0;
+            for(int i=2;i<planar.Count-1;i++)walk+=planar[i-1].DistanceTo(planar[i]);
             if(walk<=0||Math.Abs(finish.Y-start.Y)>walk*g.maximum_grade*.94)return new();
-            // Build the world-space route before performing terrain queries.
-            // A nonperiodic vertical bend varies the profile within grade
-            // headroom; actual 3-D controls, not planar stations with a solved
-            // floor assigned afterward, define the route.
             double slope=(finish.Y-start.Y)/walk;
-            double amplitude=(g.maximum_grade-Math.Abs(slope))*Math.Min(one,Math.Min(two,three))*.35*(R()-.5)*2;
-            var control=new[]{start,new Vector3(startFlat.X,start.Y,startFlat.Y),
-                new Vector3(p.X,(float)(start.Y+one*slope+amplitude),p.Y),
-                new Vector3(q.X,(float)(start.Y+(one+two)*slope-amplitude*.55),q.Y),
-                new Vector3(endFlat.X,finish.Y,endFlat.Y),finish};
+            // Keep the mandatory route within its grade envelope while allowing
+            // coherent bedding to change its elevation between junctions.
+            var control=new Vector3[planar.Count];
+            control[0]=start;control[^1]=finish;
+            double travelled=0;
+            for(int i=1;i<planar.Count-1;i++)
+            {
+                if(i>1)travelled+=planar[i-1].DistanceTo(planar[i]);
+                double elevation=start.Y+travelled*slope;
+                if(i>1&&i<planar.Count-2)
+                {
+                    double available=Math.Min(planar[i-1].DistanceTo(planar[i]),planar[i].DistanceTo(planar[i+1]));
+                    double bedding=CaveGeology.Sample(new Vector3(planar[i].X,(float)elevation,planar[i].Y),g.seed_id+2459,95)*2-1;
+                    elevation+=bedding*available*(g.maximum_grade-Math.Abs(slope))*.2;
+                }
+                control[i]=new Vector3(planar[i].X,(float)elevation,planar[i].Y);
+            }
+            // Junctions remain level with their rooms; the ascent/descent is
+            // distributed over the intervening segments and checked below.
+            control[1].Y=start.Y;control[^2].Y=finish.Y;
             var samples=new List<Vector3>{start};double maxGrade=0,minRoof=double.PositiveInfinity,maxDepth=0;
             for(int segment=1;segment<control.Length;segment++)
             {
