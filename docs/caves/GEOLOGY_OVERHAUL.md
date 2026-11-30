@@ -30,6 +30,16 @@ The entrance candidate now surveys natural upper floors and ledges and distingui
 
 The stronger 40-case route diagnostic retained 50 failures: 44 entrance-mesh failures and six references to one relaxed vertex below Y = -1000. All eight actual-world cases completed their sampled routes without collision failures. The candidate correction increases only the narrow protected support's underside to 4 m so supported grades through 0.5 remain resolved at the unchanged 2 m extraction grid; its scalar, shader, overlap and indexing contracts are updated together. A relaxation clamp addresses the absolute-depth leak. The isolated frozen 40-case diagnostic then passed all 477,543 assertions with zero failures, preserving all 32 synthetic cases (26 admitted, six inactive) and eight actual-world cases. It measured 48 routes, 9.197 km, 5,403 stations and 32,418 collision-source rays, with 2,821 exact lower-bed vertices and none below Y = -1000. This run deliberately retains the earlier long entrances to prove the correction independently; it does not certify the newer natural-opening formation. The integrated build separately passed 279,171 mesh-integrity assertions, 613,958 field assertions and all 342 real OpenGL GPU assertions on DLL SHA-256 `ca5e83e8b68aecd5b4f9b6da0fdffc05ab70d050c2a76bab39ed46ff789dcb28`.
 
+### Focused collision-floor continuation
+
+The GitHub fourth checkpoint `656bb7de332475e79ffef488c7d100cbc1ab4cb1` preserves the two failed full-cohort facets. The focused diagnostic uses exactly synthetic schedule index 6 (seed 2092322397, region (7,-3), grade 0.958725) and actual-world index 7 (seed 39636828, region (-4,8), grade 0.270046). It keeps the configured grade and 0.05 extraction tolerance. For every failing production facet it records, up to a stated cap, the real collision triangle, controller and scalar probes, the same ray without geometric relaxation, and a sampled local scalar-floor grade.
+
+```sh
+godot --headless --path . --audio-driver Dummy res://tools/csharp/cave_generation_safety_survey.tscn -- known-facets
+```
+
+This is a separately named targeted report; it cannot mark the complete cohort as visited and it does not change production geometry. A rejected or route-less focused case fails the diagnostic rather than silently skipping a historical failure. The unmodified default 32+8 safety survey, or its extended version, remains the required broad gate. The focused mode still requires a native build and execution before its evidence can be interpreted.
+
 ## Formation before navigation
 
 ### World material layers and natural surface failure

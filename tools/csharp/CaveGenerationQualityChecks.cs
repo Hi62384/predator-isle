@@ -15,18 +15,22 @@ namespace PredatorIsle.Checks;
 internal static class CaveGenerationQualityChecks
 {
     internal static D Measurements { get; private set; } = new();
-    internal static void Run(Action<bool, string> require, bool extended)
+    // These are immutable indexes in the original 32+8 schedule, not newly
+    // searched seeds. The focused diagnostic cannot certify the full cohort.
+    private const int KnownSyntheticFacetCase=6,KnownWorldFacetCase=7;
+    internal static void Run(Action<bool, string> require, bool extended, bool focused=false)
     {
         CaveErosionPlanChecks.Run(require);
         CaveSupportClearanceChecks.Run(require);
         CaveGeologicalNavigationChecks.Run(require);
-        int requested=extended?128:32, admitted=0,rejected=0,mouthsTotal=0,noMouths=0,routes=0,mandatory=0;
+        int scheduled=extended?128:32, requested=focused?1:scheduled, admitted=0,rejected=0,mouthsTotal=0,noMouths=0,routes=0,mandatory=0;
         int probes=0,air=0,geologicalAir=0,collisionRays=0;
         int bedAir=0,bedVertices=0,bedRays=0;var bedCases=new A();
         double minimumY=double.PositiveInfinity,maximumY=double.NegativeInfinity;
         var cases=new A();var collisionCases=new A();var coverCases=new A();var retained=new List<double>();var watch=System.Diagnostics.Stopwatch.StartNew();
-        for(int i=0;i<requested;i++)
+        for(int i=0;i<scheduled;i++)
         {
+            if(focused&&i!=KnownSyntheticFacetCase)continue;
             long seed=(long)(CaveGeometryMetrics.Rank(i,19,-7,0x51a7c0de)&0x7fffffff);
             ulong rank=CaveGeometryMetrics.Rank(i,-11,31,0x51a7c0de);
             var cell=new Vector2I((int)(rank%17)-8,(int)((rank>>16)%17)-8);int landscape=i%4;
@@ -46,7 +50,8 @@ internal static class CaveGenerationQualityChecks
             Verify(GD.VarToBytes(region).AsSpan().SequenceEqual(GD.VarToBytes(reverse.region(cell))),"Geology changes with discovery order");
             Verify(GD.VarToBytes(network.connections(cell,cell+Vector2I.Right)).AsSpan().SequenceEqual(
                 GD.VarToBytes(reverse.connections(cell+Vector2I.Right,cell))),"Canonical cross-region traversal changes with discovery order");
-            var record=new D{["seed"]=seed,["region"]=new A{cell.X,cell.Y},["landscape"]=landscape,["valid"]=region["valid"]};cases.Add(record);
+            var record=new D{["seed"]=seed,["region"]=new A{cell.X,cell.Y},["landscape"]=landscape,["valid"]=region["valid"],["schedule_index"]=i};cases.Add(record);
+            if(focused)Verify(seed==2092322397&&cell==new Vector2I(7,-3),"Focused synthetic fixture identity changed");
             if(!region["valid"].AsBool())
             {
                 rejected++;record["reason"]=region["reason"];
@@ -100,7 +105,8 @@ internal static class CaveGenerationQualityChecks
             if(localAir>0)retained.Add((double)remaining/localAir);
             record["air_probes"]=localAir;record["air_remaining_without_routes"]=remaining;
             {
-                var collision=CaveTraversalMeshChecks.Run(traversal.Field,edges,network.maximum_grade,Verify);
+                var collision=CaveTraversalMeshChecks.Run(traversal.Field,edges,network.maximum_grade,Verify,diagnoseFacets:focused);
+                collision["schedule_index"]=i;
                 collision["family"]="synthetic";collision["seed"]=seed;collision["region"]=new A{cell.X,cell.Y};
                 collision["canonical_route_surface_columns"]=traversal.SurfaceColumns;
                 collisionCases.Add(collision);
@@ -108,16 +114,24 @@ internal static class CaveGenerationQualityChecks
             }
             GD.Print($"CAVE_QUALITY_CASE synthetic:{i} seed={seed} region={cell} routes={edges.Length} air_probes={localAir} bed_air={bed["air_witnesses"]}");
         }
-        collisionRays+=CheckWorldRouteCollision(collisionCases,coverCases,require);
-        require(admitted>=requested/3,"Representative survey admitted too few geological regions");
-        require(air>100,"Representative survey measured insufficient actual void");
-        require(air>0&&(double)geologicalAir/air>=.7,"Most actual cave volume is still created by navigation routes");
+        collisionRays+=CheckWorldRouteCollision(collisionCases,coverCases,require,focused);
+        if(focused)
+        {
+            require(cases.Count==1&&admitted==1&&routes>0,"Focused synthetic case no longer provides an admitted walking route");
+            require(collisionCases.Count==2,"Focused diagnostic did not preserve both scheduled cases");
+        }
+        else
+        {
+            require(admitted>=requested/3,"Representative survey admitted too few geological regions");
+            require(air>100,"Representative survey measured insufficient actual void");
+            require(air>0&&(double)geologicalAir/air>=.7,"Most actual cave volume is still created by navigation routes");
+            require(bedAir>0&&bedVertices>0&&bedRays>0,
+                "Fixed generated cohort never reached Y=-1000 in actual field, mesh and collision-source geometry");
+        }
         require(collisionRays>0,"No mandatory route checked against extracted collision-source triangles");
-        require(bedAir>0&&bedVertices>0&&bedRays>0,
-            "Fixed generated cohort never reached Y=-1000 in actual field, mesh and collision-source geometry");
         Measurements=new D
         {
-            ["schema"]="geology-first-architecture-v1",["geological_plan_checks"]=CaveErosionPlanChecks.Measurements,
+            ["schema"]="geology-first-architecture-v1",["focused_known_facets"]=focused,["geological_plan_checks"]=CaveErosionPlanChecks.Measurements,
             ["requested"]=requested,["admitted"]=admitted,["rejected"]=rejected,
             ["surface_entrances"]=mouthsTotal,["regions_without_surface_entrances"]=noMouths,["mandatory_anchors"]=mandatory,
             ["traversal_edges"]=routes,["actual_field_probes"]=probes,["actual_air_probes"]=air,
@@ -244,7 +258,7 @@ internal static class CaveGenerationQualityChecks
         }
     }
 
-    private static int CheckWorldRouteCollision(A cases,A coverCases,Action<bool,string> require)
+    private static int CheckWorldRouteCollision(A cases,A coverCases,Action<bool,string> require,bool focused)
     {
         using var keeper=new TerrainBenchmarkResources();
         var terrain=keeper.Retain(GD.Load<Resource>("res://config/world/terrain_settings.tres"));
@@ -254,6 +268,7 @@ internal static class CaveGenerationQualityChecks
         // search for successful networks or omit awkward entrances.
         for(int i=0;i<8;i++)
         {
+            if(focused&&i!=KnownWorldFacetCase)continue;
             long seed=(long)(CaveGeometryMetrics.Rank(i,19,-7,0x51a7c0de)&0x7fffffff);
             ulong rank=CaveGeometryMetrics.Rank(i,-11,31,0x51a7c0de);
             var cell=new Vector2I((int)(rank%17)-8,(int)((rank>>16)%17)-8);
@@ -261,7 +276,8 @@ internal static class CaveGenerationQualityChecks
             using var work=new CaveWorkload();
             Verify(work.configure(terrain,settings,seed,0),"Collision world configuration rejected");
             var region=work.network.region(cell);
-            var record=new D{["family"]="actual-world",["seed"]=seed,["region"]=new A{cell.X,cell.Y},["valid"]=region["valid"]};
+            var record=new D{["family"]="actual-world",["seed"]=seed,["region"]=new A{cell.X,cell.Y},["valid"]=region["valid"],["schedule_index"]=i};
+            if(focused)Verify(seed==39636828&&cell==new Vector2I(-4,8),"Focused actual-world fixture identity changed");
             cases.Add(record);
             if(!region["valid"].AsBool())
             {
@@ -277,13 +293,13 @@ internal static class CaveGenerationQualityChecks
             var cover=CheckGeneratedCover(field,seed,Verify);cover["family"]="actual-world";cover["seed"]=seed;cover["region"]=new A{cell.X,cell.Y};coverCases.Add(cover);
             using var traversal=new CaveTraversalSurface(field,edges,Verify);
             foreach(var edge in edges)CheckRoute(traversal.Field,edge,work.network.maximum_grade,Verify);
-            var measured=CaveTraversalMeshChecks.Run(traversal.Field,edges,work.network.maximum_grade,Verify);record["collision"]=measured;
+            var measured=CaveTraversalMeshChecks.Run(traversal.Field,edges,work.network.maximum_grade,Verify,diagnoseFacets:focused);record["collision"]=measured;
             measured["canonical_route_surface_columns"]=traversal.SurfaceColumns;
             if(measured["routes"].AsInt32()>0)networks++;
             rays+=measured["floor_rays"].AsInt32()+measured["head_and_shoulder_rays"].AsInt32();
             GD.Print($"CAVE_QUALITY_CASE world:{i} seed={seed} region={cell} routes={measured["routes"]} samples={measured["sample_positions"]}");
         }
-        require(networks>=2,"Fixed actual-world cohort did not verify complete collision routes in multiple networks");
+        require(networks>=(focused?1:2),focused?"Focused actual-world case no longer provides an admitted walking route":"Fixed actual-world cohort did not verify complete collision routes in multiple networks");
         return rays;
     }
 }

@@ -89,9 +89,11 @@ internal static class CaveTraversalMeshChecks
             ["field_air_at_minus_999"]=field.sample(witness)<0,["bed_vertices"]=contacts,["collision_ray_hit_bed"]=bedHit};
     }
 
-    internal static D Run(CaveField field,IEnumerable<D> edges,double permittedGrade,Action<bool,string> require,bool smoothSurface=true)
+    internal static D Run(CaveField field,IEnumerable<D> edges,double permittedGrade,Action<bool,string> require,bool smoothSurface=true,bool diagnoseFacets=false)
     {
         using var cache=new TriangleCache(field,smoothSurface);
+        using var unrelaxed=diagnoseFacets&&smoothSurface?new TriangleCache(field,false):null;
+        var facetDiagnostics=new A();int failedFacets=0;
         var floorOffsets=new List<double>();var grades=new List<double>();var facetGrades=new List<double>();
         int routes=0,samples=0,floorRays=0,clearanceRays=0;
         double length=0;var timer=System.Diagnostics.Stopwatch.StartNew();
@@ -126,7 +128,7 @@ internal static class CaveTraversalMeshChecks
                     {
                         var foot=point+side*(float)(Math.Min(.55,width*.25)*lane);
                         var start=foot+Vector3.Up*1.5f;
-                        bool hit=cache.Raycast(start,start-Vector3.Up*3.5f,out float distance,out var normal);
+                        bool hit=cache.Raycast(start,start-Vector3.Up*3.5f,out float distance,out var normal,out var facet);
                         floorRays++;
                         require(hit&&distance is >=.75f and <=2.25f,
                             $"Collision floor missing or displaced on {label} at {foot}; hit={hit}, distance={distance}");
@@ -137,8 +139,14 @@ internal static class CaveTraversalMeshChecks
                             // Averaging two samples can hide a steep triangle
                             // followed by a flat one. Check the actual hit
                             // facet's slope in the direction of walking too.
-                            double grade=Math.Abs(normal.Dot(tangent))/Math.Max(1e-8,Math.Abs(normal.Y));
+                            double grade=FacetGrade(normal,tangent);
                             facetGrades.Add(grade);
+                            if(grade>maximumGrade+.05)
+                            {
+                                failedFacets++;
+                                if(diagnoseFacets&&facetDiagnostics.Count<16)
+                                    facetDiagnostics.Add(DescribeFacet(field,unrelaxed,label,lane,point,start,tangent,distance,normal,facet,grade));
+                            }
                             require(grade<=maximumGrade+.05,
                                 $"Collision floor facet exceeds protected grade on {label} at {floor}, lane {lane}: {grade} > {maximumGrade} + 0.05");
                         }
@@ -178,10 +186,88 @@ internal static class CaveTraversalMeshChecks
             ["collision_floor_offset_m"]=CaveGeometryMetrics.Distribution(floorOffsets),
             ["collision_floor_grade"]=CaveGeometryMetrics.Distribution(grades),["per_route"]=perRoute,
             ["collision_floor_facet_grade"]=CaveGeometryMetrics.Distribution(facetGrades),
+            ["failed_facet_count"]=failedFacets,["focused_facet_diagnostics_enabled"]=diagnoseFacets,
+            ["focused_facet_diagnostics"]=facetDiagnostics,["focused_facet_diagnostics_truncated"]=diagnoseFacets&&failedFacets>facetDiagnostics.Count,
             ["extracted_chunks"]=cache.Extractions,["maximum_cached_chunks"]=cache.PeakCount,
             ["maximum_cached_numeric_bytes"]=cache.PeakBytes,["mesh_generation_ms"]=cache.MeshMilliseconds,
             ["elapsed_ms"]=timer.Elapsed.TotalMilliseconds,
             ["scope"]="Every protected edge, including endpoints, sampled at <=2m against production 2m collision-source triangles: three floor lanes, nominal headroom minus 0.5m and shoulders at 70% half-width measured from the actual hit floor, sample-to-sample floor grade and the actual hit facet's grade in the walking direction. This does not replace live character/physics or composite terrain-entrance acceptance."};
+    }
+
+    private static double FacetGrade(Vector3 normal,Vector3 tangent)=>Math.Abs(normal.Dot(tangent))/Math.Max(1e-8,Math.Abs(normal.Y));
+
+    // Diagnostic only. Compare the same production field and ray, changing
+    // just geometric relaxation. Record the actual triangles and local
+    // scalar/controllers, rather than inferring a field error from a mesh ray.
+    internal readonly record struct Facet(Vector3 A,Vector3 B,Vector3 C)
+    {
+        internal Facet Offset(Vector3 origin)=>new(A+origin,B+origin,C+origin);
+    }
+    private static A Coordinates(Vector3 p)=>new(){p.X,p.Y,p.Z};
+    private static D FieldProbe(CaveField field,Vector3 p)
+    {
+        double value=field.SampleWithController(p,out int controller);
+        int feature=controller>=0?controller/2:-1;
+        return new D{["point"]=Coordinates(p),["scalar"]=value,["controller"]=controller,
+            ["feature_kind"]=feature>=0&&feature<field.Kinds.Count?(int)field.Kinds[feature]:-1};
+    }
+    private static D DescribeHit(CaveField field,Vector3 start,float distance,Vector3 normal,Facet facet,Vector3 tangent)
+    {
+        var p=start-Vector3.Up*distance;
+        return new D{["point"]=Coordinates(p),["distance_m"]=distance,["normal"]=Coordinates(normal),
+            ["grade"]=FacetGrade(normal,tangent),["field_normal"]=Coordinates(field.Normal(p)),
+            ["triangle_world_vertices"]=new A{Coordinates(facet.A),Coordinates(facet.B),Coordinates(facet.C)},
+            ["triangle_area_m2"]=(facet.B-facet.A).Cross(facet.C-facet.A).Length()*.5f,
+            ["scalar_probes"]=new A{FieldProbe(field,p),FieldProbe(field,p+Vector3.Up*.02f),
+                FieldProbe(field,p-Vector3.Up*.02f),FieldProbe(field,facet.A),FieldProbe(field,facet.B),FieldProbe(field,facet.C)}};
+    }
+    private static Vector3? FindScalarFloor(CaveField field,Vector3 start)
+    {
+        // Bounded first air-to-rock bracket sampled at 5cm, then refined.
+        // It is a local diagnostic, not a substitute for extracted collision.
+        if(field.Sample(start)>=0)return null;
+        var previous=start;
+        for(int i=1;i<=70;i++)
+        {
+            var p=start-Vector3.Up*(i*.05f);
+            if(field.Sample(p)<0){previous=p;continue;}
+            var air=previous;var rock=p;
+            for(int step=0;step<12;step++)
+            {
+                var middle=(air+rock)*.5f;
+                if(middle==air||middle==rock)break;
+                if(field.Sample(middle)<0)air=middle;else rock=middle;
+            }
+            return (air+rock)*.5f;
+        }
+        return null;
+    }
+    private static D DescribeFacet(CaveField field,TriangleCache? unrelaxed,string route,int lane,Vector3 nominal,
+        Vector3 start,Vector3 tangent,float distance,Vector3 normal,Facet facet,double grade)
+    {
+        var result=new D{["route"]=route,["lane"]=lane,["nominal_route_point"]=Coordinates(nominal),
+            ["ray_start"]=Coordinates(start),["walking_tangent"]=Coordinates(tangent),["production_grade"]=grade,
+            ["production"]=DescribeHit(field,start,distance,normal,facet,tangent)};
+        if(unrelaxed is not null)
+        {
+            bool hit=unrelaxed.Raycast(start,start-Vector3.Up*3.5f,out float rawDistance,out var rawNormal,out var rawFacet);
+            result["unrelaxed_hit"]=hit;
+            if(hit)result["unrelaxed"]=DescribeHit(field,start,rawDistance,rawNormal,rawFacet,tangent);
+        }
+        var center=FindScalarFloor(field,start);
+        var first=FindScalarFloor(field,start-tangent*.1f);var last=FindScalarFloor(field,start+tangent*.1f);
+        result["scalar_floor_bracket_found"]=center.HasValue;
+        if(center is Vector3 c)result["scalar_floor"]=FieldProbe(field,c);
+        if(first is Vector3 a&&last is Vector3 b)
+        {
+            double run=new Vector2(b.X-a.X,b.Z-a.Z).Length();
+            if(run>0)
+            {
+                result["sampled_scalar_grade"]=Math.Abs(b.Y-a.Y)/run;
+                result["sampled_scalar_grade_endpoints"]=new A{FieldProbe(field,a),FieldProbe(field,b)};
+            }
+        }
+        return result;
     }
 
     private readonly record struct Triangle(Vector3 A,Vector3 E1,Vector3 E2,Vector3 Low,Vector3 High);
@@ -211,9 +297,10 @@ internal static class CaveTraversalMeshChecks
         private static Vector3I Bin(Vector3 p)=>new(Math.Clamp((int)MathF.Floor(p.X/8),0,7),
             Math.Clamp((int)MathF.Floor(p.Y/8),0,7),Math.Clamp((int)MathF.Floor(p.Z/8),0,7));
         internal bool Raycast(Vector3 start,Vector3 end,out float distance)=>Raycast(start,end,out distance,out _);
-        internal bool Raycast(Vector3 start,Vector3 end,out float distance,out Vector3 normal)
+        internal bool Raycast(Vector3 start,Vector3 end,out float distance,out Vector3 normal)=>Raycast(start,end,out distance,out normal,out _);
+        internal bool Raycast(Vector3 start,Vector3 end,out float distance,out Vector3 normal,out Facet facet)
         {
-            distance=float.PositiveInfinity;normal=Vector3.Zero;var delta=end-start;float length=delta.Length();
+            distance=float.PositiveInfinity;normal=Vector3.Zero;facet=default;var delta=end-start;float length=delta.Length();
             if(length<1e-5)return false;var direction=delta/length;
             var low=start.Min(end)-Vector3.One*.0001f;var high=start.Max(end)+Vector3.One*.0001f;
             var first=Bin(low);var last=Bin(high);
@@ -231,7 +318,8 @@ internal static class CaveTraversalMeshChecks
                 var q=s.Cross(t.E1);float v=inverse*direction.Dot(q);
                 if(v<-.00001f||u+v>1.00001f)continue;
                 float hit=inverse*t.E2.Dot(q);
-                if(hit>.0001f&&hit<=length&&hit<distance){distance=hit;normal=t.E2.Cross(t.E1).Normalized();}
+                if(hit>.0001f&&hit<=length&&hit<distance)
+                {distance=hit;normal=t.E2.Cross(t.E1).Normalized();facet=new Facet(t.A,t.A+t.E1,t.A+t.E2);}
             }
             return float.IsFinite(distance);
         }
@@ -261,17 +349,18 @@ internal static class CaveTraversalMeshChecks
             PeakCount=Math.Max(PeakCount,cells.Count);PeakBytes=Math.Max(PeakBytes,bytes);return cell;
         }
         internal bool Raycast(Vector3 start,Vector3 end,out float distance)=>Raycast(start,end,out distance,out _);
-        internal bool Raycast(Vector3 start,Vector3 end,out float distance,out Vector3 normal)
+        internal bool Raycast(Vector3 start,Vector3 end,out float distance,out Vector3 normal)=>Raycast(start,end,out distance,out normal,out _);
+        internal bool Raycast(Vector3 start,Vector3 end,out float distance,out Vector3 normal,out Facet facet)
         {
-            distance=float.PositiveInfinity;normal=Vector3.Zero;
+            distance=float.PositiveInfinity;normal=Vector3.Zero;facet=default;
             var first=(Vector3I)((start.Min(end)-Vector3.One*.0001f)/64).Floor();
             var last=(Vector3I)((start.Max(end)+Vector3.One*.0001f)/64).Floor();
             for(int z=first.Z;z<=last.Z;z++)for(int y=first.Y;y<=last.Y;y++)for(int x=first.X;x<=last.X;x++)
             {
                 var key=new Vector3I(x,y,z);if(!field.HasChunk(key))continue;
                 var origin=(Vector3)key*64;
-                if(Get(key).Raycast(start-origin,end-origin,out float hit,out var candidate)&&hit<distance)
-                {distance=hit;normal=candidate;}
+                if(Get(key).Raycast(start-origin,end-origin,out float hit,out var candidate,out var localFacet)&&hit<distance)
+                {distance=hit;normal=candidate;facet=localFacet.Offset(origin);}
             }
             return float.IsFinite(distance);
         }
