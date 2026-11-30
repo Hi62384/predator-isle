@@ -32,6 +32,7 @@ jobs:
         suite: [safety, geometry, native]
     env:
       LP_NUM_THREADS: '2'
+    steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
