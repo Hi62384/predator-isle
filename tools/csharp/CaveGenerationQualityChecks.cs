@@ -16,6 +16,7 @@ internal static class CaveGenerationQualityChecks
     internal static D Measurements {get;private set;}=new();
     internal static void Run(Action<bool,string> require,bool extended)
     {
+        CheckErosionPlans(require);
         int requested=extended?256:32,valid=0,deep=0,mountainMouths=0,shaftCount=0;
         int rejected=0,edgesTotal=0,roomsTotal=0,connections=0,erosionVolumes=0,complexRegions=0;
         double maxComplexReach=0;
@@ -239,6 +240,36 @@ internal static class CaveGenerationQualityChecks
             ["at_least_80m_wide_and_20m_high"]=cavernSections.Count(s=>s.Width>=80 && s.Height>=20)
         };
         GD.Print("Procedural cave quality: "+Json.Stringify(Measurements));
+    }
+
+    private static void CheckErosionPlans(Action<bool,string> require)
+    {
+        var signatures=new HashSet<string>();int branches=0;
+        for(int seed=0;seed<16;seed++)
+        {
+            bool Admit(Vector3 a,Vector3 b,float w,float h)=>b.Length()<1500&&w>0&&h>0;
+            var first=CaveErosionPlan.Grow(Vector3.Zero,seed,48,Admit);
+            var second=CaveErosionPlan.Grow(Vector3.Zero,seed,48,Admit);
+            require(first.Count==48&&first.SequenceEqual(second),"Geological growth is not deterministic or fails its bounded budget");
+            var children=new Dictionary<int,int>();
+            for(int i=0;i<first.Count;i++)
+            {
+                var part=first[i];
+                require(part.A.IsFinite()&&part.B.IsFinite()&&part.Width>0&&part.Height>0&&part.Parent<i,
+                    "Invalid geological erosion sweep");
+                if(part.Parent>=0)
+                {
+                    require(part.A==first[part.Parent].B,"Geological erosion frontier is disconnected");
+                    children[part.Parent]=children.GetValueOrDefault(part.Parent)+1;
+                }
+                else require(part.A==Vector3.Zero,"Geological erosion root moved");
+            }
+            branches+=children.Count(pair=>pair.Value>1);
+            signatures.Add(string.Join(";",first.Take(4).Select(v=>$"{v.B.X:F1},{v.B.Y:F1},{v.B.Z:F1}")));
+        }
+        require(signatures.Count==16&&branches>0,"Geological growth lacks seed diversity or branching");
+        var rejected=CaveErosionPlan.Grow(Vector3.Zero,123,48,(a,b,w,h)=>false);
+        require(rejected.Count==0,"Geological growth bypassed terrain admission");
     }
 
     private static int MeasureSections(CaveField field,D[] edges,long seed,
