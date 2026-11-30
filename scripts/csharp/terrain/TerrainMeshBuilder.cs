@@ -17,7 +17,15 @@ public partial class TerrainMeshBuilder : RefCounted
     public double chunk_size { get; set; } = 256;
     public long world_seed { get; set; } = 73921;
     public double water_level { get; set; }
-    public Resource settings { get; set; } = GD.Load<Resource>("res://config/world/terrain_settings.tres");
+    // Explicitly configured workers do not need to load (and immediately
+    // abandon) the default C# Resource graph. Repeated transient cached
+    // wrappers can race Godot's managed finalizer during large workloads.
+    private Resource? settingsResource;
+    public Resource settings
+    {
+        get => settingsResource ??= GD.Load<Resource>("res://config/world/terrain_settings.tres");
+        set => settingsResource=value;
+    }
     public bool profile_build { get; set; }
     public bool prune_unused_halo { get; set; } = true;
     public bool interleave_badlands_normals { get; set; } = true;

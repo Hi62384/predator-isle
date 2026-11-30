@@ -11,6 +11,15 @@ internal static class SurfaceBatchChecks
 {
     internal static void Run(Action<bool, string> require)
     {
+        var mouth=new Vector3(-130,20,198);
+        foreach(float offset in new[]{-420f,-300f,-96f,0f,96f,420f})
+            require(SurfaceStreamingPolicy.RetainPublishedMouth(mouth,mouth+new Vector3(0,100,offset),Vector3.Inf),
+                "Published mouth lost its bounded flyby retention envelope");
+        require(!SurfaceStreamingPolicy.RetainPublishedMouth(mouth,mouth+new Vector3(0,100,500),Vector3.Inf),
+            "Distant published mouth never retired");
+        require(SurfaceStreamingPolicy.RetainPublishedMouth(mouth,mouth+new Vector3(0,100,500),mouth+Vector3.Right*120),
+            "Flyby retirement ignored the protected player's nearby entrance");
+
         bool Equal(Variant a, Variant b) => GD.VarToBytes(a).SequenceEqual(GD.VarToBytes(b));
         var script = GD.Load<GDScript>("res://scripts/caves/surface_batch.gd");
         foreach (int count in new[] { 0, 1, 2, 4, 9, 64, 65 })

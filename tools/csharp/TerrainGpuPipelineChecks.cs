@@ -398,6 +398,9 @@ internal static class TerrainGpuPipelineChecks
         var settings = new TerrainConfiguration();
         foreach (string biome in new[] { "grass", "forest", "savanna", "swamp", "jungle", "mountain", "tropical", "badlands", "quarry", "wise_mountains", "volcanic", "spore_forest", "radiation_wasteland", "crystal_wastes", "insect_colony", "alien_infected" })
             settings.Set(biome + "_coverage", biome == "grass" ? 100.0 : 0.0);
+        // Default child presets may be shared by ResourceLoader. A fixture
+        // override must never mutate the cached real world configuration.
+        settings.alien_infected=settings.alien_infected.DuplicateDeep(Resource.DeepDuplicateMode.All);
         settings.alien_infected.Set("overlay_strength", 0.0);
         settings.beaches_enabled = settings.rocky_coast_enabled = false;
         settings.island_size = 100400;

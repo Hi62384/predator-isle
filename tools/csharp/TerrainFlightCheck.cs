@@ -399,7 +399,11 @@ public partial class TerrainFlightCheck : Node
             {
                 var stream=terrain.GetNode<PredatorIsle.Caves.CaveStreamer>("CaveStreaming");
                 bool visible = stream._surface_transaction?.committed==true&&mouthColumns.Keys.All(key=>stream._surface_columns.ContainsKey(key));
-                if (sawBeachEntrance && !visible) beachEntranceDropouts++;
+                if(sawBeachEntrance && !visible)
+                {
+                    if(beachEntranceDropouts==0)GD.Print($"First published entrance dropout at {t:F2}s, offset={camera.GlobalPosition.Z-beachMouth.Z:F1}, region={stream._region}, discovery={stream._discovery_pending}, status={stream.surface_status}, columns={stream._surface_columns}, wanted={stream._detail_columns}");
+                    beachEntranceDropouts++;
+                }
                 sawBeachEntrance |= visible;
                 if (Math.Abs(camera.GlobalPosition.Z-beachMouth.Z) < 96)
                 {

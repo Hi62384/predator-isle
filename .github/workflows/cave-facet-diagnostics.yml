@@ -20,6 +20,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: cave-facet-diagnostic-${{ github.ref }}
   cancel-in-progress: true
@@ -32,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [safety, geometry, native, flight, persistence, visual]
+        suite: [safety, geometry, native, surface-biomes, flight, persistence, visual]
     env:
       LP_NUM_THREADS: '2'
     steps:
@@ -77,10 +78,16 @@ jobs:
         run: |
           set -uo pipefail
           failed=0
-          for suite in geological-field-only mesh-integrity-only surface-opening-only geological-entrance-only cave-integration-only cave-authority-only cave-exploration-only cave-lifetime-only discovery-only rings-only cave-biomes-only gpu-all-biomes-only; do
+          for suite in geological-field-only mesh-integrity-only surface-opening-only geological-entrance-only cave-integration-only cave-authority-only cave-exploration-only cave-lifetime-only discovery-only rings-only cave-biomes-only; do
             "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- "$suite" 2>&1 | tee "$RUNNER_TEMP/$suite.log" || failed=1
           done
           exit "$failed"
+      - name: All surface biome payload and collision checks
+        if: matrix.suite == 'surface-biomes'
+        timeout-minutes: 10
+        run: |
+          set -o pipefail
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- gpu-all-biomes-only 2>&1 | tee "$RUNNER_TEMP/gpu-all-biomes-only.log"
       - name: Compatibility GPU lattice parity
         if: matrix.suite == 'native' && !cancelled()
         timeout-minutes: 8
@@ -93,6 +100,16 @@ jobs:
         run: |
           set -o pipefail
           "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/terrain_flight_observed.tscn -- sprint long-flight audit-ground flight-evidence-label=cave-layout-29 2>&1 | tee "$RUNNER_TEMP/terrain-flight.log"
+      - name: Restore verified layout 29 checkpoint
+        id: restore-startup
+        if: matrix.suite == 'persistence'
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: verified-canonical-startup-resources
+          path: ${{ runner.temp }}/previous-verified-startup
+          github-token: ${{ github.token }}
+          run-id: 46516049357
       - name: Regenerate and independently verify startup caches
         if: matrix.suite == 'persistence'
         timeout-minutes: 23
@@ -101,7 +118,13 @@ jobs:
           # All .res files here are generated caches. No outdated resources
           # may accidentally satisfy this fresh-process verification.
           find data/caves -maxdepth 1 -type f -name '*.res' -delete
-          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- bake-startup-caves 2>&1 | tee "$RUNNER_TEMP/bake-startup-caves.log"
+          if [ "${{ steps.restore-startup.outcome }}" = success ] && [ "$(find "$RUNNER_TEMP/previous-verified-startup" -maxdepth 1 -name 'region_*.res' | wc -l)" -eq 9 ]; then
+            cp "$RUNNER_TEMP/previous-verified-startup/"*.res data/caves/
+          else
+            "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- bake-startup-caves 2>&1 | tee "$RUNNER_TEMP/bake-startup-caves.log"
+          fi
+          # Never trust the restored checkpoint alone: prove all bytes
+          # against fresh discovery, extraction and full-halo promotion.
           "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- verify-startup-caves 2>&1 | tee "$RUNNER_TEMP/verify-startup-caves.log"
           git status --short -- data/caves > "$RUNNER_TEMP/cache-changed-paths.log"
           test "$(find data/caves -maxdepth 1 -name 'region_*.res' | wc -l)" -eq 9

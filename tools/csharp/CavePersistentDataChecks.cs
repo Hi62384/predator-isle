@@ -28,7 +28,7 @@ internal static class CavePersistentDataChecks
             require(columns.Count is >0 and <=64,"Generated startup entrance has no bounded exposed surface: "+point);
             string path=CaveWorkload.EntrancePath(point);
             var fresh=work.BuildEntranceSurface(map,columns);
-            var cached=ResourceLoader.Exists(path)?GD.Load<Resource>(path):null;
+            using var cached=ResourceLoader.Exists(path)?ResourceLoader.Load<Resource>(path,"",ResourceLoader.CacheMode.Ignore):null;
             bool current=cached is not null&&cached.GetMeta("signature","").AsString()==signature;
             // Extension/local-water surfaces use the existing streamed portal
             // pipeline. They must never accidentally reuse a standard bake.

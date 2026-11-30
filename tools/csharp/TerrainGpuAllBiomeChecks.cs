@@ -27,6 +27,10 @@ internal static class TerrainGpuAllBiomeChecks
         if(onlyBiome is not null&&Array.IndexOf(Names,onlyBiome)<0)
             throw new ArgumentException("Unknown canonical biome "+onlyBiome,nameof(onlyBiome));
         using var resources=new TerrainBenchmarkResources();
+        // Keep the real source graph's managed wrappers and native references
+        // alive throughout all sixteen cases. Never dispose a retained
+        // settings wrapper between cases; it owns cached C# child resources.
+        var defaults=resources.Retain(GD.Load<Resource>("res://config/world/terrain_settings.tres"));
         var topology=new TerrainRingTopology();
         var geometry=new TerrainRingMeshGeometry(topology,false)
             {GenerateShapeRefinement=false};
@@ -41,13 +45,14 @@ internal static class TerrainGpuAllBiomeChecks
             {
                 if(onlyBiome is not null&&biome!=onlyBiome)continue;
                 GD.Print("GPU visual and collision parity for biome: "+biome);
-                using var settings=TerrainGpuPipelineChecks.GrassSettings();
+                var settings=resources.Retain(TerrainGpuPipelineChecks.GrassSettings());
                 if(biome!="grass")
                 {
                     settings.Set("grass_coverage",0.0);
                     settings.Set(biome+"_coverage",100.0);
                 }
-                resources.Retain(settings);
+                require(GodotObject.IsInstanceValid(defaults)&&GodotObject.IsInstanceValid(settings),
+                    "Retained terrain fixture resource graph was released before its consumer");
                 using var builder=new TerrainMeshBuilder{settings=settings,world_seed=73921};
                 builder._configure_noise();
                 long beforeAlloc=GC.GetAllocatedBytesForCurrentThread();

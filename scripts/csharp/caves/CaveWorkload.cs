@@ -126,7 +126,7 @@ public partial class CaveWorkload : RefCounted
     {
         string path=StartupMapPath(cell);
         if (!ResourceLoader.Exists(path)) return null;
-        var resource=GD.Load<Resource>(path);
+        using var resource=ResourceLoader.Load<Resource>(path,"",ResourceLoader.CacheMode.Ignore);
         if(resource == null || resource.GetMeta("signature","").AsString()!=MapSignature())return null;
         var bytes=resource.GetMeta("map",Array.Empty<byte>()).AsByteArray();
         if(bytes.Length==0||bytes.Length>64*1024*1024||
