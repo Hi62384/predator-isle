@@ -48,6 +48,24 @@ internal static class CaveMeshIntegrityChecks
     internal static void Run(Action<bool,string> require)
     {
         CheckEndpointWeld(require);
+        // The fixed full-cohort survey exposed subcell CSG folds in these
+        // two generated chunks. Independently check topology as well as the
+        // canonical field orientation, rather than flipping individual faces.
+        foreach(var item in new[]{(132837763L,new Vector2I(-3,-2),new Vector3I(-54,1,-27)),
+            (308136598L,new Vector2I(3,-2),new Vector3I(82,-9,-47))})
+        {
+            var surface=Callable.From<double,double,double>((x,z)=>120);
+            var water=Callable.From<double,double,double>((x,z)=>-2000);
+            using var generated=new CaveNetwork{activity=.82,EntrancesPerRegion=3,geological_morphology=true,chamber_variety=true};
+            generated.configure(surface,water,item.Item1,-1000);
+            var region=generated.region(item.Item2);
+            using var source=new CaveField{maximum_depth=-1000,minimum_roof=generated.minimum_roof};
+            require(source.compile(new A{region},surface),"Generated fold regression compilation failed");
+            using var extractor=new CaveMesher{SmoothSurface=true};
+            using var patch=extractor.build(source,item.Item3,2);
+            require(patch.Count>0,"Generated fold regression has no mesh");
+            Inspect(source,patch,(Vector3)item.Item3*64,require);
+        }
         // Quad split must avoid an ill-conditioned diagonal without changing
         // the four canonical boundary cuts. A perfect square keeps the old tie.
         require(CaveMesher.BetterQuadDiagonal(new Vector3(0,0,0),new Vector3(1,0,0),

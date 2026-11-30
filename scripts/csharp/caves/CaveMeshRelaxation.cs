@@ -149,6 +149,13 @@ internal sealed class CaveMeshRelaxation
             }
         } while (changed);
 
+        // Exact edge roots do not by themselves resolve a subcell CSG
+        // crease. Repair a folded two-face patch only when an alternative
+        // internal diagonal is supported by the canonical scalar on both
+        // sides. The patch boundary, all vertices and winding stay intact.
+        if(stratified&&!preciseShore)
+            RepairSurfaceFolds(field,origin,portal,protectedFloors,corners,faces);
+
         foreach (ref var corner in corners) corner.Normal = Vector3.Zero;
         for (int i = 0; i < faces.Length; i++)
         {
@@ -188,7 +195,106 @@ internal sealed class CaveMeshRelaxation
         }
     }
 
-    private static bool OnProtectedFloor(ICaveField source,Vector3 point)
+    private static bool OnBoundary(Vector3 a,Vector3 b,Vector3 origin)
+    {
+        a-=origin;b-=origin;
+        for(int axis=0;axis<3;axis++)
+            if(a[axis]==b[axis]&&(a[axis]==0||a[axis]==64))return true;
+        return false;
+    }
+
+    private static bool DirectedEdge(Face face,int u,int v,out int third)
+    {
+        if(face.A==u&&face.B==v){third=face.C;return true;}
+        if(face.B==u&&face.C==v){third=face.A;return true;}
+        if(face.C==u&&face.A==v){third=face.B;return true;}
+        third=-1;return false;
+    }
+
+    private static bool ContainsEdge(Face face,int a,int b)
+        => DirectedEdge(face,a,b,out _)||DirectedEdge(face,b,a,out _);
+
+    private static Vector3 FaceCross(Vector3 a,Vector3 b,Vector3 c)=>(c-a).Cross(b-a);
+
+    private static bool FieldAligned(ICaveField field,Vector3 a,Vector3 b,Vector3 c,Vector3 patchNormal)
+    {
+        var cross=FaceCross(a,b,c);
+        if(cross.LengthSquared()<.000001f||cross.Dot(patchNormal)<=0)return false;
+        var center=(a+b+c)/3;var normal=cross.Normalized();
+        double front=field.Sample(center+normal*.5f),back=field.Sample(center-normal*.5f);
+        if(front>=-.015||back<=.015||Math.Abs(field.Sample(center))>.45)return false;
+        return field.Sample(center+normal*.25f)<field.Sample(center-normal*.25f);
+    }
+
+    private void RepairSurfaceFolds(ICaveField field,Vector3 origin,bool portal,bool protectedFloors,
+        Span<Corner> corners,Span<Face> faces)
+    {
+        // Ordinary well-conditioned faces require no scalar resampling.
+        // A local under-resolved crease generally appears as a thin triangle;
+        // bounded search is only performed after an actual field reversal.
+        int repairs=0;
+        Span<int> ids=stackalloc int[3];
+        for(int pass=0;pass<2&&repairs<64;pass++)
+        {
+            int before=repairs;
+            for(int i=0;i<faces.Length&&repairs<64;i++)
+            {
+                if(_discardedFaces.Contains(i))continue;
+                var face=faces[i];
+                var a=corners[face.A].Adjusted;var b=corners[face.B].Adjusted;var c=corners[face.C].Adjusted;
+                var cross=FaceCross(a,b,c);float area=cross.LengthSquared();
+                float longest=Math.Max(a.DistanceSquaredTo(b),Math.Max(b.DistanceSquaredTo(c),c.DistanceSquaredTo(a)));
+                if(area<=0||longest<=0||area/longest>.64f)continue;
+                var normal=cross.Normalized();var center=(a+b+c)/3;
+                if(field.Sample(center+normal*.5f)<=.1||field.Sample(center-normal*.5f)>=-.1)continue;
+                ids[0]=face.A;ids[1]=face.B;ids[2]=face.C;
+                for(int edge=0;edge<3;edge++)
+                {
+                    int u=ids[edge],v=ids[(edge+1)%3],w=ids[(edge+2)%3];
+                    var pu=corners[u].Adjusted;var pv=corners[v].Adjusted;var pw=corners[w].Adjusted;
+                    if(OnBoundary(pu,pv,origin))continue;
+                    int adjacent=-1,d=-1,incidence=0;
+                    for(int j=0;j<faces.Length;j++)
+                    {
+                        if(_discardedFaces.Contains(j)||!ContainsEdge(faces[j],u,v))continue;
+                        incidence++;
+                        if(j!=i&&DirectedEdge(faces[j],v,u,out int other)){adjacent=j;d=other;}
+                    }
+                    if(incidence!=2||adjacent<0||d<0||d==w||d==u||d==v)continue;
+                    var pd=corners[d].Adjusted;
+                    if(OnBoundary(pw,pd,origin)||pw.DistanceSquaredTo(pd)>16f)continue;
+                    // Neither collision benches nor the terrain/portal seam
+                    // may be retriangulated by this natural-wall repair.
+                    if(protectedFloors&&(OnProtectedFloor(field,pu,1)||OnProtectedFloor(field,pv,1)||
+                        OnProtectedFloor(field,pw,1)||OnProtectedFloor(field,pd,1)))continue;
+                    if(portal&&(NearTerrain(field,pu)||NearTerrain(field,pv)||NearTerrain(field,pw)||NearTerrain(field,pd)))continue;
+                    bool diagonalExists=false;
+                    for(int j=0;j<faces.Length&&!diagonalExists;j++)
+                        if(!_discardedFaces.Contains(j)&&ContainsEdge(faces[j],w,d))diagonalExists=true;
+                    if(diagonalExists)continue;
+                    var oldOther=FaceCross(pv,pu,pd);
+                    var patchNormal=(cross+oldOther).Normalized();
+                    if(patchNormal.LengthSquared()<.5f)continue;
+                    if(!FieldAligned(field,pw,pu,pd,patchNormal)||!FieldAligned(field,pw,pd,pv,patchNormal))continue;
+                    // The new diagonal must stay within the sampled surface
+                    // envelope, not form a bridge across the dissolved space.
+                    bool close=true;
+                    for(int k=1;k<=3;k++)
+                        if(Math.Abs(field.Sample(pw.Lerp(pd,k*.25f)))>.45){close=false;break;}
+                    if(!close)continue;
+                    faces[i]=new Face(w,u,d,FaceCross(pw,pu,pd));
+                    faces[adjacent]=new Face(w,d,v,FaceCross(pw,pd,pv));
+                    repairs++;break;
+                }
+            }
+            if(repairs==before)break;
+        }
+    }
+
+    private static bool NearTerrain(ICaveField field,Vector3 p)
+        => Math.Abs(field.SurfaceHeight(new Vector2(p.X,p.Z))-p.Y)<3;
+
+    private static bool OnProtectedFloor(ICaveField source,Vector3 point,double tolerance=.012)
     {
         if(source is not CaveField field || !field.TryGetBin(field.bin_cell(point),out var features))return false;
         foreach(int feature in features)
@@ -205,7 +311,7 @@ internal sealed class CaveMeshRelaxation
                 else if(along>1&&double.IsFinite(field.EndpointGrades[feature*2+1]))
                     floor=b.Y+(along-1)*field.SpanLength[feature]*field.EndpointGrades[feature*2+1];
             }
-            if(Math.Abs(point.Y-floor)>.012)continue;
+            if(Math.Abs(point.Y-floor)>tolerance)continue;
             double radiusSquared=(q-direction*(float)Math.Clamp(along,0,1)).LengthSquared();
             double width=field.Dimensions[feature].X;
             if(radiusSquared<=width*width+.002)return true;

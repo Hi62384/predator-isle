@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [safety, geometry, native, flight]
+        suite: [safety, geometry, native, flight, persistence, visual]
     env:
       LP_NUM_THREADS: '2'
     steps:
@@ -73,7 +73,7 @@ jobs:
         timeout-minutes: 14
         run: |
           set -euo pipefail
-          for suite in geological-field-only mesh-integrity-only surface-opening-only geological-entrance-only cave-integration-only cave-authority-only cave-exploration-only rings-only; do
+          for suite in geological-field-only mesh-integrity-only surface-opening-only geological-entrance-only cave-integration-only cave-authority-only cave-exploration-only rings-only cave-biomes-only; do
             "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- "$suite" 2>&1 | tee "$RUNNER_TEMP/$suite.log"
           done
       - name: Compatibility GPU lattice parity
@@ -88,6 +88,30 @@ jobs:
         run: |
           set -o pipefail
           "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/terrain_flight_observed.tscn -- sprint long-flight audit-ground flight-evidence-label=cave-layout-26 2>&1 | tee "$RUNNER_TEMP/terrain-flight.log"
+      - name: Regenerate and independently verify startup caches
+        if: matrix.suite == 'persistence'
+        timeout-minutes: 14
+        run: |
+          set -euo pipefail
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- bake-startup-caves 2>&1 | tee "$RUNNER_TEMP/bake-startup-caves.log"
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- verify-startup-caves 2>&1 | tee "$RUNNER_TEMP/verify-startup-caves.log"
+          git diff --name-only > "$RUNNER_TEMP/cache-changed-paths.log"
+      - name: Actual main scene inspection of fixed ordinary world cases
+        if: matrix.suite == 'visual'
+        timeout-minutes: 24
+        run: |
+          set -uo pipefail
+          mkdir -p "$RUNNER_TEMP/cave-visual"
+          failed=0
+          while IFS='|' read -r seed region eye; do
+            LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a "$GODOT_BIN" --rendering-method gl_compatibility --resolution 960x540 --path . --audio-driver Dummy res://tools/csharp/cave_live_inspection.tscn -- automatic seed="$seed" region="$region" eye="$eye" look=0,0,-1 capture-dir="$RUNNER_TEMP/cave-visual" 2>&1 | tee "$RUNNER_TEMP/visual-$seed.log" || failed=1
+          done <<'CASES'
+          132837763|-3,-2|-4086.80542,-76.81919,-3027.62036
+          1895931209|-7,5|-10431.62207,390.60651,9021.33301
+          112501078|8,1|12347.58301,-734.90088,3108.11060
+          308136598|3,-2|5282.00537,-533.86780,-2995.65454
+          CASES
+          exit "$failed"
       - name: Preserve results even when a gate fails
         if: always()
         uses: actions/upload-artifact@v4
@@ -99,4 +123,5 @@ jobs:
             data/csharp_check_*_latest.json
             data/cave_candidate_geometry_v4.json*
             data/*flight*.json
+            ${{ runner.temp }}/cave-visual/**
             ${{ runner.temp }}/*.log
