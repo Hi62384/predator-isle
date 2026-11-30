@@ -341,6 +341,26 @@ public partial class TerrainCollision : RefCounted
         return faces.ToArray();
     }
     internal static ConcavePolygonShape3D CreateRingGroundShape(Vector3[] faces)=>Concave(faces);
+    internal static void SetFlightGround(MeshInstance3D node,ConcavePolygonShape3D? shape,bool enabled)
+    {
+        const string name="FlightGroundCollision";
+        var body=node.GetNodeOrNull<StaticBody3D>(name);
+        enabled&=shape is not null;
+        if(body is null)
+        {
+            if(!enabled)return;
+            body=new StaticBody3D{Name=name,CollisionLayer=0,CollisionMask=0};
+            body.AddChild(new CollisionShape3D{Name="Ground",Shape=shape});
+            node.AddChild(body);
+        }
+        else if(enabled)
+        {
+            var collider=body.GetNode<CollisionShape3D>("Ground");
+            if(collider.Shape!=shape)collider.Shape=shape;
+        }
+        uint layer=enabled?1u:0u;
+        if(body.CollisionLayer!=layer)body.CollisionLayer=layer;
+    }
     private static ConcavePolygonShape3D Concave(Vector3[] faces, bool backface = false)
     {
         var shape = new ConcavePolygonShape3D { BackfaceCollision = backface }; shape.SetFaces(faces); return shape;

@@ -97,8 +97,7 @@ internal static class CaveRouteChecks
                 require(actual["valid"].AsBool(), "Cave region fixture was not admitted");
                 var nodes=actual["nodes"].AsGodotArray().Select(value=>value.AsGodotDictionary()).ToDictionary(node=>node["id"].AsString());
                 var entrances=actual["entrances"].AsGodotArray();
-                require(entrances.Count is >0 and <=3,"Cave region violated entrance limit");
-                var reached=new System.Collections.Generic.HashSet<string>(entrances.Select(value=>value.AsString()));
+                require(entrances.Count<=3,"Cave region violated entrance limit");
                 var edges=actual["edges"].AsGodotArray().Select(value=>value.AsGodotDictionary()).ToArray();
                 foreach(var edge in edges)
                 {
@@ -107,14 +106,10 @@ internal static class CaveRouteChecks
                     require(stations.Length>=2&&stations.All(p=>p.IsFinite()),"Cave route produced invalid stations");
                     require(edge["maximum_grade"].AsDouble()<=newNetwork.maximum_grade+.00001,"Cave route exceeded its solved grade");
                 }
-                for(int i=0;i<nodes.Count;i++)
-                    foreach(var edge in edges)
-                    {
-                        string from=edge["from"].AsString(),to=edge["to"].AsString();
-                        if(reached.Contains(from))reached.Add(to);
-                        if(reached.Contains(to))reached.Add(from);
-                    }
-                require(nodes.Keys.All(reached.Contains),"Admitted cave graph contains a region unreachable from its own entrances");
+                // Natural void landmarks may occupy optional disconnected
+                // components. Only explicitly mandatory anchors require a dry
+                // return path; an entrance-less system has a local return anchor.
+                CaveGenerationQualityChecks.CheckMandatoryConnectivity(actual,nodes,edges,require);
             }
             foreach (var pair in new[] { (Vector2I.Zero, Vector2I.Right), (new Vector2I(-2,3), new Vector2I(-2,4)) })
                 require(GD.VarToBytes(oldNetwork.connection(pair.Item1, pair.Item2)).SequenceEqual(GD.VarToBytes(newNetwork.connection(pair.Item1, pair.Item2))), "Canonical inter-region connection differs");

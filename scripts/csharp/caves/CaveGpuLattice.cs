@@ -41,7 +41,7 @@ internal static class CaveGpuLattice
         for(int i=0;i<groundStart+plane;i++)data.Add(Vector4.Zero);
         data[0]=new Vector4(origin.X,origin.Y,origin.Z,step);
         data[1]=new Vector4(row,(float)f.maximum_depth,(float)f.minimum_roof,(float)f.opening_rock_cover);
-        data[2]=new Vector4(groundStart,portal?1:0,f.floor_relief.Count>0?1:0,0);
+        data[2]=new Vector4(groundStart,portal?1:0,f.floor_relief.Count>0?1:0,f.GeologicalSeed);
         var first=f.bin_cell(origin);
         var active=new bool[BinsPerAxis*BinsPerAxis];
         int references=0;
@@ -61,7 +61,7 @@ internal static class CaveGpuLattice
                    !Finite(f.ArchHeight[i])||f.ArchHeight[i]<=0||f.ArchHeight[i]>512||
                    !Finite(f.ArchCenter[i])||!Finite(f.ArchScale[i])||
                    !Finite(f.SpanLength[i])||f.SpanLength[i]>512||!Finite(f.SpanSquared[i])||
-                   (f.Kinds[i]!=2&&f.Kinds[i]!=4&&f.SpanSquared[i]<.01))return null;
+                   (f.Kinds[i]!=2&&f.Kinds[i]!=4&&f.Kinds[i]!=5&&f.SpanSquared[i]<.01))return null;
                 double firstGrade=double.PositiveInfinity,lastGrade=double.PositiveInfinity;
                 if(f.continuous_route_floors)
                 {
@@ -73,11 +73,24 @@ internal static class CaveGpuLattice
                 a-=origin;b-=origin;
                 data.Add(new Vector4(a.X,a.Y,a.Z,f.Kinds[i]));
                 data.Add(new Vector4(b.X,b.Y,b.Z,f.Styles[i]));
-                data.Add(new Vector4(size.X,(float)f.ArchHeight[i],(float)f.ArchCenter[i],(float)f.ArchScale[i]));
-                data.Add(new Vector4(dir.X,dir.Y,(float)f.SpanSquared[i],(float)f.SpanLength[i]));
-                data.Add(new Vector4(double.IsFinite(firstGrade)?(float)firstGrade:0,
-                    double.IsFinite(lastGrade)?(float)lastGrade:0,
-                    double.IsFinite(firstGrade)?1:0,double.IsFinite(lastGrade)?1:0));
+                if(f.Kinds[i] is 4 or 5 && f.Styles[i]>=8)
+                {
+                    // Volumetric CSG does not use route grades, floor centres
+                    // or 2D tangents. Reuse those ten floats for material planes;
+                    // keep the existing five-vec4 GPU feature stride.
+                    var section=f.GeologicalSections[i];
+                    data.Add(new Vector4(size.X,size.Y,section.BedNormal.X,section.BedNormal.Y));
+                    data.Add(new Vector4(section.BedNormal.Z,section.FaultNormal.X,section.FaultNormal.Y,section.FaultNormal.Z));
+                    data.Add(section.Limits);
+                }
+                else
+                {
+                    data.Add(new Vector4(size.X,(float)f.ArchHeight[i],(float)f.ArchCenter[i],(float)f.ArchScale[i]));
+                    data.Add(new Vector4(dir.X,dir.Y,(float)f.SpanSquared[i],(float)f.SpanLength[i]));
+                    data.Add(new Vector4(double.IsFinite(firstGrade)?(float)firstGrade:0,
+                        double.IsFinite(lastGrade)?(float)lastGrade:0,
+                        double.IsFinite(firstGrade)?1:0,double.IsFinite(lastGrade)?1:0));
+                }
             }
         }
         // Tiny/no-feature cells are cheaper to evaluate directly.

@@ -35,6 +35,7 @@ public sealed class TerrainRingMeshGeometry
         public D Collision{get;init;}=new();
         internal long GroundRevision{get;init;}=NewRevision();
         internal ConcavePolygonShape3D? PreparedGroundShape{get;init;}
+        internal long PreparedGroundShapeBytes{get;init;}
         internal bool HasStructureCollision{get;init;}
         // A fixed one-metre CPU grid, independent of the client's visual profile and edge morphs.
         public A AuthoritativeGround{get;init;}=new();
@@ -98,16 +99,24 @@ public sealed class TerrainRingMeshGeometry
             var ground=patch.LocalGround?(sameTile.AuthoritativeGround.Count>0&&sameTile.Patch.LocalGround&&sameTile.Patch.Hole==patch.Hole&&sameTile.Patch.ExactGroundCells==patch.ExactGroundCells
                 ?sameTile.AuthoritativeGround:prebuiltGround??BuildLocalGround(builder,patch,groundCache,cancelled)):
                 sameTile.AuthoritativeGround.Count>0?RemaskGround(sameTile.AuthoritativeGround,patch):sameTile.AuthoritativeGround;
+            // A visual remask can retain precisely the same immutable ground
+            // array. Its feature ownership was already proved equal above, so
+            // clipping, the native BVH and its cache identity remain valid.
+            bool retainedGround=ReferenceEquals(ground,sameTile.AuthoritativeGround);
             var collisionData=sameTile.Collision;
-            if(ground.Count>0)
+            if(ground.Count>0&&!retainedGround)
             {
                 using var collision=new TerrainCollision();
                 collisionData=collision.remask_ground(ground,sameTile.Collision,sameTile.Features);
             }
             long bytes=retainedSidecars.Bytes+TerrainPayloadMemory.Estimate(sameTile.Structures)+TerrainPayloadMemory.Estimate(sameTile.Features)+
-                TerrainPayloadMemory.Estimate(sameTile.StructureFlow)+TerrainPayloadMemory.Estimate(ground)+TerrainPayloadMemory.Estimate(collisionData);
+                TerrainPayloadMemory.Estimate(sameTile.StructureFlow)+TerrainPayloadMemory.Estimate(ground)+TerrainPayloadMemory.Estimate(collisionData)+
+                (retainedGround?sameTile.PreparedGroundShapeBytes:0);
             return sameTile with{Patch=patch,Topology=grid,Arrays=null!,ProductRevision=Data.NewRevision(),GpuPage=null,
-                AuthoritativeGround=ground,Collision=collisionData,GroundRevision=Data.NewRevision(),PreparedGroundShape=null,AdditionalBytes=bytes,LocalWater=new A(),GeometryFingerprint=""};
+                AuthoritativeGround=ground,Collision=collisionData,GroundRevision=retainedGround?sameTile.GroundRevision:Data.NewRevision(),
+                PreparedGroundShape=retainedGround?sameTile.PreparedGroundShape:null,
+                PreparedGroundShapeBytes=retainedGround?sameTile.PreparedGroundShapeBytes:0,
+                AdditionalBytes=bytes,LocalWater=new A(),GeometryFingerprint=""};
         }
         builder.RingOwns=p=>patch.Contains(p.X,p.Y);
         try

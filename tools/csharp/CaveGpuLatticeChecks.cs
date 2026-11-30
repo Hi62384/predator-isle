@@ -29,9 +29,9 @@ internal static class CaveGpuLatticeChecks
                     "Complementary tetrahedron case table changed");
             }
             var cases=new A();
-            for(int index=0;index<10;index++)
+            for(int index=0;index<11;index++)
             {
-                int style=index==9?8:index%8;
+                int style=index>=9?8:index%8;
                 bool largeVolume=index==8;
                 var key=new Vector3I(-2,style==0?-16:-1,1);var origin=(Vector3)key*64;
                 using var field=new PortalCaveField{include_surface_air=style==7,opening_rock_cover=style==7?0:6};
@@ -47,6 +47,18 @@ internal static class CaveGpuLatticeChecks
                 if(style==0)
                     require(field.append_feature(origin+new Vector3(32,20,32),origin+new Vector3(32,52,32),new Vector2(6,7),4,style),
                         "Cave GPU fixture rejected vertical volumetric sweep");
+                if(index==10)
+                {
+                    field.GeologicalSeed=CaveGeologicalSurface.FoldSeed(-73921);
+                    require(field.append_feature(origin+new Vector3(6,29,12),origin+new Vector3(55,39,52),new Vector2(23,18),4,8),"Geological GPU void rejected");
+                    require(field.SetGeologicalSection(field.Begins.Count-1,new CaveErosionPlan.CrossSection(
+                        new Vector3(.2f,1,.1f).Normalized(),new Vector3(1,.15f,.2f).Normalized(),new Vector4(.8f,.55f,.6f,1.25f))),
+                        "Geological GPU material-section constraints rejected");
+                    require(field.append_feature(origin+new Vector3(29,12,29),origin+new Vector3(34,52,34),new Vector2(5,7),5,8),"Geological GPU remnant rejected");
+                    require(field.append_feature(origin+new Vector3(19,24,7),origin+new Vector3(52,34,54),new Vector2(21,16),4,8),"Geological GPU overlapping dissolution rejected");
+                    require(field.append_feature(origin+new Vector3(34,14,31),origin+new Vector3(39,51,37),new Vector2(5,6),5,8),"Geological GPU overlapping retained rock rejected");
+                    require(field.append_feature(origin+new Vector3(3,13,20),origin+new Vector3(61,13,20),new Vector2(4,8),6,0),"Geological GPU protected path rejected");
+                }
                 if(style==5)field.floor_relief["fixture"]=1.0;
                 if(style==6)field.precise_shores.Add(new D{["center"]=center,["radius"]=24.0});
                 using var cpu=new PortalCaveMesher{capture_boundary_values=true};

@@ -72,7 +72,7 @@ public partial class CaveHiveNetwork : RefCounted
         for(int i=procedural?0:1;i<nodes.Count;i++)
         {
             var node=nodes[i].AsGodotDictionary();if(procedural&&node["level"].AsInt32()<0)continue;bool major=procedural?anchors.Contains(i)||(Degree(node,edges)>=3):(i-1)%4==0;var candidate=node.Duplicate();candidate["chamber_radius"]=major?26:22;candidate["chamber_height"]=major?26:20;
-            if(room_fits(candidate)&&Profiles.compatible(candidate["point"].AsVector3(),candidate["chamber_radius"].AsDouble(),candidate["chamber_height"].AsDouble(),region,new A())){node["chamber_radius"]=candidate["chamber_radius"];node["chamber_height"]=candidate["chamber_height"];if(major) enlarged++;}
+            if(room_fits(candidate)&&Profiles.compatible(candidate["point"].AsVector3(),candidate["chamber_radius"].AsDouble(),candidate["chamber_height"].AsDouble(),region,new A())){node["chamber_radius"]=candidate["chamber_radius"];node["chamber_height"]=candidate["chamber_height"];if(node.ContainsKey("geological_anchor"))node["biome_excavation"]=true;if(major) enlarged++;}
             node["hive_role"]=major?"primary_nerve_junction":"organic_chamber";
         }
         var core=nodes[procedural?anchors[0]:nodes.Count>9?9:nodes.Count>5?5:1].AsGodotDictionary();region["underground_hive_center"]=core["point"];region["hive_core_node"]=core["id"];region["underground_geometry"]=true;var pockets=new A();var corePoint=core["point"].AsVector3();

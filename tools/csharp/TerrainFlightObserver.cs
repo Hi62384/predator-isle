@@ -1,0 +1,146 @@
+using Godot;
+using PredatorIsle.Terrain;
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Linq;
+using A=Godot.Collections.Array;
+using D=Godot.Collections.Dictionary;
+
+namespace PredatorIsle.Checks;
+
+/// <summary>
+/// Observer for the unchanged saved-world flight fixture. It changes neither
+/// producer scheduling nor resolution and reports physical coverage separately
+/// from the original runner's visual-ownership checks and exit status.
+/// </summary>
+public partial class TerrainFlightObserver : Node
+{
+    private ChunkTerrain? terrain;
+    private Node3D? camera;
+    private Vector3 origin;
+    private bool began,recorded;
+    private long lastFrame;
+    private ulong nextMemory,nextPhysics;
+    private int physicalSamples,physicalMisses,visualMisses;
+    private double observerMilliseconds,largestAudit;
+    private long peakWorkingSet,seed;
+    private readonly A samples=new(),failures=new(),collections=new();
+    private int lastCollection=-1;
+    private readonly List<double> stationaryFrames=new(),movingFrames=new();
+    private string label="flight-observer";
+
+    public override void _Ready()
+    {
+        foreach(string arg in OS.GetCmdlineUserArgs())
+            if(arg.StartsWith("flight-evidence-label=",StringComparison.Ordinal))
+                label=new string(arg["flight-evidence-label=".Length..].Where(c=>char.IsAsciiLetterOrDigit(c)||c is '-' or '_').ToArray());
+        if(label.Length==0)label="flight-observer";
+    }
+
+    private bool Bind()
+    {
+        if(terrain is not null&&GodotObject.IsInstanceValid(terrain)&&camera is not null)return true;
+        terrain=GetParent().FindChild("Terrain",true,false) as ChunkTerrain;
+        if(terrain is null)return false;
+        camera=terrain.GetParent().GetNodeOrNull<Node3D>("FreeCamera");
+        if(camera is null)return false;
+        seed=terrain.world_seed;origin=camera.GlobalPosition;return true;
+    }
+
+    public override void _Process(double delta)
+    {
+        if(!Bind())return;
+        ulong now=Time.GetTicksMsec();
+        if(!began&&terrain!.RequestedRingPlan is {} plan&&plan.Patches.Where(p=>p.Key.Z<=2)
+            .All(p=>terrain._active_chunks.ContainsKey(p.Key)))
+        {began=true;origin=camera!.GlobalPosition;lastFrame=0;}
+        long current=Stopwatch.GetTimestamp();
+        if(began&&lastFrame!=0)
+        {
+            var values=Moving()?movingFrames:stationaryFrames;
+            if(values.Count<60000)values.Add((current-lastFrame)*1000.0/Stopwatch.Frequency);
+        }
+        lastFrame=current;
+        int collection=GC.CollectionCount(0);
+        if(collection!=lastCollection&&collections.Count<512)
+        {
+            lastCollection=collection;var info=GC.GetGCMemoryInfo();
+            double pause=0;foreach(var duration in info.PauseDurations)pause+=duration.TotalMilliseconds;
+            collections.Add(new D{["ticks_ms"]=now,["index"]=info.Index,["generation"]=info.Generation,
+                ["gen0"]=collection,["gen1"]=GC.CollectionCount(1),["gen2"]=GC.CollectionCount(2),
+                ["pause_ms"]=pause,["heap_bytes"]=info.HeapSizeBytes,["fragmented_bytes"]=info.FragmentedBytes});
+        }
+        if(now<nextMemory||samples.Count>=1024)return;
+        nextMemory=now+1000;
+        long start=Stopwatch.GetTimestamp();
+        using var process=Process.GetCurrentProcess();
+        long working=process.WorkingSet64;
+        peakWorkingSet=Math.Max(peakWorkingSet,working);
+        samples.Add(new D
+        {
+            ["ticks_ms"]=now,["phase"]=!began?"startup":Moving()?"moving":"stationary",
+            ["position"]=camera!.GlobalPosition,["process_working_set_bytes"]=working,
+            ["managed_heap_bytes"]=GC.GetTotalMemory(false),["godot_static_memory_bytes"]=OS.GetStaticMemoryUsage(),
+            ["ring_progress"]=terrain!.get_ring_progress(),["terrain_error"]=terrain.last_error,
+            ["cave_error"]=terrain._cave_streamer?.last_error??""
+        });
+        observerMilliseconds+=(Stopwatch.GetTimestamp()-start)*1000.0/Stopwatch.Frequency;
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if(!began||!Bind()||Time.GetTicksMsec()<nextPhysics)return;
+        nextPhysics=Time.GetTicksMsec()+100;
+        long start=Stopwatch.GetTimestamp();
+        var cell=terrain!.world_to_chunk(camera!.GlobalPosition);
+        var state=terrain.GetWorld3D().DirectSpaceState;
+        for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++)
+        {
+            var point=cell+new Vector2I(x,z);
+            bool visible=terrain.HasVisibleGround(point);
+            if(!visible)visualMisses++;
+            float px=(float)((point.X+.5)*terrain.chunk_size),pz=(float)((point.Y+.5)*terrain.chunk_size);
+            using var query=PhysicsRayQueryParameters3D.Create(new Vector3(px,20000,pz),new Vector3(px,-20000,pz),1);
+            query.CollideWithAreas=false;
+            using var hit=state.IntersectRay(query);
+            physicalSamples++;
+            if(hit.Count!=0)continue;
+            physicalMisses++;
+            if(failures.Count<32)failures.Add(new D
+            {
+                ["ticks_ms"]=Time.GetTicksMsec(),["cell"]=point,["x"]=px,["z"]=pz,
+                ["visible_ground"]=visible,["camera"]=camera.GlobalPosition,
+                ["publication"]=terrain.GroundPublicationState(point)
+            });
+            if(physicalMisses==1)GD.Print($"FLIGHT_OBSERVER first missing physical terrain: seed={seed}, cell={point}, camera={camera.GlobalPosition}, visible={visible}");
+        }
+        double cost=(Stopwatch.GetTimestamp()-start)*1000.0/Stopwatch.Frequency;
+        observerMilliseconds+=cost;largestAudit=Math.Max(largestAudit,cost);
+    }
+
+    private bool Moving()=>new Vector2(camera!.GlobalPosition.X-origin.X,camera.GlobalPosition.Z-origin.Z).LengthSquared()>1;
+
+    public override void _ExitTree()
+    {
+        if(recorded)return;recorded=true;
+        bool passed=began&&physicalSamples>0&&physicalMisses==0&&visualMisses==0&&
+            samples.All(value=>value.AsGodotDictionary()["terrain_error"].AsString().Length==0&&
+                value.AsGodotDictionary()["cave_error"].AsString().Length==0);
+        var measurements=new D
+        {
+            ["seed"]=seed,["initial_position"]=origin,["physical_samples"]=physicalSamples,
+            ["physical_misses"]=physicalMisses,["visual_misses_at_physics_audit"]=visualMisses,
+            ["first_physical_failures"]=failures,["samples"]=samples,
+            ["gc_collections"]=collections,
+            ["sampled_peak_working_set_bytes"]=peakWorkingSet,
+            ["process_peak_working_set_bytes"]=Process.GetCurrentProcess().PeakWorkingSet64,
+            ["stationary_wall_frame_ms"]=stationaryFrames.ToArray(),["moving_wall_frame_ms"]=movingFrames.ToArray(),
+            ["observer_cpu_ms"]=observerMilliseconds,["maximum_physics_audit_ms"]=largestAudit,
+            ["scope"]="Unchanged saved-world TerrainFlightCheck observed in the actual game. Nine physical rays every100ms after initial near coverage; ownership, streaming stages, process/managed/static memory and real wall frame intervals recorded separately. Rendering and GPU frame rate are unverified when headless. Observer does not override the original runner's exit result."
+        };
+        MigrationEvidence.Write(label,physicalSamples,passed,measurements,
+            passed?"":"Physical/visual coverage, producer error, or initial-coverage condition failed; inspect measurements and original flight log.");
+        GD.Print($"FLIGHT_OBSERVER passed={passed}, physical={physicalSamples}, misses={physicalMisses}, visual_missing={visualMisses}, peak_working_set={peakWorkingSet}");
+    }
+}

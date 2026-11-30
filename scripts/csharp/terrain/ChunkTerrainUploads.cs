@@ -199,9 +199,15 @@ public partial class ChunkTerrain
     }
     public void _release_node(MeshInstance3D node)
     {
-        foreach(var stream in CaveStreams())stream.release_parent(node);_collision.release(node);var key=node.GetMeta("tile").AsVector3I();
+        ulong stage=nested_rings?Time.GetTicksUsec():0;
+        foreach(var stream in CaveStreams())stream.release_parent(node);
+        if(nested_rings)stage=RecordRingTiming("retire_cave_binding",stage);
+        _collision.release(node);
+        if(nested_rings)stage=RecordRingTiming("retire_collision",stage);
+        var key=node.GetMeta("tile").AsVector3I();
         if(!nested_rings&&cached_mesh_limit>0){_mesh_cache[new Vector4I(key.X,key.Y,key.Z,node.GetMeta("resolution").AsInt32())]=node.Mesh;while(_mesh_cache.Count>cached_mesh_limit)_mesh_cache.Remove(_mesh_cache.Keys.First());}
         node.Visible=false;node.Mesh=null;foreach(string name in new[]{"TerrainFeatures","BiomeStructures","SwampWater","TerrainGrid"}){var child=node.GetNodeOrNull<MeshInstance3D>(name);if(child is not null){child.Mesh=null;child.MaterialOverride=null;}}
         if(_chunk_pool.Count<128)_chunk_pool.Add(node);else node.QueueFree();
+        if(nested_rings)RecordRingTiming("retire_visual_resources",stage);
     }
 }

@@ -9,7 +9,19 @@ namespace PredatorIsle.Caves;
 /// <summary>Prepare hidden resources, then exchange a complete visual/physics cut atomically.</summary>
 public partial class CaveSurfaceTransaction : RefCounted
 {
+    private static long clippedShapes,clippedTriangles,parentShapeAssignments;
+    private static double clippingMilliseconds,shapeAssignmentMilliseconds,worstShapeAssignmentMilliseconds;
+    internal static D CollisionProfile=>new()
+    {
+        ["clipped_shapes"]=clippedShapes,["clipped_triangles"]=clippedTriangles,
+        ["clipping_ms"]=clippingMilliseconds,["parent_shape_assignments"]=parentShapeAssignments,
+        ["parent_shape_assignment_ms"]=shapeAssignmentMilliseconds,
+        ["worst_parent_shape_assignment_ms"]=worstShapeAssignmentMilliseconds
+    };
     internal CaveSurfaceCut ParentCut { get; init; } = new();
+    internal CaveParentCollisionPreparation? CollisionPreparation {get;init;}
+    internal CaveParentCollisionPreparation.Ticket? NativePreparation {get;private set;}
+    internal void CancelPreparation()=>NativePreparation?.Cancel();
     private readonly TerrainCollision _collision = new();
     private Vector2I maskOrigin;
     private readonly HashSet<ulong> inheritedParents = new();
@@ -62,6 +74,7 @@ public partial class CaveSurfaceTransaction : RefCounted
         }
         previous=prior;
         columns=requested_columns.Duplicate();
+        var newShapes=new List<ConcavePolygonShape3D>();
         foreach (var raw in replacements)
         {
             if (raw.VariantType != Variant.Type.Object || raw.AsGodotObject() is not MeshInstance3D node || !GodotObject.IsInstanceValid(node) || node.Mesh == null || !node.IsInsideTree()) return false;
@@ -104,21 +117,35 @@ public partial class CaveSurfaceTransaction : RefCounted
                             var arrays = node.Mesh.HasMeta("terrain_cpu_arrays") ? node.Mesh.GetMeta("terrain_cpu_arrays").AsGodotArray() : ((ArrayMesh)node.Mesh).SurfaceGetArrays(0);
                             if (resolution < 1 || arrays.Count == 0) return false; faces = _collision.surface_faces(arrays, resolution);
                         }
+                        ulong clipStart=Time.GetTicksUsec();
                         clipped = ParentCut.ground(faces, node.GlobalPosition, columns);
+                        clippingMilliseconds+=(Time.GetTicksUsec()-clipStart)/1000.0;
                     }
                     if (!clipped["valid"].AsBool()) return false;
-                    if (clipped["removed_source_triangles"].AsInt32() > 0 || clipped["split_source_triangles"].AsInt32() > 0) groundShape = new ConcavePolygonShape3D { Data = clipped["faces"].AsVector3Array() };
+                    if (clipped["removed_source_triangles"].AsInt32() > 0 || clipped["split_source_triangles"].AsInt32() > 0)
+                    {
+                        var clippedFaces=clipped["faces"].AsVector3Array();
+                        var shape=new ConcavePolygonShape3D { Data=clippedFaces };
+                        groundShape=shape;newShapes.Add(shape);
+                        clippedShapes++;clippedTriangles+=clippedFaces.LongLength/3;
+                    }
                 }
             }
             records.Add(new D { ["node"] = node, ["mesh"] = node.Mesh, ["transform"] = node.GlobalTransform, ["original_override"] = ObjectValue(originalOverride), ["material"] = replacement,
                 ["shape_node"] = ObjectValue(shapeNode), ["original_shape"] = ObjectValue(originalShape), ["ground_shape"] = ObjectValue(groundShape),
                 ["original_shape_transform"] = inherited.Count == 0 && shapeNode != null ? shapeNode.Transform : Get(inherited, "original_shape_transform", Transform3D.Identity) });
         }
+        NativePreparation=CollisionPreparation?.Enqueue(newShapes);
         prepared = true; return true;
     }
     public bool ready_to_commit()
     {
         if (!prepared || committed) return false;
+        if(NativePreparation is {Ready:false})return false;
+        return InputsCurrent();
+    }
+    internal bool InputsCurrent()
+    {
         foreach (var value in records)
         {
             var record = value.AsGodotDictionary(); var node = record["node"].As<MeshInstance3D>();
@@ -152,7 +179,11 @@ public partial class CaveSurfaceTransaction : RefCounted
         var shape = record[restore ? "original_shape" : "ground_shape"].As<Shape3D>();
         if (shapeNode.Shape != shape)
         {
+            ulong began=Time.GetTicksUsec();
             shapeNode.Shape = shape;
+            double duration=(Time.GetTicksUsec()-began)/1000.0;
+            parentShapeAssignments++;shapeAssignmentMilliseconds+=duration;
+            worstShapeAssignmentMilliseconds=Math.Max(worstShapeAssignmentMilliseconds,duration);
             StateWrites++;
         }
         var transform = restore || shape == record["original_shape"].As<Shape3D>() ?
@@ -202,6 +233,7 @@ public partial class CaveSurfaceTransaction : RefCounted
     }
     public void reset()
     {
+        CancelPreparation();
         if (committed) foreach (var value in records) restore_node(value.AsGodotDictionary());
         foreach (var value in patches) { var node = value.As<MeshInstance3D>(); if (GodotObject.IsInstanceValid(node)) { SetPatchState(node, false, 0); } } committed = false;
     }

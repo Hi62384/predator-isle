@@ -46,11 +46,21 @@ public partial class CaveMesher : RefCounted
     private readonly Dictionary<Vector3, Vector3> _normalCache = new();
     private readonly CaveMeshRelaxation _relaxation = new();
     internal bool SmoothSurface { get; set; }
-    // Expensive protected-shore bisections are identical for a shared tetrahedral
-    // grid edge. Cache only these refinements, not cheap ordinary edge crosses.
+    // Expensive zero refinements are identical for a shared tetrahedral edge.
+    // Legacy ordinary cuts retain their original cheap interpolation.
     // Every biome uses this canonical mesher, including portals and specialty caves.
     private readonly Dictionary<(Vector3 A, Vector3 B), Vector3> _refinedEdges = new();
     private const int RefinedEdgeCapacity = 32768;
+    private const int UnknownController = int.MinValue;
+    private bool _refineGeologicalEdges;
+    private bool _caveOnlyCrossings;
+    private readonly Dictionary<Vector3, int> _controllerCache = new();
+    // Kept internal so the geometric regression and throughput checks can
+    // compare the old interpolation with the corrected production path on
+    // exactly the same field. Gameplay always uses the default.
+    internal bool RefineGeologicalCrossings { get; set; } = true;
+    internal long GeologicalRefinedEdges { get; private set; }
+    internal long GeologicalRefinementEvaluations { get; private set; }
     private readonly record struct PreciseShore(Vector3 Center, double Radius);
     private PreciseShore[] _preciseShores = Array.Empty<PreciseShore>();
     public long RefinedCacheHits { get; private set; }
@@ -71,10 +81,12 @@ public partial class CaveMesher : RefCounted
     public Vector3[] normals => _normals.ToArray();
     public Color[] colors { get { var result = new Color[_vertices.Count]; System.Array.Fill(result, new Color(.38f, .35f, .30f, 1)); return result; } }
 
-    public Vector3 crossing(Vector3 a, Vector3 b, double va, double vb)
+    public Vector3 crossing(Vector3 a, Vector3 b, double va, double vb) => Crossing(a, b, va, vb, UnknownController, UnknownController);
+    private Vector3 Crossing(Vector3 a, Vector3 b, double va, double vb, int controllerA, int controllerB)
     {
-        if (a.X > b.X || (a.X == b.X && (a.Y > b.Y || (a.Y == b.Y && a.Z > b.Z)))) { (a, b) = (b, a); (va, vb) = (vb, va); }
-        if (_preciseShores.Length > 0 &&
+        if (a.X > b.X || (a.X == b.X && (a.Y > b.Y || (a.Y == b.Y && a.Z > b.Z))))
+        { (a, b) = (b, a); (va, vb) = (vb, va); (controllerA, controllerB) = (controllerB, controllerA); }
+        if ((_refineGeologicalEdges || _preciseShores.Length > 0) &&
             _refinedEdges.TryGetValue((a, b), out var cached))
         {
             RefinedCacheHits++;
@@ -93,13 +105,80 @@ public partial class CaveMesher : RefCounted
             {
                 var middle = (low + high) * .5f;
                 RefinedEvaluations++;
-                if ((Field!.Sample(middle) < 0) == inside) low = middle; else high = middle;
+                if ((SampleCrossing(middle) < 0) == inside) low = middle; else high = middle;
             }
             var refined = Weld((low + high) * .5f);
             if (_refinedEdges.Count < RefinedEdgeCapacity) _refinedEdges[(a, b)] = refined;
             return refined;
         }
-        return original;
+        if (!_refineGeologicalEdges) return original;
+        if (controllerA == UnknownController) controllerA = Controller(a);
+        if (controllerB == UnknownController) controllerB = Controller(b);
+        // A single smooth primitive keeps the old crossing. Refine only a
+        // change of CSG controller (or the nonlinear daylight fillet), so
+        // ordinary wall extraction does not acquire extra field probes.
+        if (controllerA == controllerB && controllerA != -5)
+        {
+            if (_refinedEdges.Count < RefinedEdgeCapacity) _refinedEdges[(a, b)] = original;
+            return original;
+        }
+        // Intersecting dissolved volumes and retained rock make a continuous
+        // but nonlinear CSG field. Linear interpolation can put an edge cut
+        // inside the opposite solid and turn tiny faces through the surface.
+        // Resolve the same canonical bracket in both neighbouring chunks;
+        // retain the lattice, topology, shared-edge weld and collision source.
+        // A bounded secant iteration normally converges in two or three probes.
+        var lowPoint = a; var highPoint = b; double lowValue = va, highValue = vb;
+        bool lowAir = va < 0; var point = original;
+        GeologicalRefinedEdges++;
+        for (int iteration = 0; iteration < 6; iteration++)
+        {
+            double value = SampleCrossing(point); GeologicalRefinementEvaluations++;
+            if (Math.Abs(value) < .002) break;
+            if ((value < 0) == lowAir) { lowPoint = point; lowValue = value; }
+            else { highPoint = point; highValue = value; }
+            var next = Weld(lowPoint.Lerp(highPoint, (float)Math.Clamp(lowValue / (lowValue - highValue), 0, 1)));
+            if (next == point) break;
+            point = next;
+        }
+        if (_refinedEdges.Count < RefinedEdgeCapacity) _refinedEdges[(a, b)] = point;
+        return point;
+    }
+    private double SampleCrossing(Vector3 point) => _caveOnlyCrossings && Field is PortalCaveField portal
+        ? portal.cave_sample(point) : Field!.Sample(point);
+    private int Controller(Vector3 point)
+    {
+        if (_controllerCache.TryGetValue(point, out int controller)) return controller;
+        var field = (CaveField)Field!;
+        if (_caveOnlyCrossings)
+        {
+            controller = -1;
+            if (CaveField.SafePoint(point) && field.TryGetBin(field.bin_cell(point), out var features))
+                field.Evaluate(point, System.Runtime.InteropServices.CollectionsMarshal.AsSpan(features), out controller);
+        }
+        else field.SampleWithController(point, out controller);
+        if (_controllerCache.Count < 65536) _controllerCache[point] = controller;
+        return controller;
+    }
+
+    // Frontier collision outlines must use the same canonical cuts as the
+    // rendered cave, even when no complete chunk mesh is requested.
+    internal void PrepareCrossings(GodotObject volume, bool caveOnly = false)
+    {
+        Field = volume as ICaveField ?? new LegacyCaveField(volume);
+        _caveOnlyCrossings = caveOnly;
+        _refineGeologicalEdges = false;
+        if (RefineGeologicalCrossings && Field is CaveField geologicalField)
+            for (int i = 0; i < geologicalField.Kinds.Count; i++)
+                if (geologicalField.Kinds[i] is 4 or 5 && geologicalField.Styles[i] >= 8)
+                { _refineGeologicalEdges = true; break; }
+        _shores = Field.PreciseShores;
+        _preciseShores = _shores.Count == 0 ? Array.Empty<PreciseShore>() : new PreciseShore[_shores.Count];
+        for (int i = 0; i < _shores.Count; i++)
+        {
+            var shore = _shores[i].AsGodotDictionary();
+            _preciseShores[i] = new PreciseShore(shore["center"].AsVector3(), shore["radius"].AsDouble());
+        }
     }
     // Godot's native vector round uses half-away-from-zero; .NET Vector3.Round uses ties-to-even.
     private static Vector3 Weld(Vector3 p) => new(
@@ -131,7 +210,7 @@ public partial class CaveMesher : RefCounted
         _vertices.Add(point - origin); _normals.Add(normal);
     }
 
-    private void Tetra(ReadOnlySpan<Vector3> points, ReadOnlySpan<float> values, int[] indices,int mask=-1)
+    private void Tetra(ReadOnlySpan<Vector3> points, ReadOnlySpan<float> values, ReadOnlySpan<int> controllers, int[] indices,int mask=-1)
     {
         if(mask<0)
         {
@@ -147,38 +226,28 @@ public partial class CaveMesher : RefCounted
         {
             int single = ni == 1 ? inside[0] : outside[0]; var others = ni == 1 ? outside[..no] : inside[..ni];
             Span<Vector3> cuts = stackalloc Vector3[3]; int cursor = 0;
-            foreach (int other in others) cuts[cursor++] = crossing(points[single], points[other], values[single], values[other]);
+            foreach (int other in others) cuts[cursor++] = Crossing(points[single], points[other], values[single], values[other], controllers[single], controllers[other]);
             emit(cuts[0], cuts[1], cuts[2]); return;
         }
-        var c0 = crossing(points[inside[0]], points[outside[0]], values[inside[0]], values[outside[0]]);
-        var c1 = crossing(points[inside[0]], points[outside[1]], values[inside[0]], values[outside[1]]);
-        var c2 = crossing(points[inside[1]], points[outside[1]], values[inside[1]], values[outside[1]]);
-        var c3 = crossing(points[inside[1]], points[outside[0]], values[inside[1]], values[outside[0]]);
+        var c0 = Crossing(points[inside[0]], points[outside[0]], values[inside[0]], values[outside[0]], controllers[inside[0]], controllers[outside[0]]);
+        var c1 = Crossing(points[inside[0]], points[outside[1]], values[inside[0]], values[outside[1]], controllers[inside[0]], controllers[outside[1]]);
+        var c2 = Crossing(points[inside[1]], points[outside[1]], values[inside[1]], values[outside[1]], controllers[inside[1]], controllers[outside[1]]);
+        var c3 = Crossing(points[inside[1]], points[outside[0]], values[inside[1]], values[outside[0]], controllers[inside[1]], controllers[outside[0]]);
         emit(c0, c1, c2); emit(c0, c2, c3);
     }
 
     public A build(GodotObject volume, Vector3I coordinate) => build(volume, coordinate, 2);
     public A build(GodotObject volume, Vector3I coordinate, double step_metres)
     {
-        _vertices.Clear(); _normals.Clear(); _normalCache.Clear(); _refinedEdges.Clear();
+        _vertices.Clear(); _normals.Clear(); _normalCache.Clear(); _refinedEdges.Clear(); _controllerCache.Clear();
         _relaxation.Clear();
         RefinedCacheHits = RefinedEvaluations = 0;
+        GeologicalRefinedEdges = GeologicalRefinementEvaluations = 0;
         SurfaceColumnEvaluations = SurfaceColumnReuseHits = 0;
         GpuLatticeSamples=GpuLatticeExactSamples=GpuTopologyCubes=0;
         boundary_values = new();
-        Field = volume as ICaveField ?? new LegacyCaveField(volume); origin = (Vector3)coordinate * 64;
-        _shores = Field.PreciseShores;
-        if (_shores.Count == 0) _preciseShores = Array.Empty<PreciseShore>();
-        else
-        {
-            _preciseShores = new PreciseShore[_shores.Count];
-            for (int i = 0; i < _shores.Count; i++)
-            {
-                var shore = _shores[i].AsGodotDictionary();
-                _preciseShores[i] = new PreciseShore(shore["center"].AsVector3(), shore["radius"].AsDouble());
-            }
-        }
-        if ((step_metres != 1 && step_metres != 2 && step_metres != 4) || !Field.HasChunk(coordinate)) return new();
+        PrepareCrossings(volume); origin = (Vector3)coordinate * 64;
+        if ((step_metres != 1 && step_metres != 2 && step_metres != 4) || !Field!.HasChunk(coordinate)) return new();
         int count = (int)Math.Round(64 / step_metres), row = count + 1, plane = row * row;
         // The regular lattice needs only its scalar field and three coordinate axes.
         // Reconstruct corners for occupied cubes instead of storing a Vector3 for
@@ -192,6 +261,8 @@ public partial class CaveMesher : RefCounted
             xs[i]=p.X;ys[i]=p.Y;zs[i]=p.Z;
         }
         var values = ArrayPool<float>.Shared.Rent(latticeCount);
+        var controllers = _refineGeologicalEdges ? ArrayPool<int>.Shared.Rent(latticeCount) : null;
+        if (controllers is not null) controllers.AsSpan(0, latticeCount).Fill(UnknownController);
         // A portal's surface term depends only on X/Z. Sampling it again
         // for every Y voxel traverses terrain height caches needlessly.
         // Other cave fields and portals with surface air disabled keep the
@@ -242,12 +313,17 @@ public partial class CaveMesher : RefCounted
                     int last=first+1;while(last<row&&bx[last]==bx[first])last++;
                     int offset=row*y+plane*z;
                     if(!sparse.TryGetBin(new Vector3I(bx[first],by[y],bz[z]),out var features))
+                    {
                         values.AsSpan(offset+first,last-first).Fill((float)CaveField.Far);
+                        if(controllers is not null)controllers.AsSpan(offset+first,last-first).Fill(-1);
+                    }
                     else
                     {
                         var span=System.Runtime.InteropServices.CollectionsMarshal.AsSpan(features);
                         for(int x=first;x<last;x++)
-                            values[offset+x]=(float)sparse.Evaluate(new Vector3(xs[x],ys[y],zs[z]),span);
+                            values[offset+x]=controllers is null
+                                ? (float)sparse.Evaluate(new Vector3(xs[x],ys[y],zs[z]),span)
+                                : (float)sparse.Evaluate(new Vector3(xs[x],ys[y],zs[z]),span,out controllers[offset+x]);
                     }
                     first=last;
                 }
@@ -260,8 +336,14 @@ public partial class CaveMesher : RefCounted
         {
             int index = x + row * y + plane * z;
             var point = new Vector3(xs[x],ys[y],zs[z]);
-            if(!reuseSurface){values[index]=(float)Field.Sample(point);continue;}
-            if(!CaveField.SafePoint(point)){values[index]=(float)CaveField.Far;continue;}
+            if(!reuseSurface)
+            {
+                values[index]=controllers is null ? (float)Field.Sample(point)
+                    : (float)((CaveField)Field).SampleWithController(point,out controllers[index]);
+                continue;
+            }
+            if(!CaveField.SafePoint(point))
+            {values[index]=(float)CaveField.Far;if(controllers is not null)controllers[index]=-1;continue;}
             int column=x+row*z;
             if(!surfaceReady![column])
             {
@@ -269,7 +351,8 @@ public partial class CaveMesher : RefCounted
                 surfaceReady[column]=true;SurfaceColumnEvaluations++;
             }
             else SurfaceColumnReuseHits++;
-            values[index]=(float)portal!.SampleWithSurfaceHeight(point,surfaceColumns![column]);
+            values[index]=controllers is null ? (float)portal!.SampleWithSurfaceHeight(point,surfaceColumns![column])
+                : (float)portal!.SampleWithSurfaceHeight(point,surfaceColumns![column],out controllers[index]);
         }
         if (capture_boundary_values && step_metres == 2)
             for (int face = 0; face < 6; face++)
@@ -287,6 +370,7 @@ public partial class CaveMesher : RefCounted
             }
         ReadOnlySpan<int> offsets = stackalloc int[] { 0, 1, 1 + row, row, plane, 1 + plane, 1 + row + plane, row + plane };
         Span<Vector3> cubePoints = stackalloc Vector3[8]; Span<float> cubeValues = stackalloc float[8];
+        Span<int> cubeControllers = stackalloc int[8];
         for (int z = 0; z < count; z++)
         for (int y = 0; y < count; y++)
         for (int x = 0; x < count; x++)
@@ -309,8 +393,9 @@ public partial class CaveMesher : RefCounted
                 var corner=CubeCorners[i];
                 cubePoints[i]=new Vector3(xs[x+corner.X],ys[y+corner.Y],zs[z+corner.Z]);
                 cubeValues[i]=values[start+offsets[i]];
+                cubeControllers[i]=controllers is null ? UnknownController : controllers[start+offsets[i]];
             }
-            for(int t=0;t<Tets.Length;t++)Tetra(cubePoints,cubeValues,Tets[t],cases<0?-1:(cases>>(t*4))&15);
+            for(int t=0;t<Tets.Length;t++)Tetra(cubePoints,cubeValues,cubeControllers,Tets[t],cases<0?-1:(cases>>(t*4))&15);
         }
         if (SmoothSurface)
             _relaxation.Write(Field, origin, reuseSurface, _preciseShores.Length != 0, _vertices, _normals);
@@ -322,6 +407,7 @@ public partial class CaveMesher : RefCounted
         finally
         {
             ArrayPool<float>.Shared.Return(values,clearArray:false);
+            if(controllers is not null)ArrayPool<int>.Shared.Return(controllers,clearArray:false);
             if(surfaceColumns is not null)ArrayPool<double>.Shared.Return(surfaceColumns,clearArray:false);
             if(surfaceReady is not null)ArrayPool<bool>.Shared.Return(surfaceReady,clearArray:false);
         }

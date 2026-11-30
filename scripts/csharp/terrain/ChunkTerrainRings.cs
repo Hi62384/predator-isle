@@ -28,6 +28,21 @@ public partial class ChunkTerrain
     private double ringLastUploadMilliseconds;
     private double ringLastStreamingMilliseconds,ringWorstStreamingMilliseconds;
     private long ringStreamingFrames,ringOverBudgetFrames;
+    private readonly Dictionary<string,(double Total,double Worst,long Calls)> ringMainTimings=new();
+    private ulong RecordRingTiming(string phase,ulong began)
+    {
+        ulong now=Time.GetTicksUsec();double elapsed=(now-began)/1000.0;
+        var prior=ringMainTimings.GetValueOrDefault(phase);
+        ringMainTimings[phase]=(prior.Total+elapsed,Math.Max(prior.Worst,elapsed),prior.Calls+1);
+        return now;
+    }
+    private D RingMainTimingSnapshot()
+    {
+        var result=new D();
+        foreach(var item in ringMainTimings)result[item.Key]=new D
+            {["total_ms"]=item.Value.Total,["worst_ms"]=item.Value.Worst,["calls"]=item.Value.Calls};
+        return result;
+    }
     private readonly long[] ringRecenters=new long[TerrainRingResidency.LevelCount];
     private readonly int[] ringRetained=new int[4],ringIncoming=new int[4],ringCoverageChanges=new int[4],ringRetired=new int[4];
     private MeshInstance3D[] ringCollisionNodes=Array.Empty<MeshInstance3D>();
@@ -100,6 +115,9 @@ public partial class ChunkTerrain
             ["streaming_worst_ms"]=ringWorstStreamingMilliseconds,
             ["streaming_frames"]=ringStreamingFrames,
             ["streaming_over_4ms"]=ringOverBudgetFrames,
+            ["main_stage_timings"]=RingMainTimingSnapshot(),
+            ["cave_parent_collision"]=CaveSurfaceTransaction.CollisionProfile,
+            ["cave_parent_preparation"]=new A(CaveStreams().Select(stream=>(Variant)stream.ParentCollisionProfile)),
             ["preview_rebuilds"]=previewRebuilds,
             ["preview_idle_skips"]=previewIdleSkips,
             ["nearby_published"]=ringStream.IsNearbyPublished,
@@ -281,7 +299,13 @@ public partial class ChunkTerrain
         if(!ReferenceEquals(previousEntranceSupport,currentEntranceSupport))
         {previousEntranceSupport=currentEntranceSupport;ringStream.EntranceSupportVersion++;}
         ringStream.EntranceSupport = caves.Length==0 ? null : patch => patch.Key.Z==0 && caves.Any(stream=>stream.needs_fine_surface(patch.Key));
-        ringStream.AllowLocalPublication=!_teleport_pending;ringStream.Tick(terrainSlots,()=>{var builder=new TerrainMeshBuilder{settings=_settings_snapshot.DuplicateDeep(Resource.DeepDuplicateMode.All),world_seed=world_seed,water_level=water_level,chunk_size=chunk_size};builder._configure_noise();return builder;});
+        // ConfigurePreviews already isolated and finalized this settings tree
+        // before workers started. Samplers only read it; their noise generators,
+        // parameter caches and geometry state belong to each individual builder.
+        // Copying the entire immutable tree per worker caused 10–27 ms main-thread
+        // stalls per builder. The coast-only override duplicates its child before
+        // modifying it, so it cannot mutate this shared snapshot.
+        ringStream.AllowLocalPublication=!_teleport_pending;ringStream.Tick(terrainSlots,()=>{var builder=new TerrainMeshBuilder{settings=_settings_snapshot,world_seed=world_seed,water_level=water_level,chunk_size=chunk_size};builder._configure_noise();return builder;});
         if(capacity==1&&!caveTurn&&ringStream.RunningJobs>0)preferCaveLane=true;
         Mark("jobs");
         // Keep both the published cut and preview moving. Ready geometry
@@ -317,7 +341,11 @@ public partial class ChunkTerrain
                 ringNext[key]=existing;
                 continue;
             }
-            var mesh=UploadRing(data,data.GpuPage is null?data.Arrays:new A());if(data.GpuPage is not null)ringGpuGrids.AttachPayload(mesh,data);mesh.SetMeta("terrain_canonical_surface",true);var owned=new A();foreach(var region in data.Patch.OwnedRegions())owned.Add(region);mesh.SetMeta("terrain_owned_regions",owned);_stage_chunk(key,data.Topology.Axis.Length-1,mesh);var node=Obj<MeshInstance3D>(_staged[key]);node.SetMeta("ring_source_revision",ringSourceRevision);node.SetMeta("ring_geometry_fingerprint",data.GeometryFingerprint);ringNext[key]=node;uploaded++;
+            ulong stage=Time.GetTicksUsec();
+            var mesh=UploadRing(data,data.GpuPage is null?data.Arrays:new A());if(data.GpuPage is not null)ringGpuGrids.AttachPayload(mesh,data);
+            stage=RecordRingTiming("upload_surface",stage);
+            mesh.SetMeta("terrain_canonical_surface",true);var owned=new A();foreach(var region in data.Patch.OwnedRegions())owned.Add(region);mesh.SetMeta("terrain_owned_regions",owned);_stage_chunk(key,data.Topology.Axis.Length-1,mesh);var node=Obj<MeshInstance3D>(_staged[key]);node.SetMeta("ring_source_revision",ringSourceRevision);node.SetMeta("ring_geometry_fingerprint",data.GeometryFingerprint);ringNext[key]=node;uploaded++;
+            RecordRingTiming("upload_nodes_and_collision",stage);
             if(uploaded>=chunks_created_per_frame||(Time.GetTicksUsec()-begin)/1000.0>=ringBudget.UploadMilliseconds)break;
         }
     }
@@ -325,9 +353,16 @@ public partial class ChunkTerrain
     {
         if(ringStream is null||ringStream.LastError.Length>0||ringUploading is null||ringUploadIndex<ringUploading.Meshes.Length)return;if(!ringStream.IsCurrent(ringUploadGeneration)){DiscardRingStaging();return;}
         if(!authority_only && _cave_streamer?.AwaitingLocalMap==true && _active_chunks.Count==0)return;
-        if(_teleport_pending&&_cave_streamer is not null&&!_cave_streamer.position_ready(_teleport_destination))return;foreach(var stream in CaveStreams())if(!stream.partition_ready(Values(ringNext)))return;if(!ringStream.Acknowledge(ringUploadGeneration))return;
+        ulong stage=Time.GetTicksUsec();
+        if(_teleport_pending&&_cave_streamer is not null&&!_cave_streamer.position_ready(_teleport_destination))
+        {RecordRingTiming("commit_parent_readiness",stage);return;}
+        foreach(var stream in CaveStreams())if(!stream.partition_ready(Values(ringNext)))
+        {RecordRingTiming("commit_parent_readiness",stage);return;}
+        stage=RecordRingTiming("commit_parent_readiness",stage);
+        if(!ringStream.Acknowledge(ringUploadGeneration))return;
         var previousRender=committedRender;
         committedRender=ringUploading.Meshes.ToDictionary(data=>data.Patch.Key);
+        stage=RecordRingTiming("commit_render_map",stage);
         ulong begin=Time.GetTicksUsec();
         // Every staged key replaces its former node. Other existing keys can
         // be checked in the managed render map without converting Godot Variants.
@@ -336,9 +371,11 @@ public partial class ChunkTerrain
             if(committedRender.TryGetValue(key,out var current)&&current.GeometryFingerprint==previous.GeometryFingerprint)continue;
             if(_active_chunks.TryGetValue(key,out var old))_release_node(Obj<MeshInstance3D>(old));
         }
+        stage=RecordRingTiming("commit_retire_nodes",stage);
         _active_chunks=ringNext;
         ringCollisionNodes=committedRender.Values.Where(d=>d.Patch.Key.Z<=1||d.HasStructureCollision)
             .Select(d=>Obj<MeshInstance3D>(_active_chunks[d.Patch.Key])).ToArray();
+        stage=RecordRingTiming("commit_collision_registry",stage);
         // Staged owners have already prepared their collision. Unchanged owners
         // retain their nodes, shapes, material state and cave cut bindings.
         foreach(var value in _staged.Values)
@@ -347,8 +384,10 @@ public partial class ChunkTerrain
             node.SetMeta("published_usec",(long)Time.GetTicksUsec());node.Visible=true;
             _collision.activate(node,terrain_collision_enabled);
         }
+        stage=RecordRingTiming("commit_activation",stage);
         _staged.Clear();
         if(ringStream.IsCoverageComplete)committed_revision=partition_revision;_startup_coverage_complete=ringStream.IsCoverageComplete;_ready_edge_certificates.Clear();foreach(var stream in CaveStreams())stream.partition_committed();ringNext=new D();ringUploading=null;
+        RecordRingTiming("commit_cave_bindings",stage);
         if(_teleport_pending){target!.GlobalPosition=_teleport_destination;_teleport_pending=false;_update_water_position();}if(profile_streaming)max_partition_swap_ms=Math.Max(max_partition_swap_ms,(Time.GetTicksUsec()-begin)/1000.0);
     }
     private void DiscardRingStaging()

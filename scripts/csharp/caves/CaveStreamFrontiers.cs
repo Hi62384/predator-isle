@@ -25,6 +25,7 @@ public partial class CaveStreamFrontiers : RefCounted
         {
             var portal = volume as PortalCaveField;
             bool caveOnly = volume.HasMethod("cave_sample");
+            mesher.PrepareCrossings(volume, caveOnly);
             for (int face = 0; face < 6; face++)
             {
                 var direction = (Vector3)Directions[face]; var start = origin + direction.Max(Vector3.Zero) * 64;

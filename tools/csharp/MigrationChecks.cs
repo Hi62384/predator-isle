@@ -49,6 +49,43 @@ public partial class MigrationChecks : Node
                 await Finish();
                 return;
             }
+            if(Array.IndexOf(OS.GetCmdlineUserArgs(),"geological-field-only")>=0)
+            {
+                _mode="geological-field";CaveGeologicalFieldChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true);GD.Print($"Geological field checks passed: {_checks}");
+                await Finish();return;
+            }
+            if(Array.IndexOf(OS.GetCmdlineUserArgs(),"mesh-integrity-only")>=0)
+            {
+                _mode="mesh-integrity";CaveMeshIntegrityChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true,CaveMeshIntegrityChecks.Measurements);
+                GD.Print($"Geological mesh integrity checks passed: {_checks}");
+                await Finish();return;
+            }
+            if(Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-integration-only")>=0)
+            {
+                _mode="cave-integration";
+                CaveSettingsChecks.Run(Require);CaveDefinitionChecks.Run(Require);
+                CaveSurfaceCutChecks.Run(Require);CaveContextChecks.Run(Require);
+                CaveTransactionChecks.Run(this,Require);CaveRendererChecks.Run(this,Require);
+                CaveFrontierChecks.Run(this,Require);SurfaceBatchChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true);GD.Print($"Cave streaming integration checks passed: {_checks}");
+                await Finish();return;
+            }
+            if(Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-authority-only")>=0)
+            {
+                _mode="cave-authority";var evidence=await CaveAuthorityChecks.Run(this,Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Authoritative cave checks passed: {_checks}");
+                await Finish();return;
+            }
+            if(Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-lifetime-only")>=0)
+            {
+                _mode="cave-lifetime";var evidence=CaveLifetimeChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Cave resource lifetime checks passed: {_checks}");
+                await Finish();return;
+            }
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "cave-fast-path-only") >= 0)
             {
                 CaveFastPathChecks.Run(Require);
@@ -71,6 +108,9 @@ public partial class MigrationChecks : Node
                 var terrain=world.GetNode<ChunkTerrain>("Terrain");
                 using var work=terrain.GetNode<CaveStreamer>("CaveStreaming").worker()!;
                 string signature=work.MapSignature();
+                _mode=bakeCaves?"bake-startup-caves":"verify-startup-caves";
+                CavePersistentDataChecks.VerifyInvalidation(terrain._settings_snapshot,terrain.cave_settings,terrain.world_seed,terrain.water_level,Require);
+                var persistentRows=new Godot.Collections.Array();
                 for(int z=-1;z<=1;z++) for(int x=-1;x<=1;x++)
                 {
                     var cell=new Vector2I(x,z);
@@ -91,9 +131,11 @@ public partial class MigrationChecks : Node
                         map.Remove(CaveCompiledFields.BundleId);
                         Require(GD.VarToBytes(map).AsSpan().SequenceEqual(GD.VarToBytes(cached)),"Baked map changed the canonical cave graph at "+cell);
                         Require(work.use_bundle(work.BuildLocalMap(cell)),"Baked local cave field failed at "+cell);
+                        var row=CavePersistentDataChecks.VerifyEntrances(work,map,signature,Require);row["region"]=cell;persistentRows.Add(row);
                     }
                     GD.Print($"STARTUP_CAVE_MAP {cell}: {map["entrances"].AsGodotArray().Count} mouths; signature={signature}");
                 }
+                MigrationEvidence.Write(_mode,_checks,true,new GDictionary{["signature"]=signature,["regions"]=persistentRows});
                 GD.Print($"Startup cave {(bakeCaves?"bake":"verification")} passed: {_checks} checks");
                 await Finish();return;
             }
@@ -150,7 +192,11 @@ public partial class MigrationChecks : Node
                 var mouth=new Vector3(380,9,935);
                 var entrance=new GDictionary{["point"]=mouth};
                 Require(stream.entrance_needed(entrance,mouth+Vector3.Up*1500),"Flight altitude blocked surface entrance");
+                foreach(float depth in new[]{40f,100f,400f,1000f})
+                    Require(stream.entrance_needed(entrance,mouth+Vector3.Down*depth),"Underground approach blocked resident terrain entrance at depth "+depth);
                 Require(!stream.entrance_needed(entrance,mouth+Vector3.Right*1000),"Distant mouth requested");
+                Require(!stream.entrance_needed(entrance,Vector3.Inf),"Non-finite entrance interest accepted");
+                MigrationEvidence.Write("airborne-entrance",_checks,true);GD.Print($"Entrance altitude/inside interest checks passed: {_checks}");
                 await Finish();return;
             }
             // Previous diagnostic names remain accepted, but all use the

@@ -10,6 +10,28 @@ vec4 numeric_bytes(float value){
  uint bits=floatBitsToUint(value);
  return vec4(float(bits&255u),float((bits>>8u)&255u),float((bits>>16u)&255u),float((bits>>24u)&255u))/255.0;
 }
+float rock_hash(ivec3 cell,uint seed){
+ uint h=uint(cell.x)*0x8da6b343u ^ uint(cell.y)*0xd8163841u ^ uint(cell.z)*0xcb1ab31fu ^ seed;
+ h^=h>>16u;h*=0x7feb352du;h^=h>>15u;h*=0x846ca68bu;h^=h>>16u;
+ return float(h&0xffffffu)*(1.0/16777215.0)*2.0-1.0;
+}
+float rock_noise(vec3 p,uint seed){
+ ivec3 c=ivec3(floor(p));vec3 t=fract(p);t=t*t*(3.0-2.0*t);
+ return mix(mix(mix(rock_hash(c,seed),rock_hash(c+ivec3(1,0,0),seed),t.x),
+                mix(rock_hash(c+ivec3(0,1,0),seed),rock_hash(c+ivec3(1,1,0),seed),t.x),t.y),
+            mix(mix(rock_hash(c+ivec3(0,0,1),seed),rock_hash(c+ivec3(1,0,1),seed),t.x),
+                mix(rock_hash(c+ivec3(0,1,1),seed),rock_hash(c+ivec3(1,1,1),seed),t.x),t.y),t.z);
+}
+vec3 rock_warp(vec3 p,uint seed){
+ vec3 broad=p/97.0;float medium=rock_noise(p/29.0,seed^47963u),fine=rock_noise(p/6.3,seed^17389u);
+ return p+vec3(rock_noise(broad,seed^9721u)*13.0+medium*3.0+fine*.6,
+               rock_noise(broad,seed^31337u)*13.0+medium*2.7-fine*.65,
+               rock_noise(broad,seed^58153u)*13.0-medium*3.0+fine*.6);
+}
+float geological_minimum(float a,float b){
+ float h=max(2.0-abs(a-b),0.0);
+ return min(a,b)-h*h/8.0;
+}
 float field_value(int index){
  vec4 header=data_at(0),limits=data_at(1),options=data_at(2);
  int row=int(limits.x),plane=row*row;
@@ -19,18 +41,43 @@ float field_value(int index){
  vec4 range=data_at(3+bin.x+bin.y*5+bin.z*25);
  vec4 column=data_at(int(options.x)+lattice.x+lattice.z*row);
  if(options.y>0.5&&column.w<0.5)return 4.0;
- float closed_value=4.0,opening=4.0;
+ float closed_value=4.0,geological=1e20,second_geological=1e20,remnant=1e20,second_remnant=1e20,opening=4.0,support_rock=-1e20;
+ vec3 deformed=vec3(0.0);bool has_deformed=false;
  float wall=sin(world.x*.71+sin(world.y*.23))*sin(world.z*.53+world.y*.41)*.12;
  for(int i=0;i<64;i++){
   if(i>=int(range.y))break;
   int at=int(range.x)+i*5;
   vec4 a=data_at(at),b=data_at(at+1),shape=data_at(at+2),direction=data_at(at+3),grades=data_at(at+4);
   int kind=int(a.w),raw_style=int(b.w),style=raw_style%8;
-  if(kind==4){
+  if(kind==3)return 5.0;
+  if(kind==4||kind==5){
+   bool natural=raw_style>=8;
+   if(natural&&!has_deformed){deformed=rock_warp(world,uint(options.w))-header.xyz;has_deformed=true;}
    vec3 scale=vec3(shape.x,shape.y,shape.x);
-   vec3 q3=(p-a.xyz)/scale,axis=(b.xyz-a.xyz)/scale;
+   vec3 q3=((natural?deformed:p)-a.xyz)/scale,axis=(b.xyz-a.xyz)/scale;
    float t=clamp(dot(q3,axis)/max(dot(axis,axis),.000001),0.0,1.0);
-   closed_value=min(closed_value,(length(q3-axis*t)-1.0)*shape.w+wall);
+   vec3 residual=q3-axis*t;
+   float minimum=min(shape.x,shape.y);
+   float distance=(length(residual)-1.0)*minimum;
+   vec3 bed_normal=vec3(shape.z,shape.w,direction.x);
+   if(natural&&dot(bed_normal,bed_normal)>.5){
+    float bed=dot(residual,bed_normal),fault=dot(residual,direction.yzw);
+    distance=-geological_minimum(-distance,-(bed-grades.x)*minimum);
+    distance=-geological_minimum(-distance,-(-bed-grades.y)*minimum);
+    distance=-geological_minimum(-distance,-(fault-grades.z)*minimum);
+    distance=-geological_minimum(-distance,-(-fault-grades.w)*minimum);
+   }
+   distance+=wall;
+   if(kind==5){
+    if(distance<remnant){second_remnant=remnant;remnant=distance;}
+    else second_remnant=min(second_remnant,distance);
+   }
+   else if(natural){
+    distance=max(-4.0,distance);
+    if(distance<geological){second_geological=geological;geological=distance;}
+    else second_geological=min(second_geological,distance);
+   }
+   else closed_value=min(closed_value,distance);
    continue;
   }
   float floor_y=a.y,radius=0.0;
@@ -46,6 +93,7 @@ float field_value(int index){
    else if(along>1.0&&grades.w>0.5)floor_y=b.y+(along-1.0)*direction.w*grades.y;
   }
   float y=p.y-floor_y;
+  if(kind==6)support_rock=max(support_rock,-max(radius-shape.x,max(y,-2.0-y)));
   vec2 normalized=vec2(radius/shape.x,(y-shape.z)/shape.y);
   float arch=(length(normalized)-1.0)*shape.w;
   if(style==1||style==2||style==3||style==5){
@@ -75,11 +123,14 @@ float field_value(int index){
   float value=max(-y,arch+wall-deformation);
   if(kind==1)opening=min(opening,value);else closed_value=min(closed_value,value);
  }
+ geological=max(-4.0,geological_minimum(geological,second_geological));
+ remnant=geological_minimum(remnant,second_remnant);
+ closed_value=min(closed_value,-geological_minimum(-geological,remnant));
  float result=4.0;
  if(min(closed_value,opening)<4.0&&column.z>0.5){
   float depth=column.x-p.y;
   if(limits.w>0.0)opening=max(opening,limits.w-depth);
-  result=min(4.0,max(min(max(closed_value,limits.z-depth),opening),(limits.y<0.0?limits.y-world.y:depth-limits.y)));
+  result=min(4.0,max(support_rock,max(min(max(closed_value,limits.z-depth),opening),(limits.y<0.0?limits.y-world.y:depth-limits.y))));
  }
  if(options.y>0.5)result=min(result,column.y-p.y);
  return result;

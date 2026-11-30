@@ -13,6 +13,7 @@ public partial class CaveNetwork : RefCounted
     public GodotObject Solver { get; set; } = new RouteSolver();
     private readonly CaveChamberProfiles Profiles = new();
     private readonly CaveSeepageBasins Basins = new();
+    internal D LastGenerationProfile {get;set;}=new();
     internal double OceanLevel {get;set;}=double.NegativeInfinity;
     internal int EntrancesPerRegion {get;set;}=1;
     internal double BranchDensity {get;set;}=1;
@@ -146,9 +147,18 @@ public partial class CaveNetwork : RefCounted
         if (!planner.Build()) { empty["reason"]=planner.Failure;empty["rejected_growth_candidates"]=planner.Rejections;empty["deepest_world_y"]=double.IsFinite(planner.Deepest)?planner.Deepest:0;return empty; }
         var result = new D { ["id"] = cell, ["center"] = center, ["nodes"] = nodes, ["edges"] = edges, ["entrances"] = entrances, ["valid"] = true, ["reason"] = "", ["default_biome_id"] = 0, ["geology"] = Math.Min(5, (int)(random(cell, 102) * 6)) };
         result["procedural_growth"]=true;
+        result["geology_first"]=true;
+        result["geological_seed"]=seed_id;
+        result["geological_volumes"]=planner.Volumes;
+        result["geological_remnants"]=planner.Remnants;
+        result["geological_components"]=planner.Components;
+        result["geological_material_samples"]=planner.MaterialSamples;
+        result["geological_budget_reached"]=planner.BudgetReached;
+        result["return_anchor"]=planner.ReturnAnchor;
         result["geological_shafts"]=planner.Shafts;
         result["deepest_world_y"]=planner.Deepest;
         result["target_floor_y"]=planner.TargetFloor;
+        result["depth_extent_kind"]="conservative_field_bounds";
         result["rejected_growth_candidates"]=planner.Rejections;
         if(geological_morphology)
         {
@@ -164,12 +174,10 @@ public partial class CaveNetwork : RefCounted
             }
         }
         if(region_decorator.Target is CaveHiveNetwork decoration&&region_decorator.Method==nameof(CaveHiveNetwork.decorate))result=decoration.decorate(result,_active_context);else if(Valid(region_decorator))result=region_decorator.Call(result,_active_context).AsGodotDictionary();
-        if (chamber_variety && !result.ContainsKey("pockets")) { result["pockets"] = Profiles.make(result, height, seed_id, max_depth, minimum_roof); result["pocket_passages"] = Profiles.passages(result, result["pockets"].AsGodotArray()); }
+        if (chamber_variety && !Get(result,"geology_first",false).AsBool() && !result.ContainsKey("pockets")) { result["pockets"] = Profiles.make(result, height, seed_id, max_depth, minimum_roof); result["pocket_passages"] = Profiles.passages(result, result["pockets"].AsGodotArray()); }
         if(seepage_density>0)result["pools"]=Basins.make(result,seed_id,seepage_density);if(region_finalizer.Target is CaveBiomeRegions finalizer&&region_finalizer.Method==nameof(CaveBiomeRegions.decorate))result=finalizer.decorate(result);else if(Valid(region_finalizer))result=region_finalizer.Call(result).AsGodotDictionary();
-        // Grow optional connected cavern complexes after all biome decorators,
-        // so their actual lake, room and route envelopes are protected.
-        if(max_depth<0&&chamber_variety&&geological_morphology&&Get(result,"valid",false).AsBool())
-            result["geological_volumes"]=GrowCavernComplexes(cell,result);
+        // Geological CSG is immutable after formation. Biome-specific lakes,
+        // ice, magma and colony features remain explicit secondary products.
         return result;
     }
     public D region(Vector2I cell)
@@ -189,6 +197,9 @@ public partial class CaveNetwork : RefCounted
         var result=new A();
         if(Math.Abs((long)first.X-second.X)+Math.Abs((long)first.Y-second.Y)!=1)return result;
         if(first.X>second.X||first.X==second.X&&first.Y>second.Y)(first,second)=(second,first);
+        var a=region(first);var b=region(second);
+        if(Get(a,"geology_first",false).AsBool() && Get(b,"geology_first",false).AsBool())
+            return GeologicalConnections(first,second,a,b);
         var primary=connection_at(first,second,result,false);
         if(primary.Count==0)return result;
         result.Add(primary);

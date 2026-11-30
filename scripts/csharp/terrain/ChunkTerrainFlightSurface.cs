@@ -92,7 +92,7 @@ public partial class ChunkTerrain
     {
         if(flightMask is null || ringStream is null)return;
         var center=world_to_chunk(point);
-        var ahead=center;
+        var ahead=ringStream.FlightFocus;
         var state=(center,ahead,ringStream.FlightProductRevision,ringSourceRevision,(object)committedRender,_teleport_pending,
             (object?)_cave_streamer?._surface_transaction,(object?)_cave_streamer?._detail_columns,_cave_streamer?.AwaitingLocalMap==true);
         if(lastPreviewState==state&&!previewNeedsRetry){previewIdleSkips++;return;}
@@ -108,7 +108,7 @@ public partial class ChunkTerrain
                !CaveOwnsTerrainCell(cell) &&
                (CaveRimNeedsFallback(cell) ||
                 ((Math.Max(Math.Abs(cell.X-center.X),Math.Abs(cell.Y-center.Y))<=1 ||
-                 cell==ahead ||
+                 Math.Max(Math.Abs(cell.X-ahead.X),Math.Abs(cell.Y-ahead.Y))<=1 ||
                  Math.Max(Math.Abs(cell.X-center.X),Math.Abs(cell.Y-center.Y))<=2 && !CommittedCell(cell.X,cell.Y)) &&
                  !caves.Any(c=>c.DeferFinePreview(key)))))continue;
             var node=flightNodes[cell].Node;node.Hide();node.QueueFree();flightNodes.Remove(cell);
@@ -124,13 +124,18 @@ public partial class ChunkTerrain
             for(int dz=-1;dz<=1;dz++)
             for(int dx=-1;dx<=1;dx++)
                 if(dx!=0 || dz!=0)candidates.Add(center+new Vector2I(dx,dz));
+            for(int dz=-1;dz<=1;dz++)
+            for(int dx=-1;dx<=1;dx++)
+                if(dx!=0 || dz!=0)candidates.Add(ahead+new Vector2I(dx,dz));
             foreach(var cell in candidates.Distinct())
             {
                 var key=new Vector3I(cell.X,cell.Y,0);
                 if(flightNodes.ContainsKey(cell)||_active_chunks.ContainsKey(key)||CaveOwnsTerrainCell(cell))continue;
-                // Coarse terrain remains collision support until the normal
-                // stitched cut commits. The preview mask replaces its draw only.
-                if (CommittedCell(cell.X,cell.Y) &&
+                // Existing coarse terrain normally supplies collision until the
+                // stitched cut commits. Under sustained fast travel a preview
+                // can overtake that physical footprint; its already prepared
+                // exact ground supplies only the otherwise uncovered cells.
+                if (CommittedPhysicalGround(cell) &&
                     ringStream.Requested?.Owner((cell.X + .5) * chunk_size, (cell.Y + .5) * chunk_size)?.Key != key &&
                     !CaveRimNeedsFallback(cell))continue;
                 // Retained rim support can be outside the regular fine window;
@@ -153,6 +158,8 @@ public partial class ChunkTerrain
             var tile=pair.Value;
             var node=tile.Node;
             var data=tile.Source;
+            TerrainCollision.SetFlightGround(node,data.PreparedGroundShape,
+                terrain_collision_enabled&&!CommittedPhysicalGround(cell));
             bool rebuild=node.Mesh is null;
             for(int side=0;side<4;side++)
             {
@@ -229,6 +236,41 @@ public partial class ChunkTerrain
     private bool CommittedCell(int x,int z)
     {
         return CommittedSurface(new Vector2I(x,z)) is not null;
+    }
+    private bool CommittedPhysicalGround(Vector2I cell)
+    {
+        var source=CommittedSurface(cell);
+        if(source is null||source.Patch.Key.Z>1||!_active_chunks.TryGetValue(source.Patch.Key,out var value))return false;
+        var owner=value.As<MeshInstance3D>();
+        var body=owner.GetNodeOrNull<StaticBody3D>("NearTerrainCollision");
+        var ground=body?.GetNodeOrNull<CollisionShape3D>("Heightfield");
+        return body is not null&&(body.CollisionLayer&1)!=0&&ground is not null&&!ground.Disabled&&ground.Shape is not null;
+    }
+    private void ReleaseFlightReferences()
+    {
+        foreach(var tile in flightNodes.Values)
+        {
+            var body=tile.Node.GetNodeOrNull<StaticBody3D>("FlightGroundCollision");
+            if(body is null)continue;
+            body.CollisionLayer=0;
+            body.GetNode<CollisionShape3D>("Ground").Shape=null;
+        }
+        flightNodes.Clear();middleNodes.Clear();middleSources.Clear();middleDraw.Clear();middleNeighbors.Clear();
+        committedCellOwners.Clear();committedCellOwnerRevision=null;committedRender.Clear();
+        ringCollisionNodes=Array.Empty<MeshInstance3D>();ringUploading=null;lastPreviewState=null;
+    }
+    internal Godot.Collections.Dictionary GroundPublicationState(Vector2I cell)
+    {
+        var source=CommittedSurface(cell);
+        flightNodes.TryGetValue(cell,out var preview);
+        var body=preview?.Node.GetNodeOrNull<StaticBody3D>("FlightGroundCollision");
+        return new()
+        {
+            ["committed_level"]=source?.Patch.Key.Z??-1,["committed_physical"]=CommittedPhysicalGround(cell),
+            ["fine_preview"]=preview is not null,["fine_ready"]=ringStream?.ReadyFine(cell) is not null,
+            ["preview_layer"]=body?.CollisionLayer??0,["cave_owns"]=CaveOwnsTerrainCell(cell),
+            ["cave_deferred"]=CaveStreams().Any(stream=>stream.DeferFinePreview(new Vector3I(cell.X,cell.Y,0)))
+        };
     }
     private bool NeedsMiddleFallback(Vector3I key,int span)
     {

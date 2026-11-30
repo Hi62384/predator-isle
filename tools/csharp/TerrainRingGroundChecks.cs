@@ -78,5 +78,48 @@ internal static class TerrainRingGroundChecks
             require(mixed.Contains(mixed.OriginX+center.X,mixed.OriginZ+center.Z),"Collision triangle crossed into finer ownership");
         }
         require(total==21*32*32,"Mixed collision carrier did not cover its complete owned area");
+        CheckRemaskRetention(require);
+    }
+
+    internal static void CheckRemaskRetention(Action<bool,string> require)
+    {
+        using var resources=new TerrainBenchmarkResources();
+        var settings=resources.Retain(GD.Load<Resource>("res://config/world/terrain_settings.tres"));
+        using var builder=new TerrainMeshBuilder
+        {
+            settings=resources.Retain(settings.DuplicateDeep(Resource.DeepDuplicateMode.All)),
+            world_seed=73921,water_level=0
+        };
+        builder._configure_noise();
+        var geometry=new TerrainRingMeshGeometry(new TerrainRingTopology()){GenerateShapeRefinement=false};
+        var patch=new TerrainRingLayout.Patch(new Vector3I(0,0,1),160,TerrainRingLayout.Mask.None)
+            {LocalGround=true,ExactGroundCells=1u<<12};
+        var original=geometry.Build(builder,patch,16);
+        var faces=original.Collision["ground_faces"].AsVector3Array();
+        using var shape=TerrainCollision.CreateRingGroundShape(faces);
+        long shapeBytes=faces.LongLength*36+4096;
+        original=original with{PreparedGroundShape=shape,PreparedGroundShapeBytes=shapeBytes,
+            AdditionalBytes=original.AdditionalBytes+shapeBytes};
+        long evaluations=builder._native_height.CanonicalEvaluations;
+        var retained=geometry.Build(builder,patch,16,sameTile:original);
+        require(ReferenceEquals(retained.AuthoritativeGround,original.AuthoritativeGround)&&
+            ReferenceEquals(retained.Collision,original.Collision)&&
+            ReferenceEquals(retained.PreparedGroundShape,shape)&&retained.GroundRevision==original.GroundRevision,
+            "Unchanged authoritative ground lost its exact collision payload, native shape or revision.");
+        require(builder._native_height.CanonicalEvaluations==evaluations,
+            "Unchanged authoritative ground was sampled again during a visual remask.");
+        require(retained.PreparedGroundShapeBytes==shapeBytes&&retained.AdditionalBytes>=shapeBytes,
+            "Retained native collision disappeared from cache memory accounting.");
+
+        var promoted=geometry.Build(builder,patch with{ExactGroundCells=(1u<<12)|(1u<<13)},16,sameTile:retained);
+        require(!ReferenceEquals(promoted.AuthoritativeGround,retained.AuthoritativeGround)&&
+            promoted.PreparedGroundShape is null&&promoted.PreparedGroundShapeBytes==0&&
+            promoted.GroundRevision!=retained.GroundRevision,
+            "Collision detail promotion retained a stale native shape or revision.");
+        require(promoted.Collision["ground_faces"].AsVector3Array().Length>faces.Length,
+            "Collision detail promotion did not preserve the additional exact triangles.");
+        var masked=geometry.Build(builder,patch with{Hole=new TerrainRingLayout.Mask(0,0,1,1)},16,sameTile:retained);
+        require(masked.PreparedGroundShape is null&&masked.GroundRevision!=retained.GroundRevision,
+            "Changed collision ownership reused a shape that fills the finer ring's hole.");
     }
 }

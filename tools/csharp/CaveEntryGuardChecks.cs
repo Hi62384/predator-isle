@@ -48,6 +48,8 @@ internal static class CaveEntryGuardChecks
             // Keep the independent GDScript parity oracle for its original
             // contract (first node is the mouth, and the depth is relative).
             var legacy=baseRegion.Duplicate(true);legacy.Remove("procedural_growth");
+            legacy.Remove("geology_first");
+            foreach(var raw in legacy["nodes"].AsGodotArray())raw.AsGodotDictionary().Remove("geological_anchor");
             legacy["nodes"]=new A(legacy["nodes"].AsGodotArray().OrderBy(n=>n.AsGodotDictionary()["level"].AsInt32()<0?0:1));
             caves.Set("use_absolute_world_floor",false);
             var expectedRegion=referenceColony.Call("decorate",legacy.Duplicate(true),description);
@@ -70,8 +72,15 @@ internal static class CaveEntryGuardChecks
                 else
                     require(node.ContainsKey(role),"Procedural buried chamber was skipped by biome decoration");
             }
-            var reached=new System.Collections.Generic.HashSet<string>(actualRegion["entrances"].AsGodotArray().Select(v=>v.AsString()));
+            // Geology can contain optional disconnected voids. Decoration must
+            // retain mandatory return paths and connect every added biological
+            // excavation to an existing natural landmark.
+            var originalIds=baseRegion["nodes"].AsGodotArray().Select(v=>v.AsGodotDictionary()["id"].AsString()).ToArray();
+            var reached=new System.Collections.Generic.HashSet<string>(originalIds);
             var routes=actualRegion["edges"].AsGodotArray().Select(v=>v.AsGodotDictionary()).ToArray();
+            CaveGenerationQualityChecks.CheckMandatoryConnectivity(actualRegion,nodes,routes,require);
+            foreach(var raw in baseRegion["edges"].AsGodotArray())
+                require(routes.Any(route=>GD.VarToBytes(route).SequenceEqual(GD.VarToBytes(raw))),"Biome decorator changed an existing mandatory route");
             foreach(var edge in routes)
                 require(nodes.ContainsKey(edge["from"].AsString())&&nodes.ContainsKey(edge["to"].AsString()),"Biome decorator created an orphan graph edge");
             for(int i=0;i<nodes.Count;i++)
@@ -80,7 +89,15 @@ internal static class CaveEntryGuardChecks
                     var a=edge["from"].AsString();var b=edge["to"].AsString();
                     if(reached.Contains(a))reached.Add(b);if(reached.Contains(b))reached.Add(a);
                 }
-            require(nodes.Keys.All(reached.Contains),"Biome decorator disconnected an underground chamber");
+            require(nodes.Keys.All(reached.Contains),"Biome decorator left a new excavation disconnected from its parent geology");
+            using var compiled=new CaveField{maximum_depth=-1000,minimum_roof=10};
+            require(compiled.compile(new A{actualRegion},Callable.From<double,double,double>((x,z)=>100)),"Biological geology failed field compilation");
+            foreach(var node in nodes.Values.Where(n=>n.ContainsKey("biome_excavation")))
+            {
+                var point=node["point"].AsVector3();
+                require(compiled.Begins.Any(p=>p==point)&&compiled.sample(point+Vector3.Up*2)<0,
+                    "Biological excavation remained metadata instead of actual terrain");
+            }
             require(graph.half_width==4&&graph.headroom==8,"Secondary family passage leaked temporary route dimensions");
             for(int i=0;i<24;i++)
             {

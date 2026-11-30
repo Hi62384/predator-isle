@@ -55,7 +55,7 @@ internal static class CaveLiveOverhaulCheck
             mouth=entrance["point"].AsVector3();
             columns=entrance["columns"].AsGodotDictionary();
             var region=work.network.region(entrance["region"].AsVector2I());
-            var room=region["nodes"].AsGodotArray().Select(v=>v.AsGodotDictionary()).Where(v=>v["level"].AsInt32()>=0)
+            var room=region["nodes"].AsGodotArray().Select(v=>v.AsGodotDictionary()).Where(v=>v["level"].AsInt32()>=0 && (!v.ContainsKey("geological_anchor") || v["walking_anchor"].AsBool()))
                 .OrderBy(v=>v["point"].AsVector3().Y).First();
             deep=room["point"].AsVector3()+Vector3.Up*3;
             require(terrain.get_height_at(deep)-deep.Y>200,"Live fixture did not choose a deep generated chamber");

@@ -89,6 +89,7 @@ internal static class CaveFieldCompiler
         try
         {
         var edges = extraEdges.Duplicate();
+        long? geologicalSeed=null;
         foreach (var item in regions)
         {
             var region = item.AsGodotDictionary(); if (!Flag(region, "valid")) continue;
@@ -105,6 +106,14 @@ internal static class CaveFieldCompiler
             }
             if (f.BiomeFields.Count > 0 && family is 6 or 7) f._biome_locks[region["id"]] = true;
             int style = Int(region, "cross_section_style");
+            bool geological = Flag(region,"geology_first");
+            if(geological)
+            {
+                if(!region.TryGetValue("geological_seed",out var seedValue) || seedValue.VariantType!=Variant.Type.Int)return Failed();
+                long seed=seedValue.AsInt64();
+                if(geologicalSeed.HasValue && geologicalSeed.Value!=seed)return Failed();
+                geologicalSeed=seed;f.GeologicalSeed=CaveGeologicalSurface.FoldSeed(seed);
+            }
             var regionEdges = Arr(region, "edges").Duplicate(); foreach (var edge in Arr(region, "pocket_passages")) regionEdges.Add(edge);
             foreach(var passage in Arr(region,"fracture_passages"))regionEdges.Add(passage);
             foreach (var raw in regionEdges)
@@ -123,8 +132,21 @@ internal static class CaveFieldCompiler
                 var volume=raw.AsGodotDictionary();string parent=Text(volume,"parent");
                 if(!f.append_feature(volume["a"].AsVector3(),volume["b"].AsVector3(),
                     new Vector2((float)Num(volume,"radius"),(float)Num(volume,"height")),
-                    Int(volume,"kind"),Int(volume,"kind")==0?style+8:style))return Failed();
+                    Int(volume,"kind"),(geological || Int(volume,"kind")==0)?style+8:style))return Failed();
+                if(volume.ContainsKey("section_bed"))
+                {
+                    if(!volume.ContainsKey("section_fault") || !volume.ContainsKey("section_limits"))return Failed();
+                    var section=new CaveErosionPlan.CrossSection(volume["section_bed"].AsVector3(),volume["section_fault"].AsVector3(),volume["section_limits"].AsVector4());
+                    if(!f.SetGeologicalSection(f.Begins.Count-1,section))return Failed();
+                }
                 if(f.BiomeFields.Count>0)f.bind_feature_biomes(f.Begins.Count-1,parent,parent,0,0,0);
+            }
+            foreach(var raw in Arr(region,"geological_remnants"))
+            {
+                var rock=raw.AsGodotDictionary();
+                if(!f.append_feature(rock["a"].AsVector3(),rock["b"].AsVector3(),
+                    new Vector2((float)Num(rock,"radius"),(float)Num(rock,"height")),5,style+8))return Failed();
+                if(f.BiomeFields.Count>0){string id=Text(rock,"parent");f.bind_feature_biomes(f.Begins.Count-1,id,id,0,0,0);}
             }
             var rooms = Arr(region, "nodes").Duplicate(); foreach (var room in Arr(region, "pockets")) rooms.Add(room);
             foreach (var raw in Arr(region, "pools"))
@@ -150,6 +172,8 @@ internal static class CaveFieldCompiler
             foreach (var raw in rooms)
             {
                 var node = raw.AsGodotDictionary(); if (Int(node, "level", -1) < 0) continue;
+                // Landmarks describe existing void; changing their metadata must not carve rooms.
+                if(Flag(node,"geological_anchor") && !Flag(node,"biome_excavation") && !node.ContainsKey("biome_parent") && !node.ContainsKey("parent"))continue;
                 var point = node["point"].AsVector3();
                 float radius=(float)Num(node,"chamber_radius"), roof=(float)Num(node,"chamber_height");
                 if(node.ContainsKey("geological_seed"))
@@ -187,8 +211,9 @@ internal static class CaveFieldCompiler
         {
             var edge = raw.AsGodotDictionary(); var points = edge["points"].AsVector3Array(); double length = 0, station = 0;
             var size = new Vector2((float)Num(edge,"half_width"), (float)Num(edge,"headroom"));
-            bool varied = edge.ContainsKey("profile_phase");
-            bool procedural=Flag(edge,"procedural_profile");
+            bool varied = edge.ContainsKey("profile_phase") && !Flag(edge,"geological_path");
+            bool protectedPath=Flag(edge,"geological_path");
+            bool procedural=Flag(edge,"procedural_profile") && !protectedPath;
             double phase = Num(edge,"profile_phase");
             if (f.BiomeFields.Count > 0) for (int i = 1; i < points.Length; i++) length += points[i - 1].DistanceTo(points[i]);
             for (int i = 0; i < points.Length - 1; i++)
@@ -218,9 +243,14 @@ internal static class CaveFieldCompiler
                     float swell=Mathf.SmoothStep(.23f,.95f,(float)Math.Sin(distance/(17+phase*2)+phase));
                     if(swell>.03f && !AddGallery(f,edge,points[i],points[i+1],size,swell,phase,Int(edge,"cross_section_style"),station,length))return Failed();
                 }
-                if (!f.append_feature(points[i], points[i + 1], section, Flag(edge, "entrance") ? 1 : 0, Int(edge, "cross_section_style"))) return Failed();
+                if (!f.append_feature(points[i], points[i + 1], section, Flag(edge, "entrance") ? 1 : protectedPath ? 6 : 0, protectedPath ? 0 : Int(edge, "cross_section_style"))) return Failed();
                 int feature = f.Begins.Count - 1;
                 int sideFeature = -1;
+                if(protectedPath && Flag(edge,"entrance"))
+                {
+                    if(!f.append_feature(points[i],points[i+1],size,6,0))return Failed();
+                    sideFeature=f.Begins.Count-1;
+                }
                 if(procedural && !Flag(edge,"entrance") && edge.ContainsKey("admission_half_width"))
                 {
                     float space=Math.Max(0,(float)Num(edge,"admission_half_width")-size.X);

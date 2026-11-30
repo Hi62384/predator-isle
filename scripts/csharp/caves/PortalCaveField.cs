@@ -29,17 +29,26 @@ public partial class PortalCaveField : CaveField
         // can reuse this identical surface value along a vertical X/Z column.
         return SampleWithSurfaceHeight(point,SurfaceHeight(new Vector2(point.X,point.Z)));
     }
-    internal double SampleWithSurfaceHeight(Vector3 point,double terrain)
+    internal override double SampleWithController(Vector3 point,out int controller)
     {
-        if (!SafePoint(point)||!double.IsFinite(terrain)) return Far;
-        double cave = base.sample(point);
-        double surface = terrain - point.Y;
-        double distance = Math.Min(cave, surface);
-        if (!RoundEntrance) return distance;
+        if(!include_surface_air)return base.SampleWithController(point,out controller);
+        return SampleWithSurfaceHeight(point,SurfaceHeight(new Vector2(point.X,point.Z)),out controller);
+    }
+    internal double SampleWithSurfaceHeight(Vector3 point,double terrain) => SampleWithSurfaceHeight(point,terrain,out _);
+    internal double SampleWithSurfaceHeight(Vector3 point,double terrain,out int controller)
+    {
+        controller=-1;
+        if(!SafePoint(point)||!double.IsFinite(terrain))return Far;
+        double cave=base.SampleWithController(point,out controller);
+        double surface=terrain-point.Y;
+        if(surface<cave)controller=-4;
+        double distance=Math.Min(cave,surface);
+        if(!RoundEntrance)return distance;
         // Round only the join between the passage and daylight. Where the
         // terrain stands alone, or the cave is buried, preserve its surface.
-        double fillet = Math.Max(EntranceFillet - Math.Abs(cave - surface), 0);
-        return distance - fillet * fillet / (4 * EntranceFillet);
+        double fillet=Math.Max(EntranceFillet-Math.Abs(cave-surface),0);
+        if(fillet>0)controller=-5;
+        return distance-fillet*fillet/(4*EntranceFillet);
     }
     public override bool has_chunk(Vector3I key)
     {

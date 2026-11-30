@@ -28,7 +28,7 @@ public partial class CaveColonyNetwork : CaveHiveNetwork
         for(int index=procedural?0:1;index<nodes.Count;index++)
         {
             var node=nodes[index].AsGodotDictionary();if(procedural&&node["level"].AsInt32()<0)continue;bool major=procedural?anchors.Contains(index)||Degree(node,edges)>=3:(index-1)%4==0;var candidate=node.Duplicate();candidate["chamber_radius"]=major?26:20;candidate["chamber_height"]=major?24:18;
-            if(room_fits(candidate)&&Profiles.compatible(candidate["point"].AsVector3(),candidate["chamber_radius"].AsDouble(),candidate["chamber_height"].AsDouble(),region,new A())){node["chamber_radius"]=candidate["chamber_radius"];node["chamber_height"]=candidate["chamber_height"];if(major) enlarged++;}
+            if(room_fits(candidate)&&Profiles.compatible(candidate["point"].AsVector3(),candidate["chamber_radius"].AsDouble(),candidate["chamber_height"].AsDouble(),region,new A())){node["chamber_radius"]=candidate["chamber_radius"];node["chamber_height"]=candidate["chamber_height"];if(node.ContainsKey("geological_anchor"))node["biome_excavation"]=true;if(major) enlarged++;}
             node["excavation_role"]=major?"major_chamber":"secondary_chamber";
         }
         region["underground_colony_center"]=nodes[procedural?anchors[0]:nodes.Count>5?5:1].AsGodotDictionary()["point"];int branches=0,originalCount=nodes.Count;var cell=region["id"].AsVector2I();

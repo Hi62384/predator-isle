@@ -107,7 +107,14 @@ internal sealed class CaveMeshRelaxation
                 ref var b = ref corners[face.B];
                 ref var c = ref corners[face.C];
                 var cross = (c.Adjusted - a.Adjusted).Cross(b.Adjusted - a.Adjusted);
-                if (cross.Dot(face.Cross) >= .12f * face.Cross.LengthSquared() ||
+                // A projected-area bound alone allows a tiny sliver to grow
+                // while turning almost ninety degrees. Its winding stays the
+                // same algebraically but its face can point into the rock.
+                // Bound angular rotation as well as projected area.
+                float alignment = cross.Dot(face.Cross);
+                float minimumAlignment = Math.Max(.12f * face.Cross.LengthSquared(),
+                    .75f * MathF.Sqrt(cross.LengthSquared() * face.Cross.LengthSquared()));
+                if (alignment >= minimumAlignment ||
                     a.Adjusted == a.Point && b.Adjusted == b.Point && c.Adjusted == c.Point) continue;
                 a.Adjusted = a.Point;
                 b.Adjusted = b.Point;

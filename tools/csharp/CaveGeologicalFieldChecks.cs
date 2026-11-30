@@ -1,0 +1,116 @@
+using Godot;
+using System;
+using System.Linq;
+using PredatorIsle.Caves;
+using A=Godot.Collections.Array;
+using D=Godot.Collections.Dictionary;
+
+namespace PredatorIsle.Checks;
+
+internal static class CaveGeologicalFieldChecks
+{
+    internal static void Run(Action<bool,string> require)
+    {
+        var surface=Callable.From<double,double,double>((x,z)=>120);
+        var region=new D{["valid"]=true,["id"]=Vector2I.Zero,["geology_first"]=true,["geological_seed"]=-73921L,
+            ["nodes"]=new A(),["edges"]=new A(),["geological_volumes"]=new A{
+                new D{["a"]=new Vector3(-24,-100,-20),["b"]=new Vector3(48,-88,32),["radius"]=38f,["height"]=27f,["kind"]=4,
+                    ["section_bed"]=new Vector3(.1f,1,.2f).Normalized(),["section_fault"]=new Vector3(1,.1f,-.2f).Normalized(),
+                    ["section_limits"]=new Vector4(1.05f,.55f,.7f,1.2f)}},
+            ["geological_remnants"]=new A{
+                new D{["a"]=new Vector3(7,-116,5),["b"]=new Vector3(14,-76,9),["radius"]=8f,["height"]=10f,["kind"]=5}}};
+        using var field=new CaveField{maximum_depth=-1000,minimum_roof=10};
+        require(field.compile(new A{region},surface),"Geological CSG fixture did not compile");
+        var all=Enumerable.Range(0,field.Begins.Count).ToArray();int rock=0,air=0;
+        for(int z=-76;z<=84;z+=4)for(int y=-150;y<=-50;y+=4)for(int x=-84;x<=104;x+=4)
+        {
+            var p=new Vector3(x,y,z);double indexed=field.sample(p),full=field.evaluate(p,all);
+            require(double.IsFinite(indexed)&&Math.Abs(indexed-full)<.000001,"Geological spatial pruning changed field at "+p+": "+indexed+" / "+full);
+            require(field.SampleWithController(p,out _)==indexed,"Controller telemetry changed geological scalar geometry");
+            bool? certified=CaveFieldEvaluation.CertifySign(field,p,120);
+            require(!certified.HasValue || certified.Value==(indexed<0),"Geological interval sign disagreed with canonical CSG at "+p);
+            var warp=CaveGeologicalSurface.Warp(p,field.GeologicalSeed)-p;
+            require(Math.Abs(warp.X)<=CaveGeologicalSurface.AxisBound && Math.Abs(warp.Y)<=CaveGeologicalSurface.AxisBound &&
+                Math.Abs(warp.Z)<=CaveGeologicalSurface.AxisBound,"Geological deformation exceeded conservative bounds");
+            if(indexed<0)air++;
+            if(field.evaluate(p,new[]{0})<-.1 && indexed>.1)rock++;
+            if(Math.Abs(indexed)<1)require(field.normal(p).IsFinite(),"Geological normal was non-finite");
+        }
+        require(rock>20&&air>100,"Subtractive lithology did not retain measurable rock in the actual void");
+        using var shared=new CaveField{maximum_depth=-1000,minimum_roof=10};
+        shared.AdoptGeometry(field.ShareGeometry(),surface);
+        require(shared.GeologicalSeed==field.GeologicalSeed,"Compiled cache lost its deformation seed");
+        require(shared.GeologicalSections.SequenceEqual(field.GeologicalSections)&&shared.GeologicalSections[0].Enabled,
+            "Compiled cache lost asymmetric material-section constraints");
+        require(!shared.SetGeologicalSection(0,new CaveErosionPlan.CrossSection(Vector3.Inf,Vector3.Right,Vector4.One)),
+            "Non-finite material-section normal accepted");
+        for(int i=0;i<300;i++)
+        {
+            var p=new Vector3(i*.37f-40,-140+i%80,i*.23f-30);
+            require(shared.sample(p)==field.sample(p),"Shared compiled geological field changed geometry");
+        }
+        var withoutRock=region.Duplicate(true);withoutRock["geological_remnants"]=new A();
+        require(shared.compile(new A{withoutRock},surface),"Detached CSG field did not compile");
+        require(field.Kinds.Contains(5)&&!shared.Kinds.Contains(5),"Copy-on-write mutation changed cached geological geometry");
+        var otherSeed=region.Duplicate(true);otherSeed["geological_seed"]=73921L;
+        require(!shared.compile(new A{region,otherSeed},surface)&&shared.Begins.Count==0,"Mixed world seeds produced discovery-order-dependent geometry");
+
+        var excavated=region.Duplicate(true);
+        var anchor=new D{["id"]="colony-anchor",["point"]=new Vector3(200,-100,0),["level"]=1,
+            ["geological_anchor"]=true,["chamber_radius"]=20d,["chamber_height"]=18d};
+        excavated["nodes"]=new A{anchor};
+        require(shared.compile(new A{excavated},surface)&&shared.sample(new Vector3(200,-95,0))>0,
+            "Metadata landmark unexpectedly carved a room");
+        anchor["biome_excavation"]=true;
+        require(shared.compile(new A{excavated},surface)&&shared.sample(new Vector3(200,-95,0))<0,
+            "Explicit insect/hive excavation was discarded with navigation metadata");
+
+        using var supported=new CaveField{maximum_depth=-1000,minimum_roof=10,height=surface};
+        supported.GeologicalSeed=field.GeologicalSeed;
+        require(supported.append_feature(new Vector3(0,-110,0),new Vector3(80,-110,0),new Vector2(30,25),4,8),"Support void fixture rejected");
+        require(supported.append_feature(new Vector3(10,-128,0),new Vector3(70,-128,0),new Vector2(4,8),6,0),"Protected path fixture rejected");
+        for(int x=14;x<68;x+=3)for(int z=-3;z<=3;z++)
+        {
+            var p=new Vector3(x,-128,z);
+            require(supported.sample(p+Vector3.Up*.3f)<0,"Narrow protected path lost walking clearance");
+            require(supported.sample(p-Vector3.Up*.3f)>0,"Geological union undercut protected floor");
+        }
+        require(supported.sample(new Vector3(40,-128,14))<0,"Protected floor flattened the surrounding cavern");
+        require(!supported.append_feature(Vector3.Zero,Vector3.Zero,Vector2.One,255),"Unknown CSG primitive kind accepted");
+        CheckFilletInvariance(require);
+    }
+
+    private static void CheckFilletInvariance(Action<bool,string> require)
+    {
+        using var field=CaveMeshIntegrityChecks.Fixture();
+        using var reversed=new CaveField{maximum_depth=-1000,minimum_roof=10,
+            height=Callable.From<double,double,double>((x,z)=>1000)};
+        reversed.GeologicalSeed=field.GeologicalSeed;
+        for(int i=field.Begins.Count-1;i>=0;i--)
+        {
+            require(reversed.append_feature(field.Begins[i],field.Ends[i],field.Dimensions[i],field.Kinds[i],field.Styles[i]),
+                "Reversed geological blend fixture exceeded bounded index");
+            require(reversed.SetGeologicalSection(reversed.Begins.Count-1,field.GeologicalSections[i]),
+                "Reversed geological blend fixture lost material section");
+        }
+        var all=Enumerable.Range(0,field.Begins.Count).ToArray();
+        var backwards=all.Reverse().ToArray();
+        for(int i=0;i<24000;i++)
+        {
+            float Unit(int salt)=>(float)((CaveGeometryMetrics.Rank(i,salt,17,1937)>>11)*(1.0/(1UL<<53)));
+            var p=new Vector3(-10770+Unit(1)*280,-710+Unit(2)*260,8860+Unit(3)*290);
+            // Include both sides of exact spatial-bin boundaries; a fillet's
+            // second contributor must not disappear when a bin changes.
+            if(i>=12000){int axis=i%3;p[axis]=MathF.Round(p[axis]/16)*16+(i%2==0?.001f:-.001f);}
+            double indexed=field.sample(p),full=field.evaluate(p,all);
+            require(double.IsFinite(indexed)&&indexed>=-CaveField.Far&&indexed<=CaveField.Far,
+                "Natural CSG exceeded its finite signed-distance band at "+p);
+            require(indexed==full,"Fillet spatial index omitted a contributing volume/remnant at "+p+": "+indexed+" / "+full);
+            require(full==field.evaluate(p,backwards)&&full==reversed.sample(p),
+                "Nearest-two geological fillet depends on compilation/evaluation order at "+p);
+            require(indexed==field.SampleWithController(p,out _),"Fillet controller changed canonical scalar");
+            bool? sign=CaveFieldEvaluation.CertifySign(field,p,1000);
+            require(!sign.HasValue||sign.Value==(indexed<0),"Fillet sign interval skipped a real surface at "+p);
+        }
+    }
+}
