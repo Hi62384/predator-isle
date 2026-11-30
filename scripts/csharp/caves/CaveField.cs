@@ -332,11 +332,13 @@ public partial class CaveField : RefCounted, ICaveField
     internal bool SetGeologicalSection(int feature,CaveErosionPlan.CrossSection section)
     {
         if(feature<0 || feature>=Begins.Count || Kinds[feature] is not (4 or 5) || Styles[feature]<8)return false;
-        if(!section.BedNormal.IsFinite() || !section.FaultNormal.IsFinite() || !section.Limits.IsFinite())return false;
+        if(!section.BedNormal.IsFinite() || !section.FaultNormal.IsFinite() || !section.Limits.IsFinite() || !section.Aperture.IsFinite())return false;
         if(!section.Enabled && section!=default)return false;
         if(section.Enabled && (Math.Abs(section.BedNormal.LengthSquared()-1)>.002 || Math.Abs(section.FaultNormal.LengthSquared()-1)>.002 ||
             section.Limits.X<.15f || section.Limits.Y<.15f || section.Limits.Z<.15f || section.Limits.W<.15f ||
             section.Limits.X>2 || section.Limits.Y>2 || section.Limits.Z>2 || section.Limits.W>2))return false;
+        if(section.Aperture!=Vector2.Zero && (section.Aperture.X<.35f || section.Aperture.Y<.35f ||
+            section.Aperture.X>1 || section.Aperture.Y>1 || Math.Max(section.Aperture.X,section.Aperture.Y)!=1))return false;
         DetachGeometry(true);GeologicalSections[feature]=section;return true;
     }
 
@@ -442,7 +444,7 @@ public partial class CaveField : RefCounted, ICaveField
             (float)(sample(point + new Vector3(0, e, 0)) - sample(point - new Vector3(0, e, 0))),
             (float)(sample(point + new Vector3(0, 0, e)) - sample(point - new Vector3(0, 0, e)))).Normalized();
     }
-    public long numeric_bytes() => Begins.Count * (122L + BiomeFields.Count * 8) + references * 4 + EndpointGrades.Count * 8L + (_protected_shores.Count + precise_shores.Count) * 32L + floor_relief.Count * 32L + thermal_sources.Count * 64L + thermal_references * 4;
+    public long numeric_bytes() => Begins.Count * (130L + BiomeFields.Count * 8) + references * 4 + EndpointGrades.Count * 8L + (_protected_shores.Count + precise_shores.Count) * 32L + floor_relief.Count * 32L + thermal_sources.Count * 64L + thermal_references * 4;
     internal static double Num(D data, string key, double fallback = 0) => data.TryGetValue(key, out var value) ? value.AsDouble() : fallback;
     internal static int Int(D data, string key, int fallback = 0) => data.TryGetValue(key, out var value) ? value.AsInt32() : fallback;
     internal static bool Flag(D data, string key) => data.TryGetValue(key, out var value) && value.AsBool();

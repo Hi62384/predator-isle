@@ -7,6 +7,33 @@ using D = Godot.Collections.Dictionary;
 namespace PredatorIsle.Checks;
 internal static class CaveSurfaceCutChecks
 {
+    internal static void CheckGroundFaces(Action<bool,string> require,Vector3[] faces,Vector3 origin)
+    {
+        var reference=GD.Load<GDScript>("res://scripts/caves/surface_cut.gd");
+        using var current=new CaveSurfaceCut();
+        foreach(var offset in new[]{Vector3.Zero,new Vector3(23.25f,3,-17.5f)})
+        {
+            var actualOrigin=origin+offset;
+            var cell=new Vector2I(Mathf.FloorToInt(actualOrigin.X/64),Mathf.FloorToInt(actualOrigin.Z/64));
+            using var columns=new D{[cell]=true,[cell+new Vector2I(1,1)]=true};
+            using var expected=reference.Call("ground",faces,actualOrigin,columns).AsGodotDictionary();
+            using var actual=current.ground(faces,actualOrigin,columns);
+            require(GD.VarToBytes(expected).AsSpan().SequenceEqual(GD.VarToBytes(actual)),
+                "Actual saved-terrain parent clipping changed ordered triangles, winding, or removal/split counts.");
+        }
+        using var alignedColumns=new D{[new Vector2I(Mathf.FloorToInt(origin.X/64),Mathf.FloorToInt(origin.Z/64))]=true};
+        // The input is a canonical one-metre parent. Its triangles do not
+        // straddle the integer 64m columns, so retained output needs one exact
+        // Vector3 array and one classification byte per source triangle.
+        using(var warm=current.ground(faces,origin,alignedColumns)){}
+        long began=GC.GetAllocatedBytesForCurrentThread();
+        using var result=current.ground(faces,origin,alignedColumns);
+        long allocated=GC.GetAllocatedBytesForCurrentThread()-began;
+        long output=result["faces"].AsVector3Array().LongLength*12;
+        require(allocated<output+faces.LongLength/3+131072,
+            $"Clipping regular terrain retained repeated whole-output allocation ({allocated} bytes, output={output}).");
+    }
+
     internal static void Run(Action<bool, string> require)
     {
         var old = GD.Load<GDScript>("res://scripts/caves/surface_cut.gd"); using var current = new CaveSurfaceCut();
@@ -39,6 +66,12 @@ internal static class CaveSurfaceCutChecks
         var noHitColumns = new D { [Vector2I.Zero] = true };
         require(Equal(old.Call("ground",noHit,Vector3.Zero,noHitColumns),current.ground(noHit,Vector3.Zero,noHitColumns)),
             "Allocation-free cave cut changed retained, boundary or degenerate geometry");
+        foreach(Variant key in new[]{Variant.From(Vector2.Zero),Variant.From("0,0"),Variant.From(0L)})
+        {
+            using var unusual=new D{[key]=true};
+            require(Equal(old.Call("ground",noHit,Vector3.Zero,unusual),current.ground(noHit,Vector3.Zero,unusual)),
+                "Managed cave-column lookup coerced a noncanonical adapter dictionary key.");
+        }
         var huge = new[] { new Vector3(-100000000000f, 0, 0), new Vector3(100000000000f, 0, 0), new Vector3(0, 1, 10) };
         var hugeColumns = new D { [Vector2I.Zero] = true };
         require(Equal(old.Call("ground", huge, Vector3.Zero, hugeColumns), current.ground(huge, Vector3.Zero, hugeColumns)), "Oversized entrance clipping bounds not rejected");

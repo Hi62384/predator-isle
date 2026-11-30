@@ -47,6 +47,9 @@ internal static class CaveMeshIntegrityChecks
     }
     internal static void Run(Action<bool,string> require)
     {
+        CheckEndpointWeld(require);
+        var support=CaveTraversalMeshChecks.CheckFiniteSupportRegression(require);
+        var generatedSupport=CaveProtectedFloorChecks.Run(require);
         using var field=Fixture();var key=new Vector3I(-167,-9,140);
         using var mesher=new CaveMesher{SmoothSurface=true,capture_boundary_values=true};
         using var neighbour=new CaveMesher{SmoothSurface=true,capture_boundary_values=true};
@@ -85,8 +88,28 @@ internal static class CaveMeshIntegrityChecks
         stats["source_seed"]=1895931209;stats["source_region"]=new A{-7,5};stats["chunk"]=new A{-167,-9,140};
         stats["geological_refined_edges"]=mesher.GeologicalRefinedEdges;
         stats["geological_refinement_evaluations"]=mesher.GeologicalRefinementEvaluations;
+        stats["finite_support_collision_regression"]=support;
+        stats["generated_support_collision_regression"]=generatedSupport;
         Measurements=stats;
         GD.Print("Geological mesh integrity: "+Json.Stringify(stats));
+    }
+    private static void CheckEndpointWeld(Action<bool,string> require)
+    {
+        // A linear plane almost touching this ordinary world lattice corner
+        // previously produced two different boundary Y coordinates after X/Z
+        // rounded onto the shared chunk face. Values are exact plane samples;
+        // a single native formation supplies the canonical geological mode.
+        using var field=new CaveField{maximum_depth=-1000,height=Callable.From<double,double,double>((x,z)=>1000)};
+        var end=new Vector3(10880,-90,-4338);
+        require(field.append_feature(end,end,new Vector2(32,32),4,8),"Endpoint weld fixture rejected");
+        using var mesher=new CaveMesher();mesher.PrepareCrossings(field);
+        var diagonal=end-new Vector3(2,2,0);var vertical=end-Vector3.Up*2;
+        double Plane(Vector3 p)=>.00015+.3*(p.Y-end.Y)+.25*(p.X-end.X);
+        var a=mesher.crossing(diagonal,end,Plane(diagonal),Plane(end));
+        var b=mesher.crossing(vertical,end,Plane(vertical),Plane(end));
+        require(a==end&&b==end,"Canonical geological crossings retain a sub-precision boundary T-junction");
+        require(mesher.crossing(end,diagonal,Plane(end),Plane(diagonal))==a,
+            "Reversing a near-endpoint crossing changed its canonical weld");
     }
     private static int Compare(Vector3 a,Vector3 b)
     {int c=a.X.CompareTo(b.X);if(c!=0)return c;c=a.Y.CompareTo(b.Y);return c!=0?c:a.Z.CompareTo(b.Z);}

@@ -213,7 +213,11 @@ public partial class CaveNetwork
                 }
                 var record=new D{["a"]=v.A,["b"]=v.B,["radius"]=v.Radius,["height"]=v.Height,["kind"]=kind,
                     ["parent"]=parent,["material_cell"]=v.Cell,["erosion"]=v.Erosion};
-                if(v.Shape.Enabled){record["section_bed"]=v.Shape.BedNormal;record["section_fault"]=v.Shape.FaultNormal;record["section_limits"]=v.Shape.Limits;}
+                if(v.Shape.Enabled)
+                {
+                    record["section_bed"]=v.Shape.BedNormal;record["section_fault"]=v.Shape.FaultNormal;
+                    record["section_limits"]=v.Shape.Limits;record["section_aperture"]=v.Shape.Aperture;
+                }
                 return record;
             }
             foreach(var v in plan.Volumes)Volumes.Add(Record(v,4));

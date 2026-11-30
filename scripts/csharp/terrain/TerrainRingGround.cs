@@ -151,7 +151,17 @@ internal static class TerrainRingGround
         if(!patch.LocalGround||patch.Key.Z!=1)throw new ArgumentException("Expected a local second-ring collision patch.");
         int span=checked((int)(patch.Size/5));
         if(span<1||span*5!=patch.Size)throw new ArgumentException("Collision child span must be an integer.");
-        var vertices=new List<Vector3>();var indices=new List<int>();
+        if(cancelled?.Invoke()==true)throw new OperationCanceledException();
+        var coarse=Topology(span,false);var exactTopology=Topology(span,true);
+        uint owned=TerrainRingResidency.AllCells&~patch.Hole.CoveredBits;
+        int exactCount=System.Numerics.BitOperations.PopCount(owned&patch.ExactGroundCells);
+        int coarseCount=System.Numerics.BitOperations.PopCount(owned)-exactCount;
+        // The immutable topology already gives the exact output lengths.
+        // Growing both lists and copying them again allocated several times
+        // the final triangle data on every moving-ring ownership remask.
+        var vertices=new Vector3[checked(exactCount*exactTopology.Points.Length+coarseCount*coarse.Points.Length)];
+        var indices=new int[checked(exactCount*exactTopology.Indices.Length+coarseCount*coarse.Indices.Length)];
+        int vertexIndex=0,indexIndex=0;
         for(int z=0;z<5;z++)for(int x=0;x<5;x++)
         {
             if(patch.Hole.Covers(x,z))continue;
@@ -159,13 +169,13 @@ internal static class TerrainRingGround
             bool exact=ExactAt(patch,x,z);
             var cell=new Vector2I(checked(patch.Key.X*5+x),checked(patch.Key.Y*5+z));
             var heights=cache.Get(cell,span,exact,sample,cancelled);
-            var topology=Topology(span,exact);int offset=vertices.Count;
+            var topology=exact?exactTopology:coarse;int offset=vertexIndex;
             for(int i=0;i<heights.Length;i++)
-            {var pt=topology.Points[i];vertices.Add(new Vector3(x*span+pt.X,heights[i],z*span+pt.Y));}
-            foreach(int index in topology.Indices)indices.Add(offset+index);
+            {var pt=topology.Points[i];vertices[vertexIndex++]=new Vector3(x*span+pt.X,heights[i],z*span+pt.Y);}
+            foreach(int index in topology.Indices)indices[indexIndex++]=offset+index;
         }
         var arrays=new A();arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex]=vertices.ToArray();arrays[(int)Mesh.ArrayType.Index]=indices.ToArray();return arrays;
+        arrays[(int)Mesh.ArrayType.Vertex]=vertices;arrays[(int)Mesh.ArrayType.Index]=indices;return arrays;
     }
 
     internal static void Visit(TerrainRingLayout.Patch patch,Action<double,double> visit,Func<bool>? cancelled)

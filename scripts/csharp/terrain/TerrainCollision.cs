@@ -184,17 +184,24 @@ public partial class TerrainCollision : RefCounted
         }
         return faces.ToArray();
     }
-    internal D remask_ground(A arrays,D prior,D features)
+    internal D remask_ground(A arrays,D prior,D features,Action<Vector3[]>? captureFaces=null)
     {
         var data=prior.Duplicate();
-        data["ground_faces"]=clipped_indexed_ground(arrays,features.TryGetValue("openings",out var portals)?portals.AsVector4Array():System.Array.Empty<Vector4>());
+        var faces=clipped_indexed_ground(arrays,features.TryGetValue("openings",out var portals)?portals.AsVector4Array():System.Array.Empty<Vector4>());
+        data["ground_faces"]=faces;captureFaces?.Invoke(faces);
         return data;
     }
 
     public D prepare_irregular(A arrays,bool terrainEnabled,A structures,D features,bool indexStructures)
+        =>PrepareIrregular(arrays,terrainEnabled,structures,features,indexStructures,null);
+    internal D PrepareIrregular(A arrays,bool terrainEnabled,A structures,D features,bool indexStructures,Action<Vector3[]>? captureFaces)
     {
         var data=prepare(arrays,1,false,structures,features,indexStructures);
-        if(terrainEnabled)data["ground_faces"]=clipped_indexed_ground(arrays,features.TryGetValue("openings",out var portals)?portals.AsVector4Array():System.Array.Empty<Vector4>());
+        if(terrainEnabled)
+        {
+            var faces=clipped_indexed_ground(arrays,features.TryGetValue("openings",out var portals)?portals.AsVector4Array():System.Array.Empty<Vector4>());
+            data["ground_faces"]=faces;captureFaces?.Invoke(faces);
+        }
         return data;
     }
 
@@ -341,7 +348,7 @@ public partial class TerrainCollision : RefCounted
         return faces.ToArray();
     }
     internal static ConcavePolygonShape3D CreateRingGroundShape(Vector3[] faces)=>Concave(faces);
-    internal static void SetFlightGround(MeshInstance3D node,ConcavePolygonShape3D? shape,bool enabled)
+    internal static void SetFlightGround(Node3D node,ConcavePolygonShape3D? shape,bool enabled)
     {
         const string name="FlightGroundCollision";
         var body=node.GetNodeOrNull<StaticBody3D>(name);

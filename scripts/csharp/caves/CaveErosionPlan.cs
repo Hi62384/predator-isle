@@ -24,10 +24,42 @@ internal static class CaveErosionPlan
     /// Zero BedNormal disables constraints for retained-solid/legacy volumes.
     /// Every operation only retains material inside the admitted envelope.
     /// </summary>
-    internal readonly record struct CrossSection(Vector3 BedNormal, Vector3 FaultNormal, Vector4 Limits)
+    internal readonly record struct CrossSection(Vector3 BedNormal, Vector3 FaultNormal, Vector4 Limits,
+        Vector2 Aperture = default)
     {
         internal const float BevelMetres = 2;
         internal bool Enabled => BedNormal.LengthSquared() > .5f;
+
+        /// <summary>
+        /// Hydraulic aperture varies along the material front. This is the
+        /// exact minimum distance to the continuous family of metric spheres,
+        /// not a few disconnected balls or a uniform-radius connecting tube.
+        /// Material planes use the ordinary non-expansive axis projection:
+        /// taking their maximum with this envelope remains 1-Lipschitz.
+        /// </summary>
+        internal double Distance(Vector3 offset, Vector3 axis, float metreScale)
+        {
+            float lengthSquared = axis.LengthSquared();
+            float projection = offset.Dot(axis) / Math.Max(lengthSquared, .000001f);
+            var residual = offset - axis * Math.Clamp(projection, 0, 1);
+            float start = Aperture.X > 0 ? Aperture.X : 1;
+            float end = Aperture.Y > 0 ? Aperture.Y : 1;
+            float delta = end - start;
+            double envelope;
+            if (Math.Abs(delta) < .000001f)
+                envelope = (residual.Length() - (double)start) * metreScale;
+            else if (lengthSquared <= delta * delta + .000001f)
+                envelope = Math.Min(offset.Length() - (double)start, (offset - axis).Length() - (double)end) * metreScale;
+            else
+            {
+                float radial = (offset - axis * projection).Length();
+                float optimum = Math.Clamp(projection + radial * delta /
+                    MathF.Sqrt(lengthSquared * (lengthSquared - delta * delta)), 0, 1);
+                envelope = ((offset - axis * optimum).Length() - (double)(start + delta * optimum)) * metreScale;
+            }
+            return Apply(residual, envelope, metreScale);
+        }
+
         internal double Apply(Vector3 residual, double distance, float scale)
         {
             if (!Enabled) return distance;
@@ -62,10 +94,7 @@ internal static class CaveErosionPlan
             var scale = new Vector3(Radius, Height, Radius);
             var offset = (point - A) / scale;
             var axis = (B - A) / scale;
-            float t = Math.Clamp(offset.Dot(axis) / Math.Max(axis.LengthSquared(), .000001f), 0, 1);
-            var residual = offset - axis * t;
-            float minimum = Math.Min(Radius, Height);
-            return Shape.Apply(residual, (residual.Length() - 1.0) * minimum, minimum);
+            return Shape.Distance(offset, axis, Math.Min(Radius, Height));
         }
     }
 
@@ -251,6 +280,7 @@ internal static class CaveErosionPlan
         var rejected = new HashSet<Vector3I>();
         var accepted = new HashSet<Vector3I>();
         var acceptedVolumes = new Dictionary<Vector3I, int>();
+        var acceptedPressure = new Dictionary<Vector3I, double>();
         var candidates = new List<Source>();
         Vector3I Cell(Vector3 p) => new((int)Math.Floor(p.X / CellSize), (int)Math.Floor(p.Y / CellSize), (int)Math.Floor(p.Z / CellSize));
         Material Read(Vector3I key)
@@ -358,20 +388,24 @@ internal static class CaveErosionPlan
                 // open after asymmetric material faces were retained.
                 Vector3? inlet = front.Generation == 0 ? null :
                     output[acceptedVolumes[front.Inlet]].ClosestAxisPoint(Read(front.Inlet).Point);
-                var volume = MakeVolume(front.Cell, sample, front.Pressure, seed, inlet);
+                var volume = MakeVolume(front.Cell, sample, front.Pressure, seed, inlet,
+                    front.Generation == 0 ? null : (Read(front.Inlet).Rock, acceptedPressure[front.Inlet]));
                 if (!Admitted(ref volume, front.Generation > 0)) { rejected.Add(front.Cell); continue; }
                 if (accepted.Add(front.Cell))
                 {
                     volume = volume with { Shape = MaterialFaces(volume, rock, seed) };
                     faceSamples += 4;
                     acceptedVolumes.Add(front.Cell, output.Count);
+                    acceptedPressure.Add(front.Cell, front.Pressure);
                     output.Add(volume);
                     // The transported sediment includes the complete sweep,
                     // not only its end cap. Narrow fissures can travel farther
                     // without assigning every aquifer the same cell count.
                     var scale = new Vector3(volume.Radius, volume.Height, volume.Radius);
+                    double a = volume.Shape.Aperture.X, b = volume.Shape.Aperture.Y;
                     double removed = Math.PI * volume.Radius * volume.Radius * volume.Height *
-                        (4.0 / 3 + ((volume.B - volume.A) / scale).Length());
+                        (2.0 / 3 * (a * a * a + b * b * b) + ((volume.B - volume.A) / scale).Length() *
+                            (a * a + a * b + b * b) / 3);
                     remainingWork[source] -= removed * (.25 + .75 * rock.Density) / (.3 + rock.Solubility);
                 }
                 for (int dz = -1; dz <= 1; dz++)
@@ -390,7 +424,7 @@ internal static class CaveErosionPlan
                     double bedCrossing = Math.Abs(direction.Dot(rock.BedNormal));
                     double transmission = (.18 + .48 * next.Rock.Permeability + .34 * joint) *
                         (1 - .72 * rock.Anisotropy * (1 - alignment)) *
-                        (1 - .28 * rock.BedPhase * bedCrossing);
+                        (1 - (.2 * rock.BedPhase + .58 * rock.Cementation * (1 - .85 * rock.Fracture)) * bedCrossing);
                     double climb = Math.Max(0, next.Rock.HydraulicHead - rock.HydraulicHead);
                     double pressure = front.Pressure * Math.Pow(transmission, distance * .42) - .018 * distance - climb * .24;
                     if (pressure < .36) continue;
@@ -454,14 +488,25 @@ internal static class CaveErosionPlan
         var floor = CaveGeology.At(center - bedNormal * scale, seed);
         var left = CaveGeology.At(center + faultNormal * scale, seed);
         var right = CaveGeology.At(center - faultNormal * scale, seed);
-        double Wall(CaveGeology.Rock face) => Math.Clamp(1.1 - .65 * face.Hardness - .25 * face.Density +
-            .32 * face.Fracture + .5 * face.Dissolution, .5, 1.35);
+        // A hydraulic envelope is the maximum removal potential. Resistant
+        // bed/fault faces must actually constrain it; coefficients that kept
+        // most limits at or above one left almost every narrow front circular.
+        // Differential face solubility creates unequal walls and collapse
+        // lifts the roof without mirroring that expansion into the floor.
+        double Wall(CaveGeology.Rock face) => Math.Clamp(.78 - .7 * face.Hardness - .18 * face.Density +
+            .32 * face.Fracture + .52 * face.Dissolution, .35, 1.15);
+        float materialMinimum = Math.Min(.75f, 3.5f / Math.Min(volume.Radius, volume.Height));
         var limits = new Vector4(
-            (float)Math.Clamp(1.12 - .65 * roof.Hardness - .16 * roof.BedPhase +
-                .52 * rock.Collapse + .3 * roof.Dissolution, .55, 1.35),
-            (float)Math.Clamp(1.15 - .7 * floor.Hardness - .2 * floor.BedPhase + .3 * floor.Dissolution, .5, 1.25),
-            (float)Wall(left), (float)Wall(right));
-        return new CrossSection(bedNormal, faultNormal, limits);
+            (float)Math.Clamp(.86 - .62 * roof.Hardness - .15 * roof.BedPhase +
+                .55 * rock.Collapse + .22 * roof.Dissolution, Math.Max(.4, materialMinimum), 1.2),
+            (float)Math.Clamp(.83 - .64 * floor.Hardness - .2 * floor.BedPhase + .25 * floor.Dissolution,
+                Math.Max(.35, materialMinimum), 1.1),
+            (float)Math.Max(materialMinimum, Wall(left)), (float)Math.Max(materialMinimum, Wall(right)));
+        // Keep an admitted hydraulic axis resolved at the unchanged two-metre
+        // mesh spacing. This is local erosion aperture, not a walking route.
+        float minimumAperture = Math.Max(.35f, Math.Min(1, 3.5f / Math.Min(volume.Radius, volume.Height)));
+        var aperture = volume.Shape.Aperture.Max(Vector2.One * minimumAperture);
+        return new CrossSection(bedNormal, faultNormal, limits, aperture);
     }
 
     private static bool Anchor(Plan raw, Vector3 point, Vector3 direction, out Vector3 anchor)
@@ -475,9 +520,8 @@ internal static class CaveErosionPlan
         anchor = default; return false;
     }
 
-    private static Volume MakeVolume(Vector3I cell, Material sample, double pressure, long seed, Vector3? inlet)
+    private static (Vector2 Size, double Erosion) ApertureResponse(CaveGeology.Rock rock, double pressure)
     {
-        var rock = sample.Rock;
         // Dissolution controls cross-section, pressure transports it between
         // cells, and collapse raises the roof into mechanically weaker beds.
         double erosion = Math.Clamp(pressure * (.14 + .86 * rock.Dissolution) + rock.Collapse * .14, 0, 1);
@@ -485,6 +529,27 @@ internal static class CaveErosionPlan
         float radius = (float)(5.5 + erosion * 13 + Math.Pow(expansion, 2.7) * 105);
         float height = (float)(6.5 + erosion * 10 + Math.Pow(expansion, 2.3) * 62 +
             Math.Pow(rock.Fracture, 3) * rock.Anisotropy * 13);
+        return (new Vector2(radius, height), erosion);
+    }
+
+    private static Volume MakeVolume(Vector3I cell, Material sample, double pressure, long seed, Vector3? inlet,
+        (CaveGeology.Rock Rock, double Pressure)? upstream = null)
+    {
+        var rock = sample.Rock;
+        var downstream = ApertureResponse(rock, pressure);
+        var incoming = upstream.HasValue ? ApertureResponse(upstream.Value.Rock, upstream.Value.Pressure) : downstream;
+        // The material front connects apertures produced by its actual
+        // upstream and downstream pressures. Its upstream cavity already
+        // exists, so the transition need not inherit an arbitrarily large
+        // upstream chamber radius along the complete advancing front.
+        var maximum = incoming.Size.Max(downstream.Size);
+        var minimum = incoming.Size.Min(downstream.Size);
+        maximum = maximum.Min(minimum / .35f);
+        float from = Math.Min(1, Math.Min(incoming.Size.X / maximum.X, incoming.Size.Y / maximum.Y));
+        float to = Math.Min(1, Math.Min(downstream.Size.X / maximum.X, downstream.Size.Y / maximum.Y));
+        float common = Math.Max(from, to);
+        maximum *= common;
+        var aperture = new Vector2(from / common, to / common);
         float extent = (float)(8 + rock.Anisotropy * 20 + rock.Discharge * 10);
         double uneven = CaveGeology.Hash(cell.X, cell.Y, cell.Z, seed + 1223) - .5;
         var drift = rock.Grain * extent;
@@ -492,8 +557,8 @@ internal static class CaveErosionPlan
         // Transport through a material face is geometrically continuous with
         // its inlet even when only a narrow fracture dissolves. This is the
         // historical hydraulic invasion, not a traversal/landmark edge.
-        return new Volume(inlet ?? center - drift * (float)(.52 + erosion * .34),
+        return new Volume(inlet ?? center - drift * (float)(.52 + downstream.Erosion * .34),
             center + drift * (inlet.HasValue ? .3f : 1) + Vector3.Up * (float)(rock.Collapse * 5),
-            radius, height, cell, erosion);
+            maximum.X, maximum.Y, cell, downstream.Erosion, new CrossSection(default, default, default, aperture));
     }
 }

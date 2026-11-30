@@ -32,6 +32,14 @@ float geological_minimum(float a,float b){
  float h=max(2.0-abs(a-b),0.0);
  return min(a,b)-h*h/8.0;
 }
+float basal_thickness(vec3 p,float lower_bed,uint seed){
+ vec3 bed=vec3(p.x,lower_bed,p.z);
+ float resistance=.55+.45*rock_noise(bed/180.0,seed^62011u);
+ float dissolution=.35+.35*rock_noise(bed/45.0,seed^29879u);
+ float remaining=max(0.0,resistance-dissolution);
+ float retained=remaining<.12?remaining*remaining/.24:remaining-.06;
+ return 18.0*retained;
+}
 float field_value(int index){
  vec4 header=data_at(0),limits=data_at(1),options=data_at(2);
  int row=int(limits.x),plane=row*row;
@@ -46,8 +54,8 @@ float field_value(int index){
  float wall=sin(world.x*.71+sin(world.y*.23))*sin(world.z*.53+world.y*.41)*.12;
  for(int i=0;i<64;i++){
   if(i>=int(range.y))break;
-  int at=int(range.x)+i*5;
-  vec4 a=data_at(at),b=data_at(at+1),shape=data_at(at+2),direction=data_at(at+3),grades=data_at(at+4);
+  int at=int(range.x)+i*6;
+  vec4 a=data_at(at),b=data_at(at+1),shape=data_at(at+2),direction=data_at(at+3),grades=data_at(at+4),hydraulic=data_at(at+5);
   int kind=int(a.w),raw_style=int(b.w),style=raw_style%8;
   if(kind==3)return 5.0;
   if(kind==4||kind==5){
@@ -55,10 +63,21 @@ float field_value(int index){
    if(natural&&!has_deformed){deformed=rock_warp(world,uint(options.w))-header.xyz;has_deformed=true;}
    vec3 scale=vec3(shape.x,shape.y,shape.x);
    vec3 q3=((natural?deformed:p)-a.xyz)/scale,axis=(b.xyz-a.xyz)/scale;
-   float t=clamp(dot(q3,axis)/max(dot(axis,axis),.000001),0.0,1.0);
-   vec3 residual=q3-axis*t;
+   float length_squared=dot(axis,axis),projection=dot(q3,axis)/max(length_squared,.000001);
+   vec3 residual=q3-axis*clamp(projection,0.0,1.0);
    float minimum=min(shape.x,shape.y);
    float distance=(length(residual)-1.0)*minimum;
+   if(natural&&hydraulic.x>0.0&&hydraulic.y>0.0){
+    float start=hydraulic.x,finish=hydraulic.y,delta=finish-start;
+    if(abs(delta)<.000001)distance=(length(residual)-start)*minimum;
+    else if(length_squared<=delta*delta+.000001)
+     distance=min(length(q3)-start,length(q3-axis)-finish)*minimum;
+    else{
+     float radial=length(q3-axis*projection);
+     float optimum=clamp(projection+radial*delta/sqrt(length_squared*(length_squared-delta*delta)),0.0,1.0);
+     distance=(length(q3-axis*optimum)-(start+delta*optimum))*minimum;
+    }
+   }
    vec3 bed_normal=vec3(shape.z,shape.w,direction.x);
    if(natural&&dot(bed_normal,bed_normal)>.5){
     float bed=dot(residual,bed_normal),fault=dot(residual,direction.yzw);
@@ -125,7 +144,13 @@ float field_value(int index){
  }
  geological=max(-4.0,geological_minimum(geological,second_geological));
  remnant=geological_minimum(remnant,second_remnant);
- closed_value=min(closed_value,-geological_minimum(-geological,remnant));
+ geological=-geological_minimum(-geological,remnant);
+ if(limits.y<0.0&&world.y<limits.y+18.0){
+  float basal=limits.y-world.y;
+  if(world.y>limits.y-4.0)basal+=basal_thickness(world,limits.y,uint(options.w));
+  geological=max(geological,basal);
+ }
+ closed_value=min(closed_value,geological);
  float result=4.0;
  if(min(closed_value,opening)<4.0&&column.z>0.5){
   float depth=column.x-p.y;

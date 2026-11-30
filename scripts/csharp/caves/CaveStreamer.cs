@@ -694,10 +694,16 @@ public partial class CaveStreamer : Node3D
             float ahead = Mathf.Clamp(offset.Dot(flightLead)/leadSquared,0,1);
             return (offset-flightLead*ahead).LengthSquared() + offset.LengthSquared()*.015f;
         }
-        var nearby=Get(_bundle,"entrances",new A()).AsGodotArray().Select((v,i)=>{
-            var data=v.AsGodotDictionary();return (Data:data,Ordinal:i,Distance:Score(data));
+        var nearby=Get(_bundle,"entrances",new A()).AsGodotArray().Select(v=>{
+            var data=v.AsGodotDictionary();return (Data:data,Distance:Score(data));
         }).ToList();
-        nearby.Sort((a,b)=>{int order=a.Distance.CompareTo(b.Distance);return order!=0?order:a.Ordinal.CompareTo(b.Ordinal);});
+        nearby.Sort((a,b)=>
+        {
+            int order=a.Distance.CompareTo(b.Distance);if(order!=0)return order;
+            var first=a.Data["point"].AsVector3();var second=b.Data["point"].AsVector3();
+            order=first.X.CompareTo(second.X);if(order!=0)return order;
+            order=first.Z.CompareTo(second.Z);return order!=0?order:first.Y.CompareTo(second.Y);
+        });
         // Keep a published mouth on the flight path until the camera has
         // passed it. The nearest-mouth poll must not close a preloaded exit.
         if (_surface_transaction!=null && !Teleport)
@@ -724,7 +730,7 @@ public partial class CaveStreamer : Node3D
             if (mouthColumns.Count is 0 or >64) continue;
             var proposed=columns.Duplicate();
             foreach(var key in mouthColumns.Keys)proposed[key]=true;
-            if(proposed.Count>64)return _surface_columns.Duplicate();
+            if(proposed.Count>64)continue;
             // Discovery and prefetch can see mouths beyond currently drawn
             // terrain. Keep the published cut while waiting for rim support
             // for another mouth, without preventing ordinary terrain builds.
@@ -733,7 +739,10 @@ public partial class CaveStreamer : Node3D
                 !mouthColumns.Keys.All(key=>_surface_columns.ContainsKey(key)) &&
                 !terrain.HasCaveRimCoverage(proposed))continue;
             columns=proposed;
-            break;
+            // Several entrances can share the visible terrain footprint,
+            // especially across a region boundary. Admit every covered mouth
+            // that fits the existing bounded transaction; choosing only the
+            // nearest one kept the others sealed even directly below them.
         }
         return columns;
     }

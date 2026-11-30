@@ -47,6 +47,7 @@ internal static class CaveLiveOverhaulCheck
         owner.AddChild(world);
         var camera=world.GetNode<Camera3D>("FreeCamera");
         var stream=terrain.GetNode<CaveStreamer>("CaveStreaming");
+        bool fromDeep=Array.IndexOf(OS.GetCmdlineUserArgs(),"live-cave-from-deep")>=0;
         Vector3 mouth,deep;
         D columns;
         using(var work=stream.worker()!)
@@ -56,6 +57,7 @@ internal static class CaveLiveOverhaulCheck
             columns=entrance["columns"].AsGodotDictionary();
             var region=work.network.region(entrance["region"].AsVector2I());
             var room=region["nodes"].AsGodotArray().Select(v=>v.AsGodotDictionary()).Where(v=>v["level"].AsInt32()>=0 && (!v.ContainsKey("geological_anchor") || v["walking_anchor"].AsBool()))
+                .Where(v=>!fromDeep||stream.entrance_needed(entrance,v["point"].AsVector3()))
                 .OrderBy(v=>v["point"].AsVector3().Y).First();
             deep=room["point"].AsVector3()+Vector3.Up*3;
             require(terrain.get_height_at(deep)-deep.Y>200,"Live fixture did not choose a deep generated chamber");
@@ -83,7 +85,9 @@ internal static class CaveLiveOverhaulCheck
                 }
             }
         }
-        camera.GlobalPosition=mouth+new Vector3(8,65,8);camera.LookAt(mouth);
+        camera.GlobalPosition=fromDeep?deep:mouth+new Vector3(8,65,8);
+        camera.LookAt(fromDeep?deep+Vector3.Forward:mouth);
+        var initialPosition=camera.GlobalPosition;
         ulong started=Time.GetTicksMsec(),firstGround=0,firstFine=0;
         var tile=terrain.world_to_chunk(mouth);
         while(!Open())
@@ -146,6 +150,7 @@ internal static class CaveLiveOverhaulCheck
         AuditFrontiers();
         require(invisibleGuards>0&&activeGuards>0,"Live cave test never exercised unloaded-neighbour collision guards");
         var evidence=new D{["mouth"]=new A{mouth.X,mouth.Y,mouth.Z},["deep_chamber"]=new A{deep.X,deep.Y,deep.Z},
+            ["started_deep_underground"]=fromDeep,["initial_position"]=new A{initialPosition.X,initialPosition.Y,initialPosition.Z},
             ["entrance_open_ms"]=(long)(opened-started),["stable_lod_frames"]=frames,
             ["ground_observed_before_entrance"]=firstGround!=0,
             ["entrance_after_visible_ground_ms"]=firstGround==0?-1L:(long)(opened-firstGround),

@@ -59,6 +59,24 @@ internal static class CaveParentCollisionChecks
             require(!patch.Visible&&parent.GetNode<CollisionShape3D>("NearTerrainCollision/Heightfield").Shape==original,
                 "Reset failed to restore original physical ground after asynchronous publication.");
 
+            var fullyCovered=Parent(owner,32);var fullPatch=Patch(owner);
+            using(var fullCut=new CaveSurfaceTransaction{CollisionPreparation=queue})
+            {
+                try
+                {
+                    long before=queue.Completed;
+                    require(fullCut.prepare(new A{fullyCovered},new A{fullPatch},columns,Vector2.Zero)&&fullCut.ready_to_commit(),
+                        "An intentionally empty parent collider was incorrectly sent to native mesh preparation.");
+                    require(!queue.HasPending&&queue.Completed==before&&fullCut.commit(),
+                        "A fully cut parent consumed a worker or failed atomic publication.");
+                    var empty=fullyCovered.GetNode<CollisionShape3D>("NearTerrainCollision/Heightfield").Shape as ConcavePolygonShape3D;
+                    require(empty is not null&&empty.GetFaces().Length==0,
+                        "A fully replaced parent retained a physical cap over its cave entrance.");
+                    fullCut.reset();
+                }
+                finally{fullyCovered.Free();fullPatch.Free();}
+            }
+
             using var cancelledShape=TerrainCollision.CreateRingGroundShape(Faces(32));
             long completed=queue.Completed;
             var cancelled=queue.Enqueue(new[]{cancelledShape});cancelled.Cancel();queue.Dispatch(1);

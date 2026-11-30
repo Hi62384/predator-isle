@@ -1,0 +1,59 @@
+{
+  "utc_started": "2026-11-30T06:00:28.884548+00:00",
+  "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+  "candidate_dll_sha256": "3868b0110a00838d69ed911f7538690f3091ee14befadfc96d0d4c2c20773d6b",
+  "baseline_dll_sha256": "dc80f0efb807bc180726c265342c23a2ee0887d1a9b6ed95eee12669d9f3bf0a",
+  "scope": "Headless Linux Jolt, saved terrain settings. Candidate frozen earlier cave geometry for terrain-only comparison. Per-report source guards identify exact sources. No rendered GPU FPS claim.",
+  "runs": [
+    {
+      "label": "flight-exact-cut-direct-faces",
+      "process_exit": 1,
+      "process_seconds": 51.088138778999564,
+      "log": "flight-exact-cut-direct-faces.log",
+      "snapshot": "flight-current-snapshot"
+    },
+    {
+      "label": "collision-stream-final-candidate-0",
+      "process_exit": 0,
+      "process_seconds": 7.465500954998788,
+      "log": "collision-stream-final-candidate-0.log",
+      "snapshot": "flight-current-snapshot"
+    },
+    {
+      "label": "collision-stream-final-baseline-0",
+      "process_exit": 1,
+      "process_seconds": 2.742436055001235,
+      "log": "collision-stream-final-baseline-0.log",
+      "snapshot": "collision-baseline"
+    },
+    {
+      "label": "collision-stream-final-baseline-1",
+      "process_exit": 1,
+      "process_seconds": 2.76466599899868,
+      "log": "collision-stream-final-baseline-1.log",
+      "snapshot": "collision-baseline"
+    },
+    {
+      "label": "collision-stream-final-candidate-1",
+      "process_exit": 0,
+      "process_seconds": 6.866273003999595,
+      "log": "collision-stream-final-candidate-1.log",
+      "snapshot": "flight-current-snapshot"
+    },
+    {
+      "label": "collision-stream-final-candidate-2",
+      "process_exit": 0,
+      "process_seconds": 6.898819181000363,
+      "log": "collision-stream-final-candidate-2.log",
+      "snapshot": "flight-current-snapshot"
+    },
+    {
+      "label": "collision-stream-final-baseline-2",
+      "process_exit": 1,
+      "process_seconds": 2.264424887000132,
+      "log": "collision-stream-final-baseline-2.log",
+      "snapshot": "collision-baseline"
+    }
+  ],
+  "utc_finished": "2026-11-30T06:01:49.559187+00:00"
+}

@@ -72,5 +72,6 @@ internal static class TerrainWorkerSettingsChecks
             string after=TerrainWorldIdentity.Create(73921,0,snapshot,null)["sha256"].AsString();
             require(before==after,$"Configuring or sampling {biome} mutated the shared settings snapshot.");
         }
+        TerrainFeatureLifetimeChecks.Run(require);
     }
 }

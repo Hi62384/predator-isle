@@ -33,6 +33,8 @@ public sealed class TerrainRingStream : IDisposable
         public double GpuPreparationMilliseconds;
         public double GpuMaximumHeightError;
         public Vector3[] GroundFaces=Array.Empty<Vector3>();
+        public bool GroundFacesCaptured;
+        public void CaptureGroundFaces(Vector3[] faces){GroundFaces=faces;GroundFacesCaptured=true;}
         public double PhysicsMainAssignmentMilliseconds;
         public ConcavePolygonShape3D? UnpublishedShape;
         public TerrainPhysicsPreparation? PhysicsPreparation;
@@ -281,7 +283,11 @@ public sealed class TerrainRingStream : IDisposable
                 if(nextFine.Patch.Key.Z!=0)break;
                 if(FlightFinished(nextFine) || jobs.ContainsKey(nextFine))continue;
                 var cell=new Vector2I(nextFine.Patch.Key.X,nextFine.Patch.Key.Y);
-                if(cell!=FlightFocus && cell!=flightWindow?.Cell)continue;
+                bool unsupported=committed?.Owner((cell.X+.5)*requested!.BaseSize,
+                    (cell.Y+.5)*requested.BaseSize)?.Key.Z is not (0 or 1);
+                bool footprint=Math.Max(Math.Abs(cell.X-FlightFocus.X),Math.Abs(cell.Y-FlightFocus.Y))<=1 ||
+                    flightWindow is {} window&&Math.Max(Math.Abs(cell.X-window.Cell.X),Math.Abs(cell.Y-window.Cell.Y))<=1;
+                if(cell!=FlightFocus && cell!=flightWindow?.Cell && !(unsupported&&footprint))continue;
                 key=nextFine;
                 return true;
             }
@@ -619,11 +625,14 @@ public sealed class TerrainRingStream : IDisposable
                     // Allocation measurement begins after the await, on the same thread
                     // that performs the numerical build; thread-local counters cannot span awaits.
                     using var biomeScope=biomeNoise?.Activate();
-                    var data=geometry.Build(builder,key.Patch,key.Resolution,()=>token.IsCancellationRequested,progress.Mark,samples,sameTile,surfaceOnly:backdrop,sameWorldTile:sameWorldTile,groundCache:groundCache,prebuiltGround:prebuiltGround);
+                    var data=geometry.Build(builder,key.Patch,key.Resolution,()=>token.IsCancellationRequested,progress.Mark,samples,sameTile,surfaceOnly:backdrop,sameWorldTile:sameWorldTile,groundCache:groundCache,prebuiltGround:prebuiltGround,captureGroundFaces:progress.CaptureGroundFaces);
                     if(!backdrop&&data.AuthoritativeGround.Count>0&&data.PreparedGroundShape is null)
                     {
                         progress.Mark("physics faces");
-                        var faces=data.Collision["ground_faces"].AsVector3Array();
+                        // Geometry already owns the exact expanded triangles.
+                        // Keep that temporary array through native preparation
+                        // instead of copying it back out of the packed payload.
+                        var faces=progress.GroundFacesCaptured?progress.GroundFaces:data.Collision["ground_faces"].AsVector3Array();
                         if(prepareNativePhysics)progress.GroundFaces=faces;
                         else if(faces.Length>0)
                         {
@@ -635,6 +644,7 @@ public sealed class TerrainRingStream : IDisposable
                             long bytes=faces.LongLength*48+4096;
                             data=data with{PreparedGroundShape=shape,PreparedGroundShapeBytes=bytes,
                                 AdditionalBytes=data.AdditionalBytes+bytes};
+                            progress.GroundFaces=Array.Empty<Vector3>();
                         }
                     }
                     progress.ReusedNumericalProducts=sameTile?.Products is not null&&ReferenceEquals(data.Products,sameTile.Products);

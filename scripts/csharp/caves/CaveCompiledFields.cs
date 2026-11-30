@@ -22,6 +22,7 @@ internal sealed class CaveCompiledFields
     private long serial,hits,compiles;
     internal long Hits=>Interlocked.Read(ref hits);
     internal long Compiles=>Interlocked.Read(ref compiles);
+    internal int Count { get { lock(sync)return entries.Count; } }
     internal D Stamp(D bundle)
     {
         // Called only while the producer exclusively owns a new dictionary.

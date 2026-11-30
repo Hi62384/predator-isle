@@ -10,6 +10,7 @@ internal sealed class CaveDiscoveryCache
     private readonly Dictionary<Vector2I,Entry> entries=new();
     private readonly LinkedList<Vector2I> order=new();
     internal long ResidentBytes{get;private set;}
+    internal int Count=>entries.Count;
     internal long Hits{get;private set;}
     internal long Misses{get;private set;}
     internal long BudgetBytes{get;}=16L*1024*1024;

@@ -61,7 +61,13 @@ internal static class CaveFieldChecks
                 var ids = new A { "crystal" };
                 require(old.Call("biome_weights_at", point, ids).AsVector4() == current.biome_weights_at(point, ids), "Field material weights differ");
             }
-            require(old.Call("numeric_bytes").AsInt64() == current.numeric_bytes(), "Field numeric count differs");
+            // New material-face data is stored even for disabled legacy sections: two Vector3
+            // normals, four face limits and two hydraulic apertures per feature. The old independent oracle has no
+            // such payload; retain its exact accounting for every pre-existing array.
+            require(current.GeologicalSections.Count == current.Begins.Count && current.GeologicalSections.All(section => section == default),
+                "Legacy compile must allocate one disabled geological section per feature");
+            require(old.Call("numeric_bytes").AsInt64() + current.GeologicalSections.Count * 48L == current.numeric_bytes(),
+                "Field numeric count differs after accounting for material-face storage");
             if (offset == 0 && cap && style is 0 or 3 or 7)
             {
                 using var oldMesher = GD.Load<GDScript>("res://scripts/caves/mesher.gd").New().AsGodotObject(); using var newMesher = new CaveMesher();

@@ -45,7 +45,12 @@ internal static class CaveGenerationQualityChecks
             Verify(GD.VarToBytes(network.connections(cell,cell+Vector2I.Right)).AsSpan().SequenceEqual(
                 GD.VarToBytes(reverse.connections(cell+Vector2I.Right,cell))),"Canonical cross-region traversal changes with discovery order");
             var record=new D{["seed"]=seed,["region"]=new A{cell.X,cell.Y},["landscape"]=landscape,["valid"]=region["valid"]};cases.Add(record);
-            if(!region["valid"].AsBool()){rejected++;record["reason"]=region["reason"];continue;}
+            if(!region["valid"].AsBool())
+            {
+                rejected++;record["reason"]=region["reason"];
+                GD.Print($"CAVE_QUALITY_CASE synthetic:{i} seed={seed} region={cell} rejected={region["reason"]}");
+                continue;
+            }
             admitted++;
             Verify(region.TryGetValue("geology_first",out var marker)&&marker.AsBool(),"Live generator still emits the room-first schema");
             var nodes=region["nodes"].AsGodotArray().Select(v=>v.AsGodotDictionary()).ToDictionary(n=>n["id"].AsString());
@@ -90,13 +95,13 @@ internal static class CaveGenerationQualityChecks
             }
             if(localAir>0)retained.Add((double)remaining/localAir);
             record["air_probes"]=localAir;record["air_remaining_without_routes"]=remaining;
-            if(i<(extended?12:4))
             {
-                var collision=CaveTraversalMeshChecks.Run(field,edges,Verify);
+                var collision=CaveTraversalMeshChecks.Run(field,edges,network.maximum_grade,Verify);
                 collision["family"]="synthetic";collision["seed"]=seed;collision["region"]=new A{cell.X,cell.Y};
                 collisionCases.Add(collision);
                 collisionRays+=collision["floor_rays"].AsInt32()+collision["head_and_shoulder_rays"].AsInt32();
             }
+            GD.Print($"CAVE_QUALITY_CASE synthetic:{i} seed={seed} region={cell} routes={edges.Length} air_probes={localAir} bed_air={bed["air_witnesses"]}");
         }
         collisionRays+=CheckWorldRouteCollision(collisionCases,require);
         require(admitted>=requested/3,"Representative survey admitted too few geological regions");
@@ -208,15 +213,21 @@ internal static class CaveGenerationQualityChecks
             var region=work.network.region(cell);
             var record=new D{["family"]="actual-world",["seed"]=seed,["region"]=new A{cell.X,cell.Y},["valid"]=region["valid"]};
             cases.Add(record);
-            if(!region["valid"].AsBool()){record["reason"]=region["reason"];continue;}
+            if(!region["valid"].AsBool())
+            {
+                record["reason"]=region["reason"];
+                GD.Print($"CAVE_QUALITY_CASE world:{i} seed={seed} region={cell} rejected={region["reason"]}");
+                continue;
+            }
             Verify(work.use_bundle(new D{["cell"]=cell,["regions"]=new A{region},["connections"]=new A(),["local_only"]=true}),
                 "Collision world field compilation rejected");
             var field=(CaveField)work.field;
             if(field is PortalCaveField portal)portal.include_surface_air=false;
             var edges=region["edges"].AsGodotArray().Select(v=>v.AsGodotDictionary()).ToArray();
-            var measured=CaveTraversalMeshChecks.Run(field,edges,Verify);record["collision"]=measured;
+            var measured=CaveTraversalMeshChecks.Run(field,edges,work.network.maximum_grade,Verify);record["collision"]=measured;
             if(measured["routes"].AsInt32()>0)networks++;
             rays+=measured["floor_rays"].AsInt32()+measured["head_and_shoulder_rays"].AsInt32();
+            GD.Print($"CAVE_QUALITY_CASE world:{i} seed={seed} region={cell} routes={measured["routes"]} samples={measured["sample_positions"]}");
         }
         require(networks>=2,"Fixed actual-world cohort did not verify complete collision routes in multiple networks");
         return rays;

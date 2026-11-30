@@ -46,6 +46,13 @@ public partial class TerrainFeatureMeshes : RefCounted
         typed.seed_value:sample.Get("seed_value").AsDouble();
     private static double N(GodotObject resource,string name)=>resource.Get(name).AsDouble();
     private static double N(D data,string name)=>data[name].AsDouble();
+    private GodotObject BuilderSettings=>builder is TerrainMeshBuilder native?native.settings:builder.Get("settings").AsGodotObject();
+    private static GodotObject SamplerSettings(GodotObject sampler)=>sampler switch
+    {
+        TropicalSampler native=>native.settings,
+        BiomeExtensionSampler native=>native.settings,
+        _=>sampler.Get("settings").AsGodotObject()
+    };
     // Production rings are native C# workers. Keep the GDScript bridge for
     // migration/reference fixtures without paying Variant overhead per probe.
     private double Height(double x,double z)=>builder is TerrainMeshBuilder native?
@@ -178,7 +185,7 @@ public partial class TerrainFeatureMeshes : RefCounted
     }
     public A waterfalls(Rect2 bounds)
     {
-        var records=tropical_waterfalls(bounds);var sampler=(builder is TerrainMeshBuilder native?native._native_height.NativeExtension(1):builder.Get("_extras").AsGodotArray()[1].AsGodotObject());if(sampler==null||!sampler.Get("settings").AsGodotObject().Get("waterfalls_enabled").AsBool())return records;double spacing=4000/Math.Max(N(builder.Get("settings").AsGodotObject(),"grass_river_frequency"),.01);
+        var records=tropical_waterfalls(bounds);var sampler=(builder is TerrainMeshBuilder native?native._native_height.NativeExtension(1):builder.Get("_extras").AsGodotArray()[1].AsGodotObject());if(sampler==null||!SamplerSettings(sampler).Get("waterfalls_enabled").AsBool())return records;double spacing=4000/Math.Max(N(BuilderSettings,"grass_river_frequency"),.01);
         for(int ix=(int)Math.Floor(bounds.Position.X/4096.0)-1;ix<(int)Math.Ceiling(bounds.End.X/4096.0)+1;ix++)for(int lane=(int)Math.Floor(bounds.Position.Y/spacing)-1;lane<(int)Math.Ceiling(bounds.End.Y/spacing)+1;lane++)
         {
             double x=ix*4096.0+Math.Sin(ix*1.7+Seed(sampler))*180,outlet=RiverCenter(x,lane,spacing),side=ExtRandom(sampler,ix,lane,921)>.5?1:-1;var p=new Vector2((float)x,(float)(outlet+side*500));if(!bounds.HasPoint(p)||!Owns(p))continue;Weigh(p);if(ExtraWeight(1)<.95||IslandMask(p)<.1)continue;if(Water(p)<20||Height(p)>Water(p)-.5)continue;
@@ -191,14 +198,20 @@ public partial class TerrainFeatureMeshes : RefCounted
     }
     public A tropical_waterfalls(Rect2 bounds)
     {
-        var records=new A();var sampler=builder is TerrainMeshBuilder native?native._tropical:builder.Get("_tropical").AsGodotObject();if(sampler==null||N(sampler.Get("settings").AsGodotObject(),"waterfall_frequency")<=0||!builder.Get("settings").AsGodotObject().Get("water_enabled").AsBool())return records;
+        var records=new A();
+        var sampler=builder is TerrainMeshBuilder native?native._tropical:builder.Get("_tropical").AsGodotObject();
+        if(sampler is null)return records;
+        var configured=SamplerSettings(sampler);
+        double frequency=configured is TropicalSettings tropical?tropical.waterfall_frequency:N(configured,"waterfall_frequency");
+        bool waterEnabled=builder is TerrainMeshBuilder worker?worker.RingWaterEnabled:BuilderSettings.Get("water_enabled").AsBool();
+        if(frequency<=0||!waterEnabled)return records;
         double spacing=TropicalSpacing(sampler),span=spacing*.6;var color=new Color(.65f,.78f,.81f);
         for(int segment=(int)Math.Floor(bounds.Position.X/span)-1;segment<(int)Math.Ceiling(bounds.End.X/span)+1;segment++)for(int lane=(int)Math.Floor(bounds.Position.Y/spacing)-2;lane<(int)Math.Ceiling(bounds.End.Y/spacing)+2;lane++)
         {
             double r=TropicalRandom(sampler,segment,lane,131),drop=CascadeHeight(sampler,segment,lane,r);if(drop<=0)continue;var center=CascadePoint(sampler,segment,lane,.5);if(!bounds.HasPoint(center)||!Owns(center))continue;Weigh(center);if(TropicalWeight<.95)continue;
             var points=new Godot.Collections.Array<Vector3>();var stations=new List<Vector2>();bool valid=true;double extent=128/(span*.7),previous=double.NegativeInfinity;
             for(int i=0;i<33;i++){double t=Lerp(.5-extent,.5+extent,i/32.0);var p=CascadePoint(sampler,segment,lane,t);double bed=Height(p),level=LastWater;if(level<bed+.12||level<WaterLevel+4||level<previous-.001){valid=false;break;}points.Add(new Vector3(p.X,(float)(level+.12),p.Y));stations.Add(p);previous=level;}
-            if(!valid||points.Count!=33)continue;double actual=(double)points[^1].Y-points[0].Y;if(actual<Math.Max(6,drop*Math.Max(N(builder.Get("settings").AsGodotObject(),"height_multiplier"),.01)*.35))continue;var sections=new List<Vector3[]>();
+            if(!valid||points.Count!=33)continue;double actual=(double)points[^1].Y-points[0].Y;if(actual<Math.Max(6,drop*Math.Max(N(BuilderSettings,"height_multiplier"),.01)*.35))continue;var sections=new List<Vector3[]>();
             for(int i=0;i<points.Count;i++){var tangent=(stations[Math.Min(i+1,32)]-stations[Math.Max(i-1,0)]).Normalized();var side=new Vector2(-tangent.Y,tangent.X)*(float)(3+r*2);var section=new List<Vector3>();foreach(var p in new[]{stations[i]-side,stations[i]+side}){double bed=Height(p),level=LastWater;if(level<bed+.05){valid=false;break;}section.Add(new Vector3(p.X,(float)(level+.12),p.Y));}if(!valid)break;sections.Add(section.ToArray());}
             if(!valid)continue;int first=g.VertexCount;for(int i=0;i<32;i++)g.quad(sections[i][0],sections[i][1],sections[i+1][1],sections[i+1][0],color);
             RecordRoot(3,center,first);

@@ -92,7 +92,7 @@ public partial class CaveMesher : RefCounted
             RefinedCacheHits++;
             return cached;
         }
-        var original = Weld(a.Lerp(b, (float)Math.Clamp(va / (va - vb), 0, 1)));
+        var original = CanonicalCrossing(a,b,a.Lerp(b, (float)Math.Clamp(va / (va - vb), 0, 1)));
         foreach (var shore in _preciseShores)
         {
             var center = shore.Center;
@@ -107,7 +107,7 @@ public partial class CaveMesher : RefCounted
                 RefinedEvaluations++;
                 if ((SampleCrossing(middle) < 0) == inside) low = middle; else high = middle;
             }
-            var refined = Weld((low + high) * .5f);
+            var refined = CanonicalCrossing(a,b,(low + high) * .5f);
             if (_refinedEdges.Count < RefinedEdgeCapacity) _refinedEdges[(a, b)] = refined;
             return refined;
         }
@@ -117,11 +117,17 @@ public partial class CaveMesher : RefCounted
         // A single smooth primitive keeps the old crossing. Refine only a
         // change of CSG controller (or the nonlinear daylight fillet), so
         // ordinary wall extraction does not acquire extra field probes.
-        if (controllerA == controllerB && controllerA != -5)
+        bool finiteSupport=controllerA>=0 && (controllerA&1)!=0 &&
+            ((CaveField)Field!).Kinds[controllerA/2]==6;
+        if (controllerA == controllerB && controllerA != -5 && !finiteSupport)
         {
             if (_refinedEdges.Count < RefinedEdgeCapacity) _refinedEdges[(a, b)] = original;
             return original;
         }
+        // A finite walking support has top, side and bottom faces under one
+        // feature controller. A 2m diagonal can straddle its medial plane and
+        // its top surface even when the endpoint controller does not change;
+        // linear interpolation then dents an otherwise grade-safe floor.
         // Intersecting dissolved volumes and retained rock make a continuous
         // but nonlinear CSG field. Linear interpolation can put an edge cut
         // inside the opposite solid and turn tiny faces through the surface.
@@ -137,12 +143,31 @@ public partial class CaveMesher : RefCounted
             if (Math.Abs(value) < .002) break;
             if ((value < 0) == lowAir) { lowPoint = point; lowValue = value; }
             else { highPoint = point; highValue = value; }
-            var next = Weld(lowPoint.Lerp(highPoint, (float)Math.Clamp(lowValue / (lowValue - highValue), 0, 1)));
+            var next = CanonicalCrossing(a,b,lowPoint.Lerp(highPoint, (float)Math.Clamp(lowValue / (lowValue - highValue), 0, 1)));
             if (next == point) break;
             point = next;
         }
         if (_refinedEdges.Count < RefinedEdgeCapacity) _refinedEdges[(a, b)] = point;
         return point;
+    }
+    private Vector3 CanonicalCrossing(Vector3 a,Vector3 b,Vector3 point)
+    {
+        point=Weld(point);
+        if(!_refineGeologicalEdges)return point;
+        // At ordinary world coordinates, X may round onto a chunk plane while
+        // the finer-precision Y component stays a fraction of a millimetre off
+        // the shared lattice corner. The neighbouring chunk then sees an extra
+        // boundary vertex/T-junction. Snap the *whole* near-endpoint crossing
+        // at the endpoint's representable precision, independent of edge/chunk.
+        float first=EndpointPrecision(a),last=EndpointPrecision(b);
+        if(point.DistanceSquaredTo(a)<=first*first)return a;
+        if(point.DistanceSquaredTo(b)<=last*last)return b;
+        return point;
+    }
+    private static float EndpointPrecision(Vector3 p)
+    {
+        float magnitude=Math.Max(Math.Abs(p.X),Math.Max(Math.Abs(p.Y),Math.Abs(p.Z)));
+        return Math.Max(1f/4096,MathF.BitIncrement(magnitude)-magnitude);
     }
     private double SampleCrossing(Vector3 point) => _caveOnlyCrossings && Field is PortalCaveField portal
         ? portal.cave_sample(point) : Field!.Sample(point);

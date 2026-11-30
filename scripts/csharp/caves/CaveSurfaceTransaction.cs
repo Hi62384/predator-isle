@@ -10,11 +10,28 @@ namespace PredatorIsle.Caves;
 public partial class CaveSurfaceTransaction : RefCounted
 {
     private static long clippedShapes,clippedTriangles,parentShapeAssignments;
-    private static double clippingMilliseconds,shapeAssignmentMilliseconds,worstShapeAssignmentMilliseconds;
+    private static double clippingMilliseconds,worstClippingMilliseconds,shapeAssignmentMilliseconds,worstShapeAssignmentMilliseconds;
+    private static long clippingManagedBytes;
+    private static readonly Dictionary<string,(double Total,double Worst,long Calls)> preparationTimings=new();
+    private static ulong PreparationStage(string phase,ulong began)
+    {
+        ulong now=Time.GetTicksUsec();double milliseconds=(now-began)/1000.0;
+        var previous=preparationTimings.GetValueOrDefault(phase);
+        preparationTimings[phase]=(previous.Total+milliseconds,Math.Max(previous.Worst,milliseconds),previous.Calls+1);
+        return now;
+    }
+    private static D PreparationTimings()
+    {
+        var result=new D();foreach(var item in preparationTimings)
+            result[item.Key]=new D{["total_ms"]=item.Value.Total,["worst_ms"]=item.Value.Worst,["calls"]=item.Value.Calls};
+        return result;
+    }
     internal static D CollisionProfile=>new()
     {
         ["clipped_shapes"]=clippedShapes,["clipped_triangles"]=clippedTriangles,
-        ["clipping_ms"]=clippingMilliseconds,["parent_shape_assignments"]=parentShapeAssignments,
+        ["clipping_ms"]=clippingMilliseconds,["worst_clipping_ms"]=worstClippingMilliseconds,
+        ["clipping_managed_bytes"]=clippingManagedBytes,["preparation_stages"]=PreparationTimings(),
+        ["parent_shape_assignments"]=parentShapeAssignments,
         ["parent_shape_assignment_ms"]=shapeAssignmentMilliseconds,
         ["worst_parent_shape_assignment_ms"]=worstShapeAssignmentMilliseconds
     };
@@ -46,6 +63,7 @@ public partial class CaveSurfaceTransaction : RefCounted
     public bool prepare(A nodes, A replacements, D requested_columns, Vector2 center, GodotObject? prior, D prepared_ground)
     {
         if (prepared || committed || requested_columns.Count == 0) return false;
+        ulong stage=Time.GetTicksUsec();
         records.Clear(); patches.Clear(); columns.Clear(); inheritedParents.Clear(); mask_texture = null; previous = null;
         var predecessor=prior as CaveSurfaceTransaction;
         bool reuseMask=predecessor?.mask_texture!=null &&
@@ -74,6 +92,7 @@ public partial class CaveSurfaceTransaction : RefCounted
         }
         previous=prior;
         columns=requested_columns.Duplicate();
+        stage=PreparationStage("mask",stage);
         var newShapes=new List<ConcavePolygonShape3D>();
         foreach (var raw in replacements)
         {
@@ -83,6 +102,7 @@ public partial class CaveSurfaceTransaction : RefCounted
             patches.Add(node);
         }
         if (patches.Count == 0) return false;
+        stage=PreparationStage("patch_validation",stage);
         foreach (var raw in nodes)
         {
             if(raw.AsGodotObject() is MeshInstance3D candidate)TerrainGpuGrids.EnsureCpuSurface(candidate);
@@ -92,6 +112,7 @@ public partial class CaveSurfaceTransaction : RefCounted
             {
                 records.Add(inherited);
                 inheritedParents.Add(node.GetInstanceId());
+                stage=PreparationStage("inherited_parent",stage);
                 continue;
             }
             var originalOverride = inherited.Count == 0 ? node.GetSurfaceOverrideMaterial(0) : inherited["original_override"].As<Material>();
@@ -101,6 +122,7 @@ public partial class CaveSurfaceTransaction : RefCounted
             if (CaveSurfaceShader.IsSharedTerrain(shader))
                 replacement.SetShaderParameter("cave_common_projection", common_vertex_projection);
             replacement.SetShaderParameter("cave_cut_tile_offset", new Vector2(node.GlobalPosition.X, node.GlobalPosition.Z) / 64 - (Vector2)maskOrigin);
+            stage=PreparationStage("parent_material",stage);
             var shapeNode = node.GetNodeOrNull<CollisionShape3D>("NearTerrainCollision/Heightfield"); Shape3D? originalShape = null, groundShape = null;
             if (shapeNode != null)
             {
@@ -118,24 +140,34 @@ public partial class CaveSurfaceTransaction : RefCounted
                             if (resolution < 1 || arrays.Count == 0) return false; faces = _collision.surface_faces(arrays, resolution);
                         }
                         ulong clipStart=Time.GetTicksUsec();
+                        long allocation=GC.GetAllocatedBytesForCurrentThread();
                         clipped = ParentCut.ground(faces, node.GlobalPosition, columns);
-                        clippingMilliseconds+=(Time.GetTicksUsec()-clipStart)/1000.0;
+                        double clipMilliseconds=(Time.GetTicksUsec()-clipStart)/1000.0;
+                        clippingMilliseconds+=clipMilliseconds;worstClippingMilliseconds=Math.Max(worstClippingMilliseconds,clipMilliseconds);
+                        clippingManagedBytes+=GC.GetAllocatedBytesForCurrentThread()-allocation;
                     }
                     if (!clipped["valid"].AsBool()) return false;
                     if (clipped["removed_source_triangles"].AsInt32() > 0 || clipped["split_source_triangles"].AsInt32() > 0)
                     {
                         var clippedFaces=clipped["faces"].AsVector3Array();
                         var shape=new ConcavePolygonShape3D { Data=clippedFaces };
-                        groundShape=shape;newShapes.Add(shape);
+                        groundShape=shape;
+                        // A fully replaced parent intentionally has no ground
+                        // left. Jolt has no native mesh to compile in that case;
+                        // querying an empty concave shape is an engine error.
+                        if(clippedFaces.Length>0)newShapes.Add(shape);
                         clippedShapes++;clippedTriangles+=clippedFaces.LongLength/3;
                     }
                 }
             }
+            stage=PreparationStage("parent_shape_and_clip",stage);
             records.Add(new D { ["node"] = node, ["mesh"] = node.Mesh, ["transform"] = node.GlobalTransform, ["original_override"] = ObjectValue(originalOverride), ["material"] = replacement,
                 ["shape_node"] = ObjectValue(shapeNode), ["original_shape"] = ObjectValue(originalShape), ["ground_shape"] = ObjectValue(groundShape),
                 ["original_shape_transform"] = inherited.Count == 0 && shapeNode != null ? shapeNode.Transform : Get(inherited, "original_shape_transform", Transform3D.Identity) });
+            stage=PreparationStage("parent_record",stage);
         }
         NativePreparation=CollisionPreparation?.Enqueue(newShapes);
+        PreparationStage("native_initialization",stage);
         prepared = true; return true;
     }
     public bool ready_to_commit()

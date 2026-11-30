@@ -13,6 +13,31 @@ namespace PredatorIsle.Checks;
 /// practical without retaining a whole network's meshes in memory.</summary>
 internal static class CaveTraversalMeshChecks
 {
+    internal static D CheckFiniteSupportRegression(Action<bool,string> require)
+    {
+        // Frozen world-coordinate/grade phase from the generated entrance
+        // failure at seed1895931209, region(-7,5). A two-metre stone support
+        // has a nonlinear distance around its top/bottom medial plane even
+        // when both lattice endpoints report the same feature controller.
+        using var field=new CaveField{maximum_depth=-1000,minimum_roof=10,
+            height=Callable.From<double,double,double>((x,z)=>1000)};
+        field.GeologicalSeed=105784;
+        var center=new Vector3(-9911.925f,607.7068f,7919.0366f);
+        var a=center-new Vector3(30,6,10);var b=center+new Vector3(30,6,10);
+        require(field.append_feature(center+Vector3.Up*8,center+Vector3.Up*8,new Vector2(80,40),4,8),
+            "Finite-support regression void rejected");
+        require(field.append_feature(a,b,new Vector2(4,8),6,0),"Finite-support regression strip rejected");
+        var edge=new D{["from"]="finite-support-a",["to"]="finite-support-b",["points"]=new[]{a,b},
+            ["half_width"]=4,["headroom"]=8,["entrance"]=false};
+        for(int i=0;i<=32;i++)
+        {
+            var p=a.Lerp(b,i/32f);
+            require(field.sample(p+Vector3.Up*.02f)<0&&field.sample(p-Vector3.Up*.02f)>0,
+                "Finite-support fixture lost its independently specified planar floor");
+        }
+        return Run(field,new[]{edge},.2,require);
+    }
+
     internal static D InspectAbsoluteBed(CaveField field,Vector3I key,Vector3 witness,Action<bool,string> require)
     {
         using var mesher=new CaveMesher{SmoothSurface=true};
@@ -32,18 +57,24 @@ internal static class CaveTraversalMeshChecks
             ["field_air_at_minus_999"]=field.sample(witness)<0,["bed_vertices"]=contacts,["collision_ray_hit_bed"]=bedHit};
     }
 
-    internal static D Run(CaveField field,IEnumerable<D> edges,Action<bool,string> require)
+    internal static D Run(CaveField field,IEnumerable<D> edges,double permittedGrade,Action<bool,string> require,bool smoothSurface=true)
     {
-        using var cache=new TriangleCache(field);
-        var floorOffsets=new List<double>();var grades=new List<double>();
+        using var cache=new TriangleCache(field,smoothSurface);
+        var floorOffsets=new List<double>();var grades=new List<double>();var facetGrades=new List<double>();
         int routes=0,samples=0,floorRays=0,clearanceRays=0;
         double length=0;var timer=System.Diagnostics.Stopwatch.StartNew();
         var perRoute=new A();
-        foreach(var edge in edges)
+        // Keep complete coverage while grouping links sharing one anchor so
+        // the bounded mesh cache does not thrash between distant components.
+        foreach(var edge in edges.OrderBy(e=>e["from"].AsString(),StringComparer.Ordinal)
+            .ThenBy(e=>e["to"].AsString(),StringComparer.Ordinal))
         {
             var points=edge["points"].AsVector3Array();
             double width=edge["half_width"].AsDouble(),height=edge["headroom"].AsDouble();
-            double maximumGrade=edge.TryGetValue("maximum_grade",out var maximum)?maximum.AsDouble():.2;
+            // The edge's maximum_grade is a measured polyline statistic; it
+            // can be zero on a level link. The configured walking constraint
+            // remains the safety bound for its extracted collision surface.
+            double maximumGrade=permittedGrade;
             string label=edge["from"].AsString()+" → "+edge["to"].AsString();
             require(points.Length>=2&&width>0&&height>=2,"Invalid collision traversal: "+label);
             Vector3? previousFloor=null;int routeSamples=0;double routeLength=0;
@@ -53,6 +84,7 @@ internal static class CaveTraversalMeshChecks
                 double segmentLength=delta.Length();int steps=Math.Max(1,(int)Math.Ceiling(segmentLength/2));
                 var side=new Vector3(-delta.Z,0,delta.X).Normalized();
                 if(side.LengthSquared()<.5f)side=Vector3.Right;
+                var tangent=new Vector3(delta.X,0,delta.Z).Normalized();
                 routeLength+=segmentLength;
                 for(int step=segment==1?0:1;step<=steps;step++)
                 {
@@ -61,12 +93,22 @@ internal static class CaveTraversalMeshChecks
                     {
                         var foot=point+side*(float)(Math.Min(.55,width*.25)*lane);
                         var start=foot+Vector3.Up*1.5f;
-                        bool hit=cache.Raycast(start,start-Vector3.Up*3.5f,out float distance);
+                        bool hit=cache.Raycast(start,start-Vector3.Up*3.5f,out float distance,out var normal);
                         floorRays++;
                         require(hit&&distance is >=.75f and <=2.25f,
                             $"Collision floor missing or displaced on {label} at {foot}; hit={hit}, distance={distance}");
                         if(!hit)continue;
                         var floor=start-Vector3.Up*distance;floorOffsets.Add(floor.Y-foot.Y);
+                        if(tangent.LengthSquared()>.5f)
+                        {
+                            // Averaging two samples can hide a steep triangle
+                            // followed by a flat one. Check the actual hit
+                            // facet's slope in the direction of walking too.
+                            double grade=Math.Abs(normal.Dot(tangent))/Math.Max(1e-8,Math.Abs(normal.Y));
+                            facetGrades.Add(grade);
+                            require(grade<=maximumGrade+.05,
+                                $"Collision floor facet exceeds protected grade on {label} at {floor}, lane {lane}: {grade} > {maximumGrade} + 0.05");
+                        }
                         if(lane!=0)continue;
                         if(previousFloor is Vector3 previous)
                         {
@@ -75,7 +117,7 @@ internal static class CaveTraversalMeshChecks
                             {
                                 double grade=Math.Abs(floor.Y-previous.Y)/run;grades.Add(grade);
                                 require(grade<=maximumGrade+.05,
-                                    $"Collision floor exceeds protected grade on {label} at {floor}: {grade} > {maximumGrade} + 0.05");
+                                    $"Collision floor exceeds protected grade on {label} from {previous} to {floor} (nominal {point}): {grade} > {maximumGrade} + 0.05");
                             }
                         }
                         previousFloor=floor;
@@ -97,13 +139,15 @@ internal static class CaveTraversalMeshChecks
                 ["length_m"]=routeLength,["sample_positions"]=routeSamples});
         }
         return new D{["routes"]=routes,["route_length_m"]=length,["sample_positions"]=samples,
+            ["permitted_grade"]=permittedGrade,["extraction_grade_tolerance"]=.05,["smooth_surface"]=smoothSurface,
             ["maximum_sample_spacing_m"]=2,["floor_rays"]=floorRays,["head_and_shoulder_rays"]=clearanceRays,
             ["collision_floor_offset_m"]=CaveGeometryMetrics.Distribution(floorOffsets),
             ["collision_floor_grade"]=CaveGeometryMetrics.Distribution(grades),["per_route"]=perRoute,
+            ["collision_floor_facet_grade"]=CaveGeometryMetrics.Distribution(facetGrades),
             ["extracted_chunks"]=cache.Extractions,["maximum_cached_chunks"]=cache.PeakCount,
             ["maximum_cached_numeric_bytes"]=cache.PeakBytes,["mesh_generation_ms"]=cache.MeshMilliseconds,
             ["elapsed_ms"]=timer.Elapsed.TotalMilliseconds,
-            ["scope"]="Every protected edge, including endpoints, sampled at <=2m against production 2m collision-source triangles: three floor lanes, full nominal headroom minus 0.5m, shoulders at 70% half-width, and measured floor grade. This does not replace live character/physics or composite terrain-entrance acceptance."};
+            ["scope"]="Every protected edge, including endpoints, sampled at <=2m against production 2m collision-source triangles: three floor lanes, full nominal headroom minus 0.5m, shoulders at 70% half-width, sample-to-sample floor grade and the actual hit facet's grade in the walking direction. This does not replace live character/physics or composite terrain-entrance acceptance."};
     }
 
     private readonly record struct Triangle(Vector3 A,Vector3 E1,Vector3 E2,Vector3 Low,Vector3 High);
@@ -132,9 +176,10 @@ internal static class CaveTraversalMeshChecks
         }
         private static Vector3I Bin(Vector3 p)=>new(Math.Clamp((int)MathF.Floor(p.X/8),0,7),
             Math.Clamp((int)MathF.Floor(p.Y/8),0,7),Math.Clamp((int)MathF.Floor(p.Z/8),0,7));
-        internal bool Raycast(Vector3 start,Vector3 end,out float distance)
+        internal bool Raycast(Vector3 start,Vector3 end,out float distance)=>Raycast(start,end,out distance,out _);
+        internal bool Raycast(Vector3 start,Vector3 end,out float distance,out Vector3 normal)
         {
-            distance=float.PositiveInfinity;var delta=end-start;float length=delta.Length();
+            distance=float.PositiveInfinity;normal=Vector3.Zero;var delta=end-start;float length=delta.Length();
             if(length<1e-5)return false;var direction=delta/length;
             var low=start.Min(end)-Vector3.One*.0001f;var high=start.Max(end)+Vector3.One*.0001f;
             var first=Bin(low);var last=Bin(high);
@@ -152,7 +197,7 @@ internal static class CaveTraversalMeshChecks
                 var q=s.Cross(t.E1);float v=inverse*direction.Dot(q);
                 if(v<-.00001f||u+v>1.00001f)continue;
                 float hit=inverse*t.E2.Dot(q);
-                if(hit>.0001f&&hit<=length&&hit<distance)distance=hit;
+                if(hit>.0001f&&hit<=length&&hit<distance){distance=hit;normal=t.E2.Cross(t.E1).Normalized();}
             }
             return float.IsFinite(distance);
         }
@@ -162,14 +207,14 @@ internal static class CaveTraversalMeshChecks
     {
         private const int Capacity=16;
         private readonly CaveField field;
-        private readonly CaveMesher mesher=new(){SmoothSurface=true};
+        private readonly CaveMesher mesher;
         private readonly Dictionary<Vector3I,Cell> cells=new();
         private readonly Queue<Vector3I> order=new();
         private long bytes;
         internal int Extractions,PeakCount;
         internal long PeakBytes;
         internal double MeshMilliseconds;
-        internal TriangleCache(CaveField source)=>field=source;
+        internal TriangleCache(CaveField source,bool smoothSurface){field=source;mesher=new CaveMesher{SmoothSurface=smoothSurface};}
         private Cell Get(Vector3I key)
         {
             if(cells.TryGetValue(key,out var cell))return cell;
@@ -181,16 +226,18 @@ internal static class CaveTraversalMeshChecks
             cell=new Cell(vertices);cells.Add(key,cell);order.Enqueue(key);bytes+=cell.Bytes;
             PeakCount=Math.Max(PeakCount,cells.Count);PeakBytes=Math.Max(PeakBytes,bytes);return cell;
         }
-        internal bool Raycast(Vector3 start,Vector3 end,out float distance)
+        internal bool Raycast(Vector3 start,Vector3 end,out float distance)=>Raycast(start,end,out distance,out _);
+        internal bool Raycast(Vector3 start,Vector3 end,out float distance,out Vector3 normal)
         {
-            distance=float.PositiveInfinity;
+            distance=float.PositiveInfinity;normal=Vector3.Zero;
             var first=(Vector3I)((start.Min(end)-Vector3.One*.0001f)/64).Floor();
             var last=(Vector3I)((start.Max(end)+Vector3.One*.0001f)/64).Floor();
             for(int z=first.Z;z<=last.Z;z++)for(int y=first.Y;y<=last.Y;y++)for(int x=first.X;x<=last.X;x++)
             {
                 var key=new Vector3I(x,y,z);if(!field.HasChunk(key))continue;
                 var origin=(Vector3)key*64;
-                if(Get(key).Raycast(start-origin,end-origin,out float hit))distance=Math.Min(distance,hit);
+                if(Get(key).Raycast(start-origin,end-origin,out float hit,out var candidate)&&hit<distance)
+                {distance=hit;normal=candidate;}
             }
             return float.IsFinite(distance);
         }

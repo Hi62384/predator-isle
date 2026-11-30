@@ -1,4 +1,5 @@
 using Godot;
+using Godot.NativeInterop;
 namespace PredatorIsle.Terrain;
 internal static class TerrainPayloadMemory
 {
@@ -10,19 +11,56 @@ internal static class TerrainPayloadMemory
         {
             Variant.Type.Array=>Array(value.AsGodotArray(),depth),
             Variant.Type.Dictionary=>Dictionary(value.AsGodotDictionary(),depth),
-            Variant.Type.PackedByteArray=>64+value.AsByteArray().LongLength,
-            Variant.Type.PackedInt32Array=>64+4*value.AsInt32Array().LongLength,
-            Variant.Type.PackedInt64Array=>64+8*value.AsInt64Array().LongLength,
-            Variant.Type.PackedFloat32Array=>64+4*value.AsFloat32Array().LongLength,
-            Variant.Type.PackedFloat64Array=>64+8*value.AsFloat64Array().LongLength,
-            Variant.Type.PackedVector2Array=>64+8*value.AsVector2Array().LongLength,
-            Variant.Type.PackedVector3Array=>64+12*value.AsVector3Array().LongLength,
-            Variant.Type.PackedVector4Array=>64+16*value.AsVector4Array().LongLength,
-            Variant.Type.PackedColorArray=>64+16*value.AsColorArray().LongLength,
+            Variant.Type.PackedByteArray or Variant.Type.PackedInt32Array or Variant.Type.PackedInt64Array or
+                Variant.Type.PackedFloat32Array or Variant.Type.PackedFloat64Array or Variant.Type.PackedVector2Array or
+                Variant.Type.PackedVector3Array or Variant.Type.PackedVector4Array or Variant.Type.PackedColorArray=>Packed(value),
             Variant.Type.String=>64+2L*value.AsString().Length,
             _=>64
         };
     }
-    private static long Array(Godot.Collections.Array items,int depth){long bytes=64+32L*items.Count;foreach(var item in items)bytes+=Estimate(item,depth+1);return bytes;}
-    private static long Dictionary(Godot.Collections.Dictionary items,int depth){long bytes=128+64L*items.Count;foreach(var item in items){bytes+=Estimate(item.Key,depth+1)+Estimate(item.Value,depth+1);}return bytes;}
+    private static long Packed(Variant value)
+    {
+        // The public Godot binding owns these short-lived reference-counted
+        // views. AsVector3Array()/As*Array() instead copy the entire payload to
+        // managed memory, which made cache accounting allocate gigabytes during
+        // remasking. Neither view writes or detaches the immutable packed data.
+        using var native=value.CopyNativeVariant();
+        switch(value.VariantType)
+        {
+            case Variant.Type.PackedByteArray:
+            {using var data=NativeFuncs.godotsharp_variant_as_packed_byte_array(native);return 64L+data.Size;}
+            case Variant.Type.PackedInt32Array:
+            {using var data=NativeFuncs.godotsharp_variant_as_packed_int32_array(native);return 64L+4L*data.Size;}
+            case Variant.Type.PackedInt64Array:
+            {using var data=NativeFuncs.godotsharp_variant_as_packed_int64_array(native);return 64L+8L*data.Size;}
+            case Variant.Type.PackedFloat32Array:
+            {using var data=NativeFuncs.godotsharp_variant_as_packed_float32_array(native);return 64L+4L*data.Size;}
+            case Variant.Type.PackedFloat64Array:
+            {using var data=NativeFuncs.godotsharp_variant_as_packed_float64_array(native);return 64L+8L*data.Size;}
+            case Variant.Type.PackedVector2Array:
+            {using var data=NativeFuncs.godotsharp_variant_as_packed_vector2_array(native);return 64L+8L*data.Size;}
+            case Variant.Type.PackedVector3Array:
+            {using var data=NativeFuncs.godotsharp_variant_as_packed_vector3_array(native);return 64L+12L*data.Size;}
+            case Variant.Type.PackedVector4Array:
+            {using var data=NativeFuncs.godotsharp_variant_as_packed_vector4_array(native);return 64L+16L*data.Size;}
+            default:
+            {using var data=NativeFuncs.godotsharp_variant_as_packed_color_array(native);return 64L+16L*data.Size;}
+        }
+    }
+    private static long Array(Godot.Collections.Array items,int depth)
+    {
+        long bytes=64+32L*items.Count;
+        for(int i=0;i<items.Count;i++){using var item=items[i];bytes+=Estimate(item,depth+1);}
+        return bytes;
+    }
+    private static long Dictionary(Godot.Collections.Dictionary items,int depth)
+    {
+        long bytes=128+64L*items.Count;
+        foreach(var item in items)
+        {
+            using var key=item.Key;using var value=item.Value;
+            bytes+=Estimate(key,depth+1)+Estimate(value,depth+1);
+        }
+        return bytes;
+    }
 }

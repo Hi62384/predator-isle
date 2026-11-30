@@ -83,9 +83,10 @@ public partial class ChunkTerrain
         return flightNodes.TryGetValue(cell,out var tile)&&tile.Node.Mesh!=null&&tile.Node.IsVisibleInTree();
     }
     private (Vector2I Center,Vector2I Ahead,long Product,long Revision,object Render,bool Teleport,
-        object? CaveCut,object? CaveDetail,bool Awaiting)? lastPreviewState;
+        object? CaveCut,object? CaveDetail,bool Awaiting,bool CollisionEnabled)? lastPreviewState;
     private bool previewNeedsRetry;
     private long previewIdleSkips,previewRebuilds;
+    private TerrainFlightPhysics? flightPhysics;
     private bool HasPendingFlightPreview=>previewNeedsRetry||
         ringStream is not null&&lastPreviewState?.Product!=ringStream.FlightProductRevision;
     private void UpdateFlightSurface(Vector3 point,bool allowAdditions=true)
@@ -94,8 +95,9 @@ public partial class ChunkTerrain
         var center=world_to_chunk(point);
         var ahead=ringStream.FlightFocus;
         var state=(center,ahead,ringStream.FlightProductRevision,ringSourceRevision,(object)committedRender,_teleport_pending,
-            (object?)_cave_streamer?._surface_transaction,(object?)_cave_streamer?._detail_columns,_cave_streamer?.AwaitingLocalMap==true);
+            (object?)_cave_streamer?._surface_transaction,(object?)_cave_streamer?._detail_columns,_cave_streamer?.AwaitingLocalMap==true,terrain_collision_enabled);
         if(lastPreviewState==state&&!previewNeedsRetry){previewIdleSkips++;return;}
+        ulong phaseStarted=Time.GetTicksUsec();
         bool caveSeamChanged=lastPreviewState?.CaveCut!=state.Item7 ||
             state.Item7!=null && !ReferenceEquals(lastPreviewState?.Render,state.Item5);
         lastPreviewState=state;previewNeedsRetry=false;
@@ -115,6 +117,12 @@ public partial class ChunkTerrain
             SetFlightCell(cell,false);changed=coverageChanged=true;
         }
         flightRevision=ringSourceRevision;
+        flightPhysics??=new TerrainFlightPhysics(this);
+        flightPhysics.Update(center,ahead,ringSourceRevision,terrain_collision_enabled&&!_teleport_pending,
+            cell=>!CommittedPhysicalGround(cell)&&!CaveOwnsTerrainCell(cell)&&
+                !caves.Any(c=>c.DeferFinePreview(new Vector3I(cell.X,cell.Y,0))),
+            cell=>ringStream.ReadyFine(cell) is {PreparedGroundShape:{} shape} data
+                ?new TerrainFlightPhysics.Ground(new Vector3((float)data.Patch.OriginX,0,(float)data.Patch.OriginZ),shape,data.GroundRevision):null);
         int addedFine=0;
         if(!_teleport_pending)
         {
@@ -151,7 +159,9 @@ public partial class ChunkTerrain
                 if(++addedFine>=1){previewNeedsRetry=true;break;}
             }
         }
+        phaseStarted=RecordRingTiming("preview_fine_interest",phaseStarted);
         bool middleChanged=UpdateMiddleSurface(center,allowAdditions);
+        phaseStarted=RecordRingTiming("preview_middle",phaseStarted);
         foreach(var pair in flightNodes)
         {
             var cell=pair.Key;
@@ -159,7 +169,7 @@ public partial class ChunkTerrain
             var node=tile.Node;
             var data=tile.Source;
             TerrainCollision.SetFlightGround(node,data.PreparedGroundShape,
-                terrain_collision_enabled&&!CommittedPhysicalGround(cell));
+                terrain_collision_enabled&&!CommittedPhysicalGround(cell)&&!flightPhysics.Contains(cell));
             bool rebuild=node.Mesh is null;
             for(int side=0;side<4;side++)
             {
@@ -194,8 +204,10 @@ public partial class ChunkTerrain
             changed=true;
 
         }
+        phaseStarted=RecordRingTiming("preview_fine_mesh_collision",phaseStarted);
         if(coverageChanged)flightTexture!.Update(flightMask);
         if(changed || middleChanged || caveSeamChanged){previewRebuilds++;UpdatePreviewSeams();}
+        RecordRingTiming("preview_seams",phaseStarted);
     }
     private Image? middleMask;
     // Five retained ring-3 tiles span at most 125 fine cells per axis.
@@ -248,8 +260,10 @@ public partial class ChunkTerrain
     }
     private void ReleaseFlightReferences()
     {
+        flightPhysics?.Dispose();flightPhysics=null;
         foreach(var tile in flightNodes.Values)
         {
+            if(!GodotObject.IsInstanceValid(tile.Node))continue;
             var body=tile.Node.GetNodeOrNull<StaticBody3D>("FlightGroundCollision");
             if(body is null)continue;
             body.CollisionLayer=0;
@@ -269,6 +283,7 @@ public partial class ChunkTerrain
             ["committed_level"]=source?.Patch.Key.Z??-1,["committed_physical"]=CommittedPhysicalGround(cell),
             ["fine_preview"]=preview is not null,["fine_ready"]=ringStream?.ReadyFine(cell) is not null,
             ["preview_layer"]=body?.CollisionLayer??0,["cave_owns"]=CaveOwnsTerrainCell(cell),
+            ["ready_physical_support"]=flightPhysics?.Contains(cell)==true,
             ["cave_deferred"]=CaveStreams().Any(stream=>stream.DeferFinePreview(new Vector3I(cell.X,cell.Y,0)))
         };
     }
@@ -332,6 +347,9 @@ public partial class ChunkTerrain
         // no temporary middle tiles has no mask or middle seams to rebuild.
         if(middleNodes.Count==0&&VisibleMiddle.Count==0)return false;
         Array.Clear(middleCoverage);VisibleMiddle.Clear();
+        var caveColumns=_cave_streamer?._surface_columns;
+        var cutColumns=caveColumns is {Count:>0}
+            ?caveColumns.Keys.Select(key=>key.AsVector2I()).ToHashSet():null;
         // Each base cell belongs to the finest available draw. Canonical terrain wins ties.
         foreach(var key in middleNodes.Keys.OrderByDescending(k=>k.Z))
         {
@@ -342,8 +360,8 @@ public partial class ChunkTerrain
                 int x=key.X*span+dx,z=key.Y*span+dz;
                 // The entrance owns both the draw and the collider in these columns.
                 double size=ringLayout!.BaseSize;
-                if(_cave_streamer is {} cave && size<=64 && 64%size==0 &&
-                    cave._surface_columns.ContainsKey(new Vector2I((int)Math.Floor((x+.5)*size/64),(int)Math.Floor((z+.5)*size/64))))continue;
+                if(cutColumns is not null && size<=64 && 64%size==0 &&
+                    cutColumns.Contains(new Vector2I((int)Math.Floor((x+.5)*size/64),(int)Math.Floor((z+.5)*size/64))))continue;
                 var owner=CommittedSurface(new Vector2I(x,z))?.Patch;
                 if(owner.HasValue && owner.Value.Key.Z<=key.Z)continue;
                 middleCoverage[MiddleIndex(x,z)]=new Color(x,z,key.Z,1);

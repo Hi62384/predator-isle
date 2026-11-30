@@ -29,6 +29,7 @@ public partial class TerrainFlightObserver : Node
     private int lastCollection=-1;
     private readonly List<double> stationaryFrames=new(),movingFrames=new();
     private string label="flight-observer";
+    private TerrainGcEvents? gcEvents;
 
     public override void _Ready()
     {
@@ -36,6 +37,7 @@ public partial class TerrainFlightObserver : Node
             if(arg.StartsWith("flight-evidence-label=",StringComparison.Ordinal))
                 label=new string(arg["flight-evidence-label=".Length..].Where(c=>char.IsAsciiLetterOrDigit(c)||c is '-' or '_').ToArray());
         if(label.Length==0)label="flight-observer";
+        if(OS.GetCmdlineUserArgs().Contains("gc-events"))gcEvents=new TerrainGcEvents();
     }
 
     private bool Bind()
@@ -51,6 +53,9 @@ public partial class TerrainFlightObserver : Node
     public override void _Process(double delta)
     {
         if(!Bind())return;
+        long auditStarted=Stopwatch.GetTimestamp();
+        try
+        {
         ulong now=Time.GetTicksMsec();
         if(!began&&terrain!.RequestedRingPlan is {} plan&&plan.Patches.Where(p=>p.Key.Z<=2)
             .All(p=>terrain._active_chunks.ContainsKey(p.Key)))
@@ -63,17 +68,28 @@ public partial class TerrainFlightObserver : Node
         }
         lastFrame=current;
         int collection=GC.CollectionCount(0);
-        if(collection!=lastCollection&&collections.Count<512)
+        if(collection!=lastCollection&&collections.Count<4096)
         {
             lastCollection=collection;var info=GC.GetGCMemoryInfo();
             double pause=0;foreach(var duration in info.PauseDurations)pause+=duration.TotalMilliseconds;
-            collections.Add(new D{["ticks_ms"]=now,["index"]=info.Index,["generation"]=info.Generation,
+            var record=new D{["ticks_ms"]=now,["index"]=info.Index,["generation"]=info.Generation,
                 ["gen0"]=collection,["gen1"]=GC.CollectionCount(1),["gen2"]=GC.CollectionCount(2),
-                ["pause_ms"]=pause,["heap_bytes"]=info.HeapSizeBytes,["fragmented_bytes"]=info.FragmentedBytes});
+                ["pause_ms"]=pause,["heap_bytes"]=info.HeapSizeBytes,["fragmented_bytes"]=info.FragmentedBytes,
+                ["promoted_bytes"]=info.PromotedBytes,["pinned_objects"]=info.PinnedObjectsCount,
+                ["finalization_pending"]=info.FinalizationPendingCount,["memory_load_bytes"]=info.MemoryLoadBytes,
+                ["high_memory_threshold_bytes"]=info.HighMemoryLoadThresholdBytes,["available_memory_bytes"]=info.TotalAvailableMemoryBytes};
+            if(gcEvents is not null)
+            {
+                var generations=new A();
+                foreach(var generation in info.GenerationInfo)generations.Add(new D{
+                    ["size_before"]=generation.SizeBeforeBytes,["size_after"]=generation.SizeAfterBytes,
+                    ["fragmentation_before"]=generation.FragmentationBeforeBytes,["fragmentation_after"]=generation.FragmentationAfterBytes});
+                record["generations"]=generations;
+            }
+            collections.Add(record);
         }
         if(now<nextMemory||samples.Count>=1024)return;
         nextMemory=now+1000;
-        long start=Stopwatch.GetTimestamp();
         using var process=Process.GetCurrentProcess();
         long working=process.WorkingSet64;
         peakWorkingSet=Math.Max(peakWorkingSet,working);
@@ -81,11 +97,37 @@ public partial class TerrainFlightObserver : Node
         {
             ["ticks_ms"]=now,["phase"]=!began?"startup":Moving()?"moving":"stationary",
             ["position"]=camera!.GlobalPosition,["process_working_set_bytes"]=working,
-            ["managed_heap_bytes"]=GC.GetTotalMemory(false),["godot_static_memory_bytes"]=OS.GetStaticMemoryUsage(),
+            ["process_cpu_ms"]=process.TotalProcessorTime.TotalMilliseconds,
+            ["managed_heap_bytes"]=GC.GetTotalMemory(false),["managed_total_allocated_bytes"]=GC.GetTotalAllocatedBytes(false),
+            ["godot_static_memory_bytes"]=OS.GetStaticMemoryUsage(),["host"]=HostState(),
             ["ring_progress"]=terrain!.get_ring_progress(),["terrain_error"]=terrain.last_error,
             ["cave_error"]=terrain._cave_streamer?.last_error??""
         });
-        observerMilliseconds+=(Stopwatch.GetTimestamp()-start)*1000.0/Stopwatch.Frequency;
+        }
+        finally{observerMilliseconds+=(Stopwatch.GetTimestamp()-auditStarted)*1000.0/Stopwatch.Frequency;}
+    }
+
+    private static D HostState()
+    {
+        var result=new D{["processor_count"]=System.Environment.ProcessorCount,["server_gc"]=System.Runtime.GCSettings.IsServerGC};
+        if(!OperatingSystem.IsLinux())return result;
+        foreach(string name in new[]{"loadavg","pressure/cpu","pressure/memory"})
+        {
+            string path="/proc/"+name;
+            if(System.IO.File.Exists(path))result[name]=System.IO.File.ReadAllText(path).Trim();
+        }
+        if(System.IO.File.Exists("/proc/meminfo"))foreach(string line in System.IO.File.ReadLines("/proc/meminfo"))
+        {
+            var parts=line.Split(' ',StringSplitOptions.RemoveEmptyEntries);
+            if(parts.Length>1&&parts[0] is "MemTotal:" or "MemAvailable:" or "SwapTotal:" or "SwapFree:"&&long.TryParse(parts[1],out long kib))
+                result[parts[0][..^1]+"_bytes"]=kib*1024;
+        }
+        foreach(string name in new[]{"memory.current","memory.max","memory.events","cpu.max","cpu.stat"})
+        {
+            string path="/sys/fs/cgroup/"+name;
+            if(System.IO.File.Exists(path))result["cgroup_"+name]=System.IO.File.ReadAllText(path).Trim();
+        }
+        return result;
     }
 
     public override void _PhysicsProcess(double delta)
@@ -121,26 +163,31 @@ public partial class TerrainFlightObserver : Node
 
     private bool Moving()=>new Vector2(camera!.GlobalPosition.X-origin.X,camera.GlobalPosition.Z-origin.Z).LengthSquared()>1;
 
+    internal bool AcceptancePassed=>began&&physicalSamples>0&&physicalMisses==0&&visualMisses==0&&
+        samples.All(value=>value.AsGodotDictionary()["terrain_error"].AsString().Length==0&&
+            value.AsGodotDictionary()["cave_error"].AsString().Length==0);
+
     public override void _ExitTree()
     {
         if(recorded)return;recorded=true;
-        bool passed=began&&physicalSamples>0&&physicalMisses==0&&visualMisses==0&&
-            samples.All(value=>value.AsGodotDictionary()["terrain_error"].AsString().Length==0&&
-                value.AsGodotDictionary()["cave_error"].AsString().Length==0);
+        bool passed=AcceptancePassed;
         var measurements=new D
         {
             ["seed"]=seed,["initial_position"]=origin,["physical_samples"]=physicalSamples,
             ["physical_misses"]=physicalMisses,["visual_misses_at_physics_audit"]=visualMisses,
             ["first_physical_failures"]=failures,["samples"]=samples,
             ["gc_collections"]=collections,
+            ["gc_runtime_events"]=gcEvents?.Snapshot()??new D(),
             ["sampled_peak_working_set_bytes"]=peakWorkingSet,
             ["process_peak_working_set_bytes"]=Process.GetCurrentProcess().PeakWorkingSet64,
             ["stationary_wall_frame_ms"]=stationaryFrames.ToArray(),["moving_wall_frame_ms"]=movingFrames.ToArray(),
             ["observer_cpu_ms"]=observerMilliseconds,["maximum_physics_audit_ms"]=largestAudit,
+            ["observer_timing_note"]="Observer and main/worker stage durations use monotonic elapsed time and include any scheduling/GC suspension. Process CPU time is recorded separately in samples.",
             ["scope"]="Unchanged saved-world TerrainFlightCheck observed in the actual game. Nine physical rays every100ms after initial near coverage; ownership, streaming stages, process/managed/static memory and real wall frame intervals recorded separately. Rendering and GPU frame rate are unverified when headless. Observer does not override the original runner's exit result."
         };
         MigrationEvidence.Write(label,physicalSamples,passed,measurements,
             passed?"":"Physical/visual coverage, producer error, or initial-coverage condition failed; inspect measurements and original flight log.");
         GD.Print($"FLIGHT_OBSERVER passed={passed}, physical={physicalSamples}, misses={physicalMisses}, visual_missing={visualMisses}, peak_working_set={peakWorkingSet}");
+        gcEvents?.Dispose();gcEvents=null;
     }
 }

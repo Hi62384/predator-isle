@@ -26,6 +26,22 @@ public partial class CollisionPreparationCheck : Node3D
         var records = new A();
         try
         {
+            if(OS.GetCmdlineUserArgs().Contains("gc-events-only"))
+            {
+                using var events=new TerrainGcEvents();
+                var retained=new byte[16][];
+                for(int i=0;i<retained.Length;i++)retained[i]=new byte[1024*1024];
+                GC.Collect();GC.WaitForPendingFinalizers();
+                for(int i=0;i<10;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                var captured=events.Snapshot();
+                Require(captured["events_observed"].AsInt32()>0&&captured["decode_errors"].AsInt64()==0,
+                    "Native runtime GC events were absent or decoded incorrectly.");
+                MigrationEvidence.Write("gc-events",checks,true,captured);
+                GC.KeepAlive(retained);
+                GD.Print("Native GC event diagnostic passed.");GetTree().Quit();return;
+            }
+            var memoryAccounting=TerrainPayloadMemoryChecks.Run(Require);
+            var collisionAllocation=TerrainRingGroundChecks.CheckAllocationAndParity(Require);
             long memoryBeforeService=System.Diagnostics.Process.GetCurrentProcess().WorkingSet64;
             using var preparation = new TerrainPhysicsPreparation();
             long memoryWithService=System.Diagnostics.Process.GetCurrentProcess().WorkingSet64;
@@ -73,9 +89,14 @@ public partial class CollisionPreparationCheck : Node3D
                 builder._configure_noise();
                 var patch = new TerrainRingLayout.Patch(new Vector3I(origin.X, origin.Y, 1), 160,
                     TerrainRingLayout.Mask.None);
-                var data = new TerrainRingMeshGeometry(new TerrainRingTopology()).Build(builder, patch, 16);
+                Vector3[]? producedFaces=null;
+                var data = new TerrainRingMeshGeometry(new TerrainRingTopology()).Build(builder, patch, 16,
+                    captureGroundFaces:produced=>producedFaces=produced);
                 var faces = data.Collision["ground_faces"].AsVector3Array();
                 Require(faces.Length > 0, "Actual terrain fixture has no authoritative collision faces.");
+                Require(producedFaces is not null&&producedFaces.AsSpan().SequenceEqual(faces),
+                    "Direct collision handoff changed the stored authoritative ordered triangles.");
+                CaveSurfaceCutChecks.CheckGroundFaces(Require,faces,new Vector3((float)patch.OriginX,0,(float)patch.OriginZ));
                 for (int repeat = 0; repeat < 3; repeat++)
                     records.Add(await Measure(preparation, faces, $"terrain-{origin.X}-{origin.Y}", repeat));
             }
@@ -90,6 +111,7 @@ public partial class CollisionPreparationCheck : Node3D
                     $"Native collision preparation failed to remove the attach bottleneck for {group.Key}.");
             }
             TerrainRingGroundChecks.CheckRemaskRetention(Require);
+            await TerrainFlightPhysicsChecks.Run(this,preparation,Require);
             await CaveParentCollisionChecks.Run(this,Require);
             bool workerShutdownRejected=await Task.Run(()=>
             {
@@ -131,6 +153,8 @@ public partial class CollisionPreparationCheck : Node3D
                 ["native_preparation_ms"] = preparation.Milliseconds,
                 ["process_working_set_before_service"] = memoryBeforeService,
                 ["process_working_set_with_service"] = memoryWithService,
+                ["payload_memory_accounting"]=memoryAccounting,
+                ["collision_array_allocation"]=collisionAllocation,
                 ["scope"] = "Cold versus prepared exact native collision on synthetic and saved-world terrain. Face assignment, worker build, polling/publication latency, attach, and memory are separate. No rendering or 105 m/s flight FPS claim."
             };
             MigrationEvidence.Write("collision-preparation", checks, true, measurements);

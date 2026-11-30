@@ -16,7 +16,7 @@ internal static class CaveGeologicalFieldChecks
             ["nodes"]=new A(),["edges"]=new A(),["geological_volumes"]=new A{
                 new D{["a"]=new Vector3(-24,-100,-20),["b"]=new Vector3(48,-88,32),["radius"]=38f,["height"]=27f,["kind"]=4,
                     ["section_bed"]=new Vector3(.1f,1,.2f).Normalized(),["section_fault"]=new Vector3(1,.1f,-.2f).Normalized(),
-                    ["section_limits"]=new Vector4(1.05f,.55f,.7f,1.2f)}},
+                    ["section_limits"]=new Vector4(1.05f,.55f,.7f,1.2f),["section_aperture"]=new Vector2(.46f,1)}},
             ["geological_remnants"]=new A{
                 new D{["a"]=new Vector3(7,-116,5),["b"]=new Vector3(14,-76,9),["radius"]=8f,["height"]=10f,["kind"]=5}}};
         using var field=new CaveField{maximum_depth=-1000,minimum_roof=10};
@@ -44,6 +44,10 @@ internal static class CaveGeologicalFieldChecks
             "Compiled cache lost asymmetric material-section constraints");
         require(!shared.SetGeologicalSection(0,new CaveErosionPlan.CrossSection(Vector3.Inf,Vector3.Right,Vector4.One)),
             "Non-finite material-section normal accepted");
+        foreach(var aperture in new[]{new Vector2(.1f,1),new Vector2(1,1.1f),new Vector2(.6f,.9f),Vector2.Inf})
+            require(!shared.SetGeologicalSection(0,new CaveErosionPlan.CrossSection(Vector3.Up,Vector3.Right,Vector4.One,aperture)),
+                "Invalid or unnormalized hydraulic aperture accepted");
+        require(shared.GeologicalSections[0].Aperture==new Vector2(.46f,1),"Compiler/cache lost hydraulic endpoint apertures");
         for(int i=0;i<300;i++)
         {
             var p=new Vector3(i*.37f-40,-140+i%80,i*.23f-30);
@@ -78,6 +82,52 @@ internal static class CaveGeologicalFieldChecks
         require(supported.sample(new Vector3(40,-128,14))<0,"Protected floor flattened the surrounding cavern");
         require(!supported.append_feature(Vector3.Zero,Vector3.Zero,Vector2.One,255),"Unknown CSG primitive kind accepted");
         CheckFilletInvariance(require);
+        CheckImpermeableBed(require);
+    }
+
+    private static void CheckImpermeableBed(Action<bool,string> require)
+    {
+        int residual=0,windows=0;float minimum=float.PositiveInfinity,maximum=0;
+        foreach(long seed in new[]{17L,73921L,104746L,209475L})
+        {
+            uint folded=CaveGeologicalSurface.FoldSeed(seed);
+            for(int z=-1536;z<=1536;z+=48)for(int x=-1536;x<=1536;x+=48)
+            {
+                var p=new Vector3(x,-1000,z);
+                float thickness=CaveGeologicalSurface.BasalThickness(p,-1000,folded);
+                require(float.IsFinite(thickness)&&thickness>=0&&thickness<=CaveGeologicalSurface.MaximumBasalThickness,
+                    "Impermeable bed exceeded its conservative thickness bound");
+                require(thickness==CaveGeologicalSurface.BasalThickness(p+Vector3.Up*47,-1000,folded),
+                    "Basal material changed when evaluated at a different height in the same column");
+                minimum=Math.Min(minimum,thickness);maximum=Math.Max(maximum,thickness);
+                if(thickness==0)windows++;if(thickness>2)residual++;
+            }
+        }
+        require(windows>100&&residual>100&&minimum==0&&maximum>6,
+            "Basal geology did not retain uneven rock and naturally eroded absolute-floor windows");
+        using var field=new CaveField{maximum_depth=-1000,minimum_roof=10,
+            height=Callable.From<double,double,double>((x,z)=>500)};
+        field.GeologicalSeed=CaveGeologicalSurface.FoldSeed(209475);
+        require(field.append_feature(new Vector3(-100,-990,0),new Vector3(100,-990,0),new Vector2(100,60),4,8),
+            "Deep basal field fixture rejected");
+        var all=new[]{0};int floorAir=0,bedRock=0;
+        for(int z=-60;z<=60;z+=6)for(int x=-80;x<=80;x+=4)
+        {
+            var basePoint=new Vector3(x,-1000,z);
+            float bed=CaveGeologicalSurface.BasalThickness(basePoint,-1000,field.GeologicalSeed);
+            foreach(float offset in new[]{-.2f,0f,.2f,1f,4f,9f,18f,22f})
+            {
+                var point=basePoint+Vector3.Up*offset;double actual=field.sample(point);
+                require(actual==field.evaluate(point,all),"Spatial pruning omitted basal rock");
+                bool? sign=CaveFieldEvaluation.CertifySign(field,point,500);
+                require(!sign.HasValue||sign.Value==(actual<0),"Basal sign proof disagreed with actual terrain");
+                if(offset<0)require(actual>=0,"Basal window breached absolute Y=-1000");
+                if(offset==0&&bed>.15f)require(actual>0,"Basal rock acquired a spurious zero inside retained material");
+                if(offset>0&&offset<bed-.15f){require(actual>0,"Impermeable bed did not retain collision rock");bedRock++;}
+                if(offset>bed+.15f&&offset<18&&actual<0)floorAir++;
+            }
+        }
+        require(bedRock>100&&floorAir>100,"Deep field did not expose real rock/air across the uneven basal surface");
     }
 
     private static void CheckFilletInvariance(Action<bool,string> require)

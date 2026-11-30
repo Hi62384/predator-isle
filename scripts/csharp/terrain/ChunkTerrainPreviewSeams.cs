@@ -54,11 +54,13 @@ public partial class ChunkTerrain
             foreach(var side in FlightSides)
             {
                 var neighbor=cell+side;
-                // The invisible heightfield under a portal cannot contribute
-                // its own seam. The fitted cave mesh owns this edge instead.
-                if(CaveOwnsTerrainCell(cell) || CaveOwnsTerrainCell(neighbor))continue;
                 if((side.X<0 || side.Y<0) && cells.Contains(neighbor))continue;
                 if(Read(neighbor) is not {} b || ReferenceEquals(a.Data,b.Data) || !a.Preview&&!b.Preview)continue;
+                // A middle tile contains hundreds of cells with no seam at
+                // all. Reject those managed identities before crossing the
+                // native cave mask for each interior edge during fast travel.
+                // The fitted cave mesh still owns every exposed portal edge.
+                if(CaveOwnsTerrainCell(cell) || CaveOwnsTerrainCell(neighbor))continue;
                 double size=ringLayout!.BaseSize;
                 bool alongZ=side.X!=0;
                 double line=alongZ?Math.Max(cell.X,neighbor.X)*size:Math.Max(cell.Y,neighbor.Y)*size;

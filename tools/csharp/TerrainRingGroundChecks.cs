@@ -122,4 +122,55 @@ internal static class TerrainRingGroundChecks
         require(masked.PreparedGroundShape is null&&masked.GroundRevision!=retained.GroundRevision,
             "Changed collision ownership reused a shape that fills the finer ring's hole.");
     }
+
+    internal static Godot.Collections.Dictionary CheckAllocationAndParity(Action<bool,string> require)
+    {
+        var cache=new TerrainRingGround.Cache();
+        float Height(double x,double z)=>(float)(Math.Sin(x*.01)*8+Math.Cos(z*.015)*6);
+        var patch=new TerrainRingLayout.Patch(new Vector3I(-2,3,1),160,TerrainRingLayout.Mask.None){LocalGround=true};
+        // Preserve the previous independently sized List path as a numerical
+        // and allocation baseline. The production path preallocates from the
+        // complete topology, so an incorrect mask/count cannot hide here.
+        Godot.Collections.Array Reference(TerrainRingLayout.Patch input)
+        {
+            var vertices=new List<Vector3>();var indices=new List<int>();
+            for(int z=0;z<5;z++)for(int x=0;x<5;x++)
+            {
+                if(input.Hole.Covers(x,z))continue;
+                bool exact=TerrainRingGround.ExactAt(input,x,z);
+                var heights=cache.Get(new Vector2I(input.Key.X*5+x,input.Key.Y*5+z),32,exact,Height,null);
+                var topology=TerrainRingGround.Topology(32,exact);int offset=vertices.Count;
+                for(int i=0;i<heights.Length;i++)
+                {var p=topology.Points[i];vertices.Add(new Vector3(x*32+p.X,heights[i],z*32+p.Y));}
+                foreach(int index in topology.Indices)indices.Add(offset+index);
+            }
+            var arrays=new Godot.Collections.Array();arrays.Resize((int)Mesh.ArrayType.Max);
+            arrays[(int)Mesh.ArrayType.Vertex]=vertices.ToArray();arrays[(int)Mesh.ArrayType.Index]=indices.ToArray();return arrays;
+        }
+        foreach(var hole in new[]{TerrainRingLayout.Mask.None,new TerrainRingLayout.Mask(0,0,2,2),
+            new TerrainRingLayout.Mask(1,2,4,5),new TerrainRingLayout.Mask(0,0,5,5)})
+        foreach(uint exact in new[]{0u,1u<<12,0x1555555u,TerrainRingResidency.AllCells})
+        {
+            var selected=patch with{Hole=hole,ExactGroundCells=exact};
+            using var expected=Reference(selected);
+            using var actual=TerrainRingGround.Build(selected,cache,Height,null);
+            require(GD.VarToBytes(expected).AsSpan().SequenceEqual(GD.VarToBytes(actual)),
+                "Exact-sized collision allocation changed a vertex, triangle, ordering or ownership mask.");
+        }
+        patch=patch with{ExactGroundCells=TerrainRingResidency.AllCells};
+        using(var warm=Reference(patch)){}using(var warm=TerrainRingGround.Build(patch,cache,Height,null)){}
+        long began=GC.GetAllocatedBytesForCurrentThread();
+        using(var previous=Reference(patch)){}
+        long referenceBytes=GC.GetAllocatedBytesForCurrentThread()-began;
+        began=GC.GetAllocatedBytesForCurrentThread();
+        using(var current=TerrainRingGround.Build(patch,cache,Height,null)){}
+        long actualBytes=GC.GetAllocatedBytesForCurrentThread()-began;
+        require(actualBytes<referenceBytes*.5,$"Collision remasking retained List growth/copy allocation ({actualBytes}/{referenceBytes} bytes).");
+        bool cancelled=false;
+        try{using var ignored=TerrainRingGround.Build(patch,cache,(_,_)=>throw new InvalidOperationException("Cancelled collision sampled ground"),()=>true);}
+        catch(OperationCanceledException){cancelled=true;}
+        require(cancelled,"Cancelled collision remasking ignored its cancellation token.");
+        return new(){["reference_managed_bytes"]=referenceBytes,["preallocated_managed_bytes"]=actualBytes,
+            ["triangles"]=51200,["fixture_masks"]=16,["same_ordered_arrays"]=true};
+    }
 }

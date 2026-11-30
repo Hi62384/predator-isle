@@ -149,14 +149,14 @@ internal static class CaveGeometryMetrics
         var result=new D();
         foreach(float scale in new[]{4f,8f,16f})
         {
-            var floor=new List<double>();var ceiling=new List<double>();var width=new List<double>();int attempted=0,censored=0;
+            var floor=new List<double>();var ceiling=new List<double>();var width=new List<double>();int attempted=0,censored=0,solid=0;
             foreach(var section in sections)
             {
                 var lateral=section.Tangent.Cross(Vector3.Up);
                 foreach(var direction in new[]{section.Tangent,lateral})
                 {
                     attempted++;var a=section.Center-direction*scale;var b=section.Center+direction*scale;
-                    if(field.Sample(a)>=0||field.Sample(b)>=0)continue;
+                    if(field.Sample(a)>=0||field.Sample(b)>=0){solid++;continue;}
                     float ad=Ray(field,a,Vector3.Down),bd=Ray(field,b,Vector3.Down);
                     float au=Ray(field,a,Vector3.Up),bu=Ray(field,b,Vector3.Up);
                     if(ad<192&&bd<192&&section.Center.Y-section.Floor<192)
@@ -173,10 +173,10 @@ internal static class CaveGeometryMetrics
                 var d=Distribution(values.Select(Math.Abs));
                 d["rms_m"]=values.Count>0?Math.Sqrt(values.Average(v=>v*v)):0;return d;
             }
-            result[scale+"m"]=new D{["attempted_profiles"]=attempted,["censored_profiles"]=censored,
+            result[scale+"m"]=new D{["attempted_profiles"]=attempted,["censored_profiles"]=censored,["profiles_with_solid_probe"]=solid,
                 ["floor_residual_m"]=Residual(floor),["ceiling_residual_m"]=Residual(ceiling),["wall_width_residual_m"]=Residual(width)};
         }
-        result["scope"]="Actual field boundaries in fixed horizontal 4m/8m/16m profiles around uniform-by-void samples; these include broad caverns without a well-defined centreline. Solid-crossing and ray-capped profiles are counted rather than filled with zero variation.";
+        result["scope"]="Actual field boundaries in fixed horizontal 4m/8m/16m profiles around uniform-by-void samples; these include broad caverns without a well-defined centreline. Probes landing in solid and ray-capped profiles are counted rather than filled with zero variation.";
         return result;
     }
 
@@ -440,13 +440,25 @@ internal static class CaveGeometryMetrics
         int triangles = 0, reversed = 0, uncertain = 0, boundaryPairs = 0, emitted = 0;
         int unrelaxedReversed = 0;
         var reversedExamples = new A();
+        var extractions=new A();
         double maxEdge = 0; var watch = System.Diagnostics.Stopwatch.StartNew();
         using var mesher = new CaveMesher { SmoothSurface = true, capture_boundary_values = true };
         using var neighbour = new CaveMesher { SmoothSurface = true, capture_boundary_values = true };
+        A Extract(CaveMesher extractor,Vector3I key)
+        {
+            long before=GC.GetAllocatedBytesForCurrentThread();
+            var timer=System.Diagnostics.Stopwatch.StartNew();var arrays=extractor.build(source,key,2);
+            double elapsed=timer.Elapsed.TotalMilliseconds;
+            long allocated=GC.GetAllocatedBytesForCurrentThread()-before;
+            int count=arrays.Count==0?0:arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array().Length;
+            extractions.Add(new D{["chunk"]=new A{key.X,key.Y,key.Z},["extraction_ms"]=elapsed,
+                ["triangles"]=count/3,["output_numeric_bytes"]=count*40L,["managed_allocated_bytes"]=allocated});
+            return arrays;
+        }
         foreach (var key in keys)
         {
             int reversedBefore = reversed;
-            var arrays = mesher.build(source, key, 2);
+            using var arrays = Extract(mesher,key);
             if (arrays.Count == 0) continue;
             emitted++; var vertices = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             var normals = arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
@@ -480,7 +492,7 @@ internal static class CaveGeometryMetrics
             if(reversed>reversedBefore)
             {
                 using var raw=new CaveMesher();
-                var unrelaxed=raw.build(source,key,2);
+                using var unrelaxed=raw.build(source,key,2);
                 if(unrelaxed.Count>0)
                 {
                     var rawVertices=unrelaxed[(int)Mesh.ArrayType.Vertex].AsVector3Array();
@@ -494,7 +506,7 @@ internal static class CaveGeometryMetrics
             }
             var adjacent = key + Vector3I.Right;
             if (!field.HasChunk(adjacent)) continue;
-            var right = neighbour.build(source, adjacent, 2);
+            using var right = Extract(neighbour,adjacent);
             if (right.Count == 0 || mesher.boundary_values.Count != 6 || neighbour.boundary_values.Count != 6) continue;
             var faceA = mesher.boundary_values[1].AsFloat32Array(); var faceB = neighbour.boundary_values[0].AsFloat32Array();
             require(faceA.AsSpan().SequenceEqual(faceB), "Adjacent cave extraction lattices disagree on their shared face");
@@ -510,6 +522,8 @@ internal static class CaveGeometryMetrics
             ["field_confirmed_reversed_triangles"] = reversed, ["orientation_uncertain_triangles"] = uncertain,
             ["reversed_examples"]=reversedExamples,["unrelaxed_reversed_in_affected_chunks"]=unrelaxedReversed,["chunk_keys"]=Vectors(keys),
             ["verified_shared_faces"] = boundaryPairs, ["maximum_triangle_edge_m"] = maxEdge,
+            ["production_extractions"]=extractions,
+            ["extraction_measurement_scope"]="Production 2m CPU extraction including normals, smoothing and packed-array output; separate from field generation, geometry inspection and live physics attachment. Output numeric bytes count positions, normals and colors; allocation counts are current-thread managed allocations, not total memory.",
             ["mesh_step_m"] = 2, ["elapsed_ms"] = watch.Elapsed.TotalMilliseconds,
             ["collision_scope"] = "These are the production mesher's collision-source triangles. Live physics attachment and character clearance require the separate runtime checks." };
     }

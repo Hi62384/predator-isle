@@ -85,7 +85,7 @@ public sealed class TerrainRingMeshGeometry
         if(weights==Vector4.Zero&&f.last_island<=0)weights=builder._native_regions.weights(x,z);
         return new Sample(h,weights,f.last_surface,f.last_geology,(float)f.last_jungle,Four(f.last_forest),Four(f.last_savanna),Four(f.last_swamp),Four(f.last_mountain),f.last_coast,f.last_tropical,f.last_badlands,f.last_badlands_palette,e[0],e[1],e[2],e[3],e[4],e[5],e[6],e[7],(float)f.last_water);
     }
-    internal Data Build(TerrainMeshBuilder builder,TerrainRingLayout.Patch patch,int resolution,Func<bool>? cancelled=null,Action<string>? stage=null,TerrainSharedSamples? shared=null,Data? sameTile=null,bool surfaceOnly=false,Data? sameWorldTile=null,TerrainRingGround.Cache? groundCache=null,A? prebuiltGround=null)
+    internal Data Build(TerrainMeshBuilder builder,TerrainRingLayout.Patch patch,int resolution,Func<bool>? cancelled=null,Action<string>? stage=null,TerrainSharedSamples? shared=null,Data? sameTile=null,bool surfaceOnly=false,Data? sameWorldTile=null,TerrainRingGround.Cache? groundCache=null,A? prebuiltGround=null,Action<Vector3[]>? captureGroundFaces=null)
     {
         // A coverage-only change must not resample an identical world lattice.
         if(sameTile is not null&&(sameTile.Patch.Key!=patch.Key||sameTile.Patch.Size!=patch.Size||
@@ -107,7 +107,7 @@ public sealed class TerrainRingMeshGeometry
             if(ground.Count>0&&!retainedGround)
             {
                 using var collision=new TerrainCollision();
-                collisionData=collision.remask_ground(ground,sameTile.Collision,sameTile.Features);
+                collisionData=collision.remask_ground(ground,sameTile.Collision,sameTile.Features,captureGroundFaces);
             }
             long bytes=retainedSidecars.Bytes+TerrainPayloadMemory.Estimate(sameTile.Structures)+TerrainPayloadMemory.Estimate(sameTile.Features)+
                 TerrainPayloadMemory.Estimate(sameTile.StructureFlow)+TerrainPayloadMemory.Estimate(ground)+TerrainPayloadMemory.Estimate(collisionData)+
@@ -177,8 +177,8 @@ public sealed class TerrainRingMeshGeometry
                 sameTile is not null && sameTile.AuthoritativeGround.Count>0
                     ?RemaskGround(sameTile.AuthoritativeGround,patch):BuildAuthoritativeGround(builder,patch,cancelled,shared,data);
             using var collision=new TerrainCollision();var collisionData=sameStructures&&sameFeatures&&sameTile is not null
-                ?(ground.Count>0?collision.remask_ground(ground,sameTile.Collision,features):sameTile.Collision)
-                :collision.prepare_irregular(ground,ground.Count>0,structures,features,true);
+                ?(ground.Count>0?collision.remask_ground(ground,sameTile.Collision,features,captureGroundFaces):sameTile.Collision)
+                :collision.PrepareIrregular(ground,ground.Count>0,structures,features,true,captureGroundFaces);
             long bytes=sidecars.Bytes+TerrainPayloadMemory.Estimate(structures)+TerrainPayloadMemory.Estimate(features)+TerrainPayloadMemory.Estimate(flow)+detail.Count*16L+TerrainPayloadMemory.Estimate(ground)+TerrainPayloadMemory.Estimate(collisionData);return data with{Structures=structures,Features=features,StructureFlow=flow,AuthoritativeGround=ground,Collision=collisionData,AdditionalBytes=bytes,WaterEnabled=builder.RingWaterEnabled,BeachesEnabled=builder.RingBeachesEnabled,WaterLevel=builder.water_level,RefinementRegions=detail.ToArray(),Sidecars=sidecars,HasStructureCollision=collisionData.ContainsKey("structure_index")||collisionData["cavity_faces"].AsVector3Array().Length>0};
         }
         finally{builder.RingOwns=null;}

@@ -86,6 +86,13 @@ public partial class MigrationChecks : Node
                 GD.Print($"Cave resource lifetime checks passed: {_checks}");
                 await Finish();return;
             }
+            if(Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-exploration-only")>=0)
+            {
+                _mode="cave-exploration";var evidence=CaveExplorationChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Cave long exploration checks passed: {_checks}");
+                await Finish();return;
+            }
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "cave-fast-path-only") >= 0)
             {
                 CaveFastPathChecks.Run(Require);
@@ -188,6 +195,8 @@ public partial class MigrationChecks : Node
             }
             if(Array.IndexOf(OS.GetCmdlineUserArgs(),"airborne-entrance")>=0)
             {
+                _mode="airborne-entrance";
+                CaveEntranceInterestChecks.Run(Require);
                 using var stream=new CaveStreamer{configuration=GD.Load<Resource>("res://config/caves/cave_settings.tres")};
                 var mouth=new Vector3(380,9,935);
                 var entrance=new GDictionary{["point"]=mouth};
@@ -201,10 +210,10 @@ public partial class MigrationChecks : Node
             }
             // Previous diagnostic names remain accepted, but all use the
             // current generated graph rather than retired beach/vault IDs.
-            if(Array.Exists(OS.GetCmdlineUserArgs(),arg=>arg is "live-procedural-cave" or "live-beach-mouth" or
+            if(Array.Exists(OS.GetCmdlineUserArgs(),arg=>arg is "live-procedural-cave" or "live-cave-from-deep" or "live-beach-mouth" or
                 "fly-to-beach-mouth" or "live-underground" or "vault-flight"))
             {
-                _mode="live-procedural-cave";
+                _mode=Array.IndexOf(OS.GetCmdlineUserArgs(),"live-cave-from-deep")>=0?"live-cave-from-deep":"live-procedural-cave";
                 var evidence=await CaveLiveOverhaulCheck.Run(this,Require);
                 MigrationEvidence.Write(_mode,_checks,true,evidence);
                 await Finish();return;
@@ -231,7 +240,8 @@ public partial class MigrationChecks : Node
                     map=work.BuildLocalMap(new Vector2I(x,0));
                     if(map["entrances"].AsGodotArray().Count>0)break;
                 }
-                GD.Print("Buried split-and-rejoin passages: "+map["regions"].AsGodotArray()[0].AsGodotDictionary()["fracture_passages"].AsGodotArray().Count);
+                Require(map.ContainsKey("entrances")&&map["entrances"].AsGodotArray().Count>0,
+                    "Fixed interior-flight region schedule contained no admitted entrance for seed "+seed);
                 var entrance=map["entrances"].AsGodotArray()[0].AsGodotDictionary();
                 var path=entrance["access"].AsGodotDictionary()["points"].AsVector3Array();
                 // Follow the entrance through its buried junction into an adjoining passage.
@@ -250,6 +260,7 @@ public partial class MigrationChecks : Node
                 var columns=entrance["columns"].AsGodotDictionary();
                 if (Array.IndexOf(OS.GetCmdlineUserArgs(), "exit-from-below") >= 0)
                 {
+                    _mode="cave-exit-"+seed;
                     // Start in the surveyed tunnel without visiting this surface or opening the cut first.
                     var underground = Array.FindIndex(path, p =>
                         path[0].DistanceTo(p) >= 30 && terrain.get_height_at(p) - p.Y >= 10);
@@ -270,12 +281,15 @@ public partial class MigrationChecks : Node
                     }
                     Require(Time.GetTicksMsec()-entered<15000,
                         "Exit took too long to open from below, including the publication frame");
-                    GD.Print($"Seed {seed}: Exit {path[0]} opened from below in {Time.GetTicksMsec()-entered} ms at {flightCamera.GlobalPosition}");
+                    ulong openingMilliseconds=Time.GetTicksMsec()-entered;
+                    GD.Print($"Seed {seed}: Exit {path[0]} opened from below in {openingMilliseconds} ms at {flightCamera.GlobalPosition}");
                     await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
                     var space = flightCamera.GetWorld3D().DirectSpaceState;
                     var interior = path[underground] + Vector3.Up * 2;
                     using var floorProbe = PhysicsRayQueryParameters3D.Create(interior, interior + Vector3.Down * 12);
-                    Require(space.IntersectRay(floorProbe).Count > 0, "Published exit has no tunnel floor");
+                    var floorHit=space.IntersectRay(floorProbe);
+                    Require(floorHit.Count > 0&&floorHit["collider"].AsGodotObject() is StaticBody3D body&&body.Name=="CaveCollision",
+                        "Published exit has no actual cave collision floor");
                     Vector3 outside = path[0] + Vector3.Up * 4;
                     for (int i = underground; i >= 0; i--)
                     {
@@ -302,6 +316,11 @@ public partial class MigrationChecks : Node
                         GetViewport().GetTexture().GetImage().SavePng(
                             System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"cave-exit-{seed}.png"));
                     }
+                    MigrationEvidence.Write(_mode,_checks,true,new GDictionary{
+                        ["seed"]=seed,["mouth"]=path[0],["cold_underground_start"]=interior,
+                        ["opened_from_below_ms"]=(long)openingMilliseconds,["ascent_frames"]=(underground+1)*6,
+                        ["collision_owner"]="CaveCollision",["entrance_dropouts"]=0,
+                        ["scope"]="Cold underground entrance publication, actual cave floor ray and camera ascent. Headless execution does not establish visual appearance, manual fly-through or rendered frame pacing."});
                     world.QueueFree();
                     await Finish();return;
                 }
@@ -324,7 +343,9 @@ public partial class MigrationChecks : Node
                 GD.Print($"Seed {seed}, entrance {path[0]} open {open-start} ms, terrain-to-opening {(ground==0?0:open-ground)} ms");
                 GD.Print($"Remaining approach distance {flightCamera.GlobalPosition.Z-path[0].Z:0} m");
                 Require(ground==0 || open-ground<=3000,"Entrance appeared late relative to visible ground");
-                int samples=0;
+                _mode="cave-flight-"+seed;
+                int samples=0,flightFrames=0;
+                var flightEvidence=new Godot.Collections.Array();
                 for(int i=1;i<path.Length;i++){
                     var from=path[i-1]+Vector3.Up*2;
                     var to=path[i]+Vector3.Up*2;
@@ -332,22 +353,42 @@ public partial class MigrationChecks : Node
                     for(int j=1;j<=3;j++){
                         flightCamera.GlobalPosition=from.Lerp(to,j/3f);
                         await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                        flightFrames++;
+                        Require(terrain.last_error.Length==0&&caves.last_error.Length==0,
+                            "Interior flight streaming failed: "+terrain.last_error+" "+caves.last_error);
                     }
                     if(i<3 || (i!=path.Length/2 && i!=path.Length-1 && i!=path.Length/3))continue;
                     ulong deadline=Time.GetTicksMsec()+45000;
                     var space=flightCamera.GetWorld3D().DirectSpaceState;
                     // A junction can open onto a vault with a floor well below route height.
                     using var floorProbe=PhysicsRayQueryParameters3D.Create(to,to+Vector3.Down*32);
-                    while(space.IntersectRay(floorProbe).Count==0){
+                    bool CaveFloorReady()
+                    {
+                        var hit=space.IntersectRay(floorProbe);
+                        return hit.Count>0&&hit["collider"].AsGodotObject() is StaticBody3D body&&body.Name=="CaveCollision";
+                    }
+                    while(!CaveFloorReady()){
                         Require(Time.GetTicksMsec()<deadline,"Missing floor at "+to);
                         await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);
                     }
-                    await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
-                    var file=System.IO.Path.Combine(System.IO.Path.GetTempPath(),$"cave-flight-{seed}-{samples}.png");
-                    GetViewport().GetTexture().GetImage().SavePng(file);
+                    var sampleEvidence=new GDictionary{["position"]=to,["collision_owner"]="CaveCollision"};
+                    if(DisplayServer.GetName()!="headless")
+                    {
+                        await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                        var file=System.IO.Path.Combine(System.IO.Path.GetTempPath(),$"cave-flight-{seed}-{samples}.png");
+                        using var image=GetViewport().GetTexture().GetImage();
+                        Require(image.SavePng(file)==Error.Ok,"Could not save actual interior flight screenshot");
+                        sampleEvidence["capture"]=file;
+                    }
+                    flightEvidence.Add(sampleEvidence);
                     GD.Print($"Flight sample {samples++}: {to}");
                 }
                 Require(samples>=2,"Flight did not traverse passage");
+                MigrationEvidence.Write(_mode,_checks,true,new GDictionary{
+                    ["seed"]=seed,["mouth"]=path[0],["route_stations"]=path.Length,["flight_frames"]=flightFrames,
+                    ["samples"]=flightEvidence,["graphical"]=DisplayServer.GetName()!="headless",
+                    ["scope"]="Automated camera flight through a generated entrance and adjoining route with actual cave floor collision samples. Headless execution does not establish visual appearance, manual fly-through or rendered frame pacing."});
+                world.QueueFree();
                 await Finish();return;
             }
             if(Array.IndexOf(OS.GetCmdlineUserArgs(),"world-cave-mouths")>=0)
@@ -618,8 +659,9 @@ public partial class MigrationChecks : Node
         }
         catch (Exception error)
         {
-            MigrationEvidence.Write(_mode, _checks, false, error: error.ToString());
             GD.PushError(error.ToString());
+            try{MigrationEvidence.Write(_mode, _checks, false, error: error.ToString());}
+            catch(Exception evidenceError){GD.PushError("Could not record failed check: "+evidenceError);}
             GetTree().Quit(1);
         }
     }

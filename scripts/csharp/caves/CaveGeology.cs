@@ -58,11 +58,11 @@ internal static class CaveGeology
         double Hardness, double Density, double Mineral, double Anisotropy,
         double Weakness, double Collapse, double Expansion, double Connectivity,
         double HydraulicHead, double SurfaceDeformation, Vector3 FractureNormal,
-        double BedPhase, Vector3 BedNormal)
+        double BedPhase, Vector3 BedNormal, double Cementation)
     {
         internal double Dissolution => Solubility * (.22 + .78 * Discharge) * (1 - .42 * Hardness);
-        internal double Permeability => Math.Clamp(.08 + .44 * Fracture + .23 * Weakness +
-            .25 * Solubility - .13 * Density, .025, 1);
+        internal double Permeability => Math.Clamp((.08 + .44 * Fracture + .23 * Weakness +
+            .25 * Solubility - .13 * Density) * (1 - .72 * Cementation * (1 - .85 * Fracture)), .025, 1);
         internal double Resistance => Hardness * (.38 + .62 * Density) * (1 - .62 * Solubility);
     }
 
@@ -104,13 +104,31 @@ internal static class CaveGeology
         double bedding = 1 - Math.Abs(2 * bed - 1);
         hardness = Math.Clamp(hardness + (bed - .5) * .24, 0, 1);
         soluble = Math.Clamp(soluble + (.5 - bed) * .28, 0, 1);
+        // Mineral cement creates real resistant strata inside otherwise
+        // soluble formations. A small additive hardness perturbation left
+        // large source cavities chemically homogeneous and unable to retain
+        // internal beds. This mixture changes the rock, not surface noise.
+        double cementPhase = Math.Clamp((bed - .54) / .25, 0, 1);
+        double cement = Fade(cementPhase) * (.55 + .45 * mineral);
+        hardness = Lerp(hardness, .96, cement);
+        density = Lerp(density, .94, cement * .8);
+        soluble *= 1 - .88 * cement;
         var hydraulic = SampleGradient(new Vector3(warped.X, warped.Y * 1.6f, warped.Z), seed + 83, 255);
         double discharge = Math.Clamp(.15 + .6 * hydraulic.Value + .25 * fracture, 0, 1);
         var flow = -hydraulic.Gradient;
         flow.Y = flow.Y * 1.6f - .00024f;
-        // Historical flow lies in the permeable fracture plane. Steep faults
-        // can be vertical; walking-grade limits never constrain the geology.
-        var grain = flow - normal * flow.Dot(normal);
+        // Apply a permeability tensor to historical hydraulic forcing.
+        // Soluble beds carry lateral flow; fractures retain their independent
+        // orientation and can breach cemented beds to connect steep levels.
+        // No walking-grade or horizontal-route rule constrains this field.
+        double matrixConductivity = .035 + .11 * soluble * (1 - .7 * density);
+        double fractureConductivity = .08 + 1.9 * fracture * fracture * (1 - .45 * hardness);
+        double bedConductivity = (.12 + 2.8 * bedding * bedding * soluble) *
+            (1 - .55 * density) * (1 - .8 * cement);
+        var fractureFlow = flow - normal * flow.Dot(normal);
+        var bedFlow = flow - bedNormal * flow.Dot(bedNormal);
+        var grain = flow * (float)matrixConductivity + fractureFlow * (float)fractureConductivity +
+            bedFlow * (float)bedConductivity;
         if (grain.LengthSquared() < 1e-12f) grain = normal.Cross(Vector3.Up);
         if (grain.LengthSquared() < 1e-12f) grain = Vector3.Right;
         grain = grain.Normalized();
@@ -122,7 +140,7 @@ internal static class CaveGeology
         return new Rock(soluble, discharge, fracture, bedding, grain, hardness, density, mineral,
             anisotropy, weakness, collapse, expansion, connectivity,
             hydraulic.Value + position.Y * .00014,
-            surfaceDeformation, normal, bed, bedNormal);
+            surfaceDeformation, normal, bed, bedNormal, cement);
     }
 
     private static double Fade(double t) => t * t * (3 - 2 * t);

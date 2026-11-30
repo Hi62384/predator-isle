@@ -14,6 +14,8 @@ internal static class CavePersistentDataChecks
     {
         int baked=0,fallback=0,triangles=0;
         var rows=new A();
+        var full=work.discover(map["cell"].AsVector2I());
+        require(!full.ContainsKey("error"),"Full discovery failed while checking persistent entrance promotion");
         foreach(var raw in map["entrances"].AsGodotArray())
         {
             var mouth=raw.AsGodotDictionary();var point=mouth["point"].AsVector3();
@@ -35,6 +37,11 @@ internal static class CavePersistentDataChecks
             var cells=fresh["cells"].AsGodotArray();
             require(GD.VarToBytes(cached.GetMeta("cells")).AsSpan().SequenceEqual(GD.VarToBytes(cells)),
                 "Baked entrance mesh, material payload, frontier or collision differs from fresh generation: "+path);
+            var promoted=work.BuildEntranceSurface(full,columns);
+            require(promoted.TryGetValue("valid",out var promotedValid)&&promotedValid.AsBool(),
+                "Baked entrance became unsupported when full neighbouring geology was discovered: "+path);
+            require(GD.VarToBytes(cells).AsSpan().SequenceEqual(GD.VarToBytes(promoted["cells"])),
+                "Startup entrance geometry, collision or materials changed after neighbouring regions were discovered: "+path);
             int localTriangles=0;
             foreach(var item in cells)
             {
@@ -51,7 +58,8 @@ internal static class CavePersistentDataChecks
             }
             require(localTriangles>0,"Baked entrance has no matching collision: "+path);
             triangles+=localTriangles;baked++;
-            rows.Add(new D{["mouth"]=point,["mode"]="baked",["path"]=path,["cells"]=cells.Count,["triangles"]=localTriangles});
+            rows.Add(new D{["mouth"]=point,["mode"]="baked",["path"]=path,["cells"]=cells.Count,["triangles"]=localTriangles,
+                ["full_discovery_payload_identical"]=true});
         }
         return new D{["baked_entrances"]=baked,["streamed_fallbacks"]=fallback,["collision_triangles"]=triangles,["entrances"]=rows};
     }

@@ -10,6 +10,7 @@ internal static class CaveGeologicalSurface
 {
     internal const float AxisBound = 17f;
     internal const float DistanceBound = 29.5f;
+    internal const float MaximumBasalThickness = 18f;
     internal static uint FoldSeed(long seed) => (uint)((ulong)seed ^ ((ulong)seed >> 24) ^ ((ulong)seed >> 48)) & 0xffffffu;
 
     private static float Hash(int x, int y, int z, uint seed)
@@ -38,5 +39,30 @@ internal static class CaveGeologicalSurface
             Noise(broad, seed ^ 9721u) * 13 + middle * 3f + fine * .6f,
             Noise(broad, seed ^ 31337u) * 13 + middle * 2.7f - fine * .65f,
             Noise(broad, seed ^ 58153u) * 13 - middle * 3f + fine * .6f);
+    }
+
+    /// <summary>Impermeable residual bed above the world's absolute limit.
+    /// Formation-scale resistance competes with local historical dissolution;
+    /// fully eroded windows meet the limit, while surviving material forms an
+    /// uneven floor. This only retains rock; it cannot expand a cave's bounds.
+    /// Identical world coordinates are used by every region and GPU chunk.</summary>
+    internal static float BasalThickness(Vector3 point,float lowerBed,uint seed)
+    {
+        var bed=new Vector3(point.X,lowerBed,point.Z);
+        float resistance=.55f+.45f*Noise(bed/180f,seed^62011u);
+        float dissolution=.35f+.35f*Noise(bed/45f,seed^29879u);
+        float remaining=Math.Max(0,resistance-dissolution);
+        // C1 positive part avoids a crease where dissolution reaches the
+        // impermeable base. The maximum difference is one, hence <=18m.
+        const float transition=.12f;
+        float retained=remaining<transition?remaining*remaining/(2*transition):remaining-transition*.5f;
+        return MaximumBasalThickness*retained;
+    }
+
+    internal static double BasalDistance(Vector3 point,double lowerBed,uint seed)
+    {
+        if(lowerBed>=0||point.Y>=lowerBed+MaximumBasalThickness)return double.NegativeInfinity;
+        if(point.Y<=lowerBed-CaveField.Far)return lowerBed-point.Y;
+        return lowerBed+BasalThickness(point,(float)lowerBed,seed)-point.Y;
     }
 }

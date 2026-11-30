@@ -136,7 +136,8 @@ internal static class CaveFieldCompiler
                 if(volume.ContainsKey("section_bed"))
                 {
                     if(!volume.ContainsKey("section_fault") || !volume.ContainsKey("section_limits"))return Failed();
-                    var section=new CaveErosionPlan.CrossSection(volume["section_bed"].AsVector3(),volume["section_fault"].AsVector3(),volume["section_limits"].AsVector4());
+                    var section=new CaveErosionPlan.CrossSection(volume["section_bed"].AsVector3(),volume["section_fault"].AsVector3(),volume["section_limits"].AsVector4(),
+                        volume.TryGetValue("section_aperture",out var aperture)?aperture.AsVector2():default);
                     if(!f.SetGeologicalSection(f.Begins.Count-1,section))return Failed();
                 }
                 if(f.BiomeFields.Count>0)f.bind_feature_biomes(f.Begins.Count-1,parent,parent,0,0,0);

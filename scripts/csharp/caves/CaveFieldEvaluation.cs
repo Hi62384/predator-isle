@@ -31,9 +31,7 @@ internal static class CaveFieldEvaluation
     {
         var scale=new Vector3(radius.X,radius.Y,radius.X);
         var q=(point-a)/scale;var axis=(b-a)/scale;
-        float t=Math.Clamp(q.Dot(axis)/Math.Max(axis.LengthSquared(),.000001f),0,1);
-        var residual=q-axis*t;float minimum=Math.Min(radius.X,radius.Y);
-        return section.Apply(residual,(residual.Length()-1.0)*minimum,minimum);
+        return section.Distance(q,axis,Math.Min(radius.X,radius.Y));
     }
 
     internal static bool? CertifySign(CaveField f,Vector3 point,double ground,double? top=null)
@@ -165,6 +163,8 @@ internal static class CaveFieldEvaluation
         rockLow-=NaturalFilletBound;
         low=Math.Max(low,-rockHigh);
         high=Math.Max(high,-rockLow)+(double.IsFinite(rockHigh)?NaturalFilletBound:0);
+        double basal=CaveGeologicalSurface.BasalDistance(point,f.maximum_depth,f.GeologicalSeed);
+        low=Math.Max(low,basal);high=Math.Max(high,basal);
         double boundary=Math.Max(f.minimum_roof-(ground-point.Y),CaveDepthLimit.Violation(ground,point.Y,f.maximum_depth));
         low=Math.Max(low,boundary);high=Math.Max(high,boundary);
         if(low>.0001)return false;
@@ -376,6 +376,12 @@ internal static class CaveFieldEvaluation
         remnant=FilletMinimum(remnant,secondRemnant);
         if(-remnant>geological)geologicalOwner=remnantOwner;
         geological=FilletMaximum(geological,-remnant);
+        if(double.IsFinite(geological))
+        {
+            double basal=CaveGeologicalSurface.BasalDistance(point,f.maximum_depth,f.GeologicalSeed);
+            if(basal>geological)geologicalOwner=-7;
+            geological=Math.Max(geological,basal);
+        }
         if(geological<closed)closedOwner=geologicalOwner;
         closed=Math.Min(closed,geological);
         if(Math.Min(closed,opening)>=Far)return Far;

@@ -68,6 +68,7 @@ internal sealed class CaveMeshRelaxation
     {
         var corners = CollectionsMarshal.AsSpan(_corners);
         var faces = CollectionsMarshal.AsSpan(_faces);
+        bool protectedFloors=field is CaveField native&&native.Kinds.Contains(6);
         for (int i = 0; i < faces.Length; i++)
         {
             if (_discardedFaces.Contains(i)) continue;
@@ -89,7 +90,12 @@ internal sealed class CaveMeshRelaxation
             var normal = corner.Normal.Normalized();
             bool terrain = portal && normal.Y > .25f &&
                 Math.Abs(field.SurfaceHeight(new Vector2(corner.Point.X, corner.Point.Z)) - corner.Point.Y) < 1.25;
-            if (corner.Fixed || terrain || preciseShore) continue;
+            // The narrow admitted support tops already satisfy the walking
+            // grade. Relaxing them with neighbouring wall/underside faces can
+            // create a steep collision facet even when average route samples
+            // remain flat. Preserve only these existing tops; natural floors,
+            // walls and ceilings retain ordinary geometric relaxation.
+            if (corner.Fixed || terrain || preciseShore || protectedFloors&&OnProtectedFloor(field,corner.Point)) continue;
             float offset = (corner.Offset / corner.Area).Dot(normal);
             corner.Adjusted += normal * Mathf.Clamp(offset * .92f, -.40f, .40f);
         }
@@ -160,6 +166,31 @@ internal sealed class CaveMeshRelaxation
             // front hemisphere on tight folds and at floor-wall junctions.
             normals.Add(alignment < .15f ? (normal + faceNormal * (.35f - alignment)).Normalized() : normal);
         }
+    }
+
+    private static bool OnProtectedFloor(ICaveField source,Vector3 point)
+    {
+        if(source is not CaveField field || !field.TryGetBin(field.bin_cell(point),out var features))return false;
+        foreach(int feature in features)
+        {
+            if(field.Kinds[feature]!=6)continue;
+            var a=field.Begins[feature];var b=field.Ends[feature];
+            var q=new Vector2(point.X-a.X,point.Z-a.Z);var direction=field.Directions[feature];
+            double along=q.Dot(direction)/field.SpanSquared[feature];
+            double floor=CaveField.Lerp(a.Y,b.Y,along);
+            if(field.continuous_route_floors)
+            {
+                if(along<0&&double.IsFinite(field.EndpointGrades[feature*2]))
+                    floor=a.Y+along*field.SpanLength[feature]*field.EndpointGrades[feature*2];
+                else if(along>1&&double.IsFinite(field.EndpointGrades[feature*2+1]))
+                    floor=b.Y+(along-1)*field.SpanLength[feature]*field.EndpointGrades[feature*2+1];
+            }
+            if(Math.Abs(point.Y-floor)>.012)continue;
+            double radiusSquared=(q-direction*(float)Math.Clamp(along,0,1)).LengthSquared();
+            double width=field.Dimensions[feature].X;
+            if(radiusSquared<=width*width+.002)return true;
+        }
+        return false;
     }
 
     private static void Accumulate(ref Corner corner, Vector3 center, Vector3 cross, float area)

@@ -16,6 +16,8 @@ internal static class CaveErosionPlanChecks
 
     internal static void Run(Action<bool, string> require)
     {
+        int taperProbes = CheckTaper(require);
+        var materialMeasurements = CheckMaterials(require);
         var bounds = new Aabb(new Vector3(0, -1000, 0), new Vector3(1536, 1090, 1536));
         bool Admit(Vector3 a, Vector3 b, float radius, float height) =>
             a.Min(b).Y - height >= -994 && a.Max(b).Y + height <= 88;
@@ -44,6 +46,8 @@ internal static class CaveErosionPlanChecks
                 require(volume.Shape.Enabled && volume.Shape.BedNormal.IsFinite() && volume.Shape.FaultNormal.IsFinite() &&
                     volume.Shape.BedNormal.Y >= 0 && volume.Shape.Limits.IsFinite() && Math.Abs(volume.Shape.BedNormal.LengthSquared() - 1) < .00001 &&
                     Math.Abs(volume.Shape.FaultNormal.LengthSquared() - 1) < .00001, "Invalid material-face profile");
+                require(volume.Shape.Aperture.IsFinite() && volume.Shape.Aperture.X >= .35f && volume.Shape.Aperture.Y >= .35f &&
+                    Math.Max(volume.Shape.Aperture.X, volume.Shape.Aperture.Y) == 1, "Invalid hydraulic aperture variation");
                 require(volume.Distance(volume.A) < -.25 && volume.Distance(volume.Center) < -.25 &&
                     volume.Distance(volume.B) < -.25, "Material-face constraints block their hydraulic inlet or axis");
                 var envelope = volume with { Shape = default };
@@ -113,8 +117,95 @@ internal static class CaveErosionPlanChecks
                      new Aabb(Vector3.Zero, new Vector3(10000000, 100, 100)) })
             require(CaveErosionPlan.Build(invalid, seeds[0], 256, Admit).Volumes.Count == 0,
                 "Invalid/unbounded formation envelope was accepted");
-        Measurements = new D { ["schema"] = "geological-plan-contracts-v2", ["cases"] = cases,
+        Measurements = new D { ["schema"] = "geological-plan-contracts-v3", ["cases"] = cases,
             ["open_overlap_witnesses"] = witnesses, ["supported_floor_samples"] = floors,
-            ["order_independent_scalar_samples"] = scalarProbes };
+            ["order_independent_scalar_samples"] = scalarProbes, ["analytical_taper_reference_samples"] = taperProbes,
+            ["material_contrast"] = materialMeasurements };
+    }
+
+    private static D CheckMaterials(Action<bool, string> require)
+    {
+        int soft = 0, cemented = 0, gentle = 0, steep = 0, count = 0;
+        double softHardness = 0, hardHardness = 0, softSolubility = 0, hardSolubility = 0;
+        foreach (long seed in new long[] { 73921, 178650, 283379, 388108 })
+        for (int index = 0; index < 512; index++)
+        {
+            var point = new Vector3((float)(CaveGeology.Hash(index, 1, 2, seed) - .5) * 12288,
+                (float)CaveGeology.Hash(index, 3, 5, seed) * 1090 - 1000,
+                (float)(CaveGeology.Hash(index, 7, 11, seed) - .5) * 12288);
+            var rock = CaveGeology.At(point, seed);
+            require(rock.Grain.IsFinite() && Math.Abs(rock.Grain.LengthSquared() - 1) < .00001 &&
+                rock.BedNormal.Y >= 0 && rock.Hardness is >= 0 and <= 1 && rock.Density is >= 0 and <= 1 &&
+                rock.Solubility is >= 0 and <= 1 && rock.Cementation is >= 0 and <= 1 &&
+                rock.Permeability is >= .025 and <= 1, "Invalid material mixture or permeability tensor");
+            var nearby = CaveGeology.At(point + new Vector3(.1f, -.1f, .1f), seed);
+            require(Math.Abs(rock.Hardness - nearby.Hardness) < .06 && Math.Abs(rock.Solubility - nearby.Solubility) < .06,
+                "Folded material composition changes discontinuously in world coordinates");
+            if (rock.Cementation < .03) { soft++; softHardness += rock.Hardness; softSolubility += rock.Solubility; }
+            if (rock.Cementation > .3) { cemented++; hardHardness += rock.Hardness; hardSolubility += rock.Solubility; }
+            if (Math.Abs(rock.Grain.Y) < .3) gentle++;
+            if (Math.Abs(rock.Grain.Y) > .65) steep++;
+            count++;
+        }
+        require(soft > 100 && cemented > 100 && hardHardness / cemented > softHardness / soft + .12 &&
+            hardSolubility / cemented < softSolubility / soft - .12,
+            "Folded beds do not preserve a meaningful resistant/soluble material contrast");
+        require(gentle > count / 20 && steep > count / 20,
+            "Historical permeability forcing lost either bed-parallel or steep-fault transport");
+        return new D { ["samples"] = count, ["soluble_host_samples"] = soft, ["cemented_bed_samples"] = cemented,
+            ["mean_host_hardness"] = softHardness / soft, ["mean_bed_hardness"] = hardHardness / cemented,
+            ["mean_host_solubility"] = softSolubility / soft, ["mean_bed_solubility"] = hardSolubility / cemented,
+            ["gentle_transport_samples"] = gentle, ["steep_transport_samples"] = steep };
+    }
+
+    private static int CheckTaper(Action<bool, string> require)
+    {
+        int probes = 0;
+        var apertures = new[] { new Vector2(1, .35f), new Vector2(.35f, 1),
+            new Vector2(.7f, 1), new Vector2(1, .7f), Vector2.One, Vector2.Zero };
+        var axes = new[] { Vector3.Zero, new Vector3(.1f, .2f, .1f), new Vector3(.5f, 0, 0),
+            new Vector3(2, 1, 3), new Vector3(12, -3, 5) };
+        foreach (var aperture in apertures)
+        foreach (var axis in axes)
+        {
+            var shape = new CaveErosionPlan.CrossSection(default, default, default, aperture);
+            var material = shape with { BedNormal = Vector3.Up, FaultNormal = Vector3.Right,
+                Limits = new Vector4(.4f, .55f, .6f, .7f) };
+            var reverse = material with { Aperture = new Vector2(aperture.Y, aperture.X) };
+            double start = aperture.X > 0 ? aperture.X : 1, end = aperture.Y > 0 ? aperture.Y : 1;
+            for (int probe = 0; probe < 48; probe++)
+            {
+                var point = axis * (float)CaveGeology.Hash(probe, 0, 0, 1193) + new Vector3(
+                    (float)(CaveGeology.Hash(probe, 1, 0, 1193) - .5),
+                    (float)(CaveGeology.Hash(probe, 2, 0, 1193) - .5),
+                    (float)(CaveGeology.Hash(probe, 3, 0, 1193) - .5)) * 4;
+                double At(double t)
+                {
+                    double x = point.X - axis.X * t, y = point.Y - axis.Y * t, z = point.Z - axis.Z * t;
+                    return Math.Sqrt(x * x + y * y + z * z) - (start + (end - start) * t);
+                }
+                // Independent convex one-dimensional search, including the
+                // endpoint-containing case and zero-length hydraulic fronts.
+                double low = 0, high = 1;
+                for (int iteration = 0; iteration < 64; iteration++)
+                {
+                    double a = low + (high - low) / 3, b = high - (high - low) / 3;
+                    if (At(a) < At(b)) high = b; else low = a;
+                }
+                double reference = Math.Min(Math.Min(At(0), At(1)), At((low + high) * .5)) * 12;
+                double actual = shape.Distance(point, axis, 12);
+                require(Math.Abs(actual - reference) < .0002,
+                    "Hydraulic taper differs from independent continuous-envelope minimization");
+                double clipped = material.Distance(point, axis, 12);
+                require(clipped + .000001 >= actual, "Material retention expanded the hydraulic envelope");
+                require(Math.Abs(clipped - reverse.Distance(point - axis, -axis, 12)) < .0002,
+                    "Hydraulic taper changes when endpoint order is reversed");
+                var delta = new Vector3(.017f, .013f, -.011f);
+                require(Math.Abs(material.Distance(point + delta, axis, 12) - clipped) <= delta.Length() * 12 + .0002,
+                    "Hydraulic taper/material profile violates its conservative distance bound");
+                probes++;
+            }
+        }
+        return probes;
     }
 }

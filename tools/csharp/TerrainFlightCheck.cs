@@ -71,6 +71,12 @@ public partial class TerrainFlightCheck : Node
     public override async void _Ready()
     {
         SetProcess(false);
+        if(OS.GetCmdlineUserArgs().Contains("five-layers"))
+        {
+            GD.PushError($"Five-layer startup is unsupported: the live planner has {TerrainRingResidency.LevelCount} residency levels (32,160,800,4000 metres). Use four-layers to test the existing scheduler; fifth-layer acceptance remains unmet.");
+            GetTree().Quit(1);
+            return;
+        }
         if (Array.IndexOf(OS.GetCmdlineUserArgs(), "from-world-startup") >= 0)
         {
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
@@ -178,7 +184,7 @@ public partial class TerrainFlightCheck : Node
         }
         else if(hudStep==2 && speedReadout.Text.Contains("35"))hudStep=3;
         ulong now = Time.GetTicksMsec();
-        if (OS.GetCmdlineUserArgs().Contains("four-layers") || OS.GetCmdlineUserArgs().Contains("five-layers"))
+        if (OS.GetCmdlineUserArgs().Contains("four-layers"))
         {
             foreach (var item in terrain._active_chunks.Keys)
             {
@@ -256,7 +262,8 @@ public partial class TerrainFlightCheck : Node
                         stationaryStart=0;
                         return;
                     }
-                    GetTree().Quit(0);
+                    bool observed=GetChildren().OfType<PredatorIsle.Checks.TerrainFlightObserver>().All(observer=>observer.AcceptancePassed);
+                    GetTree().Quit(observed&&terrain.last_error.Length==0&&(terrain._cave_streamer?.last_error??"").Length==0?0:1);
                     SetProcess(false);
                     return;
                 }
@@ -406,13 +413,16 @@ public partial class TerrainFlightCheck : Node
         if(auditGround)GD.Print($"Coverage audit: {groundChecks} terrain samples, {holes} uncovered, {caveChecks} entrance frames, {caveGaps} unstitched");
         if (cavePass) GD.Print($"Beach entrance disappeared in {beachEntranceDropouts} frames after first publication");
         SetProcess(false);
+        bool observersPassed=GetChildren().OfType<PredatorIsle.Checks.TerrainFlightObserver>().All(observer=>observer.AcceptancePassed);
+        bool coveragePassed=!auditGround || groundChecks>0&&holes==0&&
+            (!cavePass || caveChecks>0&&caveGaps==0&&beachEntranceDropouts==0);
         if(framePacing)
         {
             bool followed= !longFlight || triggered[2] && movingRings.Any(p=>p.Z==1) && movingRings.Any(p=>p.Z==2);
-            GetTree().Quit(followed&&stationaryFrames.Count>0&&movingFrames.Count>0&&(walk ? triggered[0] && near>=ticks*.95 : movingRings.Count>0 && near>0)&&(!auditGround||groundChecks>0&&holes==0)&&terrain.last_error.Length==0?0:1);
+            GetTree().Quit(observersPassed&&followed&&stationaryFrames.Count>0&&movingFrames.Count>0&&(walk ? triggered[0] && near>=ticks*.95 : movingRings.Count>0 && near>0)&&coveragePassed&&terrain.last_error.Length==0?0:1);
             return;
         }
-        GetTree().Quit((!auditGround || groundChecks>0 && holes==0 && (!cavePass || caveChecks>0 && caveGaps==0 && beachEntranceDropouts==0)) && (!triggered[1] || firstSecond>=0 && movingRings.Count(p=>p.Z==1)>=6) && (!triggered[2] || firstThird>=0 && movingRings.Count(p=>p.Z==2)>=3) && seen.Count>=Math.Ceiling(18*16/terrain.chunk_size) && longest<2 && near>=ticks*.8 && terrain.last_error.Length==0 && hudStep==3 && !speedReadout.Visible ? 0 : 1);
+        GetTree().Quit(observersPassed&&coveragePassed && (!triggered[1] || firstSecond>=0 && movingRings.Count(p=>p.Z==1)>=6) && (!triggered[2] || firstThird>=0 && movingRings.Count(p=>p.Z==2)>=3) && seen.Count>=Math.Ceiling(18*16/terrain.chunk_size) && longest<2 && near>=ticks*.8 && terrain.last_error.Length==0 && hudStep==3 && !speedReadout.Visible ? 0 : 1);
     }
 }
 

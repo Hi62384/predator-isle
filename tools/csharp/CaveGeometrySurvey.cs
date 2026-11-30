@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using PredatorIsle.Caves;
 using PredatorIsle.Terrain;
 using A = Godot.Collections.Array;
@@ -79,6 +80,13 @@ public partial class CaveGeometrySurvey : Node
                 ["working_set_bytes"] = Process.GetCurrentProcess().WorkingSet64, ["managed_heap_bytes"] = GC.GetTotalMemory(false) },
             ["acceptance_scope"] = "Geometry measurement and bounded numerical/mesh checks only. This report does not verify aesthetics, live physics traversal, GPU execution, multiplayer, 60 FPS, entrance flight, or long exploration. No such checks are inferred from a successful exit."
         };
+        try
+        {
+            using(var assembly=File.OpenRead(typeof(CaveGeometrySurvey).Assembly.Location))
+                report["assembly_sha256"]=Convert.ToHexString(SHA256.HashData(assembly)).ToLowerInvariant();
+            report["source_sha256"]=SourceGuards();
+        }
+        catch(Exception error){failures.Add("Source provenance: "+error.Message);}
         if (baseline.Length > 0)
         {
             try { report["baseline_comparison"] = Compare(report, Read(baseline)); }
@@ -94,6 +102,20 @@ public partial class CaveGeometrySurvey : Node
         }
         catch (Exception error) { GD.PushError("Survey output: " + error); failures.Add(error.Message); }
         GetTree().Quit(failures.Count == 0 ? 0 : 1);
+    }
+
+    private static D SourceGuards()
+    {
+        string root=ProjectSettings.GlobalizePath("res://");var guards=new D();
+        foreach(string folder in new[]{"scripts","tools/csharp","config","scenes","shaders"})
+        foreach(string path in Directory.EnumerateFiles(Path.Combine(root,folder),"*",SearchOption.AllDirectories)
+            .OrderBy(p=>p,StringComparer.Ordinal))
+        {
+            if(!new[]{".gd",".cs",".tres",".tscn",".gdshader",".gdshaderinc"}.Contains(Path.GetExtension(path)))continue;
+            string relative="res://"+Path.GetRelativePath(root,path).Replace('\\','/');
+            guards[relative]=Godot.FileAccess.GetSha256(relative);
+        }
+        return guards;
     }
 
     private void Require(bool condition, string error)
@@ -211,9 +233,11 @@ public partial class CaveGeometrySurvey : Node
         timer.Restart(); bool compiled = work.use_bundle(bundle); entry["compile_ms"] = timer.Elapsed.TotalMilliseconds;
         Require(compiled, $"world:{index}: production field compilation rejected");
         if (!compiled || work.field is not CaveField field) return;
-        // CaveWorkload.mesh() disables surface air for interior extraction.
-        // Use that same mode; otherwise above-ground air contaminates cave
-        // volume and creates unbounded daylight cross-sections near entrances.
+        // Measure the canonical cave CSG shared by the interior and portal
+        // pipelines, with daylight excluded. Keep opening cover at zero here;
+        // the live interior's 6m surface exclusion and the portal's terrain
+        // union/fillet are separately verified by integration/runtime checks.
+        // Enabling global daylight would turn this into an outdoor-air survey.
         if(field is PortalCaveField portal)portal.include_surface_air=false;
         var builder = (TerrainMeshBuilder)work.builder;
         Measure(entry, field, builder._sample_normal_height, seed);
@@ -252,13 +276,22 @@ public partial class CaveGeometrySurvey : Node
         var result = new D { ["scheduled"] = cases.Count, ["valid_measured"] = geometry.Length,
             ["rejected"] = cases.Count - valid.Length };
         foreach (string metric in new[] { "void_volume_estimate_m3", "sampled_vertical_span_m", "broad_void_sample_fraction",
-            "narrow_void_sample_fraction", "repetitive_corridor_trace_fraction", "measurement_ms" })
+            "narrow_void_sample_fraction", "measurement_ms" })
             result[metric] = CaveGeometryMetrics.Distribution(geometry.Select(d => d[metric].AsDouble()));
         foreach (string metric in new[] { "width_m", "height_m", "cross_section_asymmetry", "uninterrupted_horizontal_sightline_m" })
             result[metric + "_region_medians"] = CaveGeometryMetrics.Distribution(geometry.Select(d => d[metric].AsGodotDictionary()["p50"].AsDouble()));
         foreach (string metric in new[] { "generation_ms", "compile_ms", "field_numeric_bytes" })
             result[metric] = CaveGeometryMetrics.Distribution(valid.Select(d => d[metric].AsDouble()));
+        var extractions=geometry.Where(d=>d.ContainsKey("extracted_meshes"))
+            .SelectMany(d=>d["extracted_meshes"].AsGodotDictionary()["production_extractions"].AsGodotArray())
+            .Select(v=>v.AsGodotDictionary()).ToArray();
+        foreach(string metric in new[]{"extraction_ms","triangles","output_numeric_bytes","managed_allocated_bytes"})
+            result["production_mesh_"+metric]=CaveGeometryMetrics.Distribution(extractions.Select(d=>d[metric].AsDouble()));
         result["passage_traces_reaching_48m_by_region"]=CaveGeometryMetrics.Distribution(geometry.Select(d=>d["passage_traces_reaching_48m"].AsDouble()));
+        result["field_trace_attempts"]=geometry.Sum(d=>d["field_trace_attempts"].AsInt32());
+        result["field_traces_reaching_48m"]=geometry.Sum(d=>d["field_traces_reaching_48m"].AsInt32());
+        result["passage_trace_attempts"]=geometry.Sum(d=>d["passage_trace_attempts"].AsInt32());
+        result["passage_traces_reaching_48m"]=geometry.Sum(d=>d["passage_traces_reaching_48m"].AsInt32());
         result["repetitive_passage_trace_fraction"]=CaveGeometryMetrics.Distribution(geometry.Where(d=>d["passage_trace_rate_available"].AsBool())
             .Select(d=>d["repetitive_passage_trace_fraction"].AsDouble()));
         foreach(string scale in new[]{"4m","8m","16m"})foreach(string surface in new[]{"floor","ceiling","wall_width"})

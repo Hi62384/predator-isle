@@ -69,40 +69,55 @@ public partial class CaveSurfaceCut : RefCounted
     }
     public D ground(Vector3[] faces, Vector3 world_origin, D columns)
     {
-        var reject = new D { ["valid"] = false, ["faces"] = faces };
-        if (!world_origin.IsFinite() || faces.Length % 3 != 0) return reject;
+        D Reject()=>new(){["valid"]=false,["faces"]=faces};
+        if (!world_origin.IsFinite() || faces.Length % 3 != 0) return Reject();
         if (columns.Count == 0) return new D { ["valid"] = true, ["faces"] = faces, ["removed_source_triangles"] = 0, ["split_source_triangles"] = 0 };
-        var output = new List<Vector3>(); int removed = 0, split = 0;
+        // Native Dictionary lookups dominated ordinary retained triangles.
+        // Snapshot canonical column keys once; retain the original semantics
+        // for unusual adapter dictionaries rather than coercing foreign keys.
+        var cutColumns=new HashSet<Vector2I>();bool canonicalColumns=true;
+        foreach(var raw in columns.Keys)
+        {
+            if(raw.VariantType!=Variant.Type.Vector2I){canonicalColumns=false;break;}
+            cutColumns.Add(raw.AsVector2I());
+        }
+        bool IsCut(Vector2I key)=>canonicalColumns?cutColumns.Contains(key):columns.ContainsKey(key);
+        // Classify first, then write exact-sized output. Only boundary-split
+        // polygons need to survive the first pass. Large regular parents no
+        // longer grow a List and copy all retained triangles a second time.
+        var classification=new byte[faces.Length/3];
+        Dictionary<int,List<List<Vector3>>>? boundaryPolygons=null;
+        long outputCount=0;int removed = 0, split = 0;
         for (int i = 0; i < faces.Length; i += 3)
         {
             // Most source triangles are wholly inside one 64m cell; do not
             // allocate a polygon list for triangles that are retained/removed.
             var a=faces[i];var b=faces[i+1];var c=faces[i+2];
-            if(!a.IsFinite()||!b.IsFinite()||!c.IsFinite())return reject;
+            if(!a.IsFinite()||!b.IsFinite()||!c.IsFinite())return Reject();
             var center=(a+b+c)/3+world_origin;
             var minimum=a.Min(b).Min(c)+world_origin;
             var maximum=a.Max(b).Max(c)+world_origin;
             const double limit=2147480000.0*64;
             if(Math.Abs((double)minimum.X)>limit||Math.Abs((double)minimum.Z)>limit||
-                Math.Abs((double)maximum.X)>limit||Math.Abs((double)maximum.Z)>limit)return reject;
+                Math.Abs((double)maximum.X)>limit||Math.Abs((double)maximum.Z)>limit)return Reject();
             var key=new Vector2I((int)Math.Floor(center.X/64.0),(int)Math.Floor(center.Z/64.0));
             if(minimum.X>=key.X*64.0&&maximum.X<=(key.X+1)*64.0&&
                 minimum.Z>=key.Y*64.0&&maximum.Z<=(key.Y+1)*64.0)
             {
-                if(columns.ContainsKey(key))removed++;
-                else {output.Add(a);output.Add(b);output.Add(c);}
+                if(IsCut(key))removed++;
+                else {classification[i/3]=1;outputCount+=3;}
                 continue;
             }
             var first=new Vector2I((int)Math.Floor(minimum.X/64.0),(int)Math.Floor(minimum.Z/64.0));
             var last=new Vector2I((int)Math.Floor(maximum.X/64.0),(int)Math.Floor(maximum.Z/64.0));
             long width=(long)last.X-first.X+1,height=(long)last.Y-first.Y+1;
-            if(width>4096||height>4096||width*height>4096)return reject;
+            if(width>4096||height>4096||width*height>4096)return Reject();
             // A boundary-spanning triangle may still miss every cut column.
             // Allocate clipping polygons only after the first actual hit.
             List<List<Vector3>>? polygons=null;
             for(int z=first.Y;z<=last.Y;z++)for(int x=first.X;x<=last.X;x++)
             {
-                if(!columns.ContainsKey(new Vector2I(x,z)))continue;
+                if(!IsCut(new Vector2I(x,z)))continue;
                 polygons??=new List<List<Vector3>>{new List<Vector3>{a,b,c}};
                 var rect=new Rect2(new Vector2(x*64-world_origin.X,z*64-world_origin.Z),Vector2.One*64);
                 var next=new List<List<Vector3>>();
@@ -113,14 +128,39 @@ public partial class CaveSurfaceCut : RefCounted
             {
                 // Match the original non-cell-aligned triangle-fan path, which
                 // drops degenerate triangles even when there is no subtraction.
-                if((b-a).Cross(c-a).LengthSquared()>0){output.Add(a);output.Add(b);output.Add(c);}
+                if((b-a).Cross(c-a).LengthSquared()>0){classification[i/3]=1;outputCount+=3;}
                 continue;
             }
             split++;
+            long firstOutput=outputCount;
             foreach(var polygon in polygons)for(int j=1;j<polygon.Count-1;j++)
                 if((polygon[j]-polygon[0]).Cross(polygon[j+1]-polygon[0]).LengthSquared()>0)
-                {output.Add(polygon[0]);output.Add(polygon[j]);output.Add(polygon[j+1]);}
+                    outputCount+=3;
+            if(outputCount>int.MaxValue)return Reject();
+            if(outputCount!=firstOutput)
+            {
+                classification[i/3]=2;
+                (boundaryPolygons??=new())[i/3]=polygons;
+            }
         }
-        return new D { ["valid"] = true, ["faces"] = output.ToArray(), ["removed_source_triangles"] = removed, ["split_source_triangles"] = split };
+        if(outputCount==faces.Length&&removed==0&&split==0)
+            return new D{["valid"]=true,["faces"]=faces,["removed_source_triangles"]=0,["split_source_triangles"]=0};
+        var output=new Vector3[(int)outputCount];int cursor=0;
+        for(int triangle=0;triangle<classification.Length;)
+        {
+            if(classification[triangle]==0){triangle++;continue;}
+            if(classification[triangle]==1)
+            {
+                int first=triangle++;
+                while(triangle<classification.Length&&classification[triangle]==1)triangle++;
+                int count=(triangle-first)*3;
+                faces.AsSpan(first*3,count).CopyTo(output.AsSpan(cursor,count));cursor+=count;
+                continue;
+            }
+            foreach(var polygon in boundaryPolygons![triangle++])for(int j=1;j<polygon.Count-1;j++)
+                if((polygon[j]-polygon[0]).Cross(polygon[j+1]-polygon[0]).LengthSquared()>0)
+                {output[cursor++]=polygon[0];output[cursor++]=polygon[j];output[cursor++]=polygon[j+1];}
+        }
+        return new D { ["valid"] = true, ["faces"] = output, ["removed_source_triangles"] = removed, ["split_source_triangles"] = split };
     }
 }

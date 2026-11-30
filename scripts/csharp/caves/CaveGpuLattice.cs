@@ -75,13 +75,14 @@ internal static class CaveGpuLattice
                 data.Add(new Vector4(b.X,b.Y,b.Z,f.Styles[i]));
                 if(f.Kinds[i] is 4 or 5 && f.Styles[i]>=8)
                 {
-                    // Volumetric CSG does not use route grades, floor centres
-                    // or 2D tangents. Reuse those ten floats for material planes;
-                    // keep the existing five-vec4 GPU feature stride.
+                    // Natural CSG stores its material planes and hydraulic
+                    // endpoint apertures explicitly. All records use six
+                    // vec4s; no hidden bit packing or style quantization.
                     var section=f.GeologicalSections[i];
                     data.Add(new Vector4(size.X,size.Y,section.BedNormal.X,section.BedNormal.Y));
                     data.Add(new Vector4(section.BedNormal.Z,section.FaultNormal.X,section.FaultNormal.Y,section.FaultNormal.Z));
                     data.Add(section.Limits);
+                    data.Add(new Vector4(section.Aperture.X,section.Aperture.Y,0,0));
                 }
                 else
                 {
@@ -90,6 +91,7 @@ internal static class CaveGpuLattice
                     data.Add(new Vector4(double.IsFinite(firstGrade)?(float)firstGrade:0,
                         double.IsFinite(lastGrade)?(float)lastGrade:0,
                         double.IsFinite(firstGrade)?1:0,double.IsFinite(lastGrade)?1:0));
+                    data.Add(Vector4.Zero);
                 }
             }
         }

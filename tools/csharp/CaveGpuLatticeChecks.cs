@@ -29,30 +29,33 @@ internal static class CaveGpuLatticeChecks
                     "Complementary tetrahedron case table changed");
             }
             var cases=new A();
-            for(int index=0;index<11;index++)
+            for(int index=0;index<12;index++)
             {
                 int style=index>=9?8:index%8;
-                bool largeVolume=index==8;
-                var key=new Vector3I(-2,style==0?-16:-1,1);var origin=(Vector3)key*64;
+                bool largeVolume=index==8,basal=index==11;
+                var key=new Vector3I(-2,style==0||basal?-16:-1,1);var origin=(Vector3)key*64;
                 using var field=new PortalCaveField{include_surface_air=style==7,opening_rock_cover=style==7?0:6};
                 field.height=Callable.From<double,double,double>((x,z)=>style==0?1800:100);
-                if(style==0)field.maximum_depth=-1000;
+                if(style==0||basal)field.maximum_depth=-1000;
                 field.top_height=Callable.From<double,double,double>((x,z)=>origin.Y+57);
                 if(style==7)field.surface_columns[new Vector2I(key.X,key.Z)]=true;
                 var center=origin+new Vector3(largeVolume?-85:32,18,32);
-                require(field.append_feature(center,center,(largeVolume?new Vector2(125,85):new Vector2(23,27)),2,style),
-                    "Cave GPU fixture rejected its chamber");
-                require(field.append_feature(origin+new Vector3(2,12,9),origin+new Vector3(61,20,45),new Vector2(7,15),style==8?0:1,style),
-                    "Cave GPU fixture rejected its route");
+                if(!basal)
+                {
+                    require(field.append_feature(center,center,(largeVolume?new Vector2(125,85):new Vector2(23,27)),2,style),
+                        "Cave GPU fixture rejected its chamber");
+                    require(field.append_feature(origin+new Vector3(2,12,9),origin+new Vector3(61,20,45),new Vector2(7,15),style==8?0:1,style),
+                        "Cave GPU fixture rejected its route");
+                }
                 if(style==0)
                     require(field.append_feature(origin+new Vector3(32,20,32),origin+new Vector3(32,52,32),new Vector2(6,7),4,style),
                         "Cave GPU fixture rejected vertical volumetric sweep");
-                if(index==10)
+                if(index>=10)
                 {
                     field.GeologicalSeed=CaveGeologicalSurface.FoldSeed(-73921);
                     require(field.append_feature(origin+new Vector3(6,29,12),origin+new Vector3(55,39,52),new Vector2(23,18),4,8),"Geological GPU void rejected");
                     require(field.SetGeologicalSection(field.Begins.Count-1,new CaveErosionPlan.CrossSection(
-                        new Vector3(.2f,1,.1f).Normalized(),new Vector3(1,.15f,.2f).Normalized(),new Vector4(.8f,.55f,.6f,1.25f))),
+                        new Vector3(.2f,1,.1f).Normalized(),new Vector3(1,.15f,.2f).Normalized(),new Vector4(.8f,.55f,.6f,1.25f),new Vector2(.48f,1))),
                         "Geological GPU material-section constraints rejected");
                     require(field.append_feature(origin+new Vector3(29,12,29),origin+new Vector3(34,52,34),new Vector2(5,7),5,8),"Geological GPU remnant rejected");
                     require(field.append_feature(origin+new Vector3(19,24,7),origin+new Vector3(52,34,54),new Vector2(21,16),4,8),"Geological GPU overlapping dissolution rejected");
@@ -75,7 +78,7 @@ internal static class CaveGpuLatticeChecks
                     "Cave GPU screening changed exact mesh topology, crossings or normals for style "+style);
                 require(GD.VarToBytes(cpu.boundary_values).SequenceEqual(GD.VarToBytes(candidate.boundary_values)),
                     "Cave GPU screening changed exact chunk frontier for style "+style);
-                cases.Add(new D{["style"]=style,["large_volume"]=largeVolume,["gpu_samples"]=candidate.GpuLatticeSamples,
+                cases.Add(new D{["style"]=style,["large_volume"]=largeVolume,["impermeable_basal_bed"]=basal,["gpu_samples"]=candidate.GpuLatticeSamples,
                     ["cpu_exact_samples"]=candidate.GpuLatticeExactSamples,["gpu_topology_cubes"]=candidate.GpuTopologyCubes});
             }
             return new D{["styles"]=cases,["gpu_topology_scalars"]=gpu.CompletedScalars};

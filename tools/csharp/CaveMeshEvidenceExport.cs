@@ -23,7 +23,7 @@ public partial class CaveMeshEvidenceExport : Node
     private readonly A cases = new(), failures = new();
     private string output = "user://cave-mesh-evidence", revision = "unspecified";
     private int start, count = 1, maximumCells = 27;
-    private bool world, interior, surveySchedule, allCells, projectionOnly;
+    private bool world, interior, fixedEye, ordinaryEye, floorEye, searchAir, surveySchedule, allCells, projectionOnly;
     private long? explicitSeed;
     private Vector2I? explicitRegion;
     private Vector3? explicitAnchor;
@@ -39,6 +39,10 @@ public partial class CaveMeshEvidenceExport : Node
             {
                 if (arg == "world") world = true;
                 else if (arg == "interior") interior = true;
+                else if (arg == "fixed-eye") { interior = true; fixedEye = true; }
+                else if (arg == "ordinary-air-eye") { interior = true; ordinaryEye = true; }
+                else if (arg == "floor-eye") { interior = true; floorEye = true; }
+                else if (arg == "search-air") searchAir = true;
                 else if (arg == "survey-schedule") surveySchedule = true;
                 else if (arg == "all-cells") allCells = true;
                 else if (arg == "projection-only") projectionOnly = true;
@@ -58,6 +62,10 @@ public partial class CaveMeshEvidenceExport : Node
                         float.Parse(p[1], CultureInfo.InvariantCulture), float.Parse(p[2], CultureInfo.InvariantCulture));
                 }
             }
+            if ((fixedEye || floorEye) && !explicitAnchor.HasValue)
+                throw new ArgumentException("fixed-eye/floor-eye require an explicit anchor=x,y,z");
+            if (searchAir && (!ordinaryEye || fixedEye || floorEye))
+                throw new ArgumentException("search-air is only valid with ordinary-air-eye, never a fixed comparison camera");
             output = ProjectSettings.GlobalizePath(output); Directory.CreateDirectory(output);
             for (int index = start; index < start + count; index++)
             {
@@ -69,7 +77,8 @@ public partial class CaveMeshEvidenceExport : Node
                 string id = $"{(world ? "world" : "synthetic")}{(interior ? "-interior" : "")}-{index:D3}-seed-{seed}-region-{cell.X}-{cell.Y}";
                 var record = new D { ["id"] = id, ["index"] = index, ["seed"] = seed,
                     ["region"] = new A { cell.X, cell.Y }, ["world_terrain"] = world,
-                    ["capture_mode"] = interior ? "supported-walking-interior" : "ordinary-void-geometry" };
+                    ["capture_mode"] = floorEye ? "same-xz-canonical-floor-interior" : fixedEye ? "fixed-free-camera-interior" : ordinaryEye ? "ordinary-air-camera-interior" :
+                        interior ? "supported-walking-interior" : "ordinary-void-geometry" };
                 cases.Add(record);
                 try
                 {
@@ -101,7 +110,7 @@ public partial class CaveMeshEvidenceExport : Node
         var report = new D { ["schema"] = "actual-cave-mesh-evidence-v1", ["revision"] = revision,
             ["schedule"] = surveySchedule ? "fixed-splitmix-coordinate-schedule-v1; identical seeds/regions to CaveGeometrySurvey" :
                 "seed=17+104729*index; regions=(0,0),(1,0),(-1,1),(0,-1)",
-            ["sampling"] = "Hash-selected geological-volume ordinal (legacy: seeded node ordinal); interior mode chooses nearest supported walking landmark; then nearest indexed chunks. No attractiveness ranking or retries. Interior views use all four fixed cardinal directions.",
+            ["sampling"] = "Hash-selected geological-volume ordinal (legacy: seeded node ordinal) unless an explicit anchor is recorded; interior mode chooses nearest supported walking landmark; fixed-eye preserves the exact eye; floor-eye keeps exact XZ and finds the first supported floor within32m vertically; ordinary-air-eye preserves the selected eye unless search-air explicitly enables the recorded fixed6-axis offsets at4/8/16/32m, taking the first point with2m air clearance. No attractiveness ranking or replacement caves. Interior views use all four fixed cardinal directions.",
             ["cases"] = cases, ["failures"] = failures, ["godot"] = Engine.GetVersionInfo()["string"],
             ["display_server"] = DisplayServer.GetName(), ["extraction_step_metres"] = 2,
             ["maximum_cells_per_case"] = maximumCells,
@@ -178,9 +187,84 @@ public partial class CaveMeshEvidenceExport : Node
             anchor = nodes[ordinal]["point"].AsVector3() + Vector3.Up * 4;
             record["selected_legacy_node_ordinal"] = ordinal;
         }
-        if (interior)
+        record["anchor_selection"] = explicitAnchor.HasValue ? "explicit-coordinate" : "fixed-hash-ordinal";
+        if (floorEye)
         {
-            record["original_hash_anchor_world_metres"] = Vec(anchor);
+            record["requested_camera_eye_world_metres"] = Vec(anchor);
+            record["floor_search_metres"] = new A { anchor.Y - 32, anchor.Y + 32, .5 };
+            bool found = false;
+            double previous = field.sample(anchor - Vector3.Up * 32);
+            for (float y = anchor.Y - 31.5f; y <= anchor.Y + 32; y += .5f)
+            {
+                var point = new Vector3(anchor.X, y, anchor.Z); double current = field.sample(point);
+                if (previous >= 0 && current < 0)
+                {
+                    float low = y - .5f, high = y;
+                    for (int refine = 0; refine < 12; refine++)
+                    {
+                        float middle = (low + high) * .5f;
+                        if (field.sample(new Vector3(anchor.X, middle, anchor.Z)) < 0) high = middle; else low = middle;
+                    }
+                    var floor = new Vector3(anchor.X, (low + high) * .5f, anchor.Z); var eye = floor + Vector3.Up * 1.7f;
+                    if (field.sample(floor - Vector3.Up * .2f) >= 0 && field.sample(floor + Vector3.Up * .2f) < 0 &&
+                        field.sample(eye) < -.2)
+                    {
+                        anchor = eye; found = true; record["canonical_floor_world_metres"] = Vec(floor);
+                        record["camera_eye_world_metres"] = Vec(eye); record["camera_eye_signed_distance"] = field.sample(eye);
+                        record["floor_support_signed_distance"] = field.sample(floor - Vector3.Up * .2f);
+                        record["camera_directions"] = new A { Vec(Vector3.Right), Vec(Vector3.Left), Vec(Vector3.Back), Vec(Vector3.Forward) };
+                        break;
+                    }
+                }
+                previous = current;
+            }
+            record["supported_camera_found"] = found; record["interior_camera_valid"] = found;
+            record["camera_floor_support_verified"] = found;
+            if (!found)
+            {
+                record["reason"] = "No supported canonical floor at the exact requested XZ within the recorded vertical search; no horizontal relocation";
+                GD.Print("CAVE_MESH_EVIDENCE same-XZ floor unavailable " + record["id"]); return;
+            }
+        }
+        else if (fixedEye || ordinaryEye)
+        {
+            double distance = field.sample(anchor);
+            record["requested_camera_eye_world_metres"] = Vec(anchor);
+            if (searchAir)
+            {
+                var attempts = new A { new D { ["point"] = Vec(anchor), ["distance"] = distance } };
+                var origin = anchor; var directions = new[] { Vector3.Right, Vector3.Left, Vector3.Up, Vector3.Down, Vector3.Back, Vector3.Forward };
+                int first = (int)(CaveGeometryMetrics.Rank(cell.X, cell.Y, record["index"].AsInt32(), seed) % 6);
+                foreach (int radius in new[] { 4, 8, 16, 32 })
+                {
+                    if (distance < -2) break;
+                    for (int ordinal = 0; ordinal < directions.Length; ordinal++)
+                    {
+                        var candidate = origin + directions[(first + ordinal) % directions.Length] * radius;
+                        double sample = field.sample(candidate);
+                        attempts.Add(new D { ["point"] = Vec(candidate), ["distance"] = sample });
+                        if (sample >= -2) continue;
+                        anchor = candidate; distance = sample; break;
+                    }
+                }
+                record["camera_search_attempts"] = attempts;
+                record["minimum_camera_clearance_metres"] = 2;
+            }
+            record["camera_eye_signed_distance"] = distance;
+            record["interior_camera_valid"] = double.IsFinite(distance) && distance < (searchAir ? -2 : -.2);
+            record["camera_floor_support_verified"] = false;
+            if (!record["interior_camera_valid"].AsBool())
+            {
+                record["reason"] = searchAir ? "No point in the recorded deterministic camera search passed canonical air clearance; no replacement cave was chosen" :
+                    "The exact requested camera is not in canonical cave air; no camera relocation or replacement view was used";
+                GD.Print("CAVE_MESH_EVIDENCE fixed camera blocked " + record["id"]); return;
+            }
+            record["camera_eye_world_metres"] = Vec(anchor);
+            record["camera_directions"] = new A { Vec(Vector3.Right), Vec(Vector3.Left), Vec(Vector3.Back), Vec(Vector3.Forward) };
+        }
+        else if (interior)
+        {
+            record["original_sampling_anchor_world_metres"] = Vec(anchor);
             var landmarks = region["nodes"].AsGodotArray().Select(v => v.AsGodotDictionary())
                 .Where(v => v["level"].AsInt32() >= 0)
                 .OrderBy(v => v["point"].AsVector3().DistanceSquaredTo(anchor))
@@ -202,6 +286,8 @@ public partial class CaveMeshEvidenceExport : Node
                 break;
             }
             record["supported_camera_found"] = found;
+            record["interior_camera_valid"] = found;
+            record["camera_floor_support_verified"] = found;
             if (!found)
             {
                 record["reason"] = "No supported walking landmark passed canonical field checks; no interior view substituted";
@@ -209,6 +295,7 @@ public partial class CaveMeshEvidenceExport : Node
             }
         }
         record["anchor_world_metres"] = Vec(anchor);
+        if (interior) record["camera_field_profiles"] = CameraProfiles(field, anchor);
         var keys = field.chunks.Keys.Select(v => v.AsVector3I()).ToArray();
         record["total_indexed_chunks"] = keys.Length;
         if (keys.Length == 0) throw new InvalidDataException("Admitted region produced no indexed field chunks");
@@ -298,6 +385,63 @@ public partial class CaveMeshEvidenceExport : Node
             Math.Clamp((int)Math.Ceiling((upper - lower) / 2) + 1, 2, 2049));
         File.WriteAllText(Path.Combine(output, prefix + ".json"), Json.Stringify(record, "  "));
         GD.Print($"CAVE_MESH_EVIDENCE {prefix}: {totalVertices / 3} triangles, {selected.Length} cells, anchor {anchor}");
+    }
+
+    // A fixed diagnostic, not a camera-selection heuristic. Attribute the
+    // visible cardinal sightlines to the actual field controllers so an
+    // entrance strip cannot be mistaken for an eroded material front.
+    private static A CameraProfiles(CaveField field, Vector3 eye)
+    {
+        var result = new A();
+        foreach (var direction in new[] { Vector3.Right, Vector3.Left, Vector3.Back, Vector3.Forward })
+        {
+            var profiles = new A(); var side = direction.Cross(Vector3.Up);
+            for (int along = 0; along <= 160; along += 8)
+            {
+                var center = eye + direction * along;
+                if (field.sample(center) >= 0) break;
+                var walls = new A();
+                foreach (var radial in new[] { side, -side, Vector3.Up, Vector3.Down })
+                {
+                    var wall = new D { ["direction"] = Vec(radial), ["reached_wall"] = false };
+                    for (int metres = 1; metres <= 80; metres++)
+                    {
+                        if (field.sample(center + radial * metres) < 0) continue;
+                        float low = metres - 1, high = metres;
+                        for (int refine = 0; refine < 10; refine++)
+                        {
+                            float middle = (low + high) * .5f;
+                            if (field.sample(center + radial * middle) < 0) low = middle; else high = middle;
+                        }
+                        var point = center + radial * high;
+                        double distance = field.SampleWithController(point, out int controller);
+                        wall["reached_wall"] = true; wall["distance_metres"] = high;
+                        wall["point"] = Vec(point); wall["signed_distance"] = distance; wall["controller"] = controller;
+                        int feature = controller / 2;
+                        if (controller >= 0 && feature < field.Kinds.Count)
+                        {
+                            wall["kind"] = field.Kinds[feature]; wall["style"] = field.Styles[feature];
+                            wall["begin"] = Vec(field.Begins[feature]); wall["end"] = Vec(field.Ends[feature]);
+                            wall["radius_height"] = new A { field.Dimensions[feature].X, field.Dimensions[feature].Y };
+                            var shape = field.GeologicalSections[feature];
+                            wall["material_faces_enabled"] = shape.Enabled;
+                            if (shape.Enabled)
+                            {
+                                wall["bed_normal"] = Vec(shape.BedNormal); wall["fault_normal"] = Vec(shape.FaultNormal);
+                                wall["material_limits"] = new A { shape.Limits.X, shape.Limits.Y, shape.Limits.Z, shape.Limits.W };
+                                wall["hydraulic_aperture"] = new A { shape.Aperture.X, shape.Aperture.Y };
+                            }
+                        }
+                        break;
+                    }
+                    walls.Add(wall);
+                }
+                profiles.Add(new D { ["along_metres"] = along, ["walls"] = walls });
+            }
+            result.Add(new D { ["direction"] = Vec(direction), ["maximum_probe_metres"] = 160,
+                ["maximum_wall_distance_metres"] = 80, ["profiles"] = profiles });
+        }
+        return result;
     }
 
     private static D Slice(CaveField field, string path, Vector3 origin, Vector3 u, Vector3 v, int columns, int rows)
