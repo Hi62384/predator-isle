@@ -85,7 +85,22 @@ internal static class CaveTraversalMeshChecks
         var cell=new Cell(vertices);
         bool hit=cell.Raycast(witness-origin,witness-origin-Vector3.Up*2,out float distance);
         bool bedHit=hit&&Math.Abs(witness.Y-distance+1000)<.002;
-        return new D{["chunk"]=new A{key.X,key.Y,key.Z},["witness"]=new A{witness.X,witness.Y,witness.Z},
+        bool originalWitnessHit=bedHit;Vector3 bedWitness=witness;
+        // The first -999m air sample can be above residual basal material,
+        // rather than above an eroded window at -1000m. Independently verify
+        // an actual hard-bed triangle in this same bounded chunk. Keep the
+        // original witness and all below-bed checks in evidence.
+        for(int i=0;!bedHit&&i+2<vertices.Length;i+=3)
+        {
+            var a=vertices[i];var b=vertices[i+1];var c=vertices[i+2];
+            if(Math.Abs(a.Y+origin.Y+1000)>.00001||Math.Abs(b.Y+origin.Y+1000)>.00001||
+                Math.Abs(c.Y+origin.Y+1000)>.00001||(b-a).Cross(c-a).LengthSquared()<.0001f)continue;
+            var point=(a+b+c)/3+origin+Vector3.Up;
+            if(field.sample(point)>=0||field.sample(point-Vector3.Up*1.5f)<0)continue;
+            if(cell.Raycast(point-origin,point-origin-Vector3.Up*2,out float d)&&Math.Abs(point.Y-d+1000)<.002)
+            {bedHit=true;bedWitness=point;}
+        }
+        return new D{["original_witness_hit_bed"]=originalWitnessHit,["verified_bed_witness"]=new A{bedWitness.X,bedWitness.Y,bedWitness.Z},["chunk"]=new A{key.X,key.Y,key.Z},["witness"]=new A{witness.X,witness.Y,witness.Z},
             ["field_air_at_minus_999"]=field.sample(witness)<0,["bed_vertices"]=contacts,["collision_ray_hit_bed"]=bedHit};
     }
 

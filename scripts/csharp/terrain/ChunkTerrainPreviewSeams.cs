@@ -10,6 +10,11 @@ public partial class ChunkTerrain
     private readonly Dictionary<Vector3I,TerrainRingMeshGeometry.Data> middleSources=new();
     private MeshInstance3D? previewSeams;
     private Vector3[] uploadedSeamVertices=Array.Empty<Vector3>();
+    // Private main-thread scratch only. Published mesh arrays never alias it.
+    private readonly HashSet<Vector2I> previewSeamCells=new();
+    private readonly Dictionary<Vector2I,DrawSurface?> previewSeamSamples=new();
+    private readonly List<Vector3> previewSeamVertices=new();
+    private readonly List<double> previewSeamKnots=new(128);
     private StandardMaterial3D? seamMaterial;
     private readonly record struct DrawSurface(TerrainRingMeshGeometry.Data Data,Vector3[] Vertices,bool Preview);
 
@@ -34,15 +39,16 @@ public partial class ChunkTerrain
 
     private void UpdatePreviewSeams()
     {
-        var cells=new HashSet<Vector2I>(flightNodes.Keys);
+        var cells=previewSeamCells;var sampled=previewSeamSamples;var vertices=previewSeamVertices;
+        try
+        {
+        cells.UnionWith(flightNodes.Keys);
         foreach(var key in VisibleMiddle)
         {
             int span=key.Z==1?5:25;
             for(int z=0;z<span;z++)
             for(int x=0;x<span;x++)cells.Add(new(key.X*span+x,key.Y*span+z));
         }
-        var vertices=new List<Vector3>();
-        var sampled=new Dictionary<Vector2I,DrawSurface?>();
         DrawSurface? Read(Vector2I cell)
         {
             if(!sampled.TryGetValue(cell,out var value))sampled[cell]=value=SurfaceAt(cell);
@@ -65,7 +71,7 @@ public partial class ChunkTerrain
                 bool alongZ=side.X!=0;
                 double line=alongZ?Math.Max(cell.X,neighbor.X)*size:Math.Max(cell.Y,neighbor.Y)*size;
                 double start=(alongZ?cell.Y:cell.X)*size;
-                AddSeam(vertices,a,b,alongZ,line,start,start+size);
+                AddSeam(vertices,a,b,alongZ,line,start,start+size,previewSeamKnots);
             }
         }
         AddCaveTerrainSeams(vertices);
@@ -82,13 +88,24 @@ public partial class ChunkTerrain
             previewSeams=new MeshInstance3D{MaterialOverride=seamMaterial,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
             AddChild(previewSeams);
         }
-        var arrays=new Godot.Collections.Array();arrays.Resize((int)Mesh.ArrayType.Max);
+        using var arrays=new Godot.Collections.Array();arrays.Resize((int)Mesh.ArrayType.Max);
         var packedVertices=vertices.ToArray();
         arrays[(int)Mesh.ArrayType.Vertex]=packedVertices;
         var normals=new Vector3[vertices.Count];Array.Fill(normals,Vector3.Up);
         arrays[(int)Mesh.ArrayType.Normal]=normals;
         var mesh=new ArrayMesh();mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
         previewSeams.Mesh=mesh;uploadedSeamVertices=packedVertices;previewSeams.Show();
+        }
+        finally
+        {
+            // Release references even when a publication is rejected. Keep
+            // only bounded backing storage and never retain an old surface.
+            cells.Clear();sampled.Clear();vertices.Clear();previewSeamKnots.Clear();
+            if(cells.EnsureCapacity(0)>32768)cells.TrimExcess();
+            if(sampled.EnsureCapacity(0)>65536)sampled.TrimExcess();
+            if(vertices.Capacity>262144)vertices.Capacity=0;
+            if(previewSeamKnots.Capacity>4096)previewSeamKnots.Capacity=128;
+        }
     }
 
     // A new entrance replaces entire 64m columns, but its fitted ground
@@ -238,8 +255,9 @@ public partial class ChunkTerrain
                 continue;
             double start = edge.AlongZ ? edge.Start.Z : edge.Start.X;
             double end = edge.AlongZ ? edge.End.Z : edge.End.X;
-            var knots=new SortedSet<double>{start,end};
+            var knots=previewSeamKnots;knots.Clear();knots.Add(start);knots.Add(end);
             AddKnots(knots,terrain,edge.AlongZ,edge.Line,start,end);
+            SortPreviewKnots(knots);
             // Use the actual fitted cave line. Assuming it reaches the exact
             // terrain sample leaves slivers at fractional crossings and at corners
             // whose two neighbour profiles have different heights.
@@ -323,7 +341,7 @@ public partial class ChunkTerrain
     }
 
     // Include the intersections with both meshes' grid lines and diagonals.
-    private static void AddKnots(SortedSet<double> knots,DrawSurface surface,bool alongZ,double line,double start,double end)
+    private static void AddKnots(ICollection<double> knots,DrawSurface surface,bool alongZ,double line,double start,double end)
     {
         var data=surface.Data;var axis=data.Topology.Axis.Span;
         double unit=data.Patch.Size/data.Topology.Denominator;
@@ -332,7 +350,7 @@ public partial class ChunkTerrain
         AddPreviewKnots(knots,axis,unit,origin,fixedAxis,start,end);
     }
 
-    internal static void AddPreviewKnots(SortedSet<double> knots,ReadOnlySpan<int> axis,
+    internal static void AddPreviewKnots(ICollection<double> knots,ReadOnlySpan<int> axis,
         double unit,double origin,double fixedAxis,double start,double end)
     {
         int k=Segment(axis,fixedAxis);
@@ -373,10 +391,20 @@ public partial class ChunkTerrain
         output.Add(nextA);output.Add(b);output.Add(nextB);
     }
 
-    private static void AddSeam(List<Vector3> output,DrawSurface a,DrawSurface b,bool alongZ,double line,double start,double end)
+    // Same exact ordered unique values as the former SortedSet, without
+    // allocating a tree node for each grid or diagonal intersection.
+    internal static void SortPreviewKnots(List<double> knots)
     {
-        var knots=new SortedSet<double>{start,end};
+        knots.Sort();int count=0;
+        for(int i=0;i<knots.Count;i++)
+            if(count==0||knots[i].CompareTo(knots[count-1])!=0)knots[count++]=knots[i];
+        if(count<knots.Count)knots.RemoveRange(count,knots.Count-count);
+    }
+    private static void AddSeam(List<Vector3> output,DrawSurface a,DrawSurface b,bool alongZ,double line,double start,double end,List<double> knots)
+    {
+        knots.Clear();knots.Add(start);knots.Add(end);
         AddKnots(knots,a,alongZ,line,start,end);AddKnots(knots,b,alongZ,line,start,end);
+        SortPreviewKnots(knots);
         Vector3 At(DrawSurface surface,double t)=>SurfacePoint(surface,alongZ,line,t);
         Vector3 prevA=At(a,start),prevB=At(b,start);
         foreach(double t in knots)

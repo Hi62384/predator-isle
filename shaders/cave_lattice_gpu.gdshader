@@ -196,7 +196,7 @@ float field_value(int index){
   if(limits.w>0.0)opening=max(opening,limits.w-depth);
   result=min(4.0,max(support_rock,max(min(max(closed_value,limits.z-depth),opening),(limits.y<0.0?limits.y-world.y:depth-limits.y))));
  }
- if(options.y>0.5)result=min(result,column.y-p.y);
+ if(options.y>0.5){result=min(result,column.y-p.y);if(options.z>=2.0)result=max(result,support_rock);}
  return result;
 }
 void fragment(){

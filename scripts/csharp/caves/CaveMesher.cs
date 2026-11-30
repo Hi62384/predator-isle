@@ -113,6 +113,14 @@ public partial class CaveMesher : RefCounted
             return refined;
         }
         if (!_refineGeologicalEdges) return original;
+        if(Field is CaveField { StratigraphyEnabled: true })
+        {
+            // Joint relief can be nonlinear even inside one CSG primitive.
+            // Safeguarded bracketing prevents secant stagnation.
+            var refined=RefineStratifiedCrossing(a,b,va,vb,original);
+            if(_refinedEdges.Count<RefinedEdgeCapacity)_refinedEdges[(a,b)]=refined;
+            return refined;
+        }
         if (controllerA == UnknownController) controllerA = Controller(a);
         if (controllerB == UnknownController) controllerB = Controller(b);
         // A single smooth primitive keeps the old crossing. Refine only a
@@ -150,6 +158,32 @@ public partial class CaveMesher : RefCounted
         }
         if (_refinedEdges.Count < RefinedEdgeCapacity) _refinedEdges[(a, b)] = point;
         return point;
+    }
+    private Vector3 RefineStratifiedCrossing(Vector3 a,Vector3 b,double va,double vb,Vector3 original)
+    {
+        if(va==0)return a;if(vb==0)return b;
+        double v=SampleCrossing(original);GeologicalRefinementEvaluations++;
+        if(Math.Abs(v)<=.002)return original;
+        GeologicalRefinedEdges++;
+        double lo=0,hi=1,vl=va,vh=vb;
+        Vector3 best=original;double bestResidual=Math.Abs(v);
+        // Parameterize against the original edge, not repeatedly rounded
+        // endpoints. Only canonical world-space cuts enter the mesh cache.
+        Vector3 delta=b-a;double t=Math.Clamp((original-a).Dot(delta)/delta.LengthSquared(),0,1);
+        if(t>0&&t<1){if((v<0)==(va<0)){lo=t;vl=v;}else{hi=t;vh=v;}}
+        for(int i=0;i<12;i++)
+        {
+            double fraction=vl/(vl-vh);
+            if(!double.IsFinite(fraction)||fraction<.08||fraction>.92)fraction=.5;
+            double next=lo+(hi-lo)*fraction;
+            var point=CanonicalCrossing(a,b,a.Lerp(b,(float)next));
+            double value=SampleCrossing(point);GeologicalRefinementEvaluations++;
+            double residual=Math.Abs(value);
+            if(residual<bestResidual){best=point;bestResidual=residual;}
+            if(residual<=.001||hi-lo<.0001)break;
+            if((value<0)==(va<0)){lo=next;vl=value;}else{hi=next;vh=value;}
+        }
+        return best;
     }
     private Vector3 CanonicalCrossing(Vector3 a,Vector3 b,Vector3 point)
     {

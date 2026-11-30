@@ -40,7 +40,14 @@ internal static class CaveFieldEvaluation
         if(top.HasValue)
         {
             if(!double.IsFinite(top.Value))return false;
-            if((float)(top.Value-point.Y)<0)return true;
+            if((float)(top.Value-point.Y)<0)
+            {
+                // Exposed finite walking benches may retain rock above
+                // the unmodified terrain height. Use the canonical scalar.
+                if(f.StratigraphyEnabled && f.TryGetBin(f.bin_cell(point),out var topFeatures))
+                    foreach(int feature in topFeatures)if(f.Kinds[feature]==6)return null;
+                return true;
+            }
             if(f is PortalCaveField { RoundEntrance: true } &&
                 top.Value - point.Y < PortalCaveField.EntranceFillet)return null;
         }
@@ -298,8 +305,11 @@ internal static class CaveFieldEvaluation
     // Meshing records this alongside the scalar to refine CSG crease crossings
     // without evaluating the field twice at every lattice point.
     internal static double Evaluate(CaveField f,Vector3 point,ReadOnlySpan<int> features,out int controller)
+        => Evaluate(f,point,features,out controller,out _,out _);
+
+    internal static double Evaluate(CaveField f,Vector3 point,ReadOnlySpan<int> features,out int controller,out double support,out int supportController)
     {
-        controller=-1;
+        controller=-1;support=double.NegativeInfinity;supportController=-1;
         int closedOwner=-1,geologicalOwner=-1,remnantOwner=-1,openingOwner=-1,naturalOpeningOwner=-1,retainedOwner=-1,supportOwner=-1;
         // Only an actual vault contributes a retained-rock constraint. A finite
         // sentinel flattened all ordinary deep chamber samples and normals.
@@ -472,6 +482,7 @@ internal static class CaveFieldEvaluation
         if(naturalOpening<opening){opening=naturalOpening;openingOwner=naturalOpeningOwner;}
         if(geological<closed)closedOwner=geologicalOwner;
         closed=Math.Min(closed,geological);
+        support=supportRock;supportController=supportOwner;
         if(Math.Min(closed,opening)>=Far)return Far;
         double ground=f.ground_height(point);if(!double.IsFinite(ground))return Far;
         double depth=ground-point.Y;

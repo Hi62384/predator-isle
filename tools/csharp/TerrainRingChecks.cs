@@ -9,8 +9,28 @@ namespace PredatorIsle.Checks;
 
 internal static class TerrainRingChecks
 {
+    private static void CheckPreviewKnotScratch(Action<bool,string> require)
+    {
+        var reuse=new List<double>(128);
+        int[] fine=Enumerable.Range(0,33).ToArray(),coarse=Enumerable.Range(0,17).Select(i=>i*2).ToArray();
+        foreach(double origin in new[]{-800d,-32d,0d,160d})
+        foreach(double fixedAxis in new[]{0d,1.25d,8d,31.999d,32d})
+        for(int i=0;i<8;i++)
+        {
+            double start=origin+i*4,end=start+4;
+            var expected=new SortedSet<double>{start,end};reuse.Clear();reuse.Add(start);reuse.Add(end);
+            foreach(var axis in new[]{fine,coarse})
+            {
+                ChunkTerrain.AddPreviewKnots(expected,axis,1,origin,fixedAxis,start,end);
+                ChunkTerrain.AddPreviewKnots(reuse,axis,1,origin,fixedAxis,start,end);
+            }
+            ChunkTerrain.SortPreviewKnots(reuse);
+            require(expected.SequenceEqual(reuse),"Reused preview seam scratch changed exact sorted grid intersections");
+        }
+    }
     internal static void Run(Action<bool,string> require)
     {
+        CheckPreviewKnotScratch(require);
         TerrainRingResidencyChecks.Run(require);
         TerrainRingSidecarChecks.Run(require);
         TerrainRingGroundChecks.Run(require);

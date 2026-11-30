@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Runtime.InteropServices;
 using D = Godot.Collections.Dictionary;
 
 namespace PredatorIsle.Caves;
@@ -39,16 +40,23 @@ public partial class PortalCaveField : CaveField
     {
         controller=-1;
         if(!SafePoint(point)||!double.IsFinite(terrain))return Far;
-        double cave=base.SampleWithController(point,out controller);
+        double support=double.NegativeInfinity;int supportController=-1;
+        double cave=StratigraphyEnabled && TryGetBin(bin_cell(point),out var features)
+            ? CaveFieldEvaluation.Evaluate(this,point,CollectionsMarshal.AsSpan(features),out controller,out support,out supportController)
+            : base.SampleWithController(point,out controller);
         double surface=terrain-point.Y;
         if(surface<cave)controller=-4;
         double distance=Math.Min(cave,surface);
-        if(!RoundEntrance)return distance;
-        // Round only the join between the passage and daylight. Where the
-        // terrain stands alone, or the cave is buried, preserve its surface.
-        double fillet=Math.Max(EntranceFillet-Math.Abs(cave-surface),0);
-        if(fillet>0)controller=-5;
-        return distance-fillet*fillet/(4*EntranceFillet);
+        if(RoundEntrance)
+        {
+            // Round the natural join, but never dissolve an admitted walking
+            // support through daylight union or its rounding operation.
+            double fillet=Math.Max(EntranceFillet-Math.Abs(cave-surface),0);
+            if(fillet>0)controller=-5;
+            distance-=fillet*fillet/(4*EntranceFillet);
+        }
+        if(support>distance){controller=supportController;distance=support;}
+        return distance;
     }
     public override bool has_chunk(Vector3I key)
     {

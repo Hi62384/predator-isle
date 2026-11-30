@@ -101,6 +101,7 @@ public partial class CaveGeometrySurvey : Node
             string path = ProjectSettings.GlobalizePath(output);
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path, Json.Stringify(report, "  "));
+            foreach(var failure in failures)GD.Print("CAVE_GEOMETRY_FAILURE "+failure);
             GD.Print($"CAVE_GEOMETRY_SURVEY {path}: {cases.Count} fixed cases; {checks} checks; {failures.Count} failures");
         }
         catch (Exception error) { GD.PushError("Survey output: " + error); failures.Add(error.Message); }
@@ -319,15 +320,25 @@ public partial class CaveGeometrySurvey : Node
 
     private static D Compare(D candidate, D previous)
     {
-        foreach (string key in new[] { "schema", "schedule", "synthetic_cases_requested", "actual_world_cases_requested", "extended", "mesh_checks_requested" })
-            if (!candidate[key].Equals(previous[key])) throw new InvalidDataException("Baseline measurement configuration differs: " + key);
+        // Compare serialized values rather than boxed Variant identity.
+        foreach(string key in new[]{"schema","schedule"})
+            if(candidate[key].AsString()!=previous[key].AsString())throw new InvalidDataException("Baseline measurement configuration differs: "+key);
+        foreach(string key in new[]{"synthetic_cases_requested","actual_world_cases_requested"})
+            if(candidate[key].AsDouble()!=previous[key].AsDouble())throw new InvalidDataException("Baseline measurement configuration differs: "+key);
+        foreach(string key in new[]{"extended","mesh_checks_requested"})
+            if(candidate[key].AsBool()!=previous[key].AsBool())throw new InvalidDataException("Baseline measurement configuration differs: "+key);
+        static bool SameRegion(Variant a,Variant b)
+        {
+            var x=a.AsGodotArray();var y=b.AsGodotArray();
+            return x.Count==2&&y.Count==2&&x[0].AsDouble()==y[0].AsDouble()&&x[1].AsDouble()==y[1].AsDouble();
+        }
         var before = previous["cases"].AsGodotArray().Select(v => v.AsGodotDictionary()).ToDictionary(d => d["id"].AsString());
         var paired = new A();
         foreach (var value in candidate["cases"].AsGodotArray())
         {
             var after = value.AsGodotDictionary(); string id = after["id"].AsString();
             if (!before.TryGetValue(id, out var old) || old["seed"].AsInt64() != after["seed"].AsInt64() ||
-                Json.Stringify(old["region"]) != Json.Stringify(after["region"])) throw new InvalidDataException("Baseline case identity differs: " + id);
+                !SameRegion(old["region"],after["region"])) throw new InvalidDataException("Baseline case identity differs: " + id);
             paired.Add(new D { ["id"] = id, ["before_valid"] = old["valid"], ["after_valid"] = after["valid"] });
         }
         if (before.Count != paired.Count) throw new InvalidDataException("Baseline case count differs");
