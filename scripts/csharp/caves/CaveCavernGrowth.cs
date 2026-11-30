@@ -52,8 +52,8 @@ public partial class CaveNetwork
         }
         var low=(Vector2)cell*(float)REGION_METRES+Vector2.One*80;
         var high=(Vector2)(cell+Vector2I.One)*(float)REGION_METRES-Vector2.One*80;
-        var eligible=rooms.Where(n=>Number(n,"local_depth_m")>300&&Number(n,"chamber_radius")>=16)
-            .OrderByDescending(n=>Number(n,"local_depth_m")*.0003+
+        var eligible=rooms.Where(n=>Number(n,"local_depth_m")>minimum_roof+headroom+3&&Number(n,"chamber_radius")>=16)
+            .OrderByDescending(n=>Number(n,"local_depth_m")*.0001+
                 CaveGeology.Sample(n["point"].AsVector3(),seed_id+921,170)).ToArray();
         var regionalRock=CaveGeology.At(new Vector3((low.X+high.X)*.5f,-450,(low.Y+high.Y)*.5f),seed_id);
         int volumeBudget=24+(int)(regionalRock.Dissolution*72);
