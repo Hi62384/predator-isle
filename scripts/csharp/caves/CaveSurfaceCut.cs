@@ -67,11 +67,21 @@ public partial class CaveSurfaceCut : RefCounted
         }
         return outside;
     }
-    public D ground(Vector3[] faces, Vector3 world_origin, D columns)
+    internal readonly record struct GroundCut(bool Valid,Vector3[] Faces,int RemovedSourceTriangles,int SplitSourceTriangles)
     {
-        D Reject()=>new(){["valid"]=false,["faces"]=faces};
+        internal bool Changed=>RemovedSourceTriangles>0||SplitSourceTriangles>0;
+        internal D Pack()=>Valid?new D{["valid"]=true,["faces"]=Faces,
+            ["removed_source_triangles"]=RemovedSourceTriangles,["split_source_triangles"]=SplitSourceTriangles}:
+            new D{["valid"]=false,["faces"]=Faces};
+    }
+    // Preserve the public/native adapter. Runtime C# consumers can retain the
+    // exact managed array instead of packing it and immediately copying it back.
+    public D ground(Vector3[] faces, Vector3 world_origin, D columns)=>CutGround(faces,world_origin,columns).Pack();
+    internal GroundCut CutGround(Vector3[] faces, Vector3 world_origin, D columns)
+    {
+        GroundCut Reject()=>new(false,faces,0,0);
         if (!world_origin.IsFinite() || faces.Length % 3 != 0) return Reject();
-        if (columns.Count == 0) return new D { ["valid"] = true, ["faces"] = faces, ["removed_source_triangles"] = 0, ["split_source_triangles"] = 0 };
+        if (columns.Count == 0) return new(true,faces,0,0);
         // Native Dictionary lookups dominated ordinary retained triangles.
         // Snapshot canonical column keys once; retain the original semantics
         // for unusual adapter dictionaries rather than coercing foreign keys.
@@ -144,7 +154,7 @@ public partial class CaveSurfaceCut : RefCounted
             }
         }
         if(outputCount==faces.Length&&removed==0&&split==0)
-            return new D{["valid"]=true,["faces"]=faces,["removed_source_triangles"]=0,["split_source_triangles"]=0};
+            return new(true,faces,0,0);
         var output=new Vector3[(int)outputCount];int cursor=0;
         for(int triangle=0;triangle<classification.Length;)
         {
@@ -161,6 +171,6 @@ public partial class CaveSurfaceCut : RefCounted
                 if((polygon[j]-polygon[0]).Cross(polygon[j+1]-polygon[0]).LengthSquared()>0)
                 {output[cursor++]=polygon[0];output[cursor++]=polygon[j];output[cursor++]=polygon[j+1];}
         }
-        return new D { ["valid"] = true, ["faces"] = output, ["removed_source_triangles"] = removed, ["split_source_triangles"] = split };
+        return new(true,output,removed,split);
     }
 }

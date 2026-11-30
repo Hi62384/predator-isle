@@ -81,7 +81,8 @@ internal static class CaveGpuLatticeChecks
                 cases.Add(new D{["style"]=style,["large_volume"]=largeVolume,["impermeable_basal_bed"]=basal,["gpu_samples"]=candidate.GpuLatticeSamples,
                     ["cpu_exact_samples"]=candidate.GpuLatticeExactSamples,["gpu_topology_cubes"]=candidate.GpuTopologyCubes});
             }
-            return new D{["styles"]=cases,["gpu_topology_scalars"]=gpu.CompletedScalars};
+            var weathering=await CaveSurfaceOpeningFieldChecks.RunGpu(gpu,require);
+            return new D{["styles"]=cases,["surface_weathering"]=weathering,["gpu_topology_scalars"]=gpu.CompletedScalars};
         }
         finally{gpu.Shutdown();gpu.Free();}
     }

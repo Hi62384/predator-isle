@@ -1,0 +1,50 @@
+{
+  "label": "flight-thread-cpu-typed-clipping",
+  "scope": "Strict 27-second 105 m/s diagonal actual saved main-scene headless flight with optional OS per-thread CPU attribution and exact typed parent-clipping handoff. Frozen earlier cave geometry; no final current-cave, bake or rendered-FPS acceptance claim.",
+  "assembly_sha256": "fc93125a0f961411d3617d80bddcde04fcb281e7a8374656da189ed97eabe15b",
+  "source_sha256": {
+    "scripts/csharp/terrain/TerrainThreadCpuClock.cs": "2a504befe9b9964db2ca6a1801a2cbc2ca0160f3b26d4b07d908406be0e3e2ce",
+    "scripts/csharp/terrain/ChunkTerrainRings.cs": "01b400caef0feb8bc985347b55eaa7ecaa61d94b7f8d0ca7beb74a56d2d463b5",
+    "scripts/csharp/terrain/ChunkTerrainFlightSurface.cs": "17182d14ecd9fb101b17722bde03fc735b77c8a14fe826fae5f6904e66551cbf",
+    "scripts/csharp/terrain/TerrainRingStream.cs": "8b31a82a730215cd82b17bdc46da7f7f331ac7c6e06b14a7aadc24834be015f4",
+    "scripts/csharp/caves/CaveSurfaceCut.cs": "7f28de04718b9af500ccb55b056d793d3ba5805c0e3144b27a59f7919ce0150d",
+    "scripts/csharp/caves/CaveSurfaceTransaction.cs": "9c478991f31ce38803c93d411e11822bdf2bbc5bb26d92b63371145785672f46",
+    "tools/csharp/TerrainFlightCheck.cs": "c23d565a3c967b5771ea80f8e38a3316ab53a72b9797113b1f7ee31e3996be82",
+    "tools/csharp/TerrainFlightObserver.cs": "e51b6f2476ff5a9091688c7f302704deb78bcca4ac6e2bae6ab113f706e02b8b",
+    "config/world/terrain_rings.tres": "3b4071b58a3d1359078ada5e5a57b126e6162669d4f59471fca383b0522e2764"
+  },
+  "command": [
+    "/workspace/scratch/4ce0f93711fe/runtime/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64",
+    "--headless",
+    "--path",
+    "/workspace/scratch/4ce0f93711fe/flight-current-snapshot",
+    "--scene",
+    "res://tools/csharp/terrain_flight_observed.tscn",
+    "--",
+    "sprint",
+    "long-flight",
+    "audit-ground",
+    "trace",
+    "terrain-thread-cpu",
+    "flight-evidence-label=flight-thread-cpu-typed-clipping"
+  ],
+  "started_utc": "2026-11-30T07:53:18.681879+00:00",
+  "host_before": {
+    "meminfo": "MemTotal:       10206468 kB\nMemFree:         7221852 kB\nMemAvailable:    8133756 kB\nBuffers:           19520 kB\nCached:          1287656 kB\nSwapCached:            0 kB\nActive:          1006704 kB\nInactive:        1370172 kB\nActive(anon):     210768 kB\nInactive(anon):  1105656 kB\nActive(file):     795936 kB\nInactive(file):   264516 kB\nUnevictable:       29944 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:              7128 kB\nWriteback:             0 kB\nAnonPages:       1100116 kB\nMapped:           268776 kB\nShmem:            217036 kB\nKReclaimable:     161100 kB\nSlab:             233016 kB\nSReclaimable:     161100 kB\nSUnreclaim:        71916 kB\nKernelStack:        6124 kB\nPageTables:        13248 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     5103232 kB\nCommitted_AS:    2981064 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:        7536 kB\nVmallocChunk:          0 kB\nPercpu:             4608 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:     30720 kB\nFilePmdMapped:         0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      399360 kB\nDirectMap2M:     8939520 kB\nDirectMap1G:    17825792 kB\n",
+    "loadavg": "1.86 2.23 2.53 2/393 5\n"
+  },
+  "exit_code": 0,
+  "ended_utc": "2026-11-30T07:53:54.595860+00:00",
+  "host_after": {
+    "meminfo": "MemTotal:       10206468 kB\nMemFree:         7934396 kB\nMemAvailable:    9025584 kB\nBuffers:           23576 kB\nCached:          1456888 kB\nSwapCached:            0 kB\nActive:          1078068 kB\nInactive:         605676 kB\nActive(anon):     210512 kB\nInactive(anon):   233476 kB\nActive(file):     867556 kB\nInactive(file):   372200 kB\nUnevictable:       29944 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:              9044 kB\nWriteback:             0 kB\nAnonPages:        232968 kB\nMapped:           162984 kB\nShmem:            210852 kB\nKReclaimable:     161064 kB\nSlab:             232732 kB\nSReclaimable:     161064 kB\nSUnreclaim:        71668 kB\nKernelStack:        5952 kB\nPageTables:        10316 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     5103232 kB\nCommitted_AS:    1830360 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:        7260 kB\nVmallocChunk:          0 kB\nPercpu:             4608 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:     30720 kB\nFilePmdMapped:         0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      399360 kB\nDirectMap2M:     8939520 kB\nDirectMap1G:    17825792 kB\n",
+    "loadavg": "2.83 2.45 2.59 1/369 33\n"
+  },
+  "archived_report": {
+    "path": "data/cave_terrain_flight-thread-cpu-typed-clipping.json.gz",
+    "compression": "gzip (mtime=0, no filename)",
+    "compressed_sha256": "dbba39577091c92fdaa319321e04eabcead23f68fe7e606e6db0999df0c920d8",
+    "uncompressed_sha256": "f2fadc526bda0a334e00da84a88da8dc78c973d937410deba055f7ecb8e656f3",
+    "compressed_bytes": 139623,
+    "uncompressed_bytes": 1459546
+  }
+}

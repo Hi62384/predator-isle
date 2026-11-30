@@ -50,7 +50,8 @@ internal static class CaveFormationAudit
                 center - new Vector3(side.X, 0, side.Y) })
                 shallow.Add(Column(field, v, entry.Index, point, seed));
         }
-        return new D { ["schema"] = "canonical-geological-floor-audit-v1", ["geological_volumes"] = raw.Count,
+        return new D { ["schema"] = "canonical-geological-floor-audit-v2", ["geological_volumes"] = raw.Count,
+            ["world_stratigraphy"] = field.StratigraphyEnabled,
             ["landmarks"] = nodes.Length, ["walking_anchors"] = nodes.Count(Walking),
             ["natural_walking_edges"] = edges.Count(e => !Entrance(e)), ["entrance_edges"] = edges.Count(Entrance),
             ["sample_schedule"] = "Up to84 evenly spaced geological-volume centre columns, then5 fixed columns for each of24 shallowest conservative volume envelopes; duplicates are retained with provenance",
@@ -71,6 +72,13 @@ internal static class CaveFormationAudit
         var row = new D { ["volume"] = index, ["column"] = Vec(probe), ["surface_y"] = surface,
             ["axis_grade"] = GradeOfAxis(b - a), ["envelope_roof_cover"] = surface - Math.Max(a.Y, b.Y) - height,
             ["search_y"] = new A { lower, upper }, ["floor_found"] = false, ["supported_anchor"] = false };
+        var levels = new A();
+        foreach (var point in CaveGeologicalNavigation.Floors(field, new Vector2(probe.X, probe.Z), lower, upper, 8))
+            levels.Add(new D { ["floor"] = Vec(point), ["depth"] = surface - point.Y,
+                ["grade"] = GradeOfNormal(Gradient(field, point)),
+                ["world_material_distance"] = field.StratigraphyEnabled ?
+                    CaveStratigraphy.RetainedDistance(point, field.GeologicalSeed) : -32f });
+        row["natural_floor_levels"] = levels;
         if (!CaveGeologicalNavigation.Floor(field, new Vector2(probe.X, probe.Z), lower, upper, 8,
             upper - 8, out var floor)) return row;
         row["floor_found"] = true; row["floor"] = Vec(floor); row["floor_depth"] = surface - floor.Y;
@@ -78,6 +86,7 @@ internal static class CaveFormationAudit
         var normal = Gradient(field, floor); row["floor_normal"] = Vec(normal); row["floor_grade"] = GradeOfNormal(normal);
         var rock = CaveGeology.At(floor, seed); row["world_material_bed_normal"] = Vec(rock.BedNormal);
         row["world_material_bed_grade"] = GradeOfNormal(rock.BedNormal);
+        row["floor_alignment_world_material"] = Math.Abs(normal.Dot(rock.BedNormal));
         row["world_flow_grade"] = GradeOfAxis(rock.Grain);
         bool supported = CaveGeologicalEntrance.FloorAnchor(field, new Vector2(probe.X, probe.Z), lower, upper,
             4, 8, out var anchor, out _);
@@ -140,10 +149,13 @@ internal static class CaveFormationAudit
         var summary = new D { ["columns"] = rows.Length,
             ["floors"] = rows.Count(r => r["floor_found"].AsBool()),
             ["supported_anchors"] = rows.Count(r => r["supported_anchor"].AsBool()),
+            ["columns_with_multiple_floors"] = rows.Count(r => r["natural_floor_levels"].AsGodotArray().Count > 1),
+            ["natural_floor_levels"] = rows.Sum(r => r["natural_floor_levels"].AsGodotArray().Count),
             ["floors_grade_at_most_0_2"] = rows.Count(r => r.TryGetValue("floor_grade", out var g) && g.AsDouble() <= .2) };
         foreach (string key in new[] { "floor_depth", "ceiling_cover", "vertical_clearance", "floor_grade", "axis_grade",
             "world_material_bed_grade", "world_flow_grade", "controller_axis_grade", "section_world_bed_grade",
-            "interior_axis_relative_bed_grade", "floor_alignment_world_bed", "floor_alignment_axis_relative_bed" })
+            "interior_axis_relative_bed_grade", "floor_alignment_world_bed", "floor_alignment_axis_relative_bed",
+            "floor_alignment_world_material" })
         {
             var values = rows.Where(r => r.ContainsKey(key)).Select(r => r[key].AsDouble()).Where(double.IsFinite).Order().ToArray();
             if (values.Length == 0) continue;

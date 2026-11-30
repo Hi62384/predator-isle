@@ -48,7 +48,7 @@ internal static class CaveFieldEvaluation
         // Bound the complete CSG algebra: geological subtraction, ordinary
         // openings and protected support may share the same spatial bin.
         foreach(int feature in features)
-            if(f.Kinds[feature] is 5 or 6 || f.Kinds[feature]==4 && f.Styles[feature]>=8)
+            if(f.Kinds[feature] is 5 or 6 or 7 || f.Kinds[feature]==4 && f.Styles[feature]>=8)
                 return CertifyGeologicalSign(f,point,ground,features);
         if(!double.IsFinite(ground))return false;
         double depth=ground-point.Y;
@@ -138,7 +138,7 @@ internal static class CaveFieldEvaluation
         if(!double.IsFinite(ground))return false;
         const double margin=.0001;
         double low=Far,high=Far,rockLow=double.PositiveInfinity,rockHigh=double.PositiveInfinity,
-            closedLow=Far,closedHigh=Far,openingLow=Far,openingHigh=Far,support=double.NegativeInfinity;
+            closedLow=Far,closedHigh=Far,openingLow=Far,openingHigh=Far,naturalOpeningLow=Far,naturalOpeningHigh=Far,support=double.NegativeInfinity;
         bool floorReliefPossible=false;
         if(f.floor_relief.Count>0)
             foreach(int feature in features)
@@ -147,8 +147,8 @@ internal static class CaveFieldEvaluation
         {
             int kind=f.Kinds[feature];if(kind==3)return null;
             var a=f.Begins[feature];var b=f.Ends[feature];var size=f.Dimensions[feature];
-            bool natural=kind is 4 or 5 && f.Styles[feature]>=8;
-            if(kind is not (4 or 5))
+            bool natural=kind is 4 or 5 or 7 && f.Styles[feature]>=8;
+            if(kind is not (4 or 5 or 7))
             {
                 double radius,floor=a.Y;
                 if(kind==2)radius=new Vector2(point.X-a.X,point.Z-a.Z).Length();
@@ -196,6 +196,11 @@ internal static class CaveFieldEvaluation
             {
                 rockLow=Math.Min(rockLow,distance-slack);rockHigh=Math.Min(rockHigh,distance+slack);
             }
+            else if(kind==7)
+            {
+                naturalOpeningLow=Math.Min(naturalOpeningLow,Math.Max(-Far,distance-slack));
+                naturalOpeningHigh=Math.Min(naturalOpeningHigh,Math.Max(-Far,distance+slack));
+            }
             else if(natural)
             {
                 low=Math.Min(low,Math.Max(-Far,distance-slack));high=Math.Min(high,Math.Max(-Far,distance+slack));
@@ -210,7 +215,16 @@ internal static class CaveFieldEvaluation
         low=Math.Max(low,-rockHigh);
         high=Math.Max(high,-rockLow)+(double.IsFinite(rockHigh)?NaturalFilletBound:0);
         double basal=CaveGeologicalSurface.BasalDistance(point,f.maximum_depth,f.GeologicalSeed);
+        naturalOpeningLow=Math.Max(Math.Max(-Far,naturalOpeningLow-NaturalFilletBound),Math.Max(-rockHigh,basal));
+        naturalOpeningHigh=Math.Max(naturalOpeningHigh,-rockLow)+(double.IsFinite(rockHigh)?NaturalFilletBound:0);
+        naturalOpeningHigh=Math.Max(naturalOpeningHigh,basal);
+        openingLow=Math.Min(openingLow,naturalOpeningLow);openingHigh=Math.Min(openingHigh,naturalOpeningHigh);
         low=Math.Max(low,basal);high=Math.Max(high,basal);
+        if(f.StratigraphyEnabled)
+        {
+            double material=CaveStratigraphy.RetainedDistance(point,f.GeologicalSeed);
+            low=Math.Max(low,material);high=Math.Max(high,material);
+        }
         double depth=ground-point.Y,roof=f.minimum_roof-depth;
         closedLow=Math.Max(Math.Min(closedLow,low),roof);closedHigh=Math.Max(Math.Min(closedHigh,high),roof);
         if(f.opening_rock_cover>0)
@@ -286,11 +300,12 @@ internal static class CaveFieldEvaluation
     internal static double Evaluate(CaveField f,Vector3 point,ReadOnlySpan<int> features,out int controller)
     {
         controller=-1;
-        int closedOwner=-1,geologicalOwner=-1,remnantOwner=-1,openingOwner=-1,retainedOwner=-1,supportOwner=-1;
+        int closedOwner=-1,geologicalOwner=-1,remnantOwner=-1,openingOwner=-1,naturalOpeningOwner=-1,retainedOwner=-1,supportOwner=-1;
         // Only an actual vault contributes a retained-rock constraint. A finite
         // sentinel flattened all ordinary deep chamber samples and normals.
         double closed = Far, geological = double.PositiveInfinity, secondGeological = double.PositiveInfinity,
             remnant = double.PositiveInfinity, secondRemnant = double.PositiveInfinity, opening = Far, floorOffset = 0,
+            naturalOpening=double.PositiveInfinity,secondNaturalOpening=double.PositiveInfinity,
             retainedRock = double.NegativeInfinity, supportRock = double.NegativeInfinity;
         Vector3 deformed=default; bool hasDeformed=false;
         if (f.floor_relief.Count > 0)
@@ -311,7 +326,7 @@ internal static class CaveFieldEvaluation
                 if(rock>retainedRock)retainedOwner=feature*2+1;
                 closed=Math.Min(closed,vault);retainedRock=Math.Max(retainedRock,rock);continue;
             }
-            if(f.Kinds[feature] is 4 or 5)
+            if(f.Kinds[feature] is 4 or 5 or 7)
             {
                 bool natural=f.Styles[feature]>=8;
                 if(natural && !hasDeformed){deformed=CaveGeologicalSurface.Warp(point,f.GeologicalSeed);hasDeformed=true;}
@@ -324,6 +339,13 @@ internal static class CaveFieldEvaluation
                 }
                 // A bounded negative band makes subtraction independent of omitted
                 // distant remnants. Bounds include the complete positive band.
+                else if(f.Kinds[feature]==7)
+                {
+                    distance=Math.Max(-Far,distance);
+                    if(distance<naturalOpening){secondNaturalOpening=naturalOpening;naturalOpeningOwner=feature*2;}
+                    else secondNaturalOpening=Math.Min(secondNaturalOpening,distance);
+                    naturalOpening=Math.Min(naturalOpening,distance);
+                }
                 else if(natural)
                 {
                     distance=Math.Max(-Far,distance);
@@ -432,6 +454,22 @@ internal static class CaveFieldEvaluation
             if(basal>geological)geologicalOwner=-7;
             geological=Math.Max(geological,basal);
         }
+        if(f.StratigraphyEnabled&&double.IsFinite(geological))
+        {
+            double material=CaveStratigraphy.RetainedDistance(point,f.GeologicalSeed);
+            if(material>geological)geologicalOwner=-8;
+            geological=Math.Max(geological,material);
+        }
+        naturalOpening=Math.Max(-Far,FilletMinimum(naturalOpening,secondNaturalOpening));
+        if(-remnant>naturalOpening)naturalOpeningOwner=remnantOwner;
+        naturalOpening=FilletMaximum(naturalOpening,-remnant);
+        if(double.IsFinite(naturalOpening))
+        {
+            double basal=CaveGeologicalSurface.BasalDistance(point,f.maximum_depth,f.GeologicalSeed);
+            if(basal>naturalOpening)naturalOpeningOwner=-7;
+            naturalOpening=Math.Max(naturalOpening,basal);
+        }
+        if(naturalOpening<opening){opening=naturalOpening;openingOwner=naturalOpeningOwner;}
         if(geological<closed)closedOwner=geologicalOwner;
         closed=Math.Min(closed,geological);
         if(Math.Min(closed,opening)>=Far)return Far;
@@ -475,7 +513,7 @@ internal static class FloorRelief
         if (f.TryGetBin(f.bin_cell(point), out var features))
             foreach (int feature in features)
             {
-                if(f.Kinds[feature] is 4 or 5)continue; // volumetric chimneys are not floor supports
+                if(f.Kinds[feature] is 4 or 5 or 7)continue; // volumetric chimneys are not floor supports
                 var a = f.Begins[feature]; var b = f.Ends[feature]; var q = new Vector2(point.X - a.X, point.Z - a.Z);
                 double t = 0, distance = q.Length(), floorY = a.Y, width = f.Dimensions[feature].X;
                 if (f.Kinds[feature] != 2)

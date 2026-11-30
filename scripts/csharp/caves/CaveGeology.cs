@@ -87,29 +87,17 @@ internal static class CaveGeology
         var normal = fractureField.Gradient + secondaryFault.Gradient * .35f;
         if (normal.LengthSquared() < 1e-12f) normal = new Vector3(.71f, .23f, .67f);
         normal = normal.Normalized();
-        // Folded beds have a long horizontal and short vertical correlation
-        // length. They create resistant shelves as well as soluble seams.
-        var beddingCoordinates = new Vector3(warped.X * .36f,
-            warped.Y * 2.7f + (float)(Sample(warped, seed + 113, 320) - .5) * 110,
-            warped.Z * .36f);
-        var bedField = SampleGradient(beddingCoordinates, seed + 127, 104);
-        double bed = bedField.Value;
-        var bedNormal = bedField.Gradient * new Vector3(.36f, 2.7f, .36f);
-        if (bedNormal.LengthSquared() < 1e-12f) bedNormal = Vector3.Up;
-        bedNormal = bedNormal.Normalized();
-        // A material gradient may point toward either side of a bed. Give
-        // roof/floor constraints a canonical upward orientation so roof
-        // collapse never switches to the lower face when the gradient flips.
-        if (bedNormal.Y < 0) bedNormal = -bedNormal;
-        double bedding = 1 - Math.Abs(2 * bed - 1);
-        hardness = Math.Clamp(hardness + (bed - .5) * .24, 0, 1);
-        soluble = Math.Clamp(soluble + (.5 - bed) * .28, 0, 1);
-        // Mineral cement creates real resistant strata inside otherwise
-        // soluble formations. A small additive hardness perturbation left
-        // large source cavities chemically homogeneous and unable to retain
-        // internal beds. This mixture changes the rock, not surface noise.
-        double cementPhase = Math.Clamp((bed - .54) / .25, 0, 1);
-        double cement = Fade(cementPhase) * (.55 + .45 * mineral);
+        // The same world material that retains geometry controls transport.
+        // Bed orientation is the gradient of stratigraphic height, never the
+        // gradient of composition or a moving hydraulic sweep frame.
+        var strata = CaveStratigraphy.At(position, CaveStratigraphy.FoldSeed(seed));
+        var bedNormal = strata.Normal;
+        double cement = strata.Cementation;
+        double bed = .15 + .7 * cement;
+        double bedding = .55 + .45 * (1 - cement);
+        if (strata.Fracture >= fracture * .6)
+        { fracture = strata.Fracture; normal = strata.FractureNormal; }
+        else fracture *= .6;
         hardness = Lerp(hardness, .96, cement);
         density = Lerp(density, .94, cement * .8);
         soluble *= 1 - .88 * cement;

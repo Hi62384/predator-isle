@@ -56,6 +56,30 @@
       "uncompressed_sha256": "a4fc58f95597180ad6272a2bdda8572932a733a26eb5a6c8c8d16761b5035ff6",
       "compressed_bytes": 118704,
       "uncompressed_bytes": 1374924
+    },
+    {
+      "path": "data/cave_terrain_flight-thread-cpu-typed-clipping.json.gz",
+      "compression": "gzip (mtime=0, no filename)",
+      "compressed_sha256": "dbba39577091c92fdaa319321e04eabcead23f68fe7e606e6db0999df0c920d8",
+      "uncompressed_sha256": "f2fadc526bda0a334e00da84a88da8dc78c973d937410deba055f7ecb8e656f3",
+      "compressed_bytes": 139623,
+      "uncompressed_bytes": 1459546
+    },
+    {
+      "path": "data/cave_terrain_flight-native-views-scratch-off.json.gz",
+      "compression": "gzip (mtime=0, no filename)",
+      "compressed_sha256": "61b5c2cc7b1dc9f80aec76684c579902e299bc32d348fb72947223872db572b6",
+      "uncompressed_sha256": "98219e80ac12cbfbffec993052467db974b32e4cf83634f6cf0e64f1913195ca",
+      "compressed_bytes": 249999,
+      "uncompressed_bytes": 1722711
+    },
+    {
+      "path": "data/cave_terrain_flight-native-views-scratch-on.json.gz",
+      "compression": "gzip (mtime=0, no filename)",
+      "compressed_sha256": "aef64c3635442c8893c25ef6c73da640c100c3d1319a54fde1cab7a7456b5eeb",
+      "uncompressed_sha256": "1c791d36c32644fe156025e154bbfade62189337f6295609de08752e12ffab8f",
+      "compressed_bytes": 238031,
+      "uncompressed_bytes": 1677292
     }
   ]
 }

@@ -237,7 +237,7 @@ internal static class CaveTraversalMeshChecks
         }
     }
 
-    private sealed class TriangleCache:IDisposable
+    internal sealed class TriangleCache:IDisposable
     {
         private const int Capacity=16;
         private readonly CaveField field;

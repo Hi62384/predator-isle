@@ -119,7 +119,7 @@ public partial class CaveMesher : RefCounted
         // change of CSG controller (or the nonlinear daylight fillet), so
         // ordinary wall extraction does not acquire extra field probes.
         bool finiteSupport=controllerA>=0 && ((CaveField)Field!).Kinds[controllerA/2]==6;
-        if (controllerA == controllerB && controllerA != -5 && !finiteSupport)
+        if (controllerA == controllerB && controllerA is not (-5 or -8) && !finiteSupport)
         {
             if (_refinedEdges.Count < RefinedEdgeCapacity) _refinedEdges[(a, b)] = original;
             return original;
@@ -196,7 +196,7 @@ public partial class CaveMesher : RefCounted
         _refineGeologicalEdges = false;
         if (RefineGeologicalCrossings && Field is CaveField geologicalField)
             for (int i = 0; i < geologicalField.Kinds.Count; i++)
-                if (geologicalField.Kinds[i] is 4 or 5 && geologicalField.Styles[i] >= 8)
+                if (geologicalField.Kinds[i] is 4 or 5 or 7 && geologicalField.Styles[i] >= 8)
                 { _refineGeologicalEdges = true; break; }
         _shores = Field.PreciseShores;
         _preciseShores = _shores.Count == 0 ? Array.Empty<PreciseShore>() : new PreciseShore[_shores.Count];

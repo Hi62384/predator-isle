@@ -41,6 +41,24 @@ float basal_thickness(vec3 p,float lower_bed,uint seed){
  float retained=remaining<.12?remaining*remaining/.24:remaining-.06;
  return 18.0*retained;
 }
+// CaveStratigraphy: one world material field, independent of hydraulic axes.
+float stratigraphic_material(vec3 p,uint seed){
+ float coordinate=p.y+36.0*rock_noise(vec3(p.x/690.0,0.0,p.z/690.0),seed^51683u)+
+     5.0*rock_noise(vec3(p.x/173.0,0.0,p.z/173.0),seed^43717u);
+ float composition=rock_noise(vec3(p.x/247.0,coordinate/379.0,p.z/247.0),seed^18773u);
+ float fault=rock_noise(vec3(p.x/151.0,p.y/617.0,p.z/173.0),seed^59441u);
+ int layer=int(floor(coordinate/64.0));
+ float retained=-32.0*1.4;
+ for(int offset=-1;offset<=1;offset++){
+  int k=layer+offset;
+  float position=(rock_hash(ivec3(k,19,7),seed^21613u)+1.0)*.5;
+  float mineral=(rock_hash(ivec3(k,31,11),seed^27179u)+1.0)*.5;
+  float center=(float(k)+.25+.5*position)*64.0;
+  float thickness=3.0+8.0*mineral+14.0*composition;
+  retained=max(retained,thickness-abs(coordinate-center));
+ }
+ return max(-32.0,min(retained/1.4,(abs(fault)*36.0-3.5)/1.05));
+}
 float field_value(int index){
  vec4 header=data_at(0),limits=data_at(1),options=data_at(2);
  int row=int(limits.x),plane=row*row;
@@ -50,7 +68,7 @@ float field_value(int index){
  vec4 range=data_at(3+bin.x+bin.y*5+bin.z*25);
  vec4 column=data_at(int(options.x)+lattice.x+lattice.z*row);
  if(options.y>0.5&&column.w<0.5)return 4.0;
- float closed_value=4.0,geological=1e20,second_geological=1e20,remnant=1e20,second_remnant=1e20,opening=4.0,support_rock=-1e20;
+ float closed_value=4.0,geological=1e20,second_geological=1e20,remnant=1e20,second_remnant=1e20,opening=4.0,natural_opening=1e20,second_natural_opening=1e20,support_rock=-1e20;
  vec3 deformed=vec3(0.0);bool has_deformed=false;
  float wall=sin(world.x*.71+sin(world.y*.23))*sin(world.z*.53+world.y*.41)*.12;
  for(int i=0;i<64;i++){
@@ -59,7 +77,7 @@ float field_value(int index){
   vec4 a=data_at(at),b=data_at(at+1),shape=data_at(at+2),direction=data_at(at+3),grades=data_at(at+4),hydraulic=data_at(at+5);
   int kind=int(a.w),raw_style=int(b.w),style=raw_style%8;
   if(kind==3)return 5.0;
-  if(kind==4||kind==5){
+  if(kind==4||kind==5||kind==7){
    bool natural=raw_style>=8;
    if(natural&&!has_deformed){deformed=rock_warp(world,uint(options.w))-header.xyz;has_deformed=true;}
    vec3 scale=vec3(shape.x,shape.y,shape.x);
@@ -92,6 +110,11 @@ float field_value(int index){
     if(distance<remnant){second_remnant=remnant;remnant=distance;}
     else second_remnant=min(second_remnant,distance);
    }
+   else if(kind==7){
+    distance=max(-4.0,distance);
+    if(distance<natural_opening){second_natural_opening=natural_opening;natural_opening=distance;}
+    else second_natural_opening=min(second_natural_opening,distance);
+   }
    else if(natural){
     distance=max(-4.0,distance);
     if(distance<geological){second_geological=geological;geological=distance;}
@@ -103,7 +126,7 @@ float field_value(int index){
   float floor_y=a.y,radius=0.0;
   vec2 q=p.xz-a.xz;
   if(kind==2){
-   if(options.z>0.5&&abs(p.y-a.y)<=5.01)return 5.0;
+   if(mod(options.z,2.0)>0.5&&abs(p.y-a.y)<=5.01)return 5.0;
    radius=length(q);
   }else{
    float along=dot(q,direction.xy)/direction.z;
@@ -151,6 +174,15 @@ float field_value(int index){
   if(world.y>limits.y-4.0)basal+=basal_thickness(world,limits.y,uint(options.w));
   geological=max(geological,basal);
  }
+ if(options.z>=2.0)geological=max(geological,stratigraphic_material(world,uint(options.w)));
+ natural_opening=max(-4.0,geological_minimum(natural_opening,second_natural_opening));
+ natural_opening=-geological_minimum(-natural_opening,remnant);
+ if(limits.y<0.0&&world.y<limits.y+18.0){
+  float basal=limits.y-world.y;
+  if(world.y>limits.y-4.0)basal+=basal_thickness(world,limits.y,uint(options.w));
+  natural_opening=max(natural_opening,basal);
+ }
+ opening=min(opening,natural_opening);
  closed_value=min(closed_value,geological);
  float result=4.0;
  if(min(closed_value,opening)<4.0&&column.z>0.5){

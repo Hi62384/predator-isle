@@ -1,0 +1,42 @@
+{
+  "assembly_sha256": "652ae2dac28ceeb057a2e4b9e59f106cba330d2bbde7e1ede73860f0418a5903",
+  "source_sha256": {
+    "scripts/csharp/terrain/TerrainSurfaceScratch.cs": "c52d70a89e5987578a11ee39273e904794d25c7d966c127cbcaf3cd01ca84b25",
+    "scripts/csharp/terrain/TerrainRingMeshGeometry.cs": "0aef0b654bf7b094aacacb3480bd1667c1b579d57bae6224f64a4316a717b0f5",
+    "scripts/csharp/terrain/TerrainRingStream.cs": "4f0f20b3b268bf2c38a8e915811474f7986b2e1dcc1e9f4b3feb27f67e6d5dcd",
+    "scripts/csharp/terrain/ChunkTerrainRings.cs": "ae1d4c3765c1d546c9a95b61376ffb8197734fc1252e5c07f4f6f4422ed3632e",
+    "scripts/csharp/terrain/TerrainPayloadMemory.cs": "d7300f6947411704b3becef77cbc9ee911f119792ec96ddca46e3c14456d47df",
+    "scripts/csharp/caves/CaveSurfaceCut.cs": "7f28de04718b9af500ccb55b056d793d3ba5805c0e3144b27a59f7919ce0150d",
+    "scripts/csharp/caves/CaveSurfaceTransaction.cs": "9c478991f31ce38803c93d411e11822bdf2bbc5bb26d92b63371145785672f46",
+    "scripts/csharp/terrain/TerrainThreadCpuClock.cs": "862e8c01099a42d528f553cf653b3da0467fa7fe28309f6c6f1695e482812603",
+    "tools/csharp/TerrainFlightCheck.cs": "c23d565a3c967b5771ea80f8e38a3316ab53a72b9797113b1f7ee31e3996be82",
+    "tools/csharp/TerrainFlightObserver.cs": "ae4bee3614410373242bdb2ac625d2633d726066e52dd84b95cb16bd4f6aef38",
+    "tools/csharp/TerrainCollisionStreamCheck.cs": "569571e287a914bd96252eb67ca96c085da4ad3e811dfbce6d889df485651a04",
+    "config/world/terrain_rings.tres": "3b4071b58a3d1359078ada5e5a57b126e6162669d4f59471fca383b0522e2764"
+  },
+  "cave_scope": "Frozen earlier cave geometry; this pairing evaluates native view cleanup and private sample scratch, not final current geology, entrance bakes or rendered FPS.",
+  "label": "scratch-stream-on-1",
+  "command": [
+    "/workspace/scratch/4ce0f93711fe/runtime/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64",
+    "--headless",
+    "--path",
+    "/workspace/scratch/4ce0f93711fe/flight-current-snapshot",
+    "--scene",
+    "res://tools/csharp/terrain_collision_stream_check.tscn",
+    "--"
+  ],
+  "started_utc": "2026-11-30T08:42:24.665867+00:00",
+  "host_before": {
+    "loadavg": "5.13 4.90 3.80 4/474 29\n",
+    "meminfo": "MemTotal:       10206468 kB\nMemFree:         5832060 kB\nMemAvailable:    7025500 kB\nBuffers:           13436 kB\nCached:          1565064 kB\nSwapCached:            0 kB\nActive:          1253316 kB\nInactive:        2489068 kB\nActive(anon):     217684 kB\nInactive(anon):  2199972 kB\nActive(file):    1035632 kB\nInactive(file):   289096 kB\nUnevictable:       29944 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:             25824 kB\nWriteback:             0 kB\nAnonPages:       2193624 kB\nMapped:           262340 kB\nShmem:            223936 kB\nKReclaimable:     182412 kB\nSlab:             249256 kB\nSReclaimable:     182412 kB\nSUnreclaim:        66844 kB\nKernelStack:        7676 kB\nPageTables:        21392 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     5103232 kB\nCommitted_AS:    4942956 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:        8904 kB\nVmallocChunk:          0 kB\nPercpu:             4608 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:     36864 kB\nFilePmdMapped:         0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      399360 kB\nDirectMap2M:     8939520 kB\nDirectMap1G:    17825792 kB\n"
+  },
+  "exit_code": 0,
+  "total_elapsed_seconds": 5.534422888998961,
+  "ended_utc": "2026-11-30T08:42:30.200425+00:00",
+  "host_after": {
+    "loadavg": "4.80 4.84 3.79 1/474 54\n",
+    "meminfo": "MemTotal:       10206468 kB\nMemFree:         5873944 kB\nMemAvailable:    7030412 kB\nBuffers:           13060 kB\nCached:          1528668 kB\nSwapCached:            0 kB\nActive:          1234040 kB\nInactive:        2471584 kB\nActive(anon):     218272 kB\nInactive(anon):  2199436 kB\nActive(file):    1015768 kB\nInactive(file):   272148 kB\nUnevictable:       29944 kB\nMlocked:               0 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nDirty:             25968 kB\nWriteback:            92 kB\nAnonPages:       2193872 kB\nMapped:           261656 kB\nShmem:            223976 kB\nKReclaimable:     182252 kB\nSlab:             248992 kB\nSReclaimable:     182252 kB\nSUnreclaim:        66740 kB\nKernelStack:        7592 kB\nPageTables:        21388 kB\nSecPageTables:         0 kB\nNFS_Unstable:          0 kB\nBounce:                0 kB\nWritebackTmp:          0 kB\nCommitLimit:     5103232 kB\nCommitted_AS:    4928608 kB\nVmallocTotal:   34359738367 kB\nVmallocUsed:        8920 kB\nVmallocChunk:          0 kB\nPercpu:             4608 kB\nAnonHugePages:         0 kB\nShmemHugePages:        0 kB\nShmemPmdMapped:        0 kB\nFileHugePages:     36864 kB\nFilePmdMapped:         0 kB\nBalloon:               0 kB\nHugePages_Total:       0\nHugePages_Free:        0\nHugePages_Rsvd:        0\nHugePages_Surp:        0\nHugepagesize:       2048 kB\nHugetlb:               0 kB\nDirectMap4k:      399360 kB\nDirectMap2M:     8939520 kB\nDirectMap1G:    17825792 kB\n"
+  },
+  "report": "data/cave_terrain_scratch-stream-on-1.json",
+  "report_sha256": "ae03ad82d890072f336c9b7b00fefa948daebeeed9dda8416c70f3d02bcd90f8"
+}

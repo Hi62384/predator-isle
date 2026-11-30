@@ -19,11 +19,12 @@ internal static class CaveGenerationQualityChecks
     {
         CaveErosionPlanChecks.Run(require);
         CaveSupportClearanceChecks.Run(require);
+        CaveGeologicalNavigationChecks.Run(require);
         int requested=extended?128:32, admitted=0,rejected=0,mouthsTotal=0,noMouths=0,routes=0,mandatory=0;
         int probes=0,air=0,geologicalAir=0,collisionRays=0;
         int bedAir=0,bedVertices=0,bedRays=0;var bedCases=new A();
         double minimumY=double.PositiveInfinity,maximumY=double.NegativeInfinity;
-        var cases=new A();var collisionCases=new A();var retained=new List<double>();var watch=System.Diagnostics.Stopwatch.StartNew();
+        var cases=new A();var collisionCases=new A();var coverCases=new A();var retained=new List<double>();var watch=System.Diagnostics.Stopwatch.StartNew();
         for(int i=0;i<requested;i++)
         {
             long seed=(long)(CaveGeometryMetrics.Rank(i,19,-7,0x51a7c0de)&0x7fffffff);
@@ -64,11 +65,13 @@ internal static class CaveGenerationQualityChecks
             using var field=new CaveField{maximum_depth=-1000,minimum_roof=network.minimum_roof};
             Verify(field.compile(new A{region},surface),"Geological field exceeds native compiler limits");
             Verify(field.chunks.Count>0,"Admitted geological region has no indexed geometry");
+            var cover=CheckGeneratedCover(field,seed,Verify);cover["seed"]=seed;cover["region"]=new A{cell.X,cell.Y};coverCases.Add(cover);
             var bed=CheckGeneratedAbsoluteBed(field,seed,Verify);
             bed["seed"]=seed;bed["region"]=new A{cell.X,cell.Y};bedCases.Add(bed);
             bedAir+=bed["air_witnesses"].AsInt32();bedVertices+=bed["bed_vertices"].AsInt32();
             bedRays+=bed["collision_rays_hitting_bed"].AsInt32();
-            foreach(var edge in edges)CheckRoute(field,edge,network.maximum_grade,(ok,message)=>Verify(ok,$"route {edge["from"]} → {edge["to"]}: {message}"));
+            using var traversal=new CaveTraversalSurface(field,edges,Verify);
+            foreach(var edge in edges)CheckRoute(traversal.Field,edge,network.maximum_grade,(ok,message)=>Verify(ok,$"route {edge["from"]} → {edge["to"]}: {message}"));
 
             // Removing all traversal must leave the primary geological spaces.
             // A renamed room/route-first generator cannot pass this counterfactual.
@@ -97,14 +100,15 @@ internal static class CaveGenerationQualityChecks
             if(localAir>0)retained.Add((double)remaining/localAir);
             record["air_probes"]=localAir;record["air_remaining_without_routes"]=remaining;
             {
-                var collision=CaveTraversalMeshChecks.Run(field,edges,network.maximum_grade,Verify);
+                var collision=CaveTraversalMeshChecks.Run(traversal.Field,edges,network.maximum_grade,Verify);
                 collision["family"]="synthetic";collision["seed"]=seed;collision["region"]=new A{cell.X,cell.Y};
+                collision["canonical_route_surface_columns"]=traversal.SurfaceColumns;
                 collisionCases.Add(collision);
                 collisionRays+=collision["floor_rays"].AsInt32()+collision["head_and_shoulder_rays"].AsInt32();
             }
             GD.Print($"CAVE_QUALITY_CASE synthetic:{i} seed={seed} region={cell} routes={edges.Length} air_probes={localAir} bed_air={bed["air_witnesses"]}");
         }
-        collisionRays+=CheckWorldRouteCollision(collisionCases,require);
+        collisionRays+=CheckWorldRouteCollision(collisionCases,coverCases,require);
         require(admitted>=requested/3,"Representative survey admitted too few geological regions");
         require(air>100,"Representative survey measured insufficient actual void");
         require(air>0&&(double)geologicalAir/air>=.7,"Most actual cave volume is still created by navigation routes");
@@ -122,9 +126,54 @@ internal static class CaveGenerationQualityChecks
             ["collision_source_rays"]=collisionRays,["complete_collision_route_cases"]=collisionCases,["cases"]=cases,["elapsed_ms"]=watch.Elapsed.TotalMilliseconds,
             ["absolute_bed_field_witnesses"]=bedAir,["absolute_bed_mesh_vertices"]=bedVertices,
             ["absolute_bed_collision_rays"]=bedRays,["absolute_bed_generated_cases"]=bedCases,
-            ["scope"]="Architecture counterfactual, field-based mandatory clearance/grade, deterministic generation and production 2m collision-source triangles. CaveGeometrySurvey measures morphology distributions and baseline comparison. No live physics or visual acceptance inferred."
+            ["rock_cover_and_geometric_opening_cases"]=coverCases,
+            ["scope"]="Architecture counterfactual, actual CSG-based roof-cover exceptions, field-based mandatory clearance/grade, deterministic generation and production 2m collision-source triangles. Traversal uses the production daylight union/fillet and canonical 2m terrain near surface landings; volume/depth probes use cave-only geometry. CaveGeometrySurvey measures morphology distributions and baseline comparison. No live physics or visual acceptance inferred."
         };
         GD.Print("Geology-first cave checks: "+Json.Stringify(Measurements));
+    }
+
+    private static D CheckGeneratedCover(CaveField field,long seed,Action<bool,string> require)
+    {
+        var columns=new HashSet<Vector2>();
+        foreach(var key in field.chunks.Keys.Select(v=>v.AsVector3I()).Select(k=>new Vector2I(k.X,k.Z)).Distinct()
+            .OrderBy(k=>CaveGeometryMetrics.Rank(k.X,0,k.Y,seed)).Take(64))
+            for(int z=0;z<4;z++)for(int x=0;x<4;x++)columns.Add((Vector2)key*64+new Vector2(x+.5f,z+.5f)*16);
+        // Fixed probes of every actual opening ensure a small weathered
+        // failure is not missed by the region's coarse equal-area schedule.
+        for(int i=0;i<field.Begins.Count;i++)if(field.Kinds[i] is 1 or 7)
+            foreach(float t in new[]{0f,.5f,1f})
+            {
+                var p=field.Begins[i].Lerp(field.Ends[i],t);var xz=new Vector2(p.X,p.Z);columns.Add(xz);
+                float radius=field.Dimensions[i].X*.5f;
+                foreach(var side in new[]{Vector2.Left,Vector2.Right,Vector2.Up,Vector2.Down})columns.Add(xz+side*radius);
+            }
+        var noOpening=Enumerable.Range(0,field.Begins.Count).Where(i=>field.Kinds[i] is not (1 or 7)).ToArray();
+        // Retain every subtractive constraint, including vault remnants and
+        // finite walking supports. A graph marker cannot supply the exception.
+        var openingCsg=Enumerable.Range(0,field.Begins.Count).Where(i=>field.Kinds[i] is 1 or 3 or 5 or 6 or 7).ToArray();
+        int samples=0,exemptAir=0,coveredRock=0,aboveSurfaceAir=0;
+        foreach(var column in columns)
+        {
+            double ground=field.ground_height(new Vector3(column.X,0,column.Y));
+            require(double.IsFinite(ground),"Roof-cover fixture encountered non-finite terrain");
+            foreach(double cover in new[]{-.5,.25,field.minimum_roof*.25,field.minimum_roof*.5,field.minimum_roof-.25})
+            {
+                var p=new Vector3(column.X,(float)(ground-cover),column.Y);
+                // Float32 world coordinates can round onto the exact roof;
+                // use the actual represented point's cover for the assertion.
+                double actualCover=ground-p.Y;if(actualCover>=field.minimum_roof)continue;
+                double value=field.sample(p),closed=field.evaluate(p,noOpening);samples++;
+                require(closed>=0,"Generated non-opening geometry breached minimum rock cover at "+p);
+                if(value>=0){coveredRock++;continue;}
+                double opening=field.evaluate(p,openingCsg);
+                require(opening<0&&opening==value,"Rock-cover exception is not explained by actual bounded opening CSG at "+p);
+                exemptAir++;if(actualCover<0)aboveSurfaceAir++;
+            }
+        }
+        require(samples>0&&coveredRock>0,"Generated cover check did not sample retained terrain");
+        return new D{["sampled_columns"]=columns.Count,["roof_band_samples"]=samples,["covered_rock_samples"]=coveredRock,
+            ["bounded_opening_air_samples"]=exemptAir,["above_surface_feature_air_samples"]=aboveSurfaceAir,
+            ["scope"]="Actual field samples throughout the minimum-roof band. Removing all kind-1/7 openings must restore rock; retained/support-constrained opening CSG must exactly explain every air exception. No graph-label exemption."};
     }
 
     private static D CheckGeneratedAbsoluteBed(CaveField field,long seed,Action<bool,string> require)
@@ -195,7 +244,7 @@ internal static class CaveGenerationQualityChecks
         }
     }
 
-    private static int CheckWorldRouteCollision(A cases,Action<bool,string> require)
+    private static int CheckWorldRouteCollision(A cases,A coverCases,Action<bool,string> require)
     {
         using var keeper=new TerrainBenchmarkResources();
         var terrain=keeper.Retain(GD.Load<Resource>("res://config/world/terrain_settings.tres"));
@@ -225,7 +274,11 @@ internal static class CaveGenerationQualityChecks
             var field=(CaveField)work.field;
             if(field is PortalCaveField portal)portal.include_surface_air=false;
             var edges=region["edges"].AsGodotArray().Select(v=>v.AsGodotDictionary()).ToArray();
-            var measured=CaveTraversalMeshChecks.Run(field,edges,work.network.maximum_grade,Verify);record["collision"]=measured;
+            var cover=CheckGeneratedCover(field,seed,Verify);cover["family"]="actual-world";cover["seed"]=seed;cover["region"]=new A{cell.X,cell.Y};coverCases.Add(cover);
+            using var traversal=new CaveTraversalSurface(field,edges,Verify);
+            foreach(var edge in edges)CheckRoute(traversal.Field,edge,work.network.maximum_grade,Verify);
+            var measured=CaveTraversalMeshChecks.Run(traversal.Field,edges,work.network.maximum_grade,Verify);record["collision"]=measured;
+            measured["canonical_route_surface_columns"]=traversal.SurfaceColumns;
             if(measured["routes"].AsInt32()>0)networks++;
             rays+=measured["floor_rays"].AsInt32()+measured["head_and_shoulder_rays"].AsInt32();
             GD.Print($"CAVE_QUALITY_CASE world:{i} seed={seed} region={cell} routes={measured["routes"]} samples={measured["sample_positions"]}");

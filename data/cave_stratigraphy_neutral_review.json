@@ -1,0 +1,136 @@
+{
+  "schema": "cave-stratigraphy-independent-neutral-review-v1",
+  "result": "not_accepted_as_final_morphology",
+  "assembly_sha256": "05da48343b890d1833da1a52fa6803386f5a86371b64a6de9cce321d48870296",
+  "fixed_cases_reviewed": 4,
+  "directions_reviewed": 32,
+  "perspective_manifest_sha256": "de6b67797b547d3da113a4d2669006a43efcc72b7fa6b763d69a1d0c712bfcfb",
+  "scope": "Personally reviewed all four cardinal plus vertical/hydraulic-axis panels for the fixed first four ordinary world cases. Offline exact-depth renders of production 2 m mesh, neutral two-sided flat diagnostic illumination; not game screenshots, collision/culling proofs, walking-camera validation, frame pacing, or the full ordinary cohort. New deterministic eye positions differ from older reaction captures. All observations and source mesh hashes are retained; no attractive-case replacement.",
+  "conclusion": "World stratigraphy is a real material constraint, but these four fixed mesh captures still show strong rounded/axis-shaped pockets and conduits, sharp joins and restricted views. Broader network, supported-camera, full-cohort geometry distributions and live inspections remain required.",
+  "cases": [
+    {
+      "id": "world-interior-000-seed-132837763-region--3--2",
+      "seed": 132837763,
+      "region": [
+        -3,
+        -2
+      ],
+      "eye": [
+        -4146.0625,
+        -566.655517578125,
+        -2268.65234375
+      ],
+      "source_mesh_sha256": "f32bf26322b35f2814c3374c54facaa40c3cbe332b608fe7aca99255cae3e43e",
+      "triangles": 345868,
+      "reviewed_directions": [
+        "+X east",
+        "-X west",
+        "+Z south",
+        "-Z north",
+        "+Y ceiling",
+        "-Y floor",
+        "+hydraulic axis (controller 264)",
+        "-hydraulic axis (controller 264)"
+      ],
+      "reviewed_panel_sha256": {
+        "world-interior-000-seed-132837763-region--3--2-depth-interior.png": "34b0c44331e21c49be01f6fdb159003fd483515e77ae1c8466f7c0114a126983",
+        "world-interior-000-seed-132837763-region--3--2-depth-structural.png": "01fcad789c415c2ffabb78b4e4012829e57ef96863ca4f561e64be5d564eecd4"
+      },
+      "preserved_panel": "docs/caves/evidence/stratigraphy-review/world-interior-000-seed-132837763-region--3--2-depth-structural.png",
+      "observation": "Cardinal views mostly show close walls. Both hydraulic-axis directions and vertical views retain strong rounded caps and shaft-like sections. These fixed views do not demonstrate an irregular explorable gallery."
+    },
+    {
+      "id": "world-interior-001-seed-1895931209-region--7-5",
+      "seed": 1895931209,
+      "region": [
+        -7,
+        5
+      ],
+      "eye": [
+        -10723.93359375,
+        440.434173583984,
+        8909.935546875
+      ],
+      "source_mesh_sha256": "089de3cb1ea70322b9d521594a029b06713021ed33cd7c24b893bcd52aed795e",
+      "triangles": 123814,
+      "reviewed_directions": [
+        "+X east",
+        "-X west",
+        "+Z south",
+        "-Z north",
+        "+Y ceiling",
+        "-Y floor",
+        "+hydraulic axis (controller 222)",
+        "-hydraulic axis (controller 222)"
+      ],
+      "reviewed_panel_sha256": {
+        "world-interior-001-seed-1895931209-region--7-5-depth-interior.png": "fb9564129765dc0bbb35fed13eb4529f43c1a8e64da42beb40ab6779876cec3e",
+        "world-interior-001-seed-1895931209-region--7-5-depth-structural.png": "a6932ce5977ece11dd501ab602dcaa30397db5a55aeb2b9a4d12bfef4d73446b"
+      },
+      "preserved_panel": "docs/caves/evidence/stratigraphy-review/world-interior-001-seed-1895931209-region--7-5-depth-structural.png",
+      "observation": "Most cardinal and hydraulic-axis views show close walls; the downward view exposes a steep narrow fissure and sharp edges. The camera is in air but floor support is not asserted. These views are insufficient to assess walkable gallery continuity."
+    },
+    {
+      "id": "world-interior-002-seed-112501078-region-8-1",
+      "seed": 112501078,
+      "region": [
+        8,
+        1
+      ],
+      "eye": [
+        12233.9130859375,
+        -307.421752929688,
+        1837.935546875
+      ],
+      "source_mesh_sha256": "55f379097d75ec44f2f5bfd6d2212922641a370dcc0e2e70f98e35d73f46d03e",
+      "triangles": 320328,
+      "reviewed_directions": [
+        "+X east",
+        "-X west",
+        "+Z south",
+        "-Z north",
+        "+Y ceiling",
+        "-Y floor",
+        "+hydraulic axis (controller 20)",
+        "-hydraulic axis (controller 20)"
+      ],
+      "reviewed_panel_sha256": {
+        "world-interior-002-seed-112501078-region-8-1-depth-interior.png": "12b4610e1cdd65e02f49daf200301d9b3549015552454ccf4ddac8d321da7ae3",
+        "world-interior-002-seed-112501078-region-8-1-depth-structural.png": "a3a75250e3c741bb9c825f9186e9eb11d38260e89de4b009f496917679d70c68"
+      },
+      "preserved_panel": "docs/caves/evidence/stratigraphy-review/world-interior-002-seed-112501078-region-8-1-depth-interior.png",
+      "observation": "A real retained shelf and column are visible, but several rounded blind pockets remain and shelf/ceiling rims show repeated sharp triangular teeth. Pale blue is bounded-export clipping and does not establish a hole."
+    },
+    {
+      "id": "world-interior-003-seed-1747082241-region--5-6",
+      "seed": 1747082241,
+      "region": [
+        -5,
+        6
+      ],
+      "eye": [
+        -6855.6240234375,
+        -364.681396484375,
+        9911.68359375
+      ],
+      "source_mesh_sha256": "0e516b714479431364cadd7c8217a7ed368439d9bd86ce0a6598803f8e64f867",
+      "triangles": 459696,
+      "reviewed_directions": [
+        "+X east",
+        "-X west",
+        "+Z south",
+        "-Z north",
+        "+Y ceiling",
+        "-Y floor",
+        "+hydraulic axis (controller 111)",
+        "-hydraulic axis (controller 111)"
+      ],
+      "reviewed_panel_sha256": {
+        "world-interior-003-seed-1747082241-region--5-6-depth-interior.png": "45299bdd7eabc9015e4c4f17ab0f3f4a9cbf92a32b727cf244e0b404765f5a59",
+        "world-interior-003-seed-1747082241-region--5-6-depth-structural.png": "7da6679d54e7ced58a0c5e1747ec86ed6ddbf1dd8eb2ca33195b9034f8fe626e"
+      },
+      "preserved_panel": "docs/caves/evidence/stratigraphy-review/world-interior-003-seed-1747082241-region--5-6-depth-interior.png",
+      "observation": "A tall retained pillar and multiple elongated oval passages are visible, with sharp joining ribbons. The sections remain strongly rounded and aligned with the hydraulic axis. Pale blue is bounded-export clipping."
+    }
+  ]
+}

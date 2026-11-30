@@ -16,14 +16,36 @@ namespace PredatorIsle.Checks;
 /// </summary>
 internal static class CaveGeometryMetrics
 {
-    internal const string Schema = "cave-geometry-survey-v3";
+    internal const string Schema = "cave-geometry-survey-v4";
     private const int Grid = 8;
     private const float Voxel = 8;
     private static readonly Vector3I[] Neighbours =
         { Vector3I.Left, Vector3I.Right, Vector3I.Down, Vector3I.Up, Vector3I.Forward, Vector3I.Back };
     internal sealed record Result(D Report, double[] Descriptor);
     private sealed record Section(Vector3 Center, Vector3 Tangent, double Width, double Height,
-        double Asymmetry, double Sightline, double Floor, double Ceiling, bool Censored);
+        double Asymmetry, double Sightline, double Floor, double Ceiling, bool Censored,bool SurfaceExposed);
+
+    // A geological opening can extend above terrain without enabling the
+    // portal field's global daylight union. Such exterior feature air is not
+    // underground volume. Analysis rays that leave terrain are censored;
+    // treating a bounded weathering envelope's exterior cap as a cave ceiling
+    // would turn an open entrance into a misleading closed cross-section.
+    private sealed class SubsurfaceField:ICaveField
+    {
+        private readonly ICaveField source;
+        private readonly Func<double,double,double> surface;
+        internal int SurfaceTerminatedRays;
+        internal SubsurfaceField(ICaveField field,Func<double,double,double> terrain){source=field;surface=terrain;}
+        internal double Cover(Vector3 p)=>surface(p.X,p.Z)-p.Y;
+        internal double RawSample(Vector3 p)=>source.Sample(p);
+        public double Sample(Vector3 p)
+        {double value=source.Sample(p);return value>=0?value:Cover(p)<0?1:value;}
+        public Vector3 Normal(Vector3 p)=>source.Normal(p);
+        public bool HasChunk(Vector3I p)=>source.HasChunk(p);
+        public A PreciseShores=>source.PreciseShores;
+        public bool HasSurfaceColumn(Vector2I p)=>source.HasSurfaceColumn(p);
+        public double SurfaceHeight(Vector2 p)=>surface(p.X,p.Y);
+    }
 
     internal static Result Measure(ICaveField field, GodotObject source, IEnumerable<Vector3I> chunkKeys,
         Func<double, double, double> surface, long seed, bool extended, Action<bool, string> require,
@@ -38,7 +60,7 @@ internal static class CaveGeometryMetrics
         var chunkVolumes = new List<double>();
         var depth = new double[6];
         var elevation = new double[5];
-        long samples = 0, air = 0;
+        long samples = 0, air = 0,exteriorAir=0;
         double lowest = double.PositiveInfinity, highest = double.NegativeInfinity;
         const double cellVolume = Voxel * Voxel * Voxel;
         double weight = (double)chunks.Length / Math.Max(1, selected.Length);
@@ -56,9 +78,11 @@ internal static class CaveGeometryMetrics
                 double value = field.Sample(p); samples++;
                 require(double.IsFinite(value), "Non-finite sampled cave field at " + p);
                 if (value >= 0) continue;
+                double cover = surface(p.X, p.Z) - p.Y;
+                require(double.IsFinite(cover),"Non-finite terrain cover in geometry survey at "+p);
+                if(cover<0){exteriorAir++;continue;}
                 air++; chunkAir++;
                 lowest = Math.Min(lowest, p.Y); highest = Math.Max(highest, p.Y);
-                double cover = surface(p.X, p.Z) - p.Y;
                 int band = cover < 100 ? 0 : cover < 250 ? 1 : cover < 500 ? 2 : cover < 750 ? 3 : cover < 1000 ? 4 : 5;
                 depth[band] += cellVolume * weight;
                 int worldBand = p.Y < -900 ? 0 : p.Y < -600 ? 1 : p.Y < -300 ? 2 : p.Y < 0 ? 3 : 4;
@@ -68,23 +92,25 @@ internal static class CaveGeometryMetrics
             chunkVolumes.Add(chunkAir * cellVolume);
             if (chunkAir > 0) occupiedChunks.Add(key);
         }
+        var analysis=new SubsurfaceField(field,surface);
         var points = candidates.OrderBy(c => c.Rank).Take(extended ? 96 : 32).Select(c => c.Point).ToArray();
-        var sections = points.Select(p => CrossSection(field, p)).Where(s => s is not null).Select(s => s!).ToArray();
+        var attemptedSections=points.Select(p=>CrossSection(analysis,p)).Where(s=>s is not null).Select(s=>s!).ToArray();
+        var sections=attemptedSections.Where(s=>!s.SurfaceExposed).ToArray();
         var traces = new List<D>();
         var traced = new Dictionary<Section,D>();
         foreach (var section in sections.Take(extended ? 6 : 3))
-        { var trace=Trace(field,section); traces.Add(trace);traced.Add(section,trace); }
+        { var trace=Trace(analysis,section); traces.Add(trace);traced.Add(section,trace); }
         // Broad caverns often have no local centreline. Their failed traces
         // must not dilute the rate of repetitive *passage* geometry.
         var passageTraces=new List<D>();
         foreach(var section in sections.Where(s=>s.Width<24).Take(extended?6:3))
         {
-            if(!traced.TryGetValue(section,out var trace))trace=Trace(field,section);
+            if(!traced.TryGetValue(section,out var trace))trace=Trace(analysis,section);
             passageTraces.Add(trace);
         }
         var eligiblePassages=passageTraces.Where(t=>t["length_m"].AsDouble()>=48).ToArray();
         var localTopology = new A();
-        foreach (var key in occupiedChunks.Take(extended ? 4 : 2)) localTopology.Add(Topology(field, (Vector3)key * 64 - Vector3.One * 32));
+        foreach (var key in occupiedChunks.Take(extended ? 4 : 2)) localTopology.Add(Topology(analysis, (Vector3)key * 64 - Vector3.One * 32));
         int broad = sections.Count(s => s.Width >= 32 && s.Height >= 12);
         int narrow = sections.Count(s => s.Width < 20);
         double volume = air * cellVolume * weight;
@@ -99,15 +125,21 @@ internal static class CaveGeometryMetrics
         {
             ["indexed_chunks"] = chunks.Length, ["sampled_chunks"] = selected.Length,
             ["sampled_chunk_keys"] = Vectors(selected), ["field_samples"] = samples, ["air_samples"] = air,
+            ["above_surface_feature_air_samples"]=exteriorAir,["all_feature_air_samples"]=air+exteriorAir,
             ["sampling_voxel_m"] = Voxel, ["void_volume_estimate_m3"] = volume,
+            ["above_surface_feature_air_volume_estimate_m3"]=exteriorAir*cellVolume*weight,
+            ["all_feature_air_volume_estimate_m3"]=(air+exteriorAir)*cellVolume*weight,
             ["between_chunk_standard_error_m3"] = standardError,
-            ["volume_estimator"] = "Equal-probability chunk sample; one jittered field probe per 8m stratum. SE measures between-chunk uncertainty, not sub-voxel discretization error.",
+            ["volume_estimator"] = "Equal-probability chunk sample; one jittered field probe per 8m stratum. Underground volume requires nonnegative terrain cover; all above-surface feature air is separately retained. SE measures between-chunk uncertainty, not sub-voxel discretization error.",
             ["void_volume_by_cover_m3"] = Named(depth, "0-100", "100-250", "250-500", "500-750", "750-1000", "1000+"),
             ["void_volume_by_world_y_m3"] = Named(elevation, "below_-900", "-900_-600", "-600_-300", "-300_0", "above_0"),
             ["sampled_min_y"] = double.IsFinite(lowest) ? lowest : 0,
             ["sampled_max_y"] = double.IsFinite(highest) ? highest : 0,
             ["sampled_vertical_span_m"] = air > 0 ? highest - lowest : 0,
             ["cross_sections"] = sections.Length, ["section_origins"] = Points(sections.Select(s => s.Center)),
+            ["section_geometry_available"]=sections.Length>0,
+            ["cross_section_attempts"]=points.Length,["surface_exposed_sections"]=attemptedSections.Count(s=>s.SurfaceExposed),
+            ["surface_exposed_section_origins"]=Points(attemptedSections.Where(s=>s.SurfaceExposed).Select(s=>s.Center)),
             ["width_m"] = Distribution(sections.Select(s => s.Width)),
             ["height_m"] = Distribution(sections.Select(s => s.Height)),
             ["cross_section_asymmetry"] = Distribution(sections.Select(s => s.Asymmetry)),
@@ -116,8 +148,9 @@ internal static class CaveGeometryMetrics
             ["ray_limit_m"] = 192,
             ["broad_void_sample_fraction"] = Fraction(broad, sections.Length),
             ["narrow_void_sample_fraction"] = Fraction(narrow, sections.Length),
-            ["broad_void_estimate_m3"] = volume * Fraction(broad, sections.Length),
-            ["classification"] = "Broad: field-derived transverse width >=32m and height >=12m. Sections are sampled by void volume, not by route or room labels; capped rays are reported.",
+            ["broad_void_estimate_m3"] = volume * Fraction(broad, points.Length),
+            ["classification"] = "Broad: field-derived transverse width >=32m and height >=12m. Sections begin at uniform-by-underground-void probes. Sections with any analysis ray leaving the terrain are counted as surface-exposed and excluded without resampling; their weathering-envelope caps are not cave ceilings. Broad volume is a lower estimate from classified probes; unknown/exposed volume is retained separately. Capped interior rays are reported.",
+            ["unclassified_surface_exposed_void_estimate_m3"]=volume*Fraction(attemptedSections.Count(s=>s.SurfaceExposed),points.Length),
             ["field_derived_traces"] = new A(traces.Select(d => (Variant)d)),
             ["field_trace_attempts"]=traces.Count,["field_traces_reaching_48m"]=traces.Count(t=>t["length_m"].AsDouble()>=48),
             ["passage_derived_traces"]=new A(passageTraces.Select(d=>(Variant)d)),
@@ -125,10 +158,11 @@ internal static class CaveGeometryMetrics
             ["repetitive_passage_trace_fraction"]=Fraction(eligiblePassages.Count(t=>t["repetitive_corridor"].AsBool()),eligiblePassages.Length),
             ["passage_trace_rate_available"]=eligiblePassages.Length>0,
             ["trace_coverage_note"]="Passage traces start only in actual transverse width <24m. Repetition rate is conditional on traces reaching 48m; unavailable cases are retained and excluded from that rate's summary, never counted as nonrepetitive.",
-            ["surface_profiles"]=SurfaceProfiles(field,sections.Take(extended?24:8).ToArray()),
+            ["surface_profiles"]=SurfaceProfiles(analysis,sections.Take(extended?24:8).ToArray()),
             ["local_128m_topology_windows"] = localTopology,
             ["repetitive_corridor_trace_fraction"] = Fraction(traces.Count(t => t["repetitive_corridor"].AsBool()), traces.Count)
         };
+        report["surface_terminated_analysis_rays"]=analysis.SurfaceTerminatedRays;
         if (includeMeshes)
             report["extracted_meshes"] = CheckMeshes(field, source, occupiedChunks.Take(extended ? 4 : 1).ToArray(), require);
         report["measurement_ms"] = timer.Elapsed.TotalMilliseconds;
@@ -211,9 +245,19 @@ internal static class CaveGeometryMetrics
     internal static float Ray(ICaveField field, Vector3 p, Vector3 direction, float maximum = 192, float step = 1)
     {
         if (field.Sample(p) >= 0) return 0;
+        var underground=field as SubsurfaceField;
+        double verticalTerrain=underground is not null&&direction.X==0&&direction.Z==0
+            ?underground.SurfaceHeight(new Vector2(p.X,p.Z)):double.NaN;
         for (float distance = step; distance <= maximum; distance += step)
         {
-            if (field.Sample(p + direction * distance) < 0) continue;
+            var point=p+direction*distance;
+            if(underground is not null)
+            {
+                if((double.IsFinite(verticalTerrain)?verticalTerrain-point.Y:underground.Cover(point))<0)
+                {underground.SurfaceTerminatedRays++;return maximum;}
+                if(underground.RawSample(point)<0)continue;
+            }
+            else if(field.Sample(point)<0)continue;
             float air = distance - step, solid = distance;
             for (int i = 0; i < 5; i++)
             {
@@ -228,6 +272,7 @@ internal static class CaveGeometryMetrics
     private static Section? CrossSection(ICaveField field, Vector3 point, Vector3? forcedDirection = null)
     {
         if (field.Sample(point) >= 0) return null;
+        var underground=field as SubsurfaceField;int exposedBefore=underground?.SurfaceTerminatedRays??0;
         var tangent = forcedDirection ?? Vector3.Right;
         if (forcedDirection is null)
         {
@@ -262,8 +307,9 @@ internal static class CaveGeometryMetrics
             asymmetry += Math.Abs(a - b); cutWeight += a + b;
         }
         double sight = Math.Max(Ray(field, point, tangent), Ray(field, point, -tangent));
+        bool surfaceExposed=(underground?.SurfaceTerminatedRays??0)>exposedBefore;
         return new Section(point, tangent, width, height, cutWeight > 0 ? asymmetry / cutWeight : 0,
-            sight, floor, ceiling, left >= 192 || right >= 192 || down >= 192 || up >= 192 || sight >= 192);
+            sight, floor, ceiling, left >= 192 || right >= 192 || down >= 192 || up >= 192 || sight >= 192||surfaceExposed,surfaceExposed);
     }
 
     private static D Trace(ICaveField field, Section start)
@@ -287,7 +333,7 @@ internal static class CaveGeometryMetrics
             var next = point + bestDirection * 4;
             if (field.Sample(next) >= 0) break;
             var s = CrossSection(field, next, bestDirection);
-            if (s is null) break;
+            if (s is null||s.SurfaceExposed) break;
             // Large recenter jumps are not a valid local centreline step.
             var shift = s.Center - next;
             if (shift.Length() > 4 || points.Any(p => p.DistanceTo(s.Center) < 1)) break;
@@ -547,6 +593,6 @@ internal static class CaveGeometryMetrics
         }
         return new D { ["pairs"] = distances.Count, ["standardized_morphology_distance"] = Distribution(distances),
             ["near_duplicate_fraction_below_0_1"] = (double)distances.Count(d => d < .1) / distances.Count,
-            ["scope"] = "Distance between geometry distribution descriptors, standardized within this sample. A diagnostic for similar outputs, not proof of perceptual uniqueness." };
+            ["scope"] = "Distance between available enclosed-underground geometry distribution descriptors, standardized within this sample. Cases without an enclosed section remain in the cohort and are reported unavailable, never assigned zero dimensions. A diagnostic for similar outputs, not proof of perceptual uniqueness." };
     }
 }

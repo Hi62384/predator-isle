@@ -1,0 +1,420 @@
+--- /dev/null
++++ b/scripts/csharp/terrain/TerrainSurfaceScratch.cs
+@@ -0,0 +1,110 @@
++using System;
++using System.Collections.Generic;
++using System.Runtime.CompilerServices;
++using System.Threading;
++
++namespace PredatorIsle.Terrain;
++
++/// <summary>
++/// Bounded private value-only sampling scratch. Leased buffers never become
++/// published products. Oversized requests still run at full resolution using
++/// transient storage and cannot enlarge the retained pool.
++/// </summary>
++internal sealed class TerrainSurfaceScratch
++{
++    internal sealed class Lease : IDisposable
++    {
++        private TerrainRingMeshGeometry.Sample[]? buffer;
++        private readonly TerrainSurfaceScratch owner;
++        private readonly bool retained;
++        private readonly long epoch;
++        internal Lease(TerrainSurfaceScratch owner,TerrainRingMeshGeometry.Sample[] buffer,bool retained,long epoch)
++        {this.owner=owner;this.buffer=buffer;this.retained=retained;this.epoch=epoch;}
++        internal TerrainRingMeshGeometry.Sample[] Buffer=>buffer??throw new ObjectDisposedException(nameof(Lease));
++        public void Dispose()
++        {
++            var released=Interlocked.Exchange(ref buffer,null);
++            if(released is not null)owner.Return(released,retained,epoch);
++        }
++    }
++
++    internal const long DefaultByteLimit=8L*1024*1024;
++    private readonly object gate=new();
++    private readonly List<TerrainRingMeshGeometry.Sample[]> idle;
++    private readonly int countLimit;
++    private readonly long byteLimit;
++    private long ownedBytes,idleBytes,activeBytes,epoch,reuses,created;
++    private int ownedCount,activeCount;
++    internal long OwnedBytes=>Interlocked.Read(ref ownedBytes);
++    internal long IdleBytes=>Interlocked.Read(ref idleBytes);
++    internal long ActiveBytes=>Interlocked.Read(ref activeBytes);
++    internal int ActiveCount=>Volatile.Read(ref activeCount);
++    internal long Reuses=>Interlocked.Read(ref reuses);
++    internal long Created=>Interlocked.Read(ref created);
++    internal long ByteLimit=>byteLimit;
++    internal static long Bytes(int count)=>24L+(long)Unsafe.SizeOf<TerrainRingMeshGeometry.Sample>()*count;
++
++    internal TerrainSurfaceScratch(long byteLimit=DefaultByteLimit,int countLimit=8)
++    {
++        if(byteLimit<0||countLimit<1)throw new ArgumentOutOfRangeException();
++        this.byteLimit=byteLimit;this.countLimit=countLimit;
++        idle=new(countLimit);
++    }
++    internal Lease Acquire(int count,bool reuse=true)
++    {
++        if(count<0)throw new ArgumentOutOfRangeException(nameof(count));
++        TerrainRingMeshGeometry.Sample[]? buffer=null;bool retain=false;long version;
++        long size=Bytes(count);
++        lock(gate)
++        {
++            version=epoch;
++            if(reuse)
++            {
++                int chosen=-1;
++                for(int i=0;i<idle.Count;i++)if(idle[i].Length>=count&&
++                    (chosen<0||idle[i].Length<idle[chosen].Length))chosen=i;
++                if(chosen>=0)
++                {
++                    buffer=idle[chosen];idle.RemoveAt(chosen);idleBytes-=Bytes(buffer.Length);
++                    retain=true;reuses++;
++                }
++                else if(ownedCount<countLimit&&ownedBytes+size<=byteLimit)
++                {ownedBytes+=size;ownedCount++;retain=true;}
++            }
++        }
++        // Array allocation may invoke the GC. Never hold the ownership lock
++        // during that allocation, including for an uncached large grid.
++        try
++        {
++            if(buffer is null){buffer=new TerrainRingMeshGeometry.Sample[count];Interlocked.Increment(ref created);}
++            var lease=new Lease(this,buffer,retain,version);
++            Interlocked.Add(ref activeBytes,Bytes(buffer.Length));Interlocked.Increment(ref activeCount);
++            return lease;
++        }
++        catch
++        {
++            if(retain)lock(gate){ownedBytes-=buffer is null?size:Bytes(buffer.Length);ownedCount--;}
++            throw;
++        }
++    }
++    private void Return(TerrainRingMeshGeometry.Sample[] buffer,bool retained,long version)
++    {
++        long bytes=Bytes(buffer.Length);
++        Interlocked.Add(ref activeBytes,-bytes);Interlocked.Decrement(ref activeCount);
++        if(!retained)return;
++        lock(gate)
++        {
++            if(version==epoch){idle.Add(buffer);idleBytes+=bytes;}
++            else{ownedBytes-=bytes;ownedCount--;}
++        }
++    }
++    internal void Clear()
++    {
++        lock(gate)
++        {
++            // In-flight leases retain their reservation until returned. They
++            // cannot repopulate the cleared pool or evade its hard byte bound.
++            ownedBytes-=idleBytes;ownedCount-=idle.Count;idleBytes=0;idle.Clear();epoch++;
++        }
++    }
++}
+--- a/scripts/csharp/terrain/TerrainRingMeshGeometry.cs
++++ b/scripts/csharp/terrain/TerrainRingMeshGeometry.cs
+@@ -45,6 +45,8 @@
+     }
+     private readonly TerrainRingTopology topology;
+     private readonly bool filterDistant;
++    internal TerrainSurfaceScratch SurfaceScratch {get;}=new();
++    internal bool ReuseSurfaceScratch {get;set;}=true;
+     // Source-agnostic geometry probes can add 180 expensive canonical biome
+     // samples per middle ring, even when the user explicitly disables
+     // refinement. Do not execute those probes in that configuration.
+@@ -241,7 +243,7 @@
+     private Data BuildSurface(TerrainMeshBuilder builder,TerrainRingLayout.Patch patch,int resolution,Func<bool>? cancelled,Action<string>? stage,TerrainSharedSamples? shared)
+     {
+         var filter=filterDistant&&patch.Key.Z>=2?filters.GetValue(builder,key=>new TerrainRingHeightFilter(key._native_height)):null;double footprint=patch.Size/resolution;
+-        var grid=topology.Get(resolution,patch.Key.Z>0,patch.Hole);var axis=grid.Axis.Span;int row=axis.Length,count=grid.VertexCount;var samples=new Sample[count];var vertices=new Vector3[count];var normals=new Vector3[count];var colors=new Color[count];var uv=new Vector2[count];var surface=new Vector2[count];var geology=new float[count*4];var forest=new float[count*4];var savanna=new float[count*4];var swamp=new float[count*4];bool mountain=false,badlands=false;var field=builder._native_height;
++        var grid=topology.Get(resolution,patch.Key.Z>0,patch.Hole);var axis=grid.Axis.Span;int row=axis.Length,count=grid.VertexCount;using var scratch=SurfaceScratch.Acquire(count,ReuseSurfaceScratch);var samples=scratch.Buffer;var vertices=new Vector3[count];var normals=new Vector3[count];var colors=new Color[count];var uv=new Vector2[count];var surface=new Vector2[count];var geology=new float[count*4];var forest=new float[count*4];var savanna=new float[count*4];var swamp=new float[count*4];bool mountain=false,badlands=false;var field=builder._native_height;
+         for(int z=0;z<row;z++)
+         {
+             if(cancelled?.Invoke()==true)throw new OperationCanceledException();for(int x=0;x<row;x++){int i=z*row+x;double lx=patch.Size*axis[x]/grid.Denominator,lz=patch.Size*axis[z]/grid.Denominator;double wx=patch.OriginX+lx,wz=patch.OriginZ+lz;var captured=shared?.GetSurface(wx,wz,()=>{var controls=Capture(builder,wx,wz,out double height);return new TerrainSharedSamples.Surface(height,controls);});double canonicalHeight;Sample sample;if(captured is not null){canonicalHeight=captured.Height;sample=captured.Controls;}else sample=Capture(builder,wx,wz,out canonicalHeight);if(filter is not null)sample=sample with{Height=(float)filter.Sample(patch.OriginX+lx,patch.OriginZ+lz,footprint,builder.water_level,canonicalHeight)};samples[i]=sample;vertices[i]=new Vector3((float)lx,sample.Height,(float)lz);mountain|=sample.Mountain.X>=65536;badlands|=sample.Badlands.X>0;}
+--- a/scripts/csharp/terrain/TerrainRingStream.cs
++++ b/scripts/csharp/terrain/TerrainRingStream.cs
+@@ -110,6 +110,11 @@
+                 ["physics_native_active"]=physicsPreparations.Count(p=>p.IsPreparing),
+                 ["physics_preparation_spaces"]=physicsPreparations.Count,
+                 ["transition_scratch_bytes"]=transitionCache.BoundaryScratchBytes,
++                ["surface_scratch_owned_bytes"]=geometry.SurfaceScratch.OwnedBytes,
++                ["surface_scratch_active_bytes"]=geometry.SurfaceScratch.ActiveBytes,
++                ["surface_scratch_active_leases"]=geometry.SurfaceScratch.ActiveCount,
++                ["surface_scratch_reuses"]=geometry.SurfaceScratch.Reuses,
++                ["surface_scratch_arrays_created"]=geometry.SurfaceScratch.Created,
+                 ["flight_interest_active"]=flightWindow is not null,["flight_queue_patches"]=flightQueue.Count,
+                 ["flight_focus"]=FlightFocus,["flight_velocity"]=flightVelocity,
+                 ["outer_distance_layers"]=OuterLayerProgress,
+@@ -397,6 +402,9 @@
+     public int ReadyPatches=>ready.Count;
+     public Godot.Collections.Array JobStages{get{var result=new Godot.Collections.Array();foreach(var job in jobs.Values)result.Add(new Godot.Collections.Dictionary{["key"]=job.Key.Patch.Key,["level"]=job.Key.Patch.Key.Z,["seconds"]=(Time.GetTicksUsec()-job.Started)/1000000.0,["stage"]=Volatile.Read(ref job.Progress.Stage)});return result;}}
+     public long ResidentCacheBytes=>cacheBytes;
++    internal long SurfaceScratchBytes=>geometry.SurfaceScratch.OwnedBytes;
++    internal int SurfaceScratchLeases=>geometry.SurfaceScratch.ActiveCount;
++    internal bool ReuseSurfaceScratch {get=>geometry.ReuseSurfaceScratch;set=>geometry.ReuseSurfaceScratch=value;}
+     public long Generation=>generation;
+     internal long FlightProductRevision{get;private set;}
+     internal int MaxStartsPerTick{get;set;}=int.MaxValue;
+@@ -942,7 +950,7 @@
+     }
+     private void Touch(Cached entry){lru.Remove(entry.Order);lru.AddLast(entry.Order);}
+     private void RemoveCache(Key key){if(!cache.Remove(key,out var entry))return;prefetched.Remove(key);lru.Remove(entry.Order);cacheBytes-=entry.Bytes;}
+-    private void Trim(){while(cacheBytes>Math.Max(CacheBudgetBytes-(ShareSamples?TerrainSharedSamples.BudgetBytes:0)-groundCells.Bytes-transitionCache.BoundaryScratchBytes,0)&&lru.First is not null)RemoveCache(lru.First.Value);}
++    private void Trim(){while(cacheBytes>Math.Max(CacheBudgetBytes-(ShareSamples?TerrainSharedSamples.BudgetBytes:0)-groundCells.Bytes-transitionCache.BoundaryScratchBytes-geometry.SurfaceScratch.OwnedBytes,0)&&lru.First is not null)RemoveCache(lru.First.Value);}
+     public void Dispose()
+     {
+         if(disposed)return;
+@@ -973,7 +981,7 @@
+         physicsPreparations.Clear();
+         foreach(var entry in idle)entry.Builder.Dispose();
+         idle.Clear();ready.Clear();cache.Clear();lru.Clear();wanted.Clear();wantedByTile.Clear();
+-        prefetch.Clear();prefetched.Clear();pending.Clear();transitionCache.Clear();
++        prefetch.Clear();prefetched.Clear();pending.Clear();transitionCache.Clear();geometry.SurfaceScratch.Clear();
+         outerTimings.Clear();outerTimingIdentity=null;
+         // Flight products own prepared native shapes too. A disposed stream
+         // must not retain the last speculative window until the host is GC'd.
+--- a/scripts/csharp/terrain/ChunkTerrainRings.cs
++++ b/scripts/csharp/terrain/ChunkTerrainRings.cs
+@@ -234,7 +234,7 @@
+         var errors=ring_settings.validation_errors();if(errors.Count>0)throw new InvalidOperationException("Invalid ring configuration: "+string.Join(" ",errors));
+         chunk_size=ring_settings.base_patch_metres;maximum_lod=ring_settings.outer_rings;chunk_resolution=close_resolution=middle_resolution=ring_settings.subdivisions();worker_count=Math.Max(1,Math.Min(worker_count,ring_settings.maximum_workers));upload_budget_ms=ring_settings.upload_budget_ms;ringLayout=new TerrainRingLayout(chunk_size,maximum_lod,ring_settings.render_distance_metres);maximum_lod=ringLayout.OuterRings;
+         var topology=new TerrainRingTopology();
+-        ringStream=new TerrainRingStream(topology,ring_settings.filtered_distant_heights){GenerateShapeRefinement=false,ShareSamples=(ring_settings.shared_samples||OS.GetCmdlineUserArgs().Contains("terrain-shared-samples=on"))&&!OS.GetCmdlineUserArgs().Contains("terrain-shared-samples=off"),GpuGrids=!authority_only&&(ring_settings.gpu_render_grids||OS.GetCmdlineUserArgs().Contains("terrain-render=grid"))&&!OS.GetCmdlineUserArgs().Contains("terrain-render=cpu"),MaximumWorkers=worker_count,CacheBudgetBytes=(long)ring_settings.cache_mebibytes*1024*1024};ringBudget=new TerrainRingBudget(ring_settings);
++        ringStream=new TerrainRingStream(topology,ring_settings.filtered_distant_heights){GenerateShapeRefinement=false,ReuseSurfaceScratch=!OS.GetCmdlineUserArgs().Contains("terrain-surface-scratch=off"),ShareSamples=(ring_settings.shared_samples||OS.GetCmdlineUserArgs().Contains("terrain-shared-samples=on"))&&!OS.GetCmdlineUserArgs().Contains("terrain-shared-samples=off"),GpuGrids=!authority_only&&(ring_settings.gpu_render_grids||OS.GetCmdlineUserArgs().Contains("terrain-render=grid"))&&!OS.GetCmdlineUserArgs().Contains("terrain-render=cpu"),MaximumWorkers=worker_count,CacheBudgetBytes=(long)ring_settings.cache_mebibytes*1024*1024};ringBudget=new TerrainRingBudget(ring_settings);
+         if(!authority_only&&(show_ring_debug_map||OS.GetCmdlineUserArgs().Contains("terrain-ring-debug-map")))
+         {
+             var overlay=new CanvasLayer{Layer=90};AddChild(overlay);
+--- /dev/null
++++ b/tools/csharp/TerrainSurfaceScratchChecks.cs
+@@ -0,0 +1,176 @@
++using Godot;
++using PredatorIsle.Terrain;
++using System;
++using System.Diagnostics;
++using System.Collections.Generic;
++using System.IO;
++using System.Linq;
++using System.Runtime.CompilerServices;
++using System.Runtime.InteropServices;
++using System.Threading;
++using System.Threading.Tasks;
++using A=Godot.Collections.Array;
++using D=Godot.Collections.Dictionary;
++
++namespace PredatorIsle.Checks;
++
++internal static class TerrainSurfaceScratchChecks
++{
++    internal static D Run(Action<bool,string> require)
++    {
++        require(!RuntimeHelpers.IsReferenceOrContainsReferences<TerrainRingMeshGeometry.Sample>(),
++            "Surface scratch acquired reference-bearing sample records.");
++        CheckOwnership(require);
++        using var resources=new TerrainBenchmarkResources();
++        var settings=resources.Retain(GD.Load<Resource>("res://config/world/terrain_settings.tres"));
++        TerrainMeshBuilder Builder(long seed)
++        {
++            var result=new TerrainMeshBuilder{world_seed=seed,water_level=0,
++                settings=resources.Retain(settings.DuplicateDeep(Resource.DeepDuplicateMode.All))};
++            result._configure_noise();return result;
++        }
++        using var plainBuilder=Builder(73921);
++        using var pooledBuilder=Builder(73921);
++        var plain=new TerrainRingMeshGeometry(new TerrainRingTopology()){ReuseSurfaceScratch=false};
++        var pooled=new TerrainRingMeshGeometry(new TerrainRingTopology());
++        var cases=new[]{new Vector3I(21,-80,0),new Vector3I(4,-16,1),new Vector3I(0,-3,2),new Vector3I(0,-1,3)};
++        var retained=new System.Collections.Generic.List<(TerrainRingMeshGeometry.Data Data,byte[] Snapshot)>();
++        var records=new A();long actualSavings=0,expectedSavings=0;
++        foreach(var cell in cases)
++        {
++            var patch=new TerrainRingLayout.Patch(cell,TerrainRingResidency.Size(cell.Z),TerrainRingLayout.Mask.None);
++            var expected=plain.Build(plainBuilder,patch,32,surfaceOnly:true);
++            var actual=pooled.Build(pooledBuilder,patch,32,surfaceOnly:true);
++            var bytes=Snapshot(expected);
++            require(bytes.AsSpan().SequenceEqual(Snapshot(actual)),
++                "Scratch reuse changed ordered vertices, normals, material channels, atlas bytes or water controls.");
++            retained.Add((actual,Snapshot(actual)));
++            for(int repeat=0;repeat<4;repeat++)
++            {
++                (TerrainRingMeshGeometry.Data Data,long Bytes,double Milliseconds,long ScratchArrays) Build(TerrainRingMeshGeometry geometry,TerrainMeshBuilder builder)
++                {
++                    long created=geometry.SurfaceScratch.Created;
++                    long allocated=GC.GetAllocatedBytesForCurrentThread(),start=Stopwatch.GetTimestamp();
++                    var result=geometry.Build(builder,patch,32,surfaceOnly:true);
++                    double elapsed=(Stopwatch.GetTimestamp()-start)*1000.0/Stopwatch.Frequency;
++                    return(result,GC.GetAllocatedBytesForCurrentThread()-allocated,elapsed,geometry.SurfaceScratch.Created-created);
++                }
++                var baseline=repeat%2==0?Build(plain,plainBuilder):default;
++                var candidate=Build(pooled,pooledBuilder);
++                if(repeat%2!=0)baseline=Build(plain,plainBuilder);
++                require(Snapshot(baseline.Data).AsSpan().SequenceEqual(Snapshot(candidate.Data)),
++                    "Warm pooled surface generation changed complete numerical products.");
++                long scratchBytes=TerrainSurfaceScratch.Bytes(actual.Topology.VertexCount);
++                require(baseline.ScratchArrays==1&&candidate.ScratchArrays==0,
++                    "A warm pooled surface build still allocated a complete sample array.");
++                actualSavings+=baseline.Bytes-candidate.Bytes;expectedSavings+=scratchBytes;
++                records.Add(new D{["tile"]=cell,["repeat"]=repeat,["vertices"]=actual.Topology.VertexCount,
++                    ["plain_allocated_bytes"]=baseline.Bytes,["pooled_allocated_bytes"]=candidate.Bytes,
++                    ["saved_bytes"]=baseline.Bytes-candidate.Bytes,["expected_sample_array_bytes"]=scratchBytes,
++                    ["plain_new_sample_arrays"]=baseline.ScratchArrays,["pooled_new_sample_arrays"]=candidate.ScratchArrays,
++                    ["plain_generation_ms"]=baseline.Milliseconds,["pooled_generation_ms"]=candidate.Milliseconds});
++            }
++            require(pooled.SurfaceScratch.ActiveCount==0&&pooled.SurfaceScratch.OwnedBytes<=pooled.SurfaceScratch.ByteLimit,
++                "Completed surface generation retained a lease or exceeded the hard scratch budget.");
++        }
++        // Native binding registries and sampler caches can allocate on
++        // different individual calls. Keep every observation, assert exact
++        // scratch lifecycle above, and compare allocation across the full
++        // fixed cohort rather than requiring equal unrelated bookkeeping.
++        require(actualSavings>=expectedSavings*.9,
++            $"The complete surface cohort did not show the expected managed allocation reduction ({actualSavings}/{expectedSavings}).");
++        var fullPatch=new TerrainRingLayout.Patch(new Vector3I(4,-16,1),160,TerrainRingLayout.Mask.None);
++        var fullPlain=plain.Build(plainBuilder,fullPatch,16);
++        var fullPooled=pooled.Build(pooledBuilder,fullPatch,16);
++        require(Snapshot(fullPlain).AsSpan().SequenceEqual(Snapshot(fullPooled)),
++            "Scratch reuse changed complete surface and authoritative collision products.");
++        bool sampling=false,cancelled=false;int rows=0;
++        try
++        {
++            pooled.Build(pooledBuilder,fullPatch,32,()=>sampling&&++rows==3,
++                stage=>{if(stage=="surface samples")sampling=true;},surfaceOnly:true);
++        }
++        catch(OperationCanceledException){cancelled=true;}
++        require(cancelled&&rows==3&&pooled.SurfaceScratch.ActiveCount==0,
++            "Cancellation during actual surface sampling leaked the private buffer lease.");
++        using var changedPooled=Builder(73922);
++        using var changedPlain=Builder(73922);
++        var next=pooled.Build(changedPooled,fullPatch,32,surfaceOnly:true);
++        var nextReference=plain.Build(changedPlain,fullPatch,32,surfaceOnly:true);
++        require(Snapshot(next).AsSpan().SequenceEqual(Snapshot(nextReference)),
++            "A source change reused cancelled or previous-seed sample contents.");
++        foreach(var prior in retained)require(Snapshot(prior.Data).AsSpan().SequenceEqual(prior.Snapshot),
++            "Returning/reusing sample scratch mutated an earlier published product.");
++        long held=pooled.SurfaceScratch.OwnedBytes;
++        pooled.SurfaceScratch.Clear();plain.SurfaceScratch.Clear();
++        require(held>0&&pooled.SurfaceScratch.OwnedBytes==0&&pooled.SurfaceScratch.ActiveCount==0,
++            "Surface scratch shutdown retained cached arrays or active leases.");
++        return new D{["seed"]=73921,["changed_seed"]=73922,["records"]=records,
++            ["retained_bytes_before_clear"]=held,["retained_byte_limit"]=TerrainSurfaceScratch.DefaultByteLimit,
++            ["cohort_actual_saved_bytes"]=actualSavings,["cohort_expected_sample_array_bytes"]=expectedSavings,
++            ["scope"]="Exact saved-world CPU surface products across all four physical levels; value-only private scratch, full collision output, source change, concurrent ownership, cancellation and clear. Generation timings require a quiet run for comparison; no rendered FPS claim."};
++    }
++
++    private static void CheckOwnership(Action<bool,string> require)
++    {
++        long limit=TerrainSurfaceScratch.Bytes(64)*2;
++        var pool=new TerrainSurfaceScratch(limit);
++        using var ready=new CountdownEvent(4);
++        using var release=new ManualResetEventSlim();
++        var arrays=new TerrainRingMeshGeometry.Sample[4][];
++        var tasks=Enumerable.Range(0,4).Select(index=>Task.Run(()=>
++        {
++            using var lease=pool.Acquire(64);
++            arrays[index]=lease.Buffer;lease.Buffer[0]=new TerrainRingMeshGeometry.Sample() with{Height=index+1};
++            ready.Signal();release.Wait();
++            return lease.Buffer[0].Height==index+1;
++        })).ToArray();
++        try
++        {
++            require(ready.Wait(5000),"Concurrent surface scratch fixture did not start.");
++            require(pool.ActiveCount==4&&arrays.Distinct(ReferenceEqualityComparer.Instance).Count()==4,
++                "Concurrent workers shared a writable surface buffer.");
++            require(pool.OwnedBytes<=limit&&pool.ActiveBytes>pool.OwnedBytes,
++                "Concurrent overflow enlarged the retained pool or slowed work instead of using transient storage.");
++            pool.Clear();
++            require(pool.IdleBytes==0&&pool.OwnedBytes<=limit,
++                "Clearing a pool invalidated in-flight ownership accounting.");
++        }
++        finally{release.Set();Task.WaitAll(tasks);}
++        require(tasks.All(task=>task.Result)&&pool.ActiveCount==0&&pool.OwnedBytes==0,
++            "A stale concurrent lease corrupted its values or repopulated a cleared pool.");
++        var one=pool.Acquire(64);one.Dispose();one.Dispose();
++        require(pool.ActiveCount==0&&pool.OwnedBytes==TerrainSurfaceScratch.Bytes(64),
++            "Idempotent scratch disposal lost or duplicated ownership.");
++        using(var next=pool.Acquire(32))require(pool.Reuses==1,
++            "A compatible smaller grid failed to reuse a retained private buffer.");
++        long held=pool.OwnedBytes;
++        using(var huge=pool.Acquire(129))require(huge.Buffer.Length==129&&pool.OwnedBytes==held,
++            "An oversized request changed its resolution or escaped the retained byte bound.");
++        pool.Clear();
++        require(pool.ActiveCount==0&&pool.ActiveBytes==0&&pool.OwnedBytes==0,
++            "Scratch cleanup retained managed storage after all workers completed.");
++    }
++
++    private static byte[] Snapshot(TerrainRingMeshGeometry.Data data)
++    {
++        using var bytes=new MemoryStream();using var writer=new BinaryWriter(bytes);
++        void Write<T>(T[] values) where T:unmanaged
++        {writer.Write(values.Length);writer.Write(MemoryMarshal.AsBytes(values.AsSpan()));}
++        var p=data.Products!;
++        Write(p.Vertices);Write(p.Normals);Write(p.Colors);Write(p.Uv);Write(p.Surface);
++        Write(p.C0);Write(p.C1);Write(p.C2);Write(p.C3);
++        Write(data.Topology.Indices.ToArray());Write(data.ExtensionData);Write(data.AlienFlow);Write(data.RefinementRegions);
++        writer.Write(data.ExtensionRows);writer.Write(data.ExtensionMask);writer.Write(data.BadlandsSlot);
++        writer.Write(data.AlienFlowRows);writer.Write(data.HasMountain);
++        writer.Write(data.WaterEnabled);writer.Write(data.BeachesEnabled);writer.Write(data.WaterLevel);
++        using(var structures=Variant.From(data.Structures))Write(GD.VarToBytes(structures));
++        using(var features=Variant.From(data.Features))Write(GD.VarToBytes(features));
++        using(var flow=Variant.From(data.StructureFlow))Write(GD.VarToBytes(flow));
++        if(data.AuthoritativeGround.Count>0)
++        {Write(data.AuthoritativeGround[(int)Mesh.ArrayType.Vertex].AsVector3Array());Write(data.AuthoritativeGround[(int)Mesh.ArrayType.Index].AsInt32Array());}
++        if(data.Collision.TryGetValue("ground_faces",out var ground))Write(ground.AsVector3Array());
++        if(data.Collision.TryGetValue("cavity_faces",out var cavity))Write(cavity.AsVector3Array());
++        return bytes.ToArray();
++    }
++}
+--- a/tools/csharp/TerrainCollisionStreamCheck.cs
++++ b/tools/csharp/TerrainCollisionStreamCheck.cs
+@@ -52,6 +52,7 @@
+             using var stream = new TerrainRingStream(new TerrainRingTopology())
+             {
+                 GenerateShapeRefinement = false, MaximumWorkers = 4,
++                ReuseSurfaceScratch=!OS.GetCmdlineUserArgs().Contains("surface-scratch=off"),
+                 AllowLocalPublication = false, ConcurrentPublication = true,
+                 CacheBudgetBytes = 256L * 1024 * 1024
+             };
+@@ -75,8 +76,9 @@
+                 Require(first[i].GroundRevision != changed[i].GroundRevision &&
+                     !ReferenceEquals(first[i].PreparedGroundShape, changed[i].PreparedGroundShape),
+                     "A new source revision retained stale collision.");
+-            Require(stream.ResidentCacheBytes <= stream.CacheBudgetBytes,
+-                "Terrain stream exceeded its own bounded cache estimate.");
++            Require(stream.ResidentCacheBytes+stream.SurfaceScratchBytes<=stream.CacheBudgetBytes&&
++                stream.SurfaceScratchBytes<=TerrainSurfaceScratch.DefaultByteLimit,
++                "Terrain stream omitted private scratch from its bounded cache estimate.");
+             foreach(var position in new[]{new Vector2(2031,-299),new Vector2(-2033,301),new Vector2(-.1f,1999)})
+             foreach(var velocity in new[]{new Vector2(0,-105),new Vector2(105,0),new Vector2(-75,75)})
+             {
+@@ -110,6 +112,8 @@
+             cancelled.Dispose();
+             Require(cleanup.Elapsed.TotalSeconds < 5 && cancelled.RunningJobs == 0 && cancelled.LastError.Length == 0,
+                 "Disposing an active collision stream stalled, leaked a worker or reported an error.");
++            Require(cancelled.SurfaceScratchBytes==0&&cancelled.SurfaceScratchLeases==0,
++                "Disposing an active terrain stream retained surface scratch leases or cache storage.");
+             await TerrainWorkerSettingsChecks.Run(Require);
+             var measurements = new D
+             {
+@@ -119,6 +123,8 @@
+                 ["separate_physics_thread"] = ProjectSettings.GetSetting("physics/3d/run_on_separate_thread", false),
+                 ["native_preparation_supported"] = TerrainPhysicsPreparation.IsSupported,
+                 ["shutdown_during_native_ms"] = cleanup.Elapsed.TotalMilliseconds,
++                ["surface_scratch_enabled"]=stream.ReuseSurfaceScratch,
++                ["surface_scratch_retained_bytes"]=stream.SurfaceScratchBytes,
+                 ["scope"] = "Saved-world seed 73921, sequential three-tile 160 m batches, exact terrain collision. Tick, attach, end-to-end latency, throughput, process memory and managed memory are separate. This is not rendered-game or 105 m/s flight performance."
+             };
+             MigrationEvidence.Write("collision-stream", checks, true, measurements);
+--- a/tools/csharp/CollisionPreparationCheck.cs
++++ b/tools/csharp/CollisionPreparationCheck.cs
+@@ -26,6 +26,12 @@
+         var records = new A();
+         try
+         {
++            if(OS.GetCmdlineUserArgs().Contains("surface-scratch-only"))
++            {
++                var result=TerrainSurfaceScratchChecks.Run(Require);
++                MigrationEvidence.Write("surface-scratch",checks,true,result);
++                GD.Print($"Surface scratch checks passed: {checks}.");GetTree().Quit();return;
++            }
+             if(OS.GetCmdlineUserArgs().Contains("payload-native-lifetime-only"))
+             {
+                 var result=TerrainPayloadLifetimeChecks.Run(Require);

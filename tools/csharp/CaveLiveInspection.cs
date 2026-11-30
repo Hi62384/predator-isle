@@ -27,8 +27,15 @@ public partial class CaveLiveInspection : Node
     {
         long seed=73921;var region=Vector2I.Zero;var eye=Vector3.Inf;var look=Vector3.Forward;
         string folder=ProjectSettings.GlobalizePath("res://.godot/cave-visual-evidence");
-        Node? world=null;bool neutral=false;
+        Node? world=null;bool neutral=false,automatic=false;
         var captures=new A();evidence["captures"]=captures;
+        var startup=new D();evidence["startup_phases_ms"]=startup;
+        ulong phase=Time.GetTicksUsec();
+        void Mark(string name)
+        {
+            ulong now=Time.GetTicksUsec();startup[name]=(now-phase)/1000.0;phase=now;
+            GD.Print($"LIVE_CAVE_PHASE {name}={startup[name]}");
+        }
         try
         {
             foreach(var arg in OS.GetCmdlineUserArgs())
@@ -39,32 +46,57 @@ public partial class CaveLiveInspection : Node
                 else if(arg.StartsWith("look="))look=Vector(arg[5..]).Normalized();
                 else if(arg.StartsWith("capture-dir="))folder=ProjectSettings.GlobalizePath(arg[12..]);
                 else if(arg=="neutral")neutral=true;
+                else if(arg=="automatic")automatic=true;
             }
             Require(DisplayServer.GetName()!="headless","Live visual inspection requires a graphical Godot environment");
             Require(eye.IsFinite()&&look.IsFinite()&&look.LengthSquared()>.5f,"A finite recorded eye and view direction are required");
             Directory.CreateDirectory(folder);
             evidence["seed"]=seed;evidence["region"]=region;evidence["recorded_eye"]=eye;
             evidence["adapter"]=RenderingServer.GetVideoAdapterName();
-            evidence["scope"]="Actual main-scene manual flight and viewport captures at a recorded ordinary cave. Does not establish all-world morphology or hardware frame pacing.";
+            evidence["scope"]="Actual main-scene flight and viewport captures at a recorded ordinary cave. Does not establish all-world morphology or hardware frame pacing.";
             GD.Print($"LIVE_CAVE_INSPECTION creating scene seed={seed} region={region} eye={eye}");
             world=GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
+            Mark("scene_resource_and_instance_ms");
             var terrain=world.GetNode<ChunkTerrain>("Terrain");terrain.world_seed=seed;
             AddChild(world);
+            Mark("world_ready_ms");
             var caves=terrain.GetNode<CaveStreamer>("CaveStreaming");
             var camera=world.GetNode<FreeCamera>("FreeCamera");
-            using(var work=caves.worker()??throw new InvalidOperationException("Live cave worker is unavailable"))
-            {
-                var map=work.BuildLocalMap(region);
-                Require(work.use_bundle(map),"Recorded ordinary cave failed to compile");
-                double scalar=((CaveField)work.field).sample(eye);evidence["canonical_eye_scalar"]=scalar;
-                Require(scalar<-.25,"Recorded eye is no longer in natural air; the case must be recorded as rejected, not silently relocated");
-            }
+            using var work=caves.worker()??throw new InvalidOperationException("Live cave worker is unavailable");
+            Mark("inspection_worker_ms");
+            var map=work.BuildLocalMap(region);
+            Mark("inspection_local_generation_ms");
+            evidence["local_generation_profile"]=work.network.LastGenerationProfile.Duplicate();
+            Require(work.use_bundle(map),"Recorded ordinary cave failed to compile");
+            Mark("inspection_local_compile_ms");
+            var canonical=(CaveField)work.field;
+            double CaveOnly(Vector3 point)=>canonical is PortalCaveField portal?portal.cave_sample(point):canonical.sample(point);
+            double scalar=CaveOnly(eye);evidence["canonical_eye_scalar"]=scalar;
+            double groundAtEye=canonical.ground_height(eye);
+            evidence["terrain_height_at_eye"]=groundAtEye;
+            evidence["rock_cover_at_eye_m"]=groundAtEye-eye.Y;
+            evidence["eye_location"]=groundAtEye-eye.Y>.25?"underground":"surface or open air";
+            evidence["composite_eye_scalar"]=canonical.sample(eye);
+            Require(scalar<-.25,"Recorded eye is no longer in natural air; the case must be recorded as rejected, not silently relocated");
             camera.GlobalPosition=eye;camera.LookAt(eye+look);
             camera._set_debug_overlay_visible(false);
-            var diagnosticLight=new OmniLight3D{OmniRange=100,LightEnergy=1.6f,Visible=neutral,ShadowEnabled=false};
-            camera.AddChild(diagnosticLight);
-            using var gray=new StandardMaterial3D{AlbedoColor=new Color(.58f,.58f,.58f),Roughness=1,
-                CullMode=BaseMaterial3D.CullModeEnum.Back};
+            // Two fixed view-space lights expose the real interpolated mesh
+            // normals without textures, sky tint or distance fog flattening
+            // the geometry. Keep the production vertex projection and back
+            // culling, so neutral inspection cannot hide reversed faces.
+            using var grayShader=new Shader{Code="""
+                shader_type spatial;
+                render_mode unshaded, cull_back, fog_disabled;
+                #include "res://shaders/cave_vertex_projection.gdshaderinc"
+                void vertex(){POSITION=cave_project_vertex(VERTEX,MODEL_MATRIX,VIEW_MATRIX,INV_VIEW_MATRIX,PROJECTION_MATRIX,MODELVIEW_MATRIX);}
+                void fragment(){
+                    vec3 n=normalize(NORMAL);
+                    float key=max(0.0,dot(n,normalize(vec3(-.45,.65,.6))));
+                    float fill=max(0.0,dot(n,normalize(vec3(.7,-.25,.6))));
+                    ALBEDO=vec3(.12+.62*key+.16*fill);
+                }
+                """};
+            using var gray=new ShaderMaterial{Shader=grayShader};
             void MaterialMode()
             {
                 foreach(var value in caves._cells.Values)
@@ -72,7 +104,6 @@ public partial class CaveLiveInspection : Node
                     var mesh=value.As<MeshInstance3D>();
                     if(GodotObject.IsInstanceValid(mesh))mesh.MaterialOverride=neutral?gray:null;
                 }
-                diagnosticLight.Visible=neutral;
             }
             int RayHits()
             {
@@ -85,15 +116,38 @@ public partial class CaveLiveInspection : Node
                 }
                 return hits;
             }
-            ulong began=Time.GetTicksMsec();int ready=0;
+            A RayEvidence()
+            {
+                var rays=new A();var space=camera.GetWorld3D().DirectSpaceState;var from=camera.GlobalPosition;
+                foreach(var direction in new[]{Vector3.Right,Vector3.Left,Vector3.Up,Vector3.Down,Vector3.Forward,Vector3.Back,-camera.GlobalBasis.Z})
+                {
+                    using var query=PhysicsRayQueryParameters3D.Create(from,from+direction*512);
+                    var hit=space.IntersectRay(query);var record=new D{["direction"]=direction,["hit"]=hit.Count>0};
+                    if(hit.Count>0)
+                    {
+                        var position=hit["position"].AsVector3();record["position"]=position;
+                        record["distance_m"]=from.DistanceTo(position);
+                        record["collider"]=hit["collider"].AsGodotObject() is Node node?node.Name.ToString():"non-node";
+                        record["cave_only_scalar_at_hit"]=CaveOnly(position);
+                        record["composite_scalar_at_hit"]=canonical.sample(position);
+                        record["surface_cover_at_hit_m"]=canonical.ground_height(position)-position.Y;
+                    }
+                    rays.Add(record);
+                }
+                return rays;
+            }
+            ulong began=Time.GetTicksMsec(),lastWaitingLog=began;int ready=0;
             while(ready<3)
             {
                 await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);MaterialMode();
                 Require(terrain.last_error.Length==0&&caves.last_error.Length==0,"Live streaming error: "+terrain.last_error+" "+caves.last_error);
                 Require(Time.GetTicksMsec()-began<120000,"Recorded cave did not publish collision: "+caves.debug_text());
                 ready=RayHits()>=3?ready+1:0;
+                if(Time.GetTicksMsec()-lastWaitingLog>=10000)
+                {lastWaitingLog=Time.GetTicksMsec();GD.Print($"LIVE_CAVE_WAIT elapsed_ms={lastWaitingLog-began} {caves.debug_text()}");}
             }
             evidence["initial_collision_ready_ms"]=(long)(Time.GetTicksMsec()-began);
+            evidence["terrain_startup_phases_ms"]=terrain.startup_timings.Duplicate();
             async Task Capture()
             {
                 MaterialMode();await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
@@ -101,12 +155,81 @@ public partial class CaveLiveInspection : Node
                 using var frame=GetViewport().GetTexture().GetImage();
                 Require(frame.SavePng(file)==Error.Ok,"Could not save the actual game viewport");
                 captures.Add(new D{["file"]=file,["position"]=camera.GlobalPosition,["view_direction"]=-camera.GlobalBasis.Z,
-                    ["neutral_material"]=neutral,["diagnostic_light"]=neutral,["cave_collision_ray_hits"]=RayHits(),
+                    ["neutral_material"]=neutral,["diagnostic_light"]=neutral,
+                    ["neutral_shading"]="two view-space directions, actual mesh normals, no texture or fog, backface culling",
+                    ["cave_collision_ray_hits"]=RayHits(),
+                    ["physics_rays"]=RayEvidence(),
+                    ["terrain_height"]=canonical.ground_height(camera.GlobalPosition),
+                    ["rock_cover_m"]=canonical.ground_height(camera.GlobalPosition)-camera.GlobalPosition.Y,
+                    ["cave_only_scalar"]=CaveOnly(camera.GlobalPosition),
                     ["loaded_cells"]=caves._cells.Count,["pending_cells"]=caves._pending.Count,["jobs"]=caves.job_count(),
                     ["viewport_size"]=frame.GetSize()});
                 GD.Print($"LIVE_CAVE_CAPTURE {file} eye={camera.GlobalPosition}");
             }
             await Capture();
+            evidence["control_mode"]=automatic?"automatic canonical-air flight with live collision rays":"manual free camera";
+            if(automatic)
+            {
+                var legs=new A();evidence["flight_legs"]=legs;
+                evidence["camera_clearance_radius_m"]=.4;
+                // This is a renderer/streaming inspection, not a character
+                // traversal or FPS benchmark. The camera moves through actual
+                // canonical air in small physics steps, with live mesh rays.
+                bool Clear(Vector3 from,Vector3 to)
+                {
+                    var field=(CaveField)work.field;
+                    var offsets=new[]{Vector3.Zero,Vector3.Right*.4f,Vector3.Left*.4f,
+                        Vector3.Up*.4f,Vector3.Down*.4f,Vector3.Forward*.4f,Vector3.Back*.4f};
+                    int count=Math.Max(1,(int)Math.Ceiling(from.DistanceTo(to)));
+                    foreach(var offset in offsets)
+                    {
+                        for(int j=0;j<=count;j++)
+                            if(field.sample(from.Lerp(to,(float)j/count)+offset)>=-.12)return false;
+                        using var query=PhysicsRayQueryParameters3D.Create(from+offset,to+offset);
+                        if(camera.GetWorld3D().DirectSpaceState.IntersectRay(query).Count>0)return false;
+                    }
+                    return true;
+                }
+                var heading=look;var start=eye;int steps=0;double travelled=0;
+                ulong flightBegan=Time.GetTicksMsec();
+                neutral=!neutral;await Capture();
+                for(int leg=0;leg<6;leg++)
+                {
+                    var from=camera.GlobalPosition;var selected=Vector3.Zero;float length=0,best=float.NegativeInfinity;
+                    for(int turn=0;turn<8;turn++)foreach(float climb in new[]{0f,.35f,-.35f})
+                    {
+                        var direction=(heading.Rotated(Vector3.Up,turn*MathF.Tau/8)+Vector3.Up*climb).Normalized();
+                        float reach=0;
+                        for(float distance=2;distance<=12;distance+=2)
+                        {if(!Clear(from,from+direction*distance))break;reach=distance;}
+                        float score=reach*(1+.3f*direction.Dot(heading))+.05f*(from+direction*reach).DistanceTo(start);
+                        if(reach>=2&&score>best){best=score;selected=direction;length=Math.Min(8,reach-.5f);}
+                    }
+                    Require(selected.LengthSquared()>.5,"Recorded cave has no clear next flight leg; case retained without relocation");
+                    int count=Math.Max(1,(int)Math.Ceiling(length/(10f/60)));
+                    var previous=from;
+                    for(int i=1;i<=count;i++)
+                    {
+                        await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);
+                        Require(Time.GetTicksMsec()-flightBegan<240000,"Automatic live inspection timed out");
+                        var next=from+selected*(length*i/count);
+                        Require(Clear(previous,next),"Live collision or canonical rock entered the recorded flight sweep");
+                        camera.GlobalPosition=next;camera.LookAt(next+selected);previous=next;steps++;
+                        MaterialMode();
+                        Require(terrain.last_error.Length==0&&caves.last_error.Length==0,"Automatic flight streaming error");
+                    }
+                    travelled+=length;heading=selected;
+                    legs.Add(new D{["from"]=from,["to"]=camera.GlobalPosition,["length_m"]=length,
+                        ["physics_steps"]=count,["collision_ray_hits_at_end"]=RayHits()});
+                    neutral=false;await Capture();neutral=true;await Capture();
+                }
+                evidence["automatic_physics_steps"]=steps;evidence["travelled_metres"]=travelled;
+                evidence["automatic_wall_ms"]=(long)(Time.GetTicksMsec()-flightBegan);
+                evidence["final_position"]=camera.GlobalPosition;
+                MigrationEvidence.Write("live-inspection-"+seed,checks,true,evidence);
+                world.QueueFree();world=null;
+                await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);GetTree().Quit();return;
+            }
             GD.Print("LIVE_CAVE_READY: normal free camera; N toggles neutral cave geometry, Home captures, End finishes.");
             bool lastCapture=false,lastNeutral=false;int frames=0;
             while(!Input.IsPhysicalKeyPressed(Key.End))

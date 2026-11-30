@@ -28,21 +28,37 @@ public partial class ChunkTerrain
     private double ringLastUploadMilliseconds;
     private double ringLastStreamingMilliseconds,ringWorstStreamingMilliseconds;
     private long ringStreamingFrames,ringOverBudgetFrames;
-    private readonly record struct RingTimingStamp(ulong Ticks,long Allocated,long PauseTicks);
-    private static RingTimingStamp BeginRingTiming()=>new(Time.GetTicksUsec(),
-        GC.GetAllocatedBytesForCurrentThread(),GC.GetTotalPauseDuration().Ticks);
+    private bool ringMeasureThreadCpu;
+    private readonly record struct RingTimingStamp(ulong Ticks,long Allocated,long PauseTicks,long CpuBefore,long CpuAfter);
+    private RingTimingStamp BeginRingTiming()
+    {
+        // Bracket the wall timestamp: a GC safe point between independent
+        // native clock reads must remain visible as measurement uncertainty.
+        long before=ringMeasureThreadCpu?TerrainThreadCpuClock.ReadTicks():-1;
+        ulong ticks=Time.GetTicksUsec();
+        long allocated=GC.GetAllocatedBytesForCurrentThread(),pause=GC.GetTotalPauseDuration().Ticks;
+        long after=ringMeasureThreadCpu?TerrainThreadCpuClock.ReadTicks():-1;
+        return new(ticks,allocated,pause,before,after);
+    }
     private readonly Dictionary<string,(double Total,double Worst,long Calls,long Allocated,double Pause,
-        long WorstAllocated,double WorstPause,ulong WorstAt)> ringMainTimings=new();
+        long WorstAllocated,double WorstPause,ulong WorstAt,long CpuTicks,long CpuSamples,long WorstCpuTicks,
+        long WorstCpuLower,long WorstCpuUpper)> ringMainTimings=new();
     private RingTimingStamp RecordRingTiming(string phase,RingTimingStamp began)
     {
         var now=BeginRingTiming();double elapsed=(now.Ticks-began.Ticks)/1000.0;
         long allocated=now.Allocated-began.Allocated;
         double pause=(now.PauseTicks-began.PauseTicks)/(double)TimeSpan.TicksPerMillisecond;
+        bool sampled=began.CpuBefore>=0&&began.CpuAfter>=began.CpuBefore&&
+            now.CpuBefore>=began.CpuAfter&&now.CpuAfter>=now.CpuBefore;
+        long lower=sampled?now.CpuBefore-began.CpuAfter:-1,upper=sampled?now.CpuAfter-began.CpuBefore:-1;
+        long cpu=sampled?lower+(upper-lower)/2:-1;
         var prior=ringMainTimings.GetValueOrDefault(phase);
         bool worst=elapsed>=prior.Worst;
         ringMainTimings[phase]=(prior.Total+elapsed,Math.Max(prior.Worst,elapsed),prior.Calls+1,
             prior.Allocated+allocated,prior.Pause+pause,worst?allocated:prior.WorstAllocated,
-            worst?pause:prior.WorstPause,worst?now.Ticks:prior.WorstAt);
+            worst?pause:prior.WorstPause,worst?now.Ticks:prior.WorstAt,
+            prior.CpuTicks+Math.Max(0,cpu),prior.CpuSamples+(cpu>=0?1:0),worst?cpu:prior.WorstCpuTicks,
+            worst?lower:prior.WorstCpuLower,worst?upper:prior.WorstCpuUpper);
         return now;
     }
     private D RingMainTimingSnapshot()
@@ -52,7 +68,12 @@ public partial class ChunkTerrain
             {["total_ms"]=item.Value.Total,["worst_ms"]=item.Value.Worst,["calls"]=item.Value.Calls,
              ["main_allocated_bytes"]=item.Value.Allocated,["observed_gc_pause_counter_delta_ms"]=item.Value.Pause,
              ["worst_main_allocated_bytes"]=item.Value.WorstAllocated,["worst_observed_gc_pause_counter_delta_ms"]=item.Value.WorstPause,
-             ["worst_end_usec"]=(long)item.Value.WorstAt};
+             ["worst_end_usec"]=(long)item.Value.WorstAt,
+             ["sampled_thread_cpu_ms"]=item.Value.CpuTicks/(double)TimeSpan.TicksPerMillisecond,
+             ["thread_cpu_samples"]=item.Value.CpuSamples,
+             ["worst_thread_cpu_ms"]=item.Value.WorstCpuTicks<0?-1:item.Value.WorstCpuTicks/(double)TimeSpan.TicksPerMillisecond,
+             ["worst_thread_cpu_lower_ms"]=item.Value.WorstCpuLower<0?-1:item.Value.WorstCpuLower/(double)TimeSpan.TicksPerMillisecond,
+             ["worst_thread_cpu_upper_ms"]=item.Value.WorstCpuUpper<0?-1:item.Value.WorstCpuUpper/(double)TimeSpan.TicksPerMillisecond};
         return result;
     }
     private readonly long[] ringRecenters=new long[TerrainRingResidency.LevelCount];
@@ -130,6 +151,8 @@ public partial class ChunkTerrain
             ["streaming_frames"]=ringStreamingFrames,
             ["streaming_over_4ms"]=ringOverBudgetFrames,
             ["main_stage_timings"]=RingMainTimingSnapshot(),
+            ["thread_cpu_profiling_requested"]=ringMeasureThreadCpu,
+            ["thread_cpu_clock"]=ringMeasureThreadCpu?TerrainThreadCpuClock.Source:"disabled",
             ["cave_parent_collision"]=CaveSurfaceTransaction.CollisionProfile,
             ["cave_parent_preparation"]=new A(CaveStreams().Select(stream=>(Variant)stream.ParentCollisionProfile)),
             ["preview_rebuilds"]=previewRebuilds,
@@ -195,6 +218,7 @@ public partial class ChunkTerrain
     {
         authority_only|=OS.HasFeature("dedicated_server")||OS.GetCmdlineUserArgs().Contains("terrain-server");if(authority_only)nested_rings=true;
         if(!nested_rings)return;
+        ringMeasureThreadCpu=OS.GetCmdlineUserArgs().Contains("terrain-thread-cpu");
         ring_settings=(TerrainRingSettings)ring_settings.Duplicate();
         foreach(string argument in OS.GetCmdlineUserArgs())if(argument.StartsWith("terrain-profile=",StringComparison.OrdinalIgnoreCase)){string name=argument["terrain-profile=".Length..];int selected=Array.FindIndex(new[]{"low","medium","high","ultra"},p=>p.Equals(name,StringComparison.OrdinalIgnoreCase));if(selected<0)throw new ArgumentException("Unknown terrain profile: "+name);ring_settings.apply_profile(selected);}
         foreach(string argument in OS.GetCmdlineUserArgs())if(argument.StartsWith("terrain-generation=",StringComparison.OrdinalIgnoreCase))
@@ -278,8 +302,11 @@ public partial class ChunkTerrain
         ulong frameStart=Time.GetTicksUsec();
         ulong began=Time.GetTicksMsec();
         ulong queued=began;
+        var frameTiming=ringMeasureThreadCpu?BeginRingTiming():default;
+        var phaseTiming=frameTiming;
         void Mark(string phase)
         {
+            if(ringMeasureThreadCpu)phaseTiming=RecordRingTiming("frame_"+phase,phaseTiming);
             if(!trace)return;
             ulong now=Time.GetTicksMsec();
             if(now-queued>12)GD.Print($"Terrain flight frame {phase} took {now-queued} ms");
@@ -350,6 +377,7 @@ public partial class ChunkTerrain
         UpdateFlightSurface(point);Mark("edges");RefreshAuthorityGroundCuts();
         if(ringDebugMap is not null)ringDebugMap.SetSnapshot(ringStream.Requested,ringStream.Committed,planar);
         RecordStreamingFrame((Time.GetTicksUsec()-frameStart)/1000.0);
+        if(ringMeasureThreadCpu)RecordRingTiming("frame_total",frameTiming);
     }
     internal double LastTerrainStreamingMilliseconds=>ringLastStreamingMilliseconds;
     internal long StreamingFrameSerial=>ringStreamingFrames;

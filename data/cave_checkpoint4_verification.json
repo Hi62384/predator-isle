@@ -1,0 +1,63 @@
+{
+  "status": "Incomplete development checkpoint; not authorized for final main delivery until acceptance failures are fixed",
+  "baseline_main": "4ef20db9581a622cb3b62d5e7ad74ba0f319fdc1",
+  "executed_build_sha256": "ba59937a5527936b81d590843d02c1463a87d39ed9334988a18c2089ca63b1ec",
+  "build": {
+    "passed": true,
+    "warnings": 0,
+    "errors": 0
+  },
+  "known_failed_acceptance": [
+    "Ordinary cave morphology remains excessively rounded/axial and has visible mesh teeth",
+    "Complete fixed40 safety cohort has two over-grade collision-floor facets",
+    "Stable60FPS is not established; headless moving p99 remains above16.667ms",
+    "An isolated scratch-pool candidate failed14of1980 physical probes and is not integrated"
+  ],
+  "incomplete_acceptance": [
+    "Final candidate48-case geometry distributions against v4 baseline",
+    "Final CPU/GPU parity, all biome and authority regression on the final formation",
+    "Regenerated startup maps and entrances with fresh-process neighbour promotion",
+    "Current-formation entrance105m/s graphical seam/coverage tests",
+    "Hardware/Vulkan frame pacing; environment currently provides OpenGL llvmpipe"
+  ],
+  "reports": {
+    "stratigraphy": "data/csharp_check_stratigraphy_latest.json",
+    "surface_opening": "data/csharp_check_surface-opening_latest.json",
+    "natural_entrances": "data/csharp_check_geological-entrance_latest.json",
+    "baseline": "data/cave_geometry_baseline_v4.json",
+    "failed_complete_safety": "data/cave_safety_stratigraphy_c7f600b_failed.json",
+    "actual_game": "data/cave_actual_live_inspection_checkpoint4.json",
+    "rejected_pool": "data/cave_terrain_surface_scratch_evaluation.json"
+  },
+  "repository_size_gate": {
+    "passed": false,
+    "unchanged_preexisting_oversized_files": [
+      {
+        "path": "models/animals/Cougar_Game_Ready.blend",
+        "bytes": 68971959,
+        "blob": "4a21df962450e9979fec79f87b69fb4ac52867c2",
+        "identical_to_baseline": true
+      },
+      {
+        "path": "models/animals/Polar_Bear_Realistic.blend",
+        "bytes": 55533932,
+        "blob": "f5551d582764c424c1ff00105e272592c48ad1c8",
+        "identical_to_baseline": true
+      },
+      {
+        "path": "models/animals/Realistic_Lion.blend",
+        "bytes": 69253975,
+        "blob": "9609890d7109a261d00d1d3daeac9f354d8c5b1f",
+        "identical_to_baseline": true
+      },
+      {
+        "path": "models/animals/Tiger_Game_Ready.blend",
+        "bytes": 52973969,
+        "blob": "e002c49122bcf4fb65941f61d1d54e13f49492d4",
+        "identical_to_baseline": true
+      }
+    ],
+    "all_changed_files_below_50MiB": true
+  },
+  "publication": "An intermediate checkpoint only. No new branch, no force push; final main remains unchanged."
+}

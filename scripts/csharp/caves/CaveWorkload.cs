@@ -322,6 +322,13 @@ public partial class CaveWorkload : RefCounted
     private static void AppendEntrances(D region,A output)
     {
         if(!region["valid"].AsBool())return;
+        // Surface failures exist independently of whether a walking route
+        // can be derived from their walls. Their complete bounds participate
+        // in the same terrain/entrance publication transaction.
+        foreach(var value in Get(region,"natural_surface_openings",new A()).AsGodotArray())
+        {
+            var opening=value.AsGodotDictionary().Duplicate();opening["region"]=region["id"];output.Add(opening);
+        }
         foreach(var value in region["edges"].AsGodotArray())
         {
             var edge=value.AsGodotDictionary();
@@ -331,7 +338,16 @@ public partial class CaveWorkload : RefCounted
     }
     public D exposed_columns(D entrance)
     {
-        var columns = new D(); var edge = entrance["access"].AsGodotDictionary(); var points = edge["points"].AsVector3Array(); double minimum = double.PositiveInfinity;
+        var columns = new D();
+        if(Get(entrance,"natural_surface_opening",false).AsBool())
+        {
+            var bounds=entrance["bounds"].AsAabb();
+            int firstX=Mathf.FloorToInt(bounds.Position.X/64),lastX=Mathf.FloorToInt(bounds.End.X/64);
+            int firstZ=Mathf.FloorToInt(bounds.Position.Z/64),lastZ=Mathf.FloorToInt(bounds.End.Z/64);
+            for(int z=firstZ;z<=lastZ;z++)for(int x=firstX;x<=lastX;x++)columns[new Vector2I(x,z)]=true;
+            return columns;
+        }
+        var edge = entrance["access"].AsGodotDictionary(); var points = edge["points"].AsVector3Array(); double minimum = double.PositiveInfinity;
         double width = edge["half_width"].AsDouble(), room = edge["headroom"].AsDouble();
         var surface=Height;var sampleHeight=CaveHeightSampler.Bind(surface);bool shortCircuit=CaveHeightSampler.CanShortCircuit(surface);var offsets=new[]{-width,0,width};
         for (int i = 0; i < points.Length - 1; i++)

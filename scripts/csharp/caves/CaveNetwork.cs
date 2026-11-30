@@ -140,6 +140,7 @@ public partial class CaveNetwork : RefCounted
     }
     public D _build(Vector2I cell)
     {
+        LastGenerationProfile=new D{["region"]=cell};
         var empty = new D { ["id"] = cell, ["nodes"] = new A(), ["edges"] = new A(), ["entrances"] = new A(), ["valid"] = false, ["reason"] = "no_admitted_dry_return_route" };
         if (!Valid(height) || !Valid(water) || !double.IsFinite(max_depth) ||
             (max_depth >= 0 && (max_depth < 80 || max_depth > 10000)) || max_depth < -10000) return empty;
@@ -153,9 +154,11 @@ public partial class CaveNetwork : RefCounted
         var result = new D { ["id"] = cell, ["center"] = center, ["nodes"] = nodes, ["edges"] = edges, ["entrances"] = entrances, ["valid"] = true, ["reason"] = "", ["default_biome_id"] = 0, ["geology"] = Math.Min(5, (int)(random(cell, 102) * 6)) };
         result["procedural_growth"]=true;
         result["geology_first"]=true;
+        result["geological_stratigraphy"]=true;
         result["geological_seed"]=seed_id;
         result["geological_volumes"]=planner.Volumes;
         result["geological_remnants"]=planner.Remnants;
+        result["natural_surface_openings"]=planner.SurfaceOpenings;
         result["geological_components"]=planner.Components;
         result["geological_material_samples"]=planner.MaterialSamples;
         result["geological_budget_reached"]=planner.BudgetReached;
@@ -231,7 +234,7 @@ public partial class CaveNetwork : RefCounted
             {
                 var v=item.AsGodotDictionary();var start=v["a"].AsVector3();var end=v["b"].AsVector3();
                 double radius=Number(v,"radius"),height=Number(v,"height");
-                if(Get(v,"kind",0).AsInt32()==4){start.Y-=(float)height;end.Y-=(float)height;height*=2;}
+                if(Get(v,"kind",0).AsInt32() is 4 or 7){start.Y-=(float)height;end.Y-=(float)height;height*=2;}
                 protectedEdges.Add(new D{["from"]=v["parent"],["to"]=v["parent"],["points"]=new[]{start,end},["half_width"]=radius,["headroom"]=height});
             }
         }

@@ -41,7 +41,7 @@ internal static class CaveGpuLattice
         for(int i=0;i<groundStart+plane;i++)data.Add(Vector4.Zero);
         data[0]=new Vector4(origin.X,origin.Y,origin.Z,step);
         data[1]=new Vector4(row,(float)f.maximum_depth,(float)f.minimum_roof,(float)f.opening_rock_cover);
-        data[2]=new Vector4(groundStart,portal?1:0,f.floor_relief.Count>0?1:0,f.GeologicalSeed);
+        data[2]=new Vector4(groundStart,portal?1:0,(f.floor_relief.Count>0?1:0)+(f.StratigraphyEnabled?2:0),f.GeologicalSeed);
         var first=f.bin_cell(origin);
         var active=new bool[BinsPerAxis*BinsPerAxis];
         int references=0;
@@ -61,7 +61,7 @@ internal static class CaveGpuLattice
                    !Finite(f.ArchHeight[i])||f.ArchHeight[i]<=0||f.ArchHeight[i]>512||
                    !Finite(f.ArchCenter[i])||!Finite(f.ArchScale[i])||
                    !Finite(f.SpanLength[i])||f.SpanLength[i]>512||!Finite(f.SpanSquared[i])||
-                   (f.Kinds[i]!=2&&f.Kinds[i]!=4&&f.Kinds[i]!=5&&f.SpanSquared[i]<.01))return null;
+                   (f.Kinds[i]!=2&&f.Kinds[i]!=4&&f.Kinds[i]!=5&&f.Kinds[i]!=7&&f.SpanSquared[i]<.01))return null;
                 double firstGrade=double.PositiveInfinity,lastGrade=double.PositiveInfinity;
                 if(f.continuous_route_floors)
                 {
@@ -73,7 +73,7 @@ internal static class CaveGpuLattice
                 a-=origin;b-=origin;
                 data.Add(new Vector4(a.X,a.Y,a.Z,f.Kinds[i]));
                 data.Add(new Vector4(b.X,b.Y,b.Z,f.Styles[i]));
-                if(f.Kinds[i] is 4 or 5 && f.Styles[i]>=8)
+                if(f.Kinds[i] is 4 or 5 or 7 && f.Styles[i]>=8)
                 {
                     // Natural CSG stores its material planes and hydraulic
                     // endpoint apertures explicitly. All records use six

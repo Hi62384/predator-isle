@@ -1,6 +1,6 @@
 {
   "schema": 3,
-  "utc": "2026-11-30T07:38:13.654225+00:00",
+  "utc": "2026-11-30T08:02:15.443860+00:00",
   "baseline_commit": "4ef20db9581a622cb3b62d5e7ad74ba0f319fdc1",
   "engine": "Godot 4.6.1 stable mono, Linux headless, Jolt Physics unless noted",
   "scope": "Focused terrain collision preparation, stream cache invalidation, settings-snapshot reuse and bounded worker behavior. These measurements do not establish rendered-game FPS or the overall cave overhaul acceptance.",
@@ -3688,6 +3688,404 @@
       "pacing_acceptance": false,
       "attribution": "Most mesh/preview/upload peaks coincide with observed cumulativeGC counter changes. A104.454ms middle texture-comparison phase recorded0main allocated bytes and0observedGC delta; unchanged data was not uploaded. ThreadCPU/wait attribution is unverified. Clipped-parent readiness peak33.157ms allocated2,611,888main-thread bytes.",
       "report_uncompressed_sha256": "a4fc58f95597180ad6272a2bdda8572932a733a26eb5a6c8c8d16761b5035ff6"
+    },
+    {
+      "label": "flight-thread-cpu-typed-clipping",
+      "report": "data/cave_terrain_flight-thread-cpu-typed-clipping.json.gz",
+      "manifest": "data/cave_terrain_flight-thread-cpu-typed-clipping-manifest.json",
+      "report_uncompressed_sha256": "f2fadc526bda0a334e00da84a88da8dc78c973d937410deba055f7ecb8e656f3",
+      "passed": true,
+      "seed": 73921,
+      "headless": true,
+      "physical_samples": 2214,
+      "physical_misses": 0,
+      "visual_misses_at_physics_audit": 0,
+      "moving_wall": {
+        "samples": 3680,
+        "mean_ms": 7.3362829154891305,
+        "p95_ms": 13.470093649999987,
+        "p99_ms": 24.34521063,
+        "maximum_ms": 118.146256,
+        "frames_above_16_667_ms": 122
+      },
+      "peak_sampled_rss_bytes": 986984448,
+      "main_stage_timings": {
+        "commit_activation": {
+          "calls": 396,
+          "main_allocated_bytes": 949168,
+          "observed_gc_pause_counter_delta_ms": 0.0,
+          "sampled_thread_cpu_ms": 26.0217,
+          "thread_cpu_samples": 396,
+          "total_ms": 26.244,
+          "worst_end_usec": 32250503,
+          "worst_main_allocated_bytes": 5040,
+          "worst_ms": 0.671,
+          "worst_observed_gc_pause_counter_delta_ms": 0.0,
+          "worst_thread_cpu_ms": 0.6715
+        },
+        "commit_cave_bindings": {
+          "calls": 396,
+          "main_allocated_bytes": 23163208,
+          "observed_gc_pause_counter_delta_ms": 114.226,
+          "sampled_thread_cpu_ms": 324.9972,
+          "thread_cpu_samples": 396,
+          "total_ms": 414.73,
+          "worst_end_usec": 15427872,
+          "worst_main_allocated_bytes": 164080,
+          "worst_ms": 23.543,
+          "worst_observed_gc_pause_counter_delta_ms": 17.361,
+          "worst_thread_cpu_ms": 22.2529
+        },
+        "commit_collision_registry": {
+          "calls": 396,
+          "main_allocated_bytes": 2661728,
+          "observed_gc_pause_counter_delta_ms": 9.004,
+          "sampled_thread_cpu_ms": 38.0109,
+          "thread_cpu_samples": 396,
+          "total_ms": 48.459,
+          "worst_end_usec": 5063076,
+          "worst_main_allocated_bytes": 1608,
+          "worst_ms": 12.348,
+          "worst_observed_gc_pause_counter_delta_ms": 9.004,
+          "worst_thread_cpu_ms": 3.2793
+        },
+        "commit_parent_readiness": {
+          "calls": 538,
+          "main_allocated_bytes": 47148448,
+          "observed_gc_pause_counter_delta_ms": 158.725,
+          "sampled_thread_cpu_ms": 562.5761,
+          "thread_cpu_samples": 538,
+          "total_ms": 740.640999999999,
+          "worst_end_usec": 11371562,
+          "worst_main_allocated_bytes": 549632,
+          "worst_ms": 62.341,
+          "worst_observed_gc_pause_counter_delta_ms": 52.244,
+          "worst_thread_cpu_ms": 9.774
+        },
+        "commit_render_map": {
+          "calls": 396,
+          "main_allocated_bytes": 3970648,
+          "observed_gc_pause_counter_delta_ms": 0.0,
+          "sampled_thread_cpu_ms": 9.6915,
+          "thread_cpu_samples": 396,
+          "total_ms": 9.718,
+          "worst_end_usec": 5050716,
+          "worst_main_allocated_bytes": 304,
+          "worst_ms": 0.419,
+          "worst_observed_gc_pause_counter_delta_ms": 0.0,
+          "worst_thread_cpu_ms": 0.4173
+        },
+        "commit_retire_nodes": {
+          "calls": 396,
+          "main_allocated_bytes": 8267944,
+          "observed_gc_pause_counter_delta_ms": 21.12,
+          "sampled_thread_cpu_ms": 225.3188,
+          "thread_cpu_samples": 396,
+          "total_ms": 233.522,
+          "worst_end_usec": 12096537,
+          "worst_main_allocated_bytes": 42392,
+          "worst_ms": 15.296,
+          "worst_observed_gc_pause_counter_delta_ms": 14.253,
+          "worst_thread_cpu_ms": 15.2957
+        },
+        "middle_preview_edge_fit": {
+          "calls": 477,
+          "main_allocated_bytes": 2347808,
+          "observed_gc_pause_counter_delta_ms": 10.215,
+          "sampled_thread_cpu_ms": 38.9733,
+          "thread_cpu_samples": 477,
+          "total_ms": 58.3950000000001,
+          "worst_end_usec": 20407983,
+          "worst_main_allocated_bytes": 49296,
+          "worst_ms": 10.63,
+          "worst_observed_gc_pause_counter_delta_ms": 10.215,
+          "worst_thread_cpu_ms": 0.3873
+        },
+        "middle_preview_interest_upload": {
+          "calls": 1436,
+          "main_allocated_bytes": 10814776,
+          "observed_gc_pause_counter_delta_ms": 60.615,
+          "sampled_thread_cpu_ms": 265.0315,
+          "thread_cpu_samples": 1436,
+          "total_ms": 302.423999999997,
+          "worst_end_usec": 6905599,
+          "worst_main_allocated_bytes": 105912,
+          "worst_ms": 15.284,
+          "worst_observed_gc_pause_counter_delta_ms": 12.729,
+          "worst_thread_cpu_ms": 15.2863
+        },
+        "middle_preview_ownership": {
+          "calls": 477,
+          "main_allocated_bytes": 686616,
+          "observed_gc_pause_counter_delta_ms": 22.654,
+          "sampled_thread_cpu_ms": 278.2112,
+          "thread_cpu_samples": 477,
+          "total_ms": 295.691,
+          "worst_end_usec": 29785593,
+          "worst_main_allocated_bytes": 512,
+          "worst_ms": 7.717,
+          "worst_observed_gc_pause_counter_delta_ms": 3.277,
+          "worst_thread_cpu_ms": 0.9648
+        },
+        "middle_preview_texture": {
+          "calls": 477,
+          "main_allocated_bytes": 17040920,
+          "observed_gc_pause_counter_delta_ms": 2.299,
+          "sampled_thread_cpu_ms": 30.6346,
+          "thread_cpu_samples": 477,
+          "total_ms": 31.937,
+          "worst_end_usec": 4038339,
+          "worst_main_allocated_bytes": 262168,
+          "worst_ms": 7.014,
+          "worst_observed_gc_pause_counter_delta_ms": 2.299,
+          "worst_thread_cpu_ms": 5.8724
+        },
+        "preview_edge_fit": {
+          "calls": 865,
+          "main_allocated_bytes": 30810808,
+          "observed_gc_pause_counter_delta_ms": 53.958,
+          "sampled_thread_cpu_ms": 106.9876,
+          "thread_cpu_samples": 865,
+          "total_ms": 135.52,
+          "worst_end_usec": 27758193,
+          "worst_main_allocated_bytes": 52328,
+          "worst_ms": 14.381,
+          "worst_observed_gc_pause_counter_delta_ms": 14.165,
+          "worst_thread_cpu_ms": 14.3827
+        },
+        "preview_fine_interest": {
+          "calls": 1436,
+          "main_allocated_bytes": 14983712,
+          "observed_gc_pause_counter_delta_ms": 158.47,
+          "sampled_thread_cpu_ms": 309.9069,
+          "thread_cpu_samples": 1436,
+          "total_ms": 490.278000000001,
+          "worst_end_usec": 12660873,
+          "worst_main_allocated_bytes": 10216,
+          "worst_ms": 15.278,
+          "worst_observed_gc_pause_counter_delta_ms": 14.759,
+          "worst_thread_cpu_ms": 0.4613
+        },
+        "preview_fine_mesh_collision": {
+          "calls": 1436,
+          "main_allocated_bytes": 33386456,
+          "observed_gc_pause_counter_delta_ms": 157.133,
+          "sampled_thread_cpu_ms": 338.981,
+          "thread_cpu_samples": 1436,
+          "total_ms": 476.553999999997,
+          "worst_end_usec": 30924317,
+          "worst_main_allocated_bytes": 82568,
+          "worst_ms": 16.078,
+          "worst_observed_gc_pause_counter_delta_ms": 15.462,
+          "worst_thread_cpu_ms": 0.6311
+        },
+        "preview_ground_toggle": {
+          "calls": 4940,
+          "main_allocated_bytes": 1863520,
+          "observed_gc_pause_counter_delta_ms": 27.741,
+          "sampled_thread_cpu_ms": 51.6812,
+          "thread_cpu_samples": 4940,
+          "total_ms": 80.2040000000008,
+          "worst_end_usec": 20873585,
+          "worst_main_allocated_bytes": 400,
+          "worst_ms": 13.894,
+          "worst_observed_gc_pause_counter_delta_ms": 13.8,
+          "worst_thread_cpu_ms": 0.0516
+        },
+        "preview_mesh_upload": {
+          "calls": 865,
+          "main_allocated_bytes": 712128,
+          "observed_gc_pause_counter_delta_ms": 62.763,
+          "sampled_thread_cpu_ms": 159.5979,
+          "thread_cpu_samples": 865,
+          "total_ms": 226.742,
+          "worst_end_usec": 30924081,
+          "worst_main_allocated_bytes": 1648,
+          "worst_ms": 15.731,
+          "worst_observed_gc_pause_counter_delta_ms": 15.462,
+          "worst_thread_cpu_ms": 0.2855
+        },
+        "preview_middle": {
+          "calls": 1436,
+          "main_allocated_bytes": 30890496,
+          "observed_gc_pause_counter_delta_ms": 95.783,
+          "sampled_thread_cpu_ms": 621.1468,
+          "thread_cpu_samples": 1436,
+          "total_ms": 713.398999999998,
+          "worst_end_usec": 6906872,
+          "worst_main_allocated_bytes": 107008,
+          "worst_ms": 16.558,
+          "worst_observed_gc_pause_counter_delta_ms": 12.729,
+          "worst_thread_cpu_ms": 16.5574
+        },
+        "preview_neighbor_search": {
+          "calls": 4940,
+          "main_allocated_bytes": 0,
+          "observed_gc_pause_counter_delta_ms": 0.0,
+          "sampled_thread_cpu_ms": 15.4131,
+          "thread_cpu_samples": 4940,
+          "total_ms": 15.6870000000005,
+          "worst_end_usec": 11499757,
+          "worst_main_allocated_bytes": 0,
+          "worst_ms": 0.376,
+          "worst_observed_gc_pause_counter_delta_ms": 0.0,
+          "worst_thread_cpu_ms": 0.3775
+        },
+        "preview_seams": {
+          "calls": 1436,
+          "main_allocated_bytes": 97163776,
+          "observed_gc_pause_counter_delta_ms": 248.339,
+          "sampled_thread_cpu_ms": 716.8089,
+          "thread_cpu_samples": 1436,
+          "total_ms": 815.373999999997,
+          "worst_end_usec": 13466097,
+          "worst_main_allocated_bytes": 187128,
+          "worst_ms": 94.434,
+          "worst_observed_gc_pause_counter_delta_ms": 91.126,
+          "worst_thread_cpu_ms": 90.2915
+        },
+        "retire_cave_binding": {
+          "calls": 2593,
+          "main_allocated_bytes": 1144112,
+          "observed_gc_pause_counter_delta_ms": 14.253,
+          "sampled_thread_cpu_ms": 27.0162,
+          "thread_cpu_samples": 2593,
+          "total_ms": 27.4140000000009,
+          "worst_end_usec": 12095826,
+          "worst_main_allocated_bytes": 1104,
+          "worst_ms": 14.347,
+          "worst_observed_gc_pause_counter_delta_ms": 14.253,
+          "worst_thread_cpu_ms": 14.3494
+        },
+        "retire_collision": {
+          "calls": 2593,
+          "main_allocated_bytes": 5437216,
+          "observed_gc_pause_counter_delta_ms": 3.813,
+          "sampled_thread_cpu_ms": 134.4489,
+          "thread_cpu_samples": 2593,
+          "total_ms": 135.968000000001,
+          "worst_end_usec": 27867455,
+          "worst_main_allocated_bytes": 2336,
+          "worst_ms": 3.953,
+          "worst_observed_gc_pause_counter_delta_ms": 3.813,
+          "worst_thread_cpu_ms": 3.9548
+        },
+        "retire_visual_resources": {
+          "calls": 2593,
+          "main_allocated_bytes": 1396200,
+          "observed_gc_pause_counter_delta_ms": 3.054,
+          "sampled_thread_cpu_ms": 47.6414,
+          "thread_cpu_samples": 2593,
+          "total_ms": 52.7430000000006,
+          "worst_end_usec": 13572885,
+          "worst_main_allocated_bytes": 6888,
+          "worst_ms": 3.141,
+          "worst_observed_gc_pause_counter_delta_ms": 3.054,
+          "worst_thread_cpu_ms": 0.0492
+        },
+        "upload_nodes_and_collision": {
+          "calls": 2893,
+          "main_allocated_bytes": 25520432,
+          "observed_gc_pause_counter_delta_ms": 127.767,
+          "sampled_thread_cpu_ms": 644.6599,
+          "thread_cpu_samples": 2893,
+          "total_ms": 788.172000000001,
+          "worst_end_usec": 11498843,
+          "worst_main_allocated_bytes": 10304,
+          "worst_ms": 22.865,
+          "worst_observed_gc_pause_counter_delta_ms": 20.293,
+          "worst_thread_cpu_ms": 1.4201
+        },
+        "upload_surface": {
+          "calls": 2893,
+          "main_allocated_bytes": 59229400,
+          "observed_gc_pause_counter_delta_ms": 69.01,
+          "sampled_thread_cpu_ms": 706.628,
+          "thread_cpu_samples": 2893,
+          "total_ms": 760.699999999998,
+          "worst_end_usec": 26792674,
+          "worst_main_allocated_bytes": 27272,
+          "worst_ms": 15.43,
+          "worst_observed_gc_pause_counter_delta_ms": 3.125,
+          "worst_thread_cpu_ms": 15.738
+        }
+      },
+      "cave_parent_collision": {
+        "clipped_shapes": 29,
+        "clipped_triangles": 200168,
+        "clipping_managed_bytes": 7478608,
+        "clipping_ms": 96.035,
+        "parent_shape_assignment_ms": 0.864,
+        "parent_shape_assignments": 58,
+        "preparation_stages": {
+          "inherited_parent": {
+            "calls": 6,
+            "total_ms": 2.106,
+            "worst_ms": 1.873
+          },
+          "mask": {
+            "calls": 19,
+            "total_ms": 0.851,
+            "worst_ms": 0.687
+          },
+          "native_initialization": {
+            "calls": 19,
+            "total_ms": 5.043,
+            "worst_ms": 0.708
+          },
+          "parent_material": {
+            "calls": 31,
+            "total_ms": 35.669,
+            "worst_ms": 2.052
+          },
+          "parent_record": {
+            "calls": 31,
+            "total_ms": 2.24,
+            "worst_ms": 0.62
+          },
+          "parent_shape_and_clip": {
+            "calls": 31,
+            "total_ms": 140.288,
+            "worst_ms": 38.17
+          },
+          "patch_validation": {
+            "calls": 19,
+            "total_ms": 2.135,
+            "worst_ms": 1.01
+          }
+        },
+        "worst_clipping_ms": 14.03,
+        "worst_parent_shape_assignment_ms": 0.09
+      },
+      "worker_profile": {
+        "completed_jobs": 1273,
+        "managed_worker_allocated_bytes": 2177184344,
+        "worker_stage_allocated_bytes": {
+          "collision": 158570632,
+          "coverage remask": 485371952,
+          "feature geometry": 3659224,
+          "feature ownership": 892872,
+          "filtered normals": 134876464,
+          "native collision preparation": 921560,
+          "physics faces": 47623936,
+          "structure geometry": 1776816,
+          "surface samples": 1343479464
+        },
+        "worker_stage_ms": {
+          "collision": 3523.124,
+          "coverage remask": 4159.014,
+          "feature geometry": 178.502,
+          "feature ownership": 42.0890000000002,
+          "filtered normals": 3301.653,
+          "native collision preparation": 10097.53,
+          "physics faces": 178.138,
+          "structure geometry": 57.8160000000002,
+          "surface samples": 33834.9200000001
+        }
+      },
+      "cave_geometry_scope": "Strict 27-second 105 m/s diagonal actual saved main-scene headless flight with optional OS per-thread CPU attribution and exact typed parent-clipping handoff. Frozen earlier cave geometry; no final current-cave, bake or rendered-FPS acceptance claim.",
+      "pacing_acceptance": false,
+      "attribution": "Per-thread CPU shows that the worst parent readiness span of 62.341 ms contains 9.774 ms of calling-thread CPU and a 52.244 ms observed GC pause-counter delta. The worst seam span of 94.434 ms contains 90.292 ms of thread CPU and a 91.126 ms GC delta: synchronous GC can execute on the calling thread, so CPU time must not be labeled terrain-only computation. Native parent assignment remained at or below 0.090 ms. The previous 104.454 ms texture-comparison outlier did not recur (current worst 7.014 ms). This single instrumented flight does not establish causation for the frame-distribution difference."
     }
   ],
   "latest_native_correctness": {
@@ -3810,7 +4208,7 @@
     "scope": "Actual saved main scene with normal settings; admission order is verified. These non-isolated startup runs do not establish a throughput speedup."
   },
   "compressed_raw_evidence": {
-    "scope": "Lossless deterministic compression of new raw flight evidence only. Every sample, failed run and source identity remains intact. Original JSON files were retained outside the checkout. Summaries and pre-existing tracked data were not compressed.",
+    "index": "data/cave_terrain_compressed_evidence_index.json",
     "reports": [
       {
         "path": "data/cave_terrain_flight-gc-new-cut-direct.json.gz",
@@ -3867,7 +4265,63 @@
         "uncompressed_sha256": "a4fc58f95597180ad6272a2bdda8572932a733a26eb5a6c8c8d16761b5035ff6",
         "compressed_bytes": 118704,
         "uncompressed_bytes": 1374924
+      },
+      {
+        "path": "data/cave_terrain_flight-thread-cpu-typed-clipping.json.gz",
+        "compression": "gzip (mtime=0, no filename)",
+        "compressed_sha256": "dbba39577091c92fdaa319321e04eabcead23f68fe7e606e6db0999df0c920d8",
+        "uncompressed_sha256": "f2fadc526bda0a334e00da84a88da8dc78c973d937410deba055f7ecb8e656f3",
+        "compressed_bytes": 139623,
+        "uncompressed_bytes": 1459546
       }
-    ]
+    ],
+    "scope": "Lossless deterministic compression of new raw flight evidence only. Every sample, failed run and source identity remains intact. Original JSON files were retained outside the checkout. Summaries and pre-existing tracked data were not compressed."
+  },
+  "typed_parent_clipping": {
+    "report": "data/cave_terrain_parent_typed_clipping_correctness.json",
+    "checks": 57,
+    "passed": true,
+    "source_seed": 73921,
+    "source_triangles_per_parent": 51200,
+    "saved_managed_bytes_per_parent": [
+      1549192,
+      1770376,
+      1770376
+    ],
+    "scope": "Identical ordered triangle arrays and GDScript adapter semantics; live exact rays, atomic publication, cancellation/stale generation/empty cut/shutdown checked. No overall generation or FPS speedup asserted from this allocation comparison."
+  },
+  "thread_cpu_clock_check": {
+    "report": "data/cave_terrain_thread_cpu_correctness.json",
+    "checks": 106,
+    "passed": true,
+    "tested_platform": "64-bit Linux",
+    "windows": "Implementation compile-covered; runtime unverified",
+    "scope": "Calling-thread CPU includes GC work executed on that thread. Difference from elapsed time cannot by itself distinguish scheduling, waits or GC suspension."
+  },
+  "native_payload_view_lifetime": {
+    "before_report": "data/cave_terrain_payload_native_lifetime_before.json",
+    "after_report": "data/cave_terrain_payload_native_lifetime_after.json",
+    "reads": 256,
+    "retained_native_wrappers_before": 2048,
+    "retained_native_wrappers_after": 0,
+    "managed_allocated_bytes_before": 765952,
+    "managed_allocated_bytes_after": 712704,
+    "scope": "The baseline failed the exact lifetime gate. The candidate preserves aliased native containers, byte estimates, an existing caller-owned Variant and concurrent readers. Runtime GC policy is unchanged."
+  },
+  "native_view_full_regression": {
+    "report": "data/cave_collision_native_view_regression.json",
+    "passed": true,
+    "assertions": 500,
+    "records": 24,
+    "scope": "Full exact shape, memory, typed clipping, active worker cancellation/disposal, and source-independent native preparation regressions. Timings in this correctness run were not isolated and do not replace the earlier paired performance evidence."
+  },
+  "surface_scratch_experiment": {
+    "status": "NOT INTEGRATED: candidate flight failed strict physical coverage and does not meet the stable60FPS requirement. Measured allocation savings alone do not justify publication.",
+    "summary_report": "data/cave_terrain_surface_scratch_evaluation.json",
+    "flight_reports": [
+      "data/cave_terrain_flight-native-views-scratch-off.json.gz",
+      "data/cave_terrain_flight-native-views-scratch-on.json.gz"
+    ],
+    "unintegrated_experiment_patch": "docs/caves/evidence/performance/surface-scratch-not-integrated.patch"
   }
 }

@@ -1,0 +1,1018 @@
+{
+  "schema": "cave-neutral-cohort-review-v1",
+  "result": "not_accepted_as_final_morphology",
+  "frozen_assembly_sha256": "d96b243278230e0691b1a5886cea455500e5af86d2905e776a00bbfb55e9584e",
+  "frozen_erosion_plan_sha256": "0a6f501de5e7f6a34182dc9799b6255587a0dac66826949a7d74c6a561ed8bdc",
+  "scheduled_cases": 32,
+  "scheduled_world_cases": 24,
+  "scheduled_synthetic_cases": 8,
+  "reviewed_captures": 24,
+  "reviewed_world_captures": 19,
+  "reviewed_synthetic_captures": 5,
+  "inactive_cases": 6,
+  "camera_search_rejections": 2,
+  "reviewed_view_directions": 108,
+  "scope": "Independent visual inspection of the frozen reaction formation: four cardinal exact-depth neutral views for every captured case, plus four structural views for world indices1,11,21. Actual production2m mesh with smoothing; bounded64-cell exports. This is not an in-game lighting, culling, collision, streaming, seam-flight or performance verification. Later4m support/absolute-bed fixes and short-breach/world-bedding revisions are outside this snapshot.",
+  "limitations": [
+    "Pale blue denotes the extraction background and must not be classified as an in-game terrain hole.",
+    "The ordinary camera passes canonical air clearance; floor support and a walking eye are not asserted.",
+    "The offline renderer uses two-sided flat diagnostic illumination. Visible triangular crease shading is not by itself proof of cracks, flipped faces or spike height.",
+    "Images are local views, not whole-network connectivity or bridge-traversal proof.",
+    "No rejected or inactive case was replaced with a more favorable cave."
+  ],
+  "sources": [
+    {
+      "directory": "cave-reaction-current-ordinary",
+      "manifest_sha256": "c7975d243ea693907992d839b636194854fb61993e7593a2cc46300475c969f6",
+      "revision_label": "material-strength-reaction-sustained-hydraulics"
+    },
+    {
+      "directory": "cave-reaction-world-cohort-4-23",
+      "manifest_sha256": "638c4d3d4301c52efd6f7784f345b01bf48bb53f2747fd6b7629433784cfb510",
+      "revision_label": "material-strength-reaction-fixed-ordinary-cohort"
+    },
+    {
+      "directory": "cave-reaction-synthetic-cohort-24-31",
+      "manifest_sha256": "fb399abbdb9cee831f166893722993d2d10df967cf18cdafbfbbd786b5845e68",
+      "revision_label": "reaction-material-response-d96b2432"
+    }
+  ],
+  "cases": [
+    {
+      "index": 0,
+      "id": "world-interior-000-seed-132837763-region--3--2",
+      "seed": 132837763,
+      "region": [
+        -3,
+        -2
+      ],
+      "world_terrain": true,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        -3985.91748046875,
+        -690.89306640625,
+        -2185.970703125
+      ],
+      "canonical_eye_scalar": -2.62678853311412,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "24f84e6aacc1894bf19619c9873e896a250da1212a1f49e70af1ffcde21168e9",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-current-ordinary/world-interior-000-seed-132837763-region--3--2-depth-interior.png",
+          "sha256": "49f35a03d7527972caa2455515436a561b1f9a2114c1a8e61534e74d3fef5973"
+        }
+      ],
+      "observations": "The west view is a low asymmetric slot and the south view bends out of sight. East and north are dominated by close smooth walls. A sharp triangular crease follows the west roof; this image does not establish a hole.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 1,
+      "id": "world-interior-001-seed-1895931209-region--7-5",
+      "seed": 1895931209,
+      "region": [
+        -7,
+        5
+      ],
+      "world_terrain": true,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        -9259.6064453125,
+        -842.614501953125,
+        8252.9443359375
+      ],
+      "canonical_eye_scalar": -3.00491891480108,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "41ecb8a9df985dd9e5d9c72af27460712637169a88bec0d2a71c3096a12ff56a",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z",
+        "+Y",
+        "-Y",
+        "+hydraulic_axis",
+        "-hydraulic_axis"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-current-ordinary/world-interior-001-seed-1895931209-region--7-5-depth-interior.png",
+          "sha256": "b639b9a283063a32fa217ac88805e9ea02b7cdf024fdf3654ddd1a47f537e603"
+        },
+        {
+          "source_path": "cave-reaction-current-ordinary/world-interior-001-seed-1895931209-region--7-5-depth-structural.png",
+          "sha256": "d3003340057bb2cb41570e8a3e7f5990eca94db70774f3335253e8acaf65099d"
+        }
+      ],
+      "observations": "Cardinal views mostly face close walls and sharp vertical crease ribbons. Ceiling/floor and hydraulic-axis views show a steep rounded shaft, a bowl-like cap and a sharply creased junction. This is an ordinary example of the remaining rounded conduit appearance.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 2,
+      "id": "world-interior-002-seed-112501078-region-8-1",
+      "seed": 112501078,
+      "region": [
+        8,
+        1
+      ],
+      "world_terrain": true,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        12595.1640625,
+        -82.8558349609375,
+        1506.953125
+      ],
+      "canonical_eye_scalar": -4.0,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "73b2792bba0b0b88e1f5190d2352411a0b47e5bca43a68b84ab2ae84ba9cc64e",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-current-ordinary/world-interior-002-seed-112501078-region-8-1-depth-interior.png",
+          "sha256": "cc21a5c1b37f24e0a9ccae0b8d87716b61293b86c6fc34c9f73e0e9ec6b294c5"
+        }
+      ],
+      "observations": "Several cardinal views expose repeated rounded blind pockets, overlapping lobes and thin curved ridges. The passages vary in width and direction, but individual rounded excavation shapes remain strongly visible.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 3,
+      "id": "world-interior-003-seed-1747082241-region--5-6",
+      "seed": 1747082241,
+      "region": [
+        -5,
+        6
+      ],
+      "world_terrain": true,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        -7184.6240234375,
+        -926.858154296875,
+        10444.37890625
+      ],
+      "canonical_eye_scalar": -2.08950047759506,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "f2d4d40ba89c66e3a5ed7b6f23a45ef8e481dc0464d4f7908e0dc8e96bdb526c",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-current-ordinary/world-interior-003-seed-1747082241-region--5-6-depth-interior.png",
+          "sha256": "ec55b85d45b9d2ae482c6e30e62f4f797e478595a1e5d19e0e9d66e2ae9aca6e"
+        }
+      ],
+      "observations": "The east view shows several shelves/overhangs and the south view an asymmetric connecting opening. Broad smooth lobes remain, with prominent triangular teeth along the roof and shelf lips.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 4,
+      "id": "world-interior-004-seed-708163837-region--3--5",
+      "seed": 708163837,
+      "region": [
+        -3,
+        -5
+      ],
+      "world_terrain": true,
+      "valid": false,
+      "reason": "inactive_geology",
+      "interior_camera_valid": false,
+      "review_result": "no_image_retained_in_schedule"
+    },
+    {
+      "index": 5,
+      "id": "world-interior-005-seed-714656869-region-8-0",
+      "seed": 714656869,
+      "region": [
+        8,
+        0
+      ],
+      "world_terrain": true,
+      "valid": false,
+      "reason": "inactive_geology",
+      "interior_camera_valid": false,
+      "review_result": "no_image_retained_in_schedule"
+    },
+    {
+      "index": 6,
+      "id": "world-interior-006-seed-2092322397-region-7--3",
+      "seed": 2092322397,
+      "region": [
+        7,
+        -3
+      ],
+      "world_terrain": true,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        11479.2333984375,
+        -385.749755859375,
+        -3965.30126953125
+      ],
+      "canonical_eye_scalar": -4.0,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "4b1aac27bea108c1eedcbe04929a1b4188c418d8732fb572ce135ae731bc5a1a",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-world-cohort-4-23/world-interior-006-seed-2092322397-region-7--3-depth-interior.png",
+          "sha256": "df8a1f10dec91e26b86f96a93da1a55589b67ae32d4adbd88cc0d64a4cde2ccb"
+        }
+      ],
+      "observations": "Three cardinal views are dominated by broad close walls; smaller rounded openings appear near the lower edges. A sharp stepped crease crosses the east view. The bounded view is insufficient to assess the full cavern or connectivity.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 7,
+      "id": "world-interior-007-seed-39636828-region--4-8",
+      "seed": 39636828,
+      "region": [
+        -4,
+        8
+      ],
+      "world_terrain": true,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        -5601.107421875,
+        -85.4726333618164,
+        13688.126953125
+      ],
+      "canonical_eye_scalar": -4.0,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "819e6c3b539942bf6774570d7699cad34452150178f46bff055e9bd9aaae4f52",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-world-cohort-4-23/world-interior-007-seed-39636828-region--4-8-depth-interior.png",
+          "sha256": "104c01823bd91ca3ea42acae5212af0ee88b0feb8e83b4ad95f5bcfb86b78c95"
+        }
+      ],
+      "observations": "Broad smooth curved walls and rounded openings dominate. Parallel surface ripples are visible in the east/north views. Pale blue areas are the bounded extraction background, not evidence of terrain holes.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 8,
+      "id": "world-interior-008-seed-308136598-region-3--2",
+      "seed": 308136598,
+      "region": [
+        3,
+        -2
+      ],
+      "world_terrain": true,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        5383.2216796875,
+        -87.7795639038086,
+        -2788.13696289062
+      ],
+      "canonical_eye_scalar": -4.0,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "1135885a685492081dad2963417b93d289f452c8265e5df96d7ecc0d816dcf90",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-world-cohort-4-23/world-interior-008-seed-308136598-region-3--2-depth-interior.png",
+          "sha256": "14e34deea0b52f34f272b5b60b92f3511fd025636d34549031d96a8b4c020792"
+        }
+      ],
+      "observations": "A narrow slot and varying levels appear in the east/north views. Sharp triangular vertical crease ribbons and large smooth wall patches remain conspicuous.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 9,
+      "id": "world-interior-009-seed-1912140507-region-4--1",
+      "seed": 1912140507,
+      "region": [
+        4,
+        -1
+      ],
+      "world_terrain": true,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        6799.58203125,
+        -839.467407226562,
+        -306.978881835938
+      ],
+      "canonical_eye_scalar": -4.0,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "9a3dd90d985ef6bd70456e6841fc3d2760c190687c92002d448a911f235126d9",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-world-cohort-4-23/world-interior-009-seed-1912140507-region-4--1-depth-interior.png",
+          "sha256": "96a2d034c36ada523996cef49d4602dab0a1b9b36fde454388795bcc7980be0b"
+        }
+      ],
+      "observations": "East and south face close walls. West and north show a steep slot around a rounded rib/lobe. These views do not establish a supported walking connection.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 10,
+      "id": "world-interior-010-seed-1248515735-region-4-0",
+      "seed": 1248515735,
+      "region": [
+        4,
+        0
+      ],
+      "world_terrain": true,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        7565.8251953125,
+        -523.900451660156,
+        811.628112792969
+      ],
+      "canonical_eye_scalar": -4.0,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "d0235789a234bbdeb55ec954a0724f9a4684d4a49de9425ac13b8e664eea0ba6",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-world-cohort-4-23/world-interior-010-seed-1248515735-region-4-0-depth-interior.png",
+          "sha256": "e3973420dbcd68a06803cfb95494256134af003b68c0110373ea9c921452debd"
+        }
+      ],
+      "observations": "The views contain a broad low gallery, an uneven floor and a narrowing side passage. Rounded end shapes and a long roof crease remain visible, with coarse triangular transitions at the joins.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 11,
+      "id": "world-interior-011-seed-40617695-region--6-8",
+      "seed": 40617695,
+      "region": [
+        -6,
+        8
+      ],
+      "world_terrain": true,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        -8451.9365234375,
+        -369.22509765625,
+        12935.2392578125
+      ],
+      "canonical_eye_scalar": -4.0,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "d6f727b5fec85dea95f7afae6f7a048d282224d4416d97cf7b30c0b45c760dd9",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z",
+        "+Y",
+        "-Y",
+        "+hydraulic_axis",
+        "-hydraulic_axis"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-world-cohort-4-23/world-interior-011-seed-40617695-region--6-8-depth-interior.png",
+          "sha256": "cfdc5f9602f94a50fb0963989c44d5870eca45065601a66dd907554fc14a48a1"
+        },
+        {
+          "source_path": "cave-reaction-world-cohort-4-23/world-interior-011-seed-40617695-region--6-8-depth-structural.png",
+          "sha256": "201587c1d7f5ec40afae7b79c1a14faca693485e41ce6378f5400d28d8964b15"
+        }
+      ],
+      "observations": "Rounded oval shapes dominate all cardinal views. Both hydraulic-axis views terminate visually in broad oval caps. Ceiling/floor views show smooth close surfaces. This is a particularly clear remaining capsule-like interior.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 12,
+      "id": "world-interior-012-seed-291160852-region-1--6",
+      "seed": 291160852,
+      "region": [
+        1,
+        -6
+      ],
+      "world_terrain": true,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        2544.87060546875,
+        -308.365692138672,
+        -9210.1640625
+      ],
+      "canonical_eye_scalar": -3.30973231570659,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "82ec1ee7e7031327373084276ec28776c1ab13e99a36bba8e570dd7726fc9084",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-world-cohort-4-23/world-interior-012-seed-291160852-region-1--6-depth-interior.png",
+          "sha256": "bd3117428acca47aa79904dd6d7afe763f28bb4bc6eb2d4d527762a90e5ae2d4"
+        }
+      ],
+      "observations": "Two views face close walls, while east/west show narrow steep slots with stepped transitions and an elevated opening. Broad network shape and walkability are not established by this camera.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 13,
+      "id": "world-interior-013-seed-1505208752-region--5--2",
+      "seed": 1505208752,
+      "region": [
+        -5,
+        -2
+      ],
+      "world_terrain": true,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        -6131.185546875,
+        25.9312171936035,
+        -2644.99658203125
+      ],
+      "canonical_eye_scalar": -4.0,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "a3b7f0d0d224a979a4971b0a38620f1f9a0032b91cbccb70e666abd5beb7d736",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-world-cohort-4-23/world-interior-013-seed-1505208752-region--5--2-depth-interior.png",
+          "sha256": "e4d8d8e0186076010c7ce937b1c3db048db5a48566e4d7505d210d8b428efb96"
+        }
+      ],
+      "observations": "An uneven broad floor/shelf and elevated side opening are visible. Repeated cup-like wall forms and thin bright triangular crease ribbons remain; the floor is not a uniform straight road.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 14,
+      "id": "world-interior-014-seed-289251511-region--7--1",
+      "seed": 289251511,
+      "region": [
+        -7,
+        -1
+      ],
+      "world_terrain": true,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        -9886.326171875,
+        -758.15380859375,
+        -1459.337890625
+      ],
+      "canonical_eye_scalar": -4.0,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "76a6cb1c40dc3f46e8cda481fcf5552728b0baa02d7e7c4113d30b71df08dedf",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-world-cohort-4-23/world-interior-014-seed-289251511-region--7--1-depth-interior.png",
+          "sha256": "5692b178ce6c63068faf018ab1f476b6cbee7472ad0ff21d1b448913a1125895"
+        }
+      ],
+      "observations": "The north view shows a long rounded conduit with nested oval/capped forms, while south exposes a wider arch. Cross sections vary, but the tubular appearance remains conspicuous.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 15,
+      "id": "world-interior-015-seed-1192149895-region--4-8",
+      "seed": 1192149895,
+      "region": [
+        -4,
+        8
+      ],
+      "world_terrain": true,
+      "valid": false,
+      "reason": "inactive_geology",
+      "interior_camera_valid": false,
+      "review_result": "no_image_retained_in_schedule"
+    },
+    {
+      "index": 16,
+      "id": "world-interior-016-seed-904761769-region-6--3",
+      "seed": 904761769,
+      "region": [
+        6,
+        -3
+      ],
+      "world_terrain": true,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        9792.34375,
+        -277.867431640625,
+        -3752.53881835938
+      ],
+      "canonical_eye_scalar": -4.0,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "ae6f5b0ea8b2b34e421ec1dcafe0079d19f86f8a12667a5d32a708f21a8683ed",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-world-cohort-4-23/world-interior-016-seed-904761769-region-6--3-depth-interior.png",
+          "sha256": "963f50c2ac10c4cdd689bb616c29d0499137da52037728db24fc29513373843a"
+        }
+      ],
+      "observations": "Smooth broad curved walls are separated by sharp diagonal creases. The west view includes an opening toward the extraction boundary. It does not establish a surface entrance.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 17,
+      "id": "world-interior-017-seed-1796533649-region-1--2",
+      "seed": 1796533649,
+      "region": [
+        1,
+        -2
+      ],
+      "world_terrain": true,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        1573.57092285156,
+        -751.592468261719,
+        -2289.13745117188
+      ],
+      "canonical_eye_scalar": -4.0,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "a6cc89ece03121f3e1f1079b6b05f5c87ea13d334a6e769e481929647428a015",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-world-cohort-4-23/world-interior-017-seed-1796533649-region-1--2-depth-interior.png",
+          "sha256": "41560e93c3830c35b53dff2d3429c23599e683a5f84836c75ba09e9ce1251816"
+        }
+      ],
+      "observations": "The west/south views show stacked openings and retained arches/overhangs, providing useful actual geometric variation. Rounded lobes still dominate the larger forms. Large pale blue areas limit conclusions about continuation beyond the extracted cells.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 18,
+      "id": "world-interior-018-seed-1795857699-region--6--5",
+      "seed": 1795857699,
+      "region": [
+        -6,
+        -5
+      ],
+      "world_terrain": true,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        -8462.2001953125,
+        -781.041198730469,
+        -7051.40478515625
+      ],
+      "canonical_eye_scalar": -3.0639709015955,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "ff898bf9472e503de7962fe1b528662769cbb415b0b1f8e110e4a552716b5527",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-world-cohort-4-23/world-interior-018-seed-1795857699-region--6--5-depth-interior.png",
+          "sha256": "7f8b36a24ae02e1ca583becc64d936e65d1639b1d674e73cfa9d23a0dabbe78a"
+        }
+      ],
+      "observations": "Close smooth walls dominate. The south view has a long conspicuous sawtooth-like triangular crease. Its appearance is confirmed in the exact depth render, but a geometric crack, spike height or normal defect is not inferred from shading alone.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 19,
+      "id": "world-interior-019-seed-1216564286-region--5-7",
+      "seed": 1216564286,
+      "region": [
+        -5,
+        7
+      ],
+      "world_terrain": true,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        -6725.77197265625,
+        -310.367034912109,
+        10760.61328125
+      ],
+      "canonical_eye_scalar": -2.97260105438198,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "2f1dfeca40669d6dbebe0b9f19022511618d29e123a41065abff9a4b67728234",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-world-cohort-4-23/world-interior-019-seed-1216564286-region--5-7-depth-interior.png",
+          "sha256": "335141d9cfe1d758651e2da0fa0bcc047a8c5145338867faab5ec9ff1da9fff3"
+        }
+      ],
+      "observations": "A broad asymmetric fork with an uneven floor and low overhang is visible. Thin retained fins and sharp creases occur at joins; the larger side pockets remain rounded.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 20,
+      "id": "world-interior-020-seed-861447601-region-1--3",
+      "seed": 861447601,
+      "region": [
+        1,
+        -3
+      ],
+      "world_terrain": true,
+      "valid": true,
+      "reason": "No point in the recorded deterministic camera search passed canonical air clearance; no replacement cave was chosen",
+      "interior_camera_valid": false,
+      "review_result": "no_image_retained_in_schedule"
+    },
+    {
+      "index": 21,
+      "id": "world-interior-021-seed-888801679-region-5-7",
+      "seed": 888801679,
+      "region": [
+        5,
+        7
+      ],
+      "world_terrain": true,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        8964.4462890625,
+        -637.87744140625,
+        11135.287109375
+      ],
+      "canonical_eye_scalar": -2.09167797248634,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "7fc6326c1b7d9c4e8e5af40b76ce6cbecdb3d6c2a864fe0297c4da624730f943",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z",
+        "+Y",
+        "-Y",
+        "+hydraulic_axis",
+        "-hydraulic_axis"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-world-cohort-4-23/world-interior-021-seed-888801679-region-5-7-depth-interior.png",
+          "sha256": "5c1687169213b9839ac96975e76109f122d248e43b69e802c3c2d4ff54e33539"
+        },
+        {
+          "source_path": "cave-reaction-world-cohort-4-23/world-interior-021-seed-888801679-region-5-7-depth-structural.png",
+          "sha256": "e3018b5a89d49d10fbd4bbfb2a70494fd07767aeea6bb154dc1a500f2f1901a2"
+        }
+      ],
+      "observations": "A narrow, relatively uniform rounded rectangular conduit is visible along the hydraulic axis, with pronounced repeating triangular creases along the wall/floor or wall/ceiling joins. The camera is not a verified walking eye.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 22,
+      "id": "world-interior-022-seed-513671613-region-0-3",
+      "seed": 513671613,
+      "region": [
+        0,
+        3
+      ],
+      "world_terrain": true,
+      "valid": false,
+      "reason": "inactive_geology",
+      "interior_camera_valid": false,
+      "review_result": "no_image_retained_in_schedule"
+    },
+    {
+      "index": 23,
+      "id": "world-interior-023-seed-1963339730-region--1--3",
+      "seed": 1963339730,
+      "region": [
+        -1,
+        -3
+      ],
+      "world_terrain": true,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        -1445.80688476562,
+        -917.2666015625,
+        -3078.92846679688
+      ],
+      "canonical_eye_scalar": -4.0,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "7693bf8744d09b2724122fcb39782866a2b61262a843eaaf63a5275d24b11c84",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-world-cohort-4-23/world-interior-023-seed-1963339730-region--1--3-depth-interior.png",
+          "sha256": "03efd9346779b3936dc55beeb7cc5fc1909ea6516dd4bbf3ab3611a3f9829177"
+        }
+      ],
+      "observations": "Broad curved passages and wall/floor variation are visible, but the overall cross section remains smooth and tube-like. Pale blue openings are the bounded export background.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 24,
+      "id": "synthetic-interior-024-seed-478576298-region-4-5",
+      "seed": 478576298,
+      "region": [
+        4,
+        5
+      ],
+      "world_terrain": false,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        7118.17724609375,
+        -33.382080078125,
+        7951.23046875
+      ],
+      "canonical_eye_scalar": -4.0,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "012ac8a692c28a601b72ce6b20fb0d1d47841c3d731ef3bf792a80595a3ed0c9",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-synthetic-cohort-24-31/synthetic-interior-024-seed-478576298-region-4-5-depth-interior.png",
+          "sha256": "ca226ddf83f0790104de8896037125488f47573d10f708085dfeb5482203bd90"
+        }
+      ],
+      "observations": "A low broad gallery narrows into an asymmetric slot; the floor and ceiling vary. Rounded lobe boundaries and sharp lips remain visible.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 25,
+      "id": "synthetic-interior-025-seed-1996926430-region-5--1",
+      "seed": 1996926430,
+      "region": [
+        5,
+        -1
+      ],
+      "world_terrain": false,
+      "valid": true,
+      "reason": "No point in the recorded deterministic camera search passed canonical air clearance; no replacement cave was chosen",
+      "interior_camera_valid": false,
+      "review_result": "no_image_retained_in_schedule"
+    },
+    {
+      "index": 26,
+      "id": "synthetic-interior-026-seed-1572854536-region-1-0",
+      "seed": 1572854536,
+      "region": [
+        1,
+        0
+      ],
+      "world_terrain": false,
+      "valid": false,
+      "reason": "inactive_geology",
+      "interior_camera_valid": false,
+      "review_result": "no_image_retained_in_schedule"
+    },
+    {
+      "index": 27,
+      "id": "synthetic-interior-027-seed-1283673762-region-3--6",
+      "seed": 1283673762,
+      "region": [
+        3,
+        -6
+      ],
+      "world_terrain": false,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        5600.171875,
+        -59.6099472045898,
+        -8960.93359375
+      ],
+      "canonical_eye_scalar": -4.0,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "8f4c1e5790c4deafdfd757f728b038bb7d3441e4d4abc613c018b62b83dab303",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-synthetic-cohort-24-31/synthetic-interior-027-seed-1283673762-region-3--6-depth-interior.png",
+          "sha256": "7f8cae9fb13db12ed77609b93f57bb43d9058309c2c9a5b937fd07532c5a2f5e"
+        }
+      ],
+      "observations": "The north view includes separated openings/retained rock and several levels. Other views mostly show close rounded walls and sharp fins. Export clipping limits the apparent connections.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 28,
+      "id": "synthetic-interior-028-seed-1883014419-region--4--4",
+      "seed": 1883014419,
+      "region": [
+        -4,
+        -4
+      ],
+      "world_terrain": false,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        -5770.9150390625,
+        -975.374145507812,
+        -5784.802734375
+      ],
+      "canonical_eye_scalar": -3.22804193302968,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "66e1ef4d5376d40a62e9228b26357898539f7eaefd0a4d53aa42d86936b7507f",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-synthetic-cohort-24-31/synthetic-interior-028-seed-1883014419-region--4--4-depth-interior.png",
+          "sha256": "9a1c7062a4ff49ee8fe5ec93544b867dc15fc34b8a489f88bb497fcb93a5dccc"
+        }
+      ],
+      "observations": "At the deep eye, a broad gently varying floor meets a long smooth curved wall and a rounded blind end. A sharp crease remains at the south join. These views do not establish the exact absolute-bed location.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 29,
+      "id": "synthetic-interior-029-seed-1061225544-region--7-5",
+      "seed": 1061225544,
+      "region": [
+        -7,
+        5
+      ],
+      "world_terrain": false,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        -10018.33984375,
+        77.4979400634766,
+        8622.0654296875
+      ],
+      "canonical_eye_scalar": -3.85471468054777,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "e8beb9e75446512587f364a937aec29caf9262ac7929b268e226f2cd11e9114c",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-synthetic-cohort-24-31/synthetic-interior-029-seed-1061225544-region--7-5-depth-interior.png",
+          "sha256": "c8d03e00517ee195a136a95c62732d37cae1931278f4c62f132e5f47ec8ccd26"
+        }
+      ],
+      "observations": "A round blind pocket, a steep narrow side slot and sharp branching crease ribbons are visible. Several views are dominated by close smooth walls.",
+      "review_result": "visual_acceptance_not_established"
+    },
+    {
+      "index": 30,
+      "id": "synthetic-interior-030-seed-243919870-region--2--2",
+      "seed": 243919870,
+      "region": [
+        -2,
+        -2
+      ],
+      "world_terrain": false,
+      "valid": false,
+      "reason": "inactive_geology",
+      "interior_camera_valid": false,
+      "review_result": "no_image_retained_in_schedule"
+    },
+    {
+      "index": 31,
+      "id": "synthetic-interior-031-seed-1684811667-region--8--7",
+      "seed": 1684811667,
+      "region": [
+        -8,
+        -7
+      ],
+      "world_terrain": false,
+      "valid": true,
+      "reason": "",
+      "interior_camera_valid": true,
+      "eye_world_metres": [
+        -12207.96484375,
+        26.3516368865967,
+        -10349.765625
+      ],
+      "canonical_eye_scalar": -4.0,
+      "floor_support_verified": false,
+      "case_metadata_sha256": "153dee8af15320b4bdf4a56c5afd2d3d7b0dccc5eb17c7ae84cd2ebcb107e262",
+      "reviewed_views": [
+        "+X",
+        "-X",
+        "+Z",
+        "-Z"
+      ],
+      "reviewed_images": [
+        {
+          "source_path": "cave-reaction-synthetic-cohort-24-31/synthetic-interior-031-seed-1684811667-region--8--7-depth-interior.png",
+          "sha256": "e92ef4e3f540ac0426cf419bc9d09871fe11610673b4ef9d3fbbbd8594e1c222"
+        }
+      ],
+      "observations": "The south/west views show multiple strongly rounded blind pockets at different elevations, separated by sharp thin ridges. This is a clear remaining repeated-lobe example despite local asymmetry.",
+      "review_result": "visual_acceptance_not_established"
+    }
+  ]
+}

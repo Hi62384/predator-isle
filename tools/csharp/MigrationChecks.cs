@@ -49,6 +49,21 @@ public partial class MigrationChecks : Node
                 await Finish();
                 return;
             }
+            if(Array.IndexOf(OS.GetCmdlineUserArgs(),"stratigraphy-only")>=0)
+            {
+                _mode="stratigraphy";var evidence=CaveStratigraphyChecks.Run(Require);
+                CaveErosionPlanChecks.Run(Require);CaveGeologicalNavigationChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"World stratigraphy checks passed: {_checks}");
+                await Finish();return;
+            }
+            if(Array.IndexOf(OS.GetCmdlineUserArgs(),"surface-opening-only")>=0)
+            {
+                _mode="surface-opening";CaveSurfaceOpeningFieldChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true,CaveSurfaceOpeningFieldChecks.Measurements);
+                GD.Print($"Geological surface opening checks passed: {_checks}");
+                await Finish();return;
+            }
             if(Array.IndexOf(OS.GetCmdlineUserArgs(),"geological-field-only")>=0)
             {
                 _mode="geological-field";CaveGeologicalFieldChecks.Run(Require);
@@ -252,13 +267,19 @@ public partial class MigrationChecks : Node
                 if(!gameLighting)flightCamera.AddChild(new OmniLight3D {OmniRange=35,LightEnergy=2});
                 using var work=caves.worker()!;
                 GDictionary map=new();
+                GDictionary? entrance=null;
                 for(int x=1;x<8;x++){
                     map=work.BuildLocalMap(new Vector2I(x,0));
-                    if(map["entrances"].AsGodotArray().Count>0)break;
+                    foreach(var raw in map["entrances"].AsGodotArray())
+                    {
+                        var candidate=raw.AsGodotDictionary();
+                        if(candidate.ContainsKey("access")){entrance=candidate;break;}
+                    }
+                    if(entrance is not null)break;
                 }
-                Require(map.ContainsKey("entrances")&&map["entrances"].AsGodotArray().Count>0,
-                    "Fixed interior-flight region schedule contained no admitted entrance for seed "+seed);
-                var entrance=map["entrances"].AsGodotArray()[0].AsGodotDictionary();
+                Require(entrance is not null,
+                    "Fixed interior-flight region schedule contained no admitted walking entrance for seed "+seed);
+                if(entrance is null)throw new InvalidOperationException("No walking entrance");
                 var path=entrance["access"].AsGodotDictionary()["points"].AsVector3Array();
                 // Follow the entrance through its buried junction into an adjoining passage.
                 var route=new System.Collections.Generic.List<Vector3>(path);

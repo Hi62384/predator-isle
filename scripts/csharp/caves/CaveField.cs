@@ -21,6 +21,7 @@ public partial class CaveField : RefCounted, ICaveField
     internal List<double> SpanSquared = new(), SpanLength = new(), ArchHeight = new(), ArchCenter = new(), ArchScale = new(), EndpointGrades = new();
     internal List<byte> Kinds = new(), Styles = new();
     internal uint GeologicalSeed;
+    internal bool StratigraphyEnabled;
     internal List<CaveErosionPlan.CrossSection> GeologicalSections=new();
     private readonly record struct LargeFeature(int Index, Vector3I First, Vector3I Last);
     private Dictionary<Vector3I,List<LargeFeature>> largeBins=new();
@@ -45,6 +46,7 @@ public partial class CaveField : RefCounted, ICaveField
         internal readonly List<byte> Kinds;
         internal readonly List<byte> Styles;
         internal readonly uint GeologicalSeed;
+        internal readonly bool StratigraphyEnabled;
         internal readonly List<CaveErosionPlan.CrossSection> GeologicalSections;
         internal readonly Dictionary<Vector3I,List<int>> Bins;
         private readonly Dictionary<Vector3I,List<LargeFeature>> largeBins;
@@ -76,6 +78,7 @@ public partial class CaveField : RefCounted, ICaveField
             Kinds=f.Kinds;
             Styles=f.Styles;
             GeologicalSeed=f.GeologicalSeed;
+            StratigraphyEnabled=f.StratigraphyEnabled;
             GeologicalSections=f.GeologicalSections;
             Bins=f.Bins;
             largeBins=f.largeBins;
@@ -114,6 +117,7 @@ public partial class CaveField : RefCounted, ICaveField
         Kinds=geometry.Kinds;
         Styles=geometry.Styles;
         GeologicalSeed=geometry.GeologicalSeed;
+        StratigraphyEnabled=geometry.StratigraphyEnabled;
         GeologicalSections=geometry.GeologicalSections;
         Bins=geometry.Bins;
         geometry.AdoptLargeBins(this);
@@ -271,7 +275,7 @@ public partial class CaveField : RefCounted, ICaveField
     public void clear()
     {
         DetachGeometry(false);
-        GeologicalSeed = 0; GeologicalSections.Clear(); SpatialReferences = 0; precise_shores.Clear(); floor_relief.Clear(); thermal_sources.Clear(); ThermalBins.Clear(); thermal_references = 0;
+        GeologicalSeed = 0; StratigraphyEnabled=false; GeologicalSections.Clear(); SpatialReferences = 0; precise_shores.Clear(); floor_relief.Clear(); thermal_sources.Clear(); ThermalBins.Clear(); thermal_references = 0;
         Directions.Clear(); SpanSquared.Clear(); SpanLength.Clear(); ArchHeight.Clear(); ArchCenter.Clear(); ArchScale.Clear(); Begins.Clear(); Ends.Clear(); Dimensions.Clear(); Kinds.Clear(); Styles.Clear(); EndpointGrades.Clear(); _heightMemo.Clear(); _heightOrder.Clear(); Bins.Clear(); largeBins.Clear(); chunks.Clear(); references = 0;
         _biome_assignment = new(); BiomeFields.Clear(); _biome_locks = new(); _protected_shores.Clear(); InvalidatePacked();
     }
@@ -306,11 +310,11 @@ public partial class CaveField : RefCounted, ICaveField
     public bool append_feature(Vector3 a, Vector3 b, Vector2 size, int kind, int style)
     {
         DetachGeometry(true);
-        if (kind is < 0 or > 6 || !a.IsFinite() || !b.IsFinite() || !size.IsFinite() || size.X <= 0 || size.Y <= 0 || Begins.Count >= 65536) return false;
+        if (kind is < 0 or > 7 || kind==7 && style<8 || !a.IsFinite() || !b.IsFinite() || !size.IsFinite() || size.X <= 0 || size.Y <= 0 || Begins.Count >= 65536) return false;
         if(!TryMeasureIndex(a,b,size,kind,style,out var first,out var last,out var firstChunk,out var lastChunk,
             out bool large,out long indexReferences)||SpatialReferences+indexReferences>2097152)return false;
         SpatialReferences+=indexReferences;
-        var ab = new Vector2(b.X - a.X, b.Z - a.Z); Directions.Add(ab); SpanSquared.Add(Math.Max(ab.LengthSquared(), .000001)); SpanLength.Add(ab.Length()); ArchHeight.Add(kind is 4 or 5?size.Y:size.Y * .6); ArchCenter.Add(kind is 4 or 5?0:size.Y * .4); ArchScale.Add(Math.Min(size.X, kind is 4 or 5?size.Y:size.Y * .6));
+        var ab = new Vector2(b.X - a.X, b.Z - a.Z); Directions.Add(ab); SpanSquared.Add(Math.Max(ab.LengthSquared(), .000001)); SpanLength.Add(ab.Length()); ArchHeight.Add(kind is 4 or 5 or 7?size.Y:size.Y * .6); ArchCenter.Add(kind is 4 or 5 or 7?0:size.Y * .4); ArchScale.Add(Math.Min(size.X, kind is 4 or 5 or 7?size.Y:size.Y * .6));
         int feature = Begins.Count; GeologicalSections.Add(default); Begins.Add(a); Ends.Add(b); Dimensions.Add(size); Kinds.Add((byte)kind); Styles.Add((byte)Math.Clamp(style, 0, 15));
         if (continuous_route_floors) { EndpointGrades.Add(double.PositiveInfinity); EndpointGrades.Add(double.PositiveInfinity); }
         foreach (var weights in BiomeFields.Values) weights.Add(Vector2.Zero);
@@ -336,9 +340,9 @@ public partial class CaveField : RefCounted, ICaveField
     }
     internal bool SetGeologicalSection(int feature,CaveErosionPlan.CrossSection section)
     {
-        if(feature<0 || feature>=Begins.Count || Kinds[feature] is not (4 or 5) || Styles[feature]<8)return false;
+        if(feature<0 || feature>=Begins.Count || Kinds[feature] is not (4 or 5 or 7) || Styles[feature]<8)return false;
         if(!section.BedNormal.IsFinite() || !section.FaultNormal.IsFinite() || !section.Limits.IsFinite() || !section.Aperture.IsFinite())return false;
-        if(!section.Enabled && section!=default)return false;
+        if(!section.Enabled && (section.BedNormal!=Vector3.Zero || section.FaultNormal!=Vector3.Zero || section.Limits!=Vector4.Zero))return false;
         if(section.Enabled && (Math.Abs(section.BedNormal.LengthSquared()-1)>.002 || Math.Abs(section.FaultNormal.LengthSquared()-1)>.002 ||
             section.Limits.X<.15f || section.Limits.Y<.15f || section.Limits.Z<.15f || section.Limits.W<.15f ||
             section.Limits.X>2 || section.Limits.Y>2 || section.Limits.Z>2 || section.Limits.W>2))return false;
@@ -352,7 +356,7 @@ public partial class CaveField : RefCounted, ICaveField
 
     internal static float IndexPadding(Vector2 size,int kind,int style)
     {
-        float archHeight=kind is 4 or 5?size.Y:size.Y*.6f;
+        float archHeight=kind is 4 or 5 or 7?size.Y:size.Y*.6f;
         if(kind==6)
         {
             float aspect=Math.Max(size.X,archHeight)/Math.Min(size.X,archHeight);
@@ -360,7 +364,7 @@ public partial class CaveField : RefCounted, ICaveField
             // underside and endpoint extrapolation are reserved separately.
             return Math.Max(4f,(float)(Far+.77)*aspect+(style>=8?2.8f:0));
         }
-        if (kind is 4 or 5 && style >= 8)
+        if (kind is 4 or 5 or 7 && style >= 8)
         {
             // To preserve the complete +Far scalar band, the second nearest
             // void can contribute out to Far+k. Retained rock also participates
@@ -383,7 +387,7 @@ public partial class CaveField : RefCounted, ICaveField
         // A scalar offset expands an anisotropic arch more along its longer
         // axis. Account for both the new deformation and legacy wall terms.
         float pad=IndexPadding(size,kind,style);
-        float lowerPad=kind is 4 or 5?size.Y+pad:pad,upperPad=size.Y+pad;
+        float lowerPad=kind is 4 or 5 or 7?size.Y+pad:pad,upperPad=size.Y+pad;
         if(kind==6)
         {
             double run=new Vector2(b.X-a.X,b.Z-a.Z).Length();

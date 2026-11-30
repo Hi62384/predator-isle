@@ -29,10 +29,35 @@ internal static class CaveGeologicalEntranceChecks
             "A distant cavity authorized a long drilled entrance");
         require(!CaveGeologicalEntrance.Survey(natural,Line(-70,40,6),3,6,out _,out _),
             "An unsupported floating route was mistaken for a natural floor");
+        require(!CaveGeologicalEntrance.Survey(natural,Line(-20,40,-3),3,6,out _,out _),
+            "Strict natural survey silently admitted excavation of its floor");
+        require(CaveGeologicalEntrance.Survey(natural,Line(-20,40,-3),3,6,out _,out float benchBreach,
+            CaveGeologicalEntrance.MaximumBenchCutMetres)&&benchBreach==0,
+            "Bounded floor bench with natural upper clearance was rejected");
+        require(!CaveGeologicalEntrance.Survey(natural,Line(-20,40,-4),3,6,out _,out _,
+            CaveGeologicalEntrance.MaximumBenchCutMetres),"Bench excavated below its3.5m bound");
+        require(!CaveGeologicalEntrance.Survey(natural,Line(-110,40,.5f),3,6,out _,out _,
+            CaveGeologicalEntrance.MaximumBenchCutMetres),"Bench policy authorized a long full-height tunnel");
+        require(!CaveGeologicalEntrance.Survey(natural,Line(-20,40,6),3,6,out _,out _,
+            CaveGeologicalEntrance.MaximumBenchCutMetres),"Bench policy filled an unsupported chasm");
         require(!CaveGeologicalEntrance.Survey(natural,new[]{Vector3.Zero,Vector3.Inf},3,6,out _,out _),
             "A non-finite entrance survey was accepted");
         require(!CaveGeologicalEntrance.Survey(natural,shortBreach,float.NaN,6,out _,out _),
             "A non-finite entrance clearance was accepted");
+        using var daylight=new CaveField{height=Callable.From<double,double,double>((x,z)=>0),
+            maximum_depth=-1000,minimum_roof=10};
+        var daylightFirst=new Vector3(-24,-1.25f,0);var daylightLast=new Vector3(24,-.5f,0);
+        var daylightPath=CaveGeologicalEntrance.Path(daylight,daylightFirst,daylightLast,3,8,.2,
+            CaveGeologicalEntrance.MaximumBenchCutMetres);
+        require(daylightPath.Length>2&&daylightPath[0]==daylightFirst&&daylightPath[^1]==daylightLast,
+            "Natural daylight route still requires a buried endpoint roof envelope");
+        require(CaveGeologicalEntrance.Survey(daylight,daylightPath,3,8,out int daylightStation,out float daylightBreach,
+            CaveGeologicalEntrance.MaximumBenchCutMetres)&&daylightBreach==0&&daylightStation==0,
+            "A bounded supported surface bench was classified as full-height drilling");
+        require(CaveGeologicalEntrance.Path(daylight,daylightFirst,daylightLast,3,8,.2).Length==0,
+            "The default entrance route silently enables floor cutting");
+        require(CaveGeologicalEntrance.Path(natural,new Vector3(-110,.5f,0),new Vector3(40,.5f,0),3,6,.2).Length==0,
+            "Canonical entrance routing restored a long drilled tunnel");
         for(int i=station;i<shortBreach.Length;i++)
             require(CaveGeologicalEntrance.SupportedBody(natural,shortBreach[i],Vector2.Down,3,6),
                 "Survey labelled unsupported or solid space as natural");
@@ -50,6 +75,20 @@ internal static class CaveGeologicalEntranceChecks
             "Field compiler continued drilling after the surveyed natural entry");
         require(compiled.Kinds.Count(kind=>kind==6)==shortBreach.Length-1,
             "Short-breach compiler lost protected narrow floor support");
+        edge["points"]=daylightPath;edge["headroom"]=8d;edge["natural_entry_station"]=0;
+        edge["maximum_bench_cut_metres"]=CaveGeologicalEntrance.MaximumBenchCutMetres;
+        require(compiled.compile(new A{region},daylight.height)&&
+            compiled.Kinds.Count(kind=>kind==1)==daylightPath.Length-1&&
+            compiled.Kinds.Count(kind=>kind==6)==daylightPath.Length-1,
+            "Shallow supported bench lost its explicit opening and finite support geometry");
+        foreach(var p in daylightPath)
+        {
+            require(compiled.sample(p+Vector3.Up*.5f)<0&&compiled.sample(p-Vector3.Up*.5f)>=0,
+                "The minimum roof cap refilled the surveyed surface bench or removed its support");
+            require(compiled.sample(p+Vector3.Forward*8)>=0,
+                "A surface bench excavated terrain beyond its narrow footprint");
+        }
+        edge["points"]=shortBreach;edge["headroom"]=6d;edge.Remove("maximum_bench_cut_metres");
         edge.Remove("natural_entry_station");
         require(compiled.compile(new A{region},natural.height)&&compiled.Kinds.Count(kind=>kind==1)==shortBreach.Length-1,
             "Legacy entrance serialization changed without a geological survey");
@@ -84,6 +123,7 @@ internal static class CaveGeologicalEntranceChecks
                         ["natural_station"]=edge["natural_entry_station"],["stations"]=path.Length});mouths++;
                 }
                 rows.Add(new D{["seed"]=seed,["region"]=cell,["valid"]=region["valid"],["entrances"]=local,
+                    ["natural_surface_openings"]=region.ContainsKey("natural_surface_openings")?region["natural_surface_openings"].AsGodotArray().Count:0,
                     ["generation_profile"]=work.network.LastGenerationProfile.Duplicate()});
                 Measurements["entrances"]=mouths;
                 GD.Print($"NATURAL_ENTRANCE seed={seed} region={cell} mouths={local.Count}");

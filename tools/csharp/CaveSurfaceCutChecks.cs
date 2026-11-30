@@ -7,7 +7,7 @@ using D = Godot.Collections.Dictionary;
 namespace PredatorIsle.Checks;
 internal static class CaveSurfaceCutChecks
 {
-    internal static void CheckGroundFaces(Action<bool,string> require,Vector3[] faces,Vector3 origin)
+    internal static D CheckGroundFaces(Action<bool,string> require,Vector3[] faces,Vector3 origin)
     {
         var reference=GD.Load<GDScript>("res://scripts/caves/surface_cut.gd");
         using var current=new CaveSurfaceCut();
@@ -20,6 +20,9 @@ internal static class CaveSurfaceCutChecks
             using var actual=current.ground(faces,actualOrigin,columns);
             require(GD.VarToBytes(expected).AsSpan().SequenceEqual(GD.VarToBytes(actual)),
                 "Actual saved-terrain parent clipping changed ordered triangles, winding, or removal/split counts.");
+            using var typed=current.CutGround(faces,actualOrigin,columns).Pack();
+            require(GD.VarToBytes(expected).AsSpan().SequenceEqual(GD.VarToBytes(typed)),
+                "Typed saved-terrain clipping changed exact ordered geometry or counts.");
         }
         using var alignedColumns=new D{[new Vector2I(Mathf.FloorToInt(origin.X/64),Mathf.FloorToInt(origin.Z/64))]=true};
         // The input is a canonical one-metre parent. Its triangles do not
@@ -32,6 +35,29 @@ internal static class CaveSurfaceCutChecks
         long output=result["faces"].AsVector3Array().LongLength*12;
         require(allocated<output+faces.LongLength/3+131072,
             $"Clipping regular terrain retained repeated whole-output allocation ({allocated} bytes, output={output}).");
+        // Compare the actual old transaction handoff (packed dictionary, then
+        // an immediate whole-array copy) with the typed exact output. Both
+        // consumers see identical source and immutable result triangles.
+        using(var warm=current.ground(faces,origin,alignedColumns))_ = warm["faces"].AsVector3Array();
+        _=current.CutGround(faces,origin,alignedColumns);
+        began=GC.GetAllocatedBytesForCurrentThread();
+        using var packed=current.ground(faces,origin,alignedColumns);
+        var copied=packed["faces"].AsVector3Array();
+        long adapterBytes=GC.GetAllocatedBytesForCurrentThread()-began;
+        began=GC.GetAllocatedBytesForCurrentThread();
+        var direct=current.CutGround(faces,origin,alignedColumns);
+        long directBytes=GC.GetAllocatedBytesForCurrentThread()-began;
+        require(direct.Valid&&direct.Faces.AsSpan().SequenceEqual(copied),
+            "Typed parent collision handoff changed the complete ordered face array.");
+        require(adapterBytes-directBytes>=copied.LongLength*12,
+            "Typed parent collision handoff retained the native-to-managed whole-array copy.");
+        using var noColumns=new D();
+        var unchanged=current.CutGround(faces,origin,noColumns);
+        require(unchanged.Valid&&!unchanged.Changed&&ReferenceEquals(unchanged.Faces,faces),
+            "An unchanged parent unnecessarily replaced its immutable authoritative faces.");
+        return new D{["origin"]=origin,["source_triangles"]=faces.Length/3,["retained_triangles"]=copied.Length/3,
+            ["adapter_handoff_allocated_bytes"]=adapterBytes,["typed_handoff_allocated_bytes"]=directBytes,
+            ["saved_managed_bytes"]=adapterBytes-directBytes};
     }
 
     internal static void Run(Action<bool, string> require)

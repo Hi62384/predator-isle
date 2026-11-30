@@ -131,6 +131,7 @@ public partial class CaveSurfaceTransaction : RefCounted
                 if (originalShape != null && tile.Z <= 1)
                 {
                     var clipped = Get(prepared_ground, tile.ToString(), new D()).AsGodotDictionary();
+                    CaveSurfaceCut.GroundCut cut;
                     if (clipped.Count == 0)
                     {
                         var data = node.Mesh.GetMeta("collision_data", new D()).AsGodotDictionary(); var faces = Get(data, "ground_faces", System.Array.Empty<Vector3>()).AsVector3Array();
@@ -141,15 +142,21 @@ public partial class CaveSurfaceTransaction : RefCounted
                         }
                         ulong clipStart=Time.GetTicksUsec();
                         long allocation=GC.GetAllocatedBytesForCurrentThread();
-                        clipped = ParentCut.ground(faces, node.GlobalPosition, columns);
+                        cut = ParentCut.CutGround(faces, node.GlobalPosition, columns);
                         double clipMilliseconds=(Time.GetTicksUsec()-clipStart)/1000.0;
                         clippingMilliseconds+=clipMilliseconds;worstClippingMilliseconds=Math.Max(worstClippingMilliseconds,clipMilliseconds);
                         clippingManagedBytes+=GC.GetAllocatedBytesForCurrentThread()-allocation;
                     }
-                    if (!clipped["valid"].AsBool()) return false;
-                    if (clipped["removed_source_triangles"].AsInt32() > 0 || clipped["split_source_triangles"].AsInt32() > 0)
+                    else
                     {
-                        var clippedFaces=clipped["faces"].AsVector3Array();
+                        if(!clipped["valid"].AsBool())return false;
+                        int removed=clipped["removed_source_triangles"].AsInt32(),split=clipped["split_source_triangles"].AsInt32();
+                        cut=new(true,removed>0||split>0?clipped["faces"].AsVector3Array():System.Array.Empty<Vector3>(),removed,split);
+                    }
+                    if (!cut.Valid) return false;
+                    if (cut.Changed)
+                    {
+                        var clippedFaces=cut.Faces;
                         var shape=new ConcavePolygonShape3D { Data=clippedFaces };
                         groundShape=shape;
                         // A fully replaced parent intentionally has no ground

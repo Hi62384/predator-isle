@@ -89,7 +89,7 @@ internal static class CaveFieldCompiler
         try
         {
         var edges = extraEdges.Duplicate();
-        long? geologicalSeed=null;
+        long? geologicalSeed=null;bool? stratigraphyMode=null;
         foreach (var item in regions)
         {
             var region = item.AsGodotDictionary(); if (!Flag(region, "valid")) continue;
@@ -113,6 +113,9 @@ internal static class CaveFieldCompiler
                 long seed=seedValue.AsInt64();
                 if(geologicalSeed.HasValue && geologicalSeed.Value!=seed)return Failed();
                 geologicalSeed=seed;f.GeologicalSeed=CaveGeologicalSurface.FoldSeed(seed);
+                bool material=Flag(region,"geological_stratigraphy");
+                if(stratigraphyMode.HasValue&&stratigraphyMode.Value!=material)return Failed();
+                stratigraphyMode=material;f.StratigraphyEnabled=material;
             }
             var regionEdges = Arr(region, "edges").Duplicate(); foreach (var edge in Arr(region, "pocket_passages")) regionEdges.Add(edge);
             foreach(var passage in Arr(region,"fracture_passages"))regionEdges.Add(passage);
@@ -214,12 +217,19 @@ internal static class CaveFieldCompiler
             var size = new Vector2((float)Num(edge,"half_width"), (float)Num(edge,"headroom"));
             bool varied = edge.ContainsKey("profile_phase") && !Flag(edge,"geological_path");
             bool protectedPath=Flag(edge,"geological_path");
+            double benchCut=Num(edge,"maximum_bench_cut_metres");
+            if(!double.IsFinite(benchCut)||benchCut<0||benchCut>CaveGeologicalEntrance.MaximumBenchCutMetres)return Failed();
+            bool surfaceBench=protectedPath&&Flag(edge,"entrance")&&benchCut>0;
             bool procedural=Flag(edge,"procedural_profile") && !protectedPath;
             double phase = Num(edge,"profile_phase");
             if (f.BiomeFields.Count > 0) for (int i = 1; i < points.Length; i++) length += points[i - 1].DistanceTo(points[i]);
             for (int i = 0; i < points.Length - 1; i++)
             {
-                bool naturalEntry=protectedPath&&Flag(edge,"entrance")&&edge.ContainsKey("natural_entry_station")&&
+                // A surveyed weathering bench has natural upper-body air.
+                // Its narrow cut needs opening CSG so the terrain roof cap
+                // does not refill the shallow bench. The full-body breach
+                // budget is still measured against the pre-route field.
+                bool naturalEntry=!surfaceBench&&protectedPath&&Flag(edge,"entrance")&&edge.ContainsKey("natural_entry_station")&&
                     i>=Int(edge,"natural_entry_station");
                 var section = size;
                 if(procedural && !Flag(edge,"entrance"))

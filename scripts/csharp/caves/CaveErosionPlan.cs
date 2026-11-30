@@ -23,10 +23,10 @@ internal static class CaveErosionPlan
         double MeanSourceRadius, double MeanTransportedRadius);
 
     /// <summary>
-    /// Remaining bed and fracture faces in the scaled sweep coordinates.
-    /// Limits are (+bed roof, -bed floor, +fault wall, -fault wall).
-    /// Zero BedNormal disables constraints for retained-solid/legacy volumes.
-    /// Every operation only retains material inside the admitted envelope.
+    /// Tapered hydraulic aperture with optional local profile constraints for
+    /// persisted/fixture geometry. New geological formation leaves those local
+    /// planes disabled: CaveStratigraphy retains the actual world material.
+    /// Limits, when enabled, are (+bed, -bed, +fault, -fault).
     /// </summary>
     internal readonly record struct CrossSection(Vector3 BedNormal, Vector3 FaultNormal, Vector4 Limits,
         Vector2 Aperture = default)
@@ -105,8 +105,9 @@ internal static class CaveErosionPlan
     /// <summary>
     /// Arrays and spatial indexes are private after construction. Geometric
     /// neighbours are measured after subtraction, never used to carve routes.
-    /// SignedDistance is undeformed analytical CSG; final traversal must still
-    /// be checked against the compiled deformed field and collision.
+    /// SignedDistance includes the same world material as formation and the
+    /// undeformed analytical CSG. Final traversal must still be checked against
+    /// the compiled deformed field and collision.
     /// </summary>
     internal sealed class Plan
     {
@@ -123,15 +124,16 @@ internal static class CaveErosionPlan
         internal int RejectedVolumes { get; }
         internal bool BudgetReached { get; }
         internal TransportReport Transport { get; }
+        internal long? MaterialSeed { get; }
 
         internal Plan(List<Volume> voids, List<Volume> solids, int materialSamples, int rejected,
-            bool capped, bool connectivity = true, TransportReport transport = default)
+            bool capped, bool connectivity = true, TransportReport transport = default, long? materialSeed = null)
         {
             volumes = voids.ToArray(); remnants = solids.ToArray();
             Volumes = new ReadOnlyCollection<Volume>(volumes);
             Remnants = new ReadOnlyCollection<Volume>(remnants);
             MaterialSamples = materialSamples; RejectedVolumes = rejected; BudgetReached = capped;
-            Transport = transport;
+            Transport = transport; MaterialSeed = materialSeed;
             voidBins = Index(volumes); rockBins = Index(remnants);
             neighbors = new int[volumes.Length][]; components = new int[volumes.Length];
             if (connectivity) BuildConnectivity();
@@ -166,7 +168,10 @@ internal static class CaveErosionPlan
             if (!voidBins.TryGetValue(key, out var open)) return 4;
             double distance = 4;
             foreach (int index in open) distance = Math.Min(distance, volumes[index].Distance(point));
-            if (distance >= 4 || !rockBins.TryGetValue(key, out var solid)) return distance;
+            if (distance >= 4) return distance;
+            if (MaterialSeed.HasValue)
+                distance = Math.Max(distance, CaveStratigraphy.RetainedDistance(point, CaveStratigraphy.FoldSeed(MaterialSeed.Value)));
+            if (!rockBins.TryGetValue(key, out var solid)) return distance;
             foreach (int index in solid) distance = Math.Max(distance, -remnants[index].Distance(point));
             return distance;
         }
@@ -319,6 +324,36 @@ internal static class CaveErosionPlan
             return false;
         }
 
+        uint materialSeed = CaveStratigraphy.FoldSeed(seed);
+        bool MaterialAxis(ref Volume volume, bool source)
+        {
+            var middle = volume.Center;
+            for (int attempt = 0; attempt < (source ? 13 : 1); attempt++)
+            {
+                float length = volume.A.DistanceTo(volume.B), walked = 0;
+                var direction = length > .0001f ? (volume.B - volume.A) / length : Vector3.Zero;
+                // The retained scalar is 1-Lipschitz. Each step is smaller
+                // than the clearance to resistant material, so all material
+                // between samples is certified, including thin cemented beds.
+                // Grazing unresolved boundaries reject conservatively; the
+                // process can reach that cell through another hydraulic inlet.
+                bool clear = false;
+                for (int sample = 0; sample < 512; sample++)
+                {
+                    float value = CaveStratigraphy.RetainedDistance(volume.A + direction * walked, materialSeed);
+                    if (value >= -1.3f) break;
+                    float advance = (-value - 1.3f) * .95f;
+                    if (length - walked <= advance) { clear = true; break; }
+                    if (advance < .05f) break;
+                    walked += advance;
+                }
+                if (clear) return true;
+                if (!source) return false;
+                volume = volume with { A = middle.Lerp(volume.A, .72f), B = middle.Lerp(volume.B, .72f) };
+            }
+            return false;
+        }
+
         // Recharge is evaluated in the formation before any empty cells exist.
         // World-anchored sparse sources supply independently selected aquifers
         // at multiple depths, including buried systems with no surface mouth.
@@ -375,7 +410,7 @@ internal static class CaveErosionPlan
             if (sources.Any(s => Read(s.Cell).Point.DistanceSquaredTo(point) < 210 * 210)) continue;
             if (!Dissolves(sourceMaterial.Rock, 1)) { rejected.Add(candidate.Cell); continue; }
             var initial = MakeVolume(candidate.Cell, sourceMaterial, 1, seed, null);
-            if (!Admitted(ref initial)) { rejected.Add(candidate.Cell); continue; }
+            if (!Admitted(ref initial) || !MaterialAxis(ref initial, true)) { rejected.Add(candidate.Cell); continue; }
             sources.Add(candidate); if (sources.Count >= sourceLimit) break;
         }
 
@@ -421,10 +456,9 @@ internal static class CaveErosionPlan
                 if (!reach.HasPoint(sample.Point)) continue;
                 if (!Dissolves(rock, front.Pressure))
                 { rejected.Add(front.Cell); seen[source].Add(front.Cell); continue; }
-                // A material face can be offset from the sweep axis by
-                // folding/collapse. Join the actual open hydraulic axis,
-                // rather than assuming the undeformed lattice centre stayed
-                // open after asymmetric material faces were retained.
+                // Boundary-limited admission and collapse can move a front
+                // away from its material lattice point. Continue from its
+                // actual admitted hydraulic axis, not an unrelated landmark.
                 Vector3? inlet = front.Generation == 0 ? null :
                     output[acceptedVolumes[front.Inlet]].ClosestAxisPoint(Read(front.Inlet).Point);
                 var volume = MakeVolume(front.Cell, sample, front.Pressure, seed, inlet,
@@ -432,6 +466,8 @@ internal static class CaveErosionPlan
                 if (!Admitted(ref volume, front.Generation > 0))
                 { rejected.Add(front.Cell); seen[source].Add(front.Cell); continue; }
                 volume = volume with { Shape = volume.Shape with { Aperture = ResolvedAperture(volume) } };
+                if (!MaterialAxis(ref volume, front.Generation == 0))
+                { rejected.Add(front.Cell); continue; }
                 double cost = WorkCost(volume, rock);
                 if (cost > remainingWork[source]) continue;
                 if (front.Generation > 0)
@@ -540,8 +576,7 @@ internal static class CaveErosionPlan
                 }
                 factor = 1 + (factor - 1) * .5;
             }
-            output[i] = volume with { Shape = MaterialFaces(volume, rock, seed) };
-            faceSamples += 4;
+            output[i] = volume with { Shape = new CrossSection(default, default, default, ResolvedAperture(volume)) };
         }
 
         int sourceCells = 0, transportedCells = 0, maximumGeneration = 0;
@@ -560,7 +595,7 @@ internal static class CaveErosionPlan
         // It comes from the same lithology, not a pillar/bridge template menu.
         // Subtraction can join floor and ceiling, divide a gallery or preserve
         // a bed. Navigation can subsequently protect only its narrow clearance.
-        var rawPlan = new Plan(output, retained, material.Count + faceSamples, rejected.Count, output.Count >= budget, false);
+        var rawPlan = new Plan(output, retained, material.Count + faceSamples, rejected.Count, output.Count >= budget, false, materialSeed: seed);
         int solidLimit = Math.Min(96, Math.Max(4, output.Count / 5));
         foreach (var pair in material.OrderByDescending(p => p.Value.Rock.Resistance *
                      (.7 + .3 * CaveGeology.Hash(p.Key.X, p.Key.Y, p.Key.Z, seed + 1327)))
@@ -594,7 +629,7 @@ internal static class CaveErosionPlan
             // retained material cannot create new air beyond admission bounds.
             retained.Add(solid); if (retained.Count >= solidLimit) break;
         }
-        return new Plan(output, retained, material.Count + faceSamples, rejected.Count, output.Count >= budget, transport: transport);
+        return new Plan(output, retained, material.Count + faceSamples, rejected.Count, output.Count >= budget, transport: transport, materialSeed: seed);
     }
 
     private static bool Dissolves(CaveGeology.Rock rock, double pressure) =>
@@ -621,38 +656,6 @@ internal static class CaveErosionPlan
             (2.0 / 3 * (a * a * a + b * b * b) + ((volume.B - volume.A) / scale).Length() *
                 (a * a + a * b + b * b) / 3);
         return removed * (.25 + .75 * rock.Density) / (.3 + rock.Solubility);
-    }
-
-    private static CrossSection MaterialFaces(Volume volume, CaveGeology.Rock rock, long seed)
-    {
-        var scale = new Vector3(volume.Radius, volume.Height, volume.Radius);
-        // Transform material normals into the anisotropic metric. Sampling
-        // the actual four ellipsoid support faces gives each wall its own
-        // resistance; no profile label or independent random choice is used.
-        var bedNormal = (rock.BedNormal * scale).Normalized();
-        var faultNormal = (rock.FractureNormal * scale).Normalized();
-        var center = volume.Center;
-        var roof = CaveGeology.At(center + bedNormal * scale, seed);
-        var floor = CaveGeology.At(center - bedNormal * scale, seed);
-        var left = CaveGeology.At(center + faultNormal * scale, seed);
-        var right = CaveGeology.At(center - faultNormal * scale, seed);
-        // A hydraulic envelope is the maximum removal potential. Resistant
-        // bed/fault faces must actually constrain it; coefficients that kept
-        // most limits at or above one left almost every narrow front circular.
-        // Differential face solubility creates unequal walls and collapse
-        // lifts the roof without mirroring that expansion into the floor.
-        double Wall(CaveGeology.Rock face) => Math.Clamp(.78 - .7 * face.Hardness - .18 * face.Density +
-            .32 * face.Fracture + .52 * face.Dissolution, .35, 1.15);
-        float materialMinimum = Math.Min(.75f, 3.5f / Math.Min(volume.Radius, volume.Height));
-        var limits = new Vector4(
-            (float)Math.Clamp(.86 - .62 * roof.Hardness - .15 * roof.BedPhase +
-                .55 * rock.Collapse + .22 * roof.Dissolution, Math.Max(.4, materialMinimum), 1.2),
-            (float)Math.Clamp(.83 - .64 * floor.Hardness - .2 * floor.BedPhase + .25 * floor.Dissolution,
-                Math.Max(.35, materialMinimum), 1.1),
-            (float)Math.Max(materialMinimum, Wall(left)), (float)Math.Max(materialMinimum, Wall(right)));
-        // Keep an admitted hydraulic axis resolved at the unchanged two-metre
-        // mesh spacing. This is local erosion aperture, not a walking route.
-        return new CrossSection(bedNormal, faultNormal, limits, ResolvedAperture(volume));
     }
 
     private static Vector2 ResolvedAperture(Volume volume) => volume.Shape.Aperture.Max(Vector2.One *

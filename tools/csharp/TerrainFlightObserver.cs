@@ -109,6 +109,7 @@ public partial class TerrainFlightObserver : Node
             ["position"]=camera!.GlobalPosition,["process_working_set_bytes"]=working,
             ["process_cpu_ms"]=process.TotalProcessorTime.TotalMilliseconds,
             ["managed_heap_bytes"]=GC.GetTotalMemory(false),["managed_total_allocated_bytes"]=GC.GetTotalAllocatedBytes(false),
+            ["main_thread_total_allocated_bytes"]=GC.GetAllocatedBytesForCurrentThread(),
             ["godot_static_memory_bytes"]=OS.GetStaticMemoryUsage(),["host"]=HostState(),
             ["ring_progress"]=progress,["terrain_error"]=terrain.last_error,
             ["cave_error"]=terrain._cave_streamer?.last_error??""
@@ -194,7 +195,7 @@ public partial class TerrainFlightObserver : Node
             ["process_peak_working_set_bytes"]=Process.GetCurrentProcess().PeakWorkingSet64,
             ["stationary_wall_frame_ms"]=stationaryFrames.ToArray(),["moving_wall_frame_ms"]=movingFrames.ToArray(),
             ["observer_cpu_ms"]=observerMilliseconds,["maximum_physics_audit_ms"]=largestAudit,
-            ["observer_timing_note"]="Observer and main/worker stage durations use monotonic elapsed time and include scheduling/GC suspension. Process CPU time is separate. Nested stage totals overlap; GC-pause counter deltas are diagnostic counter changes, not a CPU-time subtraction.",
+            ["observer_timing_note"]="Observer and main/worker stage durations use monotonic elapsed time and include scheduling/GC suspension. Process CPU time is separate. Nested stage totals overlap; GC-pause counter deltas are diagnostic counter changes, not a CPU-time subtraction. Optional terrain-thread-cpu records calling-thread OS CPU separately, including GC work executed on that thread. Peak CPU lower/upper values bracket clock-read uncertainty. Elapsed minus CPU does not distinguish scheduling, native waiting, or GC suspension.",
             ["scope"]="Unchanged saved-world TerrainFlightCheck observed in the actual game. Nine physical rays every100ms after initial near coverage; ownership, streaming stages, process/managed/static memory and real wall frame intervals recorded separately. Rendering and GPU frame rate are unverified when headless. Observer does not override the original runner's exit result."
         };
         MigrationEvidence.Write(label,physicalSamples,passed,measurements,

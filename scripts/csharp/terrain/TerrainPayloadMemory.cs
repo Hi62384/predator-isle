@@ -4,19 +4,37 @@ namespace PredatorIsle.Terrain;
 internal static class TerrainPayloadMemory
 {
     // Conservative owned numerical storage estimate, never a serialization pass.
+    // Native container arguments already own their storage. These overloads
+    // avoid creating an implicit owning Variant just to inspect that storage.
+    internal static long Estimate(Godot.Collections.Array items,int depth=0)
+        =>depth>32?1L<<40:Array(items,depth);
+    internal static long Estimate(Godot.Collections.Dictionary items,int depth=0)
+        =>depth>32?1L<<40:Dictionary(items,depth);
     internal static long Estimate(Variant value,int depth=0)
     {
         if(depth>32)return 1L<<40;
         return value.VariantType switch
         {
-            Variant.Type.Array=>Array(value.AsGodotArray(),depth),
-            Variant.Type.Dictionary=>Dictionary(value.AsGodotDictionary(),depth),
+            Variant.Type.Array=>ArrayView(value,depth),
+            Variant.Type.Dictionary=>DictionaryView(value,depth),
             Variant.Type.PackedByteArray or Variant.Type.PackedInt32Array or Variant.Type.PackedInt64Array or
                 Variant.Type.PackedFloat32Array or Variant.Type.PackedFloat64Array or Variant.Type.PackedVector2Array or
                 Variant.Type.PackedVector3Array or Variant.Type.PackedVector4Array or Variant.Type.PackedColorArray=>Packed(value),
             Variant.Type.String=>64+2L*value.AsString().Length,
             _=>64
         };
+    }
+    private static long ArrayView(Variant value,int depth)
+    {
+        // AsGodotArray/Dictionary creates a new reference-counted wrapper in
+        // the 4.6 binding. Release that temporary, never the caller's Variant.
+        using var items=value.AsGodotArray();
+        return Array(items,depth);
+    }
+    private static long DictionaryView(Variant value,int depth)
+    {
+        using var items=value.AsGodotDictionary();
+        return Dictionary(items,depth);
     }
     private static long Packed(Variant value)
     {

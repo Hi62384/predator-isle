@@ -19,6 +19,7 @@ internal static class CaveErosionPlanChecks
         int taperProbes = CheckTaper(require);
         int transportProbes = CheckTransport(require);
         var materialMeasurements = CheckMaterials(require);
+        var stratigraphy = CaveStratigraphyChecks.Run(require);
         var bounds = new Aabb(new Vector3(0, -1000, 0), new Vector3(1536, 1090, 1536));
         bool Admit(Vector3 a, Vector3 b, float radius, float height) =>
             a.Min(b).Y - height >= -994 && a.Max(b).Y + height <= 88;
@@ -27,7 +28,7 @@ internal static class CaveErosionPlanChecks
         var sequential = seeds.Select(Build).ToArray();
         var parallel = new CaveErosionPlan.Plan[seeds.Length];
         Parallel.For(0, seeds.Length, i => parallel[seeds.Length - 1 - i] = Build(seeds[seeds.Length - 1 - i]));
-        int witnesses = 0, floors = 0, scalarProbes = 0;
+        int witnesses = 0, floors = 0, scalarProbes = 0, axisProbes = 0;
         var cases = new A();
         for (int i = 0; i < sequential.Length; i++)
         {
@@ -49,13 +50,12 @@ internal static class CaveErosionPlanChecks
             foreach (var volume in plan.Volumes)
             {
                 require(Admit(volume.A, volume.B, volume.Radius, volume.Height), "Published erosion bypassed terrain/depth admission");
-                require(volume.Shape.Enabled && volume.Shape.BedNormal.IsFinite() && volume.Shape.FaultNormal.IsFinite() &&
-                    volume.Shape.BedNormal.Y >= 0 && volume.Shape.Limits.IsFinite() && Math.Abs(volume.Shape.BedNormal.LengthSquared() - 1) < .00001 &&
-                    Math.Abs(volume.Shape.FaultNormal.LengthSquared() - 1) < .00001, "Invalid material-face profile");
+                require(!volume.Shape.Enabled && volume.Shape.BedNormal == Vector3.Zero && volume.Shape.FaultNormal == Vector3.Zero &&
+                    volume.Shape.Limits == Vector4.Zero, "New geology retained material in a moving hydraulic frame instead of the shared world field");
                 require(volume.Shape.Aperture.IsFinite() && volume.Shape.Aperture.X >= .35f && volume.Shape.Aperture.Y >= .35f &&
                     Math.Max(volume.Shape.Aperture.X, volume.Shape.Aperture.Y) == 1, "Invalid hydraulic aperture variation");
                 require(volume.Distance(volume.A) < -.25 && volume.Distance(volume.Center) < -.25 &&
-                    volume.Distance(volume.B) < -.25, "Material-face constraints block their hydraulic inlet or axis");
+                    volume.Distance(volume.B) < -.25, "Hydraulic envelope blocks its own inlet or axis");
                 var envelope = volume with { Shape = default };
                 for (int probe = 0; probe < 8; probe++)
                 {
@@ -63,15 +63,26 @@ internal static class CaveErosionPlanChecks
                         (probe & 2) == 0 ? -.9f : .9f, (probe & 4) == 0 ? -.9f : .9f) *
                         new Vector3(volume.Radius, volume.Height, volume.Radius);
                     require(volume.Distance(point) >= envelope.Distance(point),
-                        "Material-face constraints expand air outside the admitted geometric envelope");
+                        "Hydraulic taper expands air outside its admitted geometric envelope");
                 }
             }
             // CSG is a material operation, not a traversal-order operation.
             var permuted = new CaveErosionPlan.Plan(plan.Volumes.Reverse().ToList(), plan.Remnants.Reverse().ToList(),
-                plan.MaterialSamples, plan.RejectedVolumes, plan.BudgetReached);
+                plan.MaterialSamples, plan.RejectedVolumes, plan.BudgetReached, materialSeed: plan.MaterialSeed);
             var eroded = new CaveErosionPlan.Plan(plan.Volumes.ToList(), new(),
-                plan.MaterialSamples, plan.RejectedVolumes, plan.BudgetReached);
+                plan.MaterialSamples, plan.RejectedVolumes, plan.BudgetReached, materialSeed: plan.MaterialSeed);
             require(eroded.ComponentCount <= 8, "Hydraulic front continuity was lost between admitted material cells");
+            foreach (var volume in plan.Volumes)
+            {
+                int count = Math.Max(1, (int)Math.Ceiling(volume.A.DistanceTo(volume.B) / 1.2f));
+                for (int probe = 0; probe <= count; probe++)
+                {
+                    var point = volume.A.Lerp(volume.B, probe / (float)count);
+                    require(eroded.SignedDistance(point) < -1.2,
+                        "An admitted hydraulic front crosses resistant world material or loses its continuous open axis");
+                    axisProbes++;
+                }
+            }
             foreach (var remnant in plan.Remnants)
             {
                 require(eroded.SignedDistance(remnant.A) >= 2.9 && eroded.SignedDistance(remnant.B) >= 2.9,
@@ -127,7 +138,22 @@ internal static class CaveErosionPlanChecks
                      new Aabb(Vector3.Zero, new Vector3(10000000, 100, 100)) })
             require(CaveErosionPlan.Build(invalid, seeds[0], 256, Admit).Volumes.Count == 0,
                 "Invalid/unbounded formation envelope was accepted");
-        Measurements = new D { ["schema"] = "geological-plan-contracts-v4", ["cases"] = cases,
+        var surfaceColumns = new HashSet<Vector2>();
+        int surfaceCalls = 0;
+        var localSurface = CaveErosionPlan.Build(bounds, seeds[0], 256, Admit, point =>
+        {
+            surfaceCalls++;
+            require(surfaceColumns.Add(point), "Local recharge resampled a source column for every vertical stratum");
+            return bounds.End.Y;
+        });
+        require(surfaceCalls > 0 && surfaceCalls <= 128 &&
+            localSurface.Volumes.SequenceEqual(sequential[0].Volumes) && localSurface.Remnants.SequenceEqual(sequential[0].Remnants),
+            "A constant local terrain changes formation or exceeds the bounded recharge sampling budget");
+        require(CaveErosionPlan.Build(bounds, seeds[0], 256, Admit, _ => double.NaN).Volumes.Count == 0,
+            "Unknown local terrain silently fabricates recharge sources");
+        Measurements = new D { ["schema"] = "geological-plan-contracts-v5", ["cases"] = cases,
+            ["world_stratigraphy"] = stratigraphy, ["continuous_hydraulic_axis_samples"] = axisProbes,
+            ["cached_local_surface_columns"] = surfaceCalls,
             ["open_overlap_witnesses"] = witnesses, ["supported_floor_samples"] = floors,
             ["order_independent_scalar_samples"] = scalarProbes, ["analytical_taper_reference_samples"] = taperProbes,
             ["material_contrast"] = materialMeasurements, ["transport_response_samples"] = transportProbes };

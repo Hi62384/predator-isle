@@ -72,6 +72,8 @@ public partial class CaveGeometrySurvey : Node
             ["actual_world_cases_requested"] = worldCases, ["extended"] = extended, ["mesh_checks_requested"] = meshes,
             ["checks"] = checks, ["correctness_passed"] = failures.Count == 0, ["failures"] = failures,
             ["cases"] = cases, ["summary"] = Summary(), ["morphology_similarity"] = CaveGeometryMetrics.Similarity(descriptors),
+            ["morphology_similarity_available_cases"]=descriptors.Count,
+            ["morphology_similarity_unavailable_measured_cases"]=cases.Count(v=>v.AsGodotDictionary().ContainsKey("geometry"))-descriptors.Count,
             ["elapsed_ms"] = total.Elapsed.TotalMilliseconds,
             ["timing_context"] = timingContext,
             ["environment"] = new D { ["godot"] = Engine.GetVersionInfo()["string"], ["display_server"] = DisplayServer.GetName(),
@@ -265,7 +267,8 @@ public partial class CaveGeometrySurvey : Node
         entry["field_numeric_bytes"] = field.numeric_bytes();
         var result = CaveGeometryMetrics.Measure(field, field, field.chunks.Keys.Select(v => v.AsVector3I()), surface,
             seed, extended, (value, error) => Require(value, entry["id"].AsString() + ": " + error), meshes);
-        entry["geometry"] = result.Report; descriptors.Add(result.Descriptor);
+        entry["geometry"] = result.Report;
+        if(result.Report["section_geometry_available"].AsBool())descriptors.Add(result.Descriptor);
         phase=entry["id"].AsString()+":geometry-measured";Checkpoint();
         GD.Print($"CAVE_SURVEY_CASE {entry["id"]}: seed={seed}, region={entry["region"]}, generation_ms={entry["generation_ms"]}, compile_ms={entry["compile_ms"]}, measurement_ms={result.Report["measurement_ms"]}, volume={result.Report["void_volume_estimate_m3"]}, sections={result.Report["cross_sections"]}");
     }
@@ -275,12 +278,16 @@ public partial class CaveGeometrySurvey : Node
         var valid = cases.Select(v => v.AsGodotDictionary()).Where(d => d.ContainsKey("geometry")).ToArray();
         var geometry = valid.Select(d => d["geometry"].AsGodotDictionary()).ToArray();
         var result = new D { ["scheduled"] = cases.Count, ["valid_measured"] = geometry.Length,
-            ["rejected"] = cases.Count - valid.Length };
-        foreach (string metric in new[] { "void_volume_estimate_m3", "sampled_vertical_span_m", "broad_void_sample_fraction",
-            "narrow_void_sample_fraction", "measurement_ms" })
+            ["rejected"] = cases.Count - valid.Length,
+            ["regions_without_enclosed_section_measurements"]=geometry.Count(d=>!d["section_geometry_available"].AsBool())};
+        foreach (string metric in new[] { "void_volume_estimate_m3", "above_surface_feature_air_volume_estimate_m3",
+            "unclassified_surface_exposed_void_estimate_m3","surface_exposed_sections","sampled_vertical_span_m", "measurement_ms" })
             result[metric] = CaveGeometryMetrics.Distribution(geometry.Select(d => d[metric].AsDouble()));
+        foreach(string metric in new[]{"broad_void_sample_fraction","narrow_void_sample_fraction"})
+            result[metric]=CaveGeometryMetrics.Distribution(geometry.Where(d=>d["section_geometry_available"].AsBool()).Select(d=>d[metric].AsDouble()));
         foreach (string metric in new[] { "width_m", "height_m", "cross_section_asymmetry", "uninterrupted_horizontal_sightline_m" })
-            result[metric + "_region_medians"] = CaveGeometryMetrics.Distribution(geometry.Select(d => d[metric].AsGodotDictionary()["p50"].AsDouble()));
+            result[metric + "_region_medians"] = CaveGeometryMetrics.Distribution(geometry.Where(d=>d["section_geometry_available"].AsBool())
+                .Select(d => d[metric].AsGodotDictionary()["p50"].AsDouble()));
         foreach (string metric in new[] { "generation_ms", "compile_ms", "field_numeric_bytes" })
             result[metric] = CaveGeometryMetrics.Distribution(valid.Select(d => d[metric].AsDouble()));
         var extractions=geometry.Where(d=>d.ContainsKey("extracted_meshes"))
@@ -329,6 +336,12 @@ public partial class CaveGeometrySurvey : Node
         {
             if (a[key].VariantType != Variant.Type.Dictionary || !b.ContainsKey(key)) continue;
             var current = a[key].AsGodotDictionary(); var old = b[key].AsGodotDictionary(); var quantiles = new D();
+            if(current["count"].AsInt32()==0||old["count"].AsInt32()==0)
+            {
+                changes[key]=new D{["available"]=false,["before_samples"]=old["count"],["after_samples"]=current["count"],
+                    ["reason"]="No measured values in at least one cohort; absent geometry measurements are not zero-valued observations."};
+                continue;
+            }
             foreach (string q in new[] { "p10", "p50", "p90", "p95" })
             {
                 double bv = old[q].AsDouble(), av = current[q].AsDouble();
@@ -351,6 +364,16 @@ public partial class CaveGeometrySurvey : Node
         double exact = 4.0 / 3 * Math.PI * 20 * 20 * 20;
         Require(Math.Abs(sphere.Report["void_volume_estimate_m3"].AsDouble() / exact - 1) < .25,
             "Geometry instrument failed independent analytic sphere volume tolerance");
+        var hemisphere=CaveGeometryMetrics.Measure(shape,shape,new[]{Vector3I.Zero},(x,z)=>32,0x4382,false,Require,false);
+        Require(Math.Abs(hemisphere.Report["void_volume_estimate_m3"].AsDouble()/(exact*.5)-1)<.25,
+            "Geometry instrument counted above-terrain feature air as underground volume");
+        Require(Math.Abs(hemisphere.Report["above_surface_feature_air_volume_estimate_m3"].AsDouble()/(exact*.5)-1)<.25,
+            "Geometry instrument discarded above-terrain feature air instead of reporting it");
+        Require(hemisphere.Report["all_feature_air_samples"].AsInt64()==hemisphere.Report["air_samples"].AsInt64()+
+            hemisphere.Report["above_surface_feature_air_samples"].AsInt64(),"Geometry instrument lost feature-air accounting across terrain");
+        Require(hemisphere.Report["cross_section_attempts"].AsInt32()>0&&hemisphere.Report["cross_sections"].AsInt32()==0&&
+            hemisphere.Report["surface_exposed_sections"].AsInt32()==hemisphere.Report["cross_section_attempts"].AsInt32(),
+            "Geometry instrument measured an exposed envelope cap as an underground ceiling");
         shape.Sampler = p =>
         {
             var q = p - new Vector3(64, 64, 64);

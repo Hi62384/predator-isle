@@ -26,6 +26,34 @@ public partial class CollisionPreparationCheck : Node3D
         var records = new A();
         try
         {
+            if(OS.GetCmdlineUserArgs().Contains("payload-native-lifetime-only"))
+            {
+                var result=TerrainPayloadLifetimeChecks.Run(Require);
+                bool passed=result["native_wrappers_retained"].AsInt64()<=0;
+                MigrationEvidence.Write("payload-native-lifetime",checks+1,passed,result,
+                    passed?"":"Cache size reads retained native wrappers for finalization.");
+                GD.Print($"Payload native lifetime passed={passed}, checks={checks+1}, retained={result["native_wrappers_retained"]}.");
+                GetTree().Quit(passed?0:1);return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("parent-clipping-only"))
+            {
+                var allocation=await TerrainParentClippingChecks.Run(this,Require);
+                MigrationEvidence.Write("parent-clipping",checks,true,allocation);
+                GD.Print($"Typed parent clipping checks passed: {checks}.");GetTree().Quit();return;
+            }
+            if(OS.GetCmdlineUserArgs().Contains("thread-cpu-only"))
+            {
+                var result=TerrainThreadCpuChecks.Run(Require);
+                MigrationEvidence.Write("thread-cpu",checks,true,new D
+                {
+                    ["clock"]=result.Source,["available"]=result.Available,
+                    ["busy_cpu_ms"]=result.BusyCpuMilliseconds,["busy_elapsed_ms"]=result.BusyElapsedMilliseconds,
+                    ["sleeping_cpu_ms"]=result.SleepingCpuMilliseconds,["sleeping_elapsed_ms"]=result.SleepingElapsedMilliseconds,
+                    ["independent_worker_cpu_ms"]=result.WorkerCpuMilliseconds,
+                    ["scope"]="OS calling-thread CPU clock: monotonic reads, real CPU work, and sleeping main thread while an independent worker consumes CPU. Windows is unverified when this check runs on Linux."
+                });
+                GD.Print($"Thread CPU clock checks passed: {checks}.");GetTree().Quit();return;
+            }
             if(OS.GetCmdlineUserArgs().Contains("flight-scheduling-only"))
             {
                 TerrainFlightSchedulingChecks.Run(Require);
