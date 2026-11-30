@@ -52,9 +52,41 @@ public partial class CaveNetwork
         }
         var low=(Vector2)cell*(float)REGION_METRES+Vector2.One*80;
         var high=(Vector2)(cell+Vector2I.One)*(float)REGION_METRES-Vector2.One*80;
-        var eligible=rooms.Where(n=>Number(n,"local_depth_m")>minimum_roof+headroom+3&&Number(n,"chamber_radius")>=16)
-            .OrderByDescending(n=>Number(n,"local_depth_m")*.0001+
-                CaveGeology.Sample(n["point"].AsVector3(),seed_id+921,170)).ToArray();
+        var candidates=rooms.Where(n=>Number(n,"local_depth_m")>minimum_roof+headroom+3&&Number(n,"chamber_radius")>=16).ToList();
+        // Geological erosion need not start at a graph room. Sample the actual
+        // traversable route in world space and let favorable rock develop
+        // broad connected voids along it. This breaks up long connections and
+        // gives adjacent erosion fronts opportunities to merge. The graph is
+        // still retained for mandatory traversal and biome ownership.
+        var roomsById=rooms.ToDictionary(n=>n["id"].AsString());
+        foreach(var edge in edges)
+        {
+            if(Get(edge,"entrance",false).AsBool())continue;
+            string from=Get(edge,"from","").AsString(),to=Get(edge,"to","").AsString();
+            if(!roomsById.TryGetValue(from,out var first)||!roomsById.TryGetValue(to,out var last))continue;
+            var points=edge["points"].AsVector3Array();
+            if(points.Length<8)continue;
+            var parent=first["point"].AsVector3().Y<=last["point"].AsVector3().Y?first:last;
+            Vector3 best=default;double bestScore=double.NegativeInfinity;
+            // Avoid endpoint rooms; source positions are sampled from the
+            // existing polyline, independent of mesh or chunk boundaries.
+            for(int i=points.Length/4;i<points.Length*3/4;i+=Math.Max(1,points.Length/12))
+            {
+                var p=points[i];var rock=CaveGeology.At(p,seed_id);
+                double score=rock.Dissolution*.7+rock.Fracture*.3;
+                if(score>bestScore){bestScore=score;best=p;}
+            }
+            if(bestScore<.38)continue;
+            // Lift the growth floor slightly into the route's existing air;
+            // candidate validation still rejects cuts below other floors.
+            best.Y+=1.5f;
+            double terrain=Height(best.X,best.Z);
+            if(!double.IsFinite(terrain)||terrain-best.Y<=minimum_roof+headroom+3)continue;
+            candidates.Add(new D{["id"]=parent["id"],["point"]=best,["local_depth_m"]=terrain-best.Y,
+                ["geological_seed"]=CaveGeology.Sample(best,seed_id+1913,73),["route_growth_source"]=true});
+        }
+        var eligible=candidates.OrderByDescending(n=>Number(n,"local_depth_m")*.0001+
+            CaveGeology.Sample(n["point"].AsVector3(),seed_id+921,170)).ToArray();
         var regionalRock=CaveGeology.At(new Vector3((low.X+high.X)*.5f,-450,(low.Y+high.Y)*.5f),seed_id);
         int volumeBudget=24+(int)(regionalRock.Dissolution*72);
         for(int roomIndex=0;roomIndex<eligible.Length&&result.Count<volumeBudget;roomIndex++)
@@ -96,7 +128,7 @@ public partial class CaveNetwork
             bool Add(Vector3 a,Vector3 b,float width,float height,int kind)
             {
                 if(!Fits(a,b,width,height,kind))return false;
-                result.Add(new D{["parent"]=id,["a"]=a,["b"]=b,["radius"]=width,["height"]=height,["kind"]=kind});
+                result.Add(new D{["parent"]=id,["a"]=a,["b"]=b,["radius"]=width,["height"]=height,["kind"]=kind,["route_growth_source"]=Get(room,"route_growth_source",false),["growth_origin"]=origin});
                 var lo=a.Min(b)-new Vector3(width,kind==4?height:0,width);
                 var hi=a.Max(b)+new Vector3(width,height,width);
                 obstacles.Add(new ErosionBounds(lo,hi,id,false,lo.Y));
