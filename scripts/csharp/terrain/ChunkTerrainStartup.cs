@@ -112,7 +112,14 @@ public partial class ChunkTerrain
     {
         _terrain_material=(ShaderMaterial)GD.Load<ShaderMaterial>("res://materials/terrain.tres").Duplicate();using var variants=new TerrainShaderVariants();
         _terrain_material.Shader=Caves.CaveSurfaceShader.SharedTerrain(variants.select(_terrain_material.Shader,_settings_snapshot,specialize_terrain_shader)!);
-        foreach(var entry in new[]{("palette_color","palette_color_roughness.tres"),("palette_normal","palette_normals.tres"),("cliff_ambient_normals","cliff_ambient_normals.tres"),("grass_macro","grass_macro.res"),("meso_mask","meso_macro.res")})_terrain_material.SetShaderParameter(entry.Item1,GD.Load<Resource>("res://materials/"+entry.Item2));
+        // The exact built-in configuration constructs its final array in the
+        // immediately following refresh. Keep custom/absent fallback ordering.
+        cliffFallbackDeferred=cliff_normal_settings?.GetType()==typeof(CliffNormalSettings);
+        foreach(var entry in new[]{("palette_color","palette_color_roughness.tres"),("palette_normal","palette_normals.tres"),("cliff_ambient_normals","cliff_ambient_normals.tres"),("grass_macro","grass_macro.res"),("meso_mask","meso_macro.res")})
+        {
+            if(cliffFallbackDeferred&&entry.Item1=="cliff_ambient_normals")continue;
+            _terrain_material.SetShaderParameter(entry.Item1,GD.Load<Resource>("res://materials/"+entry.Item2));
+        }
         if(_terrain_material.GetShaderParameter("palette_color").As<Texture2DArray>().GetLayers()!=9||_terrain_material.GetShaderParameter("palette_normal").As<Texture2DArray>().GetLayers()!=9)throw new InvalidOperationException("Terrain palette must contain nine layers.");
         _terrain_material.SetShaderParameter("cliff_world_seed",(double)world_seed);_terrain_material.SetShaderParameter("water_level",water_level);_apply_material_settings();
         bool extended=P("mountain_coverage")>0||B("rocky_coast_enabled")||B("beaches_enabled")||P("tropical_coverage")>0||P("badlands_coverage")>0;

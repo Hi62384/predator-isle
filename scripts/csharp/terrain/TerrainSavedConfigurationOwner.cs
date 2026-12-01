@@ -95,20 +95,30 @@ internal sealed partial class TerrainSavedConfigurationOwner : RefCounted
         private void Retain(Resource resource)
         {
             if(!seen.Add(resource.GetInstanceId()))return;
-            managed.Add(resource);native.Add(resource);
+            managed.Add(resource);
+            // Array.Add copies its argument. Dispose the owning Variant used
+            // for that copy now, rather than retaining a second native ref
+            // until the managed Variant disposer happens to be finalized.
+            using(Variant reference=resource)native.Add(reference);
             // Only C# configuration fields lack native parent-child ownership.
             // Native textures/scripts/images are leaves: enumerating their
             // storage can create nonpersistent Image copies or GPU readbacks.
             if(resource.GetType().Assembly!=typeof(TerrainSavedConfigurationOwner).Assembly)return;
             using A properties=(A)resource.GetPropertyList();
-            foreach(var raw in properties)
+            using Variant usageKey="usage";
+            using Variant nameKey="name";
+            for(int i=0;i<properties.Count;i++)
             {
+                using var raw=properties[i];
                 using var property=raw.AsGodotDictionary();
-                long usage=property["usage"].AsInt64();
+                using var usageValue=property[usageKey];
+                long usage=usageValue.AsInt64();
                 if((usage&(long)PropertyUsageFlags.Storage)==0||
                     (usage&(long)PropertyUsageFlags.ResourceNotPersistent)!=0)continue;
-                string name=property["name"].AsString();if(name=="script")continue;
-                using var value=resource.Get(name);Visit(value,0);
+                using var nameValue=property[nameKey];
+                string name=nameValue.AsString();if(name=="script")continue;
+                using var propertyName=new StringName(name);
+                using var value=resource.Get(propertyName);Visit(value,0);
             }
         }
         private void Visit(Variant value,int depth)
@@ -121,13 +131,23 @@ internal sealed partial class TerrainSavedConfigurationOwner : RefCounted
                     break;
                 case Variant.Type.Array:
                     using(var array=value.AsGodotArray())
-                        foreach(var item in array)Visit(item,depth+1);
+                        VisitItems(array,depth);
                     break;
                 case Variant.Type.Dictionary:
                     using(var dictionary=value.AsGodotDictionary())
                     using(var values=(A)dictionary.Values)
-                        foreach(var item in values)Visit(item,depth+1);
+                        VisitItems(values,depth);
                     break;
+            }
+        }
+        private void VisitItems(A items,int depth)
+        {
+            // The untyped indexer returns an owning Variant, not a borrowed
+            // element. Keep it alive during recursive traversal and then release it.
+            for(int i=0;i<items.Count;i++)
+            {
+                using var item=items[i];
+                Visit(item,depth+1);
             }
         }
         public void Dispose()

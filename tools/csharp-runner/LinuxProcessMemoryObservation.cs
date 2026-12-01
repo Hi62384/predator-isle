@@ -108,7 +108,8 @@ internal static class LinuxProcessMemoryObservation
             implementation_identity_complete=core.matched_disk_image&&process.matched_disk_image,
             scope="These are the standalone collector's loaded managed runtime/Process assembly identities, observed once before the owned game launch. "+
                 "Disk hashes identify the MVID-matched PE at capture time. They do not establish Godot's loaded CoreCLR, GC configuration or effective runtime implementation. "+
-                "The reviewed .NET8 Linux source maps Process.PrivateMemorySize64 to VmData; record the actual identities before applying that source interpretation."
+                "The reviewed .NET8 Linux parser obtains Process.PrivateMemorySize64 from VmData plus VmStk before byte conversion. "+
+                "This six-field status observation records VmData but not VmStk; the sequential reads do not reconstruct the original value atomically."
         };
     }
 

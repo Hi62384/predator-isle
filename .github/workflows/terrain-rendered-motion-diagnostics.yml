@@ -1,9 +1,13 @@
-name: Rendered terrain virtual and resident memory observation
+name: Rendered terrain validation with reviewed ownership and cliff startup fixes
 on:
   push:
     branches: ['dev/terrain-rendered-motion-diagnostics']
     paths:
       - '.github/workflows/terrain-rendered-motion-diagnostics.yml'
+      - 'scripts/csharp/terrain/TerrainSavedConfigurationOwner.cs'
+      - 'scripts/csharp/terrain/TerrainResourceScope.cs'
+      - 'scripts/csharp/terrain/ChunkTerrainStartup.cs'
+      - 'scripts/csharp/terrain/ChunkTerrainMaterials.cs'
       - 'tools/csharp/TerrainRenderedMotionObserver.cs'
       - 'tools/csharp/terrain_rendered_motion_diagnostic.tscn'
       - 'tools/csharp-runner/Program.cs'
@@ -28,18 +32,18 @@ env:
 
 jobs:
   observe:
-    name: One original route with bounded Linux process-memory observation
+    name: One original rendered route with the reviewed four-file runtime candidate
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     defaults:
       run:
         shell: bash
     steps:
-      - name: Check out the reviewed child of the preserved first-draw failure
+      - name: Check out the reviewed child of the preserved procfs-bound failure
         id: checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          fetch-depth: 6
+          fetch-depth: 8
           persist-credentials: false
 
       - name: Install the reviewed .NET 8 SDK
@@ -47,7 +51,7 @@ jobs:
         with:
           dotnet-version: '8.0.428'
 
-      - name: Pin the activation parent, original runtime and exact observation overlay
+      - name: Pin the functional prerequisite, exact runtime delta and unchanged original route
         id: identity
         run: |
           set -euo pipefail
@@ -57,26 +61,46 @@ jobs:
           prior_probe=3c4548dbeb3cf5926f6ba40da9a30eba718a5b69
           prior_startup_failure=17b8463b0b9b2325c4f8a6725445e1941e8f7f59
           prior_draw_probe=7c7deb239b6d3f7a878f971f6e18c80e31c28ea6
-          activation_parent=2a1ce342b3cf4ac834a831519ab83c59278a378e
+          prior_draw_failure=2a1ce342b3cf4ac834a831519ab83c59278a378e
+          prior_procfs_probe=93da1a4aa1b415e158d9d8ee6e706e375a7ec295
+          preserved_procfs_failure=f36a2892118fc04d720a5944017c28aa4019c7a6
+          activation_parent=f36a2892118fc04d720a5944017c28aa4019c7a6
+          activation_parent_tree=b1aefff5c2a6f4c40dea9ed039b9c835118e738a
+          functional_result_commit=0829957df1d4e1040d8f5449e118c1decbac13bc
+          functional_result_blob=10f651a81aaaf1576a6eb8fdc5c75cce5ec931ac
+          # Root verified the durable component prerequisite; this run still requires strict native success.
+          for pin in "$activation_parent" "$activation_parent_tree" "$functional_result_commit" "$functional_result_blob"; do
+            [[ "$pin" =~ ^[0-9a-f]{40}$ ]] || { printf 'Unfilled or invalid reviewed activation pin.\n' >&2; exit 1; }
+          done
+          test "$activation_parent" = "$preserved_procfs_failure"
+          test "$activation_parent_tree" = b1aefff5c2a6f4c40dea9ed039b9c835118e738a
+          printf 'functional_result_commit=%s\nfunctional_result_blob=%s\n' "$functional_result_commit" "$functional_result_blob" > "$evidence/functional-prerequisite-reference.txt"
           git rev-parse HEAD > "$evidence/commit.txt"
           git rev-parse HEAD^{tree} > "$evidence/tree.txt"
           git rev-parse HEAD^ > "$evidence/parent.txt"
-          git ls-tree HEAD -- tools/csharp/TerrainFlightCheck.cs tools/csharp/terrain_flight_check.tscn tools/csharp/TerrainRenderedMotionObserver.cs tools/csharp/terrain_rendered_motion_diagnostic.tscn tools/csharp-runner/Program.cs tools/csharp-runner/LinuxProcessMemoryObservation.cs tools/csharp-runner/LinuxProcessMemoryObservationChecks.cs .github/scripts/import-godot.sh .github/workflows/terrain-rendered-motion-diagnostics.yml .github/diagnostics/rendered-motion/read-saved-startup-evidence.py .github/diagnostics/rendered-motion/read-saved-transition-profiles.py > "$evidence/overlay-blobs.txt"
+          git ls-tree HEAD -- scripts/csharp/terrain/TerrainSavedConfigurationOwner.cs scripts/csharp/terrain/TerrainResourceScope.cs scripts/csharp/terrain/ChunkTerrainStartup.cs scripts/csharp/terrain/ChunkTerrainMaterials.cs tools/csharp/TerrainFlightCheck.cs tools/csharp/terrain_flight_check.tscn tools/csharp/TerrainRenderedMotionObserver.cs tools/csharp/terrain_rendered_motion_diagnostic.tscn tools/csharp-runner/Program.cs tools/csharp-runner/LinuxProcessMemoryObservation.cs tools/csharp-runner/LinuxProcessMemoryObservationChecks.cs .github/scripts/import-godot.sh .github/workflows/terrain-rendered-motion-diagnostics.yml .github/diagnostics/rendered-motion/read-saved-startup-evidence.py .github/diagnostics/rendered-motion/read-saved-transition-profiles.py > "$evidence/overlay-blobs.txt"
           test "$(git rev-parse HEAD^)" = "$activation_parent"
-          test "$(git rev-parse "$activation_parent^")" = "$prior_draw_probe"
+          test "$(git rev-parse "$activation_parent^{tree}")" = "$activation_parent_tree"
+          test "$(git rev-parse "$activation_parent^")" = "$prior_procfs_probe"
+          test "$(git rev-parse "$prior_procfs_probe^")" = "$prior_draw_failure"
+          test "$(git rev-parse "$prior_draw_failure^")" = "$prior_draw_probe"
           test "$(git rev-parse "$prior_draw_probe^")" = "$prior_startup_failure"
           test "$(git rev-parse "$prior_startup_failure^")" = "$prior_probe"
           test "$(git rev-parse "$prior_probe^")" = "$base"
           git merge-base --is-ancestor "$base" HEAD
           test "$(git rev-list --parents -n 1 HEAD | wc -w)" -eq 2
           test ! -e override.cfg
+          test "$(git rev-parse HEAD:scripts/csharp/terrain/TerrainSavedConfigurationOwner.cs)" = bfd0c3c0a0cb8d5630b89ca960464ecec5be6250
+          test "$(git rev-parse HEAD:scripts/csharp/terrain/TerrainResourceScope.cs)" = b84b7c2805f31928df8fc94bb04ac05712434fee
+          test "$(git rev-parse HEAD:scripts/csharp/terrain/ChunkTerrainStartup.cs)" = 7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7
+          test "$(git rev-parse HEAD:scripts/csharp/terrain/ChunkTerrainMaterials.cs)" = 8f78d4ad108ba206b472b4acc65ce2b2354dddaf
           test "$(git rev-parse HEAD:tools/csharp/TerrainFlightCheck.cs)" = a9a50a092ee1ddb05b48ba54951d9361825a676c
           test "$(git rev-parse HEAD:tools/csharp/terrain_flight_check.tscn)" = abd9c9bd7d12eef792972f9273843dd9dec3a421
           test "$(git rev-parse "$base":tools/csharp-runner/Program.cs)" = e8bde014a65e7eacbabc7061419012973e1776e9
           test "$(git rev-parse HEAD:tools/csharp/TerrainRenderedMotionObserver.cs)" = ea6b2a4ea3036384b5c739d00338e91091450a9a
           test "$(git rev-parse HEAD:tools/csharp/terrain_rendered_motion_diagnostic.tscn)" = 21c07d812dd6785ee7959051f09a7823ec12d216
           test "$(git rev-parse HEAD:tools/csharp-runner/Program.cs)" = 24c50427cd2cd811568c0139a88b0f1d211d9ea0
-          test "$(git rev-parse HEAD:tools/csharp-runner/LinuxProcessMemoryObservation.cs)" = 444be427dccd85409e3c7a93d19cf90bc3e547be
+          test "$(git rev-parse HEAD:tools/csharp-runner/LinuxProcessMemoryObservation.cs)" = 9f33ae20acaf1621be74784d15b6a993604fc4cc
           test "$(git rev-parse HEAD:tools/csharp-runner/LinuxProcessMemoryObservationChecks.cs)" = ea0dee2bab8e375849b7b5dca16e1ae3300391b9
           test "$(git rev-parse HEAD:.github/scripts/import-godot.sh)" = 85d6a1d119ecb731fd7fe10ce4d11b08759e0ac9
           test "$(git rev-parse HEAD:.github/diagnostics/rendered-motion/read-saved-startup-evidence.py)" = d180e4560ff74d25aa1feaa5dd7ad28b79240cb8
@@ -84,19 +108,33 @@ jobs:
           git diff --name-only "$activation_parent" HEAD > "$evidence/changed-paths.txt"
           git diff --stat "$activation_parent" HEAD > "$evidence/change-stat.txt"
           git diff --name-only "$base" HEAD -- scripts shaders config scenes tools project.godot PredatorIsle.csproj NuGet.Config > "$evidence/code-delta-from-original.txt"
-          git diff --exit-code "$base" HEAD -- scripts shaders config scenes project.godot PredatorIsle.csproj NuGet.Config .github/scripts
-          python3 - "$evidence/changed-paths.txt" "$evidence/code-delta-from-original.txt" <<'PY'
-          import pathlib,sys
+          git diff --exit-code "$base" HEAD -- scripts shaders config scenes project.godot PredatorIsle.csproj NuGet.Config .github/scripts \
+            ':(exclude)scripts/csharp/terrain/TerrainSavedConfigurationOwner.cs' \
+            ':(exclude)scripts/csharp/terrain/TerrainResourceScope.cs' \
+            ':(exclude)scripts/csharp/terrain/ChunkTerrainStartup.cs' \
+            ':(exclude)scripts/csharp/terrain/ChunkTerrainMaterials.cs'
+          python3 - "$evidence/changed-paths.txt" "$evidence/code-delta-from-original.txt" "$functional_result_commit" "$functional_result_blob" <<'PY'
+          import json,pathlib,sys
+          manifest=json.loads(pathlib.Path("docs/terrain-repair/recovery/focused-regressions/rendered-motion-diagnostic-integration.json").read_text())
+          prerequisite=manifest["functional_prerequisite"]
+          if prerequisite["durable_result_commit"]!=sys.argv[3] or prerequisite["durable_result_blob"]!=sys.argv[4] or prerequisite["accepted_by_root_from_durable_receipts"] is not True:
+              raise SystemExit("Durable component prerequisite has not been reviewed and pinned; no native validation is authorized.")
           expected={
             ".github/workflows/terrain-rendered-motion-diagnostics.yml",
+            "scripts/csharp/terrain/TerrainSavedConfigurationOwner.cs",
+            "scripts/csharp/terrain/TerrainResourceScope.cs",
+            "scripts/csharp/terrain/ChunkTerrainStartup.cs",
+            "scripts/csharp/terrain/ChunkTerrainMaterials.cs",
             "tools/csharp-runner/LinuxProcessMemoryObservation.cs",
-            "tools/csharp-runner/LinuxProcessMemoryObservationChecks.cs",
-            "tools/csharp-runner/Program.cs",
             "docs/terrain-repair/recovery/focused-regressions/rendered-motion-diagnostic-integration.json"}
           changed=set(pathlib.Path(sys.argv[1]).read_text().splitlines())
           if changed!=expected:
-              raise SystemExit("Observation activation delta differs: "+repr({"unexpected":sorted(changed-expected),"missing":sorted(expected-changed)}))
+              raise SystemExit("Four-file runtime activation delta differs: "+repr({"unexpected":sorted(changed-expected),"missing":sorted(expected-changed)}))
           expected_code={
+            "scripts/csharp/terrain/TerrainSavedConfigurationOwner.cs",
+            "scripts/csharp/terrain/TerrainResourceScope.cs",
+            "scripts/csharp/terrain/ChunkTerrainStartup.cs",
+            "scripts/csharp/terrain/ChunkTerrainMaterials.cs",
             "tools/csharp/TerrainRenderedMotionObserver.cs",
             "tools/csharp/terrain_rendered_motion_diagnostic.tscn",
             "tools/csharp-runner/Program.cs",
@@ -104,7 +142,7 @@ jobs:
             "tools/csharp-runner/LinuxProcessMemoryObservationChecks.cs"}
           code=set(pathlib.Path(sys.argv[2]).read_text().splitlines())
           if code!=expected_code:
-              raise SystemExit("Original runtime/fixture delta differs: "+repr({"unexpected":sorted(code-expected_code),"missing":sorted(expected_code-code)}))
+              raise SystemExit("Runtime/observation delta from the original fixture differs: "+repr({"unexpected":sorted(code-expected_code),"missing":sorted(expected_code-code)}))
           PY
           dotnet --info > "$evidence/dotnet-info.txt"
           cp -p NuGet.Config "$evidence/NuGet.original.config"
@@ -152,14 +190,63 @@ jobs:
           sha256sum "$engine" > "$evidence/engine.sha256"
           printf 'GODOT_BIN=%s\n' "$engine" >> "$GITHUB_ENV"
 
-      - name: Prepare the existing software Compatibility display dependencies
+      - name: Prepare the same four software display packages from isolated official HTTPS sources
+        timeout-minutes: 7
         run: |
           set -euo pipefail
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri libglx-mesa0
-          dpkg-query -W -f='${Package} ${Version}\n' xvfb xauth libgl1-mesa-dri libglx-mesa0 > "$RUNNER_TEMP/terrain-rendered-motion/display-packages.txt"
+          evidence="$RUNNER_TEMP/terrain-rendered-motion"
+          # Administrative source/index/cache isolation; installed dpkg state is unchanged in scope.
+          # Keep the original four packages. No Vulkan package, probe or game warmup is added.
+          . /etc/os-release
+          test "$ID" = ubuntu
+          test "$VERSION_CODENAME" = noble
+          apt_root="$RUNNER_TEMP/rendered-motion-apt"
+          test ! -e "$apt_root"
+          mkdir -m 755 "$apt_root"
+          mkdir -m 755 "$apt_root/sourceparts" "$apt_root/lists" "$apt_root/archives"
+          test -r /usr/share/keyrings/ubuntu-archive-keyring.gpg
+          cat > "$apt_root/ubuntu.sources" <<'SOURCES'
+          Types: deb
+          URIs: https://archive.ubuntu.com/ubuntu/
+          Suites: noble noble-updates noble-backports
+          Components: main restricted universe multiverse
+          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 
-      - name: Build the unchanged observed game and revised strict launcher
+          Types: deb
+          URIs: https://security.ubuntu.com/ubuntu/
+          Suites: noble-security
+          Components: main restricted universe multiverse
+          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+          SOURCES
+          apt_options=(
+            -o "Dir::Etc::sourcelist=$apt_root/ubuntu.sources"
+            -o "Dir::Etc::sourceparts=$apt_root/sourceparts"
+            -o "Dir::State::lists=$apt_root/lists"
+            -o "Dir::Cache::archives=$apt_root/archives"
+            -o "Dir::Cache::pkgcache=$apt_root/pkgcache.bin"
+            -o "Dir::Cache::srcpkgcache=$apt_root/srcpkgcache.bin"
+          )
+          cp "$apt_root/ubuntu.sources" "$evidence/apt-sources.sources"
+          printf '%s\n' "${apt_options[@]}" > "$evidence/apt-options.txt"
+          sha256sum "$apt_root/ubuntu.sources" /usr/share/keyrings/ubuntu-archive-keyring.gpg \
+            > "$evidence/apt-inputs.sha256"
+          {
+            dpkg-query -W -f='${Package}\t${Version}\t${Status}\n' apt ubuntu-keyring ca-certificates
+            dpkg --print-architecture
+            dpkg --print-foreign-architectures
+          } > "$evidence/apt-tools.txt"
+          sudo timeout --signal=TERM --kill-after=5s 150s apt-get "${apt_options[@]}" \
+            -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 \
+            update 2>&1 | tee "$evidence/apt-update.log"
+          timeout --signal=TERM --kill-after=5s 30s apt-cache "${apt_options[@]}" \
+            policy xvfb xauth libgl1-mesa-dri libglx-mesa0 > "$evidence/apt-package-policy.txt"
+          sudo timeout --signal=TERM --kill-after=5s 180s apt-get "${apt_options[@]}" \
+            -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 \
+            -o DPkg::Lock::Timeout=20 install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 \
+            2>&1 | tee "$evidence/apt-install.log"
+          dpkg-query -W -f='${Package} ${Version}\n' xvfb xauth libgl1-mesa-dri libglx-mesa0 > "$evidence/display-packages.txt"
+
+      - name: Build the reviewed four-file runtime candidate and unchanged strict launcher
         id: build
         run: |
           set -euo pipefail
@@ -307,6 +394,24 @@ jobs:
               if runner is not None:
                   events.append("RENDERED_MOTION_STRICT_RECEIPT "+runner.decode("utf-8"))
           elif len(roots)!=1: receipt["issues"].append({"reason":"unique native stdout unavailable; no clean result inferred"})
+          # Preserve the original native2MiB all-or-none decision. Optional
+          # administrative records may use only the remaining console budget.
+          remaining_admin_bytes=max(0,console_limit-sum(len(e.encode())+1 for e in events))
+          for name in ("apt-sources.sources","apt-options.txt","apt-inputs.sha256","apt-tools.txt",
+                       "apt-package-policy.txt","display-packages.txt","apt-update.log","apt-install.log"):
+              path=evidence/name
+              if path.is_file() and path.stat().st_size>65536:
+                  receipt["issues"].append({"path":str(path),"reason":"administrative relay exceeds64KiB; completefile preserved"})
+                  continue
+              data=read(path)
+              if data is not None:
+                  event="RENDERED_MOTION_PROVISION "+json.dumps({"path":str(path),"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),"text":data.decode("utf-8")})
+                  event_bytes=len(event.encode())+1
+                  if event_bytes<=remaining_admin_bytes:
+                      events.append(event)
+                      remaining_admin_bytes-=event_bytes
+                  else:
+                      receipt["issues"].append({"path":str(path),"reason":"optional administrative event does not fit remaining console budget; completefile preserved","event_bytes":event_bytes,"remaining_console_bytes":remaining_admin_bytes})
           total=sum(len(e.encode())+1 for e in events)
           receipt["selected_console_bytes"]=total; receipt["console_limit"]=console_limit
           if total<=console_limit:

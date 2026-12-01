@@ -1,143 +1,210 @@
 {
-  "schema": "predator-isle.rendered-motion-proc-status-proposal.v1",
-  "status": "Source-reviewed Linux process-memory observation activated for one hosted run; compilation, controls and native outcome pending at commit creation.",
+  "schema": "predator-isle.rendered-reviewed-runtime-validation-proposal.v1",
+  "status": "Frozen source-only proposal for one rendered validation. The component prerequisite is durably accepted; this proposal has not been published, compiled or executed. Root owns activation.",
   "repository": "Hi62384/predator-isle",
   "activation": {
     "branch": "dev/terrain-rendered-motion-diagnostics",
-    "required_direct_parent": "2a1ce342b3cf4ac834a831519ab83c59278a378e",
+    "required_direct_parent": "f36a2892118fc04d720a5944017c28aa4019c7a6",
+    "required_parent_tree": "b1aefff5c2a6f4c40dea9ed039b9c835118e738a",
+    "reviewed_parent_value": "f36a2892118fc04d720a5944017c28aa4019c7a6",
+    "reviewed_parent_tree_value": "b1aefff5c2a6f4c40dea9ed039b9c835118e738a",
     "required_parent_chain": [
+      "f36a2892118fc04d720a5944017c28aa4019c7a6",
+      "93da1a4aa1b415e158d9d8ee6e706e375a7ec295",
       "2a1ce342b3cf4ac834a831519ab83c59278a378e",
       "7c7deb239b6d3f7a878f971f6e18c80e31c28ea6",
       "17b8463b0b9b2325c4f8a6725445e1941e8f7f59",
       "3c4548dbeb3cf5926f6ba40da9a30eba718a5b69",
       "d222ebe6b6aa3db531c5f249e13c26a6a14044e6"
     ],
-    "production_reference": "d615d285a0663b809749a3ace75b12b2b16d8f99",
-    "exact_changed_paths": [
+    "fetch_depth": 8,
+    "direct_modified_path_count": 7,
+    "exact_modified_paths": [
       {
-        "path": "tools/csharp-runner/Program.cs",
-        "sha": "24c50427cd2cd811568c0139a88b0f1d211d9ea0",
-        "chars": 31156
+        "path": "scripts/csharp/terrain/TerrainSavedConfigurationOwner.cs",
+        "sha": "bfd0c3c0a0cb8d5630b89ca960464ecec5be6250",
+        "sha256": "a843a611f1e840397b59349ed0d58bf3e7e435ba4d81333988d0841dffd5a585",
+        "bytes": 7179
+      },
+      {
+        "path": "scripts/csharp/terrain/TerrainResourceScope.cs",
+        "sha": "b84b7c2805f31928df8fc94bb04ac05712434fee",
+        "sha256": "96c0b484f253719c5aa6e5707bb24ca8bb73a13a63bc27b630bafe8f9be92e0b",
+        "bytes": 3179
+      },
+      {
+        "path": "scripts/csharp/terrain/ChunkTerrainStartup.cs",
+        "sha": "7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7",
+        "sha256": "aec8e8e1a0574fb510970c7890b9df7345d8fe963e3a1956dad91b02c3824367",
+        "bytes": 17862
+      },
+      {
+        "path": "scripts/csharp/terrain/ChunkTerrainMaterials.cs",
+        "sha": "8f78d4ad108ba206b472b4acc65ce2b2354dddaf",
+        "sha256": "805ee140173af77b029acb3b1d32998d14b6d0a85f9958f28c915d0e6b997013",
+        "bytes": 12562
       },
       {
         "path": "tools/csharp-runner/LinuxProcessMemoryObservation.cs",
-        "sha": "444be427dccd85409e3c7a93d19cf90bc3e547be",
-        "chars": 7973
-      },
-      {
-        "path": "tools/csharp-runner/LinuxProcessMemoryObservationChecks.cs",
-        "sha": "ea0dee2bab8e375849b7b5dca16e1ae3300391b9",
-        "chars": 6625
+        "sha": "9f33ae20acaf1621be74784d15b6a993604fc4cc",
+        "sha256": "8f10f27a9e5a389700ad0d75455ec3471e93dc86f986062e044a8bd9b5d0e4c8",
+        "bytes": 8094
       },
       {
         "path": ".github/workflows/terrain-rendered-motion-diagnostics.yml",
-        "sha": "c5f4e218ff9d2d9b70423a69a56da284bae15217",
-        "chars": 23636
+        "sha": "f08d441c709417d4c7e31af1ad1777867ad109cc",
+        "sha256": "93d572bc16ee0433f6788e08514164d43e0a3ae7e96bc02fb9dce2e413192b29",
+        "bytes": 31543
       },
       {
         "path": "docs/terrain-repair/recovery/focused-regressions/rendered-motion-diagnostic-integration.json",
-        "scope": "This proposal and activation manifest; no self-referential blob hash."
+        "scope": "This manifest; no self-referential hash."
       }
     ],
-    "unchanged": {
-      "observer": {
-        "path": "tools/csharp/TerrainRenderedMotionObserver.cs",
-        "blob": "ea6b2a4ea3036384b5c739d00338e91091450a9a"
+    "guard": "The workflow rejects invalid/non-40-hex parent/proof pins before engine installation or game build. It pins the direct parent/tree, all seven ancestry edges, the four runtime blobs and unchanged fixture/observer/launcher/import-helper blobs. The exact direct seven-path and original-runtime nine-code-path sets are checked. The manifest's functional proof references must equal the workflow's two proof pins, and root's durable-receipt acceptance must be true. That acceptance is an explicit reviewed activation prerequisite, not a new runtime adjudicator or a substitute for this run's native outcome.",
+    "publication_boundary": "Only root may create a commit/update a ref or trigger the single validation. The exact parent remains f36. If it changes before activation, the ancestry and exact-delta guards must be re-reviewed."
+  },
+  "functional_prerequisite": {
+    "durable_result_commit": "0829957df1d4e1040d8f5449e118c1decbac13bc",
+    "durable_result_tree": "0dd03b2f7de6a361ea5848e324751115c0078226",
+    "durable_result_path": "docs/terrain-repair/recovery/cliff-startup-common-ownership-success/result.json",
+    "durable_result_blob": "10f651a81aaaf1576a6eb8fdc5c75cce5ec931ac",
+    "durable_result_bytes": 41196,
+    "durable_result_sha256": "f999345a4a19359139af6f5d72810f816395548626bb10fc4b13b3d8f41adfe5",
+    "accepted_by_root_from_durable_receipts": true,
+    "source_controller_commit": "c088b4de7f8afaa87790f574394e0a1a447791d3",
+    "run_id": 46761940736,
+    "job_id": 143052546345,
+    "functional_prerequisite_passed": true,
+    "whole_world_rendered_motion_passed": null,
+    "performance_accepted": false,
+    "prior_native_crash_cause_resolved": false,
+    "components": [
+      {
+        "role": "baseline",
+        "mode": "cliff-startup-fallback",
+        "csharp_adjudication_passed": true,
+        "classification": "expected_original_runtime_rejection",
+        "native_passed": false,
+        "native_exit_code": 1,
+        "outer_exit_code": 1,
+        "checks": 332,
+        "game_sha256": "5f3e549581076a3c446f2ce18bdb74b3bc098a8c611e3063f8ab0f4a26096535",
+        "game_mvid": "e28683dd-ddb4-4463-b7b2-c1e310650afd",
+        "runtime_error_line_count": 0,
+        "guarded_input_files": 1364,
+        "inputs_unchanged": true,
+        "native_joined": true,
+        "pipes_drained": true
       },
-      "diagnostic_scene": {
-        "path": "tools/csharp/terrain_rendered_motion_diagnostic.tscn",
-        "blob": "21c07d812dd6785ee7959051f09a7823ec12d216"
+      {
+        "role": "candidate",
+        "mode": "cliff-startup-fallback",
+        "csharp_adjudication_passed": true,
+        "classification": "strict_candidate_native_pass",
+        "native_passed": true,
+        "native_exit_code": 0,
+        "outer_exit_code": 0,
+        "checks": 332,
+        "game_sha256": "9c6523187f19a6482402e3d042c28970d458e94f335cb142a317e16f260b71c8",
+        "game_mvid": "83b5e2df-a039-4a31-9805-5a2749772763",
+        "runtime_error_line_count": 0,
+        "guarded_input_files": 1364,
+        "inputs_unchanged": true,
+        "native_joined": true,
+        "pipes_drained": true
       },
-      "original_fixture": {
-        "path": "tools/csharp/TerrainFlightCheck.cs",
-        "blob": "a9a50a092ee1ddb05b48ba54951d9361825a676c"
+      {
+        "role": "candidate",
+        "mode": "cliff-refresh-lifetime",
+        "csharp_adjudication_passed": true,
+        "classification": "strict_candidate_native_pass",
+        "native_passed": true,
+        "native_exit_code": 0,
+        "outer_exit_code": 0,
+        "checks": 73,
+        "game_sha256": "9c6523187f19a6482402e3d042c28970d458e94f335cb142a317e16f260b71c8",
+        "game_mvid": "83b5e2df-a039-4a31-9805-5a2749772763",
+        "runtime_error_line_count": 0,
+        "guarded_input_files": 1364,
+        "inputs_unchanged": true,
+        "native_joined": true,
+        "pipes_drained": true
+      }
+    ],
+    "status": "Root independently verified the original receipts/audits and80 administrative consistency controls, then pushed and remotely verified the durable result. This author read that single result blob, checked its exact byte count/SHA256 and source-overlay identities, and preserved its original C# classifications. No original job log or artifact was downloaded again.",
+    "limit": "The expected baseline native1 is confined to the prior component negative control. The proposed rendered run has no expected failure category: it must satisfy the unchanged strict actual0/clean acceptance."
+  },
+  "runtime_scope": {
+    "original_runtime_basis": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+    "original_production_reference": "d615d285a0663b809749a3ace75b12b2b16d8f99",
+    "changes": [
+      {
+        "paths": [
+          "scripts/csharp/terrain/TerrainSavedConfigurationOwner.cs",
+          "scripts/csharp/terrain/TerrainResourceScope.cs"
+        ],
+        "scope": "Previously reviewed owner fixes scope private owning Variant/view temporaries without disposing borrowed saved resources or public aliases. This validation copies the exact accepted source blobs; it does not author another owner fix."
       },
-      "original_scene": {
-        "path": "tools/csharp/terrain_flight_check.tscn",
-        "blob": "abd9c9bd7d12eef792972f9273843dd9dec3a421"
-      },
-      "prior_runner_blob": "8d7c9f59b61e454ca0ee28f6aba31fcf58bb3ecb",
-      "original_runner_blob": "e8bde014a65e7eacbabc7061419012973e1776e9",
-      "production_boundary": "All production scripts, shaders, configuration, scenes, project/build configuration and import helper stay byte-identical to d222. The observer and diagnostic scene stay byte-identical to7c7. Both new C# helpers are in tools/csharp-runner, outside the game's explicit compile globs.",
-      "observer_limits": "No new draw signal, callback, progress snapshot, native memory counter, resource walk or observation frequency. Existing four capped draw markers are retained unchanged; silence after their cap is not a stall observation."
+      {
+        "paths": [
+          "scripts/csharp/terrain/ChunkTerrainStartup.cs",
+          "scripts/csharp/terrain/ChunkTerrainMaterials.cs"
+        ],
+        "scope": "Previously reviewed cliff startup change avoids the redundant fallback array upload for a successful exact built-in configuration while retaining custom/absent/failed configuration behavior. Exact frozen two-file candidate; no new material/shader/quality decision."
+      }
+    ],
+    "exclusions": "No seam-curvature, transition-reuse, island-hoist, new GPU classifier, route, scene, quality, asset, shader, physics, layout or serialized bake change is included.",
+    "interpretation": "Relative to the earlier f36 rendered failure this candidate changes four runtime files, including the common owner fixes. A changed rendered outcome cannot isolate the cliff optimization's causal contribution from the owner fixes or host variation. Component differential evidence remains separate."
+  },
+  "unchanged_observation": {
+    "fixture": {
+      "path": "tools/csharp/TerrainFlightCheck.cs",
+      "sha": "a9a50a092ee1ddb05b48ba54951d9361825a676c"
     },
-    "guard": "Fetch-depth6 verifies the five exact ancestry edges through d222. The activation delta is exactly five paths. Code delta from d222 is exactly existing observer/scene plus runner/its two new helpers. Exact blob pins, source and compiled guards apply before/after import/native execution.",
-    "parent_tree": "1c3dfc8d5fca2b6a9da2252c49797e2f8d70e113"
-  },
-  "question": {
-    "motivation": "The existing Linux runner samples Process.PrivateMemorySize64, which the reviewed .NET8 implementation obtains from procfs VmData, distinct from VmRSS. The previous memory-bound failures did not preserve resident-memory fields.",
-    "answerable": "Observe whether the enforced VmData-based growth is accompanied by rising resident counters at the same existing polling cadence.",
-    "not_answerable": [
-      "Exact allocator or LLVM/compiler ownership",
-      "A unique managed/native/renderer memory decomposition",
-      "Instantaneous private resident/PSS/USS memory",
-      "A cause for the original movement exit1",
-      "Godot's loaded CoreCLR identity from collector runtime metadata",
-      "Resolution of native134/139 failures"
-    ],
-    "interpretation": "Keep the original failed gate unchanged. VmData counts writable, non-shared, non-stack virtual mappings in the cited kernel source; VmRSS/RssAnon/RssFile/RssShmem report resident categories. These are sequential, approximate counters with different scopes. Do not subtract VmRSS from VmData or subtract CLR/renderer counters from process totals to invent an attributable residual."
-  },
-  "observation": {
-    "mode": "terrain-rendered-motion",
-    "sampling": "One bounded /proc/<ownedpid>/status read after each original successful Process.PrivateMemorySize64 sample in the existing WaitForExit(500) loop.",
-    "maximum_read_bytes": 65536,
-    "maximum_accepted_complete_bytes": 65535,
-    "raw_status_retained": false,
-    "fields": [
-      "VmData",
-      "VmRSS",
-      "VmSize",
-      "RssAnon",
-      "RssFile",
-      "RssShmem"
-    ],
-    "units": "Require exact kB units and unsigned decimal Int64 text, then checked multiplication by1024 to store bytes.",
-    "validity": "All six fields must be present exactly once. Missing, duplicate, unsupported-unit, malformed, overflowing, invalid-UTF8 or capped input yields no partial field object. Unknown fields are ignored and not retained.",
-    "read_bound": "The reader never asks for byte65,537. Reaching exactly64KiB is explicitly incomplete rather than assuming EOF or parsing an apparently valid prefix.",
-    "owner_race": "Read only the Process started by the strict launcher. If that owned Process has exited before or after the read, discard numeric observations and record unavailable. No PID scan or unrelated process is inspected.",
-    "failure_representation": "Every retained sample records valid/invalid/unavailable, an explicit issue, bytes-read when known, UTC read start, capture_ms and nullable six-field values. Unavailable is never represented as zero memory. Partial I/O failure has unknown bytes-read rather than a fabricated zero.",
-    "retention": "Use the existing640-record FIFO; retain total/retained/omitted counts, valid/unavailable/invalid counts and total capture overhead across all samples. Last and bound-breaching original samples are retained before the unchanged acceptance comparison.",
-    "overhead": "Procfs read, parsing and owned-process exit checks are synchronous observational work at the existing poll and add time before the unchanged comparison. capture_ms measures that work, excluding record serialization and final receipt flushing. No new timer, wake-up, smaps, ptrace, forced GC or resource/queue walk is introduced.",
-    "completeness": "all_observed_samples_valid requires at least one sample and every original successful memory sample to have valid status fields. It is diagnostic completeness only; it never replaces or relaxes original native acceptance.",
-    "original_native_bound": "The same original usedBytes value remains authoritative, with the exact original deadline/memory comparison and cleanup/exit/semantic checks unchanged."
-  },
-  "collector_identity": {
-    "when": "Once for this mode, after native preflight and before Process.Start and the sample clock. The existing DateTime deadline is already running; this added identity work counts against that unchanged deadline.",
-    "file": "<native-prefix>.collector-runtime.json",
-    "fields": [
-      "Environment.Version",
-      "RuntimeInformation.FrameworkDescription",
-      "collector PID",
-      "OS description",
-      "process architecture",
-      "loaded CoreLib identity",
-      "loaded System.Diagnostics.Process identity"
-    ],
-    "assemblies": "For each loaded assembly record name, assembly/informational version, loaded MVID, location, bounded file length, disk MVID and SHA256. matched_disk_image compares loaded and on-disk MVID; failures remain explicit.",
-    "file_bound_bytes": 67108864,
-    "scope": "These are the standalone collector's observed managed/runtime identities. They do not establish the Godot process's loaded CoreCLR, effective GC configuration or loaded runtime implementation. The source-based VmData interpretation is kept separate from observed collector metadata."
-  },
-  "pure_controls": {
-    "command": "dotnet tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll process-memory-observation-checks",
-    "declared_checks": 32,
-    "coverage": [
-      "Exact byte conversion and only six selected fields",
-      "Field order, CRLF, unknown fields and zero",
-      "Missing and duplicate same/different values",
-      "Case-sensitive field names and strict kB units",
-      "Missing unit, extra token and non-ASCII unit decoration",
-      "Signs, decimals, exponent notation and Int64 overflow",
-      "Largest valid multiplication and checked byte overflow",
-      "Empty and invalid UTF8 input",
-      "Complete input below64KiB, exact-bound incompleteness and no65,537th read",
-      "Short-read reconstruction and I/O-error propagation"
-    ],
-    "execution": "Pure in-memory streams only; no native child, procfs, game, GC request or changed acceptance. Declared32 controls are unexecuted until the hosted workflow reports them."
+    "original_scene": {
+      "path": "tools/csharp/terrain_flight_check.tscn",
+      "sha": "abd9c9bd7d12eef792972f9273843dd9dec3a421"
+    },
+    "observer": {
+      "path": "tools/csharp/TerrainRenderedMotionObserver.cs",
+      "sha": "ea6b2a4ea3036384b5c739d00338e91091450a9a"
+    },
+    "diagnostic_scene": {
+      "path": "tools/csharp/terrain_rendered_motion_diagnostic.tscn",
+      "sha": "21c07d812dd6785ee7959051f09a7823ec12d216"
+    },
+    "launcher": {
+      "path": "tools/csharp-runner/Program.cs",
+      "sha": "24c50427cd2cd811568c0139a88b0f1d211d9ea0"
+    },
+    "parser_controls": {
+      "path": "tools/csharp-runner/LinuxProcessMemoryObservationChecks.cs",
+      "sha": "ea0dee2bab8e375849b7b5dca16e1ae3300391b9"
+    },
+    "import_helper": {
+      "path": ".github/scripts/import-godot.sh",
+      "sha": "85d6a1d119ecb731fd7fe10ce4d11b08759e0ac9"
+    },
+    "previous_workflow": {
+      "sha": "c5f4e218ff9d2d9b70423a69a56da284bae15217",
+      "sha256": "74d3457f5a07f7276344577511cb6b5fd20b5f58cc8ae91429f83360b0f5ab17",
+      "bytes": 23636
+    },
+    "helper_correction": {
+      "original_sha": "444be427dccd85409e3c7a93d19cf90bc3e547be",
+      "new_sha": "9f33ae20acaf1621be74784d15b6a993604fc4cc",
+      "scope": "Only the collector-identity explanatory string changes. The .NET8 Linux parser adds /proc/status VmData and VmStk before the private-byte conversion. This six-field observer does not record VmStk and its sequential status read is not an atomic reconstruction of the authoritative original value.",
+      "pinned_parser_blob": "7663b4ab15d394b1923368250ddce47224fae1a3",
+      "source_commit": "b455eab3a099cbec2bbd8e5b1b4703177c325284",
+      "source_vs_observed": "The prior collector was observed as .NET8.0.34 with Process MVID37fc637b-171d-45c8-a19e-e1c47c5fa3eb and disk SHA256b0d8e4141b30a566fd44cd36fef0f09979a8634e203c3690606c4798424b73c5. Those are collector identities, not proof of Godot's loaded CoreCLR patch. This run records its own collector identities before launch."
+    },
+    "limits": "The same four capped first-draw markers, at most12 spaced progress snapshots, scalar callback observations and last pre-teardown capture remain unchanged. No new native counter/probe, resource walk, forced GC, observation timer, warmup or retry is introduced. Silence after capped markers is not a stall observation."
   },
   "execution": {
-    "game_invocations": 1,
+    "native_game_invocations": 1,
     "native_retries": 0,
-    "additional_warmup_game_invocations": 0,
+    "additional_warmup_invocations": 0,
     "mode": "terrain-rendered-motion",
     "arguments": [
       "frame-pacing",
@@ -145,121 +212,139 @@
       "warm",
       "audit-ground"
     ],
+    "argument_note": "The existing fixture argument named warm remains byte-identical; no separate warmup process or cache-priming run is added.",
     "resolution": "640x360",
     "renderer": "gl_compatibility",
     "driver": "opengl3",
     "fps_cap": null,
     "deadline_seconds": 300,
     "sampled_private_mib": 2048,
-    "sample_period_ms": 500,
-    "acceptance": "Original actual native exit, joined/drained pipes, fresh semantic, full before/after input guards and error/leak policy remain authoritative. Saved historical failures are not relabeled.",
-    "saved_artifact_downloads": 0,
-    "removed_steps": "Both earlier saved-startup/profile download steps are removed. Their exact outputs already reside under the parent docs checkpoint. No action token or actions:read permission is needed.",
-    "pure_steps": "Existing native-guard checks unchanged, plus one process-memory-observation-checks process before import/native.",
-    "preparation": "Same pinned GodotZIP/executable, action/SDK pins, reviewed strict import helper and exact project restoration. No cache warmup, route/quality reduction or production mutation.",
-    "preservation": "Always preserve raw native stdout/stderr/engine logs, strict/guard/semantic-if-produced reports, collector runtime identity, full bounded sample series, source/compiled guards and raw game/runner PE/PDB. Read-only console relay additionally inventories collector-runtime.json. A native failure remains a workflow failure."
+    "memory_sample_period_ms": 500,
+    "maximum_retained_memory_samples": 640,
+    "procfs_fields": [
+      "VmData",
+      "VmRSS",
+      "VmSize",
+      "RssAnon",
+      "RssFile",
+      "RssShmem"
+    ],
+    "native_acceptance": "The unchanged strict launcher requires actual native0, completed join/drain, fresh semantic evidence, unchanged before/after guarded inputs, and no error/leak diagnosis. Watchdog, actual exit, native diagnostics and original game assertions stay decisive. Observer capture success or a clean component test cannot override any failed native requirement.",
+    "pure_controls": {
+      "native_guard": 91,
+      "process_memory_observation": 32,
+      "scope": "Both existing pure suites execute exactly as before; no new mirrored controls or altered predicates."
+    },
+    "source_and_compiled_guards": "Tracked source capture and four game/runner PE/PDB hashes are compared before/after import and the native run, with failure-preserving postguards and always final restoration. Existing strict runner preserves its full native before/after input inventories.",
+    "software_environment": {
+      "LIBGL_ALWAYS_SOFTWARE": "1",
+      "LP_NUM_THREADS": "2",
+      "DOTNET_ROLL_FORWARD": "LatestMinor",
+      "sdk": "8.0.428",
+      "godot": "4.6.1-stable .NET",
+      "display": "Xvfb"
+    },
+    "memory_accounting": "The authoritative original Process.PrivateMemorySize64 and its comparison remain unchanged. On the reviewed collector implementation it is the parser's VmData+VmStk mapping, not RSS, PSS or private resident memory. The additional six procfs counters are sequential observations with different scopes. Do not subtract them or subtract renderer/CLR totals to invent allocator attribution.",
+    "setup": "The pinned checkout/setup-dotnet/upload actions, Godot ZIP length/hash, executable hash, reviewed import helper, build options, original native invocation and guards remain unchanged from c5. The software-package administrative step now uses the successfully executed8f36 official HTTPS source/index/cache isolation for the same four rendered packages, with explicit bounds. Its package versions are recorded, not assumed equal to a prior image. No Vulkan package/probe or game warmup is added.",
+    "archive_downloads": 0,
+    "gate_scope": "A clean single software-rendered fixture is limited validation of this runtime and route. It does not close hardware FPS, Windows embedded F5, all renderer/preset combinations or unrelated intermittent native134/139 failures."
   },
-  "source_evidence": [
-    {
-      "path": "ProcessManager.Linux.cs",
-      "tag": "dotnet/runtime v8.0.34",
-      "archived_blob": "34088e34bdac39595f2386c1a2d71c2202c235d2",
-      "url": "https://github.com/dotnet/runtime/blob/v8.0.34/src/libraries/System.Diagnostics.Process/src/System/Diagnostics/ProcessManager.Linux.cs#L94-L100",
-      "finding": "WorkingSet=VmRSS; PrivateBytes=VmData. The v8.0.0 source was also read and has the same mapping. This is source evidence, not a claim that the unobserved prior collector loaded this exact patch."
+  "preserved_history": {
+    "original_rendered_movement_failure": "Checkpoint13's direct rendered process exited1 because no newly committed moving ring tile was observed; it recorded14 moving callbacks and zero new160/800m tiles. That original direct invocation had no sampled2GiB watchdog, so later startup137 failures are distinct enforced-bound outcomes.",
+    "latest_preserved_startup": {
+      "source_commit": "93da1a4aa1b415e158d9d8ee6e706e375a7ec295",
+      "docs_checkpoint": "f36a2892118fc04d720a5944017c28aa4019c7a6",
+      "docs_directory": "docs/terrain-repair/recovery/rendered-motion/procfs-memory-failure/",
+      "run_id": 46710729308,
+      "native_exit": 137,
+      "joined": true,
+      "pipes_drained": true,
+      "guarded_files_unchanged": 1365,
+      "runtime_error_lines": 0,
+      "successful_status_samples": 35,
+      "total_status_samples": 35,
+      "status_capture_total_ms": 5.0016,
+      "sampled_peak_private_bytes": 2165231616,
+      "last_status_bytes": {
+        "VmData": 2165092352,
+        "VmRSS": 1642909696,
+        "VmSize": 283875434496,
+        "RssAnon": 1413619712,
+        "RssFile": 197242880,
+        "RssShmem": 32047104
+      },
+      "motion_or_final_semantic_present": false,
+      "interpretation": "Existing enforced2GiB failure remains failed. Some observed renderer/managed counters decreased, consistent with retirement but without resource identity proof. No exact compiler/LLVM/allocator cause was established and the route was not reached."
     },
-    {
-      "path": "fs/proc/task_mmu.c",
-      "tag": "Linux v6.8",
-      "archived_blob": "3f78ebbb795fe237398789fb700d1b6d358859f5",
-      "url": "https://github.com/torvalds/linux/blob/v6.8/fs/proc/task_mmu.c#L59-L72",
-      "finding": "Kernel status prints VmRSS from resident counters and VmData from mm->data_vm."
-    },
-    {
-      "path": "include/linux/mm_types.h",
-      "tag": "Linux v6.8",
-      "archived_blob": "8b611e13153e68d944126f7cf57bca8a2bc69290",
-      "url": "https://github.com/torvalds/linux/blob/v6.8/include/linux/mm_types.h#L850-L858",
-      "finding": "data_vm is the VM_WRITE & ~VM_SHARED & ~VM_STACK mapping count. This explanatory source is not a claim of the hosted kernel's exact binary revision."
-    }
-  ],
-  "preserved_failure": {
-    "source_commit": "7c7deb239b6d3f7a878f971f6e18c80e31c28ea6",
-    "docs_checkpoint": "2a1ce342b3cf4ac834a831519ab83c59278a378e",
-    "run_id": 46704498527,
-    "job_id": 142846761840,
-    "raw_log_blob": "261b7f599cb873e1882099f8bd4d87b0af014859",
-    "raw_log_utf8_bytes": 2658369,
-    "raw_log_sha256": "a5e8abd078494c98f7a010dc4d0b0c9ed7686d57533ee618ea47b93aa01b9041",
-    "native_exit": 137,
-    "native_joined": true,
-    "pipes_drained": true,
-    "guarded_files_unchanged": 1365,
-    "sampled_peak_private_bytes": 2161348608,
-    "total_memory_samples": 25,
-    "omitted_samples": 0,
-    "current_stdout_bytes": 33498,
-    "current_stdout_sha256": "620d7ecaeff7bd8d390244dbc7bd60c393ab1e4ff8bc7ad19f68e9232b5dc64e",
-    "strict_receipt_bytes": 8263,
-    "strict_receipt_sha256": "2b2934cd7f6424947dbdaa9e4bbe3850dc45374645319a51461b8933b0427a5f",
-    "finding": "Enforced startup bound failure, with one initial progress snapshot and four capped draw markers. No route/final semantic. First and second observed draw pairs completed; post-cap silence cannot establish a stall. Later private growth has no matching later CLR/rendering counters. Neither compiler allocation nor physical-memory exhaustion is established."
+    "original_receipts_unmodified": true
+  },
+  "preservation": {
+    "always_artifacts": "Raw native stdout/stderr/engine logs; strict receipt; guard/semantic-if-produced and collector runtime JSON; complete bounded sample series; all source/compiled checks; game/runner PE/PDB; runtimeconfig availability; setup/build/import/display logs and bounded relay files.",
+    "console": "Original bounded2MiB read-only relay and complete-small-stderr/native context rules remain byte-identical. Missing semantic/final capture remains explicit; absence is not a clean result.",
+    "outcome": "No native retry, suppressed error, reset of prior failed evidence, changed allowance, or posthoc failure reclassification."
   },
   "source_review": {
-    "reviewers": [
-      "root",
-      "terrain_scheduler"
-    ],
-    "result": "Both read the exact helper/controls/runner sources and reported no concrete API, parsing, ownership or acceptance blocker. Scheduler also reviewed the exact workflow ancestry, five activation paths and removal of old readers/tokens.",
-    "reviewed_blobs": [
-      "444be427dccd85409e3c7a93d19cf90bc3e547be",
-      "ea0dee2bab8e375849b7b5dca16e1ae3300391b9",
-      "24c50427cd2cd811568c0139a88b0f1d211d9ea0",
-      "c5f4e218ff9d2d9b70423a69a56da284bae15217"
-    ],
+    "status": "Root reviewed the exact runtime-pin/ancestry/helper/provisioning/native-protocol delta with no concrete blocker, and requested the now-applied native-priority administrative relay bound. Independent narrow final review is pending from terrain_scheduler. No compilation or execution of this rendered proposal.",
     "static_checks": [
-      {
-        "check": "acceptance memory sampler unchanged",
-        "passed": true
-      },
-      {
-        "check": "original memory deadline expression retained",
-        "passed": true
-      },
-      {
-        "check": "one WaitForExit500 loop",
-        "passed": true
-      },
-      {
-        "check": "one acceptance memory probe",
-        "passed": true
-      },
-      {
-        "check": "four original args retained",
-        "passed": true
-      },
-      {
-        "check": "native cleanup unchanged",
-        "passed": true
-      },
-      {
-        "check": "guard/semantic checks unchanged",
-        "passed": true
-      },
-      {
-        "check": "no new forced collection",
-        "passed": true
-      },
-      {
-        "check": "helpers excluded from game compile",
-        "passed": true
-      }
+      "Four exact frozen runtime blob IDs are required.",
+      "Original flight fixture, scene, observer, launcher,32 controls and import helper are unchanged.",
+      "Helper reverses to the original after replacing only one scope string.",
+      "Exact direct7 paths and original-runtime9 code paths; depth8 covers seven pinned parent edges.",
+      "No saved-artifact readers are executed and no actions:read permission is added.",
+      "Godot install, control, import and native steps remain byte-identical to c5; the build body is unchanged and only its label names the candidate correctly.",
+      "Final restoration and artifact steps are byte-identical to c5; optional administrative relay records can consume only budget remaining after the unchanged native event set.",
+      "Software provisioning retains the exact four rendered packages with official HTTPS isolation and explicit administrative deadlines.",
+      "Durable proof pins, true reviewed activation prerequisite and exact original source boundaries are checked before game setup."
     ],
-    "readback": "All proposed C# and workflow blobs read back exactly. Primary-source archival blobs also read back exactly.",
-    "limits": [
-      "No local tools, builds, engines, refs or CI activation were used.",
-      "Hosted compilation and declared pure controls remain pending.",
-      "Actual procfs availability/overhead, collector identities and native outcome remain pending.",
-      "This observation provides process-accounting trends, not allocator attribution, performance acceptance or native-crash resolution."
+    "current_native_result": null,
+    "limitations": "The conditional workflow and its future compiled artifacts remain unexecuted. Root owns durable proof integration, final source review, publication and any single hosted validation."
+  },
+  "provisioning": {
+    "scope": "Administrative software provisioning is separate from the four-file runtime comparison. Earlier cliff jobs timed out on an EC2 HTTP package mirror; this proposal does not retry that source. The rendered startup memory failures are not attributed to the package mirror.",
+    "reviewed_executed_template_blob": "8f36c8bb1841d871b1357e8ebe65cd08ac2c1ed8",
+    "packages": [
+      "xvfb",
+      "xauth",
+      "libgl1-mesa-dri",
+      "libglx-mesa0"
     ],
-    "root_workflow_review": "Completed exact five-path, depth-six ancestry, unchanged native-route/limits, and removal of already completed saved-reader execution review; no concrete blocker."
+    "package_list_unchanged_from_rendered_workflow": true,
+    "sources": [
+      "https://archive.ubuntu.com/ubuntu/",
+      "https://security.ubuntu.com/ubuntu/"
+    ],
+    "suite": "Ubuntu noble; noble-updates/noble-backports/noble-security",
+    "components": [
+      "main",
+      "restricted",
+      "universe",
+      "multiverse"
+    ],
+    "signing_keyring": "/usr/share/keyrings/ubuntu-archive-keyring.gpg",
+    "isolation": "Fresh source list, empty sourceparts, private lists/archive/pkgcache/srcpkgcache paths passed explicitly to update, policy and install. Global APT source files are not edited. Installed dpkg state and the host's ordinary APT configuration remain shared; complete package-manager hermeticity is not claimed.",
+    "placement": "Same prior placement after Godot installation and before game build/import.",
+    "limits": {
+      "apt_update_seconds": 150,
+      "apt_package_policy_seconds": 30,
+      "apt_install_seconds": 180,
+      "termination_grace_seconds": 5,
+      "dpkg_lock_timeout_seconds": 20,
+      "acquire_http_timeout_seconds": 20,
+      "acquire_https_timeout_seconds": 20,
+      "acquire_retries": 1,
+      "whole_step_minutes": 7
+    },
+    "preservation": [
+      "apt-sources.sources",
+      "apt-options.txt",
+      "apt-inputs.sha256",
+      "apt-tools.txt",
+      "apt-package-policy.txt",
+      "display-packages.txt",
+      "apt-update.log",
+      "apt-install.log"
+    ],
+    "console": "Eight optional administrative records follow native evidence. Each raw file is capped64KiB and each complete JSON-escaped event is appended only if it fits the remaining original2MiB console budget. Oversized/missing/omitted records are explicit with byte-budget information; complete available files remain in the always artifact. Optional metadata cannot turn an otherwise fitting authoritative native relay into an all-or-none omission. An already overflowing native relay retains its original incomplete behavior.",
+    "native_effect": "No change to the300s/2GiB native limits,640x360 Compatibility route, no-FPS-cap policy,91+32 controls, source/compiled/native guards or failure propagation. Native invocation remains exactly once."
   }
 }

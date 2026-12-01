@@ -8,6 +8,22 @@ namespace PredatorIsle.Terrain;
 
 public partial class ChunkTerrain
 {
+    private bool cliffFallbackDeferred;
+    private void BindDeferredCliffFallback()
+    {
+        if(!cliffFallbackDeferred)return;
+        // A failed initial built-in refresh keeps the original fallback. These
+        // private views own references only; the saved texture remains borrowed.
+        var fallback=GD.Load<Resource>("res://materials/cliff_ambient_normals.tres");
+        using var value=Variant.From(fallback);
+        using var materials=_material_variants();
+        for(int i=0;i<materials.Count;i++)
+        {
+            using var entry=materials[i];
+            Obj<ShaderMaterial>(entry).SetShaderParameter("cliff_ambient_normals",value);
+        }
+        cliffFallbackDeferred=false;
+    }
     public A _material_variants()
     {
         var variants=Values(_lod_materials);
@@ -27,6 +43,10 @@ public partial class ChunkTerrain
     public void _refresh_cliff_settings()=>_refresh_cliff_settings(false);
     public void _refresh_cliff_settings(bool force)
     {
+        // If the configuration changed after setup, custom code still observes
+        // the same eager fallback before any of its Godot methods are called.
+        if(cliffFallbackDeferred&&cliff_normal_settings?.GetType()!=typeof(PredatorIsle.Rendering.CliffNormalSettings))
+            BindDeferredCliffFallback();
         if(cliff_normal_settings is null)return;
         D? values=null;A? signature=null;
         try
@@ -37,6 +57,7 @@ public partial class ChunkTerrain
             {
                 var rebuilt=BuildCliffTextureArray(cliff_normal_settings);
                 if(rebuilt is null){GD.PushError("Cliff normal texture array rebuild failed; previous settings retained");return;}
+                cliffFallbackDeferred=false;
                 _cliff_array=rebuilt;_cliff_texture_cache=signature;signature=null;
                 foreach(var m in _material_variants())Obj<ShaderMaterial>(m).SetShaderParameter("cliff_ambient_normals",_cliff_array);
             }
@@ -52,7 +73,8 @@ public partial class ChunkTerrain
         {
             // Only unpublished views belong to this call. Public cache values
             // and older aliases remain valid; none of their Resources is disposed.
-            signature?.Dispose();values?.Dispose();
+            try{BindDeferredCliffFallback();}
+            finally{signature?.Dispose();values?.Dispose();}
         }
     }
     private static D ReadCliffUniforms(Resource source)
