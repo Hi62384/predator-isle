@@ -16,7 +16,7 @@ public partial class CaveCanonicalLayoutProbe : Node
 {
     public override void _Ready()
     {
-        var rows=new A();var report=new D{["schema_version"]=1,["passed"]=false,
+        var rows=new A();var report=new D{["schema_version"]=2,["passed"]=false,
             ["runtime"]=RuntimeInformation.FrameworkDescription,["runtime_version"]=System.Environment.Version.ToString(),
             ["os"]=RuntimeInformation.OSDescription,["process_architecture"]=RuntimeInformation.ProcessArchitecture.ToString(),
             ["godot"]=Engine.GetVersionInfo(),["regions"]=rows};
@@ -37,8 +37,19 @@ public partial class CaveCanonicalLayoutProbe : Node
             Directory.CreateDirectory(output);
             report["revision"]=Arg("layout-revision=",true);
             var assembly=typeof(CaveCanonicalLayoutProbe).Assembly;
-            report["assembly_sha256"]=Hash(File.ReadAllBytes(assembly.Location));
-            report["module_version_id"]=assembly.ManifestModule.ModuleVersionId.ToString();
+            if(!ReferenceEquals(assembly,typeof(MigrationEvidence).Assembly))
+                throw new InvalidOperationException("Probe identity helper must execute in the probe assembly");
+            using var identity=MigrationEvidence.AssemblyIdentity();
+            string executedHash=identity["sha256"].AsString();
+            if(executedHash.Length!=64||!executedHash.All(Uri.IsHexDigit)||
+                !Guid.TryParse(identity["module_version_id"].AsString(),out var executedMvid)||
+                executedMvid!=assembly.ManifestModule.ModuleVersionId||
+                identity["hash_status"].AsString()!="On-disk PE module identity matches executed assembly")
+                throw new InvalidOperationException("No SHA-256-identified PE matches the executed probe module");
+            report["assembly_identity"]=identity;
+            report["assembly_sha256"]=executedHash;
+            report["module_version_id"]=executedMvid.ToString();
+            report["assembly_location_was_empty"]=string.IsNullOrEmpty(assembly.Location);
             report["probe_sha256"]=Hash(File.ReadAllBytes(ProjectSettings.GlobalizePath("res://tools/csharp/CaveCanonicalLayoutProbe.cs")));
             report["terrain_settings_sha256"]=Hash(File.ReadAllBytes(ProjectSettings.GlobalizePath("res://config/world/terrain_settings.tres")));
             report["cave_settings_sha256"]=Hash(File.ReadAllBytes(ProjectSettings.GlobalizePath("res://config/caves/cave_settings.tres")));
