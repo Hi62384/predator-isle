@@ -1,0 +1,964 @@
+{
+  "status": "Checkpoint7 failed CI; this is a preserved recovery record, not completed acceptance.",
+  "head_commit": "0521a59c559a393ae09b457aa5e81ffb955eca0f",
+  "branch": "dev/terrain-streaming-repair",
+  "pull_request_url": "https://github.com/Hi62384/predator-isle/pull/8",
+  "main_merged": false,
+  "workflow_runs": [
+    {
+      "id": 46584355286,
+      "name": "Godot C# build validation",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 112,
+      "jobs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46584355286/jobs",
+      "logs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46584355286/logs",
+      "workflow_id": 426321349
+    },
+    {
+      "id": 46584355277,
+      "name": "Terrain frame pacing and streaming regression",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_number": 45,
+      "jobs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46584355277/jobs",
+      "logs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46584355277/logs",
+      "workflow_id": 434031648
+    },
+    {
+      "id": 46584355266,
+      "name": "Godot Vulkan terrain shader validation",
+      "status": "completed",
+      "conclusion": "success",
+      "run_number": 76,
+      "jobs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46584355266/jobs",
+      "logs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46584355266/logs",
+      "workflow_id": 426332781
+    },
+    {
+      "id": 46584355300,
+      "name": "Procedural cave quality and live entrance validation",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_number": 19,
+      "jobs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46584355300/jobs",
+      "logs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46584355300/logs",
+      "workflow_id": 434352882
+    },
+    {
+      "id": 46584355315,
+      "name": "Godot terrain and cave native validation",
+      "status": "completed",
+      "conclusion": "failure",
+      "run_number": 100,
+      "jobs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46584355315/jobs",
+      "logs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46584355315/logs",
+      "workflow_id": 426325375
+    }
+  ],
+  "workflow_jobs": {
+    "frame_pacing": {
+      "run_id": 46584355277,
+      "url": "https://github.com/Hi62384/predator-isle/actions/runs/46584355277",
+      "jobs": [
+        {
+          "id": 142426474239,
+          "name": "throughput",
+          "status": "completed",
+          "conclusion": "success",
+          "passed_steps": [
+            "Set up job",
+            "Run actions/checkout@v4",
+            "Run actions/setup-dotnet@v4",
+            "Install Godot and NuGet configuration",
+            "Compare identical live generation and flight workloads",
+            "Save same-runner throughput diagnostics",
+            "Post Run actions/setup-dotnet@v4",
+            "Post Run actions/checkout@v4",
+            "Complete job"
+          ],
+          "failed_steps": [],
+          "skipped_steps": []
+        },
+        {
+          "id": 142426474590,
+          "name": "verify",
+          "status": "completed",
+          "conclusion": "failure",
+          "passed_steps": [
+            "Set up job",
+            "Run actions/checkout@v4",
+            "Run actions/setup-dotnet@v4",
+            "Install source-independent NuGet configuration",
+            "Install Godot 4.6.1 .NET for Linux",
+            "Restore and compile the runtime",
+            "Import Godot resources",
+            "Verify native worker limits, terrain and collision",
+            "Verify renderer queues and sample parity",
+            "Verify actual terrain path shader pruning on GPU",
+            "Save diagnostics",
+            "Post Run actions/checkout@v4",
+            "Complete job"
+          ],
+          "failed_steps": [
+            "Verify production-scene terrain generation and flight without rasterization"
+          ],
+          "skipped_steps": [
+            "Measure full scene software-rendered frame pacing (diagnostic only)",
+            "Post Run actions/setup-dotnet@v4"
+          ]
+        }
+      ]
+    },
+    "cave_quality": {
+      "run_id": 46584355300,
+      "url": "https://github.com/Hi62384/predator-isle/actions/runs/46584355300",
+      "jobs": [
+        {
+          "id": 142426474198,
+          "name": "survey",
+          "status": "completed",
+          "conclusion": "failure",
+          "passed_steps": [
+            "Set up job",
+            "Run actions/checkout@v4",
+            "Run actions/setup-dotnet@v4",
+            "Install Godot .NET and compile",
+            "Run extended native cave graph and actual scalar-volume survey",
+            "Verify actual entrance and deep collision during terrain LOD movement",
+            "Export and visualize the actual production-world graph",
+            "Run actions/upload-artifact@v4",
+            "Post Run actions/checkout@v4",
+            "Complete job"
+          ],
+          "failed_steps": [
+            "Verify baked startup maps match live deterministic generation"
+          ],
+          "skipped_steps": [
+            "Post Run actions/setup-dotnet@v4"
+          ]
+        }
+      ]
+    },
+    "vulkan": {
+      "run_id": 46584355266,
+      "url": "https://github.com/Hi62384/predator-isle/actions/runs/46584355266",
+      "jobs": [
+        {
+          "id": 142426474482,
+          "name": "mobile (Mesa Vulkan) / terrain",
+          "status": "completed",
+          "conclusion": "success",
+          "passed_steps": [
+            "Set up job",
+            "Run actions/checkout@v4",
+            "Run actions/setup-dotnet@v4",
+            "Use portable NuGet sources",
+            "Install native tools and software Vulkan driver",
+            "Restore and build game and tests",
+            "Godot .NET project import",
+            "Confirm software Vulkan device",
+            "Validate all-biome materials, cave shaders, and GPU collision",
+            "Verify actual production grass distance bands and LOD controls",
+            "Upload semantic and renderer logs",
+            "Post Run actions/setup-dotnet@v4",
+            "Post Run actions/checkout@v4",
+            "Complete job"
+          ],
+          "failed_steps": [],
+          "skipped_steps": []
+        },
+        {
+          "id": 142426474504,
+          "name": "mobile (Mesa Vulkan) / cave-mixed",
+          "status": "completed",
+          "conclusion": "success",
+          "passed_steps": [
+            "Set up job",
+            "Run actions/checkout@v4",
+            "Run actions/setup-dotnet@v4",
+            "Use portable NuGet sources",
+            "Install native tools and software Vulkan driver",
+            "Restore and build game and tests",
+            "Godot .NET project import",
+            "Confirm software Vulkan device",
+            "Validate all-biome materials, cave shaders, and GPU collision",
+            "Upload semantic and renderer logs",
+            "Post Run actions/setup-dotnet@v4",
+            "Post Run actions/checkout@v4",
+            "Complete job"
+          ],
+          "failed_steps": [],
+          "skipped_steps": [
+            "Verify actual production grass distance bands and LOD controls"
+          ]
+        },
+        {
+          "id": 142426474512,
+          "name": "mobile (Mesa Vulkan) / cave-ordinary",
+          "status": "completed",
+          "conclusion": "success",
+          "passed_steps": [
+            "Set up job",
+            "Run actions/checkout@v4",
+            "Run actions/setup-dotnet@v4",
+            "Use portable NuGet sources",
+            "Install native tools and software Vulkan driver",
+            "Restore and build game and tests",
+            "Godot .NET project import",
+            "Confirm software Vulkan device",
+            "Validate all-biome materials, cave shaders, and GPU collision",
+            "Upload semantic and renderer logs",
+            "Post Run actions/setup-dotnet@v4",
+            "Post Run actions/checkout@v4",
+            "Complete job"
+          ],
+          "failed_steps": [],
+          "skipped_steps": [
+            "Verify actual production grass distance bands and LOD controls"
+          ]
+        },
+        {
+          "id": 142426474513,
+          "name": "forward_plus (Mesa Vulkan) / cave-mixed",
+          "status": "completed",
+          "conclusion": "success",
+          "passed_steps": [
+            "Set up job",
+            "Run actions/checkout@v4",
+            "Run actions/setup-dotnet@v4",
+            "Use portable NuGet sources",
+            "Install native tools and software Vulkan driver",
+            "Restore and build game and tests",
+            "Godot .NET project import",
+            "Confirm software Vulkan device",
+            "Validate all-biome materials, cave shaders, and GPU collision",
+            "Upload semantic and renderer logs",
+            "Post Run actions/setup-dotnet@v4",
+            "Post Run actions/checkout@v4",
+            "Complete job"
+          ],
+          "failed_steps": [],
+          "skipped_steps": [
+            "Verify actual production grass distance bands and LOD controls"
+          ]
+        },
+        {
+          "id": 142426474548,
+          "name": "forward_plus (Mesa Vulkan) / cave-ordinary",
+          "status": "completed",
+          "conclusion": "success",
+          "passed_steps": [
+            "Set up job",
+            "Run actions/checkout@v4",
+            "Run actions/setup-dotnet@v4",
+            "Use portable NuGet sources",
+            "Install native tools and software Vulkan driver",
+            "Restore and build game and tests",
+            "Godot .NET project import",
+            "Confirm software Vulkan device",
+            "Validate all-biome materials, cave shaders, and GPU collision",
+            "Upload semantic and renderer logs",
+            "Post Run actions/setup-dotnet@v4",
+            "Post Run actions/checkout@v4",
+            "Complete job"
+          ],
+          "failed_steps": [],
+          "skipped_steps": [
+            "Verify actual production grass distance bands and LOD controls"
+          ]
+        },
+        {
+          "id": 142426474629,
+          "name": "forward_plus (Mesa Vulkan) / terrain",
+          "status": "completed",
+          "conclusion": "success",
+          "passed_steps": [
+            "Set up job",
+            "Run actions/checkout@v4",
+            "Run actions/setup-dotnet@v4",
+            "Use portable NuGet sources",
+            "Install native tools and software Vulkan driver",
+            "Restore and build game and tests",
+            "Godot .NET project import",
+            "Confirm software Vulkan device",
+            "Validate all-biome materials, cave shaders, and GPU collision",
+            "Verify actual production grass distance bands and LOD controls",
+            "Upload semantic and renderer logs",
+            "Post Run actions/setup-dotnet@v4",
+            "Post Run actions/checkout@v4",
+            "Complete job"
+          ],
+          "failed_steps": [],
+          "skipped_steps": []
+        }
+      ]
+    }
+  },
+  "native": {
+    "repository": "Hi62384/predator-isle",
+    "workflow": "terrain-native-validation.yml",
+    "run": {
+      "id": 46584355315,
+      "attempt": 1,
+      "head_sha": "0521a59c559a393ae09b457aa5e81ffb955eca0f",
+      "branch": "dev/terrain-streaming-repair",
+      "url": "https://github.com/Hi62384/predator-isle/actions/runs/46584355315",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-01T05:37:49Z",
+      "updated_at": "2026-12-01T06:01:55Z"
+    },
+    "jobs": [
+      {
+        "id": 142426474488,
+        "name": "Godot 4.6.1 .NET CPU and Compatibility GPU regression",
+        "status": "completed",
+        "conclusion": "success",
+        "url": "https://github.com/Hi62384/predator-isle/actions/runs/46584355315/job/142426474488",
+        "steps": [
+          {
+            "number": 1,
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 2,
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 3,
+            "name": "Run actions/setup-dotnet@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 4,
+            "name": "Install source-independent NuGet configuration",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 5,
+            "name": "Install Godot 4.6.1 .NET for Linux",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 6,
+            "name": "Restore and compile the runtime",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 7,
+            "name": "Import Godot resources",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 8,
+            "name": "Verify short-lived process exit sampling in the check launcher",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 9,
+            "name": "Verify all extension-biome numerical generators before slow world checks",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 10,
+            "name": "Verify authoritative numerical and collision paths",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 11,
+            "name": "Verify all primary cave biome and terrain-specific paths",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 12,
+            "name": "Verify cancelled discovery, canonical layouts, and active-world restart",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 13,
+            "name": "Verify streamed cave collision and authoritative actors",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 14,
+            "name": "Verify GPU visual payloads and collision for each biome in an isolated engine process",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 15,
+            "name": "Measure direct terrain generation and memory allocations",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 16,
+            "name": "Verify remaining runtime and authority without a graphical device",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 17,
+            "name": "Install and verify software graphics drivers for virtual-display checks",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 18,
+            "name": "Verify general scene and gameplay migration on a virtual display",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 19,
+            "name": "Verify Compatibility shaders and GPU/CPU numerical parity under Mesa",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 20,
+            "name": "Verify Compatibility material and cave scene parity under Mesa",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 21,
+            "name": "Verify production grass distance and interrupted shader preparation",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 22,
+            "name": "Upload diagnostic reports even after failure",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 43,
+            "name": "Post Run actions/setup-dotnet@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 44,
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 45,
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      },
+      {
+        "id": 142426474751,
+        "name": "Windows standalone native lifetime and restart",
+        "status": "completed",
+        "conclusion": "failure",
+        "url": "https://github.com/Hi62384/predator-isle/actions/runs/46584355315/job/142426474751",
+        "steps": [
+          {
+            "number": 1,
+            "name": "Set up job",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 2,
+            "name": "Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 3,
+            "name": "Run actions/setup-dotnet@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 4,
+            "name": "Install source-independent NuGet configuration",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 5,
+            "name": "Install Godot 4.6.1 .NET for Windows",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 6,
+            "name": "Restore and compile the runtime and check launcher",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 7,
+            "name": "Import Godot resources with an owned Windows process",
+            "status": "completed",
+            "conclusion": "failure"
+          },
+          {
+            "number": 8,
+            "name": "Verify native lifetime, retained resources, and active-world restart",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "number": 9,
+            "name": "Upload Windows native evidence even after failure",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 17,
+            "name": "Post Run actions/setup-dotnet@v4",
+            "status": "completed",
+            "conclusion": "skipped"
+          },
+          {
+            "number": 18,
+            "name": "Post Run actions/checkout@v4",
+            "status": "completed",
+            "conclusion": "success"
+          },
+          {
+            "number": 19,
+            "name": "Complete job",
+            "status": "completed",
+            "conclusion": "success"
+          }
+        ]
+      }
+    ],
+    "artifacts": [
+      {
+        "id": 15456564507,
+        "name": "terrain-native-evidence",
+        "size_in_bytes": 4607188,
+        "digest": "sha256:8854efbdcf655049aade101d6fb4085ec1ba480c41b8608369ccfc120614a7bc",
+        "head_sha": "0521a59c559a393ae09b457aa5e81ffb955eca0f",
+        "url": "https://github.com/Hi62384/predator-isle/actions/runs/46584355315/artifacts/15456564507"
+      },
+      {
+        "id": 15456123483,
+        "name": "terrain-windows-native-evidence",
+        "size_in_bytes": 15808,
+        "digest": "sha256:b3dfc230c23d6676c1ec66b49cd47f220ae72236bc13dbb9732e4db27a79ca9e",
+        "head_sha": "0521a59c559a393ae09b457aa5e81ffb955eca0f",
+        "url": "https://github.com/Hi62384/predator-isle/actions/runs/46584355315/artifacts/15456123483"
+      }
+    ],
+    "interpretation": {
+      "linux": "All native workflow steps passed, including Compatibility material/cave scene matrix and production grass-distance/rendered-restart checks. No Linux job logs were downloaded.",
+      "windows": "C# runtime and launcher builds passed with 0 warnings and 0 errors. Import failed on unavailable Blender authoring configuration; native lifetime and active-world restart step was skipped, so there is no Windows runtime acceptance result.",
+      "windows_failure_error": "ERROR: Blender path is invalid or not set, check your Editor Settings. Cannot configure blender path in headless mode.",
+      "windows_log": "windows-job-142426474751.log",
+      "windows_log_sha256": "992f1c23e5a95c85f5e83cc86bb4d8054d20a865fbf0b36592a0ead97f344ada",
+      "pending_fix": "The workflow source now temporarily appends the Blender authoring-import setting directly to project.godot, then restores exact original bytes in finally. This run predates that fix.",
+      "pinned_editor_semantics": [
+        "https://github.com/godotengine/godot/blob/4.6.1-stable/main/main.cpp#L2028",
+        "https://github.com/godotengine/godot/blob/4.6.1-stable/core/config/project_settings.cpp#L864",
+        "https://github.com/godotengine/godot/blob/4.6.1-stable/core/config/project_settings.cpp#L974"
+      ],
+      "local_followup": "Parent verified corrected temporary project setting with Linux build18 headless editor import: exit 0, no engine errors, 50.67 seconds, exact original project.godot SHA256 5ccc4529306969ede00bc4015df83b9285890794863f97152496c02c1683b406 restored. This does not validate Windows PowerShell execution."
+    }
+  },
+  "throughput": {
+    "status": "Passed existing historical-baseline CI gate; not a comparison against immediate main, not complete performance acceptance.",
+    "pull_request": 8,
+    "head_commit": "0521a59c559a393ae09b457aa5e81ffb955eca0f",
+    "ci_merge_commit": "113508c",
+    "base": "1ff1a3e442d60d494f7ef89961827d5c12ad5b9a",
+    "workflow_run": 46584355277,
+    "job_id": 142426474239,
+    "source": "https://github.com/Hi62384/predator-isle/actions/runs/46584355277/job/142426474239",
+    "raw_log": "verification/ci/throughput-46584355277/job-142426474239.log",
+    "order": [
+      "baseline-1",
+      "candidate-1",
+      "candidate-2",
+      "baseline-2",
+      "baseline-3",
+      "candidate-3"
+    ],
+    "medians": {
+      "candidate": {
+        "first_visible_ms": 1180,
+        "terrain_complete_ms": 8541,
+        "cave_discovery_ms": 1531,
+        "initial_complete_ms": 8541,
+        "settle_after_flight_ms": 0,
+        "streaming_p95_ms": 7.878,
+        "streaming_p99_ms": 14.35,
+        "headless_process_p95_ms": 16.6666666666667
+      },
+      "baseline": {
+        "first_visible_ms": 975,
+        "terrain_complete_ms": 9278,
+        "cave_discovery_ms": 9546,
+        "initial_complete_ms": 9546,
+        "settle_after_flight_ms": 34,
+        "streaming_p95_ms": 14.073,
+        "streaming_p99_ms": 20.781,
+        "headless_process_p95_ms": 16.6666666666667
+      }
+    },
+    "runs": {
+      "candidate": [
+        {
+          "label": "candidate-1",
+          "first_visible_ms": 1196,
+          "nearby_terrain_ms": 1246,
+          "terrain_complete_ms": 8205,
+          "cave_discovery_ms": 1531,
+          "initial_complete_ms": 8205,
+          "settle_after_flight_ms": 5439,
+          "streaming_p50_ms": 2.803,
+          "streaming_p95_ms": 9.374,
+          "streaming_p99_ms": 22.534,
+          "streaming_worst_ms": 86.126,
+          "sampled_peak_working_set_bytes": 1048211456,
+          "managed_process_allocated_bytes": 2598128368,
+          "managed_worker_allocated_bytes": 883594440,
+          "process_cpu_ms": 48150,
+          "canonical_evaluations": 788217,
+          "initial_requested_tiles": 312,
+          "initial_active_tiles": 312,
+          "requested_tiles": 299,
+          "render_width_metres": 60000,
+          "holes": 0,
+          "coverage_samples": 9189,
+          "distance_metres": 420,
+          "peak_workers": 4,
+          "peak_jobs": 4,
+          "run_identity": {
+            "label": "candidate-1",
+            "started_utc": "2026-12-01T05:40:02.734984+00:00",
+            "assembly_sha256": "439abe019e5ebd478c72adca679fb118baa8681309ffa164e63aad0e430ada84",
+            "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+            "scope": "Files hashed before engine launch and verified unchanged after exit; the benchmark does not emit a loaded module identifier.",
+            "completed_utc": "2026-12-01T05:40:28.905660+00:00"
+          },
+          "engine_exit_code": 0,
+          "engine_log_sha256": "4f18119bcc1ce62d1c8f262a6fba4bd5a2ab2a2ea541ee46853cdd30f86ca083"
+        },
+        {
+          "label": "candidate-2",
+          "first_visible_ms": 1172,
+          "nearby_terrain_ms": 1233,
+          "terrain_complete_ms": 8541,
+          "cave_discovery_ms": 1516,
+          "initial_complete_ms": 8541,
+          "settle_after_flight_ms": 0,
+          "streaming_p50_ms": 0.426,
+          "streaming_p95_ms": 7.489,
+          "streaming_p99_ms": 12.841,
+          "streaming_worst_ms": 37.76,
+          "sampled_peak_working_set_bytes": 986447872,
+          "managed_process_allocated_bytes": 2181655072,
+          "managed_worker_allocated_bytes": 889141896,
+          "process_cpu_ms": 41450,
+          "canonical_evaluations": 788508,
+          "initial_requested_tiles": 312,
+          "initial_active_tiles": 312,
+          "requested_tiles": 299,
+          "render_width_metres": 60000,
+          "holes": 0,
+          "coverage_samples": 6453,
+          "distance_metres": 420,
+          "peak_workers": 4,
+          "peak_jobs": 5,
+          "run_identity": {
+            "label": "candidate-2",
+            "started_utc": "2026-12-01T05:40:28.931194+00:00",
+            "assembly_sha256": "439abe019e5ebd478c72adca679fb118baa8681309ffa164e63aad0e430ada84",
+            "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+            "scope": "Files hashed before engine launch and verified unchanged after exit; the benchmark does not emit a loaded module identifier.",
+            "completed_utc": "2026-12-01T05:40:49.989458+00:00"
+          },
+          "engine_exit_code": 0,
+          "engine_log_sha256": "34fb3aa8adbe4cb04089a300882ecef2aab1f728c287879599390080960a03ea"
+        },
+        {
+          "label": "candidate-3",
+          "first_visible_ms": 1180,
+          "nearby_terrain_ms": 1230,
+          "terrain_complete_ms": 10005,
+          "cave_discovery_ms": 1533,
+          "initial_complete_ms": 10005,
+          "settle_after_flight_ms": 0,
+          "streaming_p50_ms": 0.489,
+          "streaming_p95_ms": 7.878,
+          "streaming_p99_ms": 14.35,
+          "streaming_worst_ms": 32.707,
+          "sampled_peak_working_set_bytes": 991510528,
+          "managed_process_allocated_bytes": 2200533512,
+          "managed_worker_allocated_bytes": 885512336,
+          "process_cpu_ms": 47640,
+          "canonical_evaluations": 786647,
+          "initial_requested_tiles": 312,
+          "initial_active_tiles": 312,
+          "requested_tiles": 299,
+          "render_width_metres": 60000,
+          "holes": 0,
+          "coverage_samples": 6462,
+          "distance_metres": 420,
+          "peak_workers": 4,
+          "peak_jobs": 5,
+          "run_identity": {
+            "label": "candidate-3",
+            "started_utc": "2026-12-01T05:41:34.126964+00:00",
+            "assembly_sha256": "439abe019e5ebd478c72adca679fb118baa8681309ffa164e63aad0e430ada84",
+            "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+            "scope": "Files hashed before engine launch and verified unchanged after exit; the benchmark does not emit a loaded module identifier.",
+            "completed_utc": "2026-12-01T05:41:56.588749+00:00"
+          },
+          "engine_exit_code": 0,
+          "engine_log_sha256": "2ed14424f52776e93229ad5af6514074c3276f992d6c7d1d5adce001cdc938e3"
+        }
+      ],
+      "baseline": [
+        {
+          "label": "baseline-1",
+          "first_visible_ms": 978,
+          "nearby_terrain_ms": 1093,
+          "terrain_complete_ms": 8462,
+          "cave_discovery_ms": 8719,
+          "initial_complete_ms": 8719,
+          "settle_after_flight_ms": 33,
+          "streaming_p50_ms": 1.791,
+          "streaming_p95_ms": 14.081,
+          "streaming_p99_ms": 20.973,
+          "streaming_worst_ms": 67.538,
+          "sampled_peak_working_set_bytes": 773365760,
+          "managed_process_allocated_bytes": 1917611712,
+          "managed_worker_allocated_bytes": 1024519928,
+          "process_cpu_ms": 29460,
+          "canonical_evaluations": 464231,
+          "initial_requested_tiles": 63,
+          "initial_active_tiles": 63,
+          "requested_tiles": 63,
+          "render_width_metres": 69984,
+          "holes": 0,
+          "coverage_samples": 6444,
+          "distance_metres": 420,
+          "peak_workers": 4,
+          "peak_jobs": 4,
+          "run_identity": {
+            "label": "baseline-1",
+            "started_utc": "2026-12-01T05:39:41.571676+00:00",
+            "assembly_sha256": "3bebd66bc01e1d6ed41ea3404a0515fd924f639f73d54f62c32d039c426878fc",
+            "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+            "scope": "Files hashed before engine launch and verified unchanged after exit; the benchmark does not emit a loaded module identifier.",
+            "completed_utc": "2026-12-01T05:40:02.712487+00:00"
+          },
+          "engine_exit_code": 0,
+          "engine_log_sha256": "ae73bb7d81917e3b10c12cb13f19668e9695a193f9c189027dff1cf9be5506e3"
+        },
+        {
+          "label": "baseline-2",
+          "first_visible_ms": 975,
+          "nearby_terrain_ms": 1091,
+          "terrain_complete_ms": 9278,
+          "cave_discovery_ms": 9546,
+          "initial_complete_ms": 9546,
+          "settle_after_flight_ms": 34,
+          "streaming_p50_ms": 1.583,
+          "streaming_p95_ms": 14.073,
+          "streaming_p99_ms": 20.781,
+          "streaming_worst_ms": 51.169,
+          "sampled_peak_working_set_bytes": 761995264,
+          "managed_process_allocated_bytes": 1918351960,
+          "managed_worker_allocated_bytes": 1019127648,
+          "process_cpu_ms": 32810,
+          "canonical_evaluations": 463897,
+          "initial_requested_tiles": 63,
+          "initial_active_tiles": 63,
+          "requested_tiles": 63,
+          "render_width_metres": 69984,
+          "holes": 0,
+          "coverage_samples": 6489,
+          "distance_metres": 420,
+          "peak_workers": 4,
+          "peak_jobs": 4,
+          "run_identity": {
+            "label": "baseline-2",
+            "started_utc": "2026-12-01T05:40:50.015060+00:00",
+            "assembly_sha256": "3bebd66bc01e1d6ed41ea3404a0515fd924f639f73d54f62c32d039c426878fc",
+            "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+            "scope": "Files hashed before engine launch and verified unchanged after exit; the benchmark does not emit a loaded module identifier.",
+            "completed_utc": "2026-12-01T05:41:12.004653+00:00"
+          },
+          "engine_exit_code": 0,
+          "engine_log_sha256": "236f871d070d8d366556feeed23a5c2caec323fd8748abe7d7714008de82d640"
+        },
+        {
+          "label": "baseline-3",
+          "first_visible_ms": 971,
+          "nearby_terrain_ms": 1120,
+          "terrain_complete_ms": 9350,
+          "cave_discovery_ms": 9624,
+          "initial_complete_ms": 9624,
+          "settle_after_flight_ms": 34,
+          "streaming_p50_ms": 1.658,
+          "streaming_p95_ms": 13.953,
+          "streaming_p99_ms": 18.865,
+          "streaming_worst_ms": 47.829,
+          "sampled_peak_working_set_bytes": 792530944,
+          "managed_process_allocated_bytes": 1924787848,
+          "managed_worker_allocated_bytes": 1008793432,
+          "process_cpu_ms": 32850,
+          "canonical_evaluations": 463371,
+          "initial_requested_tiles": 63,
+          "initial_active_tiles": 63,
+          "requested_tiles": 63,
+          "render_width_metres": 69984,
+          "holes": 0,
+          "coverage_samples": 6489,
+          "distance_metres": 420,
+          "peak_workers": 4,
+          "peak_jobs": 3,
+          "run_identity": {
+            "label": "baseline-3",
+            "started_utc": "2026-12-01T05:41:12.027232+00:00",
+            "assembly_sha256": "3bebd66bc01e1d6ed41ea3404a0515fd924f639f73d54f62c32d039c426878fc",
+            "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+            "scope": "Files hashed before engine launch and verified unchanged after exit; the benchmark does not emit a loaded module identifier.",
+            "completed_utc": "2026-12-01T05:41:34.104725+00:00"
+          },
+          "engine_exit_code": 0,
+          "engine_log_sha256": "3b3a10489df4083320e6410d5fda1289b03dfa2128f8462c4d7ddf408300b96e"
+        }
+      ]
+    },
+    "assertions": [
+      "for key,ratio,margin in [('first_visible_ms',1.15,150),('terrain_complete_ms',1.10,250),('initial_complete_ms',1.10,250),('cave_discovery_ms',1.10,250),('streaming_p95_ms',1.10,1),('streaming_p99_ms',1.10,2)]:",
+      "    if c[key]>o[key]*ratio+margin:"
+    ],
+    "scope": [
+      "Existing threshold ratios and fixed baseline were unchanged.",
+      "Headless capped process deltas are not measured hardware FPS. Streaming stage values measure actual wall time.",
+      "Same production configuration and unchanged fixture, but historical baseline requested63 initial/final tiles with69,984m width; candidate312initial/299final with60,000m width. The architecture and actual extent differ; use local e6/pre-overhaul cohorts for additional context.",
+      "Three runs each are descriptive, not a statistical guarantee.",
+      "Every engine exit was0 and holes0. PE and fixture hashes were recorded before each process and verified unchanged afterward."
+    ],
+    "artifact": {
+      "id": 15456376996,
+      "bytes": 147824,
+      "zip_sha256": "e9b5a9489a87d290da40397b2ccd7bd7d80469c3ad7def6c535d6ce82ea07646"
+    },
+    "raw_job_log_sha256": "20d57cfa1807d646d13c8be205067f0a60b76648629d25dc152f90e4b062b954"
+  },
+  "frame_failure_evidence": "frame-exit-verification.json",
+  "import_setup_followup": {
+    "linux_actual_helper": {
+      "started_utc": "2026-12-01T06:21:31.528254+00:00",
+      "elapsed_s": 6.837913870000193,
+      "exit_code": 0,
+      "original_project_sha256": "5ccc4529306969ede00bc4015df83b9285890794863f97152496c02c1683b406",
+      "restored_project_sha256": "5ccc4529306969ede00bc4015df83b9285890794863f97152496c02c1683b406",
+      "project_exactly_restored": true,
+      "mode_restored": true,
+      "mtime_ns_restored": true,
+      "assembly_before_sha256": "9c1e6675e5a923a5ff05308d304874daf71a7424a9b512be0e3ca473e824e314",
+      "assembly_unchanged": true,
+      "helper_sha256": "0c11f13dd882d76453e2cf797ae08d9ec19ba490498881ebf91199653a8ebe19",
+      "scope": "Actual pinned Linux Godot editor, strict helper. Does not execute Windows PowerShell.",
+      "passed": true
+    },
+    "stub_control_receipt": {
+      "helper_sha256": "0c11f13dd882d76453e2cf797ae08d9ec19ba490498881ebf91199653a8ebe19",
+      "scope": "Shell-control tests with a stub executable only; no Godot process or build. Actual editor validation remains separate.",
+      "cases": [
+        {
+          "case": "success",
+          "exit_code": 0,
+          "exact_bytes_mode_mtime_restored": true,
+          "hash_receipt_matches": true
+        },
+        {
+          "case": "stdout_error",
+          "exit_code": 1,
+          "exact_bytes_mode_mtime_restored": true,
+          "hash_receipt_matches": true
+        },
+        {
+          "case": "log_error",
+          "exit_code": 1,
+          "exact_bytes_mode_mtime_restored": true,
+          "hash_receipt_matches": true
+        },
+        {
+          "case": "parse_error",
+          "exit_code": 1,
+          "exact_bytes_mode_mtime_restored": true,
+          "hash_receipt_matches": true
+        },
+        {
+          "case": "native_exit",
+          "exit_code": 23,
+          "exact_bytes_mode_mtime_restored": true,
+          "hash_receipt_matches": true
+        },
+        {
+          "case": "missing_log",
+          "exit_code": 1,
+          "exact_bytes_mode_mtime_restored": true,
+          "hash_receipt_matches": true
+        },
+        {
+          "case": "certificate",
+          "exit_code": 0,
+          "exact_bytes_mode_mtime_restored": true,
+          "hash_receipt_matches": true
+        },
+        {
+          "case": "certificate_extra",
+          "exit_code": 1,
+          "exact_bytes_mode_mtime_restored": true,
+          "hash_receipt_matches": true
+        },
+        {
+          "case": "term",
+          "exit_code": 143,
+          "exact_bytes_mode_mtime_restored": true,
+          "hash_receipt_matches": true
+        },
+        {
+          "case": "existing_override",
+          "exit_code": 1,
+          "project_unchanged": true
+        }
+      ]
+    },
+    "windows_runtime_status": "Not executed in checkpoint7: import failed, native checks skipped. Windows PowerShell correction awaits a new CI run.",
+    "linux_import_caveat": "Checkpoint7 Linux workflow import commands accepted exit0 despite a logged missing-Blender authoring-import error. The runtime check results are preserved; the new helper treats actual import errors as failures and scopes the optional-authoring setting to import only."
+  },
+  "remaining_at_checkpoint7": [
+    "Strict baked entrance verification failed; later build20 diagnostics found all21 current saved entrances differ only in material curvature units. No assets were changed by those diagnostics.",
+    "Flight runtime coverage passed but its process logged native resource leaks; turn-settle emitted its semantic report then exited139. Later clean verbose controls do not identify a fix.",
+    "Historical CI throughput gate passed; local comparisons against immediate main still showed tail-time and memory regressions.",
+    "Original Windows embedded F5 crash and earlier build13 Dictionary finalizer failure remain causally unresolved."
+  ]
+}

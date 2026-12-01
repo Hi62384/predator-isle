@@ -118,6 +118,79 @@ internal static class TerrainSchedulingRepairChecks
         require(TerrainWorkerAllocation.CaveReservation(1,true,false,true,false,true)==1&&
             TerrainWorkerAllocation.CaveReservation(1,true,false,true,false,false)==0,
             "Single-worker streaming lost fair admission after urgent ground completed.");
+        CheckPublicationNativeAllocation(require);
+    }
+
+    internal static void CheckPublicationNativeAllocation(Action<bool,string> require)
+    {
+        for(int capacity=0;capacity<=8;capacity++)for(int activeCaves=0;activeCaves<=capacity+1;activeCaves++)
+        foreach(bool numerical in new[]{false,true})foreach(bool urgent in new[]{false,true})
+        foreach(bool dependency in new[]{false,true})foreach(bool preferCave in new[]{false,true})
+        {
+            int reserved=TerrainWorkerAllocation.PublicationNativeReservation(capacity,activeCaves,
+                numerical,urgent,dependency,preferCave);
+            require(reserved is 0 or 1,"A publication dependency reserved more than one worker.");
+            require(reserved==0||dependency&&!urgent&&capacity>activeCaves,
+                "A missing dependency, urgent ground or occupied capacity admitted borrowed native work.");
+            require(reserved==0||capacity==1||!numerical||capacity-activeCaves-reserved>=1,
+                "A publication dependency consumed the last runnable numerical terrain lane.");
+            require(reserved==0||capacity!=1||!numerical||preferCave,
+                "One-worker native preparation bypassed its existing fair cave turn.");
+            for(int activeTerrain=0;activeTerrain<=capacity;activeTerrain++)
+            {
+                int free=capacity-activeCaves-activeTerrain;
+                int started=reserved>0&&free>0?1:0;
+                require(started==0||activeCaves+activeTerrain+started<=capacity,
+                    "Native admission exceeded the shared cap when actual terrain jobs were counted.");
+            }
+        }
+
+        // A preview occupies the ordinary cave lane while distant terrain has
+        // an endless backlog. Protecting a slot before refill must admit the
+        // parent dependency as soon as one existing numerical job finishes.
+        const int limit=4;
+        int numericalJobs=3,nativeJobs=0,admittedAt=-1;
+        for(int frame=0;frame<8;frame++)
+        {
+            int caveJobs=1+nativeJobs;
+            int normal=TerrainWorkerAllocation.CaveReservation(limit,true,false,true,false,true);
+            int borrowed=TerrainWorkerAllocation.PublicationNativeReservation(limit,caveJobs,true,false,nativeJobs==0,true);
+            int terrainSlots=Math.Max(0,limit-Math.Max(caveJobs+borrowed,normal));
+            require(normal==1&&terrainSlots>=1,"Dependency admission changed the generic cave budget or parked all terrain.");
+            numericalJobs=Math.Max(0,numericalJobs-1);
+            while(numericalJobs<terrainSlots)numericalJobs++; // sustained distant refill
+            if(nativeJobs==0&&borrowed>0&&limit-numericalJobs-caveJobs>0)
+            {nativeJobs=1;admittedAt=frame;}
+            require(numericalJobs+1+nativeJobs<=limit,
+                "A held preview plus native dependency exceeded the existing shared capacity.");
+        }
+        require(admittedAt==0&&nativeJobs==1&&numericalJobs==2,
+            "Sustained nonurgent terrain refills starved an already generated parent's native publication dependency.");
+
+        // Aggregate all authority streams before reserving. Per-stream spare
+        // capacity is not a fresh global worker budget.
+        foreach(var actors in new[]{new[]{1,1},new[]{1,1,1},new[]{0,2,0},new[]{2,2}})
+        {
+            int total=actors.Sum();
+            int reserved=TerrainWorkerAllocation.PublicationNativeReservation(4,total,true,false,true,true);
+            require(reserved==(total<=2?1:0),
+                "Multi-authority admission ignored another stream's active preview/native jobs.");
+        }
+        require(TerrainWorkerAllocation.PublicationNativeReservation(2,1,false,false,true,false)==1&&
+            TerrainWorkerAllocation.PublicationNativeReservation(2,1,true,false,true,false)==0,
+            "Publication-only demand withheld an idle slot or genuine numerical demand lost its final lane.");
+
+        var layout=new TerrainRingLayout(32,3,4000);
+        var full=layout.Select(Vector2.Zero);
+        var distant=full with{Patches=full.Patches.Where(p=>p.Key.Z==3&&p.OriginX>=4000&&p.OriginZ>=4000).Take(3).ToArray()};
+        require(distant.Patches.Length==3,"The numerical-demand fixture lost its distant owners.");
+        using var stream=new TerrainRingStream(new TerrainRingTopology());
+        stream.Request(distant,32,1);
+        require(stream.NeedsWorker&&!stream.NeedsUrgentWorker&&stream.HasNumericalWork,
+            "The distant-backlog fixture did not retain nonurgent numerical demand.");
+        while(stream.NextBuild(out _)){}
+        require(stream.NeedsWorker&&!stream.NeedsUrgentWorker&&!stream.HasNumericalWork,
+            "Publication acknowledgment was conflated with runnable numerical terrain demand.");
     }
 
     private static void CheckDependencies(Action<bool,string> require)

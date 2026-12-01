@@ -7,6 +7,8 @@ namespace PredatorIsle.Caves;
 public partial class CaveSurfaceShader : RefCounted
 {
     public ShaderInclude Extensions { get; set; } = GD.Load<ShaderInclude>("res://shaders/biome_extensions.gdshaderinc");
+    // Only called after the owning stream has stopped using this adapter.
+    internal void ReleaseCachedReferences() => Extensions=null!;
     private static readonly (string Name, int Width)[] Layout = {
         ("geology_control",3),("jungle_control",3),("forest_control",3),("forest_ecology",3),("forest_geology",2),("savanna_control",3),("savanna_geology",3),("savanna_water",3),("savanna_surface",3),("swamp_control",3),("swamp_hydro",3),("swamp_land",3),("swamp_ecology",3),("mountain_control",3),("mountain_geology",3),("mountain_shape",3),("mountain_wet",1),("terrain_surface",2),("coast_control",3),("coast_sediment",1),("beach_control",2),("tropical_control",3),("badlands_control",2),("swamp_water_level",1),("UV.y",1),("COLOR",4) };
     private const string Begin = "\n geology_control=CUSTOM0.xyz;", End = "\n}\n// Shared jittered junctions";

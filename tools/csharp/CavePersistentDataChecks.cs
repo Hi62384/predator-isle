@@ -46,7 +46,8 @@ internal static class CavePersistentDataChecks
             var stored=CaveWorkload.ReadEntranceCells(cached);
             require(stored is not null,"Baked entrance payload is malformed or corrupted: "+path);
             byte[] freshBytes=GD.VarToBytes(cells);
-            require(cached.GetMeta("cells_bytes").AsByteArray().AsSpan().SequenceEqual(GD.VarToBytes(stored!)),
+            var rawStored=CaveWorkload.ReadStoredEntranceCells(cached);
+            require(rawStored is not null&&cached.GetMeta("cells_bytes").AsByteArray().AsSpan().SequenceEqual(GD.VarToBytes(rawStored)),
                 "Entrance binary codec changed its own stored payload: "+path);
             bool freshMatch=freshBytes.AsSpan().SequenceEqual(GD.VarToBytes(stored!));
             require(freshMatch,"Baked entrance mesh, material payload, frontier or collision differs from fresh generation: "+path+
@@ -80,23 +81,30 @@ internal static class CavePersistentDataChecks
         return new D{["baked_entrances"]=baked,["streamed_fallbacks"]=fallback,["collision_triangles"]=triangles,["entrances"]=rows};
     }
 
-    private static string FirstDifference(Variant first,Variant second,string path)
+    internal static string FirstDifference(Variant first,Variant second,string path)
     {
+        var x=GD.VarToBytes(first);var y=GD.VarToBytes(second);
+        if(x.AsSpan().SequenceEqual(y))return "";
         if(first.VariantType!=second.VariantType)return path+" type "+first.VariantType+" / "+second.VariantType;
         if(first.VariantType==Variant.Type.Dictionary)
         {
             var a=first.AsGodotDictionary();var b=second.AsGodotDictionary();
             if(a.Count!=b.Count)return path+" count "+a.Count+" / "+b.Count;
-            if(!a.Keys.SequenceEqual(b.Keys))return path+" keys "+string.Join(",",a.Keys.Select(k=>k.ToString()))+
-                " / "+string.Join(",",b.Keys.Select(k=>k.ToString()));
-            foreach(var key in a.Keys)
+            var ak=a.Keys.ToArray();var bk=b.Keys.ToArray();
+            for(int i=0;i<ak.Length;i++)
             {
-                string difference=FirstDifference(a[key],b[key],path+"."+key);
+                // Variant wrapper equality is not serialized value equality.
+                // Preserve the original byte gate and diagnose key type, value
+                // and insertion order before descending into matching values.
+                if(ak[i].VariantType!=bk[i].VariantType||
+                    !GD.VarToBytes(ak[i]).AsSpan().SequenceEqual(GD.VarToBytes(bk[i])))
+                    return path+" key["+i+"] "+ak[i]+" ("+ak[i].VariantType+") / "+
+                        bk[i]+" ("+bk[i].VariantType+")";
+                string difference=FirstDifference(a[ak[i]],b[bk[i]],path+"."+ak[i]);
                 if(difference.Length>0)return difference;
             }
-            return "";
         }
-        if(first.VariantType==Variant.Type.Array)
+        else if(first.VariantType==Variant.Type.Array)
         {
             var a=first.AsGodotArray();var b=second.AsGodotArray();
             if(a.Count!=b.Count)return path+" length "+a.Count+" / "+b.Count;
@@ -105,12 +113,10 @@ internal static class CavePersistentDataChecks
                 string difference=FirstDifference(a[i],b[i],path+"["+i+"]");
                 if(difference.Length>0)return difference;
             }
-            return "";
         }
-        var x=GD.VarToBytes(first);var y=GD.VarToBytes(second);
-        if(x.AsSpan().SequenceEqual(y))return "";
         int index=0;while(index<Math.Min(x.Length,y.Length)&&x[index]==y[index])index++;
-        return path+" "+first.VariantType+" byte "+index+" lengths "+x.Length+" / "+y.Length;
+        string values=index<Math.Min(x.Length,y.Length)?" values "+x[index]+" / "+y[index]:"";
+        return path+" "+first.VariantType+" byte "+index+" lengths "+x.Length+" / "+y.Length+values;
     }
 
     internal static void VerifyInvalidation(Resource terrain,Resource caves,long seed,double water,Action<bool,string> require)

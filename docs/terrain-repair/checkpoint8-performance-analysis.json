@@ -1,0 +1,501 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-12-01T07:11:51.562094+00:00",
+  "scope": "Read-only attribution of the checkpoint8 six-run cohort, with the separately identified build21 diagnostic as causal context. No production change, new build, installation, engine or profiling run was performed.",
+  "conclusion": "Movement worst slices, process allocation and sampled working set remain higher in the cohort. Repeated parent-readiness cost and the multi-second native dependency queue stall remain resolved. Existing recorded terrain scopes explain only part of the additional publication work; they do not identify the allocator responsible for the remaining process-wide increase.",
+  "source_reports_sha256": {
+    "performance-checkpoint8-verification.json": "6ac7a88143b8ae152b3a741e11935daa195743813e11b0690f3b77d3378e1c47",
+    "publication-dependency-verification.json": "72b3f30c8df341428963f77fece7afeabfb30f070053cb23e58adc1d68377f43"
+  },
+  "cohort_identity": {
+    "main_commit": "e6cee6926a680ca4d77893204673d366150698a2",
+    "main_assembly_sha256": "6af2e0bf88b0a436f1f352496ca50524adf8bab0e5c0f0f7badb0301ae3c6d46",
+    "candidate_build": "build22",
+    "candidate_assembly_sha256": "4a9032d0874117d43c8f5ea71a345a8426592b3d80c8ecb685b803186f623bfd",
+    "validated_clean_runs": 6,
+    "holes": 0,
+    "inputs_unchanged": true,
+    "raw_artifact_root": "../verification/controlled",
+    "raw_artifact_hashes": {
+      "main-checkpoint8-1": {
+        "json": "e9766c68f7860aba5e0bbc5c882bc8af432c84befcefc3bf70c48e825ff52410",
+        "log": "6899413ddda1ebce744b1543d4d2856199c3f48d78b943d576c8cfdb7f19bd0b",
+        "identity.json": "14202ee1fb1ffcc62fea30d4abc8a3ece5e6ef4beb6c9291c09dd83347b673ac"
+      },
+      "candidate-checkpoint8-1": {
+        "json": "bd7a2f7d1bebfece9386a7d2e1cdfcd0c0fb1e94193cda8922cb90ae0bb05fbb",
+        "log": "57ad7d72a161f4381ed06d4c4eca28e4d327e4c0467b33ecba4ed8d051f530e0",
+        "identity.json": "2fa9c681482336555a217052cd2d47b81c5ff23acabd874f3691b37d2e8aa53f"
+      },
+      "candidate-checkpoint8-2": {
+        "json": "09d6f4f1fbc69394dc8721ad4fa5ced1477e6eedbb5cf4ce37b915db5c3c75a6",
+        "log": "56c197ce610e11ffa8c9f3b8d82fbb980cc95d0ef08f1b102b3f233d740d421c",
+        "identity.json": "7873704167ece971f3aa73c54054924b3882a8497fa1b8441471c851c559777f"
+      },
+      "main-checkpoint8-2": {
+        "json": "48d88c8a1186739638a958512ae1c1755ecf2848a09bb3726cd4632b4d70e655",
+        "log": "475e7a9d763764f6e23b5d5e65d641a5692a9be1fd554e40edd0efdbe5517f73",
+        "identity.json": "cb0ff4af12a908b755b519f731335ffa16f3a6426f92b53ff30cd20e4d7b1238"
+      },
+      "main-checkpoint8-3": {
+        "json": "5c94cce5284295faad803975516b97c9d1e6ee016dc20bb6a647878f999a9963",
+        "log": "0be43021753c5b70db5a7690191554d579100351a138d9c82b71788e1f72f827",
+        "identity.json": "be8c344c56ecdb283b7cae3889fe3fd118e30f9ed6e2e415590501caaf8d49e5"
+      },
+      "candidate-checkpoint8-3": {
+        "json": "2baaaf66d45a5acac4209fb78a1425f5475412d399fa6e860a61d2d2aa5e5173",
+        "log": "98ddec7ff97a580b4078b39788d8f2e53661e05c078b93eb75f9b10923a0532b",
+        "identity.json": "ae78df3fa06ef5e0262d3dec22e5360494a25c965f30d918f4bf2b6799c2e81d"
+      }
+    }
+  },
+  "cohort_metric_medians": {
+    "streaming_p95_ms": {
+      "main_median": 10.088,
+      "candidate_median": 9.483,
+      "difference": -0.6049999999999986
+    },
+    "streaming_p99_ms": {
+      "main_median": 15.932,
+      "candidate_median": 16.748,
+      "difference": 0.8160000000000007
+    },
+    "streaming_worst_ms": {
+      "main_median": 24.478,
+      "candidate_median": 43.087,
+      "difference": 18.609
+    },
+    "managed_process_allocated_bytes": {
+      "main_median": 1818303432,
+      "candidate_median": 1974316448,
+      "difference": 156013016
+    },
+    "managed_worker_allocated_bytes": {
+      "main_median": 872820792,
+      "candidate_median": 875313768,
+      "difference": 2492976
+    },
+    "sampled_peak_working_set_bytes": {
+      "main_median": 794996736,
+      "candidate_median": 947175424,
+      "difference": 152178688
+    },
+    "canonical_evaluations": {
+      "main_median": 787436,
+      "candidate_median": 789052,
+      "difference": 1616
+    },
+    "fresh_surface_builds": {
+      "main_median": 387,
+      "candidate_median": 387,
+      "difference": 0
+    },
+    "completed_jobs": {
+      "main_median": 439,
+      "candidate_median": 441,
+      "difference": 2
+    },
+    "cache_bytes": {
+      "main_median": 128309724,
+      "candidate_median": 128422474,
+      "difference": 112750
+    }
+  },
+  "movement_worst_ms_by_run": {
+    "main": [
+      24.478,
+      30.966,
+      18.466
+    ],
+    "candidate": [
+      43.087,
+      56.372,
+      32.225
+    ]
+  },
+  "measured_main_thread_scopes": {
+    "units": "Bytes and milliseconds; scopes accumulate startup and movement together.",
+    "nonoverlapping_phases": [
+      "upload_surface",
+      "upload_nodes_and_collision",
+      "commit_parent_readiness",
+      "commit_render_map",
+      "commit_retire_nodes",
+      "commit_collision_registry",
+      "commit_activation",
+      "commit_cave_bindings",
+      "preview_fine_interest",
+      "preview_middle",
+      "preview_fine_mesh_collision",
+      "preview_seams"
+    ],
+    "phase_medians": {
+      "upload_surface": {
+        "main": {
+          "calls": 812,
+          "total_ms": 258.577,
+          "main_allocated_bytes": 13151232
+        },
+        "candidate": {
+          "calls": 1069,
+          "total_ms": 289.034,
+          "main_allocated_bytes": 17381152
+        }
+      },
+      "upload_nodes_and_collision": {
+        "main": {
+          "calls": 812,
+          "total_ms": 191.219,
+          "main_allocated_bytes": 7654520
+        },
+        "candidate": {
+          "calls": 1069,
+          "total_ms": 306.895,
+          "main_allocated_bytes": 7940960
+        }
+      },
+      "commit_parent_readiness": {
+        "main": {
+          "calls": 334,
+          "total_ms": 491.06,
+          "main_allocated_bytes": 35835184
+        },
+        "candidate": {
+          "calls": 134,
+          "total_ms": 120.053,
+          "main_allocated_bytes": 7890104
+        }
+      },
+      "commit_render_map": {
+        "main": {
+          "calls": 79,
+          "total_ms": 4.28,
+          "main_allocated_bytes": 764872
+        },
+        "candidate": {
+          "calls": 132,
+          "total_ms": 7.886,
+          "main_allocated_bytes": 1058616
+        }
+      },
+      "commit_retire_nodes": {
+        "main": {
+          "calls": 79,
+          "total_ms": 42.366,
+          "main_allocated_bytes": 2207344
+        },
+        "candidate": {
+          "calls": 132,
+          "total_ms": 56.445,
+          "main_allocated_bytes": 1864048
+        }
+      },
+      "commit_collision_registry": {
+        "main": {
+          "calls": 79,
+          "total_ms": 11.113,
+          "main_allocated_bytes": 504640
+        },
+        "candidate": {
+          "calls": 132,
+          "total_ms": 19.142,
+          "main_allocated_bytes": 927104
+        }
+      },
+      "commit_activation": {
+        "main": {
+          "calls": 79,
+          "total_ms": 5.796,
+          "main_allocated_bytes": 256800
+        },
+        "candidate": {
+          "calls": 132,
+          "total_ms": 9.56799999999999,
+          "main_allocated_bytes": 348208
+        }
+      },
+      "commit_cave_bindings": {
+        "main": {
+          "calls": 79,
+          "total_ms": 235.065,
+          "main_allocated_bytes": 33178856
+        },
+        "candidate": {
+          "calls": 132,
+          "total_ms": 115.201,
+          "main_allocated_bytes": 15685472
+        }
+      },
+      "preview_fine_interest": {
+        "main": {
+          "calls": 274,
+          "total_ms": 62.876,
+          "main_allocated_bytes": 2130144
+        },
+        "candidate": {
+          "calls": 291,
+          "total_ms": 79.774,
+          "main_allocated_bytes": 2339608
+        }
+      },
+      "preview_middle": {
+        "main": {
+          "calls": 274,
+          "total_ms": 236.631,
+          "main_allocated_bytes": 15689768
+        },
+        "candidate": {
+          "calls": 291,
+          "total_ms": 287.264,
+          "main_allocated_bytes": 13420720
+        }
+      },
+      "preview_fine_mesh_collision": {
+        "main": {
+          "calls": 274,
+          "total_ms": 24.812,
+          "main_allocated_bytes": 1807696
+        },
+        "candidate": {
+          "calls": 291,
+          "total_ms": 22.207,
+          "main_allocated_bytes": 1927488
+        }
+      },
+      "preview_seams": {
+        "main": {
+          "calls": 274,
+          "total_ms": 180.517,
+          "main_allocated_bytes": 5413896
+        },
+        "candidate": {
+          "calls": 291,
+          "total_ms": 157.644,
+          "main_allocated_bytes": 10310688
+        }
+      }
+    },
+    "aggregate_medians": {
+      "main": {
+        "recorded_scope_allocation_median_bytes": 118796120,
+        "recorded_scope_wall_median_ms": 1761.461,
+        "allocation_residual_median_bytes": 829918040,
+        "allocation_residual_by_run_bytes": [
+          779685848,
+          829918040,
+          832209872
+        ]
+      },
+      "candidate": {
+        "recorded_scope_allocation_median_bytes": 81634416,
+        "recorded_scope_wall_median_ms": 1556.007,
+        "allocation_residual_median_bytes": 1018322424,
+        "allocation_residual_by_run_bytes": [
+          1018322424,
+          1015564664,
+          1020875400
+        ]
+      }
+    },
+    "residual_interpretation": "Process allocation minus recorded terrain numerical/native worker allocation and the nonoverlapping measured terrain main-thread scopes. This arithmetic residual is not a measurement of main-thread allocation or live heap size; it includes uninstrumented cave workers, stitching/publication tasks, initialization, fixture/diagnostic work and other runtime allocations, including work not complete at fixture end."
+  },
+  "additional_publication_work": {
+    "mesh_uploads": {
+      "main": [
+        748,
+        819,
+        812
+      ],
+      "candidate": [
+        1063,
+        1069,
+        1099
+      ]
+    },
+    "commits": {
+      "main": [
+        73,
+        79,
+        80
+      ],
+      "candidate": [
+        132,
+        132,
+        147
+      ]
+    },
+    "retired_visual_nodes": {
+      "main": [
+        449,
+        520,
+        513
+      ],
+      "candidate": [
+        764,
+        770,
+        800
+      ]
+    },
+    "interpretation": "More intermediate publications and uploads are observed while fresh numerical builds remain 387 and completed terrain jobs rise only 439 to 441. UploadRings reuses nodes with matching geometry fingerprints; the counters do not establish unnecessary duplicate generation or a safe opportunity to delay local publication."
+  },
+  "cohort_gc_examples": [
+    {
+      "run": "candidate-checkpoint8-1",
+      "phase": "upload_nodes_and_collision",
+      "worst_ms": 47.94,
+      "worst_observed_gc_pause_counter_delta_ms": 47.267,
+      "worst_end_usec": 3534805
+    },
+    {
+      "run": "candidate-checkpoint8-3",
+      "phase": "commit_parent_readiness",
+      "worst_ms": 22.312,
+      "worst_observed_gc_pause_counter_delta_ms": 20.998,
+      "worst_end_usec": 8261795
+    },
+    {
+      "run": "candidate-checkpoint8-3",
+      "phase": "upload_surface",
+      "worst_ms": 21.712,
+      "worst_observed_gc_pause_counter_delta_ms": 21.41,
+      "worst_end_usec": 9865229
+    }
+  ],
+  "cohort_timing_limit": "All six runs have zero thread_cpu_samples. Stage maxima are independent, cumulative across startup and movement, and cannot be assigned to the same frame or to each run's movement worst slice. Observed process GC-pause counter changes do not identify the triggering allocation; synchronous GC CPU can be included in thread CPU time.",
+  "diagnostic_context": {
+    "label": "candidate-build21-diagnostic-profile",
+    "assembly_sha256": "a6340bf25ddefcee66f09da503d5d0a802f0244559d916aefed4ea908d1716a8",
+    "artifacts_sha256": {
+      "json": "d4380b7224d9d818c94dd3d93987bbe83383901e9df4e8885be986f9769f642e",
+      "log": "db2d92322b253c7243b047bc38cab39a9820bfd43a07b06d9ece87d0510b4b76",
+      "identity.json": "0463f10346e3da8734376c325c3a4886b8f179f26308077131c34ecfc4d4d774",
+      "receipt.json": "b0c1d3fb61bf7cbe477713dc8927911bc61aec8daf8bfe532d0a982f199afb06"
+    },
+    "source_boundary": "Build21 is a distinct diagnostic PE. The checkpoint8 build22 delta concerns terminal reference/test/helper cleanup after the benchmark interval; this trace is relevant context, not a pooled cohort run or a claim of identical frames.",
+    "movement_streaming_worst_ms": 39.653,
+    "stage_measurements": {
+      "frame_total": {
+        "worst_ms": 216.021,
+        "worst_thread_cpu_ms": 191.9695,
+        "worst_observed_gc_pause_counter_delta_ms": 34.932,
+        "worst_end_usec": 2334856,
+        "total_ms": 3664.413,
+        "sampled_thread_cpu_ms": 3128.9951,
+        "main_allocated_bytes": 205220072
+      },
+      "frame_jobs": {
+        "worst_ms": 98.465,
+        "worst_thread_cpu_ms": 75.1013,
+        "worst_observed_gc_pause_counter_delta_ms": 22.91,
+        "worst_end_usec": 2218346,
+        "total_ms": 1034.49,
+        "sampled_thread_cpu_ms": 924.4025,
+        "main_allocated_bytes": 58043584
+      },
+      "frame_cave": {
+        "worst_ms": 102.062,
+        "worst_thread_cpu_ms": 101.5008,
+        "worst_observed_gc_pause_counter_delta_ms": 12.022,
+        "worst_end_usec": 2321580,
+        "total_ms": 881.874,
+        "sampled_thread_cpu_ms": 766.1833,
+        "main_allocated_bytes": 60832368
+      },
+      "frame_edges": {
+        "worst_ms": 30.455,
+        "worst_thread_cpu_ms": 1.2624,
+        "worst_observed_gc_pause_counter_delta_ms": 27.905,
+        "worst_end_usec": 10113441,
+        "total_ms": 588.977999999989,
+        "sampled_thread_cpu_ms": 461.4134,
+        "main_allocated_bytes": 26469912
+      },
+      "preview_seams": {
+        "worst_ms": 18.767,
+        "worst_thread_cpu_ms": 18.7562,
+        "worst_observed_gc_pause_counter_delta_ms": 5.43,
+        "worst_end_usec": 13403752,
+        "total_ms": 129.446,
+        "sampled_thread_cpu_ms": 120.4061,
+        "main_allocated_bytes": 8154544
+      },
+      "commit_parent_readiness": {
+        "worst_ms": 16.773,
+        "worst_thread_cpu_ms": 16.7715,
+        "worst_observed_gc_pause_counter_delta_ms": 0.0,
+        "worst_end_usec": 20106050,
+        "total_ms": 136.132,
+        "sampled_thread_cpu_ms": 130.4641,
+        "main_allocated_bytes": 8239472
+      }
+    },
+    "ordered_first_entrance_observation": {
+      "published_at_ms": 13381,
+      "subsequent_cave_plan_surface_ms": 18.4,
+      "subsequent_host_cave_ms": 18,
+      "subsequent_host_edges_ms": 21,
+      "interpretation": "Adjacent trace messages show short publication/update work. The independent seam maximum ends at 13.403752 s with substantial thread CPU. Do not identify these independent maxima as an exact43\u201356ms cohort frame."
+    },
+    "native_dependency_observation": {
+      "queued_to_ready_ms": [
+        21.32,
+        26.606
+      ],
+      "actual_native_ms": [
+        4.576657,
+        4.741303
+      ],
+      "preview_still_running": true,
+      "interpretation": "Current parent-native dependencies complete while the long entrance preview remains active; the previous multi-second queue serialization did not recur."
+    },
+    "startup_limit": "The 216.021 ms frame_total maximum and the large jobs/cave maxima occur during startup; they are not movement worst-frame observations."
+  },
+  "memory_and_allocation_limits": [
+    "The terrain worker allocation counter excludes cave workers and publication preparation tasks; near-constant terrain worker allocation does not imply near-constant allocation on every worker.",
+    "Terrain cache_bytes increases by only 112750 bytes at the cohort median; it excludes other managed/native resources and cannot explain or partition the 152178688-byte working-set increase.",
+    "Working set is sampled every 500 ms, not live managed heap size or proof of a resource leak. Three fresh-process runs do not establish bounded long-session residency.",
+    "Candidate runs preserve 438 observed chunk-latency records each; main exposes none. The same fixture samples available diagnostics, so additional diagnostic allocation is possible but unquantified.",
+    "The fixture waits for terrain publication and initial discovery, not every cave job. Process allocations include partly completed cave work, and the same-frame endpoint settlement limitation remains unchanged.",
+    "Per-stage worker times are elapsed aggregate durations and can overlap across workers. Increased terrain surface-sample elapsed time with nearly unchanged evaluation counts does not isolate a changed algorithm or main-thread stall."
+  ],
+  "next_observation": {
+    "recommendation": "After checkpoint publication, one isolated unchanged current-candidate run using existing terrain-thread-cpu and trace flags together with a bounded .NET allocation/GC event capture. Preserve exact PE and keep it separate from the cohort.",
+    "question": "Which stacks and threads account for the extra allocations, and do movement tails coincide with GC suspension, synchronous GC CPU, native waits or ordinary publication work?",
+    "no_new_policy_or_fixture_change": true,
+    "not_yet_run": true
+  },
+  "profiler_availability_read_only": {
+    "searched_roots": [
+      "/workspace/scratch/652c81619d58/runtime",
+      "/workspace/scratch/e35d6092b2a1/runtime",
+      "/home/agent/.nuget/packages"
+    ],
+    "sdk8_diagnostics_client": {
+      "path": "/workspace/scratch/652c81619d58/runtime/dotnet8/sdk/8.0.428/Extensions/Microsoft.Diagnostics.NETCore.Client.dll",
+      "bytes": 359936,
+      "sha256": "4b829dca77f4947dba88c526256c412a80a10b483af04e967402a151fe1c81e4",
+      "observed_symbols": [
+        "DiagnosticsClient",
+        "StartEventPipeSession",
+        "StartEventPipeSessionAsync",
+        "GetPublishedProcesses"
+      ]
+    },
+    "sdk9_diagnostics_client_also_present": true,
+    "not_found_in_checked_roots_or_path": [
+      "dotnet-trace",
+      "dotnet-counters",
+      "dotnet-dump",
+      "dotnet-gcdump",
+      "Microsoft.Diagnostics.Tracing.TraceEvent",
+      "FastSerialization",
+      "PerfView",
+      "perf",
+      "heaptrack",
+      "valgrind",
+      "bpftrace"
+    ],
+    "other": "strace is available but is not a managed allocation/GC stack profiler.",
+    "limit": "Existing .NETCore.Client is a capture API, not an installed collector or TraceEvent decoder. Symbols and files were inspected only; capture/decoding usability was not executed. No installation, build, runtime attach or target process launch was performed."
+  }
+}

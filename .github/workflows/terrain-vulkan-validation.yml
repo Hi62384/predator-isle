@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/terrain-vulkan-validation.yml'
+      - '.github/scripts/import-godot.sh'
       - 'tools/csharp-runner/Program.cs'
       - 'scripts/csharp/terrain/**'
       - 'scripts/csharp/caves/**'
@@ -16,6 +17,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/terrain-vulkan-validation.yml'
+      - '.github/scripts/import-godot.sh'
       - 'tools/csharp-runner/Program.cs'
       - 'scripts/csharp/terrain/**'
       - 'scripts/csharp/caves/**'
@@ -86,7 +88,7 @@ jobs:
           dotnet build PredatorIsle.csproj --no-restore --configuration Debug --nologo -warnaserror
           dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --configuration Debug --nologo -warnaserror
       - name: Godot .NET project import
-        run: '"$GODOT_BIN" --headless --editor --path . --import --quit'
+        run: bash .github/scripts/import-godot.sh "$GODOT_BIN" . data/ci-godot-import.log
       - name: Confirm software Vulkan device
         run: |
           xvfb-run -a vulkaninfo --summary | head -n 100
@@ -147,6 +149,7 @@ jobs:
           path: |
             data/csharp_check_*_latest.json
             data/csharp_runner_latest.json
+            data/ci-godot-import*.log
             .godot/csharp_checks/**/receipt.json
             .godot/csharp_checks/**/*.semantic.json
             .godot/csharp_checks/**/*.log

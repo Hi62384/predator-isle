@@ -10,6 +10,7 @@ on:
       - 'data/caves/**'
       - 'config/caves/**'
       - '.github/workflows/cave-startup-rebuild.yml'
+      - '.github/scripts/import-godot.sh'
   workflow_dispatch:
 # Godot 4.6.1 targets .NET 8. Do not bind its native interop to a newer preview runtime.
 env:
@@ -45,7 +46,7 @@ jobs:
           <configuration><packageSources><clear/><add key="nuget.org" value="https://api.nuget.org/v3/index.json"/></packageSources></configuration>
           XML
           dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
-          "$ENGINE" --headless --editor --path . --import --quit
+          bash .github/scripts/import-godot.sh "$ENGINE" . data/ci-godot-import.log
       - name: Verify baked startup maps match live deterministic generation
         run: |
           "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- verify-startup-caves
@@ -73,6 +74,7 @@ jobs:
           name: procedural-cave-evidence
           path: |
             data/csharp_check_cave-quality_latest.json
+            data/ci-godot-import*.log
             data/csharp_check_live-procedural-cave_latest.json
             ${{ runner.temp }}/cave-survey/
           if-no-files-found: warn

@@ -77,13 +77,14 @@ internal static class CaveStreamingRepairChecks
         }
         FinishPhase("initial-networks");
         StartPhase("underground-membership");VerifyUnderground(require);FinishPhase("underground-membership");
-        StartPhase("independent-publication");VerifyIndependentPublication(owner,require);FinishPhase("independent-publication");
+        StartPhase("independent-publication");var publication=VerifyIndependentPublication(owner,require);FinishPhase("independent-publication");
         StartPhase("overlapping-cache");VerifyOverlappingCachedMouth(require);FinishPhase("overlapping-cache");
         StartPhase("entrance-interest");CaveEntranceInterestChecks.Run(require);FinishPhase("entrance-interest");
         StartPhase("entrance-admission");var admission=CaveEntranceAdmissionChecks.Run(owner,require);FinishPhase("entrance-admission");
         StartPhase("parent-readiness");var parentReadiness=CaveParentReadinessChecks.Run(owner,require);FinishPhase("parent-readiness");
         StartPhase("opening-reservation");var reservation=CaveOpeningReservationChecks.Run(require);FinishPhase("opening-reservation");
         StartPhase("worker-reservation");
+        TerrainSchedulingRepairChecks.CheckPublicationNativeAllocation(require);
         using(var stream=new CaveStreamer{configuration=GD.Load<Resource>("res://config/caves/cave_settings.tres")})
         {
             require(stream.dispatch_allowance(4,0,true,4)==1&&stream.dispatch_allowance(4,1,true,4)==0,
@@ -100,6 +101,7 @@ internal static class CaveStreamingRepairChecks
             ["sliced_region_elapsed_ms"]=slicedMilliseconds,["production_baseline_layouts"]=production,
             ["production_baseline_layouts_executed"]=productionGoldens,
             ["entrance_preview_admission"]=admission,
+            ["independent_publication"]=publication,
             ["parent_readiness"]=parentReadiness,
             ["opening_reservations"]=reservation,
             ["canonical_region_sha256"]=Convert.ToHexString(SHA256.HashData(GD.VarToBytes(actual))),
@@ -251,7 +253,7 @@ internal static class CaveStreamingRepairChecks
         finally {stream._surface_transaction=null;stream.Free();host.Free();}
     }
 
-    private static void VerifyIndependentPublication(Node owner,Action<bool,string> require)
+    private static D VerifyIndependentPublication(Node owner,Action<bool,string> require)
     {
         using var host=new ChunkTerrain{nested_rings=true};
         using var stream=new CaveStreamer{host=host,configuration=GD.Load<Resource>("res://config/caves/cave_settings.tres")};
@@ -277,6 +279,24 @@ internal static class CaveStreamingRepairChecks
         using var stale=new CaveSurfaceTransaction();using var opened=new CaveSurfaceTransaction();
         try
         {
+            var unobserved=stream.PartitionReadinessDiagnostics;
+            require(!unobserved["observed"].AsBool()&&!unobserved["blocked"].AsBool()&&
+                unobserved["reason"].AsString()=="Unobserved"&&unobserved["checks"].AsInt64()==0,
+                "A new cave stream invented a partition-readiness decision");
+            host._active_chunks[Vector3I.Zero]=oldParent;
+            var duplicateKey=new Vector3I(9,9,0);host._active_chunks[duplicateKey]=oldParent;
+            using var parentSnapshot=stream.active_parent_nodes();
+            require(parentSnapshot.Count==2&&parentSnapshot.All(value=>value.AsGodotObject()==oldParent),
+                "Active-parent snapshot changed duplicate-value semantics");
+            host._active_chunks[Vector3I.Zero]=replacement;host._active_chunks.Remove(duplicateKey);
+            using var nextParentSnapshot=stream.active_parent_nodes();
+            require(parentSnapshot.Count==2&&parentSnapshot.All(value=>value.AsGodotObject()==oldParent)&&
+                nextParentSnapshot.Count==1&&nextParentSnapshot[0].AsGodotObject()==replacement,
+                "A later terrain ownership mutation changed an earlier parent snapshot");
+            parentSnapshot.Clear();
+            require(host._active_chunks.Count==1&&host._active_chunks[Vector3I.Zero].AsGodotObject()==replacement&&
+                nextParentSnapshot.Count==1&&GodotObject.IsInstanceValid(oldParent),
+                "Clearing a parent snapshot changed live ownership, another snapshot or borrowed nodes");
             host._active_chunks[Vector3I.Zero]=oldParent;
             stream._bundle=new D{["entrances"]=new A()};stream._detail_columns[Vector2I.Zero]=true;
             require(stream.partition_ready(new A{oldParent,distant}),
@@ -311,6 +331,20 @@ internal static class CaveStreamingRepairChecks
             var columns=new D{[Vector2I.Zero]=true};
             require(stale.prepare(new A{oldParent},new A{hidden},columns,Vector2.Zero)&&stale.ready_to_commit(),
                 "Stale-parent fixture could not prepare a hidden entrance");
+            int writes=stale.StateWrites;
+            var preparedObservation=stale.ReadinessDiagnostics;
+            require(preparedObservation["prepared"].AsBool()&&preparedObservation["ready"].AsBool()&&
+                preparedObservation["inputs_current"].AsBool()&&!preparedObservation["committed"].AsBool()&&
+                stale.StateWrites==writes&&!hidden.Visible&&oldParent.GetSurfaceOverrideMaterial(0)==null,
+                "Observing a prepared cave transaction changed visual/physics state");
+            var originalPosition=oldParent.Position;oldParent.Position+=Vector3.Right;
+            var changedObservation=stale.ReadinessDiagnostics;
+            require(!changedObservation["inputs_current"].AsBool()&&!changedObservation["ready"].AsBool()&&
+                stale.StateWrites==writes&&!stale.committed,
+                "Readiness observation missed a changed parent or advanced the transaction");
+            oldParent.Position=originalPosition;
+            require(stale.ReadinessDiagnostics["inputs_current"].AsBool()&&stale.ready_to_commit(),
+                "Readiness observation cached a stale parent transform");
             stream._surface_prepared=stale;
             stream._surface_staging=new D{["request"]=new D{["snapshot"]=Snapshot(oldParent),["columns"]=columns},
                 ["nodes"]=new A{hidden},["data"]=new D{["columns"]=columns,["cells"]=new A{new D{["key"]=Vector3I.Zero}}}};
@@ -326,8 +360,36 @@ internal static class CaveStreamingRepairChecks
             stream._surface_transaction=opened;stream._surface_snapshot=Snapshot(oldParent);stream._surface_columns=columns;
             require(!stream.partition_ready(new A{replacement,distant}),
                 "A published opening changed parents without an atomic replacement portal");
+            var blocked=stream.PartitionReadinessDiagnostics;
+            require(blocked["observed"].AsBool()&&blocked["blocked"].AsBool()&&!blocked["ready"].AsBool()&&
+                blocked["reason"].AsString()=="FallbackPreparation"&&blocked["ring_rebind_result"].AsString()=="NoncanonicalParent"&&
+                blocked["rebuild_parents"].AsInt32()==2&&blocked["published_columns"].AsGodotArray().Count==1&&
+                blocked["detail_columns"].AsGodotArray().Count==1,
+                "Partition readiness did not identify the actual fallback wait and current cut");
+            long checks=blocked["checks"].AsInt64(),serial=stream._surface_serial;
+            var requestBefore=GD.VarToBytes(stream._surface_request);
+            var repeated=stream.PartitionReadinessDiagnostics;
+            require(repeated["checks"].AsInt64()==checks&&stream._surface_serial==serial&&stream.job_count()==0&&
+                requestBefore.AsSpan().SequenceEqual(GD.VarToBytes(stream._surface_request))&&
+                !stream.ParentCollisionPreparation.HasPending&&stream._surface_prepared==null,
+                "Reading partition diagnostics dispatched, collected or rebuilt work");
             require(opened.committed&&openedPatch.Visible&&openedPatch.GetNode<StaticBody3D>("CaveCollision").CollisionLayer==1,
                 "Waiting for replacement terrain disabled the existing cave lining or collision");
+            require(stream.partition_ready(new A{oldParent,distant}),"Restored parent ownership did not clear the readiness wait");
+            var ready=stream.PartitionReadinessDiagnostics;
+            require(ready["ready"].AsBool()&&!ready["blocked"].AsBool()&&ready["blocked_ms"].AsDouble()==0&&
+                ready["reason"].AsString()=="UnchangedParents"&&ready["checks"].AsInt64()==checks+1,
+                "A successful readiness decision retained an earlier blocked reason or duration");
+            stream.shutdown();stream.shutdown();
+            var stoppedObservation=stream.PartitionReadinessDiagnostics;
+            require(stoppedObservation["stopped"].AsBool()&&!stoppedObservation["observed"].AsBool()&&
+                !stoppedObservation["blocked"].AsBool()&&stoppedObservation["reason"].AsString()=="Stopped"&&
+                stoppedObservation["checks"].AsInt64()==0&&stoppedObservation["blocked_ms"].AsDouble()==0,
+                "Stopped cave stream retained a previous publication wait");
+            return new D{["solid_ground_publication"]=true,["stale_parent_rejected"]=true,
+                ["active_parent_snapshot_independent"]=true,["duplicate_parent_values_preserved"]=true,
+                ["readiness_observation_is_read_only"]=true,["parent_transform_observed_fresh"]=true,
+                ["blocked_ready_shutdown_reason_reset"]=true,["trace_required_for_logging"]=true};
         }
         finally
         {opened.reset();stream._surface_transaction=null;host._active_chunks.Clear();hidden.Free();openedPatch.Free();oldParent.Free();distant.Free();replacement.Free();stream.Free();host.Free();}

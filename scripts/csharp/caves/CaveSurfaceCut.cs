@@ -12,6 +12,11 @@ public partial class CaveSurfaceCut : RefCounted
 {
     private readonly Dictionary<string, Shader> _shaders = new();
     private readonly Queue<string> _shaderRing = new();
+    internal void ReleaseCachedReferences()
+    {
+        _shaders.Clear();
+        _shaderRing.Clear();
+    }
     public D mask(D columns, Vector2 center) => mask(columns, center, 1024);
     public D mask(D columns, Vector2 center, int side)
     {

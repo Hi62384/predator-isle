@@ -1,0 +1,404 @@
+{
+  "schema_version": 1,
+  "status": "unresolved terminal teardown failures; clean local verbose control is not a fix",
+  "scope": "Exact failed GitHub frame-workflow processes and a later local verbose control. No frame fixture or runtime teardown change was applied for this investigation. This report does not certify shutdown reliability, Windows/editor F5, or hardware frame rate.",
+  "github_failure": {
+    "repository": "Hi62384/predator-isle",
+    "workflow": "terrain-frame-pacing.yml",
+    "run_id": 46584355277,
+    "job_id": 142426474590,
+    "head_sha": "0521a59c559a393ae09b457aa5e81ffb955eca0f",
+    "url": "https://github.com/Hi62384/predator-isle/actions/runs/46584355277/job/142426474590",
+    "step": 11,
+    "step_name": "Verify production-scene terrain generation and flight without rasterization",
+    "command": "dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- terrain-flight terrain-turn-settle terrain-distance-startup",
+    "engine_version": "Godot 4.6.1 stable mono official 14d19694e",
+    "display_server": "headless",
+    "assembly_sha256": "439abe019e5ebd478c72adca679fb118baa8681309ffa164e63aad0e430ada84",
+    "artifact": {
+      "id": 15455808852,
+      "name": "terrain-frame-pacing",
+      "bytes": 3944157,
+      "sha256": "0e89a8fc46f2845ae6a8b55c5821db98fb5675897104f553c94671bf95083dd7",
+      "download_count": 1
+    },
+    "failed_processes": [
+      {
+        "mode": "terrain-flight",
+        "passed": false,
+        "started_utc": "2026-12-01T05:43:46.3507121Z",
+        "completed_utc": "2026-12-01T05:44:15.8733133Z",
+        "exit_code": 0,
+        "deadline_seconds": 300,
+        "assembly_sha256": "439abe019e5ebd478c72adca679fb118baa8681309ffa164e63aad0e430ada84",
+        "sampled_peak_private_bytes": 1480380416,
+        "failure": " ERROR: 28 RID allocations of type 'P11JoltShape3D' were leaked at exit.\nERROR: 26 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.\nERROR: 4 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.\nERROR: 5 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.\nERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.\nERROR: 41 resources still in use at exit (run with --verbose for details).\nERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools12BucketMediumE\nERROR: Pages in use exist at exit in PagedAllocator: N7Variant5Pools11BucketSmallE",
+        "semantic": {
+          "passed": true,
+          "checks": 2052,
+          "utc": "2026-12-01T05:44:15.5722373Z",
+          "assembly_identity": {
+            "hash_status": "On-disk PE module identity matches executed assembly",
+            "module_version_id": "1d076921-875f-41e3-957e-353f8513ee82",
+            "sha256": "439abe019e5ebd478c72adca679fb118baa8681309ffa164e63aad0e430ada84"
+          },
+          "physical_samples": 2052,
+          "physical_misses": 0,
+          "visual_misses_at_physics_audit": 0
+        },
+        "original_coverage_audit": {
+          "terrain_samples": 6327,
+          "uncovered": 0,
+          "entrance_frames": 0,
+          "unstitched": 0
+        },
+        "elapsed_seconds": 29.522601,
+        "seconds_from_report_timestamp_to_process_collection": 0.301076,
+        "last_recorded_gc": {
+          "ticks_ms": 28126,
+          "collection_index": 43,
+          "finalization_pending": 9094
+        },
+        "terminal_markers": [
+          "Terrain startup [9]: terrain shutdown starting",
+          "Terrain startup [10]: cave workers joined",
+          "Terrain startup [11]: terrain shutdown completed",
+          "FLIGHT_OBSERVER passed=True, physical=2052, misses=0, visual_missing=0, peak_working_set=1050226688"
+        ]
+      },
+      {
+        "mode": "terrain-turn-settle",
+        "passed": false,
+        "started_utc": "2026-12-01T05:44:15.875844Z",
+        "completed_utc": "2026-12-01T05:45:07.339455Z",
+        "exit_code": 139,
+        "deadline_seconds": 300,
+        "assembly_sha256": "439abe019e5ebd478c72adca679fb118baa8681309ffa164e63aad0e430ada84",
+        "sampled_peak_private_bytes": 1655930880,
+        "failure": " Godot exit code 139.",
+        "semantic": {
+          "passed": true,
+          "checks": 3618,
+          "utc": "2026-12-01T05:45:02.8664198Z",
+          "assembly_identity": {
+            "hash_status": "On-disk PE module identity matches executed assembly",
+            "module_version_id": "1d076921-875f-41e3-957e-353f8513ee82",
+            "sha256": "439abe019e5ebd478c72adca679fb118baa8681309ffa164e63aad0e430ada84"
+          },
+          "physical_samples": 3618,
+          "physical_misses": 0,
+          "visual_misses_at_physics_audit": 0
+        },
+        "original_coverage_audit": {
+          "terrain_samples": 15804,
+          "uncovered": 0,
+          "entrance_frames": 0,
+          "unstitched": 0
+        },
+        "elapsed_seconds": 51.463611,
+        "seconds_from_report_timestamp_to_process_collection": 4.473036,
+        "last_recorded_gc": {
+          "ticks_ms": 46921,
+          "collection_index": 59,
+          "finalization_pending": 146514
+        },
+        "terminal_markers": [
+          "Terrain startup [9]: terrain shutdown starting",
+          "Terrain startup [10]: cave workers joined",
+          "Terrain startup [11]: terrain shutdown completed",
+          "FLIGHT_OBSERVER passed=True, physical=3618, misses=0, visual_missing=0, peak_working_set=1196310528"
+        ]
+      }
+    ],
+    "remaining_process": {
+      "mode": "terrain-distance-startup",
+      "passed": true,
+      "exit_code": 0,
+      "assembly_sha256": "439abe019e5ebd478c72adca679fb118baa8681309ffa164e63aad0e430ada84",
+      "started_utc": "2026-12-01T05:45:07.3399702Z",
+      "completed_utc": "2026-12-01T05:45:16.6574884Z"
+    },
+    "runner_step_exit_code": 1,
+    "flight_leaked_rids": {
+      "JoltShape3D": 28,
+      "RendererDummy.Texture": 26,
+      "RendererDummy.Mesh": 4,
+      "RendererDummy.Material": 5,
+      "RendererDummy.Shader": 1
+    },
+    "flight_resources_still_in_use": 41,
+    "flight_other_terminal_errors": [
+      "PagedAllocator Variant BucketMedium pages still in use",
+      "PagedAllocator Variant BucketSmall pages still in use"
+    ],
+    "turn_crash_backtrace_available": false,
+    "runner_limits": {
+      "memory_limit_mib": 2048,
+      "per_flight_deadline_seconds": 300,
+      "sample_period_ms": 500
+    },
+    "interpretation": "Both flight modes completed their original coverage audits and physical observer assertions, then failed terminal process acceptance. The short flight exited0 but emitted native leak errors; the turn process exited139 after its report. The step failed only after all three sequential modes had run. Neither failed process hit its deadline or sampled memory limit."
+  },
+  "local_verbose_control": {
+    "build": "build19",
+    "assembly_sha256": "b175ad4c72a6421fa22c1605b5fc835899715a1f12724bafdf7efa356054ee0f",
+    "source_unchanged_during_build": true,
+    "build_elapsed_seconds": 15.538487630998134,
+    "runner_elapsed_seconds": 69.52234633599801,
+    "runner_exit_code": 0,
+    "verbosity": "Godot --verbose enabled by the parent-owned launch wrapper; ordinary runner error/report/identity checks retained",
+    "results": [
+      {
+        "mode": "terrain-flight",
+        "passed": true,
+        "started_utc": "2026-12-01T06:12:24.2833515Z",
+        "completed_utc": "2026-12-01T06:12:50.2936383Z",
+        "exit_code": 0,
+        "deadline_seconds": 300,
+        "assembly_sha256": "b175ad4c72a6421fa22c1605b5fc835899715a1f12724bafdf7efa356054ee0f",
+        "sampled_peak_private_bytes": 1147703296,
+        "failure": "",
+        "semantic": {
+          "passed": true,
+          "checks": 1710,
+          "utc": "2026-12-01T06:12:49.7059045Z",
+          "assembly_identity": {
+            "hash_status": "On-disk PE module identity matches executed assembly",
+            "module_version_id": "51a2ee98-778d-4d31-ae3e-887a8a4c5354",
+            "sha256": "b175ad4c72a6421fa22c1605b5fc835899715a1f12724bafdf7efa356054ee0f"
+          },
+          "physical_samples": 1710,
+          "physical_misses": 0,
+          "visual_misses_at_physics_audit": 0
+        },
+        "original_coverage_audit": {
+          "terrain_samples": 6471,
+          "uncovered": 0,
+          "entrance_frames": 0,
+          "unstitched": 0
+        },
+        "elapsed_seconds": 26.010287,
+        "seconds_from_report_timestamp_to_process_collection": 0.587734,
+        "last_recorded_gc": {
+          "ticks_ms": 25308,
+          "collection_index": 259,
+          "finalization_pending": 35317
+        },
+        "terminal_markers": [
+          "Terrain startup [9]: terrain shutdown starting",
+          "Terrain startup [10]: cave workers joined",
+          "Terrain startup [11]: terrain shutdown completed",
+          "FLIGHT_OBSERVER passed=True, physical=1710, misses=0, visual_missing=0, peak_working_set=854339584",
+          "Unloading: Disposing tracked instances...",
+          "Unloading: Finished disposing tracked instances.",
+          "XR: Clearing primary interface",
+          "XR: Removed interface \"Native mobile\"",
+          "XR: Removed interface \"OpenXR\""
+        ]
+      },
+      {
+        "mode": "terrain-turn-settle",
+        "passed": true,
+        "started_utc": "2026-12-01T06:12:50.2969928Z",
+        "completed_utc": "2026-12-01T06:13:33.1567327Z",
+        "exit_code": 0,
+        "deadline_seconds": 300,
+        "assembly_sha256": "b175ad4c72a6421fa22c1605b5fc835899715a1f12724bafdf7efa356054ee0f",
+        "sampled_peak_private_bytes": 1407700992,
+        "failure": "",
+        "semantic": {
+          "passed": true,
+          "checks": 3267,
+          "utc": "2026-12-01T06:13:32.3926675Z",
+          "assembly_identity": {
+            "hash_status": "On-disk PE module identity matches executed assembly",
+            "module_version_id": "51a2ee98-778d-4d31-ae3e-887a8a4c5354",
+            "sha256": "b175ad4c72a6421fa22c1605b5fc835899715a1f12724bafdf7efa356054ee0f"
+          },
+          "physical_samples": 3267,
+          "physical_misses": 0,
+          "visual_misses_at_physics_audit": 0
+        },
+        "original_coverage_audit": {
+          "terrain_samples": 16182,
+          "uncovered": 0,
+          "entrance_frames": 0,
+          "unstitched": 0
+        },
+        "elapsed_seconds": 42.85974,
+        "seconds_from_report_timestamp_to_process_collection": 0.764065,
+        "last_recorded_gc": {
+          "ticks_ms": 41741,
+          "collection_index": 406,
+          "finalization_pending": 9212
+        },
+        "terminal_markers": [
+          "Terrain startup [9]: terrain shutdown starting",
+          "Terrain startup [10]: cave workers joined",
+          "Terrain startup [11]: terrain shutdown completed",
+          "FLIGHT_OBSERVER passed=True, physical=3267, misses=0, visual_missing=0, peak_working_set=1071599616",
+          "Unloading: Disposing tracked instances...",
+          "Unloading: Finished disposing tracked instances.",
+          "XR: Clearing primary interface",
+          "XR: Removed interface \"Native mobile\"",
+          "XR: Removed interface \"OpenXR\""
+        ]
+      }
+    ],
+    "compiled_source_hashes_matching_semantic_guard": 405,
+    "source_guard_differences_from_ci": [
+      "res://scripts/csharp/caves/CaveStreamer.cs",
+      "res://scripts/csharp/caves/CaveSurfaceRenderer.cs",
+      "res://scripts/csharp/caves/CaveSurfaceTransaction.cs",
+      "res://scripts/csharp/terrain/ChunkTerrainRings.cs",
+      "res://tools/csharp/CaveBakePayloadProbe.cs",
+      "res://tools/csharp/CaveParentReadinessChecks.cs",
+      "res://tools/csharp/CavePersistentDataChecks.cs",
+      "res://tools/csharp/CaveStreamingRepairChecks.cs",
+      "res://tools/csharp/MigrationChecks.cs"
+    ],
+    "unchanged_flight_fixture_sources": {
+      "res://tools/csharp/TerrainFlightCheck.cs": "bf475aa015a962b4de5d064f733d4ca7be885183fb5f616b48d867116749ee74",
+      "res://tools/csharp/TerrainFlightObserver.cs": "ae4bee3614410373242bdb2ac625d2633d726066e52dd84b95cb16bd4f6aef38",
+      "res://tools/csharp/terrain_flight_check.tscn": "0e7aacbbed7e7f657c8e038bad927b2a56fac8f34017000df61ccb27185f9892",
+      "res://tools/csharp/terrain_flight_observed.tscn": "874b0f223910c24e364be2bcf3c23464f4ec3c2dfa9fc79fa8c920441f4a0883"
+    },
+    "interpretation": "Two clean later processes, with different executed PE, source changes, host environment, and verbose logging. Their logs reach both global tracked-instance disposal markers and XR cleanup. These observations do not establish a causal fix for the earlier CI leaks or exit139. Standard unverbose follow-up remains separate evidence."
+  },
+  "source_findings": {
+    "fixture_completion": "TerrainFlightCheck evaluates the unchanged coverage predicates and calls SceneTree.Quit while the saved main world remains attached. TerrainFlightObserver writes its report from _ExitTree, after the world/terrain shutdown messages in both observed failures.",
+    "runtime_shutdown": "ChunkTerrain._ExitTree joins cave and terrain work and clears retained preview, collision, worker, and configuration references before logging terrain shutdown completed. That marker confirms this managed teardown returned; it does not prove every native resource or finalizer was released.",
+    "observer_ownership": "The observer retains three owned native history Arrays and writes native evidence containers during tree exit. No serialized native resource object values were found in its progress/history evidence; this alone does not explain the specific Jolt/mesh/texture leaks. No borrowed resource disposal or fixture cleanup change was introduced.",
+    "pinned_engine_order": {
+      "source": "https://github.com/godotengine/godot/blob/4.6.1-stable/main/main.cpp#L5084",
+      "main_loop_deletion_line": 5122,
+      "finish_script_languages_line": 5133,
+      "physics_finalization_line": 5176,
+      "interpretation": "Scene-tree exit precedes C# language finalization/global disposable cleanup, which precedes native server shutdown. The CI process was not verbose, so the exact failing point inside this later teardown cannot be located from its log."
+    },
+    "causal_boundary": "No native backtrace or exact leaked resource identity is available for these CI failures. The large last recorded turn finalization queue is a timing correlate, not a proven cause. A relationship to the earlier build13 Dictionary double-unregister/segfault remains unproven. Do not classify this as fixture-only or suppress exit/leak errors.",
+    "separate_import_failure": "The same CI job logged a Blender authoring-import ERROR at05:39:34 despite editor exit0. It occurred in a separate earlier process and does not establish the cause of later flight teardown failures. The scoped import helper correction and its validation are tracked separately."
+  },
+  "raw_evidence": [
+    {
+      "path": "verification/ci/frame-46584355277/job-142426474590.log",
+      "bytes": 259311,
+      "sha256": "654b0b47ae127947181e3634181d0093e53fd993c4ca3f0c5817a49ed66e2bc5"
+    },
+    {
+      "path": "verification/ci/frame-46584355277/terrain-frame-pacing-15455808852.zip",
+      "bytes": 3944157,
+      "sha256": "0e89a8fc46f2845ae6a8b55c5821db98fb5675897104f553c94671bf95083dd7"
+    },
+    {
+      "path": "verification/ci/frame-46584355277/artifact/.godot/csharp_checks/20261201T054346345/receipt.json",
+      "bytes": 3665,
+      "sha256": "217c82043e2de196b64f86e2b522118a9077daa8ce223f4a3b3d1c61d9ba33f0"
+    },
+    {
+      "path": "verification/build19/source-identity.json",
+      "bytes": 47637,
+      "sha256": "8498aa8b240245acceeb377219b5b67a5865f2d57bcd94149b837db924d2824e"
+    },
+    {
+      "path": "verification/build19/build-receipt.json",
+      "bytes": 276,
+      "sha256": "ede7b80b0848c48f8422b042a2d0a57ca203fca5c0355e8fd1ed074707e6ce0d"
+    },
+    {
+      "path": "verification/build19/build.log",
+      "bytes": 184,
+      "sha256": "dd7a9edf0793124cf66fc0336dc1ff1095b918dcf0e0dd9a7b269be4f5b5c37c"
+    },
+    {
+      "path": "verification/build19/flight-verbose/receipt.json",
+      "bytes": 2374,
+      "sha256": "561e79a1cef119f5aa201d8b1d9d1a150170db29f1d8564bdece50ffd2a47f83"
+    },
+    {
+      "path": "verification/build19/flight-verbose/runner.log",
+      "bytes": 113,
+      "sha256": "583365e6f73c1617d4b45a0c62fa68366073540005a883859fb2703712983eb2"
+    },
+    {
+      "path": "verification/ci/frame-46584355277/artifact/.godot/csharp_checks/20261201T054346345/01_terrain-flight.engine.log",
+      "bytes": 13735,
+      "sha256": "2bd4c5aaa7689ac66dc403f621a97d991167ca7ebddf575a003057186543353e"
+    },
+    {
+      "path": "verification/ci/frame-46584355277/artifact/.godot/csharp_checks/20261201T054346345/01_terrain-flight.out.log",
+      "bytes": 3287,
+      "sha256": "3f6f37b74b2bfcc7ccafe7c0530b25f8fdd3389c1fa6859c10d2dac386688ab4"
+    },
+    {
+      "path": "verification/ci/frame-46584355277/artifact/.godot/csharp_checks/20261201T054346345/01_terrain-flight.err.log",
+      "bytes": 10841,
+      "sha256": "4a26268b21688f52450455e391fbad2059fef9beb97163f72adac0eb97c11e4d"
+    },
+    {
+      "path": "verification/ci/frame-46584355277/artifact/.godot/csharp_checks/20261201T054346345/01_terrain-flight.semantic.json",
+      "bytes": 4911969,
+      "sha256": "825f668057d4e23d3614a81a05e20f3f7b0b7abb60f0abdc41a7f0cf233015af"
+    },
+    {
+      "path": "verification/ci/frame-46584355277/artifact/.godot/csharp_checks/20261201T054346345/02_terrain-turn-settle.engine.log",
+      "bytes": 13238,
+      "sha256": "5556d03a8b6b64e9170ee89d63da0223f241be4017e2771569da4ebd96b6f372"
+    },
+    {
+      "path": "verification/ci/frame-46584355277/artifact/.godot/csharp_checks/20261201T054346345/02_terrain-turn-settle.out.log",
+      "bytes": 3499,
+      "sha256": "4a31223bcb8df7eadc2715f65e828de7e56f8c2957bc25d94ee4ff5af371fd9a"
+    },
+    {
+      "path": "verification/ci/frame-46584355277/artifact/.godot/csharp_checks/20261201T054346345/02_terrain-turn-settle.err.log",
+      "bytes": 9835,
+      "sha256": "d52bc798ce1ec5874a6a9cebbee5fe6f12b66113f200ede826ea5ac38269e5d6"
+    },
+    {
+      "path": "verification/ci/frame-46584355277/artifact/.godot/csharp_checks/20261201T054346345/02_terrain-turn-settle.semantic.json",
+      "bytes": 8133307,
+      "sha256": "4c60a7a958e6c22e40258e58b92726fc3defd0aa552b3fc57c9f368a441b5717"
+    },
+    {
+      "path": "verification/build19/flight-verbose/01_terrain-flight.engine.log",
+      "bytes": 26174,
+      "sha256": "4198c56361c9f0bb5b4790b7b5824d52eae3d453d2adc00ad400fee1ee9e2e6e"
+    },
+    {
+      "path": "verification/build19/flight-verbose/01_terrain-flight.out.log",
+      "bytes": 26223,
+      "sha256": "8b5848a87df2b817b647b5cc204cf2001ac80552e41bd604b175699c04e5fb22"
+    },
+    {
+      "path": "verification/build19/flight-verbose/01_terrain-flight.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/build19/flight-verbose/01_terrain-flight.semantic.json",
+      "bytes": 4283270,
+      "sha256": "4227c5ceb30a32be12d6c8a1d94e9bbd287c19c85b2337d00e04b216fe799b5f"
+    },
+    {
+      "path": "verification/build19/flight-verbose/02_terrain-turn-settle.engine.log",
+      "bytes": 26419,
+      "sha256": "69ca7961a16eebdf42b1102be543cd26179cb2e24daba4426d7504b46f00847e"
+    },
+    {
+      "path": "verification/build19/flight-verbose/02_terrain-turn-settle.out.log",
+      "bytes": 26468,
+      "sha256": "b10efa3d5f7a1fcc6fb759dcba4660d988c6cf6694a832a239064e736c672349"
+    },
+    {
+      "path": "verification/build19/flight-verbose/02_terrain-turn-settle.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/build19/flight-verbose/02_terrain-turn-settle.semantic.json",
+      "bytes": 7395615,
+      "sha256": "cb07a53a793278afc9f2348daa84962e40148ad94be139d4bd70262730d1b1b1"
+    }
+  ]
+}

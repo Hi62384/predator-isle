@@ -2,7 +2,7 @@
 
 The repair separates live terrain priorities from ring recentering, allows independent safe terrain publication, makes existing cave discovery resumable, and keeps material identity stable as shader detail fades. Native collision preparation and scene shutdown now have explicit ownership and cancellation boundaries. The verification below includes actual saved-world movement, native collision, interrupted restarts, and production-texture rendering.
 
-**Report status:** build17 passes focused/full canonical-layout checks, two strict deep entrance runs, surface traversal, and six headless plus six rendered interrupted restarts. Build16 independently passes the new seam geometry oracle, rings and resource-lifetime checks; its two fixture failures were corrected and remain recorded. Two earlier build13 process failures remain unexplained and block stability acceptance. Both controlled performance cohorts are complete: the later fixes bring movement P95 close to starting main while retaining faster startup, but P99, worst spikes, allocations and memory remain higher. GitHub CI and integration remain pending. A checkpoint or a successful compilation does not establish completion of the full task.
+**Report status:** checkpoint7 has completed GitHub validation. C# build, all six Vulkan jobs, Linux native validation, and the historical-baseline throughput gate passed. Production flight/turn validation failed on native-resource errors and exit139; startup cave verification failed on saved material payloads; Windows runtime validation was skipped after an import failure. Those outcomes remain recorded and final integration is blocked. The continuation has identified a publication dependency starvation bug, isolated all 21 saved payload differences to legacy curvature units, and reproduced stopped-stream resource retention. The fixes and their follow-up results are recorded below as they are verified. The two completed local performance cohorts still show higher tail latency and memory than starting main; a historical-baseline CI pass does not supersede those comparisons.
 
 ## Scope and recovery
 
@@ -13,7 +13,8 @@ The repair separates live terrain priorities from ring recentering, allows indep
 | Target branch | `main`; final integration status is recorded below |
 | Verified starting revision | [`e6cee6926a680ca4d77893204673d366150698a2`](https://github.com/Hi62384/predator-isle/commit/e6cee6926a680ca4d77893204673d366150698a2) |
 | Immediate pre-overhaul comparison | [`4ef20db9581a622cb3b62d5e7ad74ba0f319fdc1`](https://github.com/Hi62384/predator-isle/commit/4ef20db9581a622cb3b62d5e7ad74ba0f319fdc1) |
-| Published recovery checkpoints, verified on GitHub | [`e7d4018`](https://github.com/Hi62384/predator-isle/commit/e7d4018), [`2517466`](https://github.com/Hi62384/predator-isle/commit/2517466), [`fe56ee7`](https://github.com/Hi62384/predator-isle/commit/fe56ee7), [`2a8f483`](https://github.com/Hi62384/predator-isle/commit/2a8f483), [`2ad1e1f`](https://github.com/Hi62384/predator-isle/commit/2ad1e1f), [`0fdc765`](https://github.com/Hi62384/predator-isle/commit/0fdc765) |
+| Published recovery checkpoints, verified on GitHub | [`e7d4018`](https://github.com/Hi62384/predator-isle/commit/e7d4018), [`2517466`](https://github.com/Hi62384/predator-isle/commit/2517466), [`fe56ee7`](https://github.com/Hi62384/predator-isle/commit/fe56ee7), [`2a8f483`](https://github.com/Hi62384/predator-isle/commit/2a8f483), [`2ad1e1f`](https://github.com/Hi62384/predator-isle/commit/2ad1e1f), [`0fdc765`](https://github.com/Hi62384/predator-isle/commit/0fdc765), [`0521a59`](https://github.com/Hi62384/predator-isle/commit/0521a59c559a393ae09b457aa5e81ffb955eca0f) |
+| Review | [Draft pull request #8](https://github.com/Hi62384/predator-isle/pull/8) |
 | Local engine/runtime | Godot 4.6.1 .NET, .NET 8, Linux |
 | Full requirements | [specification.md](specification.md) |
 | Investigation and design decisions | [investigation.md](investigation.md) |
@@ -36,6 +37,8 @@ All new runtime implementations and checks use C#; shader changes use Godot shad
 | Promoting the remaining actor in an authority scene could enable client-style distant deferral and park required collision. | Authority collision requests are exempt from horizon deferral. The two-actor floor, join-retention, promotion, and cleanup regression passes. |
 
 The old terrain stays visible until a complete local replacement is ready. Terrain openings, cave lining, and replacement collision still publish together. Essential-support membership is cached separately from live distance, so movement does not repeat unchanged mouth/owner intersection work. The implementation is in [TerrainRingStream.cs](../../scripts/csharp/terrain/TerrainRingStream.cs), [TerrainWorkScheduling.cs](../../scripts/csharp/terrain/TerrainWorkScheduling.cs), [TerrainLocalPublication.cs](../../scripts/csharp/terrain/TerrainLocalPublication.cs), and [ChunkTerrainRings.cs](../../scripts/csharp/terrain/ChunkTerrainRings.cs); [scheduling-verification.json](scheduling-verification.json) records the exercised behaviors.
+
+The later movement trace isolated another dependency inversion: completed terrain still counted as needing a numerical worker while awaiting its own clipped-parent collision. Its cave stream's one ordinary lane was occupied by a long entrance preview, so a ready native ticket waited 4,993.667 ms before 5.299 ms of actual work. Admission now reserves at most one existing free slot for an exact current publication dependency, before distant numerical refills and generic cave work. Urgent ground, numerical progress, single-worker fairness, all active cave jobs, native FIFO order, and stale-input guards remain enforced. In the build21 host trace, two such dependencies completed after 21.320 and 26.606 ms while the same preview was still running. The targeted suites passed 201,195 allocation/streaming checks and 123 actual parent/cell collision checks. These observations validate the dependency fix; they do not measure rendered FPS, guarantee a global thread count, or prove completion of the still-running preview. [Publication dependency evidence](publication-dependency-verification.json)
 
 ### Measured repeated work during movement
 
@@ -89,7 +92,15 @@ GPU varying/control packing was checked across the shared shader. Frozen cave co
 - Live reprioritization does not recenter rings, change request generations, discard completed meshes, or invalidate immutable numerical products. Cached movement returns exercise zero new numerical jobs in the native collision fixture.
 - Cave generation algorithms and intended layouts remain unchanged. One synthetic complete payload under seed 17 and three active production-region complete payloads under seed 73921 match independent original-revision hashes; canonical map serialization and cache-layout versions were retained.
 - Surface and cave biomes, water and biome features, authority collision, renderer fallbacks, debug controls, and configuration remain part of the shared architecture. The tests cover representative production and controlled fixtures rather than claiming exhaustive exploration of every generated world.
-- Runtime natural-mouth reservations can shrink only within the original canonical portal-cut mask. Recognized paired geological sweeps provide a conservative influence bound; legacy or unknown data retains its original rectangle. Retained baked cells keep their exact mesh/material/collision payload bytes.
+- Runtime natural-mouth reservations can shrink only within the original canonical portal-cut mask. Recognized paired geological sweeps provide a conservative influence bound; legacy or unknown data retains its original rectangle. Retained runtime cells preserve their complete decoded payload; legacy material encoding is adapted as described below.
+
+### Saved entrance material encoding
+
+Strict startup verification exposed a technical compatibility issue after curvature changed to world-space units. All 21 saved entrances used the legacy fixed 64 m / 32-cell grid encoding: material component 62 divided by its 2 m step rather than the squared step. A diagnostic preserved the original failures and compared every serialized field. Multiplying only that component by 0.5 made all 21 complete payloads byte-identical to fresh generation: 617,456 float values across 172 atlases. Geometry, normals, other material lanes, collision, frontiers, water, padding and metadata already matched.
+
+The loader now validates the original hash and exact binary codec, decodes a private graph, and applies a separately versioned material adapter. Missing version metadata denotes legacy encoding; newly created bakes declare version 2; current data stays identical and unknown or malformed versions are rejected. Repeated reads remain independent. No cave-layout signature, stored resource, generation algorithm or cache file was changed.
+
+Build21 passed 134 focused adapter assertions and the whole-payload startup gate's 1,222 checks across nine regions, 21 entrances, 274 cells and 2,652,739 collision triangles. Both processes exited 0 without engine errors. All 30 saved map/entrance resources match starting main and checkpoint7. This is exact compatibility evidence for the current asset cohort and fixed legacy encoding contract, rather than a claim about arbitrary historical formats. [Entrance material compatibility evidence](entrance-material-compatibility-verification.json)
 
 ### Opening-reservation measurement
 
@@ -111,7 +122,7 @@ These are functional and rendered correctness results, not one combined timing e
 | Native rings and live support reprioritization | 6,573,403 assertions passed, including no-recenter focus updates and support-cache invalidation | `86ee0e8ee47d` | [scheduling](scheduling-verification.json) |
 | Native collision streaming | 502 assertions passed: initial load, movement, cached return, source change, cancellation and publication-latency accounting | `6f53b41623b4` | [scheduling](scheduling-verification.json) |
 | Actual-world surface movement | 35 m/s; 712/712 observed coverage-ready frames, 6,408 samples, zero uncovered samples and zero unstitched frames; this run did not cross an entrance | `785cfd7cb3db` | [core](core-verification.json) |
-| Outer-distance completion and old-ground retention | Required outer layers completed; 25 retained ground cells checked 17,400 times; four-worker cap and physical ring sizes retained | `785cfd7cb3db` | [core](core-verification.json) |
+| Outer-distance completion and old-ground retention | Required outer layers completed; 25 retained ground cells checked 17,400 times; configured four-worker allowance and physical ring sizes retained | `785cfd7cb3db` | [core](core-verification.json) |
 | Resumable cave repair and final footprints | 163,459 assertions passed; complete original production-region hashes executed and matched | `67b1cde3951c` | [scheduling footprint record](scheduling-verification.json), raw `csharp_check_cave-streaming-repair_latest.json` |
 | Two-actor authority | 13,916 assertions passed: independent peer payloads, actual floor rays, retention, primary promotion and cleanup | `6f53b41623b4` | Raw `csharp_check_cave-authority_latest.json` |
 | Concurrent headless restart | 24-cycle process: 584 assertions; simultaneous 6-cycle process: 136 assertions; separate complete journals | `6f53b41623b4` | [restart](restart-verification.json) |
@@ -144,6 +155,16 @@ Build14's 24-cycle actual-world restart passes 520 assertions. Terrain work was 
 Build15 changes only the restart report's platform wording. Its two new launcher mappings pass focused repair (163,522 assertions) and cave lifetime (395 assertions), with exact assembly `e1599a4d19d9008b70cbb71b33dc59eca8dd7470387688a0cd624f892c2ead54`. These clean results do not explain the earlier exit139 and exit134 failures; stability acceptance remains blocked.
 
 Build17 adds six headless and six Compatibility rendered world restarts, both with four startup interruptions; the rendered process also interrupts three shader warm-ups. Every cycle returns to two scene nodes, zero orphan nodes and 148 native resources. Maximum shutdown times are 299.85 ms headless and 122.06 ms rendered. Both processes exit cleanly with no engine errors; the rendered process stays within the unchanged 2 GiB sampled-private-memory bound. These are current Linux lifecycle observations, separate from build14's 24-cycle evidence and from Windows embedded execution. [Restart evidence](restart-verification.json)
+
+### Continuation: terminal shutdown and build22
+
+A regression that deliberately keeps a stopped cave streamer alive reproduced retained transaction, snapshot and material-cache references in build21. Parent terrain was restored and workers were joined, but the stream still retained one transaction record, one patch, its cut mask and its material cache. Terminal shutdown now drops those owner references after restoration and joins. It also releases completed generated/forecast products, map/configuration/host references and per-instance shader/palette caches. Shared dictionaries and borrowed Resources remain intact; transaction rollback remains a separate operation.
+
+Build22's extended stopped-stream fixture passes 29 assertions without requiring collection to empty the holders. It checks shared successor records, masks, materials and shapes; valid borrowed resources; unchanged completed payload bytes; rejection of release before native work finishes; and repeated shutdown/release. This fixes the reproduced retention defect. Its connection to the earlier CI and finalizer failures remains unproven.
+
+The game and strict runner build without warnings or errors. On game assembly `4a9032d0874117d43c8f5ea71a345a8426592b3d80c8ecb685b803186f623bfd`, focused encoding/streaming/integration/lifetime checks pass, as do full canonical streaming, 6,582,773 ring assertions, 2,476 resource-scope assertions and actual parent-native preparation. The default nonverbose flight, turn and distance-startup processes exit cleanly. Flight and turn record 4,986 physics samples with no misses, 22,689 ground samples with no holes, and 2,521/2,521 near-coverage frames. The turn crosses the 800 m recenter boundary and publishes 18 new 160 m tiles and three new 800 m tiles.
+
+Those two flight routes record zero entrance-audit frames, so their clean exits are separate evidence from the committed-cut regression and dedicated cave traversal. Current live traversal, authority, restart outcomes and exact source/process identities are recorded in [terminal-shutdown-verification.json](terminal-shutdown-verification.json). The old CI failures remain in [frame-exit-verification.json](frame-exit-verification.json); these new controls do not retroactively turn them into passes.
 
 ## Rendering measurements and the remaining LOD approximation
 
@@ -209,6 +230,27 @@ The median worst seam stage decreases from 39.07 ms in the earlier candidate coh
 
 The report also applies the existing CI ratio/additive allowances to the local starting-main medians as a separate diagnostic calculation. Those allowances pass, but the actual historical-`1ff` CI comparison has not run and uses different baseline settings. A local allowance pass does not erase the P99, memory, allocation or worst-frame increases above and is not overall performance acceptance.
 
+### Third controlled cohort after the dependency fix
+
+Six additional fresh processes compare build22 with starting main: three runs per revision, in order main/candidate/candidate/main/main/candidate. The fixture, world, render distance, quality, core settings and numerical allowances remain unchanged. Every process exits 0 with no engine errors and no uncovered samples; sources, assemblies and configurations are verified through the cohort. Earlier cohorts remain separate and unchanged.
+
+| Median measurement | Starting main | Build22 | Change |
+| --- | ---: | ---: | ---: |
+| First visible terrain | 2,376 ms | 1,597 ms | −32.8% |
+| Nearby terrain ready | 2,443 ms | 1,649 ms | −32.5% |
+| Complete initial load | 10,425 ms | 9,779 ms | −6.2% |
+| Streaming P50 | 0.486 ms | 0.596 ms | +22.6% |
+| Streaming P95 | 10.088 ms | 9.483 ms | −6.0% |
+| Streaming P99 | 15.932 ms | 16.748 ms | +5.1% |
+| Worst streaming slice per run | 24.478 ms | 43.087 ms | +76.0% |
+| Sampled peak working set | 758.2 MiB | 903.3 MiB | +19.1% |
+| Managed process allocations | 1,818.3 MB | 1,974.3 MB | +8.6% |
+| Process CPU time | 46.25 s | 48.76 s | +5.4% |
+
+The local median comparison passes the existing numerical CI allowances. **Worst spikes and memory remain regressions requiring further investigation; this is not full performance acceptance.** The worst-slice row is the median of three per-process maxima, not an overall maximum or a percentile. Configured `peak_workers` is not a global thread measurement: the pipeline intentionally permits one bounded concurrent publication task in addition to ordinary shared capacity when capacity exceeds one.
+
+These are actual main-thread streaming wall times in the existing capped headless fixture, not rendered hardware FPS. Three observations are descriptive, and several combined changes prevent assigning the improvements to a single operation. Full raw results, min/max ranges, stage counters, source identities and unchanged allowance calculations are in [performance-checkpoint8-verification.json](performance-checkpoint8-verification.json).
+
 ## Diagnostics and reproduction
 
 ### Finding why a nearby tile is missing
@@ -240,7 +282,9 @@ Use a Godot 4.6.1 .NET executable and .NET 8. Restore, build with warnings treat
 ```bash
 dotnet restore PredatorIsle.csproj --nologo
 dotnet build PredatorIsle.csproj --no-restore --configuration Debug --nologo -warnaserror
-"$GODOT_BIN" --headless --editor --path . --import --quit
+bash .github/scripts/import-godot.sh "$GODOT_BIN" . data/ci-godot-import.log
+dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --nologo -warnaserror
+dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- cave-material-encoding cave-stopped-stream
 
 "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- rings-only
 "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/terrain_collision_stream_check.tscn
@@ -250,6 +294,8 @@ dotnet build PredatorIsle.csproj --no-restore --configuration Debug --nologo -wa
 "$GODOT_BIN" --headless --path . --audio-driver Dummy --max-fps 60 res://tools/csharp/terrain_flight_check.tscn -- frame-pacing frame-pacing-fixture warm audit-ground
 "$GODOT_BIN" --headless --path . --audio-driver Dummy --max-fps 60 res://tools/csharp/terrain_flight_check.tscn -- five-layers
 ```
+
+The Linux import helper temporarily disables the unused Blender authoring importer, rejects engine errors even after exit 0, and restores the exact original project file before runtime checks. Windows CI uses the corresponding reviewed PowerShell sequence. The strict C# runner checks fresh reports, process exits, engine errors, assembly identity and bounded memory together for its registered modes.
 
 `cave-streaming-focused-only` provides a quick repeat of the focused repair/footprint checks but deliberately skips regeneration of the three original production-region golden cases; it is not a substitute for `cave-streaming-repair-only`. The live acceptance modes are `live-procedural-cave` and `live-cave-from-deep` on the same migration scene.
 
@@ -276,6 +322,22 @@ The optional `material-lod-baseline` scene argument requires `PREDATOR_ISLE_MATE
 
 <!-- FINAL_CI_AND_MERGE_RESULTS: root fills after the final checkpoint, PR checks, and requested integration. Do not infer merge from a local build or intermediate checkpoint. -->
 
-**Pending final record.** Add the final development commit, PR URL, exact tested commit, applicable workflow run URLs and conclusions, artifact links, and final `main` integration commit/status. Preserve failed or platform-limited checks with their disposition. The published checkpoint links at the top establish recovery points; this section is the authority for final CI and integration status.
+### Checkpoint7: completed validation, no merge
+
+The tested development head is `0521a59c559a393ae09b457aa5e81ffb955eca0f`, through pull request #8. GitHub tested PR merge revision `113508c`; its game assembly has SHA256 `439abe019e5ebd478c72adca679fb118baa8681309ffa164e63aad0e430ada84` and MVID `1d076921-875f-41e3-957e-353f8513ee82`. Starting `main` remains `e6cee6926a680ca4d77893204673d366150698a2`; there is no integration commit.
+
+| Workflow | Recorded result |
+| --- | --- |
+| [C# build](https://github.com/Hi62384/predator-isle/actions/runs/46584355286) | Passed. |
+| [Frame pacing and throughput](https://github.com/Hi62384/predator-isle/actions/runs/46584355277) | Historical-baseline throughput passed. Production flight assertions passed but native-resource errors failed the runner; turn assertions passed but the process exited139 after shutdown. Overall failed. |
+| [Vulkan validation](https://github.com/Hi62384/predator-isle/actions/runs/46584355266) | All six jobs passed, including Mobile and Forward+ terrain and ordinary/mixed cave rendering. |
+| [Cave validation](https://github.com/Hi62384/predator-isle/actions/runs/46584355300) | Extended survey, live collision and export passed. Strict startup-bake comparison failed. Overall failed. |
+| [Native validation](https://github.com/Hi62384/predator-isle/actions/runs/46584355315) | Linux validation passed. Windows builds passed; import failed on unavailable Blender configuration, so Windows runtime steps were skipped. Overall failed. |
+
+The throughput workflow compared against historical revision `1ff1a3e442d60d494f7ef89961827d5c12ad5b9a`, which requested 63 patches and a different actual extent. It did not compare against starting `main`'s 299-patch architecture. The separate local comparisons above retain their own fixtures, identities and conclusions.
+
+The flight failure reported 28 Jolt shapes, 26 dummy textures, four meshes, five materials, one shader and 41 resources still in use at exit. The turn failure occurred after its semantic report and completed shutdown journal, with no native backtrace. Two later verbose Linux controls exited cleanly; they do not explain or resolve either failure. Full job/artifact identities and the bounded follow-up evidence are in [ci-checkpoint7-verification.json](ci-checkpoint7-verification.json) and [frame-exit-verification.json](frame-exit-verification.json).
+
+**Final acceptance and integration remain pending.** Preserve these failed and platform-limited outcomes when adding later checkpoint results. A clean local process, a compilation, or a successful individual CI job is not a complete stability or performance acceptance result.
 
 Relevant workflow definitions include [C# build validation](../../.github/workflows/godot-csharp-build.yml), [native validation](../../.github/workflows/terrain-native-validation.yml), [Vulkan validation](../../.github/workflows/terrain-vulkan-validation.yml), and [frame pacing](../../.github/workflows/terrain-frame-pacing.yml). Their final run results are intentionally not inferred from the local matrix.

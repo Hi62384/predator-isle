@@ -607,6 +607,21 @@ public sealed class TerrainRingStream : IDisposable
     public int RunningJobs=>jobs.Count+(preparation is not null?1:0);
     internal int NumericalJobs=>ConcurrentPublication?jobs.Count:RunningJobs;
     public int PendingPatches=>pending.Count(key=>wanted.Contains(key));
+    // NeedsWorker also includes a completed cut awaiting publication. That
+    // acknowledgment must not withhold an otherwise idle slot from its own
+    // clipped-parent collision dependency.
+    internal bool HasNumericalWork
+    {
+        get
+        {
+            if(jobs.Count>0)return true;
+            if(requested is null||LastError.Length>0)return false;
+            EnsurePriorities();
+            return pending.Any(key=>(wanted.Contains(key)||prefetch.Contains(key))&&
+                !ready.ContainsKey(key)&&RunnableInMode(key)&&!LatticeJobPending(key))||
+                flightQueue.Any(key=>RunnableInMode(key)&&!FlightFinished(key)&&!LatticeJobPending(key));
+        }
+    }
     internal bool NeedsWorker
     {
         get

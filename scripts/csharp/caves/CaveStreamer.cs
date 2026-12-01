@@ -105,6 +105,7 @@ public partial class CaveStreamer : Node3D
     public void initialize(Node3D terrain_node)
     {
         stopped=false;discoveryCache.Clear();compiledFields.Clear();host=terrain_node;
+        ResetPartitionReadiness();
         interestBundleId=-1;confirmedUnderground=false;groundSamplePosition=Vector2.Inf;lastInterestFrame=ulong.MaxValue;
         configuration=host.Get("cave_settings").As<Resource>().DuplicateDeep(Resource.DeepDuplicateMode.All);
         if(Flag("enabled") && terrain_node is not ChunkTerrain { authority_only:true })
@@ -114,7 +115,7 @@ public partial class CaveStreamer : Node3D
         }
         // Automatic mode samples full cave mesh latency; explicit GPU mode
         // still exercises the backend on a software graphics device for tests.
-        var args=OS.GetCmdlineUserArgs();bool forced=args.Contains("terrain-cave-gpu=on");
+        var args=OS.GetCmdlineUserArgs();partitionReadinessTrace=args.Contains("trace");bool forced=args.Contains("terrain-cave-gpu=on");
         if(caveGpu is null&&terrain_node is ChunkTerrain terrain&&!terrain.authority_only&&
            DisplayServer.GetName()!="headless"&&!args.Contains("terrain-cave-gpu=off")&&
            (forced||ChunkTerrain.UseGpuGeneration(terrain.ring_settings.generation_backend,false,DisplayServer.GetName(),RenderingServer.GetVideoAdapterName())))
@@ -308,7 +309,7 @@ public partial class CaveStreamer : Node3D
             CancelCellUpload();
             PendingRimColumns=new();
             attemptedColumns=null;generatedSurface=null;reserve_detail(new D());
-            _region=cell;_generation++;_wanted.Clear();_pending.Clear();_ready.Clear();_last_plan=Vector3.Inf;_discovery_pending=!discoveryCache.TryGet(cell,out var cached);_bundle=cached;
+            _region=cell;_generation++;ResetPartitionReadiness();_wanted.Clear();_pending.Clear();_ready.Clear();_last_plan=Vector3.Inf;_discovery_pending=!discoveryCache.TryGet(cell,out var cached);_bundle=cached;
             if(_bundle.Count==0 && forecastSurface!=null)
             {
                 var forecastMap=forecastSurface["map"].AsGodotDictionary();
@@ -698,6 +699,13 @@ public partial class CaveStreamer : Node3D
     public void shutdown()
     {
         if(stopped)return;stopped=true;
+        // Cancellation drops transient holders before the native queue joins.
+        // Keep their outer transactions until that join, then release only
+        // owned references without restoring obsolete shared patches.
+        var transactions=new HashSet<CaveSurfaceTransaction>();
+        void Retain(CaveSurfaceTransaction? transaction){if(transaction is not null)transactions.Add(transaction);}
+        Retain(_surface_transaction);Retain(_surface_prepared);Retain(ringRebind);Retain(initialUpload?.Transaction);
+        ResetPartitionReadiness();
         mouthReservations.Clear();reservationBundle=null;
         foreach(var cancellation in jobCancellation.Values)cancellation.Cancel();
         CancelCellUpload();stagedCellUpload?.Dispose();stagedCellUpload=null;
@@ -720,9 +728,24 @@ public partial class CaveStreamer : Node3D
         compiledFields.Clear();
         _jobs.Clear();_ready.Clear();_idle.Clear();_surface_batch=null;_surface_request=new();_surface_build_pending=false;_surface_transaction?.reset();clear_surface_staging();_frontiers.Synchronize(_cells,false,false);
         foreach(var value in _cells.Values){var node=value.As<Node3D>();if(Valid(node))node!.GetNode<StaticBody3D>("CaveCollision").CollisionLayer=0;}_cells.Clear();
+        foreach(var transaction in transactions)transaction.ReleaseOwnedReferences();
+        _surface_transaction=null;_surface_snapshot=new();_rebuild_nodes=new();_surface_owned=new();_surface_columns=new();
+        // These completed products may still hold large native packed arrays
+        // or shared maps. Drop only our references; another reader may retain
+        // the same immutable dictionaries and resource/configuration graph.
+        generatedSurface=null;forecastSurface=null;forecastRegion=null;previewPending=false;prefetchPending=false;
+        attemptedColumns=null;_bundle=new();_detail_columns=new();
+        _materials.Clear();defaultMaterialTemplate=null;
+        _renderer.ReleaseCachedReferences();parentCut.ReleaseCachedReferences();
+        _water.ReleaseCachedReferences();_palette.ReleaseCachedReferences();_frontiers.ReleaseCachedReferences();
+        _biomeMaterials.ReleaseCachedReferences();_features.ReleaseCachedReferences();
+        caveGpu=null;configuration=null;host=null;
     }
     public override void _ExitTree()=>shutdown();
-    public A active_parent_nodes()=>new(host!.Get("_active_chunks").AsGodotDictionary().Values);
+    // Godot Dictionary.Values already returns a fresh owning native Array.
+    // Preserve that independent snapshot without copying all values through
+    // another managed enumeration and native Add for every readiness retry.
+    public A active_parent_nodes()=>(A)host!.Get("_active_chunks").AsGodotDictionary().Values;
     public Godot.Collections.Array<Rect2> detail_rectangles()
     {
         var result=new Godot.Collections.Array<Rect2>();
@@ -755,6 +778,104 @@ public partial class CaveStreamer : Node3D
     // existing entrance in another region. During a discovery handoff retain
     // the old canonical cut and rebind its current parents.
     internal bool CanRetireSurface => _bundle.Count>0 && !_bundle.ContainsKey("local_only") && !_discovery_pending;
+    private enum PartitionReadinessReason
+    {
+        Unobserved,Stopped,SolidCoverage,UnchangedParents,RingRebind,
+        TeleportExistingCut,TeleportPreparedCut,TeleportClosingCut,
+        DetailPreparedCut,FallbackAlreadyRequested,CanonicalPreviewRebind,
+        CanonicalPreviewWait,FallbackCaptured,NoPublishedCut,CurrentParentSnapshot,
+        RetiringCut,PreparedParentSnapshot,RingRebindPrepared,RingRebindWaiting,
+        FallbackPreparation,FallbackParentSnapshot
+    }
+    private enum RingRebindResult { Unobserved,NoCommittedCut,NoncanonicalParent,PreparationRejected,Waiting,Ready }
+    private PartitionReadinessReason partitionReadinessReason;
+    private RingRebindResult ringRebindResult;
+    private bool partitionReadinessObserved,partitionReadinessReady,partitionReadinessTrace;
+    private int partitionProposedParents;
+    private long partitionReadinessChecks,partitionReadinessFailures,ringRebindCancellations;
+    private ulong partitionDecisionUsec,partitionReasonUsec,partitionBlockedUsec,partitionTraceUsec;
+    private void ResetPartitionReadiness()
+    {
+        partitionReadinessReason=stopped?PartitionReadinessReason.Stopped:PartitionReadinessReason.Unobserved;
+        ringRebindResult=RingRebindResult.Unobserved;
+        partitionReadinessObserved=false;partitionReadinessReady=false;partitionProposedParents=0;
+        partitionReadinessChecks=0;partitionReadinessFailures=0;ringRebindCancellations=0;
+        partitionDecisionUsec=0;partitionReasonUsec=0;partitionBlockedUsec=0;partitionTraceUsec=0;
+    }
+    private bool RecordPartitionReadiness(bool ready,PartitionReadinessReason reason,int proposedParents)
+    {
+        // The ordinary path retains only bounded scalar state. Detailed native
+        // container/transaction observations are made on demand or under trace.
+        ulong now=Time.GetTicksUsec();
+        bool changed=!partitionReadinessObserved||partitionReadinessReady!=ready||partitionReadinessReason!=reason;
+        if(ready)partitionBlockedUsec=0;
+        else if(!partitionReadinessObserved||partitionReadinessReady)partitionBlockedUsec=now;
+        if(changed)partitionReasonUsec=now;
+        partitionReadinessObserved=true;partitionReadinessReady=ready;partitionReadinessReason=reason;
+        partitionProposedParents=proposedParents;partitionDecisionUsec=now;
+        partitionReadinessChecks++;if(!ready)partitionReadinessFailures++;
+        if(partitionReadinessTrace&&(changed||!ready&&now-partitionTraceUsec>=500000))
+        {
+            partitionTraceUsec=now;
+            using var snapshot=PartitionReadinessDiagnostics;
+            GD.Print("CAVE_PARTITION_READINESS "+Json.Stringify(snapshot));
+        }
+        return ready;
+    }
+    private static int DiagnosticArrayCount(D data,string key)=>
+        data.TryGetValue(key,out var value)&&value.VariantType==Variant.Type.Array?value.AsGodotArray().Count:0;
+    internal D PartitionReadinessDiagnostics
+    {
+        get
+        {
+            ulong now=Time.GetTicksUsec();
+            var batch=_surface_batch;
+            return new D
+            {
+                ["time_ms"]=now/1000.0,["observed"]=partitionReadinessObserved,
+                ["ready"]=partitionReadinessObserved?Variant.From(partitionReadinessReady):default,
+                ["reason"]=partitionReadinessReason.ToString(),["stopped"]=stopped,
+                ["blocked"]=partitionReadinessObserved&&!partitionReadinessReady&&!stopped,
+                ["blocked_ms"]=partitionBlockedUsec==0?0:(now-partitionBlockedUsec)/1000.0,
+                ["reason_ms"]=partitionReasonUsec==0?0:(now-partitionReasonUsec)/1000.0,
+                ["decision_age_ms"]=partitionDecisionUsec==0?0:(now-partitionDecisionUsec)/1000.0,
+                ["checks"]=partitionReadinessChecks,["failed_checks"]=partitionReadinessFailures,
+                ["proposed_parents"]=partitionProposedParents,["generation"]=_generation,
+                ["terrain_partition_revision"]=host is ChunkTerrain terrain?terrain.partition_revision:-1L,
+                ["interest"]=_surface_interest,["protected_point"]=_protected_point,["status"]=surface_status,
+                ["detail_columns"]=new A(_detail_columns.Keys),["published_columns"]=new A(_surface_columns.Keys),
+                ["rebuild_columns"]=new A(_rebuild_columns.Keys),["rebuild_parents"]=_rebuild_nodes.Count,
+                ["preview_pending"]=previewPending,["generated_surface"]=generatedSurface is not null,
+                ["attempted_columns"]=attemptedColumns is null?new A():new A(attemptedColumns.Keys),
+                ["attempted_cache_only"]=attemptedCacheOnly,["deferred_preview"]=deferredEntrancePreview is not null,
+                ["surface_serial"]=_surface_serial,["surface_request"]=_surface_request.Count>0,
+                ["surface_build_pending"]=_surface_build_pending,["surface_staging"]=_surface_staging.Count>0,
+                ["staging_remaining_cells"]=DiagnosticArrayCount(_surface_staging,"remaining"),
+                ["staging_attached_cells"]=DiagnosticArrayCount(_surface_staging,"nodes"),
+                ["staging_pending_cell"]=stagedCellUpload is not null,
+                ["staging_pending_cell_ready"]=stagedCellUpload?.Ready??false,
+                ["staging_pending_cell_failed"]=stagedCellUpload?.Failed??false,
+                ["batch"]=batch is null?new D():new D
+                {
+                    ["id"]=batch.id,["generation"]=batch.generation,["groups"]=batch.groups.Count,
+                    ["dispatched"]=batch.cursor,["received"]=batch.received.Count,["failure"]=batch.failure
+                },
+                ["initial_upload"]=initialUpload is not {} upload?new D():new D
+                {
+                    ["mouth"]=upload.Mouth,["cursor"]=upload.Cursor,["cells"]=upload.Cells.Count,
+                    ["attached"]=upload.Nodes.Count,["pending_cell"]=upload.PendingNode is not null,
+                    ["pending_cell_ready"]=upload.PendingNode?.Ready??false,
+                    ["parent_transaction"]=upload.Transaction is not null
+                },
+                ["ring_rebind_result"]=ringRebindResult.ToString(),["ring_rebind_cancellations"]=ringRebindCancellations,
+                ["ring_rebind_previous_current"]=ringRebind is not null&&ReferenceEquals(ringRebind.previous,_surface_transaction),
+                ["ring_rebind"]=ringRebind?.ReadinessDiagnostics??new D(),
+                ["prepared_previous_current"]=_surface_prepared is not null&&ReferenceEquals(_surface_prepared.previous,_surface_transaction),
+                ["surface_prepared"]=_surface_prepared?.ReadinessDiagnostics??new D(),
+                ["native"]=ParentCollisionProfile,["worker_limit"]=auxiliaryWorkerLimit,["jobs"]=JobDiagnostics()
+            };
+        }
+    }
     public bool partition_ready(A nodes)
     {
         _close_surface_on_partition=false;
@@ -762,7 +883,7 @@ public partial class CaveStreamer : Node3D
         // complete visual surface and collision. Let that solid coverage publish
         // while the independent entrance upload binds to the current parents.
         // Teleports still require the destination opening to be ready.
-        if(!Teleport&&_surface_transaction==null)return true;
+        if(!Teleport&&_surface_transaction==null)return RecordPartitionReadiness(true,PartitionReadinessReason.SolidCoverage,nodes.Count);
         // The proposed partition contains all surviving terrain, including
         // old parents around a still-hidden entrance. Their mere presence must
         // not make an unrelated publication wait for that entrance.
@@ -770,7 +891,7 @@ public partial class CaveStreamer : Node3D
         {
             var affected=_detail_columns.Duplicate();
             foreach(var key in _surface_columns.Keys)affected[key]=true;
-            if(_renderer.SameParents(active_parent_nodes(),nodes,affected))return true;
+            if(_renderer.SameParents(active_parent_nodes(),nodes,affected))return RecordPartitionReadiness(true,PartitionReadinessReason.UnchangedParents,nodes.Count);
         }
         // A prepared replacement may predate current entrance interests.
         if(_surface_prepared is not null&&!PreservesRetainedSurface(_surface_prepared.columns))
@@ -782,18 +903,25 @@ public partial class CaveStreamer : Node3D
             if(Teleport||ringRebind.previous!=_surface_transaction||
                 !ringRebind.columns.RecursiveEqual(_surface_columns)||
                 !_renderer.matches(new D{["sources"]=ringRebindSources!},nodes,_surface_columns))CancelRingRebind();
-            else return ringRebind.ready_to_commit();
+            else
+            {
+                // A new ring request may retain these exact staged parents.
+                // Reassociate only after the exhaustive current snapshot match;
+                // the worker admission path never makes that assumption itself.
+                ringRebindPublication=(host as ChunkTerrain)?.RingPublicationGeneration??-1;
+                return RecordPartitionReadiness(ringRebind.ready_to_commit(),PartitionReadinessReason.RingRebind,nodes.Count);
+            }
         }
         if(Teleport)
         {
             var destination=nearby_columns(host!.Get("_teleport_destination").AsVector3());
             if(destination.Count>0)
             {
-                if(_surface_transaction!=null&&destination.RecursiveEqual(_surface_columns)&&_renderer.matches(_surface_snapshot,nodes,_surface_columns))return true;
+                if(_surface_transaction!=null&&destination.RecursiveEqual(_surface_columns)&&_renderer.matches(_surface_snapshot,nodes,_surface_columns))return RecordPartitionReadiness(true,PartitionReadinessReason.TeleportExistingCut,nodes.Count);
                 _rebuild_nodes=nodes;_rebuild_columns=destination;
-                return _surface_prepared!=null&&_surface_prepared.ready_to_commit()&&_surface_staging["request"].AsGodotDictionary()["columns"].AsGodotDictionary().RecursiveEqual(destination)&&_renderer.matches(_surface_staging["request"].AsGodotDictionary()["snapshot"].AsGodotDictionary(),nodes,destination);
+                return RecordPartitionReadiness(_surface_prepared!=null&&_surface_prepared.ready_to_commit()&&_surface_staging["request"].AsGodotDictionary()["columns"].AsGodotDictionary().RecursiveEqual(destination)&&_renderer.matches(_surface_staging["request"].AsGodotDictionary()["snapshot"].AsGodotDictionary(),nodes,destination),PartitionReadinessReason.TeleportPreparedCut,nodes.Count);
             }
-            if(_surface_transaction!=null){_close_surface_on_partition=true;return true;}
+            if(_surface_transaction!=null){_close_surface_on_partition=true;return RecordPartitionReadiness(true,PartitionReadinessReason.TeleportClosingCut,nodes.Count);}
         }
         // Build against the incoming terrain while it is still staged. Commit
         // its collision, surface cut and cave lining in the same publication.
@@ -803,17 +931,17 @@ public partial class CaveStreamer : Node3D
             {
                 var prepared = _surface_staging["request"].AsGodotDictionary();
                 if (_renderer.matches(prepared["snapshot"].AsGodotDictionary(),nodes,_detail_columns))
-                    return true;
+                    return RecordPartitionReadiness(true,PartitionReadinessReason.DetailPreparedCut,nodes.Count);
             }
-            if (_rebuild_nodes.Count > 0 && _rebuild_nodes.RecursiveEqual(nodes)) return false;
+            if (_rebuild_nodes.Count > 0 && _rebuild_nodes.RecursiveEqual(nodes)) return RecordPartitionReadiness(false,PartitionReadinessReason.FallbackAlreadyRequested,nodes.Count);
             if(host is ChunkTerrain { nested_rings:true,authority_only:false }&&!Teleport&&
                 (previewPending||initialUpload!=null||generatedSurface!=null||attemptedColumns is null||
                     !attemptedColumns.RecursiveEqual(_detail_columns)))
             {
                 // The preview will cut whatever parent terrain is current.
                 // Rebind a previously published mouth without rebuilding it.
-                if(_surface_transaction!=null&&RebindRingParents(nodes))return true;
-                return !_renderer.TouchesAny(nodes,_detail_columns)&&_surface_transaction==null;
+                if(_surface_transaction!=null&&RebindRingParents(nodes))return RecordPartitionReadiness(true,PartitionReadinessReason.CanonicalPreviewRebind,nodes.Count);
+                return RecordPartitionReadiness(!_renderer.TouchesAny(nodes,_detail_columns)&&_surface_transaction==null,PartitionReadinessReason.CanonicalPreviewWait,nodes.Count);
             }
             var staged = _renderer.capture(nodes,_detail_columns);
             if (staged["valid"].AsBool())
@@ -822,38 +950,64 @@ public partial class CaveStreamer : Node3D
                 _rebuild_columns = _detail_columns.Duplicate();
                 if (_surface_batch == null && !_surface_build_pending && _surface_staging.Count == 0)
                     _surface_request = new D { ["bundle"]=_bundle, ["snapshot"]=staged, ["columns"]=_rebuild_columns };
-                return false;
+                return RecordPartitionReadiness(false,PartitionReadinessReason.FallbackCaptured,nodes.Count);
             }
             _rebuild_nodes = new();
         }
-        if(_surface_transaction==null)return true;
-        if(_renderer.matches(_surface_snapshot,nodes,_surface_columns))return true;
+        if(_surface_transaction==null)return RecordPartitionReadiness(true,PartitionReadinessReason.NoPublishedCut,nodes.Count);
+        if(_renderer.matches(_surface_snapshot,nodes,_surface_columns))return RecordPartitionReadiness(true,PartitionReadinessReason.CurrentParentSnapshot,nodes.Count);
         if((CanRetireSurface && surface_distance(_protected_point)>96 &&
             RetainedSurfaceColumns(_surface_interest).Count==0 &&
-            !_surface_columns.Keys.Any(key=>_detail_columns.ContainsKey(key)))||Teleport){_close_surface_on_partition=true;return true;}
+            !_surface_columns.Keys.Any(key=>_detail_columns.ContainsKey(key)))||Teleport){_close_surface_on_partition=true;return RecordPartitionReadiness(true,PartitionReadinessReason.RetiringCut,nodes.Count);}
         if(_surface_prepared?.ready_to_commit()==true)
         {
             var prepared=_surface_staging["request"].AsGodotDictionary();
             if(_renderer.matches(prepared["snapshot"].AsGodotDictionary(),nodes,prepared["columns"].AsGodotDictionary()))
-                return true;
+                return RecordPartitionReadiness(true,PartitionReadinessReason.PreparedParentSnapshot,nodes.Count);
         }
         if (host is ChunkTerrain { nested_rings: true, authority_only: false })
         {
-            if(RebindRingParents(nodes))return true;
-            if(ringRebind is not null)return false;
+            if(RebindRingParents(nodes))return RecordPartitionReadiness(true,PartitionReadinessReason.RingRebindPrepared,nodes.Count);
+            if(ringRebind is not null)return RecordPartitionReadiness(false,PartitionReadinessReason.RingRebindWaiting,nodes.Count);
         }
         _rebuild_nodes=nodes;_rebuild_columns=_surface_columns.Duplicate();
-        if(_surface_prepared==null||!_surface_prepared.ready_to_commit())return false;
-        var request=_surface_staging["request"].AsGodotDictionary();return _renderer.matches(request["snapshot"].AsGodotDictionary(),nodes,request["columns"].AsGodotDictionary());
+        if(_surface_prepared==null||!_surface_prepared.ready_to_commit())return RecordPartitionReadiness(false,PartitionReadinessReason.FallbackPreparation,nodes.Count);
+        var request=_surface_staging["request"].AsGodotDictionary();return RecordPartitionReadiness(_renderer.matches(request["snapshot"].AsGodotDictionary(),nodes,request["columns"].AsGodotDictionary()),PartitionReadinessReason.FallbackParentSnapshot,nodes.Count);
     }
     // The ring portal is carved on a canonical grid. Changing the LOD around
     // an existing cut only needs new parent masks and clipped parent colliders.
     private CaveSurfaceTransaction? ringRebind;
     private D? ringRebindSources;
+    private long ringRebindPublication=-1;
+    internal bool HasPublicationNativeDependency
+    {
+        get
+        {
+            if(stopped||host is not ChunkTerrain terrain||Teleport||parentCollision.Running>0||
+                ringRebind is not {prepared:true,committed:false} next||
+                next.NativePreparation is not {Complete:false,Cancelled:false}||
+                _surface_transaction is not {committed:true} current||next.previous!=current||
+                ringRebindPublication!=terrain.RingPublicationGeneration||
+                !next.columns.RecursiveEqual(_surface_columns))return false;
+            return next.InputsCurrent();
+        }
+    }
+    internal bool DispatchPublicationNative(int availableWorkers)
+    {
+        if(availableWorkers<=0||stopped)return false;
+        // A completed task still owns its ticket until collection. Recheck
+        // after joining so an already-ready dependency cannot admit unrelated
+        // queued work through this narrowly scoped reservation.
+        parentCollision.Collect();
+        if(!HasPublicationNativeDependency)return false;
+        // Preserve the bounded FIFO, including earlier protected cell uploads.
+        return parentCollision.Dispatch(1);
+    }
     private void CancelRingRebind()
-    {ringRebind?.CancelPreparation();ringRebind=null;ringRebindSources=null;}
+    {if(ringRebind is not null)ringRebindCancellations++;ringRebind?.CancelPreparation();ringRebind=null;ringRebindSources=null;ringRebindPublication=-1;}
     private bool RebindRingParents(A nodes)
     {
+        ringRebindResult=RingRebindResult.NoCommittedCut;
         if (_surface_transaction is not { committed: true } current) return false;
         var parents = new A();
         var sources = new D();
@@ -862,7 +1016,8 @@ public partial class CaveStreamer : Node3D
         {
             var node = value.As<MeshInstance3D>();
             if (!_renderer.Touches(node, columnBounds)) continue;
-            if (!node.Mesh.GetMeta("terrain_canonical_surface", false).AsBool()) return false;
+            if (!node.Mesh.GetMeta("terrain_canonical_surface", false).AsBool())
+            {ringRebindResult=RingRebindResult.NoncanonicalParent;return false;}
             TerrainGpuGrids.EnsureCpuSurface(node);
             parents.Add(node);
             sources[node.GetMeta("tile").AsVector3I().ToString()] = new D
@@ -877,11 +1032,14 @@ public partial class CaveStreamer : Node3D
             collision_enabled = current.collision_enabled,
             common_vertex_projection = current.common_vertex_projection
         };
+        ringRebindResult=RingRebindResult.PreparationRejected;
         if (!next.prepare(parents, current.patches, _surface_columns, new Vector2(_protected_point.X,_protected_point.Z), current))
             return false;
         ringRebind = next;
         ringRebindSources = sources;
-        return next.ready_to_commit();
+        ringRebindPublication=(host as ChunkTerrain)?.RingPublicationGeneration??-1;
+        bool ready=next.ready_to_commit();ringRebindResult=ready?RingRebindResult.Ready:RingRebindResult.Waiting;
+        return ready;
     }
     public void partition_committed()
     {
@@ -897,7 +1055,7 @@ public partial class CaveStreamer : Node3D
                 clear_surface_staging();
             }
             else ringRebind.CancelPreparation();
-            ringRebind=null;ringRebindSources=null;
+            ringRebind=null;ringRebindSources=null;ringRebindPublication=-1;
         }
         if(_close_surface_on_partition){close_surface();_close_surface_on_partition=false;_rebuild_nodes=new();_rebuild_columns=new();}
         if(_surface_prepared!=null)
@@ -1164,6 +1322,7 @@ public partial class CaveStreamer : Node3D
     {
         ["status"]=surface_status,["jobs"]=JobDiagnostics(),["worker_limit"]=auxiliaryWorkerLimit,
         ["cache"]=EntranceCacheProfile,["native"]=ParentCollisionProfile,
+        ["partition_readiness"]=PartitionReadinessDiagnostics,
         ["published_columns"]=new A(_surface_columns.Keys),["detail_columns"]=new A(_detail_columns.Keys),
         ["preview_columns"]=attemptedColumns is null?new A():new A(attemptedColumns.Keys),
         ["waiting_preview_columns"]=CurrentDeferredEntranceColumns() is {} deferred?new A(deferred.Keys):new A(),
@@ -1700,6 +1859,7 @@ public partial class CaveStreamer : Node3D
             ["resident_cells"]=new A(_cells.Keys),["wanted_cells"]=new A(_wanted.Keys),["pending_cells"]=_pending.Duplicate(),["all_bundle_cells"]=Get(_bundle,"cells",new A()),
             ["active_collision_frontiers"]=frontierFaces,["surface_status"]=surface_status,["last_error"]=last_error,
             ["entrance_cache"]=EntranceCacheProfile,
+            ["partition_readiness"]=PartitionReadinessDiagnostics,
             ["underground_state"]=UndergroundState,["cancelled_jobs"]=CancelledJobs,["worker_limit"]=auxiliaryWorkerLimit,
             ["jobs"]=JobDiagnostics()};
         return report;

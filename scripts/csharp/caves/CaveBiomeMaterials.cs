@@ -10,6 +10,11 @@ namespace PredatorIsle.Caves;
 public partial class CaveBiomeMaterials : RefCounted
 {
     private readonly CaveBiomeBlend _blend = new(); private readonly Dictionary<string, Shader> _shaders = new(); private readonly Queue<string> _ring = new();
+    internal void ReleaseCachedReferences()
+    {
+        _shaders.Clear();
+        _ring.Clear();
+    }
     public Resource? definition(Resource? registry, string id)
     {
         if (registry == null) return null; foreach (var value in registry.Get("definitions").AsGodotArray()) { var item = value.As<Resource>(); if (item.Get("biome_id").AsString() == id) return item; } return null;

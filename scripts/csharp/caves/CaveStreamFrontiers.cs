@@ -76,6 +76,12 @@ public partial class CaveStreamFrontiers : RefCounted
     }
     private Shader? occlusionShader;
     private ShaderMaterial? sharedOcclusion, legacyOcclusion;
+    internal void ReleaseCachedReferences()
+    {
+        occlusionShader=null;
+        sharedOcclusion=null;
+        legacyOcclusion=null;
+    }
     private ShaderMaterial Occlusion(bool commonProjection)
     {
         // A frontier is not rock geometry. Use a dark, opaque cave-air

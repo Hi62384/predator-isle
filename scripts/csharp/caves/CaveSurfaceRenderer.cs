@@ -17,6 +17,19 @@ public partial class CaveSurfaceRenderer : RefCounted
     private static Shader? _grassAndCoastShader;
     private readonly Dictionary<ulong,MeshInstance3D> _parentDifference = new();
     private bool _parentComparisonActive;
+    // Terminal stream cleanup releases only this owner's cached references.
+    // Published nodes and other streams may still use the same Resources.
+    internal void ReleaseCachedReferences()
+    {
+        _shaders.Clear();
+        _shaderRing.Clear();
+        _water.ReleaseCachedReferences();
+        _frontiers.ReleaseCachedReferences();
+        _palette.ReleaseCachedReferences();
+        _biomes.ReleaseCachedReferences();
+        _features.ReleaseCachedReferences();
+        _surfaceShader.ReleaseCachedReferences();
+    }
     private static Variant Get(D d, string key, Variant fallback = default) => d.ContainsKey(key) ? d[key] : fallback;
     private static string Hash(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value))).ToLowerInvariant();
     internal static Rect2[] ColumnBounds(D columns)
@@ -81,11 +94,34 @@ public partial class CaveSurfaceRenderer : RefCounted
 
     internal bool Touches(MeshInstance3D node, ReadOnlySpan<Rect2> columns)
     {
-        if (columns.IsEmpty || !GodotObject.IsInstanceValid(node) || node.Mesh == null) return false;
+        if (columns.IsEmpty || !GodotObject.IsInstanceValid(node)) return false;
+        var mesh=node.Mesh;
+        if(mesh is null)return false;
         var position = node.GlobalPosition;
         var offset = new Vector2(position.X, position.Z);
         if(node.HasMeta("terrain_owned_regions"))
         {
+            // UploadRings emits this bound with the exact owned rectangles.
+            // Read it from the current immutable mesh, never from a cached
+            // readiness result or mesh AABB (GPU carriers may have no ground
+            // vertices). Unknown meshes retain the exhaustive ownership path.
+            if(mesh.HasMeta("terrain_owned_bounds"))
+            {
+                var whole=mesh.GetMeta("terrain_owned_bounds").AsRect2();
+                // The exact loop rounds (region.Position + offset) before
+                // adding region.Size. Outward double bounds cover both float
+                // additions, including fractional spans at large coordinates.
+                const double floatRoundGuard=1.0/(1<<21);
+                double guardX=(Math.Abs((double)offset.X)+Math.Abs((double)whole.Position.X)+Math.Abs((double)whole.Size.X))*floatRoundGuard+float.Epsilon;
+                double guardZ=(Math.Abs((double)offset.Y)+Math.Abs((double)whole.Position.Y)+Math.Abs((double)whole.Size.Y))*floatRoundGuard+float.Epsilon;
+                double minX=(double)offset.X+whole.Position.X-guardX,maxX=(double)offset.X+whole.End.X+guardX;
+                double minZ=(double)offset.Y+whole.Position.Y-guardZ,maxZ=(double)offset.Y+whole.End.Y+guardZ;
+                bool overlaps=false;
+                foreach(var column in columns)
+                    if(minX<column.End.X&&maxX>column.Position.X&&minZ<column.End.Y&&maxZ>column.Position.Y)
+                    {overlaps=true;break;}
+                if(!overlaps)return false;
+            }
             foreach(var value in node.GetMeta("terrain_owned_regions").AsGodotArray())
             {
                 var owned=value.AsRect2();owned.Position+=offset;

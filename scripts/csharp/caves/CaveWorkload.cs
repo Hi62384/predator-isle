@@ -213,6 +213,7 @@ public partial class CaveWorkload : RefCounted
             byte[] cells=GD.VarToBytes(surface["cells"]);
             resource.SetMeta("cells_bytes",cells);
             resource.SetMeta("cells_sha256",Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(cells)));
+            resource.SetMeta(CaveEntranceMaterialEncoding.Metadata,CaveEntranceMaterialEncoding.Current);
             resource.SetMeta("signature",signature);
             resource.SetMeta("scope",scope);
             var point=mouth["point"].AsVector3();
@@ -224,6 +225,18 @@ public partial class CaveWorkload : RefCounted
         ClearSurface();
     }
     internal static A? ReadEntranceCells(Resource resource)
+    {
+        var cells=ReadStoredEntranceCells(resource);
+        if(cells is null)return null;
+        var version=resource.GetMeta(CaveEntranceMaterialEncoding.Metadata,CaveEntranceMaterialEncoding.Legacy);
+        if(version.VariantType!=Variant.Type.Int||version.AsInt64() is <int.MinValue or >int.MaxValue)return null;
+        return CaveEntranceMaterialEncoding.TryConvert(cells,version.AsInt32())?cells:null;
+    }
+
+    // Raw asset integrity remains independent from runtime material units.
+    // Each call decodes a fresh private graph; no shared Resource or caller's
+    // existing decoded graph is changed by the subsequent version adapter.
+    internal static A? ReadStoredEntranceCells(Resource resource)
     {
         CaveJobCancellation.Checkpoint();
         if(!resource.HasMeta("cells_bytes")||!resource.HasMeta("cells_sha256"))return null;
@@ -246,6 +259,9 @@ public partial class CaveWorkload : RefCounted
             var cell=item.AsGodotDictionary();
             if(!cell.ContainsKey("key")||!cell.ContainsKey("groups")||!cell.ContainsKey("collision_faces"))return null;
         }
+        CaveJobCancellation.Checkpoint();
+        if(!bytes.AsSpan().SequenceEqual(GD.VarToBytes(cells)))return null;
+        CaveJobCancellation.Checkpoint();
         return cells;
     }
 

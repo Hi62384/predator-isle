@@ -99,11 +99,19 @@ public partial class MigrationChecks : Node
             if(Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-integration-only")>=0)
             {
                 _mode="cave-integration";
+                CaveEntranceMaterialEncodingChecks.Run(Require);
                 CaveSettingsChecks.Run(Require);CaveDefinitionChecks.Run(Require);
                 CaveSurfaceCutChecks.Run(Require);CaveContextChecks.Run(Require);
                 CaveTransactionChecks.Run(this,Require);CaveRendererChecks.Run(this,Require);
                 CaveFrontierChecks.Run(this,Require);SurfaceBatchChecks.Run(Require);
                 MigrationEvidence.Write(_mode,_checks,true);GD.Print($"Cave streaming integration checks passed: {_checks}");
+                await Finish();return;
+            }
+            if(Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-material-encoding-only")>=0)
+            {
+                _mode="cave-material-encoding";var evidence=CaveEntranceMaterialEncodingChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Entrance material encoding checks passed: {_checks}");
                 await Finish();return;
             }
             if(Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-authority-only")>=0)
@@ -118,6 +126,13 @@ public partial class MigrationChecks : Node
                 _mode="cave-lifetime";var evidence=CaveLifetimeChecks.Run(Require);
                 MigrationEvidence.Write(_mode,_checks,true,evidence);
                 GD.Print($"Cave resource lifetime checks passed: {_checks}");
+                await Finish();return;
+            }
+            if(Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-stopped-stream-only")>=0)
+            {
+                _mode="cave-stopped-stream";var evidence=await CaveStoppedStreamChecks.Run(this,Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Stopped cave stream ownership checks passed: {_checks}");
                 await Finish();return;
             }
             if(Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-exploration-only")>=0)
@@ -142,13 +157,27 @@ public partial class MigrationChecks : Node
             }
             bool bakeCaves=Array.IndexOf(OS.GetCmdlineUserArgs(),"bake-startup-caves")>=0;
             bool verifyBakedCaves=Array.IndexOf(OS.GetCmdlineUserArgs(),"verify-startup-caves")>=0;
-            if(bakeCaves||verifyBakedCaves)
+            bool probeBakedCave=Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-bake-payload-probe")>=0;
+            bool probeAllBakedCaves=Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-bake-payload-cohort")>=0;
+            if(bakeCaves||verifyBakedCaves||probeBakedCave||probeAllBakedCaves)
             {
                 var world=GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
                 AddChild(world);
                 var terrain=world.GetNode<ChunkTerrain>("Terrain");
                 using var work=terrain.GetNode<CaveStreamer>("CaveStreaming").worker()!;
                 string signature=work.MapSignature();
+                if(probeBakedCave||probeAllBakedCaves)
+                {
+                    _mode=probeAllBakedCaves?"cave-bake-payload-cohort":"cave-bake-payload-probe";
+                    string path="res://data/caves/entrance_-473_203.res";
+                    foreach(string argument in OS.GetCmdlineUserArgs())
+                        if(argument.StartsWith("entrance-bake=",StringComparison.Ordinal))path=argument["entrance-bake=".Length..];
+                    var evidence=probeAllBakedCaves?CaveBakePayloadProbe.RunAll(work,signature,Require):
+                        CaveBakePayloadProbe.Run(work,signature,path,Require);
+                    MigrationEvidence.Write(_mode,_checks,true,evidence);
+                    GD.Print($"Exact entrance payload probe passed: {_checks} checks");
+                    await Finish();return;
+                }
                 _mode=bakeCaves?"bake-startup-caves":"verify-startup-caves";
                 CavePersistentDataChecks.VerifyInvalidation(terrain._settings_snapshot,terrain.cave_settings,terrain.world_seed,terrain.water_level,Require);
                 var persistentRows=new Godot.Collections.Array();
@@ -767,7 +796,9 @@ public partial class MigrationChecks : Node
         {
             GD.PushError(error.ToString());
             try{MigrationEvidence.Write(_mode, _checks, false,
-                _mode=="geological-entrance"?CaveGeologicalEntranceChecks.Measurements:null,error: error.ToString());}
+                _mode=="geological-entrance"?CaveGeologicalEntranceChecks.Measurements:
+                _mode=="cave-stopped-stream"?CaveStoppedStreamChecks.Measurements:
+                _mode is "cave-bake-payload-probe" or "cave-bake-payload-cohort"?CaveBakePayloadProbe.Measurements:null,error: error.ToString());}
             catch(Exception evidenceError){GD.PushError("Could not record failed check: "+evidenceError);}
             GetTree().Quit(1);
         }

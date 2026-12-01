@@ -8,6 +8,7 @@ on:
       - 'tools/csharp/**'
       - 'tools/csharp-runner/**'
       - '.github/workflows/terrain-frame-pacing.yml'
+      - '.github/scripts/import-godot.sh'
       - 'shaders/**'
   workflow_dispatch:
 # Godot 4.6.1 targets .NET 8. Do not bind its native interop to a newer preview runtime.
@@ -59,7 +60,7 @@ jobs:
       - name: Import Godot resources
         timeout-minutes: 8
         run: |
-          "$GODOT_BIN" --headless --editor --path . --import --quit
+          bash .github/scripts/import-godot.sh "$GODOT_BIN" . data/ci-godot-import.log
       - name: Verify native worker limits, terrain and collision
         # The 40-case cave survey has its own 360s watchdog; leave room for
         # the other modes in the same invocation without weakening their gates.
@@ -99,6 +100,7 @@ jobs:
           include-hidden-files: true
           path: |
             data/csharp_check_*_latest.json
+            data/ci-godot-import*.log
             data/frame-pacing-flight.log
             data/frame-pacing-headless.log
             data/frame-pacing-turn-settle.log
@@ -143,7 +145,7 @@ jobs:
               cp "$GITHUB_WORKSPACE/tools/csharp/terrain_throughput_check.tscn" "$root/tools/csharp/"
             fi
             (cd "$root" && dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror)
-            "$GODOT_BIN" --headless --editor --path "$root" --import --quit > "$RUNNER_TEMP/throughput/$label-import.log" 2>&1
+            bash "$GITHUB_WORKSPACE/.github/scripts/import-godot.sh" "$GODOT_BIN" "$root" "$RUNNER_TEMP/throughput/$label-import.log"
           }
           benchmark() {
             local label="$1" root="$2"

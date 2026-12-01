@@ -28,6 +28,22 @@ internal static class TerrainWorkerAllocation
         // exploration can use more cave lanes after nearby support is prepared.
         return underground&&!urgentTerrain?Math.Max(1,capacity/2):1;
     }
+
+    // A clipped parent collider completes already generated terrain. Protect
+    // one existing slot from distant numerical refills without enlarging the
+    // allowance used by cave discovery or entrance preview jobs.
+    internal static int PublicationNativeReservation(int capacity,int caveJobs,
+        bool numericalTerrain,bool urgentTerrain,bool dependencyPending,bool preferCave)
+    {
+        if(capacity<=0||urgentTerrain||!dependencyPending)return 0;
+        int available=Math.Max(0,capacity-Math.Max(0,caveJobs));
+        if(available==0)return 0;
+        if(!numericalTerrain)return 1;
+        // One-worker configurations retain their existing alternating turns.
+        // With multiple workers, runnable terrain always retains one lane.
+        if(capacity==1)return preferCave?1:0;
+        return available>=2?1:0;
+    }
 }
 
 internal static class TerrainPublicationDependencies

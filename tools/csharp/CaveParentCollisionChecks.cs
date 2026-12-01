@@ -2,6 +2,7 @@ using Godot;
 using PredatorIsle.Caves;
 using PredatorIsle.Terrain;
 using System;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using A=Godot.Collections.Array;
@@ -13,6 +14,7 @@ internal static class CaveParentCollisionChecks
 {
     internal static async Task Run(Node3D owner,Action<bool,string> require)
     {
+        await CheckPublicationDependency(owner,require);
         await CheckCellUploads(owner,require);
         var stream=new CaveStreamer();owner.AddChild(stream);
         var queue=stream.ParentCollisionPreparation;
@@ -98,6 +100,142 @@ internal static class CaveParentCollisionChecks
         finally
         {
             queue.Dispose();parent.Free();patch.Free();stream.Free();
+        }
+    }
+
+    private static async Task CheckPublicationDependency(Node3D owner,Action<bool,string> require)
+    {
+        // Hold a real entrance-preview worker while a current terrain cut
+        // needs a real native parent collider. The ordinary one-cave-worker
+        // allowance cannot admit it; the bounded publication reservation can.
+        var host=new ChunkTerrain{nested_rings=true,worker_count=4};
+        var stream=new CaveStreamer{host=host};owner.AddChild(stream);
+        var queue=stream.ParentCollisionPreparation;
+        var oldParent=Parent(owner,96);var nextParent=Parent(owner,96);var patch=Patch(owner);
+        nextParent.Mesh.SetMeta("terrain_canonical_surface",true);
+        nextParent.Visible=false;nextParent.GetNode<StaticBody3D>("NearTerrainCollision").CollisionLayer=0;
+        var nextOriginal=nextParent.GetNode<CollisionShape3D>("NearTerrainCollision/Heightfield").Shape;
+        var columns=new D{[Vector2I.Zero]=true};
+        const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
+        var generation=typeof(ChunkTerrain).GetField("ringUploadGeneration",flags)!;
+        var rebind=typeof(CaveStreamer).GetField("ringRebind",flags)!;
+        var cancelRebind=typeof(CaveStreamer).GetMethod("CancelRingRebind",flags)!;
+        var startJob=typeof(CaveStreamer).GetMethod("StartJob",flags)!;
+        using var started=new ManualResetEventSlim();using var release=new ManualResetEventSlim();
+        using var current=new CaveSurfaceTransaction{CollisionPreparation=queue};
+        using var precedingShape=TerrainCollision.CreateRingGroundShape(Faces(16));
+        using var unrelatedShape=TerrainCollision.CreateRingGroundShape(Faces(16));
+        try
+        {
+            require(current.prepare(new A{oldParent},new A{patch},columns,Vector2.Zero),
+                "Publication worker fixture could not prepare its existing cut.");
+            ulong began=Time.GetTicksMsec();
+            while(!current.ready_to_commit())
+            {
+                queue.Collect();queue.Dispatch(1);
+                require(Time.GetTicksMsec()-began<10000,"Existing parent preparation timed out: "+queue.LastError);
+                await owner.ToSignal(owner.GetTree(),SceneTree.SignalName.ProcessFrame);
+            }
+            require(current.commit(),"Publication worker fixture could not commit its existing cut.");
+            var retainedShape=oldParent.GetNode<CollisionShape3D>("NearTerrainCollision/Heightfield").Shape;
+            stream._surface_transaction=current;stream._surface_columns=columns;
+            stream._surface_snapshot=new D{["sources"]=new D{[Vector3I.Zero.ToString()]=new D
+                {["node"]=oldParent,["mesh"]=oldParent.Mesh,["origin"]=oldParent.GlobalPosition}}};
+            host._active_chunks=new D{[Vector3I.Zero]=oldParent};generation.SetValue(host,17L);
+            // An older protected cell stays ahead of the parent in the same
+            // bounded FIFO. The borrowing path may not reorder or cancel it.
+            var preceding=queue.Enqueue(new[]{precedingShape});
+            var proposed=new A{nextParent};
+            require(!stream.partition_ready(proposed)&&stream.HasPublicationNativeDependency,
+                "Current exact parent preparation did not expose its queued publication dependency.");
+            var pending=(CaveSurfaceTransaction)rebind.GetValue(stream)!;
+            require(!stream.DispatchPublicationNative(0)&&queue.Running==0,
+                "Publication dependency ignored a zero physical worker allowance.");
+
+            host._teleport_pending=true;
+            require(!stream.HasPublicationNativeDependency&&!stream.DispatchPublicationNative(1),
+                "A teleport retained a borrowed lane for an obsolete surface cut.");
+            host._teleport_pending=false;generation.SetValue(host,18L);
+            require(!stream.HasPublicationNativeDependency&&!stream.DispatchPublicationNative(1),
+                "A superseded terrain publication dispatched an old native parent.");
+            generation.SetValue(host,17L);stream._surface_columns=new D{[Vector2I.One]=true};
+            require(!stream.HasPublicationNativeDependency&&!stream.DispatchPublicationNative(1),
+                "Changed opening columns retained a stale native reservation.");
+            stream._surface_columns=columns;stream._surface_transaction=null;
+            require(!stream.HasPublicationNativeDependency&&!stream.DispatchPublicationNative(1),
+                "A changed predecessor retained an abandoned native transaction.");
+            stream._surface_transaction=current;nextParent.Position+=Vector3.Right;
+            require(!stream.HasPublicationNativeDependency&&!stream.DispatchPublicationNative(1),
+                "A moved parent dispatched collision for a stale transform.");
+            nextParent.Position-=Vector3.Right;
+            var savedMesh=nextParent.Mesh;using(var changedMesh=new ArrayMesh())
+            {
+                nextParent.Mesh=changedMesh;
+                require(!stream.HasPublicationNativeDependency&&!stream.DispatchPublicationNative(1),
+                    "A replacement parent mesh retained stale native eligibility.");
+                nextParent.Mesh=savedMesh;
+            }
+            nextParent.Basis=new Basis(Vector3.Up,.1f);
+            require(!stream.HasPublicationNativeDependency&&!stream.DispatchPublicationNative(1),
+                "A changed parent basis retained stale native eligibility.");
+            nextParent.Basis=Basis.Identity;
+            pending.CancelPreparation();
+            require(!stream.HasPublicationNativeDependency&&!stream.DispatchPublicationNative(1),
+                "A canceled native ticket borrowed publication capacity.");
+            cancelRebind.Invoke(stream,null);
+            require(!stream.partition_ready(proposed)&&stream.HasPublicationNativeDependency,
+                "Canceling an obsolete ticket prevented a current replacement from preparing.");
+            pending=(CaveSurfaceTransaction)rebind.GetValue(stream)!;
+
+            var work=new CaveWorkload();
+            var job=new D{["kind"]="entrance-preview",["generation"]=stream._generation,["work"]=work,["result"]=new A()};
+            try{startJob.Invoke(stream,new object[]{job,(Func<D>)(()=>
+                {started.Set();release.Wait();return new D{["valid"]=true};})});}
+            catch{work.Dispose();throw;}
+            require(started.Wait(TimeSpan.FromSeconds(10))&&stream.job_count()==1&&stream.CancelledJobs==0,
+                "The real entrance-preview worker did not occupy its ordinary cave lane.");
+            require(stream.dispatch_allowance(1,stream.job_count(),false,4)==0&&
+                TerrainWorkerAllocation.PublicationNativeReservation(4,stream.job_count(),true,false,true,true)==1,
+                "A held preview bypassed its generic allowance or prevented the bounded parent reservation.");
+            require(stream.DispatchPublicationNative(1)&&stream.job_count()==2&&queue.Running==1&&!stream.HasPublicationNativeDependency,
+                "The parent dependency failed admission or created a second native worker.");
+            require(!pending.NativePreparation!.Complete,
+                "Native dependency admission skipped an older protected FIFO ticket.");
+            began=Time.GetTicksMsec();
+            while(!pending.ready_to_commit())
+            {
+                queue.Collect();
+                // Two ongoing numerical jobs plus the held preview leave
+                // exactly one existing worker for native preparation.
+                int free=4-2-stream.job_count();
+                stream.DispatchPublicationNative(Math.Max(0,free));
+                require(2+stream.job_count()<=4&&stream.CancelledJobs==0&&!release.IsSet,
+                    "Native publication exceeded shared capacity or canceled the held preview.");
+                require(Time.GetTicksMsec()-began<10000,
+                    "A held entrance preview starved current native parent preparation: "+queue.LastError);
+                await owner.ToSignal(owner.GetTree(),SceneTree.SignalName.ProcessFrame);
+            }
+            require(preceding.Ready&&stream.job_count()==1&&patch.Visible&&current.committed&&
+                oldParent.GetNode<CollisionShape3D>("NearTerrainCollision/Heightfield").Shape==retainedShape&&
+                nextParent.GetNode<CollisionShape3D>("NearTerrainCollision/Heightfield").Shape==nextOriginal&&
+                !nextParent.Visible&&nextParent.GetNode<StaticBody3D>("NearTerrainCollision").CollisionLayer==0,
+                "Native preparation changed the published cut or attached staged collision before atomic commit.");
+            var unrelated=queue.Enqueue(new[]{unrelatedShape});
+            require(!stream.HasPublicationNativeDependency&&!stream.DispatchPublicationNative(1)&&!unrelated.Complete,
+                "An already-ready parent loan admitted unrelated native work.");
+            unrelated.Cancel();
+            require(stream.partition_ready(proposed),"The completed native dependency remained blocked behind its held preview.");
+            host._active_chunks=new D{[Vector3I.Zero]=nextParent};stream.partition_committed();
+            require(ReferenceEquals(stream._surface_transaction,pending)&&pending.committed&&patch.Visible&&
+                nextParent.GetNode<CollisionShape3D>("NearTerrainCollision/Heightfield").Shape!=nextOriginal,
+                "Prepared parent collision did not join the exact current atomic terrain publication.");
+        }
+        finally
+        {
+            release.Set();stream.shutdown();
+            bool stoppedClean=!stream.HasPublicationNativeDependency&&stream.job_count()==0;
+            host._active_chunks=new();oldParent.Free();nextParent.Free();patch.Free();stream.Free();host.Free();
+            require(stoppedClean,"Shutdown retained native dependency admission or a held preview worker.");
         }
     }
 
