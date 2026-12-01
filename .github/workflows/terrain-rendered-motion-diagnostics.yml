@@ -1,4 +1,4 @@
-name: Rendered terrain motion ownership diagnostic
+name: Rendered terrain first-draw memory observation
 on:
   push:
     branches: ['dev/terrain-rendered-motion-diagnostics']
@@ -7,10 +7,13 @@ on:
       - 'tools/csharp/TerrainRenderedMotionObserver.cs'
       - 'tools/csharp/terrain_rendered_motion_diagnostic.tscn'
       - 'tools/csharp-runner/Program.cs'
+      - '.github/diagnostics/rendered-motion/read-saved-startup-evidence.py'
+      - '.github/diagnostics/rendered-motion/read-saved-transition-profiles.py'
       - 'docs/terrain-repair/recovery/focused-regressions/rendered-motion-diagnostic-integration.json'
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: terrain-rendered-motion-${{ github.ref }}
@@ -26,18 +29,18 @@ env:
 
 jobs:
   observe:
-    name: One original straight rendered route with bounded observation
+    name: One original route with bounded first-draw and private-memory observation
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     defaults:
       run:
         shell: bash
     steps:
-      - name: Check out the dedicated child of the unchanged-runtime control
+      - name: Check out the reviewed child of the preserved startup failure
         id: checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          fetch-depth: 2
+          fetch-depth: 4
           persist-credentials: false
 
       - name: Install the reviewed .NET 8 SDK
@@ -45,41 +48,57 @@ jobs:
         with:
           dotnet-version: '8.0.428'
 
-      - name: Pin the parent, unchanged fixture/runtime, and exact observer overlay
+      - name: Pin the activation parent, original runtime and exact observation overlay
         id: identity
         run: |
           set -euo pipefail
           evidence="$RUNNER_TEMP/terrain-rendered-motion"
           mkdir -p "$evidence"
           base=d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+          prior_probe=3c4548dbeb3cf5926f6ba40da9a30eba718a5b69
+          activation_parent=17b8463b0b9b2325c4f8a6725445e1941e8f7f59
           git rev-parse HEAD > "$evidence/commit.txt"
           git rev-parse HEAD^{tree} > "$evidence/tree.txt"
           git rev-parse HEAD^ > "$evidence/parent.txt"
-          git ls-tree HEAD -- tools/csharp/TerrainFlightCheck.cs tools/csharp/terrain_flight_check.tscn tools/csharp/TerrainRenderedMotionObserver.cs tools/csharp/terrain_rendered_motion_diagnostic.tscn tools/csharp-runner/Program.cs .github/scripts/import-godot.sh .github/workflows/terrain-rendered-motion-diagnostics.yml > "$evidence/overlay-blobs.txt"
-          test "$(git rev-parse HEAD^)" = "$base"
+          git ls-tree HEAD -- tools/csharp/TerrainFlightCheck.cs tools/csharp/terrain_flight_check.tscn tools/csharp/TerrainRenderedMotionObserver.cs tools/csharp/terrain_rendered_motion_diagnostic.tscn tools/csharp-runner/Program.cs .github/scripts/import-godot.sh .github/workflows/terrain-rendered-motion-diagnostics.yml .github/diagnostics/rendered-motion/read-saved-startup-evidence.py .github/diagnostics/rendered-motion/read-saved-transition-profiles.py > "$evidence/overlay-blobs.txt"
+          test "$(git rev-parse HEAD^)" = "$activation_parent"
+          test "$(git rev-parse "$activation_parent^")" = "$prior_probe"
+          test "$(git rev-parse "$prior_probe^")" = "$base"
+          git merge-base --is-ancestor "$base" HEAD
           test "$(git rev-list --parents -n 1 HEAD | wc -w)" -eq 2
           test ! -e override.cfg
           test "$(git rev-parse HEAD:tools/csharp/TerrainFlightCheck.cs)" = a9a50a092ee1ddb05b48ba54951d9361825a676c
           test "$(git rev-parse HEAD:tools/csharp/terrain_flight_check.tscn)" = abd9c9bd7d12eef792972f9273843dd9dec3a421
           test "$(git rev-parse "$base":tools/csharp-runner/Program.cs)" = e8bde014a65e7eacbabc7061419012973e1776e9
-          test "$(git rev-parse HEAD:tools/csharp/TerrainRenderedMotionObserver.cs)" = db05abc79b505642c4063877be002ed95ec13eba
+          test "$(git rev-parse HEAD:tools/csharp/TerrainRenderedMotionObserver.cs)" = ea6b2a4ea3036384b5c739d00338e91091450a9a
           test "$(git rev-parse HEAD:tools/csharp/terrain_rendered_motion_diagnostic.tscn)" = 21c07d812dd6785ee7959051f09a7823ec12d216
-          test "$(git rev-parse HEAD:tools/csharp-runner/Program.cs)" = d714a2b044bd2873704e0ac6f3ee1f3b211a5a4b
+          test "$(git rev-parse HEAD:tools/csharp-runner/Program.cs)" = 8d7c9f59b61e454ca0ee28f6aba31fcf58bb3ecb
           test "$(git rev-parse HEAD:.github/scripts/import-godot.sh)" = 85d6a1d119ecb731fd7fe10ce4d11b08759e0ac9
-          git diff --name-only "$base" HEAD > "$evidence/changed-paths.txt"
-          git diff --stat "$base" HEAD > "$evidence/change-stat.txt"
+          test "$(git rev-parse HEAD:.github/diagnostics/rendered-motion/read-saved-startup-evidence.py)" = d180e4560ff74d25aa1feaa5dd7ad28b79240cb8
+          test "$(git rev-parse HEAD:.github/diagnostics/rendered-motion/read-saved-transition-profiles.py)" = 4fadf942e3d43ac797d88391ca7d8e5e632a2cdb
+          git diff --name-only "$activation_parent" HEAD > "$evidence/changed-paths.txt"
+          git diff --stat "$activation_parent" HEAD > "$evidence/change-stat.txt"
+          git diff --name-only "$base" HEAD -- scripts shaders config scenes tools project.godot PredatorIsle.csproj NuGet.Config > "$evidence/code-delta-from-original.txt"
           git diff --exit-code "$base" HEAD -- scripts shaders config scenes project.godot PredatorIsle.csproj NuGet.Config .github/scripts
-          python3 - "$evidence/changed-paths.txt" <<'PY'
+          python3 - "$evidence/changed-paths.txt" "$evidence/code-delta-from-original.txt" <<'PY'
           import pathlib,sys
-          allowed={
+          expected={
             ".github/workflows/terrain-rendered-motion-diagnostics.yml",
+            ".github/diagnostics/rendered-motion/read-saved-startup-evidence.py",
+            ".github/diagnostics/rendered-motion/read-saved-transition-profiles.py",
             "tools/csharp/TerrainRenderedMotionObserver.cs",
-            "tools/csharp/terrain_rendered_motion_diagnostic.tscn",
             "tools/csharp-runner/Program.cs",
             "docs/terrain-repair/recovery/focused-regressions/rendered-motion-diagnostic-integration.json"}
           changed=set(pathlib.Path(sys.argv[1]).read_text().splitlines())
-          if not changed<=allowed:
-              raise SystemExit("Unexpected changes outside the reviewed additive diagnostic: "+repr(sorted(changed-allowed)))
+          if changed!=expected:
+              raise SystemExit("Observation activation delta differs: "+repr({"unexpected":sorted(changed-expected),"missing":sorted(expected-changed)}))
+          expected_code={
+            "tools/csharp/TerrainRenderedMotionObserver.cs",
+            "tools/csharp/terrain_rendered_motion_diagnostic.tscn",
+            "tools/csharp-runner/Program.cs"}
+          code=set(pathlib.Path(sys.argv[2]).read_text().splitlines())
+          if code!=expected_code:
+              raise SystemExit("Original runtime/fixture delta differs: "+repr({"unexpected":sorted(code-expected_code),"missing":sorted(expected_code-code)}))
           PY
           dotnet --info > "$evidence/dotnet-info.txt"
           cp -p NuGet.Config "$evidence/NuGet.original.config"
@@ -100,11 +119,35 @@ jobs:
             project.godot PredatorIsle.csproj NuGet.Config \
             ':(glob)data/**/*.res' ':(glob)data/**/*.tres' \
             .github/scripts/import-godot.sh .github/workflows/terrain-rendered-motion-diagnostics.yml \
+            .github/diagnostics/rendered-motion/read-saved-startup-evidence.py .github/diagnostics/rendered-motion/read-saved-transition-profiles.py \
             docs/terrain-repair/recovery/focused-regressions/rendered-motion-diagnostic-integration.json \
             | LC_ALL=C sort -z | xargs -0 sha256sum
           SH
           bash "$evidence/capture-source-manifest.sh" > "$evidence/sources-before.sha256"
           sha256sum "$evidence/capture-source-manifest.sh" "$evidence/NuGet.actual.config" > "$evidence/setup-inputs.sha256"
+
+      - name: Read the exact previous saved startup header and display metadata
+        timeout-minutes: 3
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          helper=.github/diagnostics/rendered-motion/read-saved-startup-evidence.py
+          test "$(git hash-object "$helper")" = d180e4560ff74d25aa1feaa5dd7ad28b79240cb8
+          python3 -B "$helper" "$RUNNER_TEMP/terrain-rendered-motion/saved-startup-evidence"
+
+      - name: Read the exact six saved transition workload profiles
+        timeout-minutes: 3
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          directory=.github/diagnostics/rendered-motion
+          test "$(git hash-object "$directory/read-saved-startup-evidence.py")" = d180e4560ff74d25aa1feaa5dd7ad28b79240cb8
+          test "$(git hash-object "$directory/read-saved-transition-profiles.py")" = 4fadf942e3d43ac797d88391ca7d8e5e632a2cdb
+          python3 -B "$directory/read-saved-transition-profiles.py" "$RUNNER_TEMP/terrain-rendered-motion/saved-transition-profiles"
 
       - name: Install and verify the exact Godot ZIP and executable
         run: |
@@ -243,10 +286,10 @@ jobs:
               stdout=roots[0]; prefix=str(stdout)[:-len(".out.log")]
               data=read(stdout)
               if data is not None:
-                  selected=[line for line in data.decode("utf-8").splitlines() if line.startswith(("RENDERED_MOTION_START ","RENDERED_MOTION_SNAPSHOT ","RENDERED_MOTION_FINAL ","RENDERED_MOTION_DIAGNOSTIC_"))]
+                  selected=[line for line in data.decode("utf-8").splitlines() if line.startswith(("RENDERED_MOTION_START ","RENDERED_MOTION_DRAW ","RENDERED_MOTION_SNAPSHOT ","RENDERED_MOTION_FINAL ","RENDERED_MOTION_DIAGNOSTIC_"))]
                   receipt["observer_lines"]=len(selected)
-                  if len(selected)>24: receipt["issues"].append({"reason":"more than24observer lines; fullstdout preserved"})
-                  for line in selected[:24]:
+                  if len(selected)>28: receipt["issues"].append({"reason":"more than28observer lines; fullstdout preserved"})
+                  for line in selected[:28]:
                       if len(line.encode())>66560:
                           receipt["issues"].append({"reason":"observer line exceeded66560bytes; fullstdout preserved"})
                       else: events.append(line)
@@ -271,7 +314,7 @@ jobs:
                   record=json.loads(data)
                   if ending==".semantic.json":
                       m=record.get("measurements",{})
-                      selected={k:m.get(k) for k in ("final_live_sample_captured","report_written_before_teardown","final_full_progress_unavailable_reason","last_scene_sample","final_fixture_counters","callbacks","retained_callbacks","full_progress_snapshot_count","snapshot_interval_skips","snapshot_budget_skips","observer_total_ms","observer_snapshot_ms","errors")}
+                      selected={k:m.get(k) for k in ("final_live_sample_captured","report_written_before_teardown","final_full_progress_unavailable_reason","last_scene_sample","final_fixture_counters","callbacks","retained_callbacks","full_progress_snapshot_count","snapshot_interval_skips","snapshot_budget_skips","observer_total_ms","observer_snapshot_ms","first_draw","errors")}
                       event={"path":str(path),"passed":record.get("passed"),"mode":record.get("mode"),"assembly_sha256":record.get("assembly_sha256"),"selected_measurements":selected,"full_semantic_preserved":True}
                   else: event={"path":str(path),"record":record}
                   events.append("RENDERED_MOTION_SELECTED_RECEIPT "+json.dumps(event))

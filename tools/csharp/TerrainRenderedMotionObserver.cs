@@ -2,6 +2,8 @@ using Godot;
 using PredatorIsle.Terrain;
 using System;
 using System.Collections.Generic;
+using System.Collections.Concurrent;
+using System.Threading;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -39,6 +41,18 @@ public partial class TerrainRenderedMotionObserver : Node
     private global::TerrainFlightCheck? fixture;
     private readonly TimingSample[] frames=new TimingSample[FrameCapacity];
     private readonly List<object> snapshots=new(SnapshotCapacity);
+    // Four scalar records at most. Signal callbacks never reacquire scene state.
+    private const int FirstDrawLimit=2;
+    private readonly ConcurrentQueue<object> firstDrawMarkers=new();
+    private readonly ConcurrentQueue<string> firstDrawErrors=new();
+    private Callable firstPreDrawCallable,firstPostDrawCallable;
+    private bool firstPreDrawConnected,firstPostDrawConnected;
+    private int firstPreDrawCount,firstPostDrawCount,firstDrawStopped,observerThreadId,firstDrawThreadMismatches;
+    private long firstDrawErrorCount;
+    private DrawContext? firstDrawContext;
+    private sealed record DrawContext(long Callback,ulong SampledUsec,string Phase,
+        long TerrainSerial,double? SceneWallSeconds,bool FixtureProcessing);
+    private const string FirstDrawScope="First two signals of each kind after this observer subscribes, not necessarily the first engine draws. Signal context is an immutable copy of the last ordinary observer callback, never a fresh terrain/tree/viewport query. CLR total-memory is sampled without collection; heap/committed/fragmentation values describe the last reported GC. Rendering counters cover Godot-tracked textures/render buffers and geometry buffers; video total overlaps those categories and excludes compiler/JIT, Jolt, other native allocations and untracked driver memory. Sequential counters are not an atomic memory breakdown. scalar_capture_ms ends before marker serialization and console flushing. Signal capture, reporting and disconnection add observation overhead outside observer_total_ms.";
     private readonly List<string> errors=new(8);
     private readonly Dictionary<string,string> sourceHashes=new(StringComparer.Ordinal);
     private readonly Dictionary<string,long> phaseCallbacks=new(StringComparer.Ordinal);
@@ -73,7 +87,7 @@ public partial class TerrainRenderedMotionObserver : Node
         SetPhysicsProcess(false);
         try
         {
-            readyUsec=Time.GetTicksUsec();
+            readyUsec=Time.GetTicksUsec();observerThreadId=System.Environment.CurrentManagedThreadId;
             reportPath=ProjectSettings.GlobalizePath("res://data/csharp_check_"+Mode+"_latest.json");
             fixture=GetParent() as global::TerrainFlightCheck ??
                 throw new InvalidOperationException("Motion observer requires the original TerrainFlightCheck parent.");
@@ -101,12 +115,126 @@ public partial class TerrainRenderedMotionObserver : Node
                 sourceHashes[path]=Convert.ToHexString(SHA256.HashData(input)).ToLowerInvariant();
             }
             initialized=true;
+            SubscribeFirstDrawSignals();
             GD.Print("RENDERED_MOTION_START "+System.Text.Json.JsonSerializer.Serialize(new
             {ready_usec=readyUsec,mode=Mode,process_priority=ProcessPriority,arguments=expected,
              frame_capacity=FrameCapacity,snapshot_capacity=SnapshotCapacity,minimum_snapshot_usec=MinimumSnapshotUsec,
+             first_draw_limit_per_signal=FirstDrawLimit,observer_managed_thread_id=observerThreadId,first_draw_scope=FirstDrawScope,
              fixture_acceptance_participant=false,original_result_recomputed=false},Compact));
         }
-        catch(Exception exception){RecordError("ready",exception);SetProcess(false);}
+        catch(Exception exception){RecordError("ready",exception);RetireFirstDrawSignals(stop:true);SetProcess(false);}
+    }
+
+
+    private void SubscribeFirstDrawSignals()
+    {
+        firstPreDrawCallable=Callable.From(()=>CaptureFirstDraw(pre:true));
+        firstPostDrawCallable=Callable.From(()=>CaptureFirstDraw(pre:false));
+        if(RenderingServer.Singleton.Connect(RenderingServer.SignalName.FramePreDraw,firstPreDrawCallable)!=Error.Ok)
+            throw new InvalidOperationException("Could not subscribe to frame_pre_draw.");
+        firstPreDrawConnected=true;
+        if(RenderingServer.Singleton.Connect(RenderingServer.SignalName.FramePostDraw,firstPostDrawCallable)!=Error.Ok)
+            throw new InvalidOperationException("Could not subscribe to frame_post_draw.");
+        firstPostDrawConnected=true;
+    }
+
+    private void CaptureFirstDraw(bool pre)
+    {
+        if(Volatile.Read(ref firstDrawStopped)!=0)return;
+        int ordinal=pre?Interlocked.Increment(ref firstPreDrawCount):Interlocked.Increment(ref firstPostDrawCount);
+        if(ordinal>FirstDrawLimit)return;
+        long began=System.Diagnostics.Stopwatch.GetTimestamp();
+        int thread=System.Environment.CurrentManagedThreadId;
+        try
+        {
+            // Godot4.6.1 emits pre_draw on the main thread and defers threaded
+            // post_draw steps to it. Still avoid all native counter queries if
+            // an unexpected callback thread is observed.
+            bool onObserverThread=thread==observerThreadId;
+            if(!onObserverThread)Interlocked.Increment(ref firstDrawThreadMismatches);
+            ulong? engineUsec=onObserverThread?Time.GetTicksUsec():null;
+            var context=Volatile.Read(ref firstDrawContext);
+            long managedBytes=GC.GetTotalMemory(forceFullCollection:false);
+            var gc=GC.GetGCMemoryInfo();
+            ulong? textures=null,buffers=null,video=null;
+            if(onObserverThread)
+            {
+                textures=(ulong)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TextureMemUsed);
+                buffers=(ulong)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.BufferMemUsed);
+                video=(ulong)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.VideoMemUsed);
+            }
+            var marker=new
+            {
+                kind=pre?"frame_pre_draw":"frame_post_draw",ordinal,
+                utc=DateTime.UtcNow.ToString("O"),engine_usec=engineUsec,
+                managed_thread_id=thread,observer_managed_thread_id=observerThreadId,
+                latest_observer_context=context,
+                managed_total_memory_bytes=managedBytes,
+                gc_collection_counts=new[]{GC.CollectionCount(0),GC.CollectionCount(1),GC.CollectionCount(2)},
+                gc_last_info=new{index=gc.Index,generation=gc.Generation,heap_size_bytes=gc.HeapSizeBytes,
+                    fragmented_bytes=gc.FragmentedBytes,total_committed_bytes=gc.TotalCommittedBytes},
+                gc_is_server=System.Runtime.GCSettings.IsServerGC,
+                rendering_counters_read=onObserverThread,
+                rendering_counter_status=onObserverThread?"read on observer thread":"skipped: callback thread differs",
+                rendering_texture_and_render_buffer_bytes=textures,
+                rendering_geometry_buffer_bytes=buffers,rendering_video_total_bytes=video,
+                scalar_capture_ms=System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds
+            };
+            firstDrawMarkers.Enqueue(marker);
+            // Flush before returning to the potentially expensive draw. These
+            // markers survive a native bound failure without a semantic report.
+            Console.WriteLine("RENDERED_MOTION_DRAW "+System.Text.Json.JsonSerializer.Serialize(marker,Compact));
+            Console.Out.Flush();
+        }
+        catch(Exception exception)
+        {
+            RecordFirstDrawError((pre?"pre_draw":"post_draw")+": "+exception.GetType().FullName+": "+exception.Message);
+            Console.WriteLine("RENDERED_MOTION_DIAGNOSTIC_FAILURE first-draw "+exception.GetType().FullName);
+            Console.Out.Flush();
+        }
+        finally
+        {
+            // Connect/disconnect stays on the observer thread. An unexpected
+            // signal thread only records CLR data; Process/ExitTree retires it.
+            if(thread==observerThreadId)RetireFirstDrawSignals();
+        }
+    }
+
+    private void RecordFirstDrawError(string detail)
+    {
+        if(Interlocked.Increment(ref firstDrawErrorCount)<=8)firstDrawErrors.Enqueue(detail);
+        Interlocked.Exchange(ref firstDrawStopped,1);
+    }
+
+    private void RetireFirstDrawSignals(bool stop=false)
+    {
+        if(stop)Interlocked.Exchange(ref firstDrawStopped,1);
+        if(!firstPreDrawConnected&&!firstPostDrawConnected)
+        {
+            firstPreDrawCallable=default;firstPostDrawCallable=default;
+            Volatile.Write(ref firstDrawContext,null);return;
+        }
+        if(System.Environment.CurrentManagedThreadId!=observerThreadId)return;
+        bool stopped=Volatile.Read(ref firstDrawStopped)!=0;
+        if(firstPreDrawConnected&&(stopped||Volatile.Read(ref firstPreDrawCount)>=FirstDrawLimit))
+            Disconnect(RenderingServer.SignalName.FramePreDraw,ref firstPreDrawCallable,ref firstPreDrawConnected);
+        if(firstPostDrawConnected&&(stopped||Volatile.Read(ref firstPostDrawCount)>=FirstDrawLimit))
+            Disconnect(RenderingServer.SignalName.FramePostDraw,ref firstPostDrawCallable,ref firstPostDrawConnected);
+        if(!firstPreDrawConnected&&!firstPostDrawConnected)
+        {Interlocked.Exchange(ref firstDrawStopped,1);Volatile.Write(ref firstDrawContext,null);}
+        void Disconnect(StringName signal,ref Callable callable,ref bool connected)
+        {
+            try
+            {
+                if(RenderingServer.Singleton.IsConnected(signal,callable))
+                    RenderingServer.Singleton.Disconnect(signal,callable);
+                connected=false;callable=default;
+            }
+            catch(Exception exception)
+            {
+                RecordFirstDrawError("disconnect "+signal+": "+exception.GetType().FullName+": "+exception.Message);
+            }
+        }
     }
 
     private static FieldInfo Field(Type type,string name)=>type.GetField(name,Fields)??
@@ -116,6 +244,7 @@ public partial class TerrainRenderedMotionObserver : Node
 
     public override void _Process(double delta)
     {
+        RetireFirstDrawSignals();
         if(!initialized||recorded||fixture is null)return;
         ulong entered=Time.GetTicksUsec();
         try
@@ -151,6 +280,9 @@ public partial class TerrainRenderedMotionObserver : Node
                 RenderingServer.ViewportGetMeasuredRenderTimeCpu(viewport),RenderingServer.ViewportGetMeasuredRenderTimeGpu(viewport),
                 blocking.Partition,blocking.Committed,blocking.Active,blocking.Staged,blocking.Ready,blocking.Jobs,upload,wait);
             lastLive=sample;lastCallback=entered;
+            if(Volatile.Read(ref firstDrawStopped)==0)
+                Volatile.Write(ref firstDrawContext,new DrawContext(sample.Callback,sample.Usec,sample.Phase,
+                    sample.TerrainSerial,sample.SceneWallSeconds,sample.FixtureProcessing));
             frames[frameCursor]=sample;frameCursor=(frameCursor+1)%FrameCapacity;frameCount=Math.Min(frameCount+1,FrameCapacity);
             phaseCallbacks[phase]=phaseCallbacks.GetValueOrDefault(phase)+1;
             phaseDeltaSums[phase]=phaseDeltaSums.GetValueOrDefault(phase)+sample.ProcessDeltaMs;
@@ -199,7 +331,7 @@ public partial class TerrainRenderedMotionObserver : Node
                 return;
             }
         }
-        catch(Exception exception){RecordError("process",exception);SetProcess(false);}
+        catch(Exception exception){RecordError("process",exception);RetireFirstDrawSignals(stop:true);SetProcess(false);}
         observerMs+=(Time.GetTicksUsec()-entered)/1000.0;
     }
 
@@ -410,6 +542,9 @@ public partial class TerrainRenderedMotionObserver : Node
 
     private void WriteReport(bool beforeTeardown)
     {
+        RetireFirstDrawSignals(stop:true);
+        while(firstDrawErrors.TryDequeue(out string? detail))
+            RecordError("first-draw",new InvalidOperationException(detail));
         if(recorded||reportPath.Length==0)return;
         var chronological=new TimingSample[frameCount];
         for(int i=0;i<frameCount;i++)chronological[i]=frames[(frameCursor-frameCount+i+FrameCapacity)%FrameCapacity];
@@ -433,6 +568,18 @@ public partial class TerrainRenderedMotionObserver : Node
                 minimum_snapshot_spacing_usec=MinimumSnapshotUsec,snapshot_interval_skips=snapshotIntervalSkips,
                 snapshot_budget_skips=snapshotBudgetSkips,snapshots,
                 observer_total_ms=observerMs,observer_snapshot_ms=snapshotMs,errors,
+                first_draw=new
+                {
+                    limit_per_signal=FirstDrawLimit,observer_managed_thread_id=observerThreadId,
+                    selected_pre_draw_callbacks=Math.Min(FirstDrawLimit,Volatile.Read(ref firstPreDrawCount)),
+                    selected_post_draw_callbacks=Math.Min(FirstDrawLimit,Volatile.Read(ref firstPostDrawCount)),
+                    retained_scalar_markers=firstDrawMarkers.Count,markers=firstDrawMarkers.ToArray(),
+                    unexpected_thread_callbacks=Volatile.Read(ref firstDrawThreadMismatches),
+                    errors_observed=Interlocked.Read(ref firstDrawErrorCount),
+                    omitted_error_details=Math.Max(0,Interlocked.Read(ref firstDrawErrorCount)-8),
+                    pre_draw_signal_connected=firstPreDrawConnected,post_draw_signal_connected=firstPostDrawConnected,
+                    scope=FirstDrawScope
+                },
                 original_native_exit=(int?)null,original_result_recomputed=false,
                 timing_scope="Wall intervals are successive late-observer callback starts; process_delta is Godot's supplied potentially clamped delta. Viewport CPU/GPU are existing RenderingServer measured values for its most recent measured pass, not hardware FPS or same-callback exclusive cost. Terrain milliseconds are the existing last completed terrain timing and must be deduplicated by terrain_serial. Snapshot construction cost is included in observer callback total and can perturb later frames; final report serialization/I/O is outside those durations.",
                 coverage_scope="Original fixture near/tick deltas and logical ground counters only; no new physical rays. Fine-covered cells are not the number of visited cells. A diagnostic passed flag means evidence capture completed, not original gameplay acceptance."

@@ -178,6 +178,11 @@ foreach (string mode in modes)
     int deadlineSeconds=explicitScene?sceneMode.Deadline:mode=="network" ? 360 :
         mode=="gpu-materials" && (testRenderer is "forward_plus" or "mobile") ? 300 : 180;
     DateTime started = DateTime.UtcNow; long peak = 0; string failure = "";
+    // Retain only observations from the existing probe; no extra memory read,
+    // timer, acceptance comparison, process or polling wake-up is introduced.
+    const int privateSampleCapacity=640;
+    Queue<object>? privateSamples=mode=="terrain-rendered-motion"?new(privateSampleCapacity):null;
+    long privateSampleCount=0,privateSampleClock=0;
     int? nativePid=null,nativeExitCode=null;bool nativeJoined=false,pipesDrained=false;
     DateTime? nativeCompletedUtc=null;
     string output="",errors="";string? engineLog=null;
@@ -196,6 +201,7 @@ foreach (string mode in modes)
             try
             {
                 started=DateTime.UtcNow;
+                if(privateSamples is not null)privateSampleClock=Stopwatch.GetTimestamp();
                 if(!process.Start())throw new IOException("Could not start owned Godot check.");
                 nativePid=process.Id;
                 stdout=process.StandardOutput.ReadToEndAsync();stderr=process.StandardError.ReadToEndAsync();
@@ -203,6 +209,16 @@ foreach (string mode in modes)
                 {
                     if(!TrySampleRunningMemory(process,out long usedBytes))break;
                     peak=Math.Max(peak,usedBytes);
+                    if(privateSamples is not null)
+                    {
+                        if(privateSamples.Count==privateSampleCapacity)privateSamples.Dequeue();
+                        privateSamples.Enqueue(new
+                        {
+                            sample=++privateSampleCount,
+                            elapsed_ms=Stopwatch.GetElapsedTime(privateSampleClock).TotalMilliseconds,
+                            private_bytes=usedBytes,exceeds_memory_limit=usedBytes>memoryLimitMiB*1024L*1024
+                        });
+                    }
                     if((DateTime.UtcNow-started).TotalSeconds>deadlineSeconds||usedBytes>memoryLimitMiB*1024L*1024)
                     {
                         failure=$"Owned check exceeded its {deadlineSeconds}-second/{memoryLimitMiB}MiB bound.";
@@ -297,7 +313,15 @@ foreach (string mode in modes)
         inputs_before=prefix+".inputs-before.json",inputs_after=prefix+".inputs-after.json",guard_verdict=prefix+".guard.json",
         runtime_error_line_count=guard.RuntimeErrorCount,
         deadline_seconds=deadlineSeconds, assembly_sha256=assemblySha256, report_mode=reportName,
-        sampled_peak_private_bytes = peak > 0 ? (long?)peak : null, environment_messages = environmentMessages, log_prefix = prefix, failure });
+        sampled_peak_private_bytes = peak > 0 ? (long?)peak : null,
+        native_private_samples=privateSamples is null?null:new
+        {
+            capacity=privateSampleCapacity,total_samples=privateSampleCount,
+            retained_samples=privateSamples.Count,omitted_earlier_samples=privateSampleCount-privateSamples.Count,
+            sample_period_ms=500,samples=privateSamples.ToArray(),
+            scope="Existing Process.PrivateMemorySize64 samples for this owned PID only, taken after WaitForExit(500). Elapsed time includes sampling/scheduling overhead; these are not exact periodic or absolute peak measurements. The last and bound-breaching sample are retained before the unchanged acceptance comparison. No managed/native/renderer attribution or descendant-tree total is inferred."
+        },
+        environment_messages = environmentMessages, log_prefix = prefix, failure });
     Console.WriteLine($"{mode}: {(ok ? "PASS" : "FAIL")}; sampled private peak {(peak > 0 ? (peak / 1048576.0).ToString("F1") + " MiB" : "unsampled")}");
     foreach (string line in output.Split('\n').Where(line => line.Contains("checks passed") || line.Contains("startup check passed") || line.Contains("Actual volcanic cave cell"))) Console.WriteLine(line.Trim());
     if (!ok) { Console.Error.WriteLine(failure); passed = false; }
