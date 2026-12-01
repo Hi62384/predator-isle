@@ -2,7 +2,7 @@
 
 The repair separates live terrain priorities from ring recentering, allows independent safe terrain publication, makes existing cave discovery resumable, and keeps material identity stable as shader detail fades. Native collision preparation and scene shutdown now have explicit ownership and cancellation boundaries. The verification below includes actual saved-world movement, native collision, interrupted restarts, and production-texture rendering.
 
-**Report status:** implementation and local evidence are recorded here. Build13 passes the new ownership regression, but a broader focused cave process intermittently fails in native/managed finalization. That failure is under investigation and blocks acceptance. The final controlled performance cohort and GitHub CI/integration record also remain pending. A checkpoint or a successful compilation does not by itself establish completion of the full task.
+**Report status:** build14 passes the current live entrance, ownership, canonical-layout, and 24-cycle restart checks. Two earlier build13 process failures remain unexplained and block stability acceptance. The first nine-run performance cohort shows faster startup but worse movement streaming tails than starting main; that regression is being investigated. GitHub CI and integration also remain pending. A checkpoint or a successful compilation does not establish completion of the full task.
 
 ## Scope and recovery
 
@@ -13,7 +13,7 @@ The repair separates live terrain priorities from ring recentering, allows indep
 | Target branch | `main`; final integration status is recorded below |
 | Verified starting revision | [`e6cee6926a680ca4d77893204673d366150698a2`](https://github.com/Hi62384/predator-isle/commit/e6cee6926a680ca4d77893204673d366150698a2) |
 | Immediate pre-overhaul comparison | [`4ef20db9581a622cb3b62d5e7ad74ba0f319fdc1`](https://github.com/Hi62384/predator-isle/commit/4ef20db9581a622cb3b62d5e7ad74ba0f319fdc1) |
-| Published recovery checkpoints, verified on GitHub | [`e7d4018`](https://github.com/Hi62384/predator-isle/commit/e7d4018), [`2517466`](https://github.com/Hi62384/predator-isle/commit/2517466), [`fe56ee7`](https://github.com/Hi62384/predator-isle/commit/fe56ee7), [`2a8f483`](https://github.com/Hi62384/predator-isle/commit/2a8f483) |
+| Published recovery checkpoints, verified on GitHub | [`e7d4018`](https://github.com/Hi62384/predator-isle/commit/e7d4018), [`2517466`](https://github.com/Hi62384/predator-isle/commit/2517466), [`fe56ee7`](https://github.com/Hi62384/predator-isle/commit/fe56ee7), [`2a8f483`](https://github.com/Hi62384/predator-isle/commit/2a8f483), [`2ad1e1f`](https://github.com/Hi62384/predator-isle/commit/2ad1e1f) |
 | Local engine/runtime | Godot 4.6.1 .NET, .NET 8, Linux |
 | Full requirements | [specification.md](specification.md) |
 | Investigation and design decisions | [investigation.md](investigation.md) |
@@ -55,7 +55,11 @@ Reading, verifying, and decoding a saved entrance bake previously ran on the sce
 
 The next exact cached entrance can be decoded while the current entrance is still hidden and uploading. This uses the existing single preview slot and leaves one bounded native-preparation slot available. Forecasting does not change the real terrain cut, publication state, rim demand, or canonical geometry. The result is usable only after its exact predecessor has committed; a changed cut or bundle rejects it, and speculative cache misses do not start extraction.
 
+A completed preview could still release its lane to ordinary interior jobs before the following preview was admitted. Admission now keeps that one existing lane available only while a valid completed cache result has an exact, eligible successor with covered terrain support. Final mouths, blocked rims, stale results, paused uploads, and small capacities release the reservation. Current and protected actor traversal cells bypass it, including a required cell behind an ordinary queue head. The worker limit and number of decoded cache buffers are unchanged.
+
 A live run also exposed an invalid managed handle during numeric terrain-setting reads. Current configuration owners now retain both managed wrappers and native references until their consumers finish; replaced scopes release old graphs, and failed numeric getters produce explicit diagnostics. Godot does not deliver predelete notifications to C# reference-counted scripts, so worker-owned cleanup now uses explicit disposal. The targeted regression passed 2,476 assertions, including 58,697 numeric comparisons under forced collection, disposal with native owners still present, and surviving shared geometry. **Broader cleanup verification is not complete:** two of six focused processes failed, including a captured `Dictionary.Finalize` / `Disposable not registered` error. The exact results and outstanding uncertainty are in [resource-ownership-verification.json](resource-ownership-verification.json).
+
+Subsequent diagnostic controls did not reproduce or identify that finalizer failure: six processes with only helper disposal temporarily omitted, three with forced collection at phase boundaries, and six with phase labels alone exited cleanly. The original helper disposal was restored. Standard focused, full-layout, lifetime, and native-preparation checks then also passed without diagnostic flags. Those observations preserve the original failure as an unresolved stability blocker. Optional lifetime markers now distinguish test phases, evidence serialization, writer cleanup, and final collection; the CI runner checks process exit, engine errors, a fresh report, and the exact tested assembly together.
 
 Native preparation remains restricted to the supported Jolt/default physics-thread configuration. Its private space is created inactive on the main thread, is not stepped, and is queried serially; unsupported configurations retain the exact synchronous fallback. The ownership review and pinned engine-source references are in [investigation.md](investigation.md#jolt-preparation-boundaries).
 
@@ -85,12 +89,12 @@ The approximately **1.5% reduction** is specific to this saved sample. Synthetic
 
 ## Local verification matrix
 
-These are functional and rendered correctness results, not one combined timing experiment. Several correctness suites ran concurrently. **Rows identify their executed assembly separately**: unchanged subsystems were not all retested against one final PE. Hash prefixes below resolve to the full SHA-256 identities in the linked compact reports; they are assembly hashes, not Git commits. Assertion counts that include per-frame checks can vary with execution timing.
+These are functional and rendered correctness results, not one combined timing experiment. Several correctness suites ran concurrently. **Rows identify their executed assembly separately**: they include earlier source states and were not all retested against one final PE. In particular, the cave-field lifetime row and both restart rows predate the later `TerrainResourceScope` ownership changes and effective `CaveField`/`CaveWorkload` disposal; their results do not validate that newer cleanup. Hash prefixes below resolve to the full SHA-256 identities in the linked compact reports; they are assembly hashes, not Git commits. Assertion counts that include per-frame checks can vary with execution timing.
 
 | Area | Verified result | Executed assembly SHA-256 prefix | Evidence |
 | --- | --- | --- | --- |
 | Canonical samplers and sampling | 1,358,580 and 31,737 assertions passed | `69215ea2c2a2` | [core](core-verification.json) |
-| GPU pipeline and exact collision checks | 118,220 and 223 assertions passed | `69215ea2c2a2` | [core](core-verification.json) |
+| Headless numerical GPU-pipeline plumbing and exact collision checks | 118,220 and 223 assertions passed; the pipeline count does not represent rendered GPU execution | `69215ea2c2a2` | [core](core-verification.json) |
 | Cave integration and terrain-parent clipping | 35,500 and 76 assertions passed | `69215ea2c2a2` | [core](core-verification.json) |
 | Mesh integrity | 437,225 assertions passed; 16,919 triangles, zero inconsistent winding edges, interior unpaired edges, or nonmanifold edges | `69215ea2c2a2` | [core](core-verification.json) |
 | Cave field lifetime | 395 assertions passed over 16 recreate/dispose cycles, including forced collection | `69215ea2c2a2` | [core](core-verification.json) |
@@ -111,17 +115,31 @@ The all-biome Mobile and Forward+ runs retain their executed module IDs but coul
 
 ### Restart observations
 
-Both headless processes returned to **two scene nodes and zero orphan nodes after every cycle**. Native resource counts stayed at 148–149 and finished at 148. The slowest stop was 438.48 ms. In the 24-cycle process, managed memory settled around 3.3 MiB in the second half; after allocator warm-up, the last ten working-set observations were approximately 509–546 MiB. Separate process journals ended at `terrain shutdown completed`, demonstrating that one launch did not rotate away another's evidence. The rendered run likewise returned to two nodes, zero orphans and 148 resources, with a maximum stop of 159.13 ms. These bounded observations support the repaired lifetime paths; they are not a long-duration leak proof. See [restart-verification.json](restart-verification.json) and [material-verification.json](material-verification.json).
+Both headless processes returned to **two scene nodes and zero orphan nodes after every cycle**. Native resource counts stayed at 148–149 and finished at 148. The slowest stop was 438.48 ms. In the 24-cycle process, managed memory settled around 3.3 MiB in the second half; after allocator warm-up, the last ten working-set observations were approximately 509–546 MiB. Separate process journals ended at `terrain shutdown completed`, demonstrating that one launch did not rotate away another's evidence. The rendered run likewise returned to two nodes, zero orphans and 148 resources, with a maximum stop of 159.13 ms. These are bounded observations of assembly `6f53b41623b4…`, before the later configuration-ownership and effective worker-disposal changes. They neither validate that newer cleanup nor prove long-duration leak freedom. See [restart-verification.json](restart-verification.json) and [material-verification.json](material-verification.json).
 
-### Live-cave acceptance still to resolve
+### Current live-cave and restart results
 
-<!-- FINAL_LIVE_CAVE_RESULTS: owner must replace with the final unchanged-threshold results and executed assembly identity. -->
+The two planned fresh deep processes and surface process pass on assembly `81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d` (build14). The deep fixture still starts beneath 371.326 m of actual rock cover and targets the same fourth eligible mouth, rather than a nearer or easier exit. The original 3,000 ms limit after first visible ground is unchanged.
 
-At this draft's retained evidence review, the build identified by `67b1cde3951c…` failed the deep-start live entrance latency gate: first visible ground at 2,175 ms, entrance at 6,055 ms, with 724 assertions reached before failure. The original threshold was not relaxed. Subsequent source work targets the measured sequential rim-wait and scene-thread baked-cell decode costs; its final live verification is pending. The older `live-procedural-cave` success predates this candidate and is not counted as its live-surface pass. Final surface/deep traversal, entrance stability, and floor-collision results must replace this paragraph before reporting those acceptance cases complete.
+| Fresh process | First visible ground | Entrance published | Opening gap | Stable LOD frames / dropouts | Floor ready |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Deep, first | 2,103 ms | 4,597 ms | **2,494 ms** | 180 / 0 | 418 ms |
+| Deep, repeat | 2,126 ms | 4,349 ms | **2,223 ms** | 180 / 0 | 519 ms |
+| Surface | 274 ms | 1,047 ms | **773 ms** | 180 / 0 | 604 ms |
+
+All three processes exit with code zero, no engine errors, and fresh reports matching the executed assembly. The surface process also verifies 44 solid-ground physics rays before the cut. Frontier and completed-cell checks pass in each case. The earlier 3,060 ms failed repeat, diagnostic trace, and other development failures remain in [cave-verification.json](cave-verification.json); they are not replaced by these later successes.
+
+Build14's 24-cycle actual-world restart passes 520 assertions. Terrain work was active at all 24 stops and cave work at 12. Every cycle returned to two scene nodes, zero orphan nodes, and 148 native resources; the slowest shutdown was 333.09 ms. This exercises the current resource/disposal changes, separately from the earlier restart rows above. [Current restart evidence](restart-verification.json)
+
+Build15 changes only the restart report's platform wording. Its two new launcher mappings pass focused repair (163,522 assertions) and cave lifetime (395 assertions), with exact assembly `e1599a4d19d9008b70cbb71b33dc59eca8dd7470387688a0cd624f892c2ead54`. These clean results do not explain the earlier exit139 and exit134 failures; stability acceptance remains blocked.
 
 ## Rendering measurements and the remaining LOD approximation
 
-Actual production textures were sampled at the four reported X/Z positions, `(-7598, 3709)`, `(-7675, 3688)`, `(-7704, 3682)`, and `(-8153, 3081)`, plus verified flat grass at `(-7408, 3600)`. The fixture uses repository seed 73921, Low/Medium/High/Ultra settings, 16/32/32/64 near subdivisions, three ring levels, and both CPU and GPU vertex paths. It covers the 35–70 m and 120–240 m bands and the complete tested distance range to 80 km. Fixed world framing isolates the shader distance transition; geometric normals, mapped normals, material weights, base colour, and lit output are measured independently. See the [material protocol](material-verification.json).
+Actual production textures were sampled at the four reported X/Z positions, `(-7598, 3709)`, `(-7675, 3688)`, `(-7704, 3682)`, and `(-8153, 3081)`, plus verified flat grass at `(-7408, 3600)`, using repository seed 73921. The four-preset **base-colour distance sweep** uses level-0 meshes, Low/Medium/High/Ultra settings with 16/32/32/64 near subdivisions, and both CPU ArrayMesh and GPU grid paths. Its 14 distances span 30–80,000 m, including the 35–70 m and 120–240 m transition bands. Fixed orthographic framing isolates the shader distance transition.
+
+The other checks cover separate axes. Lit output, the material diagnostic, geometric normals, and mapped normals are compared at 30 m and 80,000 m on both vertex paths, using Low/16, High/32, and Ultra/64; Medium has its own base-colour sweep but no separate endpoint-output run. Spatial LOD comparisons use CPU ArrayMesh at a fixed 300 m camera distance, resolutions 16/32/64, and levels 0/1/2 (32/160/800 m). Level 3 (4 km) is not part of these rendered LOD comparisons. The matched historical shader/control comparison uses Low/16 and Medium/32 on Compatibility. These are distinct checks, not every combination of preset, vertex path, LOD, and output. See the [material protocol](material-verification.json).
+
+The fields named `material_weights` and `*_weight_drift` measure a **false-colour RGB material diagnostic**, formed from weighted material-ID colours and a cliff-colour overlay, then captured in RGBA8. They do not contain the raw per-layer weight vector. Reported mean drift is the largest absolute RGB-component difference between image means over the sampled centre or common visible centre pixels. It measures image-level stability; it does not bound individual layer-weight changes or pointwise material-boundary movement.
 
 | Rendering method | Maximum mean base-colour drift from camera distance, RGB 0–1 | Maximum CPU/GPU channel difference |
 | --- | ---: | ---: |
@@ -146,7 +164,7 @@ All local rendered results use **Mesa llvmpipe, LLVM 19.1.7, Linux/X11, with `LP
 
 <!-- FINAL_PERFORMANCE_RESULTS: root fills after the sequential nine-run cohort. Keep raw traces in an artifact; summarize results and tradeoffs here. -->
 
-**Pending: nine-run controlled cohort, three runs per revision.** Fill this section with observed medians and ranges after all runs finish, together with exact candidate commit/PE, fixture hash, host/runtime, cache policy, and run order. Do not substitute concurrent correctness-test wall times or the older figures quoted in the specification.
+**Initial nine-run cohort complete; movement-tail regression under investigation.** Three sequential fresh processes per revision give candidate versus starting-main medians of 1,534 versus 2,546 ms for first ground, and 8,460 versus 10,560 ms for full initial completion. Movement streaming P95 is 12.801 versus 10.421 ms and P99 is 25.228 versus 18.320 ms. Every run has zero coverage holes. The faster startup is not accepted as a complete performance repair while these tails regress. Full aggregation and the next measured correction will replace the pending table below; all original observations are retained.
 
 | Revision | Runs | First visible ground | Nearby collider readiness | Full initial terrain + cave discovery | Movement P50 / P95 / P99 / worst | Peak working set / allocations |
 | --- | ---: | --- | --- | --- | --- | --- |

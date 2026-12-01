@@ -358,6 +358,9 @@ public partial class CaveStreamer : Node3D
             bool waitingForMouth = PreparingEntrance && _detail_columns.Count > 0 && _surface_transaction == null;
             bool discoverNow = _discovery_pending && !portalPending && !waitingForMouth;
             if (!discoverNow && !portalPending && !(caveInterest && _pending.Count > 0 && _bundle.Count > 0)) break;
+            int pendingIndex=0;
+            if(!discoverNow&&!portalPending)
+            {pendingIndex=InteriorDispatchIndex(allowance,point);if(pendingIndex<0)break;}
             var resuming=discoverNow&&parkedDiscoveryWorker is not null;
             var work=resuming?parkedDiscoveryWorker:worker();
             if(resuming){parkedDiscoveryWorker=null;discovery_worker_resumes++;}
@@ -378,7 +381,7 @@ public partial class CaveStreamer : Node3D
             }
             else if(caveInterest&&_pending.Count>0&&_bundle.Count>0)
             {
-                var key=_pending[0].AsVector3I();_pending.RemoveAt(0);var bundle=_bundle;job["key"]=key;_inflight[key]=generation;
+                var key=_pending[pendingIndex].AsVector3I();_pending.RemoveAt(pendingIndex);var bundle=_bundle;job["key"]=key;_inflight[key]=generation;
                 execute=()=>work.use_bundle(bundle)?work.build_cell(key):new D{["key"]=key,["arrays"]=new A(),["valid"]=false};
             }
             else{_idle.Add(work);break;}
@@ -1193,6 +1196,66 @@ public partial class CaveStreamer : Node3D
         // A miss cannot start speculative extraction, and consumption still
         // requires the exact expected predecessor to have really committed.
         PrepareEntrance(columns,sourceColumns,append:true,allowBuild:false,retainNativeLane:true);
+    }
+
+    internal bool CanDispatchInterior(int availableWorkers,Vector3I key,Vector3 focus)
+    {
+        if(availableWorkers<=0)return false;
+        return availableWorkers>1||TraversalCell(key,focus)||TraversalCell(key,_protected_point)||
+            !NeedsFollowingEntrancePreview();
+    }
+
+    internal int InteriorDispatchIndex(int availableWorkers,Vector3 focus)
+    {
+        if(availableWorkers<=0||_pending.Count==0)return -1;
+        if(CanDispatchInterior(availableWorkers,_pending[0].AsVector3I(),focus))return 0;
+        // Queue order follows the camera. A separate protected actor can need
+        // a later cell even when the ordinary head must leave the preview lane
+        // available; search only the existing bounded pending queue.
+        for(int index=1;index<_pending.Count;index++)
+        {
+            var key=_pending[index].AsVector3I();
+            if(TraversalCell(key,focus)||TraversalCell(key,_protected_point))return index;
+        }
+        return -1;
+    }
+
+    private static bool TraversalCell(Vector3I key,Vector3 point)
+    {
+        // Keep both the interest point and the protected actor's current
+        // capsule boundary supplied. This is the same two-metre per-axis
+        // margin used by TraversalEnvelope, including diagonal neighbours.
+        if(!point.IsFinite())return false;
+        var low=(Vector3)key*64-Vector3.One*2;
+        var high=(Vector3)key*64+Vector3.One*66;
+        return point.X>=low.X&&point.Y>=low.Y&&point.Z>=low.Z&&
+            point.X<=high.X&&point.Y<=high.Y&&point.Z<=high.Z;
+    }
+
+    internal bool NeedsFollowingEntrancePreview()
+    {
+        if(stopped||previewPending||initialUpload is not {} upload||generatedSurface is not {} ready||
+            host is not ChunkTerrain {authority_only:false} terrain||auxiliaryWorkerLimit<3||
+            terrain.upload_budget_ms<=0||Teleport||_bundle.ContainsKey("local_only")||
+            !_bundle.TryGetValue(CaveCompiledFields.BundleId,out var stamp)||
+            Get(ready,"bundle_id",-1L).AsInt64()!=stamp.AsInt64()||
+            !Get(ready,"valid",false).AsBool()||!Get(ready,"cache_hit",false).AsBool())return false;
+        var next=ready["columns"].AsGodotDictionary();
+        if(next.Count<=upload.Columns.Count||next.Count>64||!upload.Columns.Keys.All(next.ContainsKey))return false;
+        // A completed preview still owns the one existing result slot. Check
+        // that it remains the exact next eligible cut before reserving the lane
+        // that will read its successor when this upload commits.
+        if(!AnticipatedEntranceColumns(_surface_interest,upload.Columns).RecursiveEqual(next))return false;
+        var source=next.Duplicate();foreach(var key in upload.Columns.Keys)source.Remove(key);
+        if(!PreparedEntranceMatches(ready,next,source,append:true))return false;
+        var following=AnticipatedEntranceColumns(_surface_interest,next);
+        if(following.Count<=next.Count||following.Count>64||!next.Keys.All(following.ContainsKey))return false;
+        var addition=following.Duplicate();foreach(var key in next.Keys)addition.Remove(key);
+        var request=EntranceCacheRequest(following,addition);
+        // This reads only current immutable metadata. A blocked rim, a final
+        // mouth, a stale cut, or no exact cache candidate releases the lane.
+        // An actual running preview is already counted in job_count above.
+        return request["signature"].AsString().Length>0&&request["mouths"].AsGodotArray().Count>0;
     }
 
     private void ShowInitialEntrance(D columns,bool allowBuild=true)

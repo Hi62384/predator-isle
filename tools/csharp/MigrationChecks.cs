@@ -773,11 +773,17 @@ public partial class MigrationChecks : Node
     }
     private async System.Threading.Tasks.Task Finish()
     {
+        var args=OS.GetCmdlineUserArgs();
+        bool lifetimeMarkers=Array.IndexOf(args,"cave-lifetime-markers")>=0||
+            Array.IndexOf(args,"cave-lifetime-phases")>=0;
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if(lifetimeMarkers){Console.WriteLine("CAVE_LIFETIME_FINISH GC_START");Console.Out.Flush();}
         System.GC.Collect(); System.GC.WaitForPendingFinalizers();
+        if(lifetimeMarkers){Console.WriteLine("CAVE_LIFETIME_FINISH GC_DONE");Console.Out.Flush();}
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         // Return from the managed async continuation before engine teardown.
         // Otherwise its live camera/tree references retain the root render target.
+        if(lifetimeMarkers){Console.WriteLine("CAVE_LIFETIME_FINISH QUIT_REQUEST");Console.Out.Flush();}
         GetTree().CallDeferred(SceneTree.MethodName.Quit, 0);
     }
 

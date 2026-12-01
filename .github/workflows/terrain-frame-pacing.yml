@@ -80,8 +80,7 @@ jobs:
       - name: Verify production-scene terrain generation and flight without rasterization
         timeout-minutes: 5
         run: |
-          "$GODOT_BIN" --headless --path . --audio-driver Dummy --max-fps 60 --log-file data/frame-pacing-headless.log res://tools/csharp/terrain_flight_check.tscn -- frame-pacing frame-pacing-fixture warm audit-ground
-          "$GODOT_BIN" --headless --path . --audio-driver Dummy --max-fps 60 --log-file data/terrain-distance-startup.log res://tools/csharp/terrain_flight_check.tscn -- five-layers
+          dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- terrain-flight terrain-turn-settle terrain-distance-startup
       # The software rasterizer takes seconds per frame in the real world.
       # Keep the original integration/performance diagnostic and its coverage
       # assertions, but do not interpret its wall-clock timeout as a hardware
@@ -97,12 +96,16 @@ jobs:
         with:
           name: terrain-frame-pacing
           if-no-files-found: ignore
+          include-hidden-files: true
           path: |
             data/csharp_check_*_latest.json
             data/frame-pacing-flight.log
             data/frame-pacing-headless.log
+            data/frame-pacing-turn-settle.log
             data/terrain-distance-startup.log
             data/trail-parity.log
+            .godot/csharp_checks/**/receipt.json
+            .godot/csharp_checks/**/*.semantic.json
             .godot/csharp_checks/**/*.log
 
   throughput:
@@ -144,7 +147,37 @@ jobs:
           }
           benchmark() {
             local label="$1" root="$2"
+            local identity="$RUNNER_TEMP/throughput/$label.identity.json"
+            python3 - "$label" "$root" "$identity" <<'PY'
+          import datetime,hashlib,json,pathlib,sys
+          label,project,output=sys.argv[1:];root=pathlib.Path(project)
+          def digest(relative):return hashlib.sha256((root/relative).read_bytes()).hexdigest()
+          identity={'label':label,'started_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),
+           'assembly_sha256':digest('.godot/mono/temp/bin/Debug/PredatorIsle.dll'),
+           'fixture_sha256':digest('tools/csharp/TerrainThroughputCheck.cs'),
+           'scope':'Files hashed before engine launch and verified unchanged after exit; the benchmark does not emit a loaded module identifier.'}
+          pathlib.Path(output).write_text(json.dumps(identity,indent=2)+'\n')
+          PY
             timeout 180s "$GODOT_BIN" --headless --path "$root" --audio-driver Dummy --max-fps 60 res://tools/csharp/terrain_throughput_check.tscn -- "benchmark-label=$label" 2>&1 | tee "$RUNNER_TEMP/throughput/$label.log"
+            python3 - "$RUNNER_TEMP/throughput/$label.log" "$identity" "$root" <<'PY'
+          import datetime,hashlib,json,math,pathlib,sys
+          log,identity_path,project=map(pathlib.Path,sys.argv[1:]);identity=json.loads(identity_path.read_text())
+          lines=log.read_text().splitlines()
+          errors=[line for line in lines if any(token in line for token in ('ERROR:','Assertion failed','Parse Error')) and line.strip()!='ERROR: Failed to read the root certificate store.']
+          if errors:raise SystemExit('Benchmark engine errors:\n'+'\n'.join(errors))
+          results=[line.split(' ',1)[1] for line in lines if line.startswith('THROUGHPUT_RESULT ')]
+          if len(results)!=1:raise SystemExit('Expected exactly one throughput result')
+          row=json.loads(results[0])
+          if row['label']!=identity['label'] or row['holes']!=0 or row['coverage_samples']<=0 or row['distance_metres']!=420:
+           raise SystemExit('Benchmark label, full route, or coverage gate failed')
+          for key in ('first_visible_ms','terrain_complete_ms','initial_complete_ms','cave_discovery_ms','streaming_p95_ms','streaming_p99_ms'):
+           if not isinstance(row.get(key),(int,float)) or not math.isfinite(row[key]) or row[key]<0:raise SystemExit('Invalid benchmark metric: '+key)
+          for key,relative in [('assembly_sha256','.godot/mono/temp/bin/Debug/PredatorIsle.dll'),('fixture_sha256','tools/csharp/TerrainThroughputCheck.cs')]:
+           if hashlib.sha256((project/relative).read_bytes()).hexdigest()!=identity[key]:raise SystemExit('Benchmark input changed during run: '+relative)
+          identity['completed_utc']=datetime.datetime.now(datetime.timezone.utc).isoformat()
+          row['run_identity']=identity;row['engine_exit_code']=0;row['engine_log_sha256']=hashlib.sha256(log.read_bytes()).hexdigest()
+          log.with_suffix('.json').write_text(json.dumps(row,indent=2)+'\n')
+          PY
           }
           set -o pipefail
           # Prepare both trees before timing. Alternate order so the first
@@ -166,8 +199,7 @@ jobs:
           for revision in ('candidate','baseline'):
               rows[revision]=[]
               for i in range(1,4):
-                  lines=(root/(f'{revision}-{i}.log')).read_text().splitlines()
-                  rows[revision].append(json.loads(next(line.split('THROUGHPUT_RESULT ',1)[1] for line in lines if 'THROUGHPUT_RESULT ' in line)))
+                  rows[revision].append(json.loads((root/f'{revision}-{i}.json').read_text()))
           metrics=('first_visible_ms','terrain_complete_ms','cave_discovery_ms','initial_complete_ms','settle_after_flight_ms','streaming_p95_ms','streaming_p99_ms','headless_process_p95_ms')
           medians={name:{key:statistics.median(row[key] for row in runs) for key in metrics} for name,runs in rows.items()}
           print('THROUGHPUT_COMPARISON '+json.dumps({'runs':rows,'medians':medians}))
@@ -178,7 +210,10 @@ jobs:
           # The old single-sample 20% + 1000 ms gate could admit a
           # substantial regression in a short startup. Use tighter median
           # limits and include actual streaming CPU-tail latency.
-          for key,ratio,margin in [('first_visible_ms',1.15,150),('terrain_complete_ms',1.10,250),('cave_discovery_ms',1.10,250),('streaming_p95_ms',1.10,1),('streaming_p99_ms',1.10,2)]:
+          # The first completed partition can precede a discovery-driven
+          # replan. Also gate the current complete terrain + discovery endpoint
+          # used to start flight, with the same completion allowance.
+          for key,ratio,margin in [('first_visible_ms',1.15,150),('terrain_complete_ms',1.10,250),('initial_complete_ms',1.10,250),('cave_discovery_ms',1.10,250),('streaming_p95_ms',1.10,1),('streaming_p99_ms',1.10,2)]:
               if c[key]>o[key]*ratio+margin:
                   raise SystemExit(f'{key} regression: candidate {c[key]}, baseline {o[key]}')
           PY

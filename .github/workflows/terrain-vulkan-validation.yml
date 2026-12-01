@@ -127,6 +127,7 @@ jobs:
           PREDATOR_ISLE_TEST_RENDER_METHOD: ${{ matrix.method }}
           LIBGL_ALWAYS_SOFTWARE: '1'
           LP_NUM_THREADS: '2'
+          PREDATOR_ISLE_TEST_MEMORY_MIB: '5120'
         run: |
           test ! -e override.cfg
           trap 'rm -f override.cfg' EXIT
@@ -134,16 +135,18 @@ jobs:
           [threading]
           worker_pool/max_threads=2
           CFG
-          xvfb-run -a "$GODOT_BIN" --rendering-method "$PREDATOR_ISLE_TEST_RENDER_METHOD" --rendering-driver vulkan --path . --audio-driver Dummy --windowed --resolution 320x180 res://tools/csharp/terrain_material_distance.tscn
+          xvfb-run -a dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- terrain-material-distance
       - name: Upload semantic and renderer logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: terrain-vulkan-${{ matrix.method }}-${{ matrix.suite }}
           if-no-files-found: ignore
+          include-hidden-files: true
           retention-days: 7
           path: |
             data/csharp_check_*_latest.json
             data/csharp_runner_latest.json
             .godot/csharp_checks/**/receipt.json
+            .godot/csharp_checks/**/*.semantic.json
             .godot/csharp_checks/**/*.log

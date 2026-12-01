@@ -16,6 +16,24 @@ internal static class CaveStreamingRepairChecks
 {
     internal static D Run(Node owner,Action<bool,string> require,bool productionGoldens=true)
     {
+        bool lifetimeCollections=Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-lifetime-phases")>=0;
+        bool lifetimePhases=lifetimeCollections||Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-lifetime-markers")>=0;
+        void StartPhase(string name)
+        {
+            if(!lifetimePhases)return;
+            Console.WriteLine("CAVE_LIFETIME_PHASE "+name+" START");Console.Out.Flush();
+        }
+        void FinishPhase(string name)
+        {
+            if(!lifetimePhases)return;
+            Console.WriteLine("CAVE_LIFETIME_PHASE "+name+" DONE");Console.Out.Flush();
+            if(!lifetimeCollections)return;
+            Console.WriteLine("CAVE_LIFETIME_PHASE "+name+" GC_START");Console.Out.Flush();
+            GC.Collect(GC.MaxGeneration,GCCollectionMode.Forced,true,true);GC.WaitForPendingFinalizers();
+            GC.Collect(GC.MaxGeneration,GCCollectionMode.Forced,true,true);
+            Console.WriteLine("CAVE_LIFETIME_PHASE "+name+" GC_DONE");Console.Out.Flush();
+        }
+        StartPhase("initial-networks");
         using var ground=new CaveDiscoveryFixture();
         CaveNetwork Network()
         {
@@ -57,11 +75,14 @@ internal static class CaveStreamingRepairChecks
             require(GD.VarToBytes(expected).SequenceEqual(GD.VarToBytes(interrupted.region(cell))),
                 "Restarting cancelled discovery changed the canonical cave layout");
         }
-        VerifyUnderground(require);
-        VerifyIndependentPublication(owner,require);
-        VerifyOverlappingCachedMouth(require);
-        CaveEntranceInterestChecks.Run(require);
-        var reservation=CaveOpeningReservationChecks.Run(require);
+        FinishPhase("initial-networks");
+        StartPhase("underground-membership");VerifyUnderground(require);FinishPhase("underground-membership");
+        StartPhase("independent-publication");VerifyIndependentPublication(owner,require);FinishPhase("independent-publication");
+        StartPhase("overlapping-cache");VerifyOverlappingCachedMouth(require);FinishPhase("overlapping-cache");
+        StartPhase("entrance-interest");CaveEntranceInterestChecks.Run(require);FinishPhase("entrance-interest");
+        StartPhase("entrance-admission");var admission=CaveEntranceAdmissionChecks.Run(require);FinishPhase("entrance-admission");
+        StartPhase("opening-reservation");var reservation=CaveOpeningReservationChecks.Run(require);FinishPhase("opening-reservation");
+        StartPhase("worker-reservation");
         using(var stream=new CaveStreamer{configuration=GD.Load<Resource>("res://config/caves/cave_settings.tres")})
         {
             require(stream.dispatch_allowance(4,0,true,4)==1&&stream.dispatch_allowance(4,1,true,4)==0,
@@ -72,10 +93,12 @@ internal static class CaveStreamingRepairChecks
             require(stream._pending.Count==1,"Repeated refill queued the same cave cell twice");
             stream.Free();
         }
+        FinishPhase("worker-reservation");
         var production=productionGoldens?VerifyBaselineLayouts(require):new A();
         return new D{["regional_slices"]=slices,["maximum_slice_ms"]=longest,
             ["sliced_region_elapsed_ms"]=slicedMilliseconds,["production_baseline_layouts"]=production,
             ["production_baseline_layouts_executed"]=productionGoldens,
+            ["entrance_preview_admission"]=admission,
             ["opening_reservations"]=reservation,
             ["canonical_region_sha256"]=Convert.ToHexString(SHA256.HashData(GD.VarToBytes(actual))),
             ["scope"]="Exact complete geological payload parity for synchronous/resumable/cancelled execution; canonical underground membership, separate mouth admission, pending deduplication and terrain worker reservation. Slice duration is measured, not a hard realtime promise."};

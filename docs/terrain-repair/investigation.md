@@ -28,20 +28,23 @@ rotate away each other's records. The most recent sixteen journals and any
 older still-active journals are retained. The exact path is printed at startup.
 This is deliberately not a per-frame file logger.
 
-The final headless lifecycle probe runs 24 saved-world restarts alongside a
-second six-restart process. Both passed, with separate complete journals. Every
+An earlier headless lifecycle probe (`6f53b41623b4…`) ran 24 saved-world restarts
+alongside a second six-restart process. Both passed, with separate complete journals. Every
 cycle returned to two scene nodes and zero orphan nodes after collection.
 Resource counts stayed at 148–149 and finished at 148. The slowest stop was
 438.5 ms across those processes. Managed memory
 in the 24-cycle process stabilized around 3.3 MiB in its second half; working
 set rose during allocator warm-up and fluctuated around 509–546 MiB over the
 last ten cycles. Stable object counts and this bounded observation are useful
-leak evidence, not proof of every long-duration or native-driver lifetime.
+leak evidence for that assembly, not proof of every long-duration or native-driver
+lifetime. These restarts and the earlier 395-assertion cave-field lifetime run
+(`69215ea2c2a2…`) predate the later `TerrainResourceScope` ownership changes and
+effective `CaveField`/`CaveWorkload` disposal; they do not validate that newer cleanup.
 
 These are independently identified lifecycle defects and risks. They do not
 establish the cause of the reported Windows embedded-editor F5 crash. Windows
 execution was unavailable in this workspace. Linux headless and rendered
-restart checks exercise the repository-side lifetime changes; Windows embedded
+restart checks exercise the lifetime paths present in their recorded assemblies; Windows embedded
 and standalone launch still require platform verification.
 
 ### Jolt preparation boundaries
@@ -210,12 +213,25 @@ identical terrain.
 
 The production texture fixture uses all four reported world positions, seed
 73921, and a nearby flat grass site at (-7408, 3600), whose canonical normal-Y
-is 0.99735. It checks all Low/Medium/High/Ultra mesh and shader combinations
-(16/32/32/64 near cells), CPU/GPU vertex paths, and distances 30, 35, 50, 70,
-120, 180, 240, 300, 650, 1200, 5000, 18000, 23328, and 80000 metres. Base
-colour, material weights, geometric normals, mapped normals, and lit output
-are inspected independently. Fixed orthographic framing excludes atmospheric
+is 0.99735. Its base-colour distance sweep uses level-0 meshes with
+Low/Medium/High/Ultra settings (16/32/32/64 near cells), CPU/GPU vertex paths,
+and distances 30, 35, 50, 70, 120, 180, 240, 300, 650, 1200, 5000, 18000,
+23328, and 80000 metres. Fixed orthographic framing excludes atmospheric
 and changing-pixel-footprint effects from the distance-colour assertion.
+Separate lit-output, material-diagnostic, geometric-normal and mapped-normal
+checks compare 30 m and 80000 m on both paths for Low/16, High/32 and Ultra/64;
+Medium is covered separately by the base-colour sweep. Spatial LOD images use
+CPU ArrayMesh only at a fixed 300 m camera distance, resolutions 16/32/64, and
+levels 0/1/2 (32/160/800 m), with no level-3 (4000 m) comparison. The historical
+shader/control comparison separately uses Low/16 and Medium/32 on Compatibility.
+These checks do not cover every combination of the listed axes.
+
+The existing `material_weights` and `*_weight_drift` result fields measure
+the shader's RGBA8 false-colour diagnostic: weighted material-ID RGB colours
+with a cliff-colour overlay. They do not expose the raw per-layer weight vector.
+Mean drift is the largest absolute RGB-component difference between image means
+over the sampled centre or common visible centre pixels. It does not bound
+individual layer-weight changes or pointwise material-boundary movement.
 
 All three software rendering methods pass 16,541 checks each. Maximum average
 base-colour drift over that camera-distance range is 0.000226 in Compatibility,
@@ -244,7 +260,7 @@ It reconstructs the original scalar drainage and curvature conventions, and
 checks that the geometric-normal images are unchanged. At that steep site,
 the spatially matched near-to-level-2 measurements are:
 
-| Near preset | Original weight drift | Repaired weight drift | Original base-colour drift | Repaired base-colour drift |
+| Near preset | Original mean weight-diagnostic RGB drift | Repaired mean weight-diagnostic RGB drift | Original mean base-colour drift | Repaired mean base-colour drift |
 | --- | ---: | ---: | ---: | ---: |
 | Low (16 cells) | 0.212420 | 0.151540 | 0.071392 | 0.049510 |
 | Medium (32 cells) | 0.135260 | 0.128125 | 0.045630 | 0.041701 |
@@ -308,3 +324,21 @@ historical CI baseline `1ff` has different ring, backend and shader settings and
 is retained as a separate full-scene regression gate. Its completion allowance
 is unchanged, and now also applies to the current fully completed partition
 plus discovery rather than only the first completed partition.
+
+**Pinned runtime shutdown audit (Godot 4.6.1).** The focused fixture completes
+`Run`, writes its evidence, and prints its pass message before `Finish` awaits
+a frame, calls `GC.Collect`/`GC.WaitForPendingFinalizers`, awaits another frame,
+and defers quit. In the pinned [engine cleanup](https://github.com/godotengine/godot/blob/4.6.1-stable/main/main.cpp)
+and [C# language finalization](https://github.com/godotengine/godot/blob/4.6.1-stable/modules/mono/csharp_script.cpp)
+sources, the global disposable sweep occurs later, after main-loop deletion
+and worker language-thread exit. The [disposable tracker](https://github.com/godotengine/godot/blob/4.6.1-stable/modules/mono/glue/GodotSharp/GodotSharp/Core/DisposablesTracker.cs)
+has no separate `OnUnloading`/`DisposeAll` implementation; its `OnUnloading`
+reference is only a comment. Thus the normal fixture sequence does not overlap
+its explicit collection with the main-thread shutdown sweep, although later
+automatic finalizers can still run during teardown. The opt-in
+`cave-lifetime-markers` and `cave-lifetime-phases` flags now bracket evidence
+serialization/disposal and the existing final collection/quit request with
+flushed console markers; the writer and `Finish` markers add no collections or
+awaits. Godot's `--verbose` output separately brackets the global sweep. This
+source finding does not identify the cause of the observed dictionary
+double-unregister/segmentation failures; those failures remain unresolved.

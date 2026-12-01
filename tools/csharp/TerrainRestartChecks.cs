@@ -139,7 +139,7 @@ public partial class TerrainRestartChecks : Node
                 ["cycles"] = cycles, ["startup_interruptions"] = 4,
                 ["shader_interruptions"] = shaderInterruptions,
                 ["renderer"] = RenderingServer.GetCurrentRenderingMethod(),
-                ["scope"] = "Actual saved world restarted with terrain/cave workers active; interrupted startup and shader warm-up. Linux process lifecycle evidence, not Windows embedded F5 certification."
+                ["scope"] = "Actual saved world restarted with terrain/cave workers active; interrupted startup and shader warm-up. Standalone process lifecycle evidence, not embedded editor F5 certification."
             });
             GD.Print($"Terrain restart checks passed: {checks}; {cycleCount} active-world restarts; {shaderInterruptions} shader interruptions.");
             tree.Quit();

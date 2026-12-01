@@ -41,6 +41,24 @@ internal static class MigrationEvidence
 
     internal static void Write(string name, int checks, bool passed, D? measurements = null, string error = "")
     {
+        var args=OS.GetCmdlineUserArgs();
+        bool lifetimeMarkers=Array.IndexOf(args,"cave-lifetime-markers")>=0||
+            Array.IndexOf(args,"cave-lifetime-phases")>=0;
+        if(lifetimeMarkers)LifetimeMarker(name,"START");
+        WriteNative(name,checks,passed,measurements,error,lifetimeMarkers);
+        // Returning from the native writer means all its existing using scopes
+        // have finished disposal. No marker is emitted here if cleanup throws.
+        if(lifetimeMarkers)LifetimeMarker(name,"SCOPES_DISPOSED");
+    }
+
+    private static void LifetimeMarker(string name,string phase)
+    {
+        Console.WriteLine("CAVE_LIFETIME_EVIDENCE "+name+" "+phase);
+        Console.Out.Flush();
+    }
+
+    private static void WriteNative(string name,int checks,bool passed,D? measurements,string error,bool lifetimeMarkers)
+    {
         string root = ProjectSettings.GlobalizePath("res://"); using var guards = new D();
         foreach (string folder in new[] { "scripts", "tools/csharp", "config", "scenes", "shaders" })
             foreach (string path in Directory.EnumerateFiles(Path.Combine(root, folder), "*", SearchOption.AllDirectories).OrderBy(p => p, StringComparer.Ordinal))
@@ -59,5 +77,6 @@ internal static class MigrationEvidence
         using var file = Godot.FileAccess.Open($"res://data/csharp_check_{name}_latest.json", Godot.FileAccess.ModeFlags.Write);
         if (file == null) throw new IOException("Could not save migration evidence");
         file.StoreString(Json.Stringify(report, "  "));
+        if(lifetimeMarkers)LifetimeMarker(name,"SERIALIZATION_DONE");
     }
 }

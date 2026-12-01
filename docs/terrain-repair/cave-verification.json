@@ -1,23 +1,32 @@
 {
-  "updated_utc": "2026-12-01T04:13:59.015850+00:00",
-  "status": "Build13 resource ownership regression passes2476 checks cleanly, but focused cave verification has an intermittent native/managed finalizer failure (exit139 and exit134); remaining current-build acceptance is blocked. Earlier build11 exact layout and strict live results remain preserved below with their original assembly identities.",
+  "updated_utc": "2026-12-01T04:55:07.2340509Z",
+  "status": "Build14 focused admission, full exact-layout, resource ownership, two fresh strict deep runs, surface start and 24 active-world restarts all passed with clean process exits and no engine errors. Earlier build13 intermittent exits139/134 remain unexplained and preserved; their cause is not claimed resolved.",
   "runtime": "Godot 4.6.1 mono, .NET 8, Linux; native checks use headless Jolt. These are not Windows F5 or discrete-GPU measurements.",
-  "latest_executed_assembly_sha256": "0753ae2a07fcc01df5ec2d72ba15212c3a624dda0068ed0fd4636b585c6c9e75",
+  "latest_executed_assembly_sha256": "81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d",
   "scope": "Streaming, cancellation, bounded worker/native resource ownership, actual cave membership, canonical opening reservations and atomic terrain/cave publication. No cave topology or generation-design changes.",
   "tests": {
     "cave-streaming-focused": {
       "passed": true,
-      "checks": 163478,
-      "utc": "2026-12-01T03:41:27.3180824Z",
-      "assembly_sha256": "c4fe3dad8cd5eced6de6b94a79333270ad79345b33ce8ee1fecec17558e3a5c8",
-      "engine_log_clean": true
+      "checks": 163510,
+      "utc": "2026-12-01T04:51:29.2815777Z",
+      "assembly_sha256": "81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d",
+      "engine_log_clean": true,
+      "exit_code": 0,
+      "log": "cave-focused-build14-markers.log",
+      "wall_seconds": 5.44,
+      "phase_diagnostics_enabled": true,
+      "phase_diagnostic_scope": "Flushed labels only; no extra phase collections. Evidence reached SCOPES_DISPOSED and Finish GC_DONE/QUIT_REQUEST."
     },
     "cave-streaming-repair": {
       "passed": true,
-      "checks": 163486,
-      "utc": "2026-12-01T03:44:28.3746976Z",
-      "assembly_sha256": "c4fe3dad8cd5eced6de6b94a79333270ad79345b33ce8ee1fecec17558e3a5c8",
-      "engine_log_clean": true
+      "checks": 163502,
+      "utc": "2026-12-01T04:52:02.6386410Z",
+      "assembly_sha256": "81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d",
+      "engine_log_clean": true,
+      "exit_code": 0,
+      "log": "cave-full-build14.engine.log",
+      "wall_seconds": 10.24,
+      "phase_diagnostics_enabled": false
     },
     "cave-authority": {
       "passed": true,
@@ -27,9 +36,14 @@
     },
     "parent-clipping": {
       "passed": true,
-      "checks": 76,
-      "utc": "2026-12-01T02:06:24.9057933Z",
-      "assembly_sha256": "69215ea2c2a2dc1cc30099f5c66aa78227aaccb4fbbe8706651c8ccd73e10bb1"
+      "checks": 71,
+      "utc": "2026-12-01T04:26:36.9931246Z",
+      "assembly_sha256": "d782afee9a34fba756f7c887d68bd9bd4ff36bdb0abf94da6b50aecc83c658bd",
+      "engine_log_clean": true,
+      "exit_code": 0,
+      "log": "cave-parent-preparation-post-h3.log",
+      "wall_seconds": 3.09,
+      "phase_diagnostics_enabled": false
     },
     "cave-collision-latency": {
       "passed": true,
@@ -45,31 +59,63 @@
     },
     "terrain-restart": {
       "passed": true,
-      "checks": 152,
-      "utc": "2026-12-01T03:06:32.0489880Z",
-      "assembly_sha256": "a1c067a6f8ea1440fa73c32d25d016952426ef9940bc5c9951938a995a50723f"
+      "checks": 520,
+      "utc": "2026-12-01T04:55:07.2340509Z",
+      "assembly_sha256": "81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d",
+      "engine_log_clean": true,
+      "exit_code": 0,
+      "log": "terrain-restart-build14-24.log",
+      "wall_seconds": 19.93,
+      "phase_diagnostics_enabled": false,
+      "cycles": 24
     },
     "live-cave-from-deep": {
       "passed": true,
-      "checks": 2746,
-      "utc": "2026-12-01T03:42:31.0093608Z",
-      "assembly_sha256": "c4fe3dad8cd5eced6de6b94a79333270ad79345b33ce8ee1fecec17558e3a5c8",
-      "engine_log_clean": false,
-      "engine_error": "CSharpInstanceBridge.Get: Handle is not initialized; TerrainParameterSnapshot.Capture/GrasslandField.configure during terrain builder creation. Assertions and process exit passed, so this engine error is tracked separately."
+      "checks": 2688,
+      "utc": "2026-12-01T04:53:41.4341097Z",
+      "assembly_sha256": "81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d",
+      "engine_log_clean": true,
+      "exit_code": 0,
+      "log": "cave-live-deep-build14-repeat.engine.log",
+      "wall_seconds": 20.55,
+      "phase_diagnostics_enabled": false,
+      "opening_after_ground_ms": 2223,
+      "limit_ms": 3000,
+      "fresh_process_passes": 2,
+      "launcher_error_checks_enforced": true
     },
     "live-procedural-cave": {
       "passed": true,
-      "checks": 2950,
-      "utc": "2026-12-01T03:43:49.1703300Z",
-      "assembly_sha256": "c4fe3dad8cd5eced6de6b94a79333270ad79345b33ce8ee1fecec17558e3a5c8",
-      "engine_log_clean": true
+      "checks": 2890,
+      "utc": "2026-12-01T04:54:20.6144142Z",
+      "assembly_sha256": "81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d",
+      "engine_log_clean": true,
+      "exit_code": 0,
+      "log": "cave-live-surface-build14.engine.log",
+      "wall_seconds": 20.24,
+      "phase_diagnostics_enabled": false
     },
     "terrain-resource-scope": {
       "passed": true,
       "checks": 2476,
-      "utc": "2026-12-01T04:06:20.2057371Z",
-      "assembly_sha256": "0753ae2a07fcc01df5ec2d72ba15212c3a624dda0068ed0fd4636b585c6c9e75",
-      "engine_log_clean": true
+      "utc": "2026-12-01T04:52:21.9328761Z",
+      "assembly_sha256": "81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d",
+      "engine_log_clean": true,
+      "exit_code": 0,
+      "log": "terrain-resource-scope-build14.engine.log",
+      "wall_seconds": 2.56,
+      "phase_diagnostics_enabled": false
+    },
+    "cave-lifetime": {
+      "passed": true,
+      "checks": 395,
+      "utc": "2026-12-01T04:25:46.5021298Z",
+      "assembly_sha256": "d782afee9a34fba756f7c887d68bd9bd4ff36bdb0abf94da6b50aecc83c658bd",
+      "engine_log_clean": true,
+      "exit_code": 0,
+      "log": "cave-lifetime-post-h3.log",
+      "wall_seconds": 19.04,
+      "phase_diagnostics_enabled": false
     }
   },
   "layout_parity": {
@@ -101,11 +147,12 @@
     ],
     "comparison": "SHA256 of complete GD.VarToBytes region dictionaries, including geology, entrances and decorations; synchronous, resumed and canceled/restarted paths also compared.",
     "cache_layout_version_changed": false,
-    "isolated_full_run_wall_seconds": 10.16,
-    "isolated_focused_run_wall_seconds": 5.29,
+    "isolated_full_run_wall_seconds": 10.24,
+    "isolated_focused_run_wall_seconds": 5.44,
     "slice_budget_ms": 2,
-    "largest_observed_slice_ms": 29.2491,
-    "slice_limit": "Cooperative operation boundaries, not a hard real-time deadline."
+    "largest_observed_slice_ms": 60.0795,
+    "slice_limit": "Cooperative operation boundaries, not a hard real-time deadline.",
+    "latest_verified_assembly_sha256": "81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d"
   },
   "canonical_opening_reservations": {
     "sample_mouths": 43,
@@ -119,7 +166,8 @@
     "baked_column_subset_compatible": 43,
     "actual_air_samples_in_synthetic_containment_check": 9047,
     "proof_scope": "Complete analytic influence bound independently contains sampled warped/filleted air and mesh support. Runtime footprint only intersects that bound with the existing canonical portal mask. Unknown/legacy association retains canonical mask. Saved map bytes and retained cell payloads are unchanged.",
-    "rejected_intermediate_envelope": "An earlier unbounded runtime envelope expanded 14 of 43 mouths and summed 297 columns versus 266 canonical columns, invalidating 14 bake subsets. That behavior was corrected before the final footprint evidence; current runtime never expands a canonical opening."
+    "rejected_intermediate_envelope": "An earlier unbounded runtime envelope expanded 14 of 43 mouths and summed 297 columns versus 266 canonical columns, invalidating 14 bake subsets. That behavior was corrected before the final footprint evidence; current runtime never expands a canonical opening.",
+    "latest_verified_assembly_sha256": "81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d"
   },
   "native_cell_collision_preparation": {
     "source_cell": "(-3, -1, 2)",
@@ -148,10 +196,10 @@
   },
   "worker_bake_loading": {
     "verified": "The same bounded entrance-preview worker performs CacheMode.Ignore load, metadata validation, SHA verification and Variant decode. One future cache-only read may overlap the current hidden upload; one existing native lane is reserved and no second preview/generated slot is added. Active future-resource cancellation, exact later reuse, immutable planning and exact pre/post-commit source/append checks passed.",
-    "current_live_read_total_ms": 1170.7205,
-    "current_live_maximum_read_ms": 729.4847,
+    "current_live_read_total_ms": 688.3308,
+    "current_live_maximum_read_ms": 297.1266,
     "diagnostics": "get_ring_progress.cave_interest and cave debug_graph expose hits/misses/pending/read durations; active entrance-preview stage reports cache read or cell extraction.",
-    "remaining": "Two fresh build 11 deep starts met the unchanged three-second gate despite differing decode durations. One repeat logged a separate terrain settings bridge error during subsequent movement; it is not treated as a clean run.",
+    "remaining": "Current same-exit repeated deep timing and surface gates pass after bounded preview-lane preservation. Earlier intermittent Dictionary finalizer failures remain separate unresolved evidence; no production cleanup was removed.",
     "confirmed_serial_delays": {
       "build9_post_commit_to_next_queue_ms": [
         814,
@@ -170,7 +218,17 @@
         302,
         134
       ],
-      "repairs": "Prime the first native cell before mesh refill; request the first missing terrain rim; immediately admit the next preview after commit; give admitted entrance previews engine priority; overlap one future cache-only read with the current hidden upload."
+      "repairs": "Prime the first native cell before mesh refill; request the first missing terrain rim; immediately admit the next preview after commit; give admitted entrance previews engine priority; overlap one future cache-only read with the current hidden upload; preserve one existing preview lane across a ready-result handoff only when another exact eligible cached entrance follows. Current/protected traversal cells bypass that reservation, including a protected actor behind an ordinary queue head."
+    },
+    "preview_handoff_admission": {
+      "cache_buffers_added": 0,
+      "current_and_protected_traversal_priority": true,
+      "existing_native_lane_unchanged": true,
+      "minimum_capacity_for_reservation": 3,
+      "protected_actor_bypasses_ordinary_queue_head": true,
+      "reserved_preview_lanes": 1,
+      "scope": "Real next-mouth planner and rim coverage; exact source/bundle/append handoff, single-lane admission, final/blocked/invalid demand release and unchanged capsule-boundary priority.",
+      "shared_capacity": 4
     }
   },
   "strict_live_acceptance": {
@@ -191,16 +249,16 @@
     ],
     "selected_exit_horizontal_m": 429.5,
     "nearest_eligible_exit_horizontal_m": 202.4,
-    "deep_opening_ms": 4452,
-    "deep_first_visible_ground_ms": 1845,
-    "deep_opening_after_ground_ms": 2607,
+    "deep_opening_ms": 4349,
+    "deep_first_visible_ground_ms": 2126,
+    "deep_opening_after_ground_ms": 2223,
     "opening_after_ground_limit_ms": 3000,
     "entrance_total_deadline_ms": 90000,
     "minimum_deep_cover_m": 200,
-    "deep_result": "Both build 11 strict timing/full assertion runs pass (2612ms and 2607ms, unchanged limit3000ms). First engine log is clean. The repeat has one terrain settings bridge error after opening, so clean repeated runtime acceptance is pending root lifetime diagnosis.",
-    "surface_result": "Build 11 clean PASS: entrance932ms, ground242ms, gap690ms,39 pre-cut ground rays,180 stable LOD frames, zero dropouts, deep floor765ms, cells settled8372ms,379 frontier checks with37 active guards.",
+    "deep_result": "Build14 two independent untraced launcher processes passed unchanged3000ms gate at2494ms and2223ms, with the same selected exit and371.326m cover. Both completed actual floor/frontier and180-frame LOD stability checks with zero dropouts and no engine errors. The earlier3060ms failure is retained below and was not replaced by a successful diagnostic trace.",
+    "surface_result": "Build14 clean PASS: entrance1047ms, solid fine ground274ms, gap773ms,44 pre-cut ground rays,180 stable LOD frames, zero dropouts, deep floor604ms, cells settled8072ms,379 frontier checks with37 active guards.",
     "completed_broad_authority": "Build 4 passed 13,916 checks with actual floor rays for two actors, peer canonical equality, join retention, primary promotion and cleanup.",
-    "not_yet_claimed": "Clean repeated live execution until the shared terrain settings handle error is resolved. Cross-halo retained-node append provenance remains pre-existing and not independently proven; no concrete retained-node seam defect was established.",
+    "not_yet_claimed": "The separate intermittent build13 native/finalizer failures remain unexplained. Cross-halo retained-node append provenance remains pre-existing and not independently proven; no concrete retained-node seam defect was established. Linux headless gates do not certify Windows embedded F5 or discrete-GPU performance.",
     "deep_trace_repeat": {
       "opening_ms": 5988,
       "first_visible_ground_ms": 2095,
@@ -281,6 +339,293 @@
       "fresh_repeat_gap_ms": 4017,
       "trace_gap_ms": 3349,
       "reason_for_followup": "The first pass was not accepted as stability evidence; a fresh repeat exposed the remaining serialized decode/upload chain."
+    },
+    "current_deep_runs": [
+      {
+        "passed": true,
+        "checks": 2790,
+        "utc": "2026-12-01T04:53:00.7530694Z",
+        "assembly_sha256": "81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d",
+        "active_collision_frontiers_checked": 35,
+        "deep_cells_settled_ms": 7894,
+        "deep_chamber": [
+          1249.54541015625,
+          -289.440948486328,
+          246.214920043945
+        ],
+        "deep_floor_ready_ms": 418,
+        "deep_rock_cover_m": 371.326416921896,
+        "dropouts": 0,
+        "entrance_after_visible_ground_ms": 2494,
+        "entrance_cache": {
+          "hits": 4,
+          "misses": {},
+          "pending": false,
+          "read_ms": 682.0122,
+          "worst_read_ms": 245.3056
+        },
+        "entrance_open_ms": 4597,
+        "first_fine_ground_ms": -1,
+        "fixture_region": "(0, 0)",
+        "fixture_regions": [
+          {
+            "region": "(0, 0)",
+            "supported_deep_points": 44
+          }
+        ],
+        "ground_observed_before_entrance": true,
+        "initial_position": [
+          1249.54541015625,
+          -289.440948486328,
+          246.214920043945
+        ],
+        "invisible_frontiers_checked": 375,
+        "mouth": [
+          853.893127441406,
+          62.0328559875488,
+          79.0828475952148
+        ],
+        "nearest_eligible_exit_horizontal_m": 202.375411987305,
+        "selected_exit_horizontal_m": 429.504211425781,
+        "solid_ground_before_open_checks": 0,
+        "stable_lod_frames": 180,
+        "started_deep_underground": true,
+        "name": "first",
+        "exit_code": 0,
+        "launcher_passed": true,
+        "engine_log_clean": true,
+        "sampled_peak_private_bytes": 1208000512,
+        "report": "cave-live-deep-build14-first-report.json",
+        "receipt": "cave-live-deep-build14-first-receipt.json"
+      },
+      {
+        "passed": true,
+        "checks": 2688,
+        "utc": "2026-12-01T04:53:41.4341097Z",
+        "assembly_sha256": "81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d",
+        "active_collision_frontiers_checked": 33,
+        "deep_cells_settled_ms": 7218,
+        "deep_chamber": [
+          1249.54541015625,
+          -289.440948486328,
+          246.214920043945
+        ],
+        "deep_floor_ready_ms": 519,
+        "deep_rock_cover_m": 371.326416921896,
+        "dropouts": 0,
+        "entrance_after_visible_ground_ms": 2223,
+        "entrance_cache": {
+          "hits": 4,
+          "misses": {},
+          "pending": false,
+          "read_ms": 688.3308,
+          "worst_read_ms": 297.1266
+        },
+        "entrance_open_ms": 4349,
+        "first_fine_ground_ms": -1,
+        "fixture_region": "(0, 0)",
+        "fixture_regions": [
+          {
+            "region": "(0, 0)",
+            "supported_deep_points": 44
+          }
+        ],
+        "ground_observed_before_entrance": true,
+        "initial_position": [
+          1249.54541015625,
+          -289.440948486328,
+          246.214920043945
+        ],
+        "invisible_frontiers_checked": 377,
+        "mouth": [
+          853.893127441406,
+          62.0328559875488,
+          79.0828475952148
+        ],
+        "nearest_eligible_exit_horizontal_m": 202.375411987305,
+        "selected_exit_horizontal_m": 429.504211425781,
+        "solid_ground_before_open_checks": 0,
+        "stable_lod_frames": 180,
+        "started_deep_underground": true,
+        "name": "repeat",
+        "exit_code": 0,
+        "launcher_passed": true,
+        "engine_log_clean": true,
+        "sampled_peak_private_bytes": 1254580224,
+        "report": "cave-live-deep-build14-repeat-report.json",
+        "receipt": "cave-live-deep-build14-repeat-receipt.json"
+      }
+    ],
+    "preserved_pre_build14_deep_runs": [
+      {
+        "name": "first",
+        "passed": true,
+        "checks": 2648,
+        "utc": "2026-12-01T04:28:27.8321682Z",
+        "assembly_sha256": "d782afee9a34fba756f7c887d68bd9bd4ff36bdb0abf94da6b50aecc83c658bd",
+        "exit_code": 0,
+        "sampled_peak_private_bytes": 1242660864,
+        "launcher_passed": true,
+        "report": "cave-live-deep-post-h3-first-report.json",
+        "receipt": "cave-live-deep-post-h3-first-receipt.json",
+        "active_collision_frontiers_checked": 35,
+        "deep_cells_settled_ms": 7203,
+        "deep_chamber": [
+          1249.54541015625,
+          -289.440948486328,
+          246.214920043945
+        ],
+        "deep_floor_ready_ms": 435,
+        "deep_rock_cover_m": 371.326416921896,
+        "dropouts": 0,
+        "entrance_after_visible_ground_ms": 2268,
+        "entrance_cache": {
+          "hits": 4,
+          "misses": {},
+          "pending": false,
+          "read_ms": 696.4766,
+          "worst_read_ms": 225.6175
+        },
+        "entrance_open_ms": 4095,
+        "first_fine_ground_ms": -1,
+        "fixture_region": "(0, 0)",
+        "fixture_regions": [
+          {
+            "region": "(0, 0)",
+            "supported_deep_points": 44
+          }
+        ],
+        "ground_observed_before_entrance": true,
+        "initial_position": [
+          1249.54541015625,
+          -289.440948486328,
+          246.214920043945
+        ],
+        "invisible_frontiers_checked": 375,
+        "mouth": [
+          853.893127441406,
+          62.0328559875488,
+          79.0828475952148
+        ],
+        "nearest_eligible_exit_horizontal_m": 202.375411987305,
+        "selected_exit_horizontal_m": 429.504211425781,
+        "solid_ground_before_open_checks": 0,
+        "stable_lod_frames": 180,
+        "started_deep_underground": true
+      },
+      {
+        "name": "repeat",
+        "passed": false,
+        "checks": 600,
+        "utc": "2026-12-01T04:29:18.6137323Z",
+        "assembly_sha256": "d782afee9a34fba756f7c887d68bd9bd4ff36bdb0abf94da6b50aecc83c658bd",
+        "exit_code": 1,
+        "sampled_peak_private_bytes": 883318784,
+        "launcher_passed": false,
+        "report": "cave-live-deep-post-h3-repeat-report.json",
+        "receipt": "cave-live-deep-post-h3-repeat-receipt.json",
+        "error": "System.InvalidOperationException: Generated opening appeared too late relative to visible ground: opening_ms=5037, ground_ms=1977, cache={\"hits\":4,\"misses\":{},\"pending\":false,\"read_ms\":494.2336,\"worst_read_ms\":220.2454}\n   at PredatorIsle.Checks.MigrationChecks.Require(Boolean condition, String message) in /workspace/scratch/652c81619d58/predator-isle/tools/csharp/MigrationChecks.cs:line 941\n   at PredatorIsle.Checks.CaveLiveOverhaulCheck.Run(Node owner, Action`2 require) in /workspace/scratch/652c81619d58/predator-isle/tools/csharp/CaveLiveOverhaulCheck.cs:line 197\n   at PredatorIsle.Checks.MigrationChecks._Ready() in /workspace/scratch/652c81619d58/predator-isle/tools/csharp/MigrationChecks.cs:line 259",
+        "entrance_open_ms": 5037,
+        "first_visible_ground_ms": 1977,
+        "entrance_after_visible_ground_ms": 3060,
+        "entrance_cache": {
+          "hits": 4,
+          "misses": {},
+          "read_ms": 494.2336,
+          "worst_read_ms": 220.2454
+        }
+      }
+    ],
+    "preserved_pre_build14_trace": {
+      "passed": true,
+      "assembly_sha256": "d782afee9a34fba756f7c887d68bd9bd4ff36bdb0abf94da6b50aecc83c658bd",
+      "opening_ms": 4122,
+      "first_ground_ms": 1927,
+      "gap_ms": 2195,
+      "upload_cells": [
+        15,
+        9,
+        9,
+        7
+      ],
+      "upload_wall_ms": [
+        545,
+        288,
+        217,
+        131
+      ],
+      "handoff_wall_ms": [
+        2,
+        116,
+        87
+      ],
+      "cave_dispatch_spikes_ms": [
+        74.4,
+        54.9,
+        65.3,
+        56.7
+      ],
+      "native_ms_at_target_upload": 447.828738,
+      "native_shapes_at_target_upload": 193,
+      "scope": "One diagnostic trace after a failed untraced repeat; it did not reproduce the strict failure and cannot replace the failed acceptance run.",
+      "log": "cave-live-deep-post-h3-trace.log"
+    },
+    "surface_build14": {
+      "passed": true,
+      "checks": 2890,
+      "utc": "2026-12-01T04:54:20.6144142Z",
+      "assembly_sha256": "81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d",
+      "active_collision_frontiers_checked": 37,
+      "deep_cells_settled_ms": 8072,
+      "deep_chamber": [
+        1249.54541015625,
+        -289.440948486328,
+        246.214920043945
+      ],
+      "deep_floor_ready_ms": 604,
+      "deep_rock_cover_m": 371.326416921896,
+      "dropouts": 0,
+      "entrance_after_visible_ground_ms": 773,
+      "entrance_cache": {
+        "hits": 4,
+        "misses": {},
+        "pending": false,
+        "read_ms": 530.8014,
+        "worst_read_ms": 145.2
+      },
+      "entrance_open_ms": 1047,
+      "first_fine_ground_ms": 274,
+      "fixture_region": "(0, 0)",
+      "fixture_regions": [
+        {
+          "region": "(0, 0)",
+          "supported_deep_points": 44
+        }
+      ],
+      "ground_observed_before_entrance": true,
+      "initial_position": [
+        861.893127441406,
+        127.032852172852,
+        87.0828475952148
+      ],
+      "invisible_frontiers_checked": 379,
+      "mouth": [
+        853.893127441406,
+        62.0328559875488,
+        79.0828475952148
+      ],
+      "nearest_eligible_exit_horizontal_m": 202.375411987305,
+      "selected_exit_horizontal_m": 429.504211425781,
+      "solid_ground_before_open_checks": 44,
+      "stable_lod_frames": 180,
+      "started_deep_underground": false,
+      "name": "surface",
+      "exit_code": 0,
+      "launcher_passed": true,
+      "engine_log_clean": true,
+      "sampled_peak_private_bytes": 1202462720,
+      "report": "cave-live-surface-build14-report.json",
+      "receipt": "cave-live-surface-build14-receipt.json"
     }
   },
   "inconclusive_run": {
@@ -302,8 +647,8 @@
     "log": "cave-live-deep-build11-repeat.log",
     "assembly_sha256": "c4fe3dad8cd5eced6de6b94a79333270ad79345b33ce8ee1fecec17558e3a5c8",
     "occurrence": "One bridge Get error after opening during subsequent movement; test assertions and exit code remained successful.",
-    "stack": "GCHandle.FromIntPtr \u2192 CSharpInstanceBridge.Get \u2192 GodotObject.Get \u2192 TerrainParameterSnapshot.Capture:21 \u2192 GrasslandField.configure:72 \u2192 TerrainMeshBuilder._configure_noise:190 \u2192 ChunkTerrainRings builder factory:412",
-    "status": "Production managed/native resource graph retention and explicit RefCounted disposal were implemented; build13 targeted ownership test passed2476 assertions with58,697 exact numeric comparisons. Clean repeated live verification is pending because the focused suite exposed a separate Dictionary finalizer/exit failure before live reruns."
+    "stack": "GCHandle.FromIntPtr → CSharpInstanceBridge.Get → GodotObject.Get → TerrainParameterSnapshot.Capture:21 → GrasslandField.configure:72 → TerrainMeshBuilder._configure_noise:190 → ChunkTerrainRings builder factory:412",
+    "status": "Production managed/native resource graph retention and explicit RefCounted disposal were implemented. Build14 targeted ownership test passed2476 assertions with exact numeric comparisons; both strict deep runs, surface and24-world restart completed without handle errors. Earlier Dictionary finalizer/exit failures remain a separate unresolved issue."
   },
   "focused_build13_failure": {
     "assembly_sha256": "0753ae2a07fcc01df5ec2d72ba15212c3a624dda0068ed0fd4636b585c6c9e75",
@@ -367,6 +712,313 @@
     "failure_stack": "System.ArgumentException: Disposable not registered. Godot.DisposablesTracker.UnregisterDisposable -> Godot.Collections.Dictionary.Dispose(false) -> Dictionary.Finalize",
     "dump_status": "Triage dump attempted. createdump failed ptrace ATTACH Operation not permitted; no dump produced.",
     "stale_report_warning": "cave-streaming-focused-build13-repro-4-report.json was a copy of the previous run because the aborted process produced no new report; it is not evidence for the aborted run.",
-    "source_edits_during_reproductions": false
+    "source_edits_during_reproductions": false,
+    "status": "Not dismissed by diagnostic retries; native/managed ownership cause remains under investigation."
+  },
+  "focused_disposal_controls": [
+    {
+      "control": "H1",
+      "change": "Temporarily omitted only Basins,Features,Regions,SurfaceBiomes,Frontiers,mesher,context,SurfaceCut,Collision Dispose calls. Configured resource and field disposal remained unchanged.",
+      "assembly_sha256": "6cb52d4d3bf30372cb0c3119d474c5b64c5e5200dd4dda6db8f1d1fa2f5b65b1",
+      "build_warnings": 0,
+      "build_errors": 0,
+      "test_source_unchanged": true,
+      "runs": [
+        {
+          "attempt": 1,
+          "log": "cave-disposal-h1-1.log",
+          "report": "cave-disposal-h1-1-report.json",
+          "checks": 163492,
+          "utc": "2026-12-01T04:16:15.7127099Z",
+          "exit_code": 0,
+          "engine_errors": false,
+          "wall_seconds": 5.0
+        },
+        {
+          "attempt": 2,
+          "log": "cave-disposal-h1-2.log",
+          "report": "cave-disposal-h1-2-report.json",
+          "checks": 163482,
+          "utc": "2026-12-01T04:16:20.1378082Z",
+          "exit_code": 0,
+          "engine_errors": false,
+          "wall_seconds": 4.46
+        },
+        {
+          "attempt": 3,
+          "log": "cave-disposal-h1-3.log",
+          "report": "cave-disposal-h1-3-report.json",
+          "checks": 163490,
+          "utc": "2026-12-01T04:16:24.7458026Z",
+          "exit_code": 0,
+          "engine_errors": false,
+          "wall_seconds": 4.55
+        },
+        {
+          "attempt": 4,
+          "log": "cave-disposal-h1-4.log",
+          "report": "cave-disposal-h1-4-report.json",
+          "checks": 163494,
+          "utc": "2026-12-01T04:16:29.0092844Z",
+          "exit_code": 0,
+          "engine_errors": false,
+          "wall_seconds": 4.37
+        },
+        {
+          "attempt": 5,
+          "log": "cave-disposal-h1-5.log",
+          "report": "cave-disposal-h1-5-report.json",
+          "checks": 163466,
+          "utc": "2026-12-01T04:16:33.0097634Z",
+          "exit_code": 0,
+          "engine_errors": false,
+          "wall_seconds": 3.89
+        },
+        {
+          "attempt": 6,
+          "log": "cave-disposal-h1-6.log",
+          "report": "cave-disposal-h1-6-report.json",
+          "checks": 163474,
+          "utc": "2026-12-01T04:16:37.1357198Z",
+          "exit_code": 0,
+          "engine_errors": false,
+          "wall_seconds": 4.07
+        }
+      ],
+      "interpretation": "Six clean processes with this control; insufficient to prove absence or assign root cause to helper cleanup. Diagnostic only, not an accepted runtime patch.",
+      "accepted_source_restored_exactly": true,
+      "restored_cave_workload_sha256": "ea83a1b044e013395d7fcf63cb4ac880f75f68dc89e3fb8af944456d7519b2ee",
+      "temporary_runtime_change_restored": true
+    },
+    {
+      "control": "H2",
+      "change": "Full accepted runtime cleanup restored; opt-in test-only flushed phase markers and forced collection/finalizer waits after every top-level focused phase. Existing assertions and final cleanup preserved.",
+      "assembly_sha256": "8105a0a7555542ba3f7558ffbbedeb5282bf4467eba22c68889faaff53294ac9",
+      "runs": [
+        {
+          "attempt": 1,
+          "report": "cave-disposal-h2-1-report.json",
+          "log": "cave-disposal-h2-1.log",
+          "checks": 163484,
+          "utc": "2026-12-01T04:19:36.9889042Z",
+          "exit_code": 0,
+          "gc_phases_completed": [
+            "initial-networks",
+            "underground-membership",
+            "independent-publication",
+            "overlapping-cache",
+            "entrance-interest",
+            "opening-reservation",
+            "worker-reservation"
+          ],
+          "wall_seconds": 5.16,
+          "engine_errors": false
+        },
+        {
+          "attempt": 2,
+          "report": "cave-disposal-h2-2-report.json",
+          "log": "cave-disposal-h2-2.log",
+          "checks": 163480,
+          "utc": "2026-12-01T04:19:41.4440091Z",
+          "exit_code": 0,
+          "gc_phases_completed": [
+            "initial-networks",
+            "underground-membership",
+            "independent-publication",
+            "overlapping-cache",
+            "entrance-interest",
+            "opening-reservation",
+            "worker-reservation"
+          ],
+          "wall_seconds": 4.36,
+          "engine_errors": false
+        },
+        {
+          "attempt": 3,
+          "report": "cave-disposal-h2-3-report.json",
+          "log": "cave-disposal-h2-3.log",
+          "checks": 163482,
+          "utc": "2026-12-01T04:19:45.8804361Z",
+          "exit_code": 0,
+          "gc_phases_completed": [
+            "initial-networks",
+            "underground-membership",
+            "independent-publication",
+            "overlapping-cache",
+            "entrance-interest",
+            "opening-reservation",
+            "worker-reservation"
+          ],
+          "wall_seconds": 4.46,
+          "engine_errors": false
+        }
+      ],
+      "interpretation": "All seven phase boundaries completed in all three runs. Failure was not reproduced or localized; instrumentation changes collection timing and is not clean uninstrumented acceptance.",
+      "current_source_scope": "Opt-in diagnostic only; normal runtime cleanup is unchanged."
+    },
+    {
+      "control": "H3",
+      "change": "Full accepted runtime cleanup, opt-in flushed phase labels only. No additional phase collections; original Finish GC and every assertion preserved.",
+      "assembly_sha256": "d782afee9a34fba756f7c887d68bd9bd4ff36bdb0abf94da6b50aecc83c658bd",
+      "runs": [
+        {
+          "attempt": 1,
+          "report": "cave-disposal-h3-1-report.json",
+          "log": "cave-disposal-h3-1.log",
+          "checks": 163496,
+          "utc": "2026-12-01T04:22:20.1265411Z",
+          "exit_code": 0,
+          "completed_phases": [
+            "initial-networks",
+            "underground-membership",
+            "independent-publication",
+            "overlapping-cache",
+            "entrance-interest",
+            "opening-reservation",
+            "worker-reservation"
+          ],
+          "extra_phase_collections": false,
+          "wall_seconds": 5.28,
+          "engine_errors": false
+        },
+        {
+          "attempt": 2,
+          "report": "cave-disposal-h3-2-report.json",
+          "log": "cave-disposal-h3-2.log",
+          "checks": 163476,
+          "utc": "2026-12-01T04:22:24.7790733Z",
+          "exit_code": 0,
+          "completed_phases": [
+            "initial-networks",
+            "underground-membership",
+            "independent-publication",
+            "overlapping-cache",
+            "entrance-interest",
+            "opening-reservation",
+            "worker-reservation"
+          ],
+          "extra_phase_collections": false,
+          "wall_seconds": 4.64,
+          "engine_errors": false
+        },
+        {
+          "attempt": 3,
+          "report": "cave-disposal-h3-3-report.json",
+          "log": "cave-disposal-h3-3.log",
+          "checks": 163462,
+          "utc": "2026-12-01T04:22:29.0774655Z",
+          "exit_code": 0,
+          "completed_phases": [
+            "initial-networks",
+            "underground-membership",
+            "independent-publication",
+            "overlapping-cache",
+            "entrance-interest",
+            "opening-reservation",
+            "worker-reservation"
+          ],
+          "extra_phase_collections": false,
+          "wall_seconds": 4.27,
+          "engine_errors": false
+        },
+        {
+          "attempt": 4,
+          "report": "cave-disposal-h3-4-report.json",
+          "log": "cave-disposal-h3-4.log",
+          "checks": 163470,
+          "utc": "2026-12-01T04:22:33.4263570Z",
+          "exit_code": 0,
+          "completed_phases": [
+            "initial-networks",
+            "underground-membership",
+            "independent-publication",
+            "overlapping-cache",
+            "entrance-interest",
+            "opening-reservation",
+            "worker-reservation"
+          ],
+          "extra_phase_collections": false,
+          "wall_seconds": 4.36,
+          "engine_errors": false
+        },
+        {
+          "attempt": 5,
+          "report": "cave-disposal-h3-5-report.json",
+          "log": "cave-disposal-h3-5.log",
+          "checks": 163474,
+          "utc": "2026-12-01T04:22:37.7640413Z",
+          "exit_code": 0,
+          "completed_phases": [
+            "initial-networks",
+            "underground-membership",
+            "independent-publication",
+            "overlapping-cache",
+            "entrance-interest",
+            "opening-reservation",
+            "worker-reservation"
+          ],
+          "extra_phase_collections": false,
+          "wall_seconds": 4.37,
+          "engine_errors": false
+        },
+        {
+          "attempt": 6,
+          "report": "cave-disposal-h3-6-report.json",
+          "log": "cave-disposal-h3-6.log",
+          "checks": 163482,
+          "utc": "2026-12-01T04:22:42.1443731Z",
+          "exit_code": 0,
+          "completed_phases": [
+            "initial-networks",
+            "underground-membership",
+            "independent-publication",
+            "overlapping-cache",
+            "entrance-interest",
+            "opening-reservation",
+            "worker-reservation"
+          ],
+          "extra_phase_collections": false,
+          "wall_seconds": 4.27,
+          "engine_errors": false
+        }
+      ],
+      "interpretation": "Six clean marked processes, without additional phase GC. Failure not reproduced or localized; this does not explain or dismiss the two earlier build13 process failures."
+    }
+  ],
+  "production_cave_worker_lifetime": {
+    "active_regions": 14,
+    "cycles": 16,
+    "managed_bytes_after_collection": 2156904,
+    "native_object_counts_after_collection": [
+      1554,
+      1577,
+      1558,
+      1558,
+      1558,
+      1558,
+      1577,
+      1558,
+      1558,
+      1554,
+      1558,
+      1558,
+      1558,
+      1558,
+      1558,
+      1558
+    ],
+    "scope": "One-process production worker disposal/recreation and active-field survival across forced collections. Source resources retained for fixture lifetime; no worker history retained. Collection timings are excluded from performance claims.",
+    "working_set_bytes": 226942976
+  },
+  "build14_validation": {
+    "assembly_sha256": "81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d",
+    "engine_processes": 7,
+    "all_process_exit_codes": 0,
+    "engine_error_lines": 0,
+    "focused_labels_only": true,
+    "unchanged_live_thresholds": true,
+    "no_additional_capacity_or_cache_buffer": true,
+    "earlier_failures_preserved": true,
+    "phase_diagnostics_disabled_in_remaining_runs": true
   }
 }

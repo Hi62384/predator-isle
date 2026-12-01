@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Security.Cryptography;
 using System.Text.Json;
 
 var root = new DirectoryInfo(Directory.GetCurrentDirectory());
@@ -15,10 +16,33 @@ string engine = string.IsNullOrWhiteSpace(engineOverride)
         OperatingSystem.IsWindows() ? "Godot_v4.6.1-stable_mono_win64.exe" : "Godot_v4.6.1-stable_mono_linux.x86_64")
     : Path.GetFullPath(engineOverride);
 if (!File.Exists(engine)) throw new FileNotFoundException("Godot 4.6.1 .NET is required. Set GODOT_BIN to its executable or install it in the local .tools folder.", engine);
+string assemblySha256=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(assembly))).ToLowerInvariant();
+string? testRenderer=Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_RENDER_METHOD");
+// These formerly direct CI invocations retain their scene arguments and
+// workflow deadlines, while using the same error/report checks as older modes.
+// The workflow's shared step deadline still bounds a sequence of modes.
+const string migrationScene="res://tools/csharp/migration_checks.tscn";
+var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Arguments,bool Rendered,bool CapFrames,int Deadline)>(StringComparer.Ordinal)
+{
+    ["cave-streaming-repair"]=(migrationScene,"cave-streaming-repair",new[]{"cave-streaming-repair-only"},false,false,360),
+    ["cave-streaming-focused"]=(migrationScene,"cave-streaming-focused",new[]{"cave-streaming-focused-only"},false,false,360),
+    ["cave-lifetime"]=(migrationScene,"cave-lifetime",new[]{"cave-lifetime-only"},false,false,180),
+    ["terrain-resource-scope"]=(migrationScene,"terrain-resource-scope",new[]{"terrain-resource-scope-only"},false,false,360),
+    ["cave-integration"]=(migrationScene,"cave-integration",new[]{"cave-integration-only"},false,false,360),
+    ["cave-authority"]=(migrationScene,"cave-authority",new[]{"cave-authority-only"},false,false,360),
+    ["live-cave-from-deep"]=(migrationScene,"live-cave-from-deep",new[]{"live-cave-from-deep"},false,true,360),
+    ["live-procedural-cave"]=(migrationScene,"live-procedural-cave",new[]{"live-procedural-cave"},false,true,360),
+    ["terrain-restart"]=("res://tools/csharp/terrain_restart_checks.tscn","terrain-restart",Array.Empty<string>(),false,true,360),
+    ["terrain-restart-rendered"]=("res://tools/csharp/terrain_restart_checks.tscn","terrain-restart",Array.Empty<string>(),true,true,480),
+    ["terrain-material-distance"]=("res://tools/csharp/terrain_material_distance.tscn","material-distance-"+testRenderer,Array.Empty<string>(),true,false,360),
+    ["terrain-flight"]=("res://tools/csharp/terrain_flight_observed.tscn","terrain-flight",new[]{"frame-pacing","frame-pacing-fixture","warm","audit-ground","flight-evidence-label=terrain-flight"},false,true,300),
+    ["terrain-turn-settle"]=("res://tools/csharp/terrain_flight_observed.tscn","terrain-turn-settle",new[]{"frame-pacing","frame-pacing-fixture","warm","audit-ground","long-flight","turn","settle","flight-evidence-label=terrain-turn-settle"},false,true,300),
+    ["terrain-distance-startup"]=("res://tools/csharp/terrain_flight_check.tscn","terrain-outer-distance-startup",new[]{"five-layers"},false,true,300)
+};
 string[] modes = args.Length == 0 || args.SequenceEqual(new[] { "all" }) ? new[] { "blob", "authority", "lifecycle", "rings", "sampling", "gpu-pipeline", "collision", "gpu-queues", "gpu-sampler", "gpu-terrain", "general", "field", "worker", "network", "discovery", "samplers", "placement", "tissue", "beach", "coast", "tropical", "startup" } : args;
 static bool IsCaveScene(string mode) => mode.StartsWith("gpu-cave-scene-",StringComparison.Ordinal)
     &&mode.Length=="gpu-cave-scene-".Length+1&&mode[^1] is >= '0' and <= '7';
-if (modes.Any(mode => !IsCaveScene(mode)&&!(mode.StartsWith("gpu-biome-",StringComparison.Ordinal)&&
+if (modes.Any(mode => !sceneModes.ContainsKey(mode)&&!IsCaveScene(mode)&&!(mode.StartsWith("gpu-biome-",StringComparison.Ordinal)&&
     new[] {"grass","forest","savanna","swamp","jungle","mountain","tropical","badlands","quarry",
         "wise_mountains","volcanic","spore_forest","radiation_wasteland","crystal_wastes",
         "insect_colony","alien_infected"}.Contains(mode["gpu-biome-".Length..])) && !new[] { "blob", "authority", "lifecycle", "rings", "sampling", "sampling-benchmark", "terrain-performance", "quarry", "runner-race", "gpu-sampler", "gpu-vertex", "gpu-extension", "gpu-materials", "gpu-caves", "cave-payload", "gpu-all-biomes", "cave-biomes", "gpu-pipeline", "gpu-queues", "gpu-terrain", "collision", "general", "field", "worker", "startup-reference", "startup-grid", "startup-shared", "startup-path", "startup-vulkan", "startup-vulkan-grid", "startup", "network", "discovery", "samplers", "placement", "tissue", "beach", "coast", "tropical" }.Contains(mode))) throw new ArgumentException("Modes: blob, authority, lifecycle, rings, sampling, sampling-benchmark, terrain-performance, gpu-sampler, gpu-pipeline, gpu-queues, gpu-terrain, gpu-caves, gpu-cave-scene-0..7, collision, general, field, worker, startup, network, samplers, placement, tissue, beach, coast, tropical, or all.");
@@ -30,8 +54,11 @@ bool passed = true;
 // a larger *bounded* limit without changing the default gameplay acceptance.
 long memoryLimitMiB=2048;
 if(long.TryParse(Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_MEMORY_MIB"),out long requestedMiB)
-   && requestedMiB is >=2048 and <=6144)
+    && requestedMiB is >=2048 and <=6144)
     memoryLimitMiB=requestedMiB;
+if(modes.Any(mode=>sceneModes.TryGetValue(mode,out var scene)&&scene.Rendered)&&
+    testRenderer is not ("gl_compatibility" or "forward_plus" or "mobile"))
+    throw new ArgumentException("Rendered scene modes require PREDATOR_ISLE_TEST_RENDER_METHOD=gl_compatibility, forward_plus, or mobile.");
 // Godot workers often exit between WaitForExit(500) and a memory probe.
 // A process lifetime race is not a failed terrain assertion; the runner must
 // still collect the child exit code and its semantic report.
@@ -78,20 +105,26 @@ int modeIndex = 0;
 foreach (string mode in modes)
 {
     string prefix = Path.Combine(logDirectory, $"{++modeIndex:00}_{mode}");
+    bool explicitScene=sceneModes.TryGetValue(mode,out var sceneMode);
+    string reportName=explicitScene?sceneMode.Report:mode.StartsWith("startup",StringComparison.Ordinal)?"startup":mode;
+    string reportPath=Path.Combine(project,"data","csharp_check_"+reportName+"_latest.json");
+    // A checked-in report or an earlier renderer's report must never satisfy
+    // this invocation. Completed reports are archived per mode below.
+    File.Delete(reportPath);
     var start = new ProcessStartInfo(engine) { WorkingDirectory = project, UseShellExecute = false, CreateNoWindow = true,
         WindowStyle = ProcessWindowStyle.Hidden, RedirectStandardOutput = true, RedirectStandardError = true };
     foreach (string argument in new[] { "--path", project, "--log-file", prefix + ".engine.log" }) start.ArgumentList.Add(argument);
     // The virtual X runner lacks an ALSA device. The test may select
     // Godot's Dummy audio driver rather than masking any other engine error.
-    if (Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_DUMMY_AUDIO") == "1")
+    if (explicitScene||Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_DUMMY_AUDIO") == "1")
     { start.ArgumentList.Add("--audio-driver"); start.ArgumentList.Add("Dummy"); }
-    if (mode is "general" or "lifecycle" or "gpu-sampler" or "gpu-vertex" or "gpu-extension" or "gpu-materials" or "gpu-caves" or "gpu-queues" or "gpu-terrain" || mode.StartsWith("startup",StringComparison.Ordinal)||IsCaveScene(mode)) { start.ArgumentList.Add("--windowed"); start.ArgumentList.Add("--resolution"); start.ArgumentList.Add("640x360"); }
+    if (explicitScene?sceneMode.Rendered:mode is "general" or "lifecycle" or "gpu-sampler" or "gpu-vertex" or "gpu-extension" or "gpu-materials" or "gpu-caves" or "gpu-queues" or "gpu-terrain" || mode.StartsWith("startup",StringComparison.Ordinal)||IsCaveScene(mode)) { start.ArgumentList.Add("--windowed"); start.ArgumentList.Add("--resolution"); start.ArgumentList.Add(explicitScene?"320x180":"640x360"); }
     else start.ArgumentList.Add("--headless");
+    if(explicitScene&&sceneMode.CapFrames){start.ArgumentList.Add("--max-fps");start.ArgumentList.Add("60");}
     // Explicitly select the renderer for renderer-specific migration suites.
     // The project setting is not the test contract and can change independently.
     // Without a test override, preserve the user's saved renderer.
-    string? testRenderer=Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_RENDER_METHOD");
-    bool renderedMigration=IsCaveScene(mode)||mode is "general" or "gpu-sampler" or "gpu-vertex" or "gpu-extension" or "gpu-materials" or "gpu-caves" or "gpu-terrain" or "gpu-queues";
+    bool renderedMigration=explicitScene?sceneMode.Rendered:IsCaveScene(mode)||mode is "general" or "gpu-sampler" or "gpu-vertex" or "gpu-extension" or "gpu-materials" or "gpu-caves" or "gpu-terrain" or "gpu-queues";
     if(renderedMigration && (testRenderer is "gl_compatibility" or "forward_plus" or "mobile"))
     {
         start.ArgumentList.Add("--rendering-method"); start.ArgumentList.Add(testRenderer);
@@ -99,7 +132,9 @@ foreach (string mode in modes)
     }
     if(mode is "startup" or "lifecycle")start.ArgumentList.Add("--verbose");
     if(mode.StartsWith("startup-vulkan",StringComparison.Ordinal)){start.ArgumentList.Add("--rendering-method");start.ArgumentList.Add("forward_plus");start.ArgumentList.Add("--rendering-driver");start.ArgumentList.Add("vulkan");}
-    start.ArgumentList.Add(mode == "authority" ? "res://tools/csharp/authority_runtime_check.tscn" : mode == "lifecycle" ? "res://tools/csharp/render_lifecycle_check.tscn" : mode.StartsWith("startup",StringComparison.Ordinal) ? "res://tools/csharp/startup_check.tscn" : "res://tools/csharp/migration_checks.tscn");
+    start.ArgumentList.Add(explicitScene?sceneMode.Scene:mode == "authority" ? "res://tools/csharp/authority_runtime_check.tscn" : mode == "lifecycle" ? "res://tools/csharp/render_lifecycle_check.tscn" : mode.StartsWith("startup",StringComparison.Ordinal) ? "res://tools/csharp/startup_check.tscn" : migrationScene);
+    if(explicitScene&&sceneMode.Arguments.Length>0)
+    {start.ArgumentList.Add("--");foreach(string argument in sceneMode.Arguments)start.ArgumentList.Add(argument);}
     if (mode is "blob" or "rings" or "sampling" or "sampling-benchmark" or "terrain-performance" or "quarry" or "gpu-sampler" or "gpu-vertex" or "gpu-extension" or "gpu-materials" or "gpu-caves" or "gpu-all-biomes" or "cave-biomes" or "cave-payload" or "gpu-pipeline" or "gpu-queues" or "gpu-terrain" or "collision" or "field" or "worker" or "network" or "discovery" or "samplers" or "placement" or "tissue" or "beach" or "coast" or "tropical" || mode.StartsWith("gpu-biome-",StringComparison.Ordinal)||IsCaveScene(mode)) { start.ArgumentList.Add("--"); start.ArgumentList.Add(mode + "-only"); }
     if(mode=="startup-reference"){start.ArgumentList.Add("--");start.ArgumentList.Add("terrain-render=cpu");start.ArgumentList.Add("terrain-generation=cpu");start.ArgumentList.Add("terrain-shared-samples=off");}
     if(mode is "startup-grid" or "startup-vulkan-grid"){start.ArgumentList.Add("--");start.ArgumentList.Add("terrain-render=grid");}
@@ -110,7 +145,7 @@ foreach (string mode in modes)
     // semantic watchdog is separate from the terrain performance assertions.
     // The full material comparison also needs extra time on software Vulkan.
     // All memory limits and individual semantic assertions remain unchanged.
-    int deadlineSeconds=mode=="network" ? 360 :
+    int deadlineSeconds=explicitScene?sceneMode.Deadline:mode=="network" ? 360 :
         mode=="gpu-materials" && (testRenderer is "forward_plus" or "mobile") ? 300 : 180;
     DateTime started = DateTime.UtcNow; long peak = 0; string failure = "";
     using var process = Process.Start(start) ?? throw new IOException("Could not start owned Godot check.");
@@ -142,26 +177,36 @@ foreach (string mode in modes)
         && line.Trim() != "ERROR: Failed to read the root certificate store.").ToArray();
     if (process.ExitCode != 0) failure += $" Godot exit code {process.ExitCode}.";
     if (runtimeErrors.Length > 0) failure += " " + string.Join("\n", runtimeErrors);
-    string reportPath = Path.Combine(project, "data", "csharp_check_" + (mode.StartsWith("startup",StringComparison.Ordinal)?"startup":mode) + "_latest.json");
     if (failure.Length == 0)
     {
         if (!File.Exists(reportPath) || File.GetLastWriteTimeUtc(reportPath) < started.AddSeconds(-2)) failure = "No fresh semantic report was produced.";
         else
         {
-            using var report = JsonDocument.Parse(await File.ReadAllTextAsync(reportPath));
-            if (!report.RootElement.GetProperty("passed").GetBoolean()) failure = "Semantic report failed.";
+            try
+            {
+                using var report = JsonDocument.Parse(await File.ReadAllTextAsync(reportPath));
+                if (!report.RootElement.GetProperty("passed").GetBoolean()) failure = "Semantic report failed.";
+                if(!report.RootElement.TryGetProperty("mode",out var recordedMode)||recordedMode.GetString()!=reportName)
+                    failure+=" Semantic report belongs to a different check.";
+                if(!report.RootElement.TryGetProperty("assembly_sha256",out var recordedAssembly)||recordedAssembly.GetString()!=assemblySha256)
+                    failure+=" Semantic report does not identify the tested assembly.";
+            }
+            catch(Exception error) when(error is JsonException or KeyNotFoundException or InvalidOperationException)
+            {failure+=" Invalid semantic report: "+error.Message;}
         }
     }
     if(File.Exists(reportPath))File.Copy(reportPath,prefix+".semantic.json",true);
     string capture=Path.Combine(project,"data","startup_verified_render.png");if(mode.StartsWith("startup",StringComparison.Ordinal)&&File.Exists(capture)&&File.GetLastWriteTimeUtc(capture)>=started.AddSeconds(-2))File.Copy(capture,prefix+".png",true);
     bool ok = failure.Length == 0;
     records.Add(new { mode, passed = ok, started_utc = started, completed_utc = DateTime.UtcNow, exit_code = process.ExitCode,
-        deadline_seconds=deadlineSeconds, sampled_peak_private_bytes = peak > 0 ? (long?)peak : null, environment_messages = environmentMessages, log_prefix = prefix, failure });
+        deadline_seconds=deadlineSeconds, assembly_sha256=assemblySha256, report_mode=reportName,
+        sampled_peak_private_bytes = peak > 0 ? (long?)peak : null, environment_messages = environmentMessages, log_prefix = prefix, failure });
     Console.WriteLine($"{mode}: {(ok ? "PASS" : "FAIL")}; sampled private peak {(peak > 0 ? (peak / 1048576.0).ToString("F1") + " MiB" : "unsampled")}");
     foreach (string line in output.Split('\n').Where(line => line.Contains("checks passed") || line.Contains("startup check passed") || line.Contains("Actual volcanic cave cell"))) Console.WriteLine(line.Trim());
     if (!ok) { Console.Error.WriteLine(failure); passed = false; }
 }
-var receipt = new { passed, memory_limit_mib = memoryLimitMiB, deadline_seconds_per_mode = 180, network_deadline_seconds=360, software_vulkan_material_deadline_seconds=300, sample_period_ms = 500, records,
+var receipt = new { passed, memory_limit_mib = memoryLimitMiB, deadline_seconds_per_mode = 180, network_deadline_seconds=360, software_vulkan_material_deadline_seconds=300,
+    explicit_scene_deadline_seconds=sceneModes.ToDictionary(pair=>pair.Key,pair=>pair.Value.Deadline),sample_period_ms = 500, records,
     scope = "Only processes started by this runner are managed. Private memory is sampled, not an absolute peak. Existing project sessions are untouched. Certificate-store failures from the restricted execution environment are retained as environment messages; other runtime errors fail the run. No isolated or full-world performance claim." };
 string receiptJson = JsonSerializer.Serialize(receipt, new JsonSerializerOptions { WriteIndented = true });
 await File.WriteAllTextAsync(Path.Combine(logDirectory, "receipt.json"), receiptJson);

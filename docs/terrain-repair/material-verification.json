@@ -70,7 +70,11 @@
       64
     ],
     "orthographic_footprint_metres": 12,
-    "comparison": "Fixed world footprint isolates distance-band changes from mip footprint, camera perspective and atmosphere. Independent ring comparisons use common visible center pixels. Geometry, mapped normals, material weights, base colour and lit output are measured separately.",
+    "comparison": "Fixed world footprint isolates distance-band changes from mip footprint, camera perspective and atmosphere. Independent ring comparisons use common visible center pixels. Geometry, mapped normals, the false-colour material diagnostic, base colour and lit output are inspected in separate checks with the scopes below, not a complete Cartesian product of all listed axes.",
+    "distance_sweep_scope": "Base-colour sweeps use level-0 meshes at every listed distance, all four presets with 16/32/32/64 near cells, and both CPU ArrayMesh and GPU shared-grid paths on all three rendering methods.",
+    "separate_output_scope": "Lit output, false-colour material diagnostic, geometric normals and mapped normals compare 30 m with 80000 m on both vertex paths. Their preset/resolution pairs are Low/16, High/32 and Ultra/64; Medium is separately covered by the base-colour sweep, not an additional endpoint-output run.",
+    "spatial_lod_scope": "Independent ring images use CPU ArrayMesh only, a fixed 300 m camera distance, resolutions 16/32/64, and levels 0/1/2 with 32/160/800 m spans. Level 3 (4000 m) is not rendered in this LOD comparison. The matched historical comparison separately uses Low/16 and Medium/32 on Compatibility.",
+    "material_weight_diagnostic": "Existing material_weights and *_weight_drift field names refer to an RGBA8 false-colour image of weighted material-ID RGB colours plus the cliff-colour overlay, not the raw per-layer weight vector. Mean drift is the maximum absolute RGB-component difference between image means over the sampled central half or common visible centre pixels. It does not bound individual layer-weight changes or pointwise material-boundary movement; byte metrics compare diagnostic image channels.",
     "terminal_mip_layers": 9,
     "material_control_checks": "Exact packed endpoints, legacy nonnegative drainage, 12-bit quantization bounds, same-level and fine/coarse edge propagation, immutable source products, repeated-stitch cache reuse, and unchanged 68-float cave parent decode."
   },
@@ -409,7 +413,7 @@
         "albedo_drift_reduction_percent": 8.61100933249993
       }
     ],
-    "conclusion": "The measured coarse-lattice residual predates these repairs and is reduced at both tested presets and levels. Stable controls remove distance/visual-normal dependence, but different spatial derivative footprints still approximate the material field differently. This is not complete geographic material invariance, nor a historical full-world performance comparison."
+    "conclusion": "The measured coarse-lattice residual in mean false-colour diagnostic RGB and mean base colour predates these repairs and is reduced at both tested presets and levels. Stable controls remove distance/visual-normal dependence, but different spatial derivative footprints still approximate the material field differently. The diagnostic is not a raw weight vector and its mean does not bound pointwise material-boundary movement. This is not complete geographic material invariance, nor a historical full-world performance comparison."
   },
   "all_biome_protocol": {
     "scope": "Actual complete spatial shader and projection procedures, with deliberately synthetic bound art for controlled identity comparisons. Actual production art is covered by the distance matrix above and the nine-layer terminal-mip check.",
@@ -641,7 +645,7 @@
       148.0
     ],
     "maximum_stop_ms": 159.1271,
-    "scope": "Actual saved world restarted with terrain/cave workers active; interrupted startup and shader warm-up. Linux process lifecycle evidence, not Windows embedded F5 certification."
+    "scope": "Actual saved world restarted with terrain/cave workers active; interrupted startup and shader warm-up. This executed assembly predates the later TerrainResourceScope ownership changes and effective CaveField/CaveWorkload disposal, so this result does not validate that newer cleanup. Linux process lifecycle evidence, not Windows embedded F5 certification."
   },
   "remaining_limits": [
     "Different coarse spatial derivative footprints retain measurable LOD classification approximation. The matched original comparison quantifies its reduction; complete geographic invariance is not claimed.",
