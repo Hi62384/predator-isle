@@ -1,0 +1,2742 @@
+{
+  "schema_version": 1,
+  "run_id": 46766179696,
+  "job_id": 143067366128,
+  "original_small_payloads": [
+    {
+      "path": ".godot/csharp_checks/20261201T230819151/01_terrain-rendered-motion.err.log",
+      "bytes": 171,
+      "sha256": "12bab35d551a3e20a027c0a1164acc445f84527e1e857d5d898cfa9e45f3a5b0",
+      "text": "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.\n     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)\n",
+      "original_bytes_verified": true
+    },
+    {
+      "path": "/home/runner/work/_temp/terrain-rendered-motion/apt-sources.sources",
+      "bytes": 385,
+      "sha256": "27bde4e4b23d08d898b86644ca69fb61e83561cbff202a295d20dc3223a201e9",
+      "text": "Types: deb\nURIs: https://archive.ubuntu.com/ubuntu/\nSuites: noble noble-updates noble-backports\nComponents: main restricted universe multiverse\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n\nTypes: deb\nURIs: https://security.ubuntu.com/ubuntu/\nSuites: noble-security\nComponents: main restricted universe multiverse\nSigned-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg\n",
+      "original_bytes_verified": true
+    },
+    {
+      "path": "/home/runner/work/_temp/terrain-rendered-motion/apt-options.txt",
+      "bytes": 480,
+      "sha256": "0040b1a898a17d5fa1f5c1a0ed09660d78e0f1d12a16da3d4da4f450e913afb4",
+      "text": "-o\nDir::Etc::sourcelist=/home/runner/work/_temp/rendered-motion-apt/ubuntu.sources\n-o\nDir::Etc::sourceparts=/home/runner/work/_temp/rendered-motion-apt/sourceparts\n-o\nDir::State::lists=/home/runner/work/_temp/rendered-motion-apt/lists\n-o\nDir::Cache::archives=/home/runner/work/_temp/rendered-motion-apt/archives\n-o\nDir::Cache::pkgcache=/home/runner/work/_temp/rendered-motion-apt/pkgcache.bin\n-o\nDir::Cache::srcpkgcache=/home/runner/work/_temp/rendered-motion-apt/srcpkgcache.bin\n",
+      "original_bytes_verified": true
+    },
+    {
+      "path": "/home/runner/work/_temp/terrain-rendered-motion/apt-inputs.sha256",
+      "bytes": 238,
+      "sha256": "9e9121a6a11ddca3cbf71de9e96ae49e88f7337bc12f86b75cda936176f8f291",
+      "text": "27bde4e4b23d08d898b86644ca69fb61e83561cbff202a295d20dc3223a201e9  /home/runner/work/_temp/rendered-motion-apt/ubuntu.sources\n80a36b0a6de2f69f49d2df75ef473ccde121e9e190b9ea01d20a4f63778d5c31  /usr/share/keyrings/ubuntu-archive-keyring.gpg\n",
+      "original_bytes_verified": true
+    },
+    {
+      "path": "/home/runner/work/_temp/terrain-rendered-motion/apt-tools.txt",
+      "bytes": 156,
+      "sha256": "1804f43aaa817a69dc6cec6cfde1364ecf0e4060111e115eebd3b40dc27612f9",
+      "text": "apt\t2.8.4ubuntu0.1\tinstall ok installed\nca-certificates\t20260816ubuntu0.24.04.2\tinstall ok installed\nubuntu-keyring\t2023.11.28.1\tinstall ok installed\namd64\n",
+      "original_bytes_verified": true
+    },
+    {
+      "path": "/home/runner/work/_temp/terrain-rendered-motion/apt-package-policy.txt",
+      "bytes": 1599,
+      "sha256": "61545c710a2030f82eaffd19eeaa275155ab3d296fe37a2c4cd5da57f8fc96ca",
+      "text": "xvfb:\n  Installed: 2:21.1.12-1ubuntu1.9\n  Candidate: 2:21.1.12-1ubuntu1.9\n  Version table:\n *** 2:21.1.12-1ubuntu1.9 500\n        500 https://archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages\n        100 /var/lib/dpkg/status\n     2:21.1.12-1ubuntu1.5 500\n        500 https://security.ubuntu.com/ubuntu noble-security/universe amd64 Packages\n     2:21.1.12-1ubuntu1 500\n        500 https://archive.ubuntu.com/ubuntu noble/universe amd64 Packages\nxauth:\n  Installed: 1:1.1.2-1build1\n  Candidate: 1:1.1.2-1build1\n  Version table:\n *** 1:1.1.2-1build1 500\n        500 https://archive.ubuntu.com/ubuntu noble/main amd64 Packages\n        100 /var/lib/dpkg/status\nlibgl1-mesa-dri:\n  Installed: 25.2.8-0ubuntu0.24.04.5\n  Candidate: 25.2.8-0ubuntu0.24.04.5\n  Version table:\n *** 25.2.8-0ubuntu0.24.04.5 500\n        500 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages\n        100 /var/lib/dpkg/status\n     25.2.8-0ubuntu0.24.04.2 500\n        500 https://security.ubuntu.com/ubuntu noble-security/main amd64 Packages\n     24.0.5-1ubuntu1 500\n        500 https://archive.ubuntu.com/ubuntu noble/main amd64 Packages\nlibglx-mesa0:\n  Installed: 25.2.8-0ubuntu0.24.04.5\n  Candidate: 25.2.8-0ubuntu0.24.04.5\n  Version table:\n *** 25.2.8-0ubuntu0.24.04.5 500\n        500 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages\n        100 /var/lib/dpkg/status\n     25.2.8-0ubuntu0.24.04.2 500\n        500 https://security.ubuntu.com/ubuntu noble-security/main amd64 Packages\n     24.0.5-1ubuntu1 500\n        500 https://archive.ubuntu.com/ubuntu noble/main amd64 Packages\n",
+      "original_bytes_verified": true
+    },
+    {
+      "path": "/home/runner/work/_temp/terrain-rendered-motion/display-packages.txt",
+      "bytes": 125,
+      "sha256": "f22f08c3d08a7efcabb1f619ddf1dcbb2c366ac534e2db582b72cc0d568aa87f",
+      "text": "libgl1-mesa-dri 25.2.8-0ubuntu0.24.04.5\nlibglx-mesa0 25.2.8-0ubuntu0.24.04.5\nxauth 1:1.1.2-1build1\nxvfb 2:21.1.12-1ubuntu1.9\n",
+      "original_bytes_verified": true
+    },
+    {
+      "path": "/home/runner/work/_temp/terrain-rendered-motion/apt-update.log",
+      "bytes": 4683,
+      "sha256": "ee55607e4a61804ade1b67e33717eb377800f8d5633bbfa351c96000cdfd45d5",
+      "text": "Get:1 https://security.ubuntu.com/ubuntu noble-security InRelease [126 kB]\nGet:2 https://archive.ubuntu.com/ubuntu noble InRelease [256 kB]\nGet:3 https://archive.ubuntu.com/ubuntu noble-updates InRelease [126 kB]\nGet:4 https://archive.ubuntu.com/ubuntu noble-backports InRelease [126 kB]\nGet:5 https://security.ubuntu.com/ubuntu noble-security/main amd64 Packages [1254 kB]\nGet:6 https://archive.ubuntu.com/ubuntu noble/main amd64 Packages [1401 kB]\nGet:7 https://security.ubuntu.com/ubuntu noble-security/main Translation-en [249 kB]\nGet:8 https://security.ubuntu.com/ubuntu noble-security/main amd64 c-n-f Metadata [11.9 kB]\nGet:9 https://archive.ubuntu.com/ubuntu noble/main Translation-en [513 kB]\nGet:10 https://security.ubuntu.com/ubuntu noble-security/restricted amd64 Packages [1874 kB]\nGet:11 https://archive.ubuntu.com/ubuntu noble/main amd64 c-n-f Metadata [30.5 kB]\nGet:12 https://archive.ubuntu.com/ubuntu noble/restricted amd64 Packages [93.9 kB]\nGet:13 https://archive.ubuntu.com/ubuntu noble/restricted Translation-en [18.7 kB]\nGet:14 https://security.ubuntu.com/ubuntu noble-security/restricted Translation-en [429 kB]\nGet:15 https://archive.ubuntu.com/ubuntu noble/restricted amd64 c-n-f Metadata [416 B]\nGet:16 https://archive.ubuntu.com/ubuntu noble/universe amd64 Packages [15.0 MB]\nGet:17 https://security.ubuntu.com/ubuntu noble-security/restricted amd64 c-n-f Metadata [444 B]\nGet:18 https://security.ubuntu.com/ubuntu noble-security/universe amd64 Packages [1255 kB]\nGet:19 https://security.ubuntu.com/ubuntu noble-security/universe Translation-en [256 kB]\nGet:20 https://security.ubuntu.com/ubuntu noble-security/universe amd64 c-n-f Metadata [24.2 kB]\nGet:21 https://security.ubuntu.com/ubuntu noble-security/multiverse amd64 Packages [45.4 kB]\nGet:22 https://security.ubuntu.com/ubuntu noble-security/multiverse Translation-en [12.7 kB]\nGet:23 https://security.ubuntu.com/ubuntu noble-security/multiverse amd64 c-n-f Metadata [468 B]\nGet:24 https://archive.ubuntu.com/ubuntu noble/universe Translation-en [5982 kB]\nGet:25 https://archive.ubuntu.com/ubuntu noble/universe amd64 c-n-f Metadata [301 kB]\nGet:26 https://archive.ubuntu.com/ubuntu noble/multiverse amd64 Packages [269 kB]\nGet:27 https://archive.ubuntu.com/ubuntu noble/multiverse Translation-en [118 kB]\nGet:28 https://archive.ubuntu.com/ubuntu noble/multiverse amd64 c-n-f Metadata [8328 B]\nGet:29 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages [1507 kB]\nGet:30 https://archive.ubuntu.com/ubuntu noble-updates/main Translation-en [322 kB]\nGet:31 https://archive.ubuntu.com/ubuntu noble-updates/main amd64 c-n-f Metadata [17.7 kB]\nGet:32 https://archive.ubuntu.com/ubuntu noble-updates/restricted amd64 Packages [1978 kB]\nGet:33 https://archive.ubuntu.com/ubuntu noble-updates/restricted Translation-en [448 kB]\nGet:34 https://archive.ubuntu.com/ubuntu noble-updates/restricted amd64 c-n-f Metadata [456 B]\nGet:35 https://archive.ubuntu.com/ubuntu noble-updates/universe amd64 Packages [1726 kB]\nGet:36 https://archive.ubuntu.com/ubuntu noble-updates/universe Translation-en [347 kB]\nGet:37 https://archive.ubuntu.com/ubuntu noble-updates/universe amd64 c-n-f Metadata [34.9 kB]\nGet:38 https://archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 Packages [50.7 kB]\nGet:39 https://archive.ubuntu.com/ubuntu noble-updates/multiverse Translation-en [14.6 kB]\nGet:40 https://archive.ubuntu.com/ubuntu noble-updates/multiverse amd64 c-n-f Metadata [656 B]\nGet:41 https://archive.ubuntu.com/ubuntu noble-backports/main amd64 Packages [40.6 kB]\nGet:42 https://archive.ubuntu.com/ubuntu noble-backports/main Translation-en [9172 B]\nGet:43 https://archive.ubuntu.com/ubuntu noble-backports/main amd64 c-n-f Metadata [368 B]\nGet:44 https://archive.ubuntu.com/ubuntu noble-backports/restricted amd64 c-n-f Metadata [116 B]\nGet:45 https://archive.ubuntu.com/ubuntu noble-backports/universe amd64 Packages [31.2 kB]\nGet:46 https://archive.ubuntu.com/ubuntu noble-backports/universe Translation-en [18.6 kB]\nGet:47 https://archive.ubuntu.com/ubuntu noble-backports/universe amd64 c-n-f Metadata [1588 B]\nGet:48 https://archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 Packages [748 B]\nGet:49 https://archive.ubuntu.com/ubuntu noble-backports/multiverse Translation-en [340 B]\nGet:50 https://archive.ubuntu.com/ubuntu noble-backports/multiverse amd64 c-n-f Metadata [116 B]\nFetched 36.4 MB in 3s (12.4 MB/s)\nReading package lists...\nW: Download is performed unsandboxed as root as file '/home/runner/work/_temp/rendered-motion-apt/lists/partial/archive.ubuntu.com_ubuntu_dists_noble_InRelease' couldn't be accessed by user '_apt'. - pkgAcquire::Run (13: Permission denied)\n",
+      "original_bytes_verified": true
+    },
+    {
+      "path": "/home/runner/work/_temp/terrain-rendered-motion/apt-install.log",
+      "bytes": 519,
+      "sha256": "0bb8e236906fd6d13ef5bde2f7f5bc107c8baf8139743dfb6613e6a9a142693e",
+      "text": "Reading package lists...\nBuilding dependency tree...\nReading state information...\nxvfb is already the newest version (2:21.1.12-1ubuntu1.9).\nxauth is already the newest version (1:1.1.2-1build1).\nxauth set to manually installed.\nlibgl1-mesa-dri is already the newest version (25.2.8-0ubuntu0.24.04.5).\nlibgl1-mesa-dri set to manually installed.\nlibglx-mesa0 is already the newest version (25.2.8-0ubuntu0.24.04.5).\nlibglx-mesa0 set to manually installed.\n0 upgraded, 0 newly installed, 0 to remove and 68 not upgraded.\n",
+      "original_bytes_verified": true
+    }
+  ],
+  "original_receipt": {
+    "passed": false,
+    "memory_limit_mib": 2048,
+    "deadline_seconds_per_mode": 180,
+    "network_deadline_seconds": 360,
+    "software_vulkan_material_deadline_seconds": 300,
+    "explicit_scene_deadline_seconds": {
+      "cave-streaming-repair": 360,
+      "cave-streaming-focused": 360,
+      "cave-lifetime": 180,
+      "cave-stopped-stream": 360,
+      "cave-material-encoding": 360,
+      "terrain-resource-scope": 360,
+      "cave-entrance-proximity": 360,
+      "cave-border-fit": 360,
+      "cliff-refresh-lifetime": 180,
+      "shape-metadata-lifetime": 180,
+      "cave-saved-configuration": 360,
+      "terrain-saved-configuration-owner": 360,
+      "terrain-transition-identity": 180,
+      "terrain-transition-allocation": 360,
+      "terrain-stopped-flight-references": 360,
+      "cave-integration": 360,
+      "cave-authority": 360,
+      "live-cave-from-deep": 360,
+      "live-procedural-cave": 360,
+      "terrain-restart": 360,
+      "terrain-restart-rendered": 480,
+      "terrain-material-distance": 360,
+      "terrain-rendered-motion": 300,
+      "terrain-flight": 300,
+      "terrain-turn-settle": 300,
+      "terrain-stop-settlement": 300,
+      "terrain-distance-startup": 300
+    },
+    "sample_period_ms": 500,
+    "records": [
+      {
+        "mode": "terrain-rendered-motion",
+        "passed": false,
+        "started_utc": "2026-12-01T23:08:19.4153259Z",
+        "completed_utc": "2026-12-01T23:08:34.2366359Z",
+        "exit_code": 137,
+        "native_pid": 3204,
+        "native_joined": true,
+        "pipes_drained": true,
+        "native_completed_utc": "2026-12-01T23:08:34.0152354Z",
+        "preflight_passed": true,
+        "inputs_unchanged": true,
+        "after_guard_after_exit_and_drain": true,
+        "guarded_files_before": 1365,
+        "guarded_files_after": 1365,
+        "inputs_before": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T230819151/01_terrain-rendered-motion.inputs-before.json",
+        "inputs_after": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T230819151/01_terrain-rendered-motion.inputs-after.json",
+        "guard_verdict": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T230819151/01_terrain-rendered-motion.guard.json",
+        "runtime_error_line_count": 0,
+        "deadline_seconds": 300,
+        "assembly_sha256": "83805ab53e55ccea12a346b3cbfa12e17067fe1d3bb058863c328eb19315f51e",
+        "report_mode": "terrain-rendered-motion",
+        "sampled_peak_private_bytes": 2191323136,
+        "native_private_samples": {
+          "capacity": 640,
+          "total_samples": 29,
+          "retained_samples": 29,
+          "omitted_earlier_samples": 0,
+          "sample_period_ms": 500,
+          "samples": [
+            {
+              "sample": 1,
+              "elapsed_ms": 510.9611,
+              "private_bytes": 100536320,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1522,
+                "started_utc": "2026-12-01T23:08:19.9266454+00:00",
+                "capture_ms": 1.2181,
+                "fields_bytes": {
+                  "VmData": 100397056,
+                  "VmRSS": 59559936,
+                  "VmSize": 522997760,
+                  "RssAnon": 14626816,
+                  "RssFile": 44933120,
+                  "RssShmem": 0
+                }
+              }
+            },
+            {
+              "sample": 2,
+              "elapsed_ms": 1013.2946,
+              "private_bytes": 100536320,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1522,
+                "started_utc": "2026-12-01T23:08:20.4286258+00:00",
+                "capture_ms": 0.097,
+                "fields_bytes": {
+                  "VmData": 100397056,
+                  "VmRSS": 59559936,
+                  "VmSize": 522997760,
+                  "RssAnon": 14626816,
+                  "RssFile": 44933120,
+                  "RssShmem": 0
+                }
+              }
+            },
+            {
+              "sample": 3,
+              "elapsed_ms": 1513.9573,
+              "private_bytes": 100536320,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1522,
+                "started_utc": "2026-12-01T23:08:20.9292887+00:00",
+                "capture_ms": 0.1353,
+                "fields_bytes": {
+                  "VmData": 100397056,
+                  "VmRSS": 59559936,
+                  "VmSize": 522997760,
+                  "RssAnon": 14626816,
+                  "RssFile": 44933120,
+                  "RssShmem": 0
+                }
+              }
+            },
+            {
+              "sample": 4,
+              "elapsed_ms": 2014.828,
+              "private_bytes": 100536320,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1522,
+                "started_utc": "2026-12-01T23:08:21.4301591+00:00",
+                "capture_ms": 0.0775,
+                "fields_bytes": {
+                  "VmData": 100397056,
+                  "VmRSS": 59559936,
+                  "VmSize": 522997760,
+                  "RssAnon": 14626816,
+                  "RssFile": 44933120,
+                  "RssShmem": 0
+                }
+              }
+            },
+            {
+              "sample": 5,
+              "elapsed_ms": 2515.4065,
+              "private_bytes": 100536320,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1522,
+                "started_utc": "2026-12-01T23:08:21.9307381+00:00",
+                "capture_ms": 0.0758,
+                "fields_bytes": {
+                  "VmData": 100397056,
+                  "VmRSS": 59559936,
+                  "VmSize": 522997760,
+                  "RssAnon": 14626816,
+                  "RssFile": 44933120,
+                  "RssShmem": 0
+                }
+              }
+            },
+            {
+              "sample": 6,
+              "elapsed_ms": 3015.9222,
+              "private_bytes": 100536320,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1522,
+                "started_utc": "2026-12-01T23:08:22.4312528+00:00",
+                "capture_ms": 0.1122,
+                "fields_bytes": {
+                  "VmData": 100397056,
+                  "VmRSS": 59559936,
+                  "VmSize": 522997760,
+                  "RssAnon": 14626816,
+                  "RssFile": 44933120,
+                  "RssShmem": 0
+                }
+              }
+            },
+            {
+              "sample": 7,
+              "elapsed_ms": 3516.5143,
+              "private_bytes": 100536320,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1522,
+                "started_utc": "2026-12-01T23:08:22.9318458+00:00",
+                "capture_ms": 0.1344,
+                "fields_bytes": {
+                  "VmData": 100397056,
+                  "VmRSS": 59559936,
+                  "VmSize": 522997760,
+                  "RssAnon": 14626816,
+                  "RssFile": 44933120,
+                  "RssShmem": 0
+                }
+              }
+            },
+            {
+              "sample": 8,
+              "elapsed_ms": 4017.1562,
+              "private_bytes": 100536320,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1522,
+                "started_utc": "2026-12-01T23:08:23.4324876+00:00",
+                "capture_ms": 0.0807,
+                "fields_bytes": {
+                  "VmData": 100397056,
+                  "VmRSS": 59559936,
+                  "VmSize": 522997760,
+                  "RssAnon": 14626816,
+                  "RssFile": 44933120,
+                  "RssShmem": 0
+                }
+              }
+            },
+            {
+              "sample": 9,
+              "elapsed_ms": 4517.6792,
+              "private_bytes": 100536320,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1522,
+                "started_utc": "2026-12-01T23:08:23.933011+00:00",
+                "capture_ms": 0.0734,
+                "fields_bytes": {
+                  "VmData": 100397056,
+                  "VmRSS": 59559936,
+                  "VmSize": 522997760,
+                  "RssAnon": 14626816,
+                  "RssFile": 44933120,
+                  "RssShmem": 0
+                }
+              }
+            },
+            {
+              "sample": 10,
+              "elapsed_ms": 5018.364,
+              "private_bytes": 535908352,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1525,
+                "started_utc": "2026-12-01T23:08:24.4336959+00:00",
+                "capture_ms": 0.0856,
+                "fields_bytes": {
+                  "VmData": 535769088,
+                  "VmRSS": 295251968,
+                  "VmSize": 281056325632,
+                  "RssAnon": 112275456,
+                  "RssFile": 172077056,
+                  "RssShmem": 10899456
+                }
+              }
+            },
+            {
+              "sample": 11,
+              "elapsed_ms": 5518.9345,
+              "private_bytes": 630120448,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1525,
+                "started_utc": "2026-12-01T23:08:24.9342653+00:00",
+                "capture_ms": 0.064,
+                "fields_bytes": {
+                  "VmData": 629981184,
+                  "VmRSS": 417390592,
+                  "VmSize": 281145769984,
+                  "RssAnon": 205852672,
+                  "RssFile": 191250432,
+                  "RssShmem": 20287488
+                }
+              }
+            },
+            {
+              "sample": 12,
+              "elapsed_ms": 6019.4445,
+              "private_bytes": 951922688,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1525,
+                "started_utc": "2026-12-01T23:08:25.4347753+00:00",
+                "capture_ms": 0.0498,
+                "fields_bytes": {
+                  "VmData": 951783424,
+                  "VmRSS": 741601280,
+                  "VmSize": 281463873536,
+                  "RssAnon": 527699968,
+                  "RssFile": 192442368,
+                  "RssShmem": 21458944
+                }
+              }
+            },
+            {
+              "sample": 13,
+              "elapsed_ms": 6520.17,
+              "private_bytes": 1218138112,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1525,
+                "started_utc": "2026-12-01T23:08:25.9355018+00:00",
+                "capture_ms": 0.0724,
+                "fields_bytes": {
+                  "VmData": 1218072576,
+                  "VmRSS": 930508800,
+                  "VmSize": 282048548864,
+                  "RssAnon": 709681152,
+                  "RssFile": 194031616,
+                  "RssShmem": 26796032
+                }
+              }
+            },
+            {
+              "sample": 14,
+              "elapsed_ms": 7020.7463,
+              "private_bytes": 1330892800,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1526,
+                "started_utc": "2026-12-01T23:08:26.4360771+00:00",
+                "capture_ms": 0.0603,
+                "fields_bytes": {
+                  "VmData": 1330753536,
+                  "VmRSS": 1043361792,
+                  "VmSize": 282129866752,
+                  "RssAnon": 821260288,
+                  "RssFile": 195047424,
+                  "RssShmem": 27054080
+                }
+              }
+            },
+            {
+              "sample": 15,
+              "elapsed_ms": 7521.3317,
+              "private_bytes": 1482797056,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1526,
+                "started_utc": "2026-12-01T23:08:26.9366626+00:00",
+                "capture_ms": 0.056,
+                "fields_bytes": {
+                  "VmData": 1482727424,
+                  "VmRSS": 1061105664,
+                  "VmSize": 282279550976,
+                  "RssAnon": 837337088,
+                  "RssFile": 196272128,
+                  "RssShmem": 27496448
+                }
+              }
+            },
+            {
+              "sample": 16,
+              "elapsed_ms": 8021.9549,
+              "private_bytes": 1593974784,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1527,
+                "started_utc": "2026-12-01T23:08:27.4372861+00:00",
+                "capture_ms": 0.1008,
+                "fields_bytes": {
+                  "VmData": 1593835520,
+                  "VmRSS": 1082675200,
+                  "VmSize": 282377289728,
+                  "RssAnon": 857313280,
+                  "RssFile": 196595712,
+                  "RssShmem": 28766208
+                }
+              }
+            },
+            {
+              "sample": 17,
+              "elapsed_ms": 8522.7691,
+              "private_bytes": 1774915584,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1526,
+                "started_utc": "2026-12-01T23:08:27.9381004+00:00",
+                "capture_ms": 0.0713,
+                "fields_bytes": {
+                  "VmData": 1775448064,
+                  "VmRSS": 1248538624,
+                  "VmSize": 282623782912,
+                  "RssAnon": 1021829120,
+                  "RssFile": 196943872,
+                  "RssShmem": 29765632
+                }
+              }
+            },
+            {
+              "sample": 18,
+              "elapsed_ms": 9023.436,
+              "private_bytes": 1850970112,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1526,
+                "started_utc": "2026-12-01T23:08:28.4387668+00:00",
+                "capture_ms": 0.0628,
+                "fields_bytes": {
+                  "VmData": 1850830848,
+                  "VmRSS": 1324281856,
+                  "VmSize": 282699169792,
+                  "RssAnon": 1097342976,
+                  "RssFile": 197111808,
+                  "RssShmem": 29827072
+                }
+              }
+            },
+            {
+              "sample": 19,
+              "elapsed_ms": 9524.009,
+              "private_bytes": 1850970112,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1526,
+                "started_utc": "2026-12-01T23:08:28.9393391+00:00",
+                "capture_ms": 0.0443,
+                "fields_bytes": {
+                  "VmData": 1850830848,
+                  "VmRSS": 1324281856,
+                  "VmSize": 282699169792,
+                  "RssAnon": 1097342976,
+                  "RssFile": 197111808,
+                  "RssShmem": 29827072
+                }
+              }
+            },
+            {
+              "sample": 20,
+              "elapsed_ms": 10024.8567,
+              "private_bytes": 1850970112,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1526,
+                "started_utc": "2026-12-01T23:08:29.4401876+00:00",
+                "capture_ms": 0.0732,
+                "fields_bytes": {
+                  "VmData": 1850830848,
+                  "VmRSS": 1324285952,
+                  "VmSize": 282699169792,
+                  "RssAnon": 1097342976,
+                  "RssFile": 197115904,
+                  "RssShmem": 29827072
+                }
+              }
+            },
+            {
+              "sample": 21,
+              "elapsed_ms": 10525.5349,
+              "private_bytes": 1971552256,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1526,
+                "started_utc": "2026-12-01T23:08:29.9408656+00:00",
+                "capture_ms": 0.1138,
+                "fields_bytes": {
+                  "VmData": 1971748864,
+                  "VmRSS": 1445163008,
+                  "VmSize": 282818990080,
+                  "RssAnon": 1218220032,
+                  "RssFile": 197115904,
+                  "RssShmem": 29827072
+                }
+              }
+            },
+            {
+              "sample": 22,
+              "elapsed_ms": 11026.2279,
+              "private_bytes": 1976102912,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1526,
+                "started_utc": "2026-12-01T23:08:30.4415582+00:00",
+                "capture_ms": 0.0497,
+                "fields_bytes": {
+                  "VmData": 1975963648,
+                  "VmRSS": 1449394176,
+                  "VmSize": 282823204864,
+                  "RssAnon": 1222451200,
+                  "RssFile": 197115904,
+                  "RssShmem": 29827072
+                }
+              }
+            },
+            {
+              "sample": 23,
+              "elapsed_ms": 11526.9423,
+              "private_bytes": 1976102912,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1526,
+                "started_utc": "2026-12-01T23:08:30.9422732+00:00",
+                "capture_ms": 0.0801,
+                "fields_bytes": {
+                  "VmData": 1975963648,
+                  "VmRSS": 1449394176,
+                  "VmSize": 282823204864,
+                  "RssAnon": 1222451200,
+                  "RssFile": 197115904,
+                  "RssShmem": 29827072
+                }
+              }
+            },
+            {
+              "sample": 24,
+              "elapsed_ms": 12027.7041,
+              "private_bytes": 1976102912,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1526,
+                "started_utc": "2026-12-01T23:08:31.4430346+00:00",
+                "capture_ms": 0.0671,
+                "fields_bytes": {
+                  "VmData": 1975963648,
+                  "VmRSS": 1449394176,
+                  "VmSize": 282823204864,
+                  "RssAnon": 1222451200,
+                  "RssFile": 197115904,
+                  "RssShmem": 29827072
+                }
+              }
+            },
+            {
+              "sample": 25,
+              "elapsed_ms": 12528.3449,
+              "private_bytes": 2094264320,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1526,
+                "started_utc": "2026-12-01T23:08:31.9436748+00:00",
+                "capture_ms": 0.0533,
+                "fields_bytes": {
+                  "VmData": 2094125056,
+                  "VmRSS": 1567649792,
+                  "VmSize": 282941362176,
+                  "RssAnon": 1340706816,
+                  "RssFile": 197115904,
+                  "RssShmem": 29827072
+                }
+              }
+            },
+            {
+              "sample": 26,
+              "elapsed_ms": 13028.9639,
+              "private_bytes": 2094252032,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1526,
+                "started_utc": "2026-12-01T23:08:32.4442939+00:00",
+                "capture_ms": 0.0737,
+                "fields_bytes": {
+                  "VmData": 2094112768,
+                  "VmRSS": 1567748096,
+                  "VmSize": 282941345792,
+                  "RssAnon": 1340801024,
+                  "RssFile": 197120000,
+                  "RssShmem": 29827072
+                }
+              }
+            },
+            {
+              "sample": 27,
+              "elapsed_ms": 13529.6177,
+              "private_bytes": 2144600064,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1526,
+                "started_utc": "2026-12-01T23:08:32.9449482+00:00",
+                "capture_ms": 0.0574,
+                "fields_bytes": {
+                  "VmData": 2144460800,
+                  "VmRSS": 1618096128,
+                  "VmSize": 282991693824,
+                  "RssAnon": 1391149056,
+                  "RssFile": 197120000,
+                  "RssShmem": 29827072
+                }
+              }
+            },
+            {
+              "sample": 28,
+              "elapsed_ms": 14030.2504,
+              "private_bytes": 2144600064,
+              "exceeds_memory_limit": false,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1526,
+                "started_utc": "2026-12-01T23:08:33.445581+00:00",
+                "capture_ms": 0.0528,
+                "fields_bytes": {
+                  "VmData": 2144460800,
+                  "VmRSS": 1618096128,
+                  "VmSize": 282991693824,
+                  "RssAnon": 1391149056,
+                  "RssFile": 197120000,
+                  "RssShmem": 29827072
+                }
+              }
+            },
+            {
+              "sample": 29,
+              "elapsed_ms": 14530.9973,
+              "private_bytes": 2191323136,
+              "exceeds_memory_limit": true,
+              "linux_status": {
+                "valid": true,
+                "availability": "valid",
+                "issue": null,
+                "bytes_read": 1526,
+                "started_utc": "2026-12-01T23:08:33.9463279+00:00",
+                "capture_ms": 0.0636,
+                "fields_bytes": {
+                  "VmData": 2191183872,
+                  "VmRSS": 1664819200,
+                  "VmSize": 283038416896,
+                  "RssAnon": 1437872128,
+                  "RssFile": 197120000,
+                  "RssShmem": 29827072
+                }
+              }
+            }
+          ],
+          "collector_runtime": {
+            "schema": 1,
+            "captured_utc": "2026-12-01T23:08:19.4054692+00:00",
+            "collector_pid": 3196,
+            "environment_version": "8.0.34",
+            "framework_description": ".NET 8.0.34",
+            "process_architecture": "X64",
+            "os_description": "Ubuntu 24.04.5 LTS",
+            "corelib": {
+              "name": "System.Private.CoreLib",
+              "version": "8.0.0.0",
+              "informational_version": "8.0.34+b455eab3a099cbec2bbd8e5b1b4703177c325284",
+              "loaded_mvid": "b6887050-424e-49d6-93ea-315d650e204d",
+              "path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Private.CoreLib.dll",
+              "disk_mvid": "b6887050-424e-49d6-93ea-315d650e204d",
+              "sha256": "b1d9ee654f162d62eb445e8d94584cef4e8c7c276d08f0c44b2fe26f5461598c",
+              "file_bytes": 12775936,
+              "matched_disk_image": true,
+              "issue": null
+            },
+            "system_diagnostics_process": {
+              "name": "System.Diagnostics.Process",
+              "version": "8.0.0.0",
+              "informational_version": "8.0.34+b455eab3a099cbec2bbd8e5b1b4703177c325284",
+              "loaded_mvid": "37fc637b-171d-45c8-a19e-e1c47c5fa3eb",
+              "path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Diagnostics.Process.dll",
+              "disk_mvid": "37fc637b-171d-45c8-a19e-e1c47c5fa3eb",
+              "sha256": "b0d8e4141b30a566fd44cd36fef0f09979a8634e203c3690606c4798424b73c5",
+              "file_bytes": 262656,
+              "matched_disk_image": true,
+              "issue": null
+            },
+            "implementation_identity_complete": true,
+            "scope": "These are the standalone collector's loaded managed runtime/Process assembly identities, observed once before the owned game launch. Disk hashes identify the MVID-matched PE at capture time. They do not establish Godot's loaded CoreCLR, GC configuration or effective runtime implementation. The reviewed .NET8 Linux parser obtains Process.PrivateMemorySize64 from VmData plus VmStk before byte conversion. This six-field status observation records VmData but not VmStk; the sequential reads do not reconstruct the original value atomically."
+          },
+          "collector_runtime_file": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T230819151/01_terrain-rendered-motion.collector-runtime.json",
+          "linux_status_summary": {
+            "valid_samples": 29,
+            "unavailable_samples": 0,
+            "invalid_samples": 0,
+            "all_observed_samples_valid": true,
+            "total_status_capture_ms": 3.3563999999999994,
+            "maximum_status_read_bytes": 65536,
+            "selected_fields": [
+              "VmData",
+              "VmRSS",
+              "VmSize",
+              "RssAnon",
+              "RssFile",
+              "RssShmem"
+            ],
+            "scope": "One bounded procfs status read after each original memory sample, only for this mode; no smaps, ptrace, new timer or resource walk. Fields are converted from exact kB units to bytes. Missing, duplicate, malformed, overflowed, capped or unavailable reads never yield partial valid fields. capture_ms includes the status read, parsing and owned-process exit checks, but excludes record serialization and receipt flushing. Total overhead is for all samples, including any retired from the640-record FIFO. Status and original memory reads are sequential, not atomic. Neither VmData minus VmRSS nor process bytes minus renderer/CLR counters is treated as a memory-domain decomposition."
+          },
+          "scope": "Existing Process.PrivateMemorySize64 samples for this owned PID only, taken after WaitForExit(500). The original value/comparison/deadline remain authoritative. The additional bounded status observation adds measured overhead to the existing poll; no extra wake-up or changed limit is introduced. Elapsed time includes sampling/scheduling overhead and is not an exact periodic or absolute peak measurement. The last and bound-breaching sample are retained before the unchanged acceptance comparison. Status absence makes this observation incomplete, not a clean memory attribution. No managed/native/renderer attribution or descendant-tree total is inferred."
+        },
+        "environment_messages": [],
+        "log_prefix": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T230819151/01_terrain-rendered-motion",
+        "failure": "Owned check exceeded its 300-second/2048MiB bound. Godot exit code 137."
+      }
+    ],
+    "scope": "Only processes started by this runner are managed. Private memory is sampled, not an absolute peak. Existing project sessions are untouched. Before/after on-disk guards cover the shared throughput input inventory, actual pre-existing override bytes and engine/launcher identities; they do not prove absence of transient between-snapshot changes or guard imported/art assets. Stdout, stderr and the completed engine log are scanned. The exact trimmed certificate-store message remains an explicit recorded exception; other runtime errors and leak warnings fail. Failed launch/cleanup cannot pass. No isolated or full-world performance claim."
+  },
+  "selected_observer_events": [
+    {
+      "kind": "RENDERED_MOTION_START",
+      "record": {
+        "ready_usec": 5076595,
+        "mode": "terrain-rendered-motion",
+        "process_priority": 2147483647,
+        "arguments": [
+          "frame-pacing",
+          "frame-pacing-fixture",
+          "warm",
+          "audit-ground"
+        ],
+        "frame_capacity": 512,
+        "snapshot_capacity": 12,
+        "minimum_snapshot_usec": 500000,
+        "first_draw_limit_per_signal": 2,
+        "observer_managed_thread_id": 1,
+        "first_draw_scope": "First two signals of each kind after this observer subscribes, not necessarily the first engine draws. Signal context is an immutable copy of the last ordinary observer callback, never a fresh terrain/tree/viewport query. CLR total-memory is sampled without collection; heap/committed/fragmentation values describe the last reported GC. Rendering counters cover Godot-tracked textures/render buffers and geometry buffers; video total overlaps those categories and excludes compiler/JIT, Jolt, other native allocations and untracked driver memory. Sequential counters are not an atomic memory breakdown. scalar_capture_ms ends before marker serialization and console flushing. Signal capture, reporting and disconnection add observation overhead outside observer_total_ms.",
+        "fixture_acceptance_participant": false,
+        "original_result_recomputed": false
+      }
+    },
+    {
+      "kind": "RENDERED_MOTION_SNAPSHOT",
+      "record": {
+        "number": 1,
+        "reason": "phase-startup",
+        "sample": {
+          "callback": 1,
+          "usec": 6368969,
+          "wall_interval_ms": null,
+          "process_delta_ms": 147.50566666666666,
+          "phase": "startup",
+          "fixture_start_ms": 6142,
+          "flight_start_ms": 0,
+          "stationary_start_ms": 0,
+          "stopped_ms": 0,
+          "scene_wall_seconds": 0.22696900000000006,
+          "since_flight_seconds": null,
+          "x": 6.8345594,
+          "y": 113.13994,
+          "z": 69.68923,
+          "fine_x": 0,
+          "fine_z": 2,
+          "fixture_ticks": 0,
+          "fixture_near": 0,
+          "tick_delta": 0,
+          "near_delta": 0,
+          "near_at_this_fixture_callback": null,
+          "fixture_processing": true,
+          "terrain_serial": 1,
+          "terrain_streaming_ms": 151.221,
+          "viewport_cpu_ms": 0,
+          "viewport_gpu_ms": 0,
+          "partition": 1,
+          "committed": 0,
+          "active": 0,
+          "staged": 0,
+          "ready": 0,
+          "jobs": 3,
+          "upload_index": 0,
+          "publication_wait": ""
+        },
+        "requested_plan_camera": [
+          6.8345594,
+          69.68923
+        ],
+        "requested_plan_patch_count": 300,
+        "committed_plan_patch_count": 0,
+        "camera_and_nine_logical_ground_owners": [
+          {
+            "point": "camera",
+            "x": 6.834559440612793,
+            "z": 69.6892318725586,
+            "requested_equals_committed": false,
+            "requested": {
+              "key": [
+                0,
+                2,
+                0
+              ],
+              "size": 32,
+              "origin_x": 0,
+              "origin_z": 64,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 12,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            },
+            "committed": null
+          },
+          {
+            "point": "logical-ground-cell(-1,-1)",
+            "x": -16,
+            "z": 48,
+            "requested_equals_committed": false,
+            "requested": {
+              "key": [
+                -1,
+                1,
+                0
+              ],
+              "size": 32,
+              "origin_x": -32,
+              "origin_z": 32,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 6,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            },
+            "committed": null
+          },
+          {
+            "point": "logical-ground-cell(0,-1)",
+            "x": 16,
+            "z": 48,
+            "requested_equals_committed": false,
+            "requested": {
+              "key": [
+                0,
+                1,
+                0
+              ],
+              "size": 32,
+              "origin_x": 0,
+              "origin_z": 32,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 7,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            },
+            "committed": null
+          },
+          {
+            "point": "logical-ground-cell(1,-1)",
+            "x": 48,
+            "z": 48,
+            "requested_equals_committed": false,
+            "requested": {
+              "key": [
+                1,
+                1,
+                0
+              ],
+              "size": 32,
+              "origin_x": 32,
+              "origin_z": 32,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 8,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            },
+            "committed": null
+          },
+          {
+            "point": "logical-ground-cell(-1,0)",
+            "x": -16,
+            "z": 80,
+            "requested_equals_committed": false,
+            "requested": {
+              "key": [
+                -1,
+                2,
+                0
+              ],
+              "size": 32,
+              "origin_x": -32,
+              "origin_z": 64,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 11,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            },
+            "committed": null
+          },
+          {
+            "point": "logical-ground-cell(0,0)",
+            "x": 16,
+            "z": 80,
+            "requested_equals_committed": false,
+            "requested": {
+              "key": [
+                0,
+                2,
+                0
+              ],
+              "size": 32,
+              "origin_x": 0,
+              "origin_z": 64,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 12,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            },
+            "committed": null
+          },
+          {
+            "point": "logical-ground-cell(1,0)",
+            "x": 48,
+            "z": 80,
+            "requested_equals_committed": false,
+            "requested": {
+              "key": [
+                1,
+                2,
+                0
+              ],
+              "size": 32,
+              "origin_x": 32,
+              "origin_z": 64,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 13,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            },
+            "committed": null
+          },
+          {
+            "point": "logical-ground-cell(-1,1)",
+            "x": -16,
+            "z": 112,
+            "requested_equals_committed": false,
+            "requested": {
+              "key": [
+                -1,
+                3,
+                0
+              ],
+              "size": 32,
+              "origin_x": -32,
+              "origin_z": 96,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 16,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            },
+            "committed": null
+          },
+          {
+            "point": "logical-ground-cell(0,1)",
+            "x": 16,
+            "z": 112,
+            "requested_equals_committed": false,
+            "requested": {
+              "key": [
+                0,
+                3,
+                0
+              ],
+              "size": 32,
+              "origin_x": 0,
+              "origin_z": 96,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 17,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            },
+            "committed": null
+          },
+          {
+            "point": "logical-ground-cell(1,1)",
+            "x": 48,
+            "z": 112,
+            "requested_equals_committed": false,
+            "requested": {
+              "key": [
+                1,
+                3,
+                0
+              ],
+              "size": 32,
+              "origin_x": 32,
+              "origin_z": 96,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 18,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            },
+            "committed": null
+          }
+        ],
+        "camera_middle160_and800_neighborhood": [
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                -1,
+                -1,
+                1
+              ],
+              "size": 160,
+              "origin_x": -160,
+              "origin_z": -160,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": true,
+              "exact_ground_cells": 32440320,
+              "dependency_group": 31,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                0,
+                -1,
+                1
+              ],
+              "size": 160,
+              "origin_x": 0,
+              "origin_z": -160,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": true,
+              "exact_ground_cells": 33521664,
+              "dependency_group": 32,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                1,
+                -1,
+                1
+              ],
+              "size": 160,
+              "origin_x": 160,
+              "origin_z": -160,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": true,
+              "exact_ground_cells": 0,
+              "dependency_group": 33,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                -1,
+                0,
+                1
+              ],
+              "size": 160,
+              "origin_x": -160,
+              "origin_z": 0,
+              "hole_bits": 25977624,
+              "detail_divisor": 1,
+              "local_ground": true,
+              "exact_ground_cells": 6494406,
+              "dependency_group": 36,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                0,
+                0,
+                1
+              ],
+              "size": 160,
+              "origin_x": 0,
+              "origin_z": 0,
+              "hole_bits": 7576807,
+              "detail_divisor": 1,
+              "local_ground": true,
+              "exact_ground_cells": 25977624,
+              "dependency_group": 37,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                1,
+                0,
+                1
+              ],
+              "size": 160,
+              "origin_x": 160,
+              "origin_z": 0,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": true,
+              "exact_ground_cells": 0,
+              "dependency_group": 38,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                -1,
+                1,
+                1
+              ],
+              "size": 160,
+              "origin_x": -160,
+              "origin_z": 160,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": true,
+              "exact_ground_cells": 990,
+              "dependency_group": 41,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                0,
+                1,
+                1
+              ],
+              "size": 160,
+              "origin_x": 0,
+              "origin_z": 160,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": true,
+              "exact_ground_cells": 1023,
+              "dependency_group": 42,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                1,
+                1,
+                1
+              ],
+              "size": 160,
+              "origin_x": 160,
+              "origin_z": 160,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": true,
+              "exact_ground_cells": 0,
+              "dependency_group": 43,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                -1,
+                -1,
+                2
+              ],
+              "size": 800,
+              "origin_x": -800,
+              "origin_z": -800,
+              "hole_bits": 25952256,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 56,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                0,
+                -1,
+                2
+              ],
+              "size": 800,
+              "origin_x": 0,
+              "origin_z": -800,
+              "hole_bits": 7569408,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 57,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                1,
+                -1,
+                2
+              ],
+              "size": 800,
+              "origin_x": 800,
+              "origin_z": -800,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 58,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                -1,
+                0,
+                2
+              ],
+              "size": 800,
+              "origin_x": -800,
+              "origin_z": 0,
+              "hole_bits": 25368,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 61,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                0,
+                0,
+                2
+              ],
+              "size": 800,
+              "origin_x": 0,
+              "origin_z": 0,
+              "hole_bits": 7399,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 62,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                1,
+                0,
+                2
+              ],
+              "size": 800,
+              "origin_x": 800,
+              "origin_z": 0,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 63,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                -1,
+                1,
+                2
+              ],
+              "size": 800,
+              "origin_x": -800,
+              "origin_z": 800,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 66,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                0,
+                1,
+                2
+              ],
+              "size": 800,
+              "origin_x": 0,
+              "origin_z": 800,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 67,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                1,
+                1,
+                2
+              ],
+              "size": 800,
+              "origin_x": 800,
+              "origin_z": 800,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 68,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          }
+        ],
+        "target_dependency_groups": [
+          6,
+          7,
+          8,
+          11,
+          12,
+          13,
+          16,
+          17,
+          18,
+          31,
+          32,
+          33,
+          36,
+          37,
+          38,
+          41,
+          42,
+          43,
+          56,
+          57,
+          58,
+          61,
+          62,
+          63,
+          66,
+          67,
+          68
+        ],
+        "progress_scalars": {
+          "requested": 300,
+          "ready": 0,
+          "pending": 297,
+          "jobs": 3,
+          "priority_focus": [
+            6.8345594,
+            69.68923
+          ],
+          "terrain_worker_allowance": 3,
+          "cave_active_jobs": 0,
+          "terrain_worker_demand": true,
+          "terrain_urgent_worker_needed": true,
+          "distant_surface_deferred": false,
+          "shared_worker_capacity": 4,
+          "publication_native_reserved_slots": 0,
+          "publication_native_dispatches": 0,
+          "publication_wait": "waiting for numerical terrain and collision",
+          "seconds_since_publication": -1,
+          "active": 0,
+          "staged": 0,
+          "complete": false,
+          "generation": 1,
+          "error": "",
+          "workers": 4,
+          "streaming_last_ms": 151.221,
+          "streaming_frames": 1,
+          "nearby_published": false,
+          "local_publications": 0,
+          "last_upload_ms": 0.789,
+          "renderer": "gl_compatibility",
+          "display": "X11",
+          "shader_quality": 0,
+          "generation_backend": 0
+        },
+        "pending_work": {
+          "available": true,
+          "total_rows": 300,
+          "matched_target_keys": 27,
+          "matched_additional_dependency_rows": 0,
+          "retained_rows": 24,
+          "omitted_rows": 276,
+          "rows": [
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  0,
+                  2,
+                  0
+                ],
+                "distance_metres": 0,
+                "effective_priority": 0,
+                "inherited_distance_metres": 0,
+                "dependency_group": 12,
+                "required_surface_dependency": false,
+                "state": "complete",
+                "seconds": 0.121001,
+                "requested_seconds": 0.257438
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  0,
+                  1,
+                  0
+                ],
+                "distance_metres": 5.689231872558594,
+                "effective_priority": 1,
+                "inherited_distance_metres": 5.689231872558594,
+                "dependency_group": 7,
+                "required_surface_dependency": false,
+                "state": "complete",
+                "seconds": 0.107101,
+                "requested_seconds": 0.257453
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  -1,
+                  2,
+                  0
+                ],
+                "distance_metres": 6.834559440612793,
+                "effective_priority": 1,
+                "inherited_distance_metres": 6.834559440612793,
+                "dependency_group": 11,
+                "required_surface_dependency": false,
+                "state": "complete",
+                "seconds": 0.094073,
+                "requested_seconds": 0.257485
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  -1,
+                  1,
+                  0
+                ],
+                "distance_metres": 8.89261277954944,
+                "effective_priority": 1,
+                "inherited_distance_metres": 8.89261277954944,
+                "dependency_group": 6,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.25751
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  1,
+                  2,
+                  0
+                ],
+                "distance_metres": 25.165440559387207,
+                "effective_priority": 1,
+                "inherited_distance_metres": 25.165440559387207,
+                "dependency_group": 13,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257525
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  1,
+                  1,
+                  0
+                ],
+                "distance_metres": 25.80051855773033,
+                "effective_priority": 1,
+                "inherited_distance_metres": 25.80051855773033,
+                "dependency_group": 8,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257539
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  0,
+                  3,
+                  0
+                ],
+                "distance_metres": 26.310768127441406,
+                "effective_priority": 1,
+                "inherited_distance_metres": 26.310768127441406,
+                "dependency_group": 17,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257552
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  -1,
+                  3,
+                  0
+                ],
+                "distance_metres": 27.183960752680175,
+                "effective_priority": 1,
+                "inherited_distance_metres": 27.183960752680175,
+                "dependency_group": 16,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257567
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  1,
+                  3,
+                  0
+                ],
+                "distance_metres": 36.408184766670765,
+                "effective_priority": 1,
+                "inherited_distance_metres": 36.408184766670765,
+                "dependency_group": 18,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257583
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  0,
+                  -1,
+                  1
+                ],
+                "distance_metres": 69.6892318725586,
+                "effective_priority": 2,
+                "inherited_distance_metres": 69.6892318725586,
+                "dependency_group": 32,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257778
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  -1,
+                  -1,
+                  1
+                ],
+                "distance_metres": 70.02356918734225,
+                "effective_priority": 2,
+                "inherited_distance_metres": 70.02356918734225,
+                "dependency_group": 31,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257789
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  -1,
+                  0,
+                  1
+                ],
+                "distance_metres": 70.8345594406128,
+                "effective_priority": 2,
+                "inherited_distance_metres": 70.8345594406128,
+                "dependency_group": 36,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257811
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  0,
+                  0,
+                  1
+                ],
+                "distance_metres": 89.1654405593872,
+                "effective_priority": 2,
+                "inherited_distance_metres": 89.1654405593872,
+                "dependency_group": 37,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257832
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  0,
+                  1,
+                  1
+                ],
+                "distance_metres": 90.3107681274414,
+                "effective_priority": 2,
+                "inherited_distance_metres": 90.3107681274414,
+                "dependency_group": 42,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257841
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  -1,
+                  1,
+                  1
+                ],
+                "distance_metres": 90.56901259545538,
+                "effective_priority": 2,
+                "inherited_distance_metres": 90.56901259545538,
+                "dependency_group": 41,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257851
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  1,
+                  0,
+                  1
+                ],
+                "distance_metres": 153.1654405593872,
+                "effective_priority": 2,
+                "inherited_distance_metres": 153.1654405593872,
+                "dependency_group": 38,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.25786
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  1,
+                  -1,
+                  1
+                ],
+                "distance_metres": 168.27430350691816,
+                "effective_priority": 2,
+                "inherited_distance_metres": 168.27430350691816,
+                "dependency_group": 33,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257884
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  1,
+                  1,
+                  1
+                ],
+                "distance_metres": 177.80800606699256,
+                "effective_priority": 2,
+                "inherited_distance_metres": 177.80800606699256,
+                "dependency_group": 43,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257893
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  -1,
+                  0,
+                  2
+                ],
+                "distance_metres": 326.8345594406128,
+                "effective_priority": 2,
+                "inherited_distance_metres": 326.8345594406128,
+                "dependency_group": 61,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.258104
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  -1,
+                  -1,
+                  2
+                ],
+                "distance_metres": 334.18171446643623,
+                "effective_priority": 2,
+                "inherited_distance_metres": 334.18171446643623,
+                "dependency_group": 56,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.258118
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  0,
+                  -1,
+                  2
+                ],
+                "distance_metres": 389.6892318725586,
+                "effective_priority": 2,
+                "inherited_distance_metres": 389.6892318725586,
+                "dependency_group": 57,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.258145
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  0,
+                  0,
+                  2
+                ],
+                "distance_metres": 410.3107681274414,
+                "effective_priority": 2,
+                "inherited_distance_metres": 410.3107681274414,
+                "dependency_group": 62,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.258172
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  0,
+                  1,
+                  2
+                ],
+                "distance_metres": 730.3107681274414,
+                "effective_priority": 2,
+                "inherited_distance_metres": 730.3107681274414,
+                "dependency_group": 67,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.258187
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  -1,
+                  1,
+                  2
+                ],
+                "distance_metres": 730.3427477873938,
+                "effective_priority": 2,
+                "inherited_distance_metres": 730.3427477873938,
+                "dependency_group": 66,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.258202
+              }
+            }
+          ],
+          "selection": "Camera/nine logical-ground owners and middle160/800 neighborhood keys first, then their dependency groups, then existing priority order; at most24rows. Omitted rows remain counted."
+        },
+        "pending_publication": {
+          "available": true,
+          "total_rows": 0,
+          "matched_target_keys": 0,
+          "matched_additional_dependency_rows": 0,
+          "retained_rows": 0,
+          "omitted_rows": 0,
+          "rows": [],
+          "selection": "Camera/nine logical-ground owners and middle160/800 neighborhood keys first, then their dependency groups, then existing priority order; at most24rows. Omitted rows remain counted."
+        },
+        "job_stages": {
+          "available": true,
+          "total_rows": 3,
+          "matched_target_keys": 3,
+          "matched_additional_dependency_rows": 0,
+          "retained_rows": 3,
+          "omitted_rows": 0,
+          "rows": [
+            {
+              "total_fields": 4,
+              "retained_fields": 4,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  0,
+                  2,
+                  0
+                ],
+                "level": 0,
+                "seconds": 0.120082,
+                "stage": "complete"
+              }
+            },
+            {
+              "total_fields": 4,
+              "retained_fields": 4,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  0,
+                  1,
+                  0
+                ],
+                "level": 0,
+                "seconds": 0.106188,
+                "stage": "complete"
+              }
+            },
+            {
+              "total_fields": 4,
+              "retained_fields": 4,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  -1,
+                  2,
+                  0
+                ],
+                "level": 0,
+                "seconds": 0.093134,
+                "stage": "complete"
+              }
+            }
+          ],
+          "selection": "Camera/nine logical-ground owners and middle160/800 neighborhood keys first, then their dependency groups, then existing priority order; at most24rows. Omitted rows remain counted."
+        },
+        "rings": {
+          "total_items": 4,
+          "retained_items": 4,
+          "omitted_items": 0,
+          "items": [
+            {
+              "total_fields": 20,
+              "retained_fields": 20,
+              "omitted_fields": 0,
+              "fields": {
+                "ring": 1,
+                "chunk_metres": 32,
+                "player_chunk": [
+                  0,
+                  2
+                ],
+                "requested_anchor": [
+                  0,
+                  2
+                ],
+                "requested_layer": 1,
+                "requested_tiles": 25,
+                "requested_full_tiles": 25,
+                "requested_partial_tiles": 0,
+                "committed_tiles": 0,
+                "recenter_requests": 0,
+                "retained": 0,
+                "incoming": 25,
+                "coverage_changes": 0,
+                "retiring": 0,
+                "cache_hits": 0,
+                "cache_misses": 25,
+                "fresh_builds": 0,
+                "remasked_builds": 0,
+                "worker_jobs": 3,
+                "anchor_pending": true
+              }
+            },
+            {
+              "total_fields": 21,
+              "retained_fields": 21,
+              "omitted_fields": 0,
+              "fields": {
+                "ring": 2,
+                "chunk_metres": 160,
+                "player_chunk": [
+                  0,
+                  0
+                ],
+                "requested_anchor": [
+                  0,
+                  0
+                ],
+                "requested_layer": 1,
+                "requested_tiles": 25,
+                "requested_full_tiles": 23,
+                "requested_partial_tiles": 2,
+                "committed_tiles": 0,
+                "recenter_requests": 0,
+                "retained": 0,
+                "incoming": 25,
+                "coverage_changes": 0,
+                "retiring": 0,
+                "cache_hits": 0,
+                "cache_misses": 25,
+                "fresh_builds": 0,
+                "remasked_builds": 0,
+                "worker_jobs": 0,
+                "anchor_pending": true,
+                "nominal_covered_tiles": 0
+              }
+            },
+            {
+              "total_fields": 21,
+              "retained_fields": 21,
+              "omitted_fields": 0,
+              "fields": {
+                "ring": 3,
+                "chunk_metres": 800,
+                "player_chunk": [
+                  0,
+                  0
+                ],
+                "requested_anchor": [
+                  0,
+                  0
+                ],
+                "requested_layer": 1,
+                "requested_tiles": 25,
+                "requested_full_tiles": 21,
+                "requested_partial_tiles": 4,
+                "committed_tiles": 0,
+                "recenter_requests": 0,
+                "retained": 0,
+                "incoming": 25,
+                "coverage_changes": 0,
+                "retiring": 0,
+                "cache_hits": 0,
+                "cache_misses": 25,
+                "fresh_builds": 0,
+                "remasked_builds": 0,
+                "worker_jobs": 0,
+                "anchor_pending": true,
+                "nominal_covered_tiles": 0
+              }
+            },
+            {
+              "total_fields": 21,
+              "retained_fields": 21,
+              "omitted_fields": 0,
+              "fields": {
+                "ring": 4,
+                "chunk_metres": 4000,
+                "player_chunk": [
+                  0,
+                  0
+                ],
+                "requested_anchor": [
+                  0,
+                  0
+                ],
+                "requested_layer": 1,
+                "requested_tiles": 225,
+                "requested_full_tiles": 221,
+                "requested_partial_tiles": 4,
+                "committed_tiles": 0,
+                "recenter_requests": 0,
+                "retained": 0,
+                "incoming": 225,
+                "coverage_changes": 0,
+                "retiring": 0,
+                "cache_hits": 0,
+                "cache_misses": 225,
+                "fresh_builds": 0,
+                "remasked_builds": 0,
+                "worker_jobs": 0,
+                "anchor_pending": true,
+                "nominal_covered_tiles": 0
+              }
+            }
+          ]
+        },
+        "ground_publication": {
+          "total_fields": 9,
+          "retained_fields": 9,
+          "omitted_fields": 0,
+          "fields": {
+            "committed_level": -1,
+            "committed_physical": false,
+            "fine_preview": false,
+            "fine_ready": false,
+            "fine_work": {
+              "total_fields": 7,
+              "retained_fields": 7,
+              "omitted_fields": 0,
+              "fields": {
+                "flight_queued": false,
+                "requested": true,
+                "prefetched": false,
+                "cached": false,
+                "job_stage": "complete",
+                "job_seconds": 0.129577,
+                "job_cancelled": false
+              }
+            },
+            "preview_layer": 0,
+            "cave_owns": false,
+            "ready_physical_support": false,
+            "cave_deferred": false
+          }
+        },
+        "main_stage_timings": {
+          "total_fields": 5,
+          "retained_fields": 5,
+          "omitted_fields": 0,
+          "fields": {
+            "preview_fine_interest": {
+              "total_fields": 13,
+              "retained_fields": 13,
+              "omitted_fields": 0,
+              "fields": {
+                "total_ms": 4.74,
+                "worst_ms": 4.74,
+                "calls": 1,
+                "main_allocated_bytes": 11240,
+                "observed_gc_pause_counter_delta_ms": 0,
+                "worst_main_allocated_bytes": 11240,
+                "worst_observed_gc_pause_counter_delta_ms": 0,
+                "worst_end_usec": 6364166,
+                "sampled_thread_cpu_ms": 0,
+                "thread_cpu_samples": 0,
+                "worst_thread_cpu_ms": -1,
+                "worst_thread_cpu_lower_ms": -1,
+                "worst_thread_cpu_upper_ms": -1
+              }
+            },
+            "middle_preview_interest_upload": {
+              "total_fields": 13,
+              "retained_fields": 13,
+              "omitted_fields": 0,
+              "fields": {
+                "total_ms": 0.621,
+                "worst_ms": 0.621,
+                "calls": 1,
+                "main_allocated_bytes": 24,
+                "observed_gc_pause_counter_delta_ms": 0,
+                "worst_main_allocated_bytes": 24,
+                "worst_observed_gc_pause_counter_delta_ms": 0,
+                "worst_end_usec": 6367188,
+                "sampled_thread_cpu_ms": 0,
+                "thread_cpu_samples": 0,
+                "worst_thread_cpu_ms": -1,
+                "worst_thread_cpu_lower_ms": -1,
+                "worst_thread_cpu_upper_ms": -1
+              }
+            },
+            "preview_middle": {
+              "total_fields": 13,
+              "retained_fields": 13,
+              "omitted_fields": 0,
+              "fields": {
+                "total_ms": 3.049,
+                "worst_ms": 3.049,
+                "calls": 1,
+                "main_allocated_bytes": 448,
+                "observed_gc_pause_counter_delta_ms": 0,
+                "worst_main_allocated_bytes": 448,
+                "worst_observed_gc_pause_counter_delta_ms": 0,
+                "worst_end_usec": 6367215,
+                "sampled_thread_cpu_ms": 0,
+                "thread_cpu_samples": 0,
+                "worst_thread_cpu_ms": -1,
+                "worst_thread_cpu_lower_ms": -1,
+                "worst_thread_cpu_upper_ms": -1
+              }
+            },
+            "preview_fine_mesh_collision": {
+              "total_fields": 13,
+              "retained_fields": 13,
+              "omitted_fields": 0,
+              "fields": {
+                "total_ms": 0.191,
+                "worst_ms": 0.191,
+                "calls": 1,
+                "main_allocated_bytes": 0,
+                "observed_gc_pause_counter_delta_ms": 0,
+                "worst_main_allocated_bytes": 0,
+                "worst_observed_gc_pause_counter_delta_ms": 0,
+                "worst_end_usec": 6367406,
+                "sampled_thread_cpu_ms": 0,
+                "thread_cpu_samples": 0,
+                "worst_thread_cpu_ms": -1,
+                "worst_thread_cpu_lower_ms": -1,
+                "worst_thread_cpu_upper_ms": -1
+              }
+            },
+            "preview_seams": {
+              "total_fields": 13,
+              "retained_fields": 13,
+              "omitted_fields": 0,
+              "fields": {
+                "total_ms": 0.257,
+                "worst_ms": 0.257,
+                "calls": 1,
+                "main_allocated_bytes": 920,
+                "observed_gc_pause_counter_delta_ms": 0,
+                "worst_main_allocated_bytes": 920,
+                "worst_observed_gc_pause_counter_delta_ms": 0,
+                "worst_end_usec": 6367663,
+                "sampled_thread_cpu_ms": 0,
+                "thread_cpu_samples": 0,
+                "worst_thread_cpu_ms": -1,
+                "worst_thread_cpu_lower_ms": -1,
+                "worst_thread_cpu_upper_ms": -1
+              }
+            }
+          }
+        },
+        "scope": "One bounded diagnostic query of the existing progress getters; requested/committed geometry owners and published node identity are distinct. Coverage is logical, not new physical rays. Owner/dependency rows are point-in-time; truncation counts remain explicit.",
+        "observer_snapshot_ms": 14.706
+      }
+    },
+    {
+      "kind": "RENDERED_MOTION_DRAW",
+      "record": {
+        "kind": "frame_pre_draw",
+        "ordinal": 1,
+        "utc": "2026-12-01T23:08:25.8482156Z",
+        "engine_usec": 6425255,
+        "managed_thread_id": 1,
+        "observer_managed_thread_id": 1,
+        "latest_observer_context": {
+          "callback": 1,
+          "sampled_usec": 6368969,
+          "phase": "startup",
+          "terrain_serial": 1,
+          "scene_wall_seconds": 0.22696900000000006,
+          "fixture_processing": true
+        },
+        "managed_total_memory_bytes": 52740064,
+        "gc_collection_counts": [
+          1,
+          1,
+          1
+        ],
+        "gc_last_info": {
+          "index": 1,
+          "generation": 2,
+          "heap_size_bytes": 5387280,
+          "fragmented_bytes": 9800,
+          "total_committed_bytes": 5513216
+        },
+        "gc_is_server": false,
+        "rendering_counters_read": true,
+        "rendering_counter_status": "read on observer thread",
+        "rendering_texture_and_render_buffer_bytes": 431784205,
+        "rendering_geometry_buffer_bytes": 6618940,
+        "rendering_video_total_bytes": 438403145,
+        "scalar_capture_ms": 0.2571
+      }
+    },
+    {
+      "kind": "RENDERED_MOTION_DRAW",
+      "record": {
+        "kind": "frame_post_draw",
+        "ordinal": 1,
+        "utc": "2026-12-01T23:08:26.9137522Z",
+        "engine_usec": 7490938,
+        "managed_thread_id": 1,
+        "observer_managed_thread_id": 1,
+        "latest_observer_context": {
+          "callback": 1,
+          "sampled_usec": 6368969,
+          "phase": "startup",
+          "terrain_serial": 1,
+          "scene_wall_seconds": 0.22696900000000006,
+          "fixture_processing": true
+        },
+        "managed_total_memory_bytes": 99804800,
+        "gc_collection_counts": [
+          1,
+          1,
+          1
+        ],
+        "gc_last_info": {
+          "index": 1,
+          "generation": 2,
+          "heap_size_bytes": 5387280,
+          "fragmented_bytes": 9800,
+          "total_committed_bytes": 5513216
+        },
+        "gc_is_server": false,
+        "rendering_counters_read": true,
+        "rendering_counter_status": "read on observer thread",
+        "rendering_texture_and_render_buffer_bytes": 442547125,
+        "rendering_geometry_buffer_bytes": 6619500,
+        "rendering_video_total_bytes": 449166625,
+        "scalar_capture_ms": 0.0487
+      }
+    },
+    {
+      "kind": "RENDERED_MOTION_DRAW",
+      "record": {
+        "kind": "frame_pre_draw",
+        "ordinal": 2,
+        "utc": "2026-12-01T23:08:26.9592701Z",
+        "engine_usec": 7536464,
+        "managed_thread_id": 1,
+        "observer_managed_thread_id": 1,
+        "latest_observer_context": {
+          "callback": 2,
+          "sampled_usec": 7536237,
+          "phase": "startup",
+          "terrain_serial": 2,
+          "scene_wall_seconds": 1.3942370000000002,
+          "fixture_processing": true
+        },
+        "managed_total_memory_bytes": 101697000,
+        "gc_collection_counts": [
+          1,
+          1,
+          1
+        ],
+        "gc_last_info": {
+          "index": 1,
+          "generation": 2,
+          "heap_size_bytes": 5387280,
+          "fragmented_bytes": 9800,
+          "total_committed_bytes": 5513216
+        },
+        "gc_is_server": false,
+        "rendering_counters_read": true,
+        "rendering_counter_status": "read on observer thread",
+        "rendering_texture_and_render_buffer_bytes": 442809269,
+        "rendering_geometry_buffer_bytes": 6619500,
+        "rendering_video_total_bytes": 449428769,
+        "scalar_capture_ms": 0.0159
+      }
+    },
+    {
+      "kind": "RENDERED_MOTION_DRAW",
+      "record": {
+        "kind": "frame_post_draw",
+        "ordinal": 2,
+        "utc": "2026-12-01T23:08:27.0367936Z",
+        "engine_usec": 7613981,
+        "managed_thread_id": 1,
+        "observer_managed_thread_id": 1,
+        "latest_observer_context": {
+          "callback": 2,
+          "sampled_usec": 7536237,
+          "phase": "startup",
+          "terrain_serial": 2,
+          "scene_wall_seconds": 1.3942370000000002,
+          "fixture_processing": true
+        },
+        "managed_total_memory_bytes": 101697000,
+        "gc_collection_counts": [
+          1,
+          1,
+          1
+        ],
+        "gc_last_info": {
+          "index": 1,
+          "generation": 2,
+          "heap_size_bytes": 5387280,
+          "fragmented_bytes": 9800,
+          "total_committed_bytes": 5513216
+        },
+        "gc_is_server": false,
+        "rendering_counters_read": true,
+        "rendering_counter_status": "read on observer thread",
+        "rendering_texture_and_render_buffer_bytes": 442809269,
+        "rendering_geometry_buffer_bytes": 6619500,
+        "rendering_video_total_bytes": 449428769,
+        "scalar_capture_ms": 0.0328
+      }
+    }
+  ],
+  "relay_inventory": {
+    "scope": "Read-only console relay; original native exits, guards and files remain authoritative.",
+    "matches": 1,
+    "members": [
+      {
+        "path": ".godot/csharp_checks/20261201T230819151/01_terrain-rendered-motion.out.log",
+        "bytes": 33274,
+        "sha256": "19276b94818d7798b78901c3d00502cd12e3f7dd880d1cc3f23a5cda3b0946cc"
+      },
+      {
+        "path": ".godot/csharp_checks/20261201T230819151/01_terrain-rendered-motion.err.log",
+        "bytes": 171,
+        "sha256": "12bab35d551a3e20a027c0a1164acc445f84527e1e857d5d898cfa9e45f3a5b0"
+      },
+      {
+        "path": ".godot/csharp_checks/20261201T230819151/01_terrain-rendered-motion.engine.log",
+        "bytes": 30241,
+        "sha256": "106dda8ac018efe9489f7bfb229a3b6dd589c1b2cfe14afc51596f7e9b6e6eca"
+      },
+      {
+        "path": ".godot/csharp_checks/20261201T230819151/01_terrain-rendered-motion.guard.json",
+        "bytes": 443,
+        "sha256": "71a9049f692a93c08af625aabb2cf27a43d2182e827678297f81eaad1dbc89e3"
+      },
+      {
+        "path": ".godot/csharp_checks/20261201T230819151/01_terrain-rendered-motion.collector-runtime.json",
+        "bytes": 1965,
+        "sha256": "7dd03c878b9121b312bb0d903dee57be47c77cb14b0dd0445cac249c1f8850dd"
+      },
+      {
+        "path": ".godot/csharp_checks/20261201T230819151/receipt.json",
+        "bytes": 28766,
+        "sha256": "c55205cbf47580d6eeba3a5cb2269dcc31e466994eee52263010d80276e61981"
+      },
+      {
+        "path": "/home/runner/work/_temp/terrain-rendered-motion/apt-sources.sources",
+        "bytes": 385,
+        "sha256": "27bde4e4b23d08d898b86644ca69fb61e83561cbff202a295d20dc3223a201e9"
+      },
+      {
+        "path": "/home/runner/work/_temp/terrain-rendered-motion/apt-options.txt",
+        "bytes": 480,
+        "sha256": "0040b1a898a17d5fa1f5c1a0ed09660d78e0f1d12a16da3d4da4f450e913afb4"
+      },
+      {
+        "path": "/home/runner/work/_temp/terrain-rendered-motion/apt-inputs.sha256",
+        "bytes": 238,
+        "sha256": "9e9121a6a11ddca3cbf71de9e96ae49e88f7337bc12f86b75cda936176f8f291"
+      },
+      {
+        "path": "/home/runner/work/_temp/terrain-rendered-motion/apt-tools.txt",
+        "bytes": 156,
+        "sha256": "1804f43aaa817a69dc6cec6cfde1364ecf0e4060111e115eebd3b40dc27612f9"
+      },
+      {
+        "path": "/home/runner/work/_temp/terrain-rendered-motion/apt-package-policy.txt",
+        "bytes": 1599,
+        "sha256": "61545c710a2030f82eaffd19eeaa275155ab3d296fe37a2c4cd5da57f8fc96ca"
+      },
+      {
+        "path": "/home/runner/work/_temp/terrain-rendered-motion/display-packages.txt",
+        "bytes": 125,
+        "sha256": "f22f08c3d08a7efcabb1f619ddf1dcbb2c366ac534e2db582b72cc0d568aa87f"
+      },
+      {
+        "path": "/home/runner/work/_temp/terrain-rendered-motion/apt-update.log",
+        "bytes": 4683,
+        "sha256": "ee55607e4a61804ade1b67e33717eb377800f8d5633bbfa351c96000cdfd45d5"
+      },
+      {
+        "path": "/home/runner/work/_temp/terrain-rendered-motion/apt-install.log",
+        "bytes": 519,
+        "sha256": "0bb8e236906fd6d13ef5bde2f7f5bc107c8baf8139743dfb6613e6a9a142693e"
+      }
+    ],
+    "issues": [
+      {
+        "path": ".godot/csharp_checks/20261201T230819151/01_terrain-rendered-motion.semantic.json",
+        "reason": "missing"
+      }
+    ],
+    "observer_lines": 6,
+    "selected_console_bytes": 74121,
+    "console_limit": 2097152
+  },
+  "scope": "Nine small original payload bytes and the separately preserved original receipt are hash verified. Observer event JSON is a selected/parsed relay, not claimed to reproduce whole stdout/engine/guard/collector file bytes."
+}

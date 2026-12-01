@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "title": "Rendered ownership/cliff candidate remains rejected at strict private-memory bound",
+  "accepted": false,
+  "classification": "actual_native137_after_sampled_private_memory_bound",
+  "controller": {
+    "branch": "dev/terrain-rendered-motion-diagnostics",
+    "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+    "tree": "a826f6dcfce63325fa0f297bca68c0cea30d6b0a",
+    "parent": "f36a2892118fc04d720a5944017c28aa4019c7a6",
+    "workflow_blob": "f08d441c709417d4c7e31af1ad1777867ad109cc",
+    "source_manifest_blob": "e5b452f5da1e2b588d90fa6f0e4e7d3cfe2c0c98"
+  },
+  "workflow": {
+    "run_id": 46766179696,
+    "job_id": 143067366128,
+    "conclusion": "failure",
+    "failed_step": "Observe the original rendered straight route once",
+    "step_exit_code": 1,
+    "url": "https://github.com/Hi62384/predator-isle/actions/runs/46766179696",
+    "artifact": {
+      "id": 15549078097,
+      "size_in_bytes": 4529574,
+      "github_reported_zip_sha256": "022b3102b5936fa3257504324aedd9a63eace1b94e8bea4f9679f503a7b3fbb8",
+      "archive_downloaded_and_rehashed_by_root": false
+    }
+  },
+  "native": {
+    "pid": 3204,
+    "actual_exit": 137,
+    "passed": false,
+    "deadline_seconds": 300,
+    "memory_limit_mib": 2048,
+    "sample_period_ms": 500,
+    "started_utc": "2026-12-01T23:08:19.4153259Z",
+    "native_completed_utc": "2026-12-01T23:08:34.0152354Z",
+    "runner_completed_utc": "2026-12-01T23:08:34.2366359Z",
+    "original_failure": "Owned check exceeded its 300-second/2048MiB bound. Godot exit code 137.",
+    "guarded_files_before": 1365,
+    "guarded_files_after": 1365,
+    "inputs_unchanged": true,
+    "native_joined": true,
+    "pipes_drained": true,
+    "preflight_passed": true,
+    "after_guard_after_exit_and_drain": true,
+    "runtime_error_lines": 0,
+    "game_assembly_sha256": "83805ab53e55ccea12a346b3cbfa12e17067fe1d3bb058863c328eb19315f51e",
+    "final_semantic_present": false,
+    "loaded_game_mvid_observation_present": false
+  },
+  "memory": {
+    "authoritative_metric": "Original Process.PrivateMemorySize64; unchanged comparison",
+    "sampled_peak_private_bytes": 2191323136,
+    "retained_samples": 29,
+    "bound_breaching_sample": {
+      "sample": 29,
+      "elapsed_ms": 14530.9973,
+      "private_bytes": 2191323136,
+      "exceeds_memory_limit": true,
+      "linux_status": {
+        "valid": true,
+        "availability": "valid",
+        "issue": null,
+        "bytes_read": 1526,
+        "started_utc": "2026-12-01T23:08:33.9463279+00:00",
+        "capture_ms": 0.0636,
+        "fields_bytes": {
+          "VmData": 2191183872,
+          "VmRSS": 1664819200,
+          "VmSize": 283038416896,
+          "RssAnon": 1437872128,
+          "RssFile": 197120000,
+          "RssShmem": 29827072
+        }
+      }
+    },
+    "linux_status_summary": {
+      "valid_samples": 29,
+      "unavailable_samples": 0,
+      "invalid_samples": 0,
+      "all_observed_samples_valid": true,
+      "total_status_capture_ms": 3.3563999999999994,
+      "maximum_status_read_bytes": 65536,
+      "selected_fields": [
+        "VmData",
+        "VmRSS",
+        "VmSize",
+        "RssAnon",
+        "RssFile",
+        "RssShmem"
+      ],
+      "scope": "One bounded procfs status read after each original memory sample, only for this mode; no smaps, ptrace, new timer or resource walk. Fields are converted from exact kB units to bytes. Missing, duplicate, malformed, overflowed, capped or unavailable reads never yield partial valid fields. capture_ms includes the status read, parsing and owned-process exit checks, but excludes record serialization and receipt flushing. Total overhead is for all samples, including any retired from the640-record FIFO. Status and original memory reads are sequential, not atomic. Neither VmData minus VmRSS nor process bytes minus renderer/CLR counters is treated as a memory-domain decomposition."
+    },
+    "collector_identity": {
+      "schema": 1,
+      "captured_utc": "2026-12-01T23:08:19.4054692+00:00",
+      "collector_pid": 3196,
+      "environment_version": "8.0.34",
+      "framework_description": ".NET 8.0.34",
+      "process_architecture": "X64",
+      "os_description": "Ubuntu 24.04.5 LTS",
+      "corelib": {
+        "name": "System.Private.CoreLib",
+        "version": "8.0.0.0",
+        "informational_version": "8.0.34+b455eab3a099cbec2bbd8e5b1b4703177c325284",
+        "loaded_mvid": "b6887050-424e-49d6-93ea-315d650e204d",
+        "path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Private.CoreLib.dll",
+        "disk_mvid": "b6887050-424e-49d6-93ea-315d650e204d",
+        "sha256": "b1d9ee654f162d62eb445e8d94584cef4e8c7c276d08f0c44b2fe26f5461598c",
+        "file_bytes": 12775936,
+        "matched_disk_image": true,
+        "issue": null
+      },
+      "system_diagnostics_process": {
+        "name": "System.Diagnostics.Process",
+        "version": "8.0.0.0",
+        "informational_version": "8.0.34+b455eab3a099cbec2bbd8e5b1b4703177c325284",
+        "loaded_mvid": "37fc637b-171d-45c8-a19e-e1c47c5fa3eb",
+        "path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Diagnostics.Process.dll",
+        "disk_mvid": "37fc637b-171d-45c8-a19e-e1c47c5fa3eb",
+        "sha256": "b0d8e4141b30a566fd44cd36fef0f09979a8634e203c3690606c4798424b73c5",
+        "file_bytes": 262656,
+        "matched_disk_image": true,
+        "issue": null
+      },
+      "implementation_identity_complete": true,
+      "scope": "These are the standalone collector's loaded managed runtime/Process assembly identities, observed once before the owned game launch. Disk hashes identify the MVID-matched PE at capture time. They do not establish Godot's loaded CoreCLR, GC configuration or effective runtime implementation. The reviewed .NET8 Linux parser obtains Process.PrivateMemorySize64 from VmData plus VmStk before byte conversion. This six-field status observation records VmData but not VmStk; the sequential reads do not reconstruct the original value atomically."
+    },
+    "attribution": "No allocation owner or physical OS out-of-memory cause is established. The reviewed collector maps private memory to VmData+VmStk; auxiliary status reads do not include VmStk and are sequential, not an atomic reconstruction. RSS and renderer/managed counters have different scopes and must not be subtracted to infer ownership."
+  },
+  "observed_route": {
+    "resolution": "640x360",
+    "renderer": "gl_compatibility",
+    "fps_cap": null,
+    "arguments": [
+      "frame-pacing",
+      "frame-pacing-fixture",
+      "warm",
+      "audit-ground"
+    ],
+    "native_invocations": 1,
+    "native_retries": 0,
+    "extra_warmups": 0,
+    "observer_event_count": 6,
+    "complete_selected_snapshot_count": 1,
+    "capped_draw_marker_count": 4,
+    "captured_draw_phase": "startup",
+    "final_route_report_produced": false,
+    "scope": "Only the recorded startup contexts are asserted. Silence after capped draw markers does not locate every subsequent frame or prove an exact stall interval."
+  },
+  "component_proof_preserved": {
+    "commit": "0829957df1d4e1040d8f5449e118c1decbac13bc",
+    "blob": "10f651a81aaaf1576a6eb8fdc5c75cce5ec931ac",
+    "functional_prerequisite_passed": true,
+    "limit": "Earlier finite component passes do not override this actual full-route failure."
+  },
+  "retained_evidence": {
+    "raw_job_log": {
+      "blob": "c8b80df6dca3b8611a7059ee0fef173adc04f16d",
+      "sha256": "5f86eb05acaa2ce5589fb7de5e8f92242e5447fdcaf499a743a06e34f2bb938f",
+      "bytes": 523617
+    },
+    "original_receipt": {
+      "blob": "c4bd2b5c1f007a18b6164d8fa9c8999f1c0759a0",
+      "sha256": "c55205cbf47580d6eeba3a5cb2269dcc31e466994eee52263010d80276e61981",
+      "bytes": 28766
+    },
+    "selected_events_and_original_small_files": {
+      "blob": "ef565d644fe5bafcbb8396a13b10a98c84b60311",
+      "sha256": "30c5ab1a16d60cd6bb77d7a901fa10482a6437c0bf9116a333317546afb265ec",
+      "bytes": 104843
+    },
+    "verified_original_small_file_count": 9,
+    "scope": "Original28,766-byte strict receipt and nine small native/provisioning files are independently byte/hash verified. Parsed observer/guard/collector event JSON is derivative selected evidence. Complete stdout/engine/source/compiled artifacts remain identified by original relay/ZIP metadata and are not represented as independently recovered in full."
+  },
+  "root_administrative_consistency": {
+    "passed": true,
+    "check_count": 15,
+    "checks": [
+      "Original single-mode native137 failure retained",
+      "Original300s/2GiB/500ms bounds unchanged",
+      "Original lifecycle and1365-input guards recorded successful",
+      "Original runtime error/leak scan recorded zero",
+      "Original sampled peak equals maximum retained sample",
+      "Complete29-sample original process series retained",
+      "Original final sample breaches memory ceiling without earlier reported breach",
+      "All29 bounded auxiliary Linux status reads recorded valid",
+      "Bound breach occurs before300-second timeout",
+      "Relay contains start/one snapshot/four capped draw observations and no final",
+      "All four captured draw contexts report startup",
+      "Original relay explicitly records missing final semantic report",
+      "Original relay fit its unchanged2MiB bound without dropped native events",
+      "Final source/compiled guards and restoration report success",
+      "Original91 strict-native controls passed"
+    ]
+  },
+  "source_review": {
+    "root_review_complete": true,
+    "independent_scheduler_review_complete": true,
+    "source_only_review_did_not_predict_native_success": true
+  },
+  "remaining": [
+    "Full-world rendered memory gate remains failed; do not rerun unchanged or increase the allowance.",
+    "No full movement correctness, comparative frame rate or generation throughput acceptance is established.",
+    "Original native134/139, prior ObjectDB cohort rejection, actual stitched seam rendering, separate steep-LOD residual and Windows embeddedF5 remain open as applicable."
+  ],
+  "preservation": "Prior original failures and component success remain unmodified. No physical memory attribution or performance improvement is inferred from this single bounded observation."
+}
