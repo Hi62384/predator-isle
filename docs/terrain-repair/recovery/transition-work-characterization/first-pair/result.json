@@ -1,0 +1,1155 @@
+{
+  "schema_version": 1,
+  "status": "complete fixed-pair diagnostic; no performance acceptance",
+  "repository": "Hi62384/predator-isle",
+  "source_commit": "26ae4d87fe9bba95c419a7d676793f660a478b8b",
+  "run_id": 46720144337,
+  "job_id": 142903012951,
+  "workflow_conclusion": "success",
+  "controls": {
+    "new_binding": 61,
+    "new_scalar_measurement": 42,
+    "unchanged_capture": 74,
+    "unchanged_cohort": 93,
+    "unchanged_binding": 28,
+    "clean_builds": 5
+  },
+  "sequence": "baseline then candidate, exactly once each; no retries",
+  "limits": {
+    "native_seconds": 180,
+    "native_sampled_private_bytes": 2147483648,
+    "native_memory_sampling_ms": 500
+  },
+  "performance_allowances_evaluated": false,
+  "prior_six_run_startup_failure_unchanged": true,
+  "samples": [
+    {
+      "role": "baseline",
+      "original_revision": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+      "instrumented_assembly_sha256": "82fc0f0103b633d79714407e6dfde47316ddd26cce30668f6117a603bf403170",
+      "native_receipt": {
+        "schema_version": 1,
+        "label": "baseline-characterization-1",
+        "project": "/home/runner/work/predator-isle/predator-isle/baseline",
+        "prefix": "/home/runner/work/_temp/terrain-work-characterization/captures/baseline-characterization-1",
+        "started_utc": "2026-12-01T19:02:05.7202799Z",
+        "completed_utc": "2026-12-01T19:02:31.9230845Z",
+        "native_started_utc": "2026-12-01T19:02:06.07804Z",
+        "native_completed_utc": "2026-12-01T19:02:31.6281765Z",
+        "passed": true,
+        "native_pid": 4121,
+        "native_exit_code": 0,
+        "native_elapsed_ms": 25550.17,
+        "deadline_seconds": 180,
+        "memory_limit_bytes": 2147483648,
+        "memory_sample_period_ms": 500,
+        "sampled_peak_private_bytes": 1336954880,
+        "kill_requested": false,
+        "native_joined": true,
+        "pipes_drained": true,
+        "test_process": false,
+        "inputs_unchanged": true,
+        "native_arguments": [
+          "--headless",
+          "--path",
+          "/home/runner/work/predator-isle/predator-isle/baseline",
+          "--audio-driver",
+          "Dummy",
+          "--max-fps",
+          "60",
+          "res://tools/csharp/terrain_throughput_check.tscn",
+          "--",
+          "benchmark-label=baseline-characterization-1"
+        ],
+        "attempted_executable": "/home/runner/work/_temp/characterization-godot/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64",
+        "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+        "assembly_sha256": "82fc0f0103b633d79714407e6dfde47316ddd26cce30668f6117a603bf403170",
+        "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+        "controller_sha256": "65aafb4ec5d1ec53f97b38bda7e2adec493093586c607508777493a17ab496ea",
+        "guarded_file_count": 1364,
+        "result_line_count": 1,
+        "runtime_error_line_count": 0,
+        "runtime_error_examples": [],
+        "failures": [],
+        "artifact_sha256": {
+          "baseline-characterization-1.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "baseline-characterization-1.identity.json": "1ff74ab4dce0e6ceddb298feaef90c691fc14566bf5a8ee2d8c28402b2867bf5",
+          "baseline-characterization-1.inputs-after.json": "25dae7f3c23d439f0a76ec08a0a3df1e8a1625369cfa488f6c6808e9b687024c",
+          "baseline-characterization-1.inputs-before.json": "133d78652a9e59dfa1de35a105c4d98dbab509585c8d957dd49ce7ddd07d1618",
+          "baseline-characterization-1.json": "a41b0aab85869612f49e481f0270a94885a46caef3bfc84dfde04678e5ff7f15",
+          "baseline-characterization-1.log": "268507f5bdf614d9cdbdfb869a6ea1b07625888975634cf13cc6c41644486375",
+          "baseline-characterization-1.out.log": "268507f5bdf614d9cdbdfb869a6ea1b07625888975634cf13cc6c41644486375",
+          "baseline-characterization-1.raw-result.json": "da4a306342eac21c99bee7bd7ca4a2618f5762fe05eb9fe1ec87228e3691c7ba"
+        },
+        "scope": "Actual owned native process exit, fresh captured stdout, and before/after on-disk input identity. No loaded-module identifier is emitted by the unchanged fixture. Guarded inputs include the explicit C# compile globs, runtime scripts, configuration, scenes, shaders, saved cave resources, root build configuration and the Debug output directory. This is not an inventory of every art asset or imported cache. Endpoint guards do not prove absence of transient changes. Private memory is sampled, not an absolute peak; logs preserve arrival order between streams."
+      },
+      "validation_summary": {
+        "progress_rows": 49,
+        "auxiliary_unqueried_streams": 0,
+        "stream_id": 1,
+        "last_in_workload": {
+          "schema_version": 1,
+          "diagnostic": "transition-work-v1",
+          "pid": 4121,
+          "stream_id": 1,
+          "sequence": 49,
+          "phase": "progress_query",
+          "engine_microseconds": 25282977,
+          "elapsed_ms": 24594.495645,
+          "generation": 9,
+          "source_revision": 1,
+          "requested": 299,
+          "ready": 299,
+          "published": 299,
+          "terrain_jobs": 0,
+          "publication_job": false,
+          "completed_terrain_observations": 441,
+          "completed_publication_observations": 148,
+          "endpoint_availability": {
+            "terrain_without_native_phase": 254,
+            "terrain_without_task_entry": 0,
+            "publication_without_task_entry": 0,
+            "terrain_without_ready_admission": 38
+          },
+          "thread_cpu_clock": "clock_gettime(CLOCK_THREAD_CPUTIME_ID)",
+          "process_cpu_ms": 59180,
+          "process_cpu_issue": null,
+          "process_allocated_bytes_since_stream_start": 1743710464,
+          "global_gc_pause_ms_since_stream_start": 1405.277,
+          "global_gc_counts_since_stream_start": [
+            89,
+            74,
+            16
+          ],
+          "phases": {
+            "numerical_synchronous": {
+              "calls": 441,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 31425.317825,
+              "maximum_wall_ms": 553.09448,
+              "thread_cpu_ms": 24620.4387,
+              "maximum_thread_cpu_ms": 478.0815,
+              "cpu_samples": 441,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 870332616,
+              "allocation_samples": 441,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 2809.386,
+              "overlapping_global_gc_counts": [
+                159,
+                147,
+                21
+              ],
+              "counter_endpoint_samples": 882,
+              "counter_endpoint_read_wall_ms": 3.166283
+            },
+            "surface_samples": {
+              "calls": 387,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 27448.481101,
+              "maximum_wall_ms": 549.592613,
+              "thread_cpu_ms": 21228.3219,
+              "maximum_thread_cpu_ms": 476.235,
+              "cpu_samples": 387,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 714697944,
+              "allocation_samples": 387,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 2585.467,
+              "overlapping_global_gc_counts": [
+                139,
+                131,
+                18
+              ],
+              "counter_endpoint_samples": 774,
+              "counter_endpoint_read_wall_ms": 48.278278
+            },
+            "filtered_normals": {
+              "calls": 387,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 1430.176956,
+              "maximum_wall_ms": 67.428583,
+              "thread_cpu_ms": 1187.2359,
+              "maximum_thread_cpu_ms": 58.5062,
+              "cpu_samples": 387,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 30822784,
+              "allocation_samples": 387,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 119.204,
+              "overlapping_global_gc_counts": [
+                9,
+                8,
+                1
+              ],
+              "counter_endpoint_samples": 774,
+              "counter_endpoint_read_wall_ms": 59.923585
+            },
+            "collision": {
+              "calls": 387,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 1748.625572,
+              "maximum_wall_ms": 131.794454,
+              "thread_cpu_ms": 1512.7816,
+              "maximum_thread_cpu_ms": 116.668,
+              "cpu_samples": 387,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 47788200,
+              "allocation_samples": 387,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 74.131,
+              "overlapping_global_gc_counts": [
+                9,
+                6,
+                2
+              ],
+              "counter_endpoint_samples": 774,
+              "counter_endpoint_read_wall_ms": 14.410927
+            },
+            "feature_geometry": {
+              "calls": 387,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 65.828149,
+              "maximum_wall_ms": 13.312156,
+              "thread_cpu_ms": 52.7648,
+              "maximum_thread_cpu_ms": 13.2589,
+              "cpu_samples": 387,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 1710320,
+              "allocation_samples": 387,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 0,
+              "overlapping_global_gc_counts": [
+                0,
+                0,
+                0
+              ],
+              "counter_endpoint_samples": 774,
+              "counter_endpoint_read_wall_ms": 21.045227
+            },
+            "feature_ownership": {
+              "calls": 387,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 13.211515,
+              "maximum_wall_ms": 3.683196,
+              "thread_cpu_ms": 10.2521,
+              "maximum_thread_cpu_ms": 3.6658,
+              "cpu_samples": 387,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 378520,
+              "allocation_samples": 387,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 0,
+              "overlapping_global_gc_counts": [
+                0,
+                0,
+                0
+              ],
+              "counter_endpoint_samples": 774,
+              "counter_endpoint_read_wall_ms": 4.195033
+            },
+            "structure_geometry": {
+              "calls": 387,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 21.850527,
+              "maximum_wall_ms": 3.048137,
+              "thread_cpu_ms": 17.2135,
+              "maximum_thread_cpu_ms": 3.0422,
+              "cpu_samples": 387,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 591336,
+              "allocation_samples": 387,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 0,
+              "overlapping_global_gc_counts": [
+                0,
+                0,
+                0
+              ],
+              "counter_endpoint_samples": 774,
+              "counter_endpoint_read_wall_ms": 12.524794
+            },
+            "coverage_remask": {
+              "calls": 54,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 656.190429,
+              "maximum_wall_ms": 63.358548,
+              "thread_cpu_ms": 577.5489,
+              "maximum_thread_cpu_ms": 39.3528,
+              "cpu_samples": 54,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 71770216,
+              "allocation_samples": 54,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 16.181,
+              "overlapping_global_gc_counts": [
+                1,
+                1,
+                0
+              ],
+              "counter_endpoint_samples": 108,
+              "counter_endpoint_read_wall_ms": 4.219863
+            },
+            "physics_faces": {
+              "calls": 187,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 32.69173,
+              "maximum_wall_ms": 17.218451,
+              "thread_cpu_ms": 27.0806,
+              "maximum_thread_cpu_ms": 14.571,
+              "cpu_samples": 187,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 2424856,
+              "allocation_samples": 187,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 14.403,
+              "overlapping_global_gc_counts": [
+                1,
+                1,
+                0
+              ],
+              "counter_endpoint_samples": 374,
+              "counter_endpoint_read_wall_ms": 10.05633
+            },
+            "native_preparation": {
+              "calls": 187,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 1825.405443,
+              "maximum_wall_ms": 48.414497,
+              "thread_cpu_ms": 1652.55,
+              "maximum_thread_cpu_ms": 41.2335,
+              "cpu_samples": 187,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 250416,
+              "allocation_samples": 187,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 38.202,
+              "overlapping_global_gc_counts": [
+                5,
+                4,
+                2
+              ],
+              "counter_endpoint_samples": 374,
+              "counter_endpoint_read_wall_ms": 26.608962
+            },
+            "publication_task": {
+              "calls": 148,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 3629.065946,
+              "maximum_wall_ms": 90.756281,
+              "thread_cpu_ms": 2644.7651,
+              "maximum_thread_cpu_ms": 42.3121,
+              "cpu_samples": 148,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 169878352,
+              "allocation_samples": 148,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 227.168,
+              "overlapping_global_gc_counts": [
+                17,
+                15,
+                4
+              ],
+              "counter_endpoint_samples": 296,
+              "counter_endpoint_read_wall_ms": 1.610979
+            },
+            "stitch": {
+              "calls": 138,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 3438.096704,
+              "maximum_wall_ms": 90.749328,
+              "thread_cpu_ms": 2481.0836,
+              "maximum_thread_cpu_ms": 39.0368,
+              "cpu_samples": 138,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 114892912,
+              "allocation_samples": 138,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 205.7,
+              "overlapping_global_gc_counts": [
+                15,
+                14,
+                4
+              ],
+              "counter_endpoint_samples": 276,
+              "counter_endpoint_read_wall_ms": 38.908938
+            },
+            "normalize_boundaries": {
+              "calls": 138,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 1302.273643,
+              "maximum_wall_ms": 68.896504,
+              "thread_cpu_ms": 821.4332,
+              "maximum_thread_cpu_ms": 17.7089,
+              "cpu_samples": 138,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 36489984,
+              "allocation_samples": 138,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 129.135,
+              "overlapping_global_gc_counts": [
+                6,
+                6,
+                1
+              ],
+              "counter_endpoint_samples": 276,
+              "counter_endpoint_read_wall_ms": 22.68862
+            }
+          },
+          "timings": {
+            "terrain_queue_to_entry": {
+              "count": 441,
+              "missing_endpoint_count": 0,
+              "reversed_endpoint_count": 0,
+              "total_ms": 645.406934,
+              "minimum_ms": 0.011018,
+              "maximum_ms": 35.037607
+            },
+            "terrain_entry_to_synchronous_start": {
+              "count": 441,
+              "missing_endpoint_count": 0,
+              "reversed_endpoint_count": 0,
+              "total_ms": 0.382978,
+              "minimum_ms": 0.000141,
+              "maximum_ms": 0.083306
+            },
+            "terrain_task_end_to_first_collection": {
+              "count": 441,
+              "missing_endpoint_count": 0,
+              "reversed_endpoint_count": 0,
+              "total_ms": 4677.228959,
+              "minimum_ms": 0.065397,
+              "maximum_ms": 185.257571
+            },
+            "native_queue_to_entry": {
+              "count": 187,
+              "missing_endpoint_count": 0,
+              "reversed_endpoint_count": 0,
+              "total_ms": 141.500158,
+              "minimum_ms": 0.010007,
+              "maximum_ms": 15.436666
+            },
+            "native_end_to_final_collection": {
+              "count": 187,
+              "missing_endpoint_count": 0,
+              "reversed_endpoint_count": 0,
+              "total_ms": 2046.25219,
+              "minimum_ms": 0.27861,
+              "maximum_ms": 33.811112
+            },
+            "terrain_queued_to_ready_admission": {
+              "count": 403,
+              "missing_endpoint_count": 38,
+              "reversed_endpoint_count": 0,
+              "total_ms": 39571.004976,
+              "minimum_ms": 4.879856,
+              "maximum_ms": 556.986016
+            },
+            "terrain_first_collection_to_native_queue": {
+              "count": 187,
+              "missing_endpoint_count": 254,
+              "reversed_endpoint_count": 0,
+              "total_ms": 89.416126,
+              "minimum_ms": 0.077875,
+              "maximum_ms": 14.078692
+            },
+            "publication_queue_to_entry": {
+              "count": 148,
+              "missing_endpoint_count": 0,
+              "reversed_endpoint_count": 0,
+              "total_ms": 423.065692,
+              "minimum_ms": 0.020032,
+              "maximum_ms": 192.706426
+            },
+            "publication_end_to_collection": {
+              "count": 148,
+              "missing_endpoint_count": 0,
+              "reversed_endpoint_count": 0,
+              "total_ms": 1521.796586,
+              "minimum_ms": 0.309854,
+              "maximum_ms": 66.785728
+            }
+          },
+          "outcomes": {
+            "terrain:completed": 441,
+            "publication:completed": 148
+          },
+          "cache_cumulative": {
+            "exact_cache_counters_available": false,
+            "primary_hits": 25439,
+            "primary_misses": 1074,
+            "boundary_hits": 18681,
+            "exact_edge_hits": -1,
+            "exact_boundary_hits": -1,
+            "witness_payload_bytes": -1
+          },
+          "witness_copies": {
+            "edge_count": 0,
+            "edge_samples": 0,
+            "edge_bytes": 0,
+            "boundary_count": 0,
+            "boundary_samples": 0,
+            "boundary_bytes": 0
+          },
+          "overhead": {
+            "actual_worker_counter_reads": 5108,
+            "actual_worker_counter_read_wall_ms": 187.485127,
+            "main_bookkeeping_wall_ms": 9.276503,
+            "main_bookkeeping_allocated_bytes": 2076736,
+            "prior_snapshot_wall_ms": 67.022325,
+            "prior_snapshot_allocated_bytes": 2702456,
+            "current_snapshot_not_yet_measured": true
+          },
+          "bounds": {
+            "maximum_snapshots": 128,
+            "snapshot_omissions": 0,
+            "maximum_publications": 256,
+            "publication_omissions": 0,
+            "maximum_worst_terrain": 32,
+            "terrain_rows_omitted_from_worst_set": 409
+          },
+          "publication_rows": [],
+          "worst_terrain_rows": [],
+          "scope": "Diagnostic only; unchanged 420 m fixture/strict native limits. Ready admission follows any required native collision work and main-thread collection. Queue/start/end timestamps are wall time. CPU and allocation require the same synchronous thread. Publication_task includes Stitch; Stitch includes normalization and witness scopes; do not add inclusive scopes. Global GC deltas overlap threads/scopes and are not attributed GC CPU. Process CPU includes cave/native/JIT/GC and other work outside these terrain scopes. Measurements include counter/scope bookkeeping and existing terrain-thread-cpu diagnostics; reported counter-read/main/snapshot overhead is partial and must not be subtracted to manufacture an uninstrumented result. Shutdown records occur after joins and are outside the workload interval."
+        },
+        "terminal_phase": "shutdown_after_joins",
+        "terminal_publication_rows": 148,
+        "terminal_worst_terrain_rows": 32,
+        "scope": "last_in_workload precedes the unchanged fixture result; terminal after-join records are preserved separately. Unsupported CPU/allocation remain explicit, not invented zeros. No elapsed interval is CPU."
+      },
+      "raw_metrics": {
+        "terrain_complete_ms": 12990,
+        "initial_complete_ms": 12990,
+        "process_cpu_ms": 58900,
+        "managed_process_allocated_bytes": 1754163912,
+        "initial_requested_tiles": 312,
+        "initial_active_tiles": 312,
+        "requested_tiles": 299
+      }
+    },
+    {
+      "role": "candidate",
+      "original_revision": "af0afb981fc2652bcc3914bdfe13890a8fda025d",
+      "instrumented_assembly_sha256": "a23f4d70f8a7327ce606cb3e8414bfe2f9f38c1fc05d83198306f048121f11f2",
+      "native_receipt": {
+        "schema_version": 1,
+        "label": "candidate-characterization-1",
+        "project": "/home/runner/work/predator-isle/predator-isle/candidate",
+        "prefix": "/home/runner/work/_temp/terrain-work-characterization/captures/candidate-characterization-1",
+        "started_utc": "2026-12-01T19:02:34.4776908Z",
+        "completed_utc": "2026-12-01T19:03:01.880777Z",
+        "native_started_utc": "2026-12-01T19:02:34.8305717Z",
+        "native_completed_utc": "2026-12-01T19:03:01.5950722Z",
+        "passed": true,
+        "native_pid": 4267,
+        "native_exit_code": 0,
+        "native_elapsed_ms": 26764.5306,
+        "deadline_seconds": 180,
+        "memory_limit_bytes": 2147483648,
+        "memory_sample_period_ms": 500,
+        "sampled_peak_private_bytes": 1289629696,
+        "kill_requested": false,
+        "native_joined": true,
+        "pipes_drained": true,
+        "test_process": false,
+        "inputs_unchanged": true,
+        "native_arguments": [
+          "--headless",
+          "--path",
+          "/home/runner/work/predator-isle/predator-isle/candidate",
+          "--audio-driver",
+          "Dummy",
+          "--max-fps",
+          "60",
+          "res://tools/csharp/terrain_throughput_check.tscn",
+          "--",
+          "benchmark-label=candidate-characterization-1"
+        ],
+        "attempted_executable": "/home/runner/work/_temp/characterization-godot/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64",
+        "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+        "assembly_sha256": "a23f4d70f8a7327ce606cb3e8414bfe2f9f38c1fc05d83198306f048121f11f2",
+        "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+        "controller_sha256": "65aafb4ec5d1ec53f97b38bda7e2adec493093586c607508777493a17ab496ea",
+        "guarded_file_count": 1366,
+        "result_line_count": 1,
+        "runtime_error_line_count": 0,
+        "runtime_error_examples": [],
+        "failures": [],
+        "artifact_sha256": {
+          "candidate-characterization-1.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "candidate-characterization-1.identity.json": "d489dc0541ab51b0e2b305e5afa9c8d38237eec96d540a702f673f07e9dc3222",
+          "candidate-characterization-1.inputs-after.json": "7177074d61ee4d846eee62784f74cc469a44029c2990a27f4bdc60a52ab706d5",
+          "candidate-characterization-1.inputs-before.json": "fffdc9e8393b353234295505cb08fd89d48adbbbdff55a333bab9e79840e177b",
+          "candidate-characterization-1.json": "451bc8db301eaa44573e4dae2eb0cc910ba484c12a30e2c5d5d9e1ab2857b6a4",
+          "candidate-characterization-1.log": "8df2856f3a5764c9f199beec07e864a255ad79cb8e058b20592a721d057d3082",
+          "candidate-characterization-1.out.log": "8df2856f3a5764c9f199beec07e864a255ad79cb8e058b20592a721d057d3082",
+          "candidate-characterization-1.raw-result.json": "cf7ed340623ad42f681037bbe8e756501a35f351b92b527eaf1079d1cec99bfe"
+        },
+        "scope": "Actual owned native process exit, fresh captured stdout, and before/after on-disk input identity. No loaded-module identifier is emitted by the unchanged fixture. Guarded inputs include the explicit C# compile globs, runtime scripts, configuration, scenes, shaders, saved cave resources, root build configuration and the Debug output directory. This is not an inventory of every art asset or imported cache. Endpoint guards do not prove absence of transient changes. Private memory is sampled, not an absolute peak; logs preserve arrival order between streams."
+      },
+      "validation_summary": {
+        "progress_rows": 52,
+        "auxiliary_unqueried_streams": 0,
+        "stream_id": 1,
+        "last_in_workload": {
+          "schema_version": 1,
+          "diagnostic": "transition-work-v1",
+          "pid": 4267,
+          "stream_id": 1,
+          "sequence": 52,
+          "phase": "progress_query",
+          "engine_microseconds": 26491510,
+          "elapsed_ms": 25806.169836,
+          "generation": 9,
+          "source_revision": 1,
+          "requested": 299,
+          "ready": 299,
+          "published": 299,
+          "terrain_jobs": 0,
+          "publication_job": false,
+          "completed_terrain_observations": 441,
+          "completed_publication_observations": 164,
+          "endpoint_availability": {
+            "terrain_without_native_phase": 254,
+            "terrain_without_task_entry": 0,
+            "publication_without_task_entry": 0,
+            "terrain_without_ready_admission": 38
+          },
+          "thread_cpu_clock": "clock_gettime(CLOCK_THREAD_CPUTIME_ID)",
+          "process_cpu_ms": 64209.9999,
+          "process_cpu_issue": null,
+          "process_allocated_bytes_since_stream_start": 1684516120,
+          "global_gc_pause_ms_since_stream_start": 1305.17,
+          "global_gc_counts_since_stream_start": [
+            88,
+            67,
+            15
+          ],
+          "phases": {
+            "numerical_synchronous": {
+              "calls": 441,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 35204.710985,
+              "maximum_wall_ms": 744.664998,
+              "thread_cpu_ms": 27860.1916,
+              "maximum_thread_cpu_ms": 596.3211,
+              "cpu_samples": 441,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 876269088,
+              "allocation_samples": 441,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 2837.554,
+              "overlapping_global_gc_counts": [
+                180,
+                148,
+                28
+              ],
+              "counter_endpoint_samples": 882,
+              "counter_endpoint_read_wall_ms": 1.498129
+            },
+            "surface_samples": {
+              "calls": 387,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 30927.174926,
+              "maximum_wall_ms": 743.372837,
+              "thread_cpu_ms": 24147.6905,
+              "maximum_thread_cpu_ms": 595.0264,
+              "cpu_samples": 387,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 719760328,
+              "allocation_samples": 387,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 2591.171,
+              "overlapping_global_gc_counts": [
+                156,
+                131,
+                23
+              ],
+              "counter_endpoint_samples": 774,
+              "counter_endpoint_read_wall_ms": 41.091257
+            },
+            "filtered_normals": {
+              "calls": 387,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 1458.607837,
+              "maximum_wall_ms": 66.469096,
+              "thread_cpu_ms": 1244.3368,
+              "maximum_thread_cpu_ms": 52.7251,
+              "cpu_samples": 387,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 31813304,
+              "allocation_samples": 387,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 60.235,
+              "overlapping_global_gc_counts": [
+                6,
+                3,
+                1
+              ],
+              "counter_endpoint_samples": 774,
+              "counter_endpoint_read_wall_ms": 51.590177
+            },
+            "collision": {
+              "calls": 387,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 1933.834887,
+              "maximum_wall_ms": 150.025479,
+              "thread_cpu_ms": 1732.6067,
+              "maximum_thread_cpu_ms": 132.0118,
+              "cpu_samples": 387,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 47615744,
+              "allocation_samples": 387,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 100.956,
+              "overlapping_global_gc_counts": [
+                10,
+                6,
+                2
+              ],
+              "counter_endpoint_samples": 774,
+              "counter_endpoint_read_wall_ms": 5.605753
+            },
+            "feature_geometry": {
+              "calls": 387,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 95.07321,
+              "maximum_wall_ms": 14.673198,
+              "thread_cpu_ms": 53.1425,
+              "maximum_thread_cpu_ms": 13.4814,
+              "cpu_samples": 387,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 1886848,
+              "allocation_samples": 387,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 25.831,
+              "overlapping_global_gc_counts": [
+                2,
+                2,
+                0
+              ],
+              "counter_endpoint_samples": 774,
+              "counter_endpoint_read_wall_ms": 17.092267
+            },
+            "feature_ownership": {
+              "calls": 387,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 12.110488,
+              "maximum_wall_ms": 4.420177,
+              "thread_cpu_ms": 10.2286,
+              "maximum_thread_cpu_ms": 4.3233,
+              "cpu_samples": 387,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 378520,
+              "allocation_samples": 387,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 0,
+              "overlapping_global_gc_counts": [
+                0,
+                0,
+                0
+              ],
+              "counter_endpoint_samples": 774,
+              "counter_endpoint_read_wall_ms": 5.566413
+            },
+            "structure_geometry": {
+              "calls": 387,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 17.381299,
+              "maximum_wall_ms": 2.939094,
+              "thread_cpu_ms": 13.042,
+              "maximum_thread_cpu_ms": 2.1588,
+              "cpu_samples": 387,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 591336,
+              "allocation_samples": 387,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 0,
+              "overlapping_global_gc_counts": [
+                0,
+                0,
+                0
+              ],
+              "counter_endpoint_samples": 774,
+              "counter_endpoint_read_wall_ms": 11.13889
+            },
+            "coverage_remask": {
+              "calls": 54,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 732.29896,
+              "maximum_wall_ms": 78.118026,
+              "thread_cpu_ms": 635.0516,
+              "maximum_thread_cpu_ms": 49.7071,
+              "cpu_samples": 54,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 71649712,
+              "allocation_samples": 54,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 59.361,
+              "overlapping_global_gc_counts": [
+                6,
+                6,
+                2
+              ],
+              "counter_endpoint_samples": 108,
+              "counter_endpoint_read_wall_ms": 3.63949
+            },
+            "physics_faces": {
+              "calls": 187,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 20.375393,
+              "maximum_wall_ms": 7.872301,
+              "thread_cpu_ms": 17.0151,
+              "maximum_thread_cpu_ms": 5.5957,
+              "cpu_samples": 187,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 2424856,
+              "allocation_samples": 187,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 0,
+              "overlapping_global_gc_counts": [
+                0,
+                0,
+                0
+              ],
+              "counter_endpoint_samples": 374,
+              "counter_endpoint_read_wall_ms": 4.185234
+            },
+            "native_preparation": {
+              "calls": 187,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 1884.7858,
+              "maximum_wall_ms": 45.263526,
+              "thread_cpu_ms": 1613.6263,
+              "maximum_thread_cpu_ms": 38.3866,
+              "cpu_samples": 187,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 243744,
+              "allocation_samples": 187,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 131.105,
+              "overlapping_global_gc_counts": [
+                13,
+                10,
+                4
+              ],
+              "counter_endpoint_samples": 374,
+              "counter_endpoint_read_wall_ms": 39.578488
+            },
+            "publication_task": {
+              "calls": 164,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 4159.962792,
+              "maximum_wall_ms": 97.565311,
+              "thread_cpu_ms": 2993.1746,
+              "maximum_thread_cpu_ms": 47.4196,
+              "cpu_samples": 164,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 166787592,
+              "allocation_samples": 164,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 288.997,
+              "overlapping_global_gc_counts": [
+                23,
+                16,
+                3
+              ],
+              "counter_endpoint_samples": 328,
+              "counter_endpoint_read_wall_ms": 0.632651
+            },
+            "stitch": {
+              "calls": 149,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 3944.988717,
+              "maximum_wall_ms": 82.994416,
+              "thread_cpu_ms": 2805.3507,
+              "maximum_thread_cpu_ms": 47.411,
+              "cpu_samples": 149,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 108844360,
+              "allocation_samples": 149,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 259.79,
+              "overlapping_global_gc_counts": [
+                20,
+                14,
+                3
+              ],
+              "counter_endpoint_samples": 298,
+              "counter_endpoint_read_wall_ms": 32.010826
+            },
+            "normalize_boundaries": {
+              "calls": 149,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 1414.787207,
+              "maximum_wall_ms": 38.865831,
+              "thread_cpu_ms": 963.6284,
+              "maximum_thread_cpu_ms": 18.3001,
+              "cpu_samples": 149,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 39265328,
+              "allocation_samples": 149,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 51.379,
+              "overlapping_global_gc_counts": [
+                7,
+                5,
+                3
+              ],
+              "counter_endpoint_samples": 298,
+              "counter_endpoint_read_wall_ms": 7.469244
+            },
+            "witness_edge_copy": {
+              "calls": 257,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 11.63938,
+              "maximum_wall_ms": 9.147119,
+              "thread_cpu_ms": 6.1812,
+              "maximum_thread_cpu_ms": 3.4982,
+              "cpu_samples": 257,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 1228144,
+              "allocation_samples": 257,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 0,
+              "overlapping_global_gc_counts": [
+                0,
+                0,
+                0
+              ],
+              "counter_endpoint_samples": 514,
+              "counter_endpoint_read_wall_ms": 27.696155
+            },
+            "witness_boundary_copy": {
+              "calls": 532,
+              "invalid_wall_intervals": 0,
+              "wall_ms": 1.45831,
+              "maximum_wall_ms": 0.103504,
+              "thread_cpu_ms": 1.7396,
+              "maximum_thread_cpu_ms": 0.1054,
+              "cpu_samples": 532,
+              "cpu_unavailable": 0,
+              "thread_changes": 0,
+              "allocated_bytes": 597336,
+              "allocation_samples": 532,
+              "allocation_unavailable": 0,
+              "overlapping_global_gc_pause_ms": 0,
+              "overlapping_global_gc_counts": [
+                0,
+                0,
+                0
+              ],
+              "counter_endpoint_samples": 1064,
+              "counter_endpoint_read_wall_ms": 21.529541
+            }
+          },
+          "timings": {
+            "terrain_queue_to_entry": {
+              "count": 441,
+              "missing_endpoint_count": 0,
+              "reversed_endpoint_count": 0,
+              "total_ms": 654.365973,
+              "minimum_ms": 0.010182,
+              "maximum_ms": 29.527989
+            },
+            "terrain_entry_to_synchronous_start": {
+              "count": 441,
+              "missing_endpoint_count": 0,
+              "reversed_endpoint_count": 0,
+              "total_ms": 0.380104,
+              "minimum_ms": 0.00008,
+              "maximum_ms": 0.111088
+            },
+            "terrain_task_end_to_first_collection": {
+              "count": 441,
+              "missing_endpoint_count": 0,
+              "reversed_endpoint_count": 0,
+              "total_ms": 4698.529254,
+              "minimum_ms": 0.055832,
+              "maximum_ms": 185.685648
+            },
+            "native_queue_to_entry": {
+              "count": 187,
+              "missing_endpoint_count": 0,
+              "reversed_endpoint_count": 0,
+              "total_ms": 119.550487,
+              "minimum_ms": 0.009656,
+              "maximum_ms": 10.172186
+            },
+            "native_end_to_final_collection": {
+              "count": 187,
+              "missing_endpoint_count": 0,
+              "reversed_endpoint_count": 0,
+              "total_ms": 1986.251521,
+              "minimum_ms": 0.008342,
+              "maximum_ms": 29.042723
+            },
+            "terrain_queued_to_ready_admission": {
+              "count": 403,
+              "missing_endpoint_count": 38,
+              "reversed_endpoint_count": 0,
+              "total_ms": 43238.001847,
+              "minimum_ms": 8.259908,
+              "maximum_ms": 759.176807
+            },
+            "terrain_first_collection_to_native_queue": {
+              "count": 187,
+              "missing_endpoint_count": 254,
+              "reversed_endpoint_count": 0,
+              "total_ms": 89.25042,
+              "minimum_ms": 0.086682,
+              "maximum_ms": 12.388509
+            },
+            "publication_queue_to_entry": {
+              "count": 164,
+              "missing_endpoint_count": 0,
+              "reversed_endpoint_count": 0,
+              "total_ms": 315.804749,
+              "minimum_ms": 0.005758,
+              "maximum_ms": 106.202662
+            },
+            "publication_end_to_collection": {
+              "count": 164,
+              "missing_endpoint_count": 0,
+              "reversed_endpoint_count": 0,
+              "total_ms": 1400.838612,
+              "minimum_ms": 0.013271,
+              "maximum_ms": 50.077186
+            }
+          },
+          "outcomes": {
+            "terrain:completed": 441,
+            "publication:completed": 163,
+            "publication:superseded": 1
+          },
+          "cache_cumulative": {
+            "exact_cache_counters_available": true,
+            "primary_hits": 26311,
+            "primary_misses": 1049,
+            "boundary_hits": 18911,
+            "exact_edge_hits": 148,
+            "exact_boundary_hits": 13,
+            "witness_payload_bytes": 367800
+          },
+          "witness_copies": {
+            "edge_count": 257,
+            "edge_samples": 9970,
+            "edge_bytes": 398800,
+            "boundary_count": 532,
+            "boundary_samples": 11583,
+            "boundary_bytes": 463320
+          },
+          "overhead": {
+            "actual_worker_counter_reads": 6762,
+            "actual_worker_counter_read_wall_ms": 203.1654,
+            "main_bookkeeping_wall_ms": 14.527316,
+            "main_bookkeeping_allocated_bytes": 2138272,
+            "prior_snapshot_wall_ms": 57.079763,
+            "prior_snapshot_allocated_bytes": 3046512,
+            "current_snapshot_not_yet_measured": true
+          },
+          "bounds": {
+            "maximum_snapshots": 128,
+            "snapshot_omissions": 0,
+            "maximum_publications": 256,
+            "publication_omissions": 0,
+            "maximum_worst_terrain": 32,
+            "terrain_rows_omitted_from_worst_set": 409
+          },
+          "publication_rows": [],
+          "worst_terrain_rows": [],
+          "scope": "Diagnostic only; unchanged 420 m fixture/strict native limits. Ready admission follows any required native collision work and main-thread collection. Queue/start/end timestamps are wall time. CPU and allocation require the same synchronous thread. Publication_task includes Stitch; Stitch includes normalization and witness scopes; do not add inclusive scopes. Global GC deltas overlap threads/scopes and are not attributed GC CPU. Process CPU includes cave/native/JIT/GC and other work outside these terrain scopes. Measurements include counter/scope bookkeeping and existing terrain-thread-cpu diagnostics; reported counter-read/main/snapshot overhead is partial and must not be subtracted to manufacture an uninstrumented result. Shutdown records occur after joins and are outside the workload interval."
+        },
+        "terminal_phase": "shutdown_after_joins",
+        "terminal_publication_rows": 164,
+        "terminal_worst_terrain_rows": 32,
+        "scope": "last_in_workload precedes the unchanged fixture result; terminal after-join records are preserved separately. Unsupported CPU/allocation remain explicit, not invented zeros. No elapsed interval is CPU."
+      },
+      "raw_metrics": {
+        "terrain_complete_ms": 14187,
+        "initial_complete_ms": 14187,
+        "process_cpu_ms": 63950,
+        "managed_process_allocated_bytes": 1696145984,
+        "initial_requested_tiles": 312,
+        "initial_active_tiles": 312,
+        "requested_tiles": 299
+      }
+    }
+  ],
+  "source_artifact": {
+    "id": 15524554925,
+    "name": "terrain-work-characterization-46720144337",
+    "size_in_bytes": 9524927,
+    "url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15524554925",
+    "archive_download_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15524554925/zip",
+    "expired": false,
+    "created_at": "2026-12-01T19:03:07Z",
+    "expires_at": "2026-12-15T19:03:05Z",
+    "updated_at": "2026-12-01T19:03:07Z",
+    "digest": "sha256:f9141a056177470cbb4c381aec83fe3c05c6208dd3901826e757c65e0ad08175",
+    "workflow_run": {
+      "id": 46720144337,
+      "repository_id": 1416151977,
+      "head_repository_id": 1416151977,
+      "head_branch": "dev/terrain-work-characterization",
+      "head_sha": "26ae4d87fe9bba95c419a7d676793f660a478b8b"
+    }
+  },
+  "raw_job_log": {
+    "sha256": "563c25990fe8c352bcb225b66fb153c442d707e006f2863bfb7c24494ab7b15c",
+    "bytes": 1651545
+  },
+  "selected_originals": {
+    "complete_independently_hashed": 32,
+    "omitted_histories": [
+      {
+        "path": "captures/validation/baseline-characterization-1.validation.json.observations.json",
+        "present": true,
+        "bytes": 1476062,
+        "sha256": "b503d7729ae619916c309d6a069e74925260d61efd2c64c40c424bc89a588b16",
+        "complete": false
+      },
+      {
+        "path": "captures/validation/candidate-characterization-1.validation.json.observations.json",
+        "present": true,
+        "bytes": 1744367,
+        "sha256": "6a723048443719697164d1df68a49ced65b4d38c31b23bbe19f482dbdf0934d3",
+        "complete": false
+      }
+    ]
+  },
+  "next_read_only_recovery": {
+    "archive_bytes": 9524927,
+    "archive_sha256": "f9141a056177470cbb4c381aec83fe3c05c6208dd3901826e757c65e0ad08175",
+    "selected_utf8_limit": 4194304,
+    "console_encoded_limit": 8388608,
+    "scope": "Two already-captured complete scalar histories only. No game, build or archived program execution."
+  }
+}

@@ -1,0 +1,52 @@
+name: Recover saved terrain work histories
+on:
+  push:
+    branches: ['dev/terrain-work-characterization']
+    paths:
+      - '.github/workflows/terrain-work-history-evidence.yml'
+      - '.github/diagnostics/transition-characterization-read/**'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: terrain-work-history-evidence-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  read:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/diagnostics/transition-characterization-read/
+            /.github/workflows/terrain-work-history-evidence.yml
+      - name: Recover both complete original scalar histories without a native replay
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/transition-characterization-read"
+          test ! -e "$evidence"
+          mkdir -p "$evidence/administrative"
+          helper=.github/diagnostics/transition-characterization-read/read_result.py
+          test "$(git rev-parse HEAD^)" = 26ae4d87fe9bba95c419a7d676793f660a478b8b
+          test "$(git hash-object "$helper")" = e12b6bb628c4c96c3c7bfc873a29e872f729bc64
+          git rev-parse HEAD HEAD^{tree} > "$evidence/administrative/controller-git.txt"
+          sha256sum "$helper" .github/workflows/terrain-work-history-evidence.yml > "$evidence/administrative/sources.sha256"
+          cp "$helper" "$evidence/administrative/read_result.py"
+          python3 -B "$helper" "$evidence/selected-evidence" 2>&1 | tee "$evidence/relay.log"
+          sha256sum --check "$evidence/administrative/sources.sha256"
+          git diff --exit-code HEAD
+      - name: Preserve both exact original histories and bounded recovery receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: terrain-work-saved-history-text
+          if-no-files-found: error
+          retention-days: 14
+          path: ${{ runner.temp }}/transition-characterization-read/
