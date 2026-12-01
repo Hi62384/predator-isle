@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "title": "Generic native-check launcher input and runtime diagnostic guards",
+  "base_commit": "9a08f4fc7a8c3fceeb13f64143d3c42ab651e5fb",
+  "unchanged_runtime_reference": "d615d285a0663b809749a3ace75b12b2b16d8f99",
+  "status": "source-only; unattached Git blobs; read back and content hashes verified; not compiled or executed by this agent",
+  "files": [
+    {
+      "path": "tools/csharp-runner/NativeCheckGuards.cs",
+      "git_blob": "593140ee889f9a9b4e8e3db2225707f3e86db4a4",
+      "sha256": "9bcdd7759fb76295a6246ce430a00dc98fe1e408a8ab04fe8f4210e73a774442",
+      "bytes": 9546,
+      "readback_verified": true
+    },
+    {
+      "path": "tools/csharp-runner/NativeCheckGuardChecks.cs",
+      "git_blob": "5afe75cb10db0cfb0357e286be25b3a104031193",
+      "sha256": "0c92fe8b9f572fdd57e784776ee35234971c5f1af7f272567a7617ac2bc29fc3",
+      "bytes": 21169,
+      "readback_verified": true
+    },
+    {
+      "path": "tools/csharp-runner/Program.cs",
+      "git_blob": "e8bde014a65e7eacbabc7061419012973e1776e9",
+      "sha256": "14c8c4599881438555b717660dd24104cd4c4ff13062e0831bafd62f78dec7d6",
+      "bytes": 26521,
+      "readback_verified": true
+    }
+  ],
+  "base_program": {
+    "base_commit": "9a08f4fc7a8c3fceeb13f64143d3c42ab651e5fb",
+    "git_blob": "3a8e516f867c19fd36f049bd0ab5bc3ba6ab14c3",
+    "sha256": "6e633d10648a4410adbb2f8e33b59b7c2beeee8027d40a107d88d8ce95101a80"
+  },
+  "unchanged_shared_sources": [
+    {
+      "path": "tools/csharp-runner/ThroughputCapture.cs",
+      "blob": "ec5f1e087aaeaeaa3e2d5f137acbcd92b98407dc",
+      "sha256": "02c586deeddc92a39a05d06c005d5958ba3ff1609be78df2b74d0752ffca6409"
+    },
+    {
+      "path": "tools/csharp-runner/ThroughputCaptureChecks.cs",
+      "blob": "4d03abff16b59ccd058f418467d728e8e29168df",
+      "sha256": "9e4b9227f8fc5cce0e535898fff66eee11707bab13cba6425e4185d8e4baea52"
+    },
+    {
+      "path": "tools/csharp-runner/PredatorIsle.Checks.csproj",
+      "blob": "5cdbccbf64e03e0c8d06bc26ef7908e2c608036c",
+      "sha256": "2bd22a93f91330450f504600f1fcdb70e6ae3525ba465c2a885869321f341020"
+    }
+  ],
+  "workflow_review": {
+    "git_blob": "fbcb03c55d39e2d145b642bc12f7ef507eacf356",
+    "sha256": "dd4cd9dd5442658bbaa67f31f6db23cfafea6f1fc4a727ece468b5a3471ffa4f",
+    "bytes": 7513,
+    "only_expected_scripts_change": true
+  },
+  "policy": {
+    "native_outcomes": "Actual nullable native exit, owned-process join and pipe drain are required. Native nonzero or failed/missing cleanup cannot be overridden by a semantic report.",
+    "diagnostics": "Scan drained stdout, stderr and completed engine log. Reject error/fatal/handle diagnostics and actual WARNING: leak/still-in-use messages. Plain observations containing warning/leaked are not sufficient by themselves.",
+    "retained_exception": "Only the exact trimmed line ERROR: Failed to read the root certificate store. remains an explicitly recorded generic-runner exception. The standalone throughput parser is unchanged.",
+    "input_inventory": "Reuse the shared regular-file source/configuration/scene/shader/cave-data/Debug-output/build-file inventory and executable digests. Before/after endpoints and the first valid launcher-invocation inventory must agree. The initially selected game PE hash remains fixed.",
+    "generic_override": "Hash an existing regular non-reparse override.cfg. Retain the exact benchmark-only policy error in raw snapshot Errors; describe its explicit generic adaptation in verdict InputPolicyObservations. Added, removed, changed, unreadable or nonregular overrides fail, as do all other capture errors.",
+    "throughput_override": "No changes to ThroughputCapture.cs or ThroughputCaptureChecks.cs. Their prohibition on any override.cfg remains unchanged.",
+    "original_limits": "Original scene arguments, numerical assertions, per-mode deadlines, memory defaults and existing renderer-specific bounded overrides are preserved.",
+    "evidence_failures": "Snapshot or verdict preservation failure, missing/unreadable/empty engine log, or failed output preservation cannot pass.",
+    "limits": "Endpoint disk inventories do not prove absence of transient changes between snapshots, loaded MVID, or imported/art assets. Pure checks use synthetic native observations; actual launch/join/drain wiring needs hosted real-process validation."
+  },
+  "pure_checks": {
+    "native_guard_command": "dotnet tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll native-guard-checks --output \"$RUNNER_TEMP/terrain-stop/native-guard-checks\"",
+    "unchanged_throughput_command": "dotnet tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll throughput-controller-checks --output \"$RUNNER_TEMP/terrain-stop/throughput-controller-checks\"",
+    "archive": "Preserve both complete output directories, each containing a unique run subdirectory, receipt, inputs and controls; do not assume a fixed generated GUID.",
+    "native_guard_processes_started": 0,
+    "important_cases": [
+      "native0 plus warning-only leak in each of stdout/stderr/engine",
+      "benign narrative observation controls",
+      "exact certificate exception and nonexempt appended/second error",
+      "native nonzero with clean success text",
+      "missing exit, unjoined process, undrained pipes, missing/empty log",
+      "same-size/same-time source/config/scene/shader/bake/root-build/game-PE/PDB changes",
+      "initial PE mismatch and changes between modes",
+      "added compile source and removed config",
+      "unchanged existing threading override with preserved policy observation",
+      "added/removed/changed override; unavailable hash, unrelated capture failure and directory rejection",
+      "engine identity replacement",
+      "unavailable before capture and snapshot collision without overwrite"
+    ]
+  },
+  "real_mode_artifacts": [
+    ".godot/csharp_checks/**/*.inputs-before.json",
+    ".godot/csharp_checks/**/*.inputs-after.json",
+    ".godot/csharp_checks/**/*.guard.json",
+    "existing per-mode receipt, semantic JSON, stdout, stderr and engine logs"
+  ],
+  "application_instructions": "Add the two new helper files and replace Program.cs with the exact merged blob. Its base already includes the three 9a fixture mappings; do not re-add them. Shared throughput files remain byte-identical. Parent owns the separately reviewed workflow, commit/ref and hosted runs."
+}
