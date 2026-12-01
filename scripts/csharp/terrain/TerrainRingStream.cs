@@ -212,6 +212,7 @@ public sealed class TerrainRingStream : IDisposable
     private Dictionary<TerrainRingLayout.Patch,int> dependencyGroups=new();
     private HashSet<TerrainRingLayout.Patch>[] entranceGroups=Array.Empty<HashSet<TerrainRingLayout.Patch>>();
     private readonly Dictionary<Key,TerrainWorkPriority> priorities=new();
+    private readonly Dictionary<int,TerrainWorkPriority> inheritedPriorityScratch=new();
     private readonly HashSet<Key> essentialSurfaceOwners=new();
     private readonly HashSet<Key> essentialSurfaceWork=new();
     private Rect2[] requiredSurfaceRegions=Array.Empty<Rect2>();
@@ -293,8 +294,10 @@ public sealed class TerrainRingStream : IDisposable
         double distance=LiveDistance(key.Patch);
         if(requestedWork||flightQueue.Contains(key))
         {
-            bool contains=key.Patch.Contains(liveFocus.X,liveFocus.Y)||
-                requested?.CollisionInterests.Any(point=>key.Patch.Contains(point.X,point.Y))==true;
+            bool contains=key.Patch.Contains(liveFocus.X,liveFocus.Y);
+            if(!contains&&requested is not null)
+                foreach(var point in requested.CollisionInterests)
+                    if(key.Patch.Contains(point.X,point.Y)){contains=true;break;}
             if(contains)return new(0,0);
             if(distance<=Math.Pow((requested?.BaseSize??32)*2,2))return new(1,distance);
             if(requestedWork&&(requiredSupport??RequiredSurfaceSupport(key.Patch)))return new(3,distance);
@@ -331,7 +334,7 @@ public sealed class TerrainRingStream : IDisposable
         // Geometry/support membership changes with owners and mouth demand,
         // not each sub-cell movement. Only distances are reranked live.
         EnsureEssentialSurfaceWork();priorities.Clear();
-        var inherited=new Dictionary<int,TerrainWorkPriority>();
+        var inherited=inheritedPriorityScratch;inherited.Clear();
         foreach(var key in wanted)
         {
             var priority=BasePriority(key,true,essentialSurfaceOwners.Contains(key));priorities[key]=priority;
@@ -582,8 +585,13 @@ public sealed class TerrainRingStream : IDisposable
             ["job_seconds"]=job is null?0:(Time.GetTicksUsec()-job.Started)/1000000.0,
             ["job_cancelled"]=job?.Cancellation.IsCancellationRequested??false};
     }
-    private bool LatticeJobPending(Key key)=>jobs.ContainsKey(key)||
-        (key.Patch.Key.Z>0&&jobs.Keys.Any(other=>SameLattice(other,key)));
+    private bool LatticeJobPending(Key key)
+    {
+        if(jobs.ContainsKey(key))return true;
+        if(key.Patch.Key.Z<=0)return false;
+        foreach(var other in jobs.Keys)if(SameLattice(other,key))return true;
+        return false;
+    }
     internal bool DeferDistantSurface{get;set;}
     private bool RunnableInMode(Key key)=>!DeferDistantSurface||Priority(key).Tier<=1||essentialSurfaceWork.Contains(key)||
         wanted.Contains(key)&&key.Patch.Key.Z<=1;
@@ -1217,7 +1225,7 @@ public sealed class TerrainRingStream : IDisposable
         flightReady.Clear();flightQueue.Clear();flightWindow=null;flightCoverage=null;prefetchWindow=null;
         committedSources=preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();
         preparedCut=null;committed=preparedPlan=requested=null;cacheBytes=0;
-        priorities.Clear();essentialSurfaceOwners.Clear();essentialSurfaceWork.Clear();essentialDependencyGroups=null;
+        priorities.Clear();inheritedPriorityScratch.Clear();essentialSurfaceOwners.Clear();essentialSurfaceWork.Clear();essentialDependencyGroups=null;
         requiredSurfaceRegions=Array.Empty<Rect2>();
         priorityRegions.Clear();coverageTiers.Clear();dependencyGroups.Clear();
         publicationTimings.Clear();publicationLatency.Clear();completionLatencyMilliseconds.Clear();

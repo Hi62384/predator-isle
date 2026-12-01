@@ -968,9 +968,9 @@
   "suggested_source_deltas": {
     "status": "Scratch proposals only; not applied, compiled or run. Stability checkpoint takes priority.",
     "plan": {
-      "path": "verification/proposed-allocation-hotspots/plan.json",
-      "sha256": "e3f69fa985e76a7f57cee46b0c6fc9daff723ba48edfa64a740d18a5d120064d",
-      "bytes": 6681
+      "path": "verification/proposed-allocation-hotspots/plan-checkpoint9.json",
+      "bytes": 6681,
+      "sha256": "e3f69fa985e76a7f57cee46b0c6fc9daff723ba48edfa64a740d18a5d120064d"
     },
     "patches": [
       {
@@ -1002,7 +1002,24 @@
       "terrain-turn-settle: saved-scene route, native coverage, independent recenter/new tiles and processed terminal-position settlement",
       "cave-streaming-focused: required native-parent publication and bounded worker reservation"
     ],
-    "followup": "After source review, stability and functional passes, repeat the unchanged controlled workload with exact PE/input receipts. Distinguish loading, movement, sampled weights and exact fixture counters; preserve existing thresholds."
+    "followup": "After source review, stability and functional passes, repeat the unchanged controlled workload with exact PE/input receipts. Distinguish loading, movement, sampled weights and exact fixture counters; preserve existing thresholds.",
+    "call_graph_correction": {
+      "note": "The original scratch plan incorrectly said TerrainTransitionAllocationChecks was unregistered. Source review confirms the unchanged direct CollisionPreparationCheck registration; the original plan snapshot is retained above. The profiling evidence and capture values are unchanged.",
+      "scene": "res://tools/csharp/collision_preparation_check.tscn",
+      "argument": "transition-allocation-only",
+      "semantic_report": "transition-allocation",
+      "entry_point_sha256": "1a7a0010a1efe8d7f63c5a4c20d539f8475d25975da196fd8d13de03653831cb",
+      "corrected_plan": {
+        "path": "verification/proposed-allocation-hotspots/plan.json",
+        "bytes": 7473,
+        "sha256": "2ab5d8c28ec8266da768e2c4447b033f8aa8453317140ce1e4cead00433533be"
+      },
+      "proposed_regression_plan": {
+        "path": "verification/proposed-allocation-hotspots/regression-plan.json",
+        "bytes": 7185,
+        "sha256": "3c066422a98372c2027371f578575dfb4c829c5b279b3757e4cac635dbe3602d"
+      }
+    }
   },
   "primary_sources": [
     "https://github.com/microsoft/perfview/blob/v3.1.23/src/TraceEvent/EventPipe/EventPipeEventSource.cs",

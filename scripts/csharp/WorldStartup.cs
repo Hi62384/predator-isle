@@ -31,7 +31,7 @@ public partial class WorldStartup : Control
                 await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
                 cancellation.ThrowIfCancellationRequested();
                 TerrainStartupDiagnostics.Mark("shader preparation starting");
-                await TerrainShaderPreparation.Prepare(tree, GD.Load<Resource>("res://config/world/terrain_settings.tres"), cancellation);
+                await TerrainShaderPreparation.Prepare(tree, TerrainSavedConfiguration.Load<Resource>("res://config/world/terrain_settings.tres"), cancellation);
                 cancellation.ThrowIfCancellationRequested();
                 GD.Print($"Startup: terrain shaders ready in {(Time.GetTicksUsec() - started) / 1000000.0:F2}s; loading world");
                 TerrainStartupDiagnostics.Mark("shader preparation completed");

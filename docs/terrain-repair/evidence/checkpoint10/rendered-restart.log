@@ -1,0 +1,2 @@
+terrain-restart-rendered: PASS; sampled private peak 1499.8 MiB
+Terrain restart checks passed: 148; 6 active-world restarts; 3 shader interruptions.

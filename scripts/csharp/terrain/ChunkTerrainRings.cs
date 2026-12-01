@@ -12,7 +12,7 @@ public partial class ChunkTerrain
 {
     [ExportCategory("Terrain streaming")]
     [Export] public bool nested_rings{get;set;}
-    [Export] public TerrainRingSettings ring_settings{get;set;}=GD.Load<TerrainRingSettings>("res://config/world/terrain_rings.tres");
+    [Export] public TerrainRingSettings ring_settings{get;set;}=TerrainSavedConfiguration.Load<TerrainRingSettings>("res://config/world/terrain_rings.tres");
     private TerrainRingLayout? ringLayout;
     private TerrainRingStream? ringStream;
     internal TerrainRingLayout.Plan? RequestedRingPlan => ringStream?.Requested;

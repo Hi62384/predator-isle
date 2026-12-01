@@ -19,7 +19,7 @@ public partial class ChunkTerrain : Node3D
     [ExportCategory("Terrain Preset")]
     // Expand to tune biome regions, individual landforms, materials and water. Restart to apply.
     [Export]
-    public Resource settings { get; set; } = GD.Load<Resource>("res://config/world/terrain_settings.tres");
+    public Resource settings { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/world/terrain_settings.tres");
     // Explicit test override; saved biome settings remain untouched.
     [Export]
     public bool grass_preview { get; set; } = false;
@@ -113,7 +113,7 @@ public partial class ChunkTerrain : Node3D
     [ExportCategory("Cliff Normal Controls")]
     // Edit cliff_normals.tres. Saved changes reload automatically while running.
     [Export]
-    public Resource? cliff_normal_settings { get; set; } = GD.Load<CliffNormalSettings>("res://config/rendering/cliff_normals.tres");
+    public Resource? cliff_normal_settings { get; set; } = TerrainSavedConfiguration.Load<CliffNormalSettings>("res://config/rendering/cliff_normals.tres");
     [Export]
     public bool auto_reload_cliff_settings { get; set; } = true;
     public double _cliff_poll_time { get; set; } = 0.0;
@@ -123,7 +123,7 @@ public partial class ChunkTerrain : Node3D
     public Texture2DArray? _cliff_array { get; set; } = null;
     [ExportCategory("Ground Material Controls")]
     [Export]
-    public Resource? ground_material_settings { get; set; } = GD.Load<GroundMaterialSettings>("res://config/rendering/ground_materials.tres");
+    public Resource? ground_material_settings { get; set; } = TerrainSavedConfiguration.Load<GroundMaterialSettings>("res://config/rendering/ground_materials.tres");
     [Export]
     public bool auto_reload_ground_settings { get; set; } = true;
     public long _ground_file_time { get; set; } = 0;
@@ -177,7 +177,7 @@ public partial class ChunkTerrain : Node3D
     [ExportCategory("Underground Caves")]
     // Shared foundation is disabled until live portal/collision acceptance passes.
     [Export]
-    public Resource cave_settings { get; set; } = GD.Load<Resource>("res://config/caves/cave_settings.tres");
+    public Resource cave_settings { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/caves/cave_settings.tres");
     public CaveStreamer? _cave_streamer { get; set; } = null;
     public Resource _settings_snapshot { get; set; } = null!;
     private TerrainResourceScope? configurationResources;
@@ -312,7 +312,7 @@ public partial class ChunkTerrain : Node3D
             if (auto_reload_cliff_settings && cliff_normal_settings is not null && cliff_normal_settings.ResourcePath.Length > 0)
             {
                 string path = cliff_normal_settings.ResourcePath; long modified = (long)FileAccess.GetModifiedTime(path);
-                if (modified != _cliff_file_time) { var updated=ResourceLoader.Load(path, "", ResourceLoader.CacheMode.Replace);if (updated is CliffNormalSettings || (updated is not null&&updated.HasMethod("uniforms")&&updated.HasMethod("texture_signature")&&updated.HasMethod("build_texture_array"))) cliff_normal_settings = updated; _cliff_file_time = modified; }
+                if (modified != _cliff_file_time) { var updated=ResourceLoader.Load(path, "", ResourceLoader.CacheMode.Replace);if (updated is CliffNormalSettings || (updated is not null&&updated.HasMethod("uniforms")&&updated.HasMethod("texture_signature")&&updated.HasMethod("build_texture_array"))) { cliff_normal_settings = updated; TerrainSavedConfiguration.RefreshIfFixed(path,updated); } _cliff_file_time = modified; }
             }
             _refresh_cliff_settings(); _refresh_ground_settings();
         }
@@ -365,6 +365,7 @@ public partial class ChunkTerrain : Node3D
         _ready_chunks.Clear();_mesh_cache.Clear();_ready_cut_cache.Clear();
         _ready_edge_certificates.Clear();_staged.Clear();_active_chunks.Clear();_chunk_pool.Clear();
         ReleaseConfiguredSampler();ReleaseConfigurationResources();
+        ReleaseGeneratedTerrainReferences();
         TerrainStartupDiagnostics.Mark("terrain shutdown completed");
     }
     public override void _Notification(int what)

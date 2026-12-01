@@ -1,3 +1,4 @@
+using PredatorIsle.Terrain;
 using Godot;
 using System;
 using System.Collections.Generic;
@@ -8,7 +9,7 @@ namespace PredatorIsle.Caves;
 public partial class CaveBiomeRegionSettings : Resource
 {
     [Export] public bool enabled { get; set; } = true;
-    [Export] public Godot.Collections.Array<Resource> definitions { get; set; } = new() { GD.Load<Resource>("res://config/caves/biomes/default_cave_definition.tres") };
+    [Export] public Godot.Collections.Array<Resource> definitions { get; set; } = new() { TerrainSavedConfiguration.Load<Resource>("res://config/caves/biomes/default_cave_definition.tres") };
     [Export] public StringName fallback_biome_id { get; set; } = "default";
     [Export] public float[] depth_bands { get; set; } = { 0, 40, 100, 180, 280, 400 };
     public int discovery_halo()

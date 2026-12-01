@@ -1,0 +1,437 @@
+{
+  "updated_utc": "2026-12-01T08:59:24.496322+00:00",
+  "status": "Build25 focused ownership and both original full cave-repair runs passed cleanly; build26 strengthened ownership regression also passed all 242 assertions, including eight same-root/new-child refreshes. Separate post-shutdown native crashes and actual editor reload remain unresolved.",
+  "engine": "Godot 4.6.1 stable Mono; .NET 8; Linux headless",
+  "build25": {
+    "base_commit": "c47dca78ac754cab70c69e5d7935b832438ef14a",
+    "uncommitted_delta_identified_by_prebuild_manifest": true,
+    "assembly_sha256": "e8e13d6ccb4f76ffe09872e68b82c7974f2fd18225e206213a7ec9441bec543d",
+    "module_version_id": "1fb91a8d-c893-4e8a-b802-d0bd5837893d",
+    "build_exit_code": 0,
+    "build_elapsed_s": 17.10392349900212,
+    "warnings": 0,
+    "errors": 0,
+    "source_unchanged_during_build": true,
+    "compiled_source_file_count": 414,
+    "source_file_map_sha256": "e7da0fee654c8e5a0595cff39af895dcfd68a68fdbb05aa28ee721a9a8e2c259",
+    "source_digest_encoding": "UTF-8 JSON of source_sha256 map, sorted keys, separators comma/colon, no trailing newline",
+    "source_manifest": {
+      "path": "../verification/build25/source-identity.json",
+      "sha256": "b4a5cdba89bc9c485cb31daf39762c1b5853a3cff4e143821bc4845f0931cec1"
+    },
+    "build_receipt": {
+      "path": "../verification/build25/build-receipt.json",
+      "sha256": "f5f958b548c507fc5da080ad8ba383c8314a33deeefb1bd59cdbaa38b1dc229a"
+    }
+  },
+  "confirmed_boundary": {
+    "observation": "Frozen build22 and same-build build23 unanchored full repair reproduced Handle-is-not-initialized errors during cached saved-resource reload in ChunkTerrain constructor/parent-readiness, followed by gchandle.is_released fatal abort. Existing per-world and per-worker scopes do not retain the saved source graph across intervals with no live owner.",
+    "borrowed_source_disposal_audit": "No explicit disposal of borrowed saved terrain/cave sources was identified in the completed repair phases. Owned clones and worker helpers have separate disposal.",
+    "original_failure_evidence": "../verification/build22/cave-finalizers-1",
+    "build23_unanchored": {
+      "receipt": {
+        "path": "../verification/build23/cave-baseline-1/receipt.json",
+        "sha256": "99b2cc7348f068bcbc7346696b8dac9172cb607657f000950b6cb702ebc0aa51"
+      },
+      "game_exit_code": -6,
+      "elapsed_s": 5.63118062599824,
+      "passed": false,
+      "inputs_unchanged": true,
+      "engine_errors": [
+        "ERROR: System.InvalidOperationException: Handle is not initialized.",
+        "ERROR: System.InvalidOperationException: Handle is not initialized.",
+        "ERROR: System.InvalidOperationException: Handle is not initialized.",
+        "ERROR: System.NullReferenceException: Object reference not set to an instance of an object.",
+        "ERROR: System.InvalidOperationException: Handle is not initialized.",
+        "ERROR: FATAL: Condition \"gchandle.is_released()\" is true.",
+        "ERROR: /root: The caller thread can't call the function `propagate_notification()` on this node. Use `call_deferred()` or `call_deferred_thread_group()` instead."
+      ],
+      "trace_bytes": 41479994,
+      "trace_sha256": "c31dfce29545954bf78f4b445c2e55a413bfd63a17fa2a162a60d272ff1939b6"
+    },
+    "build23_temporary_control": {
+      "receipt": {
+        "path": "../verification/build23/cave-retained-1/receipt.json",
+        "sha256": "84896b26f4649ddd63992c3a9f42f00fd8116b1e81bc9ce1084865b6db8aec77"
+      },
+      "game_exit_code": 0,
+      "elapsed_s": 12.5141686019997,
+      "passed": true,
+      "checks": 201205,
+      "inputs_unchanged": true,
+      "engine_errors": [],
+      "assembly_sha256": "9ee8422a1a889f84be9d980b19936533ef5909158ddb76ec515e95f8ab803764",
+      "retained_graph": {
+        "enabled": true,
+        "fixed_roots": 5,
+        "retained_resources": 51,
+        "scope": "Test-only managed/native references across the unchanged repair phases. Includes saved configuration child resources and fixed textures; does not retain worlds, clones, generated meshes or dynamic asset paths."
+      },
+      "trace_bytes": 220031583,
+      "trace_sha256": "0aeff74ec6d9f1d170c286a8ae32da85dd822b8ee8231f4cfda12a02513594f0",
+      "limitation": "The temporary control both preloads and retains the five saved roots, and releases before evidence/Finish. The matched pair supports this boundary but does not isolate retention from all load timing changes or diagnose the later exit139."
+    }
+  },
+  "implementation": {
+    "runtime_files": [
+      "scripts/csharp/terrain/TerrainSavedConfiguration.cs",
+      "scripts/csharp/terrain/TerrainSavedConfigurationOwner.cs",
+      "scripts/csharp/terrain/ChunkTerrain.cs",
+      "scripts/csharp/terrain/ChunkTerrainRings.cs",
+      "scripts/csharp/terrain/ChunkTerrainMaterials.cs",
+      "scripts/csharp/terrain/TerrainMeshBuilder.cs",
+      "scripts/csharp/terrain/TerrainConfiguration.cs",
+      "scripts/csharp/caves/SharedCaveSettings.cs",
+      "scripts/csharp/caves/CaveBiomeRegionSettings.cs",
+      "scripts/csharp/WorldStartup.cs"
+    ],
+    "catalog": {
+      "fixed_root_slots": 5,
+      "fixed_constructor_child_slots": 19,
+      "maximum_fixed_path_slots": 24,
+      "scope": "Only the explicit saved preset catalog. Exported overrides, dynamic paths, snapshots, worlds, output meshes and collider shapes are not cached."
+    },
+    "initialization": "One empty tracked RefCounted owner is published before saved getters execute. No eager asset load occurs in its constructor/static initialization, and ResourceLoader runs outside the slot gate. Accepted graph publication, replacement and terminal disposal are serialized.",
+    "graph_ownership": "Each current slot retains managed wrappers and native references. Traverse storage fields/collections of project C# configuration resources; skip script and ResourceNotPersistent. Native Resources, including textures, are leaves. Existing per-owner scopes stay in place.",
+    "replace": "Both existing cliff-normal and ground-material CacheMode.Replace acceptance branches refresh fixed slots. Force/mtime/type checks and dynamic-path behavior remain unchanged. A successor graph is retained before the previous private holder is released, including same-root replacement.",
+    "terminal_release": "The tracked owner releases only its private arrays/managed references once before base.Dispose. Borrowed saved resources are not disposed. The GodotObjects-first sweep handles normal runtime shutdown; only a collectible project ALC receives an Unloading callback, which calls the same guarded owner.Dispose boundary.",
+    "resource_cost": "The observed graph retains six fixed saved textures. This is bounded residency, not zero memory. Their files total 33,668,763 bytes; disk size is not a runtime memory estimate. No CPU Image views are retained by this dedicated owner."
+  },
+  "build25_owner_regression": {
+    "mode": "terrain-saved-configuration-owner",
+    "utc": "2026-12-01T08:46:09.6815944Z",
+    "checks": 208,
+    "elapsed_s": 2.7754279669970856,
+    "passed": true,
+    "exit_code": 0,
+    "engine_errors": [],
+    "assembly_unchanged": true,
+    "inputs_unchanged": true,
+    "measurements": {
+      "borrowed_resources_valid_after_release": true,
+      "exact_storage_bytes_preserved": true,
+      "fixed_slots": 24,
+      "fixed_texture_resources": 6,
+      "native_owner_during_dispose": true,
+      "owner_free_gc_intervals": 4,
+      "repeated_owner_dispose_safe": true,
+      "replace_paths_exercised": 2,
+      "retained_image_views": 0,
+      "retained_references_before_replace": 74,
+      "scope": "Actual fixed default constructors, native/managed source retention and exact storage bytes; unchanged clone/override behavior; both Replace paths; tracked-owner cleanup while native-retained. Owner-level unload ordering simulated; not actual collectible-editor reload or proof of the separate exit139 cause.",
+      "unique_retained_resources_before_replace": 45
+    },
+    "receipt": {
+      "path": "../verification/build25/saved-owner/receipt.json",
+      "sha256": "626326eac534c3e5978496cf4ae6daffa015316ee8ff3325121be2cf7c7ad907"
+    },
+    "semantic_report": {
+      "path": "../verification/build25/saved-owner/semantic.json",
+      "sha256": "0f41ce2ce65589cffbf3095813b6cfbbe6957f4d651426e8a67583b22351aa83"
+    },
+    "engine_log": {
+      "path": "../verification/build25/saved-owner/engine.log",
+      "sha256": "99955a76a9c94bde6d7d056fa54ced2c66feb90402a5159aeeeb10568ee51fe4"
+    },
+    "coverage": "Actual default constructors over four owner-free GC intervals; exact numeric/storage bytes and clone/override independence; two unchanged-file Replace paths; fixed catalog and native references; direct/repeated disposal with the managed owner still retained in a native Array. Test-only collections are not a runtime policy."
+  },
+  "build25_original_full_repair": {
+    "mode": "cave-streaming-repair",
+    "utc": "2026-12-01T08:46:41.6217861Z",
+    "checks": 201215,
+    "passed": true,
+    "game_exit_code": 0,
+    "elapsed_s": 12.30140904200016,
+    "inputs_unchanged": true,
+    "engine_errors": [],
+    "temporary_diagnostic_owner_enabled": false,
+    "original_phase_list_and_raw_fixture_loads_unchanged": true,
+    "test_arguments": [
+      "cave-streaming-repair-only",
+      "cave-lifetime-markers"
+    ],
+    "eventpipe_provider_configuration": "Microsoft-Windows-DotNETRuntime:1:5,Microsoft-Windows-DotNETRuntimePrivate:1:5",
+    "trace_buffer_mib": 64,
+    "new_forced_phase_gc": false,
+    "canonical_region_sha256": "0F3465BEF1379B894B9452AFC0865B8138E5E632F0316363C3ED149991CD487F",
+    "production_baseline_layouts_executed": true,
+    "production_baseline_layouts": [
+      {
+        "payload_bytes": 172428,
+        "region": "(0, 0)",
+        "seed": 73921,
+        "sha256": "C330EC885BB63446D2B125B4BE4011814FD4853DA2CBD920D9446AC9FB877931"
+      },
+      {
+        "payload_bytes": 266640,
+        "region": "(-1, 0)",
+        "seed": 73921,
+        "sha256": "10F799A658B71E53BC01661D5F6EC64F7EDBBFF8F2DDBC55D5F4A575A467AAF2"
+      },
+      {
+        "payload_bytes": 154112,
+        "region": "(-1, 1)",
+        "seed": 73921,
+        "sha256": "6CC769CF367103ABC3AEFC7C5FD9688E8FCBFE9B82019CB5545B99DCB4E95424"
+      }
+    ],
+    "trace_bytes": 220354729,
+    "trace_sha256": "af5aa0b390b85c148d138fcf432ad4cd13fc2e8b2c25516174dd970ad36a9386",
+    "trace_completeness": "Unverified; Godot native host has no guaranteed CoreCLR rundown/trace closure. Independent decoding must report EOF/loss.",
+    "receipt": {
+      "path": "../verification/build25/cave-production-owner-1/receipt.json",
+      "sha256": "f1c4205356710aa3bd2b803688a3bf9de5e85d6b200508e48947cfdfae42c2d5"
+    },
+    "semantic_report": {
+      "path": "../verification/build25/cave-production-owner-1/semantic.json",
+      "sha256": "de493c8f7dcfaa3f163a5ac4402c309d0d78e51107f110f750798bb50cf479f4"
+    },
+    "input_identity": {
+      "path": "../verification/build25/cave-production-owner-1/identity.json",
+      "sha256": "4437f40d117af39f80e63e80950e0045c94824c8a9360cc7b053369fd7404b91"
+    },
+    "game_log": {
+      "path": "../verification/build25/cave-production-owner-1/game.log",
+      "sha256": "d49ac9a5753d58a66668d5d6f6eff00c8d28e4378359e430686253832b636ed4"
+    },
+    "fixture_sha256_unchanged_since_build23_failure": {
+      "tools/csharp/CaveStreamingRepairChecks.cs": "e8bd6f9f2c1a1d6639f6acb6be717f987c6816e0653a043e631105f60dc16962",
+      "tools/csharp/CaveParentReadinessChecks.cs": "3df91bc28f4e2d3e18c0e0dbdfe8f1496c9995576df9d6b5944b8d60963eccef",
+      "tools/csharp/CaveOpeningReservationChecks.cs": "b759a8a20da224a4773592c7402bc6cce3a75d2a88fb411228104a364e7c8232",
+      "tools/csharp/CaveEntranceInterestChecks.cs": "c5787d7386a8b767dbcba8b573c03ea9413999ab2779a334c8d1b6216c5392c5"
+    },
+    "lossless_trace_archive": {
+      "original_file": "allocation.nettrace",
+      "original_bytes": 220354729,
+      "original_sha256": "af5aa0b390b85c148d138fcf432ad4cd13fc2e8b2c25516174dd970ad36a9386",
+      "archive_file": "allocation.nettrace.gz",
+      "archive_bytes": 26198525,
+      "archive_sha256": "9892ddb304176480991f5e08ceeaf6319558c52877e6b4535b6e8b350ab0e24c",
+      "full_decompressed_sha256_verified": true,
+      "archive_utc": "2026-12-01T08:52:41.624599+00:00",
+      "manifest": {
+        "path": "../verification/build25/cave-production-owner-1/lossless-archive.json",
+        "sha256": "1621b2da5a7e927d5cd9b2a95da33df6269ebbfee0162f29ea274836bb922631"
+      },
+      "raw_removed_after_verified_roundtrip": true
+    }
+  },
+  "final_source_review": {
+    "concrete_blockers_found": [],
+    "reviewed": "Facade static construction/reentrancy, finite paths, source graph traversal, same-instance Replace behavior, private container ownership, GodotObjects-before-containers release ordering, collectible ALC callback, and all production literal saved configuration load/Replace sites.",
+    "primary_source_contracts": [
+      "https://github.com/godotengine/godot/blob/4.6.1-stable/modules/mono/glue/GodotSharp/GodotSharp/Core/DisposablesTracker.cs",
+      "https://github.com/godotengine/godot/blob/4.6.1-stable/modules/mono/glue/GodotSharp/GodotSharp/Core/Array.cs",
+      "https://github.com/godotengine/godot/blob/4.6.1-stable/modules/mono/csharp_script.cpp",
+      "https://github.com/godotengine/godot/blob/4.6.1-stable/scene/resources/image_texture.cpp"
+    ],
+    "fixed_catalog_callsite_audit": {
+      "scope": "Read-only C# production load/reload call sites and current main/startup/server scene bindings. No engine run was used for this audit.",
+      "fixed_asset_paths": 24,
+      "production_literal_acquisitions": 26,
+      "all_use_saved_facade": true,
+      "raw_fixed_path_loads_missed_in_production_csharp": [],
+      "scene_bindings": {
+        "project.godot": "res://scenes/world_startup.tscn",
+        "scenes/world_startup.tscn": "scripts/csharp/WorldStartup.cs",
+        "scenes/main.tscn": "scripts/csharp/terrain/ChunkTerrain.cs",
+        "scenes/terrain_server.tscn": "scripts/csharp/terrain/ChunkTerrain.cs"
+      },
+      "configuration_assets": "All 24 catalog .tres files reference project C# script resources. Native textures remain leaf references in the saved graph.",
+      "representative_overrides": [
+        "ChunkTerrain exported settings/cave_settings/cliff_normal_settings/ground_material_settings and ring_settings setters remain ordinary assignments; the facade affects their default initializers only.",
+        "ConfigurePreviews duplicates the supplied terrain source before CLI/preset mutations; per-owner scopes retain the source and private snapshot. CaveWorkload likewise retains supplied inputs and creates owned deep copies.",
+        "InitializeRings duplicates the supplied ring configuration before profile/backend/authority adjustments; those private values do not replace a fixed saved slot.",
+        "TerrainMeshBuilder.settings uses its fixed default only when settingsResource is null. A supplied worker/custom source remains the source retained by its own scope."
+      ],
+      "reload_callers": [
+        {
+          "file": "scripts/csharp/terrain/ChunkTerrain.cs",
+          "method": "_Process cliff-normal polling branch",
+          "fixed_refresh": true,
+          "preserved": "Existing 0.5-second poll, modified-time comparison, CacheMode.Replace, accepted CliffNormalSettings/required-method checks and assignment. Dynamic ResourcePath values do not enter fixed slots."
+        },
+        {
+          "file": "scripts/csharp/terrain/ChunkTerrainMaterials.cs",
+          "method": "_refresh_ground_settings(bool force)",
+          "fixed_refresh": true,
+          "preserved": "Existing auto_reload flag, nonempty path, !force plus modified-time comparison, CacheMode.Replace, accepted type/uniforms check and timestamp updates. Dynamic ResourcePath values do not enter fixed slots."
+        }
+      ],
+      "remaining_raw_loads": "Preserved GDScript reference implementations and test fixtures still contain GD load/preload calls. They are not substituted by this C# ownership repair. Current production scene bindings use the C# implementations; original full-repair raw fixture loads remain unchanged and passed in build25.",
+      "other_resource_loads": "CaveWorkload CacheMode.Ignore loads are numeric baked maps/entrances under data/caves, not fixed settings. Shader/material/image/script loads outside the catalog are intentionally outside this finite saved-source owner.",
+      "limit": "This audit covers known code and current scene bindings, not arbitrary future raw loaders, external/editor cache replacement, or directly edited in-memory child graphs without an explicit Refresh."
+    }
+  },
+  "pending_verification": [
+    "Actual collectible-editor hot reload remains unverified; owner-level unload ordering is simulated.",
+    "Fresh default restart/flight/turn and cross-platform CI of the production owner are not covered by the three build25 processes."
+  ],
+  "limitations": [
+    "The instrumented and uninstrumented full processes both passed; these are direct regression evidence, not a statistical guarantee against every lifetime race. Earlier failures remain part of the record.",
+    "The original full repair/raw GD.Load fixture loads were deliberately not routed through a new test-only owner or rewritten; future new production raw-load paths would require their own ownership review.",
+    "Only the two known fixed-path Replace sites are integrated. Arbitrary external/editor cache replacement is not detected by polling, and actual editor reload is not certified.",
+    "EventPipe timing is diagnostic, not an isolated performance comparison. Native Godot hosting does not guarantee a complete CLR shutdown/rundown or trace terminator.",
+    "The earlier Dictionary.Finalize/Disposable-not-registered and separate CI post-shutdown exit139/Jolt-resource failures have no proven common cause here and are not declared resolved by this report."
+  ],
+  "build25_original_full_repair_uninstrumented": {
+    "mode": "cave-streaming-repair",
+    "utc": "2026-12-01T08:53:08.1520262Z",
+    "checks": 201237,
+    "passed": true,
+    "exit_code": 0,
+    "elapsed_s": 11.65596446699783,
+    "assembly_sha256": "e8e13d6ccb4f76ffe09872e68b82c7974f2fd18225e206213a7ec9441bec543d",
+    "module_version_id": "1fb91a8d-c893-4e8a-b802-d0bd5837893d",
+    "assembly_unchanged": true,
+    "inputs_unchanged": true,
+    "engine_errors": [],
+    "temporary_diagnostic_owner_enabled": false,
+    "markers_enabled": false,
+    "eventpipe_enabled": false,
+    "test_arguments": [
+      "cave-streaming-repair-only"
+    ],
+    "canonical_region_sha256": "0F3465BEF1379B894B9452AFC0865B8138E5E632F0316363C3ED149991CD487F",
+    "production_baseline_layouts_executed": true,
+    "production_baseline_layout_hashes_identical_to_instrumented_run": true,
+    "receipt": {
+      "path": "../verification/build25/cave-production-owner-uninstrumented/receipt.json",
+      "sha256": "a35dbefa937b41cc0bf1ca796353cd675a646de43f79f4a46a2c266bb8ea22e7"
+    },
+    "semantic_report": {
+      "path": "../verification/build25/cave-production-owner-uninstrumented/semantic.json",
+      "sha256": "de3be8bd8af73bff185b3b07c52ef7d10471326a6b81563d6f69df05a255437c"
+    },
+    "engine_log": {
+      "path": "../verification/build25/cave-production-owner-uninstrumented/engine.log",
+      "sha256": "4198c82a63efcc7bdda2ec9ebd2f3544df3de9fd16ef4aee0c8b2990a6226c3a"
+    }
+  },
+  "build26_same_root_refresh_regression": {
+    "assembly_sha256": "bf003485cad641936fe073f5d73d0b9e18eab0e046a1fc55b9aff5b1469cc7ba",
+    "module_version_id": "49ea5586-c6b2-433c-8d44-ad1c6978d765",
+    "compiled_source_file_count": 417,
+    "source_manifest": {
+      "path": "../verification/build26/source-identity.json",
+      "sha256": "cd7016ffda62e8a2c37c733c5d51f6cb8e05c7460f6591519cba931aa8e38fb1"
+    },
+    "build_receipt": {
+      "path": "../verification/build26/build-receipt.json",
+      "sha256": "2add0e697dece1f1fb36669ab88c47fa4285d392351482cf113be4a897f1b06a"
+    },
+    "owner_runtime_files_identical_to_build25": {
+      "scripts/csharp/terrain/TerrainSavedConfiguration.cs": "855394f1313c4bfe3368c0ec375e595cc8955905f53b04709b05adbb183a4221",
+      "scripts/csharp/terrain/TerrainSavedConfigurationOwner.cs": "ea81aa9fb31f74ab800ab73439ac3463f28fe568df08c8b3facb17e6d1d6a529"
+    },
+    "mode": "terrain-saved-configuration-owner",
+    "utc": "2026-12-01T08:55:05.2870925Z",
+    "checks": 242,
+    "passed": true,
+    "exit_code": 0,
+    "elapsed_s_from_runner_timestamps": 3.16497,
+    "deadline_seconds": 360,
+    "sampled_peak_private_bytes": 701292544,
+    "sampled_peak_private_mib": 668.8046875,
+    "runner_failure": "",
+    "environment_messages": [],
+    "independent_log_error_scan_clean": true,
+    "measurements": {
+      "borrowed_resources_valid_after_release": true,
+      "exact_storage_bytes_preserved": true,
+      "fixed_slots": 24,
+      "fixed_texture_resources": 6,
+      "native_owner_during_dispose": true,
+      "owner_free_gc_intervals": 4,
+      "repeated_owner_dispose_safe": true,
+      "replace_paths_exercised": 2,
+      "retained_image_views": 0,
+      "retained_references_before_replace": 74,
+      "same_root_child_refresh": {
+        "current_child_only": true,
+        "cycles": 8,
+        "fixed_slots_and_references_bounded": true,
+        "material_values_and_texture_ids_unchanged": true,
+        "original_graph_and_asset_restored": true,
+        "retired_holders_empty": true,
+        "root_identity_unchanged": true
+      },
+      "scope": "Actual fixed default constructors, native/managed source retention and exact storage bytes; unchanged clone/override behavior; both Replace paths; tracked-owner cleanup while native-retained. Owner-level unload ordering simulated; not actual collectible-editor reload or proof of the separate exit139 cause.",
+      "unique_retained_resources_before_replace": 45
+    },
+    "batch_receipt": {
+      "path": "../verification/build26/baseline/receipt.json",
+      "sha256": "6dac686a4b217e6104a72de2823e4c0f403b56b62a9b4ad2cbeb92b3dd87647f"
+    },
+    "semantic_report": {
+      "path": "../verification/build26/baseline/01_terrain-saved-configuration-owner.semantic.json",
+      "sha256": "a140ccb6799cada64e30de5e1a63bfe1dde76fb6730b617e25b1773bbd11c04b"
+    },
+    "logs": [
+      {
+        "path": "../verification/build26/baseline/01_terrain-saved-configuration-owner.engine.log",
+        "sha256": "686f0408d526abfc57473f7784aee4a69c1626492a1b2e03f19d3c5e0921267b"
+      },
+      {
+        "path": "../verification/build26/baseline/01_terrain-saved-configuration-owner.out.log",
+        "sha256": "686f0408d526abfc57473f7784aee4a69c1626492a1b2e03f19d3c5e0921267b"
+      },
+      {
+        "path": "../verification/build26/baseline/01_terrain-saved-configuration-owner.err.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "containing_batch_passed": false,
+    "containing_runner_exit_code": 1,
+    "batch_scope_note": "Only the individual saved-owner result is accepted here. The containing test-first batch intentionally remained failed because its later terrain-restart baseline exposed the separate retained _terrain_material holder before that runtime fix."
+  },
+  "build27_owner_regression": {
+    "assembly_sha256": "b60619366911e18486aebe8368706633ba341b19741240d9b676791c8c924599",
+    "module_version_id": "146ab99b-f566-490f-a555-f7e35d0ff780",
+    "source_manifest": {
+      "path": "../verification/build27/source-identity.json",
+      "sha256": "b29b2fcb24150353126ea24cd8e26c5c38092ab905c306cba84fede020cff89c"
+    },
+    "build_receipt": {
+      "path": "../verification/build27/build-receipt.json",
+      "sha256": "d21ca40d35789551310b466f04f2bcfd661b27c5baa867243c3653bdae2e4732"
+    },
+    "mode": "terrain-saved-configuration-owner",
+    "utc": "2026-12-01T08:57:22.8767823Z",
+    "checks": 242,
+    "passed": true,
+    "exit_code": 0,
+    "elapsed_s_from_runner_timestamps": 2.984856,
+    "deadline_seconds": 360,
+    "sampled_peak_private_bytes": 681910272,
+    "sampled_peak_private_mib": 650.3203125,
+    "environment_messages": [],
+    "independent_log_error_scan_clean": true,
+    "all_owner_measurements_identical_to_build26": true,
+    "same_root_child_refresh_cycles": 8,
+    "batch_receipt": {
+      "path": "../verification/build27/focused/receipt.json",
+      "sha256": "c8222958a4a4ab3c9b196a22ea6557a04004c0793408ec32c7a09ff8ec106c37"
+    },
+    "containing_batch_passed": true,
+    "semantic_report": {
+      "path": "../verification/build27/focused/02_terrain-saved-configuration-owner.semantic.json",
+      "sha256": "cded7c47ce02c9d5d9446a61ee869b2fb11dedba049fe9faa39a78e3d9ed8ae4"
+    },
+    "logs": [
+      {
+        "path": "../verification/build27/focused/02_terrain-saved-configuration-owner.engine.log",
+        "sha256": "686f0408d526abfc57473f7784aee4a69c1626492a1b2e03f19d3c5e0921267b"
+      },
+      {
+        "path": "../verification/build27/focused/02_terrain-saved-configuration-owner.out.log",
+        "sha256": "686f0408d526abfc57473f7784aee4a69c1626492a1b2e03f19d3c5e0921267b"
+      },
+      {
+        "path": "../verification/build27/focused/02_terrain-saved-configuration-owner.err.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "scope": "Fresh strict saved-owner regression on the combined checkpoint candidate. Other build27 terminal, allocation, traversal and rendered-restart outcomes are recorded by their own reports; no new editor-unload or crash-causality claim."
+  }
+}

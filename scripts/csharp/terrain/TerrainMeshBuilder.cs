@@ -24,7 +24,7 @@ public partial class TerrainMeshBuilder : RefCounted
     private TerrainResourceScope? settingsResources;
     public Resource settings
     {
-        get => settingsResource ??= GD.Load<Resource>("res://config/world/terrain_settings.tres");
+        get => settingsResource ??= TerrainSavedConfiguration.Load<Resource>("res://config/world/terrain_settings.tres");
         set => settingsResource=value;
     }
     public bool profile_build { get; set; }

@@ -1,0 +1,302 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-12-01T08:59:40.766913+00:00",
+  "status": "Focused before/after checks passed with identical workload hashes and strictly lower measured allocations. Whole-workload frame/memory acceptance remains separate.",
+  "base_commit": "c47dca78ac754cab70c69e5d7935b832438ef14a",
+  "implementations": [
+    {
+      "file": "scripts/csharp/terrain/TerrainRingStream.cs",
+      "change": "Reuse one private inherited-priority dictionary between live reranks; replace CollisionInterests.Any and jobs.Keys.Any closures/enumerators with equivalent early-exit loops. Preserve exact-key checks, coarse-level lattice filtering and priority/contains order. Clear private scratch on stream disposal.",
+      "capacity": "Dictionary holds scalar keys and value-type priorities. Capacity is a high-water mark per live stream, governed by demanded dependency groups; no native/resource graph is stored and arbitrary public plans are not assigned a universal byte bound."
+    },
+    {
+      "file": "scripts/csharp/terrain/TerrainRingTransitions.cs",
+      "change": "Reuse visits/resolved and updates/dependencies across patches within a single synchronous Stitch/NormalizeBoundaries call. Clear at the beginning of every patch, including after hits and empty patches. Scratch never escapes into output products, and independent calls share no mutable scratch.",
+      "capacity": "Per-call capacity grows to the largest participating patch then becomes collectible. Existing persistent boundary-owner-map policy is unchanged."
+    }
+  ],
+  "measurements": [
+    {
+      "operation": "Moving-priority ranks",
+      "measurement": "moving_rank_total_bytes",
+      "before_bytes": 15319040,
+      "after_bytes": 77824,
+      "saved_bytes": 15241216,
+      "reduction_percent": 99.49197860962566
+    },
+    {
+      "operation": "Stationary-priority ranks",
+      "measurement": "stationary_rank_total_bytes",
+      "before_bytes": 114688,
+      "after_bytes": 77824,
+      "saved_bytes": 36864,
+      "reduction_percent": 32.142857142857146
+    },
+    {
+      "operation": "Pending-lattice queue drain",
+      "measurement": "queue_drain_total_bytes",
+      "before_bytes": 2650528,
+      "after_bytes": 96,
+      "saved_bytes": 2650432,
+      "reduction_percent": 99.99637808014101
+    },
+    {
+      "operation": "Mixed-hit seam transitions",
+      "measurement": "mixed_total_bytes",
+      "before_bytes": 1903264,
+      "after_bytes": 1518752,
+      "saved_bytes": 384512,
+      "reduction_percent": 20.202767456327656
+    },
+    {
+      "operation": "All-hit seam transitions",
+      "measurement": "all_hit_total_bytes",
+      "before_bytes": 502304,
+      "after_bytes": 190176,
+      "saved_bytes": 312128,
+      "reduction_percent": 62.13926227941645
+    }
+  ],
+  "protocol": {
+    "counter": "GC.GetAllocatedBytesForCurrentThread",
+    "rounds": 4,
+    "allocation_intervals": "Warm method paths/capacities first; exclude fixture construction, cache resets, assertions, hashes and evidence serialization. Retain the existing 144-patch owner-map fixture and all its assertions.",
+    "scheduler": "100 requested owners, two collision interests; 128 ranking iterations per round; four complete 100-owner drains. Production retained-versus-fresh history oracle covers focus changes, required exits, clearing support, horizon deferral/resumption, exact admission order and unchanged generation/cancellation.",
+    "transition": "13 patches: four separated coarse/two-fine groups plus an isolated empty patch. Deliberately populate normalization updates and coarse-edge visits; mixed hits/misses and all hits; late cancellation ordinals15/32 followed by exact recovery.",
+    "before_after_enforcement": "C# VerifyImprovement helpers executed in the after process through allocation-baseline=<before semantic receipt>. A supplied failing/wrong-mode receipt is rejected; workload/order/numerical hashes must match and each targeted total must strictly decrease. No timing or performance threshold weakened."
+  },
+  "comparison": {
+    "all_targeted_allocation_totals_lower": true,
+    "baseline_sha256": "6E36497898CEF824CF6D98402E6B747A25B5A86E735FDB9C3986F6EA8BCB320F",
+    "same_workload_and_exact_outputs": true
+  },
+  "build_association": {
+    "before": {
+      "build": "build26",
+      "assembly_sha256": "bf003485cad641936fe073f5d73d0b9e18eab0e046a1fc55b9aff5b1469cc7ba",
+      "module_version_id": "49ea5586-c6b2-433c-8d44-ad1c6978d765",
+      "build_receipt": {
+        "exit_code": 0,
+        "source_unchanged_during_build": true,
+        "elapsed_s": 18.149064486002317,
+        "build_log_sha256": "38aac49180923d57f63ffedae5f697a6430a3f4c49875c5ded38a818256bd3a2",
+        "assembly_sha256": "bf003485cad641936fe073f5d73d0b9e18eab0e046a1fc55b9aff5b1469cc7ba"
+      },
+      "source_manifest_sha256": "cd7016ffda62e8a2c37c733c5d51f6cb8e05c7460f6591519cba931aa8e38fb1"
+    },
+    "after": {
+      "build": "build27",
+      "assembly_sha256": "b60619366911e18486aebe8368706633ba341b19741240d9b676791c8c924599",
+      "module_version_id": "146ab99b-f566-490f-a555-f7e35d0ff780",
+      "build_receipt": {
+        "exit_code": 0,
+        "source_unchanged_during_build": true,
+        "elapsed_s": 17.82657905999804,
+        "build_log_sha256": "4cda7d402d48256849784a621a5449e8aec443c80d5f7bbd0b33134fed342bf7",
+        "assembly_sha256": "b60619366911e18486aebe8368706633ba341b19741240d9b676791c8c924599"
+      },
+      "source_manifest_sha256": "b29b2fcb24150353126ea24cd8e26c5c38092ab905c306cba84fede020cff89c"
+    }
+  },
+  "changed_compiled_sources": [
+    "scripts/csharp/terrain/ChunkTerrain.cs",
+    "scripts/csharp/terrain/ChunkTerrainLifetime.cs",
+    "scripts/csharp/terrain/TerrainRingStream.cs",
+    "scripts/csharp/terrain/TerrainRingTransitions.cs"
+  ],
+  "unchanged_regression_sources": {
+    "tools/csharp/TerrainTransitionAllocationChecks.cs": "e64088cc160e3adcab4036596e010fda1fbff704f06199cc2ca8dc8cf1fd4932",
+    "tools/csharp/TerrainSchedulingAllocationChecks.cs": "b8bfcfe6959a5dd6a982c64cb8944d9907f9a1065990991cf232943c651f14b7",
+    "tools/csharp/TerrainTransitionScratchChecks.cs": "57a773d7e290d9c554e00572d19fa19591897799aa129034ed7a5f86f25ed3c1"
+  },
+  "processes": {
+    "before": {
+      "semantic_sha256": "6e36497898cef824cf6d98402e6b747a25b5a86e735fdb9c3986f6ea8bcb320f",
+      "semantic_checks": 9400,
+      "measurements": {
+        "new_owner_map_allocated_bytes": 3044960,
+        "patches": 144,
+        "repetitions": 4,
+        "reused_owner_map_allocated_bytes": 976192,
+        "scheduler_hotspots": {
+          "collision_interests": 2,
+          "drain_choice_sha256": "113C0297C1EB7DCA97D8A96F41311037A3F70AA87FACC20A87AB44D2E62CC74F",
+          "drained_owners": 400,
+          "history_choice_sha256": "C57351B837C551DC2459D22DA66BEDA0681D78EB5C5702C33DDEFF54E7B0E1E1",
+          "iterations_per_round": 128,
+          "moving_rank_allocated_bytes": [
+            3829760,
+            3829760,
+            3829760,
+            3829760
+          ],
+          "moving_rank_total_bytes": 15319040,
+          "patches": 100,
+          "queue_drain_allocated_bytes": [
+            662632,
+            662632,
+            662632,
+            662632
+          ],
+          "queue_drain_total_bytes": 2650528,
+          "rounds": 4,
+          "schema": 1,
+          "scope": "Calling-thread allocation after explicit warmup; setup, assertions, hashing and evidence dictionaries excluded. Ranking keeps the backlog intact; queue drain includes real empty-job lattice guards. No wall-clock threshold or claim about occupied native-worker latency.",
+          "stationary_rank_allocated_bytes": [
+            28672,
+            28672,
+            28672,
+            28672
+          ],
+          "stationary_rank_total_bytes": 114688
+        },
+        "scope": "Identical already-cached numerical meshes; same boundary-owner decisions and publication identity. Actual shared-boundary/CPU-GPU/collision parity remains covered by rings-only.",
+        "transition_hotspots": {
+          "all_hit_allocated_bytes": [
+            125576,
+            125576,
+            125576,
+            125576
+          ],
+          "all_hit_total_bytes": 502304,
+          "cancellation_callback_ordinals": [
+            15,
+            32
+          ],
+          "input_sha256": "CF527AF1A4049EBFCACB93963AED534AEB8199FCF507FAF0A14761E554C35F14",
+          "mixed_allocated_bytes": [
+            475816,
+            475816,
+            475816,
+            475816
+          ],
+          "mixed_boundary_hits": 8,
+          "mixed_hits": 24,
+          "mixed_misses": 28,
+          "mixed_total_bytes": 1903264,
+          "output_sha256": "0D90A8203D7202CA0E95E8121FFC42F582A52B9EBE88D978AB4C1EDE79BACAE5",
+          "patches": 13,
+          "rounds": 4,
+          "schema": 1,
+          "scope": "Four separated masked-parent/two-child groups and one empty patch; exact managed vertex/normal/color/UV/material/control/topology channels, borrowed collision identity, input immutability and late cancellation/recovery. Per-call allocation only: fixture/cache setup and assertions excluded; owner-map capacity warmed. No wall-clock threshold. Full GPU/water/real-collision coverage remains in existing rings/native checks."
+        }
+      },
+      "strict_runner_record": {
+        "mode": "terrain-transition-allocation",
+        "passed": true,
+        "started_utc": "2026-12-01T08:55:05.4590628Z",
+        "completed_utc": "2026-12-01T08:55:06.3791053Z",
+        "exit_code": 0,
+        "deadline_seconds": 360,
+        "assembly_sha256": "bf003485cad641936fe073f5d73d0b9e18eab0e046a1fc55b9aff5b1469cc7ba",
+        "report_mode": "transition-allocation",
+        "sampled_peak_private_bytes": 235659264,
+        "environment_messages": [],
+        "log_prefix": "/workspace/scratch/652c81619d58/predator-isle/.godot/csharp_checks/20261201T085502283/02_terrain-transition-allocation",
+        "failure": ""
+      },
+      "batch_passed": false,
+      "batch_scope_note": "The before allocation process passed; its containing batch intentionally failed the separate generated-material retention regression."
+    },
+    "after": {
+      "semantic_sha256": "bfa601a959566909342d03a1dca8cc0aeaf46f84b089119b06840afbe73bd2d6",
+      "semantic_checks": 9422,
+      "measurements": {
+        "comparison": {
+          "all_targeted_allocation_totals_lower": true,
+          "baseline_sha256": "6E36497898CEF824CF6D98402E6B747A25B5A86E735FDB9C3986F6EA8BCB320F",
+          "same_workload_and_exact_outputs": true
+        },
+        "new_owner_map_allocated_bytes": 2972096,
+        "patches": 144,
+        "repetitions": 4,
+        "reused_owner_map_allocated_bytes": 903328,
+        "scheduler_hotspots": {
+          "collision_interests": 2,
+          "drain_choice_sha256": "113C0297C1EB7DCA97D8A96F41311037A3F70AA87FACC20A87AB44D2E62CC74F",
+          "drained_owners": 400,
+          "history_choice_sha256": "C57351B837C551DC2459D22DA66BEDA0681D78EB5C5702C33DDEFF54E7B0E1E1",
+          "iterations_per_round": 128,
+          "moving_rank_allocated_bytes": [
+            19456,
+            19456,
+            19456,
+            19456
+          ],
+          "moving_rank_total_bytes": 77824,
+          "patches": 100,
+          "queue_drain_allocated_bytes": [
+            24,
+            24,
+            24,
+            24
+          ],
+          "queue_drain_total_bytes": 96,
+          "rounds": 4,
+          "schema": 1,
+          "scope": "Calling-thread allocation after explicit warmup; setup, assertions, hashing and evidence dictionaries excluded. Ranking keeps the backlog intact; queue drain includes real empty-job lattice guards. No wall-clock threshold or claim about occupied native-worker latency.",
+          "stationary_rank_allocated_bytes": [
+            19456,
+            19456,
+            19456,
+            19456
+          ],
+          "stationary_rank_total_bytes": 77824
+        },
+        "scope": "Identical already-cached numerical meshes; same boundary-owner decisions and publication identity. Actual shared-boundary/CPU-GPU/collision parity remains covered by rings-only.",
+        "transition_hotspots": {
+          "all_hit_allocated_bytes": [
+            47544,
+            47544,
+            47544,
+            47544
+          ],
+          "all_hit_total_bytes": 190176,
+          "cancellation_callback_ordinals": [
+            15,
+            32
+          ],
+          "input_sha256": "CF527AF1A4049EBFCACB93963AED534AEB8199FCF507FAF0A14761E554C35F14",
+          "mixed_allocated_bytes": [
+            379688,
+            379688,
+            379688,
+            379688
+          ],
+          "mixed_boundary_hits": 8,
+          "mixed_hits": 24,
+          "mixed_misses": 28,
+          "mixed_total_bytes": 1518752,
+          "output_sha256": "0D90A8203D7202CA0E95E8121FFC42F582A52B9EBE88D978AB4C1EDE79BACAE5",
+          "patches": 13,
+          "rounds": 4,
+          "schema": 1,
+          "scope": "Four separated masked-parent/two-child groups and one empty patch; exact managed vertex/normal/color/UV/material/control/topology channels, borrowed collision identity, input immutability and late cancellation/recovery. Per-call allocation only: fixture/cache setup and assertions excluded; owner-map capacity warmed. No wall-clock threshold. Full GPU/water/real-collision coverage remains in existing rings/native checks."
+        }
+      },
+      "strict_runner_record": {
+        "mode": "terrain-transition-allocation",
+        "passed": true,
+        "started_utc": "2026-12-01T08:57:19.0552736Z",
+        "completed_utc": "2026-12-01T08:57:20.0876533Z",
+        "exit_code": 0,
+        "deadline_seconds": 360,
+        "assembly_sha256": "b60619366911e18486aebe8368706633ba341b19741240d9b676791c8c924599",
+        "report_mode": "transition-allocation",
+        "sampled_peak_private_bytes": 231424000,
+        "environment_messages": [],
+        "log_prefix": "/workspace/scratch/652c81619d58/predator-isle/.godot/csharp_checks/20261201T085719047/01_terrain-transition-allocation",
+        "failure": ""
+      },
+      "batch_passed": true,
+      "batch_scope_note": "All three focused after processes passed."
+    }
+  },
+  "limitations": [
+    "These are deterministic focused calling-thread allocation observations, not rendered frame-rate or whole-process savings.",
+    "The queue drain has an empty native-job map; it covers the real lattice guard path but does not measure occupied worker latency. Existing scheduling/native/collision tests cover active jobs.",
+    "Numerical channel and cache identity comparisons do not replace the existing full rings/GPU/water/real-collision coverage.",
+    "The same build27 also adds terminal terrain reference release. The compared allocation test creates no live ChunkTerrain world; exact allocation-test sources match build26.",
+    "Earlier diagnostic traces and full performance cohorts are preserved separately and are not pooled with these measurements."
+  ]
+}

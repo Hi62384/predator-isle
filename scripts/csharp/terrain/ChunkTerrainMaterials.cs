@@ -40,7 +40,7 @@ public partial class ChunkTerrain
     public void _refresh_ground_settings(bool force)
     {
         if(ground_material_settings is null)return;string path=ground_material_settings.ResourcePath;
-        if(auto_reload_ground_settings&&path.Length>0){long modified=(long)FileAccess.GetModifiedTime(path);if(!force&&modified!=_ground_file_time){var updated=ResourceLoader.Load(path,"",ResourceLoader.CacheMode.Replace);if(updated is PredatorIsle.Rendering.GroundMaterialSettings||(updated is not null&&updated.HasMethod("uniforms")))ground_material_settings=updated;}_ground_file_time=modified;}
+        if(auto_reload_ground_settings&&path.Length>0){long modified=(long)FileAccess.GetModifiedTime(path);if(!force&&modified!=_ground_file_time){var updated=ResourceLoader.Load(path,"",ResourceLoader.CacheMode.Replace);if(updated is PredatorIsle.Rendering.GroundMaterialSettings||(updated is not null&&updated.HasMethod("uniforms"))){ground_material_settings=updated;TerrainSavedConfiguration.RefreshIfFixed(path,updated);}}_ground_file_time=modified;}
         var values=ground_material_settings.Call("uniforms").AsGodotDictionary();if(force||!values.RecursiveEqual(_ground_uniform_cache)){foreach(var m in _material_variants())foreach(var p in values.Keys)Obj<ShaderMaterial>(m).SetShaderParameter(p.AsStringName(),values[p]);_ground_uniform_cache=values;}
     }
     public void cycle_debug_view()=>set_debug_view((terrain_debug_view+1)%154);

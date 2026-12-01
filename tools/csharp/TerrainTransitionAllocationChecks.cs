@@ -1,7 +1,10 @@
 using Godot;
 using PredatorIsle.Terrain;
 using System;
+using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using A=Godot.Collections.Array;
 using D=Godot.Collections.Dictionary;
 
@@ -55,9 +58,32 @@ internal static class TerrainTransitionAllocationChecks
         cache.Clear();
         require(cache.BoundaryScratchCapacity==0&&cache.BoundaryScratchBytes==0,
             "Transition cache shutdown retained its scratch allocation.");
-        return new D{["patches"]=patches.Length,["repetitions"]=4,
+        var result=new D{["patches"]=patches.Length,["repetitions"]=4,
             ["new_owner_map_allocated_bytes"]=baselineBytes,["reused_owner_map_allocated_bytes"]=reusedBytes,
             ["scope"]="Identical already-cached numerical meshes; same boundary-owner decisions and publication identity. Actual shared-boundary/CPU-GPU/collision parity remains covered by rings-only."};
+        result["scheduler_hotspots"]=TerrainSchedulingAllocationChecks.Run(require);
+        result["transition_hotspots"]=TerrainTransitionScratchChecks.Run(require);
+        const string baselineArgument="allocation-baseline=";
+        var baselines=OS.GetCmdlineUserArgs().Where(value=>value.StartsWith(baselineArgument,StringComparison.Ordinal)).ToArray();
+        if(baselines.Length>0)
+        {
+            require(baselines.Length==1,"Supply exactly one allocation baseline receipt.");
+            byte[] bytes=File.ReadAllBytes(baselines[0][baselineArgument.Length..]);
+            using var parsed=Json.ParseString(Encoding.UTF8.GetString(bytes));
+            using var receipt=parsed.AsGodotDictionary();
+            require(receipt["passed"].AsBool()&&receipt["mode"].AsString()=="transition-allocation",
+                "The allocation baseline must be a passing transition-allocation semantic receipt.");
+            using var before=receipt["measurements"].AsGodotDictionary();
+            using var beforeScheduling=before["scheduler_hotspots"].AsGodotDictionary();
+            using var afterScheduling=result["scheduler_hotspots"].AsGodotDictionary();
+            using var beforeTransitions=before["transition_hotspots"].AsGodotDictionary();
+            using var afterTransitions=result["transition_hotspots"].AsGodotDictionary();
+            TerrainSchedulingAllocationChecks.VerifyImprovement(beforeScheduling,afterScheduling,require);
+            TerrainTransitionScratchChecks.VerifyImprovement(beforeTransitions,afterTransitions,require);
+            result["comparison"]=new D{["baseline_sha256"]=Convert.ToHexString(SHA256.HashData(bytes)),
+                ["same_workload_and_exact_outputs"]=true,["all_targeted_allocation_totals_lower"]=true};
+        }
+        return result;
 
         TerrainRingMeshGeometry.Data Surface(TerrainRingLayout.Patch patch)
         {

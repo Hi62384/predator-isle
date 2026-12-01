@@ -65,6 +65,7 @@ public partial class TerrainRestartChecks : Node
 
             var worldScene = GD.Load<PackedScene>("res://scenes/main.tscn");
             bool sawTerrainJob = false, sawCaveJob = false;
+            D generatedStop = new();
             double baselineNodes = Performance.GetMonitor(Performance.Monitor.ObjectNodeCount);
             double baselineOrphans = Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount);
             int cycleCount = 6;
@@ -98,6 +99,7 @@ public partial class TerrainRestartChecks : Node
                     foreach (string key in new[] { "requested", "ready", "pending", "jobs", "active", "staged",
                         "cache_bytes", "ground_cell_cache_bytes", "local_publications", "publication_wait" })
                         before[key] = progress.GetValueOrDefault(key);
+                using var terminal = i == 0 ? TerrainStoppedGeneratedReferencesChecks.Capture(terrain, Require) : null;
                 timer.Restart();
                 world.Free();
                 double stopMs = timer.Elapsed.TotalMilliseconds;
@@ -107,6 +109,11 @@ public partial class TerrainRestartChecks : Node
                 Require(stopMs < 5000, "Stopping active terrain/cave jobs exceeded five seconds.");
                 Require(TerrainStartupDiagnostics.LastStage == "terrain shutdown completed",
                     "World shutdown failed to complete its recorded resource release order.");
+                if (terminal is not null)
+                {
+                    generatedStop = terminal.AssertReleased(Require);
+                    terminal.Dispose();
+                }
                 await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
                 // Collection is a test-only pressure probe, never a runtime policy.
                 GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
@@ -160,6 +167,7 @@ public partial class TerrainRestartChecks : Node
             {
                 ["cycles"] = cycles, ["startup_interruptions"] = 4,
                 ["shader_interruptions"] = shaderInterruptions,
+                ["generated_stop_holders"] = generatedStop,
                 ["journal_read_with_live_writer"] = true,
                 ["journal_append_with_reader_open"] = true,
                 ["renderer"] = RenderingServer.GetCurrentRenderingMethod(),

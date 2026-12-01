@@ -80,11 +80,15 @@ public static class TerrainRingTransitions
             }
             return null;
         }
+        // Per-call scratch is consumed synchronously and never stored in a published product.
+        var visits=new List<(int Index,TerrainRingLayout.Patch Owner)>();
+        var resolved=new Dictionary<int,(float Height,Vector3 Normal,Color Weights,float MaterialUp)>();
         // Coarser rings are finalized first, so a corner shared by three levels has one height.
         foreach(var patch in plan.Patches.OrderByDescending(p=>p.Key.Z).ThenBy(p=>originals[p.Key].Topology.Denominator))
         {
             if(cancelled?.Invoke()==true)throw new OperationCanceledException();
-            var original=originals[patch.Key];int row=original.Topology.Axis.Length;var visits=new List<(int Index,TerrainRingLayout.Patch Owner)>();
+            var original=originals[patch.Key];int row=original.Topology.Axis.Length;
+            visits.Clear();resolved.Clear();
             for(int i=0;i<row;i++)
             {
                 Find(i,0,-epsilon);Find((row-1)*row+i,0,epsilon);Find(i*row,-epsilon,0);Find(i*row+row-1,epsilon,0);
@@ -95,7 +99,7 @@ public static class TerrainRingTransitions
             if(cache is not null&&cache.Entries.TryGetValue(key,out var saved))
             {cache.Hits++;next[key]=saved;final[patch.Key]=saved.Data;stitched+=saved.Count;maxAdjustment=Math.Max(maxAdjustment,saved.Adjustment);continue;}
             if(cache is not null)cache.Misses++;
-            var resolved=new Dictionary<int,(float Height,Vector3 Normal,Color Weights,float MaterialUp)>();Working? mesh=null;double adjustment=0;
+            Working? mesh=null;double adjustment=0;
             if(visits.Count>0)
             {
                 mesh=new Working(original);
@@ -175,12 +179,14 @@ public static class TerrainRingTransitions
                 owners.TryAdd(WorldKey(data,index),new BoundaryOwner(patch.Key,index));
         }
         var next=new Dictionary<string,(TerrainRingMeshGeometry.Data Data,int Count,double Adjustment)>();
+        var updates=new List<(int Index,float Height,Vector3 Normal,Color Weights,float MaterialUp)>();
+        var dependencies=new HashSet<long>();
         count=0;adjustment=0;
         foreach(var patch in plan.Patches)
         {
             if(cancelled?.Invoke()==true)throw new OperationCanceledException();
             var original=originals[patch.Key];var source=views[patch.Key];
-            var updates=new List<(int Index,float Height,Vector3 Normal,Color Weights,float MaterialUp)>();var dependencies=new HashSet<long>();
+            updates.Clear();dependencies.Clear();
             double maximum=0;
             foreach(int index in BoundaryIndices(original.Topology.Axis.Length))
             {

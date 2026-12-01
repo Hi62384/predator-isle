@@ -1,3 +1,4 @@
+using PredatorIsle.Terrain;
 using Godot;
 using System;
 
@@ -18,7 +19,7 @@ public partial class SharedCaveSettings : Resource
     [Export(PropertyHint.Range,"1,24,1")]public int entrances_per_region {get;set;}=1;
     [Export(PropertyHint.Range,"0,2,0.05")]public double underground_branch_density {get;set;}=1;
     [ExportGroup("Graph-Aware Cave Biomes")]
-    [Export]public Resource? biome_regions {get;set;}=GD.Load<Resource>("res://config/caves/cave_biome_regions.tres");
+    [Export]public Resource? biome_regions {get;set;}=TerrainSavedConfiguration.Load<Resource>("res://config/caves/cave_biome_regions.tres");
     [ExportGroup("Default Geology")]
     [Export]public bool chamber_variety {get;set;}=true;
     [Export]public bool geological_morphology {get;set;}=true;
