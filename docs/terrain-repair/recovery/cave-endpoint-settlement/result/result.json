@@ -1,0 +1,641 @@
+{
+  "schema": 1,
+  "kind": "exact-original-runtime-cave-stop-settlement-result",
+  "status": "native-and-workflow-pass",
+  "source_commit": "92e0eb4beea995967a2907995b3d5656282fd7f8",
+  "source_tree": "957fc61f8790f83a288074f5814fde0e5f8af406",
+  "runtime_commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+  "runtime_tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
+  "branch": "dev/terrain-cave-stop-validation",
+  "run": {
+    "id": 46730256809,
+    "job_id": 142939338109,
+    "url": "https://github.com/Hi62384/predator-isle/actions/runs/46730256809",
+    "conclusion": "success"
+  },
+  "controls": {
+    "clean_builds": 3,
+    "warnings": 0,
+    "errors": 0,
+    "parser": 5,
+    "storage": 8,
+    "sos_type_lookup": 25,
+    "fixed_endpoint_dispatch": 3,
+    "native_guard": 91,
+    "owning_capture_controller": 74,
+    "in_game_oracle": 89
+  },
+  "native": {
+    "pid": 4025,
+    "exit": 0,
+    "joined": true,
+    "drained": true,
+    "inputs_unchanged": true,
+    "guarded_files_before": 1368,
+    "guarded_files_after": 1368,
+    "runtime_error_lines": 0,
+    "native_started_utc": "2026-12-01T19:51:07.639724Z",
+    "native_completed_utc": "2026-12-01T19:51:30.5449193Z",
+    "receipt_completed_utc": "2026-12-01T19:51:30.7548626Z",
+    "deadline_seconds": 360,
+    "memory_limit_mib": 2048,
+    "sampled_peak_private_bytes": 1563889664,
+    "game_assembly_sha256": "400fd8cb4c8cf03d322e5927c90ad86bf57c4682e31be15cc3b0b6047aa9aafb",
+    "game_mvid": "1557b438-c89d-486f-9c81-3fdc154da2fd",
+    "game_assembly_bytes": 5043200,
+    "actual_clr": "8.0.34",
+    "game_dump": null,
+    "owned_processes_finished": true,
+    "private_cleanup_succeeded": true,
+    "diagnostic_exit": 0,
+    "after_guard_exit": 0
+  },
+  "semantic": {
+    "passed": true,
+    "checks": 4564,
+    "mode": "live-cave-stop-settlement",
+    "source_hash_count": 691,
+    "accepted": true,
+    "terrain_owners": 300,
+    "ground_queries": 9,
+    "distinct_ground_bodies": 6,
+    "cave_floor_queries": 3,
+    "distinct_cave_cells": 1,
+    "distinct_cave_shapes": 1,
+    "current_cut_queries": 3,
+    "endpoint": "(853.8931, 26.03286, 79.08285)",
+    "mouth": "(853.8931, 62.03286, 79.08285)",
+    "region": "(0, 0)",
+    "canonical_bundle_id": 2,
+    "canonical_generation": 1,
+    "terrain_generation": 11,
+    "partition_revision": 11,
+    "committed_revision": 11,
+    "source_revision": 1,
+    "stopped_terrain_tick": 893,
+    "first_stable_tick": 1096,
+    "second_stable_tick": 1097,
+    "final_terrain_tick": 1099,
+    "ready_physics_frame": 1264,
+    "audited_physics_frame": 1266,
+    "elapsed_since_stop_ms": 3981,
+    "extension_elapsed_ms": 3986,
+    "extension_deadline_ms": 90000,
+    "selection_ms": 2,
+    "selection_tested_columns": 1,
+    "selection_tested_points": 17,
+    "observations": 206,
+    "cut_columns": [
+      "(12, 0)",
+      "(13, 0)",
+      "(12, 1)",
+      "(13, 1)",
+      "(14, 1)",
+      "(13, 2)",
+      "(14, 2)",
+      "(15, 2)",
+      "(14, 3)",
+      "(15, 3)",
+      "(16, 3)",
+      "(17, 3)",
+      "(15, 4)",
+      "(16, 4)",
+      "(17, 4)"
+    ],
+    "original_mouth_columns": [
+      "(12, 0)",
+      "(13, 0)",
+      "(12, 1)",
+      "(13, 1)"
+    ],
+    "cell_records": 118,
+    "wanted_cells": 114,
+    "retained_outside_wanted": 4,
+    "enabled_cells": 52,
+    "completed_empty_cells": 66,
+    "cut_patch_cells": 35,
+    "terrain_owner_identity_sha256": "06872e64554ea40d39bf00865beb7fb5853f1757b3156d5b6e43b659da7a2f66",
+    "committed_cave_cut_id": "-9223371769593719996",
+    "cut_mask_id": "-9223371897603879216",
+    "canonical_floor_probes": [
+      {
+        "canonical_air_distance": -4,
+        "canonical_rock_distance": 0.262498588642129,
+        "cell": "(13, 0, 1)",
+        "point": "(853.8931, 26.03286, 79.08285)",
+        "support": "(853.8931, 4.032856, 79.08285)"
+      },
+      {
+        "canonical_air_distance": -3.97894810118899,
+        "canonical_rock_distance": 0.314647145544163,
+        "cell": "(13, 0, 1)",
+        "point": "(854.3931, 26.03286, 79.08285)",
+        "support": "(854.3931, 4.032856, 79.08285)"
+      },
+      {
+        "canonical_air_distance": -4,
+        "canonical_rock_distance": 1.03379684682185,
+        "cell": "(13, 0, 1)",
+        "point": "(853.8931, 26.03286, 79.58285)",
+        "support": "(853.8931, 3.032856, 79.58285)"
+      }
+    ],
+    "ground_rays": [
+      {
+        "body_id": 253705064205,
+        "cell": "(28, 1)",
+        "hit": "(912.0, 69.83008, 48.0)",
+        "kind": "requested-body",
+        "node_id": 253688285677,
+        "owner": "(28, 1, 0)"
+      },
+      {
+        "body_id": 255500224759,
+        "cell": "(25, 4)",
+        "hit": "(816.0, 59.87305, 144.0)",
+        "kind": "requested-body",
+        "node_id": 255483449873,
+        "owner": "(25, 4, 0)"
+      },
+      {
+        "body_id": 92912224875,
+        "cell": "(28, 0)",
+        "hit": "(912.0, 70.27539, 16.0)",
+        "kind": "requested-body",
+        "node_id": 92895447625,
+        "owner": "(28, 0, 0)"
+      },
+      {
+        "body_id": 111954365360,
+        "cell": "(24, 4)",
+        "hit": "(784.0, 61.31055, 144.0)",
+        "kind": "requested-body",
+        "node_id": 111937588227,
+        "owner": "(24, 4, 0)"
+      },
+      {
+        "body_id": 81117841258,
+        "cell": "(26, -1)",
+        "hit": "(848.0, 62.00586, -16.0)",
+        "kind": "requested-body",
+        "node_id": 81101064041,
+        "owner": "(5, -1, 1)"
+      },
+      {
+        "body_id": 256238425081,
+        "cell": "(23, 2)",
+        "hit": "(752.0, 56.89062, 80.0)",
+        "kind": "requested-body",
+        "node_id": 256221647861,
+        "owner": "(4, 0, 1)"
+      },
+      {
+        "body_id": 81117841258,
+        "cell": "(25, -1)",
+        "hit": "(816.0, 59.99805, -16.0)",
+        "kind": "requested-body",
+        "node_id": 81101064041,
+        "owner": "(5, -1, 1)"
+      },
+      {
+        "body_id": 81117841258,
+        "cell": "(27, -1)",
+        "hit": "(880.0, 63.87695, -16.0)",
+        "kind": "requested-body",
+        "node_id": 81101064041,
+        "owner": "(5, -1, 1)"
+      },
+      {
+        "body_id": 256238425081,
+        "cell": "(23, 1)",
+        "hit": "(752.0, 56.58984, 48.0)",
+        "kind": "requested-body",
+        "node_id": 256221647861,
+        "owner": "(4, 0, 1)"
+      }
+    ],
+    "floor_rays": [
+      {
+        "body_id": 86553659934,
+        "cell": "(13, 0, 1)",
+        "current_cut_id": "-9223371769593719996",
+        "exact_shape_owner": true,
+        "hit": "(853.8931, 4.304491, 79.08285)",
+        "kind": "current-cut-patch",
+        "mesh_id": "-9223371950435333608",
+        "node_id": 86536882717,
+        "normal": "(-0.107243, 0.942184, 0.31747)",
+        "origin": "(853.8931, 26.03286, 79.08285)",
+        "physics_shape_index": 0,
+        "physics_shape_owner_id": 0,
+        "requested_terrain_parent": "(26, 2, 0)",
+        "shape_id": "-9223371950267561440",
+        "shape_node_id": 86570437151
+      },
+      {
+        "body_id": 86553659934,
+        "cell": "(13, 0, 1)",
+        "current_cut_id": "-9223371769593719996",
+        "exact_shape_owner": true,
+        "hit": "(854.3931, 4.378065, 79.08285)",
+        "kind": "current-cut-patch",
+        "mesh_id": "-9223371950435333608",
+        "node_id": 86536882717,
+        "normal": "(-0.083397, 0.935164, 0.344258)",
+        "origin": "(854.3931, 26.03286, 79.08285)",
+        "physics_shape_index": 0,
+        "physics_shape_owner_id": 0,
+        "requested_terrain_parent": "(26, 2, 0)",
+        "shape_id": "-9223371950267561440",
+        "shape_node_id": 86570437151
+      },
+      {
+        "body_id": 86553659934,
+        "cell": "(13, 0, 1)",
+        "current_cut_id": "-9223371769593719996",
+        "exact_shape_owner": true,
+        "hit": "(853.8931, 4.136017, 79.58285)",
+        "kind": "current-cut-patch",
+        "mesh_id": "-9223371950435333608",
+        "node_id": 86536882717,
+        "normal": "(-0.107243, 0.942184, 0.31747)",
+        "origin": "(853.8931, 26.03286, 79.58285)",
+        "physics_shape_index": 0,
+        "physics_shape_owner_id": 0,
+        "requested_terrain_parent": "(26, 2, 0)",
+        "shape_id": "-9223371950267561440",
+        "shape_node_id": 86570437151
+      }
+    ],
+    "checkpoints": [
+      {
+        "actual_owners": 0,
+        "bundle_id": 2,
+        "cave_generation": 1,
+        "committed_revision": 0,
+        "committed_source_revision": 1,
+        "cut_id": "-9223371834102116201",
+        "elapsed_ms": 26,
+        "host_source_revision": 1,
+        "partition_revision": 11,
+        "physics_frame": 1038,
+        "publication_pending": false,
+        "reason": "current cave cell request is incomplete",
+        "requested_owners": 300,
+        "requested_source_revision": 1,
+        "terrain_generation": 11,
+        "terrain_tick": 894,
+        "wanted_cells": 114
+      },
+      {
+        "actual_owners": 0,
+        "bundle_id": 2,
+        "cave_generation": 1,
+        "committed_revision": 0,
+        "committed_source_revision": 1,
+        "cut_id": "-9223371769593719996",
+        "elapsed_ms": 1027,
+        "host_source_revision": 1,
+        "partition_revision": 11,
+        "physics_frame": 1099,
+        "publication_pending": true,
+        "reason": "current cave cell request is incomplete",
+        "requested_owners": 300,
+        "requested_source_revision": 1,
+        "terrain_generation": 11,
+        "terrain_tick": 950,
+        "wanted_cells": 114
+      },
+      {
+        "actual_owners": 0,
+        "bundle_id": 2,
+        "cave_generation": 1,
+        "committed_revision": 0,
+        "committed_source_revision": 1,
+        "cut_id": "-9223371769593719996",
+        "elapsed_ms": 2036,
+        "host_source_revision": 1,
+        "partition_revision": 11,
+        "physics_frame": 1157,
+        "publication_pending": false,
+        "reason": "current cave cell request is incomplete",
+        "requested_owners": 300,
+        "requested_source_revision": 1,
+        "terrain_generation": 11,
+        "terrain_tick": 998,
+        "wanted_cells": 114
+      },
+      {
+        "actual_owners": 300,
+        "bundle_id": 2,
+        "cave_generation": 1,
+        "committed_revision": 11,
+        "committed_source_revision": 1,
+        "cut_id": "-9223371769593719996",
+        "elapsed_ms": 3049,
+        "host_source_revision": 1,
+        "partition_revision": 11,
+        "physics_frame": 1211,
+        "publication_pending": false,
+        "reason": "current cave cell request is incomplete",
+        "requested_owners": 300,
+        "requested_source_revision": 1,
+        "terrain_generation": 11,
+        "terrain_tick": 1045,
+        "wanted_cells": 114
+      },
+      {
+        "actual_owners": 300,
+        "bundle_id": 2,
+        "cave_generation": 1,
+        "committed_revision": 11,
+        "committed_source_revision": 1,
+        "cut_id": "-9223371769593719996",
+        "elapsed_ms": 3925,
+        "host_source_revision": 1,
+        "partition_revision": 11,
+        "physics_frame": 1263,
+        "publication_pending": false,
+        "reason": "awaiting a second completed terrain tick",
+        "requested_owners": 300,
+        "requested_source_revision": 1,
+        "terrain_generation": 11,
+        "terrain_tick": 1096,
+        "wanted_cells": 114
+      },
+      {
+        "actual_owners": 300,
+        "bundle_id": 2,
+        "cave_generation": 1,
+        "committed_revision": 11,
+        "committed_source_revision": 1,
+        "cut_id": "-9223371769593719996",
+        "elapsed_ms": 3941,
+        "host_source_revision": 1,
+        "partition_revision": 11,
+        "physics_frame": 1264,
+        "publication_pending": false,
+        "reason": "awaiting a later physics audit of the same plan and owners",
+        "requested_owners": 300,
+        "requested_source_revision": 1,
+        "terrain_generation": 11,
+        "terrain_tick": 1097,
+        "wanted_cells": 114
+      },
+      {
+        "actual_owners": 300,
+        "bundle_id": 2,
+        "cave_generation": 1,
+        "committed_revision": 11,
+        "committed_source_revision": 1,
+        "cut_id": "-9223371769593719996",
+        "elapsed_ms": 3986,
+        "host_source_revision": 1,
+        "partition_revision": 11,
+        "physics_frame": 1266,
+        "publication_pending": false,
+        "reason": "current endpoint request and final physical coverage verified",
+        "requested_owners": 300,
+        "requested_source_revision": 1,
+        "terrain_generation": 11,
+        "terrain_tick": 1099,
+        "wanted_cells": 114
+      }
+    ],
+    "unchanged_live_fixture": {
+      "active_collision_frontiers_checked": 35,
+      "deep_cells_settled_ms": 9465,
+      "deep_chamber": [
+        1249.54541015625,
+        -289.440948486328,
+        246.214920043945
+      ],
+      "deep_floor_ready_ms": 475,
+      "deep_rock_cover_m": 371.326416921896,
+      "dropouts": 0,
+      "entrance_after_visible_ground_ms": 729,
+      "entrance_cache": {
+        "capacity_deferrals": 0,
+        "hits": 4,
+        "misses": {},
+        "pending": false,
+        "read_ms": 245.4747,
+        "waiting_columns": 0,
+        "waiting_for_capacity": false,
+        "worst_read_ms": 101.1746
+      },
+      "entrance_open_ms": 940,
+      "first_fine_ground_ms": 211,
+      "fixture_region": "(0, 0)",
+      "fixture_regions": [
+        {
+          "region": "(0, 0)",
+          "supported_deep_points": 44
+        }
+      ],
+      "ground_observed_before_entrance": true,
+      "initial_position": [
+        861.893127441406,
+        127.032852172852,
+        87.0828475952148
+      ],
+      "invisible_frontiers_checked": 381,
+      "mouth": [
+        853.893127441406,
+        62.0328559875488,
+        79.0828475952148
+      ],
+      "nearest_eligible_exit_horizontal_m": 202.375411987305,
+      "selected_exit_horizontal_m": 429.504211425781,
+      "solid_ground_before_open_checks": 42,
+      "stable_lod_frames": 180,
+      "started_deep_underground": false
+    }
+  },
+  "capability": {
+    "bootstrap_pid": 3475,
+    "bootstrap_exit": 0,
+    "synthetic_pid": 3491,
+    "synthetic_expected_exit": 134,
+    "managed_and_native_analysis_complete": true,
+    "tracker_dictionary_and_tables_located": true,
+    "private_synthetic_dump_bytes": 115437568,
+    "private_synthetic_dump_sha256": "7d402139f61a7eb47a86e596c7d555da2722b7cc7bf76f587b86a03aef1b7a2b",
+    "private_synthetic_dump_deleted": true,
+    "all_storage_cleanup_completed": true
+  },
+  "independent_review": "Cave agent fetched the exact semantic blob only, independently verified its bytes/hash, preserved all 122 unsafe JSON integer tokens losslessly, and confirmed selection/identity/tick/physics/source consistency. No contradiction found.",
+  "root_consistency_checks": [
+    {
+      "name": "native and outer strict pass",
+      "passed": true
+    },
+    {
+      "name": "actual native joined and pipes drained before final guard",
+      "passed": true
+    },
+    {
+      "name": "all native inputs unchanged",
+      "passed": true
+    },
+    {
+      "name": "native errors absent",
+      "passed": true
+    },
+    {
+      "name": "original native limits retained",
+      "passed": true
+    },
+    {
+      "name": "all semantic and oracle assertions passed",
+      "passed": true
+    },
+    {
+      "name": "same exact mode and runtime base",
+      "passed": true
+    },
+    {
+      "name": "executed game PE and module identities agree",
+      "passed": true
+    },
+    {
+      "name": "runtime observer belongs to actual native PID",
+      "passed": true
+    },
+    {
+      "name": "current terrain plan complete",
+      "passed": true
+    },
+    {
+      "name": "current source revisions agree",
+      "passed": true
+    },
+    {
+      "name": "two stable completed terrain ticks follow the stop",
+      "passed": true
+    },
+    {
+      "name": "physics audit follows another full physics frame",
+      "passed": true
+    },
+    {
+      "name": "canonical mouth remains the same bundle",
+      "passed": true
+    },
+    {
+      "name": "all original mouth columns remain in the active cut",
+      "passed": true
+    },
+    {
+      "name": "nine ground queries remain exact current terrain bindings",
+      "passed": true
+    },
+    {
+      "name": "three bounded cave queries and current cut bindings",
+      "passed": true
+    },
+    {
+      "name": "exact cave node/body/mesh/shape binding ray0",
+      "passed": true
+    },
+    {
+      "name": "exact cave node/body/mesh/shape binding ray1",
+      "passed": true
+    },
+    {
+      "name": "exact cave node/body/mesh/shape binding ray2",
+      "passed": true
+    },
+    {
+      "name": "recorded cell inventory has no duplicate keys",
+      "passed": true
+    },
+    {
+      "name": "canonical source-only floor selection is consistent",
+      "passed": true
+    },
+    {
+      "name": "extension completed within original bound",
+      "passed": true
+    },
+    {
+      "name": "early complete terrain did not bypass incomplete cave",
+      "passed": true
+    },
+    {
+      "name": "all four in-game fixture hashes match frozen sources",
+      "passed": true
+    },
+    {
+      "name": "fresh synthetic capability and harmless bootstrap passed",
+      "passed": true
+    },
+    {
+      "name": "game owned processes and private cleanup complete",
+      "passed": true
+    },
+    {
+      "name": "synthetic owned processes and private cleanup complete",
+      "passed": true
+    },
+    {
+      "name": "both exit statuses remain zero",
+      "passed": true
+    },
+    {
+      "name": "storage release and ordinary cleanup passed",
+      "passed": true
+    },
+    {
+      "name": "all complete relayed originals hash verified",
+      "passed": true
+    }
+  ],
+  "preserved_evidence": {
+    "raw_job_log": {
+      "path": "job.log",
+      "git_blob": "56385edfcb296ed6f5c9f79e88d1ea29d4f6a947",
+      "sha256": "f2eecee6d880f370911f00a0ac14f23a3e610310c02d9103e8a1418a4e7f1e16",
+      "bytes": 840646
+    },
+    "semantic": {
+      "path": "semantic.json",
+      "git_blob": "ab1d5c4bf16d048a25a755db7e1f9b13e6c13564",
+      "bytes": 176479,
+      "sha256": "c4b662c2aafca6cd77d9ae63636bc4076c009e4565b5aad8f1d12e165493dbec"
+    },
+    "artifact": {
+      "id": 15531718272,
+      "name": "terrain-cave-stop-diagnostic-text",
+      "size_in_bytes": 434687,
+      "url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15531718272",
+      "archive_download_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15531718272/zip",
+      "expired": false,
+      "created_at": "2026-12-01T19:51:32Z",
+      "expires_at": "2026-12-15T19:51:31Z",
+      "updated_at": "2026-12-01T19:51:32Z",
+      "digest": "sha256:50cf0144392112d455ca5793c2a0d068d2018d899d94a642e1043543a6fe718e",
+      "workflow_run": {
+        "id": 46730256809,
+        "repository_id": 1416151977,
+        "head_repository_id": 1416151977,
+        "head_branch": "dev/terrain-cave-stop-validation",
+        "head_sha": "92e0eb4beea995967a2907995b3d5656282fd7f8"
+      }
+    },
+    "complete_relay_payloads": 43,
+    "incomplete_createdump_prefix_bytes": 24576,
+    "incomplete_createdump_original_bytes": 109763,
+    "expected_absent_paths": 3,
+    "credential_pattern_scan": "clear"
+  },
+  "limitations": [
+    "One bounded endpoint invocation against the original d222 runtime, not the later isolated ownership-fix candidate.",
+    "The three cave-floor rays share one current cell/body/shape and start about 22m above the hit floor; no standing character-capsule support or route traversability proof.",
+    "Cell inventory includes completed empty cells and retained cut-patch owners; 118 records do not mean 118 physical meshes.",
+    "No all-world cave completion, future discovery, cross-halo numerical provenance, hardware rendering, Windows, or throughput acceptance.",
+    "The prior native134 Array-finalizer failure and earlier stability/rendering/performance failures remain unresolved; this clean run does not establish their cause.",
+    "Original cave generation, layouts, four physical terrain rings, assets and production code were unchanged.",
+    "No merge or change to the primary repair PR head."
+  ]
+}
