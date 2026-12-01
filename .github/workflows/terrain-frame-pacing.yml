@@ -108,6 +108,9 @@ jobs:
             data/trail-parity.log
             .godot/csharp_checks/**/receipt.json
             .godot/csharp_checks/**/*.semantic.json
+            .godot/csharp_checks/**/*.inputs-before.json
+            .godot/csharp_checks/**/*.inputs-after.json
+            .godot/csharp_checks/**/*.guard.json
             .godot/csharp_checks/**/*.log
 
   throughput:
