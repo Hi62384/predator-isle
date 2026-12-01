@@ -1,0 +1,37 @@
+{
+  "schema": 3,
+  "status": "Final proposed test-only physical-owner refinement; uncompiled/unexecuted",
+  "files": [
+    {
+      "path": "tools/csharp/TerrainStopSettlementOracle.cs",
+      "sha": "a22dccb5a2cc2be579875542360916ab87fea72a",
+      "bytes": 16683
+    },
+    {
+      "path": "tools/csharp/TerrainStopSettlementCheck.cs",
+      "sha": "96621cb8e4dbd89002025968984ad2366ed5678c",
+      "bytes": 28916
+    }
+  ],
+  "unchanged_scene_blob": "9b5349229d2aae335a4f7d07b29c732b9deafae8",
+  "unchanged_integration_instructions_blob": "4fe54ec9b7bacbd7ec80c854c10c2d1ed8f6b533",
+  "preserves_prior_recovery": true,
+  "supersedes_v2_note": "b7526e8c6a6682d1ae810931d81386dbbd11a85c",
+  "v1_scope_gap": "A terrain-descendant FlightGroundCollision can mask missing requested-owner ground even when the numerical request is fully committed.",
+  "v2_false_rejection": "Requiring enabled parent ground for the cave replacement branch rejects supported exact committed cave replacements whose recorded parent shape is null/empty or whose Heightfield is already disabled. prepare permits those states; SetParentState preserves Disabled and assigns the recorded shape.",
+  "final_rule": [
+    "Normal body hit: exact active requested owner's NearTerrainCollision, current source mesh/span/resolution metadata and enabled assigned ground.",
+    "Cave replacement hit: current committed collision-enabled cut column, exactly one current patch's CaveCollision, exact requested parent record/mesh/transform/shape node/assigned shape/transform binding.",
+    "For an existing parent body the source metadata remains mandatory. An absent shape node is accepted only when the exact current record explicitly has Nil shape_node, ground_shape and original_shape.",
+    "Null/empty/disabled parent ground cannot relax ordinary-body acceptance or allow flight support, uncommitted/retired cave patches, stale record bindings or stale source metadata.",
+    "Native CaveSurfaceTransaction.GetInstanceId is included in stable snapshots, consistent with node/mesh instance IDs. No strong cut reference or hash code is retained."
+  ],
+  "new_counterexamples": [
+    "valid cave replacement with disabled/null/empty parent ground",
+    "valid cave replacement with explicitly absent parent body/shape",
+    "reject fallback with absent parent ground",
+    "reject stale existing parent body even with committed cave patch"
+  ],
+  "ownership_review": "Only private metadata/result/indexer Variants and native-copy dictionary views are disposed. Public cut records/patches/columns remain borrowed and unchanged; no Shape3D/Node/Mesh/collider disposal. No calls to production baseline()/InputsCurrent(), no forced GC.",
+  "scope_limits": "Source/API/nullability and process/physics ordering review only. Existing two-tick, current-plan/source, owner, 90s stop and 300s process requirements remain. A hosted strict build/run is still required."
+}

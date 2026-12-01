@@ -48,8 +48,10 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["cave-entrance-proximity"]=(migrationScene,"cave-entrance-proximity",caveInterestArguments,false,false,360),
     ["cave-border-fit"]=("res://tools/csharp/collision_preparation_check.tscn","cave-border-fit",caveFitArguments,false,false,360),
     ["cliff-refresh-lifetime"]=("res://tools/csharp/collision_preparation_check.tscn","cliff-refresh-lifetime",new[]{"cliff-refresh-lifetime-only"},false,false,180),
+    ["shape-metadata-lifetime"]=("res://tools/csharp/collision_preparation_check.tscn","shape-metadata-lifetime",new[]{"shape-metadata-lifetime-only"},false,false,180),
     ["cave-saved-configuration"]=(migrationScene,"cave-saved-configuration",new[]{"cave-saved-configuration-only"},false,false,360),
     ["terrain-saved-configuration-owner"]=(migrationScene,"terrain-saved-configuration-owner",new[]{"terrain-saved-configuration-owner-only"},false,false,360),
+    ["terrain-transition-identity"]=(migrationScene,"transition-identity",new[]{"transition-identity-only"},false,false,180),
     ["terrain-transition-allocation"]=("res://tools/csharp/collision_preparation_check.tscn","transition-allocation",allocationArguments,false,false,360),
     ["terrain-stopped-flight-references"]=(migrationScene,"terrain-stopped-flight-references",new[]{"terrain-stopped-flight-references-only"},false,false,360),
     ["cave-integration"]=(migrationScene,"cave-integration",new[]{"cave-integration-only"},false,false,360),
@@ -61,6 +63,7 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["terrain-material-distance"]=("res://tools/csharp/terrain_material_distance.tscn","material-distance-"+testRenderer,Array.Empty<string>(),true,false,360),
     ["terrain-flight"]=("res://tools/csharp/terrain_flight_observed.tscn","terrain-flight",new[]{"frame-pacing","frame-pacing-fixture","warm","audit-ground","flight-evidence-label=terrain-flight"},false,true,300),
     ["terrain-turn-settle"]=("res://tools/csharp/terrain_flight_observed.tscn","terrain-turn-settle",new[]{"frame-pacing","frame-pacing-fixture","warm","audit-ground","long-flight","turn","settle","flight-evidence-label=terrain-turn-settle"},false,true,300),
+    ["terrain-stop-settlement"]=("res://tools/csharp/terrain_stop_settlement_check.tscn","terrain-stop-settlement",new[]{"frame-pacing","frame-pacing-fixture","warm","audit-ground","long-flight","turn","settle","flight-evidence-label=terrain-stop-settlement-coverage"},false,true,300),
     ["terrain-distance-startup"]=("res://tools/csharp/terrain_flight_check.tscn","terrain-outer-distance-startup",new[]{"five-layers"},false,true,300)
 };
 string[] modes = args.Length == 0 || args.SequenceEqual(new[] { "all" }) ? new[] { "blob", "authority", "lifecycle", "rings", "sampling", "gpu-pipeline", "collision", "gpu-queues", "gpu-sampler", "gpu-terrain", "general", "field", "worker", "network", "discovery", "samplers", "placement", "tissue", "beach", "coast", "tropical", "startup" } : args;

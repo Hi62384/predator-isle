@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "parent_commit": "ee930160e9f1b8d9720582607304ff2402aa70c0",
+  "runtime_base": "d615d285a0663b809749a3ace75b12b2b16d8f99",
+  "compiled": false,
+  "executed": false,
+  "hook_audit": {
+    "flightOnlyAdditive": true,
+    "combinedRunnerOnly3Mappings": true,
+    "migrationOnlyAdditive": true,
+    "shapeOnlyAdditive": true,
+    "flight_added_chars": 368,
+    "runner_added_chars": 581,
+    "migration_added_chars": 604,
+    "shape_added_chars": 697
+  },
+  "root_amendments": [
+    "Shape registration emits SHAPE_METADATA_OBSERVATIONS after all intervals, before the unchanged semantic gate.",
+    "Transition registration emits TRANSITION_IDENTITY_OBSERVATIONS without changing assertions or measurements.",
+    "Stop v3 emits STOP_SETTLEMENT_PROOF after observations finish; exact plan/owner/physics criteria unchanged.",
+    "Three additive runner registrations are combined; original modes/all-list and deadlines remain."
+  ],
+  "baseline_modes": [
+    {
+      "mode": "terrain-turn-settle",
+      "expected": "Existing route/control pass, subject to actual strict native result."
+    },
+    {
+      "mode": "terrain-stop-settlement",
+      "expected": "Stronger current endpoint, owner and collider proof; outcome not assumed."
+    },
+    {
+      "mode": "terrain-transition-identity",
+      "expected": "Diagnostic pass only if all four redundant identity counterexamples and exact numerical/ownership controls reproduce."
+    },
+    {
+      "mode": "shape-metadata-lifetime",
+      "expected": "Useful failing control requires zero measured GC deltas, successful functional controls and positive extra native references; actual native exit is retained."
+    }
+  ],
+  "launcher_review_gap": "Pinned Program.cs misses warning-only leaks and has no before/after input guard. A narrow C# guard repair is being prepared before hosted execution. The local build37 archived helper supplied additional checks; prior CI job PASS lines alone are not independent artifact audits.",
+  "workflow_state": "No new workflow is included in this first fixture checkpoint. Hosted workflow/guard integration follows source review in a separate coherent checkpoint.",
+  "runtime_drafts": "The four shape runtime proposals are retained only as inert .txt files under this directory. They are not active. Apply only after reviewing the failing baseline.",
+  "validation_scope": "All changes under scripts/csharp, shaders, configuration and scenes remain exactly at d615. The original throughput fixture/scene and observed-flight scene are unchanged. No numerical acceptance limit, native bound, rendering quality, ring architecture, distance, cave layout or collision workload is reduced."
+}

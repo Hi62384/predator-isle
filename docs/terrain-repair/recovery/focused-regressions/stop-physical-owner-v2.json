@@ -1,0 +1,52 @@
+{
+  "schema": 2,
+  "status": "Stronger in-memory recovered test-only proposal; unbuilt and unexecuted",
+  "base_source": "Hi62384/predator-isle d615d285; exact collision/preview/cave implementation fetched via GitHub",
+  "new_files": [
+    {
+      "proposed_path": "tools/csharp/TerrainStopSettlementOracle.cs",
+      "git_blob_sha": "d03f336afb28fd1742903cfcaa66495060373bfa",
+      "utf8_bytes": 15834
+    },
+    {
+      "proposed_path": "tools/csharp/TerrainStopSettlementCheck.cs",
+      "git_blob_sha": "ef115ee262dfa9e82e9bfd5e0b0e74dcaf5d033f",
+      "utf8_bytes": 28067
+    }
+  ],
+  "unchanged_scene_blob": "9b5349229d2aae335a4f7d07b29c732b9deafae8",
+  "unchanged_integration_instructions_blob": "4fe54ec9b7bacbd7ec80c854c10c2d1ed8f6b533",
+  "v1_preserved": [
+    {
+      "path": "TerrainStopSettlementOracle.cs",
+      "blob": "b8df6e886181056a6cf5603c39f928f981daf54e"
+    },
+    {
+      "path": "TerrainStopSettlementCheck.cs",
+      "blob": "2f66f5d357b9faccadbd165ac04e6768bcf6ea4f"
+    }
+  ],
+  "confirmed_v1_false_positive_scope": "IsCoverageComplete describes the numerical requested cut. TerrainFlightPhysics.Update may still retain temporary FlightGroundCollision when CommittedPhysicalGround(cell) finds the current owner missing/disabled ground. V1 accepted any terrain-descendant ray collider, so such temporary support could hide a missing actual requested-owner collider.",
+  "acceptance": [
+    "Ordinary ray hit must equal the exact requested active mesh node's NearTerrainCollision body.",
+    "That body's source mesh ID, span and resolution must match the current requested mesh/node; its Heightfield must be enabled with a valid assigned shape and its layer active.",
+    "A cave replacement hit is accepted only inside a column of the current committed collision-enabled cut, under exactly one current cut.patches node's CaveCollision body.",
+    "In that cut column, the requested parent's record must match the actual node, mesh, transform, Heightfield node, assigned ground shape and correct original-or-clipped shape transform.",
+    "The current committed cave cut identity is part of the two-tick/physics stability witness; replacement invalidates proof.",
+    "Existing exact plan/source/owner checks, original route/coverage assertions, 90-second stop deadline and 300-second runner limit remain."
+  ],
+  "new_counterexamples": [
+    "terrain-descendant fallback body",
+    "old mesh source",
+    "missing or disabled ground",
+    "missing body/hit",
+    "uncommitted or unrelated cave column",
+    "retired cave patch",
+    "stale cave parent binding",
+    "current body hiding stale cave binding",
+    "changed committed cave cut"
+  ],
+  "native_view_review": "The verifier reads public records/patches/columns without disposing or mutating them. Each private indexer Variant, AsGodotDictionary view and metadata result is disposed once. Borrowed nodes, meshes, shapes and colliders are never disposed. It avoids unchanged production baseline()/InputsCurrent() helpers whose internal temporary views are outside this test's ownership. Witnesses retain only managed plans/value records/IDs; no forced GC.",
+  "compile_review": "Source-only review against exact d615 fields and Godot APIs found no concrete compile/nullability blocker. Hosted compilation is authoritative; no local build or engine was available.",
+  "interpretation_limits": "This strengthens physical ownership, not a proof of every future cave discovery or a native-crash cause. Current body hits may strike that owner's structures/cavities while an enabled ground shape is present; temporary fallback and retired owners are excluded. The separate hosted strict run is still required."
+}

@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "base_commit": "d615d285a0663b809749a3ace75b12b2b16d8f99",
+  "status": "source-only; uncompiled; unrun; unattached blobs; no runtime edits or refs",
+  "files": [
+    {
+      "path": "tools/csharp/TerrainTransitionIdentityChecks.cs",
+      "role": "new fixture only",
+      "git_blob": "01b6f0b88268f829b86585740615d6521fe0d896",
+      "sha256": "084d5a195f2a1b5b47f5ce03189167749605440e48dbfc859f6d5e7d243ae45e",
+      "utf8_bytes": 21332
+    },
+    {
+      "path": "tools/csharp/MigrationChecks.cs",
+      "role": "one additive explicit-mode branch only",
+      "git_blob": "aab654ee12ea43bdc9968a622afb9f7ef5ba35ce",
+      "sha256": "f7a1aae811a50947f36fc8f3172d172cf640dfa3c251c27248de76687f3fad0d",
+      "utf8_bytes": 75827
+    },
+    {
+      "path": "tools/csharp-runner/Program.cs",
+      "role": "one additive strict explicit-mode mapping only",
+      "git_blob": "3eb1da1c0a634f002fef589c66062f406667cb4a",
+      "sha256": "cb166989a17885798a5f37d55950bd4657427afc95cbc781af151bbff33bda96",
+      "utf8_bytes": 21698
+    }
+  ],
+  "instructions": {
+    "git_blob": "b564952da2a2d76c248396c812ec357553ec296d",
+    "sha256": "7212701b5edb2645e630ee0aa0886315ac9b7739a6b7f7917cf281c02130f780",
+    "utf8_bytes": 6328
+  },
+  "verified_base_sources": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 1455,
+      "blob": "d873e3c4bb3b704ba8681cdbb2a931f3410ba631",
+      "sha256": "08cf839b3fef0bc810b625ca8adce17e46d98c80188969d407cc5114c0845915"
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainRingTransitions.cs",
+      "bytes": 18084,
+      "blob": "d1c4eb9d97e3c160f6024767c27ab8184f9f5c11",
+      "sha256": "626ae49d3709db1b398d4247c8031ba86c65ab39285221056dd154c27c213939"
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainRingMeshGeometry.cs",
+      "bytes": 27588,
+      "blob": "03683faa8d8b70bb20e172489cf315c5f94164d2",
+      "sha256": "b0fe8d208a82b981fcdfc2862b3a39a697b9421db9775042c8f2e6bfedc94727"
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainRingWater.cs",
+      "bytes": 5233,
+      "blob": "e7f089910c5ec0e0703dc72b6955ce0c45f24a70",
+      "sha256": "903bedede3aecfb45c0e8f63243e3e4122a41617e80f22ad1a7319330b739135"
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainGpuGridPage.cs",
+      "bytes": 5367,
+      "blob": "3ae1dd4b3e92966514a15e5d3da645485314a86a",
+      "sha256": "ef6f28cfd1df695214bf189db8f6cb0d8c35f405ec5880589d531390bbd9d670"
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainRingLayout.cs",
+      "bytes": 8953,
+      "blob": "f1453816f762e1f5a4050e308b72fa784dd16746",
+      "sha256": "af51795c9579eaa571cc33152253936810db4b2b633afd4da64f816c3fc33994"
+    },
+    {
+      "path": "tools/csharp/MigrationChecks.cs",
+      "bytes": 75223,
+      "blob": "69f76f95ab19dbcefc274e8c90c5dd98176e42fc",
+      "sha256": "b87c96eeb505304a96032cca3956adf652e85fca76e4987746d37f224b9be6b4"
+    },
+    {
+      "path": "tools/csharp/CollisionPreparationCheck.cs",
+      "bytes": 18416,
+      "blob": "343b5ef639e0afb93c0987f84189de9135e85f3c",
+      "sha256": "6c3b1d930866bfa6f485911745b2c9fa651db57589e80fb17ab87c27c1a62d8c"
+    },
+    {
+      "path": "tools/csharp-runner/Program.cs",
+      "blob": "55309f118bc20591771b7cad311d189e181ae448",
+      "sha256": "f5132895875981e1852a7310bdd705554a314d331105cbff26376bf79d8fe085"
+    }
+  ],
+  "mode": {
+    "runner": "terrain-transition-identity",
+    "scene": "res://tools/csharp/migration_checks.tscn",
+    "arguments": [
+      "transition-identity-only"
+    ],
+    "semantic": "transition-identity",
+    "native_deadline_seconds": 180,
+    "default_private_memory_mib": 2048,
+    "default_expected_counterfactual": "bit-exact unchanged dependent output receives a distinct final identity",
+    "future_optional_exact_reuse_argument": "transition-exact-reuse"
+  },
+  "validation": {
+    "fixture_and_migration_blobs_fetched_back_exact": true,
+    "runner_mapping_reversible_single_insertion": true,
+    "fixture_compiled": false,
+    "fixture_executed": false,
+    "production_behavior_changed": false
+  },
+  "recovery": {
+    "final_checkpoint13_performance_report_sha256": "4b34584a11aa51ac5c71a83235564996e42f8d7a4595f051a19141d846021238",
+    "pre_archive_handoff_sha256": "f62d80990c7e790ce40bf5d8fdcfc37917eea0e952722f2ec9fedf302f30ec44"
+  }
+}

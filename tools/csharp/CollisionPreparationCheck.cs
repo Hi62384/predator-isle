@@ -26,6 +26,16 @@ public partial class CollisionPreparationCheck : Node3D
         var records = new A();
         try
         {
+            if(OS.GetCmdlineUserArgs().Contains("shape-metadata-lifetime-only"))
+            {
+                var result=ShapeMetadataLifetimeChecks.Run(this,Require);
+                bool passed=result["observation_without_collection"].AsBool()&&result["shape_references_balanced"].AsBool();
+                string error=passed?"":"Shape metadata retained private native references, or automatic collection made an observation inconclusive.";
+                GD.Print("SHAPE_METADATA_OBSERVATIONS "+Json.Stringify(result));
+                MigrationEvidence.Write("shape-metadata-lifetime",checks+1,passed,result,error);
+                GD.Print($"Shape metadata lifetime passed={passed}, checks={checks+1}.");
+                GetTree().Quit(passed?0:1);return;
+            }
             if(OS.GetCmdlineUserArgs().Contains("cliff-refresh-lifetime-only"))
             {
                 var result=CliffRefreshLifetimeChecks.Run(Require);

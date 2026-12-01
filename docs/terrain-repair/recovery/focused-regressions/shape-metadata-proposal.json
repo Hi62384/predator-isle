@@ -1,0 +1,253 @@
+{
+  "schema": 1,
+  "base_commit": "d615d285a0663b809749a3ace75b12b2b16d8f99",
+  "repository": "Hi62384/predator-isle",
+  "status": {
+    "unattached_git_blobs": true,
+    "commits_or_refs_created": false,
+    "ci_triggered": false,
+    "compiled": false,
+    "executed": false,
+    "local_environment_unavailable": true,
+    "scratch_recovery_not_assumed": true
+  },
+  "fixture_only": [
+    {
+      "path": "tools/csharp/CollisionPreparationCheck.cs",
+      "sha": "5af4dcc5194f92f3cd5f0641a9815f43d2b7a2cb",
+      "base_blob_sha": "343b5ef639e0afb93c0987f84189de9135e85f3c"
+    },
+    {
+      "path": "tools/csharp-runner/Program.cs",
+      "sha": "b67ab1ae82e63e34edcd2cd0ab103cc7a7c5061d",
+      "base_blob_sha": "55309f118bc20591771b7cad311d189e181ae448"
+    },
+    {
+      "path": "tools/csharp/ShapeMetadataLifetimeChecks.cs",
+      "sha": "7568606d7109cc086826ae1e2c73aa37fa0e0ef9",
+      "base_blob_sha": null
+    }
+  ],
+  "runtime_only": [
+    {
+      "path": "scripts/csharp/terrain/ChunkTerrainUploads.cs",
+      "sha": "5b7e1724236370f1c739fefc189a652349bb0466",
+      "base_blob_sha": "39d856e81aa53d59560c7e753b3740c096ed044e"
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainCollision.cs",
+      "sha": "eafcf901a3d88228c17d371e928ce14c4744be5c",
+      "base_blob_sha": "47404372908c1ed42917ea4610a023d724d6c77a"
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainGpuGrids.cs",
+      "sha": "da26128e847cb7a044fe13d6cc102a4caeb64d25",
+      "base_blob_sha": "19fda3e4b885e21e268d81404fa46fead6a8c636"
+    },
+    {
+      "path": "scripts/csharp/caves/CaveSurfaceTransaction.cs",
+      "sha": "2b2438338f5af234930888c9f0f8f665347fdc68",
+      "base_blob_sha": "a19be6cfc647346f5d9418c2f59160c0cd4c5251"
+    }
+  ],
+  "readback_verified": true,
+  "mode": {
+    "runner": "shape-metadata-lifetime",
+    "scene": "res://tools/csharp/collision_preparation_check.tscn",
+    "user_arguments": [
+      "shape-metadata-lifetime-only"
+    ],
+    "deadline_seconds": 180,
+    "memory_limit_mib": 2048,
+    "existing_strict_runner_unchanged_except_registration": true
+  },
+  "pair_protocol": [
+    "Build d615 plus the three fixture-only files and run the strict selectable mode. Preserve exact sources, PE/PDB, native exit, all output and semantic observations.",
+    "A useful failing baseline has successful functional/binding controls, zero GC deltas in measured intervals and nonzero extra native references. The registration writes passed=false and exits1 so measurements remain available. Automatic GC makes the relevant interval inconclusive; native errors/leaks are never accepted.",
+    "Only after reviewing that control, add the four runtime files without changing the fixture and repeat. Candidate acceptance requires semantic pass, all extra-reference arrays exactly zero, all measured GC deltas zero and a clean native exit under the existing strict scanner.",
+    "Existing collision/cave/rings/live/restart regressions remain necessary integration checks; this isolated fixture does not replace them."
+  ],
+  "source_predicted_reference_extras_not_measured": [
+    {
+      "phase": "actual_upload_metadata_write",
+      "repetitions": 8,
+      "baseline_expected_extra_native_references": [
+        8
+      ],
+      "candidate_expected": [
+        0
+      ]
+    },
+    {
+      "phase": "actual_install_release",
+      "repetitions": 16,
+      "baseline_expected_extra_native_references": [
+        16
+      ],
+      "candidate_expected": [
+        0
+      ]
+    },
+    {
+      "phase": "actual_gpu_to_cpu_metadata_copy",
+      "labels": [
+        "prepared_shape",
+        "cpu_payload"
+      ],
+      "baseline_expected_extra_native_references": [
+        1,
+        2
+      ],
+      "candidate_expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "actual_cave_record_production",
+      "labels": [
+        "original_shape_after_subtracting_one_legitimate_dictionary_owner"
+      ],
+      "baseline_expected_extra_native_references": [
+        1
+      ],
+      "candidate_expected": [
+        0
+      ]
+    },
+    {
+      "phase": "actual_cave_commit_reset",
+      "repetitions": 8,
+      "labels": [
+        "original_shape",
+        "clipped_shape"
+      ],
+      "baseline_expected_extra_native_references": [
+        16,
+        8
+      ],
+      "candidate_expected": [
+        0,
+        0
+      ]
+    },
+    {
+      "phase": "last_public_record_alias_release",
+      "labels": [
+        "original_shape_missing_decrement",
+        "clipped_shape_missing_decrement"
+      ],
+      "baseline_expected_extra_native_references": [
+        1,
+        1
+      ],
+      "candidate_expected": [
+        0,
+        0
+      ]
+    }
+  ],
+  "ownership_proof": {
+    "godot_commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+    "files": [
+      {
+        "path": "modules/mono/editor/bindings_generator.cpp",
+        "blob_sha": "056f77f69dfa05de76f6c8b636cabb74f5f6b75f",
+        "lines": [
+          4915,
+          4919
+        ],
+        "contract": "Generated Variant-return interop takes ownership via Variant.CreateTakingOwnershipOfDisposableValue.",
+        "url": "https://github.com/godotengine/godot/blob/14d19694e0c88a3f9e82d899a0400f27a24c176e/modules/mono/editor/bindings_generator.cpp"
+      },
+      {
+        "path": "core/object/object.cpp",
+        "blob_sha": "c49962c7f0208ee15aca9b4391bf050a7342d9f4",
+        "lines": [
+          1120,
+          1150
+        ],
+        "contract": "SetMeta copies into its metadata Variant; GetMeta returns the stored Variant by value.",
+        "url": "https://github.com/godotengine/godot/blob/14d19694e0c88a3f9e82d899a0400f27a24c176e/core/object/object.cpp"
+      },
+      {
+        "path": "core/variant/variant.cpp",
+        "blob_sha": "2b05c84cd8bd2e818a1d23ac85b537fa5c497c53",
+        "lines": [
+          1086,
+          1100,
+          1108,
+          1131,
+          1140,
+          2503
+        ],
+        "contract": "Object Variant construction/copy retains RefCounted objects; destruction unreferences them.",
+        "url": "https://github.com/godotengine/godot/blob/14d19694e0c88a3f9e82d899a0400f27a24c176e/core/variant/variant.cpp"
+      },
+      {
+        "path": "modules/mono/glue/runtime_interop.cpp",
+        "blob_sha": "b1f52e15306ef447473dbf03a7b93b8d98efc194",
+        "lines": [
+          600,
+          612
+        ],
+        "contract": "Managed interop initializes native Variant copies and object Variants.",
+        "url": "https://github.com/godotengine/godot/blob/14d19694e0c88a3f9e82d899a0400f27a24c176e/modules/mono/glue/runtime_interop.cpp"
+      },
+      {
+        "path": "modules/mono/glue/GodotSharp/GodotSharp/Core/Variant.cs",
+        "blob_sha": "b40f524859db191f08f650a31aff06031a96e89c",
+        "lines": [
+          18,
+          41,
+          77,
+          87,
+          930
+        ],
+        "contract": "Nontrivial Variants own a disposer; object conversion creates an owning native Variant. Copies of the struct share one disposer.",
+        "url": "https://github.com/godotengine/godot/blob/14d19694e0c88a3f9e82d899a0400f27a24c176e/modules/mono/glue/GodotSharp/GodotSharp/Core/Variant.cs"
+      },
+      {
+        "path": "modules/mono/glue/GodotSharp/GodotSharp/Core/NativeInterop/VariantUtils.cs",
+        "blob_sha": "9e5df0fa5c31d1700438d1f46122f530f46dbc2f",
+        "lines": [
+          330,
+          560,
+          573
+        ],
+        "contract": "Object conversion constructs a native object Variant; collection conversions create independent native-copy views.",
+        "url": "https://github.com/godotengine/godot/blob/14d19694e0c88a3f9e82d899a0400f27a24c176e/modules/mono/glue/GodotSharp/GodotSharp/Core/NativeInterop/VariantUtils.cs"
+      },
+      {
+        "path": "modules/mono/glue/GodotSharp/GodotSharp/Core/Dictionary.cs",
+        "blob_sha": "ee337b5e068ad522b16abb1d7e08b6cc7f1a9c56",
+        "lines": [
+          196,
+          205,
+          378
+        ],
+        "contract": "Indexer/TryGetValue returns independently owned Variants.",
+        "url": "https://github.com/godotengine/godot/blob/14d19694e0c88a3f9e82d899a0400f27a24c176e/modules/mono/glue/GodotSharp/GodotSharp/Core/Dictionary.cs"
+      },
+      {
+        "path": "modules/mono/glue/GodotSharp/GodotSharp/Core/Array.cs",
+        "blob_sha": "959a6b4b475e3282698c88bae1fbe760a0c66c53",
+        "lines": [
+          975,
+          981
+        ],
+        "contract": "Enumeration yields this[i] without disposing the returned element Variant.",
+        "url": "https://github.com/godotengine/godot/blob/14d19694e0c88a3f9e82d899a0400f27a24c176e/modules/mono/glue/GodotSharp/GodotSharp/Core/Array.cs"
+      }
+    ]
+  },
+  "limits": [
+    "No native-reference measurement or test pass is claimed before hosted execution.",
+    "No Shape3D, shared Data, public record, cached mesh, texture or borrowed Resource is disposed by the runtime draft. Only private interop values/views are scoped.",
+    "Existing native worker query scopes, unpublished-shape admission/cancellation ownership, ticket joins, private physics spaces, caches and publication order are unchanged.",
+    "CPU conversion uses the real EnsureCpuSurface/RebindEquivalentMesh path with an explicitly constructed carrier contract. AttachPayload's scoped writer is justified by the same proven conversion contract, not directly executed by this fixture.",
+    "Other general snapshot/material temporary wrappers are outside this draft; it is not a full interop or finalizer cleanup.",
+    "Checkpoint12 flight native139/two JoltShape RIDs and all prior failures remain unresolved. This experiment cannot identify those RIDs or establish native-crash causality.",
+    "The runtime drafts were reconstructed from immutable GitHub source; inaccessible scratch contents were not claimed recovered or verified."
+  ]
+}
