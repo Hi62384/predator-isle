@@ -24,7 +24,6 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
   DOTNET_NOLOGO: '1'
   PREDATOR_ISLE_TEST_DUMMY_AUDIO: '1'
-  PREDATOR_ISLE_TEST_RENDER_METHOD: 'gl_compatibility'
   PREDATOR_ISLE_TEST_MEMORY_MIB: '2048'
   LIBGL_ALWAYS_SOFTWARE: '1'
   LP_NUM_THREADS: '2'
@@ -41,17 +40,20 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           path: candidate
-          fetch-depth: 3
+          fetch-depth: 4
           persist-credentials: false
       - name: Create the exact original control from the same fetched objects
         run: |
           set -euo pipefail
           base=d222ebe6b6aa3db531c5f249e13c26a6a14044e6
           test ! -e "$GITHUB_WORKSPACE/baseline"
-          prior=fe797a0a9ff26b44f9fa87cae6d5720b671aedf5
+          prior=e95d50f9f0dd575e61c6115cc1b6894769548e80
+          compile_failure=fe797a0a9ff26b44f9fa87cae6d5720b671aedf5
           test "$(git -C candidate rev-parse HEAD^)" = "$prior"
-          test "$(git -C candidate rev-parse "$prior^{tree}")" = 1b05ac8e92523c656b4c60f5feb2ccbeddad8f06
-          test "$(git -C candidate rev-parse "$prior^")" = "$base"
+          test "$(git -C candidate rev-parse "$prior^{tree}")" = 964c3f1b2428392d6a437a769e17a4161c4388cc
+          test "$(git -C candidate rev-parse "$prior^")" = "$compile_failure"
+          test "$(git -C candidate rev-parse "$compile_failure^{tree}")" = 1b05ac8e92523c656b4c60f5feb2ccbeddad8f06
+          test "$(git -C candidate rev-parse "$compile_failure^")" = "$base"
           test "$(git -C candidate rev-parse "$base^{tree}")" = 9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325
           git -C candidate worktree add --detach "$GITHUB_WORKSPACE/baseline" "$base"
       - name: Install the exact SDK
@@ -66,10 +68,13 @@ jobs:
           mkdir -p "$evidence/administrative" "$evidence/compiled/baseline" "$evidence/compiled/candidate" "$evidence/proposal"
           echo "ISLAND_EVIDENCE=$evidence" >> "$GITHUB_ENV"
           base=d222ebe6b6aa3db531c5f249e13c26a6a14044e6
-          prior=fe797a0a9ff26b44f9fa87cae6d5720b671aedf5
+          prior=e95d50f9f0dd575e61c6115cc1b6894769548e80
+          compile_failure=fe797a0a9ff26b44f9fa87cae6d5720b671aedf5
           test "$(git -C candidate rev-parse HEAD^)" = "$prior"
-          test "$(git -C candidate rev-parse "$prior^{tree}")" = 1b05ac8e92523c656b4c60f5feb2ccbeddad8f06
-          test "$(git -C candidate rev-parse "$prior^")" = "$base"
+          test "$(git -C candidate rev-parse "$prior^{tree}")" = 964c3f1b2428392d6a437a769e17a4161c4388cc
+          test "$(git -C candidate rev-parse "$prior^")" = "$compile_failure"
+          test "$(git -C candidate rev-parse "$compile_failure^{tree}")" = 1b05ac8e92523c656b4c60f5feb2ccbeddad8f06
+          test "$(git -C candidate rev-parse "$compile_failure^")" = "$base"
           test "$(git -C candidate rev-list --parents -n 1 HEAD | wc -w)" -eq 2
           test "$(git -C candidate rev-parse "$base^{tree}")" = 9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325
           test "$(git -C baseline rev-parse HEAD)" = "$base"
@@ -79,15 +84,12 @@ jobs:
           git -C candidate worktree list --porcelain > "$evidence/administrative/worktrees.txt"
           git -C candidate diff --name-only "$prior" HEAD -- | LC_ALL=C sort > "$evidence/administrative/actual-continuation-delta.txt"
           cat > "$evidence/administrative/expected-continuation-delta.txt" <<'PATHS'
-          .github/diagnostics/terrain-island-invariants/generated-csharp-uids.json
           .github/diagnostics/terrain-island-invariants/manifest.json
-          .github/diagnostics/terrain-island-invariants/source-contract.json
           .github/workflows/terrain-island-invariants.yml
-          docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/README.md
-          docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/job.log
-          docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/result.json
-          docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/selected-evidence.json
-          tools/csharp/TerrainIslandInvariantChecks.cs
+          docs/terrain-repair/recovery/island-invariant-hoist/headless-configuration-failure/README.md
+          docs/terrain-repair/recovery/island-invariant-hoist/headless-configuration-failure/job.log
+          docs/terrain-repair/recovery/island-invariant-hoist/headless-configuration-failure/result.json
+          docs/terrain-repair/recovery/island-invariant-hoist/headless-configuration-failure/selected-evidence.json
           PATHS
           diff -u "$evidence/administrative/expected-continuation-delta.txt" "$evidence/administrative/actual-continuation-delta.txt"
           git -C candidate diff --name-only "$base" HEAD -- | LC_ALL=C sort > "$evidence/administrative/actual-delta.txt"
@@ -102,6 +104,10 @@ jobs:
           docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/job.log
           docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/result.json
           docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/selected-evidence.json
+          docs/terrain-repair/recovery/island-invariant-hoist/headless-configuration-failure/README.md
+          docs/terrain-repair/recovery/island-invariant-hoist/headless-configuration-failure/job.log
+          docs/terrain-repair/recovery/island-invariant-hoist/headless-configuration-failure/result.json
+          docs/terrain-repair/recovery/island-invariant-hoist/headless-configuration-failure/selected-evidence.json
           scripts/csharp/terrain/TerrainIslands.cs
           tools/csharp-runner/Program.cs
           tools/csharp/MigrationChecks.cs

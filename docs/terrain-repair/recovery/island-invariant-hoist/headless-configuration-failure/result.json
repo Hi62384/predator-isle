@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "status": "failed-headless-renderer-expectation; no island numerical validation completed",
+  "branch": "dev/terrain-island-invariants",
+  "source_commit": "e95d50f9f0dd575e61c6115cc1b6894769548e80",
+  "source_tree": "964c3f1b2428392d6a437a769e17a4161c4388cc",
+  "run": {
+    "id": 46747525422,
+    "job_id": 143001301806,
+    "conclusion": "failure",
+    "url": "https://github.com/Hi62384/predator-isle/actions/runs/46747525422"
+  },
+  "setup": {
+    "game_and_runner_builds": 4,
+    "warnings": 0,
+    "compiler_errors": 0,
+    "administrative_controls": 61,
+    "native_guard_controls": 91,
+    "capture_controls": 74,
+    "both_imports_passed": true,
+    "sidecars_per_role": 85,
+    "original_sidecar_contents_verified": 170
+  },
+  "actual_native": {
+    "mode": "terrain-island-invariants",
+    "passed": false,
+    "started_utc": "2026-12-01T21:26:32.3441775Z",
+    "completed_utc": "2026-12-01T21:26:33.1604976Z",
+    "exit_code": 1,
+    "native_pid": 3591,
+    "native_joined": true,
+    "pipes_drained": true,
+    "native_completed_utc": "2026-12-01T21:26:32.8800493Z",
+    "preflight_passed": true,
+    "inputs_unchanged": true,
+    "after_guard_after_exit_and_drain": true,
+    "guarded_files_before": 1368,
+    "guarded_files_after": 1368,
+    "inputs_before": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T212632026/01_terrain-island-invariants.inputs-before.json",
+    "inputs_after": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T212632026/01_terrain-island-invariants.inputs-after.json",
+    "guard_verdict": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T212632026/01_terrain-island-invariants.guard.json",
+    "runtime_error_line_count": 2,
+    "deadline_seconds": 180,
+    "assembly_sha256": "d9dc1de94f90d7ef8039ca870e347ef6627a303a4191e598be61c93615a239a7",
+    "report_mode": "terrain-island-invariants",
+    "sampled_peak_private_bytes": 309747712,
+    "environment_messages": [],
+    "log_prefix": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T212632026/01_terrain-island-invariants",
+    "failure": " Godot exit code 1.\nNative runtime diagnostics: ERROR: System.InvalidOperationException: Renderer-specific migration check requires a graphical display\nERROR: System.InvalidOperationException: Renderer-specific migration check requires a graphical display"
+  },
+  "semantic_evidence": {
+    "intended_report_available": false,
+    "expected_path": "data/csharp_check_terrain-island-invariants_latest.json",
+    "unexpected_tracked_report": "data/csharp_check_general_latest.json",
+    "unexpected_report_content_relayed": false,
+    "complete_island_measurements_available": false,
+    "reason": "Migration rejected the inherited graphical-renderer expectation before reaching the existing island dispatch and assigning its semantic mode."
+  },
+  "final_integrity": {
+    "baseline_exit": 1,
+    "candidate_exit": 0,
+    "proposal_exit": 0,
+    "baseline_source_and_compiled_checks_passed": true,
+    "baseline_generated_uids_verified": true,
+    "native_uid_binding_exit": 0,
+    "full_tracked_boundary_failed": true,
+    "rejected_path": "data/csharp_check_general_latest.json",
+    "no_allowlist_widening": true
+  },
+  "confirmed_configuration_cause": {
+    "workflow_blob": "42f1581ba06c208369d45907fcc81850847f7ef8",
+    "setting": "PREDATOR_ISLE_TEST_RENDER_METHOD",
+    "value": "gl_compatibility",
+    "all_five_intended_invocations_headless": true,
+    "explicit_renderer_assertion_correctly_failed": true,
+    "runner_arguments_report_mappings_and_dispatch_already_correct": true,
+    "required_correction": "Remove only this graphical-renderer-expectation environment entry from the exclusively headless island workflow.",
+    "same_six_csharp_source_pins": true,
+    "same_df9_source_contract": true,
+    "same_85_uid_policy": true,
+    "import_helper_uid_guard_and_transport_do_not_read_setting": true,
+    "optional_mode_attribution_edit_excluded": true
+  },
+  "evidence": {
+    "raw_job": {
+      "path": "job.log",
+      "git_blob": "53305587bb0ab936e2063603960ac0b3616e0b20",
+      "sha256": "9ef55b89b21f8d9404e34b708df550015a85bae52d36b91f34245254b59e89e9",
+      "bytes": 2651539
+    },
+    "relay_records": 52,
+    "complete_original_payloads_verified": 26,
+    "missing_selected_payloads": 26,
+    "selected_bundle": "selected-evidence.json",
+    "artifact": {
+      "id": 15540862931,
+      "name": "terrain-island-invariants-evidence",
+      "size_in_bytes": 7259814,
+      "digest": "sha256:61ab804a484b13a65b87aaf9a470b4466daa36d964a820b346abb3648fe21fe8",
+      "created_at": "2026-12-01T21:26:37Z",
+      "expires_at": "2026-12-31T21:26:35Z"
+    },
+    "root_consistency_checks": [
+      "Single failed actual baseline native process",
+      "Joined/drained before after guard",
+      "All1368 guarded inputs unchanged",
+      "Original limits retained",
+      "Exact renderer-expectation diagnostics",
+      "Only original mode attempted",
+      "Final exits baseline1/candidate0/proposal0",
+      "Unexpected general report rejected",
+      "Four baseline PE/PDB checks succeeded before tracked-file rejection",
+      "61/91/74 original controls passed",
+      "All170 original generated UID contents verified",
+      "All26 complete original relay payloads verified",
+      "Saved complete raw job hash exact"
+    ],
+    "credential_marker_scan_clear": true
+  },
+  "remaining": [
+    "Run the corrected exclusively headless workflow with identical C# sources and all original gates.",
+    "Require baseline/candidate island native0 with complete exact parity, then sampling, concurrent worker settings and full cave golden checks.",
+    "No native numerical parity or performance acceptance is claimed.",
+    "The original compile and native/configuration failures remain failed; primary repair/main remain unchanged."
+  ]
+}
