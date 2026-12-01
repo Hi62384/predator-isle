@@ -1,0 +1,383 @@
+{
+  "schema": 1,
+  "status": "Native memory-bound failure; process-accounting observation complete; no movement or final semantic result.",
+  "source_commit": "93da1a4aa1b415e158d9d8ee6e706e375a7ec295",
+  "run_id": 46710729308,
+  "job_id": 142869146501,
+  "workflow_conclusion": "failure",
+  "raw_log": {
+    "sha256": "a5dc0512af3fb87bbeee72b193ca6f1075f34ffeff87fca61b93830cf7e073a9",
+    "bytes": 503541
+  },
+  "artifact": {
+    "id": 15523436378,
+    "name": "terrain-rendered-motion-46710729308",
+    "size_in_bytes": 4523695,
+    "url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15523436378",
+    "archive_download_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15523436378/zip",
+    "expired": false,
+    "created_at": "2026-12-01T18:10:09Z",
+    "expires_at": "2026-12-15T18:10:08Z",
+    "updated_at": "2026-12-01T18:10:09Z",
+    "digest": "sha256:e5f1f737cfb0dbb39bea5654b8a2d4727bd1dc34f33d37f9d9d3625ef8a2fd71",
+    "workflow_run": {
+      "id": 46710729308,
+      "repository_id": 1416151977,
+      "head_repository_id": 1416151977,
+      "head_branch": "dev/terrain-rendered-motion-diagnostics",
+      "head_sha": "93da1a4aa1b415e158d9d8ee6e706e375a7ec295"
+    }
+  },
+  "controls": {
+    "builds": 2,
+    "warnings": 0,
+    "errors": 0,
+    "native_guard_checks": 91,
+    "process_memory_parser_checks": 32
+  },
+  "native": {
+    "mode": "terrain-rendered-motion",
+    "passed": false,
+    "started_utc": "2026-12-01T18:09:47.8899251Z",
+    "completed_utc": "2026-12-01T18:10:05.9161493Z",
+    "exit_code": 137,
+    "native_pid": 3466,
+    "native_joined": true,
+    "pipes_drained": true,
+    "native_completed_utc": "2026-12-01T18:10:05.6047356Z",
+    "preflight_passed": true,
+    "inputs_unchanged": true,
+    "after_guard_after_exit_and_drain": true,
+    "guarded_files_before": 1365,
+    "guarded_files_after": 1365,
+    "inputs_before": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T180947430/01_terrain-rendered-motion.inputs-before.json",
+    "inputs_after": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T180947430/01_terrain-rendered-motion.inputs-after.json",
+    "guard_verdict": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T180947430/01_terrain-rendered-motion.guard.json",
+    "runtime_error_line_count": 0,
+    "deadline_seconds": 300,
+    "assembly_sha256": "a6a6443070446f697fd1d44fe3cbe0fb85523c95f44c6084840dbfbd54b55ffc",
+    "report_mode": "terrain-rendered-motion",
+    "sampled_peak_private_bytes": 2165231616,
+    "environment_messages": [],
+    "log_prefix": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T180947430/01_terrain-rendered-motion",
+    "failure": "Owned check exceeded its 300-second/2048MiB bound. Godot exit code 137."
+  },
+  "observation": {
+    "capacity": 640,
+    "total_samples": 35,
+    "retained_samples": 35,
+    "omitted_earlier_samples": 0,
+    "sample_period_ms": 500,
+    "status_summary": {
+      "valid_samples": 35,
+      "unavailable_samples": 0,
+      "invalid_samples": 0,
+      "all_observed_samples_valid": true,
+      "total_status_capture_ms": 5.001600000000001,
+      "maximum_status_read_bytes": 65536,
+      "selected_fields": [
+        "VmData",
+        "VmRSS",
+        "VmSize",
+        "RssAnon",
+        "RssFile",
+        "RssShmem"
+      ],
+      "scope": "One bounded procfs status read after each original memory sample, only for this mode; no smaps, ptrace, new timer or resource walk. Fields are converted from exact kB units to bytes. Missing, duplicate, malformed, overflowed, capped or unavailable reads never yield partial valid fields. capture_ms includes the status read, parsing and owned-process exit checks, but excludes record serialization and receipt flushing. Total overhead is for all samples, including any retired from the640-record FIFO. Status and original memory reads are sequential, not atomic. Neither VmData minus VmRSS nor process bytes minus renderer/CLR counters is treated as a memory-domain decomposition."
+    },
+    "collector_runtime": {
+      "schema": 1,
+      "captured_utc": "2026-12-01T18:09:47.8746825+00:00",
+      "collector_pid": 3458,
+      "environment_version": "8.0.34",
+      "framework_description": ".NET 8.0.34",
+      "process_architecture": "X64",
+      "os_description": "Ubuntu 24.04.5 LTS",
+      "corelib": {
+        "name": "System.Private.CoreLib",
+        "version": "8.0.0.0",
+        "informational_version": "8.0.34+b455eab3a099cbec2bbd8e5b1b4703177c325284",
+        "loaded_mvid": "b6887050-424e-49d6-93ea-315d650e204d",
+        "path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Private.CoreLib.dll",
+        "disk_mvid": "b6887050-424e-49d6-93ea-315d650e204d",
+        "sha256": "b1d9ee654f162d62eb445e8d94584cef4e8c7c276d08f0c44b2fe26f5461598c",
+        "file_bytes": 12775936,
+        "matched_disk_image": true,
+        "issue": null
+      },
+      "system_diagnostics_process": {
+        "name": "System.Diagnostics.Process",
+        "version": "8.0.0.0",
+        "informational_version": "8.0.34+b455eab3a099cbec2bbd8e5b1b4703177c325284",
+        "loaded_mvid": "37fc637b-171d-45c8-a19e-e1c47c5fa3eb",
+        "path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Diagnostics.Process.dll",
+        "disk_mvid": "37fc637b-171d-45c8-a19e-e1c47c5fa3eb",
+        "sha256": "b0d8e4141b30a566fd44cd36fef0f09979a8634e203c3690606c4798424b73c5",
+        "file_bytes": 262656,
+        "matched_disk_image": true,
+        "issue": null
+      },
+      "implementation_identity_complete": true,
+      "scope": "These are the standalone collector's loaded managed runtime/Process assembly identities, observed once before the owned game launch. Disk hashes identify the MVID-matched PE at capture time. They do not establish Godot's loaded CoreCLR, GC configuration or effective runtime implementation. The reviewed .NET8 Linux source maps Process.PrivateMemorySize64 to VmData; record the actual identities before applying that source interpretation."
+    },
+    "first": {
+      "sample": 1,
+      "elapsed_ms": 514.9461,
+      "private_bytes": 100532224,
+      "exceeds_memory_limit": false,
+      "linux_status": {
+        "valid": true,
+        "availability": "valid",
+        "issue": null,
+        "bytes_read": 1510,
+        "started_utc": "2026-12-01T18:09:48.4053016+00:00",
+        "capture_ms": 1.6291,
+        "fields_bytes": {
+          "VmData": 100392960,
+          "VmRSS": 59371520,
+          "VmSize": 522993664,
+          "RssAnon": 14618624,
+          "RssFile": 44752896,
+          "RssShmem": 0
+        }
+      }
+    },
+    "last": {
+      "sample": 35,
+      "elapsed_ms": 17551.3238,
+      "private_bytes": 2165231616,
+      "exceeds_memory_limit": true,
+      "linux_status": {
+        "valid": true,
+        "availability": "valid",
+        "issue": null,
+        "bytes_read": 1515,
+        "started_utc": "2026-12-01T18:10:05.4412526+00:00",
+        "capture_ms": 0.0533,
+        "fields_bytes": {
+          "VmData": 2165092352,
+          "VmRSS": 1642909696,
+          "VmSize": 283875434496,
+          "RssAnon": 1413619712,
+          "RssFile": 197242880,
+          "RssShmem": 32047104
+        }
+      }
+    },
+    "peak_rss_bytes": 1642909696,
+    "peak_vmdata_bytes": 2165092352
+  },
+  "draws": [
+    {
+      "kind": "frame_pre_draw",
+      "ordinal": 1,
+      "utc": "2026-12-01T18:09:53.8418143Z",
+      "engine_usec": 5940167,
+      "managed_thread_id": 1,
+      "observer_managed_thread_id": 1,
+      "latest_observer_context": {
+        "callback": 1,
+        "sampled_usec": 5816173,
+        "phase": "startup",
+        "terrain_serial": 1,
+        "scene_wall_seconds": 0.3001729999999998,
+        "fixture_processing": true
+      },
+      "managed_total_memory_bytes": 35718184,
+      "gc_collection_counts": [
+        3,
+        2,
+        1
+      ],
+      "gc_last_info": {
+        "index": 3,
+        "generation": 1,
+        "heap_size_bytes": 29373728,
+        "fragmented_bytes": 132904,
+        "total_committed_bytes": 47853568
+      },
+      "gc_is_server": false,
+      "rendering_counters_read": true,
+      "rendering_counter_status": "read on observer thread",
+      "rendering_texture_and_render_buffer_bytes": 482116093,
+      "rendering_geometry_buffer_bytes": 6618940,
+      "rendering_video_total_bytes": 488735033,
+      "scalar_capture_ms": 0.3001
+    },
+    {
+      "kind": "frame_post_draw",
+      "ordinal": 1,
+      "utc": "2026-12-01T18:09:55.4764805Z",
+      "engine_usec": 7574991,
+      "managed_thread_id": 1,
+      "observer_managed_thread_id": 1,
+      "latest_observer_context": {
+        "callback": 1,
+        "sampled_usec": 5816173,
+        "phase": "startup",
+        "terrain_serial": 1,
+        "scene_wall_seconds": 0.3001729999999998,
+        "fixture_processing": true
+      },
+      "managed_total_memory_bytes": 20596160,
+      "gc_collection_counts": [
+        6,
+        5,
+        2
+      ],
+      "gc_last_info": {
+        "index": 6,
+        "generation": 1,
+        "heap_size_bytes": 31215912,
+        "fragmented_bytes": 19279112,
+        "total_committed_bytes": 55275520
+      },
+      "gc_is_server": false,
+      "rendering_counters_read": true,
+      "rendering_counter_status": "read on observer thread",
+      "rendering_texture_and_render_buffer_bytes": 492879013,
+      "rendering_geometry_buffer_bytes": 6619500,
+      "rendering_video_total_bytes": 499498513,
+      "scalar_capture_ms": 0.0541
+    },
+    {
+      "kind": "frame_pre_draw",
+      "ordinal": 2,
+      "utc": "2026-12-01T18:09:55.5362244Z",
+      "engine_usec": 7634750,
+      "managed_thread_id": 1,
+      "observer_managed_thread_id": 1,
+      "latest_observer_context": {
+        "callback": 2,
+        "sampled_usec": 7634450,
+        "phase": "startup",
+        "terrain_serial": 2,
+        "scene_wall_seconds": 2.1184499999999997,
+        "fixture_processing": true
+      },
+      "managed_total_memory_bytes": 22517992,
+      "gc_collection_counts": [
+        6,
+        5,
+        2
+      ],
+      "gc_last_info": {
+        "index": 6,
+        "generation": 1,
+        "heap_size_bytes": 31215912,
+        "fragmented_bytes": 19279112,
+        "total_committed_bytes": 55275520
+      },
+      "gc_is_server": false,
+      "rendering_counters_read": true,
+      "rendering_counter_status": "read on observer thread",
+      "rendering_texture_and_render_buffer_bytes": 442809269,
+      "rendering_geometry_buffer_bytes": 6619500,
+      "rendering_video_total_bytes": 449428769,
+      "scalar_capture_ms": 0.0129
+    },
+    {
+      "kind": "frame_post_draw",
+      "ordinal": 2,
+      "utc": "2026-12-01T18:09:55.6405263Z",
+      "engine_usec": 7739043,
+      "managed_thread_id": 1,
+      "observer_managed_thread_id": 1,
+      "latest_observer_context": {
+        "callback": 2,
+        "sampled_usec": 7634450,
+        "phase": "startup",
+        "terrain_serial": 2,
+        "scene_wall_seconds": 2.1184499999999997,
+        "fixture_processing": true
+      },
+      "managed_total_memory_bytes": 22517992,
+      "gc_collection_counts": [
+        6,
+        5,
+        2
+      ],
+      "gc_last_info": {
+        "index": 6,
+        "generation": 1,
+        "heap_size_bytes": 31215912,
+        "fragmented_bytes": 19279112,
+        "total_committed_bytes": 55275520
+      },
+      "gc_is_server": false,
+      "rendering_counters_read": true,
+      "rendering_counter_status": "read on observer thread",
+      "rendering_texture_and_render_buffer_bytes": 442809269,
+      "rendering_geometry_buffer_bytes": 6619500,
+      "rendering_video_total_bytes": 449428769,
+      "scalar_capture_ms": 0.0488
+    }
+  ],
+  "memory_interpretation_correction": {
+    "supersedes": "The activation manifest and original collector receipt described PrivateMemorySize64 as OS VmData alone. That single-hop interpretation omitted the .NET status parser.",
+    "source_commit": "b455eab3a099cbec2bbd8e5b1b4703177c325284",
+    "source_path": "src/libraries/Common/src/Interop/Linux/procfs/Interop.ProcFsStat.TryReadStatusFile.cs",
+    "source_blob": "7663b4ab15d394b1923368250ddce47224fae1a3",
+    "source_sha256": "efdb32f06a14a8b79e8fbfdb55545131bcc9d0533f8e56a50ce7a7525b32cc3f",
+    "correct_mapping": "The .NET8.0.34 ParsedStatus.VmData accumulates OS VmData plus VmStk, then converts to bytes. ProcessManager.PrivateBytes uses that parsed sum. This is virtual data/stack accounting, not RSS/USS/PSS.",
+    "missing_observation": "The six-field read did not retain VmStk. The two reads are sequential, so no exact observed stack contribution is inferred from their difference.",
+    "policy": "The original failed gate, limit, receipt bytes and sample values are unchanged. No retrospective pass or allocator attribution is inferred."
+  },
+  "relay": {
+    "scope": "Read-only console relay; original native exits, guards and files remain authoritative.",
+    "matches": 1,
+    "members": [
+      {
+        "path": ".godot/csharp_checks/20261201T180947430/01_terrain-rendered-motion.out.log",
+        "bytes": 33289,
+        "sha256": "694ee40fe2b785f66dece60a98760476b516176fdeba99acf8de974f3f33e4c8"
+      },
+      {
+        "path": ".godot/csharp_checks/20261201T180947430/01_terrain-rendered-motion.err.log",
+        "bytes": 171,
+        "sha256": "12bab35d551a3e20a027c0a1164acc445f84527e1e857d5d898cfa9e45f3a5b0"
+      },
+      {
+        "path": ".godot/csharp_checks/20261201T180947430/01_terrain-rendered-motion.engine.log",
+        "bytes": 30238,
+        "sha256": "f8c2bcb5aa235098c2b407eea13c6e20dc7dd5f097659dfd1495010d7670781e"
+      },
+      {
+        "path": ".godot/csharp_checks/20261201T180947430/01_terrain-rendered-motion.guard.json",
+        "bytes": 443,
+        "sha256": "71a9049f692a93c08af625aabb2cf27a43d2182e827678297f81eaad1dbc89e3"
+      },
+      {
+        "path": ".godot/csharp_checks/20261201T180947430/01_terrain-rendered-motion.collector-runtime.json",
+        "bytes": 1864,
+        "sha256": "0741225afc6fd21449219c893d8093f9d2b1864f054dac63463e09701ababa3c"
+      },
+      {
+        "path": ".godot/csharp_checks/20261201T180947430/receipt.json",
+        "bytes": 33059,
+        "sha256": "9726fef21b9f5dd0387b42780f0f8384111d6e41c5f8000b4f34533669199273"
+      }
+    ],
+    "issues": [
+      {
+        "path": ".godot/csharp_checks/20261201T180947430/01_terrain-rendered-motion.semantic.json",
+        "reason": "missing"
+      }
+    ],
+    "observer_lines": 6,
+    "selected_console_bytes": 68335,
+    "console_limit": 2097152
+  },
+  "strict_receipt": {
+    "sha256": "9726fef21b9f5dd0387b42780f0f8384111d6e41c5f8000b4f34533669199273",
+    "bytes": 33059
+  },
+  "limits": [
+    "All observed procfs samples valid does not make the native run pass.",
+    "Collector runtime identity does not identify the Godot process's actual CLR.",
+    "Four capped draw markers do not identify what happened after the cap; no late allocation stack or live RID inventory exists.",
+    "The texture counter drop is not by itself proof of a particular texture's retirement.",
+    "Neither high virtual size nor a guard-triggered exit137 proves physical-memory exhaustion.",
+    "Original rendered motion failure and native134/139 remain unresolved."
+  ]
+}

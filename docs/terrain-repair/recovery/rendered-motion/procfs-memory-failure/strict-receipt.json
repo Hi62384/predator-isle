@@ -1,0 +1,900 @@
+{
+  "passed": false,
+  "memory_limit_mib": 2048,
+  "deadline_seconds_per_mode": 180,
+  "network_deadline_seconds": 360,
+  "software_vulkan_material_deadline_seconds": 300,
+  "explicit_scene_deadline_seconds": {
+    "cave-streaming-repair": 360,
+    "cave-streaming-focused": 360,
+    "cave-lifetime": 180,
+    "cave-stopped-stream": 360,
+    "cave-material-encoding": 360,
+    "terrain-resource-scope": 360,
+    "cave-entrance-proximity": 360,
+    "cave-border-fit": 360,
+    "cliff-refresh-lifetime": 180,
+    "shape-metadata-lifetime": 180,
+    "cave-saved-configuration": 360,
+    "terrain-saved-configuration-owner": 360,
+    "terrain-transition-identity": 180,
+    "terrain-transition-allocation": 360,
+    "terrain-stopped-flight-references": 360,
+    "cave-integration": 360,
+    "cave-authority": 360,
+    "live-cave-from-deep": 360,
+    "live-procedural-cave": 360,
+    "terrain-restart": 360,
+    "terrain-restart-rendered": 480,
+    "terrain-material-distance": 360,
+    "terrain-rendered-motion": 300,
+    "terrain-flight": 300,
+    "terrain-turn-settle": 300,
+    "terrain-stop-settlement": 300,
+    "terrain-distance-startup": 300
+  },
+  "sample_period_ms": 500,
+  "records": [
+    {
+      "mode": "terrain-rendered-motion",
+      "passed": false,
+      "started_utc": "2026-12-01T18:09:47.8899251Z",
+      "completed_utc": "2026-12-01T18:10:05.9161493Z",
+      "exit_code": 137,
+      "native_pid": 3466,
+      "native_joined": true,
+      "pipes_drained": true,
+      "native_completed_utc": "2026-12-01T18:10:05.6047356Z",
+      "preflight_passed": true,
+      "inputs_unchanged": true,
+      "after_guard_after_exit_and_drain": true,
+      "guarded_files_before": 1365,
+      "guarded_files_after": 1365,
+      "inputs_before": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T180947430/01_terrain-rendered-motion.inputs-before.json",
+      "inputs_after": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T180947430/01_terrain-rendered-motion.inputs-after.json",
+      "guard_verdict": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T180947430/01_terrain-rendered-motion.guard.json",
+      "runtime_error_line_count": 0,
+      "deadline_seconds": 300,
+      "assembly_sha256": "a6a6443070446f697fd1d44fe3cbe0fb85523c95f44c6084840dbfbd54b55ffc",
+      "report_mode": "terrain-rendered-motion",
+      "sampled_peak_private_bytes": 2165231616,
+      "native_private_samples": {
+        "capacity": 640,
+        "total_samples": 35,
+        "retained_samples": 35,
+        "omitted_earlier_samples": 0,
+        "sample_period_ms": 500,
+        "samples": [
+          {
+            "sample": 1,
+            "elapsed_ms": 514.9461,
+            "private_bytes": 100532224,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1510,
+              "started_utc": "2026-12-01T18:09:48.4053016+00:00",
+              "capture_ms": 1.6291,
+              "fields_bytes": {
+                "VmData": 100392960,
+                "VmRSS": 59371520,
+                "VmSize": 522993664,
+                "RssAnon": 14618624,
+                "RssFile": 44752896,
+                "RssShmem": 0
+              }
+            }
+          },
+          {
+            "sample": 2,
+            "elapsed_ms": 1017.8925,
+            "private_bytes": 100532224,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1510,
+              "started_utc": "2026-12-01T18:09:48.9078233+00:00",
+              "capture_ms": 0.0999,
+              "fields_bytes": {
+                "VmData": 100392960,
+                "VmRSS": 59371520,
+                "VmSize": 522993664,
+                "RssAnon": 14618624,
+                "RssFile": 44752896,
+                "RssShmem": 0
+              }
+            }
+          },
+          {
+            "sample": 3,
+            "elapsed_ms": 1518.5512,
+            "private_bytes": 100532224,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1510,
+              "started_utc": "2026-12-01T18:09:49.4084817+00:00",
+              "capture_ms": 0.1546,
+              "fields_bytes": {
+                "VmData": 100392960,
+                "VmRSS": 59371520,
+                "VmSize": 522993664,
+                "RssAnon": 14618624,
+                "RssFile": 44752896,
+                "RssShmem": 0
+              }
+            }
+          },
+          {
+            "sample": 4,
+            "elapsed_ms": 2019.3301,
+            "private_bytes": 100532224,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1510,
+              "started_utc": "2026-12-01T18:09:49.9092609+00:00",
+              "capture_ms": 0.107,
+              "fields_bytes": {
+                "VmData": 100392960,
+                "VmRSS": 59371520,
+                "VmSize": 522993664,
+                "RssAnon": 14618624,
+                "RssFile": 44752896,
+                "RssShmem": 0
+              }
+            }
+          },
+          {
+            "sample": 5,
+            "elapsed_ms": 2519.953,
+            "private_bytes": 100532224,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1510,
+              "started_utc": "2026-12-01T18:09:50.4098835+00:00",
+              "capture_ms": 0.1797,
+              "fields_bytes": {
+                "VmData": 100392960,
+                "VmRSS": 59371520,
+                "VmSize": 522993664,
+                "RssAnon": 14618624,
+                "RssFile": 44752896,
+                "RssShmem": 0
+              }
+            }
+          },
+          {
+            "sample": 6,
+            "elapsed_ms": 3020.6286,
+            "private_bytes": 100532224,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1510,
+              "started_utc": "2026-12-01T18:09:50.9105593+00:00",
+              "capture_ms": 0.1189,
+              "fields_bytes": {
+                "VmData": 100392960,
+                "VmRSS": 59371520,
+                "VmSize": 522993664,
+                "RssAnon": 14618624,
+                "RssFile": 44752896,
+                "RssShmem": 0
+              }
+            }
+          },
+          {
+            "sample": 7,
+            "elapsed_ms": 3521.4981,
+            "private_bytes": 361234432,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:09:51.4114293+00:00",
+              "capture_ms": 0.1505,
+              "fields_bytes": {
+                "VmData": 361095168,
+                "VmRSS": 203739136,
+                "VmSize": 1682055168,
+                "RssAnon": 88436736,
+                "RssFile": 115302400,
+                "RssShmem": 0
+              }
+            }
+          },
+          {
+            "sample": 8,
+            "elapsed_ms": 4022.4836,
+            "private_bytes": 567132160,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:09:51.9124138+00:00",
+              "capture_ms": 0.0705,
+              "fields_bytes": {
+                "VmData": 566992896,
+                "VmRSS": 342990848,
+                "VmSize": 281901830144,
+                "RssAnon": 142311424,
+                "RssFile": 185458688,
+                "RssShmem": 15220736
+              }
+            }
+          },
+          {
+            "sample": 9,
+            "elapsed_ms": 4523.4809,
+            "private_bytes": 651931648,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:09:52.4134124+00:00",
+              "capture_ms": 0.1166,
+              "fields_bytes": {
+                "VmData": 652115968,
+                "VmRSS": 434167808,
+                "VmSize": 281964457984,
+                "RssAnon": 223113216,
+                "RssFile": 190799872,
+                "RssShmem": 20254720
+              }
+            }
+          },
+          {
+            "sample": 10,
+            "elapsed_ms": 5024.5036,
+            "private_bytes": 852422656,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:09:52.914435+00:00",
+              "capture_ms": 0.1457,
+              "fields_bytes": {
+                "VmData": 852283392,
+                "VmRSS": 631291904,
+                "VmSize": 282162626560,
+                "RssAnon": 418488320,
+                "RssFile": 191926272,
+                "RssShmem": 20877312
+              }
+            }
+          },
+          {
+            "sample": 11,
+            "elapsed_ms": 5525.4757,
+            "private_bytes": 1099087872,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:09:53.4154077+00:00",
+              "capture_ms": 0.1057,
+              "fields_bytes": {
+                "VmData": 1098948608,
+                "VmRSS": 889143296,
+                "VmSize": 282409250816,
+                "RssAnon": 674217984,
+                "RssFile": 192253952,
+                "RssShmem": 22671360
+              }
+            }
+          },
+          {
+            "sample": 12,
+            "elapsed_ms": 6026.702,
+            "private_bytes": 1245769728,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:09:53.9166328+00:00",
+              "capture_ms": 0.0962,
+              "fields_bytes": {
+                "VmData": 1246437376,
+                "VmRSS": 958017536,
+                "VmSize": 282911903744,
+                "RssAnon": 737239040,
+                "RssFile": 193703936,
+                "RssShmem": 27074560
+              }
+            }
+          },
+          {
+            "sample": 13,
+            "elapsed_ms": 6527.6725,
+            "private_bytes": 1287651328,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1517,
+              "started_utc": "2026-12-01T18:09:54.4176027+00:00",
+              "capture_ms": 0.0784,
+              "fields_bytes": {
+                "VmData": 1287512064,
+                "VmRSS": 1002102784,
+                "VmSize": 282945826816,
+                "RssAnon": 778604544,
+                "RssFile": 195067904,
+                "RssShmem": 28430336
+              }
+            }
+          },
+          {
+            "sample": 14,
+            "elapsed_ms": 7028.9236,
+            "private_bytes": 1317158912,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:09:54.9188541+00:00",
+              "capture_ms": 0.1179,
+              "fields_bytes": {
+                "VmData": 1317019648,
+                "VmRSS": 1032613888,
+                "VmSize": 282975412224,
+                "RssAnon": 807333888,
+                "RssFile": 195567616,
+                "RssShmem": 29712384
+              }
+            }
+          },
+          {
+            "sample": 15,
+            "elapsed_ms": 7530.1838,
+            "private_bytes": 1321472000,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:09:55.4201143+00:00",
+              "capture_ms": 0.0955,
+              "fields_bytes": {
+                "VmData": 1321332736,
+                "VmRSS": 1037291520,
+                "VmSize": 282979848192,
+                "RssAnon": 811831296,
+                "RssFile": 195747840,
+                "RssShmem": 29712384
+              }
+            }
+          },
+          {
+            "sample": 16,
+            "elapsed_ms": 8031.1612,
+            "private_bytes": 1510346752,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1515,
+              "started_utc": "2026-12-01T18:09:55.9210913+00:00",
+              "capture_ms": 0.0903,
+              "fields_bytes": {
+                "VmData": 1510207488,
+                "VmRSS": 1003323392,
+                "VmSize": 283166011392,
+                "RssAnon": 775356416,
+                "RssFile": 196866048,
+                "RssShmem": 31100928
+              }
+            }
+          },
+          {
+            "sample": 17,
+            "elapsed_ms": 8532.1686,
+            "private_bytes": 1586651136,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:09:56.4220982+00:00",
+              "capture_ms": 0.0725,
+              "fields_bytes": {
+                "VmData": 1587191808,
+                "VmRSS": 1063809024,
+                "VmSize": 283298418688,
+                "RssAnon": 835227648,
+                "RssFile": 196931584,
+                "RssShmem": 31649792
+              }
+            }
+          },
+          {
+            "sample": 18,
+            "elapsed_ms": 9033.1543,
+            "private_bytes": 1775542272,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:09:56.9230842+00:00",
+              "capture_ms": 0.102,
+              "fields_bytes": {
+                "VmData": 1775403008,
+                "VmRSS": 1252737024,
+                "VmSize": 283486588928,
+                "RssAnon": 1023533056,
+                "RssFile": 197156864,
+                "RssShmem": 32047104
+              }
+            }
+          },
+          {
+            "sample": 19,
+            "elapsed_ms": 9534.3422,
+            "private_bytes": 1775542272,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:09:57.4242722+00:00",
+              "capture_ms": 0.1233,
+              "fields_bytes": {
+                "VmData": 1775403008,
+                "VmRSS": 1252745216,
+                "VmSize": 283486588928,
+                "RssAnon": 1023533056,
+                "RssFile": 197165056,
+                "RssShmem": 32047104
+              }
+            }
+          },
+          {
+            "sample": 20,
+            "elapsed_ms": 10035.3574,
+            "private_bytes": 1775542272,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:09:57.925287+00:00",
+              "capture_ms": 0.0685,
+              "fields_bytes": {
+                "VmData": 1775403008,
+                "VmRSS": 1252745216,
+                "VmSize": 283486588928,
+                "RssAnon": 1023533056,
+                "RssFile": 197165056,
+                "RssShmem": 32047104
+              }
+            }
+          },
+          {
+            "sample": 21,
+            "elapsed_ms": 10536.449,
+            "private_bytes": 1803120640,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:09:58.426379+00:00",
+              "capture_ms": 0.0978,
+              "fields_bytes": {
+                "VmData": 1802981376,
+                "VmRSS": 1280135168,
+                "VmSize": 283513069568,
+                "RssAnon": 1050918912,
+                "RssFile": 197169152,
+                "RssShmem": 32047104
+              }
+            }
+          },
+          {
+            "sample": 22,
+            "elapsed_ms": 11037.5458,
+            "private_bytes": 1900720128,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:09:58.9274758+00:00",
+              "capture_ms": 0.0865,
+              "fields_bytes": {
+                "VmData": 1900580864,
+                "VmRSS": 1377914880,
+                "VmSize": 283610669056,
+                "RssAnon": 1148698624,
+                "RssFile": 197169152,
+                "RssShmem": 32047104
+              }
+            }
+          },
+          {
+            "sample": 23,
+            "elapsed_ms": 11538.5725,
+            "private_bytes": 1900720128,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:09:59.4285023+00:00",
+              "capture_ms": 0.0883,
+              "fields_bytes": {
+                "VmData": 1900580864,
+                "VmRSS": 1377914880,
+                "VmSize": 283610669056,
+                "RssAnon": 1148698624,
+                "RssFile": 197169152,
+                "RssShmem": 32047104
+              }
+            }
+          },
+          {
+            "sample": 24,
+            "elapsed_ms": 12039.6288,
+            "private_bytes": 1900720128,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:09:59.9295792+00:00",
+              "capture_ms": 0.0835,
+              "fields_bytes": {
+                "VmData": 1900580864,
+                "VmRSS": 1377914880,
+                "VmSize": 283610669056,
+                "RssAnon": 1148698624,
+                "RssFile": 197169152,
+                "RssShmem": 32047104
+              }
+            }
+          },
+          {
+            "sample": 25,
+            "elapsed_ms": 12540.6417,
+            "private_bytes": 1996562432,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:10:00.4305714+00:00",
+              "capture_ms": 0.0875,
+              "fields_bytes": {
+                "VmData": 1996873728,
+                "VmRSS": 1474109440,
+                "VmSize": 283706957824,
+                "RssAnon": 1244893184,
+                "RssFile": 197169152,
+                "RssShmem": 32047104
+              }
+            }
+          },
+          {
+            "sample": 26,
+            "elapsed_ms": 13041.7357,
+            "private_bytes": 2019000320,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:10:00.9316656+00:00",
+              "capture_ms": 0.0905,
+              "fields_bytes": {
+                "VmData": 2018861056,
+                "VmRSS": 1496137728,
+                "VmSize": 283728941056,
+                "RssAnon": 1266921472,
+                "RssFile": 197169152,
+                "RssShmem": 32047104
+              }
+            }
+          },
+          {
+            "sample": 27,
+            "elapsed_ms": 13542.7582,
+            "private_bytes": 2069344256,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:10:01.4326881+00:00",
+              "capture_ms": 0.0658,
+              "fields_bytes": {
+                "VmData": 2069204992,
+                "VmRSS": 1546612736,
+                "VmSize": 283779284992,
+                "RssAnon": 1317392384,
+                "RssFile": 197173248,
+                "RssShmem": 32047104
+              }
+            }
+          },
+          {
+            "sample": 28,
+            "elapsed_ms": 14043.7745,
+            "private_bytes": 2069344256,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:10:01.9337041+00:00",
+              "capture_ms": 0.0692,
+              "fields_bytes": {
+                "VmData": 2069204992,
+                "VmRSS": 1546612736,
+                "VmSize": 283779284992,
+                "RssAnon": 1317392384,
+                "RssFile": 197173248,
+                "RssShmem": 32047104
+              }
+            }
+          },
+          {
+            "sample": 29,
+            "elapsed_ms": 14544.951,
+            "private_bytes": 2116063232,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:10:02.4348806+00:00",
+              "capture_ms": 0.0866,
+              "fields_bytes": {
+                "VmData": 2115923968,
+                "VmRSS": 1593380864,
+                "VmSize": 283826003968,
+                "RssAnon": 1364111360,
+                "RssFile": 197222400,
+                "RssShmem": 32047104
+              }
+            }
+          },
+          {
+            "sample": 30,
+            "elapsed_ms": 15046.162,
+            "private_bytes": 2116063232,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:10:02.9360933+00:00",
+              "capture_ms": 0.1224,
+              "fields_bytes": {
+                "VmData": 2115923968,
+                "VmRSS": 1593380864,
+                "VmSize": 283826003968,
+                "RssAnon": 1364111360,
+                "RssFile": 197222400,
+                "RssShmem": 32047104
+              }
+            }
+          },
+          {
+            "sample": 31,
+            "elapsed_ms": 15547.413,
+            "private_bytes": 2116063232,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:10:03.4373416+00:00",
+              "capture_ms": 0.0992,
+              "fields_bytes": {
+                "VmData": 2115923968,
+                "VmRSS": 1593389056,
+                "VmSize": 283826003968,
+                "RssAnon": 1364111360,
+                "RssFile": 197230592,
+                "RssShmem": 32047104
+              }
+            }
+          },
+          {
+            "sample": 32,
+            "elapsed_ms": 16048.4264,
+            "private_bytes": 2116063232,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1514,
+              "started_utc": "2026-12-01T18:10:03.9383552+00:00",
+              "capture_ms": 0.0815,
+              "fields_bytes": {
+                "VmData": 2115923968,
+                "VmRSS": 1593389056,
+                "VmSize": 283826003968,
+                "RssAnon": 1364111360,
+                "RssFile": 197230592,
+                "RssShmem": 32047104
+              }
+            }
+          },
+          {
+            "sample": 33,
+            "elapsed_ms": 16549.3784,
+            "private_bytes": 2116067328,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1515,
+              "started_utc": "2026-12-01T18:10:04.4393073+00:00",
+              "capture_ms": 0.0784,
+              "fields_bytes": {
+                "VmData": 2115928064,
+                "VmRSS": 1593626624,
+                "VmSize": 283826225152,
+                "RssAnon": 1364336640,
+                "RssFile": 197242880,
+                "RssShmem": 32047104
+              }
+            }
+          },
+          {
+            "sample": 34,
+            "elapsed_ms": 17050.3684,
+            "private_bytes": 2134503424,
+            "exceeds_memory_limit": false,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1515,
+              "started_utc": "2026-12-01T18:10:04.9402973+00:00",
+              "capture_ms": 0.0883,
+              "fields_bytes": {
+                "VmData": 2134364160,
+                "VmRSS": 1612222464,
+                "VmSize": 283844706304,
+                "RssAnon": 1382932480,
+                "RssFile": 197242880,
+                "RssShmem": 32047104
+              }
+            }
+          },
+          {
+            "sample": 35,
+            "elapsed_ms": 17551.3238,
+            "private_bytes": 2165231616,
+            "exceeds_memory_limit": true,
+            "linux_status": {
+              "valid": true,
+              "availability": "valid",
+              "issue": null,
+              "bytes_read": 1515,
+              "started_utc": "2026-12-01T18:10:05.4412526+00:00",
+              "capture_ms": 0.0533,
+              "fields_bytes": {
+                "VmData": 2165092352,
+                "VmRSS": 1642909696,
+                "VmSize": 283875434496,
+                "RssAnon": 1413619712,
+                "RssFile": 197242880,
+                "RssShmem": 32047104
+              }
+            }
+          }
+        ],
+        "collector_runtime": {
+          "schema": 1,
+          "captured_utc": "2026-12-01T18:09:47.8746825+00:00",
+          "collector_pid": 3458,
+          "environment_version": "8.0.34",
+          "framework_description": ".NET 8.0.34",
+          "process_architecture": "X64",
+          "os_description": "Ubuntu 24.04.5 LTS",
+          "corelib": {
+            "name": "System.Private.CoreLib",
+            "version": "8.0.0.0",
+            "informational_version": "8.0.34\u002Bb455eab3a099cbec2bbd8e5b1b4703177c325284",
+            "loaded_mvid": "b6887050-424e-49d6-93ea-315d650e204d",
+            "path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Private.CoreLib.dll",
+            "disk_mvid": "b6887050-424e-49d6-93ea-315d650e204d",
+            "sha256": "b1d9ee654f162d62eb445e8d94584cef4e8c7c276d08f0c44b2fe26f5461598c",
+            "file_bytes": 12775936,
+            "matched_disk_image": true,
+            "issue": null
+          },
+          "system_diagnostics_process": {
+            "name": "System.Diagnostics.Process",
+            "version": "8.0.0.0",
+            "informational_version": "8.0.34\u002Bb455eab3a099cbec2bbd8e5b1b4703177c325284",
+            "loaded_mvid": "37fc637b-171d-45c8-a19e-e1c47c5fa3eb",
+            "path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Diagnostics.Process.dll",
+            "disk_mvid": "37fc637b-171d-45c8-a19e-e1c47c5fa3eb",
+            "sha256": "b0d8e4141b30a566fd44cd36fef0f09979a8634e203c3690606c4798424b73c5",
+            "file_bytes": 262656,
+            "matched_disk_image": true,
+            "issue": null
+          },
+          "implementation_identity_complete": true,
+          "scope": "These are the standalone collector\u0027s loaded managed runtime/Process assembly identities, observed once before the owned game launch. Disk hashes identify the MVID-matched PE at capture time. They do not establish Godot\u0027s loaded CoreCLR, GC configuration or effective runtime implementation. The reviewed .NET8 Linux source maps Process.PrivateMemorySize64 to VmData; record the actual identities before applying that source interpretation."
+        },
+        "collector_runtime_file": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T180947430/01_terrain-rendered-motion.collector-runtime.json",
+        "linux_status_summary": {
+          "valid_samples": 35,
+          "unavailable_samples": 0,
+          "invalid_samples": 0,
+          "all_observed_samples_valid": true,
+          "total_status_capture_ms": 5.001600000000001,
+          "maximum_status_read_bytes": 65536,
+          "selected_fields": [
+            "VmData",
+            "VmRSS",
+            "VmSize",
+            "RssAnon",
+            "RssFile",
+            "RssShmem"
+          ],
+          "scope": "One bounded procfs status read after each original memory sample, only for this mode; no smaps, ptrace, new timer or resource walk. Fields are converted from exact kB units to bytes. Missing, duplicate, malformed, overflowed, capped or unavailable reads never yield partial valid fields. capture_ms includes the status read, parsing and owned-process exit checks, but excludes record serialization and receipt flushing. Total overhead is for all samples, including any retired from the640-record FIFO. Status and original memory reads are sequential, not atomic. Neither VmData minus VmRSS nor process bytes minus renderer/CLR counters is treated as a memory-domain decomposition."
+        },
+        "scope": "Existing Process.PrivateMemorySize64 samples for this owned PID only, taken after WaitForExit(500). The original value/comparison/deadline remain authoritative. The additional bounded status observation adds measured overhead to the existing poll; no extra wake-up or changed limit is introduced. Elapsed time includes sampling/scheduling overhead and is not an exact periodic or absolute peak measurement. The last and bound-breaching sample are retained before the unchanged acceptance comparison. Status absence makes this observation incomplete, not a clean memory attribution. No managed/native/renderer attribution or descendant-tree total is inferred."
+      },
+      "environment_messages": [],
+      "log_prefix": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T180947430/01_terrain-rendered-motion",
+      "failure": "Owned check exceeded its 300-second/2048MiB bound. Godot exit code 137."
+    }
+  ],
+  "scope": "Only processes started by this runner are managed. Private memory is sampled, not an absolute peak. Existing project sessions are untouched. Before/after on-disk guards cover the shared throughput input inventory, actual pre-existing override bytes and engine/launcher identities; they do not prove absence of transient between-snapshot changes or guard imported/art assets. Stdout, stderr and the completed engine log are scanned. The exact trimmed certificate-store message remains an explicit recorded exception; other runtime errors and leak warnings fail. Failed launch/cleanup cannot pass. No isolated or full-world performance claim."
+}
