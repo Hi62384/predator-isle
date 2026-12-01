@@ -60,11 +60,11 @@ void forest_projected(int id,vec2 uv,vec2 world_uv,vec2 dx,vec2 dy,float fine,ou
  if(fine>.001){t=normalize(mix(first_normal,second_normal,blend));t.xy/=max(t.z,.35);}
 }
 vec4 forest_average(int id){
- if(id==0)return mix(textureLod(jungle_colors,vec3(0,0,0),11.0),textureLod(forest_colors,vec3(0,0,0),11.0),.18);
- if(id==1)return textureLod(forest_colors,vec3(0,0,1),11.0);
- if(id==8){vec4 s=textureLod(palette_color,vec3(0,0,0),12.0);s.rgb*=vec3(.58,.72,.44);return s;}
+ if(id==0)return mix(textureLod(jungle_colors,vec3(0,0,0),TERRAIN_MEAN_MIP),textureLod(forest_colors,vec3(0,0,0),TERRAIN_MEAN_MIP),.18);
+ if(id==1)return textureLod(forest_colors,vec3(0,0,1),TERRAIN_MEAN_MIP);
+ if(id==8){vec4 s=textureLod(palette_color,vec3(0,0,0),TERRAIN_MEAN_MIP);s.rgb*=vec3(.58,.72,.44);return s;}
  int shared_id=id==2?1:(id==3?6:(id==4?2:(id==5?3:(id==6?4:5))));
- return textureLod(jungle_colors,vec3(0,0,float(shared_id)),11.0);
+ return textureLod(jungle_colors,vec3(0,0,float(shared_id)),TERRAIN_MEAN_MIP);
 }
 void forest_sample(int id,float metres,vec3 dx,vec3 dy,vec3 projection,vec3 n,float fine,out vec4 surface,out vec3 gradient,vec3 material_origin){
  // Quarter-metre repeats keep the origin remainder exactly representable at
@@ -89,7 +89,7 @@ void forest_sample(int id,float metres,vec3 dx,vec3 dy,vec3 projection,vec3 n,fl
 }
 void shade_forest(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 material_mix,out vec3 diagnostics,vec3 material_origin){
  float wet=forest_control.x,drain=forest_control.y,conifer=forest_ecology.x,clearing=forest_ecology.y;
- float slope=1.0-clamp(n.y,0.0,1.0);
+ float slope=1.0-terrain_material_up(n);
  float broad=ground_field(world_position.xz/270.0+vec2(17,79));
  float sheltered=(1.0-smoothstep(.25,.65,slope))*mix(.7,1.0,drain);
  float rock=clamp(smoothstep(.12,.5,slope)*forest_geology.x*1.9*forest_rock,0.0,1.0);

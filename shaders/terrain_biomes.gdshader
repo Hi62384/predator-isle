@@ -119,7 +119,9 @@ varying vec3 swamp_land;
 // Ecology Y is not consumed by any material or diagnostic. Preserve the
 // producer's full payload; only transport its two displayed components.
 #define swamp_ecology vec3(terrain_swamp_control_values.w,0.0,terrain_swamp_hydro_values.w)
-varying vec3 mountain_control;
+varying vec4 terrain_mountain_control_values;
+#define mountain_control terrain_mountain_control_values.xyz
+#define terrain_material_normal_y terrain_mountain_control_values.w
 varying vec3 mountain_geology;
 #define mountain_shape vec3(terrain_savanna_geology_values.w,terrain_savanna_water_values.w,terrain_savanna_surface_values.w)
 #define mountain_wet terrain_geology_values.w
@@ -128,6 +130,12 @@ varying vec3 mountain_geology;
 #define beach_control terrain_coast_geology_values.zw // decoded sand fraction, sand regional identity
 #define tropical_control vec3(terrain_jungle_control_values.w,terrain_forest_control_values.w,terrain_savanna_control_values.w) // ownership, moisture, regional appearance
 #define badlands_control vec2(terrain_forest_values.w,terrain_forest_local_values.w) // ownership, regional appearance
+// Material identity uses the unfiltered canonical slope. Lighting/projection
+// keeps the actual geometric normal. Legacy meshes and cave entrance payloads
+// use their canonical near normal through the negative sentinel.
+float terrain_material_up(vec3 geometric_normal){
+ return terrain_material_normal_y<0.0?clamp(geometric_normal.y,0.0,1.0):clamp(terrain_material_normal_y,0.0,1.0);
+}
 float field(vec2 p) {
  vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);
  vec4 h=fract(sin(vec4(dot(i,vec2(127.1,311.7)),dot(i+vec2(1,0),vec2(127.1,311.7)),dot(i+vec2(0,1),vec2(127.1,311.7)),dot(i+vec2(1,1),vec2(127.1,311.7))))*43758.5453);
@@ -209,7 +217,12 @@ void vertex() {
  }
  swamp_water_level=UV.x;
  mountain_control=vec3(0);mountain_geology=vec3(0);terrain_savanna_geology_values.w=0.0;terrain_savanna_water_values.w=0.0;terrain_savanna_surface_values.w=0.0;mountain_wet=0.0;
- terrain_surface=UV2;
+ terrain_surface=UV2;terrain_material_normal_y=-1.0;
+ if(UV2.y<0.0){
+  int material_shape=int(round(-UV2.y-1.0));
+  terrain_surface.y=float(material_shape%4096)/4095.0;
+  terrain_material_normal_y=float(material_shape/4096)/4095.0;
+ }
  if(grid_control0.x<0.0){
   geology_control=unpack_control24(-grid_control0.x-1.0);
   mountain_control=unpack_control24(grid_control0.y);
@@ -361,15 +374,7 @@ void projected_surface(int id,vec2 uv,vec2 dx,vec2 dy,float fine,out vec4 surfac
  }
 }
 vec4 material_mean(int id) {
- vec4 s=vec4(0.263,0.357,0.149,0.94);
- if(id==1) s=vec4(0.608,0.545,0.435,0.663);
- if(id==2) s=vec4(0.882,0.918,0.957,0.616);
- if(id==3) s=vec4(0.306,0.298,0.267,0.686);
- if(id==4) s=vec4(0.596,0.573,0.349,0.88);
- if(id==5) s=vec4(0.326,0.235,0.184,0.667);
- if(id==6) s=vec4(0.447,0.447,0.439,0.471);
- if(id==7) s=vec4(0.051,0.094,0.102,0.686);
- return s;
+ return textureLod(palette_color,vec3(.5,.5,float(id)),TERRAIN_MEAN_MIP);
 }
 vec3 id_color(int id) {
  if(id==0) return vec3(0.15,0.7,0.2);
@@ -600,7 +605,8 @@ if(.001<jungle_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec
  float broad=field(world_position.xz/580.0+vec2(37,71));
  float patch=field(world_position.xz/74.0+vec2(broad*2.0,19.0));
  float breakup=field(world_position.xz/11.0+vec2(59,13));
- float slope=1.0-n.y;
+ float material_up=terrain_material_up(n);
+ float slope=1.0-material_up;
  float concave=smoothstep(0.03,0.35,UV.y);
  float convex=smoothstep(0.03,0.35,-UV.y);
  float highland=terrain_surface.x, drainage=terrain_surface.y;
@@ -632,7 +638,7 @@ if(.001<jungle_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec
  // Height / local gradient estimates shore distance without per-chunk maps.
  // This is a local approximation, not an exact water-distance field.
  float above_water=world_position.y-UV.x;
- float bank_gradient=max(length(n.xz)/max(n.y,0.15),0.06);
+ float bank_gradient=max(sqrt(max(1.0-material_up*material_up,0.0))/max(material_up,0.15),0.06);
  float shore_distance=max(above_water,0.0)/bank_gradient;
  float shore_context=1.0-smoothstep(5.0,14.0,max(above_water,0.0));
  float local_shore_width=ground_shore_width*mix(0.8,1.2,region);
@@ -768,26 +774,16 @@ if(.001<jungle_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec
   if(id==7) metres=6.0;
   if(id==0) metres=mix(tile_metres.x,ground_grass_metres,ground_only);
   vec4 surface; vec3 g;
-  bool soil_layer=id==0 || id==4 || id==5;
-  // Texture gradients still drive mip filtering. A triangle's screen footprint
-  // must not decide when its base color is replaced by a palette average.
+  // Distance reduces normal and secondary detail only. The primary albedo
+  // continues through its real mip chain on every slope and every quality.
+  // The old planar-only far sample exposed a different, wrongly coloured
+  // hard-coded average on hills, at exactly these detail-fade distances.
   float micro=1.0-smoothstep(35.0,70.0,view_distance);
   if(terrain_shader_quality>0)micro=1.0-smoothstep(120.0,240.0,view_distance);
-  if(debug_view==18 || debug_view==20) micro=0.0;
-  surface=material_mean(id);g=vec3(0.0);
-  // Establish the distant color before adding the near sample. Applying a
-  // second micro blend after sampling creates an intermediate band of mean color.
-  if(soil_layer && debug_view!=18 && debug_view!=20 && (!terrain_material_sample_pruning || micro<1.0)) {
-   float planar=smoothstep(.94,.999,ground_only)*smoothstep(.86,.98,n.y);
-   if(planar>0.0){
-    vec4 ground_color=textureGrad(palette_color,vec3(world_position.x/metres,-world_position.z/metres,float(id)),vec2(position_dx.x,-position_dx.z)/metres,vec2(position_dy.x,-position_dy.z)/metres);
-    surface=mix(surface,ground_color,planar);
-   }
-  }
-  if(micro>0.003) {
-   vec4 sampled;
-   sample_layer(id,world_position/metres,position_dx/metres,position_dy/metres,projection,n,fine*micro,sampled,g);
-   surface=mix(surface,sampled,micro);g*=micro;
+  if(debug_view==18 || debug_view==20){surface=material_mean(id);g=vec3(0.0);}
+  else{
+   sample_layer(id,world_position/metres,position_dx/metres,position_dy/metres,projection,n,fine*micro,surface,g);
+   g*=micro;
   }
   vec3 tint=vec3(1.0);
   if(id==0) {surface.rgb=mix(vec3(dot(surface.rgb,vec3(0.2126,0.7152,0.0722))),surface.rgb,0.76);tint=mix(vec3(0.67,0.76,0.57),vec3(0.77,0.79,0.60),broad);tint*=mix(vec3(1.0),vec3(0.72,0.85,0.74),drainage*0.65);g*=grass_normal_scale;surface.a=max(surface.a,grass_roughness_floor);}

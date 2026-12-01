@@ -49,7 +49,7 @@ void jungle_sample(int id,float metres,vec3 dx,vec3 dy,vec3 projection,vec3 n,fl
  if(projection.z>.002){vec4 s;vec3 t;jungle_projected(id,vec2(p.x,p.y*sign(n.z)),vec2(dx.x,dx.y*sign(n.z)),vec2(dy.x,dy.y*sign(n.z)),fine,s,t);surface+=s*projection.z;gradient+=vec3(t.x,t.y*sign(n.z),0)*projection.z;}
 }
 void shade_jungle(vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 weights){
- float wet=jungle_control.x,drain=jungle_control.y,slope=1.0-clamp(n.y,0.0,1.0);
+ float wet=jungle_control.x,drain=jungle_control.y,material_up=terrain_material_up(n),slope=1.0-material_up;
  float macro=field(world_position.xz/430.0+vec2(17,83));
  float rock=smoothstep(.19,.57,slope)*clamp(geology_control.y*1.7*jungle_rock,0.0,1.0);
  float bank=(1.0-smoothstep(1.0,9.0,abs(world_position.y-water_level)))*smoothstep(.25,.75,wet);
@@ -71,7 +71,7 @@ void shade_jungle(vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 col
  if(gravel>.001){vec4 s;vec3 g;jungle_sample(3,jungle_ground_metres,dx,dy,projection,n,fine,s,g);color=mix(color,s.rgb,gravel);rough=mix(rough,s.a,gravel);gradient=mix(gradient,g*jungle_normal_strength,gravel);}
  // Scanned moss already contains its own organic edge shapes. Shelter and
  // moisture choose the scan, not a high-frequency green paint mask.
- float moss=clamp(wet*jungle_moss*(.65-n.y*.15)*(1.0-smoothstep(.65,.9,slope)),0.0,.7);
+ float moss=clamp(wet*jungle_moss*(.65-material_up*.15)*(1.0-smoothstep(.65,.9,slope)),0.0,.7);
  if(rock>.001){
   vec4 s;vec3 g;jungle_sample(4,jungle_rock_metres,dx,dy,projection,n,fine,s,g);
   if(moss>.001){vec4 ms;vec3 mg;jungle_sample(5,jungle_rock_metres,dx,dy,projection,n,fine,ms,mg);s=mix(s,ms,moss);g=mix(g,mg,moss);}

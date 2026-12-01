@@ -303,16 +303,16 @@ internal static class TerrainGpuMaterialSceneChecks
     private static string OriginalPackedReference(string source)
     {
         source=OriginalCoast(OriginalNormal(source));
-        string[] carriers={"swamp_land","mountain_control","mountain_geology"};
+        string[] carriers={"swamp_land","world_position","mountain_geology"};
         foreach(string name in carriers)
             source=source.Replace("varying vec3 "+name+";","varying vec4 terrain_reference_"+name+
                 ";\n#define "+name+" terrain_reference_"+name+".xyz",StringComparison.Ordinal);
         source=source.Replace("varying vec3 world_normal;",
-            "#define world_normal vec3(terrain_reference_swamp_land.w,terrain_reference_mountain_control.w,terrain_reference_mountain_geology.w)",StringComparison.Ordinal);
+            "#define world_normal vec3(terrain_reference_swamp_land.w,terrain_reference_world_position.w,terrain_reference_mountain_geology.w)",StringComparison.Ordinal);
         return source.Replace(" world_normal=normalize(MODEL_NORMAL_MATRIX*NORMAL);",
             " vec3 terrain_reference_normal=normalize(MODEL_NORMAL_MATRIX*NORMAL);"+
             "terrain_reference_swamp_land.w=terrain_reference_normal.x;"+
-            "terrain_reference_mountain_control.w=terrain_reference_normal.y;"+
+            "terrain_reference_world_position.w=terrain_reference_normal.y;"+
             "terrain_reference_mountain_geology.w=terrain_reference_normal.z;",StringComparison.Ordinal);
     }
 }

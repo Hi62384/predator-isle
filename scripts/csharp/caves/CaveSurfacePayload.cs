@@ -98,6 +98,7 @@ public partial class CaveSurfacePayload : RefCounted
             geology = unpack24(-c0[0] - 1.0); mountain = unpack24(c0[1]); mountainGeology = unpack24(c0[2]); var a = unpack24(uv2.X); var b = unpack24(uv2.Y);
             surface = new Vector2(a.X, a.Y); mountainShape = new Vector3(a.Z, b.X, b.Y); mountainWet = b.Z;
         }
+        else surface.Y=Terrain.TerrainMaterialShape.Decode(surface.Y).Drainage;
         if (extension_normalization)
         {
             double total = (double)color.R + jungle.Z + forest.Z + savanna.Z + swamp.Z + mountain.Z + tropical.X + badlands.X;

@@ -90,6 +90,11 @@ public partial class CaveSurfaceShader : RefCounted
         int begin = original.IndexOf(Begin, StringComparison.Ordinal), end = original.IndexOf(End, begin, StringComparison.Ordinal);
         if (end <= begin) return "";
         var replacement = new StringBuilder(load_texels()); int offset = 0;
+        // Entrance surface payloads retain the existing decoded 68-float
+        // format. Their near canonical geometry supplies material slope;
+        // ordinary ring terrain decodes its tagged UV2 control in vertex().
+        if(original.Contains("#define terrain_material_normal_y",StringComparison.Ordinal))
+            replacement.Append(" terrain_material_normal_y=-1.0;\n");
         foreach (var item in Layout)
         {
             // The all-biome terrain shader packs these vec3 values into spare

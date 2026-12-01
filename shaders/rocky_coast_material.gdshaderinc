@@ -16,7 +16,7 @@ void shade_coast(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,floa
  float exposure=material_coast.xyz.z;
  float splash=1.0-smoothstep(1.5+exposure*2.0,4.0+exposure*7.0,relative);
  float wet=clamp(splash*coast_wetness*(.8+material_coast.w*.1),0.0,1.0);
- float sediment=material_coast.w*coast_shingle*(1.0-smoothstep(.1,.4,1.0-n.y));
+ float sediment=material_coast.w*coast_shingle*(1.0-smoothstep(.1,.4,1.0-terrain_material_up(n)));
  float w[5];w[0]=(1.0-layered)*(1.0-granite*.8)*(1.0-sediment);w[1]=layered*(1.0-sediment);w[2]=granite*.8*(1.0-sediment);w[3]=sediment*.6;w[4]=sediment*.4;
  int ids[3];float weights[3];float total=0.0;
  for(int k=0;k<3;k++){int best=0;for(int j=1;j<5;j++){if(w[j]>w[best])best=j;}ids[k]=best;weights[k]=w[best];w[best]=-1.0;}
@@ -49,11 +49,11 @@ vec3 coast_debug(vec3 n,vec3 mapped,vec3 mixture,float material_water,vec4 mater
  if(mode==1.0)return vec3(material_coast.xyz.x);
  if(mode==2.0)return n*.5+.5;
  if(mode==3.0)return vec3(material_coast.xyz.z);
- if(mode==4.0)return vec3(smoothstep(.1,.5,1.0-n.y));
+ if(mode==4.0)return vec3(smoothstep(.1,.5,1.0-terrain_material_up(n)));
  if(mode==5.0)return vec3(clamp(relative/300.0,0.0,1.0));
  if(mode==6.0)return vec3(smoothstep(.1,.6,material_coast.xyz.x)*(1.0-smoothstep(40.0,250.0,relative)));
  if(mode==7.0 || mode==14.0)return vec3(material_coast.w);
- if(mode==8.0)return vec3((1.0-smoothstep(1.0,5.0,abs(relative)))*smoothstep(.7,.95,n.y));
+ if(mode==8.0)return vec3((1.0-smoothstep(1.0,5.0,abs(relative)))*smoothstep(.7,.95,terrain_material_up(n)));
  if(mode==9.0)return vec3(clamp(material_water-world_position.y,0.0,1.0));
  if(mode==11.0)return vec3(1.0-material_coast.w);
  if(mode==12.0)return vec3(1.0-smoothstep(1.0,4.0+material_coast.xyz.z*7.0,relative));

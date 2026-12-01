@@ -37,13 +37,13 @@ internal static class TerrainDistantNormals
         }
         return result;
     }
-    internal static (Vector3 Normal,double Curvature) At(Vector3[] vertices,Stencil[] stencils,int x,int z,double footprint)
+    internal static (Vector3 Normal,double Curvature) At(Vector3[] vertices,Stencil[] stencils,int x,int z)
     {
         int row=stencils.Length;
         var sx=stencils[x];var sz=stencils[z];
         var dx=sx.Evaluate(vertices[z*row+sx.A].Y,vertices[z*row+sx.B].Y,vertices[z*row+sx.C].Y);
         var dz=sz.Evaluate(vertices[sz.A*row+x].Y,vertices[sz.B*row+x].Y,vertices[sz.C*row+x].Y);
         return(new Vector3((float)-dx.Slope,1,(float)-dz.Slope).Normalized(),
-            footprint*(dx.Second+dz.Second));
+            dx.Second+dz.Second);
     }
 }

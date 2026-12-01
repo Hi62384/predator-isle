@@ -29,9 +29,9 @@ vec2 mountain_normal_texel(int id,vec2 uv,vec2 dx,vec2 dy){
  return textureGrad(savanna_normals,vec3(uv,float(mountain_savanna_id(id))),dx,dy).rg;
 }
 vec4 mountain_average(int id){
- if(id==0 || id==3 || id==4)return textureLod(mountain_colors,vec3(.5,.5,float(mountain_local_id(id))),8.0);
- if(id==6 || id==7)return textureLod(jungle_colors,vec3(.5,.5,id==6?1.0:5.0),8.0);
- return textureLod(savanna_colors,vec3(.5,.5,float(mountain_savanna_id(id))),8.0);
+ if(id==0 || id==3 || id==4)return textureLod(mountain_colors,vec3(.5,.5,float(mountain_local_id(id))),TERRAIN_MEAN_MIP);
+ if(id==6 || id==7)return textureLod(jungle_colors,vec3(.5,.5,id==6?1.0:5.0),TERRAIN_MEAN_MIP);
+ return textureLod(savanna_colors,vec3(.5,.5,float(mountain_savanna_id(id))),TERRAIN_MEAN_MIP);
 }
 void mountain_projected(int id,vec2 uv,vec2 world_uv,vec2 dx,vec2 dy,float fine,out vec4 surface,out vec3 t){
  // When both pixel axes span a complete repeat and bump detail is off,
@@ -83,7 +83,7 @@ void mountain_sample(int id,float metres,vec3 dx,vec3 dy,vec3 projection,vec3 n,
 
 
 void shade_mountain(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 materials,out vec3 overlays,vec3 material_origin,float material_water){
- float slope=1.0-clamp(n.y,0.0,1.0);
+ float slope=1.0-terrain_material_up(n);
  float ridge=mountain_shape.x,valley=mountain_geology.z;
  float rock=clamp(mountain_control.x*mountain_rock_exposure*.7+smoothstep(.08,.5,slope)*.7+ridge*.15-valley*.15,0.0,1.0);
  float scree=mountain_control.y*mountain_scree_cover*(1.0-smoothstep(.4,.7,slope))*(1.0-rock*.5);
@@ -94,7 +94,7 @@ void shade_mountain(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,f
  float granite=1.0-smoothstep(.5,1.7,abs(region-5.0));
  float meadow=mountain_alpine*valley*(1.0-rock)*(1.0-scree)*(1.0-smoothstep(1700.0,2400.0,world_position.y));
  float path=0.0;
- if(n.y>.92 && relative>1.0 && mountain_paths>.001){
+ if(terrain_material_up(n)>.92 && relative>1.0 && mountain_paths>.001){
   vec2 wear=ground_trail(world_position.xz,900.0,1.5,max(length(dx.xz),length(dy.xz)),1.5);
   path=(wear.x+wear.y*.12)*mountain_paths*valley;
  }
@@ -147,7 +147,7 @@ vec3 mountain_debug(vec3 n,vec3 mapped,vec3 materials,vec3 overlays,float materi
  if(debug_view==164)return vec3(mountain_shape.x*(1.0-mountain_shape.y));
  if(debug_view==165)return vec3(mountain_geology.z);
  if(debug_view==166)return vec3(mountain_geology.y);
- if(debug_view==167)return vec3(smoothstep(.12,.5,1.0-n.y));
+ if(debug_view==167)return vec3(smoothstep(.12,.5,1.0-terrain_material_up(n)));
  if(debug_view==168)return vec3(mountain_control.x);
  if(debug_view==169)return vec3(mountain_control.y);
  if(debug_view==170)return vec3(mountain_geology.x);

@@ -26,10 +26,10 @@ vec2 tropical_normal_texel(int id,vec2 uv,vec2 dx,vec2 dy){
  return textureGrad(mountain_normals,vec3(uv,id==5?0.0:1.0),dx,dy).rg;
 }
 vec4 tropical_average(int id){
- if(id<3)return textureLod(savanna_colors,vec3(.5,.5,id==0?2.0:(id==1?1.0:3.0)),11.0);
- if(id==3 || id==6)return textureLod(jungle_colors,vec3(.5,.5,id==3?1.0:5.0),11.0);
- if(id==4)return textureLod(swamp_colors,vec3(.5,.5,1.0),11.0);
- return textureLod(mountain_colors,vec3(.5,.5,id==5?0.0:1.0),11.0);
+ if(id<3)return textureLod(savanna_colors,vec3(.5,.5,id==0?2.0:(id==1?1.0:3.0)),TERRAIN_MEAN_MIP);
+ if(id==3 || id==6)return textureLod(jungle_colors,vec3(.5,.5,id==3?1.0:5.0),TERRAIN_MEAN_MIP);
+ if(id==4)return textureLod(swamp_colors,vec3(.5,.5,1.0),TERRAIN_MEAN_MIP);
+ return textureLod(mountain_colors,vec3(.5,.5,id==5?0.0:1.0),TERRAIN_MEAN_MIP);
 }
 void tropical_projected(int id,vec2 uv,vec2 world_uv,vec2 dx,vec2 dy,float fine,out vec4 s,out vec3 t){
  // When both pixel axes span a complete repeat and bump detail is off,
@@ -66,7 +66,7 @@ void tropical_sample(int id,float metres,vec3 dx,vec3 dy,vec3 projection,vec3 n,
  if(projection.z>.002){vec4 s;vec3 t;tropical_projected(id,vec2(p.x,p.y*sign(n.z)),vec2(wp.x,wp.y*sign(n.z)),vec2(dx.x,dx.y*sign(n.z)),vec2(dy.x,dy.y*sign(n.z)),fine,s,t);surface+=s*projection.z;gradient+=vec3(t.x,t.y*sign(n.z),0)*projection.z;}
 }
 void shade_tropical(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 materials,out vec3 masks,vec3 material_origin,float material_water){
- float slope=1.0-clamp(n.y,0.0,1.0),region=tropical_control.z*15.0;
+ float slope=1.0-terrain_material_up(n),region=tropical_control.z*15.0;
  float volcanic=1.0-smoothstep(.5,1.5,abs(region-9.0)),lime=1.0-smoothstep(.5,1.5,abs(region-10.0));
  float rocky=clamp((1.0-smoothstep(.5,1.8,abs(region-4.0)))+volcanic*.5+lime*.7,0.0,1.0);
  float relative=world_position.y-material_water;
@@ -76,7 +76,7 @@ void shade_tropical(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,f
  float meso=ground_field(world_position.xz/95.0+vec2(31,79));
  float bare=clamp(.08+slope*.9+geology_control.y*.6+volcanic*.22+(meso-.4)*tropical_patches*(.3+slope+geology_control.y)+bank*.7,0.0,.9);
  float path=0.0;
- if(n.y>.94 && relative>2.0 && tropical_paths>.001){vec2 trail=ground_trail(world_position.xz,1100.0,2.0,max(length(dx.xz),length(dy.xz)),1.3);path=(trail.x+trail.y*.12)*tropical_paths*(1.0-smoothstep(.03,.12,slope))*(1.0-bank);}
+ if(terrain_material_up(n)>.94 && relative>2.0 && tropical_paths>.001){vec2 trail=ground_trail(world_position.xz,1100.0,2.0,max(length(dx.xz),length(dy.xz)),1.3);path=(trail.x+trail.y*.12)*tropical_paths*(1.0-smoothstep(.03,.12,slope))*(1.0-bank);}
  bare=clamp(bare+path*.8,0.0,1.0);
  float red=tropical_red_soil*clamp(volcanic+slope*.7+(1.0-smoothstep(.5,1.7,abs(region-15.0)))*.5,0.0,1.0);
  float w[8];
@@ -113,7 +113,7 @@ vec3 tropical_debug(vec3 n,vec3 mapped,vec3 materials,vec3 masks,float material_
  if(debug_view==221)return vec3(tropical_control.x);
  if(debug_view==222)return vec3(tropical_control.y);
  if(debug_view==223)return vec3(clamp(world_position.y/1400.0,0.0,1.0));
- if(debug_view==224)return vec3(1.0-n.y);
+ if(debug_view==224)return vec3(1.0-terrain_material_up(n));
  if(debug_view==225)return vec3(masks.x);
  if(debug_view==226)return vec3(masks.y,clamp((material_water-world_position.y)/8.0,0.0,1.0),masks.z);
  if(debug_view==227)return materials;

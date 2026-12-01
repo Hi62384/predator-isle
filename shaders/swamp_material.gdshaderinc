@@ -26,8 +26,8 @@ vec2 swamp_normal_texel(int id,vec2 uv,vec2 dx,vec2 dy){
  return textureGrad(jungle_normals,vec3(uv,float(swamp_shared_id(id))),dx,dy).rg;
 }
 vec4 swamp_average(int id){
- if(id<3)return textureLod(swamp_colors,vec3(0,0,float(id)),11.0);
- return textureLod(jungle_colors,vec3(0,0,float(swamp_shared_id(id))),11.0);
+ if(id<3)return textureLod(swamp_colors,vec3(0,0,float(id)),TERRAIN_MEAN_MIP);
+ return textureLod(jungle_colors,vec3(0,0,float(swamp_shared_id(id))),TERRAIN_MEAN_MIP);
 }
 void swamp_projected(int id,vec2 uv,vec2 world_uv,vec2 dx,vec2 dy,float fine,out vec4 surface,out vec3 t){
  // When both pixel axes span a complete repeat and bump detail is off,
@@ -85,9 +85,9 @@ void shade_swamp(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,floa
  float shore=1.0-smoothstep(0.0,swamp_shore_width,abs(relative));
  float sediment=clamp(swamp_hydro.x*swamp_sediment+swamp_hydro.y*.35,0.0,.95);
  float peat=swamp_control.y*swamp_peat*(1.0-sediment*.6);
- float rock=clamp(swamp_land.z+smoothstep(.15,.5,1.0-n.y)*swamp_land.z,0.0,1.0);
+ float rock=clamp(swamp_land.z+smoothstep(.15,.5,1.0-terrain_material_up(n))*swamp_land.z,0.0,1.0);
  float path=0.0;
- if(relative>.3 && n.y>.94 && swamp_paths>.001){
+ if(relative>.3 && terrain_material_up(n)>.94 && swamp_paths>.001){
   vec2 wear=ground_trail(world_position.xz,600.0,1.8,max(length(dx.xz),length(dy.xz)),1.4);
   path=(wear.x+wear.y*.12)*swamp_paths*smoothstep(.3,1.1,relative);
  }
