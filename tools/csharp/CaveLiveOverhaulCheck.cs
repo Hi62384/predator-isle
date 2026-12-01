@@ -167,7 +167,7 @@ internal static class CaveLiveOverhaulCheck
                 var rimOwners=new System.Collections.Generic.HashSet<Variant>();
                 foreach(var rim in new[]{sample["pending_rim"].AsGodotDictionary(),sample["target_rim"].AsGodotDictionary()})
                     foreach(var missing in rim["missing_cells"].AsGodotArray())
-                        rimOwners.Add(missing.AsGodotDictionary()["requested_owner"]);
+                        if(missing.AsGodotDictionary().TryGetValue("requested_owner",out var requestedOwner))rimOwners.Add(requestedOwner);
                 foreach(var name in new[]{"pending_work","pending_publication"})
                     if(sample.ContainsKey(name))sample[name]=new A(sample[name].AsGodotArray().Where(value=>
                     {

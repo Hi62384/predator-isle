@@ -56,27 +56,44 @@ public partial class CaveWorkload : RefCounted
     internal long DiscoveryBytes{get;private set;}
     internal TerrainBiomeNoiseGpu? GpuLattice{get;set;}
     private bool ownsConfiguredResources,released;
+    private TerrainResourceScope? configuredResources;
     internal void CancelDiscovery()
     {network?.CancelPendingRegion();discovery=null;}
     private void ReleaseConfiguredResources()
     {
         CancelDiscovery();
         if(!ownsConfiguredResources)return;ownsConfiguredResources=false;
+        // All consumers have joined before this owner is released. Drop the
+        // scope's native references while its borrowed managed wrappers and
+        // our owned configuration are still valid, then dispose owned objects.
+        configuredResources?.Dispose();configuredResources=null;
         foreach(var resource in new GodotObject?[]{field,_magma_heat,_biomes,_colony,_insect_guard,network,builder,configuration})
             if(resource is not null&&GodotObject.IsInstanceValid(resource))resource.Dispose();
     }
-    public override void _Notification(int what)
+    protected override void Dispose(bool disposing)
     {
-        if(what!=NotificationPredelete||released)return;released=true;
-        ReleaseConfiguredResources();
-        Basins.Dispose();Features.Dispose();Regions.Dispose();SurfaceBiomes.Dispose();Frontiers.Dispose();
-        mesher.Dispose();context.Dispose();SurfaceCut.Dispose();Collision.Dispose();
+        try
+        {
+            // Godot does not deliver NotificationPredelete to RefCounted C#
+            // scripts. Joined workers release owned objects here, including
+            // when a native worker-pool array still holds the wrapper.
+            if(disposing&&!released)
+            {
+                released=true;ReleaseConfiguredResources();
+                Basins.Dispose();Features.Dispose();Regions.Dispose();SurfaceBiomes.Dispose();Frontiers.Dispose();
+                mesher.Dispose();context.Dispose();SurfaceCut.Dispose();Collision.Dispose();
+            }
+        }
+        finally{base.Dispose(disposing);}
     }
     public bool configure(Resource terrain_settings, Resource caves, long seed_value, double water)
     {
         if (caves == null || caves.Call("validation_errors").AsGodotArray().Count > 0) return false;
         ReleaseConfiguredResources();ownsConfiguredResources=true;
-        mapSignature=null;_water_cache.Clear();discovery=null;configuration = caves.DuplicateDeep(Resource.DeepDuplicateMode.All); _seed = seed_value; _regions = new();
+        configuredResources=new TerrainResourceScope();
+        configuredResources.Retain(terrain_settings);configuredResources.Retain(caves);
+        mapSignature=null;_water_cache.Clear();discovery=null;
+        configuration = configuredResources.Retain(caves.DuplicateDeep(Resource.DeepDuplicateMode.All)); _seed = seed_value; _regions = new();
         var nativeBuilder=new TerrainMeshBuilder{settings=terrain_settings.DuplicateDeep(Resource.DeepDuplicateMode.All),world_seed=seed_value,water_level=water};
         nativeBuilder._configure_noise();builder=nativeBuilder;
         network = new CaveNetwork(); network.configure(Height, new Callable(builder, "get_water_surface_height"), seed_value, CaveDepthLimit.FromSettings(configuration));

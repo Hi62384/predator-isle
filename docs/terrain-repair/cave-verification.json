@@ -1,21 +1,23 @@
 {
-  "updated_utc": "2026-12-01T03:22:22.463379+00:00",
-  "status": "Implementation and focused checks verified; strict live entrance acceptance remains unresolved.",
+  "updated_utc": "2026-12-01T04:13:59.015850+00:00",
+  "status": "Build13 resource ownership regression passes2476 checks cleanly, but focused cave verification has an intermittent native/managed finalizer failure (exit139 and exit134); remaining current-build acceptance is blocked. Earlier build11 exact layout and strict live results remain preserved below with their original assembly identities.",
   "runtime": "Godot 4.6.1 mono, .NET 8, Linux; native checks use headless Jolt. These are not Windows F5 or discrete-GPU measurements.",
-  "latest_executed_assembly_sha256": "69b5b6780e98d2492e854f86957e657bc3c60054a546f500dd7f792cd30e9502",
+  "latest_executed_assembly_sha256": "0753ae2a07fcc01df5ec2d72ba15212c3a624dda0068ed0fd4636b585c6c9e75",
   "scope": "Streaming, cancellation, bounded worker/native resource ownership, actual cave membership, canonical opening reservations and atomic terrain/cave publication. No cave topology or generation-design changes.",
   "tests": {
     "cave-streaming-focused": {
       "passed": true,
-      "checks": 163470,
-      "utc": "2026-12-01T03:03:22.6754186Z",
-      "assembly_sha256": "a1c067a6f8ea1440fa73c32d25d016952426ef9940bc5c9951938a995a50723f"
+      "checks": 163478,
+      "utc": "2026-12-01T03:41:27.3180824Z",
+      "assembly_sha256": "c4fe3dad8cd5eced6de6b94a79333270ad79345b33ce8ee1fecec17558e3a5c8",
+      "engine_log_clean": true
     },
     "cave-streaming-repair": {
       "passed": true,
-      "checks": 163462,
-      "utc": "2026-12-01T03:03:43.0282061Z",
-      "assembly_sha256": "a1c067a6f8ea1440fa73c32d25d016952426ef9940bc5c9951938a995a50723f"
+      "checks": 163486,
+      "utc": "2026-12-01T03:44:28.3746976Z",
+      "assembly_sha256": "c4fe3dad8cd5eced6de6b94a79333270ad79345b33ce8ee1fecec17558e3a5c8",
+      "engine_log_clean": true
     },
     "cave-authority": {
       "passed": true,
@@ -48,17 +50,26 @@
       "assembly_sha256": "a1c067a6f8ea1440fa73c32d25d016952426ef9940bc5c9951938a995a50723f"
     },
     "live-cave-from-deep": {
-      "passed": false,
-      "checks": 742,
-      "utc": "2026-12-01T03:15:14.4509099Z",
-      "assembly_sha256": "69b5b6780e98d2492e854f86957e657bc3c60054a546f500dd7f792cd30e9502",
-      "error": "System.InvalidOperationException: Generated opening appeared too late relative to visible ground: opening_ms=6120, ground_ms=1784, cache={\"hits\":4,\"misses\":{},\"pending\":false,\"read_ms\":613.9696,\"worst_read_ms\":263.0475}"
+      "passed": true,
+      "checks": 2746,
+      "utc": "2026-12-01T03:42:31.0093608Z",
+      "assembly_sha256": "c4fe3dad8cd5eced6de6b94a79333270ad79345b33ce8ee1fecec17558e3a5c8",
+      "engine_log_clean": false,
+      "engine_error": "CSharpInstanceBridge.Get: Handle is not initialized; TerrainParameterSnapshot.Capture/GrasslandField.configure during terrain builder creation. Assertions and process exit passed, so this engine error is tracked separately."
     },
     "live-procedural-cave": {
       "passed": true,
-      "checks": 2838,
-      "utc": "2026-12-01T03:15:49.2426579Z",
-      "assembly_sha256": "69b5b6780e98d2492e854f86957e657bc3c60054a546f500dd7f792cd30e9502"
+      "checks": 2950,
+      "utc": "2026-12-01T03:43:49.1703300Z",
+      "assembly_sha256": "c4fe3dad8cd5eced6de6b94a79333270ad79345b33ce8ee1fecec17558e3a5c8",
+      "engine_log_clean": true
+    },
+    "terrain-resource-scope": {
+      "passed": true,
+      "checks": 2476,
+      "utc": "2026-12-01T04:06:20.2057371Z",
+      "assembly_sha256": "0753ae2a07fcc01df5ec2d72ba15212c3a624dda0068ed0fd4636b585c6c9e75",
+      "engine_log_clean": true
     }
   },
   "layout_parity": {
@@ -90,10 +101,10 @@
     ],
     "comparison": "SHA256 of complete GD.VarToBytes region dictionaries, including geology, entrances and decorations; synchronous, resumed and canceled/restarted paths also compared.",
     "cache_layout_version_changed": false,
-    "isolated_full_run_wall_seconds": 9.68,
-    "isolated_focused_run_wall_seconds": 4.89,
+    "isolated_full_run_wall_seconds": 10.16,
+    "isolated_focused_run_wall_seconds": 5.29,
     "slice_budget_ms": 2,
-    "largest_observed_slice_ms": 35.5139,
+    "largest_observed_slice_ms": 29.2491,
     "slice_limit": "Cooperative operation boundaries, not a hard real-time deadline."
   },
   "canonical_opening_reservations": {
@@ -136,11 +147,31 @@
     "timing_scope": "Exact saved production collider, local isolated attachment probe. First native preparation includes allocator/JIT warmup. Not end-to-end frame rate."
   },
   "worker_bake_loading": {
-    "verified": "Bounded existing entrance-preview worker performs CacheMode.Ignore load, metadata validation, hash and Variant decode; no scene mutation. Active loaded-resource cancellation, exact later reuse, immutable request and stale source-column/append checks passed.",
-    "current_live_read_total_ms": 405.3879,
-    "current_live_maximum_read_ms": 221.4774,
+    "verified": "The same bounded entrance-preview worker performs CacheMode.Ignore load, metadata validation, SHA verification and Variant decode. One future cache-only read may overlap the current hidden upload; one existing native lane is reserved and no second preview/generated slot is added. Active future-resource cancellation, exact later reuse, immutable planning and exact pre/post-commit source/append checks passed.",
+    "current_live_read_total_ms": 1170.7205,
+    "current_live_maximum_read_ms": 729.4847,
     "diagnostics": "get_ring_progress.cave_interest and cave debug_graph expose hits/misses/pending/read durations; active entrance-preview stage reports cache read or cell extraction.",
-    "remaining": "Moving this work off the scene thread did not by itself satisfy the live three-second opening-after-ground deadline."
+    "remaining": "Two fresh build 11 deep starts met the unchanged three-second gate despite differing decode durations. One repeat logged a separate terrain settings bridge error during subsequent movement; it is not treated as a clean run.",
+    "confirmed_serial_delays": {
+      "build9_post_commit_to_next_queue_ms": [
+        814,
+        767,
+        674
+      ],
+      "build10_decode_ms": [
+        162.9578,
+        460.6976,
+        401.9349,
+        70.9509
+      ],
+      "build10_native_upload_ms": [
+        558,
+        485,
+        302,
+        134
+      ],
+      "repairs": "Prime the first native cell before mesh refill; request the first missing terrain rim; immediately admit the next preview after commit; give admitted entrance previews engine priority; overlap one future cache-only read with the current hidden upload."
+    }
   },
   "strict_live_acceptance": {
     "fixture_region": [
@@ -160,16 +191,16 @@
     ],
     "selected_exit_horizontal_m": 429.5,
     "nearest_eligible_exit_horizontal_m": 202.4,
-    "deep_opening_ms": 5690,
-    "deep_first_visible_ground_ms": 1790,
-    "deep_opening_after_ground_ms": 3900,
+    "deep_opening_ms": 4452,
+    "deep_first_visible_ground_ms": 1845,
+    "deep_opening_after_ground_ms": 2607,
     "opening_after_ground_limit_ms": 3000,
     "entrance_total_deadline_ms": 90000,
     "minimum_deep_cover_m": 200,
-    "deep_result": "FAIL unchanged relative opening deadline; no threshold was reduced and no nearer mouth was substituted.",
-    "surface_result": "PASS build 8: entrance 926ms, first real ground 217ms, relative gap 709ms, 39 solid-ground checks before opening, 180 stable LOD frames, zero dropouts, deep floor 402ms, cells settled 7615ms, 377 frontier checks with 33 active guards.",
+    "deep_result": "Both build 11 strict timing/full assertion runs pass (2612ms and 2607ms, unchanged limit3000ms). First engine log is clean. The repeat has one terrain settings bridge error after opening, so clean repeated runtime acceptance is pending root lifetime diagnosis.",
+    "surface_result": "Build 11 clean PASS: entrance932ms, ground242ms, gap690ms,39 pre-cut ground rays,180 stable LOD frames, zero dropouts, deep floor765ms, cells settled8372ms,379 frontier checks with37 active guards.",
     "completed_broad_authority": "Build 4 passed 13,916 checks with actual floor rays for two actors, peer canonical equality, join retention, primary promotion and cleanup.",
-    "not_yet_claimed": "Final strict deep-start acceptance. Cross-halo retained-node append provenance was reviewed but not independently proven; no concrete retained-node seam defect was established.",
+    "not_yet_claimed": "Clean repeated live execution until the shared terrain settings handle error is resolved. Cross-halo retained-node append provenance remains pre-existing and not independently proven; no concrete retained-node seam defect was established.",
     "deep_trace_repeat": {
       "opening_ms": 5988,
       "first_visible_ground_ms": 2095,
@@ -188,6 +219,68 @@
       "read_total_ms": 613.9696,
       "read_maximum_ms": 263.0475,
       "diagnostic_overhead": "Full terrain queue snapshot was printed every200ms; not used as a controlled performance benchmark."
+    },
+    "build11_deep_runs": [
+      {
+        "name": "first",
+        "passed": true,
+        "checks": 2710,
+        "utc": "2026-12-01T03:41:51.7954987Z",
+        "assembly_sha256": "c4fe3dad8cd5eced6de6b94a79333270ad79345b33ce8ee1fecec17558e3a5c8",
+        "engine_log_clean": true,
+        "entrance_open_ms": 4654,
+        "entrance_after_visible_ground_ms": 2612,
+        "deep_floor_ready_ms": 387,
+        "deep_cells_settled_ms": 7027,
+        "stable_lod_frames": 180,
+        "dropouts": 0,
+        "invisible_frontiers_checked": 375,
+        "active_collision_frontiers_checked": 35,
+        "entrance_cache": {
+          "hits": 4,
+          "misses": {},
+          "pending": false,
+          "read_ms": 599.4016,
+          "worst_read_ms": 232.549
+        }
+      },
+      {
+        "name": "repeat",
+        "passed": true,
+        "checks": 2746,
+        "utc": "2026-12-01T03:42:31.0093608Z",
+        "assembly_sha256": "c4fe3dad8cd5eced6de6b94a79333270ad79345b33ce8ee1fecec17558e3a5c8",
+        "engine_log_clean": false,
+        "entrance_open_ms": 4452,
+        "entrance_after_visible_ground_ms": 2607,
+        "deep_floor_ready_ms": 322,
+        "deep_cells_settled_ms": 7422,
+        "stable_lod_frames": 180,
+        "dropouts": 0,
+        "invisible_frontiers_checked": 381,
+        "active_collision_frontiers_checked": 35,
+        "entrance_cache": {
+          "hits": 4,
+          "misses": {},
+          "pending": false,
+          "read_ms": 1170.7205,
+          "worst_read_ms": 729.4847
+        }
+      }
+    ],
+    "surface_build11": {
+      "passed": true,
+      "checks": 2950,
+      "utc": "2026-12-01T03:43:49.1703300Z",
+      "assembly_sha256": "c4fe3dad8cd5eced6de6b94a79333270ad79345b33ce8ee1fecec17558e3a5c8"
+    },
+    "preserved_build10_variability": {
+      "first_assertions_passed": true,
+      "first_gap_ms": 2904,
+      "fresh_repeat_assertions_passed": false,
+      "fresh_repeat_gap_ms": 4017,
+      "trace_gap_ms": 3349,
+      "reason_for_followup": "The first pass was not accepted as stability evidence; a fresh repeat exposed the remaining serialized decode/upload chain."
     }
   },
   "inconclusive_run": {
@@ -204,5 +297,76 @@
     ],
     "retry_result": "All three full golden runs passed under a 60-second external watchdog; the stall was not reproduced."
   },
-  "raw_evidence_directory": "/workspace/scratch/652c81619d58/verification"
+  "raw_evidence_directory": "/workspace/scratch/652c81619d58/verification",
+  "shared_terrain_settings_error": {
+    "log": "cave-live-deep-build11-repeat.log",
+    "assembly_sha256": "c4fe3dad8cd5eced6de6b94a79333270ad79345b33ce8ee1fecec17558e3a5c8",
+    "occurrence": "One bridge Get error after opening during subsequent movement; test assertions and exit code remained successful.",
+    "stack": "GCHandle.FromIntPtr \u2192 CSharpInstanceBridge.Get \u2192 GodotObject.Get \u2192 TerrainParameterSnapshot.Capture:21 \u2192 GrasslandField.configure:72 \u2192 TerrainMeshBuilder._configure_noise:190 \u2192 ChunkTerrainRings builder factory:412",
+    "status": "Production managed/native resource graph retention and explicit RefCounted disposal were implemented; build13 targeted ownership test passed2476 assertions with58,697 exact numeric comparisons. Clean repeated live verification is pending because the focused suite exposed a separate Dictionary finalizer/exit failure before live reruns."
+  },
+  "focused_build13_failure": {
+    "assembly_sha256": "0753ae2a07fcc01df5ec2d72ba15212c3a624dda0068ed0fd4636b585c6c9e75",
+    "mode": "cave-streaming-focused-only",
+    "runs": [
+      {
+        "log": "cave-focused-build13.log",
+        "exit_code": 139,
+        "wall_seconds": 4.58,
+        "assertion_report": "cave-streaming-focused-build13-report.json",
+        "checks": 163476,
+        "engine_error": false,
+        "passed": false
+      },
+      {
+        "log": "cave-focused-build13-repro.log",
+        "exit_code": 0,
+        "wall_seconds": 4.85,
+        "assertion_report": "cave-streaming-focused-build13-repro-report.json",
+        "checks": 163482,
+        "engine_error": false,
+        "passed": true
+      },
+      {
+        "log": "cave-focused-build13-repro-1.log",
+        "exit_code": 0,
+        "wall_seconds": 5.24,
+        "assertion_report": "cave-streaming-focused-build13-repro-1-report.json",
+        "checks": 163482,
+        "engine_error": false,
+        "passed": true
+      },
+      {
+        "log": "cave-focused-build13-repro-2.log",
+        "exit_code": 0,
+        "wall_seconds": 4.37,
+        "assertion_report": "cave-streaming-focused-build13-repro-2-report.json",
+        "checks": 163474,
+        "engine_error": false,
+        "passed": true
+      },
+      {
+        "log": "cave-focused-build13-repro-3.log",
+        "exit_code": 0,
+        "wall_seconds": 4.65,
+        "assertion_report": "cave-streaming-focused-build13-repro-3-report.json",
+        "checks": 163520,
+        "engine_error": false,
+        "passed": true
+      },
+      {
+        "log": "cave-focused-build13-repro-4.log",
+        "exit_code": 134,
+        "wall_seconds": 4.16,
+        "assertion_report": null,
+        "checks": null,
+        "engine_error": true,
+        "passed": false
+      }
+    ],
+    "failure_stack": "System.ArgumentException: Disposable not registered. Godot.DisposablesTracker.UnregisterDisposable -> Godot.Collections.Dictionary.Dispose(false) -> Dictionary.Finalize",
+    "dump_status": "Triage dump attempted. createdump failed ptrace ATTACH Operation not permitted; no dump produced.",
+    "stale_report_warning": "cave-streaming-focused-build13-repro-4-report.json was a copy of the previous run because the aborted process produced no new report; it is not evidence for the aborted run.",
+    "source_edits_during_reproductions": false
+  }
 }

@@ -268,9 +268,14 @@ public partial class CaveField : RefCounted, ICaveField
         _packed.Clear();
         resolvedBins.Clear();
     }
-    public override void _Notification(int what)
+    protected override void Dispose(bool disposing)
     {
-        if (what == NotificationPredelete) InvalidatePacked();
+        // Godot does not send NOTIFICATION_PREDELETE to C# RefCounted scripts.
+        // Release only this worker's packed snapshots and resolved-bin cache;
+        // compiled geometry may still belong to other fields or the stream cache.
+        // Finalization leaves managed Variant owners to their own finalizers.
+        try { if (disposing) InvalidatePacked(); }
+        finally { base.Dispose(disposing); }
     }
     public void clear()
     {

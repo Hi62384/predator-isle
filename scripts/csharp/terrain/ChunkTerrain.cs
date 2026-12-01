@@ -180,6 +180,34 @@ public partial class ChunkTerrain : Node3D
     public Resource cave_settings { get; set; } = GD.Load<Resource>("res://config/caves/cave_settings.tres");
     public CaveStreamer? _cave_streamer { get; set; } = null;
     public Resource _settings_snapshot { get; set; } = null!;
+    private TerrainResourceScope? configurationResources;
+    private Resource? retainedConfigurationSource,retainedCaveSource,retainedConfigurationSnapshot;
+    private void RetainCurrentConfiguration()
+    {
+        if(configurationResources is not null&&ReferenceEquals(retainedConfigurationSource,settings)&&
+            ReferenceEquals(retainedCaveSource,cave_settings)&&ReferenceEquals(retainedConfigurationSnapshot,_settings_snapshot))return;
+        var next=new TerrainResourceScope();
+        try
+        {
+            next.Retain(settings);
+            if(cave_settings is not null)next.Retain(cave_settings);
+            if(_settings_snapshot is not null)next.Retain(_settings_snapshot);
+        }
+        catch{next.Dispose();throw;}
+        var previous=configurationResources;configurationResources=next;
+        retainedConfigurationSource=settings;retainedCaveSource=cave_settings;retainedConfigurationSnapshot=_settings_snapshot;
+        previous?.Dispose();
+    }
+    private void ReleaseConfigurationResources()
+    {
+        configurationResources?.Dispose();configurationResources=null;
+        retainedConfigurationSource=null;retainedCaveSource=null;retainedConfigurationSnapshot=null;
+    }
+    private void ReleaseConfiguredSampler()
+    {
+        if(Valid(_sampler))_sampler.Dispose();
+        _sampler=null!;
+    }
     public TerrainMeshBuilder _sampler { get; set; } = null!;
     public D _jobs { get; set; } = new();
     public D _inflight { get; set; } = new();
@@ -336,17 +364,39 @@ public partial class ChunkTerrain : Node3D
         ringGpuGrids.Clear();_collision.ClearGroundShapeCache();
         _ready_chunks.Clear();_mesh_cache.Clear();_ready_cut_cache.Clear();
         _ready_edge_certificates.Clear();_staged.Clear();_active_chunks.Clear();_chunk_pool.Clear();
-        if(Valid(_sampler))_sampler.Dispose();
-        _sampler=null!;
+        ReleaseConfiguredSampler();ReleaseConfigurationResources();
         TerrainStartupDiagnostics.Mark("terrain shutdown completed");
+    }
+    public override void _Notification(int what)
+    {
+        // Configured preview/test nodes may never enter the tree. Live worlds
+        // release this scope above, after their terrain and cave workers join.
+        if(what==NotificationPredelete&&!IsInsideTree())
+        {ReleaseConfiguredSampler();ReleaseConfigurationResources();}
+    }
+    protected override void Dispose(bool disposing)
+    {
+        try
+        {
+            // Disposing a detached wrapper does not necessarily free its
+            // native Node, so it cannot rely on a later predelete callback.
+            if(disposing&&GodotObject.IsInstanceValid(this)&&!IsInsideTree())
+            {ReleaseConfiguredSampler();ReleaseConfigurationResources();}
+        }
+        finally{base.Dispose(disposing);}
     }
     public void _configure_noise()
     {
         heightQueryFrame=ulong.MaxValue;heightQueryPosition=Vector2.Inf;
         if(nested_rings)ringSourceRevision++;
         foreach (var cache in new[] { _badlands_mesh_tiles, _coast_mesh_tiles, _jungle_mesh_tiles, _forest_mesh_tiles, _savanna_mesh_tiles, _swamp_mesh_tiles, _mountain_mesh_tiles, _tropical_mesh_tiles }) cache.Clear();
+        RetainCurrentConfiguration();
         _settings_snapshot ??= settings.DuplicateDeep(Resource.DeepDuplicateMode.All);
-        _sampler = new TerrainMeshBuilder { settings = _settings_snapshot, water_level = water_level, world_seed = world_seed, chunk_size = chunk_size }; _sampler._configure_noise();
+        RetainCurrentConfiguration();
+        var sampler=new TerrainMeshBuilder { settings = _settings_snapshot, water_level = water_level, world_seed = world_seed, chunk_size = chunk_size };
+        try{sampler._configure_noise();}
+        catch{sampler.Dispose();throw;}
+        ReleaseConfiguredSampler();_sampler=sampler;
     }
     public Vector2I world_to_chunk(Vector3 p) => new((int)Math.Floor(p.X / chunk_size), (int)Math.Floor(p.Z / chunk_size));
     public int get_loaded_chunk_count() => _active_chunks.Count;

@@ -15,6 +15,7 @@ public partial class TerrainFlightCheck : Node
     private Vector3 origin;
     private int ticks, near;
     private ulong stopped;
+    private long stoppedStreamingSerial=-1;
     private double firstReplacement=-1;
     private readonly Dictionary<Vector3I,ulong> atStop=new();
     private bool sprint, walk, warm, bend, capture, auditGround, cavePass;
@@ -336,31 +337,42 @@ public partial class TerrainFlightCheck : Node
             flight = last = now;
         }
         bool longFlight=OS.GetCmdlineUserArgs().Contains("long-flight");
-        double duration=longFlight?27:12;
+        // Keep the straight long-flight route intact. The combined turn route
+        // first crosses its 800m boundary, then returns for three seconds;
+        // turning after six seconds never leaves the retained middle window.
+        bool longTurn=longFlight&&bend;
+        double duration=longTurn?30:longFlight?27:12;
+        double turnTime=longTurn?27:6;
         double t = (now-flight)/1000.0;
         if(framePacing)RecordFrame(delta,true);
-        if(t>=12 && Array.IndexOf(OS.GetCmdlineUserArgs(),"settle")>=0)
+        bool stopping=t>=duration && Array.IndexOf(OS.GetCmdlineUserArgs(),"settle")>=0;
+        float speed=sprint?105:walk?6:35;
+        var direction=longFlight?new Vector3(.25f,0,-1).Normalized():cavePass?Vector3.Back:bend?new Vector3(-1,0,-1).Normalized():Vector3.Right;
+        double movementTime=stopping?duration:t;
+        camera.GlobalPosition=origin+direction*speed*(float)Math.Min(movementTime,turnTime)+
+            (bend?Vector3.Back:direction)*speed*(float)Math.Max(0,movementTime-turnTime);
+        if(stopping)
         {
             if(stopped==0)
             {
                 stopped=now;
+                stoppedStreamingSerial=terrain.StreamingFrameSerial;
                 foreach(var pair in terrain._active_chunks)atStop[pair.Key.AsVector3I()]=pair.Value.As<MeshInstance3D>().GetInstanceId();
             }
             foreach(var pair in terrain._active_chunks)
                 if(firstReplacement<0 && atStop.TryGetValue(pair.Key.AsVector3I(),out var prior) &&
                     prior!=pair.Value.As<MeshInstance3D>().GetInstanceId())firstReplacement=(now-stopped)/1000.0;
-            if(terrain.partition_revision!=terrain.committed_revision)
+            // The terminal camera position must be processed before a settled
+            // partition can certify it. Keep that position fixed while waiting.
+            if(terrain.StreamingFrameSerial<=stoppedStreamingSerial ||
+                terrain.partition_revision!=terrain.committed_revision)
             {
                 if(now-stopped>90000){GD.PushError("Terrain failed to settle");SetProcess(false);GetTree().Quit(1);}
                 return;
             }
-            GD.Print($"After stopping: first same-key replacement {firstReplacement:F2}s, complete {(now-stopped)/1000.0:F2}s");
-            now=stopped;t=12;
+            GD.Print($"After stopping: first same-key replacement {firstReplacement:F2}s, complete {(now-stopped)/1000.0:F2}s, terrain ticks={terrain.StreamingFrameSerial-stoppedStreamingSerial}");
+            now=stopped;t=duration;
         }
-        float speed=sprint?105:walk?6:35;
-        var direction=longFlight?new Vector3(.25f,0,-1).Normalized():cavePass?Vector3.Back:bend?new Vector3(-1,0,-1).Normalized():Vector3.Right;
-        camera.GlobalPosition=origin+direction*speed*(float)Math.Min(t,6)+
-            (bend?Vector3.Back:direction)*speed*(float)Math.Max(0,t-6);
         if(cavePass && t*speed<445)camera.LookAt(beachMouth);
         if(capture && DisplayServer.GetName()!="headless")
         {
@@ -480,6 +492,11 @@ public partial class TerrainFlightCheck : Node
         if(framePacing)
         {
             bool followed= !longFlight || triggered[2] && movingRings.Any(p=>p.Z==1) && movingRings.Any(p=>p.Z==2);
+            if(longFlight)
+            {
+                GD.Print($"Long flight route: duration={duration:F0}s, turn={(bend?turnTime:-1):F0}s, crossed800m={triggered[2]}, end={camera.GlobalPosition}");
+                if(!followed)GD.PushError("Long flight must cross the independent 800m recenter boundary and publish new 160m and 800m tiles.");
+            }
             GetTree().Quit(observersPassed&&followed&&stationaryFrames.Count>0&&movingFrames.Count>0&&(walk ? triggered[0] && near>=ticks*.95 : movingRings.Count>0 && near>0)&&coveragePassed&&terrain.last_error.Length==0?0:1);
             return;
         }

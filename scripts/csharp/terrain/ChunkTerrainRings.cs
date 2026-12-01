@@ -409,7 +409,13 @@ public partial class ChunkTerrain
         // Copying the entire immutable tree per worker caused 10–27 ms main-thread
         // stalls per builder. The coast-only override duplicates its child before
         // modifying it, so it cannot mutate this shared snapshot.
-        ringStream.AllowLocalPublication=!_teleport_pending;ringStream.Tick(terrainSlots,()=>{var builder=new TerrainMeshBuilder{settings=_settings_snapshot,world_seed=world_seed,water_level=water_level,chunk_size=chunk_size};builder._configure_noise();return builder;});
+        ringStream.AllowLocalPublication=!_teleport_pending;
+        ringStream.Tick(terrainSlots,()=>
+        {
+            var builder=new TerrainMeshBuilder{settings=_settings_snapshot,world_seed=world_seed,water_level=water_level,chunk_size=chunk_size};
+            try{builder._configure_noise();return builder;}
+            catch{builder.Dispose();throw;}
+        });
         if(capacity==1&&!caveTurn&&ringStream.RunningJobs>0)preferCaveLane=true;
         Mark("jobs");
         // Keep both the published cut and preview moving. Ready geometry

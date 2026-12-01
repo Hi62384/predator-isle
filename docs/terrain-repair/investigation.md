@@ -282,7 +282,7 @@ distance fixture above uses the production texture arrays.
 The live throughput fixture retains the saved 60 km view width, four workers,
 production seed/settings, collision, cave discovery, and a 420 metre flight.
 The same fixture is copied into comparison worktrees. It records first visible
-ground, nearby exact collision coverage, full completion, startup and movement
+ground, nearby visible collider readiness, full completion, startup and movement
 P50/P95/P99/worst times, allocations, cache counters, sampled working set,
 process CPU consumption, and a bounded startup publication timeline.
 
@@ -292,3 +292,19 @@ older benchmark quoted in the task. Timed runs execute sequentially without
 concurrent builds or other checks. Mesa Compatibility/Mobile/Forward+ results
 are explicitly software-renderer validation. Headless streaming timings do not
 establish GPU utilization or hardware FPS.
+
+The scene-generation clock starts in the fixture's `_Ready` before loading
+`main.tscn`; process launch, import and `WorldStartup` shader preparation are
+outside that measurement. Nearby readiness checks visible nodes, enabled
+collision layers and nonnull shapes; separate native checks supply ground-ray
+evidence. Frame percentiles use Godot's `_Process(delta)`, which is not an
+uncapped monotonic callback interval. Streaming durations use elapsed wall time.
+The full-startup endpoint is `initial_complete_ms`, since the first completed
+partition in `terrain_complete_ms` can precede a discovery-driven replan.
+
+The `4ef` whole-revision comparison retains its original cave bakes; `e6` and
+the repair candidate share the same canonical baked resources. The existing
+historical CI baseline `1ff` has different ring, backend and shader settings and
+is retained as a separate full-scene regression gate. Its completion allowance
+is unchanged, and now also applies to the current fully completed partition
+plus discovery rather than only the first completed partition.

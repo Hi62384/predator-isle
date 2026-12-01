@@ -117,7 +117,8 @@ internal static class CaveStreamingRepairChecks
             .Single(value=>CaveWorkload.EntrancePath(value["point"].AsVector3())=="res://data/caves/entrance_-131_198.res");
         using var bake=ResourceLoader.Load<Resource>(CaveWorkload.EntrancePath(mouth["point"].AsVector3()),"",ResourceLoader.CacheMode.Ignore);
         var original=CaveWorkload.ReadEntranceCells(bake)!;
-        using var stream=new CaveStreamer{configuration=GD.Load<Resource>("res://config/caves/cave_settings.tres")};
+        using var host=new ChunkTerrain{nested_rings=false};
+        using var stream=new CaveStreamer{host=host,configuration=GD.Load<Resource>("res://config/caves/cave_settings.tres")};
         try
         {
             stream._bundle=map.Duplicate();stream._bundle["entrances"]=new A{mouth};
@@ -148,6 +149,42 @@ internal static class CaveStreamingRepairChecks
             require(!CaveStreamer.PreparedEntranceMatches(prepared,requested,changedAddition,true)&&
                 !CaveStreamer.PreparedEntranceMatches(prepared,requested,addition,false),
                 "A completed subset upload survived a different published cut in the same region");
+
+            // The next cache read may run while this one-column predecessor is
+            // still hidden. Planning against it must not publish it or alter
+            // the current mask/rim, and the decoded result is unusable until
+            // exactly that predecessor has actually committed.
+            var expectedCut=new D{[overlap]=true};
+            var futureFocus=mouth["point"].AsVector3()+Vector3.Right*64;
+            stream._bundle["entrances"]=new A{new D{["point"]=futureFocus,["columns"]=expectedCut},mouth};
+            stream._detail_columns=expectedCut.Duplicate();
+            var actualCut=stream._surface_columns;var actualRim=stream.PendingRimColumns;
+            byte[] mapBefore=GD.VarToBytes(stream._bundle),cutBefore=GD.VarToBytes(expectedCut);
+            var futureColumns=stream.AnticipatedEntranceColumns(futureFocus,expectedCut);
+            require(futureColumns.RecursiveEqual(full)&&futureColumns.Count<=64&&stream._surface_transaction==null&&
+                ReferenceEquals(actualCut,stream._surface_columns)&&actualCut.Count==0&&
+                ReferenceEquals(actualRim,stream.PendingRimColumns)&&stream._detail_columns.RecursiveEqual(expectedCut)&&
+                mapBefore.AsSpan().SequenceEqual(GD.VarToBytes(stream._bundle))&&cutBefore.AsSpan().SequenceEqual(GD.VarToBytes(expectedCut)),
+                "Anticipated cache planning changed the published cut, current terrain demand or canonical map");
+            var futureRequest=stream.EntranceCacheRequest(futureColumns,addition);
+            byte[] futureRequestBytes=GD.VarToBytes(futureRequest);
+            var futurePrepared=preparation.PrepareEntranceSurface(map,futureRequest,true,false);
+            require(futurePrepared["cache_hit"].AsBool()&&
+                !CaveStreamer.PreparedEntranceMatches(futurePrepared,futureColumns,futureColumns,false)&&
+                !CaveStreamer.PreparedEntranceMatches(futurePrepared,futureColumns,futureColumns,true),
+                "A future decoded mouth became usable before its expected predecessor committed");
+            using(var predecessor=new CaveSurfaceTransaction{committed=true})
+            {
+                stream._surface_transaction=predecessor;stream._surface_columns=expectedCut;
+                var remaining=futureColumns.Duplicate();foreach(var column in stream._surface_columns.Keys)remaining.Remove(column);
+                require(CaveStreamer.PreparedEntranceMatches(futurePrepared,futureColumns,remaining,true)&&
+                    GD.VarToBytes(futurePrepared["cells"]).AsSpan().SequenceEqual(GD.VarToBytes(prepared["cells"])),
+                    "Committing the exact predecessor did not preserve the future mouth's original cached payload");
+                remaining.Remove(remaining.Keys.First());
+                require(!CaveStreamer.PreparedEntranceMatches(futurePrepared,futureColumns,remaining,true),
+                    "A different intervening cut consumed a stale anticipated cache subset");
+                stream._surface_transaction=null;stream._surface_columns=actualCut;
+            }
             using(var cancellation=new CancellationTokenSource())
             using(var loaded=new ManualResetEventSlim())
             using(var release=new ManualResetEventSlim())
@@ -156,7 +193,7 @@ internal static class CaveStreamingRepairChecks
                 var active=Task.Run(()=>
                 {
                     using var scope=CaveJobCancellation.Enter(cancellation.Token);
-                    return CaveWorkload.ReadEntranceCache(request,()=>
+                    return CaveWorkload.ReadEntranceCache(futureRequest,()=>
                     {workerThread=OS.GetThreadCallerId()!=OS.GetMainThreadId();loaded.Set();release.Wait();});
                 });
                 try
@@ -172,10 +209,11 @@ internal static class CaveStreamingRepairChecks
                     try{active.GetAwaiter().GetResult();}catch(OperationCanceledException){}
                 }
             }
-            var reused=CaveWorkload.ReadEntranceCache(request);
+            var reused=CaveWorkload.ReadEntranceCache(futureRequest);
             require(reused["valid"].AsBool()&&GD.VarToBytes(reused["cells"]).AsSpan().SequenceEqual(GD.VarToBytes(prepared["cells"]))&&
-                requestBytes.AsSpan().SequenceEqual(GD.VarToBytes(request)),
+                requestBytes.AsSpan().SequenceEqual(GD.VarToBytes(request))&&futureRequestBytes.AsSpan().SequenceEqual(GD.VarToBytes(futureRequest)),
                 "Cancelling an active bake read corrupted later cache reuse or its immutable request");
+            stream._bundle["entrances"]=new A{mouth};
             require(!stream.TryCachedEntrance(addition,addition,out _,out _,out _),
                 "A partial mouth without its overlapping published columns was accepted as a complete cut");
             stream._bundle["cell"]=new Vector2I(-1,-1);
@@ -185,7 +223,7 @@ internal static class CaveStreamingRepairChecks
             require(!stream.TryCachedEntrance(requested,addition,out _,out _,out _),
                 "Overlapping entrance reuse accepted a stale world configuration signature");
         }
-        finally {stream.Free();}
+        finally {stream._surface_transaction=null;stream.Free();host.Free();}
     }
 
     private static void VerifyIndependentPublication(Node owner,Action<bool,string> require)
@@ -231,6 +269,11 @@ internal static class CaveStreamingRepairChecks
                 "Rim preparation did not look ahead exactly one mouth independently of the current cut");
             var aheadRim=stream.PendingRimColumns;stream.nearby_columns(Vector3.Zero);
             require(ReferenceEquals(aheadRim,stream.PendingRimColumns),"An unchanged one-mouth rim forecast invalidated terrain priorities");
+            byte[] rimBefore=GD.VarToBytes(aheadRim);
+            stream.AnticipatedEntranceColumns(Vector3.Zero,firstMouth);
+            require(ReferenceEquals(aheadRim,stream.PendingRimColumns)&&rimBefore.AsSpan().SequenceEqual(GD.VarToBytes(aheadRim))&&
+                stream._surface_columns.Count==0&&stream._surface_transaction==null,
+                "A future cache plan changed the real nonempty rim demand or pretended its predecessor was published");
             stream._bundle["entrances"]=new A{new D{["point"]=new Vector3(300,0,0),
                 ["columns"]=new D{[new Vector2I(4,0)]=true}}};
             require(stream.nearby_columns(Vector3.Zero).Count==0&&stream.PendingRimColumns.ContainsKey(new Vector2I(4,0)),
