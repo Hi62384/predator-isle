@@ -657,9 +657,18 @@ public partial class MigrationChecks : Node
                 _mode = "samplers"; ExtensionSamplerChecks.Run(Require); MigrationEvidence.Write(_mode, _checks, true);
                 GD.Print($"C# extension sampler checks passed: {_checks}"); await Finish(); return;
             }
-            if (System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "cave-streaming-repair-only"))
+            if (System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "cave-collision-latency-only"))
             {
-                _mode="cave-streaming-repair";var evidence=CaveStreamingRepairChecks.Run(this,Require);
+                _mode="cave-collision-latency";var evidence=CaveCollisionLatencyChecks.Run(this,Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Production cave collision latency checks passed: {_checks}");await Finish();return;
+            }
+            if (System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "cave-streaming-repair-only")||
+                System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "cave-streaming-focused-only"))
+            {
+                bool focused=System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "cave-streaming-focused-only");
+                _mode=focused?"cave-streaming-focused":"cave-streaming-repair";
+                var evidence=CaveStreamingRepairChecks.Run(this,Require,!focused);
                 MigrationEvidence.Write(_mode,_checks,true,evidence);
                 GD.Print($"Cave streaming repair checks passed: {_checks}");await Finish();return;
             }

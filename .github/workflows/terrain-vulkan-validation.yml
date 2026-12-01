@@ -120,6 +120,21 @@ jobs:
             cave-mixed) modes=(gpu-cave-scene-4 gpu-cave-scene-5 gpu-cave-scene-6 gpu-cave-scene-7) ;;
           esac
           xvfb-run -a dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- "${modes[@]}"
+      - name: Verify actual production grass distance bands and LOD controls
+        if: ${{ !cancelled() && matrix.suite == 'terrain' }}
+        timeout-minutes: 6
+        env:
+          PREDATOR_ISLE_TEST_RENDER_METHOD: ${{ matrix.method }}
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          LP_NUM_THREADS: '2'
+        run: |
+          test ! -e override.cfg
+          trap 'rm -f override.cfg' EXIT
+          cat > override.cfg <<'CFG'
+          [threading]
+          worker_pool/max_threads=2
+          CFG
+          xvfb-run -a "$GODOT_BIN" --rendering-method "$PREDATOR_ISLE_TEST_RENDER_METHOD" --rendering-driver vulkan --path . --audio-driver Dummy --windowed --resolution 320x180 res://tools/csharp/terrain_material_distance.tscn
       - name: Upload semantic and renderer logs
         if: always()
         uses: actions/upload-artifact@v4

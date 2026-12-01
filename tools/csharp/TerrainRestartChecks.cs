@@ -65,7 +65,13 @@ public partial class TerrainRestartChecks : Node
 
             var worldScene = GD.Load<PackedScene>("res://scenes/main.tscn");
             bool sawTerrainJob = false, sawCaveJob = false;
-            for (int i = 0; i < 6; i++)
+            double baselineNodes = Performance.GetMonitor(Performance.Monitor.ObjectNodeCount);
+            double baselineOrphans = Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount);
+            int cycleCount = 6;
+            foreach (string argument in OS.GetCmdlineUserArgs())
+                if (argument.StartsWith("restart-cycles=", StringComparison.Ordinal))
+                    cycleCount = Math.Clamp(int.Parse(argument["restart-cycles=".Length..]), 6, 24);
+            for (int i = 0; i < cycleCount; i++)
             {
                 Node? world = worldScene.Instantiate();
                 var terrain = world.GetNode<ChunkTerrain>("Terrain");
@@ -77,18 +83,27 @@ public partial class TerrainRestartChecks : Node
                 do
                 {
                     await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
-                    active = terrain.get_ring_progress().GetValueOrDefault("jobs").AsInt32();
+                    active = terrain.ActiveTerrainJobs;
                     caveActive = cave!.job_count();
                     sawTerrainJob |= active > 0;
                     sawCaveJob |= caveActive > 0;
                     Require(terrain.last_error.Length == 0 && cave.last_error.Length == 0,
                         "Worker failed before restart: " + terrain.last_error + cave.last_error);
                 } while (timer.Elapsed.TotalSeconds < (i % 2 == 0 ? .12 : .6));
-                var before = terrain.get_ring_progress();
+                // Keep the lifetime probe from retaining hundreds of diagnostic
+                // dictionaries per cycle or allocating them on every frame.
+                // The full streaming snapshot has its own diagnostic tests.
+                var before = new D();
+                using (var progress = terrain.get_ring_progress())
+                    foreach (string key in new[] { "requested", "ready", "pending", "jobs", "active", "staged",
+                        "cache_bytes", "ground_cell_cache_bytes", "local_publications", "publication_wait" })
+                        before[key] = progress.GetValueOrDefault(key);
                 timer.Restart();
                 world.Free();
                 double stopMs = timer.Elapsed.TotalMilliseconds;
                 world = null;
+                Require(!GodotObject.IsInstanceValid(terrain) && !GodotObject.IsInstanceValid(cave),
+                    "Freed world retained a live terrain or cave node.");
                 Require(stopMs < 5000, "Stopping active terrain/cave jobs exceeded five seconds.");
                 Require(TerrainStartupDiagnostics.LastStage == "terrain shutdown completed",
                     "World shutdown failed to complete its recorded resource release order.");
@@ -96,6 +111,9 @@ public partial class TerrainRestartChecks : Node
                 // Collection is a test-only pressure probe, never a runtime policy.
                 GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
                 await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+                Require(Performance.GetMonitor(Performance.Monitor.ObjectNodeCount) == baselineNodes &&
+                    Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount) == baselineOrphans,
+                    "Active-world restart leaked a scene node or detached upload node.");
                 using var process = Process.GetCurrentProcess();
                 cycles.Add(new D
                 {
@@ -103,6 +121,10 @@ public partial class TerrainRestartChecks : Node
                     ["cave_jobs_at_stop"] = caveActive, ["stop_ms"] = stopMs,
                     ["managed_bytes_after_collection"] = GC.GetTotalMemory(false),
                     ["working_set_after_collection"] = process.WorkingSet64,
+                    ["native_objects_after_collection"] = Performance.GetMonitor(Performance.Monitor.ObjectCount),
+                    ["native_resources_after_collection"] = Performance.GetMonitor(Performance.Monitor.ObjectResourceCount),
+                    ["nodes_after_collection"] = Performance.GetMonitor(Performance.Monitor.ObjectNodeCount),
+                    ["orphan_nodes_after_collection"] = Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount),
                     ["ring_progress_before_stop"] = before
                 });
             }
@@ -119,7 +141,7 @@ public partial class TerrainRestartChecks : Node
                 ["renderer"] = RenderingServer.GetCurrentRenderingMethod(),
                 ["scope"] = "Actual saved world restarted with terrain/cave workers active; interrupted startup and shader warm-up. Linux process lifecycle evidence, not Windows embedded F5 certification."
             });
-            GD.Print($"Terrain restart checks passed: {checks}; six active-world restarts; {shaderInterruptions} shader interruptions.");
+            GD.Print($"Terrain restart checks passed: {checks}; {cycleCount} active-world restarts; {shaderInterruptions} shader interruptions.");
             tree.Quit();
         }
         catch (Exception error)

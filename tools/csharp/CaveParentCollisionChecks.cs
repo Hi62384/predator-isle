@@ -13,6 +13,7 @@ internal static class CaveParentCollisionChecks
 {
     internal static async Task Run(Node3D owner,Action<bool,string> require)
     {
+        await CheckCellUploads(owner,require);
         var stream=new CaveStreamer();owner.AddChild(stream);
         var queue=stream.ParentCollisionPreparation;
         var parent=Parent(owner,160);
@@ -98,6 +99,73 @@ internal static class CaveParentCollisionChecks
         {
             queue.Dispose();parent.Free();patch.Free();stream.Free();
         }
+    }
+
+    private static async Task CheckCellUploads(Node3D owner,Action<bool,string> require)
+    {
+        var stream=new CaveStreamer();owner.AddChild(stream);
+        var queue=stream.ParentCollisionPreparation;
+        var faces=Faces(80);
+        var node=Patch(owner);owner.RemoveChild(node);
+        using var shape=TerrainCollision.CreateRingGroundShape(faces);
+        node.GetNode<StaticBody3D>("CaveCollision").AddChild(new CollisionShape3D{Shape=shape});
+        using var upload=new CaveCellUpload(node,queue);
+        try
+        {
+            require(!upload.Ready&&!node.IsInsideTree()&&!node.Visible&&
+                node.GetNode<StaticBody3D>("CaveCollision").CollisionLayer==0,
+                "A cave cell became live before its native collision was prepared.");
+            bool rejected=false;
+            try{upload.Attach(owner);}catch(InvalidOperationException){rejected=true;}
+            require(rejected&&!queue.Dispatch(0)&&stream.job_count()==0,
+                "A pending cave cell bypassed its native readiness or shared worker allowance.");
+            require(queue.Dispatch(1)&&stream.job_count()==1&&!queue.Dispatch(4),
+                "Cave cell preparation added an unbounded native worker lane.");
+            ulong start=Time.GetTicksMsec();
+            while(!upload.Ready)
+            {
+                queue.Collect();
+                require(!upload.Failed&&Time.GetTicksMsec()-start<10000,
+                    "Cave cell native preparation failed or timed out: "+upload.Error);
+                await owner.ToSignal(owner.GetTree(),SceneTree.SignalName.ProcessFrame);
+            }
+            require(shape.GetFaces().AsSpan().SequenceEqual(faces),
+                "Native cell preparation changed the exact numerical collider faces.");
+            var published=upload.Attach(owner);
+            require(published==node&&node.IsInsideTree()&&!node.Visible&&
+                node.GetNode<StaticBody3D>("CaveCollision").CollisionLayer==0&&stream.job_count()==0,
+                "Prepared entrance attachment changed hidden visual/collision state or retained its worker slot.");
+            upload.Dispose();
+            require(GodotObject.IsInstanceValid(node)&&node.IsInsideTree(),
+                "Releasing completed upload ownership freed an already published cell.");
+
+            var queuedNode=Patch(owner);owner.RemoveChild(queuedNode);
+            using var queuedShape=TerrainCollision.CreateRingGroundShape(Faces(16));
+            queuedNode.GetNode<StaticBody3D>("CaveCollision").AddChild(new CollisionShape3D{Shape=queuedShape});
+            using var cancelled=new CaveCellUpload(queuedNode,queue);
+            cancelled.Dispose();
+            require(!queue.Dispatch(1)&&cancelled.Failed&&stream.job_count()==0&&
+                !GodotObject.IsInstanceValid(queuedNode),
+                "Cancelling a queued cell leaked detached nodes or compiled stale geometry.");
+
+            var activeNode=Patch(owner);owner.RemoveChild(activeNode);
+            using var activeShape=TerrainCollision.CreateRingGroundShape(Faces(256));
+            activeNode.GetNode<StaticBody3D>("CaveCollision").AddChild(new CollisionShape3D{Shape=activeShape});
+            using var interrupted=new CaveCellUpload(activeNode,queue);
+            require(queue.Dispatch(1)&&stream.job_count()==1,
+                "Active cell shutdown fixture failed to reserve the shared native lane.");
+            require(SpinWait.SpinUntil(()=>queue.NativeActive,5000),
+                "Cell shutdown fixture never entered native mesh compilation.");
+            interrupted.Dispose();
+            interrupted.Dispose();
+            require(GodotObject.IsInstanceValid(activeNode)&&!activeNode.IsInsideTree(),
+                "Cancelling an active cell changed native shape ownership before the query completed.");
+            queue.Dispose();
+            require(interrupted.Failed&&!interrupted.Ready&&!GodotObject.IsInstanceValid(activeNode)&&
+                stream.job_count()==0&&!queue.HasPending,
+                "Cell cancellation released active native resources early or left shutdown work behind.");
+        }
+        finally{queue.Dispose();if(GodotObject.IsInstanceValid(node))node.Free();stream.Free();}
     }
 
     private static Vector3[] Faces(int span)

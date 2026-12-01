@@ -1,0 +1,220 @@
+{
+  "verification": "Terrain scheduling and native collision regression",
+  "scope": "Functional native regression on Linux headless Godot 4.6.1 Mono with concurrent other verification processes. These times are diagnostics, not isolated before/after performance measurements.",
+  "assembly_sha256": "6f53b41623b48ded09a3095ed9c66bcf2e63d3e2c7a52c2bc5866595edaf8195",
+  "assembly_identity": {
+    "hash_status": "On-disk PE module identity matches executed assembly",
+    "module_version_id": "d1a074e4-772d-4f0f-8117-d2d19b912f26",
+    "sha256": "6f53b41623b48ded09a3095ed9c66bcf2e63d3e2c7a52c2bc5866595edaf8195"
+  },
+  "checkout_base_commit": "2517466bbde7e00cf5bcea913fd5a3c692637095",
+  "checkout_branch": "dev/terrain-streaming-repair",
+  "source_state": "Additional implementation changes were present in the working tree when the assembly was compiled; assembly and individual source hashes identify the executed version.",
+  "runs": [
+    {
+      "name": "rings",
+      "passed": true,
+      "checks": 6573398,
+      "utc": "2026-12-01T02:27:13.2058334Z",
+      "display_server": "headless",
+      "evidence_path": "data/csharp_check_rings_latest.json",
+      "evidence_sha256": "d4236250bbb47fbf3b293037c150e5b7ffce475bc41535e938ad399fe9290da5"
+    },
+    {
+      "name": "collision_stream",
+      "passed": true,
+      "checks": 502,
+      "utc": "2026-12-01T02:27:25.5656014Z",
+      "display_server": "headless",
+      "evidence_path": "data/csharp_check_collision-stream_latest.json",
+      "evidence_sha256": "6d78d8aceeff856d3bff6106ef8b63d563cf22e791fa97fa18be0e23b5948b66"
+    }
+  ],
+  "commands": [
+    "godot --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- rings-only",
+    "godot --headless --path . --audio-driver Dummy res://tools/csharp/terrain_collision_stream_check.tscn"
+  ],
+  "asserted_behavior": [
+    "Current-player distance updates without ring recenter, generation or cache invalidation.",
+    "Underfoot priority, exact boundary ownership, eventual queue completion and no forced distant-first startup turn.",
+    "Local replacement dependency closure preserves old coverage and allows unrelated completed terrain publication.",
+    "Deep exploration parks unrelated horizon work, but a changing required exit rim stays runnable without recentering.",
+    "Shared worker reservation preserves urgent terrain capacity.",
+    "Exact native terrain collision, cached return without numerical resampling or native collision rebuilding, source invalidation and cancellation during native preparation.",
+    "Per-chunk generation, ready-to-visible and request-to-visible latency records match current key/revision/generation, are emitted after host activation, and distinguish cached return."
+  ],
+  "collision_diagnostic_phases": [
+    {
+      "phase": "initial",
+      "elapsed_ms": 659.948,
+      "new_completed_jobs": 3,
+      "peak_concurrent_jobs": 3,
+      "maximum_tick_ms": 154.995208,
+      "maximum_attach_ms": 0.028203,
+      "chunk_latencies": [
+        {
+          "cache_hit": false,
+          "generation": 1,
+          "generation_ms": 388.899,
+          "key": "(0, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 73.631,
+          "requested_to_publication_ms": 608.163,
+          "source_revision": 1
+        },
+        {
+          "cache_hit": false,
+          "generation": 1,
+          "generation_ms": 332.872,
+          "key": "(1, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 114.253,
+          "requested_to_publication_ms": 608.163,
+          "source_revision": 1
+        },
+        {
+          "cache_hit": false,
+          "generation": 1,
+          "generation_ms": 372.381,
+          "key": "(2, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 104.329,
+          "requested_to_publication_ms": 645.697,
+          "source_revision": 1
+        }
+      ]
+    },
+    {
+      "phase": "move",
+      "elapsed_ms": 263.787,
+      "new_completed_jobs": 3,
+      "peak_concurrent_jobs": 3,
+      "maximum_tick_ms": 3.930847,
+      "maximum_attach_ms": 0.020912,
+      "chunk_latencies": [
+        {
+          "cache_hit": false,
+          "generation": 2,
+          "generation_ms": 180.797,
+          "key": "(3, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 77.853,
+          "requested_to_publication_ms": 261.888,
+          "source_revision": 1
+        },
+        {
+          "cache_hit": false,
+          "generation": 2,
+          "generation_ms": 214.594,
+          "key": "(4, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 43.827,
+          "requested_to_publication_ms": 261.888,
+          "source_revision": 1
+        },
+        {
+          "cache_hit": false,
+          "generation": 2,
+          "generation_ms": 228.33,
+          "key": "(5, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 30.078,
+          "requested_to_publication_ms": 261.888,
+          "source_revision": 1
+        }
+      ]
+    },
+    {
+      "phase": "return",
+      "elapsed_ms": 12.6202,
+      "new_completed_jobs": 0,
+      "peak_concurrent_jobs": 1,
+      "maximum_tick_ms": 0.113855,
+      "maximum_attach_ms": 0.015363,
+      "chunk_latencies": [
+        {
+          "cache_hit": true,
+          "generation": 3,
+          "generation_ms": 0.0,
+          "key": "(0, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 11.666,
+          "requested_to_publication_ms": 11.666,
+          "source_revision": 1
+        },
+        {
+          "cache_hit": true,
+          "generation": 3,
+          "generation_ms": 0.0,
+          "key": "(1, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 11.666,
+          "requested_to_publication_ms": 11.666,
+          "source_revision": 1
+        },
+        {
+          "cache_hit": true,
+          "generation": 3,
+          "generation_ms": 0.0,
+          "key": "(2, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 11.666,
+          "requested_to_publication_ms": 11.666,
+          "source_revision": 1
+        }
+      ]
+    },
+    {
+      "phase": "source-change",
+      "elapsed_ms": 667.9912,
+      "new_completed_jobs": 3,
+      "peak_concurrent_jobs": 3,
+      "maximum_tick_ms": 32.769157,
+      "maximum_attach_ms": 4.709748,
+      "chunk_latencies": [
+        {
+          "cache_hit": false,
+          "generation": 4,
+          "generation_ms": 397.533,
+          "key": "(0, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 259.286,
+          "requested_to_publication_ms": 665.665,
+          "source_revision": 2
+        },
+        {
+          "cache_hit": false,
+          "generation": 4,
+          "generation_ms": 211.82,
+          "key": "(1, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 438.985,
+          "requested_to_publication_ms": 665.665,
+          "source_revision": 2
+        },
+        {
+          "cache_hit": false,
+          "generation": 4,
+          "generation_ms": 410.21,
+          "key": "(2, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 222.505,
+          "requested_to_publication_ms": 665.665,
+          "source_revision": 2
+        }
+      ]
+    }
+  ],
+  "shutdown_during_native_ms": 4348.5587,
+  "assertion_count_note": "The collision fixture also asserts each progress frame, so its total count varies with execution timing.",
+  "relevant_source_sha256": {
+    "scripts/csharp/terrain/TerrainRingStream.cs": "8c1aabc047bb61325a790379a5650aa5752d2faa383107016660951d29b0f644",
+    "scripts/csharp/terrain/ChunkTerrainRings.cs": "e16655a95366a6e5b883d2875f53fcdf30e14d37a82f3c87460881529a08ae10",
+    "scripts/csharp/terrain/TerrainLocalPublication.cs": "463e4ef75e0ccc852bed29b424c954ecd11246f7e556badce6de783079b6d101",
+    "scripts/csharp/terrain/TerrainWorkScheduling.cs": "b360d3285b71f0ca287dc27e190077f2a01e5decb628493b87e1490e23a14a84",
+    "scripts/csharp/caves/CaveOpeningFootprint.cs": "49964e0687a0851619fac35f9b43f22476ad6e77ea11429e5a5628028b6e9633",
+    "tools/csharp/TerrainSchedulingRepairChecks.cs": "831842cfcedc5c5234117543a7174a7e71be69f8690c822434ecf3cf62299fb8",
+    "tools/csharp/TerrainRingChecks.cs": "1c4e8e7a6d9da076575607d31cbc1961b0c92621f016d3bc119cf623d12e9d06",
+    "tools/csharp/TerrainCollisionStreamCheck.cs": "88c69efcf4a60c39994a52531dc0dbb732a2e959e130b0f3505fc3031308f3e7"
+  }
+}

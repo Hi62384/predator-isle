@@ -86,7 +86,7 @@ public partial class ChunkTerrain
     private int ringCaveCursor;
     private (Vector2 Position,ulong Ticks)? ringFlightSample;
     private Vector2 ringFlightVelocity;
-    private readonly Dictionary<CaveStreamer,D> previousEntranceSupports=new();
+    private readonly Dictionary<CaveStreamer,(D Detail,D Rim)> previousEntranceSupports=new();
     private bool preferCaveLane=true;
     private string ringPublicationWait="";
     private int ringTerrainSlots,ringCaveJobs,ringCapacity;
@@ -143,10 +143,20 @@ public partial class ChunkTerrain
             ["jobs"]=ringStream.RunningJobs,
             ["job_stages"]=ringStream.JobStages,
             ["pending_work"]=ringStream.PendingWork,
+            ["pending_publication"]=ringStream.PendingPublication,
             ["priority_focus"]=ringStream.PriorityFocus,
             ["terrain_worker_allowance"]=ringTerrainSlots,["cave_active_jobs"]=ringCaveJobs,
             ["distant_surface_deferred"]=ringStream.DeferDistantSurface,
             ["shared_worker_capacity"]=ringCapacity,
+            ["renderer"]=RenderingServer.GetCurrentRenderingMethod(),["display"]=DisplayServer.GetName(),
+            ["shader_quality"]=ring_settings.shader_detail_quality,
+            ["cave_interest"]=new A(CaveStreams().Select(stream=>(Variant)new D
+            {
+                ["state"]=stream.UndergroundState,
+                ["required_rim_columns"]=stream.PendingRimColumns.Count,
+                ["cover"]=double.IsFinite(stream.UndergroundCover)&&stream.UndergroundState!="awaiting canonical field"
+                    ?Variant.From(stream.UndergroundCover):default(Variant)
+            })),
             ["publication_wait"]=ringPublicationWait.Length>0?ringPublicationWait:ringStream.PreparationState,
             ["seconds_since_publication"]=ringStream.SecondsSincePublication,
             ["active"]=_active_chunks.Count,
@@ -351,21 +361,31 @@ public partial class ChunkTerrain
         bool supportChanged=previousEntranceSupports.Count!=caves.Length;
         foreach(var cave in caves)
         {
-            if(!previousEntranceSupports.TryGetValue(cave,out var priorSupport)||!ReferenceEquals(priorSupport,cave._detail_columns))supportChanged=true;
-            previousEntranceSupports[cave]=cave._detail_columns;
+            if(!previousEntranceSupports.TryGetValue(cave,out var priorSupport)||
+                !ReferenceEquals(priorSupport.Detail,cave._detail_columns)||!ReferenceEquals(priorSupport.Rim,cave.PendingRimColumns))supportChanged=true;
+            previousEntranceSupports[cave]=(cave._detail_columns,cave.PendingRimColumns);
         }
         if(supportChanged)
         {
             foreach(var old in previousEntranceSupports.Keys.Where(cave=>!caves.Contains(cave)).ToArray())previousEntranceSupports.Remove(old);
             ringStream.EntranceSupportVersion++;
             ringStream.EntranceSupport=caves.Length==0?null:patch=>patch.Key.Z==0&&caves.Any(stream=>stream.needs_fine_surface(patch.Key));
+            // Admission waits for a complete rim, so that rim must remain
+            // runnable before the mouth itself enters the surface transaction.
+            // Existing requested coarse owners can supply it; no new ring
+            // anchor, speculative horizon or fine-detail rectangle is needed.
+            ringStream.RequireSurfaceRegions(caves.SelectMany(stream=>stream.PendingRimColumns.Keys
+                .Select(key=>new Rect2((Vector2)key.AsVector2I()*64,Vector2.One*64).Grow((float)chunk_size))).ToArray());
         }
         bool underground=caves.Length==1&&caves[0].underground_interest(point);
         bool deepUnderground=caves.Length==1&&caves[0].DeepUndergroundInterest(point);
-        ringStream.DeferDistantSurface=deepUnderground&&!_teleport_pending;
+        // Every authoritative requested owner is an actor/entrance collision
+        // interest. None is an optional surface horizon, even with one actor.
+        ringStream.DeferDistantSurface=deepUnderground&&!_teleport_pending&&!authority_only;
         var velocity=ringFlightVelocity;
         bool moving=!authority_only&&!_teleport_pending&&!deepUnderground&&velocity.LengthSquared()>25*25;
-        ringStream.FollowCamera(planar,moving,velocity);
+        var priorityFocus=_teleport_pending?new Vector2(_teleport_destination.X,_teleport_destination.Z):planar;
+        ringStream.FollowCamera(priorityFocus,moving,velocity);
         if(!authority_only&&!_teleport_pending&&!deepUnderground&&velocity.LengthSquared()>.01)
             ringStream.Prefetch(planar,velocity);
         int capacity=Math.Min(worker_count,FrameWorkerLimit);
@@ -442,7 +462,7 @@ public partial class ChunkTerrain
         foreach(var stream in CaveStreams())if(!stream.partition_ready(Values(ringNext)))
         {ringPublicationWait="affected cave opening mesh/collision transaction";RecordRingTiming("commit_parent_readiness",stage);return;}
         stage=RecordRingTiming("commit_parent_readiness",stage);
-        if(!ringStream.Acknowledge(ringUploadGeneration))return;
+        if(!ringStream.Acknowledge(ringUploadGeneration,recordVisibility:false))return;
         var previousRender=committedRender;
         committedRender=ringUploading.Meshes.ToDictionary(data=>data.Patch.Key);
         stage=RecordRingTiming("commit_render_map",stage);
@@ -471,6 +491,7 @@ public partial class ChunkTerrain
         _staged.Clear();
         if(ringStream.IsCoverageComplete)committed_revision=partition_revision;_startup_coverage_complete=ringStream.IsCoverageComplete;_ready_edge_certificates.Clear();foreach(var stream in CaveStreams())stream.partition_committed();ringNext=new D();ringUploading=null;
         RecordRingTiming("commit_cave_bindings",stage);
+        ringStream.RecordPublishedVisibility();
         if(_teleport_pending){target!.GlobalPosition=_teleport_destination;_teleport_pending=false;_update_water_position();}if(profile_streaming)max_partition_swap_ms=Math.Max(max_partition_swap_ms,(Time.GetTicksUsec()-begin)/1000.0);
     }
     private void DiscardRingStaging()

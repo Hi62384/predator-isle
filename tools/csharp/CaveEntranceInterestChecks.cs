@@ -38,6 +38,11 @@ internal static class CaveEntranceInterestChecks
                 "The next independent entrance was permanently suppressed after the first published");
             stream._surface_transaction=null;stream._surface_columns=new D();
         }
+        stream._surface_columns=left;stream._surface_transaction=new CaveSurfaceTransaction{committed=true};
+        var distantPublished=stream.nearby_columns(new Vector3(900,-500,32));
+        require(distantPublished.Count==4&&left.Keys.All(distantPublished.ContainsKey)&&right.Keys.All(distantPublished.ContainsKey),
+            "A published mouth outside the retention envelope permanently suppressed the next eligible exit");
+        stream._surface_transaction=null;stream._surface_columns=new D();
         var large=new D();for(int i=0;i<64;i++)large[new Vector2I(100+i,100)]=true;
         // The nearest small mouth stays admitted. A larger candidate that
         // cannot fit must not abort consideration of another small mouth.

@@ -81,6 +81,7 @@ jobs:
         timeout-minutes: 5
         run: |
           "$GODOT_BIN" --headless --path . --audio-driver Dummy --max-fps 60 --log-file data/frame-pacing-headless.log res://tools/csharp/terrain_flight_check.tscn -- frame-pacing frame-pacing-fixture warm audit-ground
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy --max-fps 60 --log-file data/terrain-distance-startup.log res://tools/csharp/terrain_flight_check.tscn -- five-layers
       # The software rasterizer takes seconds per frame in the real world.
       # Keep the original integration/performance diagnostic and its coverage
       # assertions, but do not interpret its wall-clock timeout as a hardware
@@ -100,6 +101,7 @@ jobs:
             data/csharp_check_*_latest.json
             data/frame-pacing-flight.log
             data/frame-pacing-headless.log
+            data/terrain-distance-startup.log
             data/trail-parity.log
             .godot/csharp_checks/**/*.log
 

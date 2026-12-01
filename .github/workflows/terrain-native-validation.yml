@@ -105,6 +105,19 @@ jobs:
         run: |
           dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- \
             field worker tropical beach placement tissue cave-biomes cave-payload
+      - name: Verify cancelled discovery, canonical layouts, and active-world restart
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- cave-streaming-repair-only
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- cave-integration-only
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy --max-fps 60 res://tools/csharp/terrain_restart_checks.tscn
+      - name: Verify streamed cave collision and authoritative actors
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- cave-authority-only
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy --max-fps 60 res://tools/csharp/migration_checks.tscn -- live-cave-from-deep
       - name: Verify GPU visual payloads and collision for each biome in an isolated engine process
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
         timeout-minutes: 15
@@ -179,6 +192,22 @@ jobs:
               gpu-materials gpu-caves \
               gpu-cave-scene-0 gpu-cave-scene-1 gpu-cave-scene-2 gpu-cave-scene-3 \
               gpu-cave-scene-4 gpu-cave-scene-5 gpu-cave-scene-6 gpu-cave-scene-7
+      - name: Verify production grass distance and interrupted shader preparation
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' && steps.graphics.outcome == 'success' }}
+        timeout-minutes: 8
+        env:
+          LP_NUM_THREADS: '2'
+          PREDATOR_ISLE_TEST_RENDER_METHOD: 'gl_compatibility'
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          test ! -e override.cfg
+          trap 'rm -f override.cfg' EXIT
+          cat > override.cfg <<'CFG'
+          [threading]
+          worker_pool/max_threads=2
+          CFG
+          xvfb-run -a "$GODOT_BIN" --rendering-method gl_compatibility --rendering-driver opengl3 --path . --audio-driver Dummy --windowed --resolution 320x180 res://tools/csharp/terrain_material_distance.tscn
+          xvfb-run -a "$GODOT_BIN" --rendering-method gl_compatibility --rendering-driver opengl3 --path . --audio-driver Dummy --windowed --resolution 320x180 --max-fps 60 res://tools/csharp/terrain_restart_checks.tscn
       - name: Upload diagnostic reports even after failure
         if: always()
         uses: actions/upload-artifact@v4

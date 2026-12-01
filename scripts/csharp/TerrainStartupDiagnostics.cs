@@ -12,6 +12,8 @@ internal static class TerrainStartupDiagnostics
 {
     private static readonly Stopwatch clock = Stopwatch.StartNew();
     private static string? path;
+    private static FileStream? output;
+    private static StreamWriter? writer;
     private static string stage = "not started";
     private static long sequence;
     private static bool reportedFailure;
@@ -31,9 +33,21 @@ internal static class TerrainStartupDiagnostics
             {
                 string directory = ProjectSettings.GlobalizePath("user://diagnostics");
                 Directory.CreateDirectory(directory);
-                path = Path.Combine(directory, "terrain-startup.jsonl");
-                // Keep one previous process for comparing a crash with its next launch.
-                if (File.Exists(path)) File.Move(path, path + ".previous", true);
+                // Editor, client, authority and checks may run simultaneously
+                // with the same user:// directory. One shared 'latest' journal
+                // let a new process rotate away another process's milestones.
+                string newPath = Path.Combine(directory,
+                    $"terrain-startup-{DateTime.UtcNow:yyyyMMddTHHmmssfffffffZ}-{System.Environment.ProcessId}.jsonl");
+                output = new FileStream(newPath, FileMode.CreateNew, System.IO.FileAccess.Write, FileShare.Read);
+                writer = new StreamWriter(output);
+                path = newPath;
+                AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+                {
+                    try { writer?.Dispose(); }
+                    catch (IOException) { }
+                };
+                GD.Print("Terrain startup journal: " + path);
+                RetainRecentJournals(directory);
             }
             using var process = Process.GetCurrentProcess();
             var record = new
@@ -48,16 +62,34 @@ internal static class TerrainStartupDiagnostics
                 physics = ProjectSettings.GetSetting("physics/3d/physics_engine", "DEFAULT").AsString(),
                 physics_threaded = ProjectSettings.GetSetting("physics/3d/run_on_separate_thread", false).AsBool()
             };
-            using var output = new FileStream(path, FileMode.Append, System.IO.FileAccess.Write, FileShare.Read);
-            using var writer = new StreamWriter(output);
-            writer.WriteLine(JsonSerializer.Serialize(record));
+            writer!.WriteLine(JsonSerializer.Serialize(record));
             writer.Flush();
-            output.Flush(true);
+            output!.Flush(true);
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             if (!reportedFailure) GD.PushWarning("Could not save terrain startup diagnostics: " + error.Message);
             reportedFailure = true;
+        }
+    }
+
+    private static void RetainRecentJournals(string directory)
+    {
+        var files = new DirectoryInfo(directory).GetFiles("terrain-startup-*.jsonl");
+        Array.Sort(files, (a, b) => b.LastWriteTimeUtc.CompareTo(a.LastWriteTimeUtc));
+        for (int i = 16; i < files.Length; i++)
+        {
+            try
+            {
+                // An active process keeps its file open with FileShare.Read.
+                // Keep the newest sixteen plus any older active journals;
+                // never truncate another launch.
+                using (var lease = new FileStream(files[i].FullName, FileMode.Open,
+                    System.IO.FileAccess.ReadWrite, FileShare.None)) { }
+                files[i].Delete();
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
         }
     }
 }

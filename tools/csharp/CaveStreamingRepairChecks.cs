@@ -13,7 +13,7 @@ namespace PredatorIsle.Checks;
 
 internal static class CaveStreamingRepairChecks
 {
-    internal static D Run(Node owner,Action<bool,string> require)
+    internal static D Run(Node owner,Action<bool,string> require,bool productionGoldens=true)
     {
         using var ground=new CaveDiscoveryFixture();
         CaveNetwork Network()
@@ -36,6 +36,10 @@ internal static class CaveStreamingRepairChecks
             require(!sliced._regions.ContainsKey(cell),"Incomplete regional stages entered the canonical region cache");
             require(slices<100000,"Resumable regional discovery failed to make progress");
         }
+        double slicedMilliseconds=elapsed.Elapsed.TotalMilliseconds;
+        const string baselineSynthetic="0F3465BEF1379B894B9452AFC0865B8138E5E632F0316363C3ED149991CD487F";
+        require(Convert.ToHexString(SHA256.HashData(GD.VarToBytes(actual)))==baselineSynthetic,
+            "The active synthetic region changed from independently executed baseline e6cee692");
         require(slices>4&&sliced.RegionalSlices>0,"Discovery still executes an entire active region as one operation");
         require(GD.VarToBytes(expected).SequenceEqual(GD.VarToBytes(actual)),
             "Resumable formation/navigation changed deterministic geological output: "+MigrationComparison.FirstDifference(expected,actual));
@@ -55,6 +59,7 @@ internal static class CaveStreamingRepairChecks
         VerifyUnderground(require);
         VerifyIndependentPublication(owner,require);
         CaveEntranceInterestChecks.Run(require);
+        var reservation=CaveOpeningReservationChecks.Run(require);
         using(var stream=new CaveStreamer{configuration=GD.Load<Resource>("res://config/caves/cave_settings.tres")})
         {
             require(stream.dispatch_allowance(4,0,true,4)==1&&stream.dispatch_allowance(4,1,true,4)==0,
@@ -65,10 +70,40 @@ internal static class CaveStreamingRepairChecks
             require(stream._pending.Count==1,"Repeated refill queued the same cave cell twice");
             stream.Free();
         }
+        var production=productionGoldens?VerifyBaselineLayouts(require):new A();
         return new D{["regional_slices"]=slices,["maximum_slice_ms"]=longest,
-            ["sliced_region_elapsed_ms"]=elapsed.Elapsed.TotalMilliseconds,
+            ["sliced_region_elapsed_ms"]=slicedMilliseconds,["production_baseline_layouts"]=production,
+            ["production_baseline_layouts_executed"]=productionGoldens,
+            ["opening_reservations"]=reservation,
             ["canonical_region_sha256"]=Convert.ToHexString(SHA256.HashData(GD.VarToBytes(actual))),
             ["scope"]="Exact complete geological payload parity for synchronous/resumable/cancelled execution; canonical underground membership, separate mouth admission, pending deduplication and terrain worker reservation. Slice duration is measured, not a hard realtime promise."};
+    }
+
+    private static A VerifyBaselineLayouts(Action<bool,string> require)
+    {
+        // Independently obtained by compiling and executing unmodified e6cee692
+        // with the saved production configuration. These are complete regional
+        // dictionaries, including entrances, geology and biome decorations.
+        var cases=new[]{
+            (new Vector2I(0,0),"C330EC885BB63446D2B125B4BE4011814FD4853DA2CBD920D9446AC9FB877931"),
+            (new Vector2I(-1,0),"10F799A658B71E53BC01661D5F6EC64F7EDBBFF8F2DDBC55D5F4A575A467AAF2"),
+            (new Vector2I(-1,1),"6CC769CF367103ABC3AEFC7C5FD9688E8FCBFE9B82019CB5545B99DCB4E95424")};
+        using var work=new CaveWorkload();
+        require(work.configure(GD.Load<Resource>("res://config/world/terrain_settings.tres"),
+            GD.Load<Resource>("res://config/caves/cave_settings.tres"),73921,0),"Production layout parity configuration failed");
+        var rows=new A();
+        foreach(var (cell,expected) in cases)
+        {
+            var timer=Stopwatch.StartNew();
+            GD.Print($"CAVE_LAYOUT_PARITY starting production seed73921 region{cell}");
+            var region=work.network.region(cell);byte[] bytes=GD.VarToBytes(region);
+            string actual=Convert.ToHexString(SHA256.HashData(bytes));
+            require(region["valid"].AsBool()&&actual==expected,
+                "Production cave layout changed from e6cee692 at "+cell+": "+actual);
+            rows.Add(new D{["seed"]=73921,["region"]=cell,["sha256"]=actual,["payload_bytes"]=bytes.Length});
+            GD.Print($"CAVE_LAYOUT_PARITY matched region{cell}, elapsed_ms={timer.Elapsed.TotalMilliseconds:0.0}, sha256={actual}");
+        }
+        return rows;
     }
 
     private static void VerifyIndependentPublication(Node owner,Action<bool,string> require)
@@ -76,22 +111,65 @@ internal static class CaveStreamingRepairChecks
         using var host=new ChunkTerrain{nested_rings=true};
         using var stream=new CaveStreamer{host=host,configuration=GD.Load<Resource>("res://config/caves/cave_settings.tres")};
         using var mesh=new ArrayMesh();using var arrays=new A();arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex]=new[]{Vector3.Zero,Vector3.Right*64,Vector3.Back*64};
+        arrays[(int)Mesh.ArrayType.Vertex]=new[]{Vector3.Zero,Vector3.Right*64,Vector3.Back*64,new Vector3(64,0,64)};
+        arrays[(int)Mesh.ArrayType.Index]=new[]{0,1,2,1,3,2};
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
+        using var shader=new Shader{Code="shader_type spatial;\nvarying vec3 forest_local_position;\nvoid vertex() {forest_local_position=VERTEX;}\nvoid fragment() {ALBEDO=vec3(.5);}"};
+        using var material=new ShaderMaterial{Shader=shader};mesh.SurfaceSetMaterial(0,material);
         var oldParent=new MeshInstance3D{Mesh=mesh};var distant=new MeshInstance3D{Mesh=mesh,Position=Vector3.Right*256};
         var replacement=new MeshInstance3D{Mesh=mesh};
+        oldParent.SetMeta("tile",Vector3I.Zero);replacement.SetMeta("tile",Vector3I.Zero);distant.SetMeta("tile",new Vector3I(4,0,0));
         owner.AddChild(oldParent);owner.AddChild(distant);owner.AddChild(replacement);
+        MeshInstance3D Patch()
+        {
+            var patch=new MeshInstance3D{Mesh=mesh,Visible=false};patch.SetMeta("cave_cell",Vector3I.Zero);
+            patch.AddChild(new StaticBody3D{Name="CaveCollision",CollisionLayer=0,CollisionMask=0});
+            owner.AddChild(patch);return patch;
+        }
+        D Snapshot(MeshInstance3D parent)=>new(){["sources"]=new D{[Vector3I.Zero.ToString()]=new D{
+            ["node"]=parent,["mesh"]=mesh,["origin"]=parent.GlobalPosition}}};
+        var hidden=Patch();var openedPatch=Patch();
+        using var stale=new CaveSurfaceTransaction();using var opened=new CaveSurfaceTransaction();
         try
         {
             host._active_chunks[Vector3I.Zero]=oldParent;
             stream._bundle=new D{["entrances"]=new A()};stream._detail_columns[Vector2I.Zero]=true;
             require(stream.partition_ready(new A{oldParent,distant}),
                 "Unchanged mouth parents made an unrelated ready chunk wait for an entrance");
+            require(stream.partition_ready(new A{replacement,distant}),
+                "Unopened cave preparation held back complete solid terrain");
+            stream._bundle["entrances"]=new A{new D{["point"]=new Vector3(300,0,0),
+                ["columns"]=new D{[new Vector2I(4,0)]=true}}};
+            require(stream.nearby_columns(Vector3.Zero).Count==0&&stream.PendingRimColumns.ContainsKey(new Vector2I(4,0)),
+                "A hidden nearby exit neither retained its rim gate nor exposed the required ground dependency");
+            var pendingRim=stream.PendingRimColumns;stream.nearby_columns(Vector3.Zero);
+            require(ReferenceEquals(pendingRim,stream.PendingRimColumns),"An unchanged rim dependency invalidated cached terrain priorities");
+            stream.nearby_columns(new Vector3(5000,0,0));
+            require(stream.PendingRimColumns.Count==0,"Leaving an exit interest retained irrelevant surface work");
+            stream._bundle["entrances"]=new A();
+            var columns=new D{[Vector2I.Zero]=true};
+            require(stale.prepare(new A{oldParent},new A{hidden},columns,Vector2.Zero)&&stale.ready_to_commit(),
+                "Stale-parent fixture could not prepare a hidden entrance");
+            stream._surface_prepared=stale;
+            stream._surface_staging=new D{["request"]=new D{["snapshot"]=Snapshot(oldParent),["columns"]=columns},
+                ["nodes"]=new A{hidden},["data"]=new D{["columns"]=columns,["cells"]=new A{new D{["key"]=Vector3I.Zero}}}};
+            host._active_chunks[Vector3I.Zero]=replacement;
+            stream.partition_committed();
+            require(!stale.committed&&stream._surface_transaction==null&&stream._surface_prepared==null&&
+                !hidden.Visible&&hidden.GetNode<StaticBody3D>("CaveCollision").CollisionLayer==0&&
+                oldParent.GetSurfaceOverrideMaterial(0)==null&&replacement.GetSurfaceOverrideMaterial(0)==null,
+                "An independent terrain publication committed an entrance against retired parents");
+            host._active_chunks[Vector3I.Zero]=oldParent;
+            require(opened.prepare(new A{oldParent},new A{openedPatch},columns,Vector2.Zero)&&opened.commit(),
+                "Open-mouth fixture could not publish its initial cut");
+            stream._surface_transaction=opened;stream._surface_snapshot=Snapshot(oldParent);stream._surface_columns=columns;
             require(!stream.partition_ready(new A{replacement,distant}),
-                "A changed reserved mouth parent published before its replacement portal was ready");
+                "A published opening changed parents without an atomic replacement portal");
+            require(opened.committed&&openedPatch.Visible&&openedPatch.GetNode<StaticBody3D>("CaveCollision").CollisionLayer==1,
+                "Waiting for replacement terrain disabled the existing cave lining or collision");
         }
         finally
-        {host._active_chunks.Clear();oldParent.Free();distant.Free();replacement.Free();stream.Free();host.Free();}
+        {opened.reset();stream._surface_transaction=null;host._active_chunks.Clear();hidden.Free();openedPatch.Free();oldParent.Free();distant.Free();replacement.Free();stream.Free();host.Free();}
     }
 
     private static void VerifyUnderground(Action<bool,string> require)
@@ -106,6 +184,8 @@ internal static class CaveStreamingRepairChecks
             float ground=(float)sampler._sample_normal_height(20,20);
             var inside=new Vector3(20,ground-70,20);
             require(!stream.underground_interest(inside),"Terrain height alone was treated as evidence of a cave");
+            require(!stream.position_ready(inside),"An unknown buried actor was declared ready before its canonical cave field existed");
+            require(stream.position_ready(new Vector3(20,ground+2,20)),"Unknown cave discovery blocked an ordinary surface actor");
             using var work=stream.worker()!;require(work is not null,"Could not create production cave membership worker");
             var field=(CaveField)work!.field;field.clear();
             require(field.append_feature(new Vector3(0,ground-75,20),new Vector3(60,ground-75,20),new Vector2(12,20),0),
@@ -113,18 +193,36 @@ internal static class CaveStreamingRepairChecks
             var bundle=work.CompiledFields!.Stamp(new D{["cell"]=Vector2I.Zero,["regions"]=new A(),["connections"]=new A(),["entrances"]=new A()});
             require(work.CompiledFields.Use(bundle[CaveCompiledFields.BundleId].AsInt64(),field,field.height,()=>true),
                 "Could not share canonical membership field");
-            stream._bundle=bundle;
+            stream._bundle=bundle;stream._region=Vector2I.Zero;
             require(stream.underground_interest(inside)&&stream.DeepUndergroundInterest(inside),
                 "Actual deep cave membership was not recognized");
             require(!stream.underground_interest(new Vector3(20,ground-.2f,20)),
                 "A surface camera briefly below terrain entered underground mode");
-            require(!stream.underground_interest(new Vector3(130,ground-70,20)),
+            var outside=new Vector3(130,ground-70,20);
+            require(!stream.underground_interest(outside),
                 "Underground state persisted through rock outside the canonical cave field");
+            require(stream.position_ready(outside),"Confirmed space outside the complete cave field waited for unrelated cells");
+            stream._bundle=new D();
+            require(!stream.position_ready(outside),"A stale previous bundle certified readiness while new cave membership was unknown");
+            require(!stream.underground_interest(inside)&&!stream.DeepUndergroundInterest(inside),
+                "A previous regional field suspended surface work after current discovery became unknown");
+            stream._bundle=bundle;
             require(stream.underground_interest(inside),"A valid return to the cave lost its immutable field");
             var mouth=new D{["point"]=inside+Vector3.Up*20,["columns"]=new D{[Vector2I.Zero]=true}};
             stream._bundle["entrances"]=new A{mouth};stream._surface_columns[Vector2I.Zero]=true;
             require(!stream.DeepUndergroundInterest(inside),"Surface streaming was deferred while approaching a published exit");
             require(!stream.DeferFinePreview(new Vector3I(100,100,0)),"Unrelated surface tiles depend on cave discovery");
+            stream._bundle=work.CompiledFields.Stamp(new D{["cell"]=Vector2I.Zero,["regions"]=new A(),
+                ["connections"]=new A(),["entrances"]=new A()});
+            require(!stream.underground_interest(inside)&&!stream.position_ready(inside)&&stream.NeedsWorker,
+                "A cached bundle without resident compiled geometry neither waited nor requested a bounded membership worker");
+            require(work.PrepareMembership(stream._bundle),"A cached bundle could not prepare canonical membership");
+            work.CompiledFields.Clear();
+            using var restored=new CaveField();
+            long stamp=stream._bundle[CaveCompiledFields.BundleId].AsInt64();
+            require(!work.CompiledFields.TryAdopt(stamp,restored,field.height),"The shared geometry cache was not evicted by the revisit fixture");
+            require(work.PrepareMembership(stream._bundle)&&work.CompiledFields.TryAdopt(stamp,restored,field.height),
+                "A worker retaining the same bundle failed to restore its evicted shared membership geometry");
         }
         finally {stream.shutdown();stream.Free();host.Free();}
     }

@@ -6,7 +6,10 @@ namespace PredatorIsle.Caves;
 /// <summary>Fit every composed entrance into seventeen custom varying locations.</summary>
 internal static class CaveVaryingPacking
 {
-    private static readonly string[] FrozenCarriers = { "swamp_land", "mountain_control", "mountain_geology" };
+    // Mountain control W carries the canonical terrain material slope. The
+    // world-position W lane is unused and remains available in both projection
+    // adapters; frozen coordinates must never replace that slope sentinel.
+    private static readonly string[] FrozenCarriers = { "swamp_land", "world_position", "mountain_geology" };
     private static readonly string[] Weights = { "cave_frozen_weight", "cave_crystal_weight", "cave_magma_weight" };
     internal static string Pack(string source)
     {

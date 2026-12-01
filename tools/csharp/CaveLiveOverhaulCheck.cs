@@ -48,20 +48,50 @@ internal static class CaveLiveOverhaulCheck
         var camera=world.GetNode<Camera3D>("FreeCamera");
         var stream=terrain.GetNode<CaveStreamer>("CaveStreaming");
         bool fromDeep=Array.IndexOf(OS.GetCmdlineUserArgs(),"live-cave-from-deep")>=0;
-        Vector3 mouth,deep;
-        D columns;
+        Vector3 mouth=Vector3.Inf,deep=Vector3.Inf;
+        D columns=new();var searchedPairs=new A();
         using(var work=stream.worker()!)
         {
-            var entrance=SelectMouth(work,camera.GlobalPosition);
-            mouth=entrance["point"].AsVector3();
-            columns=entrance["columns"].AsGodotDictionary();
-            var region=work.network.region(entrance["region"].AsVector2I());
-            var room=region["nodes"].AsGodotArray().Select(v=>v.AsGodotDictionary()).Where(v=>v["level"].AsInt32()>=0 && (!v.ContainsKey("geological_anchor") || v["walking_anchor"].AsBool()))
-                .Where(v=>!fromDeep||stream.entrance_needed(entrance,v["point"].AsVector3()))
-                .OrderBy(v=>v["point"].AsVector3().Y).First();
-            deep=room["point"].AsVector3()+Vector3.Up*3;
-            require(terrain.get_height_at(deep)-deep.Y>200,"Live fixture did not choose a deep generated chamber");
+            var focus=camera.GlobalPosition;
+            var origin=new Vector2I(Mathf.FloorToInt(focus.X/1536),Mathf.FloorToInt(focus.Z/1536));
+            // Absolute elevation is not rock cover. Search a fixed bounded
+            // cohort for an actual buried, supported point instead of assuming
+            // the nearest mouth's lowest world-space anchor is a deep chamber.
+            for(int radius=0;radius<=2&&!deep.IsFinite();radius++)
+            for(int z=-radius;z<=radius&&!deep.IsFinite();z++)for(int x=-radius;x<=radius&&!deep.IsFinite();x++)
+            {
+                if(Math.Max(Math.Abs(x),Math.Abs(z))!=radius)continue;
+                var cell=origin+new Vector2I(x,z);
+                var map=work.ReadStartupMap(cell)??work.BuildLocalMap(cell);
+                var regions=map["regions"].AsGodotArray();var region=regions[0].AsGodotDictionary();
+                if(!region["valid"].AsBool()||!work.use_bundle(map))continue;
+                var field=(PortalCaveField)work.field;
+                var points=region["nodes"].AsGodotArray().Select(v=>v.AsGodotDictionary())
+                    .Where(v=>v["level"].AsInt32()>=0&&(!v.ContainsKey("geological_anchor")||v["walking_anchor"].AsBool()))
+                    .OrderBy(v=>v["id"].AsString(),StringComparer.Ordinal)
+                    .SelectMany(v=>new[]{1.5f,2f,3f,4f}.Select(height=>v["point"].AsVector3()+Vector3.Up*height))
+                    .Select(point=>(Point:point,Cover:terrain.get_height_at(point)-point.Y))
+                    .Where(candidate=>candidate.Cover>200&&field.cave_sample(candidate.Point)<-.25)
+                    .Where(candidate=>Enumerable.Range(1,24).Any(drop=>field.cave_sample(candidate.Point+Vector3.Down*drop)>.25))
+                    .OrderByDescending(candidate=>candidate.Cover).ToArray();
+                searchedPairs.Add(new D{["region"]=cell,["supported_deep_points"]=points.Length});
+                foreach(var entry in map["entrances"].AsGodotArray().Select(value=>value.AsGodotDictionary())
+                    .OrderBy(value=>new Vector2(value["point"].AsVector3().X-focus.X,value["point"].AsVector3().Z-focus.Z).LengthSquared()))
+                {
+                    var admitted=CaveWorkload.FootprintColumns(entry,regions);
+                    if(admitted.Count is 0 or >64)continue;
+                    foreach(var candidate in points)
+                    {
+                        if(fromDeep&&!stream.entrance_needed(entry,candidate.Point))continue;
+                        mouth=entry["point"].AsVector3();deep=candidate.Point;columns=admitted;break;
+                    }
+                    if(deep.IsFinite())break;
+                }
+            }
+            require(deep.IsFinite()&&terrain.get_height_at(deep)-deep.Y>200,
+                "Fixed production cohort has no canonical-air chamber with >200m cover, nearby floor and required exit interest: "+Json.Stringify(searchedPairs));
         }
+        GD.Print($"LIVE_CAVE_FIXTURE mouth={mouth}, deep={deep}, cover={terrain.get_height_at(deep)-deep.Y:0.0}m, columns={columns.Count}, from_deep={fromDeep}");
         bool Open()=>stream._surface_transaction?.committed==true&&columns.Keys.All(k=>stream._surface_columns.ContainsKey(k));
         void Healthy()
         {
@@ -91,18 +121,29 @@ internal static class CaveLiveOverhaulCheck
         camera.GlobalPosition=fromDeep?deep:mouth+new Vector3(8,65,8);
         camera.LookAt(fromDeep?deep+Vector3.Forward:mouth);
         var initialPosition=camera.GlobalPosition;
-        ulong started=Time.GetTicksMsec(),firstGround=0,firstFine=0;
+        ulong started=Time.GetTicksMsec(),firstGround=0,firstFine=0;int solidGroundChecks=0;
         var tile=terrain.world_to_chunk(mouth);
         while(!Open())
         {
             Healthy();
             if(firstGround==0&&terrain.HasVisibleGround(tile))firstGround=Time.GetTicksMsec();
             if(firstFine==0&&terrain.HasVisibleFineCell(tile))firstFine=Time.GetTicksMsec();
-            require(Time.GetTicksMsec()-started<90000,"Actual generated entrance failed to publish: "+stream.debug_text());
-            await owner.ToSignal(owner.GetTree(),SceneTree.SignalName.ProcessFrame);
+            if(!fromDeep&&stream._surface_transaction==null&&terrain.HasVisibleFineCell(tile))
+            {
+                // Fine terrain may publish while the first cave upload is still
+                // hidden. It must remain physically solid until the complete
+                // opening, lining and replacement collision commit together.
+                var ground=mouth;ground.Y=(float)terrain.get_height_at(mouth);
+                using var query=PhysicsRayQueryParameters3D.Create(ground+Vector3.Up*32,ground+Vector3.Down*32,1);
+                using var hit=camera.GetWorld3D().DirectSpaceState.IntersectRay(query);
+                require(hit.Count>0&&hit["collider"].AsGodotObject() is StaticBody3D body&&body.Name=="NearTerrainCollision",
+                    "Visible fine ground lost its solid collision before the initial cave cut was ready");
+                solidGroundChecks++;
+            }
+            require(Time.GetTicksMsec()-started<90000,"Actual generated entrance failed to publish at "+mouth+", deep="+deep+", expected_columns="+columns+", pending_rim="+stream.PendingRimColumns+": "+stream.debug_text());
+            await owner.ToSignal(owner.GetTree(),SceneTree.SignalName.PhysicsFrame);
         }
         ulong opened=Time.GetTicksMsec();
-        require(firstFine==0,"Fine terrain published before its generated cave cut");
         require(firstGround==0||opened-firstGround<=3000,"Generated opening appeared too late relative to visible ground");
         int frames=0;ulong settledDeadline=opened+30000;
         while(terrain._active_chunks.Count==0||terrain.UncoveredCaveBorderSegments>0||terrain.HasCavePreviewOverlap)
@@ -154,7 +195,9 @@ internal static class CaveLiveOverhaulCheck
         require(invisibleGuards>0&&activeGuards>0,"Live cave test never exercised unloaded-neighbour collision guards");
         var evidence=new D{["mouth"]=new A{mouth.X,mouth.Y,mouth.Z},["deep_chamber"]=new A{deep.X,deep.Y,deep.Z},
             ["started_deep_underground"]=fromDeep,["initial_position"]=new A{initialPosition.X,initialPosition.Y,initialPosition.Z},
+            ["fixture_regions"]=searchedPairs,["deep_rock_cover_m"]=terrain.get_height_at(deep)-deep.Y,
             ["entrance_open_ms"]=(long)(opened-started),["stable_lod_frames"]=frames,
+            ["first_fine_ground_ms"]=firstFine==0?-1L:(long)(firstFine-started),["solid_ground_before_open_checks"]=solidGroundChecks,
             ["ground_observed_before_entrance"]=firstGround!=0,
             ["entrance_after_visible_ground_ms"]=firstGround==0?-1L:(long)(opened-firstGround),
             ["deep_floor_ready_ms"]=(long)(floorReady-deepStart),

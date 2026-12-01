@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using PredatorIsle.Rendering;
 using PredatorIsle.Terrain;
@@ -18,9 +19,12 @@ public partial class TerrainMaterialDistanceChecks : Node
 {
     private int checks;
     private readonly A records=new();
+    private bool BaselineComparison=>OS.GetCmdlineUserArgs().Contains("material-lod-baseline");
+    private string EvidenceName=>(BaselineComparison?"material-lod-baseline-":"material-distance-")+RenderingServer.GetCurrentRenderingMethod();
+    private readonly D baselineSources=new();
     private static readonly Vector2[] Locations={new(-7598,3709),new(-7675,3688),
         new(-7704,3682),new(-8153,3081)};
-    private static readonly float[] Distances={30,35,50,70,120,180,240,300};
+    private static readonly float[] Distances={30,35,50,70,120,180,240,300,650,1200,5000,18000,23328,80000};
     private void Require(bool condition,string message)
     {checks++;if(!condition)throw new InvalidOperationException(message);}
 
@@ -35,20 +39,22 @@ public partial class TerrainMaterialDistanceChecks : Node
             Require(requested.Length==0||requested==renderer,"Requested rendering method was silently replaced");
             result["renderer"]=renderer;result["adapter"]=RenderingServer.GetVideoAdapterName();
             result["seed"]=73921;result["production_settings"]="res://config/world/terrain_settings.tres";
-            result["scope"]="Production texture arrays and actual generated ground at the four reported locations; all shader qualities, CPU/GPU vertex paths, distance bands, and three ring levels. Fixed orthographic framing separates shader distance changes from mip footprint, lighting and atmosphere. Default repository seed, not an unavailable local saved-world seed.";
+            result["scope"]="Production texture arrays and actual generated ground at the four reported locations plus a verified flat grass location; all four terrain/shader presets (16/32/32/64 near cells), CPU/GPU vertex paths, 30 to 80,000 metre distance range, and three ring levels. Fixed orthographic framing separates shader distance changes from mip footprint, lighting and atmosphere. Default repository seed, not an unavailable local saved-world seed.";
+            if(BaselineComparison)result["scope"]="Exact original shader/includes and reconstructed original drainage/curvature versus repaired controls on identical current geometry, textures, camera and lighting. Targeted steep-site Low/Medium comparison; not a historical full-world or performance benchmark.";
             await CheckProductionMeans();
             TerrainDistantNormalChecks.Run(Require);
             await CheckLocations();
             result["elapsed_ms"]=elapsed.Elapsed.TotalMilliseconds;
             result["cases"]=records;
-            MigrationEvidence.Write("material-distance-"+renderer,checks,true,result);
+            if(BaselineComparison){result["baseline_source_revision"]="e6cee6926a680ca4d77893204673d366150698a2";result["baseline_source_sha256"]=baselineSources;}
+            MigrationEvidence.Write(EvidenceName,checks,true,result);
             GD.Print($"Production terrain material distance checks passed: {checks}");
             GetTree().Quit();
         }
         catch(Exception error)
         {
             result["cases"]=records;
-            MigrationEvidence.Write("material-distance-"+RenderingServer.GetCurrentRenderingMethod(),checks,false,result,error.ToString());
+            MigrationEvidence.Write(EvidenceName,checks,false,result,error.ToString());
             GD.PushError(error.ToString());GetTree().Quit(1);
         }
     }
@@ -102,6 +108,9 @@ public partial class TerrainMaterialDistanceChecks : Node
         foreach(string name in new[]{"sand_tint","normal_strength","detail_distance","texture_blend_sharpness",
             "shore_width","shore_strength","slope_rock_start","slope_rock_end","grass_roughness_floor","grass_specular","grass_normal_scale"})
             material.SetShaderParameter(name,settings.Get(name));
+        using var baselineShader=BaselineComparison?new Shader{Code=LoadBaselineShader(variants)}:null;
+        using var baselineMaterial=BaselineComparison?(ShaderMaterial)material.Duplicate():null;
+        if(baselineMaterial is not null)baselineMaterial.Shader=baselineShader!;
         using var environment=new Godot.Environment{BackgroundMode=Godot.Environment.BGMode.Color,
             BackgroundColor=Colors.Black,TonemapMode=Godot.Environment.ToneMapper.Linear,
             AmbientLightSource=Godot.Environment.AmbientSource.Color,AmbientLightColor=Colors.White,AmbientLightEnergy=.4f};
@@ -110,16 +119,18 @@ public partial class TerrainMaterialDistanceChecks : Node
         AddChild(viewport);viewport.AddChild(new WorldEnvironment{Environment=environment});
         var instance=new MeshInstance3D{MaterialOverride=material,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
         viewport.AddChild(instance);
-        var camera=new Camera3D{Projection=Camera3D.ProjectionType.Orthogonal,Size=12,Near=.01f,Far=5000,Current=true};
+        var camera=new Camera3D{Projection=Camera3D.ProjectionType.Orthogonal,Size=12,Near=.01f,Far=90000,Current=true};
         viewport.AddChild(camera);
         viewport.AddChild(new DirectionalLight3D{RotationDegrees=new Vector3(-48,-27,0),LightEnergy=.7f,ShadowEnabled=false});
         try
         {
-            foreach(Vector2 location in Locations)
+            var locations=BaselineComparison?new[]{Locations[1]}:Locations.Concat(new[]{FindFlatGrass()}).ToArray();
+            foreach(int resolution in BaselineComparison?new[]{16,32}:new[]{16,32,64})
+            foreach(Vector2 location in locations)
             {
                 double height=builder._native_height.normal_height(location.X,location.Y);
                 Vector3 target=new(location.X,(float)height,location.Y);
-                var levels=Enumerable.Range(0,3).Select(level=>Build(location,level)).ToArray();
+                var levels=Enumerable.Range(0,3).Select(level=>Build(location,level,resolution)).ToArray();
                 var initial=levels[0];
                 // These reported positions are grass under the repository seed.
                 // Do not silently force the biome if a world configuration changes.
@@ -129,7 +140,7 @@ public partial class TerrainMaterialDistanceChecks : Node
                 using var pageImage=Image.CreateFromData(page.Rows,page.Rows*page.Bands,false,Image.Format.Rgbaf,page.Bytes);
                 using var pageTexture=ImageTexture.CreateFromImage(pageImage);
                 var expected=new Dictionary<(int,int,int),byte[]>();
-                for(int path=0;path<2;path++)
+                for(int path=0;path<(BaselineComparison?0:2);path++)
                 {
                     instance.Mesh=path==0?cpu:grids.Template(initial.Topology,initial.Patch.Size);
                     instance.Position=new Vector3((float)initial.Patch.OriginX,0,(float)initial.Patch.OriginZ);
@@ -144,6 +155,7 @@ public partial class TerrainMaterialDistanceChecks : Node
                     RenderingServer.InstanceSetCustomAabb(instance.GetInstance(),page.Bounds.Grow(.1f));
                     for(int quality=0;quality<4;quality++)
                     {
+                        if((quality==0?16:quality==3?64:32)!=resolution)continue;
                         material.SetShaderParameter("terrain_shader_quality",quality);
                         float qualityScale=quality switch{0=>.7f,1=>1f,2=>1.5f,_=>2f};
                         material.SetShaderParameter("detail_distance",Math.Max(32,settings.Get("detail_distance").AsSingle()*qualityScale));
@@ -180,17 +192,17 @@ public partial class TerrainMaterialDistanceChecks : Node
                                 ["native_normal_maximum_difference"]=nativeDifference,
                                 ["maximum_normal_decode_delta"]=normalDelta});
                         }
-                        records.Add(new D{["kind"]="distance-sweep",["position"]=location,["path"]=path==0?"CPU":"GPU",
+                        records.Add(new D{["kind"]="distance-sweep",["position"]=location,["base_resolution"]=resolution,["path"]=path==0?"CPU":"GPU",
                             ["quality"]=quality,["distances"]=Distances,["maximum_average_color_drift"]=maximumDrift,["maximum_cpu_gpu_mean_difference"]=maximumMeanParity,["maximum_cpu_gpu_byte_difference"]=maximumParity});
                     }
                     foreach(int debug in new[]{0,1,4,8})
                     {
-                        var close=await Render(debug,30);var far=await Render(debug,300);
+                        var close=await Render(debug,30);var far=await Render(debug,80000);
                         int change=Difference(close,far);
                         if(debug is 1 or 4)Require(change<=2,"Geometry/material classification moved with camera distance");
                         if(debug==0)Require(ColorDifference(Mean(close),Mean(far))<=.025,
                             "Normal-detail fading introduced a large average lighting transition");
-                        records.Add(new D{["kind"]="separate-output",["position"]=location,["path"]=path==0?"CPU":"GPU",
+                        records.Add(new D{["kind"]="separate-output",["position"]=location,["base_resolution"]=resolution,["path"]=path==0?"CPU":"GPU",
                             ["debug_view"]=debug,["near_far_maximum_byte_difference"]=change,
                             ["near_mean"]=Mean(close),["far_mean"]=Mean(far)});
                     }
@@ -198,17 +210,27 @@ public partial class TerrainMaterialDistanceChecks : Node
                 // The renderer consumes actual near/middle/distant generated
                 // geometry, rather than a fabricated plane for LOD evidence.
                 material.SetShaderParameter("terrain_grid_enabled",false);
+                if(BaselineComparison)
+                {
+                    int quality=resolution==16?0:1;float scale=quality==0?.7f:1f;
+                    foreach(var current in new[]{material,baselineMaterial!})
+                    {
+                        current.SetShaderParameter("terrain_shader_quality",quality);
+                        current.SetShaderParameter("detail_distance",Math.Max(32,settings.Get("detail_distance").AsSingle()*scale));
+                    }
+                }
                 var initialOutputs=new Dictionary<int,byte[]>();
+                var baselineOutputs=new Dictionary<int,byte[]>();
                 for(int level=0;level<3;level++)
                 {
                     var data=levels[level];
                     if(level==2)
                     {
-                        var unfiltered=new TerrainRingMeshGeometry(topology,false).Build(builder,data.Patch,32,shared:shared,surfaceOnly:true);
+                        var unfiltered=new TerrainRingMeshGeometry(topology,false).Build(builder,data.Patch,resolution,shared:shared,surfaceOnly:true);
                         Require(data.Products!.Surface.SequenceEqual(unfiltered.Products!.Surface)&&
                             data.Products.Uv.SequenceEqual(unfiltered.Products.Uv),
                             "Distant visual height filtering altered canonical material slope/curvature");
-                        records.Add(new D{["kind"]="height-filter-control-isolation",["position"]=location,
+                        records.Add(new D{["kind"]="height-filter-control-isolation",["position"]=location,["base_resolution"]=resolution,
                             ["maximum_visual_height_difference"]=data.Products.Vertices.Select((v,i)=>Math.Abs(v.Y-unfiltered.Products.Vertices[i].Y)).Max(),
                             ["maximum_visual_normal_difference"]=data.Products.Normals.Select((n,i)=>n.DistanceTo(unfiltered.Products.Normals[i])).Max(),
                             ["material_controls_identical"]=true});
@@ -217,10 +239,12 @@ public partial class TerrainMaterialDistanceChecks : Node
                     instance.Mesh=mesh;instance.Position=new Vector3((float)data.Patch.OriginX,0,(float)data.Patch.OriginZ);
                     material.SetShaderParameter("chunk_size_metres",(float)data.Patch.Size);
                     RenderingServer.InstanceSetCustomAabb(instance.GetInstance(),mesh.GetAabb().Grow(.1f));
-                    var record=new D{["kind"]="ring-output",["position"]=location,["ring_level"]=level};
+                    var record=new D{["kind"]="ring-output",["position"]=location,["base_resolution"]=resolution,["ring_level"]=level};
+                    byte[]? actualNormals=null;
                     foreach(int debug in new[]{3,1,4,8})
                     {
                         byte[] pixels=await Render(debug,300);record["debug_"+debug]=Mean(pixels);
+                        if(debug==4)actualNormals=pixels;
                         if(level==0)initialOutputs[debug]=pixels;
                         var matched=MatchedMeans(initialOutputs[debug],pixels);
                         Require(matched.Count>=512,"Too little spatially matched ground for a ring material comparison");
@@ -230,6 +254,30 @@ public partial class TerrainMaterialDistanceChecks : Node
                         record["matched_pixels"]=matched.Count;
                     }
                     records.Add(record);instance.Mesh=null;
+                    if(BaselineComparison)
+                    {
+                        Require(data.Products!.Colors.All(value=>value.R>.99f)&&!data.HasMountain,
+                            "Matched legacy comparison requires pure grass source controls");
+                        var legacy=LegacyControls(data,resolution);
+                        Require(ReferenceEquals(legacy.Vertices,data.Products.Vertices)&&ReferenceEquals(legacy.Normals,data.Products.Normals),
+                            "Legacy control comparison changed the geometric surface");
+                        using var legacyMesh=new ArrayMesh();legacyMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,
+                            legacy.ToArrays(data.Topology),flags:TerrainGpuGrids.ControlFlags);
+                        instance.Mesh=legacyMesh;instance.MaterialOverride=baselineMaterial;
+                        baselineMaterial!.SetShaderParameter("chunk_size_metres",(float)data.Patch.Size);
+                        RenderingServer.InstanceSetCustomAabb(instance.GetInstance(),legacyMesh.GetAabb().Grow(.1f));
+                        var oldRecord=new D{["kind"]="baseline-ring-output",["position"]=location,["base_resolution"]=resolution,["ring_level"]=level};
+                        foreach(int debug in new[]{3,1,4})
+                        {
+                            byte[] pixels=await Render(debug,300);if(level==0)baselineOutputs[debug]=pixels;
+                            var matched=MatchedMeans(baselineOutputs[debug],pixels);
+                            Require(matched.Count>=512,"Legacy comparison lost spatially matched ground");
+                            if(debug==4)Require(Difference(actualNormals!,pixels)<=1,"Legacy comparison changed the rendered geometry normal");
+                            oldRecord["matched_debug_"+debug]=matched.Second;oldRecord["matched_debug_"+debug+"_near"]=matched.First;
+                            oldRecord["matched_debug_"+debug+"_drift"]=ColorDifference(matched.First,matched.Second);oldRecord["matched_pixels"]=matched.Count;
+                        }
+                        records.Add(oldRecord);instance.Mesh=null;instance.MaterialOverride=material;
+                    }
                 }
                 // Re-render the same actual near surface and material controls
                 // with lighting normals interpolated from each real ring. This
@@ -253,15 +301,17 @@ public partial class TerrainMaterialDistanceChecks : Node
                     instance.Mesh=null;
                 }
                 Require(shapeMaximum<=2,"LOD lighting normals changed the fixed canonical material classification at "+location);
-                records.Add(new D{["kind"]="material-shape-isolation",["position"]=location,
+                records.Add(new D{["kind"]="material-shape-isolation",["position"]=location,["base_resolution"]=resolution,
                     ["maximum_lod_normal_classification_difference"]=shapeMaximum,
                     ["legacy_geometric_normal_difference"]=legacyMaximum,
                     ["scope"]="Same generated near positions, curvature and material channels; only actual ring lighting normals differ. The coarser world lattice remains a spatial approximation, not an identical fine material field."});
-                GD.Print("Production material location completed: "+location);
+                GD.Print("Production material location completed: "+location+"; near cells="+resolution);
 
                 async Task<byte[]> Render(int debug,float distance)
                 {
-                    material.SetShaderParameter("debug_view",debug);
+                    if(instance.MaterialOverride is not ShaderMaterial activeMaterial)
+                        throw new InvalidOperationException("Material comparison lost its active shader material");
+                    activeMaterial.SetShaderParameter("debug_view",debug);
                     camera.Position=target+Vector3.Up*distance;camera.LookAt(target,Vector3.Back);
                     await Frames(2);
                     using var image=viewport.GetTexture().GetImage();
@@ -276,12 +326,85 @@ public partial class TerrainMaterialDistanceChecks : Node
         }
         finally{viewport.Free();grids.Clear();}
 
-        TerrainRingMeshGeometry.Data Build(Vector2 at,int level)
+        TerrainRingMeshGeometry.Data Build(Vector2 at,int level,int resolution)
         {
             double size=TerrainRingResidency.Size(level);
             var patch=new TerrainRingLayout.Patch(new Vector3I((int)Math.Floor(at.X/size),(int)Math.Floor(at.Y/size),level),size,TerrainRingLayout.Mask.None);
-            return geometry.Build(builder,patch,32,shared:shared,surfaceOnly:true);
+            return geometry.Build(builder,patch,resolution,shared:shared,surfaceOnly:true);
         }
+
+        TerrainVertexProducts LegacyControls(TerrainRingMeshGeometry.Data data,int resolution)
+        {
+            var products=data.Products!;var uv=(Vector2[])products.Uv.Clone();var surface=new Vector2[uv.Length];
+            var axis=data.Topology.Axis.ToArray();int row=axis.Length;double footprint=data.Patch.Size/resolution;
+            var stencils=data.Patch.Key.Z>=2?TerrainDistantNormals.Create(axis,data.Patch.Size/data.Topology.Denominator):null;
+            var field=builder._native_height;
+            for(int z=0;z<row;z++)for(int x=0;x<row;x++)
+            {
+                int index=z*row+x;double wx=data.Patch.OriginX+data.Patch.Size*axis[x]/data.Topology.Denominator,
+                    wz=data.Patch.OriginZ+data.Patch.Size*axis[z]/data.Topology.Denominator;
+                // The new packed lane quantizes drainage. Recover the exact
+                // original control from its unchanged canonical producer for
+                // this diagnostic only, never in runtime mesh generation.
+                field.grid_height(wx,wz);surface[index]=field.last_surface;
+                Require(surface[index].X==products.Surface[index].X&&
+                    Math.Abs(surface[index].Y-TerrainMaterialShape.Decode(products.Surface[index].Y).Drainage)<=.5/4095+1e-7,
+                    "Reconstructed historical drainage/highland differs from the actual source controls");
+                double curvature;
+                if(stencils is not null)
+                    curvature=TerrainDistantNormals.At(products.Vertices,stencils,x,z).Curvature*footprint;
+                else
+                {
+                    double step=Math.Max(1,footprint);
+                    curvature=(field.normal_height(wx-step,wz)+field.normal_height(wx+step,wz)+
+                        field.normal_height(wx,wz-step)+field.normal_height(wx,wz+step)-4*products.Vertices[index].Y)/step;
+                }
+                uv[index]=new Vector2(uv[index].X,(float)curvature);
+            }
+            return products with{Uv=uv,Surface=surface};
+        }
+
+        Vector2 FindFlatGrass()
+        {
+            // Discover one actual flat site deterministically from the same
+            // region, then verify its one-metre canonical slope. This is test
+            // setup only; runtime terrain generation gains no extra probes.
+            var data=Build(Locations[0],2,16);var products=data.Products!;
+            var candidates=Enumerable.Range(0,products.Vertices.Length)
+                .Where(i=>products.Colors[i].R>.99f&&products.Surface[i].Y<0)
+                .OrderByDescending(i=>TerrainMaterialShape.Decode(products.Surface[i].Y).NormalY)
+                .Select(i=>new Vector2((float)(Math.Floor((data.Patch.OriginX+products.Vertices[i].X)/32)*32+16),
+                    (float)(Math.Floor((data.Patch.OriginZ+products.Vertices[i].Z)/32)*32+16)))
+                .Distinct().Take(64);
+            var field=builder._native_height;
+            foreach(var point in candidates)
+            {
+                double height=field.normal_height(point.X,point.Y);if(height<8)continue;
+                var normal=new Vector3((float)(field.normal_height(point.X-1,point.Y)-field.normal_height(point.X+1,point.Y)),2,
+                    (float)(field.normal_height(point.X,point.Y-1)-field.normal_height(point.X,point.Y+1))).Normalized();
+                if(normal.Y<.99)continue;
+                records.Add(new D{["kind"]="flat-grass-fixture",["position"]=point,["canonical_normal_y"]=normal.Y});return point;
+            }
+            throw new InvalidOperationException("No verified flat production grass location was found for material regression");
+        }
+    }
+
+    private string LoadBaselineShader(TerrainShaderVariants variants)
+    {
+        string root=OS.GetEnvironment("PREDATOR_ISLE_MATERIAL_BASELINE_ROOT");
+        Require(root.Length>0,"Matched baseline requires an explicit exported e6cee692 shader snapshot");
+        string Read(string relative)
+        {
+            string path=System.IO.Path.Combine(root,relative);
+            string text=System.IO.File.ReadAllText(path);
+            baselineSources[relative]=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(text))).ToLowerInvariant();
+            return text;
+        }
+        string Expand(string text)=>Regex.Replace(text,"#include\\s+\"res://([^\"]+)\"",match=>Expand(Read(match.Groups[1].Value)));
+        // Specialize before expanding includes, exactly as the production
+        // variant selector does. Every included source comes from the same
+        // historical snapshot; current material helpers cannot leak in.
+        return Expand(variants.source_for(Read("shaders/terrain_biomes.gdshader"),0));
     }
 
     private async Task Frames(int count)

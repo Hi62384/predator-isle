@@ -370,6 +370,15 @@ public partial class CaveWorkload : RefCounted
         if(!valid){bundle_key=new(int.MaxValue,int.MaxValue);compiledBundleId=-1;return false;}
         compiledBundleId=id;localBundle=local;_regions=regions;bundle_key=bundle["cell"].AsVector2I();_water_cache.Clear();return true;
     }
+    internal bool PrepareMembership(D bundle)
+    {
+        if(!use_bundle(bundle)||field is not CaveField native||CompiledFields is null||
+            !bundle.TryGetValue(CaveCompiledFields.BundleId,out var stamp)||stamp.AsInt64()!=compiledBundleId)return false;
+        // This worker may still own exactly this bundle after the bounded
+        // shared cache evicts it. Restore that immutable geometry without
+        // recompiling it, so the main thread can adopt it without blocking.
+        return CompiledFields.Use(compiledBundleId,native,Height,()=>true);
+    }
     // HUD queries reuse an idle worker's canonical field instead of rebuilding
     // the complete halo and sampling terrain on the main/render thread.
     internal string location_name(D bundle,Vector3 point)
@@ -420,6 +429,9 @@ public partial class CaveWorkload : RefCounted
             output.Add(new D{["region"]=region["id"],["point"]=edge["points"].AsVector3Array()[0],["access"]=edge});
         }
     }
+    // Canonical exposed columns remain serialized exactly as before. Streaming
+    // can reduce their conservative reservation without rewriting cave caches.
+    internal static D FootprintColumns(D entrance,A regions)=>CaveOpeningFootprint.Columns(entrance,regions);
     public D exposed_columns(D entrance)
     {
         var columns = new D();

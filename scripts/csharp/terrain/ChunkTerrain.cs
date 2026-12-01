@@ -350,6 +350,7 @@ public partial class ChunkTerrain : Node3D
     }
     public Vector2I world_to_chunk(Vector3 p) => new((int)Math.Floor(p.X / chunk_size), (int)Math.Floor(p.Z / chunk_size));
     public int get_loaded_chunk_count() => _active_chunks.Count;
+    internal int ActiveTerrainJobs => ringStream?.RunningJobs ?? _jobs.Count;
     public Vector2I get_target_chunk() => _target_chunk;
     public Vector4 _biome_weights(double x, double z) => _sampler._biome_weights(x,z);
     public double _get_height(double x, double z) => _sampler._get_height(x,z);

@@ -15,7 +15,10 @@ internal static class TerrainSchedulingRepairChecks
         var plan=layout.Select(initial);
         using(var stream=new TerrainRingStream(new TerrainRingTopology()))
         {
+            int supportQueries=0;
+            stream.EntranceSupport=_=>{supportQueries++;return false;};
             stream.Request(plan,32,1);
+            int initialSupportQueries=supportQueries;
             long generation=stream.Generation,misses=stream.CacheMisses;
             require(stream.NextBuild(out var current)&&current.Patch.Contains(16,16)&&current.Patch.Key.Z==0,
                 "Startup did not admit the actual ground under the player first.");
@@ -30,11 +33,16 @@ internal static class TerrainSchedulingRepairChecks
                 require(stream.Generation==generation&&ReferenceEquals(stream.Requested,plan)&&
                     stream.CacheMisses==misses&&stream.CancelledJobs==0,
                     "Reprioritization changed ring ownership, cache identity or cancelled useful work.");
+                require(supportQueries==initialSupportQueries,
+                    "Sub-cell movement repeated unchanged cave support geometry queries.");
             }
             var focus=stream.PriorityFocus;
             stream.UpdateFocus(focus);
             require(stream.PriorityFocus==focus&&stream.Generation==generation,
                 "Stopping invalidated stable streaming state.");
+            stream.EntranceSupportVersion++;
+            require(stream.NextBuild(out _)&&supportQueries>initialSupportQueries,
+                "Changed cave support failed to invalidate its essential-work membership cache.");
         }
         // At an exact tile boundary the owner containing the point wins over
         // the neighboring tile whose closed bounding envelope also has zero distance.
@@ -71,6 +79,31 @@ internal static class TerrainSchedulingRepairChecks
             int resumed=0;while(stream.NextBuild(out _))resumed++;
             require(nearby+resumed==plan.Patches.Length&&stream.Generation==generation&&stream.CancelledJobs==0,
                 "Leaving a cave cancelled, regenerated or lost retained surface work.");
+        }
+        using(var stream=new TerrainRingStream(new TerrainRingTopology()))
+        {
+            stream.Request(plan,32,1);stream.DeferDistantSurface=true;
+            long generation=stream.Generation,misses=stream.CacheMisses;
+            var exits=plan.Patches.Where(p=>p.Key.Z==2&&p.Hole.Empty).Take(2).ToArray();
+            require(exits.Length==2,"Exit-demand fixture lacks distinct deferred coarse owners.");
+            Rect2 Demand(TerrainRingLayout.Patch patch)=>new(new Vector2((float)(patch.OriginX+patch.Size*.5),
+                (float)(patch.OriginZ+patch.Size*.5)),Vector2.One*32);
+            stream.RequireSurfaceRegions(new[]{Demand(exits[0])});
+            bool supported=false;
+            while(stream.NextBuild(out var next))
+            {
+                require(next.Patch.Key.Z<=1||next.Patch==exits[0],
+                    "One blocked cave exit restarted unrelated horizon generation.");
+                supported|=next.Patch==exits[0];
+            }
+            require(supported&&stream.PendingPatches>0&&!stream.NeedsWorker,
+                "A required exit rim remained parked or withheld idle capacity after its bounded work drained.");
+            stream.RequireSurfaceRegions(new[]{Demand(exits[1])});
+            require(stream.NextBuild(out var changed)&&changed.Patch==exits[1],
+                "Changing the required cave rim left its owner behind a stale deferred queue.");
+            stream.RequireSurfaceRegions(Array.Empty<Rect2>());
+            require(!stream.NextBuild(out _)&&stream.Generation==generation&&stream.CacheMisses==misses&&stream.CancelledJobs==0,
+                "Exit support unnecessarily recentered rings, regenerated owners, cancelled jobs or resumed speculative work.");
         }
         CheckDependencies(require);
         for(int capacity=1;capacity<=8;capacity++)
