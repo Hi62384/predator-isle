@@ -62,6 +62,7 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["terrain-restart"]=("res://tools/csharp/terrain_restart_checks.tscn","terrain-restart",Array.Empty<string>(),false,true,360),
     ["terrain-restart-rendered"]=("res://tools/csharp/terrain_restart_checks.tscn","terrain-restart",Array.Empty<string>(),true,true,480),
     ["terrain-material-distance"]=("res://tools/csharp/terrain_material_distance.tscn","material-distance-"+testRenderer,Array.Empty<string>(),true,false,360),
+    ["terrain-rendered-motion"]=("res://tools/csharp/terrain_rendered_motion_diagnostic.tscn","terrain-rendered-motion",new[]{"frame-pacing","frame-pacing-fixture","warm","audit-ground"},true,false,300),
     ["terrain-flight"]=("res://tools/csharp/terrain_flight_observed.tscn","terrain-flight",new[]{"frame-pacing","frame-pacing-fixture","warm","audit-ground","flight-evidence-label=terrain-flight"},false,true,300),
     ["terrain-turn-settle"]=("res://tools/csharp/terrain_flight_observed.tscn","terrain-turn-settle",new[]{"frame-pacing","frame-pacing-fixture","warm","audit-ground","long-flight","turn","settle","flight-evidence-label=terrain-turn-settle"},false,true,300),
     ["terrain-stop-settlement"]=("res://tools/csharp/terrain_stop_settlement_check.tscn","terrain-stop-settlement",new[]{"frame-pacing","frame-pacing-fixture","warm","audit-ground","long-flight","turn","settle","flight-evidence-label=terrain-stop-settlement-coverage"},false,true,300),
@@ -147,7 +148,7 @@ foreach (string mode in modes)
     // Godot's Dummy audio driver rather than masking any other engine error.
     if (explicitScene||Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_DUMMY_AUDIO") == "1")
     { start.ArgumentList.Add("--audio-driver"); start.ArgumentList.Add("Dummy"); }
-    if (explicitScene?sceneMode.Rendered:mode is "general" or "lifecycle" or "gpu-sampler" or "gpu-vertex" or "gpu-extension" or "gpu-materials" or "gpu-caves" or "gpu-queues" or "gpu-terrain" || mode.StartsWith("startup",StringComparison.Ordinal)||IsCaveScene(mode)) { start.ArgumentList.Add("--windowed"); start.ArgumentList.Add("--resolution"); start.ArgumentList.Add(explicitScene?"320x180":"640x360"); }
+    if (explicitScene?sceneMode.Rendered:mode is "general" or "lifecycle" or "gpu-sampler" or "gpu-vertex" or "gpu-extension" or "gpu-materials" or "gpu-caves" or "gpu-queues" or "gpu-terrain" || mode.StartsWith("startup",StringComparison.Ordinal)||IsCaveScene(mode)) { start.ArgumentList.Add("--windowed"); start.ArgumentList.Add("--resolution"); start.ArgumentList.Add(mode=="terrain-rendered-motion"?"640x360":explicitScene?"320x180":"640x360"); }
     else start.ArgumentList.Add("--headless");
     if(explicitScene&&sceneMode.CapFrames){start.ArgumentList.Add("--max-fps");start.ArgumentList.Add("60");}
     // Explicitly select the renderer for renderer-specific migration suites.

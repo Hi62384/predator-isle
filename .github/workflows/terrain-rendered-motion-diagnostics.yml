@@ -1,0 +1,334 @@
+name: Rendered terrain motion ownership diagnostic
+on:
+  push:
+    branches: ['dev/terrain-rendered-motion-diagnostics']
+    paths:
+      - '.github/workflows/terrain-rendered-motion-diagnostics.yml'
+      - 'tools/csharp/TerrainRenderedMotionObserver.cs'
+      - 'tools/csharp/terrain_rendered_motion_diagnostic.tscn'
+      - 'tools/csharp-runner/Program.cs'
+      - 'docs/terrain-repair/recovery/focused-regressions/rendered-motion-diagnostic-integration.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terrain-rendered-motion-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_ROLL_FORWARD: LatestMinor
+  PREDATOR_ISLE_TEST_DUMMY_AUDIO: '1'
+  PREDATOR_ISLE_TEST_RENDER_METHOD: 'gl_compatibility'
+  PREDATOR_ISLE_TEST_MEMORY_MIB: '2048'
+  LIBGL_ALWAYS_SOFTWARE: '1'
+  LP_NUM_THREADS: '2'
+
+jobs:
+  observe:
+    name: One original straight rendered route with bounded observation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the dedicated child of the unchanged-runtime control
+        id: checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - name: Install the reviewed .NET 8 SDK
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.428'
+
+      - name: Pin the parent, unchanged fixture/runtime, and exact observer overlay
+        id: identity
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/terrain-rendered-motion"
+          mkdir -p "$evidence"
+          base=d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+          git rev-parse HEAD > "$evidence/commit.txt"
+          git rev-parse HEAD^{tree} > "$evidence/tree.txt"
+          git rev-parse HEAD^ > "$evidence/parent.txt"
+          git ls-tree HEAD -- tools/csharp/TerrainFlightCheck.cs tools/csharp/terrain_flight_check.tscn tools/csharp/TerrainRenderedMotionObserver.cs tools/csharp/terrain_rendered_motion_diagnostic.tscn tools/csharp-runner/Program.cs .github/scripts/import-godot.sh .github/workflows/terrain-rendered-motion-diagnostics.yml > "$evidence/overlay-blobs.txt"
+          test "$(git rev-parse HEAD^)" = "$base"
+          test "$(git rev-list --parents -n 1 HEAD | wc -w)" -eq 2
+          test ! -e override.cfg
+          test "$(git rev-parse HEAD:tools/csharp/TerrainFlightCheck.cs)" = a9a50a092ee1ddb05b48ba54951d9361825a676c
+          test "$(git rev-parse HEAD:tools/csharp/terrain_flight_check.tscn)" = abd9c9bd7d12eef792972f9273843dd9dec3a421
+          test "$(git rev-parse "$base":tools/csharp-runner/Program.cs)" = e8bde014a65e7eacbabc7061419012973e1776e9
+          test "$(git rev-parse HEAD:tools/csharp/TerrainRenderedMotionObserver.cs)" = db05abc79b505642c4063877be002ed95ec13eba
+          test "$(git rev-parse HEAD:tools/csharp/terrain_rendered_motion_diagnostic.tscn)" = 21c07d812dd6785ee7959051f09a7823ec12d216
+          test "$(git rev-parse HEAD:tools/csharp-runner/Program.cs)" = d714a2b044bd2873704e0ac6f3ee1f3b211a5a4b
+          test "$(git rev-parse HEAD:.github/scripts/import-godot.sh)" = 85d6a1d119ecb731fd7fe10ce4d11b08759e0ac9
+          git diff --name-only "$base" HEAD > "$evidence/changed-paths.txt"
+          git diff --stat "$base" HEAD > "$evidence/change-stat.txt"
+          git diff --exit-code "$base" HEAD -- scripts shaders config scenes project.godot PredatorIsle.csproj NuGet.Config .github/scripts
+          python3 - "$evidence/changed-paths.txt" <<'PY'
+          import pathlib,sys
+          allowed={
+            ".github/workflows/terrain-rendered-motion-diagnostics.yml",
+            "tools/csharp/TerrainRenderedMotionObserver.cs",
+            "tools/csharp/terrain_rendered_motion_diagnostic.tscn",
+            "tools/csharp-runner/Program.cs",
+            "docs/terrain-repair/recovery/focused-regressions/rendered-motion-diagnostic-integration.json"}
+          changed=set(pathlib.Path(sys.argv[1]).read_text().splitlines())
+          if not changed<=allowed:
+              raise SystemExit("Unexpected changes outside the reviewed additive diagnostic: "+repr(sorted(changed-allowed)))
+          PY
+          dotnet --info > "$evidence/dotnet-info.txt"
+          cp -p NuGet.Config "$evidence/NuGet.original.config"
+          cat > NuGet.Config <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration>
+            <packageSources>
+              <clear />
+              <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+            </packageSources>
+          </configuration>
+          XML
+          cp NuGet.Config "$evidence/NuGet.actual.config"
+          cat > "$evidence/capture-source-manifest.sh" <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          git ls-files -z -- scripts shaders config scenes tools \
+            project.godot PredatorIsle.csproj NuGet.Config \
+            ':(glob)data/**/*.res' ':(glob)data/**/*.tres' \
+            .github/scripts/import-godot.sh .github/workflows/terrain-rendered-motion-diagnostics.yml \
+            docs/terrain-repair/recovery/focused-regressions/rendered-motion-diagnostic-integration.json \
+            | LC_ALL=C sort -z | xargs -0 sha256sum
+          SH
+          bash "$evidence/capture-source-manifest.sh" > "$evidence/sources-before.sha256"
+          sha256sum "$evidence/capture-source-manifest.sh" "$evidence/NuGet.actual.config" > "$evidence/setup-inputs.sha256"
+
+      - name: Install and verify the exact Godot ZIP and executable
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/terrain-rendered-motion"
+          archive="$RUNNER_TEMP/terrain-rendered-motion-godot.zip"
+          install="$RUNNER_TEMP/terrain-rendered-motion-engine"
+          mkdir -p "$install"
+          curl --fail --location --retry 3 --retry-delay 2 \
+            'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' \
+            --output "$archive"
+          test "$(stat -c %s "$archive")" -eq 100871225
+          printf '%s  %s\n' '3708d74f19a66b7139f6ba0055ccab0bbc2ed771c3752426fe59046c1b086a17' "$archive" | sha256sum --check -
+          sha256sum "$archive" > "$evidence/godot-archive.sha256"
+          unzip -q "$archive" -d "$install"
+          engine="$install/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64"
+          chmod +x "$engine"
+          printf '%s  %s\n' '2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1' "$engine" | sha256sum --check -
+          sha256sum "$engine" > "$evidence/engine.sha256"
+          printf 'GODOT_BIN=%s\n' "$engine" >> "$GITHUB_ENV"
+
+      - name: Prepare the existing software Compatibility display dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri libglx-mesa0
+          dpkg-query -W -f='${Package} ${Version}\n' xvfb xauth libgl1-mesa-dri libglx-mesa0 > "$RUNNER_TEMP/terrain-rendered-motion/display-packages.txt"
+
+      - name: Build the unchanged runtime plus observer and strict launcher
+        id: build
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/terrain-rendered-motion"
+          dotnet restore PredatorIsle.csproj --nologo 2>&1 | tee "$evidence/restore.log"
+          dotnet build PredatorIsle.csproj --no-restore --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror 2>&1 | tee "$evidence/game-build.log"
+          dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror 2>&1 | tee "$evidence/runner-build.log"
+          sha256sum .godot/mono/temp/bin/Debug/PredatorIsle.dll .godot/mono/temp/bin/Debug/PredatorIsle.pdb \
+            tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll \
+            tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.pdb > "$evidence/compiled.sha256"
+          mkdir -p "$evidence/compiled"
+          cp .godot/mono/temp/bin/Debug/PredatorIsle.dll .godot/mono/temp/bin/Debug/PredatorIsle.pdb "$evidence/compiled/"
+          cp tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.pdb "$evidence/compiled/"
+          for configuration in .godot/mono/temp/bin/Debug/PredatorIsle.runtimeconfig.json tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.runtimeconfig.json; do
+            if test -f "$configuration"; then
+              cp "$configuration" "$evidence/compiled/"
+              sha256sum "$configuration" >> "$evidence/runtimeconfig-availability.txt"
+            else
+              printf 'not_present %s\n' "$configuration" >> "$evidence/runtimeconfig-availability.txt"
+            fi
+          done
+          sha256sum --check --quiet "$evidence/sources-before.sha256"
+
+      - name: Verify the unchanged native guard's pure controls
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/terrain-rendered-motion"
+          dotnet tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll native-guard-checks \
+            --output "$evidence/native-guard-checks" 2>&1 | tee "$evidence/native-guard-checks.log"
+
+      - name: Import with exact project restoration and source/PE guards
+        id: import
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/terrain-rendered-motion"
+          bash "$evidence/capture-source-manifest.sh" > "$evidence/sources-before-import.sha256"
+          cmp "$evidence/sources-before.sha256" "$evidence/sources-before-import.sha256"
+          sha256sum --check --quiet "$evidence/compiled.sha256"
+          set +e
+          bash .github/scripts/import-godot.sh "$GODOT_BIN" . "$evidence/import.log"
+          import_status=$?
+          bash "$evidence/capture-source-manifest.sh" > "$evidence/sources-after-import.sha256"
+          source_capture_status=$?
+          cmp "$evidence/sources-before-import.sha256" "$evidence/sources-after-import.sha256" > "$evidence/import-source-check.log" 2>&1
+          source_status=$?
+          sha256sum --check "$evidence/compiled.sha256" > "$evidence/import-compiled-check.log" 2>&1
+          compiled_status=$?
+          test ! -e override.cfg
+          override_status=$?
+          set -e
+          printf 'import_exit=%s\nsource_capture_exit=%s\nsource_check_exit=%s\ncompiled_check_exit=%s\noverride_check_exit=%s\n' \
+            "$import_status" "$source_capture_status" "$source_status" "$compiled_status" "$override_status" > "$evidence/import-exits.txt"
+          cat "$evidence/import-exits.txt" "$evidence/import-source-check.log" "$evidence/import-compiled-check.log"
+          if test "$import_status" -ne 0; then exit "$import_status"; fi
+          if test "$source_capture_status" -ne 0 || test "$source_status" -ne 0 || test "$compiled_status" -ne 0 || test "$override_status" -ne 0; then exit 1; fi
+
+      # Exactly one game invocation. A semantic capture cannot override its
+      # actual nonzero exit or native error/leak verdict.
+      - name: Observe the original rendered straight route once
+        id: native
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/terrain-rendered-motion"
+          test ! -e override.cfg
+          bash "$evidence/capture-source-manifest.sh" > "$evidence/sources-before-native.sha256"
+          cmp "$evidence/sources-before.sha256" "$evidence/sources-before-native.sha256"
+          sha256sum --check --quiet "$evidence/compiled.sha256"
+          set +e
+          xvfb-run -a -e "$evidence/xvfb.log" \
+            dotnet tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll terrain-rendered-motion \
+            2>&1 | tee "$evidence/runner.log"
+          native_pipeline_status=("${PIPESTATUS[@]}")
+          bash "$evidence/capture-source-manifest.sh" > "$evidence/sources-after-native.sha256"
+          source_capture_status=$?
+          cmp "$evidence/sources-before-native.sha256" "$evidence/sources-after-native.sha256" > "$evidence/native-source-check.log" 2>&1
+          source_status=$?
+          sha256sum --check "$evidence/compiled.sha256" > "$evidence/native-compiled-check.log" 2>&1
+          compiled_status=$?
+          set -e
+          printf 'strict_launcher_exit=%s\ntee_exit=%s\nsource_capture_exit=%s\nsource_check_exit=%s\ncompiled_check_exit=%s\n' \
+            "${native_pipeline_status[0]}" "${native_pipeline_status[1]}" "$source_capture_status" "$source_status" "$compiled_status" > "$evidence/launcher-exits.txt"
+          cat "$evidence/launcher-exits.txt" "$evidence/native-source-check.log" "$evidence/native-compiled-check.log"
+          if test "${native_pipeline_status[0]}" -ne 0; then exit "${native_pipeline_status[0]}"; fi
+          if test "${native_pipeline_status[1]}" -ne 0 || test "$source_capture_status" -ne 0 || test "$source_status" -ne 0 || test "$compiled_status" -ne 0; then exit 1; fi
+
+      - name: Relay bounded observer events and diagnostic context without native execution
+        if: always()
+        run: |
+          python3 - "$RUNNER_TEMP/terrain-rendered-motion" <<'PY'
+          import hashlib,json,pathlib,re,sys
+          evidence=pathlib.Path(sys.argv[1]); evidence.mkdir(parents=True,exist_ok=True)
+          roots=sorted(pathlib.Path(".godot/csharp_checks").glob("*/01_terrain-rendered-motion.out.log"))
+          receipt={"scope":"Read-only console relay; original native exits, guards and files remain authoritative.","matches":len(roots),"members":[],"issues":[]}
+          events=[]; full_limit=16*1024*1024; console_limit=2*1024*1024
+          def read(path):
+              if not path.is_file():
+                  receipt["issues"].append({"path":str(path),"reason":"missing"}); return None
+              size=path.stat().st_size
+              if size>full_limit:
+                  receipt["issues"].append({"path":str(path),"reason":"read bound","bytes":size}); return None
+              data=path.read_bytes()
+              receipt["members"].append({"path":str(path),"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest()})
+              return data
+          if len(roots)==1:
+              stdout=roots[0]; prefix=str(stdout)[:-len(".out.log")]
+              data=read(stdout)
+              if data is not None:
+                  selected=[line for line in data.decode("utf-8").splitlines() if line.startswith(("RENDERED_MOTION_START ","RENDERED_MOTION_SNAPSHOT ","RENDERED_MOTION_FINAL ","RENDERED_MOTION_DIAGNOSTIC_"))]
+                  receipt["observer_lines"]=len(selected)
+                  if len(selected)>24: receipt["issues"].append({"reason":"more than24observer lines; fullstdout preserved"})
+                  for line in selected[:24]:
+                      if len(line.encode())>66560:
+                          receipt["issues"].append({"reason":"observer line exceeded66560bytes; fullstdout preserved"})
+                      else: events.append(line)
+              for ending in (".err.log",".engine.log"):
+                  path=pathlib.Path(prefix+ending); data=read(path)
+                  if data is None: continue
+                  text=data.decode("utf-8")
+                  if ending==".err.log" and len(data)<=131072:
+                      events.append("RENDERED_MOTION_STDERR_COMPLETE "+json.dumps({"path":str(path),"text":text}))
+                  else:
+                      lines=text.splitlines(); selected=set()
+                      pattern=re.compile(r"ERROR\s*:|FATAL\s*:|Unhandled exception|Disposable not registered|leak|still in use|Segmentation fault|Handle is not initialized",re.I)
+                      hits=[i for i,line in enumerate(lines) if pattern.search(line)]
+                      for i in hits[:8]: selected.update(range(max(0,i-20),min(len(lines),i+41)))
+                      context=[{"line":i+1,"text":lines[i]} for i in sorted(selected)]
+                      event="RENDERED_MOTION_NATIVE_CONTEXT "+json.dumps({"path":str(path),"matching_lines":len(hits),"context_matches_retained":min(8,len(hits)),"context":context})
+                      if len(event.encode())<=262144: events.append(event)
+                      else: receipt["issues"].append({"path":str(path),"reason":"context exceeds256KiB; completefile preserved"})
+              for ending in (".guard.json",".semantic.json"):
+                  path=pathlib.Path(prefix+ending); data=read(path)
+                  if data is None: continue
+                  record=json.loads(data)
+                  if ending==".semantic.json":
+                      m=record.get("measurements",{})
+                      selected={k:m.get(k) for k in ("final_live_sample_captured","report_written_before_teardown","final_full_progress_unavailable_reason","last_scene_sample","final_fixture_counters","callbacks","retained_callbacks","full_progress_snapshot_count","snapshot_interval_skips","snapshot_budget_skips","observer_total_ms","observer_snapshot_ms","errors")}
+                      event={"path":str(path),"passed":record.get("passed"),"mode":record.get("mode"),"assembly_sha256":record.get("assembly_sha256"),"selected_measurements":selected,"full_semantic_preserved":True}
+                  else: event={"path":str(path),"record":record}
+                  events.append("RENDERED_MOTION_SELECTED_RECEIPT "+json.dumps(event))
+              runner=read(stdout.parent/"receipt.json")
+              if runner is not None:
+                  events.append("RENDERED_MOTION_STRICT_RECEIPT "+runner.decode("utf-8"))
+          elif len(roots)!=1: receipt["issues"].append({"reason":"unique native stdout unavailable; no clean result inferred"})
+          total=sum(len(e.encode())+1 for e in events)
+          receipt["selected_console_bytes"]=total; receipt["console_limit"]=console_limit
+          if total<=console_limit:
+              for event in events: print(event)
+          else:
+              receipt["issues"].append({"reason":"complete selected relay exceeds2MiB; no partial success inferred"})
+              receipt["event_byte_counts"]=[{"kind":e.split(" ",1)[0],"bytes":len(e.encode())} for e in events]
+          (evidence/"console-relay-events.json").write_text(json.dumps(events,indent=2))
+          (evidence/"console-relay-receipt.json").write_text(json.dumps(receipt,indent=2))
+          print("RENDERED_MOTION_RELAY "+json.dumps(receipt))
+          PY
+
+      - name: Record final guards and restore the original build configuration
+        if: always() && steps.checkout.outcome == 'success'
+        run: |
+          set -uo pipefail
+          evidence="$RUNNER_TEMP/terrain-rendered-motion"
+          mkdir -p "$evidence"
+          status=0
+          if test -f "$evidence/setup-inputs.sha256"; then
+            sha256sum --check "$evidence/setup-inputs.sha256" > "$evidence/setup-after-check.log" 2>&1 || status=1
+          fi
+          if test -f "$evidence/sources-before.sha256"; then
+            bash "$evidence/capture-source-manifest.sh" > "$evidence/sources-final-before-nuget-restore.sha256" || status=1
+            cmp "$evidence/sources-before.sha256" "$evidence/sources-final-before-nuget-restore.sha256" > "$evidence/final-source-check.log" 2>&1 || status=1
+          fi
+          if test -f "$evidence/compiled.sha256"; then
+            sha256sum --check "$evidence/compiled.sha256" > "$evidence/final-compiled-check.log" 2>&1 || status=1
+          fi
+          if test -f "$evidence/NuGet.original.config"; then
+            cp -p "$evidence/NuGet.original.config" NuGet.Config || status=1
+            cmp "$evidence/NuGet.original.config" NuGet.Config || status=1
+            sha256sum NuGet.Config > "$evidence/NuGet.restored.sha256"
+          fi
+          git status --porcelain > "$evidence/final-git-status.txt"
+          printf 'final_guards_and_restoration_exit=%s\n' "$status" > "$evidence/final-check-exit.txt"
+          cat "$evidence/final-check-exit.txt"
+          exit "$status"
+
+      - name: Preserve complete native evidence even when the diagnostic fails
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: terrain-rendered-motion-${{ github.run_id }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/terrain-rendered-motion/
+            .godot/csharp_checks/**/*.json
+            .godot/csharp_checks/**/*.log
+            data/csharp_check_terrain-rendered-motion_latest.json
+            data/csharp_runner_latest.json

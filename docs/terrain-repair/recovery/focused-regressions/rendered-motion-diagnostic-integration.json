@@ -1,0 +1,248 @@
+{
+  "schema": "predator-isle.rendered-motion-diagnostic-proposal.v1",
+  "status": "Source-reviewed diagnostic checkpoint; compilation and the single hosted rendered invocation are pending at commit creation.",
+  "repository": "Hi62384/predator-isle",
+  "source_base": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+  "design_blob": "3b0bc433b6841b5dbab0907691ed35606b70fef8",
+  "files": [
+    {
+      "path": "tools/csharp/TerrainRenderedMotionObserver.cs",
+      "sha": "db05abc79b505642c4063877be002ed95ec13eba",
+      "chars": 30664
+    },
+    {
+      "path": "tools/csharp/terrain_rendered_motion_diagnostic.tscn",
+      "sha": "21c07d812dd6785ee7959051f09a7823ec12d216",
+      "chars": 368
+    },
+    {
+      "path": "tools/csharp-runner/Program.cs",
+      "sha": "d714a2b044bd2873704e0ac6f3ee1f3b211a5a4b",
+      "chars": 26767
+    },
+    {
+      "path": ".github/workflows/terrain-rendered-motion-diagnostics.yml",
+      "sha": "2584f23238c9f1d3f3f692abc62a3c8f97792126",
+      "chars": 20715
+    }
+  ],
+  "readback": [
+    {
+      "path": "tools/csharp/TerrainRenderedMotionObserver.cs",
+      "sha": "db05abc79b505642c4063877be002ed95ec13eba",
+      "status": "fulfilled",
+      "exact": true
+    },
+    {
+      "path": "tools/csharp/terrain_rendered_motion_diagnostic.tscn",
+      "sha": "21c07d812dd6785ee7959051f09a7823ec12d216",
+      "status": "fulfilled",
+      "exact": true
+    },
+    {
+      "path": "tools/csharp-runner/Program.cs",
+      "sha": "d714a2b044bd2873704e0ac6f3ee1f3b211a5a4b",
+      "status": "fulfilled",
+      "exact": true
+    }
+  ],
+  "original_fixture": {
+    "path": "tools/csharp/TerrainFlightCheck.cs",
+    "unchanged_current_blob": "a9a50a092ee1ddb05b48ba54951d9361825a676c",
+    "original_checkpoint13_blob": "39e97beabad05c1596cd2c68640d13b3e991390c",
+    "original_scene_path": "tools/csharp/terrain_flight_check.tscn",
+    "unchanged_scene_blob": "abd9c9bd7d12eef792972f9273843dd9dec3a421",
+    "exact_source_comparison": "Removing only the existing four-line optional Settlement child hook from the33575 fixture exactly reproduces thed615 fixture. This proposal changes neither file. The new scene has no Settlement child, so that existing optional branch remains inactive.",
+    "unchanged_behavior": [
+      "Original straight route and duration",
+      "Original warm/coverage setup and timeout",
+      "Existing frame-pacing-fixture outer_rings=3 setting",
+      "All original final assertions and native exit selection",
+      "No new TerrainFlightObserver acceptance participant or physical coverage rays"
+    ]
+  },
+  "runner": {
+    "path": "tools/csharp-runner/Program.cs",
+    "base_blob": "e8bde014a65e7eacbabc7061419012973e1776e9",
+    "proposal_blob": "d714a2b044bd2873704e0ac6f3ee1f3b211a5a4b",
+    "exact_edit_count": 2,
+    "reverse_edits_match_base": true,
+    "changes": [
+      "Add the single terrain-rendered-motion scene mode with Rendered=true, CapFrames=false, Deadline=300.",
+      "Select640x360 only for that mode; every prior resolution branch remains unchanged."
+    ],
+    "mode": "terrain-rendered-motion",
+    "report": "terrain-rendered-motion",
+    "scene": "res://tools/csharp/terrain_rendered_motion_diagnostic.tscn",
+    "user_arguments": [
+      "frame-pacing",
+      "frame-pacing-fixture",
+      "warm",
+      "audit-ground"
+    ],
+    "selected_engine_arguments": [
+      "--audio-driver",
+      "Dummy",
+      "--windowed",
+      "--resolution",
+      "640x360",
+      "--rendering-method",
+      "gl_compatibility",
+      "--rendering-driver",
+      "opengl3"
+    ],
+    "forbidden_extra_arguments": [
+      "--max-fps",
+      "long-flight",
+      "turn",
+      "settle",
+      "terrain-thread-cpu",
+      "trace"
+    ],
+    "environment": {
+      "PREDATOR_ISLE_TEST_RENDER_METHOD": "gl_compatibility",
+      "LIBGL_ALWAYS_SOFTWARE": "1",
+      "LP_NUM_THREADS": "2"
+    },
+    "process_bounds": "Keep the existing strict runner's300s per-mode watchdog and default2GiB sampled private-memory bound, joined process/pipes, fresh semantic, exact before/after inputs and native log/leak validation. No native nonzero or warning-only leak exemption is added."
+  },
+  "workflow_requirements": [
+    "Create the dedicated diagnostic commit as a direct child ofd222ebe6b6aa3db531c5f249e13c26a6a14044e6, with only the three reviewed code/scene blobs, this workflow, and this integration note.",
+    "Do not inherit the later deba shape-ownership runtime delta; the workflow rejects any production-path modification and any unlisted changed path.",
+    "Run the single strict terrain-rendered-motion mode using the four original arguments,640x360 software Compatibility/Xvfb, noFPS cap, and the unchanged300s/2GiB bounds.",
+    "Keep all original runtime, fixture, route, quality, publication and coverage conditions unchanged; diagnostic capture completeness cannot override native nonzero.",
+    "Preserve complete receipts, stdout/stderr/engine logs, semantic, source/compiled/input guards and raw PE/PDB unconditionally. No retries, native cleanup changes or hardware-FPS/performance verdict.",
+    "Root alone owns publication and execution; all proposed source remains uncompiled/unexecuted until the hosted run supplies evidence."
+  ],
+  "observer_contract": {
+    "per_callback": "Cached reflection reads of original fixture fields and existing scalar counters only; no per-frame full ring/progress inventory, no new coverage probe.",
+    "frame_ring_capacity": 512,
+    "full_progress_snapshots_max": 12,
+    "minimum_snapshot_start_spacing_usec": 500000,
+    "reserve_final_slot": true,
+    "startup_snapshots_max": 2,
+    "retained_rows_per_work_publication_job_array_max": 24,
+    "native_to_value_conversion": {
+      "value_budget_per_selected_structure": 512,
+      "maximum_depth": 5,
+      "dictionary_fields_max": 32,
+      "array_items_max": 24,
+      "string_characters_max": 512,
+      "omissions_explicit": true
+    },
+    "raw_snapshot_console_utf8_limit": 65536,
+    "raw_console_overflow": "Emit count/hash and explicit report-only details marker. The value-only full snapshot remains in the semantic file.",
+    "detailed_selection": "Camera plus nine logical-ground sample owners, the camera160/800m neighborhood, requested and committed owner masks, active same-key node identity, source progress wait/state, relevant dependency groups and priority rows. Target keys precede dependent rows; omitted rows remain counted.",
+    "lifetime": "Every private Variant and converted Array/Dictionary view used by this observer is individually scoped. Only CLR primitives, strings, arrays, record structs and dictionaries are retained. No Resource/node/Variant/native container enters the snapshots.",
+    "progress_getter_scope": "Bounded calls use the existing diagnostic getters, which may materialize derived priority/dependency caches and allocate transient views. The observer never submits a request, advances a worker or changes scheduling budgets; snapshot overhead is recorded and can perturb cadence.",
+    "timing": "Successive late callback starts use Time.GetTicksUsec separately from the supplied potentially clamped _Process delta. Existing viewport CPU/GPU measurements and terrain streaming serial/time are recorded with their distinct scopes.",
+    "final_capture": "The late-priority callback observes the original fixture's processing flag becomingfalse and captures live state after the original final gates. The last scalar callback carries its precise observed clock/scene times. Original flight/stopped fields are retained without fabricating an unobserved exact Quit timestamp.",
+    "final_snapshot_limit": "If final full progress would violate500ms spacing or capacity, retain the live scalar sample and record an explicit unavailable-final-progress reason. No extra queue scan bypasses the bounds.",
+    "fallback": "_ExitTree never queries terrain/camera/viewport/progress or fixture counters; it can only serialize previously stored values. A bypassed final callback is explicitly incomplete.",
+    "report_path": "data/csharp_check_terrain-rendered-motion_latest.json",
+    "original_result_recomputed": false,
+    "native_exit_in_semantic": null,
+    "strict_outer_native_exit_authoritative": true
+  },
+  "primary_source_lifecycle": {
+    "godot_commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+    "scene_tree_blob": "78e2181da18e6792ba51b318365fd4ee5f08a27d",
+    "node_blob": "7218287e239b1fd05321d69edfd2fef641f1d593",
+    "quit_url": "https://github.com/godotengine/godot/blob/14d19694e0c88a3f9e82d899a0400f27a24c176e/scene/main/scene_tree.cpp#L875-L880",
+    "process_group_url": "https://github.com/godotengine/godot/blob/14d19694e0c88a3f9e82d899a0400f27a24c176e/scene/main/scene_tree.cpp#L1151-L1207",
+    "exit_tree_url": "https://github.com/godotengine/godot/blob/14d19694e0c88a3f9e82d899a0400f27a24c176e/scene/main/node.cpp#L404-L425",
+    "finding": "Quit sets the exit code and quit flag. The current process-group snapshot continues without testing that flag. Tree exit recursively visits children before the node callback/signal; the dynamically added saved world exits before this observer, which is why fresh terrain queries are forbidden in the observer's ExitTree."
+  },
+  "source_review": {
+    "independent_reviewer": "terrain_scheduler",
+    "reviewed_blobs": [
+      "db05abc79b505642c4063877be002ed95ec13eba",
+      "21c07d812dd6785ee7959051f09a7823ec12d216",
+      "d714a2b044bd2873704e0ac6f3ee1f3b211a5a4b",
+      "2584f23238c9f1d3f3f692abc62a3c8f97792126"
+    ],
+    "result": "No concrete compile/API, lifecycle, native-view ownership or acceptance-replacement blocker found in source review.",
+    "limits": [
+      "No compilation or engine execution of this observer/workflow yet.",
+      "Hosted validation must confirm actual late-callback final capture and strict native outcome.",
+      "Snapshots identify observed owners/dependencies; they do not by themselves prove why the previous run produced no new tiles.",
+      "Native134/139 failures remain unresolved and are not repaired by this diagnostic."
+    ],
+    "workflow_result": "terrain_scheduler independently read workflow2584f232 completely: no concrete process/hash/selection blocker. Exact parent/allowlist, native pipeline after-guards/PIPESTATUS and bounded read-only relay preserve original native acceptance. No execution.",
+    "root_review": "Observer, scene, strict-runner reversibility and full workflow reviewed. Existing runtime/fixture/assertions and actual native acceptance remain unchanged."
+  },
+  "trigger_evidence": {
+    "original_checkpoint": "d615d285a0663b809749a3ace75b12b2b16d8f99",
+    "raw_log_blob": "7e6aad3e04d3721ee6d946426641d6b3ba2f9e9f",
+    "lines": "3957-4036",
+    "actual_exit": 1,
+    "failed_original_requirement": "movingRings.Count >0 in the non-walk frame-pacing branch",
+    "moving_callbacks": 14,
+    "near_callbacks": 3,
+    "new_middle_tiles": [
+      0,
+      0
+    ],
+    "logical_ground_samples": 126,
+    "logical_ground_holes": 0,
+    "caveat": "Fine-covered cell count3 is not only3 visited cells. No physical-ray observer was present in the direct original scene."
+  },
+  "activation_status": "Published by the parent on dev/terrain-rendered-motion-diagnostics as a direct child of d222. No execution result is claimed at commit creation.",
+  "source_base_tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
+  "reviewed_binding_source": "33575cb08ac25862c5650b5b3b27de8549f883d8",
+  "runtime_boundary": {
+    "parent_must_equal": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+    "production_reference": "d615d285a0663b809749a3ace75b12b2b16d8f99",
+    "policy": "Activate as a new direct child ofd222, whose production source is the unchanged checkpoint13 runtime. Do not base this diagnosis on the later deba shape-ownership candidate.",
+    "workflow_guards": "Single-parent identity, exact original fixture/scene/base runner and overlay blob identities, exact import-helper identity, changed-path allowlist, and no production/config/scene/shader/project changes.",
+    "excluded_later_shape_changes": [
+      "scripts/csharp/terrain/ChunkTerrainUploads.cs",
+      "scripts/csharp/terrain/TerrainCollision.cs",
+      "scripts/csharp/terrain/TerrainGpuGrids.cs",
+      "scripts/csharp/caves/CaveSurfaceTransaction.cs"
+    ],
+    "intentional_compiled_change": "The new observer changes the game PE/MVID. The production runtime source stays byte-identical to the parent; raw game/runner PE/PDB and source manifests are preserved."
+  },
+  "workflow": {
+    "path": ".github/workflows/terrain-rendered-motion-diagnostics.yml",
+    "blob": "2584f23238c9f1d3f3f692abc62a3c8f97792126",
+    "branch": "dev/terrain-rendered-motion-diagnostics",
+    "trigger": "push only on the named branch and five listed diagnostic paths; no workflow_dispatch, pull_request trigger or ordinary workflow change",
+    "action_pins": {
+      "checkout": "11d5960a326750d5838078e36cf38b85af677262",
+      "setup_dotnet": "67a3573c9a986a3f9c594539f4ab511d57bb3ce9",
+      "upload_artifact": "ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    "sdk": "8.0.428",
+    "runner": "ubuntu-24.04",
+    "job_timeout_minutes": 25,
+    "native_step_timeout_minutes": 7,
+    "strict_native_deadline_seconds": 300,
+    "strict_sampled_private_mib": 2048,
+    "game_invocations": 1,
+    "automatic_native_retries": 0,
+    "separate_preparation": "One reviewed headless editor import, plus existing native-guard pure controls; no other gameplay modes.",
+    "godot": {
+      "release": "4.6.1-stable",
+      "release_id": 286976051,
+      "asset_id": 356904972,
+      "zip": "Godot_v4.6.1-stable_mono_linux_x86_64.zip",
+      "zip_bytes": 100871225,
+      "zip_sha256": "3708d74f19a66b7139f6ba0055ccab0bbc2ed771c3752426fe59046c1b086a17",
+      "executable_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+      "primary_digest_source": "https://api.github.com/repos/godotengine/godot-builds/releases/tags/4.6.1-stable",
+      "policy": "Verify ZIP bytes/digest before unzip and executable digest before any engine use."
+    },
+    "build_configuration": "Reuse the focused control's temporary portable NuGet.Config. Preserve original/actual bytes, guard actual source/config during build/import/run, then restore original bytes in an always step. No new runtime project-setting override.",
+    "import_helper": {
+      "path": ".github/scripts/import-godot.sh",
+      "blob": "85d6a1d119ecb731fd7fe10ce4d11b08759e0ac9",
+      "scope": "Unchanged reviewed authoring-import-only Blender exclusion and exact project.godot restoration/error policy."
+    },
+    "identities": "Record current commit/tree/direct parent and overlay blobs; source manifests before/after build/import/native; raw PE/PDB and compiled hashes; exact strict per-native before/after input maps and guard verdict. Optional runtimeconfig copies are explicitly present/missing, not inferred.",
+    "console_relay": "Read-only Python relay with at most24observer lines, each at most66560UTF8bytes; complete stderr up to128KiB; otherwise at most8error-context windows (20preceding/40following lines), bounded256KiB each file. Aggregate2MiB console cap, with explicit issues/byte counts and full selected events/native files preserved. No acceptance reclassification.",
+    "failure_policy": "No continue-on-error. Preserve actual Xvfb/strict-launcher and tee exit statuses, source/compiled after-check statuses, and strict native receipt. A failed native result remains failed even when capture JSON is complete. Always upload complete selected evidence.",
+    "artifact": "terrain-rendered-motion-${github.run_id}; complete .godot/csharp_checks JSON/logs, new semantic, preparation/import/relay/guard records and raw game/runner PE/PDB.",
+    "limits": "Installed SDK/runtime information and copied declared runtimeconfig files do not establish the exact CoreCLR loaded into Godot or effective GC settings."
+  }
+}
