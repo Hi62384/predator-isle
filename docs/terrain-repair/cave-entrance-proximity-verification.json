@@ -1,0 +1,503 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-12-01T10:11:53.302847+00:00",
+  "status": "All three targeted proximity modes passed. Build29 overall batch failed later in an independent live-procedural-cave process; that batch is not represented as clean.",
+  "scope": "Scratch-only durable evidence assembled from already completed root-owned runs. No additional build, engine launch, profiling, repository edit or threshold change was performed.",
+  "method": "Exact current-thread managed allocation counters after16 warmup calls to both implementations,256 calls per scenario, no forced collection. No timing or speedup inference is made.",
+  "builds": [
+    {
+      "build": 28,
+      "stage": "original key-array/LINQ baseline",
+      "assembly_sha256": "c9a50e403f33d5f496612e817e1c6d92c9898ab1f5a625a24989b6f7654c1236",
+      "semantic_utc": "2026-12-01T09:31:41.3251087Z",
+      "semantic_checks": 8748,
+      "mode": "cave-entrance-proximity",
+      "per_mode_passed": true,
+      "target_exit_code": 0,
+      "semantic_fresh_within_owned_process": true,
+      "report_assembly_matches_runner": true,
+      "engine_error_lines": [],
+      "environment_messages": [],
+      "memory_limit_mib": 2048,
+      "deadline_seconds": 360,
+      "source_manifest_entries": 676,
+      "canonical_source_manifest_sha256": "73eb2d5436c90b202192e28f3d56ea2519659d4e7c793915da9db9d078463979",
+      "full_source_manifest_location": "source_sha256 member of semantic artifact",
+      "batch_scope": {
+        "overall_passed": true,
+        "runner_exit_code": 0,
+        "failed_other_modes": []
+      },
+      "control_counts": {
+        "oracle_comparisons": 6768,
+        "live_mutation_cases": 12,
+        "saved_map_comparisons": 1890
+      },
+      "control_flags": {
+        "same_mouth_different_column_overlap": true,
+        "mask_values_ignored": true,
+        "canonical_map_and_mask_bytes_unchanged": true
+      },
+      "strict_original_baseline_comparison": null,
+      "allocations": [
+        {
+          "name": "no-published-cut",
+          "iterations": 256,
+          "mouths": 16,
+          "published_columns": 0,
+          "matches": 0,
+          "input_sha256": "5DEDD73B24BBD646AC617516706D22EA7B23B217E845E7BB5FC89EA18DFE80CF",
+          "production_allocated_bytes": 3887104,
+          "oracle_allocated_bytes": 3887104
+        },
+        {
+          "name": "no-overlap",
+          "iterations": 256,
+          "mouths": 16,
+          "published_columns": 64,
+          "matches": 0,
+          "input_sha256": "66FC9D0DB40C982038AB6D61236365C4FE84611E464ED314CB644A20E1C2AB2B",
+          "production_allocated_bytes": 3887104,
+          "oracle_allocated_bytes": 3887104
+        },
+        {
+          "name": "published-outside-distance",
+          "iterations": 256,
+          "mouths": 16,
+          "published_columns": 64,
+          "matches": 0,
+          "input_sha256": "2225CF91EE421C91222CB0BBEBD390C85C9EF3D166D1ABF66CA6A8E72C033210",
+          "production_allocated_bytes": 4608000,
+          "oracle_allocated_bytes": 4608000
+        },
+        {
+          "name": "published-near-last-mouth",
+          "iterations": 256,
+          "mouths": 16,
+          "published_columns": 64,
+          "matches": 256,
+          "input_sha256": "97CD1C4C57F657643E615D6D88CB521DA16396B6AC3C69F87437EF35210D8D30",
+          "production_allocated_bytes": 4608000,
+          "oracle_allocated_bytes": 4608000
+        }
+      ],
+      "artifacts": [
+        {
+          "path": "verification/build28/entrance-baseline/01_cave-entrance-proximity.semantic.json",
+          "bytes": 84644,
+          "sha256": "8a4a7fc195d036018874027602f681b94a5597c542afce9bd7213405b9abd094"
+        },
+        {
+          "path": "verification/build28/entrance-baseline/receipt.json",
+          "bytes": 2071,
+          "sha256": "cc127a1b075f255c74b8745b44c4f3d9bec4d08a12062a9e8643d41f3282694c"
+        },
+        {
+          "path": "verification/build28/entrance-baseline/01_cave-entrance-proximity.engine.log",
+          "bytes": 122,
+          "sha256": "9fcc662d267c07f572c6c1ce6cd8b8e0172db72fd8527b50dd2c2554d1e443fa"
+        },
+        {
+          "path": "verification/build28/entrance-baseline/01_cave-entrance-proximity.err.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "verification/build28/entrance-baseline/runner.log",
+          "bytes": 106,
+          "sha256": "eea0bcbdda8b6a7af85605f8fc82f6bc6e573348f31b2151d79c6ad9c185211a"
+        }
+      ]
+    },
+    {
+      "build": 29,
+      "stage": "live cache-free traversal",
+      "assembly_sha256": "f710d8c5f27607e80cc20f1615716a4ab8ddf8f806106b9f389fc3c5852fe98d",
+      "semantic_utc": "2026-12-01T09:34:47.4374331Z",
+      "semantic_checks": 8783,
+      "mode": "cave-entrance-proximity",
+      "per_mode_passed": true,
+      "target_exit_code": 0,
+      "semantic_fresh_within_owned_process": true,
+      "report_assembly_matches_runner": true,
+      "engine_error_lines": [],
+      "environment_messages": [],
+      "memory_limit_mib": 2048,
+      "deadline_seconds": 360,
+      "source_manifest_entries": 676,
+      "canonical_source_manifest_sha256": "1104e9286d8ea0752008e90b8a6977f8214664acc167908d66945a02e7b83003",
+      "full_source_manifest_location": "source_sha256 member of semantic artifact",
+      "batch_scope": {
+        "overall_passed": false,
+        "runner_exit_code": 1,
+        "failed_other_modes": [
+          {
+            "mode": "live-procedural-cave",
+            "passed": false,
+            "exit_code": 139,
+            "failure": " Godot exit code 139."
+          }
+        ]
+      },
+      "control_counts": {
+        "oracle_comparisons": 6768,
+        "live_mutation_cases": 12,
+        "saved_map_comparisons": 1890
+      },
+      "control_flags": {
+        "same_mouth_different_column_overlap": true,
+        "mask_values_ignored": true,
+        "canonical_map_and_mask_bytes_unchanged": true
+      },
+      "strict_original_baseline_comparison": {
+        "all_targeted_allocation_totals_lower": true,
+        "baseline_assembly_sha256": "c9a50e403f33d5f496612e817e1c6d92c9898ab1f5a625a24989b6f7654c1236",
+        "baseline_receipt_sha256": "8A4A7FC195D036018874027602F681B94A5597C542AFCE9BD7213405B9ABD094",
+        "same_fixture_workloads_and_results": true
+      },
+      "allocations": [
+        {
+          "name": "no-published-cut",
+          "iterations": 256,
+          "mouths": 16,
+          "published_columns": 0,
+          "matches": 0,
+          "input_sha256": "5DEDD73B24BBD646AC617516706D22EA7B23B217E845E7BB5FC89EA18DFE80CF",
+          "production_allocated_bytes": 0,
+          "oracle_allocated_bytes": 3887104
+        },
+        {
+          "name": "no-overlap",
+          "iterations": 256,
+          "mouths": 16,
+          "published_columns": 64,
+          "matches": 0,
+          "input_sha256": "66FC9D0DB40C982038AB6D61236365C4FE84611E464ED314CB644A20E1C2AB2B",
+          "production_allocated_bytes": 3162112,
+          "oracle_allocated_bytes": 3887104
+        },
+        {
+          "name": "published-outside-distance",
+          "iterations": 256,
+          "mouths": 16,
+          "published_columns": 64,
+          "matches": 0,
+          "input_sha256": "2225CF91EE421C91222CB0BBEBD390C85C9EF3D166D1ABF66CA6A8E72C033210",
+          "production_allocated_bytes": 3620864,
+          "oracle_allocated_bytes": 4608000
+        },
+        {
+          "name": "published-near-last-mouth",
+          "iterations": 256,
+          "mouths": 16,
+          "published_columns": 64,
+          "matches": 256,
+          "input_sha256": "97CD1C4C57F657643E615D6D88CB521DA16396B6AC3C69F87437EF35210D8D30",
+          "production_allocated_bytes": 3620864,
+          "oracle_allocated_bytes": 4608000
+        }
+      ],
+      "artifacts": [
+        {
+          "path": "verification/build29/proximity/01_cave-entrance-proximity.semantic.json",
+          "bytes": 84968,
+          "sha256": "f0540d820c5b98aad95f8da46d428be2f47bb5390463f61441dd845278770f51"
+        },
+        {
+          "path": "verification/build29/proximity/receipt.json",
+          "bytes": 5116,
+          "sha256": "1f7c4c4f55f6f045d88fe1b59962d8cff732ba05c89e49a7d8618ebf1ed2a151"
+        },
+        {
+          "path": "verification/build29/proximity/01_cave-entrance-proximity.engine.log",
+          "bytes": 122,
+          "sha256": "7c290244b55c7d89fffac751412cb5b7d5ac0261c8dbac9a3ec6c7e7399c821a"
+        },
+        {
+          "path": "verification/build29/proximity/01_cave-entrance-proximity.err.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "verification/build29/proximity/runner.log",
+          "bytes": 550,
+          "sha256": "2c3b50923ee6f9a8740db408e29fd6841234ca9fa5749fd78d75f802e5117e7e"
+        }
+      ]
+    },
+    {
+      "build": 32,
+      "stage": "mouth-column overlap traversal",
+      "assembly_sha256": "b86592f3242c1b74f3f773abae086f81af4e968d1c7d4703c64c9f853f2bf264",
+      "semantic_utc": "2026-12-01T10:07:16.3947988Z",
+      "semantic_checks": 8783,
+      "mode": "cave-entrance-proximity",
+      "per_mode_passed": true,
+      "target_exit_code": 0,
+      "semantic_fresh_within_owned_process": true,
+      "report_assembly_matches_runner": true,
+      "engine_error_lines": [],
+      "environment_messages": [],
+      "memory_limit_mib": 2048,
+      "deadline_seconds": 360,
+      "source_manifest_entries": 677,
+      "canonical_source_manifest_sha256": "e1d58fdfa0a7bdf78561cc8bc928ea2f0f60015b03503fbb046022e729e1316e",
+      "full_source_manifest_location": "source_sha256 member of semantic artifact",
+      "batch_scope": {
+        "overall_passed": true,
+        "runner_exit_code": 0,
+        "failed_other_modes": []
+      },
+      "control_counts": {
+        "oracle_comparisons": 6768,
+        "live_mutation_cases": 12,
+        "saved_map_comparisons": 1890
+      },
+      "control_flags": {
+        "same_mouth_different_column_overlap": true,
+        "mask_values_ignored": true,
+        "canonical_map_and_mask_bytes_unchanged": true
+      },
+      "strict_original_baseline_comparison": {
+        "all_targeted_allocation_totals_lower": true,
+        "baseline_assembly_sha256": "c9a50e403f33d5f496612e817e1c6d92c9898ab1f5a625a24989b6f7654c1236",
+        "baseline_receipt_sha256": "8A4A7FC195D036018874027602F681B94A5597C542AFCE9BD7213405B9ABD094",
+        "same_fixture_workloads_and_results": true
+      },
+      "allocations": [
+        {
+          "name": "no-published-cut",
+          "iterations": 256,
+          "mouths": 16,
+          "published_columns": 0,
+          "matches": 0,
+          "input_sha256": "5DEDD73B24BBD646AC617516706D22EA7B23B217E845E7BB5FC89EA18DFE80CF",
+          "production_allocated_bytes": 0,
+          "oracle_allocated_bytes": 3887104
+        },
+        {
+          "name": "no-overlap",
+          "iterations": 256,
+          "mouths": 16,
+          "published_columns": 64,
+          "matches": 0,
+          "input_sha256": "66FC9D0DB40C982038AB6D61236365C4FE84611E464ED314CB644A20E1C2AB2B",
+          "production_allocated_bytes": 3162112,
+          "oracle_allocated_bytes": 3887104
+        },
+        {
+          "name": "published-outside-distance",
+          "iterations": 256,
+          "mouths": 16,
+          "published_columns": 64,
+          "matches": 0,
+          "input_sha256": "2225CF91EE421C91222CB0BBEBD390C85C9EF3D166D1ABF66CA6A8E72C033210",
+          "production_allocated_bytes": 3620864,
+          "oracle_allocated_bytes": 4608000
+        },
+        {
+          "name": "published-near-last-mouth",
+          "iterations": 256,
+          "mouths": 16,
+          "published_columns": 64,
+          "matches": 256,
+          "input_sha256": "97CD1C4C57F657643E615D6D88CB521DA16396B6AC3C69F87437EF35210D8D30",
+          "production_allocated_bytes": 3620864,
+          "oracle_allocated_bytes": 4608000
+        }
+      ],
+      "artifacts": [
+        {
+          "path": "verification/build32/focused/02_cave-entrance-proximity.semantic.json",
+          "bytes": 85083,
+          "sha256": "bf769ca273fcbef385342060900f1ad884bbefcfc9a824fc4cb47c0e67798106"
+        },
+        {
+          "path": "verification/build32/focused/receipt.json",
+          "bytes": 4571,
+          "sha256": "4c97d0d8219ff5c3fac7acf7da76f79a20a9b0dadead529f43ed4226c87ab802"
+        },
+        {
+          "path": "verification/build32/focused/02_cave-entrance-proximity.engine.log",
+          "bytes": 122,
+          "sha256": "7c290244b55c7d89fffac751412cb5b7d5ac0261c8dbac9a3ec6c7e7399c821a"
+        },
+        {
+          "path": "verification/build32/focused/02_cave-entrance-proximity.err.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "verification/build32/focused/runner.log",
+          "bytes": 701,
+          "sha256": "5aeed84fd0d0811f32db6cd3a6652a6a59bdcdb79e88da6db7009b9494ec2045"
+        }
+      ]
+    }
+  ],
+  "source_guards": {
+    "fixture_path": "res://tools/csharp/CaveEntranceProximityChecks.cs",
+    "unchanged_fixture_sha256": "1fea21a4471ae2d49a85f6ac895b8a73e2a7d28e9ca0ee1b734d80f720daf476",
+    "all_workload_hashes_and_match_counts_equal": true,
+    "all_frozen_oracle_allocation_rows_equal": true,
+    "canonical_source_manifest_hash_encoding": "UTF-8 json.dumps(source_sha256, sort_keys=True, separators=(comma,colon), ensure_ascii=False)",
+    "adjacent_source_changes": [
+      {
+        "before_build": 28,
+        "after_build": 29,
+        "changed_manifest_entries": [
+          {
+            "path": "res://scripts/csharp/caves/CaveStreamer.cs",
+            "before_sha256": "4c2b0c04680121c60d36acb85968dbf635ecb8cc1c86feeff5c034355a45c719",
+            "after_sha256": "b8127e2bb18652092b24680fbe2502675990110afa37efdb05c4a767d06d1d85"
+          }
+        ]
+      },
+      {
+        "before_build": 29,
+        "after_build": 32,
+        "changed_manifest_entries": [
+          {
+            "path": "res://scripts/csharp/caves/CaveStreamer.cs",
+            "before_sha256": "b8127e2bb18652092b24680fbe2502675990110afa37efdb05c4a767d06d1d85",
+            "after_sha256": "fb46ff0b14cf1624c39a56b5ff15cc2d44b40a152e4b52b427d050929e3a4e34"
+          },
+          {
+            "path": "res://scripts/csharp/terrain/ChunkTerrainPreviewDiagnostics.cs",
+            "before_sha256": "246518895972618cef5ac7854aa2e52f6f1819ca276ac3198b05285393f8995a",
+            "after_sha256": "47fc9dfdba038e3d184f5e2c89d35a0eb407d45677896d9e0d4e0fdc30df3fd9"
+          },
+          {
+            "path": "res://scripts/csharp/terrain/ChunkTerrainPreviewSeams.cs",
+            "before_sha256": "2e46b760e86269fbf121e5150e80c44fa7d26159e1881e0496a50876e4ccbd64",
+            "after_sha256": "026e8d88ab2eeb8843affe48b25f911670b94777865b82e7711aa24f93ecc2b9"
+          },
+          {
+            "path": "res://tools/csharp/CaveBorderFitChecks.cs",
+            "before_sha256": null,
+            "after_sha256": "c14ac3c698b8b4c71feb3520038fa328196f397f0d2f28248cdd2789a2272895"
+          },
+          {
+            "path": "res://tools/csharp/CollisionPreparationCheck.cs",
+            "before_sha256": "1a7a0010a1efe8d7f63c5a4c20d539f8475d25975da196fd8d13de03653831cb",
+            "after_sha256": "ed0bf4730dbe5848b57b20f76d3e4ec7f710f0d49ca223dda23fb115d17c6453"
+          }
+        ]
+      }
+    ],
+    "reviewed_patch_identity_matches_compiled_CaveStreamer": true,
+    "reviewed_sources": [
+      {
+        "path": "verification/proposed-cave-entrance-interest/runtime.patch",
+        "bytes": 2075,
+        "sha256": "97a66ab1a3b5f2a5e017f285d400d3be00ac10d448637c42a2332baa5246bdda"
+      },
+      {
+        "path": "verification/proposed-cave-entrance-interest/source-identity.json",
+        "bytes": 360,
+        "sha256": "a890942f4d9670fc50ddce04e433425f3a51addb134f0ba78ffb2880bf1140ed"
+      },
+      {
+        "path": "verification/proposed-cave-entrance-overlap/01-overlap-reversal.patch",
+        "bytes": 930,
+        "sha256": "c3457e5f106467bdf6af4e9905c2d6b800b2a5c93e9594d81b8a1c88a14b8654"
+      },
+      {
+        "path": "verification/proposed-cave-entrance-overlap/source-proof.json",
+        "bytes": 3501,
+        "sha256": "2135f481b0214277a31f205ee5e3e2855ea0dec4579e885ad6baeb1ee8517427"
+      }
+    ],
+    "broader_build_note": "Build28\u219229 changes only CaveStreamer in the recorded manifest. Build29\u219232 also includes the separate seam runtime/test delta, recorded explicitly above. Therefore no whole-process effect is attributed solely to overlap traversal."
+  },
+  "combined_control_scope": {
+    "oracle_comparisons": 6768,
+    "saved_map_comparisons": 1890,
+    "total_oracle_comparisons": 8658,
+    "live_mutation_cases_within_oracle_comparisons": 12,
+    "do_not_double_count_mutations": true,
+    "cases": [
+      "Radius96/128, positive and negative columns, exact and adjacent floating-point horizontal/vertical boundaries, nonfinite query coordinates.",
+      "Absent/empty/no-overlap/partial/full published masks; false values still mean key present.",
+      "A mouth may satisfy overlap through one column while the point lies near another column of the same mouth.",
+      "Same-record height changes, equal-count in-place published-mask and mouth-column mutation, entrance-array replacement, whole-bundle replacement and cleared cut.",
+      "Actual saved scope(0,0) map,21 mouths, empty/current-mouth/full-union cuts, both radii, three heights and five horizontal offsets.",
+      "Canonical serialized map bytes and mask bytes unchanged by every control."
+    ],
+    "allocation_scenarios": {
+      "count": 4,
+      "iterations_each": 256,
+      "synthetic_mouths": 16,
+      "columns_per_synthetic_mouth": 2,
+      "published_columns_by_scenario": [
+        0,
+        64,
+        64,
+        64
+      ],
+      "matching_calls_by_scenario": [
+        0,
+        0,
+        0,
+        256
+      ]
+    },
+    "strict_comparator_note": "Build29 and build32 both execute the unchanged comparator against the exact original build28 semantic artifact, checking fixture source hash, case counts, scenario names/hashes/results and strict allocation reduction versus original production and same-process frozen oracle."
+  },
+  "allocation_comparison": [
+    {
+      "name": "no-published-cut",
+      "build28_bytes": 3887104,
+      "build29_bytes": 0,
+      "build32_bytes": 0,
+      "reduction_from_build28_bytes": 3887104,
+      "reduction_from_build28_percent": 100.0,
+      "additional_measured_reduction_build29_to32_bytes": 0
+    },
+    {
+      "name": "no-overlap",
+      "build28_bytes": 3887104,
+      "build29_bytes": 3162112,
+      "build32_bytes": 3162112,
+      "reduction_from_build28_bytes": 724992,
+      "reduction_from_build28_percent": 18.651212,
+      "additional_measured_reduction_build29_to32_bytes": 0
+    },
+    {
+      "name": "published-outside-distance",
+      "build28_bytes": 4608000,
+      "build29_bytes": 3620864,
+      "build32_bytes": 3620864,
+      "reduction_from_build28_bytes": 987136,
+      "reduction_from_build28_percent": 21.422222,
+      "additional_measured_reduction_build29_to32_bytes": 0
+    },
+    {
+      "name": "published-near-last-mouth",
+      "build28_bytes": 4608000,
+      "build29_bytes": 3620864,
+      "build32_bytes": 3620864,
+      "reduction_from_build28_bytes": 987136,
+      "reduction_from_build28_percent": 21.422222,
+      "additional_measured_reduction_build29_to32_bytes": 0
+    }
+  ],
+  "overlap_traversal_scope": {
+    "measured_allocation_change_build29_to32": "None in these four rows; allocation savings are already established by the cache-free build29 change.",
+    "source_proven_work_change": "Absent overlap in the fixed16-mouth fixture scans32 mouth-column candidates per query instead of1024 published-mask entries, while using the same Variant key-presence relation. This count is derived from source and fixture cardinalities; it is not an instrumented native-call measurement.",
+    "limits": "A partially published mask can be smaller than a mouth, so the reversal is not universally fewer probes. No wall-time, speedup, tail-latency, residency or whole-game improvement claim is made.",
+    "mutation_contract": "Every call reads live dictionaries synchronously; no persistent readiness/membership cache, worker scheduling, ownership or admission policy changes."
+  },
+  "known_unresolved_scope": [
+    "The later build29 live-procedural-cave exit139 is preserved in its batch receipt and is outside this targeted proximity acceptance.",
+    "These controls do not independently establish a reduction in the build28 frame597 whole cave-tick20.390ms or the build31 frame66718.222ms slice.",
+    "The older named allocation capture is not reused as a post-change allocation estimate.",
+    "Timing values present in the original semantic artifacts are intentionally not summarized or used for acceptance here."
+  ],
+  "independent_source_review": {
+    "reviewer": "terrain_rendering agent",
+    "result": "No source blocker in the integrated overlap reversal.",
+    "scope": "Canonical Vector2I key dictionaries preserve existential overlap, ignored values, subsequent whole-mouth distance/vertical/order behavior and live equal-count mutations. No allocation or timing improvement is inferred from symmetry.",
+    "build_or_engine_run_by_reviewer": false
+  }
+}

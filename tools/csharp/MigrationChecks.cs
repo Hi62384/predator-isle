@@ -701,6 +701,12 @@ public partial class MigrationChecks : Node
                 MigrationEvidence.Write(_mode,_checks,true,evidence);
                 GD.Print($"Production cave collision latency checks passed: {_checks}");await Finish();return;
             }
+            if (System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "cave-entrance-proximity-only"))
+            {
+                _mode="cave-entrance-proximity";var evidence=CaveEntranceProximityChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Cave entrance proximity checks passed: {_checks}");await Finish();return;
+            }
             if (System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "terrain-saved-configuration-owner-only"))
             {
                 _mode="terrain-saved-configuration-owner";var evidence=TerrainSavedConfigurationOwnerChecks.Run(Require);

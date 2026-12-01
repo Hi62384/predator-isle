@@ -246,17 +246,27 @@ public partial class CaveStreamer : Node3D
         =>underground_interest(point)&&sampledGround-point.Y>48&&!ApproachingEntrance(point,128);
     private bool ApproachingEntrance(Vector3 point,double radius=96)
     {
-        foreach(var raw in Get(_bundle,"entrances",new A()).AsGodotArray())
+        // With no published cut no entrance can satisfy the existing overlap
+        // prerequisite. Read live dictionaries on every call: callers may
+        // replace or edit the current bundle/cut without changing its size.
+        if(_surface_columns.Count==0||!_bundle.TryGetValue("entrances",out var rawEntrances))return false;
+        var entrances=rawEntrances.AsGodotArray();
+        var horizontal=new Vector2(point.X,point.Z);
+        for(int i=0,count=entrances.Count;i<count;i++)
         {
-            var entrance=raw.AsGodotDictionary();
+            var entrance=entrances[i].AsGodotDictionary();
             var mouth=entrance["point"].AsVector3();
             if(Math.Abs(point.Y-mouth.Y)>radius)continue;
             var columns=entrance["columns"].AsGodotDictionary();
-            if(!_surface_columns.Keys.Any(key=>columns.ContainsKey(key)))continue;
-            foreach(var rawColumn in columns.Keys)
+            bool published=false;
+            // Overlap is symmetric. Probe the live published mask for each
+            // mouth column instead of scanning every retained published column.
+            foreach(var entry in columns)
+                if(_surface_columns.ContainsKey(entry.Key)){published=true;break;}
+            if(!published)continue;
+            foreach(var entry in columns)
             {
-                var first=(Vector2)rawColumn.AsVector2I()*64;
-                var horizontal=new Vector2(point.X,point.Z);
+                var first=(Vector2)entry.Key.AsVector2I()*64;
                 if(horizontal.DistanceSquaredTo(horizontal.Clamp(first,first+Vector2.One*64))<=radius*radius)return true;
             }
         }

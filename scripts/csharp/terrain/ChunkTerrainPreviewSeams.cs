@@ -35,7 +35,9 @@ public partial class ChunkTerrain
         }
         var ground=CommittedSurface(cell);
         if(ground is null)return null;
-        return new(ground,ground.Products?.Vertices??ground.Arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array(),false);
+        var vertices=ground.Products?.Vertices??ground.Arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        if(ringMeasureThreadCpu&&ground.Products is null)CapturePreviewFallbackDecode(ground,vertices.Length);
+        return new(ground,vertices,false);
     }
 
     private void UpdatePreviewSeams()
@@ -43,13 +45,16 @@ public partial class ChunkTerrain
         var cells=previewSeamCells;var sampled=previewSeamSamples;var vertices=previewSeamVertices;
         try
         {
+        if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} cellDiagnostic)cellDiagnostic.VisibleMiddleCount=VisibleMiddle.Count;
         cells.UnionWith(flightNodes.Keys);
         foreach(var key in VisibleMiddle)
         {
             int span=key.Z==1?5:25;
+            if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} expandedDiagnostic)expandedDiagnostic.ExpandedCellCandidates+=span*span;
             for(int z=0;z<span;z++)
             for(int x=0;x<span;x++)cells.Add(new(key.X*span+x,key.Y*span+z));
         }
+        if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} uniqueDiagnostic)uniqueDiagnostic.UniqueCells=cells.Count;
         DrawSurface? Read(Vector2I cell)
         {
             if(!sampled.TryGetValue(cell,out var value))sampled[cell]=value=SurfaceAt(cell);
@@ -75,11 +80,27 @@ public partial class ChunkTerrain
                 AddSeam(vertices,a,b,alongZ,line,start,start+size,previewSeamKnots);
             }
         }
+        if(ringMeasureThreadCpu)
+        {
+            if(previewDiagnosticFrame?.Seams is {} ordinaryDiagnostic)ordinaryDiagnostic.OrdinaryVertices=vertices.Count;
+            CapturePreviewSeamDiagnosticPhase("ordinary_geometry");
+        }
         AddCaveTerrainSeams(vertices);
-        if(vertices.Count==0){previewSeams?.Hide();return;}
+        if(ringMeasureThreadCpu)
+        {
+            if(previewDiagnosticFrame?.Seams is {} caveDiagnostic)
+            {caveDiagnostic.CaveVertices=vertices.Count-caveDiagnostic.OrdinaryVertices;caveDiagnostic.TotalVertices=vertices.Count;}
+            CapturePreviewSeamDiagnosticPhase("cave_completion");
+        }
+        if(vertices.Count==0)
+        {
+            if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} hiddenDiagnostic)hiddenDiagnostic.SeamHidden=true;
+            previewSeams?.Hide();return;
+        }
         if(previewSeams is not null &&
             System.Runtime.InteropServices.CollectionsMarshal.AsSpan(vertices).SequenceEqual(uploadedSeamVertices))
         {
+            if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} reuseDiagnostic)reuseDiagnostic.SeamMeshReused=true;
             previewSeams.Show();
             return;
         }
@@ -96,9 +117,11 @@ public partial class ChunkTerrain
         arrays[(int)Mesh.ArrayType.Normal]=normals;
         var mesh=new ArrayMesh();mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
         previewSeams.Mesh=mesh;uploadedSeamVertices=packedVertices;previewSeams.Show();
+        if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} uploadDiagnostic)uploadDiagnostic.SeamMeshUploaded=true;
         }
         finally
         {
+            if(ringMeasureThreadCpu)CapturePreviewSeamDiagnosticPhase("mesh_upload");
             // Release references even when a publication is rejected. Keep
             // only bounded backing storage and never retain an old surface.
             cells.Clear();sampled.Clear();vertices.Clear();previewSeamKnots.Clear();
@@ -187,6 +210,17 @@ public partial class ChunkTerrain
         private readonly record struct LocalBorder(int Side,Vector3 Start,Vector3 End);
         private readonly bool[] groundSurfaces;
         private LocalBorder[]? localBorders;
+        private int[]?[]? fittingVertices;
+        internal int[]? FittingVertices(int surface)=>fittingVertices?[surface];
+        internal long FittingIndexBytes
+        {
+            get
+            {
+                long bytes=0;if(fittingVertices is not null)foreach(var indices in fittingVertices)
+                    if(indices is not null)bytes+=(long)indices.Length*sizeof(int);
+                return bytes;
+            }
+        }
         public ArrayMesh Original { get; }
         public ArrayMesh Displayed { get; set; }
         public bool HasGround { get; }
@@ -212,6 +246,7 @@ public partial class ChunkTerrain
             if(localBorders is null)
             {
                 var edges=new List<LocalBorder>();
+                fittingVertices=new int[groundSurfaces.Length][];
                 for(int surface=0;surface<groundSurfaces.Length;surface++)
                 {
                     if(!groundSurfaces[surface])continue;
@@ -220,6 +255,27 @@ public partial class ChunkTerrain
                     var points=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
                     var indices=arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
                     var normals=arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
+                    // Every triangle edge asks the same four immutable vertex
+                    // membership questions. Classify once, retaining exact
+                    // tolerance/NaN comparison and side traversal semantics.
+                    var sides=new byte[points.Length];
+                    List<int>? fit=normals.Length>=points.Length?new():null;
+                    for(int index=0;index<points.Length;index++)
+                    {
+                        var point=points[index];
+                        for(int side=0;side<FlightSides.Length;side++)
+                        {
+                            bool alongZ=FlightSides[side].X!=0;
+                            float coordinate=FlightSides[side].X+FlightSides[side].Y>0?64:0;
+                            if(!(Math.Abs((alongZ?point.X:point.Z)-coordinate)>.002))sides[index]|=(byte)(1<<side);
+                        }
+                        // FitCaveVertex cannot change a vertex if all four
+                        // side distances exceed6m. Cache only integer indices;
+                        // native point/normal arrays remain per-read temporaries.
+                        if(fit is not null&&!(normals[index].Y<=.35f)&&
+                            !(point.X>6&&64-point.X>6&&point.Z>6&&64-point.Z>6))fit.Add(index);
+                    }
+                    if(fit is not null)fittingVertices[surface]=fit.ToArray();
                     int count=indices.Length==0?points.Length:indices.Length;
                     for(int i=0;i+2<count;i+=3)
                     for(int edge=0;edge<3;edge++)
@@ -227,14 +283,9 @@ public partial class ChunkTerrain
                         int a=indices.Length==0?i+edge:indices[i+edge];
                         int b=indices.Length==0?i+(edge+1)%3:indices[i+(edge+1)%3];
                         if(normals.Length>0&&normals[a].Y+normals[b].Y<.4f)continue;
+                        int shared=sides[a]&sides[b];
                         for(int side=0;side<FlightSides.Length;side++)
-                        {
-                            bool alongZ=FlightSides[side].X!=0;
-                            float coordinate=FlightSides[side].X+FlightSides[side].Y>0?64:0;
-                            if(Math.Abs((alongZ?points[a].X:points[a].Z)-coordinate)>.002 ||
-                                Math.Abs((alongZ?points[b].X:points[b].Z)-coordinate)>.002)continue;
-                            edges.Add(new(side,points[a],points[b]));
-                        }
+                            if((shared&(1<<side))!=0)edges.Add(new(side,points[a],points[b]));
                     }
                 }
                 localBorders=edges.ToArray();
@@ -309,7 +360,10 @@ public partial class ChunkTerrain
                 int exposed=0;
                 for(int side=0;side<FlightSides.Length;side++)
                     if(!cut.columns.ContainsKey(column+FlightSides[side]))exposed|=1<<side;
+                int beforeReadbacks=ringMeasureThreadCpu?borderMesh.SurfaceReadbacks:0;
                 borderMesh.AppendBorders(node,exposed,size,caveBorders);
+                if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} readbackDiagnostic)
+                    readbackDiagnostic.BorderReadbacks+=borderMesh.SurfaceReadbacks-beforeReadbacks;
             }
         }
     }
@@ -321,6 +375,12 @@ public partial class ChunkTerrain
         float size=(float)ringLayout!.BaseSize;
         if(size>64||64%size!=0)return;
         RefreshCaveBorders(cut,size);
+        if(ringMeasureThreadCpu)
+        {
+            if(previewDiagnosticFrame?.Seams is {} borderDiagnostic)
+            {borderDiagnostic.CaveNodes=caveBorderMeshes.Count;borderDiagnostic.CaveBorders=caveBorders.Count;}
+            CapturePreviewSeamDiagnosticPhase("cave_border_refresh");
+        }
         // Sample the actual displayed grid, including its temporary flight
         // edge morph. Reuse the fitted mesh until its border heights change.
         const int samples=CaveBorderSamples;
@@ -354,6 +414,11 @@ public partial class ChunkTerrain
                 profile[index+2]=1;
             }
         }
+        if(ringMeasureThreadCpu)
+        {
+            if(previewDiagnosticFrame?.Seams is {} profileDiagnostic)profileDiagnostic.Profiles=profiles.Count;
+            CapturePreviewSeamDiagnosticPhase("cave_profiles");
+        }
         foreach (var edge in caveBorders)
         {
             if (surfaces[edge.Neighbor] is not {} terrain || !profiles.TryGetValue(edge.Node, out var profile))
@@ -385,39 +450,94 @@ public partial class ChunkTerrain
                 previousGround=nextGround;
             }
         }
+        if(ringMeasureThreadCpu)CapturePreviewSeamDiagnosticPhase("cave_bridge_geometry");
         foreach(var (node,border) in caveBorderMeshes)
         {
             if(!profiles.TryGetValue(node,out var profile))
             {
                 if(border.Profile.Length==0)continue;
                 border.Profile=Array.Empty<float>();
+                if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} resetDiagnostic)resetDiagnostic.ProfileResets++;
                 node.Mesh=border.Displayed=border.Original;
                 continue;
             }
-            if(border.Profile.AsSpan().SequenceEqual(profile))continue;
+            if(border.Profile.AsSpan().SequenceEqual(profile))
+            {
+                if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} unchangedDiagnostic)unchangedDiagnostic.ProfileUnchanged++;
+                continue;
+            }
+            if(ringMeasureThreadCpu)
+            {
+                if(previewDiagnosticFrame?.Seams is {} updateDiagnostic){updateDiagnostic.ProfileUpdates++;updateDiagnostic.NativeFittedMeshes++;}
+                CapturePreviewSeamDiagnosticPhase("cave_profile_selection");
+            }
             border.Profile=profile;
+            int changedForNode=0;
             var fitted=new ArrayMesh();
             for(int surface=0;surface<border.Original.GetSurfaceCount();surface++)
             {
                 var material=border.Original.SurfaceGetMaterial(surface);
-                var arrays=border.Original.SurfaceGetArrays(surface);
+                using var arrays=border.Original.SurfaceGetArrays(surface);
+                if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} surfaceDiagnostic)surfaceDiagnostic.FitSurfaces++;
                 if(material is ShaderMaterial ground &&
                     ground.GetShaderParameter("cave_surface_payload").VariantType!=Variant.Type.Nil)
                 {
                     var points=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-                    var normals=arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
-                    for(int index=0;index<points.Length;index++)
-                    {
-                        if(normals[index].Y<=.35f)continue;
-                        FitCaveVertex(ref points[index],profile);
-                    }
+                    var candidates=border.FittingVertices(surface);
+                    // The cached indices already checked immutable native
+                    // normals. Missing/malformed source normals retain the
+                    // former full-scan path and its validation behavior.
+                    var normals=candidates is null?arrays[(int)Mesh.ArrayType.Normal].AsVector3Array():Array.Empty<Vector3>();
+                    if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} groundDiagnostic)
+                    {groundDiagnostic.FitGroundSurfaces++;groundDiagnostic.FitVerticesAvailable+=points.Length;groundDiagnostic.FitVertices+=candidates?.Length??points.Length;}
+                    changedForNode+=ApplyCaveVertexFit(points,normals,profile,candidates,ringMeasureThreadCpu);
                     arrays[(int)Mesh.ArrayType.Vertex]=points;
                 }
+                if(ringMeasureThreadCpu)CapturePreviewSeamDiagnosticPhase("cave_fit_readback_and_vertices");
                 fitted.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
                 fitted.SurfaceSetMaterial(surface,material);
+                if(ringMeasureThreadCpu)CapturePreviewSeamDiagnosticPhase("cave_fit_native_surface");
             }
             node.Mesh=border.Displayed=fitted;
+            if(ringMeasureThreadCpu)
+            {
+                if(previewDiagnosticFrame?.Seams is {} fitDiagnostic)
+                {fitDiagnostic.ChangedFitVertices+=changedForNode;if(changedForNode==0)fitDiagnostic.ZeroChangeFittedMeshes++;}
+                CapturePreviewSeamDiagnosticPhase("cave_fit_assignment");
+            }
         }
+        if(ringMeasureThreadCpu)CapturePreviewSeamDiagnosticPhase("cave_profile_selection");
+    }
+
+    internal static int ApplyCaveVertexFit(Vector3[] points,Vector3[] normals,float[] profile,int[]? candidates,bool countChanges=false)
+    {
+        int changed=0;
+        if(candidates is not null)
+        {
+            if(countChanges)foreach(int index in candidates)
+            {
+                int before=BitConverter.SingleToInt32Bits(points[index].Y);
+                FitCaveVertex(ref points[index],profile);
+                if(before!=BitConverter.SingleToInt32Bits(points[index].Y))changed++;
+            }
+            else foreach(int index in candidates)FitCaveVertex(ref points[index],profile);
+        }
+        else
+        {
+            if(countChanges)for(int index=0;index<points.Length;index++)
+            {
+                if(normals[index].Y<=.35f)continue;
+                int before=BitConverter.SingleToInt32Bits(points[index].Y);
+                FitCaveVertex(ref points[index],profile);
+                if(before!=BitConverter.SingleToInt32Bits(points[index].Y))changed++;
+            }
+            else for(int index=0;index<points.Length;index++)
+            {
+                if(normals[index].Y<=.35f)continue;
+                FitCaveVertex(ref points[index],profile);
+            }
+        }
+        return changed;
     }
 
     private static void FitCaveVertex(ref Vector3 point,float[] profile)

@@ -184,7 +184,7 @@ public partial class ChunkTerrain
             }
             tileStage=RecordRingTiming("preview_neighbor_search",tileStage);
             if(!rebuild)continue;
-            var arrays=data.Arrays.Duplicate();
+            using var arrays=data.Arrays.Duplicate();
             var fittedVertices=data.Products is {} products?(Vector3[])products.Vertices.Clone():arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             var fittedNormals=data.Products is {} normals?(Vector3[])normals.Normals.Clone():arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
             for(int side=0;side<4;side++)
@@ -210,8 +210,11 @@ public partial class ChunkTerrain
 
         }
         phaseStarted=RecordRingTiming("preview_fine_mesh_collision",phaseStarted);
+        if(ringMeasureThreadCpu)BeginPreviewSeamDiagnostic(phaseStarted,coverageChanged,changed,middleChanged,caveSeamChanged);
         if(coverageChanged)flightTexture!.Update(flightMask);
+        if(ringMeasureThreadCpu)CapturePreviewSeamDiagnosticPhase("coverage_texture");
         if(changed || middleChanged || caveSeamChanged){previewRebuilds++;UpdatePreviewSeams();}
+        if(ringMeasureThreadCpu)CapturePreviewSeamDiagnosticPhase("cleanup");
         RecordRingTiming("preview_seams",phaseStarted);
     }
     private Image? middleMask;

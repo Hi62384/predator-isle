@@ -1,0 +1,680 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-12-01T10:36:17.078030+00:00",
+  "status": "Native exit cause unresolved; Linux debugger did not reproduce, Windows v1 failed before generation, local v2 Linux layouts match exactly, and Windows v2 remains pending.",
+  "scope": "Documentation-only consolidation of existing publication records, downloaded artifact receipts, process receipts, logs and fresh semantic reports. No engine, compiler, workflow rerun, artifact download or runtime-source edit was performed to create this report.",
+  "diagnostic_publication": {
+    "branch": "dev/terrain-native-diagnostics",
+    "controller_commit": "fab326156235099af8c59e3e7a843a6954b44558",
+    "controller_tree": "d3876a8c87e111c80a996e35cc2ea423c1870041",
+    "base_commit": "02a05351d30a07bbcb7a902ec0674329dc23cffe",
+    "run_id": 46623095143,
+    "remote_ref_matches": true,
+    "remote_commit_tree_matches": true,
+    "main_unchanged_at_publication": true,
+    "main_commit_at_publication": "e6cee6926a680ca4d77893204673d366150698a2",
+    "receipt": {
+      "path": "verification/native-diagnostic-controller/published.json",
+      "bytes": 5657,
+      "sha256": "4c1fcfda84aa2798320d4ef4dffcf11ecc476acc94563c39b3dd4896c9ff08cd"
+    }
+  },
+  "linux_debugger_followup": {
+    "status": "Both captures completed cleanly; preserved native exit failures were not reproduced.",
+    "original_run_id": 46613437145,
+    "original_job_id": 142524237981,
+    "original_failed_ci_pe_sha256": "674914b03ee6988fda95bd78148159fc33e46180fb2b51b765f15618006b1535",
+    "target_commit": "02a05351d30a07bbcb7a902ec0674329dc23cffe",
+    "input_identity": {
+      "head": "02a05351d30a07bbcb7a902ec0674329dc23cffe",
+      "tree": "a60f238575790a634a1cfc616fc191156837876d",
+      "assembly_sha256": "ae7210ef39ebff7a402f875dd1792e3e5304cd56acb7171ae165433d5c706a29",
+      "pdb_sha256": "b853fbb75fb5ffb4efbc87be3d12ee9f5c07d4319583da0cc78755f942f8c4c4",
+      "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+      "project_sha256": "5ccc4529306969ede00bc4015df83b9285890794863f97152496c02c1683b406",
+      "tracked_target_dirty": false,
+      "csharp_source_count": 417
+    },
+    "executed_assembly_identity": {
+      "hash_status": "On-disk PE module identity matches executed assembly",
+      "module_version_id": "68c1964c-6717-4d86-9d96-f2c5db6ce90a",
+      "sha256": "ae7210ef39ebff7a402f875dd1792e3e5304cd56acb7171ae165433d5c706a29"
+    },
+    "gdb_version": "GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1",
+    "gdb_sha256": "3832cc070ae1716e322105d3b39fb398695e5f031c9d39224cf227a8c2b889f6",
+    "all_captures_clean": true,
+    "signal_snapshot_count_total": 0,
+    "artifact": {
+      "artifact_id": 15473697654,
+      "zip_sha256": "419afab02a316fa45a3b771c9bf54f24a8f6dc6edf95c63250e077ba27f53744",
+      "zip_bytes": 1063412,
+      "receipt": {
+        "path": "verification/ci/native-diagnostics-fab3261/linux-artifact-receipt.json",
+        "bytes": 3272,
+        "sha256": "973688612c994bf576843d4392fd6882b5af189957d233a45e33e3adb92c4bc5"
+      }
+    },
+    "capture_receipt": {
+      "path": "verification/ci/native-diagnostics-fab3261/linux/native-exit-capture/receipt.json",
+      "bytes": 13994,
+      "sha256": "e15669a287a9c128b4772fe2aa659d3a2787e0fe51384aec8a62c766ed67cfc0"
+    },
+    "modes": [
+      {
+        "mode": "terrain-flight",
+        "started_utc": "2026-12-01T10:10:57.349426+00:00",
+        "completed_utc": "2026-12-01T10:11:22.653193+00:00",
+        "wall_seconds": 25.30359910300001,
+        "clean": true,
+        "actual_inferior_exit_code": 0,
+        "actual_inferior_exit_signal": null,
+        "gdb_exit_code": 0,
+        "signal_snapshot_count": 0,
+        "runtime_error_lines": [],
+        "semantic_passed": true,
+        "semantic_checks": 1701,
+        "semantic_identity_matches": true,
+        "inputs_unchanged": true,
+        "timed_out": false,
+        "memory_limit_exceeded": false,
+        "incomplete_reason": "",
+        "deadline_seconds": 300,
+        "memory_limit_bytes": 2147483648,
+        "log_limit_bytes": 33554432,
+        "observer": {
+          "physical_samples": 1701,
+          "physical_misses": 0,
+          "visual_misses_at_physics_audit": 0
+        },
+        "receipt": {
+          "path": "verification/ci/native-diagnostics-fab3261/linux/native-exit-capture/terrain-flight/receipt.json",
+          "bytes": 4036,
+          "sha256": "952f0e4fc80005ba032f73c2e7dec7f50517a02cec1cb9444aecfeb7fa15b7a5"
+        },
+        "artifacts": [
+          {
+            "path": "verification/ci/native-diagnostics-fab3261/linux/native-exit-capture/terrain-flight/semantic.json",
+            "bytes": 4017209,
+            "sha256": "66026f29d562f65c5893e6d17c3e024fa7347b6d67ac562728fffb6b54e9dc86"
+          },
+          {
+            "path": "verification/ci/native-diagnostics-fab3261/linux/native-exit-capture/terrain-flight/engine.log",
+            "bytes": 2819,
+            "sha256": "2a956170b4fa52667aa10ded553da608490556349aaa59570983fcddaf52b487"
+          },
+          {
+            "path": "verification/ci/native-diagnostics-fab3261/linux/native-exit-capture/terrain-flight/gdb-and-child.log",
+            "bytes": 3122,
+            "sha256": "fca676b2e93b8504465cf7e7bb42d565a5406f9dc9f50cd8b2fad2e27fc28ba3"
+          }
+        ]
+      },
+      {
+        "mode": "terrain-turn-settle",
+        "started_utc": "2026-12-01T10:11:22.760696+00:00",
+        "completed_utc": "2026-12-01T10:12:05.223582+00:00",
+        "wall_seconds": 42.46280560400004,
+        "clean": true,
+        "actual_inferior_exit_code": 0,
+        "actual_inferior_exit_signal": null,
+        "gdb_exit_code": 0,
+        "signal_snapshot_count": 0,
+        "runtime_error_lines": [],
+        "semantic_passed": true,
+        "semantic_checks": 3258,
+        "semantic_identity_matches": true,
+        "inputs_unchanged": true,
+        "timed_out": false,
+        "memory_limit_exceeded": false,
+        "incomplete_reason": "",
+        "deadline_seconds": 300,
+        "memory_limit_bytes": 2147483648,
+        "log_limit_bytes": 33554432,
+        "observer": {
+          "physical_samples": 3258,
+          "physical_misses": 0,
+          "visual_misses_at_physics_audit": 0
+        },
+        "receipt": {
+          "path": "verification/ci/native-diagnostics-fab3261/linux/native-exit-capture/terrain-turn-settle/receipt.json",
+          "bytes": 4151,
+          "sha256": "5a313deef52cf879b06e42ec1d77385f90a467b0e7d7c317d9ccd4143afaa2b8"
+        },
+        "artifacts": [
+          {
+            "path": "verification/ci/native-diagnostics-fab3261/linux/native-exit-capture/terrain-turn-settle/semantic.json",
+            "bytes": 7215027,
+            "sha256": "4ddc962a02b628d5fae391f254ad5ec3900d091b1b602c255abf1d9f0ad63afb"
+          },
+          {
+            "path": "verification/ci/native-diagnostics-fab3261/linux/native-exit-capture/terrain-turn-settle/engine.log",
+            "bytes": 2798,
+            "sha256": "a099117380c8aa78a8843297f554cb3189a8b11a1671d3b6ebc2b8f885fa2b11"
+          },
+          {
+            "path": "verification/ci/native-diagnostics-fab3261/linux/native-exit-capture/terrain-turn-settle/gdb-and-child.log",
+            "bytes": 3101,
+            "sha256": "8ed4af41b7e2c9df4e4ebb6982532a1109d42d8b7061c9bd20c3050897760a59"
+          }
+        ]
+      }
+    ],
+    "limits": [
+      "This was a rebuilt exact target commit under GDB, with a different PE identity from the original failed CI process.",
+      "Zero captured signals and clean exits provide no fault-time native backtrace and do not supersede the original failed acceptance runs."
+    ]
+  },
+  "windows_layout_probe_v1": {
+    "status": "Diagnostic probe failure before any region; no original-versus-candidate Windows payload comparison was produced.",
+    "overall_passed": false,
+    "baseline_ready": false,
+    "artifact": {
+      "artifact_id": 15474293119,
+      "zip_sha256": "6e534c60cb5589985c7208c158093d843b9a1e1d69b21cd2417eca6168841605",
+      "zip_bytes": 146056,
+      "receipt": {
+        "path": "verification/ci/native-diagnostics-fab3261/windows-artifact-receipt.json",
+        "bytes": 5135,
+        "sha256": "4bb5c9c2a4fb8aa7bccac19efaefb9b2b9596b7cbc2deb214d4e78f03d263b41"
+      }
+    },
+    "capture_receipt": {
+      "path": "verification/ci/native-diagnostics-fab3261/windows/receipt.json",
+      "bytes": 3179,
+      "sha256": "962cf24cce8a174492006df401d3bf074b434055f50e2a9b9b59ea54dc1f0d97"
+    },
+    "observed_failure": "Both probes called File.ReadAllBytes(assembly.Location) with an empty path at CaveCanonicalLayoutProbe.cs line 40. The report never reached loaded module identity or region generation.",
+    "probes": [
+      {
+        "label": "original-e6",
+        "revision": "e6cee6926a680ca4d77893204673d366150698a2",
+        "import_passed": true,
+        "disk_assembly_before_and_after": {
+          "revision": "e6cee6926a680ca4d77893204673d366150698a2",
+          "sha256": "f345278a6e27c94666f437123bcea12fb467791f749b51be6bcc5b00c456661d",
+          "bytes": 4301312
+        },
+        "disk_assembly_unchanged": true,
+        "source_guard_unchanged": true,
+        "executed_assembly_identity_completed": false,
+        "region_payload_count": 0,
+        "semantic_passed": false,
+        "error": "System.ArgumentException: The value cannot be an empty string. (Parameter 'path')\r\n   at System.ArgumentException.ThrowNullOrEmptyException(String argument, String paramName)\r\n   at System.IO.Strategies.FileStreamHelpers.ValidateArguments(String path, FileMode mode, FileAccess access, FileShare share, Int32 bufferSize, FileOptions options, Int64 preallocationSize)\r\n   at System.IO.File.ReadAllBytes(String path)\r\n   at PredatorIsle.Checks.CaveCanonicalLayoutProbe._Ready() in D:\\a\\predator-isle\\predator-isle\\original-e6\\tools\\csharp\\CaveCanonicalLayoutProbe.cs:line 40",
+        "process": {
+          "passed": false,
+          "started_utc": "2026-12-01T10:14:51.3172864Z",
+          "completed_utc": "2026-12-01T10:14:51.8365177Z",
+          "exit_code": 1,
+          "deadline_seconds": 360,
+          "memory_limit_mib": 2048,
+          "deadline_exceeded": false,
+          "memory_limit_exceeded": false,
+          "runtime_errors": [
+            "ERROR: System.ArgumentException: The value cannot be an empty string. (Parameter 'path')",
+            "ERROR: System.ArgumentException: The value cannot be an empty string. (Parameter 'path')"
+          ],
+          "error": "Owned diagnostic Godot process exited 1."
+        },
+        "evidence": [
+          {
+            "path": "verification/ci/native-diagnostics-fab3261/windows/original-e6/runtime.receipt.json",
+            "bytes": 777,
+            "sha256": "7ba0db1ba04a5cce0d420a3d55a9861525e08f0045a8ac8fbb3f209bfc43576f"
+          },
+          {
+            "path": "verification/ci/native-diagnostics-fab3261/windows/original-e6/runtime.engine.log",
+            "bytes": 2114,
+            "sha256": "80a26643eb47f90f65d081f37d17c4c40262e7b91ba6cc311e7854fb3324654b"
+          },
+          {
+            "path": "verification/ci/native-diagnostics-fab3261/windows/original-e6/runtime.err.log",
+            "bytes": 2044,
+            "sha256": "4ee817818378962d2574b984688be7272f93ef2b9587c8c3426dba3d32ab2eea"
+          },
+          {
+            "path": "verification/ci/native-diagnostics-fab3261/windows/original-e6/payload/report.json",
+            "bytes": 1103,
+            "sha256": "3a4c1ee97e9c791397c96fb389f254624dd1fad75e6a97c12c8d79503ec41192"
+          },
+          {
+            "path": "verification/ci/native-diagnostics-fab3261/windows/original-e6/assembly-before.json",
+            "bytes": 166,
+            "sha256": "510739c30ffaf915808038030ef110ee8b813b2c1d79c97e6c7a5728bf9cc2f9"
+          },
+          {
+            "path": "verification/ci/native-diagnostics-fab3261/windows/original-e6/source-before.json",
+            "bytes": 48294,
+            "sha256": "9b02f40a21d561743267a3ad8867b38fbaccdf18c7e6b42aa5ebfc5b89364f8d"
+          },
+          {
+            "path": "verification/ci/native-diagnostics-fab3261/windows/original-e6/source-after.json",
+            "bytes": 48294,
+            "sha256": "9b02f40a21d561743267a3ad8867b38fbaccdf18c7e6b42aa5ebfc5b89364f8d"
+          }
+        ]
+      },
+      {
+        "label": "candidate",
+        "revision": "02a05351d30a07bbcb7a902ec0674329dc23cffe",
+        "import_passed": true,
+        "disk_assembly_before_and_after": {
+          "revision": "02a05351d30a07bbcb7a902ec0674329dc23cffe",
+          "sha256": "89b1d1347980bb4d048a273cef4bdcae2d15a1098c1ceda38fae5397700059cb",
+          "bytes": 4767232
+        },
+        "disk_assembly_unchanged": true,
+        "source_guard_unchanged": true,
+        "executed_assembly_identity_completed": false,
+        "region_payload_count": 0,
+        "semantic_passed": false,
+        "error": "System.ArgumentException: The value cannot be an empty string. (Parameter 'path')\r\n   at System.ArgumentException.ThrowNullOrEmptyException(String argument, String paramName)\r\n   at System.IO.Strategies.FileStreamHelpers.ValidateArguments(String path, FileMode mode, FileAccess access, FileShare share, Int32 bufferSize, FileOptions options, Int64 preallocationSize)\r\n   at System.IO.File.ReadAllBytes(String path)\r\n   at PredatorIsle.Checks.CaveCanonicalLayoutProbe._Ready() in D:\\a\\predator-isle\\predator-isle\\candidate\\tools\\csharp\\CaveCanonicalLayoutProbe.cs:line 40",
+        "process": {
+          "passed": false,
+          "started_utc": "2026-12-01T10:17:21.9736125Z",
+          "completed_utc": "2026-12-01T10:17:22.4409225Z",
+          "exit_code": 1,
+          "deadline_seconds": 360,
+          "memory_limit_mib": 2048,
+          "deadline_exceeded": false,
+          "memory_limit_exceeded": false,
+          "runtime_errors": [
+            "ERROR: System.ArgumentException: The value cannot be an empty string. (Parameter 'path')",
+            "ERROR: System.ArgumentException: The value cannot be an empty string. (Parameter 'path')"
+          ],
+          "error": "Owned diagnostic Godot process exited 1."
+        },
+        "evidence": [
+          {
+            "path": "verification/ci/native-diagnostics-fab3261/windows/candidate/runtime.receipt.json",
+            "bytes": 775,
+            "sha256": "0f94f16c73a3dda3b2981f4b89567ba9fb91591078682f9c73ff131b8ffcde99"
+          },
+          {
+            "path": "verification/ci/native-diagnostics-fab3261/windows/candidate/runtime.engine.log",
+            "bytes": 2108,
+            "sha256": "6e8c12b668362b7d8db29ce78c75daa67f38fcef5e01638b87086726e64f99fb"
+          },
+          {
+            "path": "verification/ci/native-diagnostics-fab3261/windows/candidate/runtime.err.log",
+            "bytes": 2038,
+            "sha256": "96a378ac91d7ad3634c8ef98b728724ccde941499d9de4cf396dabcba2a7cb3c"
+          },
+          {
+            "path": "verification/ci/native-diagnostics-fab3261/windows/candidate/payload/report.json",
+            "bytes": 1101,
+            "sha256": "f6de1c261b7a6b326d98a9adefc7c438f81ad50e0deb9a743c015aca167b4116"
+          },
+          {
+            "path": "verification/ci/native-diagnostics-fab3261/windows/candidate/assembly-before.json",
+            "bytes": 166,
+            "sha256": "a3f9e5d4580bc66fe59658be784d997b89f6c5f095aa55fb9295b7d1b7b65bf9"
+          },
+          {
+            "path": "verification/ci/native-diagnostics-fab3261/windows/candidate/source-before.json",
+            "bytes": 52245,
+            "sha256": "75447b24db1a8befccd9d1f902921001362dc4aa11eaba33737797456dfdf9c0"
+          },
+          {
+            "path": "verification/ci/native-diagnostics-fab3261/windows/candidate/source-after.json",
+            "bytes": 52245,
+            "sha256": "75447b24db1a8befccd9d1f902921001362dc4aa11eaba33737797456dfdf9c0"
+          }
+        ]
+      }
+    ],
+    "limits": [
+      "The recorded Windows PE hashes identify disk files before/after the run; v1 did not complete the loaded-MVID association.",
+      "This failed diagnostic cannot establish a platform-specific layout baseline, change an expected golden, or resolve the earlier Windows canonical hash assertion."
+    ]
+  },
+  "local_build32_turn_failure": {
+    "status": "Strict process failure despite a fresh passing semantic report.",
+    "base_git_head": "02a05351d30a07bbcb7a902ec0674329dc23cffe",
+    "assembly_identity": {
+      "hash_status": "On-disk PE module identity matches executed assembly",
+      "module_version_id": "487ff3ac-1b2e-4391-8350-a67e5febe533",
+      "sha256": "b86592f3242c1b74f3f773abae086f81af4e968d1c7d4703c64c9f853f2bf264"
+    },
+    "process": {
+      "mode": "terrain-turn-settle",
+      "passed": false,
+      "started_utc": "2026-12-01T10:11:42.2039933Z",
+      "completed_utc": "2026-12-01T10:12:23.9377376Z",
+      "exit_code": 139,
+      "deadline_seconds": 300,
+      "sampled_peak_private_bytes": 1428529152,
+      "failure": " Godot exit code 139. ERROR: 1 RID allocations of type 'P11JoltShape3D' were leaked at exit."
+    },
+    "semantic": {
+      "passed": true,
+      "checks": 3240,
+      "utc": "2026-12-01T10:12:23.4279696Z",
+      "physical_samples": 3240,
+      "physical_misses": 0,
+      "visual_misses_at_physics_audit": 0
+    },
+    "observed_log_boundary": [
+      "Terrain shutdown starting",
+      "Cave workers joined",
+      "Terrain shutdown completed",
+      "FLIGHT_OBSERVER passed=True, physical=3240, misses=0, visual_missing=0",
+      "ERROR: 1 RID allocations of type 'P11JoltShape3D' were leaked at exit."
+    ],
+    "native_backtrace_available": false,
+    "evidence": [
+      {
+        "path": "verification/build32/build-receipt.json",
+        "bytes": 275,
+        "sha256": "ef1d7d7cfedfd599a48658d007e5adbe49c1a7304f4b6db52f53219914145e69"
+      },
+      {
+        "path": "verification/build32/source-identity.json",
+        "bytes": 49561,
+        "sha256": "3d8469322569d8cf4ac40b83b339d12c0c2d1c019bc1e112278768efeb268851"
+      },
+      {
+        "path": "verification/build32/source-snapshot.tar.gz",
+        "bytes": 1037207,
+        "sha256": "98cbf6810b574fa0ce82abca11230574253b533956e555799c5dac32131ffe58"
+      },
+      {
+        "path": "verification/build32/regression/receipt.json",
+        "bytes": 9971,
+        "sha256": "1df185b9d2eb09cc0004778d4318e53718d67c2a23ac2bcb3560698e0e9e0872"
+      },
+      {
+        "path": "verification/build32/regression/13_terrain-turn-settle.engine.log",
+        "bytes": 2865,
+        "sha256": "531be808f1cc9d84843d4aa9a45b151ea8e2d02b545c06f17480ce61e8b01e65"
+      },
+      {
+        "path": "verification/build32/regression/13_terrain-turn-settle.err.log",
+        "bytes": 71,
+        "sha256": "757704f9d12a96490dbde2536789302410b7d750a4019b5914f35f2cc3dc5672"
+      }
+    ],
+    "durable_complete_semantic": {
+      "manifest": {
+        "path": "docs/terrain-repair/evidence/checkpoint11/build32-13_terrain-turn-settle.semantic.json.manifest.json",
+        "bytes": 399,
+        "sha256": "05047e264c356077fce5ee8ed4ac6aec8767f4dd013bbc23e1145db8c5136bbb"
+      },
+      "original_name": "build32-13_terrain-turn-settle.semantic.json",
+      "original_bytes": 7137912,
+      "original_sha256": "41968011f15eafc4a723dc4c1c0fb5ce9cf3c29b98f188b7ac28fd61f1597a18",
+      "archive_name": "build32-13_terrain-turn-settle.semantic.json.gz",
+      "archive_bytes": 653761,
+      "archive_sha256": "463c7309c7ee942d0bb3a6abc01bad1fd6448a55e6d42ec5136146f1c31d99a7",
+      "roundtrip_exact": true,
+      "archive_path": "docs/terrain-repair/evidence/checkpoint11/build32-13_terrain-turn-settle.semantic.json.gz",
+      "roundtrip_rechecked_exact": true
+    },
+    "interpretation": "All 3240 recorded physics assertions passed, but exit 139 and the native leak line reject the process. The semantic pass is not native-stability acceptance."
+  },
+  "separate_build29_failure": {
+    "report": {
+      "path": "docs/terrain-repair/live-procedural-build29-crash-verification.json",
+      "bytes": 15278,
+      "sha256": "224a5d23e44a976c854999db403c5050486c76034d79eeea9a4a8926f41b2a14"
+    },
+    "distinction": "The build29 live-procedural-cave process exited139 after LIVE_CAVE_OPENING and before a semantic result or shutdown-complete messages. Its earlier observed boundary is preserved separately; no common cause with post-result flight/turn exits is asserted."
+  },
+  "pending_followup": {
+    "windows_probe_v2": {
+      "status": "Local Linux v2 identity and exact-payload validation passed; Windows v2 retry remains pending.",
+      "probe_sha256": "a92f70fd29e8563d4a3b8c740784b9f0eb448a5901385654ea3a264266c825ac",
+      "change": "Use the existing same-assembly MigrationEvidence.AssemblyIdentity helper and require a 64-character hexadecimal SHA plus matching loaded MVID before generation.",
+      "prior_v1_failure_preserved": true,
+      "expected_golden_changed": false,
+      "local_receipt": {
+        "path": "verification/canonical-layout-v2/runtime/receipt.json",
+        "bytes": 7859,
+        "sha256": "595366d6db66ed835dd7f2d0b090f35e05594ac3c1174238f3e06f86b6230705"
+      }
+    },
+    "private_debugger_tools": {
+      "branch": "dev/terrain-debugger-tools",
+      "commit": "632d105d1924c1f33d7e2b8fefd7516e4cb6a40a",
+      "run_id": 46627507735,
+      "remote_ref_verified": true,
+      "publication_receipt": {
+        "path": "verification/proposed-debugger-tools/published.json",
+        "bytes": 1206,
+        "sha256": "78b464591267b9587d870adbab6ed667899a621e956bfd232d5c44df880b0b87"
+      },
+      "status": "Published tooling-only branch; packaging failed while parsing package-owner metadata. No debugger bundle is available and no application process ran. A corrected tooling retry is pending.",
+      "failure_record": {
+        "run_id": 46627507735,
+        "job_id": 142572996306,
+        "commit": "632d105d1924c1f33d7e2b8fefd7516e4cb6a40a",
+        "conclusion": "failure",
+        "stage": "package_owner_metadata",
+        "reason": "dpkg-query diversion description misparsed as package name",
+        "job_log_sha256": "5c32f39a8824aee193be193838de44ca1c73decc61f1d1bfbe7a21e86eb7723f",
+        "job_log_bytes": 18813,
+        "debugger_bundle_available": false,
+        "application_executed": false
+      },
+      "failure_evidence": [
+        {
+          "path": "verification/ci/debugger-tools-632d105/receipt.json",
+          "bytes": 433,
+          "sha256": "1ca68b5611c64afc0d8a9c01bcf540988524b4f3554429e78c8920ec1eff79e9"
+        },
+        {
+          "path": "verification/ci/debugger-tools-632d105/job.log",
+          "bytes": 18813,
+          "sha256": "5c32f39a8824aee193be193838de44ca1c73decc61f1d1bfbe7a21e86eb7723f"
+        }
+      ]
+    }
+  },
+  "conclusions": [
+    "The original checkpoint10 CI failures and the local build29/build32 failures remain part of the evidence; clean debugger captures do not erase them.",
+    "No native crash cause has been established by these captures.",
+    "The Windows diagnostic v1 failure is distinct from the canonical-layout assertion it was intended to investigate.",
+    "Existing strict exits, log checks, numerical equality assertions and canonical expected hashes remain unchanged."
+  ],
+  "related_reports": [
+    "docs/terrain-repair/ci-checkpoint10-verification.json",
+    "docs/terrain-repair/checkpoint11-local-verification.json"
+  ],
+  "updated_utc": "2026-12-01T10:39:51.225020+00:00",
+  "local_canonical_probe_v2": {
+    "status": "Strict pass in both isolated Linux processes; all four complete region payloads and 75 terrain input samples match original e6 to candidate 02a exactly.",
+    "receipt": {
+      "path": "verification/canonical-layout-v2/runtime/receipt.json",
+      "bytes": 7859,
+      "sha256": "595366d6db66ed835dd7f2d0b090f35e05594ac3c1174238f3e06f86b6230705"
+    },
+    "passed": true,
+    "processes": [
+      {
+        "label": "original-e6",
+        "revision": "e6cee6926a680ca4d77893204673d366150698a2",
+        "passed": true,
+        "exit_code": 0,
+        "started_utc": "2026-12-01T10:34:28.020817+00:00",
+        "completed_utc": "2026-12-01T10:34:35.044299+00:00",
+        "elapsed_s": 7.0234550210007,
+        "deadline_seconds": 360,
+        "private_memory_limit_bytes": 2147483648,
+        "sampled_peak_private_bytes": 271945728,
+        "runtime_errors": [],
+        "assembly_identity": {
+          "module_version_id": "09b71f14-b463-4fad-a49d-5e6ceccbac71",
+          "sha256": "096aeba35225ec014510c28561b791ad9d9dfe95c1b5357f4e08a5e79cedf05f",
+          "hash_status": "On-disk PE module identity matches executed assembly"
+        },
+        "assembly_location_was_empty": true,
+        "runtime": ".NET 8.0.34",
+        "runtime_version": "8.0.34",
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "process_architecture": "X64",
+        "probe_sha256": "a92f70fd29e8563d4a3b8c740784b9f0eb448a5901385654ea3a264266c825ac",
+        "terrain_settings_sha256": "59cf521f57ec644d0ad84d8f64eaa9adfe9ebab75661bca8c4805cc9f9260d76",
+        "cave_settings_sha256": "9f3b687b20fab4365d95543c29c3efc210b30dbd75cd4d136e9dfabb1f15962e",
+        "layout_signature": "A75B48A61117B7DFCB27A69E61AC848FEE2031EE8D9C2715FC85C56571321D9F",
+        "source_guard_passed": true,
+        "source_manifests": [
+          {
+            "label": "original-e6",
+            "revision": "e6cee6926a680ca4d77893204673d366150698a2",
+            "passed": true,
+            "errors": [],
+            "source_map_sha256": "4abd57b0817fa57bc78cc07fb3767bc2802db99da19f71ebde54477cb9475b19",
+            "source_manifest_sha256": "7f83bbccfd84f9a3630954d707d0db2d81fc5e0866c171e45ec3151fa12490ba",
+            "pe_present": true
+          },
+          {
+            "label": "candidate-02a",
+            "revision": "02a05351d30a07bbcb7a902ec0674329dc23cffe",
+            "passed": true,
+            "errors": [],
+            "source_map_sha256": "5cbcd698515ab718d4ac136e6af712790c50d3719c8f49a6eecfea0569f26745",
+            "source_manifest_sha256": "80a391eceef0071850ed9846cd84e39ac025a7fc208ff4ee0989478143874fff",
+            "pe_present": true
+          }
+        ],
+        "assembly_unchanged": true,
+        "semantic_identity_matches": true,
+        "evidence": [
+          {
+            "path": "verification/canonical-layout-v2/runtime/original-e6/receipt.json",
+            "bytes": 3463,
+            "sha256": "7b76ea0b87648bfe5a3b420740a17cf1c8b62d54db0af74f4bc5c2e31242e4a0"
+          },
+          {
+            "path": "verification/canonical-layout-v2/runtime/original-e6/engine.log",
+            "bytes": 637,
+            "sha256": "d5564feca8c07048107a0b6d6b60c6594010626fe99b3c5d2e94ee427bd64635"
+          },
+          {
+            "path": "verification/canonical-layout-v2/runtime/original-e6/stderr.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "verification/canonical-layout-v2/runtime/original-e6/payload/report.json",
+            "bytes": 52619,
+            "sha256": "fbfbcccb8b3ec978e132f992b0ea8429667d1a4c6e52755db731a566fdb66602"
+          }
+        ]
+      },
+      {
+        "label": "candidate-02a",
+        "revision": "02a05351d30a07bbcb7a902ec0674329dc23cffe",
+        "passed": true,
+        "exit_code": 0,
+        "started_utc": "2026-12-01T10:34:35.444557+00:00",
+        "completed_utc": "2026-12-01T10:34:42.261223+00:00",
+        "elapsed_s": 6.816644530998019,
+        "deadline_seconds": 360,
+        "private_memory_limit_bytes": 2147483648,
+        "sampled_peak_private_bytes": 286978048,
+        "runtime_errors": [],
+        "assembly_identity": {
+          "module_version_id": "5b907612-d77a-407e-b905-0c09d0b48115",
+          "sha256": "c8f00d67408057a74c15a2e8d7c88ec2dc30ed0b43b7799994f1364196aa68ce",
+          "hash_status": "On-disk PE module identity matches executed assembly"
+        },
+        "assembly_location_was_empty": true,
+        "runtime": ".NET 8.0.34",
+        "runtime_version": "8.0.34",
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "process_architecture": "X64",
+        "probe_sha256": "a92f70fd29e8563d4a3b8c740784b9f0eb448a5901385654ea3a264266c825ac",
+        "terrain_settings_sha256": "59cf521f57ec644d0ad84d8f64eaa9adfe9ebab75661bca8c4805cc9f9260d76",
+        "cave_settings_sha256": "9f3b687b20fab4365d95543c29c3efc210b30dbd75cd4d136e9dfabb1f15962e",
+        "layout_signature": "A75B48A61117B7DFCB27A69E61AC848FEE2031EE8D9C2715FC85C56571321D9F",
+        "source_guard_passed": true,
+        "source_manifests": [
+          {
+            "label": "original-e6",
+            "revision": "e6cee6926a680ca4d77893204673d366150698a2",
+            "passed": true,
+            "errors": [],
+            "source_map_sha256": "4abd57b0817fa57bc78cc07fb3767bc2802db99da19f71ebde54477cb9475b19",
+            "source_manifest_sha256": "7f83bbccfd84f9a3630954d707d0db2d81fc5e0866c171e45ec3151fa12490ba",
+            "pe_present": true
+          },
+          {
+            "label": "candidate-02a",
+            "revision": "02a05351d30a07bbcb7a902ec0674329dc23cffe",
+            "passed": true,
+            "errors": [],
+            "source_map_sha256": "5cbcd698515ab718d4ac136e6af712790c50d3719c8f49a6eecfea0569f26745",
+            "source_manifest_sha256": "80a391eceef0071850ed9846cd84e39ac025a7fc208ff4ee0989478143874fff",
+            "pe_present": true
+          }
+        ],
+        "assembly_unchanged": true,
+        "semantic_identity_matches": true,
+        "evidence": [
+          {
+            "path": "verification/canonical-layout-v2/runtime/candidate-02a/receipt.json",
+            "bytes": 3590,
+            "sha256": "ca75dd4db02c5a449a0a68b339758b06fff4573bdd88b4e832dfc1f3846c9922"
+          },
+          {
+            "path": "verification/canonical-layout-v2/runtime/candidate-02a/engine.log",
+            "bytes": 637,
+            "sha256": "d5564feca8c07048107a0b6d6b60c6594010626fe99b3c5d2e94ee427bd64635"
+          },
+          {
+            "path": "verification/canonical-layout-v2/runtime/candidate-02a/stderr.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "verification/canonical-layout-v2/runtime/candidate-02a/payload/report.json",
+            "bytes": 53662,
+            "sha256": "7becb68382eacb12f29c3d0347a88fcbb4fe450dfc4942bb34ecd2e7aab8982e"
+          }
+        ]
+      }
+    ],
+    "payloads": [
+      {
+        "id": "synthetic_17_-1_1",
+        "bytes": 133812,
+        "sha256": "0f3465bef1379b894b9452afc0865b8138e5e632f0316363c3ed149991cd487f",
+        "whole_payload_bytes_exact": true,
+        "both_codec_roundtrips_exact": true
+      },
+      {
+        "id": "production_73921_0_0",
+        "bytes": 172428,
+        "sha256": "c330ec885bb63446d2b125b4be4011814fd4853da2cbd920d9446ac9fb877931",
+        "whole_payload_bytes_exact": true,
+        "both_codec_roundtrips_exact": true
+      },
+      {
+        "id": "production_73921_-1_0",
+        "bytes": 266640,
+        "sha256": "10f799a658b71e53bc01661d5f6ec64f7edbbff8f2ddbc55d5f4a575a467aaf2",
+        "whole_payload_bytes_exact": true,
+        "both_codec_roundtrips_exact": true
+      },
+      {
+        "id": "production_73921_-1_1",
+        "bytes": 154112,
+        "sha256": "6cc769cf367103abc3aefc7c5fd9688e8fcbfe9b82019cb5545b99dcb4e95424",
+        "whole_payload_bytes_exact": true,
+        "both_codec_roundtrips_exact": true
+      }
+    ],
+    "terrain_samples": {
+      "count": 75,
+      "bytes": 18708,
+      "sha256": "050725043755b59c3a6f728e9834af98445bd81044da6df44432a1636955fa6a",
+      "whole_payload_bytes_exact": true
+    },
+    "identity_fix_exercised": true,
+    "interpretation": [
+      "The corrected same-assembly identity path completed in actual Godot with an empty Assembly.Location, before generating each complete payload cohort.",
+      "This is the exact original/candidate Linux comparison of the unchanged committed production code plus the identical probe; it is not a native stability or performance acceptance run.",
+      "It does not establish the original Windows payload or resolve the earlier Windows canonical hash assertion. The Windows v1 failure remains preserved and Windows v2 is pending."
+    ]
+  }
+}

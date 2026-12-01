@@ -21,6 +21,12 @@ string? testRenderer=Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_REND
 string? allocationBaseline=Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_ALLOCATION_BASELINE");
 string[] allocationArguments=string.IsNullOrWhiteSpace(allocationBaseline)
     ?new[]{"transition-allocation-only"}:new[]{"transition-allocation-only","allocation-baseline="+Path.GetFullPath(allocationBaseline)};
+string? caveInterestBaseline=Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_CAVE_INTEREST_BASELINE");
+string[] caveInterestArguments=string.IsNullOrWhiteSpace(caveInterestBaseline)
+    ?new[]{"cave-entrance-proximity-only"}:new[]{"cave-entrance-proximity-only","cave-interest-allocation-baseline="+Path.GetFullPath(caveInterestBaseline)};
+string? caveFitBaseline=Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_CAVE_FIT_BASELINE");
+string[] caveFitArguments=string.IsNullOrWhiteSpace(caveFitBaseline)
+    ?new[]{"cave-border-fit-only"}:new[]{"cave-border-fit-only","cave-fit-baseline="+Path.GetFullPath(caveFitBaseline)};
 // These formerly direct CI invocations retain their scene arguments and
 // workflow deadlines, while using the same error/report checks as older modes.
 // The workflow's shared step deadline still bounds a sequence of modes.
@@ -33,6 +39,8 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["cave-stopped-stream"]=(migrationScene,"cave-stopped-stream",new[]{"cave-stopped-stream-only"},false,false,360),
     ["cave-material-encoding"]=(migrationScene,"cave-material-encoding",new[]{"cave-material-encoding-only"},false,false,360),
     ["terrain-resource-scope"]=(migrationScene,"terrain-resource-scope",new[]{"terrain-resource-scope-only"},false,false,360),
+    ["cave-entrance-proximity"]=(migrationScene,"cave-entrance-proximity",caveInterestArguments,false,false,360),
+    ["cave-border-fit"]=("res://tools/csharp/collision_preparation_check.tscn","cave-border-fit",caveFitArguments,false,false,360),
     ["cave-saved-configuration"]=(migrationScene,"cave-saved-configuration",new[]{"cave-saved-configuration-only"},false,false,360),
     ["terrain-saved-configuration-owner"]=(migrationScene,"terrain-saved-configuration-owner",new[]{"terrain-saved-configuration-owner-only"},false,false,360),
     ["terrain-transition-allocation"]=("res://tools/csharp/collision_preparation_check.tscn","transition-allocation",allocationArguments,false,false,360),

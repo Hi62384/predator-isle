@@ -1,0 +1,25 @@
+cave-streaming-repair: PASS; sampled private peak 542.8 MiB
+Cave streaming repair checks passed: 201201
+cave-streaming-focused: PASS; sampled private peak 459.8 MiB
+Cave streaming repair checks passed: 201185
+cave-lifetime: PASS; sampled private peak 255.1 MiB
+Cave resource lifetime checks passed: 395
+cave-stopped-stream: PASS; sampled private peak 299.0 MiB
+Stopped cave stream ownership checks passed: 29
+terrain-stopped-flight-references: PASS; sampled private peak 254.0 MiB
+Stopped terrain reference checks passed: 6
+rings: PASS; sampled private peak 429.2 MiB
+Cave border cache parity: 288 exact geometry comparisons; interior readback, retained source, exposure, replacement and retirement checks passed
+C# ring checks passed: 6582773
+collision: PASS; sampled private peak 225.6 MiB
+C# collision checks passed: 223
+cave-authority: PASS; sampled private peak 1315.4 MiB
+Authoritative cave checks passed: 12112
+live-cave-from-deep: PASS; sampled private peak 1156.0 MiB
+live-procedural-cave: PASS; sampled private peak 1199.7 MiB
+terrain-restart: PASS; sampled private peak 717.6 MiB
+Terrain restart checks passed: 225; 6 active-world restarts; 0 shader interruptions.
+terrain-flight: PASS; sampled private peak 1208.7 MiB
+terrain-turn-settle: FAIL; sampled private peak 1362.4 MiB
+ Godot exit code 139. ERROR: 1 RID allocations of type 'P11JoltShape3D' were leaked at exit.
+terrain-distance-startup: PASS; sampled private peak 803.8 MiB

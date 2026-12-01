@@ -31,6 +31,8 @@ public partial class ChunkTerrain
         previousEntranceSupports.Clear();
         ringNext = new D();
         authoritySurfaceCut.ReleaseCachedReferences();
+        // An interrupted diagnostic tick may leave its source snapshot open.
+        previewDiagnosticFrame = null;
 
         _extension_mesh_tiles = new D();
         _badlands_mesh_tiles = new D();

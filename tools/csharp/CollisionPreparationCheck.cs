@@ -66,6 +66,12 @@ public partial class CollisionPreparationCheck : Node3D
                 MigrationEvidence.Write("coast-transient",checks,true,allocation);
                 GD.Print($"Transient coastal checks passed: {checks}.");GetTree().Quit();return;
             }
+            if(OS.GetCmdlineUserArgs().Contains("cave-border-fit-only"))
+            {
+                var allocation=CaveBorderFitChecks.Run(this,Require);
+                MigrationEvidence.Write("cave-border-fit",checks,true,allocation);
+                GD.Print($"Cave border classification/fitting checks passed: {checks}.");GetTree().Quit();return;
+            }
             if(OS.GetCmdlineUserArgs().Contains("transition-allocation-only"))
             {
                 var allocation=TerrainTransitionAllocationChecks.Run(Require);

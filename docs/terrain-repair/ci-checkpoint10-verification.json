@@ -1,0 +1,708 @@
+{
+  "schema_version": 1,
+  "status": "Checkpoint10 CI is incomplete and failing; no merge-ready or all-CI-pass claim",
+  "repository": "Hi62384/predator-isle",
+  "branch": "dev/terrain-streaming-repair",
+  "checkpoint_commit": "02a05351d30a07bbcb7a902ec0674329dc23cffe",
+  "scope": "Final workflow/job metadata plus fresh per-invocation Windows/frame receipts and semantics already archived. No new engine, build, retry, workflow polling, or artifact download was performed while preparing this summary. Tracked latest data reports included incidentally in artifacts are not accepted as current-run evidence.",
+  "final_workflows": [
+    {
+      "id": 46613437081,
+      "name": "Godot C# build validation",
+      "status": "completed",
+      "conclusion": "success",
+      "workflow_id": 426321349
+    },
+    {
+      "id": 46613437145,
+      "name": "Terrain frame pacing and streaming regression",
+      "status": "completed",
+      "conclusion": "failure",
+      "workflow_id": 434031648
+    },
+    {
+      "id": 46613437156,
+      "name": "Godot Vulkan terrain shader validation",
+      "status": "completed",
+      "conclusion": "success",
+      "workflow_id": 426332781
+    },
+    {
+      "id": 46613437067,
+      "name": "Godot terrain and cave native validation",
+      "status": "completed",
+      "conclusion": "failure",
+      "workflow_id": 426325375
+    },
+    {
+      "id": 46613436999,
+      "name": "Procedural cave quality and live entrance validation",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "workflow_id": 434352882
+    }
+  ],
+  "final_jobs_with_evidence": [
+    {
+      "id": 142524237231,
+      "run_id": 46613437067,
+      "name": "Godot 4.6.1 .NET CPU and Compatibility GPU regression",
+      "head_sha": "02a05351d30a07bbcb7a902ec0674329dc23cffe",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-01T09:07:57Z",
+      "completed_at": null,
+      "steps": [
+        {
+          "number": 6,
+          "name": "Restore and compile the runtime",
+          "conclusion": "success"
+        },
+        {
+          "number": 7,
+          "name": "Import Godot resources",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Verify short-lived process exit sampling in the check launcher",
+          "conclusion": "success"
+        },
+        {
+          "number": 9,
+          "name": "Verify all extension-biome numerical generators before slow world checks",
+          "conclusion": "success"
+        },
+        {
+          "number": 10,
+          "name": "Verify authoritative numerical and collision paths",
+          "conclusion": "success"
+        },
+        {
+          "number": 11,
+          "name": "Verify all primary cave biome and terrain-specific paths",
+          "conclusion": "success"
+        },
+        {
+          "number": 12,
+          "name": "Verify cancelled discovery, canonical layouts, and active-world restart",
+          "conclusion": "success"
+        },
+        {
+          "number": 13,
+          "name": "Verify streamed cave collision and authoritative actors",
+          "conclusion": "success"
+        },
+        {
+          "number": 14,
+          "name": "Verify GPU visual payloads and collision for each biome in an isolated engine process",
+          "conclusion": "success"
+        },
+        {
+          "number": 15,
+          "name": "Measure direct terrain generation and memory allocations",
+          "conclusion": "success"
+        },
+        {
+          "number": 16,
+          "name": "Verify remaining runtime and authority without a graphical device",
+          "conclusion": "success"
+        },
+        {
+          "number": 17,
+          "name": "Install and verify software graphics drivers for virtual-display checks",
+          "conclusion": "success"
+        },
+        {
+          "number": 18,
+          "name": "Verify general scene and gameplay migration on a virtual display",
+          "conclusion": "success"
+        },
+        {
+          "number": 19,
+          "name": "Verify Compatibility shaders and GPU/CPU numerical parity under Mesa",
+          "conclusion": "success"
+        },
+        {
+          "number": 20,
+          "name": "Verify Compatibility material and cave scene parity under Mesa",
+          "conclusion": "success"
+        },
+        {
+          "number": 21,
+          "name": "Verify production grass distance and interrupted shader preparation",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 142524237887,
+      "run_id": 46613437067,
+      "name": "Windows standalone native lifetime and restart",
+      "head_sha": "02a05351d30a07bbcb7a902ec0674329dc23cffe",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-01T09:07:56Z",
+      "completed_at": "2026-12-01T09:12:59Z",
+      "steps": [
+        {
+          "number": 6,
+          "name": "Restore and compile the runtime and check launcher",
+          "conclusion": "success"
+        },
+        {
+          "number": 7,
+          "name": "Import Godot resources with an owned Windows process",
+          "conclusion": "success"
+        },
+        {
+          "number": 8,
+          "name": "Verify native lifetime, retained resources, and active-world restart",
+          "conclusion": "failure"
+        },
+        {
+          "number": 9,
+          "name": "Upload Windows native evidence even after failure",
+          "conclusion": "success"
+        },
+        {
+          "number": 17,
+          "name": "Post Run actions/setup-dotnet@v4",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 18,
+          "name": "Post Run actions/checkout@v4",
+          "conclusion": "success"
+        },
+        {
+          "number": 19,
+          "name": "Complete job",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 142524237655,
+      "run_id": 46613437145,
+      "name": "throughput",
+      "head_sha": "02a05351d30a07bbcb7a902ec0674329dc23cffe",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-01T09:07:56Z",
+      "completed_at": "2026-12-01T09:16:16Z"
+    },
+    {
+      "id": 142524237981,
+      "run_id": 46613437145,
+      "name": "verify",
+      "head_sha": "02a05351d30a07bbcb7a902ec0674329dc23cffe",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-01T09:07:56Z",
+      "completed_at": "2026-12-01T09:17:17Z"
+    }
+  ],
+  "evidence_level": {
+    "native_linux": "Final GitHub job and all listed validation-step conclusions are success. Its individual process receipts, exact PE and assertion counts were not downloaded or re-audited for this summary.",
+    "windows": "Fresh ten-mode receipt, every matching semantic identity, logs and digest-verified artifact examined.",
+    "frame": "Fresh eleven-mode receipts and semantics plus failed-flight raw logs examined; separate trail parity log reports196608pixels with maximum byte difference0.",
+    "throughput": "Final successful GitHub job/step conclusion from the existing exact-head snapshot. No new numerical performance acceptance is inferred, and the separate local fresh-main regressions remain reported.",
+    "build_and_vulkan": "Final successful workflow conclusions from the supplied exact-head snapshot; no additional artifact examination.",
+    "cave_quality_and_live": "Final workflow conclusion is cancelled. No pass or completed validation is inferred, and cancellation reason is not established here."
+  },
+  "native_linux_resolved_observation": "The previously failing cancelled-discovery/canonical-layout/active-world-restart job step completed successfully on Linux at this checkpoint. That process-level CI success does not resolve the independent Windows canonical hash assertion or frame teardown crashes.",
+  "windows": {
+    "run_id": 46613437067,
+    "job_id": 142524237887,
+    "artifact_id": 15468188965,
+    "artifact_digest_verified": true,
+    "zip": {
+      "path": "verification/ci/checkpoint10/checkpoint10-windows-native-evidence.zip",
+      "sha256": "a0c808d4b50bb9525af66d873206e7d16f52be1ea64bcbdaa370ae0918a521dc",
+      "bytes": 373466
+    },
+    "provenance": {
+      "path": "verification/ci/checkpoint10/windows-artifact-provenance.json",
+      "sha256": "904bffde9b10a95a66b2162638c90d9707ab9a44515271a54e7ec56eadcb41d1",
+      "bytes": 1058
+    },
+    "assembly_identity": {
+      "hash_status": "On-disk PE module identity matches executed assembly",
+      "module_version_id": "a0abf7ed-dbab-491c-b215-eddbf2da9090",
+      "sha256": "2792c088706afa52d3e08bfce291514dec9568fbac1761c6a505adeea07811d9"
+    },
+    "receipt": {
+      "path": "verification/ci/checkpoint10/windows/20261201T091202079/receipt.json",
+      "sha256": "c4702fe1b41afcfa7222ac418ebf6f355f55a089e34cbe3408f04baef9a07369",
+      "bytes": 7729
+    },
+    "process_count": 10,
+    "clean_pass_count": 9,
+    "processes": [
+      {
+        "mode": "cave-streaming-repair",
+        "passed": false,
+        "exit_code": 1,
+        "sampled_peak_private_bytes": 384741376,
+        "failure": " Godot exit code 1. ERROR: System.InvalidOperationException: Production cave layout changed from e6cee692 at (0, 0): DCB33C9744005C537A0816F1B50A04C841AEE4E5838BCE583D9B525E1FDC4A03\r",
+        "semantic_passed": false,
+        "checks": 201229,
+        "semantic": {
+          "path": "verification/ci/checkpoint10/windows/20261201T091202079/01_cave-streaming-repair.semantic.json",
+          "sha256": "96f5576545649659a0796268738fb5e3f2f38f300522c754645d168b63c9e2ce",
+          "bytes": 83089
+        }
+      },
+      {
+        "mode": "cave-streaming-focused",
+        "passed": true,
+        "exit_code": 0,
+        "sampled_peak_private_bytes": 362196992,
+        "failure": "",
+        "semantic_passed": true,
+        "checks": 201239,
+        "semantic": {
+          "path": "verification/ci/checkpoint10/windows/20261201T091202079/02_cave-streaming-focused.semantic.json",
+          "sha256": "fb7da131ddd1eae18b0eccc9a29917cc53cdf858ff09273c3d5fbe7fd666c1af",
+          "bytes": 96507
+        }
+      },
+      {
+        "mode": "cave-lifetime",
+        "passed": true,
+        "exit_code": 0,
+        "sampled_peak_private_bytes": 157458432,
+        "failure": "",
+        "semantic_passed": true,
+        "checks": 395,
+        "semantic": {
+          "path": "verification/ci/checkpoint10/windows/20261201T091202079/03_cave-lifetime.semantic.json",
+          "sha256": "61af9844e2fc73f8c291e0fc5e35f474bb18526956d9c675a6f4494c0ef14cba",
+          "bytes": 84958
+        }
+      },
+      {
+        "mode": "terrain-resource-scope",
+        "passed": true,
+        "exit_code": 0,
+        "sampled_peak_private_bytes": 157560832,
+        "failure": "",
+        "semantic_passed": true,
+        "checks": 2476,
+        "semantic": {
+          "path": "verification/ci/checkpoint10/windows/20261201T091202079/04_terrain-resource-scope.semantic.json",
+          "sha256": "fb3cd60ff4018fb5299d2820db86aaabf5f1eda32677038b075cf67b6d075668",
+          "bytes": 83319
+        }
+      },
+      {
+        "mode": "cave-saved-configuration",
+        "passed": true,
+        "exit_code": 0,
+        "sampled_peak_private_bytes": 459431936,
+        "failure": "",
+        "semantic_passed": true,
+        "checks": 589,
+        "semantic": {
+          "path": "verification/ci/checkpoint10/windows/20261201T091202079/05_cave-saved-configuration.semantic.json",
+          "sha256": "63966e8c27d5f1efe9e57e43e8e26a8ef1a2abc95dd6b643d41c5510d5e30304",
+          "bytes": 82886
+        }
+      },
+      {
+        "mode": "terrain-saved-configuration-owner",
+        "passed": true,
+        "exit_code": 0,
+        "sampled_peak_private_bytes": 556986368,
+        "failure": "",
+        "semantic_passed": true,
+        "checks": 242,
+        "semantic": {
+          "path": "verification/ci/checkpoint10/windows/20261201T091202079/06_terrain-saved-configuration-owner.semantic.json",
+          "sha256": "bb6dabb247e5027a2714a974dda7e9bcd9176bef0973bb8bea1b80fc5a223939",
+          "bytes": 83315
+        }
+      },
+      {
+        "mode": "terrain-transition-allocation",
+        "passed": true,
+        "exit_code": 0,
+        "sampled_peak_private_bytes": 95776768,
+        "failure": "",
+        "semantic_passed": true,
+        "checks": 9400,
+        "semantic": {
+          "path": "verification/ci/checkpoint10/windows/20261201T091202079/07_terrain-transition-allocation.semantic.json",
+          "sha256": "2e309df441239bfc7b309cc690bc3485932d275eeb4fcc56c4e9fcacca9f3caa",
+          "bytes": 84815
+        }
+      },
+      {
+        "mode": "cave-stopped-stream",
+        "passed": true,
+        "exit_code": 0,
+        "sampled_peak_private_bytes": 126357504,
+        "failure": "",
+        "semantic_passed": true,
+        "checks": 29,
+        "semantic": {
+          "path": "verification/ci/checkpoint10/windows/20261201T091202079/08_cave-stopped-stream.semantic.json",
+          "sha256": "31e86f51cbad806510fb4e3d2c7ed534517d5bbc43df973df0006523a0253e3f",
+          "bytes": 83480
+        }
+      },
+      {
+        "mode": "terrain-stopped-flight-references",
+        "passed": true,
+        "exit_code": 0,
+        "sampled_peak_private_bytes": 82030592,
+        "failure": "",
+        "semantic_passed": true,
+        "checks": 6,
+        "semantic": {
+          "path": "verification/ci/checkpoint10/windows/20261201T091202079/09_terrain-stopped-flight-references.semantic.json",
+          "sha256": "1d3235c6f23bf8b90db90d74d4f3a6234b32562083d07065dfc7fc927b18d13d",
+          "bytes": 82634
+        }
+      },
+      {
+        "mode": "terrain-restart",
+        "passed": true,
+        "exit_code": 0,
+        "sampled_peak_private_bytes": 432472064,
+        "failure": "",
+        "semantic_passed": true,
+        "checks": 216,
+        "semantic": {
+          "path": "verification/ci/checkpoint10/windows/20261201T091202079/10_terrain-restart.semantic.json",
+          "sha256": "399072799f73bd03d3bfb2b7ec45202c01bf246bd930ba505f6830d0361e4c9f",
+          "bytes": 88098
+        }
+      }
+    ],
+    "failure": {
+      "mode": "cave-streaming-repair",
+      "region": [
+        0,
+        0
+      ],
+      "seed": 73921,
+      "expected_original_linux_sha256": "C330EC885BB63446D2B125B4BE4011814FD4853DA2CBD920D9446AC9FB877931",
+      "candidate_windows_sha256": "DCB33C9744005C537A0816F1B50A04C841AEE4E5838BCE583D9B525E1FDC4A03",
+      "classification": "Exact canonical payload assertion; platform-versus-repair cause remains unresolved pending independently executed original e6 Windows payloads.",
+      "synthetic_original_golden_passed_before_production_failure": true,
+      "previous_handle_disposal_fatal_signatures_found": false,
+      "gate_changed": false
+    }
+  },
+  "frame": {
+    "run_id": 46613437145,
+    "job_id": 142524237981,
+    "artifact_id": 15470195958,
+    "artifact_digest_verified": true,
+    "zip": {
+      "path": "verification/ci/checkpoint10/terrain-frame-pacing.zip",
+      "sha256": "b0aeb21e7697202cd9c7af18a21285135a2422ac0bb0fe4cad8fd233a2df5289",
+      "bytes": 3669248
+    },
+    "provenance": {
+      "path": "verification/ci/checkpoint10/frame-artifact-receipt.json",
+      "sha256": "a4b6a8ece46e357d7d9e686ae2205d650ef39b6626d1e425a4fed264cd9f370f",
+      "bytes": 449
+    },
+    "assembly_identity": {
+      "hash_status": "On-disk PE module identity matches executed assembly",
+      "module_version_id": "f54dfcd7-f937-496e-8d43-e319db9e81e1",
+      "sha256": "674914b03ee6988fda95bd78148159fc33e46180fb2b51b765f15618006b1535"
+    },
+    "receipts": [
+      {
+        "path": "verification/ci/checkpoint10/frame/.godot/csharp_checks/20261201T091113226/receipt.json",
+        "sha256": "17d64b33f658f1bb6aaac51204236e2bab4de0ba07bd8472e6d02a86fc5b8b87",
+        "bytes": 4145
+      },
+      {
+        "path": "verification/ci/checkpoint10/frame/.godot/csharp_checks/20261201T091439045/receipt.json",
+        "sha256": "ca7c04f4f84268b391d5f9675225025029b2a78e86af5c184339e43620a9931a",
+        "bytes": 3030
+      },
+      {
+        "path": "verification/ci/checkpoint10/frame/.godot/csharp_checks/20261201T091549185/receipt.json",
+        "sha256": "616206771f0dedb1e05c94cc1ee3b80a8a9cbdeb0b1ba44e44a3137e953363ce",
+        "bytes": 3317
+      }
+    ],
+    "process_count": 11,
+    "clean_pass_count": 9,
+    "processes": [
+      {
+        "mode": "gpu-pipeline",
+        "passed": true,
+        "exit_code": 0,
+        "sampled_peak_private_bytes": 517382144,
+        "failure": "",
+        "semantic_passed": true,
+        "checks": 117694,
+        "semantic": {
+          "path": "verification/ci/checkpoint10/frame/.godot/csharp_checks/20261201T091113226/01_gpu-pipeline.semantic.json",
+          "sha256": "7f2d5b4e116056004854c8ffe50af5298282ab2ace279c95c9a51917c76b0776",
+          "bytes": 82220
+        }
+      },
+      {
+        "mode": "rings",
+        "passed": true,
+        "exit_code": 0,
+        "sampled_peak_private_bytes": 479432704,
+        "failure": "",
+        "semantic_passed": true,
+        "checks": 6582773,
+        "semantic": {
+          "path": "verification/ci/checkpoint10/frame/.godot/csharp_checks/20261201T091113226/02_rings.semantic.json",
+          "sha256": "b1afb9ae51a634b26b12ef22fe0299d772f870f599818ae75a8ef2b7c45ed37a",
+          "bytes": 82214
+        }
+      },
+      {
+        "mode": "collision",
+        "passed": true,
+        "exit_code": 0,
+        "sampled_peak_private_bytes": 321015808,
+        "failure": "",
+        "semantic_passed": true,
+        "checks": 223,
+        "semantic": {
+          "path": "verification/ci/checkpoint10/frame/.godot/csharp_checks/20261201T091113226/03_collision.semantic.json",
+          "sha256": "d3c06120021914942a4630cbe4ae9592981f3f3c71c1b4b73bf1d7f1ed3b9795",
+          "bytes": 82214
+        }
+      },
+      {
+        "mode": "discovery",
+        "passed": true,
+        "exit_code": 0,
+        "sampled_peak_private_bytes": 443674624,
+        "failure": "",
+        "semantic_passed": true,
+        "checks": 351,
+        "semantic": {
+          "path": "verification/ci/checkpoint10/frame/.godot/csharp_checks/20261201T091113226/04_discovery.semantic.json",
+          "sha256": "eef2a066eb95057669919606778899a3fa404936bf833b54a5b649d3bc4a5bdd",
+          "bytes": 82214
+        }
+      },
+      {
+        "mode": "network",
+        "passed": true,
+        "exit_code": 0,
+        "sampled_peak_private_bytes": 490123264,
+        "failure": "",
+        "semantic_passed": true,
+        "checks": 995721,
+        "semantic": {
+          "path": "verification/ci/checkpoint10/frame/.godot/csharp_checks/20261201T091113226/05_network.semantic.json",
+          "sha256": "faa3e9668a19a7f6e25f8da85e2bd846e7e83408006e0c03506a43c6167351c4",
+          "bytes": 220819
+        }
+      },
+      {
+        "mode": "gpu-queues",
+        "passed": true,
+        "exit_code": 0,
+        "sampled_peak_private_bytes": 638099456,
+        "failure": "",
+        "semantic_passed": true,
+        "checks": 16,
+        "semantic": {
+          "path": "verification/ci/checkpoint10/frame/.godot/csharp_checks/20261201T091439045/01_gpu-queues.semantic.json",
+          "sha256": "094ab3ea43fccd470b0aad1924e0cb3b68c412b01f4ef7564ba9c70b17abb2d6",
+          "bytes": 82210
+        }
+      },
+      {
+        "mode": "gpu-sampler",
+        "passed": true,
+        "exit_code": 0,
+        "sampled_peak_private_bytes": 758120448,
+        "failure": "",
+        "semantic_passed": true,
+        "checks": 34,
+        "semantic": {
+          "path": "verification/ci/checkpoint10/frame/.godot/csharp_checks/20261201T091439045/02_gpu-sampler.semantic.json",
+          "sha256": "72ad3c672191c99b2b050bb38ebcf81ffcf6a023aac538f13956923c62a6e4d0",
+          "bytes": 82768
+        }
+      },
+      {
+        "mode": "gpu-materials",
+        "passed": true,
+        "exit_code": 0,
+        "sampled_peak_private_bytes": 1883181056,
+        "failure": "",
+        "semantic_passed": true,
+        "checks": 1167,
+        "semantic": {
+          "path": "verification/ci/checkpoint10/frame/.godot/csharp_checks/20261201T091439045/03_gpu-materials.semantic.json",
+          "sha256": "832f569eb09ce6204743b8d1ff99169fae61e91ab932f41f027a66576d846a15",
+          "bytes": 89101
+        }
+      },
+      {
+        "mode": "terrain-flight",
+        "passed": false,
+        "exit_code": 139,
+        "sampled_peak_private_bytes": 1301225472,
+        "failure": " Godot exit code 139. ERROR: 2 RID allocations of type 'P11JoltShape3D' were leaked at exit.",
+        "semantic_passed": true,
+        "checks": 1683,
+        "semantic": {
+          "path": "verification/ci/checkpoint10/frame/.godot/csharp_checks/20261201T091549185/01_terrain-flight.semantic.json",
+          "sha256": "09e6fd0d1553b0e6cd1b86981e5416d9e43ad8984d7769d3cc70f532c0eff61a",
+          "bytes": 4041954
+        },
+        "coverage_observer": {
+          "physical_samples": 1683,
+          "physical_misses": 0,
+          "visual_misses_at_physics_audit": 0
+        },
+        "terrain_shutdown_complete_logged": true,
+        "jolt_shape_rid_leaks": 2,
+        "native_backtrace_present": false,
+        "engine_log": {
+          "path": "verification/ci/checkpoint10/frame/.godot/csharp_checks/20261201T091549185/01_terrain-flight.engine.log",
+          "sha256": "0720b143021c3bd4520400cd29372c3b137a467d167316a5677dc70373cdce22",
+          "bytes": 2683
+        },
+        "stderr": {
+          "path": "verification/ci/checkpoint10/frame/.godot/csharp_checks/20261201T091549185/01_terrain-flight.err.log",
+          "sha256": "cc75505eda69f99aae9cba9ca3edbb06d945777dd5a901f88ae65ad3f59388ea",
+          "bytes": 71
+        }
+      },
+      {
+        "mode": "terrain-turn-settle",
+        "passed": false,
+        "exit_code": 139,
+        "sampled_peak_private_bytes": 1536208896,
+        "failure": " Godot exit code 139. ERROR: 16 RID allocations of type 'P11JoltShape3D' were leaked at exit.",
+        "semantic_passed": true,
+        "checks": 3303,
+        "semantic": {
+          "path": "verification/ci/checkpoint10/frame/.godot/csharp_checks/20261201T091549185/02_terrain-turn-settle.semantic.json",
+          "sha256": "68c168bff200710959b5c8e9242ed35597cfd610dc6719e0efb0a534fab40cbd",
+          "bytes": 7230312
+        },
+        "coverage_observer": {
+          "physical_samples": 3303,
+          "physical_misses": 0,
+          "visual_misses_at_physics_audit": 0
+        },
+        "terrain_shutdown_complete_logged": true,
+        "jolt_shape_rid_leaks": 16,
+        "native_backtrace_present": false,
+        "engine_log": {
+          "path": "verification/ci/checkpoint10/frame/.godot/csharp_checks/20261201T091549185/02_terrain-turn-settle.engine.log",
+          "sha256": "e80d84b8b8402f90887a42adaa58c3bba3dbc58b3210934cb30599aac6ecfb4d",
+          "bytes": 2874
+        },
+        "stderr": {
+          "path": "verification/ci/checkpoint10/frame/.godot/csharp_checks/20261201T091549185/02_terrain-turn-settle.err.log",
+          "sha256": "5c59d04e54f0958dae070f9a7a8ef8906a56d5289aa9ad083b2e1f31dd1c2946",
+          "bytes": 72
+        }
+      },
+      {
+        "mode": "terrain-distance-startup",
+        "passed": true,
+        "exit_code": 0,
+        "sampled_peak_private_bytes": 977547264,
+        "failure": "",
+        "semantic_passed": true,
+        "checks": 6,
+        "semantic": {
+          "path": "verification/ci/checkpoint10/frame/.godot/csharp_checks/20261201T091549185/03_terrain-distance-startup.semantic.json",
+          "sha256": "ac91f60bed465aee7f887b5125daf3fc8a2c0b06834259262739fb79d9b6695b",
+          "bytes": 113051
+        },
+        "startup": {
+          "elapsed_ms": 7556,
+          "first_layer4_visible_ms": 4734,
+          "first_layer5_visible_ms": 4867,
+          "first_ring4_gap_ms": 220,
+          "retained_ground_cells": 25,
+          "retained_ground_checks": 11000
+        }
+      }
+    ],
+    "trail_shader_parity": {
+      "source": {
+        "path": "verification/ci/checkpoint10/frame/data/trail-parity.log",
+        "sha256": "98f73acfc80f3b111c92eba3cc60e05f295a11a567acf79699b986c0e6debeba",
+        "bytes": 460
+      },
+      "pixels": 196608,
+      "nonzero_pixels": 71293,
+      "maximum_byte_difference": 0
+    },
+    "failure_classification": "Flight and turn assertions completed and semantic reports passed, but each actual process exited139 after logged terrain shutdown, with2 and16 leaked JoltShape RIDs. These are failed runs. No native stack identifies cause."
+  },
+  "source_consistency": {
+    "windows_and_frame_manifest_entries": 674,
+    "all_manifest_entries_equal_between_windows_and_frame": true,
+    "all_match_successful_local_build27_as_previously_recorded": true,
+    "limit": "Equal recorded input/source hashes do not prove cross-platform floating-point or native runtime equivalence."
+  },
+  "remaining_blockers": [
+    "Windows original e6 versus candidate whole canonical payload comparison has not executed; existing goldens remain unchanged.",
+    "Linux frame flight/turn native exit139 and leaked Jolt shapes remain unresolved despite completed assertions and terrain shutdown.",
+    "Cave quality/live workflow was cancelled and is not accepted as verified.",
+    "The successful CI throughput job does not erase the separately measured local fresh-main worst-frame and memory regressions."
+  ],
+  "separate_later_local_failure": {
+    "build": 29,
+    "assembly_sha256": "f710d8c5f27607e80cc20f1615716a4ab8ddf8f806106b9f389fc3c5852fe98d",
+    "mode": "live-procedural-cave",
+    "exit_code": 139,
+    "phase": "Before result/observed terrain shutdown; after LIVE_CAVE_OPENING with no narrower progress marker",
+    "audit": {
+      "path": "verification/build29/live-procedural-source-audit.json",
+      "sha256": "224a5d23e44a976c854999db403c5050486c76034d79eeea9a4a8926f41b2a14",
+      "bytes": 15278
+    },
+    "limit": "Different later PE and observed phase; no causal equivalence with checkpoint10 CI teardown is claimed."
+  },
+  "metadata_and_log_sources": [
+    {
+      "path": "verification/ci/checkpoint10/final-workflows-and-job-snapshots.json",
+      "sha256": "d5f380545a2ced83d0771bf06217c02b24ed4cfd7c60c2bf165ad78894623d2d",
+      "bytes": 36560
+    },
+    {
+      "path": "verification/ci/checkpoint10/native-job-final-summary.json",
+      "sha256": "953bd7709895a8653b3d4cfb2bc7a777ae3a2d02d5644e3df18431d0d77fc2e4",
+      "bytes": 7092
+    },
+    {
+      "path": "verification/ci/checkpoint10/job-142524237887.log",
+      "sha256": "43c10c95ced726da397386edc07b87fbce0decf85a97f5790eb0c3b09e2aa2e0",
+      "bytes": 645962
+    },
+    {
+      "path": "verification/ci/checkpoint10/job-142524237981.log",
+      "sha256": "61dcb3d964eb905aa620db8af2ce13c45c125d96218c519f4db3113b52bfb8c8",
+      "bytes": 375839
+    },
+    {
+      "path": "verification/ci/checkpoint10/windows-layout-analysis.json",
+      "sha256": "9df092515670020a16ea7761e8ed5209226b4c18073433b6f16a858ac874b5ce",
+      "bytes": 3171
+    }
+  ],
+  "rules_preserved": [
+    "Nonzero native process exits override passing semantic JSON.",
+    "Cancelled validation is not a pass.",
+    "Existing hash, deadline, memory, quality and coverage assertions remain unchanged.",
+    "No retry or green-subset substitution replaces a recorded failure."
+  ]
+}

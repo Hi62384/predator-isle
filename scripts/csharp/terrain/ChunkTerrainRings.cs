@@ -329,9 +329,14 @@ public partial class ChunkTerrain
         ulong queued=began;
         var frameTiming=ringMeasureThreadCpu?BeginRingTiming():default;
         var phaseTiming=frameTiming;
+        if(ringMeasureThreadCpu)BeginPreviewDiagnosticFrame(frameStart);
         void Mark(string phase)
         {
-            if(ringMeasureThreadCpu)phaseTiming=RecordRingTiming("frame_"+phase,phaseTiming);
+            if(ringMeasureThreadCpu)
+            {
+                var phaseBegan=phaseTiming;phaseTiming=RecordRingTiming("frame_"+phase,phaseTiming);
+                CapturePreviewDiagnosticFramePhase(phase,phaseBegan,phaseTiming);
+            }
             if(!trace)return;
             ulong now=Time.GetTicksMsec();
             if(now-queued>12)GD.Print($"Terrain flight frame {phase} took {now-queued} ms");
@@ -461,7 +466,11 @@ public partial class ChunkTerrain
         UpdateFlightSurface(point);Mark("edges");RefreshAuthorityGroundCuts();
         if(ringDebugMap is not null)ringDebugMap.SetSnapshot(ringStream.Requested,ringStream.Committed,planar);
         RecordStreamingFrame((Time.GetTicksUsec()-frameStart)/1000.0);
-        if(ringMeasureThreadCpu)RecordRingTiming("frame_total",frameTiming);
+        if(ringMeasureThreadCpu)
+        {
+            RecordRingTiming("frame_total",frameTiming);
+            FinishPreviewDiagnosticFrame(point,ringLastStreamingMilliseconds);
+        }
     }
     internal double LastTerrainStreamingMilliseconds=>ringLastStreamingMilliseconds;
     internal long StreamingFrameSerial=>ringStreamingFrames;

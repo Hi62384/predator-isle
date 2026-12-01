@@ -1,0 +1,402 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-12-01T10:28:33.634875+00:00",
+  "checkpoint_label": "checkpoint11",
+  "candidate_build": 33,
+  "status": "INCOMPLETE_REJECTED_COHORT",
+  "cohort_accepted": false,
+  "accepted_medians": null,
+  "allowance_evaluation": null,
+  "comparative_performance_claim": null,
+  "summary": "The six-process cohort stopped after the third process. The first main and first candidate produced individually validated JSON. The second candidate printed one full-route result but was rejected for an ObjectDB exit-leak warning. The remaining three processes did not start. No replacement or rerun is included.",
+  "scope": "Scratch-only evidence report. Existing raw logs, input identities and accepted first-two JSON files are unchanged. Raw result payloads are copied exactly into this report directory, with original log locations and hashes. Prior cohort reports are not modified or pooled.",
+  "requested_order": [
+    "main-checkpoint11-1",
+    "candidate-checkpoint11-1",
+    "candidate-checkpoint11-2",
+    "main-checkpoint11-2",
+    "main-checkpoint11-3",
+    "candidate-checkpoint11-3"
+  ],
+  "launch_evidence": {
+    "launcher": {
+      "path": "verification/run-controlled-checkpoint10.sh",
+      "bytes": 4562,
+      "sha256": "b45a59a61eaaeed6fde579a9ffe92c841c7ea6b998ad27ab93863fe832ce89b3"
+    },
+    "preserved_launcher": {
+      "path": "verification/checkpoint11-incomplete/run-controlled-checkpoint10.snapshot.sh",
+      "bytes": 4562,
+      "sha256": "b45a59a61eaaeed6fde579a9ffe92c841c7ea6b998ad27ab93863fe832ce89b3"
+    },
+    "arguments_basis": "The ordered six explicit labels and root session35377 were provided by the owner of the existing launch; the script default list is not used to infer this run order.",
+    "reported_root_session_id": 35377,
+    "reported_wrapper_exit_code": 1,
+    "standalone_native_timeout_seconds": 180,
+    "strict_error_detection_precedes_result_and_input_validation": true,
+    "error_tokens": [
+      "ERROR:",
+      "SCRIPT ERROR",
+      "Assertion failed",
+      "Parse Error",
+      "Unhandled exception",
+      "Disposable not registered",
+      "ObjectDB instances leaked",
+      "resources still in use at exit",
+      "RID allocations",
+      "RID allocation",
+      "leaked at exit",
+      "Segmentation fault",
+      "FATAL:"
+    ],
+    "script_stops_before_next_loop_iteration_on_validator_failure": true
+  },
+  "counts": {
+    "planned_processes": 6,
+    "started_processes": 3,
+    "individually_validated_json_results": 2,
+    "rejected_processes": 1,
+    "not_started_processes": 3,
+    "completed_accepted_cohorts": 0
+  },
+  "runs": [
+    {
+      "sequence": 1,
+      "label": "main-checkpoint11-1",
+      "status": "individual process accepted by original strict validator",
+      "accepted_result_file_written": true,
+      "accepted_by_this_cohort": false,
+      "assembly_sha256": "6af2e0bf88b0a436f1f352496ca50524adf8bab0e5c0f0f7badb0301ae3c6d46",
+      "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+      "started_utc": "2026-12-01T10:19:26.675571+00:00",
+      "raw_result_line": 53,
+      "raw_result_payload_sha256_without_newline": "b3f86b7fdd32cdc2b9fa5c583d4b9f85e768ac971c9c8a8b6f6d4d116ea18273",
+      "strict_engine_issues": [],
+      "raw_result_structural_and_coverage_inspection_passed": true,
+      "coverage": {
+        "holes": 0,
+        "coverage_samples": 6480,
+        "distance_metres": 420.0,
+        "renderer": "mobile",
+        "display": "headless",
+        "render_width_metres": 60000.0
+      },
+      "individual_raw_metrics_not_aggregated": {
+        "first_visible_ms": 2892,
+        "nearby_terrain_ms": 2983,
+        "terrain_complete_ms": 10080,
+        "initial_complete_ms": 10080,
+        "cave_discovery_ms": 2892,
+        "streaming_p50_ms": 0.419,
+        "streaming_p95_ms": 9.488,
+        "streaming_p99_ms": 17.905,
+        "streaming_worst_ms": 37.105,
+        "managed_process_allocated_bytes": 1756729288,
+        "managed_worker_allocated_bytes": 873579720,
+        "sampled_peak_working_set_bytes": 791781376,
+        "process_cpu_ms": 44280.0
+      },
+      "input_identity": {
+        "configuration_entries": 31,
+        "canonical_configuration_manifest_sha256": "b7928a28a60136bad398136b3658b2120b3fd8b4b3175814995469b0c38f59a7",
+        "original_identity_scope": "Files hashed immediately before engine launch and verified unchanged after exit; the unchanged benchmark fixture does not emit a loaded module identifier.",
+        "retrospective_current_pe_and_fixture_match_prelaunch": true,
+        "retrospective_current_configuration_mismatches": [],
+        "automatic_post_run_guard_reached": true,
+        "automatic_completed_utc": "2026-12-01T10:19:52.765570+00:00"
+      },
+      "artifacts": [
+        {
+          "path": "verification/controlled/main-checkpoint11-1.log",
+          "bytes": 24894,
+          "sha256": "b0c9c774bdf6b78220918771498c8baba7eb7371ee6905ff6324724599009a5f"
+        },
+        {
+          "path": "verification/controlled/main-checkpoint11-1.identity.json",
+          "bytes": 3953,
+          "sha256": "b8cf5a48de0da23fc021b68d16ffd4ae12c1cf2183e871c7f45b721d2b867574"
+        },
+        {
+          "path": "verification/checkpoint11-incomplete/main-checkpoint11-1.raw-result.json",
+          "bytes": 14918,
+          "sha256": "1b53b380bf05f375b798611339ee2c9d55be0fcf70f3db5a3e89a668a9f813ca"
+        },
+        {
+          "path": "verification/controlled/main-checkpoint11-1.json",
+          "bytes": 24459,
+          "sha256": "a0ba43b90a0759a20f600a7c28e2ea5b16a46670e49d4871973d84ea6cbd9e3c"
+        }
+      ],
+      "exit_evidence": {
+        "recorded_by_accepted_validator": 0,
+        "basis": "Accepted result metadata emitted only after the standalone timeout/Godot command returned successfully under set -euo pipefail and all strict checks passed."
+      },
+      "accepted_json_exactly_preserves_raw_result_fields": true
+    },
+    {
+      "sequence": 2,
+      "label": "candidate-checkpoint11-1",
+      "status": "individual process accepted by original strict validator",
+      "accepted_result_file_written": true,
+      "accepted_by_this_cohort": false,
+      "assembly_sha256": "38e1da14f1e8b41402e4bc63b35b1303e2767059615396f7ba009b8e047080df",
+      "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+      "started_utc": "2026-12-01T10:19:52.797127+00:00",
+      "raw_result_line": 18,
+      "raw_result_payload_sha256_without_newline": "8904243e5e633974ffc4dbd7d03d4a6db5ca218c9398454a9b4122247a8165b9",
+      "strict_engine_issues": [],
+      "raw_result_structural_and_coverage_inspection_passed": true,
+      "coverage": {
+        "holes": 0,
+        "coverage_samples": 6480,
+        "distance_metres": 420.0,
+        "renderer": "mobile",
+        "display": "headless",
+        "render_width_metres": 60000.0
+      },
+      "individual_raw_metrics_not_aggregated": {
+        "first_visible_ms": 1752,
+        "nearby_terrain_ms": 1825,
+        "terrain_complete_ms": 9367,
+        "initial_complete_ms": 9367,
+        "cave_discovery_ms": 2063,
+        "streaming_p50_ms": 0.541,
+        "streaming_p95_ms": 9.53,
+        "streaming_p99_ms": 17.441,
+        "streaming_worst_ms": 41.446,
+        "managed_process_allocated_bytes": 1795485664,
+        "managed_worker_allocated_bytes": 879179984,
+        "sampled_peak_working_set_bytes": 933957632,
+        "process_cpu_ms": 47490.0
+      },
+      "input_identity": {
+        "configuration_entries": 31,
+        "canonical_configuration_manifest_sha256": "b7928a28a60136bad398136b3658b2120b3fd8b4b3175814995469b0c38f59a7",
+        "original_identity_scope": "Files hashed immediately before engine launch and verified unchanged after exit; the unchanged benchmark fixture does not emit a loaded module identifier.",
+        "retrospective_current_pe_and_fixture_match_prelaunch": true,
+        "retrospective_current_configuration_mismatches": [],
+        "automatic_post_run_guard_reached": true,
+        "automatic_completed_utc": "2026-12-01T10:20:14.826829+00:00"
+      },
+      "artifacts": [
+        {
+          "path": "verification/controlled/candidate-checkpoint11-1.log",
+          "bytes": 122340,
+          "sha256": "751c1899701c4e4e37baa611920a08eaf79260fb8cdef91c0557bc291ac4c30f"
+        },
+        {
+          "path": "verification/controlled/candidate-checkpoint11-1.identity.json",
+          "bytes": 3958,
+          "sha256": "b180b629b61f95e66fdf47c09e718d1db31c107522fbf0b05a0d4a26fd7305bd"
+        },
+        {
+          "path": "verification/checkpoint11-incomplete/candidate-checkpoint11-1.raw-result.json",
+          "bytes": 120994,
+          "sha256": "730f909a83f9bd3f1f9fe1a7d5bbc476ecb01bf23a52c3ceb39fef272053550d"
+        },
+        {
+          "path": "verification/controlled/candidate-checkpoint11-1.json",
+          "bytes": 171312,
+          "sha256": "b6dbaba03d89e5488d7f5995c662d0b33132f7720d5fb0156dcc500a17f54b48"
+        }
+      ],
+      "exit_evidence": {
+        "recorded_by_accepted_validator": 0,
+        "basis": "Accepted result metadata emitted only after the standalone timeout/Godot command returned successfully under set -euo pipefail and all strict checks passed."
+      },
+      "accepted_json_exactly_preserves_raw_result_fields": true
+    },
+    {
+      "sequence": 3,
+      "label": "candidate-checkpoint11-2",
+      "status": "rejected by original strict validator; raw metrics excluded from acceptance",
+      "accepted_result_file_written": false,
+      "accepted_by_this_cohort": false,
+      "assembly_sha256": "38e1da14f1e8b41402e4bc63b35b1303e2767059615396f7ba009b8e047080df",
+      "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+      "started_utc": "2026-12-01T10:20:14.868373+00:00",
+      "raw_result_line": 18,
+      "raw_result_payload_sha256_without_newline": "edf43c8bd600535879590053b71e520a7759bb1aab3917ab7da97ff4d998765c",
+      "strict_engine_issues": [
+        {
+          "line": 22,
+          "text": "WARNING: ObjectDB instances leaked at exit (run with --verbose for details).",
+          "matched_tokens": [
+            "ObjectDB instances leaked",
+            "leaked at exit"
+          ]
+        }
+      ],
+      "raw_result_structural_and_coverage_inspection_passed": true,
+      "coverage": {
+        "holes": 0,
+        "coverage_samples": 6444,
+        "distance_metres": 420.0,
+        "renderer": "mobile",
+        "display": "headless",
+        "render_width_metres": 60000.0
+      },
+      "individual_raw_metrics_not_aggregated": {
+        "first_visible_ms": 1591,
+        "nearby_terrain_ms": 1661,
+        "terrain_complete_ms": 8852,
+        "initial_complete_ms": 8852,
+        "cave_discovery_ms": 1911,
+        "streaming_p50_ms": 0.56,
+        "streaming_p95_ms": 10.095,
+        "streaming_p99_ms": 16.214,
+        "streaming_worst_ms": 107.187,
+        "managed_process_allocated_bytes": 1840067000,
+        "managed_worker_allocated_bytes": 874007112,
+        "sampled_peak_working_set_bytes": 924241920,
+        "process_cpu_ms": 45710.0
+      },
+      "input_identity": {
+        "configuration_entries": 31,
+        "canonical_configuration_manifest_sha256": "b7928a28a60136bad398136b3658b2120b3fd8b4b3175814995469b0c38f59a7",
+        "original_identity_scope": "Files hashed immediately before engine launch and verified unchanged after exit; the unchanged benchmark fixture does not emit a loaded module identifier.",
+        "retrospective_current_pe_and_fixture_match_prelaunch": true,
+        "retrospective_current_configuration_mismatches": [],
+        "automatic_post_run_guard_reached": false,
+        "automatic_completed_utc": null
+      },
+      "artifacts": [
+        {
+          "path": "verification/controlled/candidate-checkpoint11-2.log",
+          "bytes": 121992,
+          "sha256": "121ca081fe8ad2169c617d4a64f09cda7dfd38638aac350d1474108e0760ebf1"
+        },
+        {
+          "path": "verification/controlled/candidate-checkpoint11-2.identity.json",
+          "bytes": 3958,
+          "sha256": "37cf7cc0b685c1461a06d6190dafee51557a0e38af605619757cc6b6e85841dc"
+        },
+        {
+          "path": "verification/checkpoint11-incomplete/candidate-checkpoint11-2.raw-result.json",
+          "bytes": 120522,
+          "sha256": "d920b6c029b559784296b8183ed435bc8aebea333b54097e9e9c505c6e32762b"
+        }
+      ],
+      "exit_evidence": {
+        "inferred_native_exit_code": 0,
+        "direct_fresh_process_receipt_available": false,
+        "reported_wrapper_exit_code": 1,
+        "reported_root_session_id": 35377,
+        "basis": "Root reported session35377 reaching the validator and exiting1 on this exact warning. In the preserved launcher, a standalone timeout180 Godot invocation precedes Python validation under set -euo pipefail; validator execution implies that command returned0. This is control-flow inference, not a newly captured wait/return-code receipt."
+      },
+      "post_run_guard_limitation": "The Python validator rejects engine issues before parsing the result and before PE/fixture/config revalidation. Its generic prelaunch identity scope therefore must not be read as proof that automatic post-run checks completed for this failed row. A separate read-only current-state comparison is recorded here.",
+      "shutdown_tail": [
+        {
+          "line": 19,
+          "text": "Terrain startup [9]: terrain shutdown starting"
+        },
+        {
+          "line": 20,
+          "text": "Terrain startup [10]: cave workers joined"
+        },
+        {
+          "line": 21,
+          "text": "Terrain startup [11]: terrain shutdown completed"
+        },
+        {
+          "line": 22,
+          "text": "WARNING: ObjectDB instances leaked at exit (run with --verbose for details)."
+        },
+        {
+          "line": 23,
+          "text": "     at: cleanup (core/object/object.cpp:2641)"
+        }
+      ]
+    }
+  ],
+  "not_started": [
+    {
+      "sequence": 4,
+      "label": "main-checkpoint11-2",
+      "status": "not started because the launcher stopped after the third process validator failure",
+      "files_present": []
+    },
+    {
+      "sequence": 5,
+      "label": "main-checkpoint11-3",
+      "status": "not started because the launcher stopped after the third process validator failure",
+      "files_present": []
+    },
+    {
+      "sequence": 6,
+      "label": "candidate-checkpoint11-3",
+      "status": "not started because the launcher stopped after the third process validator failure",
+      "files_present": []
+    }
+  ],
+  "candidate_build_and_current_state_validation": {
+    "checked_utc": "2026-12-01T10:28:33.635048+00:00",
+    "build_git_head": "02a05351d30a07bbcb7a902ec0674329dc23cffe",
+    "build_started_utc": "2026-12-01T10:17:24.892445+00:00",
+    "assembly_sha256": "38e1da14f1e8b41402e4bc63b35b1303e2767059615396f7ba009b8e047080df",
+    "archived_pe_matches_current_and_both_candidate_prelaunch_identities": true,
+    "source_entries": 421,
+    "canonical_source_manifest_sha256": "81b9320b51abe3e15112a8b6d56c666bc9e5f8454349633d204d7919fb451b5a",
+    "source_missing": [],
+    "source_changed": [],
+    "source_unchanged_during_build": true,
+    "build_exit_code": 0,
+    "all_three_current_projects_match_their_prelaunch_pe_fixture_and31_config_entries": true,
+    "all_three_fixture_and_configuration_manifests_equal": true,
+    "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+    "canonical_configuration_manifest_sha256": "b7928a28a60136bad398136b3658b2120b3fd8b4b3175814995469b0c38f59a7",
+    "retrospective_scope": "Hashes were reread from current project files while preparing this report. They match the saved build33 manifest and prelaunch identities; this does not invent an automatic post-run receipt for the rejected third process.",
+    "artifacts": [
+      {
+        "path": "verification/build33/source-identity.json",
+        "bytes": 49561,
+        "sha256": "02a10dfb5b8cda2f33a3897f8c13828de105f4d4cf88ee1df4836336f6f0e8d9"
+      },
+      {
+        "path": "verification/build33/build-receipt.json",
+        "bytes": 276,
+        "sha256": "0f94b07e9c324396ec3d97a52473f45ac45baffc566fda710f4bd85752154218"
+      },
+      {
+        "path": "verification/build33/build.log",
+        "bytes": 184,
+        "sha256": "8a8c138b2ad898cae4e0e2a35a601ed45b863463ed2c3e558d5a19180110160e"
+      },
+      {
+        "path": "verification/build33/PredatorIsle.dll",
+        "bytes": 4805120,
+        "sha256": "38e1da14f1e8b41402e4bc63b35b1303e2767059615396f7ba009b8e047080df"
+      },
+      {
+        "path": "verification/build33/source-snapshot.tar.gz",
+        "bytes": 1037248,
+        "sha256": "fdf74620414b0d38c48e6e8e60e49663d536345764532bb53832721abce61d35"
+      }
+    ]
+  },
+  "failure": {
+    "label": "candidate-checkpoint11-2",
+    "phase": "strict log validation after Godot returned",
+    "warning": "WARNING: ObjectDB instances leaked at exit (run with --verbose for details).",
+    "source_location": "cleanup (core/object/object.cpp:2641)",
+    "throughput_result_preceded_warning": true,
+    "terrain_shutdown_markers_preceded_warning": true,
+    "native_exit_code_inference": {
+      "inferred_native_exit_code": 0,
+      "direct_fresh_process_receipt_available": false,
+      "reported_wrapper_exit_code": 1,
+      "reported_root_session_id": 35377,
+      "basis": "Root reported session35377 reaching the validator and exiting1 on this exact warning. In the preserved launcher, a standalone timeout180 Godot invocation precedes Python validation under set -euo pipefail; validator execution implies that command returned0. This is control-flow inference, not a newly captured wait/return-code receipt."
+    },
+    "underlying_native_lifetime_cause": "Not established by this cohort. No leak class, retained owner or causative source change is inferred from the warning alone."
+  },
+  "limits": [
+    "No median, ratio, local allowance, pass/fail comparison against main or completed-cohort claim is computed.",
+    "The two accepted individual processes are preserved as individual evidence only; they do not establish repeatability or a complete six-run comparison.",
+    "The rejected candidate raw result has zero observed holes and a full420m route, but that does not override the exit-leak rejection or make its metrics acceptable.",
+    "The failed row includes its107.187ms raw worst streaming slice in preserved raw metrics; it is not silently dropped as an outlier or substituted with a clean rerun.",
+    "Post-failure current hash equality is distinguished from automatic within-run input checks, which were not reached for the rejected third row.",
+    "No engine, build, rerun, profiler, runtime source change, validator relaxation or repository report edit was performed for this report."
+  ],
+  "canonical_manifest_hash_encoding": "UTF-8 json.dumps(manifest, sort_keys=True, separators=(comma,colon), ensure_ascii=False)"
+}

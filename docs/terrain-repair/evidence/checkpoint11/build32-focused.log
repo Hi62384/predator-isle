@@ -1,0 +1,11 @@
+cave-border-fit: PASS; sampled private peak 276.8 MiB
+Cave border cache parity: 288 exact geometry comparisons; interior readback, retained source, exposure, replacement and retirement checks passed
+Cave border classification/fitting checks passed: 806.
+cave-entrance-proximity: PASS; sampled private peak 260.5 MiB
+Cave entrance proximity checks passed: 8783
+terrain-transition-allocation: PASS; sampled private peak 220.6 MiB
+Transition allocation checks passed: 9400.
+terrain-saved-configuration-owner: PASS; sampled private peak 668.8 MiB
+Fixed saved configuration owner checks passed: 242
+terrain-resource-scope: PASS; sampled private peak 331.5 MiB
+C# terrain resource-scope checks passed: 2476

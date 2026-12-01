@@ -1,0 +1,33 @@
+Godot Engine v4.6.1.stable.mono.official.14d19694e - https://godotengine.org
+
+Frame pacing software fixture: 3 outer rings; production terrain settings unchanged.
+Terrain startup [1]: terrain initialization starting
+Terrain startup journal: /home/agent/.local/share/godot/app_userdata/Predator Isle/diagnostics/terrain-startup-20261201T1011427186475Z-342.jsonl
+Terrain startup [2]: configuration_ms
+Terrain startup [3]: production materials loading
+Terrain startup [4]: materials_ms
+Terrain startup [5]: surface_resources_ms
+Terrain startup [6]: initial_position_ms
+Terrain startup [7]: cave_setup_and_plan_ms
+Terrain startup [8]: terrain streaming started; seed=73921; workers=4; nested=True
+Frame pacing startup: 3.6s active=83 ready=98/312 workers=4 jobs=[{ "key": (-2, 1, 3), "level": 3, "seconds": 0.016262, "stage": "surface samples" }, { "key": (-1, -2, 3), "level": 3, "seconds": 0.050223, "stage": "complete" }, { "key": (1, 1, 3), "level": 3, "seconds": 0.016537, "stage": "surface samples" }] cave=Shared caves: 0/0 cells, 1 jobs; entrance awaiting terrain rim for nearby entrance
+Graph biome regions crystal:2, default:689, frozen:1 | extent 202–1200m error=
+Flight starts with 312 published chunks
+After stopping: first same-key replacement -1.00s, complete 0.02s, terrain ticks=1
+Frame pacing stationary frame: n=181 mean=16.667ms p50=16.667ms p95=16.667ms p99=16.667ms max=16.667ms
+Frame pacing moving frame: n=1798 mean=16.712ms p50=16.667ms p95=16.667ms p99=18.056ms max=41.500ms
+Frame pacing moving while loading: n=641 mean=16.768ms p50=16.667ms p95=16.667ms p99=18.056ms max=41.500ms
+Frame pacing stationary render GPU: n=181 mean=0.000ms p50=0.000ms p95=0.000ms p99=0.000ms max=0.000ms
+Frame pacing moving render GPU: n=1798 mean=0.000ms p50=0.000ms p95=0.000ms p99=0.000ms max=0.000ms
+Frame pacing stationary render CPU: n=181 mean=0.000ms p50=0.000ms p95=0.000ms p99=0.000ms max=0.000ms
+Frame pacing stationary streaming CPU: n=181 mean=0.253ms p50=0.184ms p95=0.519ms p99=2.342ms max=3.972ms
+Frame pacing moving streaming CPU: n=1797 mean=1.883ms p50=0.492ms p95=7.906ms p99=15.715ms max=50.720ms
+Frame pacing coverage: 1797/1797, ground holes=0/16173, initial=312, active=300, new_cells=38, error=
+Moving ring 2/3 newly visible tiles: 18/3; first seen at 7.01/26.25 seconds
+FLIGHT speed=35 cells=38 near=1797/1797 longest=0.95s active=300 error=
+Coverage audit: 16173 terrain samples, 0 uncovered, 0 entrance frames, 0 unstitched
+Long flight route: duration=30s, turn=27s, crossed800m=True, end=(236.03075, 113.13994, -742.0955)
+Terrain startup [9]: terrain shutdown starting
+Terrain startup [10]: cave workers joined
+Terrain startup [11]: terrain shutdown completed
+FLIGHT_OBSERVER passed=True, physical=3240, misses=0, visual_missing=0, peak_working_set=1089925120
