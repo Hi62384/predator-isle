@@ -1,11 +1,24 @@
 {
-  "schema_version": 1,
-  "status": "source-reviewed; finite validation activation prepared; execution pending",
+  "schema_version": 2,
+  "status": "source-reviewed inert diagnostic continuation; not compiled or executed",
   "repository": "Hi62384/predator-isle",
   "intended_branch": "dev/terrain-cliff-startup",
-  "parent_commit": "97cef2336d3d91d1c2f58955a2ff99b797283efb",
-  "parent_tree": "1d29063d32e75f9a6f023ff13fe1bdf4549614fa",
+  "parent_commit": "452724dd5d2636e35d4aea544edea5dab8f6857d",
+  "parent_tree": "b7bb2035b7ef6568815d18afe8bf4c8b905eaa06",
+  "runtime_base_commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+  "runtime_base_tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
+  "activation_owner": "Root only; no ref, commit, build, engine or CI action was performed by the proposal authors.",
   "ancestry": [
+    {
+      "commit": "452724dd5d2636e35d4aea544edea5dab8f6857d",
+      "tree": "b7bb2035b7ef6568815d18afe8bf4c8b905eaa06",
+      "role": "Docs-only preservation of observed baseline reference loss"
+    },
+    {
+      "commit": "03aad20beeb2747f9dd6b9e86acce3301bdc44d6",
+      "tree": "9dc203ad92050d838a226344287a23eccf91ae44",
+      "role": "Previous revised fixture/Vulkan activation; actual baseline reference equality failed"
+    },
     {
       "commit": "97cef2336d3d91d1c2f58955a2ff99b797283efb",
       "tree": "1d29063d32e75f9a6f023ff13fe1bdf4549614fa",
@@ -27,19 +40,16 @@
       "role": "unchanged original runtime control"
     }
   ],
-  "runtime_base_commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
-  "runtime_base_tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
-  "changed_path_count_including_this_manifest": 7,
-  "cumulative_changed_path_count_from_runtime_base": 24,
+  "fetch_depth": 7,
   "direct_changed_paths": [
     ".github/diagnostics/cliff-startup-validation/Program.cs",
     ".github/diagnostics/cliff-startup-validation/generated-csharp-uids.json",
     ".github/diagnostics/cliff-startup-validation/manifest.json",
     ".github/diagnostics/cliff-startup-validation/source-contract.json",
     ".github/workflows/terrain-cliff-startup.yml",
-    "tools/csharp/CliffStartupFallbackChecks.cs",
-    "tools/csharp/CollisionPreparationCheck.cs"
+    "tools/csharp/CliffStartupFallbackChecks.cs"
   ],
+  "changed_path_count_including_this_manifest": 6,
   "cumulative_changed_paths": [
     ".github/diagnostics/cliff-startup-validation/Checks.cs",
     ".github/diagnostics/cliff-startup-validation/CliffStartupValidation.csproj",
@@ -60,273 +70,326 @@
     "docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/README.md",
     "docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/job.log",
     "docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/result.json",
+    "docs/terrain-repair/recovery/focused-regressions/cliff-startup-reference-loss/README.md",
+    "docs/terrain-repair/recovery/focused-regressions/cliff-startup-reference-loss/engine.log",
+    "docs/terrain-repair/recovery/focused-regressions/cliff-startup-reference-loss/job.log",
+    "docs/terrain-repair/recovery/focused-regressions/cliff-startup-reference-loss/result.json",
+    "docs/terrain-repair/recovery/focused-regressions/cliff-startup-reference-loss/selected-evidence.json",
+    "docs/terrain-repair/recovery/focused-regressions/cliff-startup-reference-loss/semantic.json",
     "scripts/csharp/terrain/ChunkTerrainMaterials.cs",
     "scripts/csharp/terrain/ChunkTerrainStartup.cs",
     "tools/csharp-runner/Program.cs",
     "tools/csharp/CliffStartupFallbackChecks.cs",
     "tools/csharp/CollisionPreparationCheck.cs"
   ],
+  "cumulative_changed_path_count_from_runtime_base": 30,
   "files": [
     {
-      "path": "scripts/csharp/terrain/ChunkTerrainStartup.cs",
-      "group": "runtime",
-      "git_blob": "7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7",
-      "bytes": 17862,
-      "sha256": "aec8e8e1a0574fb510970c7890b9df7345d8fe963e3a1956dad91b02c3824367"
-    },
-    {
-      "path": "scripts/csharp/terrain/ChunkTerrainMaterials.cs",
-      "group": "runtime",
-      "git_blob": "8f78d4ad108ba206b472b4acc65ce2b2354dddaf",
-      "bytes": 12562,
-      "sha256": "805ee140173af77b029acb3b1d32998d14b6d0a85f9958f28c915d0e6b997013"
-    },
-    {
       "path": "tools/csharp/CliffStartupFallbackChecks.cs",
-      "group": "fixture",
-      "git_blob": "bd8bff4bfa6774029a0dd5e8d697bee72ce0f629",
-      "bytes": 25144,
-      "sha256": "5b2b79dd4e54cf96aa8fecd243a5b62a66caea6c6d5a063f2206c662ba69de29"
-    },
-    {
-      "path": "tools/csharp/CollisionPreparationCheck.cs",
-      "group": "fixture",
-      "git_blob": "f32ea681c881066883ffd604db1f825a3969f269",
-      "bytes": 20660,
-      "sha256": "1a62f5d3d1723375bd0d6cad65ed8e940c36e0414b680492dfb376d6258c9a4a"
-    },
-    {
-      "path": "tools/csharp-runner/Program.cs",
-      "group": "fixture",
-      "git_blob": "7acf2e9e2cb966648778fab927a8bdaf162f1f33",
-      "bytes": 26686,
-      "sha256": "f92d17d8dfaa6ace075ae899a6cb88197b9c2a04add14e7ce372a33b1c089bd0"
+      "prior_git_blob": "bd8bff4bfa6774029a0dd5e8d697bee72ce0f629",
+      "git_blob": "8b91474fd462de9f0c176def1360e7b5ba4548f3",
+      "sha256": "8c59287bd452c8e66c07d7abafa532b0dc6f2c3f19b13bbfa2150b9557905903",
+      "utf8_bytes": 42393
     },
     {
       "path": ".github/diagnostics/cliff-startup-validation/Program.cs",
-      "group": "validation",
-      "git_blob": "1746a0f9964fe9cbfc7ac5207ebd86d045e4343a",
-      "bytes": 23860,
-      "sha256": "c6f1737bab9a10bb57e3efaff5c6466e24e2ce0f7bcfb8b8bfabb70d19ca34e6"
-    },
-    {
-      "path": ".github/diagnostics/cliff-startup-validation/Checks.cs",
-      "group": "validation",
-      "git_blob": "16b299752b495be71c5da5072d00d1400234463c",
-      "bytes": 15489,
-      "sha256": "e90fd8a8b816ab61afb7ef8a77ac3eb98a491a9ef77bcb96980840517a14862d"
-    },
-    {
-      "path": ".github/diagnostics/cliff-startup-validation/CliffStartupValidation.csproj",
-      "group": "validation",
-      "git_blob": "c658bf32c19e7d2335f035f7ea182b2aebc960c4",
-      "bytes": 686,
-      "sha256": "1105120df3b175176701e17f1cc16984ed95cab34c8f54831af38d0fe83e60f5"
+      "prior_git_blob": "1746a0f9964fe9cbfc7ac5207ebd86d045e4343a",
+      "git_blob": "260591b178c67cb9642badebe8e178753cf2c38d",
+      "sha256": "cd6f7112fc5f7528dc5759f2bc1532553feda683cbf0601fcaa0239cd2502db4",
+      "utf8_bytes": 23860
     },
     {
       "path": ".github/diagnostics/cliff-startup-validation/source-contract.json",
-      "group": "validation",
-      "git_blob": "823fedce29097c17f67ecbfc9996a1fc556d7f0f",
-      "bytes": 4735,
-      "sha256": "0cd58d6923e05e41a9bd17be34a2a97dff6f1a222efebeeca59318679008a9c1"
-    },
-    {
-      "path": ".github/diagnostics/cliff-startup-validation/run-components.sh",
-      "group": "orchestration",
-      "git_blob": "b1eea6d1881aa3b3027aeb18db80c1134c7473fc",
-      "bytes": 3943,
-      "sha256": "227284a7ec51b886549cd011bce3a3d5700575958b3abf3376d3b0f9f6590b06"
-    },
-    {
-      "path": ".github/diagnostics/cliff-startup-validation/runtime-proposal.json",
-      "group": "provenance",
-      "git_blob": "19be7e5a5cbfb2e15a1dfa1ec7d6a98d6cd56a3b",
-      "bytes": 9404,
-      "sha256": "46c2bb5fc082b4c70d8c80c95b59cd5fe3f1f705cf791917cd6aea6a99ddc4c2"
-    },
-    {
-      "path": ".github/diagnostics/cliff-startup-validation/README.md",
-      "group": "documentation",
-      "git_blob": "f75b3326ebd0bdff8141008dd6977bc52bab3311",
-      "bytes": 7396,
-      "sha256": "61a3302a4d5d64f44c53d1467b4f7d65623a3a4756d66560752daf9efe092000"
-    },
-    {
-      "path": ".github/workflows/terrain-cliff-startup.yml",
-      "group": "workflow",
-      "git_blob": "99c02e8ef757a70e995ac9d87b457efc7dbcdbf5",
-      "bytes": 31448,
-      "sha256": "118b53c34d2cefcd630e5d3c3254bc9eda3b1e6c66ae644fdeeaf5a6ae9feef1"
-    },
-    {
-      "path": ".github/diagnostics/cliff-startup-validation/guard-import-uids.py",
-      "group": "administrative-import-bookkeeping",
-      "git_blob": "eb97a7a46503fad1258670834c157b89dbf4db19",
-      "sha256": "bcca453224a90d756ab7b4b418037ee69aa8b820e9689cf33115f5e1c62f9051",
-      "bytes": 22863
+      "prior_git_blob": "823fedce29097c17f67ecbfc9996a1fc556d7f0f",
+      "git_blob": "65b408daf5bd734a95941eec31001f80bd07a23d",
+      "sha256": "104bc6560a4f20e0af3d070decf2eeb5ef464074b2e4914355f0357f7936b352",
+      "utf8_bytes": 4735
     },
     {
       "path": ".github/diagnostics/cliff-startup-validation/generated-csharp-uids.json",
-      "group": "exact-pinned-source-sidecar-policy",
-      "git_blob": "02ef14a04fa99aed0e6c20c57f704feba471a044",
-      "sha256": "d21e668e9c325ba022a7e59efab9f8bb115edc705383892441c7ba07f0affc55",
-      "bytes": 19387
+      "prior_git_blob": "02ef14a04fa99aed0e6c20c57f704feba471a044",
+      "git_blob": "88d0a383662270323d8bf6a1979673545ea6a58a",
+      "sha256": "b869ee444d811ff5ae448715bd0b87ae751d47ee2a58c188cfb8b3debfc9793e",
+      "utf8_bytes": 19387
     },
     {
-      "path": "docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/README.md",
-      "git_blob": "9964534af68c29075c5873c5e37784d1d617fac1",
-      "group": "preserved-first-import-failure",
-      "sha256": "cf594bacd443e27e9959323ea9e6f6076201a72e3bbdde3a74979b42a98e09de",
-      "bytes": 4111
-    },
-    {
-      "path": "docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/result.json",
-      "git_blob": "915c1405da310a59c5c29c17c1df3fe3171b3c10",
-      "group": "preserved-first-import-failure",
-      "sha256": "56f086208812a7bf8c3a4cecc5145984a10fa4aaf57ebc6ee15b3691ae5a0c59",
-      "bytes": 11826
-    },
-    {
-      "path": "docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/job.log",
-      "git_blob": "f0aad11018b61c6681dbe552692283eb9ad06f5c",
-      "group": "preserved-first-import-failure",
-      "sha256": "6adad551bb053f502de72fc274fa52ffa09f140230e1e243f368c7ff62866b8d",
-      "bytes": 929775
+      "path": ".github/workflows/terrain-cliff-startup.yml",
+      "prior_git_blob": "99c02e8ef757a70e995ac9d87b457efc7dbcdbf5",
+      "git_blob": "7b6c6821d5f7771ddac8cdf56d3c1563bb94e505",
+      "sha256": "82d8bf890f3f1748635f32b2b99361a69ccb848640726e4d57cfd2388f4f7d9f",
+      "utf8_bytes": 32576
     }
   ],
-  "original_proposal": {
-    "git_blob": "19be7e5a5cbfb2e15a1dfa1ec7d6a98d6cd56a3b",
-    "scope": "Historical original runtime and fixture proposal; only the two observation/error-reporting fixture blobs are superseded here. The two production runtime blobs and runner remain unchanged."
-  },
+  "manifest_identity": "The new activation tree binds this sixth modified file; the unchanged workflow records its exact before/after proposal hashes. It does not adjudicate native outcomes.",
   "prior_manifest": {
-    "git_blob": "48c0bc6fca02bc73a0f4c1347dcfd8b44047d265",
-    "commit": "97cef2336d3d91d1c2f58955a2ff99b797283efb"
+    "git_blob": "a09e2ed30fb47db1a2e13d2aac247805afcf2a03",
+    "parent_commit": "452724dd5d2636e35d4aea544edea5dab8f6857d",
+    "scope": "Preserved historical source/environment proposal, not a passed validation result."
   },
-  "prior_results": {
-    "original_import_failure": {
+  "previous_failures": {
+    "import_failure": {
       "commit": "456ce80d8a6136310273747226fbb0018b9c4628",
-      "run_id": 46725803112,
-      "job_id": 142923306853,
-      "conclusion": "failed",
+      "run": 46725803112,
+      "job": 142923306853,
       "native_cases_started": 0,
-      "reason": "Undeclared generated C# UID sidecar rejected by import guard.",
-      "result": "docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/result.json"
+      "status": "failed; undeclared importer-generated sidecar",
+      "preserved_result": "docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/result.json"
     },
-    "unexpected_first_native_failure": {
+    "first_native_failure": {
       "commit": "ea82db2d54eddc4c7d87eca21660522b80c5af0d",
-      "run_id": 46732808221,
-      "job_id": 142948490289,
-      "conclusion": "failed",
-      "administrative_controls_passed": 43,
-      "adjudicator_controls_passed": 55,
-      "original_native_guard_controls_passed": 91,
-      "original_capture_controls_passed": 74,
-      "generated_uid_count_per_role": 83,
+      "run": 46732808221,
+      "job": 142948490289,
       "native_cases_started": 1,
-      "role": "baseline",
-      "pid": 3917,
-      "actual_native_exit": 1,
-      "joined_and_drained": true,
-      "unchanged_input_count": 1364,
-      "sampled_peak_private_bytes": 1405427712,
-      "runtime_error_line_count": 6,
-      "unique_errors": 3,
-      "semantic_available": false,
-      "expected_original_rejection_accepted": false,
+      "actual_baseline_native_exit": 1,
+      "expected_control_accepted": false,
       "candidate_started": false,
       "lifetime_started": false,
-      "errors": [
-        "Required extension VK_KHR_surface not found.",
-        "Condition err != OK at rendering_context_driver_vulkan.cpp928.",
-        "Completed startup/cleanup changed native reference counts on borrowed saved textures."
+      "status": "failed; Vulkan initialization errors plus terminal reference assertion, with no semantic report",
+      "preserved_commit": "97cef2336d3d91d1c2f58955a2ff99b797283efb"
+    },
+    "observed_reference_loss": {
+      "commit": "03aad20beeb2747f9dd6b9e86acce3301bdc44d6",
+      "tree": "9dc203ad92050d838a226344287a23eccf91ae44",
+      "run": 46739739008,
+      "job": 142973275647,
+      "status": "unexpected-baseline-native-reference-failure; candidate and lifetime not executed",
+      "preserved_commit": "452724dd5d2636e35d4aea544edea5dab8f6857d",
+      "actual_baseline_native_exit": 1,
+      "native_pid": 4281,
+      "joined": true,
+      "pipes_drained": true,
+      "runtime_error_line_count": 2,
+      "guarded_inputs": 1364,
+      "inputs_unchanged": true,
+      "game_pe_sha256": "7d6eff918f1abcabc3d6c6c9651907ac3c58423e3c5aa9d48c85ccb07742ce58",
+      "sampled_peak_private_bytes": 1588539392,
+      "semantic_checks": 330,
+      "semantic_passed": false,
+      "before_references": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
       ],
-      "reference_delta": "Not emitted by the original fixture; sign, size and cause remain unknown.",
-      "functional_control_flow": "The terminal equality assertion is after the owner using block, so preceding functional assertions completed without a managed exception; their values were not emitted.",
-      "preserved_commit": "97cef2336d3d91d1c2f58955a2ff99b797283efb",
-      "result": "docs/terrain-repair/recovery/focused-regressions/cliff-startup-component-failure/result.json",
+      "after_references": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "all_recorded_textures_root_layers_valid": true,
+      "before_owner_dispose_references": [
+        6,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "after_owner_dispose_references": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "gc_counts_at_both_disposal_boundaries": [
+        7,
+        7,
+        7
+      ],
+      "interpretation": "The original equality correctly failed. The recorded synchronous release does not identify the initial third reference's owner, nor establish an incorrect resource disposal. Earlier collections and live material-cache references can offset each other.",
+      "candidate_started": false,
+      "lifetime_started": false,
+      "expected_control_accepted": false,
+      "result_path": "docs/terrain-repair/recovery/focused-regressions/cliff-startup-reference-loss/result.json",
+      "result_git_blob": "7955dfdb7f55c713911cfeebd09385564232118d",
       "documents": [
         {
-          "path": "docs/terrain-repair/recovery/focused-regressions/cliff-startup-component-failure/README.md",
-          "sha": "824afe643eae1060c6d00e243ce29e3c0b55a664",
-          "size": 4815,
-          "type": "file"
+          "path": "docs/terrain-repair/recovery/focused-regressions/cliff-startup-reference-loss/README.md",
+          "git_blob": "f12cb4e661c44448632dee17ecac53a238414892",
+          "utf8_bytes": 5753
         },
         {
-          "path": "docs/terrain-repair/recovery/focused-regressions/cliff-startup-component-failure/engine.log",
-          "sha": "fa419968b1b1b73947755e7ae4c67f629c5b31a0",
-          "size": 3692,
-          "type": "file"
+          "path": "docs/terrain-repair/recovery/focused-regressions/cliff-startup-reference-loss/engine.log",
+          "git_blob": "cb5c52a175b1481af4f3cb720f3bb0a0b23e44f1",
+          "utf8_bytes": 13030
         },
         {
-          "path": "docs/terrain-repair/recovery/focused-regressions/cliff-startup-component-failure/job.log",
-          "sha": "06642d10773fb8ecace09fbf152f0be998cec60c",
-          "size": 1541336,
-          "type": "file"
+          "path": "docs/terrain-repair/recovery/focused-regressions/cliff-startup-reference-loss/job.log",
+          "git_blob": "8d19cceb842f478b659ca719141c1b91cf1dd012",
+          "utf8_bytes": 1711578
         },
         {
-          "path": "docs/terrain-repair/recovery/focused-regressions/cliff-startup-component-failure/result.json",
-          "sha": "c1b2f8e2420a4b732fa9f685160d261913320601",
-          "size": 15149,
-          "type": "file"
+          "path": "docs/terrain-repair/recovery/focused-regressions/cliff-startup-reference-loss/result.json",
+          "git_blob": "7955dfdb7f55c713911cfeebd09385564232118d",
+          "utf8_bytes": 24418
         },
         {
-          "path": "docs/terrain-repair/recovery/focused-regressions/cliff-startup-component-failure/selected-evidence.json",
-          "sha": "351ac69e0eab3581081646c0ba7760667eb38dd2",
-          "size": 244879,
-          "type": "file"
+          "path": "docs/terrain-repair/recovery/focused-regressions/cliff-startup-reference-loss/selected-evidence.json",
+          "git_blob": "18090bdbc62d17b0c6ee5bb59f6857bbb7d33485",
+          "utf8_bytes": 255377
+        },
+        {
+          "path": "docs/terrain-repair/recovery/focused-regressions/cliff-startup-reference-loss/semantic.json",
+          "git_blob": "fa70896b33a4209911533dd5cb8a8f17f36775ee",
+          "utf8_bytes": 95794
         }
-      ]
+      ],
+      "raw_evidence_identity": {
+        "raw_job": {
+          "path": "job.log",
+          "git_blob": "8d19cceb842f478b659ca719141c1b91cf1dd012",
+          "sha256": "8929f36a356fbb8b069d2bf6271091ce7165f52489179abaaa3e501832b8a635",
+          "bytes": 1711578
+        },
+        "semantic": {
+          "path": "semantic.json",
+          "git_blob": "fa70896b33a4209911533dd5cb8a8f17f36775ee",
+          "bytes": 95794,
+          "sha256": "1e903fc9c1afc2168f7323346fd36ba205330c73f1750bc020c83d81f78e8c87"
+        },
+        "engine": {
+          "path": "engine.log",
+          "git_blob": "cb5c52a175b1481af4f3cb720f3bb0a0b23e44f1",
+          "bytes": 13030,
+          "sha256": "63bf8acad34da0d4728cd7afd925703fc3dc8aee22dd64307397964a9d46244e"
+        },
+        "relay_payloads": 36,
+        "complete_original_payloads_verified": 24,
+        "missing_candidate_stage_files": 12,
+        "selected_bundle": "selected-evidence.json",
+        "artifact": {
+          "id": 15537558044,
+          "name": "cliff-startup-component-evidence",
+          "size_in_bytes": 7367345,
+          "url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15537558044",
+          "archive_download_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15537558044/zip",
+          "expired": false,
+          "created_at": "2026-12-01T20:44:35Z",
+          "expires_at": "2026-12-08T20:44:34Z",
+          "updated_at": "2026-12-01T20:44:35Z",
+          "digest": "sha256:79d0fc913da991e4011c08b21752ffff10d1490e705e6a9c0e1ed846cb5e1bdd",
+          "workflow_run": {
+            "id": 46739739008,
+            "repository_id": 1416151977,
+            "head_repository_id": 1416151977,
+            "head_branch": "dev/terrain-cliff-startup",
+            "head_sha": "03aad20beeb2747f9dd6b9e86acce3301bdc44d6"
+          }
+        },
+        "consistency_checks": [
+          "Original workflow failure preserved",
+          "Single failed actual baseline/semantic/outer",
+          "Owned process joined/drained before after-snapshot",
+          "All 1364 native inputs unchanged",
+          "All outer source/PE/guard exits zero",
+          "Original bounds maintained",
+          "Actual loaded/disk PE identity agrees",
+          "Executed revised fixtures match",
+          "Actual baseline production source pins retained",
+          "Partial semantic records actual assertions/cases/comparisons",
+          "Body/cleanup completed but final reference acceptance failed",
+          "Exact all-six before/after counts",
+          "All 13 phase rows keep borrowed textures valid",
+          "Observed synchronous cleanup release and unchanged collection counters",
+          "Saved root and layers still valid",
+          "Original renderer and compression setting retained",
+          "Previous Vulkan errors absent; reference assertion remains two scanned lines",
+          "Vulkan capability actual exit zero",
+          "No credential markers in preserved raw log",
+          "Capability output lists required surface support with empty stderr",
+          "Original package/ICD inventory contents independently verified"
+        ],
+        "credential_marker_scan_clear": true
+      }
     }
   },
-  "fixture_diagnostic_change": {
-    "original_fixture_blob": "685d51f7126a6ecf1e87bf6fa5814c60f38e868b",
-    "revised_fixture_blob": "bd8bff4bfa6774029a0dd5e8d697bee72ce0f629",
-    "original_host_blob": "de6d088a2212fd19a453fd511cb6d88d1c620afc",
-    "revised_host_blob": "f32ea681c881066883ffd604db1f825a3969f269",
-    "all_21_require_calls_preserved": true,
-    "helper_and_owner_cleanup_tail_byte_identical": true,
-    "data": "Caller-owned result populated incrementally with original eight cases, thirteen native layer comparisons and six canonical hashes; up to12 phase samples plus a final exit sample contain per-texture native counts/validity and GC collection counts.",
-    "failures": "Body exception text is recorded before owner disposal; actual escaping/mode exceptions are also retained. Unexpected failures write a false semantic under cliff-startup-fallback, keep GD.PushError and native1, and remain ineligible for the expected optimization-only baseline rejection.",
-    "ownership": "Original saved root, layers and borrowed textures stay explicitly managed-live through terminal checks. No new native holder, shared Resource disposal, forced GC, accepted reference-count drop, saved-setting mutation, or timing acceptance.",
-    "observation_cost": "Diagnostic row creation, serialization and flushing allocate and add work. GC counters describe observations only and do not excuse count mismatches."
-  },
-  "vulkan_environment": {
-    "source_conclusion": "The empty built-in neutral image case calls the unchanged builder's S3TC/RG compression. Godot can probe an auxiliary Vulkan RenderingDevice while the scene renderer remains Compatibility, then fall back to CPU compression after a failed probe. The preserved log lacks phase markers, so this identifies a source-supported route, not the exact first call or a proved missing-package cause.",
-    "code_links": [
-      "https://github.com/Hi62384/predator-isle/blob/d222ebe6b6aa3db531c5f249e13c26a6a14044e6/scripts/csharp/rendering/CliffNormalSettings.cs#L67-L96",
-      "https://github.com/godotengine/godot/blob/14d19694e/core/io/image.cpp#L2938-L2975",
-      "https://github.com/godotengine/godot/blob/14d19694e/modules/betsy/register_types.cpp#L40-L41",
-      "https://github.com/godotengine/godot/blob/14d19694e/modules/betsy/image_compress_betsy.cpp#L83-L120",
-      "https://github.com/godotengine/godot/blob/14d19694e/servers/display/display_server.cpp#L2053-L2132",
-      "https://github.com/godotengine/godot/blob/14d19694e/drivers/vulkan/rendering_context_driver_vulkan.cpp#L423-L429"
-    ],
-    "provisioned_packages": [
-      "libvulkan1",
-      "mesa-vulkan-drivers",
-      "vulkan-tools"
-    ],
-    "observations": "Bounded package/default-system-ICD inventory before and after package installation; original ICD bytes, SHA256s and selected loader environment are preserved. A selected-device inventory follows the exact-one lvp ICD choice.",
-    "native_environment": "One discovered regular lvp_icd*.json path is bound to both VK_DRIVER_FILES and VK_ICD_FILENAMES; a new runner-owned0700 XDG_RUNTIME_DIR is shared by the capability probe and subsequent native cases. GL rendering method, LP_NUM_THREADS=2 and existing shader/detail settings stay unchanged.",
-    "probe": "Exactly one non-Godot vulkaninfo --summary under Xvfb with30s timeout plus5s kill grace; require exit0, declared VK_KHR_surface and no ERROR text. Full stdout/stderr/status and binary/ICD hashes remain evidence. No extra Godot process or game warmup.",
-    "saved_compress_with_gpu_unchanged": true,
-    "no_native_errors_suppressed": true,
-    "missing_package_cause_proven": false,
-    "capability_execution": "pending"
+  "diagnostic_fixture": {
+    "proposal_manifest_git_blob": "37546e214336df09cea530d4c5ecd402a087c03b",
+    "previous_fixture_blob": "bd8bff4bfa6774029a0dd5e8d697bee72ce0f629",
+    "superseded_unactivated_draft": "18b5e5fdf024d395df8519c3d7afea45f012f8c8",
+    "current_fixture_blob": "8b91474fd462de9f0c176def1360e7b5ba4548f3",
+    "host_unchanged_blob": "f32ea681c881066883ffd604db1f825a3969f269",
+    "original_require_sites_preserved": 21,
+    "additive_source_require_sites": 4,
+    "original_eight_cases_and_thirteen_layer_comparisons_unchanged": true,
+    "original_six_canonical_texture_hash_comparisons_unchanged": true,
+    "original_borrowed_reference_equality_unchanged": true,
+    "original_saved_owner_keepalive_unchanged": true,
+    "original_helper_block_byte_identical": true,
+    "owner_constructor_start_materials_remember_byte_identical": true,
+    "cleanup": "Original operations and order remain: Remember, clear terrain cliff setting, real _ExitTree, Remember, Terrain.Free, each recorded private container Dispose, generated resources in original reverse order, then clear outer sets. Added callbacks observe these boundaries without disposing a borrowed resource or changing that order.",
+    "observations": "Every callback records six native counts before and after a bounded direct-container scan, GC counts, phase/holder-kind/ordinal and direct texture occurrences. Fresh Array/Dictionary views and element Variants are disposed before the after-count sample. The original phase array is not expanded per holder.",
+    "direct_scan_scope": "At most128 direct elements per holder; no recursive ownership graph, GPU readback or texture/image payload copy. Shared native payload aliases may produce multiple managed holder views, so direct occurrence counts are not unique native owner identities.",
+    "error_behavior": "Callback omissions, truncated scans or observation errors mark capture incomplete. Observation errors do not interrupt the original cleanup; completeness fails afterward if the original assertions pass. Original body/cleanup/terminal errors retain false semantic and native failure. No diagnostic event excuses a reference mismatch.",
+    "private_probe": {
+      "source_git_blob": "934f9f14d8a3c8be6af80552319fe802b7d2c3b4",
+      "scope": "Construct and dispose the actual private HeldGraph on one new fixture-owned native-leaf Resource. Read exact private native/managed/seen/root/count/disposed state, keep the owned Resource live through measurement, and never query the native Array after graph disposal.",
+      "ownership": "This independent private probe creates its own native owner. It does not change a saved/global graph, add a native owner to borrowed textures, or dispose a borrowed saved Resource. The frozen contract's saved-owner statement continues to concern the borrowed saved graph.",
+      "measurement": "Retain/post-dispose native deltas and intervening GC counts are reported. A residual on this private probe is not an accepted adjustment to the saved-texture equality or proof of the saved graph's initial third reference."
+    },
+    "bounds": {
+      "source_only": true,
+      "not_compiled_or_run": true,
+      "reverse_to_18b5_exact": true,
+      "reverse_to_bd8_exact": true,
+      "original_assertion_body_unchanged": true,
+      "keys_cast_present": true,
+      "unscoped_keys_absent": true,
+      "maximum_rows": 256,
+      "maximum_encoded_row_string_bytes": 65536,
+      "long_min_value_row_bytes": 631,
+      "all_30_values_long_min_worst_case": {
+        "retained": 103,
+        "encoded_bytes": 65099,
+        "next_row_rejected": true
+      },
+      "first_and_last_auxiliary_row_maximum_encoded_bytes": 1266,
+      "observed_prior_semantic_bytes": 95794,
+      "metadata_probe_reserve_bytes": 32768,
+      "observed_shape_projection_upper_bytes": 194098,
+      "unchanged_relay_file_cap_bytes": 262144,
+      "limit_note": "64 KiB hard bound applies to new numeric row string; 194098-byte whole-report projection reserves32 KiB for other added fixed-schema fields/probe and uses prior observed semantic size. It is a source-only bound estimate, not a new native report-size measurement; unrelated new exception text/data can still enlarge the unchanged report.",
+      "synthetic_fixed_metadata": {
+        "new_top_level_keys": 22,
+        "probe_keys": 23,
+        "nesting_levels": 12,
+        "indentation_spaces": 4,
+        "all_numeric_slots_conservatively_three_long_min_strings": true,
+        "error_prefix_1024_nulls": true,
+        "bound_utf8_bytes": 23869,
+        "reserve_utf8_bytes": 32768,
+        "native_serialization_not_executed": true
+      }
+    },
+    "observation_cost": "Native count queries, copied container/Variant views, CLR arrays/lists, JSON serialization and flushing add allocations/work and can change GC timing. A later equality pass alone would not prove an ownership fix. No forced GC, timing threshold, memory allowance or runtime owner change is included."
   },
   "source_boundary": {
-    "production_runtime_files_unchanged": 2,
-    "original_shared_fixture_paths": 3,
-    "fixture_observation_paths_revised": 2,
-    "adjudicator_change": "Exactly two fixture blob literal replacements; every predicate/control/limit remains byte-identical.",
-    "administrative_uid_helper_unchanged_blob": "eb97a7a46503fad1258670834c157b89dbf4db19",
-    "uid_policy_updated_blob": "02ef14a04fa99aed0e6c20c57f704feba471a044",
-    "declared_uid_sidecar_paths_unchanged": 83,
-    "original_source_and_compile_inventory_protection": "430 pinned original game C# sources plus the one existing fixture overlay; tracked sidecars, generated byte content/hash/presence/absence and full native input maps remain protected.",
-    "unchanged_workflow_blocks": [
+    "production_runtime_unchanged": [
       {
-        "name": "Install the same SDK",
-        "byte_identical": true
+        "path": "scripts/csharp/terrain/ChunkTerrainStartup.cs",
+        "git_blob": "7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7"
       },
+      {
+        "path": "scripts/csharp/terrain/ChunkTerrainMaterials.cs",
+        "git_blob": "8f78d4ad108ba206b472b4acc65ce2b2354dddaf"
+      }
+    ],
+    "host_unchanged": "f32ea681c881066883ffd604db1f825a3969f269",
+    "runner_unchanged": "7acf2e9e2cb966648778fab927a8bdaf162f1f33",
+    "adjudicator_change": "Exactly one fixture SHA literal substitution in1746a0f9; reversing it restores the entire Program.cs byte for byte. All predicates and controls are unchanged.",
+    "contract_change": "Exactly two occurrences of the fixture blob identity change; all existing text/fields/predicates remain identical.",
+    "uid_policy_change": "Exactly two occurrences of the fixture source identity change. All83 eligible paths, absence requirements, byte/hash/base64 recording and native pin binding remain unchanged.",
+    "uid_helper_unchanged": "eb97a7a46503fad1258670834c157b89dbf4db19",
+    "compile_input_count": 431,
+    "workflow_change": "Only fetch-depth, exact six-edge ancestry, six direct/thirty cumulative path lists and four identity pins change. No shared setup/import/native/guard/relay/artifact block changes.",
+    "unchanged_workflow_blocks": [
       {
         "name": "Verify the administrative import-sidecar guard controls",
         "byte_identical": true
@@ -340,11 +403,31 @@
         "byte_identical": true
       },
       {
+        "name": "Run the unchanged91 native guards and74 owning-controller controls",
+        "byte_identical": true
+      },
+      {
+        "name": "Import both projects with the unchanged scoped authoring-import helper",
+        "byte_identical": true
+      },
+      {
+        "name": "Provision and identify Compatibility plus its auxiliary compression device",
+        "byte_identical": true
+      },
+      {
+        "name": "Pin immutable compiled inputs before any component process",
+        "byte_identical": true
+      },
+      {
         "name": "Require the exact failing original control, repaired startup and unchanged lifetime",
         "byte_identical": true
       },
       {
         "name": "Verify post-import sidecars against the same pinned native inputs",
+        "byte_identical": true
+      },
+      {
+        "name": "Relay bounded original results without altering their status",
         "byte_identical": true
       },
       {
@@ -380,11 +463,12 @@
     }
   ],
   "controls": {
-    "expected_administrative_uid": 43,
-    "expected_adjudicator": 55,
-    "expected_original_native_guard": 91,
-    "expected_original_capture": 74,
-    "all_current_execution": "pending"
+    "administrative_uid": 43,
+    "adjudicator": 55,
+    "original_native_guard": 91,
+    "original_capture": 74,
+    "unchanged": true,
+    "current_execution": "Not run."
   },
   "capture_limits": {
     "per_native_deadline_seconds": 180,
@@ -405,26 +489,22 @@
     "relay_total_bytes": 2097152,
     "relay_per_file_bytes": 262144
   },
+  "vulkan_environment": {
+    "unchanged": true,
+    "scope": "Exact previous recorded Mesa/Vulkan package and selected ICD setup plus bounded non-Godot capability command. It does not override native errors or prove the original missing-package cause."
+  },
   "source_review": {
-    "fixture_root": "full diff reviewed; no concrete blocker",
-    "fixture_scheduler": "all21 expressions/order and report ownership checked; no concrete blocker",
-    "integration_workflow": "Root fully reviewed the workflow and exact adjudicator/contract/policy deltas; scheduler independently reviewed the fixture and narrow integration with no concrete blocker."
+    "fixture_author": "Cave agent verified exact reversals and compact bounds in pure source/JavaScript only.",
+    "fixture_independent": "Rendering reviewed final8b91474f: all original21 require expressions/order and helper block exact, private reflection API matches934f9f14, scoped views close before counts, original cleanup operations/order preserved. No concrete source blocker found.",
+    "integration": "All proposed identities read back exactly. Root independently verified Program/contract/83-UID policy exact reverse substitutions, full workflow diff and byte-identical protected controls/build/import/Vulkan/native/final-guard/relay/artifact tail, original21 assertions in order and unchanged helper block, actual private probe and cleanup observations, and all six prior evidence files against the complete452 parent tree. Rendering independently reviewed fixture and integration. No concrete source-review blocker; no compiled or native outcome is claimed.",
+    "root_review_completed": true,
+    "inert_integration_manifest_blob": "b4d812c320e6ae080e1497c87b53ff061c185fde"
   },
   "limitations": [
-    "Both earlier failures remain failed. The first never started a native case; the second started only the baseline and did not produce an acceptable expected-control result.",
-    "The actual native reference delta remains unknown until a new finite run emits it; no ownership runtime patch is included.",
-    "A Vulkan capability success will establish that auxiliary environment only. It will not prove a prior missing-package cause or override any game error.",
-    "This source proposal has not been compiled or run. Candidate/lifetime and all current guards remain pending.",
-    "No performance, rendered-motion, whole-game memory, native134/139 cause or crash-resolution claim."
-  ],
-  "files_inventory_scope": "The18 rows preserve all original source/helper/import-failure file identities except this manifest itself. The five unchanged latest native-failure documents are pinned separately under prior_results.unexpected_first_native_failure.documents; together these cover all24 cumulative changed paths including this manifest.",
-  "activation": {
-    "proposal_manifest_git_blob": "e0deb941e6a5a577ed6058441feb846507b51720",
-    "proposal_manifest_sha256": "06b7dc7a90d747f55af72f0b01192e88582bb70b6291faee1fe67e330890e4e3",
-    "required_parent_commit": "97cef2336d3d91d1c2f58955a2ff99b797283efb",
-    "required_parent_tree": "1d29063d32e75f9a6f023ff13fe1bdf4549614fa",
-    "scope": "Seven direct diagnostic/environment paths only; production runtime and original strict controls unchanged.",
-    "execution_status": "Pending; no build or native result is claimed by this activation manifest.",
-    "original_failures_preserved": true
-  }
+    "Every preserved earlier failure remains failed; no acceptable original-control or candidate/lifetime result is claimed.",
+    "The diagnostic explains what was observed, not why the original initial reference was present or whether a production owner is faulty.",
+    "The64KiB bound is enforced on added compact rows. The194098-byte whole-report projection uses the prior95794-byte semantic and a32KiB reserve; it is not an actual new native report-size measurement. Arbitrary pre-existing exception text can still enlarge the full report; the unchanged relay records any omission explicitly and keeps original artifact bytes.",
+    "No native errors, reference-count drops, golden changes, forced collections, raised limits or settings changes are accepted.",
+    "No rendered-motion, whole-world memory, performance, Windows editor or native134/139 resolution claim."
+  ]
 }

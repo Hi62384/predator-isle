@@ -22,7 +22,7 @@
       "group": "fixture",
       "path": "tools/csharp/CliffStartupFallbackChecks.cs",
       "base_git_blob": null,
-      "proposed_git_blob": "bd8bff4bfa6774029a0dd5e8d697bee72ce0f629"
+      "proposed_git_blob": "8b91474fd462de9f0c176def1360e7b5ba4548f3"
     },
     {
       "group": "fixture",
@@ -101,7 +101,7 @@
       "de6d088a2212fd19a453fd511cb6d88d1c620afc"
     ],
     "current_fixture_blobs": [
-      "bd8bff4bfa6774029a0dd5e8d697bee72ce0f629",
+      "8b91474fd462de9f0c176def1360e7b5ba4548f3",
       "f32ea681c881066883ffd604db1f825a3969f269"
     ],
     "purpose": "Preserve partial/completed functional observations, per-case native texture reference counts and GC counts, source-owner validity, body and escaping exception text on unexpected failure.",

@@ -33,6 +33,14 @@ internal static class CliffStartupFallbackChecks
         CliffNormalSettings? savedOwner=null;
         CliffNormalLayer[] savedLayers=Array.Empty<CliffNormalLayer>();
         int layerComparisons=0;
+        const int MaximumDisposalRows=256,MaximumDisposalJsonBytes=64*1024;
+        var disposalRowTexts=new List<string>();
+        int disposalRows=0,disposalRowsOmitted=0,disposalJsonBytes=4;
+        int disposalChangedCallbacks=0,disposalDecreasedCallbacks=0;
+        bool disposalObservationsComplete=true,disposalPublished=false;
+        int disposalErrors=0,disposalErrorOriginalBytes=0;
+        long[] priorDisposalCounts=Array.Empty<long>();
+        string firstOmittedDisposalRow="",lastDisposalRow="",firstDisposalError="",disposalErrorSha256="";
         string[] canonicalLayers=Array.Empty<string>();
         Exception? primary=null;
         result["cases"]=cases;
@@ -41,6 +49,23 @@ internal static class CliffStartupFallbackChecks
         result["fixture_body_completed"]=false;
         result["owner_disposal_completed"]=false;
         result["borrowed_texture_references_balanced"]=false;
+        result["disposal_observations_complete"]=true;
+        result["disposal_observation_rows"]=0;
+        result["disposal_observation_row_limit"]=MaximumDisposalRows;
+        result["disposal_json_encoded_byte_limit"]=MaximumDisposalJsonBytes;
+        result["disposal_observation_scope"]="Every owner callback is counted. All retained numeric rows appear in disposal_observations_json; its encoded JSON string is capped at 64 KiB, independently of the unchanged report relay limit. A missing row, truncated direct scan or observation error fails completeness. Counts before/after a scan bracket scoped native views; -1 is an invalid-resource sentinel, not an accepted reference delta. Direct holder occurrences do not identify unique native payloads: different managed views can share one payload. Diagnostic allocations can change collection timing; later equality alone would not establish that an ownership cause was fixed.";
+        result["disposal_phase_codes"]=new[]{
+            "owner_before_exit_tree","owner_after_exit_tree","owner_after_terrain_free",
+            "owner_before_container_dispose","owner_after_container_dispose",
+            "owner_before_generated_resource_dispose","owner_after_generated_resource_dispose","owner_completed"};
+        result["disposal_holder_kind_codes"]=new[]{"none","array","dictionary","other"};
+        result["disposal_row_columns"]=new[]{
+            "phase_code","ordinal","holder_kind","direct_element_count","elements_observed","scan_complete",
+            "refs_before_0","refs_before_1","refs_before_2","refs_before_3","refs_before_4","refs_before_5",
+            "refs_after_0","refs_after_1","refs_after_2","refs_after_3","refs_after_4","refs_after_5",
+            "gc_before_0","gc_before_1","gc_before_2","gc_after_0","gc_after_1","gc_after_2",
+            "direct_occurrences_0","direct_occurrences_1","direct_occurrences_2",
+            "direct_occurrences_3","direct_occurrences_4","direct_occurrences_5"};
         result["renderer"]=RenderingServer.GetCurrentRenderingMethod();
         result["adapter"]=RenderingServer.GetVideoAdapterName();
         using(var compression=ProjectSettings.GetSetting("rendering/textures/vram_compression/compress_with_gpu"))
@@ -66,10 +91,109 @@ internal static class CliffStartupFallbackChecks
             GD.Print("CLIFF_STARTUP_FALLBACK_PHASE "+Json.Stringify(item));
             Console.Out.Flush();
         }
+        void ObserveDisposal(string phase,IDisposable? holder,int ordinal,bool inspect)
+        {
+            disposalRows++;
+            try
+            {
+                if(borrowed.Length!=6)throw new InvalidOperationException("Disposal rows require the actual six saved textures.");
+                int phaseCode=phase switch
+                {
+                    "owner_before_exit_tree"=>0,"owner_after_exit_tree"=>1,"owner_after_terrain_free"=>2,
+                    "owner_before_container_dispose"=>3,"owner_after_container_dispose"=>4,
+                    "owner_before_generated_resource_dispose"=>5,"owner_after_generated_resource_dispose"=>6,
+                    "owner_completed"=>7,_=>throw new InvalidOperationException("Unknown owner-disposal observation phase.")
+                };
+                long[] Counts()=>borrowed.Select(texture=>GodotObject.IsInstanceValid(texture)
+                    ?(long)texture.GetReferenceCount():-1L).ToArray();
+                var before=Counts();var gcBeforeScan=Collections();
+                var membership=inspect&&holder is not null?DirectBorrowedMembership(holder,borrowed):
+                    new[]{-1,0,1,0,0,0,0,0,0};
+                var after=Counts();var gcAfterScan=Collections();
+                bool changed=!before.AsSpan().SequenceEqual(after)||
+                    (priorDisposalCounts.Length!=0&&!priorDisposalCounts.AsSpan().SequenceEqual(after));
+                bool decreased=false;
+                for(int i=0;i<after.Length;i++)
+                    decreased|=after[i]<before[i]||(priorDisposalCounts.Length!=0&&after[i]<priorDisposalCounts[i]);
+                if(changed)disposalChangedCallbacks++;
+                if(decreased)disposalDecreasedCallbacks++;
+                priorDisposalCounts=after;
+                var row=new long[30];
+                row[0]=phaseCode;row[1]=ordinal;
+                row[2]=holder switch{null=>0,A=>1,D=>2,_=>3};
+                row[3]=membership[0];row[4]=membership[1];row[5]=membership[2];
+                for(int i=0;i<6;i++){row[6+i]=before[i];row[12+i]=after[i];row[24+i]=membership[3+i];}
+                for(int i=0;i<3;i++){row[18+i]=gcBeforeScan[i];row[21+i]=gcAfterScan[i];}
+                string text=System.Text.Json.JsonSerializer.Serialize(row);
+                lastDisposalRow=text;
+                // The serializer emits only ASCII digits, minus signs, commas and
+                // brackets for long[]. Therefore the enclosing JSON string adds
+                // exactly two quotes and no escape expansion. Four bytes includes
+                // those quotes and the outer [] before the first numeric row.
+                int extra=System.Text.Encoding.UTF8.GetByteCount(text)+(disposalRowTexts.Count==0?0:1);
+                if(membership[2]!=1)disposalObservationsComplete=false;
+                if(disposalRowTexts.Count>=MaximumDisposalRows||disposalJsonBytes+extra>MaximumDisposalJsonBytes)
+                {
+                    disposalObservationsComplete=false;disposalRowsOmitted++;
+                    if(firstOmittedDisposalRow.Length==0)firstOmittedDisposalRow=text;
+                }
+                else{disposalRowTexts.Add(text);disposalJsonBytes+=extra;}
+            }
+            catch(Exception error)
+            {
+                disposalErrors++;disposalObservationsComplete=false;
+                if(disposalErrors==1)
+                {
+                    string text=error.ToString();
+                    var bytes=System.Text.Encoding.UTF8.GetBytes(text);
+                    disposalErrorOriginalBytes=bytes.Length;
+                    disposalErrorSha256=Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+                    firstDisposalError=text.Length<=1024?text:text[..1024];
+                }
+                // Keep the original cleanup moving. The terminal completeness
+                // assertion fails even if the original reference equality passes.
+            }
+        }
+        void PublishDisposalObservations()
+        {
+            if(disposalPublished)return;
+            // Publish once after original cleanup; do not extend the original
+            // pretty-printed reference_observations array with per-holder rows.
+            string text="["+string.Join(",",disposalRowTexts)+"]";
+            int encodedBytes=System.Text.Encoding.UTF8.GetByteCount(System.Text.Json.JsonSerializer.Serialize(text));
+            bool boundExact=encodedBytes==disposalJsonBytes&&encodedBytes<=MaximumDisposalJsonBytes;
+            if(!boundExact||disposalRowTexts.Count+disposalRowsOmitted!=disposalRows)disposalObservationsComplete=false;
+            result["disposal_observations_complete"]=disposalObservationsComplete;
+            result["disposal_observation_rows"]=disposalRows;
+            result["disposal_observation_rows_retained"]=disposalRowTexts.Count;
+            result["disposal_observation_rows_omitted"]=disposalRowsOmitted;
+            result["disposal_reference_change_callbacks"]=disposalChangedCallbacks;
+            result["disposal_reference_decrease_callbacks"]=disposalDecreasedCallbacks;
+            result["disposal_json_encoded_bytes"]=encodedBytes;
+            result["disposal_json_bound_exact"]=boundExact;
+            result["disposal_observations_json"]=boundExact?text:"[]";
+            result["disposal_first_omitted_row_json"]=firstOmittedDisposalRow;
+            result["disposal_last_observed_row_json"]=lastDisposalRow;
+            result["disposal_observation_error_count"]=disposalErrors;
+            result["disposal_first_error_prefix"]=firstDisposalError;
+            result["disposal_first_error_original_utf8_bytes"]=disposalErrorOriginalBytes;
+            result["disposal_first_error_sha256"]=disposalErrorSha256;
+            result["disposal_first_error_prefix_complete"]=System.Text.Encoding.UTF8.GetByteCount(firstDisposalError)==disposalErrorOriginalBytes;
+            disposalPublished=true;
+            GD.Print("CLIFF_STARTUP_FALLBACK_DISPOSAL "+(boundExact?text:"INCOMPLETE_JSON_BOUND"));
+            Console.Out.Flush();
+        }
         Update();
         try
         {
             require(!cachedBefore,"The isolated startup fixture requires a process with no cached fallback cliff array.");
+            using(var probe=new D())
+            {
+                result["owned_saved_holder_probe"]=probe;
+                ProbeOwnedSavedHolder(require,probe);
+                GD.Print("CLIFF_STARTUP_FALLBACK_OWNED_HOLDER "+Json.Stringify(probe));
+                Console.Out.Flush();
+            }
             using(var owner=new Owner())
             {
                 try
@@ -88,6 +212,7 @@ internal static class CliffStartupFallbackChecks
                     result["saved_layer_ids"]=savedLayers.Select(layer=>layer.GetInstanceId().ToString()).ToArray();
                     result["borrowed_texture_ids"]=borrowed.Select(texture=>texture.GetInstanceId().ToString()).ToArray();
                     Observe("before_saved_startup");
+                    owner.DisposalObservation=ObserveDisposal;
         
                     owner.Start(saved);
                     cacheAbsentAfterSetup=!ResourceLoader.HasCached(FallbackPath);
@@ -198,6 +323,8 @@ internal static class CliffStartupFallbackChecks
             require(referencesBefore.AsSpan().SequenceEqual(referencesAfter),
                 "The fixture's completed startup/cleanup changed native reference counts on borrowed saved textures.");
             require(borrowed.All(GodotObject.IsInstanceValid),"A saved source texture was disposed.");
+            PublishDisposalObservations();
+            require(disposalObservationsComplete,"The bounded owner-disposal observations were incomplete.");
             result["functional_cases_passed"]=true;
             return result;
         }
@@ -209,6 +336,7 @@ internal static class CliffStartupFallbackChecks
         {
             try
             {
+                PublishDisposalObservations();
                 // Capture even when a body, disposal or terminal assertion fails.
                 // Invalid wrappers are explicit; they are never queried for native counts.
                 using var final=ReferenceObservation("fixture_exit",borrowed);
@@ -227,6 +355,108 @@ internal static class CliffStartupFallbackChecks
             {
                 GC.KeepAlive(savedOwner);GC.KeepAlive(savedLayers);GC.KeepAlive(borrowed);
             }
+        }
+    }
+
+
+    private static int[] DirectBorrowedMembership(IDisposable holder,Texture2D[] textures)
+    {
+        const int MaximumElements=128;
+        // element count, observed elements, complete flag, then six direct counts.
+        var result=new int[3+textures.Length];
+        int count=holder switch{A arrayValue=>arrayValue.Count,D dictionaryValue=>dictionaryValue.Count,_=>0};
+        result[0]=count;result[2]=count<=MaximumElements?1:0;
+        void Inspect(Variant value)
+        {
+            if(value.VariantType!=Variant.Type.Object)return;
+            var resource=value.AsGodotObject();
+            if(resource is not Texture2D||!GodotObject.IsInstanceValid(resource))return;
+            ulong identity=resource.GetInstanceId();
+            for(int i=0;i<textures.Length;i++)
+                if(GodotObject.IsInstanceValid(textures[i])&&textures[i].GetInstanceId()==identity)result[3+i]++;
+        }
+        if(holder is A array)
+        {
+            for(int i=0;i<Math.Min(array.Count,MaximumElements);i++)
+            {using var value=array[i];Inspect(value);result[1]++;}
+        }
+        else if(holder is D dictionary)
+        {
+            using A keys=(A)dictionary.Keys;
+            for(int i=0;i<Math.Min(keys.Count,MaximumElements);i++)
+            {using var key=keys[i];using var value=dictionary[key];Inspect(value);result[1]++;}
+        }
+        return result;
+    }
+
+    private static void ProbeOwnedSavedHolder(Action<bool,string> require,D result)
+    {
+        // Exercise the actual private native-leaf path on one fixture-owned
+        // base Resource. No saved graph, global slot or borrowed texture enters it.
+        const BindingFlags flags=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
+        var type=typeof(TerrainSavedConfigurationOwner).GetNestedType("HeldGraph",BindingFlags.NonPublic)
+            ??throw new InvalidOperationException("Pinned saved-holder type is missing.");
+        var constructor=type.GetConstructor(flags,null,new[]{typeof(Resource)},null)
+            ??throw new InvalidOperationException("Pinned saved-holder constructor is missing.");
+        var nativeField=type.GetField("native",flags)??throw new InvalidOperationException("Pinned native holder is missing.");
+        var managedField=type.GetField("managed",flags)??throw new InvalidOperationException("Pinned managed holder is missing.");
+        var seenField=type.GetField("seen",flags)??throw new InvalidOperationException("Pinned saved-holder IDs are missing.");
+        var disposedField=type.GetField("disposed",flags)??throw new InvalidOperationException("Pinned saved-holder state is missing.");
+        var rootProperty=type.GetProperty("Root",flags)??throw new InvalidOperationException("Pinned saved-holder root is missing.");
+        var countProperty=type.GetProperty("Count",flags)??throw new InvalidOperationException("Pinned saved-holder count is missing.");
+        result["source_blob"]="934f9f14d8a3c8be6af80552319fe802b7d2c3b4";
+        result["fixture_resource_type"]=typeof(Resource).FullName!;
+        result["saved_or_global_graph_mutated"]=false;
+        result["forced_gc"]=false;
+        result["complete"]=false;
+        result["scope"]="Immediate actual private HeldGraph constructor/disposal on an owned native-leaf Resource. Positive residual reference count is evidence, not an accepted adjustment to the unchanged saved-texture equality assertion. No native Array query occurs after its owner disposes it.";
+        using var root=new Resource();
+        IDisposable? graph=null;
+        bool graphDisposed=false;
+        try
+        {
+            long before=root.GetReferenceCount();var gcBefore=Collections();
+            result["references_before"]=before;result["gc_before"]=gcBefore;
+            graph=constructor.Invoke(new object[]{root}) as IDisposable
+                ??throw new InvalidOperationException("Pinned saved-holder is not disposable.");
+            long retained=root.GetReferenceCount();var gcRetained=Collections();
+            result["references_after_retain"]=retained;result["gc_after_retain"]=gcRetained;
+            var native=nativeField.GetValue(graph) as A
+                ??throw new InvalidOperationException("Pinned native holder has changed type.");
+            var managed=managedField.GetValue(graph) as List<Resource>
+                ??throw new InvalidOperationException("Pinned managed holder has changed type.");
+            var seen=seenField.GetValue(graph) as HashSet<ulong>
+                ??throw new InvalidOperationException("Pinned saved-holder IDs have changed type.");
+            bool nativeMatches;
+            require(native.Count==1,"Fresh native-leaf holder retained more than its one owned Resource.");
+            using(var value=native[0])nativeMatches=value.AsGodotObject()==root;
+            require(nativeMatches&&ReferenceEquals(rootProperty.GetValue(graph),root)&&
+                managed.Count==1&&ReferenceEquals(managed[0],root)&&seen.SetEquals(new[]{root.GetInstanceId()})&&
+                (int)countProperty.GetValue(graph)! == 1&&!(bool)disposedField.GetValue(graph)!,
+                "Fresh private saved holder did not retain exactly its owned native-leaf Resource.");
+            result["retained_native_payload_matches_root"]=nativeMatches;
+            result["retained_managed_count"]=managed.Count;result["retained_seen_count"]=seen.Count;
+            graph.Dispose();graphDisposed=true;
+            long released=root.GetReferenceCount();var gcReleased=Collections();
+            result["references_after_dispose"]=released;result["gc_after_dispose"]=gcReleased;
+            bool cleared=rootProperty.GetValue(graph) is null&&managed.Count==0&&seen.Count==0&&
+                (int)countProperty.GetValue(graph)! == 0&&(bool)disposedField.GetValue(graph)!;
+            require(cleared&&GodotObject.IsInstanceValid(root),"Private saved-holder disposal retained its owner fields or disposed its owned-but-borrowed-to-holder Resource.");
+            result["root_null_and_owned_members_empty"]=cleared;
+            result["native_wrapper_identity_unchanged"]=ReferenceEquals(native,nativeField.GetValue(graph));
+            result["native_wrapper_not_queried_after_dispose"]=true;
+            result["retain_reference_delta"]=retained-before;
+            result["post_dispose_reference_delta"]=released-before;
+            bool noNewCollection=gcBefore.AsSpan().SequenceEqual(gcRetained)&&gcBefore.AsSpan().SequenceEqual(gcReleased);
+            result["no_new_collection_observed"]=noNewCollection;
+            result["immediate_residual_reference_observed"]=noNewCollection&&released>before;
+            result["references_balanced"]=released==before;
+            result["complete"]=true;
+        }
+        finally
+        {
+            if(graph is not null&&!graphDisposed)graph.Dispose();
+            GC.KeepAlive(root);
         }
     }
 
@@ -327,6 +557,7 @@ internal static class CliffStartupFallbackChecks
         internal ChunkTerrain Terrain{get;}=new();
         private readonly HashSet<IDisposable> containers=new(ReferenceEqualityComparer.Instance);
         private readonly Dictionary<ulong,Resource> resources=new();
+        internal Action<string,IDisposable?,int,bool>? DisposalObservation{get;set;}
         internal Owner()
         {
             // Use the saved material inputs, without starting numerical workers,
@@ -375,14 +606,36 @@ internal static class CliffStartupFallbackChecks
         }
         public void Dispose()
         {
+            List<Exception>? observationErrors=null;
+            void Observe(string phase,IDisposable? holder=null,int ordinal=-1,bool inspect=false)
+            {
+                try{DisposalObservation?.Invoke(phase,holder,ordinal,inspect);}
+                catch(Exception error){(observationErrors??=new()).Add(error);}
+            }
             Remember();
             // All recorded generated resources were created solely by this
             // detached fixture. Shared shaders/banks and exported settings were
             // never enrolled. Keep aliases alive through the real terminal reset.
-            Terrain.cliff_normal_settings=null;Terrain._ExitTree();Remember();Terrain.Free();
-            foreach(var value in containers)value.Dispose();
+            Observe("owner_before_exit_tree");
+            Terrain.cliff_normal_settings=null;Terrain._ExitTree();
+            Observe("owner_after_exit_tree");
+            Remember();Terrain.Free();
+            Observe("owner_after_terrain_free");
+            int ordinal=0;
+            foreach(var value in containers)
+            {
+                Observe("owner_before_container_dispose",value,ordinal,true);
+                value.Dispose();
+                Observe("owner_after_container_dispose",null,ordinal);
+                ordinal++;
+            }
+            Observe("owner_before_generated_resource_dispose");
             foreach(var value in resources.Values.Reverse())value.Dispose();
+            Observe("owner_after_generated_resource_dispose");
             containers.Clear();resources.Clear();
+            Observe("owner_completed");
+            if(observationErrors is not null)
+                throw new AggregateException("Owner-disposal diagnostics failed after completing original cleanup.",observationErrors);
         }
     }
 }

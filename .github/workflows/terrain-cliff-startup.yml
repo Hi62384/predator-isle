@@ -41,7 +41,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           path: candidate
-          fetch-depth: 5
+          fetch-depth: 7
           persist-credentials: false
       - name: Create the exact original runtime control from the fetched objects
         run: |
@@ -62,12 +62,18 @@ jobs:
           mkdir -p "$evidence/administrative" "$evidence/compiled/baseline" "$evidence/compiled/candidate" "$evidence/proposal"
           echo "CLIFF_EVIDENCE=$evidence" >> "$GITHUB_ENV"
           base=d222ebe6b6aa3db531c5f249e13c26a6a14044e6
-          prior_result=97cef2336d3d91d1c2f58955a2ff99b797283efb
+          prior_result=452724dd5d2636e35d4aea544edea5dab8f6857d
+          reference_native=03aad20beeb2747f9dd6b9e86acce3301bdc44d6
+          prior_component_result=97cef2336d3d91d1c2f58955a2ff99b797283efb
           prior_native=ea82db2d54eddc4c7d87eca21660522b80c5af0d
           failed_activation=456ce80d8a6136310273747226fbb0018b9c4628
           test "$(git -C candidate rev-parse HEAD^)" = "$prior_result"
-          test "$(git -C candidate rev-parse "$prior_result^{tree}")" = 1d29063d32e75f9a6f023ff13fe1bdf4549614fa
-          test "$(git -C candidate rev-parse "$prior_result^")" = "$prior_native"
+          test "$(git -C candidate rev-parse "$prior_result^{tree}")" = b7bb2035b7ef6568815d18afe8bf4c8b905eaa06
+          test "$(git -C candidate rev-parse "$prior_result^")" = "$reference_native"
+          test "$(git -C candidate rev-parse "$reference_native^{tree}")" = 9dc203ad92050d838a226344287a23eccf91ae44
+          test "$(git -C candidate rev-parse "$reference_native^")" = "$prior_component_result"
+          test "$(git -C candidate rev-parse "$prior_component_result^{tree}")" = 1d29063d32e75f9a6f023ff13fe1bdf4549614fa
+          test "$(git -C candidate rev-parse "$prior_component_result^")" = "$prior_native"
           test "$(git -C candidate rev-parse "$prior_native^{tree}")" = 2660ea93c2e4dc27c4964dcaf6056703197d1a65
           test "$(git -C candidate rev-parse "$prior_native^")" = "$failed_activation"
           test "$(git -C candidate rev-parse "$failed_activation^{tree}")" = 3f71f18252d450c7870675b0b76f78d08fc18e4c
@@ -87,7 +93,6 @@ jobs:
           .github/diagnostics/cliff-startup-validation/source-contract.json
           .github/workflows/terrain-cliff-startup.yml
           tools/csharp/CliffStartupFallbackChecks.cs
-          tools/csharp/CollisionPreparationCheck.cs
           PATHS
           LC_ALL=C sort -o "$evidence/administrative/expected-continuation-delta.txt" "$evidence/administrative/expected-continuation-delta.txt"
           diff -u "$evidence/administrative/expected-continuation-delta.txt" "$evidence/administrative/actual-continuation-delta.txt"
@@ -112,6 +117,12 @@ jobs:
           docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/README.md
           docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/job.log
           docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/result.json
+          docs/terrain-repair/recovery/focused-regressions/cliff-startup-reference-loss/README.md
+          docs/terrain-repair/recovery/focused-regressions/cliff-startup-reference-loss/engine.log
+          docs/terrain-repair/recovery/focused-regressions/cliff-startup-reference-loss/job.log
+          docs/terrain-repair/recovery/focused-regressions/cliff-startup-reference-loss/result.json
+          docs/terrain-repair/recovery/focused-regressions/cliff-startup-reference-loss/selected-evidence.json
+          docs/terrain-repair/recovery/focused-regressions/cliff-startup-reference-loss/semantic.json
           scripts/csharp/terrain/ChunkTerrainMaterials.cs
           scripts/csharp/terrain/ChunkTerrainStartup.cs
           tools/csharp-runner/Program.cs
@@ -121,19 +132,19 @@ jobs:
           LC_ALL=C sort -o "$evidence/administrative/expected-delta.txt" "$evidence/administrative/expected-delta.txt"
           diff -u "$evidence/administrative/expected-delta.txt" "$evidence/administrative/actual-delta.txt"
           helper="$GITHUB_WORKSPACE/candidate/.github/diagnostics/cliff-startup-validation"
-          test "$(git hash-object "$helper/Program.cs")" = 1746a0f9964fe9cbfc7ac5207ebd86d045e4343a
+          test "$(git hash-object "$helper/Program.cs")" = 260591b178c67cb9642badebe8e178753cf2c38d
           test "$(git hash-object "$helper/Checks.cs")" = 16b299752b495be71c5da5072d00d1400234463c
           test "$(git hash-object "$helper/CliffStartupValidation.csproj")" = c658bf32c19e7d2335f035f7ea182b2aebc960c4
-          test "$(git hash-object "$helper/source-contract.json")" = 823fedce29097c17f67ecbfc9996a1fc556d7f0f
+          test "$(git hash-object "$helper/source-contract.json")" = 65b408daf5bd734a95941eec31001f80bd07a23d
           test "$(git hash-object "$helper/run-components.sh")" = b1eea6d1881aa3b3027aeb18db80c1134c7473fc
           test "$(git hash-object "$helper/runtime-proposal.json")" = 19be7e5a5cbfb2e15a1dfa1ec7d6a98d6cd56a3b
-          test "$(git hash-object "$helper/generated-csharp-uids.json")" = 02ef14a04fa99aed0e6c20c57f704feba471a044
+          test "$(git hash-object "$helper/generated-csharp-uids.json")" = 88d0a383662270323d8bf6a1979673545ea6a58a
           test "$(git hash-object "$helper/guard-import-uids.py")" = eb97a7a46503fad1258670834c157b89dbf4db19
           test "$(git -C candidate hash-object scripts/csharp/terrain/ChunkTerrainStartup.cs)" = 7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7
           test "$(git -C candidate hash-object scripts/csharp/terrain/ChunkTerrainMaterials.cs)" = 8f78d4ad108ba206b472b4acc65ce2b2354dddaf
           test "$(git -C baseline hash-object scripts/csharp/terrain/ChunkTerrainStartup.cs)" = 305eab0fae4c4683fa5bc2c11572217be51a66a0
           test "$(git -C baseline hash-object scripts/csharp/terrain/ChunkTerrainMaterials.cs)" = cb00c2b2442b0e9b2ad6bfa4e8a089179f58e2bd
-          test "$(git -C candidate hash-object tools/csharp/CliffStartupFallbackChecks.cs)" = bd8bff4bfa6774029a0dd5e8d697bee72ce0f629
+          test "$(git -C candidate hash-object tools/csharp/CliffStartupFallbackChecks.cs)" = 8b91474fd462de9f0c176def1360e7b5ba4548f3
           test "$(git -C candidate hash-object tools/csharp/CollisionPreparationCheck.cs)" = f32ea681c881066883ffd604db1f825a3969f269
           test "$(git -C candidate hash-object tools/csharp-runner/Program.cs)" = 7acf2e9e2cb966648778fab927a8bdaf162f1f33
           for role in baseline candidate; do

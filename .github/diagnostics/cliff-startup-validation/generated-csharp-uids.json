@@ -16,7 +16,7 @@
     {
       "path": "tools/csharp/CliffStartupFallbackChecks.cs",
       "base_blob": null,
-      "overlay_blob": "bd8bff4bfa6774029a0dd5e8d697bee72ce0f629"
+      "overlay_blob": "8b91474fd462de9f0c176def1360e7b5ba4548f3"
     },
     {
       "path": "tools/csharp/CollisionPreparationCheck.cs",
@@ -335,7 +335,7 @@
     },
     {
       "source": "tools/csharp/CliffStartupFallbackChecks.cs",
-      "source_git_blob": "bd8bff4bfa6774029a0dd5e8d697bee72ce0f629",
+      "source_git_blob": "8b91474fd462de9f0c176def1360e7b5ba4548f3",
       "sidecar": "tools/csharp/CliffStartupFallbackChecks.cs.uid"
     },
     {
