@@ -51,7 +51,7 @@ jobs:
           git -C controller rev-parse HEAD > "$diagnostic_root/administrative/controller-commit.txt"
           dotnet --info > "$diagnostic_root/administrative/dotnet-info.txt"
           test "$(git -C controller hash-object .github/diagnostics/finalizer/RuntimeReceipt.cs)" = 566ecc53ed416c84d9225e3a92ee4e4dea81e98d
-          test "$(git -C controller hash-object .github/diagnostics/finalizer/Program.cs)" = 5d8ca0fa8c6e7cc455350f55b7066ad01c1c7ad3
+          test "$(git -C controller hash-object .github/diagnostics/finalizer/Program.cs)" = 9a83958653716312614aaa48b36b21fca6269bf6
           test "$(git -C controller hash-object .github/diagnostics/finalizer/FinalizerDiagnostic.csproj)" = dd48465b3f4675847b71f43a8c4fe803b288f984
           test "$(git -C controller hash-object .github/diagnostics/finalizer/DumpStorage.cs)" = ec8b06ea96d353812fc75c27841ffe0a58efd07a
           test "$(git -C controller hash-object .github/diagnostics/finalizer/dump-storage.sh)" = ddad463eede418e666fd250a335cafa2c1a531be

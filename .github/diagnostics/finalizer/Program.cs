@@ -43,7 +43,8 @@ internal static class Program
                 Require(ClassAddress("EEClass: 00007fa912345678")=="0x7fa912345678","Class parser");
                 Require(ClassAddress("EEClass: invalid") is null,"Invalid class parser");
                 Console.WriteLine("Finalizer diagnostic parser checks passed:5");
-                Console.WriteLine("Dump storage release policy checks passed:"+DumpStoragePolicy.SelfChecks());return 0;
+                Console.WriteLine("Dump storage release policy checks passed:"+DumpStoragePolicy.SelfChecks());
+                Console.WriteLine("SOS type lookup checks passed:"+TypeLookupChecks());return 0;
             }
             if(args.Length==4&&args[0]=="storage-proof")return DumpStoragePolicy.WriteProof(args[1],args[2],args[3]);
             if(args.Length==3&&args[0]=="storage-release-check")return DumpStoragePolicy.ReleaseCheck(args[1],args[2]);
@@ -152,7 +153,8 @@ internal static class Program
             foreach(string name in new[]{"storage-prepare.log","storage-cleanup.log"})
                 Show(Path.Combine(root,"administrative",name),24*1024,false,false);
             foreach(string role in roles)
-                foreach(string name in new[]{"fault-context-candidates.json","sos-06-named-exceptions.out.txt",
+                foreach(string name in new[]{"tracker-type.json","sos-01-method-table.out.txt","sos-01-method-table.err.txt",
+                    "fault-context-candidates.json","sos-06-named-exceptions.out.txt",
                     "sos-02-static.out.txt","sos-03-dictionary.out.txt","sos-04-tables.out.txt","sos-05-table-owners.out.txt",
                     "sos-07-managed-ip-candidates.out.txt","sos-01-stacks.out.txt","sos-01-stacks.err.txt",
                     "gdb-postmortem.out.txt","gdb-postmortem.err.txt","createdump.txt"})
@@ -405,8 +407,21 @@ internal static class Program
             if(synthetic)
                 Require(first.Contains(SyntheticMessage,StringComparison.Ordinal)&&first.Contains("NativeFinalizerDiagnostic.Program",StringComparison.Ordinal),
                     "Synthetic SOS exception and managed-stack evidence are missing");
-            string? ee=ClassAddress(first);Require(ee is not null,"SOS did not resolve the requested tracker type");
+            TypeLookup lookup=LookupType(first,module,type)??
+                throw new InvalidOperationException("SOS did not uniquely resolve the exact requested type to a nonzero MethodTable");
+            // Pinned SOS name2ee emits MethodTable, not EEClass. Ask dumpmt for
+            // its explicit legacy EEClass; never reinterpret either pointer.
+            string methodTable=await Sos("01-method-table",new[]{"dumpmt "+lookup.MethodTable});
+            string ee=ClassFromMethodTable(methodTable,lookup,type)??
+                throw new InvalidOperationException("SOS dumpmt did not provide a unique nonzero EEClass for the requested Name/Module");
             string second=await Sos("02-static",new[]{"dumpclass "+ee});
+            Require(StaticClassMatches(second,lookup,type),"SOS dumpclass identity differs from the requested tracker type");
+            Save(Path.Combine(evidence,"tracker-type.json"),new
+            {
+                requested_assembly=module,requested_type=type,module=lookup.Module,method_table=lookup.MethodTable,ee_class=ee,
+                resolution="Exact name2ee Assembly/Name/Module -> MethodTable -> dumpmt explicit EEClass -> dumpclass identity.",
+                scope="No heap search, address-kind substitution, or fallback when EEClass is unavailable."
+            });
             string? dictionary=Address(second,"<OtherInstances>k__BackingField");
             Require(dictionary is not null,"SOS did not recover the static dictionary field");
             dictionaryFound=dictionary!="0x0";
@@ -549,10 +564,73 @@ internal static class Program
         }
         return result;
     }
-    private static string? ClassAddress(string text)
+    private sealed record TypeLookup(string Module,string MethodTable);
+    private static TypeLookup? LookupType(string text,string assembly,string type)
     {
-        var matches=Regex.Matches(text,@"(?m)^\s*EEClass:\s*(?:0x)?([0-9a-fA-F]+)\s*$");
-        return matches.Count==1?Normalize(matches[0].Groups[1].Value):null;
+        if(UniqueLabel(text,"Assembly")!=assembly||UniqueLabel(text,"Name")!=type)return null;
+        string? module=NonzeroLabelAddress(text,"Module"),methodTable=NonzeroLabelAddress(text,"MethodTable");
+        return module is null||methodTable is null?null:new(module,methodTable);
+    }
+    private static string? ClassFromMethodTable(string text,TypeLookup lookup,string type)=>
+        UniqueLabel(text,"Name")==type&&NonzeroLabelAddress(text,"Module")==lookup.Module?ClassAddress(text):null;
+    private static bool StaticClassMatches(string text,TypeLookup lookup,string type)=>
+        UniqueLabel(text,"Class Name")==type&&NonzeroLabelAddress(text,"Module")==lookup.Module&&
+        NonzeroLabelAddress(text,"Method Table")==lookup.MethodTable;
+    private static string? ClassAddress(string text)=>NonzeroLabelAddress(text,"EEClass");
+    private static string? NonzeroLabelAddress(string text,string label)
+    {
+        string? value=UniqueLabel(text,label);
+        if(value is null||!Regex.IsMatch(value,@"\A(?:0[xX])?[0-9a-fA-F]{1,16}\z",RegexOptions.CultureInvariant))return null;
+        string? address=Normalize(value);return address is null or "0x0"?null:address;
+    }
+    private static string? UniqueLabel(string text,string label)
+    {
+        // Count all label rows before parsing; a second malformed row is still
+        // ambiguous and must not be discarded in favour of one valid address.
+        var matches=Regex.Matches(text,@"(?m)^[ \t]*"+Regex.Escape(label)+@":[ \t]*([^\r\n]*)\r?$");
+        return matches.Count==1?matches[0].Groups[1].Value.Trim():null;
+    }
+    private static int TypeLookupChecks()
+    {
+        const string assembly="FinalizerDiagnostic.dll",type="NativeFinalizerDiagnostic.SyntheticRoot";
+        // Exact type-result block in the complete7540-byte SOS output from
+        // run46704510477. Its original SHA256 is714bd6e0b23784bb429539c8202018f484b79a8c17be156c03025ecfd07a583c.
+        const string observed="Module:      00007faa89aacec8\nAssembly:    FinalizerDiagnostic.dll\n"+
+            "Token:       0000000002000017\nMethodTable: 00007faa89b04ce8\nName:        NativeFinalizerDiagnostic.SyntheticRoot\n";
+        int checks=0;TypeLookup? actual=LookupType(observed,assembly,type);
+        Check(actual is {Module:"0x7faa89aacec8",MethodTable:"0x7faa89b04ce8"},"Observed name2ee resolves exact method table");
+        Check(ClassAddress(observed) is null,"Observed method table is not an EEClass result");
+        Check(LookupType(observed.Replace("\n","\r\n",StringComparison.Ordinal),assembly,type)==actual,"CRLF result");
+        Check(LookupType(observed.Replace("MethodTable: 00007faa89b04ce8\n","",StringComparison.Ordinal),assembly,type) is null,"Missing method table");
+        Check(LookupType(observed.Replace("00007faa89b04ce8","0000000000000000",StringComparison.Ordinal),assembly,type) is null,"Zero method table");
+        Check(LookupType(observed.Replace("00007faa89b04ce8","<not loaded yet>",StringComparison.Ordinal),assembly,type) is null,"Malformed method table");
+        Check(LookupType(observed.Replace("00007faa89b04ce8","10000000000000000",StringComparison.Ordinal),assembly,type) is null,"Overflow method table");
+        Check(LookupType(observed+"MethodTable: 00007faa89b04ce8\n",assembly,type) is null,"Duplicate method table");
+        Check(LookupType(observed+"MethodTable: invalid\n",assembly,type) is null,"Malformed duplicate is ambiguous");
+        Check(LookupType(observed+observed,assembly,type) is null,"Multiple type matches");
+        Check(LookupType(observed,assembly,type+"Suffix") is null,"Exact type name required");
+        Check(LookupType(observed,"Other.dll",type) is null,"Exact assembly required");
+        Check(LookupType(observed.Replace("00007faa89aacec8","0000000000000000",StringComparison.Ordinal),assembly,type) is null,"Zero module");
+        var lookup=new TypeLookup("0x7faa89aacec8","0x7faa89b04ce8");
+        // Constructed fixtures from the pinned native DumpMT/DumpClass output
+        // schema; these EEClass bytes are test data, not a captured dump value.
+        const string table="Parent: 00007faa88e05ad0\nEEClass: 00007faa89aec8b0\n"+
+            "Module: 00007faa89aacec8\nName: NativeFinalizerDiagnostic.SyntheticRoot\n";
+        Check(ClassFromMethodTable(table,lookup,type)=="0x7faa89aec8b0","Explicit dumpmt EEClass");
+        Check(ClassFromMethodTable(table.Replace("00007faa89aacec8","00007faa89aacec9",StringComparison.Ordinal),lookup,type) is null,"Dumpmt module binding");
+        Check(ClassFromMethodTable(table,lookup,type+"Suffix") is null,"Dumpmt type binding");
+        Check(ClassFromMethodTable(table.Replace("EEClass:","MethodTable:",StringComparison.Ordinal),lookup,type) is null,"Never substitute method table for EEClass");
+        Check(ClassAddress("EEClass: 0x0\n") is null,"Zero EEClass");
+        Check(ClassAddress("EEClass: 1234\nEEClass: 1234\n") is null,"Duplicate EEClass");
+        Check(ClassAddress("EEClass: 1234\nEEClass: invalid\n") is null,"Malformed duplicate EEClass");
+        Check(ClassAddress("EEClass: 10000000000000000\n") is null,"Overflow EEClass");
+        const string fields="Class Name: NativeFinalizerDiagnostic.SyntheticRoot\nModule: 00007faa89aacec8\nMethod Table: 00007faa89b04ce8\n";
+        Check(StaticClassMatches(fields,lookup,type),"Dumpclass identity binding");
+        Check(!StaticClassMatches(fields.Replace("00007faa89b04ce8","00007faa89b04ce9",StringComparison.Ordinal),lookup,type),"Dumpclass rejects different method table");
+        Check(!StaticClassMatches(fields,lookup,type+"Suffix"),"Dumpclass rejects different type");
+        Check(!StaticClassMatches(fields.Replace("00007faa89aacec8","00007faa89aacec9",StringComparison.Ordinal),lookup,type),"Dumpclass rejects different module");
+        return checks;
+        void Check(bool condition,string name){Require(condition,"SOS lookup check: "+name);checks++;}
     }
     private static string? Address(string text,string field)
     {
