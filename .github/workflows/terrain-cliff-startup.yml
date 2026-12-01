@@ -41,7 +41,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           path: candidate
-          fetch-depth: 9
+          fetch-depth: 10
           persist-credentials: false
       - name: Create the exact original runtime control from the fetched objects
         run: |
@@ -62,7 +62,7 @@ jobs:
           mkdir -p "$evidence/administrative" "$evidence/compiled/baseline" "$evidence/compiled/candidate" "$evidence/proposal"
           echo "CLIFF_EVIDENCE=$evidence" >> "$GITHUB_ENV"
           base=d222ebe6b6aa3db531c5f249e13c26a6a14044e6
-          test "$(git -C candidate rev-parse HEAD^)" = d30dd4486d90688c7580e12476ac3f7b8725aaf1
+          test "$(git -C candidate rev-parse HEAD^)" = a3a078293d6d1d78f0ec383b86c644e0ea9ee575
           test "$(git -C candidate rev-parse "$base^{tree}")" = 9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325
           test "$(git -C baseline rev-parse HEAD)" = "$base"
           test "$(git -C baseline rev-parse HEAD^{tree})" = 9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325
@@ -70,6 +70,7 @@ jobs:
           test -z "$(git -C baseline status --porcelain)"
           git -C candidate diff --name-only "$base" HEAD -- scripts tools/csharp tools/csharp-runner config scenes shaders data/caves project.godot global.json NuGet.Config '*.csproj' '*.props' '*.targets' '*.sln' packages.lock.json | LC_ALL=C sort > "$evidence/administrative/actual-delta.txt"
           cat > "$evidence/administrative/expected-delta.txt" <<'PATHS'
+          .github/diagnostics/cliff-startup-validation/CliffStartupValidation.csproj
           scripts/csharp/terrain/ChunkTerrainMaterials.cs
           scripts/csharp/terrain/ChunkTerrainStartup.cs
           scripts/csharp/terrain/TerrainResourceScope.cs
