@@ -61,8 +61,48 @@ internal static class TerrainLocalPublication
         transfer=new(parent,child,remainder);return true;
     }
 
+    // A completed old request may still be a valid local delta against a new
+    // requested cut. Keep all new exact owners that remain requested, and
+    // prove that every removed owner's intersection with the latest target
+    // remains covered. Numerical/source compatibility is checked by caller.
+    internal static bool CanRebase(TerrainRingLayout.Patch[] published,
+        TerrainRingLayout.Patch[] proposed,TerrainRingLayout.Patch[] requested)
+    {
+        var previous=published.ToHashSet();var target=requested.ToHashSet();
+        var next=proposed.ToHashSet();
+        if(proposed.Any(p=>!previous.Contains(p)&&!target.Contains(p)))return false;
+        var removed=published.Where(p=>!next.Contains(p)).ToArray();
+        if(removed.Length==0)return true;
+        Rectangle[] Regions(TerrainRingLayout.Patch p)=>p.OwnedRegions().Select(r=>
+            new Rectangle(p.OriginX+r.Position.X,p.OriginZ+r.Position.Y,
+                p.OriginX+r.End.X,p.OriginZ+r.End.Y)).ToArray();
+        bool Nearby(TerrainRingLayout.Patch a,TerrainRingLayout.Patch b)=>
+            a.OriginX<b.OriginX+b.Size&&a.OriginX+a.Size>b.OriginX&&
+            a.OriginZ<b.OriginZ+b.Size&&a.OriginZ+a.Size>b.OriginZ;
+        foreach(var old in removed)
+        {
+            var oldRegions=Regions(old);
+            var successors=proposed.Where(p=>Nearby(old,p)).SelectMany(Regions).ToArray();
+            foreach(var desired in requested)
+            {
+                if(!Nearby(old,desired))continue;
+                foreach(var a in oldRegions)foreach(var b in Regions(desired))
+                {
+                    if(!a.Overlaps(b))continue;
+                    var overlap=new Rectangle(Math.Max(a.X0,b.X0),Math.Max(a.Z0,b.Z0),
+                        Math.Min(a.X1,b.X1),Math.Min(a.Z1,b.Z1));
+                    double remaining=overlap.Area;
+                    foreach(var replacement in successors)remaining-=overlap.IntersectionArea(replacement);
+                    if(remaining>0.0001)return false;
+                }
+            }
+        }
+        return true;
+    }
+
     internal static TerrainRingLayout.Patch[]? Select(TerrainRingLayout.Patch[] published,TerrainRingLayout.Patch[] requested,HashSet<TerrainRingLayout.Patch> ready,Func<bool>? cancelled=null, int additionBudget=int.MaxValue, HashSet<TerrainRingLayout.Patch>? entranceGroup=null,
-        IReadOnlyList<HashSet<TerrainRingLayout.Patch>>? entranceGroups=null)
+        IReadOnlyList<HashSet<TerrainRingLayout.Patch>>? entranceGroups=null,
+        bool retireObsolete=false,HashSet<TerrainRingLayout.Patch>? protectedOwners=null)
     {
         var groups=entranceGroups??(entranceGroup is null?Array.Empty<HashSet<TerrainRingLayout.Patch>>():new[]{entranceGroup});
         var regions=new Dictionary<TerrainRingLayout.Patch,Rectangle[]>();
@@ -109,15 +149,11 @@ internal static class TerrainLocalPublication
             return true;
         }
         var original=new HashSet<TerrainRingLayout.Patch>(published);var accepted=new HashSet<TerrainRingLayout.Patch>(published);
-        // A tile outside every requested owner has no successor dependency.
-        // Retire it independently instead of retaining a travelled trail
-        // until the entire new cut is complete. Same-key replacements and
-        // any partial coverage inside the new footprint stay protected.
-        foreach(var old in published)
-        {
-            if(cancelled?.Invoke()==true)throw new OperationCanceledException();
-            if(!requested.Any(next=>Conflicts(old,next)))accepted.Remove(old);
-        }
+        // Retiring disjoint old ground is a separate bounded transaction, not
+        // a hidden side effect of every addition. Until new local support is
+        // visible the caller retains the conservative distant-flight fallback.
+        bool Protected(TerrainRingLayout.Patch patch)=>protectedOwners?.Contains(patch)==true;
+        bool? protectedTransaction=null;
         int maximumPublished = Math.Max(published.Length, requested.Length * 2);
         // Near owners get the first opportunity. Disjoint distant closures can also complete.
         int added = 0;
@@ -161,6 +197,10 @@ internal static class TerrainLocalPublication
                 if(cancelled?.Invoke()==true)throw new OperationCanceledException();
             }
             if(!valid)continue;
+            bool affected=additions.Any(Protected)||removals.Any(Protected);
+            // An entrance or its immediate seam support gets its own atomic
+            // transaction, never mixed with an unrelated already-ready owner.
+            if(protectedTransaction.HasValue&&(affected||protectedTransaction.Value))continue;
             if (removals.Count == 0)
             {
                 // A long flight can put the nearby grid outside the old cut.
@@ -172,8 +212,19 @@ internal static class TerrainLocalPublication
                 if (!CoversRetiredOwners(removals, additions)) continue;
             }
             accepted.ExceptWith(removals);accepted.UnionWith(additions);
+            protectedTransaction=affected;
             added += additions.Count;
-            if(added>=additionBudget)break;
+            if(affected||added>=additionBudget)break;
+        }
+        if(added==0&&retireObsolete)
+        {
+            foreach(var old in published)
+            {
+                if(cancelled?.Invoke()==true)throw new OperationCanceledException();
+                if(Protected(old)||requested.Any(next=>Conflicts(old,next)))continue;
+                accepted.Remove(old);
+                if(++added>=additionBudget)break;
+            }
         }
         if(accepted.SetEquals(original))return null;
         return accepted.OrderBy(p=>p.Key.Z).ThenBy(p=>p.Key.Y).ThenBy(p=>p.Key.X).ToArray();

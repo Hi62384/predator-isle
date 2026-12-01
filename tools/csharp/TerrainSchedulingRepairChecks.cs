@@ -272,12 +272,33 @@ internal static class TerrainSchedulingRepairChecks
         var obsolete=Fine(-50);
         var independentCut=TerrainLocalPublication.Select(new[]{obsolete},patches,
             new HashSet<TerrainRingLayout.Patch>{unrelated},additionBudget:1,entranceGroups:groups);
-        require(independentCut is not null&&independentCut.SequenceEqual(new[]{unrelated}),
+        require(independentCut is not null&&independentCut.ToHashSet().SetEquals(new[]{obsolete,unrelated}),
             "Missing central terrain or an obsolete distant tile blocked a ready independent owner.");
-        var retired=TerrainLocalPublication.Select(new[]{obsolete},patches,
-            new HashSet<TerrainRingLayout.Patch>(),additionBudget:1,entranceGroups:groups);
-        require(retired is not null&&retired.Length==0,
+        var retired=TerrainLocalPublication.Select(new[]{obsolete,unrelated},patches,
+            new HashSet<TerrainRingLayout.Patch>{unrelated},additionBudget:1,entranceGroups:groups,retireObsolete:true);
+        require(retired is not null&&retired.SequenceEqual(new[]{unrelated}),
             "A wholly obsolete owner remained resident without a coverage dependency.");
+        var protectedRetirement=TerrainLocalPublication.Select(new[]{obsolete,unrelated},patches,
+            new HashSet<TerrainRingLayout.Patch>{unrelated},additionBudget:1,entranceGroups:groups,
+            retireObsolete:true,protectedOwners:new(){obsolete});
+        require(protectedRetirement is null,"Retirement bypassed an affected cave parent.");
+        var batch=TerrainLocalPublication.Select(Array.Empty<TerrainRingLayout.Patch>(),patches,
+            patches.ToHashSet(),additionBudget:8,entranceGroups:groups,protectedOwners:near.Concat(far).ToHashSet());
+        require(batch is not null&&batch.ToHashSet().SetEquals(near),
+            "Protected mouth publication was batched with unrelated terrain.");
+        var twoOrdinary=new[]{Fine(20),Fine(25)};
+        var budgeted=TerrainLocalPublication.Select(Array.Empty<TerrainRingLayout.Patch>(),
+            twoOrdinary.Append(near[0]).ToArray(),twoOrdinary.ToHashSet(),additionBudget:8);
+        require(budgeted is not null&&budgeted.ToHashSet().SetEquals(twoOrdinary),
+            "Already ready independent ordinary work was not admitted within its budget.");
+        require(TerrainLocalPublication.CanRebase(new[]{obsolete},new[]{obsolete,unrelated},patches),
+            "Compatible ready publication was discarded on a harmless recenter.");
+        require(!TerrainLocalPublication.CanRebase(new[]{obsolete},new[]{obsolete,unrelated},near),
+            "An obsolete staged owner was admitted after a recenter.");
+        require(!TerrainLocalPublication.CanRebase(new[]{parent},new[]{children[0]},children),
+            "A stale retirement left an uncovered part of the latest request.");
+        require(TerrainLocalPublication.CanRebase(new[]{parent},children,children.Append(unrelated).ToArray()),
+            "A complete local replacement became invalid when an unrelated owner was requested.");
         var incomplete=TerrainLocalPublication.Select(Array.Empty<TerrainRingLayout.Patch>(),patches,
             new HashSet<TerrainRingLayout.Patch>{near[0]},entranceGroups:groups);
         require(incomplete is null,"A partial mouth transaction exposed ground without its complete local replacement.");

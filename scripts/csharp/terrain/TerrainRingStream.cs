@@ -124,6 +124,7 @@ public sealed class TerrainRingStream : IDisposable
                 ["physics_native_active"]=physicsPreparations.Count(p=>p.IsPreparing),
                 ["physics_preparation_spaces"]=physicsPreparations.Count,
                 ["transition_scratch_bytes"]=transitionCache.BoundaryScratchBytes,
+                ["preserved_publications"]=preservedPublications,["rejected_publication_rebases"]=rejectedRebases,
                 ["flight_interest_active"]=flightWindow is not null,["flight_queue_patches"]=flightQueue.Count,
                 ["flight_focus"]=FlightFocus,["flight_velocity"]=flightVelocity,
                 ["outer_distance_layers"]=OuterLayerProgress,
@@ -465,12 +466,14 @@ public sealed class TerrainRingStream : IDisposable
 
     private long generation,revision,cacheBytes;
     private long preparedGeneration=-1;
+    private int committedResolution=-1;
+    private long preservedPublications,rejectedRebases;
     private TerrainRingTransitions.Result? preparedCut;
     private sealed record Prepared(long Generation,TerrainRingLayout.Plan Plan,TerrainRingTransitions.Result? Cut,bool Complete,TerrainRingMeshGeometry.Data[] Source);
     private Task<Prepared>? preparation;
     private TerrainRingMeshGeometry.Data[] committedSources=Array.Empty<TerrainRingMeshGeometry.Data>(),preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();
     private long committedSourceRevision=-1;
-    private (long Generation,int Ready,int Published,bool AllowLocal,long EntranceVersion,long TransferRevision)? lastPreparationAttempt;
+    private (long Generation,int Ready,int Published,bool AllowLocal,long EntranceVersion,long TransferRevision,long ProtectionVersion)? lastPreparationAttempt;
     public long LocalPublications{get;private set;}
     public bool AllowLocalPublication{get;set;}=true;
     public bool IsNearbyPublished
@@ -484,7 +487,7 @@ public sealed class TerrainRingStream : IDisposable
         }
     }
     private TerrainRingLayout.Plan? preparedPlan;
-    private bool preparedComplete,completeEver;
+    private bool completeEver;
     private int publishedCount;
     private CancellationTokenSource? preparationCancellation;
     private long preparationGeneration=-1;
@@ -673,7 +676,7 @@ public sealed class TerrainRingStream : IDisposable
     internal bool ConcurrentPublication{get;set;}
     public TerrainRingLayout.Plan? Requested=>requested;
     public TerrainRingLayout.Plan? Committed=>committed;
-    public bool IsCoverageComplete=>requested is not null&&ReferenceEquals(requested,committed)&&committedSourceRevision==revision;
+    public bool IsCoverageComplete=>requested is not null&&ReferenceEquals(requested,committed)&&committedSourceRevision==revision&&committedResolution==resolution;
     public bool HasCompletedCoverage=>completeEver;
     public TerrainRingStream(TerrainRingTopology topology,bool filterDistant=true){geometry=new TerrainRingMeshGeometry(topology,filterDistant);}
     public bool Request(TerrainRingLayout.Plan plan,int subdivisions,long sourceRevision)
@@ -685,8 +688,30 @@ public sealed class TerrainRingStream : IDisposable
             outerTimingIdentity=(state.Far,sourceRevision,subdivisions);
             outerTimings.Clear();outerStartDistances.Clear();outerStarts=outerCoreStartCount=0;outerCoreReady=0;
         }
-        FlightProductRevision++;bool newSource=sourceRevision!=revision;if(newSource)prefetch.Clear();requested=plan;revision=sourceRevision;resolution=subdivisions;generation++;preparationCancellation?.Cancel();preparedGeneration=-1;preparedCut=null;preparedPlan=null;publishedCount=0;LastError="";wanted.Clear();wantedByTile.Clear();pending.Clear();transfers.Clear();transferReady.Clear();transferScan=null;transferRevision++;foreach(var patch in plan.Patches){var key=KeyFor(patch);wanted.Add(key);wantedByTile[patch.Key]=key;}
-        preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();
+        bool compatibleRequest=AllowLocalPublication&&requested is not null&&sourceRevision==revision&&
+            subdivisions==resolution&&requested.BaseSize==plan.BaseSize;
+        FlightProductRevision++;bool newSource=sourceRevision!=revision;if(newSource)prefetch.Clear();
+        // Numerical request generations may advance during an independent
+        // publication. Keep an in-flight seam task if its source is compatible;
+        // its eventual result must still pass the latest-cut delta proof.
+        if(!compatibleRequest)
+        {preparationCancellation?.Cancel();preparationGeneration=-1;}
+        if(preparedCut is not null&&preparedPlan is not null)
+        {
+            if(compatibleRequest&&TerrainLocalPublication.CanRebase(
+                committed?.Patches??Array.Empty<TerrainRingLayout.Patch>(),preparedPlan.Patches,plan.Patches))
+                preservedPublications++;
+            else
+            {
+                rejectedRebases++;preparedGeneration=-1;preparedCut=null;preparedPlan=null;
+                preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();
+            }
+        }
+        requested=plan;revision=sourceRevision;resolution=subdivisions;generation++;
+        publishedCount=committed?.Patches.Length??0;LastError="";
+        wanted.Clear();wantedByTile.Clear();pending.Clear();transfers.Clear();transferReady.Clear();
+        transferScan=null;transferRevision++;
+        foreach(var patch in plan.Patches){var key=KeyFor(patch);wanted.Add(key);wantedByTile[patch.Key]=key;}
         foreach(var job in jobs.Values)if(!WorkWanted(job.Key)&&!prefetch.Contains(job.Key)&&!flightQueue.Contains(job.Key)&&!ReusableJob(job.Key)&&!job.Cancellation.IsCancellationRequested){job.Cancellation.Cancel();CancelledJobs++;}
         foreach(var key in ready.Keys.ToArray())if(!wanted.Contains(key))
         {
@@ -896,7 +921,22 @@ public sealed class TerrainRingStream : IDisposable
         }
         if(preparation is not null&&preparation.IsCompleted)
         {
-            try{var result=preparation.GetAwaiter().GetResult();if(result.Generation==generation&&result.Cut is not null){preparedCut=result.Cut;preparedGeneration=result.Generation;preparedPlan=result.Plan;preparedComplete=result.Complete;preparedSources=result.Source;}}
+            try
+            {
+                var result=preparation.GetAwaiter().GetResult();
+                if(result.Generation==preparationGeneration&&result.Cut is not null&&requested is not null)
+                {
+                    bool current=result.Generation==generation;
+                    if(current||AllowLocalPublication&&TerrainLocalPublication.CanRebase(
+                        committed?.Patches??Array.Empty<TerrainRingLayout.Patch>(),result.Plan.Patches,requested.Patches))
+                    {
+                        if(!current)preservedPublications++;
+                        preparedCut=result.Cut;preparedGeneration=result.Generation;preparedPlan=result.Plan;
+                        preparedSources=result.Source;
+                    }
+                    else rejectedRebases++;
+                }
+            }
             catch(OperationCanceledException){}
             catch(Exception error){if(preparationGeneration==generation)LastError=error.ToString();else LastRetiredWorkerError=error.ToString();}
             finally{preparation=null;preparationCancellation?.Dispose();preparationCancellation=null;preparationGeneration=-1;}
@@ -1112,6 +1152,22 @@ public sealed class TerrainRingStream : IDisposable
         return true;
     }
 
+    private Rect2[] publicationProtection=Array.Empty<Rect2>();
+    private long publicationProtectionRevision;
+    internal void ProtectPublicationRegions(Rect2[] regions)
+    {
+        if(publicationProtection.AsSpan().SequenceEqual(regions))return;
+        publicationProtection=regions;publicationProtectionRevision++;lastPreparationAttempt=null;
+    }
+    private bool IsProtectedPublicationOwner(TerrainRingLayout.Patch patch)
+    {
+        if(publicationProtection.Length==0)return false;
+        // Include one owned-patch seam halo; a neighboring numerical product
+        // can change a cave parent's stitched endpoints without changing its key.
+        var bounds=patch.Bounds.Grow((float)Math.Min(patch.Size,800));
+        foreach(var region in publicationProtection)if(bounds.Intersects(region,true))return true;
+        return false;
+    }
     internal Func<TerrainRingLayout.Patch,bool>? EntranceSupport { get; set; }
     internal long EntranceSupportVersion{get;set;}
     private void RefreshCellTransfers()
@@ -1173,20 +1229,23 @@ public sealed class TerrainRingStream : IDisposable
         // An incompatible source revision/base size must still swap atomically.
         // Within one source, both initial additions and mixed replacements use
         // the same bounded transaction selector.
-        bool compatible=committed is null||(committedSourceRevision==revision&&requested.BaseSize==committed.BaseSize);
+        bool compatible=committed is null||(committedSourceRevision==revision&&committedResolution==resolution&&requested.BaseSize==committed.BaseSize);
         bool local=AllowLocalPublication&&compatible;
         if(!complete&&!local)return;
         if(!complete&&committed is null&&available==0)return;
         if(RunningJobs>=allowance&&(!ConcurrentPublication||!complete&&!local))return;
         EnsurePriorities();
         if(local)RefreshCellTransfers();
-        var stamp=(generation,available,publishedCount,AllowLocalPublication,EntranceSupportVersion,transferRevision);
+        var stamp=(generation,available,publishedCount,AllowLocalPublication,EntranceSupportVersion,transferRevision,publicationProtectionRevision);
         if(lastPreparationAttempt==stamp)return;
         lastPreparationAttempt=stamp;
         var desired=requested;var prior=committed;var originals=committedSources;
         var source=desired.Patches.Select(KeyFor).Where(ready.ContainsKey).Select(key=>ready[key]).ToArray();
         var ranked=desired.Patches.OrderBy(p=>KeyFor(p),Comparer<Key>.Create(CompareWork)).ToArray();
         var publicationGroups=entranceGroups;
+        var protectedOwners=ranked.Concat(prior?.Patches??Array.Empty<TerrainRingLayout.Patch>()).Where(IsProtectedPublicationOwner).ToHashSet();
+        bool retireObsolete=IsNearbyPublished;
+        int readyBudget=Math.Clamp(MaximumWorkers*2,1,8);
         // Only a ready remask and its ready child enter the atomic cut. Other
         // independent transactions can prepare while this mask is generating.
         var transferProducts=local&&!complete?transfers.Keys.Where(HasTransferProduct)
@@ -1215,10 +1274,13 @@ public sealed class TerrainRingStream : IDisposable
                 var next=source.ToDictionary(d=>d.Patch);
                 var oldPatches=prior?.Patches??Array.Empty<TerrainRingLayout.Patch>();
                 var readyPatches=next.Keys.ToHashSet();
-                // No central-tile gate or startup coalescing delay. Select
-                // one independently safe ready owner (plus its real closure).
+                // Never wait for a batch to become ready. If several already
+                // ready ordinary owners are available, consume bounded ready
+                // work in this frame's publication rather than recomputing the
+                // entire visible cut once for every single numerical result.
                 var patches=TerrainLocalPublication.Select(oldPatches,ranked,readyPatches,
-                    ()=>token.IsCancellationRequested,1,entranceGroups:publicationGroups);
+                    ()=>token.IsCancellationRequested,readyBudget,entranceGroups:publicationGroups,
+                    retireObsolete:retireObsolete,protectedOwners:protectedOwners);
                 if(patches is null)
                 {
                     if(!complete)return new Prepared(requestedGeneration,plan,null,false,Array.Empty<TerrainRingMeshGeometry.Data>());
@@ -1240,18 +1302,25 @@ public sealed class TerrainRingStream : IDisposable
     private bool IsReady(TerrainRingLayout.Patch patch) => ready.ContainsKey(KeyFor(patch));
     public bool TryPrepare(out long preparedGeneration,out TerrainRingTransitions.Result? cut)
     {
-        preparedGeneration=generation;cut=null;if(requested is null||IsCoverageComplete||LastError.Length>0)return false;
-        if(this.preparedGeneration==generation&&preparedCut is not null){cut=preparedCut;return true;}
+        preparedGeneration=this.preparedGeneration;cut=null;if(requested is null||IsCoverageComplete||LastError.Length>0)return false;
+        if(preparedGeneration>=0&&preparedCut is not null){cut=preparedCut;return true;}
         return false;
     }
-    public bool IsCurrent(long preparedGeneration)=>!disposed&&preparedGeneration==generation;
+    public bool IsCurrent(long preparedGeneration)=>!disposed&&preparedGeneration>=0&&this.preparedGeneration==preparedGeneration&&preparedCut is not null;
     public void RejectPrepared(long preparedGeneration,Exception error)
     {
         if(!IsCurrent(preparedGeneration))return;LastError=error.ToString();preparedCut=null;preparedPlan=null;preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();this.preparedGeneration=-1;
     }
     public bool Acknowledge(long preparedGeneration,bool recordVisibility=true)
     {
-        if(!IsCurrent(preparedGeneration)||this.preparedGeneration!=preparedGeneration||preparedCut is null||preparedPlan is null||requested is null)return false;if(completeEver&&!preparedComplete)LocalPublications++;committed=preparedComplete?requested:preparedPlan;committedSources=preparedSources;committedSourceRevision=revision;lastPreparationAttempt=null;lastPublication=Time.GetTicksUsec();priorityRevision++;preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();completeEver|=preparedComplete;publishedCount=preparedCut.Meshes.Length;preparedCut=null;preparedPlan=null;this.preparedGeneration=-1;
+        if(!IsCurrent(preparedGeneration)||preparedCut is null||preparedPlan is null||requested is null)return false;
+        bool exact=preparedPlan.Patches.ToHashSet().SetEquals(requested.Patches);
+        if(completeEver&&!exact)LocalPublications++;
+        committed=exact?requested:preparedPlan with{Camera=requested.Camera,CollisionInterests=requested.CollisionInterests,Residency=committed?.Residency};
+        committedSources=preparedSources;committedSourceRevision=revision;committedResolution=resolution;
+        lastPreparationAttempt=null;lastPublication=Time.GetTicksUsec();priorityRevision++;
+        preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();completeEver|=exact;
+        publishedCount=preparedCut.Meshes.Length;preparedCut=null;preparedPlan=null;this.preparedGeneration=-1;
         foreach(var transfer in transfers.Values)
             if(committed.Patches.Contains(transfer.Child)&&committed.Patches.Contains(transfer.Remainder))
                 CellTransfersPublished++;

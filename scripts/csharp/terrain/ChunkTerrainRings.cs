@@ -83,7 +83,6 @@ public partial class ChunkTerrain
     private TerrainRingDebugMap? ringDebugMap;
     [Export] public bool show_ring_debug_map{get;set;}
     private ulong ringLastPlanTime;
-    private ulong ringPublicationStarted;
     private int ringCaveCursor;
     private (Vector2 Position,ulong Ticks)? ringFlightSample;
     private Vector2 ringFlightVelocity;
@@ -92,6 +91,7 @@ public partial class ChunkTerrain
     private string ringPublicationWait="";
     private int ringTerrainSlots,ringCaveJobs,ringCapacity,ringPublicationNativeReservation;
     private long ringPublicationNativeDispatches;
+    private Dictionary<CaveStreamer,ulong> publicationColumnSignatures=new();
     private Godot.Collections.Array RingResidencyProgress()
     {
         var result=new Godot.Collections.Array();
@@ -313,6 +313,7 @@ public partial class ChunkTerrain
                 : TerrainRingGround.Apply(TerrainRingRefinement.Apply(ringLayout.Select(focusXZ,_teleport_pending?null:ringStream.Requested),detail),detail);
             var previousPlan=ringStream.Requested;
             var previousResidency=previousPlan?.Residency;
+            ringStream.AllowLocalPublication=!_teleport_pending;
             if(!ringStream.Request(plan,ring_settings.subdivisions(),ringSourceRevision))return;
             var changes=TerrainRingLayout.Compare(previousPlan,plan);
             var replacementKeys=changes.Replaced.Select(p=>p.Key).ToHashSet();
@@ -326,7 +327,7 @@ public partial class ChunkTerrain
             if(previousResidency is {} previous&&plan.Residency is {} next)
                 for(int level=0;level<=ringLayout.OuterRings;level++)
                     if(previous.At(level).Anchor!=next.At(level).Anchor)ringRecenters[level]++;
-            last_error="";DiscardRingStaging();ringLastPlanTime=Time.GetTicksMsec();_last_plan_position=new Vector2(focus.X,focus.Z);_target_chunk=world_to_chunk(focus);_wanted=new D();foreach(var patch in plan.Patches)_wanted[patch.Key]=true;partition_revision++;_update_water_position();
+            last_error="";if(ringUploading is not null&&!ringStream.IsCurrent(ringUploadGeneration))DiscardRingStaging();ringLastPlanTime=Time.GetTicksMsec();_last_plan_position=new Vector2(focus.X,focus.Z);_target_chunk=world_to_chunk(focus);_wanted=new D();foreach(var patch in plan.Patches)_wanted[patch.Key]=true;partition_revision++;_update_water_position();
         }
         catch(Exception error){last_error=error.ToString();GD.PushError("Terrain ring plan rejected; existing terrain retained: "+error.Message);}
     }
@@ -358,10 +359,9 @@ public partial class ChunkTerrain
         else if(!_teleport_pending&&ringLayout!.NeedsUpdate(planar,ringStream.Requested))
         {
             ulong now=Time.GetTicksMsec();
-            // Keep an in-progress upload long enough to go visible. Replacing it
-            // every time the camera crosses a cell can starve publication.
-            bool publishing=ringUploading is not null&&now-ringPublicationStarted<1250;
-            if(!publishing && (ringStream.IsCoverageComplete || now-ringLastPlanTime>=100))
+            // Recenter from the live camera independently of an upload.
+            // TerrainRingStream revalidates compatible staged transactions.
+            if(ringStream.IsCoverageComplete || now-ringLastPlanTime>=100)
                 RefreshRings(Vector3.Inf);
         }
         Mark("plan");
@@ -397,6 +397,27 @@ public partial class ChunkTerrain
             // anchor, speculative horizon or fine-detail rectangle is needed.
             ringStream.RequireSurfaceRegions(caves.SelectMany(stream=>stream.PendingRimColumns.Keys
                 .Select(key=>new Rect2((Vector2)key.AsVector2I()*64,Vector2.One*64).Grow((float)chunk_size))).ToArray());
+        }
+        bool protectionChanged=publicationColumnSignatures.Count!=caves.Length;
+        foreach(var cave in caves)
+        {
+            // Column dictionaries may be changed in place. Hash membership
+            // only, with stable order-independent combination; never include
+            // transient mesh/worker state in protection identity.
+            ulong signature=0;
+            foreach(var key in cave._surface_columns.Keys)signature^=unchecked((ulong)key.AsVector2I().GetHashCode()*11400714819323198485UL);
+            signature^=unchecked((ulong)cave._surface_columns.Count*0x9e3779b97f4a7c15UL);
+            foreach(var key in cave._detail_columns.Keys)signature^=unchecked((ulong)key.AsVector2I().GetHashCode()*14029467366897019727UL);
+            signature^=unchecked((ulong)cave._detail_columns.Count*0xc2b2ae3d27d4eb4fUL);
+            if(!publicationColumnSignatures.TryGetValue(cave,out var prior)||prior!=signature)protectionChanged=true;
+            publicationColumnSignatures[cave]=signature;
+        }
+        if(protectionChanged)
+        {
+            foreach(var old in publicationColumnSignatures.Keys.Where(cave=>!caves.Contains(cave)).ToArray())publicationColumnSignatures.Remove(old);
+            ringStream.ProtectPublicationRegions(caves.SelectMany(cave=>cave._surface_columns.Keys.Concat(cave._detail_columns.Keys))
+                .Select(key=>key.AsVector2I()).Distinct().OrderBy(key=>key.Y).ThenBy(key=>key.X)
+                .Select(key=>new Rect2((Vector2)key*64,Vector2.One*64)).ToArray());
         }
         bool underground=caves.Length==1&&caves[0].underground_interest(point);
         bool deepUnderground=caves.Length==1&&caves[0].DeepUndergroundInterest(point);
@@ -571,7 +592,7 @@ public partial class ChunkTerrain
 
     private void UploadRings()
     {
-        if(ringStream is null||ringBudget is null)return;if(ringUploading is null){if(!ringStream.TryPrepare(out ringUploadGeneration,out ringUploading)||ringUploading is null)return;ringNext=new D();ringUploadIndex=0;ringPublicationStarted=Time.GetTicksMsec();}
+        if(ringStream is null||ringBudget is null)return;if(ringUploading is null){if(!ringStream.TryPrepare(out ringUploadGeneration,out ringUploading)||ringUploading is null)return;ringNext=new D();ringUploadIndex=0;}
         if(!ringStream.IsCurrent(ringUploadGeneration)){DiscardRingStaging();return;}ulong begin=Time.GetTicksUsec();int uploaded=0;
         while(ringUploadIndex<ringUploading.Meshes.Length)
         {

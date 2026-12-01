@@ -31,3 +31,9 @@ Added a bounded temporary remask inventory (one pending mask per immediate paren
 - Existing turn-and-settle flight fixture now checks actual scene canonical ownership, retained fallback and staging. Runtime and rendered validation remain necessary.
 
 Remaining limitations: one prepared/staged cut can still wait for cave collision, movement can still cancel a safe preparation, and whole-cut seam reconciliation is not yet incremental. No matched benchmark or hardware performance result is claimed.
+
+### Continuation: correct retirement and movement-aware publication
+
+Checkpoint 7254c2dc compiled and passed the procedural cave workflow. The frame-pacing workflow failed the original distant-flight fallback assertion and the old 63-owner throughput baseline. Its three candidate samples published 300 requested owners (not workload-equivalent to that older baseline). Candidate median complete time was 15,922 ms versus 8,569 ms, and the candidate spent several seconds publishing already-ready owners one at a time. Keep that evidence rather than changing the old throughput gate.
+
+The conservative selector retains distant old coverage until destination support exists. Retirement is now an explicit bounded, non-cave transaction after nearby coverage and separate from new additions. Already-ready ordinary owners can share the existing bounded upload budget without waiting for a batch; protected cave closures are separate. Valid staged and in-flight publications can survive compatible request changes if the delta still covers all removed portions of the latest requested cut and every new exact owner remains requested. A source/resolution change, teleport, obsolete owner or uncovered target invalidates the transaction. The old 1.25-second upload-driven recenter hold is removed; the existing 100 ms unsettled planning throttle remains. Added C# selector and stale-delta regression assertions. Full actual runtime testing still required.
