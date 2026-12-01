@@ -212,7 +212,6 @@ public sealed class TerrainRingStream : IDisposable
     private Dictionary<TerrainRingLayout.Patch,int> dependencyGroups=new();
     private HashSet<TerrainRingLayout.Patch>[] entranceGroups=Array.Empty<HashSet<TerrainRingLayout.Patch>>();
     private readonly Dictionary<Key,TerrainWorkPriority> priorities=new();
-    private readonly Dictionary<int,TerrainWorkPriority> inheritedPriorityScratch=new();
     private readonly HashSet<Key> essentialSurfaceOwners=new();
     private readonly HashSet<Key> essentialSurfaceWork=new();
     private Rect2[] requiredSurfaceRegions=Array.Empty<Rect2>();
@@ -225,7 +224,6 @@ public sealed class TerrainRingStream : IDisposable
     }
     private readonly Dictionary<TerrainRingLayout.Patch,Rect2[]> priorityRegions=new();
     private readonly Dictionary<TerrainRingLayout.Patch,int> coverageTiers=new();
-    private readonly HashSet<int> urgentGroupsScratch=new();
     private ulong lastPublication;
     internal Vector2 PriorityFocus=>liveFocus;
     internal void UpdateFocus(Vector2 focus)
@@ -334,15 +332,12 @@ public sealed class TerrainRingStream : IDisposable
         // Geometry/support membership changes with owners and mouth demand,
         // not each sub-cell movement. Only distances are reranked live.
         EnsureEssentialSurfaceWork();priorities.Clear();
-        var inherited=inheritedPriorityScratch;inherited.Clear();
+        // Ownership components describe publication barriers, not a numerical
+        // priority. Promoting every member to the closest member's rank can
+        // put a distant remask ahead of genuinely missing nearby ground.
+        // Essential cave components remain eligible in deferred mode.
         foreach(var key in wanted)
-        {
-            var priority=BasePriority(key,true,essentialSurfaceOwners.Contains(key));priorities[key]=priority;
-            if(!dependencyGroups.TryGetValue(key.Patch,out int group))continue;
-            if(!inherited.TryGetValue(group,out var previous)||priority.CompareTo(previous)<0)inherited[group]=priority;
-        }
-        foreach(var key in wanted)
-            if(dependencyGroups.TryGetValue(key.Patch,out int group))priorities[key]=inherited[group];
+            priorities[key]=BasePriority(key,true,essentialSurfaceOwners.Contains(key));
         rankedPriorityRevision=priorityRevision;
     }
     private TerrainWorkPriority Priority(Key key)=>priorities.TryGetValue(key,out var rank)?rank:BasePriority(key,wanted.Contains(key));
@@ -359,15 +354,12 @@ public sealed class TerrainRingStream : IDisposable
         {
             if(requested is null)return false;
             EnsureDependencies();
-            // This cheap scan does not allocate/re-sort the moving work queue
-            // on frames where all workers remain busy.
-            var urgentGroups=urgentGroupsScratch;urgentGroups.Clear();
-            foreach(var patch in requested.Patches)
-                if(LiveDistance(patch)<=requested.BaseSize*requested.BaseSize*4&&
-                    dependencyGroups.TryGetValue(patch,out int group))urgentGroups.Add(group);
+            // Collision interests are populated only by AuthorityPlan. Ordinary
+            // streaming ranks against liveFocus, not the retained ring anchor.
+            double radiusSquared=requested.BaseSize*requested.BaseSize*4;
             foreach(var key in wanted)
-                if(!ready.ContainsKey(key)&&dependencyGroups.TryGetValue(key.Patch,out int group)&&urgentGroups.Contains(group))return true;
-            return flightQueue.Any(key=>!FlightFinished(key)&&LiveDistance(key.Patch)<=requested.BaseSize*requested.BaseSize*4);
+                if(!ready.ContainsKey(key)&&LiveDistance(key.Patch)<=radiusSquared)return true;
+            return flightQueue.Any(key=>!FlightFinished(key)&&LiveDistance(key.Patch)<=radiusSquared);
         }
     }
     internal Godot.Collections.Array PendingWork
@@ -382,6 +374,7 @@ public sealed class TerrainRingStream : IDisposable
                 {
                     ["key"]=key.Patch.Key,["distance_metres"]=Math.Sqrt(LiveDistance(key.Patch)),
                     ["effective_priority"]=rank.Tier,["inherited_distance_metres"]=Math.Sqrt(rank.Distance),
+                    ["priority_reason"]="direct owned-region distance; component retained for publication only",
                     ["dependency_group"]=dependencyGroups.GetValueOrDefault(key.Patch,-1),
                     ["required_surface_dependency"]=essentialSurfaceWork.Contains(key),
                     ["state"]=job is null?"queued":Volatile.Read(ref job.Progress.Stage),
@@ -564,12 +557,8 @@ public sealed class TerrainRingStream : IDisposable
             }
         }
         foreach(var key in flightReady.Keys.ToArray())if(!flightQueue.Contains(key))flightReady.Remove(key);
-        if(flightQueue.Any(key=>!FlightFinished(key)&&!jobs.ContainsKey(key)) && jobs.Count>0 &&
-            jobs.Values.All(job=>!flightQueue.Contains(job.Key)&&!job.Cancellation.IsCancellationRequested))
-        {
-            var farthest=jobs.Values.Where(job=>!ReusableJob(job.Key)).MaxBy(job=>DistanceTo(job.Key.Patch,position));
-            if(farthest is not null){farthest.Cancellation.Cancel();CancelledJobs++;}
-        }
+        // Worker preemption is centralized in Tick. The previous flight-only
+        // cancellation could discard native preparation and ignored free slots.
     }
     private static bool SameLattice(Key a,Key b)=>a.Patch.Key==b.Patch.Key && a.Patch.Size==b.Patch.Size &&
         a.Resolution==b.Resolution && a.SourceRevision==b.SourceRevision;
@@ -1018,19 +1007,27 @@ public sealed class TerrainRingStream : IDisposable
 
     private void PreemptDistantWork(int allowance)
     {
-        if(allowance<=0||jobs.Count<allowance||!NeedsUrgentWorker||jobs.Values.Any(job=>job.Cancellation.IsCancellationRequested))return;
+        if(allowance<=0||jobs.Count<allowance||!NeedsUrgentWorker)return;
         EnsurePriorities();
-        if(jobs.Keys.Any(key=>Priority(key).Tier<=1))return;
-        Job? farthest=null;
-        foreach(var job in jobs.Values)
-        {
-            if(job.NativePrepared||job.Task.IsCompleted||Priority(job.Key).Tier<4)continue;
-            if(farthest is null||CompareWork(job.Key,farthest.Key)>0)farthest=job;
-        }
-        // Retire one low-priority numerical operation only when all slots are
-        // occupied and no urgent worker is running. Completed products and
-        // native collision preparation are never discarded for movement.
-        if(farthest is not null){farthest.Cancellation.Cancel();CancelledJobs++;}
+        // Count distinct runnable urgent work, not all members of an atomic
+        // replacement component and not urgent jobs already using a lane.
+        var urgent=new HashSet<Key>();
+        foreach(var key in pending)
+            if(wanted.Contains(key)&&!ready.ContainsKey(key)&&!LatticeJobPending(key)&&Priority(key).Tier<=1)
+                urgent.Add(key);
+        foreach(var key in flightQueue)
+            if(!FlightFinished(key)&&!LatticeJobPending(key)&&Priority(key).Tier<=1)
+                urgent.Add(key);
+        if(urgent.Count==0)return;
+        int cancelling=jobs.Values.Count(job=>job.Cancellation.IsCancellationRequested);
+        var victims=jobs.Values.Where(job=>!job.NativePrepared&&!job.Task.IsCompleted&&
+            !job.Cancellation.IsCancellationRequested&&Priority(job.Key).Tier>1&&
+            (wanted.Contains(job.Key)||!ReusableJob(job.Key)))
+            .OrderByDescending(job=>job.Key,Comparer<Key>.Create(CompareWork)).ToArray();
+        int count=TerrainWorkerAllocation.UrgentPreemptionCount(allowance,jobs.Count,cancelling,urgent.Count,victims.Length);
+        // Multiple urgent requests can free multiple lanes. Never issue more
+        // cancellations while previously retired lanes will satisfy demand.
+        for(int i=0;i<count;i++){victims[i].Cancellation.Cancel();CancelledJobs++;}
     }
 
     private bool BeginPhysicsPreparation(Job job,TerrainRingMeshGeometry.Data data)
@@ -1086,76 +1083,56 @@ public sealed class TerrainRingStream : IDisposable
     {
         if(preparation is not null||preparedCut is not null||requested is null||IsCoverageComplete||allowance<=0)return;
         int available=ready.Count;
-        bool complete=available==wanted.Count,startup=!completeEver&&(committed is null||(committedSourceRevision==revision && committed.Patches.All(p=>wanted.Contains(KeyFor(p))))||!AllowLocalPublication||committedSourceRevision!=revision||requested.BaseSize!=committed.BaseSize);
-        // A cache hit for the whole request still publishes nearby replacements first.
-        bool local=AllowLocalPublication&&!startup&&committed is not null&&committedSourceRevision==revision&&requested.BaseSize==committed.BaseSize;
-        if(!complete&&!local&&(!startup||available<=publishedCount||!CentralReady()))return;
-        // Let a ready nearby grid reach publication even when distant jobs occupy
-        // the worker slots. Other stitching stays within the normal budget.
-        // Once all requested meshes are ready, speculative workers must not delay their swap.
-        if(RunningJobs>=allowance&&(!ConcurrentPublication||!complete&&!local&&!startup))return;
+        bool complete=available==wanted.Count;
+        // An incompatible source revision/base size must still swap atomically.
+        // Within one source, both initial additions and mixed replacements use
+        // the same bounded transaction selector.
+        bool compatible=committed is null||(committedSourceRevision==revision&&requested.BaseSize==committed.BaseSize);
+        bool local=AllowLocalPublication&&compatible;
+        if(!complete&&!local)return;
+        if(!complete&&committed is null&&available==0)return;
+        if(RunningJobs>=allowance&&(!ConcurrentPublication||!complete&&!local))return;
         EnsurePriorities();
-        if(startup&&!complete&&lastPublication>0&&available-publishedCount<4&&
-            Time.GetTicksUsec()-lastPublication<100000)
-        {
-            var visible=committed?.Patches.ToHashSet();
-            bool nearReady=requested.Patches.Any(p=>p.Key.Z<PriorityLayerCount&&IsReady(p)&&visible?.Contains(p)!=true);
-            if(!nearReady)return;
-        }
         var stamp=(generation,available,publishedCount,AllowLocalPublication,EntranceSupportVersion);
         if(lastPreparationAttempt==stamp)return;
         lastPreparationAttempt=stamp;
+        var desired=requested;var prior=committed;var originals=committedSources;
+        var source=desired.Patches.Select(KeyFor).Where(ready.ContainsKey).Select(key=>ready[key]).ToArray();
+        var ranked=desired.Patches.OrderBy(p=>KeyFor(p),Comparer<Key>.Create(CompareWork)).ToArray();
+        var publicationGroups=entranceGroups;
+        long requestedGeneration=generation;preparationGeneration=generation;
+        preparationCancellation=new CancellationTokenSource();var token=preparationCancellation.Token;
+        preparation=Task.Run(()=>
         {
-            var ordered = requested.Patches;
-            // A slow tile must not hold up completed neighbors on the same ring.
-            var candidates = ordered.AsEnumerable();
-            if (startup && AllowLocalPublication)
+            var plan=desired;
+            if(local)
             {
-                // Ready owners have disjoint masks from the same requested
-                // cut. They can appear without waiting for an unrelated ring
-                // or distant entrance. Existing owners remain in the source.
-                var blocked=new HashSet<TerrainRingLayout.Patch>();
-                foreach(var group in entranceGroups)
-                    if(group.Any(p=>!IsReady(p)))blocked.UnionWith(group);
-                var visible=committed?.Patches.ToHashSet();
-                candidates=ordered.Where(p=>!blocked.Contains(p)||visible?.Contains(p)==true);
-                if(blocked.Count>0)complete=false;
-            }
-            var source=candidates.Select(p=>KeyFor(p)).Where(key=>ready.ContainsKey(key)).Select(key=>ready[key]).ToArray();if(startup && !complete && source.Length<=publishedCount)return;var plan=complete?requested:requested with{Patches=source.Select(data=>data.Patch).ToArray(),Residency=committed?.Residency};var desired=requested;var prior=committed;var originals=committedSources;long requestedGeneration=generation;preparationGeneration=generation;preparationCancellation=new CancellationTokenSource();var token=preparationCancellation.Token;
-            var publicationGroups=entranceGroups;
-            var ranked=ordered.OrderBy(p=>KeyFor(p),Comparer<Key>.Create(CompareWork)).ToArray();
-            preparation=Task.Run(()=>
-            {
-                if(local)
+                var next=source.ToDictionary(d=>d.Patch);
+                var oldPatches=prior?.Patches??Array.Empty<TerrainRingLayout.Patch>();
+                var readyPatches=next.Keys.ToHashSet();
+                // No central-tile gate or startup coalescing delay. Select
+                // one independently safe ready owner (plus its real closure).
+                var patches=TerrainLocalPublication.Select(oldPatches,ranked,readyPatches,
+                    ()=>token.IsCancellationRequested,1,entranceGroups:publicationGroups);
+                if(patches is null)
                 {
-                    var next=source.ToDictionary(d=>d.Patch);
-                    var retained=prior!.Patches.ToHashSet();
-                    // Rank only changed ready owners. Keep all requested owners
-                    // in the closure so unready dependencies still block a swap.
-                    var readyFirst=ranked.Where(p=>!retained.Contains(p)&&next.ContainsKey(p))
-                        .Concat(ranked.Where(p=>retained.Contains(p)||!next.ContainsKey(p))).ToArray();
-                    var readyPatches=next.Keys.ToHashSet();
-                    var patches=TerrainLocalPublication.Select(prior.Patches,readyFirst,readyPatches,()=>token.IsCancellationRequested,1,entranceGroups:publicationGroups);
-                    if(patches is null && !complete)
-                        return new Prepared(requestedGeneration,plan,null,false,Array.Empty<TerrainRingMeshGeometry.Data>());
-                    if(patches is not null && (!complete || !readyPatches.SetEquals(patches)))
-                    {
-                        var old=originals.ToDictionary(d=>d.Patch);
-                        source=patches.Select(p=>next.TryGetValue(p,out var data)?data:old[p]).ToArray();
-                        plan=prior with{Patches=patches,Camera=desired.Camera,CollisionInterests=desired.CollisionInterests};
-                        complete=false;
-                    }
+                    if(!complete)return new Prepared(requestedGeneration,plan,null,false,Array.Empty<TerrainRingMeshGeometry.Data>());
+                    // Final exact-cut reconciliation, including retirement-only
+                    // requests or an already identical ownership set.
                 }
-                var cut=TerrainRingTransitions.Stitch(plan,source,()=>token.IsCancellationRequested,transitionCache,GpuGrids);return new Prepared(requestedGeneration,plan,cut,complete,source);
-            },token);
-        }
+                else if(!complete||!readyPatches.SetEquals(patches))
+                {
+                    var old=originals.ToDictionary(d=>d.Patch);
+                    source=patches.Select(p=>next.TryGetValue(p,out var data)?data:old[p]).ToArray();
+                    plan=desired with{Patches=patches,Residency=prior?.Residency};
+                    complete=false;
+                }
+            }
+            var cut=TerrainRingTransitions.Stitch(plan,source,()=>token.IsCancellationRequested,transitionCache,GpuGrids);
+            return new Prepared(requestedGeneration,plan,cut,complete,source);
+        },token);
     }
     private bool IsReady(TerrainRingLayout.Patch patch) => ready.ContainsKey(KeyFor(patch));
-    private bool CentralReady()
-    {
-        if (requested?.Owner(liveFocus.X, liveFocus.Y) is not { } center) return false;
-        return ready.ContainsKey(KeyFor(center));
-    }
     public bool TryPrepare(out long preparedGeneration,out TerrainRingTransitions.Result? cut)
     {
         preparedGeneration=generation;cut=null;if(requested is null||IsCoverageComplete||LastError.Length>0)return false;

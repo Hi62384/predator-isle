@@ -106,6 +106,14 @@ internal static class TerrainSchedulingRepairChecks
                 "Exit support unnecessarily recentered rings, regenerated owners, cancelled jobs or resumed speculative work.");
         }
         CheckDependencies(require);
+        // A running urgent job does not satisfy other waiting urgent jobs.
+        require(TerrainWorkerAllocation.UrgentPreemptionCount(4,4,0,2,3)==2,
+            "One running urgent job prevented two independent waiting jobs from acquiring workers.");
+        require(TerrainWorkerAllocation.UrgentPreemptionCount(4,4,2,2,1)==0,
+            "Outstanding cancellations were ignored and useful work was repeatedly discarded.");
+        require(TerrainWorkerAllocation.UrgentPreemptionCount(4,3,0,2,2)==1&&
+            TerrainWorkerAllocation.UrgentPreemptionCount(4,4,0,4,1)==1,
+            "Urgent admission ignored existing free capacity or preemptible limits.");
         for(int capacity=1;capacity<=8;capacity++)
         {
             int reserve=TerrainWorkerAllocation.CaveReservation(capacity,true,true,true,false,true);
@@ -224,6 +232,18 @@ internal static class TerrainSchedulingRepairChecks
             entranceGroups:groups);
         require(local is not null&&local.ToHashSet().SetEquals(available),
             "A distant unready entrance blocked a complete nearby mouth and ordinary terrain.");
+        // A ready independent tile must publish even when the first ranked
+        // owner is deliberately unavailable. A wholly obsolete owner can
+        // retire without an unrelated replacement finishing.
+        var obsolete=Fine(-50);
+        var independentCut=TerrainLocalPublication.Select(new[]{obsolete},patches,
+            new HashSet<TerrainRingLayout.Patch>{unrelated},additionBudget:1,entranceGroups:groups);
+        require(independentCut is not null&&independentCut.SequenceEqual(new[]{unrelated}),
+            "Missing central terrain or an obsolete distant tile blocked a ready independent owner.");
+        var retired=TerrainLocalPublication.Select(new[]{obsolete},patches,
+            new HashSet<TerrainRingLayout.Patch>(),additionBudget:1,entranceGroups:groups);
+        require(retired is not null&&retired.Length==0,
+            "A wholly obsolete owner remained resident without a coverage dependency.");
         var incomplete=TerrainLocalPublication.Select(Array.Empty<TerrainRingLayout.Patch>(),patches,
             new HashSet<TerrainRingLayout.Patch>{near[0]},entranceGroups:groups);
         require(incomplete is null,"A partial mouth transaction exposed ground without its complete local replacement.");

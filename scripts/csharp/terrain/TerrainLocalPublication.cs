@@ -62,6 +62,15 @@ internal static class TerrainLocalPublication
             return true;
         }
         var original=new HashSet<TerrainRingLayout.Patch>(published);var accepted=new HashSet<TerrainRingLayout.Patch>(published);
+        // A tile outside every requested owner has no successor dependency.
+        // Retire it independently instead of retaining a travelled trail
+        // until the entire new cut is complete. Same-key replacements and
+        // any partial coverage inside the new footprint stay protected.
+        foreach(var old in published)
+        {
+            if(cancelled?.Invoke()==true)throw new OperationCanceledException();
+            if(!requested.Any(next=>Conflicts(old,next)))accepted.Remove(old);
+        }
         int maximumPublished = Math.Max(published.Length, requested.Length * 2);
         // Near owners get the first opportunity. Disjoint distant closures can also complete.
         int added = 0;
