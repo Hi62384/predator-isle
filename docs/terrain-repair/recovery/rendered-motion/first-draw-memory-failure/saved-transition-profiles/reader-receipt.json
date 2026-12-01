@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "evidence_read_complete": true,
+  "artifact_id": 15515465886,
+  "workflow_run_id": 46697227356,
+  "archive_bytes": 9110136,
+  "archive_sha256": "ce6a59b493abf61151f553b9bb0a6568b9dbfa52b4c33843b8ce8e7df8f775c1",
+  "comparison_bytes": 28570,
+  "comparison_sha256": "f83953656848e7dcd18a2c4724635f24038a988f3e68d27ddb8594f3e515c876",
+  "selected_members": [
+    {
+      "member": "offline-comparison.json",
+      "bytes": 28570,
+      "sha256": "f83953656848e7dcd18a2c4724635f24038a988f3e68d27ddb8594f3e515c876",
+      "saved_as": "selected/offline-comparison.json",
+      "complete": true
+    },
+    {
+      "member": "captures/baseline-transition-1.raw-result.json",
+      "bytes": 166448,
+      "sha256": "5d47c76360c612aacfd058df89c5ec3c82329ef388055fa807f522e34b80fd80",
+      "saved_as": "selected/baseline-transition-1.raw-result.json",
+      "complete": true
+    },
+    {
+      "member": "captures/candidate-transition-1.raw-result.json",
+      "bytes": 167449,
+      "sha256": "8f4bcb564152b619fbf092b75209443547034d620d00e15562f3aadaa4961c49",
+      "saved_as": "selected/candidate-transition-1.raw-result.json",
+      "complete": true
+    },
+    {
+      "member": "captures/candidate-transition-2.raw-result.json",
+      "bytes": 167513,
+      "sha256": "e445ceda802c8c340cbbb2aeff581a1f4195bed8d317b6dd7a6cb178b4d4eba3",
+      "saved_as": "selected/candidate-transition-2.raw-result.json",
+      "complete": true
+    },
+    {
+      "member": "captures/baseline-transition-2.raw-result.json",
+      "bytes": 166672,
+      "sha256": "aad1d0a851af728ca4f5bde7428cc9819302b9a0748eb0f4ff3a49ceb7202c0f",
+      "saved_as": "selected/baseline-transition-2.raw-result.json",
+      "complete": true
+    },
+    {
+      "member": "captures/baseline-transition-3.raw-result.json",
+      "bytes": 166803,
+      "sha256": "32b72394f199c51aac9be92e73594c7a25145becdd0d36d11395fdf953b4edda",
+      "saved_as": "selected/baseline-transition-3.raw-result.json",
+      "complete": true
+    },
+    {
+      "member": "captures/candidate-transition-3.raw-result.json",
+      "bytes": 166805,
+      "sha256": "52d36529ef8ab197f8877e71fbd019441d729b3b4c1c9a35d2af332310b9121b",
+      "saved_as": "selected/candidate-transition-3.raw-result.json",
+      "complete": true
+    }
+  ],
+  "issues": [],
+  "relay_omissions": [],
+  "original_validation_passed": true,
+  "original_allowances_passed": false,
+  "scope": "Read-only byte/hash recovery from one pinned completed comparison. No game, build, archived code or validation logic executes; the original failed startup allowance result is not reclassified.",
+  "limits": "Three samples per role remain descriptive. Stage maxima cannot be assigned to the same frame without an actual association. Existing raw profiles do not emit the three new transition exact-witness counters.",
+  "selected_bytes": 1030260,
+  "full_console_bytes": 1030596,
+  "relay_kind": "complete_originals",
+  "console_bytes": 1030596
+}

@@ -1,0 +1,227 @@
+{
+  "passed": false,
+  "memory_limit_mib": 2048,
+  "deadline_seconds_per_mode": 180,
+  "network_deadline_seconds": 360,
+  "software_vulkan_material_deadline_seconds": 300,
+  "explicit_scene_deadline_seconds": {
+    "cave-streaming-repair": 360,
+    "cave-streaming-focused": 360,
+    "cave-lifetime": 180,
+    "cave-stopped-stream": 360,
+    "cave-material-encoding": 360,
+    "terrain-resource-scope": 360,
+    "cave-entrance-proximity": 360,
+    "cave-border-fit": 360,
+    "cliff-refresh-lifetime": 180,
+    "shape-metadata-lifetime": 180,
+    "cave-saved-configuration": 360,
+    "terrain-saved-configuration-owner": 360,
+    "terrain-transition-identity": 180,
+    "terrain-transition-allocation": 360,
+    "terrain-stopped-flight-references": 360,
+    "cave-integration": 360,
+    "cave-authority": 360,
+    "live-cave-from-deep": 360,
+    "live-procedural-cave": 360,
+    "terrain-restart": 360,
+    "terrain-restart-rendered": 480,
+    "terrain-material-distance": 360,
+    "terrain-rendered-motion": 300,
+    "terrain-flight": 300,
+    "terrain-turn-settle": 300,
+    "terrain-stop-settlement": 300,
+    "terrain-distance-startup": 300
+  },
+  "sample_period_ms": 500,
+  "records": [
+    {
+      "mode": "terrain-rendered-motion",
+      "passed": false,
+      "started_utc": "2026-12-01T17:37:02.5021351Z",
+      "completed_utc": "2026-12-01T17:37:15.3141643Z",
+      "exit_code": 137,
+      "native_pid": 3190,
+      "native_joined": true,
+      "pipes_drained": true,
+      "native_completed_utc": "2026-12-01T17:37:15.0924429Z",
+      "preflight_passed": true,
+      "inputs_unchanged": true,
+      "after_guard_after_exit_and_drain": true,
+      "guarded_files_before": 1365,
+      "guarded_files_after": 1365,
+      "inputs_before": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T173702270/01_terrain-rendered-motion.inputs-before.json",
+      "inputs_after": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T173702270/01_terrain-rendered-motion.inputs-after.json",
+      "guard_verdict": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T173702270/01_terrain-rendered-motion.guard.json",
+      "runtime_error_line_count": 0,
+      "deadline_seconds": 300,
+      "assembly_sha256": "79f2a597707a26882a9e1551eb7c50ffc6406a2d9ceb53ac00120a5b3c5f7426",
+      "report_mode": "terrain-rendered-motion",
+      "sampled_peak_private_bytes": 2161348608,
+      "native_private_samples": {
+        "capacity": 640,
+        "total_samples": 25,
+        "retained_samples": 25,
+        "omitted_earlier_samples": 0,
+        "sample_period_ms": 500,
+        "samples": [
+          {
+            "sample": 1,
+            "elapsed_ms": 511.9949,
+            "private_bytes": 100532224,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 2,
+            "elapsed_ms": 1012.6996,
+            "private_bytes": 100532224,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 3,
+            "elapsed_ms": 1513.2648,
+            "private_bytes": 100532224,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 4,
+            "elapsed_ms": 2013.839,
+            "private_bytes": 100532224,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 5,
+            "elapsed_ms": 2514.4114,
+            "private_bytes": 100532224,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 6,
+            "elapsed_ms": 3015.0065,
+            "private_bytes": 226443264,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 7,
+            "elapsed_ms": 3515.6845,
+            "private_bytes": 550150144,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 8,
+            "elapsed_ms": 4016.2678,
+            "private_bytes": 751022080,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 9,
+            "elapsed_ms": 4516.7046,
+            "private_bytes": 1021198336,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 10,
+            "elapsed_ms": 5017.2595,
+            "private_bytes": 1289973760,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 11,
+            "elapsed_ms": 5517.8332,
+            "private_bytes": 1390174208,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 12,
+            "elapsed_ms": 6018.3486,
+            "private_bytes": 1419444224,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 13,
+            "elapsed_ms": 6518.9424,
+            "private_bytes": 1671999488,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 14,
+            "elapsed_ms": 7019.5967,
+            "private_bytes": 1717182464,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 15,
+            "elapsed_ms": 7520.1223,
+            "private_bytes": 1851600896,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 16,
+            "elapsed_ms": 8020.7163,
+            "private_bytes": 1851600896,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 17,
+            "elapsed_ms": 8521.2335,
+            "private_bytes": 1851600896,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 18,
+            "elapsed_ms": 9021.7834,
+            "private_bytes": 1920122880,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 19,
+            "elapsed_ms": 9522.313,
+            "private_bytes": 1976786944,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 20,
+            "elapsed_ms": 10022.8757,
+            "private_bytes": 1976786944,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 21,
+            "elapsed_ms": 10523.4287,
+            "private_bytes": 1976786944,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 22,
+            "elapsed_ms": 11023.9162,
+            "private_bytes": 2095026176,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 23,
+            "elapsed_ms": 11524.5145,
+            "private_bytes": 2095013888,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 24,
+            "elapsed_ms": 12025.0577,
+            "private_bytes": 2145280000,
+            "exceeds_memory_limit": false
+          },
+          {
+            "sample": 25,
+            "elapsed_ms": 12525.5504,
+            "private_bytes": 2161348608,
+            "exceeds_memory_limit": true
+          }
+        ],
+        "scope": "Existing Process.PrivateMemorySize64 samples for this owned PID only, taken after WaitForExit(500). Elapsed time includes sampling/scheduling overhead; these are not exact periodic or absolute peak measurements. The last and bound-breaching sample are retained before the unchanged acceptance comparison. No managed/native/renderer attribution or descendant-tree total is inferred."
+      },
+      "environment_messages": [],
+      "log_prefix": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T173702270/01_terrain-rendered-motion",
+      "failure": "Owned check exceeded its 300-second/2048MiB bound. Godot exit code 137."
+    }
+  ],
+  "scope": "Only processes started by this runner are managed. Private memory is sampled, not an absolute peak. Existing project sessions are untouched. Before/after on-disk guards cover the shared throughput input inventory, actual pre-existing override bytes and engine/launcher identities; they do not prove absence of transient between-snapshot changes or guard imported/art assets. Stdout, stderr and the completed engine log are scanned. The exact trimmed certificate-store message remains an explicit recorded exception; other runtime errors and leak warnings fail. Failed launch/cleanup cannot pass. No isolated or full-world performance claim."
+}

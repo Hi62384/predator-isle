@@ -1,0 +1,2213 @@
+{
+  "schema_version": 1,
+  "scope": "Documentation-only preservation of the original bounded first-draw experiment and read-only recovery of two earlier artifacts. No native acceptance or performance allowance is changed.",
+  "source_commit": "7c7deb239b6d3f7a878f971f6e18c80e31c28ea6",
+  "source_tree": "06723127addbe1b947c16eb885627266ff1c6d16",
+  "baseline_runtime": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+  "workflow_run_id": 46704498527,
+  "job_id": 142846761840,
+  "workflow_conclusion": "failure",
+  "artifact": {
+    "id": 15516614701,
+    "name": "terrain-rendered-motion-46704498527",
+    "size_in_bytes": 4588303,
+    "url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15516614701",
+    "archive_download_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15516614701/zip",
+    "expired": false,
+    "created_at": "2026-12-01T17:37:19Z",
+    "expires_at": "2026-12-15T17:37:17Z",
+    "updated_at": "2026-12-01T17:37:19Z",
+    "digest": "sha256:05741552ef918f3ce04599996745f67b7e6dde438e6735bee228bd06a54688f2",
+    "workflow_run": {
+      "id": 46704498527,
+      "repository_id": 1416151977,
+      "head_repository_id": 1416151977,
+      "head_branch": "dev/terrain-rendered-motion-diagnostics",
+      "head_sha": "7c7deb239b6d3f7a878f971f6e18c80e31c28ea6"
+    }
+  },
+  "raw_job_log": {
+    "path": "job.log",
+    "git_blob": "261b7f599cb873e1882099f8bd4d87b0af014859",
+    "sha256": "a5e8abd078494c98f7a010dc4d0b0c9ed7686d57533ee618ea47b93aa01b9041",
+    "bytes": 2658369
+  },
+  "verification": {
+    "game_build_errors": 0,
+    "game_build_warnings": 0,
+    "launcher_build_errors": 0,
+    "launcher_build_warnings": 0,
+    "native_guard_controls": 91,
+    "guarded_before": 1365,
+    "guarded_after": 1365,
+    "unchanged_inputs": true,
+    "source_and_compiled_final_guards": "passed",
+    "one_native_invocation": true,
+    "route_arguments": [
+      "frame-pacing",
+      "frame-pacing-fixture",
+      "warm",
+      "audit-ground"
+    ],
+    "viewport": [
+      640,
+      360
+    ],
+    "render_method": "gl_compatibility",
+    "native_deadline_seconds": 300,
+    "native_memory_mib": 2048
+  },
+  "strict_receipt": {
+    "path": "strict-receipt.json",
+    "sha256": "2b2934cd7f6424947dbdaa9e4bbe3850dc45374645319a51461b8933b0427a5f",
+    "bytes": 8263
+  },
+  "native_outcome": {
+    "mode": "terrain-rendered-motion",
+    "passed": false,
+    "started_utc": "2026-12-01T17:37:02.5021351Z",
+    "completed_utc": "2026-12-01T17:37:15.3141643Z",
+    "exit_code": 137,
+    "native_pid": 3190,
+    "native_joined": true,
+    "pipes_drained": true,
+    "native_completed_utc": "2026-12-01T17:37:15.0924429Z",
+    "preflight_passed": true,
+    "inputs_unchanged": true,
+    "after_guard_after_exit_and_drain": true,
+    "guarded_files_before": 1365,
+    "guarded_files_after": 1365,
+    "inputs_before": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T173702270/01_terrain-rendered-motion.inputs-before.json",
+    "inputs_after": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T173702270/01_terrain-rendered-motion.inputs-after.json",
+    "guard_verdict": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T173702270/01_terrain-rendered-motion.guard.json",
+    "runtime_error_line_count": 0,
+    "deadline_seconds": 300,
+    "assembly_sha256": "79f2a597707a26882a9e1551eb7c50ffc6406a2d9ceb53ac00120a5b3c5f7426",
+    "report_mode": "terrain-rendered-motion",
+    "sampled_peak_private_bytes": 2161348608,
+    "native_private_samples": {
+      "capacity": 640,
+      "total_samples": 25,
+      "retained_samples": 25,
+      "omitted_earlier_samples": 0,
+      "sample_period_ms": 500,
+      "samples": [
+        {
+          "sample": 1,
+          "elapsed_ms": 511.9949,
+          "private_bytes": 100532224,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 2,
+          "elapsed_ms": 1012.6996,
+          "private_bytes": 100532224,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 3,
+          "elapsed_ms": 1513.2648,
+          "private_bytes": 100532224,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 4,
+          "elapsed_ms": 2013.839,
+          "private_bytes": 100532224,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 5,
+          "elapsed_ms": 2514.4114,
+          "private_bytes": 100532224,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 6,
+          "elapsed_ms": 3015.0065,
+          "private_bytes": 226443264,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 7,
+          "elapsed_ms": 3515.6845,
+          "private_bytes": 550150144,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 8,
+          "elapsed_ms": 4016.2678,
+          "private_bytes": 751022080,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 9,
+          "elapsed_ms": 4516.7046,
+          "private_bytes": 1021198336,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 10,
+          "elapsed_ms": 5017.2595,
+          "private_bytes": 1289973760,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 11,
+          "elapsed_ms": 5517.8332,
+          "private_bytes": 1390174208,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 12,
+          "elapsed_ms": 6018.3486,
+          "private_bytes": 1419444224,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 13,
+          "elapsed_ms": 6518.9424,
+          "private_bytes": 1671999488,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 14,
+          "elapsed_ms": 7019.5967,
+          "private_bytes": 1717182464,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 15,
+          "elapsed_ms": 7520.1223,
+          "private_bytes": 1851600896,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 16,
+          "elapsed_ms": 8020.7163,
+          "private_bytes": 1851600896,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 17,
+          "elapsed_ms": 8521.2335,
+          "private_bytes": 1851600896,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 18,
+          "elapsed_ms": 9021.7834,
+          "private_bytes": 1920122880,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 19,
+          "elapsed_ms": 9522.313,
+          "private_bytes": 1976786944,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 20,
+          "elapsed_ms": 10022.8757,
+          "private_bytes": 1976786944,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 21,
+          "elapsed_ms": 10523.4287,
+          "private_bytes": 1976786944,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 22,
+          "elapsed_ms": 11023.9162,
+          "private_bytes": 2095026176,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 23,
+          "elapsed_ms": 11524.5145,
+          "private_bytes": 2095013888,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 24,
+          "elapsed_ms": 12025.0577,
+          "private_bytes": 2145280000,
+          "exceeds_memory_limit": false
+        },
+        {
+          "sample": 25,
+          "elapsed_ms": 12525.5504,
+          "private_bytes": 2161348608,
+          "exceeds_memory_limit": true
+        }
+      ],
+      "scope": "Existing Process.PrivateMemorySize64 samples for this owned PID only, taken after WaitForExit(500). Elapsed time includes sampling/scheduling overhead; these are not exact periodic or absolute peak measurements. The last and bound-breaching sample are retained before the unchanged acceptance comparison. No managed/native/renderer attribution or descendant-tree total is inferred."
+    },
+    "environment_messages": [],
+    "log_prefix": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T173702270/01_terrain-rendered-motion",
+    "failure": "Owned check exceeded its 300-second/2048MiB bound. Godot exit code 137."
+  },
+  "observer_events": [
+    {
+      "kind": "START",
+      "value": {
+        "ready_usec": 3538241,
+        "mode": "terrain-rendered-motion",
+        "process_priority": 2147483647,
+        "arguments": [
+          "frame-pacing",
+          "frame-pacing-fixture",
+          "warm",
+          "audit-ground"
+        ],
+        "frame_capacity": 512,
+        "snapshot_capacity": 12,
+        "minimum_snapshot_usec": 500000,
+        "first_draw_limit_per_signal": 2,
+        "observer_managed_thread_id": 1,
+        "first_draw_scope": "First two signals of each kind after this observer subscribes, not necessarily the first engine draws. Signal context is an immutable copy of the last ordinary observer callback, never a fresh terrain/tree/viewport query. CLR total-memory is sampled without collection; heap/committed/fragmentation values describe the last reported GC. Rendering counters cover Godot-tracked textures/render buffers and geometry buffers; video total overlaps those categories and excludes compiler/JIT, Jolt, other native allocations and untracked driver memory. Sequential counters are not an atomic memory breakdown. scalar_capture_ms ends before marker serialization and console flushing. Signal capture, reporting and disconnection add observation overhead outside observer_total_ms.",
+        "fixture_acceptance_participant": false,
+        "original_result_recomputed": false
+      }
+    },
+    {
+      "kind": "SNAPSHOT",
+      "value": {
+        "number": 1,
+        "reason": "phase-startup",
+        "sample": {
+          "callback": 1,
+          "usec": 4853454,
+          "wall_interval_ms": null,
+          "process_delta_ms": 147.74333333333334,
+          "phase": "startup",
+          "fixture_start_ms": 4643,
+          "flight_start_ms": 0,
+          "stationary_start_ms": 0,
+          "stopped_ms": 0,
+          "scene_wall_seconds": 0.21045399999999972,
+          "since_flight_seconds": null,
+          "x": 6.8345594,
+          "y": 113.13994,
+          "z": 69.68923,
+          "fine_x": 0,
+          "fine_z": 2,
+          "fixture_ticks": 0,
+          "fixture_near": 0,
+          "tick_delta": 0,
+          "near_delta": 0,
+          "near_at_this_fixture_callback": null,
+          "fixture_processing": true,
+          "terrain_serial": 1,
+          "terrain_streaming_ms": 170.074,
+          "viewport_cpu_ms": 0,
+          "viewport_gpu_ms": 0,
+          "partition": 1,
+          "committed": 0,
+          "active": 0,
+          "staged": 0,
+          "ready": 0,
+          "jobs": 3,
+          "upload_index": 0,
+          "publication_wait": ""
+        },
+        "requested_plan_camera": [
+          6.8345594,
+          69.68923
+        ],
+        "requested_plan_patch_count": 300,
+        "committed_plan_patch_count": 0,
+        "camera_and_nine_logical_ground_owners": [
+          {
+            "point": "camera",
+            "x": 6.834559440612793,
+            "z": 69.6892318725586,
+            "requested_equals_committed": false,
+            "requested": {
+              "key": [
+                0,
+                2,
+                0
+              ],
+              "size": 32,
+              "origin_x": 0,
+              "origin_z": 64,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 12,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            },
+            "committed": null
+          },
+          {
+            "point": "logical-ground-cell(-1,-1)",
+            "x": -16,
+            "z": 48,
+            "requested_equals_committed": false,
+            "requested": {
+              "key": [
+                -1,
+                1,
+                0
+              ],
+              "size": 32,
+              "origin_x": -32,
+              "origin_z": 32,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 6,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            },
+            "committed": null
+          },
+          {
+            "point": "logical-ground-cell(0,-1)",
+            "x": 16,
+            "z": 48,
+            "requested_equals_committed": false,
+            "requested": {
+              "key": [
+                0,
+                1,
+                0
+              ],
+              "size": 32,
+              "origin_x": 0,
+              "origin_z": 32,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 7,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            },
+            "committed": null
+          },
+          {
+            "point": "logical-ground-cell(1,-1)",
+            "x": 48,
+            "z": 48,
+            "requested_equals_committed": false,
+            "requested": {
+              "key": [
+                1,
+                1,
+                0
+              ],
+              "size": 32,
+              "origin_x": 32,
+              "origin_z": 32,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 8,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            },
+            "committed": null
+          },
+          {
+            "point": "logical-ground-cell(-1,0)",
+            "x": -16,
+            "z": 80,
+            "requested_equals_committed": false,
+            "requested": {
+              "key": [
+                -1,
+                2,
+                0
+              ],
+              "size": 32,
+              "origin_x": -32,
+              "origin_z": 64,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 11,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            },
+            "committed": null
+          },
+          {
+            "point": "logical-ground-cell(0,0)",
+            "x": 16,
+            "z": 80,
+            "requested_equals_committed": false,
+            "requested": {
+              "key": [
+                0,
+                2,
+                0
+              ],
+              "size": 32,
+              "origin_x": 0,
+              "origin_z": 64,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 12,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            },
+            "committed": null
+          },
+          {
+            "point": "logical-ground-cell(1,0)",
+            "x": 48,
+            "z": 80,
+            "requested_equals_committed": false,
+            "requested": {
+              "key": [
+                1,
+                2,
+                0
+              ],
+              "size": 32,
+              "origin_x": 32,
+              "origin_z": 64,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 13,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            },
+            "committed": null
+          },
+          {
+            "point": "logical-ground-cell(-1,1)",
+            "x": -16,
+            "z": 112,
+            "requested_equals_committed": false,
+            "requested": {
+              "key": [
+                -1,
+                3,
+                0
+              ],
+              "size": 32,
+              "origin_x": -32,
+              "origin_z": 96,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 16,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            },
+            "committed": null
+          },
+          {
+            "point": "logical-ground-cell(0,1)",
+            "x": 16,
+            "z": 112,
+            "requested_equals_committed": false,
+            "requested": {
+              "key": [
+                0,
+                3,
+                0
+              ],
+              "size": 32,
+              "origin_x": 0,
+              "origin_z": 96,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 17,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            },
+            "committed": null
+          },
+          {
+            "point": "logical-ground-cell(1,1)",
+            "x": 48,
+            "z": 112,
+            "requested_equals_committed": false,
+            "requested": {
+              "key": [
+                1,
+                3,
+                0
+              ],
+              "size": 32,
+              "origin_x": 32,
+              "origin_z": 96,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 18,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            },
+            "committed": null
+          }
+        ],
+        "camera_middle160_and800_neighborhood": [
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                -1,
+                -1,
+                1
+              ],
+              "size": 160,
+              "origin_x": -160,
+              "origin_z": -160,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": true,
+              "exact_ground_cells": 32440320,
+              "dependency_group": 31,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                0,
+                -1,
+                1
+              ],
+              "size": 160,
+              "origin_x": 0,
+              "origin_z": -160,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": true,
+              "exact_ground_cells": 33521664,
+              "dependency_group": 32,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                1,
+                -1,
+                1
+              ],
+              "size": 160,
+              "origin_x": 160,
+              "origin_z": -160,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": true,
+              "exact_ground_cells": 0,
+              "dependency_group": 33,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                -1,
+                0,
+                1
+              ],
+              "size": 160,
+              "origin_x": -160,
+              "origin_z": 0,
+              "hole_bits": 25977624,
+              "detail_divisor": 1,
+              "local_ground": true,
+              "exact_ground_cells": 6494406,
+              "dependency_group": 36,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                0,
+                0,
+                1
+              ],
+              "size": 160,
+              "origin_x": 0,
+              "origin_z": 0,
+              "hole_bits": 7576807,
+              "detail_divisor": 1,
+              "local_ground": true,
+              "exact_ground_cells": 25977624,
+              "dependency_group": 37,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                1,
+                0,
+                1
+              ],
+              "size": 160,
+              "origin_x": 160,
+              "origin_z": 0,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": true,
+              "exact_ground_cells": 0,
+              "dependency_group": 38,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                -1,
+                1,
+                1
+              ],
+              "size": 160,
+              "origin_x": -160,
+              "origin_z": 160,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": true,
+              "exact_ground_cells": 990,
+              "dependency_group": 41,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                0,
+                1,
+                1
+              ],
+              "size": 160,
+              "origin_x": 0,
+              "origin_z": 160,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": true,
+              "exact_ground_cells": 1023,
+              "dependency_group": 42,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                1,
+                1,
+                1
+              ],
+              "size": 160,
+              "origin_x": 160,
+              "origin_z": 160,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": true,
+              "exact_ground_cells": 0,
+              "dependency_group": 43,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                -1,
+                -1,
+                2
+              ],
+              "size": 800,
+              "origin_x": -800,
+              "origin_z": -800,
+              "hole_bits": 25952256,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 56,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                0,
+                -1,
+                2
+              ],
+              "size": 800,
+              "origin_x": 0,
+              "origin_z": -800,
+              "hole_bits": 7569408,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 57,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                1,
+                -1,
+                2
+              ],
+              "size": 800,
+              "origin_x": 800,
+              "origin_z": -800,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 58,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                -1,
+                0,
+                2
+              ],
+              "size": 800,
+              "origin_x": -800,
+              "origin_z": 0,
+              "hole_bits": 25368,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 61,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                0,
+                0,
+                2
+              ],
+              "size": 800,
+              "origin_x": 0,
+              "origin_z": 0,
+              "hole_bits": 7399,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 62,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                1,
+                0,
+                2
+              ],
+              "size": 800,
+              "origin_x": 800,
+              "origin_z": 0,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 63,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                -1,
+                1,
+                2
+              ],
+              "size": 800,
+              "origin_x": -800,
+              "origin_z": 800,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 66,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                0,
+                1,
+                2
+              ],
+              "size": 800,
+              "origin_x": 0,
+              "origin_z": 800,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 67,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          },
+          {
+            "initial_key": false,
+            "state": {
+              "key": [
+                1,
+                1,
+                2
+              ],
+              "size": 800,
+              "origin_x": 800,
+              "origin_z": 800,
+              "hole_bits": 0,
+              "detail_divisor": 1,
+              "local_ground": false,
+              "exact_ground_cells": 33554431,
+              "dependency_group": 68,
+              "active_same_key_node_id": null,
+              "active_same_key_visible": null,
+              "published_usec": null,
+              "staged_same_key": false,
+              "same_key_note": "A same-key node alone does not prove equal requested coverage/source or physical readiness."
+            }
+          }
+        ],
+        "target_dependency_groups": [
+          6,
+          7,
+          8,
+          11,
+          12,
+          13,
+          16,
+          17,
+          18,
+          31,
+          32,
+          33,
+          36,
+          37,
+          38,
+          41,
+          42,
+          43,
+          56,
+          57,
+          58,
+          61,
+          62,
+          63,
+          66,
+          67,
+          68
+        ],
+        "progress_scalars": {
+          "requested": 300,
+          "ready": 0,
+          "pending": 297,
+          "jobs": 3,
+          "priority_focus": [
+            6.8345594,
+            69.68923
+          ],
+          "terrain_worker_allowance": 3,
+          "cave_active_jobs": 0,
+          "terrain_worker_demand": true,
+          "terrain_urgent_worker_needed": true,
+          "distant_surface_deferred": false,
+          "shared_worker_capacity": 4,
+          "publication_native_reserved_slots": 0,
+          "publication_native_dispatches": 0,
+          "publication_wait": "waiting for numerical terrain and collision",
+          "seconds_since_publication": -1,
+          "active": 0,
+          "staged": 0,
+          "complete": false,
+          "generation": 1,
+          "error": "",
+          "workers": 4,
+          "streaming_last_ms": 170.074,
+          "streaming_frames": 1,
+          "nearby_published": false,
+          "local_publications": 0,
+          "last_upload_ms": 0.845,
+          "renderer": "gl_compatibility",
+          "display": "X11",
+          "shader_quality": 0,
+          "generation_backend": 0
+        },
+        "pending_work": {
+          "available": true,
+          "total_rows": 300,
+          "matched_target_keys": 27,
+          "matched_additional_dependency_rows": 0,
+          "retained_rows": 24,
+          "omitted_rows": 276,
+          "rows": [
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  0,
+                  2,
+                  0
+                ],
+                "distance_metres": 0,
+                "effective_priority": 0,
+                "inherited_distance_metres": 0,
+                "dependency_group": 12,
+                "required_surface_dependency": false,
+                "state": "complete",
+                "seconds": 0.157953,
+                "requested_seconds": 0.256701
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  0,
+                  1,
+                  0
+                ],
+                "distance_metres": 5.689231872558594,
+                "effective_priority": 1,
+                "inherited_distance_metres": 5.689231872558594,
+                "dependency_group": 7,
+                "required_surface_dependency": false,
+                "state": "complete",
+                "seconds": 0.141261,
+                "requested_seconds": 0.256755
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  -1,
+                  2,
+                  0
+                ],
+                "distance_metres": 6.834559440612793,
+                "effective_priority": 1,
+                "inherited_distance_metres": 6.834559440612793,
+                "dependency_group": 11,
+                "required_surface_dependency": false,
+                "state": "complete",
+                "seconds": 0.12713,
+                "requested_seconds": 0.256769
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  -1,
+                  1,
+                  0
+                ],
+                "distance_metres": 8.89261277954944,
+                "effective_priority": 1,
+                "inherited_distance_metres": 8.89261277954944,
+                "dependency_group": 6,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.256798
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  1,
+                  2,
+                  0
+                ],
+                "distance_metres": 25.165440559387207,
+                "effective_priority": 1,
+                "inherited_distance_metres": 25.165440559387207,
+                "dependency_group": 13,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.256811
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  1,
+                  1,
+                  0
+                ],
+                "distance_metres": 25.80051855773033,
+                "effective_priority": 1,
+                "inherited_distance_metres": 25.80051855773033,
+                "dependency_group": 8,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.25683
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  0,
+                  3,
+                  0
+                ],
+                "distance_metres": 26.310768127441406,
+                "effective_priority": 1,
+                "inherited_distance_metres": 26.310768127441406,
+                "dependency_group": 17,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.256854
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  -1,
+                  3,
+                  0
+                ],
+                "distance_metres": 27.183960752680175,
+                "effective_priority": 1,
+                "inherited_distance_metres": 27.183960752680175,
+                "dependency_group": 16,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.256865
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  1,
+                  3,
+                  0
+                ],
+                "distance_metres": 36.408184766670765,
+                "effective_priority": 1,
+                "inherited_distance_metres": 36.408184766670765,
+                "dependency_group": 18,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.256877
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  0,
+                  -1,
+                  1
+                ],
+                "distance_metres": 69.6892318725586,
+                "effective_priority": 2,
+                "inherited_distance_metres": 69.6892318725586,
+                "dependency_group": 32,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257064
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  -1,
+                  -1,
+                  1
+                ],
+                "distance_metres": 70.02356918734225,
+                "effective_priority": 2,
+                "inherited_distance_metres": 70.02356918734225,
+                "dependency_group": 31,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257075
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  -1,
+                  0,
+                  1
+                ],
+                "distance_metres": 70.8345594406128,
+                "effective_priority": 2,
+                "inherited_distance_metres": 70.8345594406128,
+                "dependency_group": 36,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257098
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  0,
+                  0,
+                  1
+                ],
+                "distance_metres": 89.1654405593872,
+                "effective_priority": 2,
+                "inherited_distance_metres": 89.1654405593872,
+                "dependency_group": 37,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257127
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  0,
+                  1,
+                  1
+                ],
+                "distance_metres": 90.3107681274414,
+                "effective_priority": 2,
+                "inherited_distance_metres": 90.3107681274414,
+                "dependency_group": 42,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257139
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  -1,
+                  1,
+                  1
+                ],
+                "distance_metres": 90.56901259545538,
+                "effective_priority": 2,
+                "inherited_distance_metres": 90.56901259545538,
+                "dependency_group": 41,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.25715
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  1,
+                  0,
+                  1
+                ],
+                "distance_metres": 153.1654405593872,
+                "effective_priority": 2,
+                "inherited_distance_metres": 153.1654405593872,
+                "dependency_group": 38,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.25716
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  1,
+                  -1,
+                  1
+                ],
+                "distance_metres": 168.27430350691816,
+                "effective_priority": 2,
+                "inherited_distance_metres": 168.27430350691816,
+                "dependency_group": 33,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257181
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  1,
+                  1,
+                  1
+                ],
+                "distance_metres": 177.80800606699256,
+                "effective_priority": 2,
+                "inherited_distance_metres": 177.80800606699256,
+                "dependency_group": 43,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257196
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  -1,
+                  0,
+                  2
+                ],
+                "distance_metres": 326.8345594406128,
+                "effective_priority": 2,
+                "inherited_distance_metres": 326.8345594406128,
+                "dependency_group": 61,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257363
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  -1,
+                  -1,
+                  2
+                ],
+                "distance_metres": 334.18171446643623,
+                "effective_priority": 2,
+                "inherited_distance_metres": 334.18171446643623,
+                "dependency_group": 56,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257381
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  0,
+                  -1,
+                  2
+                ],
+                "distance_metres": 389.6892318725586,
+                "effective_priority": 2,
+                "inherited_distance_metres": 389.6892318725586,
+                "dependency_group": 57,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257404
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  0,
+                  0,
+                  2
+                ],
+                "distance_metres": 410.3107681274414,
+                "effective_priority": 2,
+                "inherited_distance_metres": 410.3107681274414,
+                "dependency_group": 62,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.25743
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  0,
+                  1,
+                  2
+                ],
+                "distance_metres": 730.3107681274414,
+                "effective_priority": 2,
+                "inherited_distance_metres": 730.3107681274414,
+                "dependency_group": 67,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257442
+              }
+            },
+            {
+              "total_fields": 9,
+              "retained_fields": 9,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  -1,
+                  1,
+                  2
+                ],
+                "distance_metres": 730.3427477873938,
+                "effective_priority": 2,
+                "inherited_distance_metres": 730.3427477873938,
+                "dependency_group": 66,
+                "required_surface_dependency": false,
+                "state": "queued",
+                "seconds": 0,
+                "requested_seconds": 0.257458
+              }
+            }
+          ],
+          "selection": "Camera/nine logical-ground owners and middle160/800 neighborhood keys first, then their dependency groups, then existing priority order; at most24rows. Omitted rows remain counted."
+        },
+        "pending_publication": {
+          "available": true,
+          "total_rows": 0,
+          "matched_target_keys": 0,
+          "matched_additional_dependency_rows": 0,
+          "retained_rows": 0,
+          "omitted_rows": 0,
+          "rows": [],
+          "selection": "Camera/nine logical-ground owners and middle160/800 neighborhood keys first, then their dependency groups, then existing priority order; at most24rows. Omitted rows remain counted."
+        },
+        "job_stages": {
+          "available": true,
+          "total_rows": 3,
+          "matched_target_keys": 3,
+          "matched_additional_dependency_rows": 0,
+          "retained_rows": 3,
+          "omitted_rows": 0,
+          "rows": [
+            {
+              "total_fields": 4,
+              "retained_fields": 4,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  0,
+                  2,
+                  0
+                ],
+                "level": 0,
+                "seconds": 0.147788,
+                "stage": "complete"
+              }
+            },
+            {
+              "total_fields": 4,
+              "retained_fields": 4,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  0,
+                  1,
+                  0
+                ],
+                "level": 0,
+                "seconds": 0.130708,
+                "stage": "complete"
+              }
+            },
+            {
+              "total_fields": 4,
+              "retained_fields": 4,
+              "omitted_fields": 0,
+              "fields": {
+                "key": [
+                  -1,
+                  2,
+                  0
+                ],
+                "level": 0,
+                "seconds": 0.116567,
+                "stage": "complete"
+              }
+            }
+          ],
+          "selection": "Camera/nine logical-ground owners and middle160/800 neighborhood keys first, then their dependency groups, then existing priority order; at most24rows. Omitted rows remain counted."
+        },
+        "rings": {
+          "total_items": 4,
+          "retained_items": 4,
+          "omitted_items": 0,
+          "items": [
+            {
+              "total_fields": 20,
+              "retained_fields": 20,
+              "omitted_fields": 0,
+              "fields": {
+                "ring": 1,
+                "chunk_metres": 32,
+                "player_chunk": [
+                  0,
+                  2
+                ],
+                "requested_anchor": [
+                  0,
+                  2
+                ],
+                "requested_layer": 1,
+                "requested_tiles": 25,
+                "requested_full_tiles": 25,
+                "requested_partial_tiles": 0,
+                "committed_tiles": 0,
+                "recenter_requests": 0,
+                "retained": 0,
+                "incoming": 25,
+                "coverage_changes": 0,
+                "retiring": 0,
+                "cache_hits": 0,
+                "cache_misses": 25,
+                "fresh_builds": 0,
+                "remasked_builds": 0,
+                "worker_jobs": 3,
+                "anchor_pending": true
+              }
+            },
+            {
+              "total_fields": 21,
+              "retained_fields": 21,
+              "omitted_fields": 0,
+              "fields": {
+                "ring": 2,
+                "chunk_metres": 160,
+                "player_chunk": [
+                  0,
+                  0
+                ],
+                "requested_anchor": [
+                  0,
+                  0
+                ],
+                "requested_layer": 1,
+                "requested_tiles": 25,
+                "requested_full_tiles": 23,
+                "requested_partial_tiles": 2,
+                "committed_tiles": 0,
+                "recenter_requests": 0,
+                "retained": 0,
+                "incoming": 25,
+                "coverage_changes": 0,
+                "retiring": 0,
+                "cache_hits": 0,
+                "cache_misses": 25,
+                "fresh_builds": 0,
+                "remasked_builds": 0,
+                "worker_jobs": 0,
+                "anchor_pending": true,
+                "nominal_covered_tiles": 0
+              }
+            },
+            {
+              "total_fields": 21,
+              "retained_fields": 21,
+              "omitted_fields": 0,
+              "fields": {
+                "ring": 3,
+                "chunk_metres": 800,
+                "player_chunk": [
+                  0,
+                  0
+                ],
+                "requested_anchor": [
+                  0,
+                  0
+                ],
+                "requested_layer": 1,
+                "requested_tiles": 25,
+                "requested_full_tiles": 21,
+                "requested_partial_tiles": 4,
+                "committed_tiles": 0,
+                "recenter_requests": 0,
+                "retained": 0,
+                "incoming": 25,
+                "coverage_changes": 0,
+                "retiring": 0,
+                "cache_hits": 0,
+                "cache_misses": 25,
+                "fresh_builds": 0,
+                "remasked_builds": 0,
+                "worker_jobs": 0,
+                "anchor_pending": true,
+                "nominal_covered_tiles": 0
+              }
+            },
+            {
+              "total_fields": 21,
+              "retained_fields": 21,
+              "omitted_fields": 0,
+              "fields": {
+                "ring": 4,
+                "chunk_metres": 4000,
+                "player_chunk": [
+                  0,
+                  0
+                ],
+                "requested_anchor": [
+                  0,
+                  0
+                ],
+                "requested_layer": 1,
+                "requested_tiles": 225,
+                "requested_full_tiles": 221,
+                "requested_partial_tiles": 4,
+                "committed_tiles": 0,
+                "recenter_requests": 0,
+                "retained": 0,
+                "incoming": 225,
+                "coverage_changes": 0,
+                "retiring": 0,
+                "cache_hits": 0,
+                "cache_misses": 225,
+                "fresh_builds": 0,
+                "remasked_builds": 0,
+                "worker_jobs": 0,
+                "anchor_pending": true,
+                "nominal_covered_tiles": 0
+              }
+            }
+          ]
+        },
+        "ground_publication": {
+          "total_fields": 9,
+          "retained_fields": 9,
+          "omitted_fields": 0,
+          "fields": {
+            "committed_level": -1,
+            "committed_physical": false,
+            "fine_preview": false,
+            "fine_ready": false,
+            "fine_work": {
+              "total_fields": 7,
+              "retained_fields": 7,
+              "omitted_fields": 0,
+              "fields": {
+                "flight_queued": false,
+                "requested": true,
+                "prefetched": false,
+                "cached": false,
+                "job_stage": "complete",
+                "job_seconds": 0.194302,
+                "job_cancelled": false
+              }
+            },
+            "preview_layer": 0,
+            "cave_owns": false,
+            "ready_physical_support": false,
+            "cave_deferred": false
+          }
+        },
+        "main_stage_timings": {
+          "total_fields": 5,
+          "retained_fields": 5,
+          "omitted_fields": 0,
+          "fields": {
+            "preview_fine_interest": {
+              "total_fields": 13,
+              "retained_fields": 13,
+              "omitted_fields": 0,
+              "fields": {
+                "total_ms": 6.073,
+                "worst_ms": 6.073,
+                "calls": 1,
+                "main_allocated_bytes": 11240,
+                "observed_gc_pause_counter_delta_ms": 0,
+                "worst_main_allocated_bytes": 11240,
+                "worst_observed_gc_pause_counter_delta_ms": 0,
+                "worst_end_usec": 4847090,
+                "sampled_thread_cpu_ms": 0,
+                "thread_cpu_samples": 0,
+                "worst_thread_cpu_ms": -1,
+                "worst_thread_cpu_lower_ms": -1,
+                "worst_thread_cpu_upper_ms": -1
+              }
+            },
+            "middle_preview_interest_upload": {
+              "total_fields": 13,
+              "retained_fields": 13,
+              "omitted_fields": 0,
+              "fields": {
+                "total_ms": 0.764,
+                "worst_ms": 0.764,
+                "calls": 1,
+                "main_allocated_bytes": 24,
+                "observed_gc_pause_counter_delta_ms": 0,
+                "worst_main_allocated_bytes": 24,
+                "worst_observed_gc_pause_counter_delta_ms": 0,
+                "worst_end_usec": 4851061,
+                "sampled_thread_cpu_ms": 0,
+                "thread_cpu_samples": 0,
+                "worst_thread_cpu_ms": -1,
+                "worst_thread_cpu_lower_ms": -1,
+                "worst_thread_cpu_upper_ms": -1
+              }
+            },
+            "preview_middle": {
+              "total_fields": 13,
+              "retained_fields": 13,
+              "omitted_fields": 0,
+              "fields": {
+                "total_ms": 4.01,
+                "worst_ms": 4.01,
+                "calls": 1,
+                "main_allocated_bytes": 448,
+                "observed_gc_pause_counter_delta_ms": 0,
+                "worst_main_allocated_bytes": 448,
+                "worst_observed_gc_pause_counter_delta_ms": 0,
+                "worst_end_usec": 4851100,
+                "sampled_thread_cpu_ms": 0,
+                "thread_cpu_samples": 0,
+                "worst_thread_cpu_ms": -1,
+                "worst_thread_cpu_lower_ms": -1,
+                "worst_thread_cpu_upper_ms": -1
+              }
+            },
+            "preview_fine_mesh_collision": {
+              "total_fields": 13,
+              "retained_fields": 13,
+              "omitted_fields": 0,
+              "fields": {
+                "total_ms": 0.284,
+                "worst_ms": 0.284,
+                "calls": 1,
+                "main_allocated_bytes": 0,
+                "observed_gc_pause_counter_delta_ms": 0,
+                "worst_main_allocated_bytes": 0,
+                "worst_observed_gc_pause_counter_delta_ms": 0,
+                "worst_end_usec": 4851384,
+                "sampled_thread_cpu_ms": 0,
+                "thread_cpu_samples": 0,
+                "worst_thread_cpu_ms": -1,
+                "worst_thread_cpu_lower_ms": -1,
+                "worst_thread_cpu_upper_ms": -1
+              }
+            },
+            "preview_seams": {
+              "total_fields": 13,
+              "retained_fields": 13,
+              "omitted_fields": 0,
+              "fields": {
+                "total_ms": 0.312,
+                "worst_ms": 0.312,
+                "calls": 1,
+                "main_allocated_bytes": 920,
+                "observed_gc_pause_counter_delta_ms": 0,
+                "worst_main_allocated_bytes": 920,
+                "worst_observed_gc_pause_counter_delta_ms": 0,
+                "worst_end_usec": 4851696,
+                "sampled_thread_cpu_ms": 0,
+                "thread_cpu_samples": 0,
+                "worst_thread_cpu_ms": -1,
+                "worst_thread_cpu_lower_ms": -1,
+                "worst_thread_cpu_upper_ms": -1
+              }
+            }
+          }
+        },
+        "scope": "One bounded diagnostic query of the existing progress getters; requested/committed geometry owners and published node identity are distinct. Coverage is logical, not new physical rays. Owner/dependency rows are point-in-time; truncation counts remain explicit.",
+        "observer_snapshot_ms": 58.769
+      }
+    },
+    {
+      "kind": "DRAW",
+      "value": {
+        "kind": "frame_pre_draw",
+        "ordinal": 1,
+        "utc": "2026-12-01T17:37:07.4712559Z",
+        "engine_usec": 4961458,
+        "managed_thread_id": 1,
+        "observer_managed_thread_id": 1,
+        "latest_observer_context": {
+          "callback": 1,
+          "sampled_usec": 4853454,
+          "phase": "startup",
+          "terrain_serial": 1,
+          "scene_wall_seconds": 0.21045399999999972,
+          "fixture_processing": true
+        },
+        "managed_total_memory_bytes": 66198640,
+        "gc_collection_counts": [
+          1,
+          1,
+          1
+        ],
+        "gc_last_info": {
+          "index": 1,
+          "generation": 2,
+          "heap_size_bytes": 5385744,
+          "fragmented_bytes": 9800,
+          "total_committed_bytes": 5509120
+        },
+        "gc_is_server": false,
+        "rendering_counters_read": true,
+        "rendering_counter_status": "read on observer thread",
+        "rendering_texture_and_render_buffer_bytes": 482116093,
+        "rendering_geometry_buffer_bytes": 6618940,
+        "rendering_video_total_bytes": 488735033,
+        "scalar_capture_ms": 0.3058
+      }
+    },
+    {
+      "kind": "DRAW",
+      "value": {
+        "kind": "frame_post_draw",
+        "ordinal": 1,
+        "utc": "2026-12-01T17:37:08.5793673Z",
+        "engine_usec": 6069748,
+        "managed_thread_id": 1,
+        "observer_managed_thread_id": 1,
+        "latest_observer_context": {
+          "callback": 1,
+          "sampled_usec": 4853454,
+          "phase": "startup",
+          "terrain_serial": 1,
+          "scene_wall_seconds": 0.21045399999999972,
+          "fixture_processing": true
+        },
+        "managed_total_memory_bytes": 100528544,
+        "gc_collection_counts": [
+          1,
+          1,
+          1
+        ],
+        "gc_last_info": {
+          "index": 1,
+          "generation": 2,
+          "heap_size_bytes": 5385744,
+          "fragmented_bytes": 9800,
+          "total_committed_bytes": 5509120
+        },
+        "gc_is_server": false,
+        "rendering_counters_read": true,
+        "rendering_counter_status": "read on observer thread",
+        "rendering_texture_and_render_buffer_bytes": 492879013,
+        "rendering_geometry_buffer_bytes": 6619500,
+        "rendering_video_total_bytes": 499498513,
+        "scalar_capture_ms": 0.0485
+      }
+    },
+    {
+      "kind": "DRAW",
+      "value": {
+        "kind": "frame_pre_draw",
+        "ordinal": 2,
+        "utc": "2026-12-01T17:37:08.6323023Z",
+        "engine_usec": 6122692,
+        "managed_thread_id": 1,
+        "observer_managed_thread_id": 1,
+        "latest_observer_context": {
+          "callback": 2,
+          "sampled_usec": 6122503,
+          "phase": "startup",
+          "terrain_serial": 2,
+          "scene_wall_seconds": 1.4795029999999998,
+          "fixture_processing": true
+        },
+        "managed_total_memory_bytes": 103116968,
+        "gc_collection_counts": [
+          1,
+          1,
+          1
+        ],
+        "gc_last_info": {
+          "index": 1,
+          "generation": 2,
+          "heap_size_bytes": 5385744,
+          "fragmented_bytes": 9800,
+          "total_committed_bytes": 5509120
+        },
+        "gc_is_server": false,
+        "rendering_counters_read": true,
+        "rendering_counter_status": "read on observer thread",
+        "rendering_texture_and_render_buffer_bytes": 493141157,
+        "rendering_geometry_buffer_bytes": 6619500,
+        "rendering_video_total_bytes": 499760657,
+        "scalar_capture_ms": 0.0173
+      }
+    },
+    {
+      "kind": "DRAW",
+      "value": {
+        "kind": "frame_post_draw",
+        "ordinal": 2,
+        "utc": "2026-12-01T17:37:08.7090007Z",
+        "engine_usec": 6199385,
+        "managed_thread_id": 1,
+        "observer_managed_thread_id": 1,
+        "latest_observer_context": {
+          "callback": 2,
+          "sampled_usec": 6122503,
+          "phase": "startup",
+          "terrain_serial": 2,
+          "scene_wall_seconds": 1.4795029999999998,
+          "fixture_processing": true
+        },
+        "managed_total_memory_bytes": 103116968,
+        "gc_collection_counts": [
+          1,
+          1,
+          1
+        ],
+        "gc_last_info": {
+          "index": 1,
+          "generation": 2,
+          "heap_size_bytes": 5385744,
+          "fragmented_bytes": 9800,
+          "total_committed_bytes": 5509120
+        },
+        "gc_is_server": false,
+        "rendering_counters_read": true,
+        "rendering_counter_status": "read on observer thread",
+        "rendering_texture_and_render_buffer_bytes": 493141157,
+        "rendering_geometry_buffer_bytes": 6619500,
+        "rendering_video_total_bytes": 499760657,
+        "scalar_capture_ms": 0.0314
+      }
+    },
+    {
+      "kind": "STDERR_COMPLETE",
+      "value": {
+        "path": ".godot/csharp_checks/20261201T173702270/01_terrain-rendered-motion.err.log",
+        "text": "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.\n     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)\n"
+      }
+    },
+    {
+      "kind": "NATIVE_CONTEXT",
+      "value": {
+        "path": ".godot/csharp_checks/20261201T173702270/01_terrain-rendered-motion.engine.log",
+        "matching_lines": 0,
+        "context_matches_retained": 0,
+        "context": []
+      }
+    },
+    {
+      "kind": "SELECTED_RECEIPT",
+      "value": {
+        "path": ".godot/csharp_checks/20261201T173702270/01_terrain-rendered-motion.guard.json",
+        "record": {
+          "passed": false,
+          "inputs_unchanged": true,
+          "runtime_error_count": 0,
+          "runtime_error_examples": [],
+          "environment_messages": [],
+          "changed_inputs": [],
+          "failures": [
+            "Godot exit code 137."
+          ],
+          "input_policy_observations": [],
+          "override_policy": "An existing regular override.cfg is guarded byte for byte for generic checks; additions, removals and changes fail. The standalone throughput controller still prohibits it."
+        }
+      }
+    },
+    {
+      "kind": "RELAY",
+      "value": {
+        "scope": "Read-only console relay; original native exits, guards and files remain authoritative.",
+        "matches": 1,
+        "members": [
+          {
+            "path": ".godot/csharp_checks/20261201T173702270/01_terrain-rendered-motion.out.log",
+            "bytes": 33498,
+            "sha256": "620d7ecaeff7bd8d390244dbc7bd60c393ab1e4ff8bc7ad19f68e9232b5dc64e"
+          },
+          {
+            "path": ".godot/csharp_checks/20261201T173702270/01_terrain-rendered-motion.err.log",
+            "bytes": 171,
+            "sha256": "12bab35d551a3e20a027c0a1164acc445f84527e1e857d5d898cfa9e45f3a5b0"
+          },
+          {
+            "path": ".godot/csharp_checks/20261201T173702270/01_terrain-rendered-motion.engine.log",
+            "bytes": 30464,
+            "sha256": "e3379f3ed7c16ad0c077cc6c3df8f5a4af832f3adc194abf150bb0e14495fe54"
+          },
+          {
+            "path": ".godot/csharp_checks/20261201T173702270/01_terrain-rendered-motion.guard.json",
+            "bytes": 443,
+            "sha256": "71a9049f692a93c08af625aabb2cf27a43d2182e827678297f81eaad1dbc89e3"
+          },
+          {
+            "path": ".godot/csharp_checks/20261201T173702270/receipt.json",
+            "bytes": 8263,
+            "sha256": "2b2934cd7f6424947dbdaa9e4bbe3850dc45374645319a51461b8933b0427a5f"
+          }
+        ],
+        "issues": [
+          {
+            "path": ".godot/csharp_checks/20261201T173702270/01_terrain-rendered-motion.semantic.json",
+            "reason": "missing"
+          }
+        ],
+        "observer_lines": 6,
+        "selected_console_bytes": 41643,
+        "console_limit": 2097152
+      }
+    }
+  ],
+  "saved_startup_recovery": {
+    "receipt_path": "saved-startup-evidence.json",
+    "selected_originals": 8,
+    "all_original_byte_hashes_independently_verified": true,
+    "receipt_original_from_previously_verified_job": true,
+    "original_native_failure_preserved": true
+  },
+  "saved_transition_recovery": {
+    "receipt_path": "saved-transition-profiles/reader-receipt.json",
+    "original_run_id": 46697227356,
+    "profile_count": 6,
+    "all_original_byte_hashes_independently_verified": true,
+    "complete_original_profiles": true,
+    "omitted_arrays": false,
+    "original_validation_passed": true,
+    "original_allowances_passed": false,
+    "profile_files": [
+      {
+        "path": "saved-transition-profiles/baseline-transition-1.raw-result.json",
+        "bytes": 166448,
+        "sha256": "5d47c76360c612aacfd058df89c5ec3c82329ef388055fa807f522e34b80fd80",
+        "git_blob": "16af2a90d9b5ece0beb9dfc06afad1c68bf9fad7"
+      },
+      {
+        "path": "saved-transition-profiles/candidate-transition-1.raw-result.json",
+        "bytes": 167449,
+        "sha256": "8f4bcb564152b619fbf092b75209443547034d620d00e15562f3aadaa4961c49",
+        "git_blob": "a131d981f708138621b21bf385c770a007e8ede3"
+      },
+      {
+        "path": "saved-transition-profiles/candidate-transition-2.raw-result.json",
+        "bytes": 167513,
+        "sha256": "e445ceda802c8c340cbbb2aeff581a1f4195bed8d317b6dd7a6cb178b4d4eba3",
+        "git_blob": "25434acc003175e3ce87a23b1a5edebeeddf5d65"
+      },
+      {
+        "path": "saved-transition-profiles/baseline-transition-2.raw-result.json",
+        "bytes": 166672,
+        "sha256": "aad1d0a851af728ca4f5bde7428cc9819302b9a0748eb0f4ff3a49ceb7202c0f",
+        "git_blob": "e1bd12895e8382ede3983ff82ea6295542b02d05"
+      },
+      {
+        "path": "saved-transition-profiles/baseline-transition-3.raw-result.json",
+        "bytes": 166803,
+        "sha256": "32b72394f199c51aac9be92e73594c7a25145becdd0d36d11395fdf953b4edda",
+        "git_blob": "d43ecd9124a1672afa01368f7a34e3ad06c49f80"
+      },
+      {
+        "path": "saved-transition-profiles/candidate-transition-3.raw-result.json",
+        "bytes": 166805,
+        "sha256": "52d36529ef8ab197f8877e71fbd019441d729b3b4c1c9a35d2af332310b9121b",
+        "git_blob": "a4bf00ca763cf31c662d791d52e914c6e9483735"
+      }
+    ]
+  },
+  "interpretation": [
+    "The strict launcher enforced the unchanged memory bound; exit137 is not classified as a spontaneous crash.",
+    "All25 existing half-second private-memory samples were retained. These are sampled process-private bytes, not resident memory or an absolute peak.",
+    "Only startup and the first two pre/post draw signals were recorded; the original movement route and final semantic report remain unproved.",
+    "CLR and Godot rendering counters are sequential and incomplete. Last-GC heap values describe that GC, and video total overlaps the other rendering counters.",
+    "The tracked renderer and managed values do not establish the allocator or subsystem responsible for later private-memory growth. No subtraction is presented as an exact domain breakdown.",
+    "The original rendered direct-process movement failure remains separate from this strict memory-bound failure.",
+    "The recovered matched cohort remains failed on both complete-terrain startup allowances. No rerun, aggregation change, owner normalization or acceptance waiver occurred."
+  ],
+  "next_work": "Use recovered source/timeline evidence to choose a causal optimization or a narrowly targeted observation; do not rerun unchanged workloads to seek a passing sample."
+}
