@@ -41,7 +41,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           path: candidate
-          fetch-depth: 10
+          fetch-depth: 16
           persist-credentials: false
       - name: Create the exact original runtime control from the fetched objects
         run: |
@@ -62,7 +62,7 @@ jobs:
           mkdir -p "$evidence/administrative" "$evidence/compiled/baseline" "$evidence/compiled/candidate" "$evidence/proposal"
           echo "CLIFF_EVIDENCE=$evidence" >> "$GITHUB_ENV"
           base=d222ebe6b6aa3db531c5f249e13c26a6a14044e6
-          test "$(git -C candidate rev-parse HEAD^)" = a3a078293d6d1d78f0ec383b86c644e0ea9ee575
+          test "$(git -C candidate rev-parse HEAD^)" = f6f415d729cd4b5e878cc4fb2fbce63b93f889b6
           test "$(git -C candidate rev-parse "$base^{tree}")" = 9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325
           test "$(git -C baseline rev-parse HEAD)" = "$base"
           test "$(git -C baseline rev-parse HEAD^{tree})" = 9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325
@@ -248,7 +248,7 @@ jobs:
             cat "$evidence/administrative/$role.generated-uids.sha256" >> "$evidence/administrative/$role.source.sha256"
           done
       - name: Provision and identify Compatibility plus its auxiliary compression device
-        timeout-minutes: 5
+        timeout-minutes: 8
         run: |
           set -euo pipefail
           inventory_vulkan() {
@@ -285,11 +285,20 @@ jobs:
           PY
           }
           inventory_vulkan before-install
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-utils libvulkan1 mesa-vulkan-drivers vulkan-tools
+          echo "::group::Refresh package indexes (bounded)"
+          sudo timeout --signal=TERM --kill-after=5s 150s apt-get \
+            -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 \
+            update 2>&1 | tee "$CLIFF_EVIDENCE/administrative/apt-update.log"
+          echo "::endgroup::"
+          echo "::group::Install the unchanged rendering dependencies (bounded)"
+          sudo timeout --signal=TERM --kill-after=5s 180s apt-get \
+            -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 \
+            -o DPkg::Lock::Timeout=20 install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-utils libvulkan1 mesa-vulkan-drivers vulkan-tools \
+            2>&1 | tee "$CLIFF_EVIDENCE/administrative/apt-install.log"
+          echo "::endgroup::"
           inventory_vulkan after-install
           dpkg-query -W xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-utils libvulkan1 mesa-vulkan-drivers vulkan-tools > "$CLIFF_EVIDENCE/administrative/display-packages.txt"
-          xvfb-run -a glxinfo -B > "$CLIFF_EVIDENCE/administrative/display.txt" 2>&1
+          timeout --signal=TERM --kill-after=5s 30s xvfb-run -a glxinfo -B > "$CLIFF_EVIDENCE/administrative/display.txt" 2>&1
           mapfile -t icds < <(find /usr/share/vulkan/icd.d -maxdepth 1 -type f -name 'lvp_icd*.json' | LC_ALL=C sort)
           test "${#icds[@]}" -eq 1
           export VK_DRIVER_FILES="${icds[0]}"
