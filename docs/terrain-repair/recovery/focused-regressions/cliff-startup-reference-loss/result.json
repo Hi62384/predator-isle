@@ -1,0 +1,659 @@
+{
+  "schema_version": 1,
+  "kind": "cliff-startup-observation-result",
+  "status": "unexpected-baseline-native-reference-failure; candidate and lifetime not executed",
+  "branch": "dev/terrain-cliff-startup",
+  "source_commit": "03aad20beeb2747f9dd6b9e86acce3301bdc44d6",
+  "source_tree": "9dc203ad92050d838a226344287a23eccf91ae44",
+  "run": {
+    "id": 46739739008,
+    "job_id": 142973275647,
+    "conclusion": "failure",
+    "url": "https://github.com/Hi62384/predator-isle/actions/runs/46739739008"
+  },
+  "prior_failures_preserved": [
+    "456ce80d8a6136310273747226fbb0018b9c4628",
+    "ea82db2d54eddc4c7d87eca21660522b80c5af0d",
+    "97cef2336d3d91d1c2f58955a2ff99b797283efb"
+  ],
+  "setup": {
+    "five_clean_builds": true,
+    "warnings": 0,
+    "errors": 0,
+    "administrative_uid_controls": 43,
+    "adjudicator_controls": 55,
+    "original_native_guard_controls": 91,
+    "original_capture_controls": 74,
+    "both_imports_passed": true,
+    "generated_uids": [
+      {
+        "role": "baseline",
+        "allowed": 83,
+        "present": 83,
+        "absent": 0,
+        "original_contents_verified": 83,
+        "record_sha256": "55b5483786f0ac9b3094ff60aa2c9d26baa0e0c6017090518e451776b5f3d960"
+      },
+      {
+        "role": "candidate",
+        "allowed": 83,
+        "present": 83,
+        "absent": 0,
+        "original_contents_verified": 83,
+        "record_sha256": "0e30466e7e0d09183c1444d88a3c99aca637c1b4cd2712e10a439a50002d30e8"
+      }
+    ],
+    "final_source_compiled_uid_guards_passed": true
+  },
+  "baseline": {
+    "native": {
+      "mode": "cliff-startup-fallback",
+      "passed": false,
+      "started_utc": "2026-12-01T20:44:26.3835859Z",
+      "completed_utc": "2026-12-01T20:44:32.3760933Z",
+      "exit_code": 1,
+      "native_pid": 4281,
+      "native_joined": true,
+      "pipes_drained": true,
+      "native_completed_utc": "2026-12-01T20:44:32.0661497Z",
+      "preflight_passed": true,
+      "inputs_unchanged": true,
+      "after_guard_after_exit_and_drain": true,
+      "guarded_files_before": 1364,
+      "guarded_files_after": 1364,
+      "inputs_before": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T204426025/01_cliff-startup-fallback.inputs-before.json",
+      "inputs_after": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T204426025/01_cliff-startup-fallback.inputs-after.json",
+      "guard_verdict": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T204426025/01_cliff-startup-fallback.guard.json",
+      "runtime_error_line_count": 2,
+      "deadline_seconds": 180,
+      "assembly_sha256": "7d6eff918f1abcabc3d6c6c9651907ac3c58423e3c5aa9d48c85ccb07742ce58",
+      "report_mode": "cliff-startup-fallback",
+      "sampled_peak_private_bytes": 1588539392,
+      "environment_messages": [],
+      "log_prefix": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T204426025/01_cliff-startup-fallback",
+      "failure": " Godot exit code 1.\nNative runtime diagnostics: ERROR: System.InvalidOperationException: The fixture's completed startup/cleanup changed native reference counts on borrowed saved textures.\nERROR: System.InvalidOperationException: The fixture's completed startup/cleanup changed native reference counts on borrowed saved textures."
+    },
+    "outer": {
+      "schema_version": 1,
+      "role": "baseline",
+      "mode": "cliff-startup-fallback",
+      "started_utc": "2026-12-01T20:44:25.522887+00:00",
+      "completed_utc": "2026-12-01T20:44:32.955840+00:00",
+      "runner_exit_code": 1,
+      "pre_guard_exit_code": 0,
+      "post_guard_exit_code": 0,
+      "source_check_exit_code": 0,
+      "compiled_check_exit_code": 0,
+      "scope": "Actual synchronous strict-runner outer exit; original runner owns, bounds, joins and drains its native process. All post-run guards execute even for a nonzero runner."
+    },
+    "semantic": {
+      "passed": false,
+      "checks_recorded": 330,
+      "source_hash_count": 689,
+      "assembly_identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "3f66a002-ab67-427c-9758-3f50dc3665eb",
+        "sha256": "7d6eff918f1abcabc3d6c6c9651907ac3c58423e3c5aa9d48c85ccb07742ce58"
+      },
+      "utc": "2026-12-01T20:44:31.8313269Z",
+      "error": "System.InvalidOperationException: The fixture's completed startup/cleanup changed native reference counts on borrowed saved textures.\n   at PredatorIsle.Checks.CollisionPreparationCheck.Require(Boolean value, String message) in /home/runner/work/predator-isle/predator-isle/baseline/tools/csharp/CollisionPreparationCheck.cs:line 21\n   at PredatorIsle.Checks.CliffStartupFallbackChecks.Run(Action`2 require, Dictionary result) in /home/runner/work/predator-isle/predator-isle/baseline/tools/csharp/CliffStartupFallbackChecks.cs:line 198\n   at PredatorIsle.Checks.CollisionPreparationCheck._Ready() in /home/runner/work/predator-isle/predator-isle/baseline/tools/csharp/CollisionPreparationCheck.cs:line 45",
+      "measurements": {
+        "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+        "borrowed_texture_ids": [
+          "9223372067892626915",
+          "9223372068026844645",
+          "9223372068161062375",
+          "9223372068295280105",
+          "9223372068429497835",
+          "9223372068563715565"
+        ],
+        "borrowed_texture_references_after": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "borrowed_texture_references_balanced": false,
+        "borrowed_texture_references_before": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "canonical_layer_sha256": [
+          "b9c5acd186799b6c948dbb299cedf0681c7acba5df125fc140570d62a748305b",
+          "f2e673bf4f6cfdce980a3a1a79f6746ed6bd06cf7ce9deb49e0d271e640e026e",
+          "b3c3b557001b501802f4c40ec21581aaf5484e74e3a2859acb971b3ebef836ac",
+          "4e67bbc72db07dde69a00b8df390af2d007c269905d7b57b1867f7d93dde3ac8",
+          "a33f96b2a17b5f532a54015f696b4d61ef2d00063dc348469147c79a537a9572",
+          "806942b90ac2f94d4f88932c10e3fe0adbe4d91563b57632cac64825a0133004"
+        ],
+        "cases": [
+          {
+            "case": "saved_builtin",
+            "fallback_cache_absent_after_setup": false,
+            "initial_fallback_deferred": false,
+            "lod_materials": 4
+          },
+          {
+            "case": "absent_configuration",
+            "passed": true
+          },
+          {
+            "case": "custom_resource",
+            "passed": true
+          },
+          {
+            "case": "derived_builtin_resource",
+            "passed": true
+          },
+          {
+            "case": "failed_builtin_restores_fallback",
+            "passed": true
+          },
+          {
+            "case": "recovery_and_later_failure_preserve_prior",
+            "passed": true
+          },
+          {
+            "case": "source_removed_after_setup",
+            "passed": true
+          },
+          {
+            "case": "empty_builtin_neutral_array",
+            "passed": true
+          }
+        ],
+        "compression_with_gpu": true,
+        "fallback_cached_before": false,
+        "fixture_body_completed": true,
+        "fixture_exception": "System.InvalidOperationException: The fixture's completed startup/cleanup changed native reference counts on borrowed saved textures.\n   at PredatorIsle.Checks.CollisionPreparationCheck.Require(Boolean value, String message) in /home/runner/work/predator-isle/predator-isle/baseline/tools/csharp/CollisionPreparationCheck.cs:line 21\n   at PredatorIsle.Checks.CliffStartupFallbackChecks.Run(Action`2 require, Dictionary result) in /home/runner/work/predator-isle/predator-isle/baseline/tools/csharp/CliffStartupFallbackChecks.cs:line 198",
+        "functional_cases_passed": false,
+        "gc_collection_counts_at_exit": [
+          7,
+          7,
+          7
+        ],
+        "gc_collection_counts_before": [
+          1,
+          1,
+          1
+        ],
+        "mode_exception": "System.InvalidOperationException: The fixture's completed startup/cleanup changed native reference counts on borrowed saved textures.\n   at PredatorIsle.Checks.CollisionPreparationCheck.Require(Boolean value, String message) in /home/runner/work/predator-isle/predator-isle/baseline/tools/csharp/CollisionPreparationCheck.cs:line 21\n   at PredatorIsle.Checks.CliffStartupFallbackChecks.Run(Action`2 require, Dictionary result) in /home/runner/work/predator-isle/predator-isle/baseline/tools/csharp/CliffStartupFallbackChecks.cs:line 198\n   at PredatorIsle.Checks.CollisionPreparationCheck._Ready() in /home/runner/work/predator-isle/predator-isle/baseline/tools/csharp/CollisionPreparationCheck.cs:line 45",
+        "native_layer_comparisons": 13,
+        "owner_disposal_completed": true,
+        "reference_observations": [
+          {
+            "gc_collection_counts": [
+              1,
+              1,
+              1
+            ],
+            "invalid_reference_count_sentinel": -1,
+            "phase": "before_saved_startup",
+            "texture_native_reference_counts": [
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "texture_valid": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "gc_collection_counts": [
+              5,
+              5,
+              5
+            ],
+            "invalid_reference_count_sentinel": -1,
+            "phase": "saved_builtin_completed",
+            "texture_native_reference_counts": [
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "texture_valid": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "gc_collection_counts": [
+              5,
+              5,
+              5
+            ],
+            "invalid_reference_count_sentinel": -1,
+            "phase": "absent_configuration_completed",
+            "texture_native_reference_counts": [
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "texture_valid": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "gc_collection_counts": [
+              5,
+              5,
+              5
+            ],
+            "invalid_reference_count_sentinel": -1,
+            "phase": "custom_resource_completed",
+            "texture_native_reference_counts": [
+              4,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "texture_valid": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "gc_collection_counts": [
+              5,
+              5,
+              5
+            ],
+            "invalid_reference_count_sentinel": -1,
+            "phase": "derived_builtin_resource_completed",
+            "texture_native_reference_counts": [
+              5,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "texture_valid": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "gc_collection_counts": [
+              5,
+              5,
+              5
+            ],
+            "invalid_reference_count_sentinel": -1,
+            "phase": "failed_builtin_restores_fallback_completed",
+            "texture_native_reference_counts": [
+              5,
+              3,
+              3,
+              3,
+              3,
+              3
+            ],
+            "texture_valid": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "gc_collection_counts": [
+              7,
+              7,
+              7
+            ],
+            "invalid_reference_count_sentinel": -1,
+            "phase": "recovery_and_later_failure_preserve_prior_completed",
+            "texture_native_reference_counts": [
+              6,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "texture_valid": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "gc_collection_counts": [
+              7,
+              7,
+              7
+            ],
+            "invalid_reference_count_sentinel": -1,
+            "phase": "source_removed_after_setup_completed",
+            "texture_native_reference_counts": [
+              6,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "texture_valid": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "gc_collection_counts": [
+              7,
+              7,
+              7
+            ],
+            "invalid_reference_count_sentinel": -1,
+            "phase": "before_empty_builtin_compression",
+            "texture_native_reference_counts": [
+              6,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "texture_valid": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "gc_collection_counts": [
+              7,
+              7,
+              7
+            ],
+            "invalid_reference_count_sentinel": -1,
+            "phase": "empty_builtin_neutral_array_completed",
+            "texture_native_reference_counts": [
+              6,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "texture_valid": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "gc_collection_counts": [
+              7,
+              7,
+              7
+            ],
+            "invalid_reference_count_sentinel": -1,
+            "phase": "before_owner_dispose",
+            "texture_native_reference_counts": [
+              6,
+              4,
+              4,
+              4,
+              4,
+              4
+            ],
+            "texture_valid": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "gc_collection_counts": [
+              7,
+              7,
+              7
+            ],
+            "invalid_reference_count_sentinel": -1,
+            "phase": "after_owner_dispose",
+            "texture_native_reference_counts": [
+              2,
+              2,
+              2,
+              2,
+              2,
+              2
+            ],
+            "texture_valid": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "gc_collection_counts": [
+              7,
+              7,
+              7
+            ],
+            "invalid_reference_count_sentinel": -1,
+            "phase": "fixture_exit",
+            "texture_native_reference_counts": [
+              2,
+              2,
+              2,
+              2,
+              2,
+              2
+            ],
+            "texture_valid": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          }
+        ],
+        "renderer": "gl_compatibility",
+        "saved_builtin_fallback_cache_absent_after_setup": false,
+        "saved_builtin_initial_fallback_deferred": false,
+        "saved_layer_ids": [
+          "9223372068614047210",
+          "9223372068630824428",
+          "9223372068647601633",
+          "9223372068664378862",
+          "9223372068681156079",
+          "9223372068697933296"
+        ],
+        "saved_layer_valid_at_exit": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "saved_root_id": "9223372068714710513",
+        "saved_root_valid_at_exit": true,
+        "scope": "Actual detached ChunkTerrain.SetupMaterials and public refresh with saved world/ring/cliff resources. Four LOD materials; exact native layer bytes and cliff uniforms versus the unchanged builder. The first setup's cache/binding observation is captured before cases that intentionally load the fallback. Baseline is expected to fail only that optimization gate; all behavior assertions still execute. The handled invalid-collection exception proves initial fallback restoration and later prior-state preservation; no native error is suppressed. A native-null build's existing GD.PushError remains a failure path and is not deliberately induced here. No forced GC, memory threshold, timing acceptance, whole-game rendering or prior crash-cause claim. Counts and GC counters are observational at the listed case boundaries; collection does not excuse a count mismatch. Saved source root/layers stay managed-live through the unchanged terminal checks. Completed and partial observations are caller-owned and emitted on failure; body and cleanup exceptions remain distinct. Phase/report work adds diagnostic allocations and is not a performance measurement."
+      }
+    },
+    "expected_optimization_control_accepted": false
+  },
+  "candidate": {
+    "startup_started": false,
+    "lifetime_started": false,
+    "accepted_components": 0
+  },
+  "vulkan": {
+    "before_install": {
+      "packages_stdout": "libvulkan1\t1.3.275.0-1build1\tinstall ok installed\nmesa-vulkan-drivers\t\tunknown ok not-installed\n",
+      "packages_stderr": "dpkg-query: no packages found matching vulkan-tools\n",
+      "icd_count": 0
+    },
+    "after_install": {
+      "packages_stdout": "libvulkan1\t1.3.275.0-1build1\tinstall ok installed\nmesa-vulkan-drivers\t25.2.8-0ubuntu0.24.04.5\tinstall ok installed\nvulkan-tools\t1.3.275.0+dfsg1-1\tinstall ok installed\n",
+      "icd_count": 8
+    },
+    "selected_icd": "/usr/share/vulkan/icd.d/lvp_icd.json",
+    "capability_exit_code": 0,
+    "capability_deadline_seconds": 30,
+    "non_godot_probe": true,
+    "main_renderer": "gl_compatibility",
+    "compression_with_gpu": true,
+    "native_vulkan_error_lines": 0,
+    "inventory_audit": {
+      "all_original_icd_contents_hash_verified": true,
+      "before_icds": 0,
+      "after_icds": 8,
+      "selected_icd": "/usr/share/vulkan/icd.d/lvp_icd.json",
+      "capability_exit": 0
+    },
+    "prior_failure_missing_package_cause_proven": false
+  },
+  "findings": [
+    "All six borrowed textures started at reference count3 and finished at2. Every recorded texture/root/layer validity check remains true; exact count equality fails.",
+    "The 13 phase rows show 6/4/4/4/4/4 immediately before owner disposal and2/2/2/2/2/2 immediately after, with GC collection counters unchanged at7/7/7 across that interval. This locates an observed release, not its ownership correctness or the cause of the full initial-to-final delta.",
+    "Earlier GC counters rose1→5 during saved startup and5→7 during recovery while caches/fixture state also acquired references. The phase rows do not rule out an earlier temporary reference release offset by new live references.",
+    "The body and owner disposal completed, all eight cases were emitted, and13 native layer comparisons/six canonical hashes were recorded. The final reference assertion still failed; functional_cases_passed remainsfalse. No optimization acceptance follows from reaching the terminal assertion.",
+    "The current fresh runner initially lacked Mesa Vulkan drivers and system ICDs. Provisioning installed the recorded driver set, the bounded capability probe exited0, and this native run emitted no earlier Vulkan errors. The old runner did not record that inventory, so its exact missing-package cause remains unproven."
+  ],
+  "followup": {
+    "action": "Inspect exact fixture/terrain cleanup ownership and initially transient references; implement only a confirmed correction or narrower bounded disposal observations.",
+    "requirements": "Retain every original reference equality/native error/exit/source/PE assertion, both production runtime files, no forced GC or increased bounds. Original baseline must still fail only the declared optimization gate; candidate and lifetime must independently pass before rendered activation.",
+    "runtime_owner_fix_included": false,
+    "rendered_candidate_activated": false
+  },
+  "evidence": {
+    "raw_job": {
+      "path": "job.log",
+      "git_blob": "8d19cceb842f478b659ca719141c1b91cf1dd012",
+      "sha256": "8929f36a356fbb8b069d2bf6271091ce7165f52489179abaaa3e501832b8a635",
+      "bytes": 1711578
+    },
+    "semantic": {
+      "path": "semantic.json",
+      "git_blob": "fa70896b33a4209911533dd5cb8a8f17f36775ee",
+      "bytes": 95794,
+      "sha256": "1e903fc9c1afc2168f7323346fd36ba205330c73f1750bc020c83d81f78e8c87"
+    },
+    "engine": {
+      "path": "engine.log",
+      "git_blob": "cb5c52a175b1481af4f3cb720f3bb0a0b23e44f1",
+      "bytes": 13030,
+      "sha256": "63bf8acad34da0d4728cd7afd925703fc3dc8aee22dd64307397964a9d46244e"
+    },
+    "relay_payloads": 36,
+    "complete_original_payloads_verified": 24,
+    "missing_candidate_stage_files": 12,
+    "selected_bundle": "selected-evidence.json",
+    "artifact": {
+      "id": 15537558044,
+      "name": "cliff-startup-component-evidence",
+      "size_in_bytes": 7367345,
+      "url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15537558044",
+      "archive_download_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15537558044/zip",
+      "expired": false,
+      "created_at": "2026-12-01T20:44:35Z",
+      "expires_at": "2026-12-08T20:44:34Z",
+      "updated_at": "2026-12-01T20:44:35Z",
+      "digest": "sha256:79d0fc913da991e4011c08b21752ffff10d1490e705e6a9c0e1ed846cb5e1bdd",
+      "workflow_run": {
+        "id": 46739739008,
+        "repository_id": 1416151977,
+        "head_repository_id": 1416151977,
+        "head_branch": "dev/terrain-cliff-startup",
+        "head_sha": "03aad20beeb2747f9dd6b9e86acce3301bdc44d6"
+      }
+    },
+    "consistency_checks": [
+      "Original workflow failure preserved",
+      "Single failed actual baseline/semantic/outer",
+      "Owned process joined/drained before after-snapshot",
+      "All 1364 native inputs unchanged",
+      "All outer source/PE/guard exits zero",
+      "Original bounds maintained",
+      "Actual loaded/disk PE identity agrees",
+      "Executed revised fixtures match",
+      "Actual baseline production source pins retained",
+      "Partial semantic records actual assertions/cases/comparisons",
+      "Body/cleanup completed but final reference acceptance failed",
+      "Exact all-six before/after counts",
+      "All 13 phase rows keep borrowed textures valid",
+      "Observed synchronous cleanup release and unchanged collection counters",
+      "Saved root and layers still valid",
+      "Original renderer and compression setting retained",
+      "Previous Vulkan errors absent; reference assertion remains two scanned lines",
+      "Vulkan capability actual exit zero",
+      "No credential markers in preserved raw log",
+      "Capability output lists required surface support with empty stderr",
+      "Original package/ICD inventory contents independently verified"
+    ],
+    "credential_marker_scan_clear": true
+  },
+  "limitations": [
+    "The isolated cliff runtime change has no accepted native component result yet.",
+    "The final count drop is measured; a causal ownership defect is not established by these phase rows alone.",
+    "No full-world rendering, memory-limit resolution, speed improvement, prior crash-cause resolution or hardware FPS claim.",
+    "No primary repair branch or main modification."
+  ]
+}
