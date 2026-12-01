@@ -1,35 +1,52 @@
 {
   "schema_version": 1,
-  "status": "source_only_uncompiled_unexecuted",
+  "status": "Compile-corrected continuation proposal; first activation failed compilation and attempted no native process; corrected builds and native validation pending",
   "activation": {
     "branch": "dev/terrain-island-invariants",
     "owner": "root only",
-    "required_direct_parent": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
-    "required_parent_tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
+    "required_direct_parent": "fe797a0a9ff26b44f9fa87cae6d5720b671aedf5",
+    "required_parent_tree": "1b05ac8e92523c656b4c60f5feb2ccbeddad8f06",
     "one_parent_only": true,
     "exact_changed_paths": [
+      ".github/diagnostics/terrain-island-invariants/generated-csharp-uids.json",
+      ".github/diagnostics/terrain-island-invariants/manifest.json",
+      ".github/diagnostics/terrain-island-invariants/source-contract.json",
+      ".github/workflows/terrain-island-invariants.yml",
+      "docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/README.md",
+      "docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/job.log",
+      "docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/result.json",
+      "docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/selected-evidence.json",
+      "tools/csharp/TerrainIslandInvariantChecks.cs"
+    ],
+    "source_boundary": "Exactly one production C# file differs. Both roles receive the same five reviewed fixture/integration overlays. No other production source, settings, scene, shader, layout, cave golden, asset or quality change is authorized by this workflow.",
+    "checkout": "One exact candidate checkout at fetch-depth3, verify direct fe797 parent and d222 grandparent with their exact trees, then a local detached d222 worktree from the same fetched objects; no second network checkout.",
+    "runtime_base_commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+    "runtime_base_tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
+    "exact_cumulative_changed_paths": [
       ".github/diagnostics/terrain-island-invariants/generated-csharp-uids.json",
       ".github/diagnostics/terrain-island-invariants/guard-import-uids.py",
       ".github/diagnostics/terrain-island-invariants/manifest.json",
       ".github/diagnostics/terrain-island-invariants/run-validation.sh",
       ".github/diagnostics/terrain-island-invariants/source-contract.json",
       ".github/workflows/terrain-island-invariants.yml",
+      "docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/README.md",
+      "docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/job.log",
+      "docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/result.json",
+      "docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/selected-evidence.json",
       "scripts/csharp/terrain/TerrainIslands.cs",
       "tools/csharp-runner/Program.cs",
       "tools/csharp/MigrationChecks.cs",
       "tools/csharp/TerrainIslandInvariantChecks.cs",
       "tools/csharp/TerrainIslandInvariantReferenceChecks.cs",
       "tools/csharp/TerrainIslandsD222Reference.cs"
-    ],
-    "source_boundary": "Exactly one production C# file differs. Both roles receive the same five reviewed fixture/integration overlays. No other production source, settings, scene, shader, layout, cave golden, asset or quality change is authorized by this workflow.",
-    "checkout": "One exact candidate checkout at fetch-depth2, then a local detached d222 worktree from the same fetched objects; no second network checkout."
+    ]
   },
   "source_contract": {
     "path": ".github/diagnostics/terrain-island-invariants/source-contract.json",
-    "git_blob": "6acf4e5b45b75943e1bb44ff5fac2293c0921933",
-    "sha256": "bda57623805c68779d87a1ca385ceefe98ab9cd2ad388e287d56b459c3b13fbd",
-    "utf8_bytes": 14901,
-    "scope": "The complete frozen scheduler contract defines the arithmetic/reference/edge/payload/cross-role evidence. Its source review is not executed proof."
+    "git_blob": "df9dedd731b3aa2ea7d790d83520bbf27ba9df71",
+    "sha256": "4518a0c2aa079d0954b36a0bd3ce1e4d619de98e6067880b7466f3b4f2b665f1",
+    "utf8_bytes": 17486,
+    "scope": "The complete corrected scheduler contract preserves the frozen arithmetic/reference/edge/payload/cross-role assertions. Only two confirmed C# API compilation edits and their source identities change. Its source review is not executed proof."
   },
   "files": [
     {
@@ -71,13 +88,13 @@
       "role": "fixture",
       "path": "tools/csharp/TerrainIslandInvariantChecks.cs",
       "base_blob": null,
-      "proposed_blob": "be66eb7155113c732b04d7acd045351d83f7edee",
+      "proposed_blob": "5dc3bbfa074f330e2779e6b90cd40f08007cfff2",
       "applied_to": [
         "baseline",
         "candidate"
       ],
-      "sha256": "ef3fa0f07b2c5536c649cc53581fd764a8e13ff14735ede818c70651856a1286",
-      "utf8_bytes": 33570
+      "sha256": "3c23dbea544d63f0f05d9c12926b88dfd4d44ba5bd5e0e6670f17902e7ed56c7",
+      "utf8_bytes": 33581
     },
     {
       "role": "fixture",
@@ -114,10 +131,10 @@
     },
     {
       "path": ".github/diagnostics/terrain-island-invariants/generated-csharp-uids.json",
-      "git_blob": "8def446e78d97cb74285a1321a4466bf9888c89d",
-      "sha256": "9b082fb71fb50a014be36e7d0feba6204f6487499d1062c39d96c799a7d0dcb2",
+      "git_blob": "e99f8796db2a53437649df9a9b7732a6789f8c65",
+      "sha256": "ffde8adb4db32c868cea61401d8889d6f842f016b7bd2c08bbc166fba779aadb",
       "utf8_bytes": 19657,
-      "derived_from": "Exact d222 recursive tree and the reviewed three new fixtures"
+      "derived_from": "Exact preceding85-entry policy8def with only the two main-fixture blob substitutions; eligible UID set unchanged."
     },
     {
       "path": ".github/diagnostics/terrain-island-invariants/run-validation.sh",
@@ -128,10 +145,10 @@
     },
     {
       "path": ".github/workflows/terrain-island-invariants.yml",
-      "git_blob": "0a1ccc6a8513418c1797366d8916e39709141634",
-      "sha256": "1014e3cc99d8faf61cc6900da4562954b8403ffbd2a16f4c53349ef1aa3115b8",
-      "utf8_bytes": 26407,
-      "derived_from": "Pinned proven cliff import/build/guard pattern; isolated direct-d222 headless five-process route"
+      "git_blob": "42f1581ba06c208369d45907fcc81850847f7ef8",
+      "sha256": "7132eb2ef60e3614cad1773ff3cd4eb83b35085874a72af00cd18147e4226ef9",
+      "utf8_bytes": 28313,
+      "derived_from": "Preceding workflow0a1ccc with exact continuation ancestry/depth,9 direct and16 cumulative paths, and main/contract/policy pins only. All SDK/engine/build/import/control/native/final-guard/relay/artifact blocks remain byte-identical."
     }
   ],
   "manifest_identity": "The activation tree binds this manifest. Its exact bytes are included in the proposal before/after SHA256 manifest; it does not adjudicate native outcomes.",
@@ -263,13 +280,14 @@
     ]
   },
   "verification_status": {
-    "github_blob_readbacks": "Exact for the frozen proposed helper,85-entry policy,transport,workflow and source contract.",
-    "source_review": "Root completed full source and corrected workflow/helper/transport review with no concrete blocker. Scheduler independently verified all85 derived UID rows, all433 source inputs, the original integration, and the final narrow tracked-report/root-receipt/relay corrections with no concrete blocker. Cave/scheduler reviewed the frozen six C# overlays and rendering reviewed Pair ownership. All reviews are source-only.",
+    "github_blob_readbacks": "Exact for all frozen corrected fixture, contract, UID policy and workflow blobs; prior unchanged helper/transport/runtime/other shared fixture identities retained.",
+    "source_review": "Root verified the exact two-line fixture reversal, contract changes, policy substitutions and full workflow diff. Scheduler independently verified depth3, exact ancestry/trees, sorted9/16-path boundaries, policy reversal with all85 UID rows unchanged, and byte-identical protected workflow blocks. No concrete source-review blocker; this is not compiled or native evidence.",
     "local_tools_used": false,
-    "builds_run": false,
-    "engines_run": false,
-    "ci_activated": false,
-    "refs_modified": false
+    "corrected_builds_run": false,
+    "corrected_engines_run": false,
+    "continuation_ci_activated": false,
+    "continuation_refs_modified": false,
+    "previous_activation_result": "Run46744995716 failed during the first game build with6 diagnostics from2 API root causes, after61 administrative controls passed. No native process was attempted; neither compiled-file manifest existed. The failure and original evidence are retained."
   },
   "tracked_file_boundary": {
     "scope": "A full git diff against each checkout HEAD, plus an empty staged/index diff, is enforced after import, immediately before/after every mode and during always-final checks. It includes tracked images/assets outside the narrower native source inventory.",
@@ -293,5 +311,96 @@
     "initial_transport_blob": "98a184d95742541f5db75b2ec501b662add21014",
     "initial_manifest_blob": "8fe4b019380d233482e40ddafd5f2adb9b23691a",
     "changes": "Only full tracked-diff/generated-report boundary enforcement with additive administrative controls, actual root pure-control receipt selection, and relay final-guard priority; all runtime/fixture pins,85 UID policy, original C# controls, engine/native limits and native sequence remain unchanged."
-  }
+  },
+  "compile_correction": {
+    "previous_activation": {
+      "commit": "fe797a0a9ff26b44f9fa87cae6d5720b671aedf5",
+      "tree": "1b05ac8e92523c656b4c60f5feb2ccbeddad8f06",
+      "manifest_blob": "131395cde4cc152343e313499719f1443f7f28ed",
+      "source_contract_blob": "6acf4e5b45b75943e1bb44ff5fac2293c0921933"
+    },
+    "failed_run": {
+      "id": 46744995716,
+      "job_id": 142992141292,
+      "conclusion": "failure",
+      "url": "https://github.com/Hi62384/predator-isle/actions/runs/46744995716"
+    },
+    "observed_result": {
+      "source_boundary_passed": true,
+      "administrative_controls_passed": 61,
+      "baseline_build_warnings": 0,
+      "baseline_build_compiler_diagnostics": 6,
+      "compiler_root_causes": 2,
+      "native_processes_attempted": 0,
+      "imports_started": false,
+      "compiled_integrity_proven": false
+    },
+    "exact_edits": [
+      "Qualify System.IO.FileAccess.Read in the baseline semantic FileStream constructor.",
+      "Use using A keys = (A)values.Keys; for the owning Godot Array view required by disposal and indexing."
+    ],
+    "old_fixture_blob": "be66eb7155113c732b04d7acd045351d83f7edee",
+    "corrected_fixture_blob": "5dc3bbfa074f330e2779e6b90cd40f08007cfff2",
+    "reversal_to_original_fixture_byte_identical": true,
+    "runtime_and_other_four_shared_overlays_unchanged": true,
+    "protected_workflow_blocks_byte_identical": true,
+    "original_failed_run_remains_failure": true,
+    "evidence_directory": "docs/terrain-repair/recovery/island-invariant-hoist/compile-failure",
+    "compiler_log_reconstruction": {
+      "path": "administrative/baseline-build.log",
+      "expected_sha256": "06374761f84c079e317faae3f0d9e2b032666a86f1fbc98a404238983ffa5671",
+      "direct_sha256": "ac11d0324fa005b562235195fc69d52f4dfe872d0d5c0de95168228f85cd5bb7",
+      "reconstructed_sha256": "06374761f84c079e317faae3f0d9e2b032666a86f1fbc98a404238983ffa5671",
+      "reconstruction_applied": "Remove only leading GitHub ##[error] annotations immediately before the exact known baseline fixture compiler diagnostic path/line/error-code pattern, then take original declared UTF8 bytes.",
+      "original_digest_verified": true
+    },
+    "original_raw_job": {
+      "git_blob": "9e83876d1f2fc472b8f49a58724cd86cf9dd32d7",
+      "sha256": "2e643924ad6b7aa00d00ef9293252479d57adf13f924b7220e05b40fe1c4bbfe",
+      "bytes": 275035,
+      "path": "job.log"
+    },
+    "original_artifact": {
+      "id": 15539382597,
+      "name": "terrain-island-invariants-evidence",
+      "size_in_bytes": 193374,
+      "url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15539382597",
+      "archive_download_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15539382597/zip",
+      "expired": false,
+      "created_at": "2026-12-01T21:07:41Z",
+      "expires_at": "2026-12-31T21:07:39Z",
+      "updated_at": "2026-12-01T21:07:41Z",
+      "digest": "sha256:de64d00b47ac63c791fc23652f878e44b3c1c1d321ae0f6c1fb6059f3bc80c06",
+      "workflow_run": {
+        "id": 46744995716,
+        "repository_id": 1416151977,
+        "head_repository_id": 1416151977,
+        "head_branch": "dev/terrain-island-invariants",
+        "head_sha": "fe797a0a9ff26b44f9fa87cae6d5720b671aedf5"
+      }
+    }
+  },
+  "compile_failure_evidence_files": [
+    {
+      "path": "docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/README.md",
+      "sha256": "a080a234e91e20286ec6eb433bfdc20ffb538994899a39ff53867b78fa6e20fa",
+      "utf8_bytes": 4006
+    },
+    {
+      "path": "docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/result.json",
+      "sha256": "46da5198b05ab66ca55d91aefeb4529a62f686c346d59d6797901c6d3e84791f",
+      "utf8_bytes": 5090
+    },
+    {
+      "path": "docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/selected-evidence.json",
+      "sha256": "14cad107b39352ca83496aabefa5cba63d39d49731c7cadba82b165a1ec2cb4d",
+      "utf8_bytes": 132206
+    },
+    {
+      "path": "docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/job.log",
+      "git_blob": "9e83876d1f2fc472b8f49a58724cd86cf9dd32d7",
+      "sha256": "2e643924ad6b7aa00d00ef9293252479d57adf13f924b7220e05b40fe1c4bbfe",
+      "utf8_bytes": 275035
+    }
+  ]
 }

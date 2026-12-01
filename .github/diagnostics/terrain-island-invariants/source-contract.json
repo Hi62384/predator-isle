@@ -48,13 +48,13 @@
       "role": "fixture",
       "path": "tools/csharp/TerrainIslandInvariantChecks.cs",
       "base_blob": null,
-      "proposed_blob": "be66eb7155113c732b04d7acd045351d83f7edee",
+      "proposed_blob": "5dc3bbfa074f330e2779e6b90cd40f08007cfff2",
       "applied_to": [
         "baseline",
         "candidate"
       ],
-      "sha256": "ef3fa0f07b2c5536c649cc53581fd764a8e13ff14735ede818c70651856a1286",
-      "utf8_bytes": 33570
+      "sha256": "3c23dbea544d63f0f05d9c12926b88dfd4d44ba5bd5e0e6670f17902e7ed56c7",
+      "utf8_bytes": 33581
     },
     {
       "role": "fixture",
@@ -257,5 +257,57 @@
     "performance_acceptance": false,
     "remaining": "Hosted compilation and all actual strict native/cross-role/compatibility gates are pending. Later performance characterization is conditional on full functional parity and must not reinterpret the rejected af0 cohort.",
     "renderer_source_review": "No concrete blocker in the independent oracle cleanup/API review. Main fixture/comparator source was independently reviewed by root and cave. Workflow/UID integration is authored separately and remains pending its own review."
+  },
+  "compile_correction_provenance": {
+    "prior_source_contract_git_blob": "6acf4e5b45b75943e1bb44ff5fac2293c0921933",
+    "prior_main_fixture_git_blob": "be66eb7155113c732b04d7acd045351d83f7edee",
+    "failed_activation": {
+      "commit": "fe797a0a9ff26b44f9fa87cae6d5720b671aedf5",
+      "tree": "1b05ac8e92523c656b4c60f5feb2ccbeddad8f06",
+      "workflow_run_id": 46744995716,
+      "job_id": 142992141292,
+      "stage": "First baseline game compilation",
+      "result": "Failed with six compiler diagnostics caused by two fixture source errors; no import, candidate build, native invocation, or 91/74 control suite execution.",
+      "compiler_root_causes": [
+        {
+          "original_line": 252,
+          "diagnostic": "CS0104",
+          "cause": "FileAccess is ambiguous between Godot.FileAccess and System.IO.FileAccess; three following diagnostics are cascading."
+        },
+        {
+          "original_line": 462,
+          "diagnostics": [
+            "CS1674",
+            "CS0021"
+          ],
+          "cause": "Dictionary.Keys has the ICollection<Variant> static type, which is neither IDisposable nor indexable; the explicit Godot Array view is required."
+        }
+      ],
+      "evidence_basis": "Activation owner read the complete authoritative job log and is preserving it with the failed-activation result. No duplicate CI retrieval or execution was performed for this correction."
+    },
+    "correction": {
+      "file": "tools/csharp/TerrainIslandInvariantChecks.cs",
+      "proposed_git_blob": "5dc3bbfa074f330e2779e6b90cd40f08007cfff2",
+      "exact_edits": [
+        {
+          "line": 252,
+          "before": "using var input=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read);",
+          "after": "using var input=new FileStream(path,FileMode.Open,System.IO.FileAccess.Read,FileShare.Read);"
+        },
+        {
+          "line": 462,
+          "before": "using var keys = values.Keys;",
+          "after": "using A keys = (A)values.Keys;"
+        }
+      ],
+      "changed_source_lines": 2,
+      "reverse_edits_reproduce_prior_main_bytes": true,
+      "other_five_code_pins_unchanged": true,
+      "runtime_git_blob_unchanged": "7a6096c2e45b6cd7f85f73c7442163fd20721c4e",
+      "assertions_workload_and_acceptance_unchanged": true,
+      "compiled": false,
+      "native_executed": false,
+      "limitation": "The earlier source reviews were not compilation proof. The corrected fixture still requires a clean build and all unchanged native gates before functional parity or any performance result is claimed."
+    }
   }
 }

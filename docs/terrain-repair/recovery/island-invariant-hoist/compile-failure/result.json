@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "status": "baseline-game-compile-failure; no native process attempted",
+  "source_commit": "fe797a0a9ff26b44f9fa87cae6d5720b671aedf5",
+  "source_tree": "1b05ac8e92523c656b4c60f5feb2ccbeddad8f06",
+  "branch": "dev/terrain-island-invariants",
+  "run": {
+    "id": 46744995716,
+    "job_id": 142992141292,
+    "conclusion": "failure",
+    "url": "https://github.com/Hi62384/predator-isle/actions/runs/46744995716"
+  },
+  "setup": {
+    "source_boundary_passed": true,
+    "administrative_uid_tracked_controls": {
+      "passed": true,
+      "checks": 61
+    },
+    "baseline_game_build": {
+      "passed": false,
+      "warnings": 0,
+      "compiler_diagnostics": 6,
+      "root_causes": 2
+    },
+    "runner_builds_started": false,
+    "candidate_game_build_started": false,
+    "imports_started": false,
+    "native_guard_91_suite_started": false,
+    "capture_74_suite_started": false,
+    "native_attempts": 0,
+    "baseline_attempt_file_empty": true,
+    "candidate_attempt_file_empty": true
+  },
+  "compiler_root_causes": [
+    {
+      "file": "tools/csharp/TerrainIslandInvariantChecks.cs",
+      "line": 252,
+      "code": "CS0104",
+      "cause": "Unqualified FileAccess resolves ambiguously to Godot.FileAccess and System.IO.FileAccess.",
+      "cascading_diagnostics": [
+        "CS1503 argument1",
+        "CS1503 argument2",
+        "CS1503 argument4"
+      ],
+      "correction": "Use System.IO.FileAccess.Read."
+    },
+    {
+      "file": "tools/csharp/TerrainIslandInvariantChecks.cs",
+      "lines": [
+        462,
+        465
+      ],
+      "codes": [
+        "CS1674",
+        "CS0021"
+      ],
+      "cause": "Dictionary.Keys has static type ICollection<Variant>; using and indexing need the explicit owning Godot Array view.",
+      "correction": "Use using A keys = (A)values.Keys;"
+    }
+  ],
+  "final_integrity": {
+    "baseline_exit": 1,
+    "candidate_exit": 1,
+    "proposal_exit": 0,
+    "reason": "Both source SHA256 lists passed, then final guards failed because the first build had not produced either compiled-file manifest. No missing compiled evidence was accepted.",
+    "compiled_integrity_proven": false
+  },
+  "correction": {
+    "main_blob": "5dc3bbfa074f330e2779e6b90cd40f08007cfff2",
+    "old_blob": "be66eb7155113c732b04d7acd045351d83f7edee",
+    "exact_two_line_reversal_verified": true,
+    "diagnostic_errors_addressed": [
+      "CS0104 FileAccess ambiguity plus constructor overload cascades",
+      "CS1674/CS0021 ICollection<Variant> Keys view"
+    ],
+    "runtime_unchanged": true,
+    "all_numerical_assertions_and_gates_unchanged": true
+  },
+  "evidence": {
+    "raw_job": {
+      "git_blob": "9e83876d1f2fc472b8f49a58724cd86cf9dd32d7",
+      "sha256": "2e643924ad6b7aa00d00ef9293252479d57adf13f924b7220e05b40fe1c4bbfe",
+      "bytes": 275035,
+      "path": "job.log"
+    },
+    "selected_payloads": 47,
+    "complete_original_payloads_verified": 9,
+    "missing_payloads": 38,
+    "compiler_log_reconstruction": {
+      "path": "administrative/baseline-build.log",
+      "expected_sha256": "06374761f84c079e317faae3f0d9e2b032666a86f1fbc98a404238983ffa5671",
+      "direct_sha256": "ac11d0324fa005b562235195fc69d52f4dfe872d0d5c0de95168228f85cd5bb7",
+      "reconstructed_sha256": "06374761f84c079e317faae3f0d9e2b032666a86f1fbc98a404238983ffa5671",
+      "reconstruction_applied": "Remove only leading GitHub ##[error] annotations immediately before the exact known baseline fixture compiler diagnostic path/line/error-code pattern, then take original declared UTF8 bytes.",
+      "original_digest_verified": true
+    },
+    "artifact": {
+      "id": 15539382597,
+      "name": "terrain-island-invariants-evidence",
+      "size_in_bytes": 193374,
+      "url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15539382597",
+      "archive_download_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15539382597/zip",
+      "expired": false,
+      "created_at": "2026-12-01T21:07:41Z",
+      "expires_at": "2026-12-31T21:07:39Z",
+      "updated_at": "2026-12-01T21:07:41Z",
+      "digest": "sha256:de64d00b47ac63c791fc23652f878e44b3c1c1d321ae0f6c1fb6059f3bc80c06",
+      "workflow_run": {
+        "id": 46744995716,
+        "repository_id": 1416151977,
+        "head_repository_id": 1416151977,
+        "head_branch": "dev/terrain-island-invariants",
+        "head_sha": "fe797a0a9ff26b44f9fa87cae6d5720b671aedf5"
+      }
+    },
+    "credential_marker_scan_clear": true
+  },
+  "remaining": [
+    "Compile the corrected source under the same warnings-as-errors build.",
+    "Require the original61 administrative/91 native/74 capture controls, both imports, exact source/PE/UID guards, and all five strict native outcomes.",
+    "Both island roles require native0 and exact complete numerical evidence; no expected failure, changed tolerance or waived gate.",
+    "The runtime hoist and corrected fixture still have no actual native parity or performance result.",
+    "The original failed run remains a failure; the primary repair branch and main remain unchanged."
+  ]
+}

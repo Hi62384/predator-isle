@@ -41,14 +41,17 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           path: candidate
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - name: Create the exact original control from the same fetched objects
         run: |
           set -euo pipefail
           base=d222ebe6b6aa3db531c5f249e13c26a6a14044e6
           test ! -e "$GITHUB_WORKSPACE/baseline"
-          test "$(git -C candidate rev-parse HEAD^)" = "$base"
+          prior=fe797a0a9ff26b44f9fa87cae6d5720b671aedf5
+          test "$(git -C candidate rev-parse HEAD^)" = "$prior"
+          test "$(git -C candidate rev-parse "$prior^{tree}")" = 1b05ac8e92523c656b4c60f5feb2ccbeddad8f06
+          test "$(git -C candidate rev-parse "$prior^")" = "$base"
           test "$(git -C candidate rev-parse "$base^{tree}")" = 9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325
           git -C candidate worktree add --detach "$GITHUB_WORKSPACE/baseline" "$base"
       - name: Install the exact SDK
@@ -63,7 +66,10 @@ jobs:
           mkdir -p "$evidence/administrative" "$evidence/compiled/baseline" "$evidence/compiled/candidate" "$evidence/proposal"
           echo "ISLAND_EVIDENCE=$evidence" >> "$GITHUB_ENV"
           base=d222ebe6b6aa3db531c5f249e13c26a6a14044e6
-          test "$(git -C candidate rev-parse HEAD^)" = "$base"
+          prior=fe797a0a9ff26b44f9fa87cae6d5720b671aedf5
+          test "$(git -C candidate rev-parse HEAD^)" = "$prior"
+          test "$(git -C candidate rev-parse "$prior^{tree}")" = 1b05ac8e92523c656b4c60f5feb2ccbeddad8f06
+          test "$(git -C candidate rev-parse "$prior^")" = "$base"
           test "$(git -C candidate rev-list --parents -n 1 HEAD | wc -w)" -eq 2
           test "$(git -C candidate rev-parse "$base^{tree}")" = 9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325
           test "$(git -C baseline rev-parse HEAD)" = "$base"
@@ -71,6 +77,19 @@ jobs:
           test -z "$(git -C candidate status --porcelain)"
           test -z "$(git -C baseline status --porcelain)"
           git -C candidate worktree list --porcelain > "$evidence/administrative/worktrees.txt"
+          git -C candidate diff --name-only "$prior" HEAD -- | LC_ALL=C sort > "$evidence/administrative/actual-continuation-delta.txt"
+          cat > "$evidence/administrative/expected-continuation-delta.txt" <<'PATHS'
+          .github/diagnostics/terrain-island-invariants/generated-csharp-uids.json
+          .github/diagnostics/terrain-island-invariants/manifest.json
+          .github/diagnostics/terrain-island-invariants/source-contract.json
+          .github/workflows/terrain-island-invariants.yml
+          docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/README.md
+          docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/job.log
+          docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/result.json
+          docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/selected-evidence.json
+          tools/csharp/TerrainIslandInvariantChecks.cs
+          PATHS
+          diff -u "$evidence/administrative/expected-continuation-delta.txt" "$evidence/administrative/actual-continuation-delta.txt"
           git -C candidate diff --name-only "$base" HEAD -- | LC_ALL=C sort > "$evidence/administrative/actual-delta.txt"
           cat > "$evidence/administrative/expected-delta.txt" <<'PATHS'
           .github/diagnostics/terrain-island-invariants/generated-csharp-uids.json
@@ -79,6 +98,10 @@ jobs:
           .github/diagnostics/terrain-island-invariants/run-validation.sh
           .github/diagnostics/terrain-island-invariants/source-contract.json
           .github/workflows/terrain-island-invariants.yml
+          docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/README.md
+          docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/job.log
+          docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/result.json
+          docs/terrain-repair/recovery/island-invariant-hoist/compile-failure/selected-evidence.json
           scripts/csharp/terrain/TerrainIslands.cs
           tools/csharp-runner/Program.cs
           tools/csharp/MigrationChecks.cs
@@ -89,13 +112,13 @@ jobs:
           diff -u "$evidence/administrative/expected-delta.txt" "$evidence/administrative/actual-delta.txt"
           helper="$GITHUB_WORKSPACE/candidate/.github/diagnostics/terrain-island-invariants"
           test "$(git hash-object "$helper/guard-import-uids.py")" = f1ddb1388c0cf0da4fc0879f575059789f700aa7
-          test "$(git hash-object "$helper/generated-csharp-uids.json")" = 8def446e78d97cb74285a1321a4466bf9888c89d
+          test "$(git hash-object "$helper/generated-csharp-uids.json")" = e99f8796db2a53437649df9a9b7732a6789f8c65
           test "$(git hash-object "$helper/run-validation.sh")" = 824cac84bb923726d72388da3224a046148151a9
-          test "$(git hash-object "$helper/source-contract.json")" = 6acf4e5b45b75943e1bb44ff5fac2293c0921933
+          test "$(git hash-object "$helper/source-contract.json")" = df9dedd731b3aa2ea7d790d83520bbf27ba9df71
           test "$(git -C candidate hash-object scripts/csharp/terrain/TerrainIslands.cs)" = 7a6096c2e45b6cd7f85f73c7442163fd20721c4e
           test "$(git -C candidate hash-object tools/csharp/TerrainIslandsD222Reference.cs)" = 05c5d02c1f754789013ebbaded40e0983be484fc
           test "$(git -C candidate hash-object tools/csharp/TerrainIslandInvariantReferenceChecks.cs)" = 96838dafa27540095c82142f027b62f134232f09
-          test "$(git -C candidate hash-object tools/csharp/TerrainIslandInvariantChecks.cs)" = be66eb7155113c732b04d7acd045351d83f7edee
+          test "$(git -C candidate hash-object tools/csharp/TerrainIslandInvariantChecks.cs)" = 5dc3bbfa074f330e2779e6b90cd40f08007cfff2
           test "$(git -C candidate hash-object tools/csharp/MigrationChecks.cs)" = 187828db0dc9e73bb2ef162939261974f27166d5
           test "$(git -C candidate hash-object tools/csharp-runner/Program.cs)" = 63a7478831a6d9dd46008771cf6b7625101a12ac
           test "$(git -C baseline hash-object scripts/csharp/terrain/TerrainIslands.cs)" = f9a8a239638450c2cb0d91f31c95360390597200

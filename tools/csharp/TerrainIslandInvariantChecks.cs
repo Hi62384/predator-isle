@@ -249,7 +249,7 @@ internal static class TerrainIslandInvariantChecks
             var info=new FileInfo(path);
             if(!info.Exists||(info.Attributes&FileAttributes.ReparsePoint)!=0)
                 throw new InvalidOperationException("Island baseline report must be an existing regular file.");
-            using var input=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.Read);
+            using var input=new FileStream(path,FileMode.Open,System.IO.FileAccess.Read,FileShare.Read);
             if(input.Length<=0||input.Length>2*1024*1024)
                 throw new InvalidOperationException("Island baseline report exceeds its bounded semantic-file size.");
             var bytes=new byte[checked((int)input.Length)];
@@ -459,7 +459,7 @@ internal static class TerrainIslandInvariantChecks
         private void DictionaryBody(D values,int depth)
         {
             Depth(depth); writer.Write(values.Count);
-            using var keys = values.Keys;
+            using A keys = (A)values.Keys;
             for (int i=0;i<keys.Count;i++)
             {
                 using var key = keys[i]; using var value = values[key];

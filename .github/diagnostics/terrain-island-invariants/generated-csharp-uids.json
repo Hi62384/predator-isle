@@ -24,7 +24,7 @@
     {
       "path": "tools/csharp/TerrainIslandInvariantChecks.cs",
       "base_blob": null,
-      "overlay_blob": "be66eb7155113c732b04d7acd045351d83f7edee"
+      "overlay_blob": "5dc3bbfa074f330e2779e6b90cd40f08007cfff2"
     },
     {
       "path": "tools/csharp/MigrationChecks.cs",
@@ -372,7 +372,7 @@
     },
     {
       "source": "tools/csharp/TerrainIslandInvariantChecks.cs",
-      "source_git_blob": "be66eb7155113c732b04d7acd045351d83f7edee",
+      "source_git_blob": "5dc3bbfa074f330e2779e6b90cd40f08007cfff2",
       "sidecar": "tools/csharp/TerrainIslandInvariantChecks.cs.uid"
     },
     {
