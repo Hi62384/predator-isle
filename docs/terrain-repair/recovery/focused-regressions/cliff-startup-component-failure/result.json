@@ -1,0 +1,331 @@
+{
+  "schema": 1,
+  "kind": "cliff-startup-first-native-component-failure",
+  "status": "failure-preserved; baseline-unexpected-native-errors-and-reference-assertion; candidate-not-executed",
+  "branch": "dev/terrain-cliff-startup",
+  "source_commit": "ea82db2d54eddc4c7d87eca21660522b80c5af0d",
+  "source_tree": "2660ea93c2e4dc27c4964dcaf6056703197d1a65",
+  "run": {
+    "id": 46732808221,
+    "job_id": 142948490289,
+    "url": "https://github.com/Hi62384/predator-isle/actions/runs/46732808221",
+    "conclusion": "failure",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Check out the isolated candidate",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Create the exact original runtime control from the fetched objects",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Install the same SDK",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Verify the finite source boundary and identical fixture overlay",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Verify the administrative import-sidecar guard controls",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Install the exact shared Godot build and external restore source",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7
+      },
+      {
+        "name": "Build the pure adjudicator, two games and identical strict runners",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8
+      },
+      {
+        "name": "Run the unchanged91 native guards and74 owning-controller controls",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9
+      },
+      {
+        "name": "Import both projects with the unchanged scoped authoring-import helper",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 10
+      },
+      {
+        "name": "Install and identify the actual software Compatibility display",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11
+      },
+      {
+        "name": "Pin immutable compiled inputs before any component process",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12
+      },
+      {
+        "name": "Require the exact failing original control, repaired startup and unchanged lifetime",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 13
+      },
+      {
+        "name": "Verify post-import sidecars against the same pinned native inputs",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14
+      },
+      {
+        "name": "Relay bounded original results without altering their status",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15
+      },
+      {
+        "name": "Preserve complete original native and validation evidence on every outcome",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 16
+      },
+      {
+        "name": "Post Install the same SDK",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 31
+      },
+      {
+        "name": "Post Check out the isolated candidate",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 32
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 33
+      }
+    ]
+  },
+  "setup": {
+    "clean_builds": 5,
+    "warnings": 0,
+    "errors": 0,
+    "administrative_uid_controls": 43,
+    "adjudicator_controls": 55,
+    "original_native_guard_controls": 91,
+    "original_owning_capture_controls": 74,
+    "baseline_and_candidate_imports_passed": true,
+    "exact_source_and_compiled_guards_passed": true,
+    "baseline_created_from_exact_fetched_d222_worktree": true,
+    "uid_after_import_and_final_native_pin_guards_passed": true,
+    "recoverable_uid_contents_audit": [
+      {
+        "role": "baseline",
+        "eligible": 83,
+        "generated": 83,
+        "recoverable_original_uid_contents_verified": 83,
+        "state_bytes": 44796,
+        "state_sha256": "44666f88713756f67e16049860861d1a867bc054557f5bc4c0b6836ff1f8636c"
+      },
+      {
+        "role": "candidate",
+        "eligible": 83,
+        "generated": 83,
+        "recoverable_original_uid_contents_verified": 83,
+        "state_bytes": 44747,
+        "state_sha256": "b17635310e6a62c34b041c81cf3ff8dcfdb777dee194299ee6dafef0a538123d"
+      }
+    ]
+  },
+  "native_component_invocations": 1,
+  "baseline": {
+    "outer": {
+      "schema_version": 1,
+      "role": "baseline",
+      "mode": "cliff-startup-fallback",
+      "started_utc": "2026-12-01T20:06:52.569729+00:00",
+      "completed_utc": "2026-12-01T20:06:57.876364+00:00",
+      "runner_exit_code": 1,
+      "pre_guard_exit_code": 0,
+      "post_guard_exit_code": 0,
+      "source_check_exit_code": 0,
+      "compiled_check_exit_code": 0,
+      "scope": "Actual synchronous strict-runner outer exit; original runner owns, bounds, joins and drains its native process. All post-run guards execute even for a nonzero runner."
+    },
+    "original_strict_receipt": {
+      "passed": false,
+      "memory_limit_mib": 2048,
+      "deadline_seconds_per_mode": 180,
+      "network_deadline_seconds": 360,
+      "software_vulkan_material_deadline_seconds": 300,
+      "explicit_scene_deadline_seconds": {
+        "cave-streaming-repair": 360,
+        "cave-streaming-focused": 360,
+        "cave-lifetime": 180,
+        "cave-stopped-stream": 360,
+        "cave-material-encoding": 360,
+        "terrain-resource-scope": 360,
+        "cave-entrance-proximity": 360,
+        "cave-border-fit": 360,
+        "cliff-startup-fallback": 180,
+        "cliff-refresh-lifetime": 180,
+        "shape-metadata-lifetime": 180,
+        "cave-saved-configuration": 360,
+        "terrain-saved-configuration-owner": 360,
+        "terrain-transition-identity": 180,
+        "terrain-transition-allocation": 360,
+        "terrain-stopped-flight-references": 360,
+        "cave-integration": 360,
+        "cave-authority": 360,
+        "live-cave-from-deep": 360,
+        "live-procedural-cave": 360,
+        "terrain-restart": 360,
+        "terrain-restart-rendered": 480,
+        "terrain-material-distance": 360,
+        "terrain-flight": 300,
+        "terrain-turn-settle": 300,
+        "terrain-stop-settlement": 300,
+        "terrain-distance-startup": 300
+      },
+      "sample_period_ms": 500,
+      "records": [
+        {
+          "mode": "cliff-startup-fallback",
+          "passed": false,
+          "started_utc": "2026-12-01T20:06:53.2222282Z",
+          "completed_utc": "2026-12-01T20:06:57.4250444Z",
+          "exit_code": 1,
+          "native_pid": 3917,
+          "native_joined": true,
+          "pipes_drained": true,
+          "native_completed_utc": "2026-12-01T20:06:57.1818023Z",
+          "preflight_passed": true,
+          "inputs_unchanged": true,
+          "after_guard_after_exit_and_drain": true,
+          "guarded_files_before": 1364,
+          "guarded_files_after": 1364,
+          "inputs_before": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T200652954/01_cliff-startup-fallback.inputs-before.json",
+          "inputs_after": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T200652954/01_cliff-startup-fallback.inputs-after.json",
+          "guard_verdict": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T200652954/01_cliff-startup-fallback.guard.json",
+          "runtime_error_line_count": 6,
+          "deadline_seconds": 180,
+          "assembly_sha256": "07bceedc8fc06da3c5199cfc05b16933cb428e71f25b45299d9a20f9e9db32ce",
+          "report_mode": "cliff-startup-fallback",
+          "sampled_peak_private_bytes": 1405427712,
+          "environment_messages": [],
+          "log_prefix": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T200652954/01_cliff-startup-fallback",
+          "failure": " Godot exit code 1.\nNative runtime diagnostics: ERROR: Required extension VK_KHR_surface not found.\nERROR: Condition \"err != OK\" is true. Returning: err\nERROR: System.InvalidOperationException: The fixture's completed startup/cleanup changed native reference counts on borrowed saved textures.\nERROR: Required extension VK_KHR_surface not found.\nERROR: Condition \"err != OK\" is true. Returning: err\nERROR: System.InvalidOperationException: The fixture's completed startup/cleanup changed native reference counts on borrowed saved textures."
+        }
+      ],
+      "scope": "Only processes started by this runner are managed. Private memory is sampled, not an absolute peak. Existing project sessions are untouched. Before/after on-disk guards cover the shared throughput input inventory, actual pre-existing override bytes and engine/launcher identities; they do not prove absence of transient between-snapshot changes or guard imported/art assets. Stdout, stderr and the completed engine log are scanned. The exact trimmed certificate-store message remains an explicit recorded exception; other runtime errors and leak warnings fail. Failed launch/cleanup cannot pass. No isolated or full-world performance claim."
+    },
+    "adjudicator": {
+      "passed": false,
+      "error": "InvalidOperationException: Required evidence missing or exceeds16MiB: /home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T200652954/01_cliff-startup-fallback.semantic.json",
+      "utc": "2026-12-01T20:06:57.9306622Z",
+      "scope": "Validation failure; no native failure or missing evidence is reclassified as a pass."
+    },
+    "actual_native_pid": 3917,
+    "actual_native_exit": 1,
+    "joined": true,
+    "drained": true,
+    "input_hashes_before": 1364,
+    "input_hashes_after": 1364,
+    "inputs_unchanged": true,
+    "runtime_error_line_count": 6,
+    "sampled_peak_private_bytes": 1405427712,
+    "deadline_seconds": 180,
+    "memory_limit_mib": 2048,
+    "assembly_sha256": "07bceedc8fc06da3c5199cfc05b16933cb428e71f25b45299d9a20f9e9db32ce",
+    "semantic_report_present": false,
+    "expected_original_optimization_rejection_accepted": false,
+    "distinct_observed_native_errors": [
+      "ERROR: Required extension VK_KHR_surface not found.",
+      "ERROR: Condition \"err != OK\" is true. Returning: err",
+      "ERROR: System.InvalidOperationException: The fixture's completed startup/cleanup changed native reference counts on borrowed saved textures."
+    ],
+    "error_count_scope": "The unchanged scanner reports six lines because the three unique diagnostics occur in both saved stderr and engine log.",
+    "actual_renderer": "OpenGL4.5 Compatibility, Mesa25.2.8/llvmpipe LLVM20.1.2"
+  },
+  "candidate": {
+    "startup_native_executed": false,
+    "lifetime_native_executed": false,
+    "reason": "The required original control was not accepted; the sequence stopped."
+  },
+  "findings": {
+    "import_correction": "Confirmed by both83-entry post-import records and final pinned-input guards; all166 original UID contents independently decoded and hash verified.",
+    "reference_assertion": "Reached after the Owner using block at CliffStartupFallbackChecks.cs:134. All preceding body control flow completed; detailed per-case counts and canonical hashes were not emitted because report construction follows this assertion. The sign and cause of the native-reference delta are unobserved.",
+    "auxiliary_vulkan": "Source review traces the unchanged empty-layer image compression through Godot's auxiliary GPU compressor and Vulkan capability probe. The main process remained Compatibility. The log alone does not establish missing packages or a runtime root cause.",
+    "missing_semantic": "The fixture threw before returning the measurements dictionary; the existing host caught it at the generic error path, emitted the native error and exit1 without a mode semantic. The C# adjudicator correctly rejected missing evidence.",
+    "no_reclassification": true
+  },
+  "followup": {
+    "fixture_evidence": "Preserve completed cases, per-texture reference counts, GC observations, source-owner validity and partial failure evidence before the same strict terminal assertion.",
+    "environment": "Inspect and provision the required software Vulkan compression dependency while recording package/ICD state; do not change compress_with_gpu, remove the empty-layer case or suppress native errors.",
+    "acceptance": "Retain all reference/native/source/compiled/limit gates. Rendered candidate remains unactivated until all three required component outcomes are accepted."
+  },
+  "evidence": {
+    "raw_job_log": {
+      "path": "job.log",
+      "git_blob": "06642d10773fb8ecace09fbf152f0be998cec60c",
+      "sha256": "01ba01094bf9580941943f7eab1baf6f826780d41923fc1ee94546f76e066fb7",
+      "bytes": 1541336
+    },
+    "engine_log": {
+      "path": "engine.log",
+      "git_blob": "fa419968b1b1b73947755e7ae4c67f629c5b31a0",
+      "bytes": 3692,
+      "sha256": "f631998d173ad6c976eded511bb13075ea8e3e22c29ef3de8009b960d71d540b"
+    },
+    "artifact": {
+      "id": 15534822742,
+      "name": "cliff-startup-component-evidence",
+      "size_in_bytes": 7278213,
+      "url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15534822742",
+      "archive_download_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15534822742/zip",
+      "expired": false,
+      "created_at": "2026-12-01T20:06:59Z",
+      "expires_at": "2026-12-08T20:06:58Z",
+      "updated_at": "2026-12-01T20:06:59Z",
+      "digest": "sha256:480a45991d62ec0ba4089d3633a652af658ca6a5f2dc40b3684a2dd2677e295f",
+      "workflow_run": {
+        "id": 46732808221,
+        "repository_id": 1416151977,
+        "head_repository_id": 1416151977,
+        "head_branch": "dev/terrain-cliff-startup",
+        "head_sha": "ea82db2d54eddc4c7d87eca21660522b80c5af0d"
+      }
+    },
+    "complete_original_relay_payloads": 16,
+    "unavailable_candidate_stage_files": 12,
+    "credential_pattern_scan": "clear"
+  },
+  "limitations": [
+    "Native exit1 is not sufficient for the expected original control; its extra errors, failed reference assertion and absent semantic make this a failure.",
+    "No repaired startup or unchanged lifetime native process ran.",
+    "No canonical six-layer parity, optimization acceptance, memory improvement or rendered motion acceptance is established.",
+    "This does not identify or resolve the earlier Array-finalizer134, native139, rendered memory-limit failures or startup cohort regression.",
+    "Primary branch and primary repair PR head remain unchanged; no merge."
+  ]
+}
