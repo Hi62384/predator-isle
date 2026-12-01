@@ -41,11 +41,12 @@ public static class TerrainRingTransitions
         public TerrainRingMeshGeometry.Data Data;
         public readonly Vector3[] Vertices,Normals;
         public readonly Color[] Colors;
-        public readonly Vector2[] Surface;
+        public readonly Vector2[] Uv,Surface;
+        private readonly float[] Control0;
         public Working(TerrainRingMeshGeometry.Data data,bool mutable=true)
         {
-            if(data.Products is TerrainVertexProducts products){Vertices=mutable?(Vector3[])products.Vertices.Clone():products.Vertices;Normals=mutable?(Vector3[])products.Normals.Clone():products.Normals;Colors=mutable?(Color[])products.Colors.Clone():products.Colors;Surface=mutable?(Vector2[])products.Surface.Clone():products.Surface;Data=mutable?data with{Products=products with{Vertices=Vertices,Normals=Normals,Colors=Colors,Surface=Surface},Arrays=null!}:data;}
-            else{Data=mutable?data with{Arrays=data.Arrays.Duplicate()}:data;Vertices=data.Arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();Normals=data.Arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();Colors=data.Arrays[(int)Mesh.ArrayType.Color].AsColorArray();if(Colors.Length!=Vertices.Length)Colors=new Color[Vertices.Length];Surface=data.Arrays[(int)Mesh.ArrayType.TexUV2].VariantType==Variant.Type.Nil?Array.Empty<Vector2>():data.Arrays[(int)Mesh.ArrayType.TexUV2].AsVector2Array();}
+            if(data.Products is TerrainVertexProducts products){Vertices=mutable?(Vector3[])products.Vertices.Clone():products.Vertices;Normals=mutable?(Vector3[])products.Normals.Clone():products.Normals;Colors=mutable?(Color[])products.Colors.Clone():products.Colors;Uv=mutable?(Vector2[])products.Uv.Clone():products.Uv;Surface=mutable?(Vector2[])products.Surface.Clone():products.Surface;Control0=products.C0;Data=mutable?data with{Products=products with{Vertices=Vertices,Normals=Normals,Colors=Colors,Uv=Uv,Surface=Surface},Arrays=null!}:data;}
+            else{Data=mutable?data with{Arrays=data.Arrays.Duplicate()}:data;Vertices=data.Arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();Normals=data.Arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();Colors=data.Arrays[(int)Mesh.ArrayType.Color].AsColorArray();if(Colors.Length!=Vertices.Length)Colors=new Color[Vertices.Length];Surface=data.Arrays[(int)Mesh.ArrayType.TexUV2].VariantType==Variant.Type.Nil?Array.Empty<Vector2>():data.Arrays[(int)Mesh.ArrayType.TexUV2].AsVector2Array();using var uv=data.Arrays[(int)Mesh.ArrayType.TexUV];Uv=uv.VariantType==Variant.Type.Nil?Array.Empty<Vector2>():uv.AsVector2Array();using var control=data.Arrays[(int)Mesh.ArrayType.Custom0];Control0=control.VariantType==Variant.Type.Nil?Array.Empty<float>():control.AsFloat32Array();}
         }
         public float MaterialUp(int index)=>Surface.Length==Vertices.Length&&Surface[index].Y<0?TerrainMaterialShape.Decode(Surface[index].Y).NormalY:Normals[index].Y;
         public bool SetMaterialUp(int index,float up)
@@ -55,7 +56,33 @@ public static class TerrainRingTransitions
             if(next==Surface[index].Y)return false;
             Surface[index]=new Vector2(Surface[index].X,next);return true;
         }
-        public void Publish(){if(Data.Products is not null)return;Data.Arrays[(int)Mesh.ArrayType.Vertex]=Vertices;Data.Arrays[(int)Mesh.ArrayType.Normal]=Normals;Data.Arrays[(int)Mesh.ArrayType.Color]=Colors;if(Surface.Length>0)Data.Arrays[(int)Mesh.ArrayType.TexUV2]=Surface;}
+        // UV.y is curvature except for badlands, which keep the same logical
+        // value in the high byte. Decode before edge interpolation and retain
+        // the target water elevation and lower two badlands control bytes.
+        private bool PackedCurvature(int index)=>Control0.Length==Vertices.Length*4&&Control0[index*4+3]<0;
+        public bool HasMaterialCurvature=>Uv.Length==Vertices.Length;
+        public float MaterialCurvature(int index)
+        {
+            float value=Uv[index].Y;
+            return PackedCurvature(index)?(((int)value>>16)-127)/254f:value;
+        }
+        private float CurvatureValue(int index,float value)
+        {
+            if(!PackedCurvature(index))return value;
+            int quantized=(int)Math.Round(Math.Clamp((double)value,-.5,.5)*254,MidpointRounding.AwayFromZero)+127;
+            return (((int)Uv[index].Y)&65535)+(quantized<<16);
+        }
+        public bool MaterialCurvatureMatches(int index,float? value)=>
+            !value.HasValue||Uv.Length!=Vertices.Length||Uv[index].Y==CurvatureValue(index,value.Value);
+        public bool SetMaterialCurvature(int index,float? value)
+        {
+            if(!value.HasValue||Uv.Length!=Vertices.Length)return false;
+            float next=CurvatureValue(index,value.Value);
+            if(Uv[index].Y==next)return false;
+            Uv[index]=new Vector2(Uv[index].X,next);
+            return true;
+        }
+        public void Publish(){if(Data.Products is not null)return;Data.Arrays[(int)Mesh.ArrayType.Vertex]=Vertices;Data.Arrays[(int)Mesh.ArrayType.Normal]=Normals;Data.Arrays[(int)Mesh.ArrayType.Color]=Colors;if(Uv.Length>0)Data.Arrays[(int)Mesh.ArrayType.TexUV]=Uv;if(Surface.Length>0)Data.Arrays[(int)Mesh.ArrayType.TexUV2]=Surface;}
     }
     public static Result Stitch(TerrainRingLayout.Plan plan,IEnumerable<TerrainRingMeshGeometry.Data> source,Func<bool>? cancelled=null,Cache? cache=null,bool gpuPages=false)
     {
@@ -82,7 +109,7 @@ public static class TerrainRingTransitions
         }
         // Per-call scratch is consumed synchronously and never stored in a published product.
         var visits=new List<(int Index,TerrainRingLayout.Patch Owner)>();
-        var resolved=new Dictionary<int,(float Height,Vector3 Normal,Color Weights,float MaterialUp)>();
+        var resolved=new Dictionary<int,(float Height,Vector3 Normal,Color Weights,float MaterialUp,float? MaterialCurvature)>();
         // Coarser rings are finalized first, so a corner shared by three levels has one height.
         foreach(var patch in plan.Patches.OrderByDescending(p=>p.Key.Z).ThenBy(p=>originals[p.Key].Topology.Denominator))
         {
@@ -115,7 +142,8 @@ public static class TerrainRingTransitions
                 {
                     var position=mesh.Vertices[i];
                     bool materialChanged=mesh.SetMaterialUp(i,value.MaterialUp);
-                    if(position.Y==value.Height&&mesh.Normals[i]==value.Normal&&mesh.Colors[i]==value.Weights&&!materialChanged)continue;
+                    bool curvatureChanged=mesh.SetMaterialCurvature(i,value.MaterialCurvature);
+                    if(position.Y==value.Height&&mesh.Normals[i]==value.Normal&&mesh.Colors[i]==value.Weights&&!materialChanged&&!curvatureChanged)continue;
                     changed=true;
                     adjustment=Math.Max(adjustment,Math.Abs((double)position.Y-value.Height));
                     position.Y=value.Height;
@@ -179,7 +207,7 @@ public static class TerrainRingTransitions
                 owners.TryAdd(WorldKey(data,index),new BoundaryOwner(patch.Key,index));
         }
         var next=new Dictionary<string,(TerrainRingMeshGeometry.Data Data,int Count,double Adjustment)>();
-        var updates=new List<(int Index,float Height,Vector3 Normal,Color Weights,float MaterialUp)>();
+        var updates=new List<(int Index,float Height,Vector3 Normal,Color Weights,float MaterialUp,float? MaterialCurvature)>();
         var dependencies=new HashSet<long>();
         count=0;adjustment=0;
         foreach(var patch in plan.Patches)
@@ -192,9 +220,9 @@ public static class TerrainRingTransitions
             {
                 var owner=owners[WorldKey(original,index)];if(owner.Patch==patch.Key)continue;
                 var winner=views[owner.Patch];float height=winner.Vertices[owner.Index].Y;var normal=winner.Normals[owner.Index];
-                var weights=winner.Colors[owner.Index];float materialUp=winner.MaterialUp(owner.Index);
-                if(source.Vertices[index].Y==height&&source.Normals[index]==normal&&source.Colors[index]==weights&&source.MaterialUp(index)==materialUp)continue;
-                updates.Add((index,height,normal,weights,materialUp));dependencies.Add(winner.Data.ProductRevision);
+                var weights=winner.Colors[owner.Index];float materialUp=winner.MaterialUp(owner.Index);float? curvature=winner.HasMaterialCurvature?winner.MaterialCurvature(owner.Index):null;
+                if(source.Vertices[index].Y==height&&source.Normals[index]==normal&&source.Colors[index]==weights&&source.MaterialUp(index)==materialUp&&source.MaterialCurvatureMatches(index,curvature))continue;
+                updates.Add((index,height,normal,weights,materialUp,curvature));dependencies.Add(winner.Data.ProductRevision);
                 maximum=Math.Max(maximum,Math.Abs((double)source.Vertices[index].Y-height));
             }
             if(updates.Count==0)continue;
@@ -206,7 +234,7 @@ public static class TerrainRingTransitions
             var changed=new Working(original);
             foreach(var update in updates)
             {
-                var position=changed.Vertices[update.Index];position.Y=update.Height;changed.Vertices[update.Index]=position;changed.Normals[update.Index]=update.Normal;changed.Colors[update.Index]=update.Weights;changed.SetMaterialUp(update.Index,update.MaterialUp);
+                var position=changed.Vertices[update.Index];position.Y=update.Height;changed.Vertices[update.Index]=position;changed.Normals[update.Index]=update.Normal;changed.Colors[update.Index]=update.Weights;changed.SetMaterialUp(update.Index,update.MaterialUp);changed.SetMaterialCurvature(update.Index,update.MaterialCurvature);
             }
             changed.Publish();var normalized=changed.Data with{ProductRevision=TerrainRingMeshGeometry.Data.NewRevision(),GpuPage=null};
             originals[patch.Key]=normalized;next[key]=(normalized,updates.Count,maximum);count+=updates.Count;adjustment=Math.Max(adjustment,maximum);
@@ -226,10 +254,14 @@ public static class TerrainRingTransitions
         for(int i=0;i<row;i++){yield return i;yield return (row-1)*row+i;}
         for(int i=1;i<row-1;i++){yield return i*row;yield return i*row+row-1;}
     }
-    private static (float Height,Vector3 Normal,Color Weights,float MaterialUp) SampleEdge(Working mesh,double worldX,double worldZ)
+    private static (float Height,Vector3 Normal,Color Weights,float MaterialUp,float? MaterialCurvature) SampleEdge(Working mesh,double worldX,double worldZ)
     {
         var patch=mesh.Data.Patch;var grid=mesh.Data.Topology;double ux=(worldX-patch.OriginX)/patch.Size*grid.Denominator,uz=(worldZ-patch.OriginZ)/patch.Size*grid.Denominator;var axis=grid.Axis.Span;int x=Segment(axis,ux),z=Segment(axis,uz),row=axis.Length;double tx=Math.Clamp((ux-axis[x])/(axis[x+1]-axis[x]),0,1),tz=Math.Clamp((uz-axis[z])/(axis[z+1]-axis[z]),0,1);
-        if(tx>1e-8&&tx<1-1e-8&&tz>1e-8&&tz<1-1e-8)throw new InvalidOperationException("A ring edge must lie on a coarse grid line.");int a=z*row+x,b=a+1,c=a+row,d=c+1;double h0=mesh.Vertices[a].Y+((double)mesh.Vertices[b].Y-mesh.Vertices[a].Y)*tx,h1=mesh.Vertices[c].Y+((double)mesh.Vertices[d].Y-mesh.Vertices[c].Y)*tx;var normal=mesh.Normals[a].Lerp(mesh.Normals[b],(float)tx).Lerp(mesh.Normals[c].Lerp(mesh.Normals[d],(float)tx),(float)tz).Normalized();var weights=mesh.Colors[a].Lerp(mesh.Colors[b],(float)tx).Lerp(mesh.Colors[c].Lerp(mesh.Colors[d],(float)tx),(float)tz);float materialUp=Mathf.Lerp(Mathf.Lerp(mesh.MaterialUp(a),mesh.MaterialUp(b),(float)tx),Mathf.Lerp(mesh.MaterialUp(c),mesh.MaterialUp(d),(float)tx),(float)tz);return ((float)(h0+(h1-h0)*tz),normal,weights,materialUp);
+        if(tx>1e-8&&tx<1-1e-8&&tz>1e-8&&tz<1-1e-8)throw new InvalidOperationException("A ring edge must lie on a coarse grid line.");int a=z*row+x,b=a+1,c=a+row,d=c+1;double h0=mesh.Vertices[a].Y+((double)mesh.Vertices[b].Y-mesh.Vertices[a].Y)*tx,h1=mesh.Vertices[c].Y+((double)mesh.Vertices[d].Y-mesh.Vertices[c].Y)*tx;var normal=mesh.Normals[a].Lerp(mesh.Normals[b],(float)tx).Lerp(mesh.Normals[c].Lerp(mesh.Normals[d],(float)tx),(float)tz).Normalized();var weights=mesh.Colors[a].Lerp(mesh.Colors[b],(float)tx).Lerp(mesh.Colors[c].Lerp(mesh.Colors[d],(float)tx),(float)tz);float materialUp=Mathf.Lerp(Mathf.Lerp(mesh.MaterialUp(a),mesh.MaterialUp(b),(float)tx),Mathf.Lerp(mesh.MaterialUp(c),mesh.MaterialUp(d),(float)tx),(float)tz);float? curvature=null;
+        if(mesh.HasMaterialCurvature)
+            curvature=Mathf.Lerp(Mathf.Lerp(mesh.MaterialCurvature(a),mesh.MaterialCurvature(b),(float)tx),
+                Mathf.Lerp(mesh.MaterialCurvature(c),mesh.MaterialCurvature(d),(float)tx),(float)tz);
+        return ((float)(h0+(h1-h0)*tz),normal,weights,materialUp,curvature);
     }
     private static int Segment(ReadOnlySpan<int> axis,double coordinate)
     {

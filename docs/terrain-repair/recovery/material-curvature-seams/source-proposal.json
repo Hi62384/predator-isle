@@ -1,0 +1,206 @@
+{
+  "schema": "predator-isle.material-curvature-seam-proposal.v1",
+  "status": "Inert source proposal. No compiler, engine, renderer, benchmark, or CI has executed this new pair. No refs were changed.",
+  "repository": "Hi62384/predator-isle",
+  "base": {
+    "commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+    "tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
+    "primary_commit": "d615d285a0663b809749a3ace75b12b2b16d8f99",
+    "selected_identity_check": "The shader, geometry producer, transition and material-shape source blob IDs were independently checked equal at d615 and d222 before the memory-store reset. Full repository equality is not inferred."
+  },
+  "specification": {
+    "git_blob": "b8a6eed0443fda7bc56360996e7558565d8bd0a3",
+    "sections": [
+      "8",
+      "11"
+    ],
+    "requirements": [
+      "Geographically stable grass/rock/soil/moisture classification; separate material controls from lighting normals where necessary.",
+      "Compare production locations across camera distances and ring transitions, independently separating material classification/base colour from geometric and mapped normals."
+    ]
+  },
+  "reviewed_sources": [
+    {
+      "path": "shaders/terrain_biomes.gdshader",
+      "blob": "13c20bb17a1d17a526ef88eec201967b106d548b",
+      "anchors": "136-137 material-up; 220-235 packed/legacy/mountain decode; 608-612 slope/curvature; 666-671 geometric downhill; 682-746 material classifiers; 907-943 diagnostic output"
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainRingMeshGeometry.cs",
+      "blob": "03683faa8d8b70bb20e172489cf315c5f94164d2",
+      "anchors": "241-285: LOD derivatives, unfiltered material shape, UV.y curvature, badlands high-byte encoding"
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainMaterialShape.cs",
+      "blob": "3608507a63735c8e2864a011b49f89c602367251",
+      "anchors": "12-32: exact integer slope/drainage tag; canonical-sample shape"
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainDistantNormals.cs",
+      "blob": "2e28e129c81ce1c88dee035269e89b846630d3a4",
+      "anchors": "11-38: nonuniform quadratic stencil; endpoint evaluation"
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainRingHeightFilter.cs",
+      "blob": "bfcabe6906e4902a7212a0ccee7f8a3110b31559",
+      "anchors": "34-60: separate filtered visual heights"
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainRingTransitions.cs",
+      "blob": "d1c4eb9d97e3c160f6024767c27ab8184f9f5c11",
+      "anchors": "39-58: Working omits Uv; 102-126 fine/coarse application; 185-212 normalization; 229-232 interpolation"
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainGpuGridPage.cs",
+      "blob": "3ae1dd4b3e92966514a15e5d3da645485314a86a",
+      "anchors": "UV and surface values are emitted as exact RGBA32F band lanes"
+    },
+    {
+      "path": "tools/csharp/TerrainMaterialShapeChecks.cs",
+      "blob": "8eedff885c863a64f65c89954f717203d3c233e1",
+      "anchors": "Existing CheckSeams used zero UV curvature and asserted slope only"
+    },
+    {
+      "path": "tools/csharp/TerrainMaterialDistanceChecks.cs",
+      "blob": "a5dfce0dc630cb27c67fc9c4f601aa053ee5da53",
+      "anchors": "224-280 independent unstitched LOD images; 282-307 fixed-control/changed-lighting-normal isolation"
+    },
+    {
+      "path": "docs/terrain-repair/material-verification.json",
+      "blob": "8b3fa33bcfa91e76dcbbf7cb32c904a697ffe793"
+    }
+  ],
+  "preserved_existing_measurements": {
+    "historical_comparison": {
+      "renderer": "gl_compatibility",
+      "position": [
+        -7675,
+        3688
+      ],
+      "near_cells": 16,
+      "ring_level": 2,
+      "camera_distance_m": 300,
+      "original_mean_false_colour_drift": 0.212419584393501,
+      "repaired_mean_false_colour_drift": 0.151539519429207,
+      "original_mean_albedo_drift": 0.0713924616575241,
+      "repaired_mean_albedo_drift": 0.0495098009705544,
+      "scope": "Exact e6 shader/includes and reconstructed old controls versus repaired controls on identical current geometry. This is not a historical full-world benchmark."
+    },
+    "diagnostic_definition": "Legacy fields called weight_drift measure maximum RGB-component difference of mean false-colour weighted material-ID output plus cliff overlay over matched centre pixels. They are not raw material-weight vectors, pointwise error bounds, or boundary-displacement measurements.",
+    "lighting_normal_isolation": "The preserved three-renderer fixtures report zero diagnostic byte change when actual LOD geometric normals replace near normals while positions/material controls are fixed; legacy negative controls show changes. This does not prove general normal independence of every grass branch or every biome.",
+    "limits": "The independent coarse-lattice residual remains unresolved by this seam proposal. The existing spatial images render individual generated meshes, not an actually stitched neighbouring cut."
+  },
+  "findings": [
+    {
+      "id": "lod-material-field",
+      "confirmed": true,
+      "statement": "Low material derivatives still use 2 m / 10 m canonical probes for levels 0/1 and the approximately 50 m, fifth-knot-enriched lattice for level2. Finer sampled controls are subsequently interpolated on different triangles. Canonical/unfiltered is not equivalent to a fixed spatial sampling footprint.",
+      "interpretation": "This explains a remaining source of material approximation independent of lighting; the preserved images show an existing appearance difference reduced by the prior repair. Its exact per-input attribution at the reported site is not measured. It cannot be declared full geographic invariance or dismissed as lighting alone."
+    },
+    {
+      "id": "seam-curvature",
+      "confirmed": true,
+      "statement": "Existing transitions reconcile heights, normals, colors and material-up but do not reconcile Uv.y. Curvature drives concave/convex, rock exposure, debris and dark-rock weighting. A shared endpoint can retain two classifications despite equal selected slope/geometry.",
+      "interpretation": "A concrete channel-continuity omission; no claim that it caused the independent-image 0.15154 residual."
+    },
+    {
+      "id": "other-geometric-influences",
+      "confirmed": true,
+      "statement": "Shader projection and several world-height inputs still follow emitted geometry; the grass erosion orientation reads geometric n.xz. Existing fixed-slope isolation passed at its five sites, but does not prove all locations or damp margins invariant.",
+      "interpretation": "No additional runtime change is proposed without a targeted causal observation. Replacing directions or height globally would change authored appearance."
+    },
+    {
+      "id": "coordinate-and-codec",
+      "confirmed": false,
+      "statement": "No separate coordinate-origin shift, slope sign error, or packed slope/drainage decoder error was established in the reviewed primary path."
+    }
+  ],
+  "analytical_counterexample": {
+    "execution": "Source arithmetic only; not executed through Godot and not the reported production hillside.",
+    "function": "h(x,z)=3000+6*x+0.001*x^3, independent of z; boundary x=0.",
+    "spacing_m": 50,
+    "left_sample_x": [
+      -100,
+      -50,
+      0
+    ],
+    "left_heights": [
+      1400,
+      2575,
+      3000
+    ],
+    "right_sample_x": [
+      0,
+      50,
+      100
+    ],
+    "right_heights": [
+      3000,
+      3425,
+      4600
+    ],
+    "reconstructed_endpoint_slope_both": 1,
+    "reconstructed_curvature_left": -0.3,
+    "reconstructed_curvature_right": 0.3,
+    "logical_rock_exposure_example": {
+      "quantized_material_up": 0.7072039072039072,
+      "left_exposure": 0.316155772971874,
+      "right_exposure": 0.27410834865546774,
+      "left_initial_rock": 0.7534881110715311,
+      "right_initial_rock": 0.24940805384268314,
+      "scope": "Illustration of the source rock smoothstep before other material operations, using the existing constants and zero apron override; not a rendered weight-vector measurement."
+    }
+  },
+  "changes": [
+    {
+      "path": "scripts/csharp/terrain/TerrainRingTransitions.cs",
+      "base_blob": "d1c4eb9d97e3c160f6024767c27ab8184f9f5c11",
+      "proposal_blob": "60d8b69c696dcfe6625fe6fd087e19668aef578f",
+      "sha256": "e8dcda75f869774e05ff7411ea08b09bc8c749f97908bc5969233d182603e997",
+      "bytes": 20669,
+      "description": "Carry decoded optional curvature alongside selected slope; apply it for shared endpoints and coarse-edge interpolation, clone/publish target UV, preserve water X and all unrelated channels. Badlands retains target low16 bits while only its existing curvature byte is re-quantized; normal/legacy/mountain raw curvature remains raw."
+    },
+    {
+      "path": "tools/csharp/TerrainMaterialShapeChecks.cs",
+      "base_blob": "8eedff885c863a64f65c89954f717203d3c233e1",
+      "proposal_blob": "7f3f0104ffaa2d5d9ec6aacb2d28d9909623390e",
+      "sha256": "04798aff49619cd884477a9c52a2ae0a23ea2d7bb52227b75c91ea0aafbd0447",
+      "bytes": 29653,
+      "description": "Append analytic negative control, 48 same/cross-level × CPU arrays/Products × GPU-page/no-page × ordinary/legacy/mountain/badlands/mixed-codec cases; dependency-only curvature replacement/cache-free oracle; 14 clamp/quantization endpoint cases; equal logical packed-curvature no-change case; 4 absent-curvature legacy cases. Existing checks unchanged except the added Run call."
+    }
+  ],
+  "ownership_and_cost": {
+    "runtime": "New Control0 reference is borrowed from immutable Products, or a private CLR float-array copy at the legacy native-array boundary. New native index-result Variants are once-scoped. No new Resource, native object, worker, cache key, height query, shader, texture, baked field or payload layout.",
+    "uv_buffers": "One additional Vector2 buffer clone (8 bytes per vertex payload, excluding CLR array header) is currently made for each mutable Working with Products, even if that particular curvature ends up unchanged. It survives only through the existing bounded transition/publication data ownership. Legacy array views also copy UV and C0 into CLR buffers; no new process-wide cache. This is an actual cost tradeoff requiring review, not measured free performance.",
+    "fixture": "Tracks unique fixture-owned outer Godot containers by reference; clears publication cache before disposal. No borrowed Resources or shared public containers are disposed. No forced collection or timing predicate."
+  },
+  "finite_validation_plan": [
+    "Use the existing strict runner e8bde014a65e7eacbabc7061419012973e1776e9 rings mode: headless migration_checks.tscn -- rings-only, unchanged180-second deadline and default2048MiB. On the chosen common verified owner-fixed basis, first apply only fixture7f3. Existing279 shape-helper Requires remain; two analytic preconditions precede the intended282nd helper Require failure. Whole-rings count is not statically asserted. Preserve native1, fresh passed=false/error report and the expected GD.PushError scanner failure for exact assertion 'Equal canonical boundary height, normal and slope retained two material curvatures'; any unrelated compile/native/cleanup/input failure is not this negative control.",
+    "Apply only runtime blob, run the identical compiled fixture with unchanged strict native exit/error/input/PE limits. Require all original and appended assertions, including exact non-UV buffers, UV.x/UV2/C0, GPU page bytes, source immutability and cache reuse/invalidation. No relaxed renderer or memory gate.",
+    "Then perform a small actual stitched-seam renderer differential through the existing production-material fixture: fixed camera/geometry/material inputs, old versus repaired stitched controls, one grass curve plus a packed badlands control. Keep raw selected-weight/mask outputs separate from legacy false-colour RGB. Preserve actual image/native evidence; this renderer extension is not authored or executed by this proposal.",
+    "Retain the existing steep Low independent-LOD images as a separate unresolved approximation. If subsequently investigated, isolate only slope, curvature, highland/drainage/geology, and geometry/world-height inputs on the same triangle/frame before proposing fixed-scale sampling or additional canonical probes."
+  ],
+  "unchanged_boundaries": [
+    "No extra canonical samples or ring detail changes.",
+    "No shader/material redesign or texture changes.",
+    "No source/core world layout/collision/water geometry change.",
+    "No limits, quality presets, routes, acceptance thresholds or cache schemas changed.",
+    "No refs, CI activation, local process or native execution."
+  ],
+  "review": {
+    "author_source_review": "Completed bounded producer/decoder/transition/array/page/fixture audit; no execution.",
+    "independent_review": {
+      "status": "Completed source-only review; no concrete blocker",
+      "agent": "terrain_scheduler",
+      "runtime_blob": "60d8b69c696dcfe6625fe6fd087e19668aef578f",
+      "fixture_blob": "7f3f0104ffaa2d5d9ec6aacb2d28d9909623390e",
+      "scope_limits": [
+        "No compile or native/rendered execution.",
+        "No constructed negative-zero or NaN input; logical curvature equality intentionally does not enforce owner sign-bit convergence.",
+        "GPU validation is exact generated RGBA32F page bytes, not a native GPU draw.",
+        "Collision ownership and unrelated UV/control bytes are preserved, not a new water/collision geometry test."
+      ]
+    }
+  },
+  "validation_basis_note": "Root selected common owner-fixed commit9ac9b480a611db1ae1b27b3032d4ddb47d3fd23e for future baseline/candidate execution. This proposal is authored against exact d222 transition/fixture source; activation must verify those two base blobs match the common basis. Scheduler owns the separate offline negative-control adjudicator. No runtime rule or scanner is weakened."
+}
