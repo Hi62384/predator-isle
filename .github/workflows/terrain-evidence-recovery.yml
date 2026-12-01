@@ -13,10 +13,15 @@ jobs:
   recover:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        case: ['island-cohort', 'configuration-owner', 'cliff-provision']
     steps:
       - name: Read hash-pinned original artifacts without executing game code
         env:
           GH_TOKEN: ${{ github.token }}
+          EVIDENCE_CASE: ${{ matrix.case }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -25,6 +30,7 @@ jobs:
           CASES = [
               ("island-cohort", 46754407439, 15544158257, "d634bec69f2a6b3eabebdf58d9410856a91c3e92", 9075054, "168cfd9b974b38d4d458263756b0c0821b707f54bb82b36a73633544ac35beaa"),
               ("configuration-owner", 46753393732, 15545221352, "9ac9b480a611db1ae1b27b3032d4ddb47d3fd23e", 1132220, "bc48734178463b18673b61bdbdfe079c5c6292f81f99d9aef803d26392f29eb7"),
+              ("cliff-provision", 46755771652, 15545018404, "f6f415d729cd4b5e878cc4fb2fbce63b93f889b6", 6840839, "99f08e9e3b608e51a383872da27dca1858d1091222bfaea0994afe665a5920b7"),
           ]
           class NoRedirect(urllib.request.HTTPRedirectHandler):
               def redirect_request(self, req, fp, code, msg, headers, newurl):
@@ -56,7 +62,10 @@ jobs:
           print("::stop-commands::" + token, flush=True)
           try:
               total = 0
-              for label, run, artifact, head, expected_bytes, expected_sha in CASES:
+              selected_cases = [case for case in CASES if case[0] == os.environ["EVIDENCE_CASE"]]
+              if len(selected_cases) != 1:
+                  raise RuntimeError("Exactly one declared artifact must be selected")
+              for label, run, artifact, head, expected_bytes, expected_sha in selected_cases:
                   metadata = api("/actions/artifacts/" + str(artifact))
                   if metadata["workflow_run"]["id"] != run or metadata["workflow_run"]["head_sha"] != head or metadata["size_in_bytes"] != expected_bytes or metadata.get("expired"):
                       raise RuntimeError(label + ": artifact/run/head/size identity mismatch")
@@ -79,9 +88,13 @@ jobs:
                           if path.is_absolute() or ".." in path.parts or "\\" in name or (item.external_attr >> 16) & 0o170000 == 0o120000:
                               raise RuntimeError(label + ": nonregular archive path")
                           if label == "island-cohort":
-                              wanted = name.startswith("captures/") or name in ("binding/plan.json", "binding/binding-receipt.json", "offline-comparison.json", "final-preflight.json", "administrative/cohort-exits.txt", "administrative/capture-controls.log", "administrative/offline-controls.log", "administrative/binding-controls.log", "administrative/controller-final-guard.log")
+                              leaf = name[len("captures/"):] if name.startswith("captures/") else ""
+                              wanted = bool(leaf) and "/" not in leaf and (leaf.startswith("baseline-island-") or leaf.startswith("candidate-island-") or leaf == "sequence.json") and ".inputs-" not in leaf and not leaf.endswith(".log") or bool(leaf) and "/" not in leaf and leaf.endswith((".out.log", ".err.log"))
+                              wanted = wanted or name in ("administrative/capture-controls.log", "administrative/offline-controls.log", "administrative/binding-controls.log")
+                          elif label == "configuration-owner":
+                              wanted = "/.godot/csharp_checks/" in "/" + name and ".inputs-" not in name
                           else:
-                              wanted = "/.godot/csharp_checks/" in "/" + name or name.endswith("/native-guard/receipt.json")
+                              wanted = name.startswith("administrative/vulkan-") or name.startswith("administrative/display") or name.startswith("administrative/provision")
                           if not wanted or path.suffix not in (".json", ".log", ".txt"):
                               continue
                           if item.file_size > 4194304:
@@ -89,16 +102,16 @@ jobs:
                           payload = archive.read(item)
                           payload.decode("utf-8")
                           total += len(payload)
-                          if total > 33554432:
+                          if total > 6291456:
                               raise RuntimeError("Selected original evidence exceeds total recovery bound")
                           selected.append((name, payload))
                       if not selected:
                           raise RuntimeError(label + ": no original native evidence selected")
-                      inventory = json.dumps({"label": label, "run": run, "artifact": artifact, "head": head, "archive_sha256": expected_sha, "archive_bytes": expected_bytes, "archive_entry_count": len(names), "selected_file_count": len(selected), "selected": [{"path": name, "bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()} for name, payload in selected]}, indent=2).encode()
+                      inventory = json.dumps({"label": label, "run": run, "artifact": artifact, "head": head, "archive_sha256": expected_sha, "archive_bytes": expected_bytes, "archive_entry_count": len(names), "administrative_inventory": [{"path": item.filename, "bytes": item.file_size} for item in archive.infolist() if item.filename.startswith("administrative/")], "selected_file_count": len(selected), "selected": [{"path": name, "bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()} for name, payload in selected]}, indent=2).encode()
                       emit("RECOVERY_INVENTORY", {"case": label}, inventory)
                       for name, payload in selected:
                           emit("RECOVERY_FILE", {"case": label, "path": name}, payload)
-              print("RECOVERY_COMPLETE " + json.dumps({"cases": len(CASES), "selected_original_bytes": total, "new_game_processes": 0, "new_measurements": 0, "acceptance_rules_changed": False}), flush=True)
+              print("RECOVERY_COMPLETE " + json.dumps({"cases": len(selected_cases), "selected_original_bytes": total, "new_game_processes": 0, "new_measurements": 0, "acceptance_rules_changed": False}), flush=True)
           finally:
               print("::" + token + "::", flush=True)
           
