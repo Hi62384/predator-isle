@@ -1,0 +1,1426 @@
+{
+  "scope": "Exact complete selected originals are independently byte/hash verified; createdump prefix is explicitly incomplete.",
+  "selected": [
+    {
+      "meta": {
+        "path": "candidate/evidence/capture.json",
+        "bytes": 5517,
+        "sha256": "ec0a9150ebca55e0285e6dc4f3f96241038d613524cd1cc959df4db032b90d76",
+        "emitted_utf8_bytes": 5517,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "{\n  \"schema\": 1,\n  \"synthetic\": false,\n  \"source_commit\": \"deba1808b4559b6af25845025fb3376d9747049a\",\n  \"started_utc\": \"2026-12-01T18:07:54.1161406+00:00\",\n  \"completed_utc\": \"2026-12-01T18:08:22.9785163+00:00\",\n  \"passed\": true,\n  \"native_pid\": 4607,\n  \"bootstrap\": null,\n  \"bootstrap_passed\": false,\n  \"launcher\": {\n    \"Pid\": 4594,\n    \"ExitCode\": 0,\n    \"Joined\": true,\n    \"Drained\": true,\n    \"Limit\": null,\n    \"PeakPrivateBytes\": 233590784,\n    \"Out\": \"/home/runner/work/_temp/finalizer-capture/candidate/evidence/launcher.out.txt\",\n    \"Err\": \"/home/runner/work/_temp/finalizer-capture/candidate/evidence/launcher.err.txt\",\n    \"Launch\": \"/home/runner/work/_temp/finalizer-capture/candidate/evidence/launcher.launch.json\"\n  },\n  \"native_record\": {\n    \"mode\": \"live-procedural-cave\",\n    \"passed\": true,\n    \"started_utc\": \"2026-12-01T18:07:54.5831398Z\",\n    \"completed_utc\": \"2026-12-01T18:08:22.8979391Z\",\n    \"exit_code\": 0,\n    \"native_pid\": 4607,\n    \"native_joined\": true,\n    \"pipes_drained\": true,\n    \"native_completed_utc\": \"2026-12-01T18:08:22.578174Z\",\n    \"preflight_passed\": true,\n    \"inputs_unchanged\": true,\n    \"after_guard_after_exit_and_drain\": true,\n    \"guarded_files_before\": 1364,\n    \"guarded_files_after\": 1364,\n    \"inputs_before\": \"/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T180754231/01_live-procedural-cave.inputs-before.json\",\n    \"inputs_after\": \"/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T180754231/01_live-procedural-cave.inputs-after.json\",\n    \"guard_verdict\": \"/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T180754231/01_live-procedural-cave.guard.json\",\n    \"runtime_error_line_count\": 0,\n    \"deadline_seconds\": 360,\n    \"assembly_sha256\": \"e62579393193915821243d5b1c97d3acd2463e1cfbdc8d66a8afdcefe0d97b6e\",\n    \"report_mode\": \"live-procedural-cave\",\n    \"sampled_peak_private_bytes\": 1272004608,\n    \"environment_messages\": [],\n    \"log_prefix\": \"/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T180754231/01_live-procedural-cave\",\n    \"failure\": \"\"\n  },\n  \"runtime_valid\": true,\n  \"dump\": null,\n  \"private_dump_inventory\": [],\n  \"private_dump_inventory_complete\": true,\n  \"analysis\": null,\n  \"failure\": null,\n  \"owned_processes_finished\": true,\n  \"private_cleanup_succeeded\": true,\n  \"dump_storage\": {\n    \"Root\": \"/home/runner/work/_temp/finalizer-dump-storage\",\n    \"Role\": \"game\",\n    \"Mount\": \"/home/runner/work/_temp/finalizer-dump-storage/game\",\n    \"BackingFile\": \"/home/runner/work/_temp/finalizer-dump-storage/game.img\",\n    \"LoopDevice\": \"/dev/loop1\",\n    \"MajorMinor\": \"7:1\",\n    \"MaximumBytes\": 2147483648,\n    \"DeviceBytes\": 2147483648,\n    \"FilesystemBytes\": 2143272960,\n    \"AvailableBytes\": 2143268864,\n    \"Filesystem\": \"vfat\",\n    \"MountInfo\": \"102 28 7:1 / /home/runner/work/_temp/finalizer-dump-storage/game rw,nosuid,nodev,noexec,relatime shared:333 - vfat /dev/loop1 rw,uid=1001,gid=1001,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro\",\n    \"Scope\": \"Dedicated fixed-size loopback FAT32 disk sink. FAT allocates/zero-fills file expansion rather than sparse holes. The backing/device maximum bounds aggregate data plus metadata; usable space is smaller, never larger. Raw dumps and crash reports additionally receive an explicit logical-length check. TMPDIR is outside this filesystem. This is disk storage with reclaimable page cache, not a quota-sized tmpfs RAM reservation.\"\n  },\n  \"raw_dump_retained\": false,\n  \"diagnostic_tools\": {\n    \"dotnet_dump\": {\n      \"path\": \"/home/runner/work/_temp/finalizer-tools/dotnet-dump\",\n      \"bytes\": 32144,\n      \"sha256\": \"1c7c76fd93177e4f5789df2e0c81acbc69f3c271ad0d600e080203d21bc054e1\"\n    },\n    \"gdb\": {\n      \"path\": \"/usr/bin/gdb\",\n      \"bytes\": 8920528,\n      \"sha256\": \"3832cc070ae1716e322105d3b39fb398695e5f031c9d39224cf227a8c2b889f6\"\n    }\n  },\n  \"bounds\": {\n    \"bootstrap_seconds\": null,\n    \"bootstrap_sampled_private_mib\": null,\n    \"native_seconds\": 360,\n    \"native_sampled_private_mib\": 2048,\n    \"launcher_seconds\": 420,\n    \"launcher_sampled_private_mib\": 512,\n    \"private_dump_file_mib\": 2048,\n    \"private_dump_aggregate_filesystem_mib\": 2048,\n    \"analysis_seconds_total\": 120,\n    \"analysis_seconds_per_process_max\": 60,\n    \"analysis_sampled_private_mib\": 2048,\n    \"text_mib\": 32\n  },\n  \"limits\": \"Synthetic capability uses at most one harmless bootstrap then one deliberate exception, each under the same existing60s/256MiB process and256MiB dump maximum; bootstrap failure stops before the exception. Memory bounds sample each launched process, not an instantaneous or descendant-tree maximum; automatic createdump descendants are not included. The unchanged runner separately samples the actual game. Raw dump storage alone uses a verified fixed-size non-sparse disk filesystem; its aggregate capacity includes metadata, so usable space is slightly smaller. Every raw dump/report logical length is also checked against the unchanged maximum. TMPDIR remains outside the sink. No RLIMIT_FSIZE is applied to the managed target. Analysis has a120s running budget, with bounded10s join and10s drain cleanup per terminated child. Automatic capture can add residency or fail under unchanged limits. No collection requested. Off-line state may follow the fault; optimized/unwound locals may be absent. A clean diagnostic proves neither performance nor absence of the fault.\"\n}",
+      "digest": {
+        "sha256": "ec0a9150ebca55e0285e6dc4f3f96241038d613524cd1cc959df4db032b90d76",
+        "bytes": 5517
+      },
+      "verified_original": true,
+      "value": {
+        "schema": 1,
+        "synthetic": false,
+        "source_commit": "deba1808b4559b6af25845025fb3376d9747049a",
+        "started_utc": "2026-12-01T18:07:54.1161406+00:00",
+        "completed_utc": "2026-12-01T18:08:22.9785163+00:00",
+        "passed": true,
+        "native_pid": 4607,
+        "bootstrap": null,
+        "bootstrap_passed": false,
+        "launcher": {
+          "Pid": 4594,
+          "ExitCode": 0,
+          "Joined": true,
+          "Drained": true,
+          "Limit": null,
+          "PeakPrivateBytes": 233590784,
+          "Out": "/home/runner/work/_temp/finalizer-capture/candidate/evidence/launcher.out.txt",
+          "Err": "/home/runner/work/_temp/finalizer-capture/candidate/evidence/launcher.err.txt",
+          "Launch": "/home/runner/work/_temp/finalizer-capture/candidate/evidence/launcher.launch.json"
+        },
+        "native_record": {
+          "mode": "live-procedural-cave",
+          "passed": true,
+          "started_utc": "2026-12-01T18:07:54.5831398Z",
+          "completed_utc": "2026-12-01T18:08:22.8979391Z",
+          "exit_code": 0,
+          "native_pid": 4607,
+          "native_joined": true,
+          "pipes_drained": true,
+          "native_completed_utc": "2026-12-01T18:08:22.578174Z",
+          "preflight_passed": true,
+          "inputs_unchanged": true,
+          "after_guard_after_exit_and_drain": true,
+          "guarded_files_before": 1364,
+          "guarded_files_after": 1364,
+          "inputs_before": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T180754231/01_live-procedural-cave.inputs-before.json",
+          "inputs_after": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T180754231/01_live-procedural-cave.inputs-after.json",
+          "guard_verdict": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T180754231/01_live-procedural-cave.guard.json",
+          "runtime_error_line_count": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "e62579393193915821243d5b1c97d3acd2463e1cfbdc8d66a8afdcefe0d97b6e",
+          "report_mode": "live-procedural-cave",
+          "sampled_peak_private_bytes": 1272004608,
+          "environment_messages": [],
+          "log_prefix": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T180754231/01_live-procedural-cave",
+          "failure": ""
+        },
+        "runtime_valid": true,
+        "dump": null,
+        "private_dump_inventory": [],
+        "private_dump_inventory_complete": true,
+        "analysis": null,
+        "failure": null,
+        "owned_processes_finished": true,
+        "private_cleanup_succeeded": true,
+        "dump_storage": {
+          "Root": "/home/runner/work/_temp/finalizer-dump-storage",
+          "Role": "game",
+          "Mount": "/home/runner/work/_temp/finalizer-dump-storage/game",
+          "BackingFile": "/home/runner/work/_temp/finalizer-dump-storage/game.img",
+          "LoopDevice": "/dev/loop1",
+          "MajorMinor": "7:1",
+          "MaximumBytes": 2147483648,
+          "DeviceBytes": 2147483648,
+          "FilesystemBytes": 2143272960,
+          "AvailableBytes": 2143268864,
+          "Filesystem": "vfat",
+          "MountInfo": "102 28 7:1 / /home/runner/work/_temp/finalizer-dump-storage/game rw,nosuid,nodev,noexec,relatime shared:333 - vfat /dev/loop1 rw,uid=1001,gid=1001,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro",
+          "Scope": "Dedicated fixed-size loopback FAT32 disk sink. FAT allocates/zero-fills file expansion rather than sparse holes. The backing/device maximum bounds aggregate data plus metadata; usable space is smaller, never larger. Raw dumps and crash reports additionally receive an explicit logical-length check. TMPDIR is outside this filesystem. This is disk storage with reclaimable page cache, not a quota-sized tmpfs RAM reservation."
+        },
+        "raw_dump_retained": false,
+        "diagnostic_tools": {
+          "dotnet_dump": {
+            "path": "/home/runner/work/_temp/finalizer-tools/dotnet-dump",
+            "bytes": 32144,
+            "sha256": "1c7c76fd93177e4f5789df2e0c81acbc69f3c271ad0d600e080203d21bc054e1"
+          },
+          "gdb": {
+            "path": "/usr/bin/gdb",
+            "bytes": 8920528,
+            "sha256": "3832cc070ae1716e322105d3b39fb398695e5f031c9d39224cf227a8c2b889f6"
+          }
+        },
+        "bounds": {
+          "bootstrap_seconds": null,
+          "bootstrap_sampled_private_mib": null,
+          "native_seconds": 360,
+          "native_sampled_private_mib": 2048,
+          "launcher_seconds": 420,
+          "launcher_sampled_private_mib": 512,
+          "private_dump_file_mib": 2048,
+          "private_dump_aggregate_filesystem_mib": 2048,
+          "analysis_seconds_total": 120,
+          "analysis_seconds_per_process_max": 60,
+          "analysis_sampled_private_mib": 2048,
+          "text_mib": 32
+        },
+        "limits": "Synthetic capability uses at most one harmless bootstrap then one deliberate exception, each under the same existing60s/256MiB process and256MiB dump maximum; bootstrap failure stops before the exception. Memory bounds sample each launched process, not an instantaneous or descendant-tree maximum; automatic createdump descendants are not included. The unchanged runner separately samples the actual game. Raw dump storage alone uses a verified fixed-size non-sparse disk filesystem; its aggregate capacity includes metadata, so usable space is slightly smaller. Every raw dump/report logical length is also checked against the unchanged maximum. TMPDIR remains outside the sink. No RLIMIT_FSIZE is applied to the managed target. Analysis has a120s running budget, with bounded10s join and10s drain cleanup per terminated child. Automatic capture can add residency or fail under unchanged limits. No collection requested. Off-line state may follow the fault; optimized/unwound locals may be absent. A clean diagnostic proves neither performance nor absence of the fault."
+      }
+    },
+    {
+      "meta": {
+        "path": "candidate/evidence/runtime/runtime.json",
+        "bytes": 7956,
+        "sha256": "771fb6f871c6a6e870953c81f9cd8f333276f98f895bd57b6137bc6d26aa6af6",
+        "emitted_utf8_bytes": 7956,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "{\n  \"schema\": 1,\n  \"pid\": 4607,\n  \"utc\": \"2026-12-01T18:07:55.0400011+00:00\",\n  \"monotonic_ticks\": 570440723656,\n  \"stopwatch_frequency\": 1000000000,\n  \"managed_thread_id\": 1,\n  \"source_commit\": \"deba1808b4559b6af25845025fb3376d9747049a\",\n  \"framework\": \".NET 8.0.34\",\n  \"environment_version\": \"8.0.34\",\n  \"os\": \"Ubuntu 24.04.5 LTS\",\n  \"architecture\": \"X64\",\n  \"server_gc\": false,\n  \"latency_mode\": \"Interactive\",\n  \"game_assembly\": {\n    \"name\": \"PredatorIsle\",\n    \"version\": \"1.0.0.0\",\n    \"informational_version\": \"1.0.0\\u002Bdeba1808b4559b6af25845025fb3376d9747049a\",\n    \"loaded_mvid\": \"07ebb55d-8368-4131-93d6-de68fa370790\",\n    \"disk_mvid\": \"07ebb55d-8368-4131-93d6-de68fa370790\",\n    \"loaded_path\": \"\",\n    \"supplied_path\": \"/home/runner/work/predator-isle/predator-isle/candidate/.godot/mono/temp/bin/Debug/PredatorIsle.dll\",\n    \"matched_disk_image\": true,\n    \"file\": {\n      \"path\": \"/home/runner/work/predator-isle/predator-isle/candidate/.godot/mono/temp/bin/Debug/PredatorIsle.dll\",\n      \"bytes\": 4982272,\n      \"sha256\": \"e62579393193915821243d5b1c97d3acd2463e1cfbdc8d66a8afdcefe0d97b6e\"\n    }\n  },\n  \"corelib\": {\n    \"name\": \"System.Private.CoreLib\",\n    \"version\": \"8.0.0.0\",\n    \"informational_version\": \"8.0.34\\u002Bb455eab3a099cbec2bbd8e5b1b4703177c325284\",\n    \"loaded_mvid\": \"b6887050-424e-49d6-93ea-315d650e204d\",\n    \"disk_mvid\": \"b6887050-424e-49d6-93ea-315d650e204d\",\n    \"loaded_path\": \"/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Private.CoreLib.dll\",\n    \"supplied_path\": null,\n    \"matched_disk_image\": true,\n    \"file\": {\n      \"path\": \"/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Private.CoreLib.dll\",\n      \"bytes\": 12775936,\n      \"sha256\": \"b1d9ee654f162d62eb445e8d94584cef4e8c7c276d08f0c44b2fe26f5461598c\"\n    }\n  },\n  \"concurrent_dictionary_assembly\": {\n    \"name\": \"System.Collections.Concurrent\",\n    \"version\": \"8.0.0.0\",\n    \"informational_version\": \"8.0.34\\u002Bb455eab3a099cbec2bbd8e5b1b4703177c325284\",\n    \"loaded_mvid\": \"e4089531-80c2-4b74-b2a8-7ac0ae78132b\",\n    \"disk_mvid\": \"e4089531-80c2-4b74-b2a8-7ac0ae78132b\",\n    \"loaded_path\": \"/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Collections.Concurrent.dll\",\n    \"supplied_path\": null,\n    \"matched_disk_image\": true,\n    \"file\": {\n      \"path\": \"/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Collections.Concurrent.dll\",\n      \"bytes\": 245248,\n      \"sha256\": \"86792f2483b69f52578c21b86b94c9f16ac9498b45452c2881f4b15934fe650c\"\n    }\n  },\n  \"godot_plugins\": {\n    \"name\": \"GodotPlugins\",\n    \"version\": \"1.0.0.0\",\n    \"informational_version\": \"1.0.0\\u002B14d19694e0c88a3f9e82d899a0400f27a24c176e\",\n    \"loaded_mvid\": \"a16f106a-1c3d-4efe-91d6-bc052e6abed1\",\n    \"disk_mvid\": \"a16f106a-1c3d-4efe-91d6-bc052e6abed1\",\n    \"loaded_path\": \"/home/runner/work/_temp/finalizer-engine/Godot_v4.6.1-stable_mono_linux_x86_64/GodotSharp/Api/Debug/GodotPlugins.dll\",\n    \"supplied_path\": null,\n    \"matched_disk_image\": true,\n    \"file\": {\n      \"path\": \"/home/runner/work/_temp/finalizer-engine/Godot_v4.6.1-stable_mono_linux_x86_64/GodotSharp/Api/Debug/GodotPlugins.dll\",\n      \"bytes\": 12288,\n      \"sha256\": \"84b566f895a156f41a4d560e64c08242efd183709cc32d1517242cfd397d4a8b\"\n    }\n  },\n  \"host_runtimeconfig\": {\n    \"path\": \"/home/runner/work/_temp/finalizer-engine/Godot_v4.6.1-stable_mono_linux_x86_64/GodotSharp/Api/Debug/GodotPlugins.runtimeconfig.json\",\n    \"bytes\": 291,\n    \"sha256\": \"f7ecefae96040c2437e1c98914954b211546391ed2bf6dfb8fa8836600ec1491\"\n  },\n  \"native_modules\": [\n    {\n      \"name\": \"libcoreclr.so\",\n      \"loaded\": true,\n      \"file\": {\n        \"path\": \"/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\",\n        \"bytes\": 6916456,\n        \"sha256\": \"92a78b899cdaa84dc9844cf2916c13a2c75409e86d116c1b9164208f3192ca3c\"\n      }\n    },\n    {\n      \"name\": \"libclrjit.so\",\n      \"loaded\": true,\n      \"file\": {\n        \"path\": \"/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libclrjit.so\",\n        \"bytes\": 3629856,\n        \"sha256\": \"817365bbafa839ed6748dacc30610349db60e90f9aa3a67939ea0792283f2dce\"\n      }\n    }\n  ],\n  \"dac\": {\n    \"loaded\": false,\n    \"association\": \"On-disk sibling of the observed loaded libcoreclr; not a claim that DAC was loaded into the game.\",\n    \"file\": {\n      \"path\": \"/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libmscordaccore.so\",\n      \"bytes\": 2442912,\n      \"sha256\": \"84ea049e985559047f491030029c63ce4fe6184a9e9010377e475f333d3fb32f\"\n    }\n  },\n  \"requested_gc_environment\": {\n    \"COMPlus_GCConserveMemory\": null,\n    \"COMPlus_GCDynamicAdaptationMode\": null,\n    \"COMPlus_GCHeapAffinitizeMask\": null,\n    \"COMPlus_GCHeapAffinitizeRanges\": null,\n    \"COMPlus_GCHeapCount\": null,\n    \"COMPlus_GCHeapHardLimit\": null,\n    \"COMPlus_GCHeapHardLimitLOH\": null,\n    \"COMPlus_GCHeapHardLimitLOHPercent\": null,\n    \"COMPlus_GCHeapHardLimitPOH\": null,\n    \"COMPlus_GCHeapHardLimitPOHPercent\": null,\n    \"COMPlus_GCHeapHardLimitPercent\": null,\n    \"COMPlus_GCHeapHardLimitSOH\": null,\n    \"COMPlus_GCHeapHardLimitSOHPercent\": null,\n    \"COMPlus_GCLargePages\": null,\n    \"COMPlus_GCLatencyMode\": null,\n    \"COMPlus_GCName\": null,\n    \"COMPlus_GCNoAffinitize\": null,\n    \"COMPlus_GCPath\": null,\n    \"COMPlus_GCRegionRange\": null,\n    \"COMPlus_GCRetainVM\": null,\n    \"COMPlus_GCStress\": null,\n    \"COMPlus_HeapVerify\": null,\n    \"COMPlus_gcConcurrent\": null,\n    \"COMPlus_gcServer\": null,\n    \"DOTNET_GCConserveMemory\": null,\n    \"DOTNET_GCDynamicAdaptationMode\": null,\n    \"DOTNET_GCHeapAffinitizeMask\": null,\n    \"DOTNET_GCHeapAffinitizeRanges\": null,\n    \"DOTNET_GCHeapCount\": null,\n    \"DOTNET_GCHeapHardLimit\": null,\n    \"DOTNET_GCHeapHardLimitLOH\": null,\n    \"DOTNET_GCHeapHardLimitLOHPercent\": null,\n    \"DOTNET_GCHeapHardLimitPOH\": null,\n    \"DOTNET_GCHeapHardLimitPOHPercent\": null,\n    \"DOTNET_GCHeapHardLimitPercent\": null,\n    \"DOTNET_GCHeapHardLimitSOH\": null,\n    \"DOTNET_GCHeapHardLimitSOHPercent\": null,\n    \"DOTNET_GCLargePages\": null,\n    \"DOTNET_GCLatencyMode\": null,\n    \"DOTNET_GCName\": null,\n    \"DOTNET_GCNoAffinitize\": null,\n    \"DOTNET_GCPath\": null,\n    \"DOTNET_GCRegionRange\": null,\n    \"DOTNET_GCRetainVM\": null,\n    \"DOTNET_GCStress\": null,\n    \"DOTNET_HeapVerify\": null,\n    \"DOTNET_gcConcurrent\": null,\n    \"DOTNET_gcServer\": null\n  },\n  \"effective_gc\": {\n    \"ConcurrentGC\": true,\n    \"ConserveMemory\": null,\n    \"DynamicAdaptationMode\": null,\n    \"GCConserveMem\": 0,\n    \"GCConserveMemory\": null,\n    \"GCDynamicAdaptationMode\": 0,\n    \"GCHeapAffinitizeMask\": 0,\n    \"GCHeapAffinitizeRanges\": \"\",\n    \"GCHeapCount\": null,\n    \"GCHeapHardLimit\": 0,\n    \"GCHeapHardLimitLOH\": 0,\n    \"GCHeapHardLimitLOHPercent\": 0,\n    \"GCHeapHardLimitPOH\": 0,\n    \"GCHeapHardLimitPOHPercent\": 0,\n    \"GCHeapHardLimitPercent\": 0,\n    \"GCHeapHardLimitSOH\": 0,\n    \"GCHeapHardLimitSOHPercent\": 0,\n    \"GCLargePages\": false,\n    \"GCRegionRange\": null,\n    \"HeapCount\": 1,\n    \"HeapVerifyLevel\": null,\n    \"LatencyMode\": null,\n    \"NoAffinitize\": false,\n    \"RetainVM\": false,\n    \"ServerGC\": false\n  },\n  \"reported_effective_keys\": [\n    \"ConcurrentGC\",\n    \"GCConserveMem\",\n    \"GCCpuGroup\",\n    \"GCDynamicAdaptationMode\",\n    \"GCHeapAffinitizeMask\",\n    \"GCHeapAffinitizeRanges\",\n    \"GCHeapHardLimit\",\n    \"GCHeapHardLimitLOH\",\n    \"GCHeapHardLimitLOHPercent\",\n    \"GCHeapHardLimitPOH\",\n    \"GCHeapHardLimitPOHPercent\",\n    \"GCHeapHardLimitPercent\",\n    \"GCHeapHardLimitSOH\",\n    \"GCHeapHardLimitSOHPercent\",\n    \"GCHighMemPercent\",\n    \"GCLargePages\",\n    \"GCName\",\n    \"HeapCount\",\n    \"MaxHeapCount\",\n    \"NoAffinitize\",\n    \"RetainVM\",\n    \"ServerGC\"\n  ],\n  \"collections\": [\n    1,\n    1,\n    1\n  ],\n  \"game_alc_collectible\": false,\n  \"appdomain_event_subscriptions\": true,\n  \"appdomain_event_scope\": \"Noncollectible game context.\",\n  \"diagnostic_valid\": true,\n  \"errors\": [],\n  \"scope\": \"Observation before the unchanged fixture. Null effective entries mean unreported, not false. No GC was requested.\"\n}",
+      "digest": {
+        "sha256": "771fb6f871c6a6e870953c81f9cd8f333276f98f895bd57b6137bc6d26aa6af6",
+        "bytes": 7956
+      },
+      "verified_original": true,
+      "value": {
+        "schema": 1,
+        "pid": 4607,
+        "utc": "2026-12-01T18:07:55.0400011+00:00",
+        "monotonic_ticks": 570440723656,
+        "stopwatch_frequency": 1000000000,
+        "managed_thread_id": 1,
+        "source_commit": "deba1808b4559b6af25845025fb3376d9747049a",
+        "framework": ".NET 8.0.34",
+        "environment_version": "8.0.34",
+        "os": "Ubuntu 24.04.5 LTS",
+        "architecture": "X64",
+        "server_gc": false,
+        "latency_mode": "Interactive",
+        "game_assembly": {
+          "name": "PredatorIsle",
+          "version": "1.0.0.0",
+          "informational_version": "1.0.0+deba1808b4559b6af25845025fb3376d9747049a",
+          "loaded_mvid": "07ebb55d-8368-4131-93d6-de68fa370790",
+          "disk_mvid": "07ebb55d-8368-4131-93d6-de68fa370790",
+          "loaded_path": "",
+          "supplied_path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/mono/temp/bin/Debug/PredatorIsle.dll",
+          "matched_disk_image": true,
+          "file": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/mono/temp/bin/Debug/PredatorIsle.dll",
+            "bytes": 4982272,
+            "sha256": "e62579393193915821243d5b1c97d3acd2463e1cfbdc8d66a8afdcefe0d97b6e"
+          }
+        },
+        "corelib": {
+          "name": "System.Private.CoreLib",
+          "version": "8.0.0.0",
+          "informational_version": "8.0.34+b455eab3a099cbec2bbd8e5b1b4703177c325284",
+          "loaded_mvid": "b6887050-424e-49d6-93ea-315d650e204d",
+          "disk_mvid": "b6887050-424e-49d6-93ea-315d650e204d",
+          "loaded_path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Private.CoreLib.dll",
+          "supplied_path": null,
+          "matched_disk_image": true,
+          "file": {
+            "path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Private.CoreLib.dll",
+            "bytes": 12775936,
+            "sha256": "b1d9ee654f162d62eb445e8d94584cef4e8c7c276d08f0c44b2fe26f5461598c"
+          }
+        },
+        "concurrent_dictionary_assembly": {
+          "name": "System.Collections.Concurrent",
+          "version": "8.0.0.0",
+          "informational_version": "8.0.34+b455eab3a099cbec2bbd8e5b1b4703177c325284",
+          "loaded_mvid": "e4089531-80c2-4b74-b2a8-7ac0ae78132b",
+          "disk_mvid": "e4089531-80c2-4b74-b2a8-7ac0ae78132b",
+          "loaded_path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Collections.Concurrent.dll",
+          "supplied_path": null,
+          "matched_disk_image": true,
+          "file": {
+            "path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Collections.Concurrent.dll",
+            "bytes": 245248,
+            "sha256": "86792f2483b69f52578c21b86b94c9f16ac9498b45452c2881f4b15934fe650c"
+          }
+        },
+        "godot_plugins": {
+          "name": "GodotPlugins",
+          "version": "1.0.0.0",
+          "informational_version": "1.0.0+14d19694e0c88a3f9e82d899a0400f27a24c176e",
+          "loaded_mvid": "a16f106a-1c3d-4efe-91d6-bc052e6abed1",
+          "disk_mvid": "a16f106a-1c3d-4efe-91d6-bc052e6abed1",
+          "loaded_path": "/home/runner/work/_temp/finalizer-engine/Godot_v4.6.1-stable_mono_linux_x86_64/GodotSharp/Api/Debug/GodotPlugins.dll",
+          "supplied_path": null,
+          "matched_disk_image": true,
+          "file": {
+            "path": "/home/runner/work/_temp/finalizer-engine/Godot_v4.6.1-stable_mono_linux_x86_64/GodotSharp/Api/Debug/GodotPlugins.dll",
+            "bytes": 12288,
+            "sha256": "84b566f895a156f41a4d560e64c08242efd183709cc32d1517242cfd397d4a8b"
+          }
+        },
+        "host_runtimeconfig": {
+          "path": "/home/runner/work/_temp/finalizer-engine/Godot_v4.6.1-stable_mono_linux_x86_64/GodotSharp/Api/Debug/GodotPlugins.runtimeconfig.json",
+          "bytes": 291,
+          "sha256": "f7ecefae96040c2437e1c98914954b211546391ed2bf6dfb8fa8836600ec1491"
+        },
+        "native_modules": [
+          {
+            "name": "libcoreclr.so",
+            "loaded": true,
+            "file": {
+              "path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so",
+              "bytes": 6916456,
+              "sha256": "92a78b899cdaa84dc9844cf2916c13a2c75409e86d116c1b9164208f3192ca3c"
+            }
+          },
+          {
+            "name": "libclrjit.so",
+            "loaded": true,
+            "file": {
+              "path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libclrjit.so",
+              "bytes": 3629856,
+              "sha256": "817365bbafa839ed6748dacc30610349db60e90f9aa3a67939ea0792283f2dce"
+            }
+          }
+        ],
+        "dac": {
+          "loaded": false,
+          "association": "On-disk sibling of the observed loaded libcoreclr; not a claim that DAC was loaded into the game.",
+          "file": {
+            "path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libmscordaccore.so",
+            "bytes": 2442912,
+            "sha256": "84ea049e985559047f491030029c63ce4fe6184a9e9010377e475f333d3fb32f"
+          }
+        },
+        "requested_gc_environment": {
+          "COMPlus_GCConserveMemory": null,
+          "COMPlus_GCDynamicAdaptationMode": null,
+          "COMPlus_GCHeapAffinitizeMask": null,
+          "COMPlus_GCHeapAffinitizeRanges": null,
+          "COMPlus_GCHeapCount": null,
+          "COMPlus_GCHeapHardLimit": null,
+          "COMPlus_GCHeapHardLimitLOH": null,
+          "COMPlus_GCHeapHardLimitLOHPercent": null,
+          "COMPlus_GCHeapHardLimitPOH": null,
+          "COMPlus_GCHeapHardLimitPOHPercent": null,
+          "COMPlus_GCHeapHardLimitPercent": null,
+          "COMPlus_GCHeapHardLimitSOH": null,
+          "COMPlus_GCHeapHardLimitSOHPercent": null,
+          "COMPlus_GCLargePages": null,
+          "COMPlus_GCLatencyMode": null,
+          "COMPlus_GCName": null,
+          "COMPlus_GCNoAffinitize": null,
+          "COMPlus_GCPath": null,
+          "COMPlus_GCRegionRange": null,
+          "COMPlus_GCRetainVM": null,
+          "COMPlus_GCStress": null,
+          "COMPlus_HeapVerify": null,
+          "COMPlus_gcConcurrent": null,
+          "COMPlus_gcServer": null,
+          "DOTNET_GCConserveMemory": null,
+          "DOTNET_GCDynamicAdaptationMode": null,
+          "DOTNET_GCHeapAffinitizeMask": null,
+          "DOTNET_GCHeapAffinitizeRanges": null,
+          "DOTNET_GCHeapCount": null,
+          "DOTNET_GCHeapHardLimit": null,
+          "DOTNET_GCHeapHardLimitLOH": null,
+          "DOTNET_GCHeapHardLimitLOHPercent": null,
+          "DOTNET_GCHeapHardLimitPOH": null,
+          "DOTNET_GCHeapHardLimitPOHPercent": null,
+          "DOTNET_GCHeapHardLimitPercent": null,
+          "DOTNET_GCHeapHardLimitSOH": null,
+          "DOTNET_GCHeapHardLimitSOHPercent": null,
+          "DOTNET_GCLargePages": null,
+          "DOTNET_GCLatencyMode": null,
+          "DOTNET_GCName": null,
+          "DOTNET_GCNoAffinitize": null,
+          "DOTNET_GCPath": null,
+          "DOTNET_GCRegionRange": null,
+          "DOTNET_GCRetainVM": null,
+          "DOTNET_GCStress": null,
+          "DOTNET_HeapVerify": null,
+          "DOTNET_gcConcurrent": null,
+          "DOTNET_gcServer": null
+        },
+        "effective_gc": {
+          "ConcurrentGC": true,
+          "ConserveMemory": null,
+          "DynamicAdaptationMode": null,
+          "GCConserveMem": 0,
+          "GCConserveMemory": null,
+          "GCDynamicAdaptationMode": 0,
+          "GCHeapAffinitizeMask": 0,
+          "GCHeapAffinitizeRanges": "",
+          "GCHeapCount": null,
+          "GCHeapHardLimit": 0,
+          "GCHeapHardLimitLOH": 0,
+          "GCHeapHardLimitLOHPercent": 0,
+          "GCHeapHardLimitPOH": 0,
+          "GCHeapHardLimitPOHPercent": 0,
+          "GCHeapHardLimitPercent": 0,
+          "GCHeapHardLimitSOH": 0,
+          "GCHeapHardLimitSOHPercent": 0,
+          "GCLargePages": false,
+          "GCRegionRange": null,
+          "HeapCount": 1,
+          "HeapVerifyLevel": null,
+          "LatencyMode": null,
+          "NoAffinitize": false,
+          "RetainVM": false,
+          "ServerGC": false
+        },
+        "reported_effective_keys": [
+          "ConcurrentGC",
+          "GCConserveMem",
+          "GCCpuGroup",
+          "GCDynamicAdaptationMode",
+          "GCHeapAffinitizeMask",
+          "GCHeapAffinitizeRanges",
+          "GCHeapHardLimit",
+          "GCHeapHardLimitLOH",
+          "GCHeapHardLimitLOHPercent",
+          "GCHeapHardLimitPOH",
+          "GCHeapHardLimitPOHPercent",
+          "GCHeapHardLimitPercent",
+          "GCHeapHardLimitSOH",
+          "GCHeapHardLimitSOHPercent",
+          "GCHighMemPercent",
+          "GCLargePages",
+          "GCName",
+          "HeapCount",
+          "MaxHeapCount",
+          "NoAffinitize",
+          "RetainVM",
+          "ServerGC"
+        ],
+        "collections": [
+          1,
+          1,
+          1
+        ],
+        "game_alc_collectible": false,
+        "appdomain_event_subscriptions": true,
+        "appdomain_event_scope": "Noncollectible game context.",
+        "diagnostic_valid": true,
+        "errors": [],
+        "scope": "Observation before the unchanged fixture. Null effective entries mean unreported, not false. No GC was requested."
+      }
+    },
+    {
+      "meta": {
+        "path": "candidate/evidence/strict/20261201T180754231/01_live-procedural-cave.err.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "emitted_utf8_bytes": 0,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "",
+      "digest": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "verified_original": true
+    },
+    {
+      "meta": {
+        "path": "candidate/evidence/launcher.launch.json",
+        "bytes": 800,
+        "sha256": "d177b45a380d01e5b82a2e77f3536704d95f04e51cf9c31121660ec6b6b06ac4",
+        "emitted_utf8_bytes": 800,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "{\n  \"attempted_utc\": \"2026-12-01T18:07:54.1200893+00:00\",\n  \"executable\": {\n    \"path\": \"/usr/bin/prlimit\",\n    \"bytes\": 27536,\n    \"sha256\": \"17064f67e650d6152a6902b013aab496b54c87587c8eea6f5023aafee6154069\"\n  },\n  \"exact_executable_argument\": \"/usr/bin/prlimit\",\n  \"arguments\": [\n    \"--core=0\",\n    \"--\",\n    \"/usr/share/dotnet/dotnet\",\n    \"/home/runner/work/predator-isle/predator-isle/candidate/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll\",\n    \"live-procedural-cave\"\n  ],\n  \"working_directory\": \"/home/runner/work/predator-isle/predator-isle/candidate\",\n  \"deadline_seconds\": 420,\n  \"sampled_private_memory_bytes\": 536870912,\n  \"scope\": \"Recorded before Process.Start. Exact command and requested limits, not a claim that a child started or that this is its loaded runtime.\"\n}",
+      "digest": {
+        "sha256": "d177b45a380d01e5b82a2e77f3536704d95f04e51cf9c31121660ec6b6b06ac4",
+        "bytes": 800
+      },
+      "verified_original": true,
+      "value": {
+        "attempted_utc": "2026-12-01T18:07:54.1200893+00:00",
+        "executable": {
+          "path": "/usr/bin/prlimit",
+          "bytes": 27536,
+          "sha256": "17064f67e650d6152a6902b013aab496b54c87587c8eea6f5023aafee6154069"
+        },
+        "exact_executable_argument": "/usr/bin/prlimit",
+        "arguments": [
+          "--core=0",
+          "--",
+          "/usr/share/dotnet/dotnet",
+          "/home/runner/work/predator-isle/predator-isle/candidate/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll",
+          "live-procedural-cave"
+        ],
+        "working_directory": "/home/runner/work/predator-isle/predator-isle/candidate",
+        "deadline_seconds": 420,
+        "sampled_private_memory_bytes": 536870912,
+        "scope": "Recorded before Process.Start. Exact command and requested limits, not a claim that a child started or that this is its loaded runtime."
+      }
+    },
+    {
+      "meta": {
+        "path": "candidate/evidence/launcher.err.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "emitted_utf8_bytes": 0,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "",
+      "digest": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "verified_original": true
+    },
+    {
+      "meta": {
+        "path": "candidate/evidence/launcher.out.txt",
+        "bytes": 60,
+        "sha256": "82c387c9a33647b0832303bd2a4c73082d86f1b650c8273e735568b9757fe170",
+        "emitted_utf8_bytes": 60,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "live-procedural-cave: PASS; sampled private peak 1213.1 MiB\n",
+      "digest": {
+        "sha256": "82c387c9a33647b0832303bd2a4c73082d86f1b650c8273e735568b9757fe170",
+        "bytes": 60
+      },
+      "verified_original": true
+    },
+    {
+      "meta": {
+        "path": "candidate/evidence/dump-storage-before.json",
+        "bytes": 1116,
+        "sha256": "2b575c22220498f6de5138d70756589395cda9ed1edf838f444af808bb694ce0",
+        "emitted_utf8_bytes": 1116,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "{\n  \"Root\": \"/home/runner/work/_temp/finalizer-dump-storage\",\n  \"Role\": \"game\",\n  \"Mount\": \"/home/runner/work/_temp/finalizer-dump-storage/game\",\n  \"BackingFile\": \"/home/runner/work/_temp/finalizer-dump-storage/game.img\",\n  \"LoopDevice\": \"/dev/loop1\",\n  \"MajorMinor\": \"7:1\",\n  \"MaximumBytes\": 2147483648,\n  \"DeviceBytes\": 2147483648,\n  \"FilesystemBytes\": 2143272960,\n  \"AvailableBytes\": 2143268864,\n  \"Filesystem\": \"vfat\",\n  \"MountInfo\": \"102 28 7:1 / /home/runner/work/_temp/finalizer-dump-storage/game rw,nosuid,nodev,noexec,relatime shared:333 - vfat /dev/loop1 rw,uid=1001,gid=1001,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro\",\n  \"Scope\": \"Dedicated fixed-size loopback FAT32 disk sink. FAT allocates/zero-fills file expansion rather than sparse holes. The backing/device maximum bounds aggregate data plus metadata; usable space is smaller, never larger. Raw dumps and crash reports additionally receive an explicit logical-length check. TMPDIR is outside this filesystem. This is disk storage with reclaimable page cache, not a quota-sized tmpfs RAM reservation.\"\n}",
+      "digest": {
+        "sha256": "2b575c22220498f6de5138d70756589395cda9ed1edf838f444af808bb694ce0",
+        "bytes": 1116
+      },
+      "verified_original": true,
+      "value": {
+        "Root": "/home/runner/work/_temp/finalizer-dump-storage",
+        "Role": "game",
+        "Mount": "/home/runner/work/_temp/finalizer-dump-storage/game",
+        "BackingFile": "/home/runner/work/_temp/finalizer-dump-storage/game.img",
+        "LoopDevice": "/dev/loop1",
+        "MajorMinor": "7:1",
+        "MaximumBytes": 2147483648,
+        "DeviceBytes": 2147483648,
+        "FilesystemBytes": 2143272960,
+        "AvailableBytes": 2143268864,
+        "Filesystem": "vfat",
+        "MountInfo": "102 28 7:1 / /home/runner/work/_temp/finalizer-dump-storage/game rw,nosuid,nodev,noexec,relatime shared:333 - vfat /dev/loop1 rw,uid=1001,gid=1001,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro",
+        "Scope": "Dedicated fixed-size loopback FAT32 disk sink. FAT allocates/zero-fills file expansion rather than sparse holes. The backing/device maximum bounds aggregate data plus metadata; usable space is smaller, never larger. Raw dumps and crash reports additionally receive an explicit logical-length check. TMPDIR is outside this filesystem. This is disk storage with reclaimable page cache, not a quota-sized tmpfs RAM reservation."
+      }
+    },
+    {
+      "meta": {
+        "path": "candidate/evidence/dump-storage-after.json",
+        "bytes": 1116,
+        "sha256": "2b575c22220498f6de5138d70756589395cda9ed1edf838f444af808bb694ce0",
+        "emitted_utf8_bytes": 1116,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "{\n  \"Root\": \"/home/runner/work/_temp/finalizer-dump-storage\",\n  \"Role\": \"game\",\n  \"Mount\": \"/home/runner/work/_temp/finalizer-dump-storage/game\",\n  \"BackingFile\": \"/home/runner/work/_temp/finalizer-dump-storage/game.img\",\n  \"LoopDevice\": \"/dev/loop1\",\n  \"MajorMinor\": \"7:1\",\n  \"MaximumBytes\": 2147483648,\n  \"DeviceBytes\": 2147483648,\n  \"FilesystemBytes\": 2143272960,\n  \"AvailableBytes\": 2143268864,\n  \"Filesystem\": \"vfat\",\n  \"MountInfo\": \"102 28 7:1 / /home/runner/work/_temp/finalizer-dump-storage/game rw,nosuid,nodev,noexec,relatime shared:333 - vfat /dev/loop1 rw,uid=1001,gid=1001,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro\",\n  \"Scope\": \"Dedicated fixed-size loopback FAT32 disk sink. FAT allocates/zero-fills file expansion rather than sparse holes. The backing/device maximum bounds aggregate data plus metadata; usable space is smaller, never larger. Raw dumps and crash reports additionally receive an explicit logical-length check. TMPDIR is outside this filesystem. This is disk storage with reclaimable page cache, not a quota-sized tmpfs RAM reservation.\"\n}",
+      "digest": {
+        "sha256": "2b575c22220498f6de5138d70756589395cda9ed1edf838f444af808bb694ce0",
+        "bytes": 1116
+      },
+      "verified_original": true,
+      "value": {
+        "Root": "/home/runner/work/_temp/finalizer-dump-storage",
+        "Role": "game",
+        "Mount": "/home/runner/work/_temp/finalizer-dump-storage/game",
+        "BackingFile": "/home/runner/work/_temp/finalizer-dump-storage/game.img",
+        "LoopDevice": "/dev/loop1",
+        "MajorMinor": "7:1",
+        "MaximumBytes": 2147483648,
+        "DeviceBytes": 2147483648,
+        "FilesystemBytes": 2143272960,
+        "AvailableBytes": 2143268864,
+        "Filesystem": "vfat",
+        "MountInfo": "102 28 7:1 / /home/runner/work/_temp/finalizer-dump-storage/game rw,nosuid,nodev,noexec,relatime shared:333 - vfat /dev/loop1 rw,uid=1001,gid=1001,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro",
+        "Scope": "Dedicated fixed-size loopback FAT32 disk sink. FAT allocates/zero-fills file expansion rather than sparse holes. The backing/device maximum bounds aggregate data plus metadata; usable space is smaller, never larger. Raw dumps and crash reports additionally receive an explicit logical-length check. TMPDIR is outside this filesystem. This is disk storage with reclaimable page cache, not a quota-sized tmpfs RAM reservation."
+      }
+    },
+    {
+      "meta": {
+        "path": "baseline/evidence/capture.json",
+        "present": false
+      }
+    },
+    {
+      "meta": {
+        "path": "baseline/evidence/runtime/runtime.json",
+        "present": false
+      }
+    },
+    {
+      "meta": {
+        "path": "control/evidence/capture.json",
+        "bytes": 5760,
+        "sha256": "84baa68d5a30e59c5dfecc046954b3dc621dfa80626ccf4433ccea195b7bdeb5",
+        "emitted_utf8_bytes": 5760,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "{\n  \"schema\": 1,\n  \"synthetic\": true,\n  \"source_commit\": null,\n  \"started_utc\": \"2026-12-01T18:02:22.9321947+00:00\",\n  \"completed_utc\": \"2026-12-01T18:02:29.9861181+00:00\",\n  \"passed\": true,\n  \"native_pid\": 3877,\n  \"bootstrap\": {\n    \"Pid\": 3862,\n    \"ExitCode\": 0,\n    \"Joined\": true,\n    \"Drained\": true,\n    \"Limit\": null,\n    \"PeakPrivateBytes\": 111206400,\n    \"Out\": \"/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.out.txt\",\n    \"Err\": \"/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.err.txt\",\n    \"Launch\": \"/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.launch.json\"\n  },\n  \"bootstrap_passed\": true,\n  \"launcher\": {\n    \"Pid\": 3877,\n    \"ExitCode\": 134,\n    \"Joined\": true,\n    \"Drained\": true,\n    \"Limit\": null,\n    \"PeakPrivateBytes\": 109367296,\n    \"Out\": \"/home/runner/work/_temp/finalizer-capture/control/evidence/launcher.out.txt\",\n    \"Err\": \"/home/runner/work/_temp/finalizer-capture/control/evidence/launcher.err.txt\",\n    \"Launch\": \"/home/runner/work/_temp/finalizer-capture/control/evidence/launcher.launch.json\"\n  },\n  \"native_record\": null,\n  \"runtime_valid\": true,\n  \"dump\": {\n    \"path\": \"/home/runner/work/_temp/finalizer-dump-storage/control/capture-e406647292d242d68499ea109a8c67a8/core.3877\",\n    \"bytes\": 115376128,\n    \"sha256\": \"8029fa5f05b72f608062d789025f8438b032cb2a848d16c46f0d80251aebe343\"\n  },\n  \"private_dump_inventory\": [\n    {\n      \"identity\": {\n        \"path\": \"/home/runner/work/_temp/finalizer-dump-storage/control/capture-e406647292d242d68499ea109a8c67a8/core.3877\",\n        \"bytes\": 115376128,\n        \"sha256\": \"8029fa5f05b72f608062d789025f8438b032cb2a848d16c46f0d80251aebe343\"\n      },\n      \"raw_report\": false,\n      \"expected_native_pid_match\": true,\n      \"bootstrap_pid_match\": false,\n      \"uploaded\": false\n    },\n    {\n      \"identity\": {\n        \"path\": \"/home/runner/work/_temp/finalizer-dump-storage/control/capture-e406647292d242d68499ea109a8c67a8/core.3877.crashreport.json\",\n        \"bytes\": 24899,\n        \"sha256\": \"d2f1c506e46a38bc8a7273b6e9311a6a7f39b729c94569793a4e9a5cd3f944df\"\n      },\n      \"raw_report\": true,\n      \"expected_native_pid_match\": false,\n      \"bootstrap_pid_match\": false,\n      \"uploaded\": false\n    }\n  ],\n  \"private_dump_inventory_complete\": true,\n  \"analysis\": {\n    \"Complete\": true,\n    \"ManagedComplete\": true,\n    \"NativeComplete\": true,\n    \"OwnedProcessesFinished\": true,\n    \"DictionaryLocated\": true,\n    \"TablesLocated\": true,\n    \"ManagedError\": null,\n    \"NativeError\": null\n  },\n  \"failure\": null,\n  \"owned_processes_finished\": true,\n  \"private_cleanup_succeeded\": true,\n  \"dump_storage\": {\n    \"Root\": \"/home/runner/work/_temp/finalizer-dump-storage\",\n    \"Role\": \"control\",\n    \"Mount\": \"/home/runner/work/_temp/finalizer-dump-storage/control\",\n    \"BackingFile\": \"/home/runner/work/_temp/finalizer-dump-storage/control.img\",\n    \"LoopDevice\": \"/dev/loop0\",\n    \"MajorMinor\": \"7:0\",\n    \"MaximumBytes\": 268435456,\n    \"DeviceBytes\": 268435456,\n    \"FilesystemBytes\": 264289280,\n    \"AvailableBytes\": 264288768,\n    \"Filesystem\": \"vfat\",\n    \"MountInfo\": \"61 28 7:0 / /home/runner/work/_temp/finalizer-dump-storage/control rw,nosuid,nodev,noexec,relatime shared:316 - vfat /dev/loop0 rw,uid=1001,gid=1001,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro\",\n    \"Scope\": \"Dedicated fixed-size loopback FAT32 disk sink. FAT allocates/zero-fills file expansion rather than sparse holes. The backing/device maximum bounds aggregate data plus metadata; usable space is smaller, never larger. Raw dumps and crash reports additionally receive an explicit logical-length check. TMPDIR is outside this filesystem. This is disk storage with reclaimable page cache, not a quota-sized tmpfs RAM reservation.\"\n  },\n  \"raw_dump_retained\": false,\n  \"diagnostic_tools\": {\n    \"dotnet_dump\": {\n      \"path\": \"/home/runner/work/_temp/finalizer-tools/dotnet-dump\",\n      \"bytes\": 32144,\n      \"sha256\": \"1c7c76fd93177e4f5789df2e0c81acbc69f3c271ad0d600e080203d21bc054e1\"\n    },\n    \"gdb\": {\n      \"path\": \"/usr/bin/gdb\",\n      \"bytes\": 8920528,\n      \"sha256\": \"3832cc070ae1716e322105d3b39fb398695e5f031c9d39224cf227a8c2b889f6\"\n    }\n  },\n  \"bounds\": {\n    \"bootstrap_seconds\": 60,\n    \"bootstrap_sampled_private_mib\": 256,\n    \"native_seconds\": 60,\n    \"native_sampled_private_mib\": 256,\n    \"launcher_seconds\": 60,\n    \"launcher_sampled_private_mib\": 256,\n    \"private_dump_file_mib\": 256,\n    \"private_dump_aggregate_filesystem_mib\": 256,\n    \"analysis_seconds_total\": 120,\n    \"analysis_seconds_per_process_max\": 60,\n    \"analysis_sampled_private_mib\": 2048,\n    \"text_mib\": 32\n  },\n  \"limits\": \"Synthetic capability uses at most one harmless bootstrap then one deliberate exception, each under the same existing60s/256MiB process and256MiB dump maximum; bootstrap failure stops before the exception. Memory bounds sample each launched process, not an instantaneous or descendant-tree maximum; automatic createdump descendants are not included. The unchanged runner separately samples the actual game. Raw dump storage alone uses a verified fixed-size non-sparse disk filesystem; its aggregate capacity includes metadata, so usable space is slightly smaller. Every raw dump/report logical length is also checked against the unchanged maximum. TMPDIR remains outside the sink. No RLIMIT_FSIZE is applied to the managed target. Analysis has a120s running budget, with bounded10s join and10s drain cleanup per terminated child. Automatic capture can add residency or fail under unchanged limits. No collection requested. Off-line state may follow the fault; optimized/unwound locals may be absent. A clean diagnostic proves neither performance nor absence of the fault.\"\n}",
+      "digest": {
+        "sha256": "84baa68d5a30e59c5dfecc046954b3dc621dfa80626ccf4433ccea195b7bdeb5",
+        "bytes": 5760
+      },
+      "verified_original": true,
+      "value": {
+        "schema": 1,
+        "synthetic": true,
+        "source_commit": null,
+        "started_utc": "2026-12-01T18:02:22.9321947+00:00",
+        "completed_utc": "2026-12-01T18:02:29.9861181+00:00",
+        "passed": true,
+        "native_pid": 3877,
+        "bootstrap": {
+          "Pid": 3862,
+          "ExitCode": 0,
+          "Joined": true,
+          "Drained": true,
+          "Limit": null,
+          "PeakPrivateBytes": 111206400,
+          "Out": "/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.out.txt",
+          "Err": "/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.err.txt",
+          "Launch": "/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.launch.json"
+        },
+        "bootstrap_passed": true,
+        "launcher": {
+          "Pid": 3877,
+          "ExitCode": 134,
+          "Joined": true,
+          "Drained": true,
+          "Limit": null,
+          "PeakPrivateBytes": 109367296,
+          "Out": "/home/runner/work/_temp/finalizer-capture/control/evidence/launcher.out.txt",
+          "Err": "/home/runner/work/_temp/finalizer-capture/control/evidence/launcher.err.txt",
+          "Launch": "/home/runner/work/_temp/finalizer-capture/control/evidence/launcher.launch.json"
+        },
+        "native_record": null,
+        "runtime_valid": true,
+        "dump": {
+          "path": "/home/runner/work/_temp/finalizer-dump-storage/control/capture-e406647292d242d68499ea109a8c67a8/core.3877",
+          "bytes": 115376128,
+          "sha256": "8029fa5f05b72f608062d789025f8438b032cb2a848d16c46f0d80251aebe343"
+        },
+        "private_dump_inventory": [
+          {
+            "identity": {
+              "path": "/home/runner/work/_temp/finalizer-dump-storage/control/capture-e406647292d242d68499ea109a8c67a8/core.3877",
+              "bytes": 115376128,
+              "sha256": "8029fa5f05b72f608062d789025f8438b032cb2a848d16c46f0d80251aebe343"
+            },
+            "raw_report": false,
+            "expected_native_pid_match": true,
+            "bootstrap_pid_match": false,
+            "uploaded": false
+          },
+          {
+            "identity": {
+              "path": "/home/runner/work/_temp/finalizer-dump-storage/control/capture-e406647292d242d68499ea109a8c67a8/core.3877.crashreport.json",
+              "bytes": 24899,
+              "sha256": "d2f1c506e46a38bc8a7273b6e9311a6a7f39b729c94569793a4e9a5cd3f944df"
+            },
+            "raw_report": true,
+            "expected_native_pid_match": false,
+            "bootstrap_pid_match": false,
+            "uploaded": false
+          }
+        ],
+        "private_dump_inventory_complete": true,
+        "analysis": {
+          "Complete": true,
+          "ManagedComplete": true,
+          "NativeComplete": true,
+          "OwnedProcessesFinished": true,
+          "DictionaryLocated": true,
+          "TablesLocated": true,
+          "ManagedError": null,
+          "NativeError": null
+        },
+        "failure": null,
+        "owned_processes_finished": true,
+        "private_cleanup_succeeded": true,
+        "dump_storage": {
+          "Root": "/home/runner/work/_temp/finalizer-dump-storage",
+          "Role": "control",
+          "Mount": "/home/runner/work/_temp/finalizer-dump-storage/control",
+          "BackingFile": "/home/runner/work/_temp/finalizer-dump-storage/control.img",
+          "LoopDevice": "/dev/loop0",
+          "MajorMinor": "7:0",
+          "MaximumBytes": 268435456,
+          "DeviceBytes": 268435456,
+          "FilesystemBytes": 264289280,
+          "AvailableBytes": 264288768,
+          "Filesystem": "vfat",
+          "MountInfo": "61 28 7:0 / /home/runner/work/_temp/finalizer-dump-storage/control rw,nosuid,nodev,noexec,relatime shared:316 - vfat /dev/loop0 rw,uid=1001,gid=1001,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro",
+          "Scope": "Dedicated fixed-size loopback FAT32 disk sink. FAT allocates/zero-fills file expansion rather than sparse holes. The backing/device maximum bounds aggregate data plus metadata; usable space is smaller, never larger. Raw dumps and crash reports additionally receive an explicit logical-length check. TMPDIR is outside this filesystem. This is disk storage with reclaimable page cache, not a quota-sized tmpfs RAM reservation."
+        },
+        "raw_dump_retained": false,
+        "diagnostic_tools": {
+          "dotnet_dump": {
+            "path": "/home/runner/work/_temp/finalizer-tools/dotnet-dump",
+            "bytes": 32144,
+            "sha256": "1c7c76fd93177e4f5789df2e0c81acbc69f3c271ad0d600e080203d21bc054e1"
+          },
+          "gdb": {
+            "path": "/usr/bin/gdb",
+            "bytes": 8920528,
+            "sha256": "3832cc070ae1716e322105d3b39fb398695e5f031c9d39224cf227a8c2b889f6"
+          }
+        },
+        "bounds": {
+          "bootstrap_seconds": 60,
+          "bootstrap_sampled_private_mib": 256,
+          "native_seconds": 60,
+          "native_sampled_private_mib": 256,
+          "launcher_seconds": 60,
+          "launcher_sampled_private_mib": 256,
+          "private_dump_file_mib": 256,
+          "private_dump_aggregate_filesystem_mib": 256,
+          "analysis_seconds_total": 120,
+          "analysis_seconds_per_process_max": 60,
+          "analysis_sampled_private_mib": 2048,
+          "text_mib": 32
+        },
+        "limits": "Synthetic capability uses at most one harmless bootstrap then one deliberate exception, each under the same existing60s/256MiB process and256MiB dump maximum; bootstrap failure stops before the exception. Memory bounds sample each launched process, not an instantaneous or descendant-tree maximum; automatic createdump descendants are not included. The unchanged runner separately samples the actual game. Raw dump storage alone uses a verified fixed-size non-sparse disk filesystem; its aggregate capacity includes metadata, so usable space is slightly smaller. Every raw dump/report logical length is also checked against the unchanged maximum. TMPDIR remains outside the sink. No RLIMIT_FSIZE is applied to the managed target. Analysis has a120s running budget, with bounded10s join and10s drain cleanup per terminated child. Automatic capture can add residency or fail under unchanged limits. No collection requested. Off-line state may follow the fault; optimized/unwound locals may be absent. A clean diagnostic proves neither performance nor absence of the fault."
+      }
+    },
+    {
+      "meta": {
+        "path": "control/evidence/runtime/runtime.json",
+        "present": false
+      }
+    },
+    {
+      "meta": {
+        "path": "control/evidence/launcher.launch.json",
+        "bytes": 800,
+        "sha256": "b55210c268402e2bd50ebf6bfe475fb358478549d75b931c7e9e38aa83542063",
+        "emitted_utf8_bytes": 800,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "{\n  \"attempted_utc\": \"2026-12-01T18:02:23.765044+00:00\",\n  \"executable\": {\n    \"path\": \"/usr/bin/prlimit\",\n    \"bytes\": 27536,\n    \"sha256\": \"17064f67e650d6152a6902b013aab496b54c87587c8eea6f5023aafee6154069\"\n  },\n  \"exact_executable_argument\": \"/usr/bin/prlimit\",\n  \"arguments\": [\n    \"--core=0\",\n    \"--\",\n    \"/usr/share/dotnet/dotnet\",\n    \"/home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/bin/Release/net8.0/FinalizerDiagnostic.dll\",\n    \"synthetic-crash\"\n  ],\n  \"working_directory\": \"/home/runner/work/_temp/finalizer-capture/control\",\n  \"deadline_seconds\": 60,\n  \"sampled_private_memory_bytes\": 268435456,\n  \"scope\": \"Recorded before Process.Start. Exact command and requested limits, not a claim that a child started or that this is its loaded runtime.\"\n}",
+      "digest": {
+        "sha256": "b55210c268402e2bd50ebf6bfe475fb358478549d75b931c7e9e38aa83542063",
+        "bytes": 800
+      },
+      "verified_original": true,
+      "value": {
+        "attempted_utc": "2026-12-01T18:02:23.765044+00:00",
+        "executable": {
+          "path": "/usr/bin/prlimit",
+          "bytes": 27536,
+          "sha256": "17064f67e650d6152a6902b013aab496b54c87587c8eea6f5023aafee6154069"
+        },
+        "exact_executable_argument": "/usr/bin/prlimit",
+        "arguments": [
+          "--core=0",
+          "--",
+          "/usr/share/dotnet/dotnet",
+          "/home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/bin/Release/net8.0/FinalizerDiagnostic.dll",
+          "synthetic-crash"
+        ],
+        "working_directory": "/home/runner/work/_temp/finalizer-capture/control",
+        "deadline_seconds": 60,
+        "sampled_private_memory_bytes": 268435456,
+        "scope": "Recorded before Process.Start. Exact command and requested limits, not a claim that a child started or that this is its loaded runtime."
+      }
+    },
+    {
+      "meta": {
+        "path": "control/evidence/launcher.err.txt",
+        "bytes": 334,
+        "sha256": "e2effed73a3990429cc34206997299f9d16ace53112d6c1901afed9359e1a5d0",
+        "emitted_utf8_bytes": 334,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "Unhandled exception. System.InvalidOperationException: EXPECTED_FINALIZER_CAPTURE_CAPABILITY_EXCEPTION\n   at NativeFinalizerDiagnostic.Program.Main(String[] args) in /home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/Program.cs:line 34\n   at NativeFinalizerDiagnostic.Program.<Main>(String[] args)\n",
+      "digest": {
+        "sha256": "e2effed73a3990429cc34206997299f9d16ace53112d6c1901afed9359e1a5d0",
+        "bytes": 334
+      },
+      "verified_original": true
+    },
+    {
+      "meta": {
+        "path": "control/evidence/launcher.out.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "emitted_utf8_bytes": 0,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "",
+      "digest": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "verified_original": true
+    },
+    {
+      "meta": {
+        "path": "control/evidence/dump-storage-before.json",
+        "bytes": 1123,
+        "sha256": "3684be4e55ac2b073604f4fbb01614661d5d8335e698e7415ddef7725d126dcd",
+        "emitted_utf8_bytes": 1123,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "{\n  \"Root\": \"/home/runner/work/_temp/finalizer-dump-storage\",\n  \"Role\": \"control\",\n  \"Mount\": \"/home/runner/work/_temp/finalizer-dump-storage/control\",\n  \"BackingFile\": \"/home/runner/work/_temp/finalizer-dump-storage/control.img\",\n  \"LoopDevice\": \"/dev/loop0\",\n  \"MajorMinor\": \"7:0\",\n  \"MaximumBytes\": 268435456,\n  \"DeviceBytes\": 268435456,\n  \"FilesystemBytes\": 264289280,\n  \"AvailableBytes\": 264288768,\n  \"Filesystem\": \"vfat\",\n  \"MountInfo\": \"61 28 7:0 / /home/runner/work/_temp/finalizer-dump-storage/control rw,nosuid,nodev,noexec,relatime shared:316 - vfat /dev/loop0 rw,uid=1001,gid=1001,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro\",\n  \"Scope\": \"Dedicated fixed-size loopback FAT32 disk sink. FAT allocates/zero-fills file expansion rather than sparse holes. The backing/device maximum bounds aggregate data plus metadata; usable space is smaller, never larger. Raw dumps and crash reports additionally receive an explicit logical-length check. TMPDIR is outside this filesystem. This is disk storage with reclaimable page cache, not a quota-sized tmpfs RAM reservation.\"\n}",
+      "digest": {
+        "sha256": "3684be4e55ac2b073604f4fbb01614661d5d8335e698e7415ddef7725d126dcd",
+        "bytes": 1123
+      },
+      "verified_original": true,
+      "value": {
+        "Root": "/home/runner/work/_temp/finalizer-dump-storage",
+        "Role": "control",
+        "Mount": "/home/runner/work/_temp/finalizer-dump-storage/control",
+        "BackingFile": "/home/runner/work/_temp/finalizer-dump-storage/control.img",
+        "LoopDevice": "/dev/loop0",
+        "MajorMinor": "7:0",
+        "MaximumBytes": 268435456,
+        "DeviceBytes": 268435456,
+        "FilesystemBytes": 264289280,
+        "AvailableBytes": 264288768,
+        "Filesystem": "vfat",
+        "MountInfo": "61 28 7:0 / /home/runner/work/_temp/finalizer-dump-storage/control rw,nosuid,nodev,noexec,relatime shared:316 - vfat /dev/loop0 rw,uid=1001,gid=1001,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro",
+        "Scope": "Dedicated fixed-size loopback FAT32 disk sink. FAT allocates/zero-fills file expansion rather than sparse holes. The backing/device maximum bounds aggregate data plus metadata; usable space is smaller, never larger. Raw dumps and crash reports additionally receive an explicit logical-length check. TMPDIR is outside this filesystem. This is disk storage with reclaimable page cache, not a quota-sized tmpfs RAM reservation."
+      }
+    },
+    {
+      "meta": {
+        "path": "control/evidence/dump-storage-after.json",
+        "bytes": 1123,
+        "sha256": "3684be4e55ac2b073604f4fbb01614661d5d8335e698e7415ddef7725d126dcd",
+        "emitted_utf8_bytes": 1123,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "{\n  \"Root\": \"/home/runner/work/_temp/finalizer-dump-storage\",\n  \"Role\": \"control\",\n  \"Mount\": \"/home/runner/work/_temp/finalizer-dump-storage/control\",\n  \"BackingFile\": \"/home/runner/work/_temp/finalizer-dump-storage/control.img\",\n  \"LoopDevice\": \"/dev/loop0\",\n  \"MajorMinor\": \"7:0\",\n  \"MaximumBytes\": 268435456,\n  \"DeviceBytes\": 268435456,\n  \"FilesystemBytes\": 264289280,\n  \"AvailableBytes\": 264288768,\n  \"Filesystem\": \"vfat\",\n  \"MountInfo\": \"61 28 7:0 / /home/runner/work/_temp/finalizer-dump-storage/control rw,nosuid,nodev,noexec,relatime shared:316 - vfat /dev/loop0 rw,uid=1001,gid=1001,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro\",\n  \"Scope\": \"Dedicated fixed-size loopback FAT32 disk sink. FAT allocates/zero-fills file expansion rather than sparse holes. The backing/device maximum bounds aggregate data plus metadata; usable space is smaller, never larger. Raw dumps and crash reports additionally receive an explicit logical-length check. TMPDIR is outside this filesystem. This is disk storage with reclaimable page cache, not a quota-sized tmpfs RAM reservation.\"\n}",
+      "digest": {
+        "sha256": "3684be4e55ac2b073604f4fbb01614661d5d8335e698e7415ddef7725d126dcd",
+        "bytes": 1123
+      },
+      "verified_original": true,
+      "value": {
+        "Root": "/home/runner/work/_temp/finalizer-dump-storage",
+        "Role": "control",
+        "Mount": "/home/runner/work/_temp/finalizer-dump-storage/control",
+        "BackingFile": "/home/runner/work/_temp/finalizer-dump-storage/control.img",
+        "LoopDevice": "/dev/loop0",
+        "MajorMinor": "7:0",
+        "MaximumBytes": 268435456,
+        "DeviceBytes": 268435456,
+        "FilesystemBytes": 264289280,
+        "AvailableBytes": 264288768,
+        "Filesystem": "vfat",
+        "MountInfo": "61 28 7:0 / /home/runner/work/_temp/finalizer-dump-storage/control rw,nosuid,nodev,noexec,relatime shared:316 - vfat /dev/loop0 rw,uid=1001,gid=1001,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro",
+        "Scope": "Dedicated fixed-size loopback FAT32 disk sink. FAT allocates/zero-fills file expansion rather than sparse holes. The backing/device maximum bounds aggregate data plus metadata; usable space is smaller, never larger. Raw dumps and crash reports additionally receive an explicit logical-length check. TMPDIR is outside this filesystem. This is disk storage with reclaimable page cache, not a quota-sized tmpfs RAM reservation."
+      }
+    },
+    {
+      "meta": {
+        "path": "control/evidence/bootstrap-request.json",
+        "bytes": 888,
+        "sha256": "53442de5db9090a7c84a3937bd4be5f2c68c5e9df572bd0e67b6143583757f88",
+        "emitted_utf8_bytes": 888,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "{\n  \"selected_host_source\": \"Environment.ProcessPath\",\n  \"selected_host\": {\n    \"path\": \"/usr/share/dotnet/dotnet\",\n    \"bytes\": 68360,\n    \"sha256\": \"c74333747814ad5fdf5fe643393922001ff2e9019b53e8c075115ee26c9afef2\"\n  },\n  \"controller_assembly\": {\n    \"path\": \"/home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/bin/Release/net8.0/FinalizerDiagnostic.dll\",\n    \"bytes\": 130048,\n    \"sha256\": \"f916cb44070faa2c410f790c544d27f53b4590070bddf24a7d11a84a53eabf4e\"\n  },\n  \"controller_loaded_mvid\": \"58be33fc-e983-45e4-be27-c19c1446fbdb\",\n  \"controller_framework\": \".NET 8.0.34\",\n  \"controller_runtime_version\": \"8.0.34\",\n  \"environment_relation\": \"The exact same allowlisted environment, host, cwd and prlimit arguments are used for the subsequent deliberate exception.\",\n  \"scope\": \"Launch observation only; no host/SDK/runtime configuration is changed.\"\n}",
+      "digest": {
+        "sha256": "53442de5db9090a7c84a3937bd4be5f2c68c5e9df572bd0e67b6143583757f88",
+        "bytes": 888
+      },
+      "verified_original": true,
+      "value": {
+        "selected_host_source": "Environment.ProcessPath",
+        "selected_host": {
+          "path": "/usr/share/dotnet/dotnet",
+          "bytes": 68360,
+          "sha256": "c74333747814ad5fdf5fe643393922001ff2e9019b53e8c075115ee26c9afef2"
+        },
+        "controller_assembly": {
+          "path": "/home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/bin/Release/net8.0/FinalizerDiagnostic.dll",
+          "bytes": 130048,
+          "sha256": "f916cb44070faa2c410f790c544d27f53b4590070bddf24a7d11a84a53eabf4e"
+        },
+        "controller_loaded_mvid": "58be33fc-e983-45e4-be27-c19c1446fbdb",
+        "controller_framework": ".NET 8.0.34",
+        "controller_runtime_version": "8.0.34",
+        "environment_relation": "The exact same allowlisted environment, host, cwd and prlimit arguments are used for the subsequent deliberate exception.",
+        "scope": "Launch observation only; no host/SDK/runtime configuration is changed."
+      }
+    },
+    {
+      "meta": {
+        "path": "control/evidence/bootstrap.launch.json",
+        "bytes": 884,
+        "sha256": "4ad0759e6450cae3a3a9b863c765a47e724e3cb1dd61b99a3fdd97d4a36dbb68",
+        "emitted_utf8_bytes": 884,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "{\n  \"attempted_utc\": \"2026-12-01T18:02:23.1421101+00:00\",\n  \"executable\": {\n    \"path\": \"/usr/bin/prlimit\",\n    \"bytes\": 27536,\n    \"sha256\": \"17064f67e650d6152a6902b013aab496b54c87587c8eea6f5023aafee6154069\"\n  },\n  \"exact_executable_argument\": \"/usr/bin/prlimit\",\n  \"arguments\": [\n    \"--core=0\",\n    \"--\",\n    \"/usr/share/dotnet/dotnet\",\n    \"/home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/bin/Release/net8.0/FinalizerDiagnostic.dll\",\n    \"bootstrap\",\n    \"/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap-runtime.json\"\n  ],\n  \"working_directory\": \"/home/runner/work/_temp/finalizer-capture/control\",\n  \"deadline_seconds\": 60,\n  \"sampled_private_memory_bytes\": 268435456,\n  \"scope\": \"Recorded before Process.Start. Exact command and requested limits, not a claim that a child started or that this is its loaded runtime.\"\n}",
+      "digest": {
+        "sha256": "4ad0759e6450cae3a3a9b863c765a47e724e3cb1dd61b99a3fdd97d4a36dbb68",
+        "bytes": 884
+      },
+      "verified_original": true,
+      "value": {
+        "attempted_utc": "2026-12-01T18:02:23.1421101+00:00",
+        "executable": {
+          "path": "/usr/bin/prlimit",
+          "bytes": 27536,
+          "sha256": "17064f67e650d6152a6902b013aab496b54c87587c8eea6f5023aafee6154069"
+        },
+        "exact_executable_argument": "/usr/bin/prlimit",
+        "arguments": [
+          "--core=0",
+          "--",
+          "/usr/share/dotnet/dotnet",
+          "/home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/bin/Release/net8.0/FinalizerDiagnostic.dll",
+          "bootstrap",
+          "/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap-runtime.json"
+        ],
+        "working_directory": "/home/runner/work/_temp/finalizer-capture/control",
+        "deadline_seconds": 60,
+        "sampled_private_memory_bytes": 268435456,
+        "scope": "Recorded before Process.Start. Exact command and requested limits, not a claim that a child started or that this is its loaded runtime."
+      }
+    },
+    {
+      "meta": {
+        "path": "control/evidence/bootstrap-runtime.json",
+        "bytes": 2261,
+        "sha256": "45c81bc2fd6741d89f9472286b40ccee2e8417e0ac15191321bb6cd950ee8b5c",
+        "emitted_utf8_bytes": 2261,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "{\n  \"schema\": 1,\n  \"kind\": \"harmless_bootstrap\",\n  \"pid\": 3862,\n  \"started_utc\": \"2026-12-01T18:02:23.6159156+00:00\",\n  \"process_path\": \"/usr/share/dotnet/dotnet\",\n  \"executable\": {\n    \"path\": \"/usr/share/dotnet/dotnet\",\n    \"bytes\": 68360,\n    \"sha256\": \"c74333747814ad5fdf5fe643393922001ff2e9019b53e8c075115ee26c9afef2\"\n  },\n  \"arguments\": [\n    \"/home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/bin/Release/net8.0/FinalizerDiagnostic.dll\",\n    \"bootstrap\",\n    \"/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap-runtime.json\"\n  ],\n  \"working_directory\": \"/home/runner/work/_temp/finalizer-capture/control\",\n  \"framework\": \".NET 8.0.34\",\n  \"runtime_version\": \"8.0.34\",\n  \"architecture\": \"X64\",\n  \"assembly\": {\n    \"location\": \"/home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/bin/Release/net8.0/FinalizerDiagnostic.dll\",\n    \"loaded_mvid\": \"58be33fc-e983-45e4-be27-c19c1446fbdb\",\n    \"disk_mvid\": \"58be33fc-e983-45e4-be27-c19c1446fbdb\",\n    \"sha256\": \"f916cb44070faa2c410f790c544d27f53b4590070bddf24a7d11a84a53eabf4e\",\n    \"bytes\": 130048,\n    \"matched_disk_image\": true,\n    \"error\": null\n  },\n  \"corelib\": {\n    \"location\": \"/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Private.CoreLib.dll\",\n    \"loaded_mvid\": \"b6887050-424e-49d6-93ea-315d650e204d\",\n    \"disk_mvid\": \"b6887050-424e-49d6-93ea-315d650e204d\",\n    \"sha256\": \"b1d9ee654f162d62eb445e8d94584cef4e8c7c276d08f0c44b2fe26f5461598c\",\n    \"bytes\": 12775936,\n    \"matched_disk_image\": true,\n    \"error\": null\n  },\n  \"loaded_coreclr\": [\n    {\n      \"path\": \"/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\",\n      \"bytes\": 6916456,\n      \"sha256\": \"92a78b899cdaa84dc9844cf2916c13a2c75409e86d116c1b9164208f3192ca3c\"\n    }\n  ],\n  \"controller_runtimeconfig\": {\n    \"path\": \"/home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/bin/Release/net8.0/FinalizerDiagnostic.runtimeconfig.json\",\n    \"bytes\": 328,\n    \"sha256\": \"97c9700542b659150b230c3578b29530fd76ab01ec66a92cd16945e0245713df\"\n  },\n  \"diagnostic_valid\": true,\n  \"scope\": \"Actual standalone bootstrap process only. This does not establish the later Godot runtime/GC configuration.\"\n}",
+      "digest": {
+        "sha256": "45c81bc2fd6741d89f9472286b40ccee2e8417e0ac15191321bb6cd950ee8b5c",
+        "bytes": 2261
+      },
+      "verified_original": true,
+      "value": {
+        "schema": 1,
+        "kind": "harmless_bootstrap",
+        "pid": 3862,
+        "started_utc": "2026-12-01T18:02:23.6159156+00:00",
+        "process_path": "/usr/share/dotnet/dotnet",
+        "executable": {
+          "path": "/usr/share/dotnet/dotnet",
+          "bytes": 68360,
+          "sha256": "c74333747814ad5fdf5fe643393922001ff2e9019b53e8c075115ee26c9afef2"
+        },
+        "arguments": [
+          "/home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/bin/Release/net8.0/FinalizerDiagnostic.dll",
+          "bootstrap",
+          "/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap-runtime.json"
+        ],
+        "working_directory": "/home/runner/work/_temp/finalizer-capture/control",
+        "framework": ".NET 8.0.34",
+        "runtime_version": "8.0.34",
+        "architecture": "X64",
+        "assembly": {
+          "location": "/home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/bin/Release/net8.0/FinalizerDiagnostic.dll",
+          "loaded_mvid": "58be33fc-e983-45e4-be27-c19c1446fbdb",
+          "disk_mvid": "58be33fc-e983-45e4-be27-c19c1446fbdb",
+          "sha256": "f916cb44070faa2c410f790c544d27f53b4590070bddf24a7d11a84a53eabf4e",
+          "bytes": 130048,
+          "matched_disk_image": true,
+          "error": null
+        },
+        "corelib": {
+          "location": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Private.CoreLib.dll",
+          "loaded_mvid": "b6887050-424e-49d6-93ea-315d650e204d",
+          "disk_mvid": "b6887050-424e-49d6-93ea-315d650e204d",
+          "sha256": "b1d9ee654f162d62eb445e8d94584cef4e8c7c276d08f0c44b2fe26f5461598c",
+          "bytes": 12775936,
+          "matched_disk_image": true,
+          "error": null
+        },
+        "loaded_coreclr": [
+          {
+            "path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so",
+            "bytes": 6916456,
+            "sha256": "92a78b899cdaa84dc9844cf2916c13a2c75409e86d116c1b9164208f3192ca3c"
+          }
+        ],
+        "controller_runtimeconfig": {
+          "path": "/home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/bin/Release/net8.0/FinalizerDiagnostic.runtimeconfig.json",
+          "bytes": 328,
+          "sha256": "97c9700542b659150b230c3578b29530fd76ab01ec66a92cd16945e0245713df"
+        },
+        "diagnostic_valid": true,
+        "scope": "Actual standalone bootstrap process only. This does not establish the later Godot runtime/GC configuration."
+      }
+    },
+    {
+      "meta": {
+        "path": "control/evidence/bootstrap.process.json",
+        "bytes": 395,
+        "sha256": "6ef509ce2155961dcaa721989a6e15752e72e0110837b6a56d218573ce3540f7",
+        "emitted_utf8_bytes": 395,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "{\n  \"Pid\": 3862,\n  \"ExitCode\": 0,\n  \"Joined\": true,\n  \"Drained\": true,\n  \"Limit\": null,\n  \"PeakPrivateBytes\": 111206400,\n  \"Out\": \"/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.out.txt\",\n  \"Err\": \"/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.err.txt\",\n  \"Launch\": \"/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.launch.json\"\n}",
+      "digest": {
+        "sha256": "6ef509ce2155961dcaa721989a6e15752e72e0110837b6a56d218573ce3540f7",
+        "bytes": 395
+      },
+      "verified_original": true,
+      "value": {
+        "Pid": 3862,
+        "ExitCode": 0,
+        "Joined": true,
+        "Drained": true,
+        "Limit": null,
+        "PeakPrivateBytes": 111206400,
+        "Out": "/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.out.txt",
+        "Err": "/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.err.txt",
+        "Launch": "/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.launch.json"
+      }
+    },
+    {
+      "meta": {
+        "path": "control/evidence/bootstrap.err.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "emitted_utf8_bytes": 0,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "",
+      "digest": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "verified_original": true
+    },
+    {
+      "meta": {
+        "path": "control/evidence/bootstrap.out.txt",
+        "bytes": 55,
+        "sha256": "4331918f05e965b68e505ed7cc2e7a01c57ce20353ca102d2fa12cc73646fc1b",
+        "emitted_utf8_bytes": 55,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "FINALIZER_BOOTSTRAP pid=3862 runtime=8.0.34 valid=True\n",
+      "digest": {
+        "sha256": "4331918f05e965b68e505ed7cc2e7a01c57ce20353ca102d2fa12cc73646fc1b",
+        "bytes": 55
+      },
+      "verified_original": true
+    },
+    {
+      "meta": {
+        "path": "administrative/storage-control.json",
+        "bytes": 1123,
+        "sha256": "3684be4e55ac2b073604f4fbb01614661d5d8335e698e7415ddef7725d126dcd",
+        "emitted_utf8_bytes": 1123,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "{\n  \"Root\": \"/home/runner/work/_temp/finalizer-dump-storage\",\n  \"Role\": \"control\",\n  \"Mount\": \"/home/runner/work/_temp/finalizer-dump-storage/control\",\n  \"BackingFile\": \"/home/runner/work/_temp/finalizer-dump-storage/control.img\",\n  \"LoopDevice\": \"/dev/loop0\",\n  \"MajorMinor\": \"7:0\",\n  \"MaximumBytes\": 268435456,\n  \"DeviceBytes\": 268435456,\n  \"FilesystemBytes\": 264289280,\n  \"AvailableBytes\": 264288768,\n  \"Filesystem\": \"vfat\",\n  \"MountInfo\": \"61 28 7:0 / /home/runner/work/_temp/finalizer-dump-storage/control rw,nosuid,nodev,noexec,relatime shared:316 - vfat /dev/loop0 rw,uid=1001,gid=1001,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro\",\n  \"Scope\": \"Dedicated fixed-size loopback FAT32 disk sink. FAT allocates/zero-fills file expansion rather than sparse holes. The backing/device maximum bounds aggregate data plus metadata; usable space is smaller, never larger. Raw dumps and crash reports additionally receive an explicit logical-length check. TMPDIR is outside this filesystem. This is disk storage with reclaimable page cache, not a quota-sized tmpfs RAM reservation.\"\n}",
+      "digest": {
+        "sha256": "3684be4e55ac2b073604f4fbb01614661d5d8335e698e7415ddef7725d126dcd",
+        "bytes": 1123
+      },
+      "verified_original": true,
+      "value": {
+        "Root": "/home/runner/work/_temp/finalizer-dump-storage",
+        "Role": "control",
+        "Mount": "/home/runner/work/_temp/finalizer-dump-storage/control",
+        "BackingFile": "/home/runner/work/_temp/finalizer-dump-storage/control.img",
+        "LoopDevice": "/dev/loop0",
+        "MajorMinor": "7:0",
+        "MaximumBytes": 268435456,
+        "DeviceBytes": 268435456,
+        "FilesystemBytes": 264289280,
+        "AvailableBytes": 264288768,
+        "Filesystem": "vfat",
+        "MountInfo": "61 28 7:0 / /home/runner/work/_temp/finalizer-dump-storage/control rw,nosuid,nodev,noexec,relatime shared:316 - vfat /dev/loop0 rw,uid=1001,gid=1001,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro",
+        "Scope": "Dedicated fixed-size loopback FAT32 disk sink. FAT allocates/zero-fills file expansion rather than sparse holes. The backing/device maximum bounds aggregate data plus metadata; usable space is smaller, never larger. Raw dumps and crash reports additionally receive an explicit logical-length check. TMPDIR is outside this filesystem. This is disk storage with reclaimable page cache, not a quota-sized tmpfs RAM reservation."
+      }
+    },
+    {
+      "meta": {
+        "path": "administrative/storage-game.json",
+        "bytes": 1116,
+        "sha256": "2b575c22220498f6de5138d70756589395cda9ed1edf838f444af808bb694ce0",
+        "emitted_utf8_bytes": 1116,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "{\n  \"Root\": \"/home/runner/work/_temp/finalizer-dump-storage\",\n  \"Role\": \"game\",\n  \"Mount\": \"/home/runner/work/_temp/finalizer-dump-storage/game\",\n  \"BackingFile\": \"/home/runner/work/_temp/finalizer-dump-storage/game.img\",\n  \"LoopDevice\": \"/dev/loop1\",\n  \"MajorMinor\": \"7:1\",\n  \"MaximumBytes\": 2147483648,\n  \"DeviceBytes\": 2147483648,\n  \"FilesystemBytes\": 2143272960,\n  \"AvailableBytes\": 2143268864,\n  \"Filesystem\": \"vfat\",\n  \"MountInfo\": \"102 28 7:1 / /home/runner/work/_temp/finalizer-dump-storage/game rw,nosuid,nodev,noexec,relatime shared:333 - vfat /dev/loop1 rw,uid=1001,gid=1001,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro\",\n  \"Scope\": \"Dedicated fixed-size loopback FAT32 disk sink. FAT allocates/zero-fills file expansion rather than sparse holes. The backing/device maximum bounds aggregate data plus metadata; usable space is smaller, never larger. Raw dumps and crash reports additionally receive an explicit logical-length check. TMPDIR is outside this filesystem. This is disk storage with reclaimable page cache, not a quota-sized tmpfs RAM reservation.\"\n}",
+      "digest": {
+        "sha256": "2b575c22220498f6de5138d70756589395cda9ed1edf838f444af808bb694ce0",
+        "bytes": 1116
+      },
+      "verified_original": true,
+      "value": {
+        "Root": "/home/runner/work/_temp/finalizer-dump-storage",
+        "Role": "game",
+        "Mount": "/home/runner/work/_temp/finalizer-dump-storage/game",
+        "BackingFile": "/home/runner/work/_temp/finalizer-dump-storage/game.img",
+        "LoopDevice": "/dev/loop1",
+        "MajorMinor": "7:1",
+        "MaximumBytes": 2147483648,
+        "DeviceBytes": 2147483648,
+        "FilesystemBytes": 2143272960,
+        "AvailableBytes": 2143268864,
+        "Filesystem": "vfat",
+        "MountInfo": "102 28 7:1 / /home/runner/work/_temp/finalizer-dump-storage/game rw,nosuid,nodev,noexec,relatime shared:333 - vfat /dev/loop1 rw,uid=1001,gid=1001,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro",
+        "Scope": "Dedicated fixed-size loopback FAT32 disk sink. FAT allocates/zero-fills file expansion rather than sparse holes. The backing/device maximum bounds aggregate data plus metadata; usable space is smaller, never larger. Raw dumps and crash reports additionally receive an explicit logical-length check. TMPDIR is outside this filesystem. This is disk storage with reclaimable page cache, not a quota-sized tmpfs RAM reservation."
+      }
+    },
+    {
+      "meta": {
+        "path": "administrative/storage-release.json",
+        "bytes": 779,
+        "sha256": "e7892373c1c6d60d3119d46f3f420f566a0ac9c61f52aaedbeef7f6a55205c9f",
+        "emitted_utf8_bytes": 779,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "{\n  \"safe_to_release\": true,\n  \"rows\": [\n    {\n      \"role\": \"control\",\n      \"capture_present\": true,\n      \"owned_processes_finished\": true,\n      \"private_cleanup_succeeded\": true,\n      \"safe_to_release\": true\n    },\n    {\n      \"role\": \"candidate\",\n      \"capture_present\": true,\n      \"owned_processes_finished\": true,\n      \"private_cleanup_succeeded\": true,\n      \"safe_to_release\": true\n    },\n    {\n      \"role\": \"baseline\",\n      \"capture_present\": false,\n      \"launch_attempt_recorded\": false,\n      \"safe_to_release\": true,\n      \"scope\": \"Every owned process records its launch before Start. Missing capture after an attempt is unresolved ownership.\"\n    }\n  ],\n  \"scope\": \"Storage cleanup permission only; this never changes a failed native/capability outcome.\"\n}",
+      "digest": {
+        "sha256": "e7892373c1c6d60d3119d46f3f420f566a0ac9c61f52aaedbeef7f6a55205c9f",
+        "bytes": 779
+      },
+      "verified_original": true,
+      "value": {
+        "safe_to_release": true,
+        "rows": [
+          {
+            "role": "control",
+            "capture_present": true,
+            "owned_processes_finished": true,
+            "private_cleanup_succeeded": true,
+            "safe_to_release": true
+          },
+          {
+            "role": "candidate",
+            "capture_present": true,
+            "owned_processes_finished": true,
+            "private_cleanup_succeeded": true,
+            "safe_to_release": true
+          },
+          {
+            "role": "baseline",
+            "capture_present": false,
+            "launch_attempt_recorded": false,
+            "safe_to_release": true,
+            "scope": "Every owned process records its launch before Start. Missing capture after an attempt is unresolved ownership."
+          }
+        ],
+        "scope": "Storage cleanup permission only; this never changes a failed native/capability outcome."
+      }
+    },
+    {
+      "meta": {
+        "path": "administrative/storage-cleanup.json",
+        "bytes": 236,
+        "sha256": "4d4624654893840b3d7b0decb4614221234929ad9076179f76849d6cb910b486",
+        "emitted_utf8_bytes": 236,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "{\"all_storage_cleanup_completed\":true,\"cleanup_exit\":0,\"log_exit\":0,\"scope\":\"Ordinary unmount, verified detach and image deletion only after C# release permission; no force or lazy unmount. Original capture outcome remains unchanged.\"}\n",
+      "digest": {
+        "sha256": "4d4624654893840b3d7b0decb4614221234929ad9076179f76849d6cb910b486",
+        "bytes": 236
+      },
+      "verified_original": true,
+      "value": {
+        "all_storage_cleanup_completed": true,
+        "cleanup_exit": 0,
+        "log_exit": 0,
+        "scope": "Ordinary unmount, verified detach and image deletion only after C# release permission; no force or lazy unmount. Original capture outcome remains unchanged."
+      }
+    },
+    {
+      "meta": {
+        "path": "administrative/storage-prepare.log",
+        "bytes": 460,
+        "sha256": "ec14a3ce852761e13194552a1843527506e9b06f53a28d818d37b1899dfcd3d0",
+        "emitted_utf8_bytes": 460,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "mkfs.fat 4.2 (2021-01-31)\nFINALIZER_STORAGE prepared role=control backing=/home/runner/work/_temp/finalizer-dump-storage/control.img loop=/dev/loop0 maximum_bytes=268435456 mount=/home/runner/work/_temp/finalizer-dump-storage/control\nmkfs.fat 4.2 (2021-01-31)\nFINALIZER_STORAGE prepared role=game backing=/home/runner/work/_temp/finalizer-dump-storage/game.img loop=/dev/loop1 maximum_bytes=2147483648 mount=/home/runner/work/_temp/finalizer-dump-storage/game\n",
+      "digest": {
+        "sha256": "ec14a3ce852761e13194552a1843527506e9b06f53a28d818d37b1899dfcd3d0",
+        "bytes": 460
+      },
+      "verified_original": true
+    },
+    {
+      "meta": {
+        "path": "administrative/storage-cleanup.log",
+        "bytes": 109,
+        "sha256": "cc52a5b1d5b980591fa2a5012cf67095fa0f9c67f054b76871758333f8ce1c38",
+        "emitted_utf8_bytes": 109,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "FINALIZER_STORAGE released role=control loop=/dev/loop0\nFINALIZER_STORAGE released role=game loop=/dev/loop1\n",
+      "digest": {
+        "sha256": "cc52a5b1d5b980591fa2a5012cf67095fa0f9c67f054b76871758333f8ce1c38",
+        "bytes": 109
+      },
+      "verified_original": true
+    },
+    {
+      "meta": {
+        "path": "control/evidence/tracker-type.json",
+        "bytes": 446,
+        "sha256": "41088b90da850e3d27da07b4b02a8e52a1a63e7287f56206b3faf83b9f0b437d",
+        "emitted_utf8_bytes": 446,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "{\n  \"requested_assembly\": \"FinalizerDiagnostic.dll\",\n  \"requested_type\": \"NativeFinalizerDiagnostic.SyntheticRoot\",\n  \"module\": \"0x7fcd45accec8\",\n  \"method_table\": \"0x7fcd45b24ce8\",\n  \"ee_class\": \"0x7fcd45b07510\",\n  \"resolution\": \"Exact name2ee Assembly/Name/Module -\\u003E MethodTable -\\u003E dumpmt explicit EEClass -\\u003E dumpclass identity.\",\n  \"scope\": \"No heap search, address-kind substitution, or fallback when EEClass is unavailable.\"\n}",
+      "digest": {
+        "sha256": "41088b90da850e3d27da07b4b02a8e52a1a63e7287f56206b3faf83b9f0b437d",
+        "bytes": 446
+      },
+      "verified_original": true,
+      "value": {
+        "requested_assembly": "FinalizerDiagnostic.dll",
+        "requested_type": "NativeFinalizerDiagnostic.SyntheticRoot",
+        "module": "0x7fcd45accec8",
+        "method_table": "0x7fcd45b24ce8",
+        "ee_class": "0x7fcd45b07510",
+        "resolution": "Exact name2ee Assembly/Name/Module -> MethodTable -> dumpmt explicit EEClass -> dumpclass identity.",
+        "scope": "No heap search, address-kind substitution, or fallback when EEClass is unavailable."
+      }
+    },
+    {
+      "meta": {
+        "path": "control/evidence/sos-01-method-table.out.txt",
+        "bytes": 692,
+        "sha256": "f6d2b9256fd0e8cbb2c15789f6aa1a29d4840794f06e90b176e3fefc72060381",
+        "emitted_utf8_bytes": 692,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "Loading core dump: /home/runner/work/_temp/finalizer-dump-storage/control/capture-e406647292d242d68499ea109a8c67a8/core.3877 ...\nParent:              00007fcd45975ad8\nEEClass:             00007FCD45B07510\nModule:              00007FCD45ACCEC8\nName:                NativeFinalizerDiagnostic.SyntheticRoot\nmdToken:             0000000002000018\nFile:                /home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/bin/Release/net8.0/FinalizerDiagnostic.dll\nAssemblyLoadContext: Default ALC - The managed instance of this context doesn't exist yet.\nBaseSize:            0x18\nHas GC Pointers:     false\nNumber of Methods:   6\nNumber of IFaces in IFaceMap: 0\n",
+      "digest": {
+        "sha256": "f6d2b9256fd0e8cbb2c15789f6aa1a29d4840794f06e90b176e3fefc72060381",
+        "bytes": 692
+      },
+      "verified_original": true
+    },
+    {
+      "meta": {
+        "path": "control/evidence/sos-01-method-table.err.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "emitted_utf8_bytes": 0,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "",
+      "digest": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "verified_original": true
+    },
+    {
+      "meta": {
+        "path": "control/evidence/fault-context-candidates.json",
+        "bytes": 373,
+        "sha256": "7fd01421a67c4c3b4799d805051304afa0c4e76f384c82c91aeccd1f6500b91a",
+        "emitted_utf8_bytes": 373,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "{\n  \"named_exception_addresses\": [\n    \"0x7f8d2e809868\"\n  ],\n  \"try_remove_stack_ip_candidates\": [],\n  \"scope\": \"At most four named exception pointers and four stack-derived TryRemoveInternal IP candidates. Missing candidates are not evidence that fields were valid. GDB\\u0027s current PC below is post-abort state, not necessarily the original managed null dereference.\"\n}",
+      "digest": {
+        "sha256": "7fd01421a67c4c3b4799d805051304afa0c4e76f384c82c91aeccd1f6500b91a",
+        "bytes": 373
+      },
+      "verified_original": true,
+      "value": {
+        "named_exception_addresses": [
+          "0x7f8d2e809868"
+        ],
+        "try_remove_stack_ip_candidates": [],
+        "scope": "At most four named exception pointers and four stack-derived TryRemoveInternal IP candidates. Missing candidates are not evidence that fields were valid. GDB's current PC below is post-abort state, not necessarily the original managed null dereference."
+      }
+    },
+    {
+      "meta": {
+        "path": "control/evidence/sos-06-named-exceptions.out.txt",
+        "bytes": 1362,
+        "sha256": "5b19067e9752dd12cede3ca30dd0d7252cb80b815a4543f8c8caf1f0963f76bf",
+        "emitted_utf8_bytes": 1362,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "Loading core dump: /home/runner/work/_temp/finalizer-dump-storage/control/capture-e406647292d242d68499ea109a8c67a8/core.3877 ...\nException object: 00007f8d2e809868\nException type:   System.InvalidOperationException\nMessage:          EXPECTED_FINALIZER_CAPTURE_CAPABILITY_EXCEPTION\nInnerException:   <none>\nStackTrace (generated):\n    SP               IP               Function\n    00007FFCA208EE50 00007FCD45A41C99 FinalizerDiagnostic.dll!NativeFinalizerDiagnostic.Program+<Main>d__6.MoveNext()+0x159\n    00007FFCA208EFF0 00007FCD45A435D9 System.Private.CoreLib.dll!System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw()+0x39\n    00007FFCA208F010 00007FCD44EF62B6 System.Private.CoreLib.dll!System.Runtime.CompilerServices.TaskAwaiter.ThrowForNonSuccess(System.Threading.Tasks.Task)+0x66\n    00007FFCA208F040 00007FCD44EF6230 System.Private.CoreLib.dll!System.Runtime.CompilerServices.TaskAwaiter.HandleNonSuccessAndDebuggerNotification(System.Threading.Tasks.Task, System.Threading.Tasks.ConfigureAwaitOptions)+0x50\n    00007FFCA208F060 00007FCD44FFD9A7 System.Private.CoreLib.dll!System.Runtime.CompilerServices.TaskAwaiter`1[[System.Int32, System.Private.CoreLib]].GetResult()+0x27\n    00007FFCA208F070 00007FCD45A41956 FinalizerDiagnostic.dll!NativeFinalizerDiagnostic.Program.<Main>(System.String[])+0x36\n\nStackTraceString: <none>\nHResult: 80131509\n",
+      "digest": {
+        "sha256": "5b19067e9752dd12cede3ca30dd0d7252cb80b815a4543f8c8caf1f0963f76bf",
+        "bytes": 1362
+      },
+      "verified_original": true
+    },
+    {
+      "meta": {
+        "path": "control/evidence/sos-02-static.out.txt",
+        "bytes": 816,
+        "sha256": "96f0d344198a84a9247c3a546dffb20d589b5f70977d8fdb6b1fd751f6f7a2b7",
+        "emitted_utf8_bytes": 816,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "Loading core dump: /home/runner/work/_temp/finalizer-dump-storage/control/capture-e406647292d242d68499ea109a8c67a8/core.3877 ...\nClass Name:      NativeFinalizerDiagnostic.SyntheticRoot\nmdToken:         0000000002000018\nFile:            /home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/bin/Release/net8.0/FinalizerDiagnostic.dll\nParent Class:    00007fcd4596cc98\nModule:          00007fcd45accec8\nMethod Table:    00007fcd45b24ce8\nClass Attributes:    00100180  Abstract Sealed \nVtable Slots:    4\nTotal Method Slots:  5\nNumInstanceFields:   0\nNumStaticFields:     1\n              MT    Field   Offset                 Type   VT     Attr            Value Name\n00007fcd45b27798 0400008c        8 ...Private.CoreLib]]   No   static 00007f8d2e809480 <OtherInstances>k__BackingField\n",
+      "digest": {
+        "sha256": "96f0d344198a84a9247c3a546dffb20d589b5f70977d8fdb6b1fd751f6f7a2b7",
+        "bytes": 816
+      },
+      "verified_original": true
+    },
+    {
+      "meta": {
+        "path": "control/evidence/sos-03-dictionary.out.txt",
+        "bytes": 996,
+        "sha256": "86e82f60e6c45bdc4ba79ca1c6d7f87086e42dc2be23dc46954cd7caa9a3abac",
+        "emitted_utf8_bytes": 996,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "Loading core dump: /home/runner/work/_temp/finalizer-dump-storage/control/capture-e406647292d242d68499ea109a8c67a8/core.3877 ...\nName:        System.Collections.Concurrent.ConcurrentDictionary`2[[System.WeakReference`1[[System.IDisposable, System.Private.CoreLib]], System.Private.CoreLib],[System.Byte, System.Private.CoreLib]]\nMethodTable: 00007fcd45b27798\nSize:        32(0x20) bytes\nFile:        /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Collections.Concurrent.dll\nFields:\n              MT    Field   Offset                 Type   VT     Attr            Value Name\n00007fcd45c51540 04000024        8 ...Private.CoreLib]]   No instance 00007f8d2e8097f0 _tables\n00007fcd459b0980 04000025       10         System.Int32  Yes instance                9 _budget\n00007fcd4597cb08 04000026       14       System.Boolean  Yes instance                1 _growLockArray\n00007fcd4597cb08 04000027       15       System.Boolean  Yes instance                1 _comparerIsDefaultForClasses\n",
+      "digest": {
+        "sha256": "86e82f60e6c45bdc4ba79ca1c6d7f87086e42dc2be23dc46954cd7caa9a3abac",
+        "bytes": 996
+      },
+      "verified_original": true
+    },
+    {
+      "meta": {
+        "path": "control/evidence/sos-04-tables.out.txt",
+        "bytes": 1098,
+        "sha256": "3d7a9c4b984ee422310cc0001dba302102bf74b0cce4d58d77cd90f7ac4c72ed",
+        "emitted_utf8_bytes": 1098,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "Loading core dump: /home/runner/work/_temp/finalizer-dump-storage/control/capture-e406647292d242d68499ea109a8c67a8/core.3877 ...\nName:        System.Collections.Concurrent.ConcurrentDictionary`2+Tables[[System.WeakReference`1[[System.IDisposable, System.Private.CoreLib]], System.Private.CoreLib],[System.Byte, System.Private.CoreLib]]\nMethodTable: 00007fcd45c515f0\nSize:        56(0x38) bytes\nFile:        /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Collections.Concurrent.dll\nFields:\n              MT    Field   Offset                 Type   VT     Attr            Value Name\n00007fcd45ac85f0 04000033        8 ...Private.CoreLib]]   No instance 00007f8d2e8097d8 _comparer\n00007fcd45c529f8 04000034       10 ...ivate.CoreLib]][]   No instance 00007f8d2e809548 _buckets\n00007fcd459db5d8 04000035       28        System.UInt64  Yes instance 498560650640798693 _fastModBucketsMultiplier\n00007fcd4597bf70 04000036       18      System.Object[]   No instance 00007f8d2e8094a0 _locks\n00007fcd45a289e0 04000037       20       System.Int32[]   No instance 00007f8d2e809520 _countPerLock\n",
+      "digest": {
+        "sha256": "3d7a9c4b984ee422310cc0001dba302102bf74b0cce4d58d77cd90f7ac4c72ed",
+        "bytes": 1098
+      },
+      "verified_original": true
+    },
+    {
+      "meta": {
+        "path": "control/evidence/sos-05-table-owners.out.txt",
+        "bytes": 1109,
+        "sha256": "647729eecb88fd95e5392e76f4a87fd63dceb0230f1f8b2c92c216439fec1c33",
+        "emitted_utf8_bytes": 1109,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "Loading core dump: /home/runner/work/_temp/finalizer-dump-storage/control/capture-e406647292d242d68499ea109a8c67a8/core.3877 ...\nName:        System.Collections.Generic.ObjectEqualityComparer`1[[System.WeakReference`1[[System.IDisposable, System.Private.CoreLib]], System.Private.CoreLib]]\nMethodTable: 00007fcd45c512d0\nSize:        24(0x18) bytes\nFile:        /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Private.CoreLib.dll\nFields:\nNone\nName:        System.Object[]\nMethodTable: 00007fcd4597bf70\nSize:        56(0x38) bytes\nArray:       Rank 1, Number of elements 4, Type CLASS\nFields:\nNone\nName:        System.Collections.Concurrent.ConcurrentDictionary`2+VolatileNode[[System.WeakReference`1[[System.IDisposable, System.Private.CoreLib]], System.Private.CoreLib],[System.Byte, System.Private.CoreLib]][]\nMethodTable: 00007fcd45b2bb60\nSize:        320(0x140) bytes\nArray:       Rank 1, Number of elements 37, Type VALUETYPE\nFields:\nNone\nName:        System.Int32[]\nMethodTable: 00007fcd45a289e0\nSize:        40(0x28) bytes\nArray:       Rank 1, Number of elements 4, Type Int32\nFields:\nNone\n",
+      "digest": {
+        "sha256": "647729eecb88fd95e5392e76f4a87fd63dceb0230f1f8b2c92c216439fec1c33",
+        "bytes": 1109
+      },
+      "verified_original": true
+    },
+    {
+      "meta": {
+        "path": "control/evidence/sos-01-stacks.out.txt",
+        "bytes": 7540,
+        "sha256": "5f2b50d6df6c9d038c08f51a4822eadde9a695e1452f77f57493746dde2550b2",
+        "emitted_utf8_bytes": 7540,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "Loading core dump: /home/runner/work/_temp/finalizer-dump-storage/control/capture-e406647292d242d68499ea109a8c67a8/core.3877 ...\n8.0.3426.52217\n8.0.3426.52217 @Commit: b455eab3a099cbec2bbd8e5b1b4703177c325284\nWorkstation mode\nSOS Version: 10.0.15.501 @Commit: ad724c4b85e7ae775e42f393c6e95a7557a57954\nThreadCount:      3\nUnstartedThread:  0\nBackgroundThread: 2\nPendingThread:    0\nDeadThread:       0\nHosted Runtime:   no\n                                                                                                            Lock  \n DBG   ID     OSID ThreadOBJ           State GC Mode     GC Alloc Context                  Domain           Count Apt Exception\n   0    1      f25 000055E1F7F4F090    20020 Preemptive  00007F8D2E8154E0:00007F8D2E817030 000055E1F7F362C0 -00001 Ukn System.InvalidOperationException 00007f8d2e809868\n   5    2      f2a 000055E1F7F56530    21220 Preemptive  0000000000000000:0000000000000000 000055E1F7F362C0 -00001 Ukn (Finalizer) \n   6    3      f2b 000055E1F7F88D80    21220 Preemptive  0000000000000000:0000000000000000 000055E1F7F362C0 -00001 Ukn \nOS Thread Id: 0xf25\n        Child SP               IP Call Site\n00007FFCA208EED0 00007fcdc45108d3 [HelperMethodFrame: 00007ffca208eed0] \n    rsp=00007ffca208d330 rbp=00007ffca208d350 rip=00007fcdc45108d3\n    rax=fffffffffffffe00 rbx=0000000000000000 rcx=00007fcdc45108d3\n    rdx=0000000000000000 rsi=00007ffca208d374 rdi=0000000000000f2c\n     r8=0000000000000000  r9=0000000000000000 r10=0000000000000000\n    r11=0000000000000293 r12=0000000000000000 r13=00007ffca208d3f8\n    r14=0000000000000000 r15=0000000000000f2c\n00007FFCA208EFF0 00007FCD45A435DA System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw() [/_/src/libraries/System.Private.CoreLib/src/System/Runtime/ExceptionServices/ExceptionDispatchInfo.cs @ 53]\n    PARAMETERS:\n        this (0x00007FFCA208EFF8) = 0x00007f8d2e809a38\n\n    rsp=00007ffca208eff0 rbp=00007ffca208f000 rip=00007fcd45a435da\n    rax=fffffffffffffe00 rbx=00007f8d2e809930 rcx=00007fcdc45108d3\n    rdx=0000000000000000 rsi=00007ffca208d374 rdi=0000000000000f2c\n     r8=0000000000000000  r9=0000000000000000 r10=0000000000000000\n    r11=0000000000000293 r12=0000000000000000 r13=0000000000000000\n    r14=00007f8d2e8099f8 r15=00007f8d2e8099c8\n00007FFCA208F010 00007FCD44EF62B7 System.Runtime.CompilerServices.TaskAwaiter.ThrowForNonSuccess(System.Threading.Tasks.Task) [/_/src/libraries/System.Private.CoreLib/src/System/Runtime/CompilerServices/TaskAwaiter.cs @ 154]\n    PARAMETERS:\n        task = <no data>\n    LOCALS:\n        <no data>\n        <no data>\n        <no data>\n\n    rsp=00007ffca208f010 rbp=00007ffca208f030 rip=00007fcd44ef62b7\n    rax=fffffffffffffe00 rbx=00007f8d2e809930 rcx=00007fcdc45108d3\n    rdx=0000000000000000 rsi=00007ffca208d374 rdi=0000000000000f2c\n     r8=0000000000000000  r9=0000000000000000 r10=0000000000000000\n    r11=0000000000000293 r12=0000000000000000 r13=0000000000000000\n    r14=00007f8d2e8099f8 r15=00007f8d2e8099c8\n00007FFCA208F040 00007FCD44EF6231 System.Runtime.CompilerServices.TaskAwaiter.HandleNonSuccessAndDebuggerNotification(System.Threading.Tasks.Task, System.Threading.Tasks.ConfigureAwaitOptions) [/_/src/libraries/System.Private.CoreLib/src/System/Runtime/CompilerServices/TaskAwaiter.cs @ 118]\n    PARAMETERS:\n        task (<CLR reg>) = 0x00007f8d2e809930\n        options = <no data>\n    LOCALS:\n        <no data>\n        <no data>\n\n    rsp=00007ffca208f040 rbp=00007ffca208f050 rip=00007fcd44ef6231\n    rax=fffffffffffffe00 rbx=00007f8d2e809930 rcx=00007fcdc45108d3\n    rdx=0000000000000000 rsi=00007ffca208d374 rdi=0000000000000f2c\n     r8=0000000000000000  r9=0000000000000000 r10=0000000000000000\n    r11=0000000000000293 r12=0000000000000000 r13=0000000000000000\n    r14=00007ffca208f378 r15=0000000000000000\n00007FFCA208F060 00007FCD44FFD9A8 System.Runtime.CompilerServices.TaskAwaiter`1[[System.Int32, System.Private.CoreLib]].GetResult() [/_/src/libraries/System.Private.CoreLib/src/System/Runtime/CompilerServices/TaskAwaiter.cs @ 335]\n    PARAMETERS:\n        this (<CLR reg>) = 0x00007ffca208f070\n\n    rsp=00007ffca208f060 rbp=00007ffca208f080 rip=00007fcd44ffd9a8\n    rax=fffffffffffffe00 rbx=00007ffca208f070 rcx=00007fcdc45108d3\n    rdx=0000000000000000 rsi=00007ffca208d374 rdi=0000000000000f2c\n     r8=0000000000000000  r9=0000000000000000 r10=0000000000000000\n    r11=0000000000000293 r12=0000000000000000 r13=0000000000000000\n    r14=00007ffca208f378 r15=00007ffca208f400\n00007FFCA208F070 00007FCD45A41957 NativeFinalizerDiagnostic.Program.<Main>(System.String[])\n    PARAMETERS:\n        args (0x00007FFCA208F078) = 0x00007f8d2e8088b0\n    LOCALS:\n        0x00007FFCA208F070 = 0x00007f8d2e809930\n\n    rsp=00007ffca208f070 rbp=00007ffca208f080 rip=00007fcd45a41957\n    rax=fffffffffffffe00 rbx=00007ffca208f210 rcx=00007fcdc45108d3\n    rdx=0000000000000000 rsi=00007ffca208d374 rdi=0000000000000f2c\n     r8=0000000000000000  r9=0000000000000000 r10=0000000000000000\n    r11=0000000000000293 r12=0000000000000000 r13=0000000000000000\n    r14=00007ffca208f378 r15=00007ffca208f400\nOS Thread Id: 0xf2a\n        Child SP               IP Call Site\n00007FCD33FFED00 00007fcdc4498e31 [DebuggerU2MCatchHandlerFrame: 00007fcd33ffed00] \n    rsp=00007fcd33ffe5c0 rbp=00007fcd33ffe600 rip=00007fcdc4498e31\n    rax=fffffffffffffdfc rbx=000055e1f7f57d78 rcx=00007fcdc4498e31\n    rdx=0000000000000000 rsi=0000000000000089 rdi=000055e1f7f57da0\n     r8=00000000ffffffff  r9=0000000000000000 r10=00007fcd33ffe700\n    r11=0000000000000246 r12=0000000000000000 r13=0000000000000000\n    r14=000055e1f7f57d50 r15=000055e1f7f57da0\nOS Thread Id: 0xf2b\n        Child SP               IP Call Site\n00007FCD321FED00 00007fcdc4498e31 [DebuggerU2MCatchHandlerFrame: 00007fcd321fed00] \n    rsp=00007fcd321fe9f0 rbp=00007fcd321fea30 rip=00007fcdc4498e31\n    rax=fffffffffffffdfc rbx=000055e1f7f8aa48 rcx=00007fcdc4498e31\n    rdx=0000000000000000 rsi=0000000000000089 rdi=000055e1f7f8aa70\n     r8=00000000ffffffff  r9=0000000000000000 r10=00007fcd321feb30\n    r11=0000000000000246 r12=0000000000000000 r13=0000000000000000\n    r14=000055e1f7f8aa20 r15=000055e1f7f8aa70\nException object: 00007f8d2e809868\nException type:   System.InvalidOperationException\nMessage:          EXPECTED_FINALIZER_CAPTURE_CAPABILITY_EXCEPTION\nInnerException:   <none>\nStackTrace (generated):\n    SP               IP               Function\n    00007FFCA208EE50 00007FCD45A41C99 FinalizerDiagnostic.dll!NativeFinalizerDiagnostic.Program+<Main>d__6.MoveNext()+0x159\n    00007FFCA208EFF0 00007FCD45A435D9 System.Private.CoreLib.dll!System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw()+0x39\n    00007FFCA208F010 00007FCD44EF62B6 System.Private.CoreLib.dll!System.Runtime.CompilerServices.TaskAwaiter.ThrowForNonSuccess(System.Threading.Tasks.Task)+0x66\n    00007FFCA208F040 00007FCD44EF6230 System.Private.CoreLib.dll!System.Runtime.CompilerServices.TaskAwaiter.HandleNonSuccessAndDebuggerNotification(System.Threading.Tasks.Task, System.Threading.Tasks.ConfigureAwaitOptions)+0x50\n    00007FFCA208F060 00007FCD44FFD9A7 System.Private.CoreLib.dll!System.Runtime.CompilerServices.TaskAwaiter`1[[System.Int32, System.Private.CoreLib]].GetResult()+0x27\n    00007FFCA208F070 00007FCD45A41956 FinalizerDiagnostic.dll!NativeFinalizerDiagnostic.Program.<Main>(System.String[])+0x36\n\nStackTraceString: <none>\nHResult: 80131509\nModule:      00007fcd45accec8\nAssembly:    FinalizerDiagnostic.dll\nToken:       0000000002000018\nMethodTable: 00007fcd45b24ce8\nName:        NativeFinalizerDiagnostic.SyntheticRoot\n",
+      "digest": {
+        "sha256": "5f2b50d6df6c9d038c08f51a4822eadde9a695e1452f77f57493746dde2550b2",
+        "bytes": 7540
+      },
+      "verified_original": true
+    },
+    {
+      "meta": {
+        "path": "control/evidence/sos-01-stacks.err.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "emitted_utf8_bytes": 0,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "",
+      "digest": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "verified_original": true
+    },
+    {
+      "meta": {
+        "path": "control/evidence/gdb-postmortem.out.txt",
+        "bytes": 11250,
+        "sha256": "45e2dd6bfeb02fc5f1cbd6eb73c3b95cde25577d52656aba49c6f57de8e6ec69",
+        "emitted_utf8_bytes": 11250,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "[New LWP 3877]\n[New LWP 3878]\n[New LWP 3879]\n[New LWP 3880]\n[New LWP 3881]\n[New LWP 3882]\n[New LWP 3883]\nCore was generated by `'.\n#0  0x00007fcdc45108d3 in wait4 () from /lib/x86_64-linux-gnu/libc.so.6\n[Current thread is 1 (LWP 3877)]\n  Id   Target Id         Frame \n* 1    LWP 3877          0x00007fcdc45108d3 in wait4 () from /lib/x86_64-linux-gnu/libc.so.6\n  2    LWP 3878          0x00007fcdc451b75d in poll () from /lib/x86_64-linux-gnu/libc.so.6\n  3    LWP 3879          0x00007fcdc451b75d in poll () from /lib/x86_64-linux-gnu/libc.so.6\n  4    LWP 3880          0x00007fcdc451b475 in open64 () from /lib/x86_64-linux-gnu/libc.so.6\n  5    LWP 3881          0x00007fcdc4498e31 in ?? () from /lib/x86_64-linux-gnu/libc.so.6\n  6    LWP 3882          0x00007fcdc4498e31 in ?? () from /lib/x86_64-linux-gnu/libc.so.6\n  7    LWP 3883          0x00007fcdc4498e31 in ?? () from /lib/x86_64-linux-gnu/libc.so.6\n\nThread 7 (LWP 3883):\n#0  0x00007fcdc4498e31 in ?? () from /lib/x86_64-linux-gnu/libc.so.6\n#1  0x00007fcdc449bd4e in pthread_cond_timedwait () from /lib/x86_64-linux-gnu/libc.so.6\n#2  0x00007fcdc420b795 in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#3  0x00007fcdc420b3ff in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#4  0x00007fcdc4210719 in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#5  0x00007fcdc3ea9cba in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#6  0x00007fcdc3ea9b6f in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#7  0x00007fcdc3ea65d5 in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#8  0x00007fcdc3ea6bad in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#9  0x00007fcdc3ea9a80 in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#10 0x00007fcdc4216efe in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#11 0x00007fcdc449cb64 in ?? () from /lib/x86_64-linux-gnu/libc.so.6\n#12 0x00007fcdc4529e8c in ?? () from /lib/x86_64-linux-gnu/libc.so.6\n\nThread 6 (LWP 3882):\n#0  0x00007fcdc4498e31 in ?? () from /lib/x86_64-linux-gnu/libc.so.6\n#1  0x00007fcdc449bd4e in pthread_cond_timedwait () from /lib/x86_64-linux-gnu/libc.so.6\n#2  0x00007fcdc420b795 in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#3  0x00007fcdc420b3ff in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#4  0x00007fcdc420fff5 in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#5  0x00007fcdc42101c9 in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#6  0x00007fcdc3fa993e in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#7  0x00007fcdc3f14bef in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#8  0x00007fcdc3f14def in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#9  0x00007fcdc3ea65d5 in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#10 0x00007fcdc3ea6bfd in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#11 0x00007fcdc3f15048 in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#12 0x00007fcdc4216efe in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#13 0x00007fcdc449cb64 in ?? () from /lib/x86_64-linux-gnu/libc.so.6\n#14 0x00007fcdc4529e8c in ?? () from /lib/x86_64-linux-gnu/libc.so.6\n\nThread 5 (LWP 3881):\n#0  0x00007fcdc4498e31 in ?? () from /lib/x86_64-linux-gnu/libc.so.6\n#1  0x00007fcdc449b8ad in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6\n#2  0x00007fcdc420b7f2 in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#3  0x00007fcdc420b3ff in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#4  0x00007fcdc420fff5 in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#5  0x00007fcdc42102a3 in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#6  0x00007fcdc40fe22d in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#7  0x00007fcdc40fe0a8 in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#8  0x00007fcdc40fdda5 in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#9  0x00007fcdc4216efe in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#10 0x00007fcdc449cb64 in ?? () from /lib/x86_64-linux-gnu/libc.so.6\n#11 0x00007fcdc4529e8c in ?? () from /lib/x86_64-linux-gnu/libc.so.6\n\nThread 4 (LWP 3880):\n#0  0x00007fcdc451b475 in open64 () from /lib/x86_64-linux-gnu/libc.so.6\n#1  0x00007fcdc410663f in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#2  0x00007fcdc4100977 in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#3  0x00007fcdc40ffb05 in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#4  0x00007fcdc4216efe in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#5  0x00007fcdc449cb64 in ?? () from /lib/x86_64-linux-gnu/libc.so.6\n#6  0x00007fcdc4529e8c in ?? () from /lib/x86_64-linux-gnu/libc.so.6\n\nThread 3 (LWP 3879):\n#0  0x00007fcdc451b75d in poll () from /lib/x86_64-linux-gnu/libc.so.6\n#1  0x00007fcdc4105c2c in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#2  0x00007fcdc41bd7ab in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#3  0x00007fcdc41bb256 in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#4  0x00007fcdc4216efe in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#5  0x00007fcdc449cb64 in ?? () from /lib/x86_64-linux-gnu/libc.so.6\n#6  0x00007fcdc4529e8c in ?? () from /lib/x86_64-linux-gnu/libc.so.6\n\nThread 2 (LWP 3878):\n#0  0x00007fcdc451b75d in poll () from /lib/x86_64-linux-gnu/libc.so.6\n#1  0x00007fcdc420d82e in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#2  0x00007fcdc4216efe in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#3  0x00007fcdc449cb64 in ?? () from /lib/x86_64-linux-gnu/libc.so.6\n#4  0x00007fcdc4529e8c in ?? () from /lib/x86_64-linux-gnu/libc.so.6\n\nThread 1 (LWP 3877):\n#0  0x00007fcdc45108d3 in wait4 () from /lib/x86_64-linux-gnu/libc.so.6\n#1  0x00007fcdc4214395 in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#2  0x00007fcdc42152d0 in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#3  0x00007fcdc4212f9f in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#4  0x00007fcdc4212ec9 in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#5  0x00007fcdc3fd8193 in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#6  0x00007fcdc3fd81fb in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#7  0x00007fcdc3f3cf98 in ?? () from /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n#8  0x00007fcd45a435da in ?? ()\n#9  0x00007f8d2e8099c8 in ?? ()\n#10 0x00007f8d2e809a38 in ?? ()\n#11 0x00007ffca208f030 in ?? ()\n#12 0x00007fcd44ef62b7 in ?? ()\n#13 0x00007fcd45c4a610 in ?? ()\n#14 0x00007f8d2e809930 in ?? ()\n#15 0x00007ffca208f378 in ?? ()\n#16 0x0000000000000000 in ?? ()\nrax            0xfffffffffffffe00  -512\nrbx            0x0                 0\nrcx            0x7fcdc45108d3      140521738668243\nrdx            0x0                 0\nrsi            0x7ffca208d374      140723026973556\nrdi            0xf2c               3884\nrbp            0x7ffca208d350      0x7ffca208d350\nrsp            0x7ffca208d330      0x7ffca208d330\nr8             0x0                 0\nr9             0x0                 0\nr10            0x0                 0\nr11            0x293               659\nr12            0x0                 0\nr13            0x7ffca208d3f8      140723026973688\nr14            0x0                 0\nr15            0xf2c               3884\nrip            0x7fcdc45108d3      0x7fcdc45108d3 <wait4+83>\neflags         0x293               [ CF AF SF IF ]\ncs             0x33                51\nss             0x2b                43\nds             0x0                 0\nes             0x0                 0\nfs             0x0                 0\ngs             0x0                 0\nfs_base        0x7fcdc4ad0b80      140521744698240\ngs_base        0x0                 0\n   0x7fcdc45108c3 <wait4+67>:\tmov    %eax,%eax\n   0x7fcdc45108c5 <wait4+69>:\tmov    -0x10(%rbp),%rsi\n   0x7fcdc45108c9 <wait4+73>:\tmov    -0x4(%rbp),%edi\n   0x7fcdc45108cc <wait4+76>:\tmov    $0x3d,%eax\n   0x7fcdc45108d1 <wait4+81>:\tsyscall\n=> 0x7fcdc45108d3 <wait4+83>:\tcmp    $0xfffffffffffff000,%rax\n   0x7fcdc45108d9 <wait4+89>:\tja     0x7fcdc4510908 <wait4+136>\n   0x7fcdc45108db <wait4+91>:\tmov    %r8d,%edi\n   0x7fcdc45108de <wait4+94>:\tmov    %eax,-0x4(%rbp)\n   0x7fcdc45108e1 <wait4+97>:\tcall   0x7fcdc4498690\n   0x7fcdc45108e6 <wait4+102>:\tmov    -0x4(%rbp),%eax\n   0x7fcdc45108e9 <wait4+105>:\tleave\n   0x7fcdc45108ea <wait4+106>:\tret\n   0x7fcdc45108eb <wait4+107>:\tnopl   0x0(%rax,%rax,1)\n   0x7fcdc45108f0 <wait4+112>:\tmov    0xf3501(%rip),%rdx        # 0x7fcdc4603df8\n   0x7fcdc45108f7 <wait4+119>:\tneg    %eax\nFrom                To                  Syms Read   Shared Object Library\n0x00007fcdc4bf1040  0x00007fcdc4bf1105  Yes (*)     /lib/x86_64-linux-gnu/libpthread.so.0\n0x00007fcdc4bec040  0x00007fcdc4bec105  Yes (*)     /lib/x86_64-linux-gnu/libdl.so.2\n0x00007fcdc48a55c0  0x00007fcdc49e4ce2  Yes (*)     /lib/x86_64-linux-gnu/libstdc++.so.6\n0x00007fcdc4b12420  0x00007fcdc4b903a6  Yes (*)     /lib/x86_64-linux-gnu/libm.so.6\n0x00007fcdc4ad8780  0x00007fcdc4afb745  Yes (*)     /lib/x86_64-linux-gnu/libgcc_s.so.1\n0x00007fcdc4428800  0x00007fcdc45b0039  Yes (*)     /lib/x86_64-linux-gnu/libc.so.6\n0x00007fcdc4c0a000  0x00007fcdc4c34175  Yes (*)     /lib64/ld-linux-x86-64.so.2\n0x00007fcdc47c3d30  0x00007fcdc47fc348  Yes (*)     /usr/share/dotnet/host/fxr/11.0.0/libhostfxr.so\n0x00007fcdc4a923d0  0x00007fcdc4ac9b01  Yes (*)     /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libhostpolicy.so\n0x00007fcdc3da9e00  0x00007fcdc425e3b1  Yes (*)     /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n0x00007fcdc47aa080  0x00007fcdc47aa2b1  Yes (*)     /lib/x86_64-linux-gnu/librt.so.1\n0x00007fcd40897430  0x00007fcd40b623d6  Yes (*)     /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libclrjit.so\n0x00007fcdc4633ae0  0x00007fcdc463d4b9  Yes (*)     /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libSystem.Native.so\n0x00007fcd30e68940  0x00007fcd30f6cbea  Yes (*)     /lib/x86_64-linux-gnu/libicuuc.so.74\n0x00007f8c95601040  0x00007f8c956010f9  Yes (*)     /lib/x86_64-linux-gnu/libicudata.so.74\n0x00007fcd30af2f70  0x00007fcd30cb0dd9  Yes (*)     /lib/x86_64-linux-gnu/libicui18n.so.74\n(*): Shared library is missing debugging information.\n",
+      "digest": {
+        "sha256": "45e2dd6bfeb02fc5f1cbd6eb73c3b95cde25577d52656aba49c6f57de8e6ec69",
+        "bytes": 11250
+      },
+      "verified_original": true
+    },
+    {
+      "meta": {
+        "path": "control/evidence/gdb-postmortem.err.txt",
+        "bytes": 368,
+        "sha256": "bba8fada4d411b7080b3230033f426462fc7a09d6e077ae9925886deca2b3e5d",
+        "emitted_utf8_bytes": 368,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "content": "\nwarning: malformed note - filename area is too big\n\nwarning: Can't open file /memfd:doublemapper (deleted) during file-backed mapping note processing\nWarning: couldn't activate thread debugging using libthread_db: Cannot find new threads: generic error\n\nwarning: Unable to find libthread_db matching inferior's thread library, thread debugging will not be available.\n",
+      "digest": {
+        "sha256": "bba8fada4d411b7080b3230033f426462fc7a09d6e077ae9925886deca2b3e5d",
+        "bytes": 368
+      },
+      "verified_original": true
+    },
+    {
+      "meta": {
+        "path": "control/evidence/createdump.txt",
+        "bytes": 109764,
+        "sha256": "fb1135984cab1b14472fd6f7ef76cdc2e4238985daa9b98b052951d72ab35325",
+        "emitted_utf8_bytes": 24576,
+        "complete": false,
+        "truncated": true,
+        "omission": "Prefix only; full original stack/text retained in artifact."
+      },
+      "content": "0003a6a7 TickFrequency: 1000000 ticks per ms\n0003a6a7 PAGE_SIZE 4096\nGathering state for process 3877 dotnet\nCrashing thread 0f25 signal 6 (0006)\n0003a6a8 Thread 0f25 RIP 00007fcdc45108d3 RSP 00007ffca208d330\n0003a6a8 Thread 0f26 RIP 00007fcdc451b75d RSP 00007fcd44c0ed80\n0003a6a8 Thread 0f27 RIP 00007fcdc451b75d RSP 00007fcd43c0dc10\n0003a6a8 Thread 0f28 RIP 00007fcdc451b475 RSP 00007fcd42c0bf10\n0003a6a8 Thread 0f29 RIP 00007fcdc4498e31 RSP 00007fcd41c0b940\n0003a6a8 Thread 0f2a RIP 00007fcdc4498e31 RSP 00007fcd33ffe5c0\n0003a6a8 Thread 0f2b RIP 00007fcdc4498e31 RSP 00007fcd321fe9f0\n0003a6a8 AUXV: 33 = 00007fcdc4c07000\n0003a6a8 AUXV: 16 = 00000000178bfbff\n0003a6a8 AUXV: 6 = 0000000000001000\n0003a6a8 AUXV: 17 = 0000000000000064\n0003a6a8 AUXV: 3 = 000055e1d62d1040\n0003a6a8 AUXV: 4 = 0000000000000038\n0003a6a8 AUXV: 5 = 000000000000000c\n0003a6a8 AUXV: 7 = 00007fcdc4c09000\n0003a6a8 AUXV: 8 = 0000000000000000\n0003a6a8 AUXV: 9 = 000055e1d62d7c80\n0003a6a8 AUXV: 11 = 00000000000003e9\n0003a6a8 AUXV: 12 = 00000000000003e9\n0003a6a8 AUXV: 13 = 00000000000003e9\n0003a6a8 AUXV: 14 = 00000000000003e9\n0003a6a8 AUXV: 23 = 0000000000000000\n0003a6a8 AUXV: 25 = 00007ffca2090219\n0003a6a8 AUXV: 26 = 0000000000000002\n0003a6a8 AUXV: 31 = 00007ffca2091fdf\n0003a6a8 AUXV: 15 = 00007ffca2090229\n0003a6a8 AUXV: 27 = 0000000000000021\n0003a6a8 AUXV: 28 = 0000000000000040\n0003a6a9 Module mappings (005517):\n0003a6a9 000055e1d62d1000 - 000055e1d62d7000 (000006) 0000000000000000 r---p 24 /usr/share/dotnet/dotnet\n0003a6a9 000055e1d62d7000 - 000055e1d62e2000 (00000b) 0000000000005000 r-x-p 25 /usr/share/dotnet/dotnet\n0003a6a9 000055e1d62e2000 - 000055e1d62e4000 (000002) 000000000000f000 r---p 24 /usr/share/dotnet/dotnet\n0003a6a9 000055e1d62e4000 - 000055e1d62e5000 (000001) 0000000000010000 rw--p 26 /usr/share/dotnet/dotnet\n0003a6a9 00007f8c95600000 - 00007f8c95601000 (000001) 0000000000000000 r---p 24 /usr/lib/x86_64-linux-gnu/libicudata.so.74.2\n0003a6a9 00007f8c95601000 - 00007f8c95602000 (000001) 0000000000001000 r-x-p 25 /usr/lib/x86_64-linux-gnu/libicudata.so.74.2\n0003a6a9 00007f8c95602000 - 00007f8c9735e000 (001d5c) 0000000000002000 r---p 24 /usr/lib/x86_64-linux-gnu/libicudata.so.74.2\n0003a6a9 00007f8c9735e000 - 00007f8c9735f000 (000001) 0000000001d5d000 r---p 24 /usr/lib/x86_64-linux-gnu/libicudata.so.74.2\n0003a6a9 00007f8c9735f000 - 00007f8c97360000 (000001) 0000000001d5e000 rw--p 26 /usr/lib/x86_64-linux-gnu/libicudata.so.74.2\n0003a6a9 00007fcd30a00000 - 00007fcd30aee000 (0000ee) 0000000000000000 r---p 24 /usr/lib/x86_64-linux-gnu/libicui18n.so.74.2\n0003a6a9 00007fcd30aee000 - 00007fcd30cb1000 (0001c3) 00000000000ee000 r-x-p 25 /usr/lib/x86_64-linux-gnu/libicui18n.so.74.2\n0003a6a9 00007fcd30cb1000 - 00007fcd30d3a000 (000089) 00000000002b1000 r---p 24 /usr/lib/x86_64-linux-gnu/libicui18n.so.74.2\n0003a6a9 00007fcd30d3a000 - 00007fcd30d4c000 (000012) 0000000000339000 r---p 24 /usr/lib/x86_64-linux-gnu/libicui18n.so.74.2\n0003a6a9 00007fcd30d4c000 - 00007fcd30d4d000 (000001) 000000000034b000 rw--p 26 /usr/lib/x86_64-linux-gnu/libicui18n.so.74.2\n0003a6a9 00007fcd30e00000 - 00007fcd30e68000 (000068) 0000000000000000 r---p 24 /usr/lib/x86_64-linux-gnu/libicuuc.so.74.2\n0003a6a9 00007fcd30e68000 - 00007fcd30f6d000 (000105) 0000000000068000 r-x-p 25 /usr/lib/x86_64-linux-gnu/libicuuc.so.74.2\n0003a6a9 00007fcd30f6d000 - 00007fcd30ff7000 (00008a) 000000000016d000 r---p 24 /usr/lib/x86_64-linux-gnu/libicuuc.so.74.2\n0003a6a9 00007fcd30ff7000 - 00007fcd3100a000 (000013) 00000000001f7000 r---p 24 /usr/lib/x86_64-linux-gnu/libicuuc.so.74.2\n0003a6a9 00007fcd3100a000 - 00007fcd3100b000 (000001) 000000000020a000 rw--p 26 /usr/lib/x86_64-linux-gnu/libicuuc.so.74.2\n0003a6a9 00007fcd32200000 - 00007fcd32e30000 (000c30) 0000000000000000 r--s- 14 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Private.CoreLib.dll\n0003a6a9 00007fcd40240000 - 00007fcd402f6000 (0000b6) 0000000000000000 r--s- 14 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Collections.Immutable.dll\n0003a6a9 00007fcd402f6000 - 00007fcd40400000 (00010a) 0000000000000000 r--s- 14 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Reflection.Metadata.dll\n0003a6a9 00007fcd40800000 - 00007fcd40897000 (000097) 0000000000000000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libclrjit.so\n0003a6a9 00007fcd40897000 - 00007fcd40b64000 (0002cd) 0000000000096000 r-x-p 25 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libclrjit.so\n0003a6a9 00007fcd40b64000 - 00007fcd40b77000 (000013) 0000000000362000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libclrjit.so\n0003a6a9 00007fcd40b77000 - 00007fcd40b79000 (000002) 0000000000374000 rw--p 26 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libclrjit.so\n0003a6a9 00007fcd44c50000 - 00007fcd44c51000 (000001) 0000000000000000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd44c60000 - 00007fcd44c61000 (000001) 0000000000001000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd44c61000 - 00007fcd44c64000 (000003) 0000000000002000 ---s- 10 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd44c64000 - 00007fcd44c6a000 (000006) 0000000000005000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd44c6a000 - 00007fcd44c6d000 (000003) 000000000000b000 ---s- 10 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd44c6d000 - 00007fcd44c6e000 (000001) 000000000000e000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd44c6e000 - 00007fcd44c70000 (000002) 000000000000f000 ---s- 10 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd44c70000 - 00007fcd44c71000 (000001) 0000000000011000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd44c71000 - 00007fcd44c80000 (00000f) 0000000000012000 ---s- 10 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd44c80000 - 00007fcd44c81000 (000001) 0000000000000000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Private.CoreLib.dll\n0003a6a9 00007fcd44c90000 - 00007fcd455d1000 (000941) 0000000000000000 r-x-p 25 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Private.CoreLib.dll\n0003a6a9 00007fcd455f0000 - 00007fcd458d5000 (0002e5) 0000000000940000 rw--p 26 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Private.CoreLib.dll\n0003a6a9 00007fcd458f5000 - 00007fcd45900000 (00000b) 0000000000c25000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Private.CoreLib.dll\n0003a6a9 00007fcd45900000 - 00007fcd45980000 (000080) 0000000000021000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45980000 - 00007fcd45984000 (000004) 00000000000a1000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45984000 - 00007fcd45988000 (000004) 00000000000a5000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45988000 - 00007fcd4598c000 (000004) 00000000000a9000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd4598c000 - 00007fcd45990000 (000004) 00000000000ad000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45990000 - 00007fcd45994000 (000004) 00000000000b1000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45994000 - 00007fcd45998000 (000004) 00000000000b5000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45998000 - 00007fcd459a0000 (000008) 00000000000b9000 ---s- 10 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd459a0000 - 00007fcd459c0000 (000020) 00000000000c1000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd459c0000 - 00007fcd459c4000 (000004) 00000000000e1000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd459c4000 - 00007fcd459c8000 (000004) 00000000000e5000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd459c8000 - 00007fcd459cc000 (000004) 00000000000e9000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd459cc000 - 00007fcd459e0000 (000014) 00000000000ed000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd459e0000 - 00007fcd459e4000 (000004) 0000000000101000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd459e4000 - 00007fcd459e8000 (000004) 0000000000105000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd459e8000 - 00007fcd459ec000 (000004) 0000000000109000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd459ec000 - 00007fcd45a00000 (000014) 000000000010d000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45a00000 - 00007fcd45a04000 (000004) 0000000000121000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45a04000 - 00007fcd45a08000 (000004) 0000000000125000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45a08000 - 00007fcd45a0c000 (000004) 0000000000129000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45a0c000 - 00007fcd45a1f000 (000013) 000000000012d000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45a1f000 - 00007fcd45a20000 (000001) 0000000000140000 ---s- 10 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45a20000 - 00007fcd45a30000 (000010) 0000000000141000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45a30000 - 00007fcd45a34000 (000004) 0000000000151000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45a34000 - 00007fcd45a38000 (000004) 0000000000155000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45a38000 - 00007fcd45a3c000 (000004) 0000000000159000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45a3c000 - 00007fcd45a40000 (000004) 000000000015d000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45a40000 - 00007fcd45a47000 (000007) 0000000000161000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45a47000 - 00007fcd45ac0000 (000079) 0000000000168000 ---s- 10 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45ac0000 - 00007fcd45ad0000 (000010) 00000000001e1000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45ad0000 - 00007fcd45ad4000 (000004) 00000000001f1000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45ad4000 - 00007fcd45ad8000 (000004) 00000000001f5000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45ad8000 - 00007fcd45adc000 (000004) 00000000001f9000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45adc000 - 00007fcd45b10000 (000034) 00000000001fd000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45b10000 - 00007fcd45b14000 (000004) 0000000000231000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45b14000 - 00007fcd45b18000 (000004) 0000000000235000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45b18000 - 00007fcd45b1c000 (000004) 0000000000239000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45b1c000 - 00007fcd45b30000 (000014) 000000000023d000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45b30000 - 00007fcd45b31000 (000001) 0000000000000000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Console.dll\n0003a6a9 00007fcd45b40000 - 00007fcd45b65000 (000025) 0000000000000000 r-x-p 25 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Console.dll\n0003a6a9 00007fcd45b85000 - 00007fcd45b8e000 (000009) 0000000000025000 rw--p 26 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Console.dll\n0003a6a9 00007fcd45bae000 - 00007fcd45baf000 (000001) 000000000002e000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Console.dll\n0003a6a9 00007fcd45bb0000 - 00007fcd45bb1000 (000001) 0000000000000000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Collections.Concurrent.dll\n0003a6a9 00007fcd45bc0000 - 00007fcd45beb000 (00002b) 0000000000000000 r-x-p 25 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Collections.Concurrent.dll\n0003a6a9 00007fcd45c0a000 - 00007fcd45c1c000 (000012) 000000000002a000 rw--p 26 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Collections.Concurrent.dll\n0003a6a9 00007fcd45c3b000 - 00007fcd45c3c000 (000001) 000000000003b000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Collections.Concurrent.dll\n0003a6a9 00007fcd45c40000 - 00007fcd45c44000 (000004) 0000000000251000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45c44000 - 00007fcd45c48000 (000004) 0000000000255000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45c48000 - 00007fcd45c4c000 (000004) 0000000000259000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45c4c000 - 00007fcd45c70000 (000024) 000000000025d000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45c70000 - 00007fcd45c74000 (000004) 0000000000281000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45c74000 - 00007fcd45c78000 (000004) 0000000000285000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45c78000 - 00007fcd45c7c000 (000004) 0000000000289000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45c7c000 - 00007fcd45c90000 (000014) 000000000028d000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45c90000 - 00007fcd45c94000 (000004) 00000000002a1000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45c94000 - 00007fcd45c98000 (000004) 00000000002a5000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45c98000 - 00007fcd45c9c000 (000004) 00000000002a9000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45c9c000 - 00007fcd45cb0000 (000014) 00000000002ad000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45cb0000 - 00007fcd45cb4000 (000004) 00000000002c1000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45cb4000 - 00007fcd45cb8000 (000004) 00000000002c5000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45cb8000 - 00007fcd45cbc000 (000004) 00000000002c9000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45cbc000 - 00007fcd45cc0000 (000004) 00000000002cd000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45cc0000 - 00007fcd45cc4000 (000004) 00000000002d1000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45cc4000 - 00007fcd45cc8000 (000004) 00000000002d5000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45cc8000 - 00007fcd45ccc000 (000004) 00000000002d9000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45ccc000 - 00007fcd45ce0000 (000014) 00000000002dd000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45ce0000 - 00007fcd45ce4000 (000004) 00000000002f1000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45ce4000 - 00007fcd45ce8000 (000004) 00000000002f5000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45ce8000 - 00007fcd45cec000 (000004) 00000000002f9000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45cec000 - 00007fcd45cf4000 (000008) 00000000002fd000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45cf4000 - 00007fcd45d00000 (00000c) 0000000000305000 ---s- 10 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45d00000 - 00007fcd45d10000 (000010) 0000000000311000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45d10000 - 00007fcd45d11000 (000001) 0000000000000000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Diagnostics.StackTrace.dll\n0003a6a9 00007fcd45d20000 - 00007fcd45d25000 (000005) 0000000000000000 r-x-p 25 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Diagnostics.StackTrace.dll\n0003a6a9 00007fcd45d44000 - 00007fcd45d45000 (000001) 0000000000004000 rw--p 26 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Diagnostics.StackTrace.dll\n0003a6a9 00007fcd45d64000 - 00007fcd45d65000 (000001) 0000000000004000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Diagnostics.StackTrace.dll\n0003a6a9 00007fcd45d70000 - 00007fcd45d71000 (000001) 0000000000000000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Reflection.Metadata.dll\n0003a6a9 00007fcd45d80000 - 00007fcd45e52000 (0000d2) 0000000000000000 r-x-p 25 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Reflection.Metadata.dll\n0003a6a9 00007fcd45e71000 - 00007fcd45ea9000 (000038) 00000000000d1000 rw--p 26 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Reflection.Metadata.dll\n0003a6a9 00007fcd45ec8000 - 00007fcd45eca000 (000002) 0000000000108000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Reflection.Metadata.dll\n0003a6a9 00007fcd45ed0000 - 00007fcd45f00000 (000030) 0000000000321000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45f00000 - 00007fcd45f04000 (000004) 0000000000351000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45f04000 - 00007fcd45f08000 (000004) 0000000000355000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45f08000 - 00007fcd45f0c000 (000004) 0000000000359000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45f0c000 - 00007fcd45f10000 (000004) 000000000035d000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd45f10000 - 00007fcd45f11000 (000001) 0000000000000000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Collections.Immutable.dll\n0003a6a9 00007fcd45f20000 - 00007fcd45fa5000 (000085) 0000000000000000 r-x-p 25 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Collections.Immutable.dll\n0003a6a9 00007fcd45fc4000 - 00007fcd45ff5000 (000031) 0000000000084000 rw--p 26 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Collections.Immutable.dll\n0003a6a9 00007fcd46014000 - 00007fcd46016000 (000002) 00000000000b4000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Collections.Immutable.dll\n0003a6a9 00007fcd46020000 - 00007fcd46021000 (000001) 0000000000000000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Threading.dll\n0003a6a9 00007fcd46030000 - 00007fcd4603d000 (00000d) 0000000000000000 r-x-p 25 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Threading.dll\n0003a6a9 00007fcd4605c000 - 00007fcd46060000 (000004) 000000000000c000 rw--p 26 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Threading.dll\n0003a6a9 00007fcd4607f000 - 00007fcd46080000 (000001) 000000000000f000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Threading.dll\n0003a6a9 00007fcd46080000 - 00007fcd460a0000 (000020) 0000000000361000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd460a0000 - 00007fcd460a4000 (000004) 0000000000381000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd460a4000 - 00007fcd460a8000 (000004) 0000000000385000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd460a8000 - 00007fcd460ac000 (000004) 0000000000389000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd460ac000 - 00007fcd460b0000 (000004) 000000000038d000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd460b0000 - 00007fcd460b1000 (000001) 0000000000000000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Memory.dll\n0003a6a9 00007fcd460c0000 - 00007fcd460da000 (00001a) 0000000000000000 r-x-p 25 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Memory.dll\n0003a6a9 00007fcd460f9000 - 00007fcd46102000 (000009) 0000000000019000 rw--p 26 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Memory.dll\n0003a6a9 00007fcd46121000 - 00007fcd46122000 (000001) 0000000000021000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Memory.dll\n0003a6a9 00007fcd46130000 - 00007fcd46134000 (000004) 0000000000391000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd46134000 - 00007fcd46138000 (000004) 0000000000395000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd46138000 - 00007fcd4613c000 (000004) 0000000000399000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd4613c000 - 00007fcd46150000 (000014) 000000000039d000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd46150000 - 00007fcd46151000 (000001) 0000000000000000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.IO.MemoryMappedFiles.dll\n0003a6a9 00007fcd46160000 - 00007fcd4616e000 (00000e) 0000000000000000 r-x-p 25 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.IO.MemoryMappedFiles.dll\n0003a6a9 00007fcd4618d000 - 00007fcd46191000 (000004) 000000000000d000 rw--p 26 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.IO.MemoryMappedFiles.dll\n0003a6a9 00007fcd461b0000 - 00007fcd461b1000 (000001) 0000000000010000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.IO.MemoryMappedFiles.dll\n0003a6a9 00007fcd461c0000 - 00007fcd461c1000 (000001) 0000000000000000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Runtime.InteropServices.dll\n0003a6a9 00007fcd461d0000 - 00007fcd461e0000 (000010) 0000000000000000 r-x-p 25 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Runtime.InteropServices.dll\n0003a6a9 00007fcd461ff000 - 00007fcd46203000 (000004) 000000000000f000 rw--p 26 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Runtime.InteropServices.dll\n0003a6a9 00007fcd46222000 - 00007fcd46223000 (000001) 0000000000012000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Runtime.InteropServices.dll\n0003a6a9 00007fcd46230000 - 00007fcd4623a000 (00000a) 00000000003b1000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd4623a000 - 00007fcd46240000 (000006) 00000000003bb000 ---s- 10 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd46240000 - 00007fcd4624e000 (00000e) 00000000003c1000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd4624e000 - 00007fcd46250000 (000002) 00000000003cf000 ---s- 10 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd46250000 - 00007fcd46254000 (000004) 00000000003d1000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd46254000 - 00007fcd46258000 (000004) 00000000003d5000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd46258000 - 00007fcd4625c000 (000004) 00000000003d9000 r-xs- 15 /memfd:doublemapper (deleted)\n0003a6a9 00007fcd4625c000 - 00007fcd46260000 (000004) 00000000003dd000 rw-s- 16 /memfd:doublemapper (deleted)\n0003a6a9 00007fcdc3c00000 - 00007fcdc3cc7000 (0000c7) 0000000000000000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n0003a6a9 00007fcdc3cc7000 - 00007fcdc3cc8000 (000001) 00000000000c7000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n0003a6a9 00007fcdc3cc8000 - 00007fcdc3da9000 (0000e1) 00000000000c8000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n0003a6a9 00007fcdc3da9000 - 00007fcdc4260000 (0004b7) 00000000001a8000 r-x-p 25 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n0003a6a9 00007fcdc4260000 - 00007fcdc427e000 (00001e) 000000000065e000 r---p 24 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n0003a6a9 00007fcdc427e000 - 00007fcdc429b000 (00001d) 000000000067b000 rw--p 26 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so\n0003a6a9 00007fcdc4318000 - 00007fcdc431f000 (000007) 0000000000000000 r--s- 14 /home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/bin/Release/net8.0/FinalizerDiagnostic.pdb\n0003a6a9 00007fcdc431f000 - 00007fcdc4332000 (000013) 0000000000000000 r--s- 14 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Runtime.InteropServices.dll\n0003a6a9 00007fcdc4332000 - 00007fcdc4343000 (000011) 0000000000000000 r--s- 14 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.IO.MemoryMappedFiles.dll\n0003a6a9 00007fcdc4343000 - 00007fcdc4365000 (000022) 0000000000000000 r--s- 14 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Memory.dll\n0003a6a9 00007fcdc4365000 - 00007fcdc4375000 (000010) 0000000000000000 r--s- 14 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Threading.dll\n0003a6a9 00007fcdc4375000 - 00007fcdc43b1000 (00003c) 0000000000000000 r--s- 14 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Collections.Concurrent.dll\n0003a6a9 00007fcdc43b1000 - 00007fcdc43e0000 (00002f) 0000000000000000 r--s- 14 /usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Console.dll\n0003a6a9 00007fcdc43e0000 - 00007fcdc4400000 (000020) 0000000000000000 r--s- 14 /home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/bin/Release/net8.0/FinalizerDiagnostic.dll\n0003a6a9 00007fcdc4400000 - 00007fcdc4428000 (000028) 0000000000000000 r---p 24 /usr/lib/x86_64-linux-gnu/libc.so.6\n0003a6a9 00007fcdc4428000 - 00007fcdc45b1000 (000189) 0000000000028000 r-x-p 25 /usr/lib/x86_64-linux-gnu/libc.so.6\n0003a6a9 00007fcdc45b1000 - 00007fcdc4600000 (00004f) 00000000001b1000 r---p 24 /usr/lib/x86_64-linux-gnu/libc.so.6\n0003a6a9 00007fcdc4600000 - 00007fcdc4604000 (000004) 00000000001ff000 r---p 24 /usr/lib/x86_64-linux-gnu/libc.so.6\n0003a6a9 00007fcdc4604000 - 00007fcdc4606000 (000002) 0000000000203000 rw--p 26 /usr/lib/x86_64-linux-gnu/libc.so.6\n0003a6a9 00007fcdc461",
+      "digest": {
+        "sha256": "43461b67f1ff9f21012a8ce2298aa8006b9ca5607dc9da3a4c395f02229e5ed8",
+        "bytes": 24576
+      },
+      "verified_original": false
+    }
+  ]
+}

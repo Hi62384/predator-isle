@@ -1,0 +1,536 @@
+{
+  "schema_version": 1,
+  "source_commit": "843cceb9ed7ae852aaaf46f31a8e4864bf6f9702",
+  "source_tree": "6713f124deb4f362d041de45b501f27f8af95394",
+  "workflow_run_id": 46709360854,
+  "job_id": 142864289012,
+  "workflow_conclusion": "failure",
+  "scope": "Preserve successful corrected synthetic capability and one clean instrumented candidate, while retaining the failed post-run workflow check and the earlier live-game native134.",
+  "raw_job_log": {
+    "path": "job.log",
+    "git_blob": "737967d48fadcce406b16c6d9cd5ab630538de62",
+    "sha256": "33bdcebd1c2177022f9c9ea787b003d25da4c0124303022084c36b06838b7aab",
+    "bytes": 920779
+  },
+  "artifact": {
+    "id": 15522277054,
+    "name": "terrain-finalizer-diagnostic-text",
+    "size_in_bytes": 308849,
+    "url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15522277054",
+    "archive_download_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15522277054/zip",
+    "expired": false,
+    "created_at": "2026-12-01T18:08:24Z",
+    "expires_at": "2026-12-15T18:08:23Z",
+    "updated_at": "2026-12-01T18:08:24Z",
+    "digest": "sha256:0bfebf607800892ce4a68f92a914e8eb361c2f2c63e6f1b967942ddb006b9e8e",
+    "workflow_run": {
+      "id": 46709360854,
+      "repository_id": 1416151977,
+      "head_repository_id": 1416151977,
+      "head_branch": "dev/terrain-finalizer-diagnostics",
+      "head_sha": "843cceb9ed7ae852aaaf46f31a8e4864bf6f9702"
+    }
+  },
+  "verification": {
+    "controller_build_warnings": 0,
+    "controller_build_errors": 0,
+    "game_and_runner_builds": 4,
+    "all_game_runner_build_warnings": 0,
+    "all_game_runner_build_errors": 0,
+    "original_parser_controls": 5,
+    "storage_release_controls": 8,
+    "additive_type_lookup_controls": 25,
+    "synthetic_capability_passed": true,
+    "both_target_import_steps_passed": true,
+    "candidate_native_passed": true,
+    "candidate_native_guarded_inputs": 1364,
+    "candidate_native_inputs_unchanged": true,
+    "baseline_game_launched": false,
+    "post_run_workflow_check": "failed before baseline; exact saved after-guard/exits recovery pending"
+  },
+  "control_capture": {
+    "schema": 1,
+    "synthetic": true,
+    "source_commit": null,
+    "started_utc": "2026-12-01T18:02:22.9321947+00:00",
+    "completed_utc": "2026-12-01T18:02:29.9861181+00:00",
+    "passed": true,
+    "native_pid": 3877,
+    "bootstrap": {
+      "Pid": 3862,
+      "ExitCode": 0,
+      "Joined": true,
+      "Drained": true,
+      "Limit": null,
+      "PeakPrivateBytes": 111206400,
+      "Out": "/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.out.txt",
+      "Err": "/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.err.txt",
+      "Launch": "/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.launch.json"
+    },
+    "bootstrap_passed": true,
+    "launcher": {
+      "Pid": 3877,
+      "ExitCode": 134,
+      "Joined": true,
+      "Drained": true,
+      "Limit": null,
+      "PeakPrivateBytes": 109367296,
+      "Out": "/home/runner/work/_temp/finalizer-capture/control/evidence/launcher.out.txt",
+      "Err": "/home/runner/work/_temp/finalizer-capture/control/evidence/launcher.err.txt",
+      "Launch": "/home/runner/work/_temp/finalizer-capture/control/evidence/launcher.launch.json"
+    },
+    "native_record": null,
+    "runtime_valid": true,
+    "dump": {
+      "path": "/home/runner/work/_temp/finalizer-dump-storage/control/capture-e406647292d242d68499ea109a8c67a8/core.3877",
+      "bytes": 115376128,
+      "sha256": "8029fa5f05b72f608062d789025f8438b032cb2a848d16c46f0d80251aebe343"
+    },
+    "private_dump_inventory": [
+      {
+        "identity": {
+          "path": "/home/runner/work/_temp/finalizer-dump-storage/control/capture-e406647292d242d68499ea109a8c67a8/core.3877",
+          "bytes": 115376128,
+          "sha256": "8029fa5f05b72f608062d789025f8438b032cb2a848d16c46f0d80251aebe343"
+        },
+        "raw_report": false,
+        "expected_native_pid_match": true,
+        "bootstrap_pid_match": false,
+        "uploaded": false
+      },
+      {
+        "identity": {
+          "path": "/home/runner/work/_temp/finalizer-dump-storage/control/capture-e406647292d242d68499ea109a8c67a8/core.3877.crashreport.json",
+          "bytes": 24899,
+          "sha256": "d2f1c506e46a38bc8a7273b6e9311a6a7f39b729c94569793a4e9a5cd3f944df"
+        },
+        "raw_report": true,
+        "expected_native_pid_match": false,
+        "bootstrap_pid_match": false,
+        "uploaded": false
+      }
+    ],
+    "private_dump_inventory_complete": true,
+    "analysis": {
+      "Complete": true,
+      "ManagedComplete": true,
+      "NativeComplete": true,
+      "OwnedProcessesFinished": true,
+      "DictionaryLocated": true,
+      "TablesLocated": true,
+      "ManagedError": null,
+      "NativeError": null
+    },
+    "failure": null,
+    "owned_processes_finished": true,
+    "private_cleanup_succeeded": true,
+    "dump_storage": {
+      "Root": "/home/runner/work/_temp/finalizer-dump-storage",
+      "Role": "control",
+      "Mount": "/home/runner/work/_temp/finalizer-dump-storage/control",
+      "BackingFile": "/home/runner/work/_temp/finalizer-dump-storage/control.img",
+      "LoopDevice": "/dev/loop0",
+      "MajorMinor": "7:0",
+      "MaximumBytes": 268435456,
+      "DeviceBytes": 268435456,
+      "FilesystemBytes": 264289280,
+      "AvailableBytes": 264288768,
+      "Filesystem": "vfat",
+      "MountInfo": "61 28 7:0 / /home/runner/work/_temp/finalizer-dump-storage/control rw,nosuid,nodev,noexec,relatime shared:316 - vfat /dev/loop0 rw,uid=1001,gid=1001,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro",
+      "Scope": "Dedicated fixed-size loopback FAT32 disk sink. FAT allocates/zero-fills file expansion rather than sparse holes. The backing/device maximum bounds aggregate data plus metadata; usable space is smaller, never larger. Raw dumps and crash reports additionally receive an explicit logical-length check. TMPDIR is outside this filesystem. This is disk storage with reclaimable page cache, not a quota-sized tmpfs RAM reservation."
+    },
+    "raw_dump_retained": false,
+    "diagnostic_tools": {
+      "dotnet_dump": {
+        "path": "/home/runner/work/_temp/finalizer-tools/dotnet-dump",
+        "bytes": 32144,
+        "sha256": "1c7c76fd93177e4f5789df2e0c81acbc69f3c271ad0d600e080203d21bc054e1"
+      },
+      "gdb": {
+        "path": "/usr/bin/gdb",
+        "bytes": 8920528,
+        "sha256": "3832cc070ae1716e322105d3b39fb398695e5f031c9d39224cf227a8c2b889f6"
+      }
+    },
+    "bounds": {
+      "bootstrap_seconds": 60,
+      "bootstrap_sampled_private_mib": 256,
+      "native_seconds": 60,
+      "native_sampled_private_mib": 256,
+      "launcher_seconds": 60,
+      "launcher_sampled_private_mib": 256,
+      "private_dump_file_mib": 256,
+      "private_dump_aggregate_filesystem_mib": 256,
+      "analysis_seconds_total": 120,
+      "analysis_seconds_per_process_max": 60,
+      "analysis_sampled_private_mib": 2048,
+      "text_mib": 32
+    },
+    "limits": "Synthetic capability uses at most one harmless bootstrap then one deliberate exception, each under the same existing60s/256MiB process and256MiB dump maximum; bootstrap failure stops before the exception. Memory bounds sample each launched process, not an instantaneous or descendant-tree maximum; automatic createdump descendants are not included. The unchanged runner separately samples the actual game. Raw dump storage alone uses a verified fixed-size non-sparse disk filesystem; its aggregate capacity includes metadata, so usable space is slightly smaller. Every raw dump/report logical length is also checked against the unchanged maximum. TMPDIR remains outside the sink. No RLIMIT_FSIZE is applied to the managed target. Analysis has a120s running budget, with bounded10s join and10s drain cleanup per terminated child. Automatic capture can add residency or fail under unchanged limits. No collection requested. Off-line state may follow the fault; optimized/unwound locals may be absent. A clean diagnostic proves neither performance nor absence of the fault."
+  },
+  "candidate_capture": {
+    "schema": 1,
+    "synthetic": false,
+    "source_commit": "deba1808b4559b6af25845025fb3376d9747049a",
+    "started_utc": "2026-12-01T18:07:54.1161406+00:00",
+    "completed_utc": "2026-12-01T18:08:22.9785163+00:00",
+    "passed": true,
+    "native_pid": 4607,
+    "bootstrap": null,
+    "bootstrap_passed": false,
+    "launcher": {
+      "Pid": 4594,
+      "ExitCode": 0,
+      "Joined": true,
+      "Drained": true,
+      "Limit": null,
+      "PeakPrivateBytes": 233590784,
+      "Out": "/home/runner/work/_temp/finalizer-capture/candidate/evidence/launcher.out.txt",
+      "Err": "/home/runner/work/_temp/finalizer-capture/candidate/evidence/launcher.err.txt",
+      "Launch": "/home/runner/work/_temp/finalizer-capture/candidate/evidence/launcher.launch.json"
+    },
+    "native_record": {
+      "mode": "live-procedural-cave",
+      "passed": true,
+      "started_utc": "2026-12-01T18:07:54.5831398Z",
+      "completed_utc": "2026-12-01T18:08:22.8979391Z",
+      "exit_code": 0,
+      "native_pid": 4607,
+      "native_joined": true,
+      "pipes_drained": true,
+      "native_completed_utc": "2026-12-01T18:08:22.578174Z",
+      "preflight_passed": true,
+      "inputs_unchanged": true,
+      "after_guard_after_exit_and_drain": true,
+      "guarded_files_before": 1364,
+      "guarded_files_after": 1364,
+      "inputs_before": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T180754231/01_live-procedural-cave.inputs-before.json",
+      "inputs_after": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T180754231/01_live-procedural-cave.inputs-after.json",
+      "guard_verdict": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T180754231/01_live-procedural-cave.guard.json",
+      "runtime_error_line_count": 0,
+      "deadline_seconds": 360,
+      "assembly_sha256": "e62579393193915821243d5b1c97d3acd2463e1cfbdc8d66a8afdcefe0d97b6e",
+      "report_mode": "live-procedural-cave",
+      "sampled_peak_private_bytes": 1272004608,
+      "environment_messages": [],
+      "log_prefix": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T180754231/01_live-procedural-cave",
+      "failure": ""
+    },
+    "runtime_valid": true,
+    "dump": null,
+    "private_dump_inventory": [],
+    "private_dump_inventory_complete": true,
+    "analysis": null,
+    "failure": null,
+    "owned_processes_finished": true,
+    "private_cleanup_succeeded": true,
+    "dump_storage": {
+      "Root": "/home/runner/work/_temp/finalizer-dump-storage",
+      "Role": "game",
+      "Mount": "/home/runner/work/_temp/finalizer-dump-storage/game",
+      "BackingFile": "/home/runner/work/_temp/finalizer-dump-storage/game.img",
+      "LoopDevice": "/dev/loop1",
+      "MajorMinor": "7:1",
+      "MaximumBytes": 2147483648,
+      "DeviceBytes": 2147483648,
+      "FilesystemBytes": 2143272960,
+      "AvailableBytes": 2143268864,
+      "Filesystem": "vfat",
+      "MountInfo": "102 28 7:1 / /home/runner/work/_temp/finalizer-dump-storage/game rw,nosuid,nodev,noexec,relatime shared:333 - vfat /dev/loop1 rw,uid=1001,gid=1001,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro",
+      "Scope": "Dedicated fixed-size loopback FAT32 disk sink. FAT allocates/zero-fills file expansion rather than sparse holes. The backing/device maximum bounds aggregate data plus metadata; usable space is smaller, never larger. Raw dumps and crash reports additionally receive an explicit logical-length check. TMPDIR is outside this filesystem. This is disk storage with reclaimable page cache, not a quota-sized tmpfs RAM reservation."
+    },
+    "raw_dump_retained": false,
+    "diagnostic_tools": {
+      "dotnet_dump": {
+        "path": "/home/runner/work/_temp/finalizer-tools/dotnet-dump",
+        "bytes": 32144,
+        "sha256": "1c7c76fd93177e4f5789df2e0c81acbc69f3c271ad0d600e080203d21bc054e1"
+      },
+      "gdb": {
+        "path": "/usr/bin/gdb",
+        "bytes": 8920528,
+        "sha256": "3832cc070ae1716e322105d3b39fb398695e5f031c9d39224cf227a8c2b889f6"
+      }
+    },
+    "bounds": {
+      "bootstrap_seconds": null,
+      "bootstrap_sampled_private_mib": null,
+      "native_seconds": 360,
+      "native_sampled_private_mib": 2048,
+      "launcher_seconds": 420,
+      "launcher_sampled_private_mib": 512,
+      "private_dump_file_mib": 2048,
+      "private_dump_aggregate_filesystem_mib": 2048,
+      "analysis_seconds_total": 120,
+      "analysis_seconds_per_process_max": 60,
+      "analysis_sampled_private_mib": 2048,
+      "text_mib": 32
+    },
+    "limits": "Synthetic capability uses at most one harmless bootstrap then one deliberate exception, each under the same existing60s/256MiB process and256MiB dump maximum; bootstrap failure stops before the exception. Memory bounds sample each launched process, not an instantaneous or descendant-tree maximum; automatic createdump descendants are not included. The unchanged runner separately samples the actual game. Raw dump storage alone uses a verified fixed-size non-sparse disk filesystem; its aggregate capacity includes metadata, so usable space is slightly smaller. Every raw dump/report logical length is also checked against the unchanged maximum. TMPDIR remains outside the sink. No RLIMIT_FSIZE is applied to the managed target. Analysis has a120s running budget, with bounded10s join and10s drain cleanup per terminated child. Automatic capture can add residency or fail under unchanged limits. No collection requested. Off-line state may follow the fault; optimized/unwound locals may be absent. A clean diagnostic proves neither performance nor absence of the fault."
+  },
+  "actual_candidate_runtime": {
+    "schema": 1,
+    "pid": 4607,
+    "utc": "2026-12-01T18:07:55.0400011+00:00",
+    "monotonic_ticks": 570440723656,
+    "stopwatch_frequency": 1000000000,
+    "managed_thread_id": 1,
+    "source_commit": "deba1808b4559b6af25845025fb3376d9747049a",
+    "framework": ".NET 8.0.34",
+    "environment_version": "8.0.34",
+    "os": "Ubuntu 24.04.5 LTS",
+    "architecture": "X64",
+    "server_gc": false,
+    "latency_mode": "Interactive",
+    "game_assembly": {
+      "name": "PredatorIsle",
+      "version": "1.0.0.0",
+      "informational_version": "1.0.0+deba1808b4559b6af25845025fb3376d9747049a",
+      "loaded_mvid": "07ebb55d-8368-4131-93d6-de68fa370790",
+      "disk_mvid": "07ebb55d-8368-4131-93d6-de68fa370790",
+      "loaded_path": "",
+      "supplied_path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/mono/temp/bin/Debug/PredatorIsle.dll",
+      "matched_disk_image": true,
+      "file": {
+        "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/mono/temp/bin/Debug/PredatorIsle.dll",
+        "bytes": 4982272,
+        "sha256": "e62579393193915821243d5b1c97d3acd2463e1cfbdc8d66a8afdcefe0d97b6e"
+      }
+    },
+    "corelib": {
+      "name": "System.Private.CoreLib",
+      "version": "8.0.0.0",
+      "informational_version": "8.0.34+b455eab3a099cbec2bbd8e5b1b4703177c325284",
+      "loaded_mvid": "b6887050-424e-49d6-93ea-315d650e204d",
+      "disk_mvid": "b6887050-424e-49d6-93ea-315d650e204d",
+      "loaded_path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Private.CoreLib.dll",
+      "supplied_path": null,
+      "matched_disk_image": true,
+      "file": {
+        "path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Private.CoreLib.dll",
+        "bytes": 12775936,
+        "sha256": "b1d9ee654f162d62eb445e8d94584cef4e8c7c276d08f0c44b2fe26f5461598c"
+      }
+    },
+    "concurrent_dictionary_assembly": {
+      "name": "System.Collections.Concurrent",
+      "version": "8.0.0.0",
+      "informational_version": "8.0.34+b455eab3a099cbec2bbd8e5b1b4703177c325284",
+      "loaded_mvid": "e4089531-80c2-4b74-b2a8-7ac0ae78132b",
+      "disk_mvid": "e4089531-80c2-4b74-b2a8-7ac0ae78132b",
+      "loaded_path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Collections.Concurrent.dll",
+      "supplied_path": null,
+      "matched_disk_image": true,
+      "file": {
+        "path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/System.Collections.Concurrent.dll",
+        "bytes": 245248,
+        "sha256": "86792f2483b69f52578c21b86b94c9f16ac9498b45452c2881f4b15934fe650c"
+      }
+    },
+    "godot_plugins": {
+      "name": "GodotPlugins",
+      "version": "1.0.0.0",
+      "informational_version": "1.0.0+14d19694e0c88a3f9e82d899a0400f27a24c176e",
+      "loaded_mvid": "a16f106a-1c3d-4efe-91d6-bc052e6abed1",
+      "disk_mvid": "a16f106a-1c3d-4efe-91d6-bc052e6abed1",
+      "loaded_path": "/home/runner/work/_temp/finalizer-engine/Godot_v4.6.1-stable_mono_linux_x86_64/GodotSharp/Api/Debug/GodotPlugins.dll",
+      "supplied_path": null,
+      "matched_disk_image": true,
+      "file": {
+        "path": "/home/runner/work/_temp/finalizer-engine/Godot_v4.6.1-stable_mono_linux_x86_64/GodotSharp/Api/Debug/GodotPlugins.dll",
+        "bytes": 12288,
+        "sha256": "84b566f895a156f41a4d560e64c08242efd183709cc32d1517242cfd397d4a8b"
+      }
+    },
+    "host_runtimeconfig": {
+      "path": "/home/runner/work/_temp/finalizer-engine/Godot_v4.6.1-stable_mono_linux_x86_64/GodotSharp/Api/Debug/GodotPlugins.runtimeconfig.json",
+      "bytes": 291,
+      "sha256": "f7ecefae96040c2437e1c98914954b211546391ed2bf6dfb8fa8836600ec1491"
+    },
+    "native_modules": [
+      {
+        "name": "libcoreclr.so",
+        "loaded": true,
+        "file": {
+          "path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so",
+          "bytes": 6916456,
+          "sha256": "92a78b899cdaa84dc9844cf2916c13a2c75409e86d116c1b9164208f3192ca3c"
+        }
+      },
+      {
+        "name": "libclrjit.so",
+        "loaded": true,
+        "file": {
+          "path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libclrjit.so",
+          "bytes": 3629856,
+          "sha256": "817365bbafa839ed6748dacc30610349db60e90f9aa3a67939ea0792283f2dce"
+        }
+      }
+    ],
+    "dac": {
+      "loaded": false,
+      "association": "On-disk sibling of the observed loaded libcoreclr; not a claim that DAC was loaded into the game.",
+      "file": {
+        "path": "/usr/share/dotnet/shared/Microsoft.NETCore.App/8.0.34/libmscordaccore.so",
+        "bytes": 2442912,
+        "sha256": "84ea049e985559047f491030029c63ce4fe6184a9e9010377e475f333d3fb32f"
+      }
+    },
+    "requested_gc_environment": {
+      "COMPlus_GCConserveMemory": null,
+      "COMPlus_GCDynamicAdaptationMode": null,
+      "COMPlus_GCHeapAffinitizeMask": null,
+      "COMPlus_GCHeapAffinitizeRanges": null,
+      "COMPlus_GCHeapCount": null,
+      "COMPlus_GCHeapHardLimit": null,
+      "COMPlus_GCHeapHardLimitLOH": null,
+      "COMPlus_GCHeapHardLimitLOHPercent": null,
+      "COMPlus_GCHeapHardLimitPOH": null,
+      "COMPlus_GCHeapHardLimitPOHPercent": null,
+      "COMPlus_GCHeapHardLimitPercent": null,
+      "COMPlus_GCHeapHardLimitSOH": null,
+      "COMPlus_GCHeapHardLimitSOHPercent": null,
+      "COMPlus_GCLargePages": null,
+      "COMPlus_GCLatencyMode": null,
+      "COMPlus_GCName": null,
+      "COMPlus_GCNoAffinitize": null,
+      "COMPlus_GCPath": null,
+      "COMPlus_GCRegionRange": null,
+      "COMPlus_GCRetainVM": null,
+      "COMPlus_GCStress": null,
+      "COMPlus_HeapVerify": null,
+      "COMPlus_gcConcurrent": null,
+      "COMPlus_gcServer": null,
+      "DOTNET_GCConserveMemory": null,
+      "DOTNET_GCDynamicAdaptationMode": null,
+      "DOTNET_GCHeapAffinitizeMask": null,
+      "DOTNET_GCHeapAffinitizeRanges": null,
+      "DOTNET_GCHeapCount": null,
+      "DOTNET_GCHeapHardLimit": null,
+      "DOTNET_GCHeapHardLimitLOH": null,
+      "DOTNET_GCHeapHardLimitLOHPercent": null,
+      "DOTNET_GCHeapHardLimitPOH": null,
+      "DOTNET_GCHeapHardLimitPOHPercent": null,
+      "DOTNET_GCHeapHardLimitPercent": null,
+      "DOTNET_GCHeapHardLimitSOH": null,
+      "DOTNET_GCHeapHardLimitSOHPercent": null,
+      "DOTNET_GCLargePages": null,
+      "DOTNET_GCLatencyMode": null,
+      "DOTNET_GCName": null,
+      "DOTNET_GCNoAffinitize": null,
+      "DOTNET_GCPath": null,
+      "DOTNET_GCRegionRange": null,
+      "DOTNET_GCRetainVM": null,
+      "DOTNET_GCStress": null,
+      "DOTNET_HeapVerify": null,
+      "DOTNET_gcConcurrent": null,
+      "DOTNET_gcServer": null
+    },
+    "effective_gc": {
+      "ConcurrentGC": true,
+      "ConserveMemory": null,
+      "DynamicAdaptationMode": null,
+      "GCConserveMem": 0,
+      "GCConserveMemory": null,
+      "GCDynamicAdaptationMode": 0,
+      "GCHeapAffinitizeMask": 0,
+      "GCHeapAffinitizeRanges": "",
+      "GCHeapCount": null,
+      "GCHeapHardLimit": 0,
+      "GCHeapHardLimitLOH": 0,
+      "GCHeapHardLimitLOHPercent": 0,
+      "GCHeapHardLimitPOH": 0,
+      "GCHeapHardLimitPOHPercent": 0,
+      "GCHeapHardLimitPercent": 0,
+      "GCHeapHardLimitSOH": 0,
+      "GCHeapHardLimitSOHPercent": 0,
+      "GCLargePages": false,
+      "GCRegionRange": null,
+      "HeapCount": 1,
+      "HeapVerifyLevel": null,
+      "LatencyMode": null,
+      "NoAffinitize": false,
+      "RetainVM": false,
+      "ServerGC": false
+    },
+    "reported_effective_keys": [
+      "ConcurrentGC",
+      "GCConserveMem",
+      "GCCpuGroup",
+      "GCDynamicAdaptationMode",
+      "GCHeapAffinitizeMask",
+      "GCHeapAffinitizeRanges",
+      "GCHeapHardLimit",
+      "GCHeapHardLimitLOH",
+      "GCHeapHardLimitLOHPercent",
+      "GCHeapHardLimitPOH",
+      "GCHeapHardLimitPOHPercent",
+      "GCHeapHardLimitPercent",
+      "GCHeapHardLimitSOH",
+      "GCHeapHardLimitSOHPercent",
+      "GCHighMemPercent",
+      "GCLargePages",
+      "GCName",
+      "HeapCount",
+      "MaxHeapCount",
+      "NoAffinitize",
+      "RetainVM",
+      "ServerGC"
+    ],
+    "collections": [
+      1,
+      1,
+      1
+    ],
+    "game_alc_collectible": false,
+    "appdomain_event_subscriptions": true,
+    "appdomain_event_scope": "Noncollectible game context.",
+    "diagnostic_valid": true,
+    "errors": [],
+    "scope": "Observation before the unchanged fixture. Null effective entries mean unreported, not false. No GC was requested."
+  },
+  "runtime_scope": "Actual game PID4607 only, with the System-only runtime observer overlay on deba. This does not establish the unobserved earlier failing process's exact loaded runtime.",
+  "selected_text_evidence": {
+    "path": "selected-evidence.json",
+    "complete_originals_independently_byte_hash_verified": 39,
+    "truncated": [
+      {
+        "path": "control/evidence/createdump.txt",
+        "bytes": 109764,
+        "sha256": "fb1135984cab1b14472fd6f7ef76cdc2e4238985daa9b98b052951d72ab35325",
+        "emitted_utf8_bytes": 24576,
+        "complete": false,
+        "truncated": true,
+        "omission": "Prefix only; full original stack/text retained in artifact."
+      }
+    ],
+    "relay": {
+      "scope": "Only explicitly selected evidence text; no private dump or raw crash report is read.",
+      "files_seen": 40,
+      "files_omitted_or_truncated": 1,
+      "content_budget_remaining": 898363,
+      "maximum_console_bytes": 1048576,
+      "acceptance": "Presentation only; existing capture/native outcomes are unchanged."
+    }
+  },
+  "pending_saved_recovery": {
+    "artifact_id": 15522277054,
+    "archive_bytes": 308849,
+    "archive_sha256": "0bfebf607800892ce4a68f92a914e8eb361c2f2c63e6f1b967942ddb006b9e8e",
+    "reader_path": ".github/diagnostics/finalizer-result-read/read_result.py",
+    "reader_blob": "879d9ba9c5ab8136dfe76af091bec1217f9335ff",
+    "workflow_path": ".github/workflows/terrain-finalizer-result-evidence.yml",
+    "workflow_blob": "0f3e4a2ff64283b847938dd1e37e88e28bdf521d",
+    "executes_game_or_build": false,
+    "changes_native_acceptance": false
+  },
+  "interpretation": [
+    "The method-table lookup correction passed the complete synthetic exception/dictionary/Tables/native-context capability under unchanged bounds.",
+    "The candidate's actual native0, complete join/drain, clean logs and1364matching inputs are valid observations for this diagnostic invocation.",
+    "No candidate dump exists; its complete private inventory is empty. No real finalizer-fault context was captured.",
+    "The original deba native134 is not resolved or reclassified by one subsequent clean instrumented run. The observer and capture environment can affect timing.",
+    "The outer workflow stopped at a post-candidate check; no baseline game ran. Its exact saved diff/status must be read before choosing a correction.",
+    "Both fixed-capacity sinks released after all launched native/analyzer ownership and private cleanup completed.",
+    "The text-only artifact preserves hashes/runtime identities but does not provide raw game PE/PDB files as a new portable build archive."
+  ]
+}

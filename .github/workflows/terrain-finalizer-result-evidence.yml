@@ -1,0 +1,51 @@
+name: Recover saved live-cave post-run evidence
+on:
+  push:
+    branches: ['dev/terrain-finalizer-diagnostics']
+    paths:
+      - '.github/workflows/terrain-finalizer-result-evidence.yml'
+      - '.github/diagnostics/finalizer-result-read/**'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: finalizer-result-evidence-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  read:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/diagnostics/finalizer-result-read/
+            /.github/workflows/terrain-finalizer-result-evidence.yml
+      - name: Recover the exact saved post-run guard and original native evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/finalizer-result-read"
+          test ! -e "$evidence"
+          mkdir -p "$evidence/administrative"
+          helper=.github/diagnostics/finalizer-result-read/read_result.py
+          test "$(git hash-object "$helper")" = 879d9ba9c5ab8136dfe76af091bec1217f9335ff
+          git rev-parse HEAD HEAD^{tree} > "$evidence/administrative/controller-git.txt"
+          sha256sum "$helper" .github/workflows/terrain-finalizer-result-evidence.yml > "$evidence/administrative/sources.sha256"
+          cp "$helper" "$evidence/administrative/read_result.py"
+          python3 -B "$helper" "$evidence/selected-evidence" 2>&1 | tee "$evidence/relay.log"
+          sha256sum --check "$evidence/administrative/sources.sha256"
+          git diff --exit-code HEAD
+      - name: Preserve selected originals and recovery receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: finalizer-saved-result-text
+          if-no-files-found: error
+          retention-days: 14
+          path: ${{ runner.temp }}/finalizer-result-read/
