@@ -19,7 +19,7 @@ public partial class ChunkTerrain : Node3D
     [ExportCategory("Terrain Preset")]
     // Expand to tune biome regions, individual landforms, materials and water. Restart to apply.
     [Export]
-    public Resource settings { get; set; } = GD.Load<Resource>("res://config/world/terrain_settings.tres");
+    public Resource settings { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/world/terrain_settings.tres");
     // Explicit test override; saved biome settings remain untouched.
     [Export]
     public bool grass_preview { get; set; } = false;
@@ -113,7 +113,7 @@ public partial class ChunkTerrain : Node3D
     [ExportCategory("Cliff Normal Controls")]
     // Edit cliff_normals.tres. Saved changes reload automatically while running.
     [Export]
-    public Resource? cliff_normal_settings { get; set; } = GD.Load<CliffNormalSettings>("res://config/rendering/cliff_normals.tres");
+    public Resource? cliff_normal_settings { get; set; } = TerrainSavedConfiguration.Load<CliffNormalSettings>("res://config/rendering/cliff_normals.tres");
     [Export]
     public bool auto_reload_cliff_settings { get; set; } = true;
     public double _cliff_poll_time { get; set; } = 0.0;
@@ -123,7 +123,7 @@ public partial class ChunkTerrain : Node3D
     public Texture2DArray? _cliff_array { get; set; } = null;
     [ExportCategory("Ground Material Controls")]
     [Export]
-    public Resource? ground_material_settings { get; set; } = GD.Load<GroundMaterialSettings>("res://config/rendering/ground_materials.tres");
+    public Resource? ground_material_settings { get; set; } = TerrainSavedConfiguration.Load<GroundMaterialSettings>("res://config/rendering/ground_materials.tres");
     [Export]
     public bool auto_reload_ground_settings { get; set; } = true;
     public long _ground_file_time { get; set; } = 0;
@@ -177,9 +177,37 @@ public partial class ChunkTerrain : Node3D
     [ExportCategory("Underground Caves")]
     // Shared foundation is disabled until live portal/collision acceptance passes.
     [Export]
-    public Resource cave_settings { get; set; } = GD.Load<Resource>("res://config/caves/cave_settings.tres");
+    public Resource cave_settings { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/caves/cave_settings.tres");
     public CaveStreamer? _cave_streamer { get; set; } = null;
     public Resource _settings_snapshot { get; set; } = null!;
+    private TerrainResourceScope? configurationResources;
+    private Resource? retainedConfigurationSource,retainedCaveSource,retainedConfigurationSnapshot;
+    private void RetainCurrentConfiguration()
+    {
+        if(configurationResources is not null&&ReferenceEquals(retainedConfigurationSource,settings)&&
+            ReferenceEquals(retainedCaveSource,cave_settings)&&ReferenceEquals(retainedConfigurationSnapshot,_settings_snapshot))return;
+        var next=new TerrainResourceScope();
+        try
+        {
+            next.Retain(settings);
+            if(cave_settings is not null)next.Retain(cave_settings);
+            if(_settings_snapshot is not null)next.Retain(_settings_snapshot);
+        }
+        catch{next.Dispose();throw;}
+        var previous=configurationResources;configurationResources=next;
+        retainedConfigurationSource=settings;retainedCaveSource=cave_settings;retainedConfigurationSnapshot=_settings_snapshot;
+        previous?.Dispose();
+    }
+    private void ReleaseConfigurationResources()
+    {
+        configurationResources?.Dispose();configurationResources=null;
+        retainedConfigurationSource=null;retainedCaveSource=null;retainedConfigurationSnapshot=null;
+    }
+    private void ReleaseConfiguredSampler()
+    {
+        if(Valid(_sampler))_sampler.Dispose();
+        _sampler=null!;
+    }
     public TerrainMeshBuilder _sampler { get; set; } = null!;
     public D _jobs { get; set; } = new();
     public D _inflight { get; set; } = new();
@@ -248,8 +276,11 @@ public partial class ChunkTerrain : Node3D
     private static Variant Get(D d,string key,Variant fallback) => d.TryGetValue(key,out var v)?v:fallback;
     public override void _Ready()
     {
-        ulong stage=Time.GetTicksUsec();void Mark(string name){ulong now=Time.GetTicksUsec();startup_timings[name]=(now-stage)/1000.0;stage=now;}
-        InitializeRings();ConfigurePreviews();_configure_noise();Mark("configuration_ms");SetupMaterials();Mark("materials_ms");_refresh_cliff_settings(true);_refresh_ground_settings(true);_create_water();Mark("surface_resources_ms");
+        TerrainStartupDiagnostics.Mark("terrain initialization starting");
+        ulong stage=Time.GetTicksUsec();void Mark(string name){ulong now=Time.GetTicksUsec();startup_timings[name]=(now-stage)/1000.0;stage=now;TerrainStartupDiagnostics.Mark(name);}
+        InitializeRings();ConfigurePreviews();_configure_noise();Mark("configuration_ms");
+        TerrainStartupDiagnostics.Mark("production materials loading");
+        SetupMaterials();Mark("materials_ms");_refresh_cliff_settings(true);_refresh_ground_settings(true);_create_water();Mark("surface_resources_ms");
         target ??= GetViewport().GetCamera3D();
         if (target is Camera3D)
         {
@@ -266,6 +297,7 @@ public partial class ChunkTerrain : Node3D
         }
         _refresh_visible_chunks();
         Mark("cave_setup_and_plan_ms");
+        TerrainStartupDiagnostics.Mark("terrain streaming started", $"seed={world_seed}; workers={worker_count}; nested={nested_rings}");
         if (OS.GetCmdlineUserArgs().Contains("smoke-test"))
         { var smoke = new RuntimeSmoke(); Callable.From(() => AddChild(smoke)).CallDeferred(); }
     }
@@ -280,7 +312,7 @@ public partial class ChunkTerrain : Node3D
             if (auto_reload_cliff_settings && cliff_normal_settings is not null && cliff_normal_settings.ResourcePath.Length > 0)
             {
                 string path = cliff_normal_settings.ResourcePath; long modified = (long)FileAccess.GetModifiedTime(path);
-                if (modified != _cliff_file_time) { var updated=ResourceLoader.Load(path, "", ResourceLoader.CacheMode.Replace);if (updated is CliffNormalSettings || (updated is not null&&updated.HasMethod("uniforms")&&updated.HasMethod("texture_signature")&&updated.HasMethod("build_texture_array"))) cliff_normal_settings = updated; _cliff_file_time = modified; }
+                if (modified != _cliff_file_time) { var updated=ResourceLoader.Load(path, "", ResourceLoader.CacheMode.Replace);if (updated is CliffNormalSettings || (updated is not null&&updated.HasMethod("uniforms")&&updated.HasMethod("texture_signature")&&updated.HasMethod("build_texture_array"))) { cliff_normal_settings = updated; TerrainSavedConfiguration.RefreshIfFixed(path,updated); } _cliff_file_time = modified; }
             }
             _refresh_cliff_settings(); _refresh_ground_settings();
         }
@@ -299,27 +331,9 @@ public partial class ChunkTerrain : Node3D
             var cameraPosition = GetViewport().GetCamera3D()?.GlobalPosition ?? point;
             _water.Visible = !_cave_streamer.underground_interest(cameraPosition);
         }
-        if (!authority_only && _cave_streamer is not null && _cave_streamer.underground_interest(focus))
-        {
-            ringStream?.Tick(0,()=>throw new InvalidOperationException("Surface generation is paused underground."));
-            double savedBudget=upload_budget_ms;
-            try
-            {
-                upload_budget_ms=ringBudget?.UploadMilliseconds??savedBudget;
-                ulong caveStart=Time.GetTicksUsec();
-                _cave_streamer.tick(focus,point,worker_count,false);
-                ringLastUploadMilliseconds=0;
-                RecordStreamingFrame((Time.GetTicksUsec()-caveStart)/1000.0);
-            }
-            finally{upload_budget_ms=savedBudget;}
-            if (_teleport_pending && _cave_streamer.position_ready(focus))
-            {
-                target.GlobalPosition = focus;
-                _teleport_pending = false;
-                _update_water_position();
-            }
-            return;
-        }
+        // Actual cave membership influences the shared scheduler's admission
+        // budget. It must never stop collection/publication or nearby ground:
+        // exits and underground teleports still need those products to advance.
         UpdateCaveOceanMask();if(nested_rings){TickRings(delta,point);return;} var next = world_to_chunk(point); var cell = (point / 256f).Floor();
         if (cell != _last_structure_collision_cell) { _last_structure_collision_cell = cell; foreach (var node in _active_chunks.Values) _update_near_collision(Obj<MeshInstance3D>(node), false, true); }
         double moved = new Vector2(target.Position.X, target.Position.Z).DistanceTo(_last_plan_position);
@@ -330,21 +344,64 @@ public partial class ChunkTerrain : Node3D
     }
     public override void _ExitTree()
     {
-        ringGpuSampler?.Shutdown();ringStream?.Dispose();ringStream=null;ringGpuSampler=null;ringGpuGrids.Clear();_collision.ClearGroundShapeCache();
-        foreach (var job in _jobs.Values) WorkerThreadPool.WaitForTaskCompletion(job.AsGodotDictionary()["task"].AsInt64());
-        _jobs.Clear(); _workerOutcomes.Clear(); foreach(var stream in CaveStreams())stream.shutdown();authorityCaves.Clear();authorityActors.Clear();
+        TerrainStartupDiagnostics.Mark("terrain shutdown starting");
+        // Resolve GPU awaits before joining any worker. Retire cave cuts
+        // while their terrain parents and native shape owners still survive.
+        ringGpuSampler?.Shutdown();
+        foreach(var stream in CaveStreams())stream.shutdown();
+        TerrainStartupDiagnostics.Mark("cave workers joined");
+        ringStream?.Dispose();ringStream=null;ringGpuSampler=null;
+        foreach (var job in _jobs.Values)
+        {
+            var record=job.AsGodotDictionary();
+            WorkerThreadPool.WaitForTaskCompletion(record["task"].AsInt64());
+            record["builder"].As<TerrainMeshBuilder>().Dispose();
+        }
+        foreach(var builder in _idle_builders)builder.Dispose();
+        _idle_builders.Clear();_jobs.Clear();_workerOutcomes.Clear();
+        authorityCaves.Clear();authorityActors.Clear();
         ReleaseFlightReferences();
+        ringGpuGrids.Clear();_collision.ClearGroundShapeCache();
+        _ready_chunks.Clear();_mesh_cache.Clear();_ready_cut_cache.Clear();
+        _ready_edge_certificates.Clear();_staged.Clear();_active_chunks.Clear();_chunk_pool.Clear();
+        ReleaseConfiguredSampler();ReleaseConfigurationResources();
+        ReleaseGeneratedTerrainReferences();
+        TerrainStartupDiagnostics.Mark("terrain shutdown completed");
+    }
+    public override void _Notification(int what)
+    {
+        // Configured preview/test nodes may never enter the tree. Live worlds
+        // release this scope above, after their terrain and cave workers join.
+        if(what==NotificationPredelete&&!IsInsideTree())
+        {ReleaseConfiguredSampler();ReleaseConfigurationResources();}
+    }
+    protected override void Dispose(bool disposing)
+    {
+        try
+        {
+            // Disposing a detached wrapper does not necessarily free its
+            // native Node, so it cannot rely on a later predelete callback.
+            if(disposing&&GodotObject.IsInstanceValid(this)&&!IsInsideTree())
+            {ReleaseConfiguredSampler();ReleaseConfigurationResources();}
+        }
+        finally{base.Dispose(disposing);}
     }
     public void _configure_noise()
     {
         heightQueryFrame=ulong.MaxValue;heightQueryPosition=Vector2.Inf;
         if(nested_rings)ringSourceRevision++;
         foreach (var cache in new[] { _badlands_mesh_tiles, _coast_mesh_tiles, _jungle_mesh_tiles, _forest_mesh_tiles, _savanna_mesh_tiles, _swamp_mesh_tiles, _mountain_mesh_tiles, _tropical_mesh_tiles }) cache.Clear();
+        RetainCurrentConfiguration();
         _settings_snapshot ??= settings.DuplicateDeep(Resource.DeepDuplicateMode.All);
-        _sampler = new TerrainMeshBuilder { settings = _settings_snapshot, water_level = water_level, world_seed = world_seed, chunk_size = chunk_size }; _sampler._configure_noise();
+        RetainCurrentConfiguration();
+        var sampler=new TerrainMeshBuilder { settings = _settings_snapshot, water_level = water_level, world_seed = world_seed, chunk_size = chunk_size };
+        try{sampler._configure_noise();}
+        catch{sampler.Dispose();throw;}
+        ReleaseConfiguredSampler();_sampler=sampler;
     }
     public Vector2I world_to_chunk(Vector3 p) => new((int)Math.Floor(p.X / chunk_size), (int)Math.Floor(p.Z / chunk_size));
     public int get_loaded_chunk_count() => _active_chunks.Count;
+    internal int ActiveTerrainJobs => ringStream?.RunningJobs ?? _jobs.Count;
     public Vector2I get_target_chunk() => _target_chunk;
     public Vector4 _biome_weights(double x, double z) => _sampler._biome_weights(x,z);
     public double _get_height(double x, double z) => _sampler._get_height(x,z);

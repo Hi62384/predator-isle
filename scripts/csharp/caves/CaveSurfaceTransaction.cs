@@ -183,6 +183,25 @@ public partial class CaveSurfaceTransaction : RefCounted
         if(NativePreparation is {Ready:false})return false;
         return InputsCurrent();
     }
+    // On-demand observation only: do not collect, dispatch or join the native
+    // ticket, and do not apply any visual/physics state while diagnosing a wait.
+    internal D ReadinessDiagnostics
+    {
+        get
+        {
+            var native=NativePreparation;
+            bool inputsCurrent=InputsCurrent();
+            return new D
+            {
+                ["prepared"]=prepared,["committed"]=committed,["inputs_current"]=inputsCurrent,
+                ["ready"]=prepared&&!committed&&(native is null||native.Ready)&&inputsCurrent,
+                ["native_ticket"]=native is not null,["native_complete"]=native?.Complete??true,
+                ["native_ready"]=native?.Ready??true,["native_cancelled"]=native?.Cancelled??false,
+                ["native_error"]=native?.Error??"",["native_shape_references"]=native?.Shapes.Length??0,
+                ["parent_records"]=records.Count,["patches"]=patches.Count,["columns"]=columns.Count
+            };
+        }
+    }
     internal bool InputsCurrent()
     {
         foreach (var value in records)
@@ -275,6 +294,20 @@ public partial class CaveSurfaceTransaction : RefCounted
         CancelPreparation();
         if (committed) foreach (var value in records) restore_node(value.AsGodotDictionary());
         foreach (var value in patches) { var node = value.As<MeshInstance3D>(); if (GodotObject.IsInstanceValid(node)) { SetPatchState(node, false, 0); } } committed = false;
+    }
+    /// <summary>
+    /// Terminal owner release after native preparation has joined. Rollback is
+    /// deliberately separate: an obsolete predecessor may share its patches,
+    /// record dictionaries, mask, materials and shapes with a live successor.
+    /// Only this transaction's outer holders are cleared; borrowed values stay
+    /// valid and no scene state or Resource is changed here.
+    /// </summary>
+    internal void ReleaseOwnedReferences()
+    {
+        if(committed)throw new InvalidOperationException("Restore the committed cave cut before releasing its owner references.");
+        if(NativePreparation is {Complete:false})throw new InvalidOperationException("Join native cave preparation before releasing transaction references.");
+        records.Clear();patches.Clear();columns.Clear();inheritedParents.Clear();
+        mask_texture=null;previous=null;NativePreparation=null;prepared=false;
     }
     public void release_node(MeshInstance3D node) { var record = baseline(node); if (record.Count > 0) restore_node(record); }
     public A materials() { var result = new A(); if (committed) foreach (var value in records) result.Add(value.AsGodotDictionary()["material"]); return result; }

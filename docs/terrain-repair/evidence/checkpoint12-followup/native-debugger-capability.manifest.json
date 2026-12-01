@@ -1,0 +1,88 @@
+{
+  "path": "docs/terrain-repair/evidence/checkpoint12-followup/native-debugger-capability.tar.gz",
+  "bytes": 92907,
+  "sha256": "48e05b6abbf33e7be2baf7c1c87269f44015f58e6caca89e89b2427a4d3876e1",
+  "roundtrip_verified": true,
+  "files": {
+    "ci/install.log": {
+      "bytes": 2197,
+      "sha256": "3b7da36880246e1500196dc4fbe1f80642f4d005305ed1fec1bd4d8373680ddf"
+    },
+    "ci/receipt.json": {
+      "bytes": 59088,
+      "sha256": "703d090cfcf2940e7c5d0806c9eefb1b611e84c35410a084e167d31ac4c0e70f"
+    },
+    "ci/selftest.err.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "ci/selftest.out.log": {
+      "bytes": 221,
+      "sha256": "a9a27cf669736745ac7fece78c60fc7fa26de386ae23e60cb963bffdfea94e4d"
+    },
+    "first-packaging-failure/job.log": {
+      "bytes": 18813,
+      "sha256": "5c32f39a8824aee193be193838de44ca1c73decc61f1d1bfbe7a21e86eb7723f"
+    },
+    "first-packaging-failure/receipt.json": {
+      "bytes": 433,
+      "sha256": "1ca68b5611c64afc0d8a9c01bcf540988524b4f3554429e78c8920ec1eff79e9"
+    },
+    "host/debian-selftest-receipt.json": {
+      "bytes": 1299,
+      "sha256": "8af188e3610c9a7f2914bdc4a5e848d09890f04dec98b83dc698e0d95f0c41a6"
+    },
+    "host/debian-selftest.err.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "host/debian-selftest.out.log": {
+      "bytes": 221,
+      "sha256": "a9a27cf669736745ac7fece78c60fc7fa26de386ae23e60cb963bffdfea94e4d"
+    },
+    "host/download-receipt.json": {
+      "bytes": 1048,
+      "sha256": "c8b5d0764a55ae2a4ceaab485391f9ae2087a1c26297abfb02f8af2bfa7a1777"
+    },
+    "host/extraction-permission-verification.json": {
+      "bytes": 8119,
+      "sha256": "6a8774a16162748e9e9f36b5c32d36328576a5a7408518f84da7adb262c0b925"
+    },
+    "host/ptrace-selftest-receipt.json": {
+      "bytes": 750,
+      "sha256": "39120cc3e1459f77291b5e19ca037583ab7738a4d2e1bbe25d02d946011d3008"
+    },
+    "host/ptrace-selftest.err.log": {
+      "bytes": 133,
+      "sha256": "bc6932aa7783aca39939aecb1586d97ecbd192247c4f024f99c599e6b101d7b0"
+    },
+    "host/ptrace-selftest.out.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "publication.json": {
+      "bytes": 365,
+      "sha256": "f48402d7944463face6346913d9337ce5e1298ef486adefda7f664d9539953f0"
+    },
+    "unexecuted-local-capture/capture.gdb": {
+      "bytes": 1379,
+      "sha256": "5fcca36501ff0c702f0d2640884876e6091e1b18b03c462ca73f720b0e1b467d"
+    },
+    "unexecuted-local-capture/expected-inputs.json": {
+      "bytes": 153928,
+      "sha256": "5bced932d33e85401cd9da1d7d1b72f11e4f866a5691611fcf25ad2cc4e5b245"
+    },
+    "unexecuted-local-capture/local-native-capture.py": {
+      "bytes": 25164,
+      "sha256": "e2a359745f66cbc558fd9ce7b0e75e043720cfabb54c58ebba0103b73526fd2c"
+    },
+    "unexecuted-local-capture/plan.md": {
+      "bytes": 7123,
+      "sha256": "13410f4a4f7e8364c61ab52a7089ea57beae8b610c3f69c41281d38dac463c24"
+    },
+    "unexecuted-local-capture/static-verification.json": {
+      "bytes": 2190,
+      "sha256": "5dcad06b3674a5b25d16143ab9397dee41922bb019aa4d4634215589e7102c84"
+    }
+  }
+}

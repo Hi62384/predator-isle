@@ -7,6 +7,7 @@ namespace PredatorIsle.Caves;
 public partial class CaveWaterRenderer : RefCounted
 {
     private readonly Dictionary<bool, ShaderMaterial> _materials = new();
+    internal void ReleaseCachedReferences() => _materials.Clear();
     public ShaderMaterial material() => material(true);
     public ShaderMaterial material(bool common_projection)
     {

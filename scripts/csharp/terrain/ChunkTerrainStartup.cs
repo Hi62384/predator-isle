@@ -36,7 +36,10 @@ public partial class ChunkTerrain
     }
     private void ConfigurePreviews()
     {
-        _settings_snapshot=settings.DuplicateDeep(Resource.DeepDuplicateMode.All);var args=OS.GetCmdlineUserArgs();
+        RetainCurrentConfiguration();
+        _settings_snapshot=settings.DuplicateDeep(Resource.DeepDuplicateMode.All);
+        RetainCurrentConfiguration();
+        var args=OS.GetCmdlineUserArgs();
         if(grass_preview||jungle_preview||forest_preview||args.Contains("grass-preview")||args.Contains("jungle-preview")||args.Contains("forest-preview"))Preset("savanna_coverage",0);
         grass_preview|=args.Contains("grass-preview");if(grass_preview){Preset("grass_coverage",100);Preset("jungle_coverage",0);Preset("forest_coverage",0);}
         foreach(string biome in new[]{"jungle","forest","savanna","swamp","mountain","coast","beach","tropical","badlands"})

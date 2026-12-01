@@ -1,0 +1,20 @@
+cave-streaming-repair: PASS; sampled private peak 536.3 MiB
+Cave streaming repair checks passed: 201201
+terrain-resource-scope: PASS; sampled private peak 343.2 MiB
+C# terrain resource-scope checks passed: 2476
+cave-lifetime: PASS; sampled private peak 255.9 MiB
+Cave resource lifetime checks passed: 395
+cave-stopped-stream: PASS; sampled private peak 293.9 MiB
+Stopped cave stream ownership checks passed: 29
+terrain-stopped-flight-references: PASS; sampled private peak 215.6 MiB
+Stopped terrain reference checks passed: 6
+rings: PASS; sampled private peak 405.2 MiB
+Cave border cache parity: 288 exact geometry comparisons; interior readback, retained source, exposure, replacement and retirement checks passed
+C# ring checks passed: 6582773
+collision: PASS; sampled private peak 266.6 MiB
+C# collision checks passed: 223
+authority: PASS; sampled private peak 566.6 MiB
+C# authoritative terrain checks passed: 70
+terrain-flight: PASS; sampled private peak 1137.2 MiB
+terrain-turn-settle: PASS; sampled private peak 1347.7 MiB
+terrain-distance-startup: PASS; sampled private peak 861.3 MiB

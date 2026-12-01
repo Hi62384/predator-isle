@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-12-01T11:14:59.080702+00:00",
+  "scope": "Debugger acquisition and host capability checks only. No Godot process was run under this local debugger.",
+  "tooling_commit": "1065fac00c703e19cca5efaacc70d3303e323773",
+  "branch": "dev/terrain-debugger-tools",
+  "run_id": 46629900577,
+  "job_id": 142581348126,
+  "ci_packaging_conclusion": "success",
+  "download": {
+    "artifact_id": 15479612044,
+    "run_id": 46629900577,
+    "job_id": 142581348126,
+    "commit": "1065fac00c703e19cca5efaacc70d3303e323773",
+    "artifact_zip_bytes": 19351731,
+    "artifact_zip_sha256": "233f4012e477a13c5c13703eb82f4c970f66c5760b6f5483b7db3800965759ad",
+    "archive": {
+      "name": "ubuntu24-gdb-private.tar.xz",
+      "bytes": 19335788,
+      "sha256": "465f44b39d254e49b4f153d02bae19410910bdf865fe46e9fbf27f19a99607e8"
+    },
+    "manifest_sha256": "942061e6516d388eb3719248eea5f8befa77cc6fdfc59c278f6d381b5e8b3d72",
+    "uncompressed_file_bytes": 72737200,
+    "ci_selftest": {
+      "exit_code": 0,
+      "argv": [
+        "/home/runner/work/_temp/debugger-tools-artifact/relocated tools/ubuntu24-gdb/bin/gdb",
+        "--quiet",
+        "--batch",
+        "--command=/home/runner/work/_temp/debugger-tools-artifact/relocated tools/ubuntu24-gdb/share/gdb/private-bundle-selftest.py"
+      ],
+      "timed_out": false,
+      "inferior_started": false,
+      "deadline_seconds": 45
+    },
+    "ci_selftest_passed": true,
+    "free_bytes_before_bundle_extract": 200966144
+  },
+  "host_initialization": {
+    "started_utc": "2026-12-01T10:50:23.868112+00:00",
+    "manifest_bytes_and_inventory_verified": true,
+    "permissions_exact_safe_extraction_transform": true,
+    "mode_adjustment_count": 54,
+    "file_count": 961,
+    "host_os_release": "PRETTY_NAME=\"Debian GNU/Linux 13 (trixie)\"\nNAME=\"Debian GNU/Linux\"\nVERSION_ID=\"13\"\nVERSION=\"13 (trixie)\"\nVERSION_CODENAME=trixie\nDEBIAN_VERSION_FULL=13.7\nID=debian\nHOME_URL=\"https://www.debian.org/\"\nSUPPORT_URL=\"https://www.debian.org/support\"\nBUG_REPORT_URL=\"https://bugs.debian.org/\"\n",
+    "argv": [
+      "/workspace/scratch/652c81619d58/verification/ci/debugger-tools-1065fac/private/ubuntu24-gdb/bin/gdb",
+      "--quiet",
+      "--batch",
+      "--command=/workspace/scratch/652c81619d58/verification/ci/debugger-tools-1065fac/private/ubuntu24-gdb/share/gdb/private-bundle-selftest.py"
+    ],
+    "inferior_started": false,
+    "deadline_seconds": 45,
+    "passed": true,
+    "exit_code": 0,
+    "stdout": "DEBUGGER_TOOLS_SELFTEST {\"passed\": true, \"gdb\": \"15.1\", \"python\": \"3.12.3\", \"private_python_prefix\": true, \"private_non_glibc_libraries\": true, \"inferior_environment_sentinels_preserved\": true, \"inferior_started\": false}\n",
+    "stderr": "",
+    "elapsed_s": 0.3177865119941998,
+    "completed_utc": "2026-12-01T10:50:24.186122+00:00"
+  },
+  "ptrace_capability": {
+    "argv": [
+      "/workspace/scratch/652c81619d58/verification/ci/debugger-tools-1065fac/private/ubuntu24-gdb/bin/gdb",
+      "--nx",
+      "--quiet",
+      "--batch",
+      "--return-child-result",
+      "-ex",
+      "set startup-with-shell off",
+      "-ex",
+      "set disable-randomization off",
+      "-ex",
+      "run",
+      "--args",
+      "/bin/true"
+    ],
+    "exit_code": 1,
+    "passed": false,
+    "elapsed_s": 0.26522206499794265,
+    "stdout": "",
+    "stderr": "warning: Could not trace the inferior process.\nwarning: ptrace: Operation not permitted\nDuring startup program exited with code 127.\n",
+    "scope": "Debugger ability to launch and reap /bin/true only; no Godot process or repair acceptance check.",
+    "completed_utc": "2026-12-01T10:53:35.352424+00:00"
+  },
+  "local_godot_capture_executed": false,
+  "workaround_attempted": false,
+  "raw_evidence": {
+    "path": "docs/terrain-repair/evidence/checkpoint12-followup/native-debugger-capability.tar.gz",
+    "bytes": 92907,
+    "sha256": "48e05b6abbf33e7be2baf7c1c87269f44015f58e6caca89e89b2427a4d3876e1",
+    "roundtrip_verified": true
+  },
+  "limitations": [
+    "Private GDB/Python initialize successfully, but this host denies ptrace even for /bin/true; local native capture is unavailable.",
+    "The prior two isolated Linux CI debugger controls exited cleanly and did not reproduce the preserved candidate failures.",
+    "The newly recorded historical throughput baseline3 crash is independent evidence of a failed process, not a causal explanation for the candidate failures."
+  ]
+}

@@ -34,7 +34,7 @@ public partial class TerrainConfiguration : Resource
     public double forest_region_size { get; set; } = 8000;
     [ExportGroup("Forest Terrain")]
     [Export]
-    public Resource forest { get; set; } = GD.Load<Resource>("res://config/biomes/forest_settings.tres");
+    public Resource forest { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/biomes/forest_settings.tres");
     [ExportGroup("Savanna Terrain")]
     // Zero restores the pre-Savanna world ownership exactly.
     [Export(PropertyHint.Range,"0,100,1,or_greater")]
@@ -42,7 +42,7 @@ public partial class TerrainConfiguration : Resource
     [Export(PropertyHint.Range,"500,40000,100,or_greater")]
     public double savanna_region_size { get; set; } = 10000;
     [Export]
-    public Resource savanna { get; set; } = GD.Load<Resource>("res://config/biomes/savanna_settings.tres");
+    public Resource savanna { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/biomes/savanna_settings.tres");
     [ExportGroup("Swamp Terrain")]
     // Zero preserves the previous four-biome world exactly.
     [Export(PropertyHint.Range,"0,100,1,or_greater")]
@@ -50,18 +50,18 @@ public partial class TerrainConfiguration : Resource
     [Export(PropertyHint.Range,"500,40000,100,or_greater")]
     public double swamp_region_size { get; set; } = 9000;
     [Export]
-    public Resource swamp { get; set; } = GD.Load<Resource>("res://config/biomes/swamp_settings.tres");
+    public Resource swamp { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/biomes/swamp_settings.tres");
     [ExportGroup("Rocky Coast Terrain")]
     [Export]
     public bool rocky_coast_enabled { get; set; } = true;
     [Export]
-    public Resource rocky_coast { get; set; } = GD.Load<Resource>("res://config/biomes/rocky_coast_settings.tres");
+    public Resource rocky_coast { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/biomes/rocky_coast_settings.tres");
     [ExportGroup("Coastal Dunes and Beaches")]
     // Zero-cost opt-out for prior coastline presets. Saved world enables it explicitly.
     [Export]
     public bool beaches_enabled { get; set; } = false;
     [Export]
-    public Resource beach { get; set; } = GD.Load<Resource>("res://config/biomes/beach_settings.tres");
+    public Resource beach { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/biomes/beach_settings.tres");
     [ExportGroup("Mountain Range Terrain")]
     // Zero restores the pre-Mountain world exactly.
     [Export(PropertyHint.Range,"0,100,1,or_greater")]
@@ -69,7 +69,7 @@ public partial class TerrainConfiguration : Resource
     [Export(PropertyHint.Range,"1000,60000,100,or_greater")]
     public double mountain_region_size { get; set; } = 16000;
     [Export]
-    public Resource mountain { get; set; } = GD.Load<Resource>("res://config/biomes/mountain_settings.tres");
+    public Resource mountain { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/biomes/mountain_settings.tres");
     [ExportGroup("Tropical Terrain")]
     // Opt in explicitly: zero retains all previous ownership and mesh layouts.
     [Export(PropertyHint.Range,"0,100,1,or_greater")]
@@ -77,7 +77,7 @@ public partial class TerrainConfiguration : Resource
     [Export(PropertyHint.Range,"1000,60000,100,or_greater")]
     public double tropical_region_size { get; set; } = 14000;
     [Export]
-    public Resource tropical { get; set; } = GD.Load<Resource>("res://config/biomes/tropical_settings.tres");
+    public Resource tropical { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/biomes/tropical_settings.tres");
     [ExportGroup("Badlands Terrain")]
     // Disabled by default; preserves the seven-owner world exactly.
     [Export(PropertyHint.Range,"0,100,1,or_greater")]
@@ -85,59 +85,59 @@ public partial class TerrainConfiguration : Resource
     [Export(PropertyHint.Range,"1000,60000,100,or_greater")]
     public double badlands_region_size { get; set; } = 14000;
     [Export]
-    public Resource badlands { get; set; } = GD.Load<Resource>("res://config/biomes/badlands_settings.tres");
+    public Resource badlands { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/biomes/badlands_settings.tres");
     [ExportGroup("Additional Biome Regions")]
     [Export(PropertyHint.Range,"0,100,1,or_greater")]
     public double quarry_coverage { get; set; } = 0;
     [Export(PropertyHint.Range,"1000,60000,500,or_greater")]
     public double quarry_region_size { get; set; } = 14000;
     [Export]
-    public Resource quarry { get; set; } = GD.Load<Resource>("res://config/biomes/quarry_settings.tres");
+    public Resource quarry { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/biomes/quarry_settings.tres");
     [Export(PropertyHint.Range,"0,100,1,or_greater")]
     public double wise_mountains_coverage { get; set; } = 0;
     [Export(PropertyHint.Range,"1000,60000,500,or_greater")]
     public double wise_mountains_region_size { get; set; } = 14000;
     [Export]
-    public Resource wise_mountains { get; set; } = GD.Load<Resource>("res://config/biomes/wise_mountains_settings.tres");
+    public Resource wise_mountains { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/biomes/wise_mountains_settings.tres");
     [Export(PropertyHint.Range,"0,100,1,or_greater")]
     public double volcanic_coverage { get; set; } = 0;
     [Export(PropertyHint.Range,"1000,60000,500,or_greater")]
     public double volcanic_region_size { get; set; } = 14000;
     [Export]
-    public Resource volcanic { get; set; } = GD.Load<Resource>("res://config/biomes/volcanic_settings.tres");
+    public Resource volcanic { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/biomes/volcanic_settings.tres");
     [Export(PropertyHint.Range,"0,100,1,or_greater")]
     public double spore_forest_coverage { get; set; } = 0;
     [Export(PropertyHint.Range,"1000,60000,500,or_greater")]
     public double spore_forest_region_size { get; set; } = 14000;
     [Export]
-    public Resource spore_forest { get; set; } = GD.Load<Resource>("res://config/biomes/spore_forest_settings.tres");
+    public Resource spore_forest { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/biomes/spore_forest_settings.tres");
     [Export(PropertyHint.Range,"0,100,1,or_greater")]
     public double radiation_wasteland_coverage { get; set; } = 0;
     [Export(PropertyHint.Range,"1000,60000,500,or_greater")]
     public double radiation_wasteland_region_size { get; set; } = 14000;
     [Export]
-    public Resource radiation_wasteland { get; set; } = GD.Load<Resource>("res://config/biomes/radiation_wasteland_settings.tres");
+    public Resource radiation_wasteland { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/biomes/radiation_wasteland_settings.tres");
     [Export(PropertyHint.Range,"0,100,1,or_greater")]
     public double crystal_wastes_coverage { get; set; } = 0;
     [Export(PropertyHint.Range,"1000,60000,500,or_greater")]
     public double crystal_wastes_region_size { get; set; } = 14000;
     [Export]
-    public Resource crystal_wastes { get; set; } = GD.Load<Resource>("res://config/biomes/crystal_wastes_settings.tres");
+    public Resource crystal_wastes { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/biomes/crystal_wastes_settings.tres");
     [Export(PropertyHint.Range,"0,100,1,or_greater")]
     public double insect_colony_coverage { get; set; } = 0;
     [Export(PropertyHint.Range,"1000,60000,500,or_greater")]
     public double insect_colony_region_size { get; set; } = 14000;
     [Export]
-    public Resource insect_colony { get; set; } = GD.Load<Resource>("res://config/biomes/insect_colony_settings.tres");
+    public Resource insect_colony { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/biomes/insect_colony_settings.tres");
     [Export(PropertyHint.Range,"0,100,1,or_greater")]
     public double alien_infected_coverage { get; set; } = 0;
     [Export(PropertyHint.Range,"1000,60000,500,or_greater")]
     public double alien_infected_region_size { get; set; } = 14000;
     [Export]
-    public Resource alien_infected { get; set; } = GD.Load<Resource>("res://config/biomes/alien_infected_settings.tres");
+    public Resource alien_infected { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/biomes/alien_infected_settings.tres");
     [ExportGroup("Jungle Terrain")]
     [Export]
-    public PredatorIsle.Biomes.JungleSettings jungle { get; set; } = GD.Load<PredatorIsle.Biomes.JungleSettings>("res://config/biomes/jungle_settings.tres");
+    public PredatorIsle.Biomes.JungleSettings jungle { get; set; } = TerrainSavedConfiguration.Load<PredatorIsle.Biomes.JungleSettings>("res://config/biomes/jungle_settings.tres");
     [ExportGroup("Biome Blending")]
     // Regional weight sharpness for smoothly blending terrain heights.
     [Export(PropertyHint.Range,"1.0,12.0,0.5,or_less,or_greater")]

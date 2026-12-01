@@ -17,6 +17,7 @@ on:
       - 'tools/csharp/MigrationChecks.cs'
       - 'tools/csharp/CaveLiveOverhaulCheck.cs'
       - '.github/workflows/cave-facet-diagnostics.yml'
+      - '.github/scripts/import-godot.sh'
   workflow_dispatch:
 permissions:
   contents: read
@@ -58,7 +59,7 @@ jobs:
           <configuration><packageSources><clear/><add key="nuget.org" value="https://api.nuget.org/v3/index.json"/></packageSources></configuration>
           XML
           dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
-          "$ENGINE" --headless --editor --path . --import --quit
+          bash .github/scripts/import-godot.sh "$ENGINE" . data/ci-godot-import.log
       - name: Verify frozen route cases and complete 40-case safety cohort
         if: matrix.suite == 'safety'
         timeout-minutes: 20
@@ -171,6 +172,7 @@ jobs:
           retention-days: 14
           path: |
             data/csharp_check_*_latest.json
+            data/ci-godot-import*.log
             data/cave_candidate_geometry_v4.json*
             data/*flight*.json
             ${{ runner.temp }}/cave-visual/**

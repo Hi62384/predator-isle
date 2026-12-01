@@ -133,6 +133,12 @@ internal static class CaveSurfaceCutChecks
                     ";COLOR=terrain_coast_values;UV2=terrain_surface;\n", StringComparison.Ordinal);
                 if (parent) expected = expected.Replace("vec3 forest_origin=MODEL_MATRIX[3].xyz;", "vec3 forest_origin=cave_parent_origin;", StringComparison.Ordinal);
             }
+            // The decoded cave payload deliberately retains its 68-float
+            // layout. It has no tagged ring-slope lane, so the new shader
+            // must explicitly select its canonical near geometry normal.
+            if (terrainSource.Contains("#define terrain_material_normal_y", StringComparison.Ordinal))
+                expected = expected.Replace(" geology_control=vec3(surface_p0[0],surface_p0[1],surface_p0[2]);",
+                    " terrain_material_normal_y=-1.0;\n geology_control=vec3(surface_p0[0],surface_p0[1],surface_p0[2]);",StringComparison.Ordinal);
             string actualCode=surfaceShader.code(terrainSource, parent, entry, hive, common).ReplaceLineEndings("\n");
             int mismatch=0;
             while(mismatch<expected.Length&&mismatch<actualCode.Length&&expected[mismatch]==actualCode[mismatch])mismatch++;

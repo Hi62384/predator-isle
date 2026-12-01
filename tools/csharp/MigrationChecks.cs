@@ -99,11 +99,19 @@ public partial class MigrationChecks : Node
             if(Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-integration-only")>=0)
             {
                 _mode="cave-integration";
+                CaveEntranceMaterialEncodingChecks.Run(Require);
                 CaveSettingsChecks.Run(Require);CaveDefinitionChecks.Run(Require);
                 CaveSurfaceCutChecks.Run(Require);CaveContextChecks.Run(Require);
                 CaveTransactionChecks.Run(this,Require);CaveRendererChecks.Run(this,Require);
                 CaveFrontierChecks.Run(this,Require);SurfaceBatchChecks.Run(Require);
                 MigrationEvidence.Write(_mode,_checks,true);GD.Print($"Cave streaming integration checks passed: {_checks}");
+                await Finish();return;
+            }
+            if(Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-material-encoding-only")>=0)
+            {
+                _mode="cave-material-encoding";var evidence=CaveEntranceMaterialEncodingChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Entrance material encoding checks passed: {_checks}");
                 await Finish();return;
             }
             if(Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-authority-only")>=0)
@@ -118,6 +126,13 @@ public partial class MigrationChecks : Node
                 _mode="cave-lifetime";var evidence=CaveLifetimeChecks.Run(Require);
                 MigrationEvidence.Write(_mode,_checks,true,evidence);
                 GD.Print($"Cave resource lifetime checks passed: {_checks}");
+                await Finish();return;
+            }
+            if(Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-stopped-stream-only")>=0)
+            {
+                _mode="cave-stopped-stream";var evidence=await CaveStoppedStreamChecks.Run(this,Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Stopped cave stream ownership checks passed: {_checks}");
                 await Finish();return;
             }
             if(Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-exploration-only")>=0)
@@ -142,13 +157,27 @@ public partial class MigrationChecks : Node
             }
             bool bakeCaves=Array.IndexOf(OS.GetCmdlineUserArgs(),"bake-startup-caves")>=0;
             bool verifyBakedCaves=Array.IndexOf(OS.GetCmdlineUserArgs(),"verify-startup-caves")>=0;
-            if(bakeCaves||verifyBakedCaves)
+            bool probeBakedCave=Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-bake-payload-probe")>=0;
+            bool probeAllBakedCaves=Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-bake-payload-cohort")>=0;
+            if(bakeCaves||verifyBakedCaves||probeBakedCave||probeAllBakedCaves)
             {
                 var world=GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
                 AddChild(world);
                 var terrain=world.GetNode<ChunkTerrain>("Terrain");
                 using var work=terrain.GetNode<CaveStreamer>("CaveStreaming").worker()!;
                 string signature=work.MapSignature();
+                if(probeBakedCave||probeAllBakedCaves)
+                {
+                    _mode=probeAllBakedCaves?"cave-bake-payload-cohort":"cave-bake-payload-probe";
+                    string path="res://data/caves/entrance_-473_203.res";
+                    foreach(string argument in OS.GetCmdlineUserArgs())
+                        if(argument.StartsWith("entrance-bake=",StringComparison.Ordinal))path=argument["entrance-bake=".Length..];
+                    var evidence=probeAllBakedCaves?CaveBakePayloadProbe.RunAll(work,signature,Require):
+                        CaveBakePayloadProbe.Run(work,signature,path,Require);
+                    MigrationEvidence.Write(_mode,_checks,true,evidence);
+                    GD.Print($"Exact entrance payload probe passed: {_checks} checks");
+                    await Finish();return;
+                }
                 _mode=bakeCaves?"bake-startup-caves":"verify-startup-caves";
                 CavePersistentDataChecks.VerifyInvalidation(terrain._settings_snapshot,terrain.cave_settings,terrain.world_seed,terrain.water_level,Require);
                 var persistentRows=new Godot.Collections.Array();
@@ -514,7 +543,8 @@ public partial class MigrationChecks : Node
                 await Finish();return;
             }
             if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"blob-only")){_mode="blob";BlobRuntimeChecks.Run(this,Require);MigrationEvidence.Write(_mode,_checks,true);GD.Print($"C# blob runtime checks passed: {_checks}");await Finish();return;}
-            if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"rings-only")){_mode="rings";TerrainRingChecks.Run(Require);MigrationEvidence.Write(_mode,_checks,true);GD.Print($"C# ring checks passed: {_checks}");await Finish();return;}
+            if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"cave-terrain-seams-only")){_mode="cave-terrain-seams";CaveTerrainSeamChecks.Run(this,Require);MigrationEvidence.Write(_mode,_checks,true);GD.Print($"Cave terrain seam checks passed: {_checks}");await Finish();return;}
+            if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"rings-only")){_mode="rings";CaveTerrainSeamChecks.Run(this,Require);TerrainRingChecks.Run(Require);MigrationEvidence.Write(_mode,_checks,true);GD.Print($"C# ring checks passed: {_checks}");await Finish();return;}
             if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"terrain-performance-only")){_mode="terrain-performance";TerrainGenerationPerformanceChecks.Run(Require);MigrationEvidence.Write(_mode,_checks,true,TerrainGenerationPerformanceChecks.Measurements);GD.Print($"C# terrain generation performance checks passed: {_checks}");await Finish();return;}
             if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"sampling-only")){_mode="sampling";TerrainSamplingChecks.Run(Require);TerrainFeatureOptimizationChecks.Run(Require);TerrainTrailBoundsChecks.Run(Require);TerrainHeightFilterChecks.Run(Require);
                 var measurements=TerrainSamplingBenchmark.Run();measurements["height_filter"]=TerrainHeightFilterChecks.Measurements;MigrationEvidence.Write(_mode,_checks,true,measurements);GD.Print($"C# terrain sampling checks passed: {_checks}");await Finish();return;}
@@ -616,6 +646,14 @@ public partial class MigrationChecks : Node
                 GD.Print($"C# all cave biome material/feature checks passed: {_checks}");
                 await Finish();return;
             }
+            if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"terrain-resource-scope-only"))
+            {
+                _mode="terrain-resource-scope";
+                var evidence=await TerrainResourceScopeChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"C# terrain resource-scope checks passed: {_checks}");
+                await Finish();return;
+            }
             if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"gpu-pipeline-only")){_mode="gpu-pipeline";TerrainGpuPipelineChecks.Run(this,Require);MigrationEvidence.Write(_mode,_checks,true);GD.Print($"C# GPU terrain pipeline checks passed: {_checks}");await Finish();return;}
             if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"gpu-queues-only")){_mode="gpu-queues";await TerrainGpuPipelineChecks.RunQueues(this,Require);MigrationEvidence.Write(_mode,_checks,true);GD.Print($"C# GPU terrain queue checks passed: {_checks}");await Finish();return;}
             if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"gpu-terrain-only")){_mode="gpu-terrain";await TerrainGpuPipelineChecks.RunRendered(this,Require);MigrationEvidence.Write(_mode,_checks,true,TerrainGpuPipelineChecks.Measurements);GD.Print($"C# GPU terrain collision checks passed: {_checks}");await Finish();return;}
@@ -656,6 +694,45 @@ public partial class MigrationChecks : Node
             {
                 _mode = "samplers"; ExtensionSamplerChecks.Run(Require); MigrationEvidence.Write(_mode, _checks, true);
                 GD.Print($"C# extension sampler checks passed: {_checks}"); await Finish(); return;
+            }
+            if (System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "cave-collision-latency-only"))
+            {
+                _mode="cave-collision-latency";var evidence=CaveCollisionLatencyChecks.Run(this,Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Production cave collision latency checks passed: {_checks}");await Finish();return;
+            }
+            if (System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "cave-entrance-proximity-only"))
+            {
+                _mode="cave-entrance-proximity";var evidence=CaveEntranceProximityChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Cave entrance proximity checks passed: {_checks}");await Finish();return;
+            }
+            if (System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "terrain-saved-configuration-owner-only"))
+            {
+                _mode="terrain-saved-configuration-owner";var evidence=TerrainSavedConfigurationOwnerChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Fixed saved configuration owner checks passed: {_checks}");await Finish();return;
+            }
+            if (System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "cave-saved-configuration-only"))
+            {
+                _mode="cave-saved-configuration";var evidence=CaveSavedConfigurationChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Saved configuration ownership checks passed: {_checks}");await Finish();return;
+            }
+            if (System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "terrain-stopped-flight-references-only"))
+            {
+                _mode="terrain-stopped-flight-references";var evidence=TerrainStoppedFlightReferencesChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Stopped terrain reference checks passed: {_checks}");await Finish();return;
+            }
+            if (System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "cave-streaming-repair-only")||
+                System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "cave-streaming-focused-only"))
+            {
+                bool focused=System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "cave-streaming-focused-only");
+                _mode=focused?"cave-streaming-focused":"cave-streaming-repair";
+                var evidence=CaveStreamingRepairChecks.Run(this,Require,!focused);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Cave streaming repair checks passed: {_checks}");await Finish();return;
             }
             if (System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "discovery-only"))
             {
@@ -743,18 +820,26 @@ public partial class MigrationChecks : Node
         {
             GD.PushError(error.ToString());
             try{MigrationEvidence.Write(_mode, _checks, false,
-                _mode=="geological-entrance"?CaveGeologicalEntranceChecks.Measurements:null,error: error.ToString());}
+                _mode=="geological-entrance"?CaveGeologicalEntranceChecks.Measurements:
+                _mode=="cave-stopped-stream"?CaveStoppedStreamChecks.Measurements:
+                _mode is "cave-bake-payload-probe" or "cave-bake-payload-cohort"?CaveBakePayloadProbe.Measurements:null,error: error.ToString());}
             catch(Exception evidenceError){GD.PushError("Could not record failed check: "+evidenceError);}
             GetTree().Quit(1);
         }
     }
     private async System.Threading.Tasks.Task Finish()
     {
+        var args=OS.GetCmdlineUserArgs();
+        bool lifetimeMarkers=Array.IndexOf(args,"cave-lifetime-markers")>=0||
+            Array.IndexOf(args,"cave-lifetime-phases")>=0;
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        if(lifetimeMarkers){Console.WriteLine("CAVE_LIFETIME_FINISH GC_START");Console.Out.Flush();}
         System.GC.Collect(); System.GC.WaitForPendingFinalizers();
+        if(lifetimeMarkers){Console.WriteLine("CAVE_LIFETIME_FINISH GC_DONE");Console.Out.Flush();}
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         // Return from the managed async continuation before engine teardown.
         // Otherwise its live camera/tree references retain the root render target.
+        if(lifetimeMarkers){Console.WriteLine("CAVE_LIFETIME_FINISH QUIT_REQUEST");Console.Out.Flush();}
         GetTree().CallDeferred(SceneTree.MethodName.Quit, 0);
     }
 

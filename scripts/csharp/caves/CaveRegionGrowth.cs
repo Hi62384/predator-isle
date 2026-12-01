@@ -71,7 +71,7 @@ public partial class CaveNetwork
                 ["local_depth_m"]=surface-point.Y,["geological_anchor"]=true,["walking_anchor"]=walking,
                 ["mandatory"]=false,["geological_component"]=plan.ComponentOf(index)};
         }
-        private void Landmarks(CaveField field)
+        private IEnumerable<string> Landmarks(CaveField field)
         {
             // At most84 surveyed volumes and two real floor levels per volume
             // provide bounded biome/access metadata. Full geological geometry
@@ -83,6 +83,7 @@ public partial class CaveNetwork
             int count=Math.Min(84,primaryCount);
             for(int ordinal=0;ordinal<count;ordinal++)
             {
+                yield return "landmarks";
                 int index=ordinal*primaryCount/count;
                 var v=plan.Volumes[index];
                 var levels=CaveGeologicalNavigation.Anchors(field,v,(float)g.half_width,(float)g.headroom,2);
@@ -109,7 +110,7 @@ public partial class CaveNetwork
                 ["headroom"]=g.headroom,["entrance"]=false,["geological_path"]=true,["traversal"]="walkable",
                 ["maximum_grade"]=grade,["minimum_measured_roof_m"]=roof,["maximum_measured_depth_m"]=depth};
         }
-        private void Paths(CaveField field)
+        private IEnumerable<string> Paths(CaveField field)
         {
             var pairs=new List<(int A,int B,float Distance)>();var ids=landmarks.Keys.ToArray();
             for(int i=0;i<ids.Length;i++)for(int j=i+1;j<ids.Length;j++)
@@ -122,6 +123,7 @@ public partial class CaveNetwork
             }
             foreach(var pair in pairs.OrderBy(p=>p.Distance).ThenBy(p=>p.A).ThenBy(p=>p.B).Take(180))
             {
+                yield return "paths";
                 var a=landmarks[pair.A];var b=landmarks[pair.B];
                 var path=CaveGeologicalNavigation.Path(field,a["point"].AsVector3(),b["point"].AsVector3(),
                     (float)g.half_width,(float)g.headroom,g.maximum_grade);
@@ -136,7 +138,7 @@ public partial class CaveNetwork
             if(g.access_admission.Target is CaveInsectEntryGuard guard && g.access_admission.Method==nameof(CaveInsectEntryGuard.clear_access))return guard.clear_access(edge);
             return !Valid(g.access_admission)||g.access_admission.Call(edge).AsBool();
         }
-        private void Mouths(CaveField field)
+        private IEnumerable<string> Mouths(CaveField field)
         {
             int cap=Math.Clamp(g.EntrancesPerRegion,1,24);
             int wanted=1+Math.Min(cap-1,(int)(Math.Pow(g.random(cell,391),2.6)*cap));
@@ -171,6 +173,7 @@ public partial class CaveNetwork
                 foreach(float fraction in new[]{.65f,.9f,1.1f})
                 for(int direction=0;direction<8;direction++)
                 {
+                    yield return "entrance-survey";
                     float angle=direction*MathF.Tau/8;
                     var column=Xz(volume.B)+new Vector2(MathF.Cos(angle),MathF.Sin(angle))*(volume.Radius*fraction);
                     SurveyFloor(opening.ParentVolume,volume,column,true);
@@ -178,6 +181,7 @@ public partial class CaveNetwork
             }
             foreach(int index in nearSurface)
             {
+                yield return "entrance-survey";
                 var volume=plan.Volumes[index];
                 var axis=Xz(volume.B-volume.A).Normalized();if(axis.LengthSquared()<.01f)axis=Vector2.Right;
                 var side=axis.Orthogonal();float extent=volume.Radius*.65f;
@@ -201,6 +205,7 @@ public partial class CaveNetwork
                 {
                     for(int turn=0;turn<8;turn++)
                     {
+                        yield return "entrance-paths";
                         double angle=bearing+turn*Math.Tau/8;
                         var direction=new Vector2((float)Math.Cos(angle),(float)Math.Sin(angle));
                         var p=Xz(q)+direction*span;
@@ -214,7 +219,7 @@ public partial class CaveNetwork
                         double floor=lip-Math.Min(g.headroom*.2,1.3);
                         if(!double.IsFinite(surface)||!double.IsFinite(water)||lip<=Math.Max(water,g.OceanLevel)+3||
                            surface-lip>g.headroom*.75||Math.Abs(floor-q.Y)>span*g.maximum_grade*.96)continue;
-                        if(++attempts>192)return;
+                        if(++attempts>192)yield break;
                         g.LastGenerationProfile["entrance_route_attempts"]=attempts;
                         var target=Node(candidate.Volume,q,true);
                         target["id"]=FormattableString.Invariant($"{cell.X}:{cell.Y}:landing:{entrances.Count}");
@@ -319,20 +324,25 @@ public partial class CaveNetwork
                     ["roof_failure_ratio"]=opening.FailureRatio});
             }
         }
-        internal bool Build()
+        internal IEnumerable<string> BuildSteps()
         {
             double min=double.PositiveInfinity,max=double.NegativeInfinity;
             var origin=(Vector2)cell*(float)g.REGION_METRES;
             for(int z=0;z<=4;z++)for(int x=0;x<=4;x++)
             {double h=H(origin+new Vector2(x,z)*(float)(g.REGION_METRES/4));if(!double.IsFinite(h))continue;min=Math.Min(min,h);max=Math.Max(max,h);}
-            if(!double.IsFinite(min)||!double.IsFinite(max))return false;
+            if(!double.IsFinite(min)||!double.IsFinite(max))yield break;
             float floor=(float)Low(min),top=(float)(max-g.minimum_roof-6);
-            if(top-floor<20)return false;
+            if(top-floor<20)yield break;
             var box=new Aabb(new Vector3(origin.X,floor,origin.Y),new Vector3((float)g.REGION_METRES,top-floor,(float)g.REGION_METRES));
             var timer=Stopwatch.StartNew();g.LastGenerationProfile=new D();
-            plan=CaveErosionPlan.Build(box,g.seed_id,Math.Clamp((int)(256+128*g.BranchDensity),192,512),Admit,H);
+            using(var construction=new CaveErosionPlan.Construction(box,g.seed_id,
+                Math.Clamp((int)(256+128*g.BranchDensity),192,512),Admit,H))
+            {
+                while(!construction.Advance()){timer.Stop();yield return "formation";timer.Start();}
+                plan=construction.Result!;
+            }
             g.LastGenerationProfile["formation_ms"]=timer.Elapsed.TotalMilliseconds;timer.Restart();
-            Rejections=plan.RejectedVolumes;if(plan.Volumes.Count==0)return false;
+            Rejections=plan.RejectedVolumes;if(plan.Volumes.Count==0)yield break;
             // Metadata is a conservative geometric bound, not a measured air
             // or mesh percentile. Natural envelopes can intersect bedrock;
             // never report their clipped-away part as reachable world depth.
@@ -344,26 +354,26 @@ public partial class CaveNetwork
             foreach(var v in plan.Volumes)
             {
                 if(!field.append_feature(v.A,v.B,new Vector2(v.Radius,v.Height),4,8) ||
-                    !field.SetGeologicalSection(field.Begins.Count-1,v.Shape))return false;
+                    !field.SetGeologicalSection(field.Begins.Count-1,v.Shape))yield break;
             }
-            foreach(var v in plan.Remnants)if(!field.append_feature(v.A,v.B,new Vector2(v.Radius,v.Height),5,8))return false;
+            foreach(var v in plan.Remnants)if(!field.append_feature(v.A,v.B,new Vector2(v.Radius,v.Height),5,8))yield break;
             g.LastGenerationProfile["navigation_field_ms"]=timer.Elapsed.TotalMilliseconds;timer.Restart();
-            weathering=CaveSurfaceWeathering.Build(plan,field,origin,(float)g.REGION_METRES,g.seed_id,H,
+            foreach(string stage in CaveSurfaceWeathering.BuildSteps(plan,field,origin,(float)g.REGION_METRES,g.seed_id,H,
                 p=>g.Water(p.X,p.Y),v=>Access(new D{["points"]=new[]{v.A,v.B},["half_width"]=v.Radius,
-                    ["headroom"]=v.Height*2,["entrance"]=true}));
+                    ["headroom"]=v.Height*2,["entrance"]=true}),value=>weathering=value)){timer.Stop();yield return stage;timer.Start();}
             foreach(var opening in weathering)foreach(var v in opening.Volumes)
-                if(!field.append_feature(v.A,v.B,new Vector2(v.Radius,v.Height),7,8))return false;
+                if(!field.append_feature(v.A,v.B,new Vector2(v.Radius,v.Height),7,8))yield break;
             g.LastGenerationProfile["surface_weathering_ms"]=timer.Elapsed.TotalMilliseconds;
             g.LastGenerationProfile["surface_weathering_openings"]=weathering.Count;timer.Restart();
-            Landmarks(field);g.LastGenerationProfile["landmarks_ms"]=timer.Elapsed.TotalMilliseconds;timer.Restart();
-            Paths(field);g.LastGenerationProfile["paths_ms"]=timer.Elapsed.TotalMilliseconds;timer.Restart();
-            Mouths(field);g.LastGenerationProfile["entrances_ms"]=timer.Elapsed.TotalMilliseconds;timer.Restart();
+            foreach(string stage in Landmarks(field)){timer.Stop();yield return stage;timer.Start();}g.LastGenerationProfile["landmarks_ms"]=timer.Elapsed.TotalMilliseconds;timer.Restart();
+            foreach(string stage in Paths(field)){timer.Stop();yield return stage;timer.Start();}g.LastGenerationProfile["paths_ms"]=timer.Elapsed.TotalMilliseconds;timer.Restart();
+            foreach(string stage in Mouths(field)){timer.Stop();yield return stage;timer.Start();}g.LastGenerationProfile["entrances_ms"]=timer.Elapsed.TotalMilliseconds;timer.Restart();
             MandatoryComponents();Serialize();g.LastGenerationProfile["metadata_ms"]=timer.Elapsed.TotalMilliseconds;
             g.LastGenerationProfile["volumes"]=plan.Volumes.Count;g.LastGenerationProfile["remnants"]=plan.Remnants.Count;
             g.LastGenerationProfile["hydraulic_exchange_volumes"]=plan.Transport.ExchangeVolumes;
             g.LastGenerationProfile["hydraulic_exchange_work"]=plan.Transport.ExchangeWork;
             g.LastGenerationProfile["landmarks"]=nodes.Count;g.LastGenerationProfile["paths"]=edges.Count;
-            Failure="";return true;
+            Failure="";
         }
     }
 

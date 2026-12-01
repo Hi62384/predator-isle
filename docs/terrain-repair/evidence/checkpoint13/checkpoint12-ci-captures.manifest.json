@@ -1,0 +1,1561 @@
+{
+  "archive": "docs/terrain-repair/evidence/checkpoint13/checkpoint12-ci-captures.tar.xz",
+  "bytes": 588220,
+  "sha256": "f8f2c5871134f7a055bc5ed8c1189101dabed298e92e3f0f5e25790f15edc2a6",
+  "file_count": 310,
+  "uncompressed_bytes": 35226881,
+  "roundtrip_all_file_bytes_verified": true,
+  "scope": "Every299 extracted file from the checkpoint12 Windows/frame/throughput artifacts, all download/extraction and saved metadata receipts, C# build and complete throughput job logs. Linux and Vulkan status remains limited to the saved inventory. Original ZIP hashes are recorded; redundant ZIP containers are omitted.",
+  "files": [
+    {
+      "path": "ci/checkpoint12/csharp-job-142628607098.log",
+      "bytes": 23103,
+      "sha256": "166f084a9e6cc1e28f541bc91c47326be27edcc7b51da43a2dc5a2b5fb6052c8"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966/01_gpu-pipeline.engine.log",
+      "bytes": 523,
+      "sha256": "cd0b93207e61daa1753969c26e84578020df345973a074109c6c38f3f3348670"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966/01_gpu-pipeline.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966/01_gpu-pipeline.out.log",
+      "bytes": 523,
+      "sha256": "cd0b93207e61daa1753969c26e84578020df345973a074109c6c38f3f3348670"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966/01_gpu-pipeline.semantic.json",
+      "bytes": 82720,
+      "sha256": "5a90f3beae6b12077c488692e12bde9e4efb5021e7a28c3e7b99c5edcecb4016"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966/02_rings.engine.log",
+      "bytes": 254,
+      "sha256": "c55203a8188dcee505199aef5bfd4cae4044d0ed569e0d440e6f9fd34d5192eb"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966/02_rings.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966/02_rings.out.log",
+      "bytes": 254,
+      "sha256": "c55203a8188dcee505199aef5bfd4cae4044d0ed569e0d440e6f9fd34d5192eb"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966/02_rings.semantic.json",
+      "bytes": 82714,
+      "sha256": "4e2559ec061b91cc4b1fb3b606b92b4fd5b3d1ddb4d5f1117f853f403b558e4e"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966/03_collision.engine.log",
+      "bytes": 160,
+      "sha256": "3e73ce5faf5e02059a70ba39ae81b11bf79b61743a613e83228a27f2106d5a3c"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966/03_collision.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966/03_collision.out.log",
+      "bytes": 160,
+      "sha256": "3e73ce5faf5e02059a70ba39ae81b11bf79b61743a613e83228a27f2106d5a3c"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966/03_collision.semantic.json",
+      "bytes": 82714,
+      "sha256": "17dfab25294edc39f253fe5a3dc76bf4820a4716f6cc55fdad75952135acb344"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966/04_discovery.engine.log",
+      "bytes": 129,
+      "sha256": "6e9d9c7f6a713a59ce774b0ba6cd2639df31304344128466b12dc3bd4f23a379"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966/04_discovery.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966/04_discovery.out.log",
+      "bytes": 129,
+      "sha256": "6e9d9c7f6a713a59ce774b0ba6cd2639df31304344128466b12dc3bd4f23a379"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966/04_discovery.semantic.json",
+      "bytes": 82714,
+      "sha256": "bc7943c5f097d4c4dab41112cb57bc2ffe7ef6e175fc968ed781b0e5a7dbb0d1"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966/05_network.engine.log",
+      "bytes": 96043,
+      "sha256": "92917cd2775f5a2a8518925f69ae75075e8176bab8a419bbb6b1112fdcc719d7"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966/05_network.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966/05_network.out.log",
+      "bytes": 96043,
+      "sha256": "92917cd2775f5a2a8518925f69ae75075e8176bab8a419bbb6b1112fdcc719d7"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966/05_network.semantic.json",
+      "bytes": 221314,
+      "sha256": "b3147404d7b87f938e452f55b7035cf94cfeae24a711163a49cacb4332a7a304"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966/receipt.json",
+      "bytes": 4203,
+      "sha256": "a41a70d2a92460faa0d0f3befb23cd34bcbb569e5a6e6c967892571ec40d5d27"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121641780/01_gpu-queues.engine.log",
+      "bytes": 493,
+      "sha256": "3bbc458f9d811feacb254e678a03607caa080509af1c423ee45680506413875e"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121641780/01_gpu-queues.err.log",
+      "bytes": 171,
+      "sha256": "12bab35d551a3e20a027c0a1164acc445f84527e1e857d5d898cfa9e45f3a5b0"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121641780/01_gpu-queues.out.log",
+      "bytes": 324,
+      "sha256": "2e035df4fa3e40807dbef42f1d340f29181f841e651c78e293ea3bfdf86ac3fc"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121641780/01_gpu-queues.semantic.json",
+      "bytes": 82710,
+      "sha256": "6ef405704f1dd8f06d137a49910b39eee7719fb864044b1d4f816cac70b999b4"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121641780/02_gpu-sampler.engine.log",
+      "bytes": 1099,
+      "sha256": "b00464840fb14b7e7429315d7d100d258e1a4dd8a919de4a88946e3d3e220bc4"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121641780/02_gpu-sampler.err.log",
+      "bytes": 171,
+      "sha256": "12bab35d551a3e20a027c0a1164acc445f84527e1e857d5d898cfa9e45f3a5b0"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121641780/02_gpu-sampler.out.log",
+      "bytes": 930,
+      "sha256": "1ec43f0576d53e781451722010c882d5f1db6c7b36c6f1ad27343afcfe613972"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121641780/02_gpu-sampler.semantic.json",
+      "bytes": 83268,
+      "sha256": "6c3ab1a7a756dedb01c3122116fc0592d5caec397d3cec280bfc58919818f6a7"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121641780/03_gpu-materials.engine.log",
+      "bytes": 768,
+      "sha256": "5ac756fb4d216b25cceaada3e4333beea18f97c5705d66b07c2fe24b4618d389"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121641780/03_gpu-materials.err.log",
+      "bytes": 171,
+      "sha256": "12bab35d551a3e20a027c0a1164acc445f84527e1e857d5d898cfa9e45f3a5b0"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121641780/03_gpu-materials.out.log",
+      "bytes": 599,
+      "sha256": "837a66a095c129b55278edb070a4d8b52064693bf2a632264f8f039776da567f"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121641780/03_gpu-materials.semantic.json",
+      "bytes": 89601,
+      "sha256": "277ef98dc2865e56d91da87eafe1273e7267d2ecb8716b6591d24dd87d5f8e58"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121641780/receipt.json",
+      "bytes": 3094,
+      "sha256": "e1bacc50e48a65a908bae984b3cb88f6dbdb8cbd6167a4074315e1f1111cc68b"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121757435/01_terrain-flight.engine.log",
+      "bytes": 2890,
+      "sha256": "9f1bf125b4869a7cd09a8a6fc735bc4ceae805c71f6ad0b2a2d7079451db0773"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121757435/01_terrain-flight.err.log",
+      "bytes": 71,
+      "sha256": "cc75505eda69f99aae9cba9ca3edbb06d945777dd5a901f88ae65ad3f59388ea"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121757435/01_terrain-flight.out.log",
+      "bytes": 2819,
+      "sha256": "25c01f2db7bbf6ad8256ed6abe284f04930e667539680fd84f8d37ca5d497f59"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121757435/01_terrain-flight.semantic.json",
+      "bytes": 4003407,
+      "sha256": "1317cf76d65885f30bdd25f5bcf795db28183919bc4c76507902afebf76910bf"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121757435/02_terrain-turn-settle.engine.log",
+      "bytes": 2784,
+      "sha256": "ef08c6ca4e88747a723c949bf6eac0415293d06ce40069360da8cbabdc43139c"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121757435/02_terrain-turn-settle.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121757435/02_terrain-turn-settle.out.log",
+      "bytes": 2784,
+      "sha256": "ef08c6ca4e88747a723c949bf6eac0415293d06ce40069360da8cbabdc43139c"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121757435/02_terrain-turn-settle.semantic.json",
+      "bytes": 7172686,
+      "sha256": "ba7a4d5301f7520a4ba55397d5357ae55c1c0033b719cf14d66ad3d76582ecba"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121757435/03_terrain-distance-startup.engine.log",
+      "bytes": 1404,
+      "sha256": "c62dac8d270bac7274d33d740730e18bbd3553e2757ac074541357951975b0e8"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121757435/03_terrain-distance-startup.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121757435/03_terrain-distance-startup.out.log",
+      "bytes": 1404,
+      "sha256": "c62dac8d270bac7274d33d740730e18bbd3553e2757ac074541357951975b0e8"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121757435/03_terrain-distance-startup.semantic.json",
+      "bytes": 113551,
+      "sha256": "20a26882c685f9f2690eb0470250dfcce6ac03060d6b4a0727c4b06e2e783ff6"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121757435/receipt.json",
+      "bytes": 3276,
+      "sha256": "ed416c444d8716fb20c3678749f7fbfb44b589d7982fb871561ad8ad90209651"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/ci-godot-import.engine.log",
+      "bytes": 157500,
+      "sha256": "9254a541356e0b3c4db266555e313687ec744f8a9c3a9ae64dc132c76566933e"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/ci-godot-import.log",
+      "bytes": 239150,
+      "sha256": "5f44c7bfdfcf9958d637d25aef93acb6f34e8f8a49aeb90c9ba1a76566e82e7a"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/ci-godot-import.project.log",
+      "bytes": 177,
+      "sha256": "ac6d85903067a0b1bf32df56b984d522a88d7a2432e7ba41d3d89f71f40233c0"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_airborne-entrance_latest.json",
+      "bytes": 75070,
+      "sha256": "ec19e08500fcd622f4eaa1cae32b858d6f7c668f516e258c2b1105479caf85fa"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_authority_latest.json",
+      "bytes": 56426,
+      "sha256": "c98e249780fa03419b685f283126d7ff56936daeff1280dd1596fd740374c601"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_beach_latest.json",
+      "bytes": 57551,
+      "sha256": "6e89f16682b65ca273526b0add192106013e87f4fc01f5b912737fe15a794a82"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_blob_latest.json",
+      "bytes": 56423,
+      "sha256": "8fc9fa2f4771b921a37aad4721a45c24b09df5d990b6ff51577020f491af7d3e"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_cave-authority_latest.json",
+      "bytes": 73868,
+      "sha256": "bd7acb3089c3fdba21121b79cf4abec0eac34c8cf54c95c63aefd411d4e94af6"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_cave-biomes_latest.json",
+      "bytes": 72993,
+      "sha256": "621d99d87745708c622fc9743015c36ce89a971fea486b8180a40e905a32aca3"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_cave-exploration_latest.json",
+      "bytes": 90801,
+      "sha256": "1891b0eae00cb345a74376e71e41fe2d798f11541ea56efb0cc6a730fca428cf"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_cave-flight-73921_latest.json",
+      "bytes": 75957,
+      "sha256": "9dc7aec39ff75c57733f150d7e2dc9d1b1875292f410e513ceb419ea759e9c1a"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_cave-integration_latest.json",
+      "bytes": 73000,
+      "sha256": "a2546fbbe4f9c74b2f528a31fdadc91bbb231a0bcffc19aea39508ec8f7fcc59"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_cave-lifetime_latest.json",
+      "bytes": 75735,
+      "sha256": "e7e3e297624ac8841cef803bc639cc4b0b3391fa2993c217453d76fa268cda39"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_cave-payload_latest.json",
+      "bytes": 73453,
+      "sha256": "17909bff160dcbcae988cf50d89e1a9ddc3182dec852170c840ad04494292394"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_cave-quality_latest.json",
+      "bytes": 72397,
+      "sha256": "95f2f2f9777251b15edb37c7ddd40cb8a62866319928c42d25267e4c5669ece7"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_coast_latest.json",
+      "bytes": 56426,
+      "sha256": "48aa5126dce7ad603534449211368f2df0ecd27ce9cae79c3f397eb8d5d5cce7"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_collision_latest.json",
+      "bytes": 82714,
+      "sha256": "17dfab25294edc39f253fe5a3dc76bf4820a4716f6cc55fdad75952135acb344"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_discovery_latest.json",
+      "bytes": 82714,
+      "sha256": "bc7943c5f097d4c4dab41112cb57bc2ffe7ef6e175fc968ed781b0e5a7dbb0d1"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_field_latest.json",
+      "bytes": 73647,
+      "sha256": "903df23092e6b7a1590786ddde58d498069521a544cd52b0e2d5dffdeb40dd53"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_general_latest.json",
+      "bytes": 70154,
+      "sha256": "b94039620ba2e35eecbddb95fc13785715c697d2e143b118d88865c78eb52a25"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_geological-entrance_latest.json",
+      "bytes": 93213,
+      "sha256": "f8a63024f2fcfe0076c36e88047de0ba28628167d95b385fcb3674d48bc5d8ba"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_geological-field_latest.json",
+      "bytes": 76049,
+      "sha256": "d2629828ba57f516a868542cc408fcb6f47ae20c8652614df6c671fde395023d"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_gpu-cave-lattice_latest.json",
+      "bytes": 80707,
+      "sha256": "a156120422421b4bb1ee26928c8a6ba9bf7484d5f2452b7dda9326bebf66cbf7"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_gpu-materials_latest.json",
+      "bytes": 89601,
+      "sha256": "277ef98dc2865e56d91da87eafe1273e7267d2ecb8716b6591d24dd87d5f8e58"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_gpu-pipeline_latest.json",
+      "bytes": 82720,
+      "sha256": "5a90f3beae6b12077c488692e12bde9e4efb5021e7a28c3e7b99c5edcecb4016"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_gpu-queues_latest.json",
+      "bytes": 82710,
+      "sha256": "6ef405704f1dd8f06d137a49910b39eee7719fb864044b1d4f816cac70b999b4"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_gpu-sampler_latest.json",
+      "bytes": 83268,
+      "sha256": "6c3ab1a7a756dedb01c3122116fc0592d5caec397d3cec280bfc58919818f6a7"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_lifecycle_latest.json",
+      "bytes": 56424,
+      "sha256": "0c28c1bdc0981a2509861797d994302a98bcdb8ad5c246a7fa3771de83189b19"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_live-inspection-112501078_latest.json",
+      "bytes": 87521,
+      "sha256": "89b700da242b7e973ee3516245ee51f316cfeef94547a1b9dc708901c6ff9422"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_live-inspection-132837763_latest.json",
+      "bytes": 87639,
+      "sha256": "d4036ee2f83cced38e36f4e27f30b9a8ad23bcc5a4114b5004288c1875d8213a"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_live-inspection-1895931209_latest.json",
+      "bytes": 87564,
+      "sha256": "39b7e485815d2b503f101724ac7f0f6d1b98d0432e4e0fc7342e54cdbf77690c"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_live-procedural-cave_latest.json",
+      "bytes": 73637,
+      "sha256": "c0cf650d2dffac6aec39f6af8e68b4637fb74fdf379976a9540a42cdeeb5b23f"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_mesh-integrity_latest.json",
+      "bytes": 96152,
+      "sha256": "f44e2a6e7d3ea3d05f3194d83e58a2238ef1c3fdefe783c705dbc538c532c4d3"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_network_latest.json",
+      "bytes": 221314,
+      "sha256": "b3147404d7b87f938e452f55b7035cf94cfeae24a711163a49cacb4332a7a304"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_placement_latest.json",
+      "bytes": 56427,
+      "sha256": "d53188599da71500a7648656ae149d2d9a11e90d476d59d4b474278389fcbbe3"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_rings_latest.json",
+      "bytes": 82714,
+      "sha256": "4e2559ec061b91cc4b1fb3b606b92b4fd5b3d1ddb4d5f1117f853f403b558e4e"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_samplers_latest.json",
+      "bytes": 56430,
+      "sha256": "5e234d3fc5bd2405cbbc4b2b8838ed2f65ffd79105397341fb6d7baecf3ed62d"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_startup_latest.json",
+      "bytes": 63081,
+      "sha256": "51a9deeed5b7136c2cd3da3b2d1c296ac8990ba574770687865366bc5caaf6fb"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_stratigraphy_latest.json",
+      "bytes": 78207,
+      "sha256": "e3bb62f9313662df025bd68e49b66bfdf66b180be0a6d82a5311100a77d4ff08"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_surface-opening_latest.json",
+      "bytes": 80615,
+      "sha256": "95cbe18a4392a4406c086bf0071256ff1e93356160d958b4337176ecbbe8b1b6"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_terrain-flight_latest.json",
+      "bytes": 4003407,
+      "sha256": "1317cf76d65885f30bdd25f5bcf795db28183919bc4c76507902afebf76910bf"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_terrain-outer-distance-startup_latest.json",
+      "bytes": 113551,
+      "sha256": "20a26882c685f9f2690eb0470250dfcce6ac03060d6b4a0727c4b06e2e783ff6"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_terrain-turn-settle_latest.json",
+      "bytes": 7172686,
+      "sha256": "ba7a4d5301f7520a4ba55397d5357ae55c1c0033b719cf14d66ad3d76582ecba"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_tissue_latest.json",
+      "bytes": 56426,
+      "sha256": "f0034c7bba101bd30eecd854230e469139aa5b6133af0d2bc9c6c47e39a00ab7"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_tropical_latest.json",
+      "bytes": 56429,
+      "sha256": "09b5b02f49ca1453c64b9863278ae06cde51aadcd125675b5df6653396b6fbb4"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/csharp_check_worker_latest.json",
+      "bytes": 73586,
+      "sha256": "7839941d8387a6ff9b652a198e6cac8d8bf4f399fd6980e00a3fa56638b4fc46"
+    },
+    {
+      "path": "ci/checkpoint12/frame/artifact/data/trail-parity.log",
+      "bytes": 460,
+      "sha256": "98f73acfc80f3b111c92eba3cc60e05f295a11a567acf79699b986c0e6debeba"
+    },
+    {
+      "path": "ci/checkpoint12/frame/download-receipt.json",
+      "bytes": 166,
+      "sha256": "c01e60a6a68138be94dddb7eadada9800b37fa9bb8190f41d8dd89995dbe5551"
+    },
+    {
+      "path": "ci/checkpoint12/frame/extraction-manifest.json",
+      "bytes": 16756,
+      "sha256": "a2502514c2dda5e48b6875d6b653b0b4159e359c47a7d21a242696a2c6e6d525"
+    },
+    {
+      "path": "ci/checkpoint12/inventory-20261201T121351Z.json",
+      "bytes": 5514,
+      "sha256": "9f0197b0b5e9196f40152f763dd1f72e768fda91673b1ca1e9dca01a80ca7f32"
+    },
+    {
+      "path": "ci/checkpoint12/receipt-20261201T121351Z.json",
+      "bytes": 2285,
+      "sha256": "7b0842633af3eef86f624aca6d12b6940f0d6bc86847a6a90f7be2ad03a6b2bf"
+    },
+    {
+      "path": "ci/checkpoint12/second-inventory.json",
+      "bytes": 16364,
+      "sha256": "79f4e1df21e68b380aeac4da7908f215f568f763286944348ddd9c46eed62696"
+    },
+    {
+      "path": "ci/checkpoint12/throughput-job-142628607860.log",
+      "bytes": 1504908,
+      "sha256": "e37de3a5719c6a0866139a1df7c1c603e7d3fd4d677798ea5c420a97b9ef2d23"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-1.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-1.identity.json",
+      "bytes": 1177,
+      "sha256": "460cc845d359a2c0ea9d975c6e1633b79dab79f63500303d7acdfbcc748dc719"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-1.inputs-after.json",
+      "bytes": 129770,
+      "sha256": "77268b7e0b436af3b7f9348a991dab3239cb96b95e2c1edc792375f557cc8d6b"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-1.inputs-before.json",
+      "bytes": 129770,
+      "sha256": "2d49096777ac5ff547f66770c32012ee272bb52db621aada2cbba6d545931dc8"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-1.json",
+      "bytes": 5905,
+      "sha256": "c388cd905a8055105cc5601fe838df40aefb896f7fd6434a7fab91f3ec3d0c68"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-1.log",
+      "bytes": 3817,
+      "sha256": "06bbb6fac3ab6532de9d3b1cb1440e9d9b29968b97023e452853bf6ab207f496"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-1.out.log",
+      "bytes": 3817,
+      "sha256": "06bbb6fac3ab6532de9d3b1cb1440e9d9b29968b97023e452853bf6ab207f496"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-1.raw-result.json",
+      "bytes": 4429,
+      "sha256": "4f0e99402746a249ef23ee0ef5db47bb3d03db622b787dd33dcbb237633c6202"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-1.receipt.json",
+      "bytes": 3014,
+      "sha256": "5635f14c020414ba7146b541a4c06356907b709ad998d7280a1e429b72b2b43b"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-2.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-2.identity.json",
+      "bytes": 1180,
+      "sha256": "631feb3956bcc9a670c42f29c9ba5f698bc2959a4c7579b2e837404be5fe4818"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-2.inputs-after.json",
+      "bytes": 129770,
+      "sha256": "67019d411df2dc8066e4762fcd77a623a54d408778e8d2b55c3e759c09014776"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-2.inputs-before.json",
+      "bytes": 129770,
+      "sha256": "aaa7896edfbd273eb1f1d0a568150e77c839310325a070620b6dd4125ba8683a"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-2.json",
+      "bytes": 6548,
+      "sha256": "2dbfdcdd5107df6f7f0a9f91b97f48417d0c5325dc315bdd726565e0e542df83"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-2.log",
+      "bytes": 4259,
+      "sha256": "43a4050cd479a7335dfec0f64049dbd6f7ad215315ff1e48348c5b6218474109"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-2.out.log",
+      "bytes": 4259,
+      "sha256": "43a4050cd479a7335dfec0f64049dbd6f7ad215315ff1e48348c5b6218474109"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-2.raw-result.json",
+      "bytes": 5069,
+      "sha256": "42271a30f81b7a5c77fb508c6c7009645d28eb8026d3d5e4a58cefb2da5c0ab2"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-2.receipt.json",
+      "bytes": 3017,
+      "sha256": "a72f5d3ce374bc9f8abf4f5ca4b3c12ef60f790f4050b63b9e98f59bd44d5b16"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-3.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-3.identity.json",
+      "bytes": 1180,
+      "sha256": "81d3ec35531fc31a267dff63d8416ebcdb01765d801c0403faa9b86cea6aada5"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-3.inputs-after.json",
+      "bytes": 129770,
+      "sha256": "0d9fd5f8af95f91c99b1eebcf15a52a51e9ab643e74871c004125203be81a09a"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-3.inputs-before.json",
+      "bytes": 129770,
+      "sha256": "ac34e7ae4476f9a13cf0184a8032c02f79e7691870d78190b3dbaed57af11705"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-3.json",
+      "bytes": 5909,
+      "sha256": "87be1e6b310d4f791609190d285b670c17291c211948b999f28dcea117e0004c"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-3.log",
+      "bytes": 3818,
+      "sha256": "992a8478641388e22b14023f4da15166bb9e1015a14e94342c4ff721ddd7092c"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-3.out.log",
+      "bytes": 3818,
+      "sha256": "992a8478641388e22b14023f4da15166bb9e1015a14e94342c4ff721ddd7092c"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-3.raw-result.json",
+      "bytes": 4430,
+      "sha256": "fb9383015f4b5621730364243672e530c42d9f9b50412fe9b509a9413f7246c9"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-3.receipt.json",
+      "bytes": 3017,
+      "sha256": "ece1461a9e503b3c067a910275a26a853ad2c062d8d813dfbb74df6974aa8a8a"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-import.engine.log",
+      "bytes": 149970,
+      "sha256": "5d52a7bd8b9bceaa6c00d3a448503bb5bd35f21b14297692138facd93771b5f4"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-import.log",
+      "bytes": 227940,
+      "sha256": "8cfcc9d2c091b32d277671245c0125573ca39b7b877e5c041b4a648e83a1e768"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/baseline-import.project.log",
+      "bytes": 177,
+      "sha256": "cba734978ac23047cda62be0fa4578134bedb67ebe29c7029eb224c9804ec7b9"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-1.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-1.identity.json",
+      "bytes": 1182,
+      "sha256": "cdcf9278ea990e89d0a2f8a48cd5a4450f8a640252fa383ef2601c45723e46d7"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-1.inputs-after.json",
+      "bytes": 156393,
+      "sha256": "504323d1cfb99ddcdb66bf9ac3c51c775d688fc9924e7ff603a3473c76b34faf"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-1.inputs-before.json",
+      "bytes": 156392,
+      "sha256": "7bf9421ddd1dc5ffea0cf81da178aa516228e50129da502c50d5b9b549acfd46"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-1.json",
+      "bytes": 166888,
+      "sha256": "2df86008d396775a8a3591bad4e98729bd8633a44844b24338b0536583b59cdf"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-1.log",
+      "bytes": 120843,
+      "sha256": "348a2038e6694f9e90d5d532b23f213d54484a11ee46ac64b36d0492406918d7"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-1.out.log",
+      "bytes": 120843,
+      "sha256": "348a2038e6694f9e90d5d532b23f213d54484a11ee46ac64b36d0492406918d7"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-1.raw-result.json",
+      "bytes": 165407,
+      "sha256": "eae7b96de6804ce0c7c7f672978283f0a988ae83f305ba6df2c6210f001c6e16"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-1.receipt.json",
+      "bytes": 3055,
+      "sha256": "b5e1057999df18a0ea92e3be4fee1d40df68a0365876df2f0ac21e951d87e7b4"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-2.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-2.identity.json",
+      "bytes": 1182,
+      "sha256": "a1e7a4416ffc3779cd8e5fbe1a76baf434eeb1873d698eaf2afc355862785a52"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-2.inputs-after.json",
+      "bytes": 156393,
+      "sha256": "e10bc786052ed9d492d3e642f66d52655f87eeb20b5abc738a4421edc90023e1"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-2.inputs-before.json",
+      "bytes": 156393,
+      "sha256": "5d8e1bff96379bc9dc849b6d67d4e15f18deb5555b914b3ffa751bce5e5239d3"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-2.json",
+      "bytes": 167551,
+      "sha256": "6a7ca10cff144ac6e9a6f06b37a325e9479788306b04e7c2d4c26dfb262b19cb"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-2.log",
+      "bytes": 121411,
+      "sha256": "c96914dcd0d7ba642e79e5e7bf9b03890b82e46bad856b884b5172d30027ad4b"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-2.out.log",
+      "bytes": 121411,
+      "sha256": "c96914dcd0d7ba642e79e5e7bf9b03890b82e46bad856b884b5172d30027ad4b"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-2.raw-result.json",
+      "bytes": 166070,
+      "sha256": "76c879c6f7432035451d9a39851b41a0e513b2304d2d195dd313f3a85eeb5da2"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-2.receipt.json",
+      "bytes": 3055,
+      "sha256": "427ad5a3e1f96b949a0a6a44aa984903dcf528247f59437b8fb32e143a4edef5"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-3.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-3.identity.json",
+      "bytes": 1181,
+      "sha256": "c9ec3bc1870d50452e5e5f47c944c606c835e6be1c5f566aebc56c8a110b04a6"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-3.inputs-after.json",
+      "bytes": 156393,
+      "sha256": "19f562383af55455bb0fbfc324d9364570bfd201dc139eb93df301873f216d71"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-3.inputs-before.json",
+      "bytes": 156393,
+      "sha256": "d85a073a6748de2a256ba3feb1a5b3c9682b6fce8ab1e41b2ae9da3d717f03cd"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-3.json",
+      "bytes": 166769,
+      "sha256": "347f71926e07cfb2ce5671005e7d8d0f2b7abbd5a08983bbb6a2feb6b0d2d594"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-3.log",
+      "bytes": 120811,
+      "sha256": "5c46b1544d218c9915960df8858d8a02f110d74082e160f5808fa15368f5b93c"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-3.out.log",
+      "bytes": 120811,
+      "sha256": "5c46b1544d218c9915960df8858d8a02f110d74082e160f5808fa15368f5b93c"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-3.raw-result.json",
+      "bytes": 165290,
+      "sha256": "360f0f1b99a151b7871ec6eddf7fc409e0d520db3582a9e5c04abdabfbe7d79c"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-3.receipt.json",
+      "bytes": 3053,
+      "sha256": "6c047314bffa877984429a682d51750d4a8656710ab04e05b4473a6ba1486c92"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-import.engine.log",
+      "bytes": 157317,
+      "sha256": "04644f3777f6d0663db0c7f6f43e81a74ff136e2e8813e0ad96629f6c7f730fd"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-import.log",
+      "bytes": 238898,
+      "sha256": "be7b83f3cdfb881cbf2260697016a5a77a31f762546aeb7f8b168059c7e0885f"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/candidate-import.project.log",
+      "bytes": 177,
+      "sha256": "ac6d85903067a0b1bf32df56b984d522a88d7a2432e7ba41d3d89f71f40233c0"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/comparison.json",
+      "bytes": 637518,
+      "sha256": "2677a870b1e91efd929805347efea5c0c92f866b99bd2c10dff3cfdf548404cb"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/clean.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/clean.identity.json",
+      "bytes": 1252,
+      "sha256": "c69f89e446317f2c619b7f47dbceefd152ec1a284b8ccf64134275a0a79a85df"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/clean.inputs-after.json",
+      "bytes": 1605,
+      "sha256": "49da2c0aefb49ff2c985f2c5db0f0e05d365c657854b2e1f190b0143e1716e59"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/clean.inputs-before.json",
+      "bytes": 1605,
+      "sha256": "89e0bd928b94ddc62f0da5db8c8083a5cd5900f7e6b3fa87d0e1eb6642ac9c19"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/clean.json",
+      "bytes": 1858,
+      "sha256": "c432989e3c1e4037d73fefc8a37d9257c0365a3d3deefce4e6f4b353482f9db1"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/clean.log",
+      "bytes": 277,
+      "sha256": "997e4230e2a9e787484b1775ba62738d76be5cecb3e597d9c192da7ceeaaa0e4"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/clean.out.log",
+      "bytes": 277,
+      "sha256": "997e4230e2a9e787484b1775ba62738d76be5cecb3e597d9c192da7ceeaaa0e4"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/clean.raw-result.json",
+      "bytes": 307,
+      "sha256": "78dd60cbcd4edb8173befd6fa2fb4b6c85aa6ff2f38163c2b24b5ff19ada33b5"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/clean.receipt.json",
+      "bytes": 3106,
+      "sha256": "8cde81314d7bf883e3dfc3bad06342fbc256abaa6eb395b68311cc14ea24a3c4"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/clean.rejected-38033dd4ff94449e979c654fa92c55a5.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/clean.rejected-38033dd4ff94449e979c654fa92c55a5.identity.json",
+      "bytes": 1294,
+      "sha256": "8c6550352af4102148fe1670834ad51b629e62c65b1cd37a65f958a42966c376"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/clean.rejected-38033dd4ff94449e979c654fa92c55a5.inputs-after.json",
+      "bytes": 1604,
+      "sha256": "3ae3a381d287ead83ef49a331064e231476e9efe228771cf91b5dd70226e5f55"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/clean.rejected-38033dd4ff94449e979c654fa92c55a5.inputs-before.json",
+      "bytes": 1605,
+      "sha256": "bb7ff9bea55fe35c3ce2f7936bc47cd977cd79929fb49df63108549bda0bfc55"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/clean.rejected-38033dd4ff94449e979c654fa92c55a5.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/clean.rejected-38033dd4ff94449e979c654fa92c55a5.out.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/clean.rejected-38033dd4ff94449e979c654fa92c55a5.receipt.json",
+      "bytes": 3151,
+      "sha256": "b5ed02c7cf80a6cf28eb156a3248c48fca097bf84048b56f61bc4bca11807676"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/duplicate.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/duplicate.identity.json",
+      "bytes": 1259,
+      "sha256": "6462f8e6b0318a0a7d5ec636717e00f87fa062a0f0beff0a65760f65242e60f4"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/duplicate.inputs-after.json",
+      "bytes": 1605,
+      "sha256": "7d4f857b9829f7c175180b47a189009dbd897725f57deb1213a1f8df1d87e4b7"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/duplicate.inputs-before.json",
+      "bytes": 1605,
+      "sha256": "2235d51075b9271d09f45d48b81d081eb2653e0ae8bd1d4732124bec9fdaf0d2"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/duplicate.log",
+      "bytes": 562,
+      "sha256": "4322b3c47cd660163330e60e848f3e332d84a20bc81fd4973ea06efdcd4068fc"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/duplicate.out.log",
+      "bytes": 562,
+      "sha256": "4322b3c47cd660163330e60e848f3e332d84a20bc81fd4973ea06efdcd4068fc"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/duplicate.receipt.json",
+      "bytes": 3047,
+      "sha256": "6afb1ac6e41d860ae6d25fe45d4a5604c2c7eab7cc1a2ba9b9b961afde117124"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/kill-failure.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/kill-failure.identity.json",
+      "bytes": 1265,
+      "sha256": "df1e297813febd2cda27468af31a24d5bad318d1eb777fa625e082fbde503f7e"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/kill-failure.inputs-after.json",
+      "bytes": 1605,
+      "sha256": "a87cf004860bfc7fdeb93e046267987f1e35ca21d2eae5cdcc9c458ea3481c6e"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/kill-failure.inputs-before.json",
+      "bytes": 1605,
+      "sha256": "24c52906f83b19fa336e60e42daf8ef2d1773e589058b25f8691b82e384f113b"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/kill-failure.log",
+      "bytes": 284,
+      "sha256": "470876cabb5dc22d08e246871b094b9cfd714a1dafa4bc34017ecc8a7711e050"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/kill-failure.out.log",
+      "bytes": 284,
+      "sha256": "470876cabb5dc22d08e246871b094b9cfd714a1dafa4bc34017ecc8a7711e050"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/kill-failure.raw-result.json",
+      "bytes": 314,
+      "sha256": "3317b649d5abdb3f58b16adfd198c0133a87d6829e7d07d548e64046ce14b7cf"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/kill-failure.receipt.json",
+      "bytes": 3237,
+      "sha256": "c7aa0562b0485e618a0afc63b00a8eaf2eaf9d148fd07ceb4edd5bf740c3f73d"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/launch-failure.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/launch-failure.identity.json",
+      "bytes": 1270,
+      "sha256": "929b0c54f3aa2e47537f073d4a4c5d3f4bb6294fafd162892012031b5b77f347"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/launch-failure.inputs-after.json",
+      "bytes": 1605,
+      "sha256": "916fbad42bfcb11363f7951775735f672ef94540ca12ffa46285050263536471"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/launch-failure.inputs-before.json",
+      "bytes": 1605,
+      "sha256": "b53d9e1a71e883f196517cfaeb2002658a88b55219d5b17d7f4c31ade3b3b49a"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/launch-failure.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/launch-failure.out.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/launch-failure.receipt.json",
+      "bytes": 3683,
+      "sha256": "306765592f8d32a8ecd1ea7e8d5e2488733212d8b8f68a4bcf295adac16627fc"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/leak.err.log",
+      "bytes": 77,
+      "sha256": "d6af180779519bbd7041d42f5fe0ecd34c662a84199ad38b2b68137d6d8fb127"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/leak.identity.json",
+      "bytes": 1250,
+      "sha256": "a4e17736d60510165808fdf4d461b1f29c786e1fa1e538267e438d46e89e1a1a"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/leak.inputs-after.json",
+      "bytes": 1605,
+      "sha256": "896294967e8fac9fa059b777d392887466fbc061aa25c367c2f887660991c307"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/leak.inputs-before.json",
+      "bytes": 1605,
+      "sha256": "74a2b7bfcaaa58ae64a55f7b24f648b238b4e75fe636ff2c98b257b4a80ac9a3"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/leak.log",
+      "bytes": 353,
+      "sha256": "56010204657ebda881c1cbb9c923d067c3c7898194727cd6ea8a04dedddd5613"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/leak.out.log",
+      "bytes": 276,
+      "sha256": "b60a556d19834fba99519b8459f74dea7bae8d88d713d76ec2aa82539fdb6429"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/leak.raw-result.json",
+      "bytes": 306,
+      "sha256": "bbd71a6bea0f085eb4babc1227b0d1cf8e6afe1c5320a1615fb727247609f255"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/leak.receipt.json",
+      "bytes": 3189,
+      "sha256": "4aeeac864f03e496f15acdae2e829c6250ae8b5a239518cd6080dce127f5219d"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/memory.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/memory.identity.json",
+      "bytes": 1254,
+      "sha256": "bf36fe06568709ec597aaebb5afbc6203d139c54a99f082de0ce10db978d5c5d"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/memory.inputs-after.json",
+      "bytes": 1605,
+      "sha256": "9f7e31f99e419544aa8ffa8860d57207a724dcf899a1befd42f5d0b947bfcb6c"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/memory.inputs-before.json",
+      "bytes": 1605,
+      "sha256": "38844232b4dae5781f85dda6bd8a46c592eaf4f583d03243d2050d95006d067d"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/memory.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/memory.out.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/memory.receipt.json",
+      "bytes": 3148,
+      "sha256": "b34006b0084aa2a2157b8638d32d3c26f170929b4ebdf3cb84afb52233492ff9"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/mutation.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/mutation.identity.json",
+      "bytes": 1258,
+      "sha256": "59e86c57ea7b82dccbd259a67b535108bb29c96caadc187d0e4c0a410c87a314"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/mutation.inputs-after.json",
+      "bytes": 1605,
+      "sha256": "d0a52ea9aa740547f53702f1649c5729d464fc6c77a983ff48fc6822836e0bd4"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/mutation.inputs-before.json",
+      "bytes": 1605,
+      "sha256": "91df8b099f161c986af2fa57d8ea4274adc86ac44b10008b8acb2eadd6297241"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/mutation.log",
+      "bytes": 280,
+      "sha256": "76aac3fa745df0125a0c292e92730b10093dda1f2901a6dd12ab02ebf7eba04d"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/mutation.out.log",
+      "bytes": 280,
+      "sha256": "76aac3fa745df0125a0c292e92730b10093dda1f2901a6dd12ab02ebf7eba04d"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/mutation.raw-result.json",
+      "bytes": 310,
+      "sha256": "e837c2e5de89459ba1f0b6367445be4f6bc84e9610375de63485e0b3e3f27a91"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/mutation.receipt.json",
+      "bytes": 3135,
+      "sha256": "31472d8e6a70e06dfcd051db2da1c3784862febe539aa6a55f2dc2cb9837949f"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/nonzero.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/nonzero.identity.json",
+      "bytes": 1256,
+      "sha256": "c7f40daa561bc799ca579a363e2ec1529fd17661f82590d53b0743b2f0101e1c"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/nonzero.inputs-after.json",
+      "bytes": 1605,
+      "sha256": "dc54bf014bfa884bb8727ee28ead5a0ba5bd8abf4e829b8175b93d81f436ea8c"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/nonzero.inputs-before.json",
+      "bytes": 1604,
+      "sha256": "90f863c6df80a5df7b7b31215badb3d44d66e682a43ffd6b7b64131f1ce72481"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/nonzero.log",
+      "bytes": 279,
+      "sha256": "423a64f5bf709f93e65ff1f8adc3c87740ba1258ed8afa360bbd6032a6e1c5d3"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/nonzero.out.log",
+      "bytes": 279,
+      "sha256": "423a64f5bf709f93e65ff1f8adc3c87740ba1258ed8afa360bbd6032a6e1c5d3"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/nonzero.raw-result.json",
+      "bytes": 309,
+      "sha256": "6606ad973f39bcf4baabf4451f871ad1bce3d22e2a4fb8ee33622fcf83b2ce8c"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/nonzero.receipt.json",
+      "bytes": 3115,
+      "sha256": "1b99d356fa0675c57aaa726eb35e561056abda405d81166f995cc60a3d6d79c8"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/timeout.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/timeout.identity.json",
+      "bytes": 1256,
+      "sha256": "9894d52b7dade9eb2d04af4add1ec2fb1a96f3524650e5bbb4f2a3cce19b0f07"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/timeout.inputs-after.json",
+      "bytes": 1605,
+      "sha256": "37258a8af49190b50da20bdf300d8c4cd21cdf0f4831949caac408407609ce25"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/timeout.inputs-before.json",
+      "bytes": 1605,
+      "sha256": "a9d9f596f91651cc81af696b3c9539361ad709c53181f4c17ac0495040368862"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/timeout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/timeout.out.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/captures/timeout.receipt.json",
+      "bytes": 3160,
+      "sha256": "aa882ecbdd362130d79fc3e9a4d81a5e3cb00b9f4f59934ab92117526012e3d8"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/project/.godot/mono/temp/bin/Debug/PredatorIsle.dll",
+      "bytes": 37,
+      "sha256": "a4845e1286e0215b6cffb0cea4c4b914265f300c96c29a3a47e245d7f6e98a43"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/project/Directory.Build.props",
+      "bytes": 11,
+      "sha256": "360d9302d942de5ba435265063190c36eec8de5d42a0b2a14c92852a2052df93"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/project/NuGet.Config",
+      "bytes": 17,
+      "sha256": "568269850dbb3f5f52e0e38e3c0b29be06c70c58fe425b39746f5ccefdd668a4"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/project/PredatorIsle.csproj",
+      "bytes": 217,
+      "sha256": "8a6ccd9a8a8ef541c3ab0eb95799f742e9ba77b647b1fced4dcd38e56a82a5f4"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/project/config/input.tres",
+      "bytes": 74,
+      "sha256": "3f1e640e3a5248f50bf3523d11a68dad6ff892c6548059a09f7ae941a85418e3"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/project/data/caves/baked.res",
+      "bytes": 32,
+      "sha256": "a41a4b9af127fb2c6120b8a89c31e6a64d9e2b1911666f0fd37f428608fb0558"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/project/global.json",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/project/project.godot",
+      "bytes": 34,
+      "sha256": "eb89c6ef75e0e88a800fb33bab5107e4eefe91c5d760a81a45dc950793cfbe6d"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/project/scenes/main.tscn",
+      "bytes": 24,
+      "sha256": "5f1a236a029d478b997c737488840d93446e00541362b0dd26c3ec8766f77fce"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/project/scripts/csharp/Fake.cs",
+      "bytes": 26,
+      "sha256": "6928d4b39de6909bc68b7cad1d9c76afe6466637fbe3d99d035b1255a48331f9"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/project/shaders/test.gdshader",
+      "bytes": 26,
+      "sha256": "46f54cc874aa4203d90209e2c51f690edaaa0ae707572e302a880d1d253e7c9b"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/project/tools/csharp/TerrainThroughputCheck.cs",
+      "bytes": 34,
+      "sha256": "07dc0fb330f5669e14c77c3fe1e3e7ff886fe4707ae6efa5909df0eeb04f9f86"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/project/tools/csharp/terrain_throughput_check.tscn",
+      "bytes": 24,
+      "sha256": "5f1a236a029d478b997c737488840d93446e00541362b0dd26c3ec8766f77fce"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/receipt.json",
+      "bytes": 2155,
+      "sha256": "8945e2f1a218cdb1727d50b116bb246a9f198aee7528c37afb3135c23bd8abe2"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/download-receipt.json",
+      "bytes": 171,
+      "sha256": "dd51096b13ceee00f93d9d73dc7f4cfea69724845521fa013fdc573f7caeb6f7"
+    },
+    {
+      "path": "ci/checkpoint12/throughput/extraction-manifest.json",
+      "bytes": 29643,
+      "sha256": "6c25de189df6e73e936bcf2ce945983e4ef88d20d0b43febe5a74ffaa07e29ec"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/01_cave-streaming-repair.engine.log",
+      "bytes": 707,
+      "sha256": "7ebcfd09557b1f644a58de091805efd992efc5f004a726e97a14067fb57c3968"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/01_cave-streaming-repair.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/01_cave-streaming-repair.out.log",
+      "bytes": 716,
+      "sha256": "06f84206ca013978dd300a188d560f051c1739aa17e01956ae0cddb0bf07abe2"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/01_cave-streaming-repair.semantic.json",
+      "bytes": 99524,
+      "sha256": "29d29a366aa54f5be84e3ed932fabb74924ad55ad56fd008064366a669a268ee"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/02_cave-streaming-focused.engine.log",
+      "bytes": 122,
+      "sha256": "27823c68ac6e2cbadabf46423bc16b43e10107a674d60a165addf7551be584ec"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/02_cave-streaming-focused.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/02_cave-streaming-focused.out.log",
+      "bytes": 125,
+      "sha256": "e89d90605b74e2dab8959af8cd9fed6735e16db9ab861a44634905e1237ee58b"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/02_cave-streaming-focused.semantic.json",
+      "bytes": 98548,
+      "sha256": "61092bb918aa1a66eafb7108f3e84933970d8e2f8628696e1be01af71883ca1c"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/03_cave-lifetime.engine.log",
+      "bytes": 942,
+      "sha256": "ba1da79baf620d44fdd5ea10a9fdeb09be452beca4c064abe57a6fb7ed1d2b60"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/03_cave-lifetime.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/03_cave-lifetime.out.log",
+      "bytes": 961,
+      "sha256": "3711376291f9190f862bbdbd7aa52f888dadda572795333f6dd05cbbfb38d658"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/03_cave-lifetime.semantic.json",
+      "bytes": 85458,
+      "sha256": "20523728828876d9a14e83a31c1ca715ec643c09cdbba6efc7f34727140c5579"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/04_terrain-resource-scope.engine.log",
+      "bytes": 124,
+      "sha256": "cf2361c19d5fb369232b66255efe0da2cfc3b3ebce7c64d7153cf04dd2305549"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/04_terrain-resource-scope.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/04_terrain-resource-scope.out.log",
+      "bytes": 127,
+      "sha256": "c7b2d868595f286475ce0a1b52082f91c597e30631c0f130b1a98303dfc328db"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/04_terrain-resource-scope.semantic.json",
+      "bytes": 83819,
+      "sha256": "9ed72c4afbe881cc7267335eb8444dc2b17721d19944a2ee28e7b4cb2712c4f4"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/05_cave-saved-configuration.engine.log",
+      "bytes": 127,
+      "sha256": "e77ce5f182c43f4f68cbc049fcb27d873dc3735eaabc7afd979e979d35b5345c"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/05_cave-saved-configuration.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/05_cave-saved-configuration.out.log",
+      "bytes": 130,
+      "sha256": "2919121899d1bbb885f1cb3097200a12463d91b4f5a7afd07db02a0ced8cbfc2"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/05_cave-saved-configuration.semantic.json",
+      "bytes": 83386,
+      "sha256": "22649ec85dfd7cfe0320dd5d0b230b52561c6ec2001808a284cb81043db52242"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/06_cave-entrance-proximity.engine.log",
+      "bytes": 122,
+      "sha256": "9fcc662d267c07f572c6c1ce6cd8b8e0172db72fd8527b50dd2c2554d1e443fa"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/06_cave-entrance-proximity.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/06_cave-entrance-proximity.out.log",
+      "bytes": 125,
+      "sha256": "ed6ac4bd95a9a0b5c08d22cc21e213bf7cab8354df002c923742e0895a4769fe"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/06_cave-entrance-proximity.semantic.json",
+      "bytes": 84869,
+      "sha256": "c4c2921220a907899844b5e94fccf8e7fdee3d92d1cb2597e9ff0fe8ea5c6e6b"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/07_cave-border-fit.engine.log",
+      "bytes": 278,
+      "sha256": "1010202656e261d834870e98775ed957b15b3f8284b358fcb4778e0b003c8950"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/07_cave-border-fit.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/07_cave-border-fit.out.log",
+      "bytes": 282,
+      "sha256": "2bdbb3a3cb9de9ea4571109fff78a74678b32fc7331169f7222f77fc785869bc"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/07_cave-border-fit.semantic.json",
+      "bytes": 83516,
+      "sha256": "588893d1ac86fa0c19f006a6efc0c89f217f6ed0ee1cd4d97b43dd706a30fa57"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/08_terrain-saved-configuration-owner.engine.log",
+      "bytes": 129,
+      "sha256": "686f0408d526abfc57473f7784aee4a69c1626492a1b2e03f19d3c5e0921267b"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/08_terrain-saved-configuration-owner.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/08_terrain-saved-configuration-owner.out.log",
+      "bytes": 132,
+      "sha256": "78aa4f655e75d3ffb0a26bec7b1126bc62d27ffb7594424bd0720d03a5a9aa82"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/08_terrain-saved-configuration-owner.semantic.json",
+      "bytes": 83815,
+      "sha256": "1100b6c8442e73accbb9ca870572b5e3ba86c2ad5c811f5161419c73d3dd060e"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/09_terrain-transition-allocation.engine.log",
+      "bytes": 121,
+      "sha256": "b1df3816cdba419bde36819b8f1f9532bb223dcf2561f31071c31e442cd50393"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/09_terrain-transition-allocation.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/09_terrain-transition-allocation.out.log",
+      "bytes": 124,
+      "sha256": "a8ccf4ca3fadfcefa7654f7377f79c3473874075207a591b5719b7138e3fbaed"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/09_terrain-transition-allocation.semantic.json",
+      "bytes": 85315,
+      "sha256": "dbcb81f79687569475dd795cef710386012738fdbd8e108cdf82036a14811d03"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/10_cave-stopped-stream.engine.log",
+      "bytes": 126,
+      "sha256": "321c7c560e7a3fdf9241d0fe0cd58807b7a843ed4590aa94483bb0a40044d597"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/10_cave-stopped-stream.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/10_cave-stopped-stream.out.log",
+      "bytes": 129,
+      "sha256": "e45ace26fb329a52a5fdbe72d4935c9f863191061d1ed7db158ff21f492a0438"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/10_cave-stopped-stream.semantic.json",
+      "bytes": 83980,
+      "sha256": "313113cf97859cdf5810646be40ef532b4443a96efc496d76314326f055ac5d4"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/11_terrain-stopped-flight-references.engine.log",
+      "bytes": 121,
+      "sha256": "aa62efb69f1982db8e68019cb63e882f674d7f9463902b2eb64e3ce232d1b387"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/11_terrain-stopped-flight-references.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/11_terrain-stopped-flight-references.out.log",
+      "bytes": 124,
+      "sha256": "e1204649a7dc56440ae95095805080ab538b450174cdde4d3dff7052aeed8d25"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/11_terrain-stopped-flight-references.semantic.json",
+      "bytes": 83134,
+      "sha256": "67d59498c4c280aac1ebb0b45c750bf95e3807c4b0c45fb2e62146a22f86da90"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/12_terrain-restart.engine.log",
+      "bytes": 3935,
+      "sha256": "f1e44f3e0c5daa82dac010b222c735336bebd5fa03609f1f10774758af408c80"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/12_terrain-restart.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/12_terrain-restart.out.log",
+      "bytes": 4014,
+      "sha256": "0b8d707dc38ccf88f1561b5a534e7dd952401473074436cf50737c2c02ef5f91"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/12_terrain-restart.semantic.json",
+      "bytes": 88603,
+      "sha256": "1a8184982b0a5f9bb0aebdf6fe74b0da620e3498a3198442a6db0b54217b719e"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/20261201T121342341/receipt.json",
+      "bytes": 8831,
+      "sha256": "dbd19afd4adeebbf36b9c782417021fc591532613003377a9eab02f844390489"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/windows-build.log",
+      "bytes": 638,
+      "sha256": "593535cc2075b252e024c268d10817de72a6127638d1c78c453cbf0f2c00e04f"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/windows-import-project.log",
+      "bytes": 178,
+      "sha256": "a0e2aecf7e13cdc81ae198c097c6e916faae90a28c2213f3073cae0265e917a0"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/windows-import.engine.log",
+      "bytes": 157317,
+      "sha256": "04644f3777f6d0663db0c7f6f43e81a74ff136e2e8813e0ad96629f6c7f730fd"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/windows-import.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/checkpoint12/windows/artifact/windows-import.out.log",
+      "bytes": 242470,
+      "sha256": "467dde9dd269181dada976fdcf1b700ef39fc4f84d86ab51a71b01875d091fc7"
+    },
+    {
+      "path": "ci/checkpoint12/windows/download-receipt.json",
+      "bytes": 167,
+      "sha256": "f0ccb7616813828286abf9387439ab843d03abd1c21f70cde48d4a7002af5b2f"
+    },
+    {
+      "path": "ci/checkpoint12/windows/extraction-manifest.json",
+      "bytes": 9473,
+      "sha256": "f126083ac60b1d11745314a948d1aba623f9687b92fbeebc89eb6f26d8d1bcc8"
+    }
+  ]
+}

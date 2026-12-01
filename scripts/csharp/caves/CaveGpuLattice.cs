@@ -130,8 +130,9 @@ internal static class CaveGpuLattice
         var plan=Create(field,origin,row,step);
         if(plan is null)return TopologyFallback("Input exceeds conservative GPU bounds",out failure);
         int cells=row-1,plane=row*row,count=row*plane;
-        var raw=gpu.BakeCaveTopologyAsync(plan.Inputs,row,Columns,plan.InputRows)
+        var raw=gpu.BakeCaveTopologyAsync(plan.Inputs,row,Columns,plan.InputRows,CaveJobCancellation.Current)
             .GetAwaiter().GetResult();
+        CaveJobCancellation.Checkpoint();
         if(raw is null||raw.Length!=cells*cells*cells)return TopologyFallback("Topology readback missing or wrong size: "+gpu.LastFailure,out failure);
         var cases=new int[raw.Length];
         var ready=new bool[count];
@@ -228,8 +229,9 @@ internal static class CaveGpuLattice
         int plane=row*row,count=checked(row*plane);
         // The producer is a worker; graphics calls and readback remain on the
         // main thread. The queue always has a finite deadline and shutdown drain.
-        var values=gpu.BakeRawAsync(plan.Inputs,count,Columns,plan.OutputRows,plan.InputRows)
+        var values=gpu.BakeRawAsync(plan.Inputs,count,Columns,plan.OutputRows,plan.InputRows,CaveJobCancellation.Current)
             .GetAwaiter().GetResult();
+        CaveJobCancellation.Checkpoint();
         if(values is null||values.Length!=count)return false;
         var exact=new bool[count];int checkedSamples=0;
         bool Check(int i)

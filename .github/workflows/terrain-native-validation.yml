@@ -5,6 +5,7 @@ on:
     branches: [main, 'dev/streaming-final-verification']
     paths:
       - '.github/workflows/terrain-native-validation.yml'
+      - '.github/scripts/import-godot.sh'
       # Native regression coverage includes every live biome, cave, blob,
       # terrain, shader, scene and registered world/resource configuration.
       - 'scripts/csharp/**'
@@ -18,6 +19,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/terrain-native-validation.yml'
+      - '.github/scripts/import-godot.sh'
       # Native regression coverage includes every live biome, cave, blob,
       # terrain, shader, scene and registered world/resource configuration.
       - 'scripts/csharp/**'
@@ -83,7 +85,7 @@ jobs:
         id: import
         timeout-minutes: 8
         run: |
-          "$GODOT_BIN" --headless --editor --path . --import --quit
+          bash .github/scripts/import-godot.sh "$GODOT_BIN" . data/ci-godot-import.log
       - name: Verify short-lived process exit sampling in the check launcher
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
         timeout-minutes: 2
@@ -105,6 +107,17 @@ jobs:
         run: |
           dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- \
             field worker tropical beach placement tissue cave-biomes cave-payload
+      - name: Verify cancelled discovery, canonical layouts, and active-world restart
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- \
+            cave-streaming-repair terrain-resource-scope cave-saved-configuration cave-entrance-proximity cave-border-fit cliff-refresh-lifetime terrain-saved-configuration-owner terrain-transition-allocation cave-integration cave-stopped-stream terrain-stopped-flight-references terrain-restart
+      - name: Verify streamed cave collision and authoritative actors
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- cave-authority live-procedural-cave live-cave-from-deep
       - name: Verify GPU visual payloads and collision for each biome in an isolated engine process
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
         timeout-minutes: 15
@@ -179,15 +192,145 @@ jobs:
               gpu-materials gpu-caves \
               gpu-cave-scene-0 gpu-cave-scene-1 gpu-cave-scene-2 gpu-cave-scene-3 \
               gpu-cave-scene-4 gpu-cave-scene-5 gpu-cave-scene-6 gpu-cave-scene-7
+      - name: Verify production grass distance and interrupted shader preparation
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' && steps.graphics.outcome == 'success' }}
+        timeout-minutes: 8
+        env:
+          LP_NUM_THREADS: '2'
+          PREDATOR_ISLE_TEST_RENDER_METHOD: 'gl_compatibility'
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          # The same bounded compiler allowance as the material suite above;
+          # ordinary headless and numerical modes retain their 2-GiB limit.
+          PREDATOR_ISLE_TEST_MEMORY_MIB: '5120'
+        run: |
+          test ! -e override.cfg
+          trap 'rm -f override.cfg' EXIT
+          cat > override.cfg <<'CFG'
+          [threading]
+          worker_pool/max_threads=2
+          CFG
+          xvfb-run -a dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- terrain-material-distance terrain-restart-rendered
       - name: Upload diagnostic reports even after failure
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: terrain-native-evidence
           if-no-files-found: ignore
+          include-hidden-files: true
           retention-days: 7
           path: |
             data/csharp_check_*_latest.json
             data/csharp_runner_latest.json
+            data/ci-godot-import*.log
             .godot/csharp_checks/**/receipt.json
+            .godot/csharp_checks/**/*.semantic.json
+            .godot/csharp_checks/**/*.log
+
+  windows-native:
+    # Standalone native ownership and restart evidence. This does not certify
+    # the embedded editor's F5 lifecycle or Windows rendering.
+    name: Windows standalone native lifetime and restart
+    runs-on: windows-2022
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install source-independent NuGet configuration
+        run: |
+          @'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration>
+            <packageSources>
+              <clear />
+              <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+            </packageSources>
+          </configuration>
+          '@ | Set-Content -LiteralPath NuGet.Config -Encoding utf8
+      - name: Install Godot 4.6.1 .NET for Windows
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'godot-win64.zip'
+          $install = Join-Path $env:RUNNER_TEMP 'godot-win64'
+          Invoke-WebRequest -Uri 'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_win64.zip' -OutFile $archive -MaximumRetryCount 3 -RetryIntervalSec 2
+          Expand-Archive -LiteralPath $archive -DestinationPath $install
+          # Manage the actual engine process, not the console-launcher wrapper,
+          # so the runner samples native memory and receives its real exit code.
+          $engines = @(Get-ChildItem -LiteralPath $install -Recurse -File -Filter 'Godot_v4.6.1-stable_mono_win64.exe')
+          if ($engines.Count -ne 1) { throw 'Expected exactly one native Godot Win64 executable.' }
+          "GODOT_BIN=$($engines[0].FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Restore and compile the runtime and check launcher
+        id: build
+        timeout-minutes: 5
+        run: |
+          $logs = Join-Path $env:GITHUB_WORKSPACE '.godot/csharp_checks'
+          New-Item -ItemType Directory -Path $logs -Force | Out-Null
+          $buildLog = Join-Path $logs 'windows-build.log'
+          dotnet restore PredatorIsle.csproj --nologo 2>&1 | Tee-Object -FilePath $buildLog
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet build PredatorIsle.csproj --no-restore --configuration Debug --nologo -warnaserror 2>&1 | Tee-Object -FilePath $buildLog -Append
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --configuration Debug --nologo -warnaserror 2>&1 | Tee-Object -FilePath $buildLog -Append
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Import Godot resources with an owned Windows process
+        id: import
+        timeout-minutes: 5
+        run: |
+          $logs = Join-Path $env:GITHUB_WORKSPACE '.godot/csharp_checks'
+          $stdout = Join-Path $logs 'windows-import.out.log'
+          $stderr = Join-Path $logs 'windows-import.err.log'
+          $engineLog = Join-Path $logs 'windows-import.engine.log'
+          $arguments = @('--headless', '--editor', '--path', ('"' + $env:GITHUB_WORKSPACE + '"'), '--audio-driver', 'Dummy', '--import', '--quit', '--log-file', ('"' + $engineLog + '"'))
+          $override = Join-Path $env:GITHUB_WORKSPACE 'override.cfg'
+          if (Test-Path -LiteralPath $override) { throw 'Unexpected project override before authoring import.' }
+          $project = Join-Path $env:GITHUB_WORKSPACE 'project.godot'
+          $originalProjectBytes = [System.IO.File]::ReadAllBytes($project)
+          $originalProjectHash = (Get-FileHash -LiteralPath $project -Algorithm SHA256).Hash
+          try {
+            # Runtime modules use committed GLBs; models/animals/*.blend are
+            # unreferenced authoring sources. Godot 4.6.1 intentionally ignores
+            # override.cfg in --editor mode, so append this import-only project
+            # setting. The parser applies later settings in order; finally
+            # restores the exact original bytes before any runtime checks.
+            $importSetting = [System.Text.Encoding]::UTF8.GetBytes("`n[filesystem]`nimport/blender/enabled=false`n")
+            [System.IO.File]::WriteAllBytes($project, [byte[]]($originalProjectBytes + $importSetting))
+            $process = Start-Process -FilePath $env:GODOT_BIN -WorkingDirectory $env:GITHUB_WORKSPACE -ArgumentList $arguments -Wait -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+            $process.Refresh()
+            $exitCode = $process.ExitCode
+            $process.Dispose()
+            $files = @($stdout, $stderr, $engineLog) | Where-Object { Test-Path -LiteralPath $_ }
+            $lines = @(Get-Content -LiteralPath $files)
+            $lines | Write-Output
+            if ($exitCode -ne 0) { throw "Godot import exited with code $exitCode." }
+            $errors = @($lines | Where-Object { ($_ -match 'ERROR:|Assertion failed|Parse Error') -and $_.Trim() -cne 'ERROR: Failed to read the root certificate store.' })
+            if ($errors.Count -gt 0) { throw ('Godot import errors: ' + ($errors -join "`n")) }
+          } finally {
+            [System.IO.File]::WriteAllBytes($project, $originalProjectBytes)
+            $restoredProjectHash = (Get-FileHash -LiteralPath $project -Algorithm SHA256).Hash
+            "project.godot original SHA256=$originalProjectHash; restored SHA256=$restoredProjectHash" | Set-Content -LiteralPath (Join-Path $logs 'windows-import-project.log') -Encoding utf8
+            if ($restoredProjectHash -cne $originalProjectHash) { throw 'Authoring import did not restore the exact project.godot bytes.' }
+          }
+      - name: Verify native lifetime, retained resources, and active-world restart
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
+        timeout-minutes: 6
+        run: |
+          # The runner retains its ordinary 2-GiB bound and existing assertions.
+          # These headless modes do not select a renderer or alter quality.
+          if (Test-Path -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'override.cfg')) { throw 'Unexpected project override before runtime checks.' }
+          dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- cave-streaming-repair cave-streaming-focused cave-lifetime terrain-resource-scope cave-saved-configuration cave-entrance-proximity cave-border-fit cliff-refresh-lifetime terrain-saved-configuration-owner terrain-transition-allocation cave-stopped-stream terrain-stopped-flight-references terrain-restart
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Upload Windows native evidence even after failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: terrain-windows-native-evidence
+          if-no-files-found: ignore
+          include-hidden-files: true
+          retention-days: 7
+          path: |
+            .godot/csharp_checks/**/receipt.json
+            .godot/csharp_checks/**/*.semantic.json
             .godot/csharp_checks/**/*.log

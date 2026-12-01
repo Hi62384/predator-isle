@@ -1,5 +1,9 @@
 #ifndef PREDATOR_TERRAIN_MATERIAL_SAMPLING
 #define PREDATOR_TERRAIN_MATERIAL_SAMPLING
+// Clamp to the texture's terminal mip, independently of imported resolution.
+// source_color performs the correct conversion for Compatibility and linear
+// renderers; an authored RGB constant is not a portable texture average.
+const float TERRAIN_MEAN_MIP=32.0;
 // Validation may disable pruning to compare the original two-sample path.
 // Only exact endpoints are omitted: no new fade, threshold or material LOD.
 // All reads below retain the caller's explicit gradients, so divergent mask

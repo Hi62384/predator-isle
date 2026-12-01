@@ -144,6 +144,11 @@ internal static class CaveGpuPayloadChecks
             {
                 var composed = biomes.shader(shader!, ids, registry, true);
                 require(composed is not null, "Compact cave payload rejected a registered cave biome adapter");
+                if(ids.Contains("frozen"))
+                    require(composed!.Code.Contains("#define terrain_material_normal_y terrain_mountain_control_values.w",StringComparison.Ordinal)
+                        &&composed.Code.Contains("terrain_material_normal_y=-1.0;",StringComparison.Ordinal)
+                        &&composed.Code.Contains("cave_packed_world_position.w=cave_packed_frozen_position.y;",StringComparison.Ordinal),
+                        "Frozen cave texture coordinates overwrote the canonical terrain material-slope carrier");
                 var names = composed!.GetShaderUniformList().Select(item => item.AsGodotDictionary()["name"].AsString()).ToHashSet();
                 require(names.Contains("cave_surface_payload") && names.Contains("cave_surface_texel_mask") && names.Contains("cave_surface_texels"),
                     "Cave biome composition lost compact GPU payload uniforms");

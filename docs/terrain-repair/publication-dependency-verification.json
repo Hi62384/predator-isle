@@ -1,0 +1,376 @@
+{
+  "schema_version": 1,
+  "generated_utc": "2026-12-01T06:43:43.137795+00:00",
+  "scope": "Headless Linux Godot4.6.1 mono: exact native publication dependency regression and two instrumented executions of the unchanged saved-world420m/35m-per-second throughput fixture. This is causal diagnostic evidence, not a controlled performance cohort.",
+  "conclusion": {
+    "specific_native_admission_stall_reproduced_before": true,
+    "native_dependency_completed_while_preview_still_running_after": true,
+    "generic_cave_worker_allowance_unchanged": 1,
+    "production_incremental_extraction_enabled": false,
+    "summary": "A queued current clipped-parent collider previously waited behind an entrance-preview occupying the sole generic cave slot. The bounded publication-only reservation admits that existing native queue using available shared capacity; both observed build21 parent transactions become ready while the preview continues extracting."
+  },
+  "runs": {
+    "before": {
+      "label": "candidate-build18-diagnostic-profile",
+      "assembly_sha256": "3e64aa26d60aa9c1756c8af70ea8bcbce9b60f328af98666429eeaec4b7010b3",
+      "started_utc": "2026-12-01T05:51:24.530224+00:00",
+      "completed_utc": "2026-12-01T05:51:52.642797+00:00",
+      "elapsed_seconds": 28.11165184699712,
+      "exit_code": 0,
+      "engine_errors": [],
+      "inputs_unchanged": true,
+      "readiness_snapshots": 24,
+      "artifacts": {
+        ".log": {
+          "workspace_path": "verification/controlled/candidate-build18-diagnostic-profile.log",
+          "sha256": "44a18850248732e45881612313f81c32f8c4bc0fbc4af4c072c5874123ef7760"
+        },
+        ".json": {
+          "workspace_path": "verification/controlled/candidate-build18-diagnostic-profile.json",
+          "sha256": "50ab21c724193d27092f3043857bdf6a5274168a46687a8081f089821837a080"
+        },
+        ".identity.json": {
+          "workspace_path": "verification/controlled/candidate-build18-diagnostic-profile.identity.json",
+          "sha256": "fb09254c38c1d49caa04f4911e466dc7476d7a7248ab9c2444968c33c47f0b34"
+        },
+        ".receipt.json": {
+          "workspace_path": "verification/controlled/candidate-build18-diagnostic-profile.receipt.json",
+          "sha256": "8aac7a085eb02f1da9c496d3c2252ba0561683842b01d8dd7f715b28e8e1cd5f"
+        }
+      },
+      "observations": {
+        "distance_metres": 420.0,
+        "holes": 0,
+        "coverage_samples": 9036,
+        "first_visible_ms": 2761,
+        "initial_complete_ms": 10558,
+        "settle_after_flight_ms": 4766,
+        "streaming_p95_ms": 10.936,
+        "streaming_p99_ms": 19.624,
+        "peak_jobs": 5,
+        "peak_workers": 4
+      },
+      "parent_readiness_cost": {
+        "calls": 498,
+        "main_allocated_bytes": 86830216,
+        "observed_gc_pause_counter_delta_ms": 152.98,
+        "sampled_thread_cpu_ms": 1473.2694,
+        "thread_cpu_samples": 498,
+        "total_ms": 1520.765,
+        "worst_end_usec": 26026483,
+        "worst_main_allocated_bytes": 214528,
+        "worst_ms": 23.639,
+        "worst_observed_gc_pause_counter_delta_ms": 19.332,
+        "worst_thread_cpu_lower_ms": 18.7371,
+        "worst_thread_cpu_ms": 18.738,
+        "worst_thread_cpu_upper_ms": 18.7389
+      }
+    },
+    "after": {
+      "label": "candidate-build21-diagnostic-profile",
+      "assembly_sha256": "a6340bf25ddefcee66f09da503d5d0a802f0244559d916aefed4ea908d1716a8",
+      "started_utc": "2026-12-01T06:39:14.057959+00:00",
+      "completed_utc": "2026-12-01T06:39:36.893085+00:00",
+      "elapsed_seconds": 22.83404652199897,
+      "exit_code": 0,
+      "engine_errors": [],
+      "inputs_unchanged": true,
+      "readiness_snapshots": 9,
+      "artifacts": {
+        ".log": {
+          "workspace_path": "verification/controlled/candidate-build21-diagnostic-profile.log",
+          "sha256": "db2d92322b253c7243b047bc38cab39a9820bfd43a07b06d9ece87d0510b4b76"
+        },
+        ".json": {
+          "workspace_path": "verification/controlled/candidate-build21-diagnostic-profile.json",
+          "sha256": "d4380b7224d9d818c94dd3d93987bbe83383901e9df4e8885be986f9769f642e"
+        },
+        ".identity.json": {
+          "workspace_path": "verification/controlled/candidate-build21-diagnostic-profile.identity.json",
+          "sha256": "0463f10346e3da8734376c325c3a4886b8f179f26308077131c34ecfc4d4d774"
+        },
+        ".receipt.json": {
+          "workspace_path": "verification/controlled/candidate-build21-diagnostic-profile.receipt.json",
+          "sha256": "b0c1d3fb61bf7cbe477713dc8927911bc61aec8daf8bfe532d0a982f199afb06"
+        }
+      },
+      "observations": {
+        "distance_metres": 420.0,
+        "holes": 0,
+        "coverage_samples": 6471,
+        "first_visible_ms": 2043,
+        "initial_complete_ms": 10033,
+        "settle_after_flight_ms": 0,
+        "streaming_p95_ms": 9.967,
+        "streaming_p99_ms": 17.203,
+        "peak_jobs": 5,
+        "peak_workers": 4
+      },
+      "parent_readiness_cost": {
+        "calls": 133,
+        "main_allocated_bytes": 8239472,
+        "observed_gc_pause_counter_delta_ms": 3.007,
+        "sampled_thread_cpu_ms": 130.4641,
+        "thread_cpu_samples": 133,
+        "total_ms": 136.132,
+        "worst_end_usec": 20106050,
+        "worst_main_allocated_bytes": 751384,
+        "worst_ms": 16.773,
+        "worst_observed_gc_pause_counter_delta_ms": 0.0,
+        "worst_thread_cpu_lower_ms": 16.7697,
+        "worst_thread_cpu_ms": 16.7715,
+        "worst_thread_cpu_upper_ms": 16.7733
+      }
+    }
+  },
+  "before_blocked_dependency": {
+    "terrain_generation": 9,
+    "first_queued_engine_ms": 22179.25,
+    "first_ready_engine_ms": 27172.917,
+    "observed_wait_ms": 4993.667,
+    "native_completed_shapes_before": 70,
+    "native_completed_shapes_after": 71,
+    "native_ms_before": 165.539231,
+    "native_ms_after": 170.837978,
+    "actual_native_work_delta_ms": 5.298747,
+    "inputs_current_throughout": true,
+    "native_running_during_wait": 0,
+    "native_pending_during_wait": true,
+    "native_shape_references": 1,
+    "published_columns": 10,
+    "retained_patch_nodes": 23,
+    "competing_job": {
+      "kind": "entrance-preview",
+      "stage": "extracting entrance cells",
+      "elapsed_ms_first_observation": 4344.682,
+      "elapsed_ms_last_blocked_observation": 8917.38,
+      "generic_worker_limit": 1
+    },
+    "surface_batch_or_fallback_staging_active": false,
+    "preview_result_queued_engine_ms": 27155
+  },
+  "after_overlapping_dependencies": [
+    {
+      "terrain_generation": 8,
+      "proposed_parent_count": 306,
+      "queued_engine_ms": 20104.653,
+      "native_running_observed_engine_ms": 20113.06,
+      "ready_engine_ms": 20125.973,
+      "observed_wait_ms": 21.32,
+      "native_completed_shapes_before": 70,
+      "native_completed_shapes_after": 71,
+      "actual_native_work_delta_ms": 4.576657,
+      "preview_elapsed_ms_at_native_running": 2802.852,
+      "preview_elapsed_ms_at_ready": 2815.757,
+      "preview_stage": "extracting entrance cells",
+      "preview_task_completed_at_ready": false,
+      "native_running_at_middle_snapshot": 1,
+      "inputs_current_throughout": true,
+      "generic_worker_limit": 1
+    },
+    {
+      "terrain_generation": 8,
+      "proposed_parent_count": 310,
+      "queued_engine_ms": 20371.654,
+      "native_running_observed_engine_ms": 20379.147,
+      "ready_engine_ms": 20398.26,
+      "observed_wait_ms": 26.606,
+      "native_completed_shapes_before": 71,
+      "native_completed_shapes_after": 72,
+      "actual_native_work_delta_ms": 4.741303,
+      "preview_elapsed_ms_at_native_running": 3068.959,
+      "preview_elapsed_ms_at_ready": 3088.153,
+      "preview_stage": "extracting entrance cells",
+      "preview_task_completed_at_ready": false,
+      "native_running_at_middle_snapshot": 1,
+      "inputs_current_throughout": true,
+      "generic_worker_limit": 1
+    }
+  ],
+  "publication_latency_observations": {
+    "before_generation9_worst": {
+      "cache_hit": false,
+      "first_observed_ms": 27339,
+      "generation": 9,
+      "generation_ms": 15.471,
+      "key": "(-1, -1, 2)",
+      "numerical_reuse": true,
+      "phase": "movement",
+      "ready_to_publication_ms": 7369.087,
+      "requested_to_publication_ms": 7812.687,
+      "source_revision": 1
+    },
+    "after_generation8_worst": {
+      "cache_hit": false,
+      "first_observed_ms": 20384,
+      "generation": 8,
+      "generation_ms": 12.623,
+      "key": "(-1, -1, 2)",
+      "numerical_reuse": true,
+      "phase": "movement",
+      "ready_to_publication_ms": 967.08,
+      "requested_to_publication_ms": 1383.585,
+      "source_revision": 1
+    },
+    "after_generation9_worst": {
+      "cache_hit": false,
+      "first_observed_ms": 21400,
+      "generation": 9,
+      "generation_ms": 31.728,
+      "key": "(3, 1, 1)",
+      "numerical_reuse": true,
+      "phase": "movement",
+      "ready_to_publication_ms": 222.866,
+      "requested_to_publication_ms": 355.973,
+      "source_revision": 1
+    },
+    "qualification": "These are bounded observed per-chunk latency rows from separate diagnostic executions. Dynamic generations/partition histories are not assumed to be one-to-one, and differences are not an isolated speedup claim."
+  },
+  "targeted_tests": [
+    {
+      "mode": "cave-streaming-focused",
+      "checks": 201195,
+      "passed": true,
+      "assembly_sha256": "a6340bf25ddefcee66f09da503d5d0a802f0244559d916aefed4ea908d1716a8",
+      "module_version_id": "a4870693-eb1d-4df8-9306-35b934c017f0",
+      "exit_code": 0,
+      "sampled_peak_private_bytes": 491614208,
+      "semantic_report": "verification/build21/focused/01_cave-streaming-focused.semantic.json",
+      "semantic_sha256": "7359e88ebca518ae2ffccf606f5117242b937c2d8b43ffb51ed5db7c719d03a4",
+      "receipt_sha256": "26f94b68bea521a03010099a3ae80f0f2a56fc0ab05dca0704bc793309dab5aa",
+      "coverage": "Existing focused suite plus0..8 capacity matrix, urgent-ground precedence, one-worker cave turns, aggregate multi-authority accounting, continuous distant backlog and numerical-versus-publication-only demand."
+    },
+    {
+      "mode": "parent-clipping",
+      "checks": 123,
+      "passed": true,
+      "assembly_sha256": "a6340bf25ddefcee66f09da503d5d0a802f0244559d916aefed4ea908d1716a8",
+      "module_version_id": "a4870693-eb1d-4df8-9306-35b934c017f0",
+      "exit_code": 0,
+      "engine_errors": [],
+      "inputs_unchanged": true,
+      "semantic_report": "verification/build21/native-parent-corrected/semantic.json",
+      "semantic_sha256": "3d6e9bacaac91ac343f3f1dfb865c873d7108f603a280be013190a8122701f7a",
+      "receipt_sha256": "88bbf08a320af2d2242f5587ca2ec43b2300af303d40b94e186174757a20c457",
+      "coverage": "Real held entrance-preview worker plus real clipped-parent native preparation; earlier FIFO ticket preserved; zero allowance, canceled ticket, stale generation/predecessor/columns and changed mesh/origin/basis rejected; published parent state retained until atomic commit; completed dependency cannot borrow capacity for unrelated queued work.",
+      "limit": "The two simultaneous numerical terrain lanes in this targeted fixture are represented by explicit counted occupancy, not actual TerrainRingStream tasks. The separate host trace exercises the real host scheduler."
+    }
+  ],
+  "excluded_invocation": {
+    "workspace_path": "verification/build21/native-parent",
+    "receipt_passed": false,
+    "observed_general_checks": 1852049,
+    "reason": "An initial wrong-scene command ran the general suite and did not produce the requested parent-clipping report. Its failed receipt is preserved and excluded from native-parent acceptance; the corrected native scene was then run once."
+  },
+  "worker_accounting_limits": [
+    "The dedicated borrowed dispatch counts TerrainRingStream.RunningJobs (including publication preparation) plus job_count across all cave streams before admission; it cannot add a job beyond the available configured capacity at that admission point.",
+    "The reservation is at most one slot and does not increase the generic cave worker allowance. Multiple-worker configurations retain one numerical lane while numerical work is runnable; single-worker configurations retain the existing cave-turn policy.",
+    "The throughput peak_workers field is the configured ring-budget allowance sampled every500ms, not measured global thread concurrency.",
+    "The throughput peak_jobs field is terrain RunningJobs, including the pre-existing concurrent publication preparation path; it is5 in both diagnostic runs. These fields do not prove an application-wide four-task maximum.",
+    "For a stable configured capacity C greater than one, ordinary terrain numerical/native jobs and cave jobs share C slots, while the existing ConcurrentPublication path permits at most one additional terrain stitching/publication preparation task. This deliberate singleton exception predates the new native publication dependency reservation; it is not an application-wide C-task or C-thread cap.",
+    "If configured capacity is reduced while jobs are running, already admitted work remains counted until it completes or cancellation is collected. Consequently the instantaneous number of retained/running jobs can temporarily exceed the new lower capacity. The new native dependency dispatch admits no additional job while its actual free-capacity calculation is nonpositive."
+  ],
+  "worker_accounting_analysis": {
+    "scope": "Read-only source audit of ring/cave admission accounting; no scheduling policy or runtime source changed for this clarification.",
+    "finding": "Intentional bounded singleton publication concurrency; no concrete additional capacity violation or new starvation defect established by this audit.",
+    "current_production_paths": [
+      {
+        "path": "scripts/csharp/terrain/TerrainRingStream.cs",
+        "members": [
+          "RunningJobs",
+          "NumericalJobs",
+          "Tick",
+          "TryStartPreparation",
+          "Request",
+          "Acknowledge",
+          "Dispose"
+        ],
+        "evidence": "RunningJobs counts jobs.Count plus the singleton preparation task. NumericalJobs excludes preparation only when ConcurrentPublication is true. TryStartPreparation permits ready local/startup/complete publication despite occupied ordinary slots, but preparation and preparedCut guards prevent a second publication preparation. Request cancellation retains a running task for collection; disposal joins it."
+      },
+      {
+        "path": "scripts/csharp/terrain/ChunkTerrainRings.cs",
+        "members": [
+          "TickRings",
+          "TickRings.DispatchPublicationDependency",
+          "CommitRings"
+        ],
+        "evidence": "The host enables ConcurrentPublication only when capacity exceeds one. Generic cave allocation deliberately subtracts NumericalJobs, preserving the existing publication exception. The borrowed native helper instead subtracts full RunningJobs and aggregate cave job_count, and can dispatch at most once per frame. A current fully uploaded prepared cut is required."
+      },
+      {
+        "path": "scripts/csharp/terrain/TerrainWorkScheduling.cs",
+        "members": [
+          "TerrainWorkerAllocation.PublicationNativeReservation"
+        ],
+        "evidence": "Reservation is zero or one, yields to urgent terrain, retains a numerical lane when runnable in multiworker configurations, and preserves the existing cave-turn policy for a single worker."
+      },
+      {
+        "path": "scripts/csharp/caves/CaveStreamer.cs",
+        "members": [
+          "job_count",
+          "HasPublicationNativeDependency",
+          "DispatchPublicationNative"
+        ],
+        "evidence": "Cave accounting includes ordinary cave jobs and the bounded native lane. Borrowed admission requires a current uncommitted ring rebind, exact predecessor/columns/generation and current inputs, then collects and rechecks before dispatching through the existing native FIFO."
+      }
+    ],
+    "preserved_pre_change_source": {
+      "published_checkpoint": "0521a59c559a393ae09b457aa5e81ffb955eca0f",
+      "checkpoint_url": "https://github.com/Hi62384/predator-isle/commit/0521a59c559a393ae09b457aa5e81ffb955eca0f",
+      "local_identical_tree_precursor": "106dc825",
+      "source_urls": [
+        "https://github.com/Hi62384/predator-isle/blob/0521a59c559a393ae09b457aa5e81ffb955eca0f/scripts/csharp/terrain/TerrainRingStream.cs",
+        "https://github.com/Hi62384/predator-isle/blob/0521a59c559a393ae09b457aa5e81ffb955eca0f/scripts/csharp/terrain/ChunkTerrainRings.cs"
+      ],
+      "evidence": "The published checkpoint, whose identical-tree local precursor was inspected, already contains ConcurrentPublication, the singleton preparation exception, and generic cave allocation based on NumericalJobs, before the borrowed native publication dependency change."
+    },
+    "single_worker_case": "When capacity is one, ConcurrentPublication is false, so preparation is included in NumericalJobs and the ordinary shared allowance; no separate publication exception is enabled.",
+    "dependency_lifetime_interaction": "A current ring rebind is prepared only after its terrain preparation has completed into preparedCut/ringUploading. The retained preparedCut prevents another preparation until acknowledgment. On request rollover, obsolete running work remains counted until collected, so the new native reservation does not introduce another uncounted publication lane.",
+    "capacity_change_limit": "Admission accounting is bounded at dispatch under the current capacity. Already running work is not synchronously preempted when a configured limit decreases, so a lower instantaneous global count is not guaranteed until existing work completes or cancellation is collected.",
+    "trace_interpretation": "Both recorded diagnostics have terrain peak_jobs=5 and configured peak_workers=4. Those observations are consistent with the existing singleton publication lane and do not measure aggregate application task/thread concurrency."
+  },
+  "remaining_preview_work": {
+    "canonical_mouth": [
+      -130.8446,
+      15.44882,
+      197.537
+    ],
+    "asset": "res://data/caves/entrance_-131_198.res",
+    "asset_home_scope": [
+      -1,
+      0
+    ],
+    "active_scope": [
+      0,
+      0
+    ],
+    "new_columns": [
+      [
+        -3,
+        2
+      ],
+      [
+        -2,
+        2
+      ],
+      [
+        -3,
+        3
+      ],
+      [
+        -2,
+        3
+      ]
+    ],
+    "retained_columns": 10,
+    "full_request_columns": 14,
+    "current_miss_behavior": "The canonical scope gate rejects a foreign-halo bake; an allowed miss rebuilds the complete14-column union and returns append=false. That separate repeated numerical work is unchanged by the admission fix.",
+    "after_run_limit": "The after trace ends while this preview is still pending/extracting. It proves terrain publication independence, not completion or publication of the newly requested mouth.",
+    "selection_limit": "The miss string itself was not captured in the before trace. Known asset metadata and the unchanged reader imply canonical-halo mismatch; the logged result mouth was request.focus, not canonical mouth identity."
+  },
+  "validation_limits": [
+    "Both traces used trace and terrain-thread-cpu diagnostics and are not a comparative performance cohort.",
+    "The final fixture settlement condition is terrain publication completion; it does not await every cave job or the new entrance cut.",
+    "No thresholds, detail settings, geological layout, cache signatures, stored cave geometry or worker capacity were relaxed.",
+    "No Windows embedded F5 or hardware-renderer claim follows from these headless runs."
+  ]
+}

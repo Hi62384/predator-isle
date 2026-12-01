@@ -51,5 +51,19 @@ internal sealed class CaveCompiledFields
             Interlocked.Increment(ref compiles);return true;
         }
     }
+    // Interest queries run on the main thread. Never wait for compilation or
+    // compile an entire geological halo just to decide which scheduler to use.
+    internal bool TryAdopt(long id,CaveField field,Callable surface)
+    {
+        Entry? entry;
+        lock(sync)entries.TryGetValue(id,out entry);
+        if(entry is null||!Monitor.TryEnter(entry))return false;
+        try
+        {
+            if(entry.Geometry is null)return false;
+            field.AdoptGeometry(entry.Geometry,surface);return true;
+        }
+        finally {Monitor.Exit(entry);}
+    }
     internal void Clear(){lock(sync){entries.Clear();order.Clear();}}
 }

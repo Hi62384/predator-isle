@@ -1,0 +1,185 @@
+Godot Engine v4.6.1.stable.mono.official.14d19694e - https://godotengine.org
+
+CAVE_LIFETIME_PHASE initial-networks START
+CAVE_LIFETIME_PHASE initial-networks DONE
+CAVE_LIFETIME_PHASE underground-membership START
+CAVE_LIFETIME_PHASE underground-membership DONE
+CAVE_LIFETIME_PHASE independent-publication START
+CAVE_LIFETIME_PHASE independent-publication DONE
+CAVE_LIFETIME_PHASE overlapping-cache START
+CAVE_LIFETIME_PHASE overlapping-cache DONE
+CAVE_LIFETIME_PHASE entrance-interest START
+CAVE_LIFETIME_PHASE entrance-interest DONE
+CAVE_LIFETIME_PHASE entrance-admission START
+CAVE_LIFETIME_PHASE entrance-admission DONE
+CAVE_LIFETIME_PHASE parent-readiness START
+ERROR: System.InvalidOperationException: Handle is not initialized.
+   at System.Runtime.InteropServices.GCHandle.FromIntPtr(IntPtr value)
+   at Godot.Bridge.ScriptManagerBridge.SwapGCHandleForType(IntPtr oldGCHandlePtr, IntPtr* outNewGCHandlePtr, godot_bool createWeak) in /root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:line 1270
+   at: void Godot.NativeInterop.ExceptionUtils.LogException(System.Exception) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/NativeInterop/ExceptionUtils.cs:113)
+   C# backtrace (most recent call first):
+       [0] void Godot.GD.PushError(string) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GD.cs:366)
+       [1] void Godot.NativeInterop.ExceptionUtils.LogException(System.Exception) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/NativeInterop/ExceptionUtils.cs:113)
+       [2] Godot.NativeInterop.godot_bool Godot.Bridge.ScriptManagerBridge.SwapGCHandleForType(nint, System.IntPtr*, Godot.NativeInterop.godot_bool) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:1270)
+       [3] void Godot.NativeInterop.NativeFuncs.godotsharp_method_bind_ptrcall(nint, nint, System.Void**, System.Void*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Godot.SourceGenerators.Internal/Godot.SourceGenerators.Internal.UnmanagedCallbacksGenerator/Godot.NativeInterop.NativeFuncs.generated.cs:380)
+       [4] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1224(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11254)
+       [5] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:120)
+       [6] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [7] T Godot.GD.Load<T>(string) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GD.cs:129)
+       [8] System.Collections.Generic.Dictionary`2[Godot.StringName,Godot.Variant] PredatorIsle.Terrain.ChunkTerrain.GetGodotPropertyDefaultValues() (/workspace/scratch/652c81619d58/predator-isle/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptPropertyDefValGenerator/PredatorIsle.Terrain.ChunkTerrain_ScriptPropertyDefVal.generated.cs:17)
+       [9] object <unknown>.InvokeStub_ChunkTerrain.GetGodotPropertyDefaultValues(object, object, System.IntPtr*)
+       [10] object System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(object, System.Reflection.BindingFlags)
+       [11] void Godot.Bridge.ScriptManagerBridge.GetPropertyDefaultValuesForType(System.Type, nint, System.Void(System.IntPtr, System.Void*, System.Int32)) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:1177)
+       [12] void Godot.Bridge.ScriptManagerBridge.GetPropertyDefaultValues(nint, System.Void(System.IntPtr, System.Void*, System.Int32)) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:1152)
+       [13] void Godot.NativeInterop.NativeFuncs.godotsharp_internal_reload_registered_script(nint) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Godot.SourceGenerators.Internal/Godot.SourceGenerators.Internal.UnmanagedCallbacksGenerator/Godot.NativeInterop.NativeFuncs.generated.cs:175)
+       [14] void Godot.Bridge.ScriptManagerBridge.GetOrCreateScriptBridgeForType(System.Type, Godot.NativeInterop.godot_ref*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:487)
+       [15] void Godot.Bridge.ScriptManagerBridge.GetOrCreateScriptBridgeForPath(Godot.NativeInterop.godot_string*, Godot.NativeInterop.godot_ref*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:464)
+       [16] Godot.NativeInterop.godot_bool Godot.NativeInterop.NativeFuncs.godotsharp_internal_script_load(Godot.NativeInterop.godot_string&, Godot.NativeInterop.godot_ref*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Godot.SourceGenerators.Internal/Godot.SourceGenerators.Internal.UnmanagedCallbacksGenerator/Godot.NativeInterop.NativeFuncs.generated.cs:169)
+       [17] void Godot.Bridge.ScriptManagerBridge.GetOrLoadOrCreateScriptForType(System.Type, Godot.NativeInterop.godot_ref*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:573)
+       [18] void Godot.NativeInterop.InteropUtils.TieManagedToUnmanaged(Godot.GodotObject, nint, Godot.StringName, bool, System.Type, System.Type) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/NativeInterop/InteropUtils.cs:70)
+       [19] void Godot.GodotObject.ConstructAndInitialize(System.IntPtr(Godot.NativeInterop.godot_bool), Godot.StringName, System.Type, bool) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GodotObject.base.cs:61)
+       [20] Godot.Node3D..ctor() (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node3D.cs:344)
+       [21] PredatorIsle.Terrain.ChunkTerrain..ctor() (/workspace/scratch/652c81619d58/predator-isle/scripts/csharp/terrain/ChunkTerrainStreaming.cs:15)
+       [22] void PredatorIsle.Checks.CaveParentReadinessChecks.VerifyPooledOwnership(Godot.Node, System.Action`2[System.Boolean,System.String], PredatorIsle.Caves.CaveSurfaceRenderer) (/workspace/scratch/652c81619d58/predator-isle/tools/csharp/CaveParentReadinessChecks.cs:300)
+       [23] Godot.Collections.Dictionary PredatorIsle.Checks.CaveParentReadinessChecks.VerifyOwnershipBroadPhase(Godot.Node, System.Action`2[System.Boolean,System.String]) (/workspace/scratch/652c81619d58/predator-isle/tools/csharp/CaveParentReadinessChecks.cs:285)
+       [24] Godot.Collections.Dictionary PredatorIsle.Checks.CaveParentReadinessChecks.Run(Godot.Node, System.Action`2[System.Boolean,System.String]) (/workspace/scratch/652c81619d58/predator-isle/tools/csharp/CaveParentReadinessChecks.cs:152)
+       [25] Godot.Collections.Dictionary PredatorIsle.Checks.CaveStreamingRepairChecks.Run(Godot.Node, System.Action`2[System.Boolean,System.String], bool) (/workspace/scratch/652c81619d58/predator-isle/tools/csharp/CaveStreamingRepairChecks.cs:85)
+       [26] void PredatorIsle.Checks.MigrationChecks+<_Ready>d__2.MoveNext() (/workspace/scratch/652c81619d58/predator-isle/tools/csharp/MigrationChecks.cs:721)
+       [27] void System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start<TStateMachine>(TStateMachine&)
+       [28] void System.Runtime.CompilerServices.AsyncVoidMethodBuilder.Start<TStateMachine>(TStateMachine&)
+       [29] void PredatorIsle.Checks.MigrationChecks._Ready()
+       [30] bool Godot.Node.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node.cs:2646)
+       [31] bool PredatorIsle.Checks.MigrationChecks.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/workspace/scratch/652c81619d58/predator-isle/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/PredatorIsle.Checks.MigrationChecks_ScriptMethods.generated.cs:110)
+       [32] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.Call(nint, Godot.NativeInterop.godot_string_name*, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:24)
+ERROR: System.InvalidOperationException: Handle is not initialized.
+   at System.Runtime.InteropServices.GCHandle.FromIntPtr(IntPtr value)
+   at Godot.Bridge.ScriptManagerBridge.SwapGCHandleForType(IntPtr oldGCHandlePtr, IntPtr* outNewGCHandlePtr, godot_bool createWeak) in /root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:line 1270
+   at: void Godot.NativeInterop.ExceptionUtils.LogException(System.Exception) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/NativeInterop/ExceptionUtils.cs:113)
+   C# backtrace (most recent call first):
+       [0] void Godot.GD.PushError(string) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GD.cs:366)
+       [1] void Godot.NativeInterop.ExceptionUtils.LogException(System.Exception) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/NativeInterop/ExceptionUtils.cs:113)
+       [2] Godot.NativeInterop.godot_bool Godot.Bridge.ScriptManagerBridge.SwapGCHandleForType(nint, System.IntPtr*, Godot.NativeInterop.godot_bool) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:1270)
+       [3] void Godot.NativeInterop.NativeFuncs.godotsharp_method_bind_ptrcall(nint, nint, System.Void**, System.Void*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Godot.SourceGenerators.Internal/Godot.SourceGenerators.Internal.UnmanagedCallbacksGenerator/Godot.NativeInterop.NativeFuncs.generated.cs:380)
+       [4] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1224(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11254)
+       [5] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:120)
+       [6] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [7] T Godot.GD.Load<T>(string) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GD.cs:129)
+       [8] System.Collections.Generic.Dictionary`2[Godot.StringName,Godot.Variant] PredatorIsle.Terrain.ChunkTerrain.GetGodotPropertyDefaultValues() (/workspace/scratch/652c81619d58/predator-isle/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptPropertyDefValGenerator/PredatorIsle.Terrain.ChunkTerrain_ScriptPropertyDefVal.generated.cs:83)
+       [9] object <unknown>.InvokeStub_ChunkTerrain.GetGodotPropertyDefaultValues(object, object, System.IntPtr*)
+       [10] object System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(object, System.Reflection.BindingFlags)
+       [11] void Godot.Bridge.ScriptManagerBridge.GetPropertyDefaultValuesForType(System.Type, nint, System.Void(System.IntPtr, System.Void*, System.Int32)) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:1177)
+       [12] void Godot.Bridge.ScriptManagerBridge.GetPropertyDefaultValues(nint, System.Void(System.IntPtr, System.Void*, System.Int32)) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:1152)
+       [13] void Godot.NativeInterop.NativeFuncs.godotsharp_internal_reload_registered_script(nint) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Godot.SourceGenerators.Internal/Godot.SourceGenerators.Internal.UnmanagedCallbacksGenerator/Godot.NativeInterop.NativeFuncs.generated.cs:175)
+       [14] void Godot.Bridge.ScriptManagerBridge.GetOrCreateScriptBridgeForType(System.Type, Godot.NativeInterop.godot_ref*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:487)
+       [15] void Godot.Bridge.ScriptManagerBridge.GetOrCreateScriptBridgeForPath(Godot.NativeInterop.godot_string*, Godot.NativeInterop.godot_ref*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:464)
+       [16] Godot.NativeInterop.godot_bool Godot.NativeInterop.NativeFuncs.godotsharp_internal_script_load(Godot.NativeInterop.godot_string&, Godot.NativeInterop.godot_ref*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Godot.SourceGenerators.Internal/Godot.SourceGenerators.Internal.UnmanagedCallbacksGenerator/Godot.NativeInterop.NativeFuncs.generated.cs:169)
+       [17] void Godot.Bridge.ScriptManagerBridge.GetOrLoadOrCreateScriptForType(System.Type, Godot.NativeInterop.godot_ref*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:573)
+       [18] void Godot.NativeInterop.InteropUtils.TieManagedToUnmanaged(Godot.GodotObject, nint, Godot.StringName, bool, System.Type, System.Type) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/NativeInterop/InteropUtils.cs:70)
+       [19] void Godot.GodotObject.ConstructAndInitialize(System.IntPtr(Godot.NativeInterop.godot_bool), Godot.StringName, System.Type, bool) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GodotObject.base.cs:61)
+       [20] Godot.Node3D..ctor() (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node3D.cs:344)
+       [21] PredatorIsle.Terrain.ChunkTerrain..ctor() (/workspace/scratch/652c81619d58/predator-isle/scripts/csharp/terrain/ChunkTerrainStreaming.cs:15)
+       [22] void PredatorIsle.Checks.CaveParentReadinessChecks.VerifyPooledOwnership(Godot.Node, System.Action`2[System.Boolean,System.String], PredatorIsle.Caves.CaveSurfaceRenderer) (/workspace/scratch/652c81619d58/predator-isle/tools/csharp/CaveParentReadinessChecks.cs:300)
+       [23] Godot.Collections.Dictionary PredatorIsle.Checks.CaveParentReadinessChecks.VerifyOwnershipBroadPhase(Godot.Node, System.Action`2[System.Boolean,System.String]) (/workspace/scratch/652c81619d58/predator-isle/tools/csharp/CaveParentReadinessChecks.cs:285)
+       [24] Godot.Collections.Dictionary PredatorIsle.Checks.CaveParentReadinessChecks.Run(Godot.Node, System.Action`2[System.Boolean,System.String]) (/workspace/scratch/652c81619d58/predator-isle/tools/csharp/CaveParentReadinessChecks.cs:152)
+       [25] Godot.Collections.Dictionary PredatorIsle.Checks.CaveStreamingRepairChecks.Run(Godot.Node, System.Action`2[System.Boolean,System.String], bool) (/workspace/scratch/652c81619d58/predator-isle/tools/csharp/CaveStreamingRepairChecks.cs:85)
+       [26] void PredatorIsle.Checks.MigrationChecks+<_Ready>d__2.MoveNext() (/workspace/scratch/652c81619d58/predator-isle/tools/csharp/MigrationChecks.cs:721)
+       [27] void System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start<TStateMachine>(TStateMachine&)
+       [28] void System.Runtime.CompilerServices.AsyncVoidMethodBuilder.Start<TStateMachine>(TStateMachine&)
+       [29] void PredatorIsle.Checks.MigrationChecks._Ready()
+       [30] bool Godot.Node.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node.cs:2646)
+       [31] bool PredatorIsle.Checks.MigrationChecks.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/workspace/scratch/652c81619d58/predator-isle/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/PredatorIsle.Checks.MigrationChecks_ScriptMethods.generated.cs:110)
+       [32] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.Call(nint, Godot.NativeInterop.godot_string_name*, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:24)
+ERROR: System.InvalidOperationException: Handle is not initialized.
+   at System.Runtime.InteropServices.GCHandle.FromIntPtr(IntPtr value)
+   at Godot.Bridge.ScriptManagerBridge.SwapGCHandleForType(IntPtr oldGCHandlePtr, IntPtr* outNewGCHandlePtr, godot_bool createWeak) in /root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:line 1270
+   at: void Godot.NativeInterop.ExceptionUtils.LogException(System.Exception) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/NativeInterop/ExceptionUtils.cs:113)
+   C# backtrace (most recent call first):
+       [0] void Godot.GD.PushError(string) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GD.cs:366)
+       [1] void Godot.NativeInterop.ExceptionUtils.LogException(System.Exception) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/NativeInterop/ExceptionUtils.cs:113)
+       [2] Godot.NativeInterop.godot_bool Godot.Bridge.ScriptManagerBridge.SwapGCHandleForType(nint, System.IntPtr*, Godot.NativeInterop.godot_bool) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:1270)
+       [3] void Godot.NativeInterop.NativeFuncs.godotsharp_method_bind_ptrcall(nint, nint, System.Void**, System.Void*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Godot.SourceGenerators.Internal/Godot.SourceGenerators.Internal.UnmanagedCallbacksGenerator/Godot.NativeInterop.NativeFuncs.generated.cs:380)
+       [4] Godot.GodotObject Godot.NativeCalls.godot_icall_3_1224(nint, nint, string, string, int) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/NativeCalls.cs:11254)
+       [5] Godot.Resource Godot.ResourceLoader.Load(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/ResourceLoader.cs:120)
+       [6] T Godot.ResourceLoader.Load<T>(string, string, Godot.ResourceLoader+CacheMode) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Extensions/ResourceLoaderExtensions.cs:27)
+       [7] T Godot.GD.Load<T>(string) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GD.cs:129)
+       [8] System.Collections.Generic.Dictionary`2[Godot.StringName,Godot.Variant] PredatorIsle.Terrain.ChunkTerrain.GetGodotPropertyDefaultValues() (/workspace/scratch/652c81619d58/predator-isle/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptPropertyDefValGenerator/PredatorIsle.Terrain.ChunkTerrain_ScriptPropertyDefVal.generated.cs:137)
+       [9] object <unknown>.InvokeStub_ChunkTerrain.GetGodotPropertyDefaultValues(object, object, System.IntPtr*)
+       [10] object System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(object, System.Reflection.BindingFlags)
+       [11] void Godot.Bridge.ScriptManagerBridge.GetPropertyDefaultValuesForType(System.Type, nint, System.Void(System.IntPtr, System.Void*, System.Int32)) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:1177)
+       [12] void Godot.Bridge.ScriptManagerBridge.GetPropertyDefaultValues(nint, System.Void(System.IntPtr, System.Void*, System.Int32)) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:1152)
+       [13] void Godot.NativeInterop.NativeFuncs.godotsharp_internal_reload_registered_script(nint) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Godot.SourceGenerators.Internal/Godot.SourceGenerators.Internal.UnmanagedCallbacksGenerator/Godot.NativeInterop.NativeFuncs.generated.cs:175)
+       [14] void Godot.Bridge.ScriptManagerBridge.GetOrCreateScriptBridgeForType(System.Type, Godot.NativeInterop.godot_ref*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:487)
+       [15] void Godot.Bridge.ScriptManagerBridge.GetOrCreateScriptBridgeForPath(Godot.NativeInterop.godot_string*, Godot.NativeInterop.godot_ref*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:464)
+       [16] Godot.NativeInterop.godot_bool Godot.NativeInterop.NativeFuncs.godotsharp_internal_script_load(Godot.NativeInterop.godot_string&, Godot.NativeInterop.godot_ref*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Godot.SourceGenerators.Internal/Godot.SourceGenerators.Internal.UnmanagedCallbacksGenerator/Godot.NativeInterop.NativeFuncs.generated.cs:169)
+       [17] void Godot.Bridge.ScriptManagerBridge.GetOrLoadOrCreateScriptForType(System.Type, Godot.NativeInterop.godot_ref*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:573)
+       [18] void Godot.NativeInterop.InteropUtils.TieManagedToUnmanaged(Godot.GodotObject, nint, Godot.StringName, bool, System.Type, System.Type) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/NativeInterop/InteropUtils.cs:70)
+       [19] void Godot.GodotObject.ConstructAndInitialize(System.IntPtr(Godot.NativeInterop.godot_bool), Godot.StringName, System.Type, bool) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GodotObject.base.cs:61)
+       [20] Godot.Node3D..ctor() (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node3D.cs:344)
+       [21] PredatorIsle.Terrain.ChunkTerrain..ctor() (/workspace/scratch/652c81619d58/predator-isle/scripts/csharp/terrain/ChunkTerrainStreaming.cs:15)
+       [22] void PredatorIsle.Checks.CaveParentReadinessChecks.VerifyPooledOwnership(Godot.Node, System.Action`2[System.Boolean,System.String], PredatorIsle.Caves.CaveSurfaceRenderer) (/workspace/scratch/652c81619d58/predator-isle/tools/csharp/CaveParentReadinessChecks.cs:300)
+       [23] Godot.Collections.Dictionary PredatorIsle.Checks.CaveParentReadinessChecks.VerifyOwnershipBroadPhase(Godot.Node, System.Action`2[System.Boolean,System.String]) (/workspace/scratch/652c81619d58/predator-isle/tools/csharp/CaveParentReadinessChecks.cs:285)
+       [24] Godot.Collections.Dictionary PredatorIsle.Checks.CaveParentReadinessChecks.Run(Godot.Node, System.Action`2[System.Boolean,System.String]) (/workspace/scratch/652c81619d58/predator-isle/tools/csharp/CaveParentReadinessChecks.cs:152)
+       [25] Godot.Collections.Dictionary PredatorIsle.Checks.CaveStreamingRepairChecks.Run(Godot.Node, System.Action`2[System.Boolean,System.String], bool) (/workspace/scratch/652c81619d58/predator-isle/tools/csharp/CaveStreamingRepairChecks.cs:85)
+       [26] void PredatorIsle.Checks.MigrationChecks+<_Ready>d__2.MoveNext() (/workspace/scratch/652c81619d58/predator-isle/tools/csharp/MigrationChecks.cs:721)
+       [27] void System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start<TStateMachine>(TStateMachine&)
+       [28] void System.Runtime.CompilerServices.AsyncVoidMethodBuilder.Start<TStateMachine>(TStateMachine&)
+       [29] void PredatorIsle.Checks.MigrationChecks._Ready()
+       [30] bool Godot.Node.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node.cs:2646)
+       [31] bool PredatorIsle.Checks.MigrationChecks.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/workspace/scratch/652c81619d58/predator-isle/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/PredatorIsle.Checks.MigrationChecks_ScriptMethods.generated.cs:110)
+       [32] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.Call(nint, Godot.NativeInterop.godot_string_name*, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:24)
+ERROR: System.NullReferenceException: Object reference not set to an instance of an object.
+   at PredatorIsle.Terrain.ChunkTerrain.TileSpan(Int32 level) in /workspace/scratch/652c81619d58/predator-isle/scripts/csharp/terrain/ChunkTerrainRings.cs:line 293
+   at PredatorIsle.Terrain.ChunkTerrain._stage_chunk(Vector3I key, Int32 resolution, ArrayMesh mesh) in /workspace/scratch/652c81619d58/predator-isle/scripts/csharp/terrain/ChunkTerrainUploads.cs:line 165
+   at PredatorIsle.Checks.CaveParentReadinessChecks.VerifyPooledOwnership(Node owner, Action`2 require, CaveSurfaceRenderer renderer) in /workspace/scratch/652c81619d58/predator-isle/tools/csharp/CaveParentReadinessChecks.cs:line 310
+   at PredatorIsle.Checks.CaveParentReadinessChecks.VerifyOwnershipBroadPhase(Node owner, Action`2 require) in /workspace/scratch/652c81619d58/predator-isle/tools/csharp/CaveParentReadinessChecks.cs:line 285
+   at PredatorIsle.Checks.CaveParentReadinessChecks.Run(Node owner, Action`2 require) in /workspace/scratch/652c81619d58/predator-isle/tools/csharp/CaveParentReadinessChecks.cs:line 152
+   at PredatorIsle.Checks.CaveStreamingRepairChecks.Run(Node owner, Action`2 require, Boolean productionGoldens) in /workspace/scratch/652c81619d58/predator-isle/tools/csharp/CaveStreamingRepairChecks.cs:line 85
+   at PredatorIsle.Checks.MigrationChecks._Ready() in /workspace/scratch/652c81619d58/predator-isle/tools/csharp/MigrationChecks.cs:line 721
+   at: void PredatorIsle.Checks.MigrationChecks+<_Ready>d__2.MoveNext() (res://tools/csharp/MigrationChecks.cs:721)
+   C# backtrace (most recent call first):
+       [0] void Godot.GD.PushError(string) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GD.cs:366)
+       [1] void PredatorIsle.Checks.MigrationChecks+<_Ready>d__2.MoveNext() (/workspace/scratch/652c81619d58/predator-isle/tools/csharp/MigrationChecks.cs:721)
+       [2] void System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start<TStateMachine>(TStateMachine&)
+       [3] void System.Runtime.CompilerServices.AsyncVoidMethodBuilder.Start<TStateMachine>(TStateMachine&)
+       [4] void PredatorIsle.Checks.MigrationChecks._Ready()
+       [5] bool Godot.Node.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node.cs:2646)
+       [6] bool PredatorIsle.Checks.MigrationChecks.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/workspace/scratch/652c81619d58/predator-isle/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/PredatorIsle.Checks.MigrationChecks_ScriptMethods.generated.cs:110)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.Call(nint, Godot.NativeInterop.godot_string_name*, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:24)
+CAVE_LIFETIME_EVIDENCE cave-streaming-repair START
+ERROR: System.InvalidOperationException: Handle is not initialized.
+   at System.Runtime.InteropServices.GCHandle.FromIntPtr(IntPtr value)
+   at Godot.Bridge.ScriptManagerBridge.SetGodotObjectPtr(IntPtr gcHandlePtr, IntPtr newPtr) in /root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:line 288
+   at: void Godot.NativeInterop.ExceptionUtils.LogException(System.Exception) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/NativeInterop/ExceptionUtils.cs:113)
+   C# backtrace (most recent call first):
+       [0] void Godot.GD.PushError(string) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GD.cs:366)
+       [1] void Godot.NativeInterop.ExceptionUtils.LogException(System.Exception) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/NativeInterop/ExceptionUtils.cs:113)
+       [2] void Godot.Bridge.ScriptManagerBridge.SetGodotObjectPtr(nint, nint) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/ScriptManagerBridge.cs:288)
+       [3] void Godot.NativeInterop.NativeFuncs.godotsharp_internal_refcounted_disposed(nint, nint, Godot.NativeInterop.godot_bool) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Godot.SourceGenerators.Internal/Godot.SourceGenerators.Internal.UnmanagedCallbacksGenerator/Godot.NativeInterop.NativeFuncs.generated.cs:109)
+       [4] void Godot.GodotObject.Dispose(bool) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GodotObject.base.cs:137)
+       [5] void Godot.GodotObject.Finalize() (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GodotObject.base.cs:100)
+ERROR: FATAL: Condition "gchandle.is_released()" is true.
+   at: mono_object_disposed_baseref (modules/mono/csharp_script.cpp:1790)
+   C# backtrace (most recent call first):
+       [0] void Godot.GodotObject.Dispose(bool) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GodotObject.base.cs:137)
+       [1] void Godot.GodotObject.Finalize() (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GodotObject.base.cs:100)
+ERROR: /root: The caller thread can't call the function `propagate_notification()` on this node. Use `call_deferred()` or `call_deferred_thread_group()` instead.
+   at: propagate_notification (scene/main/node.cpp:2597)
+   C# backtrace (most recent call first):
+       [0] void Godot.GodotObject.Dispose(bool) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GodotObject.base.cs:137)
+       [1] void Godot.GodotObject.Finalize() (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GodotObject.base.cs:100)
+
+================================================================
+handle_crash: Program crashed with signal 4
+Engine version: Godot Engine v4.6.1.stable.mono.official (14d19694e0c88a3f9e82d899a0400f27a24c176e)
+Dumping the backtrace. Please include this when reporting the bug on: https://github.com/godotengine/godot/issues
+[1] /workspace/scratch/652c81619d58/runtime/dotnet8/shared/Microsoft.NETCore.App/8.0.34/libcoreclr.so(+0x5e5a95) [0x7f0c6dfe5a95] (??:0)
+[2] /lib/x86_64-linux-gnu/libc.so.6(+0x3fd70) [0x7f0c78c5ed70] (??:0)
+[3] /workspace/scratch/652c81619d58/runtime/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64() [0x10c2aec] (??:0)
+[4] [0x7f0bf078af0d] (??:0)
+-- END OF C++ BACKTRACE --
+================================================================
+C# backtrace (most recent call first):
+    [0] void Godot.GodotObject.Dispose(bool) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GodotObject.base.cs:137)
+    [1] void Godot.GodotObject.Finalize() (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GodotObject.base.cs:100)
+-- END OF C# BACKTRACE --
+================================================================

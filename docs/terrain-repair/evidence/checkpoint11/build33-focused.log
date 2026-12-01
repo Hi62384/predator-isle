@@ -1,0 +1,9 @@
+cave-border-fit: PASS; sampled private peak 276.2 MiB
+Cave border cache parity: 288 exact geometry comparisons; interior readback, retained source, exposure, replacement and retirement checks passed
+Cave border classification/fitting checks passed: 806.
+cave-entrance-proximity: PASS; sampled private peak 260.7 MiB
+Cave entrance proximity checks passed: 8783
+terrain-stopped-flight-references: PASS; sampled private peak 214.0 MiB
+Stopped terrain reference checks passed: 6
+terrain-restart: PASS; sampled private peak 679.9 MiB
+Terrain restart checks passed: 221; 6 active-world restarts; 0 shader interruptions.

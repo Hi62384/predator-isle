@@ -76,6 +76,12 @@ public partial class CaveStreamFrontiers : RefCounted
     }
     private Shader? occlusionShader;
     private ShaderMaterial? sharedOcclusion, legacyOcclusion;
+    internal void ReleaseCachedReferences()
+    {
+        occlusionShader=null;
+        sharedOcclusion=null;
+        legacyOcclusion=null;
+    }
     private ShaderMaterial Occlusion(bool commonProjection)
     {
         // A frontier is not rock geometry. Use a dark, opaque cave-air
@@ -119,6 +125,15 @@ public partial class CaveStreamFrontiers : RefCounted
     public void synchronize(D cells, bool collision_enabled)
         => Synchronize(cells,collision_enabled,true);
 
+    private static bool ReadyNeighbour(D cells,Vector3I key)
+    {
+        if(!cells.TryGetValue(key,out var value))return false;
+        // Nil is a completed, genuinely empty cell. A retired/queued native
+        // node is not a readiness certificate, even if its stale key remains.
+        if(value.VariantType==Variant.Type.Nil)return true;
+        return value.VariantType==Variant.Type.Object&&value.AsGodotObject() is Node node&&
+            GodotObject.IsInstanceValid(node)&&!node.IsQueuedForDeletion();
+    }
     internal void Synchronize(D cells,bool collisionEnabled,bool renderEnabled)
     {
         foreach (var entry in cells)
@@ -127,7 +142,8 @@ public partial class CaveStreamFrontiers : RefCounted
             var container = parent.GetNodeOrNull<Node3D>("CaveFrontiers"); if (container == null) continue;
             foreach (var child in container.GetChildren())
             {
-                var node = (MeshInstance3D)child; bool closed = !cells.ContainsKey(entry.Key.AsVector3I() + Directions[node.GetMeta("face").AsInt32()]);
+                var node = (MeshInstance3D)child;
+                bool closed=!ReadyNeighbour(cells,entry.Key.AsVector3I()+Directions[node.GetMeta("face").AsInt32()]);
                 var body=node.GetNode<StaticBody3D>("FrontierCollision");
                 uint layer=closed&&collisionEnabled?1u:0u;
                 if(body.CollisionLayer!=layer)body.CollisionLayer=layer;
@@ -156,7 +172,7 @@ public partial class CaveStreamFrontiers : RefCounted
                     // Resident neighbours are represented by their real cave
                     // surfaces. Retire the temporary render mesh in the same
                     // main-thread transaction as opening its collision guard.
-                    if(node.Mesh is not null)node.Mesh=null;
+                    if(node.Mesh is {} retired){node.Mesh=null;retired.Dispose();}
                 }
             }
         }

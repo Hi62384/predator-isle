@@ -1,0 +1,9 @@
+{
+  "original_name": "build32-13_terrain-turn-settle.semantic.json",
+  "original_bytes": 7137912,
+  "original_sha256": "41968011f15eafc4a723dc4c1c0fb5ce9cf3c29b98f188b7ac28fd61f1597a18",
+  "archive_name": "build32-13_terrain-turn-settle.semantic.json.gz",
+  "archive_bytes": 653761,
+  "archive_sha256": "463c7309c7ee942d0bb3a6abc01bad1fd6448a55e6d42ec5136146f1c31d99a7",
+  "roundtrip_exact": true
+}

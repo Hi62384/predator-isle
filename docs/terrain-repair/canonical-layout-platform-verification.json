@@ -1,0 +1,1977 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-12-01T11:10:22.362808+00:00",
+  "scope": "Test-only selection of complete original-e6 canonical payload baselines. No generation/layout or production source changes.",
+  "independent_original_baselines_verified": true,
+  "comparison": {
+    "schema_version": 1,
+    "created_utc": "2026-12-01T10:57:13.230493+00:00",
+    "validation_passed": true,
+    "comparison_completed": true,
+    "expected_golden_changed": false,
+    "linux_evidence": {
+      "receipt": {
+        "path": "/workspace/scratch/652c81619d58/verification/canonical-layout-v2/runtime/receipt.json",
+        "bytes": 7859,
+        "sha256": "595366d6db66ed835dd7f2d0b090f35e05594ac3c1174238f3e06f86b6230705"
+      },
+      "processes": [
+        {
+          "label": "original-e6",
+          "revision": "e6cee6926a680ca4d77893204673d366150698a2",
+          "assembly_identity": {
+            "module_version_id": "09b71f14-b463-4fad-a49d-5e6ceccbac71",
+            "sha256": "096aeba35225ec014510c28561b791ad9d9dfe95c1b5357f4e08a5e79cedf05f",
+            "hash_status": "On-disk PE module identity matches executed assembly"
+          },
+          "source_manifest": {
+            "path": "/workspace/scratch/652c81619d58/verification/canonical-layout-v2/original-e6-source-manifest.json",
+            "bytes": 417851,
+            "sha256": "7f83bbccfd84f9a3630954d707d0db2d81fc5e0866c171e45ec3151fa12490ba"
+          },
+          "runtime_receipt": {
+            "path": "/workspace/scratch/652c81619d58/verification/canonical-layout-v2/runtime/original-e6/receipt.json",
+            "bytes": 3463,
+            "sha256": "7b76ea0b87648bfe5a3b420740a17cf1c8b62d54db0af74f4bc5c2e31242e4a0"
+          },
+          "report": {
+            "path": "/workspace/scratch/652c81619d58/verification/canonical-layout-v2/runtime/original-e6/payload/report.json",
+            "bytes": 52619,
+            "sha256": "fbfbcccb8b3ec978e132f992b0ea8429667d1a4c6e52755db731a566fdb66602"
+          }
+        },
+        {
+          "label": "candidate",
+          "revision": "02a05351d30a07bbcb7a902ec0674329dc23cffe",
+          "assembly_identity": {
+            "module_version_id": "5b907612-d77a-407e-b905-0c09d0b48115",
+            "sha256": "c8f00d67408057a74c15a2e8d7c88ec2dc30ed0b43b7799994f1364196aa68ce",
+            "hash_status": "On-disk PE module identity matches executed assembly"
+          },
+          "source_manifest": {
+            "path": "/workspace/scratch/652c81619d58/verification/canonical-layout-v2/candidate-02a-source-manifest.json",
+            "bytes": 426988,
+            "sha256": "80a391eceef0071850ed9846cd84e39ac025a7fc208ff4ee0989478143874fff"
+          },
+          "runtime_receipt": {
+            "path": "/workspace/scratch/652c81619d58/verification/canonical-layout-v2/runtime/candidate-02a/receipt.json",
+            "bytes": 3590,
+            "sha256": "ca75dd4db02c5a449a0a68b339758b06fff4573bdd88b4e832dfc1f3846c9922"
+          },
+          "report": {
+            "path": "/workspace/scratch/652c81619d58/verification/canonical-layout-v2/runtime/candidate-02a/payload/report.json",
+            "bytes": 53662,
+            "sha256": "7becb68382eacb12f29c3d0347a88fcbb4fe450dfc4942bb34ecd2e7aab8982e"
+          }
+        }
+      ]
+    },
+    "windows_evidence": {
+      "artifact": {
+        "artifact_id": 15478797228,
+        "zip_sha256": "f94d35ad836f764139b9e266c38bc69ecc18ebe8dbf53c6dbca4e20428528c0b",
+        "zip_bytes": 347222,
+        "receipt": {
+          "path": "/workspace/scratch/652c81619d58/verification/ci/native-diagnostics-032284d/windows-artifact-receipt.json",
+          "bytes": 6602,
+          "sha256": "1d65d9b232a2aabf58b1bf2d590f658bdd8900e4c8335735d6fd284ac6abb5f7"
+        },
+        "all_extracted_files_verified": true
+      },
+      "receipt": {
+        "path": "/workspace/scratch/652c81619d58/verification/ci/native-diagnostics-032284d/windows/receipt.json",
+        "bytes": 2639,
+        "sha256": "9a005b9da439a9f6f6fc51a02708e3090cb3babd6ecf4c17941b0f89d750f39a"
+      },
+      "provenance": {
+        "path": "/workspace/scratch/652c81619d58/verification/ci/native-diagnostics-032284d/windows/provenance.json",
+        "bytes": 6494,
+        "sha256": "c97a67dc4ef3d2bd80d125eb4c02aa8f996588fb712f8813695251774a390912"
+      },
+      "processes": [
+        {
+          "label": "original-e6",
+          "revision": "e6cee6926a680ca4d77893204673d366150698a2",
+          "assembly_identity": {
+            "module_version_id": "f5205442-35e6-43b1-8d62-6bfcb6ba0116",
+            "sha256": "85794459590a5ccf18927e76c3aeccc40abd2b9f73ff3a48b1b479bb4d0b622e",
+            "hash_status": "On-disk PE module identity matches executed assembly"
+          },
+          "source_before": {
+            "path": "/workspace/scratch/652c81619d58/verification/ci/native-diagnostics-032284d/windows/original-e6/source-before.json",
+            "bytes": 48294,
+            "sha256": "5a52baa4a6e028466ac90b8d8d207240c2d47b6db1fa907c546b95b8284abc82"
+          },
+          "source_after": {
+            "path": "/workspace/scratch/652c81619d58/verification/ci/native-diagnostics-032284d/windows/original-e6/source-after.json",
+            "bytes": 48294,
+            "sha256": "5a52baa4a6e028466ac90b8d8d207240c2d47b6db1fa907c546b95b8284abc82"
+          },
+          "assembly_before": {
+            "path": "/workspace/scratch/652c81619d58/verification/ci/native-diagnostics-032284d/windows/original-e6/assembly-before.json",
+            "bytes": 166,
+            "sha256": "4427c0b1dbaeaf1ff5e679c08f92cb4ad4c4bce934a964e8438a314bcb431c77"
+          },
+          "assembly_after": {
+            "path": "/workspace/scratch/652c81619d58/verification/ci/native-diagnostics-032284d/windows/original-e6/assembly-after.json",
+            "bytes": 166,
+            "sha256": "4427c0b1dbaeaf1ff5e679c08f92cb4ad4c4bce934a964e8438a314bcb431c77"
+          },
+          "runtime_receipt": {
+            "path": "/workspace/scratch/652c81619d58/verification/ci/native-diagnostics-032284d/windows/original-e6/runtime.receipt.json",
+            "bytes": 524,
+            "sha256": "de05cb64c424019a60a385a21c58f42cb622319b2cd59b0e0b8cdbb83452da1e"
+          },
+          "report": {
+            "path": "/workspace/scratch/652c81619d58/verification/ci/native-diagnostics-032284d/windows/original-e6/payload/report.json",
+            "bytes": 52616,
+            "sha256": "20977c38105b31831a410f05fcc2d3e81654a728b8fb69a3863b436ad684043c"
+          }
+        },
+        {
+          "label": "candidate",
+          "revision": "02a05351d30a07bbcb7a902ec0674329dc23cffe",
+          "assembly_identity": {
+            "module_version_id": "d98a1fff-3eb0-4885-ac4a-a5ee3d5bd5d1",
+            "sha256": "45b370d5876e7395197f440cc5871aae8e7121b6b055ca6501c9f10322b4e499",
+            "hash_status": "On-disk PE module identity matches executed assembly"
+          },
+          "source_before": {
+            "path": "/workspace/scratch/652c81619d58/verification/ci/native-diagnostics-032284d/windows/candidate/source-before.json",
+            "bytes": 52245,
+            "sha256": "18ac4b47069e13973e756f2a6d55a63411df4136a7973b11e32c83a7471c0810"
+          },
+          "source_after": {
+            "path": "/workspace/scratch/652c81619d58/verification/ci/native-diagnostics-032284d/windows/candidate/source-after.json",
+            "bytes": 52245,
+            "sha256": "18ac4b47069e13973e756f2a6d55a63411df4136a7973b11e32c83a7471c0810"
+          },
+          "assembly_before": {
+            "path": "/workspace/scratch/652c81619d58/verification/ci/native-diagnostics-032284d/windows/candidate/assembly-before.json",
+            "bytes": 166,
+            "sha256": "add15270bd36556a1f4feaec8b0bc0a6746efd7435070e899ff13bc6877be624"
+          },
+          "assembly_after": {
+            "path": "/workspace/scratch/652c81619d58/verification/ci/native-diagnostics-032284d/windows/candidate/assembly-after.json",
+            "bytes": 166,
+            "sha256": "add15270bd36556a1f4feaec8b0bc0a6746efd7435070e899ff13bc6877be624"
+          },
+          "runtime_receipt": {
+            "path": "/workspace/scratch/652c81619d58/verification/ci/native-diagnostics-032284d/windows/candidate/runtime.receipt.json",
+            "bytes": 522,
+            "sha256": "47f2d1bbbd299b722683216b1aa63fb558fb550b17c8736f979822a551fc71cb"
+          },
+          "report": {
+            "path": "/workspace/scratch/652c81619d58/verification/ci/native-diagnostics-032284d/windows/candidate/payload/report.json",
+            "bytes": 53659,
+            "sha256": "2ac84968b7f3b7281c08ff9df158d0b25bb43c7486518c87cc9e582131b6c792"
+          }
+        }
+      ]
+    },
+    "environments": {
+      "linux": {
+        "os": "Debian GNU/Linux 13 (trixie)",
+        "process_architecture": "X64",
+        "runtime": ".NET 8.0.34",
+        "runtime_version": "8.0.34",
+        "godot": {
+          "major": 4,
+          "minor": 6,
+          "patch": 1,
+          "hex": 263681,
+          "status": "stable",
+          "build": "official",
+          "hash": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+          "timestamp": 0,
+          "string": "4.6.1-stable (official)"
+        },
+        "layout_signature": "A75B48A61117B7DFCB27A69E61AC848FEE2031EE8D9C2715FC85C56571321D9F",
+        "terrain_settings_sha256": "59CF521F57EC644D0AD84D8F64EAA9ADFE9EBAB75661BCA8C4805CC9F9260D76",
+        "cave_settings_sha256": "9F3B687B20FAB4365D95543C29C3EFC210B30DBD75CD4D136E9DFABB1F15962E"
+      },
+      "windows": {
+        "os": "Microsoft Windows 10.0.20348",
+        "process_architecture": "X64",
+        "runtime": ".NET 8.0.34",
+        "runtime_version": "8.0.34",
+        "godot": {
+          "major": 4,
+          "minor": 6,
+          "patch": 1,
+          "hex": 263681,
+          "status": "stable",
+          "build": "official",
+          "hash": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+          "timestamp": 0,
+          "string": "4.6.1-stable (official)"
+        },
+        "layout_signature": "A75B48A61117B7DFCB27A69E61AC848FEE2031EE8D9C2715FC85C56571321D9F",
+        "terrain_settings_sha256": "59CF521F57EC644D0AD84D8F64EAA9ADFE9EBAB75661BCA8C4805CC9F9260D76",
+        "cave_settings_sha256": "9F3B687B20FAB4365D95543C29C3EFC210B30DBD75CD4D136E9DFABB1F15962E"
+      }
+    },
+    "cross_platform_runtime_version_equal": true,
+    "within_platform": {
+      "linux": {
+        "regions": [
+          {
+            "id": "synthetic_17_-1_1",
+            "bytes_equal": true,
+            "left_bytes": 133812,
+            "right_bytes": 133812,
+            "left_sha256": "0f3465bef1379b894b9452afc0865b8138e5e632f0316363c3ed149991cd487f",
+            "right_sha256": "0f3465bef1379b894b9452afc0865b8138e5e632f0316363c3ed149991cd487f",
+            "first_different_byte": null,
+            "different_byte_count": 0,
+            "reported_field_order_equal": true,
+            "first_differing_reported_field": null,
+            "different_reported_fields": []
+          },
+          {
+            "id": "production_73921_0_0",
+            "bytes_equal": true,
+            "left_bytes": 172428,
+            "right_bytes": 172428,
+            "left_sha256": "c330ec885bb63446d2b125b4be4011814fd4853da2cbd920d9446ac9fb877931",
+            "right_sha256": "c330ec885bb63446d2b125b4be4011814fd4853da2cbd920d9446ac9fb877931",
+            "first_different_byte": null,
+            "different_byte_count": 0,
+            "reported_field_order_equal": true,
+            "first_differing_reported_field": null,
+            "different_reported_fields": []
+          },
+          {
+            "id": "production_73921_-1_0",
+            "bytes_equal": true,
+            "left_bytes": 266640,
+            "right_bytes": 266640,
+            "left_sha256": "10f799a658b71e53bc01661d5f6ec64f7edbbff8f2ddbc55d5f4a575a467aaf2",
+            "right_sha256": "10f799a658b71e53bc01661d5f6ec64f7edbbff8f2ddbc55d5f4a575a467aaf2",
+            "first_different_byte": null,
+            "different_byte_count": 0,
+            "reported_field_order_equal": true,
+            "first_differing_reported_field": null,
+            "different_reported_fields": []
+          },
+          {
+            "id": "production_73921_-1_1",
+            "bytes_equal": true,
+            "left_bytes": 154112,
+            "right_bytes": 154112,
+            "left_sha256": "6cc769cf367103abc3aefc7c5fd9688e8fcbfe9b82019cb5545b99dcb4e95424",
+            "right_sha256": "6cc769cf367103abc3aefc7c5fd9688e8fcbfe9b82019cb5545b99dcb4e95424",
+            "first_different_byte": null,
+            "different_byte_count": 0,
+            "reported_field_order_equal": true,
+            "first_differing_reported_field": null,
+            "different_reported_fields": []
+          }
+        ],
+        "terrain_samples": {
+          "bytes_equal": true,
+          "left_bytes": 18708,
+          "right_bytes": 18708,
+          "left_sha256": "050725043755b59c3a6f728e9834af98445bd81044da6df44432a1636955fa6a",
+          "right_sha256": "050725043755b59c3a6f728e9834af98445bd81044da6df44432a1636955fa6a",
+          "first_different_byte": null,
+          "different_byte_count": 0,
+          "samples": 75,
+          "changed_json_value_count": 0,
+          "first_differing_json_value": null,
+          "different_json_values": [],
+          "diagnostic_scope": "JSON-decoded values identify sample fields; exact equality is decided by the complete binary, not a tolerance or rounded JSON."
+        }
+      },
+      "windows": {
+        "regions": [
+          {
+            "id": "synthetic_17_-1_1",
+            "bytes_equal": true,
+            "left_bytes": 133812,
+            "right_bytes": 133812,
+            "left_sha256": "0f3465bef1379b894b9452afc0865b8138e5e632f0316363c3ed149991cd487f",
+            "right_sha256": "0f3465bef1379b894b9452afc0865b8138e5e632f0316363c3ed149991cd487f",
+            "first_different_byte": null,
+            "different_byte_count": 0,
+            "reported_field_order_equal": true,
+            "first_differing_reported_field": null,
+            "different_reported_fields": []
+          },
+          {
+            "id": "production_73921_0_0",
+            "bytes_equal": true,
+            "left_bytes": 172428,
+            "right_bytes": 172428,
+            "left_sha256": "dcb33c9744005c537a0816f1b50a04c841aee4e5838bce583d9b525e1fdc4a03",
+            "right_sha256": "dcb33c9744005c537a0816f1b50a04c841aee4e5838bce583d9b525e1fdc4a03",
+            "first_different_byte": null,
+            "different_byte_count": 0,
+            "reported_field_order_equal": true,
+            "first_differing_reported_field": null,
+            "different_reported_fields": []
+          },
+          {
+            "id": "production_73921_-1_0",
+            "bytes_equal": true,
+            "left_bytes": 266640,
+            "right_bytes": 266640,
+            "left_sha256": "10f799a658b71e53bc01661d5f6ec64f7edbbff8f2ddbc55d5f4a575a467aaf2",
+            "right_sha256": "10f799a658b71e53bc01661d5f6ec64f7edbbff8f2ddbc55d5f4a575a467aaf2",
+            "first_different_byte": null,
+            "different_byte_count": 0,
+            "reported_field_order_equal": true,
+            "first_differing_reported_field": null,
+            "different_reported_fields": []
+          },
+          {
+            "id": "production_73921_-1_1",
+            "bytes_equal": true,
+            "left_bytes": 154112,
+            "right_bytes": 154112,
+            "left_sha256": "6cc769cf367103abc3aefc7c5fd9688e8fcbfe9b82019cb5545b99dcb4e95424",
+            "right_sha256": "6cc769cf367103abc3aefc7c5fd9688e8fcbfe9b82019cb5545b99dcb4e95424",
+            "first_different_byte": null,
+            "different_byte_count": 0,
+            "reported_field_order_equal": true,
+            "first_differing_reported_field": null,
+            "different_reported_fields": []
+          }
+        ],
+        "terrain_samples": {
+          "bytes_equal": true,
+          "left_bytes": 18708,
+          "right_bytes": 18708,
+          "left_sha256": "2a95061d0c06959bc649b89d5f0f757fee5c9250970f575c51a05449b2740449",
+          "right_sha256": "2a95061d0c06959bc649b89d5f0f757fee5c9250970f575c51a05449b2740449",
+          "first_different_byte": null,
+          "different_byte_count": 0,
+          "samples": 75,
+          "changed_json_value_count": 0,
+          "first_differing_json_value": null,
+          "different_json_values": [],
+          "diagnostic_scope": "JSON-decoded values identify sample fields; exact equality is decided by the complete binary, not a tolerance or rounded JSON."
+        }
+      }
+    },
+    "within_platform_all_bytes_equal": true,
+    "cross_platform": {
+      "original-e6": {
+        "regions": [
+          {
+            "id": "synthetic_17_-1_1",
+            "bytes_equal": true,
+            "left_bytes": 133812,
+            "right_bytes": 133812,
+            "left_sha256": "0f3465bef1379b894b9452afc0865b8138e5e632f0316363c3ed149991cd487f",
+            "right_sha256": "0f3465bef1379b894b9452afc0865b8138e5e632f0316363c3ed149991cd487f",
+            "first_different_byte": null,
+            "different_byte_count": 0,
+            "reported_field_order_equal": true,
+            "first_differing_reported_field": null,
+            "different_reported_fields": []
+          },
+          {
+            "id": "production_73921_0_0",
+            "bytes_equal": false,
+            "left_bytes": 172428,
+            "right_bytes": 172428,
+            "left_sha256": "c330ec885bb63446d2b125b4be4011814fd4853da2cbd920d9446ac9fb877931",
+            "right_sha256": "dcb33c9744005c537a0816f1b50a04c841aee4e5838bce583d9b525e1fdc4a03",
+            "first_different_byte": 344,
+            "different_byte_count": 513,
+            "reported_field_order_equal": true,
+            "first_differing_reported_field": {
+              "key": "nodes",
+              "key_type": "String",
+              "left": {
+                "key": "nodes",
+                "key_type": "String",
+                "value_type": "Array",
+                "bytes": 39712,
+                "sha256": "CC8459CD770D30B37503241418A796913C3829C6C799C62511947D7E44343106"
+              },
+              "right": {
+                "key": "nodes",
+                "key_type": "String",
+                "value_type": "Array",
+                "bytes": 39712,
+                "sha256": "850021B153601199FAA670844D2ABD6AA77CDBC329C0642266A6778C891760F5"
+              }
+            },
+            "different_reported_fields": [
+              {
+                "key": "nodes",
+                "key_type": "String",
+                "left": {
+                  "key": "nodes",
+                  "key_type": "String",
+                  "value_type": "Array",
+                  "bytes": 39712,
+                  "sha256": "CC8459CD770D30B37503241418A796913C3829C6C799C62511947D7E44343106"
+                },
+                "right": {
+                  "key": "nodes",
+                  "key_type": "String",
+                  "value_type": "Array",
+                  "bytes": 39712,
+                  "sha256": "850021B153601199FAA670844D2ABD6AA77CDBC329C0642266A6778C891760F5"
+                }
+              },
+              {
+                "key": "edges",
+                "key_type": "String",
+                "left": {
+                  "key": "edges",
+                  "key_type": "String",
+                  "value_type": "Array",
+                  "bytes": 3932,
+                  "sha256": "275A4E01A1B15E36E8A9686674845E95840FFE0A396A09444A4E8C7A67F37F60"
+                },
+                "right": {
+                  "key": "edges",
+                  "key_type": "String",
+                  "value_type": "Array",
+                  "bytes": 3932,
+                  "sha256": "A4F69585AE02E2B06D4532617E944A8178EADE1A762858F6B5214C0CA7595DF4"
+                }
+              },
+              {
+                "key": "geological_volumes",
+                "key_type": "String",
+                "left": {
+                  "key": "geological_volumes",
+                  "key_type": "String",
+                  "value_type": "Array",
+                  "bytes": 68796,
+                  "sha256": "951E1F1C61FDA298D519CFE5860346FD744AD87872FEA2325208132C35F0A622"
+                },
+                "right": {
+                  "key": "geological_volumes",
+                  "key_type": "String",
+                  "value_type": "Array",
+                  "bytes": 68796,
+                  "sha256": "946728FC7CA70C274296AC972AE15BB8F1BF4E3EC25E680F829B70D0DBE58DE0"
+                }
+              },
+              {
+                "key": "natural_surface_openings",
+                "key_type": "String",
+                "left": {
+                  "key": "natural_surface_openings",
+                  "key_type": "String",
+                  "value_type": "Array",
+                  "bytes": 1712,
+                  "sha256": "A006838257D5009C66F3CD83F415AD4E6C2328729394DCE9DB999F26F071C14B"
+                },
+                "right": {
+                  "key": "natural_surface_openings",
+                  "key_type": "String",
+                  "value_type": "Array",
+                  "bytes": 1712,
+                  "sha256": "3025434589D7C3569825E8A3F2CE2B3CB4DD37034CC9CCE9324EECBE8FC2DAD2"
+                }
+              },
+              {
+                "key": "cave_biome_regions",
+                "key_type": "String",
+                "left": {
+                  "key": "cave_biome_regions",
+                  "key_type": "String",
+                  "value_type": "Dictionary",
+                  "bytes": 51836,
+                  "sha256": "7DAA55419C072E385E892A8802DD249A04538BA5669AB9A3C88A1749A3B4AFC3"
+                },
+                "right": {
+                  "key": "cave_biome_regions",
+                  "key_type": "String",
+                  "value_type": "Dictionary",
+                  "bytes": 51836,
+                  "sha256": "A257C1788BC9D4B15A8A2EB79B201D0B6545F933725051EA012DFDE9F54420A7"
+                }
+              }
+            ]
+          },
+          {
+            "id": "production_73921_-1_0",
+            "bytes_equal": true,
+            "left_bytes": 266640,
+            "right_bytes": 266640,
+            "left_sha256": "10f799a658b71e53bc01661d5f6ec64f7edbbff8f2ddbc55d5f4a575a467aaf2",
+            "right_sha256": "10f799a658b71e53bc01661d5f6ec64f7edbbff8f2ddbc55d5f4a575a467aaf2",
+            "first_different_byte": null,
+            "different_byte_count": 0,
+            "reported_field_order_equal": true,
+            "first_differing_reported_field": null,
+            "different_reported_fields": []
+          },
+          {
+            "id": "production_73921_-1_1",
+            "bytes_equal": true,
+            "left_bytes": 154112,
+            "right_bytes": 154112,
+            "left_sha256": "6cc769cf367103abc3aefc7c5fd9688e8fcbfe9b82019cb5545b99dcb4e95424",
+            "right_sha256": "6cc769cf367103abc3aefc7c5fd9688e8fcbfe9b82019cb5545b99dcb4e95424",
+            "first_different_byte": null,
+            "different_byte_count": 0,
+            "reported_field_order_equal": true,
+            "first_differing_reported_field": null,
+            "different_reported_fields": []
+          }
+        ],
+        "terrain_samples": {
+          "bytes_equal": false,
+          "left_bytes": 18708,
+          "right_bytes": 18708,
+          "left_sha256": "050725043755b59c3a6f728e9834af98445bd81044da6df44432a1636955fa6a",
+          "right_sha256": "2a95061d0c06959bc649b89d5f0f757fee5c9250970f575c51a05449b2740449",
+          "first_different_byte": 2068,
+          "different_byte_count": 27,
+          "samples": 75,
+          "changed_json_value_count": 8,
+          "first_differing_json_value": {
+            "sample_index": 8,
+            "x": 1152.0,
+            "z": 384.0,
+            "field": "normal_height",
+            "left": 79.65386567149443,
+            "right": 79.6538656655506,
+            "absolute_difference": 5.94383209318039e-09,
+            "left_json_double_bits": "ecc266efd8e95340",
+            "right_json_double_bits": "186160efd8e95340"
+          },
+          "different_json_values": [
+            {
+              "sample_index": 8,
+              "x": 1152.0,
+              "z": 384.0,
+              "field": "normal_height",
+              "left": 79.65386567149443,
+              "right": 79.6538656655506,
+              "absolute_difference": 5.94383209318039e-09,
+              "left_json_double_bits": "ecc266efd8e95340",
+              "right_json_double_bits": "186160efd8e95340"
+            },
+            {
+              "sample_index": 12,
+              "x": 768.0,
+              "z": 768.0,
+              "field": "normal_height",
+              "left": 24.85836094837609,
+              "right": 24.8583611888431,
+              "absolute_difference": 2.4046700985991265e-07,
+              "left_json_double_bits": "5970098bbddb3840",
+              "right_json_double_bits": "9f3c128fbddb3840"
+            },
+            {
+              "sample_index": 17,
+              "x": 768.0,
+              "z": 1152.0,
+              "field": "normal_height",
+              "left": 11.684988913140097,
+              "right": 11.68498908664344,
+              "absolute_difference": 1.735033432481714e-07,
+              "left_json_double_bits": "5d1ee8ddb65e2740",
+              "right_json_double_bits": "4080bae3b65e2740"
+            },
+            {
+              "sample_index": 18,
+              "x": 1152.0,
+              "z": 1152.0,
+              "field": "normal_height",
+              "left": 14.58909788925293,
+              "right": 14.589097369539822,
+              "absolute_difference": 5.197131081047246e-07,
+              "left_json_double_bits": "caf7103d9e2d2d40",
+              "right_json_double_bits": "94aaa02b9e2d2d40"
+            },
+            {
+              "sample_index": 21,
+              "x": 384.0,
+              "z": 1536.0,
+              "field": "normal_height",
+              "left": 13.202410183536724,
+              "right": 13.20241018353607,
+              "absolute_difference": 6.536993168992922e-13,
+              "left_json_double_bits": "ce55bd4ea2672a40",
+              "right_json_double_bits": "5e54bd4ea2672a40"
+            },
+            {
+              "sample_index": 23,
+              "x": 1152.0,
+              "z": 1536.0,
+              "field": "normal_height",
+              "left": 12.161935990358494,
+              "right": 12.161935995751733,
+              "absolute_difference": 5.393239632667246e-09,
+              "left_json_double_bits": "2c452d46e9522840",
+              "right_json_double_bits": "08995b46e9522840"
+            },
+            {
+              "sample_index": 24,
+              "x": 1536.0,
+              "z": 1536.0,
+              "field": "normal_height",
+              "left": 15.992548652716202,
+              "right": 15.992549134106604,
+              "absolute_difference": 4.81390401319004e-07,
+              "left_json_double_bits": "bc3546562ffc2f40",
+              "right_json_double_bits": "6c526d662ffc2f40"
+            },
+            {
+              "sample_index": 38,
+              "x": -384.0,
+              "z": 768.0,
+              "field": "normal_height",
+              "left": 10.897370979081687,
+              "right": 10.897370978501169,
+              "absolute_difference": 5.805187441865201e-10,
+              "left_json_double_bits": "19127f3574cb2540",
+              "right_json_double_bits": "86157a3574cb2540"
+            }
+          ],
+          "diagnostic_scope": "JSON-decoded values identify sample fields; exact equality is decided by the complete binary, not a tolerance or rounded JSON."
+        }
+      },
+      "candidate": {
+        "regions": [
+          {
+            "id": "synthetic_17_-1_1",
+            "bytes_equal": true,
+            "left_bytes": 133812,
+            "right_bytes": 133812,
+            "left_sha256": "0f3465bef1379b894b9452afc0865b8138e5e632f0316363c3ed149991cd487f",
+            "right_sha256": "0f3465bef1379b894b9452afc0865b8138e5e632f0316363c3ed149991cd487f",
+            "first_different_byte": null,
+            "different_byte_count": 0,
+            "reported_field_order_equal": true,
+            "first_differing_reported_field": null,
+            "different_reported_fields": []
+          },
+          {
+            "id": "production_73921_0_0",
+            "bytes_equal": false,
+            "left_bytes": 172428,
+            "right_bytes": 172428,
+            "left_sha256": "c330ec885bb63446d2b125b4be4011814fd4853da2cbd920d9446ac9fb877931",
+            "right_sha256": "dcb33c9744005c537a0816f1b50a04c841aee4e5838bce583d9b525e1fdc4a03",
+            "first_different_byte": 344,
+            "different_byte_count": 513,
+            "reported_field_order_equal": true,
+            "first_differing_reported_field": {
+              "key": "nodes",
+              "key_type": "String",
+              "left": {
+                "key": "nodes",
+                "key_type": "String",
+                "value_type": "Array",
+                "bytes": 39712,
+                "sha256": "CC8459CD770D30B37503241418A796913C3829C6C799C62511947D7E44343106"
+              },
+              "right": {
+                "key": "nodes",
+                "key_type": "String",
+                "value_type": "Array",
+                "bytes": 39712,
+                "sha256": "850021B153601199FAA670844D2ABD6AA77CDBC329C0642266A6778C891760F5"
+              }
+            },
+            "different_reported_fields": [
+              {
+                "key": "nodes",
+                "key_type": "String",
+                "left": {
+                  "key": "nodes",
+                  "key_type": "String",
+                  "value_type": "Array",
+                  "bytes": 39712,
+                  "sha256": "CC8459CD770D30B37503241418A796913C3829C6C799C62511947D7E44343106"
+                },
+                "right": {
+                  "key": "nodes",
+                  "key_type": "String",
+                  "value_type": "Array",
+                  "bytes": 39712,
+                  "sha256": "850021B153601199FAA670844D2ABD6AA77CDBC329C0642266A6778C891760F5"
+                }
+              },
+              {
+                "key": "edges",
+                "key_type": "String",
+                "left": {
+                  "key": "edges",
+                  "key_type": "String",
+                  "value_type": "Array",
+                  "bytes": 3932,
+                  "sha256": "275A4E01A1B15E36E8A9686674845E95840FFE0A396A09444A4E8C7A67F37F60"
+                },
+                "right": {
+                  "key": "edges",
+                  "key_type": "String",
+                  "value_type": "Array",
+                  "bytes": 3932,
+                  "sha256": "A4F69585AE02E2B06D4532617E944A8178EADE1A762858F6B5214C0CA7595DF4"
+                }
+              },
+              {
+                "key": "geological_volumes",
+                "key_type": "String",
+                "left": {
+                  "key": "geological_volumes",
+                  "key_type": "String",
+                  "value_type": "Array",
+                  "bytes": 68796,
+                  "sha256": "951E1F1C61FDA298D519CFE5860346FD744AD87872FEA2325208132C35F0A622"
+                },
+                "right": {
+                  "key": "geological_volumes",
+                  "key_type": "String",
+                  "value_type": "Array",
+                  "bytes": 68796,
+                  "sha256": "946728FC7CA70C274296AC972AE15BB8F1BF4E3EC25E680F829B70D0DBE58DE0"
+                }
+              },
+              {
+                "key": "natural_surface_openings",
+                "key_type": "String",
+                "left": {
+                  "key": "natural_surface_openings",
+                  "key_type": "String",
+                  "value_type": "Array",
+                  "bytes": 1712,
+                  "sha256": "A006838257D5009C66F3CD83F415AD4E6C2328729394DCE9DB999F26F071C14B"
+                },
+                "right": {
+                  "key": "natural_surface_openings",
+                  "key_type": "String",
+                  "value_type": "Array",
+                  "bytes": 1712,
+                  "sha256": "3025434589D7C3569825E8A3F2CE2B3CB4DD37034CC9CCE9324EECBE8FC2DAD2"
+                }
+              },
+              {
+                "key": "cave_biome_regions",
+                "key_type": "String",
+                "left": {
+                  "key": "cave_biome_regions",
+                  "key_type": "String",
+                  "value_type": "Dictionary",
+                  "bytes": 51836,
+                  "sha256": "7DAA55419C072E385E892A8802DD249A04538BA5669AB9A3C88A1749A3B4AFC3"
+                },
+                "right": {
+                  "key": "cave_biome_regions",
+                  "key_type": "String",
+                  "value_type": "Dictionary",
+                  "bytes": 51836,
+                  "sha256": "A257C1788BC9D4B15A8A2EB79B201D0B6545F933725051EA012DFDE9F54420A7"
+                }
+              }
+            ]
+          },
+          {
+            "id": "production_73921_-1_0",
+            "bytes_equal": true,
+            "left_bytes": 266640,
+            "right_bytes": 266640,
+            "left_sha256": "10f799a658b71e53bc01661d5f6ec64f7edbbff8f2ddbc55d5f4a575a467aaf2",
+            "right_sha256": "10f799a658b71e53bc01661d5f6ec64f7edbbff8f2ddbc55d5f4a575a467aaf2",
+            "first_different_byte": null,
+            "different_byte_count": 0,
+            "reported_field_order_equal": true,
+            "first_differing_reported_field": null,
+            "different_reported_fields": []
+          },
+          {
+            "id": "production_73921_-1_1",
+            "bytes_equal": true,
+            "left_bytes": 154112,
+            "right_bytes": 154112,
+            "left_sha256": "6cc769cf367103abc3aefc7c5fd9688e8fcbfe9b82019cb5545b99dcb4e95424",
+            "right_sha256": "6cc769cf367103abc3aefc7c5fd9688e8fcbfe9b82019cb5545b99dcb4e95424",
+            "first_different_byte": null,
+            "different_byte_count": 0,
+            "reported_field_order_equal": true,
+            "first_differing_reported_field": null,
+            "different_reported_fields": []
+          }
+        ],
+        "terrain_samples": {
+          "bytes_equal": false,
+          "left_bytes": 18708,
+          "right_bytes": 18708,
+          "left_sha256": "050725043755b59c3a6f728e9834af98445bd81044da6df44432a1636955fa6a",
+          "right_sha256": "2a95061d0c06959bc649b89d5f0f757fee5c9250970f575c51a05449b2740449",
+          "first_different_byte": 2068,
+          "different_byte_count": 27,
+          "samples": 75,
+          "changed_json_value_count": 8,
+          "first_differing_json_value": {
+            "sample_index": 8,
+            "x": 1152.0,
+            "z": 384.0,
+            "field": "normal_height",
+            "left": 79.65386567149443,
+            "right": 79.6538656655506,
+            "absolute_difference": 5.94383209318039e-09,
+            "left_json_double_bits": "ecc266efd8e95340",
+            "right_json_double_bits": "186160efd8e95340"
+          },
+          "different_json_values": [
+            {
+              "sample_index": 8,
+              "x": 1152.0,
+              "z": 384.0,
+              "field": "normal_height",
+              "left": 79.65386567149443,
+              "right": 79.6538656655506,
+              "absolute_difference": 5.94383209318039e-09,
+              "left_json_double_bits": "ecc266efd8e95340",
+              "right_json_double_bits": "186160efd8e95340"
+            },
+            {
+              "sample_index": 12,
+              "x": 768.0,
+              "z": 768.0,
+              "field": "normal_height",
+              "left": 24.85836094837609,
+              "right": 24.8583611888431,
+              "absolute_difference": 2.4046700985991265e-07,
+              "left_json_double_bits": "5970098bbddb3840",
+              "right_json_double_bits": "9f3c128fbddb3840"
+            },
+            {
+              "sample_index": 17,
+              "x": 768.0,
+              "z": 1152.0,
+              "field": "normal_height",
+              "left": 11.684988913140097,
+              "right": 11.68498908664344,
+              "absolute_difference": 1.735033432481714e-07,
+              "left_json_double_bits": "5d1ee8ddb65e2740",
+              "right_json_double_bits": "4080bae3b65e2740"
+            },
+            {
+              "sample_index": 18,
+              "x": 1152.0,
+              "z": 1152.0,
+              "field": "normal_height",
+              "left": 14.58909788925293,
+              "right": 14.589097369539822,
+              "absolute_difference": 5.197131081047246e-07,
+              "left_json_double_bits": "caf7103d9e2d2d40",
+              "right_json_double_bits": "94aaa02b9e2d2d40"
+            },
+            {
+              "sample_index": 21,
+              "x": 384.0,
+              "z": 1536.0,
+              "field": "normal_height",
+              "left": 13.202410183536724,
+              "right": 13.20241018353607,
+              "absolute_difference": 6.536993168992922e-13,
+              "left_json_double_bits": "ce55bd4ea2672a40",
+              "right_json_double_bits": "5e54bd4ea2672a40"
+            },
+            {
+              "sample_index": 23,
+              "x": 1152.0,
+              "z": 1536.0,
+              "field": "normal_height",
+              "left": 12.161935990358494,
+              "right": 12.161935995751733,
+              "absolute_difference": 5.393239632667246e-09,
+              "left_json_double_bits": "2c452d46e9522840",
+              "right_json_double_bits": "08995b46e9522840"
+            },
+            {
+              "sample_index": 24,
+              "x": 1536.0,
+              "z": 1536.0,
+              "field": "normal_height",
+              "left": 15.992548652716202,
+              "right": 15.992549134106604,
+              "absolute_difference": 4.81390401319004e-07,
+              "left_json_double_bits": "bc3546562ffc2f40",
+              "right_json_double_bits": "6c526d662ffc2f40"
+            },
+            {
+              "sample_index": 38,
+              "x": -384.0,
+              "z": 768.0,
+              "field": "normal_height",
+              "left": 10.897370979081687,
+              "right": 10.897370978501169,
+              "absolute_difference": 5.805187441865201e-10,
+              "left_json_double_bits": "19127f3574cb2540",
+              "right_json_double_bits": "86157a3574cb2540"
+            }
+          ],
+          "diagnostic_scope": "JSON-decoded values identify sample fields; exact equality is decided by the complete binary, not a tolerance or rounded JSON."
+        }
+      }
+    },
+    "cross_platform_all_bytes_equal": false,
+    "limitations": [
+      "No Godot binary decoder is implemented here. Per-field diagnostics come from the pinned probe report; all complete payload hashes are independently checked against actual raw files.",
+      "PE binaries are not archived by the Windows workflow. Loaded-module association is verified through the pinned same-assembly helper and matching before/after disk-PE receipts.",
+      "The Windows source guard covers every compiled C# file, saved config resource, project file and injected fixture. It does not contain global.json or the whole imported cache; the runtime version and engine identity are recorded separately.",
+      "Cross-platform differences are associated with the recorded environments; they do not by themselves isolate an OS-only cause, especially if .NET runtime versions differ.",
+      "A platform-specific golden requires independently verified original e6 output. This tool records observations and never edits or proposes a candidate-only expected hash."
+    ]
+  },
+  "correction": {
+    "changed_files": [
+      "tools/csharp/CaveCanonicalBaselines.cs",
+      "tools/csharp/CaveStreamingRepairChecks.cs"
+    ],
+    "linux_hashes_unchanged": true,
+    "windows_origin_hash": "DCB33C9744005C537A0816F1B50A04C841AEE4E5838BCE583D9B525E1FDC4A03",
+    "windows_hash_source": "Strict original e6 Windows capture, not a candidate-only expectation",
+    "selection": "Exactly one OS/X64/Godot build/.NET8.0.34 cohort; unsupported identity fails explicitly",
+    "full_hash_and_length_required": true,
+    "tolerances": false,
+    "cross_platform_hash_allowlist": false,
+    "production_source_unchanged_vs_build33": true
+  },
+  "strict_linux_build34": {
+    "build": {
+      "exit_code": 0,
+      "source_unchanged_during_build": true,
+      "elapsed_s": 16.864477461997012,
+      "build_log_sha256": "aaae36c194eaa1053742c2dedf1ab58e0d5ee87bbd35d8b41c3887dc87d58dae",
+      "assembly_sha256": "38aee156f8b5b5885564336b9baf23b0ccce1d3e70111956e0ce85e839630875"
+    },
+    "source_manifest_sha256": "5d021bf379e4a592fa09f4283358254ca5eec4307296fef1a6e464c9e8cb7339",
+    "source_file_count": 422,
+    "receipt": {
+      "passed": true,
+      "memory_limit_mib": 2048,
+      "deadline_seconds_per_mode": 180,
+      "network_deadline_seconds": 360,
+      "software_vulkan_material_deadline_seconds": 300,
+      "explicit_scene_deadline_seconds": {
+        "cave-streaming-repair": 360,
+        "cave-streaming-focused": 360,
+        "cave-lifetime": 180,
+        "cave-stopped-stream": 360,
+        "cave-material-encoding": 360,
+        "terrain-resource-scope": 360,
+        "cave-entrance-proximity": 360,
+        "cave-border-fit": 360,
+        "cave-saved-configuration": 360,
+        "terrain-saved-configuration-owner": 360,
+        "terrain-transition-allocation": 360,
+        "terrain-stopped-flight-references": 360,
+        "cave-integration": 360,
+        "cave-authority": 360,
+        "live-cave-from-deep": 360,
+        "live-procedural-cave": 360,
+        "terrain-restart": 360,
+        "terrain-restart-rendered": 480,
+        "terrain-material-distance": 360,
+        "terrain-flight": 300,
+        "terrain-turn-settle": 300,
+        "terrain-distance-startup": 300
+      },
+      "sample_period_ms": 500,
+      "records": [
+        {
+          "mode": "cave-streaming-repair",
+          "passed": true,
+          "started_utc": "2026-12-01T11:08:30.438698Z",
+          "completed_utc": "2026-12-01T11:08:41.3709366Z",
+          "exit_code": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "38aee156f8b5b5885564336b9baf23b0ccce1d3e70111956e0ce85e839630875",
+          "report_mode": "cave-streaming-repair",
+          "sampled_peak_private_bytes": 478433280,
+          "environment_messages": [],
+          "log_prefix": "/workspace/scratch/652c81619d58/predator-isle/.godot/csharp_checks/20261201T110830428/01_cave-streaming-repair",
+          "failure": ""
+        },
+        {
+          "mode": "cave-streaming-focused",
+          "passed": true,
+          "started_utc": "2026-12-01T11:08:41.3741173Z",
+          "completed_utc": "2026-12-01T11:08:46.7722838Z",
+          "exit_code": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "38aee156f8b5b5885564336b9baf23b0ccce1d3e70111956e0ce85e839630875",
+          "report_mode": "cave-streaming-focused",
+          "sampled_peak_private_bytes": 560807936,
+          "environment_messages": [],
+          "log_prefix": "/workspace/scratch/652c81619d58/predator-isle/.godot/csharp_checks/20261201T110830428/02_cave-streaming-focused",
+          "failure": ""
+        }
+      ],
+      "scope": "Only processes started by this runner are managed. Private memory is sampled, not an absolute peak. Existing project sessions are untouched. Certificate-store failures from the restricted execution environment are retained as environment messages; other runtime errors fail the run. No isolated or full-world performance claim.",
+      "archive_started_utc": "2026-12-01T11:08:29.804393+00:00",
+      "archive_elapsed_s": 17.03006646099675,
+      "runner_exit_code": 0
+    },
+    "semantic_reports": [
+      {
+        "file": "01_cave-streaming-repair.semantic.json",
+        "sha256": "9096f73ab937303f7d0921451712d5af5e24edc6678eef1b243e04e8c00480fa",
+        "bytes": 99527,
+        "mode": "cave-streaming-repair",
+        "passed": true,
+        "checks": 201203,
+        "assembly_sha256": "38aee156f8b5b5885564336b9baf23b0ccce1d3e70111956e0ce85e839630875",
+        "baseline_evidence": {
+          "canonical_baseline": {
+            "architecture": "X64",
+            "engine": "4.6.1-stable/official@14d19694e0c88a3f9e82d899a0400f27a24c176e",
+            "original_assembly_sha256": "096aeba35225ec014510c28561b791ad9d9dfe95c1b5357f4e08a5e79cedf05f",
+            "original_commit": "e6cee6926a680ca4d77893204673d366150698a2",
+            "original_module_version_id": "09b71f14-b463-4fad-a49d-5e6ceccbac71",
+            "original_report_sha256": "fbfbcccb8b3ec978e132f992b0ea8429667d1a4c6e52755db731a566fdb66602",
+            "original_source": "local canonical-layout-v2/runtime/original-e6/payload/report.json",
+            "os": "Linux",
+            "platform_key": "Linux|X64|Godot 4.6.1-stable/official@14d19694e0c88a3f9e82d899a0400f27a24c176e|.NET 8.0.34",
+            "probe_sha256": "A92F70FD29E8563D4A3B8C740784B9F0EB448A5901385654EA3A264266C825AC",
+            "runtime": "8.0.34",
+            "synthetic_payload_bytes": 133812,
+            "synthetic_sha256": "0F3465BEF1379B894B9452AFC0865B8138E5E632F0316363C3ED149991CD487F",
+            "verification_report": "docs/terrain-repair/canonical-layout-platform-verification.json"
+          },
+          "canonical_baseline_selector_checks": {
+            "cross_platform_origin_hashes_rejected": true,
+            "malformed_hashes_rejected": 3,
+            "payload_length_mismatch_rejected": true,
+            "supported_platform_keys": [
+              "Linux|X64|Godot 4.6.1-stable/official@14d19694e0c88a3f9e82d899a0400f27a24c176e|.NET 8.0.34",
+              "Windows|X64|Godot 4.6.1-stable/official@14d19694e0c88a3f9e82d899a0400f27a24c176e|.NET 8.0.34"
+            ],
+            "unsupported_keys_rejected": 5
+          },
+          "canonical_region_sha256": "0F3465BEF1379B894B9452AFC0865B8138E5E632F0316363C3ED149991CD487F",
+          "entrance_preview_admission": {
+            "cache_buffers_added": 0,
+            "capacity_deferred_refinement": {
+              "base_tiles": 300,
+              "failed_build_tiles": 312,
+              "fallback_added_fine_tiles": 12,
+              "fallback_remasked_parents": 4,
+              "fixture_scope": "(0, 0)",
+              "mouth": "(-130.8446, 15.44882, 197.537)",
+              "mouth_home_scope": "(-1, 0)",
+              "scope": "Actual saved-spawn geometry and signed covering request; zero-capacity intent preserves demand without refinement, and an actual joined rejected-build result forces exact live-parent fallback. This does not assert the real foreign-halo canonical build succeeds.",
+              "scope_validation_unchanged": true,
+              "waiting_tiles": 300
+            },
+            "current_and_protected_traversal_priority": true,
+            "existing_native_lane_unchanged": true,
+            "minimum_capacity_for_reservation": 3,
+            "protected_actor_bypasses_ordinary_queue_head": true,
+            "reserved_preview_lanes": 1,
+            "scope": "Real next-mouth planner and rim coverage; exact source/bundle/append handoff, single-lane admission, final/blocked/invalid demand release and unchanged capsule-boundary priority.",
+            "shared_capacity": 4
+          },
+          "independent_publication": {
+            "active_parent_snapshot_independent": true,
+            "blocked_ready_shutdown_reason_reset": true,
+            "duplicate_parent_values_preserved": true,
+            "parent_transform_observed_fresh": true,
+            "readiness_observation_is_read_only": true,
+            "solid_ground_publication": true,
+            "stale_parent_rejected": true,
+            "trace_required_for_logging": true
+          },
+          "maximum_slice_ms": 39.4094,
+          "opening_reservations": {
+            "affected_canonical_field_samples": 9047,
+            "fixtures": [
+              {
+                "canonical_columns": 36,
+                "complete_influence_columns": 20,
+                "fixture": 0,
+                "reserved_columns": 20
+              },
+              {
+                "canonical_columns": 42,
+                "complete_influence_columns": 22,
+                "fixture": 1,
+                "reserved_columns": 22
+              },
+              {
+                "canonical_columns": 16,
+                "complete_influence_columns": 20,
+                "fixture": 2,
+                "reserved_columns": 16
+              }
+            ],
+            "saved_production": [
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(-2492.295, 15.20955, -527.8389)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(-2331.564, 17.38184, -299.4574)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-2952.803, 9.915755, -929.0182)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(-2951.492, 9.065677, -1027.033)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(-2864.0, 17.37089, -252.1703)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(-2274.55, 15.74761, -413.5034)",
+                "reserved_columns": 9
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-1803.864, 50.26644, 365.5337)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(-2613.391, 10.92509, 528.6984)",
+                "reserved_columns": 9
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-2614.257, 11.76723, 405.2734)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-2313.144, 13.23782, 1382.286)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-2709.522, 10.68179, 646.3297)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(-2712.131, 10.94748, 749.9106)",
+                "reserved_columns": 8
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-472.9855, 7.654511, 203.4516)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-392.8771, 6.844853, 113.9822)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(-678.4928, 7.894711, 232.2638)",
+                "reserved_columns": 9
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(-392.0525, 9.281743, 269.5007)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(-130.8446, 15.44882, 197.537)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(-560.9282, 7.488868, 230.6351)",
+                "reserved_columns": 9
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 16,
+                "exact_primitive_match": true,
+                "mouth": "(1316.027, 16.70102, 1187.256)",
+                "reserved_columns": 15
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(979.186, 62.44091, 190.9016)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(919.0526, 68.01415, 130.8772)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(1047.359, 72.79108, 254.9649)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(1476.842, 18.90562, 1258.382)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(853.8931, 62.03286, 79.08285)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(2856.833, 51.52901, 1479.671)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(2597.789, 98.03257, 482.9031)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(4173.603, 49.05663, 1204.532)",
+                "reserved_columns": 9
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(3217.999, 46.06696, 370.0465)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(3341.791, 49.36947, 529.7645)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-865.0491, 57.05854, 2108.027)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-797.8274, 53.03323, 2166.218)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(-810.7379, 10.92968, 2039.013)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(2986.275, 43.04595, 1652.208)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(2932.665, 45.47421, 1602.127)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(2034.524, 32.3561, 3029.385)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(275.4435, 15.53663, 4065.333)",
+                "reserved_columns": 9
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(2363.458, 34.21221, 4560.416)",
+                "reserved_columns": 8
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(4217.722, 8.792121, 4424.082)",
+                "reserved_columns": 9
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(4231.324, 60.21182, 3715.331)",
+                "reserved_columns": 8
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(3387.177, 65.44594, 3382.123)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(3558.468, 70.14137, 3617.594)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(3614.834, 67.55058, 3559.15)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(3473.291, 65.39289, 3435.53)",
+                "reserved_columns": 6
+              }
+            ],
+            "scope": "Complete influence-envelope containment across both warp modes and seeds; runtime reservations only shrink the existing canonical portal domain, preserving every authorized affected column, canonical map bytes and retained baked-cell payloads."
+          },
+          "parent_readiness": {
+            "exhaustive_elapsed_ms": 94.2695,
+            "exhaustive_main_thread_allocated_bytes": 14674920,
+            "optimized_elapsed_ms": 21.0309,
+            "optimized_main_thread_allocated_bytes": 2162432,
+            "oracle_comparisons": 1944,
+            "ownership_broad_phase": {
+              "actual_owned_rectangles": 9760,
+              "exhaustive_elapsed_ms": 56.4308,
+              "exhaustive_intersection_comparisons": 13880,
+              "exhaustive_main_thread_allocated_bytes": 5744640,
+              "float_rounding_boundary_cases": 500,
+              "gpu_empty_carrier_and_cpu_conversion": true,
+              "optimized_elapsed_ms": 63.2098,
+              "optimized_main_thread_allocated_bytes": 3913728,
+              "partition_owners": 300,
+              "pooled_restage_and_unknown_mesh": true,
+              "producer_mask_size_cases": 2776,
+              "repeated_matches": 32,
+              "scope": "Actual producer metadata and exhaustive intersection/snapshot parity across rectangular, irregular, full/empty and fractional-span ownership; current mesh/origin/basis/columns, pooled restage and real GPU-to-CPU metadata conversion. No persistent readiness answers."
+            },
+            "partition_owners": 300,
+            "persistent_readiness_cache": false,
+            "repeated_readiness_checks": 32,
+            "scope": "Exhaustive same-call parent-set parity, duplicate/nil/retired nodes, changed footprints, live mesh/origin/basis invalidation, and repeated native ownership allocation evidence. Timing is diagnostic, not a hardware threshold."
+          },
+          "production_baseline_layouts": [
+            {
+              "expected_payload_bytes": 172428,
+              "expected_sha256": "C330EC885BB63446D2B125B4BE4011814FD4853DA2CBD920D9446AC9FB877931",
+              "payload_bytes": 172428,
+              "region": "(0, 0)",
+              "seed": 73921,
+              "sha256": "C330EC885BB63446D2B125B4BE4011814FD4853DA2CBD920D9446AC9FB877931"
+            },
+            {
+              "expected_payload_bytes": 266640,
+              "expected_sha256": "10F799A658B71E53BC01661D5F6EC64F7EDBBFF8F2DDBC55D5F4A575A467AAF2",
+              "payload_bytes": 266640,
+              "region": "(-1, 0)",
+              "seed": 73921,
+              "sha256": "10F799A658B71E53BC01661D5F6EC64F7EDBBFF8F2DDBC55D5F4A575A467AAF2"
+            },
+            {
+              "expected_payload_bytes": 154112,
+              "expected_sha256": "6CC769CF367103ABC3AEFC7C5FD9688E8FCBFE9B82019CB5545B99DCB4E95424",
+              "payload_bytes": 154112,
+              "region": "(-1, 1)",
+              "seed": 73921,
+              "sha256": "6CC769CF367103ABC3AEFC7C5FD9688E8FCBFE9B82019CB5545B99DCB4E95424"
+            }
+          ],
+          "production_baseline_layouts_executed": true,
+          "regional_slices": 160,
+          "saved_configuration_anchor": {
+            "enabled": false
+          },
+          "scope": "Exact complete geological payload parity for synchronous/resumable/cancelled execution; canonical underground membership, separate mouth admission, pending deduplication and terrain worker reservation. Slice duration is measured, not a hard realtime promise.",
+          "sliced_region_elapsed_ms": 613.9301
+        },
+        "assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "816ba185-3e51-4b39-a8b0-9cce22ef6882",
+          "sha256": "38aee156f8b5b5885564336b9baf23b0ccce1d3e70111956e0ce85e839630875"
+        },
+        "executed_source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "durable_path": "docs/terrain-repair/evidence/canonical-layout-v2/build34/01_cave-streaming-repair.semantic.json"
+      },
+      {
+        "file": "02_cave-streaming-focused.semantic.json",
+        "sha256": "6139344cfa17d8a30cd6f444d0e0a258f5c0fe12498dbd1575bc941b747d101e",
+        "bytes": 98555,
+        "mode": "cave-streaming-focused",
+        "passed": true,
+        "checks": 201195,
+        "assembly_sha256": "38aee156f8b5b5885564336b9baf23b0ccce1d3e70111956e0ce85e839630875",
+        "baseline_evidence": {
+          "canonical_baseline": {
+            "architecture": "X64",
+            "engine": "4.6.1-stable/official@14d19694e0c88a3f9e82d899a0400f27a24c176e",
+            "original_assembly_sha256": "096aeba35225ec014510c28561b791ad9d9dfe95c1b5357f4e08a5e79cedf05f",
+            "original_commit": "e6cee6926a680ca4d77893204673d366150698a2",
+            "original_module_version_id": "09b71f14-b463-4fad-a49d-5e6ceccbac71",
+            "original_report_sha256": "fbfbcccb8b3ec978e132f992b0ea8429667d1a4c6e52755db731a566fdb66602",
+            "original_source": "local canonical-layout-v2/runtime/original-e6/payload/report.json",
+            "os": "Linux",
+            "platform_key": "Linux|X64|Godot 4.6.1-stable/official@14d19694e0c88a3f9e82d899a0400f27a24c176e|.NET 8.0.34",
+            "probe_sha256": "A92F70FD29E8563D4A3B8C740784B9F0EB448A5901385654EA3A264266C825AC",
+            "runtime": "8.0.34",
+            "synthetic_payload_bytes": 133812,
+            "synthetic_sha256": "0F3465BEF1379B894B9452AFC0865B8138E5E632F0316363C3ED149991CD487F",
+            "verification_report": "docs/terrain-repair/canonical-layout-platform-verification.json"
+          },
+          "canonical_baseline_selector_checks": {
+            "cross_platform_origin_hashes_rejected": true,
+            "malformed_hashes_rejected": 3,
+            "payload_length_mismatch_rejected": true,
+            "supported_platform_keys": [
+              "Linux|X64|Godot 4.6.1-stable/official@14d19694e0c88a3f9e82d899a0400f27a24c176e|.NET 8.0.34",
+              "Windows|X64|Godot 4.6.1-stable/official@14d19694e0c88a3f9e82d899a0400f27a24c176e|.NET 8.0.34"
+            ],
+            "unsupported_keys_rejected": 5
+          },
+          "canonical_region_sha256": "0F3465BEF1379B894B9452AFC0865B8138E5E632F0316363C3ED149991CD487F",
+          "entrance_preview_admission": {
+            "cache_buffers_added": 0,
+            "capacity_deferred_refinement": {
+              "base_tiles": 300,
+              "failed_build_tiles": 312,
+              "fallback_added_fine_tiles": 12,
+              "fallback_remasked_parents": 4,
+              "fixture_scope": "(0, 0)",
+              "mouth": "(-130.8446, 15.44882, 197.537)",
+              "mouth_home_scope": "(-1, 0)",
+              "scope": "Actual saved-spawn geometry and signed covering request; zero-capacity intent preserves demand without refinement, and an actual joined rejected-build result forces exact live-parent fallback. This does not assert the real foreign-halo canonical build succeeds.",
+              "scope_validation_unchanged": true,
+              "waiting_tiles": 300
+            },
+            "current_and_protected_traversal_priority": true,
+            "existing_native_lane_unchanged": true,
+            "minimum_capacity_for_reservation": 3,
+            "protected_actor_bypasses_ordinary_queue_head": true,
+            "reserved_preview_lanes": 1,
+            "scope": "Real next-mouth planner and rim coverage; exact source/bundle/append handoff, single-lane admission, final/blocked/invalid demand release and unchanged capsule-boundary priority.",
+            "shared_capacity": 4
+          },
+          "independent_publication": {
+            "active_parent_snapshot_independent": true,
+            "blocked_ready_shutdown_reason_reset": true,
+            "duplicate_parent_values_preserved": true,
+            "parent_transform_observed_fresh": true,
+            "readiness_observation_is_read_only": true,
+            "solid_ground_publication": true,
+            "stale_parent_rejected": true,
+            "trace_required_for_logging": true
+          },
+          "maximum_slice_ms": 29.3905,
+          "opening_reservations": {
+            "affected_canonical_field_samples": 9047,
+            "fixtures": [
+              {
+                "canonical_columns": 36,
+                "complete_influence_columns": 20,
+                "fixture": 0,
+                "reserved_columns": 20
+              },
+              {
+                "canonical_columns": 42,
+                "complete_influence_columns": 22,
+                "fixture": 1,
+                "reserved_columns": 22
+              },
+              {
+                "canonical_columns": 16,
+                "complete_influence_columns": 20,
+                "fixture": 2,
+                "reserved_columns": 16
+              }
+            ],
+            "saved_production": [
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(-2492.295, 15.20955, -527.8389)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(-2331.564, 17.38184, -299.4574)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-2952.803, 9.915755, -929.0182)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(-2951.492, 9.065677, -1027.033)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(-2864.0, 17.37089, -252.1703)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(-2274.55, 15.74761, -413.5034)",
+                "reserved_columns": 9
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-1803.864, 50.26644, 365.5337)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(-2613.391, 10.92509, 528.6984)",
+                "reserved_columns": 9
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-2614.257, 11.76723, 405.2734)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-2313.144, 13.23782, 1382.286)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-2709.522, 10.68179, 646.3297)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(-2712.131, 10.94748, 749.9106)",
+                "reserved_columns": 8
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-472.9855, 7.654511, 203.4516)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-392.8771, 6.844853, 113.9822)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(-678.4928, 7.894711, 232.2638)",
+                "reserved_columns": 9
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(-392.0525, 9.281743, 269.5007)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(-130.8446, 15.44882, 197.537)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(-560.9282, 7.488868, 230.6351)",
+                "reserved_columns": 9
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 16,
+                "exact_primitive_match": true,
+                "mouth": "(1316.027, 16.70102, 1187.256)",
+                "reserved_columns": 15
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(979.186, 62.44091, 190.9016)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(919.0526, 68.01415, 130.8772)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(1047.359, 72.79108, 254.9649)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(1476.842, 18.90562, 1258.382)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(853.8931, 62.03286, 79.08285)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(2856.833, 51.52901, 1479.671)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(2597.789, 98.03257, 482.9031)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(4173.603, 49.05663, 1204.532)",
+                "reserved_columns": 9
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(3217.999, 46.06696, 370.0465)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(3341.791, 49.36947, 529.7645)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-865.0491, 57.05854, 2108.027)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-797.8274, 53.03323, 2166.218)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(-810.7379, 10.92968, 2039.013)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(2986.275, 43.04595, 1652.208)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(2932.665, 45.47421, 1602.127)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(2034.524, 32.3561, 3029.385)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(275.4435, 15.53663, 4065.333)",
+                "reserved_columns": 9
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(2363.458, 34.21221, 4560.416)",
+                "reserved_columns": 8
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(4217.722, 8.792121, 4424.082)",
+                "reserved_columns": 9
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(4231.324, 60.21182, 3715.331)",
+                "reserved_columns": 8
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(3387.177, 65.44594, 3382.123)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(3558.468, 70.14137, 3617.594)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(3614.834, 67.55058, 3559.15)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(3473.291, 65.39289, 3435.53)",
+                "reserved_columns": 6
+              }
+            ],
+            "scope": "Complete influence-envelope containment across both warp modes and seeds; runtime reservations only shrink the existing canonical portal domain, preserving every authorized affected column, canonical map bytes and retained baked-cell payloads."
+          },
+          "parent_readiness": {
+            "exhaustive_elapsed_ms": 130.6036,
+            "exhaustive_main_thread_allocated_bytes": 14701840,
+            "optimized_elapsed_ms": 24.0204,
+            "optimized_main_thread_allocated_bytes": 2162432,
+            "oracle_comparisons": 1944,
+            "ownership_broad_phase": {
+              "actual_owned_rectangles": 9760,
+              "exhaustive_elapsed_ms": 54.6366,
+              "exhaustive_intersection_comparisons": 13880,
+              "exhaustive_main_thread_allocated_bytes": 5744640,
+              "float_rounding_boundary_cases": 500,
+              "gpu_empty_carrier_and_cpu_conversion": true,
+              "optimized_elapsed_ms": 36.9926,
+              "optimized_main_thread_allocated_bytes": 3913728,
+              "partition_owners": 300,
+              "pooled_restage_and_unknown_mesh": true,
+              "producer_mask_size_cases": 2776,
+              "repeated_matches": 32,
+              "scope": "Actual producer metadata and exhaustive intersection/snapshot parity across rectangular, irregular, full/empty and fractional-span ownership; current mesh/origin/basis/columns, pooled restage and real GPU-to-CPU metadata conversion. No persistent readiness answers."
+            },
+            "partition_owners": 300,
+            "persistent_readiness_cache": false,
+            "repeated_readiness_checks": 32,
+            "scope": "Exhaustive same-call parent-set parity, duplicate/nil/retired nodes, changed footprints, live mesh/origin/basis invalidation, and repeated native ownership allocation evidence. Timing is diagnostic, not a hardware threshold."
+          },
+          "production_baseline_layouts": [],
+          "production_baseline_layouts_executed": false,
+          "regional_slices": 158,
+          "saved_configuration_anchor": {
+            "enabled": false
+          },
+          "scope": "Exact complete geological payload parity for synchronous/resumable/cancelled execution; canonical underground membership, separate mouth admission, pending deduplication and terrain worker reservation. Slice duration is measured, not a hard realtime promise.",
+          "sliced_region_elapsed_ms": 592.6695
+        },
+        "assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "816ba185-3e51-4b39-a8b0-9cce22ef6882",
+          "sha256": "38aee156f8b5b5885564336b9baf23b0ccce1d3e70111956e0ce85e839630875"
+        },
+        "executed_source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "durable_path": "docs/terrain-repair/evidence/canonical-layout-v2/build34/02_cave-streaming-focused.semantic.json"
+      }
+    ],
+    "raw_artifacts": {
+      "docs/terrain-repair/evidence/canonical-layout-v2/build34/02_cave-streaming-focused.engine.log": {
+        "bytes": 122,
+        "sha256": "13d789f21920726bc5ec8d7e375d845d46fcfa0ddec3b0a1b4602b5a40ddf6d6"
+      },
+      "docs/terrain-repair/evidence/canonical-layout-v2/build34/01_cave-streaming-repair.err.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "docs/terrain-repair/evidence/canonical-layout-v2/build34/01_cave-streaming-repair.semantic.json": {
+        "bytes": 99527,
+        "sha256": "9096f73ab937303f7d0921451712d5af5e24edc6678eef1b243e04e8c00480fa"
+      },
+      "docs/terrain-repair/evidence/canonical-layout-v2/build34/01_cave-streaming-repair.out.log": {
+        "bytes": 708,
+        "sha256": "e5b4396060734ddb47a551e6b12212671bb4834bf128059600a9861c2733e488"
+      },
+      "docs/terrain-repair/evidence/canonical-layout-v2/build34/02_cave-streaming-focused.out.log": {
+        "bytes": 122,
+        "sha256": "13d789f21920726bc5ec8d7e375d845d46fcfa0ddec3b0a1b4602b5a40ddf6d6"
+      },
+      "docs/terrain-repair/evidence/canonical-layout-v2/build34/02_cave-streaming-focused.err.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "docs/terrain-repair/evidence/canonical-layout-v2/build34/runner.log": {
+        "bytes": 209,
+        "sha256": "23b5cd7daaa8c2351b924df524df3adca423f4f23e0933bb5fa422936f2ced58"
+      },
+      "docs/terrain-repair/evidence/canonical-layout-v2/build34/receipt.json": {
+        "bytes": 2703,
+        "sha256": "14e1f5ebcbea1f388149614af5c718c6c0a84099710a732eb0ff0ad32b643b97"
+      },
+      "docs/terrain-repair/evidence/canonical-layout-v2/build34/02_cave-streaming-focused.semantic.json": {
+        "bytes": 98555,
+        "sha256": "6139344cfa17d8a30cd6f444d0e0a258f5c0fe12498dbd1575bc941b747d101e"
+      },
+      "docs/terrain-repair/evidence/canonical-layout-v2/build34/01_cave-streaming-repair.engine.log": {
+        "bytes": 708,
+        "sha256": "e5b4396060734ddb47a551e6b12212671bb4834bf128059600a9861c2733e488"
+      }
+    }
+  },
+  "windows_ordinary_suite_after_test_correction": "Pending next committed CI; the independent Windows e6-versus-02a diagnostic already passed strictly.",
+  "raw_evidence": {
+    "archive": "docs/terrain-repair/evidence/canonical-layout-v2/complete-captures.tar.gz",
+    "bytes": 1281334,
+    "sha256": "6b4229d125a37552521b0f583deaa8f6bbcd0fa635875a75d920404fe5d917e8",
+    "roundtrip_verified": true
+  },
+  "raw_evidence_manifest": "docs/terrain-repair/evidence/canonical-layout-v2/complete-captures.manifest.json",
+  "limits": [
+    "Exact equivalence is established for this four-region fixture and 75 sampled terrain inputs, not every possible world.",
+    "Only production region(0,0) differs across recorded platforms:513 bytes; synthetic and other two production regions match.",
+    "Both environments use .NET8.0.34 and the same official Godot4.6.1 revision, but the observations alone do not isolate the numerical cause.",
+    "Native shutdown failures and whole-workload performance acceptance are separate and remain open."
+  ]
+}

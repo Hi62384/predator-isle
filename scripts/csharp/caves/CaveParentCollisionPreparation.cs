@@ -21,13 +21,27 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
         internal bool Complete {get;private set;}
         internal bool Ready {get;private set;}
         internal string Error {get;private set;}="";
+        private Node? retiredNode;
         internal CancellationToken Token=>cancellation.Token;
         internal bool Cancelled=>!Complete&&cancellation.IsCancellationRequested;
         internal Ticket(Shape3D[] shapes){Shapes=shapes;}
         internal void Cancel(){if(!Complete)cancellation.Cancel();}
+        internal void RetireNode(Node node)
+        {
+            if(OS.GetThreadCallerId()!=OS.GetMainThreadId())
+                throw new InvalidOperationException("Detached cave cells must retire on the main thread.");
+            if(Complete){if(GodotObject.IsInstanceValid(node))node.Free();return;}
+            if(retiredNode!=null)throw new InvalidOperationException("One native ticket cannot own two retired cave cells.");
+            retiredNode=node;
+        }
         internal void Finish(bool ready,string error="")
         {
             Ready=ready;Error=error;Complete=true;Shapes=Array.Empty<Shape3D>();cancellation.Dispose();
+            // Removing a detached CollisionShape still changes its native body
+            // ownership. Keep the entire node alive until the query has joined,
+            // then release it on this main-thread collection/shutdown path.
+            var node=retiredNode;retiredNode=null;
+            if(node!=null&&GodotObject.IsInstanceValid(node))node.Free();
         }
     }
 
@@ -47,10 +61,10 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
     {
         ObjectDisposedException.ThrowIf(disposed,this);
         PruneCancelled();
-        // A stream has only an initial upload, a surface rebuild and one ring
-        // rebind. Stale transactions must cancel their ticket before replacing
-        // it; this bound also prevents an unexpected producer from leaking work.
-        if(pending.Count>=8)throw new InvalidOperationException("Too many pending cave parent collision transactions.");
+        // At most three parent transactions and one detached cell for each
+        // interior, initial-entrance and rebuilt-entrance upload can be pending.
+        // Replacing an owner cancels its previous ticket before enqueuing again.
+        if(pending.Count>=8)throw new InvalidOperationException("Too many pending cave collision preparations.");
         var resources=new Shape3D[shapes.Count];
         for(int i=0;i<resources.Length;i++)resources[i]=shapes[i];
         var ticket=new Ticket(resources);

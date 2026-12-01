@@ -55,10 +55,45 @@ public partial class CaveWorkload : RefCounted
     private Discovery? discovery;
     internal long DiscoveryBytes{get;private set;}
     internal TerrainBiomeNoiseGpu? GpuLattice{get;set;}
+    private bool ownsConfiguredResources,released;
+    private TerrainResourceScope? configuredResources;
+    internal void CancelDiscovery()
+    {network?.CancelPendingRegion();discovery=null;}
+    private void ReleaseConfiguredResources()
+    {
+        CancelDiscovery();
+        if(!ownsConfiguredResources)return;ownsConfiguredResources=false;
+        // All consumers have joined before this owner is released. Drop the
+        // scope's native references while its borrowed managed wrappers and
+        // our owned configuration are still valid, then dispose owned objects.
+        configuredResources?.Dispose();configuredResources=null;
+        foreach(var resource in new GodotObject?[]{field,_magma_heat,_biomes,_colony,_insect_guard,network,builder,configuration})
+            if(resource is not null&&GodotObject.IsInstanceValid(resource))resource.Dispose();
+    }
+    protected override void Dispose(bool disposing)
+    {
+        try
+        {
+            // Godot does not deliver NotificationPredelete to RefCounted C#
+            // scripts. Joined workers release owned objects here, including
+            // when a native worker-pool array still holds the wrapper.
+            if(disposing&&!released)
+            {
+                released=true;ReleaseConfiguredResources();
+                Basins.Dispose();Features.Dispose();Regions.Dispose();SurfaceBiomes.Dispose();Frontiers.Dispose();
+                mesher.Dispose();context.Dispose();SurfaceCut.Dispose();Collision.Dispose();
+            }
+        }
+        finally{base.Dispose(disposing);}
+    }
     public bool configure(Resource terrain_settings, Resource caves, long seed_value, double water)
     {
         if (caves == null || caves.Call("validation_errors").AsGodotArray().Count > 0) return false;
-        mapSignature=null;_water_cache.Clear();discovery=null;configuration = caves.DuplicateDeep(Resource.DeepDuplicateMode.All); _seed = seed_value; _regions = new();
+        ReleaseConfiguredResources();ownsConfiguredResources=true;
+        configuredResources=new TerrainResourceScope();
+        configuredResources.Retain(terrain_settings);configuredResources.Retain(caves);
+        mapSignature=null;_water_cache.Clear();discovery=null;
+        configuration = configuredResources.Retain(caves.DuplicateDeep(Resource.DeepDuplicateMode.All)); _seed = seed_value; _regions = new();
         var nativeBuilder=new TerrainMeshBuilder{settings=terrain_settings.DuplicateDeep(Resource.DeepDuplicateMode.All),world_seed=seed_value,water_level=water};
         nativeBuilder._configure_noise();builder=nativeBuilder;
         network = new CaveNetwork(); network.configure(Height, new Callable(builder, "get_water_surface_height"), seed_value, CaveDepthLimit.FromSettings(configuration));
@@ -85,10 +120,12 @@ public partial class CaveWorkload : RefCounted
     }
     public D discover(Vector2I cell)
     {
+        CaveJobCancellation.Checkpoint();
         if (network == null) return new();
         var regions = new A(); var edges = new A(); var entrances = new A(); int halo = Registry.Call("discovery_halo").AsInt32();
         for (int z = cell.Y - halo; z <= cell.Y + halo; z++) for (int x = cell.X - halo; x <= cell.X + halo; x++)
         {
+            CaveJobCancellation.Checkpoint();
             var data = network.region(new(x,z)); regions.Add(data);
             AppendEntrances(data,entrances);
         }
@@ -176,6 +213,7 @@ public partial class CaveWorkload : RefCounted
             byte[] cells=GD.VarToBytes(surface["cells"]);
             resource.SetMeta("cells_bytes",cells);
             resource.SetMeta("cells_sha256",Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(cells)));
+            resource.SetMeta(CaveEntranceMaterialEncoding.Metadata,CaveEntranceMaterialEncoding.Current);
             resource.SetMeta("signature",signature);
             resource.SetMeta("scope",scope);
             var point=mouth["point"].AsVector3();
@@ -188,6 +226,19 @@ public partial class CaveWorkload : RefCounted
     }
     internal static A? ReadEntranceCells(Resource resource)
     {
+        var cells=ReadStoredEntranceCells(resource);
+        if(cells is null)return null;
+        var version=resource.GetMeta(CaveEntranceMaterialEncoding.Metadata,CaveEntranceMaterialEncoding.Legacy);
+        if(version.VariantType!=Variant.Type.Int||version.AsInt64() is <int.MinValue or >int.MaxValue)return null;
+        return CaveEntranceMaterialEncoding.TryConvert(cells,version.AsInt32())?cells:null;
+    }
+
+    // Raw asset integrity remains independent from runtime material units.
+    // Each call decodes a fresh private graph; no shared Resource or caller's
+    // existing decoded graph is changed by the subsequent version adapter.
+    internal static A? ReadStoredEntranceCells(Resource resource)
+    {
+        CaveJobCancellation.Checkpoint();
         if(!resource.HasMeta("cells_bytes")||!resource.HasMeta("cells_sha256"))return null;
         var encoded=resource.GetMeta("cells_bytes");
         if(encoded.VariantType!=Variant.Type.PackedByteArray)return null;
@@ -195,18 +246,81 @@ public partial class CaveWorkload : RefCounted
         if(bytes.Length==0||bytes.Length>512*1024*1024)return null;
         if(!StringComparer.Ordinal.Equals(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)),
             resource.GetMeta("cells_sha256").AsString()))return null;
+        CaveJobCancellation.Checkpoint();
         var decoded=GD.BytesToVar(bytes);
+        CaveJobCancellation.Checkpoint();
         if(decoded.VariantType!=Variant.Type.Array)return null;
         var cells=decoded.AsGodotArray();
         if(cells.Count is 0 or >512)return null;
         foreach(var item in cells)
         {
+            CaveJobCancellation.Checkpoint();
             if(item.VariantType!=Variant.Type.Dictionary)return null;
             var cell=item.AsGodotDictionary();
             if(!cell.ContainsKey("key")||!cell.ContainsKey("groups")||!cell.ContainsKey("collision_faces"))return null;
         }
+        CaveJobCancellation.Checkpoint();
+        if(!bytes.AsSpan().SequenceEqual(GD.VarToBytes(cells)))return null;
+        CaveJobCancellation.Checkpoint();
         return cells;
     }
+
+    internal static D ReadEntranceCache(D request,Action? afterResourceLoad=null)
+    {
+        CaveJobCancellation.Checkpoint();
+        string reason="no covering mouth";
+        var signature=request["signature"].AsString();
+        if(signature.Length==0)return new D{["valid"]=false,["reason"]="no canonical bake signature"};
+        var scope=request["scope"].AsVector2I();var sourceColumns=request["source_columns"].AsGodotDictionary();
+        foreach(var value in request["mouths"].AsGodotArray())
+        {
+            CaveJobCancellation.Checkpoint();
+            var mouth=value.AsGodotDictionary();var point=mouth["point"].AsVector3();string path=EntrancePath(point);
+            if(!ResourceLoader.Exists(path)){reason="missing entrance bake";continue;}
+            // A bake is an immutable Resource containing numeric metadata, not
+            // scene nodes/materials. This mirrors ReadStartupMap's worker-owned
+            // CacheMode.Ignore load and releases it on every cancellation path.
+            using var resource=ResourceLoader.Load<Resource>(path,"",ResourceLoader.CacheMode.Ignore);
+            afterResourceLoad?.Invoke();CaveJobCancellation.Checkpoint();
+            if(resource is null||resource.GetMeta("signature","").AsString()!=signature)
+            {reason="bake signature mismatch";continue;}
+            if(!resource.HasMeta("scope")||resource.GetMeta("scope").AsVector2I()!=scope)
+            {reason="canonical halo scope mismatch";continue;}
+            var bakedColumns=resource.GetMeta("columns",new D()).AsGodotDictionary();
+            if(!resource.HasMeta("mouth")||resource.GetMeta("mouth").AsVector3()!=point||
+                !bakedColumns.RecursiveEqual(mouth["columns"].AsGodotDictionary()))
+            {reason="canonical mouth metadata mismatch";continue;}
+            var cached=ReadEntranceCells(resource);
+            var retained=cached is null?null:CaveOpeningFootprint.CachedCells(cached,bakedColumns,sourceColumns);
+            if(retained is null||retained.Count==0){reason="invalid or incomplete baked cells";continue;}
+            CaveJobCancellation.Checkpoint();
+            return new D{["valid"]=true,["cells"]=retained,["mouth"]=point,["material_columns"]=bakedColumns};
+        }
+        return new D{["valid"]=false,["reason"]=reason};
+    }
+
+    internal D PrepareEntranceSurface(D map,D request,bool append,bool allowBuild)
+    {
+        entranceOperation="reading and verifying entrance bake";
+        try
+        {
+            long began=System.Diagnostics.Stopwatch.GetTimestamp();
+            var result=ReadEntranceCache(request);bool cached=result["valid"].AsBool();
+            double cacheMilliseconds=System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds;
+            string miss=cached?"":result["reason"].AsString();
+            var columns=request["columns"].AsGodotDictionary();
+            if(!cached&&allowBuild){entranceOperation="extracting entrance cells";result=BuildEntranceSurface(map,columns);}
+            result["cache_hit"]=cached;result["cache_miss"]=miss;result["cache_read_ms"]=cacheMilliseconds;
+            result["columns"]=columns;
+            result["source_columns"]=cached?request["source_columns"]:columns;
+            result["append"]=cached&&append;
+            if(!cached){result["material_columns"]=columns;result["mouth"]=request["focus"];}
+            CaveJobCancellation.Checkpoint();return result;
+        }
+        finally {entranceOperation="idle";}
+    }
+    private volatile string entranceOperation="idle";
+    internal string EntranceOperation=>entranceOperation;
 
     internal D BuildEntranceSurface(D map,D columns)
     {
@@ -216,6 +330,7 @@ public partial class CaveWorkload : RefCounted
             bool standardSurface=true;
             foreach(var raw in columns.Keys)
             {
+                CaveJobCancellation.Checkpoint();
                 var column=raw.AsVector2I();
                 var patch=new TerrainRingLayout.Patch(new Vector3I(column.X,column.Y,0),64,default);
                 var data=geometry.Build(terrainBuilder,patch,32,surfaceOnly:true);
@@ -241,11 +356,15 @@ public partial class CaveWorkload : RefCounted
             maxMilliseconds<0||maxMilliseconds>100)
             return new D{["error"]="Invalid bounded cave discovery allowance"};
         if(discovery is null||discovery.Cell!=cell)
+        {
+            network.CancelPendingRegion();
             discovery=new Discovery(cell,Registry.Call("discovery_halo").AsInt32());
+        }
         var cursor=discovery;int total=cursor.Width*cursor.Width;
         ulong began=Time.GetTicksUsec();
         for(int operation=0;operation<maxOperations;operation++)
         {
+            CaveJobCancellation.Checkpoint();
             if(operation>0&&(Time.GetTicksUsec()-began)/1000.0>=maxMilliseconds)
                 return Pending();
             if (PublishLocalEntrances && !cursor.PublishedLocal)
@@ -267,7 +386,9 @@ public partial class CaveWorkload : RefCounted
             }
             if(cursor.RegionIndex<total)
             {
-                var region=network.region(cursor.At(cursor.RegionIndex++));
+                double remaining=maxMilliseconds<=0?0:Math.Max(.01,maxMilliseconds-(Time.GetTicksUsec()-began)/1000.0);
+                if(!network.TryRegion(cursor.At(cursor.RegionIndex),remaining,out var region))return Pending();
+                cursor.RegionIndex++;
                 cursor.Regions.Add(region);
                 AppendEntrances(region,cursor.Entrances);
                 continue;
@@ -312,7 +433,8 @@ public partial class CaveWorkload : RefCounted
         D Pending()=>new(){["discovery_pending"]=true,
             ["regions_ready"]=cursor.RegionIndex,["regions_total"]=total,
             ["connections_ready"]=cursor.ConnectionIndex,
-            ["entrances_measured"]=cursor.EntranceIndex};
+            ["entrances_measured"]=cursor.EntranceIndex,["region_stage"]=network.GenerationStage,
+            ["regional_yields"]=network.RegionalSlices};
     }
     internal bool PublishLocalEntrances;
     internal bool IndexLiveMeshes;
@@ -341,6 +463,15 @@ public partial class CaveWorkload : RefCounted
         bool valid=id>=0&&field is CaveField target?CompiledFields!.Use(id,target,Height,Compile):Compile();
         if(!valid){bundle_key=new(int.MaxValue,int.MaxValue);compiledBundleId=-1;return false;}
         compiledBundleId=id;localBundle=local;_regions=regions;bundle_key=bundle["cell"].AsVector2I();_water_cache.Clear();return true;
+    }
+    internal bool PrepareMembership(D bundle)
+    {
+        if(!use_bundle(bundle)||field is not CaveField native||CompiledFields is null||
+            !bundle.TryGetValue(CaveCompiledFields.BundleId,out var stamp)||stamp.AsInt64()!=compiledBundleId)return false;
+        // This worker may still own exactly this bundle after the bounded
+        // shared cache evicts it. Restore that immutable geometry without
+        // recompiling it, so the main thread can adopt it without blocking.
+        return CompiledFields.Use(compiledBundleId,native,Height,()=>true);
     }
     // HUD queries reuse an idle worker's canonical field instead of rebuilding
     // the complete halo and sampling terrain on the main/render thread.
@@ -392,6 +523,9 @@ public partial class CaveWorkload : RefCounted
             output.Add(new D{["region"]=region["id"],["point"]=edge["points"].AsVector3Array()[0],["access"]=edge});
         }
     }
+    // Canonical exposed columns remain serialized exactly as before. Streaming
+    // can reduce their conservative reservation without rewriting cave caches.
+    internal static D FootprintColumns(D entrance,A regions)=>CaveOpeningFootprint.Columns(entrance,regions);
     public D exposed_columns(D entrance)
     {
         var columns = new D();
@@ -494,9 +628,11 @@ public partial class CaveWorkload : RefCounted
             var result = new A();
             foreach (var item in extraction.Keys)
             {
+                CaveJobCancellation.Checkpoint();
                 var column = item.AsVector2I(); var limits = field.Get("surface_limits").AsGodotDictionary()[column].AsVector2();
                 for (int y = (int)Math.Floor((double)limits.X/64)-1; y <= (int)Math.Floor((double)limits.Y/64); y++)
                 {
+                    CaveJobCancellation.Checkpoint();
                     var key = new Vector3I(column.X,y,column.Y); var arrays = decorated(mesher.build(field,key,2),key);
                     var groups = Enabled("indexed_entry_payload") ? context.surfaces_indexed(arrays,(Vector3)key*64) : context.surfaces(arrays,(Vector3)key*64);
                     if (!groups["valid"].AsBool()) return groups;

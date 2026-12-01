@@ -8,6 +8,11 @@ public partial class CaveMaterialPalette : RefCounted
 {
     private Resource? standardColors;
     private Resource? standardNormals;
+    internal void ReleaseCachedReferences()
+    {
+        standardColors=null;
+        standardNormals=null;
+    }
     internal void PrepareStandard()
     {
         standardColors ??= GD.Load<Resource>("res://materials/cave_colors.tres");

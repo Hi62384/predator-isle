@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/terrain-vulkan-validation.yml'
+      - '.github/scripts/import-godot.sh'
       - 'tools/csharp-runner/Program.cs'
       - 'scripts/csharp/terrain/**'
       - 'scripts/csharp/caves/**'
@@ -16,6 +17,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/terrain-vulkan-validation.yml'
+      - '.github/scripts/import-godot.sh'
       - 'tools/csharp-runner/Program.cs'
       - 'scripts/csharp/terrain/**'
       - 'scripts/csharp/caves/**'
@@ -86,7 +88,7 @@ jobs:
           dotnet build PredatorIsle.csproj --no-restore --configuration Debug --nologo -warnaserror
           dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --configuration Debug --nologo -warnaserror
       - name: Godot .NET project import
-        run: '"$GODOT_BIN" --headless --editor --path . --import --quit'
+        run: bash .github/scripts/import-godot.sh "$GODOT_BIN" . data/ci-godot-import.log
       - name: Confirm software Vulkan device
         run: |
           xvfb-run -a vulkaninfo --summary | head -n 100
@@ -120,15 +122,34 @@ jobs:
             cave-mixed) modes=(gpu-cave-scene-4 gpu-cave-scene-5 gpu-cave-scene-6 gpu-cave-scene-7) ;;
           esac
           xvfb-run -a dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- "${modes[@]}"
+      - name: Verify actual production grass distance bands and LOD controls
+        if: ${{ !cancelled() && matrix.suite == 'terrain' }}
+        timeout-minutes: 6
+        env:
+          PREDATOR_ISLE_TEST_RENDER_METHOD: ${{ matrix.method }}
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          LP_NUM_THREADS: '2'
+          PREDATOR_ISLE_TEST_MEMORY_MIB: '5120'
+        run: |
+          test ! -e override.cfg
+          trap 'rm -f override.cfg' EXIT
+          cat > override.cfg <<'CFG'
+          [threading]
+          worker_pool/max_threads=2
+          CFG
+          xvfb-run -a dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- terrain-material-distance
       - name: Upload semantic and renderer logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: terrain-vulkan-${{ matrix.method }}-${{ matrix.suite }}
           if-no-files-found: ignore
+          include-hidden-files: true
           retention-days: 7
           path: |
             data/csharp_check_*_latest.json
             data/csharp_runner_latest.json
+            data/ci-godot-import*.log
             .godot/csharp_checks/**/receipt.json
+            .godot/csharp_checks/**/*.semantic.json
             .godot/csharp_checks/**/*.log

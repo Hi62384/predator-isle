@@ -1,0 +1,656 @@
+{
+  "archive": "docs/terrain-repair/evidence/checkpoint13/runtime-captures.tar.xz",
+  "bytes": 7132412,
+  "sha256": "b91c464c7104b59068af5b6bc0a1750a283e08c49c42c865b19222be60ef58b8",
+  "file_count": 129,
+  "uncompressed_bytes": 31181773,
+  "roundtrip_all_file_bytes_verified": true,
+  "scope": "Exact fixture-only baseline36 and repaired37 sources, PE/PDB, all local strict reports/logs, frozen cliff patches and binding ownership proof. Build35 prewarm proposal and failure remain preserved in checkpoint12.",
+  "files": [
+    {
+      "path": "build-candidate-archive.py",
+      "bytes": 2310,
+      "sha256": "5e2b7dca8d86ff5d5332158cddf792573d25921ae49b67045e34ed4af10cdfce"
+    },
+    {
+      "path": "build36/PredatorIsle.dll",
+      "bytes": 4852736,
+      "sha256": "392440931f1a8c494c1da687ec532d4a1fdc6a8736f9b9827d3d9efcd6d42a85"
+    },
+    {
+      "path": "build36/PredatorIsle.pdb",
+      "bytes": 2331216,
+      "sha256": "6768ca1f4c93e06ab1185bfb8a4489daaad3650b956a9d08183eeb06b94ad931"
+    },
+    {
+      "path": "build36/build-receipt.json",
+      "bytes": 605,
+      "sha256": "8f51be0a372fbd3418f5907ec8e9fa057c0733ff662adbc06f6b520ddf0f7966"
+    },
+    {
+      "path": "build36/build.log",
+      "bytes": 184,
+      "sha256": "0e503bcd265f3eb27afbd1beb511f771eefa70687c4f5b4a2a3247649fdb3078"
+    },
+    {
+      "path": "build36/cliff-refresh-baseline/01_cliff-refresh-lifetime.engine.log",
+      "bytes": 139,
+      "sha256": "4fc354e38cad2856a03fdaa7a8120f904c101203fb8aed50fe0f8ca7a6c3a778"
+    },
+    {
+      "path": "build36/cliff-refresh-baseline/01_cliff-refresh-lifetime.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build36/cliff-refresh-baseline/01_cliff-refresh-lifetime.out.log",
+      "bytes": 139,
+      "sha256": "4fc354e38cad2856a03fdaa7a8120f904c101203fb8aed50fe0f8ca7a6c3a778"
+    },
+    {
+      "path": "build36/cliff-refresh-baseline/01_cliff-refresh-lifetime.semantic.json",
+      "bytes": 84760,
+      "sha256": "c905db2f1d5ebf0e510c35502f9f56725cf01820b7fdd6c9060c350ac964a76e"
+    },
+    {
+      "path": "build36/cliff-refresh-baseline/receipt.json",
+      "bytes": 2152,
+      "sha256": "0fcd1375d67a344335d96e514ad1a07969718b290904f9d496c42fb1f323aeb8"
+    },
+    {
+      "path": "build36/cliff-refresh-baseline/runner.log",
+      "bytes": 81,
+      "sha256": "4a2fb7f3f8abb19e1955690ed27462414f625aee02afd7c09aff3a7a284d50bf"
+    },
+    {
+      "path": "build36/source-identity.json",
+      "bytes": 50475,
+      "sha256": "c0168197264d82fbcf8a97fde501de7cbfa70d6ba6373563e9185077b3fb394d"
+    },
+    {
+      "path": "build36/source-snapshot.tar.gz",
+      "bytes": 1050399,
+      "sha256": "dda248f1338c496e8c6460daa70d4615add2f5c5908d15370b10c0679ff3a493"
+    },
+    {
+      "path": "build37/PredatorIsle.dll",
+      "bytes": 4854272,
+      "sha256": "de89d0033892f2195cadc6522b7a6f644f83c2780c9af335560c466fcd457552"
+    },
+    {
+      "path": "build37/PredatorIsle.pdb",
+      "bytes": 2332024,
+      "sha256": "1e7d16aa91dc8ffe119dc70e96e85d4bd20ab6934d7d1ed38f029b761e0c7705"
+    },
+    {
+      "path": "build37/border-baseline-comparison/01_cave-border-fit.engine.log",
+      "bytes": 436,
+      "sha256": "e42a7fb5bc5558bd3e8f01dd4b9ec5e3b4dd38a82f0c308ccbfcf01a8f93b065"
+    },
+    {
+      "path": "build37/border-baseline-comparison/01_cave-border-fit.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build37/border-baseline-comparison/01_cave-border-fit.out.log",
+      "bytes": 436,
+      "sha256": "e42a7fb5bc5558bd3e8f01dd4b9ec5e3b4dd38a82f0c308ccbfcf01a8f93b065"
+    },
+    {
+      "path": "build37/border-baseline-comparison/01_cave-border-fit.semantic.json",
+      "bytes": 84225,
+      "sha256": "a744e336fd023f82e718c2852de5f6f0ac67aa23ba48c0cc7ef5ab436917091f"
+    },
+    {
+      "path": "build37/border-baseline-comparison/receipt.json",
+      "bytes": 2109,
+      "sha256": "4821c4891977e4b7a2ff832d5692412ecf573238b03ace886e406d9c431ba303"
+    },
+    {
+      "path": "build37/border-baseline-comparison/runner.log",
+      "bytes": 412,
+      "sha256": "65f380880ddd808c90af9bd3b552904719c318af523e018a921df0a7e89e6378"
+    },
+    {
+      "path": "build37/build-receipt.json",
+      "bytes": 606,
+      "sha256": "158fcef139c1c3e6f3713bbe5966653fab0e71839f1a96098576a53befb18bc1"
+    },
+    {
+      "path": "build37/build.log",
+      "bytes": 184,
+      "sha256": "aaae36c194eaa1053742c2dedf1ab58e0d5ee87bbd35d8b41c3887dc87d58dae"
+    },
+    {
+      "path": "build37/cliff-refresh-candidate/01_cliff-refresh-lifetime.engine.log",
+      "bytes": 137,
+      "sha256": "e241b1ce24f2e19bc1430154e4e4521bcfe8aaa984ef4ebc9888475d11ac87a5"
+    },
+    {
+      "path": "build37/cliff-refresh-candidate/01_cliff-refresh-lifetime.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build37/cliff-refresh-candidate/01_cliff-refresh-lifetime.out.log",
+      "bytes": 137,
+      "sha256": "e241b1ce24f2e19bc1430154e4e4521bcfe8aaa984ef4ebc9888475d11ac87a5"
+    },
+    {
+      "path": "build37/cliff-refresh-candidate/01_cliff-refresh-lifetime.semantic.json",
+      "bytes": 84645,
+      "sha256": "33b64b82d8aeb48ef2fb0b9c0ab827f569ea36ce2d70b9b3595c116c48890a3e"
+    },
+    {
+      "path": "build37/cliff-refresh-candidate/receipt.json",
+      "bytes": 2129,
+      "sha256": "d41c14acc1ad2ff5dea1c3688bf9b05fd2b257a44a0b5ac72349ac062c245bcb"
+    },
+    {
+      "path": "build37/cliff-refresh-candidate/runner.log",
+      "bytes": 61,
+      "sha256": "d820b627ca4359e91c3e194c43736e24ec96d8e9c0abe956e142e7c1bc7c7a62"
+    },
+    {
+      "path": "build37/live-and-restart/01_live-procedural-cave.engine.log",
+      "bytes": 2166,
+      "sha256": "3bfbe50bdf64efa474ed39d92a2e2548aaaab056ede2363b462782ed49a7bfd4"
+    },
+    {
+      "path": "build37/live-and-restart/01_live-procedural-cave.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build37/live-and-restart/01_live-procedural-cave.out.log",
+      "bytes": 2166,
+      "sha256": "3bfbe50bdf64efa474ed39d92a2e2548aaaab056ede2363b462782ed49a7bfd4"
+    },
+    {
+      "path": "build37/live-and-restart/01_live-procedural-cave.semantic.json",
+      "bytes": 84630,
+      "sha256": "a58c05374a70f813c395cd1ba7a72486d66261400bd6d70f56e6eb30aafc5e3d"
+    },
+    {
+      "path": "build37/live-and-restart/02_live-cave-from-deep.engine.log",
+      "bytes": 2164,
+      "sha256": "421a6716749e6e0c5bc872c1aee26a898dbddc2ed4b42f57ee8dfd1ba9d18dbe"
+    },
+    {
+      "path": "build37/live-and-restart/02_live-cave-from-deep.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build37/live-and-restart/02_live-cave-from-deep.out.log",
+      "bytes": 2164,
+      "sha256": "421a6716749e6e0c5bc872c1aee26a898dbddc2ed4b42f57ee8dfd1ba9d18dbe"
+    },
+    {
+      "path": "build37/live-and-restart/02_live-cave-from-deep.semantic.json",
+      "bytes": 84628,
+      "sha256": "c12f8ebb9874446cd74ad5e3b4b434d65157e9b48f0a4ac6f783dd0cfb0ca1e0"
+    },
+    {
+      "path": "build37/live-and-restart/03_terrain-restart.engine.log",
+      "bytes": 3921,
+      "sha256": "d1105ac3bf500b17a5fe6a6206e120880d1e98fc8edf8050ecae6f4a8540bcb6"
+    },
+    {
+      "path": "build37/live-and-restart/03_terrain-restart.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build37/live-and-restart/03_terrain-restart.out.log",
+      "bytes": 3921,
+      "sha256": "d1105ac3bf500b17a5fe6a6206e120880d1e98fc8edf8050ecae6f4a8540bcb6"
+    },
+    {
+      "path": "build37/live-and-restart/03_terrain-restart.semantic.json",
+      "bytes": 89212,
+      "sha256": "75b15c566043a4e91c9341ab2bae95e403b2b99a32453c1c683307bdb6d03957"
+    },
+    {
+      "path": "build37/live-and-restart/04_terrain-flight.engine.log",
+      "bytes": 2587,
+      "sha256": "de2388c09398950519254eb557ed93270dbb5ea078383860bdd4b5a5c4d71e3d"
+    },
+    {
+      "path": "build37/live-and-restart/04_terrain-flight.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build37/live-and-restart/04_terrain-flight.out.log",
+      "bytes": 2587,
+      "sha256": "de2388c09398950519254eb557ed93270dbb5ea078383860bdd4b5a5c4d71e3d"
+    },
+    {
+      "path": "build37/live-and-restart/04_terrain-flight.semantic.json",
+      "bytes": 4252579,
+      "sha256": "0734ca56fc37e45bedc727e66a64971ed92f39806e04d416801509a146734285"
+    },
+    {
+      "path": "build37/live-and-restart/05_terrain-turn-settle.engine.log",
+      "bytes": 2794,
+      "sha256": "631dd57e8c8b9bfe33e022ba9b0b6a44d82ef6f13c8c0248b3df83970a61bea2"
+    },
+    {
+      "path": "build37/live-and-restart/05_terrain-turn-settle.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build37/live-and-restart/05_terrain-turn-settle.out.log",
+      "bytes": 2794,
+      "sha256": "631dd57e8c8b9bfe33e022ba9b0b6a44d82ef6f13c8c0248b3df83970a61bea2"
+    },
+    {
+      "path": "build37/live-and-restart/05_terrain-turn-settle.semantic.json",
+      "bytes": 7305278,
+      "sha256": "374fd467ec088903934e281856dee5354683d59937ae9ff1c1134e9a0956ec98"
+    },
+    {
+      "path": "build37/live-and-restart/06_terrain-distance-startup.engine.log",
+      "bytes": 1402,
+      "sha256": "7be49f99ab9a43cf2cbae255a58bfadcc5b630c91caff5a4cb5cc167b877d49b"
+    },
+    {
+      "path": "build37/live-and-restart/06_terrain-distance-startup.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build37/live-and-restart/06_terrain-distance-startup.out.log",
+      "bytes": 1402,
+      "sha256": "7be49f99ab9a43cf2cbae255a58bfadcc5b630c91caff5a4cb5cc167b877d49b"
+    },
+    {
+      "path": "build37/live-and-restart/06_terrain-distance-startup.semantic.json",
+      "bytes": 114169,
+      "sha256": "f337c6413352ea472eda6e2fbd938751520b0a52e5ae93d38b6eebadfddb9a89"
+    },
+    {
+      "path": "build37/live-and-restart/receipt.json",
+      "bytes": 5134,
+      "sha256": "a7ce2cb17230baa292055ec771d84efb79a275671a55b1c4f151944a12678579"
+    },
+    {
+      "path": "build37/live-and-restart/runner.log",
+      "bytes": 434,
+      "sha256": "a2d9eee19714e7948c84063623c560ea873cd21ce66c007f481034a41c0a54a8"
+    },
+    {
+      "path": "build37/ownership-and-layout/01_cave-border-fit.engine.log",
+      "bytes": 436,
+      "sha256": "23e990f08cc81016f2c31c4408428d325455b27d47cb40c0ae90d6d9e3f79c6f"
+    },
+    {
+      "path": "build37/ownership-and-layout/01_cave-border-fit.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build37/ownership-and-layout/01_cave-border-fit.out.log",
+      "bytes": 436,
+      "sha256": "23e990f08cc81016f2c31c4408428d325455b27d47cb40c0ae90d6d9e3f79c6f"
+    },
+    {
+      "path": "build37/ownership-and-layout/01_cave-border-fit.semantic.json",
+      "bytes": 84134,
+      "sha256": "4cecebbb403267cebbb6dbaddc4f2dbe210fc18fc190919faf509caee351573e"
+    },
+    {
+      "path": "build37/ownership-and-layout/02_terrain-stopped-flight-references.engine.log",
+      "bytes": 121,
+      "sha256": "aa62efb69f1982db8e68019cb63e882f674d7f9463902b2eb64e3ce232d1b387"
+    },
+    {
+      "path": "build37/ownership-and-layout/02_terrain-stopped-flight-references.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build37/ownership-and-layout/02_terrain-stopped-flight-references.out.log",
+      "bytes": 121,
+      "sha256": "aa62efb69f1982db8e68019cb63e882f674d7f9463902b2eb64e3ce232d1b387"
+    },
+    {
+      "path": "build37/ownership-and-layout/02_terrain-stopped-flight-references.semantic.json",
+      "bytes": 83752,
+      "sha256": "2a2fce821929873595a4d2fe35a593d44152bd21fb731dbc141d61c8c0e7f2ed"
+    },
+    {
+      "path": "build37/ownership-and-layout/03_terrain-resource-scope.engine.log",
+      "bytes": 124,
+      "sha256": "cf2361c19d5fb369232b66255efe0da2cfc3b3ebce7c64d7153cf04dd2305549"
+    },
+    {
+      "path": "build37/ownership-and-layout/03_terrain-resource-scope.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build37/ownership-and-layout/03_terrain-resource-scope.out.log",
+      "bytes": 124,
+      "sha256": "cf2361c19d5fb369232b66255efe0da2cfc3b3ebce7c64d7153cf04dd2305549"
+    },
+    {
+      "path": "build37/ownership-and-layout/03_terrain-resource-scope.semantic.json",
+      "bytes": 84437,
+      "sha256": "dfaa3cafa16a787e1d5251b082e45801df59f8e40d63625ea2b7f3cc485e69a2"
+    },
+    {
+      "path": "build37/ownership-and-layout/04_terrain-saved-configuration-owner.engine.log",
+      "bytes": 129,
+      "sha256": "686f0408d526abfc57473f7784aee4a69c1626492a1b2e03f19d3c5e0921267b"
+    },
+    {
+      "path": "build37/ownership-and-layout/04_terrain-saved-configuration-owner.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build37/ownership-and-layout/04_terrain-saved-configuration-owner.out.log",
+      "bytes": 129,
+      "sha256": "686f0408d526abfc57473f7784aee4a69c1626492a1b2e03f19d3c5e0921267b"
+    },
+    {
+      "path": "build37/ownership-and-layout/04_terrain-saved-configuration-owner.semantic.json",
+      "bytes": 84433,
+      "sha256": "303628ffb3268a95e94c6cc97f22b79e4735ab3fd2875db2582168e38279cccd"
+    },
+    {
+      "path": "build37/ownership-and-layout/05_cave-stopped-stream.engine.log",
+      "bytes": 126,
+      "sha256": "321c7c560e7a3fdf9241d0fe0cd58807b7a843ed4590aa94483bb0a40044d597"
+    },
+    {
+      "path": "build37/ownership-and-layout/05_cave-stopped-stream.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build37/ownership-and-layout/05_cave-stopped-stream.out.log",
+      "bytes": 126,
+      "sha256": "321c7c560e7a3fdf9241d0fe0cd58807b7a843ed4590aa94483bb0a40044d597"
+    },
+    {
+      "path": "build37/ownership-and-layout/05_cave-stopped-stream.semantic.json",
+      "bytes": 84598,
+      "sha256": "c6a111c59a503d9b331b1c99c5c0cb6a7968cee38c63b93ae50311570b6ed020"
+    },
+    {
+      "path": "build37/ownership-and-layout/06_cave-streaming-repair.engine.log",
+      "bytes": 708,
+      "sha256": "67b9d0192a1ed8cff2e43db38bb8e5620a225090219c9510bb7c5aa79d4aa981"
+    },
+    {
+      "path": "build37/ownership-and-layout/06_cave-streaming-repair.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build37/ownership-and-layout/06_cave-streaming-repair.out.log",
+      "bytes": 708,
+      "sha256": "67b9d0192a1ed8cff2e43db38bb8e5620a225090219c9510bb7c5aa79d4aa981"
+    },
+    {
+      "path": "build37/ownership-and-layout/06_cave-streaming-repair.semantic.json",
+      "bytes": 100143,
+      "sha256": "c87f207b5deb74a3eb7557f4162f6423f784a81f7b3c094f2c25f0ad2a118647"
+    },
+    {
+      "path": "build37/ownership-and-layout/receipt.json",
+      "bytes": 5222,
+      "sha256": "6d4edfde3a4e2efc72a8f3c916853872ea91c55c34544dcdc0a0e938ef09eac5"
+    },
+    {
+      "path": "build37/ownership-and-layout/runner.log",
+      "bytes": 967,
+      "sha256": "f9ffe4c77231acc5bb4bf46140fb0a6c548914ca011257054e0559130ac642b9"
+    },
+    {
+      "path": "build37/rendered/01_terrain-restart-rendered.engine.log",
+      "bytes": 4214,
+      "sha256": "5b653ae4dec60fe5b38e399b39b42ac34f79a1dcc12339b086fee0cf7751b3fb"
+    },
+    {
+      "path": "build37/rendered/01_terrain-restart-rendered.err.log",
+      "bytes": 171,
+      "sha256": "12bab35d551a3e20a027c0a1164acc445f84527e1e857d5d898cfa9e45f3a5b0"
+    },
+    {
+      "path": "build37/rendered/01_terrain-restart-rendered.out.log",
+      "bytes": 4045,
+      "sha256": "64e0dd8302cfe7a1c4ebd74330ce3ff1f7933d180180253695a62e03986e49bf"
+    },
+    {
+      "path": "build37/rendered/01_terrain-restart-rendered.semantic.json",
+      "bytes": 89216,
+      "sha256": "b2fcadefed764e4e8b95b1a536ab1255e505621492a86d8cf508c7141d53d322"
+    },
+    {
+      "path": "build37/rendered/02_terrain-material-distance.engine.log",
+      "bytes": 1464,
+      "sha256": "189769ed0ab91bb1fd567f1a254836b4477068ed8ba5ad4a6bcc2da2c0b7feb6"
+    },
+    {
+      "path": "build37/rendered/02_terrain-material-distance.err.log",
+      "bytes": 171,
+      "sha256": "12bab35d551a3e20a027c0a1164acc445f84527e1e857d5d898cfa9e45f3a5b0"
+    },
+    {
+      "path": "build37/rendered/02_terrain-material-distance.out.log",
+      "bytes": 1295,
+      "sha256": "6e044c40a58b63851a1a89f5f4c47b3b90ca5ba1e8e797620d804e1a7f8652b6"
+    },
+    {
+      "path": "build37/rendered/02_terrain-material-distance.semantic.json",
+      "bytes": 206952,
+      "sha256": "6f0299b7be0eaff4d6fdf73449b075e344d7eeca2775837418eadc820ab5a3de"
+    },
+    {
+      "path": "build37/rendered/receipt.json",
+      "bytes": 2757,
+      "sha256": "5a7a1819b6637d070e8136eae02e22780d240697e4333719252f3a686e470158"
+    },
+    {
+      "path": "build37/rendered/runner.log",
+      "bytes": 271,
+      "sha256": "853dcd43cd8868d65a3cdba709b2b944d56d3af60103cdd303cd451d6f359fb1"
+    },
+    {
+      "path": "build37/source-identity.json",
+      "bytes": 50475,
+      "sha256": "fd80fc4e54062534f8a8167e06f857e6e9d160af88fdb9c2e08f3c720658b3d7"
+    },
+    {
+      "path": "build37/source-snapshot.tar.gz",
+      "bytes": 1050856,
+      "sha256": "70420bf46e477121edab8006d163eef4e04838b693c97f1549a5b9ce402ce5e2"
+    },
+    {
+      "path": "build37/throughput-integration/candidate-controller-build37.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "build37/throughput-integration/candidate-controller-build37.identity.json",
+      "bytes": 1257,
+      "sha256": "58801c98a5ba96cc208d94e722e2942a029551e0c5fb224ef49df9c38acdab79"
+    },
+    {
+      "path": "build37/throughput-integration/candidate-controller-build37.inputs-after.json",
+      "bytes": 148020,
+      "sha256": "466034e345e76e12d460a72eff74ab14b1254824cbfa1d13255d15a5339f4757"
+    },
+    {
+      "path": "build37/throughput-integration/candidate-controller-build37.inputs-before.json",
+      "bytes": 148020,
+      "sha256": "5ae5a54710ee786060feb8df4e211ded3644be59622c419b987d179d6019ce80"
+    },
+    {
+      "path": "build37/throughput-integration/candidate-controller-build37.json",
+      "bytes": 168324,
+      "sha256": "1bab6c63fc07da645528b02136872a576d5cb199fb3527979d0c5c4502ae324c"
+    },
+    {
+      "path": "build37/throughput-integration/candidate-controller-build37.log",
+      "bytes": 122115,
+      "sha256": "f41cf56e6038b34e6a3677d685b9c10b17e3a65c1389340c744b4eee1e9a7b72"
+    },
+    {
+      "path": "build37/throughput-integration/candidate-controller-build37.out.log",
+      "bytes": 122115,
+      "sha256": "f41cf56e6038b34e6a3677d685b9c10b17e3a65c1389340c744b4eee1e9a7b72"
+    },
+    {
+      "path": "build37/throughput-integration/candidate-controller-build37.raw-result.json",
+      "bytes": 166768,
+      "sha256": "fdd149a6bc152d64bc4950f3877e5c5d120f8630c65fa71414bfd9231363b80a"
+    },
+    {
+      "path": "build37/throughput-integration/candidate-controller-build37.receipt.json",
+      "bytes": 3291,
+      "sha256": "f12fe8fdaaae045a9dc9c7ab81f1671ddcb71f9a1786df470c6fbfa97f9c4494"
+    },
+    {
+      "path": "build37/throughput-integration/controller.log",
+      "bytes": 122311,
+      "sha256": "9df21afb708f62b7e73f035a6d3f1e1d21ff97aaa5986a805e0d30735f281e13"
+    },
+    {
+      "path": "build37/throughput-integration/outer-process-receipt.json",
+      "bytes": 782,
+      "sha256": "7d46f5145f966f5453b2f3c459116473d36ed236da452037f39d2b862d7ce63c"
+    },
+    {
+      "path": "cliff-refresh-runner-build1/PredatorIsle.Checks.csproj",
+      "bytes": 272,
+      "sha256": "2bd22a93f91330450f504600f1fcdb70e6ae3525ba465c2a885869321f341020"
+    },
+    {
+      "path": "cliff-refresh-runner-build1/PredatorIsle.Checks.dll",
+      "bytes": 121344,
+      "sha256": "2a5dc97d0c0bc5857bbf3105beae128d593189b423b2d2dd3c1abcce13bd4631"
+    },
+    {
+      "path": "cliff-refresh-runner-build1/PredatorIsle.Checks.pdb",
+      "bytes": 28144,
+      "sha256": "9ae361b86d881d4c6bee93d36e0014aabc03c2568d339fe3e8621002187db4a4"
+    },
+    {
+      "path": "cliff-refresh-runner-build1/Program.cs",
+      "bytes": 21572,
+      "sha256": "f5132895875981e1852a7310bdd705554a314d331105cbff26376bf79d8fe085"
+    },
+    {
+      "path": "cliff-refresh-runner-build1/ThroughputCapture.cs",
+      "bytes": 29028,
+      "sha256": "02c586deeddc92a39a05d06c005d5958ba3ff1609be78df2b74d0752ffca6409"
+    },
+    {
+      "path": "cliff-refresh-runner-build1/ThroughputCaptureChecks.cs",
+      "bytes": 16794,
+      "sha256": "9e4b9227f8fc5cce0e535898fff66eee11707bab13cba6425e4185d8e4baea52"
+    },
+    {
+      "path": "cliff-refresh-runner-build1/build-receipt.json",
+      "bytes": 1044,
+      "sha256": "c0316c26af230a2884d62fcd0e379029a62edf3551dbea1a206b210681d92b94"
+    },
+    {
+      "path": "cliff-refresh-runner-build1/build.log",
+      "bytes": 208,
+      "sha256": "8c99724cfb9f4ddc87c29efe2057053117b0f0cdceeda07bf22fed8020621ade"
+    },
+    {
+      "path": "proposed-cliff-refresh-lifetime/01-fixture-only.patch",
+      "bytes": 21974,
+      "sha256": "6c1b95f308d647b71ef3a1227a109fc2860d11a1ca09b367b92057e38e60f015"
+    },
+    {
+      "path": "proposed-cliff-refresh-lifetime/02-runtime.patch",
+      "bytes": 5684,
+      "sha256": "08c1e720e70aebdb7b8f7cfa8cdc17b7613641df9b53938b6e5cb84f4c8963fb"
+    },
+    {
+      "path": "proposed-cliff-refresh-lifetime/base/scripts/csharp/rendering/CliffNormalSettings.cs",
+      "bytes": 5735,
+      "sha256": "cf94e782116bb02d71bf4c722630194dc6fc8ba468d46b4290edd3ef0dcbfe08"
+    },
+    {
+      "path": "proposed-cliff-refresh-lifetime/base/scripts/csharp/terrain/ChunkTerrainMaterials.cs",
+      "bytes": 9626,
+      "sha256": "4051e72a0dfca61967cb2bf0a75ccb5d8c181f5960b8c6bcc0a9f575c6287b2a"
+    },
+    {
+      "path": "proposed-cliff-refresh-lifetime/base/tools/csharp/CollisionPreparationCheck.cs",
+      "bytes": 17590,
+      "sha256": "ed0bf4730dbe5848b57b20f76d3e4ec7f710f0d49ca223dda23fb115d17c6453"
+    },
+    {
+      "path": "proposed-cliff-refresh-lifetime/modified/scripts/csharp/rendering/CliffNormalSettings.cs",
+      "bytes": 6018,
+      "sha256": "f15dcaed2f0c0253a010ca8e02c4197dfcc7b2a10f384ba63dd62d009f7ec203"
+    },
+    {
+      "path": "proposed-cliff-refresh-lifetime/modified/scripts/csharp/terrain/ChunkTerrainMaterials.cs",
+      "bytes": 11425,
+      "sha256": "c68586bb0045819d34850bda09be0e20e413bd64ff61e8f0f470f1e3681f246e"
+    },
+    {
+      "path": "proposed-cliff-refresh-lifetime/modified/tools/csharp/CliffRefreshDerivedFixture.cs",
+      "bytes": 638,
+      "sha256": "ff6a0a457e4f2432b2aa781c23eade28648c5a7e57010b55eb980246eb85bd93"
+    },
+    {
+      "path": "proposed-cliff-refresh-lifetime/modified/tools/csharp/CliffRefreshFixture.cs",
+      "bytes": 561,
+      "sha256": "067ac09dbf3da0d850f0216fb4bf9d6c13fe5943ecdb33f2629e160292bc9b33"
+    },
+    {
+      "path": "proposed-cliff-refresh-lifetime/modified/tools/csharp/CliffRefreshLifetimeChecks.cs",
+      "bytes": 18586,
+      "sha256": "294681cc4e7a158e32e0065687becfee32a9f1818ec2e83ec63f056e0f12a2ea"
+    },
+    {
+      "path": "proposed-cliff-refresh-lifetime/modified/tools/csharp/CollisionPreparationCheck.cs",
+      "bytes": 18416,
+      "sha256": "6c3b1d930866bfa6f485911745b2c9fa651db57589e80fb17ab87c27c1a62d8c"
+    },
+    {
+      "path": "proposed-cliff-refresh-lifetime/official-godot-4.6.1/Array.cs",
+      "bytes": 77135,
+      "sha256": "3c067f35c11291cea354c75ede7ea3386bc009110e43ae1e5df5188d0ec416bf"
+    },
+    {
+      "path": "proposed-cliff-refresh-lifetime/official-godot-4.6.1/Dictionary.cs",
+      "bytes": 40011,
+      "sha256": "156ccc58c907cd46c36bc200081736f5829b459cddce4f525aa6b58f9cc4bb91"
+    },
+    {
+      "path": "proposed-cliff-refresh-lifetime/official-godot-4.6.1/Variant.cs",
+      "bytes": 40533,
+      "sha256": "20f81d759da8cf143da106aa0597b376aec3024edafefe848f44aafd3b0553be"
+    },
+    {
+      "path": "proposed-cliff-refresh-lifetime/official-godot-4.6.1/VariantUtils.cs",
+      "bytes": 30540,
+      "sha256": "c9ecfc53a903292f9154162a0f4d167b63860ff6fb787c2686a6fba3df8244ef"
+    },
+    {
+      "path": "proposed-cliff-refresh-lifetime/ownership-and-validation.md",
+      "bytes": 6746,
+      "sha256": "a9a47cfd8a397333e1999373f6cb595882311cffa79eb203f751a74e9d2b04ad"
+    },
+    {
+      "path": "proposed-cliff-refresh-lifetime/source-manifest.json",
+      "bytes": 3144,
+      "sha256": "d665e17d70531d13643fcc97d0d2cafdc24f7d1107151bd8f148c673312b10f1"
+    }
+  ]
+}

@@ -174,7 +174,13 @@ public partial class TerrainCollisionStreamCheck : Node3D
                     attaches.Add(Elapsed(attach));
                     body.Free();
                 }
-                Require(stream.Acknowledge(generation), "The stream rejected its own current prepared cut.");
+                int recorded=stream.Profile["recent_chunk_latencies"].AsGodotArray().Count;
+                Require(stream.PendingPublication.Count>0,
+                    "A ready but unpublished terrain cut omitted its individual dependency diagnostics.");
+                Require(stream.Acknowledge(generation,recordVisibility:false), "The stream rejected its own current prepared cut.");
+                Require(stream.Profile["recent_chunk_latencies"].AsGodotArray().Count==recorded,
+                    "Terrain latency was recorded before the scene host activated its prepared cut.");
+                stream.RecordPublishedVisibility();
             }
             if (stream.IsCoverageComplete) break;
             await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
@@ -186,6 +192,23 @@ public partial class TerrainCollisionStreamCheck : Node3D
             "Terrain collision stream did not finish the actual requested coverage.");
         Require(stream.Profile.GetValueOrDefault("physics_preparation_spaces").AsInt32() <= stream.MaximumWorkers,
             "Native preparation spaces exceeded the existing worker allowance.");
+        var latency=stream.Profile["recent_chunk_latencies"].AsGodotArray()
+            .Select(value=>value.AsGodotDictionary()).Where(value=>value["generation"].AsInt64()==stream.Generation).ToArray();
+        Require(latency.Length==plan.Patches.Length&&
+            latency.Select(value=>value["key"].AsVector3I()).ToHashSet().SetEquals(plan.Patches.Select(p=>p.Key)),
+            "Individual terrain publication latency omitted or duplicated a newly visible owner.");
+        foreach(var value in latency)
+        {
+            Require(value["source_revision"].AsInt64()==revision&&value["generation_ms"].AsDouble()>=0&&
+                value["ready_to_publication_ms"].AsDouble()>=0&&
+                value["requested_to_publication_ms"].AsDouble()>=value["ready_to_publication_ms"].AsDouble(),
+                "Chunk generation and visibility latency mixed request identities or produced invalid elapsed times.");
+            Require(value["cache_hit"].AsBool()==(label=="return")&&
+                (label!="return"||value["generation_ms"].AsDouble()==0),
+                "Cached publication latency was reported as fresh numerical generation.");
+        }
+        Require(stream.PendingPublication.Count==0&&stream.Profile["recent_chunk_latencies"].AsGodotArray().Count<=256,
+            "Completed terrain retained publication dependencies or unbounded diagnostic history.");
         long jobs = stream.Profile["completed_jobs"].AsInt64() - completedBefore;
         var record = new D
         {

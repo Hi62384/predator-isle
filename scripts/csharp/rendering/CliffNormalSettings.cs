@@ -49,7 +49,21 @@ public partial class CliffNormalSettings : Resource
         };
     }
     public A texture_signature()
-    { var result = new A(); for (int i = 0; i < Math.Min(layers.Count, 16); i++) { var texture = layers[i]?.normal_texture; if (texture is null) result.Add(default(Variant)); else result.Add(texture); } return result; }
+    {
+        var result = new A();
+        try
+        {
+            for (int i = 0; i < Math.Min(layers.Count, 16); i++)
+            {
+                // Array.Add copies this value. Release only our temporary
+                // owning Variant, never the borrowed texture or returned Array.
+                using var value = Variant.From(layers[i]?.normal_texture);
+                result.Add(value);
+            }
+            return result;
+        }
+        catch { result.Dispose(); throw; }
+    }
     public Texture2DArray? build_texture_array()
     {
         var images = new Godot.Collections.Array<Image>();

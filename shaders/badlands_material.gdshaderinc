@@ -36,9 +36,9 @@ vec2 badlands_normal_texel(int id,vec2 uv,vec2 dx,vec2 dy){
  return textureGrad(mountain_normals,vec3(uv,1.0),dx,dy).rg;
 }
 vec4 badlands_average(int id){
- if(id<4)return textureLod(savanna_colors,vec3(.5,.5,badlands_layer(id)),11.0);
- if(id==4)return textureLod(jungle_colors,vec3(.5,.5,3.0),11.0);
- return textureLod(mountain_colors,vec3(.5,.5,1.0),11.0);
+ if(id<4)return textureLod(savanna_colors,vec3(.5,.5,badlands_layer(id)),TERRAIN_MEAN_MIP);
+ if(id==4)return textureLod(jungle_colors,vec3(.5,.5,3.0),TERRAIN_MEAN_MIP);
+ return textureLod(mountain_colors,vec3(.5,.5,1.0),TERRAIN_MEAN_MIP);
 }
 float badlands_coordinate(){
  vec2 p=world_position.xz;
@@ -95,7 +95,7 @@ void badlands_sample(int id,float metres,vec3 dx,vec3 dy,vec3 projection,vec3 n,
 }
 void shade_badlands(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 materials,out vec3 masks,vec3 material_origin,float material_water){
  float coordinate=badlands_coordinate();
- float region=badlands_control.y*15.0,phase=mod(coordinate,5.0),slope=1.0-clamp(n.y,0.0,1.0);
+ float region=badlands_control.y*15.0,phase=mod(coordinate,5.0),slope=1.0-terrain_material_up(n);
  float hard=badlands_hardness(phase);
  float shale=max(smoothstep(1.66,1.72,phase)*(1.0-smoothstep(1.96,2.04,phase)),smoothstep(4.36,4.43,phase)*(1.0-smoothstep(4.67,4.75,phase)));
  float clay=clamp((1.0-smoothstep(.5,1.6,abs(region-2.0)))+(1.0-smoothstep(.5,1.6,abs(region-3.0))),0.0,1.0);

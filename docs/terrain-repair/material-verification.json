@@ -1,0 +1,657 @@
+{
+  "schema": 2,
+  "scope": "Compact derived rendering evidence; raw reports retain complete cases and source snapshots. All measurements are from Godot 4.6.1 Mono on Linux, Mesa llvmpipe LLVM 19.1.7 with X11 and LP_NUM_THREADS=2. Fixture wall times include engine setup, compilation and readbacks; some ran beside CPU correctness checks. They are not hardware FPS or isolated performance benchmarks.",
+  "distance_protocol": {
+    "seed": 73921,
+    "settings": "res://config/world/terrain_settings.tres",
+    "production_textures": true,
+    "locations": [
+      [
+        -7598,
+        3709
+      ],
+      [
+        -7675,
+        3688
+      ],
+      [
+        -7704,
+        3682
+      ],
+      [
+        -8153,
+        3081
+      ],
+      [
+        -7408,
+        3600
+      ]
+    ],
+    "flat_site_canonical_normal_y": 0.997351408004761,
+    "distances_metres": [
+      30,
+      35,
+      50,
+      70,
+      120,
+      180,
+      240,
+      300,
+      650,
+      1200,
+      5000,
+      18000,
+      23328,
+      80000
+    ],
+    "shader_qualities": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "near_cells_per_quality": [
+      16,
+      32,
+      32,
+      64
+    ],
+    "render_paths": [
+      "CPU ArrayMesh",
+      "GPU shared grid with production control pages"
+    ],
+    "ring_levels": [
+      0,
+      1,
+      2
+    ],
+    "image_size": [
+      64,
+      64
+    ],
+    "orthographic_footprint_metres": 12,
+    "comparison": "Fixed world footprint isolates distance-band changes from mip footprint, camera perspective and atmosphere. Independent ring comparisons use common visible center pixels. Geometry, mapped normals, the false-colour material diagnostic, base colour and lit output are inspected in separate checks with the scopes below, not a complete Cartesian product of all listed axes.",
+    "distance_sweep_scope": "Base-colour sweeps use level-0 meshes at every listed distance, all four presets with 16/32/32/64 near cells, and both CPU ArrayMesh and GPU shared-grid paths on all three rendering methods.",
+    "separate_output_scope": "Lit output, false-colour material diagnostic, geometric normals and mapped normals compare 30 m with 80000 m on both vertex paths. Their preset/resolution pairs are Low/16, High/32 and Ultra/64; Medium is separately covered by the base-colour sweep, not an additional endpoint-output run.",
+    "spatial_lod_scope": "Independent ring images use CPU ArrayMesh only, a fixed 300 m camera distance, resolutions 16/32/64, and levels 0/1/2 with 32/160/800 m spans. Level 3 (4000 m) is not rendered in this LOD comparison. The matched historical comparison separately uses Low/16 and Medium/32 on Compatibility.",
+    "material_weight_diagnostic": "Existing material_weights and *_weight_drift field names refer to an RGBA8 false-colour image of weighted material-ID RGB colours plus the cliff-colour overlay, not the raw per-layer weight vector. Mean drift is the maximum absolute RGB-component difference between image means over the sampled central half or common visible centre pixels. It does not bound individual layer-weight changes or pointwise material-boundary movement; byte metrics compare diagnostic image channels.",
+    "terminal_mip_layers": 9,
+    "material_control_checks": "Exact packed endpoints, legacy nonnegative drainage, 12-bit quantization bounds, same-level and fine/coarse edge propagation, immutable source products, repeated-stitch cache reuse, and unchanged 68-float cave parent decode."
+  },
+  "distance_results": [
+    {
+      "utc": "2026-12-01T02:18:24.1127567Z",
+      "passed": true,
+      "checks": 16541,
+      "assembly_identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "bc35a145-d8d3-4ba0-8021-72e5a1ef7b53",
+        "sha256": "785cfd7cb3db7058e01fd4a43d92192f8bdcbc10fb6dfe11c896a0545d719c17"
+      },
+      "renderer": "gl_compatibility",
+      "elapsed_ms": 43593.881,
+      "case_counts": {
+        "production-palette-means": 1,
+        "flat-grass-fixture": 1,
+        "distance-sweep": 40,
+        "separate-output": 120,
+        "ring-output": 45,
+        "height-filter-control-isolation": 15,
+        "material-shape-isolation": 15
+      },
+      "maximum_mean_albedo_distance_drift": 0.000225946307182312,
+      "maximum_cpu_gpu_mean_difference": 3.8444995880127e-06,
+      "maximum_cpu_gpu_byte_difference": 1,
+      "near_far_maximum_byte_differences": {
+        "lit": 3,
+        "material_weights": 1,
+        "geometric_normals": 1,
+        "mapped_normals": 6
+      },
+      "presets": [
+        {
+          "shader_quality": 0,
+          "near_cells": 16,
+          "locations": 5,
+          "maximum_mean_albedo_distance_drift": 0.000206798315048218
+        },
+        {
+          "shader_quality": 1,
+          "near_cells": 32,
+          "locations": 5,
+          "maximum_mean_albedo_distance_drift": 0.000218287110328674
+        },
+        {
+          "shader_quality": 2,
+          "near_cells": 32,
+          "locations": 5,
+          "maximum_mean_albedo_distance_drift": 0.000225946307182312
+        },
+        {
+          "shader_quality": 3,
+          "near_cells": 64,
+          "locations": 5,
+          "maximum_mean_albedo_distance_drift": 0.000206798315048218
+        }
+      ],
+      "material_classification_isolation": {
+        "lighting_normal_changes_maximum_byte_difference": 0,
+        "legacy_geometric_normal_negative_control_maximum_byte_difference": 83,
+        "filtered_unfiltered_material_controls_identical": true,
+        "maximum_visual_height_change_metres": 19.0914001464844,
+        "maximum_visual_normal_vector_change": 0.491611808538437
+      },
+      "independent_lod_lattices": [
+        {
+          "position": "(-7598.0, 3709.0)",
+          "maximum_matched_mean_weight_drift": 0.00759804248809814,
+          "maximum_matched_mean_albedo_drift": 0.00291819870471954
+        },
+        {
+          "position": "(-7675.0, 3688.0)",
+          "maximum_matched_mean_weight_drift": 0.151539519429207,
+          "maximum_matched_mean_albedo_drift": 0.0495098009705544
+        },
+        {
+          "position": "(-7704.0, 3682.0)",
+          "maximum_matched_mean_weight_drift": 0.0140931457281113,
+          "maximum_matched_mean_albedo_drift": 0.0045025423169136
+        },
+        {
+          "position": "(-8153.0, 3081.0)",
+          "maximum_matched_mean_weight_drift": 0.000888466835021973,
+          "maximum_matched_mean_albedo_drift": 0.0002642422914505
+        },
+        {
+          "position": "(-7408.0, 3600.0)",
+          "maximum_matched_mean_weight_drift": 0.0,
+          "maximum_matched_mean_albedo_drift": 3.82959842681885e-05
+        }
+      ]
+    },
+    {
+      "utc": "2026-12-01T02:19:08.4780154Z",
+      "passed": true,
+      "checks": 16541,
+      "assembly_identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "bc35a145-d8d3-4ba0-8021-72e5a1ef7b53",
+        "sha256": "785cfd7cb3db7058e01fd4a43d92192f8bdcbc10fb6dfe11c896a0545d719c17"
+      },
+      "renderer": "mobile",
+      "elapsed_ms": 31854.8327,
+      "case_counts": {
+        "production-palette-means": 1,
+        "flat-grass-fixture": 1,
+        "distance-sweep": 40,
+        "separate-output": 120,
+        "ring-output": 45,
+        "height-filter-control-isolation": 15,
+        "material-shape-isolation": 15
+      },
+      "maximum_mean_albedo_distance_drift": 0.000306367874145508,
+      "maximum_cpu_gpu_mean_difference": 3.8444995880127e-06,
+      "maximum_cpu_gpu_byte_difference": 1,
+      "near_far_maximum_byte_differences": {
+        "lit": 4,
+        "material_weights": 1,
+        "geometric_normals": 1,
+        "mapped_normals": 5
+      },
+      "presets": [
+        {
+          "shader_quality": 0,
+          "near_cells": 16,
+          "locations": 5,
+          "maximum_mean_albedo_distance_drift": 0.000306367874145508
+        },
+        {
+          "shader_quality": 1,
+          "near_cells": 32,
+          "locations": 5,
+          "maximum_mean_albedo_distance_drift": 0.000306367874145508
+        },
+        {
+          "shader_quality": 2,
+          "near_cells": 32,
+          "locations": 5,
+          "maximum_mean_albedo_distance_drift": 0.000306367874145508
+        },
+        {
+          "shader_quality": 3,
+          "near_cells": 64,
+          "locations": 5,
+          "maximum_mean_albedo_distance_drift": 0.000306367874145508
+        }
+      ],
+      "material_classification_isolation": {
+        "lighting_normal_changes_maximum_byte_difference": 0,
+        "legacy_geometric_normal_negative_control_maximum_byte_difference": 68,
+        "filtered_unfiltered_material_controls_identical": true,
+        "maximum_visual_height_change_metres": 19.0914001464844,
+        "maximum_visual_normal_vector_change": 0.491611808538437
+      },
+      "independent_lod_lattices": [
+        {
+          "position": "(-7598.0, 3709.0)",
+          "maximum_matched_mean_weight_drift": 0.00465685129165649,
+          "maximum_matched_mean_albedo_drift": 0.00183439254760742
+        },
+        {
+          "position": "(-7675.0, 3688.0)",
+          "maximum_matched_mean_weight_drift": 0.133176326751709,
+          "maximum_matched_mean_albedo_drift": 0.0306717157363892
+        },
+        {
+          "position": "(-7704.0, 3682.0)",
+          "maximum_matched_mean_weight_drift": 0.013793557882309,
+          "maximum_matched_mean_albedo_drift": 0.00252814590930939
+        },
+        {
+          "position": "(-8153.0, 3081.0)",
+          "maximum_matched_mean_weight_drift": 0.000903785228729248,
+          "maximum_matched_mean_albedo_drift": 0.000183835625648499
+        },
+        {
+          "position": "(-7408.0, 3600.0)",
+          "maximum_matched_mean_weight_drift": 0.0,
+          "maximum_matched_mean_albedo_drift": 0.0
+        }
+      ]
+    },
+    {
+      "utc": "2026-12-01T02:19:45.8825301Z",
+      "passed": true,
+      "checks": 16541,
+      "assembly_identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "bc35a145-d8d3-4ba0-8021-72e5a1ef7b53",
+        "sha256": "785cfd7cb3db7058e01fd4a43d92192f8bdcbc10fb6dfe11c896a0545d719c17"
+      },
+      "renderer": "forward_plus",
+      "elapsed_ms": 35855.9039,
+      "case_counts": {
+        "production-palette-means": 1,
+        "flat-grass-fixture": 1,
+        "distance-sweep": 40,
+        "separate-output": 120,
+        "ring-output": 45,
+        "height-filter-control-isolation": 15,
+        "material-shape-isolation": 15
+      },
+      "maximum_mean_albedo_distance_drift": 0.000195324420928955,
+      "maximum_cpu_gpu_mean_difference": 3.82959842681885e-06,
+      "maximum_cpu_gpu_byte_difference": 1,
+      "near_far_maximum_byte_differences": {
+        "lit": 3,
+        "material_weights": 1,
+        "geometric_normals": 1,
+        "mapped_normals": 5
+      },
+      "presets": [
+        {
+          "shader_quality": 0,
+          "near_cells": 16,
+          "locations": 5,
+          "maximum_mean_albedo_distance_drift": 0.000195324420928955
+        },
+        {
+          "shader_quality": 1,
+          "near_cells": 32,
+          "locations": 5,
+          "maximum_mean_albedo_distance_drift": 0.000191479921340942
+        },
+        {
+          "shader_quality": 2,
+          "near_cells": 32,
+          "locations": 5,
+          "maximum_mean_albedo_distance_drift": 0.000191479921340942
+        },
+        {
+          "shader_quality": 3,
+          "near_cells": 64,
+          "locations": 5,
+          "maximum_mean_albedo_distance_drift": 0.000176161527633667
+        }
+      ],
+      "material_classification_isolation": {
+        "lighting_normal_changes_maximum_byte_difference": 0,
+        "legacy_geometric_normal_negative_control_maximum_byte_difference": 68,
+        "filtered_unfiltered_material_controls_identical": true,
+        "maximum_visual_height_change_metres": 19.0914001464844,
+        "maximum_visual_normal_vector_change": 0.491611808538437
+      },
+      "independent_lod_lattices": [
+        {
+          "position": "(-7598.0, 3709.0)",
+          "maximum_matched_mean_weight_drift": 0.00465685129165649,
+          "maximum_matched_mean_albedo_drift": 0.00179609656333923
+        },
+        {
+          "position": "(-7675.0, 3688.0)",
+          "maximum_matched_mean_weight_drift": 0.132804870605469,
+          "maximum_matched_mean_albedo_drift": 0.0296262353658676
+        },
+        {
+          "position": "(-7704.0, 3682.0)",
+          "maximum_matched_mean_weight_drift": 0.0135484933853149,
+          "maximum_matched_mean_albedo_drift": 0.00281862914562225
+        },
+        {
+          "position": "(-8153.0, 3081.0)",
+          "maximum_matched_mean_weight_drift": 0.000187665224075317,
+          "maximum_matched_mean_albedo_drift": 0.00021064281463623
+        },
+        {
+          "position": "(-7408.0, 3600.0)",
+          "maximum_matched_mean_weight_drift": 0.0,
+          "maximum_matched_mean_albedo_drift": 3.82959842681885e-06
+        }
+      ]
+    }
+  ],
+  "matched_historical_controls": {
+    "utc": "2026-12-01T02:39:42.8918408Z",
+    "passed": true,
+    "checks": 19179,
+    "assembly_identity": {
+      "hash_status": "On-disk PE module identity matches executed assembly",
+      "module_version_id": "9cc1af5f-dfbe-4bd2-98ef-0eb07386961e",
+      "sha256": "86ee0e8ee47d30a7df32e420a46dd06dae52f7c19396469a9b641df5de4d3b3d"
+    },
+    "renderer": "gl_compatibility",
+    "elapsed_ms": 11943.3953,
+    "source_revision": "e6cee6926a680ca4d77893204673d366150698a2",
+    "source_file_count": 17,
+    "source_manifest_sha256": "c3a7af0aa31367f2c2953cceeb47dd6e9e5a7fda75e7ec0ee17c494109ea1d14",
+    "scope": "Exact original shader/includes and reconstructed original drainage/curvature versus repaired controls on identical current geometry, textures, camera and lighting. Targeted steep-site Low/Medium comparison; not a historical full-world or performance benchmark.",
+    "position": [
+      -7675,
+      3688
+    ],
+    "camera_distance_metres": 300,
+    "old_control_reconstruction": "Original canonical drainage; near curvature divided by original derivative spacing; distant filtered-mesh Laplacian multiplied by original derivative spacing. Every shader include comes from e6cee692. Identical positions, normals, textures, framing, light and geometric-normal image checks.",
+    "comparisons": [
+      {
+        "near_cells": 16,
+        "ring_level": 1,
+        "original_weight_drift": 0.095703125,
+        "repaired_weight_drift": 0.0921530425548553,
+        "weight_drift_reduction_percent": 3.7094739018654788,
+        "original_albedo_drift": 0.0322150662541389,
+        "repaired_albedo_drift": 0.0301547199487686,
+        "albedo_drift_reduction_percent": 6.395598534910951
+      },
+      {
+        "near_cells": 16,
+        "ring_level": 2,
+        "original_weight_drift": 0.212419584393501,
+        "repaired_weight_drift": 0.151539519429207,
+        "weight_drift_reduction_percent": 28.66028814533197,
+        "original_albedo_drift": 0.0713924616575241,
+        "repaired_albedo_drift": 0.0495098009705544,
+        "albedo_drift_reduction_percent": 30.651220281411142
+      },
+      {
+        "near_cells": 32,
+        "ring_level": 1,
+        "original_weight_drift": 0.0497740507125854,
+        "repaired_weight_drift": 0.0474570989608765,
+        "weight_drift_reduction_percent": 4.6549391069010575,
+        "original_albedo_drift": 0.0166743248701096,
+        "repaired_albedo_drift": 0.0152994692325592,
+        "albedo_drift_reduction_percent": 8.245345153463845
+      },
+      {
+        "near_cells": 32,
+        "ring_level": 2,
+        "original_weight_drift": 0.135259658098221,
+        "repaired_weight_drift": 0.128124997019768,
+        "weight_drift_reduction_percent": 5.274788638953998,
+        "original_albedo_drift": 0.0456303656101227,
+        "repaired_albedo_drift": 0.0417011305689812,
+        "albedo_drift_reduction_percent": 8.61100933249993
+      }
+    ],
+    "conclusion": "The measured coarse-lattice residual in mean false-colour diagnostic RGB and mean base colour predates these repairs and is reduced at both tested presets and levels. Stable controls remove distance/visual-normal dependence, but different spatial derivative footprints still approximate the material field differently. The diagnostic is not a raw weight vector and its mean does not bound pointwise material-boundary movement. This is not complete geographic material invariance, nor a historical full-world performance comparison."
+  },
+  "all_biome_protocol": {
+    "scope": "Actual complete spatial shader and projection procedures, with deliberately synthetic bound art for controlled identity comparisons. Actual production art is covered by the distance matrix above and the nine-layer terminal-mip check.",
+    "owners": [
+      "grass",
+      "forest",
+      "savanna",
+      "swamp",
+      "jungle",
+      "mountain",
+      "tropical",
+      "badlands",
+      "quarry",
+      "wise_mountains",
+      "volcanic",
+      "spore_forest",
+      "radiation_wasteland",
+      "crystal_wastes",
+      "insect_colony",
+      "alien_infected",
+      "rocky_coast",
+      "beach"
+    ],
+    "conditions": "Three rotated cameras, nonuniform model scales, varying vertex normals, translated origins, albedo/geometric/mapped outputs, frozen animation time, minified textures and shifted-input negative controls. Compatibility compares the original varying layout; Vulkan compares the supported packed layout while preserving original coast precision and normal path."
+  },
+  "all_biome_results": [
+    {
+      "utc": "2026-12-01T01:59:20.9264896Z",
+      "passed": true,
+      "checks": 1167,
+      "assembly_identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "a073d87e-c571-4f3c-823c-8bb1e1bc8205",
+        "sha256": "ad0e33e15d084fb50b0785101214f4f8a37a9573d5b2a8d16bb045ce1d8bc869"
+      },
+      "renderer": "gl_compatibility",
+      "projection_maximum_byte_difference": 0,
+      "minified_projection_maximum_byte_difference": 0,
+      "projection_pixels_compared": 46080,
+      "minified_pixels_compared": 36864,
+      "spatial_shader_maximum_byte_difference": 0,
+      "spatial_shader_pixels_compared": 165888,
+      "view_scenarios": 3,
+      "explicit_varying_locations": 16,
+      "original_varying_layout_reference_supported": true,
+      "observed_whole_fixture_seconds": null
+    },
+    {
+      "utc": "2026-12-01T02:04:36.2118277Z",
+      "passed": true,
+      "checks": 1167,
+      "assembly_identity": {
+        "hash_status": "No matching on-disk assembly; runtime module identifier retained",
+        "module_version_id": "a073d87e-c571-4f3c-823c-8bb1e1bc8205",
+        "sha256": ""
+      },
+      "renderer": "mobile",
+      "projection_maximum_byte_difference": 0,
+      "minified_projection_maximum_byte_difference": 0,
+      "projection_pixels_compared": 46080,
+      "minified_pixels_compared": 36864,
+      "spatial_shader_maximum_byte_difference": 1,
+      "spatial_shader_pixels_compared": 165888,
+      "view_scenarios": 3,
+      "explicit_varying_locations": 16,
+      "original_varying_layout_reference_supported": false,
+      "observed_whole_fixture_seconds": null
+    },
+    {
+      "utc": "2026-12-01T02:26:50.1069405Z",
+      "passed": true,
+      "checks": 1167,
+      "assembly_identity": {
+        "hash_status": "No matching on-disk assembly; runtime module identifier retained",
+        "module_version_id": "bc35a145-d8d3-4ba0-8021-72e5a1ef7b53",
+        "sha256": ""
+      },
+      "renderer": "forward_plus",
+      "projection_maximum_byte_difference": 0,
+      "minified_projection_maximum_byte_difference": 0,
+      "projection_pixels_compared": 46080,
+      "minified_pixels_compared": 36864,
+      "spatial_shader_maximum_byte_difference": 0,
+      "spatial_shader_pixels_compared": 165888,
+      "view_scenarios": 3,
+      "explicit_varying_locations": 16,
+      "original_varying_layout_reference_supported": false,
+      "observed_whole_fixture_seconds": 267.02
+    }
+  ],
+  "cave_render_results": [
+    {
+      "utc": "2026-12-01T02:20:21.0391580Z",
+      "passed": true,
+      "checks": 895,
+      "assembly_identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "bc35a145-d8d3-4ba0-8021-72e5a1ef7b53",
+        "sha256": "785cfd7cb3db7058e01fd4a43d92192f8bdcbc10fb6dfe11c896a0545d719c17"
+      },
+      "mode": "gpu-caves",
+      "observed_whole_fixture_seconds": 6.57,
+      "measurements": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+        "compared_control_lanes": 68,
+        "maximum_rgba8_byte_difference": 0,
+        "rendered_cases": 204,
+        "renderer": "gl_compatibility",
+        "scope": "Actual production cave vertex texel reads; full and compact RGBA32F input, all 68 lanes"
+      }
+    },
+    {
+      "utc": "2026-12-01T02:40:25.8870390Z",
+      "passed": true,
+      "checks": 895,
+      "assembly_identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "9cc1af5f-dfbe-4bd2-98ef-0eb07386961e",
+        "sha256": "86ee0e8ee47d30a7df32e420a46dd06dae52f7c19396469a9b641df5de4d3b3d"
+      },
+      "mode": "gpu-caves",
+      "observed_whole_fixture_seconds": 13.24,
+      "measurements": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+        "compared_control_lanes": 68,
+        "maximum_rgba8_byte_difference": 0,
+        "rendered_cases": 204,
+        "renderer": "forward_plus",
+        "scope": "Actual production cave vertex texel reads; full and compact RGBA32F input, all 68 lanes"
+      }
+    },
+    {
+      "utc": "2026-12-01T02:21:43.5275505Z",
+      "passed": true,
+      "checks": 15,
+      "assembly_identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "bc35a145-d8d3-4ba0-8021-72e5a1ef7b53",
+        "sha256": "785cfd7cb3db7058e01fd4a43d92192f8bdcbc10fb6dfe11c896a0545d719c17"
+      },
+      "mode": "gpu-cave-scene-7",
+      "observed_whole_fixture_seconds": 82.6,
+      "measurements": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+        "case_index": 7,
+        "compared_original_varying_layout": true,
+        "entrances": [
+          {
+            "distinct_colors": 591,
+            "entrance": "triple-mix/hive/shared-projection",
+            "maximum_byte_difference": 0,
+            "negative_control_different_channels": 1825,
+            "visible_channels": 1963
+          }
+        ],
+        "maximum_byte_difference": 0,
+        "pixels_compared": 1024,
+        "renderer": "gl_compatibility",
+        "scope": "One selected complete production spatial shader from the eight-case default/triple-mix, ordinary/hive, standard/shared-projection matrix. Varying vertex weights/depth, synthetic art and a no-cave-influence negative control. Each scene has its own unchanged process time/memory bound."
+      }
+    },
+    {
+      "utc": "2026-12-01T02:43:03.0099587Z",
+      "passed": true,
+      "checks": 14,
+      "assembly_identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "9cc1af5f-dfbe-4bd2-98ef-0eb07386961e",
+        "sha256": "86ee0e8ee47d30a7df32e420a46dd06dae52f7c19396469a9b641df5de4d3b3d"
+      },
+      "mode": "gpu-cave-scene-7",
+      "observed_whole_fixture_seconds": 136.93,
+      "measurements": {
+        "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+        "case_index": 7,
+        "compared_original_varying_layout": false,
+        "entrances": [
+          {
+            "distinct_colors": 713,
+            "entrance": "triple-mix/hive/shared-projection",
+            "maximum_byte_difference": 0,
+            "negative_control_different_channels": 2180,
+            "visible_channels": 2186
+          }
+        ],
+        "maximum_byte_difference": 0,
+        "pixels_compared": 1024,
+        "renderer": "forward_plus",
+        "scope": "One selected complete production spatial shader from the eight-case default/triple-mix, ordinary/hive, standard/shared-projection matrix. Varying vertex weights/depth, synthetic art and a no-cave-influence negative control. Each scene has its own unchanged process time/memory bound."
+      }
+    }
+  ],
+  "rendered_restart": {
+    "utc": "2026-12-01T02:33:00.4552291Z",
+    "passed": true,
+    "checks": 58,
+    "assembly_identity": {
+      "hash_status": "On-disk PE module identity matches executed assembly",
+      "module_version_id": "d1a074e4-772d-4f0f-8117-d2d19b912f26",
+      "sha256": "6f53b41623b48ded09a3095ed9c66bcf2e63d3e2c7a52c2bc5866595edaf8195"
+    },
+    "renderer": "gl_compatibility",
+    "observed_whole_fixture_seconds": 56.15,
+    "active_world_restarts": 6,
+    "startup_interruptions": 4,
+    "shader_warmup_interruptions": 3,
+    "nodes_after_each_collection": [
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0,
+      2.0
+    ],
+    "orphan_nodes_after_each_collection": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "native_resources_after_each_collection": [
+      148.0,
+      148.0,
+      148.0,
+      148.0,
+      148.0,
+      148.0
+    ],
+    "maximum_stop_ms": 159.1271,
+    "scope": "Actual saved world restarted with terrain/cave workers active; interrupted startup and shader warm-up. This executed assembly predates the later TerrainResourceScope ownership changes and effective CaveField/CaveWorkload disposal, so this result does not validate that newer cleanup. Linux process lifecycle evidence, not Windows embedded F5 certification."
+  },
+  "remaining_limits": [
+    "Different coarse spatial derivative footprints retain measurable LOD classification approximation. The matched original comparison quantifies its reduction; complete geographic invariance is not claimed.",
+    "Mountain-specific positive UV2 controls retain their legacy fully occupied layout and geometric-normal slope fallback. No cache or cave payload format was invalidated.",
+    "Default repository seed is used; the reporter's local saved-world seed was unavailable.",
+    "Linux software rendering verifies shader behavior, not Windows embedded-editor F5 behavior or target-GPU performance.",
+    "All-biome art fidelity and unrestricted whole-world traversal are broader than the controlled shader fixture."
+  ]
+}

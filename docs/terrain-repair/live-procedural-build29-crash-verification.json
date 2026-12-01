@@ -1,0 +1,336 @@
+{
+  "schema_version": 1,
+  "status": "Unresolved pre-result native exit; source audit found no concrete causal defect",
+  "scope": "Read-only audit of archived build29. No engine, build, reproduction retry, runtime edit, or disposal fix was performed for this audit.",
+  "identity": {
+    "base_commit": "02a05351d30a07bbcb7a902ec0674329dc23cffe",
+    "assembly_sha256": "f710d8c5f27607e80cc20f1615716a4ab8ddf8f806106b9f389fc3c5852fe98d",
+    "module_version_id": "bd71bcb9-2025-4569-8974-f81dd772c940",
+    "compiled_source_entries": 420,
+    "archive_matches_prebuild_manifest": true,
+    "assembly_matches_runner_and_fresh_same_build_semantic": true
+  },
+  "evidence": [
+    {
+      "path": "verification/build29/PredatorIsle.dll",
+      "sha256": "f710d8c5f27607e80cc20f1615716a4ab8ddf8f806106b9f389fc3c5852fe98d",
+      "bytes": 4790784
+    },
+    {
+      "path": "verification/build29/PredatorIsle.pdb",
+      "sha256": "e17972a7aad82f268205eb003197d891f77b080e5875949c624045fb21079fe5",
+      "bytes": 2310864
+    },
+    {
+      "path": "verification/build29/source-snapshot.tar.gz",
+      "sha256": "6dc3dba3688bae5984e535d18cefda6989b2301f709682281019c30fa9e01ed5",
+      "bytes": 1031946
+    },
+    {
+      "path": "verification/build29/source-identity.json",
+      "sha256": "4b0f203569c2abc87f3157cc784760fb44a79d4f45c609481536894a881a4d06",
+      "bytes": 49450
+    },
+    {
+      "path": "verification/build29/build-receipt.json",
+      "sha256": "ab676eb2951879859d0f083ae70a217fb2cb7cd582bc5721492aa4bdd8b8bd0d",
+      "bytes": 276
+    },
+    {
+      "path": "verification/build29/proximity/receipt.json",
+      "sha256": "1f7c4c4f55f6f045d88fe1b59962d8cff732ba05c89e49a7d8618ebf1ed2a151",
+      "bytes": 5116
+    },
+    {
+      "path": "verification/build29/proximity/06_live-procedural-cave.engine.log",
+      "sha256": "66f231ec48cb56d0a23c75bb3efa03c2e424489d8a3b88cee1a45eafe9fd7a9c",
+      "bytes": 1037
+    },
+    {
+      "path": "verification/build29/proximity/06_live-procedural-cave.out.log",
+      "sha256": "66f231ec48cb56d0a23c75bb3efa03c2e424489d8a3b88cee1a45eafe9fd7a9c",
+      "bytes": 1037
+    },
+    {
+      "path": "verification/build29/proximity/06_live-procedural-cave.err.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "verification/build29/proximity/05_live-cave-from-deep.semantic.json",
+      "sha256": "c124f1a7cc937dc4d40819d986f9c06f50a86cd2d743b06b98a82e093f001bba",
+      "bytes": 83775
+    },
+    {
+      "path": "verification/build29/proximity/05_live-cave-from-deep.engine.log",
+      "sha256": "a4c73f9686238c68c19e620748f1070ca1ce09a5030628efad4217011d647e5c",
+      "bytes": 2167
+    },
+    {
+      "path": "verification/build29/live-procedural-startup-journal.jsonl",
+      "sha256": "5c433fcf9da45925663986b4c34f79e15e3710ba611438477342fde240f5e1c6",
+      "bytes": 2369
+    }
+  ],
+  "failed_process": {
+    "mode": "live-procedural-cave",
+    "passed": false,
+    "started_utc": "2026-12-01T09:36:31.6941463Z",
+    "completed_utc": "2026-12-01T09:36:46.263211Z",
+    "exit_code": 139,
+    "deadline_seconds": 360,
+    "assembly_sha256": "f710d8c5f27607e80cc20f1615716a4ab8ddf8f806106b9f389fc3c5852fe98d",
+    "report_mode": "live-procedural-cave",
+    "sampled_peak_private_bytes": 1345294336,
+    "environment_messages": [],
+    "failure": " Godot exit code 139."
+  },
+  "elapsed_seconds": 14.569065,
+  "observed_boundary": {
+    "last_fixture_message": "LIVE_CAVE_OPENING",
+    "opening_ms": 943,
+    "first_ground_ms": 358,
+    "entrance_gap_ms": 585,
+    "cache_hits": 1,
+    "cache_misses": {},
+    "cache_read_ms": 44.7665,
+    "stderr_bytes": 0,
+    "semantic_report_present": false,
+    "shutdown_stage_observed": false,
+    "journal_last_stage": "terrain streaming started",
+    "journal_last_sequence": 8,
+    "journal_physics": "Jolt Physics",
+    "journal_physics_threaded": false,
+    "runner_deadline_or_memory_kill_recorded": false
+  },
+  "next_source_phases": [
+    {
+      "order": 1,
+      "source": "tools/csharp/CaveLiveOverhaulCheck.cs",
+      "line": 197,
+      "operation": "Existing 3000ms opening-after-ground assertion; recorded gap585ms satisfies it."
+    },
+    {
+      "order": 2,
+      "source": "tools/csharp/CaveLiveOverhaulCheck.cs",
+      "line": 199,
+      "operation": "Wait for nonempty committed terrain, zero uncovered cave borders and no preview overlap; ProcessFrame yields keep live streaming active."
+    },
+    {
+      "order": 3,
+      "source": "tools/csharp/CaveLiveOverhaulCheck.cs",
+      "line": 207,
+      "operation": "180 orbit frames with radius64m and height65m; camera motion triggers terrain/cave planning, publication, previews and cell retirement."
+    },
+    {
+      "order": 4,
+      "source": "tools/csharp/CaveLiveOverhaulCheck.cs",
+      "line": 218,
+      "operation": "Frontier audit reads resident native nodes, collision layers and shapes."
+    },
+    {
+      "order": 5,
+      "source": "tools/csharp/CaveLiveOverhaulCheck.cs",
+      "line": 219,
+      "operation": "Move to the selected deep chamber, await PhysicsFrame, require a visible cave cell and a real downward24m IntersectRay floor hit."
+    },
+    {
+      "order": 6,
+      "source": "tools/csharp/CaveLiveOverhaulCheck.cs",
+      "line": 238,
+      "operation": "Wait for position_ready at depth, then repeat frontier audit."
+    },
+    {
+      "order": 7,
+      "source": "tools/csharp/CaveLiveOverhaulCheck.cs",
+      "line": 258,
+      "operation": "LIVE_CAVE_OVERHAUL result print; absent from the failed process."
+    }
+  ],
+  "localization_limit": "There is no progress marker between OPENING and OVERHAUL. The crash cannot be assigned to a specific one of these phases, nor to the opening commit, from this log.",
+  "same_build_deep_comparison": {
+    "record": {
+      "mode": "live-cave-from-deep",
+      "passed": true,
+      "started_utc": "2026-12-01T09:36:11.9906506Z",
+      "completed_utc": "2026-12-01T09:36:31.6936691Z",
+      "exit_code": 0,
+      "deadline_seconds": 360,
+      "assembly_sha256": "f710d8c5f27607e80cc20f1615716a4ab8ddf8f806106b9f389fc3c5852fe98d",
+      "report_mode": "live-cave-from-deep",
+      "sampled_peak_private_bytes": 1258233856,
+      "environment_messages": [],
+      "failure": ""
+    },
+    "checks": 2734,
+    "fixture_identical_to_failed_surface_log": true,
+    "measurements": {
+      "active_collision_frontiers_checked": 35,
+      "deep_cells_settled_ms": 7763,
+      "deep_chamber": [
+        1249.54541015625,
+        -289.440948486328,
+        246.214920043945
+      ],
+      "deep_floor_ready_ms": 412,
+      "deep_rock_cover_m": 371.326416921896,
+      "dropouts": 0,
+      "entrance_after_visible_ground_ms": 2084,
+      "entrance_cache": {
+        "capacity_deferrals": 1,
+        "hits": 4,
+        "misses": {},
+        "pending": false,
+        "read_ms": 567.5153,
+        "waiting_columns": 0,
+        "waiting_for_capacity": false,
+        "worst_read_ms": 278.8602
+      },
+      "entrance_open_ms": 4047,
+      "first_fine_ground_ms": -1,
+      "fixture_region": "(0, 0)",
+      "fixture_regions": [
+        {
+          "region": "(0, 0)",
+          "supported_deep_points": 44
+        }
+      ],
+      "ground_observed_before_entrance": true,
+      "initial_position": [
+        1249.54541015625,
+        -289.440948486328,
+        246.214920043945
+      ],
+      "invisible_frontiers_checked": 385,
+      "mouth": [
+        853.893127441406,
+        62.0328559875488,
+        79.0828475952148
+      ],
+      "nearest_eligible_exit_horizontal_m": 202.375411987305,
+      "selected_exit_horizontal_m": 429.504211425781,
+      "solid_ground_before_open_checks": 0,
+      "stable_lod_frames": 180,
+      "started_deep_underground": true
+    },
+    "limitation": "Same downstream code passed from a different warm streaming state. Deep-start had4 cache hits at opening versus1 in the failed surface-start; this does not reproduce the same active jobs, cells, parent cuts, or collection timing."
+  },
+  "checkpoint10_to_build29_compiled_changes": [
+    {
+      "path": "scripts/csharp/caves/CaveStreamer.cs",
+      "change": "modified",
+      "archived_sha256": "b8127e2bb18652092b24680fbe2502675990110afa37efdb05c4a767d06d1d85",
+      "checkpoint10_git_blob": "86fdeef44764c3b2443e654ee27a39588dc35bb8",
+      "archived_git_blob": "4038057c15363f14f6e0487d480a43a132b52982"
+    },
+    {
+      "path": "scripts/csharp/terrain/ChunkTerrainFlightSurface.cs",
+      "change": "modified",
+      "archived_sha256": "04f2f5abf002048fb566cf40b6dd500b8b26e38ad5133f4eba050fff984cb4d7",
+      "checkpoint10_git_blob": "aa0ecf0b698c61f0da32165543aa6ec75286db4b",
+      "archived_git_blob": "558b4b3c2eff88746930fb45f6a172ae845d1d46"
+    },
+    {
+      "path": "scripts/csharp/terrain/ChunkTerrainPreviewDiagnostics.cs",
+      "change": "added",
+      "archived_sha256": "246518895972618cef5ac7854aa2e52f6f1819ca276ac3198b05285393f8995a",
+      "checkpoint10_git_blob": null,
+      "archived_git_blob": "b3b34d4b1c1b71432e6073be2801d9a158c7c7c7"
+    },
+    {
+      "path": "scripts/csharp/terrain/ChunkTerrainPreviewSeams.cs",
+      "change": "modified",
+      "archived_sha256": "2e46b760e86269fbf121e5150e80c44fa7d26159e1881e0496a50876e4ccbd64",
+      "checkpoint10_git_blob": "4d438c80deddc85baf172abd1a5702370ffc01b4",
+      "archived_git_blob": "ebfe9621164f5410027fd08ac3b3077c67978514"
+    },
+    {
+      "path": "scripts/csharp/terrain/ChunkTerrainRings.cs",
+      "change": "modified",
+      "archived_sha256": "62a71c88787197209252dd5fa301e8d9a8ff62cfdd9b691e2f4b892a6d5f3cbf",
+      "checkpoint10_git_blob": "5241f6512fc53726136e5505e87d104d1416e26c",
+      "archived_git_blob": "ef9898fd15e0ad5f7fb11326efaead9c0b23062b"
+    },
+    {
+      "path": "tools/csharp/CaveEntranceProximityChecks.cs",
+      "change": "added",
+      "archived_sha256": "1fea21a4471ae2d49a85f6ac895b8a73e2a7d28e9ca0ee1b734d80f720daf476",
+      "checkpoint10_git_blob": null,
+      "archived_git_blob": "c7814e12e5a07e13a66decdf46dfa81ae7bf62ee"
+    },
+    {
+      "path": "tools/csharp/MigrationChecks.cs",
+      "change": "modified",
+      "archived_sha256": "b87c96eeb505304a96032cca3956adf652e85fca76e4987746d37f224b9be6b4",
+      "checkpoint10_git_blob": "e8b8b82dfe809fc2bad733c2852a8f037b82a419",
+      "archived_git_blob": "69f76f95ab19dbcefc274e8c90c5dd98176e42fc"
+    }
+  ],
+  "diff_interpretation": [
+    "ApproachingEntrance changes transient iteration/allocation only. It adds no resource disposal, persistent cache, worker, or scene mutation; exact parity/allocation fixture passed in this same batch.",
+    "The only newly explicit native-container disposal on this route is using var arrays=data.Arrays.Duplicate() in the flight preview fit. It owns a fresh wrapper and has one lexical Dispose after synchronous mesh upload.",
+    "Mesh terrain_cpu_arrays metadata receives a native Variant value. Pinned Godot4.6.1 Duplicate/CreateFromArray/set_meta implementations copy or reference-count native values; no same managed Array wrapper escapes through metadata. No use-after-dispose or double Dispose is demonstrated by this source path.",
+    "Seam/frame diagnostic collection requires terrain-thread-cpu. The ordinary live scene launcher passes only live-procedural-cave, so these added observation branches are inactive. Its non-diagnostic vertex-fit loop retains the prior operations.",
+    "Proximity test registration is not selected by the live scene mode. The live fixture and the seven listed native/upload ownership helpers are unchanged from checkpoint10."
+  ],
+  "unchanged_active_owner_sources": [
+    {
+      "path": "tools/csharp/CaveLiveOverhaulCheck.cs",
+      "sha256": "b95d606df7ec9885d74bc9866ab265219e7862ef6d0f17dcbd4d4e6d5eca4145"
+    },
+    {
+      "path": "scripts/csharp/caves/CaveCellUpload.cs",
+      "sha256": "2882365ce47e63c2421f9ce88bd5ec89a42af672184e49e1374689d2ea5e18dc"
+    },
+    {
+      "path": "scripts/csharp/caves/CaveParentCollisionPreparation.cs",
+      "sha256": "fa69b03d533afa8e3ca64ff88bb50212ca0f685e69d9420d001be7a791a9c516"
+    },
+    {
+      "path": "scripts/csharp/caves/CaveSurfaceTransaction.cs",
+      "sha256": "6f0c06eb03ed9999daf994c7819bf753e2c8d0469e676cbf2fcd4bf356fa9fc1"
+    },
+    {
+      "path": "scripts/csharp/caves/CaveStreamFrontiers.cs",
+      "sha256": "297b6090a47c1800e99d206874e099230e7eeab9453faa5e3cc9fe1662137892"
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainPhysicsPreparation.cs",
+      "sha256": "fa98ea38ca9124eafa4661516e5bc7c54d014e81f672f90bf53dd86041b52502"
+    },
+    {
+      "path": "scripts/csharp/terrain/ChunkTerrainUploads.cs",
+      "sha256": "aae04df4b2747011328305ed94c01c1c7135e65e6f7c7289539f7c35d4842479"
+    }
+  ],
+  "active_native_boundaries": [
+    "Main thread: terrain publication/rebind sets materials and collision shapes; preview/seam updates create and replace meshes; completed cave cells attach to the scene; retired cells disable collision then QueueFree.",
+    "Cave native preparation lane: one Task reads ticket-held immutable shapes through a private inactive Jolt direct space. Ticket completion joins before attachment or deferred detached-node destruction.",
+    "Main thread fixture: frontier getters and live-world IntersectRay after PhysicsFrame.",
+    "CLR finalizers may run during any awaited frame; the log identifies neither the faulting thread nor the resource type."
+  ],
+  "separation_from_ci": "Checkpoint10 CI flight/turn wrote passing semantic reports and terrain-shutdown-completed before exit139 with Jolt leak messages. This local process has neither result nor shutdown messages. A shared cause is unproved.",
+  "native_capture_must_resolve": [
+    "Signal, native fault address and faulting thread identity.",
+    "All-thread native stacks distinguishing main mesh/physics/node work, the private collision-preparation Task, numerical workers, and CLR finalization.",
+    "Whether any engine teardown or PhysicsServer finalization has begun; current evidence says no observed terrain shutdown.",
+    "The exact fixture phase; if native stacks do not establish it, a separately identified opt-in phase-marker fixture may localize an otherwise unchanged run."
+  ],
+  "official_sources": [
+    {
+      "url": "https://github.com/godotengine/godot/blob/4.6.1-stable/modules/mono/glue/GodotSharp/GodotSharp/Core/Array.cs",
+      "relevance": "Duplicate returns a new owning wrapper; public Dispose suppresses that wrapper finalizer."
+    },
+    {
+      "url": "https://github.com/godotengine/godot/blob/4.6.1-stable/modules/mono/glue/runtime_interop.cpp",
+      "git_blob": "b1f52e15306ef447473dbf03a7b93b8d98efc194",
+      "relevance": "godotsharp_array_duplicate constructs a copied Array; godotsharp_variant_new_array constructs Variant(*p_arr)."
+    },
+    {
+      "url": "https://github.com/godotengine/godot/blob/4.6.1-stable/core/object/object.cpp",
+      "git_blob": "c49962c7f0208ee15aca9b4391bf050a7342d9f4",
+      "relevance": "Object.set_meta stores a Variant value, not a managed Array wrapper."
+    }
+  ],
+  "causal_attribution": "None. A clean same-build deep run and source-level ownership review do not dismiss the failed process or establish that the new allocation change caused it."
+}

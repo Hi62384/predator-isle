@@ -1,0 +1,6 @@
+terrain-transition-allocation: PASS; sampled private peak 220.7 MiB
+Transition allocation checks passed: 9422.
+terrain-saved-configuration-owner: PASS; sampled private peak 650.3 MiB
+Fixed saved configuration owner checks passed: 242
+terrain-restart: PASS; sampled private peak 626.5 MiB
+Terrain restart checks passed: 218; 6 active-world restarts; 0 shader interruptions.

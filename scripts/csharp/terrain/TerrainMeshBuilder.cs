@@ -21,12 +21,24 @@ public partial class TerrainMeshBuilder : RefCounted
     // abandon) the default C# Resource graph. Repeated transient cached
     // wrappers can race Godot's managed finalizer during large workloads.
     private Resource? settingsResource;
+    private TerrainResourceScope? settingsResources;
     public Resource settings
     {
-        get => settingsResource ??= GD.Load<Resource>("res://config/world/terrain_settings.tres");
+        get => settingsResource ??= TerrainSavedConfiguration.Load<Resource>("res://config/world/terrain_settings.tres");
         set => settingsResource=value;
     }
     public bool profile_build { get; set; }
+    protected override void Dispose(bool disposing)
+    {
+        try
+        {
+            // RefCounted C# scripts receive no native predelete notification.
+            // Explicit worker disposal follows its join and releases the lease
+            // even when a native pool still references the worker itself.
+            if(disposing){settingsResources?.Dispose();settingsResources=null;}
+        }
+        finally{base.Dispose(disposing);}
+    }
     public bool prune_unused_halo { get; set; } = true;
     public bool interleave_badlands_normals { get; set; } = true;
     public bool cache_dense_payloads { get; set; }
@@ -128,14 +140,18 @@ public partial class TerrainMeshBuilder : RefCounted
     public double[] _extra_weights => _native_regions.extra_weights;
     private double P(string key) => settings.Get(key).AsDouble();
     private bool B(string key) => settings.Get(key).AsBool();
-    private Resource R(string key) => settings.Get(key).AsGodotObject() as Resource ?? key switch
+    private Resource R(string key)
     {
+        var resource=settings.Get(key).AsGodotObject() as Resource ?? key switch
+        {
         "mountain" => new MountainSettings(), "forest" => new ForestSettings(), "savanna" => new SavannaSettings(),
         "swamp" => new SwampSettings(), "rocky_coast" => new RockyCoastSettings(), "beach" => new BeachSettings(),
         "tropical" => new TropicalSettings(), "badlands" => new BadlandsSettings(),
         "jungle" => new JungleSettings(),
         _ => new BiomeExtensionSettings()
-    };
+        };
+        return settingsResources?.Retain(resource)??resource;
+    }
     public void _setup_noise(FastNoiseLite noise, long seed, double frequency, int octaves, double gain)
     {
         noise.Seed = unchecked((int)seed); noise.NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth; noise.Frequency = (float)frequency;
@@ -148,6 +164,10 @@ public partial class TerrainMeshBuilder : RefCounted
     internal bool RingFeaturesEnabled { get; private set; }
     public void _configure_noise()
     {
+        var retained=new TerrainResourceScope();
+        try{retained.Retain(settings);}
+        catch{retained.Dispose();throw;}
+        var previous=settingsResources;settingsResources=retained;previous?.Dispose();
         _extras.Clear(); _extras.Resize(8); _extra_coverage = new double[8]; _extras_enabled = false;
         for (int i = 0; i < 8; i++)
         {
@@ -166,7 +186,7 @@ public partial class TerrainMeshBuilder : RefCounted
         if (B("rocky_coast_enabled") || B("beaches_enabled"))
         {
             var coastSettings=R("rocky_coast");
-            if(!B("rocky_coast_enabled")){coastSettings=coastSettings.Duplicate();coastSettings.Set("coverage",0);}
+            if(!B("rocky_coast_enabled")){coastSettings=settingsResources.Retain(coastSettings.Duplicate());coastSettings.Set("coverage",0);}
             _coast = new RockyCoastSampler(); _coast.configure(coastSettings, world_seed, this); _coast.profile = profile_build; _coast_limit = _coast.max_width();
             if (B("beaches_enabled")) _coast_limit *= 2;
         }

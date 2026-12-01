@@ -1,0 +1,1036 @@
+{
+  "schema_version": 1,
+  "status": "Qualified diagnostic evidence; no new performance acceptance claim and no proposed production delta applied.",
+  "created_utc": "2026-12-01T08:26:58.062931+00:00",
+  "purpose": "Attribute remaining managed allocations using standard EventPipe on unchanged checkpoint8/build22, then propose bounded source changes for later functional and controlled performance verification.",
+  "candidate": {
+    "published_checkpoint": "b45c36464b0dd290e33df0d55a9f9299517f8864",
+    "game_pe_sha256": "4a9032d0874117d43c8f5ea71a345a8426592b3d80c8ecb685b803186f623bfd",
+    "godot": "4.6.1 mono Linux",
+    "dotnet_runtime": "8.0.34",
+    "fixture": "res://tools/csharp/terrain_throughput_check.tscn; saved main scene, configured distance, four workers, unchanged 420m flight",
+    "source_and_input_identity": "Both archived identity manifests include all source, PE, project, saved-scene and configured-resource hashes; controllers checked these before and after the target. Both games exited zero with no engine ERROR lines and zero coverage holes."
+  },
+  "tools": {
+    "acquisition": "One isolated official dotnet-trace NuGet acquisition under runtime/profiling, without project dependency or global tool changes. Unix diagnostic-socket creation was denied before the initial target launch, so both actual captures used CoreCLR startup EventPipe streaming files rather than IPC attachment.",
+    "package": {
+      "name": "dotnet-trace",
+      "version": "9.0.661903",
+      "bytes": 10919853,
+      "sha256": "32a77ccff7ad01b22cf946f95319670269a5d3855525f978d1198d00a63e5f9a",
+      "url": "https://api.nuget.org/v3-flatcontainer/dotnet-trace/9.0.661903/dotnet-trace.9.0.661903.nupkg"
+    },
+    "bundled_libraries": {
+      "dotnet-trace.dll": {
+        "bytes": 128584,
+        "sha256": "2291a64917dcdd2e1e8042ee1bbd2a760ca242e5a9ba3f162862e454c6aa1a55"
+      },
+      "Microsoft.Diagnostics.Tracing.TraceEvent.dll": {
+        "bytes": 3218504,
+        "sha256": "7ad04f5abbd704e8bd9c7b29f9aeab951f20cdc5d5c8e701f256be52a6e8543e"
+      },
+      "Microsoft.Diagnostics.FastSerialization.dll": {
+        "bytes": 76320,
+        "sha256": "4cce4b44f8e2dcfda8a67bc4e8131d22c63d06e38c23793728906bed51d34523"
+      },
+      "Microsoft.Diagnostics.NETCore.Client.dll": {
+        "bytes": 151064,
+        "sha256": "e2cc9e1f6c97b3c4ee45ebabaa92408eb9b2fc81cb08ceeb342fe48bf79db15f"
+      }
+    },
+    "versions": {
+      "TraceEvent": "3.1.23",
+      "FastSerialization": "3.1.23",
+      "NETCore.Client": "0.2.661903"
+    },
+    "decoder": {
+      "original_type_gc_pe_sha256": "2f4c73234c8448759f426a9e1639c99cdb6be8867a16238a6590acc9d6e50356",
+      "named_stack_pe_sha256": "af28169d15dadc765b5332f31ff04342f7f2e4c3b9d3992c676901a416f7c569",
+      "accounting_selftest_checks": 12,
+      "raw_stack_resolver_selftest_checks": 19,
+      "named_build": {
+        "path": "runtime/profiling/decoder/stack-build-receipt.json",
+        "sha256": "db9f649b0fa71d6f5081716c2f393407721106fa2d6bd3d3fd6c8bc1a91eaa3c",
+        "bytes": 664
+      },
+      "named_selftest": {
+        "path": "runtime/profiling/decoder/stack-self-test-receipt.json",
+        "sha256": "91b6e4fb965d80a86596b4a91ad320a81c64fa1e1f53a53aa9b86880418ad4dc",
+        "bytes": 594
+      },
+      "implementation": "Direct EventPipeEventSource prefix parse. Named decoding pins TraceEvent SHA/version and 64-bit little-endian struct layout, copies at most 64 managed PCs from the parser-owned callback buffer with size/count guards, and resolves only recorded active load/unload method ranges. No target memory, native-symbol guessing, ETLX or fabricated stream terminator.",
+      "named_range_rule": "Current load<=sample<unload and start<=PC<end; distinct overlapping named ranges are unresolved ambiguity. Caller frames may use PC-1 only when the exact PC has no active range. No future load, nearest-address guess or symbol-server lookup."
+    },
+    "controllers": {
+      "original_preserved_source": {
+        "path": "verification/build22/allocation-file-1/controller.py",
+        "sha256": "5e03ecec57763f59ec66e5e681b0f46793056cff428c84815d81f1faaf499a9e",
+        "bytes": 5845
+      },
+      "original_provenance_limit": "The first receipt predates the controller-hash field; this is the preserved original script identity, not a claimed at-launch hash receipt.",
+      "named_controller": {
+        "path": "verification/capture-allocation-file.py",
+        "sha256": "97500764f78078e035acc84267864209a3a604d21d513ae36cc096f2d666eed4",
+        "bytes": 7169
+      },
+      "named_run_recorded_sha256": "97500764f78078e035acc84267864209a3a604d21d513ae36cc096f2d666eed4"
+    },
+    "tool_receipts": [
+      {
+        "path": "runtime/profiling/tool-acquisition.json",
+        "sha256": "6a4e1040dcfbc5a25734ca679ae725836520cd2c60da073da054097a3f4ad420",
+        "bytes": 1133
+      },
+      {
+        "path": "runtime/profiling/tool-validation.json",
+        "sha256": "3922eb97f21dbb5f00d1837d9b6b450832f3a8205443828d1b06a53b17922565",
+        "bytes": 5319
+      }
+    ]
+  },
+  "original_verbose_capture": {
+    "provider": "Microsoft-Windows-DotNETRuntime:8003:5",
+    "streaming_buffer_mib": 64,
+    "owned_process_bound_s": 60,
+    "target_elapsed_s": 29.946961732999625,
+    "game_exit_code": 0,
+    "inputs_unchanged": true,
+    "holes": 0,
+    "artifacts": [
+      {
+        "path": "verification/build22/allocation-file-1/allocation.nettrace",
+        "bytes": 176782170,
+        "sha256": "6de9db4232b8d270b0b187f96c8055842a98ebdf7aecf20324f252bb9c0678e9"
+      },
+      {
+        "path": "verification/build22/allocation-file-1/identity.json",
+        "bytes": 55215,
+        "sha256": "4e2b915d258a9dd4cfb22b7547fd14e522d92b35d63100f37a9ae60790b112bb"
+      },
+      {
+        "path": "verification/build22/allocation-file-1/receipt.json",
+        "bytes": 2182,
+        "sha256": "21a8f8a0e5c81ad7ccb6c907697c2e78bfe0bbd5b8f1001883f48b9b3f3fed63"
+      },
+      {
+        "path": "verification/build22/allocation-file-1/game.log",
+        "bytes": 154880,
+        "sha256": "4ae6225536c181e1bd38dd8d9cdf71e2a4b8a2bf4fa1b65f9c3d4e1ca81c81ae"
+      },
+      {
+        "path": "verification/build22/allocation-file-1/throughput.json",
+        "bytes": 173876,
+        "sha256": "029000b61be059767d354a6b2146021cd03f601d4bc93f3578ebf55791f7f7e8"
+      },
+      {
+        "path": "verification/build22/allocation-file-1/output-arrivals.jsonl",
+        "bytes": 15066,
+        "sha256": "ff6c4f1d987839a488bb76bad683676a3ad3a877d3a2a73cae1444c73681f60b"
+      },
+      {
+        "path": "verification/build22/allocation-file-1/streamed-prefix-fixed.json",
+        "bytes": 536903,
+        "sha256": "b617555abcb94a982dbd9d9f08421b25beceeadf917e14a00927aed272e93141"
+      },
+      {
+        "path": "verification/build22/allocation-file-1/stream-fixed-decode-receipt.json",
+        "bytes": 925,
+        "sha256": "ffbc340a3837f092dc93614e4c89a22b92a4c593b518a95bb51b023aa99e3910"
+      },
+      {
+        "path": "verification/build22/allocation-file-1/analysis.json",
+        "sha256": "ffb8be84dff9ea6acce628d53a7806621095603c11c92fe591623dea485f48f4",
+        "bytes": 37425
+      },
+      {
+        "path": "verification/build22/allocation-file-1/controller.py",
+        "sha256": "5e03ecec57763f59ec66e5e681b0f46793056cff428c84815d81f1faaf499a9e",
+        "bytes": 5845
+      },
+      {
+        "path": "verification/build22/allocation-file-1/lossless-archive.json",
+        "sha256": "bcfeda97613e26debe633a954e74cdf8ffb8a8ec4b8deb5d9db453fbd5b419f4",
+        "bytes": 660
+      }
+    ],
+    "lossless_archive": {
+      "utc": "2026-12-01T08:15:58.644858+00:00",
+      "raw_path": "/workspace/scratch/652c81619d58/verification/build22/allocation-file-1/allocation.nettrace",
+      "raw_bytes": 176782170,
+      "raw_sha256": "6de9db4232b8d270b0b187f96c8055842a98ebdf7aecf20324f252bb9c0678e9",
+      "gzip_path": "/workspace/scratch/652c81619d58/verification/build22/allocation-file-1/allocation.nettrace.gz",
+      "gzip_bytes": 39431837,
+      "gzip_sha256": "af2f7872827bca0ab9e6189362ec15391f87e38a0d12233b21923bb82d4b0e39",
+      "full_decompression_sha256_verified": true
+    },
+    "decode": {
+      "status": "partial_streamed_prefix",
+      "exit_code": 2,
+      "error": "System.FormatException: Read past end of stream.",
+      "events": 7296099,
+      "last_trace_ms": 29364.907491,
+      "reported_loss": 0,
+      "method_loader_events": 0,
+      "rundown_events": 0,
+      "named_stacks_available": false,
+      "valid_prefix_decoder_output": "streamed-prefix-fixed.json",
+      "superseded_attempts": "TraceEvent3.1.23 ETLX conversion failed with FormatException at the next block header, after reading the captured prefix. Its2M-event ETLX bound would also have truncated the output around11.5s; it is not used for allocation conclusions. Failure log/receipt preserved. The first direct pass established raw event counts but did not register CLR typed templates, so it reported zero allocation aggregation. Corrected explicit Clr.All subscription produced14,481 typed allocation ticks. Both attempts are preserved; only streamed-prefix-fixed.json supports type/GC conclusions."
+    },
+    "allocation": {
+      "samples": 14481,
+      "weighted_bytes": 1981577912,
+      "process_leader_tid6_weighted_bytes": 294731584,
+      "no_caller_attribution": "Types/thread IDs alone do not identify an allocating project function."
+    },
+    "gc": {
+      "completed_collections": 246,
+      "completed_suspension_envelopes": 256,
+      "sum_suspension_envelopes_ms": 8671.05142099999,
+      "sum_collection_durations_ms": 9950.349309999996,
+      "peak_reported_heap_bytes": 235458072,
+      "finalize_object_events": 2355604,
+      "set_gc_handle_events": 2480218,
+      "destroy_gc_handle_events": 2440492
+    },
+    "interference": {
+      "this_capture_streaming_p99_ms": 72.452,
+      "this_capture_streaming_worst_ms": 145.178,
+      "this_capture_process_allocated_counter_bytes": 1931712160,
+      "this_capture_terrain_worker_allocated_counter_bytes": 876788848,
+      "this_capture_frame_total_allocated_counter_bytes": 217317360,
+      "inferred_decoder_build_overlap_utc": [
+        "2026-12-01T07:42:20.601387Z",
+        "2026-12-01T07:42:24.369799Z"
+      ],
+      "conservative_filesystem_build_bound_utc": [
+        "2026-12-01T07:42:20.429739Z",
+        "2026-12-01T07:42:24.369799Z"
+      ],
+      "build_overlap_evidence": "3.768412119s recorded build subprocess elapsed; Program.cs mtime07:42:20.429739Z, Decoder.dll mtime07:42:24.253797Z, completed build.log mtime07:42:24.369799Z. Explicit start/end UTC were not recorded; do not present the inferred interval as an exact timestamp receipt.",
+      "limit": "GCHandle/finalizer tracing generated millions of records and the diagnostic shows substantial timing perturbation. Concurrent isolated decoder compilation overlaps the stated early interval. This run cannot replace or be pooled into the controlled cohort, or quantify an uninstrumented worst-frame regression."
+    }
+  },
+  "named_capture": {
+    "provider": "Microsoft-Windows-DotNETRuntime:39:5",
+    "keywords": "GC 0x1 | Loader 0x8 | JIT 0x10 | NGen 0x20. GCHandle 0x2 omitted; public FinalizeObject is still included in GC.",
+    "streaming_buffer_mib": 64,
+    "owned_process_bound_s": 60,
+    "target_elapsed_s": 23.463757351000822,
+    "game_exit_code": 0,
+    "inputs_unchanged": true,
+    "holes": 0,
+    "external_build_overlap": false,
+    "artifacts": [
+      {
+        "path": "verification/build22/allocation-named-1/allocation.nettrace",
+        "bytes": 62580678,
+        "sha256": "266c79450c54b02e268111187e590eec0b03fe16698f9d2de0e94fad35e09efb",
+        "identity_verified_by": "Capture receipt and decoder each hashed this same immutable input; decoder reports unchanged=true."
+      },
+      {
+        "path": "verification/build22/allocation-named-1/receipt.json",
+        "bytes": 2430,
+        "sha256": "fffb419e398a2c90ba467153118bfbd866e6a4a1a064d9f7fe14aa7b955844be"
+      },
+      {
+        "path": "verification/build22/allocation-named-1/identity.json",
+        "bytes": 55218,
+        "sha256": "ed4cf6fd97d6c12e9a51f44511413ccd8083586282ac7bb9a39e6f28be678d01"
+      },
+      {
+        "path": "verification/build22/allocation-named-1/throughput.json",
+        "bytes": 170868,
+        "sha256": "726a7967c646a915daf89b0d52ef80129bc3a6988543043ed0782c22d97296c9"
+      },
+      {
+        "path": "verification/build22/allocation-named-1/game.log",
+        "bytes": 150909,
+        "sha256": "4a1533773165bede31828546cd46fdef2258fb3504d9ab931bd81bf8e338d955"
+      },
+      {
+        "path": "verification/build22/allocation-named-1/output-arrivals.jsonl",
+        "bytes": 10243,
+        "sha256": "64133cd5a6129cea730369a6902f3946a3bac7b27b3ee7ab4d99dc8b2a816e82"
+      },
+      {
+        "path": "verification/build22/allocation-named-1/allocation-stacks.json",
+        "bytes": 1105163,
+        "sha256": "d95495f5c4b519f539b06a6b345b649b794b62f7941a4fdd0833b37de37ade03"
+      },
+      {
+        "path": "verification/build22/allocation-named-1/stack-decode-receipt.json",
+        "bytes": 931,
+        "sha256": "078073e185a199de2beafdcf3cf434d9475a9f48086dadb9bcb974555cc04741"
+      },
+      {
+        "path": "verification/build22/allocation-named-1/stack-decode.log",
+        "bytes": 375,
+        "sha256": "1d3c0bfe0d2582a62675dc6033669d0af35efa5b2811702d4dbd162a536c833b"
+      },
+      {
+        "path": "verification/build22/allocation-named-1/analysis.json",
+        "sha256": "a9c4ef18f129fdd743b13f708feb83057e9597ed1a61ddabb21f5c0212c9ead4",
+        "bytes": 44275
+      }
+    ],
+    "decode": {
+      "status": "partial_streamed_prefix",
+      "exit_code": 2,
+      "error": "System.FormatException: Read past end of stream.",
+      "events": 2378204,
+      "last_trace_ms": 22823.247497,
+      "reported_loss": 0,
+      "rundown_events": 0,
+      "method_loader_events": 52541,
+      "samples": 14532,
+      "weighted_bytes": 2013531496,
+      "raw_stacks": 14532,
+      "named_samples": 14526,
+      "project_samples": 14433,
+      "named_bytes": 2012891856,
+      "project_bytes": 1995701288,
+      "frames": 216606,
+      "named_frames": 194127,
+      "ambiguous_frames": 0,
+      "invalid_stacks": 0,
+      "truncated_stacks": 0,
+      "sample_overflow": 0,
+      "stack_overflow": 0,
+      "aggregate_overflow": 0,
+      "method_ranges": 17475,
+      "unmatched_unloads": 0
+    },
+    "gc": {
+      "completed_collections": 246,
+      "sum_collection_durations_ms": 2169.7077019999897,
+      "completed_suspension_envelopes": 257,
+      "sum_suspension_envelopes_ms": 1722.5556170000173,
+      "peak_reported_heap_bytes": 226309976,
+      "interval_quality": {
+        "open_gc_collections": 0,
+        "open_suspensions": 0,
+        "unmatched_gc_ends": 0,
+        "unmatched_pause_events": 0,
+        "duplicate_gc_starts": 0,
+        "duplicate_suspensions": 0,
+        "omitted_gc_intervals": 0,
+        "omitted_pause_intervals": 0
+      }
+    },
+    "largest_suspension": {
+      "pid": 6,
+      "clr": 0,
+      "count": 130,
+      "reason": "SuspendForGC",
+      "start_ms": 9278.116638,
+      "suspended_ms": 9278.208845,
+      "restart_ms": 9302.584339,
+      "end_ms": 9302.65172,
+      "duration_ms": 24.53508200000033
+    },
+    "diagnostic_only_fixture_values": {
+      "first_visible_ms": 3094,
+      "initial_complete_ms": 10370,
+      "initial_requested_tiles": 312,
+      "initial_active_tiles": 312,
+      "requested_tiles": 299,
+      "local_publications": 47,
+      "managed_process_allocated_bytes": 1955174248,
+      "managed_worker_allocated_bytes": 875051136,
+      "streaming_p95_ms": 10.922,
+      "streaming_p99_ms": 18.518,
+      "streaming_worst_ms": 35.923,
+      "sampled_peak_working_set_bytes": 932528128,
+      "holes": 0,
+      "coverage_samples": 6480
+    }
+  },
+  "allocation_mapping": {
+    "first_project_rule": "Each sample contributes once to its first named PredatorIsle frame in leaf-to-root order; inlined helpers can appear under their containing caller. This is allocation-stack attribution, not exclusive CPU cost.",
+    "rank_limit": "Only the largest 48 first-project callers are exported globally. The selected main-thread rows are a projection of that bounded list, not a complete main-thread ranking.",
+    "main_thread_evidence": "TID 6 is the process leader and records the Godot CSharpInstanceBridge -> Node/Node3D -> ChunkTerrain._Process -> TickRings stacks. It is identified by those actual stacks, not first-seen order alone.",
+    "tid6_total_weighted_bytes": 288064048,
+    "selected_main_thread_first_project": [
+      {
+        "method": "PredatorIsle.Terrain.TerrainRingStream.EnsurePriorities instance void  ()",
+        "tid6_sampled_bytes": 23185776,
+        "all_thread_first_project_sampled_bytes": 23185776
+      },
+      {
+        "method": "PredatorIsle.Terrain.TerrainVertexProducts.ToArrays instance class Godot.Collections.Array  (class Grid)",
+        "tid6_sampled_bytes": 20198360,
+        "all_thread_first_project_sampled_bytes": 20986008
+      },
+      {
+        "method": "PredatorIsle.Caves.CaveStreamer.ApproachingEntrance instance bool  (value class Godot.Vector3,float64)",
+        "tid6_sampled_bytes": 17222896,
+        "all_thread_first_project_sampled_bytes": 17222896
+      },
+      {
+        "method": "PredatorIsle.Caves.CaveSurfaceRenderer.node instance class Godot.Collections.Dictionary  (class Godot.Collections.Dictionary,class Godot.Collections.Dictionary,class Godot.ShaderMaterial,int32,bool,bool)",
+        "tid6_sampled_bytes": 16157064,
+        "all_thread_first_project_sampled_bytes": 16157064
+      },
+      {
+        "method": "PredatorIsle.Caves.CaveSurfaceTransaction.baseline instance class Godot.Collections.Dictionary  (class Godot.MeshInstance3D)",
+        "tid6_sampled_bytes": 14320736,
+        "all_thread_first_project_sampled_bytes": 14320736
+      },
+      {
+        "method": "PredatorIsle.Terrain.TerrainRingStream.LatticeJobPending instance bool  (value class Key)",
+        "tid6_sampled_bytes": 10307184,
+        "all_thread_first_project_sampled_bytes": 10307184
+      },
+      {
+        "method": "PredatorIsle.Terrain.TerrainRingStream.TryStartPreparation instance void  (int32)",
+        "tid6_sampled_bytes": 9465456,
+        "all_thread_first_project_sampled_bytes": 9465456
+      },
+      {
+        "method": "PredatorIsle.Terrain.TerrainRingStream.PublicationLatencySnapshot instance class Godot.Collections.Array  ()",
+        "tid6_sampled_bytes": 9266568,
+        "all_thread_first_project_sampled_bytes": 9266568
+      },
+      {
+        "method": "PredatorIsle.Terrain.TerrainResourceScope.Retain instance generic !!0  (!!0)",
+        "tid6_sampled_bytes": 9234176,
+        "all_thread_first_project_sampled_bytes": 9234176
+      }
+    ],
+    "nested_inclusive_examples": [
+      {
+        "method": "PredatorIsle.Terrain.ChunkTerrain._Process instance void  (float64)",
+        "tid6_sampled_bytes": 223341472,
+        "all_thread_sampled_bytes": 223341472
+      },
+      {
+        "method": "PredatorIsle.Terrain.ChunkTerrain.TickRings instance void  (float64,value class Godot.Vector3)",
+        "tid6_sampled_bytes": 219387000,
+        "all_thread_sampled_bytes": 219387000
+      },
+      {
+        "method": "Godot.DisposablesTracker.RegisterDisposable class System.WeakReference`1<class System.IDisposable>  (class System.IDisposable)",
+        "tid6_sampled_bytes": 71917608,
+        "all_thread_sampled_bytes": 155741000
+      },
+      {
+        "method": "Godot.Variant..ctor instance void  (value class Godot.NativeInterop.godot_variant&)",
+        "tid6_sampled_bytes": 81199952,
+        "all_thread_sampled_bytes": 167272120
+      }
+    ],
+    "inclusive_warning": "The 219,387,000 bytes beneath TickRings are contained within the 223,341,472 bytes beneath _Process. Framework wrapper rows and nested project rows overlap those samples. Do not add inclusive rows or compare their sum to process allocation.",
+    "selected_targets": [
+      {
+        "method": "PredatorIsle.Terrain.TerrainRingStream.EnsurePriorities",
+        "weighted_bytes": 23185776,
+        "samples": 216,
+        "trace_ms": [
+          2971.499274,
+          22397.347368
+        ],
+        "threads": [
+          {
+            "key": 6,
+            "value": 23185776
+          }
+        ],
+        "top_representative_types": [
+          {
+            "key": "Entry[System.Int32,PredatorIsle.Terrain.TerrainWorkPriority][]",
+            "value": 9672288
+          },
+          {
+            "key": "<>c__DisplayClass125_0",
+            "value": 6373864
+          },
+          {
+            "key": "System.Func`2[Godot.Vector2,System.Boolean]",
+            "value": 5743920
+          },
+          {
+            "key": "System.Int32[]",
+            "value": 1270120
+          },
+          {
+            "key": "Entry[PredatorIsle.Terrain.TerrainRingStream+Key,PredatorIsle.Terrain.TerrainWorkPriority][]",
+            "value": 125584
+          }
+        ],
+        "interpretation": "Main-thread repeated inherited-priority dictionary and inlined BasePriority collision-interest predicate/closure."
+      },
+      {
+        "method": "PredatorIsle.Terrain.TerrainRingStream.LatticeJobPending",
+        "weighted_bytes": 10307184,
+        "samples": 97,
+        "trace_ms": [
+          3095.087662,
+          9978.175549
+        ],
+        "threads": [
+          {
+            "key": 6,
+            "value": 10307184
+          }
+        ],
+        "top_representative_types": [
+          {
+            "key": "Enumerator[PredatorIsle.Terrain.TerrainRingStream+Key,PredatorIsle.Terrain.TerrainRingStream+Job]",
+            "value": 5103552
+          },
+          {
+            "key": "<>c__DisplayClass222_0",
+            "value": 3075896
+          },
+          {
+            "key": "System.Func`2[PredatorIsle.Terrain.TerrainRingStream+Key,System.Boolean]",
+            "value": 2127736
+          }
+        ],
+        "interpretation": "Main-thread capturing Any predicate and boxed Dictionary-key enumeration; samples here are confined to loading."
+      },
+      {
+        "method": "PredatorIsle.Terrain.TerrainRingTransitions.NormalizeBoundaries",
+        "weighted_bytes": 74248984,
+        "samples": 697,
+        "trace_ms": [
+          3975.384371,
+          21938.455728
+        ],
+        "threads": [
+          {
+            "key": 28,
+            "value": 23791040
+          },
+          {
+            "key": 34,
+            "value": 20769848
+          },
+          {
+            "key": 32,
+            "value": 17772880
+          },
+          {
+            "key": 33,
+            "value": 7343344
+          },
+          {
+            "key": 31,
+            "value": 4571872
+          }
+        ],
+        "top_representative_types": [
+          {
+            "key": "System.ValueTuple`5[System.Int32,System.Single,Godot.Vector3,Godot.Color,System.Single][]",
+            "value": 52051760
+          },
+          {
+            "key": "System.Int64[]",
+            "value": 2352296
+          },
+          {
+            "key": "Entry[System.String,System.ValueTuple`3[PredatorIsle.Terrain.TerrainRingMeshGeometry+Data,System.Int32,System.Double]][]",
+            "value": 2164056
+          },
+          {
+            "key": "System.String",
+            "value": 2135816
+          },
+          {
+            "key": "System.Int32[]",
+            "value": 2029152
+          },
+          {
+            "key": "<BoundaryIndices>d__8",
+            "value": 2021520
+          },
+          {
+            "key": "System.Comparison`1[System.Int32]",
+            "value": 2019616
+          },
+          {
+            "key": "Entry[Godot.Vector3I,PredatorIsle.Terrain.TerrainRingTransitions+Working][]",
+            "value": 1709448
+          }
+        ],
+        "interpretation": "Worker-side per-patch update list growth."
+      },
+      {
+        "method": "PredatorIsle.Terrain.TerrainRingTransitions.Stitch",
+        "weighted_bytes": 60726784,
+        "samples": 571,
+        "trace_ms": [
+          3656.675274,
+          21944.743456
+        ],
+        "threads": [
+          {
+            "key": 28,
+            "value": 19932280
+          },
+          {
+            "key": 34,
+            "value": 15377904
+          },
+          {
+            "key": 32,
+            "value": 13153312
+          },
+          {
+            "key": 33,
+            "value": 7680440
+          },
+          {
+            "key": 31,
+            "value": 4264584
+          },
+          {
+            "key": 30,
+            "value": 318264
+          }
+        ],
+        "top_representative_types": [
+          {
+            "key": "System.ValueTuple`2[System.Int32,PredatorIsle.Terrain.TerrainRingLayout+Patch][]",
+            "value": 23675088
+          },
+          {
+            "key": "Patch[]",
+            "value": 4813664
+          },
+          {
+            "key": "System.Linq.OrderedEnumerable`2[Godot.Vector3I,System.Int32]",
+            "value": 4336648
+          },
+          {
+            "key": "SelectListIterator`2[System.ValueTuple`2[System.Int32,PredatorIsle.Terrain.TerrainRingLayout+Patch],Godot.Vector3I]",
+            "value": 3710200
+          },
+          {
+            "key": "Entry[Godot.Vector3I,PredatorIsle.Terrain.TerrainRingMeshGeometry+Data][]",
+            "value": 3436776
+          },
+          {
+            "key": "System.Int32[]",
+            "value": 2646448
+          },
+          {
+            "key": "System.Linq.EnumerableSorter`2[Godot.Vector3I,System.Int32]",
+            "value": 2015624
+          },
+          {
+            "key": "System.String[]",
+            "value": 2015600
+          }
+        ],
+        "interpretation": "Worker-side per-patch visit list growth and other unchanged stitching work."
+      },
+      {
+        "method": "PredatorIsle.Terrain.TerrainRingStream.PublicationLatencySnapshot",
+        "weighted_bytes": 9266568,
+        "samples": 87,
+        "trace_ms": [
+          4527.201564,
+          22715.516894
+        ],
+        "threads": [
+          {
+            "key": 6,
+            "value": 9266568
+          }
+        ],
+        "top_representative_types": [
+          {
+            "key": "Disposer",
+            "value": 4793128
+          },
+          {
+            "key": "Node[System.WeakReference`1[System.IDisposable],System.Byte]",
+            "value": 2558392
+          },
+          {
+            "key": "System.WeakReference`1[System.IDisposable]",
+            "value": 1384928
+          },
+          {
+            "key": "Godot.Collections.Dictionary",
+            "value": 530120
+          }
+        ],
+        "interpretation": "On-demand fixture diagnostics, not normal per-frame production work."
+      }
+    ],
+    "selected_actual_named_stack_prefixes": [
+      {
+        "raw_stack_id": 1010,
+        "weighted_bytes": 48543464,
+        "samples": 456,
+        "trace_ms": [
+          8574.885916,
+          21938.238823
+        ],
+        "frames_leaf_to_root_prefix": [
+          "System.Collections.Generic.List`1[System.ValueTuple`5[System.Int32,System.Single,Godot.Vector3,Godot.Color,System.Single]].set_Capacity instance void  (int32)",
+          "System.Collections.Generic.List`1[System.ValueTuple`5[System.Int32,System.Single,Godot.Vector3,Godot.Color,System.Single]].AddWithResize instance void  (!0)",
+          "PredatorIsle.Terrain.TerrainRingTransitions.NormalizeBoundaries void  (class Plan,class System.Collections.Generic.Dictionary`2<value class Godot.Vector3I,class Data>,class System.Func`1<bool>,class Cache,int32&,float64&)",
+          "PredatorIsle.Terrain.TerrainRingTransitions.Stitch class Result  (class Plan,class System.Collections.Generic.IEnumerable`1<class Data>,class System.Func`1<bool>,class Cache,bool)",
+          "PredatorIsle.Terrain.TerrainRingStream+<>c__DisplayClass287_2.<TryStartPreparation>b__6 instance class Prepared  ()",
+          "System.Threading.Tasks.Task`1[System.__Canon].InnerInvoke instance void  ()",
+          "System.Threading.ExecutionContext.RunFromThreadPoolDispatchLoop void  (class System.Threading.Thread,class System.Threading.ExecutionContext,class System.Threading.ContextCallback,class System.Object)",
+          "System.Threading.Tasks.Task.ExecuteWithThreadLocal instance void  (class System.Threading.Tasks.Task&,class System.Threading.Thread)"
+        ],
+        "full_stack_in": "allocation-named-1/allocation-stacks.json",
+        "prefix_only": true
+      },
+      {
+        "raw_stack_id": 1535,
+        "weighted_bytes": 36441776,
+        "samples": 4,
+        "trace_ms": [
+          13754.810628,
+          20788.065449
+        ],
+        "frames_leaf_to_root_prefix": [
+          "Godot.NativeInterop.Marshaling.ConvertNativePackedByteArrayToSystemArray unsigned int8[]  (value class Godot.NativeInterop.godot_packed_byte_array&)",
+          "Godot.NativeInterop.VariantUtils.ConvertAsPackedByteArrayToSystemArray unsigned int8[]  (value class Godot.NativeInterop.godot_variant&)",
+          "Godot.Variant.AsByteArray instance unsigned int8[]  ()",
+          "PredatorIsle.Caves.CaveWorkload.ReadStoredEntranceCells class Godot.Collections.Array  (class Godot.Resource)",
+          "PredatorIsle.Caves.CaveWorkload.ReadEntranceCells class Godot.Collections.Array  (class Godot.Resource)",
+          "PredatorIsle.Caves.CaveWorkload.ReadEntranceCache class Godot.Collections.Dictionary  (class Godot.Collections.Dictionary,class System.Action)",
+          "PredatorIsle.Caves.CaveWorkload.PrepareEntranceSurface instance class Godot.Collections.Dictionary  (class Godot.Collections.Dictionary,class Godot.Collections.Dictionary,bool,bool)",
+          "PredatorIsle.Caves.CaveStreamer+<>c__DisplayClass350_0.<PrepareEntrance>b__0 instance class Godot.Collections.Dictionary  ()"
+        ],
+        "full_stack_in": "allocation-named-1/allocation-stacks.json",
+        "prefix_only": true
+      },
+      {
+        "raw_stack_id": 1437,
+        "weighted_bytes": 38043744,
+        "samples": 92,
+        "trace_ms": [
+          12014.533084,
+          22805.119855
+        ],
+        "frames_leaf_to_root_prefix": [
+          "System.Collections.Generic.List`1[System.Single].Grow instance void  (int32)",
+          "System.Collections.Generic.List`1[System.Single].AddRange instance void  (class System.Collections.Generic.IEnumerable`1<!0>)",
+          "PredatorIsle.Caves.CaveSurfaceContext.<Surfaces>g__Emit|41_0 instance bool  (class System.String,value class SurfaceVertex,value class <>c__DisplayClass41_0&)",
+          "PredatorIsle.Caves.CaveSurfaceContext.Surfaces instance class Godot.Collections.Dictionary  (class Godot.Collections.Array,value class Godot.Vector3,bool,bool)",
+          "PredatorIsle.Caves.CaveSurfaceContext.surfaces_indexed instance class Godot.Collections.Dictionary  (class Godot.Collections.Array,value class Godot.Vector3,bool)",
+          "PredatorIsle.Caves.CaveSurfaceContext.surfaces_indexed instance class Godot.Collections.Dictionary  (class Godot.Collections.Array,value class Godot.Vector3)",
+          "PredatorIsle.Caves.CaveWorkload.portal instance class Godot.Collections.Dictionary  (class Godot.Collections.Dictionary,class Godot.Collections.Dictionary,class Godot.Collections.Array,class Godot.Collections.Dictionary,bool)",
+          "PredatorIsle.Caves.CaveWorkload.portal instance class Godot.Collections.Dictionary  (class Godot.Collections.Dictionary,class Godot.Collections.Dictionary,class Godot.Collections.Array)"
+        ],
+        "full_stack_in": "allocation-named-1/allocation-stacks.json",
+        "prefix_only": true
+      }
+    ],
+    "named_stack_subset_warning": "The selected complete-stack rows and first-project caller rows describe overlapping samples at different grouping levels; do not sum them."
+  },
+  "phase_and_correlation_limits": {
+    "approx_initial_products_complete_trace_ms": 10699.338,
+    "anchor_log_line": 45,
+    "anchor_arrival_utc": "2026-12-01T08:06:24.181338+00:00",
+    "approx_result_trace_ms": 22733.255,
+    "lattice_pending_note": "Every sampled LatticeJobPending allocation occurs at 3,095.087662\u20139,978.175549 trace milliseconds, before the approximately 10,699.338 ms flight-start log. Eliminating these allocations primarily targets loading in this observation and does not directly explain the movement worst slice.",
+    "priorities_note": "EnsurePriorities samples continue through 22,397.347368 ms and therefore include movement. Its 23,185,776-byte first-project row includes inherited-priority dictionary capacity and inlined predicate/closure allocation.",
+    "seam_note": "NormalizeBoundaries and Stitch allocate on worker TIDs. Their per-patch updates/visits arrays are visible in exact managed stacks; they do not directly occupy the scene thread, though their allocation can contribute to process GC pressure.",
+    "on_demand_note": "PublicationLatencySnapshot accounts for 9,266,568 weighted bytes on TID 6, but it is collected by the fixture at 500 ms intervals. It is not normal per-frame production work."
+  },
+  "preexisting_hotspots": {
+    "files_unchanged_from_main": [
+      {
+        "path": "scripts/csharp/biomes/MountainSampler.cs",
+        "captured_build22_sha256": "fa27497579ed36c75c140f0bc62d0e91fcf3191696175699e84d6bb2b3a77ca9",
+        "current_sha256": "fa27497579ed36c75c140f0bc62d0e91fcf3191696175699e84d6bb2b3a77ca9",
+        "current_main_baseline_sha256": "fa27497579ed36c75c140f0bc62d0e91fcf3191696175699e84d6bb2b3a77ca9",
+        "same_as_current_main_baseline": true
+      },
+      {
+        "path": "scripts/csharp/biomes/RockyCoastSampler.cs",
+        "captured_build22_sha256": "264dae8e5f7fb70fa74a35ddd5b4aa03afab7b0c3ba202e1bc0bc23829421cdb",
+        "current_sha256": "264dae8e5f7fb70fa74a35ddd5b4aa03afab7b0c3ba202e1bc0bc23829421cdb",
+        "current_main_baseline_sha256": "264dae8e5f7fb70fa74a35ddd5b4aa03afab7b0c3ba202e1bc0bc23829421cdb",
+        "same_as_current_main_baseline": true
+      },
+      {
+        "path": "scripts/csharp/biomes/BeachSampler.cs",
+        "captured_build22_sha256": "8fc97d0be8c9d3b4abafd22ab8b210c375990d8912bf20b07ca2330418565bc0",
+        "current_sha256": "8fc97d0be8c9d3b4abafd22ab8b210c375990d8912bf20b07ca2330418565bc0",
+        "current_main_baseline_sha256": "8fc97d0be8c9d3b4abafd22ab8b210c375990d8912bf20b07ca2330418565bc0",
+        "same_as_current_main_baseline": true
+      },
+      {
+        "path": "scripts/csharp/caves/CaveSurfaceContext.cs",
+        "captured_build22_sha256": "ef178d200b178e7eb9230e2511a4be5676a6e986e4c0f598ff5e5e0cbdd2e0c4",
+        "current_sha256": "ef178d200b178e7eb9230e2511a4be5676a6e986e4c0f598ff5e5e0cbdd2e0c4",
+        "current_main_baseline_sha256": "ef178d200b178e7eb9230e2511a4be5676a6e986e4c0f598ff5e5e0cbdd2e0c4",
+        "same_as_current_main_baseline": true
+      }
+    ],
+    "observed_callers": [
+      {
+        "method": "PredatorIsle.Caves.CaveSurfaceContext.Surfaces",
+        "weighted_bytes": 153607536,
+        "samples": 438,
+        "trace_ms": [
+          5470.335735,
+          22813.216559
+        ],
+        "threads": [
+          {
+            "key": 17,
+            "value": 78796312
+          },
+          {
+            "key": 12,
+            "value": 54871200
+          },
+          {
+            "key": 14,
+            "value": 19940024
+          }
+        ]
+      },
+      {
+        "method": "PredatorIsle.Biomes.RockyCoastSampler._patch",
+        "weighted_bytes": 120966576,
+        "samples": 1136,
+        "trace_ms": [
+          2717.035839,
+          21572.977226
+        ],
+        "threads": [
+          {
+            "key": 28,
+            "value": 29704272
+          },
+          {
+            "key": 31,
+            "value": 27905024
+          },
+          {
+            "key": 32,
+            "value": 27446840
+          },
+          {
+            "key": 34,
+            "value": 20108160
+          },
+          {
+            "key": 33,
+            "value": 8869392
+          },
+          {
+            "key": 30,
+            "value": 3519912
+          },
+          {
+            "key": 6,
+            "value": 1812600
+          },
+          {
+            "key": 17,
+            "value": 747576
+          },
+          {
+            "key": 12,
+            "value": 426400
+          },
+          {
+            "key": 14,
+            "value": 426400
+          }
+        ]
+      },
+      {
+        "method": "PredatorIsle.Biomes.MountainSampler.Spacing",
+        "weighted_bytes": 69116312,
+        "samples": 638,
+        "trace_ms": [
+          8189.860009,
+          10508.325238
+        ],
+        "threads": [
+          {
+            "key": 33,
+            "value": 19911736
+          },
+          {
+            "key": 31,
+            "value": 16201056
+          },
+          {
+            "key": 34,
+            "value": 15447920
+          },
+          {
+            "key": 28,
+            "value": 13302240
+          },
+          {
+            "key": 32,
+            "value": 4253360
+          }
+        ]
+      },
+      {
+        "method": "PredatorIsle.Biomes.BeachSampler.evaluate",
+        "weighted_bytes": 76006184,
+        "samples": 714,
+        "trace_ms": [
+          3138.463842,
+          22402.248296
+        ],
+        "threads": [
+          {
+            "key": 32,
+            "value": 19046352
+          },
+          {
+            "key": 31,
+            "value": 18082000
+          },
+          {
+            "key": 34,
+            "value": 17455576
+          },
+          {
+            "key": 28,
+            "value": 16952192
+          },
+          {
+            "key": 33,
+            "value": 3618224
+          },
+          {
+            "key": 30,
+            "value": 319288
+          },
+          {
+            "key": 17,
+            "value": 216344
+          },
+          {
+            "key": 12,
+            "value": 209728
+          },
+          {
+            "key": 6,
+            "value": 106480
+          }
+        ]
+      },
+      {
+        "method": "PredatorIsle.Caves.CaveWorkload.ReadStoredEntranceCells",
+        "weighted_bytes": 72883552,
+        "samples": 8,
+        "trace_ms": [
+          13754.810628,
+          20920.793402
+        ],
+        "threads": [
+          {
+            "key": 10,
+            "value": 27168016
+          },
+          {
+            "key": 17,
+            "value": 19397136
+          },
+          {
+            "key": 13,
+            "value": 16636320
+          },
+          {
+            "key": 18,
+            "value": 9682080
+          }
+        ]
+      }
+    ],
+    "interpretation": "A byte-identical function can still run more often in a changed streaming workload, but this single diagnostic does not establish that differential. Large mesh/material arrays are real numerical outputs. ReadStoredEntranceCells includes private byte decode and an exact re-encode integrity check; no scope/hash/provenance validation is proposed for removal."
+  },
+  "limits": [
+    "The raw file ends without a valid closing sequence. The decoder preserved the FormatException and did not add a terminator or suppress it.",
+    "Godot native-host exit zero does not prove CoreCLR shutdown/rundown; buffered tail events and final loss information may be absent. Zero reported loss therefore does not prove a complete trace.",
+    "Startup loader/JIT method-range events permit exact managed PC naming in the parsed prefix despite absent rundown; unresolved frames remain explicit.",
+    "GC allocation ticks are sampled allocation-volume weights attributed to the stack at the sampled allocation, not exact per-object/type allocation bytes. Representative ObjectSize is separate.",
+    "No baseline EventPipe capture was taken. Absolute caller allocation is not proof that the changed implementation caused the candidate-versus-main regression.",
+    "This diagnostic enables GC, loader and JIT events plus existing trace/thread-CPU flags; its timing and memory are excluded from the six-run cohort.",
+    "Log-arrival timestamps provide approximate clock anchors, not exact frame intervals; independently maximal stage durations or GC pauses cannot be assigned to the same frame.",
+    "The original 8.671s and named 1.723s suspension-envelope totals come from different diagnostic event sets and timings. Their difference is not a measured production optimization.",
+    "Public FinalizeObject/GCHandle event counts are activity counts, not a leak count or proof of the separate native fatal/GCHandle defect.",
+    "Named event samples total 2,013,531,496 weighted bytes while the fixture reports 1,955,174,248 managed bytes. Event capture begins before the fixture and sampling differs; their difference does not quantify native memory.",
+    "The first capture receipt describes normal-exit flushing broadly; actual decoding supersedes that assumption. Both files lack a clean terminator/rundown, and Godot native-host exit zero does not establish CoreCLR shutdown.",
+    "No exact frame event/GC pause overlap was recorded. Do not assign an independently measured stage maximum or allocation bin to the cohort worst frame."
+  ],
+  "suggested_source_deltas": {
+    "status": "Scratch proposals only; not applied, compiled or run. Stability checkpoint takes priority.",
+    "plan": {
+      "path": "verification/proposed-allocation-hotspots/plan-checkpoint9.json",
+      "bytes": 6681,
+      "sha256": "e3f69fa985e76a7f57cee46b0c6fc9daff723ba48edfa64a740d18a5d120064d"
+    },
+    "patches": [
+      {
+        "patch": "01-scheduler-scan-allocation.patch",
+        "path": "scripts/csharp/terrain/TerrainRingStream.cs",
+        "base_sha256": "be26559ac6330df0317b4391a3ac9615672473fcf53ba979ba96bd7406e9bba6",
+        "captured_build22_sha256": "be26559ac6330df0317b4391a3ac9615672473fcf53ba979ba96bd7406e9bba6",
+        "proposed_sha256": "4272e1fb10e11631e860e2e98d32ca279bafe7d97b0bca38eec027a1d6bd702c",
+        "patch_sha256": "8c2861923fb6019188ee945198d2c010588df98bafef9dc36c72a3586a551708",
+        "bytes": 4321
+      },
+      {
+        "patch": "02-transition-per-call-scratch.patch",
+        "path": "scripts/csharp/terrain/TerrainRingTransitions.cs",
+        "base_sha256": "1771194c29b954c5618cd4719cea05ed7a031aa6e28f0809bff29c591bdf5f63",
+        "captured_build22_sha256": "1771194c29b954c5618cd4719cea05ed7a031aa6e28f0809bff29c591bdf5f63",
+        "proposed_sha256": "626ae49d3709db1b398d4247c8031ba86c65ab39285221056dd154c27c213939",
+        "patch_sha256": "159c898cde234475bff4312297b46700efab983ccb3245fa4c4e18ce77f5aabb",
+        "bytes": 3368
+      }
+    ],
+    "scheduler": "Reuse the inherited-priority dictionary cleared on each rerank and disposal; replace the collision-interest and pending-lattice capturing Any calls with direct scans. Keep containment, short-circuit, source/resolution identity, dependency priorities, capacity and cancellation behavior exact.",
+    "transition": "Reuse visits/resolved and updates/dependencies only within their current synchronous Stitch/NormalizeBoundaries invocation. Clear on every patch before cache/no-update branches. Preserve all numerical products, winner selection, order, cache keys, cancellation and ownership.",
+    "observed_scope": "Scheduler target callers carry 33,492,960 first-project weighted bytes. The pending scan is a loading target in this capture. Worker update/visit tuple arrays carry 52,051,760 and 23,675,088 weighted bytes. These are measured allocations, not promised savings.",
+    "semantic_invariants_reference": "verification/proposed-allocation-hotspots/plan.json",
+    "meaningful_existing_checks": [
+      "rings: sub-cell priorities, no recenter/cancellation, exact boundaries, dependency support, full queue drain and cached/mixed CPU-GPU seam parity",
+      "native collision-stream: publication/retirement and movement ground rays",
+      "terrain-turn-settle: saved-scene route, native coverage, independent recenter/new tiles and processed terminal-position settlement",
+      "cave-streaming-focused: required native-parent publication and bounded worker reservation"
+    ],
+    "followup": "After source review, stability and functional passes, repeat the unchanged controlled workload with exact PE/input receipts. Distinguish loading, movement, sampled weights and exact fixture counters; preserve existing thresholds.",
+    "call_graph_correction": {
+      "note": "The original scratch plan incorrectly said TerrainTransitionAllocationChecks was unregistered. Source review confirms the unchanged direct CollisionPreparationCheck registration; the original plan snapshot is retained above. The profiling evidence and capture values are unchanged.",
+      "scene": "res://tools/csharp/collision_preparation_check.tscn",
+      "argument": "transition-allocation-only",
+      "semantic_report": "transition-allocation",
+      "entry_point_sha256": "1a7a0010a1efe8d7f63c5a4c20d539f8475d25975da196fd8d13de03653831cb",
+      "corrected_plan": {
+        "path": "verification/proposed-allocation-hotspots/plan.json",
+        "bytes": 7473,
+        "sha256": "2ab5d8c28ec8266da768e2c4447b033f8aa8453317140ce1e4cead00433533be"
+      },
+      "proposed_regression_plan": {
+        "path": "verification/proposed-allocation-hotspots/regression-plan.json",
+        "bytes": 7185,
+        "sha256": "3c066422a98372c2027371f578575dfb4c829c5b279b3757e4cac635dbe3602d"
+      }
+    }
+  },
+  "primary_sources": [
+    "https://github.com/microsoft/perfview/blob/v3.1.23/src/TraceEvent/EventPipe/EventPipeEventSource.cs",
+    "https://github.com/dotnet/runtime/blob/v8.0.0/src/native/eventpipe/ep.c",
+    "https://github.com/dotnet/runtime/blob/v8.0.0/src/native/eventpipe/ep-buffer-manager.c",
+    "https://github.com/dotnet/runtime/blob/v8.0.0/src/coreclr/vm/ceemain.cpp",
+    "https://github.com/dotnet/runtime/blob/v8.0.0/src/coreclr/vm/ClrEtwAll.man",
+    "https://github.com/godotengine/godot/blob/4.6.1-stable/modules/mono/mono_gd/gd_mono.cpp",
+    "https://github.com/microsoft/perfview/blob/v3.1.23/src/TraceEvent/EventPipe/EventPipeMetadata.cs",
+    "https://github.com/microsoft/perfview/blob/v3.1.23/src/TraceEvent/TraceEvent.cs",
+    "https://github.com/microsoft/perfview/blob/v3.1.23/src/TraceEvent/TraceEventNativeMethods.cs",
+    "https://github.com/microsoft/perfview/blob/v3.1.23/src/TraceEvent/Parsers/ClrTraceEventParser.cs"
+  ]
+}

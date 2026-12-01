@@ -8,6 +8,7 @@ on:
       - 'tools/csharp/**'
       - 'tools/csharp-runner/**'
       - '.github/workflows/terrain-frame-pacing.yml'
+      - '.github/scripts/import-godot.sh'
       - 'shaders/**'
   workflow_dispatch:
 # Godot 4.6.1 targets .NET 8. Do not bind its native interop to a newer preview runtime.
@@ -59,7 +60,7 @@ jobs:
       - name: Import Godot resources
         timeout-minutes: 8
         run: |
-          "$GODOT_BIN" --headless --editor --path . --import --quit
+          bash .github/scripts/import-godot.sh "$GODOT_BIN" . data/ci-godot-import.log
       - name: Verify native worker limits, terrain and collision
         # The 40-case cave survey has its own 360s watchdog; leave room for
         # the other modes in the same invocation without weakening their gates.
@@ -80,7 +81,7 @@ jobs:
       - name: Verify production-scene terrain generation and flight without rasterization
         timeout-minutes: 5
         run: |
-          "$GODOT_BIN" --headless --path . --audio-driver Dummy --max-fps 60 --log-file data/frame-pacing-headless.log res://tools/csharp/terrain_flight_check.tscn -- frame-pacing frame-pacing-fixture warm audit-ground
+          dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- terrain-flight terrain-turn-settle terrain-distance-startup
       # The software rasterizer takes seconds per frame in the real world.
       # Keep the original integration/performance diagnostic and its coverage
       # assertions, but do not interpret its wall-clock timeout as a hardware
@@ -96,11 +97,17 @@ jobs:
         with:
           name: terrain-frame-pacing
           if-no-files-found: ignore
+          include-hidden-files: true
           path: |
             data/csharp_check_*_latest.json
+            data/ci-godot-import*.log
             data/frame-pacing-flight.log
             data/frame-pacing-headless.log
+            data/frame-pacing-turn-settle.log
+            data/terrain-distance-startup.log
             data/trail-parity.log
+            .godot/csharp_checks/**/receipt.json
+            .godot/csharp_checks/**/*.semantic.json
             .godot/csharp_checks/**/*.log
 
   throughput:
@@ -138,11 +145,12 @@ jobs:
               cp "$GITHUB_WORKSPACE/tools/csharp/terrain_throughput_check.tscn" "$root/tools/csharp/"
             fi
             (cd "$root" && dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror)
-            "$GODOT_BIN" --headless --editor --path "$root" --import --quit > "$RUNNER_TEMP/throughput/$label-import.log" 2>&1
+            bash "$GITHUB_WORKSPACE/.github/scripts/import-godot.sh" "$GODOT_BIN" "$root" "$RUNNER_TEMP/throughput/$label-import.log"
           }
           benchmark() {
             local label="$1" root="$2"
-            timeout 180s "$GODOT_BIN" --headless --path "$root" --audio-driver Dummy --max-fps 60 res://tools/csharp/terrain_throughput_check.tscn -- "benchmark-label=$label" 2>&1 | tee "$RUNNER_TEMP/throughput/$label.log"
+            dotnet "$GITHUB_WORKSPACE/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll" \
+              throughput-capture --project "$root" --label "$label" --output "$RUNNER_TEMP/throughput"
           }
           set -o pipefail
           # Prepare both trees before timing. Alternate order so the first
@@ -151,6 +159,11 @@ jobs:
           git worktree add --detach "$RUNNER_TEMP/baseline" 1ff1a3e442d60d494f7ef89961827d5c12ad5b9a
           prepare candidate "$GITHUB_WORKSPACE"
           prepare baseline "$RUNNER_TEMP/baseline"
+          # Build the source-independent controller once. Its self-checks use
+          # only temporary files and short-lived owned .NET children, no Godot.
+          dotnet build "$GITHUB_WORKSPACE/tools/csharp-runner/PredatorIsle.Checks.csproj" --configuration Debug --nologo -warnaserror
+          dotnet "$GITHUB_WORKSPACE/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll" \
+            throughput-controller-checks --output "$RUNNER_TEMP/throughput/controller-selfchecks"
           benchmark baseline-1 "$RUNNER_TEMP/baseline"
           benchmark candidate-1 "$GITHUB_WORKSPACE"
           benchmark candidate-2 "$GITHUB_WORKSPACE"
@@ -164,8 +177,7 @@ jobs:
           for revision in ('candidate','baseline'):
               rows[revision]=[]
               for i in range(1,4):
-                  lines=(root/(f'{revision}-{i}.log')).read_text().splitlines()
-                  rows[revision].append(json.loads(next(line.split('THROUGHPUT_RESULT ',1)[1] for line in lines if 'THROUGHPUT_RESULT ' in line)))
+                  rows[revision].append(json.loads((root/f'{revision}-{i}.json').read_text()))
           metrics=('first_visible_ms','terrain_complete_ms','cave_discovery_ms','initial_complete_ms','settle_after_flight_ms','streaming_p95_ms','streaming_p99_ms','headless_process_p95_ms')
           medians={name:{key:statistics.median(row[key] for row in runs) for key in metrics} for name,runs in rows.items()}
           print('THROUGHPUT_COMPARISON '+json.dumps({'runs':rows,'medians':medians}))
@@ -176,7 +188,10 @@ jobs:
           # The old single-sample 20% + 1000 ms gate could admit a
           # substantial regression in a short startup. Use tighter median
           # limits and include actual streaming CPU-tail latency.
-          for key,ratio,margin in [('first_visible_ms',1.15,150),('terrain_complete_ms',1.10,250),('cave_discovery_ms',1.10,250),('streaming_p95_ms',1.10,1),('streaming_p99_ms',1.10,2)]:
+          # The first completed partition can precede a discovery-driven
+          # replan. Also gate the current complete terrain + discovery endpoint
+          # used to start flight, with the same completion allowance.
+          for key,ratio,margin in [('first_visible_ms',1.15,150),('terrain_complete_ms',1.10,250),('initial_complete_ms',1.10,250),('cave_discovery_ms',1.10,250),('streaming_p95_ms',1.10,1),('streaming_p99_ms',1.10,2)]:
               if c[key]>o[key]*ratio+margin:
                   raise SystemExit(f'{key} regression: candidate {c[key]}, baseline {o[key]}')
           PY
@@ -185,4 +200,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: throughput-comparison
+          include-hidden-files: true
           path: ${{ runner.temp }}/throughput/

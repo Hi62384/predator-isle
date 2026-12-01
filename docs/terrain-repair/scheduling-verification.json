@@ -1,0 +1,500 @@
+{
+  "verification": "Terrain scheduling and native collision regression",
+  "scope": "Functional native regression on Linux headless Godot4.6.1 Mono. Earlier targeted runs overlapped other verification; saved-scene turn/stop runs record coordinated isolation separately. These times are diagnostics, not before/after performance measurements.",
+  "checkout_base_commit": "2517466bbde7e00cf5bcea913fd5a3c692637095",
+  "checkout_branch": "dev/terrain-streaming-repair",
+  "source_state": "Additional implementation changes were present in the working tree when the assembly was compiled; assembly and individual source hashes identify the executed version.",
+  "runs": [
+    {
+      "name": "rings",
+      "passed": true,
+      "checks": 6573403,
+      "utc": "2026-12-01T02:40:28.8407627Z",
+      "display_server": "headless",
+      "evidence_path": "data/csharp_check_rings_latest.json",
+      "evidence_sha256": "e349c81d0076fc9376172757522ecedb4928750996b5da21982c6c5bda250c97",
+      "assembly_sha256": "86ee0e8ee47d30a7df32e420a46dd06dae52f7c19396469a9b641df5de4d3b3d"
+    },
+    {
+      "name": "collision_stream",
+      "passed": true,
+      "checks": 502,
+      "utc": "2026-12-01T02:27:25.5656014Z",
+      "display_server": "headless",
+      "evidence_path": "data/csharp_check_collision-stream_latest.json",
+      "evidence_sha256": "6d78d8aceeff856d3bff6106ef8b63d563cf22e791fa97fa18be0e23b5948b66",
+      "assembly_sha256": "6f53b41623b48ded09a3095ed9c66bcf2e63d3e2c7a52c2bc5866595edaf8195"
+    },
+    {
+      "name": "saved_scene_turn_stop_build10",
+      "passed": false,
+      "engine_exit_code": 1,
+      "observer_passed": true,
+      "observer_checks": 1692,
+      "utc": "2026-12-01T03:32:17.6663481Z",
+      "display_server": "headless",
+      "evidence_path": "data/csharp_check_terrain-turn-settle-build10_latest.json",
+      "evidence_sha256": "78df9522cf69778565e753a8084fc0fdc505faa92a4bdaea0010ee45e2e2d6bf",
+      "engine_log_path": "/workspace/scratch/652c81619d58/verification/repair-flight-turn-settle-build10.log",
+      "engine_log_sha256": "35510a4c4a7a6c51180831de6ed6354c4d1a39232dc4043c0639da1ca6b29d35",
+      "assembly_sha256": "245fb9e4882ff6ba358c9f13c542d69f1895edb9431f47aed09534fe83b3e294",
+      "isolation": "Ran after all cave engines exited and before any other coordinated engine launch; a functional gate, not part of the controlled throughput cohort.",
+      "result_reason": "Physical and visual coverage passed. The original frame-pacing runner requires at least one newly visible ring-2/ring-3 tile; this 12-second turning route never reaches either independent recenter boundary and recorded zero such tiles. Its same-frame stop report also preceded processing of the exact terminal camera position. The original runner returned exit 1; observer acceptance does not override it.",
+      "measurements": {
+        "physical_samples": 1692,
+        "physical_misses": 0,
+        "visual_misses_at_physics_audit": 0,
+        "ground_samples": 6372,
+        "ground_holes": 0,
+        "near_visible_frames": 708,
+        "flight_frames": 708,
+        "distinct_near_cells": 18,
+        "initial_active_chunks": 312,
+        "final_active_chunks": 300,
+        "entrance_frames": 0,
+        "unstitched_entrance_frames": 0,
+        "entrance_scope": "No cave-pass route requested; zero unstitched frames is not an entrance-seam traversal result.",
+        "after_stop_complete_seconds": 0.0,
+        "first_same_key_replacement_seconds": null,
+        "stop_scope": "The partition was already committed before the runner assigned the exact terminal camera position. It reported zero seconds and no replacement in that same frame. This does not establish settlement after terrain processed the terminal position; the revised fixture requires a subsequent terrain process tick before checking the current partition.",
+        "speed_metres_per_second": 35,
+        "movement_duration_seconds": 12,
+        "turn_seconds": 6,
+        "path_length_metres": 420,
+        "initial_position": "(6.834559, 113.1399, 69.68923)",
+        "route_minimum_xz_metres": [
+          -141.657865,
+          -78.803194
+        ],
+        "route_final_xz_metres": [
+          -141.657865,
+          131.196806
+        ],
+        "initial_ring_2_anchor": [
+          0,
+          0
+        ],
+        "initial_ring_3_anchor": [
+          0,
+          0
+        ],
+        "ring_2_player_axis_cells": [
+          -1,
+          0
+        ],
+        "ring_3_player_axis_cells": [
+          -1,
+          0
+        ],
+        "recenter_required_cell_offset": 2,
+        "ring_recenter_requests_by_level": [
+          6,
+          0,
+          0,
+          0
+        ],
+        "newly_visible_ring_2_tiles": 0,
+        "newly_visible_ring_3_tiles": 0,
+        "coverage_and_collision_subchecks_passed": true,
+        "overall_original_runner_passed": false
+      },
+      "limitations": [
+        "Headless; no rendered/GPU acceptance or hardware performance claim.",
+        "The observer uses displacement from the original position to label moving samples, so explicit runner output is used for stop completion.",
+        "A route which crosses a designated middle-ring boundary while turning is still required for full saved-scene turning/stopping acceptance."
+      ],
+      "followup_run": "saved_scene_long_turn_stop_build11"
+    },
+    {
+      "name": "saved_scene_long_turn_stop_build11",
+      "passed": true,
+      "engine_exit_code": 0,
+      "observer_passed": true,
+      "observer_checks": 3294,
+      "utc": "2026-12-01T03:45:49.2238777Z",
+      "display_server": "headless",
+      "evidence_path": "data/csharp_check_terrain-long-turn-settle-build11_latest.json",
+      "evidence_sha256": "5eb419024b2a78947d699673eaad685a8e0c16896940e353b1e28dd4ef63ca4d",
+      "engine_log_path": "/workspace/scratch/652c81619d58/verification/repair-flight-long-turn-settle-build11.log",
+      "engine_log_sha256": "bd514c596545fb652373d71f8badc1338d55242111bf1cbf2c0ecc2b5f97187e",
+      "assembly_sha256": "c4fe3dad8cd5eced6de6b94a79333270ad79345b33ce8ee1fecec17558e3a5c8",
+      "isolation": "One coordinated fresh engine process after all cave engines ended; CPU released immediately on exit. Functional validation, not the controlled throughput cohort.",
+      "result_reason": "Original runner and physical observer both passed. The unchanged 35m/s route crosses the independent 800m recenter boundary before turning, publishes new 160m and 800m tiles, and retains native and visual ground coverage. The exact terminal camera position was held fixed and processed by a subsequent terrain tick before the current partition was accepted as settled.",
+      "measurements": {
+        "physical_samples": 3294,
+        "physical_misses": 0,
+        "visual_misses_at_physics_audit": 0,
+        "ground_samples": 16209,
+        "ground_holes": 0,
+        "near_visible_frames": 1801,
+        "flight_frames": 1801,
+        "distinct_near_cells": 38,
+        "initial_active_chunks": 312,
+        "final_active_chunks": 300,
+        "speed_metres_per_second": 35,
+        "movement_duration_seconds": 30,
+        "turn_seconds": 27,
+        "path_length_metres": 1050,
+        "initial_position": "(6.834559, 113.1399, 69.68923)",
+        "exact_terminal_position": "(236.03075, 113.13994, -742.0955)",
+        "crossed_800m_recenter_boundary": true,
+        "newly_visible_160m_tiles": 18,
+        "newly_visible_800m_tiles": 3,
+        "first_new_160m_tile_seconds": 7.05,
+        "first_new_800m_tile_seconds": 26.22,
+        "recenter_requests_at_last_periodic_sample_by_level": [
+          15,
+          3,
+          1,
+          0
+        ],
+        "initial_requested_anchors": [
+          "(0, 2)",
+          "(0, 0)",
+          "(0, 0)",
+          "(0, 0)"
+        ],
+        "final_sampled_requested_anchors": [
+          "(7, -24)",
+          "(1, -6)",
+          "(0, -2)",
+          "(0, 0)"
+        ],
+        "after_stop_complete_seconds": 0.02,
+        "terrain_ticks_after_terminal_position": 1,
+        "first_same_key_replacement_seconds": null,
+        "stop_scope": "Exact endpoint held fixed; current requested and committed partition revisions matched only after the recorded subsequent terrain process tick. No same-key replacement was needed after this stop.",
+        "entrance_frames": 0,
+        "unstitched_entrance_frames": 0,
+        "entrance_scope": "No cave-pass route requested; this run makes no entrance-seam traversal claim.",
+        "engine_error_lines": 0,
+        "terrain_or_cave_sample_errors": 0,
+        "resource_uid_path_fallback_warnings": 2,
+        "clean_worker_join_and_shutdown": true
+      },
+      "limitations": [
+        "Headless: no rendered/GPU or hardware frame-rate acceptance.",
+        "One saved-world route at seed73921; not all-world traversal or cave-seam coverage.",
+        "Observer periodic snapshots are one second apart; exact endpoint/tick/settle evidence comes from the original runner log.",
+        "Two existing resource UID warnings resolved through the stored resource paths."
+      ]
+    }
+  ],
+  "commands": [
+    "godot --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- rings-only",
+    "godot --headless --path . --audio-driver Dummy res://tools/csharp/terrain_collision_stream_check.tscn",
+    "godot --headless --path . --audio-driver Dummy --max-fps 60 res://tools/csharp/terrain_flight_observed.tscn -- frame-pacing frame-pacing-fixture warm audit-ground turn settle flight-evidence-label=terrain-turn-settle-build10",
+    "godot --headless --path . --audio-driver Dummy --max-fps 60 res://tools/csharp/terrain_flight_observed.tscn -- frame-pacing frame-pacing-fixture warm audit-ground long-flight turn settle flight-evidence-label=terrain-long-turn-settle-build11"
+  ],
+  "asserted_behavior": [
+    "Current-player distance updates without ring recenter, generation or cache invalidation.",
+    "Underfoot priority, exact boundary ownership, eventual queue completion and no forced distant-first startup turn.",
+    "Local replacement dependency closure preserves old coverage and allows unrelated completed terrain publication.",
+    "Deep exploration parks unrelated horizon work, but a changing required exit rim stays runnable without recentering.",
+    "Shared worker reservation preserves urgent terrain capacity.",
+    "Exact native terrain collision, cached return without numerical resampling or native collision rebuilding, source invalidation and cancellation during native preparation.",
+    "Per-chunk generation, ready-to-visible and request-to-visible latency records match current key/revision/generation, are emitted after host activation, and distinguish cached return.",
+    "Unchanged cave support geometry is not queried again when live focus moves; support-version and required-rim changes invalidate the membership cache."
+  ],
+  "collision_diagnostic_phases": [
+    {
+      "phase": "initial",
+      "elapsed_ms": 659.948,
+      "new_completed_jobs": 3,
+      "peak_concurrent_jobs": 3,
+      "maximum_tick_ms": 154.995208,
+      "maximum_attach_ms": 0.028203,
+      "chunk_latencies": [
+        {
+          "cache_hit": false,
+          "generation": 1,
+          "generation_ms": 388.899,
+          "key": "(0, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 73.631,
+          "requested_to_publication_ms": 608.163,
+          "source_revision": 1
+        },
+        {
+          "cache_hit": false,
+          "generation": 1,
+          "generation_ms": 332.872,
+          "key": "(1, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 114.253,
+          "requested_to_publication_ms": 608.163,
+          "source_revision": 1
+        },
+        {
+          "cache_hit": false,
+          "generation": 1,
+          "generation_ms": 372.381,
+          "key": "(2, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 104.329,
+          "requested_to_publication_ms": 645.697,
+          "source_revision": 1
+        }
+      ]
+    },
+    {
+      "phase": "move",
+      "elapsed_ms": 263.787,
+      "new_completed_jobs": 3,
+      "peak_concurrent_jobs": 3,
+      "maximum_tick_ms": 3.930847,
+      "maximum_attach_ms": 0.020912,
+      "chunk_latencies": [
+        {
+          "cache_hit": false,
+          "generation": 2,
+          "generation_ms": 180.797,
+          "key": "(3, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 77.853,
+          "requested_to_publication_ms": 261.888,
+          "source_revision": 1
+        },
+        {
+          "cache_hit": false,
+          "generation": 2,
+          "generation_ms": 214.594,
+          "key": "(4, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 43.827,
+          "requested_to_publication_ms": 261.888,
+          "source_revision": 1
+        },
+        {
+          "cache_hit": false,
+          "generation": 2,
+          "generation_ms": 228.33,
+          "key": "(5, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 30.078,
+          "requested_to_publication_ms": 261.888,
+          "source_revision": 1
+        }
+      ]
+    },
+    {
+      "phase": "return",
+      "elapsed_ms": 12.6202,
+      "new_completed_jobs": 0,
+      "peak_concurrent_jobs": 1,
+      "maximum_tick_ms": 0.113855,
+      "maximum_attach_ms": 0.015363,
+      "chunk_latencies": [
+        {
+          "cache_hit": true,
+          "generation": 3,
+          "generation_ms": 0.0,
+          "key": "(0, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 11.666,
+          "requested_to_publication_ms": 11.666,
+          "source_revision": 1
+        },
+        {
+          "cache_hit": true,
+          "generation": 3,
+          "generation_ms": 0.0,
+          "key": "(1, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 11.666,
+          "requested_to_publication_ms": 11.666,
+          "source_revision": 1
+        },
+        {
+          "cache_hit": true,
+          "generation": 3,
+          "generation_ms": 0.0,
+          "key": "(2, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 11.666,
+          "requested_to_publication_ms": 11.666,
+          "source_revision": 1
+        }
+      ]
+    },
+    {
+      "phase": "source-change",
+      "elapsed_ms": 667.9912,
+      "new_completed_jobs": 3,
+      "peak_concurrent_jobs": 3,
+      "maximum_tick_ms": 32.769157,
+      "maximum_attach_ms": 4.709748,
+      "chunk_latencies": [
+        {
+          "cache_hit": false,
+          "generation": 4,
+          "generation_ms": 397.533,
+          "key": "(0, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 259.286,
+          "requested_to_publication_ms": 665.665,
+          "source_revision": 2
+        },
+        {
+          "cache_hit": false,
+          "generation": 4,
+          "generation_ms": 211.82,
+          "key": "(1, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 438.985,
+          "requested_to_publication_ms": 665.665,
+          "source_revision": 2
+        },
+        {
+          "cache_hit": false,
+          "generation": 4,
+          "generation_ms": 410.21,
+          "key": "(2, 0, 1)",
+          "numerical_reuse": false,
+          "ready_to_publication_ms": 222.505,
+          "requested_to_publication_ms": 665.665,
+          "source_revision": 2
+        }
+      ]
+    }
+  ],
+  "shutdown_during_native_ms": 4348.5587,
+  "assertion_count_note": "The collision fixture also asserts each progress frame, so its total count varies with execution timing.",
+  "assemblies": {
+    "rings": {
+      "sha256": "86ee0e8ee47d30a7df32e420a46dd06dae52f7c19396469a9b641df5de4d3b3d",
+      "identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "9cc1af5f-dfbe-4bd2-98ef-0eb07386961e",
+        "sha256": "86ee0e8ee47d30a7df32e420a46dd06dae52f7c19396469a9b641df5de4d3b3d"
+      }
+    },
+    "collision_stream": {
+      "sha256": "6f53b41623b48ded09a3095ed9c66bcf2e63d3e2c7a52c2bc5866595edaf8195",
+      "identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "d1a074e4-772d-4f0f-8117-d2d19b912f26",
+        "sha256": "6f53b41623b48ded09a3095ed9c66bcf2e63d3e2c7a52c2bc5866595edaf8195"
+      }
+    },
+    "saved_scene_turn_stop_build10": {
+      "sha256": "245fb9e4882ff6ba358c9f13c542d69f1895edb9431f47aed09534fe83b3e294",
+      "identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "9703fe96-9c66-416e-885e-7a3297633e08",
+        "sha256": "245fb9e4882ff6ba358c9f13c542d69f1895edb9431f47aed09534fe83b3e294"
+      }
+    },
+    "saved_scene_long_turn_stop_build11": {
+      "sha256": "c4fe3dad8cd5eced6de6b94a79333270ad79345b33ce8ee1fecec17558e3a5c8",
+      "identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "c316cdae-0fb4-4601-b22a-b79cb56c084f",
+        "sha256": "c4fe3dad8cd5eced6de6b94a79333270ad79345b33ce8ee1fecec17558e3a5c8"
+      }
+    }
+  },
+  "verification_versions_note": "Rings were rechecked after the static essential-support membership cache change (build 5). Native collision/lifetime and individual-latency assertions were checked on build 4; those code paths are unchanged by that cache-only follow-up. Canonical-domain footprint and original-layout parity checks passed on build 6, recorded separately below. The saved-scene turn/stop audit used build 10, with exact executed module identity below; its observer passed but the original route-level runner returned exit 1. It is retained as partial evidence, not a completed movement gate. The corrected combined long-flight/turn route and stricter endpoint-processing stop oracle passed on build11. Its observer and original runner both passed, separately identified below; the failed short build10 route remains recorded.",
+  "relevant_source_sha256_by_run": {
+    "rings": {
+      "scripts/csharp/terrain/TerrainRingStream.cs": "1d452d7a2df57a22932f527a162b33cc5aa58809312d26e6e07d97540a250e5d",
+      "scripts/csharp/terrain/ChunkTerrainRings.cs": "e16655a95366a6e5b883d2875f53fcdf30e14d37a82f3c87460881529a08ae10",
+      "scripts/csharp/terrain/TerrainLocalPublication.cs": "463e4ef75e0ccc852bed29b424c954ecd11246f7e556badce6de783079b6d101",
+      "scripts/csharp/terrain/TerrainWorkScheduling.cs": "b360d3285b71f0ca287dc27e190077f2a01e5decb628493b87e1490e23a14a84",
+      "tools/csharp/TerrainSchedulingRepairChecks.cs": "972598eda7a18614490718edf18f4fbf10081b4f78d2837e6fc856a9c338ede6",
+      "tools/csharp/TerrainRingChecks.cs": "1c4e8e7a6d9da076575607d31cbc1961b0c92621f016d3bc119cf623d12e9d06",
+      "tools/csharp/TerrainCollisionStreamCheck.cs": "88c69efcf4a60c39994a52531dc0dbb732a2e959e130b0f3505fc3031308f3e7"
+    },
+    "collision_stream": {
+      "scripts/csharp/terrain/TerrainRingStream.cs": "8c1aabc047bb61325a790379a5650aa5752d2faa383107016660951d29b0f644",
+      "scripts/csharp/terrain/ChunkTerrainRings.cs": "e16655a95366a6e5b883d2875f53fcdf30e14d37a82f3c87460881529a08ae10",
+      "scripts/csharp/terrain/TerrainLocalPublication.cs": "463e4ef75e0ccc852bed29b424c954ecd11246f7e556badce6de783079b6d101",
+      "scripts/csharp/terrain/TerrainWorkScheduling.cs": "b360d3285b71f0ca287dc27e190077f2a01e5decb628493b87e1490e23a14a84",
+      "tools/csharp/TerrainSchedulingRepairChecks.cs": "831842cfcedc5c5234117543a7174a7e71be69f8690c822434ecf3cf62299fb8",
+      "tools/csharp/TerrainRingChecks.cs": "1c4e8e7a6d9da076575607d31cbc1961b0c92621f016d3bc119cf623d12e9d06",
+      "tools/csharp/TerrainCollisionStreamCheck.cs": "88c69efcf4a60c39994a52531dc0dbb732a2e959e130b0f3505fc3031308f3e7"
+    },
+    "saved_scene_turn_stop_build10": {
+      "tools/csharp/TerrainFlightCheck.cs": "e9d65511ef27a29cd1adaa230d6784725b3d9670c6e5f1340aa0e520ef859bfb",
+      "tools/csharp/TerrainFlightObserver.cs": "ae4bee3614410373242bdb2ac625d2633d726066e52dd84b95cb16bd4f6aef38",
+      "scripts/csharp/terrain/TerrainRingResidency.cs": "76b4de8b7305bd5c4e97a63c63c3ad667b21ec17b473bf8353f4bcdfcb33d776",
+      "scripts/csharp/terrain/TerrainRingStream.cs": "1d452d7a2df57a22932f527a162b33cc5aa58809312d26e6e07d97540a250e5d",
+      "scripts/csharp/terrain/ChunkTerrainRings.cs": "8461bcff8087f2a22ab6abf5c8527ac60c03b2d899d19e6ba6eacddf1b68f8be"
+    },
+    "saved_scene_long_turn_stop_build11": {
+      "scripts/csharp/terrain/ChunkTerrainRings.cs": "8461bcff8087f2a22ab6abf5c8527ac60c03b2d899d19e6ba6eacddf1b68f8be",
+      "scripts/csharp/terrain/TerrainRingResidency.cs": "76b4de8b7305bd5c4e97a63c63c3ad667b21ec17b473bf8353f4bcdfcb33d776",
+      "scripts/csharp/terrain/TerrainRingStream.cs": "1d452d7a2df57a22932f527a162b33cc5aa58809312d26e6e07d97540a250e5d",
+      "tools/csharp/TerrainFlightCheck.cs": "bf475aa015a962b4de5d064f733d4ca7be885183fb5f616b48d867116749ee74",
+      "tools/csharp/TerrainFlightObserver.cs": "ae4bee3614410373242bdb2ac625d2633d726066e52dd84b95cb16bd4f6aef38"
+    }
+  },
+  "opening_reservation_verification": {
+    "passed": true,
+    "checks_in_full_cave_repair_run": 163459,
+    "assembly_sha256": "67b1cde3951cd4a05a4dcad9ab19136927788d30782e41455afc702ee3b77ff7",
+    "utc": "2026-12-01T02:49:10.4655354Z",
+    "evidence_path": "data/csharp_check_cave-streaming-repair_latest.json",
+    "evidence_sha256": "331835ed9c6483db254502f2b3b5bb89e7a9dab70a03a471531f1bda5a7baf12",
+    "production_natural_openings": 43,
+    "canonical_columns": 266,
+    "runtime_columns": 262,
+    "reduced_openings": 4,
+    "expanded_openings": 0,
+    "baked_column_masks_compatible": 43,
+    "exact_primitive_associations": 43,
+    "affected_native_field_samples": 9047,
+    "synthetic_fixtures": [
+      {
+        "canonical_columns": 36,
+        "complete_influence_columns": 20,
+        "fixture": 0,
+        "reserved_columns": 20
+      },
+      {
+        "canonical_columns": 42,
+        "complete_influence_columns": 22,
+        "fixture": 1,
+        "reserved_columns": 22
+      },
+      {
+        "canonical_columns": 16,
+        "complete_influence_columns": 20,
+        "fixture": 2,
+        "reserved_columns": 16
+      }
+    ],
+    "changed_production_openings": [
+      {
+        "can_reuse_baked_columns": true,
+        "canonical_columns": 9,
+        "exact_primitive_match": true,
+        "mouth": "(-2712.131, 10.94748, 749.9106)",
+        "reserved_columns": 8
+      },
+      {
+        "can_reuse_baked_columns": true,
+        "canonical_columns": 16,
+        "exact_primitive_match": true,
+        "mouth": "(1316.027, 16.70102, 1187.256)",
+        "reserved_columns": 15
+      },
+      {
+        "can_reuse_baked_columns": true,
+        "canonical_columns": 9,
+        "exact_primitive_match": true,
+        "mouth": "(2363.458, 34.21221, 4560.416)",
+        "reserved_columns": 8
+      },
+      {
+        "can_reuse_baked_columns": true,
+        "canonical_columns": 9,
+        "exact_primitive_match": true,
+        "mouth": "(4231.324, 60.21182, 3715.331)",
+        "reserved_columns": 8
+      }
+    ],
+    "scope": "Complete influence-envelope containment across both warp modes and seeds; runtime reservations only shrink the existing canonical portal domain, preserving every authorized affected column, canonical map bytes and retained baked-cell payloads.",
+    "interpretation": "Four columns saved across 43 saved natural openings (266 to 262, approximately 1.5%). All masks remain subsets of their existing canonical bakes. This is a reservation reduction, not an isolated whole-game throughput result. The full field influence envelope remains independently verified; runtime selection only optimizes the existing canonical portal-cut domain."
+  }
+}

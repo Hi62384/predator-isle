@@ -1,0 +1,973 @@
+{
+  "schema_version": 1,
+  "status": "Build21 runtime compatibility and strict saved-startup verification passed; original build19/build20 raw mismatches remain recorded failures.",
+  "scope": "Headless Godot 4.6.1 Mono numerical payload verification for all 21 committed standard entrance bakes and nine startup-region maps. This is an explicit runtime material-version adapter, not a rebake or a cave layout change.",
+  "evidence_location": "Raw paths are relative to /workspace/scratch/652c81619d58. They identify preserved local receipts and logs, not repository files or unexecuted CI results.",
+  "protocol": [
+    "Build19 retained the first strict raw-payload mismatch and classified every nested field and material-atlas component.",
+    "Build20 enumerated all 21 committed entrance assets without writing them, kept the original raw-byte gate failing, and separately deep-copied each decoded payload to test only component 62 multiplied by 0.5.",
+    "Build21 validated the production adapter on synthetic full and compact layouts, then ran verify-startup-caves against all nine saved regions and every committed entrance.",
+    "The production check requires exact whole-payload bytes after explicit version conversion, separately preserves original resource SHA256 and exact raw decode/re-encode bytes, and checks full-discovery promotion. It does not pretend legacy raw bytes already equal current material units."
+  ],
+  "encoding_contract": {
+    "metadata_key": "entrance_material_version",
+    "legacy_version": 1,
+    "absent_metadata_means": 1,
+    "current_version": 2,
+    "converted_logical_component": 62,
+    "name": "terrain curvature",
+    "legacy_to_current_multiplier": 0.5,
+    "reason": "Canonical entrance generation uses a 64 m / 32 grid, giving a 2 m derivative step. The terrain fix divides the curvature numerator by step squared; legacy bakes divided by step. Only this numerical material unit changes.",
+    "representation": "Unpacked stride 68 or mask-indexed full/compact RGBA32F atlas; 67 semantic components. All other channels and atlas padding remain byte-exact.",
+    "validation_order": "Validate original cells SHA256 and exact raw binary-codec round trip, decode a private graph, validate separate material version/layout, then convert only legacy logical curvature values.",
+    "ownership": "Each read decodes a private graph; packed-byte/float reads are copied before replacement. Resource metadata and previously returned graphs are not modified. Existing bounded worker publication/cancellation guards are retained.",
+    "version_behavior": "Version 1 or absent version is adapted; version 2 is identity; unknown or malformed versions and malformed atlas layouts are rejected. Future bake generation writes version 2 metadata. No future bake was generated in these checks.",
+    "layout_signature_unchanged": "A75B48A61117B7DFCB27A69E61AC848FEE2031EE8D9C2715FC85C56571321D9F"
+  },
+  "saved_asset_identity": {
+    "files_verified": 30,
+    "entrance_resources": 21,
+    "region_map_resources": 9,
+    "unchanged_against_commits": [
+      "e6cee6926a680ca4d77893204673d366150698a2",
+      "0521a59c559a393ae09b457aa5e81ffb955eca0f"
+    ],
+    "verification_method": "Current file SHA256 equals build20 pre-cohort and build21 pre-run manifests. Each current file also has the identical Git blob identity at both listed commits. Build21 receipt confirms all inputs unchanged through execution.",
+    "resource_files_written_or_rebaked": 0,
+    "asset_manifest": {
+      "path": "verification/build20/bake-cohort/asset-identity.json",
+      "bytes": 3130,
+      "sha256": "dd44850d8ccf883226e54422721a6d1143abeb2bca602da377d3498c1913f7ff"
+    },
+    "build21_pre_run_inputs": {
+      "path": "verification/build21/startup-bakes/input-identity.json",
+      "bytes": 50324,
+      "sha256": "36187d0577c8c086079b751ceb20496ded23655d7fcbc4948669774197b72de3"
+    },
+    "layout_signature": "A75B48A61117B7DFCB27A69E61AC848FEE2031EE8D9C2715FC85C56571321D9F",
+    "layout_identity_source": "scripts/csharp/terrain/TerrainWorldIdentity.cs",
+    "layout_identity_source_sha256": "9b3e76137489588f96d0940ff1dd1f8749e89b003fd45f7a76fc705804a126ee",
+    "region_resource_sha256": {
+      "data/caves/region_-1_-1.res": "87ef936773af7e1315b2714bba6d4d2e4d61cefa6cd8ddab7a534427b7e2ff45",
+      "data/caves/region_-1_0.res": "bfc0bbe4a1c9eabb2210709025b310462c88248fa8ef94b7920125c3b66b34c2",
+      "data/caves/region_-1_1.res": "403d626bab3c3c69e954aaaac206df60408f88fb8cc6869148ce236b1c61e17f",
+      "data/caves/region_0_-1.res": "9bf6d4478969330dbf60cb8aa4820ff1101e0b8f21169864d34b09f6f182dabd",
+      "data/caves/region_0_0.res": "ba198581fa6b99913cd01d61ca3d5dab5f60d0685be032cd53ecd0618cf1b120",
+      "data/caves/region_0_1.res": "8a86452b4ecdc77d8cd2845088c448c6b12518134bf5a9056368f9429ae398a2",
+      "data/caves/region_1_-1.res": "a7da142caa1923d51e9e76742fc85258fa54ce59eba571ac6ad74d83a3043026",
+      "data/caves/region_1_0.res": "3c8b28c3000dae436ff86680336af43c384a6fa8d0c8fcc1a242aa510332d13b",
+      "data/caves/region_1_1.res": "0d1df1634d625f93b57c8f4fbe7e61f079c0481f53bab9c8eb3ceb7bb75c7f80"
+    }
+  },
+  "builds": {
+    "build19": {
+      "assembly_identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "51a2ee98-778d-4d31-ae3e-887a8a4c5354",
+        "sha256": "b175ad4c72a6421fa22c1605b5fc835899715a1f12724bafdf7efa356054ee0f"
+      },
+      "build_receipt": {
+        "exit_code": 0,
+        "source_unchanged_during_build": true,
+        "elapsed_s": 15.538487630998134,
+        "assembly_sha256": "b175ad4c72a6421fa22c1605b5fc835899715a1f12724bafdf7efa356054ee0f",
+        "build_log_sha256": "dd7a9edf0793124cf66fc0336dc1ff1095b918dcf0e0dd9a7b269be4f5b5c37c"
+      },
+      "source_manifest": {
+        "path": "verification/build19/source-identity.json",
+        "bytes": 47637,
+        "sha256": "8498aa8b240245acceeb377219b5b67a5865f2d57bcd94149b837db924d2824e"
+      },
+      "source_manifest_csharp_files": 405,
+      "relevant_compiled_source_sha256": {
+        "scripts/csharp/caves/CaveWorkload.cs": "ea83a1b044e013395d7fcf63cb4ac880f75f68dc89e3fb8af944456d7519b2ee",
+        "scripts/csharp/caves/CaveSurfacePayload.cs": "878d4f691a09b8c67fece20c4c583f518a0535fba52d73874b71b67d69c1d103",
+        "scripts/csharp/terrain/TerrainRingMeshGeometry.cs": "b0fe8d208a82b981fcdfc2862b3a39a697b9421db9775042c8f2e6bfedc94727",
+        "scripts/csharp/terrain/TerrainWorldIdentity.cs": "9b3e76137489588f96d0940ff1dd1f8749e89b003fd45f7a76fc705804a126ee",
+        "tools/csharp/CavePersistentDataChecks.cs": "5d141250704204b978b57772a795fe485e11665fa2511aa67ce2f91bd1b0d330",
+        "tools/csharp/CaveBakePayloadProbe.cs": "df92a4149835ec50fd240594eedb3e4cc8863b68168ccf2ee2a21a1bc6bd6d80",
+        "tools/csharp/MigrationChecks.cs": "3051dfc9965794e75a90bfdbf0bb3e21dc33e8de74cb63b499861dd915a5b235"
+      },
+      "semantic_filesystem_guard_comparison": {
+        "matching_compiled_csharp_files": 405,
+        "different_files": [],
+        "interpretation": "Every C# source in the compiled manifest is present with the same hash in this semantic report."
+      }
+    },
+    "build20": {
+      "assembly_identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "181378b9-ec5b-462c-b423-b8250d450908",
+        "sha256": "9c1e6675e5a923a5ff05308d304874daf71a7424a9b512be0e3ca473e824e314"
+      },
+      "build_receipt": {
+        "exit_code": 0,
+        "source_unchanged_during_build": true,
+        "elapsed_s": 17.34241878100147,
+        "assembly_sha256": "9c1e6675e5a923a5ff05308d304874daf71a7424a9b512be0e3ca473e824e314",
+        "build_log_sha256": "9af6da1f6a35490df275afbfb25230b33feaabac81f83b0dc41c59b455336723"
+      },
+      "source_manifest": {
+        "path": "verification/build20/source-identity.json",
+        "bytes": 47765,
+        "sha256": "b424433fe18b95caf8240c34a03a5e8852c09829f344df1df07f7bb3fd0adcd3"
+      },
+      "source_manifest_csharp_files": 405,
+      "relevant_compiled_source_sha256": {
+        "scripts/csharp/caves/CaveWorkload.cs": "ea83a1b044e013395d7fcf63cb4ac880f75f68dc89e3fb8af944456d7519b2ee",
+        "scripts/csharp/caves/CaveSurfacePayload.cs": "878d4f691a09b8c67fece20c4c583f518a0535fba52d73874b71b67d69c1d103",
+        "scripts/csharp/terrain/TerrainRingMeshGeometry.cs": "b0fe8d208a82b981fcdfc2862b3a39a697b9421db9775042c8f2e6bfedc94727",
+        "scripts/csharp/terrain/TerrainWorldIdentity.cs": "9b3e76137489588f96d0940ff1dd1f8749e89b003fd45f7a76fc705804a126ee",
+        "tools/csharp/CavePersistentDataChecks.cs": "5d141250704204b978b57772a795fe485e11665fa2511aa67ce2f91bd1b0d330",
+        "tools/csharp/CaveBakePayloadProbe.cs": "2be41880ae95661a93c463f979a82309e117b94a8fd5c18ece3a70a2987e1584",
+        "tools/csharp/MigrationChecks.cs": "7d08931ff53815d5f9aab1b1c24090c6115b4dc18360124be7f3505561a6b53f"
+      },
+      "semantic_filesystem_guard_comparison": {
+        "matching_compiled_csharp_files": 401,
+        "different_files": [
+          {
+            "path": "scripts/csharp/caves/CaveStreamer.cs",
+            "compiled_manifest_sha256": "546a589a4d84b3327c3935675abb40263548b9e9a2e4ab7e3a58324f7647334b",
+            "later_filesystem_sha256": "7c9b22c698de4f096484cfdbb485c67d00fa24a379c4b4e80cc8c79e57e78b64"
+          },
+          {
+            "path": "tools/csharp/CaveParentCollisionChecks.cs",
+            "compiled_manifest_sha256": "e2548d453c87a8b319f43fb478b03e1b57ebc15407efee284d02937172453e71",
+            "later_filesystem_sha256": "122d4722d1dbce383211e3f27629b2d5969bc70f393f10ac996298fa56a07c13"
+          },
+          {
+            "path": "tools/csharp/CaveStreamingRepairChecks.cs",
+            "compiled_manifest_sha256": "746ea726684c56529f0300f58c3acbb5ba285f7f61ad355098ad0f8defe611bf",
+            "later_filesystem_sha256": "f3f1180ef2528db5da2e2a2bdeed468452cfbe62188e18b9c25fe7cf50bab0a7"
+          },
+          {
+            "path": "tools/csharp/TerrainSchedulingRepairChecks.cs",
+            "compiled_manifest_sha256": "972598eda7a18614490718edf18f4fbf10081b4f78d2837e6fc856a9c338ede6",
+            "later_filesystem_sha256": "b1361af864b676974aab9fc47129dfa51615a8d8ff88e4bb72436bd59dd49f79"
+          }
+        ],
+        "interpretation": "The prebuild manifest and build receipt identify compiled sources. A semantic report hashes files present when it is written; its differing hashes are not compiled provenance."
+      }
+    },
+    "build21": {
+      "assembly_identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "a4870693-eb1d-4df8-9306-35b934c017f0",
+        "sha256": "a6340bf25ddefcee66f09da503d5d0a802f0244559d916aefed4ea908d1716a8"
+      },
+      "build_receipt": {
+        "exit_code": 0,
+        "source_unchanged_during_build": true,
+        "elapsed_s": 17.839859349998733,
+        "build_log_sha256": "2ddb93ac1841501a3efeac6fc7a7a48d1568128318ed768288105c1639487e96",
+        "assembly_sha256": "a6340bf25ddefcee66f09da503d5d0a802f0244559d916aefed4ea908d1716a8"
+      },
+      "source_manifest": {
+        "path": "verification/build21/source-identity.json",
+        "bytes": 48064,
+        "sha256": "12f342774614db91f1ecfef932a40b8b32de1a7970777b1d9e4c570447739391"
+      },
+      "source_manifest_csharp_files": 408,
+      "relevant_compiled_source_sha256": {
+        "scripts/csharp/caves/CaveWorkload.cs": "0658a307cdca2985b00cbe1caaf59d61f9bcd4fd85b9b7370df61b1496ba0bea",
+        "scripts/csharp/caves/CaveEntranceMaterialEncoding.cs": "8ead085bd4656d4506b485802a1ea66f17a22b9d883c26bcecfea166196d403d",
+        "scripts/csharp/caves/CaveSurfacePayload.cs": "878d4f691a09b8c67fece20c4c583f518a0535fba52d73874b71b67d69c1d103",
+        "scripts/csharp/terrain/TerrainRingMeshGeometry.cs": "b0fe8d208a82b981fcdfc2862b3a39a697b9421db9775042c8f2e6bfedc94727",
+        "scripts/csharp/terrain/TerrainWorldIdentity.cs": "9b3e76137489588f96d0940ff1dd1f8749e89b003fd45f7a76fc705804a126ee",
+        "tools/csharp/CavePersistentDataChecks.cs": "ee0146b1f5b00beb6b4d41abd5d56d98718874cefa3d6aaff1f9b90ef1cd331b",
+        "tools/csharp/CaveBakePayloadProbe.cs": "790b6441858a5574155cacd509a4664689bd5bbdee1661c0cbe4b6deb0e8c141",
+        "tools/csharp/CaveEntranceMaterialEncodingChecks.cs": "0b88a950142636c95c7e4b0d444793f9efb2c95146fe01885ecfd36f776672f2",
+        "tools/csharp/MigrationChecks.cs": "211cca96746d025358b684f181428ec9726967d545a53eeba82e1f1cd1e5f32b"
+      },
+      "semantic_filesystem_guard_comparison": {
+        "matching_compiled_csharp_files": 408,
+        "different_files": [],
+        "interpretation": "Every C# source in the compiled manifest is present with the same hash in this semantic report."
+      },
+      "base_git_head_not_complete_dirty_source_identity": "0521a59c559a393ae09b457aa5e81ffb955eca0f",
+      "preserved_archive": {
+        "files": [
+          {
+            "path": "verification/build21/source-snapshot.tar.gz",
+            "bytes": 1000356,
+            "sha256": "5333bdef0bc909f0e86ec6995ae5c3187253fa7a1688bcd4ec339b8f004ba3c6"
+          },
+          {
+            "path": "verification/build21/PredatorIsle.dll",
+            "bytes": 4681728,
+            "sha256": "a6340bf25ddefcee66f09da503d5d0a802f0244559d916aefed4ea908d1716a8"
+          },
+          {
+            "path": "verification/build21/PredatorIsle.pdb",
+            "bytes": 2279540,
+            "sha256": "8958d9c9fc72f5f4aa82da4406ac4516a7edee749ab1b62bfefb49b4e1b552a6"
+          }
+        ],
+        "all_source_manifest_entries_verified_against_tar": 409
+      }
+    }
+  },
+  "runs": [
+    {
+      "build": "build19",
+      "mode": "cave-bake-payload-probe",
+      "started_utc": "2026-12-01T06:11:45.335607+00:00",
+      "semantic_completed_utc": "2026-12-01T06:12:10.9656248Z",
+      "elapsed_s": 26.302145220000966,
+      "exit_code": 1,
+      "passed": false,
+      "semantic_passed": false,
+      "checks": 17,
+      "assembly_unchanged": true,
+      "engine_errors": [
+        "ERROR: System.InvalidOperationException: Baked entrance mesh, material payload, frontier or collision differs from fresh generation: res://data/caves/entrance_-473_203.res; first difference: cells[1].groups.(-9, 2).atlas.bytes PackedByteArray byte 50 lengths 278536 / 278536 values 192 / 64"
+      ],
+      "failure": "System.InvalidOperationException: Baked entrance mesh, material payload, frontier or collision differs from fresh generation: res://data/caves/entrance_-473_203.res; first difference: cells[1].groups.(-9, 2).atlas.bytes PackedByteArray byte 50 lengths 278536 / 278536 values 192 / 64",
+      "receipt": {
+        "path": "verification/build19/bake-probe/receipt.json",
+        "bytes": 719,
+        "sha256": "6ff449b1328fd8ce49bf42cd0c148c9d70b4a4f62415a94e29561119c36b6fa5"
+      },
+      "semantic": {
+        "path": "verification/build19/bake-probe/semantic.json",
+        "bytes": 90900,
+        "sha256": "5a4a97789b791e254ce80ac1fbf001d6cfb598d49f1f2a8f4d440f06f064df97"
+      },
+      "engine_log": {
+        "path": "verification/build19/bake-probe/engine.log",
+        "bytes": 10555,
+        "sha256": "6dee0323c470d011429f50e4dd5ce6bc57f0abb199d1383f241fae4b50b303cc"
+      }
+    },
+    {
+      "build": "build20",
+      "mode": "cave-bake-payload-cohort",
+      "started_utc": "2026-12-01T06:17:47.381500+00:00",
+      "semantic_completed_utc": "2026-12-01T06:20:12.9580988Z",
+      "elapsed_s": 146.26031904699994,
+      "exit_code": 1,
+      "passed": false,
+      "semantic_passed": false,
+      "checks": 246,
+      "assembly_unchanged": true,
+      "assets_unchanged": true,
+      "engine_errors": [
+        "ERROR: System.InvalidOperationException: Saved entrance payloads differ from fresh generation: 21/21; counterfactual curvature-only exact matches 21/21"
+      ],
+      "failure": "System.InvalidOperationException: Saved entrance payloads differ from fresh generation: 21/21; counterfactual curvature-only exact matches 21/21",
+      "receipt": {
+        "path": "verification/build20/bake-cohort/receipt.json",
+        "bytes": 654,
+        "sha256": "147898ea09c1927dde204a03177cbf572cb5ce1f0af7b07fe16d37680ca68beb"
+      },
+      "semantic": {
+        "path": "verification/build20/bake-cohort/semantic.json",
+        "bytes": 264233,
+        "sha256": "ad1a7c0c779184b3bc13fbfeaf40240f5012194c08285c76965f65d5698ef764"
+      },
+      "engine_log": {
+        "path": "verification/build20/bake-cohort/engine.log",
+        "bytes": 12707,
+        "sha256": "0ab36def67397242dc993356b62a06e66403229cf1ae65cdc9309862d1445df6"
+      }
+    },
+    {
+      "build": "build21",
+      "mode": "cave-material-encoding",
+      "started_utc": "2026-12-01T06:32:04.672205+00:00",
+      "semantic_completed_utc": "2026-12-01T06:32:05.1554593Z",
+      "elapsed_s": 0.6161696500021208,
+      "exit_code": 0,
+      "passed": true,
+      "semantic_passed": true,
+      "checks": 134,
+      "assembly_unchanged": true,
+      "inputs_unchanged": true,
+      "engine_errors": [],
+      "failure": "",
+      "receipt": {
+        "path": "verification/build21/material-encoding/receipt.json",
+        "bytes": 803,
+        "sha256": "1c8f4fce118f3e9c817352dae033f1586f5146a1a6d4d80ccd152cef25cba0ea"
+      },
+      "semantic": {
+        "path": "verification/build21/material-encoding/semantic.json",
+        "bytes": 81461,
+        "sha256": "7e9cd52d92a3b93cd8c9c837b72499ae73fb2ea084416fb536185dda22b2acf9"
+      },
+      "engine_log": {
+        "path": "verification/build21/material-encoding/engine.log",
+        "bytes": 124,
+        "sha256": "72f325355a1ef791f311f5d98fcdf22d2bb76956c9ecae358b24271a28b79406"
+      }
+    },
+    {
+      "build": "build21",
+      "mode": "verify-startup-caves",
+      "started_utc": "2026-12-01T06:34:40.866285+00:00",
+      "semantic_completed_utc": "2026-12-01T06:39:02.3833084Z",
+      "elapsed_s": 262.36336868299986,
+      "exit_code": 0,
+      "passed": true,
+      "semantic_passed": true,
+      "checks": 1222,
+      "assembly_unchanged": true,
+      "inputs_unchanged": true,
+      "engine_errors": [],
+      "failure": "",
+      "receipt": {
+        "path": "verification/build21/startup-bakes/receipt.json",
+        "bytes": 793,
+        "sha256": "e18f81ece7bdd86e65aaef53fac81a874d87880129982c5af683d1ce0be40600"
+      },
+      "semantic": {
+        "path": "verification/build21/startup-bakes/semantic.json",
+        "bytes": 88628,
+        "sha256": "9fe0c5a5fe9e0deafb4fbd13a5bb2ea5e1f8066aa289eea13e1eb85f28460d95"
+      },
+      "engine_log": {
+        "path": "verification/build21/startup-bakes/engine.log",
+        "bytes": 1795,
+        "sha256": "a1e1c3c2ed4c2c4c8be88d4e26d4e2a915d8e28306ec8a94b75b95a0e8722c8d"
+      }
+    }
+  ],
+  "diagnostic_results": {
+    "build19_single": {
+      "asset": "res://data/caves/entrance_-473_203.res",
+      "first_difference": "cells[1].groups.(-9, 2).atlas.bytes PackedByteArray byte 50 lengths 278536 / 278536 values 192 / 64",
+      "stored_bytes": 13415880,
+      "fresh_bytes": 13415880,
+      "stored_sha256": "20e4d3a6e43aaf7d72fcc9a7fd84af48aebb071c0a43da96ef988f7d85c909e5",
+      "fresh_sha256": "1c5f3285edfb14a1096a274ed5fd22a4c1b79aae34f1290f3b50134da05ff1d3",
+      "changed_atlas_components": [
+        {
+          "changed_values": 28269,
+          "component": 62,
+          "first_path": "cells[1].groups.(-9, 2).atlas",
+          "first_vertex": 0,
+          "fresh": 0.00018390073091723,
+          "fresh_float_bits": "3940D57A",
+          "maximum_absolute_difference": 0.00454802578315139,
+          "stored": 0.00036780146183446,
+          "stored_float_bits": "39C0D57A"
+        }
+      ],
+      "atlas_pairs": 11,
+      "atlas_format_mismatches": 0,
+      "interpretation": "Exit1 is the retained strict mismatch. This single asset isolated component 62; it did not establish a runtime fix."
+    },
+    "build20_all_assets": {
+      "entrances": 21,
+      "verified_home_regions": 5,
+      "raw_exact_matches": 0,
+      "raw_mismatches": 21,
+      "counterfactual_whole_payload_exact_matches": 21,
+      "stored_and_fresh_total_cells": 274,
+      "stored_and_fresh_total_serialized_bytes": 251211916,
+      "atlas_pairs": 172,
+      "atlas_format_mismatches": 0,
+      "changed_atlas_values_by_logical_component": {
+        "62": 617456
+      },
+      "counterfactual_curvature_values_visited": 617456,
+      "maximum_absolute_raw_curvature_difference": 2.02785348892212,
+      "exact_leaf_comparison_totals": {
+        "collision": {
+          "different_leaves": 0,
+          "equal_leaves": 274
+        },
+        "frontiers": {
+          "different_leaves": 0,
+          "equal_leaves": 9685
+        },
+        "geometry_colors": {
+          "different_leaves": 0,
+          "equal_leaves": 346
+        },
+        "geometry_indices": {
+          "different_leaves": 0,
+          "equal_leaves": 346
+        },
+        "geometry_normals": {
+          "different_leaves": 0,
+          "equal_leaves": 346
+        },
+        "geometry_vertices": {
+          "different_leaves": 0,
+          "equal_leaves": 346
+        },
+        "material_atlas_bytes": {
+          "different_leaves": 172,
+          "equal_leaves": 0
+        },
+        "material_atlas_metadata": {
+          "different_leaves": 0,
+          "equal_leaves": 1032
+        },
+        "other_mesh_channels": {
+          "different_leaves": 0,
+          "equal_leaves": 3114
+        },
+        "other_metadata": {
+          "different_leaves": 0,
+          "equal_leaves": 548
+        },
+        "water": {
+          "different_leaves": 0,
+          "equal_leaves": 274
+        }
+      },
+      "difference_rows_truncated": false,
+      "interpretation": "Only component 62 differed across 617,456 logical atlas values. Halving those values made all serialized nested payloads byte-identical to fresh output, including geometry, normals, indices, collisions, frontiers, water, other material channels, metadata, dictionary order and padding. The original process still exited 1; the counterfactual was diagnostic, not acceptance."
+    }
+  },
+  "build21_adapter_regression": {
+    "cancellation_checked": true,
+    "current_version": 2,
+    "current_version_identity": true,
+    "independent_reads": true,
+    "layouts": 2,
+    "legacy_version": 1,
+    "malformed_layout_rejections": 52,
+    "raw_hash_and_codec_preserved": true,
+    "scope": "Synthetic full/compact payloads, all other lanes/padding/metadata/collision exact; all 21 saved assets have separate whole-payload compatibility evidence."
+  },
+  "build21_strict_startup": {
+    "passed": true,
+    "checks": 1222,
+    "startup_regions": 9,
+    "baked_entrances": 21,
+    "streamed_fallbacks": 0,
+    "cells": 274,
+    "collision_triangles": 2652739,
+    "full_discovery_payload_identical_entrances": 21,
+    "signature": "A75B48A61117B7DFCB27A69E61AC848FEE2031EE8D9C2715FC85C56571321D9F",
+    "regions": [
+      {
+        "region": "(-1, -1)",
+        "baked_entrances": 0,
+        "streamed_fallbacks": 0,
+        "collision_triangles": 0
+      },
+      {
+        "region": "(0, -1)",
+        "baked_entrances": 0,
+        "streamed_fallbacks": 0,
+        "collision_triangles": 0
+      },
+      {
+        "region": "(1, -1)",
+        "baked_entrances": 0,
+        "streamed_fallbacks": 0,
+        "collision_triangles": 0
+      },
+      {
+        "region": "(-1, 0)",
+        "baked_entrances": 6,
+        "streamed_fallbacks": 0,
+        "collision_triangles": 643792
+      },
+      {
+        "region": "(0, 0)",
+        "baked_entrances": 7,
+        "streamed_fallbacks": 0,
+        "collision_triangles": 1132039
+      },
+      {
+        "region": "(1, 0)",
+        "baked_entrances": 2,
+        "streamed_fallbacks": 0,
+        "collision_triangles": 212268
+      },
+      {
+        "region": "(-1, 1)",
+        "baked_entrances": 3,
+        "streamed_fallbacks": 0,
+        "collision_triangles": 416847
+      },
+      {
+        "region": "(0, 1)",
+        "baked_entrances": 0,
+        "streamed_fallbacks": 0,
+        "collision_triangles": 0
+      },
+      {
+        "region": "(1, 1)",
+        "baked_entrances": 3,
+        "streamed_fallbacks": 0,
+        "collision_triangles": 247793
+      }
+    ],
+    "asserted_contract": "Every baked row passed canonical signature/scope/mouth/columns validation, original SHA256/raw-codec identity, exact converted runtime-vs-fresh payload equality, exact full-discovery promotion, finite mesh vertices/normals and valid nonempty collision triangles.",
+    "compiled_source_guard_matches_all_csharp_files": 408,
+    "asset_identity_and_assembly_unchanged": true
+  },
+  "per_entrance_cohort_and_strict_results": [
+    {
+      "path": "res://data/caves/entrance_-131_198.res",
+      "resource_sha256": "1c2038036671957a0c11b95e6f3ca94a3da11483c47cba7cc62a90a99df9db1d",
+      "scope": "(-1, 0)",
+      "mouth": "(-130.8446, 15.44882, 197.537)",
+      "canonical_map_sha256": "6d4969b592d040152898bafe7ff23c31f33f9f1a2f6caed8a0198055c269c98b",
+      "columns": 4,
+      "stored_cells": 8,
+      "stored_bytes": 5951872,
+      "stored_sha256": "b2761fd87b03caa2f685d1892bde2169950cc7f3e2d356960708745ef3931836",
+      "fresh_sha256": "536f18548fd2a3d78ad40d42a454273c8641bb6a7bfcc79e03dc3a9d53da6b7f",
+      "counterfactual_curvature_values": 17116,
+      "counterfactual_curvature_halved_sha256": "536f18548fd2a3d78ad40d42a454273c8641bb6a7bfcc79e03dc3a9d53da6b7f",
+      "changed_atlas_values_component_62": 17116,
+      "original_exact_equal": false,
+      "counterfactual_exact_equal": true,
+      "build21_strict_runtime_exact_equal": true,
+      "build21_full_discovery_payload_identical": true,
+      "collision_triangles": 64814
+    },
+    {
+      "path": "res://data/caves/entrance_-392_270.res",
+      "resource_sha256": "1411e16d477e4dd90b9f5de334271e9212f01445f17ba43abe7c91d5954ae7e1",
+      "scope": "(-1, 0)",
+      "mouth": "(-392.0525, 9.281743, 269.5007)",
+      "canonical_map_sha256": "6d4969b592d040152898bafe7ff23c31f33f9f1a2f6caed8a0198055c269c98b",
+      "columns": 4,
+      "stored_cells": 8,
+      "stored_bytes": 6694024,
+      "stored_sha256": "45eb547c2c314e575fe24ea3992c6a6eb0043d8c37605758ad562e5d3fa41c98",
+      "fresh_sha256": "7ddb88d4661fb3a4f1ee93b1e3dbdbadcf80c9edaaae05e07cc827647d6f55d3",
+      "counterfactual_curvature_values": 17344,
+      "counterfactual_curvature_halved_sha256": "7ddb88d4661fb3a4f1ee93b1e3dbdbadcf80c9edaaae05e07cc827647d6f55d3",
+      "changed_atlas_values_component_62": 17344,
+      "original_exact_equal": false,
+      "counterfactual_exact_equal": true,
+      "build21_strict_runtime_exact_equal": true,
+      "build21_full_discovery_payload_identical": true,
+      "collision_triangles": 75034
+    },
+    {
+      "path": "res://data/caves/entrance_-393_114.res",
+      "resource_sha256": "c672c9e7fc642bae9cd2546b7908d6d30da4a9e17890aab04daf6c6e634b3f5d",
+      "scope": "(-1, 0)",
+      "mouth": "(-392.8771, 6.844853, 113.9822)",
+      "canonical_map_sha256": "6d4969b592d040152898bafe7ff23c31f33f9f1a2f6caed8a0198055c269c98b",
+      "columns": 6,
+      "stored_cells": 13,
+      "stored_bytes": 9033736,
+      "stored_sha256": "fec1a9b47f7ddd7e669d6d6db00ade32ddcd27ce79917ae0bf6ee71bf0215fe0",
+      "fresh_sha256": "0d38e58a910e0e59debfdecf06b6934d8e3d0aea555681200d2bece3b78a61db",
+      "counterfactual_curvature_values": 28245,
+      "counterfactual_curvature_halved_sha256": "0d38e58a910e0e59debfdecf06b6934d8e3d0aea555681200d2bece3b78a61db",
+      "changed_atlas_values_component_62": 28245,
+      "original_exact_equal": false,
+      "counterfactual_exact_equal": true,
+      "build21_strict_runtime_exact_equal": true,
+      "build21_full_discovery_payload_identical": true,
+      "collision_triangles": 97912
+    },
+    {
+      "path": "res://data/caves/entrance_-473_203.res",
+      "resource_sha256": "58d609383100b87c7e54e61cd246594eabd8b776275c48b2c4012bcba4050742",
+      "scope": "(-1, 0)",
+      "mouth": "(-472.9855, 7.654511, 203.4516)",
+      "canonical_map_sha256": "6d4969b592d040152898bafe7ff23c31f33f9f1a2f6caed8a0198055c269c98b",
+      "columns": 6,
+      "stored_cells": 12,
+      "stored_bytes": 13415880,
+      "stored_sha256": "20e4d3a6e43aaf7d72fcc9a7fd84af48aebb071c0a43da96ef988f7d85c909e5",
+      "fresh_sha256": "1c5f3285edfb14a1096a274ed5fd22a4c1b79aae34f1290f3b50134da05ff1d3",
+      "counterfactual_curvature_values": 28269,
+      "counterfactual_curvature_halved_sha256": "1c5f3285edfb14a1096a274ed5fd22a4c1b79aae34f1290f3b50134da05ff1d3",
+      "changed_atlas_values_component_62": 28269,
+      "original_exact_equal": false,
+      "counterfactual_exact_equal": true,
+      "build21_strict_runtime_exact_equal": true,
+      "build21_full_discovery_payload_identical": true,
+      "collision_triangles": 153724
+    },
+    {
+      "path": "res://data/caves/entrance_-561_231.res",
+      "resource_sha256": "dae84f6a84360c03a82ce4b70701eede8b295164d1a2bb26b7100faf9442da3e",
+      "scope": "(-1, 0)",
+      "mouth": "(-560.9282, 7.488868, 230.6351)",
+      "canonical_map_sha256": "6d4969b592d040152898bafe7ff23c31f33f9f1a2f6caed8a0198055c269c98b",
+      "columns": 9,
+      "stored_cells": 18,
+      "stored_bytes": 13319008,
+      "stored_sha256": "5673983fc9e7473045187d4259a8cc2cb364f23e28bd96dc7a60639b39ed9dc3",
+      "fresh_sha256": "5ae8ab9e74b3845ae01704c8548fdf15e8ec97e20aa3a2b899f4d232f5fb12d6",
+      "counterfactual_curvature_values": 39234,
+      "counterfactual_curvature_halved_sha256": "5ae8ab9e74b3845ae01704c8548fdf15e8ec97e20aa3a2b899f4d232f5fb12d6",
+      "changed_atlas_values_component_62": 39234,
+      "original_exact_equal": false,
+      "counterfactual_exact_equal": true,
+      "build21_strict_runtime_exact_equal": true,
+      "build21_full_discovery_payload_identical": true,
+      "collision_triangles": 145332
+    },
+    {
+      "path": "res://data/caves/entrance_-678_232.res",
+      "resource_sha256": "7162c277f8db8a0e435634303827030cf6520973a3780a178da6841cb9e675c0",
+      "scope": "(-1, 0)",
+      "mouth": "(-678.4928, 7.894711, 232.2638)",
+      "canonical_map_sha256": "6d4969b592d040152898bafe7ff23c31f33f9f1a2f6caed8a0198055c269c98b",
+      "columns": 9,
+      "stored_cells": 18,
+      "stored_bytes": 10117832,
+      "stored_sha256": "ac94a7b8262d057135a67cb2043f6ac46f21c07060392c30bcbc56e981847d0f",
+      "fresh_sha256": "2ca4b5da65fd5c11d917ed9c28c344ed3e8feffb064fd923e72484d461ad6e77",
+      "counterfactual_curvature_values": 39008,
+      "counterfactual_curvature_halved_sha256": "2ca4b5da65fd5c11d917ed9c28c344ed3e8feffb064fd923e72484d461ad6e77",
+      "changed_atlas_values_component_62": 39008,
+      "original_exact_equal": false,
+      "counterfactual_exact_equal": true,
+      "build21_strict_runtime_exact_equal": true,
+      "build21_full_discovery_payload_identical": true,
+      "collision_triangles": 106976
+    },
+    {
+      "path": "res://data/caves/entrance_-798_2166.res",
+      "resource_sha256": "684a530ef01d0ffaaf7b70688fecd5241ae78c2ee2174cede4384d5633921717",
+      "scope": "(-1, 1)",
+      "mouth": "(-797.8274, 53.03323, 2166.218)",
+      "canonical_map_sha256": "5a413d7b4ba52945fba224a0dac63be9c8fa52e18f3f55c530378164b60a0c32",
+      "columns": 6,
+      "stored_cells": 14,
+      "stored_bytes": 15978128,
+      "stored_sha256": "681f7de996eca2c4f00dbcd36ac3fbdd48658585d1a588b9be6e6381aae0326d",
+      "fresh_sha256": "52c2861fe482107dff664a85bf0a8523420e44e9b1443595dabb45ddcb1441c9",
+      "counterfactual_curvature_values": 39003,
+      "counterfactual_curvature_halved_sha256": "52c2861fe482107dff664a85bf0a8523420e44e9b1443595dabb45ddcb1441c9",
+      "changed_atlas_values_component_62": 39003,
+      "original_exact_equal": false,
+      "counterfactual_exact_equal": true,
+      "build21_strict_runtime_exact_equal": true,
+      "build21_full_discovery_payload_identical": true,
+      "collision_triangles": 158250
+    },
+    {
+      "path": "res://data/caves/entrance_-811_2039.res",
+      "resource_sha256": "9aaf19c8f8c7752f4f587bab77eecbf14a1b18ac53c45554966c27934ee10852",
+      "scope": "(-1, 1)",
+      "mouth": "(-810.7379, 10.92968, 2039.013)",
+      "canonical_map_sha256": "5a413d7b4ba52945fba224a0dac63be9c8fa52e18f3f55c530378164b60a0c32",
+      "columns": 4,
+      "stored_cells": 12,
+      "stored_bytes": 11159336,
+      "stored_sha256": "49108f3efa695ee1dc0a0d8fb4968363a6c2f7534e38ba32bb232e1df2530567",
+      "fresh_sha256": "aa2c6bdac51fff3e865f2e774a24fb07fdcd39e52fc42ac3833fd61d9e890315",
+      "counterfactual_curvature_values": 36570,
+      "counterfactual_curvature_halved_sha256": "aa2c6bdac51fff3e865f2e774a24fb07fdcd39e52fc42ac3833fd61d9e890315",
+      "changed_atlas_values_component_62": 36570,
+      "original_exact_equal": false,
+      "counterfactual_exact_equal": true,
+      "build21_strict_runtime_exact_equal": true,
+      "build21_full_discovery_payload_identical": true,
+      "collision_triangles": 98569
+    },
+    {
+      "path": "res://data/caves/entrance_-865_2108.res",
+      "resource_sha256": "76a0d048b199d67f2af82078b864c351399b75f23848bdfc7c38de6d1c5db1d4",
+      "scope": "(-1, 1)",
+      "mouth": "(-865.0491, 57.05854, 2108.027)",
+      "canonical_map_sha256": "5a413d7b4ba52945fba224a0dac63be9c8fa52e18f3f55c530378164b60a0c32",
+      "columns": 6,
+      "stored_cells": 18,
+      "stored_bytes": 16668276,
+      "stored_sha256": "c3c0f179653e00a9a1489068f54b1ed0f8607832f795526284ff8c1947487d14",
+      "fresh_sha256": "46d643140eb5de0d89c0b1bf380830eb8f5ff395d23100913ae576b69881a30f",
+      "counterfactual_curvature_values": 45093,
+      "counterfactual_curvature_halved_sha256": "46d643140eb5de0d89c0b1bf380830eb8f5ff395d23100913ae576b69881a30f",
+      "changed_atlas_values_component_62": 45093,
+      "original_exact_equal": false,
+      "counterfactual_exact_equal": true,
+      "build21_strict_runtime_exact_equal": true,
+      "build21_full_discovery_payload_identical": true,
+      "collision_triangles": 160028
+    },
+    {
+      "path": "res://data/caves/entrance_1047_255.res",
+      "resource_sha256": "14a315047b4591246e6ffc7620f039babfc3438455ab7b33e0aff7b2327dae72",
+      "scope": "(0, 0)",
+      "mouth": "(1047.359, 72.79108, 254.9649)",
+      "canonical_map_sha256": "221478f0fabc320f3de3d80d535721fa79a4e7b193e28716118665c98d8f1a96",
+      "columns": 6,
+      "stored_cells": 15,
+      "stored_bytes": 13583984,
+      "stored_sha256": "0685bd544894aefdf1ca7727b851b63b451bff263c9275dcbabe602529b580fe",
+      "fresh_sha256": "828c67bc8ca9f36a8240641df042e364b2e9e8eeb28970b323359ebaebf8d333",
+      "counterfactual_curvature_values": 25225,
+      "counterfactual_curvature_halved_sha256": "828c67bc8ca9f36a8240641df042e364b2e9e8eeb28970b323359ebaebf8d333",
+      "changed_atlas_values_component_62": 25225,
+      "original_exact_equal": false,
+      "counterfactual_exact_equal": true,
+      "build21_strict_runtime_exact_equal": true,
+      "build21_full_discovery_payload_identical": true,
+      "collision_triangles": 155346
+    },
+    {
+      "path": "res://data/caves/entrance_1316_1187.res",
+      "resource_sha256": "38408bdf79554c0af3edc3a2ecd22c901230e78ff263dc45b1eae6e43f4a8d70",
+      "scope": "(0, 0)",
+      "mouth": "(1316.027, 16.70102, 1187.256)",
+      "canonical_map_sha256": "221478f0fabc320f3de3d80d535721fa79a4e7b193e28716118665c98d8f1a96",
+      "columns": 16,
+      "stored_cells": 32,
+      "stored_bytes": 45307896,
+      "stored_sha256": "37657b1ef34d06c8d5856730be90d9abf52f55295af5814f3f506faa5b9d77ac",
+      "fresh_sha256": "a51b01abc7a4376500fa68bb0bbe2165cd473117b7c1f29244825412925d3137",
+      "counterfactual_curvature_values": 87613,
+      "counterfactual_curvature_halved_sha256": "a51b01abc7a4376500fa68bb0bbe2165cd473117b7c1f29244825412925d3137",
+      "changed_atlas_values_component_62": 87613,
+      "original_exact_equal": false,
+      "counterfactual_exact_equal": true,
+      "build21_strict_runtime_exact_equal": true,
+      "build21_full_discovery_payload_identical": true,
+      "collision_triangles": 440943
+    },
+    {
+      "path": "res://data/caves/entrance_1477_1258.res",
+      "resource_sha256": "461ed9ed7d1a3798b49668b0b29ffa4470a92cb101430ff34465f44d9f350d2d",
+      "scope": "(0, 0)",
+      "mouth": "(1476.842, 18.90562, 1258.382)",
+      "canonical_map_sha256": "221478f0fabc320f3de3d80d535721fa79a4e7b193e28716118665c98d8f1a96",
+      "columns": 6,
+      "stored_cells": 12,
+      "stored_bytes": 16923880,
+      "stored_sha256": "00b157b54940b01d6d407985a0bd10b54bb3fb92623cd0a3ff800700e7e4f2be",
+      "fresh_sha256": "81fa4015b554b7e0cf1cd85c8bf81a81704046207a5f29bdf74ebfaa947af2ab",
+      "counterfactual_curvature_values": 28375,
+      "counterfactual_curvature_halved_sha256": "81fa4015b554b7e0cf1cd85c8bf81a81704046207a5f29bdf74ebfaa947af2ab",
+      "changed_atlas_values_component_62": 28375,
+      "original_exact_equal": false,
+      "counterfactual_exact_equal": true,
+      "build21_strict_runtime_exact_equal": true,
+      "build21_full_discovery_payload_identical": true,
+      "collision_triangles": 179222
+    },
+    {
+      "path": "res://data/caves/entrance_2035_3029.res",
+      "resource_sha256": "de923660f677b63f6a17483625e0c0fc998f6df24600c25446ca89ae372632f0",
+      "scope": "(1, 1)",
+      "mouth": "(2034.524, 32.3561, 3029.385)",
+      "canonical_map_sha256": "36478b5d892f624377ab453249859c707a59ae6abed3599267c068d40c52a40b",
+      "columns": 6,
+      "stored_cells": 12,
+      "stored_bytes": 10100944,
+      "stored_sha256": "58ab8446de1dc3a404007ac72fc2acc026a88c4eddde77e4715d42e0e8e48d51",
+      "fresh_sha256": "dff52cb8fd53b97ea129deca9246c13ac7eb436f760e565504ccda04647a0dc4",
+      "counterfactual_curvature_values": 25212,
+      "counterfactual_curvature_halved_sha256": "dff52cb8fd53b97ea129deca9246c13ac7eb436f760e565504ccda04647a0dc4",
+      "changed_atlas_values_component_62": 25212,
+      "original_exact_equal": false,
+      "counterfactual_exact_equal": true,
+      "build21_strict_runtime_exact_equal": true,
+      "build21_full_discovery_payload_identical": true,
+      "collision_triangles": 114110
+    },
+    {
+      "path": "res://data/caves/entrance_2598_483.res",
+      "resource_sha256": "21a9482e56d31579b9181164ba418cbf778270dc338660553740c7c720415fd0",
+      "scope": "(1, 0)",
+      "mouth": "(2597.789, 98.03257, 482.9031)",
+      "canonical_map_sha256": "230b393b170c327a4ce6a2a7ff1be1d3ab97062c839048475885af78dbdf56cf",
+      "columns": 6,
+      "stored_cells": 12,
+      "stored_bytes": 10454752,
+      "stored_sha256": "be6ffa807f94c5f3492ef45fe13cd7ed584f50ffe394d83462de1f263a2d56be",
+      "fresh_sha256": "caf898b35988aa31c4566ade7c80fd30193a5d33dafd5f4b8792c76281d07484",
+      "counterfactual_curvature_values": 29164,
+      "counterfactual_curvature_halved_sha256": "caf898b35988aa31c4566ade7c80fd30193a5d33dafd5f4b8792c76281d07484",
+      "changed_atlas_values_component_62": 29164,
+      "original_exact_equal": false,
+      "counterfactual_exact_equal": true,
+      "build21_strict_runtime_exact_equal": true,
+      "build21_full_discovery_payload_identical": true,
+      "collision_triangles": 107830
+    },
+    {
+      "path": "res://data/caves/entrance_2857_1480.res",
+      "resource_sha256": "34945ff7ae29f6b72277e99181dc21ed3e293452ffd9bdc357614f2907fb88ca",
+      "scope": "(1, 0)",
+      "mouth": "(2856.833, 51.52901, 1479.671)",
+      "canonical_map_sha256": "230b393b170c327a4ce6a2a7ff1be1d3ab97062c839048475885af78dbdf56cf",
+      "columns": 4,
+      "stored_cells": 8,
+      "stored_bytes": 9142120,
+      "stored_sha256": "f788ff1222aa8b33ee34c0fdb21a2c2cacfb68ae52bbeaf3eb54594307feacba",
+      "fresh_sha256": "6326d1beca01d12a4d0f3b0e50acb962280816ddb340bd7c83abc1f55a7c52a1",
+      "counterfactual_curvature_values": 20003,
+      "counterfactual_curvature_halved_sha256": "6326d1beca01d12a4d0f3b0e50acb962280816ddb340bd7c83abc1f55a7c52a1",
+      "changed_atlas_values_component_62": 20003,
+      "original_exact_equal": false,
+      "counterfactual_exact_equal": true,
+      "build21_strict_runtime_exact_equal": true,
+      "build21_full_discovery_payload_identical": true,
+      "collision_triangles": 104438
+    },
+    {
+      "path": "res://data/caves/entrance_2933_1602.res",
+      "resource_sha256": "c9c9df4b58bbb01e74d4f3154d18b52b4005146a6edc8ca936ad654b5f01f369",
+      "scope": "(1, 1)",
+      "mouth": "(2932.665, 45.47421, 1602.127)",
+      "canonical_map_sha256": "36478b5d892f624377ab453249859c707a59ae6abed3599267c068d40c52a40b",
+      "columns": 4,
+      "stored_cells": 8,
+      "stored_bytes": 6792992,
+      "stored_sha256": "700a93111ec8a20e59d2a9c16fb1419ae8f79a938ff4bfee0e606dc6898623a2",
+      "fresh_sha256": "427ed6e374d41eeba731cf052e0782a06cc489c7164ec3d1b3c4f6f8152991a6",
+      "counterfactual_curvature_values": 19245,
+      "counterfactual_curvature_halved_sha256": "427ed6e374d41eeba731cf052e0782a06cc489c7164ec3d1b3c4f6f8152991a6",
+      "changed_atlas_values_component_62": 19245,
+      "original_exact_equal": false,
+      "counterfactual_exact_equal": true,
+      "build21_strict_runtime_exact_equal": true,
+      "build21_full_discovery_payload_identical": true,
+      "collision_triangles": 75492
+    },
+    {
+      "path": "res://data/caves/entrance_2986_1652.res",
+      "resource_sha256": "bc9a7cb9e2da069ab795a4f15aa8f6f2bc3a64c4768590cd6fca1ba58a7b26b9",
+      "scope": "(1, 1)",
+      "mouth": "(2986.275, 43.04595, 1652.208)",
+      "canonical_map_sha256": "36478b5d892f624377ab453249859c707a59ae6abed3599267c068d40c52a40b",
+      "columns": 4,
+      "stored_cells": 8,
+      "stored_bytes": 5391424,
+      "stored_sha256": "1a4c7fbefc18a70e3792e0457b1f364d89d26246b21ded8f90d1fdc673c5a386",
+      "fresh_sha256": "ff0c5708f63a600c3acc63de8f9c7533239d6c84cb60d0b4c202487d8bc46f9a",
+      "counterfactual_curvature_values": 18559,
+      "counterfactual_curvature_halved_sha256": "ff0c5708f63a600c3acc63de8f9c7533239d6c84cb60d0b4c202487d8bc46f9a",
+      "changed_atlas_values_component_62": 18559,
+      "original_exact_equal": false,
+      "counterfactual_exact_equal": true,
+      "build21_strict_runtime_exact_equal": true,
+      "build21_full_discovery_payload_identical": true,
+      "collision_triangles": 58191
+    },
+    {
+      "path": "res://data/caves/entrance_854_79.res",
+      "resource_sha256": "ece59055b232adb31024981fff57fb5f1ce436d00acc18ece01dfb522d557d76",
+      "scope": "(0, 0)",
+      "mouth": "(853.8931, 62.03286, 79.08285)",
+      "canonical_map_sha256": "221478f0fabc320f3de3d80d535721fa79a4e7b193e28716118665c98d8f1a96",
+      "columns": 4,
+      "stored_cells": 10,
+      "stored_bytes": 4841016,
+      "stored_sha256": "86dfa9fdde011e337ae5080337e7e39273567f52caeb5e1794c59da29bb9025e",
+      "fresh_sha256": "cd4bfcf0be5643a4f7fcb8a97788fdc41acd3b5bbe74616f79c54b12cb04fffc",
+      "counterfactual_curvature_values": 17841,
+      "counterfactual_curvature_halved_sha256": "cd4bfcf0be5643a4f7fcb8a97788fdc41acd3b5bbe74616f79c54b12cb04fffc",
+      "changed_atlas_values_component_62": 17841,
+      "original_exact_equal": false,
+      "counterfactual_exact_equal": true,
+      "build21_strict_runtime_exact_equal": true,
+      "build21_full_discovery_payload_identical": true,
+      "collision_triangles": 51984
+    },
+    {
+      "path": "res://data/caves/entrance_883_124.res",
+      "resource_sha256": "16b47b3eb7512d1dac0eb3a3ab8148e5604baaeda2646f05c994edfde7b009e7",
+      "scope": "(0, 0)",
+      "mouth": "(882.9954, 63.62228, 123.6169)",
+      "canonical_map_sha256": "221478f0fabc320f3de3d80d535721fa79a4e7b193e28716118665c98d8f1a96",
+      "columns": 4,
+      "stored_cells": 12,
+      "stored_bytes": 8318136,
+      "stored_sha256": "828ce1c5dc67680d2914e30835feafd139475e7a55177ca18a4cf18416ac5c90",
+      "fresh_sha256": "55e703e5a739d79971639aaba9153eb6792bdc8557a2886f4e80b1509139a109",
+      "counterfactual_curvature_values": 18745,
+      "counterfactual_curvature_halved_sha256": "55e703e5a739d79971639aaba9153eb6792bdc8557a2886f4e80b1509139a109",
+      "changed_atlas_values_component_62": 18745,
+      "original_exact_equal": false,
+      "counterfactual_exact_equal": true,
+      "build21_strict_runtime_exact_equal": true,
+      "build21_full_discovery_payload_identical": true,
+      "collision_triangles": 95860
+    },
+    {
+      "path": "res://data/caves/entrance_919_131.res",
+      "resource_sha256": "9d729fd9708e2ab1009d469ac824dfb4b702830d5c9068af5a6638b0d468a2cc",
+      "scope": "(0, 0)",
+      "mouth": "(919.0526, 68.01415, 130.8772)",
+      "canonical_map_sha256": "221478f0fabc320f3de3d80d535721fa79a4e7b193e28716118665c98d8f1a96",
+      "columns": 4,
+      "stored_cells": 12,
+      "stored_bytes": 8318136,
+      "stored_sha256": "828ce1c5dc67680d2914e30835feafd139475e7a55177ca18a4cf18416ac5c90",
+      "fresh_sha256": "55e703e5a739d79971639aaba9153eb6792bdc8557a2886f4e80b1509139a109",
+      "counterfactual_curvature_values": 18745,
+      "counterfactual_curvature_halved_sha256": "55e703e5a739d79971639aaba9153eb6792bdc8557a2886f4e80b1509139a109",
+      "changed_atlas_values_component_62": 18745,
+      "original_exact_equal": false,
+      "counterfactual_exact_equal": true,
+      "build21_strict_runtime_exact_equal": true,
+      "build21_full_discovery_payload_identical": true,
+      "collision_triangles": 95860
+    },
+    {
+      "path": "res://data/caves/entrance_979_191.res",
+      "resource_sha256": "8a7542417429c8ecf49b4de65bb6f4b15b4ed0414bbcd579376eb9e9ed0e2ef2",
+      "scope": "(0, 0)",
+      "mouth": "(979.186, 62.44091, 190.9016)",
+      "canonical_map_sha256": "221478f0fabc320f3de3d80d535721fa79a4e7b193e28716118665c98d8f1a96",
+      "columns": 4,
+      "stored_cells": 12,
+      "stored_bytes": 9698544,
+      "stored_sha256": "4b795020d9ef54fdbe6e7f6b1d100d2d55b3cdd0799ea9fc1907017c182e6bc2",
+      "fresh_sha256": "58dbf552194d4f2ef518c3d7c01ff6def4bab37cea9fc3177dc84ce9ab646802",
+      "counterfactual_curvature_values": 18847,
+      "counterfactual_curvature_halved_sha256": "58dbf552194d4f2ef518c3d7c01ff6def4bab37cea9fc3177dc84ce9ab646802",
+      "changed_atlas_values_component_62": 18847,
+      "original_exact_equal": false,
+      "counterfactual_exact_equal": true,
+      "build21_strict_runtime_exact_equal": true,
+      "build21_full_discovery_payload_identical": true,
+      "collision_triangles": 112824
+    }
+  ],
+  "additional_raw_evidence": [
+    {
+      "path": "verification/build19/build-receipt.json",
+      "bytes": 276,
+      "sha256": "ede7b80b0848c48f8422b042a2d0a57ca203fca5c0355e8fd1ed074707e6ce0d"
+    },
+    {
+      "path": "verification/build20/build-receipt.json",
+      "bytes": 275,
+      "sha256": "945ba9d6d4ec7010d6bfd99fc0c37be995d2aafae9e1699a421e4a9f23e1ea64"
+    },
+    {
+      "path": "verification/build21/build-receipt.json",
+      "bytes": 276,
+      "sha256": "c620d8d9b9ba4854750a8c07619b9413651f1e11301584a2eb922942a5dd69e2"
+    },
+    {
+      "path": "verification/build19/build.log",
+      "bytes": 184,
+      "sha256": "dd7a9edf0793124cf66fc0336dc1ff1095b918dcf0e0dd9a7b269be4f5b5c37c"
+    },
+    {
+      "path": "verification/build20/build.log",
+      "bytes": 184,
+      "sha256": "9af6da1f6a35490df275afbfb25230b33feaabac81f83b0dc41c59b455336723"
+    },
+    {
+      "path": "verification/build21/build.log",
+      "bytes": 184,
+      "sha256": "2ddb93ac1841501a3efeac6fc7a7a48d1568128318ed768288105c1639487e96"
+    },
+    {
+      "path": "verification/build21/material-encoding/input-identity.json",
+      "bytes": 50324,
+      "sha256": "36187d0577c8c086079b751ceb20496ded23655d7fcbc4948669774197b72de3"
+    }
+  ],
+  "limits": [
+    "The 617,456-value conversion total is derived from the preserved build20 counterfactual. Build21 strict verification proves whole-payload equality via the production adapter but does not emit a separate runtime conversion counter.",
+    "The 21 bakes cover five occupied home regions within nine startup regions. This is not all-world, every biome, every procedural entrance, extension/local-water fallback or arbitrary noncanonical derivative-spacing coverage.",
+    "This headless check verifies numerical mesh/material/collision payloads; it does not render images, measure GPU frame rate, exercise Windows editor F5, or prove collision publication latency or uninterrupted live traversal.",
+    "The version 2 writer is present and synthetic version 2 reads were verified; no new persisted version 2 assets were written or reloaded from disk in this verification.",
+    "Build19 and build20 failures retain their actual exit 1 and failed semantic reports. Build20 final filesystem source guard includes four later edits and must not replace its preserved compiled-source manifest; exact PE/MVID and unchanged-assembly receipts identify the executed code.",
+    "Compatibility success does not resolve previously recorded native/finalizer/CI shutdown failures, the separate stopped-stream retention test, or other pending integration and performance gates."
+  ]
+}

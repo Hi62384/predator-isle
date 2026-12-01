@@ -51,6 +51,14 @@ internal static class CaveFrontierChecks
             cells[key + Vector3I.Right] = neighbour; current.synchronize(cells);
             foreach (var node in mesh.GetNode<Node3D>("CaveFrontiers").GetChildren().Cast<MeshInstance3D>())
                 if (node.GetMeta("face").AsInt32() == 1) require(!node.Visible && node.Mesh is null && node.GetNode<StaticBody3D>("FrontierCollision").CollisionLayer == 0, "Ready neighbour remained sealed");
+            neighbour.QueueFree();current.synchronize(cells);
+            foreach(var node in mesh.GetNode<Node3D>("CaveFrontiers").GetChildren().Cast<MeshInstance3D>())
+                if(node.GetMeta("face").AsInt32()==1)require(node.Visible&&node.GetNode<StaticBody3D>("FrontierCollision").CollisionLayer==1,
+                    "A queued-for-deletion neighbour opened a frontier into absent geometry");
+            cells[key+Vector3I.Right]=default(Variant);current.synchronize(cells);
+            foreach(var node in mesh.GetNode<Node3D>("CaveFrontiers").GetChildren().Cast<MeshInstance3D>())
+                if(node.GetMeta("face").AsInt32()==1)require(!node.Visible&&node.GetNode<StaticBody3D>("FrontierCollision").CollisionLayer==0,
+                    "A completed empty neighbour retained its visual or collision seal");
             cells.Remove(key + Vector3I.Right);
             neighbour.Free();
             current.Synchronize(cells, false,false);

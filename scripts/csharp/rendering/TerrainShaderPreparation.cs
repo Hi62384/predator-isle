@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Threading.Tasks;
+using System.Threading;
 using PredatorIsle.Caves;
 using GArray = Godot.Collections.Array;
 
@@ -8,8 +9,9 @@ namespace PredatorIsle.Rendering;
 
 public static class TerrainShaderPreparation
 {
-    public static async Task<Shader> Prepare(SceneTree tree, Resource settings)
+    public static async Task<Shader> Prepare(SceneTree tree, Resource settings, CancellationToken cancellation = default)
     {
+        cancellation.ThrowIfCancellationRequested();
         using var variants = new TerrainShaderVariants();
         var shader = CaveSurfaceShader.SharedTerrain(variants.select(GD.Load<Shader>("res://shaders/terrain_biomes.gdshader"), settings)!);
         if (DisplayServer.GetName() == "headless") return shader;
@@ -18,6 +20,7 @@ public static class TerrainShaderPreparation
         using var pixel = Image.CreateEmpty(1, 1, false, Image.Format.Rgba8);
         pixel.Fill(new Color(.5f, .5f, .5f, 1));
         var layers = new Godot.Collections.Array<Image>();
+        using var layerOwner = (GArray)layers;
         for (int i = 0; i < 9; i++) layers.Add(pixel);
         using var bank = new Texture2DArray();
         if (bank.CreateFromImages(layers) != Error.Ok) throw new InvalidOperationException("Terrain preparation texture creation failed");
@@ -31,7 +34,7 @@ public static class TerrainShaderPreparation
         material.SetShaderParameter("extension_active_mask", variants.configured_mask(settings) >> 8);
         material.SetShaderParameter("extension_normals", new float[] { 1, 1, 1, 1, 1, 1, 1, 1 });
         material.SetShaderParameter("extension_emission", new float[8]);
-        var arrays = new GArray(); arrays.Resize((int)Mesh.ArrayType.Max);
+        using var arrays = new GArray(); arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = new Vector3[] { Vector3.Zero, new(0, 0, 256), new(256, 0, 256), new(256, 0, 0) };
         arrays[(int)Mesh.ArrayType.Normal] = new[] { Vector3.Up, Vector3.Up, Vector3.Up, Vector3.Up };
         arrays[(int)Mesh.ArrayType.Color] = new[] { new Color(1, 0, 0, 0), new Color(1, 0, 0, 0), new Color(1, 0, 0, 0), new Color(1, 0, 0, 0) };
@@ -63,8 +66,13 @@ public static class TerrainShaderPreparation
             viewport.AddChild(new WorldEnvironment { Environment = environment });
             var camera = new Camera3D { Position = new Vector3(128, 100, 300) }; viewport.AddChild(camera);
             camera.LookAt(new Vector3(128, 0, 128)); camera.Current = true;
-            for (int i = 0; i < 8; i++) await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+            for (int i = 0; i < 8; i++)
+            {
+                await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+                cancellation.ThrowIfCancellationRequested();
+            }
             await tree.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+            cancellation.ThrowIfCancellationRequested();
             tree.Root.SetMeta("terrain_shader_preparation", new Godot.Collections.Dictionary
             {
                 ["shader"] = shader, ["configured_mask"] = variants.configured_mask(settings),
@@ -72,9 +80,11 @@ public static class TerrainShaderPreparation
                 ["large_image_banks_loaded_before_preparation"] = ResourceLoader.HasCached("res://materials/terrain.tres")
             });
         }
-        finally { viewport.Free(); }
+        finally { if (GodotObject.IsInstanceValid(viewport)) viewport.Free(); }
         await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        cancellation.ThrowIfCancellationRequested();
         await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        cancellation.ThrowIfCancellationRequested();
         return shader;
     }
 }

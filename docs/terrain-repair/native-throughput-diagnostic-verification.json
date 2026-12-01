@@ -1,0 +1,915 @@
+{
+  "schema_version": 1,
+  "updated_utc": "2026-12-01T12:35:33.068731+00:00",
+  "status": "The bounded six-process native throughput diagnostic completed in the original order with native0/GDB0, zero caught fatal-signal snapshots and clean strict logs. It did not reproduce the preserved historical baseline-3 exit139. No native crash fix, comparative performance acceptance or current-build37 validation is inferred.",
+  "github": {
+    "repository": "Hi62384/predator-isle",
+    "branch": "dev/terrain-native-diagnostics",
+    "controller_commit": "fbff63f4025555c21dc23601ed2213cffc739db0",
+    "run_id": 46643958778,
+    "job_id": 142630136604,
+    "run_url": "https://github.com/Hi62384/predator-isle/actions/runs/46643958778",
+    "job_url": "https://github.com/Hi62384/predator-isle/actions/runs/46643958778/job/142630136604",
+    "run_attempt": 1,
+    "run_conclusion": "success",
+    "job_conclusion": "success",
+    "artifact_id": 15487392258,
+    "artifact_name": "linux-throughput-native-exit-capture",
+    "downloaded_once": true
+  },
+  "preserved_failure": {
+    "run_id": 46629207338,
+    "job_id": 142578952499,
+    "label": "baseline-3",
+    "exit_code": 139,
+    "historical_pe_sha256": "3bebd66bc01e1d6ed41ea3404a0515fd924f639f73d54f62c32d039c426878fc",
+    "candidate_pe_sha256": "ef7c892519b51edf5db1c528daa29ea77446877eb1e47549b0d7fa37b781ec48",
+    "prior_evidence_report": "docs/terrain-repair/ci-checkpoint11-verification.json",
+    "interpretation": "The original failed ordinary CI process remains a failure. This diagnostic rebuilt the same two approved source trees and exact shared fixture into different PE/PDB bytes, then ran them under GDB; it is not an execution of the original failing PE or a replacement performance cohort."
+  },
+  "protocol": {
+    "order": [
+      "baseline-1",
+      "candidate-1",
+      "candidate-2",
+      "baseline-2",
+      "baseline-3",
+      "candidate-3"
+    ],
+    "headless": true,
+    "scene": "res://tools/csharp/terrain_throughput_check.tscn",
+    "godot_common_arguments": [
+      "--headless",
+      "--path",
+      "<exact role checkout>",
+      "--audio-driver",
+      "Dummy",
+      "--max-fps",
+      "60",
+      "--log-file",
+      "<fresh per-process engine.log>",
+      "res://tools/csharp/terrain_throughput_check.tscn",
+      "--",
+      "benchmark-label=<original label>"
+    ],
+    "debugger_arguments": [
+      "--nx",
+      "--quiet",
+      "--batch",
+      "--return-child-result",
+      "--command=<pinned capture-native-exit.gdb>",
+      "--args",
+      "<unchanged Godot arguments>"
+    ],
+    "maximum_processes": 6,
+    "stop_after_first_unclean_process": true,
+    "deadline_seconds_per_process": 180,
+    "sampled_owned_tree_private_memory_bound_bytes": 2147483648,
+    "private_memory_sampling": "500 ms /proc/PID/status VmData samples; sampled peak, not an absolute maximum. Bound includes the owned debugger/process tree and is diagnostic, not a throughput performance threshold.",
+    "combined_text_limit_bytes": 33554432,
+    "fatal_signal_snapshot_limit": 8,
+    "signal_policy": "SIGSEGV/SIGABRT/SIGBUS/SIGILL/SIGFPE stops capture bounded all-thread backtraces, shared libraries and mappings, then pass the signal onward. CoreCLR activation SIG34 passes without stopping. Only the unique final inferior exit/signal marker establishes termination; GDB status alone is not treated as native139.",
+    "backtrace_observed": false,
+    "backtrace_reason": "No configured fatal-signal stop occurred in any of the six processes; all six logs contain a unique NATIVE_DIAGNOSTIC_EXIT code=0.",
+    "raw_capture_clean_field": "capture.json is deliberately written before C# validation, so its initial clean=false is provisional. The completed per-process receipt and validation.json report final clean/pass=true. Their distinct hashes and raw files are preserved.",
+    "semantic_policy": "Exactly one fresh matching full420 m result in each nonempty engine/debugger log, matching label, positive coverage, zero holes, finite nonnegative existing startup/streaming fields; later native/error checks must also pass. No timing allowance or median comparison is run.",
+    "identity_scope": "Raw rebuilt PE/PDB hashes are independently verified. MVIDs are read from the on-disk PE by the recorded C# validator; the unchanged throughput fixture does not report a loaded managed MVID. Imported caches and unrelated untracked output files are outside the tracked input guard.",
+    "runtime_changes": "None in the exact candidate checkout. Only the approved candidate throughput C#/scene overlay is allowed in the historical checkout; the scene was already byte-identical, so only the C# path appears modified."
+  },
+  "source_and_runtime": {
+    "controller_sources": [
+      {
+        "path": ".github/workflows/terrain-native-diagnostics.yml",
+        "sha256": "3849fefdba4dd4abee36358d53666631f0e22dbad86593de653033199d2a5000",
+        "bytes": 6060,
+        "source": "Exact published controller commit in local Git object database"
+      },
+      {
+        "path": ".github/diagnostics/run-throughput-native-capture.py",
+        "sha256": "7607b6d72f4a8caee3e272a9c4471e9ad1de3ccb1cd60fba9218d0ad72c9cf2a",
+        "bytes": 14788,
+        "source": "Exact published controller commit in local Git object database"
+      },
+      {
+        "path": ".github/diagnostics/run-native-exit-capture.py",
+        "sha256": "287295ae18228e005d284f13c25ca11bf326a4e866ac2f761a9ad9e07a5454cc",
+        "bytes": 18264,
+        "source": "Exact published controller commit in local Git object database"
+      },
+      {
+        "path": ".github/diagnostics/capture-native-exit.gdb",
+        "sha256": "1c7f57d54f2a538d2e484d6dc4278604730ae7cddcdd196442b2e8643b1881e1",
+        "bytes": 1366,
+        "source": "Exact published controller commit in local Git object database"
+      },
+      {
+        "path": ".github/diagnostics/throughput-native-controller/Program.cs",
+        "sha256": "d90bc371f0afd5038c0cff46952c0a2dfa6cb1f6df49f37369828d6c7d4cacc8",
+        "bytes": 20918,
+        "source": "Exact published controller commit in local Git object database"
+      },
+      {
+        "path": ".github/diagnostics/throughput-native-controller/ThroughputNativeController.csproj",
+        "sha256": "aaa88fc3b0e57834ced799bd04d7cf7043be72de4fc1ab02cceab3e82d09aff6",
+        "bytes": 293,
+        "source": "Exact published controller commit in local Git object database"
+      }
+    ],
+    "recorded_validator_binary_sha256": "789880f81c58c20898e6b0b086bf40cefd487369dffc35589303b3d361c744a8",
+    "recorded_gdb_sha256": "3832cc070ae1716e322105d3b39fb398695e5f031c9d39224cf227a8c2b889f6",
+    "gdb_version": "GNU gdb (Ubuntu 15.1-1ubuntu1~24.04.1) 15.1",
+    "engine": "Godot Engine v4.6.1.stable.mono.official.14d19694e",
+    "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+    "dotnet_sdk": "8.0.428",
+    "host_environment": "Ubuntu24.04 x64; full dotnet-info inventory archived. The dotnet CLI host reports11.0.0 and installed .NET8 runtimes include8.0.34; no loaded runtime-version claim is inferred from that inventory.",
+    "environment": {
+      "DOTNET_ROOT": "/usr/share/dotnet",
+      "DOTNET_ROLL_FORWARD": "LatestMinor",
+      "GODOT_BIN": "/home/runner/work/_temp/throughput-native-godot/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64",
+      "PREDATOR_ISLE_TEST_MEMORY_MIB": null,
+      "PREDATOR_ISLE_TEST_RENDER_METHOD": null,
+      "DOTNET_EnableEventPipe": null,
+      "CORECLR_ENABLE_PROFILING": null
+    },
+    "raw_validator_gdb_engine_binaries_archived": false,
+    "binary_verification_limit": "The workflow recorded hashes of its validator/GDB/engine and pinned the official engine digest. This audit rehashes the archived game PE/PDB files, not unarchived validator/GDB/engine binaries. Published controller source hashes and both recorded shared helper/GDB-command hashes match the local exact Git objects."
+  },
+  "input_identities": {
+    "baseline": {
+      "role": "baseline",
+      "head": "1ff1a3e442d60d494f7ef89961827d5c12ad5b9a",
+      "tree": "a6cc91319884007ddc6a08262bfb5d7700fb6094",
+      "permitted_fixture_overlay": true,
+      "tracked_modified_paths": [
+        "tools/csharp/TerrainThroughputCheck.cs"
+      ],
+      "assembly": {
+        "bytes": 3518464,
+        "sha256": "a17258886d1315725feee337d88d11af402678c70ebfc88a423dca72a5875304",
+        "module_version_id": "289cf6d5-9e5d-4ff6-9d6a-409d70a49d9d",
+        "scope": "On-disk PE metadata only. The unchanged throughput scene does not report a loaded managed module identity."
+      },
+      "pdb": {
+        "bytes": 1932404,
+        "sha256": "ff0e0e06de5ba6be0db88ec58177ed42c9b5956ccb921566d8dc00af12adf4bd"
+      },
+      "engine": {
+        "bytes": 139426704,
+        "sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1"
+      },
+      "guarded_file_count": 1101,
+      "guarded_files_sha256": "4b72dd753774f4f7517f93e00bdcd3964bcfa7a1d4f0676e64a2c7df7ff8a7fb",
+      "guard_scope": "All tracked scripts, tools/csharp, config, scenes, shaders, data/caves and project/global/csproj inputs. Git rejects every other tracked change. Imported caches and unrelated untracked data outputs are not content-manifested.",
+      "exact_source_guard_verification": {
+        "all_recorded_guard_bytes_and_sha256_match_committed_Git_blobs": true,
+        "fixture_overlay_source_commit": "ed550658e3e44e44a0da7ded630e9eb74fcf1623",
+        "guard_digest_independently_recomputed": true,
+        "pre_and_post_identity_equal_in_all_three_captures": true,
+        "interpretation": "The digest is SHA256 over the ordinal-key-ordered compact JSON guarded-file map. Full maps remain in the archived identity/before/validation receipts, not duplicated here."
+      },
+      "fixture": {
+        "bytes": 12625,
+        "sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d"
+      },
+      "fixture_scene": {
+        "bytes": 198,
+        "sha256": "6f27811bb35137a300202e11ba29e45421afd63d1771d8a3d6d53f791b9e66bd"
+      },
+      "project_godot": {
+        "bytes": 1060,
+        "sha256": "0adc225306ad8cd7bf382a04a9dd20f4d5509919e58cda90eaaadbc0641899f4"
+      },
+      "artifacts": [
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/inputs/baseline/identity.json",
+          "bytes": 185745,
+          "sha256": "57f6dd9caf28d7c0e29d22a878c03a8c7b5585225ec74fa342b53a31b0c92342"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/inputs/baseline/PredatorIsle.dll",
+          "bytes": 3518464,
+          "sha256": "a17258886d1315725feee337d88d11af402678c70ebfc88a423dca72a5875304"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/inputs/baseline/PredatorIsle.pdb",
+          "bytes": 1932404,
+          "sha256": "ff0e0e06de5ba6be0db88ec58177ed42c9b5956ccb921566d8dc00af12adf4bd"
+        }
+      ]
+    },
+    "candidate": {
+      "role": "candidate",
+      "head": "ed550658e3e44e44a0da7ded630e9eb74fcf1623",
+      "tree": "d0c1b7f8fe24be37d6484d64d97166c584c6a371",
+      "permitted_fixture_overlay": false,
+      "tracked_modified_paths": [],
+      "assembly": {
+        "bytes": 4805120,
+        "sha256": "d0426b6b55734b60190f9a6895183e51a1d3bf9fb19f858bf104edac633e741b",
+        "module_version_id": "24893ee6-ba4e-4530-a93c-8fa46cb0ed52",
+        "scope": "On-disk PE metadata only. The unchanged throughput scene does not report a loaded managed module identity."
+      },
+      "pdb": {
+        "bytes": 2318284,
+        "sha256": "5436469500b4c99fa867eec4e9dd5c91e89d7d5eb3c24a23e130a0ddcb39fb23"
+      },
+      "engine": {
+        "bytes": 139426704,
+        "sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1"
+      },
+      "guarded_file_count": 1263,
+      "guarded_files_sha256": "ac447fb17b42225962e4a5e4e9d2ad093a75664637aaa20d570a6eaad651d8c9",
+      "guard_scope": "All tracked scripts, tools/csharp, config, scenes, shaders, data/caves and project/global/csproj inputs. Git rejects every other tracked change. Imported caches and unrelated untracked data outputs are not content-manifested.",
+      "exact_source_guard_verification": {
+        "all_recorded_guard_bytes_and_sha256_match_committed_Git_blobs": true,
+        "fixture_overlay_source_commit": null,
+        "guard_digest_independently_recomputed": true,
+        "pre_and_post_identity_equal_in_all_three_captures": true,
+        "interpretation": "The digest is SHA256 over the ordinal-key-ordered compact JSON guarded-file map. Full maps remain in the archived identity/before/validation receipts, not duplicated here."
+      },
+      "fixture": {
+        "bytes": 12625,
+        "sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d"
+      },
+      "fixture_scene": {
+        "bytes": 198,
+        "sha256": "6f27811bb35137a300202e11ba29e45421afd63d1771d8a3d6d53f791b9e66bd"
+      },
+      "project_godot": {
+        "bytes": 949,
+        "sha256": "5ccc4529306969ede00bc4015df83b9285890794863f97152496c02c1683b406"
+      },
+      "artifacts": [
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/inputs/candidate/identity.json",
+          "bytes": 213505,
+          "sha256": "6565a6a830afbbacc46a849dd4f7593d6e5261a7d8ac39ecfcb4c33de706d86c"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/inputs/candidate/PredatorIsle.dll",
+          "bytes": 4805120,
+          "sha256": "d0426b6b55734b60190f9a6895183e51a1d3bf9fb19f858bf104edac633e741b"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/inputs/candidate/PredatorIsle.pdb",
+          "bytes": 2318284,
+          "sha256": "5436469500b4c99fa867eec4e9dd5c91e89d7d5eb3c24a23e130a0ddcb39fb23"
+        }
+      ]
+    }
+  },
+  "preparation": {
+    "controller_self_checks": {
+      "passed": true,
+      "checks": 32,
+      "scope": "Pure controller route/metric, exact overlay, log-signature and PE-reader checks. No Godot engine or performance test."
+    },
+    "all_three_compiles_zero_warnings_errors": true,
+    "candidate_compile_seconds": 14.64,
+    "historical_compile_seconds": 12.4,
+    "controller_compile_seconds": 5.95,
+    "both_authoring_imports_completed_before_captures": true,
+    "strict_preparation_log_error_or_leak_matches": [],
+    "project_bytes_restored_after_temporary_authoring_import_setting": true,
+    "project_restore_receipts_match_final_guard_hashes": true,
+    "artifacts": [
+      {
+        "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-preparation/NuGet.Config",
+        "bytes": 178,
+        "sha256": "33aa39ee926a9e2651ae39549df08dddc8e43d11896cf14d0465bc869d56b4c2"
+      },
+      {
+        "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-preparation/candidate-build.log",
+        "bytes": 194,
+        "sha256": "c69294d6b0297cdc24f82368c49c84848d05b404d7727726e2dbe9d55575b3b5"
+      },
+      {
+        "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-preparation/candidate-import.engine.log",
+        "bytes": 157479,
+        "sha256": "44111b9188587110fe2e7d0b39f991a009b7c71b180e4e9f3f0418727f590c44"
+      },
+      {
+        "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-preparation/candidate-import.log",
+        "bytes": 239129,
+        "sha256": "4420e0e1de899eea2eaa11886f090a5c0543a00dd15a16649d5cb1a7f4912e37"
+      },
+      {
+        "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-preparation/candidate-import.project.log",
+        "bytes": 177,
+        "sha256": "ac6d85903067a0b1bf32df56b984d522a88d7a2432e7ba41d3d89f71f40233c0"
+      },
+      {
+        "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-preparation/candidate-restore.log",
+        "bytes": 617,
+        "sha256": "5307cb1b5c550717f33cdaf446bdfa8e39bf6ac7928512938dd61173751690d0"
+      },
+      {
+        "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-preparation/controller-build.log",
+        "bytes": 264,
+        "sha256": "470d2c60b2b9545b4a108b06adaaee1b416e2137634fa8ff826fa1b727dacbfd"
+      },
+      {
+        "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-preparation/controller-restore.log",
+        "bytes": 200,
+        "sha256": "9f5e4a4b177adc043c1e628735157fcdf335a406c3f8204ef934166cd9528d13"
+      },
+      {
+        "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-preparation/controller-self-test.json",
+        "bytes": 169,
+        "sha256": "cc6913d0b351fdbe309585398a99ef7ff9dbee4e52183458fb0b59064ada41e5"
+      },
+      {
+        "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-preparation/dotnet-info.txt",
+        "bytes": 2976,
+        "sha256": "044122f5bc694b8559961b8cc1236e4a05f6c40e2e5530f21a4bf767e936a440"
+      },
+      {
+        "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-preparation/gdb-version.txt",
+        "bytes": 293,
+        "sha256": "ba629d43b60066f7f75fa61fd28746eabedfd1527ba5f40516d4057243583846"
+      },
+      {
+        "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-preparation/godot-archive.sha256",
+        "bytes": 118,
+        "sha256": "3f60e98e790d8ca409832ecd07eae2073b1cf8ff331557d1287ed0f70920ff6e"
+      },
+      {
+        "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-preparation/historical-build.log",
+        "bytes": 195,
+        "sha256": "972f9b2b207dd9affec3ce88a0c8c5c980852e56bd86ce31382f8aa561ce9eff"
+      },
+      {
+        "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-preparation/historical-import.engine.log",
+        "bytes": 150134,
+        "sha256": "b19f394ca885024d992ef3fa3d6ea47f60866d5ef3163f184c4b00f50ed284a9"
+      },
+      {
+        "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-preparation/historical-import.log",
+        "bytes": 228173,
+        "sha256": "083351ab2c3c4ed6adfc0d613489626600462247cc6333ef8e76f2633f0ffed4"
+      },
+      {
+        "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-preparation/historical-import.project.log",
+        "bytes": 177,
+        "sha256": "cba734978ac23047cda62be0fa4578134bedb67ebe29c7029eb224c9804ec7b9"
+      },
+      {
+        "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-preparation/historical-restore.log",
+        "bytes": 622,
+        "sha256": "137227419e792fd20aa0d010bc60a9e34eab95ce1479e46aa8b4c1bac4b41ffd"
+      }
+    ]
+  },
+  "processes": [
+    {
+      "label": "baseline-1",
+      "role": "baseline",
+      "started_utc": "2026-12-01T12:20:36.000843+00:00",
+      "completed_utc": "2026-12-01T12:20:58.089035+00:00",
+      "actual_inferior_exit_code": 0,
+      "actual_inferior_exit_signal": null,
+      "gdb_exit_code": 0,
+      "csharp_validation_exit_code": 0,
+      "signal_snapshot_count": 0,
+      "clean_final_receipt": true,
+      "cleanup_complete": true,
+      "incomplete_reason": "",
+      "timed_out": false,
+      "memory_limit_exceeded": false,
+      "wall_seconds_diagnostic_only": 21.756994445000032,
+      "sampled_peak_owned_tree_private_bytes": 1119477760,
+      "sampled_peak_godot_private_bytes": 993873920,
+      "observed_godot_pids": [
+        4033
+      ],
+      "guarded_file_count": 1101,
+      "guarded_files_sha256": "4b72dd753774f4f7517f93e00bdcd3964bcfa7a1d4f0676e64a2c7df7ff8a7fb",
+      "initial_prelaunch_postcapture_identities_equal": true,
+      "assembly_sha256": "a17258886d1315725feee337d88d11af402678c70ebfc88a423dca72a5875304",
+      "pdb_sha256": "ff0e0e06de5ba6be0db88ec58177ed42c9b5956ccb921566d8dc00af12adf4bd",
+      "fresh_result_count_each_engine_and_debugger_log": 1,
+      "engine_and_debugger_raw_payload_bytes_identical": true,
+      "raw_result_sha256": "0fee78a388386e92b47c9b1a87285ab8b3ae15d7cd82aff1e9d9e9f5024b39f1",
+      "semantic_result_passed": true,
+      "semantic_scope": {
+        "distance_metres": 420.0,
+        "coverage_samples": 6498,
+        "holes": 0,
+        "completed_jobs": 225,
+        "display": "headless",
+        "label": "baseline-1",
+        "existing_completion_metric_fields_present_and_nonnegative": true
+      },
+      "runtime_error_count": 0,
+      "native_error_or_leak_log_matches": [],
+      "all_nested_artifact_hashes_independently_verified": true,
+      "artifacts": [
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-1/before.json",
+          "bytes": 185873,
+          "sha256": "d8332a43c75c7b8e04b3d05d848d8cc391ce315d33cb537202ef09e65a7e6b23"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-1/capture.json",
+          "bytes": 2559,
+          "sha256": "fadb9e78b4156360e465f986042743afcede85312c05231833b3c0b2a750951b"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-1/validation.json",
+          "bytes": 192843,
+          "sha256": "068e46297be9e820ca08c9001760e2aa68230fb684e4cf6cad7a281d08039d95"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-1/receipt.json",
+          "bytes": 205692,
+          "sha256": "db4b7c19c77744444f1a59bef15696e1452f23da7b9abe51c00b79e6a212405a"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-1/engine.log",
+          "bytes": 4529,
+          "sha256": "16c2487cd6d2afa113fdeec4c530871a325505aff46768f592922c947df14a28"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-1/gdb-and-child.log",
+          "bytes": 4832,
+          "sha256": "e411a068a3673a31c36fb4a22204824299dc37cc83187a0d60a489d5ea6978d3"
+        }
+      ],
+      "controller_side_logs": {
+        "count": 4,
+        "all_empty": true,
+        "sha256_each": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "candidate-1",
+      "role": "candidate",
+      "started_utc": "2026-12-01T12:20:58.437113+00:00",
+      "completed_utc": "2026-12-01T12:21:19.589891+00:00",
+      "actual_inferior_exit_code": 0,
+      "actual_inferior_exit_signal": null,
+      "gdb_exit_code": 0,
+      "csharp_validation_exit_code": 0,
+      "signal_snapshot_count": 0,
+      "clean_final_receipt": true,
+      "cleanup_complete": true,
+      "incomplete_reason": "",
+      "timed_out": false,
+      "memory_limit_exceeded": false,
+      "wall_seconds_diagnostic_only": 20.740985088000002,
+      "sampled_peak_owned_tree_private_bytes": 1476427776,
+      "sampled_peak_godot_private_bytes": 1353195520,
+      "observed_godot_pids": [
+        4135
+      ],
+      "guarded_file_count": 1263,
+      "guarded_files_sha256": "ac447fb17b42225962e4a5e4e9d2ad093a75664637aaa20d570a6eaad651d8c9",
+      "initial_prelaunch_postcapture_identities_equal": true,
+      "assembly_sha256": "d0426b6b55734b60190f9a6895183e51a1d3bf9fb19f858bf104edac633e741b",
+      "pdb_sha256": "5436469500b4c99fa867eec4e9dd5c91e89d7d5eb3c24a23e130a0ddcb39fb23",
+      "fresh_result_count_each_engine_and_debugger_log": 1,
+      "engine_and_debugger_raw_payload_bytes_identical": true,
+      "raw_result_sha256": "cefb659ee636534f97788c8cccf5d1812fc6a45072e87c37997d40bea3b2489a",
+      "semantic_result_passed": true,
+      "semantic_scope": {
+        "distance_metres": 420.0,
+        "coverage_samples": 6471,
+        "holes": 0,
+        "completed_jobs": 439,
+        "display": "headless",
+        "label": "candidate-1",
+        "existing_completion_metric_fields_present_and_nonnegative": true
+      },
+      "runtime_error_count": 0,
+      "native_error_or_leak_log_matches": [],
+      "all_nested_artifact_hashes_independently_verified": true,
+      "artifacts": [
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-1/before.json",
+          "bytes": 213633,
+          "sha256": "decef6799b7d3449cf8a62a61abb8948ed7f8320aea7d46ba6880ccb896f9992"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-1/capture.json",
+          "bytes": 2568,
+          "sha256": "280e7169728dd6a7277b6c48c44f331c9f587b357a65223884c5560cd074e35e"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-1/validation.json",
+          "bytes": 405591,
+          "sha256": "000f8727d282693af3e842e14c8832025b266a451fea286a67a71f0c4b020861"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-1/receipt.json",
+          "bytes": 431917,
+          "sha256": "dc44380942c6179593e584fa9cfcf1e8499b4ab2a301b36490e89dd4bacb961a"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-1/engine.log",
+          "bytes": 121261,
+          "sha256": "4240bef11226ff045c4366e13888ff34eb5812289ab43ed98dd0a5c1206e6c93"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-1/gdb-and-child.log",
+          "bytes": 121564,
+          "sha256": "6469e16c76f6633275493f1426c65718fc26c6937d482ad4f9bac0dfbafd8274"
+        }
+      ],
+      "controller_side_logs": {
+        "count": 4,
+        "all_empty": true,
+        "sha256_each": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "candidate-2",
+      "role": "candidate",
+      "started_utc": "2026-12-01T12:21:20.041613+00:00",
+      "completed_utc": "2026-12-01T12:21:41.172552+00:00",
+      "actual_inferior_exit_code": 0,
+      "actual_inferior_exit_signal": null,
+      "gdb_exit_code": 0,
+      "csharp_validation_exit_code": 0,
+      "signal_snapshot_count": 0,
+      "clean_final_receipt": true,
+      "cleanup_complete": true,
+      "incomplete_reason": "",
+      "timed_out": false,
+      "memory_limit_exceeded": false,
+      "wall_seconds_diagnostic_only": 20.74392311099996,
+      "sampled_peak_owned_tree_private_bytes": 1561518080,
+      "sampled_peak_godot_private_bytes": 1437364224,
+      "observed_godot_pids": [
+        4232
+      ],
+      "guarded_file_count": 1263,
+      "guarded_files_sha256": "ac447fb17b42225962e4a5e4e9d2ad093a75664637aaa20d570a6eaad651d8c9",
+      "initial_prelaunch_postcapture_identities_equal": true,
+      "assembly_sha256": "d0426b6b55734b60190f9a6895183e51a1d3bf9fb19f858bf104edac633e741b",
+      "pdb_sha256": "5436469500b4c99fa867eec4e9dd5c91e89d7d5eb3c24a23e130a0ddcb39fb23",
+      "fresh_result_count_each_engine_and_debugger_log": 1,
+      "engine_and_debugger_raw_payload_bytes_identical": true,
+      "raw_result_sha256": "ea80691057f668218a3503357ded1793795a53c502435c164bae72948eda3da8",
+      "semantic_result_passed": true,
+      "semantic_scope": {
+        "distance_metres": 420.0,
+        "coverage_samples": 6444,
+        "holes": 0,
+        "completed_jobs": 439,
+        "display": "headless",
+        "label": "candidate-2",
+        "existing_completion_metric_fields_present_and_nonnegative": true
+      },
+      "runtime_error_count": 0,
+      "native_error_or_leak_log_matches": [],
+      "all_nested_artifact_hashes_independently_verified": true,
+      "artifacts": [
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-2/before.json",
+          "bytes": 213633,
+          "sha256": "decef6799b7d3449cf8a62a61abb8948ed7f8320aea7d46ba6880ccb896f9992"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-2/capture.json",
+          "bytes": 2567,
+          "sha256": "dc887851405b5a8bfe7825e38df4ff5d00c55345a2689a352dcaf65a84ec9801"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-2/validation.json",
+          "bytes": 405664,
+          "sha256": "941d51247387c0893a136b0a5fceffa8e1b0b871325d9a6f924319ce8b7a9d48"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-2/receipt.json",
+          "bytes": 431989,
+          "sha256": "0c3e783ec79d416f62da726e93c8145750a19fcdd6f91673470aafc0b57fec9a"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-2/engine.log",
+          "bytes": 121334,
+          "sha256": "c89f97c15e4b86753e96d51f0018a8f3bd8161ffd0b2679934097949f5abb76b"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-2/gdb-and-child.log",
+          "bytes": 121637,
+          "sha256": "cf9e0aebd2507bec7d9d6ffc8c03eae6205dcfc0a135bc712d1f2f3efa236fe4"
+        }
+      ],
+      "controller_side_logs": {
+        "count": 4,
+        "all_empty": true,
+        "sha256_each": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "baseline-2",
+      "role": "baseline",
+      "started_utc": "2026-12-01T12:21:41.629416+00:00",
+      "completed_utc": "2026-12-01T12:22:03.205837+00:00",
+      "actual_inferior_exit_code": 0,
+      "actual_inferior_exit_signal": null,
+      "gdb_exit_code": 0,
+      "csharp_validation_exit_code": 0,
+      "signal_snapshot_count": 0,
+      "clean_final_receipt": true,
+      "cleanup_complete": true,
+      "incomplete_reason": "",
+      "timed_out": false,
+      "memory_limit_exceeded": false,
+      "wall_seconds_diagnostic_only": 21.241710341000044,
+      "sampled_peak_owned_tree_private_bytes": 1136041984,
+      "sampled_peak_godot_private_bytes": 1012490240,
+      "observed_godot_pids": [
+        4330
+      ],
+      "guarded_file_count": 1101,
+      "guarded_files_sha256": "4b72dd753774f4f7517f93e00bdcd3964bcfa7a1d4f0676e64a2c7df7ff8a7fb",
+      "initial_prelaunch_postcapture_identities_equal": true,
+      "assembly_sha256": "a17258886d1315725feee337d88d11af402678c70ebfc88a423dca72a5875304",
+      "pdb_sha256": "ff0e0e06de5ba6be0db88ec58177ed42c9b5956ccb921566d8dc00af12adf4bd",
+      "fresh_result_count_each_engine_and_debugger_log": 1,
+      "engine_and_debugger_raw_payload_bytes_identical": true,
+      "raw_result_sha256": "56d1fd764a236724fcbd687cc0c08785f8b6e0b0b8aaabd1492677417bb5b987",
+      "semantic_result_passed": true,
+      "semantic_scope": {
+        "distance_metres": 420.0,
+        "coverage_samples": 6435,
+        "holes": 0,
+        "completed_jobs": 225,
+        "display": "headless",
+        "label": "baseline-2",
+        "existing_completion_metric_fields_present_and_nonnegative": true
+      },
+      "runtime_error_count": 0,
+      "native_error_or_leak_log_matches": [],
+      "all_nested_artifact_hashes_independently_verified": true,
+      "artifacts": [
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-2/before.json",
+          "bytes": 185873,
+          "sha256": "d8332a43c75c7b8e04b3d05d848d8cc391ce315d33cb537202ef09e65a7e6b23"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-2/capture.json",
+          "bytes": 2560,
+          "sha256": "6e931171c568c0b629091441abec8ce0b90a2faba26b0f601a998054af9f99f8"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-2/validation.json",
+          "bytes": 192608,
+          "sha256": "034145a96d27df0f3cdf618202e5c7fe89c9830f030ca97364bcee96b58e89c5"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-2/receipt.json",
+          "bytes": 205440,
+          "sha256": "1f34ad7104dd68cb4870878119e0dd6049b0743751d42dbc54f5edcb3d609535"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-2/engine.log",
+          "bytes": 4314,
+          "sha256": "1679fb55c5e1ada000a1a1f9eb1e16ce6ddd64dfa5555e6fcaef71e8577dfc2a"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-2/gdb-and-child.log",
+          "bytes": 4617,
+          "sha256": "76b9d134c24a5ed64e4e27493b1202d732ce32e541e2cf4c973aca27b48ea83b"
+        }
+      ],
+      "controller_side_logs": {
+        "count": 4,
+        "all_empty": true,
+        "sha256_each": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "baseline-3",
+      "role": "baseline",
+      "started_utc": "2026-12-01T12:22:03.569573+00:00",
+      "completed_utc": "2026-12-01T12:22:25.150668+00:00",
+      "actual_inferior_exit_code": 0,
+      "actual_inferior_exit_signal": null,
+      "gdb_exit_code": 0,
+      "csharp_validation_exit_code": 0,
+      "signal_snapshot_count": 0,
+      "clean_final_receipt": true,
+      "cleanup_complete": true,
+      "incomplete_reason": "",
+      "timed_out": false,
+      "memory_limit_exceeded": false,
+      "wall_seconds_diagnostic_only": 21.246010395999974,
+      "sampled_peak_owned_tree_private_bytes": 1142902784,
+      "sampled_peak_godot_private_bytes": 1019129856,
+      "observed_godot_pids": [
+        4427
+      ],
+      "guarded_file_count": 1101,
+      "guarded_files_sha256": "4b72dd753774f4f7517f93e00bdcd3964bcfa7a1d4f0676e64a2c7df7ff8a7fb",
+      "initial_prelaunch_postcapture_identities_equal": true,
+      "assembly_sha256": "a17258886d1315725feee337d88d11af402678c70ebfc88a423dca72a5875304",
+      "pdb_sha256": "ff0e0e06de5ba6be0db88ec58177ed42c9b5956ccb921566d8dc00af12adf4bd",
+      "fresh_result_count_each_engine_and_debugger_log": 1,
+      "engine_and_debugger_raw_payload_bytes_identical": true,
+      "raw_result_sha256": "21916f97cbb31f938587999375418892846eeb5934c9d1662825ff279174c691",
+      "semantic_result_passed": true,
+      "semantic_scope": {
+        "distance_metres": 420.0,
+        "coverage_samples": 6471,
+        "holes": 0,
+        "completed_jobs": 225,
+        "display": "headless",
+        "label": "baseline-3",
+        "existing_completion_metric_fields_present_and_nonnegative": true
+      },
+      "runtime_error_count": 0,
+      "native_error_or_leak_log_matches": [],
+      "all_nested_artifact_hashes_independently_verified": true,
+      "artifacts": [
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-3/before.json",
+          "bytes": 185873,
+          "sha256": "d8332a43c75c7b8e04b3d05d848d8cc391ce315d33cb537202ef09e65a7e6b23"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-3/capture.json",
+          "bytes": 2560,
+          "sha256": "9500d22d80654284324f0b671b79d1c516f8e529ac6c2706150bbac5bc4a7f5d"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-3/validation.json",
+          "bytes": 192833,
+          "sha256": "e6d72d051027af22a2984736a64204a38e6c2a29b180d6c5c7b4130435542338"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-3/receipt.json",
+          "bytes": 205683,
+          "sha256": "9e00ff5cd5bbbbd33e7649634704d6e0fd580caa61490d319f15ff91fa92def9"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-3/engine.log",
+          "bytes": 4437,
+          "sha256": "9fbabcd874dc88a339ca9931912c0a7e506bd65f6af5acc097d396ba9e5787d5"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-3/gdb-and-child.log",
+          "bytes": 4740,
+          "sha256": "71f9757f0dbb22d09b0474fd0b0ee92aeb344d7a2a895b07ea0a2cfea46ea95a"
+        }
+      ],
+      "controller_side_logs": {
+        "count": 4,
+        "all_empty": true,
+        "sha256_each": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "label": "candidate-3",
+      "role": "candidate",
+      "started_utc": "2026-12-01T12:22:25.511908+00:00",
+      "completed_utc": "2026-12-01T12:22:47.140290+00:00",
+      "actual_inferior_exit_code": 0,
+      "actual_inferior_exit_signal": null,
+      "gdb_exit_code": 0,
+      "csharp_validation_exit_code": 0,
+      "signal_snapshot_count": 0,
+      "clean_final_receipt": true,
+      "cleanup_complete": true,
+      "incomplete_reason": "",
+      "timed_out": false,
+      "memory_limit_exceeded": false,
+      "wall_seconds_diagnostic_only": 21.240004494999994,
+      "sampled_peak_owned_tree_private_bytes": 1578065920,
+      "sampled_peak_godot_private_bytes": 1454690304,
+      "observed_godot_pids": [
+        4523
+      ],
+      "guarded_file_count": 1263,
+      "guarded_files_sha256": "ac447fb17b42225962e4a5e4e9d2ad093a75664637aaa20d570a6eaad651d8c9",
+      "initial_prelaunch_postcapture_identities_equal": true,
+      "assembly_sha256": "d0426b6b55734b60190f9a6895183e51a1d3bf9fb19f858bf104edac633e741b",
+      "pdb_sha256": "5436469500b4c99fa867eec4e9dd5c91e89d7d5eb3c24a23e130a0ddcb39fb23",
+      "fresh_result_count_each_engine_and_debugger_log": 1,
+      "engine_and_debugger_raw_payload_bytes_identical": true,
+      "raw_result_sha256": "b29e5ef8d3c0ae997f809ad2e5539cc0558c30377cefb1ff8066be323bcfe402",
+      "semantic_result_passed": true,
+      "semantic_scope": {
+        "distance_metres": 420.0,
+        "coverage_samples": 6462,
+        "holes": 0,
+        "completed_jobs": 439,
+        "display": "headless",
+        "label": "candidate-3",
+        "existing_completion_metric_fields_present_and_nonnegative": true
+      },
+      "runtime_error_count": 0,
+      "native_error_or_leak_log_matches": [],
+      "all_nested_artifact_hashes_independently_verified": true,
+      "artifacts": [
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-3/before.json",
+          "bytes": 213633,
+          "sha256": "decef6799b7d3449cf8a62a61abb8948ed7f8320aea7d46ba6880ccb896f9992"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-3/capture.json",
+          "bytes": 2568,
+          "sha256": "8117d3800d36ddbc36294bf70b3c2e015e2230c45cc615260f2ceb98e8465e8c"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-3/validation.json",
+          "bytes": 405590,
+          "sha256": "e240be943795a1dd3a21fc0b63efb54955b5a82de5b66ce887ed2927e5f398d0"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-3/receipt.json",
+          "bytes": 431916,
+          "sha256": "a5795afddb5777a8120955f539f668f73800b185c078609a49e34b1e184476a5"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-3/engine.log",
+          "bytes": 121345,
+          "sha256": "f56d1a92b71e039be9359c7dd2f60be5558a25d1914041f7054b11e8fb70c813"
+        },
+        {
+          "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-3/gdb-and-child.log",
+          "bytes": 121648,
+          "sha256": "e1822eaf2d462201b16ccd548ca06e1199dbc9853dbe53db53f82f2c467f7d62"
+        }
+      ],
+      "controller_side_logs": {
+        "count": 4,
+        "all_empty": true,
+        "sha256_each": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "verification": {
+    "all_six_initial_prelaunch_postcapture_identity_records_equal_within_role": true,
+    "all_six_native_and_gdb_exit_zero": true,
+    "all_six_semantics_passed": true,
+    "caught_signal_snapshot_count_total": 0,
+    "runtime_error_or_leak_lines_total": 0,
+    "all_owned_cleanup_complete": true,
+    "unstarted_labels": [],
+    "all89_extracted_file_hashes_and_sizes_verified": true,
+    "exact_zip_member_names_and_bytes_match_extraction_manifest": true,
+    "all2364_guard_records_match_exact_local_Git_blob_bytes_plus_permitted_fixture_overlay": true,
+    "unique_guarded_Git_blobs_hashed": 1387,
+    "full_guard_maps_independently_rehashed": true,
+    "nested_before_capture_log_payload_artifact_hashes_verified": true,
+    "all_four_archived_game_PE_PDB_hashes_verified": true,
+    "no_new_engine_build_network_or_diagnostic_execution_during_this_audit": true
+  },
+  "artifact_provenance": {
+    "file_count": 89,
+    "uncompressed_bytes": 21546417,
+    "zip": {
+      "path": "verification/ci/native-throughput-fbff63f/artifact.zip",
+      "bytes": 7053485,
+      "sha256": "7cce62a5127598bf49b03c2787259fa1a4fe2d9a46c5317ccee432841fc81aa2"
+    },
+    "recorded_remote_artifact_digest": "sha256:7cce62a5127598bf49b03c2787259fa1a4fe2d9a46c5317ccee432841fc81aa2",
+    "metadata": {
+      "path": "verification/ci/native-throughput-fbff63f/metadata.json",
+      "bytes": 18207,
+      "sha256": "1d6212d1102ff9b6726f11ab5f17677eff11a19abfea2b4a553c036da19c5258"
+    },
+    "download_receipt": {
+      "path": "verification/ci/native-throughput-fbff63f/download-receipt.json",
+      "bytes": 269,
+      "sha256": "e1db2073d1e4f4342a93fd1e40d616dacef70717b70b0245faf4c3db790cd1f7"
+    },
+    "extraction_manifest": {
+      "path": "verification/ci/native-throughput-fbff63f/extraction-manifest.json",
+      "bytes": 17030,
+      "sha256": "a2ce74020af3713924cde8d465016807d75544ffd0096836470e2643155b5660"
+    },
+    "sequence_receipt": {
+      "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/receipt.json",
+      "bytes": 2112510,
+      "sha256": "9d7ae9ec1377742a9f589227098fdb726c5898d79811ec2e1e1c42d1ad08586d"
+    },
+    "pinned_gdb_commands": {
+      "path": "verification/ci/native-throughput-fbff63f/artifact/throughput-native-capture/capture.gdb",
+      "bytes": 1366,
+      "sha256": "1c7f57d54f2a538d2e484d6dc4278604730ae7cddcdd196442b2e8643b1881e1"
+    },
+    "repo_raw_archive": {
+      "status": "saved_and_all_files_roundtrip_verified",
+      "path": "docs/terrain-repair/evidence/checkpoint13/native-throughput-diagnostic.tar.xz",
+      "sha256": "240b1a9f7413ac1830e8680b12242cb7a7c31eba2a5902936a00839aa50134c4",
+      "bytes": 3479612,
+      "manifest": "docs/terrain-repair/evidence/checkpoint13/native-throughput-diagnostic.manifest.json",
+      "manifest_sha256": "2a31e658065baacfcb44f40eba0dadd6508412b37570d10769a4db184e28d91f",
+      "file_count": 134,
+      "scope": "All89 captured native/GDB files, metadata and download/extraction receipts, isolated published diagnostic source and local pure build/self-check proof. Original ZIP hash is recorded; its redundant container is omitted. Six clean captures do not resolve the prior native crash."
+    }
+  },
+  "limitations": [
+    "No signal snapshot means no first-fatal native stack or finalizer-thread state was captured; the shutdown failure remains unresolved.",
+    "GDB and this runner can alter timing. Per-run durations/private-memory observations are retained only as diagnostic bounds, with no medians, speed comparison, FPS or acceptance verdict.",
+    "The diagnostic candidate is checkpoint11 ed550658, not current build37 or its later cliff-refresh/prewarm changes. Clean outcomes cannot establish those changes fixed earlier failures.",
+    "Exact tracked source/config/asset guards and fresh rebuilt binaries establish the tested checkout inputs; on-disk MVID does not prove a loaded managed identity, and imported caches are not fully manifested.",
+    "The historical overlay is explicit and identical to the preserved original CI preparation. It is not an unmodified historical fixture or an e6/pre-overhaul baseline.",
+    "The original failed139 and other intermittent local/CI native failures are not erased or reclassified by these six clean captures."
+  ]
+}

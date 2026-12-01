@@ -1,0 +1,1849 @@
+{
+  "scope": "Linux actual saved-world lifecycle checks: preserved simultaneous24/6-cycle journal-isolation runs, isolated build14 24-cycle ownership/admission regression, and build17 six headless plus six Compatibility rendered restarts with startup and shader interruptions. No Windows embedded F5 certification.",
+  "runs": [
+    {
+      "assembly_sha256": "6f53b41623b48ded09a3095ed9c66bcf2e63d3e2c7a52c2bc5866595edaf8195",
+      "checks": 584,
+      "display_server": "headless",
+      "error": "",
+      "godot_worker_pool_max_threads": -1,
+      "measurements": {
+        "cycles": [
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 0,
+            "managed_bytes_after_collection": 2624384,
+            "native_objects_after_collection": 1732.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 0,
+              "cache_bytes": 0,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 3,
+              "local_publications": 0,
+              "pending": 297,
+              "publication_wait": "waiting for numerical terrain and collision",
+              "ready": 0,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 418.831,
+            "terrain_jobs_at_stop": 3,
+            "working_set_after_collection": 312020992
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 1,
+            "managed_bytes_after_collection": 2738072,
+            "native_objects_after_collection": 1732.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 16,
+              "cache_bytes": 13086678,
+              "ground_cell_cache_bytes": 16796,
+              "jobs": 3,
+              "local_publications": 0,
+              "pending": 274,
+              "publication_wait": "prepared cut awaiting upload",
+              "ready": 23,
+              "requested": 300,
+              "staged": 1
+            },
+            "stop_ms": 9.957,
+            "terrain_jobs_at_stop": 3,
+            "working_set_after_collection": 364376064
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 2,
+            "managed_bytes_after_collection": 2735944,
+            "native_objects_after_collection": 1732.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 1,
+              "cache_bytes": 1706958,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 294,
+              "publication_wait": "stitching publication dependencies",
+              "ready": 3,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 375.2509,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 359866368
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 3,
+            "managed_bytes_after_collection": 2741776,
+            "native_objects_after_collection": 1732.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 24,
+              "cache_bytes": 13655664,
+              "ground_cell_cache_bytes": 20324,
+              "jobs": 3,
+              "local_publications": 0,
+              "pending": 273,
+              "publication_wait": "waiting for remaining terrain",
+              "ready": 24,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 106.7296,
+            "terrain_jobs_at_stop": 3,
+            "working_set_after_collection": 383033344
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 4,
+            "managed_bytes_after_collection": 2731440,
+            "native_objects_after_collection": 1748.0,
+            "native_resources_after_collection": 149.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 0,
+              "cache_bytes": 2275944,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 3,
+              "local_publications": 0,
+              "pending": 293,
+              "publication_wait": "prepared cut awaiting upload",
+              "ready": 4,
+              "requested": 300,
+              "staged": 2
+            },
+            "stop_ms": 414.2088,
+            "terrain_jobs_at_stop": 3,
+            "working_set_after_collection": 426807296
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 5,
+            "managed_bytes_after_collection": 2745984,
+            "native_objects_after_collection": 1732.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 24,
+              "cache_bytes": 13655664,
+              "ground_cell_cache_bytes": 163004,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 272,
+              "publication_wait": "waiting for remaining terrain",
+              "ready": 24,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 5.2406,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 422576128
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 6,
+            "managed_bytes_after_collection": 3414408,
+            "native_objects_after_collection": 1732.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 0,
+              "cache_bytes": 1706958,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 294,
+              "publication_wait": "stitching publication dependencies",
+              "ready": 3,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 407.1277,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 453758976
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 7,
+            "managed_bytes_after_collection": 3474872,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 35,
+              "cache_bytes": 43895108,
+              "ground_cell_cache_bytes": 418608,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 260,
+              "publication_wait": "waiting for remaining terrain",
+              "ready": 36,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 4.0047,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 498475008
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 8,
+            "managed_bytes_after_collection": 3421520,
+            "native_objects_after_collection": 1734.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 1,
+              "cache_bytes": 3413916,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 3,
+              "local_publications": 0,
+              "pending": 291,
+              "publication_wait": "prepared cut awaiting upload",
+              "ready": 6,
+              "requested": 300,
+              "staged": 3
+            },
+            "stop_ms": 260.4589,
+            "terrain_jobs_at_stop": 3,
+            "working_set_after_collection": 490860544
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 9,
+            "managed_bytes_after_collection": 3476888,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 26,
+              "cache_bytes": 28134440,
+              "ground_cell_cache_bytes": 259960,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 268,
+              "publication_wait": "waiting for remaining terrain",
+              "ready": 28,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 5.5131,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 501747712
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 10,
+            "managed_bytes_after_collection": 3420736,
+            "native_objects_after_collection": 1732.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 3,
+              "cache_bytes": 3413916,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 291,
+              "publication_wait": "stitching publication dependencies",
+              "ready": 6,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 210.3723,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 512897024
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 11,
+            "managed_bytes_after_collection": 3456976,
+            "native_objects_after_collection": 1767.0,
+            "native_resources_after_collection": 149.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 25,
+              "cache_bytes": 23650878,
+              "ground_cell_cache_bytes": 199132,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 270,
+              "publication_wait": "stitching publication dependencies",
+              "ready": 27,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 50.5442,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 529539072
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 12,
+            "managed_bytes_after_collection": 3420792,
+            "native_objects_after_collection": 1734.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 3,
+              "cache_bytes": 1706958,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 3,
+              "local_publications": 0,
+              "pending": 294,
+              "publication_wait": "waiting for nearby terrain dependencies",
+              "ready": 3,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 299.7373,
+            "terrain_jobs_at_stop": 3,
+            "working_set_after_collection": 533266432
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 13,
+            "managed_bytes_after_collection": 3419976,
+            "native_objects_after_collection": 1732.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 26,
+              "cache_bytes": 18708212,
+              "ground_cell_cache_bytes": 208164,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 270,
+              "publication_wait": "waiting for remaining terrain",
+              "ready": 26,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 10.5872,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 565092352
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 14,
+            "managed_bytes_after_collection": 3426376,
+            "native_objects_after_collection": 1737.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 3,
+              "cache_bytes": 2844930,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 292,
+              "publication_wait": "stitching publication dependencies",
+              "ready": 5,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 302.1593,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 541216768
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 15,
+            "managed_bytes_after_collection": 3486264,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 27,
+              "cache_bytes": 37616444,
+              "ground_cell_cache_bytes": 341544,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 264,
+              "publication_wait": "prepared cut awaiting upload",
+              "ready": 32,
+              "requested": 300,
+              "staged": 6
+            },
+            "stop_ms": 5.3436,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 534085632
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 16,
+            "managed_bytes_after_collection": 3420584,
+            "native_objects_after_collection": 1732.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 3,
+              "cache_bytes": 2844930,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 292,
+              "publication_wait": "stitching publication dependencies",
+              "ready": 5,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 230.685,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 557076480
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 17,
+            "managed_bytes_after_collection": 3476256,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 26,
+              "cache_bytes": 42100006,
+              "ground_cell_cache_bytes": 366944,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 263,
+              "publication_wait": "prepared cut awaiting upload",
+              "ready": 33,
+              "requested": 300,
+              "staged": 11
+            },
+            "stop_ms": 5.2222,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 572833792
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 18,
+            "managed_bytes_after_collection": 3426536,
+            "native_objects_after_collection": 1737.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 3,
+              "cache_bytes": 3413916,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 291,
+              "publication_wait": "stitching publication dependencies",
+              "ready": 6,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 180.2797,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 552775680
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 19,
+            "managed_bytes_after_collection": 3465632,
+            "native_objects_after_collection": 1766.0,
+            "native_resources_after_collection": 149.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 25,
+              "cache_bytes": 28134440,
+              "ground_cell_cache_bytes": 237380,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 268,
+              "publication_wait": "prepared cut awaiting upload",
+              "ready": 28,
+              "requested": 300,
+              "staged": 4
+            },
+            "stop_ms": 5.9616,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 558178304
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 20,
+            "managed_bytes_after_collection": 3421248,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 6,
+              "cache_bytes": 3413916,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 3,
+              "local_publications": 0,
+              "pending": 291,
+              "publication_wait": "waiting for nearby terrain dependencies",
+              "ready": 6,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 171.5158,
+            "terrain_jobs_at_stop": 3,
+            "working_set_after_collection": 550240256
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 21,
+            "managed_bytes_after_collection": 3485760,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 26,
+              "cache_bytes": 35467954,
+              "ground_cell_cache_bytes": 344220,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 265,
+              "publication_wait": "prepared cut awaiting upload",
+              "ready": 31,
+              "requested": 300,
+              "staged": 4
+            },
+            "stop_ms": 7.4525,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 546443264
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 22,
+            "managed_bytes_after_collection": 3426536,
+            "native_objects_after_collection": 1737.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 3,
+              "cache_bytes": 3413916,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 291,
+              "publication_wait": "stitching publication dependencies",
+              "ready": 6,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 236.3098,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 547971072
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 23,
+            "managed_bytes_after_collection": 3473960,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 28,
+              "cache_bytes": 28134440,
+              "ground_cell_cache_bytes": 317544,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 268,
+              "publication_wait": "waiting for remaining terrain",
+              "ready": 28,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 5.9322,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 563462144
+          }
+        ],
+        "renderer": "mobile",
+        "scope": "Actual saved world restarted with terrain/cave workers active; interrupted startup and shader warm-up. Linux process lifecycle evidence, not Windows embedded F5 certification.",
+        "shader_interruptions": 0,
+        "startup_interruptions": 4
+      },
+      "mesa_lp_num_threads": "2",
+      "mode": "terrain-restart",
+      "passed": true,
+      "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+      "utc": "2026-12-01T02:27:44.8589947Z"
+    },
+    {
+      "assembly_sha256": "6f53b41623b48ded09a3095ed9c66bcf2e63d3e2c7a52c2bc5866595edaf8195",
+      "checks": 136,
+      "display_server": "headless",
+      "error": "",
+      "godot_worker_pool_max_threads": -1,
+      "measurements": {
+        "cycles": [
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 0,
+            "managed_bytes_after_collection": 2651696,
+            "native_objects_after_collection": 1732.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 0,
+              "cache_bytes": 0,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 3,
+              "local_publications": 0,
+              "pending": 297,
+              "publication_wait": "waiting for numerical terrain and collision",
+              "ready": 0,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 438.4789,
+            "terrain_jobs_at_stop": 3,
+            "working_set_after_collection": 311177216
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 1,
+            "managed_bytes_after_collection": 2758240,
+            "native_objects_after_collection": 1759.0,
+            "native_resources_after_collection": 149.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 18,
+              "cache_bytes": 13086678,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 3,
+              "local_publications": 0,
+              "pending": 274,
+              "publication_wait": "prepared cut awaiting upload",
+              "ready": 23,
+              "requested": 300,
+              "staged": 2
+            },
+            "stop_ms": 227.5746,
+            "terrain_jobs_at_stop": 3,
+            "working_set_after_collection": 350539776
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 2,
+            "managed_bytes_after_collection": 2762952,
+            "native_objects_after_collection": 1732.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 0,
+              "cache_bytes": 1706958,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 294,
+              "publication_wait": "stitching publication dependencies",
+              "ready": 3,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 398.3365,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 376619008
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 3,
+            "managed_bytes_after_collection": 2770432,
+            "native_objects_after_collection": 1732.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 23,
+              "cache_bytes": 13655664,
+              "ground_cell_cache_bytes": 108388,
+              "jobs": 5,
+              "local_publications": 0,
+              "pending": 272,
+              "publication_wait": "stitching publication dependencies",
+              "ready": 24,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 6.7461,
+            "terrain_jobs_at_stop": 5,
+            "working_set_after_collection": 404316160
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 4,
+            "managed_bytes_after_collection": 2766976,
+            "native_objects_after_collection": 1732.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 0,
+              "cache_bytes": 1706958,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 294,
+              "publication_wait": "stitching publication dependencies",
+              "ready": 3,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 315.4381,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 409333760
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 5,
+            "managed_bytes_after_collection": 2825792,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 24,
+              "cache_bytes": 27565454,
+              "ground_cell_cache_bytes": 250644,
+              "jobs": 3,
+              "local_publications": 0,
+              "pending": 270,
+              "publication_wait": "prepared cut awaiting upload",
+              "ready": 27,
+              "requested": 300,
+              "staged": 2
+            },
+            "stop_ms": 5.6116,
+            "terrain_jobs_at_stop": 3,
+            "working_set_after_collection": 466391040
+          }
+        ],
+        "renderer": "mobile",
+        "scope": "Actual saved world restarted with terrain/cave workers active; interrupted startup and shader warm-up. Linux process lifecycle evidence, not Windows embedded F5 certification.",
+        "shader_interruptions": 0,
+        "startup_interruptions": 4
+      },
+      "mesa_lp_num_threads": "2",
+      "mode": "terrain-restart",
+      "passed": true,
+      "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+      "utc": "2026-12-01T02:27:32.2565904Z"
+    },
+    {
+      "assembly_identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "bd8c4101-17ff-41bf-995f-57500368f446",
+        "sha256": "81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d"
+      },
+      "assembly_sha256": "81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d",
+      "checks": 520,
+      "display_server": "headless",
+      "error": "",
+      "godot_worker_pool_max_threads": -1,
+      "measurements": {
+        "cycles": [
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 0,
+            "managed_bytes_after_collection": 2638488,
+            "native_objects_after_collection": 1732.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 0,
+              "cache_bytes": 0,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 3,
+              "local_publications": 0,
+              "pending": 297,
+              "publication_wait": "waiting for numerical terrain and collision",
+              "ready": 0,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 306.2533,
+            "terrain_jobs_at_stop": 3,
+            "working_set_after_collection": 310620160
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 1,
+            "managed_bytes_after_collection": 2742632,
+            "native_objects_after_collection": 1732.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 24,
+              "cache_bytes": 14224650,
+              "ground_cell_cache_bytes": 135484,
+              "jobs": 5,
+              "local_publications": 0,
+              "pending": 271,
+              "publication_wait": "stitching publication dependencies",
+              "ready": 25,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 5.4613,
+            "terrain_jobs_at_stop": 5,
+            "working_set_after_collection": 356098048
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 2,
+            "managed_bytes_after_collection": 2736592,
+            "native_objects_after_collection": 1732.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 0,
+              "cache_bytes": 0,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 3,
+              "local_publications": 0,
+              "pending": 297,
+              "publication_wait": "waiting for numerical terrain and collision",
+              "ready": 0,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 317.7069,
+            "terrain_jobs_at_stop": 3,
+            "working_set_after_collection": 382308352
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 3,
+            "managed_bytes_after_collection": 2789800,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 25,
+              "cache_bytes": 28134440,
+              "ground_cell_cache_bytes": 176552,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 268,
+              "publication_wait": "waiting for remaining terrain",
+              "ready": 28,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 5.8719,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 439205888
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 4,
+            "managed_bytes_after_collection": 2740272,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 0,
+              "cache_bytes": 0,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 3,
+              "local_publications": 0,
+              "pending": 297,
+              "publication_wait": "waiting for numerical terrain and collision",
+              "ready": 0,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 333.0922,
+            "terrain_jobs_at_stop": 3,
+            "working_set_after_collection": 437981184
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 5,
+            "managed_bytes_after_collection": 2801504,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 27,
+              "cache_bytes": 29414726,
+              "ground_cell_cache_bytes": 316844,
+              "jobs": 5,
+              "local_publications": 0,
+              "pending": 267,
+              "publication_wait": "stitching publication dependencies",
+              "ready": 29,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 4.9928,
+            "terrain_jobs_at_stop": 5,
+            "working_set_after_collection": 484618240
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 6,
+            "managed_bytes_after_collection": 2746152,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 0,
+              "cache_bytes": 1706958,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 294,
+              "publication_wait": "stitching publication dependencies",
+              "ready": 3,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 267.6145,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 498262016
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 7,
+            "managed_bytes_after_collection": 2830104,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 28,
+              "cache_bytes": 29704106,
+              "ground_cell_cache_bytes": 337304,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 267,
+              "publication_wait": "waiting for remaining terrain",
+              "ready": 29,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 8.7913,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 536813568
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 8,
+            "managed_bytes_after_collection": 3420280,
+            "native_objects_after_collection": 1732.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 0,
+              "cache_bytes": 0,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 3,
+              "local_publications": 0,
+              "pending": 297,
+              "publication_wait": "waiting for numerical terrain and collision",
+              "ready": 0,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 313.257,
+            "terrain_jobs_at_stop": 3,
+            "working_set_after_collection": 535838720
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 9,
+            "managed_bytes_after_collection": 3489896,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 28,
+              "cache_bytes": 37616444,
+              "ground_cell_cache_bytes": 390944,
+              "jobs": 5,
+              "local_publications": 0,
+              "pending": 264,
+              "publication_wait": "stitching publication dependencies",
+              "ready": 32,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 3.2556,
+            "terrain_jobs_at_stop": 5,
+            "working_set_after_collection": 549801984
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 10,
+            "managed_bytes_after_collection": 3422288,
+            "native_objects_after_collection": 1732.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 0,
+              "cache_bytes": 1706958,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 294,
+              "publication_wait": "stitching publication dependencies",
+              "ready": 3,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 174.8752,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 541884416
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 11,
+            "managed_bytes_after_collection": 3475952,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 24,
+              "cache_bytes": 27276074,
+              "ground_cell_cache_bytes": 245708,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 269,
+              "publication_wait": "prepared cut awaiting upload",
+              "ready": 27,
+              "requested": 300,
+              "staged": 4
+            },
+            "stop_ms": 3.7973,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 547418112
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 12,
+            "managed_bytes_after_collection": 3422288,
+            "native_objects_after_collection": 1732.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 0,
+              "cache_bytes": 568986,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 296,
+              "publication_wait": "stitching publication dependencies",
+              "ready": 1,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 254.5273,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 535363584
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 13,
+            "managed_bytes_after_collection": 3483616,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 29,
+              "cache_bytes": 39186110,
+              "ground_cell_cache_bytes": 390944,
+              "jobs": 5,
+              "local_publications": 0,
+              "pending": 263,
+              "publication_wait": "stitching publication dependencies",
+              "ready": 33,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 12.3853,
+            "terrain_jobs_at_stop": 5,
+            "working_set_after_collection": 554807296
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 14,
+            "managed_bytes_after_collection": 3420720,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 0,
+              "cache_bytes": 0,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 3,
+              "local_publications": 0,
+              "pending": 297,
+              "publication_wait": "waiting for numerical terrain and collision",
+              "ready": 0,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 273.1994,
+            "terrain_jobs_at_stop": 3,
+            "working_set_after_collection": 541782016
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 15,
+            "managed_bytes_after_collection": 3486584,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 28,
+              "cache_bytes": 40186790,
+              "ground_cell_cache_bytes": 393908,
+              "jobs": 5,
+              "local_publications": 0,
+              "pending": 263,
+              "publication_wait": "stitching publication dependencies",
+              "ready": 33,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 5.5474,
+            "terrain_jobs_at_stop": 5,
+            "working_set_after_collection": 550760448
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 16,
+            "managed_bytes_after_collection": 3420760,
+            "native_objects_after_collection": 1734.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 0,
+              "cache_bytes": 0,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 3,
+              "local_publications": 0,
+              "pending": 297,
+              "publication_wait": "waiting for numerical terrain and collision",
+              "ready": 0,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 232.8693,
+            "terrain_jobs_at_stop": 3,
+            "working_set_after_collection": 550715392
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 17,
+            "managed_bytes_after_collection": 3481968,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 33,
+              "cache_bytes": 43326122,
+              "ground_cell_cache_bytes": 484804,
+              "jobs": 5,
+              "local_publications": 0,
+              "pending": 261,
+              "publication_wait": "stitching publication dependencies",
+              "ready": 35,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 3.973,
+            "terrain_jobs_at_stop": 5,
+            "working_set_after_collection": 562491392
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 18,
+            "managed_bytes_after_collection": 3420872,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 0,
+              "cache_bytes": 0,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 3,
+              "local_publications": 0,
+              "pending": 297,
+              "publication_wait": "waiting for numerical terrain and collision",
+              "ready": 0,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 194.5093,
+            "terrain_jobs_at_stop": 3,
+            "working_set_after_collection": 534282240
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 19,
+            "managed_bytes_after_collection": 3469824,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 33,
+              "cache_bytes": 43895108,
+              "ground_cell_cache_bytes": 418608,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 260,
+              "publication_wait": "waiting for remaining terrain",
+              "ready": 36,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 4.8133,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 541724672
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 20,
+            "managed_bytes_after_collection": 3422920,
+            "native_objects_after_collection": 1734.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 0,
+              "cache_bytes": 568986,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 296,
+              "publication_wait": "stitching publication dependencies",
+              "ready": 1,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 212.414,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 530829312
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 21,
+            "managed_bytes_after_collection": 3474376,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 25,
+              "cache_bytes": 33898288,
+              "ground_cell_cache_bytes": 311616,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 266,
+              "publication_wait": "prepared cut awaiting upload",
+              "ready": 30,
+              "requested": 300,
+              "staged": 7
+            },
+            "stop_ms": 4.7091,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 558301184
+          },
+          {
+            "cave_jobs_at_stop": 1,
+            "cycle": 22,
+            "managed_bytes_after_collection": 3420912,
+            "native_objects_after_collection": 1734.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 0,
+              "cache_bytes": 0,
+              "ground_cell_cache_bytes": 0,
+              "jobs": 3,
+              "local_publications": 0,
+              "pending": 297,
+              "publication_wait": "waiting for numerical terrain and collision",
+              "ready": 0,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 196.0508,
+            "terrain_jobs_at_stop": 3,
+            "working_set_after_collection": 550408192
+          },
+          {
+            "cave_jobs_at_stop": 0,
+            "cycle": 23,
+            "managed_bytes_after_collection": 3497720,
+            "native_objects_after_collection": 1733.0,
+            "native_resources_after_collection": 148.0,
+            "nodes_after_collection": 2.0,
+            "orphan_nodes_after_collection": 0.0,
+            "ring_progress_before_stop": {
+              "active": 35,
+              "cache_bytes": 44895788,
+              "ground_cell_cache_bytes": 512468,
+              "jobs": 4,
+              "local_publications": 0,
+              "pending": 260,
+              "publication_wait": "waiting for remaining terrain",
+              "ready": 36,
+              "requested": 300,
+              "staged": 0
+            },
+            "stop_ms": 3.9261,
+            "terrain_jobs_at_stop": 4,
+            "working_set_after_collection": 576671744
+          }
+        ],
+        "renderer": "mobile",
+        "scope": "Actual saved world restarted with terrain/cave workers active; interrupted startup and shader warm-up. Linux process lifecycle evidence, not Windows embedded F5 certification.",
+        "shader_interruptions": 0,
+        "startup_interruptions": 4
+      },
+      "mesa_lp_num_threads": "2",
+      "mode": "terrain-restart",
+      "passed": true,
+      "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+      "utc": "2026-12-01T04:55:07.2340509Z",
+      "exit_code": 0,
+      "engine_log_clean": true,
+      "wall_seconds": 19.93,
+      "log": "terrain-restart-build14-24.log",
+      "report": "terrain-restart-build14-24-report.json",
+      "scope_note": "One isolated process; all24 cycles stopped active terrain work and12 stopped active cave work. This run does not repeat the earlier simultaneous-process journal test."
+    }
+  ],
+  "concurrent_journal_isolation": [
+    {
+      "path_basename": "terrain-startup-20261201T0227245710332Z-6.jsonl",
+      "records": 272,
+      "first_stage": "startup scene entered",
+      "last_stage": "terrain shutdown completed"
+    },
+    {
+      "path_basename": "terrain-startup-20261201T0227245747263Z-6.jsonl",
+      "records": 74,
+      "first_stage": "startup scene entered",
+      "last_stage": "terrain shutdown completed"
+    }
+  ],
+  "latest_isolated": {
+    "assembly_sha256": "81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d",
+    "utc": "2026-12-01T04:55:07.2340509Z",
+    "passed": true,
+    "checks": 520,
+    "cycles": 24,
+    "max_stop_ms": 333.0922,
+    "nodes": [
+      2.0
+    ],
+    "orphan_nodes": [
+      0.0
+    ],
+    "native_objects": {
+      "minimum": 1732.0,
+      "maximum": 1734.0
+    },
+    "native_resources": {
+      "minimum": 148.0,
+      "maximum": 148.0
+    },
+    "managed_bytes": {
+      "minimum": 2638488,
+      "maximum": 3497720
+    },
+    "active_terrain_stops": 24,
+    "active_cave_stops": 12,
+    "engine_error_lines": 0,
+    "exit_code": 0
+  },
+  "build17_validation": {
+    "assembly_sha256": "150ebe85fe9856547bad88f4e03ba5224eb768062c0373f63a6c80e58d887f5e",
+    "runs": [
+      {
+        "mode": "terrain-restart",
+        "passed": true,
+        "checks": 134,
+        "assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "54094e0b-7ba6-41d1-8ea5-bda2a11ed093",
+          "sha256": "150ebe85fe9856547bad88f4e03ba5224eb768062c0373f63a6c80e58d887f5e"
+        },
+        "started_utc": "2026-12-01T05:25:18.9780162Z",
+        "completed_utc": "2026-12-01T05:25:24.9327444Z",
+        "exit_code": 0,
+        "engine_error_lines": 0,
+        "warnings": [
+          "WARNING: res://config/world/terrain_settings.tres:4 - ext_resource, invalid UID: uid://cgqn82xbvmau4 - using text path instead: res://config/biomes/jungle_settings.tres",
+          "WARNING: res://materials/terrain.tres:3 - ext_resource, invalid UID: uid://cec23k8fjricw - using text path instead: res://shaders/terrain_biomes.gdshader"
+        ],
+        "sampled_peak_private_bytes": 742031360,
+        "measurements": {
+          "cycles": [
+            {
+              "cave_jobs_at_stop": 1,
+              "cycle": 0,
+              "managed_bytes_after_collection": 2614632,
+              "native_objects_after_collection": 1732.0,
+              "native_resources_after_collection": 148.0,
+              "nodes_after_collection": 2.0,
+              "orphan_nodes_after_collection": 0.0,
+              "ring_progress_before_stop": {
+                "active": 0,
+                "cache_bytes": 0,
+                "ground_cell_cache_bytes": 0,
+                "jobs": 3,
+                "local_publications": 0,
+                "pending": 297,
+                "publication_wait": "waiting for numerical terrain and collision",
+                "ready": 0,
+                "requested": 300,
+                "staged": 0
+              },
+              "stop_ms": 217.8312,
+              "terrain_jobs_at_stop": 3,
+              "working_set_after_collection": 310226944
+            },
+            {
+              "cave_jobs_at_stop": 0,
+              "cycle": 1,
+              "managed_bytes_after_collection": 2770624,
+              "native_objects_after_collection": 1732.0,
+              "native_resources_after_collection": 148.0,
+              "nodes_after_collection": 2.0,
+              "orphan_nodes_after_collection": 0.0,
+              "ring_progress_before_stop": {
+                "active": 24,
+                "cache_bytes": 13655664,
+                "ground_cell_cache_bytes": 143952,
+                "jobs": 4,
+                "local_publications": 0,
+                "pending": 272,
+                "publication_wait": "waiting for remaining terrain",
+                "ready": 24,
+                "requested": 300,
+                "staged": 0
+              },
+              "stop_ms": 19.4825,
+              "terrain_jobs_at_stop": 4,
+              "working_set_after_collection": 373288960
+            },
+            {
+              "cave_jobs_at_stop": 1,
+              "cycle": 2,
+              "managed_bytes_after_collection": 2764776,
+              "native_objects_after_collection": 1734.0,
+              "native_resources_after_collection": 148.0,
+              "nodes_after_collection": 2.0,
+              "orphan_nodes_after_collection": 0.0,
+              "ring_progress_before_stop": {
+                "active": 0,
+                "cache_bytes": 0,
+                "ground_cell_cache_bytes": 0,
+                "jobs": 3,
+                "local_publications": 0,
+                "pending": 297,
+                "publication_wait": "waiting for numerical terrain and collision",
+                "ready": 0,
+                "requested": 300,
+                "staged": 0
+              },
+              "stop_ms": 299.8472,
+              "terrain_jobs_at_stop": 3,
+              "working_set_after_collection": 384143360
+            },
+            {
+              "cave_jobs_at_stop": 0,
+              "cycle": 3,
+              "managed_bytes_after_collection": 2805328,
+              "native_objects_after_collection": 1733.0,
+              "native_resources_after_collection": 148.0,
+              "nodes_after_collection": 2.0,
+              "orphan_nodes_after_collection": 0.0,
+              "ring_progress_before_stop": {
+                "active": 26,
+                "cache_bytes": 28134440,
+                "ground_cell_cache_bytes": 203648,
+                "jobs": 5,
+                "local_publications": 0,
+                "pending": 268,
+                "publication_wait": "stitching publication dependencies",
+                "ready": 28,
+                "requested": 300,
+                "staged": 0
+              },
+              "stop_ms": 4.4637,
+              "terrain_jobs_at_stop": 5,
+              "working_set_after_collection": 431120384
+            },
+            {
+              "cave_jobs_at_stop": 1,
+              "cycle": 4,
+              "managed_bytes_after_collection": 2771744,
+              "native_objects_after_collection": 1732.0,
+              "native_resources_after_collection": 148.0,
+              "nodes_after_collection": 2.0,
+              "orphan_nodes_after_collection": 0.0,
+              "ring_progress_before_stop": {
+                "active": 3,
+                "cache_bytes": 1706958,
+                "ground_cell_cache_bytes": 0,
+                "jobs": 3,
+                "local_publications": 0,
+                "pending": 294,
+                "publication_wait": "waiting for nearby terrain dependencies",
+                "ready": 3,
+                "requested": 300,
+                "staged": 0
+              },
+              "stop_ms": 222.7835,
+              "terrain_jobs_at_stop": 3,
+              "working_set_after_collection": 442449920
+            },
+            {
+              "cave_jobs_at_stop": 0,
+              "cycle": 5,
+              "managed_bytes_after_collection": 2842192,
+              "native_objects_after_collection": 1733.0,
+              "native_resources_after_collection": 148.0,
+              "nodes_after_collection": 2.0,
+              "orphan_nodes_after_collection": 0.0,
+              "ring_progress_before_stop": {
+                "active": 27,
+                "cache_bytes": 40186790,
+                "ground_cell_cache_bytes": 391932,
+                "jobs": 4,
+                "local_publications": 0,
+                "pending": 263,
+                "publication_wait": "prepared cut awaiting upload",
+                "ready": 33,
+                "requested": 300,
+                "staged": 6
+              },
+              "stop_ms": 5.2077,
+              "terrain_jobs_at_stop": 4,
+              "working_set_after_collection": 494960640
+            }
+          ],
+          "renderer": "mobile",
+          "scope": "Actual saved world restarted with terrain/cave workers active; interrupted startup and shader warm-up. Standalone process lifecycle evidence, not embedded editor F5 certification.",
+          "shader_interruptions": 0,
+          "startup_interruptions": 4
+        },
+        "raw_directory": "build17-live",
+        "artifacts": {
+          "04_terrain-restart.semantic.json": {
+            "sha256": "1ee0b03bf99a1045052de70e3db016757d951fe39a55c9e1582c4ce4f97a9c34",
+            "bytes": 85597
+          },
+          "04_terrain-restart.out.log": {
+            "sha256": "00979748f51680d2bbc3e58ff12ebe835786682b38a55ffa462a521dd091b67f",
+            "bytes": 3835
+          },
+          "04_terrain-restart.err.log": {
+            "sha256": "3bd8c29126782a7db4b42bcebdd701dd1495816e1f564ce5e3392a7e8c12c1ee",
+            "bytes": 29476
+          },
+          "04_terrain-restart.engine.log": {
+            "sha256": "f12966eb5dd099f85a513e108460acd71193d7f72ead50bf4a619b6900a5c244",
+            "bytes": 33009
+          }
+        },
+        "summary": {
+          "cycles": 6,
+          "max_stop_ms": 299.8472,
+          "active_terrain_stops": 6,
+          "active_cave_stops": 3,
+          "nodes": [
+            2.0
+          ],
+          "orphan_nodes": [
+            0.0
+          ],
+          "native_resources": [
+            148.0
+          ],
+          "native_objects_min_max": [
+            1732.0,
+            1734.0
+          ],
+          "managed_bytes_min_max": [
+            2614632,
+            2842192
+          ]
+        }
+      },
+      {
+        "mode": "terrain-restart-rendered",
+        "passed": true,
+        "checks": 57,
+        "assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "54094e0b-7ba6-41d1-8ea5-bda2a11ed093",
+          "sha256": "150ebe85fe9856547bad88f4e03ba5224eb768062c0373f63a6c80e58d887f5e"
+        },
+        "started_utc": "2026-12-01T05:26:10.9465829Z",
+        "completed_utc": "2026-12-01T05:26:22.5127507Z",
+        "exit_code": 0,
+        "engine_error_lines": 0,
+        "warnings": [
+          "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+          "WARNING: res://config/world/terrain_settings.tres:4 - ext_resource, invalid UID: uid://cgqn82xbvmau4 - using text path instead: res://config/biomes/jungle_settings.tres",
+          "WARNING: res://materials/terrain.tres:3 - ext_resource, invalid UID: uid://cec23k8fjricw - using text path instead: res://shaders/terrain_biomes.gdshader"
+        ],
+        "sampled_peak_private_bytes": 1611190272,
+        "measurements": {
+          "cycles": [
+            {
+              "cave_jobs_at_stop": 1,
+              "cycle": 0,
+              "managed_bytes_after_collection": 2670600,
+              "native_objects_after_collection": 1722.0,
+              "native_resources_after_collection": 148.0,
+              "nodes_after_collection": 2.0,
+              "orphan_nodes_after_collection": 0.0,
+              "ring_progress_before_stop": {
+                "active": 0,
+                "cache_bytes": 0,
+                "ground_cell_cache_bytes": 0,
+                "jobs": 3,
+                "local_publications": 0,
+                "pending": 297,
+                "publication_wait": "waiting for numerical terrain and collision",
+                "ready": 0,
+                "requested": 300,
+                "staged": 0
+              },
+              "stop_ms": 49.74,
+              "terrain_jobs_at_stop": 3,
+              "working_set_after_collection": 1125711872
+            },
+            {
+              "cave_jobs_at_stop": 1,
+              "cycle": 1,
+              "managed_bytes_after_collection": 2720976,
+              "native_objects_after_collection": 1722.0,
+              "native_resources_after_collection": 148.0,
+              "nodes_after_collection": 2.0,
+              "orphan_nodes_after_collection": 0.0,
+              "ring_progress_before_stop": {
+                "active": 0,
+                "cache_bytes": 1706958,
+                "ground_cell_cache_bytes": 0,
+                "jobs": 4,
+                "local_publications": 0,
+                "pending": 294,
+                "publication_wait": "stitching publication dependencies",
+                "ready": 3,
+                "requested": 300,
+                "staged": 0
+              },
+              "stop_ms": 4.4609,
+              "terrain_jobs_at_stop": 4,
+              "working_set_after_collection": 1171050496
+            },
+            {
+              "cave_jobs_at_stop": 1,
+              "cycle": 2,
+              "managed_bytes_after_collection": 2720208,
+              "native_objects_after_collection": 1722.0,
+              "native_resources_after_collection": 148.0,
+              "nodes_after_collection": 2.0,
+              "orphan_nodes_after_collection": 0.0,
+              "ring_progress_before_stop": {
+                "active": 0,
+                "cache_bytes": 0,
+                "ground_cell_cache_bytes": 0,
+                "jobs": 3,
+                "local_publications": 0,
+                "pending": 297,
+                "publication_wait": "waiting for numerical terrain and collision",
+                "ready": 0,
+                "requested": 300,
+                "staged": 0
+              },
+              "stop_ms": 122.0566,
+              "terrain_jobs_at_stop": 3,
+              "working_set_after_collection": 1224298496
+            },
+            {
+              "cave_jobs_at_stop": 0,
+              "cycle": 3,
+              "managed_bytes_after_collection": 2725896,
+              "native_objects_after_collection": 1722.0,
+              "native_resources_after_collection": 148.0,
+              "nodes_after_collection": 2.0,
+              "orphan_nodes_after_collection": 0.0,
+              "ring_progress_before_stop": {
+                "active": 0,
+                "cache_bytes": 1706958,
+                "ground_cell_cache_bytes": 0,
+                "jobs": 3,
+                "local_publications": 0,
+                "pending": 294,
+                "publication_wait": "prepared cut awaiting upload",
+                "ready": 3,
+                "requested": 300,
+                "staged": 1
+              },
+              "stop_ms": 3.0531,
+              "terrain_jobs_at_stop": 3,
+              "working_set_after_collection": 1261465600
+            },
+            {
+              "cave_jobs_at_stop": 1,
+              "cycle": 4,
+              "managed_bytes_after_collection": 2723424,
+              "native_objects_after_collection": 1722.0,
+              "native_resources_after_collection": 148.0,
+              "nodes_after_collection": 2.0,
+              "orphan_nodes_after_collection": 0.0,
+              "ring_progress_before_stop": {
+                "active": 0,
+                "cache_bytes": 0,
+                "ground_cell_cache_bytes": 0,
+                "jobs": 3,
+                "local_publications": 0,
+                "pending": 297,
+                "publication_wait": "waiting for numerical terrain and collision",
+                "ready": 0,
+                "requested": 300,
+                "staged": 0
+              },
+              "stop_ms": 99.1119,
+              "terrain_jobs_at_stop": 3,
+              "working_set_after_collection": 1280270336
+            },
+            {
+              "cave_jobs_at_stop": 0,
+              "cycle": 5,
+              "managed_bytes_after_collection": 2728576,
+              "native_objects_after_collection": 1722.0,
+              "native_resources_after_collection": 148.0,
+              "nodes_after_collection": 2.0,
+              "orphan_nodes_after_collection": 0.0,
+              "ring_progress_before_stop": {
+                "active": 0,
+                "cache_bytes": 1706958,
+                "ground_cell_cache_bytes": 0,
+                "jobs": 3,
+                "local_publications": 0,
+                "pending": 294,
+                "publication_wait": "prepared cut awaiting upload",
+                "ready": 3,
+                "requested": 300,
+                "staged": 2
+              },
+              "stop_ms": 3.5959,
+              "terrain_jobs_at_stop": 3,
+              "working_set_after_collection": 1316610048
+            }
+          ],
+          "renderer": "gl_compatibility",
+          "scope": "Actual saved world restarted with terrain/cave workers active; interrupted startup and shader warm-up. Standalone process lifecycle evidence, not embedded editor F5 certification.",
+          "shader_interruptions": 3,
+          "startup_interruptions": 4
+        },
+        "raw_directory": "build17-rendered-restart",
+        "artifacts": {
+          "01_terrain-restart-rendered.semantic.json": {
+            "sha256": "7446c1e75bab1363cafaa3e80da9779e0128a5a1f888efa03c2923071fa24c1a",
+            "bytes": 85575
+          },
+          "01_terrain-restart-rendered.out.log": {
+            "sha256": "948c56ca6ea73473899c58231fd1f9e22c505c51e4eecbf186cd8d68db6070b7",
+            "bytes": 3957
+          },
+          "01_terrain-restart-rendered.err.log": {
+            "sha256": "9b37d610aebe90f46241ca8fedf0479c3bbfa55c4ab545dbd4f0cec84278bb47",
+            "bytes": 27980
+          },
+          "01_terrain-restart-rendered.engine.log": {
+            "sha256": "96c604421211a544fc752a18d40231eb76280f263d7dc6a5761925860584a252",
+            "bytes": 31641
+          }
+        },
+        "summary": {
+          "cycles": 6,
+          "max_stop_ms": 122.0566,
+          "active_terrain_stops": 6,
+          "active_cave_stops": 4,
+          "nodes": [
+            2.0
+          ],
+          "orphan_nodes": [
+            0.0
+          ],
+          "native_resources": [
+            148.0
+          ],
+          "native_objects_min_max": [
+            1722.0,
+            1722.0
+          ],
+          "managed_bytes_min_max": [
+            2670600,
+            2728576
+          ]
+        }
+      }
+    ],
+    "scope": "Default six-cycle runner modes on the integrated admission/readiness/seam runtime; rendered check uses Mesa llvmpipe Compatibility and includes three shader interruptions. Earlier24-cycle evidence retains its original assembly identity. These clean samples do not identify the earlier build13 finalizer/native failures."
+  }
+}

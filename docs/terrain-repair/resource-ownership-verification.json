@@ -1,0 +1,992 @@
+{
+  "updated_utc": "2026-12-01T04:58:58.458768+00:00",
+  "status": "Targeted ownership assertions pass; broader focused cave process fails intermittently. This is a recovery checkpoint, not completed verification.",
+  "engine": "Godot4.6.1 .NET / .NET8.0.428 / Linux headless",
+  "build": {
+    "assembly_sha256": "0753ae2a07fcc01df5ec2d72ba15212c3a624dda0068ed0fd4636b585c6c9e75",
+    "module_version_id": "fc6f5584-aca1-4cff-b0d6-acdf89a30f60",
+    "warnings": 0,
+    "errors": 0
+  },
+  "targeted_resource_scope": {
+    "assembly_identity": {
+      "hash_status": "On-disk PE module identity matches executed assembly",
+      "module_version_id": "fc6f5584-aca1-4cff-b0d6-acdf89a30f60",
+      "sha256": "0753ae2a07fcc01df5ec2d72ba15212c3a624dda0068ed0fd4636b585c6c9e75"
+    },
+    "assembly_sha256": "0753ae2a07fcc01df5ec2d72ba15212c3a624dda0068ed0fd4636b585c6c9e75",
+    "checks": 2476,
+    "display_server": "headless",
+    "error": "",
+    "godot_worker_pool_max_threads": -1,
+    "measurements": {
+      "actual_owner_disposal": {
+        "cave_owned_objects_released": 17,
+        "detached_reconfiguration_releases_previous_graph": true,
+        "detached_terrain_free_releases_sampler": true,
+        "native_collection_holds_disposed_workers": true
+      },
+      "borrowed_resources_preserved": true,
+      "cave_field_retention": {
+        "cache_compiles": 1,
+        "cache_hits": 2,
+        "native_owner_retained_during_dispose": true,
+        "packed_views_released": 15,
+        "probe_positions": 48,
+        "resolved_bins_released": 1811,
+        "scope": "Explicit and repeated field disposal, independent packed-value retention, shared compiled geometry adoption, cache eviction and forced collection.",
+        "survivor_phases": 4
+      },
+      "clone_hill_height": 57.0625,
+      "collection_graph_resources": 4,
+      "concurrent_readers": 4,
+      "forced_gen2_collections": 23,
+      "gc_waves": 4,
+      "invalid_numeric_getter_rejected": true,
+      "numeric_captures": 1056,
+      "numeric_comparisons": 58697,
+      "production_graph_resources": 54,
+      "replacement_scopes": 12,
+      "source_hill_height": 231.375
+    },
+    "mesa_lp_num_threads": "2",
+    "mode": "terrain-resource-scope",
+    "passed": true,
+    "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+    "utc": "2026-12-01T04:06:20.2057371Z"
+  },
+  "focused_cleanup_reproductions": {
+    "assembly_sha256": "0753ae2a07fcc01df5ec2d72ba15212c3a624dda0068ed0fd4636b585c6c9e75",
+    "mode": "cave-streaming-focused-only",
+    "runs": [
+      {
+        "log": "cave-focused-build13.log",
+        "exit_code": 139,
+        "wall_seconds": 4.58,
+        "assertion_report": "cave-streaming-focused-build13-report.json",
+        "checks": 163476,
+        "engine_error": false,
+        "passed": false
+      },
+      {
+        "log": "cave-focused-build13-repro.log",
+        "exit_code": 0,
+        "wall_seconds": 4.85,
+        "assertion_report": "cave-streaming-focused-build13-repro-report.json",
+        "checks": 163482,
+        "engine_error": false,
+        "passed": true
+      },
+      {
+        "log": "cave-focused-build13-repro-1.log",
+        "exit_code": 0,
+        "wall_seconds": 5.24,
+        "assertion_report": "cave-streaming-focused-build13-repro-1-report.json",
+        "checks": 163482,
+        "engine_error": false,
+        "passed": true
+      },
+      {
+        "log": "cave-focused-build13-repro-2.log",
+        "exit_code": 0,
+        "wall_seconds": 4.37,
+        "assertion_report": "cave-streaming-focused-build13-repro-2-report.json",
+        "checks": 163474,
+        "engine_error": false,
+        "passed": true
+      },
+      {
+        "log": "cave-focused-build13-repro-3.log",
+        "exit_code": 0,
+        "wall_seconds": 4.65,
+        "assertion_report": "cave-streaming-focused-build13-repro-3-report.json",
+        "checks": 163520,
+        "engine_error": false,
+        "passed": true
+      },
+      {
+        "log": "cave-focused-build13-repro-4.log",
+        "exit_code": 134,
+        "wall_seconds": 4.16,
+        "assertion_report": null,
+        "checks": null,
+        "engine_error": true,
+        "passed": false
+      }
+    ],
+    "failure_stack": "System.ArgumentException: Disposable not registered. Godot.DisposablesTracker.UnregisterDisposable -> Godot.Collections.Dictionary.Dispose(false) -> Dictionary.Finalize",
+    "dump_status": "Triage dump attempted. createdump failed ptrace ATTACH Operation not permitted; no dump produced.",
+    "stale_report_warning": "cave-streaming-focused-build13-repro-4-report.json was a copy of the previous run because the aborted process produced no new report; it is not evidence for the aborted run.",
+    "source_edits_during_reproductions": false
+  },
+  "confirmed_engine_contract": {
+    "refcounted_predelete": "C# RefCounted script instances do not receive native predelete notifications. Explicit owned cleanup uses Dispose(bool); managed children are not disposed on the finalizer path.",
+    "source": "https://github.com/godotengine/godot/blob/4.6.1-stable/modules/mono/csharp_script.cpp#L1922",
+    "collection_disposal": "Godot4.6.1 Dictionary.Dispose(bool) unregisters the wrapper without an idempotence guard. The captured finalizer error does not identify the first disposer.",
+    "collection_source": "https://github.com/godotengine/godot/blob/4.6.1-stable/modules/mono/glue/GodotSharp/GodotSharp/Core/Dictionary.cs"
+  },
+  "remaining_uncertainty": [
+    "The build11 live run logged a released managed handle while reading numeric terrain settings; the new owner keeps native and managed graph references and rejects nonnumeric getters.",
+    "The focused build13 process failure remains under investigation; no crash-suppression or acceptance-threshold change is authorized by this report.",
+    "Neither finding establishes the exact cause of the reported Windows embedded-editor F5 crash."
+  ],
+  "diagnostic_controls": [
+    {
+      "control": "H1",
+      "change": "Temporarily omitted only Basins,Features,Regions,SurfaceBiomes,Frontiers,mesher,context,SurfaceCut,Collision Dispose calls. Configured resource and field disposal remained unchanged.",
+      "assembly_sha256": "6cb52d4d3bf30372cb0c3119d474c5b64c5e5200dd4dda6db8f1d1fa2f5b65b1",
+      "build_warnings": 0,
+      "build_errors": 0,
+      "test_source_unchanged": true,
+      "runs": [
+        {
+          "attempt": 1,
+          "log": "cave-disposal-h1-1.log",
+          "report": "cave-disposal-h1-1-report.json",
+          "checks": 163492,
+          "utc": "2026-12-01T04:16:15.7127099Z",
+          "exit_code": 0,
+          "engine_errors": false,
+          "wall_seconds": 5.0
+        },
+        {
+          "attempt": 2,
+          "log": "cave-disposal-h1-2.log",
+          "report": "cave-disposal-h1-2-report.json",
+          "checks": 163482,
+          "utc": "2026-12-01T04:16:20.1378082Z",
+          "exit_code": 0,
+          "engine_errors": false,
+          "wall_seconds": 4.46
+        },
+        {
+          "attempt": 3,
+          "log": "cave-disposal-h1-3.log",
+          "report": "cave-disposal-h1-3-report.json",
+          "checks": 163490,
+          "utc": "2026-12-01T04:16:24.7458026Z",
+          "exit_code": 0,
+          "engine_errors": false,
+          "wall_seconds": 4.55
+        },
+        {
+          "attempt": 4,
+          "log": "cave-disposal-h1-4.log",
+          "report": "cave-disposal-h1-4-report.json",
+          "checks": 163494,
+          "utc": "2026-12-01T04:16:29.0092844Z",
+          "exit_code": 0,
+          "engine_errors": false,
+          "wall_seconds": 4.37
+        },
+        {
+          "attempt": 5,
+          "log": "cave-disposal-h1-5.log",
+          "report": "cave-disposal-h1-5-report.json",
+          "checks": 163466,
+          "utc": "2026-12-01T04:16:33.0097634Z",
+          "exit_code": 0,
+          "engine_errors": false,
+          "wall_seconds": 3.89
+        },
+        {
+          "attempt": 6,
+          "log": "cave-disposal-h1-6.log",
+          "report": "cave-disposal-h1-6-report.json",
+          "checks": 163474,
+          "utc": "2026-12-01T04:16:37.1357198Z",
+          "exit_code": 0,
+          "engine_errors": false,
+          "wall_seconds": 4.07
+        }
+      ],
+      "interpretation": "Six clean processes with this control; insufficient to prove absence or assign root cause to helper cleanup. Diagnostic only, not an accepted runtime patch.",
+      "accepted_source_restored_exactly": true,
+      "restored_cave_workload_sha256": "ea83a1b044e013395d7fcf63cb4ac880f75f68dc89e3fb8af944456d7519b2ee",
+      "current_on_disk_pe": "Diagnostic H1 until a coordinated rebuild."
+    },
+    {
+      "control": "H2",
+      "change": "Full accepted runtime cleanup restored; opt-in test-only flushed phase markers and forced collection/finalizer waits after every top-level focused phase. Existing assertions and final cleanup preserved.",
+      "assembly_sha256": "8105a0a7555542ba3f7558ffbbedeb5282bf4467eba22c68889faaff53294ac9",
+      "runs": [
+        {
+          "attempt": 1,
+          "report": "cave-disposal-h2-1-report.json",
+          "log": "cave-disposal-h2-1.log",
+          "checks": 163484,
+          "utc": "2026-12-01T04:19:36.9889042Z",
+          "exit_code": 0,
+          "gc_phases_completed": [
+            "initial-networks",
+            "underground-membership",
+            "independent-publication",
+            "overlapping-cache",
+            "entrance-interest",
+            "opening-reservation",
+            "worker-reservation"
+          ],
+          "wall_seconds": 5.16,
+          "engine_errors": false
+        },
+        {
+          "attempt": 2,
+          "report": "cave-disposal-h2-2-report.json",
+          "log": "cave-disposal-h2-2.log",
+          "checks": 163480,
+          "utc": "2026-12-01T04:19:41.4440091Z",
+          "exit_code": 0,
+          "gc_phases_completed": [
+            "initial-networks",
+            "underground-membership",
+            "independent-publication",
+            "overlapping-cache",
+            "entrance-interest",
+            "opening-reservation",
+            "worker-reservation"
+          ],
+          "wall_seconds": 4.36,
+          "engine_errors": false
+        },
+        {
+          "attempt": 3,
+          "report": "cave-disposal-h2-3-report.json",
+          "log": "cave-disposal-h2-3.log",
+          "checks": 163482,
+          "utc": "2026-12-01T04:19:45.8804361Z",
+          "exit_code": 0,
+          "gc_phases_completed": [
+            "initial-networks",
+            "underground-membership",
+            "independent-publication",
+            "overlapping-cache",
+            "entrance-interest",
+            "opening-reservation",
+            "worker-reservation"
+          ],
+          "wall_seconds": 4.46,
+          "engine_errors": false
+        }
+      ],
+      "interpretation": "All seven phase boundaries completed in all three runs. Failure was not reproduced or localized; instrumentation changes collection timing and is not clean uninstrumented acceptance."
+    },
+    {
+      "control": "H3",
+      "change": "Full accepted runtime cleanup, opt-in flushed phase labels only. No additional phase collections; original Finish GC and every assertion preserved.",
+      "assembly_sha256": "d782afee9a34fba756f7c887d68bd9bd4ff36bdb0abf94da6b50aecc83c658bd",
+      "runs": [
+        {
+          "attempt": 1,
+          "report": "cave-disposal-h3-1-report.json",
+          "log": "cave-disposal-h3-1.log",
+          "checks": 163496,
+          "utc": "2026-12-01T04:22:20.1265411Z",
+          "exit_code": 0,
+          "completed_phases": [
+            "initial-networks",
+            "underground-membership",
+            "independent-publication",
+            "overlapping-cache",
+            "entrance-interest",
+            "opening-reservation",
+            "worker-reservation"
+          ],
+          "extra_phase_collections": false,
+          "wall_seconds": 5.28,
+          "engine_errors": false
+        },
+        {
+          "attempt": 2,
+          "report": "cave-disposal-h3-2-report.json",
+          "log": "cave-disposal-h3-2.log",
+          "checks": 163476,
+          "utc": "2026-12-01T04:22:24.7790733Z",
+          "exit_code": 0,
+          "completed_phases": [
+            "initial-networks",
+            "underground-membership",
+            "independent-publication",
+            "overlapping-cache",
+            "entrance-interest",
+            "opening-reservation",
+            "worker-reservation"
+          ],
+          "extra_phase_collections": false,
+          "wall_seconds": 4.64,
+          "engine_errors": false
+        },
+        {
+          "attempt": 3,
+          "report": "cave-disposal-h3-3-report.json",
+          "log": "cave-disposal-h3-3.log",
+          "checks": 163462,
+          "utc": "2026-12-01T04:22:29.0774655Z",
+          "exit_code": 0,
+          "completed_phases": [
+            "initial-networks",
+            "underground-membership",
+            "independent-publication",
+            "overlapping-cache",
+            "entrance-interest",
+            "opening-reservation",
+            "worker-reservation"
+          ],
+          "extra_phase_collections": false,
+          "wall_seconds": 4.27,
+          "engine_errors": false
+        },
+        {
+          "attempt": 4,
+          "report": "cave-disposal-h3-4-report.json",
+          "log": "cave-disposal-h3-4.log",
+          "checks": 163470,
+          "utc": "2026-12-01T04:22:33.4263570Z",
+          "exit_code": 0,
+          "completed_phases": [
+            "initial-networks",
+            "underground-membership",
+            "independent-publication",
+            "overlapping-cache",
+            "entrance-interest",
+            "opening-reservation",
+            "worker-reservation"
+          ],
+          "extra_phase_collections": false,
+          "wall_seconds": 4.36,
+          "engine_errors": false
+        },
+        {
+          "attempt": 5,
+          "report": "cave-disposal-h3-5-report.json",
+          "log": "cave-disposal-h3-5.log",
+          "checks": 163474,
+          "utc": "2026-12-01T04:22:37.7640413Z",
+          "exit_code": 0,
+          "completed_phases": [
+            "initial-networks",
+            "underground-membership",
+            "independent-publication",
+            "overlapping-cache",
+            "entrance-interest",
+            "opening-reservation",
+            "worker-reservation"
+          ],
+          "extra_phase_collections": false,
+          "wall_seconds": 4.37,
+          "engine_errors": false
+        },
+        {
+          "attempt": 6,
+          "report": "cave-disposal-h3-6-report.json",
+          "log": "cave-disposal-h3-6.log",
+          "checks": 163482,
+          "utc": "2026-12-01T04:22:42.1443731Z",
+          "exit_code": 0,
+          "completed_phases": [
+            "initial-networks",
+            "underground-membership",
+            "independent-publication",
+            "overlapping-cache",
+            "entrance-interest",
+            "opening-reservation",
+            "worker-reservation"
+          ],
+          "extra_phase_collections": false,
+          "wall_seconds": 4.27,
+          "engine_errors": false
+        }
+      ],
+      "interpretation": "Six clean marked processes, without additional phase GC. Failure not reproduced or localized; this does not explain or dismiss the two earlier build13 process failures."
+    }
+  ],
+  "latest_uninstrumented_core": {
+    "focused": {
+      "assertion_report": "cave-focused-post-h3-report.json",
+      "log": "cave-focused-post-h3.log",
+      "checks": 163480,
+      "assembly_sha256": "d782afee9a34fba756f7c887d68bd9bd4ff36bdb0abf94da6b50aecc83c658bd",
+      "assembly_identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "46019e4d-60b9-4805-bcfd-fdd9555b9509",
+        "sha256": "d782afee9a34fba756f7c887d68bd9bd4ff36bdb0abf94da6b50aecc83c658bd"
+      },
+      "utc": "2026-12-01T04:25:17.5681033Z",
+      "assertions_passed": true,
+      "engine_errors": [],
+      "scope": "Fresh standard process, no lifetime diagnostic flags. Clean run does not explain or supersede the earlier failed processes."
+    },
+    "full": {
+      "assertion_report": "cave-full-post-h3-report.json",
+      "log": "cave-full-post-h3.log",
+      "checks": 163502,
+      "assembly_sha256": "d782afee9a34fba756f7c887d68bd9bd4ff36bdb0abf94da6b50aecc83c658bd",
+      "assembly_identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "46019e4d-60b9-4805-bcfd-fdd9555b9509",
+        "sha256": "d782afee9a34fba756f7c887d68bd9bd4ff36bdb0abf94da6b50aecc83c658bd"
+      },
+      "utc": "2026-12-01T04:26:17.3600914Z",
+      "assertions_passed": true,
+      "engine_errors": [],
+      "scope": "Fresh standard process, no lifetime diagnostic flags. Clean run does not explain or supersede the earlier failed processes."
+    },
+    "lifetime": {
+      "assertion_report": "cave-lifetime-post-h3-report.json",
+      "log": "cave-lifetime-post-h3.log",
+      "checks": 395,
+      "assembly_sha256": "d782afee9a34fba756f7c887d68bd9bd4ff36bdb0abf94da6b50aecc83c658bd",
+      "assembly_identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "46019e4d-60b9-4805-bcfd-fdd9555b9509",
+        "sha256": "d782afee9a34fba756f7c887d68bd9bd4ff36bdb0abf94da6b50aecc83c658bd"
+      },
+      "utc": "2026-12-01T04:25:46.5021298Z",
+      "assertions_passed": true,
+      "engine_errors": [],
+      "scope": "Fresh standard process, no lifetime diagnostic flags. Clean run does not explain or supersede the earlier failed processes."
+    },
+    "parent-preparation": {
+      "assertion_report": "cave-parent-preparation-post-h3-report.json",
+      "log": "cave-parent-preparation-post-h3.log",
+      "checks": 71,
+      "assembly_sha256": "d782afee9a34fba756f7c887d68bd9bd4ff36bdb0abf94da6b50aecc83c658bd",
+      "assembly_identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "46019e4d-60b9-4805-bcfd-fdd9555b9509",
+        "sha256": "d782afee9a34fba756f7c887d68bd9bd4ff36bdb0abf94da6b50aecc83c658bd"
+      },
+      "utc": "2026-12-01T04:26:36.9931246Z",
+      "assertions_passed": true,
+      "engine_errors": [],
+      "scope": "Fresh standard process, no lifetime diagnostic flags. Clean run does not explain or supersede the earlier failed processes."
+    }
+  },
+  "diagnostic_conclusion": "Helper-disposal control, forced-collection phase control, labels-only control, and later standard checks did not reproduce or localize the failure. Production helper disposal was restored unchanged. The original exit139 and Dictionary finalizer exit134 remain unresolved; clean subsequent runs do not establish a fix.",
+  "latest_runner_validation": {
+    "assembly_sha256": "e1599a4d19d9008b70cbb71b33dc59eca8dd7470387688a0cd624f892c2ead54",
+    "game_build_warnings": 0,
+    "game_build_errors": 0,
+    "runner_build_warnings": 0,
+    "runner_build_errors": 0,
+    "runtime_change_from_build14": "None; the only game-assembly source change makes the restart report description platform-neutral.",
+    "receipt": "final-runner-lifetime-build15-receipt.json",
+    "runs": [
+      {
+        "mode": "cave-streaming-focused",
+        "checks": 163522,
+        "passed": true,
+        "exit_code": 0,
+        "engine_errors": false,
+        "sampled_peak_private_bytes": 613384192,
+        "started_utc": "2026-12-01T04:56:39.6064639Z",
+        "completed_utc": "2026-12-01T04:56:44.8008786Z",
+        "assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "b2511296-dc5b-45e1-a519-134b8e69c49f",
+          "sha256": "e1599a4d19d9008b70cbb71b33dc59eca8dd7470387688a0cd624f892c2ead54"
+        },
+        "measurements": {
+          "canonical_region_sha256": "0F3465BEF1379B894B9452AFC0865B8138E5E632F0316363C3ED149991CD487F",
+          "entrance_preview_admission": {
+            "cache_buffers_added": 0,
+            "current_and_protected_traversal_priority": true,
+            "existing_native_lane_unchanged": true,
+            "minimum_capacity_for_reservation": 3,
+            "protected_actor_bypasses_ordinary_queue_head": true,
+            "reserved_preview_lanes": 1,
+            "scope": "Real next-mouth planner and rim coverage; exact source/bundle/append handoff, single-lane admission, final/blocked/invalid demand release and unchanged capsule-boundary priority.",
+            "shared_capacity": 4
+          },
+          "maximum_slice_ms": 40.9287,
+          "opening_reservations": {
+            "affected_canonical_field_samples": 9047,
+            "fixtures": [
+              {
+                "canonical_columns": 36,
+                "complete_influence_columns": 20,
+                "fixture": 0,
+                "reserved_columns": 20
+              },
+              {
+                "canonical_columns": 42,
+                "complete_influence_columns": 22,
+                "fixture": 1,
+                "reserved_columns": 22
+              },
+              {
+                "canonical_columns": 16,
+                "complete_influence_columns": 20,
+                "fixture": 2,
+                "reserved_columns": 16
+              }
+            ],
+            "saved_production": [
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(-2492.295, 15.20955, -527.8389)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(-2331.564, 17.38184, -299.4574)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-2952.803, 9.915755, -929.0182)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(-2951.492, 9.065677, -1027.033)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(-2864.0, 17.37089, -252.1703)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(-2274.55, 15.74761, -413.5034)",
+                "reserved_columns": 9
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-1803.864, 50.26644, 365.5337)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(-2613.391, 10.92509, 528.6984)",
+                "reserved_columns": 9
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-2614.257, 11.76723, 405.2734)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-2313.144, 13.23782, 1382.286)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-2709.522, 10.68179, 646.3297)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(-2712.131, 10.94748, 749.9106)",
+                "reserved_columns": 8
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-472.9855, 7.654511, 203.4516)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-392.8771, 6.844853, 113.9822)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(-678.4928, 7.894711, 232.2638)",
+                "reserved_columns": 9
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(-392.0525, 9.281743, 269.5007)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(-130.8446, 15.44882, 197.537)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(-560.9282, 7.488868, 230.6351)",
+                "reserved_columns": 9
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 16,
+                "exact_primitive_match": true,
+                "mouth": "(1316.027, 16.70102, 1187.256)",
+                "reserved_columns": 15
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(979.186, 62.44091, 190.9016)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(919.0526, 68.01415, 130.8772)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(1047.359, 72.79108, 254.9649)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(1476.842, 18.90562, 1258.382)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(853.8931, 62.03286, 79.08285)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(2856.833, 51.52901, 1479.671)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(2597.789, 98.03257, 482.9031)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(4173.603, 49.05663, 1204.532)",
+                "reserved_columns": 9
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(3217.999, 46.06696, 370.0465)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(3341.791, 49.36947, 529.7645)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-865.0491, 57.05854, 2108.027)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(-797.8274, 53.03323, 2166.218)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(-810.7379, 10.92968, 2039.013)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(2986.275, 43.04595, 1652.208)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(2932.665, 45.47421, 1602.127)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(2034.524, 32.3561, 3029.385)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(275.4435, 15.53663, 4065.333)",
+                "reserved_columns": 9
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(2363.458, 34.21221, 4560.416)",
+                "reserved_columns": 8
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(4217.722, 8.792121, 4424.082)",
+                "reserved_columns": 9
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 9,
+                "exact_primitive_match": true,
+                "mouth": "(4231.324, 60.21182, 3715.331)",
+                "reserved_columns": 8
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 4,
+                "exact_primitive_match": true,
+                "mouth": "(3387.177, 65.44594, 3382.123)",
+                "reserved_columns": 4
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(3558.468, 70.14137, 3617.594)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(3614.834, 67.55058, 3559.15)",
+                "reserved_columns": 6
+              },
+              {
+                "can_reuse_baked_columns": true,
+                "canonical_columns": 6,
+                "exact_primitive_match": true,
+                "mouth": "(3473.291, 65.39289, 3435.53)",
+                "reserved_columns": 6
+              }
+            ],
+            "scope": "Complete influence-envelope containment across both warp modes and seeds; runtime reservations only shrink the existing canonical portal domain, preserving every authorized affected column, canonical map bytes and retained baked-cell payloads."
+          },
+          "production_baseline_layouts": [],
+          "production_baseline_layouts_executed": false,
+          "regional_slices": 170,
+          "scope": "Exact complete geological payload parity for synchronous/resumable/cancelled execution; canonical underground membership, separate mouth admission, pending deduplication and terrain worker reservation. Slice duration is measured, not a hard realtime promise.",
+          "sliced_region_elapsed_ms": 649.4664
+        },
+        "report": "cave-streaming-focused-build15.semantic.json"
+      },
+      {
+        "mode": "cave-lifetime",
+        "checks": 395,
+        "passed": true,
+        "exit_code": 0,
+        "engine_errors": false,
+        "sampled_peak_private_bytes": 270147584,
+        "started_utc": "2026-12-01T04:56:44.803808Z",
+        "completed_utc": "2026-12-01T04:57:02.2678866Z",
+        "assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "b2511296-dc5b-45e1-a519-134b8e69c49f",
+          "sha256": "e1599a4d19d9008b70cbb71b33dc59eca8dd7470387688a0cd624f892c2ead54"
+        },
+        "measurements": {
+          "active_regions": 14,
+          "cases": [
+            {
+              "cycle": 0,
+              "probes": 24,
+              "region": "(-1, -2)",
+              "seed": 17,
+              "valid": true
+            },
+            {
+              "cycle": 1,
+              "region": "(0, -1)",
+              "seed": 104746,
+              "valid": false
+            },
+            {
+              "cycle": 2,
+              "probes": 24,
+              "region": "(1, 0)",
+              "seed": 209475,
+              "valid": true
+            },
+            {
+              "cycle": 3,
+              "probes": 24,
+              "region": "(-1, 1)",
+              "seed": 314204,
+              "valid": true
+            },
+            {
+              "cycle": 4,
+              "probes": 24,
+              "region": "(0, 2)",
+              "seed": 418933,
+              "valid": true
+            },
+            {
+              "cycle": 5,
+              "probes": 24,
+              "region": "(1, -2)",
+              "seed": 523662,
+              "valid": true
+            },
+            {
+              "cycle": 6,
+              "region": "(-1, -1)",
+              "seed": 628391,
+              "valid": false
+            },
+            {
+              "cycle": 7,
+              "probes": 24,
+              "region": "(0, 0)",
+              "seed": 733120,
+              "valid": true
+            },
+            {
+              "cycle": 8,
+              "probes": 24,
+              "region": "(1, 1)",
+              "seed": 17,
+              "valid": true
+            },
+            {
+              "cycle": 9,
+              "probes": 24,
+              "region": "(-1, 2)",
+              "seed": 104746,
+              "valid": true
+            },
+            {
+              "cycle": 10,
+              "probes": 24,
+              "region": "(0, -2)",
+              "seed": 209475,
+              "valid": true
+            },
+            {
+              "cycle": 11,
+              "probes": 24,
+              "region": "(1, -1)",
+              "seed": 314204,
+              "valid": true
+            },
+            {
+              "cycle": 12,
+              "probes": 24,
+              "region": "(-1, 0)",
+              "seed": 418933,
+              "valid": true
+            },
+            {
+              "cycle": 13,
+              "probes": 24,
+              "region": "(0, 1)",
+              "seed": 523662,
+              "valid": true
+            },
+            {
+              "cycle": 14,
+              "probes": 24,
+              "region": "(1, 2)",
+              "seed": 628391,
+              "valid": true
+            },
+            {
+              "cycle": 15,
+              "probes": 24,
+              "region": "(-1, -2)",
+              "seed": 733120,
+              "valid": true
+            }
+          ],
+          "cycles": 16,
+          "managed_bytes_after_collection": 2169184,
+          "native_object_counts_after_collection": [
+            1554,
+            1577,
+            1558,
+            1558,
+            1558,
+            1558,
+            1577,
+            1558,
+            1558,
+            1558,
+            1558,
+            1558,
+            1558,
+            1558,
+            1558,
+            1558
+          ],
+          "scope": "One-process production worker disposal/recreation and active-field survival across forced collections. Source resources retained for fixture lifetime; no worker history retained. Collection timings are excluded from performance claims.",
+          "working_set_bytes": 224079872
+        },
+        "report": "cave-lifetime-build15.semantic.json"
+      }
+    ],
+    "conclusion": "Both newly wrapped modes passed their unchanged assertions with fresh reports and exact executed assembly identity. This validates runner mappings and current execution; the earlier build13 failures remain unresolved."
+  }
+}

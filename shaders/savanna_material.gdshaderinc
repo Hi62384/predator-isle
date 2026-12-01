@@ -32,8 +32,8 @@ vec2 savanna_normal_texel(int id,vec2 uv,vec2 dx,vec2 dy){
  return textureGrad(palette_normal,vec3(uv,float(savanna_shared_id(id))),dx,dy).rg;
 }
 vec4 savanna_average(int id){
- if(id<8)return textureLod(savanna_colors,vec3(0,0,float(id)),11.0);
- return textureLod(palette_color,vec3(0,0,float(savanna_shared_id(id))),12.0);
+ if(id<8)return textureLod(savanna_colors,vec3(0,0,float(id)),TERRAIN_MEAN_MIP);
+ return textureLod(palette_color,vec3(0,0,float(savanna_shared_id(id))),TERRAIN_MEAN_MIP);
 }
 void savanna_projected(int id,vec2 uv,vec2 world_uv,vec2 dx,vec2 dy,float fine,out vec4 surface,out vec3 t){
  // When both pixel axes span a complete repeat and bump detail is off,
@@ -85,7 +85,7 @@ void savanna_sample(int id,float metres,vec3 dx,vec3 dy,vec3 projection,vec3 n,f
 
 void shade_savanna(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 materials,out vec3 masks,vec3 material_origin){
  float moisture=clamp(savanna_control.x+savanna_season*.4*(1.0-savanna_surface.x*.5),0.0,1.0);
- float drain=savanna_control.y,slope=1.0-clamp(n.y,0.0,1.0);
+ float drain=savanna_control.y,slope=1.0-terrain_material_up(n);
  float rock=clamp(savanna_geology.x*savanna_bedrock*(.65+smoothstep(.04,.42,slope)),0.0,1.0);
  float bed=savanna_water.x,basin=savanna_water.y,water=savanna_water.z;
  float exposed=clamp(savanna_surface.y+savanna_surface.z*.45+slope*savanna_rocky_soil,0.0,.8);
@@ -140,7 +140,7 @@ void shade_savanna(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,fl
 vec3 savanna_debug(vec3 n,vec3 mapped,vec3 materials,vec3 masks){
  vec3 result=.5+.42*cos(vec3(0,2.1,4.2)+savanna_geology.z*12.0*2.4);
  if(debug_view==121)result=vec3(clamp(world_position.y/1000.0,0.0,1.0));
- if(debug_view==122)result=vec3(1.0-n.y);if(debug_view==123)result=vec3(masks.x);if(debug_view==124)result=vec3(masks.y);
+ if(debug_view==122)result=vec3(1.0-terrain_material_up(n));if(debug_view==123)result=vec3(masks.x);if(debug_view==124)result=vec3(masks.y);
  if(debug_view==125)result=vec3(savanna_surface.x);if(debug_view==126)result=vec3(savanna_control.x+savanna_season*.4);
  if(debug_view==127)result=vec3(savanna_control.y);if(debug_view==128)result=vec3(savanna_water.x*(1.0-savanna_water.z));
  if(debug_view==129)result=vec3(savanna_water.y);if(debug_view==130)result=materials;

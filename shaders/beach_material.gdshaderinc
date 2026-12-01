@@ -76,7 +76,7 @@ void beach_sample(int id,float metres,float angle,vec3 dx,vec3 dy,vec3 projectio
 void shade_beach(float view_distance,vec3 n,vec3 dx,vec3 dy,vec3 projection,float fine,out vec3 color,out float rough,out vec3 gradient,out vec3 mixture,vec3 material_origin){
  float wet=beach_wet(),region=beach_control.y*15.0,angle=beach_angle();
  float coarse=(1.0-smoothstep(.5,1.5,abs(region-14.0))+.4*(1.0-smoothstep(.5,1.5,abs(region-1.0))))*beach_coarse;
- int dry=coarse>.2?2:0;float ripple=beach_ripples*(1.0-wet)*(1.0-smoothstep(.12,.3,1.0-n.y));
+ int dry=coarse>.2?2:0;float ripple=beach_ripples*(1.0-wet)*(1.0-smoothstep(.12,.3,1.0-terrain_material_up(n)));
  vec4 a=textureLod(beach_colors,vec3(.5,.5,float(dry)),8.0),b=vec4(0);
  if(terrain_sample_second(wet))b=textureLod(beach_colors,vec3(.5,.5,1),8.0);vec3 ga=vec3(0),gb=vec3(0);
  // Fine sand layers converge to their existing material averages in the distance.
@@ -106,7 +106,7 @@ vec3 beach_debug(vec3 n,vec3 mapped,vec3 mixture){
  if(mode==2)return vec3(beach_wet());
  if(mode==3)return vec3(1.0-smoothstep(0.0,beach_intertidal,abs(h)));
  if(mode==4)return vec3(clamp(h/120.0,0.0,1.0));
- if(mode==5)return vec3(smoothstep(.005,.15,1.0-n.y));
+ if(mode==5)return vec3(smoothstep(.005,.15,1.0-terrain_material_up(n)));
  if(mode==6)return vec3(cos(beach_angle())*.5+.5,0,sin(beach_angle())*.5+.5);
  if(mode==7)return vec3(clamp(-h/20.0,0.0,1.0));
  if(mode==8)return mixture;

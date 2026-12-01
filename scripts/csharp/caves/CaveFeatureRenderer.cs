@@ -7,6 +7,7 @@ namespace PredatorIsle.Caves;
 public partial class CaveFeatureRenderer : RefCounted
 {
     private readonly CaveBiomeMaterials _materials = new();
+    internal void ReleaseCachedReferences() => _materials.ReleaseCachedReferences();
     private static Variant Get(D data, string key, Variant fallback = default) => data.ContainsKey(key) ? data[key] : fallback;
     public void discard(A prepared)
     {
