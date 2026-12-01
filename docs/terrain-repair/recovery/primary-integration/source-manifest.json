@@ -1,0 +1,832 @@
+{
+  "schema_version": 1,
+  "kind": "primary-runtime-strict-runner-and-regression-fixture-integration",
+  "status": "Selected coherent primary development integration; source mappings and component evidence reviewed, combined build/native validation still pending.",
+  "repository": "Hi62384/predator-isle",
+  "base": {
+    "commit": "dcc1a766bb1b5d8a1c4ea173142cb38d3421c132",
+    "tree": "6d8bc3c8b2ee32ee50c7bff14a03082234510ec1",
+    "parent": "d615d285a0663b809749a3ace75b12b2b16d8f99"
+  },
+  "application_rule": "Verify exact dcc1 before-blobs and selected group prerequisites. For an already identical target blob do nothing; for an expected-before blob apply the exact replacement; for any third value stop and rebase the narrow delta. Preserve the three accepted ownership paths. Choose one coherent Program/Migration variant; do not overwrite independently added registrations.",
+  "scope": "Source-only exact patch options; no refs, builds, engines, workflows or active files changed by this agent. Preserve unrelated source/settings/scenes/shaders/quality/layout/thresholds. Final combined runtime remains to be validated.",
+  "protected_ownership_keep_exact": [
+    {
+      "path": "scripts/csharp/terrain/TerrainResourceScope.cs",
+      "git_blob": "b84b7c2805f31928df8fc94bb04ac05712434fee",
+      "bytes": 3179
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainSavedConfigurationOwner.cs",
+      "git_blob": "bfd0c3c0a0cb8d5630b89ca960464ecec5be6250",
+      "bytes": 7179
+    },
+    {
+      "path": "tools/csharp/TerrainSavedConfigurationOwnerChecks.cs",
+      "git_blob": "e2ee4f6df2bb28a66cdf5eaaf4f4934e7af6cb91",
+      "bytes": 17586
+    }
+  ],
+  "required_runner": {
+    "files": [
+      {
+        "path": "tools/csharp-runner/Program.cs",
+        "expected_before_blob": "55309f118bc20591771b7cad311d189e181ae448",
+        "proposed_blob": "036eb2c916224b70d3b6a5f3913aa39d0e24041b",
+        "sha256": "5d229d2e5bc069fc0e348c38cb7589df80f84c26948b777429786f7a0a6e3022",
+        "bytes": 25940
+      },
+      {
+        "path": "tools/csharp-runner/NativeCheckGuards.cs",
+        "expected_before_blob": null,
+        "proposed_blob": "593140ee889f9a9b4e8e3db2225707f3e86db4a4",
+        "sha256": "9bcdd7759fb76295a6246ce430a00dc98fe1e408a8ab04fe8f4210e73a774442",
+        "bytes": 9546
+      },
+      {
+        "path": "tools/csharp-runner/NativeCheckGuardChecks.cs",
+        "expected_before_blob": null,
+        "proposed_blob": "5afe75cb10db0cfb0357e286be25b3a104031193",
+        "sha256": "0c92fe8b9f572fdd57e784776ee35234971c5f1af7f272567a7617ac2bc29fc3",
+        "bytes": 21169
+      }
+    ],
+    "unchanged_dependencies": [
+      {
+        "path": "tools/csharp-runner/ThroughputCapture.cs",
+        "git_blob": "ec5f1e087aaeaeaa3e2d5f137acbcd92b98407dc",
+        "bytes": 29028
+      },
+      {
+        "path": "tools/csharp-runner/ThroughputCaptureChecks.cs",
+        "git_blob": "4d03abff16b59ccd058f418467d728e8e29168df",
+        "bytes": 16794
+      },
+      {
+        "path": "tools/csharp-runner/PredatorIsle.Checks.csproj",
+        "git_blob": "5cdbccbf64e03e0c8d06bc26ef7908e2c608036c",
+        "bytes": 272
+      },
+      {
+        "path": "tools/csharp-runner/.gdignore",
+        "git_blob": "8b137891791fe96927ad78e64b0aad7bded08bdc",
+        "bytes": 1
+      }
+    ],
+    "tested_source": "d222 Program e8bde014a65e7eacbabc7061419012973e1776e9 minus exactly three unrelated registrations: shape-metadata-lifetime, terrain-transition-identity, terrain-stop-settlement. Current dcc1 sceneModes/default-all are byte-identical. Do not copy the old full Migration host.",
+    "dependency_closure": "NativeCheckGuards and NativeCheckGuardChecks use System/.NET8 APIs and the already identical ThroughputCapture. The existing runner net8 project uses its default compile glob and automatically compiles both new files; no package, project, game source or Godot reference change is needed. Early native-guard-checks dispatch precedes game discovery.",
+    "behavior": [
+      "Capture before/after the actual owned process and record actual nullable exit, native join, pipe drain, logs and input hashes on success and failure. Reject guarded input/PE changes, launch or cleanup failures.",
+      "Scan stdout, stderr and the completed engine log; reject warning-only ObjectDB/RID/JoltShape/resource leaks. Preserve the original exact certificate-store exception as recorded policy.",
+      "Keep original report modes, semantic freshness and assembly-hash checks, native deadlines, memory sampling and renderer arguments. Generic existing override.cfg is guarded by presence/content; standalone throughput still forbids it.",
+      "Do not start another native child beside an unjoined owned child. Stop behavior for completed failed modes remains the original runner behavior.",
+      "Keep default2048MiB and the existing explicit bounded renderer-memory override policy unchanged. The optional headless modes below require the ordinary default."
+    ],
+    "unchanged_pure_checks": {
+      "native_guard": 91,
+      "throughput_capture": 74,
+      "scope": "These unchanged sources passed in the d222 lineage, including the endpoint and island functional jobs cited below. The new merged dcc1 program has not been built or run."
+    },
+    "pure_commands": [
+      "dotnet tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll native-guard-checks --output <evidence>/native-guards",
+      "dotnet tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll throughput-controller-checks --output <evidence>/capture-controls"
+    ]
+  },
+  "host_variant_selection": {
+    "instruction": "Select exactly one Program and one Migration variant. Do not apply full optional host files on top of each other. Combined files contain the union and the two additive edits commute byte-for-byte. All Program variants include the mandatory strict guard repair.",
+    "program_expected_before": "55309f118bc20591771b7cad311d189e181ae448",
+    "migration_expected_before": "69f76f95ab19dbcefc274e8c90c5dd98176e42fc",
+    "mandatory_only": {
+      "program": "036eb2c916224b70d3b6a5f3913aa39d0e24041b",
+      "migration_keep": "69f76f95ab19dbcefc274e8c90c5dd98176e42fc"
+    },
+    "endpoint_only": {
+      "program": "3dfd645a1f6ded9bded5bdbcd4143488cd9cac53",
+      "migration": "8a7d250c446e673f2f2ff196da4641f69ed055e3"
+    },
+    "island_only": {
+      "program": "31b1ab0eed5f11f3101278cbb928c7a1b6c91910",
+      "migration": "48a7e7c84cd86d14e452eb69df7873be455f7d34"
+    },
+    "both_optional": {
+      "program": "c2dadab56c2262198e016affa0fc4b68b2ba1a84",
+      "migration": "18d6b0b46ca80d517d4bc547ee80b7a2a08b5055"
+    },
+    "exact_new_host_blob_metadata": [
+      {
+        "key": "island-MigrationChecks.cs",
+        "git_blob": "48a7e7c84cd86d14e452eb69df7873be455f7d34",
+        "sha256": "da2e8d5d9163ab971a623544c06c98e304cdced1e9024268d5b4d128dab4469d",
+        "bytes": 76323
+      },
+      {
+        "key": "endpoint-MigrationChecks.cs",
+        "git_blob": "8a7d250c446e673f2f2ff196da4641f69ed055e3",
+        "sha256": "430f66a8c06719313e63c7343da9bda506c798e2f0c6dc9c949faa11c51bdd07",
+        "bytes": 75672
+      },
+      {
+        "key": "combined-MigrationChecks.cs",
+        "git_blob": "18d6b0b46ca80d517d4bc547ee80b7a2a08b5055",
+        "sha256": "7b3b0f6c4067a991fae236b8620bae77b29078369d7d0038378a5ed6ebada7ea",
+        "bytes": 76772
+      },
+      {
+        "key": "island-Program.cs",
+        "git_blob": "31b1ab0eed5f11f3101278cbb928c7a1b6c91910",
+        "sha256": "49d655b95b13a329d00193759767be2771559844669532f91c5e6e47977ceb24",
+        "bytes": 26484
+      },
+      {
+        "key": "endpoint-Program.cs",
+        "git_blob": "3dfd645a1f6ded9bded5bdbcd4143488cd9cac53",
+        "sha256": "90ff270c7cbe77213dea13f652ac739df1e75b7fcaa3ee2c52dc73d928231ea0",
+        "bytes": 26070
+      },
+      {
+        "key": "combined-Program.cs",
+        "git_blob": "c2dadab56c2262198e016affa0fc4b68b2ba1a84",
+        "sha256": "65603e6e4986d5854149b0883d4104a59109326b034f147bff5c500df3b76f19",
+        "bytes": 26614
+      }
+    ],
+    "reversal_proof": "Removing only the copied optional additions yields mandatory Program036eb and current Migration69f exactly. Their source additions reverse to the corresponding tested d222 Program/Migration parents. No existing default-all or mode is replaced."
+  },
+  "finite_runtime_groups": {
+    "island": {
+      "files": [
+        {
+          "path": "scripts/csharp/terrain/TerrainIslands.cs",
+          "expected_before_blob": "f9a8a239638450c2cb0d91f31c95360390597200",
+          "proposed_blob": "7a6096c2e45b6cd7f85f73c7442163fd20721c4e",
+          "sha256": "9313748e0bf247f060870ac16e1cb6c3e1673ae9730d9b9697da8121b77f15bf",
+          "bytes": 11735,
+          "already_identical": false
+        }
+      ],
+      "prerequisite": "Preserve exact local cache-miss arithmetic hoist only. No af0 transition reuse, cache-policy, seed/noise, source revision or cross-call state change. The final combined checkpoint still needs its own exact-source validation.",
+      "component_status": "Full original/candidate functional byte parity passed in the isolated run46751943612; exact source/evidence is linked in the optional island fixture group. Root selected this finite runtime integration. No throughput gain or performance acceptance is asserted by this source manifest.",
+      "functional_evidence_reference": "island_functional_proof below"
+    },
+    "cliff_startup": {
+      "files": [
+        {
+          "path": "scripts/csharp/terrain/ChunkTerrainStartup.cs",
+          "expected_before_blob": "305eab0fae4c4683fa5bc2c11572217be51a66a0",
+          "proposed_blob": "7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7",
+          "sha256": "aec8e8e1a0574fb510970c7890b9df7345d8fe963e3a1956dad91b02c3824367",
+          "bytes": 17862,
+          "already_identical": false
+        },
+        {
+          "path": "scripts/csharp/terrain/ChunkTerrainMaterials.cs",
+          "expected_before_blob": "cb00c2b2442b0e9b2ad6bfa4e8a089179f58e2bd",
+          "proposed_blob": "8f78d4ad108ba206b472b4acc65ce2b2354dddaf",
+          "sha256": "805ee140173af77b029acb3b1d32998d14b6d0a85f9958f28c915d0e6b997013",
+          "bytes": 12562,
+          "already_identical": false
+        }
+      ],
+      "prerequisite": "Apply both frozen runtime files together; keep bfd0/b84b/e2 ownership paths already present in dcc1. The candidate preserves successful built-in, custom, missing and failed-configuration material semantics. Component success is separate from the upcoming unchanged software-rendered route.",
+      "component_evidence": {
+        "result_commit": "0829957df1d4e1040d8f5449e118c1decbac13bc",
+        "result_blob": "10f651a81aaaf1576a6eb8fdc5c75cce5ec931ac",
+        "result_sha256": "f999345a4a19359139af6f5d72810f816395548626bb10fc4b13b3d8f41adfe5",
+        "result_bytes": 41196,
+        "run_id": 46761940736,
+        "job_id": 143052546345,
+        "baseline": {
+          "native_exit": 1,
+          "checks": 332,
+          "classification": "expected original redundant-fallback rejection; not native pass"
+        },
+        "candidate": {
+          "native_exit": 0,
+          "checks": 332
+        },
+        "candidate_lifetime": {
+          "native_exit": 0,
+          "checks": 73
+        },
+        "all_runtime_errors": 0
+      }
+    },
+    "curvature_seams": {
+      "files": [
+        {
+          "path": "scripts/csharp/terrain/TerrainRingTransitions.cs",
+          "expected_before_blob": "d1c4eb9d97e3c160f6024767c27ab8184f9f5c11",
+          "proposed_blob": "60d8b69c696dcfe6625fe6fd087e19668aef578f",
+          "sha256": "e8dcda75f869774e05ff7411ea08b09bc8c749f97908bc5969233d182603e997",
+          "bytes": 20669,
+          "already_identical": false
+        },
+        {
+          "path": "tools/csharp/TerrainMaterialShapeChecks.cs",
+          "expected_before_blob": "8eedff885c863a64f65c89954f717203d3c233e1",
+          "proposed_blob": "7f3f0104ffaa2d5d9ec6aacb2d28d9909623390e",
+          "sha256": "04798aff49619cd884477a9c52a2ae0a23ea2d7bb52227b75c91ea0aafbd0447",
+          "bytes": 29653,
+          "already_identical": false
+        }
+      ],
+      "component_evidence": {
+        "controller_commit": "ec8d5ccf6fd2d92291914f2bea9c78afef40679e",
+        "run_id": 46764682774,
+        "job_id": 143062103993,
+        "baseline_source": "e1a68a3a352b9c9d754aff8e626e540010baaaea",
+        "candidate_source": "702c1c35814663871c520ec519ff9878a40f99c8",
+        "shared_owner_basis": "9ac9b480a611db1ae1b27b3032d4ddb47d3fd23e",
+        "baseline": {
+          "native_exit": 1,
+          "outer_exit": 1,
+          "semantic_passed": false,
+          "strict_guard_passed": false,
+          "checks": 4644139,
+          "expected_diagnostic_lines": 2,
+          "exact_assertion": "Equal canonical boundary height, normal and slope retained two material curvatures"
+        },
+        "candidate": {
+          "native_exit": 0,
+          "outer_exit": 0,
+          "semantic_passed": true,
+          "checks": 6583554,
+          "runtime_error_lines": 0,
+          "inputs_unchanged": 1362,
+          "joined": true,
+          "drained": true,
+          "sampled_peak_private_bytes": 483864576
+        },
+        "csharp_controls": 112,
+        "uid_controls": 43,
+        "semantic_source_entries": 688,
+        "semantic_source_difference_only": "scripts/csharp/terrain/TerrainRingTransitions.cs",
+        "durable_result_checkpoint": {
+          "commit": "e83005c1152d9e1360cdf99f91c9c59024d74046",
+          "tree": "d8eb45081ddf1e2757914875a1cc861132e0233b",
+          "path": "docs/terrain-repair/recovery/curvature-seam-regression/result/result.json",
+          "blob": "cabe85af2881206aae9c6ecae0c9e6b777448150",
+          "sha256": "215d49dfec47ce4c4f58107372da1798654813cfe0677c40360817b81d484db1",
+          "bytes": 30653
+        }
+      },
+      "existing_registration": {
+        "runner_mode": "rings",
+        "scene": "res://tools/csharp/migration_checks.tscn",
+        "argument": "rings-only",
+        "headless": true,
+        "deadline_seconds": 180,
+        "memory_limit_mib": 2048,
+        "call_chain": [
+          {
+            "path": "tools/csharp/MigrationChecks.cs",
+            "git_blob": "69f76f95ab19dbcefc274e8c90c5dd98176e42fc",
+            "call": "rings-only -> CaveTerrainSeamChecks.Run -> TerrainRingChecks.Run"
+          },
+          {
+            "path": "tools/csharp/TerrainRingChecks.cs",
+            "git_blob": "87f07dad59c9d2bfbd243b1340916c6833e8c72f",
+            "call": "TerrainRingChecks.Run -> TerrainDistantNormalChecks.Run"
+          },
+          {
+            "path": "tools/csharp/TerrainDistantNormalChecks.cs",
+            "git_blob": "f78e72a448dc01f8d8dabf6fe08674a0e0556562",
+            "call": "TerrainDistantNormalChecks.Run -> TerrainMaterialShapeChecks.Run"
+          }
+        ],
+        "host_change_required": false
+      },
+      "dependencies": "Current dcc1 ring host, distant-normal helper and relevant geometry/product/GPU/shader helpers match the component basis. The fixture uses materialized arrays/managed GPU page bytes and does not require Vulkan. Existing CPU/GPU output, source immutability and dependency invalidation controls remain in the shared fixture.",
+      "limits": "Preserves packed low16 lanes/tag and mountain/legacy paths; decoded-curvature equality intentionally keeps target signed-zero representation. No newly claimed nonfinite-curvature or owner signed-zero convergence proof, hardware renderer proof, interior coarse-material guarantee or performance gain."
+    }
+  },
+  "optional_fixture_groups": {
+    "cave_endpoint": {
+      "files": [
+        {
+          "path": "tools/csharp/TerrainStopSettlementOracle.cs",
+          "expected_before_blob": null,
+          "proposed_blob": "a22dccb5a2cc2be579875542360916ab87fea72a",
+          "sha256": "668026060feaf75fb1e4554b65038b0a29645459e8fd06ff22f57c112dd8c834",
+          "bytes": 16683
+        },
+        {
+          "path": "tools/csharp/TerrainStopSettlementCheck.cs",
+          "expected_before_blob": null,
+          "proposed_blob": "28f90e87434a7079a86b59168c6b77d59492a9f7",
+          "sha256": "28ddf767b4845fce1f55078a601dcccf46fa89a24394173b0fc0cfac943f4051",
+          "bytes": 30382
+        },
+        {
+          "path": "tools/csharp/CaveEndpointSettlementOracle.cs",
+          "expected_before_blob": null,
+          "proposed_blob": "a640d3d8f1482360f661963d0f947aaf9e0c89bc",
+          "sha256": "8f2404171c49d4cd1b2220a0151517c1e9bb8656874f837fc79e1eef470acbc4",
+          "bytes": 12536
+        },
+        {
+          "path": "tools/csharp/CaveEndpointSettlementCheck.cs",
+          "expected_before_blob": null,
+          "proposed_blob": "3685cbe6a3fe83b71e704fce6a775cc89099db06",
+          "sha256": "3b3660c52317344bdf6cd23e73f147d07ad1c6c96e14657f77c9ab6fb79ad187",
+          "bytes": 35415
+        }
+      ],
+      "selected_host_variant": "endpoint_only or both_optional",
+      "copied_registration_sources": {
+        "program": "2a73fbde46a9bbf51ada86fa38b8b571aa62ae0f",
+        "migration": "423cd70bda43eca538ec5e2772c4fa5e1b16721d",
+        "scope": "Exactly one runner row, one awaited dispatch branch and one failed-evidence ternary; every other current host registration is preserved."
+      },
+      "mode": {
+        "name": "live-cave-stop-settlement",
+        "scene": "res://tools/csharp/migration_checks.tscn",
+        "arguments": [
+          "live-cave-stop-settlement"
+        ],
+        "report": "data/csharp_check_live-cave-stop-settlement_latest.json",
+        "headless": true,
+        "cap_frames": true,
+        "deadline_seconds": 360,
+        "memory_limit_mib": 2048,
+        "extension_deadline_ms": 90000
+      },
+      "unchanged_dependencies": [
+        {
+          "path": "tools/csharp/CaveLiveOverhaulCheck.cs",
+          "git_blob": "f0de0b7724eef514fd37444704b0248763528b10",
+          "bytes": 18429
+        },
+        {
+          "path": "tools/csharp/TerrainFlightCheck.cs",
+          "git_blob": "39e97beabad05c1596cd2c68640d13b3e991390c",
+          "bytes": 29646
+        },
+        {
+          "path": "tools/csharp/MigrationEvidence.cs",
+          "git_blob": "4255f0aa0950bf180a199883538959e110820016",
+          "bytes": 4781
+        },
+        {
+          "path": "tools/csharp/migration_checks.tscn",
+          "git_blob": "13b61282694bff6eb60d1c347ea1687a10a47e7e",
+          "bytes": 184
+        },
+        {
+          "path": "scripts/csharp/terrain/TerrainRingLayout.cs",
+          "git_blob": "f1453816f762e1f5a4050e308b72fa784dd16746",
+          "bytes": 8953
+        },
+        {
+          "path": "scripts/csharp/terrain/TerrainRingStream.cs",
+          "git_blob": "e68b6f8e1c540bc82eaf3c862d9004838ff5c142",
+          "bytes": 76582
+        }
+      ],
+      "dependency_closure": "dcc1 lacks both terrain settlement source files. Add the unchanged terrain oracle (including its pure checks) and the tested detached adapter along with the two cave files. The existing TerrainFlightCheck class satisfies the adapter's type check. CreateEndpointProbe never enters a scene tree and disables callbacks; only capture/physical-owner methods are used, then borrowed references are cleared before Free. No long-turn scene, FlightCheck hook, terrain-stop-settlement registration or runtime observer is required for this mode.",
+      "established_proof": {
+        "result_commit": "dc61e6c2a20e5439a4b90a41521868b03d585ea7",
+        "result_tree": "0522c6cb7ce151c130c2992233c00d0e79aaa6ea",
+        "result_blob": "4a45686091683901c70d5ccfb94e2e7fa5a5e6f7",
+        "activation_commit": "92e0eb4beea995967a2907995b3d5656282fd7f8",
+        "activation_tree": "957fc61f8790f83a288074f5814fde0e5f8af406",
+        "runtime_base": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+        "workflow_run_id": 46730256809,
+        "job_id": 142939338109,
+        "semantic_blob": "ab1d5c4bf16d048a25a755db7e1f9b13e6c13564",
+        "semantic_sha256": "c4b662c2aafca6cd77d9ae63636bc4076c009e4565b5aad8f1d12e165493dbec",
+        "semantic_bytes": 176479,
+        "native_exit": 0,
+        "checks": 4564,
+        "oracle_checks": 89,
+        "guarded_inputs_unchanged": 1368,
+        "terrain_owners": 300,
+        "ground_queries": 9,
+        "cave_floor_queries": 3,
+        "current_cut_queries": 3,
+        "stable_ticks": [
+          1096,
+          1097
+        ],
+        "ready_and_audited_physics_frames": [
+          1264,
+          1266
+        ],
+        "limits": "One original-runtime endpoint process; three cave-floor rays share one current cell/shape and start about22m above its floor. No capsule traversal, all-world discovery, Windows or performance acceptance. Integrated dcc1 ownership/runtime must be verified separately."
+      }
+    },
+    "island_invariants": {
+      "files": [
+        {
+          "path": "tools/csharp/TerrainIslandsD222Reference.cs",
+          "expected_before_blob": null,
+          "proposed_blob": "05c5d02c1f754789013ebbaded40e0983be484fc",
+          "sha256": "243dd7ca1eb6e90d00e54e319aa7bb5b4e25391e208dd4c1f4ae73ddc0fecb4e",
+          "bytes": 10752
+        },
+        {
+          "path": "tools/csharp/TerrainIslandInvariantReferenceChecks.cs",
+          "expected_before_blob": null,
+          "proposed_blob": "96838dafa27540095c82142f027b62f134232f09",
+          "sha256": "2651328e23b14e83a3afed7dfc47e1f8551e58d82d01ab33b957132e6ba9c980",
+          "bytes": 37043
+        },
+        {
+          "path": "tools/csharp/TerrainIslandInvariantChecks.cs",
+          "expected_before_blob": null,
+          "proposed_blob": "5dc3bbfa074f330e2779e6b90cd40f08007cfff2",
+          "sha256": "3c23dbea544d63f0f05d9c12926b88dfd4d44ba5bd5e0e6670f17902e7ed56c7",
+          "bytes": 33581
+        }
+      ],
+      "selected_host_variant": "island_only or both_optional",
+      "copied_registration_sources": {
+        "program": "63a7478831a6d9dd46008771cf6b7625101a12ac",
+        "migration": "187828db0dc9e73bb2ef162939261974f27166d5",
+        "scope": "Only the island baseline argument block, two runner rows, two explicit dispatch branches and island failed-evidence ternary are added."
+      },
+      "unchanged_dependencies": [
+        {
+          "path": "tools/csharp/TerrainWorkerSettingsChecks.cs",
+          "git_blob": "f7b7ec7128f376921c5fc05d3980f5ddc502821d",
+          "bytes": 4223
+        },
+        {
+          "path": "tools/csharp/TerrainBenchmarkResources.cs",
+          "git_blob": "fda73d678793d22f2243313c19a44dd7f20726f8",
+          "bytes": 2391
+        },
+        {
+          "path": "tools/csharp/TerrainGenerationPerformanceChecks.cs",
+          "git_blob": "7f34f842e6025dff0210963193ca915125a691df",
+          "bytes": 5358
+        },
+        {
+          "path": "scripts/csharp/terrain/TerrainRegions.cs",
+          "git_blob": "b80051e270fac5592f5c3be603287f48aae582f1",
+          "bytes": 15410
+        },
+        {
+          "path": "scripts/csharp/terrain/TerrainParameterSnapshot.cs",
+          "git_blob": "8fd2b5d4647dfad44b13bec7aeb8879ccb295d78",
+          "bytes": 1289
+        },
+        {
+          "path": "tools/csharp/MigrationEvidence.cs",
+          "git_blob": "4255f0aa0950bf180a199883538959e110820016",
+          "bytes": 4781
+        },
+        {
+          "path": "tools/csharp/migration_checks.tscn",
+          "git_blob": "13b61282694bff6eb60d1c347ea1687a10a47e7e",
+          "bytes": 184
+        }
+      ],
+      "modes": [
+        {
+          "name": "terrain-island-invariants",
+          "argument": "terrain-island-invariants-only",
+          "report": "data/csharp_check_terrain-island-invariants_latest.json",
+          "headless": true,
+          "cap_frames": false,
+          "deadline_seconds": 180,
+          "memory_limit_mib": 2048
+        },
+        {
+          "name": "terrain-worker-settings",
+          "argument": "terrain-worker-settings-only",
+          "report": "data/csharp_check_terrain-worker-settings_latest.json",
+          "headless": true,
+          "cap_frames": false,
+          "deadline_seconds": 180,
+          "memory_limit_mib": 2048
+        }
+      ],
+      "dependency_closure": "Existing TerrainWorkerSettingsChecks f7b7 is awaited without assertion changes; the existing worker mode is cave-only and is not a substitute. Game project globs include all three new fixture files. Preserved original reference shares only unchanged TerrainRegions/ParameterSnapshot; no changed production helper is used as its oracle.",
+      "environment": "For these exclusively headless invocations leave PREDATOR_ISLE_TEST_RENDER_METHOD unset. The global explicit-renderer guard remains unchanged. Unset PREDATOR_ISLE_TEST_ISLAND_BASELINE for a standalone functional run. Set it only to a byte-pinned semantic file from an independently strict-accepted exact baseline for an authorized cross-role comparison.",
+      "runtime_relationship": {
+        "path": "scripts/csharp/terrain/TerrainIslands.cs",
+        "original_blob": "f9a8a239638450c2cb0d91f31c95360390597200",
+        "hoist_blob": "7a6096c2e45b6cd7f85f73c7442163fd20721c4e",
+        "scope": "Fixture group can run original or the selected hoist. Production integration is a separate finite group above; do not infer performance acceptance from passing this fixture."
+      }
+    }
+  },
+  "island_functional_proof": {
+    "source_contract": "df9dedd731b3aa2ea7d790d83520bbf27ba9df71",
+    "result_commit": "58abe55b2a8c9245da5f2c2e3011db11927d73d5",
+    "result_tree": "8a31eeb7dd731b86d8a729279d14937fbc93b84f",
+    "result_blob": "0d1d5372829c0c507211e54f3fdffab21108f559",
+    "result_sha256": "5964c50c55ad267f5403965f082964f5ce6d237f2c59d82efe4766774972fbe8",
+    "executed_source": "0317925d0b1d7101ce747da938b78412d3f57e90",
+    "workflow_run_id": 46751943612,
+    "job_id": 143017171354,
+    "strict_native_outcomes": [
+      {
+        "mode": "baseline-island",
+        "exit": 0,
+        "checks": 88332
+      },
+      {
+        "mode": "candidate-island",
+        "exit": 0,
+        "checks": 88333
+      },
+      {
+        "mode": "sampling",
+        "exit": 0,
+        "checks": 31737
+      },
+      {
+        "mode": "terrain-worker-settings",
+        "exit": 0,
+        "checks": 83
+      },
+      {
+        "mode": "cave-streaming-repair",
+        "exit": 0,
+        "checks": 201163
+      }
+    ],
+    "all_errors_zero": true,
+    "all_native_joined_and_drained": true,
+    "guarded_inputs_unchanged_per_process": 1368,
+    "exact_payload_categories": 56,
+    "complete_original_relays": 69,
+    "candidate_baseline_semantic_sha256": "222dbe32a317faacbbc632c40dac4a9624a2f920123c351c4f682f157ae09896",
+    "limits": "Functional byte parity was verified for original d222 and isolated TerrainIslands7a with identical fixtures. These registration merges and the dcc1 ownership combination are unexecuted. No runtime hoist is automatically included or performance result accepted."
+  },
+  "registration_inventory": {
+    "already_present": [
+      "terrain-saved-configuration-owner",
+      "cliff-refresh-lifetime",
+      "terrain-transition-allocation",
+      "terrain-stopped-flight-references",
+      "cave-stopped-stream",
+      "terrain-flight",
+      "terrain-turn-settle",
+      "rings"
+    ],
+    "not_added_by_mandatory": [
+      "shape-metadata-lifetime",
+      "terrain-transition-identity",
+      "terrain-transition-exact-reuse",
+      "terrain-stop-settlement"
+    ],
+    "later_prerequisites": "Any later shape-metadata or exact-transition identity/lifecycle registration needs its exact fixture source and runtime-policy prerequisites. terrain-stopped-flight-references is already present and dispatched in current Migration; do not duplicate it. Separate terrain-stop-settlement long-turn mode additionally needs its original scene/FlightCheck hook; the endpoint group deliberately uses only the detached adapter.",
+    "no_bulk_migration_replacement": true
+  },
+  "build_import_and_evidence": {
+    "unchanged_projects": [
+      {
+        "path": "PredatorIsle.csproj",
+        "git_blob": "b7d233c3400db2b0f9999738ed4c8f297c01ae53",
+        "bytes": 597
+      },
+      {
+        "path": "global.json",
+        "git_blob": "ba726a8d8548abad3991daac5bf1a476f9c45885",
+        "bytes": 80
+      },
+      {
+        "path": "project.godot",
+        "git_blob": "f1d59a3e414104733c57f600133bde08ffe661ba",
+        "bytes": 949
+      }
+    ],
+    "compile_contract": "Godot4.6.1/.NET8/C#12 game project explicitly includes scripts/csharp/**/*.cs and tools/csharp/**/*.cs. The runner uses its separate default compile glob; no project changes are needed.",
+    "compile_and_uid_inventory": {
+      "current_csharp": 426,
+      "current_missing_tracked_uid": 78,
+      "endpoint_only": {
+        "csharp": 430,
+        "eligible_missing_uid": 82
+      },
+      "island_only": {
+        "csharp": 429,
+        "eligible_missing_uid": 81
+      },
+      "both_optional": {
+        "csharp": 433,
+        "eligible_missing_uid": 85
+      },
+      "scope": "Counts derived from the complete exact dcc1 tree and added source paths. Derive the exact path/blob set again for the final combined checkpoint. A count of85 does not make the old d222 island85-path allowlist valid: filenames differ. Guard tracked bytes; require eligible generated sidecars absent preimport, record actual bytes/absence and include them in native input snapshots."
+    },
+    "commands_and_limits": "Build the unchanged runner project and selected game source from the correct project/global.json working directory. Run the unchanged91/74 pure suites, then only explicitly selected original/optional native routes. No new warmup, retries, threshold or timeout changes are introduced.",
+    "preserve_artifacts": [
+      ".godot/csharp_checks/**/*.log",
+      ".godot/csharp_checks/**/*.semantic.json",
+      ".godot/csharp_checks/**/receipt.json",
+      ".godot/csharp_checks/**/*.inputs-before.json",
+      ".godot/csharp_checks/**/*.inputs-after.json",
+      ".godot/csharp_checks/**/*.guard.json",
+      "native-guards-*/receipt.json",
+      "controller-checks-*/receipt.json"
+    ],
+    "workflow_note": "Current dcc1 native/frame/Vulkan artifact steps include receipts, semantic reports and logs but not the new per-process guard/input JSON patterns. Add those narrowly to existing always/upload steps when root wires the checkpoint; no workflow source is changed by this proposal. Keep include-hidden-files true and preserve actual failed outcomes.",
+    "guard_limits": "Snapshots attest selected on-disk inputs before/after, including actual existing generic override presence/content, engine and launcher identity. They do not attest transient changes or imported/art payload bytes. The runner checks semantic assembly SHA; MigrationEvidence independently verifies loaded MVID against the hashed game assembly when emitting its reports. Memory is sampled. These limits are unchanged."
+  },
+  "source_verification": {
+    "all_proposed_new_host_blobs_readback_exact": true,
+    "mandatory_mode_table_and_all_preserved": true,
+    "optional_reversals_and_commutativity_verified": true,
+    "protected_ownership_blobs_unchanged": true,
+    "compiled_this_integration": false,
+    "native_executed_this_integration": false,
+    "ci_triggered": false,
+    "refs_changed": false,
+    "remaining": "Root must compose/rebase only after verifying expected-before blobs, build and execute the selected strict gates on the final source/PE. Historical source-role results are provenance, not acceptance of a new combined runtime.",
+    "finite_runtime_before_blobs_verified_from_complete_primary_tree": true,
+    "curvature_current_call_chain_source_verified": true,
+    "root_exact_before_and_dependency_pins_verified": true,
+    "independent_mandatory_runner_review": "cave_streaming confirmed mandatory Program differs from tested d222 only in omission of three unrelated registrations and preserves current scene/default tables. Exact guard/capture/project dependency closure verified; no source blocker.",
+    "root_optional_host_diff_review": "Root directly compared combined hosts: exactly three new runner modes, one island-baseline argument block, three corresponding C# dispatches and two failed-evidence selections. Existing registrations/defaults and runtime ownership files preserved.",
+    "independent_curvature_evidence_review": "cave_streaming independently verified all32 original payload hashes/bytes, exact original exception/strict-failure and candidate full success, recomputed common687-source digest, loaded/disk PE correspondence and164 UID contents; no blocker to finite component integration. No comparative timing/memory claim."
+  },
+  "selected_groups": [
+    "mandatory_strict_runner",
+    "island_runtime",
+    "cliff_startup_runtime",
+    "curvature_seam_runtime_and_fixture",
+    "cave_endpoint_fixture",
+    "island_invariants_and_worker_fixture"
+  ],
+  "selected_host_variant": "both_optional",
+  "selected_source_changes": [
+    {
+      "path": "tools/csharp-runner/Program.cs",
+      "expected_before_blob": "55309f118bc20591771b7cad311d189e181ae448",
+      "proposed_blob": "c2dadab56c2262198e016affa0fc4b68b2ba1a84",
+      "sha256": "65603e6e4986d5854149b0883d4104a59109326b034f147bff5c500df3b76f19",
+      "bytes": 26614
+    },
+    {
+      "path": "tools/csharp-runner/NativeCheckGuards.cs",
+      "expected_before_blob": null,
+      "proposed_blob": "593140ee889f9a9b4e8e3db2225707f3e86db4a4",
+      "sha256": "9bcdd7759fb76295a6246ce430a00dc98fe1e408a8ab04fe8f4210e73a774442",
+      "bytes": 9546
+    },
+    {
+      "path": "tools/csharp-runner/NativeCheckGuardChecks.cs",
+      "expected_before_blob": null,
+      "proposed_blob": "5afe75cb10db0cfb0357e286be25b3a104031193",
+      "sha256": "0c92fe8b9f572fdd57e784776ee35234971c5f1af7f272567a7617ac2bc29fc3",
+      "bytes": 21169
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainIslands.cs",
+      "expected_before_blob": "f9a8a239638450c2cb0d91f31c95360390597200",
+      "proposed_blob": "7a6096c2e45b6cd7f85f73c7442163fd20721c4e",
+      "sha256": "9313748e0bf247f060870ac16e1cb6c3e1673ae9730d9b9697da8121b77f15bf",
+      "bytes": 11735,
+      "already_identical": false
+    },
+    {
+      "path": "scripts/csharp/terrain/ChunkTerrainStartup.cs",
+      "expected_before_blob": "305eab0fae4c4683fa5bc2c11572217be51a66a0",
+      "proposed_blob": "7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7",
+      "sha256": "aec8e8e1a0574fb510970c7890b9df7345d8fe963e3a1956dad91b02c3824367",
+      "bytes": 17862,
+      "already_identical": false
+    },
+    {
+      "path": "scripts/csharp/terrain/ChunkTerrainMaterials.cs",
+      "expected_before_blob": "cb00c2b2442b0e9b2ad6bfa4e8a089179f58e2bd",
+      "proposed_blob": "8f78d4ad108ba206b472b4acc65ce2b2354dddaf",
+      "sha256": "805ee140173af77b029acb3b1d32998d14b6d0a85f9958f28c915d0e6b997013",
+      "bytes": 12562,
+      "already_identical": false
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainRingTransitions.cs",
+      "expected_before_blob": "d1c4eb9d97e3c160f6024767c27ab8184f9f5c11",
+      "proposed_blob": "60d8b69c696dcfe6625fe6fd087e19668aef578f",
+      "sha256": "e8dcda75f869774e05ff7411ea08b09bc8c749f97908bc5969233d182603e997",
+      "bytes": 20669,
+      "already_identical": false
+    },
+    {
+      "path": "tools/csharp/TerrainMaterialShapeChecks.cs",
+      "expected_before_blob": "8eedff885c863a64f65c89954f717203d3c233e1",
+      "proposed_blob": "7f3f0104ffaa2d5d9ec6aacb2d28d9909623390e",
+      "sha256": "04798aff49619cd884477a9c52a2ae0a23ea2d7bb52227b75c91ea0aafbd0447",
+      "bytes": 29653,
+      "already_identical": false
+    },
+    {
+      "path": "tools/csharp/TerrainStopSettlementOracle.cs",
+      "expected_before_blob": null,
+      "proposed_blob": "a22dccb5a2cc2be579875542360916ab87fea72a",
+      "sha256": "668026060feaf75fb1e4554b65038b0a29645459e8fd06ff22f57c112dd8c834",
+      "bytes": 16683
+    },
+    {
+      "path": "tools/csharp/TerrainStopSettlementCheck.cs",
+      "expected_before_blob": null,
+      "proposed_blob": "28f90e87434a7079a86b59168c6b77d59492a9f7",
+      "sha256": "28ddf767b4845fce1f55078a601dcccf46fa89a24394173b0fc0cfac943f4051",
+      "bytes": 30382
+    },
+    {
+      "path": "tools/csharp/CaveEndpointSettlementOracle.cs",
+      "expected_before_blob": null,
+      "proposed_blob": "a640d3d8f1482360f661963d0f947aaf9e0c89bc",
+      "sha256": "8f2404171c49d4cd1b2220a0151517c1e9bb8656874f837fc79e1eef470acbc4",
+      "bytes": 12536
+    },
+    {
+      "path": "tools/csharp/CaveEndpointSettlementCheck.cs",
+      "expected_before_blob": null,
+      "proposed_blob": "3685cbe6a3fe83b71e704fce6a775cc89099db06",
+      "sha256": "3b3660c52317344bdf6cd23e73f147d07ad1c6c96e14657f77c9ab6fb79ad187",
+      "bytes": 35415
+    },
+    {
+      "path": "tools/csharp/TerrainIslandsD222Reference.cs",
+      "expected_before_blob": null,
+      "proposed_blob": "05c5d02c1f754789013ebbaded40e0983be484fc",
+      "sha256": "243dd7ca1eb6e90d00e54e319aa7bb5b4e25391e208dd4c1f4ae73ddc0fecb4e",
+      "bytes": 10752
+    },
+    {
+      "path": "tools/csharp/TerrainIslandInvariantReferenceChecks.cs",
+      "expected_before_blob": null,
+      "proposed_blob": "96838dafa27540095c82142f027b62f134232f09",
+      "sha256": "2651328e23b14e83a3afed7dfc47e1f8551e58d82d01ab33b957132e6ba9c980",
+      "bytes": 37043
+    },
+    {
+      "path": "tools/csharp/TerrainIslandInvariantChecks.cs",
+      "expected_before_blob": null,
+      "proposed_blob": "5dc3bbfa074f330e2779e6b90cd40f08007cfff2",
+      "sha256": "3c23dbea544d63f0f05d9c12926b88dfd4d44ba5bd5e0e6670f17902e7ed56c7",
+      "bytes": 33581
+    },
+    {
+      "path": "tools/csharp/MigrationChecks.cs",
+      "expected_before_blob": "69f76f95ab19dbcefc274e8c90c5dd98176e42fc",
+      "proposed_blob": "18d6b0b46ca80d517d4bc547ee80b7a2a08b5055",
+      "sha256": "7b3b0f6c4067a991fae236b8620bae77b29078369d7d0038378a5ed6ebada7ea",
+      "bytes": 76772
+    }
+  ],
+  "artifact_workflow_changes": [
+    {
+      "path": ".github/workflows/terrain-native-validation.yml",
+      "expected_before_blob": "9e34ef3676acd78034be335a0e99878eef54f4fb",
+      "proposed_blob": "3fbbeb877294efed638660b215aa7b2061605e1d",
+      "sha256": "ca6fb1f9984baa1ca3254fd89e08a4579c448d9fd3f133fa82ff2f882adbfc1f",
+      "bytes": 19379,
+      "upload_blocks": 2,
+      "scope": "Only add strict native before/after input and guard JSON patterns to existing always artifact upload. No triggers, commands, environment, renderer, limit, acceptance or job behavior changed."
+    },
+    {
+      "path": ".github/workflows/terrain-frame-pacing.yml",
+      "expected_before_blob": "100e3eb19f2f854aefd3b94f24d1458aa5461cf4",
+      "proposed_blob": "1e49d69be400652068608cac433a38438f6dddef",
+      "sha256": "ed2a05d10a8770633b2b1109d8273f47b17ddc6a17d0e947c5e427067b2295c6",
+      "bytes": 11242,
+      "upload_blocks": 1,
+      "scope": "Only add strict native before/after input and guard JSON patterns to existing always artifact upload. No triggers, commands, environment, renderer, limit, acceptance or job behavior changed."
+    },
+    {
+      "path": ".github/workflows/terrain-vulkan-validation.yml",
+      "expected_before_blob": "b20e9365a83f1b317ea270ad9db8123b8f208db3",
+      "proposed_blob": "a6c26d8e29fc43365a221e490f265ed43da1c659",
+      "sha256": "7399f1a99b2d9b4078797e5fe7df7a30b191cdcc7ff738305b8ef8ad1a11afe3",
+      "bytes": 6543,
+      "upload_blocks": 1,
+      "scope": "Only add strict native before/after input and guard JSON patterns to existing always artifact upload. No triggers, commands, environment, renderer, limit, acceptance or job behavior changed."
+    }
+  ],
+  "validation_status": {
+    "component_correctness_verified": true,
+    "combined_runtime_compiled": false,
+    "combined_native_verified": false,
+    "performance_accepted": false,
+    "main_merge_permitted": false,
+    "rendered_motion_controller": "889e3205787155f7bad136023a3068e00895a0ca",
+    "rendered_motion_run": 46766179696,
+    "rendered_motion_status_at_checkpoint": "completed_failed_native137_sampled_private_bound",
+    "followup": "Existing PR checks may use a synthetic merge commit; bind that actual source/tree and PE in reports. Additional exact-source gap tests will cover repair modes absent from ordinary suites. The failed leak cohort remains rejected.",
+    "rendered_motion_original_receipt": {
+      "blob": "c4bd2b5c1f007a18b6164d8fa9c8999f1c0759a0",
+      "sha256": "c55205cbf47580d6eeba3a5cb2269dcc31e466994eee52263010d80276e61981",
+      "bytes": 28766
+    },
+    "rendered_motion_observation": {
+      "run_id": 46766179696,
+      "job_id": 143067366128,
+      "actual_native_exit": 137,
+      "sampled_peak_private_bytes": 2191323136,
+      "limit_mib": 2048,
+      "inputs_unchanged": 1365,
+      "native_joined": true,
+      "pipes_drained": true,
+      "runtime_error_lines": 0,
+      "final_semantic_report_available": false,
+      "limit": "Four exact component fixes do not resolve the full-world enforced memory failure. No new comparative frame/generation result is accepted."
+    }
+  }
+}
