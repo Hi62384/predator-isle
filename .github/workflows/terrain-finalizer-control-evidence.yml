@@ -1,0 +1,55 @@
+name: Read saved finalizer control evidence
+on:
+  push:
+    branches: ['dev/terrain-finalizer-diagnostics']
+    paths:
+      - '.github/workflows/terrain-finalizer-control-evidence.yml'
+      - '.github/diagnostics/finalizer-control-read/**'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: finalizer-control-evidence-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  read:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/diagnostics/finalizer-control-read/
+            /.github/workflows/terrain-finalizer-control-evidence.yml
+      - name: Read the one saved failed synthetic control; no new diagnostic or game launch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/finalizer-control-read"
+          test ! -e "$evidence"
+          mkdir -p "$evidence/administrative"
+          git rev-parse HEAD HEAD^{tree} > "$evidence/administrative/controller-git.txt"
+          sha256sum .github/diagnostics/finalizer-control-read/read_control.py .github/workflows/terrain-finalizer-control-evidence.yml > "$evidence/administrative/sources.sha256"
+          cp .github/diagnostics/finalizer-control-read/read_control.py "$evidence/administrative/read_control.py"
+          curl --fail --location --max-time 60 --retry 0 --silent --show-error \
+            --header "Authorization: Bearer $GH_TOKEN" --header 'Accept: application/vnd.github+json' \
+            'https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15511252325/zip' \
+            --output "$RUNNER_TEMP/finalizer-control-15511252325.zip"
+          python3 .github/diagnostics/finalizer-control-read/read_control.py \
+            "$RUNNER_TEMP/finalizer-control-15511252325.zip" "$evidence/selected" \
+            2>&1 | tee "$evidence/relay.log"
+          sha256sum --check "$evidence/administrative/sources.sha256"
+          git diff --exit-code HEAD
+      - name: Preserve selected text and exact read receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: finalizer-saved-control-text
+          if-no-files-found: error
+          retention-days: 14
+          path: ${{ runner.temp }}/finalizer-control-read/

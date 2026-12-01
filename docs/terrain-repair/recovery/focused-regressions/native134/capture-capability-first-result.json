@@ -1,0 +1,84 @@
+{
+  "schema": 1,
+  "source_commit": "da5258b87b0b285a46decd786e8f82a3faad5ba7",
+  "run_id": 46688581519,
+  "job_id": 142789351497,
+  "build": {
+    "warnings": 0,
+    "errors": 0
+  },
+  "parser_checks_passed": 5,
+  "synthetic": {
+    "schema": 1,
+    "synthetic": true,
+    "source_commit": null,
+    "started_utc": "2026-12-01T16:18:37.3324386+00:00",
+    "completed_utc": "2026-12-01T16:18:38.1914511+00:00",
+    "passed": false,
+    "native_pid": 3633,
+    "launcher": {
+      "Pid": 3633,
+      "ExitCode": 153,
+      "Joined": true,
+      "Drained": true,
+      "Limit": null,
+      "PeakPrivateBytes": 0,
+      "Out": "/home/runner/work/_temp/finalizer-capture/control/evidence/launcher.out.txt",
+      "Err": "/home/runner/work/_temp/finalizer-capture/control/evidence/launcher.err.txt"
+    },
+    "native_record": null,
+    "runtime_valid": false,
+    "dump": null,
+    "analysis": null,
+    "failure": "System.InvalidOperationException: Synthetic failure marker is missing\n   at NativeFinalizerDiagnostic.Program.Require(Boolean value, String message) in /home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/Program.cs:line 430\n   at NativeFinalizerDiagnostic.Program.Capture(Boolean synthetic, String project, String engine, String source, String dumpTool, String gdb, String root) in /home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/Program.cs:line 176",
+    "private_cleanup_succeeded": true,
+    "raw_dump_retained": false,
+    "diagnostic_tools": {
+      "dotnet_dump": {
+        "path": "/home/runner/work/_temp/finalizer-tools/dotnet-dump",
+        "bytes": 32144,
+        "sha256": "1c7c76fd93177e4f5789df2e0c81acbc69f3c271ad0d600e080203d21bc054e1"
+      },
+      "gdb": {
+        "path": "/usr/bin/gdb",
+        "bytes": 8920528,
+        "sha256": "3832cc070ae1716e322105d3b39fb398695e5f031c9d39224cf227a8c2b889f6"
+      }
+    },
+    "bounds": {
+      "native_seconds": 60,
+      "native_sampled_private_mib": 256,
+      "launcher_seconds": 60,
+      "launcher_sampled_private_mib": 256,
+      "private_dump_file_mib": 256,
+      "analysis_seconds_total": 120,
+      "analysis_seconds_per_process_max": 60,
+      "analysis_sampled_private_mib": 2048,
+      "text_mib": 32
+    },
+    "limits": "Memory bounds sample each launched process, not an instantaneous or descendant-tree maximum; automatic createdump descendants are not included. The unchanged runner separately samples the actual game. Each private dump file is kernel-file-capped. Analysis has a120s running budget, with bounded10s join and10s drain cleanup per terminated child. Automatic capture can add residency or fail under unchanged limits. No collection requested. Off-line state may follow the fault; optimized/unwound locals may be absent. A clean diagnostic proves neither performance nor absence of the fault."
+  },
+  "game_builds_started": 0,
+  "game_processes_started": 0,
+  "artifact": {
+    "id": 15511252325,
+    "name": "terrain-finalizer-diagnostic-text",
+    "size_in_bytes": 12145,
+    "url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15511252325",
+    "archive_download_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15511252325/zip",
+    "expired": false,
+    "created_at": "2026-12-01T16:18:39Z",
+    "expires_at": "2026-12-15T16:18:38Z",
+    "updated_at": "2026-12-01T16:18:39Z",
+    "digest": "sha256:eceb1b9c28beb9e152c01ed82812f022ef260502b58975ae9f27416c14161894",
+    "workflow_run": {
+      "id": 46688581519,
+      "repository_id": 1416151977,
+      "head_repository_id": 1416151977,
+      "head_branch": "dev/terrain-finalizer-diagnostics",
+      "head_sha": "da5258b87b0b285a46decd786e8f82a3faad5ba7"
+    }
+  },
+  "outcome": "Synthetic capture capability was not established. Actual child exit153 with empty stderr is preserved; no expected exception marker, dump or postmortem was recorded. Successful joining/draining and private cleanup do not change this failure. Native games were skipped.",
+  "next_step": "Read the exact saved stdout and host information before making a concrete setup correction. Do not equate exit153 with one assumed cause or repeat the original native games without proven capture."
+}
