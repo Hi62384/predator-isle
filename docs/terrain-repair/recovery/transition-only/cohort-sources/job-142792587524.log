@@ -1,0 +1,1694 @@
+﻿2026-12-01T16:18:08.0677683Z Current runner version: '2.338.2'
+2026-12-01T16:18:08.0693878Z ##[group]Runner Image Provisioner
+2026-12-01T16:18:08.0694550Z Hosted Compute Agent
+2026-12-01T16:18:08.0694982Z Version: 20261111.635
+2026-12-01T16:18:08.0695463Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-01T16:18:08.0696031Z Build Date: 2026-11-11T01:49:01Z
+2026-12-01T16:18:08.0696488Z Worker ID: {5838ca30-cb2b-4a3b-86b2-5b7c951fe5a4}
+2026-12-01T16:18:08.0697005Z Region: us-west-2
+2026-12-01T16:18:08.0697400Z Cloud: AWS
+2026-12-01T16:18:08.0697772Z ##[endgroup]
+2026-12-01T16:18:08.0698754Z ##[group]Operating System
+2026-12-01T16:18:08.0699174Z Ubuntu
+2026-12-01T16:18:08.0699546Z 24.04.5
+2026-12-01T16:18:08.0699915Z LTS
+2026-12-01T16:18:08.0700424Z ##[endgroup]
+2026-12-01T16:18:08.0700803Z ##[group]Runner Image
+2026-12-01T16:18:08.0701213Z Image: ubuntu-24.04
+2026-12-01T16:18:08.0701612Z Version: 20261122.23.1
+2026-12-01T16:18:08.0702795Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-01T16:18:08.0703950Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-12-01T16:18:08.0704620Z ##[endgroup]
+2026-12-01T16:18:08.0705400Z ##[group]GITHUB_TOKEN Permissions
+2026-12-01T16:18:08.0707086Z Contents: read
+2026-12-01T16:18:08.0707504Z Metadata: read
+2026-12-01T16:18:08.0707888Z ##[endgroup]
+2026-12-01T16:18:08.0709314Z Secret source: Actions
+2026-12-01T16:18:08.0709996Z Cache mode: write
+2026-12-01T16:18:08.0710455Z Prepare workflow directory
+2026-12-01T16:18:08.0932993Z Prepare all required actions
+2026-12-01T16:18:08.0968088Z Getting action download info
+2026-12-01T16:18:08.5667939Z Download action repository 'actions/checkout@11d5960a326750d5838078e36cf38b85af677262' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-01T16:18:10.4347809Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-01T16:18:10.8548533Z Complete job name: extract
+2026-12-01T16:18:10.9242880Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-01T16:18:10.9244391Z with:
+2026-12-01T16:18:10.9245214Z   path: controller
+2026-12-01T16:18:10.9246003Z   persist-credentials: false
+2026-12-01T16:18:10.9246882Z   fetch-depth: 1
+2026-12-01T16:18:10.9247671Z   sparse-checkout-cone-mode: false
+2026-12-01T16:18:10.9249351Z   sparse-checkout: /.github/workflows/terrain-transition-cohort-source.yml
+/.github/diagnostics/transition-cohort-source/
+
+2026-12-01T16:18:10.9251100Z   repository: Hi62384/predator-isle
+2026-12-01T16:18:10.9257228Z   token: ***
+2026-12-01T16:18:10.9257976Z   ssh-strict: true
+2026-12-01T16:18:10.9258715Z   ssh-user: git
+2026-12-01T16:18:10.9259424Z   clean: true
+2026-12-01T16:18:10.9260161Z   fetch-tags: false
+2026-12-01T16:18:10.9260930Z   show-progress: true
+2026-12-01T16:18:10.9261725Z   lfs: false
+2026-12-01T16:18:10.9262599Z   submodules: false
+2026-12-01T16:18:10.9263343Z   set-safe-directory: true
+2026-12-01T16:18:10.9264378Z   allow-unsafe-pr-checkout: false
+2026-12-01T16:18:10.9265468Z ##[endgroup]
+2026-12-01T16:18:14.6199463Z Syncing repository: Hi62384/predator-isle
+2026-12-01T16:18:14.6200811Z ##[group]Getting Git version info
+2026-12-01T16:18:14.6201236Z Working directory is '/home/runner/work/predator-isle/predator-isle/controller'
+2026-12-01T16:18:14.6201875Z [command]/usr/bin/git version
+2026-12-01T16:18:15.0284985Z git version 2.56.1
+2026-12-01T16:18:15.0297797Z ##[endgroup]
+2026-12-01T16:18:15.0307000Z Temporarily overriding HOME='/home/runner/work/_temp/9f94842c-d7c6-45ab-be1d-884ffed64db7' before making global git config changes
+2026-12-01T16:18:15.0307704Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-01T16:18:15.0309992Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/predator-isle/predator-isle/controller
+2026-12-01T16:18:15.0883006Z ##[group]Initializing the repository
+2026-12-01T16:18:15.0886562Z [command]/usr/bin/git init /home/runner/work/predator-isle/predator-isle/controller
+2026-12-01T16:18:15.1347894Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-01T16:18:15.1348619Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-01T16:18:15.1349166Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-01T16:18:15.1349548Z hint: call:
+2026-12-01T16:18:15.1349812Z hint:
+2026-12-01T16:18:15.1350174Z hint: 	git config --global init.defaultBranch <name>
+2026-12-01T16:18:15.1350497Z hint:
+2026-12-01T16:18:15.1350887Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-01T16:18:15.1351355Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-01T16:18:15.1351768Z hint:
+2026-12-01T16:18:15.1352016Z hint: 	git branch -m <name>
+2026-12-01T16:18:15.1352599Z hint:
+2026-12-01T16:18:15.1352950Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-01T16:18:15.1356643Z Initialized empty Git repository in /home/runner/work/predator-isle/predator-isle/controller/.git/
+2026-12-01T16:18:15.1362687Z [command]/usr/bin/git remote add origin https://github.com/Hi62384/predator-isle
+2026-12-01T16:18:15.1408137Z ##[endgroup]
+2026-12-01T16:18:15.1408657Z ##[group]Disabling automatic garbage collection
+2026-12-01T16:18:15.1410344Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-01T16:18:15.1431571Z ##[endgroup]
+2026-12-01T16:18:15.1432250Z ##[group]Setting up auth
+2026-12-01T16:18:15.1436164Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T16:18:15.1462322Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-01T16:18:15.6499580Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T16:18:15.6524698Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-01T16:18:15.6702956Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T16:18:15.6712978Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-01T16:18:15.6857919Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-01T16:18:15.6885533Z ##[endgroup]
+2026-12-01T16:18:15.6885972Z ##[group]Fetching the repository
+2026-12-01T16:18:15.6899878Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin +d0deabca5278d6955a25ca7f24659054e94a9983:refs/remotes/origin/dev/terrain-transition-cohort-source
+2026-12-01T16:18:16.1381526Z From https://github.com/Hi62384/predator-isle
+2026-12-01T16:18:16.1382451Z  * [new ref]         d0deabca5278d6955a25ca7f24659054e94a9983 -> origin/dev/terrain-transition-cohort-source
+2026-12-01T16:18:16.1385062Z ##[endgroup]
+2026-12-01T16:18:16.1385767Z ##[group]Determining the checkout info
+2026-12-01T16:18:16.1387416Z ##[endgroup]
+2026-12-01T16:18:16.1388069Z ##[group]Setting up sparse checkout
+2026-12-01T16:18:16.1391261Z [command]/usr/bin/git config core.sparseCheckout true
+2026-12-01T16:18:16.1415442Z [command]/usr/bin/git rev-parse --git-path info/sparse-checkout
+2026-12-01T16:18:16.1432014Z .git/info/sparse-checkout
+2026-12-01T16:18:16.1443675Z ##[endgroup]
+2026-12-01T16:18:16.1444417Z ##[group]Checking out the ref
+2026-12-01T16:18:16.1447408Z [command]/usr/bin/git checkout --progress --force -B dev/terrain-transition-cohort-source refs/remotes/origin/dev/terrain-transition-cohort-source
+2026-12-01T16:18:16.7248640Z Switched to a new branch 'dev/terrain-transition-cohort-source'
+2026-12-01T16:18:16.7254880Z branch 'dev/terrain-transition-cohort-source' set up to track 'origin/dev/terrain-transition-cohort-source'.
+2026-12-01T16:18:16.7258658Z ##[endgroup]
+2026-12-01T16:18:16.7294500Z [command]/usr/bin/git log -1 --format=%H
+2026-12-01T16:18:16.7312260Z d0deabca5278d6955a25ca7f24659054e94a9983
+2026-12-01T16:18:16.7318824Z ##[group]Removing auth
+2026-12-01T16:18:16.7321298Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T16:18:16.7344003Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-01T16:18:16.7505533Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T16:18:16.7525288Z http.https://github.com/.extraheader
+2026-12-01T16:18:16.7530127Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-01T16:18:16.7554168Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-01T16:18:16.7706014Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T16:18:16.7726703Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-01T16:18:16.7874507Z ##[endgroup]
+2026-12-01T16:18:16.8091541Z ##[group]Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+2026-12-01T16:18:16.8092207Z with:
+2026-12-01T16:18:16.8092527Z   path: preserved
+2026-12-01T16:18:16.8092870Z   ref: d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+2026-12-01T16:18:16.8093205Z   persist-credentials: false
+2026-12-01T16:18:16.8093531Z   fetch-depth: 1
+2026-12-01T16:18:16.8093837Z   sparse-checkout-cone-mode: false
+2026-12-01T16:18:16.8094613Z   sparse-checkout: /docs/terrain-repair/evidence/checkpoint13/performance-captures.tar.xz
+/docs/terrain-repair/evidence/checkpoint13/performance-captures.manifest.json
+
+2026-12-01T16:18:16.8095498Z   repository: Hi62384/predator-isle
+2026-12-01T16:18:16.8098246Z   token: ***
+2026-12-01T16:18:16.8098910Z   ssh-strict: true
+2026-12-01T16:18:16.8099195Z   ssh-user: git
+2026-12-01T16:18:16.8099452Z   clean: true
+2026-12-01T16:18:16.8099752Z   fetch-tags: false
+2026-12-01T16:18:16.8100063Z   show-progress: true
+2026-12-01T16:18:16.8100364Z   lfs: false
+2026-12-01T16:18:16.8100688Z   submodules: false
+2026-12-01T16:18:16.8100999Z   set-safe-directory: true
+2026-12-01T16:18:16.8101418Z   allow-unsafe-pr-checkout: false
+2026-12-01T16:18:16.8101805Z ##[endgroup]
+2026-12-01T16:18:16.8741938Z Syncing repository: Hi62384/predator-isle
+2026-12-01T16:18:16.8754045Z ##[group]Getting Git version info
+2026-12-01T16:18:16.8754589Z Working directory is '/home/runner/work/predator-isle/predator-isle/preserved'
+2026-12-01T16:18:16.8770826Z [command]/usr/bin/git version
+2026-12-01T16:18:16.8823154Z git version 2.56.1
+2026-12-01T16:18:16.8827593Z ##[endgroup]
+2026-12-01T16:18:16.8838956Z Temporarily overriding HOME='/home/runner/work/_temp/6d0d7dfd-70ac-452e-b171-3517c9f55099' before making global git config changes
+2026-12-01T16:18:16.8839609Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-01T16:18:16.8843365Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/predator-isle/predator-isle/preserved
+2026-12-01T16:18:16.8868399Z ##[group]Initializing the repository
+2026-12-01T16:18:16.8871964Z [command]/usr/bin/git init /home/runner/work/predator-isle/predator-isle/preserved
+2026-12-01T16:18:16.8895006Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-01T16:18:16.8895823Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-01T16:18:16.8896673Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-01T16:18:16.8897280Z hint: call:
+2026-12-01T16:18:16.8897900Z hint:
+2026-12-01T16:18:16.8898251Z hint: 	git config --global init.defaultBranch <name>
+2026-12-01T16:18:16.8898680Z hint:
+2026-12-01T16:18:16.8899029Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-01T16:18:16.8899514Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-01T16:18:16.8899937Z hint:
+2026-12-01T16:18:16.8900220Z hint: 	git branch -m <name>
+2026-12-01T16:18:16.8900525Z hint:
+2026-12-01T16:18:16.8900950Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-01T16:18:16.8902252Z Initialized empty Git repository in /home/runner/work/predator-isle/predator-isle/preserved/.git/
+2026-12-01T16:18:16.8903650Z [command]/usr/bin/git remote add origin https://github.com/Hi62384/predator-isle
+2026-12-01T16:18:16.8925581Z ##[endgroup]
+2026-12-01T16:18:16.8926088Z ##[group]Disabling automatic garbage collection
+2026-12-01T16:18:16.8929808Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-01T16:18:16.8957413Z ##[endgroup]
+2026-12-01T16:18:16.8957820Z ##[group]Setting up auth
+2026-12-01T16:18:16.8958166Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T16:18:16.8981060Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-01T16:18:16.9173298Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T16:18:16.9194933Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-01T16:18:16.9404601Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T16:18:16.9425765Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-01T16:18:16.9578926Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-01T16:18:16.9604153Z ##[endgroup]
+2026-12-01T16:18:16.9604679Z ##[group]Fetching the repository
+2026-12-01T16:18:16.9610495Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=1 origin d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+2026-12-01T16:18:17.2396154Z From https://github.com/Hi62384/predator-isle
+2026-12-01T16:18:17.2396557Z  * branch            d222ebe6b6aa3db531c5f249e13c26a6a14044e6 -> FETCH_HEAD
+2026-12-01T16:18:17.2400332Z ##[endgroup]
+2026-12-01T16:18:17.2400719Z ##[group]Determining the checkout info
+2026-12-01T16:18:17.2402797Z ##[endgroup]
+2026-12-01T16:18:17.2403187Z ##[group]Setting up sparse checkout
+2026-12-01T16:18:17.2408000Z [command]/usr/bin/git config core.sparseCheckout true
+2026-12-01T16:18:17.2433005Z [command]/usr/bin/git rev-parse --git-path info/sparse-checkout
+2026-12-01T16:18:17.2450390Z .git/info/sparse-checkout
+2026-12-01T16:18:17.2462685Z ##[endgroup]
+2026-12-01T16:18:17.2463321Z ##[group]Checking out the ref
+2026-12-01T16:18:17.2466521Z [command]/usr/bin/git checkout --progress --force d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+2026-12-01T16:18:18.2252788Z Note: switching to 'd222ebe6b6aa3db531c5f249e13c26a6a14044e6'.
+2026-12-01T16:18:18.2253170Z 
+2026-12-01T16:18:18.2253639Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-01T16:18:18.2254273Z changes and commit them, and you can discard any commits you make in this
+2026-12-01T16:18:18.2254874Z state without impacting any branches by switching back to a branch.
+2026-12-01T16:18:18.2255142Z 
+2026-12-01T16:18:18.2255378Z If you want to create a new branch to retain commits you create, you may
+2026-12-01T16:18:18.2255809Z do so (now or later) by using -c with the switch command. Example:
+2026-12-01T16:18:18.2256029Z 
+2026-12-01T16:18:18.2256134Z   git switch -c <new-branch-name>
+2026-12-01T16:18:18.2256537Z 
+2026-12-01T16:18:18.2256691Z Or undo this operation with:
+2026-12-01T16:18:18.2256853Z 
+2026-12-01T16:18:18.2256962Z   git switch -
+2026-12-01T16:18:18.2257070Z 
+2026-12-01T16:18:18.2257266Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-01T16:18:18.2257541Z 
+2026-12-01T16:18:18.2257755Z HEAD is now at d222ebe Guard native outcomes and run focused terrain regression controls
+2026-12-01T16:18:18.2258646Z ##[endgroup]
+2026-12-01T16:18:18.2286756Z [command]/usr/bin/git log -1 --format=%H
+2026-12-01T16:18:18.2304376Z d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+2026-12-01T16:18:18.2313410Z ##[group]Removing auth
+2026-12-01T16:18:18.2322894Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T16:18:18.2335682Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-01T16:18:18.2487178Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T16:18:18.2502713Z http.https://github.com/.extraheader
+2026-12-01T16:18:18.2508325Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-01T16:18:18.2529419Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-01T16:18:18.2677257Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T16:18:18.2697342Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-01T16:18:18.2842687Z ##[endgroup]
+2026-12-01T16:18:18.2931200Z ##[group]Run set -euo pipefail
+2026-12-01T16:18:18.2931568Z [36;1mset -euo pipefail[0m
+2026-12-01T16:18:18.2931942Z [36;1mevidence="$RUNNER_TEMP/transition-cohort-source"[0m
+2026-12-01T16:18:18.2932477Z [36;1mtest ! -e "$evidence"[0m
+2026-12-01T16:18:18.2932722Z [36;1mmkdir -p "$evidence/administrative"[0m
+2026-12-01T16:18:18.2933172Z [36;1mgit -C controller rev-parse HEAD HEAD^{tree} > "$evidence/administrative/controller-git.txt"[0m
+2026-12-01T16:18:18.2933802Z [36;1mtest "$(git -C controller hash-object .github/diagnostics/transition-cohort-source/materialize.sh)" = 119b0ee2f69b8346a6fdee8f54fc0e2e12dd954b[0m
+2026-12-01T16:18:18.2934425Z [36;1mtest "$(git -C preserved rev-parse HEAD)" = d222ebe6b6aa3db531c5f249e13c26a6a14044e6[0m
+2026-12-01T16:18:18.2934977Z [36;1mcp controller/.github/diagnostics/transition-cohort-source/materialize.sh "$evidence/administrative/materialize.sh"[0m
+2026-12-01T16:18:18.2935711Z [36;1mcp controller/.github/diagnostics/transition-cohort-source/matched-plan.json "$evidence/administrative/matched-plan.json"[0m
+2026-12-01T16:18:18.2936361Z [36;1mcp controller/.github/workflows/terrain-transition-cohort-source.yml "$evidence/administrative/workflow.yml"[0m
+2026-12-01T16:18:18.2937080Z [36;1mtest "$(git -C controller hash-object .github/diagnostics/transition-cohort-source/matched-plan.json)" = 1bd3b5fda4d2a0b746883e9aba3f7c21afc99441[0m
+2026-12-01T16:18:18.2937746Z [36;1msha256sum "$evidence/administrative/controller-git.txt" "$evidence/administrative/materialize.sh" \[0m
+2026-12-01T16:18:18.2938274Z [36;1m  "$evidence/administrative/matched-plan.json" "$evidence/administrative/workflow.yml" \[0m
+2026-12-01T16:18:18.2938710Z [36;1m  > "$evidence/administrative/controller-files.sha256"[0m
+2026-12-01T16:18:18.2939105Z [36;1mbash controller/.github/diagnostics/transition-cohort-source/materialize.sh \[0m
+2026-12-01T16:18:18.2939645Z [36;1m  "$GITHUB_WORKSPACE/preserved" "$evidence/materialized" 2>&1 | tee "$evidence/source-relay.log"[0m
+2026-12-01T16:18:18.2940051Z [36;1mgit -C preserved diff --exit-code HEAD[0m
+2026-12-01T16:18:18.2940340Z [36;1mgit -C controller diff --exit-code HEAD[0m
+2026-12-01T16:18:19.0482405Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-01T16:18:19.0482753Z ##[endgroup]
+2026-12-01T16:18:19.1108160Z /home/runner/work/predator-isle/predator-isle/preserved/docs/terrain-repair/evidence/checkpoint13/performance-captures.tar.xz: OK
+2026-12-01T16:18:19.1123549Z /home/runner/work/predator-isle/predator-isle/preserved/docs/terrain-repair/evidence/checkpoint13/performance-captures.manifest.json: OK
+2026-12-01T16:18:19.3256156Z proposed-build37-cohort/aggregator/Program.cs: OK
+2026-12-01T16:18:19.3256661Z proposed-build37-cohort/aggregator/CohortChecks.cs: OK
+2026-12-01T16:18:19.3257180Z proposed-build37-cohort/aggregator/ThroughputCohort.csproj: OK
+2026-12-01T16:18:19.3257679Z proposed-build37-cohort/aggregator/contract/ThroughputCapture.cs: OK
+2026-12-01T16:18:19.3258167Z proposed-build37-cohort/plan-v2.json: OK
+2026-12-01T16:18:19.3258455Z proposed-build37-cohort/manifest.json: OK
+2026-12-01T16:18:19.3258825Z run-build37-cohort.py: OK
+2026-12-01T16:18:19.3541578Z ::stop-commands::***
+2026-12-01T16:18:19.3543260Z 
+2026-12-01T16:18:19.3543474Z ===== BEGIN proposed-build37-cohort/aggregator/Program.cs =====
+2026-12-01T16:18:19.3543874Z Original bytes: 24867
+2026-12-01T16:18:19.3544612Z 5086fdbe386d4d4119e865a5cd391cf3e82242d92c88ff7e8d68e11179f967a3  /home/runner/work/_temp/transition-cohort-source/materialized/proposed-build37-cohort/aggregator/Program.cs
+2026-12-01T16:18:19.3545449Z using System.Globalization;
+2026-12-01T16:18:19.3545969Z using System.Text.Json;
+2026-12-01T16:18:19.3546295Z using System.Text.Json.Nodes;
+2026-12-01T16:18:19.3546479Z 
+2026-12-01T16:18:19.3546694Z // Offline evidence validation only. The actual benchmark remains the existing,
+2026-12-01T16:18:19.3547269Z // pinned runner and the unchanged TerrainThroughputCheck fixture. The frozen
+2026-12-01T16:18:19.3548027Z // controller source is reused for its parser, input inventory and error scanner;
+2026-12-01T16:18:19.3548581Z // this program never calls CaptureAsync, NativeStart or RunAsync.
+2026-12-01T16:18:19.3549041Z internal static class Program
+2026-12-01T16:18:19.3549387Z {
+2026-12-01T16:18:19.3549629Z     internal static readonly string[] Metrics = {
+2026-12-01T16:18:19.3550101Z         "first_visible_ms", "nearby_terrain_ms", "terrain_complete_ms", "cave_discovery_ms", "initial_complete_ms", "settle_after_flight_ms",
+2026-12-01T16:18:19.3550678Z         "headless_process_p50_ms", "headless_process_p95_ms", "headless_process_p99_ms", "headless_process_worst_ms",
+2026-12-01T16:18:19.3551205Z         "streaming_p50_ms", "streaming_p95_ms", "streaming_p99_ms", "streaming_worst_ms", "sampled_peak_working_set_bytes",
+2026-12-01T16:18:19.3551800Z         "managed_process_allocated_bytes", "managed_worker_allocated_bytes", "process_cpu_ms", "average_cpu_cores_used",
+2026-12-01T16:18:19.3552653Z         "canonical_evaluations", "completed_jobs", "cancelled_jobs", "fresh_surface_builds", "reused_surface_builds", "cache_bytes",
+2026-12-01T16:18:19.3553266Z         "coverage_samples", "holes", "initial_requested_tiles", "initial_active_tiles", "requested_tiles", "render_width_metres" };
+2026-12-01T16:18:19.3553775Z     internal static readonly (string Metric, double Ratio, double Margin)[] Gates = {
+2026-12-01T16:18:19.3554484Z         ("first_visible_ms", 1.15, 150), ("terrain_complete_ms", 1.10, 250), ("initial_complete_ms", 1.10, 250),
+2026-12-01T16:18:19.3554962Z         ("cave_discovery_ms", 1.10, 250), ("streaming_p95_ms", 1.10, 1), ("streaming_p99_ms", 1.10, 2) };
+2026-12-01T16:18:19.3555602Z     internal static readonly string[] Suffixes = { ".err.log", ".identity.json", ".inputs-after.json", ".inputs-before.json", ".json", ".log", ".out.log", ".raw-result.json" };
+2026-12-01T16:18:19.3556299Z     internal sealed record Run(string Label, string Revision, JsonObject Row, JsonObject Receipt, JsonObject Launcher,
+2026-12-01T16:18:19.3556781Z         JsonObject Artifacts, DateTimeOffset Start, DateTimeOffset End);
+2026-12-01T16:18:19.3557026Z 
+2026-12-01T16:18:19.3557233Z     private static int Main(string[] args)
+2026-12-01T16:18:19.3557514Z     {
+2026-12-01T16:18:19.3557813Z         if (args.Length == 2 && args[0] == "self-checks") return CohortChecks.Run(args[1]);
+2026-12-01T16:18:19.3558278Z         if (args.Length is not (3 or 4) || args[0] is not ("preflight" or "validate-one" or "aggregate") ||
+2026-12-01T16:18:19.3558671Z             (args[0] == "validate-one") != (args.Length == 4))
+2026-12-01T16:18:19.3559229Z         { Console.Error.WriteLine("Use preflight PLAN REPORT; validate-one PLAN LABEL REPORT; aggregate PLAN REPORT; or self-checks OUTPUT."); return 2; }
+2026-12-01T16:18:19.3559807Z         string output = args[^1];
+2026-12-01T16:18:19.3560053Z         try
+2026-12-01T16:18:19.3560257Z         {
+2026-12-01T16:18:19.3560479Z             JsonObject plan = LoadPlan(args[1]);
+2026-12-01T16:18:19.3560779Z             JsonObject result;
+2026-12-01T16:18:19.3561088Z             if (args[0] == "preflight") result = Preflight(plan);
+2026-12-01T16:18:19.3561421Z             else if (args[0] == "aggregate") result = Aggregate(plan);
+2026-12-01T16:18:19.3561892Z             else { Run run = ValidateOne(plan, args[2]); result = new() { ["validation_passed"] = true, ["run"] = Describe(run) }; }
+2026-12-01T16:18:19.3562524Z             result["plan_sha256"] = ThroughputCapture.Digest(args[1]);
+2026-12-01T16:18:19.3562988Z             result["aggregator_sha256"] = ThroughputCapture.Digest(typeof(Program).Assembly.Location);
+2026-12-01T16:18:19.3563513Z             result["recorded_utc"] = DateTimeOffset.UtcNow;
+2026-12-01T16:18:19.3563840Z             ThroughputCapture.SaveNew(output, result);
+2026-12-01T16:18:19.3564339Z             bool passed = Bool(result, "validation_passed") && (result["allowances_passed"] == null || Bool(result, "allowances_passed"));
+2026-12-01T16:18:19.3565108Z             Console.WriteLine($"{args[0]}: {(passed ? "PASS" : "FAIL")}; {output}");
+2026-12-01T16:18:19.3565538Z             return passed ? 0 : 1;
+2026-12-01T16:18:19.3565788Z         }
+2026-12-01T16:18:19.3566007Z         catch (Exception error)
+2026-12-01T16:18:19.3566260Z         {
+2026-12-01T16:18:19.3566614Z             var result = new JsonObject { ["validation_passed"] = false, ["recorded_utc"] = DateTimeOffset.UtcNow,
+2026-12-01T16:18:19.3567137Z                 ["failure"] = error.GetType().Name + ": " + error.Message, ["summary"] = null, ["allowances"] = null };
+2026-12-01T16:18:19.3567608Z             try { ThroughputCapture.SaveNew(output, result); }
+2026-12-01T16:18:19.3568146Z             catch (Exception save) { Console.Error.WriteLine("Failure report could not be saved without overwriting existing evidence: " + save.Message); }
+2026-12-01T16:18:19.3568675Z             Console.Error.WriteLine(error.Message); return 1;
+2026-12-01T16:18:19.3568952Z         }
+2026-12-01T16:18:19.3569149Z     }
+2026-12-01T16:18:19.3569291Z 
+2026-12-01T16:18:19.3569436Z     internal static JsonObject LoadPlan(string path)
+2026-12-01T16:18:19.3569725Z     {
+2026-12-01T16:18:19.3569947Z         JsonObject plan = Read(path);
+2026-12-01T16:18:19.3570311Z         plan["loaded_plan_sha256"] = ThroughputCapture.Digest(path);
+2026-12-01T16:18:19.3570744Z         Require(Number(plan, "schema_version") == 1, "Unknown cohort plan schema.");
+2026-12-01T16:18:19.3571098Z         var order = Array(plan, "run_order");
+2026-12-01T16:18:19.3571757Z         Require(order.Count == 6 && order.Select(n => Text(n!.AsObject(), "revision")).SequenceEqual(new[] { "main", "candidate", "candidate", "main", "main", "candidate" }), "Six-run order differs from the existing protocol.");
+2026-12-01T16:18:19.3572921Z         Require(order.Select(n => Text(n!.AsObject(), "label")).Distinct(StringComparer.Ordinal).Count() == 6, "Duplicate planned label.");
+2026-12-01T16:18:19.3573427Z         foreach (var item in order)
+2026-12-01T16:18:19.3573665Z         {
+2026-12-01T16:18:19.3573914Z             string label = Text(item!.AsObject(), "label");
+2026-12-01T16:18:19.3574405Z             Require(label.Length is > 0 and <= 64 && label.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_'), "Unsafe planned label.");
+2026-12-01T16:18:19.3574903Z         }
+2026-12-01T16:18:19.3575315Z         Require(Number(plan, "native_deadline_seconds") == 180 && Number(plan, "memory_limit_bytes") == 2147483648, "Capture limits changed.");
+2026-12-01T16:18:19.3575882Z         foreach (string revision in new[] { "main", "candidate" }) _ = ExpectedFiles(plan, revision);
+2026-12-01T16:18:19.3576301Z         foreach (var entry in Obj(plan, "shared_inputs_sha256"))
+2026-12-01T16:18:19.3576965Z             foreach (string revision in new[] { "main", "candidate" }) Require(Text(ExpectedFiles(plan, revision), entry.Key) == entry.Value!.GetValue<string>(), "Shared fixture/configuration mismatch: " + entry.Key);
+2026-12-01T16:18:19.3577566Z         return plan;
+2026-12-01T16:18:19.3577828Z     }
+2026-12-01T16:18:19.3577923Z 
+2026-12-01T16:18:19.3578122Z     private static JsonObject ExpectedFiles(JsonObject plan, string revision)
+2026-12-01T16:18:19.3578454Z     {
+2026-12-01T16:18:19.3578702Z         JsonObject spec = Obj(Obj(plan, "revisions"), revision);
+2026-12-01T16:18:19.3579039Z         string path = Text(spec, "expected_inputs_path");
+2026-12-01T16:18:19.3579545Z         Require(ThroughputCapture.Digest(path) == Text(spec, "expected_inputs_sha256"), "Frozen expected-input manifest changed: " + revision);
+2026-12-01T16:18:19.3580057Z         JsonObject files = Obj(Read(path), "files");
+2026-12-01T16:18:19.3580550Z         Require(Text(files, ThroughputCapture.AssemblyPath) == Text(spec, "assembly_sha256"), "Expected PE and input manifest disagree.");
+2026-12-01T16:18:19.3581172Z         Require(files.Count == Number(spec, "guarded_file_count"), "Expected file count differs.");
+2026-12-01T16:18:19.3581889Z         foreach (var entry in files) Require(SafeRelative(entry.Key) && entry.Value is JsonValue && IsDigest(entry.Value.GetValue<string>()), "Invalid guarded-input entry.");
+2026-12-01T16:18:19.3582595Z         return files;
+2026-12-01T16:18:19.3582815Z     }
+2026-12-01T16:18:19.3582922Z 
+2026-12-01T16:18:19.3583074Z     internal static JsonObject Preflight(JsonObject plan)
+2026-12-01T16:18:19.3583349Z     {
+2026-12-01T16:18:19.3583674Z         string engine = Text(plan, "engine_path"), controller = Text(plan, "controller_path");
+2026-12-01T16:18:19.3584176Z         Require(ThroughputCapture.Digest(engine) == Text(plan, "engine_sha256"), "Engine changed.");
+2026-12-01T16:18:19.3584697Z         Require(ThroughputCapture.Digest(controller) == Text(plan, "controller_sha256"), "Controller changed.");
+2026-12-01T16:18:19.3585336Z         foreach (string variable in new[] { "DOTNET_EnableEventPipe", "DOTNET_EventPipeConfig", "DOTNET_DiagnosticPorts", "DOTNET_EventPipeOutputPath",
+2026-12-01T16:18:19.3586041Z                      "COMPlus_EnableEventPipe", "COMPlus_EventPipeConfig", "COMPlus_DiagnosticPorts", "CORECLR_ENABLE_PROFILING", "COR_ENABLE_PROFILING" })
+2026-12-01T16:18:19.3586815Z             Require(string.IsNullOrEmpty(Environment.GetEnvironmentVariable(variable)), "Profiling environment is not part of this cohort: " + variable);
+2026-12-01T16:18:19.3587634Z         foreach (var entry in Obj(plan, "required_environment")) Require(Environment.GetEnvironmentVariable(entry.Key) == entry.Value!.GetValue<string>(), "Environment mismatch: " + entry.Key);
+2026-12-01T16:18:19.3588214Z         var revisions = new JsonObject();
+2026-12-01T16:18:19.3588533Z         foreach (string revision in new[] { "main", "candidate" })
+2026-12-01T16:18:19.3588820Z         {
+2026-12-01T16:18:19.3589130Z             JsonObject spec = Obj(Obj(plan, "revisions"), revision);
+2026-12-01T16:18:19.3589659Z             var snapshot = ThroughputCapture.CaptureInputs(new(Text(spec, "project"), "offline-preflight", Text(plan, "output_directory"), engine));
+2026-12-01T16:18:19.3590285Z             Require(snapshot.Errors.Count == 0 && !snapshot.OverridePresent, string.Join("; ", snapshot.Errors));
+2026-12-01T16:18:19.3590797Z             JsonObject files = JsonSerializer.SerializeToNode(snapshot.Files)!.AsObject();
+2026-12-01T16:18:19.3591512Z             Require(JsonNode.DeepEquals(files, ExpectedFiles(plan, revision)), "Current guarded inputs differ from the frozen " + revision + " plan.");
+2026-12-01T16:18:19.3592368Z             Require(snapshot.CompiledSourceCount == Number(spec, "compiled_source_count"), "Compile input count changed.");
+2026-12-01T16:18:19.3592896Z             // CaptureInputs reports this offline utility as its own assembly;
+2026-12-01T16:18:19.3593313Z             // the benchmark controller identity is checked independently above.
+2026-12-01T16:18:19.3593857Z             revisions[revision] = new JsonObject { ["guarded_files"] = files.Count, ["compiled_sources"] = snapshot.CompiledSourceCount };
+2026-12-01T16:18:19.3594337Z         }
+2026-12-01T16:18:19.3594854Z         return new() { ["validation_passed"] = true, ["scope"] = "Read-only file/environment preflight; no engine or benchmark process launched.", ["revisions"] = revisions };
+2026-12-01T16:18:19.3595379Z     }
+2026-12-01T16:18:19.3595502Z 
+2026-12-01T16:18:19.3595667Z     internal static Run ValidateOne(JsonObject plan, string label)
+2026-12-01T16:18:19.3595999Z     {
+2026-12-01T16:18:19.3596390Z         JsonObject run = Array(plan, "run_order").Select(n => n!.AsObject()).Single(n => Text(n, "label") == label);
+2026-12-01T16:18:19.3596997Z         string revision = Text(run, "revision"), directory = Text(plan, "output_directory"), prefix = Path.Combine(directory, label);
+2026-12-01T16:18:19.3597572Z         JsonObject spec = Obj(Obj(plan, "revisions"), revision), expected = ExpectedFiles(plan, revision);
+2026-12-01T16:18:19.3597989Z         string outerPrefix = OuterPrefix(prefix);
+2026-12-01T16:18:19.3598427Z         JsonObject receipt = Read(prefix + ".receipt.json"), launcher = Read(outerPrefix + ".launcher.json");
+2026-12-01T16:18:19.3599185Z         Require(Text(receipt, "label") == label && Text(receipt, "prefix") == prefix && Text(receipt, "project") == Text(spec, "project"), "Receipt label/project/prefix mismatch.");
+2026-12-01T16:18:19.3599900Z         Require(Number(receipt, "schema_version") == 1 && Bool(receipt, "passed") && Number(receipt, "native_exit_code") == 0 &&
+2026-12-01T16:18:19.3600469Z             Bool(receipt, "native_joined") && Bool(receipt, "pipes_drained") && Bool(receipt, "inputs_unchanged") &&
+2026-12-01T16:18:19.3601125Z             !Bool(receipt, "kill_requested") && !Bool(receipt, "test_process") && Array(receipt, "failures").Count == 0, "Native/controller outcome is not clean and complete.");
+2026-12-01T16:18:19.3601929Z         Require(Number(receipt, "native_pid") > 0 && Number(receipt, "native_elapsed_ms") is > 0 and <= 180000 && Number(receipt, "deadline_seconds") == 180 &&
+2026-12-01T16:18:19.3602880Z             Number(receipt, "memory_limit_bytes") == 2147483648 && Number(receipt, "memory_sample_period_ms") == 500 &&
+2026-12-01T16:18:19.3603564Z             Number(receipt, "sampled_peak_private_bytes") is > 0 and <= 2147483648, "Native limits/measurement invalid.");
+2026-12-01T16:18:19.3604312Z         Require(Number(receipt, "result_line_count") == 1 && Number(receipt, "runtime_error_line_count") == 0 && Array(receipt, "runtime_error_examples").Count == 0, "Receipt reports invalid result/error counts.");
+2026-12-01T16:18:19.3605147Z         foreach (string key in new[] { "engine_sha256", "controller_sha256" }) Require(Text(receipt, key) == Text(plan, key), "Wrong " + key);
+2026-12-01T16:18:19.3605951Z         Require(Text(receipt, "assembly_sha256") == Text(spec, "assembly_sha256") && Text(receipt, "fixture_sha256") == Text(expected, ThroughputCapture.FixturePath), "Wrong game/fixture identity.");
+2026-12-01T16:18:19.3606676Z         Require(Text(receipt, "attempted_executable") == Text(plan, "engine_path"), "Wrong actual engine executable.");
+2026-12-01T16:18:19.3607444Z         string[] nativeArgs = { "--headless", "--path", Text(spec, "project"), "--audio-driver", "Dummy", "--max-fps", "60", "res://" + ThroughputCapture.ScenePath, "--", "benchmark-label=" + label };
+2026-12-01T16:18:19.3608245Z         Require(Strings(receipt, "native_arguments").SequenceEqual(nativeArgs), "Workload arguments differ.");
+2026-12-01T16:18:19.3608717Z         string[] command = ControllerCommand(plan, label);
+2026-12-01T16:18:19.3609189Z         Require(Number(launcher, "schema_version") == 1 && Text(launcher, "label") == label && Number(launcher, "exit_code") == 0 &&
+2026-12-01T16:18:19.3609887Z             launcher["exception"] == null && Number(launcher, "pid") > 0 && Strings(launcher, "argv").SequenceEqual(command), "Actual controller invocation did not complete cleanly.");
+2026-12-01T16:18:19.3610750Z         Require(Text(launcher, "receipt_sha256") == ThroughputCapture.Digest(prefix + ".receipt.json"), "Controller receipt changed after owning process completion.");
+2026-12-01T16:18:19.3611410Z         Require(Text(launcher, "plan_sha256") == Text(plan, "loaded_plan_sha256"), "Launcher used another plan.");
+2026-12-01T16:18:19.3612315Z         foreach (string stream in new[] { "out", "err" }) Require(Text(launcher, stream + "_sha256") == ThroughputCapture.Digest(outerPrefix + ".controller." + stream + ".log"), "Controller log changed.");
+2026-12-01T16:18:19.3612992Z         var start = Time(receipt, "started_utc"); var end = Time(receipt, "completed_utc");
+2026-12-01T16:18:19.3613518Z         Require(Time(launcher, "started_utc") >= Time(plan, "not_before_utc") && Time(launcher, "started_utc") <= start &&
+2026-12-01T16:18:19.3614100Z             start <= Time(receipt, "native_started_utc") && Time(receipt, "native_started_utc") <= Time(receipt, "native_completed_utc") &&
+2026-12-01T16:18:19.3614706Z             Time(receipt, "native_completed_utc") <= end && end <= Time(launcher, "completed_utc"), "Stale/inconsistent invocation times.");
+2026-12-01T16:18:19.3615202Z         JsonObject artifacts = Obj(receipt, "artifact_sha256");
+2026-12-01T16:18:19.3615674Z         Require(artifacts.Count == Suffixes.Length, "Missing or extra controller artifacts.");
+2026-12-01T16:18:19.3616303Z         foreach (string suffix in Suffixes) Require(Text(artifacts, label + suffix) == ThroughputCapture.Digest(prefix + suffix), "Artifact missing or changed: " + suffix);
+2026-12-01T16:18:19.3616880Z         foreach (string phase in new[] { "before", "after" })
+2026-12-01T16:18:19.3617152Z         {
+2026-12-01T16:18:19.3617455Z             JsonObject snapshot = Read(prefix + ".inputs-" + phase + ".json");
+2026-12-01T16:18:19.3617939Z             Require(Array(snapshot, "errors").Count == 0 && !Bool(snapshot, "override_present"), "Invalid input guard.");
+2026-12-01T16:18:19.3618546Z             foreach (string key in new[] { "engine_sha256", "controller_sha256" }) Require(Text(snapshot, key) == Text(plan, key), "Snapshot identity differs.");
+2026-12-01T16:18:19.3619382Z             Require(JsonNode.DeepEquals(Obj(snapshot, "files"), expected) && Number(snapshot, "compiled_source_count") == Number(spec, "compiled_source_count"), "Guarded input map differs from frozen intended tree.");
+2026-12-01T16:18:19.3620027Z             var captured = Time(snapshot, "captured_utc");
+2026-12-01T16:18:19.3620691Z             Require(phase == "before" ? captured >= start && captured <= Time(receipt, "native_started_utc") : captured >= Time(receipt, "native_completed_utc") && captured <= end, "Snapshot is outside its process interval.");
+2026-12-01T16:18:19.3621313Z         }
+2026-12-01T16:18:19.3621651Z         Require(Number(receipt, "guarded_file_count") == expected.Count, "Guarded file count mismatch.");
+2026-12-01T16:18:19.3622376Z         var validation = ThroughputCapture.ValidateOutput(File.ReadLines(prefix + ".out.log"), File.ReadLines(prefix + ".err.log"), label);
+2026-12-01T16:18:19.3623102Z         Require(validation.Failures.Length == 0 && validation.Row != null, string.Join("; ", validation.Failures));
+2026-12-01T16:18:19.3623655Z         JsonObject raw = Read(prefix + ".raw-result.json"), accepted = Read(prefix + ".json");
+2026-12-01T16:18:19.3624170Z         Require(JsonNode.DeepEquals(raw, validation.Row), "Raw result does not equal this stdout result.");
+2026-12-01T16:18:19.3624679Z         JsonObject stripped = accepted.DeepClone().AsObject();
+2026-12-01T16:18:19.3625278Z         foreach (string field in new[] { "run_identity", "engine_exit_code", "engine_log_sha256" }) Require(stripped.Remove(field), "Accepted result lacks identity metadata.");
+2026-12-01T16:18:19.3625965Z         Require(JsonNode.DeepEquals(stripped, raw), "Accepted numerical row differs from raw output.");
+2026-12-01T16:18:19.3626665Z         Require(Number(accepted, "engine_exit_code") == 0 && Text(accepted, "engine_log_sha256") == Text(artifacts, label + ".log"), "Accepted result lacks exact clean exit/log proof.");
+2026-12-01T16:18:19.3627321Z         JsonObject embedded = Obj(accepted, "run_identity"), identity = Read(prefix + ".identity.json");
+2026-12-01T16:18:19.3627909Z         foreach (string key in new[] { "label", "started_utc", "assembly_sha256", "fixture_sha256", "engine_sha256", "controller_sha256", "scope" })
+2026-12-01T16:18:19.3628686Z             Require(JsonNode.DeepEquals(embedded[key], receipt[key]) && JsonNode.DeepEquals(identity[key], receipt[key]), "Per-run identity mismatch: " + key);
+2026-12-01T16:18:19.3629397Z         Require(JsonNode.DeepEquals(embedded["completed_utc"], receipt["completed_utc"]) && Text(embedded, "receipt") == prefix + ".receipt.json" &&
+2026-12-01T16:18:19.3630236Z             Text(identity, "input_snapshot") == prefix + ".inputs-before.json" && Text(identity, "scene_sha256") == Text(expected, ThroughputCapture.ScenePath), "Sidecar/embedded identity mismatch.");
+2026-12-01T16:18:19.3631145Z         foreach (string phase in new[] { "before", "after" }) Require(Text(embedded, "inputs_" + phase + "_sha256") == Text(artifacts, label + ".inputs-" + phase + ".json"), "Embedded snapshot hash mismatch.");
+2026-12-01T16:18:19.3632234Z         Require(Number(raw, "render_width_metres") == 60000 && Number(raw, "initial_requested_tiles") >= 300 && Number(raw, "initial_active_tiles") == Number(raw, "initial_requested_tiles") &&
+2026-12-01T16:18:19.3633007Z             (revision != "main" || Number(raw, "initial_requested_tiles") == 300), "Owner/width coverage differs from the preserved workload.");
+2026-12-01T16:18:19.3633611Z         Require(Text(raw, "display") == "headless" && Text(raw, "renderer") == Text(plan, "renderer"), "Renderer/display changed.");
+2026-12-01T16:18:19.3634202Z         foreach (string metric in Metrics) if (raw[metric] != null) _ = Number(raw, metric);
+2026-12-01T16:18:19.3634760Z         return new(label, revision, raw, receipt, launcher, artifacts, Time(launcher, "started_utc"), Time(launcher, "completed_utc"));
+2026-12-01T16:18:19.3635221Z     }
+2026-12-01T16:18:19.3635375Z 
+2026-12-01T16:18:19.3635514Z     internal static JsonObject Aggregate(JsonObject plan)
+2026-12-01T16:18:19.3635798Z     {
+2026-12-01T16:18:19.3636157Z         var valid = new List<Run>(); var outcomes = new JsonArray(); var failures = new List<string>();
+2026-12-01T16:18:19.3636611Z         string directory = Text(plan, "output_directory");
+2026-12-01T16:18:19.3637101Z         var labels = Array(plan, "run_order").Select(n => Text(n!.AsObject(), "label")).ToHashSet(StringComparer.Ordinal);
+2026-12-01T16:18:19.3637630Z         foreach (string receipt in Directory.EnumerateFiles(directory, "*.receipt.json"))
+2026-12-01T16:18:19.3638298Z             if (!labels.Contains(Path.GetFileName(receipt)[..^".receipt.json".Length])) failures.Add("Unexpected/stale capture receipt: " + Path.GetFileName(receipt));
+2026-12-01T16:18:19.3638969Z         foreach (JsonObject item in Array(plan, "run_order").Select(n => n!.AsObject()))
+2026-12-01T16:18:19.3639324Z         {
+2026-12-01T16:18:19.3639592Z             string label = Text(item, "label");
+2026-12-01T16:18:19.3639982Z             try { Run run = ValidateOne(plan, label); valid.Add(run); outcomes.Add(Describe(run)); }
+2026-12-01T16:18:19.3640359Z             catch (Exception error)
+2026-12-01T16:18:19.3640695Z             {
+2026-12-01T16:18:19.3640965Z                 failures.Add(label + ": " + error.Message);
+2026-12-01T16:18:19.3641648Z                 outcomes.Add(new JsonObject { ["label"] = label, ["status"] = Directory.EnumerateFiles(directory, label + ".*").Any() ? "rejected" : "not_started", ["reason"] = error.Message });
+2026-12-01T16:18:19.3642353Z             }
+2026-12-01T16:18:19.3642579Z         }
+2026-12-01T16:18:19.3643064Z         for (int i = 1; i < valid.Count; i++) if (valid[i].Start < valid[i - 1].End) failures.Add("Actual controller invocations overlap or run out of order.");
+2026-12-01T16:18:19.3643825Z         var report = new JsonObject { ["validation_passed"] = failures.Count == 0 && valid.Count == 6, ["runs"] = outcomes,
+2026-12-01T16:18:19.3644481Z             ["failures"] = JsonSerializer.SerializeToNode(failures), ["summary"] = null, ["allowances"] = null, ["allowances_passed"] = false,
+2026-12-01T16:18:19.3645525Z             ["scope"] = "Six fresh processes, original e6 local counterpart, unchanged 420m fixture. Native/guard validation precedes all aggregation. Numerical allowances are the existing CI rules; passing them is not acceptance of every performance metric. No loaded MVID is claimed. No pooling with previous cohorts." };
+2026-12-01T16:18:19.3646424Z         if (!Bool(report, "validation_passed")) return report;
+2026-12-01T16:18:19.3646737Z         var summaries = new JsonObject();
+2026-12-01T16:18:19.3647066Z         foreach (string revision in new[] { "main", "candidate" })
+2026-12-01T16:18:19.3647387Z         {
+2026-12-01T16:18:19.3647709Z             Run[] group = valid.Where(r => r.Revision == revision).ToArray(); var summary = new JsonObject();
+2026-12-01T16:18:19.3648268Z             foreach (string metric in Metrics) summary[metric] = Stats(group.Where(r => r.Row[metric] != null).Select(r => Number(r.Row, metric)));
+2026-12-01T16:18:19.3648949Z             summary["controller_sampled_peak_private_bytes"] = Stats(group.Select(r => Number(r.Receipt, "sampled_peak_private_bytes")));
+2026-12-01T16:18:19.3649424Z             summaries[revision] = summary;
+2026-12-01T16:18:19.3649686Z         }
+2026-12-01T16:18:19.3649906Z         var changes = new JsonObject();
+2026-12-01T16:18:19.3650230Z         foreach (string metric in Obj(summaries, "main").Select(p => p.Key))
+2026-12-01T16:18:19.3650541Z         {
+2026-12-01T16:18:19.3650949Z             JsonObject? main = Obj(summaries, "main")[metric] as JsonObject, candidate = Obj(summaries, "candidate")[metric] as JsonObject;
+2026-12-01T16:18:19.3651606Z             changes[metric] = main != null && candidate != null && Number(main, "n") == 3 && Number(candidate, "n") == 3 && Number(main, "median") > 0
+2026-12-01T16:18:19.3652293Z                 ? JsonValue.Create(100 * (Number(candidate, "median") / Number(main, "median") - 1)) : null;
+2026-12-01T16:18:19.3652664Z         }
+2026-12-01T16:18:19.3652917Z         var allowances = new JsonArray(); bool passed = true;
+2026-12-01T16:18:19.3653238Z         foreach (var gate in Gates)
+2026-12-01T16:18:19.3653508Z         {
+2026-12-01T16:18:19.3653933Z             double main = Number(Obj(Obj(summaries, "main"), gate.Metric), "median"), candidate = Number(Obj(Obj(summaries, "candidate"), gate.Metric), "median");
+2026-12-01T16:18:19.3654601Z             double maximum = main * gate.Ratio + gate.Margin; bool ok = candidate <= maximum; passed &= ok;
+2026-12-01T16:18:19.3655367Z             allowances.Add(new JsonObject { ["metric"] = gate.Metric, ["ratio"] = gate.Ratio, ["margin_ms"] = gate.Margin, ["main_median"] = main, ["candidate_median"] = candidate, ["maximum"] = maximum, ["passed"] = ok });
+2026-12-01T16:18:19.3655977Z         }
+2026-12-01T16:18:19.3656476Z         report["summary"] = summaries; report["candidate_percent_change_of_medians"] = changes; report["allowances"] = allowances; report["allowances_passed"] = passed;
+2026-12-01T16:18:19.3657003Z         return report;
+2026-12-01T16:18:19.3657235Z     }
+2026-12-01T16:18:19.3657385Z 
+2026-12-01T16:18:19.3657519Z     private static JsonObject Describe(Run run)
+2026-12-01T16:18:19.3657798Z     {
+2026-12-01T16:18:19.3658221Z         var metrics = new JsonObject(); foreach (string metric in Metrics) metrics[metric] = run.Row[metric]?.DeepClone();
+2026-12-01T16:18:19.3658746Z         var hashes = run.Artifacts.DeepClone().AsObject();
+2026-12-01T16:18:19.3659262Z         string prefix = Text(run.Receipt, "prefix"); hashes[run.Label + ".receipt.json"] = ThroughputCapture.Digest(prefix + ".receipt.json");
+2026-12-01T16:18:19.3659936Z         hashes["launcher/" + run.Label + ".launcher.json"] = ThroughputCapture.Digest(OuterPrefix(prefix) + ".launcher.json");
+2026-12-01T16:18:19.3660618Z         return new() { ["label"] = run.Label, ["revision"] = run.Revision, ["status"] = "validated", ["native_exit_code"] = Number(run.Receipt, "native_exit_code"),
+2026-12-01T16:18:19.3661394Z             ["native_elapsed_ms"] = Number(run.Receipt, "native_elapsed_ms"), ["controller_sampled_peak_private_bytes"] = Number(run.Receipt, "sampled_peak_private_bytes"),
+2026-12-01T16:18:19.3662207Z             ["assembly_sha256"] = Text(run.Receipt, "assembly_sha256"), ["guarded_file_count"] = Number(run.Receipt, "guarded_file_count"),
+2026-12-01T16:18:19.3662712Z             ["metrics"] = metrics, ["artifact_sha256"] = hashes };
+2026-12-01T16:18:19.3663070Z     }
+2026-12-01T16:18:19.3663172Z 
+2026-12-01T16:18:19.3663364Z     internal static string[] ControllerCommand(JsonObject plan, string label)
+2026-12-01T16:18:19.3663727Z     {
+2026-12-01T16:18:19.3664073Z         var run = Array(plan, "run_order").Select(n => n!.AsObject()).Single(n => Text(n, "label") == label);
+2026-12-01T16:18:19.3664870Z         return new[] { Text(plan, "dotnet_path"), Text(plan, "controller_path"), "throughput-capture", "--project", Text(Obj(Obj(plan, "revisions"), Text(run, "revision")), "project"), "--label", label, "--output", Text(plan, "output_directory") };
+2026-12-01T16:18:19.3665585Z     }
+2026-12-01T16:18:19.3666114Z     internal static string OuterPrefix(string nativePrefix) => Path.Combine(Path.GetDirectoryName(nativePrefix)!, "launcher", Path.GetFileName(nativePrefix));
+2026-12-01T16:18:19.3667168Z     internal static JsonObject? Stats(IEnumerable<double> source) { double[] values = source.Order().ToArray(); return values.Length == 0 ? null : new() { ["n"] = values.Length, ["median"] = (values[(values.Length - 1) / 2] + values[values.Length / 2]) / 2, ["min"] = values[0], ["max"] = values[^1] }; }
+2026-12-01T16:18:19.3667969Z     internal static JsonObject Read(string path)
+2026-12-01T16:18:19.3668310Z     {
+2026-12-01T16:18:19.3668690Z         using var document = JsonDocument.Parse(File.ReadAllBytes(path)); RejectDuplicates(document.RootElement);
+2026-12-01T16:18:19.3669193Z         return JsonNode.Parse(document.RootElement.GetRawText())!.AsObject();
+2026-12-01T16:18:19.3669556Z     }
+2026-12-01T16:18:19.3669823Z     private static void RejectDuplicates(JsonElement value)
+2026-12-01T16:18:19.3670137Z     {
+2026-12-01T16:18:19.3670441Z         if (value.ValueKind == JsonValueKind.Object)
+2026-12-01T16:18:19.3671102Z         { var names = new HashSet<string>(StringComparer.Ordinal); foreach (var item in value.EnumerateObject()) { Require(names.Add(item.Name), "Duplicate JSON property: " + item.Name); RejectDuplicates(item.Value); } }
+2026-12-01T16:18:19.3671947Z         else if (value.ValueKind == JsonValueKind.Array) foreach (var item in value.EnumerateArray()) RejectDuplicates(item);
+2026-12-01T16:18:19.3672550Z     }
+2026-12-01T16:18:19.3673064Z     internal static JsonObject Obj(JsonObject node, string key) => node[key]?.AsObject() ?? throw new InvalidDataException("Missing object: " + key);
+2026-12-01T16:18:19.3673756Z     internal static JsonArray Array(JsonObject node, string key) => node[key]?.AsArray() ?? throw new InvalidDataException("Missing array: " + key);
+2026-12-01T16:18:19.3674453Z     internal static string Text(JsonObject node, string key) => node[key]?.GetValue<string>() ?? throw new InvalidDataException("Missing string: " + key);
+2026-12-01T16:18:19.3675225Z     internal static bool Bool(JsonObject node, string key) => node[key]?.GetValue<bool>() ?? throw new InvalidDataException("Missing boolean: " + key);
+2026-12-01T16:18:19.3676221Z     internal static double Number(JsonObject node, string key) { double value = node[key]?.Deserialize<double>() ?? throw new InvalidDataException("Missing number: " + key); Require(double.IsFinite(value), "Nonfinite number: " + key); return value; }
+2026-12-01T16:18:19.3677168Z     internal static DateTimeOffset Time(JsonObject node, string key) => DateTimeOffset.Parse(Text(node, key), CultureInfo.InvariantCulture, DateTimeStyles.None);
+2026-12-01T16:18:19.3677979Z     internal static IEnumerable<string> Strings(JsonObject node, string key) => Array(node, key).Select(n => n?.GetValue<string>() ?? throw new InvalidDataException("Null string array item."));
+2026-12-01T16:18:19.3678708Z     internal static bool IsDigest(string value) => value.Length == 64 && value.All(c => char.IsAsciiHexDigit(c) && !char.IsUpper(c));
+2026-12-01T16:18:19.3679447Z     internal static bool SafeRelative(string value) => !Path.IsPathRooted(value) && value.Split('/').All(p => p.Length > 0 && p is not ("." or "..")) && !value.Contains('\\');
+2026-12-01T16:18:19.3680142Z     internal static void Require(bool condition, string message) { if (!condition) throw new InvalidDataException(message); }
+2026-12-01T16:18:19.3680578Z }
+2026-12-01T16:18:19.3680699Z 
+2026-12-01T16:18:19.3680836Z ===== END proposed-build37-cohort/aggregator/Program.cs =====
+2026-12-01T16:18:19.3681055Z 
+2026-12-01T16:18:19.3681230Z ===== BEGIN proposed-build37-cohort/aggregator/CohortChecks.cs =====
+2026-12-01T16:18:19.3681575Z Original bytes: 16596
+2026-12-01T16:18:19.3682252Z b134179e49ad05a26f90cb4876307c4f3adecfa13b141579f2d6996c50ef93cc  /home/runner/work/_temp/transition-cohort-source/materialized/proposed-build37-cohort/aggregator/CohortChecks.cs
+2026-12-01T16:18:19.3682861Z using System.Text.Json;
+2026-12-01T16:18:19.3683106Z using System.Text.Json.Nodes;
+2026-12-01T16:18:19.3683518Z using static Program;
+2026-12-01T16:18:19.3683649Z 
+2026-12-01T16:18:19.3683862Z // Pure protocol counterexamples, not fabricated performance observations.
+2026-12-01T16:18:19.3684279Z // No process, engine, network, build or capture is launched by these checks.
+2026-12-01T16:18:19.3684630Z internal static class CohortChecks
+2026-12-01T16:18:19.3684867Z {
+2026-12-01T16:18:19.3685102Z     private static string Hash(char value) => new(value, 64);
+2026-12-01T16:18:19.3685692Z     private static void Save(string path, object value) => File.WriteAllText(path, JsonSerializer.Serialize(value, ThroughputCapture.JsonOptions));
+2026-12-01T16:18:19.3686325Z     private static readonly string[] Revisions = { "main", "candidate", "candidate", "main", "main", "candidate" };
+2026-12-01T16:18:19.3686958Z     private static readonly string[] Labels = { "main-test-1", "candidate-test-1", "candidate-test-2", "main-test-2", "main-test-3", "candidate-test-3" };
+2026-12-01T16:18:19.3687354Z 
+2026-12-01T16:18:19.3687458Z     internal static int Run(string output)
+2026-12-01T16:18:19.3687731Z     {
+2026-12-01T16:18:19.3687969Z         output = Path.GetFullPath(output);
+2026-12-01T16:18:19.3688377Z         if (Directory.Exists(output)) { Console.Error.WriteLine("Self-check output must be new."); return 1; }
+2026-12-01T16:18:19.3688882Z         Directory.CreateDirectory(output); var cases = new JsonArray(); int checks = 0;
+2026-12-01T16:18:19.3689233Z         try
+2026-12-01T16:18:19.3689419Z         {
+2026-12-01T16:18:19.3689712Z             Case("clean-six", (_, _) => { }, true, true);
+2026-12-01T16:18:19.3690246Z             Case("native-zero-leak", (p, prefix) => { File.WriteAllText(prefix + ".err.log", "WARNING: 1 RID of type JoltShape3D was leaked.\n"); Rehash(prefix); }, false);
+2026-12-01T16:18:19.3690974Z             Case("native-nonzero-with-result", (p, prefix) => { Mutate(prefix + ".receipt.json", d => d["native_exit_code"] = 139); Rehash(prefix); }, false);
+2026-12-01T16:18:19.3691636Z             Case("outer-controller-failed", (_, prefix) => Mutate(OuterPrefix(prefix) + ".launcher.json", d => d["exit_code"] = 1), false);
+2026-12-01T16:18:19.3692434Z             Case("native-not-joined", (p, prefix) => { Mutate(prefix + ".receipt.json", d => d["native_joined"] = false); Rehash(prefix); }, false);
+2026-12-01T16:18:19.3693124Z             Case("pipes-not-drained", (p, prefix) => { Mutate(prefix + ".receipt.json", d => d["pipes_drained"] = false); Rehash(prefix); }, false);
+2026-12-01T16:18:19.3693736Z             Case("native-killed", (p, prefix) => { Mutate(prefix + ".receipt.json", d => d["kill_requested"] = true); Rehash(prefix); }, false);
+2026-12-01T16:18:19.3694461Z             Case("changed-after-guard", (p, prefix) => { Mutate(prefix + ".inputs-after.json", d => Obj(d, "files")[ThroughputCapture.FixturePath] = Hash('f')); Rehash(prefix); }, false);
+2026-12-01T16:18:19.3695409Z             Case("wrong-both-guards", (p, prefix) => { foreach (string phase in new[] { "before", "after" }) Mutate(prefix + ".inputs-" + phase + ".json", d => Obj(d, "files")[ThroughputCapture.FixturePath] = Hash('f')); Rehash(prefix); }, false);
+2026-12-01T16:18:19.3696324Z             Case("override-active", (p, prefix) => { Mutate(prefix + ".inputs-before.json", d => d["override_present"] = true); Rehash(prefix); }, false);
+2026-12-01T16:18:19.3696984Z             Case("wrong-pe", (p, prefix) => { Mutate(prefix + ".receipt.json", d => d["assembly_sha256"] = Hash('f')); Rehash(prefix); }, false);
+2026-12-01T16:18:19.3697624Z             Case("wrong-controller", (p, prefix) => { Mutate(prefix + ".receipt.json", d => d["controller_sha256"] = Hash('f')); Rehash(prefix); }, false);
+2026-12-01T16:18:19.3698306Z             Case("wrong-fixture", (p, prefix) => { Mutate(prefix + ".receipt.json", d => d["fixture_sha256"] = Hash('f')); Rehash(prefix); }, false);
+2026-12-01T16:18:19.3699043Z             Case("workload-argument", (p, prefix) => { Mutate(prefix + ".receipt.json", d => Array(d, "native_arguments").Add("trace")); Rehash(prefix); }, false);
+2026-12-01T16:18:19.3699750Z             Case("loosened-memory-bound", (p, prefix) => { Mutate(prefix + ".receipt.json", d => d["memory_limit_bytes"] = 4294967296L); Rehash(prefix); }, false);
+2026-12-01T16:18:19.3700504Z             Case("elapsed-deadline-violation", (p, prefix) => { Mutate(prefix + ".receipt.json", d => d["native_elapsed_ms"] = 180001); Rehash(prefix); }, false);
+2026-12-01T16:18:19.3701220Z             Case("stale-interval", (p, prefix) => { Mutate(OuterPrefix(prefix) + ".launcher.json", d => d["started_utc"] = "2025-01-01T00:00:00Z"); Rehash(prefix); }, false);
+2026-12-01T16:18:19.3702013Z             Case("duplicate-result", (p, prefix) => { string line = File.ReadAllText(prefix + ".out.log"); File.AppendAllText(prefix + ".out.log", line); Rehash(prefix); }, false);
+2026-12-01T16:18:19.3702890Z             Case("stderr-result", (p, prefix) => { File.WriteAllText(prefix + ".err.log", File.ReadAllText(prefix + ".out.log")); Rehash(prefix); }, false);
+2026-12-01T16:18:19.3703825Z             Case("duplicate-json-key", (p, prefix) => { string line = File.ReadAllText(prefix + ".out.log"); File.WriteAllText(prefix + ".out.log", line.Replace("\"holes\":0", "\"holes\":0,\"holes\":0", StringComparison.Ordinal)); Rehash(prefix); }, false);
+2026-12-01T16:18:19.3704599Z             Case("coverage-hole", (p, prefix) => ChangeRow(prefix, d => d["holes"] = 1), false);
+2026-12-01T16:18:19.3705067Z             Case("short-route", (p, prefix) => ChangeRow(prefix, d => d["distance_metres"] = 419), false);
+2026-12-01T16:18:19.3705612Z             Case("invalid-gate-metric", (p, prefix) => ChangeRow(prefix, d => d["streaming_p99_ms"] = "NaN"), false);
+2026-12-01T16:18:19.3706252Z             Case("different-accepted-row", (p, prefix) => { Mutate(prefix + ".json", d => d["first_visible_ms"] = 1); Rehash(prefix); }, false);
+2026-12-01T16:18:19.3706840Z             Case("tampered-log", (_, prefix) => File.AppendAllText(prefix + ".out.log", "after-hash\n"), false);
+2026-12-01T16:18:19.3707346Z             Case("missing-artifact", (_, prefix) => File.Delete(prefix + ".raw-result.json"), false);
+2026-12-01T16:18:19.3707803Z             Case("missing-run", (_, prefix) => File.Delete(prefix + ".receipt.json"), false);
+2026-12-01T16:18:19.3708469Z             Case("stale-rejected-attempt", (_, prefix) => File.WriteAllText(prefix + ".rejected-old.receipt.json", "{}"), false);
+2026-12-01T16:18:19.3708946Z             Case("overlapping-processes", (p, prefix) =>
+2026-12-01T16:18:19.3709255Z             {
+2026-12-01T16:18:19.3709641Z                 string previous = OuterPrefix(Path.Combine(Text(p, "output_directory"), Labels[0])) + ".launcher.json";
+2026-12-01T16:18:19.3710119Z                 Mutate(previous, d => d["completed_utc"] = "2026-01-01T00:02:00Z");
+2026-12-01T16:18:19.3710498Z             }, false);
+2026-12-01T16:18:19.3710799Z             Case("numerical-regression", (p, _) =>
+2026-12-01T16:18:19.3711092Z             {
+2026-12-01T16:18:19.3711460Z                 foreach (string label in Labels.Where(l => l.StartsWith("candidate", StringComparison.Ordinal)))
+2026-12-01T16:18:19.3711973Z                     ChangeRow(Path.Combine(Text(p, "output_directory"), label), d => d["first_visible_ms"] = 1000);
+2026-12-01T16:18:19.3712569Z             }, true, false);
+2026-12-01T16:18:19.3713020Z             Require(Stats(new[] { 1d, 3d })!["median"]!.GetValue<double>() == 2, "Even optional sample median is wrong."); checks++;
+2026-12-01T16:18:19.3713639Z             string layout = Path.Combine(output, "transport-prefix-isolation"), nativePrefix = Path.Combine(layout, "fresh-label");
+2026-12-01T16:18:19.3714218Z             Directory.CreateDirectory(Path.GetDirectoryName(OuterPrefix(nativePrefix))!);
+2026-12-01T16:18:19.3714832Z             foreach (string suffix in new[] { ".launcher.json", ".controller.out.log", ".controller.err.log" }) File.WriteAllText(OuterPrefix(nativePrefix) + suffix, "");
+2026-12-01T16:18:19.3715770Z             Require(!Directory.EnumerateFiles(layout, "fresh-label.*").Any(), "Outer logs must not reserve the native controller's fresh prefix."); checks++;
+2026-12-01T16:18:19.3716338Z             File.WriteAllText(nativePrefix + ".receipt.json", "{}");
+2026-12-01T16:18:19.3716935Z             Require(Directory.EnumerateFiles(layout, "fresh-label.*").Any(), "A real prior native receipt must still trigger the existing stale-prefix guard."); checks++;
+2026-12-01T16:18:19.3717646Z             ThroughputCapture.SaveNew(Path.Combine(output, "selfchecks.json"), new { passed = true, checks, cases,
+2026-12-01T16:18:19.3718254Z                 scope = "Synthetic offline evidence only; no actual engine, controller child or performance measurement." });
+2026-12-01T16:18:19.3718782Z             Console.WriteLine($"Throughput cohort offline self-checks: PASS {checks}"); return 0;
+2026-12-01T16:18:19.3719131Z         }
+2026-12-01T16:18:19.3719352Z         catch (Exception error)
+2026-12-01T16:18:19.3719904Z         { ThroughputCapture.SaveNew(Path.Combine(output, "selfchecks.json"), new { passed = false, checks, cases, failure = error.ToString() }); Console.Error.WriteLine(error); return 1; }
+2026-12-01T16:18:19.3720391Z 
+2026-12-01T16:18:19.3720706Z         void Case(string name, Action<JsonObject, string> mutate, bool expectedValidation, bool expectedAllowances = false)
+2026-12-01T16:18:19.3721135Z         {
+2026-12-01T16:18:19.3721388Z             JsonObject plan = Fixture(Path.Combine(output, name));
+2026-12-01T16:18:19.3721777Z             string prefix = Path.Combine(Text(plan, "output_directory"), Labels[1]);
+2026-12-01T16:18:19.3722293Z             mutate(plan, prefix); JsonObject report = Aggregate(plan);
+2026-12-01T16:18:19.3722882Z             Require(Bool(report, "validation_passed") == expectedValidation, name + ": validation outcome differs."); checks++;
+2026-12-01T16:18:19.3723539Z             Require(Bool(report, "allowances_passed") == expectedAllowances, name + ": allowance outcome differs."); checks++;
+2026-12-01T16:18:19.3724166Z             Require(expectedValidation || (report["summary"] == null && report["allowances"] == null), name + ": invalid cohort acquired medians."); checks++;
+2026-12-01T16:18:19.3724746Z             Save(Path.Combine(Text(plan, "output_directory"), "offline-validation.json"), report);
+2026-12-01T16:18:19.3725420Z             cases.Add(new JsonObject { ["name"] = name, ["validation_passed"] = expectedValidation, ["allowances_passed"] = expectedAllowances });
+2026-12-01T16:18:19.3725863Z         }
+2026-12-01T16:18:19.3726066Z     }
+2026-12-01T16:18:19.3726189Z 
+2026-12-01T16:18:19.3726305Z     private static JsonObject Fixture(string root)
+2026-12-01T16:18:19.3726581Z     {
+2026-12-01T16:18:19.3726935Z         Directory.CreateDirectory(root); Directory.CreateDirectory(Path.Combine(root, "launcher"));
+2026-12-01T16:18:19.3727513Z         var plan = new JsonObject { ["schema_version"] = 1, ["not_before_utc"] = "2026-01-01T00:00:00Z", ["output_directory"] = root,
+2026-12-01T16:18:19.3728155Z             ["engine_path"] = "/synthetic/godot", ["engine_sha256"] = Hash('e'), ["controller_path"] = "/synthetic/controller.dll", ["controller_sha256"] = Hash('c'),
+2026-12-01T16:18:19.3728816Z             ["dotnet_path"] = "/synthetic/dotnet", ["renderer"] = "mobile", ["native_deadline_seconds"] = 180, ["memory_limit_bytes"] = 2147483648L,
+2026-12-01T16:18:19.3729558Z             ["required_environment"] = new JsonObject(), ["shared_inputs_sha256"] = new JsonObject { [ThroughputCapture.FixturePath] = Hash('d'), [ThroughputCapture.ScenePath] = Hash('d') },
+2026-12-01T16:18:19.3730436Z             ["run_order"] = new JsonArray(Labels.Select((label, i) => (JsonNode)new JsonObject { ["label"] = label, ["revision"] = Revisions[i] }).ToArray()), ["revisions"] = new JsonObject() };
+2026-12-01T16:18:19.3731008Z         foreach (string revision in new[] { "main", "candidate" })
+2026-12-01T16:18:19.3731301Z         {
+2026-12-01T16:18:19.3731537Z             string pe = Hash(revision == "main" ? 'a' : 'b');
+2026-12-01T16:18:19.3732309Z             var files = new JsonObject { [ThroughputCapture.AssemblyPath] = pe, [ThroughputCapture.FixturePath] = Hash('d'), [ThroughputCapture.ScenePath] = Hash('d') };
+2026-12-01T16:18:19.3733002Z             string path = Path.Combine(root, revision + "-expected.json"); Save(path, new JsonObject { ["files"] = files });
+2026-12-01T16:18:19.3733632Z             Obj(plan, "revisions")[revision] = new JsonObject { ["project"] = "/synthetic/" + revision, ["assembly_sha256"] = pe, ["expected_inputs_path"] = path,
+2026-12-01T16:18:19.3734292Z                 ["expected_inputs_sha256"] = ThroughputCapture.Digest(path), ["guarded_file_count"] = 3, ["compiled_source_count"] = 1 };
+2026-12-01T16:18:19.3734720Z         }
+2026-12-01T16:18:19.3735100Z         string planPath = Path.Combine(root, "plan.json"); Save(planPath, plan); plan = LoadPlan(planPath);
+2026-12-01T16:18:19.3735505Z         for (int i = 0; i < Labels.Length; i++)
+2026-12-01T16:18:19.3735760Z         {
+2026-12-01T16:18:19.3736074Z             string label = Labels[i], revision = Revisions[i], prefix = Path.Combine(root, label);
+2026-12-01T16:18:19.3736578Z             var spec = Obj(Obj(plan, "revisions"), revision); var files = Obj(Read(Text(spec, "expected_inputs_path")), "files");
+2026-12-01T16:18:19.3737116Z             var time = DateTimeOffset.Parse("2026-01-01T00:01:00Z").AddSeconds(i * 3);
+2026-12-01T16:18:19.3737532Z             string Stamp(double seconds) => time.AddSeconds(seconds).ToString("O");
+2026-12-01T16:18:19.3737953Z             var row = new JsonObject(); foreach (string metric in Metrics) row[metric] = 10;
+2026-12-01T16:18:19.3738603Z             row["label"] = label; row["holes"] = 0; row["coverage_samples"] = 100; row["distance_metres"] = 420;
+2026-12-01T16:18:19.3739294Z             row["first_visible_ms"] = 100; row["render_width_metres"] = 60000; row["initial_requested_tiles"] = 300; row["initial_active_tiles"] = 300;
+2026-12-01T16:18:19.3739870Z             row["display"] = "headless"; row["renderer"] = "mobile";
+2026-12-01T16:18:19.3740502Z             Save(prefix + ".raw-result.json", row); File.WriteAllText(prefix + ".out.log", ThroughputCapture.ResultPrefix + row.ToJsonString() + "\n"); File.WriteAllText(prefix + ".err.log", "");
+2026-12-01T16:18:19.3741320Z             var receipt = new JsonObject { ["schema_version"] = 1, ["label"] = label, ["project"] = Text(spec, "project"), ["prefix"] = prefix,
+2026-12-01T16:18:19.3741991Z                 ["started_utc"] = Stamp(.1), ["completed_utc"] = Stamp(1.4), ["native_started_utc"] = Stamp(.3), ["native_completed_utc"] = Stamp(1.2),
+2026-12-01T16:18:19.3742694Z                 ["passed"] = true, ["native_pid"] = i + 100, ["native_exit_code"] = 0, ["native_elapsed_ms"] = 900,
+2026-12-01T16:18:19.3743309Z                 ["deadline_seconds"] = 180, ["memory_limit_bytes"] = 2147483648L, ["memory_sample_period_ms"] = 500, ["sampled_peak_private_bytes"] = 1000000,
+2026-12-01T16:18:19.3743958Z                 ["kill_requested"] = false, ["native_joined"] = true, ["pipes_drained"] = true, ["test_process"] = false, ["inputs_unchanged"] = true,
+2026-12-01T16:18:19.3744864Z                 ["native_arguments"] = JsonSerializer.SerializeToNode(new[] { "--headless", "--path", Text(spec, "project"), "--audio-driver", "Dummy", "--max-fps", "60", "res://" + ThroughputCapture.ScenePath, "--", "benchmark-label=" + label }),
+2026-12-01T16:18:19.3745755Z                 ["attempted_executable"] = Text(plan, "engine_path"), ["engine_sha256"] = Text(plan, "engine_sha256"), ["assembly_sha256"] = Text(spec, "assembly_sha256"),
+2026-12-01T16:18:19.3746434Z                 ["fixture_sha256"] = Hash('d'), ["controller_sha256"] = Text(plan, "controller_sha256"), ["guarded_file_count"] = files.Count,
+2026-12-01T16:18:19.3747174Z                 ["result_line_count"] = 1, ["runtime_error_line_count"] = 0, ["runtime_error_examples"] = new JsonArray(), ["failures"] = new JsonArray(), ["scope"] = "synthetic offline self-check" };
+2026-12-01T16:18:19.3748115Z             Save(prefix + ".receipt.json", receipt);
+2026-12-01T16:18:19.3748754Z             foreach (string phase in new[] { "before", "after" }) Save(prefix + ".inputs-" + phase + ".json", new JsonObject {
+2026-12-01T16:18:19.3749366Z                 ["captured_utc"] = Stamp(phase == "before" ? .2 : 1.3), ["files"] = files.DeepClone(), ["errors"] = new JsonArray(), ["override_present"] = false,
+2026-12-01T16:18:19.3750037Z                 ["engine_sha256"] = Text(plan, "engine_sha256"), ["controller_sha256"] = Text(plan, "controller_sha256"), ["compiled_source_count"] = 1 });
+2026-12-01T16:18:19.3750865Z             var identity = new JsonObject(); foreach (string key in new[] { "label", "started_utc", "assembly_sha256", "fixture_sha256", "engine_sha256", "controller_sha256", "scope" }) identity[key] = receipt[key]!.DeepClone();
+2026-12-01T16:18:19.3751703Z             identity["scene_sha256"] = Hash('d'); identity["input_snapshot"] = prefix + ".inputs-before.json"; Save(prefix + ".identity.json", identity);
+2026-12-01T16:18:19.3752568Z             var accepted = row.DeepClone().AsObject(); var embedded = identity.DeepClone().AsObject(); embedded.Remove("scene_sha256"); embedded.Remove("input_snapshot");
+2026-12-01T16:18:19.3753221Z             embedded["completed_utc"] = Stamp(1.4); embedded["receipt"] = prefix + ".receipt.json";
+2026-12-01T16:18:19.3753766Z             accepted["run_identity"] = embedded; accepted["engine_exit_code"] = 0; Save(prefix + ".json", accepted);
+2026-12-01T16:18:19.3754413Z             File.WriteAllText(OuterPrefix(prefix) + ".controller.out.log", "synthetic\n"); File.WriteAllText(OuterPrefix(prefix) + ".controller.err.log", "");
+2026-12-01T16:18:19.3755212Z             Save(OuterPrefix(prefix) + ".launcher.json", new JsonObject { ["schema_version"] = 1, ["label"] = label, ["argv"] = JsonSerializer.SerializeToNode(ControllerCommand(plan, label)),
+2026-12-01T16:18:19.3755991Z                 ["started_utc"] = Stamp(0), ["completed_utc"] = Stamp(1.5), ["exit_code"] = 0, ["exception"] = null, ["pid"] = i + 200, ["plan_sha256"] = Text(plan, "loaded_plan_sha256") });
+2026-12-01T16:18:19.3756538Z             Rehash(prefix);
+2026-12-01T16:18:19.3756763Z         }
+2026-12-01T16:18:19.3756953Z         return plan;
+2026-12-01T16:18:19.3757184Z     }
+2026-12-01T16:18:19.3757347Z 
+2026-12-01T16:18:19.3757515Z     private static void ChangeRow(string prefix, Action<JsonObject> change)
+2026-12-01T16:18:19.3757885Z     {
+2026-12-01T16:18:19.3758221Z         JsonObject raw = Read(prefix + ".raw-result.json"); change(raw); Save(prefix + ".raw-result.json", raw);
+2026-12-01T16:18:19.3758739Z         File.WriteAllText(prefix + ".out.log", ThroughputCapture.ResultPrefix + raw.ToJsonString() + "\n");
+2026-12-01T16:18:19.3759450Z         JsonObject old = Read(prefix + ".json"); foreach (string key in new[] { "run_identity", "engine_exit_code", "engine_log_sha256" }) raw[key] = old[key]?.DeepClone();
+2026-12-01T16:18:19.3759997Z         Save(prefix + ".json", raw); Rehash(prefix);
+2026-12-01T16:18:19.3760328Z     }
+2026-12-01T16:18:19.3760778Z     private static void Mutate(string path, Action<JsonObject> action) { JsonObject document = Read(path); action(document); Save(path, document); }
+2026-12-01T16:18:19.3761277Z     private static void Rehash(string prefix)
+2026-12-01T16:18:19.3761581Z     {
+2026-12-01T16:18:19.3761976Z         File.WriteAllText(prefix + ".log", File.ReadAllText(prefix + ".out.log") + File.ReadAllText(prefix + ".err.log"));
+2026-12-01T16:18:19.3762752Z         JsonObject accepted = Read(prefix + ".json"); accepted["engine_log_sha256"] = ThroughputCapture.Digest(prefix + ".log");
+2026-12-01T16:18:19.3763552Z         foreach (string phase in new[] { "before", "after" }) Obj(accepted, "run_identity")["inputs_" + phase + "_sha256"] = ThroughputCapture.Digest(prefix + ".inputs-" + phase + ".json");
+2026-12-01T16:18:19.3764113Z         Save(prefix + ".json", accepted);
+2026-12-01T16:18:19.3764502Z         JsonObject receipt = Read(prefix + ".receipt.json"), artifacts = new();
+2026-12-01T16:18:19.3765118Z         foreach (string suffix in Suffixes) artifacts[Path.GetFileName(prefix) + suffix] = ThroughputCapture.Digest(prefix + suffix);
+2026-12-01T16:18:19.3765722Z         receipt["artifact_sha256"] = artifacts; Save(prefix + ".receipt.json", receipt);
+2026-12-01T16:18:19.3766151Z         Mutate(OuterPrefix(prefix) + ".launcher.json", launcher => {
+2026-12-01T16:18:19.3766569Z             launcher["receipt_sha256"] = ThroughputCapture.Digest(prefix + ".receipt.json");
+2026-12-01T16:18:19.3767316Z             launcher["out_sha256"] = ThroughputCapture.Digest(OuterPrefix(prefix) + ".controller.out.log"); launcher["err_sha256"] = ThroughputCapture.Digest(OuterPrefix(prefix) + ".controller.err.log");
+2026-12-01T16:18:19.3767971Z         });
+2026-12-01T16:18:19.3768197Z     }
+2026-12-01T16:18:19.3768406Z }
+2026-12-01T16:18:19.3768542Z 
+2026-12-01T16:18:19.3768683Z ===== END proposed-build37-cohort/aggregator/CohortChecks.cs =====
+2026-12-01T16:18:19.3768954Z 
+2026-12-01T16:18:19.3769154Z ===== BEGIN proposed-build37-cohort/aggregator/ThroughputCohort.csproj =====
+2026-12-01T16:18:19.3769545Z Original bytes: 328
+2026-12-01T16:18:19.3770187Z 02d5047eb6c44b3011bdab3be04a5a508686a301e2e27f6046802b1db0d9db40  /home/runner/work/_temp/transition-cohort-source/materialized/proposed-build37-cohort/aggregator/ThroughputCohort.csproj
+2026-12-01T16:18:19.3770797Z <Project Sdk="Microsoft.NET.Sdk">
+2026-12-01T16:18:19.3771038Z   <PropertyGroup>
+2026-12-01T16:18:19.3771305Z     <OutputType>Exe</OutputType>
+2026-12-01T16:18:19.3771569Z     <TargetFramework>net8.0</TargetFramework>
+2026-12-01T16:18:19.3771895Z     <ImplicitUsings>enable</ImplicitUsings>
+2026-12-01T16:18:19.3772274Z     <Nullable>enable</Nullable>
+2026-12-01T16:18:19.3772517Z     <NuGetAudit>false</NuGetAudit>
+2026-12-01T16:18:19.3772846Z     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+2026-12-01T16:18:19.3773132Z   </PropertyGroup>
+2026-12-01T16:18:19.3773379Z </Project>
+2026-12-01T16:18:19.3773478Z 
+2026-12-01T16:18:19.3773672Z ===== END proposed-build37-cohort/aggregator/ThroughputCohort.csproj =====
+2026-12-01T16:18:19.3773899Z 
+2026-12-01T16:18:19.3774100Z ===== BEGIN proposed-build37-cohort/aggregator/contract/ThroughputCapture.cs =====
+2026-12-01T16:18:19.3774485Z Original bytes: 29028
+2026-12-01T16:18:19.3775078Z 02c586deeddc92a39a05d06c005d5958ba3ff1609be78df2b74d0752ffca6409  /home/runner/work/_temp/transition-cohort-source/materialized/proposed-build37-cohort/aggregator/contract/ThroughputCapture.cs
+2026-12-01T16:18:19.3775798Z using System.Diagnostics;
+2026-12-01T16:18:19.3776047Z using System.Security.Cryptography;
+2026-12-01T16:18:19.3776365Z using System.Text;
+2026-12-01T16:18:19.3776599Z using System.Text.Json;
+2026-12-01T16:18:19.3776838Z using System.Text.Json.Nodes;
+2026-12-01T16:18:19.3777089Z using System.Xml.Linq;
+2026-12-01T16:18:19.3777235Z 
+2026-12-01T16:18:19.3777434Z // Owns one unchanged benchmark invocation. This is independent of the normal
+2026-12-01T16:18:19.3777872Z // migration-scene runner: the current controller also runs the historical tree.
+2026-12-01T16:18:19.3778238Z internal static class ThroughputCapture
+2026-12-01T16:18:19.3778486Z {
+2026-12-01T16:18:19.3778799Z     internal const string AssemblyPath = ".godot/mono/temp/bin/Debug/PredatorIsle.dll";
+2026-12-01T16:18:19.3779280Z     internal const string FixturePath = "tools/csharp/TerrainThroughputCheck.cs";
+2026-12-01T16:18:19.3779727Z     internal const string ScenePath = "tools/csharp/terrain_throughput_check.tscn";
+2026-12-01T16:18:19.3780121Z     internal const long MemoryLimitBytes = 2048L * 1024 * 1024;
+2026-12-01T16:18:19.3780512Z     internal const int DeadlineSeconds = 180;
+2026-12-01T16:18:19.3780858Z     internal const string ResultPrefix = "THROUGHPUT_RESULT ";
+2026-12-01T16:18:19.3781276Z     internal static readonly JsonSerializerOptions JsonOptions = new()
+2026-12-01T16:18:19.3781613Z     {
+2026-12-01T16:18:19.3781947Z         WriteIndented = true, PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
+2026-12-01T16:18:19.3782428Z     };
+2026-12-01T16:18:19.3782781Z     internal sealed record Options(string Project, string Label, string Output, string Engine);
+2026-12-01T16:18:19.3783305Z     internal sealed record Limits(TimeSpan Deadline, long MemoryBytes)
+2026-12-01T16:18:19.3783656Z     {
+2026-12-01T16:18:19.3784045Z         internal static readonly Limits Production = new(TimeSpan.FromSeconds(DeadlineSeconds), MemoryLimitBytes);
+2026-12-01T16:18:19.3784461Z     }
+2026-12-01T16:18:19.3784694Z     internal sealed class Snapshot
+2026-12-01T16:18:19.3784963Z     {
+2026-12-01T16:18:19.3785267Z         public DateTime CapturedUtc { get; init; } = DateTime.UtcNow;
+2026-12-01T16:18:19.3785717Z         public SortedDictionary<string, string> Files { get; } = new(StringComparer.Ordinal);
+2026-12-01T16:18:19.3786129Z         public List<string> Errors { get; } = new();
+2026-12-01T16:18:19.3786452Z         public string? EngineSha256 { get; set; }
+2026-12-01T16:18:19.3786787Z         public string? ControllerSha256 { get; set; }
+2026-12-01T16:18:19.3787153Z         public bool OverridePresent { get; set; }
+2026-12-01T16:18:19.3787528Z         public int CompiledSourceCount { get; set; }
+2026-12-01T16:18:19.3787813Z     }
+2026-12-01T16:18:19.3788051Z     internal sealed class Receipt
+2026-12-01T16:18:19.3788316Z     {
+2026-12-01T16:18:19.3788545Z         public int SchemaVersion { get; init; } = 1;
+2026-12-01T16:18:19.3788871Z         public string Label { get; init; } = "";
+2026-12-01T16:18:19.3789209Z         public string Project { get; init; } = "";
+2026-12-01T16:18:19.3789522Z         public string Prefix { get; init; } = "";
+2026-12-01T16:18:19.3789873Z         public DateTime StartedUtc { get; init; } = DateTime.UtcNow;
+2026-12-01T16:18:19.3790332Z         public DateTime? CompletedUtc { get; set; }
+2026-12-01T16:18:19.3790678Z         public DateTime? NativeStartedUtc { get; set; }
+2026-12-01T16:18:19.3791071Z         public DateTime? NativeCompletedUtc { get; set; }
+2026-12-01T16:18:19.3791374Z         public bool Passed { get; set; }
+2026-12-01T16:18:19.3791653Z         public int? NativePid { get; set; }
+2026-12-01T16:18:19.3791914Z         public int? NativeExitCode { get; set; }
+2026-12-01T16:18:19.3792360Z         public double? NativeElapsedMs { get; set; }
+2026-12-01T16:18:19.3792660Z         public double DeadlineSeconds { get; init; }
+2026-12-01T16:18:19.3793078Z         public long MemoryLimitBytes { get; init; }
+2026-12-01T16:18:19.3793389Z         public int MemorySamplePeriodMs { get; init; } = 500;
+2026-12-01T16:18:19.3793705Z         public long? SampledPeakPrivateBytes { get; set; }
+2026-12-01T16:18:19.3794027Z         public bool KillRequested { get; set; }
+2026-12-01T16:18:19.3794310Z         public bool NativeJoined { get; set; }
+2026-12-01T16:18:19.3794642Z         public bool PipesDrained { get; set; }
+2026-12-01T16:18:19.3794911Z         public bool TestProcess { get; init; }
+2026-12-01T16:18:19.3795161Z         public bool? InputsUnchanged { get; set; }
+2026-12-01T16:18:19.3795580Z         public string[] NativeArguments { get; set; } = Array.Empty<string>();
+2026-12-01T16:18:19.3795934Z         public string? AttemptedExecutable { get; set; }
+2026-12-01T16:18:19.3796247Z         public string? EngineSha256 { get; set; }
+2026-12-01T16:18:19.3796688Z         public string? AssemblySha256 { get; set; }
+2026-12-01T16:18:19.3796962Z         public string? FixtureSha256 { get; set; }
+2026-12-01T16:18:19.3797270Z         public string? ControllerSha256 { get; set; }
+2026-12-01T16:18:19.3797554Z         public int? GuardedFileCount { get; set; }
+2026-12-01T16:18:19.3797852Z         public int ResultLineCount { get; set; }
+2026-12-01T16:18:19.3798176Z         public int RuntimeErrorLineCount { get; set; }
+2026-12-01T16:18:19.3798488Z         public List<string> RuntimeErrorExamples { get; } = new();
+2026-12-01T16:18:19.3798827Z         public List<string> Failures { get; } = new();
+2026-12-01T16:18:19.3799222Z         public SortedDictionary<string, string> ArtifactSha256 { get; } = new(StringComparer.Ordinal);
+2026-12-01T16:18:19.3799836Z         public string Scope { get; init; } = "Actual owned native process exit, fresh captured stdout, and before/after on-disk input identity. " +
+2026-12-01T16:18:19.3800622Z             "No loaded-module identifier is emitted by the unchanged fixture. Guarded inputs include the explicit C# compile globs, runtime scripts, " +
+2026-12-01T16:18:19.3801259Z             "configuration, scenes, shaders, saved cave resources, root build configuration and the Debug output directory. " +
+2026-12-01T16:18:19.3801890Z             "This is not an inventory of every art asset or imported cache. Endpoint guards do not prove absence of transient changes. " +
+2026-12-01T16:18:19.3802603Z             "Private memory is sampled, not an absolute peak; logs preserve arrival order between streams.";
+2026-12-01T16:18:19.3803011Z     }
+2026-12-01T16:18:19.3803106Z 
+2026-12-01T16:18:19.3803339Z     internal static async Task<int> RunAsync(string[] args)
+2026-12-01T16:18:19.3803614Z     {
+2026-12-01T16:18:19.3803829Z         try
+2026-12-01T16:18:19.3804041Z         {
+2026-12-01T16:18:19.3804319Z             var fields = new Dictionary<string, string>(StringComparer.Ordinal);
+2026-12-01T16:18:19.3804703Z             for (int i = 0; i < args.Length; i += 2)
+2026-12-01T16:18:19.3804948Z             {
+2026-12-01T16:18:19.3805341Z                 if (i + 1 == args.Length || args[i] is not ("--project" or "--label" or "--output") || !fields.TryAdd(args[i], args[i + 1]))
+2026-12-01T16:18:19.3805938Z                     throw new ArgumentException("Use throughput-capture --project PATH --label LABEL --output PATH.");
+2026-12-01T16:18:19.3806342Z             }
+2026-12-01T16:18:19.3806847Z             string engine = Environment.GetEnvironmentVariable("GODOT_BIN") ?? throw new ArgumentException("GODOT_BIN must identify the actual Godot executable.");
+2026-12-01T16:18:19.3807578Z             var options = new Options(Path.GetFullPath(fields["--project"]), fields["--label"], Path.GetFullPath(fields["--output"]), Path.GetFullPath(engine));
+2026-12-01T16:18:19.3808142Z             return (await CaptureAsync(options)).Passed ? 0 : 1;
+2026-12-01T16:18:19.3808443Z         }
+2026-12-01T16:18:19.3808654Z         catch (Exception error)
+2026-12-01T16:18:19.3808922Z         {
+2026-12-01T16:18:19.3809285Z             Console.Error.WriteLine("Throughput controller failed before it could create a receipt: " + error.Message);
+2026-12-01T16:18:19.3809791Z             return 1;
+2026-12-01T16:18:19.3810000Z         }
+2026-12-01T16:18:19.3810190Z     }
+2026-12-01T16:18:19.3810320Z 
+2026-12-01T16:18:19.3810465Z     internal static ProcessStartInfo NativeStart(Options options)
+2026-12-01T16:18:19.3810777Z     {
+2026-12-01T16:18:19.3811184Z         var start = new ProcessStartInfo(options.Engine) { WorkingDirectory = options.Project, UseShellExecute = false,
+2026-12-01T16:18:19.3811773Z             RedirectStandardOutput = true, RedirectStandardError = true, CreateNoWindow = true };
+2026-12-01T16:18:19.3812689Z         foreach (string argument in new[] { "--headless", "--path", options.Project, "--audio-driver", "Dummy", "--max-fps", "60",
+2026-12-01T16:18:19.3813287Z                      "res://" + ScenePath, "--", "benchmark-label=" + options.Label }) start.ArgumentList.Add(argument);
+2026-12-01T16:18:19.3813709Z         return start;
+2026-12-01T16:18:19.3813981Z     }
+2026-12-01T16:18:19.3814081Z 
+2026-12-01T16:18:19.3814282Z     // The alternate start/limits are only used by the controller's owned .NET
+2026-12-01T16:18:19.3814716Z     // child self-checks. The public capture command always uses the fixed limits
+2026-12-01T16:18:19.3815155Z     // and original Godot arguments above; no game workload override is exposed.
+2026-12-01T16:18:19.3815726Z     internal static async Task<Receipt> CaptureAsync(Options options, ProcessStartInfo? testStart = null, Limits? testLimits = null,
+2026-12-01T16:18:19.3816258Z         Action<Process>? testKill = null)
+2026-12-01T16:18:19.3816523Z     {
+2026-12-01T16:18:19.3816854Z         if (options.Label.Length is < 1 or > 64 || !char.IsAsciiLetterOrDigit(options.Label[0]) ||
+2026-12-01T16:18:19.3817406Z             options.Label.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not ('-' or '_')))
+2026-12-01T16:18:19.3818382Z             throw new ArgumentException("Benchmark labels must be 1–64 ASCII letters, digits, underscores or hyphens.");
+2026-12-01T16:18:19.3819067Z         if (testStart == null && (testLimits != null || testKill != null)) throw new ArgumentException("Test controls require a self-check process.");
+2026-12-01T16:18:19.3819582Z         Directory.CreateDirectory(options.Output);
+2026-12-01T16:18:19.3819959Z         string requestedPrefix = Path.Combine(options.Output, options.Label);
+2026-12-01T16:18:19.3820453Z         bool stale = Directory.EnumerateFiles(options.Output, options.Label + ".*").Any();
+2026-12-01T16:18:19.3820973Z         string prefix = stale ? requestedPrefix + ".rejected-" + Guid.NewGuid().ToString("N") : requestedPrefix;
+2026-12-01T16:18:19.3821441Z         var limits = testLimits ?? Limits.Production;
+2026-12-01T16:18:19.3821856Z         var receipt = new Receipt { Label = options.Label, Project = options.Project, Prefix = prefix,
+2026-12-01T16:18:19.3822611Z             DeadlineSeconds = limits.Deadline.TotalSeconds, MemoryLimitBytes = limits.MemoryBytes, TestProcess = testStart != null };
+2026-12-01T16:18:19.3823189Z         // Exclusive creation protects earlier evidence and reserves this label.
+2026-12-01T16:18:19.3823699Z         using var receiptFile = new FileStream(prefix + ".receipt.json", FileMode.CreateNew, FileAccess.Write, FileShare.Read);
+2026-12-01T16:18:19.3824169Z         WriteReceipt(receiptFile, receipt);
+2026-12-01T16:18:19.3824450Z         Snapshot? before = null, after = null;
+2026-12-01T16:18:19.3824716Z         JsonObject? row = null;
+2026-12-01T16:18:19.3825019Z         using var combined = NewLog(prefix + ".log");
+2026-12-01T16:18:19.3825323Z         using var stdout = NewLog(prefix + ".out.log");
+2026-12-01T16:18:19.3825642Z         using var stderr = NewLog(prefix + ".err.log");
+2026-12-01T16:18:19.3825901Z         try
+2026-12-01T16:18:19.3826096Z         {
+2026-12-01T16:18:19.3826320Z             before = CaptureInputs(options);
+2026-12-01T16:18:19.3826653Z             SaveNew(prefix + ".inputs-before.json", before);
+2026-12-01T16:18:19.3826990Z             receipt.EngineSha256 = before.EngineSha256;
+2026-12-01T16:18:19.3827368Z             receipt.ControllerSha256 = before.ControllerSha256;
+2026-12-01T16:18:19.3827755Z             receipt.AssemblySha256 = before.Files.GetValueOrDefault(AssemblyPath);
+2026-12-01T16:18:19.3828204Z             receipt.FixtureSha256 = before.Files.GetValueOrDefault(FixturePath);
+2026-12-01T16:18:19.3828599Z             receipt.GuardedFileCount = before.Files.Count;
+2026-12-01T16:18:19.3829035Z             SaveNew(prefix + ".identity.json", new { label = options.Label, started_utc = receipt.StartedUtc,
+2026-12-01T16:18:19.3829520Z                 assembly_sha256 = receipt.AssemblySha256, fixture_sha256 = receipt.FixtureSha256,
+2026-12-01T16:18:19.3830019Z                 scene_sha256 = before.Files.GetValueOrDefault(ScenePath), engine_sha256 = before.EngineSha256,
+2026-12-01T16:18:19.3830621Z                 controller_sha256 = before.ControllerSha256, input_snapshot = prefix + ".inputs-before.json", scope = receipt.Scope });
+2026-12-01T16:18:19.3831270Z             if (stale) receipt.Failures.Add("Label output already exists; earlier evidence was preserved and no process was launched.");
+2026-12-01T16:18:19.3831845Z             receipt.Failures.AddRange(before.Errors.Select(error => "Before guard: " + error));
+2026-12-01T16:18:19.3832355Z             if (receipt.Failures.Count == 0)
+2026-12-01T16:18:19.3832848Z                 await RunOwnedAsync(testStart ?? NativeStart(options), receipt, limits, stdout, stderr, combined, testKill);
+2026-12-01T16:18:19.3833333Z         }
+2026-12-01T16:18:19.3833696Z         catch (Exception error) { receipt.Failures.Add("Capture: " + error.GetType().Name + ": " + error.Message); }
+2026-12-01T16:18:19.3834138Z         finally
+2026-12-01T16:18:19.3834364Z         {
+2026-12-01T16:18:19.3834705Z             // Run this even after launch failure, native nonzero, timeout or a
+2026-12-01T16:18:19.3835139Z             // semantic result followed by a crash. Never gate it on native zero.
+2026-12-01T16:18:19.3835882Z             try { after = CaptureInputs(options); SaveNew(prefix + ".inputs-after.json", after); }
+2026-12-01T16:18:19.3836416Z             catch (Exception error) { receipt.Failures.Add("After guard could not be recorded: " + error.Message); }
+2026-12-01T16:18:19.3836963Z             if (after != null) receipt.Failures.AddRange(after.Errors.Select(error => "After guard: " + error));
+2026-12-01T16:18:19.3837518Z             receipt.InputsUnchanged = before != null && after != null && SameInputs(before, after);
+2026-12-01T16:18:19.3838155Z             if (receipt.InputsUnchanged != true) receipt.Failures.Add("Guarded inputs are unavailable, invalid or changed during the invocation.");
+2026-12-01T16:18:19.3838696Z             stdout.Flush(); stderr.Flush(); combined.Flush();
+2026-12-01T16:18:19.3839070Z             // Close the writers before opening readers/hashing, including on
+2026-12-01T16:18:19.3839451Z             // Windows where a reader's share flags also constrain open writers.
+2026-12-01T16:18:19.3839879Z             stdout.Dispose(); stderr.Dispose(); combined.Dispose();
+2026-12-01T16:18:19.3840216Z             try
+2026-12-01T16:18:19.3840441Z             {
+2026-12-01T16:18:19.3840858Z                 var validation = ValidateOutput(File.ReadLines(prefix + ".out.log"), File.ReadLines(prefix + ".err.log"), options.Label);
+2026-12-01T16:18:19.3841366Z                 receipt.ResultLineCount = validation.ResultCount;
+2026-12-01T16:18:19.3841763Z                 receipt.RuntimeErrorLineCount = validation.ErrorCount;
+2026-12-01T16:18:19.3842348Z                 receipt.RuntimeErrorExamples.AddRange(validation.ErrorExamples);
+2026-12-01T16:18:19.3842778Z                 receipt.Failures.AddRange(validation.Failures);
+2026-12-01T16:18:19.3843130Z                 row = validation.Row;
+2026-12-01T16:18:19.3843525Z                 if (row != null) SaveNew(prefix + ".raw-result.json", row);
+2026-12-01T16:18:19.3843842Z             }
+2026-12-01T16:18:19.3844168Z             catch (Exception error) { receipt.Failures.Add("Output validation: " + error.Message); }
+2026-12-01T16:18:19.3844680Z             if (!receipt.NativeJoined || receipt.NativeExitCode != 0)
+2026-12-01T16:18:19.3845194Z                 receipt.Failures.Add("Native process did not join with exit code zero (actual exit: " + receipt.NativeExitCode?.ToString() + ").");
+2026-12-01T16:18:19.3845802Z             if (!receipt.PipesDrained) receipt.Failures.Add("Native stdout/stderr did not drain completely.");
+2026-12-01T16:18:19.3846244Z             receipt.CompletedUtc = DateTime.UtcNow;
+2026-12-01T16:18:19.3846767Z             foreach (string suffix in new[] { ".log", ".out.log", ".err.log", ".inputs-before.json", ".inputs-after.json", ".identity.json", ".raw-result.json" })
+2026-12-01T16:18:19.3847593Z             {
+2026-12-01T16:18:19.3847834Z                 string path = prefix + suffix;
+2026-12-01T16:18:19.3848221Z                 try { if (File.Exists(path)) receipt.ArtifactSha256[Path.GetFileName(path)] = Digest(path); }
+2026-12-01T16:18:19.3848727Z                 catch (Exception error) { receipt.Failures.Add("Artifact hash: " + error.Message); }
+2026-12-01T16:18:19.3849099Z             }
+2026-12-01T16:18:19.3849370Z             receipt.Passed = receipt.Failures.Count == 0 && row != null;
+2026-12-01T16:18:19.3849701Z             if (receipt.Passed)
+2026-12-01T16:18:19.3849919Z             {
+2026-12-01T16:18:19.3850327Z                 row!["run_identity"] = JsonSerializer.SerializeToNode(new { label = receipt.Label, started_utc = receipt.StartedUtc,
+2026-12-01T16:18:19.3850955Z                     completed_utc = receipt.CompletedUtc, assembly_sha256 = receipt.AssemblySha256, fixture_sha256 = receipt.FixtureSha256,
+2026-12-01T16:18:19.3851545Z                     engine_sha256 = receipt.EngineSha256, controller_sha256 = receipt.ControllerSha256,
+2026-12-01T16:18:19.3852366Z                     receipt = prefix + ".receipt.json", inputs_before_sha256 = receipt.ArtifactSha256[Path.GetFileName(prefix + ".inputs-before.json")],
+2026-12-01T16:18:19.3853033Z                     inputs_after_sha256 = receipt.ArtifactSha256[Path.GetFileName(prefix + ".inputs-after.json")], scope = receipt.Scope });
+2026-12-01T16:18:19.3853553Z                 row["engine_exit_code"] = receipt.NativeExitCode;
+2026-12-01T16:18:19.3853979Z                 row["engine_log_sha256"] = receipt.ArtifactSha256[Path.GetFileName(prefix + ".log")];
+2026-12-01T16:18:19.3854341Z                 try
+2026-12-01T16:18:19.3854568Z                 {
+2026-12-01T16:18:19.3854782Z                     SaveNew(prefix + ".json", row);
+2026-12-01T16:18:19.3855188Z                     receipt.ArtifactSha256[Path.GetFileName(prefix + ".json")] = Digest(prefix + ".json");
+2026-12-01T16:18:19.3855578Z                 }
+2026-12-01T16:18:19.3855989Z                 catch (Exception error) { receipt.Passed = false; receipt.Failures.Add("Accepted-result write: " + error.Message); }
+2026-12-01T16:18:19.3856405Z             }
+2026-12-01T16:18:19.3856619Z             WriteReceipt(receiptFile, receipt);
+2026-12-01T16:18:19.3856897Z         }
+2026-12-01T16:18:19.3857443Z         Console.WriteLine($"throughput-capture {options.Label}: {(receipt.Passed ? "PASS" : "FAIL")}; native exit {receipt.NativeExitCode?.ToString() ?? "unavailable"}; receipt {prefix}.receipt.json");
+2026-12-01T16:18:19.3858188Z         foreach (string failure in receipt.Failures) Console.Error.WriteLine(failure);
+2026-12-01T16:18:19.3858531Z         return receipt;
+2026-12-01T16:18:19.3858737Z     }
+2026-12-01T16:18:19.3858880Z 
+2026-12-01T16:18:19.3859094Z     private static async Task RunOwnedAsync(ProcessStartInfo start, Receipt receipt, Limits limits,
+2026-12-01T16:18:19.3859619Z         StreamWriter stdout, StreamWriter stderr, StreamWriter combined, Action<Process>? testKill)
+2026-12-01T16:18:19.3860000Z     {
+2026-12-01T16:18:19.3860236Z         receipt.AttemptedExecutable = start.FileName;
+2026-12-01T16:18:19.3860566Z         receipt.NativeArguments = start.ArgumentList.ToArray();
+2026-12-01T16:18:19.3860930Z         using var process = new Process { StartInfo = start };
+2026-12-01T16:18:19.3861277Z         Task? output = null, errors = null;
+2026-12-01T16:18:19.3861594Z         object logLock = new();
+2026-12-01T16:18:19.3861849Z         var timer = Stopwatch.StartNew();
+2026-12-01T16:18:19.3862212Z         try
+2026-12-01T16:18:19.3862439Z         {
+2026-12-01T16:18:19.3862672Z             receipt.NativeStartedUtc = DateTime.UtcNow;
+2026-12-01T16:18:19.3863126Z             if (!process.Start()) throw new IOException("Could not start owned native process.");
+2026-12-01T16:18:19.3863527Z             receipt.NativePid = process.Id;
+2026-12-01T16:18:19.3863939Z             output = PumpAsync(process.StandardOutput, stdout, combined, logLock, false);
+2026-12-01T16:18:19.3864424Z             errors = PumpAsync(process.StandardError, stderr, combined, logLock, true);
+2026-12-01T16:18:19.3864833Z             Task exited = process.WaitForExitAsync();
+2026-12-01T16:18:19.3865140Z             while (!exited.IsCompleted)
+2026-12-01T16:18:19.3865450Z             {
+2026-12-01T16:18:19.3865684Z                 if (timer.Elapsed >= limits.Deadline)
+2026-12-01T16:18:19.3866097Z                 { receipt.Failures.Add("Native process exceeded the fixed deadline."); break; }
+2026-12-01T16:18:19.3866475Z                 try
+2026-12-01T16:18:19.3866700Z                 {
+2026-12-01T16:18:19.3866951Z                     process.Refresh();
+2026-12-01T16:18:19.3867249Z                     if (!process.HasExited)
+2026-12-01T16:18:19.3867542Z                     {
+2026-12-01T16:18:19.3867830Z                         long bytes = process.PrivateMemorySize64;
+2026-12-01T16:18:19.3868282Z                         receipt.SampledPeakPrivateBytes = Math.Max(receipt.SampledPeakPrivateBytes ?? 0, bytes);
+2026-12-01T16:18:19.3868962Z                         if (bytes > limits.MemoryBytes) { receipt.Failures.Add("Native process exceeded the fixed private-memory bound."); break; }
+2026-12-01T16:18:19.3869447Z                     }
+2026-12-01T16:18:19.3869695Z                 }
+2026-12-01T16:18:19.3870178Z                 catch (Exception error) when ((error is InvalidOperationException or System.ComponentModel.Win32Exception) && process.HasExited) { }
+2026-12-01T16:18:19.3870735Z                 TimeSpan remaining = limits.Deadline - timer.Elapsed;
+2026-12-01T16:18:19.3871085Z                 if (remaining > TimeSpan.Zero)
+2026-12-01T16:18:19.3871568Z                     await Task.WhenAny(exited, Task.Delay(TimeSpan.FromMilliseconds(Math.Min(500, remaining.TotalMilliseconds))));
+2026-12-01T16:18:19.3872160Z             }
+2026-12-01T16:18:19.3872397Z         }
+2026-12-01T16:18:19.3872612Z         finally
+2026-12-01T16:18:19.3872846Z         {
+2026-12-01T16:18:19.3873081Z             if (receipt.NativePid.HasValue)
+2026-12-01T16:18:19.3873414Z             {
+2026-12-01T16:18:19.3873648Z                 if (!process.HasExited)
+2026-12-01T16:18:19.3873910Z                 {
+2026-12-01T16:18:19.3874167Z                     receipt.KillRequested = true;
+2026-12-01T16:18:19.3874580Z                     try { if (testKill != null) testKill(process); else process.Kill(entireProcessTree: true); }
+2026-12-01T16:18:19.3875262Z                     catch (Exception error) when ((error is InvalidOperationException or System.ComponentModel.Win32Exception) && process.HasExited) { }
+2026-12-01T16:18:19.3875941Z                     catch (Exception error) { receipt.Failures.Add("Owned native termination request failed: " + error.Message); }
+2026-12-01T16:18:19.3876361Z                 }
+2026-12-01T16:18:19.3876593Z                 try
+2026-12-01T16:18:19.3876819Z                 {
+2026-12-01T16:18:19.3877163Z                     await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(10));
+2026-12-01T16:18:19.3877594Z                     receipt.NativeExitCode = process.ExitCode;
+2026-12-01T16:18:19.3877915Z                     receipt.NativeJoined = true;
+2026-12-01T16:18:19.3878260Z                     receipt.NativeCompletedUtc = DateTime.UtcNow;
+2026-12-01T16:18:19.3878642Z                     receipt.NativeElapsedMs = timer.Elapsed.TotalMilliseconds;
+2026-12-01T16:18:19.3879064Z                 }
+2026-12-01T16:18:19.3879481Z                 catch (Exception error) { receipt.Failures.Add("Owned native process did not join: " + error.Message); }
+2026-12-01T16:18:19.3879910Z                 if (output != null && errors != null)
+2026-12-01T16:18:19.3880197Z                 {
+2026-12-01T16:18:19.3880595Z                     try { await Task.WhenAll(output, errors).WaitAsync(TimeSpan.FromSeconds(10)); receipt.PipesDrained = true; }
+2026-12-01T16:18:19.3881066Z                     catch (Exception error)
+2026-12-01T16:18:19.3881365Z                     {
+2026-12-01T16:18:19.3881691Z                         receipt.Failures.Add("Owned native pipe drain failed: " + error.Message);
+2026-12-01T16:18:19.3882290Z                         process.StandardOutput.Dispose(); process.StandardError.Dispose();
+2026-12-01T16:18:19.3882785Z                         try { await Task.WhenAll(output, errors).WaitAsync(TimeSpan.FromSeconds(1)); }
+2026-12-01T16:18:19.3883348Z                         catch (Exception) { /* The bounded drain failure above remains fatal. */ }
+2026-12-01T16:18:19.3883738Z                     }
+2026-12-01T16:18:19.3883965Z                 }
+2026-12-01T16:18:19.3884198Z             }
+2026-12-01T16:18:19.3884433Z         }
+2026-12-01T16:18:19.3884688Z     }
+2026-12-01T16:18:19.3884808Z 
+2026-12-01T16:18:19.3885082Z     private static async Task PumpAsync(StreamReader reader, StreamWriter stream, StreamWriter combined, object gate, bool error)
+2026-12-01T16:18:19.3885548Z     {
+2026-12-01T16:18:19.3885791Z         while (await reader.ReadLineAsync() is { } line)
+2026-12-01T16:18:19.3886076Z         {
+2026-12-01T16:18:19.3886293Z             stream.WriteLine(line);
+2026-12-01T16:18:19.3886555Z             lock (gate) combined.WriteLine(line);
+2026-12-01T16:18:19.3886983Z             if (error) Console.Error.WriteLine(line); else Console.WriteLine(line);
+2026-12-01T16:18:19.3887312Z         }
+2026-12-01T16:18:19.3887526Z     }
+2026-12-01T16:18:19.3887605Z 
+2026-12-01T16:18:19.3887947Z     internal sealed record OutputValidation(JsonObject? Row, int ResultCount, int ErrorCount, string[] ErrorExamples, string[] Failures);
+2026-12-01T16:18:19.3888588Z     internal static OutputValidation ValidateOutput(IEnumerable<string> output, IEnumerable<string> errors, string label)
+2026-12-01T16:18:19.3889033Z     {
+2026-12-01T16:18:19.3889270Z         var resultLines = new List<string>();
+2026-12-01T16:18:19.3889545Z         var examples = new List<string>();
+2026-12-01T16:18:19.3889814Z         var failures = new List<string>();
+2026-12-01T16:18:19.3890081Z         int errorCount = 0, stderrResults = 0;
+2026-12-01T16:18:19.3890442Z         foreach (var source in new[] { (Lines: output, Error: false), (Lines: errors, Error: true) })
+2026-12-01T16:18:19.3890877Z         foreach (string line in source.Lines)
+2026-12-01T16:18:19.3891124Z         {
+2026-12-01T16:18:19.3891449Z             if (IsRuntimeError(line)) { errorCount++; if (examples.Count < 32) examples.Add(line); }
+2026-12-01T16:18:19.3891895Z             if (!line.StartsWith(ResultPrefix, StringComparison.Ordinal)) continue;
+2026-12-01T16:18:19.3892378Z             if (source.Error) stderrResults++;
+2026-12-01T16:18:19.3892757Z             resultLines.Add(line[ResultPrefix.Length..]);
+2026-12-01T16:18:19.3893029Z         }
+2026-12-01T16:18:19.3893448Z         if (errorCount != 0) failures.Add($"Native log contains {errorCount} error/fatal/leak line(s); examples and full logs are retained.");
+2026-12-01T16:18:19.3893930Z         if (resultLines.Count != 1 || stderrResults != 0)
+2026-12-01T16:18:19.3894318Z             failures.Add("Expected exactly one fresh throughput result on this process's stdout.");
+2026-12-01T16:18:19.3894720Z         JsonObject? row = null;
+2026-12-01T16:18:19.3895076Z         if (resultLines.Count == 1 && stderrResults == 0)
+2026-12-01T16:18:19.3895378Z         {
+2026-12-01T16:18:19.3895592Z             try
+2026-12-01T16:18:19.3895797Z             {
+2026-12-01T16:18:19.3896207Z                 using JsonDocument document = JsonDocument.Parse(resultLines[0]);
+2026-12-01T16:18:19.3896635Z                 RejectDuplicateProperties(document.RootElement);
+2026-12-01T16:18:19.3896980Z                 var root = document.RootElement;
+2026-12-01T16:18:19.3897404Z                 if (root.ValueKind != JsonValueKind.Object) throw new JsonException("Result must be an object.");
+2026-12-01T16:18:19.3897980Z                 if (!root.TryGetProperty("label", out var value) || value.ValueKind != JsonValueKind.String || value.GetString() != label)
+2026-12-01T16:18:19.3898503Z                     failures.Add("Benchmark label mismatch.");
+2026-12-01T16:18:19.3898971Z                 if (!root.TryGetProperty("holes", out value) || !value.TryGetInt64(out long holes) || holes != 0 ||
+2026-12-01T16:18:19.3899553Z                     !root.TryGetProperty("coverage_samples", out value) || !value.TryGetInt64(out long samples) || samples <= 0 ||
+2026-12-01T16:18:19.3900155Z                     !root.TryGetProperty("distance_metres", out value) || !value.TryGetDouble(out double distance) || distance != 420)
+2026-12-01T16:18:19.3900673Z                     failures.Add("Full 420-metre route and zero-hole coverage gate failed.");
+2026-12-01T16:18:19.3901159Z                 // These are the unchanged comparison's inputs, not new timing thresholds.
+2026-12-01T16:18:19.3901715Z                 foreach (string metric in new[] { "first_visible_ms", "terrain_complete_ms", "initial_complete_ms", "cave_discovery_ms",
+2026-12-01T16:18:19.3902425Z                              "streaming_p95_ms", "streaming_p99_ms", "settle_after_flight_ms", "headless_process_p95_ms" })
+2026-12-01T16:18:19.3903026Z                     if (!root.TryGetProperty(metric, out value) || !value.TryGetDouble(out double number) || !double.IsFinite(number) || number < 0)
+2026-12-01T16:18:19.3903603Z                         failures.Add("Invalid benchmark metric: " + metric);
+2026-12-01T16:18:19.3904016Z                 row = JsonNode.Parse(resultLines[0])!.AsObject();
+2026-12-01T16:18:19.3904319Z             }
+2026-12-01T16:18:19.3904717Z             catch (Exception error) when (error is JsonException or InvalidOperationException or FormatException)
+2026-12-01T16:18:19.3905197Z             { failures.Add("Invalid throughput JSON: " + error.Message); }
+2026-12-01T16:18:19.3905517Z         }
+2026-12-01T16:18:19.3905911Z         return new(row, resultLines.Count, errorCount, examples.ToArray(), failures.ToArray());
+2026-12-01T16:18:19.3906292Z     }
+2026-12-01T16:18:19.3906382Z 
+2026-12-01T16:18:19.3906565Z     internal static bool IsRuntimeError(string line)
+2026-12-01T16:18:19.3906854Z     {
+2026-12-01T16:18:19.3907245Z         foreach (string token in new[] { "ERROR:", "SCRIPT ERROR", "Assertion failed", "Parse Error", "FATAL", "Unhandled exception",
+2026-12-01T16:18:19.3908782Z                      "Disposable not registered", "Handle is not initialized", "leaked at exit", "ObjectDB instances leaked",
+2026-12-01T16:18:19.3909302Z                      "resources still in use", "RID allocations", "Segmentation fault", "dumped core" })
+2026-12-01T16:18:19.3909774Z             if (line.Contains(token, StringComparison.OrdinalIgnoreCase)) return true;
+2026-12-01T16:18:19.3910240Z         return line.Contains("WARNING", StringComparison.OrdinalIgnoreCase) &&
+2026-12-01T16:18:19.3910801Z             (line.Contains("leak", StringComparison.OrdinalIgnoreCase) || line.Contains("still in use", StringComparison.OrdinalIgnoreCase));
+2026-12-01T16:18:19.3911335Z     }
+2026-12-01T16:18:19.3911437Z 
+2026-12-01T16:18:19.3911633Z     private static void RejectDuplicateProperties(JsonElement value)
+2026-12-01T16:18:19.3911964Z     {
+2026-12-01T16:18:19.3912353Z         if (value.ValueKind == JsonValueKind.Object)
+2026-12-01T16:18:19.3912628Z         {
+2026-12-01T16:18:19.3912932Z             var names = new HashSet<string>(StringComparer.Ordinal);
+2026-12-01T16:18:19.3913327Z             foreach (var property in value.EnumerateObject())
+2026-12-01T16:18:19.3913962Z             { if (!names.Add(property.Name)) throw new JsonException("Duplicate JSON property: " + property.Name); RejectDuplicateProperties(property.Value); }
+2026-12-01T16:18:19.3914478Z         }
+2026-12-01T16:18:19.3914894Z         else if (value.ValueKind == JsonValueKind.Array) foreach (var item in value.EnumerateArray()) RejectDuplicateProperties(item);
+2026-12-01T16:18:19.3915416Z     }
+2026-12-01T16:18:19.3915517Z 
+2026-12-01T16:18:19.3915690Z     internal static Snapshot CaptureInputs(Options options)
+2026-12-01T16:18:19.3916001Z     {
+2026-12-01T16:18:19.3916269Z         var result = new Snapshot();
+2026-12-01T16:18:19.3916559Z         var paths = new SortedSet<string>(StringComparer.Ordinal);
+2026-12-01T16:18:19.3916923Z         string project = Path.GetFullPath(options.Project);
+2026-12-01T16:18:19.3917331Z         result.OverridePresent = File.Exists(Path.Combine(project, "override.cfg"));
+2026-12-01T16:18:19.3917834Z         if (result.OverridePresent) result.Errors.Add("override.cfg is not allowed during a benchmark.");
+2026-12-01T16:18:19.3918400Z         string[] directories = { "scripts", "tools/csharp", "config", "scenes", "shaders", "data/caves", ".godot/mono/temp/bin/Debug" };
+2026-12-01T16:18:19.3918829Z         foreach (string relative in directories)
+2026-12-01T16:18:19.3919110Z         {
+2026-12-01T16:18:19.3919609Z             try { foreach (string path in EnumerateRegularFiles(Path.Combine(project, relative))) paths.Add(Path.GetRelativePath(project, path).Replace('\\', '/')); }
+2026-12-01T16:18:19.3920280Z             catch (Exception error) { result.Errors.Add("Input inventory " + relative + ": " + error.Message); }
+2026-12-01T16:18:19.3920648Z         }
+2026-12-01T16:18:19.3920826Z         try
+2026-12-01T16:18:19.3921041Z         {
+2026-12-01T16:18:19.3921368Z             foreach (string path in Directory.EnumerateFiles(project))
+2026-12-01T16:18:19.3921696Z             {
+2026-12-01T16:18:19.3921930Z                 string name = Path.GetFileName(path);
+2026-12-01T16:18:19.3922550Z                 if (name is "project.godot" or "global.json" or "packages.lock.json" || name.Equals("NuGet.Config", StringComparison.OrdinalIgnoreCase) ||
+2026-12-01T16:18:19.3923325Z                     new[] { ".csproj", ".props", ".targets", ".sln" }.Contains(Path.GetExtension(name), StringComparer.OrdinalIgnoreCase)) paths.Add(name);
+2026-12-01T16:18:19.3923812Z             }
+2026-12-01T16:18:19.3924148Z             ValidateCompileContract(Path.Combine(project, "PredatorIsle.csproj"));
+2026-12-01T16:18:19.3924484Z         }
+2026-12-01T16:18:19.3924788Z         catch (Exception error) { result.Errors.Add("Build input contract: " + error.Message); }
+2026-12-01T16:18:19.3925419Z         foreach (string required in new[] { "project.godot", "PredatorIsle.csproj", "global.json", AssemblyPath, FixturePath, ScenePath }) paths.Add(required);
+2026-12-01T16:18:19.3925978Z         foreach (string relative in paths)
+2026-12-01T16:18:19.3926239Z         {
+2026-12-01T16:18:19.3926436Z             try
+2026-12-01T16:18:19.3926671Z             {
+2026-12-01T16:18:19.3927017Z                 string path = Path.Combine(project, relative);
+2026-12-01T16:18:19.3927580Z                 if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0) throw new IOException("Symbolic/reparse input is outside this guard's contract.");
+2026-12-01T16:18:19.3928180Z                 result.Files.Add(relative, Digest(path));
+2026-12-01T16:18:19.3928467Z             }
+2026-12-01T16:18:19.3928797Z             catch (Exception error) { result.Errors.Add("Input " + relative + ": " + error.Message); }
+2026-12-01T16:18:19.3929195Z         }
+2026-12-01T16:18:19.3929420Z         try
+2026-12-01T16:18:19.3929673Z         {
+2026-12-01T16:18:19.3929940Z             string assembly = Path.Combine(project, AssemblyPath);
+2026-12-01T16:18:19.3930290Z             DateTime built = File.GetLastWriteTimeUtc(assembly);
+2026-12-01T16:18:19.3930771Z             string[] sources = paths.Where(path => path.EndsWith(".cs", StringComparison.OrdinalIgnoreCase) &&
+2026-12-01T16:18:19.3931497Z                 (path.StartsWith("scripts/csharp/", StringComparison.Ordinal) || path.StartsWith("tools/csharp/", StringComparison.Ordinal))).ToArray();
+2026-12-01T16:18:19.3932191Z             result.CompiledSourceCount = sources.Length;
+2026-12-01T16:18:19.3932718Z             if (!File.Exists(assembly) || sources.Length == 0 || sources.Any(path => File.GetLastWriteTimeUtc(Path.Combine(project, path)) > built))
+2026-12-01T16:18:19.3933346Z                 result.Errors.Add("Build the target project first: its PE is missing or older than its C# compile inputs.");
+2026-12-01T16:18:19.3933837Z             result.EngineSha256 = Digest(options.Engine);
+2026-12-01T16:18:19.3934260Z             result.ControllerSha256 = Digest(typeof(ThroughputCapture).Assembly.Location);
+2026-12-01T16:18:19.3934667Z         }
+2026-12-01T16:18:19.3935000Z         catch (Exception error) { result.Errors.Add("Executable identity: " + error.Message); }
+2026-12-01T16:18:19.3935363Z         return result;
+2026-12-01T16:18:19.3935625Z     }
+2026-12-01T16:18:19.3935775Z 
+2026-12-01T16:18:19.3935944Z     // Both compared revisions use this explicit contract. Fail closed if a
+2026-12-01T16:18:19.3936405Z     // future project adds default/external compile inputs instead of claiming
+2026-12-01T16:18:19.3936811Z     // that the same two source globs still describe the compiled program.
+2026-12-01T16:18:19.3937187Z     private static void ValidateCompileContract(string path)
+2026-12-01T16:18:19.3937558Z     {
+2026-12-01T16:18:19.3937769Z         var xml = XDocument.Load(path);
+2026-12-01T16:18:19.3938219Z         if (xml.Descendants("EnableDefaultCompileItems").SingleOrDefault()?.Value.Trim() != "false" || xml.Descendants("Import").Any())
+2026-12-01T16:18:19.3938884Z             throw new InvalidOperationException("Unsupported default or imported C# compile contract.");
+2026-12-01T16:18:19.3939301Z         var items = xml.Descendants("Compile").ToArray();
+2026-12-01T16:18:19.3939783Z         var expected = new HashSet<string>(new[] { "scripts/csharp/**/*.cs", "tools/csharp/**/*.cs" }, StringComparer.Ordinal);
+2026-12-01T16:18:19.3940400Z         if (items.Length != expected.Count || items.Any(item => item.AncestorsAndSelf().Any(parent => parent.Attribute("Condition") != null) ||
+2026-12-01T16:18:19.3940951Z                 item.Attributes().Count() != 1 || item.Attribute("Include") == null ||
+2026-12-01T16:18:19.3941361Z                 !expected.Remove(item.Attribute("Include")!.Value.Replace('\\', '/'))))
+2026-12-01T16:18:19.3941857Z             throw new InvalidOperationException("Unsupported C# compile inputs; extend the guarded inventory explicitly.");
+2026-12-01T16:18:19.3942469Z     }
+2026-12-01T16:18:19.3942592Z 
+2026-12-01T16:18:19.3942750Z     private static IEnumerable<string> EnumerateRegularFiles(string root)
+2026-12-01T16:18:19.3943103Z     {
+2026-12-01T16:18:19.3943386Z         if (!Directory.Exists(root)) throw new DirectoryNotFoundException(root);
+2026-12-01T16:18:19.3943929Z         if ((File.GetAttributes(root) & FileAttributes.ReparsePoint) != 0) throw new IOException("Symbolic/reparse directories are not supported.");
+2026-12-01T16:18:19.3944513Z         foreach (string path in Directory.EnumerateFileSystemEntries(root))
+2026-12-01T16:18:19.3944830Z         {
+2026-12-01T16:18:19.3945094Z             var attributes = File.GetAttributes(path);
+2026-12-01T16:18:19.3945527Z             if ((attributes & FileAttributes.ReparsePoint) != 0) throw new IOException("Symbolic/reparse input: " + path);
+2026-12-01T16:18:19.3946114Z             if ((attributes & FileAttributes.Directory) != 0) { foreach (string child in EnumerateRegularFiles(path)) yield return child; }
+2026-12-01T16:18:19.3946597Z             else yield return path;
+2026-12-01T16:18:19.3946834Z         }
+2026-12-01T16:18:19.3947059Z     }
+2026-12-01T16:18:19.3947151Z 
+2026-12-01T16:18:19.3947444Z     internal static bool SameInputs(Snapshot before, Snapshot after) => before.Errors.Count == 0 && after.Errors.Count == 0 &&
+2026-12-01T16:18:19.3948244Z         !before.OverridePresent && !after.OverridePresent && before.EngineSha256 == after.EngineSha256 && before.ControllerSha256 == after.ControllerSha256 &&
+2026-12-01T16:18:19.3948901Z         before.Files.Count == after.Files.Count && before.Files.SequenceEqual(after.Files);
+2026-12-01T16:18:19.3949543Z     internal static string Digest(string path) { using var stream = File.OpenRead(path); return Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant(); }
+2026-12-01T16:18:19.3950416Z     private static StreamWriter NewLog(string path) => new(new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read), new UTF8Encoding(false)) { AutoFlush = true };
+2026-12-01T16:18:19.3951030Z     internal static void SaveNew(string path, object value)
+2026-12-01T16:18:19.3951641Z     { using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read); JsonSerializer.Serialize(stream, value, JsonOptions); stream.Flush(true); }
+2026-12-01T16:18:19.3952426Z     private static void WriteReceipt(FileStream stream, Receipt receipt)
+2026-12-01T16:18:19.3952994Z     { stream.Position = 0; stream.SetLength(0); JsonSerializer.Serialize(stream, receipt, JsonOptions); stream.Flush(true); }
+2026-12-01T16:18:19.3953452Z }
+2026-12-01T16:18:19.3953552Z 
+2026-12-01T16:18:19.3953775Z ===== END proposed-build37-cohort/aggregator/contract/ThroughputCapture.cs =====
+2026-12-01T16:18:19.3954066Z 
+2026-12-01T16:18:19.3954180Z ===== BEGIN proposed-build37-cohort/plan-v2.json =====
+2026-12-01T16:18:19.3954508Z Original bytes: 16902
+2026-12-01T16:18:19.3955085Z 052b8ddc1c772f75ffbbc901f8e478fcbd6337ac00203069f3f4676ca345cedc  /home/runner/work/_temp/transition-cohort-source/materialized/proposed-build37-cohort/plan-v2.json
+2026-12-01T16:18:19.3955657Z {
+2026-12-01T16:18:19.3955890Z   "schema_version": 1,
+2026-12-01T16:18:19.3956194Z   "created_utc": "2026-12-01T12:38:19.066083+00:00",
+2026-12-01T16:18:19.3956540Z   "not_before_utc": "2026-12-01T12:38:19.066083+00:00",
+2026-12-01T16:18:19.3957309Z   "status": "Frozen corrected transport plan. Prior setup was rejected by stale-output gate before any native process; no performance sample was launched. Runtime, controller, game PE, input maps, fixture, quality and limits are unchanged.",
+2026-12-01T16:18:19.3958018Z   "supersedes": {
+2026-12-01T16:18:19.3958400Z     "path": "/workspace/scratch/652c81619d58/verification/proposed-prewarm35-cohort/plan.json",
+2026-12-01T16:18:19.3958862Z     "sha256": "781880753462d75857923646e8176d495e813a20381444722379bb92863ecc67",
+2026-12-01T16:18:19.3959237Z     "executed_as_cohort": false
+2026-12-01T16:18:19.3959518Z   },
+2026-12-01T16:18:19.3959860Z   "output_directory": "/workspace/scratch/652c81619d58/verification/controlled-build37-v2",
+2026-12-01T16:18:19.3960325Z   "dotnet_path": "/workspace/scratch/652c81619d58/runtime/dotnet8/dotnet",
+2026-12-01T16:18:19.3960844Z   "engine_path": "/workspace/scratch/652c81619d58/runtime/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64",
+2026-12-01T16:18:19.3961442Z   "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+2026-12-01T16:18:19.3962173Z   "controller_path": "/workspace/scratch/652c81619d58/predator-isle/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll",
+2026-12-01T16:18:19.3962797Z   "controller_sha256": "2a5dc97d0c0bc5857bbf3105beae128d593189b423b2d2dd3c1abcce13bd4631",
+2026-12-01T16:18:19.3963204Z   "renderer": "mobile",
+2026-12-01T16:18:19.3963533Z   "native_deadline_seconds": 180,
+2026-12-01T16:18:19.3963836Z   "memory_limit_bytes": 2147483648,
+2026-12-01T16:18:19.3964138Z   "required_environment": {
+2026-12-01T16:18:19.3964473Z     "DOTNET_ROOT": "/workspace/scratch/652c81619d58/runtime/dotnet8",
+2026-12-01T16:18:19.3964813Z     "DOTNET_ROLL_FORWARD": "LatestMinor",
+2026-12-01T16:18:19.3965090Z     "PREDATOR_ISLE_TEST_DUMMY_AUDIO": "1",
+2026-12-01T16:18:19.3965398Z     "LP_NUM_THREADS": "2",
+2026-12-01T16:18:19.3965847Z     "GODOT_BIN": "/workspace/scratch/652c81619d58/runtime/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64"
+2026-12-01T16:18:19.3966412Z   },
+2026-12-01T16:18:19.3966628Z   "run_order": [
+2026-12-01T16:18:19.3966836Z     {
+2026-12-01T16:18:19.3967084Z       "label": "main-build37-v2-1",
+2026-12-01T16:18:19.3967351Z       "revision": "main"
+2026-12-01T16:18:19.3967604Z     },
+2026-12-01T16:18:19.3967861Z     {
+2026-12-01T16:18:19.3968079Z       "label": "candidate-build37-v2-1",
+2026-12-01T16:18:19.3968384Z       "revision": "candidate"
+2026-12-01T16:18:19.3968630Z     },
+2026-12-01T16:18:19.3968850Z     {
+2026-12-01T16:18:19.3969132Z       "label": "candidate-build37-v2-2",
+2026-12-01T16:18:19.3969404Z       "revision": "candidate"
+2026-12-01T16:18:19.3969647Z     },
+2026-12-01T16:18:19.3969834Z     {
+2026-12-01T16:18:19.3970052Z       "label": "main-build37-v2-2",
+2026-12-01T16:18:19.3970307Z       "revision": "main"
+2026-12-01T16:18:19.3970518Z     },
+2026-12-01T16:18:19.3970739Z     {
+2026-12-01T16:18:19.3970936Z       "label": "main-build37-v2-3",
+2026-12-01T16:18:19.3971197Z       "revision": "main"
+2026-12-01T16:18:19.3971418Z     },
+2026-12-01T16:18:19.3971601Z     {
+2026-12-01T16:18:19.3971817Z       "label": "candidate-build37-v2-3",
+2026-12-01T16:18:19.3972192Z       "revision": "candidate"
+2026-12-01T16:18:19.3972479Z     }
+2026-12-01T16:18:19.3972673Z   ],
+2026-12-01T16:18:19.3972860Z   "revisions": {
+2026-12-01T16:18:19.3973074Z     "main": {
+2026-12-01T16:18:19.3973343Z       "project": "/workspace/scratch/652c81619d58/predator-baseline",
+2026-12-01T16:18:19.3973770Z       "assembly_sha256": "6af2e0bf88b0a436f1f352496ca50524adf8bab0e5c0f0f7badb0301ae3c6d46",
+2026-12-01T16:18:19.3974385Z       "expected_inputs_path": "/workspace/scratch/652c81619d58/verification/proposed-build37-cohort/expected-main-inputs.json",
+2026-12-01T16:18:19.3975053Z       "expected_inputs_sha256": "cb7b674ffc571332925ade8a773a884ebdde7d4e7874dfde0ad859f8feec3712",
+2026-12-01T16:18:19.3975452Z       "guarded_file_count": 1269,
+2026-12-01T16:18:19.3975719Z       "compiled_source_count": 385,
+2026-12-01T16:18:19.3976009Z       "source_revision": "e6cee6926a680ca4d77893204673d366150698a2",
+2026-12-01T16:18:19.3976509Z       "identity_scope": "Unchanged original e6 with previously copied identical fixture and diagnostic scaffold"
+2026-12-01T16:18:19.3976894Z     },
+2026-12-01T16:18:19.3977116Z     "candidate": {
+2026-12-01T16:18:19.3977401Z       "project": "/workspace/scratch/652c81619d58/predator-isle",
+2026-12-01T16:18:19.3977797Z       "assembly_sha256": "de89d0033892f2195cadc6522b7a6f644f83c2780c9af335560c466fcd457552",
+2026-12-01T16:18:19.3978407Z       "expected_inputs_path": "/workspace/scratch/652c81619d58/verification/proposed-build37-cohort/expected-candidate-inputs.json",
+2026-12-01T16:18:19.3978986Z       "expected_inputs_sha256": "e8c3cf5157d05e70679255d66142a52ef68d6085661adf630d6bfb4f4260b00d",
+2026-12-01T16:18:19.3979415Z       "guarded_file_count": 1275,
+2026-12-01T16:18:19.3979682Z       "compiled_source_count": 426,
+2026-12-01T16:18:19.3979971Z       "source_revision": "a645d5726873226d88ae516330cc3f7c8fc263a9",
+2026-12-01T16:18:19.3980508Z       "identity_scope": "Build37 source manifest: checkpoint12 plus unpublished prewarm/cliff fixture and private-holder repair"
+2026-12-01T16:18:19.3980933Z     }
+2026-12-01T16:18:19.3981128Z   },
+2026-12-01T16:18:19.3981419Z   "shared_inputs_sha256": {
+2026-12-01T16:18:19.3981780Z     "NuGet.Config": "1fbdbefedd43806b33be9bcda416a60f5d1df3587c5e8a76ee7a551c17b8fc6b",
+2026-12-01T16:18:19.3982427Z     "PredatorIsle.csproj": "c9eaddc7eb38bb4e4c309a351a332081901d8efcca47af83377d80302907eead",
+2026-12-01T16:18:19.3982970Z     "config/biomes/alien_infected_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+2026-12-01T16:18:19.3983571Z     "config/biomes/badlands_settings.tres": "fa06f79700ec20f41e47485c80e06166f027cf133b381252ac6ef7d7c870a1cd",
+2026-12-01T16:18:19.3984130Z     "config/biomes/beach_settings.tres": "0e5672896dc859c17d2ae48270bc4d00bfc710e86fd2013f8fdc954b4f862e8b",
+2026-12-01T16:18:19.3984759Z     "config/biomes/crystal_wastes_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+2026-12-01T16:18:19.3985355Z     "config/biomes/desert_settings.tres": "c4d72234d97cbed71c45f6ecd9f0dc5880dd8d6e5f6ab1eb437ca8f1a7746fd8",
+2026-12-01T16:18:19.3985923Z     "config/biomes/forest_settings.tres": "7a7c7d4d06821db4e7f728de5e06927134523a8dd2ca0541be6772e1854ce120",
+2026-12-01T16:18:19.3986499Z     "config/biomes/insect_colony_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+2026-12-01T16:18:19.3987068Z     "config/biomes/jungle_settings.tres": "82cba24a81c42ff27606d460183b5e5b6f4398d2de205e5e9782cd39f2b2b8e4",
+2026-12-01T16:18:19.3987654Z     "config/biomes/mountain_settings.tres": "b46ba48253560bdc641e89c51dfd0cc80b835bbf094145625dceb432ae72b405",
+2026-12-01T16:18:19.3988204Z     "config/biomes/quarry_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+2026-12-01T16:18:19.3988796Z     "config/biomes/radiation_wasteland_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+2026-12-01T16:18:19.3989393Z     "config/biomes/rocky_coast_settings.tres": "36113c701d66c92bbf22b80a1ac951a94d5c9c84cbb90f99eef3fbdb567c591d",
+2026-12-01T16:18:19.3989953Z     "config/biomes/savanna_settings.tres": "63f8dafe42cabdde338564863ea7d8379d3965cac7658441acaa361f96230d04",
+2026-12-01T16:18:19.3990604Z     "config/biomes/snow_settings.tres": "cb38b5a02ba4affd74550fc266deaf0da60b0648363eab21fe7f3eb0a683caf3",
+2026-12-01T16:18:19.3991187Z     "config/biomes/spore_forest_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+2026-12-01T16:18:19.3991782Z     "config/biomes/swamp_settings.tres": "c03e21e70d6cf3eeb07b55dfa049427a65d46019cd00b6a568cbda6412f7a382",
+2026-12-01T16:18:19.3992556Z     "config/biomes/tropical_settings.tres": "3c2c0622edc87334fc66c9cf6f7d80d51fa2e3e4d443fb1187c3c879f8b2f641",
+2026-12-01T16:18:19.3993152Z     "config/biomes/volcanic_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+2026-12-01T16:18:19.3993769Z     "config/biomes/wise_mountains_settings.tres": "1fb9ee7c85738d508951808619bc28c22c623ec6f64ad0f38240af9462531655",
+2026-12-01T16:18:19.3994398Z     "config/caves/biomes/crystal_cave_definition.tres": "7cc307275c9623cfcf9d74c670045b9ad3a408d854d1dd81409415b73c7066d7",
+2026-12-01T16:18:19.3995091Z     "config/caves/biomes/default_cave_definition.tres": "a47a9e569d1ea72d14e0d37e0aa2ddbf17628d9d1893d25fc6a7c8f3f8f6a308",
+2026-12-01T16:18:19.3995769Z     "config/caves/biomes/frozen_cave_definition.tres": "30481f67fed8f0a975033fc50c6eb7b107c5a3b70b09a812134f3d53de64594a",
+2026-12-01T16:18:19.3996377Z     "config/caves/biomes/magma_cave_definition.tres": "47ea96a71ff2d9142274670f2cd760e96e4a673f0598fa8074ed1c3b389a6fdd",
+2026-12-01T16:18:19.3997020Z     "config/caves/cave_biome_regions.tres": "ed4f7f828d1a966e8e68b5e669b50c48dc8f5ed69aa91c45c3d43bd8e5239af0",
+2026-12-01T16:18:19.3997608Z     "config/caves/cave_settings.tres": "9f3b687b20fab4365d95543c29c3efc210b30dbd75cd4d136e9dfabb1f15962e",
+2026-12-01T16:18:19.3998172Z     "config/rendering/cliff_normals.tres": "9e4ade365457fdd4962e526b1ff2cde9ceffd622ea5ba20b3fa63444148e516b",
+2026-12-01T16:18:19.3998803Z     "config/rendering/ground_materials.tres": "ecb7d1c4886b14d4b00884aa3c7754fd6204e3fb3c41d37a1469e69ecbde793a",
+2026-12-01T16:18:19.3999362Z     "config/world/terrain_rings.tres": "3b4071b58a3d1359078ada5e5a57b126e6162669d4f59471fca383b0522e2764",
+2026-12-01T16:18:19.3999947Z     "config/world/terrain_settings.tres": "59cf521f57ec644d0ad84d8f64eaa9adfe9ebab75661bca8c4805cc9f9260d76",
+2026-12-01T16:18:19.4000483Z     "global.json": "8cc8d308b97305bc79652f4af28c9e82706638cadbb74adbf7e67cd38ce1df61",
+2026-12-01T16:18:19.4000995Z     "project.godot": "5ccc4529306969ede00bc4015df83b9285890794863f97152496c02c1683b406",
+2026-12-01T16:18:19.4001480Z     "scenes/main.tscn": "c61e96d758eed5e2d6baa51a0e7224aff0d71453bca802fa261bc702efeb5975",
+2026-12-01T16:18:19.4002015Z     "tools/csharp/TerrainThroughputCheck.cs": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+2026-12-01T16:18:19.4002846Z     "tools/csharp/terrain_throughput_check.tscn": "6f27811bb35137a300202e11ba29e45421afd63d1771d8a3d6d53f791b9e66bd"
+2026-12-01T16:18:19.4003336Z   },
+2026-12-01T16:18:19.4003616Z   "candidate_build": {
+2026-12-01T16:18:19.4003983Z     "receipt_path": "/workspace/scratch/652c81619d58/verification/build37/build-receipt.json",
+2026-12-01T16:18:19.4004456Z     "receipt_sha256": "158fcef139c1c3e6f3713bbe5966653fab0e71839f1a96098576a53befb18bc1",
+2026-12-01T16:18:19.4005007Z     "source_manifest_path": "/workspace/scratch/652c81619d58/verification/build37/source-identity.json",
+2026-12-01T16:18:19.4005527Z     "source_manifest_sha256": "fd80fc4e54062534f8a8167e06f857e6e9d160af88fdb9c2e08f3c720658b3d7",
+2026-12-01T16:18:19.4005971Z     "source_manifest_files": 427,
+2026-12-01T16:18:19.4006251Z     "source_manifest_all_match": true,
+2026-12-01T16:18:19.4006527Z     "compile_sources_excluding_csproj": 426
+2026-12-01T16:18:19.4006842Z   },
+2026-12-01T16:18:19.4007064Z   "controller_source_sha256": {
+2026-12-01T16:18:19.4007497Z     "tools/csharp-runner/ThroughputCapture.cs": "02c586deeddc92a39a05d06c005d5958ba3ff1609be78df2b74d0752ffca6409",
+2026-12-01T16:18:19.4008183Z     "tools/csharp-runner/ThroughputCaptureChecks.cs": "9e4b9227f8fc5cce0e535898fff66eee11707bab13cba6425e4185d8e4baea52",
+2026-12-01T16:18:19.4008761Z     "tools/csharp-runner/Program.cs": "f5132895875981e1852a7310bdd705554a314d331105cbff26376bf79d8fe085",
+2026-12-01T16:18:19.4009387Z     "tools/csharp-runner/PredatorIsle.Checks.csproj": "2bd22a93f91330450f504600f1fcdb70e6ae3525ba465c2a885869321f341020"
+2026-12-01T16:18:19.4009823Z   },
+2026-12-01T16:18:19.4010044Z   "read_only_preflight": [
+2026-12-01T16:18:19.4010335Z     {
+2026-12-01T16:18:19.4010545Z       "revision": "main",
+2026-12-01T16:18:19.4010890Z       "pe_matches": true,
+2026-12-01T16:18:19.4011146Z       "compile_inputs": 385,
+2026-12-01T16:18:19.4011402Z       "guarded_files": 1269,
+2026-12-01T16:18:19.4011676Z       "sources_newer_than_pe": [],
+2026-12-01T16:18:19.4011981Z       "override_present": false,
+2026-12-01T16:18:19.4012401Z       "all_prior_31_configs_match": true
+2026-12-01T16:18:19.4012669Z     },
+2026-12-01T16:18:19.4012877Z     {
+2026-12-01T16:18:19.4013015Z       "revision": "candidate",
+2026-12-01T16:18:19.4013105Z       "pe_matches": true,
+2026-12-01T16:18:19.4013232Z       "compile_inputs": 426,
+2026-12-01T16:18:19.4013336Z       "guarded_files": 1275,
+2026-12-01T16:18:19.4013481Z       "sources_newer_than_pe": [],
+2026-12-01T16:18:19.4013620Z       "override_present": false,
+2026-12-01T16:18:19.4013724Z       "all_prior_31_configs_match": true
+2026-12-01T16:18:19.4013835Z     }
+2026-12-01T16:18:19.4013915Z   ],
+2026-12-01T16:18:19.4014030Z   "protocol": {
+2026-12-01T16:18:19.4014158Z     "run_order": [
+2026-12-01T16:18:19.4014254Z       "main-build37-v2-1",
+2026-12-01T16:18:19.4014387Z       "candidate-build37-v2-1",
+2026-12-01T16:18:19.4014503Z       "candidate-build37-v2-2",
+2026-12-01T16:18:19.4014624Z       "main-build37-v2-2",
+2026-12-01T16:18:19.4014761Z       "main-build37-v2-3",
+2026-12-01T16:18:19.4014855Z       "candidate-build37-v2-3"
+2026-12-01T16:18:19.4014969Z     ],
+2026-12-01T16:18:19.4015053Z     "commands": [
+2026-12-01T16:18:19.4015160Z       {
+2026-12-01T16:18:19.4015307Z         "label": "main-build37-v2-1",
+2026-12-01T16:18:19.4015388Z         "argv": [
+2026-12-01T16:18:19.4015581Z           "/workspace/scratch/652c81619d58/runtime/dotnet8/dotnet",
+2026-12-01T16:18:19.4015851Z           "/workspace/scratch/652c81619d58/predator-isle/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll",
+2026-12-01T16:18:19.4015977Z           "throughput-capture",
+2026-12-01T16:18:19.4016107Z           "--project",
+2026-12-01T16:18:19.4016241Z           "/workspace/scratch/652c81619d58/predator-baseline",
+2026-12-01T16:18:19.4016358Z           "--label",
+2026-12-01T16:18:19.4016450Z           "main-build37-v2-1",
+2026-12-01T16:18:19.4016620Z           "--output",
+2026-12-01T16:18:19.4016835Z           "/workspace/scratch/652c81619d58/verification/controlled-build37-v2"
+2026-12-01T16:18:19.4016915Z         ]
+2026-12-01T16:18:19.4017045Z       },
+2026-12-01T16:18:19.4017124Z       {
+2026-12-01T16:18:19.4017263Z         "label": "candidate-build37-v2-1",
+2026-12-01T16:18:19.4017386Z         "argv": [
+2026-12-01T16:18:19.4017519Z           "/workspace/scratch/652c81619d58/runtime/dotnet8/dotnet",
+2026-12-01T16:18:19.4017814Z           "/workspace/scratch/652c81619d58/predator-isle/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll",
+2026-12-01T16:18:19.4017909Z           "throughput-capture",
+2026-12-01T16:18:19.4018024Z           "--project",
+2026-12-01T16:18:19.4018190Z           "/workspace/scratch/652c81619d58/predator-isle",
+2026-12-01T16:18:19.4018290Z           "--label",
+2026-12-01T16:18:19.4018424Z           "candidate-build37-v2-1",
+2026-12-01T16:18:19.4018507Z           "--output",
+2026-12-01T16:18:19.4018701Z           "/workspace/scratch/652c81619d58/verification/controlled-build37-v2"
+2026-12-01T16:18:19.4018833Z         ]
+2026-12-01T16:18:19.4018913Z       },
+2026-12-01T16:18:19.4019023Z       {
+2026-12-01T16:18:19.4019129Z         "label": "candidate-build37-v2-2",
+2026-12-01T16:18:19.4019240Z         "argv": [
+2026-12-01T16:18:19.4019416Z           "/workspace/scratch/652c81619d58/runtime/dotnet8/dotnet",
+2026-12-01T16:18:19.4019686Z           "/workspace/scratch/652c81619d58/predator-isle/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll",
+2026-12-01T16:18:19.4019815Z           "throughput-capture",
+2026-12-01T16:18:19.4019899Z           "--project",
+2026-12-01T16:18:19.4020050Z           "/workspace/scratch/652c81619d58/predator-isle",
+2026-12-01T16:18:19.4020179Z           "--label",
+2026-12-01T16:18:19.4020277Z           "candidate-build37-v2-2",
+2026-12-01T16:18:19.4020439Z           "--output",
+2026-12-01T16:18:19.4020604Z           "/workspace/scratch/652c81619d58/verification/controlled-build37-v2"
+2026-12-01T16:18:19.4020714Z         ]
+2026-12-01T16:18:19.4020855Z       },
+2026-12-01T16:18:19.4020933Z       {
+2026-12-01T16:18:19.4021069Z         "label": "main-build37-v2-2",
+2026-12-01T16:18:19.4021150Z         "argv": [
+2026-12-01T16:18:19.4021351Z           "/workspace/scratch/652c81619d58/runtime/dotnet8/dotnet",
+2026-12-01T16:18:19.4021639Z           "/workspace/scratch/652c81619d58/predator-isle/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll",
+2026-12-01T16:18:19.4021725Z           "throughput-capture",
+2026-12-01T16:18:19.4021829Z           "--project",
+2026-12-01T16:18:19.4021950Z           "/workspace/scratch/652c81619d58/predator-baseline",
+2026-12-01T16:18:19.4022166Z           "--label",
+2026-12-01T16:18:19.4022321Z           "main-build37-v2-2",
+2026-12-01T16:18:19.4022399Z           "--output",
+2026-12-01T16:18:19.4022592Z           "/workspace/scratch/652c81619d58/verification/controlled-build37-v2"
+2026-12-01T16:18:19.4022667Z         ]
+2026-12-01T16:18:19.4022774Z       },
+2026-12-01T16:18:19.4022885Z       {
+2026-12-01T16:18:19.4022975Z         "label": "main-build37-v2-3",
+2026-12-01T16:18:19.4023076Z         "argv": [
+2026-12-01T16:18:19.4023204Z           "/workspace/scratch/652c81619d58/runtime/dotnet8/dotnet",
+2026-12-01T16:18:19.4023485Z           "/workspace/scratch/652c81619d58/predator-isle/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll",
+2026-12-01T16:18:19.4023620Z           "throughput-capture",
+2026-12-01T16:18:19.4023699Z           "--project",
+2026-12-01T16:18:19.4023846Z           "/workspace/scratch/652c81619d58/predator-baseline",
+2026-12-01T16:18:19.4023921Z           "--label",
+2026-12-01T16:18:19.4024043Z           "main-build37-v2-3",
+2026-12-01T16:18:19.4024155Z           "--output",
+2026-12-01T16:18:19.4024312Z           "/workspace/scratch/652c81619d58/verification/controlled-build37-v2"
+2026-12-01T16:18:19.4024414Z         ]
+2026-12-01T16:18:19.4024486Z       },
+2026-12-01T16:18:19.4024602Z       {
+2026-12-01T16:18:19.4024735Z         "label": "candidate-build37-v2-3",
+2026-12-01T16:18:19.4024858Z         "argv": [
+2026-12-01T16:18:19.4025010Z           "/workspace/scratch/652c81619d58/runtime/dotnet8/dotnet",
+2026-12-01T16:18:19.4025257Z           "/workspace/scratch/652c81619d58/predator-isle/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll",
+2026-12-01T16:18:19.4025370Z           "throughput-capture",
+2026-12-01T16:18:19.4025482Z           "--project",
+2026-12-01T16:18:19.4025596Z           "/workspace/scratch/652c81619d58/predator-isle",
+2026-12-01T16:18:19.4025695Z           "--label",
+2026-12-01T16:18:19.4025802Z           "candidate-build37-v2-3",
+2026-12-01T16:18:19.4025906Z           "--output",
+2026-12-01T16:18:19.4026100Z           "/workspace/scratch/652c81619d58/verification/controlled-build37-v2"
+2026-12-01T16:18:19.4026172Z         ]
+2026-12-01T16:18:19.4026271Z       }
+2026-12-01T16:18:19.4026345Z     ],
+2026-12-01T16:18:19.4026569Z     "output_directory": "/workspace/scratch/652c81619d58/verification/controlled-build37-v2",
+2026-12-01T16:18:19.4026704Z     "fresh_processes_per_revision": 3,
+2026-12-01T16:18:19.4026788Z     "engine_arguments": [
+2026-12-01T16:18:19.4026892Z       "--headless",
+2026-12-01T16:18:19.4026983Z       "--path",
+2026-12-01T16:18:19.4027087Z       "<tree>",
+2026-12-01T16:18:19.4027207Z       "--audio-driver",
+2026-12-01T16:18:19.4027282Z       "Dummy",
+2026-12-01T16:18:19.4027384Z       "--max-fps",
+2026-12-01T16:18:19.4027458Z       "60",
+2026-12-01T16:18:19.4027619Z       "res://tools/csharp/terrain_throughput_check.tscn",
+2026-12-01T16:18:19.4027728Z       "--",
+2026-12-01T16:18:19.4027817Z       "benchmark-label=<label>"
+2026-12-01T16:18:19.4027930Z     ],
+2026-12-01T16:18:19.4028021Z     "native_deadline_seconds": 180,
+2026-12-01T16:18:19.4028136Z     "memory_limit_bytes": 2147483648,
+2026-12-01T16:18:19.4028249Z     "workers": 4,
+2026-12-01T16:18:19.4028380Z     "saved_render_distance_metres": 23328,
+2026-12-01T16:18:19.4028495Z     "base_patch_metres": 32,
+2026-12-01T16:18:19.4028582Z     "nearby_vertex_metres": 1,
+2026-12-01T16:18:19.4028686Z     "profile": 1,
+2026-12-01T16:18:19.4028808Z     "shader_detail_quality": 0,
+2026-12-01T16:18:19.4028893Z     "generation_backend": 0,
+2026-12-01T16:18:19.4029018Z     "gpu_render_grids": false,
+2026-12-01T16:18:19.4029102Z     "upload_budget_ms": 1.5,
+2026-12-01T16:18:19.4029654Z     "cache_mebibytes": 128,
+2026-12-01T16:18:19.4029774Z     "world_seed": 73921,
+2026-12-01T16:18:19.4029863Z     "flight_distance_metres": 420,
+2026-12-01T16:18:19.4029986Z     "flight_speed_metres_per_second": 35,
+2026-12-01T16:18:19.4030080Z     "expected_initial_main_owners": 300,
+2026-12-01T16:18:19.4030199Z     "expected_render_width_metres": 60000,
+2026-12-01T16:18:19.4030702Z     "cache_policy": "Fresh process, same existing imported/baked resources; do not flush caches, clear bakes or regenerate worlds. Candidate owner count is recorded, not capped to erase required local refinement.",
+2026-12-01T16:18:19.4031100Z     "isolation": "No simultaneous builds, engine tests, renderers, profilers or decoder workloads; no edits to either tree, copied fixture, configuration or controller between runs.",
+2026-12-01T16:18:19.4031214Z     "no_extra_arguments": [
+2026-12-01T16:18:19.4031301Z       "terrain-thread-cpu",
+2026-12-01T16:18:19.4031402Z       "trace",
+2026-12-01T16:18:19.4031513Z       "--verbose"
+2026-12-01T16:18:19.4031585Z     ],
+2026-12-01T16:18:19.4032323Z     "profiling_environment": "No inherited DOTNET_EnableEventPipe, DOTNET_EventPipeConfig, DOTNET_DiagnosticPorts, COMPlus_EnableEventPipe or active profiling capture. Use existing runtime/env.sh for the same pinned local Godot/.NET paths."
+2026-12-01T16:18:19.4032416Z   },
+2026-12-01T16:18:19.4032520Z   "numerical_allowances": [
+2026-12-01T16:18:19.4032626Z     {
+2026-12-01T16:18:19.4032730Z       "metric": "first_visible_ms",
+2026-12-01T16:18:19.4032839Z       "ratio": 1.15,
+2026-12-01T16:18:19.4032917Z       "margin_ms": 150
+2026-12-01T16:18:19.4033017Z     },
+2026-12-01T16:18:19.4033123Z     {
+2026-12-01T16:18:19.4033264Z       "metric": "terrain_complete_ms",
+2026-12-01T16:18:19.4033366Z       "ratio": 1.1,
+2026-12-01T16:18:19.4033442Z       "margin_ms": 250
+2026-12-01T16:18:19.4033538Z     },
+2026-12-01T16:18:19.4033660Z     {
+2026-12-01T16:18:19.4033750Z       "metric": "initial_complete_ms",
+2026-12-01T16:18:19.4033855Z       "ratio": 1.1,
+2026-12-01T16:18:19.4033932Z       "margin_ms": 250
+2026-12-01T16:18:19.4034031Z     },
+2026-12-01T16:18:19.4034137Z     {
+2026-12-01T16:18:19.4034226Z       "metric": "cave_discovery_ms",
+2026-12-01T16:18:19.4034327Z       "ratio": 1.1,
+2026-12-01T16:18:19.4034406Z       "margin_ms": 250
+2026-12-01T16:18:19.4034512Z     },
+2026-12-01T16:18:19.4034633Z     {
+2026-12-01T16:18:19.4034721Z       "metric": "streaming_p95_ms",
+2026-12-01T16:18:19.4034821Z       "ratio": 1.1,
+2026-12-01T16:18:19.4034900Z       "margin_ms": 1
+2026-12-01T16:18:19.4035001Z     },
+2026-12-01T16:18:19.4035084Z     {
+2026-12-01T16:18:19.4035194Z       "metric": "streaming_p99_ms",
+2026-12-01T16:18:19.4035300Z       "ratio": 1.1,
+2026-12-01T16:18:19.4035378Z       "margin_ms": 2
+2026-12-01T16:18:19.4035474Z     }
+2026-12-01T16:18:19.4035574Z   ],
+2026-12-01T16:18:19.4035675Z   "limits": [
+2026-12-01T16:18:19.4036343Z     "This is the existing local e6 same-content counterpart with PE6af2\u2026, not historical CI1ff1a3e and not pre-overhaul4ef20db. The e6 worktree retains its previously copied common throughput fixture and diagnostic scaffold; its compiled PE is unchanged from prior controlled identities.",
+2026-12-01T16:18:19.4036543Z     "On-disk source/PE guards do not establish a loaded MVID; the unchanged fixture emits none.",
+2026-12-01T16:18:19.4037140Z     "Full input hashing is outside the fixture/native measurement interval and may warm the filesystem cache. It is identical capture policy on both sides; compare this new six-run cohort internally rather than pooling it with older capture policies.",
+2026-12-01T16:18:19.4037628Z     "The original throughput settlement oracle is unchanged and can complete before the terminal position receives a subsequent terrain tick; corrected saved-scene turn/stop evidence remains a separate gate.",
+2026-12-01T16:18:19.4037979Z     "Source preflight is a point-in-time check. Recheck the pinned build37 PE/source manifest and main6af2 PE immediately before execution if other work occurs.",
+2026-12-01T16:18:19.4038189Z     "No performance result, median, improvement or regression is asserted by this plan."
+2026-12-01T16:18:19.4038290Z   ],
+2026-12-01T16:18:19.4038393Z   "supersedes_transport_attempt": {
+2026-12-01T16:18:19.4038641Z     "plan_path": "/workspace/scratch/652c81619d58/verification/proposed-build37-cohort/plan.json",
+2026-12-01T16:18:19.4038826Z     "plan_sha256": "bcc431667bc36f33cd63a1d08277bc1d6ca1e4df47b29acb1fa3678028dd8d55",
+2026-12-01T16:18:19.4039042Z     "output_directory": "/workspace/scratch/652c81619d58/verification/controlled-build37",
+2026-12-01T16:18:19.4039644Z     "outcome": "First outer invocation created label.* launcher/log files before the native controller reserved its prefix; strict stale gate rejected before Godot launch. Preserve all original files. This is a transport correction, not a retry of a failed native sample.",
+2026-12-01T16:18:19.4039752Z     "native_processes_started": 0,
+2026-12-01T16:18:19.4039877Z     "performance_samples": 0
+2026-12-01T16:18:19.4039975Z   },
+2026-12-01T16:18:19.4040199Z   "launcher_directory": "/workspace/scratch/652c81619d58/verification/controlled-build37-v2/launcher",
+2026-12-01T16:18:19.4040546Z   "launcher_layout": "Outer receipts and controller stdout/stderr are under output/launcher/. Only the native controller creates root label.* files."
+2026-12-01T16:18:19.4040666Z }
+2026-12-01T16:18:19.4040672Z 
+2026-12-01T16:18:19.4040789Z ===== END proposed-build37-cohort/plan-v2.json =====
+2026-12-01T16:18:19.4040793Z 
+2026-12-01T16:18:19.4040945Z ===== BEGIN proposed-build37-cohort/manifest.json =====
+2026-12-01T16:18:19.4041026Z Original bytes: 1885
+2026-12-01T16:18:19.4041428Z bb17522ca207a9125f7bc1f999eb9e33a00863f5b464633b60addb41eb47c577  /home/runner/work/_temp/transition-cohort-source/materialized/proposed-build37-cohort/manifest.json
+2026-12-01T16:18:19.4041578Z {
+2026-12-01T16:18:19.4041685Z   "created_utc": "2026-12-01T12:39:24.140206+00:00",
+2026-12-01T16:18:19.4042257Z   "status": "Source frozen, corrected launcher subdirectory contract and strict elapsed bound included. No build, engine or self-check execution by scheduler agent. Parent owns execution.",
+2026-12-01T16:18:19.4042435Z   "selfcheck_cases": 30,
+2026-12-01T16:18:19.4042519Z   "expected_assertions": 93,
+2026-12-01T16:18:19.4043155Z   "read_only_peer_review": "Rendering agent found no compile/protocol blocker in prior draft; identified missing explicit native elapsed bound, now guarded and tested. Parent found prelaunch prefix collision, now fixed via plan-v2 and tested by prefix isolation.",
+2026-12-01T16:18:19.4043292Z   "files": {
+2026-12-01T16:18:19.4043427Z     "README.md": {
+2026-12-01T16:18:19.4043535Z       "bytes": 8979,
+2026-12-01T16:18:19.4043707Z       "sha256": "f3f5cfb680b81b7a4eba1ceb5cd6ca884886daa2a5272623d9565af1e952e3f4"
+2026-12-01T16:18:19.4043834Z     },
+2026-12-01T16:18:19.4043927Z     "aggregator/CohortChecks.cs": {
+2026-12-01T16:18:19.4044051Z       "bytes": 16596,
+2026-12-01T16:18:19.4044245Z       "sha256": "b134179e49ad05a26f90cb4876307c4f3adecfa13b141579f2d6996c50ef93cc"
+2026-12-01T16:18:19.4044306Z     },
+2026-12-01T16:18:19.4044441Z     "aggregator/Program.cs": {
+2026-12-01T16:18:19.4044520Z       "bytes": 24867,
+2026-12-01T16:18:19.4044709Z       "sha256": "5086fdbe386d4d4119e865a5cd391cf3e82242d92c88ff7e8d68e11179f967a3"
+2026-12-01T16:18:19.4044805Z     },
+2026-12-01T16:18:19.4044900Z     "aggregator/ThroughputCohort.csproj": {
+2026-12-01T16:18:19.4045025Z       "bytes": 328,
+2026-12-01T16:18:19.4045234Z       "sha256": "02d5047eb6c44b3011bdab3be04a5a508686a301e2e27f6046802b1db0d9db40"
+2026-12-01T16:18:19.4045351Z     },
+2026-12-01T16:18:19.4045492Z     "aggregator/contract/ThroughputCapture.cs": {
+2026-12-01T16:18:19.4045561Z       "bytes": 29028,
+2026-12-01T16:18:19.4045778Z       "sha256": "02c586deeddc92a39a05d06c005d5958ba3ff1609be78df2b74d0752ffca6409"
+2026-12-01T16:18:19.4045849Z     },
+2026-12-01T16:18:19.4045976Z     "expected-candidate-inputs.json": {
+2026-12-01T16:18:19.4046081Z       "bytes": 147916,
+2026-12-01T16:18:19.4046230Z       "sha256": "e8c3cf5157d05e70679255d66142a52ef68d6085661adf630d6bfb4f4260b00d"
+2026-12-01T16:18:19.4046348Z     },
+2026-12-01T16:18:19.4046457Z     "expected-main-inputs.json": {
+2026-12-01T16:18:19.4046562Z       "bytes": 147219,
+2026-12-01T16:18:19.4046757Z       "sha256": "cb7b674ffc571332925ade8a773a884ebdde7d4e7874dfde0ad859f8feec3712"
+2026-12-01T16:18:19.4046817Z     },
+2026-12-01T16:18:19.4046945Z     "plan-v2.json": {
+2026-12-01T16:18:19.4047023Z       "bytes": 16902,
+2026-12-01T16:18:19.4047220Z       "sha256": "052b8ddc1c772f75ffbbc901f8e478fcbd6337ac00203069f3f4676ca345cedc"
+2026-12-01T16:18:19.4047317Z     },
+2026-12-01T16:18:19.4047424Z     "plan.json": {
+2026-12-01T16:18:19.4047561Z       "bytes": 15870,
+2026-12-01T16:18:19.4047740Z       "sha256": "bcc431667bc36f33cd63a1d08277bc1d6ca1e4df47b29acb1fa3678028dd8d55"
+2026-12-01T16:18:19.4047839Z     }
+2026-12-01T16:18:19.4047939Z   }
+2026-12-01T16:18:19.4048000Z }
+2026-12-01T16:18:19.4048007Z 
+2026-12-01T16:18:19.4048179Z ===== END proposed-build37-cohort/manifest.json =====
+2026-12-01T16:18:19.4048183Z 
+2026-12-01T16:18:19.4048277Z ===== BEGIN run-build37-cohort.py =====
+2026-12-01T16:18:19.4048385Z Original bytes: 4903
+2026-12-01T16:18:19.4048759Z 3d2cec6d92d2b2d5758e02698370c3236235319c27a0b756d8221f61a68f7eb7  /home/runner/work/_temp/transition-cohort-source/materialized/run-build37-cohort.py
+2026-12-01T16:18:19.4048907Z import datetime, hashlib, json, os, pathlib, signal, subprocess, sys, time
+2026-12-01T16:18:19.4048912Z 
+2026-12-01T16:18:19.4049105Z root = pathlib.Path('/workspace/scratch/652c81619d58')
+2026-12-01T16:18:19.4049285Z plan_path = root / 'verification/proposed-build37-cohort/plan.json'
+2026-12-01T16:18:19.4049497Z plan_hash = 'bcc431667bc36f33cd63a1d08277bc1d6ca1e4df47b29acb1fa3678028dd8d55'
+2026-12-01T16:18:19.4049602Z def sha(path):
+2026-12-01T16:18:19.4049738Z     return hashlib.sha256(pathlib.Path(path).read_bytes()).hexdigest()
+2026-12-01T16:18:19.4049860Z def utc():
+2026-12-01T16:18:19.4050034Z     return datetime.datetime.now(datetime.timezone.utc).isoformat()
+2026-12-01T16:18:19.4050117Z def save(path, data):
+2026-12-01T16:18:19.4050253Z     temporary = pathlib.Path(str(path) + '.tmp')
+2026-12-01T16:18:19.4050371Z     temporary.write_text(json.dumps(data, indent=2) + '\n')
+2026-12-01T16:18:19.4050525Z     temporary.replace(path)
+2026-12-01T16:18:19.4050644Z assert sha(plan_path) == plan_hash
+2026-12-01T16:18:19.4050744Z plan = json.loads(plan_path.read_text())
+2026-12-01T16:18:19.4050894Z assert sha(plan['engine_path']) == plan['engine_sha256']
+2026-12-01T16:18:19.4051022Z assert sha(plan['controller_path']) == plan['controller_sha256']
+2026-12-01T16:18:19.4051193Z for key, value in plan['required_environment'].items():
+2026-12-01T16:18:19.4051321Z     assert os.environ.get(key) == value, key
+2026-12-01T16:18:19.4051680Z for key in ['DOTNET_EnableEventPipe', 'DOTNET_EventPipeConfig', 'DOTNET_DiagnosticPorts', 'COMPlus_EnableEventPipe', 'CORECLR_ENABLE_PROFILING', 'COR_ENABLE_PROFILING']:
+2026-12-01T16:18:19.4051868Z     assert not os.environ.get(key), 'Unexpected profiling environment: ' + key
+2026-12-01T16:18:19.4052018Z for role, revision in plan['revisions'].items():
+2026-12-01T16:18:19.4052310Z     project = pathlib.Path(revision['project'])
+2026-12-01T16:18:19.4052520Z     assert sha(revision['expected_inputs_path']) == revision['expected_inputs_sha256']
+2026-12-01T16:18:19.4052717Z     expected = json.loads(pathlib.Path(revision['expected_inputs_path']).read_text())['files']
+2026-12-01T16:18:19.4052852Z     for relative, digest in expected.items():
+2026-12-01T16:18:19.4053073Z         assert sha(project / relative) == digest, role + ': ' + relative
+2026-12-01T16:18:19.4053300Z     assert sha(project / '.godot/mono/temp/bin/Debug/PredatorIsle.dll') == revision['assembly_sha256']
+2026-12-01T16:18:19.4053438Z out = pathlib.Path(plan['output_directory'])
+2026-12-01T16:18:19.4053523Z out.mkdir(exist_ok=False)
+2026-12-01T16:18:19.4053686Z (out / 'plan.json').write_bytes(plan_path.read_bytes())
+2026-12-01T16:18:19.4053792Z records = []
+2026-12-01T16:18:19.4053882Z started = utc()
+2026-12-01T16:18:19.4054006Z for command in plan['protocol']['commands']:
+2026-12-01T16:18:19.4054115Z     label, argv = command['label'], command['argv']
+2026-12-01T16:18:19.4054258Z     output_path = out / (label + '.controller.out.log')
+2026-12-01T16:18:19.4054396Z     error_path = out / (label + '.controller.err.log')
+2026-12-01T16:18:19.4054576Z     launcher = {'schema_version': 1, 'label': label, 'argv': argv, 'started_utc': utc(),
+2026-12-01T16:18:19.4054767Z                 'completed_utc': None, 'pid': None, 'exit_code': None, 'exception': None,
+2026-12-01T16:18:19.4055006Z                 'plan_sha256': plan_hash, 'receipt_sha256': None, 'out_sha256': None, 'err_sha256': None}
+2026-12-01T16:18:19.4055121Z     save(out / (label + '.launcher.json'), launcher)
+2026-12-01T16:18:19.4055220Z     try:
+2026-12-01T16:18:19.4055385Z         with output_path.open('w') as stdout, error_path.open('w') as stderr:
+2026-12-01T16:18:19.4055669Z             process = subprocess.Popen(argv, cwd=root / 'predator-isle', stdout=stdout, stderr=stderr, start_new_session=True)
+2026-12-01T16:18:19.4055790Z             launcher['pid'] = process.pid
+2026-12-01T16:18:19.4055908Z             save(out / (label + '.launcher.json'), launcher)
+2026-12-01T16:18:19.4056008Z             try:
+2026-12-01T16:18:19.4056143Z                 launcher['exit_code'] = process.wait(timeout=240)
+2026-12-01T16:18:19.4056274Z             except subprocess.TimeoutExpired:
+2026-12-01T16:18:19.4056506Z                 launcher['exception'] = 'Outer controller exceeded its separate 240-second bound.'
+2026-12-01T16:18:19.4056616Z                 os.killpg(process.pid, signal.SIGTERM)
+2026-12-01T16:18:19.4056760Z                 try:
+2026-12-01T16:18:19.4056917Z                     launcher['exit_code'] = process.wait(timeout=5)
+2026-12-01T16:18:19.4057023Z                 except subprocess.TimeoutExpired:
+2026-12-01T16:18:19.4057159Z                     os.killpg(process.pid, signal.SIGKILL)
+2026-12-01T16:18:19.4057277Z                     launcher['exit_code'] = process.wait(timeout=5)
+2026-12-01T16:18:19.4057398Z     except Exception as error:
+2026-12-01T16:18:19.4057572Z         launcher['exception'] = type(error).__name__ + ': ' + str(error)
+2026-12-01T16:18:19.4057662Z     finally:
+2026-12-01T16:18:19.4057781Z         launcher['completed_utc'] = utc()
+2026-12-01T16:18:19.4057892Z         receipt_path = out / (label + '.receipt.json')
+2026-12-01T16:18:19.4058086Z         if receipt_path.exists(): launcher['receipt_sha256'] = sha(receipt_path)
+2026-12-01T16:18:19.4058263Z         if output_path.exists(): launcher['out_sha256'] = sha(output_path)
+2026-12-01T16:18:19.4058400Z         if error_path.exists(): launcher['err_sha256'] = sha(error_path)
+2026-12-01T16:18:19.4058544Z         save(out / (label + '.launcher.json'), launcher)
+2026-12-01T16:18:19.4058716Z     receipt = json.loads(receipt_path.read_text()) if receipt_path.exists() else {}
+2026-12-01T16:18:19.4058978Z     strict_success = launcher['exit_code'] == 0 and launcher['exception'] is None and receipt.get('passed') is True
+2026-12-01T16:18:19.4059261Z     records.append({'label': label, 'outer_exit_code': launcher['exit_code'], 'controller_passed': receipt.get('passed'),
+2026-12-01T16:18:19.4059529Z                     'native_exit_code': receipt.get('native_exit_code'), 'launcher_sha256': sha(out / (label + '.launcher.json'))})
+2026-12-01T16:18:19.4059799Z     save(out / 'sequence.json', {'schema_version': 1, 'plan_sha256': plan_hash, 'started_utc': started, 'updated_utc': utc(),
+2026-12-01T16:18:19.4060040Z                                'records': records, 'complete': len(records) == len(plan['protocol']['commands']),
+2026-12-01T16:18:19.4060410Z                                'stopped_on_failure': not strict_success, 'scope': 'Execution transport only. Offline C# evidence validation and numerical aggregation are separate.'})
+2026-12-01T16:18:19.4060558Z     print(json.dumps(records[-1]), flush=True)
+2026-12-01T16:18:19.4060668Z     if not strict_success:
+2026-12-01T16:18:19.4060875Z         print('Stopped at first strict capture failure; no retries or substitute runs.', flush=True)
+2026-12-01T16:18:19.4060968Z         sys.exit(1)
+2026-12-01T16:18:19.4061224Z print('Original six-process order completed; offline validation and numerical assessment pending.', flush=True)
+2026-12-01T16:18:19.4061228Z 
+2026-12-01T16:18:19.4061379Z ===== END run-build37-cohort.py =====
+2026-12-01T16:18:19.4061898Z ::***::
+2026-12-01T16:18:19.4130284Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-01T16:18:19.4130629Z with:
+2026-12-01T16:18:19.4130900Z   name: transition-cohort-preserved-sources
+2026-12-01T16:18:19.4131199Z   if-no-files-found: error
+2026-12-01T16:18:19.4131450Z   include-hidden-files: true
+2026-12-01T16:18:19.4131717Z   retention-days: 14
+2026-12-01T16:18:19.4132006Z   path: /home/runner/work/_temp/transition-cohort-source/
+2026-12-01T16:18:19.4132760Z   compression-level: 6
+2026-12-01T16:18:19.4132994Z   overwrite: false
+2026-12-01T16:18:19.4133205Z ##[endgroup]
+2026-12-01T16:18:19.5371493Z (node:2533) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-01T16:18:19.5372268Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-01T16:18:19.5445279Z With the provided path, there will be 20 files uploaded
+2026-12-01T16:18:19.5453275Z Artifact name is valid!
+2026-12-01T16:18:19.5453889Z Root directory input is valid!
+2026-12-01T16:18:20.2724904Z Beginning upload of artifact content to blob storage
+2026-12-01T16:18:20.3891370Z (node:2533) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-01T16:18:20.8857690Z Uploaded bytes 91912
+2026-12-01T16:18:20.9800272Z Finished uploading artifact content to blob storage!
+2026-12-01T16:18:20.9801006Z SHA256 digest of uploaded artifact zip is 6f75570b85b3de405f4e5d814cc397f54b78c405388975537d787fa896fe2802
+2026-12-01T16:18:20.9801933Z Finalizing artifact upload
+2026-12-01T16:18:21.4350540Z Artifact transition-cohort-preserved-sources.zip successfully finalized. Artifact ID 15510882489
+2026-12-01T16:18:21.4351409Z Artifact transition-cohort-preserved-sources has been successfully uploaded! Final size is 91912 bytes. Artifact ID is 15510882489
+2026-12-01T16:18:21.4355199Z Artifact download URL: https://github.com/Hi62384/predator-isle/actions/runs/46689481944/artifacts/15510882489
+2026-12-01T16:18:21.4499399Z Post job cleanup.
+2026-12-01T16:18:21.5127648Z [command]/usr/bin/git version
+2026-12-01T16:18:21.5155041Z git version 2.56.1
+2026-12-01T16:18:21.5179117Z Temporarily overriding HOME='/home/runner/work/_temp/62ebecb4-0521-4750-a8c1-0420b7a74195' before making global git config changes
+2026-12-01T16:18:21.5180215Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-01T16:18:21.5181954Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/predator-isle/predator-isle/preserved
+2026-12-01T16:18:21.5208836Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T16:18:21.5233059Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-01T16:18:21.5404717Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T16:18:21.5430884Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-01T16:18:21.5600293Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T16:18:21.5621981Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-01T16:18:21.6021424Z Post job cleanup.
+2026-12-01T16:18:21.6712671Z [command]/usr/bin/git version
+2026-12-01T16:18:21.6742657Z git version 2.56.1
+2026-12-01T16:18:21.6795697Z Temporarily overriding HOME='/home/runner/work/_temp/0e6116f0-8be3-45ff-a0bc-f44ddd7e5d96' before making global git config changes
+2026-12-01T16:18:21.6796613Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-01T16:18:21.6797459Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/predator-isle/predator-isle/controller
+2026-12-01T16:18:21.6799210Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-01T16:18:21.6800759Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-01T16:18:21.6959453Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-01T16:18:21.6978330Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-01T16:18:21.7158481Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-01T16:18:21.7189045Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-01T16:18:21.7465100Z Cleaning up orphan processes
+2026-12-01T16:18:21.7736781Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11d5960a326750d5838078e36cf38b85af677262, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

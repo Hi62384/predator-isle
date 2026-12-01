@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-12-01T12:38:19.066083+00:00",
+  "not_before_utc": "2026-12-01T12:38:19.066083+00:00",
+  "status": "Frozen corrected transport plan. Prior setup was rejected by stale-output gate before any native process; no performance sample was launched. Runtime, controller, game PE, input maps, fixture, quality and limits are unchanged.",
+  "supersedes": {
+    "path": "/workspace/scratch/652c81619d58/verification/proposed-prewarm35-cohort/plan.json",
+    "sha256": "781880753462d75857923646e8176d495e813a20381444722379bb92863ecc67",
+    "executed_as_cohort": false
+  },
+  "output_directory": "/workspace/scratch/652c81619d58/verification/controlled-build37-v2",
+  "dotnet_path": "/workspace/scratch/652c81619d58/runtime/dotnet8/dotnet",
+  "engine_path": "/workspace/scratch/652c81619d58/runtime/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64",
+  "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+  "controller_path": "/workspace/scratch/652c81619d58/predator-isle/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll",
+  "controller_sha256": "2a5dc97d0c0bc5857bbf3105beae128d593189b423b2d2dd3c1abcce13bd4631",
+  "renderer": "mobile",
+  "native_deadline_seconds": 180,
+  "memory_limit_bytes": 2147483648,
+  "required_environment": {
+    "DOTNET_ROOT": "/workspace/scratch/652c81619d58/runtime/dotnet8",
+    "DOTNET_ROLL_FORWARD": "LatestMinor",
+    "PREDATOR_ISLE_TEST_DUMMY_AUDIO": "1",
+    "LP_NUM_THREADS": "2",
+    "GODOT_BIN": "/workspace/scratch/652c81619d58/runtime/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64"
+  },
+  "run_order": [
+    {
+      "label": "main-build37-v2-1",
+      "revision": "main"
+    },
+    {
+      "label": "candidate-build37-v2-1",
+      "revision": "candidate"
+    },
+    {
+      "label": "candidate-build37-v2-2",
+      "revision": "candidate"
+    },
+    {
+      "label": "main-build37-v2-2",
+      "revision": "main"
+    },
+    {
+      "label": "main-build37-v2-3",
+      "revision": "main"
+    },
+    {
+      "label": "candidate-build37-v2-3",
+      "revision": "candidate"
+    }
+  ],
+  "revisions": {
+    "main": {
+      "project": "/workspace/scratch/652c81619d58/predator-baseline",
+      "assembly_sha256": "6af2e0bf88b0a436f1f352496ca50524adf8bab0e5c0f0f7badb0301ae3c6d46",
+      "expected_inputs_path": "/workspace/scratch/652c81619d58/verification/proposed-build37-cohort/expected-main-inputs.json",
+      "expected_inputs_sha256": "cb7b674ffc571332925ade8a773a884ebdde7d4e7874dfde0ad859f8feec3712",
+      "guarded_file_count": 1269,
+      "compiled_source_count": 385,
+      "source_revision": "e6cee6926a680ca4d77893204673d366150698a2",
+      "identity_scope": "Unchanged original e6 with previously copied identical fixture and diagnostic scaffold"
+    },
+    "candidate": {
+      "project": "/workspace/scratch/652c81619d58/predator-isle",
+      "assembly_sha256": "de89d0033892f2195cadc6522b7a6f644f83c2780c9af335560c466fcd457552",
+      "expected_inputs_path": "/workspace/scratch/652c81619d58/verification/proposed-build37-cohort/expected-candidate-inputs.json",
+      "expected_inputs_sha256": "e8c3cf5157d05e70679255d66142a52ef68d6085661adf630d6bfb4f4260b00d",
+      "guarded_file_count": 1275,
+      "compiled_source_count": 426,
+      "source_revision": "a645d5726873226d88ae516330cc3f7c8fc263a9",
+      "identity_scope": "Build37 source manifest: checkpoint12 plus unpublished prewarm/cliff fixture and private-holder repair"
+    }
+  },
+  "shared_inputs_sha256": {
+    "NuGet.Config": "1fbdbefedd43806b33be9bcda416a60f5d1df3587c5e8a76ee7a551c17b8fc6b",
+    "PredatorIsle.csproj": "c9eaddc7eb38bb4e4c309a351a332081901d8efcca47af83377d80302907eead",
+    "config/biomes/alien_infected_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+    "config/biomes/badlands_settings.tres": "fa06f79700ec20f41e47485c80e06166f027cf133b381252ac6ef7d7c870a1cd",
+    "config/biomes/beach_settings.tres": "0e5672896dc859c17d2ae48270bc4d00bfc710e86fd2013f8fdc954b4f862e8b",
+    "config/biomes/crystal_wastes_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+    "config/biomes/desert_settings.tres": "c4d72234d97cbed71c45f6ecd9f0dc5880dd8d6e5f6ab1eb437ca8f1a7746fd8",
+    "config/biomes/forest_settings.tres": "7a7c7d4d06821db4e7f728de5e06927134523a8dd2ca0541be6772e1854ce120",
+    "config/biomes/insect_colony_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+    "config/biomes/jungle_settings.tres": "82cba24a81c42ff27606d460183b5e5b6f4398d2de205e5e9782cd39f2b2b8e4",
+    "config/biomes/mountain_settings.tres": "b46ba48253560bdc641e89c51dfd0cc80b835bbf094145625dceb432ae72b405",
+    "config/biomes/quarry_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+    "config/biomes/radiation_wasteland_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+    "config/biomes/rocky_coast_settings.tres": "36113c701d66c92bbf22b80a1ac951a94d5c9c84cbb90f99eef3fbdb567c591d",
+    "config/biomes/savanna_settings.tres": "63f8dafe42cabdde338564863ea7d8379d3965cac7658441acaa361f96230d04",
+    "config/biomes/snow_settings.tres": "cb38b5a02ba4affd74550fc266deaf0da60b0648363eab21fe7f3eb0a683caf3",
+    "config/biomes/spore_forest_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+    "config/biomes/swamp_settings.tres": "c03e21e70d6cf3eeb07b55dfa049427a65d46019cd00b6a568cbda6412f7a382",
+    "config/biomes/tropical_settings.tres": "3c2c0622edc87334fc66c9cf6f7d80d51fa2e3e4d443fb1187c3c879f8b2f641",
+    "config/biomes/volcanic_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+    "config/biomes/wise_mountains_settings.tres": "1fb9ee7c85738d508951808619bc28c22c623ec6f64ad0f38240af9462531655",
+    "config/caves/biomes/crystal_cave_definition.tres": "7cc307275c9623cfcf9d74c670045b9ad3a408d854d1dd81409415b73c7066d7",
+    "config/caves/biomes/default_cave_definition.tres": "a47a9e569d1ea72d14e0d37e0aa2ddbf17628d9d1893d25fc6a7c8f3f8f6a308",
+    "config/caves/biomes/frozen_cave_definition.tres": "30481f67fed8f0a975033fc50c6eb7b107c5a3b70b09a812134f3d53de64594a",
+    "config/caves/biomes/magma_cave_definition.tres": "47ea96a71ff2d9142274670f2cd760e96e4a673f0598fa8074ed1c3b389a6fdd",
+    "config/caves/cave_biome_regions.tres": "ed4f7f828d1a966e8e68b5e669b50c48dc8f5ed69aa91c45c3d43bd8e5239af0",
+    "config/caves/cave_settings.tres": "9f3b687b20fab4365d95543c29c3efc210b30dbd75cd4d136e9dfabb1f15962e",
+    "config/rendering/cliff_normals.tres": "9e4ade365457fdd4962e526b1ff2cde9ceffd622ea5ba20b3fa63444148e516b",
+    "config/rendering/ground_materials.tres": "ecb7d1c4886b14d4b00884aa3c7754fd6204e3fb3c41d37a1469e69ecbde793a",
+    "config/world/terrain_rings.tres": "3b4071b58a3d1359078ada5e5a57b126e6162669d4f59471fca383b0522e2764",
+    "config/world/terrain_settings.tres": "59cf521f57ec644d0ad84d8f64eaa9adfe9ebab75661bca8c4805cc9f9260d76",
+    "global.json": "8cc8d308b97305bc79652f4af28c9e82706638cadbb74adbf7e67cd38ce1df61",
+    "project.godot": "5ccc4529306969ede00bc4015df83b9285890794863f97152496c02c1683b406",
+    "scenes/main.tscn": "c61e96d758eed5e2d6baa51a0e7224aff0d71453bca802fa261bc702efeb5975",
+    "tools/csharp/TerrainThroughputCheck.cs": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+    "tools/csharp/terrain_throughput_check.tscn": "6f27811bb35137a300202e11ba29e45421afd63d1771d8a3d6d53f791b9e66bd"
+  },
+  "candidate_build": {
+    "receipt_path": "/workspace/scratch/652c81619d58/verification/build37/build-receipt.json",
+    "receipt_sha256": "158fcef139c1c3e6f3713bbe5966653fab0e71839f1a96098576a53befb18bc1",
+    "source_manifest_path": "/workspace/scratch/652c81619d58/verification/build37/source-identity.json",
+    "source_manifest_sha256": "fd80fc4e54062534f8a8167e06f857e6e9d160af88fdb9c2e08f3c720658b3d7",
+    "source_manifest_files": 427,
+    "source_manifest_all_match": true,
+    "compile_sources_excluding_csproj": 426
+  },
+  "controller_source_sha256": {
+    "tools/csharp-runner/ThroughputCapture.cs": "02c586deeddc92a39a05d06c005d5958ba3ff1609be78df2b74d0752ffca6409",
+    "tools/csharp-runner/ThroughputCaptureChecks.cs": "9e4b9227f8fc5cce0e535898fff66eee11707bab13cba6425e4185d8e4baea52",
+    "tools/csharp-runner/Program.cs": "f5132895875981e1852a7310bdd705554a314d331105cbff26376bf79d8fe085",
+    "tools/csharp-runner/PredatorIsle.Checks.csproj": "2bd22a93f91330450f504600f1fcdb70e6ae3525ba465c2a885869321f341020"
+  },
+  "read_only_preflight": [
+    {
+      "revision": "main",
+      "pe_matches": true,
+      "compile_inputs": 385,
+      "guarded_files": 1269,
+      "sources_newer_than_pe": [],
+      "override_present": false,
+      "all_prior_31_configs_match": true
+    },
+    {
+      "revision": "candidate",
+      "pe_matches": true,
+      "compile_inputs": 426,
+      "guarded_files": 1275,
+      "sources_newer_than_pe": [],
+      "override_present": false,
+      "all_prior_31_configs_match": true
+    }
+  ],
+  "protocol": {
+    "run_order": [
+      "main-build37-v2-1",
+      "candidate-build37-v2-1",
+      "candidate-build37-v2-2",
+      "main-build37-v2-2",
+      "main-build37-v2-3",
+      "candidate-build37-v2-3"
+    ],
+    "commands": [
+      {
+        "label": "main-build37-v2-1",
+        "argv": [
+          "/workspace/scratch/652c81619d58/runtime/dotnet8/dotnet",
+          "/workspace/scratch/652c81619d58/predator-isle/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll",
+          "throughput-capture",
+          "--project",
+          "/workspace/scratch/652c81619d58/predator-baseline",
+          "--label",
+          "main-build37-v2-1",
+          "--output",
+          "/workspace/scratch/652c81619d58/verification/controlled-build37-v2"
+        ]
+      },
+      {
+        "label": "candidate-build37-v2-1",
+        "argv": [
+          "/workspace/scratch/652c81619d58/runtime/dotnet8/dotnet",
+          "/workspace/scratch/652c81619d58/predator-isle/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll",
+          "throughput-capture",
+          "--project",
+          "/workspace/scratch/652c81619d58/predator-isle",
+          "--label",
+          "candidate-build37-v2-1",
+          "--output",
+          "/workspace/scratch/652c81619d58/verification/controlled-build37-v2"
+        ]
+      },
+      {
+        "label": "candidate-build37-v2-2",
+        "argv": [
+          "/workspace/scratch/652c81619d58/runtime/dotnet8/dotnet",
+          "/workspace/scratch/652c81619d58/predator-isle/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll",
+          "throughput-capture",
+          "--project",
+          "/workspace/scratch/652c81619d58/predator-isle",
+          "--label",
+          "candidate-build37-v2-2",
+          "--output",
+          "/workspace/scratch/652c81619d58/verification/controlled-build37-v2"
+        ]
+      },
+      {
+        "label": "main-build37-v2-2",
+        "argv": [
+          "/workspace/scratch/652c81619d58/runtime/dotnet8/dotnet",
+          "/workspace/scratch/652c81619d58/predator-isle/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll",
+          "throughput-capture",
+          "--project",
+          "/workspace/scratch/652c81619d58/predator-baseline",
+          "--label",
+          "main-build37-v2-2",
+          "--output",
+          "/workspace/scratch/652c81619d58/verification/controlled-build37-v2"
+        ]
+      },
+      {
+        "label": "main-build37-v2-3",
+        "argv": [
+          "/workspace/scratch/652c81619d58/runtime/dotnet8/dotnet",
+          "/workspace/scratch/652c81619d58/predator-isle/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll",
+          "throughput-capture",
+          "--project",
+          "/workspace/scratch/652c81619d58/predator-baseline",
+          "--label",
+          "main-build37-v2-3",
+          "--output",
+          "/workspace/scratch/652c81619d58/verification/controlled-build37-v2"
+        ]
+      },
+      {
+        "label": "candidate-build37-v2-3",
+        "argv": [
+          "/workspace/scratch/652c81619d58/runtime/dotnet8/dotnet",
+          "/workspace/scratch/652c81619d58/predator-isle/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll",
+          "throughput-capture",
+          "--project",
+          "/workspace/scratch/652c81619d58/predator-isle",
+          "--label",
+          "candidate-build37-v2-3",
+          "--output",
+          "/workspace/scratch/652c81619d58/verification/controlled-build37-v2"
+        ]
+      }
+    ],
+    "output_directory": "/workspace/scratch/652c81619d58/verification/controlled-build37-v2",
+    "fresh_processes_per_revision": 3,
+    "engine_arguments": [
+      "--headless",
+      "--path",
+      "<tree>",
+      "--audio-driver",
+      "Dummy",
+      "--max-fps",
+      "60",
+      "res://tools/csharp/terrain_throughput_check.tscn",
+      "--",
+      "benchmark-label=<label>"
+    ],
+    "native_deadline_seconds": 180,
+    "memory_limit_bytes": 2147483648,
+    "workers": 4,
+    "saved_render_distance_metres": 23328,
+    "base_patch_metres": 32,
+    "nearby_vertex_metres": 1,
+    "profile": 1,
+    "shader_detail_quality": 0,
+    "generation_backend": 0,
+    "gpu_render_grids": false,
+    "upload_budget_ms": 1.5,
+    "cache_mebibytes": 128,
+    "world_seed": 73921,
+    "flight_distance_metres": 420,
+    "flight_speed_metres_per_second": 35,
+    "expected_initial_main_owners": 300,
+    "expected_render_width_metres": 60000,
+    "cache_policy": "Fresh process, same existing imported/baked resources; do not flush caches, clear bakes or regenerate worlds. Candidate owner count is recorded, not capped to erase required local refinement.",
+    "isolation": "No simultaneous builds, engine tests, renderers, profilers or decoder workloads; no edits to either tree, copied fixture, configuration or controller between runs.",
+    "no_extra_arguments": [
+      "terrain-thread-cpu",
+      "trace",
+      "--verbose"
+    ],
+    "profiling_environment": "No inherited DOTNET_EnableEventPipe, DOTNET_EventPipeConfig, DOTNET_DiagnosticPorts, COMPlus_EnableEventPipe or active profiling capture. Use existing runtime/env.sh for the same pinned local Godot/.NET paths."
+  },
+  "numerical_allowances": [
+    {
+      "metric": "first_visible_ms",
+      "ratio": 1.15,
+      "margin_ms": 150
+    },
+    {
+      "metric": "terrain_complete_ms",
+      "ratio": 1.1,
+      "margin_ms": 250
+    },
+    {
+      "metric": "initial_complete_ms",
+      "ratio": 1.1,
+      "margin_ms": 250
+    },
+    {
+      "metric": "cave_discovery_ms",
+      "ratio": 1.1,
+      "margin_ms": 250
+    },
+    {
+      "metric": "streaming_p95_ms",
+      "ratio": 1.1,
+      "margin_ms": 1
+    },
+    {
+      "metric": "streaming_p99_ms",
+      "ratio": 1.1,
+      "margin_ms": 2
+    }
+  ],
+  "limits": [
+    "This is the existing local e6 same-content counterpart with PE6af2\u2026, not historical CI1ff1a3e and not pre-overhaul4ef20db. The e6 worktree retains its previously copied common throughput fixture and diagnostic scaffold; its compiled PE is unchanged from prior controlled identities.",
+    "On-disk source/PE guards do not establish a loaded MVID; the unchanged fixture emits none.",
+    "Full input hashing is outside the fixture/native measurement interval and may warm the filesystem cache. It is identical capture policy on both sides; compare this new six-run cohort internally rather than pooling it with older capture policies.",
+    "The original throughput settlement oracle is unchanged and can complete before the terminal position receives a subsequent terrain tick; corrected saved-scene turn/stop evidence remains a separate gate.",
+    "Source preflight is a point-in-time check. Recheck the pinned build37 PE/source manifest and main6af2 PE immediately before execution if other work occurs.",
+    "No performance result, median, improvement or regression is asserted by this plan."
+  ],
+  "supersedes_transport_attempt": {
+    "plan_path": "/workspace/scratch/652c81619d58/verification/proposed-build37-cohort/plan.json",
+    "plan_sha256": "bcc431667bc36f33cd63a1d08277bc1d6ca1e4df47b29acb1fa3678028dd8d55",
+    "output_directory": "/workspace/scratch/652c81619d58/verification/controlled-build37",
+    "outcome": "First outer invocation created label.* launcher/log files before the native controller reserved its prefix; strict stale gate rejected before Godot launch. Preserve all original files. This is a transport correction, not a retry of a failed native sample.",
+    "native_processes_started": 0,
+    "performance_samples": 0
+  },
+  "launcher_directory": "/workspace/scratch/652c81619d58/verification/controlled-build37-v2/launcher",
+  "launcher_layout": "Outer receipts and controller stdout/stderr are under output/launcher/. Only the native controller creates root label.* files."
+}

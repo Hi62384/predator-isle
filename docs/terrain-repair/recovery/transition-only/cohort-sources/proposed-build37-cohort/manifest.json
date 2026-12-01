@@ -1,0 +1,45 @@
+{
+  "created_utc": "2026-12-01T12:39:24.140206+00:00",
+  "status": "Source frozen, corrected launcher subdirectory contract and strict elapsed bound included. No build, engine or self-check execution by scheduler agent. Parent owns execution.",
+  "selfcheck_cases": 30,
+  "expected_assertions": 93,
+  "read_only_peer_review": "Rendering agent found no compile/protocol blocker in prior draft; identified missing explicit native elapsed bound, now guarded and tested. Parent found prelaunch prefix collision, now fixed via plan-v2 and tested by prefix isolation.",
+  "files": {
+    "README.md": {
+      "bytes": 8979,
+      "sha256": "f3f5cfb680b81b7a4eba1ceb5cd6ca884886daa2a5272623d9565af1e952e3f4"
+    },
+    "aggregator/CohortChecks.cs": {
+      "bytes": 16596,
+      "sha256": "b134179e49ad05a26f90cb4876307c4f3adecfa13b141579f2d6996c50ef93cc"
+    },
+    "aggregator/Program.cs": {
+      "bytes": 24867,
+      "sha256": "5086fdbe386d4d4119e865a5cd391cf3e82242d92c88ff7e8d68e11179f967a3"
+    },
+    "aggregator/ThroughputCohort.csproj": {
+      "bytes": 328,
+      "sha256": "02d5047eb6c44b3011bdab3be04a5a508686a301e2e27f6046802b1db0d9db40"
+    },
+    "aggregator/contract/ThroughputCapture.cs": {
+      "bytes": 29028,
+      "sha256": "02c586deeddc92a39a05d06c005d5958ba3ff1609be78df2b74d0752ffca6409"
+    },
+    "expected-candidate-inputs.json": {
+      "bytes": 147916,
+      "sha256": "e8c3cf5157d05e70679255d66142a52ef68d6085661adf630d6bfb4f4260b00d"
+    },
+    "expected-main-inputs.json": {
+      "bytes": 147219,
+      "sha256": "cb7b674ffc571332925ade8a773a884ebdde7d4e7874dfde0ad859f8feec3712"
+    },
+    "plan-v2.json": {
+      "bytes": 16902,
+      "sha256": "052b8ddc1c772f75ffbbc901f8e478fcbd6337ac00203069f3f4676ca345cedc"
+    },
+    "plan.json": {
+      "bytes": 15870,
+      "sha256": "bcc431667bc36f33cd63a1d08277bc1d6ca1e4df47b29acb1fa3678028dd8d55"
+    }
+  }
+}
