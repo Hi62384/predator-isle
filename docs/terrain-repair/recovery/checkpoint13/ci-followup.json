@@ -1,0 +1,433 @@
+{
+  "schema": 1,
+  "captured_utc": "2026-12-01T13:23:09.037Z",
+  "source_commit": "d615d285a0663b809749a3ace75b12b2b16d8f99",
+  "main_sha": "e6cee6926a680ca4d77893204673d366150698a2",
+  "pr": 8,
+  "pr_merge_sha": "5ebc5d79f48455f261b4a0734a032486f343c793",
+  "scope": "GitHub workflow/job metadata and decoded job logs fetched after local execution became unavailable. New artifact ZIPs/receipts have not yet been independently downloaded and audited.",
+  "checkpoint12": {
+    "inventory": {
+      "workflow_runs": [
+        {
+          "id": 46643521307,
+          "name": "Terrain frame pacing and streaming regression",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_number": 50,
+          "jobs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46643521307/jobs",
+          "logs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46643521307/logs",
+          "workflow_id": 434031648
+        },
+        {
+          "id": 46643521106,
+          "name": "Procedural cave quality and live entrance validation",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 24,
+          "jobs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46643521106/jobs",
+          "logs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46643521106/logs",
+          "workflow_id": 434352882
+        },
+        {
+          "id": 46643521286,
+          "name": "Godot Vulkan terrain shader validation",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 81,
+          "jobs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46643521286/jobs",
+          "logs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46643521286/logs",
+          "workflow_id": 426332781
+        },
+        {
+          "id": 46643521177,
+          "name": "Godot terrain and cave native validation",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 105,
+          "jobs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46643521177/jobs",
+          "logs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46643521177/logs",
+          "workflow_id": 426325375
+        },
+        {
+          "id": 46643521224,
+          "name": "Godot C# build validation",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 117,
+          "jobs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46643521224/jobs",
+          "logs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46643521224/logs",
+          "workflow_id": 426321349
+        }
+      ]
+    },
+    "linux_job": 142628609350,
+    "linux_runner_pass_lines": [
+      "samplers: PASS; sampled private peak 600.4 MiB",
+      "quarry: PASS; sampled private peak 328.3 MiB",
+      "rings: PASS; sampled private peak 523.1 MiB",
+      "sampling: PASS; sampled private peak 494.5 MiB",
+      "gpu-pipeline: PASS; sampled private peak 575.4 MiB",
+      "collision: PASS; sampled private peak 306.2 MiB",
+      "network: PASS; sampled private peak 713.8 MiB",
+      "discovery: PASS; sampled private peak 596.6 MiB",
+      "field: PASS; sampled private peak 455.6 MiB",
+      "worker: PASS; sampled private peak 889.0 MiB",
+      "tropical: PASS; sampled private peak 585.6 MiB",
+      "beach: PASS; sampled private peak 501.9 MiB",
+      "placement: PASS; sampled private peak 372.7 MiB",
+      "tissue: PASS; sampled private peak 459.9 MiB",
+      "cave-biomes: PASS; sampled private peak 390.4 MiB",
+      "cave-payload: PASS; sampled private peak 378.7 MiB",
+      "cave-streaming-repair: PASS; sampled private peak 881.2 MiB",
+      "terrain-resource-scope: PASS; sampled private peak 433.5 MiB",
+      "cave-saved-configuration: PASS; sampled private peak 659.6 MiB",
+      "cave-entrance-proximity: PASS; sampled private peak 481.6 MiB",
+      "cave-border-fit: PASS; sampled private peak 360.1 MiB",
+      "terrain-saved-configuration-owner: PASS; sampled private peak 643.3 MiB",
+      "terrain-transition-allocation: PASS; sampled private peak 305.0 MiB",
+      "cave-integration: PASS; sampled private peak 952.2 MiB",
+      "cave-stopped-stream: PASS; sampled private peak 411.3 MiB",
+      "terrain-stopped-flight-references: PASS; sampled private peak 347.3 MiB",
+      "terrain-restart: PASS; sampled private peak 853.8 MiB",
+      "cave-authority: PASS; sampled private peak 1536.6 MiB",
+      "live-procedural-cave: PASS; sampled private peak 1391.2 MiB",
+      "live-cave-from-deep: PASS; sampled private peak 1417.1 MiB",
+      "gpu-biome-grass: PASS; sampled private peak 319.6 MiB",
+      "gpu-biome-forest: PASS; sampled private peak 320.5 MiB",
+      "gpu-biome-savanna: PASS; sampled private peak 325.8 MiB",
+      "gpu-biome-swamp: PASS; sampled private peak 321.9 MiB",
+      "gpu-biome-jungle: PASS; sampled private peak 324.1 MiB",
+      "gpu-biome-mountain: PASS; sampled private peak 322.4 MiB",
+      "gpu-biome-tropical: PASS; sampled private peak 322.9 MiB",
+      "gpu-biome-badlands: PASS; sampled private peak 322.8 MiB",
+      "gpu-biome-quarry: PASS; sampled private peak 333.8 MiB",
+      "gpu-biome-wise_mountains: PASS; sampled private peak 321.1 MiB",
+      "gpu-biome-volcanic: PASS; sampled private peak 321.1 MiB",
+      "gpu-biome-spore_forest: PASS; sampled private peak 322.3 MiB",
+      "gpu-biome-radiation_wasteland: PASS; sampled private peak 321.5 MiB",
+      "gpu-biome-crystal_wastes: PASS; sampled private peak 320.4 MiB",
+      "gpu-biome-insect_colony: PASS; sampled private peak 321.4 MiB",
+      "gpu-biome-alien_infected: PASS; sampled private peak 321.3 MiB",
+      "terrain-performance: PASS; sampled private peak 399.2 MiB",
+      "blob: PASS; sampled private peak 602.0 MiB",
+      "authority: PASS; sampled private peak 720.0 MiB",
+      "general: PASS; sampled private peak 1668.9 MiB",
+      "gpu-queues: PASS; sampled private peak 584.9 MiB",
+      "gpu-sampler: PASS; sampled private peak 745.5 MiB",
+      "gpu-vertex: PASS; sampled private peak 684.1 MiB",
+      "gpu-extension: PASS; sampled private peak 764.8 MiB",
+      "gpu-terrain: PASS; sampled private peak 679.8 MiB",
+      "gpu-materials: PASS; sampled private peak 1767.7 MiB",
+      "gpu-caves: PASS; sampled private peak 567.6 MiB",
+      "gpu-cave-scene-0: PASS; sampled private peak 1617.5 MiB",
+      "gpu-cave-scene-1: PASS; sampled private peak 1618.1 MiB",
+      "gpu-cave-scene-2: PASS; sampled private peak 1607.2 MiB",
+      "gpu-cave-scene-3: PASS; sampled private peak 1605.5 MiB",
+      "gpu-cave-scene-4: PASS; sampled private peak 1667.9 MiB",
+      "gpu-cave-scene-5: PASS; sampled private peak 1669.3 MiB",
+      "gpu-cave-scene-6: PASS; sampled private peak 1657.7 MiB",
+      "gpu-cave-scene-7: PASS; sampled private peak 1861.4 MiB",
+      "terrain-material-distance: PASS; sampled private peak 1113.3 MiB",
+      "terrain-restart-rendered: PASS; sampled private peak 2637.6 MiB"
+    ],
+    "linux_native_artifact": {
+      "id": 15487054618,
+      "bytes": 5138732,
+      "sha256_from_upload_log": "3627ad0bbde424b6454fa81bdc4758a1088bfa4a2b50a82209e32845cc3a449a"
+    },
+    "vulkan_jobs": [
+      {
+        "id": 142628607704,
+        "name": "mobile (Mesa Vulkan) / cave-mixed",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142628607979,
+        "name": "forward_plus (Mesa Vulkan) / cave-ordinary",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142628608128,
+        "name": "mobile (Mesa Vulkan) / terrain",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142628608196,
+        "name": "forward_plus (Mesa Vulkan) / terrain",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142628608574,
+        "name": "mobile (Mesa Vulkan) / cave-ordinary",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 142628608656,
+        "name": "forward_plus (Mesa Vulkan) / cave-mixed",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "checkpoint13": {
+    "inventory": {
+      "workflow_runs": [
+        {
+          "id": 46651519453,
+          "name": "Terrain frame pacing and streaming regression",
+          "status": "in_progress",
+          "conclusion": null,
+          "run_number": 51,
+          "jobs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46651519453/jobs",
+          "logs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46651519453/logs",
+          "workflow_id": 434031648
+        },
+        {
+          "id": 46651518647,
+          "name": "Godot terrain and cave native validation",
+          "status": "in_progress",
+          "conclusion": null,
+          "run_number": 106,
+          "jobs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46651518647/jobs",
+          "logs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46651518647/logs",
+          "workflow_id": 426325375
+        },
+        {
+          "id": 46651518690,
+          "name": "Procedural cave quality and live entrance validation",
+          "status": "in_progress",
+          "conclusion": null,
+          "run_number": 25,
+          "jobs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46651518690/jobs",
+          "logs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46651518690/logs",
+          "workflow_id": 434352882
+        },
+        {
+          "id": 46651518785,
+          "name": "Godot C# build validation",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 118,
+          "jobs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46651518785/jobs",
+          "logs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46651518785/logs",
+          "workflow_id": 426321349
+        },
+        {
+          "id": 46651518626,
+          "name": "Godot Vulkan terrain shader validation",
+          "status": "in_progress",
+          "conclusion": null,
+          "run_number": 82,
+          "jobs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46651518626/jobs",
+          "logs_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/runs/46651518626/logs",
+          "workflow_id": 426332781
+        }
+      ]
+    },
+    "windows_job": 142656682683,
+    "windows_runner_pass_lines": [
+      "cave-streaming-repair: PASS; sampled private peak 275.3 MiB",
+      "cave-streaming-focused: PASS; sampled private peak 289.0 MiB",
+      "cave-lifetime: PASS; sampled private peak 154.3 MiB",
+      "terrain-resource-scope: PASS; sampled private peak 137.6 MiB",
+      "cave-saved-configuration: PASS; sampled private peak 573.9 MiB",
+      "cave-entrance-proximity: PASS; sampled private peak 151.2 MiB",
+      "cave-border-fit: PASS; sampled private peak 166.6 MiB",
+      "cliff-refresh-lifetime: PASS; sampled private peak 105.3 MiB",
+      "terrain-saved-configuration-owner: PASS; sampled private peak 417.3 MiB",
+      "terrain-transition-allocation: PASS; sampled private peak 91.9 MiB",
+      "cave-stopped-stream: PASS; sampled private peak 120.2 MiB",
+      "terrain-stopped-flight-references: PASS; sampled private peak 100.0 MiB",
+      "terrain-restart: PASS; sampled private peak 404.2 MiB"
+    ],
+    "windows_artifact": {
+      "id": 15490656066,
+      "bytes": 484743,
+      "sha256_from_upload_log": "8e4149578cce60522bad6995806b1ce927766566c60499b32201e729b12de512"
+    },
+    "throughput_job": 142656684532,
+    "throughput_conclusion": "failure",
+    "terminal_reason": "first_visible_ms regression: candidate 1810, baseline 1442",
+    "throughput_medians": {
+      "candidate": {
+        "first_visible_ms": 1810,
+        "terrain_complete_ms": 12985,
+        "cave_discovery_ms": 2305,
+        "initial_complete_ms": 12985,
+        "settle_after_flight_ms": 0,
+        "streaming_p95_ms": 11.268,
+        "streaming_p99_ms": 21.264,
+        "headless_process_p95_ms": 16.6666666666667
+      },
+      "baseline": {
+        "first_visible_ms": 1442,
+        "terrain_complete_ms": 12980,
+        "cave_discovery_ms": 12547,
+        "initial_complete_ms": 12980,
+        "settle_after_flight_ms": 50,
+        "streaming_p95_ms": 16.551,
+        "streaming_p99_ms": 22.118,
+        "headless_process_p95_ms": 16.6666666666667
+      }
+    },
+    "derived_allowance_results": [
+      {
+        "metric": "first_visible_ms",
+        "baseline": 1442,
+        "candidate": 1810,
+        "ratio": 1.15,
+        "margin": 150,
+        "maximum": 1808.3,
+        "within_existing_allowance": false
+      },
+      {
+        "metric": "terrain_complete_ms",
+        "baseline": 12980,
+        "candidate": 12985,
+        "ratio": 1.1,
+        "margin": 250,
+        "maximum": 14528,
+        "within_existing_allowance": true
+      },
+      {
+        "metric": "initial_complete_ms",
+        "baseline": 12980,
+        "candidate": 12985,
+        "ratio": 1.1,
+        "margin": 250,
+        "maximum": 14528,
+        "within_existing_allowance": true
+      },
+      {
+        "metric": "cave_discovery_ms",
+        "baseline": 12547,
+        "candidate": 2305,
+        "ratio": 1.1,
+        "margin": 250,
+        "maximum": 14051.7,
+        "within_existing_allowance": true
+      },
+      {
+        "metric": "streaming_p95_ms",
+        "baseline": 16.551,
+        "candidate": 11.268,
+        "ratio": 1.1,
+        "margin": 1,
+        "maximum": 19.2061,
+        "within_existing_allowance": true
+      },
+      {
+        "metric": "streaming_p99_ms",
+        "baseline": 22.118,
+        "candidate": 21.264,
+        "ratio": 1.1,
+        "margin": 2,
+        "maximum": 26.3298,
+        "within_existing_allowance": true
+      }
+    ],
+    "allowance_note": "Calculated from printed medians and unchanged workflow expressions. The workflow exits on the first violation; this is a failed overall gate.",
+    "throughput_runs": {
+      "candidate": [
+        {
+          "label": "candidate-1",
+          "native_exit": 0,
+          "holes": 0,
+          "assembly_sha256": "18ef091fb2243b345cd143e1f2a66b052e6191eefda108761efc9d632fad8374",
+          "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "first_visible_ms": 1810,
+          "initial_complete_ms": 12985,
+          "streaming_p95_ms": 10.922,
+          "streaming_p99_ms": 21.264
+        },
+        {
+          "label": "candidate-2",
+          "native_exit": 0,
+          "holes": 0,
+          "assembly_sha256": "18ef091fb2243b345cd143e1f2a66b052e6191eefda108761efc9d632fad8374",
+          "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "first_visible_ms": 1816,
+          "initial_complete_ms": 13130,
+          "streaming_p95_ms": 11.268,
+          "streaming_p99_ms": 22.404
+        },
+        {
+          "label": "candidate-3",
+          "native_exit": 0,
+          "holes": 0,
+          "assembly_sha256": "18ef091fb2243b345cd143e1f2a66b052e6191eefda108761efc9d632fad8374",
+          "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "first_visible_ms": 1806,
+          "initial_complete_ms": 12944,
+          "streaming_p95_ms": 12.035,
+          "streaming_p99_ms": 19.304
+        }
+      ],
+      "baseline": [
+        {
+          "label": "baseline-1",
+          "native_exit": 0,
+          "holes": 0,
+          "assembly_sha256": "3bebd66bc01e1d6ed41ea3404a0515fd924f639f73d54f62c32d039c426878fc",
+          "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "first_visible_ms": 1427,
+          "initial_complete_ms": 13063,
+          "streaming_p95_ms": 16.551,
+          "streaming_p99_ms": 22.118
+        },
+        {
+          "label": "baseline-2",
+          "native_exit": 0,
+          "holes": 0,
+          "assembly_sha256": "3bebd66bc01e1d6ed41ea3404a0515fd924f639f73d54f62c32d039c426878fc",
+          "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "first_visible_ms": 1462,
+          "initial_complete_ms": 12757,
+          "streaming_p95_ms": 16.449,
+          "streaming_p99_ms": 22.509
+        },
+        {
+          "label": "baseline-3",
+          "native_exit": 0,
+          "holes": 0,
+          "assembly_sha256": "3bebd66bc01e1d6ed41ea3404a0515fd924f639f73d54f62c32d039c426878fc",
+          "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "first_visible_ms": 1442,
+          "initial_complete_ms": 12980,
+          "streaming_p95_ms": 16.693,
+          "streaming_p99_ms": 21.241
+        }
+      ]
+    },
+    "throughput_artifact": {
+      "id": 15491410797,
+      "bytes": 1027351,
+      "sha256_from_upload_log": "0c687d3afc04c5dfac64c3f943b390157d81d5dd16b67fd416d526a29cd045f1"
+    },
+    "raw_artifacts_pending": true
+  },
+  "logs": [
+    "checkpoint12-linux-job-142628609350.log",
+    "checkpoint13-windows-job-142656682683.log",
+    "checkpoint13-throughput-job-142656684532.log"
+  ],
+  "secret_scan": "No GitHub-token-like strings, private-key headers, or signed URL query parameters matched in these three logs. GitHub's existing masking is retained."
+}

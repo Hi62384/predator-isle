@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "status": "Inert recovery source only; unbuilt and unexecuted",
+  "repository": "Hi62384/predator-isle",
+  "recovery_reason": "The shared execution environment became unavailable before parent review/build. No local retry or cleanup process was created.",
+  "provenance": "Reconstructed from successful tool-call history after execution environment loss. Not byte-verified against inaccessible frozen scratch files; no local calls made.",
+  "original_frozen_patch": {
+    "path": "verification/proposed-stop-settlement/deployment.patch",
+    "bytes": 38283,
+    "sha256": "60799484d7ed3eaa9d21596ff4a75abb8c03f432a121a33465a4eba6a0214ee5"
+  },
+  "original_frozen_manifest_sha256": "8ef78565c2e9ef2cb00ee0bfecd57d8242dbdbcc071ef340afff3bb593012095",
+  "base_note": "Scratch was built from active build37 working tree at a645d5726873226d88ae516330cc3f7c8fc263a9. Original flight source unchanged except proposed hook; runner base included standalone throughput-controller changes subsequently checkpointed.",
+  "new_files": [
+    {
+      "proposed_path": "tools/csharp/TerrainStopSettlementOracle.cs",
+      "git_blob_sha": "b8df6e886181056a6cf5603c39f928f981daf54e",
+      "utf8_bytes": 12720
+    },
+    {
+      "proposed_path": "tools/csharp/TerrainStopSettlementCheck.cs",
+      "git_blob_sha": "2f66f5d357b9faccadbd165ac04e6768bcf6ea4f",
+      "utf8_bytes": 21310
+    },
+    {
+      "proposed_path": "tools/csharp/terrain_stop_settlement_check.tscn",
+      "git_blob_sha": "9b5349229d2aae335a4f7d07b29c732b9deafae8",
+      "utf8_bytes": 510
+    }
+  ],
+  "exact_existing_file_insertions": [
+    {
+      "path": "tools/csharp/TerrainFlightCheck.cs",
+      "insert_before_unique_line": "            GD.Print($\"After stopping: first same-key replacement {firstReplacement:F2}s, complete {(now-stopped)/1000.0:F2}s, terrain ticks={terrain.StreamingFrameSerial-stoppedStreamingSerial}\");",
+      "text": "            // Only the additive strict scene supplies this child. The original\n            // route, stop gate and final flight/coverage assertions stay intact.\n            if(GetNodeOrNull<PredatorIsle.Checks.TerrainStopSettlementCheck>(\"Settlement\") is {} settlement &&\n                !settlement.AllowFinish(terrain,camera,stopped,stoppedStreamingSerial))return;\n"
+    },
+    {
+      "path": "tools/csharp-runner/Program.cs",
+      "insert_after_unique_line_containing": "[\"terrain-turn-settle\"]=",
+      "text": "    [\"terrain-stop-settlement\"]=(\"res://tools/csharp/terrain_stop_settlement_check.tscn\",\"terrain-stop-settlement\",new[]{\"frame-pacing\",\"frame-pacing-fixture\",\"warm\",\"audit-ground\",\"long-flight\",\"turn\",\"settle\",\"flight-evidence-label=terrain-stop-settlement-coverage\"},false,true,300),\n"
+    }
+  ],
+  "protected_unchanged_inputs_at_original_freeze": {
+    "tools/csharp/TerrainThroughputCheck.cs": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+    "tools/csharp/terrain_throughput_check.tscn": "6f27811bb35137a300202e11ba29e45421afd63d1771d8a3d6d53f791b9e66bd",
+    "tools/csharp/terrain_flight_observed.tscn": "874b0f223910c24e364be2bcf3c23464f4ec3c2dfa9fc79fa8c920441f4a0883",
+    "build37_PE": "de89d0033892f2195cadc6522b7a6f644f83c2780c9af335560c466fcd457552"
+  },
+  "acceptance": "Two completed consecutive terrain ticks, endpoint NeedsUpdate false, exact current Requested/Committed and source revisions, full actual requested patch/node/mesh/mask ownership, then later nine-ray physics audit and same-owner revalidation. Retain original 90s stop/300s process limit; original route/final ring/coverage assertions unchanged.",
+  "original_static_validation": {
+    "static_apply": true,
+    "whitespace": true,
+    "unchanged_parent_without_hook": true,
+    "unchanged_runner_without_registration": true,
+    "peer_review": "terrain_scheduler no concrete blocker",
+    "compiled": false,
+    "engine_run": false
+  },
+  "recovery_constraints": [
+    "No commit or reference update was made by the cave agent; these are Git blob objects only.",
+    "Keep recovered files outside compiled source paths until parent review.",
+    "Compare recovered content to original frozen files and full patch when the workspace becomes available; the published reconstruction is not asserted byte-identical now.",
+    "Preserve existing throughput fixture and original route/assertions; the only parent hook is the exact conditional insertion below.",
+    "Require a coordinated C# build, strict native execution, fresh semantic identities, and full error/leak scan before acceptance."
+  ],
+  "evidence_outputs": [
+    "data/csharp_check_terrain-stop-settlement_latest.json",
+    "data/csharp_check_terrain-stop-settlement-coverage_latest.json"
+  ],
+  "command": "dotnet run --project tools/csharp-runner --no-build -- terrain-stop-settlement",
+  "remaining_shape_metadata_audit": {
+    "status": "Preliminary source review only. Runtime draft read; ShapeMetadataLifetimeChecks.cs/registration/patch/manifest not written before environment loss.",
+    "reviewed_paths": [
+      "scripts/csharp/caves/CaveSurfaceTransaction.cs",
+      "scripts/csharp/terrain/TerrainCollision.cs",
+      "scripts/csharp/terrain/ChunkTerrainUploads.cs",
+      "scripts/csharp/terrain/TerrainGpuGrids.cs"
+    ],
+    "findings": "No concrete runtime ownership blocker observed. Array iterator returns individually owned Variant indexer copies; AsGodotDictionary returns independent native-ref view. baseline preserves returned public view; inherited Add retains native record before local view is disposed; native tickets/scene commit/reset semantics unchanged; no shared Shape3D Dispose.",
+    "pending": "Frozen source hash verification; full C# fixture code/cleanup; native-ref fixture bracketed counts and automatic-GC fail-closed controls; actual UploadRing/stage/release/GPU transfer; escaped baseline view and inherited successor after old outer release. No compile/runtime result or crash-cause claim."
+  }
+}
