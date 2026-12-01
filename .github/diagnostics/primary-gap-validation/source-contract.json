@@ -1,0 +1,342 @@
+{
+  "schema_version": 1,
+  "kind": "exact_combined_primary_headless_gap_validation",
+  "status": "Source-only proposal; unbuilt and unexecuted. No workflow/ref activation by the author.",
+  "repository": "Hi62384/predator-isle",
+  "runtime": {
+    "commit": "61cd5d89357835ddd0596136a2144a80fb0c4f85",
+    "tree": "7dcab0a42e7aa482ee5219b154cb2ec086d119c0",
+    "parent": "dcc1a766bb1b5d8a1c4ea173142cb38d3421c132",
+    "source_overlays": [],
+    "game_csharp_sources": 433,
+    "eligible_initially_absent_csharp_uid_sidecars": 85,
+    "selected_blob_pins": [
+      {
+        "path": ".github/scripts/import-godot.sh",
+        "git_blob": "85d6a1d119ecb731fd7fe10ce4d11b08759e0ac9",
+        "bytes": 3130
+      },
+      {
+        "path": "PredatorIsle.csproj",
+        "git_blob": "b7d233c3400db2b0f9999738ed4c8f297c01ae53",
+        "bytes": 597
+      },
+      {
+        "path": "global.json",
+        "git_blob": "ba726a8d8548abad3991daac5bf1a476f9c45885",
+        "bytes": 80
+      },
+      {
+        "path": "project.godot",
+        "git_blob": "f1d59a3e414104733c57f600133bde08ffe661ba",
+        "bytes": 949
+      },
+      {
+        "path": "scripts/csharp/terrain/ChunkTerrainMaterials.cs",
+        "git_blob": "8f78d4ad108ba206b472b4acc65ce2b2354dddaf",
+        "bytes": 12562
+      },
+      {
+        "path": "scripts/csharp/terrain/ChunkTerrainStartup.cs",
+        "git_blob": "7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7",
+        "bytes": 17862
+      },
+      {
+        "path": "scripts/csharp/terrain/TerrainIslands.cs",
+        "git_blob": "7a6096c2e45b6cd7f85f73c7442163fd20721c4e",
+        "bytes": 11735
+      },
+      {
+        "path": "scripts/csharp/terrain/TerrainResourceScope.cs",
+        "git_blob": "b84b7c2805f31928df8fc94bb04ac05712434fee",
+        "bytes": 3179
+      },
+      {
+        "path": "scripts/csharp/terrain/TerrainRingTransitions.cs",
+        "git_blob": "60d8b69c696dcfe6625fe6fd087e19668aef578f",
+        "bytes": 20669
+      },
+      {
+        "path": "scripts/csharp/terrain/TerrainSavedConfigurationOwner.cs",
+        "git_blob": "bfd0c3c0a0cb8d5630b89ca960464ecec5be6250",
+        "bytes": 7179
+      },
+      {
+        "path": "tools/csharp-runner/NativeCheckGuardChecks.cs",
+        "git_blob": "5afe75cb10db0cfb0357e286be25b3a104031193",
+        "bytes": 21169
+      },
+      {
+        "path": "tools/csharp-runner/NativeCheckGuards.cs",
+        "git_blob": "593140ee889f9a9b4e8e3db2225707f3e86db4a4",
+        "bytes": 9546
+      },
+      {
+        "path": "tools/csharp-runner/PredatorIsle.Checks.csproj",
+        "git_blob": "5cdbccbf64e03e0c8d06bc26ef7908e2c608036c",
+        "bytes": 272
+      },
+      {
+        "path": "tools/csharp-runner/Program.cs",
+        "git_blob": "c2dadab56c2262198e016affa0fc4b68b2ba1a84",
+        "bytes": 26614
+      },
+      {
+        "path": "tools/csharp-runner/ThroughputCapture.cs",
+        "git_blob": "ec5f1e087aaeaeaa3e2d5f137acbcd92b98407dc",
+        "bytes": 29028
+      },
+      {
+        "path": "tools/csharp-runner/ThroughputCaptureChecks.cs",
+        "git_blob": "4d03abff16b59ccd058f418467d728e8e29168df",
+        "bytes": 16794
+      },
+      {
+        "path": "tools/csharp/CaveEndpointSettlementCheck.cs",
+        "git_blob": "3685cbe6a3fe83b71e704fce6a775cc89099db06",
+        "bytes": 35415
+      },
+      {
+        "path": "tools/csharp/CaveEndpointSettlementOracle.cs",
+        "git_blob": "a640d3d8f1482360f661963d0f947aaf9e0c89bc",
+        "bytes": 12536
+      },
+      {
+        "path": "tools/csharp/MigrationChecks.cs",
+        "git_blob": "18d6b0b46ca80d517d4bc547ee80b7a2a08b5055",
+        "bytes": 76772
+      },
+      {
+        "path": "tools/csharp/MigrationEvidence.cs",
+        "git_blob": "4255f0aa0950bf180a199883538959e110820016",
+        "bytes": 4781
+      },
+      {
+        "path": "tools/csharp/TerrainIslandInvariantChecks.cs",
+        "git_blob": "5dc3bbfa074f330e2779e6b90cd40f08007cfff2",
+        "bytes": 33581
+      },
+      {
+        "path": "tools/csharp/TerrainIslandInvariantReferenceChecks.cs",
+        "git_blob": "96838dafa27540095c82142f027b62f134232f09",
+        "bytes": 37043
+      },
+      {
+        "path": "tools/csharp/TerrainIslandsD222Reference.cs",
+        "git_blob": "05c5d02c1f754789013ebbaded40e0983be484fc",
+        "bytes": 10752
+      },
+      {
+        "path": "tools/csharp/TerrainStopSettlementCheck.cs",
+        "git_blob": "28f90e87434a7079a86b59168c6b77d59492a9f7",
+        "bytes": 30382
+      },
+      {
+        "path": "tools/csharp/TerrainStopSettlementOracle.cs",
+        "git_blob": "a22dccb5a2cc2be579875542360916ab87fea72a",
+        "bytes": 16683
+      },
+      {
+        "path": "tools/csharp/TerrainWorkerSettingsChecks.cs",
+        "git_blob": "f7b7ec7128f376921c5fc05d3980f5ddc502821d",
+        "bytes": 4223
+      },
+      {
+        "path": "tools/csharp/migration_checks.tscn",
+        "git_blob": "13b61282694bff6eb60d1c347ea1687a10a47e7e",
+        "bytes": 184
+      }
+    ]
+  },
+  "administration": {
+    "proposed_branch": "dev/terrain-primary-gap-validation",
+    "required_direct_parent": "61cd5d89357835ddd0596136a2144a80fb0c4f85",
+    "required_parent_tree": "7dcab0a42e7aa482ee5219b154cb2ec086d119c0",
+    "exact_added_paths": [
+      ".github/diagnostics/primary-gap-validation/README.md",
+      ".github/diagnostics/primary-gap-validation/generated-csharp-uids.json",
+      ".github/diagnostics/primary-gap-validation/guard-import-uids.py",
+      ".github/diagnostics/primary-gap-validation/run-gaps.sh",
+      ".github/diagnostics/primary-gap-validation/source-contract.json",
+      ".github/workflows/terrain-primary-gap-validation.yml"
+    ],
+    "sparse_controller_path": "controller",
+    "full_runtime_path": "runtime",
+    "source_files": [
+      {
+        "path": ".github/diagnostics/primary-gap-validation/guard-import-uids.py",
+        "git_blob": "3eea910520c8b2913e281471c59b7d6bb49dbbff",
+        "sha256": "c112660607b199978189ec4ece5e005062ab22d44838143dbb467d713af59c46",
+        "bytes": 30155
+      },
+      {
+        "path": ".github/diagnostics/primary-gap-validation/generated-csharp-uids.json",
+        "git_blob": "2434b6dd14787c311a3ea258406f65bbb1b0d5b3",
+        "sha256": "c57b6689aa1312749b031feafc20bdeef90480d3159edaf2e07ddade3f88f02a",
+        "bytes": 18665
+      },
+      {
+        "path": ".github/diagnostics/primary-gap-validation/run-gaps.sh",
+        "git_blob": "c35f55ac374d68c3d42a1105d43c2b27d825d8b2",
+        "sha256": "8b606dec30b4017006c68cbd2badef2ec2e017de04450ac87d68068eed1ca8f5",
+        "bytes": 5142
+      }
+    ],
+    "scope": "Administrative source/import/compiled-file bookkeeping and positive-only orchestration. Existing unchanged C# code owns all native verdicts. The six added administrative paths change no game or runner source."
+  },
+  "runtime_source_proof": {
+    "path": "docs/terrain-repair/recovery/primary-integration/source-manifest.json",
+    "git_blob": "73fb87ce6a7dffe85b2eb685ccbefc0413e04b18",
+    "sha256": "fee8ac839c338d6d7ef503f314c599ae980a346a571de2d8b0bedd9baf9f04ca",
+    "bytes": 41096
+  },
+  "original_controls": [
+    {
+      "mode": "native-guard-checks",
+      "expected_checks": 91,
+      "source": "tools/csharp-runner/NativeCheckGuardChecks.cs",
+      "git_blob": "5afe75cb10db0cfb0357e286be25b3a104031193",
+      "acceptance": "Actual existing C# suite exit0; complete root receipt preserved. Synthetic negative child failures are controls, not game outcomes."
+    },
+    {
+      "mode": "throughput-controller-checks",
+      "expected_checks": 74,
+      "source": "tools/csharp-runner/ThroughputCaptureChecks.cs",
+      "git_blob": "4d03abff16b59ccd058f418467d728e8e29168df",
+      "acceptance": "Actual existing C# suite exit0; complete root receipt preserved. No throughput benchmark is run."
+    }
+  ],
+  "native_sequence": [
+    {
+      "ordinal": 1,
+      "label": "01_island_invariants",
+      "mode": "terrain-island-invariants",
+      "scene": "res://tools/csharp/migration_checks.tscn",
+      "report_mode": "terrain-island-invariants",
+      "arguments": [
+        "terrain-island-invariants-only"
+      ],
+      "headless": true,
+      "max_fps": null,
+      "deadline_seconds": 180,
+      "sampled_private_limit_mib": 2048,
+      "scope": "Combined runtime versus the preserved independent d222 arithmetic oracle, cache/snapshot controls and all four physical-ring payload categories. No cross-role baseline file is supplied."
+    },
+    {
+      "ordinal": 2,
+      "label": "02_worker_settings",
+      "mode": "terrain-worker-settings",
+      "scene": "res://tools/csharp/migration_checks.tscn",
+      "report_mode": "terrain-worker-settings",
+      "arguments": [
+        "terrain-worker-settings-only"
+      ],
+      "headless": true,
+      "max_fps": null,
+      "deadline_seconds": 180,
+      "sampled_private_limit_mib": 2048,
+      "scope": "Await the unchanged saved-settings/all-biome/concurrent terrain snapshot and payload parity checks. Ordinary worker mode is cave-only and is not this route."
+    },
+    {
+      "ordinal": 3,
+      "label": "03_cave_endpoint",
+      "mode": "live-cave-stop-settlement",
+      "scene": "res://tools/csharp/migration_checks.tscn",
+      "report_mode": "live-cave-stop-settlement",
+      "arguments": [
+        "live-cave-stop-settlement"
+      ],
+      "headless": true,
+      "max_fps": 60,
+      "deadline_seconds": 360,
+      "sampled_private_limit_mib": 2048,
+      "scope": "Existing stronger stopped-cave endpoint oracle, stable current generation/owner/cut witnesses and subsequent physical hits. This is not a player capsule or all-world proof."
+    }
+  ],
+  "protocol": {
+    "one_mode_per_process": true,
+    "stop_on_first_unclean": true,
+    "warmups": 0,
+    "retries": 0,
+    "all_expected_native_exits": 0,
+    "all_expected_runner_exits": 0,
+    "new_native_adjudicator": false,
+    "required_absent_environment": [
+      "PREDATOR_ISLE_TEST_RENDER_METHOD",
+      "PREDATOR_ISLE_TEST_ISLAND_BASELINE"
+    ],
+    "required_environment": {
+      "PREDATOR_ISLE_TEST_MEMORY_MIB": "2048",
+      "PREDATOR_ISLE_TEST_DUMMY_AUDIO": "1"
+    },
+    "limits_unchanged": true,
+    "acceptance": "The unchanged C# runner must establish fresh matching semantic mode/PE identity, semantic pass, native0, joined/drained ownership, unchanged source/config/PE/input snapshots and no disallowed native errors/leaks. Preserve its exact existing certificate exception. Shell requires runner0, tee0, evidence collection0, source/compiled/UID checks0; no failed or missing native outcome can become a pass."
+  },
+  "guards": {
+    "checkout": "Exact administrative single parent and six added paths; exact runtime HEAD/tree and selected blobs, initially clean, no override or compile overlay.",
+    "source": "Tracked scripts/tools C#/runner/config/scenes/shaders/cave assets/project/build inputs/import helper protected before build and through final checks. Full tracked diff/index accepts only the exact corresponding generated reports after an exact finite attempted-mode prefix.",
+    "uid": "Policy is derived from the complete pinned runtime tree:433 C# files,85 missing tracked sidecars. All85 absent before import; no symlinks; only declared eligible UID additions; actual <=1024-byte content/base64, SHA256 and absence recorded. Bind all source and UID rows to both complete unchanged C# before/after input maps for each actual native process.",
+    "compiled": "Complete regular-file Debug game and runner output manifests plus exact compile path list checked after build/import, before and after each process, and always-final. Game/runner PE and PDB copied as evidence.",
+    "import": "Exact existing scoped authoring import helper; temporary project.godot change restored exactly. No package/display setup or renderer expectation.",
+    "failures": "Always-final administrative checks and raw artifact preservation also run after build/import/native failure. A missing guard/receipt or an incomplete join is not silently inferred clean.",
+    "boundaries": "Before/after snapshots establish endpoint identity, not detection of every transient mutation. The existing sampled private-memory bound is not an atomic/native-domain allocator measurement."
+  },
+  "tooling": {
+    "sdk": "8.0.428",
+    "sdk_working_directory": "runtime (existing global.json rollForward governs)",
+    "engine": "Godot4.6.1 mono Linux x86_64",
+    "engine_zip_sha256": "3708d74f19a66b7139f6ba0055ccab0bbc2ed771c3752426fe59046c1b086a17",
+    "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+    "actions": {
+      "checkout": "11d5960a326750d5838078e36cf38b85af677262",
+      "setup_dotnet": "67a3573c9a986a3f9c594539f4ab511d57bb3ce9",
+      "upload_artifact": "ea165f8d65b6e75b540449e92b4886f43607fa02"
+    },
+    "restore": "External restore.config using the pinned engine SDK packages and nuget.org; no tracked NuGet.Config mutation; warning-free game and runner builds."
+  },
+  "relation_to_other_validation": {
+    "pr_number": 10,
+    "observed_merge_commit": "bf8455cc25f346dd7f12cd9f9c482718af8d6264",
+    "observed_merge_tree": "7dcab0a42e7aa482ee5219b154cb2ec086d119c0",
+    "merge_parents": [
+      "d9a5a5f44bdd83cdad686a5ae4d701178bf3888c",
+      "61cd5d89357835ddd0596136a2144a80fb0c4f85"
+    ],
+    "scope": "Parent independently verified PR10 merge tree equals the pinned runtime tree. This administrative workflow has its own commit identity; it does not relabel itself as that merge run or assert PR results.",
+    "no_duplicate_modes": [
+      "all",
+      "ordinary headless native suites",
+      "Windows native suites",
+      "frame verification",
+      "Vulkan/material suites",
+      "existing ownership/restart/collision/scheduling/cave suites"
+    ],
+    "explicitly_outstanding": [
+      {
+        "mode": "lifecycle",
+        "reason": "Existing default route not covered by ordinary CI; deferred under the current full rendered startup memory blocker."
+      },
+      {
+        "mode": "startup",
+        "reason": "Existing1920x1080 saved-startup route is deferred; do not run a broader rendered startup after the preserved640x360 native137 failure."
+      }
+    ],
+    "preserved_rendered_failure": {
+      "run_id": 46766179696,
+      "native_exit": 137,
+      "sampled_private_peak_bytes": 2191323136,
+      "scope": "Independent full rendered motion failure at the unchanged2GiB limit; neither gap success nor an ordinary green job overrides it."
+    },
+    "no_performance_acceptance": true,
+    "limits": "No whole-workload throughput/frame improvement, rendering/hardware FPS, or memory fix is claimed. Earlier rejected cohorts remain rejected and unpooled."
+  },
+  "evidence": {
+    "root": "$RUNNER_TEMP/terrain-primary-gaps",
+    "artifact": "terrain-primary-gap-validation-evidence",
+    "full_raw": true,
+    "console_total_max_bytes": 2097152,
+    "console_per_file_max_bytes": 262144,
+    "relay": "Decisive final/transport/native/control receipts and error evidence precede optional logs; complete files are hashed, bounded omissions explicit, original outcomes never reclassified. All original files retained in artifact.",
+    "source_review": "Frozen helper/policy/transport were read back exactly; independent cave agent review found no concrete blocker and independently re-derived all433 sources/85 eligible UID rows. Workflow and contract still require final independent review; no compile/native result yet."
+  }
+}

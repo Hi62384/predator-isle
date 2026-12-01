@@ -1,0 +1,443 @@
+{
+  "schema_version": 1,
+  "base_commit": "61cd5d89357835ddd0596136a2144a80fb0c4f85",
+  "base_tree": "7dcab0a42e7aa482ee5219b154cb2ec086d119c0",
+  "source_roots": [
+    "scripts/csharp",
+    "tools/csharp"
+  ],
+  "base_source_count": 433,
+  "base_missing_sidecar_count": 85,
+  "expected_source_count": 433,
+  "allowed_sidecar_count": 85,
+  "common_game_overlays": [],
+  "candidate_runtime_overlays": [],
+  "allowed": [
+    {
+      "source": "scripts/csharp/caves/CaveBorderPreparation.cs",
+      "source_git_blob": "3b60e1ef4fa693eacfde1c98c80c9446338498e3",
+      "sidecar": "scripts/csharp/caves/CaveBorderPreparation.cs.uid"
+    },
+    {
+      "source": "scripts/csharp/caves/CaveCellUpload.cs",
+      "source_git_blob": "70eb605a46fac3ec87bead4655ed0d90e046f35e",
+      "sidecar": "scripts/csharp/caves/CaveCellUpload.cs.uid"
+    },
+    {
+      "source": "scripts/csharp/caves/CaveEntranceMaterialEncoding.cs",
+      "source_git_blob": "da469d56d82de919ba69fcc151232fe66a03b29c",
+      "sidecar": "scripts/csharp/caves/CaveEntranceMaterialEncoding.cs.uid"
+    },
+    {
+      "source": "scripts/csharp/caves/CaveGeologicalEntrance.cs",
+      "source_git_blob": "116b9dae7cfe02dc59f42010d1f887a10b3139d8",
+      "sidecar": "scripts/csharp/caves/CaveGeologicalEntrance.cs.uid"
+    },
+    {
+      "source": "scripts/csharp/caves/CaveOpeningFootprint.cs",
+      "source_git_blob": "9524bf1e50b55f0080b4234111bc0b312d81fdda",
+      "sidecar": "scripts/csharp/caves/CaveOpeningFootprint.cs.uid"
+    },
+    {
+      "source": "scripts/csharp/caves/CaveParentCollisionPreparation.cs",
+      "source_git_blob": "f89c56c43830697ae98cb37feb12dd79b0a221dd",
+      "sidecar": "scripts/csharp/caves/CaveParentCollisionPreparation.cs.uid"
+    },
+    {
+      "source": "scripts/csharp/caves/CaveStratigraphy.cs",
+      "source_git_blob": "9c19fe53d7545925bedbcd05b2b44cb439747d93",
+      "sidecar": "scripts/csharp/caves/CaveStratigraphy.cs.uid"
+    },
+    {
+      "source": "scripts/csharp/caves/CaveSupportClearance.cs",
+      "source_git_blob": "5df299c5560d070380805e1e971791cc170700c9",
+      "sidecar": "scripts/csharp/caves/CaveSupportClearance.cs.uid"
+    },
+    {
+      "source": "scripts/csharp/caves/CaveSurfaceWeathering.cs",
+      "source_git_blob": "7a38ff9974ab0c0db7ad9bb6c87de15df2460e93",
+      "sidecar": "scripts/csharp/caves/CaveSurfaceWeathering.cs.uid"
+    },
+    {
+      "source": "scripts/csharp/terrain/ChunkTerrainLifetime.cs",
+      "source_git_blob": "1e719352f8f829546845e7dba130c1b9df509819",
+      "sidecar": "scripts/csharp/terrain/ChunkTerrainLifetime.cs.uid"
+    },
+    {
+      "source": "scripts/csharp/terrain/ChunkTerrainPreviewDiagnostics.cs",
+      "source_git_blob": "b9bca085362f0a5df92c95c4f756546b54539311",
+      "sidecar": "scripts/csharp/terrain/ChunkTerrainPreviewDiagnostics.cs.uid"
+    },
+    {
+      "source": "scripts/csharp/terrain/TerrainFlightPhysics.cs",
+      "source_git_blob": "c31b75f78959f2c8905bdd8bb94d12189bba150d",
+      "sidecar": "scripts/csharp/terrain/TerrainFlightPhysics.cs.uid"
+    },
+    {
+      "source": "scripts/csharp/terrain/TerrainMaterialShape.cs",
+      "source_git_blob": "3608507a63735c8e2864a011b49f89c602367251",
+      "sidecar": "scripts/csharp/terrain/TerrainMaterialShape.cs.uid"
+    },
+    {
+      "source": "scripts/csharp/terrain/TerrainResourceScope.cs",
+      "source_git_blob": "b84b7c2805f31928df8fc94bb04ac05712434fee",
+      "sidecar": "scripts/csharp/terrain/TerrainResourceScope.cs.uid"
+    },
+    {
+      "source": "scripts/csharp/terrain/TerrainSavedConfiguration.cs",
+      "source_git_blob": "2dd9981ed73e083e6868091612f827e7bf390ec5",
+      "sidecar": "scripts/csharp/terrain/TerrainSavedConfiguration.cs.uid"
+    },
+    {
+      "source": "scripts/csharp/terrain/TerrainSavedConfigurationOwner.cs",
+      "source_git_blob": "bfd0c3c0a0cb8d5630b89ca960464ecec5be6250",
+      "sidecar": "scripts/csharp/terrain/TerrainSavedConfigurationOwner.cs.uid"
+    },
+    {
+      "source": "scripts/csharp/terrain/TerrainThreadCpuClock.cs",
+      "source_git_blob": "23c95035101154cdd2229a15aee9b5e7a6c72be3",
+      "sidecar": "scripts/csharp/terrain/TerrainThreadCpuClock.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveAuthorityChecks.cs",
+      "source_git_blob": "518b291704d76e3cb9b35d98924e732f631f2ce1",
+      "sidecar": "tools/csharp/CaveAuthorityChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveBakePayloadProbe.cs",
+      "source_git_blob": "5367540f53b3a7353942f2e1a3f2a80fb2f677d2",
+      "sidecar": "tools/csharp/CaveBakePayloadProbe.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveBorderFitChecks.cs",
+      "source_git_blob": "a23d57e62a91da3078b46f2c45d79385bd1283f8",
+      "sidecar": "tools/csharp/CaveBorderFitChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveBorderPreparationChecks.cs",
+      "source_git_blob": "c229632c256d83f6101f0b7d8d9515bff5426cc6",
+      "sidecar": "tools/csharp/CaveBorderPreparationChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveCanonicalBaselines.cs",
+      "source_git_blob": "2d1d78e1bbb110ba220d372e7548b9f7021aec82",
+      "sidecar": "tools/csharp/CaveCanonicalBaselines.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveCollisionLatencyChecks.cs",
+      "source_git_blob": "d2d1d586206889ed23464d2dee583f4c4df5a340",
+      "sidecar": "tools/csharp/CaveCollisionLatencyChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveEndpointSettlementCheck.cs",
+      "source_git_blob": "3685cbe6a3fe83b71e704fce6a775cc89099db06",
+      "sidecar": "tools/csharp/CaveEndpointSettlementCheck.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveEndpointSettlementOracle.cs",
+      "source_git_blob": "a640d3d8f1482360f661963d0f947aaf9e0c89bc",
+      "sidecar": "tools/csharp/CaveEndpointSettlementOracle.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveEntranceAdmissionChecks.cs",
+      "source_git_blob": "3aa0c53bf83cfe9d0ffbefbaad0cc6245b83a226",
+      "sidecar": "tools/csharp/CaveEntranceAdmissionChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveEntranceInterestChecks.cs",
+      "source_git_blob": "ccf9f050253f64a4123d9020e3e4534550933300",
+      "sidecar": "tools/csharp/CaveEntranceInterestChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveEntranceMaterialEncodingChecks.cs",
+      "source_git_blob": "b5aa901021297369754a6128f655e55aec890835",
+      "sidecar": "tools/csharp/CaveEntranceMaterialEncodingChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveEntranceProximityChecks.cs",
+      "source_git_blob": "c7814e12e5a07e13a66decdf46dfa81ae7bf62ee",
+      "sidecar": "tools/csharp/CaveEntranceProximityChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveExplorationChecks.cs",
+      "source_git_blob": "7e9d309020868e4f6a7c3c98ebdfe8142c34d94d",
+      "sidecar": "tools/csharp/CaveExplorationChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveFieldRetentionChecks.cs",
+      "source_git_blob": "86ffd334e6b4a296c6d229b39cd56ed708f32de0",
+      "sidecar": "tools/csharp/CaveFieldRetentionChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveFormationAudit.cs",
+      "source_git_blob": "6fed77ae4be635367cac44677201164df574e774",
+      "sidecar": "tools/csharp/CaveFormationAudit.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveGenerationSafetySurvey.cs",
+      "source_git_blob": "ba79d9e6587864684e7d49d0d9daaf4926a07aef",
+      "sidecar": "tools/csharp/CaveGenerationSafetySurvey.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveGeologicalEntranceChecks.cs",
+      "source_git_blob": "364e31635fd267dc3c7824789e63b07a82c0c913",
+      "sidecar": "tools/csharp/CaveGeologicalEntranceChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveGeologicalNavigationChecks.cs",
+      "source_git_blob": "4ee5934d47232aee25a794d010fb8d574f8ffd1c",
+      "sidecar": "tools/csharp/CaveGeologicalNavigationChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveLifetimeChecks.cs",
+      "source_git_blob": "49228bc6e8121a32e6b0e02b95a613dc1651f541",
+      "sidecar": "tools/csharp/CaveLifetimeChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveLiveInspection.cs",
+      "source_git_blob": "aa2961ae434044f5babf3c8574487c3b1c266a67",
+      "sidecar": "tools/csharp/CaveLiveInspection.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveMeshEvidencePerspective.cs",
+      "source_git_blob": "6f787ce67c2b02bed6d8de04dad64a34eeb82a2e",
+      "sidecar": "tools/csharp/CaveMeshEvidencePerspective.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveMeshEvidenceProjection.cs",
+      "source_git_blob": "81b442ed4253eed9b4ef2dd2e8aa9657365b26a6",
+      "sidecar": "tools/csharp/CaveMeshEvidenceProjection.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveMeshEvidenceRender.cs",
+      "source_git_blob": "a0209d3355920245ae338aba5163969e79ad8ced",
+      "sidecar": "tools/csharp/CaveMeshEvidenceRender.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveMeshIntegrityChecks.cs",
+      "source_git_blob": "aff863463af3ecfd08709feb46877b023b234215",
+      "sidecar": "tools/csharp/CaveMeshIntegrityChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveOpeningReservationChecks.cs",
+      "source_git_blob": "a9a0821ebb0ed5fdbd23035372cfa12003ba11f8",
+      "sidecar": "tools/csharp/CaveOpeningReservationChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveParentCollisionChecks.cs",
+      "source_git_blob": "11ec7574137b092b70d44a4901a194994b455aef",
+      "sidecar": "tools/csharp/CaveParentCollisionChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveParentReadinessChecks.cs",
+      "source_git_blob": "3a1396a5daaa873ff2b24c734792dafa12e79b2a",
+      "sidecar": "tools/csharp/CaveParentReadinessChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CavePersistentDataChecks.cs",
+      "source_git_blob": "eb48b08f951d9e068fbad95f4c327825e935ac83",
+      "sidecar": "tools/csharp/CavePersistentDataChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveProtectedFloorChecks.cs",
+      "source_git_blob": "f23ccc135a8a8f39b9128f071ccc8bd304557c82",
+      "sidecar": "tools/csharp/CaveProtectedFloorChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveSavedConfigurationChecks.cs",
+      "source_git_blob": "088189d1488ea4b2af9cc79a16b0294aa0a22d21",
+      "sidecar": "tools/csharp/CaveSavedConfigurationChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveStoppedStreamChecks.cs",
+      "source_git_blob": "8e0a7fe4fae1011aaf5f1815469d1b8f2547f6fd",
+      "sidecar": "tools/csharp/CaveStoppedStreamChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveStratigraphyChecks.cs",
+      "source_git_blob": "aec185564216a86b36490e2f536a38077c4f9a57",
+      "sidecar": "tools/csharp/CaveStratigraphyChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveStreamingRepairChecks.cs",
+      "source_git_blob": "819e161194e1f91d83d30c95f14cd27079cd59e9",
+      "sidecar": "tools/csharp/CaveStreamingRepairChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveSupportClearanceChecks.cs",
+      "source_git_blob": "dc413e9603ffd57959ed5f1a931a2b592043dd49",
+      "sidecar": "tools/csharp/CaveSupportClearanceChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveSupportCrossingChecks.cs",
+      "source_git_blob": "22eb25e4335cc2d0d63c140f4196c97cc3dc996e",
+      "sidecar": "tools/csharp/CaveSupportCrossingChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveSupportDepthChecks.cs",
+      "source_git_blob": "dc5c87e79547280575918707c906299a01b6d9c1",
+      "sidecar": "tools/csharp/CaveSupportDepthChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveSurfaceArtifactSurvey.cs",
+      "source_git_blob": "2d7541e823637aecbc47c289bb0f8410df200f27",
+      "sidecar": "tools/csharp/CaveSurfaceArtifactSurvey.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveSurfaceOpeningFieldChecks.cs",
+      "source_git_blob": "02fee7a09bd7c4ff4db93fe9e418aeebdf714e20",
+      "sidecar": "tools/csharp/CaveSurfaceOpeningFieldChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveTerrainSeamChecks.cs",
+      "source_git_blob": "d5065e9fad4bfd7aa439ac696a28e4470046e391",
+      "sidecar": "tools/csharp/CaveTerrainSeamChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveTraversalMeshChecks.cs",
+      "source_git_blob": "e30c6b48b8a46e03840a319a1e210e3b45a4b51a",
+      "sidecar": "tools/csharp/CaveTraversalMeshChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CaveTraversalSurface.cs",
+      "source_git_blob": "0393b6067b263bb972bb5e5b9398213846cdd214",
+      "sidecar": "tools/csharp/CaveTraversalSurface.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CliffRefreshDerivedFixture.cs",
+      "source_git_blob": "b1ab814850b70888b3c56c2b9cf095a92ed9ed00",
+      "sidecar": "tools/csharp/CliffRefreshDerivedFixture.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CliffRefreshFixture.cs",
+      "source_git_blob": "bb6f7a883be1600571f8d34e6adc7dd3e9aa82a8",
+      "sidecar": "tools/csharp/CliffRefreshFixture.cs.uid"
+    },
+    {
+      "source": "tools/csharp/CliffRefreshLifetimeChecks.cs",
+      "source_git_blob": "063ead2eac695205c2c9d7684370496e3e4c603e",
+      "sidecar": "tools/csharp/CliffRefreshLifetimeChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainCoastTransientChecks.cs",
+      "source_git_blob": "a269f8bc6c343fb1067bad60cafa66b096e3ad58",
+      "sidecar": "tools/csharp/TerrainCoastTransientChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainFeatureLifetimeChecks.cs",
+      "source_git_blob": "7a034af7b9c3d7c612e735b05a1233f546ceb747",
+      "sidecar": "tools/csharp/TerrainFeatureLifetimeChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainFlightObserver.cs",
+      "source_git_blob": "89a36fba20dfa7d236b7931896e2a0868198c980",
+      "sidecar": "tools/csharp/TerrainFlightObserver.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainFlightPhysicsChecks.cs",
+      "source_git_blob": "91e45e77c46193b89642d9f7694f411efe7e1953",
+      "sidecar": "tools/csharp/TerrainFlightPhysicsChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainFlightSchedulingChecks.cs",
+      "source_git_blob": "6d2ea68d3bd33ddfe9402df0bf54f5b85ff0203f",
+      "sidecar": "tools/csharp/TerrainFlightSchedulingChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainGcEvents.cs",
+      "source_git_blob": "6c369572b87a205ebfa626d364fad2a5c6d8714f",
+      "sidecar": "tools/csharp/TerrainGcEvents.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainIslandInvariantChecks.cs",
+      "source_git_blob": "5dc3bbfa074f330e2779e6b90cd40f08007cfff2",
+      "sidecar": "tools/csharp/TerrainIslandInvariantChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainIslandInvariantReferenceChecks.cs",
+      "source_git_blob": "96838dafa27540095c82142f027b62f134232f09",
+      "sidecar": "tools/csharp/TerrainIslandInvariantReferenceChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainIslandsD222Reference.cs",
+      "source_git_blob": "05c5d02c1f754789013ebbaded40e0983be484fc",
+      "sidecar": "tools/csharp/TerrainIslandsD222Reference.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainMaterialShapeChecks.cs",
+      "source_git_blob": "7f3f0104ffaa2d5d9ec6aacb2d28d9909623390e",
+      "sidecar": "tools/csharp/TerrainMaterialShapeChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainParentClippingChecks.cs",
+      "source_git_blob": "d60976362112b6c2700b0080e9a739d7bd0eff42",
+      "sidecar": "tools/csharp/TerrainParentClippingChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainPayloadLifetimeChecks.cs",
+      "source_git_blob": "2ae99ebbd8f5c3b6e9b3a910412ea3e282a643a2",
+      "sidecar": "tools/csharp/TerrainPayloadLifetimeChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainPayloadMemoryChecks.cs",
+      "source_git_blob": "dbe51808bd802fd1ab7755ca640b74a6fe8537b3",
+      "sidecar": "tools/csharp/TerrainPayloadMemoryChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainResourceScopeChecks.cs",
+      "source_git_blob": "c17e4aabd4c3d38eeeba44f8958f951da19dbc3f",
+      "sidecar": "tools/csharp/TerrainResourceScopeChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainResourceScopeFixture.cs",
+      "source_git_blob": "2bea4d19478a59ef32817761830d8e7feb1af791",
+      "sidecar": "tools/csharp/TerrainResourceScopeFixture.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainSavedConfigurationOwnerChecks.cs",
+      "source_git_blob": "e2ee4f6df2bb28a66cdf5eaaf4f4934e7af6cb91",
+      "sidecar": "tools/csharp/TerrainSavedConfigurationOwnerChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainSchedulingAllocationChecks.cs",
+      "source_git_blob": "80c0fa6d5bd1548f97cbe2cd604837bdb9e51918",
+      "sidecar": "tools/csharp/TerrainSchedulingAllocationChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainStopSettlementCheck.cs",
+      "source_git_blob": "28f90e87434a7079a86b59168c6b77d59492a9f7",
+      "sidecar": "tools/csharp/TerrainStopSettlementCheck.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainStopSettlementOracle.cs",
+      "source_git_blob": "a22dccb5a2cc2be579875542360916ab87fea72a",
+      "sidecar": "tools/csharp/TerrainStopSettlementOracle.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainStoppedFlightReferencesChecks.cs",
+      "source_git_blob": "749ace648187a1e5b06ace862e2e2857b8afb2c1",
+      "sidecar": "tools/csharp/TerrainStoppedFlightReferencesChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainStoppedGeneratedReferencesChecks.cs",
+      "source_git_blob": "78c2d905d088e224a36d7f9bc3ac07a36adf6d43",
+      "sidecar": "tools/csharp/TerrainStoppedGeneratedReferencesChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainThreadCpuChecks.cs",
+      "source_git_blob": "237b545c4217e3c7c0a1de0a4f2330949f01147d",
+      "sidecar": "tools/csharp/TerrainThreadCpuChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainTransitionAllocationChecks.cs",
+      "source_git_blob": "66df92854952b72f252e2056185007bc370540eb",
+      "sidecar": "tools/csharp/TerrainTransitionAllocationChecks.cs.uid"
+    },
+    {
+      "source": "tools/csharp/TerrainTransitionScratchChecks.cs",
+      "source_git_blob": "2876179dc74b5e1ef0e8e565928a1f594c3eade1",
+      "sidecar": "tools/csharp/TerrainTransitionScratchChecks.cs.uid"
+    }
+  ],
+  "scope": "Exact source-derived missing C# UID set for the committed combined runtime; no game/runner source overlays. All85 paths must be absent before import. Preserve actual bytes or absence afterward and bind to strict C# before/after snapshots."
+}

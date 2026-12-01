@@ -1,0 +1,380 @@
+name: Exact primary headless validation gaps
+on:
+  push:
+    branches: ['dev/terrain-primary-gap-validation']
+    paths:
+      - '.github/workflows/terrain-primary-gap-validation.yml'
+      - '.github/diagnostics/primary-gap-validation/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terrain-primary-gap-validation-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_ROLL_FORWARD: LatestMinor
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  PREDATOR_ISLE_TEST_DUMMY_AUDIO: '1'
+  PREDATOR_ISLE_TEST_MEMORY_MIB: '2048'
+
+jobs:
+  headless-gaps:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out only the isolated administrative controller
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: controller
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/diagnostics/primary-gap-validation/
+            /.github/workflows/terrain-primary-gap-validation.yml
+      - name: Check out the exact combined runtime without overlays
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 61cd5d89357835ddd0596136a2144a80fb0c4f85
+          path: runtime
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Install the exact SDK
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.428'
+      - name: Bind the exact administrative and runtime sources
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/terrain-primary-gaps"
+          test ! -e "$evidence"
+          mkdir -p "$evidence/administrative" "$evidence/compiled/runtime" "$evidence/proposal"
+          echo "PRIMARY_GAP_EVIDENCE=$evidence" >> "$GITHUB_ENV"
+          helper="$GITHUB_WORKSPACE/controller/.github/diagnostics/primary-gap-validation"
+          test -z "${PREDATOR_ISLE_TEST_RENDER_METHOD+x}"
+          test -z "${PREDATOR_ISLE_TEST_ISLAND_BASELINE+x}"
+          test "$PREDATOR_ISLE_TEST_MEMORY_MIB" = 2048
+          test "$(git -C controller rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C controller rev-list --parents -n 1 HEAD | wc -w)" -eq 2
+          test "$(git -C controller rev-parse HEAD^)" = 61cd5d89357835ddd0596136a2144a80fb0c4f85
+          test "$(git -C controller rev-parse HEAD~1^{tree})" = 7dcab0a42e7aa482ee5219b154cb2ec086d119c0
+          test "$(git -C runtime rev-parse HEAD)" = 61cd5d89357835ddd0596136a2144a80fb0c4f85
+          test "$(git -C runtime rev-parse HEAD^{tree})" = 7dcab0a42e7aa482ee5219b154cb2ec086d119c0
+          test -z "$(git -C controller status --porcelain)"
+          test -z "$(git -C runtime status --porcelain)"
+          test ! -e runtime/override.cfg
+          test "$(git -C controller rev-parse HEAD:.github/diagnostics/primary-gap-validation/source-contract.json)" = e8040e86b80082ae22fecc5e3c17c66a07370b0b
+          python3 -B - "$GITHUB_WORKSPACE" "$evidence" <<'PY'
+          import hashlib,json,os,pathlib,subprocess,sys
+          workspace=pathlib.Path(sys.argv[1]); evidence=pathlib.Path(sys.argv[2])
+          controller=workspace/"controller"; runtime=workspace/"runtime"
+          contract_path=controller/".github/diagnostics/primary-gap-validation/source-contract.json"
+          contract=json.loads(contract_path.read_text(encoding="utf-8"))
+          def git(root,*args):
+              return subprocess.check_output(["git","-C",str(root),*args],text=True).strip()
+          if contract["runtime"]["commit"]!="61cd5d89357835ddd0596136a2144a80fb0c4f85" or contract["runtime"]["tree"]!="7dcab0a42e7aa482ee5219b154cb2ec086d119c0":
+              raise SystemExit("Contract runtime identity differs")
+          actual=sorted(git(controller,"diff","--name-only","HEAD^","HEAD","--").splitlines())
+          expected=sorted(contract["administration"]["exact_added_paths"])
+          if actual!=expected:raise SystemExit("Administrative delta differs: "+repr(actual))
+          status=git(controller,"diff","--name-status","HEAD^","HEAD","--").splitlines()
+          if any(not line.startswith("A\t") for line in status):raise SystemExit("Administrative delta must only add the six reviewed paths")
+          for entry in contract["administration"]["source_files"]:
+              path=controller/entry["path"]
+              if path.is_symlink() or not path.is_file():raise SystemExit("Missing/nonregular administrative source")
+              raw=path.read_bytes()
+              if len(raw)!=entry["bytes"] or hashlib.sha256(raw).hexdigest()!=entry["sha256"] or git(controller,"hash-object",str(path))!=entry["git_blob"]:
+                  raise SystemExit("Administrative source pin differs: "+entry["path"])
+          for entry in contract["runtime"]["selected_blob_pins"]:
+              path=runtime/entry["path"]
+              if path.is_symlink() or not path.is_file():raise SystemExit("Missing/nonregular runtime source")
+              if git(runtime,"rev-parse","HEAD:"+entry["path"])!=entry["git_blob"] or git(runtime,"hash-object",str(path))!=entry["git_blob"]:
+                  raise SystemExit("Selected runtime blob differs: "+entry["path"])
+          proof=contract["runtime_source_proof"]; proof_path=runtime/proof["path"]; proof_raw=proof_path.read_bytes()
+          if len(proof_raw)!=proof["bytes"] or hashlib.sha256(proof_raw).hexdigest()!=proof["sha256"] or git(runtime,"hash-object",str(proof_path))!=proof["git_blob"]:
+              raise SystemExit("Combined-source proof differs")
+          observation={"schema_version":1,"scope":"Actual administrative and exact runtime checkouts; no PR outcome or performance acceptance is inferred.",
+              "github":{"sha":os.environ.get("GITHUB_SHA"),"ref":os.environ.get("GITHUB_REF"),"event_name":os.environ.get("GITHUB_EVENT_NAME"),"run_id":os.environ.get("GITHUB_RUN_ID")},
+              "controller":{"commit":git(controller,"rev-parse","HEAD"),"tree":git(controller,"rev-parse","HEAD^{tree}"),"parent":git(controller,"rev-parse","HEAD^"),"changed_paths":actual},
+              "runtime":{"commit":git(runtime,"rev-parse","HEAD"),"tree":git(runtime,"rev-parse","HEAD^{tree}"),"source_overlays":[]},
+              "contract":{"git_blob":"e8040e86b80082ae22fecc5e3c17c66a07370b0b","sha256":hashlib.sha256(contract_path.read_bytes()).hexdigest()},
+              "independent_pr_merge_reference":contract["relation_to_other_validation"]}
+          (evidence/"administrative/checkout-identities.json").write_text(json.dumps(observation,indent=2)+"\n",encoding="utf-8")
+          PY
+          : > "$evidence/administrative/runtime.attempted-modes.txt"
+          (
+            cd runtime
+            git ls-files -z -- scripts tools/csharp tools/csharp-runner config scenes shaders data/caves project.godot global.json NuGet.Config '*.csproj' '*.props' '*.targets' '*.sln' packages.lock.json .github/scripts/import-godot.sh
+          ) | LC_ALL=C sort -zu > "$evidence/administrative/runtime.source-paths"
+          (
+            cd runtime
+            xargs -0 sha256sum < "$evidence/administrative/runtime.source-paths"
+            find scripts/csharp tools/csharp -type f -name '*.cs' -print | LC_ALL=C sort > "$evidence/administrative/runtime.compile-paths.txt"
+          ) > "$evidence/administrative/runtime.source.sha256"
+          test "$(wc -l < "$evidence/administrative/runtime.compile-paths.txt")" -eq 433
+          (
+            cd runtime
+            test "$(dotnet --version)" = 8.0.428
+            dotnet --info
+            dotnet --list-runtimes
+          ) > "$evidence/administrative/dotnet-info.txt"
+          uname -a > "$evidence/administrative/uname.txt"
+          (
+            find "$helper" -type f -print0
+            printf '%s\0' "$GITHUB_WORKSPACE/controller/.github/workflows/terrain-primary-gap-validation.yml"
+          ) | LC_ALL=C sort -z | xargs -0 sha256sum > "$evidence/administrative/proposal.sha256"
+          cp -a "$helper/." "$evidence/proposal/"
+          cp controller/.github/workflows/terrain-primary-gap-validation.yml "$evidence/proposal/"
+      - name: Check the administrative source and UID guard
+        run: |
+          set -euo pipefail
+          python3 -B controller/.github/diagnostics/primary-gap-validation/guard-import-uids.py checks "$PRIMARY_GAP_EVIDENCE/uid-guard-checks.json"
+      - name: Install the pinned engine and external restore sources
+        timeout-minutes: 6
+        run: |
+          set -euo pipefail
+          evidence="$PRIMARY_GAP_EVIDENCE"
+          archive="$RUNNER_TEMP/primary-gaps-godot.zip"
+          install="$RUNNER_TEMP/primary-gaps-godot"
+          test ! -e "$install"
+          mkdir "$install"
+          curl --fail --location --retry 3 --retry-delay 2 \
+            'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' --output "$archive"
+          printf '%s  %s\n' 3708d74f19a66b7139f6ba0055ccab0bbc2ed771c3752426fe59046c1b086a17 "$archive" | sha256sum --check -
+          unzip -q "$archive" -d "$install"
+          engine_root="$install/Godot_v4.6.1-stable_mono_linux_x86_64"
+          engine="$engine_root/Godot_v4.6.1-stable_mono_linux.x86_64"
+          chmod +x "$engine"
+          printf '%s  %s\n' 2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1 "$engine" | sha256sum --check -
+          sha256sum "$archive" "$engine" > "$evidence/administrative/engine.sha256"
+          echo "GODOT_BIN=$engine" >> "$GITHUB_ENV"
+          packages="$engine_root/GodotSharp/Tools/nupkgs"
+          test -d "$packages"
+          find "$packages" -maxdepth 1 -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > "$evidence/administrative/godot-packages.sha256"
+          destination="runtime/.tools/Godot_v4.6.1-stable_mono_win64/GodotSharp/Tools/nupkgs"
+          mkdir -p "$destination"
+          cp -a "$packages/." "$destination/"
+          cat > "$evidence/restore.config" <<XML
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration><packageSources><clear/>
+          <add key="PinnedGodot" value="$packages"/>
+          <add key="nuget.org" value="https://api.nuget.org/v3/index.json"/>
+          </packageSources></configuration>
+          XML
+          sha256sum "$evidence/restore.config" > "$evidence/administrative/restore-config.sha256"
+      - name: Build the exact combined game and existing strict runner
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          evidence="$PRIMARY_GAP_EVIDENCE"
+          (
+            cd runtime
+            test "$(dotnet --version)" = 8.0.428
+            dotnet restore PredatorIsle.csproj --configfile "$evidence/restore.config" --nologo
+            dotnet build PredatorIsle.csproj --no-restore --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror
+            dotnet restore tools/csharp-runner/PredatorIsle.Checks.csproj --configfile "$evidence/restore.config" --nologo
+            dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --no-restore --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror
+            sha256sum --check "$evidence/administrative/runtime.source.sha256"
+            find .godot/mono/temp/bin/Debug tools/csharp-runner/bin/Debug/net8.0 -type f -print0 |
+              LC_ALL=C sort -z | xargs -0 sha256sum > "$evidence/administrative/runtime.compiled.sha256"
+            cp .godot/mono/temp/bin/Debug/PredatorIsle.dll .godot/mono/temp/bin/Debug/PredatorIsle.pdb "$evidence/compiled/runtime/"
+            cp tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.pdb "$evidence/compiled/runtime/"
+            find .godot/mono/temp/bin/Debug tools/csharp-runner/bin/Debug/net8.0 -maxdepth 1 -type f \
+              \( -name '*.deps.json' -o -name '*.runtimeconfig.json' \) -exec cp -- {} "$evidence/compiled/runtime/" \;
+          ) 2>&1 | tee "$evidence/administrative/runtime-build.log"
+      - name: Require the unchanged91 native guard and74 controller controls
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          evidence="$PRIMARY_GAP_EVIDENCE"
+          cd runtime
+          runner="$GITHUB_WORKSPACE/runtime/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll"
+          dotnet "$runner" native-guard-checks --output "$evidence/native-guard-checks" 2>&1 | tee "$evidence/administrative/native-guard-checks.log"
+          dotnet "$runner" throughput-controller-checks --output "$evidence/throughput-controller-checks" 2>&1 | tee "$evidence/administrative/throughput-controller-checks.log"
+      - name: Import the exact project and bind the85 eligible UID sidecars
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          evidence="$PRIMARY_GAP_EVIDENCE"
+          helper="$GITHUB_WORKSPACE/controller/.github/diagnostics/primary-gap-validation"
+          cp "$evidence/administrative/runtime.source.sha256" "$evidence/administrative/runtime.source-before-import.sha256"
+          python3 -B "$helper/guard-import-uids.py" before "$GITHUB_WORKSPACE/runtime" runtime \
+            "$helper/generated-csharp-uids.json" "$evidence/administrative/runtime.compile-paths.txt" \
+            "$evidence/administrative/runtime.source.sha256" "$evidence/administrative/runtime.uids-before-import.json"
+          bash runtime/.github/scripts/import-godot.sh "$GODOT_BIN" "$GITHUB_WORKSPACE/runtime" "$evidence/administrative/runtime-import.log"
+          (
+            cd runtime
+            test ! -e override.cfg
+            sha256sum --check "$evidence/administrative/runtime.source.sha256"
+            sha256sum --check "$evidence/administrative/runtime.compiled.sha256"
+            find .godot/mono/temp/bin/Debug tools/csharp-runner/bin/Debug/net8.0 -type f -print0 |
+              LC_ALL=C sort -z | xargs -0 sha256sum > "$evidence/administrative/runtime.compiled-after-import.sha256"
+            find scripts/csharp tools/csharp -type f -name '*.cs' -print | LC_ALL=C sort > "$evidence/administrative/runtime.compile-paths-after-import.txt"
+          )
+          diff -u "$evidence/administrative/runtime.compiled.sha256" "$evidence/administrative/runtime.compiled-after-import.sha256"
+          diff -u "$evidence/administrative/runtime.compile-paths.txt" "$evidence/administrative/runtime.compile-paths-after-import.txt"
+          python3 -B "$helper/guard-import-uids.py" after "$GITHUB_WORKSPACE/runtime" runtime \
+            "$helper/generated-csharp-uids.json" "$evidence/administrative/runtime.uids-before-import.json" \
+            "$evidence/administrative/runtime.compile-paths-after-import.txt" "$evidence/administrative/runtime.source.sha256" \
+            "$evidence/administrative/runtime.uids-after-import.json" "$evidence/administrative/runtime.generated-uids.sha256"
+          cat "$evidence/administrative/runtime.generated-uids.sha256" >> "$evidence/administrative/runtime.source.sha256"
+          python3 -B "$helper/guard-import-uids.py" tracked "$GITHUB_WORKSPACE/runtime" runtime \
+            "$evidence/administrative/runtime.attempted-modes.txt" "$evidence/administrative/runtime.tracked-after-import.json"
+      - name: Run only the three missing headless routes with strict existing limits
+        timeout-minutes: 16
+        run: |
+          set -euo pipefail
+          evidence="$PRIMARY_GAP_EVIDENCE"
+          set +e
+          bash controller/.github/diagnostics/primary-gap-validation/run-gaps.sh 2>&1 | tee "$evidence/administrative/native-sequence.log"
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          printf 'transport_exit=%s\ntee_exit=%s\n' "${statuses[0]}" "${statuses[1]}" > "$evidence/administrative/native-sequence-exits.txt"
+          if [[ "${statuses[0]}" -ne 0 || "${statuses[1]}" -ne 0 ]]; then exit 1; fi
+      - name: Preserve final source and compiled integrity after every outcome
+        if: always()
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/terrain-primary-gaps"
+          if [[ ! -d "$evidence/administrative" ]]; then
+            echo "Evidence root absent; source preparation did not complete."
+            exit 1
+          fi
+          helper="$GITHUB_WORKSPACE/controller/.github/diagnostics/primary-gap-validation"
+          failed=0
+          set +e
+          (
+            set -euo pipefail
+            cd "$GITHUB_WORKSPACE/runtime"
+            test ! -e override.cfg
+            sha256sum --check "$evidence/administrative/runtime.source.sha256"
+            sha256sum --check "$evidence/administrative/runtime.compiled.sha256"
+            find .godot/mono/temp/bin/Debug tools/csharp-runner/bin/Debug/net8.0 -type f -print0 |
+              LC_ALL=C sort -z | xargs -0 sha256sum > "$evidence/administrative/runtime.final-compiled.sha256"
+            diff -u "$evidence/administrative/runtime.compiled.sha256" "$evidence/administrative/runtime.final-compiled.sha256"
+            find scripts/csharp tools/csharp -type f -name '*.cs' -print | LC_ALL=C sort > "$evidence/administrative/runtime.final-compile-paths.txt"
+            diff -u "$evidence/administrative/runtime.compile-paths.txt" "$evidence/administrative/runtime.final-compile-paths.txt"
+            python3 -B "$helper/guard-import-uids.py" state "$GITHUB_WORKSPACE/runtime" runtime \
+              "$helper/generated-csharp-uids.json" "$evidence/administrative/runtime.uids-after-import.json" "$evidence/administrative/runtime.uids-final.json"
+            python3 -B "$helper/guard-import-uids.py" tracked "$GITHUB_WORKSPACE/runtime" runtime \
+              "$evidence/administrative/runtime.attempted-modes.txt" "$evidence/administrative/runtime.tracked-final.json"
+            git status --short
+          ) > "$evidence/administrative/runtime-final-guard.log" 2>&1
+          code=$?
+          set -e
+          printf '%s\n' "$code" > "$evidence/administrative/runtime-final-guard.exit"
+          if [[ "$code" -ne 0 ]]; then failed=1; fi
+          set +e
+          (
+            set -euo pipefail
+            sha256sum --check "$evidence/administrative/proposal.sha256"
+            test -z "$(git -C "$GITHUB_WORKSPACE/controller" status --porcelain)"
+          ) > "$evidence/administrative/proposal-final-guard.log" 2>&1
+          code=$?
+          set -e
+          printf '%s\n' "$code" > "$evidence/administrative/proposal-final-guard.exit"
+          if [[ "$code" -ne 0 ]]; then failed=1; fi
+          exit "$failed"
+      - name: Relay bounded complete outcomes and failure evidence
+        if: always()
+        run: |
+          python3 -B - "$RUNNER_TEMP/terrain-primary-gaps" <<'PY'
+          import hashlib,json,pathlib,sys,uuid
+          root=pathlib.Path(sys.argv[1])
+          token="primary-gap-relay-"+uuid.uuid4().hex
+          begin=("::stop-commands::"+token+"\n").encode()
+          finish=("\n::"+token+"::\n").encode()
+          cap=2*1024*1024
+          payload=bytearray(begin)
+          # Decisive outcome/status records for every stage precede bulky logs.
+          selected=[root/"administrative/native-sequence-exits.txt",
+                    root/"administrative/runtime-final-guard.exit",
+                    root/"administrative/proposal-final-guard.exit",
+                    root/"administrative/runtime.attempted-modes.txt",
+                    root/"administrative/checkout-identities.json",
+                    root/"uid-guard-checks.json"]
+          optional=[]; selection_issues=[]
+          for parent,pattern in (("native-guard-checks","native-guards-*/receipt.json"),
+                                 ("throughput-controller-checks","controller-checks-*/receipt.json")):
+              matches=sorted((root/parent).glob(pattern))
+              if len(matches)!=1:
+                  selection_issues.append({"parent":parent,"pattern":pattern,"root_receipt_count":len(matches)})
+              selected.extend(matches)
+          for label in ("01_island_invariants","02_worker_settings","03_cave_endpoint"):
+              stage=root/"native"/label
+              selected += [stage/"transport-exits.txt",stage/"csharp_runner_latest.json"]
+              native=stage/"native"
+              if native.is_dir() and not native.is_symlink():
+                  selected.extend(sorted(native.glob("*.guard.json")))
+                  selected.extend(sorted(native.glob("*.semantic.json")))
+                  selected.extend(sorted(native.glob("*.err.log")))
+                  optional.extend(sorted(native.glob("*.out.log")))
+                  optional.extend(sorted(native.glob("*.engine.log")))
+              else:
+                  selected.append(native/"receipt.json")
+              optional += [stage/"before-guard.log",stage/"after-guard.log",stage/"uid-binding.log",stage/"launcher.log"]
+          selected += [root/"administrative/runtime.uids-after-import.json",
+                       root/"administrative/runtime.uids-final.json",
+                       root/"administrative/runtime.tracked-final.json",
+                       root/"administrative/runtime-final-guard.log",
+                       root/"administrative/proposal-final-guard.log",
+                       root/"administrative/native-guard-checks.log",
+                       root/"administrative/throughput-controller-checks.log"]
+          selected += optional
+          selected += [root/"administrative/native-sequence.log",
+                       root/"administrative/runtime-build.log",
+                       root/"administrative/runtime-import.log",
+                       root/"administrative/runtime-import.engine.log",
+                       root/"administrative/runtime-import.project.log"]
+          payload.extend((json.dumps({"relay_root_receipt_selection_issues":selection_issues,
+              "scope":"Read-only evidence selection. Missing or omitted data is explicit; original C# native/step outcomes remain unchanged."},sort_keys=True)+"\n").encode())
+          for path in dict.fromkeys(selected):
+              relative=path.relative_to(root)
+              symbolic=any((root/pathlib.Path(*relative.parts[:i])).is_symlink() for i in range(1,len(relative.parts)+1))
+              body=b""
+              if symbolic or not path.is_file():
+                  row={"path":str(relative),"available":False,"scope":"Missing or nonregular evidence; no outcome is inferred."}
+              else:
+                  size=path.stat().st_size; digest=hashlib.sha256()
+                  with path.open("rb") as stream:
+                      for chunk in iter(lambda:stream.read(65536),b""):digest.update(chunk)
+                  row={"path":str(relative),"bytes":size,"sha256":digest.hexdigest(),"available":True}
+                  if size<=256*1024:
+                      with path.open("rb") as stream:body=stream.read(256*1024+1)
+                      if len(body)!=size or hashlib.sha256(body).hexdigest()!=row["sha256"]:
+                          raise SystemExit("Evidence changed during relay: "+str(relative))
+                  row["complete_in_relay"]=bool(body) or size==0
+                  if size>256*1024:row["omission"]="Original exceeds256KiB per-file relay cap; complete bytes remain in artifact."
+              meta=(json.dumps(row,sort_keys=True,ensure_ascii=True)+"\n").encode()
+              if len(payload)+len(meta)+len(body)+1+len(finish)>cap:
+                  row["complete_in_relay"]=False
+                  row["omission"]="Complete original retained in artifact;2MiB total relay cap reached."
+                  body=b"";meta=(json.dumps(row,sort_keys=True,ensure_ascii=True)+"\n").encode()
+              if len(payload)+len(meta)+1+len(finish)>cap:
+                  raise SystemExit("Bounded relay metadata cap exceeded.")
+              payload.extend(meta);payload.extend(body);payload.extend(b"\n")
+          payload.extend(finish)
+          if len(payload)>cap:raise SystemExit("Relay exceeded declared2MiB bound.")
+          sys.stdout.buffer.write(payload)
+          PY
+      - name: Preserve complete original receipts, logs, guards and compiled identities
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: terrain-primary-gap-validation-evidence
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/terrain-primary-gaps
+            runtime/.godot/csharp_checks
+            runtime/data/csharp_runner_latest.json
+            runtime/data/csharp_check_terrain-island-invariants_latest.json
+            runtime/data/csharp_check_terrain-worker-settings_latest.json
+            runtime/data/csharp_check_live-cave-stop-settlement_latest.json
