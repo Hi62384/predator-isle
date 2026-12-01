@@ -1,0 +1,793 @@
+{
+  "schema_version": 1,
+  "status": "Read-only attribution of the completed six-run d222-to-af0 comparison. Candidate remains rejected by the original two startup allowances. No runtime modification, new game execution or acceptance reclassification.",
+  "sources": {
+    "baseline_commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+    "candidate_commit": "af0afb981fc2652bcc3914bdfe13890a8fda025d",
+    "preserved_results_commit": "8366ee95fbe16e2b9d9d0362b8ae9e6bdc00c5a1",
+    "comparison_blob": "2ad99cdf59aa2446b176dfe27f9989269d5fd080",
+    "comparison_sha256": "f83953656848e7dcd18a2c4724635f24038a988f3e68d27ddb8594f3e515c876",
+    "artifact": {
+      "id": 15515465886,
+      "run": 46697227356,
+      "job": 142820473421,
+      "bytes": 9110136,
+      "sha256": "ce6a59b493abf61151f553b9bb0a6568b9dbfa52b4c33843b8ce8e7df8f775c1"
+    },
+    "raw_profiles": [
+      {
+        "label": "baseline-transition-1",
+        "blob": "16af2a90d9b5ece0beb9dfc06afad1c68bf9fad7",
+        "bytes": 166448,
+        "sha256": "5d47c76360c612aacfd058df89c5ec3c82329ef388055fa807f522e34b80fd80",
+        "exact_readback": true
+      },
+      {
+        "label": "candidate-transition-1",
+        "blob": "a131d981f708138621b21bf385c770a007e8ede3",
+        "bytes": 167449,
+        "sha256": "8f4bcb564152b619fbf092b75209443547034d620d00e15562f3aadaa4961c49",
+        "exact_readback": true
+      },
+      {
+        "label": "candidate-transition-2",
+        "blob": "25434acc003175e3ce87a23b1a5edebeeddf5d65",
+        "bytes": 167513,
+        "sha256": "e445ceda802c8c340cbbb2aeff581a1f4195bed8d317b6dd7a6cb178b4d4eba3",
+        "exact_readback": true
+      },
+      {
+        "label": "baseline-transition-2",
+        "blob": "e1bd12895e8382ede3983ff82ea6295542b02d05",
+        "bytes": 166672,
+        "sha256": "aad1d0a851af728ca4f5bde7428cc9819302b9a0748eb0f4ff3a49ceb7202c0f",
+        "exact_readback": true
+      },
+      {
+        "label": "baseline-transition-3",
+        "blob": "d43ecd9124a1672afa01368f7a34e3ad06c49f80",
+        "bytes": 166803,
+        "sha256": "32b72394f199c51aac9be92e73594c7a25145becdd0d36d11395fdf953b4edda",
+        "exact_readback": true
+      },
+      {
+        "label": "candidate-transition-3",
+        "blob": "a4bf00ca763cf31c662d791d52e914c6e9483735",
+        "bytes": 166805,
+        "sha256": "52d36529ef8ab197f8877e71fbd019441d729b3b4c1c9a35d2af332310b9121b",
+        "exact_readback": true
+      }
+    ],
+    "runtime_files": [
+      {
+        "path": "scripts/csharp/terrain/TerrainRingTransitions.cs",
+        "baseline_blob": "d1c4eb9d97e3c160f6024767c27ab8184f9f5c11",
+        "candidate_blob": "9920b4c8c742f43e689fe7abdf0af65abb0f354c"
+      },
+      {
+        "path": "scripts/csharp/terrain/TerrainRingStream.cs",
+        "baseline_blob": "e68b6f8e1c540bc82eaf3c862d9004838ff5c142",
+        "candidate_blob": "773a8e73ef18852c0637b79892c0d00cf9c5269e"
+      },
+      {
+        "path": "tools/csharp/TerrainThroughputCheck.cs",
+        "unchanged_blob": "27650dd49a7ab9e991527f20a37db1a9b50609fa"
+      },
+      {
+        "path": "scripts/csharp/terrain/TerrainThreadCpuClock.cs",
+        "unchanged_blob": "23c95035101154cdd2229a15aee9b5e7a6c72be3"
+      }
+    ]
+  },
+  "original_outcome": {
+    "validation_passed": true,
+    "allowances_passed": false,
+    "failed_allowances": [
+      {
+        "metric": "terrain_complete_ms",
+        "ratio": 1.1,
+        "margin_ms": 250,
+        "main_median": 8814,
+        "candidate_median": 10418,
+        "maximum": 9945.400000000001,
+        "passed": false
+      },
+      {
+        "metric": "initial_complete_ms",
+        "ratio": 1.1,
+        "margin_ms": 250,
+        "main_median": 8814,
+        "candidate_median": 10418,
+        "maximum": 9945.400000000001,
+        "passed": false
+      }
+    ],
+    "native_exits": [
+      {
+        "label": "baseline-transition-1",
+        "exit_code": 0
+      },
+      {
+        "label": "candidate-transition-1",
+        "exit_code": 0
+      },
+      {
+        "label": "candidate-transition-2",
+        "exit_code": 0
+      },
+      {
+        "label": "baseline-transition-2",
+        "exit_code": 0
+      },
+      {
+        "label": "baseline-transition-3",
+        "exit_code": 0
+      },
+      {
+        "label": "candidate-transition-3",
+        "exit_code": 0
+      }
+    ],
+    "not_a_new_cohort": true
+  },
+  "scope": {
+    "samples_per_role": 3,
+    "initial_requested_and_active_owners_each": 312,
+    "final_requested_owners_each": 299,
+    "completed_jobs_each": 441,
+    "fresh_surface_builds_each": 387,
+    "reused_surface_builds_each": 54,
+    "cancelled_jobs_each": 0,
+    "holes_each": 0,
+    "observed_latency_rows_each": 438,
+    "startup_latency_rows_each": 316,
+    "movement_latency_rows_each": 122,
+    "latency_row_unit": "A recorded key/source-revision/generation publication, not one row per final owner and not one row per numerical job. Each startup sample set has4 numerical-reuse rows and0 cache-hit rows.",
+    "stage_time_unit": "Accumulated worker elapsed wall intervals across concurrent jobs. They must not be added to process CPU or treated as exclusive pipeline elapsed time.",
+    "snapshot_time_unit": "first_observed_ms is when the fixture sampled a retained publication record, generally at500ms intervals plus phase endpoints; it is not the exact publication time."
+  },
+  "findings": [
+    {
+      "id": "delay_before_ready",
+      "finding": "Slow C1/C2 admit requested terrain products as ready later; available products continue to publish. At about8.2s they have170/156 ready versus baseline302/287/267. Their visible counts168/149 remain close to readiness. The sampled late-loading wait is waiting for remaining terrain, with3 terrain jobs and1 cave job.",
+      "causal_limit": "This localizes the observed delay before ready admission. It does not distinguish increased numerical CPU from contention/GC/scheduling caused elsewhere."
+    },
+    {
+      "id": "no_multisecond_ready_publication_tail",
+      "finding": "All316 recorded startup ready-to-publication intervals per run remain at or below404.620ms. Slow candidates' per-run median intervals85.0465/87.8915ms do not exhibit a new multi-second publication gate. Largest sampled ready-minus-published gaps are8/9, versus baseline14/12/18.",
+      "causal_limit": "500ms snapshots can miss short peaks and cross-generation counts are not a global backlog identity. This does not exclude publication CPU contending with numerical work."
+    },
+    {
+      "id": "worker_surface_wall",
+      "finding": "Surface-samples wall-stage median rises16787.935→20903.716ms (+24.5163%). Numerical collision1040.143→1403.397ms and filtered normals857.190→1024.485ms also rise. Native collision preparation1461.095→1465.638ms and coverage remask498.897→500.750ms remain close.",
+      "causal_limit": "No calling-thread CPU samples were enabled. Wall stage increases cannot be assigned wholly to increased work."
+    },
+    {
+      "id": "actual_upload_reduction",
+      "finding": "Recorded upload_surface/node calls decrease1094/1111/1091→914/912/905; retirement calls795/812/792→615/613/606. Median upload_surface allocation decreases17531648→13078080B (-25.4030%), elapsed stage median228.831→191.076ms. All runs still have47 local publications and equal owner/job counts.",
+      "causal_limit": "Whole-run stage counts include loading and movement. This is consistent with exact-output reuse and fewer native replacements but is not an exact hit counter or exclusive explanation of movementP95."
+    },
+    {
+      "id": "third_candidate_overlap",
+      "finding": "Candidate3 has8686ms startup,41830ms process CPU and16351.834ms surface-samples wall stage, within the baseline ranges, while C1/C2 show the regressions.",
+      "causal_limit": "Variability does not invalidate the declared failed median gates or justify rerunning for a pass."
+    }
+  ],
+  "per_run": [
+    {
+      "label": "baseline-transition-1",
+      "terrain_complete_ms": 8491,
+      "process_cpu_ms": 41420,
+      "loading_streaming_ms": {
+        "p50": 1.962,
+        "p95": 11.151,
+        "p99": 37.32,
+        "samples": 428,
+        "worst": 160.642
+      },
+      "worker_stage_ms": {
+        "collision": 1025.363,
+        "coverage remask": 504.547,
+        "feature geometry": 50.5689999999999,
+        "feature ownership": 9.476,
+        "filtered normals": 857.190000000001,
+        "native collision preparation": 1479.992,
+        "physics faces": 19.854,
+        "structure geometry": 10.046,
+        "surface samples": 15842.884
+      },
+      "main_worker_summary": {
+        "label": "baseline-transition-1",
+        "worker_wall_sum_ms": 19799.921000000002,
+        "surface_samples_wall": 15842.884,
+        "other_worker_wall": 3957.037000000001,
+        "numeric_allocated": 874815448,
+        "upload_surface_calls": 1094,
+        "upload_surface_wall": 252.363,
+        "upload_surface_allocated": 17592672,
+        "upload_nodes_calls": 1094,
+        "retire_calls": 795,
+        "commits": 133,
+        "local_publications": 47
+      },
+      "sampled_near_8200ms": {
+        "cave_jobs": 1,
+        "elapsed_ms": 8174,
+        "publication_wait": "waiting for remaining terrain",
+        "published": 300,
+        "ready": 302,
+        "seconds_since_publication": 0.035486,
+        "terrain_jobs": 3
+      },
+      "final_loading_sample": {
+        "cave_jobs": 1,
+        "elapsed_ms": 8174,
+        "publication_wait": "waiting for remaining terrain",
+        "published": 300,
+        "ready": 302,
+        "seconds_since_publication": 0.035486,
+        "terrain_jobs": 3
+      },
+      "maximum_sampled_ready_minus_published": 14,
+      "maximum_sampled_seconds_since_publication": 0.21401,
+      "phases": [
+        {
+          "phase": "startup",
+          "records": 316,
+          "generation_ms": {
+            "n": 316,
+            "median": 33.237,
+            "p95": 233.153,
+            "max": 436.825,
+            "sum": 22204.582
+          },
+          "ready_to_publication_ms": {
+            "n": 316,
+            "median": 96.928,
+            "p95": 222.25,
+            "max": 403.273,
+            "sum": 33648.861
+          }
+        },
+        {
+          "phase": "movement",
+          "records": 122,
+          "generation_ms": {
+            "n": 122,
+            "median": 33.623,
+            "p95": 81.848,
+            "max": 108.403,
+            "sum": 4174.465
+          },
+          "ready_to_publication_ms": {
+            "n": 122,
+            "median": 152.299,
+            "p95": 345.6,
+            "max": 507.962,
+            "sum": 21916.962
+          }
+        }
+      ]
+    },
+    {
+      "label": "candidate-transition-1",
+      "terrain_complete_ms": 10418,
+      "process_cpu_ms": 48390,
+      "loading_streaming_ms": {
+        "p50": 1.523,
+        "p95": 13.362,
+        "p99": 36.195,
+        "samples": 537,
+        "worst": 155.12
+      },
+      "worker_stage_ms": {
+        "collision": 1452.751,
+        "coverage remask": 501.94,
+        "feature geometry": 51.475,
+        "feature ownership": 8.90400000000001,
+        "filtered normals": 1024.485,
+        "native collision preparation": 1425.218,
+        "physics faces": 12.677,
+        "structure geometry": 12.956,
+        "surface samples": 20903.716
+      },
+      "main_worker_summary": {
+        "label": "candidate-transition-1",
+        "worker_wall_sum_ms": 25394.122,
+        "surface_samples_wall": 20903.716,
+        "other_worker_wall": 4490.406,
+        "numeric_allocated": 875927432,
+        "upload_surface_calls": 914,
+        "upload_surface_wall": 194.68,
+        "upload_surface_allocated": 13078080,
+        "upload_nodes_calls": 914,
+        "retire_calls": 615,
+        "commits": 150,
+        "local_publications": 47
+      },
+      "sampled_near_8200ms": {
+        "cave_jobs": 1,
+        "elapsed_ms": 8287,
+        "publication_wait": "waiting for remaining terrain",
+        "published": 168,
+        "ready": 170,
+        "seconds_since_publication": 0.033041,
+        "terrain_jobs": 3
+      },
+      "final_loading_sample": {
+        "cave_jobs": 1,
+        "elapsed_ms": 10335,
+        "publication_wait": "waiting for remaining terrain",
+        "published": 306,
+        "ready": 309,
+        "seconds_since_publication": 0.045406,
+        "terrain_jobs": 3
+      },
+      "maximum_sampled_ready_minus_published": 8,
+      "maximum_sampled_seconds_since_publication": 0.246776,
+      "phases": [
+        {
+          "phase": "startup",
+          "records": 316,
+          "generation_ms": {
+            "n": 316,
+            "median": 40.7515,
+            "p95": 363.466,
+            "max": 487.5,
+            "sum": 27864.439
+          },
+          "ready_to_publication_ms": {
+            "n": 316,
+            "median": 85.0465,
+            "p95": 188.429,
+            "max": 372.57,
+            "sum": 29347.983
+          }
+        },
+        {
+          "phase": "movement",
+          "records": 122,
+          "generation_ms": {
+            "n": 122,
+            "median": 32.5165,
+            "p95": 67.102,
+            "max": 82.933,
+            "sum": 3833.487
+          },
+          "ready_to_publication_ms": {
+            "n": 122,
+            "median": 141.301,
+            "p95": 255.76,
+            "max": 416.911,
+            "sum": 19177.683
+          }
+        }
+      ]
+    },
+    {
+      "label": "candidate-transition-2",
+      "terrain_complete_ms": 10664,
+      "process_cpu_ms": 49380,
+      "loading_streaming_ms": {
+        "p50": 1.751,
+        "p95": 10.053,
+        "p99": 37.39,
+        "samples": 552,
+        "worst": 160.945
+      },
+      "worker_stage_ms": {
+        "collision": 1403.397,
+        "coverage remask": 495.499,
+        "feature geometry": 53.1439999999999,
+        "feature ownership": 8.62599999999999,
+        "filtered normals": 1039.517,
+        "native collision preparation": 1465.638,
+        "physics faces": 22.7420000000001,
+        "structure geometry": 12.056,
+        "surface samples": 21568.939
+      },
+      "main_worker_summary": {
+        "label": "candidate-transition-2",
+        "worker_wall_sum_ms": 26069.557999999997,
+        "surface_samples_wall": 21568.939,
+        "other_worker_wall": 4500.619,
+        "numeric_allocated": 876464296,
+        "upload_surface_calls": 912,
+        "upload_surface_wall": 172.436,
+        "upload_surface_allocated": 13107328,
+        "upload_nodes_calls": 912,
+        "retire_calls": 613,
+        "commits": 145,
+        "local_publications": 47
+      },
+      "sampled_near_8200ms": {
+        "cave_jobs": 1,
+        "elapsed_ms": 8271,
+        "publication_wait": "waiting for remaining terrain",
+        "published": 149,
+        "ready": 156,
+        "seconds_since_publication": 0.017453,
+        "terrain_jobs": 3
+      },
+      "final_loading_sample": {
+        "cave_jobs": 1,
+        "elapsed_ms": 10281,
+        "publication_wait": "waiting for remaining terrain",
+        "published": 295,
+        "ready": 296,
+        "seconds_since_publication": 0.014026,
+        "terrain_jobs": 3
+      },
+      "maximum_sampled_ready_minus_published": 9,
+      "maximum_sampled_seconds_since_publication": 0.366854,
+      "phases": [
+        {
+          "phase": "startup",
+          "records": 316,
+          "generation_ms": {
+            "n": 316,
+            "median": 46.443,
+            "p95": 347.396,
+            "max": 464.681,
+            "sum": 28771.245
+          },
+          "ready_to_publication_ms": {
+            "n": 316,
+            "median": 87.8915,
+            "p95": 204.402,
+            "max": 404.62,
+            "sum": 31442.737
+          }
+        },
+        {
+          "phase": "movement",
+          "records": 122,
+          "generation_ms": {
+            "n": 122,
+            "median": 32.9575,
+            "p95": 79.869,
+            "max": 116.35,
+            "sum": 3981.82
+          },
+          "ready_to_publication_ms": {
+            "n": 122,
+            "median": 158.689,
+            "p95": 273.889,
+            "max": 439.009,
+            "sum": 20207.87
+          }
+        }
+      ]
+    },
+    {
+      "label": "baseline-transition-2",
+      "terrain_complete_ms": 8814,
+      "process_cpu_ms": 42390,
+      "loading_streaming_ms": {
+        "p50": 2.052,
+        "p95": 11.612,
+        "p99": 36.649,
+        "samples": 450,
+        "worst": 151.317
+      },
+      "worker_stage_ms": {
+        "collision": 1040.143,
+        "coverage remask": 498.897,
+        "feature geometry": 39.3699999999999,
+        "feature ownership": 37.166,
+        "filtered normals": 908.358000000001,
+        "native collision preparation": 1461.095,
+        "physics faces": 26.817,
+        "structure geometry": 11.666,
+        "surface samples": 16787.935
+      },
+      "main_worker_summary": {
+        "label": "baseline-transition-2",
+        "worker_wall_sum_ms": 20811.447,
+        "surface_samples_wall": 16787.935,
+        "other_worker_wall": 4023.5120000000006,
+        "numeric_allocated": 876074872,
+        "upload_surface_calls": 1111,
+        "upload_surface_wall": 228.831,
+        "upload_surface_allocated": 17499536,
+        "upload_nodes_calls": 1111,
+        "retire_calls": 812,
+        "commits": 142,
+        "local_publications": 47
+      },
+      "sampled_near_8200ms": {
+        "cave_jobs": 1,
+        "elapsed_ms": 8180,
+        "publication_wait": "prepared cut awaiting upload",
+        "published": 277,
+        "ready": 287,
+        "seconds_since_publication": 0.133114,
+        "terrain_jobs": 3
+      },
+      "final_loading_sample": {
+        "cave_jobs": 1,
+        "elapsed_ms": 8719,
+        "publication_wait": "waiting for remaining terrain",
+        "published": 306,
+        "ready": 308,
+        "seconds_since_publication": 0.04553,
+        "terrain_jobs": 3
+      },
+      "maximum_sampled_ready_minus_published": 12,
+      "maximum_sampled_seconds_since_publication": 0.197769,
+      "phases": [
+        {
+          "phase": "startup",
+          "records": 316,
+          "generation_ms": {
+            "n": 316,
+            "median": 37.529,
+            "p95": 260.937,
+            "max": 447.022,
+            "sum": 23193.873
+          },
+          "ready_to_publication_ms": {
+            "n": 316,
+            "median": 79.319,
+            "p95": 207.435,
+            "max": 340.335,
+            "sum": 29444.067
+          }
+        },
+        {
+          "phase": "movement",
+          "records": 122,
+          "generation_ms": {
+            "n": 122,
+            "median": 32.619,
+            "p95": 81.356,
+            "max": 101.046,
+            "sum": 3814.686
+          },
+          "ready_to_publication_ms": {
+            "n": 122,
+            "median": 139.076,
+            "p95": 272.545,
+            "max": 467.309,
+            "sum": 19068.073
+          }
+        }
+      ]
+    },
+    {
+      "label": "baseline-transition-3",
+      "terrain_complete_ms": 9269,
+      "process_cpu_ms": 44200,
+      "loading_streaming_ms": {
+        "p50": 1.914,
+        "p95": 10.977,
+        "p99": 38.285,
+        "samples": 470,
+        "worst": 161.1
+      },
+      "worker_stage_ms": {
+        "collision": 1091.79,
+        "coverage remask": 471.2,
+        "feature geometry": 61.6,
+        "feature ownership": 6.60299999999997,
+        "filtered normals": 804.997000000001,
+        "native collision preparation": 1443.395,
+        "physics faces": 9.596,
+        "structure geometry": 8.16199999999998,
+        "surface samples": 18194.722
+      },
+      "main_worker_summary": {
+        "label": "baseline-transition-3",
+        "worker_wall_sum_ms": 22092.065000000002,
+        "surface_samples_wall": 18194.722,
+        "other_worker_wall": 3897.3430000000008,
+        "numeric_allocated": 873488640,
+        "upload_surface_calls": 1091,
+        "upload_surface_wall": 215.239,
+        "upload_surface_allocated": 17531648,
+        "upload_nodes_calls": 1091,
+        "retire_calls": 792,
+        "commits": 141,
+        "local_publications": 47
+      },
+      "sampled_near_8200ms": {
+        "cave_jobs": 1,
+        "elapsed_ms": 8283,
+        "publication_wait": "prepared cut awaiting upload",
+        "published": 252,
+        "ready": 267,
+        "seconds_since_publication": 0.101497,
+        "terrain_jobs": 3
+      },
+      "final_loading_sample": {
+        "cave_jobs": 1,
+        "elapsed_ms": 8788,
+        "publication_wait": "stitching publication dependencies",
+        "published": 290,
+        "ready": 295,
+        "seconds_since_publication": 0.026975,
+        "terrain_jobs": 4
+      },
+      "maximum_sampled_ready_minus_published": 18,
+      "maximum_sampled_seconds_since_publication": 0.144343,
+      "phases": [
+        {
+          "phase": "startup",
+          "records": 316,
+          "generation_ms": {
+            "n": 316,
+            "median": 33.845,
+            "p95": 311.598,
+            "max": 468.037,
+            "sum": 24485.075
+          },
+          "ready_to_publication_ms": {
+            "n": 316,
+            "median": 102.688,
+            "p95": 221.686,
+            "max": 321.678,
+            "sum": 35064.999
+          }
+        },
+        {
+          "phase": "movement",
+          "records": 122,
+          "generation_ms": {
+            "n": 122,
+            "median": 33.1725,
+            "p95": 73.697,
+            "max": 107.5,
+            "sum": 4033.3
+          },
+          "ready_to_publication_ms": {
+            "n": 122,
+            "median": 160.572,
+            "p95": 272.807,
+            "max": 393.406,
+            "sum": 20577.957
+          }
+        }
+      ]
+    },
+    {
+      "label": "candidate-transition-3",
+      "terrain_complete_ms": 8686,
+      "process_cpu_ms": 41830,
+      "loading_streaming_ms": {
+        "p50": 1.803,
+        "p95": 10.297,
+        "p99": 35.32,
+        "samples": 442,
+        "worst": 154.297
+      },
+      "worker_stage_ms": {
+        "collision": 1110.783,
+        "coverage remask": 500.75,
+        "feature geometry": 43.5529999999999,
+        "feature ownership": 8.55299999999998,
+        "filtered normals": 869.354,
+        "native collision preparation": 1510.357,
+        "physics faces": 12.457,
+        "structure geometry": 13.28,
+        "surface samples": 16351.834
+      },
+      "main_worker_summary": {
+        "label": "candidate-transition-3",
+        "worker_wall_sum_ms": 20420.921000000002,
+        "surface_samples_wall": 16351.834,
+        "other_worker_wall": 4069.0869999999995,
+        "numeric_allocated": 871883576,
+        "upload_surface_calls": 905,
+        "upload_surface_wall": 191.076,
+        "upload_surface_allocated": 12888248,
+        "upload_nodes_calls": 905,
+        "retire_calls": 606,
+        "commits": 142,
+        "local_publications": 47
+      },
+      "sampled_near_8200ms": {
+        "cave_jobs": 1,
+        "elapsed_ms": 8170,
+        "publication_wait": "stitching publication dependencies",
+        "published": 287,
+        "ready": 292,
+        "seconds_since_publication": 0.049231,
+        "terrain_jobs": 4
+      },
+      "final_loading_sample": {
+        "cave_jobs": 1,
+        "elapsed_ms": 8670,
+        "publication_wait": "stitching publication dependencies",
+        "published": 308,
+        "ready": 312,
+        "seconds_since_publication": 0.048246,
+        "terrain_jobs": 1
+      },
+      "maximum_sampled_ready_minus_published": 13,
+      "maximum_sampled_seconds_since_publication": 0.099317,
+      "phases": [
+        {
+          "phase": "startup",
+          "records": 316,
+          "generation_ms": {
+            "n": 316,
+            "median": 33.7815,
+            "p95": 266.324,
+            "max": 431.135,
+            "sum": 22821.43
+          },
+          "ready_to_publication_ms": {
+            "n": 316,
+            "median": 72.7245,
+            "p95": 187.154,
+            "max": 367.73,
+            "sum": 27745.098
+          }
+        },
+        {
+          "phase": "movement",
+          "records": 122,
+          "generation_ms": {
+            "n": 122,
+            "median": 34.1115,
+            "p95": 80.822,
+            "max": 99.516,
+            "sum": 4214.468
+          },
+          "ready_to_publication_ms": {
+            "n": 122,
+            "median": 155.712,
+            "p95": 270.052,
+            "max": 466.529,
+            "sum": 20307.008
+          }
+        }
+      ]
+    }
+  ],
+  "cold_path_source_audit": {
+    "primary_cache_hit": "Existing dependency-key hit remains first. New work only carries an existing matching exact witness into the next last-cut map.",
+    "cold_edge_miss": "Same original visit discovery and SampleEdge loop. Candidate defers mutable cloning until after exact comparison. Witness construction copies the already resolved scalar values with Select/ToArray; it does not call SampleEdge again.",
+    "cold_boundary_miss": "Same original owner/material-up loop and update application. Candidate stores updates.ToArray after creating the normalized output.",
+    "added_objects": "Two next-phase maps plus an ExactEntry, WeakReference to the same own Data and scalar EdgeSample[] for each eligible recorded output. Witnesses use the existing phase replacement/Clear lifecycle; output aliases the co-current primary cache output.",
+    "exactness_preserved": "Own Data reference identity, GPU mode, target indices and all consumed float bit patterns are required. No proposed relaxation.",
+    "sample_edge_and_segment_byte_identical": true,
+    "throughput_diagnostic_gap": "New exact edge/boundary hit and witness-byte fields exist in TerrainRingStream.Profile but the unchanged TerrainThroughputCheck result does not copy them.",
+    "publication_measurement_gap": "TryStartPreparation runs TerrainRingTransitions.Stitch in a separate Task.Run; it is not measured by the numerical BuildProgress stage/allocation accumulation.",
+    "no_confirmed_duplicate_sampling_or_water_gpu_build": true
+  },
+  "remaining_limits": [
+    "Process CPU is whole process across loading and movement; stage wall sums overlap concurrent work and are not a CPU decomposition.",
+    "Main-stage timings include nested regions. Their GC pause-counter deltas can overlap and are not per-worker pause/CPU totals.",
+    "Neither existing dataset measures publication task CPU, witness-copy CPU/allocations, or numerical worker thread CPU.",
+    "Equal owner/job counts and near-equal canonical evaluation counts do not prove identical cache/worker scheduling cost.",
+    "No cross-cohort pooling, owner normalization, threshold changes or new acceptance result.",
+    "The unchanged throughput fixture's settle_after_flight_ms=0 remains distinct from the separately verified endpoint-settlement control."
+  ],
+  "next_observation": {
+    "recommendation": "One predeclared fixed baseline/candidate characterization pair, not another six-run acceptance cohort. Keep original fixture/route/settings/controller bounds and stop first unclean.",
+    "activation": "Identical default-off C# diagnostic overlay under the existing terrain-thread-cpu flag; parent owns source review/activation.",
+    "numerical_jobs": "At existing synchronous BuildProgress.Mark/Finish boundaries, measure calling-thread CPU and allocation, record worker queue/start/end/main-collection times. Native physics Task gets its own thread-local interval. Never subtract thread clocks across an await/thread migration; report unavailable/migrated samples.",
+    "publication": "At existing publication Task boundary record enqueue/start/end, whole-Stitch wall/CPU/allocated bytes, NormalizeBoundaries wall/CPU, primary/exact hit counts, copied witness count/sample count/payload bytes, and witness-copy block CPU/allocation. No per-vertex clocks or product reads added.",
+    "context": "Existing process CPU and GC pause counters plus generation/plan-size and monotonic timestamps; GC is overlapping context, residual process CPU remains cave/native/JIT/GC/other work rather than being labelled witness cost.",
+    "bounds": "Scalar aggregates plus at most256 publication records and a small fixed worst-job list; expose total/omitted/unsupported counts. No retained terrain product/Resource graph, new workers or fixture assertions.",
+    "preservation": "Keep original198 exact-reuse and75 lifecycle controls unchanged; diagnostic source must preserve numerical arithmetic, cancellation polls, cache commits and ownership.",
+    "decision": "No production optimization is causally justified from the current fields alone. Use the paired characterization to choose an actual cost reduction; the existing rejected result stays preserved even if the diagnostic pair is faster.",
+    "binding": "A separate diagnostic binding must verify exact d222/af0 checkout identities and explicit reviewed source-overlay hashes/maps before the strict capture snapshots. Do not change the original HostedBinding,93controls,45d comparison contract or its8path rule; instrumented processes must not be labelled unmodified acceptance samples.",
+    "measurement_overhead": "Timing/serialization overhead is part of the diagnostic executions. Whole-phase clocks avoid per-vertex work; any counted instrumentation overhead is reported separately without subtracting it to invent an uninstrumented performance estimate."
+  },
+  "readiness_and_latency_boundary": {
+    "source": "scripts/csharp/terrain/TerrainRingStream.cs",
+    "source_blob": "e68b6f8e1c540bc82eaf3c862d9004838ff5c142",
+    "ready": "Requested products enter the ready map in Tick after the numerical task, any required native collision preparation and main-thread collection/admission. Ready is not a count of numerical task completion alone.",
+    "generation_ms": "Recorded from job.Started to ready admission. This elapsed wall interval can include scheduling, native preparation and main-thread collection; it is not numerical or calling-thread CPU time.",
+    "observed_record_scope": "One first-observed published latency row per key/source/generation. The fixture's startup/movement phase is assigned at observation. The316startup records are not312distinctfinalowners."
+  },
+  "root_independent_verification": {
+    "raw_profile_count": 6,
+    "raw_bytes_and_sha256": true,
+    "derived_metric_comparisons": 180,
+    "failed_allowances_unchanged": true,
+    "source_readiness_boundary_checked": true
+  }
+}
