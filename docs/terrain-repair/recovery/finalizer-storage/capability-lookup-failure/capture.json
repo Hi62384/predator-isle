@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "synthetic": true,
+  "source_commit": null,
+  "started_utc": "2026-12-01T17:37:32.372482+00:00",
+  "completed_utc": "2026-12-01T17:37:37.4648512+00:00",
+  "passed": false,
+  "native_pid": 3673,
+  "bootstrap": {
+    "Pid": 3656,
+    "ExitCode": 0,
+    "Joined": true,
+    "Drained": true,
+    "Limit": null,
+    "PeakPrivateBytes": 111341568,
+    "Out": "/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.out.txt",
+    "Err": "/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.err.txt",
+    "Launch": "/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.launch.json"
+  },
+  "bootstrap_passed": true,
+  "launcher": {
+    "Pid": 3673,
+    "ExitCode": 134,
+    "Joined": true,
+    "Drained": true,
+    "Limit": null,
+    "PeakPrivateBytes": 109355008,
+    "Out": "/home/runner/work/_temp/finalizer-capture/control/evidence/launcher.out.txt",
+    "Err": "/home/runner/work/_temp/finalizer-capture/control/evidence/launcher.err.txt",
+    "Launch": "/home/runner/work/_temp/finalizer-capture/control/evidence/launcher.launch.json"
+  },
+  "native_record": null,
+  "runtime_valid": true,
+  "dump": {
+    "path": "/home/runner/work/_temp/finalizer-dump-storage/control/capture-863edd55d306422bbfd0752396bedc30/core.3673",
+    "bytes": 115351552,
+    "sha256": "df3dc2e90777c67ff247d621991f8fa92c4e50d822594327676447fc548864f1"
+  },
+  "private_dump_inventory": [
+    {
+      "identity": {
+        "path": "/home/runner/work/_temp/finalizer-dump-storage/control/capture-863edd55d306422bbfd0752396bedc30/core.3673",
+        "bytes": 115351552,
+        "sha256": "df3dc2e90777c67ff247d621991f8fa92c4e50d822594327676447fc548864f1"
+      },
+      "raw_report": false,
+      "expected_native_pid_match": true,
+      "bootstrap_pid_match": false,
+      "uploaded": false
+    },
+    {
+      "identity": {
+        "path": "/home/runner/work/_temp/finalizer-dump-storage/control/capture-863edd55d306422bbfd0752396bedc30/core.3673.crashreport.json",
+        "bytes": 24832,
+        "sha256": "2d642c2b9c6456c540db644656e8b00e3fc1994e1ef2aef8c6458f86a9e45923"
+      },
+      "raw_report": true,
+      "expected_native_pid_match": false,
+      "bootstrap_pid_match": false,
+      "uploaded": false
+    }
+  ],
+  "private_dump_inventory_complete": true,
+  "analysis": {
+    "Complete": false,
+    "ManagedComplete": false,
+    "NativeComplete": true,
+    "OwnedProcessesFinished": true,
+    "DictionaryLocated": false,
+    "TablesLocated": false,
+    "ManagedError": "System.InvalidOperationException: SOS did not resolve the requested tracker type\n   at NativeFinalizerDiagnostic.Program.Require(Boolean value, String message) in /home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/Program.cs:line 577\n   at NativeFinalizerDiagnostic.Program.Analyze(String dump, String tool, String gdb, String binary, Boolean synthetic, String evidence) in /home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/Program.cs:line 408",
+    "NativeError": null
+  },
+  "failure": "Synthetic crash/capture/analysis capability was not proved.",
+  "owned_processes_finished": true,
+  "private_cleanup_succeeded": true,
+  "dump_storage": {
+    "Root": "/home/runner/work/_temp/finalizer-dump-storage",
+    "Role": "control",
+    "Mount": "/home/runner/work/_temp/finalizer-dump-storage/control",
+    "BackingFile": "/home/runner/work/_temp/finalizer-dump-storage/control.img",
+    "LoopDevice": "/dev/loop0",
+    "MajorMinor": "7:0",
+    "MaximumBytes": 268435456,
+    "DeviceBytes": 268435456,
+    "FilesystemBytes": 264289280,
+    "AvailableBytes": 264288768,
+    "Filesystem": "vfat",
+    "MountInfo": "61 28 7:0 / /home/runner/work/_temp/finalizer-dump-storage/control rw,nosuid,nodev,noexec,relatime shared:316 - vfat /dev/loop0 rw,uid=1001,gid=1001,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro",
+    "Scope": "Dedicated fixed-size loopback FAT32 disk sink. FAT allocates/zero-fills file expansion rather than sparse holes. The backing/device maximum bounds aggregate data plus metadata; usable space is smaller, never larger. Raw dumps and crash reports additionally receive an explicit logical-length check. TMPDIR is outside this filesystem. This is disk storage with reclaimable page cache, not a quota-sized tmpfs RAM reservation."
+  },
+  "raw_dump_retained": false,
+  "diagnostic_tools": {
+    "dotnet_dump": {
+      "path": "/home/runner/work/_temp/finalizer-tools/dotnet-dump",
+      "bytes": 32144,
+      "sha256": "1c7c76fd93177e4f5789df2e0c81acbc69f3c271ad0d600e080203d21bc054e1"
+    },
+    "gdb": {
+      "path": "/usr/bin/gdb",
+      "bytes": 8920528,
+      "sha256": "3832cc070ae1716e322105d3b39fb398695e5f031c9d39224cf227a8c2b889f6"
+    }
+  },
+  "bounds": {
+    "bootstrap_seconds": 60,
+    "bootstrap_sampled_private_mib": 256,
+    "native_seconds": 60,
+    "native_sampled_private_mib": 256,
+    "launcher_seconds": 60,
+    "launcher_sampled_private_mib": 256,
+    "private_dump_file_mib": 256,
+    "private_dump_aggregate_filesystem_mib": 256,
+    "analysis_seconds_total": 120,
+    "analysis_seconds_per_process_max": 60,
+    "analysis_sampled_private_mib": 2048,
+    "text_mib": 32
+  },
+  "limits": "Synthetic capability uses at most one harmless bootstrap then one deliberate exception, each under the same existing60s/256MiB process and256MiB dump maximum; bootstrap failure stops before the exception. Memory bounds sample each launched process, not an instantaneous or descendant-tree maximum; automatic createdump descendants are not included. The unchanged runner separately samples the actual game. Raw dump storage alone uses a verified fixed-size non-sparse disk filesystem; its aggregate capacity includes metadata, so usable space is slightly smaller. Every raw dump/report logical length is also checked against the unchanged maximum. TMPDIR remains outside the sink. No RLIMIT_FSIZE is applied to the managed target. Analysis has a120s running budget, with bounded10s join and10s drain cleanup per terminated child. Automatic capture can add residency or fail under unchanged limits. No collection requested. Off-line state may follow the fault; optimized/unwound locals may be absent. A clean diagnostic proves neither performance nor absence of the fault."
+}
