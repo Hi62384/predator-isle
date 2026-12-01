@@ -1,0 +1,132 @@
+name: Isolated native runtime diagnostics
+
+on:
+  push:
+    branches: ['dev/terrain-native-diagnostics']
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_ROLL_FORWARD: LatestMinor
+
+jobs:
+  windows-canonical-layout:
+    name: Original e6 and candidate canonical payloads on Windows
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: e6cee6926a680ca4d77893204673d366150698a2
+          path: original-e6
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 02a05351d30a07bbcb7a902ec0674329dc23cffe
+          path: candidate
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install one pinned Godot 4.6.1 .NET runtime for both checkouts
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'canonical-layout-godot.zip'
+          $install = Join-Path $env:RUNNER_TEMP 'canonical-layout-godot'
+          Invoke-WebRequest -Uri 'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_win64.zip' -OutFile $archive -MaximumRetryCount 3 -RetryIntervalSec 2
+          Expand-Archive -LiteralPath $archive -DestinationPath $install
+          $engines = @(Get-ChildItem -LiteralPath $install -Recurse -File -Filter 'Godot_v4.6.1-stable_mono_win64.exe')
+          if ($engines.Count -ne 1) { throw 'Expected one actual native Godot executable.' }
+          "GODOT_BIN=$($engines[0].FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          New-Item -ItemType Directory -Path '.godot/canonical-layout-comparison' -Force | Out-Null
+          (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash | Set-Content -LiteralPath '.godot/canonical-layout-comparison/godot-archive.sha256'
+      - name: Build unchanged original/candidate runtime sources with the identical probe
+        run: |
+          & ./.github/diagnostics/run-cave-layout-comparison.ps1 -Engine $env:GODOT_BIN -Workspace $env:GITHUB_WORKSPACE -CandidateRevision '02a05351d30a07bbcb7a902ec0674329dc23cffe'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve complete payload bytes and strict diagnostics after every outcome
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-original-candidate-canonical-layout
+          path: .godot/canonical-layout-comparison/**
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+  linux-native-exit:
+    name: Bounded native stacks for preserved CI10 flight crashes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: controller
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 02a05351d30a07bbcb7a902ec0674329dc23cffe
+          path: target
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.428'
+      - name: Prepare pinned runtime and debugger
+        timeout-minutes: 4
+        run: |
+          mkdir -p "$RUNNER_TEMP/native-exit-preparation" "$RUNNER_TEMP/native-exit-godot"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gdb
+          gdb --version > "$RUNNER_TEMP/native-exit-preparation/gdb-version.txt"
+          (cd target && dotnet --info) > "$RUNNER_TEMP/native-exit-preparation/dotnet-info.txt"
+          curl --fail --location --retry 3 --retry-delay 2 \
+            'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' \
+            --output "$RUNNER_TEMP/native-exit-godot.zip"
+          sha256sum "$RUNNER_TEMP/native-exit-godot.zip" > "$RUNNER_TEMP/native-exit-preparation/godot-archive.sha256"
+          unzip -q "$RUNNER_TEMP/native-exit-godot.zip" -d "$RUNNER_TEMP/native-exit-godot"
+          mapfile -t engines < <(find "$RUNNER_TEMP/native-exit-godot" -type f -name 'Godot_v4.6.1-stable_mono_linux.x86_64')
+          test "${#engines[@]}" -eq 1
+          chmod +x "${engines[0]}"
+          echo "GODOT_BIN=${engines[0]}" >> "$GITHUB_ENV"
+          cat > "$RUNNER_TEMP/native-exit-preparation/NuGet.Config" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration><packageSources><clear/><add key="nuget.org" value="https://api.nuget.org/v3/index.json"/></packageSources></configuration>
+          XML
+      - name: Compile exact recorded application sources
+        timeout-minutes: 3
+        working-directory: target
+        run: |
+          set -o pipefail
+          dotnet restore PredatorIsle.csproj --nologo \
+            --configfile "$RUNNER_TEMP/native-exit-preparation/NuGet.Config" \
+            2>&1 | tee "$RUNNER_TEMP/native-exit-preparation/restore.log"
+          dotnet build PredatorIsle.csproj --no-restore --configuration Debug --nologo -warnaserror \
+            2>&1 | tee "$RUNNER_TEMP/native-exit-preparation/build.log"
+      - name: Import unchanged target runtime assets
+        timeout-minutes: 4
+        run: |
+          bash target/.github/scripts/import-godot.sh "$GODOT_BIN" target \
+            "$RUNNER_TEMP/native-exit-preparation/import.log"
+      - name: Capture flight once and turn only after a complete clean flight
+        timeout-minutes: 11
+        run: |
+          python3 controller/.github/diagnostics/run-native-exit-capture.py \
+            --project target --godot "$GODOT_BIN" \
+            --commands controller/.github/diagnostics/capture-native-exit.gdb \
+            --output "$RUNNER_TEMP/native-exit-capture"
+      - name: Preserve every capture outcome without heap or core dumps
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-native-exit-capture
+          path: |
+            ${{ runner.temp }}/native-exit-preparation/**
+            ${{ runner.temp }}/native-exit-capture/**
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
