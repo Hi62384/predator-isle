@@ -14,8 +14,10 @@ internal static class TerrainLocalPublication
         public bool Touches(Rectangle b)=>((X1==b.X0||X0==b.X1)&&Math.Min(Z1,b.Z1)>Math.Max(Z0,b.Z0))||((Z1==b.Z0||Z0==b.Z1)&&Math.Min(X1,b.X1)>Math.Max(X0,b.X0));
         public double IntersectionArea(Rectangle b)=>Math.Max(0,Math.Min(X1,b.X1)-Math.Max(X0,b.X0))*Math.Max(0,Math.Min(Z1,b.Z1)-Math.Max(Z0,b.Z0));
     }
-    internal static TerrainRingLayout.Patch[]? Select(TerrainRingLayout.Patch[] published,TerrainRingLayout.Patch[] requested,HashSet<TerrainRingLayout.Patch> ready,Func<bool>? cancelled=null, int additionBudget=int.MaxValue, HashSet<TerrainRingLayout.Patch>? entranceGroup=null)
+    internal static TerrainRingLayout.Patch[]? Select(TerrainRingLayout.Patch[] published,TerrainRingLayout.Patch[] requested,HashSet<TerrainRingLayout.Patch> ready,Func<bool>? cancelled=null, int additionBudget=int.MaxValue, HashSet<TerrainRingLayout.Patch>? entranceGroup=null,
+        IReadOnlyList<HashSet<TerrainRingLayout.Patch>>? entranceGroups=null)
     {
+        var groups=entranceGroups??(entranceGroup is null?Array.Empty<HashSet<TerrainRingLayout.Patch>>():new[]{entranceGroup});
         var regions=new Dictionary<TerrainRingLayout.Patch,Rectangle[]>();
         Rectangle[] Regions(TerrainRingLayout.Patch p)
         {if(!regions.TryGetValue(p,out var result))regions[p]=result=p.OwnedRegions().Select(r=>new Rectangle(p.OriginX+r.Position.X,p.OriginZ+r.Position.Y,p.OriginX+r.End.X,p.OriginZ+r.End.Y)).ToArray();return result;}
@@ -72,16 +74,18 @@ internal static class TerrainLocalPublication
             while(changed&&valid)
             {
                 changed=false;
-                if (entranceGroup != null && additions.Overlaps(entranceGroup))
+                foreach(var group in groups)
                 {
-                    foreach (var tile in entranceGroup)
+                    if(!additions.Overlaps(group))continue;
+                    foreach(var tile in group)
                     {
-                        if (accepted.Contains(tile) || additions.Contains(tile)) continue;
-                        if (!ready.Contains(tile)) { valid=false; break; }
-                        additions.Add(tile); changed=true;
+                        if(accepted.Contains(tile)||additions.Contains(tile))continue;
+                        if(!ready.Contains(tile)){valid=false;break;}
+                        additions.Add(tile);changed=true;
                     }
-                    if (!valid) break;
+                    if(!valid)break;
                 }
+                if(!valid)break;
                 foreach(var old in accepted)if(!removals.Contains(old)&&additions.Any(p=>Conflicts(old,p))){removals.Add(old);changed=true;}
                 foreach(var next in requested)if(!additions.Contains(next)&&removals.Any(p=>Conflicts(p,next)))
                 {if(!ready.Contains(next)&&!accepted.Contains(next)){valid=false;break;}additions.Add(next);changed=true;}

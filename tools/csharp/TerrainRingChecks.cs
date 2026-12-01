@@ -31,6 +31,7 @@ internal static class TerrainRingChecks
     internal static void Run(Action<bool,string> require)
     {
         CheckPreviewKnotScratch(require);
+        TerrainSchedulingRepairChecks.Run(require);
         TerrainRingResidencyChecks.Run(require);
         TerrainRingSidecarChecks.Run(require);
         TerrainRingGroundChecks.Run(require);

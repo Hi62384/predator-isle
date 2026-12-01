@@ -21,6 +21,16 @@ internal static class CaveSurfaceWeathering
         Vector2 origin, float regionSize, long seed, Func<Vector2,double> surface,
         Func<Vector2,double> water, Func<CaveErosionPlan.Volume,bool> admission)
     {
+        IReadOnlyList<Opening> result=Array.Empty<Opening>();
+        foreach(string stage in BuildSteps(formation,field,origin,regionSize,seed,surface,water,admission,value=>result=value))
+            CaveJobCancellation.Checkpoint();
+        return result;
+    }
+    internal static IEnumerable<string> BuildSteps(CaveErosionPlan.Plan formation,CaveField field,
+        Vector2 origin,float regionSize,long seed,Func<Vector2,double> surface,
+        Func<Vector2,double> water,Func<CaveErosionPlan.Volume,bool> admission,
+        Action<IReadOnlyList<Opening>> complete)
+    {
         var result=new List<Opening>();
         var examined=new HashSet<Vector2I>();
         // A bounded survey of the shallow formation is sufficient: deeply
@@ -34,6 +44,7 @@ internal static class CaveSurfaceWeathering
             var host=formation.Volumes[parent];
             foreach(var point in new[]{host.A,host.Center,host.B})
             {
+                yield return "surface-weathering";
                 var xz=Xz(point);var key=(Vector2I)(xz*.125f).Floor();
                 if(!examined.Add(key)||xz.X<origin.X+24||xz.Y<origin.Y+24||
                     xz.X>origin.X+regionSize-24||xz.Y>origin.Y+regionSize-24)continue;
@@ -79,10 +90,10 @@ internal static class CaveSurfaceWeathering
                 if(volumes.Min(v=>v.Distance(warpedLip))>=-1)continue;
                 var bounds=volumes[0].Bounds.Merge(volumes[1].Bounds).Grow(CaveGeologicalSurface.AxisBound+4);
                 result.Add(new Opening(parent,lip,volumes,bounds,cover,span,failure));
-                if(result.Count>=6)return result;
+                if(result.Count>=6){complete(result);yield break;}
             }
         }
-        return result;
+        complete(result);
     }
 
     private static bool Ceiling(CaveField field,Vector2 column,float ground,out float roof)

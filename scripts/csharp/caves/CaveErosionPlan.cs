@@ -189,6 +189,7 @@ internal static class CaveErosionPlan
             var examined = new HashSet<(int, int)>();
             foreach (var bucket in voidBins.OrderBy(pair => pair.Key.X).ThenBy(pair => pair.Key.Y).ThenBy(pair => pair.Key.Z))
             {
+                CaveJobCancellation.Checkpoint();
                 var entries = bucket.Value;
                 for (int a = 0; a < entries.Length; a++)
                 for (int b = a + 1; b < entries.Length; b++)
@@ -276,8 +277,33 @@ internal static class CaveErosionPlan
     private readonly record struct Front(Vector3I Cell, Vector3I Inlet, double Pressure, int Source, int Generation);
     private readonly record struct Source(Vector3I Cell, double Supply);
 
+    /// <summary>Resumable execution only: every numerical operation and its order
+    /// remain identical to Build. A parked discovery releases its worker slot.</summary>
+    internal sealed class Construction : IDisposable
+    {
+        private readonly IEnumerator<Plan?> steps;
+        internal Plan? Result { get; private set; }
+        internal Construction(Aabb bounds,long seed,int budget,
+            Func<Vector3,Vector3,float,float,bool> admit,Func<Vector2,double>? surface)
+            =>steps=BuildSteps(bounds,seed,budget,admit,surface).GetEnumerator();
+        internal bool Advance()
+        {
+            CaveJobCancellation.Checkpoint();
+            if(Result is not null)return true;
+            if(!steps.MoveNext())throw new InvalidOperationException("Cave formation ended without a result");
+            Result=steps.Current;return Result is not null;
+        }
+        public void Dispose()=>steps.Dispose();
+    }
     internal static Plan Build(Aabb ownershipBounds, long seed, int budget,
         Func<Vector3, Vector3, float, float, bool> admit, Func<Vector2, double>? surfaceHeight = null)
+    {
+        using var construction=new Construction(ownershipBounds,seed,budget,admit,surfaceHeight);
+        while(!construction.Advance()) { }
+        return construction.Result!;
+    }
+    private static IEnumerable<Plan?> BuildSteps(Aabb ownershipBounds,long seed,int budget,
+        Func<Vector3,Vector3,float,float,bool> admit,Func<Vector2,double>? surfaceHeight)
     {
         var output = new List<Volume>(); var retained = new List<Volume>();
         if (!ownershipBounds.Position.IsFinite() || !ownershipBounds.Size.IsFinite() ||
@@ -285,7 +311,7 @@ internal static class CaveErosionPlan
             ownershipBounds.Size.X > 4096 || ownershipBounds.Size.Z > 4096 || ownershipBounds.Size.Y > 12000 ||
             Math.Abs(ownershipBounds.Position.X) > 1e10 || Math.Abs(ownershipBounds.Position.Z) > 1e10 ||
             Math.Abs(ownershipBounds.Position.Y) > 100000 || budget <= 0)
-            return new Plan(output, retained, 0, 0, false);
+        { yield return new Plan(output, retained, 0, 0, false); yield break; }
         budget = Math.Min(budget, MaximumVolumes);
         var material = new Dictionary<Vector3I, Material>();
         int faceSamples = 0;
@@ -365,6 +391,7 @@ internal static class CaveErosionPlan
         for (int y = first.Y; y <= last.Y; y++)
         for (int x = Align(first.X); x <= last.X; x += sourceStride)
         {
+            if((x-Align(first.X))%(sourceStride*8)==0)yield return null;
             var key = new Vector3I(x, y, z); var sample = Read(key); var rock = sample.Rock;
             if (!ownershipBounds.HasPoint(sample.Point)) continue;
             // Recharge depth is local to the world terrain, not the highest
@@ -404,6 +431,7 @@ internal static class CaveErosionPlan
         var sources = new List<Source>();
         foreach (var candidate in candidates)
         {
+            yield return null;
             var sourceMaterial = Read(candidate.Cell);
             var point = sourceMaterial.Point;
             // Sources need separation, but advancing fronts can meet and
@@ -449,6 +477,7 @@ internal static class CaveErosionPlan
             progress = false;
             for (int source = 0; source < sources.Count && output.Count < budget && proposals < proposalLimit; source++)
             {
+                yield return null;
                 if (remainingWork[source] <= 0 || queues[source].Count == 0) continue;
                 progress = true;
                 var front = queues[source].Dequeue();
@@ -529,6 +558,7 @@ internal static class CaveErosionPlan
         var requestedExpansion = new double[sources.Count];
         for (int i = 0; i < output.Count; i++)
         {
+            yield return null;
             var volume = output[i]; var sample = Read(volume.Cell); var rock = sample.Rock;
             double incoming = 0, outgoing = 0, contacts = 0;
             for (int dz = -1; dz <= 1; dz++)
@@ -558,6 +588,7 @@ internal static class CaveErosionPlan
         int expandedCells = 0;
         for (int i = 0; i < output.Count; i++)
         {
+            yield return null;
             var volume = output[i]; var rock = Read(volume.Cell).Rock; int source = acceptedSources[i];
             double originalCost = WorkCost(volume, rock);
             double available = Math.Min(expansionNeeds[i], expansionWork[source] * expansionNeeds[i] /
@@ -605,6 +636,7 @@ internal static class CaveErosionPlan
             var exchanges = new List<(int Left, int Right, double Priority)>();
             for (int i = 0; i < primaryCount; i++)
             {
+                yield return null;
                 var cell = output[i].Cell; var here = Read(cell);
                 for (int dz = -1; dz <= 1; dz++)
                 for (int dy = -1; dy <= 1; dy++)
@@ -628,6 +660,7 @@ internal static class CaveErosionPlan
             }
             foreach (var contact in exchanges.OrderByDescending(c => c.Priority).ThenBy(c => c.Left).ThenBy(c => c.Right))
             {
+                yield return null;
                 if (exchangeCount >= exchangeLimit) break;
                 if (contact.Priority < .075) break;
                 var left = output[contact.Left]; var right = output[contact.Right];
@@ -686,6 +719,7 @@ internal static class CaveErosionPlan
                      (.7 + .3 * CaveGeology.Hash(p.Key.X, p.Key.Y, p.Key.Z, seed + 1327)))
                      .ThenBy(p => p.Key.X).ThenBy(p => p.Key.Y).ThenBy(p => p.Key.Z))
         {
+            yield return null;
             var sample = pair.Value; var rock = sample.Rock;
             if (rock.Resistance < .18 || rawPlan.SignedDistance(sample.Point) > -7) continue;
             double persistence = rock.Resistance * (.45 + .55 * rock.Bedding);
@@ -714,7 +748,7 @@ internal static class CaveErosionPlan
             // retained material cannot create new air beyond admission bounds.
             retained.Add(solid); if (retained.Count >= solidLimit) break;
         }
-        return new Plan(output, retained, material.Count + faceSamples, rejected.Count, output.Count >= budget, transport: transport, materialSeed: seed);
+        yield return new Plan(output, retained, material.Count + faceSamples, rejected.Count, output.Count >= budget, transport: transport, materialSeed: seed);
     }
 
     private static bool Dissolves(CaveGeology.Rock rock, double pressure) =>

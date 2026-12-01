@@ -42,7 +42,7 @@ public partial class CaveNetwork : RefCounted
     private static double Smooth(double a, double b, double x) { double t = Math.Clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
     public void configure(Callable surface, Callable water_surface, long seed_value) => configure(surface, water_surface, seed_value, 400);
     public void configure(Callable surface, Callable water_surface, long seed_value, double depth)
-    { height = surface; water = water_surface; seed_id = seed_value; max_depth = depth; _regions.Clear(); _ring.Clear(); }
+    { CancelPendingRegion();height = surface; water = water_surface; seed_id = seed_value; max_depth = depth; _regions.Clear(); _ring.Clear(); }
     public double random(Vector2I cell, long salt)
     { long h = unchecked(cell.X * 374761393L + cell.Y * 668265263L + seed_id * 69069 + salt * 1274126177) & 0x7fffffff; h = unchecked((h ^ (h >> 13)) * 1274126177) & 0x7fffffff; return (double)(h ^ (h >> 16)) / 2147483647.0; }
     public Vector2[] curve(Vector2[] control)
@@ -149,17 +149,24 @@ public partial class CaveNetwork : RefCounted
     }
     public D _build(Vector2I cell)
     {
+        D result=new();
+        foreach(var stage in BuildRegionData(cell,value=>result=value))CaveJobCancellation.Checkpoint();
+        return result;
+    }
+    private IEnumerable<string> BuildRegionData(Vector2I cell,Action<D> complete)
+    {
         LastGenerationProfile=new D{["region"]=cell};
         var empty = new D { ["id"] = cell, ["nodes"] = new A(), ["edges"] = new A(), ["entrances"] = new A(), ["valid"] = false, ["reason"] = "no_admitted_dry_return_route" };
         if (!Valid(height) || !Valid(water) || !double.IsFinite(max_depth) ||
-            (max_depth >= 0 && (max_depth < 80 || max_depth > 10000)) || max_depth < -10000) return empty;
+            (max_depth >= 0 && (max_depth < 80 || max_depth > 10000)) || max_depth < -10000) { complete(empty);yield break; }
         // Activity is independent of entrance count; the local geological draw
         // allows adjacent regions to differ instead of filling entire 3x3 blocks.
-        if (random(cell,17) > activity) { empty["reason"]="inactive_geology"; return empty; }
+        if (random(cell,17) > activity) { empty["reason"]="inactive_geology"; complete(empty);yield break; }
         var center = ((Vector2)cell + new Vector2((float)(.4 + .2 * random(cell, 1)), (float)(.4 + .2 * random(cell, 2)))) * (float)REGION_METRES;
         var nodes = new A(); var edges = new A(); var entrances = new A();
         var planner = new RegionGrowth(this,cell,center,nodes,edges,entrances);
-        if (!planner.Build()) { empty["reason"]=planner.Failure;empty["rejected_growth_candidates"]=planner.Rejections;empty["deepest_world_y"]=double.IsFinite(planner.Deepest)?planner.Deepest:0;return empty; }
+        foreach(string stage in planner.BuildSteps())yield return stage;
+        if (planner.Failure.Length>0) { empty["reason"]=planner.Failure;empty["rejected_growth_candidates"]=planner.Rejections;empty["deepest_world_y"]=double.IsFinite(planner.Deepest)?planner.Deepest:0;complete(empty);yield break; }
         var result = new D { ["id"] = cell, ["center"] = center, ["nodes"] = nodes, ["edges"] = edges, ["entrances"] = entrances, ["valid"] = true, ["reason"] = "", ["default_biome_id"] = 0, ["geology"] = Math.Min(5, (int)(random(cell, 102) * 6)) };
         result["procedural_growth"]=true;
         result["geology_first"]=true;
@@ -195,15 +202,68 @@ public partial class CaveNetwork : RefCounted
         if(seepage_density>0)result["pools"]=Basins.make(result,seed_id,seepage_density);if(region_finalizer.Target is CaveBiomeRegions finalizer&&region_finalizer.Method==nameof(CaveBiomeRegions.decorate))result=finalizer.decorate(result);else if(Valid(region_finalizer))result=region_finalizer.Call(result).AsGodotDictionary();
         // Geological CSG is immutable after formation. Biome-specific lakes,
         // ice, magma and colony features remain explicit secondary products.
-        return result;
+        complete(result);
+    }
+    private sealed class RegionCursor(Vector2I cell)
+    {
+        internal readonly Vector2I Cell=cell;
+        internal IEnumerator<string> Steps=null!;
+        internal D? Result;
+    }
+    private RegionCursor? regionCursor;
+    internal string GenerationStage {get;private set;}="idle";
+    internal long RegionalSlices {get;private set;}
+    internal void CancelPendingRegion()
+    {
+        regionCursor?.Steps.Dispose();regionCursor=null;GenerationStage="idle";
     }
     public D region(Vector2I cell)
     {
-        if (_regions.ContainsKey(cell)) return _regions[cell].AsGodotDictionary(); double width = half_width, room = headroom, flat = flat_radius;
-        _active_context=region_context.Target is CaveHiveNetwork context&&region_context.Method==nameof(CaveHiveNetwork.context)?context.context(cell):Valid(region_context)?region_context.Call(cell).AsGodotDictionary():new D();half_width=Number(_active_context,"half_width",half_width);headroom=Number(_active_context,"headroom",headroom);flat_radius=Number(_active_context,"flat_radius",flat_radius);
-        D data; try { data = _build(cell); } finally { half_width = width; headroom = room; flat_radius = flat; }
-        if (_active_context.ContainsKey("render_style")) data["render_style"] = _active_context["render_style"]; if (_active_context.ContainsKey("hive_region")) data["hive_region"] = _active_context["hive_region"]; _active_context = new D();
-        if (_ring.Count >= 32) _regions.Remove(_ring.Dequeue()); _ring.Enqueue(cell); _regions[cell] = data; return data;
+        D result;
+        while(!TryRegion(cell,0,out result)) { }
+        return result;
+    }
+    internal bool TryRegion(Vector2I cell,double milliseconds,out D result)
+    {
+        CaveJobCancellation.Checkpoint();
+        if(_regions.ContainsKey(cell)){result=_regions[cell].AsGodotDictionary();return true;}
+        if(regionCursor is null||regionCursor.Cell!=cell)
+        {
+            CancelPendingRegion();
+            var next=new RegionCursor(cell);
+            next.Steps=RegionSteps(cell,value=>next.Result=value).GetEnumerator();regionCursor=next;
+        }
+        var cursor=regionCursor;long began=System.Diagnostics.Stopwatch.GetTimestamp();
+        try
+        {
+            do
+            {
+                CaveJobCancellation.Checkpoint();
+                if(!cursor.Steps.MoveNext())
+                {
+                    result=cursor.Result??throw new InvalidOperationException("Regional discovery ended without a result");
+                    CancelPendingRegion();return true;
+                }
+                GenerationStage=cursor.Steps.Current;
+            }while(milliseconds<=0||System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds<milliseconds);
+            RegionalSlices++;result=new();return false;
+        }
+        catch {CancelPendingRegion();throw;}
+    }
+    private IEnumerable<string> RegionSteps(Vector2I cell,Action<D> complete)
+    {
+        double width=half_width,room=headroom,flat=flat_radius;
+        _active_context=region_context.Target is CaveHiveNetwork context&&region_context.Method==nameof(CaveHiveNetwork.context)?context.context(cell):Valid(region_context)?region_context.Call(cell).AsGodotDictionary():new D();
+        half_width=Number(_active_context,"half_width",half_width);headroom=Number(_active_context,"headroom",headroom);flat_radius=Number(_active_context,"flat_radius",flat_radius);
+        D data=new();
+        try
+        {
+            foreach(string stage in BuildRegionData(cell,value=>data=value))yield return stage;
+            if(_active_context.ContainsKey("render_style"))data["render_style"]=_active_context["render_style"];
+            if(_active_context.ContainsKey("hive_region"))data["hive_region"]=_active_context["hive_region"];
+        }
+        finally {half_width=width;headroom=room;flat_radius=flat;_active_context=new D();}
+        if(_ring.Count>=32)_regions.Remove(_ring.Dequeue());_ring.Enqueue(cell);_regions[cell]=data;complete(data);
     }
     public D connection(Vector2I first,Vector2I second)
     {

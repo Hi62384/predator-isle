@@ -11,9 +11,12 @@ public partial class TerrainThroughputCheck:Node
     private ChunkTerrain terrain=null!;
     private Node3D camera=null!;
     private Vector3 origin;
-    private ulong start,first,terrainReady,cavesReady,flightStart,settledAt,nextReport;
+    private ulong start,first,nearbyReady,terrainReady,cavesReady,flightStart,settledAt,nextReport;
     private int peakWorkers,peakJobs,holes,coverageSamples;
     private readonly List<double> frameTimes=new(),streamingTimes=new();
+    private readonly List<double> loadingFrameTimes=new(),loadingStreamingTimes=new();
+    private long peakWorkingSet,allocatedAtStart;
+    private double processorAtStart;
     private double lastFlightDistance;
     private string label="candidate";
     public override void _Ready()
@@ -21,6 +24,8 @@ public partial class TerrainThroughputCheck:Node
         foreach(var argument in OS.GetCmdlineUserArgs())
             if(argument.StartsWith("benchmark-label=",StringComparison.Ordinal))label=argument["benchmark-label=".Length..];
         start=Time.GetTicksMsec();
+        allocatedAtStart=GC.GetTotalAllocatedBytes(false);
+        using(var process=Process.GetCurrentProcess())processorAtStart=process.TotalProcessorTime.TotalMilliseconds;
         var world=GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
         terrain=world.GetNode<ChunkTerrain>("Terrain");
         terrain.ring_settings=(TerrainRingSettings)terrain.ring_settings.Duplicate();
@@ -40,7 +45,13 @@ public partial class TerrainThroughputCheck:Node
         if(terrain._cave_streamer is null){Fail("Cave streaming missing");return;}
         var cave=terrain._cave_streamer;
         if(cave.last_error.Length>0){Fail(cave.last_error);return;}
+        if(flightStart==0)
+        {
+            loadingFrameTimes.Add(delta*1000);
+            loadingStreamingTimes.Add(terrain.LastTerrainStreamingMilliseconds);
+        }
         if(terrain._active_chunks.Count>0&&first==0)first=now;
+        if(nearbyReady==0&&NearbyGroundReady())nearbyReady=now;
         if(terrain.committed_revision==terrain.partition_revision&&terrain._active_chunks.Count>0&&terrainReady==0)terrainReady=now;
         if(cavesReady==0&&cave._bundle.Count>0&&!cave._bundle.ContainsKey("local_only")&&
             (Flag(cave.discovery_progress,"complete")||Flag(cave.discovery_progress,"cached")))cavesReady=now;
@@ -50,6 +61,7 @@ public partial class TerrainThroughputCheck:Node
             peakWorkers=Math.Max(peakWorkers,progress.GetValueOrDefault("workers").AsInt32());
             peakJobs=Math.Max(peakJobs,progress.GetValueOrDefault("jobs").AsInt32());
             nextReport=now+500;
+            using(var process=Process.GetCurrentProcess())peakWorkingSet=Math.Max(peakWorkingSet,process.WorkingSet64);
             if(elapsed/1000%10==0)GD.Print($"Throughput {label}: {elapsed}ms, ready={progress.GetValueOrDefault("ready")}/{progress.GetValueOrDefault("requested")}, workers={progress.GetValueOrDefault("workers")}, cave={cave.discovery_progress}");
         }
         if(flightStart==0)
@@ -75,15 +87,31 @@ public partial class TerrainThroughputCheck:Node
         var profile=terrain.get_ring_progress();
         var sorted=frameTimes.OrderBy(v=>v).ToArray();
         var streaming=streamingTimes.OrderBy(v=>v).ToArray();
+        using var completedProcess=Process.GetCurrentProcess();
+        double processorMs=completedProcess.TotalProcessorTime.TotalMilliseconds-processorAtStart;
         var result=new D
         {
             ["label"]=label,["render_width_metres"]=terrain.RequestedRingPlan?.Bounds.Size.X??0,["requested_tiles"]=profile.GetValueOrDefault("requested"),["first_visible_ms"]=(long)(first-start),["terrain_complete_ms"]=(long)(terrainReady-start),
             ["cave_discovery_ms"]=(long)(cavesReady-start),["initial_complete_ms"]=(long)(Math.Max(terrainReady,cavesReady)-start),
+            ["nearby_terrain_ms"]=nearbyReady==0?-1:(long)(nearbyReady-start),
             ["settle_after_flight_ms"]=(long)(now-settledAt),["peak_workers"]=peakWorkers,["peak_jobs"]=peakJobs,
             ["coverage_samples"]=coverageSamples,["holes"]=holes,["distance_metres"]=distance,
             ["headless_process_p95_ms"]=sorted[(int)Math.Ceiling(sorted.Length*.95)-1],
+            ["headless_process_p50_ms"]=Percentile(sorted,.50),
+            ["headless_process_p99_ms"]=Percentile(sorted,.99),
+            ["headless_process_worst_ms"]=sorted[^1],
+            ["streaming_p50_ms"]=Percentile(streaming,.50),
             ["streaming_p95_ms"]=streaming[(int)Math.Ceiling(streaming.Length*.95)-1],
             ["streaming_p99_ms"]=streaming[(int)Math.Ceiling(streaming.Length*.99)-1],
+            ["streaming_worst_ms"]=streaming[^1],
+            ["loading_frame_ms"]=Stats(loadingFrameTimes),
+            ["loading_streaming_ms"]=Stats(loadingStreamingTimes),
+            ["sampled_peak_working_set_bytes"]=peakWorkingSet,
+            ["managed_process_allocated_bytes"]=GC.GetTotalAllocatedBytes(false)-allocatedAtStart,
+            ["process_cpu_ms"]=processorMs,
+            ["average_cpu_cores_used"]=processorMs/Math.Max(1,elapsed),
+            ["renderer"]=RenderingServer.GetCurrentRenderingMethod(),
+            ["display"]=DisplayServer.GetName(),
             ["canonical_evaluations"]=profile.GetValueOrDefault("canonical_evaluations"),
             ["worker_stage_ms"]=profile.GetValueOrDefault("profile").AsGodotDictionary().GetValueOrDefault("worker_stage_ms"),
             ["managed_worker_allocated_bytes"]=profile.GetValueOrDefault("profile").AsGodotDictionary().GetValueOrDefault("managed_worker_allocated_bytes"),
@@ -99,5 +127,25 @@ public partial class TerrainThroughputCheck:Node
         SetProcess(false);
     }
     private static bool Flag(D data,string key)=>data.TryGetValue(key,out var value)&&value.AsBool();
+    private bool NearbyGroundReady()
+    {
+        var cell=terrain.world_to_chunk(camera.GlobalPosition);
+        for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++)
+        {
+            var key=new Vector3I(cell.X+x,cell.Y+z,0);
+            if(!terrain._active_chunks.TryGetValue(key,out var value))return false;
+            var node=value.As<MeshInstance3D>();
+            var body=node.GetNodeOrNull<StaticBody3D>("NearTerrainCollision");
+            if(!node.Visible||body?.CollisionLayer!=1||body.GetNodeOrNull<CollisionShape3D>("Heightfield")?.Shape is null)return false;
+        }
+        return true;
+    }
+    private static double Percentile(double[] sorted,double fraction)=>sorted.Length==0?0:sorted[Math.Clamp((int)Math.Ceiling(sorted.Length*fraction)-1,0,sorted.Length-1)];
+    private static D Stats(List<double> samples)
+    {
+        var values=samples.OrderBy(value=>value).ToArray();
+        return new D{["samples"]=values.Length,["p50"]=Percentile(values,.50),["p95"]=Percentile(values,.95),
+            ["p99"]=Percentile(values,.99),["worst"]=values.Length==0?0:values[^1]};
+    }
     private void Fail(string error){GD.PushError("Throughput "+label+": "+error);SetProcess(false);GetTree().Quit(1);}
 }

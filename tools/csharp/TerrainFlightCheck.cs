@@ -69,6 +69,8 @@ public partial class TerrainFlightCheck : Node
     private ulong thirdComplete;
     private readonly HashSet<int> startupLevels = new();
     private readonly HashSet<Vector3I> seen = new();
+    private readonly HashSet<Vector2I> startupGround=new();
+    private int startupGroundChecks;
 
     public override async void _Ready()
     {
@@ -217,14 +219,18 @@ public partial class TerrainFlightCheck : Node
                         if(level==2)thirdComplete=now;
                         GD.Print($"Finished layer {level + 1} at {now - start} ms");
                     }
-                    int prerequisite=Math.Min(level-1,2);
-                    if (level > 0 && startupLevels.Contains(level) && !completedLevels.Contains(prerequisite))
-                    {
-                        GD.PushError($"Layer {level + 1} appeared before layer {level} finished");
-                        GetTree().Quit(1);
-                        return;
-                    }
                 }
+            }
+            // Nearby chunks publish independently. Once a sample has safe
+            // visible ownership, later coarse/fine publications must retain it.
+            var center=terrain.world_to_chunk(camera.GlobalPosition);
+            for(int dz=-2;dz<=2;dz++)for(int dx=-2;dx<=2;dx++)
+            {
+                var startupCell=center+new Vector2I(dx,dz);
+                bool visible=terrain.HasVisibleGround(startupCell);startupGroundChecks++;
+                if(!visible&&startupGround.Contains(startupCell))
+                {GD.PushError($"Startup publication removed already-visible ground at {startupCell}");GetTree().Quit(1);return;}
+                if(visible)startupGround.Add(startupCell);
             }
             bool complete = startupLevels.Count == firstLayer.Length && plan is not null &&
                 plan.Patches.All(p => terrain._active_chunks.ContainsKey(p.Key));
@@ -249,29 +255,32 @@ public partial class TerrainFlightCheck : Node
                         long began=exists?record!["first_started_usec"].AsInt64():0;
                         int ordinal=exists?record!["first_start_ordinal"].AsInt32():0;
                         long visible=(long)firstOuterVisible.GetValueOrDefault(layer,0UL);
-                        // Each band receives its first normal worker admission
-                        // in the first two far-tile opportunities after the
-                        // protected three distance layers are ready (or earlier).
-                        outerPassed&=exists&&began>0&&ordinal>0&&ordinal<=coreStarts+2&&visible>0;
+                        // All configured bands must finish within the unchanged
+                        // workload timeout. Their admission is ordered by actual
+                        // distance, not a forced turn for farther terrain.
+                        outerPassed&=exists&&began>0&&ordinal>0&&visible>0&&
+                            record!["ready"].AsInt32()==record["requested"].AsInt32();
                         GD.Print($"4km outer distance layer{layer}: first worker gap from inner-three readiness={(began-coreReady)/1000.0:F3}ms, start ordinal={ordinal}, inner-three start count={coreStarts}, first visible at {visible-(long)start}ms");
                     }
-                    if(layers.TryGetValue(4,out var four)&&layers.TryGetValue(5,out var five))
-                        outerPassed&=five["first_started_usec"].AsInt64()<four["last_completed_usec"].AsInt64();
+                    var starts=outer["starts"].AsGodotArray().Select(v=>v.AsGodotDictionary()).ToArray();
+                    for(int i=1;i<starts.Length;i++)
+                        outerPassed&=starts[i]["distance_metres"].AsDouble()+.001>=starts[i-1]["distance_metres"].AsDouble();
                     var measurements=new Godot.Collections.Dictionary
                     {
                         ["physical_sizes_metres"]=new[]{32,160,800,4000},["outer_distance_layers"]=outer,
                         ["ring3_finished_ms"]=(long)thirdComplete-(long)start,["first_ring4_gap_ms"]=fourthGap,
-                        ["elapsed_ms"]=(long)now-(long)start,["maximum_workers"]=terrain.ring_settings.maximum_workers,
+                        ["elapsed_ms"]=(long)now-(long)start,["retained_ground_checks"]=startupGroundChecks,
+                        ["retained_ground_cells"]=startupGround.Count,["maximum_workers"]=terrain.ring_settings.maximum_workers,
                         ["render_distance_metres"]=terrain.ring_settings.render_distance_metres,
                         ["first_layer4_visible_ms"]=(long)firstOuterVisible.GetValueOrDefault(4)-(long)start,
                         ["first_layer5_visible_ms"]=(long)firstOuterVisible.GetValueOrDefault(5)-(long)start,
                         ["scope"]="Actual saved main scene. Four physical nested rings stop at4000m; outer distance layers4/5 are Chebyshev bands of the same4km tiles. Worker admission, numerical completion and visible publication are separate."
                     };
                     PredatorIsle.Checks.MigrationEvidence.Write("terrain-outer-distance-startup",firstLayer.Length+2,
-                        complete&&fourthGap==0&&outerPassed,measurements,
-                        outerPassed?"":"Outer distance layers4/5 were not admitted in the first two available far-worker opportunities, were missing, or layer5 waited for layer4 completion.");
+                        complete&&outerPassed,measurements,
+                        outerPassed?"":"Distant terrain did not complete all configured bands or violated actual nearest-first worker admission.");
                 }
-                GetTree().Quit(complete && fourthGap==0 && outerPassed ? 0 : 1);
+                GetTree().Quit(complete && outerPassed && startupGround.Count==25 ? 0 : 1);
             }
             return;
         }

@@ -326,6 +326,7 @@ public partial class CaveMesher : RefCounted
     public A build(GodotObject volume, Vector3I coordinate) => build(volume, coordinate, 2);
     public A build(GodotObject volume, Vector3I coordinate, double step_metres)
     {
+        CaveJobCancellation.Checkpoint();
         _vertices.Clear(); _normals.Clear(); _normalCache.Clear(); _refinedEdges.Clear(); _controllerCache.Clear();
         _relaxation.Clear();
         RefinedCacheHits = RefinedEvaluations = 0;
@@ -396,6 +397,7 @@ public partial class CaveMesher : RefCounted
             }
             for(int z=0;z<row;z++)for(int y=0;y<row;y++)
             {
+                CaveJobCancellation.Checkpoint();
                 int first=0;
                 while(first<row)
                 {
@@ -423,6 +425,7 @@ public partial class CaveMesher : RefCounted
         for (int y = 0; y < row; y++)
         for (int x = 0; x < row; x++)
         {
+            if(x==0)CaveJobCancellation.Checkpoint();
             int index = x + row * y + plane * z;
             var point = new Vector3(xs[x],ys[y],zs[z]);
             if(!reuseSurface)
@@ -464,6 +467,7 @@ public partial class CaveMesher : RefCounted
         for (int y = 0; y < count; y++)
         for (int x = 0; x < count; x++)
         {
+            if(x==0)CaveJobCancellation.Checkpoint();
             int start=x+row*y+plane*z;
             int cases=gpuCases is null?-1:gpuCases[x+count*(y+count*z)];
             if(cases is 0 or 0xffffff)continue;

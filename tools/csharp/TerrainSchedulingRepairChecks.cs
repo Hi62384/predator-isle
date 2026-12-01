@@ -1,0 +1,129 @@
+using Godot;
+using PredatorIsle.Terrain;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace PredatorIsle.Checks;
+
+internal static class TerrainSchedulingRepairChecks
+{
+    internal static void Run(Action<bool,string> require)
+    {
+        var layout=new TerrainRingLayout(32,3,4000);
+        var initial=new Vector2(16,16);
+        var plan=layout.Select(initial);
+        using(var stream=new TerrainRingStream(new TerrainRingTopology()))
+        {
+            stream.Request(plan,32,1);
+            long generation=stream.Generation,misses=stream.CacheMisses;
+            require(stream.NextBuild(out var current)&&current.Patch.Contains(16,16)&&current.Patch.Key.Z==0,
+                "Startup did not admit the actual ground under the player first.");
+            // Every move stays inside the two retained inner layers. Numerical
+            // products and ownership anchors must not change to update priority.
+            foreach(var point in new[]{new Vector2(47,16),new Vector2(-15,16),new Vector2(16,47),new Vector2(16,-15)})
+            {
+                require(!layout.NeedsUpdate(point,plan),"Priority fixture accidentally recentered a ring.");
+                stream.UpdateFocus(point);
+                require(stream.NextBuild(out var next)&&next.Patch.Key.Z==0&&next.Patch.Contains(point.X,point.Y),
+                    "Motion within a retained ring left the missing ground behind stale anchor priorities.");
+                require(stream.Generation==generation&&ReferenceEquals(stream.Requested,plan)&&
+                    stream.CacheMisses==misses&&stream.CancelledJobs==0,
+                    "Reprioritization changed ring ownership, cache identity or cancelled useful work.");
+            }
+            var focus=stream.PriorityFocus;
+            stream.UpdateFocus(focus);
+            require(stream.PriorityFocus==focus&&stream.Generation==generation,
+                "Stopping invalidated stable streaming state.");
+        }
+        // At an exact tile boundary the owner containing the point wins over
+        // the neighboring tile whose closed bounding envelope also has zero distance.
+        foreach(var focus in new[]{new Vector2(32,16),new Vector2(-32,-16)})
+        {
+            using var stream=new TerrainRingStream(new TerrainRingTopology());
+            stream.Request(layout.Select(focus),32,1);
+            require(stream.NextBuild(out var next)&&next.Patch.Contains(focus.X,focus.Y)&&next.Patch.Key.Z==0,
+                "A boundary-adjacent tile displaced the exact half-open owner under the player.");
+        }
+        using(var stream=new TerrainRingStream(new TerrainRingTopology()))
+        {
+            stream.Request(plan,32,1);
+            var selected=new List<TerrainRingLayout.Patch>();
+            while(stream.NextBuild(out var next))selected.Add(next.Patch);
+            require(selected.Count==plan.Patches.Length&&selected.Distinct().Count()==selected.Count,
+                "Priority scheduling starved, duplicated or lost a requested ring owner.");
+            int firstFar=selected.FindIndex(p=>p.Key.Z==3);
+            require(firstFar>0&&selected.Skip(firstFar).All(p=>p.Key.Z==3),
+                "A distant startup reservation displaced unfinished nearby terrain.");
+        }
+        using(var stream=new TerrainRingStream(new TerrainRingTopology()))
+        {
+            stream.Request(plan,32,1);long generation=stream.Generation;
+            stream.DeferDistantSurface=true;
+            int nearby=0;
+            while(stream.NextBuild(out var next))
+            {
+                nearby++;require(next.Patch.Key.Z<=1,"Deep exploration admitted irrelevant distant surface work.");
+            }
+            require(nearby>0&&!stream.NeedsWorker&&stream.PendingPatches>0,
+                "Parked distant work withheld idle capacity from cave exploration or discarded requests.");
+            stream.DeferDistantSurface=false;
+            int resumed=0;while(stream.NextBuild(out _))resumed++;
+            require(nearby+resumed==plan.Patches.Length&&stream.Generation==generation&&stream.CancelledJobs==0,
+                "Leaving a cave cancelled, regenerated or lost retained surface work.");
+        }
+        CheckDependencies(require);
+        for(int capacity=1;capacity<=8;capacity++)
+        {
+            int reserve=TerrainWorkerAllocation.CaveReservation(capacity,true,true,true,false,true);
+            require(capacity-reserve>=1,"Cave discovery or entrance preparation took every urgent terrain worker.");
+            require(TerrainWorkerAllocation.CaveReservation(capacity,false,false,true,false,true)==capacity,
+                "Idle terrain unnecessarily withheld capacity from runnable cave work.");
+            require(TerrainWorkerAllocation.CaveReservation(capacity,true,true,false,false,true)==0,
+                "A nonexistent cave workload reserved workers.");
+        }
+        require(TerrainWorkerAllocation.CaveReservation(1,true,false,true,false,true)==1&&
+            TerrainWorkerAllocation.CaveReservation(1,true,false,true,false,false)==0,
+            "Single-worker streaming lost fair admission after urgent ground completed.");
+    }
+
+    private static void CheckDependencies(Action<bool,string> require)
+    {
+        var parent=new TerrainRingLayout.Patch(new Vector3I(0,0,1),160,default);
+        var children=TerrainRingLayout.Children(parent.Key)
+            .Select(key=>new TerrainRingLayout.Patch(key,32,default)).ToArray();
+        var independent=new TerrainRingLayout.Patch(new Vector3I(-1,0,0),32,default);
+        var desired=children.Append(independent).ToArray();
+        var dependencies=TerrainPublicationDependencies.Build(new[]{parent},desired);
+        require(children.Select(p=>dependencies[p]).Distinct().Count()==1&&
+            dependencies[independent]!=dependencies[children[0]],
+            "Replacement collision/ownership dependencies did not form a local priority component.");
+        var ready=children.Skip(1).Append(independent).ToHashSet();
+        var partial=TerrainLocalPublication.Select(new[]{parent},desired,ready);
+        require(partial is not null&&partial.Contains(parent)&&partial.Contains(independent)&&partial.Length==2,
+            "An incomplete nearby replacement removed old safe coverage or blocked unrelated ready terrain.");
+        ready.Add(children[0]);
+        var complete=TerrainLocalPublication.Select(new[]{parent},desired,ready);
+        require(complete is not null&&complete.ToHashSet().SetEquals(desired),
+            "A complete local replacement closure could not publish independently.");
+
+        TerrainRingLayout.Patch Fine(int x)=>new(new Vector3I(x,0,0),32,default);
+        var near=new[]{Fine(0),Fine(1)};var far=new[]{Fine(10),Fine(11)};
+        var unrelated=Fine(5);var patches=near.Concat(far).Append(unrelated).ToArray();
+        var groups=TerrainPublicationDependencies.EntranceGroups(patches,p=>p!=unrelated);
+        require(groups.Length==2&&groups.All(g=>g.Count==2),
+            "Unrelated entrances were joined into one global terrain transaction.");
+        var available=near.Append(unrelated).ToHashSet();
+        var local=TerrainLocalPublication.Select(Array.Empty<TerrainRingLayout.Patch>(),patches,available,
+            entranceGroups:groups);
+        require(local is not null&&local.ToHashSet().SetEquals(available),
+            "A distant unready entrance blocked a complete nearby mouth and ordinary terrain.");
+        var incomplete=TerrainLocalPublication.Select(Array.Empty<TerrainRingLayout.Patch>(),patches,
+            new HashSet<TerrainRingLayout.Patch>{near[0]},entranceGroups:groups);
+        require(incomplete is null,"A partial mouth transaction exposed ground without its complete local replacement.");
+        var entranceDependencies=TerrainPublicationDependencies.Build(Array.Empty<TerrainRingLayout.Patch>(),patches,groups);
+        require(entranceDependencies[near[0]]==entranceDependencies[near[1]]&&
+            entranceDependencies[near[0]]!=entranceDependencies[far[0]],
+            "Entrance dependency priority crossed an unrelated terrain region.");
+    }
+}

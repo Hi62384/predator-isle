@@ -37,6 +37,25 @@ public partial class CaveSurfaceRenderer : RefCounted
         return false;
     }
 
+    internal bool SameParents(A current,A proposed,D columns)
+    {
+        var bounds=ColumnBounds(columns);
+        if(bounds.Length==0)return true;
+        var existing=new Dictionary<ulong,(Mesh Mesh,Vector3 Origin,Basis Basis)>();
+        foreach(var raw in current)
+        {
+            var node=raw.As<MeshInstance3D>();if(!Touches(node,bounds))continue;
+            existing[node.GetInstanceId()]=(node.Mesh,node.GlobalPosition,node.GlobalBasis);
+        }
+        foreach(var raw in proposed)
+        {
+            var node=raw.As<MeshInstance3D>();if(!Touches(node,bounds))continue;
+            if(!existing.Remove(node.GetInstanceId(),out var previous)||previous.Mesh!=node.Mesh||
+                previous.Origin!=node.GlobalPosition||previous.Basis!=node.GlobalBasis)return false;
+        }
+        return existing.Count==0;
+    }
+
     internal bool Touches(MeshInstance3D node, ReadOnlySpan<Rect2> columns)
     {
         if (columns.IsEmpty || !GodotObject.IsInstanceValid(node) || node.Mesh == null) return false;

@@ -460,8 +460,10 @@ public partial class CaveField : RefCounted, ICaveField
         if(!SafePoint(point))return Far;
         return TryGetBin(bin_cell(point),out var features)?Evaluate(point,CollectionsMarshal.AsSpan(features),out controller):Far;
     }
+    private int cancellationSamples;
     public virtual double sample(Vector3 point)
     {
+        if((++cancellationSamples&255)==0)CaveJobCancellation.Checkpoint();
         if (!SafePoint(point)) return Far;
         return TryGetBin(bin_cell(point), out var features) ? Evaluate(point, CollectionsMarshal.AsSpan(features)) : Far;
     }
