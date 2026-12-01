@@ -1,0 +1,72 @@
+name: Materialize preserved transition comparison sources
+on:
+  push:
+    branches: [dev/terrain-transition-cohort-source]
+    paths:
+      - '.github/workflows/terrain-transition-cohort-source.yml'
+      - '.github/diagnostics/transition-cohort-source/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terrain-transition-cohort-source-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  extract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Read only the new extraction controller
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: controller
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/terrain-transition-cohort-source.yml
+            /.github/diagnostics/transition-cohort-source/
+      - name: Read only the pinned preserved archive and inventory
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: preserved
+          ref: d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /docs/terrain-repair/evidence/checkpoint13/performance-captures.tar.xz
+            /docs/terrain-repair/evidence/checkpoint13/performance-captures.manifest.json
+      - name: Verify exact archive and seven source members; relay complete bounded text
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/transition-cohort-source"
+          test ! -e "$evidence"
+          mkdir -p "$evidence/administrative"
+          git -C controller rev-parse HEAD HEAD^{tree} > "$evidence/administrative/controller-git.txt"
+          test "$(git -C controller hash-object .github/diagnostics/transition-cohort-source/materialize.sh)" = 119b0ee2f69b8346a6fdee8f54fc0e2e12dd954b
+          test "$(git -C preserved rev-parse HEAD)" = d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+          cp controller/.github/diagnostics/transition-cohort-source/materialize.sh "$evidence/administrative/materialize.sh"
+          cp controller/.github/diagnostics/transition-cohort-source/matched-plan.json "$evidence/administrative/matched-plan.json"
+          cp controller/.github/workflows/terrain-transition-cohort-source.yml "$evidence/administrative/workflow.yml"
+          test "$(git -C controller hash-object .github/diagnostics/transition-cohort-source/matched-plan.json)" = 1bd3b5fda4d2a0b746883e9aba3f7c21afc99441
+          sha256sum "$evidence/administrative/controller-git.txt" "$evidence/administrative/materialize.sh" \
+            "$evidence/administrative/matched-plan.json" "$evidence/administrative/workflow.yml" \
+            > "$evidence/administrative/controller-files.sha256"
+          bash controller/.github/diagnostics/transition-cohort-source/materialize.sh \
+            "$GITHUB_WORKSPACE/preserved" "$evidence/materialized" 2>&1 | tee "$evidence/source-relay.log"
+          git -C preserved diff --exit-code HEAD
+          git -C controller diff --exit-code HEAD
+      - name: Save complete selected sources and extraction receipts only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: transition-cohort-preserved-sources
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 14
+          path: ${{ runner.temp }}/transition-cohort-source/

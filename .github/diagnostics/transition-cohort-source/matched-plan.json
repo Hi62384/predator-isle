@@ -1,0 +1,349 @@
+{
+  "schema_version": 1,
+  "status": "source_reviewed_plan_not_executed; exact archived validator extraction is prepared as a separate source-only workflow",
+  "purpose": "Matched whole-workload assessment of the independently validated transition-output reuse change, using the existing unchanged six-process benchmark.",
+  "baseline": {
+    "commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+    "tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
+    "role": "baseline",
+    "target_directory": "baseline"
+  },
+  "candidate": {
+    "commit": "af0afb981fc2652bcc3914bdfe13890a8fda025d",
+    "tree": "0b03edfaf283b7505fb7bb15e94e3a6230d9cd53",
+    "parent": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+    "role": "candidate",
+    "target_directory": "candidate"
+  },
+  "source_boundary": {
+    "independently_compared_complete_git_trees": true,
+    "actual_changed_paths": [
+      {
+        "path": "scripts/csharp/terrain/TerrainRingStream.cs",
+        "before": "e68b6f8e1c540bc82eaf3c862d9004838ff5c142",
+        "after": "773a8e73ef18852c0637b79892c0d00cf9c5269e"
+      },
+      {
+        "path": "scripts/csharp/terrain/TerrainRingTransitions.cs",
+        "before": "d1c4eb9d97e3c160f6024767c27ab8184f9f5c11",
+        "after": "9920b4c8c742f43e689fe7abdf0af65abb0f354c"
+      },
+      {
+        "path": "tools/csharp-runner/Program.cs",
+        "before": "e8bde014a65e7eacbabc7061419012973e1776e9",
+        "after": "021e5086d3c2ce06fdb503e82c80d978206fae94"
+      },
+      {
+        "path": "tools/csharp/MigrationChecks.cs",
+        "before": "13bcbaa63e53fc7aeb2851d8faf870ad4225d97c",
+        "after": "5b26e688c1c0eaa62741f1cf288155f1573c3d31"
+      },
+      {
+        "path": ".github/workflows/terrain-transition-reuse-validation.yml",
+        "before": null,
+        "after": "0aaff6e8100e9fe1f9f64465ec9d3e61f3fac7f1"
+      },
+      {
+        "path": "docs/terrain-repair/recovery/transition-only/README.md",
+        "before": null,
+        "after": "91d82fdafdcc03b39148cff47d8a62dee245e76d"
+      },
+      {
+        "path": "docs/terrain-repair/recovery/transition-only/manifest.json",
+        "before": null,
+        "after": "d500a74ca470b4d2b913d6c4fce17239bdae025e"
+      },
+      {
+        "path": "tools/csharp/TerrainTransitionReuseLifecycleChecks.cs",
+        "before": null,
+        "after": "164b25fab8147af6241c28f9251918df806a540f"
+      }
+    ],
+    "runtime_changes": [
+      "scripts/csharp/terrain/TerrainRingTransitions.cs",
+      "scripts/csharp/terrain/TerrainRingStream.cs"
+    ],
+    "remaining_changes": "Only unused additive lifecycle test/registration/runner mappings and the validation workflow/documentation. Do not overlay these files between targets or claim the game PEs are identical.",
+    "excluded": "No four-file shape ownership delta from deba; no finalizer observer; no prewarm-only or other runtime work; no historical1ff/e6 source/config overlay.",
+    "same_unmodified_domains": [
+      "all other scripts",
+      "all shaders",
+      "all config",
+      "all scenes",
+      "all saved cave resources",
+      "project.godot",
+      "global.json",
+      "PredatorIsle.csproj",
+      "TerrainThroughputCheck.cs and scene",
+      "ThroughputCapture.cs/Checks.cs and guard helpers"
+    ],
+    "build_restore_only_exception": "If the hosted machine lacks the repository's Windows-local package source, pass one explicit public NuGet restore config outside both checkouts; retain the tracked NuGet.Config byte-for-byte. Build with --no-restore after restore. Capture effective restore policy separately."
+  },
+  "workload": {
+    "fixture": {
+      "path": "tools/csharp/TerrainThroughputCheck.cs",
+      "blob": "27650dd49a7ab9e991527f20a37db1a9b50609fa",
+      "sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d"
+    },
+    "scene": {
+      "path": "tools/csharp/terrain_throughput_check.tscn",
+      "blob": "1504ee4ce49589d08fd44c5cd03db623b126d3eb",
+      "sha256": "6f27811bb35137a300202e11ba29e45421afd63d1771d8a3d6d53f791b9e66bd"
+    },
+    "saved_scene": {
+      "path": "scenes/main.tscn",
+      "blob": "ce61e17b72a8908a48ae64d21ccdb20b64e93bc7",
+      "sha256": "c61e96d758eed5e2d6baa51a0e7224aff0d71453bca802fa261bc702efeb5975"
+    },
+    "terrain_settings": {
+      "path": "config/world/terrain_settings.tres",
+      "blob": "5f844fdcfda129e3cf97cc01b1d5d86e95a044d8",
+      "sha256": "59cf521f57ec644d0ad84d8f64eaa9adfe9ebab75661bca8c4805cc9f9260d76"
+    },
+    "ring_settings": {
+      "path": "config/world/terrain_rings.tres",
+      "blob": "d16c0a47f5d6001e1eee946f41e993e65823a1c2",
+      "sha256": "3b4071b58a3d1359078ada5e5a57b126e6162669d4f59471fca383b0522e2764"
+    },
+    "world_seed": 73921,
+    "seed_source": "Unchanged ChunkTerrain.world_seed default; main.tscn does not override it.",
+    "workers": 4,
+    "worker_override_scope": "Existing fixture sets ring maximum_workers=4 and terrain.worker_count=4 before adding the saved world; no engine worker-pool override.",
+    "render_distance_metres": 23328,
+    "base_patch_metres": 32,
+    "nearby_vertex_metres": 1,
+    "profile": 1,
+    "shader_detail_quality": 0,
+    "generation_backend": 0,
+    "gpu_render_grids": false,
+    "upload_budget_ms": 1.5,
+    "cache_mebibytes": 128,
+    "initial_camera_transform_origin_metres": [
+      0,
+      45,
+      70
+    ],
+    "distance_metres": 420,
+    "speed_metres_per_second": 35,
+    "direction": "+X from the saved camera position",
+    "expected_render_width_metres": 60000,
+    "expected_owner_count": null,
+    "owner_policy": "Record actual initial/final requested/active counts and differences without normalizing or forcing either revision to a chosen owner count.",
+    "renderer": "Unchanged --headless invocation; record reported renderer/display; no explicit alternate rendering method or quality override.",
+    "engine_arguments": [
+      "--headless",
+      "--path",
+      "<target>",
+      "--audio-driver",
+      "Dummy",
+      "--max-fps",
+      "60",
+      "res://tools/csharp/terrain_throughput_check.tscn",
+      "--",
+      "benchmark-label=<label>"
+    ]
+  },
+  "pinned_environment": {
+    "os": "One ubuntu-24.04 hosted runner for all six sequential captures.",
+    "sdk": "8.0.428",
+    "game_target_framework": "net8.0",
+    "game_sdk": "Godot.NET.Sdk/4.6.1",
+    "configuration": "Debug with unchanged project Optimize=true",
+    "engine_release": "4.6.1-stable",
+    "engine_zip_sha256": "3708d74f19a66b7139f6ba0055ccab0bbc2ed771c3752426fe59046c1b086a17",
+    "engine_executable_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+    "controller": "Build only the exact d222 runner once and use its same PE for all six. throughput-capture dispatch and parser are byte-identical on af0.",
+    "controller_capture_source": {
+      "blob": "ec5f1e087aaeaeaa3e2d5f137acbcd92b98407dc",
+      "sha256": "02c586deeddc92a39a05d06c005d5958ba3ff1609be78df2b74d0752ffca6409"
+    },
+    "game_pe_sha256": "Bind fresh actual baseline/candidate builds before any measured process; never substitute prior local PE hashes.",
+    "controller_pe_sha256": "Bind fresh one-controller build before all captures.",
+    "metadata_before_measurement": [
+      "dotnet --info and --list-runtimes",
+      "uname",
+      "CPU model/count/affinity",
+      "available memory",
+      "exact game/controller PE/PDB hashes",
+      "engine executable/ZIP hashes",
+      "complete tracked source/config/scenes/shaders/cave/build input Git tree comparison",
+      "effective external restore config hash",
+      "import logs and exact project restoration"
+    ],
+    "concurrency": "Build/import both targets, controller and offline utility before measurements; no other engine/build/profiler/decoder tasks during the sequence.",
+    "cache_policy": "Fresh process, same existing imported/baked resources; do not flush caches, clear bakes or regenerate worlds. Candidate owner count is recorded, not capped to erase required local refinement.",
+    "reject_overrides": true,
+    "no_extra_args": [
+      "terrain-thread-cpu",
+      "trace",
+      "--verbose",
+      "rendering-method override"
+    ],
+    "profiling": "No startup EventPipe, diagnostic ports, external profiler, automatic crash-dump environment or runtime observer overlay in accepted captures. Any later crash-capture proposal requires an explicit new separately labelled diagnostic."
+  },
+  "sequence": [
+    {
+      "label": "baseline-transition-1",
+      "role": "baseline"
+    },
+    {
+      "label": "candidate-transition-1",
+      "role": "candidate"
+    },
+    {
+      "label": "candidate-transition-2",
+      "role": "candidate"
+    },
+    {
+      "label": "baseline-transition-2",
+      "role": "baseline"
+    },
+    {
+      "label": "baseline-transition-3",
+      "role": "baseline"
+    },
+    {
+      "label": "candidate-transition-3",
+      "role": "candidate"
+    }
+  ],
+  "capture": {
+    "command": [
+      "dotnet",
+      "<frozen baseline Checks.dll>",
+      "throughput-capture",
+      "--project",
+      "<target>",
+      "--label",
+      "<label>",
+      "--output",
+      "<fresh output root>"
+    ],
+    "native_deadline_seconds": 180,
+    "memory_limit_bytes": 2147483648,
+    "memory_sample_period_ms": 500,
+    "outer_transport_deadline_seconds": 240,
+    "outer_paths": "<output>/launcher/<label>.launcher.json and <label>.controller.out.log/.err.log; never precreate <output>/<label>.*.",
+    "before_each_process": "Compare against the frozen preflight full expected target inventory, engine/controller/fixture/game PE hashes and absent override, then let the unchanged controller take its own before snapshot.",
+    "after_every_outcome": "Preserve actual outer status and native receipt/logs/after snapshot even after nonzero, crash, warning-only leak, timeout or guard failure; require joined/drained child and exact guarded inputs before admitting a row.",
+    "no_retries": true,
+    "stop_first_unclean": true,
+    "rejected_result": "Numerical stdout or native exit zero is insufficient when errors/leaks/identity/freshness/limits fail. Preserve rejected raw results and mark all remaining labels not_started.",
+    "no_partial_medians": true,
+    "actual_native_vs_transport": "The unchanged controller owns the actual Godot process; outer transport records controller status separately. An outer timeout never counts as a clean native completion."
+  },
+  "existing_validator": {
+    "reuse_source": true,
+    "all_new_validation_logic_language": "C#",
+    "existing_report": "docs/terrain-repair/performance-build37-verification.json",
+    "existing_report_sha256": "4b34584a11aa51ac5c71a83235564996e42f8d7a4595f051a19141d846021238",
+    "archive": {
+      "path": "docs/terrain-repair/evidence/checkpoint13/performance-captures.tar.xz",
+      "bytes": 3105760,
+      "sha256": "375379d8617b11b3beeba94c59f32c7c7fa2c4b85fd329f84ff6aa57aa380046",
+      "manifest_path": "docs/terrain-repair/evidence/checkpoint13/performance-captures.manifest.json",
+      "manifest_sha256": "f66ef7166a0cd84e5d573d3d6ed4e397f60f5081ff478b2ac766f580ecf999e8",
+      "needed_members": [
+        {
+          "path": "proposed-build37-cohort/aggregator/Program.cs",
+          "bytes": 24867,
+          "sha256": "5086fdbe386d4d4119e865a5cd391cf3e82242d92c88ff7e8d68e11179f967a3"
+        },
+        {
+          "path": "proposed-build37-cohort/aggregator/CohortChecks.cs",
+          "bytes": 16596,
+          "sha256": "b134179e49ad05a26f90cb4876307c4f3adecfa13b141579f2d6996c50ef93cc"
+        },
+        {
+          "path": "proposed-build37-cohort/aggregator/ThroughputCohort.csproj",
+          "bytes": 328,
+          "sha256": "02d5047eb6c44b3011bdab3be04a5a508686a301e2e27f6046802b1db0d9db40"
+        },
+        {
+          "path": "proposed-build37-cohort/aggregator/contract/ThroughputCapture.cs",
+          "bytes": 29028,
+          "sha256": "02c586deeddc92a39a05d06c005d5958ba3ff1609be78df2b74d0752ffca6409"
+        },
+        {
+          "path": "proposed-build37-cohort/plan-v2.json",
+          "bytes": 16902,
+          "sha256": "052b8ddc1c772f75ffbbc901f8e478fcbd6337ac00203069f3f4676ca345cedc"
+        },
+        {
+          "path": "proposed-build37-cohort/manifest.json",
+          "bytes": 1885,
+          "sha256": "bb17522ca207a9125f7bc1f999eb9e33a00863f5b464633b60addb41eb47c577"
+        },
+        {
+          "path": "run-build37-cohort.py",
+          "bytes": 4903,
+          "sha256": "3d2cec6d92d2b2d5758e02698370c3236235319c27a0b756d8221f61a68f7eb7"
+        }
+      ]
+    },
+    "required_before_activation": "Extract/hash-review the seven small named members; rebind old absolute paths/labels/expected input maps and PE identities only. Preserve source validation, elapsed <=180s, memory <=2GiB, exact workload and all allowance arithmetic.",
+    "required_pure_checks": [
+      "Existing throughput-controller-checks (74 at d222)",
+      "Existing offline cohort validator selfchecks (93 in preserved build37 report), adding only binding-specific controls if source changes are actually necessary."
+    ],
+    "aggregate_after_all_six_only": true
+  },
+  "allowances": [
+    {
+      "metric": "first_visible_ms",
+      "ratio": 1.15,
+      "margin_ms": 150
+    },
+    {
+      "metric": "terrain_complete_ms",
+      "ratio": 1.1,
+      "margin_ms": 250
+    },
+    {
+      "metric": "initial_complete_ms",
+      "ratio": 1.1,
+      "margin_ms": 250
+    },
+    {
+      "metric": "cave_discovery_ms",
+      "ratio": 1.1,
+      "margin_ms": 250
+    },
+    {
+      "metric": "streaming_p95_ms",
+      "ratio": 1.1,
+      "margin_ms": 1
+    },
+    {
+      "metric": "streaming_p99_ms",
+      "ratio": 1.1,
+      "margin_ms": 2
+    }
+  ],
+  "reporting": {
+    "report_each_sample_and_min_max": true,
+    "summary": "Median of three process values per role; do not pool frames, older cohorts or additional retries.",
+    "ungated": [
+      "nearby_terrain_ms",
+      "streaming_p50_ms",
+      "streaming_worst_ms",
+      "process_cpu_ms",
+      "managed_process_allocated_bytes",
+      "sampled_peak_working_set_bytes",
+      "sampled_peak_private_bytes from native controller",
+      "owner counts",
+      "worker/canonical/upload/cache/stage counts emitted by the existing fixture",
+      "all per-chunk observed completion/publication latencies"
+    ],
+    "absent_runtime_counter_limit": "The candidate profile exposes exact edge/boundary reuse and witness bytes, but the unchanged TerrainThroughputCheck does not copy those three keys into its final JSON. Do not claim measured exact reuse counts for this cohort.",
+    "settlement": "All six unchanged throughput results report settle_after_flight_ms=0. That oracle can accept before the terminal position is processed by a subsequent plan, so this is not actual endpoint-settlement proof.",
+    "sampling": "Fixture working set and controller private memory are sampled every500ms and describe different quantities. No continuous memory peak or VRAM measurement.",
+    "clock": "Fixture clock starts in _Ready immediately before loading main.tscn. Generation endpoints are distinct from whole native launch-to-exit time.",
+    "headless": "Headless _Process(delta) values may be capped/smoothed by max_fps60. Actual streaming elapsed wall time is the frame-tail comparison, not a hardware-rendered FPS claim.",
+    "loaded_identity": "No loaded MVID is emitted by this unchanged fixture; on-disk PE/input guards are not a loaded-module claim.",
+    "statistical_limit": "Three samples per role on one shared hosted machine are descriptive, not a confidence or general hardware performance guarantee. Passing local allowances alone does not establish simultaneous generation/frame/CPU/memory improvement.",
+    "native_failure_limit": "Transition-only source validation and any clean cohort do not resolve the separate shape candidate's Array-finalizer134 failure."
+  },
+  "activation": "Proposal only. Parent owns any blobs staged into commits, ref updates and workflow launch. No native or hosted run has been performed for this comparison.",
+  "allowance_formula": "candidate median <= baseline median * ratio + margin_ms; all six existing gates remain unchanged"
+}
