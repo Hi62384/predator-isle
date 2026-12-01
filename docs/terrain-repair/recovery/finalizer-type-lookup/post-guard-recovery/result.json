@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "status": "Recorded candidate clean; exact outer guard failure recovered; baseline not launched; historical native134 unresolved.",
+  "source_commit": "843cceb9ed7ae852aaaf46f31a8e4864bf6f9702",
+  "source_run": 46709360854,
+  "source_job": 142864289012,
+  "source_workflow_conclusion": "failure",
+  "reader_commit": "5be82b4153804f7fd677fccff772348e6c5b4b47",
+  "reader_run": 46713446394,
+  "reader_job": 142878958570,
+  "reader_conclusion": "success",
+  "reader_log": {
+    "sha256": "2a40fbf790052c5011cb88bb313d31d7c41c0ba4c0ca36865e791bf9fd12acae",
+    "bytes": 206210
+  },
+  "reader_artifact": {
+    "id": 15523343000,
+    "name": "finalizer-saved-result-text",
+    "size_in_bytes": 144886,
+    "url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15523343000",
+    "archive_download_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15523343000/zip",
+    "expired": false,
+    "created_at": "2026-12-01T18:20:09Z",
+    "expires_at": "2026-12-15T18:20:07Z",
+    "updated_at": "2026-12-01T18:20:09Z",
+    "digest": "sha256:1c2ecec8b6313dbb7ae3573ac9d02329a81b3a30ec75e31626a6fad6e78f7cfb",
+    "workflow_run": {
+      "id": 46713446394,
+      "repository_id": 1416151977,
+      "head_repository_id": 1416151977,
+      "head_branch": "dev/terrain-finalizer-diagnostics",
+      "head_sha": "5be82b4153804f7fd677fccff772348e6c5b4b47"
+    }
+  },
+  "verified_originals": [
+    {
+      "path": "administrative/candidate-after-guards.txt",
+      "bytes": 72506,
+      "sha256": "428da0d869399f9341cb7de9e5275bce36e67c6ef62dbd4047d790e141686a33"
+    },
+    {
+      "path": "administrative/candidate-exits.txt",
+      "bytes": 37,
+      "sha256": "f2172f54b97a49362fde9a879000619150e6d54abcdbe9577b2725ee1c139935"
+    },
+    {
+      "path": "candidate/evidence/capture.json",
+      "bytes": 5517,
+      "sha256": "ec0a9150ebca55e0285e6dc4f3f96241038d613524cd1cc959df4db032b90d76"
+    },
+    {
+      "path": "candidate/evidence/strict/20261201T180754231/receipt.json",
+      "bytes": 3281,
+      "sha256": "c78aa42dc3646d9fb0e23b4604771321a8b9c959ba831bfa9546ac354122ad7c"
+    },
+    {
+      "path": "candidate/evidence/strict/20261201T180754231/01_live-procedural-cave.out.log",
+      "bytes": 2169,
+      "sha256": "129d2a900bec456e6f2b28b9ba10780b826b74a8d1e129b7abfd2c742d2c28ec"
+    },
+    {
+      "path": "candidate/evidence/strict/20261201T180754231/01_live-procedural-cave.guard.json",
+      "bytes": 412,
+      "sha256": "9a3faf37327831359b0a022e4471ba69a5e63027342eee6867259ec5e9bffa61"
+    },
+    {
+      "path": "candidate/evidence/strict/20261201T180754231/01_live-procedural-cave.semantic.json",
+      "bytes": 85391,
+      "sha256": "bca6e043fea991b2812a089cf27d8c382dac08ff12de2cf1aec67ccb617dbe91"
+    }
+  ],
+  "diagnostic_exit": 0,
+  "after_guard_exit": 1,
+  "changed_tracked_paths": [
+    "data/csharp_check_live-procedural-cave_latest.json",
+    "data/csharp_runner_latest.json"
+  ],
+  "compiled_sha_checks": {
+    "game_dll": "OK",
+    "game_pdb": "OK",
+    "runner_dll": "OK",
+    "runner_pdb": "OK"
+  },
+  "native": {
+    "mode": "live-procedural-cave",
+    "passed": true,
+    "started_utc": "2026-12-01T18:07:54.5831398Z",
+    "completed_utc": "2026-12-01T18:08:22.8979391Z",
+    "exit_code": 0,
+    "native_pid": 4607,
+    "native_joined": true,
+    "pipes_drained": true,
+    "native_completed_utc": "2026-12-01T18:08:22.578174Z",
+    "preflight_passed": true,
+    "inputs_unchanged": true,
+    "after_guard_after_exit_and_drain": true,
+    "guarded_files_before": 1364,
+    "guarded_files_after": 1364,
+    "inputs_before": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T180754231/01_live-procedural-cave.inputs-before.json",
+    "inputs_after": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T180754231/01_live-procedural-cave.inputs-after.json",
+    "guard_verdict": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T180754231/01_live-procedural-cave.guard.json",
+    "runtime_error_line_count": 0,
+    "deadline_seconds": 360,
+    "assembly_sha256": "e62579393193915821243d5b1c97d3acd2463e1cfbdc8d66a8afdcefe0d97b6e",
+    "report_mode": "live-procedural-cave",
+    "sampled_peak_private_bytes": 1272004608,
+    "environment_messages": [],
+    "log_prefix": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T180754231/01_live-procedural-cave",
+    "failure": ""
+  },
+  "semantic": {
+    "passed": true,
+    "checks": 3914,
+    "mode": "live-procedural-cave",
+    "error": "",
+    "assembly_sha256": "e62579393193915821243d5b1c97d3acd2463e1cfbdc8d66a8afdcefe0d97b6e",
+    "measurements": {
+      "active_collision_frontiers_checked": 33,
+      "deep_cells_settled_ms": 14567,
+      "deep_chamber": [
+        1249.54541015625,
+        -289.440948486328,
+        246.214920043945
+      ],
+      "deep_floor_ready_ms": 519,
+      "deep_rock_cover_m": 371.326416921896,
+      "dropouts": 0,
+      "entrance_after_visible_ground_ms": 812,
+      "entrance_cache": {
+        "capacity_deferrals": 1,
+        "hits": 4,
+        "misses": {},
+        "pending": false,
+        "read_ms": 327.0513,
+        "waiting_columns": 0,
+        "waiting_for_capacity": false,
+        "worst_read_ms": 106.1488
+      },
+      "entrance_open_ms": 1198,
+      "first_fine_ground_ms": 387,
+      "fixture_region": "(0, 0)",
+      "fixture_regions": [
+        {
+          "region": "(0, 0)",
+          "supported_deep_points": 44
+        }
+      ],
+      "ground_observed_before_entrance": true,
+      "initial_position": [
+        861.893127441406,
+        127.032852172852,
+        87.0828475952148
+      ],
+      "invisible_frontiers_checked": 377,
+      "mouth": [
+        853.893127441406,
+        62.0328559875488,
+        79.0828475952148
+      ],
+      "nearest_eligible_exit_horizontal_m": 202.375411987305,
+      "selected_exit_horizontal_m": 429.504211425781,
+      "solid_ground_before_open_checks": 46,
+      "stable_lod_frames": 180,
+      "started_deep_underground": false
+    }
+  },
+  "baseline_launched": false,
+  "scope": "Recovery is read-only and does not relabel the original workflow. Both changed paths are generated outputs. Future post-run correction must be exact-path only; pre-run source/PE/native guards and acceptance remain unchanged. No candidate replay is needed to fill the missing baseline."
+}
