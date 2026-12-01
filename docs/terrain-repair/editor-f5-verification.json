@@ -1,0 +1,428 @@
+{
+  "schema_version": 1,
+  "recorded_utc": "2026-12-01T08:07:57.401117+00:00",
+  "status": "environment_blocked_no_editor_launched_game_observed",
+  "scope": "Three real Linux X11 Godot editor launch attempts on the software renderer, with preserved receipts and failures. No actual editor-launched play/stop/restart cycle completed.",
+  "project_head": "b45c36464b0dd290e33df0d55a9f9299517f8864",
+  "provenance": {
+    "engine_version": "Godot4.6.1-stable Mono Linux x86_64",
+    "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+    "renderer_requested_for_editor": "gl_compatibility",
+    "display": "Owned isolated TCP Xvfb; Mesa software rendering. This is not Windows or a hardware-FPS measurement.",
+    "on_disk_pe_sha256": "4a9032d0874117d43c8f5ea71a345a8426592b3d80c8ecb685b803186f623bfd",
+    "on_disk_pdb_sha256": "ccb7533106752bac02735004cbe4beddec5ad324d7dc6b26fb510ac2bde1e87e",
+    "pe_scope": "Before/after on-disk identities are equal across all three attempts. No game child startup/MVID was observed; this is not evidence that a gameplay assembly executed.",
+    "recorded_source_manifest_scope": "C#/GDScript sources, selected config/resources/scenes/shaders, project.godot and csproj. Editor-generated .uid/.import sidecars and documentation are outside this guard. No claim that the entire worktree or all importer caches remained identical.",
+    "git_status_before_counts": [
+      0,
+      61,
+      80
+    ],
+    "git_status_scope": "Attempt1 began clean; later receipts include generated sidecars and an unrelated new CI evidence document. Their full inventories remain in raw receipts."
+  },
+  "requested_sequence": {
+    "cycles": 3,
+    "first_cycle": "F5 followed by F8 during observed shader preparation",
+    "second_and_third_cycles": "F5, observe world, F8, restart",
+    "actual_completed_game_cycles": 0,
+    "observed_game_children_total": 0,
+    "game_exit_codes": "Not applicable: no game child was observed. No editor-owned exit status has been invented.",
+    "embedding_status": "Unverified: no runtime window existed to inspect its ancestry."
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "status": "failed_before_any_observed_game_process",
+      "started_utc": "2026-12-01T07:19:13.503174+00:00",
+      "elapsed_s": 332.45535764300075,
+      "receipt": {
+        "path": "verification/editor-f5/attempt-1/receipt.json",
+        "sha256": "bf86756beb7af06a003cfdd0bc38b332e46bb3e5b5335e0bf493f43795d24204",
+        "bytes": 41931
+      },
+      "controller_sha256": "54f733f6e744e64011d2c258fcbe8447fae1f22ca8e240ec5dc9c2bc75e804db",
+      "recorded_input_count": 677,
+      "input_manifest_before": {
+        "path": "verification/editor-f5/attempt-1/input-identity-before.json",
+        "sha256": "cad76e713e195b4b3269acca6ec487c6762716aaa7e8cdc753cddfa63198c2c2",
+        "bytes": 75733
+      },
+      "input_manifest_after": {
+        "path": "verification/editor-f5/attempt-1/input-identity-after.json",
+        "sha256": "cad76e713e195b4b3269acca6ec487c6762716aaa7e8cdc753cddfa63198c2c2",
+        "bytes": 75733
+      },
+      "recorded_input_changes_after_cleanup": [],
+      "on_disk_assembly_unchanged": true,
+      "completed_requested_sequence": false,
+      "observed_game_children": 0,
+      "f5_keys_sent": 1,
+      "f8_keys_sent": 0,
+      "editor_exit_code": 143,
+      "editor_exit_signal": null,
+      "forced_cleanup": [
+        {
+          "action": "SIGTERM",
+          "utc": "2026-12-01T07:24:45.506812+00:00"
+        }
+      ],
+      "remaining_owned_processes": 0,
+      "error_rows_in_receipt": 116,
+      "error_row_scope": "Rows include mirrored console/engine-log observations; not a count of unique defects.",
+      "artifacts": [
+        {
+          "path": "verification/editor-f5/attempt-1/events.jsonl",
+          "sha256": "b401ac035623a2f70bad58a810660e8f8f69663c71fc8bf6f9a06fe75775e1ab",
+          "bytes": 46068
+        },
+        {
+          "path": "verification/editor-f5/attempt-1/editor-console.log",
+          "sha256": "52c9ddf3f6240b1c070ffe9671cb00aea5bfd87f34d72a402fd53ceba4f839e9",
+          "bytes": 18350
+        },
+        {
+          "path": "verification/editor-f5/attempt-1/editor-engine.log",
+          "sha256": "6fb5ab5f0261dc8e7e78155bf3e73bbb1ce2f2853648948a91f1a3e90b0a9248",
+          "bytes": 18234
+        },
+        {
+          "path": "verification/editor-f5/attempt-1/editor-ready.png",
+          "sha256": "a6337206f6429526b18b0fdba8adc7914f38814660d62a9d201a1d4cad9bd865",
+          "bytes": 25448
+        },
+        {
+          "path": "verification/editor-f5/attempt-1/editor-ready-windows.json",
+          "sha256": "631da13a088e108da8167d140a5c6806963ae04ed3dd5efb60c964459b2169cc",
+          "bytes": 871
+        },
+        {
+          "path": "verification/editor-f5/attempt-1/failure.png",
+          "sha256": "6c2b3395ba69109c16f89e386cf6bef860e8fc9ed80732fbd74b1fc4cc3b3962",
+          "bytes": 263137
+        },
+        {
+          "path": "verification/editor-f5/attempt-1/failure-windows.json",
+          "sha256": "39eeb9205f7f7cddf085974a4dc79f558afff969e35c64d04e32dc913f51af63",
+          "bytes": 1469
+        }
+      ],
+      "restoration": {
+        "sampled_preference_identities_equal_before_after": true,
+        "sampled_preference_paths": 3,
+        "scope": "Three externally backed-up editor preference files, plus unchanged recorded source/config inputs. The editor harness itself did not implement restoration in attempt1; attempts2/3 expanded that scope to full preference directories.",
+        "controller_internal_backup_scope": false,
+        "outer_three_file_backup": {
+          "manifest": {
+            "path": "verification/editor-f5/preference-backup-attempt-1/manifest.json",
+            "sha256": "1764ed439f0cc3402b6fd670f8ac98f13d04279d7edcf9473b565b204896fb9d",
+            "bytes": 584
+          },
+          "verified": [
+            {
+              "preference": "editor_settings-4.6.tres",
+              "existed": true,
+              "backup_matches_harness_before_after": true,
+              "current_bytes_mode_mtime_match_backup_manifest": true
+            },
+            {
+              "preference": "project_metadata.cfg",
+              "existed": true,
+              "backup_matches_harness_before_after": true,
+              "current_bytes_mode_mtime_match_backup_manifest": true
+            },
+            {
+              "preference": "editor_layout.cfg",
+              "existed": false,
+              "absent_in_harness_before_after_and_current": true
+            }
+          ],
+          "evidence_limit": "The root invocation used an outer three-file backup/restore. There is no separate post-outer-restore receipt. Saved backup bytes match the harness before/after identities; current bytes/mode/nanosecondmtime also match the manifest, with the originally absent layout still absent. This does not establish full preference-directory restoration."
+        }
+      },
+      "initial_blocker": {
+        "kind": "hidden_blender_import_configuration_modal",
+        "evidence": "The initial screenshot was still the Godot splash. The final editor FileSystem panel showed Scanning Files, Please Wait...100%; a separate mapped Configure Blender Importer window4194382 was beneath main editor4194307. F5 targeted the unchanged main ID without checking the modal.",
+        "first_f5_elapsed_s": 171.39955728999848,
+        "interpretation": "A keyboard event was sent, but no game child or runtime window was observed. The controller incorrectly labeled the splash ready; this is not an actual F5 play/stop result."
+      },
+      "teardown_observation": "Normal window close did not finish within10seconds; explicit owned SIGTERM followed. Exit143 and native static-string/thread/navigation-RID/allocator cleanup errors are retained. They were observed after forced cleanup, not an ordinary game shutdown."
+    },
+    {
+      "attempt": 2,
+      "status": "failed_before_any_observed_game_process",
+      "started_utc": "2026-12-01T07:53:43.931370+00:00",
+      "elapsed_s": 12.260928409999906,
+      "receipt": {
+        "path": "verification/editor-f5/attempt-2/receipt.json",
+        "sha256": "54428abaa20bb7096929c578cba240ed46c2248600de2bd32ea4abc3e1419bfd",
+        "bytes": 38145
+      },
+      "controller_sha256": "1d03d6c35d99f6edf1bd361607c53d5e339221447cd1b5d2aa284aaad36ab0fe",
+      "recorded_input_count": 677,
+      "input_manifest_before": {
+        "path": "verification/editor-f5/attempt-2/input-identity-before.json",
+        "sha256": "cad76e713e195b4b3269acca6ec487c6762716aaa7e8cdc753cddfa63198c2c2",
+        "bytes": 75733
+      },
+      "input_manifest_after": {
+        "path": "verification/editor-f5/attempt-2/input-identity-after.json",
+        "sha256": "cad76e713e195b4b3269acca6ec487c6762716aaa7e8cdc753cddfa63198c2c2",
+        "bytes": 75733
+      },
+      "recorded_input_changes_after_cleanup": [],
+      "on_disk_assembly_unchanged": true,
+      "completed_requested_sequence": false,
+      "observed_game_children": 0,
+      "f5_keys_sent": 0,
+      "f8_keys_sent": 0,
+      "editor_exit_code": -11,
+      "editor_exit_signal": 11,
+      "forced_cleanup": [
+        {
+          "action": "SIGTERM",
+          "utc": "2026-12-01T07:53:55.777500+00:00"
+        }
+      ],
+      "remaining_owned_processes": 0,
+      "error_rows_in_receipt": 24,
+      "error_row_scope": "Rows include mirrored console/engine-log observations; not a count of unique defects.",
+      "artifacts": [
+        {
+          "path": "verification/editor-f5/attempt-2/events.jsonl",
+          "sha256": "4ff7c8ebdfc8f331314e6236a374fe845ff7ee6ef0541e26b7438640306f4a2f",
+          "bytes": 19234
+        },
+        {
+          "path": "verification/editor-f5/attempt-2/editor-console.log",
+          "sha256": "e1929fb52573e9d658284ccc26478f6f2888c604bfe652d6125c24a5f86c6395",
+          "bytes": 15486
+        },
+        {
+          "path": "verification/editor-f5/attempt-2/editor-engine.log",
+          "sha256": "0a80e8efca4bee8eea5f94399e80d86de4561813f61be684d17ba973715fc465",
+          "bytes": 15339
+        }
+      ],
+      "restoration": {
+        "sampled_preference_identities_equal_before_after": true,
+        "sampled_preference_paths": 3,
+        "full_scoped_backup_restoration_attempted": true,
+        "full_scoped_backup_restoration_passed": true,
+        "scope": "Original project.godot and full global/project editor-preference trees restored to exact bytes, permissions, nanosecond modification times and directory membership. Private backup removed only after matching."
+      },
+      "temporary_setup": {
+        "blender_authoring_import_disabled": true,
+        "project_setting": "filesystem/import/blender/enabled=false",
+        "runtime_terrain_cave_render_settings_changed": false,
+        "private_session_bus": false
+      },
+      "initial_blocker": {
+        "kind": "dbus_session_autolaunch_unavailable",
+        "first_error_elapsed_s": 1.6532526899973163,
+        "line": "ERROR: Error opening D-Bus connection: /usr/bin/dbus-launch terminated abnormally with the following error: EOF in dbus-launch reading address from bus daemon"
+      },
+      "raw_unexpected_session_input_changes": [
+        "project.godot"
+      ],
+      "transient_project_rewrite": {
+        "capture": {
+          "path": "verification/editor-f5/attempt-2/project-before-restore.godot",
+          "sha256": "2212575455d3a574630a294bba7e98a47d662ea7f40c3cec24de5ab2c21a55d8",
+          "bytes": 993
+        },
+        "interpretation": "Godot reordered the appended temporary [filesystem] section and whitespace into its normal section order. Direct comparison found no setting-value change. The raw session-change flag is retained; final original bytes were restored."
+      },
+      "teardown_observation": "Normal window close did not finish within10seconds; explicit owned SIGTERM followed. Exact editor return -11 (signal11) and native cleanup errors are retained as failed forced editor teardown. No game process or F5 key occurred before this failure."
+    },
+    {
+      "attempt": 3,
+      "status": "failed_before_any_observed_game_process",
+      "started_utc": "2026-12-01T08:01:03.708542+00:00",
+      "elapsed_s": 12.247596053999587,
+      "receipt": {
+        "path": "verification/editor-f5/attempt-3/receipt.json",
+        "sha256": "48e8b7beb6a76156f5a131b127321010cb5a94316ad156bab5981c793f03c47d",
+        "bytes": 36887
+      },
+      "controller_sha256": "1d03d6c35d99f6edf1bd361607c53d5e339221447cd1b5d2aa284aaad36ab0fe",
+      "recorded_input_count": 677,
+      "input_manifest_before": {
+        "path": "verification/editor-f5/attempt-3/input-identity-before.json",
+        "sha256": "cad76e713e195b4b3269acca6ec487c6762716aaa7e8cdc753cddfa63198c2c2",
+        "bytes": 75733
+      },
+      "input_manifest_after": {
+        "path": "verification/editor-f5/attempt-3/input-identity-after.json",
+        "sha256": "cad76e713e195b4b3269acca6ec487c6762716aaa7e8cdc753cddfa63198c2c2",
+        "bytes": 75733
+      },
+      "recorded_input_changes_after_cleanup": [],
+      "on_disk_assembly_unchanged": true,
+      "completed_requested_sequence": false,
+      "observed_game_children": 0,
+      "f5_keys_sent": 0,
+      "f8_keys_sent": 0,
+      "editor_exit_code": -11,
+      "editor_exit_signal": 11,
+      "forced_cleanup": [
+        {
+          "action": "SIGTERM",
+          "utc": "2026-12-01T08:01:15.496828+00:00"
+        }
+      ],
+      "remaining_owned_processes": 0,
+      "error_rows_in_receipt": 12,
+      "error_row_scope": "Rows include mirrored console/engine-log observations; not a count of unique defects.",
+      "artifacts": [
+        {
+          "path": "verification/editor-f5/attempt-3/events.jsonl",
+          "sha256": "cb724187eb1f90a2082b5ef462ad30a8b71367c0f8157bf68cb112476b6c9957",
+          "bytes": 15224
+        },
+        {
+          "path": "verification/editor-f5/attempt-3/editor-console.log",
+          "sha256": "187becdd416ca215ebacbe1186077acb193db0a947aebc1cb5d939b875102b01",
+          "bytes": 15408
+        },
+        {
+          "path": "verification/editor-f5/attempt-3/editor-engine.log",
+          "sha256": "4c181ca2816a27e8a6bacff98edd287bb1636224b231e1e438f1c32aa180b87d",
+          "bytes": 15263
+        }
+      ],
+      "restoration": {
+        "sampled_preference_identities_equal_before_after": true,
+        "sampled_preference_paths": 3,
+        "full_scoped_backup_restoration_attempted": true,
+        "full_scoped_backup_restoration_passed": true,
+        "scope": "Original project.godot and full global/project editor-preference trees restored to exact bytes, permissions, nanosecond modification times and directory membership. Private backup removed only after matching."
+      },
+      "temporary_setup": {
+        "blender_authoring_import_disabled": true,
+        "project_setting": "filesystem/import/blender/enabled=false",
+        "runtime_terrain_cave_render_settings_changed": false,
+        "private_session_bus": true
+      },
+      "initial_blocker": {
+        "kind": "desktop_portal_settings_service_unavailable",
+        "first_error_elapsed_s": 1.5972786800011818,
+        "line": "ERROR: Failed to read setting org.freedesktop.appearance accent-color: The name org.freedesktop.portal.Desktop was not provided by any .service files"
+      },
+      "raw_unexpected_session_input_changes": [
+        "project.godot"
+      ],
+      "transient_project_rewrite": {
+        "capture": {
+          "path": "verification/editor-f5/attempt-3/project-before-restore.godot",
+          "sha256": "2212575455d3a574630a294bba7e98a47d662ea7f40c3cec24de5ab2c21a55d8",
+          "bytes": 993
+        },
+        "interpretation": "Godot reordered the appended temporary [filesystem] section and whitespace into its normal section order. Direct comparison found no setting-value change. The raw session-change flag is retained; final original bytes were restored."
+      },
+      "teardown_observation": "Normal window close did not finish within10seconds; explicit owned SIGTERM followed. Exact editor return -11 (signal11) and native cleanup errors are retained as failed forced editor teardown. No game process or F5 key occurred before this failure."
+    }
+  ],
+  "private_bus_verification": {
+    "probe_receipt": {
+      "path": "verification/editor-f5/dbus-probe-cookie-1/receipt.json",
+      "sha256": "ff88e04a5ae7535371a9e63b74d27ffc09a44fa1b6df602b1011f7118b77dc09",
+      "bytes": 2393
+    },
+    "attempt3_bus_receipt": {
+      "path": "verification/editor-f5/dbus-attempt-3/receipt.json",
+      "sha256": "7a947ee68ba1513614d3c7e0cfaa50f8db03b86bf6eed38c01dbf633a857ac80",
+      "bytes": 2626
+    },
+    "wrapper_sha256": "37d42161ffe78fd2890c7d9c67a7c805913610b19e2d8ffda0d44ea4a78a5aee",
+    "transport": "Owned loopback-only IPv4 nonce-TCP; OS-selected port; authenticated DBUS_COOKIE_SHA1 added in private config including unchanged installed session config. No anonymous authentication.",
+    "probe_read_operation": "org.freedesktop.DBus.ListNames",
+    "probe_client_exit_code": 0,
+    "probe_daemon_exit_code": 0,
+    "probe_elapsed_s": 0.05374695299906307,
+    "probe_stderr_empty": true,
+    "attempt3_daemon_exit_code": 0,
+    "attempt3_controller_exit_code": 1,
+    "attempt3_wrapper_exit_code": 1,
+    "both_daemons_reaped": true,
+    "both_keyring_states_exactly_restored": true,
+    "both_owned_private_nonce_directories_removed": true,
+    "interpretation": "The authenticated bus itself worked and cleaned up. It did not provide the desktop portal service, so it did not unblock the editor test."
+  },
+  "pinned_source_review": {
+    "conclusion": "Changing fixed editor theme preferences cannot prevent the initial accent-color calls in this release. No fourth preference-only retry, portal stub/install, engine change, library hiding or diagnostic filtering was performed.",
+    "sources": [
+      {
+        "url": "https://github.com/godotengine/godot/blob/4.6.1-stable/editor/settings/editor_settings.cpp",
+        "sha256": "1d3bd4faf7e3ad82e56719c433cab8fdafedb44ce0b634d2100692c710812810",
+        "lines": [
+          589,
+          596
+        ],
+        "finding": "follow_system_theme and use_system_accent_color both default false; the preserved settings did not override them."
+      },
+      {
+        "url": "https://github.com/godotengine/godot/blob/4.6.1-stable/editor/themes/editor_theme_manager.cpp",
+        "sha256": "2f486eba2288155634de171f6b106dd6e745edf6b5a149aef66884c972c1af75",
+        "lines": [
+          290,
+          291,
+          293,
+          294,
+          296,
+          380
+        ],
+        "finding": "_create_theme_config queries system base/accent colors unconditionally before either preference-dependent branch, including when a fixed or Custom color preset is selected."
+      },
+      {
+        "url": "https://github.com/godotengine/godot/blob/4.6.1-stable/editor/editor_node.cpp",
+        "sha256": "229fba0244b65942d1ce4d5ee7b5f07571e431fdc940fb6cd00714e37837104f",
+        "lines": [
+          908,
+          909,
+          910,
+          911
+        ],
+        "finding": "NOTIFICATION_READY independently reads the system accent color before registering the theme-change callback, accounting for a second initial query."
+      },
+      {
+        "url": "https://github.com/godotengine/godot/blob/4.6.1-stable/platform/linuxbsd/x11/display_server_x11.cpp",
+        "sha256": "189a01efade3f5f6d75521b2e584351c6008ab1a570fcd55bf67b4c0518a6846",
+        "lines": [
+          448,
+          449,
+          469,
+          473,
+          7379,
+          7380,
+          7381
+        ],
+        "finding": "Dark-mode support checks portal settings capability; get_accent_color only checks the portal object exists and then queries it. The object is created when the installed D-Bus library initializes."
+      },
+      {
+        "url": "https://github.com/godotengine/godot/blob/4.6.1-stable/platform/linuxbsd/freedesktop_portal_desktop.cpp",
+        "sha256": "f0bde39655253db7fa95be97e2e5899881166b6c50f57f8623950ac71ffa1fe1",
+        "lines": [
+          117,
+          125,
+          127,
+          131,
+          144,
+          147,
+          148,
+          176,
+          182
+        ],
+        "finding": "read_setting logs connection/service errors in verbose mode. A missing setting/service does not set unsupported, so the later unconditional query repeats. Removing verbose would conceal the diagnostic without supplying the service."
+      }
+    ],
+    "additional_desktop_paths": "Portal version/capability queries, screensaver inhibition, and AtSPI status queries were also inspected. Those helpers clear unavailable-service errors in the checked paths; this does not guarantee all later editor functionality without desktop services."
+  },
+  "interpretation_and_limits": [
+    "All three are failed real editor initialization attempts; none verifies the original F5 freeze/crash fix, shader-interruption stop, gameplay stop/restart or embedded window behavior.",
+    "Initial environment blockers are separated from native failures after recorded forced editor cleanup. Attempts2/3 signal11 is preserved, but is not claimed as the original ordinary game-shutdown crash reproduction or its root cause.",
+    "Headless and rendered scene restart tests remain separate evidence; they are not substitutes for the unavailable actual editor F5/F8 sequence.",
+    "No Windows editor, Windows embedded F5, or hardware FPS coverage is claimed.",
+    "Existing ordinary flight/turn139 and finalizer failures remain unresolved by this evidence.",
+    "Only receipt/artifact hashes, source links and aggregate restoration results are published here. Private preference/keyring contents, nonce values, bus credentials and temporary bus addresses are omitted."
+  ]
+}

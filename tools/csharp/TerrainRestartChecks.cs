@@ -129,15 +129,39 @@ public partial class TerrainRestartChecks : Node
                 });
             }
             Require(sawTerrainJob && sawCaveJob, "Restart workload never interrupted both terrain and cave work.");
-            Require(File.Exists(TerrainStartupDiagnostics.JournalPath), "No persistent startup diagnostic journal was produced.");
-            string journal = File.ReadAllText(TerrainStartupDiagnostics.JournalPath);
-            Require(journal.Contains("terrain shutdown completed", StringComparison.Ordinal) &&
-                journal.Contains("startup interrupted", StringComparison.Ordinal),
-                "Startup journal omitted interruption or completed shutdown milestones.");
+            string journalPath = TerrainStartupDiagnostics.JournalPath;
+            Require(File.Exists(journalPath), "No persistent startup diagnostic journal was produced.");
+            // The process intentionally retains the journal's write handle.
+            // Windows requires this reader to share that existing write access;
+            // File.ReadAllText only shares Read and rejects the active writer.
+            using (var input = new FileStream(journalPath, FileMode.Open,
+                System.IO.FileAccess.Read, FileShare.ReadWrite))
+            using (var reader = new StreamReader(input))
+            {
+                string journal = reader.ReadToEnd();
+                Require(journal.Contains("terrain shutdown completed", StringComparison.Ordinal) &&
+                    journal.Contains("startup interrupted", StringComparison.Ordinal),
+                    "Startup journal omitted interruption or completed shutdown milestones.");
+                // Exercise the production writer while the reader stays open.
+                // Keep the last lifecycle stage intact and verify its flushed
+                // append neither loses earlier milestones nor closes the writer.
+                const string marker = "restart journal shared-reader append";
+                string lastStage = TerrainStartupDiagnostics.LastStage;
+                TerrainStartupDiagnostics.Mark(lastStage, marker);
+                reader.DiscardBufferedData();
+                input.Seek(0, SeekOrigin.Begin);
+                string appended = reader.ReadToEnd();
+                Require(appended.StartsWith(journal, StringComparison.Ordinal) &&
+                    appended.Contains(marker, StringComparison.Ordinal) &&
+                    TerrainStartupDiagnostics.LastStage == lastStage,
+                    "Reading the live journal blocked its writer or changed existing milestones.");
+            }
             MigrationEvidence.Write("terrain-restart", checks, true, new D
             {
                 ["cycles"] = cycles, ["startup_interruptions"] = 4,
                 ["shader_interruptions"] = shaderInterruptions,
+                ["journal_read_with_live_writer"] = true,
+                ["journal_append_with_reader_open"] = true,
                 ["renderer"] = RenderingServer.GetCurrentRenderingMethod(),
                 ["scope"] = "Actual saved world restarted with terrain/cave workers active; interrupted startup and shader warm-up. Standalone process lifecycle evidence, not embedded editor F5 certification."
             });

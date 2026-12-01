@@ -112,7 +112,7 @@ jobs:
         timeout-minutes: 6
         run: |
           dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- \
-            cave-streaming-repair terrain-resource-scope cave-integration cave-stopped-stream terrain-restart
+            cave-streaming-repair terrain-resource-scope cave-saved-configuration cave-integration cave-stopped-stream terrain-stopped-flight-references terrain-restart
       - name: Verify streamed cave collision and authoritative actors
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
         timeout-minutes: 6
@@ -320,7 +320,7 @@ jobs:
           # The runner retains its ordinary 2-GiB bound and existing assertions.
           # These headless modes do not select a renderer or alter quality.
           if (Test-Path -LiteralPath (Join-Path $env:GITHUB_WORKSPACE 'override.cfg')) { throw 'Unexpected project override before runtime checks.' }
-          dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- cave-streaming-focused cave-lifetime terrain-resource-scope cave-stopped-stream terrain-restart
+          dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- cave-streaming-repair cave-streaming-focused cave-lifetime terrain-resource-scope cave-saved-configuration cave-stopped-stream terrain-stopped-flight-references terrain-restart
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Upload Windows native evidence even after failure
         if: always()

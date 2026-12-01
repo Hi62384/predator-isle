@@ -16,6 +16,7 @@ internal static class CaveStreamingRepairChecks
 {
     internal static D Run(Node owner,Action<bool,string> require,bool productionGoldens=true)
     {
+        using var savedSources=CaveSavedConfigurationChecks.RetainIfRequested();
         bool lifetimeCollections=Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-lifetime-phases")>=0;
         bool lifetimePhases=lifetimeCollections||Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-lifetime-markers")>=0;
         void StartPhase(string name)
@@ -100,6 +101,7 @@ internal static class CaveStreamingRepairChecks
         return new D{["regional_slices"]=slices,["maximum_slice_ms"]=longest,
             ["sliced_region_elapsed_ms"]=slicedMilliseconds,["production_baseline_layouts"]=production,
             ["production_baseline_layouts_executed"]=productionGoldens,
+            ["saved_configuration_anchor"]=savedSources?.Evidence??new D{["enabled"]=false},
             ["entrance_preview_admission"]=admission,
             ["independent_publication"]=publication,
             ["parent_readiness"]=parentReadiness,

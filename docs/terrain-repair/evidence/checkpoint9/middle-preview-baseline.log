@@ -1,0 +1,16 @@
+Godot Engine v4.6.1.stable.mono.official.14d19694e - https://godotengine.org
+
+ERROR: System.InvalidOperationException: Stopped terrain retains an obsolete middle-preview render/transaction graph while its managed wrapper is held
+   at PredatorIsle.Checks.MigrationChecks.Require(Boolean condition, String message) in /workspace/scratch/652c81619d58/predator-isle/tools/csharp/MigrationChecks.cs:line 991
+   at PredatorIsle.Checks.TerrainStoppedFlightReferencesChecks.Run(Action`2 require) in /workspace/scratch/652c81619d58/predator-isle/tools/csharp/TerrainStoppedFlightReferencesChecks.cs:line 63
+   at PredatorIsle.Checks.MigrationChecks._Ready() in /workspace/scratch/652c81619d58/predator-isle/tools/csharp/MigrationChecks.cs:line 712
+   at: void PredatorIsle.Checks.MigrationChecks+<_Ready>d__2.MoveNext() (res://tools/csharp/MigrationChecks.cs:712)
+   C# backtrace (most recent call first):
+       [0] void Godot.GD.PushError(string) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GD.cs:366)
+       [1] void PredatorIsle.Checks.MigrationChecks+<_Ready>d__2.MoveNext() (/workspace/scratch/652c81619d58/predator-isle/tools/csharp/MigrationChecks.cs:712)
+       [2] void System.Runtime.CompilerServices.AsyncMethodBuilderCore.Start<TStateMachine>(TStateMachine&)
+       [3] void System.Runtime.CompilerServices.AsyncVoidMethodBuilder.Start<TStateMachine>(TStateMachine&)
+       [4] void PredatorIsle.Checks.MigrationChecks._Ready()
+       [5] bool Godot.Node.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Generated/GodotObjects/Node.cs:2646)
+       [6] bool PredatorIsle.Checks.MigrationChecks.InvokeGodotClassMethod(Godot.NativeInterop.godot_string_name&, Godot.NativeInterop.NativeVariantPtrArgs, Godot.NativeInterop.godot_variant&) (/workspace/scratch/652c81619d58/predator-isle/.godot/mono/temp/obj/Debug/Godot.SourceGenerators/Godot.SourceGenerators.ScriptMethodsGenerator/PredatorIsle.Checks.MigrationChecks_ScriptMethods.generated.cs:110)
+       [7] Godot.NativeInterop.godot_bool Godot.Bridge.CSharpInstanceBridge.Call(nint, Godot.NativeInterop.godot_string_name*, Godot.NativeInterop.godot_variant**, int, Godot.NativeInterop.godot_variant_call_error*, Godot.NativeInterop.godot_variant*) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Bridge/CSharpInstanceBridge.cs:24)

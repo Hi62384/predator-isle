@@ -1,0 +1,1212 @@
+{
+  "schema_version": 1,
+  "recorded_utc": "2026-12-01T07:46:49.701432+00:00",
+  "repository": "Hi62384/predator-isle",
+  "branch": "dev/terrain-streaming-repair",
+  "head_sha": "b45c36464b0dd290e33df0d55a9f9299517f8864",
+  "head_tree": "bdd850b91a889cda5398dbf94c1a35556512f68b",
+  "primary_sha_at_checkpoint": "e6cee6926a680ca4d77893204673d366150698a2",
+  "pull_request": 8,
+  "pull_request_merge_sha": "dbb3907b01bf1858756e99340c2428fdc73d7145",
+  "all_applicable_gates_passed": false,
+  "merge_accepted": false,
+  "workflows": [
+    {
+      "id": 46596763144,
+      "name": "Godot C# build validation",
+      "conclusion": "success"
+    },
+    {
+      "id": 46596763212,
+      "name": "Procedural cave quality and live entrance validation",
+      "conclusion": "success"
+    },
+    {
+      "id": 46596763186,
+      "name": "Godot Vulkan terrain shader validation",
+      "conclusion": "success",
+      "jobs_passed": 6
+    },
+    {
+      "id": 46596763141,
+      "name": "Terrain frame pacing and streaming regression",
+      "conclusion": "failure",
+      "throughput_comparison": "success",
+      "flight_verification": "failure"
+    },
+    {
+      "id": 46596763156,
+      "name": "Godot terrain and cave native validation",
+      "conclusion": "failure",
+      "linux_job": 142467695853,
+      "windows_job": 142467696357
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15462222784,
+      "name": "frame",
+      "zip_sha256": "499ac6c542582f4b538d0d9957e7f54d97cb9526802c5f4eeebf61f18507156e",
+      "zip_bytes": 3663558
+    },
+    {
+      "id": 15462361040,
+      "name": "windows",
+      "zip_sha256": "2accb00fd23f401d2a168af7596e03ecd7d5660b3c1285892bb604e537c2f2f5",
+      "zip_bytes": 201112
+    },
+    {
+      "id": 15462943324,
+      "name": "native",
+      "zip_sha256": "ad256095df1af9ef8db84e5b200fbe806dcbdbc252b35d75c04a651e12986a4c",
+      "zip_bytes": 4578523
+    }
+  ],
+  "process_groups": {
+    "frame": {
+      "records": [
+        {
+          "mode": "gpu-pipeline",
+          "passed": true,
+          "started_utc": "2026-12-01T07:18:21.9360006Z",
+          "completed_utc": "2026-12-01T07:18:24.5241012Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 580784128,
+          "receipt": "frame/.godot/csharp_checks/20261201T071821928/receipt.json",
+          "receipt_sha256": "787082d216d130a796d2000656fcce6bb7c68b4b2a1d5e5046e85505d2092e2e"
+        },
+        {
+          "mode": "rings",
+          "passed": true,
+          "started_utc": "2026-12-01T07:18:24.5264362Z",
+          "completed_utc": "2026-12-01T07:18:27.47327Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 533704704,
+          "receipt": "frame/.godot/csharp_checks/20261201T071821928/receipt.json",
+          "receipt_sha256": "787082d216d130a796d2000656fcce6bb7c68b4b2a1d5e5046e85505d2092e2e"
+        },
+        {
+          "mode": "collision",
+          "passed": true,
+          "started_utc": "2026-12-01T07:18:27.4734914Z",
+          "completed_utc": "2026-12-01T07:18:28.0001462Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 319537152,
+          "receipt": "frame/.godot/csharp_checks/20261201T071821928/receipt.json",
+          "receipt_sha256": "787082d216d130a796d2000656fcce6bb7c68b4b2a1d5e5046e85505d2092e2e"
+        },
+        {
+          "mode": "discovery",
+          "passed": true,
+          "started_utc": "2026-12-01T07:18:28.000306Z",
+          "completed_utc": "2026-12-01T07:18:48.2470054Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 625545216,
+          "receipt": "frame/.godot/csharp_checks/20261201T071821928/receipt.json",
+          "receipt_sha256": "787082d216d130a796d2000656fcce6bb7c68b4b2a1d5e5046e85505d2092e2e"
+        },
+        {
+          "mode": "network",
+          "passed": true,
+          "started_utc": "2026-12-01T07:18:48.2471854Z",
+          "completed_utc": "2026-12-01T07:21:01.7397526Z",
+          "exit_code": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 688476160,
+          "receipt": "frame/.godot/csharp_checks/20261201T071821928/receipt.json",
+          "receipt_sha256": "787082d216d130a796d2000656fcce6bb7c68b4b2a1d5e5046e85505d2092e2e"
+        },
+        {
+          "mode": "gpu-queues",
+          "passed": true,
+          "started_utc": "2026-12-01T07:21:18.9930819Z",
+          "completed_utc": "2026-12-01T07:21:28.1851976Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 633643008,
+          "receipt": "frame/.godot/csharp_checks/20261201T072118987/receipt.json",
+          "receipt_sha256": "7a2b751a651c7eb1673bc7b20b19a7719c5e283abb89219d8abd27634256f3b4"
+        },
+        {
+          "mode": "gpu-sampler",
+          "passed": true,
+          "started_utc": "2026-12-01T07:21:28.1875086Z",
+          "completed_utc": "2026-12-01T07:21:33.3099582Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 766087168,
+          "receipt": "frame/.godot/csharp_checks/20261201T072118987/receipt.json",
+          "receipt_sha256": "7a2b751a651c7eb1673bc7b20b19a7719c5e283abb89219d8abd27634256f3b4"
+        },
+        {
+          "mode": "gpu-materials",
+          "passed": true,
+          "started_utc": "2026-12-01T07:21:33.3101225Z",
+          "completed_utc": "2026-12-01T07:22:32.9284783Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 1884831744,
+          "receipt": "frame/.godot/csharp_checks/20261201T072118987/receipt.json",
+          "receipt_sha256": "7a2b751a651c7eb1673bc7b20b19a7719c5e283abb89219d8abd27634256f3b4"
+        },
+        {
+          "mode": "terrain-flight",
+          "passed": false,
+          "started_utc": "2026-12-01T07:22:34.4238036Z",
+          "completed_utc": "2026-12-01T07:23:02.056309Z",
+          "exit_code": 139,
+          "deadline_seconds": 300,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 1399709696,
+          "receipt": "frame/.godot/csharp_checks/20261201T072234418/receipt.json",
+          "receipt_sha256": "77a85f2e078bd6ac0268ab151ac2da1dc9975442a53673d3922fe317e691752e"
+        },
+        {
+          "mode": "terrain-turn-settle",
+          "passed": false,
+          "started_utc": "2026-12-01T07:23:02.0591869Z",
+          "completed_utc": "2026-12-01T07:23:49.9227425Z",
+          "exit_code": 139,
+          "deadline_seconds": 300,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 1590730752,
+          "receipt": "frame/.godot/csharp_checks/20261201T072234418/receipt.json",
+          "receipt_sha256": "77a85f2e078bd6ac0268ab151ac2da1dc9975442a53673d3922fe317e691752e"
+        },
+        {
+          "mode": "terrain-distance-startup",
+          "passed": true,
+          "started_utc": "2026-12-01T07:23:49.923362Z",
+          "completed_utc": "2026-12-01T07:23:59.3262099Z",
+          "exit_code": 0,
+          "deadline_seconds": 300,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 1090441216,
+          "receipt": "frame/.godot/csharp_checks/20261201T072234418/receipt.json",
+          "receipt_sha256": "77a85f2e078bd6ac0268ab151ac2da1dc9975442a53673d3922fe317e691752e"
+        }
+      ],
+      "process_count": 11,
+      "passed_count": 9
+    },
+    "windows": {
+      "records": [
+        {
+          "mode": "cave-streaming-focused",
+          "passed": true,
+          "started_utc": "2026-12-01T07:18:21.3676257Z",
+          "completed_utc": "2026-12-01T07:18:26.0231914Z",
+          "exit_code": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "1e90c74c7a07d12580f7d75ff5f1e7119a0e77af8a48fe620a7d891652423ef2",
+          "sampled_peak_private_bytes": 343048192,
+          "receipt": "windows/20261201T071821359/receipt.json",
+          "receipt_sha256": "9c22595d4c6907a4f418327f1c0a66aaadca7c8efe5d3549cb041a7f010af7ea"
+        },
+        {
+          "mode": "cave-lifetime",
+          "passed": true,
+          "started_utc": "2026-12-01T07:18:26.0251682Z",
+          "completed_utc": "2026-12-01T07:18:41.1684216Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "1e90c74c7a07d12580f7d75ff5f1e7119a0e77af8a48fe620a7d891652423ef2",
+          "sampled_peak_private_bytes": 158973952,
+          "receipt": "windows/20261201T071821359/receipt.json",
+          "receipt_sha256": "9c22595d4c6907a4f418327f1c0a66aaadca7c8efe5d3549cb041a7f010af7ea"
+        },
+        {
+          "mode": "terrain-resource-scope",
+          "passed": true,
+          "started_utc": "2026-12-01T07:18:41.1685653Z",
+          "completed_utc": "2026-12-01T07:18:43.3058404Z",
+          "exit_code": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "1e90c74c7a07d12580f7d75ff5f1e7119a0e77af8a48fe620a7d891652423ef2",
+          "sampled_peak_private_bytes": 131633152,
+          "receipt": "windows/20261201T071821359/receipt.json",
+          "receipt_sha256": "9c22595d4c6907a4f418327f1c0a66aaadca7c8efe5d3549cb041a7f010af7ea"
+        },
+        {
+          "mode": "cave-stopped-stream",
+          "passed": true,
+          "started_utc": "2026-12-01T07:18:43.305967Z",
+          "completed_utc": "2026-12-01T07:18:44.0433649Z",
+          "exit_code": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "1e90c74c7a07d12580f7d75ff5f1e7119a0e77af8a48fe620a7d891652423ef2",
+          "sampled_peak_private_bytes": 131629056,
+          "receipt": "windows/20261201T071821359/receipt.json",
+          "receipt_sha256": "9c22595d4c6907a4f418327f1c0a66aaadca7c8efe5d3549cb041a7f010af7ea"
+        },
+        {
+          "mode": "terrain-restart",
+          "passed": false,
+          "started_utc": "2026-12-01T07:18:44.0434908Z",
+          "completed_utc": "2026-12-01T07:18:50.5593813Z",
+          "exit_code": 1,
+          "deadline_seconds": 360,
+          "assembly_sha256": "1e90c74c7a07d12580f7d75ff5f1e7119a0e77af8a48fe620a7d891652423ef2",
+          "sampled_peak_private_bytes": 435965952,
+          "receipt": "windows/20261201T071821359/receipt.json",
+          "receipt_sha256": "9c22595d4c6907a4f418327f1c0a66aaadca7c8efe5d3549cb041a7f010af7ea"
+        }
+      ],
+      "process_count": 5,
+      "passed_count": 4
+    },
+    "native": {
+      "records": [
+        {
+          "mode": "samplers",
+          "passed": true,
+          "started_utc": "2026-12-01T07:18:00.8568919Z",
+          "completed_utc": "2026-12-01T07:18:23.0647464Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 384749568,
+          "receipt": "native/.godot/csharp_checks/20261201T071800850/receipt.json",
+          "receipt_sha256": "03627463578c06ec449228e453a8bb873cebd131ef82785d1cad5969a21fdcf5"
+        },
+        {
+          "mode": "quarry",
+          "passed": true,
+          "started_utc": "2026-12-01T07:18:23.504407Z",
+          "completed_utc": "2026-12-01T07:18:24.4244705Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 337981440,
+          "receipt": "native/.godot/csharp_checks/20261201T071823497/receipt.json",
+          "receipt_sha256": "ea03c32a6bb03bf4b585e267c011734b3a5f82396d272267d31185c7a4480d2f"
+        },
+        {
+          "mode": "rings",
+          "passed": true,
+          "started_utc": "2026-12-01T07:18:24.4273197Z",
+          "completed_utc": "2026-12-01T07:18:27.3812261Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 494428160,
+          "receipt": "native/.godot/csharp_checks/20261201T071823497/receipt.json",
+          "receipt_sha256": "ea03c32a6bb03bf4b585e267c011734b3a5f82396d272267d31185c7a4480d2f"
+        },
+        {
+          "mode": "sampling",
+          "passed": true,
+          "started_utc": "2026-12-01T07:18:27.3813503Z",
+          "completed_utc": "2026-12-01T07:18:29.4995621Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 387989504,
+          "receipt": "native/.godot/csharp_checks/20261201T071823497/receipt.json",
+          "receipt_sha256": "ea03c32a6bb03bf4b585e267c011734b3a5f82396d272267d31185c7a4480d2f"
+        },
+        {
+          "mode": "gpu-pipeline",
+          "passed": true,
+          "started_utc": "2026-12-01T07:18:29.4996821Z",
+          "completed_utc": "2026-12-01T07:18:32.361354Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 517824512,
+          "receipt": "native/.godot/csharp_checks/20261201T071823497/receipt.json",
+          "receipt_sha256": "ea03c32a6bb03bf4b585e267c011734b3a5f82396d272267d31185c7a4480d2f"
+        },
+        {
+          "mode": "collision",
+          "passed": true,
+          "started_utc": "2026-12-01T07:18:32.361644Z",
+          "completed_utc": "2026-12-01T07:18:32.8924316Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 320528384,
+          "receipt": "native/.godot/csharp_checks/20261201T071823497/receipt.json",
+          "receipt_sha256": "ea03c32a6bb03bf4b585e267c011734b3a5f82396d272267d31185c7a4480d2f"
+        },
+        {
+          "mode": "network",
+          "passed": true,
+          "started_utc": "2026-12-01T07:18:32.8927353Z",
+          "completed_utc": "2026-12-01T07:21:19.2997419Z",
+          "exit_code": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 477622272,
+          "receipt": "native/.godot/csharp_checks/20261201T071823497/receipt.json",
+          "receipt_sha256": "ea03c32a6bb03bf4b585e267c011734b3a5f82396d272267d31185c7a4480d2f"
+        },
+        {
+          "mode": "discovery",
+          "passed": true,
+          "started_utc": "2026-12-01T07:21:19.3000828Z",
+          "completed_utc": "2026-12-01T07:21:43.1776944Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 439029760,
+          "receipt": "native/.godot/csharp_checks/20261201T071823497/receipt.json",
+          "receipt_sha256": "ea03c32a6bb03bf4b585e267c011734b3a5f82396d272267d31185c7a4480d2f"
+        },
+        {
+          "mode": "field",
+          "passed": true,
+          "started_utc": "2026-12-01T07:21:43.6736545Z",
+          "completed_utc": "2026-12-01T07:21:47.847055Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 411291648,
+          "receipt": "native/.godot/csharp_checks/20261201T072143603/receipt.json",
+          "receipt_sha256": "9221147fd1370e09a730888ea22cd056f6da428ae15719f5b33eece86c8c1d8a"
+        },
+        {
+          "mode": "worker",
+          "passed": true,
+          "started_utc": "2026-12-01T07:21:47.8496866Z",
+          "completed_utc": "2026-12-01T07:22:30.9942018Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 858980352,
+          "receipt": "native/.godot/csharp_checks/20261201T072143603/receipt.json",
+          "receipt_sha256": "9221147fd1370e09a730888ea22cd056f6da428ae15719f5b33eece86c8c1d8a"
+        },
+        {
+          "mode": "tropical",
+          "passed": true,
+          "started_utc": "2026-12-01T07:22:30.9945195Z",
+          "completed_utc": "2026-12-01T07:22:41.7646605Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 451395584,
+          "receipt": "native/.godot/csharp_checks/20261201T072143603/receipt.json",
+          "receipt_sha256": "9221147fd1370e09a730888ea22cd056f6da428ae15719f5b33eece86c8c1d8a"
+        },
+        {
+          "mode": "beach",
+          "passed": true,
+          "started_utc": "2026-12-01T07:22:41.764968Z",
+          "completed_utc": "2026-12-01T07:22:44.9011149Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 370647040,
+          "receipt": "native/.godot/csharp_checks/20261201T072143603/receipt.json",
+          "receipt_sha256": "9221147fd1370e09a730888ea22cd056f6da428ae15719f5b33eece86c8c1d8a"
+        },
+        {
+          "mode": "placement",
+          "passed": true,
+          "started_utc": "2026-12-01T07:22:44.9014105Z",
+          "completed_utc": "2026-12-01T07:22:45.9916569Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 365404160,
+          "receipt": "native/.godot/csharp_checks/20261201T072143603/receipt.json",
+          "receipt_sha256": "9221147fd1370e09a730888ea22cd056f6da428ae15719f5b33eece86c8c1d8a"
+        },
+        {
+          "mode": "tissue",
+          "passed": true,
+          "started_utc": "2026-12-01T07:22:45.9920002Z",
+          "completed_utc": "2026-12-01T07:22:48.1061105Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 361123840,
+          "receipt": "native/.godot/csharp_checks/20261201T072143603/receipt.json",
+          "receipt_sha256": "9221147fd1370e09a730888ea22cd056f6da428ae15719f5b33eece86c8c1d8a"
+        },
+        {
+          "mode": "cave-biomes",
+          "passed": true,
+          "started_utc": "2026-12-01T07:22:48.1063866Z",
+          "completed_utc": "2026-12-01T07:22:49.2011804Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 456597504,
+          "receipt": "native/.godot/csharp_checks/20261201T072143603/receipt.json",
+          "receipt_sha256": "9221147fd1370e09a730888ea22cd056f6da428ae15719f5b33eece86c8c1d8a"
+        },
+        {
+          "mode": "cave-payload",
+          "passed": true,
+          "started_utc": "2026-12-01T07:22:49.201475Z",
+          "completed_utc": "2026-12-01T07:22:52.3441128Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 382414848,
+          "receipt": "native/.godot/csharp_checks/20261201T072143603/receipt.json",
+          "receipt_sha256": "9221147fd1370e09a730888ea22cd056f6da428ae15719f5b33eece86c8c1d8a"
+        },
+        {
+          "mode": "cave-streaming-repair",
+          "passed": false,
+          "started_utc": "2026-12-01T07:22:52.7654602Z",
+          "completed_utc": "2026-12-01T07:22:58.1166348Z",
+          "exit_code": 134,
+          "deadline_seconds": 360,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 543977472,
+          "receipt": "native/.godot/csharp_checks/20261201T072252758/receipt.json",
+          "receipt_sha256": "33d6eb8068f1500289c77c04f00335038f2ae511dfa1ce09be9ff01ce6ba4103"
+        },
+        {
+          "mode": "terrain-resource-scope",
+          "passed": true,
+          "started_utc": "2026-12-01T07:22:58.1193038Z",
+          "completed_utc": "2026-12-01T07:22:59.8770008Z",
+          "exit_code": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 483606528,
+          "receipt": "native/.godot/csharp_checks/20261201T072252758/receipt.json",
+          "receipt_sha256": "33d6eb8068f1500289c77c04f00335038f2ae511dfa1ce09be9ff01ce6ba4103"
+        },
+        {
+          "mode": "cave-integration",
+          "passed": true,
+          "started_utc": "2026-12-01T07:22:59.8773517Z",
+          "completed_utc": "2026-12-01T07:23:02.6540536Z",
+          "exit_code": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 579743744,
+          "receipt": "native/.godot/csharp_checks/20261201T072252758/receipt.json",
+          "receipt_sha256": "33d6eb8068f1500289c77c04f00335038f2ae511dfa1ce09be9ff01ce6ba4103"
+        },
+        {
+          "mode": "cave-stopped-stream",
+          "passed": true,
+          "started_utc": "2026-12-01T07:23:02.6541569Z",
+          "completed_utc": "2026-12-01T07:23:03.2798216Z",
+          "exit_code": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 427716608,
+          "receipt": "native/.godot/csharp_checks/20261201T072252758/receipt.json",
+          "receipt_sha256": "33d6eb8068f1500289c77c04f00335038f2ae511dfa1ce09be9ff01ce6ba4103"
+        },
+        {
+          "mode": "terrain-restart",
+          "passed": true,
+          "started_utc": "2026-12-01T07:23:03.2799255Z",
+          "completed_utc": "2026-12-01T07:23:09.047676Z",
+          "exit_code": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 855142400,
+          "receipt": "native/.godot/csharp_checks/20261201T072252758/receipt.json",
+          "receipt_sha256": "33d6eb8068f1500289c77c04f00335038f2ae511dfa1ce09be9ff01ce6ba4103"
+        },
+        {
+          "mode": "cave-authority",
+          "passed": true,
+          "started_utc": "2026-12-01T07:23:09.4777561Z",
+          "completed_utc": "2026-12-01T07:24:53.2636264Z",
+          "exit_code": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 1457168384,
+          "receipt": "native/.godot/csharp_checks/20261201T072309471/receipt.json",
+          "receipt_sha256": "d23a9b7c164762463d3ec6c6fb40140ed02d5e979745e5265b85ce524aa41a3c"
+        },
+        {
+          "mode": "live-procedural-cave",
+          "passed": true,
+          "started_utc": "2026-12-01T07:24:53.2662564Z",
+          "completed_utc": "2026-12-01T07:25:14.2277469Z",
+          "exit_code": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 1277358080,
+          "receipt": "native/.godot/csharp_checks/20261201T072309471/receipt.json",
+          "receipt_sha256": "d23a9b7c164762463d3ec6c6fb40140ed02d5e979745e5265b85ce524aa41a3c"
+        },
+        {
+          "mode": "live-cave-from-deep",
+          "passed": true,
+          "started_utc": "2026-12-01T07:25:14.2278722Z",
+          "completed_utc": "2026-12-01T07:25:36.3086507Z",
+          "exit_code": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 1337090048,
+          "receipt": "native/.godot/csharp_checks/20261201T072309471/receipt.json",
+          "receipt_sha256": "d23a9b7c164762463d3ec6c6fb40140ed02d5e979745e5265b85ce524aa41a3c"
+        },
+        {
+          "mode": "gpu-biome-grass",
+          "passed": true,
+          "started_utc": "2026-12-01T07:25:36.747173Z",
+          "completed_utc": "2026-12-01T07:25:37.4743319Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 331468800,
+          "receipt": "native/.godot/csharp_checks/20261201T072536740/receipt.json",
+          "receipt_sha256": "0daddd31596a79e7dc8dc8079080c29663ff2566ffd0f12c7fa2101df12d9fb4"
+        },
+        {
+          "mode": "gpu-biome-forest",
+          "passed": true,
+          "started_utc": "2026-12-01T07:25:37.910554Z",
+          "completed_utc": "2026-12-01T07:25:38.6394253Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 332210176,
+          "receipt": "native/.godot/csharp_checks/20261201T072537904/receipt.json",
+          "receipt_sha256": "107bed77b339d359d798f0de5442116d23b69c5a338e5bd23fece0c032586066"
+        },
+        {
+          "mode": "gpu-biome-savanna",
+          "passed": true,
+          "started_utc": "2026-12-01T07:25:39.050092Z",
+          "completed_utc": "2026-12-01T07:25:39.7805436Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 334630912,
+          "receipt": "native/.godot/csharp_checks/20261201T072539043/receipt.json",
+          "receipt_sha256": "6cddd2152e7f7a066259d6284b5c3bb7114beae77fb90df8a9f71f03fa0e8c55"
+        },
+        {
+          "mode": "gpu-biome-swamp",
+          "passed": true,
+          "started_utc": "2026-12-01T07:25:40.2283792Z",
+          "completed_utc": "2026-12-01T07:25:40.8635218Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 332996608,
+          "receipt": "native/.godot/csharp_checks/20261201T072540222/receipt.json",
+          "receipt_sha256": "dc653cecfb4bfc371d3515be8f25adf21c6dc37b27759c5a38403d37cfcf4908"
+        },
+        {
+          "mode": "gpu-biome-jungle",
+          "passed": true,
+          "started_utc": "2026-12-01T07:25:41.2711854Z",
+          "completed_utc": "2026-12-01T07:25:41.9989479Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 329416704,
+          "receipt": "native/.godot/csharp_checks/20261201T072541264/receipt.json",
+          "receipt_sha256": "1040acb402c44d93bd240adf720b06e35465728d08a40638723c4cff475766e8"
+        },
+        {
+          "mode": "gpu-biome-mountain",
+          "passed": true,
+          "started_utc": "2026-12-01T07:25:42.4352719Z",
+          "completed_utc": "2026-12-01T07:25:43.164056Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 330928128,
+          "receipt": "native/.godot/csharp_checks/20261201T072542429/receipt.json",
+          "receipt_sha256": "a02689153351a8c994b1b4171830c5f49f7cad3200b00c1ff031348a4b55019f"
+        },
+        {
+          "mode": "gpu-biome-tropical",
+          "passed": true,
+          "started_utc": "2026-12-01T07:25:43.5808269Z",
+          "completed_utc": "2026-12-01T07:25:44.3096485Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 332533760,
+          "receipt": "native/.godot/csharp_checks/20261201T072543574/receipt.json",
+          "receipt_sha256": "6b770b415bd90f9705caea03dc8decf05a4d6396264f2f2ebdaa4be89b590a78"
+        },
+        {
+          "mode": "gpu-biome-badlands",
+          "passed": true,
+          "started_utc": "2026-12-01T07:25:44.7495989Z",
+          "completed_utc": "2026-12-01T07:25:45.4755073Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 331214848,
+          "receipt": "native/.godot/csharp_checks/20261201T072544743/receipt.json",
+          "receipt_sha256": "de4cd6ede0c944cbc92df634b3389aae7ef82d89db634453e943bb081db31c98"
+        },
+        {
+          "mode": "gpu-biome-quarry",
+          "passed": true,
+          "started_utc": "2026-12-01T07:25:45.8997082Z",
+          "completed_utc": "2026-12-01T07:25:46.6306063Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 336453632,
+          "receipt": "native/.godot/csharp_checks/20261201T072545893/receipt.json",
+          "receipt_sha256": "865846b791704453c70c593711f079755471329439ac8106fc8b10e9da926357"
+        },
+        {
+          "mode": "gpu-biome-wise_mountains",
+          "passed": true,
+          "started_utc": "2026-12-01T07:25:47.0735782Z",
+          "completed_utc": "2026-12-01T07:25:47.8005876Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 333021184,
+          "receipt": "native/.godot/csharp_checks/20261201T072547067/receipt.json",
+          "receipt_sha256": "dbaa83f74966cfa2b56afbe35a67feefb0452f65266c9fe505b609d768791432"
+        },
+        {
+          "mode": "gpu-biome-volcanic",
+          "passed": true,
+          "started_utc": "2026-12-01T07:25:48.2195661Z",
+          "completed_utc": "2026-12-01T07:25:48.8536337Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 333250560,
+          "receipt": "native/.godot/csharp_checks/20261201T072548213/receipt.json",
+          "receipt_sha256": "7a9679d7e79dc7584cd8b68f258cd866131e8f784ca57779614620fa05d209b0"
+        },
+        {
+          "mode": "gpu-biome-spore_forest",
+          "passed": true,
+          "started_utc": "2026-12-01T07:25:49.2991386Z",
+          "completed_utc": "2026-12-01T07:25:50.0268281Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 334020608,
+          "receipt": "native/.godot/csharp_checks/20261201T072549292/receipt.json",
+          "receipt_sha256": "a040a21d30c90816726c413fede23f79342ca4876b0f7f4a1ac6993ad8dec19b"
+        },
+        {
+          "mode": "gpu-biome-radiation_wasteland",
+          "passed": true,
+          "started_utc": "2026-12-01T07:25:50.474474Z",
+          "completed_utc": "2026-12-01T07:25:51.2001661Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 333864960,
+          "receipt": "native/.godot/csharp_checks/20261201T072550468/receipt.json",
+          "receipt_sha256": "e2ae00fc43b95a5554ba89833b0e0afd7d8d8e2827a80b0256432896269aa75c"
+        },
+        {
+          "mode": "gpu-biome-crystal_wastes",
+          "passed": true,
+          "started_utc": "2026-12-01T07:25:51.6296252Z",
+          "completed_utc": "2026-12-01T07:25:52.3594202Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 332939264,
+          "receipt": "native/.godot/csharp_checks/20261201T072551623/receipt.json",
+          "receipt_sha256": "39e74aff8336a40ff217c3cb5a3b93f818733e1d7aabaec6e7806875620a0e8e"
+        },
+        {
+          "mode": "gpu-biome-insect_colony",
+          "passed": true,
+          "started_utc": "2026-12-01T07:25:52.776598Z",
+          "completed_utc": "2026-12-01T07:25:53.5050223Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 333787136,
+          "receipt": "native/.godot/csharp_checks/20261201T072552770/receipt.json",
+          "receipt_sha256": "925d894d21a096a11b648e542db0f80690a0d4b66674473456cae9ee72d422ad"
+        },
+        {
+          "mode": "gpu-biome-alien_infected",
+          "passed": true,
+          "started_utc": "2026-12-01T07:25:53.9568857Z",
+          "completed_utc": "2026-12-01T07:25:54.6851219Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 327352320,
+          "receipt": "native/.godot/csharp_checks/20261201T072553950/receipt.json",
+          "receipt_sha256": "30e3ce3e8d10acb2f101210f516e366c0b953c483b58c61d1556413dde5f8cdb"
+        },
+        {
+          "mode": "terrain-performance",
+          "passed": true,
+          "started_utc": "2026-12-01T07:25:55.116257Z",
+          "completed_utc": "2026-12-01T07:25:56.3118338Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 377802752,
+          "receipt": "native/.godot/csharp_checks/20261201T072555109/receipt.json",
+          "receipt_sha256": "d7c951d0a36def544e3df48595ce23f1df8a92cd06d3043cee40cb534e32fcb6"
+        },
+        {
+          "mode": "blob",
+          "passed": true,
+          "started_utc": "2026-12-01T07:25:56.772817Z",
+          "completed_utc": "2026-12-01T07:26:03.4553158Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 438349824,
+          "receipt": "native/.godot/csharp_checks/20261201T072556766/receipt.json",
+          "receipt_sha256": "5b98f02ecb4f4f87f526417414a844631799d2d4c73b0dc727d6acb074810785"
+        },
+        {
+          "mode": "authority",
+          "passed": true,
+          "started_utc": "2026-12-01T07:26:03.4581133Z",
+          "completed_utc": "2026-12-01T07:26:06.5076827Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 730492928,
+          "receipt": "native/.godot/csharp_checks/20261201T072556766/receipt.json",
+          "receipt_sha256": "5b98f02ecb4f4f87f526417414a844631799d2d4c73b0dc727d6acb074810785"
+        },
+        {
+          "mode": "general",
+          "passed": true,
+          "started_utc": "2026-12-01T07:26:19.9362084Z",
+          "completed_utc": "2026-12-01T07:27:36.2138336Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 1195032576,
+          "receipt": "native/.godot/csharp_checks/20261201T072619929/receipt.json",
+          "receipt_sha256": "2cec01b0cf72b6c5f792ef81edcfcd4c9596e14c1ed5c12e09e9c6b2124fba7e"
+        },
+        {
+          "mode": "gpu-queues",
+          "passed": true,
+          "started_utc": "2026-12-01T07:27:36.6728749Z",
+          "completed_utc": "2026-12-01T07:27:38.644894Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 610242560,
+          "receipt": "native/.godot/csharp_checks/20261201T072736666/receipt.json",
+          "receipt_sha256": "fe76af36785ea08ef1c3ddc2f849e31344bf4e6a4dc487ba899e96f2e08ef88b"
+        },
+        {
+          "mode": "gpu-sampler",
+          "passed": true,
+          "started_utc": "2026-12-01T07:27:38.6475581Z",
+          "completed_utc": "2026-12-01T07:27:44.0399183Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 720396288,
+          "receipt": "native/.godot/csharp_checks/20261201T072736666/receipt.json",
+          "receipt_sha256": "fe76af36785ea08ef1c3ddc2f849e31344bf4e6a4dc487ba899e96f2e08ef88b"
+        },
+        {
+          "mode": "gpu-vertex",
+          "passed": true,
+          "started_utc": "2026-12-01T07:27:44.0400489Z",
+          "completed_utc": "2026-12-01T07:27:47.4646929Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 710414336,
+          "receipt": "native/.godot/csharp_checks/20261201T072736666/receipt.json",
+          "receipt_sha256": "fe76af36785ea08ef1c3ddc2f849e31344bf4e6a4dc487ba899e96f2e08ef88b"
+        },
+        {
+          "mode": "gpu-extension",
+          "passed": true,
+          "started_utc": "2026-12-01T07:27:47.4648125Z",
+          "completed_utc": "2026-12-01T07:27:54.8773014Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 748400640,
+          "receipt": "native/.godot/csharp_checks/20261201T072736666/receipt.json",
+          "receipt_sha256": "fe76af36785ea08ef1c3ddc2f849e31344bf4e6a4dc487ba899e96f2e08ef88b"
+        },
+        {
+          "mode": "gpu-terrain",
+          "passed": true,
+          "started_utc": "2026-12-01T07:27:54.8774137Z",
+          "completed_utc": "2026-12-01T07:27:57.1932055Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 668315648,
+          "receipt": "native/.godot/csharp_checks/20261201T072736666/receipt.json",
+          "receipt_sha256": "fe76af36785ea08ef1c3ddc2f849e31344bf4e6a4dc487ba899e96f2e08ef88b"
+        },
+        {
+          "mode": "gpu-materials",
+          "passed": true,
+          "started_utc": "2026-12-01T07:27:57.6556705Z",
+          "completed_utc": "2026-12-01T07:28:49.5624095Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 1849720832,
+          "receipt": "native/.godot/csharp_checks/20261201T072757648/receipt.json",
+          "receipt_sha256": "53e8ed642df98817edce524a9e1403402ee9d5b4dedf2510e0ad31df7fec1d31"
+        },
+        {
+          "mode": "gpu-caves",
+          "passed": true,
+          "started_utc": "2026-12-01T07:28:49.5647994Z",
+          "completed_utc": "2026-12-01T07:28:53.3945399Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 595103744,
+          "receipt": "native/.godot/csharp_checks/20261201T072757648/receipt.json",
+          "receipt_sha256": "53e8ed642df98817edce524a9e1403402ee9d5b4dedf2510e0ad31df7fec1d31"
+        },
+        {
+          "mode": "gpu-cave-scene-0",
+          "passed": true,
+          "started_utc": "2026-12-01T07:28:53.394661Z",
+          "completed_utc": "2026-12-01T07:29:44.1713932Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 1699102720,
+          "receipt": "native/.godot/csharp_checks/20261201T072757648/receipt.json",
+          "receipt_sha256": "53e8ed642df98817edce524a9e1403402ee9d5b4dedf2510e0ad31df7fec1d31"
+        },
+        {
+          "mode": "gpu-cave-scene-1",
+          "passed": true,
+          "started_utc": "2026-12-01T07:29:44.171501Z",
+          "completed_utc": "2026-12-01T07:30:35.472629Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 1696133120,
+          "receipt": "native/.godot/csharp_checks/20261201T072757648/receipt.json",
+          "receipt_sha256": "53e8ed642df98817edce524a9e1403402ee9d5b4dedf2510e0ad31df7fec1d31"
+        },
+        {
+          "mode": "gpu-cave-scene-2",
+          "passed": true,
+          "started_utc": "2026-12-01T07:30:35.4727303Z",
+          "completed_utc": "2026-12-01T07:31:25.9500779Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 1687388160,
+          "receipt": "native/.godot/csharp_checks/20261201T072757648/receipt.json",
+          "receipt_sha256": "53e8ed642df98817edce524a9e1403402ee9d5b4dedf2510e0ad31df7fec1d31"
+        },
+        {
+          "mode": "gpu-cave-scene-3",
+          "passed": true,
+          "started_utc": "2026-12-01T07:31:25.9501672Z",
+          "completed_utc": "2026-12-01T07:32:16.8038608Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 1683193856,
+          "receipt": "native/.godot/csharp_checks/20261201T072757648/receipt.json",
+          "receipt_sha256": "53e8ed642df98817edce524a9e1403402ee9d5b4dedf2510e0ad31df7fec1d31"
+        },
+        {
+          "mode": "gpu-cave-scene-4",
+          "passed": true,
+          "started_utc": "2026-12-01T07:32:16.8039675Z",
+          "completed_utc": "2026-12-01T07:33:10.4136502Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 1749970944,
+          "receipt": "native/.godot/csharp_checks/20261201T072757648/receipt.json",
+          "receipt_sha256": "53e8ed642df98817edce524a9e1403402ee9d5b4dedf2510e0ad31df7fec1d31"
+        },
+        {
+          "mode": "gpu-cave-scene-5",
+          "passed": true,
+          "started_utc": "2026-12-01T07:33:10.4137392Z",
+          "completed_utc": "2026-12-01T07:34:08.4886187Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 1751490560,
+          "receipt": "native/.godot/csharp_checks/20261201T072757648/receipt.json",
+          "receipt_sha256": "53e8ed642df98817edce524a9e1403402ee9d5b4dedf2510e0ad31df7fec1d31"
+        },
+        {
+          "mode": "gpu-cave-scene-6",
+          "passed": true,
+          "started_utc": "2026-12-01T07:34:08.4887145Z",
+          "completed_utc": "2026-12-01T07:35:07.2624458Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 1738104832,
+          "receipt": "native/.godot/csharp_checks/20261201T072757648/receipt.json",
+          "receipt_sha256": "53e8ed642df98817edce524a9e1403402ee9d5b4dedf2510e0ad31df7fec1d31"
+        },
+        {
+          "mode": "gpu-cave-scene-7",
+          "passed": true,
+          "started_utc": "2026-12-01T07:35:07.2625458Z",
+          "completed_utc": "2026-12-01T07:36:08.1698307Z",
+          "exit_code": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 1739833344,
+          "receipt": "native/.godot/csharp_checks/20261201T072757648/receipt.json",
+          "receipt_sha256": "53e8ed642df98817edce524a9e1403402ee9d5b4dedf2510e0ad31df7fec1d31"
+        },
+        {
+          "mode": "terrain-material-distance",
+          "passed": true,
+          "started_utc": "2026-12-01T07:36:08.6578337Z",
+          "completed_utc": "2026-12-01T07:36:38.3652433Z",
+          "exit_code": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 1073979392,
+          "receipt": "native/.godot/csharp_checks/20261201T073608650/receipt.json",
+          "receipt_sha256": "eb5bdc5c75274fe80facf6d53f2e7936e76215e0fa6297672b356fefb54dc5a7"
+        },
+        {
+          "mode": "terrain-restart-rendered",
+          "passed": true,
+          "started_utc": "2026-12-01T07:36:38.3680303Z",
+          "completed_utc": "2026-12-01T07:37:35.2781747Z",
+          "exit_code": 0,
+          "deadline_seconds": 480,
+          "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+          "sampled_peak_private_bytes": 2590441472,
+          "receipt": "native/.godot/csharp_checks/20261201T073608650/receipt.json",
+          "receipt_sha256": "eb5bdc5c75274fe80facf6d53f2e7936e76215e0fa6297672b356fefb54dc5a7"
+        }
+      ],
+      "process_count": 61,
+      "passed_count": 60
+    }
+  },
+  "failures": [
+    {
+      "mode": "terrain-flight",
+      "passed": false,
+      "started_utc": "2026-12-01T07:22:34.4238036Z",
+      "completed_utc": "2026-12-01T07:23:02.056309Z",
+      "exit_code": 139,
+      "deadline_seconds": 300,
+      "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+      "sampled_peak_private_bytes": 1399709696,
+      "receipt": "frame/.godot/csharp_checks/20261201T072234418/receipt.json",
+      "receipt_sha256": "77a85f2e078bd6ac0268ab151ac2da1dc9975442a53673d3922fe317e691752e",
+      "failure": " Godot exit code 139. ERROR: 25 RID allocations of type 'P11JoltShape3D' were leaked at exit.\nERROR: Parameter \"PhysicsServer3D::get_singleton()\" is null.\nERROR: Parameter \"PhysicsServer3D::get_singleton()\" is null.\nERROR: Parameter \"PhysicsServer3D::get_singleton()\" is null.\nERROR: Parameter \"PhysicsServer3D::get_singleton()\" is null.\nERROR: Parameter \"PhysicsServer3D::get_singleton()\" is null.\nERROR: Parameter \"PhysicsServer3D::get_singleton()\" is null.\nERROR: Parameter \"PhysicsServer3D::get_singleton()\" is null.\nERROR: Parameter \"PhysicsServer3D::get_singleton()\" is null.\nERROR: Parameter \"PhysicsServer3D::get_singleton()\" is null.\nERROR: Parameter \"PhysicsServer3D::get_singleton()\" is null.\nERROR: Parameter \"PhysicsServer3D::get_singleton()\" is null.\nERROR: Parameter \"PhysicsServer3D::get_singleton()\" is null.\nERROR: Parameter \"PhysicsServer3D::get_singleton()\" is null.\nERROR: Parameter \"PhysicsServer3D::get_singleton()\" is null.\nERROR: Parameter \"PhysicsServer3D::get_singleton()\" is null.\nERROR: Parameter \"PhysicsServer3D::get_singleton()\" is null.\nERROR: Parameter \"PhysicsServer3D::get_singleton()\" is null.",
+      "files": [
+        {
+          "path": "frame/.godot/csharp_checks/20261201T072234418/01_terrain-flight.out.log",
+          "sha256": "4988efd03f196e0328981bcde2776ed94fb29ee084338a442de3476ba04732f1",
+          "bytes": 2797
+        },
+        {
+          "path": "frame/.godot/csharp_checks/20261201T072234418/01_terrain-flight.err.log",
+          "sha256": "09d3f0caa6b2d3f8109927aa7cdce815a4656886d1a664abfeee6e005018adf0",
+          "bytes": 2027
+        },
+        {
+          "path": "frame/.godot/csharp_checks/20261201T072234418/01_terrain-flight.engine.log",
+          "sha256": "fa8e1f69e0b4163b57f17433cfb982806087a25c98766a2785c1f66e86b10ef2",
+          "bytes": 4824
+        },
+        {
+          "path": "frame/.godot/csharp_checks/20261201T072234418/01_terrain-flight.semantic.json",
+          "sha256": "030a5cea318e55508b236787363dca4875f161144f3bc09c8fc3738cd5d3150f",
+          "bytes": 4037612
+        }
+      ],
+      "semantic_exists": true,
+      "semantic_passed": true,
+      "semantic_checks": 1665,
+      "semantic_assembly": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "f5e1bc90-0336-4530-b2d4-87ebd90e2fcd",
+        "sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90"
+      },
+      "physical_samples": 1665,
+      "physical_misses": 0,
+      "last_observed_gc": {
+        "available_memory_bytes": 16464277504,
+        "finalization_pending": 93613,
+        "fragmented_bytes": 44625576,
+        "gen0": 38,
+        "gen1": 37,
+        "gen2": 20,
+        "generation": 1,
+        "heap_bytes": 209141480,
+        "high_memory_threshold_bytes": 14817849753,
+        "index": 37,
+        "memory_load_bytes": 3128212725,
+        "pause_ms": 39.903,
+        "pinned_objects": 0,
+        "promoted_bytes": 24432952,
+        "ticks_ms": 22518
+      }
+    },
+    {
+      "mode": "terrain-turn-settle",
+      "passed": false,
+      "started_utc": "2026-12-01T07:23:02.0591869Z",
+      "completed_utc": "2026-12-01T07:23:49.9227425Z",
+      "exit_code": 139,
+      "deadline_seconds": 300,
+      "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+      "sampled_peak_private_bytes": 1590730752,
+      "receipt": "frame/.godot/csharp_checks/20261201T072234418/receipt.json",
+      "receipt_sha256": "77a85f2e078bd6ac0268ab151ac2da1dc9975442a53673d3922fe317e691752e",
+      "failure": " Godot exit code 139. ERROR: 31 RID allocations of type 'P11JoltShape3D' were leaked at exit.\nERROR: 25 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.\nERROR: 4 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.\nERROR: 1 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.",
+      "files": [
+        {
+          "path": "frame/.godot/csharp_checks/20261201T072234418/02_terrain-turn-settle.out.log",
+          "sha256": "4fb38854dfed1342c4eb9893b87a8d0c8bd303ce74266ad1f280fff91c34b4da",
+          "bytes": 3282
+        },
+        {
+          "path": "frame/.godot/csharp_checks/20261201T072234418/02_terrain-turn-settle.err.log",
+          "sha256": "d0003c0bf167322611e6b3e5bcb8b130512181a2ff238bf92478108135fd2e01",
+          "bytes": 388
+        },
+        {
+          "path": "frame/.godot/csharp_checks/20261201T072234418/02_terrain-turn-settle.engine.log",
+          "sha256": "e769a75735eac85080f628cddd1cb4cd9280c83765a85cfb5bf4647049102e9a",
+          "bytes": 3670
+        },
+        {
+          "path": "frame/.godot/csharp_checks/20261201T072234418/02_terrain-turn-settle.semantic.json",
+          "sha256": "6f4f9bc301922d0a60b45b1ddd9dca61f45dcf1565c3b1a77b9d0ea7b6911495",
+          "bytes": 7340138
+        }
+      ],
+      "semantic_exists": true,
+      "semantic_passed": true,
+      "semantic_checks": 3339,
+      "semantic_assembly": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "f5e1bc90-0336-4530-b2d4-87ebd90e2fcd",
+        "sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90"
+      },
+      "physical_samples": 3339,
+      "physical_misses": 0,
+      "last_observed_gc": {
+        "available_memory_bytes": 16464277504,
+        "finalization_pending": 101025,
+        "fragmented_bytes": 9419144,
+        "gen0": 50,
+        "gen1": 49,
+        "gen2": 21,
+        "generation": 1,
+        "heap_bytes": 227029104,
+        "high_memory_threshold_bytes": 14817849753,
+        "index": 50,
+        "memory_load_bytes": 3292855500,
+        "pause_ms": 46.369,
+        "pinned_objects": 0,
+        "promoted_bytes": 25143568,
+        "ticks_ms": 42190
+      }
+    },
+    {
+      "mode": "terrain-restart",
+      "passed": false,
+      "started_utc": "2026-12-01T07:18:44.0434908Z",
+      "completed_utc": "2026-12-01T07:18:50.5593813Z",
+      "exit_code": 1,
+      "deadline_seconds": 360,
+      "assembly_sha256": "1e90c74c7a07d12580f7d75ff5f1e7119a0e77af8a48fe620a7d891652423ef2",
+      "sampled_peak_private_bytes": 435965952,
+      "receipt": "windows/20261201T071821359/receipt.json",
+      "receipt_sha256": "9c22595d4c6907a4f418327f1c0a66aaadca7c8efe5d3549cb041a7f010af7ea",
+      "failure": " Godot exit code 1. ERROR: System.IO.IOException: The process cannot access the file 'C:\\Users\\runneradmin\\AppData\\Roaming\\Godot\\app_userdata\\Predator Isle\\diagnostics\\terrain-startup-20261201T0718443595689Z-1132.jsonl' because it is being used by another process.\r",
+      "files": [],
+      "semantic_exists": false
+    },
+    {
+      "mode": "cave-streaming-repair",
+      "passed": false,
+      "started_utc": "2026-12-01T07:22:52.7654602Z",
+      "completed_utc": "2026-12-01T07:22:58.1166348Z",
+      "exit_code": 134,
+      "deadline_seconds": 360,
+      "assembly_sha256": "f3369aec23c69581012b6ac4d7e6f3040ae3d604833a114cad7629886ba67c90",
+      "sampled_peak_private_bytes": 543977472,
+      "receipt": "native/.godot/csharp_checks/20261201T072252758/receipt.json",
+      "receipt_sha256": "33d6eb8068f1500289c77c04f00335038f2ae511dfa1ce09be9ff01ce6ba4103",
+      "failure": " Godot exit code 134. ERROR: FATAL: Condition \"gchandle.is_released()\" is true.\nERROR: /root: The caller thread can't call the function `propagate_notification()` on this node. Use `call_deferred()` or `call_deferred_thread_group()` instead.",
+      "files": [
+        {
+          "path": "native/.godot/csharp_checks/20261201T072252758/01_cave-streaming-repair.out.log",
+          "sha256": "d81a01647bd55b0a0f1c8c24f558f97b0291eaef4ef11f9bd4bd9014ad726d68",
+          "bytes": 78
+        },
+        {
+          "path": "native/.godot/csharp_checks/20261201T072252758/01_cave-streaming-repair.err.log",
+          "sha256": "b8b4412d2a16584a11b63ef837f4dd30ee4abff6302211e872412d9e954fe900",
+          "bytes": 2120
+        },
+        {
+          "path": "native/.godot/csharp_checks/20261201T072252758/01_cave-streaming-repair.engine.log",
+          "sha256": "28875dfaf1fdfc3b784a340092161568e8742586eb03445ea0f0fbd82ad2378f",
+          "bytes": 2198
+        }
+      ],
+      "semantic_exists": false
+    }
+  ],
+  "interpretation": [
+    "Cave deterministic startup verification, live entrance survey, C# compilation, and all six Vulkan jobs passed on this checkpoint.",
+    "Windows import now succeeded and runtime checks executed; the restart process failed while reading its still-open diagnostics journal.",
+    "Linux flight assertions and terrain shutdown stages completed, but both process exits were139 and reported leaked native resources; they remain failures.",
+    "The full Linux cave repair process aborted before a semantic report, with a RefCounted script finalizer/native GC-handle failure. No exact object or phase is identified by this stack.",
+    "Clean local controls do not supersede these CI failures. The stopped-stream reference fix is separately verified and has not established a cure for the native failures.",
+    "The successful throughput CI gate uses its historical baseline and existing limits; it does not establish acceptance against current main or resolve the locally measured worst-frame/memory increase."
+  ],
+  "job_log_evidence": [
+    {
+      "job_id": 142467696613,
+      "path": "verification/ci/checkpoint8/job-142467696613.log",
+      "sha256": "cb13b4d0f8e549843e442235226a3dfd065d43de8e12b0a2446bfbbf0d9e3917",
+      "bytes": 377268,
+      "normalization": "CRLF normalized to LF where present; retrieved source retained in tool-session store."
+    },
+    {
+      "job_id": 142467696357,
+      "path": "verification/ci/checkpoint8/job-142467696357.log",
+      "sha256": "c53a953946270fa864913d6041a1e857579cb0b491cf44fff234841fd269ee79",
+      "bytes": 636109,
+      "normalization": "CRLF normalized to LF where present; retrieved source retained in tool-session store."
+    },
+    {
+      "job_id": 142467695853,
+      "path": "verification/ci/checkpoint8/job-142467695853.log",
+      "sha256": "6cbcf20624a68f217cf9cf240ea4a4510d5d839fa39fd5571c99983753d90a90",
+      "bytes": 400375,
+      "normalization": "CRLF normalized to LF where present; retrieved source retained in tool-session store."
+    }
+  ]
+}

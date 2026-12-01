@@ -701,6 +701,18 @@ public partial class MigrationChecks : Node
                 MigrationEvidence.Write(_mode,_checks,true,evidence);
                 GD.Print($"Production cave collision latency checks passed: {_checks}");await Finish();return;
             }
+            if (System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "cave-saved-configuration-only"))
+            {
+                _mode="cave-saved-configuration";var evidence=CaveSavedConfigurationChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Saved configuration ownership checks passed: {_checks}");await Finish();return;
+            }
+            if (System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "terrain-stopped-flight-references-only"))
+            {
+                _mode="terrain-stopped-flight-references";var evidence=TerrainStoppedFlightReferencesChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Stopped terrain reference checks passed: {_checks}");await Finish();return;
+            }
             if (System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "cave-streaming-repair-only")||
                 System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "cave-streaming-focused-only"))
             {
