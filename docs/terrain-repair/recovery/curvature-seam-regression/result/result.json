@@ -1,0 +1,525 @@
+{
+  "schema_version": 1,
+  "title": "Material-curvature seam original-control regression result",
+  "component_regression_passed": true,
+  "actual_rendered_seam_verified": false,
+  "steep_low_lod_interior_residual_resolved": false,
+  "performance_accepted": false,
+  "executed_controller": {
+    "branch": "dev/terrain-curvature-seams",
+    "commit": "ec8d5ccf6fd2d92291914f2bea9c78afef40679e",
+    "tree": "b31659979651ca34d124a3a0f284cfb4be9a6155",
+    "workflow_blob": "804b5e51fe91ecb909cfdd316c191d5e03c9aac7"
+  },
+  "workflow": {
+    "run_id": 46764682774,
+    "job_id": 143062103993,
+    "conclusion": "success",
+    "url": "https://github.com/Hi62384/predator-isle/actions/runs/46764682774",
+    "artifact": {
+      "id": 15549102093,
+      "size_in_bytes": 7520451,
+      "github_reported_zip_sha256": "8d13d529af70c6796b51cb1ae9c9ffdf04d2843f9a6115ca06dce6d702bb1f36",
+      "archive_downloaded_and_rehashed_by_root": false,
+      "expires_at": "2026-12-15T23:01:08Z"
+    }
+  },
+  "source_basis": {
+    "common_commit": "9ac9b480a611db1ae1b27b3032d4ddb47d3fd23e",
+    "common_tree": "c92b4ce58e05d64e3f484956753fa3430eebed9d",
+    "baseline_commit": "e1a68a3a352b9c9d754aff8e626e540010baaaea",
+    "baseline_tree": "fbae5df0b1dcc2301d580645186222c3ecb558a6",
+    "candidate_commit": "702c1c35814663871c520ec519ff9878a40f99c8",
+    "candidate_tree": "60db0262af9817b905ce8c6b5f0847b29dc7996c",
+    "shared_fixture": {
+      "path": "tools/csharp/TerrainMaterialShapeChecks.cs",
+      "blob": "7f3f0104ffaa2d5d9ec6aacb2d28d9909623390e",
+      "sha256": "04798aff49619cd884477a9c52a2ae0a23ea2d7bb52227b75c91ea0aafbd0447"
+    },
+    "only_runtime_delta": {
+      "path": "scripts/csharp/terrain/TerrainRingTransitions.cs",
+      "before_blob": "d1c4eb9d97e3c160f6024767c27ab8184f9f5c11",
+      "after_blob": "60d8b69c696dcfe6625fe6fd087e19668aef578f",
+      "after_sha256": "e8dcda75f869774e05ff7411ea08b09bc8c749f97908bc5969233d182603e997"
+    },
+    "common_semantic_source_count": 687,
+    "common_semantic_source_digest": "db91fdbf0d8c9063a92cb19ffae938a6f121c52542fe9d37acaff71114d600db"
+  },
+  "native_acceptance_authority": {
+    "language": "C#",
+    "adjudicator_blob": "3fc5ff915ac863e470bf5968d1720af685b4516a",
+    "controls_blob": "3a94317a768ddb199fe15778567b6fbab37fad43",
+    "contract_blob": "83c308eb4fc272a4d9b8e4c5b265d4671fddf0a7",
+    "description": "The executed C# program independently recomputes original native diagnostics/guard evidence and binds source, PE, complete exception callchain and prior baseline audit. Root's administrative checks establish byte/identity correspondence; no alternate native acceptance is introduced."
+  },
+  "components": [
+    {
+      "role": "baseline",
+      "native_pid": 3552,
+      "original_csharp_audit": {
+        "schema_version": 1,
+        "passed": true,
+        "native_passed": false,
+        "classification": "expected_original_assertion_rejection",
+        "role": "baseline",
+        "mode": "rings",
+        "native_exit_code": 1,
+        "outer_exit_code": 1,
+        "base_commit": "9ac9b480a611db1ae1b27b3032d4ddb47d3fd23e",
+        "required_source_commit": "e1a68a3a352b9c9d754aff8e626e540010baaaea",
+        "required_source_tree": "fbae5df0b1dcc2301d580645186222c3ecb558a6",
+        "fixture_blob": "7f3f0104ffaa2d5d9ec6aacb2d28d9909623390e",
+        "runtime_blob": "d1c4eb9d97e3c160f6024767c27ab8184f9f5c11",
+        "expected_assertion": "Equal canonical boundary height, normal and slope retained two material curvatures",
+        "checks": 4644139,
+        "game_sha256": "22b0a464b58669748c51eb3a8c9a782368b8fd2452c56da27cafd5be82cc2a3e",
+        "game_mvid": "37e52315-c31d-4a41-9ddc-4a0f2724e27d",
+        "runner_sha256": "21a0a02b462d584f7c771b31133e04e912611419f91123bbf2fd7943967ac141",
+        "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+        "runtime_error_line_count": 2,
+        "runtime_error_examples": [
+          "ERROR: System.InvalidOperationException: Equal canonical boundary height, normal and slope retained two material curvatures",
+          "ERROR: System.InvalidOperationException: Equal canonical boundary height, normal and slope retained two material curvatures"
+        ],
+        "common_semantic_sources_sha256": "db91fdbf0d8c9063a92cb19ffae938a6f121c52542fe9d37acaff71114d600db",
+        "common_semantic_sources_count": 687,
+        "native_started_utc": "2026-12-01T23:01:00.8057886Z",
+        "native_completed_utc": "2026-12-01T23:01:02.0870159Z",
+        "native_elapsed_ms": 1281.2273,
+        "sampled_peak_private_bytes": 378658816,
+        "utc": "2026-12-01T23:01:02.9143991Z",
+        "scope": "Offline evidence adjudication only. Baseline native1/semanticfalse/strict-guard failure is retained and recognized only at the one declared curvature assertion. Candidate must complete the unchanged full rings route with native0/semantictrue/clean guards. Actual source commits/trees are separately proven by workflow checks; pin constants are required identities, not a substitute for that proof. No rendering, whole-world appearance, performance or finalizer-crash resolution claim.",
+        "artifacts": {
+          "baseline.pin.json": {
+            "path": "/home/runner/work/_temp/terrain-curvature-seams/baseline.pin.json",
+            "bytes": 160168,
+            "sha256": "0043b34756cff4a0147cf44499b73927060e843fa60eec1ce720a2018da56f20"
+          },
+          "outer.json": {
+            "path": "/home/runner/work/_temp/terrain-curvature-seams/baseline-rings/outer.json",
+            "bytes": 502,
+            "sha256": "3bff440c1e80ac16be6e345397333e11ed9ba674090d98446322b10095e5a9fa"
+          },
+          "csharp_runner_latest.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/baseline/data/csharp_runner_latest.json",
+            "bytes": 3486,
+            "sha256": "ad36f032b5fea27388a65fb401ccdd743b4035477fb9e1f2e1907c6b52115ac8"
+          },
+          "01_rings.out.log": {
+            "path": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T230100538/01_rings.out.log",
+            "bytes": 381,
+            "sha256": "47c9be7ea71f7b3e25a942551e55373db0b5746ec8bc237410e065ff95dba20f"
+          },
+          "01_rings.err.log": {
+            "path": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T230100538/01_rings.err.log",
+            "bytes": 3139,
+            "sha256": "6718dc5c1efb9102afece463572a652fcd5ceecc68a06a9d30ede5919b2c8ce5"
+          },
+          "01_rings.engine.log": {
+            "path": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T230100538/01_rings.engine.log",
+            "bytes": 3520,
+            "sha256": "577e334e3185f0f3d75579ffa8a3ea9b23601d3e27dbc8964f7e69a229bbc6cb"
+          },
+          "01_rings.guard.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T230100538/01_rings.guard.json",
+            "bytes": 989,
+            "sha256": "0d2e24e89a97a2bde532eaefe4fd10e629191c8a006776242a63b76f53a1d292"
+          },
+          "01_rings.inputs-before.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T230100538/01_rings.inputs-before.json",
+            "bytes": 158684,
+            "sha256": "6ebcb6c82a713e2ec2a5c5e7eaaf43c4eb18210536fea9d60d96b53a1d1fe102"
+          },
+          "01_rings.inputs-after.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T230100538/01_rings.inputs-after.json",
+            "bytes": 158684,
+            "sha256": "b4ed2b4bdbc9b86d93ddef382142eb86e43196980da92f764ed06cf499dc02c0"
+          },
+          "01_rings.semantic.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T230100538/01_rings.semantic.json",
+            "bytes": 85370,
+            "sha256": "f69a32677647aa5312f35533337bf06243e25ae4bd2f3f87381129f533aa367e"
+          },
+          "csharp_check_rings_latest.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/baseline/data/csharp_check_rings_latest.json",
+            "bytes": 85370,
+            "sha256": "f69a32677647aa5312f35533337bf06243e25ae4bd2f3f87381129f533aa367e"
+          },
+          "receipt.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T230100538/receipt.json",
+            "bytes": 3486,
+            "sha256": "ad36f032b5fea27388a65fb401ccdd743b4035477fb9e1f2e1907c6b52115ac8"
+          }
+        }
+      },
+      "audit_original": {
+        "path": "/home/runner/work/_temp/terrain-curvature-seams/baseline-rings/audit.json",
+        "sha256": "b35808f4624928f037a0f07a8dc420db789bb87b2dc9e6c5e3c740e24a6a6346",
+        "bytes": 5359
+      },
+      "semantic_original": {
+        "path": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T230100538/01_rings.semantic.json",
+        "sha256": "f69a32677647aa5312f35533337bf06243e25ae4bd2f3f87381129f533aa367e",
+        "bytes": 85370
+      },
+      "receipt_original": {
+        "path": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T230100538/receipt.json",
+        "sha256": "ad36f032b5fea27388a65fb401ccdd743b4035477fb9e1f2e1907c6b52115ac8",
+        "bytes": 3486
+      },
+      "guard_original": {
+        "path": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T230100538/01_rings.guard.json",
+        "sha256": "0d2e24e89a97a2bde532eaefe4fd10e629191c8a006776242a63b76f53a1d292",
+        "bytes": 989
+      },
+      "original_strict_guard": {
+        "passed": false,
+        "inputs_unchanged": true,
+        "runtime_error_count": 2,
+        "runtime_error_examples": [
+          "ERROR: System.InvalidOperationException: Equal canonical boundary height, normal and slope retained two material curvatures",
+          "ERROR: System.InvalidOperationException: Equal canonical boundary height, normal and slope retained two material curvatures"
+        ],
+        "environment_messages": [],
+        "changed_inputs": [],
+        "failures": [
+          "Godot exit code 1.",
+          "Native runtime diagnostics: ERROR: System.InvalidOperationException: Equal canonical boundary height, normal and slope retained two material curvatures\nERROR: System.InvalidOperationException: Equal canonical boundary height, normal and slope retained two material curvatures"
+        ],
+        "input_policy_observations": [],
+        "override_policy": "An existing regular override.cfg is guarded byte for byte for generic checks; additions, removals and changes fail. The standalone throughput controller still prohibits it."
+      },
+      "original_record": {
+        "mode": "rings",
+        "passed": false,
+        "started_utc": "2026-12-01T23:01:00.8057886Z",
+        "completed_utc": "2026-12-01T23:01:02.3340868Z",
+        "exit_code": 1,
+        "native_pid": 3552,
+        "native_joined": true,
+        "pipes_drained": true,
+        "native_completed_utc": "2026-12-01T23:01:02.0870159Z",
+        "preflight_passed": true,
+        "inputs_unchanged": true,
+        "after_guard_after_exit_and_drain": true,
+        "guarded_files_before": 1362,
+        "guarded_files_after": 1362,
+        "inputs_before": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T230100538/01_rings.inputs-before.json",
+        "inputs_after": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T230100538/01_rings.inputs-after.json",
+        "guard_verdict": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T230100538/01_rings.guard.json",
+        "runtime_error_line_count": 2,
+        "deadline_seconds": 180,
+        "assembly_sha256": "22b0a464b58669748c51eb3a8c9a782368b8fd2452c56da27cafd5be82cc2a3e",
+        "report_mode": "rings",
+        "sampled_peak_private_bytes": 378658816,
+        "environment_messages": [],
+        "log_prefix": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T230100538/01_rings",
+        "failure": " Godot exit code 1.\nNative runtime diagnostics: ERROR: System.InvalidOperationException: Equal canonical boundary height, normal and slope retained two material curvatures\nERROR: System.InvalidOperationException: Equal canonical boundary height, normal and slope retained two material curvatures"
+      },
+      "matched_recovered_artifacts": [
+        "outer.json",
+        "csharp_runner_latest.json",
+        "01_rings.out.log",
+        "01_rings.err.log",
+        "01_rings.engine.log",
+        "01_rings.guard.json",
+        "01_rings.semantic.json",
+        "csharp_check_rings_latest.json",
+        "receipt.json"
+      ]
+    },
+    {
+      "role": "candidate",
+      "native_pid": 3616,
+      "original_csharp_audit": {
+        "schema_version": 1,
+        "passed": true,
+        "native_passed": true,
+        "classification": "strict_candidate_native_pass",
+        "role": "candidate",
+        "mode": "rings",
+        "native_exit_code": 0,
+        "outer_exit_code": 0,
+        "base_commit": "9ac9b480a611db1ae1b27b3032d4ddb47d3fd23e",
+        "required_source_commit": "702c1c35814663871c520ec519ff9878a40f99c8",
+        "required_source_tree": "60db0262af9817b905ce8c6b5f0847b29dc7996c",
+        "fixture_blob": "7f3f0104ffaa2d5d9ec6aacb2d28d9909623390e",
+        "runtime_blob": "60d8b69c696dcfe6625fe6fd087e19668aef578f",
+        "expected_assertion": "Equal canonical boundary height, normal and slope retained two material curvatures",
+        "checks": 6583554,
+        "game_sha256": "06628a70b2b6514e491d2f2b125f3572c62f5ed81fa11de23ba8e442e037b80f",
+        "game_mvid": "a55ebadc-a0a9-4c21-8f25-0cc233e9c023",
+        "runner_sha256": "f2a09916e07be377a700e0007e1fb250152e9ef1457f419d230a11c61e9df1bb",
+        "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+        "runtime_error_line_count": 0,
+        "runtime_error_examples": [],
+        "common_semantic_sources_sha256": "db91fdbf0d8c9063a92cb19ffae938a6f121c52542fe9d37acaff71114d600db",
+        "common_semantic_sources_count": 687,
+        "native_started_utc": "2026-12-01T23:01:03.6072667Z",
+        "native_completed_utc": "2026-12-01T23:01:06.6555673Z",
+        "native_elapsed_ms": 3048.3006,
+        "sampled_peak_private_bytes": 483864576,
+        "utc": "2026-12-01T23:01:07.4844305Z",
+        "scope": "Offline evidence adjudication only. Baseline native1/semanticfalse/strict-guard failure is retained and recognized only at the one declared curvature assertion. Candidate must complete the unchanged full rings route with native0/semantictrue/clean guards. Actual source commits/trees are separately proven by workflow checks; pin constants are required identities, not a substitute for that proof. No rendering, whole-world appearance, performance or finalizer-crash resolution claim.",
+        "artifacts": {
+          "candidate.pin.json": {
+            "path": "/home/runner/work/_temp/terrain-curvature-seams/candidate.pin.json",
+            "bytes": 160170,
+            "sha256": "2f81da5db975ff39c680cfef94ee3ebd71fb20e5e9b221d929e9430964c1ba1c"
+          },
+          "outer.json": {
+            "path": "/home/runner/work/_temp/terrain-curvature-seams/candidate-rings/outer.json",
+            "bytes": 503,
+            "sha256": "7c6b28275cf49d361675e46f75761b979971cff6270754cb4c54597c70e7d482"
+          },
+          "csharp_runner_latest.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/data/csharp_runner_latest.json",
+            "bytes": 3191,
+            "sha256": "2359f0dbed8cda0a3bdb574d1cf58dd2dcb84c428c030f852de2ec67254d51ec"
+          },
+          "01_rings.out.log": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T230103334/01_rings.out.log",
+            "bytes": 412,
+            "sha256": "e7dc8b430dec8ff5c006df455ebd7fa1faffaa4e37d2287b8a37e0118225ea8b"
+          },
+          "01_rings.err.log": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T230103334/01_rings.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "01_rings.engine.log": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T230103334/01_rings.engine.log",
+            "bytes": 412,
+            "sha256": "e7dc8b430dec8ff5c006df455ebd7fa1faffaa4e37d2287b8a37e0118225ea8b"
+          },
+          "01_rings.guard.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T230103334/01_rings.guard.json",
+            "bytes": 412,
+            "sha256": "9a3faf37327831359b0a022e4471ba69a5e63027342eee6867259ec5e9bffa61"
+          },
+          "01_rings.inputs-before.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T230103334/01_rings.inputs-before.json",
+            "bytes": 158684,
+            "sha256": "c508e5a56f541fac12f8c404d5aa99325f40b579d61845b38360d603fd4e674d"
+          },
+          "01_rings.inputs-after.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T230103334/01_rings.inputs-after.json",
+            "bytes": 158684,
+            "sha256": "ef26b4f521cdba32b10cf4f0a138287ddfa300f27f0d3db37828c631121d8c59"
+          },
+          "01_rings.semantic.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T230103334/01_rings.semantic.json",
+            "bytes": 83963,
+            "sha256": "6e2bf0f36e81af4efed04af5140e8a38240a45d9dc4f57220a2650efb51cb653"
+          },
+          "csharp_check_rings_latest.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/data/csharp_check_rings_latest.json",
+            "bytes": 83963,
+            "sha256": "6e2bf0f36e81af4efed04af5140e8a38240a45d9dc4f57220a2650efb51cb653"
+          },
+          "receipt.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T230103334/receipt.json",
+            "bytes": 3191,
+            "sha256": "2359f0dbed8cda0a3bdb574d1cf58dd2dcb84c428c030f852de2ec67254d51ec"
+          },
+          "baseline_audit": {
+            "path": "/home/runner/work/_temp/terrain-curvature-seams/baseline-rings/audit.json",
+            "sha256": "b35808f4624928f037a0f07a8dc420db789bb87b2dc9e6c5e3c740e24a6a6346"
+          }
+        }
+      },
+      "audit_original": {
+        "path": "/home/runner/work/_temp/terrain-curvature-seams/candidate-rings/audit.json",
+        "sha256": "c1248b04f0faa0bd382c0c716f7a816e424afe423e564d8a1f77991255306b7c",
+        "bytes": 5300
+      },
+      "semantic_original": {
+        "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T230103334/01_rings.semantic.json",
+        "sha256": "6e2bf0f36e81af4efed04af5140e8a38240a45d9dc4f57220a2650efb51cb653",
+        "bytes": 83963
+      },
+      "receipt_original": {
+        "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T230103334/receipt.json",
+        "sha256": "2359f0dbed8cda0a3bdb574d1cf58dd2dcb84c428c030f852de2ec67254d51ec",
+        "bytes": 3191
+      },
+      "guard_original": {
+        "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T230103334/01_rings.guard.json",
+        "sha256": "9a3faf37327831359b0a022e4471ba69a5e63027342eee6867259ec5e9bffa61",
+        "bytes": 412
+      },
+      "original_strict_guard": {
+        "passed": true,
+        "inputs_unchanged": true,
+        "runtime_error_count": 0,
+        "runtime_error_examples": [],
+        "environment_messages": [],
+        "changed_inputs": [],
+        "failures": [],
+        "input_policy_observations": [],
+        "override_policy": "An existing regular override.cfg is guarded byte for byte for generic checks; additions, removals and changes fail. The standalone throughput controller still prohibits it."
+      },
+      "original_record": {
+        "mode": "rings",
+        "passed": true,
+        "started_utc": "2026-12-01T23:01:03.6072667Z",
+        "completed_utc": "2026-12-01T23:01:06.9095847Z",
+        "exit_code": 0,
+        "native_pid": 3616,
+        "native_joined": true,
+        "pipes_drained": true,
+        "native_completed_utc": "2026-12-01T23:01:06.6555673Z",
+        "preflight_passed": true,
+        "inputs_unchanged": true,
+        "after_guard_after_exit_and_drain": true,
+        "guarded_files_before": 1362,
+        "guarded_files_after": 1362,
+        "inputs_before": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T230103334/01_rings.inputs-before.json",
+        "inputs_after": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T230103334/01_rings.inputs-after.json",
+        "guard_verdict": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T230103334/01_rings.guard.json",
+        "runtime_error_line_count": 0,
+        "deadline_seconds": 180,
+        "assembly_sha256": "06628a70b2b6514e491d2f2b125f3572c62f5ed81fa11de23ba8e442e037b80f",
+        "report_mode": "rings",
+        "sampled_peak_private_bytes": 483864576,
+        "environment_messages": [],
+        "log_prefix": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T230103334/01_rings",
+        "failure": ""
+      },
+      "matched_recovered_artifacts": [
+        "outer.json",
+        "csharp_runner_latest.json",
+        "01_rings.out.log",
+        "01_rings.err.log",
+        "01_rings.engine.log",
+        "01_rings.guard.json",
+        "01_rings.semantic.json",
+        "csharp_check_rings_latest.json",
+        "receipt.json",
+        "baseline_audit"
+      ]
+    }
+  ],
+  "observed_controls": {
+    "csharp_adjudicator": 112,
+    "native_guard": 91,
+    "throughput_capture": 74,
+    "administrative_uid": 43,
+    "clean_builds": 5,
+    "build_warnings": 0,
+    "build_errors": 0,
+    "generated_uid_sidecars_per_role": 82,
+    "decoded_original_uid_contents": 164
+  },
+  "root_administrative_consistency": {
+    "passed": true,
+    "check_count": 65,
+    "checks": [
+      "All32 declared original payloads are present and complete",
+      "All32 original payload byte counts and SHA256 recomputed",
+      "baseline: original C# classification matches",
+      "baseline: actual native and outer outcomes remain distinct",
+      "baseline: original returned outer result and postguards match",
+      "baseline: original semantic result matches",
+      "baseline: original strict guard is preserved, including baseline failure",
+      "baseline: recorded diagnostics agree",
+      "baseline: original180s/2GiB/500ms observations agree",
+      "baseline: original process/input lifecycle recorded cleanly",
+      "baseline: recorded executed/disk PE and loaded MVID agree",
+      "baseline: headless process and fresh timestamp order agree",
+      "baseline: C# audit binds exact original native interval",
+      "baseline: audit hash matches recovered outer.json",
+      "baseline: audit hash matches recovered csharp_runner_latest.json",
+      "baseline: audit hash matches recovered 01_rings.out.log",
+      "baseline: audit hash matches recovered 01_rings.err.log",
+      "baseline: audit hash matches recovered 01_rings.engine.log",
+      "baseline: audit hash matches recovered 01_rings.guard.json",
+      "baseline: audit hash matches recovered 01_rings.semantic.json",
+      "baseline: audit hash matches recovered csharp_check_rings_latest.json",
+      "baseline: audit hash matches recovered receipt.json",
+      "baseline: complete selected native logs, guard, semantic and receipt recovered",
+      "baseline: outer audit/guard stderr empty",
+      "candidate: original C# classification matches",
+      "candidate: actual native and outer outcomes remain distinct",
+      "candidate: original returned outer result and postguards match",
+      "candidate: original semantic result matches",
+      "candidate: original strict guard is preserved, including baseline failure",
+      "candidate: recorded diagnostics agree",
+      "candidate: original180s/2GiB/500ms observations agree",
+      "candidate: original process/input lifecycle recorded cleanly",
+      "candidate: recorded executed/disk PE and loaded MVID agree",
+      "candidate: headless process and fresh timestamp order agree",
+      "candidate: C# audit binds exact original native interval",
+      "candidate: audit hash matches recovered outer.json",
+      "candidate: audit hash matches recovered csharp_runner_latest.json",
+      "candidate: audit hash matches recovered 01_rings.out.log",
+      "candidate: audit hash matches recovered 01_rings.err.log",
+      "candidate: audit hash matches recovered 01_rings.engine.log",
+      "candidate: audit hash matches recovered 01_rings.guard.json",
+      "candidate: audit hash matches recovered 01_rings.semantic.json",
+      "candidate: audit hash matches recovered csharp_check_rings_latest.json",
+      "candidate: audit hash matches recovered receipt.json",
+      "candidate: audit hash matches recovered baseline_audit",
+      "candidate: complete selected native logs, guard, semantic and receipt recovered",
+      "candidate: outer audit/guard stderr empty",
+      "Candidate audit binds exact previously validated baseline audit",
+      "Complete baseline/candidate source maps differ only in the intended runtime file",
+      "Both semantic source maps contain the same688 keys",
+      "C# canonical digest agrees for all687 unchanged source entries",
+      "Both C# audits bind the identical expanded fixture",
+      "Both C# audits bind exact original/candidate runtime blobs",
+      "C# audit required source identities match the verified activation ancestry",
+      "Original candidate full-suite marker/count present; baseline retains early assertion count",
+      "Candidate stderr empty and complete engine/stdout identical",
+      "Baseline strict error examples retain exactly the declared assertion twice",
+      "Both exact82-sidecar import inventories present",
+      "All164 generated UID contents decode to original recorded bytes/hashes",
+      "Both import inventories bind the activated exact UID policy",
+      "All112 original C# evidence controls passed",
+      "All43 original administrative UID controls passed",
+      "Original job records unchanged91 native-guard and74 capture controls",
+      "Allfive original C# builds clean",
+      "Final always guard status records successful restoration"
+    ]
+  },
+  "retained_evidence": {
+    "raw_job_log": {
+      "blob": "9af77ac72f4a9202b9bacbfdc27f281f6d10553d",
+      "sha256": "658fbd01cbef0df04ba7fcfec105cf288267db40dacb581a781a43aaec91d6d4",
+      "bytes": 1826451
+    },
+    "selected_originals": {
+      "blob": "86916e7c963429fb086eb9f4f1b0ebaf41a4646a",
+      "sha256": "04ab08f73f766f36e164efc110cfb21d3e76f72a0f6dcadaa9c97b34b16edda5",
+      "bytes": 455868
+    },
+    "semantic_files": [
+      {
+        "file": "baseline-rings.semantic.json",
+        "blob": "1d2c1c7f5872393572a912820c9c2c05c200aba7",
+        "sha256": "f69a32677647aa5312f35533337bf06243e25ae4bd2f3f87381129f533aa367e",
+        "bytes": 85370
+      },
+      {
+        "file": "candidate-rings.semantic.json",
+        "blob": "e4fd2a3646474ca1037d193c4cb7f9953d99a02a",
+        "sha256": "6e2bf0f36e81af4efed04af5140e8a38240a45d9dc4f57220a2650efb51cb653",
+        "bytes": 83963
+      }
+    ],
+    "verified_original_payload_count": 32,
+    "missing_selected_payloads": 0,
+    "artifact_only_material": "Full before/after input inventories, pins, source and compiled archives remain in the original artifact. Their hashes and C# recomputation are recorded in the original audits. The selected envelope does not claim to contain those complete artifact bytes."
+  },
+  "confirmed_defect": "The original seam path can give equal canonical boundary height, normal and slope while leaving the two material-curvature values different. The identical expanded fixture reproduces this on the original runtime at the declared assertion; the one-file candidate completes the entire rings suite.",
+  "runtime_fix": "Carry decoded material curvature through the existing seam owner and interpolation operations. Clone mutable published UV channels; handle legacy UV/Color and tagged Badlands packed curvature without altering target water/drainage payloads. Existing height/normal/slope arithmetic, cache dependencies and publication ownership remain unchanged.",
+  "coverage": "The existing279 material-shape assertions remain. Added analytic cubic canonical-boundary counterexample, decoded-equal tagged packed case,48 packing/layout/cache combinations,14 ownership endpoints and4 absent-channel cases execute inside the unchanged full rings route. Candidate full-suite assertion count is6,583,554, not a count of only the newly added seam tests.",
+  "limitations": [
+    "Baseline native1, semanticfalse and strict-guard failure remain preserved. Its two exact ERROR lines are the same intentional assertion in stderr and engine log; no unrelated baseline error/leak is accepted.",
+    "Baseline aborts at4,644,139 assertions while candidate completes6,583,554. Their elapsed times and sampled peaks are not comparable workloads and must not be used as performance measurements.",
+    "This is a headless numerical/material-payload regression, not an actual GPU-rendered seam, full-world visual consistency or proof that the separate steep low-LOD interior residual is solved.",
+    "The repair adds an8-bytes-per-vertex UV clone plus array overhead for mutable working products, with legacy UV/Color copying where required. Overall throughput/memory effects require the later matched performance gate.",
+    "No signed-zero/NaN constructor case or independent physical collision ray test is added here; existing preservation checks do not establish every such scenario.",
+    "No ring scale/recentering, render/collision distance, biome complexity, original cave design, shader or GPU classifier change is included."
+  ]
+}
