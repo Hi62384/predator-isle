@@ -1,0 +1,281 @@
+{
+  "schema": 1,
+  "status": "harmless-bootstrap-failed-before-managed-entry",
+  "source_commit": "92d062d5608078d94e4e128c3a26ede6daaab869",
+  "workflow_run": {
+    "id": 46694717502,
+    "job_id": 142811425836,
+    "url": "https://github.com/Hi62384/predator-isle/actions/runs/46694717502",
+    "conclusion": "failure"
+  },
+  "artifact": {
+    "id": 15514675658,
+    "bytes": 13687,
+    "sha256": "2530a8787a6b979ea7fe59e09dfe21bf273f8d90f765028a6e007f636ce2a2b5"
+  },
+  "raw_job_log": {
+    "path": "job-142811425836.log",
+    "sha256": "a971fca6e4fb719942ab26e014df89cda369dac476c3fc9b47710deea7baed56",
+    "bytes": 88669
+  },
+  "controller_build": {
+    "warnings": 0,
+    "errors": 0,
+    "parser_checks_passed": 5
+  },
+  "evidence": [
+    {
+      "metadata": {
+        "path": "candidate/evidence/capture.json",
+        "present": false
+      }
+    },
+    {
+      "metadata": {
+        "path": "candidate/evidence/runtime/runtime.json",
+        "present": false
+      }
+    },
+    {
+      "metadata": {
+        "path": "baseline/evidence/capture.json",
+        "present": false
+      }
+    },
+    {
+      "metadata": {
+        "path": "baseline/evidence/runtime/runtime.json",
+        "present": false
+      }
+    },
+    {
+      "metadata": {
+        "path": "control/evidence/capture.json",
+        "bytes": 3087,
+        "sha256": "b5f56ac84524a428776031bb313a1ae258434bf5637341583e8508ed305ef091",
+        "emitted_utf8_bytes": 3087,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "text": "{\n  \"schema\": 1,\n  \"synthetic\": true,\n  \"source_commit\": null,\n  \"started_utc\": \"2026-12-01T16:49:36.2866525+00:00\",\n  \"completed_utc\": \"2026-12-01T16:49:36.7515295+00:00\",\n  \"passed\": false,\n  \"native_pid\": null,\n  \"bootstrap\": {\n    \"Pid\": 3616,\n    \"ExitCode\": 153,\n    \"Joined\": true,\n    \"Drained\": true,\n    \"Limit\": null,\n    \"PeakPrivateBytes\": 18214912,\n    \"Out\": \"/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.out.txt\",\n    \"Err\": \"/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.err.txt\",\n    \"Launch\": \"/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.launch.json\"\n  },\n  \"bootstrap_passed\": false,\n  \"launcher\": null,\n  \"native_record\": null,\n  \"runtime_valid\": false,\n  \"dump\": null,\n  \"private_dump_inventory\": [],\n  \"private_dump_inventory_complete\": true,\n  \"analysis\": null,\n  \"failure\": \"System.InvalidOperationException: Harmless bootstrap did not finish cleanly; no intentional crash or game is permitted\\n   at NativeFinalizerDiagnostic.Program.Require(Boolean value, String message) in /home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/Program.cs:line 556\\n   at NativeFinalizerDiagnostic.Program.Capture(Boolean synthetic, String project, String engine, String source, String dumpTool, String gdb, String root) in /home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/Program.cs:line 248\",\n  \"private_cleanup_succeeded\": true,\n  \"raw_dump_retained\": false,\n  \"diagnostic_tools\": {\n    \"dotnet_dump\": {\n      \"path\": \"/home/runner/work/_temp/finalizer-tools/dotnet-dump\",\n      \"bytes\": 32144,\n      \"sha256\": \"1c7c76fd93177e4f5789df2e0c81acbc69f3c271ad0d600e080203d21bc054e1\"\n    },\n    \"gdb\": {\n      \"path\": \"/usr/bin/gdb\",\n      \"bytes\": 8920528,\n      \"sha256\": \"3832cc070ae1716e322105d3b39fb398695e5f031c9d39224cf227a8c2b889f6\"\n    }\n  },\n  \"bounds\": {\n    \"bootstrap_seconds\": 60,\n    \"bootstrap_sampled_private_mib\": 256,\n    \"native_seconds\": 60,\n    \"native_sampled_private_mib\": 256,\n    \"launcher_seconds\": 60,\n    \"launcher_sampled_private_mib\": 256,\n    \"private_dump_file_mib\": 256,\n    \"analysis_seconds_total\": 120,\n    \"analysis_seconds_per_process_max\": 60,\n    \"analysis_sampled_private_mib\": 2048,\n    \"text_mib\": 32\n  },\n  \"limits\": \"Synthetic capability uses at most one harmless bootstrap then one deliberate exception, each under the same existing60s/256MiB/file cap; bootstrap failure stops before the exception. Memory bounds sample each launched process, not an instantaneous or descendant-tree maximum; automatic createdump descendants are not included. The unchanged runner separately samples the actual game. Each private dump file is kernel-file-capped. Analysis has a120s running budget, with bounded10s join and10s drain cleanup per terminated child. Automatic capture can add residency or fail under unchanged limits. No collection requested. Off-line state may follow the fault; optimized/unwound locals may be absent. A clean diagnostic proves neither performance nor absence of the fault.\"\n}",
+      "value": {
+        "schema": 1,
+        "synthetic": true,
+        "source_commit": null,
+        "started_utc": "2026-12-01T16:49:36.2866525+00:00",
+        "completed_utc": "2026-12-01T16:49:36.7515295+00:00",
+        "passed": false,
+        "native_pid": null,
+        "bootstrap": {
+          "Pid": 3616,
+          "ExitCode": 153,
+          "Joined": true,
+          "Drained": true,
+          "Limit": null,
+          "PeakPrivateBytes": 18214912,
+          "Out": "/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.out.txt",
+          "Err": "/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.err.txt",
+          "Launch": "/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.launch.json"
+        },
+        "bootstrap_passed": false,
+        "launcher": null,
+        "native_record": null,
+        "runtime_valid": false,
+        "dump": null,
+        "private_dump_inventory": [],
+        "private_dump_inventory_complete": true,
+        "analysis": null,
+        "failure": "System.InvalidOperationException: Harmless bootstrap did not finish cleanly; no intentional crash or game is permitted\n   at NativeFinalizerDiagnostic.Program.Require(Boolean value, String message) in /home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/Program.cs:line 556\n   at NativeFinalizerDiagnostic.Program.Capture(Boolean synthetic, String project, String engine, String source, String dumpTool, String gdb, String root) in /home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/Program.cs:line 248",
+        "private_cleanup_succeeded": true,
+        "raw_dump_retained": false,
+        "diagnostic_tools": {
+          "dotnet_dump": {
+            "path": "/home/runner/work/_temp/finalizer-tools/dotnet-dump",
+            "bytes": 32144,
+            "sha256": "1c7c76fd93177e4f5789df2e0c81acbc69f3c271ad0d600e080203d21bc054e1"
+          },
+          "gdb": {
+            "path": "/usr/bin/gdb",
+            "bytes": 8920528,
+            "sha256": "3832cc070ae1716e322105d3b39fb398695e5f031c9d39224cf227a8c2b889f6"
+          }
+        },
+        "bounds": {
+          "bootstrap_seconds": 60,
+          "bootstrap_sampled_private_mib": 256,
+          "native_seconds": 60,
+          "native_sampled_private_mib": 256,
+          "launcher_seconds": 60,
+          "launcher_sampled_private_mib": 256,
+          "private_dump_file_mib": 256,
+          "analysis_seconds_total": 120,
+          "analysis_seconds_per_process_max": 60,
+          "analysis_sampled_private_mib": 2048,
+          "text_mib": 32
+        },
+        "limits": "Synthetic capability uses at most one harmless bootstrap then one deliberate exception, each under the same existing60s/256MiB/file cap; bootstrap failure stops before the exception. Memory bounds sample each launched process, not an instantaneous or descendant-tree maximum; automatic createdump descendants are not included. The unchanged runner separately samples the actual game. Each private dump file is kernel-file-capped. Analysis has a120s running budget, with bounded10s join and10s drain cleanup per terminated child. Automatic capture can add residency or fail under unchanged limits. No collection requested. Off-line state may follow the fault; optimized/unwound locals may be absent. A clean diagnostic proves neither performance nor absence of the fault."
+      },
+      "digest_verified": true
+    },
+    {
+      "metadata": {
+        "path": "control/evidence/runtime/runtime.json",
+        "present": false
+      }
+    },
+    {
+      "metadata": {
+        "path": "control/evidence/bootstrap-request.json",
+        "bytes": 887,
+        "sha256": "cb16cf8d1ec1cc00a9b66e1c4cb9effb7810f00283c0ade07ac7f13a9ac6861b",
+        "emitted_utf8_bytes": 887,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "text": "{\n  \"selected_host_source\": \"Environment.ProcessPath\",\n  \"selected_host\": {\n    \"path\": \"/usr/share/dotnet/dotnet\",\n    \"bytes\": 68360,\n    \"sha256\": \"c74333747814ad5fdf5fe643393922001ff2e9019b53e8c075115ee26c9afef2\"\n  },\n  \"controller_assembly\": {\n    \"path\": \"/home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/bin/Release/net8.0/FinalizerDiagnostic.dll\",\n    \"bytes\": 96256,\n    \"sha256\": \"b2c6894de6fdcd41a524fef038ad0dc109bfea1679c03d1c24b7f1713aebd67d\"\n  },\n  \"controller_loaded_mvid\": \"8af1a4db-dc06-4c0b-804d-2867bc976bea\",\n  \"controller_framework\": \".NET 8.0.34\",\n  \"controller_runtime_version\": \"8.0.34\",\n  \"environment_relation\": \"The exact same allowlisted environment, host, cwd and prlimit arguments are used for the subsequent deliberate exception.\",\n  \"scope\": \"Launch observation only; no host/SDK/runtime configuration is changed.\"\n}",
+      "value": {
+        "selected_host_source": "Environment.ProcessPath",
+        "selected_host": {
+          "path": "/usr/share/dotnet/dotnet",
+          "bytes": 68360,
+          "sha256": "c74333747814ad5fdf5fe643393922001ff2e9019b53e8c075115ee26c9afef2"
+        },
+        "controller_assembly": {
+          "path": "/home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/bin/Release/net8.0/FinalizerDiagnostic.dll",
+          "bytes": 96256,
+          "sha256": "b2c6894de6fdcd41a524fef038ad0dc109bfea1679c03d1c24b7f1713aebd67d"
+        },
+        "controller_loaded_mvid": "8af1a4db-dc06-4c0b-804d-2867bc976bea",
+        "controller_framework": ".NET 8.0.34",
+        "controller_runtime_version": "8.0.34",
+        "environment_relation": "The exact same allowlisted environment, host, cwd and prlimit arguments are used for the subsequent deliberate exception.",
+        "scope": "Launch observation only; no host/SDK/runtime configuration is changed."
+      },
+      "digest_verified": true
+    },
+    {
+      "metadata": {
+        "path": "control/evidence/bootstrap.launch.json",
+        "bytes": 909,
+        "sha256": "6734ca79edc64e9081dd1893ff19afc907b54be013dc5eb1730767632f55dd41",
+        "emitted_utf8_bytes": 909,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "text": "{\n  \"attempted_utc\": \"2026-12-01T16:49:36.4251067+00:00\",\n  \"executable\": {\n    \"path\": \"/usr/bin/prlimit\",\n    \"bytes\": 27536,\n    \"sha256\": \"17064f67e650d6152a6902b013aab496b54c87587c8eea6f5023aafee6154069\"\n  },\n  \"exact_executable_argument\": \"/usr/bin/prlimit\",\n  \"arguments\": [\n    \"--core=0\",\n    \"--fsize=268435456\",\n    \"--\",\n    \"/usr/share/dotnet/dotnet\",\n    \"/home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/bin/Release/net8.0/FinalizerDiagnostic.dll\",\n    \"bootstrap\",\n    \"/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap-runtime.json\"\n  ],\n  \"working_directory\": \"/home/runner/work/_temp/finalizer-capture/control\",\n  \"deadline_seconds\": 60,\n  \"sampled_private_memory_bytes\": 268435456,\n  \"scope\": \"Recorded before Process.Start. Exact command and requested limits, not a claim that a child started or that this is its loaded runtime.\"\n}",
+      "value": {
+        "attempted_utc": "2026-12-01T16:49:36.4251067+00:00",
+        "executable": {
+          "path": "/usr/bin/prlimit",
+          "bytes": 27536,
+          "sha256": "17064f67e650d6152a6902b013aab496b54c87587c8eea6f5023aafee6154069"
+        },
+        "exact_executable_argument": "/usr/bin/prlimit",
+        "arguments": [
+          "--core=0",
+          "--fsize=268435456",
+          "--",
+          "/usr/share/dotnet/dotnet",
+          "/home/runner/work/predator-isle/predator-isle/controller/.github/diagnostics/finalizer/bin/Release/net8.0/FinalizerDiagnostic.dll",
+          "bootstrap",
+          "/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap-runtime.json"
+        ],
+        "working_directory": "/home/runner/work/_temp/finalizer-capture/control",
+        "deadline_seconds": 60,
+        "sampled_private_memory_bytes": 268435456,
+        "scope": "Recorded before Process.Start. Exact command and requested limits, not a claim that a child started or that this is its loaded runtime."
+      },
+      "digest_verified": true
+    },
+    {
+      "metadata": {
+        "path": "control/evidence/bootstrap.process.json",
+        "bytes": 396,
+        "sha256": "0e86431b2942c38b5f58230fa931c3b6f973f0e9adb1989958f665e6b96d75d4",
+        "emitted_utf8_bytes": 396,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "text": "{\n  \"Pid\": 3616,\n  \"ExitCode\": 153,\n  \"Joined\": true,\n  \"Drained\": true,\n  \"Limit\": null,\n  \"PeakPrivateBytes\": 18214912,\n  \"Out\": \"/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.out.txt\",\n  \"Err\": \"/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.err.txt\",\n  \"Launch\": \"/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.launch.json\"\n}",
+      "value": {
+        "Pid": 3616,
+        "ExitCode": 153,
+        "Joined": true,
+        "Drained": true,
+        "Limit": null,
+        "PeakPrivateBytes": 18214912,
+        "Out": "/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.out.txt",
+        "Err": "/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.err.txt",
+        "Launch": "/home/runner/work/_temp/finalizer-capture/control/evidence/bootstrap.launch.json"
+      },
+      "digest_verified": true
+    },
+    {
+      "metadata": {
+        "path": "control/evidence/bootstrap.err.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "emitted_utf8_bytes": 0,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "text": "",
+      "digest_verified": true
+    },
+    {
+      "metadata": {
+        "path": "control/evidence/bootstrap.out.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "emitted_utf8_bytes": 0,
+        "complete": true,
+        "truncated": false,
+        "omission": null
+      },
+      "text": "",
+      "digest_verified": true
+    },
+    {
+      "metadata": {
+        "scope": "Only explicitly selected evidence text; no private dump or raw crash report is read.",
+        "files_seen": 6,
+        "files_omitted_or_truncated": 0,
+        "content_budget_remaining": 977755,
+        "maximum_console_bytes": 1048576,
+        "acceptance": "Presentation only; existing capture/native outcomes are unchanged."
+      }
+    }
+  ],
+  "observed": {
+    "bootstrap_native_exit": 153,
+    "bootstrap_native_pid": 3616,
+    "joined": true,
+    "drained": true,
+    "limit": null,
+    "sampled_private_peak_bytes": 18214912,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "bootstrap_managed_receipt_present": false,
+    "parent_actual_framework": ".NET 8.0.34",
+    "parent_actual_runtime_version": "8.0.34",
+    "game_build_attempted": false,
+    "deliberate_exception_launched": false,
+    "game_launched": false,
+    "private_dump_inventory_complete": true,
+    "private_dump_inventory_count": 0,
+    "private_cleanup_succeeded": true
+  },
+  "interpretation": [
+    "The harmless child failed under the same requested host/cwd/environment/prlimit path before a child managed-runtime receipt was emitted.",
+    "The parent framework/runtime receipt observes .NET 8.0.34; it is not proof that this child loaded CoreCLR.",
+    "Exit 153 alone does not distinguish a truncated host status from termination by signal 25. No stderr, stdout, private dump, or loaded-child identity distinguishes them in this record.",
+    "The controller correctly stopped before the intentional exception, game builds, or any Godot launch. This result neither reproduces nor resolves the real live-cave finalizer fault.",
+    "Exact child launch arguments, host/controller hashes, process identity, output identities, and complete private-dump inventory are now recorded. No limits or host/runtime configuration were changed."
+  ],
+  "next_step": "Inspect the concrete launch path and upstream host/prlimit semantics. Any further run needs a specific discriminating observation or confirmed harness fix."
+}
