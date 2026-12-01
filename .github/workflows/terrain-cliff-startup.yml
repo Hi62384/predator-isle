@@ -41,15 +41,15 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           path: candidate
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
-      - name: Check out the exact original runtime control
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          path: baseline
-          ref: d222ebe6b6aa3db531c5f249e13c26a6a14044e6
-          fetch-depth: 1
-          persist-credentials: false
+      - name: Create the exact original runtime control from the fetched objects
+        run: |
+          set -euo pipefail
+          base=d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+          test ! -e "$GITHUB_WORKSPACE/baseline"
+          test "$(git -C candidate rev-parse "$base^{tree}")" = 9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325
+          git -C candidate worktree add --detach "$GITHUB_WORKSPACE/baseline" "$base"
       - name: Install the same SDK
         uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
         with:
@@ -62,24 +62,45 @@ jobs:
           mkdir -p "$evidence/administrative" "$evidence/compiled/baseline" "$evidence/compiled/candidate" "$evidence/proposal"
           echo "CLIFF_EVIDENCE=$evidence" >> "$GITHUB_ENV"
           base=d222ebe6b6aa3db531c5f249e13c26a6a14044e6
-          test "$(git -C candidate rev-parse HEAD^)" = "$base"
+          failed_activation=456ce80d8a6136310273747226fbb0018b9c4628
+          test "$(git -C candidate rev-parse HEAD^)" = "$failed_activation"
+          test "$(git -C candidate rev-parse "$failed_activation^{tree}")" = 3f71f18252d450c7870675b0b76f78d08fc18e4c
+          test "$(git -C candidate rev-parse "$failed_activation^")" = "$base"
           test "$(git -C candidate rev-parse "$base^{tree}")" = 9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325
           test "$(git -C candidate rev-list --parents -n 1 HEAD | wc -w)" -eq 2
           test "$(git -C baseline rev-parse HEAD)" = "$base"
           test "$(git -C baseline rev-parse HEAD^{tree})" = 9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325
           test -z "$(git -C candidate status --porcelain)"
           test -z "$(git -C baseline status --porcelain)"
+          git -C candidate worktree list --porcelain > "$evidence/administrative/worktrees.txt"
+          git -C candidate diff --name-only "$failed_activation" HEAD -- | LC_ALL=C sort > "$evidence/administrative/actual-continuation-delta.txt"
+          cat > "$evidence/administrative/expected-continuation-delta.txt" <<'PATHS'
+          .github/diagnostics/cliff-startup-validation/generated-csharp-uids.json
+          .github/diagnostics/cliff-startup-validation/guard-import-uids.py
+          .github/diagnostics/cliff-startup-validation/manifest.json
+          .github/workflows/terrain-cliff-startup.yml
+          docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/README.md
+          docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/job.log
+          docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/result.json
+          PATHS
+          LC_ALL=C sort -o "$evidence/administrative/expected-continuation-delta.txt" "$evidence/administrative/expected-continuation-delta.txt"
+          diff -u "$evidence/administrative/expected-continuation-delta.txt" "$evidence/administrative/actual-continuation-delta.txt"
           git -C candidate diff --name-only "$base" HEAD -- | LC_ALL=C sort > "$evidence/administrative/actual-delta.txt"
           cat > "$evidence/administrative/expected-delta.txt" <<'PATHS'
           .github/diagnostics/cliff-startup-validation/Checks.cs
           .github/diagnostics/cliff-startup-validation/CliffStartupValidation.csproj
           .github/diagnostics/cliff-startup-validation/Program.cs
           .github/diagnostics/cliff-startup-validation/README.md
+          .github/diagnostics/cliff-startup-validation/generated-csharp-uids.json
+          .github/diagnostics/cliff-startup-validation/guard-import-uids.py
           .github/diagnostics/cliff-startup-validation/manifest.json
           .github/diagnostics/cliff-startup-validation/run-components.sh
           .github/diagnostics/cliff-startup-validation/runtime-proposal.json
           .github/diagnostics/cliff-startup-validation/source-contract.json
           .github/workflows/terrain-cliff-startup.yml
+          docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/README.md
+          docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/job.log
+          docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/result.json
           scripts/csharp/terrain/ChunkTerrainMaterials.cs
           scripts/csharp/terrain/ChunkTerrainStartup.cs
           tools/csharp-runner/Program.cs
@@ -95,6 +116,8 @@ jobs:
           test "$(git hash-object "$helper/source-contract.json")" = 96f14434e293796cd94a419cfff4353ed8a290a8
           test "$(git hash-object "$helper/run-components.sh")" = b1eea6d1881aa3b3027aeb18db80c1134c7473fc
           test "$(git hash-object "$helper/runtime-proposal.json")" = 19be7e5a5cbfb2e15a1dfa1ec7d6a98d6cd56a3b
+          test "$(git hash-object "$helper/generated-csharp-uids.json")" = 767db4b46477cbab8cdca180255cf9572c5c6e9f
+          test "$(git hash-object "$helper/guard-import-uids.py")" = eb97a7a46503fad1258670834c157b89dbf4db19
           test "$(git -C candidate hash-object scripts/csharp/terrain/ChunkTerrainStartup.cs)" = 7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7
           test "$(git -C candidate hash-object scripts/csharp/terrain/ChunkTerrainMaterials.cs)" = 8f78d4ad108ba206b472b4acc65ce2b2354dddaf
           test "$(git -C baseline hash-object scripts/csharp/terrain/ChunkTerrainStartup.cs)" = 305eab0fae4c4683fa5bc2c11572217be51a66a0
@@ -138,6 +161,12 @@ jobs:
             dotnet --list-runtimes
           ) > "$evidence/administrative/dotnet-info.txt"
           uname -a > "$evidence/administrative/uname.txt"
+      - name: Verify the administrative import-sidecar guard controls
+        run: |
+          set -euo pipefail
+          helper="$GITHUB_WORKSPACE/candidate/.github/diagnostics/cliff-startup-validation"
+          python3 -B "$helper/guard-import-uids.py" checks "$CLIFF_EVIDENCE/uid-guard-checks.json" \
+            2>&1 | tee "$CLIFF_EVIDENCE/administrative/uid-guard-checks.log"
       - name: Install the exact shared Godot build and external restore source
         run: |
           set -euo pipefail
@@ -216,7 +245,12 @@ jobs:
         run: |
           set -euo pipefail
           evidence="$CLIFF_EVIDENCE"
+          helper="$GITHUB_WORKSPACE/candidate/.github/diagnostics/cliff-startup-validation"
           for role in baseline candidate; do
+            cp "$evidence/administrative/$role.source.sha256" "$evidence/administrative/$role.source-before-import.sha256"
+            python3 -B "$helper/guard-import-uids.py" before "$GITHUB_WORKSPACE/$role" "$role" \
+              "$helper/generated-csharp-uids.json" "$evidence/administrative/$role.compile-paths.txt" \
+              "$evidence/administrative/$role.source.sha256" "$evidence/administrative/$role.uids-before-import.json"
             bash "$role/.github/scripts/import-godot.sh" "$GODOT_BIN" "$GITHUB_WORKSPACE/$role" "$evidence/administrative/$role-import.log"
             (
               cd "$role"
@@ -226,31 +260,15 @@ jobs:
               find scripts/csharp tools/csharp -type f -name '*.cs' -print | LC_ALL=C sort > "$evidence/administrative/$role.compile-paths-after-import.txt"
             )
             diff -u "$evidence/administrative/$role.compile-paths.txt" "$evidence/administrative/$role.compile-paths-after-import.txt"
-            # The only new import-generated source sidecar belongs to the new
-            # fixture. Record it as generated evidence and guard its actual bytes
-            # from this point; do not replace or relax any original source hash.
-            uid=tools/csharp/CliffStartupFallbackChecks.cs.uid
-            (
-              cd "$role"
-              git ls-files --others --exclude-standard -- scripts tools/csharp tools/csharp-runner config scenes shaders data/caves
-            ) > "$evidence/administrative/$role.untracked-inputs-after-import.txt"
-            while IFS= read -r path; do
-              if [[ "$path" == "$uid" ]]; then continue; fi
-              if [[ "$role" == baseline && "$path" == tools/csharp/CliffStartupFallbackChecks.cs ]]; then continue; fi
-              echo "Unexpected untracked runtime input after import: $role/$path" >&2
-              exit 1
-            done < "$evidence/administrative/$role.untracked-inputs-after-import.txt"
-            if [[ -e "$role/$uid" ]]; then
-              test -f "$role/$uid"
-              test ! -L "$role/$uid"
-              (
-                cd "$role"
-                sha256sum "$uid"
-              ) > "$evidence/administrative/$role.generated-fixture-uid.sha256"
-              cat "$evidence/administrative/$role.generated-fixture-uid.sha256" >> "$evidence/administrative/$role.source.sha256"
-            else
-              printf 'No fixture .cs.uid was generated.\n' > "$evidence/administrative/$role.generated-fixture-uid.absent.txt"
-            fi
+            # Only the83 predeclared absent sidecars for exact protected game
+            # sources may be generated. Tracked UIDs/source bytes stay immutable.
+            # Preserve the original manifest and append actual generated hashes;
+            # the unchanged C# native pin also guards any continued absence.
+            python3 -B "$helper/guard-import-uids.py" after "$GITHUB_WORKSPACE/$role" "$role" \
+              "$helper/generated-csharp-uids.json" "$evidence/administrative/$role.uids-before-import.json" \
+              "$evidence/administrative/$role.compile-paths-after-import.txt" "$evidence/administrative/$role.source.sha256" \
+              "$evidence/administrative/$role.uids-after-import.json" "$evidence/administrative/$role.generated-uids.sha256"
+            cat "$evidence/administrative/$role.generated-uids.sha256" >> "$evidence/administrative/$role.source.sha256"
           done
       - name: Install and identify the actual software Compatibility display
         timeout-minutes: 5
@@ -266,6 +284,10 @@ jobs:
           for role in baseline candidate; do
             dotnet "$CLIFF_VALIDATOR" pin "$GITHUB_WORKSPACE/$role" "$role" "$CLIFF_EVIDENCE/$role.pin.json" \
               > "$CLIFF_EVIDENCE/administrative/$role-pin.out.log" 2> "$CLIFF_EVIDENCE/administrative/$role-pin.err.log"
+            helper="$GITHUB_WORKSPACE/candidate/.github/diagnostics/cliff-startup-validation"
+            python3 -B "$helper/guard-import-uids.py" verify "$GITHUB_WORKSPACE/$role" "$role" \
+              "$helper/generated-csharp-uids.json" "$CLIFF_EVIDENCE/administrative/$role.uids-after-import.json" \
+              "$CLIFF_EVIDENCE/$role.pin.json" "$CLIFF_EVIDENCE/administrative/$role.uids-pinned-before-native.json"
           done
       - name: Require the exact failing original control, repaired startup and unchanged lifetime
         timeout-minutes: 12
@@ -273,6 +295,23 @@ jobs:
           set -euo pipefail
           xvfb-run -a bash candidate/.github/diagnostics/cliff-startup-validation/run-components.sh \
             "$GITHUB_WORKSPACE/baseline" "$GITHUB_WORKSPACE/candidate" "$CLIFF_VALIDATOR" "$CLIFF_EVIDENCE"
+      - name: Verify post-import sidecars against the same pinned native inputs
+        if: always()
+        run: |
+          set -uo pipefail
+          evidence="$RUNNER_TEMP/terrain-cliff-startup"
+          helper="$GITHUB_WORKSPACE/candidate/.github/diagnostics/cliff-startup-validation"
+          status=0
+          for role in baseline candidate; do
+            if test -f "$evidence/$role.pin.json" && test -f "$evidence/administrative/$role.uids-after-import.json"; then
+              python3 -B "$helper/guard-import-uids.py" verify "$GITHUB_WORKSPACE/$role" "$role" \
+                "$helper/generated-csharp-uids.json" "$evidence/administrative/$role.uids-after-import.json" \
+                "$evidence/$role.pin.json" "$evidence/administrative/$role.uids-final.json" || status=1
+            else
+              printf 'UID final verification unavailable for %s: import snapshot/native pin was not completed; no native success inferred.\n' "$role"
+            fi
+          done
+          exit "$status"
       - name: Relay bounded original results without altering their status
         if: always()
         run: |
@@ -284,7 +323,7 @@ jobs:
           finish=("\n::"+token+"::\n").encode()
           cap=2*1024*1024
           payload=bytearray(begin)
-          selected=[]
+          selected=[]; optional=[]
           for label in ("baseline-cliff-startup-fallback","candidate-cliff-startup-fallback","candidate-cliff-refresh-lifetime"):
               stage=root/label
               for name in ("outer.json","audit.json","audit.err.log","strict-runner.err.log","pre-inputs.err.log","post-inputs.err.log"):
@@ -297,8 +336,11 @@ jobs:
                           selected.extend(sorted(directory.glob("*.err.log")))
                           selected.extend(sorted(directory.glob("receipt.json")))
                           selected.extend(sorted(directory.glob("*.semantic.json")))
-                          selected.extend(sorted(directory.glob("*.engine.log")))
-          selected += [root/"adjudicator-checks.json",root/"administrative/validator-build.log",
+                          optional.extend(sorted(directory.glob("*.engine.log")))
+          selected += [root/"administrative/baseline.uids-after-import.json",
+                       root/"administrative/candidate.uids-after-import.json"]
+          selected += optional
+          selected += [root/"uid-guard-checks.json",root/"adjudicator-checks.json",root/"administrative/validator-build.log",
                        root/"administrative/baseline-build.log",root/"administrative/candidate-build.log"]
           for path in selected:
               if not path.is_file():

@@ -1,0 +1,285 @@
+{
+  "schema": 1,
+  "kind": "cliff-startup-component-import-failure",
+  "status": "original-workflow-failure-preserved; reviewed-corrective-checkpoint-activated-with-native-results-pending",
+  "repository": "Hi62384/predator-isle",
+  "branch": "dev/terrain-cliff-startup",
+  "source_commit": "456ce80d8a6136310273747226fbb0018b9c4628",
+  "source_tree": "3f71f18252d450c7870675b0b76f78d08fc18e4c",
+  "parent_commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+  "parent_tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
+  "run": {
+    "id": 46725803112,
+    "url": "https://github.com/Hi62384/predator-isle/actions/runs/46725803112",
+    "job_id": 142923306853,
+    "conclusion": "failure",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Check out the isolated candidate",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Check out the exact original runtime control",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Install the same SDK",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Verify the finite source boundary and identical fixture overlay",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Install the exact shared Godot build and external restore source",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Build the pure adjudicator, two games and identical strict runners",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7
+      },
+      {
+        "name": "Run the unchanged91 native guards and74 owning-controller controls",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8
+      },
+      {
+        "name": "Import both projects with the unchanged scoped authoring-import helper",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 9
+      },
+      {
+        "name": "Install and identify the actual software Compatibility display",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 10
+      },
+      {
+        "name": "Pin immutable compiled inputs before any component process",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 11
+      },
+      {
+        "name": "Require the exact failing original control, repaired startup and unchanged lifetime",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 12
+      },
+      {
+        "name": "Relay bounded original results without altering their status",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13
+      },
+      {
+        "name": "Preserve complete original native and validation evidence on every outcome",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14
+      },
+      {
+        "name": "Post Install the same SDK",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 26
+      },
+      {
+        "name": "Post Check out the exact original runtime control",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 27
+      },
+      {
+        "name": "Post Check out the isolated candidate",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 28
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 29
+      }
+    ]
+  },
+  "verified_before_failure": {
+    "clean_builds": 5,
+    "warnings": 0,
+    "errors": 0,
+    "adjudicator_pure_controls": {
+      "passed": true,
+      "checks": 55,
+      "original_receipt_bytes": 7378,
+      "original_receipt_sha256": "451a474788c0d3125e90f58f41f5034a0a0b798e7e019d21692c5cefde1dc6a5"
+    },
+    "unchanged_native_guard_controls": 91,
+    "unchanged_capture_controller_controls": 74,
+    "baseline_asset_import_helper": "returned successfully",
+    "baseline_original_source_hashes": "all passed after import",
+    "baseline_compiled_hashes": "all passed after import",
+    "baseline_compile_path_inventory": "unchanged",
+    "build_log_counts": [
+      {
+        "path": "validator-build.log",
+        "builds": 1,
+        "zero_warning_summaries": 1,
+        "zero_error_summaries": 1
+      },
+      {
+        "path": "baseline-build.log",
+        "builds": 2,
+        "zero_warning_summaries": 2,
+        "zero_error_summaries": 2
+      },
+      {
+        "path": "candidate-build.log",
+        "builds": 2,
+        "zero_warning_summaries": 2,
+        "zero_error_summaries": 2
+      }
+    ]
+  },
+  "failure": {
+    "phase": "baseline post-import untracked runtime-input guard",
+    "message": "Unexpected untracked runtime input after import: baseline/scripts/csharp/caves/CaveBorderPreparation.cs.uid",
+    "cause": "The new workflow admitted only the new fixture's generated UID; the original pinned runtime also contains existing C# files with no tracked UID.",
+    "not_a_native_component_failure": true,
+    "source_derived_eligible_missing_sidecars": 83,
+    "base_runtime_eligible_missing_sidecars": 82,
+    "fixture_additions": 1,
+    "eligible_count_is_not_actual_generated_count": true,
+    "actual_generated_inventory": "Not adjudicated: the guard stopped at the first unexpected path."
+  },
+  "not_executed": {
+    "candidate_import": true,
+    "display_setup": true,
+    "compiled_native_pin_creation": true,
+    "original_runtime_component": true,
+    "candidate_startup_component": true,
+    "candidate_lifetime_component": true
+  },
+  "native_component_invocations": 0,
+  "semantic_acceptance": null,
+  "optimization_acceptance": null,
+  "corrective_scope": {
+    "runtime_fixture_adjudicator_transport": "unchanged",
+    "change": "Predeclare exact absent source-sidecar pairs from the pinned source trees, validate generation against that list, and preserve actual generated UID bytes for every later input guard.",
+    "unchanged_gates": [
+      "Original tracked input hashes",
+      "Exact compiled C# path inventory",
+      "Original compiled DLL/PDB hashes",
+      "Actual native exit and joined/drained ownership",
+      "Existing native error/leak handling",
+      "180-second / 2 GiB native bounds",
+      "Expected failing original control before repaired startup and unchanged lifetime"
+    ],
+    "no_relaxed_or_reclassified_original_outcome": true,
+    "exact_eligible_sidecars": 83,
+    "per_uid_administrative_byte_bound": 1024,
+    "recoverable_generated_contents": "base64 plus exact byte length and SHA256",
+    "baseline_checkout": "Exact detached d222 worktree from already fetched Git objects; separate work/build directories and unchanged baseline HEAD/tree/cleanliness checks.",
+    "review": "Root and independent scheduler reviewed final helper eb97a7a4, allowlist767db4b4 and workflowa8563dc2. New administrative controls/imports/native cases are pending for this checkpoint."
+  },
+  "preserved_evidence": {
+    "raw_job_log": {
+      "path": "job.log",
+      "git_blob": "f0aad11018b61c6681dbe552692283eb9ad06f5c",
+      "sha256": "6adad551bb053f502de72fc274fa52ffa09f140230e1e243f368c7ff62866b8d",
+      "bytes": 929775
+    },
+    "artifact": {
+      "id": 15532480419,
+      "name": "cliff-startup-component-evidence",
+      "size_in_bytes": 6620776,
+      "url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15532480419",
+      "archive_download_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15532480419/zip",
+      "expired": false,
+      "created_at": "2026-12-01T19:33:50Z",
+      "expires_at": "2026-12-08T19:33:47Z",
+      "updated_at": "2026-12-01T19:33:50Z",
+      "digest": "sha256:2c0d7b813bf39e7c3022129e0dd1546ba86b1eb8ac79109c0d281e49ffe40259",
+      "workflow_run": {
+        "id": 46725803112,
+        "repository_id": 1416151977,
+        "head_repository_id": 1416151977,
+        "head_branch": "dev/terrain-cliff-startup",
+        "head_sha": "456ce80d8a6136310273747226fbb0018b9c4628"
+      }
+    },
+    "complete_relay_files": [
+      {
+        "path": "/home/runner/work/_temp/terrain-cliff-startup/adjudicator-checks.json",
+        "bytes": 7378,
+        "sha256": "451a474788c0d3125e90f58f41f5034a0a0b798e7e019d21692c5cefde1dc6a5",
+        "independently_reconstructed_and_sha256_verified": true
+      },
+      {
+        "path": "/home/runner/work/_temp/terrain-cliff-startup/administrative/validator-build.log",
+        "bytes": 249,
+        "sha256": "d4473ec64b67d89b083042b50192f8ace825b94dc34a3680cb894cabbfb2add0",
+        "independently_reconstructed_and_sha256_verified": true
+      },
+      {
+        "path": "/home/runner/work/_temp/terrain-cliff-startup/administrative/baseline-build.log",
+        "bytes": 58173,
+        "sha256": "26921de66dbdbc313ccb076b9d135460c1517cf706af0e3a474b04938ef53516",
+        "independently_reconstructed_and_sha256_verified": true
+      },
+      {
+        "path": "/home/runner/work/_temp/terrain-cliff-startup/administrative/candidate-build.log",
+        "bytes": 58256,
+        "sha256": "2c2112275166bcf38ac515eff79bedb6f1650dec00dee20131d4d079d641e074",
+        "independently_reconstructed_and_sha256_verified": true
+      }
+    ],
+    "absent_native_stage_files": [
+      "/home/runner/work/_temp/terrain-cliff-startup/baseline-cliff-startup-fallback/outer.json",
+      "/home/runner/work/_temp/terrain-cliff-startup/baseline-cliff-startup-fallback/audit.json",
+      "/home/runner/work/_temp/terrain-cliff-startup/baseline-cliff-startup-fallback/audit.err.log",
+      "/home/runner/work/_temp/terrain-cliff-startup/baseline-cliff-startup-fallback/strict-runner.err.log",
+      "/home/runner/work/_temp/terrain-cliff-startup/baseline-cliff-startup-fallback/pre-inputs.err.log",
+      "/home/runner/work/_temp/terrain-cliff-startup/baseline-cliff-startup-fallback/post-inputs.err.log",
+      "/home/runner/work/_temp/terrain-cliff-startup/candidate-cliff-startup-fallback/outer.json",
+      "/home/runner/work/_temp/terrain-cliff-startup/candidate-cliff-startup-fallback/audit.json",
+      "/home/runner/work/_temp/terrain-cliff-startup/candidate-cliff-startup-fallback/audit.err.log",
+      "/home/runner/work/_temp/terrain-cliff-startup/candidate-cliff-startup-fallback/strict-runner.err.log",
+      "/home/runner/work/_temp/terrain-cliff-startup/candidate-cliff-startup-fallback/pre-inputs.err.log",
+      "/home/runner/work/_temp/terrain-cliff-startup/candidate-cliff-startup-fallback/post-inputs.err.log",
+      "/home/runner/work/_temp/terrain-cliff-startup/candidate-cliff-refresh-lifetime/outer.json",
+      "/home/runner/work/_temp/terrain-cliff-startup/candidate-cliff-refresh-lifetime/audit.json",
+      "/home/runner/work/_temp/terrain-cliff-startup/candidate-cliff-refresh-lifetime/audit.err.log",
+      "/home/runner/work/_temp/terrain-cliff-startup/candidate-cliff-refresh-lifetime/strict-runner.err.log",
+      "/home/runner/work/_temp/terrain-cliff-startup/candidate-cliff-refresh-lifetime/pre-inputs.err.log",
+      "/home/runner/work/_temp/terrain-cliff-startup/candidate-cliff-refresh-lifetime/post-inputs.err.log"
+    ],
+    "credential_pattern_scan": "clear"
+  },
+  "limitations": [
+    "No native component passed or failed because none launched.",
+    "The recorded format-byte budget is not a process-memory measurement.",
+    "No rendered startup, movement, performance, Windows or finalizer-cause acceptance follows from this run.",
+    "The primary repair PR and primary branch remain unchanged."
+  ]
+}

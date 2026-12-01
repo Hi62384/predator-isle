@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "status": "source_checkpoint_activated_for_finite_component_validation",
+  "status": "reviewed-import-guard-correction-activated; native-component-results-pending",
   "repository": "Hi62384/predator-isle",
   "intended_branch": "dev/terrain-cliff-startup",
-  "parent_commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
-  "parent_tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
-  "changed_path_count_including_this_manifest": 14,
+  "parent_commit": "456ce80d8a6136310273747226fbb0018b9c4628",
+  "parent_tree": "3f71f18252d450c7870675b0b76f78d08fc18e4c",
+  "changed_path_count_including_this_manifest": 7,
   "files": [
     {
       "path": "scripts/csharp/terrain/ChunkTerrainStartup.cs",
@@ -94,12 +94,47 @@
     {
       "path": ".github/workflows/terrain-cliff-startup.yml",
       "group": "workflow",
-      "git_blob": "9e0a5513433f4feb4560a72de4610fd2638a613d",
-      "bytes": 21358,
-      "sha256": "dbdfa9f223ef323dda10e7ab345e1b5515d678f7bc3c875eb9a40dd027b567f4"
+      "git_blob": "a8563dc2833b04f816fc457ce3ec5b6380676528",
+      "bytes": 25597,
+      "sha256": "49cf251847aa186987ada8333a1251ab1fbe06661dda7da9bbb6f286bab5a71f"
+    },
+    {
+      "path": ".github/diagnostics/cliff-startup-validation/guard-import-uids.py",
+      "group": "administrative-import-bookkeeping",
+      "git_blob": "eb97a7a46503fad1258670834c157b89dbf4db19",
+      "sha256": "bcca453224a90d756ab7b4b418037ee69aa8b820e9689cf33115f5e1c62f9051",
+      "bytes": 22863
+    },
+    {
+      "path": ".github/diagnostics/cliff-startup-validation/generated-csharp-uids.json",
+      "group": "exact-pinned-source-sidecar-policy",
+      "git_blob": "767db4b46477cbab8cdca180255cf9572c5c6e9f",
+      "sha256": "62e2a94a8c12d781a9e817fa83856ae78f859f8979b7856544949103ae37b79a",
+      "bytes": 19387
+    },
+    {
+      "path": "docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/README.md",
+      "git_blob": "9964534af68c29075c5873c5e37784d1d617fac1",
+      "group": "preserved-first-import-failure",
+      "sha256": "cf594bacd443e27e9959323ea9e6f6076201a72e3bbdde3a74979b42a98e09de",
+      "bytes": 4111
+    },
+    {
+      "path": "docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/result.json",
+      "git_blob": "915c1405da310a59c5c29c17c1df3fe3171b3c10",
+      "group": "preserved-first-import-failure",
+      "sha256": "56f086208812a7bf8c3a4cecc5145984a10fa4aaf57ebc6ee15b3691ae5a0c59",
+      "bytes": 11826
+    },
+    {
+      "path": "docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/job.log",
+      "git_blob": "f0aad11018b61c6681dbe552692283eb9ad06f5c",
+      "group": "preserved-first-import-failure",
+      "sha256": "6adad551bb053f502de72fc274fa52ffa09f140230e1e243f368c7ff62866b8d",
+      "bytes": 929775
     }
   ],
-  "declaration": "The original runtime remains a rejected native1/semanticfalse process. A separate C# evidence adjudicator recognizes only the fully specified expected control after all functional cases. Candidate and unchanged lifetime require native0/semantictrue. Any unrelated failure stops the remaining sequence.",
+  "declaration": "Expected native sequence: require the original runtime's sole specified native1/semanticfalse rejection after all functional cases, then candidate native0/semantictrue with identical canonical layer hashes and unchanged lifetime native0. The first attempt never launched these cases. An unrelated failure still stops the sequence.",
   "source_boundary": {
     "runtime_changes": 2,
     "identical_fixture_changes": 3,
@@ -110,7 +145,7 @@
       "full-world rendered diagnostic",
       "performance threshold or allowance change"
     ],
-    "source_guards": "Exact parent/tree/path delta and executable blob pins before build; source/compile-path/compiled identities before imports and natives; known new .cs.uid sidecar admitted only after import and then protected. Existing source hashes are not replaced.",
+    "source_guards": "Exact 456/tree3f71 parent and d222/tree9ea ancestor; seven direct and nineteen cumulative changed paths. All original tracked source/UID hashes,431 C# paths and compiled identities remain protected. Exactly83 source-derived initially absent sidecars may be generated; their actual bytes/hash or continued absence bind to the unchanged C# full native input pin.",
     "report_outputs": [
       "data/csharp_check_cliff-startup-fallback_latest.json",
       "data/csharp_check_cliff-refresh-lifetime_latest.json",
@@ -149,7 +184,14 @@
     "owning_controller_source_git_blob": "4d03abff16b59ccd058f418467d728e8e29168df",
     "original_owning_controller_checks": 74,
     "new_adjudicator": "Pure C# controls execute before the native tests. JSON mutations are parsed again as real evidence; key controls require their specific rejection reason, and changed canonical layers keep stdout/semantic observations synchronized.",
-    "no_execution_claim": true
+    "first_attempt_execution": {
+      "new_adjudicator": 55,
+      "unchanged_native_guards": 91,
+      "unchanged_capture_controls": 74,
+      "passed": true,
+      "native_component_cases": 0
+    },
+    "new_administrative_import_guard": "Pure parsing/eligibility/temporary-file controls declared; execution pending for this checkpoint."
   },
   "capture_limits": {
     "per_native_deadline_seconds": 180,
@@ -171,7 +213,7 @@
     "relay_per_file_bytes": 262144
   },
   "limitations": [
-    "No build, native run or outcome is claimed by this source manifest.",
+    "The original attempt's five clean builds and55/91/74 controls are preserved; this continuation's new administrative controls, imports and all three native component cases remain pending at activation.",
     "Fixture later loads the fallback intentionally; whole-fixture memory/time is not an optimization measurement.",
     "Exact material input/layer parity does not prove pixels or full-world motion.",
     "No earlier native crash cause or resolution is established.",
@@ -185,14 +227,74 @@
     "manifest_git_blob": "ba53b915d18eb447ecd52ebac6f8d00062e6dcb4"
   },
   "root_activation_review": {
-    "all13_source_payloads_independently_byte_and_sha256_verified": true,
-    "production_diffs_reviewed": true,
-    "fixture_ownership_independently_reviewed": true,
-    "unchanged_native_guards_and_semantic_writer_checked": true,
-    "pure_negative_control_json_type_and_hash_gate_correction_reviewed": true,
-    "exact_parent_and14_path_delta_required": true,
-    "compilation_and_native_outcomes": "pending",
+    "all_new_source_payloads_independently_byte_and_sha256_verified": true,
+    "exact_83_entry_policy_independently_derived": true,
+    "helper_full_source_reviewed": true,
+    "final_base64_and_bounded_relay_delta_reviewed": true,
+    "scheduler_independent_review": "No concrete source blocker in final helper/policy/workflow",
+    "runtime_fixture_adjudicator_transport_unchanged_from_456": true,
+    "engine_build_original_guard_and_native_sequence_blocks_unchanged": true,
+    "exact_direct_parent_delta": 7,
+    "exact_cumulative_d222_delta": 19,
+    "original_failure_and_complete_log_preserved": true,
+    "compilation_import_and_native_outcomes": "pending for this continuation",
     "primary_branch_or_repair_pr_changes": false,
     "component_success_required_before_rendered_candidate_activation": true
-  }
+  },
+  "prior_activation": {
+    "commit": "456ce80d8a6136310273747226fbb0018b9c4628",
+    "tree": "3f71f18252d450c7870675b0b76f78d08fc18e4c",
+    "manifest_blob": "b4db5006eb8d1758c6dea9975c035ab24a1e3896",
+    "parent_commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+    "parent_tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
+    "root_activation_review": {
+      "all13_source_payloads_independently_byte_and_sha256_verified": true,
+      "production_diffs_reviewed": true,
+      "fixture_ownership_independently_reviewed": true,
+      "unchanged_native_guards_and_semantic_writer_checked": true,
+      "pure_negative_control_json_type_and_hash_gate_correction_reviewed": true,
+      "exact_parent_and14_path_delta_required": true,
+      "compilation_and_native_outcomes": "pending",
+      "primary_branch_or_repair_pr_changes": false,
+      "component_success_required_before_rendered_candidate_activation": true
+    },
+    "run_id": 46725803112,
+    "job_id": 142923306853,
+    "conclusion": "failure during baseline import bookkeeping; zero native component cases launched",
+    "result_path": "docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/result.json"
+  },
+  "runtime_base_commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+  "runtime_base_tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
+  "cumulative_changed_path_count_from_runtime_base": 19,
+  "import_guard": {
+    "policy_blob": "767db4b46477cbab8cdca180255cf9572c5c6e9f",
+    "helper_blob": "eb97a7a46503fad1258670834c157b89dbf4db19",
+    "source_derived_eligible_sidecars": 83,
+    "base_game_sources": 430,
+    "overlaid_game_sources": 431,
+    "initial_absence_required": true,
+    "symlinks_rejected": true,
+    "actual_generated_contents": "bounded base64, byte length and SHA256",
+    "maximum_bytes_per_uid": 1024,
+    "original_source_hashes_preserved": true,
+    "compiled_inventory_unchanged": true,
+    "present_and_absent_sidecars_bound_to_native_input_pin": true,
+    "post_native_verification": true,
+    "scope": "Administrative file/import bookkeeping only; native runtime and migration acceptance stay in unchanged C#."
+  },
+  "checkout": {
+    "candidate_fetch_depth": 3,
+    "original_control": "Detached d222 worktree using the already fetched exact Git objects",
+    "source_and_build_directories": "Separate baseline and candidate working directories",
+    "baseline_identity_guards_unchanged": true
+  },
+  "direct_changed_paths": [
+    ".github/diagnostics/cliff-startup-validation/generated-csharp-uids.json",
+    ".github/diagnostics/cliff-startup-validation/guard-import-uids.py",
+    ".github/diagnostics/cliff-startup-validation/manifest.json",
+    ".github/workflows/terrain-cliff-startup.yml",
+    "docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/README.md",
+    "docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/job.log",
+    "docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/result.json"
+  ]
 }
