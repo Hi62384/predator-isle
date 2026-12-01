@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "source_commit": "c0b8ddf6ca244cf7020ea0ac81b072ed9d2337ac",
+  "run": 46758046960,
+  "job": 143038907714,
+  "conclusion": "failure",
+  "phase": "Provision and identify Compatibility plus its auxiliary compression device",
+  "exit_code": 124,
+  "observed_failure": "Bounded 180-second apt install was terminated after starting and retrying the 17.5MB mesa-vulkan-drivers 25.2.8-0ubuntu0.24.04.5 download from the recorded EC2 HTTP Ubuntu mirror. Exact underlying server/network cause is not established.",
+  "component_native_invocations": 0,
+  "known_component_relay_files_missing": 18,
+  "builds_warning_error_free": 5,
+  "uid_imports": [
+    {
+      "absent_count": 83,
+      "allowed_count": 83,
+      "phase": "before-import",
+      "present_count": 0,
+      "role": "baseline"
+    },
+    {
+      "absent_count": 0,
+      "allowed_count": 83,
+      "phase": "after-import",
+      "present_count": 83,
+      "role": "baseline"
+    },
+    {
+      "absent_count": 83,
+      "allowed_count": 83,
+      "phase": "before-import",
+      "present_count": 0,
+      "role": "candidate"
+    },
+    {
+      "absent_count": 0,
+      "allowed_count": 83,
+      "phase": "after-import",
+      "present_count": 83,
+      "role": "candidate"
+    }
+  ],
+  "selected_original_payloads_verified": 7,
+  "raw_job": {
+    "sha256": "fc376530ac31dae36467f502f6927fa495d08083728e46c971124b90c31546f2",
+    "bytes": 1524033
+  },
+  "artifact": {
+    "id": 15546169115,
+    "bytes": 6842614,
+    "sha256": "911a24355031e79d2eef31954a01014c2f6a0749d50a29d17d7655edd579ac5a"
+  },
+  "correction": {
+    "commit": "c088b4de7f8afaa87790f574394e0a1a447791d3",
+    "tree": "c7819d25b90d505e904978ac34abbf757f752585",
+    "workflow_blob": "8f36c8bb1841d871b1357e8ebe65cd08ac2c1ed8",
+    "workflow_sha256": "d3688b46b15fb617424b1d2d55ac97d2d41db316240d23accfcdc64c0ccebaf4",
+    "manifest_blob": "d23db0ecfb9fbedde0a03d56005b88334fe5861f",
+    "runtime_changed": false,
+    "native_limits_changed": false,
+    "remote_verified": true
+  },
+  "scope": "Infrastructure preparation only. Original build/import successes are retained; no component acceptance, package-download success, ownership closure or performance conclusion is inferred.",
+  "generated_uid_original_contents_verified": 166,
+  "original_selected_build_log_passes": 5
+}

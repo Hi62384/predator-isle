@@ -1,0 +1,159 @@
+{
+  "schema": "cliff-https-provisioning-proposal-v1",
+  "repository": "Hi62384/predator-isle",
+  "status": "inert_source_proposal_no_execution",
+  "required_direct_parent": "c0b8ddf6ca244cf7020ea0ac81b072ed9d2337ac",
+  "original_workflow_blob": "a36908473a9148e1eba33eab8c17ed641fbc8f8e",
+  "files": [
+    {
+      "path": ".github/workflows/terrain-cliff-startup.yml",
+      "blob": "8f36c8bb1841d871b1357e8ebe65cd08ac2c1ed8",
+      "utf8_bytes": 32047
+    }
+  ],
+  "reason": {
+    "supplied_by_parent": true,
+    "run": 46758046960,
+    "job": 143038907714,
+    "failed_phase": "APT dependency installation, before any native component invocation",
+    "observed_download": "mesa-vulkan-drivers 25.2.8-0ubuntu0.24.04.5 from http://us-west-2.ec2.archive.ubuntu.com/ubuntu",
+    "observed_download_bytes_approx": 17500000,
+    "install_exit": 124,
+    "install_deadline_seconds": 180,
+    "interpretation": "An infrastructure download stall. This proposal does not change game code, package versions or native acceptance to hide it."
+  },
+  "changes": [
+    "Require the exact c0b8dd direct parent; no ref mutation is included. A changed remote head must be reconciled explicitly before activation.",
+    "Write a fresh temporary deb822 source file containing only official Ubuntu HTTPS archive/security URIs, with Noble base/updates/backports/security and main/restricted/universe/multiverse components signed by the installed Ubuntu archive keyring.",
+    "Pass identical explicit Dir::Etc::sourcelist/sourceparts, Dir::State::lists and private Dir::Cache options to both update and install. Empty temporary sourceparts/private lists and caches prevent the host EC2 repository/index cache from supplying downloads.",
+    "Record actual source text, option paths, source/keyring hashes, APT/keyring/CA versions, architectures, selected package policy, installed versions and original update/install logs; no expected repository/package/keyring hash is invented.",
+    "Move the existing provisioning/capability step before Godot archive acquisition and game/controller builds/imports, after evidence creation and source/UID controls.",
+    "Delay only persistence of the existing verified Vulkan/XDG environment until the original post-import location, using a recorded SHA-checked environment file. Build/import do not receive new Vulkan selection variables.",
+    "Append eight administrative evidence files to the existing bounded relay; original critical native priority and all byte caps remain."
+  ],
+  "source_selection": {
+    "archive": "https://archive.ubuntu.com/ubuntu/",
+    "archive_suites": [
+      "noble",
+      "noble-updates",
+      "noble-backports"
+    ],
+    "security": "https://security.ubuntu.com/ubuntu/",
+    "security_suites": [
+      "noble-security"
+    ],
+    "components": [
+      "main",
+      "restricted",
+      "universe",
+      "multiverse"
+    ],
+    "signed_by": "/usr/share/keyrings/ubuntu-archive-keyring.gpg",
+    "types": [
+      "deb"
+    ],
+    "package_names": [
+      "xvfb",
+      "xauth",
+      "libgl1-mesa-dri",
+      "libglx-mesa0",
+      "mesa-utils",
+      "libvulkan1",
+      "mesa-vulkan-drivers",
+      "vulkan-tools"
+    ],
+    "no_version_override": true,
+    "no_allow_downgrade": true,
+    "no_unauthenticated_or_insecure_override": true,
+    "system_source_files_modified": false,
+    "installed_packages_still_use_normal_apt_dpkg": true
+  },
+  "unchanged": {
+    "apt_update_seconds": 150,
+    "apt_install_seconds": 180,
+    "acquire_retries": 1,
+    "http_timeout_seconds": 20,
+    "https_timeout_seconds": 20,
+    "dpkg_lock_timeout_seconds": 20,
+    "timeout_kill_grace_seconds": 5,
+    "gl_capability_seconds": 30,
+    "vk_capability_seconds": 30,
+    "provisioning_step_minutes": 8,
+    "job_minutes": 40,
+    "native_seconds": 180,
+    "native_memory_mib": 2048,
+    "relay_per_file_bytes": 262144,
+    "relay_total_bytes": 2097152,
+    "native_process_order": "original cliff control, candidate cliff startup, candidate cliff refresh lifetime; first unexpected outcome stops",
+    "fixture_runtime_runner_adjudicator_and_source_pe_uid_guards": "unchanged",
+    "action_engine_and_helper_sha_pins": "unchanged"
+  },
+  "added_read_only_policy_record": {
+    "command": "apt-cache with the same isolated options: policy for the unchanged eight package names",
+    "deadline_seconds": 30,
+    "meaning": "Observed candidate versions/origins; not a download, install or native acceptance gate."
+  },
+  "source_checks": {
+    "full_reversal_exact": true,
+    "provision_reversal_exact": true,
+    "source_code_unchanged": true,
+    "sha_pins_unchanged_except_parent": true,
+    "apt_update_deadline": 150,
+    "apt_install_deadline": 180,
+    "gl_capability_deadline": 30,
+    "vk_capability_deadline": 30,
+    "native_deadline": 180,
+    "native_memory_mib": 2048,
+    "outer_provision_step_minutes": 8,
+    "relay_total_bytes": 2097152,
+    "relay_file_bytes": 262144,
+    "expected_parent": "c0b8ddf6ca244cf7020ea0ac81b072ed9d2337ac"
+  },
+  "primary_references": [
+    {
+      "url": "https://manpages.ubuntu.com/manpages/noble/man8/apt-get.8.html",
+      "sections": [
+        "OPTIONS: -o",
+        "FILES: SourceList, SourceParts, Archives, Lists"
+      ],
+      "supports": "Explicit per-command configuration paths; update/install source selection; normal installed-version semantics."
+    },
+    {
+      "url": "https://manpages.ubuntu.com/manpages/noble/man5/apt.conf.5.html",
+      "sections": [
+        "DIRECTORIES"
+      ],
+      "supports": "Absolute custom source/list/cache locations and separate package/source cache files."
+    },
+    {
+      "url": "https://manpages.ubuntu.com/manpages/noble/man5/sources.list.5.html",
+      "sections": [
+        "DEB822-STYLE FORMAT",
+        "THE DEB AND DEB-SRC TYPES: OPTIONS",
+        "URI SPECIFICATION"
+      ],
+      "supports": ".sources fields, Signed-By keyring verification and HTTPS transport."
+    },
+    {
+      "url": "https://documentation.ubuntu.com/project/how-ubuntu-is-made/concepts/package-archive/",
+      "sections": [
+        "Security update propagation"
+      ],
+      "supports": "Official archive.ubuntu.com and security.ubuntu.com roles."
+    }
+  ],
+  "limits": [
+    "Source reviewed only: no local shell/YAML execution, APT/network test, build, engine, CI or ref write was performed for this proposal.",
+    "The HTTPS change removes the recorded EC2 HTTP source dependency; it does not guarantee current mirror availability or a successful install within the unchanged deadlines.",
+    "Actual selected package versions are recorded at execution; no downgrade or exact old-version assumption is introduced.",
+    "The original infrastructure failure and all preceding native/reference failures remain evidence, and no cliff optimization or old native crash is declared fixed."
+  ],
+  "independent_review": {
+    "reviewer": "/root/terrain_rendering",
+    "exact_base": "a36908473a9148e1eba33eab8c17ed641fbc8f8e",
+    "exact_proposal": "8f36c8bb1841d871b1357e8ebe65cd08ac2c1ed8",
+    "result": "No concrete APT/source-isolation/heredoc/array/order blocker found.",
+    "scope": "Read-only source review; installed-package database intentionally remains shared; build/import environment activation ordering and failure propagation preserved.",
+    "execution_performed": false
+  }
+}
