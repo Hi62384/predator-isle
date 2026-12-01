@@ -136,6 +136,10 @@ internal static class Program
                     foreach(string error in errors.Take(4))Show(error,128*1024,true);
                     if(errors.Length>4)Metadata(new{role,omitted_native_stderr_files=errors.Length-4,reason="Bounded relay; all original text remains in the artifact."});
                 }
+                // These are separate workflow checks, not native acceptance.
+                // Preserve their actual exits and a bounded diff even on failure.
+                Show(Path.Combine(root,"administrative",role+"-exits.txt"),4096,true,false);
+                Show(Path.Combine(root,"administrative",role+"-after-guards.txt"),128*1024,false,false);
                 Show(Path.Combine(evidence,"launcher.launch.json"),128*1024,true,false);
                 Show(Path.Combine(evidence,"launcher.err.txt"),128*1024,true,false);
                 Show(Path.Combine(evidence,"launcher.out.txt"),128*1024,true,false);
@@ -148,7 +152,7 @@ internal static class Program
                 Show(Path.Combine(evidence,"bootstrap.err.txt"),128*1024,true,false);
                 Show(Path.Combine(evidence,"bootstrap.out.txt"),128*1024,true,false);
             }
-            foreach(string name in new[]{"storage-control.json","storage-game.json","storage-release.json","storage-cleanup.json"})
+            foreach(string name in new[]{"baseline-resumption.json","storage-control.json","storage-game.json","storage-release.json","storage-cleanup.json"})
                 Show(Path.Combine(root,"administrative",name),24*1024,true,false);
             foreach(string name in new[]{"storage-prepare.log","storage-cleanup.log"})
                 Show(Path.Combine(root,"administrative",name),24*1024,false,false);

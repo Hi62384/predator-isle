@@ -1,4 +1,4 @@
-name: Bounded managed finalizer diagnostic
+name: Baseline-only managed finalizer resumption
 on:
   push:
     branches: ['dev/terrain-finalizer-diagnostics']
@@ -27,12 +27,6 @@ jobs:
           fetch-depth: 1
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          path: candidate
-          ref: deba1808b4559b6af25845025fb3376d9747049a
-          persist-credentials: false
-          fetch-depth: 1
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
           path: baseline
           ref: d222ebe6b6aa3db531c5f249e13c26a6a14044e6
           persist-credentials: false
@@ -49,15 +43,49 @@ jobs:
           mkdir -p "$diagnostic_root/administrative"
           echo "FINALIZER_ROOT=$diagnostic_root" >> "$GITHUB_ENV"
           git -C controller rev-parse HEAD > "$diagnostic_root/administrative/controller-commit.txt"
+          controller_parent=$(git -C controller cat-file -p HEAD | sed -n '/^$/q; s/^parent //p')
+          test "$controller_parent" = 554073b0959c613330dbe411afbcb81767be86ff
+          printf '%s\n' "$controller_parent" > "$diagnostic_root/administrative/controller-parent.txt"
           dotnet --info > "$diagnostic_root/administrative/dotnet-info.txt"
+          cat > "$diagnostic_root/administrative/baseline-resumption.json" <<'JSON'
+          {
+            "schema": 1,
+            "kind": "baseline-only-resumption",
+            "required_controller_parent": "554073b0959c613330dbe411afbcb81767be86ff",
+            "baseline_source_commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+            "candidate_replayed": false,
+            "prior_candidate_observation": {
+              "source_commit": "deba1808b4559b6af25845025fb3376d9747049a",
+              "source_run": 46709360854,
+              "source_job": 142864289012,
+              "native_exit_code": 0,
+              "semantic_checks": 3914,
+              "guarded_inputs_unchanged": 1364,
+              "capture_sha256": "ec0a9150ebca55e0285e6dc4f3f96241038d613524cd1cc959df4db032b90d76",
+              "strict_receipt_sha256": "c78aa42dc3646d9fb0e23b4604771321a8b9c959ba831bfa9546ac354122ad7c",
+              "semantic_sha256": "bca6e043fea991b2812a089cf27d8c382dac08ff12de2cf1aec67ccb617dbe91",
+              "executed_game_pe_sha256": "e62579393193915821243d5b1c97d3acd2463e1cfbdc8d66a8afdcefe0d97b6e",
+              "executed_game_mvid": "07ebb55d-8368-4131-93d6-de68fa370790",
+              "actual_coreclr_version": "8.0.34",
+              "recovery_bundle_git_blob": "46da505e23fa46665ba3060d85d9d100939dacb5",
+              "original_workflow_conclusion": "failure",
+              "original_after_guard_exit": 1
+            },
+            "scope": "Prior candidate facts are linked evidence, not a newly executed or reclassified run. Only the baseline is built/imported/launched here, after a fresh bounded capability control. Both original generated-report guard failure and earlier native134 remain preserved. No performance acceptance or finalizer-cause claim.",
+            "postrun_generated_outputs": [
+              "data/csharp_check_live-procedural-cave_latest.json",
+              "data/csharp_runner_latest.json"
+            ]
+          }
+          JSON
           test "$(git -C controller hash-object .github/diagnostics/finalizer/RuntimeReceipt.cs)" = 566ecc53ed416c84d9225e3a92ee4e4dea81e98d
-          test "$(git -C controller hash-object .github/diagnostics/finalizer/Program.cs)" = 9a83958653716312614aaa48b36b21fca6269bf6
+          test "$(git -C controller hash-object .github/diagnostics/finalizer/Program.cs)" = e8a85fb071e935d66500bbcc67538bd8d46831a3
           test "$(git -C controller hash-object .github/diagnostics/finalizer/FinalizerDiagnostic.csproj)" = dd48465b3f4675847b71f43a8c4fe803b288f984
           test "$(git -C controller hash-object .github/diagnostics/finalizer/DumpStorage.cs)" = ec8b06ea96d353812fc75c27841ffe0a58efd07a
           test "$(git -C controller hash-object .github/diagnostics/finalizer/dump-storage.sh)" = ddad463eede418e666fd250a335cafa2c1a531be
-          for role in candidate baseline; do
+          for role in baseline; do
             target="$GITHUB_WORKSPACE/$role"
-            if test "$role" = candidate; then expected=deba1808b4559b6af25845025fb3376d9747049a; else expected=d222ebe6b6aa3db531c5f249e13c26a6a14044e6; fi
+            expected=d222ebe6b6aa3db531c5f249e13c26a6a14044e6
             test "$(git -C "$target" rev-parse HEAD)" = "$expected"
             test -z "$(git -C "$target" status --porcelain)"
             test ! -e "$target/override.cfg"
@@ -75,7 +103,7 @@ jobs:
             test "$(git -C "$target" hash-object tools/csharp/NativeFinalizerRuntimeReceipt.cs)" = 566ecc53ed416c84d9225e3a92ee4e4dea81e98d
             git -C "$target" diff --exit-code HEAD -- . ':(exclude)NuGet.Config'
           done
-          cp candidate/NuGet.Config "$diagnostic_root/restore.config"
+          cp baseline/NuGet.Config "$diagnostic_root/restore.config"
       - name: Install pinned tools before any game launch
         shell: bash
         run: |
@@ -133,12 +161,12 @@ jobs:
           # Then one deliberate synthetic child must terminate nonzero; only
           # this control treats verified exception/capture as expected success.
           dotnet "$FINALIZER_HELPER" control "$DUMP_TOOL" /usr/bin/gdb "$FINALIZER_ROOT/control"
-      - name: Build and import both exact targets with only the diagnostic source overlay
+      - name: Build and import the exact baseline with only the diagnostic source overlay
         timeout-minutes: 18
         shell: bash
         run: |
           set -euo pipefail
-          for role in candidate baseline; do
+          for role in baseline; do
             target="$GITHUB_WORKSPACE/$role"
             (
               cd "$target"
@@ -154,14 +182,14 @@ jobs:
               test "$(git ls-files --others --exclude-standard -- '*.cs' '*.csproj')" = tools/csharp/NativeFinalizerRuntimeReceipt.cs
             )
           done
-      - name: Candidate once, then baseline only after a completely clean candidate
+      - name: Baseline once; prior clean candidate is retained without replay
         timeout-minutes: 18
         shell: bash
         run: |
           set -euo pipefail
-          for role in candidate baseline; do
+          for role in baseline; do
             target="$GITHUB_WORKSPACE/$role"
-            if test "$role" = candidate; then source=deba1808b4559b6af25845025fb3376d9747049a; else source=d222ebe6b6aa3db531c5f249e13c26a6a14044e6; fi
+            source=d222ebe6b6aa3db531c5f249e13c26a6a14044e6
             (
               cd "$target"
               test ! -e override.cfg
@@ -175,7 +203,9 @@ jobs:
               set -e
               cd "$target"
               sha256sum --check "$FINALIZER_ROOT/administrative/$role-compiled.sha256"
-              git diff --exit-code HEAD -- . ':(exclude)NuGet.Config'
+              # Exact generated outputs only; the strict runner validates and archives them.
+              # Pre-run and post-import tracked-input checks retain their original scope.
+              git diff --exit-code HEAD -- . ':(exclude)NuGet.Config' ':(exclude,literal)data/csharp_check_live-procedural-cave_latest.json' ':(exclude,literal)data/csharp_runner_latest.json'
               test "$(git hash-object tools/csharp/NativeFinalizerRuntimeReceipt.cs)" = 566ecc53ed416c84d9225e3a92ee4e4dea81e98d
               test "$(git hash-object tools/csharp-runner/Program.cs)" = e8bde014a65e7eacbabc7061419012973e1776e9
               test "$(git ls-files --others --exclude-standard -- '*.cs' '*.csproj')" = tools/csharp/NativeFinalizerRuntimeReceipt.cs
@@ -238,5 +268,4 @@ jobs:
           path: |
             ${{ runner.temp }}/finalizer-capture/administrative/
             ${{ runner.temp }}/finalizer-capture/control/evidence/
-            ${{ runner.temp }}/finalizer-capture/candidate/evidence/
             ${{ runner.temp }}/finalizer-capture/baseline/evidence/

@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "status": "Source-reviewed baseline-only resumption activated for one hosted run; compilation, capability and baseline outcome pending at commit creation.",
+  "repository": "Hi62384/predator-isle",
+  "required_direct_parent": "554073b0959c613330dbe411afbcb81767be86ff",
+  "source_files": [
+    {
+      "path": ".github/diagnostics/finalizer/Program.cs",
+      "old_git_blob": "9a83958653716312614aaa48b36b21fca6269bf6",
+      "kind": "program",
+      "blob": "e8a85fb071e935d66500bbcc67538bd8d46831a3",
+      "bytes": 50185,
+      "sha256": "b990a38f12c13d5f0db2454d00dd0bd28a64ed0ee8fec041ca2bba3489b826d2",
+      "delta": "Only Emit: relay actual administrative role-exits.txt (4KiB whole-file cap), role-after-guards.txt (128KiB prefix cap with original SHA/bytes and omission disclosure), and baseline-resumption.json. Existing total1MiB console budget unchanged."
+    },
+    {
+      "path": ".github/workflows/terrain-finalizer-capture.yml",
+      "old_git_blob": "c69b54fa8bdab38213aa473ab406f006935b28a3",
+      "kind": "workflow",
+      "blob": "626691c3504b74ca958a618a1cb27630228576b8",
+      "bytes": 17743,
+      "sha256": "45fbc4398d29de36ded907870344ec95968c4f5178b2ac28e0743c657f3234f1",
+      "delta": "Single exact d222 checkout, preparation, build, import and game launch; fresh bounded capability control retained. Direct-parent header assertion and read-only prior-candidate metadata. Only two exact generated-report exclusions in post-run Git diff; absent candidate artifact path removed."
+    }
+  ],
+  "unified_patch": {
+    "git_blob": "d031bd20a43736d5579ffeacfb1ae8b9bbae5b5b",
+    "bytes": 10333,
+    "sha256": "d19d5950b3d42a751238f8f2ed01e77c1d8b8224d3f520f9989e2d11a8f9b3d7",
+    "verification": "Pure JavaScript reconstruction reproduces both exact proposed files from fetched old blobs; no local git/build/engine execution."
+  },
+  "confirmed_guard_failure": {
+    "recovery_bundle_git_blob": "46da505e23fa46665ba3060d85d9d100939dacb5",
+    "recovery_run": 46713446394,
+    "recovery_job": 142878958570,
+    "original_run": 46709360854,
+    "original_job": 142864289012,
+    "original_workflow_conclusion": "failure",
+    "diagnostic_exit": 0,
+    "after_guard_exit": 1,
+    "exact_changed_tracked_paths": [
+      "data/csharp_check_live-procedural-cave_latest.json",
+      "data/csharp_runner_latest.json"
+    ],
+    "compiled_pe_pdb_checks": "All four game/runner DLL/PDB SHA checks were OK.",
+    "original_text_verification": "All seven recovered original members independently rehashed from UTF-8 text; exact lengths and SHA256 matched the recovered receipt."
+  },
+  "prior_candidate": {
+    "source_commit": "deba1808b4559b6af25845025fb3376d9747049a",
+    "native_exit": 0,
+    "pid": 4607,
+    "semantic_checks": 3914,
+    "guarded_inputs_before": 1364,
+    "guarded_inputs_after": 1364,
+    "inputs_unchanged": true,
+    "error_lines": 0,
+    "sampled_peak_private_bytes": 1272004608,
+    "game_pe_sha256": "e62579393193915821243d5b1c97d3acd2463e1cfbdc8d66a8afdcefe0d97b6e",
+    "game_mvid": "07ebb55d-8368-4131-93d6-de68fa370790",
+    "actual_runtime_version": "8.0.34",
+    "capture_sha256": "ec0a9150ebca55e0285e6dc4f3f96241038d613524cd1cc959df4db032b90d76",
+    "strict_receipt_sha256": "c78aa42dc3646d9fb0e23b4604771321a8b9c959ba831bfa9546ac354122ad7c",
+    "semantic_sha256": "bca6e043fea991b2812a089cf27d8c382dac08ff12de2cf1aec67ccb617dbe91",
+    "replayed": false
+  },
+  "baseline": {
+    "source_commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+    "mode": "live-procedural-cave",
+    "maximum_game_invocations": 1,
+    "stop_on_unclean": true
+  },
+  "unchanged": {
+    "strict_runner_git_blob": "e8bde014a65e7eacbabc7061419012973e1776e9",
+    "observer_git_blob": "566ecc53ed416c84d9225e3a92ee4e4dea81e98d",
+    "dump_storage_policy_git_blob": "ec8b06ea96d353812fc75c27841ffe0a58efd07a",
+    "dump_storage_script_git_blob": "ddad463eede418e666fd250a335cafa2c1a531be",
+    "controller_project_git_blob": "dd48465b3f4675847b71f43a8c4fe803b288f984",
+    "pre_run_and_post_import_diff_scope": true,
+    "full_native_inputs_and_pe_guards": true,
+    "observer_and_runner_pins": true,
+    "untracked_source_restriction": true,
+    "capture_analysis_sos_storage_native_acceptance_run_safeenvironment_byte_identical": true,
+    "native_game_deadline_seconds": 360,
+    "native_sampled_private_mib": 2048,
+    "control_deadline_seconds": 60,
+    "control_sampled_private_mib": 256,
+    "control_dump_storage_bytes": 268435456,
+    "game_dump_storage_bytes": 2147483648,
+    "analysis_running_budget_seconds": 120,
+    "cleanup_join_and_drain_budgets_unchanged": true,
+    "text_and_console_caps_unchanged": true,
+    "raw_heap_crash_memory_excluded_from_upload": true
+  },
+  "source_validation": {
+    "readbacks": [
+      {
+        "path": ".github/diagnostics/finalizer/Program.cs",
+        "git_blob": "e8a85fb071e935d66500bbcc67538bd8d46831a3",
+        "readback_exact": true
+      },
+      {
+        "path": ".github/workflows/terrain-finalizer-capture.yml",
+        "git_blob": "626691c3504b74ca958a618a1cb27630228576b8",
+        "readback_exact": true
+      },
+      {
+        "path": "baseline-resumption.patch",
+        "git_blob": "d031bd20a43736d5579ffeacfb1ae8b9bbae5b5b",
+        "readback_exact": true
+      }
+    ],
+    "only_program_emitter_changed": true,
+    "exactly_three_baseline_only_target_loops": true,
+    "post_run_literal_exclusions": 2,
+    "cleanup_and_always_steps_identical_except_absent_candidate_upload_path": true,
+    "parent_source_review": "No concrete blocker; full diff reviewed.",
+    "independent_renderer_review": "No concrete blocker; exact two-file source delta reviewed.",
+    "execution": "Uncompiled/unexecuted proposal; hosted validation remains required."
+  },
+  "interpretation": "This resumes the previously unlaunched baseline only. The old workflow failure and original native134 finalizer fault remain preserved and unresolved. A clean candidate or baseline is a bounded observation, not a causal fix, stability guarantee, or performance acceptance.",
+  "activation": {
+    "branch": "dev/terrain-finalizer-diagnostics",
+    "required_direct_parent": "554073b0959c613330dbe411afbcb81767be86ff",
+    "parent_tree": "0284836dba902efbb71ffb87de4959f4574abaa6",
+    "source_reviewers": [
+      "root",
+      "cave_streaming",
+      "terrain_rendering"
+    ],
+    "root_verification": "Exact new Program minus its bounded Emit additions is byte-identical to9a839; full workflow diff reviewed; both exact file digests read back and verified."
+  }
+}
