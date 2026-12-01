@@ -1,0 +1,46 @@
+name: Isolated private debugger tools
+
+on:
+  push:
+    branches: ['dev/terrain-debugger-tools']
+
+permissions:
+  contents: read
+
+jobs:
+  package-gdb:
+    name: Package installed Ubuntu24 GDB without a game process
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Check out tooling scripts only
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/debugger-tools
+          sparse-checkout-cone-mode: false
+      - name: Install packaged debugger and packaging utilities
+        timeout-minutes: 5
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/debugger-tools-artifact"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            gdb patchelf python3.12 python3.12-minimal libpython3.12-stdlib xz-utils \
+            2>&1 | tee "$RUNNER_TEMP/debugger-tools-artifact/install.log"
+      - name: Package private dependencies and verify relocated Python
+        timeout-minutes: 6
+        run: |
+          /usr/bin/python3.12 .github/debugger-tools/package.py \
+            --output "$RUNNER_TEMP/debugger-tools-artifact"
+      - name: Preserve package and all packaging outcomes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ubuntu24-private-gdb-tools
+          path: |
+            ${{ runner.temp }}/debugger-tools-artifact/ubuntu24-gdb-private.tar.xz
+            ${{ runner.temp }}/debugger-tools-artifact/receipt.json
+            ${{ runner.temp }}/debugger-tools-artifact/*.log
+          if-no-files-found: error
+          retention-days: 7

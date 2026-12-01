@@ -1,0 +1,11 @@
+#!/bin/sh
+# Private debugger prefix only. Do not export library/Python variables: the
+# inferior must retain the environment supplied by the caller.
+set -eu
+tool_file=$(readlink -f -- "$0")
+tool_bin=$(CDPATH= cd -- "$(dirname -- "$tool_file")" && pwd -P)
+exec "$tool_bin/gdb.real" --nx \
+  --data-directory="$tool_bin/../share/gdb" \
+  --early-init-eval-command='set python ignore-environment on' \
+  --early-init-eval-command='set python dont-write-bytecode on' \
+  --init-eval-command='set debuginfod enabled off' "$@"
