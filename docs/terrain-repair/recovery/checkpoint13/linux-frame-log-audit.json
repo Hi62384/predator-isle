@@ -1,0 +1,94 @@
+{
+  "schema": "predator-isle.checkpoint13-job-log-audit.v1",
+  "repository": "Hi62384/predator-isle",
+  "status": "Two completed job logs audited; this is not a strict audit of the uninspected artifact contents.",
+  "audit_scope": "GitHub full job logs fetched once each; no artifacts downloaded, unpacked or local execution; no production source changes",
+  "checked_out_commit": "5ebc5d79f48455f261b4a0734a032486f343c793",
+  "candidate_head": "d615d285a0663b809749a3ace75b12b2b16d8f99",
+  "base_head": "e6cee6926a680ca4d77893204673d366150698a2",
+  "linux": {
+    "run_id": 46651518647,
+    "job_id": 142656683337,
+    "job_conclusion": "success",
+    "runner_reported_pass_modes": 68,
+    "blob": {
+      "id": 142656683337,
+      "sha": "0b7e1d18ad5aad6f1635fdf33a8f6eade1e214c8",
+      "readback_exact": true,
+      "characters": 403078,
+      "utf8_bytes": 403080,
+      "lines": 4353
+    },
+    "artifact": {
+      "id": 15491037211,
+      "name": "terrain-native-evidence",
+      "zip_bytes": 5241301,
+      "sha256": "95e65c98c19e56d21627b8990a214faf4eca28bc9033e005f482640143e7167a",
+      "downloaded": false
+    }
+  },
+  "frame": {
+    "run_id": 46651519453,
+    "job_id": 142656684892,
+    "job_conclusion": "success",
+    "runner_reported_pass_modes": 11,
+    "blob": {
+      "id": 142656684892,
+      "sha": "7e6aad3e04d3721ee6d946426641d6b3ba2f9e9f",
+      "readback_exact": true,
+      "characters": 391618,
+      "utf8_bytes": 391660,
+      "lines": 4095
+    },
+    "direct_trail_parity": {
+      "pixels": 196608,
+      "nonzero": 71293,
+      "max_byte_difference": 0,
+      "unsupported_vsync_warning": true
+    },
+    "direct_frame_diagnostic": {
+      "exit_code": 1,
+      "step_conclusion": "success",
+      "step_name": "Measure full scene software-rendered frame pacing (diagnostic only)",
+      "renderer": "Compatibility/OpenGL3 Mesa llvmpipe",
+      "resolution": "640x360",
+      "published_chunks_before_flight": 300,
+      "stationary_samples": 4,
+      "moving_samples": 14,
+      "near_coverage": "3/14",
+      "terrain_holes": "0/126",
+      "new_cells": 3,
+      "ring2_new_tiles": 0,
+      "ring3_new_tiles": 0,
+      "longest_near_gap_s": 10.16,
+      "shutdown_stages": [
+        9,
+        10,
+        11
+      ],
+      "native_errors_visible": 0,
+      "native_leaks_visible": 0,
+      "unsupported_vsync_warning": true,
+      "new_cells_interpretation": "Three fine-covered cells; not total visited cells.",
+      "failure_predicate": "movingRings.Count > 0 evaluated false, independently source-reviewed by cave_streaming; near coverage and longest gap are observations rather than this framePacing branch's pass predicate.",
+      "ground_coverage_interpretation": "Logical HasVisibleGround samples; the direct fixture has no Observer and these are not physical raycast results."
+    },
+    "artifact": {
+      "id": 15491421147,
+      "name": "terrain-frame-pacing",
+      "zip_bytes": 3790820,
+      "sha256": "5f1be94d4b23e18138b381db6d3ee54649e68b1e5d66bff365e77a995733fdd0",
+      "downloaded": false
+    }
+  },
+  "strictness": "Runner PASS is not a strict full-native-clean claim. Pinned runner only forwards selected success lines, validates exit code/fresh semantic/report assembly but does not scan warning-only leak signatures or engine log; certificate-store ERROR is excluded. Full process logs/PE/MVID/input-guard receipts are not present in combined console logs and were not fetched. Direct frame diagnostic is actual exit1 despite successful nonblocking step/job.",
+  "secret_screen": {
+    "policy": "No unmasked token/private-key/JWT/signed-URL/basic-auth candidates found; existing GitHub *** masking preserved.",
+    "raw_blobs_exact_readback": true
+  },
+  "source_review": {
+    "runner_source_blob": "55309f118bc20591771b7cad311d189e181ae448",
+    "runner_scope": "Pinned d615 generic runner source already retrieved in this session; no new source/log refetch.",
+    "frame_failure_source_review": "Cave agent independently reviewed TerrainFlightCheck.cs against the retained raw frame log; movingRings.Count>0 is the failed final predicate. The precise blocked owner/dependency remains untraced."
+  }
+}

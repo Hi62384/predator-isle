@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "status": "design-only; implementation paused before source creation for higher-priority live-cave abort",
+  "intended_paths": [
+    "tools/csharp/TerrainRenderedMotionObserver.cs",
+    "tools/csharp/terrain_rendered_motion_diagnostic.tscn"
+  ],
+  "unchanged_inputs": [
+    "tools/csharp/TerrainFlightCheck.cs",
+    "tools/csharp/terrain_flight_check.tscn",
+    "original route, duration, assertions, shaders, quality and render distance"
+  ],
+  "trigger_evidence": {
+    "source": "d615d285a0663b809749a3ace75b12b2b16d8f99",
+    "log_blob": "7e6aad3e04d3721ee6d946426641d6b3ba2f9e9f",
+    "lines": "3957-4036",
+    "actual_exit": 1,
+    "failed_requirement": "non-walk frame-pacing branch movingRings.Count > 0",
+    "new_middle_tiles": [
+      0,
+      0
+    ],
+    "moving_callbacks": 14,
+    "near_callbacks": 3,
+    "visible_ground_checks": 126,
+    "visible_ground_holes": 0
+  },
+  "proposal": {
+    "integration": "Separate observer/new scene retaining original TerrainFlightCheck script and invocation; diagnostic failures must not alter original acceptance.",
+    "timing": "Use monotonic Time.GetTicksUsec callback deltas separately from supplied _Process(delta); bounded timing ring with explicit wall-versus-simulation labels.",
+    "observation": "Constant-sized scalar/lookup observations per callback; no per-frame full terrain inventory.",
+    "snapshots": "At most 12 on-demand existing terrain get_ring_progress snapshots, rate-limited to >=500ms and selected at first loss, changed blocking state, bounded sustained loss, recovery and finish. Bound/truncate individual job/owner rows rather than retain native object graphs.",
+    "finish": "Needs source proof of lifecycle ordering before implementation. Capture final live state before world teardown, preserve the last available snapshot with an explicit unavailable-final reason if termination bypasses that point. Never query freed terrain from _ExitTree.",
+    "evidence": "Value-only JSON plus raw bounded event lines; record snapshot phase/time/field scope. Preserve original native exit and no causality or performance acceptance."
+  },
+  "exclusions": [
+    "No retry, engine/build/CI/ref operation",
+    "No renderer/runtime repair",
+    "No relaxed publication/coverage threshold",
+    "No claimed completed source implementation"
+  ]
+}

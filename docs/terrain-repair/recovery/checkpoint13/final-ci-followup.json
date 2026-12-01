@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "repository": "Hi62384/predator-isle",
+  "repair_head": "d615d285a0663b809749a3ace75b12b2b16d8f99",
+  "executed_pr_merge": "5ebc5d79f48455f261b4a0734a032486f343c793",
+  "main": "e6cee6926a680ca4d77893204673d366150698a2",
+  "retrieval_scope": "Workflow/job metadata and combined job logs only. Complete per-process artifact audit remains pending; generic runner PASS lines are not independently strict native evidence.",
+  "workflow_runs": [
+    {
+      "id": 46651518785,
+      "name": "Godot C# build validation",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46651518690,
+      "name": "Procedural cave quality and live entrance validation",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46651519453,
+      "name": "Terrain frame pacing and streaming regression",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 46651518626,
+      "name": "Godot Vulkan terrain shader validation",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 46651518647,
+      "name": "Godot terrain and cave native validation",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "native_jobs": [
+    {
+      "id": 142656682683,
+      "name": "Windows standalone native lifetime and restart",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 142656683337,
+      "name": "Godot 4.6.1 .NET CPU and Compatibility GPU regression",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "frame_jobs": [
+    {
+      "id": 142656684532,
+      "name": "throughput",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    {
+      "id": 142656684892,
+      "name": "verify",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "vulkan_jobs": [
+    {
+      "id": 142656682888,
+      "name": "mobile (Mesa Vulkan) / terrain",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 142656683152,
+      "name": "forward_plus (Mesa Vulkan) / cave-mixed",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 142656683220,
+      "name": "forward_plus (Mesa Vulkan) / terrain",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 142656683262,
+      "name": "mobile (Mesa Vulkan) / cave-mixed",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 142656683347,
+      "name": "forward_plus (Mesa Vulkan) / cave-ordinary",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 142656683491,
+      "name": "mobile (Mesa Vulkan) / cave-ordinary",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15491037211,
+      "name": "terrain-native-evidence",
+      "size_in_bytes": 5241301,
+      "digest": "sha256:95e65c98c19e56d21627b8990a214faf4eca28bc9033e005f482640143e7167a",
+      "created_at": "2026-12-01T13:17:40Z",
+      "expires_at": "2026-12-08T13:17:39Z"
+    },
+    {
+      "id": 15490656066,
+      "name": "terrain-windows-native-evidence",
+      "size_in_bytes": 484743,
+      "digest": "sha256:8e4149578cce60522bad6995806b1ce927766566c60499b32201e729b12de512",
+      "created_at": "2026-12-01T13:03:40Z",
+      "expires_at": "2026-12-08T13:03:39Z"
+    },
+    {
+      "id": 15491421147,
+      "name": "terrain-frame-pacing",
+      "size_in_bytes": 3790820,
+      "digest": "sha256:5f1be94d4b23e18138b381db6d3ee54649e68b1e5d66bff365e77a995733fdd0",
+      "created_at": "2026-12-01T13:11:27Z",
+      "expires_at": "2027-03-01T12:58:31Z"
+    },
+    {
+      "id": 15491410797,
+      "name": "throughput-comparison",
+      "size_in_bytes": 1027351,
+      "digest": "sha256:0c687d3afc04c5dfac64c3f943b390157d81d5dd16b67fd416d526a29cd045f1",
+      "created_at": "2026-12-01T13:07:09Z",
+      "expires_at": "2027-03-01T12:58:31Z"
+    }
+  ],
+  "combined_log_observations": {
+    "windows_runner_reported_passes": 13,
+    "linux_runner_reported_passes": 68,
+    "frame_runner_reported_passes": 11,
+    "raw_linux": {
+      "blob": "0b7e1d18ad5aad6f1635fdf33a8f6eade1e214c8",
+      "utf8_bytes": 403080
+    },
+    "raw_frame": {
+      "blob": "7e6aad3e04d3721ee6d946426641d6b3ba2f9e9f",
+      "utf8_bytes": 391660
+    },
+    "source_review": "The old generic launcher checked native exit and selected stdout/stderr errors but did not scan completed engine logs, warning-only leak signatures, or preserve before/after source/configuration/PE inventories. New guards are isolated on d222ebe6 and remain under hosted validation.",
+    "rendered_diagnostic": {
+      "actual_exit_code": 1,
+      "job_conclusion": "success",
+      "nonblocking_step": true,
+      "renderer": "Compatibility/OpenGL3, Mesa llvmpipe",
+      "resolution": [
+        640,
+        360
+      ],
+      "published_chunks": 300,
+      "stationary_samples": 4,
+      "moving_samples": 14,
+      "near_coverage_frames": 3,
+      "ground_holes": 0,
+      "ground_samples": 126,
+      "new_cells": 3,
+      "new_middle_tiles": [
+        0,
+        0
+      ],
+      "longest_near_coverage_gap_seconds": 10.16,
+      "shutdown_stages_completed": [
+        9,
+        10,
+        11
+      ],
+      "identified_failed_predicate": "TerrainFlightCheck framePacing/non-walk branch requires movingRings.Count > 0 && near > 0; zero newly visible middle-ring tiles fails the first condition.",
+      "not_claimed": "No timeout or native crash is established by this normal Quit(1). Low near-coverage ratio/gap were observations, not the failing gate. Successful job status does not replace the actual failed process.",
+      "new_cells_meaning": "Fine-covered cells, not total visited cells.",
+      "ground_samples_meaning": "Logical HasVisibleGround samples; this direct fixture has no physical raycast observer."
+    },
+    "throughput": {
+      "all_six_controller_captures_reported_pass": true,
+      "all_six_native_exits": 0,
+      "comparison_passed": false,
+      "failed_metric": "first_visible_ms",
+      "baseline_median": 1442,
+      "candidate_median": 1810,
+      "unchanged_allowance": 1808.3,
+      "numeric_excess": 1.7,
+      "not_matched_to_original_e6_cohort": true
+    }
+  },
+  "isolated_validation": {
+    "branch": "dev/terrain-regression-validation",
+    "fixture_commit": "9a08f4fc7a8c3fceeb13f64143d3c42ab651e5fb",
+    "guard_commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+    "run_id": 46666068178,
+    "job_id": 142708225690,
+    "status_at_record": "Baseline d222 completed with expected shape native1; candidate deba reproduced balanced references but failed live-procedural-cave with native134/NullReferenceException. Full archive inspection prepared.",
+    "production_runtime_unchanged": true,
+    "candidate_commit": "deba1808b4559b6af25845025fb3376d9747049a",
+    "candidate_run": 46669899124
+  },
+  "retained_failures": "All prior native139, RID/ObjectDB shutdown leaks, unchanged performance-gate failures and unverified Windows embedded-editor F5 crash remain unresolved unless separate direct evidence establishes a specific fix."
+}

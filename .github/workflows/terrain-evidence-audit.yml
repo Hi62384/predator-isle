@@ -1,0 +1,91 @@
+name: Inspect preserved terrain evidence
+on:
+  push:
+    branches: ['dev/terrain-regression-validation']
+    paths:
+      - '.github/workflows/terrain-evidence-audit.yml'
+      - '.github/diagnostics/terrain-evidence-audit/**'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: terrain-evidence-audit-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    name: Digest-verified existing artifacts; no Godot execution
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+        working-directory: .github/diagnostics/terrain-evidence-audit
+    steps:
+      - name: Check out only the audit controller
+        id: checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # official v4 resolved for this proposal
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            .github/diagnostics/terrain-evidence-audit
+            .github/workflows/terrain-evidence-audit.yml
+
+      - name: Install the pinned standalone inspector SDK
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # official v4
+        with:
+          dotnet-version: '8.0.428'
+
+      - name: Preserve controller identity
+        run: |
+          mkdir -p "$RUNNER_TEMP/terrain-evidence-audit"
+          git -C "$GITHUB_WORKSPACE" rev-parse HEAD > "$RUNNER_TEMP/terrain-evidence-audit/controller-commit.txt"
+          git -C "$GITHUB_WORKSPACE" rev-parse 'HEAD^{tree}' > "$RUNNER_TEMP/terrain-evidence-audit/controller-tree.txt"
+          sha256sum Program.cs TerrainEvidenceAudit.csproj global.json NuGet.Config artifacts.json "$GITHUB_WORKSPACE/.github/workflows/terrain-evidence-audit.yml" > "$RUNNER_TEMP/terrain-evidence-audit/controller-before.sha256"
+          dotnet --info > "$RUNNER_TEMP/terrain-evidence-audit/dotnet-info.txt"
+
+      - name: Build only the dependency-free evidence inspector
+        run: |
+          set -o pipefail
+          dotnet restore TerrainEvidenceAudit.csproj --configfile NuGet.Config --nologo 2>&1 | tee "$RUNNER_TEMP/terrain-evidence-audit/restore.log"
+          dotnet build TerrainEvidenceAudit.csproj --no-restore --configuration Release --nologo -m:1 -p:UseSharedCompilation=false -warnaserror --output "$RUNNER_TEMP/terrain-evidence-audit/inspector" 2>&1 | tee "$RUNNER_TEMP/terrain-evidence-audit/build.log"
+
+      - name: Verify digest, archive path, guard and failure controls
+        run: |
+          set -o pipefail
+          dotnet "$RUNNER_TEMP/terrain-evidence-audit/inspector/TerrainEvidenceAudit.dll" --self-test 2>&1 | tee "$RUNNER_TEMP/terrain-evidence-audit/self-test.log"
+
+      # The expected shape baseline is still native exit1. Finding failed or
+      # incomplete evidence fails this inspection step; no native result is
+      # relabeled, and upload below always preserves every completed capture.
+      - name: Inspect the exact preserved archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          dotnet "$RUNNER_TEMP/terrain-evidence-audit/inspector/TerrainEvidenceAudit.dll" --manifest artifacts.json --output "$RUNNER_TEMP/terrain-evidence-audit/inspection" 2>&1 | tee "$RUNNER_TEMP/terrain-evidence-audit/inspection-console.log"
+
+      - name: Verify controller inputs stayed unchanged
+        if: always() && steps.checkout.outcome == 'success'
+        run: |
+          set -o pipefail
+          if test -f "$RUNNER_TEMP/terrain-evidence-audit/controller-before.sha256"; then
+            sha256sum --check "$RUNNER_TEMP/terrain-evidence-audit/controller-before.sha256" 2>&1 | tee "$RUNNER_TEMP/terrain-evidence-audit/controller-after-check.log"
+          else
+            echo 'Controller before identity was not produced; inspection provenance is incomplete.'
+            exit 1
+          fi
+
+      - name: Preserve original ZIPs and the complete inspection
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # official v4
+        with:
+          name: terrain-existing-evidence-inspection-${{ github.run_id }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+          path: ${{ runner.temp }}/terrain-evidence-audit/

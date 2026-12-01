@@ -1,0 +1,58 @@
+{
+  "schema": "predator-isle.artifact-inspection.v1",
+  "repository": "Hi62384/predator-isle",
+  "purpose": "Inspect preserved evidence only. No Godot process, application build, benchmark rerun, test threshold change or new acceptance verdict. The candidate's live-procedural-cave native134 and exception stack must remain failed evidence.",
+  "artifacts": [
+    {
+      "id": 15491037211,
+      "label": "checkpoint13-linux-native",
+      "sha256": "95e65c98c19e56d21627b8990a214faf4eca28bc9033e005f482640143e7167a",
+      "run_id": 46651518647,
+      "expected_bytes": 5241301
+    },
+    {
+      "id": 15490656066,
+      "label": "checkpoint13-windows-native",
+      "sha256": "8e4149578cce60522bad6995806b1ce927766566c60499b32201e729b12de512",
+      "run_id": 46651518647,
+      "expected_bytes": null
+    },
+    {
+      "id": 15491421147,
+      "label": "checkpoint13-frame",
+      "sha256": "5f1be94d4b23e18138b381db6d3ee54649e68b1e5d66bff365e77a995733fdd0",
+      "run_id": 46651519453,
+      "expected_bytes": 3790820
+    },
+    {
+      "id": 15491410797,
+      "label": "checkpoint13-throughput",
+      "sha256": "0c687d3afc04c5dfac64c3f943b390157d81d5dd16b67fd416d526a29cd045f1",
+      "run_id": 46651519453,
+      "expected_bytes": null
+    },
+    {
+      "id": 15497161517,
+      "label": "focused-baseline-d222",
+      "sha256": "460a814fe5abbf14f4b557ec51dcf583cbdd95b7c2a5d0c6a0b87aa89f05d277",
+      "run_id": 46666068178,
+      "expected_bytes": 6112802
+    },
+    {
+      "id": 15500092112,
+      "label": "focused-shape-candidate-deba",
+      "sha256": "2e3ee553222fb9efe6d54eac8a07ad03c1fddcc79f30d31f0eb4e1234ca1fae6",
+      "run_id": 46669899124,
+      "expected_bytes": 7900683
+    }
+  ],
+  "limits": {
+    "archive_download_bytes": 268435456,
+    "archive_expanded_bytes": 1073741824,
+    "member_bytes": 268435456,
+    "archive_entries": 20000,
+    "json_member_bytes": 33554432,
+    "console_characters": 750000
+  },
+  "interpretation": "The shape baseline's recorded native exit1 and unbalanced-reference observations remain failed evidence. Expected failing controls are never rewritten as passes. Missing completion/guard/binary evidence is reported as incomplete. Per-file hashes and endpoint guards do not prove transient input immutability, threshold compliance, or absence of engine failures not preserved in the artifacts."
+}
