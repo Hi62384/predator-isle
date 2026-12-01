@@ -1,0 +1,90 @@
+name: Read preserved terrain evidence summaries
+on:
+  push:
+    branches: ['dev/terrain-finalizer-diagnostics']
+    paths:
+      - '.github/workflows/terrain-evidence-summary.yml'
+      - '.github/diagnostics/terrain-evidence-audit/SummaryReader.cs'
+      - '.github/diagnostics/terrain-evidence-audit/Program.cs'
+      - '.github/diagnostics/terrain-evidence-audit/TerrainEvidenceAudit.csproj'
+      - '.github/diagnostics/terrain-evidence-audit/summary-request.json'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: terrain-evidence-summary-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  read:
+    name: One saved inspector artifact; no native execution
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    defaults:
+      run:
+        shell: bash
+        working-directory: .github/diagnostics/terrain-evidence-audit
+    steps:
+      - name: Check out only the standalone evidence reader
+        id: checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            .github/diagnostics/terrain-evidence-audit
+            .github/workflows/terrain-evidence-summary.yml
+
+      - name: Install the existing pinned SDK
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.428'
+
+      - name: Record reader source identity
+        run: |
+          mkdir -p "$RUNNER_TEMP/terrain-evidence-summary"
+          git -C "$GITHUB_WORKSPACE" rev-parse HEAD > "$RUNNER_TEMP/terrain-evidence-summary/controller-commit.txt"
+          sha256sum Program.cs SummaryReader.cs TerrainEvidenceAudit.csproj global.json NuGet.Config summary-request.json "$GITHUB_WORKSPACE/.github/workflows/terrain-evidence-summary.yml" > "$RUNNER_TEMP/terrain-evidence-summary/sources-before.sha256"
+          dotnet --info > "$RUNNER_TEMP/terrain-evidence-summary/reader-dotnet-info.txt"
+
+      - name: Build only the package-free inspector and reader
+        run: |
+          set -o pipefail
+          dotnet restore TerrainEvidenceAudit.csproj --configfile NuGet.Config --nologo 2>&1 | tee "$RUNNER_TEMP/terrain-evidence-summary/restore.log"
+          dotnet build TerrainEvidenceAudit.csproj --no-restore --configuration Release --nologo -m:1 -p:UseSharedCompilation=false -warnaserror --output "$RUNNER_TEMP/terrain-evidence-summary/bin" 2>&1 | tee "$RUNNER_TEMP/terrain-evidence-summary/build.log"
+
+      - name: Check unchanged inspector controls and summary selection
+        run: |
+          set -o pipefail
+          dotnet "$RUNNER_TEMP/terrain-evidence-summary/bin/TerrainEvidenceAudit.dll" --self-test 2>&1 | tee "$RUNNER_TEMP/terrain-evidence-summary/original-self-test.log"
+          dotnet "$RUNNER_TEMP/terrain-evidence-summary/bin/TerrainEvidenceAudit.dll" --summary-self-test 2>&1 | tee "$RUNNER_TEMP/terrain-evidence-summary/summary-self-test.log"
+
+      # The source inspector recorded failed evidence, including native134.
+      # The reader preserves that outcome; it does not turn extraction into a
+      # clean native result. Upload is unconditional.
+      - name: Read the single preserved inspector artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          dotnet "$RUNNER_TEMP/terrain-evidence-summary/bin/TerrainEvidenceAudit.dll" --summary-only --manifest summary-request.json --output "$RUNNER_TEMP/terrain-evidence-summary/inspection" 2>&1 | tee "$RUNNER_TEMP/terrain-evidence-summary/summary-console.log"
+
+      - name: Check reader inputs after the read
+        if: always() && steps.checkout.outcome == 'success'
+        run: |
+          set -o pipefail
+          test -f "$RUNNER_TEMP/terrain-evidence-summary/sources-before.sha256"
+          sha256sum --check "$RUNNER_TEMP/terrain-evidence-summary/sources-before.sha256" 2>&1 | tee "$RUNNER_TEMP/terrain-evidence-summary/sources-after-check.log"
+
+      - name: Preserve selected complete JSON, small logs and read receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: terrain-saved-evidence-summary-${{ github.run_id }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+          path: ${{ runner.temp }}/terrain-evidence-summary/

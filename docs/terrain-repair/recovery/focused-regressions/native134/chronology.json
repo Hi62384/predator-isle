@@ -1,0 +1,89 @@
+{
+  "observed_engine_lines": [
+    {
+      "file": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.engine.log",
+      "line": 1,
+      "kind": "preceding_context",
+      "text": "Godot Engine v4.6.1.stable.mono.official.14d19694e - https://godotengine.org"
+    },
+    {
+      "file": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.engine.log",
+      "line": 2,
+      "kind": "preceding_context",
+      "text": ""
+    },
+    {
+      "file": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.engine.log",
+      "line": 3,
+      "kind": "preceding_context",
+      "text": "Terrain startup [1]: terrain initialization starting"
+    },
+    {
+      "file": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.engine.log",
+      "line": 4,
+      "kind": "preceding_context",
+      "text": "Terrain startup journal: /home/runner/.local/share/godot/app_userdata/Predator Isle/diagnostics/terrain-startup-20261201T1444454718781Z-3315.jsonl"
+    },
+    {
+      "file": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.engine.log",
+      "line": 5,
+      "kind": "preceding_context",
+      "text": "Terrain startup [2]: configuration_ms"
+    },
+    {
+      "file": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.engine.log",
+      "line": 6,
+      "kind": "preceding_context",
+      "text": "Terrain startup [3]: production materials loading"
+    },
+    {
+      "file": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.engine.log",
+      "line": 7,
+      "kind": "preceding_context",
+      "text": "Terrain startup [4]: materials_ms"
+    },
+    {
+      "file": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.engine.log",
+      "line": 8,
+      "kind": "preceding_context",
+      "text": "Terrain startup [5]: surface_resources_ms"
+    },
+    {
+      "file": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.engine.log",
+      "line": 9,
+      "kind": "preceding_context",
+      "text": "Terrain startup [6]: initial_position_ms"
+    },
+    {
+      "file": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.engine.log",
+      "line": 10,
+      "kind": "preceding_context",
+      "text": "Terrain startup [7]: cave_setup_and_plan_ms"
+    },
+    {
+      "file": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.engine.log",
+      "line": 11,
+      "kind": "preceding_context",
+      "text": "Terrain startup [8]: terrain streaming started; seed=73921; workers=4; nested=True"
+    },
+    {
+      "file": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.engine.log",
+      "line": 12,
+      "kind": "preceding_context",
+      "text": "LIVE_CAVE_FIXTURE region=(0, 0), mouth=(853.8931, 62.032856, 79.08285), deep=(1249.5454, -289.44095, 246.21492), cover=371.3m, selected_exit_distance=429.5m, nearest_exit_distance=202.4m, columns=4, from_deep=False"
+    },
+    {
+      "file": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.engine.log",
+      "line": 13,
+      "kind": "preceding_context",
+      "text": "LIVE_CAVE_OPENING elapsed_ms=916, first_ground_ms=221, cache={\"capacity_deferrals\":0,\"hits\":1,\"misses\":{},\"pending\":false,\"read_ms\":33.4193,\"waiting_columns\":0,\"waiting_for_capacity\":false,\"worst_read_ms\":33.4193}"
+    }
+  ],
+  "reconstructed_lead_characters": 1039,
+  "archived_stdout_bytes": 1039,
+  "fixture_git_blob": "f0de0b7724eef514fd37444704b0248763528b10",
+  "migration_git_blob": "13bcbaa63e53fc7aeb2851d8faf870ad4225d97c",
+  "observed": "Entrance opening logged before the unhandled finalizer exception; no LIVE_CAVE_OVERHAUL completion line or semantic result was archived.",
+  "inference": "The available log favors a failure before fixture completion, but neither exact phase nor shutdown state is directly sampled at the exception.",
+  "native_acceptance": false
+}

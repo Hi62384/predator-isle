@@ -8,7 +8,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-internal static class Program
+internal static partial class Program
 {
     private const long MaxZipBytes = 256L * 1024 * 1024;
     private const long MaxExpandedBytes = 1024L * 1024 * 1024;
@@ -63,6 +63,8 @@ internal static class Program
 
     public static async Task<int> Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == "--summary-only") return await RunSummaryOnly(args[1..]);
+        if (args.Length == 1 && args[0] == "--summary-self-test") return SummarySelfTest();
         if (args.Length == 1 && args[0] == "--self-test") return SelfTest();
         if (args.Length != 4 || args[0] != "--manifest" || args[2] != "--output")
         {

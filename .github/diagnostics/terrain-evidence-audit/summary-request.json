@@ -1,0 +1,58 @@
+{
+  "schema": "predator-isle.saved-inspector-summary.v1",
+  "repository": "Hi62384/predator-isle",
+  "artifact": {
+    "id": 15501338901,
+    "label": "inspector-222ceea",
+    "sha256": "b445b3b4b00db4d6e8bc87afe756fc5ba11a8b7268e627024b93e5115382e884",
+    "run_id": 46673521611,
+    "expected_bytes": 50485579
+  },
+  "cohorts": [
+    {
+      "label": "focused-shape-candidate-deba",
+      "id": 15500092112
+    },
+    {
+      "label": "focused-baseline-d222",
+      "id": 15497161517
+    },
+    {
+      "label": "checkpoint13-linux-native",
+      "id": 15491037211
+    },
+    {
+      "label": "checkpoint13-windows-native",
+      "id": 15490656066
+    },
+    {
+      "label": "checkpoint13-frame",
+      "id": 15491421147
+    },
+    {
+      "label": "checkpoint13-throughput",
+      "id": 15491410797
+    }
+  ],
+  "critical_files": [
+    {
+      "cohort": "focused-shape-candidate-deba",
+      "basename": "10_live-procedural-cave.out.log",
+      "expected_bytes": 1039,
+      "expected_sha256": "d0eb7cc2e70dd4984da6cef08c928ccc474d9a8ef89b5dee02b40c2dd3259d05"
+    },
+    {
+      "cohort": "focused-shape-candidate-deba",
+      "basename": "10_live-procedural-cave.engine.log",
+      "expected_bytes": 3182,
+      "expected_sha256": "daf736abcb1633d151b57b85c5c023f94252e73f16e4e97e4cdf4a3097497218"
+    },
+    {
+      "cohort": "focused-shape-candidate-deba",
+      "basename": "10_live-procedural-cave.err.log",
+      "expected_bytes": 2909,
+      "expected_sha256": "886cd8f8e15d442543530009738b2a603cdeb053c2fef5fa367dc1a485240f83"
+    }
+  ],
+  "scope": "Fetch only the existing combined inspector artifact. Do not request the six original artifacts, open nested ZIPs, execute archived binaries or run Godot. Print complete selected native inspection fields and exact bounded runtime/critical log contents. Installed dotnet information and declared runtimeconfig settings do not establish loaded game CoreCLR or effective GC configuration."
+}
