@@ -1,8 +1,9 @@
 {
   "schema": 1,
-  "status": "Source reviewed; compilation, synthetic capture capability and native execution are pending at commit creation.",
+  "status": "Source-reviewed bootstrap/launch-observation checkpoint; compilation and capability execution pending at commit creation.",
   "repository": "Hi62384/predator-isle",
   "intended_branch": "dev/terrain-finalizer-diagnostics",
+  "reviewed_parent": "0b9d978d1e481712295ba9b6134eb4202fb1af35",
   "files": [
     {
       "path": ".github/diagnostics/finalizer/RuntimeReceipt.cs",
@@ -10,7 +11,7 @@
     },
     {
       "path": ".github/diagnostics/finalizer/Program.cs",
-      "blob": "deb95050e848417573b0d304ad9375e15c5c8315"
+      "blob": "b233db8bf449301d75d09528f4bbed5c365c326b"
     },
     {
       "path": ".github/diagnostics/finalizer/FinalizerDiagnostic.csproj",
@@ -18,7 +19,7 @@
     },
     {
       "path": ".github/workflows/terrain-finalizer-capture.yml",
-      "blob": "e61ea8b40d3aba4539eed9698c4cb1a51e3aa38d"
+      "blob": "a1742d8647a8f511f58a7b96e8711f70230d5dd8"
     }
   ],
   "observed_failure": {
@@ -33,6 +34,7 @@
     "actual_child_runtime_and_effective_gc": "Not yet observed in the failed process. Host SDK identity alone does not establish these values."
   },
   "declared_sequence": [
+    "One harmless System-only bootstrap under the exact same selected host, prlimit flags, environment and cwd as the deliberate exception. It must produce a fresh PID-associated receipt with matching loaded/disk controller/corelib identities and complete with native0/join/drain. Failure stops before the deliberate exception.",
     "One deliberate BCL unhandled-exception child. Expected nonzero is valid only if exact exception, managed Program stack, dictionary/tables, automatic dump and native postmortem are recovered. Stop before games if capability is incomplete.",
     "One unchanged live-procedural-cave invocation on candidate deba1808b4559b6af25845025fb3376d9747049a.",
     "Only if candidate is completely clean, one unchanged live-procedural-cave invocation on baseline d222ebe6b6aa3db531c5f249e13c26a6a14044e6.",
@@ -48,7 +50,10 @@
     "Analysis has a120-second running budget; each process at most60 seconds, plus existing bounded10-second join and10-second drain cleanup. These are not a120-second inclusive wall-clock guarantee.",
     "Raw heaps and raw crash-report JSON never enter upload paths. Only private identities and explicitly scripted text/JSON are durable. Private cleanup failure remains visible.",
     "Console relay reads only selected evidence paths, emits at most1MiB, prints original hashes/lengths and explicit omissions, and does not alter native acceptance.",
-    "Absent or optimized postmortem fields are reported as unavailable; GDB current PC is post-abort, not assumed to be the original managed null instruction."
+    "Absent or optimized postmortem fields are reported as unavailable; GDB current PC is post-abort, not assumed to be the original managed null instruction.",
+    "No host/SDK/runtime configuration change accompanies the bootstrap. Exact executable/argv/cwd and file identities are saved before Start. Failed pre-marker launches still produce an explicit private dump inventory or an incomplete-inventory state. Bounded launcher stdout and bootstrap receipts are relayed.",
+    "Bootstrap and deliberate synthetic child each retain the existing60-second/256MiB per-process and file limits; the workflow control step deadline is unchanged. Actual game sequence and native360-second/2048MiB limits are unchanged.",
+    "Private dump hashing and deletion share the same completion condition, including actual Godot native join/drain as well as launcher, bootstrap and analyzer ownership. Incomplete native ownership leaves the inventory explicitly incomplete."
   ],
   "tool_pins": {
     "sdk": "8.0.428",
@@ -70,11 +75,24 @@
     "https://learn.microsoft.com/en-us/dotnet/core/diagnostics/sos-debugging-extension"
   ],
   "outcome_limit": "The diagnostic may fail capability, reproduce a managed/native fault, or complete cleanly. None alone proves a cause or a fix; no actual runtime-config-related issue is assumed.",
-  "source_reviewed_parent": "d25dd3519c226b97b42655f54973bd37e2cd5a04",
-  "activation_parent": "ca37f55396be822efed1771ad083bd32a9d7bf12",
-  "review": {
-    "root": "Reviewed observer/controller/workflow and final bounded evidence relay.",
-    "independent": "Scheduler reviewed final sources and exact tool pins; no concrete source blocker found.",
-    "execution_claim": "None at commit creation."
-  }
+  "previous_capability_failure": {
+    "run_id": 46688581519,
+    "job_id": 142789351497,
+    "artifact_id": 15511252325,
+    "artifact_bytes": 12145,
+    "artifact_sha256": "eceb1b9c28beb9e152c01ed82812f022ef260502b58975ae9f27416c14161894",
+    "capture_receipt_bytes": 2552,
+    "capture_receipt_sha256": "cc82c38a4cbafffe3a1c74924edd3b58070fa9cae7372874ea286a8975b49f39",
+    "observed_pid": 3633,
+    "observed_exit": 153,
+    "joined": true,
+    "drained": true,
+    "limit": null,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "scope": "Controller compiled, five parser controls passed, then capability failed before any game build/launch. The old receipt checked the expected marker before recording private dump identities, so dump:null did not independently establish absence of a dump. Exact cause and actual child runtime remain unknown.",
+    "installed_host_information": "Control job root reported SDK11.0.100 and host11.0.0 with SDK8.0.428 and runtime8.0.34 installed. This is not loaded child runtime proof and is not treated as the cause."
+  },
+  "activation_parent": "0b9d978d1e481712295ba9b6134eb4202fb1af35",
+  "root_review": "Reviewed complete narrow delta; private dump inventory and cleanup share the actual owned-process completion condition. No SDK/runtime, game fixture or bounds change."
 }

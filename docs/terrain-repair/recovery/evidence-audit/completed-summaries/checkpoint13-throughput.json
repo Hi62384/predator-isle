@@ -1,0 +1,833 @@
+{
+  "label": "checkpoint13-throughput",
+  "original_inspection_path": "inspection/selected/inspection/checkpoint13-throughput/inspection.json",
+  "original_bytes": 160812,
+  "original_sha256": "15e9485df43fc452e037a1e0ca90ae29a2cab33710623a35d876eb3ab69f3302",
+  "selected_original_fields": {
+    "expected": {
+      "id": 15491410797,
+      "label": "checkpoint13-throughput",
+      "sha256": "0c687d3afc04c5dfac64c3f943b390157d81d5dd16b67fd416d526a29cd045f1",
+      "run_id": 46651519453,
+      "expected_bytes": null
+    },
+    "actual_zip_sha256": "0c687d3afc04c5dfac64c3f943b390157d81d5dd16b67fd416d526a29cd045f1",
+    "actual_zip_bytes": 1027351,
+    "digest_verified_before_opening_zip": true,
+    "inspection_completed": true,
+    "metadata_sha256": "3ba5a8e7409e156e3f1c3e87be56e96b421da1f54fea7846c6f2caeb4951182f",
+    "metadata": {
+      "id": 15491410797,
+      "node_id": "MDg6QXJ0aWZhY3QxNTQ5MTQxMDc5Nw==",
+      "name": "throughput-comparison",
+      "size_in_bytes": 1027351,
+      "url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15491410797",
+      "archive_download_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15491410797/zip",
+      "expired": false,
+      "digest": "sha256:0c687d3afc04c5dfac64c3f943b390157d81d5dd16b67fd416d526a29cd045f1",
+      "created_at": "2026-12-01T13:07:09Z",
+      "updated_at": "2026-12-01T13:07:09Z",
+      "expires_at": "2027-03-01T12:58:31Z",
+      "workflow_run": {
+        "id": 46651519453,
+        "repository_id": 1416151977,
+        "head_repository_id": 1416151977,
+        "head_branch": "dev/terrain-streaming-repair",
+        "head_sha": "d615d285a0663b809749a3ace75b12b2b16d8f99"
+      }
+    },
+    "inventory_member_count": 151,
+    "inventory_raw_json_sha256": "bb35763fefbe1eca35ecbe30cb8f024989b1f088843cddff07e5b3da231807ef",
+    "findings": [
+      {
+        "severity": "incomplete",
+        "source": "archive",
+        "reason": "No semantic JSON reports were supplied.",
+        "details": null
+      },
+      {
+        "severity": "incomplete",
+        "source": "archive",
+        "reason": "No preserved game or launcher PE was supplied; recorded PE/MVID values cannot be recomputed here.",
+        "details": null
+      }
+    ],
+    "synthetic_finding_counts": {
+      "synthetic_failed_observation": 28,
+      "synthetic_incomplete_observation": 6,
+      "synthetic_diagnostic_observation": 2
+    },
+    "receipts": [
+      {
+        "receipt": "baseline-1.receipt.json",
+        "label": "baseline-1",
+        "synthetic_control_evidence": false,
+        "recorded_native_exit_code": 0,
+        "record": {
+          "schema_version": 1,
+          "label": "baseline-1",
+          "project": "/home/runner/work/_temp/baseline",
+          "prefix": "/home/runner/work/_temp/throughput/baseline-1",
+          "started_utc": "2026-12-01T13:04:31.2711672Z",
+          "completed_utc": "2026-12-01T13:04:57.3785761Z",
+          "native_started_utc": "2026-12-01T13:04:31.5538448Z",
+          "native_completed_utc": "2026-12-01T13:04:57.1818643Z",
+          "passed": true,
+          "native_pid": 3110,
+          "native_exit_code": 0,
+          "native_elapsed_ms": 25628.0672,
+          "deadline_seconds": 180,
+          "memory_limit_bytes": 2147483648,
+          "memory_sample_period_ms": 500,
+          "sampled_peak_private_bytes": 926498816,
+          "kill_requested": false,
+          "native_joined": true,
+          "pipes_drained": true,
+          "test_process": false,
+          "inputs_unchanged": true,
+          "native_arguments": [
+            "--headless",
+            "--path",
+            "/home/runner/work/_temp/baseline",
+            "--audio-driver",
+            "Dummy",
+            "--max-fps",
+            "60",
+            "res://tools/csharp/terrain_throughput_check.tscn",
+            "--",
+            "benchmark-label=baseline-1"
+          ],
+          "attempted_executable": "/home/runner/work/_temp/godot/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64",
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "assembly_sha256": "3bebd66bc01e1d6ed41ea3404a0515fd924f639f73d54f62c32d039c426878fc",
+          "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "guarded_file_count": 1121,
+          "result_line_count": 1,
+          "runtime_error_line_count": 0,
+          "runtime_error_examples": [],
+          "failures": [],
+          "artifact_sha256": {
+            "baseline-1.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "baseline-1.identity.json": "5607f978e499d8b407d5a6e1e5f6859bd9c8871f3753dfc8b3ebdd7e62a417d5",
+            "baseline-1.inputs-after.json": "ccb3526afd72b10d753e20d8138d5a9889374d4e88a678f0b7a10603b64b8bbc",
+            "baseline-1.inputs-before.json": "aa58da386a70116fbd109347e8a4391e1b22613700731e05aaf9fbd474fae3de",
+            "baseline-1.json": "f2ec347032e9ea9ae3e89ab5c91a89f7e0553e32c7e5bbf15081e76560b7bcd8",
+            "baseline-1.log": "e4d66183280626ff203b6c958f8a0b1b24b749a0e3e1ae3eabba569ddc30bd9a",
+            "baseline-1.out.log": "e4d66183280626ff203b6c958f8a0b1b24b749a0e3e1ae3eabba569ddc30bd9a",
+            "baseline-1.raw-result.json": "4f66321512b7c0524fe46fe20d6a0f990fdeae3c428819ca14c883fb88afe3e2"
+          },
+          "scope": "Actual owned native process exit, fresh captured stdout, and before/after on-disk input identity. No loaded-module identifier is emitted by the unchanged fixture. Guarded inputs include the explicit C# compile globs, runtime scripts, configuration, scenes, shaders, saved cave resources, root build configuration and the Debug output directory. This is not an inventory of every art asset or imported cache. Endpoint guards do not prove absence of transient changes. Private memory is sampled, not an absolute peak; logs preserve arrival order between streams."
+        },
+        "resolved_files": {
+          ".out.log": {
+            "path": "baseline-1.out.log",
+            "bytes": 5738,
+            "sha256": "e4d66183280626ff203b6c958f8a0b1b24b749a0e3e1ae3eabba569ddc30bd9a"
+          },
+          ".err.log": {
+            "path": "baseline-1.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".engine.log": {
+            "path": "baseline-1.log",
+            "bytes": 5738,
+            "sha256": "e4d66183280626ff203b6c958f8a0b1b24b749a0e3e1ae3eabba569ddc30bd9a"
+          },
+          ".inputs-before.json": {
+            "path": "baseline-1.inputs-before.json",
+            "bytes": 129770,
+            "sha256": "aa58da386a70116fbd109347e8a4391e1b22613700731e05aaf9fbd474fae3de"
+          },
+          ".inputs-after.json": {
+            "path": "baseline-1.inputs-after.json",
+            "bytes": 129770,
+            "sha256": "ccb3526afd72b10d753e20d8138d5a9889374d4e88a678f0b7a10603b64b8bbc"
+          }
+        }
+      },
+      {
+        "receipt": "baseline-2.receipt.json",
+        "label": "baseline-2",
+        "synthetic_control_evidence": false,
+        "recorded_native_exit_code": 0,
+        "record": {
+          "schema_version": 1,
+          "label": "baseline-2",
+          "project": "/home/runner/work/_temp/baseline",
+          "prefix": "/home/runner/work/_temp/throughput/baseline-2",
+          "started_utc": "2026-12-01T13:05:50.0369501Z",
+          "completed_utc": "2026-12-01T13:06:15.8656512Z",
+          "native_started_utc": "2026-12-01T13:05:50.3199309Z",
+          "native_completed_utc": "2026-12-01T13:06:15.6714036Z",
+          "passed": true,
+          "native_pid": 3252,
+          "native_exit_code": 0,
+          "native_elapsed_ms": 25351.5112,
+          "deadline_seconds": 180,
+          "memory_limit_bytes": 2147483648,
+          "memory_sample_period_ms": 500,
+          "sampled_peak_private_bytes": 924086272,
+          "kill_requested": false,
+          "native_joined": true,
+          "pipes_drained": true,
+          "test_process": false,
+          "inputs_unchanged": true,
+          "native_arguments": [
+            "--headless",
+            "--path",
+            "/home/runner/work/_temp/baseline",
+            "--audio-driver",
+            "Dummy",
+            "--max-fps",
+            "60",
+            "res://tools/csharp/terrain_throughput_check.tscn",
+            "--",
+            "benchmark-label=baseline-2"
+          ],
+          "attempted_executable": "/home/runner/work/_temp/godot/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64",
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "assembly_sha256": "3bebd66bc01e1d6ed41ea3404a0515fd924f639f73d54f62c32d039c426878fc",
+          "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "guarded_file_count": 1121,
+          "result_line_count": 1,
+          "runtime_error_line_count": 0,
+          "runtime_error_examples": [],
+          "failures": [],
+          "artifact_sha256": {
+            "baseline-2.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "baseline-2.identity.json": "da25da9502a17daa409501525bcf4632c1e8339bc2ba7a6b230d2da6e48d48af",
+            "baseline-2.inputs-after.json": "fdd50d18bd197a0e2d566e3098f20e29a22851780bdd6da08df18f52aaedc96b",
+            "baseline-2.inputs-before.json": "b14861c54934179585cd72e71ee3812b8c8a294224781e13c0681258a56ba36a",
+            "baseline-2.json": "604aa9cd7606ec53a5e48531e5e95cc179936ec77c155aaa088607a48717ccdb",
+            "baseline-2.log": "0dc009c557620d5830a9dcd613b6fbaacd3db288d40c8b091b1f4611f61d9ced",
+            "baseline-2.out.log": "0dc009c557620d5830a9dcd613b6fbaacd3db288d40c8b091b1f4611f61d9ced",
+            "baseline-2.raw-result.json": "9c8cdded2b4c52b39b94138e9ff0c55faa6e17462a6fe9da7afe2758d171efa3"
+          },
+          "scope": "Actual owned native process exit, fresh captured stdout, and before/after on-disk input identity. No loaded-module identifier is emitted by the unchanged fixture. Guarded inputs include the explicit C# compile globs, runtime scripts, configuration, scenes, shaders, saved cave resources, root build configuration and the Debug output directory. This is not an inventory of every art asset or imported cache. Endpoint guards do not prove absence of transient changes. Private memory is sampled, not an absolute peak; logs preserve arrival order between streams."
+        },
+        "resolved_files": {
+          ".out.log": {
+            "path": "baseline-2.out.log",
+            "bytes": 5746,
+            "sha256": "0dc009c557620d5830a9dcd613b6fbaacd3db288d40c8b091b1f4611f61d9ced"
+          },
+          ".err.log": {
+            "path": "baseline-2.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".engine.log": {
+            "path": "baseline-2.log",
+            "bytes": 5746,
+            "sha256": "0dc009c557620d5830a9dcd613b6fbaacd3db288d40c8b091b1f4611f61d9ced"
+          },
+          ".inputs-before.json": {
+            "path": "baseline-2.inputs-before.json",
+            "bytes": 129770,
+            "sha256": "b14861c54934179585cd72e71ee3812b8c8a294224781e13c0681258a56ba36a"
+          },
+          ".inputs-after.json": {
+            "path": "baseline-2.inputs-after.json",
+            "bytes": 129770,
+            "sha256": "fdd50d18bd197a0e2d566e3098f20e29a22851780bdd6da08df18f52aaedc96b"
+          }
+        }
+      },
+      {
+        "receipt": "baseline-3.receipt.json",
+        "label": "baseline-3",
+        "synthetic_control_evidence": false,
+        "recorded_native_exit_code": 0,
+        "record": {
+          "schema_version": 1,
+          "label": "baseline-3",
+          "project": "/home/runner/work/_temp/baseline",
+          "prefix": "/home/runner/work/_temp/throughput/baseline-3",
+          "started_utc": "2026-12-01T13:06:15.9320572Z",
+          "completed_utc": "2026-12-01T13:06:41.9439137Z",
+          "native_started_utc": "2026-12-01T13:06:16.2125417Z",
+          "native_completed_utc": "2026-12-01T13:06:41.7508096Z",
+          "passed": true,
+          "native_pid": 3300,
+          "native_exit_code": 0,
+          "native_elapsed_ms": 25538.2997,
+          "deadline_seconds": 180,
+          "memory_limit_bytes": 2147483648,
+          "memory_sample_period_ms": 500,
+          "sampled_peak_private_bytes": 915181568,
+          "kill_requested": false,
+          "native_joined": true,
+          "pipes_drained": true,
+          "test_process": false,
+          "inputs_unchanged": true,
+          "native_arguments": [
+            "--headless",
+            "--path",
+            "/home/runner/work/_temp/baseline",
+            "--audio-driver",
+            "Dummy",
+            "--max-fps",
+            "60",
+            "res://tools/csharp/terrain_throughput_check.tscn",
+            "--",
+            "benchmark-label=baseline-3"
+          ],
+          "attempted_executable": "/home/runner/work/_temp/godot/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64",
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "assembly_sha256": "3bebd66bc01e1d6ed41ea3404a0515fd924f639f73d54f62c32d039c426878fc",
+          "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "guarded_file_count": 1121,
+          "result_line_count": 1,
+          "runtime_error_line_count": 0,
+          "runtime_error_examples": [],
+          "failures": [],
+          "artifact_sha256": {
+            "baseline-3.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "baseline-3.identity.json": "8a1e09f59c1ff425ce3813239ce2fcc4dc9fbe5378410c8d3d77d2354c1a34e0",
+            "baseline-3.inputs-after.json": "4202d2ad224f5a7e2fa5343e7ed2061026cebd16e7567efe703856f643aed513",
+            "baseline-3.inputs-before.json": "6e9b3b4de39c8cbf26170992937f365275615538a3a63faeef2a46578c3ce927",
+            "baseline-3.json": "aba1d49b22c4a0bc9d28e108ffc8184bf96009affa55d05f7bbab143ab22f269",
+            "baseline-3.log": "689e3f5ccdcb9bd9998a5dcfe33def62854f1e792c51779d2f516daca70735fd",
+            "baseline-3.out.log": "689e3f5ccdcb9bd9998a5dcfe33def62854f1e792c51779d2f516daca70735fd",
+            "baseline-3.raw-result.json": "15530468af92a7e46da425e5bc3763c01d25d8e41c319c2ed2693dfdacc34d06"
+          },
+          "scope": "Actual owned native process exit, fresh captured stdout, and before/after on-disk input identity. No loaded-module identifier is emitted by the unchanged fixture. Guarded inputs include the explicit C# compile globs, runtime scripts, configuration, scenes, shaders, saved cave resources, root build configuration and the Debug output directory. This is not an inventory of every art asset or imported cache. Endpoint guards do not prove absence of transient changes. Private memory is sampled, not an absolute peak; logs preserve arrival order between streams."
+        },
+        "resolved_files": {
+          ".out.log": {
+            "path": "baseline-3.out.log",
+            "bytes": 5743,
+            "sha256": "689e3f5ccdcb9bd9998a5dcfe33def62854f1e792c51779d2f516daca70735fd"
+          },
+          ".err.log": {
+            "path": "baseline-3.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".engine.log": {
+            "path": "baseline-3.log",
+            "bytes": 5743,
+            "sha256": "689e3f5ccdcb9bd9998a5dcfe33def62854f1e792c51779d2f516daca70735fd"
+          },
+          ".inputs-before.json": {
+            "path": "baseline-3.inputs-before.json",
+            "bytes": 129770,
+            "sha256": "6e9b3b4de39c8cbf26170992937f365275615538a3a63faeef2a46578c3ce927"
+          },
+          ".inputs-after.json": {
+            "path": "baseline-3.inputs-after.json",
+            "bytes": 129770,
+            "sha256": "4202d2ad224f5a7e2fa5343e7ed2061026cebd16e7567efe703856f643aed513"
+          }
+        }
+      },
+      {
+        "receipt": "candidate-1.receipt.json",
+        "label": "candidate-1",
+        "synthetic_control_evidence": false,
+        "recorded_native_exit_code": 0,
+        "record": {
+          "schema_version": 1,
+          "label": "candidate-1",
+          "project": "/home/runner/work/predator-isle/predator-isle",
+          "prefix": "/home/runner/work/_temp/throughput/candidate-1",
+          "started_utc": "2026-12-01T13:04:57.4490664Z",
+          "completed_utc": "2026-12-01T13:05:23.6205424Z",
+          "native_started_utc": "2026-12-01T13:04:57.8026121Z",
+          "native_completed_utc": "2026-12-01T13:05:23.3428937Z",
+          "passed": true,
+          "native_pid": 3156,
+          "native_exit_code": 0,
+          "native_elapsed_ms": 25540.3126,
+          "deadline_seconds": 180,
+          "memory_limit_bytes": 2147483648,
+          "memory_sample_period_ms": 500,
+          "sampled_peak_private_bytes": 1321091072,
+          "kill_requested": false,
+          "native_joined": true,
+          "pipes_drained": true,
+          "test_process": false,
+          "inputs_unchanged": true,
+          "native_arguments": [
+            "--headless",
+            "--path",
+            "/home/runner/work/predator-isle/predator-isle",
+            "--audio-driver",
+            "Dummy",
+            "--max-fps",
+            "60",
+            "res://tools/csharp/terrain_throughput_check.tscn",
+            "--",
+            "benchmark-label=candidate-1"
+          ],
+          "attempted_executable": "/home/runner/work/_temp/godot/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64",
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "assembly_sha256": "18ef091fb2243b345cd143e1f2a66b052e6191eefda108761efc9d632fad8374",
+          "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "guarded_file_count": 1353,
+          "result_line_count": 1,
+          "runtime_error_line_count": 0,
+          "runtime_error_examples": [],
+          "failures": [],
+          "artifact_sha256": {
+            "candidate-1.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "candidate-1.identity.json": "a35c8d583d7362a481627172c8cdf251293c944e69d3a122ebfc09afe598572b",
+            "candidate-1.inputs-after.json": "828b6ecd633a6ad2e2683a7b3b464de714b19a9c103f1e432b4163d822add4d8",
+            "candidate-1.inputs-before.json": "b1b9968f0e7047445b6084536723a6c443d293547d292f94538eaf9d822566bc",
+            "candidate-1.json": "3f8c5538123f4ff99f19a12a91ab5a5921ed924ccfac3e87ecd05fca0817a28d",
+            "candidate-1.log": "6268ee0a3a1947fc2c23a6a92d4f4e2d86007569d9b889e1bbd7b0bfa187c356",
+            "candidate-1.out.log": "6268ee0a3a1947fc2c23a6a92d4f4e2d86007569d9b889e1bbd7b0bfa187c356",
+            "candidate-1.raw-result.json": "28b8f75103ae81df1405b27941af49682603b951dc5d6cba4c9f4bf5ebfe59c8"
+          },
+          "scope": "Actual owned native process exit, fresh captured stdout, and before/after on-disk input identity. No loaded-module identifier is emitted by the unchanged fixture. Guarded inputs include the explicit C# compile globs, runtime scripts, configuration, scenes, shaders, saved cave resources, root build configuration and the Debug output directory. This is not an inventory of every art asset or imported cache. Endpoint guards do not prove absence of transient changes. Private memory is sampled, not an absolute peak; logs preserve arrival order between streams."
+        },
+        "resolved_files": {
+          ".out.log": {
+            "path": "candidate-1.out.log",
+            "bytes": 123602,
+            "sha256": "6268ee0a3a1947fc2c23a6a92d4f4e2d86007569d9b889e1bbd7b0bfa187c356"
+          },
+          ".err.log": {
+            "path": "candidate-1.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".engine.log": {
+            "path": "candidate-1.log",
+            "bytes": 123602,
+            "sha256": "6268ee0a3a1947fc2c23a6a92d4f4e2d86007569d9b889e1bbd7b0bfa187c356"
+          },
+          ".inputs-before.json": {
+            "path": "candidate-1.inputs-before.json",
+            "bytes": 157587,
+            "sha256": "b1b9968f0e7047445b6084536723a6c443d293547d292f94538eaf9d822566bc"
+          },
+          ".inputs-after.json": {
+            "path": "candidate-1.inputs-after.json",
+            "bytes": 157587,
+            "sha256": "828b6ecd633a6ad2e2683a7b3b464de714b19a9c103f1e432b4163d822add4d8"
+          }
+        }
+      },
+      {
+        "receipt": "candidate-2.receipt.json",
+        "label": "candidate-2",
+        "synthetic_control_evidence": false,
+        "recorded_native_exit_code": 0,
+        "record": {
+          "schema_version": 1,
+          "label": "candidate-2",
+          "project": "/home/runner/work/predator-isle/predator-isle",
+          "prefix": "/home/runner/work/_temp/throughput/candidate-2",
+          "started_utc": "2026-12-01T13:05:23.6893986Z",
+          "completed_utc": "2026-12-01T13:05:49.9686728Z",
+          "native_started_utc": "2026-12-01T13:05:24.0435126Z",
+          "native_completed_utc": "2026-12-01T13:05:49.6930673Z",
+          "passed": true,
+          "native_pid": 3206,
+          "native_exit_code": 0,
+          "native_elapsed_ms": 25649.5858,
+          "deadline_seconds": 180,
+          "memory_limit_bytes": 2147483648,
+          "memory_sample_period_ms": 500,
+          "sampled_peak_private_bytes": 1266221056,
+          "kill_requested": false,
+          "native_joined": true,
+          "pipes_drained": true,
+          "test_process": false,
+          "inputs_unchanged": true,
+          "native_arguments": [
+            "--headless",
+            "--path",
+            "/home/runner/work/predator-isle/predator-isle",
+            "--audio-driver",
+            "Dummy",
+            "--max-fps",
+            "60",
+            "res://tools/csharp/terrain_throughput_check.tscn",
+            "--",
+            "benchmark-label=candidate-2"
+          ],
+          "attempted_executable": "/home/runner/work/_temp/godot/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64",
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "assembly_sha256": "18ef091fb2243b345cd143e1f2a66b052e6191eefda108761efc9d632fad8374",
+          "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "guarded_file_count": 1353,
+          "result_line_count": 1,
+          "runtime_error_line_count": 0,
+          "runtime_error_examples": [],
+          "failures": [],
+          "artifact_sha256": {
+            "candidate-2.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "candidate-2.identity.json": "74e2be6d701bcf46cd4f0ef7cabf285898d802320ae7d4cf3d3c99dfa86d3bf4",
+            "candidate-2.inputs-after.json": "9aac057a9172e660526d8685613da1cc280f1b490c2e2a068480c47fde734474",
+            "candidate-2.inputs-before.json": "07375a58552b010b948f00c792eabc8aba0910f0ce1ad2379be805bda8ef1e9e",
+            "candidate-2.json": "c8a5f4146b7a3d91e72e37c0b1722532e003b3ff38bcf635b4e0e7f8375825dd",
+            "candidate-2.log": "20a9c0537c664eba5f7bed9bac5cbd8c1065a56839d3a907e443f7f47e30df0f",
+            "candidate-2.out.log": "20a9c0537c664eba5f7bed9bac5cbd8c1065a56839d3a907e443f7f47e30df0f",
+            "candidate-2.raw-result.json": "b5e4416c7aebdd6f52e083371f7b9e10ff68760d7ce1eca933128daf32ff46b2"
+          },
+          "scope": "Actual owned native process exit, fresh captured stdout, and before/after on-disk input identity. No loaded-module identifier is emitted by the unchanged fixture. Guarded inputs include the explicit C# compile globs, runtime scripts, configuration, scenes, shaders, saved cave resources, root build configuration and the Debug output directory. This is not an inventory of every art asset or imported cache. Endpoint guards do not prove absence of transient changes. Private memory is sampled, not an absolute peak; logs preserve arrival order between streams."
+        },
+        "resolved_files": {
+          ".out.log": {
+            "path": "candidate-2.out.log",
+            "bytes": 123845,
+            "sha256": "20a9c0537c664eba5f7bed9bac5cbd8c1065a56839d3a907e443f7f47e30df0f"
+          },
+          ".err.log": {
+            "path": "candidate-2.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".engine.log": {
+            "path": "candidate-2.log",
+            "bytes": 123845,
+            "sha256": "20a9c0537c664eba5f7bed9bac5cbd8c1065a56839d3a907e443f7f47e30df0f"
+          },
+          ".inputs-before.json": {
+            "path": "candidate-2.inputs-before.json",
+            "bytes": 157587,
+            "sha256": "07375a58552b010b948f00c792eabc8aba0910f0ce1ad2379be805bda8ef1e9e"
+          },
+          ".inputs-after.json": {
+            "path": "candidate-2.inputs-after.json",
+            "bytes": 157587,
+            "sha256": "9aac057a9172e660526d8685613da1cc280f1b490c2e2a068480c47fde734474"
+          }
+        }
+      },
+      {
+        "receipt": "candidate-3.receipt.json",
+        "label": "candidate-3",
+        "synthetic_control_evidence": false,
+        "recorded_native_exit_code": 0,
+        "record": {
+          "schema_version": 1,
+          "label": "candidate-3",
+          "project": "/home/runner/work/predator-isle/predator-isle",
+          "prefix": "/home/runner/work/_temp/throughput/candidate-3",
+          "started_utc": "2026-12-01T13:06:42.0108281Z",
+          "completed_utc": "2026-12-01T13:07:08.1084006Z",
+          "native_started_utc": "2026-12-01T13:06:42.3629286Z",
+          "native_completed_utc": "2026-12-01T13:07:07.8289555Z",
+          "passed": true,
+          "native_pid": 3363,
+          "native_exit_code": 0,
+          "native_elapsed_ms": 25466.0595,
+          "deadline_seconds": 180,
+          "memory_limit_bytes": 2147483648,
+          "memory_sample_period_ms": 500,
+          "sampled_peak_private_bytes": 1287499776,
+          "kill_requested": false,
+          "native_joined": true,
+          "pipes_drained": true,
+          "test_process": false,
+          "inputs_unchanged": true,
+          "native_arguments": [
+            "--headless",
+            "--path",
+            "/home/runner/work/predator-isle/predator-isle",
+            "--audio-driver",
+            "Dummy",
+            "--max-fps",
+            "60",
+            "res://tools/csharp/terrain_throughput_check.tscn",
+            "--",
+            "benchmark-label=candidate-3"
+          ],
+          "attempted_executable": "/home/runner/work/_temp/godot/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64",
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "assembly_sha256": "18ef091fb2243b345cd143e1f2a66b052e6191eefda108761efc9d632fad8374",
+          "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "guarded_file_count": 1353,
+          "result_line_count": 1,
+          "runtime_error_line_count": 0,
+          "runtime_error_examples": [],
+          "failures": [],
+          "artifact_sha256": {
+            "candidate-3.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "candidate-3.identity.json": "64cdfea4fdf1f4bd3fffbd0f15438b92c7c9246bbb41ada82b08fbb133984f69",
+            "candidate-3.inputs-after.json": "2545fcd9d02f6e0cede9dcfd3bab8be19604d4e22b5b6a472677b8867321f4ba",
+            "candidate-3.inputs-before.json": "4d5a9ad8f22935505f7ee3bde287f3669461736b30e7647ec28ffa7ecda7c004",
+            "candidate-3.json": "88c61d94dc4f284eb91ba8d1c32512b6e749965ee2f02618860f15f8e49556c3",
+            "candidate-3.log": "ed55608250e8eeab0aaef9a5aff1cb66659e92b5598eb6dc0eb37478fb7eaca8",
+            "candidate-3.out.log": "ed55608250e8eeab0aaef9a5aff1cb66659e92b5598eb6dc0eb37478fb7eaca8",
+            "candidate-3.raw-result.json": "855b09c3c1ae24dc3da0827a06c806d446d98618c2e9c696e45d2383bb8309e4"
+          },
+          "scope": "Actual owned native process exit, fresh captured stdout, and before/after on-disk input identity. No loaded-module identifier is emitted by the unchanged fixture. Guarded inputs include the explicit C# compile globs, runtime scripts, configuration, scenes, shaders, saved cave resources, root build configuration and the Debug output directory. This is not an inventory of every art asset or imported cache. Endpoint guards do not prove absence of transient changes. Private memory is sampled, not an absolute peak; logs preserve arrival order between streams."
+        },
+        "resolved_files": {
+          ".out.log": {
+            "path": "candidate-3.out.log",
+            "bytes": 123599,
+            "sha256": "ed55608250e8eeab0aaef9a5aff1cb66659e92b5598eb6dc0eb37478fb7eaca8"
+          },
+          ".err.log": {
+            "path": "candidate-3.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".engine.log": {
+            "path": "candidate-3.log",
+            "bytes": 123599,
+            "sha256": "ed55608250e8eeab0aaef9a5aff1cb66659e92b5598eb6dc0eb37478fb7eaca8"
+          },
+          ".inputs-before.json": {
+            "path": "candidate-3.inputs-before.json",
+            "bytes": 157587,
+            "sha256": "4d5a9ad8f22935505f7ee3bde287f3669461736b30e7647ec28ffa7ecda7c004"
+          },
+          ".inputs-after.json": {
+            "path": "candidate-3.inputs-after.json",
+            "bytes": 157586,
+            "sha256": "2545fcd9d02f6e0cede9dcfd3bab8be19604d4e22b5b6a472677b8867321f4ba"
+          }
+        }
+      }
+    ],
+    "receipts_synthetic_observation_count": 10,
+    "guards": [
+      {
+        "before_path": "baseline-1.inputs-before.json",
+        "after_path": "baseline-1.inputs-after.json",
+        "synthetic_control_evidence": false,
+        "before_file_sha256": "aa58da386a70116fbd109347e8a4391e1b22613700731e05aaf9fbd474fae3de",
+        "after_file_sha256": "ccb3526afd72b10d753e20d8138d5a9889374d4e88a678f0b7a10603b64b8bbc",
+        "comparison": {
+          "comparable": true,
+          "equal": true,
+          "before_count": 1121,
+          "after_count": 1121,
+          "before_map_sha256": "0784b8e0ff2d445abf5a338c9a9343ecb0e0315df52ff31291b6325156d70765",
+          "after_map_sha256": "0784b8e0ff2d445abf5a338c9a9343ecb0e0315df52ff31291b6325156d70765",
+          "changed": [],
+          "errors": []
+        },
+        "before_metadata": {
+          "captured_utc": "2026-12-01T13:04:31.3497645Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "override_present": false,
+          "compiled_source_count": 321
+        },
+        "after_metadata": {
+          "captured_utc": "2026-12-01T13:04:57.1823115Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "override_present": false,
+          "compiled_source_count": 321
+        }
+      },
+      {
+        "before_path": "baseline-2.inputs-before.json",
+        "after_path": "baseline-2.inputs-after.json",
+        "synthetic_control_evidence": false,
+        "before_file_sha256": "b14861c54934179585cd72e71ee3812b8c8a294224781e13c0681258a56ba36a",
+        "after_file_sha256": "fdd50d18bd197a0e2d566e3098f20e29a22851780bdd6da08df18f52aaedc96b",
+        "comparison": {
+          "comparable": true,
+          "equal": true,
+          "before_count": 1121,
+          "after_count": 1121,
+          "before_map_sha256": "0784b8e0ff2d445abf5a338c9a9343ecb0e0315df52ff31291b6325156d70765",
+          "after_map_sha256": "0784b8e0ff2d445abf5a338c9a9343ecb0e0315df52ff31291b6325156d70765",
+          "changed": [],
+          "errors": []
+        },
+        "before_metadata": {
+          "captured_utc": "2026-12-01T13:05:50.1132833Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "override_present": false,
+          "compiled_source_count": 321
+        },
+        "after_metadata": {
+          "captured_utc": "2026-12-01T13:06:15.6718051Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "override_present": false,
+          "compiled_source_count": 321
+        }
+      },
+      {
+        "before_path": "baseline-3.inputs-before.json",
+        "after_path": "baseline-3.inputs-after.json",
+        "synthetic_control_evidence": false,
+        "before_file_sha256": "6e9b3b4de39c8cbf26170992937f365275615538a3a63faeef2a46578c3ce927",
+        "after_file_sha256": "4202d2ad224f5a7e2fa5343e7ed2061026cebd16e7567efe703856f643aed513",
+        "comparison": {
+          "comparable": true,
+          "equal": true,
+          "before_count": 1121,
+          "after_count": 1121,
+          "before_map_sha256": "0784b8e0ff2d445abf5a338c9a9343ecb0e0315df52ff31291b6325156d70765",
+          "after_map_sha256": "0784b8e0ff2d445abf5a338c9a9343ecb0e0315df52ff31291b6325156d70765",
+          "changed": [],
+          "errors": []
+        },
+        "before_metadata": {
+          "captured_utc": "2026-12-01T13:06:16.0088202Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "override_present": false,
+          "compiled_source_count": 321
+        },
+        "after_metadata": {
+          "captured_utc": "2026-12-01T13:06:41.7511477Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "override_present": false,
+          "compiled_source_count": 321
+        }
+      },
+      {
+        "before_path": "candidate-1.inputs-before.json",
+        "after_path": "candidate-1.inputs-after.json",
+        "synthetic_control_evidence": false,
+        "before_file_sha256": "b1b9968f0e7047445b6084536723a6c443d293547d292f94538eaf9d822566bc",
+        "after_file_sha256": "828b6ecd633a6ad2e2683a7b3b464de714b19a9c103f1e432b4163d822add4d8",
+        "comparison": {
+          "comparable": true,
+          "equal": true,
+          "before_count": 1353,
+          "after_count": 1353,
+          "before_map_sha256": "4cce8b659661b94b9a3f04fba0dd47e34be9a316676a9841af24c8a9280cf04d",
+          "after_map_sha256": "4cce8b659661b94b9a3f04fba0dd47e34be9a316676a9841af24c8a9280cf04d",
+          "changed": [],
+          "errors": []
+        },
+        "before_metadata": {
+          "captured_utc": "2026-12-01T13:04:57.5258108Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "override_present": false,
+          "compiled_source_count": 426
+        },
+        "after_metadata": {
+          "captured_utc": "2026-12-01T13:05:23.3432371Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "override_present": false,
+          "compiled_source_count": 426
+        }
+      },
+      {
+        "before_path": "candidate-2.inputs-before.json",
+        "after_path": "candidate-2.inputs-after.json",
+        "synthetic_control_evidence": false,
+        "before_file_sha256": "07375a58552b010b948f00c792eabc8aba0910f0ce1ad2379be805bda8ef1e9e",
+        "after_file_sha256": "9aac057a9172e660526d8685613da1cc280f1b490c2e2a068480c47fde734474",
+        "comparison": {
+          "comparable": true,
+          "equal": true,
+          "before_count": 1353,
+          "after_count": 1353,
+          "before_map_sha256": "4cce8b659661b94b9a3f04fba0dd47e34be9a316676a9841af24c8a9280cf04d",
+          "after_map_sha256": "4cce8b659661b94b9a3f04fba0dd47e34be9a316676a9841af24c8a9280cf04d",
+          "changed": [],
+          "errors": []
+        },
+        "before_metadata": {
+          "captured_utc": "2026-12-01T13:05:23.7677852Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "override_present": false,
+          "compiled_source_count": 426
+        },
+        "after_metadata": {
+          "captured_utc": "2026-12-01T13:05:49.6934201Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "override_present": false,
+          "compiled_source_count": 426
+        }
+      },
+      {
+        "before_path": "candidate-3.inputs-before.json",
+        "after_path": "candidate-3.inputs-after.json",
+        "synthetic_control_evidence": false,
+        "before_file_sha256": "4d5a9ad8f22935505f7ee3bde287f3669461736b30e7647ec28ffa7ecda7c004",
+        "after_file_sha256": "2545fcd9d02f6e0cede9dcfd3bab8be19604d4e22b5b6a472677b8867321f4ba",
+        "comparison": {
+          "comparable": true,
+          "equal": true,
+          "before_count": 1353,
+          "after_count": 1353,
+          "before_map_sha256": "4cce8b659661b94b9a3f04fba0dd47e34be9a316676a9841af24c8a9280cf04d",
+          "after_map_sha256": "4cce8b659661b94b9a3f04fba0dd47e34be9a316676a9841af24c8a9280cf04d",
+          "changed": [],
+          "errors": []
+        },
+        "before_metadata": {
+          "captured_utc": "2026-12-01T13:06:42.0869986Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "override_present": false,
+          "compiled_source_count": 426
+        },
+        "after_metadata": {
+          "captured_utc": "2026-12-01T13:07:07.829338Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "e3359b110b7d65705172ef20c041acf65d357151e702c991812e6bf33d515d69",
+          "override_present": false,
+          "compiled_source_count": 426
+        }
+      }
+    ],
+    "guards_synthetic_observation_count": 10,
+    "semantics": [],
+    "managed_binaries": [],
+    "native_diagnostic_counts": {
+      "synthetic_error_or_leak": 2
+    },
+    "native_receipt_record_occurrences": 6,
+    "synthetic_receipt_record_occurrences": 10,
+    "declared_synthetic_scopes": [
+      "controller-selfchecks/controller-checks-e5ea683c74ad483583b44ea4e75da773/"
+    ],
+    "resolved_native_log_members": [
+      "baseline-1.out.log",
+      "baseline-1.err.log",
+      "baseline-1.log",
+      "baseline-2.out.log",
+      "baseline-2.err.log",
+      "baseline-2.log",
+      "baseline-3.out.log",
+      "baseline-3.err.log",
+      "baseline-3.log",
+      "candidate-1.out.log",
+      "candidate-1.err.log",
+      "candidate-1.log",
+      "candidate-2.out.log",
+      "candidate-2.err.log",
+      "candidate-2.log",
+      "candidate-3.out.log",
+      "candidate-3.err.log",
+      "candidate-3.log"
+    ],
+    "semantic_count": 0,
+    "guard_pair_count": 6,
+    "scope": "An evidence inspection, not new runtime acceptance. Raw archive digest and member inventory are verified; recorded endpoint identities are compared where available. No Godot or game build is run. Missing artifacts/receipts/logs/guards remain incomplete; nonzero native exits, recorded failures and native error/leak diagnostics remain failures, including expected baseline controls. Artifact contents do not prove transient input immutability."
+  },
+  "omission_scope": "Complete selected inspection.json is retained unchanged and hash-linked above. Native outcomes, limits, join/drain facts, semantic outcomes, all non-synthetic findings, guard comparisons with every difference/error, and managed-binary identities remain complete. Only explicit synthetic observations and redundant identity inventories are compacted: original inspector semantic source_sha256.keys, exact embedded ThroughputCapture snapshot files maps, and previously declared non-assembly identity_fields. Every omitted inventory has counts/hashes; malformed or unknown shapes remain unmodified."
+}

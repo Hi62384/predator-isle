@@ -1,0 +1,3230 @@
+{
+  "label": "focused-shape-candidate-deba",
+  "original_inspection_path": "inspection/selected/inspection/focused-shape-candidate-deba/inspection.json",
+  "original_bytes": 1219767,
+  "original_sha256": "50eb8af55692bdb832bf8fe8e36a5905322e8692e961d05809fca23dee5d8a50",
+  "selected_original_fields": {
+    "expected": {
+      "id": 15500092112,
+      "label": "focused-shape-candidate-deba",
+      "sha256": "2e3ee553222fb9efe6d54eac8a07ad03c1fddcc79f30d31f0eb4e1234ca1fae6",
+      "run_id": 46669899124,
+      "expected_bytes": 7900683
+    },
+    "actual_zip_sha256": "2e3ee553222fb9efe6d54eac8a07ad03c1fddcc79f30d31f0eb4e1234ca1fae6",
+    "actual_zip_bytes": 7900683,
+    "digest_verified_before_opening_zip": true,
+    "inspection_completed": true,
+    "metadata_sha256": "6504a6a10d92582e2b8393fa9a5579ca4bd8ee7dd911a4f723d6d9ea0801e285",
+    "metadata": {
+      "id": 15500092112,
+      "node_id": "MDg6QXJ0aWZhY3QxNTUwMDA5MjExMg==",
+      "name": "terrain-focused-regression-evidence",
+      "size_in_bytes": 7900683,
+      "url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15500092112",
+      "archive_download_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15500092112/zip",
+      "expired": false,
+      "digest": "sha256:2e3ee553222fb9efe6d54eac8a07ad03c1fddcc79f30d31f0eb4e1234ca1fae6",
+      "created_at": "2026-12-01T14:45:22Z",
+      "updated_at": "2026-12-01T14:45:22Z",
+      "expires_at": "2026-12-15T14:45:20Z",
+      "workflow_run": {
+        "id": 46669899124,
+        "repository_id": 1416151977,
+        "head_repository_id": 1416151977,
+        "head_branch": "dev/terrain-regression-validation",
+        "head_sha": "deba1808b4559b6af25845025fb3376d9747049a"
+      }
+    },
+    "inventory_member_count": 309,
+    "inventory_raw_json_sha256": "7a18f1e3a2a9f99e7f8d313d67cee2714b8e27bf573d9bff4753db05434c0f8a",
+    "findings": [
+      {
+        "severity": "failure",
+        "source": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/receipt.json",
+        "reason": "Receipt records passed=false.",
+        "details": null
+      },
+      {
+        "severity": "failure",
+        "source": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/receipt.json#live-procedural-cave",
+        "reason": "Recorded native exit is nonzero; expected controls are not exempted.",
+        "details": {
+          "native_exit_code": 134
+        }
+      },
+      {
+        "severity": "failure",
+        "source": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/receipt.json#live-procedural-cave",
+        "reason": "Native receipt record failed.",
+        "details": null
+      },
+      {
+        "severity": "failure",
+        "source": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/receipt.json#live-procedural-cave",
+        "reason": "Receipt records native runtime diagnostics.",
+        "details": {
+          "count": 3
+        }
+      },
+      {
+        "severity": "failure",
+        "source": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.guard.json",
+        "reason": "Recorded native/input guard verdict failed.",
+        "details": null
+      },
+      {
+        "severity": "incomplete",
+        "source": "_temp/terrain-stop/integration-runner.log:24",
+        "reason": "Error diagnostic occurs in an unclassified log; requires manual attribution.",
+        "details": {
+          "text": "Native runtime diagnostics: ERROR: Unhandled exception"
+        }
+      },
+      {
+        "severity": "incomplete",
+        "source": "_temp/terrain-stop/integration-runner.log:25",
+        "reason": "Error diagnostic occurs in an unclassified log; requires manual attribution.",
+        "details": {
+          "text": "Unhandled exception. System.NullReferenceException: Object reference not set to an instance of an object."
+        }
+      },
+      {
+        "severity": "incomplete",
+        "source": "_temp/terrain-stop/integration-runner.log:26",
+        "reason": "Error diagnostic occurs in an unclassified log; requires manual attribution.",
+        "details": {
+          "text": "ERROR: Unhandled exception"
+        }
+      },
+      {
+        "severity": "incomplete",
+        "source": "_temp/terrain-stop/throughput-controller-checks.log:8",
+        "reason": "Error diagnostic occurs in an unclassified log; requires manual attribution.",
+        "details": {
+          "text": "WARNING: ObjectDB instances leaked at exit (run with --verbose for details)."
+        }
+      },
+      {
+        "severity": "failure",
+        "source": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.engine.log:14",
+        "reason": "Native capture contains an actual error/leak diagnostic.",
+        "details": {
+          "text": "ERROR: Unhandled exception"
+        }
+      },
+      {
+        "severity": "failure",
+        "source": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.err.log:1",
+        "reason": "Native capture contains an actual error/leak diagnostic.",
+        "details": {
+          "text": "ERROR: Unhandled exception"
+        }
+      },
+      {
+        "severity": "failure",
+        "source": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.err.log:18",
+        "reason": "Native capture contains an actual error/leak diagnostic.",
+        "details": {
+          "text": "Unhandled exception. System.NullReferenceException: Object reference not set to an instance of an object."
+        }
+      }
+    ],
+    "synthetic_finding_counts": {
+      "synthetic_failed_observation": 30,
+      "synthetic_incomplete_observation": 60,
+      "synthetic_diagnostic_observation": 2
+    },
+    "receipts": [
+      {
+        "receipt": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/receipt.json",
+        "label": "terrain-turn-settle",
+        "synthetic_control_evidence": false,
+        "recorded_native_exit_code": 0,
+        "record": {
+          "mode": "terrain-turn-settle",
+          "passed": true,
+          "started_utc": "2026-12-01T14:42:54.6060079Z",
+          "completed_utc": "2026-12-01T14:43:37.9161841Z",
+          "exit_code": 0,
+          "native_pid": 2939,
+          "native_joined": true,
+          "pipes_drained": true,
+          "native_completed_utc": "2026-12-01T14:43:37.5888512Z",
+          "preflight_passed": true,
+          "inputs_unchanged": true,
+          "after_guard_after_exit_and_drain": true,
+          "guarded_files_before": 1362,
+          "guarded_files_after": 1362,
+          "inputs_before": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/01_terrain-turn-settle.inputs-before.json",
+          "inputs_after": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/01_terrain-turn-settle.inputs-after.json",
+          "guard_verdict": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/01_terrain-turn-settle.guard.json",
+          "runtime_error_line_count": 0,
+          "deadline_seconds": 300,
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "report_mode": "terrain-turn-settle",
+          "sampled_peak_private_bytes": 1616490496,
+          "environment_messages": [],
+          "log_prefix": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/01_terrain-turn-settle",
+          "failure": ""
+        },
+        "resolved_files": {
+          ".out.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/01_terrain-turn-settle.out.log",
+            "bytes": 3004,
+            "sha256": "9ac15244e37f664dab37fa5e3444b35589cba15718e1bab9aeec5898f20b987b"
+          },
+          ".err.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/01_terrain-turn-settle.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".engine.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/01_terrain-turn-settle.engine.log",
+            "bytes": 3004,
+            "sha256": "9ac15244e37f664dab37fa5e3444b35589cba15718e1bab9aeec5898f20b987b"
+          },
+          ".inputs-before.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/01_terrain-turn-settle.inputs-before.json",
+            "bytes": 158684,
+            "sha256": "6b7a07d7af4f4aa85499ae412171611281c6f9be321336eda424d61a196e6b45"
+          },
+          ".inputs-after.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/01_terrain-turn-settle.inputs-after.json",
+            "bytes": 158684,
+            "sha256": "c23d02cd146342fe758467eb690cde0891a65512c98a3ef597d9efdbb7f16a43"
+          }
+        }
+      },
+      {
+        "receipt": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/receipt.json",
+        "label": "terrain-stop-settlement",
+        "synthetic_control_evidence": false,
+        "recorded_native_exit_code": 0,
+        "record": {
+          "mode": "terrain-stop-settlement",
+          "passed": true,
+          "started_utc": "2026-12-01T14:43:38.1080289Z",
+          "completed_utc": "2026-12-01T14:44:21.5742748Z",
+          "exit_code": 0,
+          "native_pid": 2992,
+          "native_joined": true,
+          "pipes_drained": true,
+          "native_completed_utc": "2026-12-01T14:44:21.3776347Z",
+          "preflight_passed": true,
+          "inputs_unchanged": true,
+          "after_guard_after_exit_and_drain": true,
+          "guarded_files_before": 1362,
+          "guarded_files_after": 1362,
+          "inputs_before": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/02_terrain-stop-settlement.inputs-before.json",
+          "inputs_after": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/02_terrain-stop-settlement.inputs-after.json",
+          "guard_verdict": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/02_terrain-stop-settlement.guard.json",
+          "runtime_error_line_count": 0,
+          "deadline_seconds": 300,
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "report_mode": "terrain-stop-settlement",
+          "sampled_peak_private_bytes": 1588785152,
+          "environment_messages": [],
+          "log_prefix": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/02_terrain-stop-settlement",
+          "failure": ""
+        },
+        "resolved_files": {
+          ".out.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/02_terrain-stop-settlement.out.log",
+            "bytes": 9054,
+            "sha256": "9ce84db49dea39437e7dff542f66de9a9f7de6875189eb80370f5d2ad840590e"
+          },
+          ".err.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/02_terrain-stop-settlement.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".engine.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/02_terrain-stop-settlement.engine.log",
+            "bytes": 9054,
+            "sha256": "9ce84db49dea39437e7dff542f66de9a9f7de6875189eb80370f5d2ad840590e"
+          },
+          ".inputs-before.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/02_terrain-stop-settlement.inputs-before.json",
+            "bytes": 158684,
+            "sha256": "c0e7a99ed194d28291a2bfe99cac10107f59cce487ffacf61322cd31679b41fa"
+          },
+          ".inputs-after.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/02_terrain-stop-settlement.inputs-after.json",
+            "bytes": 158684,
+            "sha256": "b6d7dcd2c2f38c5b9e532a12359eeca73b9f3329ecc7fd7147f6f2b3dae61fdf"
+          }
+        }
+      },
+      {
+        "receipt": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/receipt.json",
+        "label": "terrain-transition-identity",
+        "synthetic_control_evidence": false,
+        "recorded_native_exit_code": 0,
+        "record": {
+          "mode": "terrain-transition-identity",
+          "passed": true,
+          "started_utc": "2026-12-01T14:44:21.7616954Z",
+          "completed_utc": "2026-12-01T14:44:22.5652107Z",
+          "exit_code": 0,
+          "native_pid": 3043,
+          "native_joined": true,
+          "pipes_drained": true,
+          "native_completed_utc": "2026-12-01T14:44:22.3778179Z",
+          "preflight_passed": true,
+          "inputs_unchanged": true,
+          "after_guard_after_exit_and_drain": true,
+          "guarded_files_before": 1362,
+          "guarded_files_after": 1362,
+          "inputs_before": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/03_terrain-transition-identity.inputs-before.json",
+          "inputs_after": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/03_terrain-transition-identity.inputs-after.json",
+          "guard_verdict": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/03_terrain-transition-identity.guard.json",
+          "runtime_error_line_count": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "report_mode": "transition-identity",
+          "sampled_peak_private_bytes": 317431808,
+          "environment_messages": [],
+          "log_prefix": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/03_terrain-transition-identity",
+          "failure": ""
+        },
+        "resolved_files": {
+          ".out.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/03_terrain-transition-identity.out.log",
+            "bytes": 5989,
+            "sha256": "4d85636078161db14524cf08e77869bc2db285352fc4ca191c67c51a5b2f1741"
+          },
+          ".err.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/03_terrain-transition-identity.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".engine.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/03_terrain-transition-identity.engine.log",
+            "bytes": 5989,
+            "sha256": "4d85636078161db14524cf08e77869bc2db285352fc4ca191c67c51a5b2f1741"
+          },
+          ".inputs-before.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/03_terrain-transition-identity.inputs-before.json",
+            "bytes": 158684,
+            "sha256": "373c7d959cf0699b19f435824e95fb0cd7027bd9d3d1747d5fb4c785d0995137"
+          },
+          ".inputs-after.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/03_terrain-transition-identity.inputs-after.json",
+            "bytes": 158684,
+            "sha256": "0571f9ea1ff35032c1c5fd6448228d72e04b218676021e1451b9cdd3ac42a11c"
+          }
+        }
+      },
+      {
+        "receipt": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/receipt.json",
+        "label": "shape-metadata-lifetime",
+        "synthetic_control_evidence": false,
+        "recorded_native_exit_code": 0,
+        "record": {
+          "mode": "shape-metadata-lifetime",
+          "passed": true,
+          "started_utc": "2026-12-01T14:44:22.7476683Z",
+          "completed_utc": "2026-12-01T14:44:23.5512079Z",
+          "exit_code": 0,
+          "native_pid": 3060,
+          "native_joined": true,
+          "pipes_drained": true,
+          "native_completed_utc": "2026-12-01T14:44:23.3642923Z",
+          "preflight_passed": true,
+          "inputs_unchanged": true,
+          "after_guard_after_exit_and_drain": true,
+          "guarded_files_before": 1362,
+          "guarded_files_after": 1362,
+          "inputs_before": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/04_shape-metadata-lifetime.inputs-before.json",
+          "inputs_after": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/04_shape-metadata-lifetime.inputs-after.json",
+          "guard_verdict": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/04_shape-metadata-lifetime.guard.json",
+          "runtime_error_line_count": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "report_mode": "shape-metadata-lifetime",
+          "sampled_peak_private_bytes": 408104960,
+          "environment_messages": [],
+          "log_prefix": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/04_shape-metadata-lifetime",
+          "failure": ""
+        },
+        "resolved_files": {
+          ".out.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/04_shape-metadata-lifetime.out.log",
+            "bytes": 1537,
+            "sha256": "c7469127e54b87f88a8e17a3a659845f57d1ea03d307639d690041eb4b8b1844"
+          },
+          ".err.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/04_shape-metadata-lifetime.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".engine.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/04_shape-metadata-lifetime.engine.log",
+            "bytes": 1537,
+            "sha256": "c7469127e54b87f88a8e17a3a659845f57d1ea03d307639d690041eb4b8b1844"
+          },
+          ".inputs-before.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/04_shape-metadata-lifetime.inputs-before.json",
+            "bytes": 158684,
+            "sha256": "e637360fab75b0206b9432d4d66f164f04ad56cf731c61828bf3748f3813ce81"
+          },
+          ".inputs-after.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/04_shape-metadata-lifetime.inputs-after.json",
+            "bytes": 158684,
+            "sha256": "d3d8d3f83968e2dec836abba3df2789fdda48f797273e7c6a77a2d2e94c1268b"
+          }
+        }
+      },
+      {
+        "receipt": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/receipt.json",
+        "label": "collision",
+        "synthetic_control_evidence": false,
+        "recorded_native_exit_code": 0,
+        "record": {
+          "mode": "collision",
+          "passed": true,
+          "started_utc": "2026-12-01T14:44:24.1141928Z",
+          "completed_utc": "2026-12-01T14:44:24.7643208Z",
+          "exit_code": 0,
+          "native_pid": 3110,
+          "native_joined": true,
+          "pipes_drained": true,
+          "native_completed_utc": "2026-12-01T14:44:24.547568Z",
+          "preflight_passed": true,
+          "inputs_unchanged": true,
+          "after_guard_after_exit_and_drain": true,
+          "guarded_files_before": 1362,
+          "guarded_files_after": 1362,
+          "inputs_before": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/01_collision.inputs-before.json",
+          "inputs_after": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/01_collision.inputs-after.json",
+          "guard_verdict": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/01_collision.guard.json",
+          "runtime_error_line_count": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "report_mode": "collision",
+          "sampled_peak_private_bytes": null,
+          "environment_messages": [],
+          "log_prefix": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/01_collision",
+          "failure": ""
+        },
+        "resolved_files": {
+          ".out.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/01_collision.out.log",
+            "bytes": 160,
+            "sha256": "3e73ce5faf5e02059a70ba39ae81b11bf79b61743a613e83228a27f2106d5a3c"
+          },
+          ".err.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/01_collision.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".engine.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/01_collision.engine.log",
+            "bytes": 160,
+            "sha256": "3e73ce5faf5e02059a70ba39ae81b11bf79b61743a613e83228a27f2106d5a3c"
+          },
+          ".inputs-before.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/01_collision.inputs-before.json",
+            "bytes": 158684,
+            "sha256": "8bdf8d648b1c52a95fb22bf28e664cea8248c01c74260522cab23d7ea8167e98"
+          },
+          ".inputs-after.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/01_collision.inputs-after.json",
+            "bytes": 158684,
+            "sha256": "606be6a16825f43d61b9cadb14a37b71e45c2a00204fa8ecc35cb89337787a5f"
+          }
+        }
+      },
+      {
+        "receipt": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/receipt.json",
+        "label": "rings",
+        "synthetic_control_evidence": false,
+        "recorded_native_exit_code": 0,
+        "record": {
+          "mode": "rings",
+          "passed": true,
+          "started_utc": "2026-12-01T14:44:24.9530648Z",
+          "completed_utc": "2026-12-01T14:44:28.1924483Z",
+          "exit_code": 0,
+          "native_pid": 3135,
+          "native_joined": true,
+          "pipes_drained": true,
+          "native_completed_utc": "2026-12-01T14:44:27.9951735Z",
+          "preflight_passed": true,
+          "inputs_unchanged": true,
+          "after_guard_after_exit_and_drain": true,
+          "guarded_files_before": 1362,
+          "guarded_files_after": 1362,
+          "inputs_before": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/02_rings.inputs-before.json",
+          "inputs_after": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/02_rings.inputs-after.json",
+          "guard_verdict": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/02_rings.guard.json",
+          "runtime_error_line_count": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "report_mode": "rings",
+          "sampled_peak_private_bytes": 561856512,
+          "environment_messages": [],
+          "log_prefix": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/02_rings",
+          "failure": ""
+        },
+        "resolved_files": {
+          ".out.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/02_rings.out.log",
+            "bytes": 412,
+            "sha256": "21db53fb29f7c77fa710aa5ad0e0cb1505e1e850dcf942aa97afada0a566b476"
+          },
+          ".err.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/02_rings.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".engine.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/02_rings.engine.log",
+            "bytes": 412,
+            "sha256": "21db53fb29f7c77fa710aa5ad0e0cb1505e1e850dcf942aa97afada0a566b476"
+          },
+          ".inputs-before.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/02_rings.inputs-before.json",
+            "bytes": 158683,
+            "sha256": "51d7f35ca9f8af28cac6129abd425bcda7fd1affe170d56b5cc49f37a9059d5a"
+          },
+          ".inputs-after.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/02_rings.inputs-after.json",
+            "bytes": 158684,
+            "sha256": "8bb37ba4f3a03357c4f535986762c81e215873e7ff5c477e8a4b24fa85d74f5e"
+          }
+        }
+      },
+      {
+        "receipt": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/receipt.json",
+        "label": "cave-streaming-repair",
+        "synthetic_control_evidence": false,
+        "recorded_native_exit_code": 0,
+        "record": {
+          "mode": "cave-streaming-repair",
+          "passed": true,
+          "started_utc": "2026-12-01T14:44:28.3820472Z",
+          "completed_utc": "2026-12-01T14:44:36.5465833Z",
+          "exit_code": 0,
+          "native_pid": 3158,
+          "native_joined": true,
+          "pipes_drained": true,
+          "native_completed_utc": "2026-12-01T14:44:36.3584881Z",
+          "preflight_passed": true,
+          "inputs_unchanged": true,
+          "after_guard_after_exit_and_drain": true,
+          "guarded_files_before": 1362,
+          "guarded_files_after": 1362,
+          "inputs_before": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/03_cave-streaming-repair.inputs-before.json",
+          "inputs_after": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/03_cave-streaming-repair.inputs-after.json",
+          "guard_verdict": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/03_cave-streaming-repair.guard.json",
+          "runtime_error_line_count": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "report_mode": "cave-streaming-repair",
+          "sampled_peak_private_bytes": 909926400,
+          "environment_messages": [],
+          "log_prefix": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/03_cave-streaming-repair",
+          "failure": ""
+        },
+        "resolved_files": {
+          ".out.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/03_cave-streaming-repair.out.log",
+            "bytes": 707,
+            "sha256": "8093357bcc5e094767b7e618cb2775f6b399559db34439a57218ec6243d33b67"
+          },
+          ".err.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/03_cave-streaming-repair.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".engine.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/03_cave-streaming-repair.engine.log",
+            "bytes": 707,
+            "sha256": "8093357bcc5e094767b7e618cb2775f6b399559db34439a57218ec6243d33b67"
+          },
+          ".inputs-before.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/03_cave-streaming-repair.inputs-before.json",
+            "bytes": 158684,
+            "sha256": "9847993476333f744dbeb176cb17f27e22a602af9256d69276276ec0adfbe80f"
+          },
+          ".inputs-after.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/03_cave-streaming-repair.inputs-after.json",
+            "bytes": 158684,
+            "sha256": "304ce387a72e4628ee734daf3d274e1dab7174f308ee7379822e0fde2a456d2b"
+          }
+        }
+      },
+      {
+        "receipt": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/receipt.json",
+        "label": "terrain-resource-scope",
+        "synthetic_control_evidence": false,
+        "recorded_native_exit_code": 0,
+        "record": {
+          "mode": "terrain-resource-scope",
+          "passed": true,
+          "started_utc": "2026-12-01T14:44:36.7312262Z",
+          "completed_utc": "2026-12-01T14:44:38.8451228Z",
+          "exit_code": 0,
+          "native_pid": 3185,
+          "native_joined": true,
+          "pipes_drained": true,
+          "native_completed_utc": "2026-12-01T14:44:38.6567026Z",
+          "preflight_passed": true,
+          "inputs_unchanged": true,
+          "after_guard_after_exit_and_drain": true,
+          "guarded_files_before": 1362,
+          "guarded_files_after": 1362,
+          "inputs_before": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/04_terrain-resource-scope.inputs-before.json",
+          "inputs_after": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/04_terrain-resource-scope.inputs-after.json",
+          "guard_verdict": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/04_terrain-resource-scope.guard.json",
+          "runtime_error_line_count": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "report_mode": "terrain-resource-scope",
+          "sampled_peak_private_bytes": 455565312,
+          "environment_messages": [],
+          "log_prefix": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/04_terrain-resource-scope",
+          "failure": ""
+        },
+        "resolved_files": {
+          ".out.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/04_terrain-resource-scope.out.log",
+            "bytes": 124,
+            "sha256": "cf2361c19d5fb369232b66255efe0da2cfc3b3ebce7c64d7153cf04dd2305549"
+          },
+          ".err.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/04_terrain-resource-scope.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".engine.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/04_terrain-resource-scope.engine.log",
+            "bytes": 124,
+            "sha256": "cf2361c19d5fb369232b66255efe0da2cfc3b3ebce7c64d7153cf04dd2305549"
+          },
+          ".inputs-before.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/04_terrain-resource-scope.inputs-before.json",
+            "bytes": 158684,
+            "sha256": "84d27a2d077dceac8a61b11c2a16fc875bd10b28906e1c9155d4979b7b3bd919"
+          },
+          ".inputs-after.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/04_terrain-resource-scope.inputs-after.json",
+            "bytes": 158684,
+            "sha256": "f09b59a82427b61b4b03cfcf1ae93164578d6279cedbeae11ca23a99100432d2"
+          }
+        }
+      },
+      {
+        "receipt": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/receipt.json",
+        "label": "cave-border-fit",
+        "synthetic_control_evidence": false,
+        "recorded_native_exit_code": 0,
+        "record": {
+          "mode": "cave-border-fit",
+          "passed": true,
+          "started_utc": "2026-12-01T14:44:39.0279927Z",
+          "completed_utc": "2026-12-01T14:44:40.2067253Z",
+          "exit_code": 0,
+          "native_pid": 3219,
+          "native_joined": true,
+          "pipes_drained": true,
+          "native_completed_utc": "2026-12-01T14:44:40.0195454Z",
+          "preflight_passed": true,
+          "inputs_unchanged": true,
+          "after_guard_after_exit_and_drain": true,
+          "guarded_files_before": 1362,
+          "guarded_files_after": 1362,
+          "inputs_before": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/05_cave-border-fit.inputs-before.json",
+          "inputs_after": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/05_cave-border-fit.inputs-after.json",
+          "guard_verdict": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/05_cave-border-fit.guard.json",
+          "runtime_error_line_count": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "report_mode": "cave-border-fit",
+          "sampled_peak_private_bytes": 380211200,
+          "environment_messages": [],
+          "log_prefix": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/05_cave-border-fit",
+          "failure": ""
+        },
+        "resolved_files": {
+          ".out.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/05_cave-border-fit.out.log",
+            "bytes": 436,
+            "sha256": "23e990f08cc81016f2c31c4408428d325455b27d47cb40c0ae90d6d9e3f79c6f"
+          },
+          ".err.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/05_cave-border-fit.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".engine.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/05_cave-border-fit.engine.log",
+            "bytes": 436,
+            "sha256": "23e990f08cc81016f2c31c4408428d325455b27d47cb40c0ae90d6d9e3f79c6f"
+          },
+          ".inputs-before.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/05_cave-border-fit.inputs-before.json",
+            "bytes": 158684,
+            "sha256": "eedc34765e41cf9bca056bcf0fa3fe46ed93a37fd8b6ba2682cc12f8c43d23cc"
+          },
+          ".inputs-after.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/05_cave-border-fit.inputs-after.json",
+            "bytes": 158684,
+            "sha256": "63521be1af1650d33fbe482ac6d9423a3630a2824d1e5963161a640617717c39"
+          }
+        }
+      },
+      {
+        "receipt": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/receipt.json",
+        "label": "cliff-refresh-lifetime",
+        "synthetic_control_evidence": false,
+        "recorded_native_exit_code": 0,
+        "record": {
+          "mode": "cliff-refresh-lifetime",
+          "passed": true,
+          "started_utc": "2026-12-01T14:44:40.3905342Z",
+          "completed_utc": "2026-12-01T14:44:41.2002629Z",
+          "exit_code": 0,
+          "native_pid": 3237,
+          "native_joined": true,
+          "pipes_drained": true,
+          "native_completed_utc": "2026-12-01T14:44:41.0098951Z",
+          "preflight_passed": true,
+          "inputs_unchanged": true,
+          "after_guard_after_exit_and_drain": true,
+          "guarded_files_before": 1362,
+          "guarded_files_after": 1362,
+          "inputs_before": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/06_cliff-refresh-lifetime.inputs-before.json",
+          "inputs_after": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/06_cliff-refresh-lifetime.inputs-after.json",
+          "guard_verdict": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/06_cliff-refresh-lifetime.guard.json",
+          "runtime_error_line_count": 0,
+          "deadline_seconds": 180,
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "report_mode": "cliff-refresh-lifetime",
+          "sampled_peak_private_bytes": 364650496,
+          "environment_messages": [],
+          "log_prefix": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/06_cliff-refresh-lifetime",
+          "failure": ""
+        },
+        "resolved_files": {
+          ".out.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/06_cliff-refresh-lifetime.out.log",
+            "bytes": 137,
+            "sha256": "e241b1ce24f2e19bc1430154e4e4521bcfe8aaa984ef4ebc9888475d11ac87a5"
+          },
+          ".err.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/06_cliff-refresh-lifetime.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".engine.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/06_cliff-refresh-lifetime.engine.log",
+            "bytes": 137,
+            "sha256": "e241b1ce24f2e19bc1430154e4e4521bcfe8aaa984ef4ebc9888475d11ac87a5"
+          },
+          ".inputs-before.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/06_cliff-refresh-lifetime.inputs-before.json",
+            "bytes": 158684,
+            "sha256": "1f2a30944e058666230566d96fe9e13988f1a2d60899d9baf3797bf467c860d6"
+          },
+          ".inputs-after.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/06_cliff-refresh-lifetime.inputs-after.json",
+            "bytes": 158684,
+            "sha256": "9e8b1b01e21cc126e7f75b468c584f99eeb2910110d9a50f78b256722d945bb1"
+          }
+        }
+      },
+      {
+        "receipt": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/receipt.json",
+        "label": "terrain-saved-configuration-owner",
+        "synthetic_control_evidence": false,
+        "recorded_native_exit_code": 0,
+        "record": {
+          "mode": "terrain-saved-configuration-owner",
+          "passed": true,
+          "started_utc": "2026-12-01T14:44:41.3828915Z",
+          "completed_utc": "2026-12-01T14:44:42.9498417Z",
+          "exit_code": 0,
+          "native_pid": 3259,
+          "native_joined": true,
+          "pipes_drained": true,
+          "native_completed_utc": "2026-12-01T14:44:42.7610643Z",
+          "preflight_passed": true,
+          "inputs_unchanged": true,
+          "after_guard_after_exit_and_drain": true,
+          "guarded_files_before": 1362,
+          "guarded_files_after": 1362,
+          "inputs_before": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/07_terrain-saved-configuration-owner.inputs-before.json",
+          "inputs_after": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/07_terrain-saved-configuration-owner.inputs-after.json",
+          "guard_verdict": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/07_terrain-saved-configuration-owner.guard.json",
+          "runtime_error_line_count": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "report_mode": "terrain-saved-configuration-owner",
+          "sampled_peak_private_bytes": 697217024,
+          "environment_messages": [],
+          "log_prefix": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/07_terrain-saved-configuration-owner",
+          "failure": ""
+        },
+        "resolved_files": {
+          ".out.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/07_terrain-saved-configuration-owner.out.log",
+            "bytes": 129,
+            "sha256": "686f0408d526abfc57473f7784aee4a69c1626492a1b2e03f19d3c5e0921267b"
+          },
+          ".err.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/07_terrain-saved-configuration-owner.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".engine.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/07_terrain-saved-configuration-owner.engine.log",
+            "bytes": 129,
+            "sha256": "686f0408d526abfc57473f7784aee4a69c1626492a1b2e03f19d3c5e0921267b"
+          },
+          ".inputs-before.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/07_terrain-saved-configuration-owner.inputs-before.json",
+            "bytes": 158684,
+            "sha256": "301e7127310b76883b5cec845923f34af91da443d9f5df2ddbb4550a13529890"
+          },
+          ".inputs-after.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/07_terrain-saved-configuration-owner.inputs-after.json",
+            "bytes": 158684,
+            "sha256": "f62d036ce5e438adbc73e5046bbbc9ffb71b211495185769c8cb88af2c31d5bc"
+          }
+        }
+      },
+      {
+        "receipt": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/receipt.json",
+        "label": "cave-stopped-stream",
+        "synthetic_control_evidence": false,
+        "recorded_native_exit_code": 0,
+        "record": {
+          "mode": "cave-stopped-stream",
+          "passed": true,
+          "started_utc": "2026-12-01T14:44:43.1334613Z",
+          "completed_utc": "2026-12-01T14:44:43.8486578Z",
+          "exit_code": 0,
+          "native_pid": 3276,
+          "native_joined": true,
+          "pipes_drained": true,
+          "native_completed_utc": "2026-12-01T14:44:43.6599843Z",
+          "preflight_passed": true,
+          "inputs_unchanged": true,
+          "after_guard_after_exit_and_drain": true,
+          "guarded_files_before": 1362,
+          "guarded_files_after": 1362,
+          "inputs_before": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/08_cave-stopped-stream.inputs-before.json",
+          "inputs_after": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/08_cave-stopped-stream.inputs-after.json",
+          "guard_verdict": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/08_cave-stopped-stream.guard.json",
+          "runtime_error_line_count": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "report_mode": "cave-stopped-stream",
+          "sampled_peak_private_bytes": 397307904,
+          "environment_messages": [],
+          "log_prefix": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/08_cave-stopped-stream",
+          "failure": ""
+        },
+        "resolved_files": {
+          ".out.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/08_cave-stopped-stream.out.log",
+            "bytes": 126,
+            "sha256": "321c7c560e7a3fdf9241d0fe0cd58807b7a843ed4590aa94483bb0a40044d597"
+          },
+          ".err.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/08_cave-stopped-stream.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".engine.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/08_cave-stopped-stream.engine.log",
+            "bytes": 126,
+            "sha256": "321c7c560e7a3fdf9241d0fe0cd58807b7a843ed4590aa94483bb0a40044d597"
+          },
+          ".inputs-before.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/08_cave-stopped-stream.inputs-before.json",
+            "bytes": 158684,
+            "sha256": "ec43a71a4e9c67178efe7e277e12ef20061a0f801546f3892b2bb721c74d1aad"
+          },
+          ".inputs-after.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/08_cave-stopped-stream.inputs-after.json",
+            "bytes": 158683,
+            "sha256": "e348b35dd1ce6d713d4dda8ca3759b92fac7ee34001ef3d2047ce0d343f3bb15"
+          }
+        }
+      },
+      {
+        "receipt": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/receipt.json",
+        "label": "terrain-stopped-flight-references",
+        "synthetic_control_evidence": false,
+        "recorded_native_exit_code": 0,
+        "record": {
+          "mode": "terrain-stopped-flight-references",
+          "passed": true,
+          "started_utc": "2026-12-01T14:44:44.0323023Z",
+          "completed_utc": "2026-12-01T14:44:44.8373667Z",
+          "exit_code": 0,
+          "native_pid": 3298,
+          "native_joined": true,
+          "pipes_drained": true,
+          "native_completed_utc": "2026-12-01T14:44:44.6510888Z",
+          "preflight_passed": true,
+          "inputs_unchanged": true,
+          "after_guard_after_exit_and_drain": true,
+          "guarded_files_before": 1362,
+          "guarded_files_after": 1362,
+          "inputs_before": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/09_terrain-stopped-flight-references.inputs-before.json",
+          "inputs_after": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/09_terrain-stopped-flight-references.inputs-after.json",
+          "guard_verdict": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/09_terrain-stopped-flight-references.guard.json",
+          "runtime_error_line_count": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "report_mode": "terrain-stopped-flight-references",
+          "sampled_peak_private_bytes": 364761088,
+          "environment_messages": [],
+          "log_prefix": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/09_terrain-stopped-flight-references",
+          "failure": ""
+        },
+        "resolved_files": {
+          ".out.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/09_terrain-stopped-flight-references.out.log",
+            "bytes": 121,
+            "sha256": "aa62efb69f1982db8e68019cb63e882f674d7f9463902b2eb64e3ce232d1b387"
+          },
+          ".err.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/09_terrain-stopped-flight-references.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".engine.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/09_terrain-stopped-flight-references.engine.log",
+            "bytes": 121,
+            "sha256": "aa62efb69f1982db8e68019cb63e882f674d7f9463902b2eb64e3ce232d1b387"
+          },
+          ".inputs-before.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/09_terrain-stopped-flight-references.inputs-before.json",
+            "bytes": 158684,
+            "sha256": "f9624d37c47c039faac5ff8f8421b01385aee83315f6b136bd300da2fa7ca128"
+          },
+          ".inputs-after.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/09_terrain-stopped-flight-references.inputs-after.json",
+            "bytes": 158684,
+            "sha256": "050a6666e556f9e3c6f45e37a9757c68173c196171dcca42e739f2a3b37d8bac"
+          }
+        }
+      },
+      {
+        "receipt": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/receipt.json",
+        "label": "live-procedural-cave",
+        "synthetic_control_evidence": false,
+        "recorded_native_exit_code": 134,
+        "record": {
+          "mode": "live-procedural-cave",
+          "passed": false,
+          "started_utc": "2026-12-01T14:44:45.021195Z",
+          "completed_utc": "2026-12-01T14:44:57.5347142Z",
+          "exit_code": 134,
+          "native_pid": 3315,
+          "native_joined": true,
+          "pipes_drained": true,
+          "native_completed_utc": "2026-12-01T14:44:57.3493352Z",
+          "preflight_passed": true,
+          "inputs_unchanged": true,
+          "after_guard_after_exit_and_drain": true,
+          "guarded_files_before": 1362,
+          "guarded_files_after": 1362,
+          "inputs_before": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.inputs-before.json",
+          "inputs_after": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.inputs-after.json",
+          "guard_verdict": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.guard.json",
+          "runtime_error_line_count": 3,
+          "deadline_seconds": 360,
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "report_mode": "live-procedural-cave",
+          "sampled_peak_private_bytes": 1471754240,
+          "environment_messages": [],
+          "log_prefix": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave",
+          "failure": " Godot exit code 134.\nNative runtime diagnostics: ERROR: Unhandled exception\nUnhandled exception. System.NullReferenceException: Object reference not set to an instance of an object.\nERROR: Unhandled exception"
+        },
+        "resolved_files": {
+          ".out.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.out.log",
+            "bytes": 1039,
+            "sha256": "d0eb7cc2e70dd4984da6cef08c928ccc474d9a8ef89b5dee02b40c2dd3259d05"
+          },
+          ".err.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.err.log",
+            "bytes": 2909,
+            "sha256": "886cd8f8e15d442543530009738b2a603cdeb053c2fef5fa367dc1a485240f83"
+          },
+          ".engine.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.engine.log",
+            "bytes": 3182,
+            "sha256": "daf736abcb1633d151b57b85c5c023f94252e73f16e4e97e4cdf4a3097497218"
+          },
+          ".inputs-before.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.inputs-before.json",
+            "bytes": 158684,
+            "sha256": "ec61565190c993b1a38199127f4d0eeba92a3320a587abc40e0a0eb1fc63ecf5"
+          },
+          ".inputs-after.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.inputs-after.json",
+            "bytes": 158684,
+            "sha256": "41bffb907b19b341a97207dc942fb17f2b3530d4dcd5a7bcafb912ccc4bbfd38"
+          }
+        }
+      },
+      {
+        "receipt": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/receipt.json",
+        "label": "live-cave-from-deep",
+        "synthetic_control_evidence": false,
+        "recorded_native_exit_code": 0,
+        "record": {
+          "mode": "live-cave-from-deep",
+          "passed": true,
+          "started_utc": "2026-12-01T14:44:57.7164994Z",
+          "completed_utc": "2026-12-01T14:45:14.5666389Z",
+          "exit_code": 0,
+          "native_pid": 3356,
+          "native_joined": true,
+          "pipes_drained": true,
+          "native_completed_utc": "2026-12-01T14:45:14.3786699Z",
+          "preflight_passed": true,
+          "inputs_unchanged": true,
+          "after_guard_after_exit_and_drain": true,
+          "guarded_files_before": 1362,
+          "guarded_files_after": 1362,
+          "inputs_before": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/11_live-cave-from-deep.inputs-before.json",
+          "inputs_after": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/11_live-cave-from-deep.inputs-after.json",
+          "guard_verdict": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/11_live-cave-from-deep.guard.json",
+          "runtime_error_line_count": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "report_mode": "live-cave-from-deep",
+          "sampled_peak_private_bytes": 1421848576,
+          "environment_messages": [],
+          "log_prefix": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/11_live-cave-from-deep",
+          "failure": ""
+        },
+        "resolved_files": {
+          ".out.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/11_live-cave-from-deep.out.log",
+            "bytes": 2167,
+            "sha256": "941d5030f05cef96ce90670835b4f1f15512e8328a2d7e59a2dcedb388b8667f"
+          },
+          ".err.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/11_live-cave-from-deep.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".engine.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/11_live-cave-from-deep.engine.log",
+            "bytes": 2167,
+            "sha256": "941d5030f05cef96ce90670835b4f1f15512e8328a2d7e59a2dcedb388b8667f"
+          },
+          ".inputs-before.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/11_live-cave-from-deep.inputs-before.json",
+            "bytes": 158684,
+            "sha256": "07c9241597121d8c714ae5b431eb2e51fd063883daa1fc08ff420ccffd073541"
+          },
+          ".inputs-after.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/11_live-cave-from-deep.inputs-after.json",
+            "bytes": 158684,
+            "sha256": "be5825757976557faa047dd9150b3500c43c6c6e76adf527341094d5cf38580b"
+          }
+        }
+      },
+      {
+        "receipt": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/receipt.json",
+        "label": "terrain-restart",
+        "synthetic_control_evidence": false,
+        "recorded_native_exit_code": 0,
+        "record": {
+          "mode": "terrain-restart",
+          "passed": true,
+          "started_utc": "2026-12-01T14:45:14.7503026Z",
+          "completed_utc": "2026-12-01T14:45:20.4168128Z",
+          "exit_code": 0,
+          "native_pid": 3390,
+          "native_joined": true,
+          "pipes_drained": true,
+          "native_completed_utc": "2026-12-01T14:45:20.2296574Z",
+          "preflight_passed": true,
+          "inputs_unchanged": true,
+          "after_guard_after_exit_and_drain": true,
+          "guarded_files_before": 1362,
+          "guarded_files_after": 1362,
+          "inputs_before": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/12_terrain-restart.inputs-before.json",
+          "inputs_after": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/12_terrain-restart.inputs-after.json",
+          "guard_verdict": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/12_terrain-restart.guard.json",
+          "runtime_error_line_count": 0,
+          "deadline_seconds": 360,
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "report_mode": "terrain-restart",
+          "sampled_peak_private_bytes": 887705600,
+          "environment_messages": [],
+          "log_prefix": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/12_terrain-restart",
+          "failure": ""
+        },
+        "resolved_files": {
+          ".out.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/12_terrain-restart.out.log",
+            "bytes": 3924,
+            "sha256": "f57cc7551cef0121e5b5b096076dcc2c8c678718d0f7170c3aa4fef14fa64a50"
+          },
+          ".err.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/12_terrain-restart.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          ".engine.log": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/12_terrain-restart.engine.log",
+            "bytes": 3924,
+            "sha256": "f57cc7551cef0121e5b5b096076dcc2c8c678718d0f7170c3aa4fef14fa64a50"
+          },
+          ".inputs-before.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/12_terrain-restart.inputs-before.json",
+            "bytes": 158684,
+            "sha256": "2ef6909bb34e4f4040d978305f196cef5495ba46a4b7e76fbcfa751f1be48093"
+          },
+          ".inputs-after.json": {
+            "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/12_terrain-restart.inputs-after.json",
+            "bytes": 158684,
+            "sha256": "d507e905425d0dd2b47d53f312e948f0fc63025802220c211541a8d0b7fbfe86"
+          }
+        }
+      }
+    ],
+    "receipts_synthetic_observation_count": 10,
+    "guards": [
+      {
+        "before_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/01_terrain-turn-settle.inputs-before.json",
+        "after_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/01_terrain-turn-settle.inputs-after.json",
+        "synthetic_control_evidence": false,
+        "before_file_sha256": "6b7a07d7af4f4aa85499ae412171611281c6f9be321336eda424d61a196e6b45",
+        "after_file_sha256": "c23d02cd146342fe758467eb690cde0891a65512c98a3ef597d9efdbb7f16a43",
+        "comparison": {
+          "comparable": true,
+          "equal": true,
+          "before_count": 1362,
+          "after_count": 1362,
+          "before_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "after_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "changed": [],
+          "errors": []
+        },
+        "before_metadata": {
+          "captured_utc": "2026-12-01T14:42:54.3825243Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        },
+        "after_metadata": {
+          "captured_utc": "2026-12-01T14:43:37.5890635Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        }
+      },
+      {
+        "before_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/02_terrain-stop-settlement.inputs-before.json",
+        "after_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/02_terrain-stop-settlement.inputs-after.json",
+        "synthetic_control_evidence": false,
+        "before_file_sha256": "c0e7a99ed194d28291a2bfe99cac10107f59cce487ffacf61322cd31679b41fa",
+        "after_file_sha256": "b6d7dcd2c2f38c5b9e532a12359eeca73b9f3329ecc7fd7147f6f2b3dae61fdf",
+        "comparison": {
+          "comparable": true,
+          "equal": true,
+          "before_count": 1362,
+          "after_count": 1362,
+          "before_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "after_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "changed": [],
+          "errors": []
+        },
+        "before_metadata": {
+          "captured_utc": "2026-12-01T14:43:37.9186737Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        },
+        "after_metadata": {
+          "captured_utc": "2026-12-01T14:44:21.3777213Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        }
+      },
+      {
+        "before_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/03_terrain-transition-identity.inputs-before.json",
+        "after_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/03_terrain-transition-identity.inputs-after.json",
+        "synthetic_control_evidence": false,
+        "before_file_sha256": "373c7d959cf0699b19f435824e95fb0cd7027bd9d3d1747d5fb4c785d0995137",
+        "after_file_sha256": "0571f9ea1ff35032c1c5fd6448228d72e04b218676021e1451b9cdd3ac42a11c",
+        "comparison": {
+          "comparable": true,
+          "equal": true,
+          "before_count": 1362,
+          "after_count": 1362,
+          "before_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "after_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "changed": [],
+          "errors": []
+        },
+        "before_metadata": {
+          "captured_utc": "2026-12-01T14:44:21.5744318Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        },
+        "after_metadata": {
+          "captured_utc": "2026-12-01T14:44:22.3779317Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        }
+      },
+      {
+        "before_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/04_shape-metadata-lifetime.inputs-before.json",
+        "after_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/04_shape-metadata-lifetime.inputs-after.json",
+        "synthetic_control_evidence": false,
+        "before_file_sha256": "e637360fab75b0206b9432d4d66f164f04ad56cf731c61828bf3748f3813ce81",
+        "after_file_sha256": "d3d8d3f83968e2dec836abba3df2789fdda48f797273e7c6a77a2d2e94c1268b",
+        "comparison": {
+          "comparable": true,
+          "equal": true,
+          "before_count": 1362,
+          "after_count": 1362,
+          "before_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "after_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "changed": [],
+          "errors": []
+        },
+        "before_metadata": {
+          "captured_utc": "2026-12-01T14:44:22.5653344Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        },
+        "after_metadata": {
+          "captured_utc": "2026-12-01T14:44:23.3643334Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        }
+      },
+      {
+        "before_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/01_collision.inputs-before.json",
+        "after_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/01_collision.inputs-after.json",
+        "synthetic_control_evidence": false,
+        "before_file_sha256": "8bdf8d648b1c52a95fb22bf28e664cea8248c01c74260522cab23d7ea8167e98",
+        "after_file_sha256": "606be6a16825f43d61b9cadb14a37b71e45c2a00204fa8ecc35cb89337787a5f",
+        "comparison": {
+          "comparable": true,
+          "equal": true,
+          "before_count": 1362,
+          "after_count": 1362,
+          "before_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "after_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "changed": [],
+          "errors": []
+        },
+        "before_metadata": {
+          "captured_utc": "2026-12-01T14:44:23.8932342Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        },
+        "after_metadata": {
+          "captured_utc": "2026-12-01T14:44:24.5477562Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        }
+      },
+      {
+        "before_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/02_rings.inputs-before.json",
+        "after_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/02_rings.inputs-after.json",
+        "synthetic_control_evidence": false,
+        "before_file_sha256": "51d7f35ca9f8af28cac6129abd425bcda7fd1affe170d56b5cc49f37a9059d5a",
+        "after_file_sha256": "8bb37ba4f3a03357c4f535986762c81e215873e7ff5c477e8a4b24fa85d74f5e",
+        "comparison": {
+          "comparable": true,
+          "equal": true,
+          "before_count": 1362,
+          "after_count": 1362,
+          "before_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "after_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "changed": [],
+          "errors": []
+        },
+        "before_metadata": {
+          "captured_utc": "2026-12-01T14:44:24.765573Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        },
+        "after_metadata": {
+          "captured_utc": "2026-12-01T14:44:27.9952515Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        }
+      },
+      {
+        "before_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/03_cave-streaming-repair.inputs-before.json",
+        "after_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/03_cave-streaming-repair.inputs-after.json",
+        "synthetic_control_evidence": false,
+        "before_file_sha256": "9847993476333f744dbeb176cb17f27e22a602af9256d69276276ec0adfbe80f",
+        "after_file_sha256": "304ce387a72e4628ee734daf3d274e1dab7174f308ee7379822e0fde2a456d2b",
+        "comparison": {
+          "comparable": true,
+          "equal": true,
+          "before_count": 1362,
+          "after_count": 1362,
+          "before_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "after_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "changed": [],
+          "errors": []
+        },
+        "before_metadata": {
+          "captured_utc": "2026-12-01T14:44:28.1936523Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        },
+        "after_metadata": {
+          "captured_utc": "2026-12-01T14:44:36.3585343Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        }
+      },
+      {
+        "before_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/04_terrain-resource-scope.inputs-before.json",
+        "after_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/04_terrain-resource-scope.inputs-after.json",
+        "synthetic_control_evidence": false,
+        "before_file_sha256": "84d27a2d077dceac8a61b11c2a16fc875bd10b28906e1c9155d4979b7b3bd919",
+        "after_file_sha256": "f09b59a82427b61b4b03cfcf1ae93164578d6279cedbeae11ca23a99100432d2",
+        "comparison": {
+          "comparable": true,
+          "equal": true,
+          "before_count": 1362,
+          "after_count": 1362,
+          "before_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "after_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "changed": [],
+          "errors": []
+        },
+        "before_metadata": {
+          "captured_utc": "2026-12-01T14:44:36.5467477Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        },
+        "after_metadata": {
+          "captured_utc": "2026-12-01T14:44:38.6568022Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        }
+      },
+      {
+        "before_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/05_cave-border-fit.inputs-before.json",
+        "after_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/05_cave-border-fit.inputs-after.json",
+        "synthetic_control_evidence": false,
+        "before_file_sha256": "eedc34765e41cf9bca056bcf0fa3fe46ed93a37fd8b6ba2682cc12f8c43d23cc",
+        "after_file_sha256": "63521be1af1650d33fbe482ac6d9423a3630a2824d1e5963161a640617717c39",
+        "comparison": {
+          "comparable": true,
+          "equal": true,
+          "before_count": 1362,
+          "after_count": 1362,
+          "before_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "after_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "changed": [],
+          "errors": []
+        },
+        "before_metadata": {
+          "captured_utc": "2026-12-01T14:44:38.8452467Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        },
+        "after_metadata": {
+          "captured_utc": "2026-12-01T14:44:40.0195889Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        }
+      },
+      {
+        "before_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/06_cliff-refresh-lifetime.inputs-before.json",
+        "after_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/06_cliff-refresh-lifetime.inputs-after.json",
+        "synthetic_control_evidence": false,
+        "before_file_sha256": "1f2a30944e058666230566d96fe9e13988f1a2d60899d9baf3797bf467c860d6",
+        "after_file_sha256": "9e8b1b01e21cc126e7f75b468c584f99eeb2910110d9a50f78b256722d945bb1",
+        "comparison": {
+          "comparable": true,
+          "equal": true,
+          "before_count": 1362,
+          "after_count": 1362,
+          "before_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "after_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "changed": [],
+          "errors": []
+        },
+        "before_metadata": {
+          "captured_utc": "2026-12-01T14:44:40.2068343Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        },
+        "after_metadata": {
+          "captured_utc": "2026-12-01T14:44:41.0099537Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        }
+      },
+      {
+        "before_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/07_terrain-saved-configuration-owner.inputs-before.json",
+        "after_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/07_terrain-saved-configuration-owner.inputs-after.json",
+        "synthetic_control_evidence": false,
+        "before_file_sha256": "301e7127310b76883b5cec845923f34af91da443d9f5df2ddbb4550a13529890",
+        "after_file_sha256": "f62d036ce5e438adbc73e5046bbbc9ffb71b211495185769c8cb88af2c31d5bc",
+        "comparison": {
+          "comparable": true,
+          "equal": true,
+          "before_count": 1362,
+          "after_count": 1362,
+          "before_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "after_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "changed": [],
+          "errors": []
+        },
+        "before_metadata": {
+          "captured_utc": "2026-12-01T14:44:41.2003773Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        },
+        "after_metadata": {
+          "captured_utc": "2026-12-01T14:44:42.7611395Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        }
+      },
+      {
+        "before_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/08_cave-stopped-stream.inputs-before.json",
+        "after_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/08_cave-stopped-stream.inputs-after.json",
+        "synthetic_control_evidence": false,
+        "before_file_sha256": "ec43a71a4e9c67178efe7e277e12ef20061a0f801546f3892b2bb721c74d1aad",
+        "after_file_sha256": "e348b35dd1ce6d713d4dda8ca3759b92fac7ee34001ef3d2047ce0d343f3bb15",
+        "comparison": {
+          "comparable": true,
+          "equal": true,
+          "before_count": 1362,
+          "after_count": 1362,
+          "before_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "after_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "changed": [],
+          "errors": []
+        },
+        "before_metadata": {
+          "captured_utc": "2026-12-01T14:44:42.9499499Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        },
+        "after_metadata": {
+          "captured_utc": "2026-12-01T14:44:43.660046Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        }
+      },
+      {
+        "before_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/09_terrain-stopped-flight-references.inputs-before.json",
+        "after_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/09_terrain-stopped-flight-references.inputs-after.json",
+        "synthetic_control_evidence": false,
+        "before_file_sha256": "f9624d37c47c039faac5ff8f8421b01385aee83315f6b136bd300da2fa7ca128",
+        "after_file_sha256": "050a6666e556f9e3c6f45e37a9757c68173c196171dcca42e739f2a3b37d8bac",
+        "comparison": {
+          "comparable": true,
+          "equal": true,
+          "before_count": 1362,
+          "after_count": 1362,
+          "before_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "after_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "changed": [],
+          "errors": []
+        },
+        "before_metadata": {
+          "captured_utc": "2026-12-01T14:44:43.8487648Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        },
+        "after_metadata": {
+          "captured_utc": "2026-12-01T14:44:44.6511376Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        }
+      },
+      {
+        "before_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.inputs-before.json",
+        "after_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.inputs-after.json",
+        "synthetic_control_evidence": false,
+        "before_file_sha256": "ec61565190c993b1a38199127f4d0eeba92a3320a587abc40e0a0eb1fc63ecf5",
+        "after_file_sha256": "41bffb907b19b341a97207dc942fb17f2b3530d4dcd5a7bcafb912ccc4bbfd38",
+        "comparison": {
+          "comparable": true,
+          "equal": true,
+          "before_count": 1362,
+          "after_count": 1362,
+          "before_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "after_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "changed": [],
+          "errors": []
+        },
+        "before_metadata": {
+          "captured_utc": "2026-12-01T14:44:44.8375383Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        },
+        "after_metadata": {
+          "captured_utc": "2026-12-01T14:44:57.3493714Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        }
+      },
+      {
+        "before_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/11_live-cave-from-deep.inputs-before.json",
+        "after_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/11_live-cave-from-deep.inputs-after.json",
+        "synthetic_control_evidence": false,
+        "before_file_sha256": "07c9241597121d8c714ae5b431eb2e51fd063883daa1fc08ff420ccffd073541",
+        "after_file_sha256": "be5825757976557faa047dd9150b3500c43c6c6e76adf527341094d5cf38580b",
+        "comparison": {
+          "comparable": true,
+          "equal": true,
+          "before_count": 1362,
+          "after_count": 1362,
+          "before_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "after_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "changed": [],
+          "errors": []
+        },
+        "before_metadata": {
+          "captured_utc": "2026-12-01T14:44:57.5348354Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        },
+        "after_metadata": {
+          "captured_utc": "2026-12-01T14:45:14.3787513Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        }
+      },
+      {
+        "before_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/12_terrain-restart.inputs-before.json",
+        "after_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/12_terrain-restart.inputs-after.json",
+        "synthetic_control_evidence": false,
+        "before_file_sha256": "2ef6909bb34e4f4040d978305f196cef5495ba46a4b7e76fbcfa751f1be48093",
+        "after_file_sha256": "d507e905425d0dd2b47d53f312e948f0fc63025802220c211541a8d0b7fbfe86",
+        "comparison": {
+          "comparable": true,
+          "equal": true,
+          "before_count": 1362,
+          "after_count": 1362,
+          "before_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "after_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+          "changed": [],
+          "errors": []
+        },
+        "before_metadata": {
+          "captured_utc": "2026-12-01T14:45:14.5667395Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        },
+        "after_metadata": {
+          "captured_utc": "2026-12-01T14:45:20.2297008Z",
+          "errors": [],
+          "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+          "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "override_present": false,
+          "compiled_source_count": 430
+        }
+      }
+    ],
+    "guards_synthetic_observation_count": 11,
+    "semantics": [
+      {
+        "member": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/01_terrain-turn-settle.semantic.json",
+        "sha256": "2f8376bfce2c7122bbdad49f781d4e68bef95b9f2177a1a5666c27e782e6b485",
+        "top_level": {
+          "assembly_identity": {
+            "kind": "object",
+            "keys": [
+              "hash_status",
+              "module_version_id",
+              "sha256"
+            ],
+            "sha256": "1dfc70565f721299af238c45f820255fa6b355f499fba34e69be53276cf8ac7d"
+          },
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "checks": 3276,
+          "display_server": "headless",
+          "error": "",
+          "godot_worker_pool_max_threads": -1,
+          "measurements": {
+            "kind": "object",
+            "keys": [
+              "active_flight_interest_samples",
+              "first_physical_failures",
+              "gc_collections",
+              "gc_runtime_events",
+              "initial_position",
+              "maximum_physics_audit_ms",
+              "moving_interest_samples",
+              "moving_wall_frame_ms",
+              "observer_cpu_ms",
+              "observer_timing_note",
+              "physical_misses",
+              "physical_samples",
+              "process_peak_working_set_bytes",
+              "sampled_peak_working_set_bytes",
+              "samples",
+              "scope",
+              "seed",
+              "stationary_wall_frame_ms",
+              "visual_misses_at_physics_audit"
+            ],
+            "sha256": "9348bd6703445e57f5aac72c8df32d7f32f6e26a543cd6b8f32c5e31e5c91233"
+          },
+          "mesa_lp_num_threads": "2",
+          "mode": "terrain-turn-settle",
+          "passed": true,
+          "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+          "source_sha256": {
+            "kind": "object",
+            "sha256": "6a10e7941bc24cc936df9f6db667a96e79073a990c40697b0e3462af23e9f6ff",
+            "keys_omitted_count": 688,
+            "keys_original_raw_json_sha256": "29f690477351cf4990b5c517f101bce6aaf5a51797c0f18712006b4837d32fd1",
+            "keys_omission_scope": "Repeated source filenames only. The original complete inspection JSON is retained; sha256 above still identifies the original full source map."
+          },
+          "utc": "2026-12-01T14:43:37.1586163Z"
+        },
+        "identity_fields": [
+          {
+            "path": "$.assembly_identity",
+            "value": {
+              "hash_status": "On-disk PE module identity matches executed assembly",
+              "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+              "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+            }
+          },
+          {
+            "path": "$.assembly_identity.module_version_id",
+            "value": "5f086669-50a3-4674-a6cd-5b2db7b3c07a"
+          },
+          {
+            "path": "$.assembly_sha256",
+            "value": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+          }
+        ],
+        "identity_fields_original_count": 13,
+        "identity_fields_original_raw_json_sha256": "36c4c2408993a6e07dcaa7390107d70446b326668e727f6d524895f9168c62d5",
+        "identity_fields_omitted_count": 10,
+        "identity_fields_omitted_compact_json_sha256": "ffbd8b1dfa33016991b7efc66ef15a45b28b1c98557125f5f7abc867758424be",
+        "identity_fields_omission_scope": "Non-assembly source/fixture/revision identity entries are omitted from console only; complete original inspection JSON is retained unchanged. This projection never changes native outcomes, guard comparisons or findings."
+      },
+      {
+        "member": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/02_terrain-stop-settlement.semantic.json",
+        "sha256": "cc38f282bf3854d31e50e0d4e4156193c324a06703edc1b8435865ac64c3b25b",
+        "top_level": {
+          "assembly_identity": {
+            "kind": "object",
+            "keys": [
+              "hash_status",
+              "module_version_id",
+              "sha256"
+            ],
+            "sha256": "1dfc70565f721299af238c45f820255fa6b355f499fba34e69be53276cf8ac7d"
+          },
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "checks": 131,
+          "display_server": "headless",
+          "error": "",
+          "godot_worker_pool_max_threads": -1,
+          "measurements": {
+            "kind": "object",
+            "keys": [
+              "accepted",
+              "audited_physics_frame",
+              "began",
+              "checkpoints",
+              "committed_cave_cut_id",
+              "committed_revision",
+              "committed_source_revision",
+              "elapsed_since_stop_ms",
+              "endpoint",
+              "final_physical_audit",
+              "final_physical_samples",
+              "final_physics_frame",
+              "final_terrain_tick",
+              "first_stable_terrain_tick",
+              "generation",
+              "host_source_revision",
+              "last_wait_reason",
+              "native_ownership_note",
+              "observations",
+              "oracle_checks",
+              "owner_identity_sha256",
+              "partition_revision",
+              "physical_hits",
+              "physical_misses",
+              "physical_owner_rule",
+              "physical_samples",
+              "ready_physics_frame",
+              "requested_base_size",
+              "requested_camera",
+              "requested_outer_rings",
+              "requested_source_revision",
+              "same_requested_committed_plan",
+              "scope",
+              "second_stable_terrain_tick",
+              "stop_deadline_ms",
+              "stopped_terrain_tick",
+              "uniquely_owned_samples",
+              "verified_elapsed_since_stop_ms",
+              "verified_owners",
+              "visible_misses",
+              "visible_samples"
+            ],
+            "sha256": "10e188ed2022de207950339e6ac6f9dfaaba04ca830991086f132261438a27d6"
+          },
+          "mesa_lp_num_threads": "2",
+          "mode": "terrain-stop-settlement",
+          "passed": true,
+          "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+          "source_sha256": {
+            "kind": "object",
+            "sha256": "6a10e7941bc24cc936df9f6db667a96e79073a990c40697b0e3462af23e9f6ff",
+            "keys_omitted_count": 688,
+            "keys_original_raw_json_sha256": "29f690477351cf4990b5c517f101bce6aaf5a51797c0f18712006b4837d32fd1",
+            "keys_omission_scope": "Repeated source filenames only. The original complete inspection JSON is retained; sha256 above still identifies the original full source map."
+          },
+          "utc": "2026-12-01T14:44:20.8835921Z"
+        },
+        "identity_fields": [
+          {
+            "path": "$.assembly_identity",
+            "value": {
+              "hash_status": "On-disk PE module identity matches executed assembly",
+              "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+              "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+            }
+          },
+          {
+            "path": "$.assembly_identity.module_version_id",
+            "value": "5f086669-50a3-4674-a6cd-5b2db7b3c07a"
+          },
+          {
+            "path": "$.assembly_sha256",
+            "value": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+          }
+        ],
+        "identity_fields_original_count": 18,
+        "identity_fields_original_raw_json_sha256": "568a73c939d0660e9505f66cc2766aac4097a176d40c99a24bec062bdc0c49a6",
+        "identity_fields_omitted_count": 15,
+        "identity_fields_omitted_compact_json_sha256": "605677be8cd82a2cb247aa937c6606f42e7fa68657aa8441a470357a45ed0547",
+        "identity_fields_omission_scope": "Non-assembly source/fixture/revision identity entries are omitted from console only; complete original inspection JSON is retained unchanged. This projection never changes native outcomes, guard comparisons or findings."
+      },
+      {
+        "member": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/03_terrain-transition-identity.semantic.json",
+        "sha256": "39196ecca6002eb496f828f96f00e3111d1c58001dc0696ffa858202cf48dbcb",
+        "top_level": {
+          "assembly_identity": {
+            "kind": "object",
+            "keys": [
+              "hash_status",
+              "module_version_id",
+              "sha256"
+            ],
+            "sha256": "1dfc70565f721299af238c45f820255fa6b355f499fba34e69be53276cf8ac7d"
+          },
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "checks": 198,
+          "display_server": "headless",
+          "error": "",
+          "godot_worker_pool_max_threads": -1,
+          "measurements": {
+            "kind": "object",
+            "keys": [
+              "cases",
+              "require_exact_reuse",
+              "schema",
+              "scope"
+            ],
+            "sha256": "4cbefa9d52108c75f2cf3e09261e1aae1b8025b3666a9b0ba808329e404ca690"
+          },
+          "mesa_lp_num_threads": "2",
+          "mode": "transition-identity",
+          "passed": true,
+          "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+          "source_sha256": {
+            "kind": "object",
+            "sha256": "6a10e7941bc24cc936df9f6db667a96e79073a990c40697b0e3462af23e9f6ff",
+            "keys_omitted_count": 688,
+            "keys_original_raw_json_sha256": "29f690477351cf4990b5c517f101bce6aaf5a51797c0f18712006b4837d32fd1",
+            "keys_omission_scope": "Repeated source filenames only. The original complete inspection JSON is retained; sha256 above still identifies the original full source map."
+          },
+          "utc": "2026-12-01T14:44:22.3187002Z"
+        },
+        "identity_fields": [
+          {
+            "path": "$.assembly_identity",
+            "value": {
+              "hash_status": "On-disk PE module identity matches executed assembly",
+              "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+              "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+            }
+          },
+          {
+            "path": "$.assembly_identity.module_version_id",
+            "value": "5f086669-50a3-4674-a6cd-5b2db7b3c07a"
+          },
+          {
+            "path": "$.assembly_sha256",
+            "value": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+          }
+        ],
+        "identity_fields_original_count": 13,
+        "identity_fields_original_raw_json_sha256": "36c4c2408993a6e07dcaa7390107d70446b326668e727f6d524895f9168c62d5",
+        "identity_fields_omitted_count": 10,
+        "identity_fields_omitted_compact_json_sha256": "ffbd8b1dfa33016991b7efc66ef15a45b28b1c98557125f5f7abc867758424be",
+        "identity_fields_omission_scope": "Non-assembly source/fixture/revision identity entries are omitted from console only; complete original inspection JSON is retained unchanged. This projection never changes native outcomes, guard comparisons or findings."
+      },
+      {
+        "member": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/04_shape-metadata-lifetime.semantic.json",
+        "sha256": "d191e3b107348f986e707f7310000b1066dc578403c2d03e5329a9213efb167d",
+        "top_level": {
+          "assembly_identity": {
+            "kind": "object",
+            "keys": [
+              "hash_status",
+              "module_version_id",
+              "sha256"
+            ],
+            "sha256": "1dfc70565f721299af238c45f820255fa6b355f499fba34e69be53276cf8ac7d"
+          },
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "checks": 126,
+          "display_server": "headless",
+          "error": "",
+          "godot_worker_pool_max_threads": -1,
+          "measurements": {
+            "kind": "object",
+            "keys": [
+              "geometry_material_identity_preserved",
+              "observation_without_collection",
+              "observations",
+              "public_aliases_preserved",
+              "scope",
+              "shape_references_balanced"
+            ],
+            "sha256": "568b2e604dd3f9ad9df14e8046deeab66f50dcd1d31cf8e83b5d70d8e1d605c4"
+          },
+          "mesa_lp_num_threads": "2",
+          "mode": "shape-metadata-lifetime",
+          "passed": true,
+          "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+          "source_sha256": {
+            "kind": "object",
+            "sha256": "6a10e7941bc24cc936df9f6db667a96e79073a990c40697b0e3462af23e9f6ff",
+            "keys_omitted_count": 688,
+            "keys_original_raw_json_sha256": "29f690477351cf4990b5c517f101bce6aaf5a51797c0f18712006b4837d32fd1",
+            "keys_omission_scope": "Repeated source filenames only. The original complete inspection JSON is retained; sha256 above still identifies the original full source map."
+          },
+          "utc": "2026-12-01T14:44:23.2476111Z"
+        },
+        "identity_fields": [
+          {
+            "path": "$.assembly_identity",
+            "value": {
+              "hash_status": "On-disk PE module identity matches executed assembly",
+              "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+              "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+            }
+          },
+          {
+            "path": "$.assembly_identity.module_version_id",
+            "value": "5f086669-50a3-4674-a6cd-5b2db7b3c07a"
+          },
+          {
+            "path": "$.assembly_sha256",
+            "value": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+          }
+        ],
+        "identity_fields_original_count": 13,
+        "identity_fields_original_raw_json_sha256": "36c4c2408993a6e07dcaa7390107d70446b326668e727f6d524895f9168c62d5",
+        "identity_fields_omitted_count": 10,
+        "identity_fields_omitted_compact_json_sha256": "ffbd8b1dfa33016991b7efc66ef15a45b28b1c98557125f5f7abc867758424be",
+        "identity_fields_omission_scope": "Non-assembly source/fixture/revision identity entries are omitted from console only; complete original inspection JSON is retained unchanged. This projection never changes native outcomes, guard comparisons or findings."
+      },
+      {
+        "member": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/01_collision.semantic.json",
+        "sha256": "09b51e41081ffd70fbb42fe8e1d2c873fb788590f46629465402d31c928fcc7a",
+        "top_level": {
+          "assembly_identity": {
+            "kind": "object",
+            "keys": [
+              "hash_status",
+              "module_version_id",
+              "sha256"
+            ],
+            "sha256": "1dfc70565f721299af238c45f820255fa6b355f499fba34e69be53276cf8ac7d"
+          },
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "checks": 223,
+          "display_server": "headless",
+          "error": "",
+          "godot_worker_pool_max_threads": -1,
+          "measurements": {
+            "kind": "object",
+            "keys": [],
+            "sha256": "6a2a8d2a4110618b36102c3d1b07332be65c5dd8f2065bc11001e41a4770b88c"
+          },
+          "mesa_lp_num_threads": "2",
+          "mode": "collision",
+          "passed": true,
+          "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+          "source_sha256": {
+            "kind": "object",
+            "sha256": "6a10e7941bc24cc936df9f6db667a96e79073a990c40697b0e3462af23e9f6ff",
+            "keys_omitted_count": 688,
+            "keys_original_raw_json_sha256": "29f690477351cf4990b5c517f101bce6aaf5a51797c0f18712006b4837d32fd1",
+            "keys_omission_scope": "Repeated source filenames only. The original complete inspection JSON is retained; sha256 above still identifies the original full source map."
+          },
+          "utc": "2026-12-01T14:44:24.4873431Z"
+        },
+        "identity_fields": [
+          {
+            "path": "$.assembly_identity",
+            "value": {
+              "hash_status": "On-disk PE module identity matches executed assembly",
+              "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+              "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+            }
+          },
+          {
+            "path": "$.assembly_identity.module_version_id",
+            "value": "5f086669-50a3-4674-a6cd-5b2db7b3c07a"
+          },
+          {
+            "path": "$.assembly_sha256",
+            "value": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+          }
+        ],
+        "identity_fields_original_count": 13,
+        "identity_fields_original_raw_json_sha256": "36c4c2408993a6e07dcaa7390107d70446b326668e727f6d524895f9168c62d5",
+        "identity_fields_omitted_count": 10,
+        "identity_fields_omitted_compact_json_sha256": "ffbd8b1dfa33016991b7efc66ef15a45b28b1c98557125f5f7abc867758424be",
+        "identity_fields_omission_scope": "Non-assembly source/fixture/revision identity entries are omitted from console only; complete original inspection JSON is retained unchanged. This projection never changes native outcomes, guard comparisons or findings."
+      },
+      {
+        "member": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/02_rings.semantic.json",
+        "sha256": "794a32d90f0e86f2f68961f19d7a67ce97137b5498bed3b1ce9c28feafdbe364",
+        "top_level": {
+          "assembly_identity": {
+            "kind": "object",
+            "keys": [
+              "hash_status",
+              "module_version_id",
+              "sha256"
+            ],
+            "sha256": "1dfc70565f721299af238c45f820255fa6b355f499fba34e69be53276cf8ac7d"
+          },
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "checks": 6582901,
+          "display_server": "headless",
+          "error": "",
+          "godot_worker_pool_max_threads": -1,
+          "measurements": {
+            "kind": "object",
+            "keys": [],
+            "sha256": "6a2a8d2a4110618b36102c3d1b07332be65c5dd8f2065bc11001e41a4770b88c"
+          },
+          "mesa_lp_num_threads": "2",
+          "mode": "rings",
+          "passed": true,
+          "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+          "source_sha256": {
+            "kind": "object",
+            "sha256": "6a10e7941bc24cc936df9f6db667a96e79073a990c40697b0e3462af23e9f6ff",
+            "keys_omitted_count": 688,
+            "keys_original_raw_json_sha256": "29f690477351cf4990b5c517f101bce6aaf5a51797c0f18712006b4837d32fd1",
+            "keys_omission_scope": "Repeated source filenames only. The original complete inspection JSON is retained; sha256 above still identifies the original full source map."
+          },
+          "utc": "2026-12-01T14:44:27.8754757Z"
+        },
+        "identity_fields": [
+          {
+            "path": "$.assembly_identity",
+            "value": {
+              "hash_status": "On-disk PE module identity matches executed assembly",
+              "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+              "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+            }
+          },
+          {
+            "path": "$.assembly_identity.module_version_id",
+            "value": "5f086669-50a3-4674-a6cd-5b2db7b3c07a"
+          },
+          {
+            "path": "$.assembly_sha256",
+            "value": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+          }
+        ],
+        "identity_fields_original_count": 13,
+        "identity_fields_original_raw_json_sha256": "36c4c2408993a6e07dcaa7390107d70446b326668e727f6d524895f9168c62d5",
+        "identity_fields_omitted_count": 10,
+        "identity_fields_omitted_compact_json_sha256": "ffbd8b1dfa33016991b7efc66ef15a45b28b1c98557125f5f7abc867758424be",
+        "identity_fields_omission_scope": "Non-assembly source/fixture/revision identity entries are omitted from console only; complete original inspection JSON is retained unchanged. This projection never changes native outcomes, guard comparisons or findings."
+      },
+      {
+        "member": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/03_cave-streaming-repair.semantic.json",
+        "sha256": "08b9362d5f18b56f1d8b6a20e74e80e88f1b752863aef41a57e52d2e2e4856c4",
+        "top_level": {
+          "assembly_identity": {
+            "kind": "object",
+            "keys": [
+              "hash_status",
+              "module_version_id",
+              "sha256"
+            ],
+            "sha256": "1dfc70565f721299af238c45f820255fa6b355f499fba34e69be53276cf8ac7d"
+          },
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "checks": 201153,
+          "display_server": "headless",
+          "error": "",
+          "godot_worker_pool_max_threads": -1,
+          "measurements": {
+            "kind": "object",
+            "keys": [
+              "canonical_baseline",
+              "canonical_baseline_selector_checks",
+              "canonical_region_sha256",
+              "entrance_preview_admission",
+              "independent_publication",
+              "maximum_slice_ms",
+              "opening_reservations",
+              "parent_readiness",
+              "production_baseline_layouts",
+              "production_baseline_layouts_executed",
+              "regional_slices",
+              "saved_configuration_anchor",
+              "scope",
+              "sliced_region_elapsed_ms"
+            ],
+            "sha256": "53a03a9317a652456d2399f6a0f92799445e09ed5f80349f4cec7b7834bb3ad0"
+          },
+          "mesa_lp_num_threads": "2",
+          "mode": "cave-streaming-repair",
+          "passed": true,
+          "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+          "source_sha256": {
+            "kind": "object",
+            "sha256": "6a10e7941bc24cc936df9f6db667a96e79073a990c40697b0e3462af23e9f6ff",
+            "keys_omitted_count": 688,
+            "keys_original_raw_json_sha256": "29f690477351cf4990b5c517f101bce6aaf5a51797c0f18712006b4837d32fd1",
+            "keys_omission_scope": "Repeated source filenames only. The original complete inspection JSON is retained; sha256 above still identifies the original full source map."
+          },
+          "utc": "2026-12-01T14:44:36.1354286Z"
+        },
+        "identity_fields": [
+          {
+            "path": "$.assembly_identity",
+            "value": {
+              "hash_status": "On-disk PE module identity matches executed assembly",
+              "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+              "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+            }
+          },
+          {
+            "path": "$.assembly_identity.module_version_id",
+            "value": "5f086669-50a3-4674-a6cd-5b2db7b3c07a"
+          },
+          {
+            "path": "$.assembly_sha256",
+            "value": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+          },
+          {
+            "path": "$.measurements.canonical_baseline.original_assembly_sha256",
+            "value": "096aeba35225ec014510c28561b791ad9d9dfe95c1b5357f4e08a5e79cedf05f"
+          },
+          {
+            "path": "$.measurements.canonical_baseline.original_module_version_id",
+            "value": "09b71f14-b463-4fad-a49d-5e6ceccbac71"
+          }
+        ],
+        "identity_fields_original_count": 18,
+        "identity_fields_original_raw_json_sha256": "930c48f881f81088eb15aa0b78d0df602a6a5e771bc3d541a1341e2d660a4f0d",
+        "identity_fields_omitted_count": 13,
+        "identity_fields_omitted_compact_json_sha256": "e8163328af9e021eba4b31b15ef9aec1e28340ac00915d4b0e2e3d75edfe0482",
+        "identity_fields_omission_scope": "Non-assembly source/fixture/revision identity entries are omitted from console only; complete original inspection JSON is retained unchanged. This projection never changes native outcomes, guard comparisons or findings."
+      },
+      {
+        "member": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/04_terrain-resource-scope.semantic.json",
+        "sha256": "a00d397143ba28ca85b00d017b9e8d5ad3a1eb5ed4b5966ba31576fc5553fea0",
+        "top_level": {
+          "assembly_identity": {
+            "kind": "object",
+            "keys": [
+              "hash_status",
+              "module_version_id",
+              "sha256"
+            ],
+            "sha256": "1dfc70565f721299af238c45f820255fa6b355f499fba34e69be53276cf8ac7d"
+          },
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "checks": 2476,
+          "display_server": "headless",
+          "error": "",
+          "godot_worker_pool_max_threads": -1,
+          "measurements": {
+            "kind": "object",
+            "keys": [
+              "actual_owner_disposal",
+              "borrowed_resources_preserved",
+              "cave_field_retention",
+              "clone_hill_height",
+              "collection_graph_resources",
+              "concurrent_readers",
+              "forced_gen2_collections",
+              "gc_waves",
+              "invalid_numeric_getter_rejected",
+              "numeric_captures",
+              "numeric_comparisons",
+              "production_graph_resources",
+              "replacement_scopes",
+              "source_hill_height"
+            ],
+            "sha256": "73e2bad412ef39764d56517f7cf5baa58bb0560c316aa0b92150a949561a1b67"
+          },
+          "mesa_lp_num_threads": "2",
+          "mode": "terrain-resource-scope",
+          "passed": true,
+          "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+          "source_sha256": {
+            "kind": "object",
+            "sha256": "6a10e7941bc24cc936df9f6db667a96e79073a990c40697b0e3462af23e9f6ff",
+            "keys_omitted_count": 688,
+            "keys_original_raw_json_sha256": "29f690477351cf4990b5c517f101bce6aaf5a51797c0f18712006b4837d32fd1",
+            "keys_omission_scope": "Repeated source filenames only. The original complete inspection JSON is retained; sha256 above still identifies the original full source map."
+          },
+          "utc": "2026-12-01T14:44:38.5636356Z"
+        },
+        "identity_fields": [
+          {
+            "path": "$.assembly_identity",
+            "value": {
+              "hash_status": "On-disk PE module identity matches executed assembly",
+              "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+              "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+            }
+          },
+          {
+            "path": "$.assembly_identity.module_version_id",
+            "value": "5f086669-50a3-4674-a6cd-5b2db7b3c07a"
+          },
+          {
+            "path": "$.assembly_sha256",
+            "value": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+          }
+        ],
+        "identity_fields_original_count": 17,
+        "identity_fields_original_raw_json_sha256": "6cf969aaa47e255cf21eb2ffa2306cf0c70326ee8f727d657164bfb577d6163a",
+        "identity_fields_omitted_count": 14,
+        "identity_fields_omitted_compact_json_sha256": "e07cd1bf89e77e1cb65d8d37ea5e5b0a4183a4afacb1a39da4991540a7614e4b",
+        "identity_fields_omission_scope": "Non-assembly source/fixture/revision identity entries are omitted from console only; complete original inspection JSON is retained unchanged. This projection never changes native outcomes, guard comparisons or findings."
+      },
+      {
+        "member": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/05_cave-border-fit.semantic.json",
+        "sha256": "4cfc1d650508b3e8ef8fe3e0faf6212819bc881ca7ceec6108cf69cd7959c84c",
+        "top_level": {
+          "assembly_identity": {
+            "kind": "object",
+            "keys": [
+              "hash_status",
+              "module_version_id",
+              "sha256"
+            ],
+            "sha256": "1dfc70565f721299af238c45f820255fa6b355f499fba34e69be53276cf8ac7d"
+          },
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "checks": 924,
+          "display_server": "headless",
+          "error": "",
+          "godot_worker_pool_max_threads": -1,
+          "measurements": {
+            "kind": "object",
+            "keys": [
+              "bitwise_changed_vertices",
+              "cached_fit_allocated_bytes",
+              "cold_border_and_fit_allocated_bytes",
+              "fit_normal_array_decodes",
+              "fit_vertex_visits",
+              "ground_surfaces",
+              "native_surfaces",
+              "optimized_runtime_available",
+              "output_sha256",
+              "profiles",
+              "raw_vertex_visits",
+              "repetitions",
+              "retained_fitting_index_payload_bytes",
+              "scope"
+            ],
+            "sha256": "82fcc109c401953fc30a6cb66181de3385526012c30e8650b0f7a0453f4b8a04"
+          },
+          "mesa_lp_num_threads": "2",
+          "mode": "cave-border-fit",
+          "passed": true,
+          "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+          "source_sha256": {
+            "kind": "object",
+            "sha256": "6a10e7941bc24cc936df9f6db667a96e79073a990c40697b0e3462af23e9f6ff",
+            "keys_omitted_count": 688,
+            "keys_original_raw_json_sha256": "29f690477351cf4990b5c517f101bce6aaf5a51797c0f18712006b4837d32fd1",
+            "keys_omission_scope": "Repeated source filenames only. The original complete inspection JSON is retained; sha256 above still identifies the original full source map."
+          },
+          "utc": "2026-12-01T14:44:39.9308075Z"
+        },
+        "identity_fields": [
+          {
+            "path": "$.assembly_identity",
+            "value": {
+              "hash_status": "On-disk PE module identity matches executed assembly",
+              "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+              "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+            }
+          },
+          {
+            "path": "$.assembly_identity.module_version_id",
+            "value": "5f086669-50a3-4674-a6cd-5b2db7b3c07a"
+          },
+          {
+            "path": "$.assembly_sha256",
+            "value": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+          }
+        ],
+        "identity_fields_original_count": 13,
+        "identity_fields_original_raw_json_sha256": "36c4c2408993a6e07dcaa7390107d70446b326668e727f6d524895f9168c62d5",
+        "identity_fields_omitted_count": 10,
+        "identity_fields_omitted_compact_json_sha256": "ffbd8b1dfa33016991b7efc66ef15a45b28b1c98557125f5f7abc867758424be",
+        "identity_fields_omission_scope": "Non-assembly source/fixture/revision identity entries are omitted from console only; complete original inspection JSON is retained unchanged. This projection never changes native outcomes, guard comparisons or findings."
+      },
+      {
+        "member": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/06_cliff-refresh-lifetime.semantic.json",
+        "sha256": "af31b46702b0182f3ce6d6894c0c6800847ccdc05b8bab89620c12f27fc59d0c",
+        "top_level": {
+          "assembly_identity": {
+            "kind": "object",
+            "keys": [
+              "hash_status",
+              "module_version_id",
+              "sha256"
+            ],
+            "sha256": "1dfc70565f721299af238c45f820255fa6b355f499fba34e69be53276cf8ac7d"
+          },
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "checks": 73,
+          "display_server": "headless",
+          "error": "",
+          "godot_worker_pool_max_threads": -1,
+          "measurements": {
+            "kind": "object",
+            "keys": [
+              "borrowed_saved_textures",
+              "custom_resource_dispatch_preserved",
+              "direct_signature_texture_native_ref_delta",
+              "native_collection_wrappers_retained",
+              "observation_without_collection",
+              "old_cache_aliases_preserved",
+              "refresh_gc_collection_delta",
+              "scope",
+              "shader_parameters_match",
+              "signature_gc_collection_delta",
+              "subclass_dispatch_preserved",
+              "texture_references_unchanged",
+              "unchanged_refresh_reads",
+              "unchanged_refresh_texture_native_ref_delta",
+              "unpublished_array_wrappers_retained",
+              "unpublished_dictionary_wrappers_retained"
+            ],
+            "sha256": "6bb877cc20b97091a3399259d10e98dd91103a0ddab336cffee4d2d4fa5da621"
+          },
+          "mesa_lp_num_threads": "2",
+          "mode": "cliff-refresh-lifetime",
+          "passed": true,
+          "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+          "source_sha256": {
+            "kind": "object",
+            "sha256": "6a10e7941bc24cc936df9f6db667a96e79073a990c40697b0e3462af23e9f6ff",
+            "keys_omitted_count": 688,
+            "keys_original_raw_json_sha256": "29f690477351cf4990b5c517f101bce6aaf5a51797c0f18712006b4837d32fd1",
+            "keys_omission_scope": "Repeated source filenames only. The original complete inspection JSON is retained; sha256 above still identifies the original full source map."
+          },
+          "utc": "2026-12-01T14:44:40.8906003Z"
+        },
+        "identity_fields": [
+          {
+            "path": "$.assembly_identity",
+            "value": {
+              "hash_status": "On-disk PE module identity matches executed assembly",
+              "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+              "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+            }
+          },
+          {
+            "path": "$.assembly_identity.module_version_id",
+            "value": "5f086669-50a3-4674-a6cd-5b2db7b3c07a"
+          },
+          {
+            "path": "$.assembly_sha256",
+            "value": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+          }
+        ],
+        "identity_fields_original_count": 14,
+        "identity_fields_original_raw_json_sha256": "c74dfcd50f61ef4bc2606224e6c08c69a25b9d2466e3c27023ca487077eac2dc",
+        "identity_fields_omitted_count": 11,
+        "identity_fields_omitted_compact_json_sha256": "123d9a2aa69eb48ed1cfa0de33caccfb4db8e63e39e68f7eea974937be96805c",
+        "identity_fields_omission_scope": "Non-assembly source/fixture/revision identity entries are omitted from console only; complete original inspection JSON is retained unchanged. This projection never changes native outcomes, guard comparisons or findings."
+      },
+      {
+        "member": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/07_terrain-saved-configuration-owner.semantic.json",
+        "sha256": "bb210a238b873aeab49b19481e69fabd9e800cebd76eb2ed51322d46e34b4a15",
+        "top_level": {
+          "assembly_identity": {
+            "kind": "object",
+            "keys": [
+              "hash_status",
+              "module_version_id",
+              "sha256"
+            ],
+            "sha256": "1dfc70565f721299af238c45f820255fa6b355f499fba34e69be53276cf8ac7d"
+          },
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "checks": 242,
+          "display_server": "headless",
+          "error": "",
+          "godot_worker_pool_max_threads": -1,
+          "measurements": {
+            "kind": "object",
+            "keys": [
+              "borrowed_resources_valid_after_release",
+              "exact_storage_bytes_preserved",
+              "fixed_slots",
+              "fixed_texture_resources",
+              "native_owner_during_dispose",
+              "owner_free_gc_intervals",
+              "repeated_owner_dispose_safe",
+              "replace_paths_exercised",
+              "retained_image_views",
+              "retained_references_before_replace",
+              "same_root_child_refresh",
+              "scope",
+              "unique_retained_resources_before_replace"
+            ],
+            "sha256": "8c9527cdb965329be1d1d8f35c322a1a09eba82f662ffd5c9e43c0ad4ed76387"
+          },
+          "mesa_lp_num_threads": "2",
+          "mode": "terrain-saved-configuration-owner",
+          "passed": true,
+          "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+          "source_sha256": {
+            "kind": "object",
+            "sha256": "6a10e7941bc24cc936df9f6db667a96e79073a990c40697b0e3462af23e9f6ff",
+            "keys_omitted_count": 688,
+            "keys_original_raw_json_sha256": "29f690477351cf4990b5c517f101bce6aaf5a51797c0f18712006b4837d32fd1",
+            "keys_omission_scope": "Repeated source filenames only. The original complete inspection JSON is retained; sha256 above still identifies the original full source map."
+          },
+          "utc": "2026-12-01T14:44:42.5743913Z"
+        },
+        "identity_fields": [
+          {
+            "path": "$.assembly_identity",
+            "value": {
+              "hash_status": "On-disk PE module identity matches executed assembly",
+              "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+              "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+            }
+          },
+          {
+            "path": "$.assembly_identity.module_version_id",
+            "value": "5f086669-50a3-4674-a6cd-5b2db7b3c07a"
+          },
+          {
+            "path": "$.assembly_sha256",
+            "value": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+          }
+        ],
+        "identity_fields_original_count": 16,
+        "identity_fields_original_raw_json_sha256": "37d5da8f24c95fef265cdedc12f6f059b6788bae42cc57fcea1f7a18f586b95e",
+        "identity_fields_omitted_count": 13,
+        "identity_fields_omitted_compact_json_sha256": "57e2ca3cc5616010bb67ca6c26f498a0443b2752666c2ff927e2cdd7b3e33e2a",
+        "identity_fields_omission_scope": "Non-assembly source/fixture/revision identity entries are omitted from console only; complete original inspection JSON is retained unchanged. This projection never changes native outcomes, guard comparisons or findings."
+      },
+      {
+        "member": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/08_cave-stopped-stream.semantic.json",
+        "sha256": "e0f84a0d651cdbc83057d83cd130b5dad6ce943f40000144d8bb5ad014f3102e",
+        "top_level": {
+          "assembly_identity": {
+            "kind": "object",
+            "keys": [
+              "hash_status",
+              "module_version_id",
+              "sha256"
+            ],
+            "sha256": "1dfc70565f721299af238c45f820255fa6b355f499fba34e69be53276cf8ac7d"
+          },
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "checks": 29,
+          "display_server": "headless",
+          "error": "",
+          "godot_worker_pool_max_threads": -1,
+          "measurements": {
+            "kind": "object",
+            "keys": [
+              "borrowed_resources_still_valid",
+              "bundle_fields_after_stop",
+              "configuration_after_stop",
+              "forecast_surface_after_stop",
+              "generated_surface_after_stop",
+              "host_after_stop",
+              "inherited_successor",
+              "material_cache_after_stop",
+              "material_cache_before_stop",
+              "native_shapes_prepared",
+              "palette_and_include_holders_released",
+              "parent_baseline_restored",
+              "parent_records_before_stop",
+              "parent_shader_cache_after_stop",
+              "parent_shader_cache_before_stop",
+              "patch_disabled",
+              "patches_before_stop",
+              "scope",
+              "shared_completed_products_unchanged",
+              "snapshot_fields_after_stop",
+              "transaction_mask_after_stop",
+              "transaction_patches_after_stop",
+              "transaction_records_after_stop",
+              "transaction_retained_by_stream"
+            ],
+            "sha256": "04a39bd650f2bf1ba8e2be02653e431015105d7d46249f4dbcbcc26e2e96aa3e"
+          },
+          "mesa_lp_num_threads": "2",
+          "mode": "cave-stopped-stream",
+          "passed": true,
+          "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+          "source_sha256": {
+            "kind": "object",
+            "sha256": "6a10e7941bc24cc936df9f6db667a96e79073a990c40697b0e3462af23e9f6ff",
+            "keys_omitted_count": 688,
+            "keys_original_raw_json_sha256": "29f690477351cf4990b5c517f101bce6aaf5a51797c0f18712006b4837d32fd1",
+            "keys_omission_scope": "Repeated source filenames only. The original complete inspection JSON is retained; sha256 above still identifies the original full source map."
+          },
+          "utc": "2026-12-01T14:44:43.6008078Z"
+        },
+        "identity_fields": [
+          {
+            "path": "$.assembly_identity",
+            "value": {
+              "hash_status": "On-disk PE module identity matches executed assembly",
+              "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+              "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+            }
+          },
+          {
+            "path": "$.assembly_identity.module_version_id",
+            "value": "5f086669-50a3-4674-a6cd-5b2db7b3c07a"
+          },
+          {
+            "path": "$.assembly_sha256",
+            "value": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+          }
+        ],
+        "identity_fields_original_count": 15,
+        "identity_fields_original_raw_json_sha256": "1a79e4cb8bb9758dd5a45b3b7cf64b345707d97dbf3591ff7b902ba533e53a94",
+        "identity_fields_omitted_count": 12,
+        "identity_fields_omitted_compact_json_sha256": "9d16e651d158f9079c534bc9c019fe8aa52877c77a5d03eec851228be4f2d856",
+        "identity_fields_omission_scope": "Non-assembly source/fixture/revision identity entries are omitted from console only; complete original inspection JSON is retained unchanged. This projection never changes native outcomes, guard comparisons or findings."
+      },
+      {
+        "member": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/09_terrain-stopped-flight-references.semantic.json",
+        "sha256": "d2b2db18c9aab1bdb4eb7155cbc3751bec4edf9270f404e95dcb37d3b96d13b6",
+        "top_level": {
+          "assembly_identity": {
+            "kind": "object",
+            "keys": [
+              "hash_status",
+              "module_version_id",
+              "sha256"
+            ],
+            "sha256": "1dfc70565f721299af238c45f820255fa6b355f499fba34e69be53276cf8ac7d"
+          },
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "checks": 6,
+          "display_server": "headless",
+          "error": "",
+          "godot_worker_pool_max_threads": -1,
+          "measurements": {
+            "kind": "object",
+            "keys": [
+              "borrowed_shape_material_mask_valid",
+              "collection_required_for_assertions",
+              "obsolete_cave_cut_released",
+              "obsolete_render_map_released",
+              "scope"
+            ],
+            "sha256": "ec004171a72b980f15db27cb73614501ce34a1be4930757bfba4aa32a92e5bc7"
+          },
+          "mesa_lp_num_threads": "2",
+          "mode": "terrain-stopped-flight-references",
+          "passed": true,
+          "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+          "source_sha256": {
+            "kind": "object",
+            "sha256": "6a10e7941bc24cc936df9f6db667a96e79073a990c40697b0e3462af23e9f6ff",
+            "keys_omitted_count": 688,
+            "keys_original_raw_json_sha256": "29f690477351cf4990b5c517f101bce6aaf5a51797c0f18712006b4837d32fd1",
+            "keys_omission_scope": "Repeated source filenames only. The original complete inspection JSON is retained; sha256 above still identifies the original full source map."
+          },
+          "utc": "2026-12-01T14:44:44.5467625Z"
+        },
+        "identity_fields": [
+          {
+            "path": "$.assembly_identity",
+            "value": {
+              "hash_status": "On-disk PE module identity matches executed assembly",
+              "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+              "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+            }
+          },
+          {
+            "path": "$.assembly_identity.module_version_id",
+            "value": "5f086669-50a3-4674-a6cd-5b2db7b3c07a"
+          },
+          {
+            "path": "$.assembly_sha256",
+            "value": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+          }
+        ],
+        "identity_fields_original_count": 13,
+        "identity_fields_original_raw_json_sha256": "36c4c2408993a6e07dcaa7390107d70446b326668e727f6d524895f9168c62d5",
+        "identity_fields_omitted_count": 10,
+        "identity_fields_omitted_compact_json_sha256": "ffbd8b1dfa33016991b7efc66ef15a45b28b1c98557125f5f7abc867758424be",
+        "identity_fields_omission_scope": "Non-assembly source/fixture/revision identity entries are omitted from console only; complete original inspection JSON is retained unchanged. This projection never changes native outcomes, guard comparisons or findings."
+      },
+      {
+        "member": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/11_live-cave-from-deep.semantic.json",
+        "sha256": "4694af6916bb2481824dad56fed41ce5984c597684ac089b6a20737dd5aad399",
+        "top_level": {
+          "assembly_identity": {
+            "kind": "object",
+            "keys": [
+              "hash_status",
+              "module_version_id",
+              "sha256"
+            ],
+            "sha256": "1dfc70565f721299af238c45f820255fa6b355f499fba34e69be53276cf8ac7d"
+          },
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "checks": 2512,
+          "display_server": "headless",
+          "error": "",
+          "godot_worker_pool_max_threads": -1,
+          "measurements": {
+            "kind": "object",
+            "keys": [
+              "active_collision_frontiers_checked",
+              "deep_cells_settled_ms",
+              "deep_chamber",
+              "deep_floor_ready_ms",
+              "deep_rock_cover_m",
+              "dropouts",
+              "entrance_after_visible_ground_ms",
+              "entrance_cache",
+              "entrance_open_ms",
+              "first_fine_ground_ms",
+              "fixture_region",
+              "fixture_regions",
+              "ground_observed_before_entrance",
+              "initial_position",
+              "invisible_frontiers_checked",
+              "mouth",
+              "nearest_eligible_exit_horizontal_m",
+              "selected_exit_horizontal_m",
+              "solid_ground_before_open_checks",
+              "stable_lod_frames",
+              "started_deep_underground"
+            ],
+            "sha256": "50588e7d05c7e6d5b7fec76c98bddf1b6a1efbe931be8aac01941daee508c335"
+          },
+          "mesa_lp_num_threads": "2",
+          "mode": "live-cave-from-deep",
+          "passed": true,
+          "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+          "source_sha256": {
+            "kind": "object",
+            "sha256": "6a10e7941bc24cc936df9f6db667a96e79073a990c40697b0e3462af23e9f6ff",
+            "keys_omitted_count": 688,
+            "keys_original_raw_json_sha256": "29f690477351cf4990b5c517f101bce6aaf5a51797c0f18712006b4837d32fd1",
+            "keys_omission_scope": "Repeated source filenames only. The original complete inspection JSON is retained; sha256 above still identifies the original full source map."
+          },
+          "utc": "2026-12-01T14:45:14.1991488Z"
+        },
+        "identity_fields": [
+          {
+            "path": "$.assembly_identity",
+            "value": {
+              "hash_status": "On-disk PE module identity matches executed assembly",
+              "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+              "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+            }
+          },
+          {
+            "path": "$.assembly_identity.module_version_id",
+            "value": "5f086669-50a3-4674-a6cd-5b2db7b3c07a"
+          },
+          {
+            "path": "$.assembly_sha256",
+            "value": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+          }
+        ],
+        "identity_fields_original_count": 15,
+        "identity_fields_original_raw_json_sha256": "47f433575b652b46ffd0679e3994abcd7a0084d55767cd01ca32bb1786e99ef1",
+        "identity_fields_omitted_count": 12,
+        "identity_fields_omitted_compact_json_sha256": "e472ed8649f2e910761791dca2487cc48f89b0165f815099ae43199d82b1860c",
+        "identity_fields_omission_scope": "Non-assembly source/fixture/revision identity entries are omitted from console only; complete original inspection JSON is retained unchanged. This projection never changes native outcomes, guard comparisons or findings."
+      },
+      {
+        "member": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/12_terrain-restart.semantic.json",
+        "sha256": "2b07055896e09360d0808884716d1172329d7927a9e64906381f161bc7d4ddcc",
+        "top_level": {
+          "assembly_identity": {
+            "kind": "object",
+            "keys": [
+              "hash_status",
+              "module_version_id",
+              "sha256"
+            ],
+            "sha256": "1dfc70565f721299af238c45f820255fa6b355f499fba34e69be53276cf8ac7d"
+          },
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "checks": 237,
+          "display_server": "headless",
+          "error": "",
+          "godot_worker_pool_max_threads": -1,
+          "measurements": {
+            "kind": "object",
+            "keys": [
+              "cycles",
+              "generated_stop_holders",
+              "journal_append_with_reader_open",
+              "journal_read_with_live_writer",
+              "renderer",
+              "scope",
+              "shader_interruptions",
+              "startup_interruptions"
+            ],
+            "sha256": "8f1f934846aa4fe5f7e1d8eeaedd1978e9c5a1a273d8c84d2ea6e2be300e893d"
+          },
+          "mesa_lp_num_threads": "2",
+          "mode": "terrain-restart",
+          "passed": true,
+          "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+          "source_sha256": {
+            "kind": "object",
+            "sha256": "6a10e7941bc24cc936df9f6db667a96e79073a990c40697b0e3462af23e9f6ff",
+            "keys_omitted_count": 688,
+            "keys_original_raw_json_sha256": "29f690477351cf4990b5c517f101bce6aaf5a51797c0f18712006b4837d32fd1",
+            "keys_omission_scope": "Repeated source filenames only. The original complete inspection JSON is retained; sha256 above still identifies the original full source map."
+          },
+          "utc": "2026-12-01T14:45:20.1129520Z"
+        },
+        "identity_fields": [
+          {
+            "path": "$.assembly_identity",
+            "value": {
+              "hash_status": "On-disk PE module identity matches executed assembly",
+              "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+              "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+            }
+          },
+          {
+            "path": "$.assembly_identity.module_version_id",
+            "value": "5f086669-50a3-4674-a6cd-5b2db7b3c07a"
+          },
+          {
+            "path": "$.assembly_sha256",
+            "value": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+          }
+        ],
+        "identity_fields_original_count": 15,
+        "identity_fields_original_raw_json_sha256": "e45d8ac1767427dabaa59a3ae26228459aa1dfa062a0fd11cd42e1de7b27797e",
+        "identity_fields_omitted_count": 12,
+        "identity_fields_omitted_compact_json_sha256": "bbc9e5c82fabab604c35a4b57fcfe9bf2150a78cb50ed5d81b1325f6dcd8f7dd",
+        "identity_fields_omission_scope": "Non-assembly source/fixture/revision identity entries are omitted from console only; complete original inspection JSON is retained unchanged. This projection never changes native outcomes, guard comparisons or findings."
+      },
+      {
+        "member": "predator-isle/predator-isle/data/csharp_check_terrain-stop-settlement_latest.json",
+        "sha256": "cc38f282bf3854d31e50e0d4e4156193c324a06703edc1b8435865ac64c3b25b",
+        "top_level": {
+          "assembly_identity": {
+            "kind": "object",
+            "keys": [
+              "hash_status",
+              "module_version_id",
+              "sha256"
+            ],
+            "sha256": "1dfc70565f721299af238c45f820255fa6b355f499fba34e69be53276cf8ac7d"
+          },
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "checks": 131,
+          "display_server": "headless",
+          "error": "",
+          "godot_worker_pool_max_threads": -1,
+          "measurements": {
+            "kind": "object",
+            "keys": [
+              "accepted",
+              "audited_physics_frame",
+              "began",
+              "checkpoints",
+              "committed_cave_cut_id",
+              "committed_revision",
+              "committed_source_revision",
+              "elapsed_since_stop_ms",
+              "endpoint",
+              "final_physical_audit",
+              "final_physical_samples",
+              "final_physics_frame",
+              "final_terrain_tick",
+              "first_stable_terrain_tick",
+              "generation",
+              "host_source_revision",
+              "last_wait_reason",
+              "native_ownership_note",
+              "observations",
+              "oracle_checks",
+              "owner_identity_sha256",
+              "partition_revision",
+              "physical_hits",
+              "physical_misses",
+              "physical_owner_rule",
+              "physical_samples",
+              "ready_physics_frame",
+              "requested_base_size",
+              "requested_camera",
+              "requested_outer_rings",
+              "requested_source_revision",
+              "same_requested_committed_plan",
+              "scope",
+              "second_stable_terrain_tick",
+              "stop_deadline_ms",
+              "stopped_terrain_tick",
+              "uniquely_owned_samples",
+              "verified_elapsed_since_stop_ms",
+              "verified_owners",
+              "visible_misses",
+              "visible_samples"
+            ],
+            "sha256": "10e188ed2022de207950339e6ac6f9dfaaba04ca830991086f132261438a27d6"
+          },
+          "mesa_lp_num_threads": "2",
+          "mode": "terrain-stop-settlement",
+          "passed": true,
+          "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+          "source_sha256": {
+            "kind": "object",
+            "sha256": "6a10e7941bc24cc936df9f6db667a96e79073a990c40697b0e3462af23e9f6ff",
+            "keys_omitted_count": 688,
+            "keys_original_raw_json_sha256": "29f690477351cf4990b5c517f101bce6aaf5a51797c0f18712006b4837d32fd1",
+            "keys_omission_scope": "Repeated source filenames only. The original complete inspection JSON is retained; sha256 above still identifies the original full source map."
+          },
+          "utc": "2026-12-01T14:44:20.8835921Z"
+        },
+        "identity_fields": [
+          {
+            "path": "$.assembly_identity",
+            "value": {
+              "hash_status": "On-disk PE module identity matches executed assembly",
+              "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+              "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+            }
+          },
+          {
+            "path": "$.assembly_identity.module_version_id",
+            "value": "5f086669-50a3-4674-a6cd-5b2db7b3c07a"
+          },
+          {
+            "path": "$.assembly_sha256",
+            "value": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+          }
+        ],
+        "identity_fields_original_count": 18,
+        "identity_fields_original_raw_json_sha256": "568a73c939d0660e9505f66cc2766aac4097a176d40c99a24bec062bdc0c49a6",
+        "identity_fields_omitted_count": 15,
+        "identity_fields_omitted_compact_json_sha256": "605677be8cd82a2cb247aa937c6606f42e7fa68657aa8441a470357a45ed0547",
+        "identity_fields_omission_scope": "Non-assembly source/fixture/revision identity entries are omitted from console only; complete original inspection JSON is retained unchanged. This projection never changes native outcomes, guard comparisons or findings."
+      },
+      {
+        "member": "predator-isle/predator-isle/data/csharp_check_terrain-stop-settlement-coverage_latest.json",
+        "sha256": "784b51ca7aa5c1123055f6ca7cff0ae91f02b90f83892c011ddec83d339a96d2",
+        "top_level": {
+          "assembly_identity": {
+            "kind": "object",
+            "keys": [
+              "hash_status",
+              "module_version_id",
+              "sha256"
+            ],
+            "sha256": "1dfc70565f721299af238c45f820255fa6b355f499fba34e69be53276cf8ac7d"
+          },
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "checks": 3294,
+          "display_server": "headless",
+          "error": "",
+          "godot_worker_pool_max_threads": -1,
+          "measurements": {
+            "kind": "object",
+            "keys": [
+              "active_flight_interest_samples",
+              "first_physical_failures",
+              "gc_collections",
+              "gc_runtime_events",
+              "initial_position",
+              "maximum_physics_audit_ms",
+              "moving_interest_samples",
+              "moving_wall_frame_ms",
+              "observer_cpu_ms",
+              "observer_timing_note",
+              "physical_misses",
+              "physical_samples",
+              "process_peak_working_set_bytes",
+              "sampled_peak_working_set_bytes",
+              "samples",
+              "scope",
+              "seed",
+              "stationary_wall_frame_ms",
+              "visual_misses_at_physics_audit"
+            ],
+            "sha256": "e256c29f737d26b780f1253451a22c5fbbfd7047db02308d1a9dcde744ee9dd3"
+          },
+          "mesa_lp_num_threads": "2",
+          "mode": "terrain-stop-settlement-coverage",
+          "passed": true,
+          "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+          "source_sha256": {
+            "kind": "object",
+            "sha256": "6a10e7941bc24cc936df9f6db667a96e79073a990c40697b0e3462af23e9f6ff",
+            "keys_omitted_count": 688,
+            "keys_original_raw_json_sha256": "29f690477351cf4990b5c517f101bce6aaf5a51797c0f18712006b4837d32fd1",
+            "keys_omission_scope": "Repeated source filenames only. The original complete inspection JSON is retained; sha256 above still identifies the original full source map."
+          },
+          "utc": "2026-12-01T14:44:20.9184826Z"
+        },
+        "identity_fields": [
+          {
+            "path": "$.assembly_identity",
+            "value": {
+              "hash_status": "On-disk PE module identity matches executed assembly",
+              "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+              "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+            }
+          },
+          {
+            "path": "$.assembly_identity.module_version_id",
+            "value": "5f086669-50a3-4674-a6cd-5b2db7b3c07a"
+          },
+          {
+            "path": "$.assembly_sha256",
+            "value": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+          }
+        ],
+        "identity_fields_original_count": 13,
+        "identity_fields_original_raw_json_sha256": "36c4c2408993a6e07dcaa7390107d70446b326668e727f6d524895f9168c62d5",
+        "identity_fields_omitted_count": 10,
+        "identity_fields_omitted_compact_json_sha256": "ffbd8b1dfa33016991b7efc66ef15a45b28b1c98557125f5f7abc867758424be",
+        "identity_fields_omission_scope": "Non-assembly source/fixture/revision identity entries are omitted from console only; complete original inspection JSON is retained unchanged. This projection never changes native outcomes, guard comparisons or findings."
+      },
+      {
+        "member": "predator-isle/predator-isle/data/csharp_check_terrain-turn-settle_latest.json",
+        "sha256": "2f8376bfce2c7122bbdad49f781d4e68bef95b9f2177a1a5666c27e782e6b485",
+        "top_level": {
+          "assembly_identity": {
+            "kind": "object",
+            "keys": [
+              "hash_status",
+              "module_version_id",
+              "sha256"
+            ],
+            "sha256": "1dfc70565f721299af238c45f820255fa6b355f499fba34e69be53276cf8ac7d"
+          },
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "checks": 3276,
+          "display_server": "headless",
+          "error": "",
+          "godot_worker_pool_max_threads": -1,
+          "measurements": {
+            "kind": "object",
+            "keys": [
+              "active_flight_interest_samples",
+              "first_physical_failures",
+              "gc_collections",
+              "gc_runtime_events",
+              "initial_position",
+              "maximum_physics_audit_ms",
+              "moving_interest_samples",
+              "moving_wall_frame_ms",
+              "observer_cpu_ms",
+              "observer_timing_note",
+              "physical_misses",
+              "physical_samples",
+              "process_peak_working_set_bytes",
+              "sampled_peak_working_set_bytes",
+              "samples",
+              "scope",
+              "seed",
+              "stationary_wall_frame_ms",
+              "visual_misses_at_physics_audit"
+            ],
+            "sha256": "9348bd6703445e57f5aac72c8df32d7f32f6e26a543cd6b8f32c5e31e5c91233"
+          },
+          "mesa_lp_num_threads": "2",
+          "mode": "terrain-turn-settle",
+          "passed": true,
+          "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+          "source_sha256": {
+            "kind": "object",
+            "sha256": "6a10e7941bc24cc936df9f6db667a96e79073a990c40697b0e3462af23e9f6ff",
+            "keys_omitted_count": 688,
+            "keys_original_raw_json_sha256": "29f690477351cf4990b5c517f101bce6aaf5a51797c0f18712006b4837d32fd1",
+            "keys_omission_scope": "Repeated source filenames only. The original complete inspection JSON is retained; sha256 above still identifies the original full source map."
+          },
+          "utc": "2026-12-01T14:43:37.1586163Z"
+        },
+        "identity_fields": [
+          {
+            "path": "$.assembly_identity",
+            "value": {
+              "hash_status": "On-disk PE module identity matches executed assembly",
+              "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+              "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+            }
+          },
+          {
+            "path": "$.assembly_identity.module_version_id",
+            "value": "5f086669-50a3-4674-a6cd-5b2db7b3c07a"
+          },
+          {
+            "path": "$.assembly_sha256",
+            "value": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+          }
+        ],
+        "identity_fields_original_count": 13,
+        "identity_fields_original_raw_json_sha256": "36c4c2408993a6e07dcaa7390107d70446b326668e727f6d524895f9168c62d5",
+        "identity_fields_omitted_count": 10,
+        "identity_fields_omitted_compact_json_sha256": "ffbd8b1dfa33016991b7efc66ef15a45b28b1c98557125f5f7abc867758424be",
+        "identity_fields_omission_scope": "Non-assembly source/fixture/revision identity entries are omitted from console only; complete original inspection JSON is retained unchanged. This projection never changes native outcomes, guard comparisons or findings."
+      },
+      {
+        "member": "predator-isle/predator-isle/data/csharp_check_transition-identity_latest.json",
+        "sha256": "39196ecca6002eb496f828f96f00e3111d1c58001dc0696ffa858202cf48dbcb",
+        "top_level": {
+          "assembly_identity": {
+            "kind": "object",
+            "keys": [
+              "hash_status",
+              "module_version_id",
+              "sha256"
+            ],
+            "sha256": "1dfc70565f721299af238c45f820255fa6b355f499fba34e69be53276cf8ac7d"
+          },
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "checks": 198,
+          "display_server": "headless",
+          "error": "",
+          "godot_worker_pool_max_threads": -1,
+          "measurements": {
+            "kind": "object",
+            "keys": [
+              "cases",
+              "require_exact_reuse",
+              "schema",
+              "scope"
+            ],
+            "sha256": "4cbefa9d52108c75f2cf3e09261e1aae1b8025b3666a9b0ba808329e404ca690"
+          },
+          "mesa_lp_num_threads": "2",
+          "mode": "transition-identity",
+          "passed": true,
+          "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+          "source_sha256": {
+            "kind": "object",
+            "sha256": "6a10e7941bc24cc936df9f6db667a96e79073a990c40697b0e3462af23e9f6ff",
+            "keys_omitted_count": 688,
+            "keys_original_raw_json_sha256": "29f690477351cf4990b5c517f101bce6aaf5a51797c0f18712006b4837d32fd1",
+            "keys_omission_scope": "Repeated source filenames only. The original complete inspection JSON is retained; sha256 above still identifies the original full source map."
+          },
+          "utc": "2026-12-01T14:44:22.3187002Z"
+        },
+        "identity_fields": [
+          {
+            "path": "$.assembly_identity",
+            "value": {
+              "hash_status": "On-disk PE module identity matches executed assembly",
+              "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+              "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+            }
+          },
+          {
+            "path": "$.assembly_identity.module_version_id",
+            "value": "5f086669-50a3-4674-a6cd-5b2db7b3c07a"
+          },
+          {
+            "path": "$.assembly_sha256",
+            "value": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+          }
+        ],
+        "identity_fields_original_count": 13,
+        "identity_fields_original_raw_json_sha256": "36c4c2408993a6e07dcaa7390107d70446b326668e727f6d524895f9168c62d5",
+        "identity_fields_omitted_count": 10,
+        "identity_fields_omitted_compact_json_sha256": "ffbd8b1dfa33016991b7efc66ef15a45b28b1c98557125f5f7abc867758424be",
+        "identity_fields_omission_scope": "Non-assembly source/fixture/revision identity entries are omitted from console only; complete original inspection JSON is retained unchanged. This projection never changes native outcomes, guard comparisons or findings."
+      },
+      {
+        "member": "predator-isle/predator-isle/data/csharp_check_shape-metadata-lifetime_latest.json",
+        "sha256": "d191e3b107348f986e707f7310000b1066dc578403c2d03e5329a9213efb167d",
+        "top_level": {
+          "assembly_identity": {
+            "kind": "object",
+            "keys": [
+              "hash_status",
+              "module_version_id",
+              "sha256"
+            ],
+            "sha256": "1dfc70565f721299af238c45f820255fa6b355f499fba34e69be53276cf8ac7d"
+          },
+          "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "checks": 126,
+          "display_server": "headless",
+          "error": "",
+          "godot_worker_pool_max_threads": -1,
+          "measurements": {
+            "kind": "object",
+            "keys": [
+              "geometry_material_identity_preserved",
+              "observation_without_collection",
+              "observations",
+              "public_aliases_preserved",
+              "scope",
+              "shape_references_balanced"
+            ],
+            "sha256": "568b2e604dd3f9ad9df14e8046deeab66f50dcd1d31cf8e83b5d70d8e1d605c4"
+          },
+          "mesa_lp_num_threads": "2",
+          "mode": "shape-metadata-lifetime",
+          "passed": true,
+          "scope": "Focused C# migration assertions against preserved GDScript references and current scene bindings. Source guards include current runtime code, configuration and shaders. Not complete migration, all-world appearance, isolated performance, or uninterrupted traversal acceptance. Sandboxed engine certificate-store errors are recorded separately in engine logs.",
+          "source_sha256": {
+            "kind": "object",
+            "sha256": "6a10e7941bc24cc936df9f6db667a96e79073a990c40697b0e3462af23e9f6ff",
+            "keys_omitted_count": 688,
+            "keys_original_raw_json_sha256": "29f690477351cf4990b5c517f101bce6aaf5a51797c0f18712006b4837d32fd1",
+            "keys_omission_scope": "Repeated source filenames only. The original complete inspection JSON is retained; sha256 above still identifies the original full source map."
+          },
+          "utc": "2026-12-01T14:44:23.2476111Z"
+        },
+        "identity_fields": [
+          {
+            "path": "$.assembly_identity",
+            "value": {
+              "hash_status": "On-disk PE module identity matches executed assembly",
+              "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+              "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+            }
+          },
+          {
+            "path": "$.assembly_identity.module_version_id",
+            "value": "5f086669-50a3-4674-a6cd-5b2db7b3c07a"
+          },
+          {
+            "path": "$.assembly_sha256",
+            "value": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3"
+          }
+        ],
+        "identity_fields_original_count": 13,
+        "identity_fields_original_raw_json_sha256": "36c4c2408993a6e07dcaa7390107d70446b326668e727f6d524895f9168c62d5",
+        "identity_fields_omitted_count": 10,
+        "identity_fields_omitted_compact_json_sha256": "ffbd8b1dfa33016991b7efc66ef15a45b28b1c98557125f5f7abc867758424be",
+        "identity_fields_omission_scope": "Non-assembly source/fixture/revision identity entries are omitted from console only; complete original inspection JSON is retained unchanged. This projection never changes native outcomes, guard comparisons or findings."
+      }
+    ],
+    "managed_binaries": [
+      {
+        "member": "_temp/terrain-stop/PredatorIsle.Checks.dll",
+        "bytes": 164864,
+        "sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+        "module_version_id": "e0c41053-ec1e-47fd-918e-ce5dab70216a",
+        "assembly_name": "PredatorIsle.Checks"
+      },
+      {
+        "member": "_temp/terrain-stop/PredatorIsle.dll",
+        "bytes": 4955136,
+        "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+        "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+        "assembly_name": "PredatorIsle"
+      }
+    ],
+    "native_diagnostic_counts": {
+      "unclassified_error_or_leak": 4,
+      "synthetic_error_or_leak": 2,
+      "native_error_or_leak": 3
+    },
+    "native_receipt_record_occurrences": 16,
+    "synthetic_receipt_record_occurrences": 10,
+    "declared_synthetic_scopes": [
+      "_temp/terrain-stop/native-guard-checks/native-guards-e52f64e3c2554b90a060f54a429793e4/",
+      "_temp/terrain-stop/throughput-controller-checks/controller-checks-0f6c7299de6b4030aaa8db4e96fe6353/"
+    ],
+    "resolved_native_log_members": [
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/01_terrain-turn-settle.out.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/01_terrain-turn-settle.err.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/01_terrain-turn-settle.engine.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/02_terrain-stop-settlement.out.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/02_terrain-stop-settlement.err.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/02_terrain-stop-settlement.engine.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/03_terrain-transition-identity.out.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/03_terrain-transition-identity.err.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/03_terrain-transition-identity.engine.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/04_shape-metadata-lifetime.out.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/04_shape-metadata-lifetime.err.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144254375/04_shape-metadata-lifetime.engine.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/01_collision.out.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/01_collision.err.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/01_collision.engine.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/02_rings.out.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/02_rings.err.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/02_rings.engine.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/03_cave-streaming-repair.out.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/03_cave-streaming-repair.err.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/03_cave-streaming-repair.engine.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/04_terrain-resource-scope.out.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/04_terrain-resource-scope.err.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/04_terrain-resource-scope.engine.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/05_cave-border-fit.out.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/05_cave-border-fit.err.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/05_cave-border-fit.engine.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/06_cliff-refresh-lifetime.out.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/06_cliff-refresh-lifetime.err.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/06_cliff-refresh-lifetime.engine.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/07_terrain-saved-configuration-owner.out.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/07_terrain-saved-configuration-owner.err.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/07_terrain-saved-configuration-owner.engine.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/08_cave-stopped-stream.out.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/08_cave-stopped-stream.err.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/08_cave-stopped-stream.engine.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/09_terrain-stopped-flight-references.out.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/09_terrain-stopped-flight-references.err.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/09_terrain-stopped-flight-references.engine.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.out.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.err.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.engine.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/11_live-cave-from-deep.out.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/11_live-cave-from-deep.err.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/11_live-cave-from-deep.engine.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/12_terrain-restart.out.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/12_terrain-restart.err.log",
+      "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/12_terrain-restart.engine.log"
+    ],
+    "semantic_count": 20,
+    "guard_pair_count": 16,
+    "scope": "An evidence inspection, not new runtime acceptance. Raw archive digest and member inventory are verified; recorded endpoint identities are compared where available. No Godot or game build is run. Missing artifacts/receipts/logs/guards remain incomplete; nonzero native exits, recorded failures and native error/leak diagnostics remain failures, including expected baseline controls. Artifact contents do not prove transient input immutability."
+  },
+  "omission_scope": "Complete selected inspection.json is retained unchanged and hash-linked above. Native outcomes, limits, join/drain facts, semantic outcomes, all non-synthetic findings, guard comparisons with every difference/error, and managed-binary identities remain complete. Only explicit synthetic observations and redundant identity inventories are compacted: original inspector semantic source_sha256.keys, exact embedded ThroughputCapture snapshot files maps, and previously declared non-assembly identity_fields. Every omitted inventory has counts/hashes; malformed or unknown shapes remain unmodified."
+}

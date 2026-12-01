@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "reader_source_commit": "0b9d978d1e481712295ba9b6134eb4202fb1af35",
+  "run_id": 46691823794,
+  "job_id": 142801031923,
+  "build": {
+    "warnings": 0,
+    "errors": 0
+  },
+  "controls": {
+    "original_inspector": 35,
+    "summary_projection": 38
+  },
+  "result": {
+    "reader_exit_code": 1,
+    "original_inspector_exit_code": 1,
+    "completed_cohorts": 6,
+    "requested_cohorts": 6,
+    "issues": []
+  },
+  "source_artifact": {
+    "id": 15506430622,
+    "bytes": 4623081,
+    "sha256": "6343d4732d223be6922ad0a6f0ba7d975f82c036eed5c59b41616e368af098e3"
+  },
+  "output_artifact": {
+    "id": 15512925171,
+    "name": "terrain-saved-evidence-summary-46691823794",
+    "size_in_bytes": 2032645,
+    "url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15512925171",
+    "archive_download_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15512925171/zip",
+    "expired": false,
+    "created_at": "2026-12-01T16:30:14Z",
+    "expires_at": "2026-12-15T16:30:13Z",
+    "updated_at": "2026-12-01T16:30:14Z",
+    "digest": "sha256:c905a4c849165cf7ca41ecd6d16565da868f2dee7af2650d263a9229c751cca9",
+    "workflow_run": {
+      "id": 46691823794,
+      "repository_id": 1416151977,
+      "head_repository_id": 1416151977,
+      "head_branch": "dev/terrain-finalizer-diagnostics",
+      "head_sha": "0b9d978d1e481712295ba9b6134eb4202fb1af35"
+    }
+  },
+  "source_archive_or_game_modified": false,
+  "game_processes_started": 0,
+  "complete_selected_cohort_projections": [
+    {
+      "label": "focused-shape-candidate-deba",
+      "sha": "8da01b4d488f019b78d9bbf22c63052b540fecf3",
+      "content_sha256": "b2a1dd53af811e743f4194384f81094393f8a8bc09422f2cea5d1df97af89201"
+    },
+    {
+      "label": "focused-baseline-d222",
+      "sha": "dbd59c52d67a55b15d0d045554822af3fb111f12",
+      "content_sha256": "44df3dfb88d7b1480d80e5cbf7359392b665404e5d709ee590dab77c0d29cdd0"
+    },
+    {
+      "label": "checkpoint13-linux-native",
+      "sha": "b84cdbad7e413eb1c639c3496a8468158211e203",
+      "content_sha256": "003d582ca5cb529f1c0a6f9b39972962a2e15097cd041b0160c5dff661f9bc33"
+    },
+    {
+      "label": "checkpoint13-windows-native",
+      "sha": "85f00c02fe76cda57a02060c8b14afa82c43b589",
+      "content_sha256": "a84e2be416455a084001a07b0021986fccabd6adca3dec4b8f9dcbdf98087e9b"
+    },
+    {
+      "label": "checkpoint13-frame",
+      "sha": "09bdec472914dd673d0d35b30c74f4fc683d3d61",
+      "content_sha256": "f805c15ad91a6de20d899622ed1b606e6a6fcaad97c7712c217bbfb369a0f708"
+    },
+    {
+      "label": "checkpoint13-throughput",
+      "sha": "a87a3bf7622c421a529993d150f391ea17c55fbf",
+      "content_sha256": "5a84e20eeae33fc3a7c3ce7a56dc1dd9c881e51cd6206577d9062e7b0f525193"
+    }
+  ],
+  "cohort_summary": [
+    {
+      "label": "focused-shape-candidate-deba",
+      "receiptOccurrences": 16,
+      "uniqueReceiptIdentities": 16,
+      "guardPairs": 16,
+      "allSuppliedGuardMapsMatch": true,
+      "severity": {
+        "failure": 8,
+        "incomplete": 4
+      },
+      "managedBinaries": [
+        {
+          "member": "_temp/terrain-stop/PredatorIsle.Checks.dll",
+          "bytes": 164864,
+          "sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+          "module_version_id": "e0c41053-ec1e-47fd-918e-ce5dab70216a",
+          "assembly_name": "PredatorIsle.Checks"
+        },
+        {
+          "member": "_temp/terrain-stop/PredatorIsle.dll",
+          "bytes": 4955136,
+          "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+          "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+          "assembly_name": "PredatorIsle"
+        }
+      ]
+    },
+    {
+      "label": "focused-baseline-d222",
+      "receiptOccurrences": 4,
+      "uniqueReceiptIdentities": 4,
+      "guardPairs": 4,
+      "allSuppliedGuardMapsMatch": true,
+      "severity": {
+        "failure": 6,
+        "incomplete": 1
+      },
+      "managedBinaries": [
+        {
+          "member": "_temp/terrain-stop/PredatorIsle.Checks.dll",
+          "bytes": 164864,
+          "sha256": "0cc05cf9962debdb3971071269c701280786ed5635abfd881726f50f24319eb3",
+          "module_version_id": "1d5e91ea-d6b5-4a02-9ec0-e2b1f25dac62",
+          "assembly_name": "PredatorIsle.Checks"
+        },
+        {
+          "member": "_temp/terrain-stop/PredatorIsle.dll",
+          "bytes": 4953088,
+          "sha256": "26aa0b139e0a3fc70e676e0ede9fb43c9b8848d319002d5ba46048a43497d061",
+          "module_version_id": "9830e785-ae17-42fb-8a86-9524812a4f29",
+          "assembly_name": "PredatorIsle"
+        }
+      ]
+    },
+    {
+      "label": "checkpoint13-linux-native",
+      "receiptOccurrences": 70,
+      "uniqueReceiptIdentities": 68,
+      "guardPairs": 0,
+      "allSuppliedGuardMapsMatch": false,
+      "severity": {
+        "incomplete": 352,
+        "warning": 36
+      },
+      "managedBinaries": []
+    },
+    {
+      "label": "checkpoint13-windows-native",
+      "receiptOccurrences": 13,
+      "uniqueReceiptIdentities": 13,
+      "guardPairs": 0,
+      "allSuppliedGuardMapsMatch": false,
+      "severity": {
+        "incomplete": 67
+      },
+      "managedBinaries": []
+    },
+    {
+      "label": "checkpoint13-frame",
+      "receiptOccurrences": 11,
+      "uniqueReceiptIdentities": 11,
+      "guardPairs": 0,
+      "allSuppliedGuardMapsMatch": false,
+      "severity": {
+        "incomplete": 57,
+        "failure": 1,
+        "warning": 8
+      },
+      "managedBinaries": []
+    },
+    {
+      "label": "checkpoint13-throughput",
+      "receiptOccurrences": 6,
+      "uniqueReceiptIdentities": 6,
+      "guardPairs": 6,
+      "allSuppliedGuardMapsMatch": true,
+      "severity": {
+        "incomplete": 2
+      },
+      "managedBinaries": []
+    }
+  ],
+  "conclusions": [
+    "The read completed all six cohorts with issues=[] and preserves original inspector exit1. No failed native outcome was converted into success.",
+    "The focused baseline has three native0 records and the expected shape-reference failing control with native1. The focused ownership candidate has15 native0 records and the unresolved live-procedural-cave native134.",
+    "Every supplied before/after input map matches across4 baseline,16 ownership-candidate and6 historical-throughput captures. Saved focused game/controller PE digests and MVIDs were independently recomputed by the inspector.",
+    "Checkpoint13 Linux has68 unique native invocation identities among70 receipt occurrences; two latest-receipt duplicates are not extra processes. Windows has13 and the frame set has11 recorded native0 invocations.",
+    "The old Linux/Windows/frame artifacts omit native-join/drain/input-guard facts, all before/after maps, and raw game/controller PEs. These missing facts cannot be reconstructed from PASS lines. Software V-Sync warnings are preserved separately.",
+    "The frame archive's general-mode passed=false JSON is a pre-existing tracked Windows report, not a result from these11 Linux frame invocations. Its original failure remains preserved.",
+    "The separately logged original software-rendered movement invocation still exited1. This read does not erase that result or identify its delayed owner.",
+    "The historical throughput captures are all native0 with matching input maps, but their separate first-visible numerical gate remains failed. This artifact does not supply raw PEs or the later matched-cohort evidence."
+  ],
+  "manual_attribution": {
+    "tracked_historical_general_report": {
+      "path": "data/csharp_check_general_latest.json",
+      "git_blob": "7258f844a5f74fc221ee8a676f5858798d6af2f8",
+      "bytes": 70154,
+      "sha256": "b94039620ba2e35eecbddb95fc13785715c697d2e143b118d88865c78eb52a25",
+      "utc": "2026-11-30T01:34:46.1813319Z",
+      "archive_bytes_equal_tracked_baseline": true,
+      "mode": "general",
+      "passed": false,
+      "scope": "Historical report is retained. Its timestamp, Windows source path and exact tracked bytes distinguish it from the current Linux frame receipt set."
+    },
+    "duplicate_integration_diagnostics": "Three unclassified candidate integration-runner log lines repeat the same native134 exception already attributed to its owned live-cave capture; they are not three additional failed game processes.",
+    "controller_leak_control": {
+      "source_path": "tools/csharp-runner/ThroughputCaptureChecks.cs",
+      "git_blob": "4d03abff16b59ccd058f418467d728e8e29168df",
+      "evidence": "The dedicated controller self-check log prints its intentional leak-mode warning. Source requires that zero native exit plus this ObjectDB warning is rejected. The inspector's original unclassified finding is retained; manual attribution does not exempt a real game's leak."
+    }
+  },
+  "runtime_information": {
+    "focused_baseline_and_candidate_sdk": "8.0.428",
+    "installed_host": "11.0.0",
+    "installed_net8_patch": "8.0.34",
+    "focused_info_sha256": "d0a5bc36e03a5b8c8d6b0118c8005e0a24d52e21ecdeb03e485288881f01b164",
+    "loaded_game_coreclr_proven": false,
+    "effective_game_gc_proven": false,
+    "scope": "Recovered dotnet --info identifies installed tools/runtime availability. The host runtimeconfig and loaded CoreCLR/effective GC were not captured in the original failed game."
+  }
+}

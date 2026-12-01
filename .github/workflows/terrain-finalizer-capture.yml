@@ -51,7 +51,7 @@ jobs:
           git -C controller rev-parse HEAD > "$diagnostic_root/administrative/controller-commit.txt"
           dotnet --info > "$diagnostic_root/administrative/dotnet-info.txt"
           test "$(git -C controller hash-object .github/diagnostics/finalizer/RuntimeReceipt.cs)" = 566ecc53ed416c84d9225e3a92ee4e4dea81e98d
-          test "$(git -C controller hash-object .github/diagnostics/finalizer/Program.cs)" = deb95050e848417573b0d304ad9375e15c5c8315
+          test "$(git -C controller hash-object .github/diagnostics/finalizer/Program.cs)" = b233db8bf449301d75d09528f4bbed5c365c326b
           test "$(git -C controller hash-object .github/diagnostics/finalizer/FinalizerDiagnostic.csproj)" = fc185a49334d9e84f7e4f44d55af3243e49d723e
           for role in candidate baseline; do
             target="$GITHUB_WORKSPACE/$role"
@@ -107,13 +107,14 @@ jobs:
           sha256sum "$helper" "${helper%.dll}.pdb" > "$FINALIZER_ROOT/administrative/helper.sha256"
           echo "FINALIZER_HELPER=$helper" >> "$GITHUB_ENV"
           dotnet "$helper" self-check | tee "$FINALIZER_ROOT/administrative/parser-controls.txt"
-      - name: Prove one automatic synthetic crash and private postmortem before gameplay
+      - name: Prove bootstrap identity then one automatic synthetic crash before gameplay
         timeout-minutes: 4
         shell: bash
         run: |
           set -euo pipefail
-          # One deliberate synthetic child must terminate nonzero. Only this
-          # control treats its verified exception/capture as expected success.
+          # One harmless child must first prove its actual identity with exit0.
+          # Then one deliberate synthetic child must terminate nonzero; only
+          # this control treats verified exception/capture as expected success.
           dotnet "$FINALIZER_HELPER" control "$DUMP_TOOL" /usr/bin/gdb "$FINALIZER_ROOT/control"
       - name: Build and import both exact targets with only the diagnostic source overlay
         timeout-minutes: 18

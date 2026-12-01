@@ -2,6 +2,9 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -20,7 +23,7 @@ internal static class Program
     private const long TextLimit=31L*1024*1024; // Reserve1MiB for bounded receipts/runtime/configuration text.
     private static long outputBytes;
     private static readonly JsonSerializerOptions JsonOptions=new(){WriteIndented=true};
-    private sealed record Child(int? Pid,int? ExitCode,bool Joined,bool Drained,string? Limit,long PeakPrivateBytes,string Out,string Err);
+    private sealed record Child(int? Pid,int? ExitCode,bool Joined,bool Drained,string? Limit,long PeakPrivateBytes,string Out,string Err,string Launch);
     private sealed record Analysis(bool Complete,bool ManagedComplete,bool NativeComplete,bool OwnedProcessesFinished,bool DictionaryLocated,bool TablesLocated,string? ManagedError,string? NativeError);
 
     private static async Task<int> Main(string[] args)
@@ -41,6 +44,7 @@ internal static class Program
                 Require(ClassAddress("EEClass: invalid") is null,"Invalid class parser");
                 Console.WriteLine("Finalizer diagnostic parser checks passed:5");return 0;
             }
+            if(args.Length==2&&args[0]=="bootstrap")return Bootstrap(args[1]);
             if(args.Length==2&&args[0]=="emit")return Emit(args[1]);
             if(args.Length==4&&args[0]=="control")
                 return await Capture(true,null,null,null,args[1],args[2],args[3]);
@@ -54,6 +58,56 @@ internal static class Program
         }
     }
 
+
+
+    // One harmless System-only child under the same host/prlimit/environment as
+    // the deliberate exception. No Godot, finalizer control or forced GC.
+    private static int Bootstrap(string receipt)
+    {
+        var assembly=Assembly.GetExecutingAssembly();
+        object image=ManagedImage(assembly,out bool imageMatches),core=ManagedImage(typeof(object).Assembly,out bool coreMatches);
+        var native=new List<object>();
+        using(var process=Process.GetCurrentProcess())
+            foreach(ProcessModule module in process.Modules)
+                if(Path.GetFileName(module.FileName)=="libcoreclr.so")native.Add(FileObservation(module.FileName));
+        var report=new
+        {
+            schema=1,kind="harmless_bootstrap",pid=Environment.ProcessId,started_utc=DateTimeOffset.UtcNow,
+            process_path=Environment.ProcessPath,executable=FileObservation(Environment.ProcessPath??""),
+            arguments=Environment.GetCommandLineArgs(),working_directory=Environment.CurrentDirectory,
+            framework=RuntimeInformation.FrameworkDescription,runtime_version=Environment.Version.ToString(),
+            architecture=RuntimeInformation.ProcessArchitecture.ToString(),assembly=image,corelib=core,loaded_coreclr=native,
+            controller_runtimeconfig=FileObservation(Path.ChangeExtension(assembly.Location,".runtimeconfig.json")),
+            diagnostic_valid=imageMatches&&coreMatches,
+            scope="Actual standalone bootstrap process only. This does not establish the later Godot runtime/GC configuration."
+        };
+        using(var file=new FileStream(receipt,FileMode.CreateNew,FileAccess.Write,FileShare.Read))
+        {JsonSerializer.Serialize(file,report,JsonOptions);file.Flush(true);}
+        Console.WriteLine("FINALIZER_BOOTSTRAP pid="+Environment.ProcessId+" runtime="+Environment.Version+" valid="+(imageMatches&&coreMatches));
+        return imageMatches&&coreMatches?0:1;
+    }
+
+    private static object ManagedImage(Assembly assembly,out bool matched)
+    {
+        string location=assembly.Location,loaded=assembly.ManifestModule.ModuleVersionId.ToString("D");
+        string? disk=null,hash=null,error=null;long? bytes=null;
+        try
+        {
+            using var file=File.OpenRead(location);bytes=file.Length;
+            using(var pe=new PEReader(file,PEStreamOptions.LeaveOpen))
+            {var metadata=pe.GetMetadataReader();disk=metadata.GetGuid(metadata.GetModuleDefinition().Mvid).ToString("D");}
+            file.Position=0;hash=Convert.ToHexString(SHA256.HashData(file)).ToLowerInvariant();
+        }
+        catch(Exception ex){error=ex.GetType().Name;}
+        matched=error is null&&loaded==disk&&hash is {Length:64};
+        return new{location,loaded_mvid=loaded,disk_mvid=disk,sha256=hash,bytes,matched_disk_image=matched,error};
+    }
+
+    private static object FileObservation(string path)
+    {
+        try{return Identity(path);}
+        catch(Exception error){return new{path,identity_unavailable=true,error=error.GetType().Name};}
+    }
 
     // Read-only presentation, not another native acceptance path. Always-run
     // workflow relay: critical files first, <=1MiB total including metadata.
@@ -78,7 +132,15 @@ internal static class Program
                     foreach(string error in errors.Take(4))Show(error,128*1024,true);
                     if(errors.Length>4)Metadata(new{role,omitted_native_stderr_files=errors.Length-4,reason="Bounded relay; all original text remains in the artifact."});
                 }
+                Show(Path.Combine(evidence,"launcher.launch.json"),128*1024,true,false);
                 Show(Path.Combine(evidence,"launcher.err.txt"),128*1024,true,false);
+                Show(Path.Combine(evidence,"launcher.out.txt"),128*1024,true,false);
+                Show(Path.Combine(evidence,"bootstrap-request.json"),128*1024,true,false);
+                Show(Path.Combine(evidence,"bootstrap.launch.json"),128*1024,true,false);
+                Show(Path.Combine(evidence,"bootstrap-runtime.json"),128*1024,true,false);
+                Show(Path.Combine(evidence,"bootstrap.process.json"),128*1024,true,false);
+                Show(Path.Combine(evidence,"bootstrap.err.txt"),128*1024,true,false);
+                Show(Path.Combine(evidence,"bootstrap.out.txt"),128*1024,true,false);
             }
             foreach(string role in roles)
                 foreach(string name in new[]{"fault-context-candidates.json","sos-06-named-exceptions.out.txt",
@@ -144,8 +206,10 @@ internal static class Program
         env["DOTNET_CreateDumpLogToFile"]=Path.Combine(privateDir,"createdump.txt");
         env["TMPDIR"]=Path.Combine(privateDir,"tmp");Directory.CreateDirectory(env["TMPDIR"]);
         env["PREDATOR_FINALIZER_RECEIPT_DIR"]=runtime;
-        Child? child=null;Analysis? analysis=null;JsonElement? nativeRecord=null;int? nativePid=null;
+        Child? bootstrap=null,child=null;Analysis? analysis=null;JsonElement? nativeRecord=null;int? nativePid=null;bool bootstrapPassed=false;
         object? dumpIdentity=null;bool runtimeValid=false,passed=false,privateCleanupSucceeded=false,nativeOwnedFinished=false;string? failure=null;
+        var privateIdentities=new Dictionary<string,object>(StringComparer.Ordinal);
+        var dumpInventory=new List<object>();bool dumpInventoryComplete=false;
         var began=DateTimeOffset.UtcNow;
         try
         {
@@ -165,6 +229,33 @@ internal static class Program
             // actual game's360s and2048MiB sampled-private bounds. CoreCLR's private
             // writer is not a kernel core and does not need a nonzero RLIMIT_CORE.
             var command=new List<string>{"--core=0","--fsize="+(synthetic?256L*1024*1024:2L*1024*1024*1024).ToString(CultureInfo.InvariantCulture),"--",dotnet};
+            if(synthetic)
+            {
+                string bootstrapReceipt=Path.Combine(evidence,"bootstrap-runtime.json");
+                Save(Path.Combine(evidence,"bootstrap-request.json"),new
+                {
+                    selected_host_source="Environment.ProcessPath",selected_host=FileObservation(dotnet),
+                    controller_assembly=FileObservation(Assembly.GetExecutingAssembly().Location),
+                    controller_loaded_mvid=Assembly.GetExecutingAssembly().ManifestModule.ModuleVersionId.ToString("D"),
+                    controller_framework=RuntimeInformation.FrameworkDescription,
+                    controller_runtime_version=Environment.Version.ToString(),
+                    environment_relation="The exact same allowlisted environment, host, cwd and prlimit arguments are used for the subsequent deliberate exception.",
+                    scope="Launch observation only; no host/SDK/runtime configuration is changed."
+                });
+                var bootstrapCommand=new List<string>(command)
+                    {Assembly.GetExecutingAssembly().Location,"bootstrap",bootstrapReceipt};
+                bootstrap=await Run("/usr/bin/prlimit",bootstrapCommand,root,env,Path.Combine(evidence,"bootstrap"),60,256L*1024*1024);
+                Require(bootstrap is {ExitCode:0,Joined:true,Drained:true,Limit:null},"Harmless bootstrap did not finish cleanly; no intentional crash or game is permitted");
+                Require(File.Exists(bootstrapReceipt),"Harmless bootstrap did not produce its fresh identity receipt");
+                using var bootstrapDoc=JsonDocument.Parse(File.ReadAllText(bootstrapReceipt));
+                var observed=bootstrapDoc.RootElement;
+                bootstrapPassed=observed.GetProperty("kind").GetString()=="harmless_bootstrap"&&
+                    observed.GetProperty("pid").GetInt32()==bootstrap.Pid&&observed.GetProperty("diagnostic_valid").GetBoolean()&&
+                    observed.GetProperty("assembly").GetProperty("loaded_mvid").GetString()==Assembly.GetExecutingAssembly().ManifestModule.ModuleVersionId.ToString("D");
+                Require(bootstrapPassed,"Bootstrap PID/loaded assembly identity differs; intentional crash is not permitted");
+                Require(!Directory.EnumerateFiles(privateDir,"core.*",SearchOption.TopDirectoryOnly).Any(),
+                    "Unexpected dump during harmless bootstrap; the declared sequence must stop");
+            }
             command.AddRange(launch);
             child=await Run("/usr/bin/prlimit",command,project??root,env,Path.Combine(evidence,"launcher"),
                 synthetic?60:420,synthetic?256L*1024*1024:512L*1024*1024);
@@ -210,11 +301,11 @@ internal static class Program
             Require(dumps.All(path=>path==dump),"A dump belongs to a different process; it is not attributed to the game");
             if(File.Exists(dump))
             {
-                dumpIdentity=Identity(dump);
+                dumpIdentity=PrivateIdentity(dump);
                 string crash=dump+".crashreport.json";
                 if(File.Exists(crash))Save(Path.Combine(evidence,"crashreport-identity.json"),new
                 {
-                    file=Identity(crash),raw_report_uploaded=false,
+                    file=PrivateIdentity(crash),raw_report_uploaded=false,
                     scope="Only scripted SOS/native stack output is published. The raw JSON report, like the heap, remains private."
                 });
                 analysis=await Analyze(dump,dumpTool,gdb,synthetic?dotnet:engine!,synthetic,evidence);
@@ -230,26 +321,54 @@ internal static class Program
         {
             try{string log=Path.Combine(privateDir,"createdump.txt");if(File.Exists(log))CopyText(log,Path.Combine(evidence,"createdump.txt"));}
             catch(Exception error){failure=(failure??"")+" Dump-log publication failed: "+error.Message;passed=false;}
+            // Observe private identities even if a child failed before its
+            // expected marker. A null eligible dump is not a claim of absence.
+            bool bootstrapFinished=bootstrap is null||bootstrap.Pid is null||bootstrap is {Joined:true,Drained:true};
+            bool ownedFinished=bootstrapFinished&&(child is null||child.Pid is null||child is {Joined:true,Drained:true}&&nativeOwnedFinished)&&analysis?.OwnedProcessesFinished!=false;
+            if(ownedFinished)
+            {
+                try
+                {
+                    foreach(string path in Directory.GetFiles(privateDir,"core.*",SearchOption.TopDirectoryOnly).Order(StringComparer.Ordinal))
+                        dumpInventory.Add(new
+                        {
+                            identity=PrivateIdentity(path),raw_report=path.EndsWith(".json",StringComparison.Ordinal),
+                            expected_native_pid_match=nativePid.HasValue&&Path.GetFileName(path)=="core."+nativePid.Value,
+                            bootstrap_pid_match=bootstrap?.Pid is int bp&&Path.GetFileName(path)=="core."+bp,
+                            uploaded=false
+                        });
+                    dumpInventoryComplete=true;
+                }
+                catch(Exception error){failure=(failure??"")+" Private dump inventory failed: "+error.GetType().Name;passed=false;}
+            }
             // Raw heaps are deliberately not artifacts, including incomplete dumps.
             // A hash/length and bounded postmortem text are the durable evidence.
-            if((child is null||child.Pid is null||child is {Joined:true,Drained:true}&&nativeOwnedFinished)&&analysis?.OwnedProcessesFinished!=false)
+            if(ownedFinished)
                 try{Directory.Delete(privateDir,true);privateCleanupSucceeded=true;}
                 catch(Exception error){failure=(failure??"")+" Private cleanup failed: "+error.Message;passed=false;}
             else{failure=(failure??"")+" Private cleanup skipped because an owned process or pipe did not finish.";passed=false;}
             Save(Path.Combine(evidence,"capture.json"),new
             {
                 schema=1,synthetic,source_commit=source,started_utc=began,completed_utc=DateTimeOffset.UtcNow,passed,
-                native_pid=nativePid,launcher=child,native_record=nativeRecord,runtime_valid=runtimeValid,
-                dump=dumpIdentity,analysis,failure,private_cleanup_succeeded=privateCleanupSucceeded,
+                native_pid=nativePid,bootstrap,bootstrap_passed=bootstrapPassed,launcher=child,native_record=nativeRecord,runtime_valid=runtimeValid,
+                dump=dumpIdentity,private_dump_inventory=dumpInventory,private_dump_inventory_complete=dumpInventoryComplete,
+                analysis,failure,private_cleanup_succeeded=privateCleanupSucceeded,
                 raw_dump_retained=privateCleanupSucceeded?(bool?)false:null,
                 diagnostic_tools=new {dotnet_dump=Identity(dumpTool),gdb=Identity(gdb)},
-                bounds=new {native_seconds=synthetic?60:360,native_sampled_private_mib=synthetic?256:2048,
+                bounds=new {bootstrap_seconds=synthetic?(int?)60:null,bootstrap_sampled_private_mib=synthetic?(int?)256:null,
+                    native_seconds=synthetic?60:360,native_sampled_private_mib=synthetic?256:2048,
                     launcher_seconds=synthetic?60:420,launcher_sampled_private_mib=synthetic?256:512,
                     private_dump_file_mib=synthetic?256:2048,analysis_seconds_total=120,analysis_seconds_per_process_max=60,analysis_sampled_private_mib=2048,text_mib=32},
-                limits="Memory bounds sample each launched process, not an instantaneous or descendant-tree maximum; automatic createdump descendants are not included. The unchanged runner separately samples the actual game. Each private dump file is kernel-file-capped. Analysis has a120s running budget, with bounded10s join and10s drain cleanup per terminated child. Automatic capture can add residency or fail under unchanged limits. No collection requested. Off-line state may follow the fault; optimized/unwound locals may be absent. A clean diagnostic proves neither performance nor absence of the fault."
+                limits="Synthetic capability uses at most one harmless bootstrap then one deliberate exception, each under the same existing60s/256MiB/file cap; bootstrap failure stops before the exception. Memory bounds sample each launched process, not an instantaneous or descendant-tree maximum; automatic createdump descendants are not included. The unchanged runner separately samples the actual game. Each private dump file is kernel-file-capped. Analysis has a120s running budget, with bounded10s join and10s drain cleanup per terminated child. Automatic capture can add residency or fail under unchanged limits. No collection requested. Off-line state may follow the fault; optimized/unwound locals may be absent. A clean diagnostic proves neither performance nor absence of the fault."
             });
         }
         return passed?0:1;
+
+        object PrivateIdentity(string path)
+        {
+            if(privateIdentities.TryGetValue(path,out object? prior))return prior;
+            object identity=Identity(path);privateIdentities.Add(path,identity);return identity;
+        }
     }
 
     private static async Task<Analysis> Analyze(string dump,string tool,string gdb,string binary,bool synthetic,string evidence)
@@ -346,6 +465,13 @@ internal static class Program
         Task? output=null,error=null;var clock=Stopwatch.StartNew();Directory.CreateDirectory(Path.GetDirectoryName(prefix)!);
         try
         {
+            Save(prefix+".launch.json",new
+            {
+                attempted_utc=DateTimeOffset.UtcNow,executable=FileObservation(exe),
+                exact_executable_argument=exe,arguments=start.ArgumentList.ToArray(),working_directory=start.WorkingDirectory,
+                deadline_seconds=seconds,sampled_private_memory_bytes=memory,
+                scope="Recorded before Process.Start. Exact command and requested limits, not a claim that a child started or that this is its loaded runtime."
+            });
             Require(process.Start(),"Child failed to start");pid=process.Id;
             output=Drain(process.StandardOutput.BaseStream,prefix+".out.txt");error=Drain(process.StandardError.BaseStream,prefix+".err.txt");
             while(!process.HasExited)
@@ -370,7 +496,7 @@ internal static class Program
             }
         }
         if(Interlocked.Read(ref outputBytes)>TextLimit)limit??="text"; // Also reject a fast-exit truncation after drain.
-        var result=new Child(pid,exit,joined,drained,limit,peak,prefix+".out.txt",prefix+".err.txt");
+        var result=new Child(pid,exit,joined,drained,limit,peak,prefix+".out.txt",prefix+".err.txt",prefix+".launch.json");
         Save(prefix+".process.json",result);return result;
 
         static async Task Drain(Stream input,string path)
