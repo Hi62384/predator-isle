@@ -1,0 +1,105 @@
+name: Recover original terrain evidence
+on:
+  push:
+    branches: ['dev/terrain-evidence-recovery']
+    paths: ['.github/workflows/terrain-evidence-recovery.yml']
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: terrain-evidence-recovery-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Read hash-pinned original artifacts without executing game code
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, io, json, os, pathlib, secrets, urllib.error, urllib.request, zipfile
+          REPO = "Hi62384/predator-isle"
+          CASES = [
+              ("island-cohort", 46754407439, 15544158257, "d634bec69f2a6b3eabebdf58d9410856a91c3e92", 9075054, "168cfd9b974b38d4d458263756b0c0821b707f54bb82b36a73633544ac35beaa"),
+              ("configuration-owner", 46753393732, 15545221352, "9ac9b480a611db1ae1b27b3032d4ddb47d3fd23e", 1132220, "bc48734178463b18673b61bdbdfe079c5c6292f81f99d9aef803d26392f29eb7"),
+          ]
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+          headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}
+          def api(path):
+              with urllib.request.urlopen(urllib.request.Request("https://api.github.com/repos/" + REPO + path, headers=headers), timeout=45) as response:
+                  return json.load(response)
+          def download(artifact):
+              request = urllib.request.Request("https://api.github.com/repos/" + REPO + "/actions/artifacts/" + str(artifact) + "/zip", headers=headers)
+              try:
+                  response = urllib.request.build_opener(NoRedirect).open(request, timeout=45)
+              except urllib.error.HTTPError as error:
+                  if error.code not in (301, 302, 303, 307, 308):
+                      raise RuntimeError("Artifact download endpoint returned HTTP " + str(error.code)) from None
+                  location = error.headers["Location"]
+                  if not location.startswith("https://"):
+                      raise RuntimeError("Artifact redirect is not HTTPS")
+                  response = urllib.request.urlopen(urllib.request.Request(location), timeout=60)
+              with response:
+                  data = response.read(33554433)
+              if len(data) > 33554432:
+                  raise RuntimeError("Archive exceeds recovery bound")
+              return data
+          def emit(kind, metadata, data):
+              print(kind + " " + json.dumps(dict(metadata, bytes=len(data), sha256=hashlib.sha256(data).hexdigest(), complete=True)), flush=True)
+              print(data.decode("utf-8"), flush=True)
+          token = "native_evidence_" + secrets.token_hex(16)
+          print("::stop-commands::" + token, flush=True)
+          try:
+              total = 0
+              for label, run, artifact, head, expected_bytes, expected_sha in CASES:
+                  metadata = api("/actions/artifacts/" + str(artifact))
+                  if metadata["workflow_run"]["id"] != run or metadata["workflow_run"]["head_sha"] != head or metadata["size_in_bytes"] != expected_bytes or metadata.get("expired"):
+                      raise RuntimeError(label + ": artifact/run/head/size identity mismatch")
+                  advertised = metadata.get("digest")
+                  if advertised is not None and advertised != "sha256:" + expected_sha:
+                      raise RuntimeError(label + ": metadata digest mismatch")
+                  data = download(artifact)
+                  if len(data) != expected_bytes or hashlib.sha256(data).hexdigest() != expected_sha:
+                      raise RuntimeError(label + ": complete archive identity mismatch")
+                  with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                      names = archive.namelist()
+                      if len(names) != len(set(names)):
+                          raise RuntimeError(label + ": duplicate ZIP entry")
+                      selected = []
+                      for item in archive.infolist():
+                          name = item.filename
+                          if item.is_dir():
+                              continue
+                          path = pathlib.PurePosixPath(name)
+                          if path.is_absolute() or ".." in path.parts or "\\" in name or (item.external_attr >> 16) & 0o170000 == 0o120000:
+                              raise RuntimeError(label + ": nonregular archive path")
+                          if label == "island-cohort":
+                              wanted = name.startswith("captures/") or name in ("binding/plan.json", "binding/binding-receipt.json", "offline-comparison.json", "final-preflight.json", "administrative/cohort-exits.txt", "administrative/capture-controls.log", "administrative/offline-controls.log", "administrative/binding-controls.log", "administrative/controller-final-guard.log")
+                          else:
+                              wanted = "/.godot/csharp_checks/" in "/" + name or name.endswith("/native-guard/receipt.json")
+                          if not wanted or path.suffix not in (".json", ".log", ".txt"):
+                              continue
+                          if item.file_size > 4194304:
+                              raise RuntimeError(label + ": selected file exceeds individual recovery bound")
+                          payload = archive.read(item)
+                          payload.decode("utf-8")
+                          total += len(payload)
+                          if total > 33554432:
+                              raise RuntimeError("Selected original evidence exceeds total recovery bound")
+                          selected.append((name, payload))
+                      if not selected:
+                          raise RuntimeError(label + ": no original native evidence selected")
+                      inventory = json.dumps({"label": label, "run": run, "artifact": artifact, "head": head, "archive_sha256": expected_sha, "archive_bytes": expected_bytes, "archive_entry_count": len(names), "selected_file_count": len(selected), "selected": [{"path": name, "bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()} for name, payload in selected]}, indent=2).encode()
+                      emit("RECOVERY_INVENTORY", {"case": label}, inventory)
+                      for name, payload in selected:
+                          emit("RECOVERY_FILE", {"case": label, "path": name}, payload)
+              print("RECOVERY_COMPLETE " + json.dumps({"cases": len(CASES), "selected_original_bytes": total, "new_game_processes": 0, "new_measurements": 0, "acceptance_rules_changed": False}), flush=True)
+          finally:
+              print("::" + token + "::", flush=True)
+          
+          PY
