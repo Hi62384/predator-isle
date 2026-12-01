@@ -1,5 +1,5 @@
 {
-  "schema": "predator-isle.saved-inspector-summary-relay.v2",
+  "schema": "predator-isle.saved-inspector-summary-relay.v3",
   "repository": "Hi62384/predator-isle",
   "artifact": {
     "id": 15506430622,
@@ -54,5 +54,5 @@
       "expected_sha256": "886cd8f8e15d442543530009738b2a603cdeb053c2fef5fa367dc1a485240f83"
     }
   ],
-  "scope": "Fetch only the existing digest-pinned4.62MB summary relay. Verify its complete prior reader receipt/source request chain to original inspector artifact15501338901. Do not request the50MB original or six source artifacts, open nested ZIPs, execute binaries or run Godot. Preserve complete actual receipts/guards/findings, print each cohort once and retain assembly/MVID fields plus exact omission counts/hashes for other semantic identities. Save complete selected original inspection JSON and bounded critical/runtime logs. Installed dotnet information and declared configuration do not prove loaded game CoreCLR or effective GC settings."
+  "scope": "Fetch only the existing digest-pinned4.62MB summary relay. Verify its complete prior reader receipt/source request chain to original inspector artifact15501338901. Do not request the50MB original or six source artifacts, open nested ZIPs, execute binaries or run Godot. Preserve native and outer exits, join/drain/outcome flags, semantic outcomes, limits, every non-synthetic finding and complete guard comparisons/differences/errors. Emit each cohort once. Compact only explicitly redundant identity inventories with counts and exact hashes: semantic Outline(source_sha256).keys, embedded exact ThroughputCapture.Snapshot files maps, and the already declared non-assembly identity_fields. Retain full selected original inspection JSON unchanged/hash-linked. Unknown or malformed inventory shapes remain complete. Record original/projected nested component byte counts and retain the2MiB console failure gate. Installed dotnet information and declared configuration do not prove loaded game CoreCLR or effective GC settings."
 }

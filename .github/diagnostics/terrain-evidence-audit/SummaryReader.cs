@@ -33,6 +33,7 @@ internal static partial class Program
         string archivePath = Path.Combine(downloadDirectory, "existing-inspector.zip");
         var issues = new List<object>();
         var selected = new List<object>();
+        var projectionSizes = new List<object>();
         var events = new List<string>();
         int? originalInspectorExit = null;
         int completedCohorts = 0;
@@ -220,11 +221,15 @@ internal static partial class Program
                             throw new InvalidDataException("Cohort identity differs.");
                         object projection = SummaryProjection(report.RootElement);
                         Save(Path.Combine(output, label + ".selected-summary.json"), projection);
+                        var nestedSizes = new { label, original_sha256 = Hash(bytes),
+                            components = SummaryProjectionByteCounts(report.RootElement, projection) };
+                        projectionSizes.Add(nestedSizes);
+                        AddEvent("cohort_projection_byte_counts", nestedSizes);
                         AddEvent("cohort_selected_inspection_complete", new
                         {
                             label, original_inspection_path = entry.FullName, original_bytes = bytes.Length,
                             original_sha256 = Hash(bytes), selected_original_fields = projection,
-                            omission_scope = "The full per-file inventory and explicitly synthetic child/guard observations are retained in the raw selected inspection.json and original full summary. Actual native receipts, all non-synthetic findings, all native guard pairs, semantic top-level metadata and managed-binary identities remain complete here. Semantic identity_fields retain assembly/MVID entries; omitted source/fixture/revision entries have counts/hashes and remain intact in the saved original inspection JSON."
+                            omission_scope = "Complete selected inspection.json is retained unchanged and hash-linked above. Native outcomes, limits, join/drain facts, semantic outcomes, all non-synthetic findings, guard comparisons with every difference/error, and managed-binary identities remain complete. Only explicit synthetic observations and redundant identity inventories are compacted: original inspector semantic source_sha256.keys, exact embedded ThroughputCapture snapshot files maps, and previously declared non-assembly identity_fields. Every omitted inventory has counts/hashes; malformed or unknown shapes remain unmodified."
                         });
                         var synthetic = report.RootElement.TryGetProperty("declared_synthetic_scopes", out var scopes) && scopes.ValueKind == JsonValueKind.Array ?
                             scopes.EnumerateArray().Select(v => v.GetString() ?? "").Where(v => v.Length > 0).ToArray() : Array.Empty<string>();
@@ -275,6 +280,7 @@ internal static partial class Program
             if (!sourceUnchanged) issues.Add(new { reason = "Pinned outer archive changed during summary reading." });
             if (completedCohorts != requestedCohorts) issues.Add(new { reason = "Not all requested cohort reports were read.", completedCohorts, requestedCohorts });
             Save(Path.Combine(output, "selected-member-inventory.json"), selected);
+            Save(Path.Combine(output, "summary-projection-byte-counts.json"), projectionSizes);
             Save(Path.Combine(output, "summary-events.json"), events.Select(e => JsonSerializer.Deserialize<JsonElement>(e)).ToArray());
             var eventSizes = events.Select(e =>
             {
@@ -291,6 +297,7 @@ internal static partial class Program
             {
                 issues.Add(new { reason = "Complete selected output exceeds the explicit2MiB console bound. Nothing is silently dropped; selected JSON remains preserved.", console_bytes = consoleBytes });
                 Console.WriteLine("EVIDENCE_SUMMARY_BYTE_COUNTS " + JsonSerializer.Serialize(eventSizes, Compact));
+                Console.WriteLine("EVIDENCE_SUMMARY_PROJECTION_BYTE_COUNTS " + JsonSerializer.Serialize(projectionSizes, Compact));
                 foreach (string e in events.Where(e => e.Contains("\"kind\":\"critical_capture_complete\"", StringComparison.Ordinal)))
                     Console.WriteLine("EVIDENCE_SUMMARY " + e);
             }
@@ -379,7 +386,7 @@ internal static partial class Program
             }
             else if (property.Name is "receipts" or "guards")
             {
-                selected[property.Name] = property.Value.EnumerateArray().Where(v => Flag(v, "synthetic_control_evidence") is not true).Select(v => v.Clone()).ToArray();
+                selected[property.Name] = property.Value.EnumerateArray().Where(v => Flag(v, "synthetic_control_evidence") is not true).Select(SummaryNativeObservationProjection).ToArray();
                 selected[property.Name + "_synthetic_observation_count"] = property.Value.EnumerateArray().Count(v => Flag(v, "synthetic_control_evidence") is true);
             }
             else if (property.Name == "semantics")
@@ -401,6 +408,11 @@ internal static partial class Program
         var selected = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach (JsonProperty property in semantic.EnumerateObject())
         {
+            if (property.Name == "top_level")
+            {
+                selected[property.Name] = SummarySemanticTopLevelProjection(property.Value);
+                continue;
+            }
             if (property.Name != "identity_fields") { selected[property.Name] = property.Value.Clone(); continue; }
             JsonElement[] fields = property.Value.EnumerateArray().ToArray();
             bool IsAssembly(JsonElement field)
@@ -421,6 +433,235 @@ internal static partial class Program
             selected["identity_fields_omission_scope"] = "Non-assembly source/fixture/revision identity entries are omitted from console only; complete original inspection JSON is retained unchanged. This projection never changes native outcomes, guard comparisons or findings.";
         }
         return selected;
+    }
+
+
+    // The original inspector's Outline() emits source_sha256 as an object
+    // outline whose keys repeat every source filename in every semantic report.
+    // Only this exact known shape is compacted; other semantic fields stay whole.
+    private static object SummarySemanticTopLevelProjection(JsonElement top)
+    {
+        if (top.ValueKind != JsonValueKind.Object) return top.Clone();
+        var result = new Dictionary<string, object?>(StringComparer.Ordinal);
+        foreach (JsonProperty property in top.EnumerateObject())
+        {
+            JsonElement value = property.Value;
+            bool sourceOutline = property.Name == "source_sha256" && value.ValueKind == JsonValueKind.Object &&
+                Text(value, "kind") == "object" && HashPattern.IsMatch(Text(value, "sha256") ?? "") &&
+                value.TryGetProperty("keys", out var keys) && keys.ValueKind == JsonValueKind.Array &&
+                keys.EnumerateArray().All(k => k.ValueKind == JsonValueKind.String);
+            if (!sourceOutline) { result[property.Name] = value.Clone(); continue; }
+            JsonElement inventory = value.GetProperty("keys");
+            var outline = value.EnumerateObject().Where(p => p.Name != "keys")
+                .ToDictionary(p => p.Name, p => (object?)p.Value.Clone(), StringComparer.Ordinal);
+            outline.Add("keys_omitted_count", inventory.GetArrayLength());
+            outline.Add("keys_original_raw_json_sha256", Hash(Encoding.UTF8.GetBytes(inventory.GetRawText())));
+            outline.Add("keys_omission_scope", "Repeated source filenames only. The original complete inspection JSON is retained; sha256 above still identifies the original full source map.");
+            result[property.Name] = outline;
+        }
+        return result;
+    }
+
+    // Native receipts/guard metadata remain structurally intact. If a receipt
+    // embeds the exact ThroughputCapture.Snapshot schema, replace only its Files
+    // inventory, never errors, verdicts, limits, exits, diffs or unknown fields.
+    private static object SummaryNativeObservationProjection(JsonElement value)
+    {
+        if (value.ValueKind == JsonValueKind.Array)
+            return value.EnumerateArray().Select(SummaryNativeObservationProjection).ToArray();
+        if (value.ValueKind != JsonValueKind.Object) return value.Clone();
+        bool snapshot = Text(value, "captured_utc") is not null &&
+            value.TryGetProperty("files", out var files) && files.ValueKind == JsonValueKind.Object &&
+            files.EnumerateObject().All(p => p.Value.ValueKind == JsonValueKind.String && HashPattern.IsMatch(p.Value.GetString() ?? "")) &&
+            HashPattern.IsMatch(Text(value, "engine_sha256") ?? "") &&
+            HashPattern.IsMatch(Text(value, "controller_sha256") ?? "") &&
+            Flag(value, "override_present").HasValue && Number(value, "compiled_source_count").HasValue &&
+            value.TryGetProperty("errors", out var errors) && errors.ValueKind == JsonValueKind.Array;
+        var result = new Dictionary<string, object?>(StringComparer.Ordinal);
+        foreach (JsonProperty property in value.EnumerateObject())
+        {
+            if (snapshot && property.Name == "files")
+            {
+                var map = property.Value.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString()!, StringComparer.Ordinal);
+                result[property.Name] = new
+                {
+                    projection = "exact_identity_inventory_reference",
+                    entry_count = map.Count,
+                    original_raw_json_sha256 = Hash(Encoding.UTF8.GetBytes(property.Value.GetRawText())),
+                    canonical_map_sha256 = MapHash(map),
+                    original_compact_json_bytes = JsonSerializer.SerializeToUtf8Bytes(property.Value, Compact).Length,
+                    omission_scope = "Only this redundant file/hash inventory is omitted from console. Complete source JSON is retained and hash-linked by the enclosing selected cohort; all capture errors and guard comparisons remain unchanged."
+                };
+            }
+            else result[property.Name] = SummaryNativeObservationProjection(property.Value);
+        }
+        return result;
+    }
+
+    private static object SummaryProjectionByteCounts(JsonElement original, object projection)
+    {
+        using var selected = JsonDocument.Parse(JsonSerializer.Serialize(projection, Compact));
+        return new
+        {
+            original_compact_json_bytes = JsonSerializer.SerializeToUtf8Bytes(original, Compact).Length,
+            projected_compact_json_bytes = JsonSerializer.SerializeToUtf8Bytes(selected.RootElement, Compact).Length,
+            original = Components(original), projected = Components(selected.RootElement),
+            scope = "Exact compact UTF8 JSON sizes. Nested groups overlap their parents and must not be summed as independent output. Native nested-field groups exclude explicitly synthetic records, matching the selected output."
+        };
+
+        static object Components(JsonElement root)
+        {
+            var totals = new SortedDictionary<string, (int Count, long Bytes, long Maximum)>(StringComparer.Ordinal);
+            void Add(string path, JsonElement value)
+            {
+                long bytes = JsonSerializer.SerializeToUtf8Bytes(value, Compact).LongLength;
+                var old = totals.GetValueOrDefault(path);
+                totals[path] = (old.Count + 1, old.Bytes + bytes, Math.Max(old.Maximum, bytes));
+            }
+            foreach (JsonProperty property in root.EnumerateObject()) Add("$." + property.Name, property.Value);
+            foreach (string section in new[] { "receipts", "guards", "semantics" })
+            {
+                if (!root.TryGetProperty(section, out var rows) || rows.ValueKind != JsonValueKind.Array) continue;
+                foreach (JsonElement row in rows.EnumerateArray())
+                {
+                    if (Flag(row, "synthetic_control_evidence") is true || row.ValueKind != JsonValueKind.Object) continue;
+                    foreach (JsonProperty property in row.EnumerateObject())
+                    {
+                        string path = "$." + section + "[]." + property.Name;
+                        Add(path, property.Value);
+                        if ((property.Name is "record" or "before_metadata" or "after_metadata" or "top_level") &&
+                            property.Value.ValueKind == JsonValueKind.Object)
+                            foreach (JsonProperty field in property.Value.EnumerateObject()) Add(path + "." + field.Name, field.Value);
+                    }
+                }
+            }
+            return totals.ToDictionary(p => p.Key, p => new { count = p.Value.Count, compact_json_bytes = p.Value.Bytes, largest_instance_bytes = p.Value.Maximum }, StringComparer.Ordinal);
+        }
+    }
+
+
+    private static void SummaryProjectionControls(Action<bool, string> require)
+    {
+        string digest = new('a', 64), changedDigest = new('b', 64);
+        var beforeMap = Enumerable.Range(0, 1024).ToDictionary(i => $"scripts/csharp/fixture/{i:D4}.cs", _ => digest, StringComparer.Ordinal);
+        var afterMap = new Dictionary<string, string>(beforeMap, StringComparer.Ordinal);
+        foreach (string key in afterMap.Keys.Take(16).ToArray()) afterMap[key] = changedDigest;
+        object Snapshot(Dictionary<string, string> map, string time) => new
+        {
+            captured_utc = time, files = map, errors = new[] { "intentional capture-error evidence" },
+            engine_sha256 = digest, controller_sha256 = digest, override_present = false, compiled_source_count = map.Count
+        };
+        using var before = JsonDocument.Parse(JsonSerializer.Serialize(Snapshot(beforeMap, "before"), Compact));
+        using var after = JsonDocument.Parse(JsonSerializer.Serialize(Snapshot(afterMap, "after"), Compact));
+        GuardComparison comparison = CompareGuards(before.RootElement, after.RootElement);
+        using var semantic = JsonDocument.Parse(JsonSerializer.Serialize(new
+        {
+            passed = false, checks = 37, mode = "live-procedural-cave", utc = "fixed-utc", error = "actual native failure",
+            assembly_sha256 = digest, assembly_identity = new { sha256 = digest, module_version_id = "preserved-mvid" },
+            source_sha256 = beforeMap, measurements = new { cover_metres = 371.0 }
+        }, Compact));
+        using var source = JsonDocument.Parse(JsonSerializer.Serialize(new
+        {
+            inventory = Array.Empty<object>(),
+            receipts = new[] { new
+            {
+                receipt = "run/receipt.json", label = "live-procedural-cave", synthetic_control_evidence = false,
+                recorded_native_exit_code = 134, resolved_files = new { stderr = new { sha256 = digest, bytes = 2909 } },
+                record = new
+                {
+                    mode = "live-procedural-cave", passed = false, native_exit_code = 134, exit_code = 2,
+                    native_joined = false, pipes_drained = true, inputs_unchanged = false,
+                    deadline_seconds = 360, memory_limit_bytes = 2147483648L, runtime_error_line_count = 1,
+                    semantic_passed = false, semantic_sha256 = digest,
+                    inputs_before = before.RootElement, inputs_after = after.RootElement,
+                    guard_verdict = new { passed = false, changed_inputs = comparison.Changed, errors = comparison.Errors },
+                    other_observations = new[] { new { files = new { note = "not a snapshot" }, native_exit_code = (int?)null } }
+                }
+            } },
+            guards = new[] { new
+            {
+                before_path = "run.inputs-before.json", after_path = "run.inputs-after.json",
+                before_file_sha256 = digest, after_file_sha256 = changedDigest, synthetic_control_evidence = false,
+                comparison, before_metadata = Omit(before.RootElement, "files"), after_metadata = Omit(after.RootElement, "files")
+            } },
+            semantics = new[] { new { member = "run.semantic.json", sha256 = digest,
+                top_level = Outline(semantic.RootElement), identity_fields = IdentityFields(semantic.RootElement) } },
+            findings = new[] { new { severity = "failure", reason = "actual native134", details = (object)comparison },
+                new { severity = "incomplete", reason = "no completed game", details = (object)new { expected = 1, actual = 0 } } },
+            managed_binaries = new[] { new { sha256 = digest, module_version_id = "preserved-mvid" } }
+        }, Compact));
+        object projection = SummaryProjection(source.RootElement);
+        using var selected = JsonDocument.Parse(JsonSerializer.Serialize(projection, Compact));
+        JsonElement root = selected.RootElement, record = root.GetProperty("receipts")[0].GetProperty("record");
+        require(Number(root.GetProperty("receipts")[0], "recorded_native_exit_code") == 134 &&
+            Number(record, "native_exit_code") == 134 && Number(record, "exit_code") == 2, "Native and outer exit distinctions changed.");
+        require(Flag(record, "passed") is false && Flag(record, "native_joined") is false &&
+            Flag(record, "pipes_drained") is true && Flag(record, "inputs_unchanged") is false, "Native outcome/ownership flags changed.");
+        require(Number(record, "deadline_seconds") == 360 && Number(record, "memory_limit_bytes") == 2147483648L &&
+            Number(record, "runtime_error_line_count") == 1, "Native limits or diagnostics changed.");
+        require(Flag(record, "semantic_passed") is false && Text(record, "semantic_sha256") == digest, "Semantic outcome or identity changed.");
+        JsonElement a = record.GetProperty("inputs_before"), b = record.GetProperty("inputs_after");
+        require(Number(a.GetProperty("files"), "entry_count") == 1024 &&
+            Text(a.GetProperty("files"), "canonical_map_sha256") == comparison.BeforeMapSha256, "Snapshot count/hash missing.");
+        require(Text(b.GetProperty("files"), "canonical_map_sha256") == comparison.AfterMapSha256 &&
+            Text(a.GetProperty("files"), "canonical_map_sha256") != Text(b.GetProperty("files"), "canonical_map_sha256"),
+            "Same-count inventory mutations collapsed.");
+        require(Text(a.GetProperty("files"), "original_raw_json_sha256") ==
+            Hash(Encoding.UTF8.GetBytes(before.RootElement.GetProperty("files").GetRawText())), "Original snapshot map hash changed.");
+        require(a.GetProperty("errors").GetRawText() == before.RootElement.GetProperty("errors").GetRawText() &&
+            Text(a, "captured_utc") == "before" && Flag(a, "override_present") is false, "Snapshot error/metadata evidence changed.");
+        require(record.GetProperty("guard_verdict").GetProperty("changed_inputs").GetArrayLength() == 16 &&
+            root.GetProperty("guards")[0].GetProperty("comparison").GetProperty("changed").GetArrayLength() == 16,
+            "Guard differences were truncated.");
+        require(root.GetProperty("guards")[0].GetRawText() == source.RootElement.GetProperty("guards")[0].GetRawText(),
+            "Standalone guard comparison, errors, counts or hashes changed.");
+        require(root.GetProperty("findings").GetRawText() == source.RootElement.GetProperty("findings").GetRawText(),
+            "Failure or incomplete finding details changed.");
+        require(record.GetProperty("other_observations").GetRawText() ==
+            source.RootElement.GetProperty("receipts")[0].GetProperty("record").GetProperty("other_observations").GetRawText(),
+            "Unknown observation or nullable native exit changed.");
+        JsonElement top = root.GetProperty("semantics")[0].GetProperty("top_level"), outline = top.GetProperty("source_sha256");
+        require(!outline.TryGetProperty("keys", out _) && Number(outline, "keys_omitted_count") == 1024,
+            "Repeated semantic source names were not compacted explicitly.");
+        require(Text(outline, "sha256") == Hash(Encoding.UTF8.GetBytes(semantic.RootElement.GetProperty("source_sha256").GetRawText())),
+            "Original full semantic source-map hash changed.");
+        JsonElement rawOutline = source.RootElement.GetProperty("semantics")[0].GetProperty("top_level").GetProperty("source_sha256");
+        require(Text(outline, "keys_original_raw_json_sha256") == Hash(Encoding.UTF8.GetBytes(rawOutline.GetProperty("keys").GetRawText())),
+            "Omitted key-list identity changed.");
+        require(Flag(top, "passed") is false && Number(top, "checks") == 37 && Text(top, "error") == "actual native failure",
+            "Semantic outcome/checks/error changed.");
+        require(top.GetProperty("assembly_identity").GetRawText() ==
+            source.RootElement.GetProperty("semantics")[0].GetProperty("top_level").GetProperty("assembly_identity").GetRawText() &&
+            root.GetProperty("managed_binaries").GetRawText() == source.RootElement.GetProperty("managed_binaries").GetRawText(),
+            "Assembly/MVID metadata changed.");
+        require(JsonSerializer.SerializeToUtf8Bytes(projection, Compact).Length <
+            JsonSerializer.SerializeToUtf8Bytes(source.RootElement, Compact).Length / 5,
+            "Known repeated inventories were not materially reduced.");
+        require(JsonSerializer.Serialize(projection, Compact) == JsonSerializer.Serialize(SummaryProjection(source.RootElement), Compact),
+            "Projection is not deterministic.");
+        using var malformed = JsonDocument.Parse("""
+        {"source_sha256":{"kind":"object","keys":["keep"],"sha256":"not-a-hash"},
+         "custom":{"kind":"object","keys":["never-omit"],"sha256":"not-a-hash"}}
+        """);
+        require(JsonSerializer.Serialize(SummarySemanticTopLevelProjection(malformed.RootElement), Compact) ==
+            JsonSerializer.Serialize(malformed.RootElement, Compact), "Malformed or unknown outline was silently compacted.");
+        using var nonSnapshot = JsonDocument.Parse(before.RootElement.GetRawText().Replace(digest, "not-a-hash", StringComparison.Ordinal));
+        require(JsonSerializer.Serialize(SummaryNativeObservationProjection(nonSnapshot.RootElement), Compact) ==
+            JsonSerializer.Serialize(nonSnapshot.RootElement, Compact), "Malformed snapshot lost original evidence.");
+        using var missingMetadata = JsonDocument.Parse(JsonSerializer.Serialize(
+            before.RootElement.EnumerateObject().Where(p => p.Name != "captured_utc")
+                .ToDictionary(p => p.Name, p => p.Value.Clone(), StringComparer.Ordinal), Compact));
+        require(JsonSerializer.Serialize(SummaryNativeObservationProjection(missingMetadata.RootElement), Compact) ==
+            JsonSerializer.Serialize(missingMetadata.RootElement, Compact), "Incomplete snapshot schema was silently compacted.");
+        using var sizes = JsonDocument.Parse(JsonSerializer.Serialize(SummaryProjectionByteCounts(source.RootElement, projection), Compact));
+        require(Number(sizes.RootElement.GetProperty("original").GetProperty("$.semantics[].top_level.source_sha256"), "count") == 1 &&
+            Number(sizes.RootElement.GetProperty("projected").GetProperty("$.semantics[].top_level.source_sha256"), "compact_json_bytes") <
+            Number(sizes.RootElement.GetProperty("original").GetProperty("$.semantics[].top_level.source_sha256"), "compact_json_bytes"),
+            "Nested semantic byte attribution is missing or inconsistent.");
+        require(Number(sizes.RootElement.GetProperty("original").GetProperty("$.receipts[].record.inputs_before"), "count") == 1 &&
+            Number(sizes.RootElement.GetProperty("projected").GetProperty("$.receipts[].record.inputs_before"), "compact_json_bytes") <
+            Number(sizes.RootElement.GetProperty("original").GetProperty("$.receipts[].record.inputs_before"), "compact_json_bytes"),
+            "Nested receipt byte attribution is missing or inconsistent.");
     }
 
     private static void VerifySummaryRelay(JsonElement receipt, JsonElement request)
@@ -508,6 +749,7 @@ internal static partial class Program
             try { VerifySummaryRelay(badRelay.RootElement, originalRequest.RootElement); }
             catch (InvalidDataException) { rejected = true; }
             Require(rejected, "Incomplete prior selection was accepted.");
+            SummaryProjectionControls(Require);
             Console.WriteLine($"EVIDENCE_SUMMARY_SELF_TEST passed={checks}; no network, Godot or archived binary execution.");
             return 0;
         }
