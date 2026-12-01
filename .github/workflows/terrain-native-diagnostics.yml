@@ -1,4 +1,4 @@
-name: Isolated native runtime diagnostics
+name: Isolated native throughput diagnostics
 
 on:
   push:
@@ -11,52 +11,105 @@ env:
   DOTNET_ROLL_FORWARD: LatestMinor
 
 jobs:
-  windows-canonical-layout:
-    name: Original e6 and candidate canonical payloads on Windows
-    runs-on: windows-2022
-    timeout-minutes: 20
-    defaults:
-      run:
-        shell: pwsh
+  linux-throughput-native-exit:
+    name: Bounded historical and candidate throughput native stacks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
         with:
+          path: controller
           sparse-checkout: .github/diagnostics
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: e6cee6926a680ca4d77893204673d366150698a2
-          path: original-e6
+          ref: 1ff1a3e442d60d494f7ef89961827d5c12ad5b9a
+          path: historical
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 02a05351d30a07bbcb7a902ec0674329dc23cffe
+          ref: ed550658e3e44e44a0da7ded630e9eb74fcf1623
           path: candidate
           persist-credentials: false
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: '8.0.x'
-      - name: Install one pinned Godot 4.6.1 .NET runtime for both checkouts
+          dotnet-version: '8.0.428'
+      - name: Prepare pinned engine and native debugger
+        timeout-minutes: 5
         run: |
-          $archive = Join-Path $env:RUNNER_TEMP 'canonical-layout-godot.zip'
-          $install = Join-Path $env:RUNNER_TEMP 'canonical-layout-godot'
-          Invoke-WebRequest -Uri 'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_win64.zip' -OutFile $archive -MaximumRetryCount 3 -RetryIntervalSec 2
-          Expand-Archive -LiteralPath $archive -DestinationPath $install
-          $engines = @(Get-ChildItem -LiteralPath $install -Recurse -File -Filter 'Godot_v4.6.1-stable_mono_win64.exe')
-          if ($engines.Count -ne 1) { throw 'Expected one actual native Godot executable.' }
-          "GODOT_BIN=$($engines[0].FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-          New-Item -ItemType Directory -Path '.godot/canonical-layout-comparison' -Force | Out-Null
-          (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash | Set-Content -LiteralPath '.godot/canonical-layout-comparison/godot-archive.sha256'
-      - name: Build unchanged original/candidate runtime sources with the identical probe
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/throughput-native-preparation" "$RUNNER_TEMP/throughput-native-godot"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gdb
+          gdb --version > "$RUNNER_TEMP/throughput-native-preparation/gdb-version.txt"
+          (cd candidate && dotnet --info) > "$RUNNER_TEMP/throughput-native-preparation/dotnet-info.txt"
+          curl --fail --location --retry 3 --retry-delay 2 --max-time 180 \
+            'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' \
+            --output "$RUNNER_TEMP/throughput-native-godot.zip"
+          printf '%s  %s\n' '3708d74f19a66b7139f6ba0055ccab0bbc2ed771c3752426fe59046c1b086a17' "$RUNNER_TEMP/throughput-native-godot.zip" \
+            > "$RUNNER_TEMP/throughput-native-preparation/godot-archive.sha256"
+          sha256sum --check "$RUNNER_TEMP/throughput-native-preparation/godot-archive.sha256"
+          unzip -q "$RUNNER_TEMP/throughput-native-godot.zip" -d "$RUNNER_TEMP/throughput-native-godot"
+          mapfile -t engines < <(find "$RUNNER_TEMP/throughput-native-godot" -type f -name 'Godot_v4.6.1-stable_mono_linux.x86_64')
+          test "${#engines[@]}" -eq 1
+          chmod +x "${engines[0]}"
+          echo "GODOT_BIN=${engines[0]}" >> "$GITHUB_ENV"
+          cat > "$RUNNER_TEMP/throughput-native-preparation/NuGet.Config" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration><packageSources><clear/><add key="nuget.org" value="https://api.nuget.org/v3/index.json"/></packageSources></configuration>
+          XML
+      - name: Build and self-check the pure C# diagnostic controller
+        timeout-minutes: 3
+        working-directory: controller
         run: |
-          & ./.github/diagnostics/run-cave-layout-comparison.ps1 -Engine $env:GODOT_BIN -Workspace $env:GITHUB_WORKSPACE -CandidateRevision '02a05351d30a07bbcb7a902ec0674329dc23cffe'
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Preserve complete payload bytes and strict diagnostics after every outcome
+          set -euo pipefail
+          project='.github/diagnostics/throughput-native-controller/ThroughputNativeController.csproj'
+          dotnet restore "$project" --nologo --configfile "$RUNNER_TEMP/throughput-native-preparation/NuGet.Config" \
+            2>&1 | tee "$RUNNER_TEMP/throughput-native-preparation/controller-restore.log"
+          dotnet build "$project" --no-restore --configuration Release --nologo -warnaserror \
+            2>&1 | tee "$RUNNER_TEMP/throughput-native-preparation/controller-build.log"
+          dotnet '.github/diagnostics/throughput-native-controller/bin/Release/net8.0/ThroughputNativeController.dll' \
+            self-test --output "$RUNNER_TEMP/throughput-native-preparation/controller-self-test.json"
+      - name: Compile the exact two targets with the preserved shared fixture
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          # Match the original CI preparation exactly: only these two fixture
+          # files come from ed550 in the otherwise historical application tree.
+          cp candidate/tools/csharp/TerrainThroughputCheck.cs historical/tools/csharp/TerrainThroughputCheck.cs
+          cp candidate/tools/csharp/terrain_throughput_check.tscn historical/tools/csharp/terrain_throughput_check.tscn
+          for target in candidate historical; do
+            (cd "$target" && dotnet restore PredatorIsle.csproj --nologo \
+              --configfile "$RUNNER_TEMP/throughput-native-preparation/NuGet.Config") \
+              2>&1 | tee "$RUNNER_TEMP/throughput-native-preparation/$target-restore.log"
+            (cd "$target" && dotnet build PredatorIsle.csproj --no-restore --configuration Debug --nologo -warnaserror) \
+              2>&1 | tee "$RUNNER_TEMP/throughput-native-preparation/$target-build.log"
+          done
+      - name: Import unchanged runtime assets before all captures
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          for target in candidate historical; do
+            bash candidate/.github/scripts/import-godot.sh "$GODOT_BIN" "$target" \
+              "$RUNNER_TEMP/throughput-native-preparation/$target-import.log"
+          done
+      - name: Capture at most the original six-process order and stop on first unclean outcome
+        timeout-minutes: 25
+        run: |
+          python3 controller/.github/diagnostics/run-throughput-native-capture.py \
+            --baseline historical --candidate candidate --godot "$GODOT_BIN" \
+            --commands controller/.github/diagnostics/capture-native-exit.gdb \
+            --validator controller/.github/diagnostics/throughput-native-controller/bin/Release/net8.0/ThroughputNativeController.dll \
+            --output "$RUNNER_TEMP/throughput-native-capture"
+      - name: Preserve bounded text, exact rebuilt identities and every failed outcome
         if: always()
+        timeout-minutes: 3
         uses: actions/upload-artifact@v4
         with:
-          name: windows-original-candidate-canonical-layout
-          path: .godot/canonical-layout-comparison/**
+          name: linux-throughput-native-exit-capture
+          path: |
+            ${{ runner.temp }}/throughput-native-preparation/**
+            ${{ runner.temp }}/throughput-native-capture/**
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 7
