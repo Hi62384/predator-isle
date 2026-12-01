@@ -48,9 +48,9 @@ internal static partial class Program
                 throw new InvalidDataException("Unexpected repository.");
             ArtifactSpec spec = JsonSerializer.Deserialize<ArtifactSpec>(request.RootElement.GetProperty("artifact").GetRawText(), Json)
                 ?? throw new InvalidDataException("Missing source artifact.");
-            if (spec.Id != 15501338901 || spec.RunId != 46673521611 || spec.ExpectedBytes != 50485579 ||
-                spec.Sha256 != "b445b3b4b00db4d6e8bc87afe756fc5ba11a8b7268e627024b93e5115382e884")
-                throw new InvalidDataException("This summary mode is limited to the pinned existing inspector artifact.");
+            if (spec.Id != 15506430622 || spec.RunId != 46682157365 || spec.ExpectedBytes != 4623081 ||
+                spec.Sha256 != "6343d4732d223be6922ad0a6f0ba7d975f82c036eed5c59b41616e368af098e3")
+                throw new InvalidDataException("This summary mode is limited to the pinned saved-summary relay artifact.");
             var cohorts = request.RootElement.GetProperty("cohorts").EnumerateArray().Select(c => c.Clone()).ToArray();
             requestedCohorts = cohorts.Length;
             if (cohorts.Length != 6 || cohorts.Select(c => c.GetProperty("label").GetString()).Distinct().Count() != 6)
@@ -133,6 +133,31 @@ internal static partial class Program
                 }
                 string TextFile(ZipArchiveEntry entry) => new UTF8Encoding(false, true).GetString(Read(entry, SummaryTextLimit));
 
+                // The relay contains exact selected originals from the prior
+                // digest-verified50MB read; do not fetch that archive again.
+                ZipArchiveEntry priorReceiptEntry = Unique("inspection/summary-reader-receipt.json", true)
+                    ?? throw new InvalidDataException("Prior reader receipt is unavailable.");
+                ZipArchiveEntry priorRequestEntry = Unique("inspection/request.json", true)
+                    ?? throw new InvalidDataException("Prior reader request is unavailable.");
+                byte[] priorReceiptBytes = Read(priorReceiptEntry, SummaryTextLimit);
+                byte[] priorRequestBytes = Read(priorRequestEntry, SummaryTextLimit);
+                using (var priorReceipt = JsonDocument.Parse(priorReceiptBytes))
+                using (var priorRequest = JsonDocument.Parse(priorRequestBytes))
+                {
+                    RejectDuplicateKeys(priorReceipt.RootElement);
+                    RejectDuplicateKeys(priorRequest.RootElement);
+                    VerifySummaryRelay(priorReceipt.RootElement, priorRequest.RootElement);
+                    AddEvent("original_to_relay_provenance_complete", new
+                    {
+                        relay_artifact_id = spec.Id, relay_zip_sha256 = verifiedArchiveSha,
+                        prior_receipt_path = priorReceiptEntry.FullName, prior_receipt_sha256 = Hash(priorReceiptBytes),
+                        prior_receipt = priorReceipt.RootElement.Clone(),
+                        prior_request_path = priorRequestEntry.FullName, prior_request_sha256 = Hash(priorRequestBytes),
+                        prior_request = priorRequest.RootElement.Clone(),
+                        scope = "The earlier reader verified the original artifact and completed all six selections unchanged. Its exit2 is preserved and validated as console overflow only; this invocation opens only the pinned relay."
+                    });
+                }
+
                 // Small critical files are selected first; output is buffered and
                 // all summaries are checked against one explicit bound, never
                 // silently dropped after an earlier cohort consumes a budget.
@@ -176,7 +201,7 @@ internal static partial class Program
                     AddEvent("original_inspector_summary_selected", new { path = rootEntry.FullName, bytes = bytes.Length,
                         sha256 = Hash(bytes), complete_original_json_retained = true,
                         selected_fields = SummaryRootProjection(root.RootElement),
-                        omission_scope = "Explicit synthetic negative-control findings are counted, not expanded. Actual failures and incomplete evidence remain complete." });
+                        omission_scope = "Root archives are count/hash references; each complete selected cohort is emitted once below. Explicit synthetic negative-control findings are counted, not expanded. Actual failures and incomplete evidence remain complete in the per-cohort projection." });
                 }
 
                 foreach (JsonElement cohortSpec in cohorts)
@@ -199,7 +224,7 @@ internal static partial class Program
                         {
                             label, original_inspection_path = entry.FullName, original_bytes = bytes.Length,
                             original_sha256 = Hash(bytes), selected_original_fields = projection,
-                            omission_scope = "The full per-file inventory and explicitly synthetic child/guard observations are retained in the raw selected inspection.json and original full summary. Actual native receipts, all non-synthetic findings, all native guard pairs, semantic metadata and managed-binary identities are complete here."
+                            omission_scope = "The full per-file inventory and explicitly synthetic child/guard observations are retained in the raw selected inspection.json and original full summary. Actual native receipts, all non-synthetic findings, all native guard pairs, semantic top-level metadata and managed-binary identities remain complete here. Semantic identity_fields retain assembly/MVID entries; omitted source/fixture/revision entries have counts/hashes and remain intact in the saved original inspection JSON."
                         });
                         var synthetic = report.RootElement.TryGetProperty("declared_synthetic_scopes", out var scopes) && scopes.ValueKind == JsonValueKind.Array ?
                             scopes.EnumerateArray().Select(v => v.GetString() ?? "").Where(v => v.Length > 0).ToArray() : Array.Empty<string>();
@@ -251,10 +276,21 @@ internal static partial class Program
             if (completedCohorts != requestedCohorts) issues.Add(new { reason = "Not all requested cohort reports were read.", completedCohorts, requestedCohorts });
             Save(Path.Combine(output, "selected-member-inventory.json"), selected);
             Save(Path.Combine(output, "summary-events.json"), events.Select(e => JsonSerializer.Deserialize<JsonElement>(e)).ToArray());
+            var eventSizes = events.Select(e =>
+            {
+                using var parsed = JsonDocument.Parse(e);
+                JsonElement root = parsed.RootElement;
+                JsonElement value = root.GetProperty("value");
+                return new { kind = Text(root, "kind"), label = Text(value, "label") ?? Text(value, "cohort") ?? "root",
+                    bytes = (long)Encoding.UTF8.GetByteCount(e) + 32 };
+            }).GroupBy(e => new { e.kind, e.label }).Select(g => new
+            { g.Key.kind, g.Key.label, events = g.Count(), bytes = g.Sum(e => e.bytes) }).ToArray();
+            Save(Path.Combine(output, "summary-event-byte-counts.json"), eventSizes);
             long consoleBytes = events.Sum(e => (long)Encoding.UTF8.GetByteCount(e) + 32);
             if (consoleBytes > SummaryConsoleByteLimit)
             {
                 issues.Add(new { reason = "Complete selected output exceeds the explicit2MiB console bound. Nothing is silently dropped; selected JSON remains preserved.", console_bytes = consoleBytes });
+                Console.WriteLine("EVIDENCE_SUMMARY_BYTE_COUNTS " + JsonSerializer.Serialize(eventSizes, Compact));
                 foreach (string e in events.Where(e => e.Contains("\"kind\":\"critical_capture_complete\"", StringComparison.Ordinal)))
                     Console.WriteLine("EVIDENCE_SUMMARY " + e);
             }
@@ -271,12 +307,12 @@ internal static partial class Program
             Save(Path.Combine(output, "summary-reader-receipt.json"), new
             {
                 reader_exit_code = exit, original_inspector_exit_code = originalInspectorExit,
-                source_artifact_id = 15501338901L, verified_archive_sha256 = verifiedArchiveSha,
+                source_artifact_id = 15506430622L, original_inspector_artifact_id = 15501338901L, verified_archive_sha256 = verifiedArchiveSha,
                 source_archive_unchanged = sourceUnchanged, completed_cohorts = completedCohorts, requested_cohorts = requestedCohorts,
                 selected_member_count = selected.Count, issues,
                 original_failures_reclassified = false, godot_or_archived_binaries_executed = false,
-                original_six_artifact_downloads = 0,
-                scope = "Summary-only read of one existing digest-pinned inspector artifact. No new acceptance or loaded-runtime/GC proof is inferred."
+                original_six_artifact_downloads = 0, original50mb_artifact_downloads = 0,
+                scope = "Summary-only read of one digest-pinned relay containing the prior reader's exact selected originals. No new acceptance or loaded-runtime/GC proof is inferred."
             });
             Console.WriteLine("EVIDENCE_SUMMARY_FINAL " + JsonSerializer.Serialize(new
             {
@@ -321,7 +357,15 @@ internal static partial class Program
 
     private static Dictionary<string, object?> SummaryRootProjection(JsonElement root) =>
         root.EnumerateObject().ToDictionary(p => p.Name,
-            p => p.Name == "archives" ? (object?)p.Value.EnumerateArray().Select(SummaryProjection).ToArray() : p.Value.Clone());
+            p => p.Name == "archives" ? (object?)p.Value.EnumerateArray().Select(v => new
+            {
+                expected = v.TryGetProperty("expected", out var expected) ? expected.Clone() : (JsonElement?)null,
+                original_archive_record_sha256 = Hash(Encoding.UTF8.GetBytes(v.GetRawText())),
+                original_inventory_count = v.TryGetProperty("inventory", out var inventory) ? inventory.GetArrayLength() : 0,
+                original_receipt_count = v.TryGetProperty("receipts", out var receipts) ? receipts.GetArrayLength() : 0,
+                original_finding_count = v.TryGetProperty("findings", out var findings) ? findings.GetArrayLength() : 0,
+                projection_location = "cohort_selected_inspection_complete; original record also retained in selected summary.json"
+            }).ToArray() : p.Value.Clone());
 
     private static Dictionary<string, object?> SummaryProjection(JsonElement root)
     {
@@ -338,6 +382,8 @@ internal static partial class Program
                 selected[property.Name] = property.Value.EnumerateArray().Where(v => Flag(v, "synthetic_control_evidence") is not true).Select(v => v.Clone()).ToArray();
                 selected[property.Name + "_synthetic_observation_count"] = property.Value.EnumerateArray().Count(v => Flag(v, "synthetic_control_evidence") is true);
             }
+            else if (property.Name == "semantics")
+                selected["semantics"] = property.Value.EnumerateArray().Select(SummarySemanticProjection).ToArray();
             else if (property.Name == "findings")
             {
                 selected["findings"] = property.Value.EnumerateArray().Where(v => !(Text(v, "severity") ?? "").StartsWith("synthetic_", StringComparison.Ordinal)).Select(v => v.Clone()).ToArray();
@@ -347,6 +393,58 @@ internal static partial class Program
             else selected[property.Name] = property.Value.Clone();
         }
         return selected;
+    }
+
+
+    private static Dictionary<string, object?> SummarySemanticProjection(JsonElement semantic)
+    {
+        var selected = new Dictionary<string, object?>(StringComparer.Ordinal);
+        foreach (JsonProperty property in semantic.EnumerateObject())
+        {
+            if (property.Name != "identity_fields") { selected[property.Name] = property.Value.Clone(); continue; }
+            JsonElement[] fields = property.Value.EnumerateArray().ToArray();
+            bool IsAssembly(JsonElement field)
+            {
+                string path = Text(field, "path") ?? "";
+                string leaf = path[(path.LastIndexOf('.') + 1)..];
+                return leaf.Contains("assembly", StringComparison.OrdinalIgnoreCase) ||
+                    leaf.Contains("mvid", StringComparison.OrdinalIgnoreCase) ||
+                    leaf.Contains("module_version", StringComparison.OrdinalIgnoreCase);
+            }
+            JsonElement[] retained = fields.Where(IsAssembly).Select(v => v.Clone()).ToArray();
+            JsonElement[] omitted = fields.Where(v => !IsAssembly(v)).Select(v => v.Clone()).ToArray();
+            selected["identity_fields"] = retained;
+            selected["identity_fields_original_count"] = fields.Length;
+            selected["identity_fields_original_raw_json_sha256"] = Hash(Encoding.UTF8.GetBytes(property.Value.GetRawText()));
+            selected["identity_fields_omitted_count"] = omitted.Length;
+            selected["identity_fields_omitted_compact_json_sha256"] = Hash(Encoding.UTF8.GetBytes(JsonSerializer.Serialize(omitted, Compact)));
+            selected["identity_fields_omission_scope"] = "Non-assembly source/fixture/revision identity entries are omitted from console only; complete original inspection JSON is retained unchanged. This projection never changes native outcomes, guard comparisons or findings.";
+        }
+        return selected;
+    }
+
+    private static void VerifySummaryRelay(JsonElement receipt, JsonElement request)
+    {
+        if (Number(receipt, "reader_exit_code") != 2 || Number(receipt, "original_inspector_exit_code") != 1 ||
+            Number(receipt, "source_artifact_id") != 15501338901L ||
+            Text(receipt, "verified_archive_sha256") != "b445b3b4b00db4d6e8bc87afe756fc5ba11a8b7268e627024b93e5115382e884" ||
+            Flag(receipt, "source_archive_unchanged") is not true ||
+            Number(receipt, "completed_cohorts") != 6 || Number(receipt, "requested_cohorts") != 6 ||
+            Flag(receipt, "original_failures_reclassified") is not false ||
+            Flag(receipt, "godot_or_archived_binaries_executed") is not false ||
+            Number(receipt, "original_six_artifact_downloads") != 0)
+            throw new InvalidDataException("Prior reader provenance differs.");
+        JsonElement issues = receipt.GetProperty("issues");
+        if (issues.GetArrayLength() != 1 || Text(issues[0], "reason") !=
+            "Complete selected output exceeds the explicit2MiB console bound. Nothing is silently dropped; selected JSON remains preserved." ||
+            Number(issues[0], "console_bytes") != 9111609)
+            throw new InvalidDataException("Prior exit2 was not solely the recorded console bound.");
+        JsonElement artifact = request.GetProperty("artifact");
+        if (Text(request, "repository") != "Hi62384/predator-isle" ||
+            Number(artifact, "id") != 15501338901L || Number(artifact, "run_id") != 46673521611L ||
+            Number(artifact, "expected_bytes") != 50485579 ||
+            Text(artifact, "sha256") != "b445b3b4b00db4d6e8bc87afe756fc5ba11a8b7268e627024b93e5115382e884")
+            throw new InvalidDataException("Original source request differs.");
     }
 
     private static int SummarySelfTest()
@@ -377,8 +475,39 @@ internal static partial class Program
             using var rootSummary = JsonDocument.Parse("{\"inspector_exit_code\":1,\"archives\":[{\"findings\":[{\"severity\":\"failure\"},{\"severity\":\"synthetic_failed_observation\"}]}]}");
             using var rootProjection = JsonDocument.Parse(JsonSerializer.Serialize(SummaryRootProjection(rootSummary.RootElement), Compact));
             Require(Number(rootProjection.RootElement, "inspector_exit_code") == 1 &&
-                rootProjection.RootElement.GetProperty("archives")[0].GetProperty("findings").GetArrayLength() == 1,
-                "Root outcome changed or synthetic negative rows were expanded.");
+                Number(rootProjection.RootElement.GetProperty("archives")[0], "original_finding_count") == 2 &&
+                HashPattern.IsMatch(Text(rootProjection.RootElement.GetProperty("archives")[0], "original_archive_record_sha256") ?? ""),
+                "Root outcome or exact duplicate-record reference changed.");
+            using var identity = JsonDocument.Parse("""
+            {"member":"sample.semantic.json","top_level":{"passed":false},"identity_fields":[
+              {"path":"$.assembly_sha256","value":"abc"},{"path":"$.assembly_identity","value":{"module_version_id":"m","sha256":"abc"}},
+              {"path":"$.assembly_identity.module_version_id","value":"m"},{"path":"$.source_sha256.file","value":"s"},
+              {"path":"$.measurements.fixture","value":"f"},{"path":"$.measurements.revision","value":7}]}
+            """);
+            using var identityProjection = JsonDocument.Parse(JsonSerializer.Serialize(SummarySemanticProjection(identity.RootElement), Compact));
+            var identitySelected = identityProjection.RootElement;
+            Require(identitySelected.GetProperty("identity_fields").GetArrayLength() == 3 &&
+                Number(identitySelected, "identity_fields_omitted_count") == 3, "Assembly fields or explicit identity omission changed.");
+            Require(HashPattern.IsMatch(Text(identitySelected, "identity_fields_omitted_compact_json_sha256") ?? "") &&
+                Number(identitySelected, "identity_fields_original_count") == 6, "Omitted identity provenance missing.");
+            Require(Flag(identitySelected.GetProperty("top_level"), "passed") is false, "Semantic failure changed while compacting identities.");
+            using var relay = JsonDocument.Parse("""
+            {"reader_exit_code":2,"original_inspector_exit_code":1,"source_artifact_id":15501338901,"verified_archive_sha256":"b445b3b4b00db4d6e8bc87afe756fc5ba11a8b7268e627024b93e5115382e884",
+             "source_archive_unchanged":true,"completed_cohorts":6,"requested_cohorts":6,"original_failures_reclassified":false,
+             "godot_or_archived_binaries_executed":false,"original_six_artifact_downloads":0,
+             "issues":[{"reason":"Complete selected output exceeds the explicit2MiB console bound. Nothing is silently dropped; selected JSON remains preserved.","console_bytes":9111609}]}
+            """);
+            using var originalRequest = JsonDocument.Parse("""
+            {"repository":"Hi62384/predator-isle","artifact":{"id":15501338901,"run_id":46673521611,"expected_bytes":50485579,
+            "sha256":"b445b3b4b00db4d6e8bc87afe756fc5ba11a8b7268e627024b93e5115382e884"}}
+            """);
+            VerifySummaryRelay(relay.RootElement, originalRequest.RootElement);
+            Require(true, "Known relay provenance rejected.");
+            using var badRelay = JsonDocument.Parse(relay.RootElement.GetRawText().Replace("\"completed_cohorts\":6", "\"completed_cohorts\":5", StringComparison.Ordinal));
+            bool rejected = false;
+            try { VerifySummaryRelay(badRelay.RootElement, originalRequest.RootElement); }
+            catch (InvalidDataException) { rejected = true; }
+            Require(rejected, "Incomplete prior selection was accepted.");
             Console.WriteLine($"EVIDENCE_SUMMARY_SELF_TEST passed={checks}; no network, Godot or archived binary execution.");
             return 0;
         }

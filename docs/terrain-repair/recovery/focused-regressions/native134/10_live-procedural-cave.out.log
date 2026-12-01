@@ -1,0 +1,13 @@
+Godot Engine v4.6.1.stable.mono.official.14d19694e - https://godotengine.org
+
+Terrain startup [1]: terrain initialization starting
+Terrain startup journal: /home/runner/.local/share/godot/app_userdata/Predator Isle/diagnostics/terrain-startup-20261201T1444454718781Z-3315.jsonl
+Terrain startup [2]: configuration_ms
+Terrain startup [3]: production materials loading
+Terrain startup [4]: materials_ms
+Terrain startup [5]: surface_resources_ms
+Terrain startup [6]: initial_position_ms
+Terrain startup [7]: cave_setup_and_plan_ms
+Terrain startup [8]: terrain streaming started; seed=73921; workers=4; nested=True
+LIVE_CAVE_FIXTURE region=(0, 0), mouth=(853.8931, 62.032856, 79.08285), deep=(1249.5454, -289.44095, 246.21492), cover=371.3m, selected_exit_distance=429.5m, nearest_exit_distance=202.4m, columns=4, from_deep=False
+LIVE_CAVE_OPENING elapsed_ms=916, first_ground_ms=221, cache={"capacity_deferrals":0,"hits":1,"misses":{},"pending":false,"read_ms":33.4193,"waiting_columns":0,"waiting_for_capacity":false,"worst_read_ms":33.4193}

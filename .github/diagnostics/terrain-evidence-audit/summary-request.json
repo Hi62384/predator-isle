@@ -1,12 +1,12 @@
 {
-  "schema": "predator-isle.saved-inspector-summary.v1",
+  "schema": "predator-isle.saved-inspector-summary-relay.v2",
   "repository": "Hi62384/predator-isle",
   "artifact": {
-    "id": 15501338901,
-    "label": "inspector-222ceea",
-    "sha256": "b445b3b4b00db4d6e8bc87afe756fc5ba11a8b7268e627024b93e5115382e884",
-    "run_id": 46673521611,
-    "expected_bytes": 50485579
+    "id": 15506430622,
+    "label": "summary-d25dd351",
+    "sha256": "6343d4732d223be6922ad0a6f0ba7d975f82c036eed5c59b41616e368af098e3",
+    "run_id": 46682157365,
+    "expected_bytes": 4623081
   },
   "cohorts": [
     {
@@ -54,5 +54,5 @@
       "expected_sha256": "886cd8f8e15d442543530009738b2a603cdeb053c2fef5fa367dc1a485240f83"
     }
   ],
-  "scope": "Fetch only the existing combined inspector artifact. Do not request the six original artifacts, open nested ZIPs, execute archived binaries or run Godot. Print complete selected native inspection fields and exact bounded runtime/critical log contents. Installed dotnet information and declared runtimeconfig settings do not establish loaded game CoreCLR or effective GC configuration."
+  "scope": "Fetch only the existing digest-pinned4.62MB summary relay. Verify its complete prior reader receipt/source request chain to original inspector artifact15501338901. Do not request the50MB original or six source artifacts, open nested ZIPs, execute binaries or run Godot. Preserve complete actual receipts/guards/findings, print each cohort once and retain assembly/MVID fields plus exact omission counts/hashes for other semantic identities. Save complete selected original inspection JSON and bounded critical/runtime logs. Installed dotnet information and declared configuration do not prove loaded game CoreCLR or effective GC settings."
 }

@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "commit": "d25dd3519c226b97b42655f54973bd37e2cd5a04",
+  "run": 46682157365,
+  "job": 142766178803,
+  "compile_warnings": 0,
+  "compile_errors": 0,
+  "original_inspector_checks": 35,
+  "summary_selection_checks": 9,
+  "reader_exit_code": 2,
+  "original_inspector_exit_code": 1,
+  "completed_cohorts": 6,
+  "requested_cohorts": 6,
+  "issue": "Complete selected console output was9111609bytes, above2MiB. All selected raw JSON/logs were retained; only three complete critical captures were emitted.",
+  "full_output_artifact": {
+    "id": 15506430622,
+    "name": "terrain-saved-evidence-summary-46682157365",
+    "size_in_bytes": 4623081,
+    "url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15506430622",
+    "archive_download_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15506430622/zip",
+    "expired": false,
+    "created_at": "2026-12-01T15:42:23Z",
+    "expires_at": "2026-12-15T15:42:21Z",
+    "updated_at": "2026-12-01T15:42:23Z",
+    "digest": "sha256:6343d4732d223be6922ad0a6f0ba7d975f82c036eed5c59b41616e368af098e3",
+    "workflow_run": {
+      "id": 46682157365,
+      "repository_id": 1416151977,
+      "head_repository_id": 1416151977,
+      "head_branch": "dev/terrain-finalizer-diagnostics",
+      "head_sha": "d25dd3519c226b97b42655f54973bd37e2cd5a04"
+    }
+  },
+  "critical_capture_identities": [
+    {
+      "path": "inspection/focused-shape-candidate-deba/members/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.out.log",
+      "bytes": 1039,
+      "sha256": "d0eb7cc2e70dd4984da6cef08c928ccc474d9a8ef89b5dee02b40c2dd3259d05"
+    },
+    {
+      "path": "inspection/focused-shape-candidate-deba/members/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.engine.log",
+      "bytes": 3182,
+      "sha256": "daf736abcb1633d151b57b85c5c023f94252e73f16e4e97e4cdf4a3097497218"
+    },
+    {
+      "path": "inspection/focused-shape-candidate-deba/members/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.err.log",
+      "bytes": 2909,
+      "sha256": "886cd8f8e15d442543530009738b2a603cdeb053c2fef5fa367dc1a485240f83"
+    }
+  ],
+  "next_read": {
+    "source_artifact_id": 15506430622,
+    "source_sha256": "6343d4732d223be6922ad0a6f0ba7d975f82c036eed5c59b41616e368af098e3",
+    "source_bytes": 4623081,
+    "original50mb_redownload": false,
+    "original_six_redownloads": false,
+    "retained_actual_native_outcomes": true,
+    "semantic_projection": "Retain assembly/MVID identities; count/hash omitted source/fixture/revision identities, with complete raw JSON preserved."
+  },
+  "native_acceptance_established": false
+}
