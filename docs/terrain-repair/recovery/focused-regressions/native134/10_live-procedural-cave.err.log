@@ -1,0 +1,23 @@
+ERROR: Unhandled exception
+System.NullReferenceException: Object reference not set to an instance of an object.
+   at System.Collections.Concurrent.ConcurrentDictionary`2.TryRemoveInternal(TKey key, TValue& value, Boolean matchValue, TValue oldValue)
+   at System.Collections.Concurrent.ConcurrentDictionary`2.TryRemove(TKey key, TValue& value)
+   at Godot.DisposablesTracker.UnregisterDisposable(WeakReference`1 weakReference) in /root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/DisposablesTracker.cs:line 90
+   at Godot.Collections.Array.Dispose(Boolean disposing) in /root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Array.cs:line 208
+   at Godot.Collections.Array.Finalize() in /root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Array.cs:line 189
+   at: void Godot.NativeInterop.ExceptionUtils.LogUnhandledException(System.Exception) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/NativeInterop/ExceptionUtils.cs:132)
+   C# backtrace (most recent call first):
+       [0] void Godot.GD.PushError(string) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GD.cs:366)
+       [1] void Godot.NativeInterop.ExceptionUtils.LogUnhandledException(System.Exception) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/NativeInterop/ExceptionUtils.cs:132)
+       [2] void Godot.GD+<>c.<OnCoreApiAssemblyLoaded>b__42_0(object, System.UnhandledExceptionEventArgs) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GodotUnhandledExceptionEvent.cs:23)
+       [3] bool System.Collections.Concurrent.ConcurrentDictionary`2.TryRemoveInternal(TKey, TValue&, bool, TValue)
+       [4] bool System.Collections.Concurrent.ConcurrentDictionary`2.TryRemove(TKey, TValue&)
+       [5] void Godot.DisposablesTracker.UnregisterDisposable(System.WeakReference`1[System.IDisposable]) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/DisposablesTracker.cs:90)
+       [6] void Godot.Collections.Array.Dispose(bool) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Array.cs:208)
+       [7] void Godot.Collections.Array.Finalize() (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Array.cs:189)
+Unhandled exception. System.NullReferenceException: Object reference not set to an instance of an object.
+   at System.Collections.Concurrent.ConcurrentDictionary`2.TryRemoveInternal(TKey key, TValue& value, Boolean matchValue, TValue oldValue)
+   at System.Collections.Concurrent.ConcurrentDictionary`2.TryRemove(TKey key, TValue& value)
+   at Godot.DisposablesTracker.UnregisterDisposable(WeakReference`1 weakReference) in /root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/DisposablesTracker.cs:line 90
+   at Godot.Collections.Array.Dispose(Boolean disposing) in /root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Array.cs:line 208
+   at Godot.Collections.Array.Finalize() in /root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Array.cs:line 189

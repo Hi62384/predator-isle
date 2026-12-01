@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "source_commit": "deba1808b4559b6af25845025fb3376d9747049a",
+  "run": 46669899124,
+  "job": 142721931748,
+  "source_artifact": {
+    "id": 15500092112,
+    "bytes": 7900683,
+    "sha256": "2e3ee553222fb9efe6d54eac8a07ad03c1fddcc79f30d31f0eb4e1234ca1fae6"
+  },
+  "inspection": {
+    "commit": "222ceea367b3527165c1196f5e31ef2bf08558df",
+    "run": 46673521611,
+    "job": 142734955884,
+    "archive_digest_verified_before_zip_open": true,
+    "controller_build_errors": 0,
+    "controller_build_warnings": 0,
+    "controller_self_checks": 35,
+    "controller_native_acceptance": false,
+    "full_result_artifact": {
+      "id": 15501338901,
+      "name": "terrain-existing-evidence-inspection-46673521611",
+      "size_in_bytes": 50485579,
+      "url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15501338901",
+      "archive_download_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15501338901/zip",
+      "expired": false,
+      "created_at": "2026-12-01T14:59:05Z",
+      "expires_at": "2026-12-15T14:59:01Z",
+      "updated_at": "2026-12-01T14:59:05Z",
+      "digest": "sha256:b445b3b4b00db4d6e8bc87afe756fc5ba11a8b7268e627024b93e5115382e884",
+      "workflow_run": {
+        "id": 46673521611,
+        "repository_id": 1416151977,
+        "head_repository_id": 1416151977,
+        "head_branch": "dev/terrain-regression-validation",
+        "head_sha": "222ceea367b3527165c1196f5e31ef2bf08558df"
+      }
+    },
+    "console_parsed_events": 1037,
+    "console_omitted_events": 968,
+    "console_incomplete_for_later_archives": true
+  },
+  "status": "Unresolved native process abort; not eligible for promotion or merge.",
+  "complete_stderr": {
+    "artifact": "focused-shape-candidate-deba",
+    "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.err.log",
+    "bytes": 2909,
+    "sha256": "886cd8f8e15d442543530009738b2a603cdeb053c2fef5fa367dc1a485240f83",
+    "text": "ERROR: Unhandled exception\nSystem.NullReferenceException: Object reference not set to an instance of an object.\n   at System.Collections.Concurrent.ConcurrentDictionary`2.TryRemoveInternal(TKey key, TValue& value, Boolean matchValue, TValue oldValue)\n   at System.Collections.Concurrent.ConcurrentDictionary`2.TryRemove(TKey key, TValue& value)\n   at Godot.DisposablesTracker.UnregisterDisposable(WeakReference`1 weakReference) in /root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/DisposablesTracker.cs:line 90\n   at Godot.Collections.Array.Dispose(Boolean disposing) in /root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Array.cs:line 208\n   at Godot.Collections.Array.Finalize() in /root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Array.cs:line 189\n   at: void Godot.NativeInterop.ExceptionUtils.LogUnhandledException(System.Exception) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/NativeInterop/ExceptionUtils.cs:132)\n   C# backtrace (most recent call first):\n       [0] void Godot.GD.PushError(string) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GD.cs:366)\n       [1] void Godot.NativeInterop.ExceptionUtils.LogUnhandledException(System.Exception) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/NativeInterop/ExceptionUtils.cs:132)\n       [2] void Godot.GD+<>c.<OnCoreApiAssemblyLoaded>b__42_0(object, System.UnhandledExceptionEventArgs) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/GodotUnhandledExceptionEvent.cs:23)\n       [3] bool System.Collections.Concurrent.ConcurrentDictionary`2.TryRemoveInternal(TKey, TValue&, bool, TValue)\n       [4] bool System.Collections.Concurrent.ConcurrentDictionary`2.TryRemove(TKey, TValue&)\n       [5] void Godot.DisposablesTracker.UnregisterDisposable(System.WeakReference`1[System.IDisposable]) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/DisposablesTracker.cs:90)\n       [6] void Godot.Collections.Array.Dispose(bool) (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Array.cs:208)\n       [7] void Godot.Collections.Array.Finalize() (/root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Array.cs:189)\nUnhandled exception. System.NullReferenceException: Object reference not set to an instance of an object.\n   at System.Collections.Concurrent.ConcurrentDictionary`2.TryRemoveInternal(TKey key, TValue& value, Boolean matchValue, TValue oldValue)\n   at System.Collections.Concurrent.ConcurrentDictionary`2.TryRemove(TKey key, TValue& value)\n   at Godot.DisposablesTracker.UnregisterDisposable(WeakReference`1 weakReference) in /root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/DisposablesTracker.cs:line 90\n   at Godot.Collections.Array.Dispose(Boolean disposing) in /root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Array.cs:line 208\n   at Godot.Collections.Array.Finalize() in /root/godot/modules/mono/glue/GodotSharp/GodotSharp/Core/Array.cs:line 189\n",
+    "exact_original_bytes_in_archive": true
+  },
+  "native_receipt_event": {
+    "receipt": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/receipt.json",
+    "label": "live-procedural-cave",
+    "synthetic_control_evidence": false,
+    "recorded_native_exit_code": 134,
+    "record": {
+      "mode": "live-procedural-cave",
+      "passed": false,
+      "started_utc": "2026-12-01T14:44:45.021195Z",
+      "completed_utc": "2026-12-01T14:44:57.5347142Z",
+      "exit_code": 134,
+      "native_pid": 3315,
+      "native_joined": true,
+      "pipes_drained": true,
+      "native_completed_utc": "2026-12-01T14:44:57.3493352Z",
+      "preflight_passed": true,
+      "inputs_unchanged": true,
+      "after_guard_after_exit_and_drain": true,
+      "guarded_files_before": 1362,
+      "guarded_files_after": 1362,
+      "inputs_before": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.inputs-before.json",
+      "inputs_after": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.inputs-after.json",
+      "guard_verdict": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.guard.json",
+      "runtime_error_line_count": 3,
+      "deadline_seconds": 360,
+      "assembly_sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+      "report_mode": "live-procedural-cave",
+      "sampled_peak_private_bytes": 1471754240,
+      "environment_messages": [],
+      "log_prefix": "/home/runner/work/predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave",
+      "failure": " Godot exit code 134.\nNative runtime diagnostics: ERROR: Unhandled exception\nUnhandled exception. System.NullReferenceException: Object reference not set to an instance of an object.\nERROR: Unhandled exception"
+    },
+    "resolved_files": {
+      ".out.log": {
+        "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.out.log",
+        "bytes": 1039,
+        "sha256": "d0eb7cc2e70dd4984da6cef08c928ccc474d9a8ef89b5dee02b40c2dd3259d05"
+      },
+      ".err.log": {
+        "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.err.log",
+        "bytes": 2909,
+        "sha256": "886cd8f8e15d442543530009738b2a603cdeb053c2fef5fa367dc1a485240f83"
+      },
+      ".engine.log": {
+        "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.engine.log",
+        "bytes": 3182,
+        "sha256": "daf736abcb1633d151b57b85c5c023f94252e73f16e4e97e4cdf4a3097497218"
+      },
+      ".inputs-before.json": {
+        "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.inputs-before.json",
+        "bytes": 158684,
+        "sha256": "ec61565190c993b1a38199127f4d0eeba92a3320a587abc40e0a0eb1fc63ecf5"
+      },
+      ".inputs-after.json": {
+        "path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.inputs-after.json",
+        "bytes": 158684,
+        "sha256": "41bffb907b19b341a97207dc942fb17f2b3530d4dcd5a7bcafb912ccc4bbfd38"
+      }
+    }
+  },
+  "input_guard_event": {
+    "before_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.inputs-before.json",
+    "after_path": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.inputs-after.json",
+    "synthetic_control_evidence": false,
+    "before_file_sha256": "ec61565190c993b1a38199127f4d0eeba92a3320a587abc40e0a0eb1fc63ecf5",
+    "after_file_sha256": "41bffb907b19b341a97207dc942fb17f2b3530d4dcd5a7bcafb912ccc4bbfd38",
+    "comparison": {
+      "comparable": true,
+      "equal": true,
+      "before_count": 1362,
+      "after_count": 1362,
+      "before_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+      "after_map_sha256": "fbe4ab19b51ccbb20e2c6e440add9422d6dd060dcfacbde081462f5712b04f67",
+      "changed": [],
+      "errors": []
+    },
+    "before_metadata": {
+      "captured_utc": "2026-12-01T14:44:44.8375383Z",
+      "errors": [],
+      "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+      "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+      "override_present": false,
+      "compiled_source_count": 430
+    },
+    "after_metadata": {
+      "captured_utc": "2026-12-01T14:44:57.3493714Z",
+      "errors": [],
+      "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+      "controller_sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+      "override_present": false,
+      "compiled_source_count": 430
+    }
+  },
+  "related_identity_events": [
+    {
+      "kind": "recorded_guard_verdict",
+      "value": {
+        "member": "predator-isle/predator-isle/.godot/csharp_checks/20261201T144423886/10_live-procedural-cave.guard.json",
+        "raw_json_sha256": "f94d46a28d61a8649d6b90e1772326c7fd86c03e1e665095426f25121cdf5854",
+        "payload": {
+          "passed": false,
+          "inputs_unchanged": true,
+          "runtime_error_count": 3,
+          "runtime_error_examples": [
+            "ERROR: Unhandled exception",
+            "Unhandled exception. System.NullReferenceException: Object reference not set to an instance of an object.",
+            "ERROR: Unhandled exception"
+          ],
+          "environment_messages": [],
+          "changed_inputs": [],
+          "failures": [
+            "Godot exit code 134.",
+            "Native runtime diagnostics: ERROR: Unhandled exception\nUnhandled exception. System.NullReferenceException: Object reference not set to an instance of an object.\nERROR: Unhandled exception"
+          ],
+          "input_policy_observations": [],
+          "override_policy": "An existing regular override.cfg is guarded byte for byte for generic checks; additions, removals and changes fail. The standalone throughput controller still prohibits it."
+        }
+      }
+    },
+    {
+      "kind": "managed_pe_identity",
+      "value": {
+        "member": "_temp/terrain-stop/PredatorIsle.Checks.dll",
+        "bytes": 164864,
+        "sha256": "76fdbc1df9e19cb31398ffe9ecfcd2fffb24869c6ec9c57086430734eeddfe5e",
+        "module_version_id": "e0c41053-ec1e-47fd-918e-ce5dab70216a",
+        "assembly_name": "PredatorIsle.Checks"
+      }
+    },
+    {
+      "kind": "managed_pe_identity",
+      "value": {
+        "member": "_temp/terrain-stop/PredatorIsle.dll",
+        "bytes": 4955136,
+        "sha256": "6e2dde3b7ca32421e67432003a9816def7685b00a9afafd70a2834ee504354f3",
+        "module_version_id": "5f086669-50a3-4674-a6cd-5b2db7b3c07a",
+        "assembly_name": "PredatorIsle"
+      }
+    }
+  ],
+  "confirmed": [
+    "The native process exited134 after an unhandled System.NullReferenceException in Godot.Collections.Array.Finalize -> Dispose -> DisposablesTracker.UnregisterDisposable -> ConcurrentDictionary.TryRemoveInternal.",
+    "This is distinct from Godot's explicit ArgumentException for a disposable absent from its tracker.",
+    "The strict launcher joined PID3315 and drained pipes before its after-input guard;1362 guarded file hashes matched.",
+    "The four paired shape-reference controls had previously passed with all extra counts zero, all observed GC collection deltas zero, and public identity/functional controls true.",
+    "Source review of the four changed runtime files found no confirmed escaped private view, duplicate disposal, or disposed borrowed Arrays. Only newly scoped Array disposal occurs in the custom-predecessor branch; live predecessor callers use CaveSurfaceTransaction or null."
+  ],
+  "not_established": [
+    "Creation site or contents of the failing Array.",
+    "Root cause or causal connection to the four metadata-lifetime changes.",
+    "Loaded CoreCLR patch version or GC configuration for the aborted game process.",
+    "Applicability of a known upstream .NET/Godot issue.",
+    "Complete inspector findings for the four later checkpoint13 artifacts; full output artifact is preserved but those console events were budget-omitted.",
+    "Native stability or overall terrain repair completion."
+  ],
+  "next_step": "Read remaining preserved summaries; use a predeclared bounded runtime/configuration and crash diagnostic if existing evidence cannot distinguish the remaining causes. Keep strict native failures, fixture assertions, source/assembly guards and original limits."
+}

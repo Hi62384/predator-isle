@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "status": "Source-frozen, unattached blobs only. No local build, engine, commit, ref or hosted run performed by this agent. Runtime activation is paused while parent investigates the separate Godot Array.Finalize native134.",
+  "base_runtime_commit": "d615d285a0663b809749a3ace75b12b2b16d8f99",
+  "files": [
+    {
+      "path": "scripts/csharp/terrain/TerrainRingTransitions.cs",
+      "git_blob": "9920b4c8c742f43e689fe7abdf0af65abb0f354c",
+      "sha256": "445223afe0b1039fcb04fc036f41d7136d8ff44be647dc19c79f27256d2b1fde",
+      "bytes": 25008,
+      "base_blob": "d1c4eb9d97e3c160f6024767c27ab8184f9f5c11",
+      "base_commit": "d615d285a0663b809749a3ace75b12b2b16d8f99",
+      "readback_verified": true
+    },
+    {
+      "path": "transition-progress-and-mode.patch",
+      "git_blob": "12f354848f52b2d68c941c2f3d57b48353fc079a",
+      "sha256": "f47d50f5ad1595007568addb6457828e2e9805ccdfb1e8206342d4cbe327a0dd",
+      "bytes": 1020,
+      "readback_verified": true
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainRingStream.cs",
+      "git_blob": "773a8e73ef18852c0637b79892c0d00cf9c5269e",
+      "sha256": "a91062df8e22b4d88234daddd2c636b0f5214d3a4f7192b54056b5c58c97c837",
+      "bytes": 76840,
+      "readback_verified": true
+    },
+    {
+      "path": "tools/csharp/TerrainTransitionReuseLifecycleChecks.cs",
+      "git_blob": "164b25fab8147af6241c28f9251918df806a540f",
+      "sha256": "9167d3cc3fb8b864acd049118183c3878b6fb0bd810e59c24839c8916657166e",
+      "bytes": 13232,
+      "readback_verified": true
+    }
+  ],
+  "unchanged_counterfactual_fixture": {
+    "path": "tools/csharp/TerrainTransitionIdentityChecks.cs",
+    "git_blob": "01b6f0b88268f829b86585740615d6521fe0d896",
+    "sha256": "084d5a195f2a1b5b47f5ce03189167749605440e48dbfc859f6d5e7d243ae45e",
+    "source": "Verified exact bytes at fixture-only commit9a08f4fc7a8c3fceeb13f64143d3c42ab651e5fb. Parent reported hosted baseline four-case/198-assertion success; this handoff does not replace its native receipts."
+  },
+  "implementation": {
+    "exact_condition": "Existing full dependency key remains first. Secondary reuse requires a weak reference to resolve to the identical immutable own Data and, for final stitching, identical GPU mode. Target indices and height/normalXYZ/weightsRGBA/material-up float bit patterns must match; signed zero and NaN payloads are distinguished.",
+    "bounded_work": "Only already computed boundary updates or resolved edge samples are compared on dependency-key misses. No whole-product scan/hash is added. Managed Products use immutable vertices before cloning; legacy native-array inputs retain their existing path.",
+    "output_proof": "Same own object retains topology, mask, all unmodified buffers, flags, sidecars, canonical collision and ground ownership. Identical consumed targets reproduce the same writes, so local water and GPU page creation would be deterministic duplicates. Reuse returns the original completed Data/fingerprint; real changed inputs fall through to unchanged arithmetic.",
+    "lifecycle": "Each secondary map replaces alongside its existing phase cache after phase success. Cancellation poll count/order and boundary scratch finally cleanup are unchanged. Witnesses hold weak source identities, primitive sample arrays and result aliases already held by their co-current primary cache. Clear empties both secondary maps and byte counters. No native resources are created/disposed by cache metadata.",
+    "memory": "At most one secondary entry per eligible patch in each current completed phase, with at most4*row-4 samples per patch. Primitive sample payload is measured by ExactWitnessBytes; dictionary, entry and weak-reference overhead are additional. This is a cut-size bound, not a fixed global byte cap, and whole-game memory improvement is not assumed."
+  },
+  "diagnostics": {
+    "fields": [
+      "transition_exact_edge_reuses",
+      "transition_exact_boundary_reuses",
+      "transition_exact_witness_payload_bytes"
+    ],
+    "scope": "Three scalar reads beside existing transition_scratch_bytes in the on-demand Profile. Reuse counters include attempted resolutions in work later cancelled; they are not native-upload counts. No new performance threshold or per-frame traversal."
+  },
+  "integration": {
+    "exact_mode": "Parent already prepared Program blob e8c48570ec614c399fe9d461eb63ca6814fe73a3 with terrain-transition-exact-reuse. It maps to unchanged migration scene/report transition-identity and flags transition-identity-only + transition-exact-reuse, headless180s.",
+    "lifecycle_file": "Add tools/csharp/TerrainTransitionReuseLifecycleChecks.cs using the exact new blob.",
+    "migration_anchor": "Insert the following branch immediately before the existing transition-identity-only branch; do not alter that frozen branch or fixture.",
+    "migration_hook": "            if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),\"transition-reuse-lifecycle-only\"))\n            {\n                _mode=\"transition-reuse-lifecycle\";\n                using(var evidence=TerrainTransitionReuseLifecycleChecks.Run(Require))\n                {\n                    GD.Print(\"TRANSITION_REUSE_LIFECYCLE_OBSERVATIONS \"+Json.Stringify(evidence));\n                    MigrationEvidence.Write(_mode,_checks,true,evidence);\n                }\n                GD.Print($\"Transition reuse lifecycle checks passed: {_checks}.\");\n                await Finish();return;\n            }\n",
+    "runner_additive_mapping": "    [\"terrain-transition-reuse-lifecycle\"]=(migrationScene,\"transition-reuse-lifecycle\",new[]{\"transition-reuse-lifecycle-only\"},false,false,180),",
+    "command": "dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- terrain-transition-exact-reuse terrain-transition-reuse-lifecycle",
+    "warning": "The old terrain-transition-identity mapping intentionally requires redundant reconstruction and remains a baseline/shape-only control. It is not the candidate exact-reuse invocation.",
+    "workflow_boundary": "Any future runtime-candidate workflow must explicitly pin/allow only the approved runtime blobs rather than claiming every scripts file is still byte-identical to d615. Keep the numerical fixture01b6 unchanged and preserve strict native/log/source/PE guards and original limits."
+  },
+  "validation": {
+    "reviewed_source_only": [
+      "Parent and cave agent independently reviewed runtime9920 and found no concrete source blocker.",
+      "Cave agent reviewed unchanged fixture01b6 and its private-container ownership and confirmed stated coverage.",
+      "Independent cave source review subsequently completed for lifecycle164b without a concrete blocker; root review and compilation/execution remain separate gates."
+    ],
+    "pending": [
+      "Root review of new lifecycle fixture; no compilation or execution has occurred.",
+      "Game/runner compilation with warnings as errors.",
+      "Strict exact-reuse four-case fixture and additive lifecycle mode.",
+      "Existing rings/mixed-backend/seam/collision/flight/stop gates and later fresh controlled workload only after native stability gates."
+    ],
+    "lifecycle_controls": [
+      "A real exact hit is required before mode-flip checks.",
+      "One cache CPU to GPU to CPU against cache-free output oracles.",
+      "Both populated phase caches and witness payloads empty after Clear; next cut cold and numerically identical.",
+      "A different own Data object with same revision/content plus a real unrelated coarse revision forces a dependency-key miss and must reject the exact fallback.",
+      "Source products and borrowed canonical/sidecar wrappers remain usable; private fixture containers are disposed once after cache.Clear."
+    ],
+    "claims_excluded": "No compile or runtime pass for these new blobs yet; no measured speed, frame-tail, allocation, memory, native stability or whole-game acceptance claim."
+  }
+}

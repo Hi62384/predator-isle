@@ -1,0 +1,15 @@
+diff --git a/scripts/csharp/terrain/TerrainRingStream.cs b/scripts/csharp/terrain/TerrainRingStream.cs
+--- a/scripts/csharp/terrain/TerrainRingStream.cs
++++ b/scripts/csharp/terrain/TerrainRingStream.cs
+@@ -126,1 +126,4 @@
+                 ["transition_scratch_bytes"]=transitionCache.BoundaryScratchBytes,
++                ["transition_exact_edge_reuses"]=transitionCache.ExactHits,
++                ["transition_exact_boundary_reuses"]=transitionCache.ExactBoundaryHits,
++                ["transition_exact_witness_payload_bytes"]=transitionCache.ExactWitnessBytes,
+
+diff --git a/tools/csharp-runner/Program.cs b/tools/csharp-runner/Program.cs
+--- a/tools/csharp-runner/Program.cs
++++ b/tools/csharp-runner/Program.cs
+@@ -55,1 +55,2 @@
+     ["terrain-transition-identity"]=(migrationScene,"transition-identity",new[]{"transition-identity-only"},false,false,180),
++    ["terrain-transition-exact-reuse"]=(migrationScene,"transition-identity",new[]{"transition-identity-only","transition-exact-reuse"},false,false,180),

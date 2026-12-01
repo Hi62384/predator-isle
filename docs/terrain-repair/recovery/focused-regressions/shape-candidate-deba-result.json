@@ -9,7 +9,7 @@
   "failed_mode": "live-procedural-cave",
   "native_exit": 134,
   "exception": "System.NullReferenceException",
-  "full_stack_pending": true,
+  "full_stack_pending": false,
   "compiled_after_both_groups": true,
   "artifact": {
     "id": 15500092112,
@@ -462,5 +462,7 @@
       "shape_references_balanced": true
     }
   },
-  "raw_log_blob": "ef29bb8bb73b13f35609cd8bcb39c27fe738eb01"
+  "raw_log_blob": "ef29bb8bb73b13f35609cd8bcb39c27fe738eb01",
+  "recovered_stack_evidence": "native134/receipt-and-source-audit.json",
+  "unresolved_native_failure": true
 }
