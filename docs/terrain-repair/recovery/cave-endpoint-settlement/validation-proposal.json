@@ -1,0 +1,321 @@
+{
+  "schema": 1,
+  "kind": "isolated_cave_endpoint_finalizer_validation_proposal",
+  "status": "activated-for-one-bounded-native-validation; results pending",
+  "repository": "Hi62384/predator-isle",
+  "intended_branch": "dev/terrain-cave-stop-validation",
+  "required_direct_parent": "8520860e9ac480fc2575cd5bfd750db4d7343864",
+  "required_direct_parent_tree": "201276b9ec52ee5cca0e7d4ad352e5d0151fcab3",
+  "base_controller_program_blob": "e8a85fb071e935d66500bbcc67538bd8d46831a3",
+  "base_workflow_blob": "626691c3504b74ca958a618a1cb27630228576b8",
+  "manifest_path": "docs/terrain-repair/recovery/cave-endpoint-settlement/validation-proposal.json",
+  "activation_files_excluding_this_manifest": [
+    {
+      "path": ".github/diagnostics/finalizer/Program.cs",
+      "blob": "28eeb200edf3a26925a22e856939ab4d43d2396d",
+      "bytes": 51978,
+      "sha256": "07183b72e41a1c5493305a5430f7e53309ff79c62089e33f04ba9ee1ba68e050",
+      "base_blob": "e8a85fb071e935d66500bbcc67538bd8d46831a3",
+      "kind": "fixed endpoint command and bounded semantic relay"
+    },
+    {
+      "path": ".github/diagnostics/finalizer/guard-cave-endpoint.sh",
+      "blob": "7bea2dd25bc42289649c1f7930b11afe5482d191",
+      "bytes": 3057,
+      "sha256": "17145d9801dafd5c1e02a591ccf80a865f5d2b5fff914bfbac624e684dd6a319",
+      "base_blob": null,
+      "kind": "read-only fixed overlay/source guard"
+    },
+    {
+      "path": ".github/workflows/terrain-cave-stop-validation.yml",
+      "blob": "7f763a21f76eb6ceae11af7d3977c7f38f846525",
+      "bytes": 20537,
+      "sha256": "809f56740cf2e72940e12e04072f5a52b962bfaba15898c349b09743993abfee",
+      "base_blob": null,
+      "kind": "isolated one-game workflow derived from 626691c3504b74ca958a618a1cb27630228576b8"
+    },
+    {
+      "path": ".github/diagnostics/finalizer/endpoint-fixture/tools/csharp/CaveEndpointSettlementOracle.cs.txt",
+      "target": "tools/csharp/CaveEndpointSettlementOracle.cs",
+      "blob": "a640d3d8f1482360f661963d0f947aaf9e0c89bc",
+      "bytes": 12536,
+      "sha256": "8f2404171c49d4cd1b2220a0151517c1e9bb8656874f837fc79e1eef470acbc4",
+      "target_base_blob": null,
+      "kind": "inert reviewed fixture text copied only into exact d222 checkout"
+    },
+    {
+      "path": ".github/diagnostics/finalizer/endpoint-fixture/tools/csharp/CaveEndpointSettlementCheck.cs.txt",
+      "target": "tools/csharp/CaveEndpointSettlementCheck.cs",
+      "blob": "3685cbe6a3fe83b71e704fce6a775cc89099db06",
+      "bytes": 35415,
+      "sha256": "3b3660c52317344bdf6cd23e73f147d07ad1c6c96e14657f77c9ab6fb79ad187",
+      "target_base_blob": null,
+      "kind": "inert reviewed fixture text copied only into exact d222 checkout"
+    },
+    {
+      "path": ".github/diagnostics/finalizer/endpoint-fixture/tools/csharp/TerrainStopSettlementCheck.cs.txt",
+      "target": "tools/csharp/TerrainStopSettlementCheck.cs",
+      "blob": "28f90e87434a7079a86b59168c6b77d59492a9f7",
+      "bytes": 30382,
+      "sha256": "28ddf767b4845fce1f55078a601dcccf46fa89a24394173b0fc0cfac943f4051",
+      "target_base_blob": "66a1c820211f9d97e7d567351d307f340f6a5d3b",
+      "kind": "inert reviewed fixture text copied only into exact d222 checkout"
+    },
+    {
+      "path": ".github/diagnostics/finalizer/endpoint-fixture/tools/csharp/MigrationChecks.cs.txt",
+      "target": "tools/csharp/MigrationChecks.cs",
+      "blob": "423cd70bda43eca538ec5e2772c4fa5e1b16721d",
+      "bytes": 76404,
+      "sha256": "7be49ddc0c04a97a2f1aa7a9dc3616f16c54717dc88de3f6c755a71943df1c2d",
+      "target_base_blob": "13bcbaa63e53fc7aeb2851d8faf870ad4225d97c",
+      "kind": "inert reviewed fixture text copied only into exact d222 checkout"
+    },
+    {
+      "path": ".github/diagnostics/finalizer/endpoint-fixture/tools/csharp-runner/Program.cs.txt",
+      "target": "tools/csharp-runner/Program.cs",
+      "blob": "2a73fbde46a9bbf51ada86fa38b8b571aa62ae0f",
+      "bytes": 26651,
+      "sha256": "897d5218f852fd1fafb5c48d6b2a9df2e442195ec8a3e1105dce29384c8fe1b8",
+      "target_base_blob": "e8bde014a65e7eacbabc7061419012973e1776e9",
+      "kind": "inert reviewed fixture text copied only into exact d222 checkout"
+    },
+    {
+      "path": "docs/terrain-repair/recovery/cave-endpoint-settlement/fixture-proposal.json",
+      "blob": "d703cc8a95e938bfa07baf20867d91a0fa5c938e",
+      "bytes": 11342,
+      "sha256": "6eb5e44c4bd834837142a7d790b8efdccf12d7ffa525f17b40eb0bcbd90ad901",
+      "kind": "same frozen five-file proposal; corrected tree metadata only"
+    },
+    {
+      "path": "docs/terrain-repair/recovery/cave-endpoint-settlement/README.md",
+      "blob": "272de64aad173f0d44851907e405cf77eec75c01",
+      "bytes": 4285,
+      "sha256": "a97f7c2ed420a019b7970ce943502f41d6d956d154348618ec262d4f4541b438"
+    }
+  ],
+  "fixture_manifest": {
+    "blob": "d703cc8a95e938bfa07baf20867d91a0fa5c938e",
+    "bytes": 11342,
+    "sha256": "6eb5e44c4bd834837142a7d790b8efdccf12d7ffa525f17b40eb0bcbd90ad901"
+  },
+  "superseded_fixture_manifest_metadata": {
+    "blob": "deaf618e1e6d1fbc3c4b223875b0faf8235042d7",
+    "correction": "runtime_base_tree was the commit ref echoed by recursive-tree API; corrected to the Git commit object's real tree. Source and patch bytes unchanged."
+  },
+  "fixture_patch": {
+    "blob": "6f1786d6b1b9fad54dfbdfc584c3b15ee201d46a",
+    "bytes": 53513,
+    "sha256": "826c240e5ac673b5e66bf1fd48b3f02c4529fa147b18df8fde3e3088c73cc61a"
+  },
+  "unchanged_controller_components": [
+    {
+      "path": ".github/diagnostics/finalizer/RuntimeReceipt.cs",
+      "blob": "566ecc53ed416c84d9225e3a92ee4e4dea81e98d"
+    },
+    {
+      "path": ".github/diagnostics/finalizer/DumpStorage.cs",
+      "blob": "ec8b06ea96d353812fc75c27841ffe0a58efd07a"
+    },
+    {
+      "path": ".github/diagnostics/finalizer/dump-storage.sh",
+      "blob": "ddad463eede418e666fd250a335cafa2c1a531be"
+    },
+    {
+      "path": ".github/diagnostics/finalizer/FinalizerDiagnostic.csproj",
+      "blob": "dd48465b3f4675847b71f43a8c4fe803b288f984"
+    }
+  ],
+  "game_source": {
+    "role": "baseline",
+    "commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+    "tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
+    "checkout": "Full original repository; never the controller branch's production tree.",
+    "compiled_overlay_files": 6,
+    "test_fixture_files": 5,
+    "diagnostic_observer_files": 1,
+    "restore_policy_sha256": "33aa39ee926a9e2651ae39549df08dddc8e43d11896cf14d0465bc869d56b4c2",
+    "policy": "The original NuGet.Config and explicit public-source replacement are recorded. This is a build-only edit; its exact replacement is pinned before/after. No override.cfg is allowed.",
+    "association": "Runtime base plus explicitly listed test/observer overlays. The newly built PE is independently recorded; no claim of byte identity to an original d222 PE.",
+    "unchanged_named_inputs": [
+      {
+        "path": "tools/csharp-runner/NativeCheckGuards.cs",
+        "blob": "593140ee889f9a9b4e8e3db2225707f3e86db4a4"
+      },
+      {
+        "path": "tools/csharp-runner/NativeCheckGuardChecks.cs",
+        "blob": "5afe75cb10db0cfb0357e286be25b3a104031193"
+      },
+      {
+        "path": "tools/csharp-runner/ThroughputCapture.cs",
+        "blob": "ec5f1e087aaeaeaa3e2d5f137acbcd92b98407dc"
+      },
+      {
+        "path": "tools/csharp-runner/ThroughputCaptureChecks.cs",
+        "blob": "4d03abff16b59ccd058f418467d728e8e29168df"
+      },
+      {
+        "path": "tools/csharp-runner/PredatorIsle.Checks.csproj",
+        "blob": "5cdbccbf64e03e0c8d06bc26ef7908e2c608036c"
+      },
+      {
+        "path": ".github/scripts/import-godot.sh",
+        "blob": "85d6a1d119ecb731fd7fe10ce4d11b08759e0ac9"
+      },
+      {
+        "path": "tools/csharp/CaveLiveOverhaulCheck.cs",
+        "blob": "f0de0b7724eef514fd37444704b0248763528b10"
+      },
+      {
+        "path": "tools/csharp/TerrainStopSettlementOracle.cs",
+        "blob": "a22dccb5a2cc2be579875542360916ab87fea72a"
+      },
+      {
+        "path": "tools/csharp/TerrainFlightCheck.cs",
+        "blob": "a9a50a092ee1ddb05b48ba54951d9361825a676c"
+      },
+      {
+        "path": "global.json",
+        "blob": "ba726a8d8548abad3991daac5bf1a476f9c45885"
+      },
+      {
+        "path": "PredatorIsle.csproj",
+        "blob": "b7d233c3400db2b0f9999738ed4c8f297c01ae53"
+      },
+      {
+        "path": "project.godot",
+        "blob": "f1d59a3e414104733c57f600133bde08ffe661ba"
+      }
+    ]
+  },
+  "protocol": [
+    "Verify sparse controller's single direct parent/tree, allowed changed source paths and all helper pins; record controller commit/tree.",
+    "Full checkout exact d222 commit/tree; require clean initial target, then apply only five pinned .cs.txt fixtures and unchanged RuntimeReceipt observer with recorded public restore policy.",
+    "Install pinned Godot archive/executable and existing tools; build the pure System controller and run existing 5 + 8 + 25 controls plus 3 fixed command-dispatch checks.",
+    "Prepare and verify the existing fixed-capacity private FAT sinks; one harmless bootstrap and one deliberate synthetic exception must prove actual runtime identity plus complete managed/native analysis.",
+    "Only after capability succeeds: build game and runner, run the unchanged native-guard and throughput-controller checks (previous observations 91 and 74), record/check four compiled DLL/PDB hashes, import with original script, and recheck exact sources.",
+    "Invoke game-endpoint exactly once, mapped only to live-cave-stop-settlement and restricted to d222 runtime base. Original live assertions precede the additive same-mouth endpoint proof.",
+    "Always perform post-native four-binary/source guards, preserving diagnostic_exit and after_guard_exit separately. Stop on any nonzero, incomplete ownership, error/leak, semantic or identity failure; never replay another mouth/mode.",
+    "Reuse unchanged capture, SOS/native analysis, private cleanup, ordinary storage release and bounded text/JSON evidence mechanisms. No private dump/raw crash JSON upload."
+  ],
+  "limits": {
+    "game_invocations_max": 1,
+    "native_mode": "live-cave-stop-settlement",
+    "native_deadline_seconds": 360,
+    "native_private_memory_mib": 2048,
+    "outer_launcher_seconds": 420,
+    "outer_launcher_private_memory_mib": 512,
+    "control_bootstrap_seconds": 60,
+    "control_synthetic_seconds": 60,
+    "control_private_memory_mib": 256,
+    "analysis_running_budget_seconds": 120,
+    "analysis_per_child_running_seconds_max": 60,
+    "process_cleanup": "Existing bounded 10-second join plus 10-second drain per terminated child; running budgets are not inclusive wall ceilings.",
+    "text_capture_bytes": 33554432,
+    "console_relay_max_bytes": 1048576,
+    "endpoint_semantic_relay_max_bytes": 393216,
+    "private_storage_control_capacity_bytes": 268435456,
+    "private_storage_game_capacity_bytes": 2147483648,
+    "storage_scope": "Fixed backing capacity includes FAT metadata and aggregate contents; exact raw logical dump lengths also remain checked. No RLIMIT_FSIZE on CoreCLR; W^X and all GC/runtime policies are unchanged.",
+    "sampling_scope": "Existing sampled private memory, not an absolute allocation bound; createdump descendants are not added to that sample.",
+    "original_live_and_new_extension": "Share the unchanged 360-second native bound. The unchanged original live opening gate remains 3000 ms; the additive extension has a 90000 ms total deadline.",
+    "outer_capability_step_minutes": 4,
+    "job_minutes": 40,
+    "no_retry": true
+  },
+  "strict_source_guards": {
+    "pre_native": "Exact d222 commit/tree, pinned five test overlays and observer, pinned public NuGet.Config; no override or symlink substitution; all other tracked files unchanged.",
+    "admitted_nonignored_untracked_compiled_inputs": [
+      "tools/csharp/CaveEndpointSettlementCheck.cs",
+      "tools/csharp/CaveEndpointSettlementOracle.cs",
+      "tools/csharp/NativeFinalizerRuntimeReceipt.cs"
+    ],
+    "post_native_generated_output_exceptions": [
+      "data/csharp_check_live-cave-stop-settlement_latest.json",
+      "data/csharp_runner_latest.json"
+    ],
+    "unchanged_native_runner_guards": "Fresh mode/semantic/loaded-PE evidence, actual native exit, complete join/drain, runtime error/leak scans and before/after input inventories remain enforced by existing NativeCheckGuards/ThroughputCapture.",
+    "compiled_files": [
+      ".godot/mono/temp/bin/Debug/PredatorIsle.dll",
+      ".godot/mono/temp/bin/Debug/PredatorIsle.pdb",
+      "tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll",
+      "tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.pdb"
+    ],
+    "scope_limit": "Tracked source plus unexpected nonignored C#/project inputs and the original native inventory scope; not all imported or ignored filesystem content."
+  },
+  "pins": {
+    "godot_archive_sha256": "3708d74f19a66b7139f6ba0055ccab0bbc2ed771c3752426fe59046c1b086a17",
+    "godot_executable_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+    "setup_sdk": "8.0.428",
+    "dotnet_dump": "10.0.750501",
+    "checkout_action": "11d5960a326750d5838078e36cf38b85af677262",
+    "setup_dotnet_action": "67a3573c9a986a3f9c594539f4ab511d57bb3ce9",
+    "upload_artifact_action": "ea165f8d65b6e75b540449e92b4886f43607fa02"
+  },
+  "verification": {
+    "exact_readbacks": "Helper, guard, workflow, five fixture sources and corrected fixture manifest matched their inert blobs.",
+    "program_delta_reversal": "All 11 exact replacements reverse byte-for-byte to e8a85fb; existing Run/Analyze/SOS/environment/storage/cleanup implementation is unchanged.",
+    "workflow_delta_reversal": "All 13 exact replacements reverse byte-for-byte to626691. Storage-release/relay/upload tail is identical except artifact name.",
+    "original_fixture_preservation": "Removing the single detached terrain adapter, two Migration insertions and one runner row restores original d222 source bytes exactly.",
+    "static_checks": "Explicit overlay/pin table, one game invocation, no regular live replay, no production overlay, exact generated-output exceptions and literal NuGet SHA checked in pure JavaScript.",
+    "independent_review": "Root reviewed helper and endpoint fixture; rendering agent reviewed endpoint v2 lifetime/physical semantics; scheduler reviewed helper, five overlays, sparse workflow and exact source guard with no concrete source blocker.",
+    "not_performed": [
+      "C# compilation",
+      "shell/YAML execution",
+      "capability controls for this new controller build",
+      "endpoint native process",
+      "canonical candidate availability",
+      "runtime ownership or finalizer cause proof"
+    ]
+  },
+  "prior_native_observations": {
+    "candidate": {
+      "source": "deba1808b4559b6af25845025fb3376d9747049a",
+      "run": 46709360854,
+      "job": 142864289012,
+      "native_exit": 0,
+      "semantic_checks": 3914,
+      "outer_workflow": "failure at generated-output post guard; exact two output paths recovered and preserved"
+    },
+    "baseline": {
+      "source": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+      "run": 46717441260,
+      "job": 142893319901,
+      "native_exit": 0,
+      "diagnostic_exit": 0,
+      "after_guard_exit": 0,
+      "semantic_checks": null,
+      "meaning": "Clean original live diagnostic; semantic count was not relayed and is not inferred."
+    },
+    "neither_replayed": true,
+    "original_array_finalizer_native134": "Unresolved; both clean observations and all prior failures remain preserved."
+  },
+  "interpretation": [
+    "A successful new endpoint result adds exact current cave floor and cut ownership to prior terrain-only stopped evidence; it is not performance acceptance.",
+    "Selection uses the same original layout/mouth and canonical field probes independently of successful rays. A selection failure is preserved and alone does not identify a runtime defect.",
+    "The old terrain-only and live results keep their original scope; no retrospective blanket invalidation.",
+    "The unchanged observer records the actual loaded runtime and PE; installed SDK or earlier runtime receipts are not substituted for new in-process identity."
+  ],
+  "source_proposal_state": {
+    "status": "source_only_uncompiled_unexecuted",
+    "blob": "a16c2ccd0145d41024974d9c578adb9ac8df6f64",
+    "bytes": 16153,
+    "sha256": "563d4d7ee6e7abe95b51ac89f9b288fca785e5213615239e38882d47ca8592a2"
+  },
+  "root_activation_review": {
+    "exact_file_pins_verified": 10,
+    "expected_total_changed_paths": 11,
+    "required_parent": "8520860e9ac480fc2575cd5bfd750db4d7343864",
+    "required_parent_tree": "201276b9ec52ee5cca0e7d4ad352e5d0151fcab3",
+    "fixture_review": "Root and renderer reviewed the current committed-mouth/cell/body/shape-owner oracle and all read-only adapters; scheduler verified overlay/registration identities.",
+    "controller_review": "Root verified byte equality of protected bootstrap/run/analyze/environment/storage logic; scheduler reviewed final fixed-command workflow and guard.",
+    "import_sidecar_review": "The source guard admits exactly three new C# files; generated .cs.uid files do not enter that compiled-source whitelist. Tracked UIDs remain protected; the unchanged strict capture inventories all actual post-import source sidecars and rejects native-time changes.",
+    "not_yet_verified": [
+      "Compilation of new endpoint files",
+      "Fresh bootstrap and synthetic capture capability of this controller",
+      "Canonical endpoint availability",
+      "Native ownership/ray acceptance",
+      "Complete cleanup for this invocation"
+    ],
+    "no_cause_or_performance_claim": true
+  }
+}

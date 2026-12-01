@@ -44,7 +44,8 @@ internal static class Program
                 Require(ClassAddress("EEClass: invalid") is null,"Invalid class parser");
                 Console.WriteLine("Finalizer diagnostic parser checks passed:5");
                 Console.WriteLine("Dump storage release policy checks passed:"+DumpStoragePolicy.SelfChecks());
-                Console.WriteLine("SOS type lookup checks passed:"+TypeLookupChecks());return 0;
+                Console.WriteLine("SOS type lookup checks passed:"+TypeLookupChecks());
+                Console.WriteLine("Endpoint mode dispatch checks passed:"+ModeDispatchChecks());return 0;
             }
             if(args.Length==4&&args[0]=="storage-proof")return DumpStoragePolicy.WriteProof(args[1],args[2],args[3]);
             if(args.Length==3&&args[0]=="storage-release-check")return DumpStoragePolicy.ReleaseCheck(args[1],args[2]);
@@ -52,9 +53,9 @@ internal static class Program
             if(args.Length==2&&args[0]=="emit")return Emit(args[1]);
             if(args.Length==4&&args[0]=="control")
                 return await Capture(true,null,null,null,args[1],args[2],args[3]);
-            if(args.Length==7&&args[0]=="game")
-                return await Capture(false,args[1],args[2],args[3],args[4],args[5],args[6]);
-            throw new ArgumentException("self-check | storage-proof ROOT ROLE OUTPUT | storage-release-check CAPTURE_ROOT OUTPUT | bootstrap OUTPUT | emit OUTPUT_ROOT | control DOTNET_DUMP GDB OUTPUT | game PROJECT ENGINE SOURCE_REF DOTNET_DUMP GDB OUTPUT");
+            if(args.Length==7&&(args[0]=="game"||args[0]=="game-endpoint"))
+                return await Capture(false,args[1],args[2],args[3],args[4],args[5],args[6],GameMode(args[0]));
+            throw new ArgumentException("self-check | storage-proof ROOT ROLE OUTPUT | storage-release-check CAPTURE_ROOT OUTPUT | bootstrap OUTPUT | emit OUTPUT_ROOT | control DOTNET_DUMP GDB OUTPUT | game|game-endpoint PROJECT ENGINE SOURCE_REF DOTNET_DUMP GDB OUTPUT");
         }
         catch(Exception error)
         {
@@ -63,6 +64,21 @@ internal static class Program
     }
 
 
+
+    private static string GameMode(string command)=>command switch
+    {
+        "game"=>"live-procedural-cave",
+        "game-endpoint"=>"live-cave-stop-settlement",
+        _=>throw new ArgumentException("Unknown fixed native diagnostic mode.")
+    };
+    private static int ModeDispatchChecks()
+    {
+        Require(GameMode("game")=="live-procedural-cave","Original live command changed");
+        Require(GameMode("game-endpoint")=="live-cave-stop-settlement","Endpoint command mapping changed");
+        bool rejected=false;
+        try{_ = GameMode("live-cave-from-deep");}catch(ArgumentException){rejected=true;}
+        Require(rejected,"An arbitrary native mode was accepted");return 3;
+    }
 
     // One harmless System-only child under the same host/prlimit/environment as
     // the deliberate exception. No Godot, finalizer control or forced GC.
@@ -135,6 +151,13 @@ internal static class Program
                     string[] errors=Directory.GetFiles(strict,"*.err.log",SearchOption.AllDirectories).Order(StringComparer.Ordinal).ToArray();
                     foreach(string error in errors.Take(4))Show(error,128*1024,true);
                     if(errors.Length>4)Metadata(new{role,omitted_native_stderr_files=errors.Length-4,reason="Bounded relay; all original text remains in the artifact."});
+                    // Exact new-mode semantic proof, as text only. Acceptance
+                    // still belongs to the unchanged strict native guard path.
+                    string[] endpoint=Directory.GetFiles(strict,"*_live-cave-stop-settlement.semantic.json",SearchOption.AllDirectories)
+                        .Order(StringComparer.Ordinal).ToArray();
+                    foreach(string report in endpoint.Take(1))Show(report,384*1024,true);
+                    if(endpoint.Length>1)Metadata(new{role,omitted_endpoint_semantics=endpoint.Length-1,
+                        reason="Only one native mode was declared; all raw files remain in the artifact."});
                 }
                 // These are separate workflow checks, not native acceptance.
                 // Preserve their actual exits and a bounded diff even on failure.
@@ -152,7 +175,7 @@ internal static class Program
                 Show(Path.Combine(evidence,"bootstrap.err.txt"),128*1024,true,false);
                 Show(Path.Combine(evidence,"bootstrap.out.txt"),128*1024,true,false);
             }
-            foreach(string name in new[]{"baseline-resumption.json","storage-control.json","storage-game.json","storage-release.json","storage-cleanup.json"})
+            foreach(string name in new[]{"endpoint-validation.json","baseline-resumption.json","storage-control.json","storage-game.json","storage-release.json","storage-cleanup.json"})
                 Show(Path.Combine(root,"administrative",name),24*1024,true,false);
             foreach(string name in new[]{"storage-prepare.log","storage-cleanup.log"})
                 Show(Path.Combine(root,"administrative",name),24*1024,false,false);
@@ -207,7 +230,7 @@ internal static class Program
     }
 
     private static async Task<int> Capture(bool synthetic,string? project,string? engine,string? source,
-        string dumpTool,string gdb,string root)
+        string dumpTool,string gdb,string root,string nativeMode="live-procedural-cave")
     {
         root=Path.GetFullPath(root);
         Require(!Directory.Exists(root),"Fresh diagnostic root required");
@@ -238,11 +261,12 @@ internal static class Program
             else
             {
                 Require(source is "deba1808b4559b6af25845025fb3376d9747049a" or "d222ebe6b6aa3db531c5f249e13c26a6a14044e6","Unexpected game source");
+                if(nativeMode=="live-cave-stop-settlement")Require(source=="d222ebe6b6aa3db531c5f249e13c26a6a14044e6","Endpoint validation requires the exact original d222 runtime");
                 project=Path.GetFullPath(project!);engine=Path.GetFullPath(engine!);
                 Require(!File.Exists(Path.Combine(project,"override.cfg")),"No new override is allowed");
                 env["GODOT_BIN"]=engine;env["PREDATOR_FINALIZER_SOURCE_REF"]=source!;
                 env["PREDATOR_FINALIZER_GAME_PE"]=Path.Combine(project,".godot/mono/temp/bin/Debug/PredatorIsle.dll");
-                launch=new[]{Path.Combine(project,"tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll"),"live-procedural-cave"};
+                launch=new[]{Path.Combine(project,"tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll"),nativeMode};
                 Require(!Directory.Exists(Path.Combine(project,".godot/csharp_checks")),"Game runner output must be fresh");
             }
             // RLIMIT_FSIZE also limits CoreCLR's anonymous 2TiB W^X memfd.
@@ -295,7 +319,7 @@ internal static class Program
                 using var doc=JsonDocument.Parse(File.ReadAllText(receipts[0]));
                 var rows=doc.RootElement.GetProperty("records");Require(rows.GetArrayLength()==1,"Expected only one actual live mode");
                 nativeRecord=rows[0].Clone();var row=nativeRecord.Value;
-                Require(row.GetProperty("mode").GetString()=="live-procedural-cave","Unexpected mode receipt");
+                Require(row.GetProperty("mode").GetString()==nativeMode,"Unexpected mode receipt");
                 Require(row.GetProperty("deadline_seconds").GetInt32()==360&&doc.RootElement.GetProperty("memory_limit_mib").GetInt32()==2048,"Existing native limits changed");
                 nativePid=row.GetProperty("native_pid").ValueKind==JsonValueKind.Number?row.GetProperty("native_pid").GetInt32():null;
                 nativeOwnedFinished=row.GetProperty("native_joined").GetBoolean()&&row.GetProperty("pipes_drained").GetBoolean();
@@ -374,7 +398,7 @@ internal static class Program
             else{failure=(failure??"")+" Private cleanup skipped because an owned process or pipe did not finish.";passed=false;}
             Save(Path.Combine(evidence,"capture.json"),new
             {
-                schema=1,synthetic,source_commit=source,started_utc=began,completed_utc=DateTimeOffset.UtcNow,passed,
+                schema=1,synthetic,native_mode=synthetic?null:nativeMode,source_commit=source,started_utc=began,completed_utc=DateTimeOffset.UtcNow,passed,
                 native_pid=nativePid,bootstrap,bootstrap_passed=bootstrapPassed,launcher=child,native_record=nativeRecord,runtime_valid=runtimeValid,
                 dump=dumpIdentity,private_dump_inventory=dumpInventory,private_dump_inventory_complete=dumpInventoryComplete,
                 analysis,failure,owned_processes_finished=ownedFinished,private_cleanup_succeeded=privateCleanupSucceeded,

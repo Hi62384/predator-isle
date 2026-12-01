@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "kind": "cave_endpoint_settlement_test_proposal",
+  "status": "source_only_uncompiled_unexecuted",
+  "repository": "Hi62384/predator-isle",
+  "runtime_base_commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+  "runtime_base_tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
+  "active_repository_or_refs_modified": false,
+  "files": [
+    {
+      "path": "tools/csharp/CaveEndpointSettlementOracle.cs",
+      "base_blob": null,
+      "blob": "a640d3d8f1482360f661963d0f947aaf9e0c89bc",
+      "bytes": 12536,
+      "sha256": "8f2404171c49d4cd1b2220a0151517c1e9bb8656874f837fc79e1eef470acbc4",
+      "previous_blob": "d4ee2cc4be2e3f8154e25adb303d6c79a1c879a7"
+    },
+    {
+      "path": "tools/csharp/CaveEndpointSettlementCheck.cs",
+      "base_blob": null,
+      "blob": "3685cbe6a3fe83b71e704fce6a775cc89099db06",
+      "bytes": 35415,
+      "sha256": "3b3660c52317344bdf6cd23e73f147d07ad1c6c96e14657f77c9ab6fb79ad187",
+      "previous_blob": "d16317db2ce642a2ef52ce8e923ec53af1bdbc0b"
+    },
+    {
+      "path": "tools/csharp/TerrainStopSettlementCheck.cs",
+      "base_blob": "66a1c820211f9d97e7d567351d307f340f6a5d3b",
+      "blob": "28f90e87434a7079a86b59168c6b77d59492a9f7",
+      "bytes": 30382,
+      "sha256": "28ddf767b4845fce1f55078a601dcccf46fa89a24394173b0fc0cfac943f4051"
+    },
+    {
+      "path": "tools/csharp/MigrationChecks.cs",
+      "base_blob": "13bcbaa63e53fc7aeb2851d8faf870ad4225d97c",
+      "blob": "423cd70bda43eca538ec5e2772c4fa5e1b16721d",
+      "bytes": 76404,
+      "sha256": "7be49ddc0c04a97a2f1aa7a9dc3616f16c54717dc88de3f6c755a71943df1c2d"
+    },
+    {
+      "path": "tools/csharp-runner/Program.cs",
+      "base_blob": "e8bde014a65e7eacbabc7061419012973e1776e9",
+      "blob": "2a73fbde46a9bbf51ada86fa38b8b571aa62ae0f",
+      "bytes": 26651,
+      "sha256": "897d5218f852fd1fafb5c48d6b2a9df2e442195ec8a3e1105dce29384c8fe1b8"
+    }
+  ],
+  "patch": {
+    "blob": "6f1786d6b1b9fad54dfbdfc584c3b15ee201d46a",
+    "bytes": 53513,
+    "sha256": "826c240e5ac673b5e66bf1fd48b3f02c4529fa147b18df8fde3e3088c73cc61a"
+  },
+  "preservation": {
+    "original_live_fixture": {
+      "path": "tools/csharp/CaveLiveOverhaulCheck.cs",
+      "blob": "f0de0b7724eef514fd37444704b0248763528b10",
+      "unchanged": true
+    },
+    "original_terrain_oracle": {
+      "path": "tools/csharp/TerrainStopSettlementOracle.cs",
+      "blob": "a22dccb5a2cc2be579875542360916ab87fea72a",
+      "unchanged": true
+    },
+    "original_long_turn_fixture": {
+      "path": "tools/csharp/TerrainFlightCheck.cs",
+      "blob": "a9a50a092ee1ddb05b48ba54951d9361825a676c",
+      "unchanged": true
+    },
+    "scenes_generators_runtime_configs_assets_and_throughput_fixture": "unchanged; the only five changed paths are listed above",
+    "original_stop_verifier": "exact original bytes restored by removing the single read-only detached-probe adapter insertion",
+    "migration": "separate new mode before the old live-mode branch, plus one failure-evidence mapping; removal restores exact original bytes",
+    "runner": "one additive scene-mode row; removal restores exact e8bde014a65e7eacbabc7061419012973e1776e9 bytes",
+    "existing_finish_gc": "unchanged; no additional collection/finalizer policy is introduced"
+  },
+  "gap": {
+    "existing_strong_stop": "The completed published observation proves 300 current terrain owners and nine exact requested-body hits but has cave_cut_id zero. That remains valid terrain-only evidence.",
+    "existing_live": "The original live fixture proves generated mouth publication, the unchanged opening/seam/orbit/deep gates and a real deep CaveCollision hit. Its deep hit does not independently bind the current cell/body/shape, and its endpoint can intentionally park distant surface work.",
+    "target": "Prove a real committed original-mouth cut and exact current cave floor ownership together with stable current terrain publication at a supported near-mouth stopped point."
+  },
+  "protocol": [
+    "Run CaveLiveOverhaulCheck.Run unchanged, retaining all original assertions and the same selected mouth/home region.",
+    "Return through ordinary camera interest to that original mouth surface pose; require its current canonical footprint to be committed. The old cut may legitimately have retired while the original fixture was deep.",
+    "Read the same complete current bundle with an existing configured worker. Select the first deterministic canonical-air/rock candidate in an actual original-mouth cut-cell domain; use no successful ray, mesh-array readback, alternate mouth, generator change or asset write.",
+    "Freeze the selected camera position. Reuse the exact terrain snapshot/physical-owner reader through a detached test-only adapter.",
+    "Compose the unchanged terrain oracle with value-only cave generation, bundle, region, publication serial, cut/mask, exact column/wanted-cell membership and node/mesh/body/shape/transform/layer witnesses.",
+    "Require two consecutive completed terrain ticks with the same complete current request and source/owner identities. Query at a later PhysicsFrame boundary after an intervening complete physics phase.",
+    "Require nine outside-cut terrain rays to hit exact current requested owners, and three short canonical-air floor rays to bind the current cave cell/body/primary concave Shape3D through ShapeFindOwner. At least one must be an actual current committed cut patch with the exact clipped-parent binding.",
+    "Re-observe all identities synchronously after the physical audit, then accept only on the following process observation. Any changed witness invalidates the proof."
+  ],
+  "bounds": {
+    "extension_deadline_ms": 90000,
+    "native_mode_deadline_seconds": 360,
+    "native_mode_memory_limit_mib": 2048,
+    "original_opening_after_visible_ground_ms": 3000,
+    "original_deadlines": "unchanged inside the byte-identical original live fixture",
+    "horizontal_grid_points_max": 1793,
+    "horizontal_step_metres": 4,
+    "horizontal_radius_metres": 96,
+    "cover_candidates_per_position": 23,
+    "cover_min_metres": 4,
+    "cover_max_metres": 48,
+    "cover_step_metres": 2,
+    "absolute_y_distance_from_original_mouth_max_metres": 96,
+    "cave_floor_probes": 3,
+    "rock_search_max_metres": 24,
+    "ground_probes": 9,
+    "ground_candidate_grid_positions_max": 441,
+    "checkpoint_rows_max": 128,
+    "canonical_selection_failure": "fails explicitly; no alternate exit or physics-selected fallback",
+    "process_count": "proposal itself launches none; intended validation is one new endpoint mode after capability controls"
+  },
+  "checks": {
+    "added_pure_controls": "No-cut terrain-only counterexample; source/generation/region mismatch; exact masks/requested cells; pending publication/seam; wrong node/mesh/body/shape/shape-owner/frontier/disabled hit; missing current-cut hit; early or incomplete physics; later shape/publication changes.",
+    "original_pure_oracle_controls": "the existing TerrainStopSettlementOracleChecks also runs unchanged",
+    "performed": [
+      "exact readback of five inert code blobs",
+      "exact string reconstruction of all three existing-file changes",
+      "exact patch reconstruction against pinned d222",
+      "source-level API/call-site/lifetime review",
+      "lexical delimiter inspection"
+    ],
+    "not_performed": [
+      "C# compilation",
+      "pure control execution",
+      "Godot execution",
+      "canonical candidate availability at this mouth",
+      "actual cave-bound terrain/physics acceptance",
+      "hot-reload or shutdown-crash causality"
+    ]
+  },
+  "ownership": {
+    "persistent_witnesses": "managed plans, scalar/value arrays, strings and native instance IDs only; no strong CaveSurfaceTransaction or Resource witness",
+    "resources": "borrowed scene nodes, shapes, meshes, textures, dictionaries and arrays are never disposed",
+    "temporary_views": "fresh Variant/Array/Dictionary views and result/query objects are explicitly scoped; disposing a view never clears the public collection",
+    "helper": "only the newly created detached TerrainStopSettlementCheck node is freed, after nulling its borrowed terrain/camera references; it never enters the SceneTree or emits the old route report",
+    "producer_calls": "only ordinary camera positioning and setup-only canonical worker use; the observation loop never calls plan, partition_ready, ready_to_commit, collect, dispatch or joins production work"
+  },
+  "api_source": {
+    "collision_object_api_url": "https://github.com/godotengine/godot/blob/4.6.1-stable/doc/classes/CollisionObject3D.xml",
+    "blob": "d93f6a703c72df05c1ad3464501b0c01d89cc6b0",
+    "methods": [
+      "shape_find_owner",
+      "shape_owner_get_owner",
+      "shape_owner_get_shape",
+      "shape_owner_get_shape_count",
+      "shape_owner_get_transform",
+      "is_shape_owner_disabled"
+    ]
+  },
+  "limits": [
+    "A fixture selection failure is not proof of a production defect. The fixed canonical selection domain must execute successfully before the endpoint coverage is claimed.",
+    "This verifies the current published ownership and physical endpoint, not arbitrary future discoveries or retained cross-halo numerical-byte provenance.",
+    "Native identity witnesses do not hash every immutable mesh or shape buffer. Existing exact layout/payload tests remain separate.",
+    "The original live gates and the new extension share the unchanged 360-second strict native limit; their theoretical maximum individual waits are not additive promises.",
+    "The completed old terrain-only and live results retain their original scopes. This proposal does not retroactively invalidate them.",
+    "Original native134/finalizer and other crash histories remain unresolved; no causal claim or new GC policy is introduced."
+  ],
+  "intended_cli": "GODOT_BIN=<pinned Godot 4.6.1 .NET executable> dotnet tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll live-cave-stop-settlement",
+  "proposed_diagnostic_validation": "One exact d222 target with these five fixture overlays and the unchanged pinned RuntimeReceipt diagnostic overlay, using the already validated finalizer-backed capability/dump path; separate proposal pending root review.",
+  "superseded_draft_sources": [
+    {
+      "path": "tools/csharp/CaveEndpointSettlementOracle.cs",
+      "blob": "d4ee2cc4be2e3f8154e25adb303d6c79a1c879a7",
+      "reason": "two local-name shadowing corrections and explicit terrain-only/no-cut counterexample; no executed result"
+    },
+    {
+      "path": "tools/csharp/CaveEndpointSettlementCheck.cs",
+      "blob": "d16317db2ce642a2ef52ce8e923ec53af1bdbc0b",
+      "reason": "two local-name shadowing corrections and explicit terrain-only/no-cut counterexample; no executed result"
+    }
+  ],
+  "metadata_correction": {
+    "superseded_manifest_blob": "deaf618e1e6d1fbc3c4b223875b0faf8235042d7",
+    "field": "runtime_base_tree",
+    "previous_value": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+    "verified_value": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
+    "source": "https://api.github.com/repos/Hi62384/predator-isle/git/commits/d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+    "scope": "Metadata only. The five source blobs and exact patch are unchanged; the recursive-tree response echoed the requested ref rather than identifying this commit's tree."
+  }
+}

@@ -1,0 +1,298 @@
+name: Cave endpoint ownership with bounded native diagnostics
+on:
+  push:
+    branches: ['dev/terrain-cave-stop-validation']
+    paths:
+      - '.github/workflows/terrain-cave-stop-validation.yml'
+      - '.github/diagnostics/finalizer/**'
+permissions:
+  contents: read
+concurrency:
+  group: terrain-cave-stop-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  DOTNET_ROLL_FORWARD: LatestMinor
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  PREDATOR_ISLE_TEST_DUMMY_AUDIO: '1'
+  LP_NUM_THREADS: '2'
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: controller
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/diagnostics/finalizer/
+            /.github/workflows/terrain-cave-stop-validation.yml
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: baseline
+          ref: d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.428'
+      - name: Prepare five pinned fixture overlays on the exact original runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          diagnostic_root="$RUNNER_TEMP/finalizer-capture"
+          test ! -e "$diagnostic_root"
+          mkdir -p "$diagnostic_root/administrative"
+          echo "FINALIZER_ROOT=$diagnostic_root" >> "$GITHUB_ENV"
+          test -z "$(git -C controller status --porcelain)"
+          git -C controller rev-parse HEAD > "$diagnostic_root/administrative/controller-commit.txt"
+          git -C controller rev-parse HEAD^{tree} > "$diagnostic_root/administrative/controller-tree.txt"
+          controller_parent=$(git -C controller cat-file -p HEAD | sed -n '/^$/q; s/^parent //p')
+          test "$controller_parent" = 8520860e9ac480fc2575cd5bfd750db4d7343864
+          test "$(git -C controller rev-parse 'HEAD^^{tree}')" = 201276b9ec52ee5cca0e7d4ad352e5d0151fcab3
+          printf '%s\n' "$controller_parent" > "$diagnostic_root/administrative/controller-parent.txt"
+          test "$(git -C controller rev-parse HEAD^:.github/diagnostics/finalizer/Program.cs)" = e8a85fb071e935d66500bbcc67538bd8d46831a3
+          test "$(git -C controller rev-parse HEAD^:.github/workflows/terrain-finalizer-capture.yml)" = 626691c3504b74ca958a618a1cb27630228576b8
+          git -C controller diff --name-only HEAD^ HEAD > "$diagnostic_root/administrative/controller-changed-paths.txt"
+          # Only the fixed diagnostic sources, five inert text overlays and
+          # their recovery documentation may differ from the verified parent.
+          git -C controller diff --exit-code --name-only HEAD^ HEAD -- . \
+            ':(exclude,literal).github/diagnostics/finalizer/Program.cs' \
+            ':(exclude,literal).github/diagnostics/finalizer/guard-cave-endpoint.sh' \
+            ':(exclude,literal).github/workflows/terrain-cave-stop-validation.yml' \
+            ':(exclude,literal).github/diagnostics/finalizer/endpoint-fixture/tools/csharp/CaveEndpointSettlementOracle.cs.txt' \
+            ':(exclude,literal).github/diagnostics/finalizer/endpoint-fixture/tools/csharp/CaveEndpointSettlementCheck.cs.txt' \
+            ':(exclude,literal).github/diagnostics/finalizer/endpoint-fixture/tools/csharp/TerrainStopSettlementCheck.cs.txt' \
+            ':(exclude,literal).github/diagnostics/finalizer/endpoint-fixture/tools/csharp/MigrationChecks.cs.txt' \
+            ':(exclude,literal).github/diagnostics/finalizer/endpoint-fixture/tools/csharp-runner/Program.cs.txt' \
+            ':(exclude,glob)docs/terrain-repair/recovery/cave-endpoint-settlement/**'
+          dotnet --info > "$diagnostic_root/administrative/dotnet-info.txt"
+          cat > "$diagnostic_root/administrative/endpoint-validation.json" <<'JSON'
+          {
+            "schema": 1,
+            "kind": "single-cave-endpoint-ownership-validation",
+            "required_controller_parent": "8520860e9ac480fc2575cd5bfd750db4d7343864",
+            "required_controller_parent_tree": "201276b9ec52ee5cca0e7d4ad352e5d0151fcab3",
+            "runtime_base_commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+            "runtime_base_tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
+            "fixture_manifest_blob": "d703cc8a95e938bfa07baf20867d91a0fa5c938e",
+            "fixture_source_files": 5,
+            "diagnostic_observer_blob": "566ecc53ed416c84d9225e3a92ee4e4dea81e98d",
+            "native_mode": "live-cave-stop-settlement",
+            "game_invocations_max": 1,
+            "native_deadline_seconds": 360,
+            "native_memory_limit_mib": 2048,
+            "prior_live_candidate_or_baseline_replayed": false,
+            "production_or_assets_changed": false,
+            "canonical_selection_failure": "Preserved as failure without an alternate mouth or retry.",
+            "scope": "Exact d222 runtime with five explicit test-only source overlays and the unchanged diagnostic observer. The controller checkout is sparse and is never the game source. Existing live gates and all native, error, input, binary, dump and cleanup gates remain required. This is endpoint ownership validation, not performance acceptance or proof that the earlier native134 cause is resolved.",
+            "postrun_generated_outputs": [
+              "data/csharp_check_live-cave-stop-settlement_latest.json",
+              "data/csharp_runner_latest.json"
+            ]
+          }
+          JSON
+          test "$(git -C controller hash-object .github/diagnostics/finalizer/RuntimeReceipt.cs)" = 566ecc53ed416c84d9225e3a92ee4e4dea81e98d
+          test "$(git -C controller hash-object .github/diagnostics/finalizer/Program.cs)" = 28eeb200edf3a26925a22e856939ab4d43d2396d
+          test "$(git -C controller hash-object .github/diagnostics/finalizer/FinalizerDiagnostic.csproj)" = dd48465b3f4675847b71f43a8c4fe803b288f984
+          test "$(git -C controller hash-object .github/diagnostics/finalizer/DumpStorage.cs)" = ec8b06ea96d353812fc75c27841ffe0a58efd07a
+          test "$(git -C controller hash-object .github/diagnostics/finalizer/dump-storage.sh)" = ddad463eede418e666fd250a335cafa2c1a531be
+          test "$(git -C controller hash-object .github/diagnostics/finalizer/guard-cave-endpoint.sh)" = 7bea2dd25bc42289649c1f7930b11afe5482d191
+          test "$(git -C controller rev-parse HEAD:docs/terrain-repair/recovery/cave-endpoint-settlement/fixture-proposal.json)" = d703cc8a95e938bfa07baf20867d91a0fa5c938e
+          source_guard="$GITHUB_WORKSPACE/controller/.github/diagnostics/finalizer/guard-cave-endpoint.sh"
+          echo "ENDPOINT_SOURCE_GUARD=$source_guard" >> "$GITHUB_ENV"
+          target="$GITHUB_WORKSPACE/baseline"
+          test "$(git -C "$target" rev-parse HEAD)" = d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+          test "$(git -C "$target" rev-parse HEAD^{tree})" = 9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325
+          test -z "$(git -C "$target" status --porcelain)"
+          test ! -e "$target/override.cfg"
+          test ! -L "$target/override.cfg"
+          test "$(git -C "$target" hash-object tools/csharp-runner/Program.cs)" = e8bde014a65e7eacbabc7061419012973e1776e9
+          git -C "$target" rev-parse HEAD^{tree} > "$diagnostic_root/administrative/baseline-tree.txt"
+          cp "$target/NuGet.Config" "$diagnostic_root/administrative/baseline-NuGet.original.txt"
+          # Identical, explicit public restore policy; no runtime settings change.
+          cat > "$target/NuGet.Config" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration><packageSources><clear/><add key="nuget.org" value="https://api.nuget.org/v3/index.json"/></packageSources></configuration>
+          XML
+          cp "$target/NuGet.Config" "$diagnostic_root/administrative/baseline-NuGet.actual.txt"
+          while read -r expected relative; do
+            overlay=".github/diagnostics/finalizer/endpoint-fixture/$relative.txt"
+            test "$(git -C controller hash-object "$overlay")" = "$expected"
+            cp "controller/$overlay" "$target/$relative"
+            printf '%s %s\n' "$expected" "$relative"
+          done <<'OVERLAYS'
+          a640d3d8f1482360f661963d0f947aaf9e0c89bc tools/csharp/CaveEndpointSettlementOracle.cs
+          3685cbe6a3fe83b71e704fce6a775cc89099db06 tools/csharp/CaveEndpointSettlementCheck.cs
+          28f90e87434a7079a86b59168c6b77d59492a9f7 tools/csharp/TerrainStopSettlementCheck.cs
+          423cd70bda43eca538ec5e2772c4fa5e1b16721d tools/csharp/MigrationChecks.cs
+          2a73fbde46a9bbf51ada86fa38b8b571aa62ae0f tools/csharp-runner/Program.cs
+          OVERLAYS
+          cp controller/.github/diagnostics/finalizer/RuntimeReceipt.cs "$target/tools/csharp/NativeFinalizerRuntimeReceipt.cs"
+          bash "$source_guard" "$target" before > "$diagnostic_root/administrative/baseline-preparation-guards.txt" 2>&1
+          cp baseline/NuGet.Config "$diagnostic_root/restore.config"
+      - name: Install pinned tools before any game launch
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y gdb dosfstools
+          dpkg-query -W --showformat='${Package}=${Version}\n' dosfstools util-linux > "$FINALIZER_ROOT/administrative/storage-tools.txt"
+          for tool in mkfs.fat losetup mount umount fallocate findmnt; do
+            sha256sum "$(command -v "$tool")"
+          done > "$FINALIZER_ROOT/administrative/storage-tools.sha256"
+          /usr/bin/gdb --version > "$FINALIZER_ROOT/administrative/gdb-version.txt"
+          sha256sum /usr/bin/gdb > "$FINALIZER_ROOT/administrative/gdb.sha256"
+          dotnet tool install dotnet-dump --version 10.0.750501 --tool-path "$RUNNER_TEMP/finalizer-tools" --configfile "$FINALIZER_ROOT/restore.config"
+          "$RUNNER_TEMP/finalizer-tools/dotnet-dump" --version > "$FINALIZER_ROOT/administrative/dotnet-dump-version.txt"
+          find "$RUNNER_TEMP/finalizer-tools" -type f -print0 | sort -z | xargs -0 sha256sum > "$FINALIZER_ROOT/administrative/dotnet-dump-files.sha256"
+          echo "DUMP_TOOL=$RUNNER_TEMP/finalizer-tools/dotnet-dump" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/finalizer-engine"
+          curl --fail --location --retry 3 --retry-delay 2 'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' --output "$RUNNER_TEMP/finalizer-godot.zip"
+          printf '%s  %s\n' 3708d74f19a66b7139f6ba0055ccab0bbc2ed771c3752426fe59046c1b086a17 "$RUNNER_TEMP/finalizer-godot.zip" | sha256sum --check -
+          sha256sum "$RUNNER_TEMP/finalizer-godot.zip" > "$FINALIZER_ROOT/administrative/godot-archive.sha256"
+          unzip -q "$RUNNER_TEMP/finalizer-godot.zip" -d "$RUNNER_TEMP/finalizer-engine"
+          engine="$RUNNER_TEMP/finalizer-engine/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64"
+          chmod +x "$engine"
+          printf '%s  %s\n' 2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1 "$engine" | sha256sum --check -
+          sha256sum "$engine" > "$FINALIZER_ROOT/administrative/godot.sha256"
+          echo "GODOT_BIN=$engine" >> "$GITHUB_ENV"
+      - name: Compile pure controller and verify parser controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          diagnostic_project="$GITHUB_WORKSPACE/controller/.github/diagnostics/finalizer/FinalizerDiagnostic.csproj"
+          dotnet restore "$diagnostic_project" --configfile "$FINALIZER_ROOT/restore.config" --nologo
+          dotnet build "$diagnostic_project" --no-restore --configuration Release --nologo -m:1 -p:UseSharedCompilation=false -warnaserror
+          helper="$GITHUB_WORKSPACE/controller/.github/diagnostics/finalizer/bin/Release/net8.0/FinalizerDiagnostic.dll"
+          sha256sum "$helper" "${helper%.dll}.pdb" > "$FINALIZER_ROOT/administrative/helper.sha256"
+          echo "FINALIZER_HELPER=$helper" >> "$GITHUB_ENV"
+          dotnet "$helper" self-check | tee "$FINALIZER_ROOT/administrative/parser-controls.txt"
+      - name: Prepare and verify bounded private dump storage before any child
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          storage_root=$(realpath -m -- "$RUNNER_TEMP/finalizer-dump-storage")
+          echo "PREDATOR_FINALIZER_STORAGE_ROOT=$storage_root" >> "$GITHUB_ENV"
+          test "$(git -C controller hash-object .github/diagnostics/finalizer/dump-storage.sh)" = ddad463eede418e666fd250a335cafa2c1a531be
+          bash controller/.github/diagnostics/finalizer/dump-storage.sh prepare "$storage_root" 2>&1 | tee "$FINALIZER_ROOT/administrative/storage-prepare.log"
+          dotnet "$FINALIZER_HELPER" storage-proof "$storage_root" control "$FINALIZER_ROOT/administrative/storage-control.json"
+          dotnet "$FINALIZER_HELPER" storage-proof "$storage_root" game "$FINALIZER_ROOT/administrative/storage-game.json"
+      - name: Prove bootstrap identity then one automatic synthetic crash before gameplay
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          # One harmless child must first prove its actual identity with exit0.
+          # Then one deliberate synthetic child must terminate nonzero; only
+          # this control treats verified exception/capture as expected success.
+          dotnet "$FINALIZER_HELPER" control "$DUMP_TOOL" /usr/bin/gdb "$FINALIZER_ROOT/control"
+      - name: Build exact runtime with pinned fixture; preserve original controller controls
+        timeout-minutes: 18
+        shell: bash
+        run: |
+          set -euo pipefail
+          for role in baseline; do
+            target="$GITHUB_WORKSPACE/$role"
+            (
+              cd "$target"
+              dotnet restore PredatorIsle.csproj --nologo 2>&1 | tee "$FINALIZER_ROOT/administrative/$role-restore.log"
+              dotnet build PredatorIsle.csproj --no-restore --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror 2>&1 | tee "$FINALIZER_ROOT/administrative/$role-build.log"
+              dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror 2>&1 | tee "$FINALIZER_ROOT/administrative/$role-runner-build.log"
+              sha256sum .godot/mono/temp/bin/Debug/PredatorIsle.dll .godot/mono/temp/bin/Debug/PredatorIsle.pdb tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.pdb > "$FINALIZER_ROOT/administrative/$role-compiled.sha256"
+              # Existing 91 native-guard and 74 throughput-controller controls:
+              # unchanged assertions; no gameplay or benchmark invocation.
+              dotnet tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll native-guard-checks --output "$FINALIZER_ROOT/administrative/native-guard-controls" 2>&1 | tee "$FINALIZER_ROOT/administrative/native-guard-controls.log"
+              dotnet tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll throughput-controller-checks --output "$FINALIZER_ROOT/administrative/throughput-controller-controls" 2>&1 | tee "$FINALIZER_ROOT/administrative/throughput-controller-controls.log"
+              sha256sum --check "$FINALIZER_ROOT/administrative/$role-compiled.sha256"
+              bash .github/scripts/import-godot.sh "$GODOT_BIN" . "$FINALIZER_ROOT/administrative/$role-import.log"
+              sha256sum --check "$FINALIZER_ROOT/administrative/$role-compiled.sha256"
+              bash "$ENDPOINT_SOURCE_GUARD" "$target" before
+            )
+          done
+      - name: One original-runtime cave endpoint; preserve any failed selection or native outcome
+        timeout-minutes: 18
+        shell: bash
+        run: |
+          set -euo pipefail
+          for role in baseline; do
+            target="$GITHUB_WORKSPACE/$role"
+            source=d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+            (
+              cd "$target"
+              bash "$ENDPOINT_SOURCE_GUARD" "$target" before
+              sha256sum --check "$FINALIZER_ROOT/administrative/$role-compiled.sha256"
+            )
+            set +e
+            dotnet "$FINALIZER_HELPER" game-endpoint "$target" "$GODOT_BIN" "$source" "$DUMP_TOOL" /usr/bin/gdb "$FINALIZER_ROOT/$role"
+            diagnostic_status=$?
+            (
+              set -e
+              cd "$target"
+              sha256sum --check "$FINALIZER_ROOT/administrative/$role-compiled.sha256"
+              # Exact two outputs for this mode only; all fixture/observer pins,
+              # original tracked inputs and native guards remain strict.
+              bash "$ENDPOINT_SOURCE_GUARD" "$target" after
+            ) > "$FINALIZER_ROOT/administrative/$role-after-guards.txt" 2>&1
+            guard_status=$?
+            set -e
+            printf '%s\n' "diagnostic_exit=$diagnostic_status" "after_guard_exit=$guard_status" > "$FINALIZER_ROOT/administrative/$role-exits.txt"
+            if test "$diagnostic_status" -ne 0; then exit "$diagnostic_status"; fi
+            if test "$guard_status" -ne 0; then exit "$guard_status"; fi
+          done
+      - name: Release private storage only after completed ownership and private cleanup
+        if: always()
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          storage_root=$(realpath -m -- "$RUNNER_TEMP/finalizer-dump-storage")
+          if test ! -e "$storage_root"; then
+            printf '%s\n' 'FINALIZER_STORAGE: no prepared storage exists; no release attempted.'
+            exit 0
+          fi
+          if test -z "${FINALIZER_HELPER:-}" || test ! -f "$FINALIZER_HELPER"; then
+            printf '%s\n' 'FINALIZER_STORAGE: ownership verifier unavailable; storage retained for hosted-runner teardown.'
+            exit 1
+          fi
+          test "$(git -C controller hash-object .github/diagnostics/finalizer/dump-storage.sh)" = ddad463eede418e666fd250a335cafa2c1a531be
+          # This command fails closed on a missing/malformed capture after any
+          # recorded launch, or an unfinished native/analysis owner.
+          if ! dotnet "$FINALIZER_HELPER" storage-release-check "$FINALIZER_ROOT" "$FINALIZER_ROOT/administrative/storage-release.json"; then
+            printf '%s\n' 'FINALIZER_STORAGE: unresolved ownership or private cleanup; no unmount, detach, or deletion attempted.'
+            exit 1
+          fi
+          set +e
+          bash controller/.github/diagnostics/finalizer/dump-storage.sh cleanup "$storage_root" 2>&1 | tee "$FINALIZER_ROOT/administrative/storage-cleanup.log"
+          cleanup_codes=("${PIPESTATUS[@]}")
+          set -e
+          complete=false
+          if test "${cleanup_codes[0]}" -eq 0; then complete=true; fi
+          printf '{"all_storage_cleanup_completed":%s,"cleanup_exit":%s,"log_exit":%s,"scope":"Ordinary unmount, verified detach and image deletion only after C# release permission; no force or lazy unmount. Original capture outcome remains unchanged."}\n' "$complete" "${cleanup_codes[0]}" "${cleanup_codes[1]}" > "$FINALIZER_ROOT/administrative/storage-cleanup.json"
+          test "${cleanup_codes[0]}" -eq 0
+          test "${cleanup_codes[1]}" -eq 0
+      - name: Emit bounded critical evidence even after native failure
+        if: always()
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          if test -n "${FINALIZER_HELPER:-}" && test -f "$FINALIZER_HELPER"; then
+            dotnet "$FINALIZER_HELPER" emit "$RUNNER_TEMP/finalizer-capture"
+          else
+            printf '%s\n' 'FINALIZER_EVIDENCE: controller was not built; no capture is claimed. Setup/build logs and available administrative evidence remain authoritative.'
+          fi
+      - name: Preserve only scripted text and JSON; never heaps, cores, or raw crash JSON
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: terrain-cave-stop-diagnostic-text
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/finalizer-capture/administrative/
+            ${{ runner.temp }}/finalizer-capture/control/evidence/
+            ${{ runner.temp }}/finalizer-capture/baseline/evidence/
