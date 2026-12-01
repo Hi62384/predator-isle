@@ -8,6 +8,7 @@ if (args.Length > 0 && args[0] == "throughput-capture") return await ThroughputC
 if (args.Length > 0 && args[0] == "throughput-controller-checks") return await ThroughputCaptureChecks.RunAsync(args[1..]);
 if (args.Length > 0 && args[0] == "throughput-controller-child") return await ThroughputCaptureChecks.ChildAsync(args[1..]);
 if (args.Length > 0 && args[0] == "native-guard-checks") return NativeCheckGuardChecks.Run(args[1..]);
+if (args.Length > 0 && args[0] == "process-memory-observation-checks") return LinuxProcessMemoryObservationChecks.Run(args[1..]);
 
 var root = new DirectoryInfo(Directory.GetCurrentDirectory());
 while (root != null && !File.Exists(Path.Combine(root.FullName, "project.godot"))) root = root.Parent;
@@ -178,11 +179,13 @@ foreach (string mode in modes)
     int deadlineSeconds=explicitScene?sceneMode.Deadline:mode=="network" ? 360 :
         mode=="gpu-materials" && (testRenderer is "forward_plus" or "mobile") ? 300 : 180;
     DateTime started = DateTime.UtcNow; long peak = 0; string failure = "";
-    // Retain only observations from the existing probe; no extra memory read,
-    // timer, acceptance comparison, process or polling wake-up is introduced.
+    // Preserve the existing acceptance probe. This mode alone also records a
+    // bounded Linux status read at that same poll; no extra timer or wake-up.
     const int privateSampleCapacity=640;
     Queue<object>? privateSamples=mode=="terrain-rendered-motion"?new(privateSampleCapacity):null;
     long privateSampleCount=0,privateSampleClock=0;
+    long statusValidSamples=0,statusUnavailableSamples=0,statusInvalidSamples=0;
+    double statusCaptureMilliseconds=0;object? memoryCollectorIdentity=null;
     int? nativePid=null,nativeExitCode=null;bool nativeJoined=false,pipesDrained=false;
     DateTime? nativeCompletedUtc=null;
     string output="",errors="";string? engineLog=null;
@@ -196,6 +199,11 @@ foreach (string mode in modes)
         else
         {
             invocationInputs??=before;
+            if(privateSamples is not null)
+            {
+                memoryCollectorIdentity=LinuxProcessMemoryObservation.CollectorIdentity();
+                ThroughputCapture.SaveNew(prefix+".collector-runtime.json",memoryCollectorIdentity);
+            }
             using var process=new Process{StartInfo=start};
             Task<string>? stdout=null,stderr=null;
             try
@@ -211,12 +219,17 @@ foreach (string mode in modes)
                     peak=Math.Max(peak,usedBytes);
                     if(privateSamples is not null)
                     {
+                        double sampledElapsedMilliseconds=Stopwatch.GetElapsedTime(privateSampleClock).TotalMilliseconds;
+                        var status=LinuxProcessMemoryObservation.Capture(process);
+                        statusCaptureMilliseconds+=status.capture_ms;
+                        if(status.valid)statusValidSamples++;else if(status.availability=="invalid")statusInvalidSamples++;else statusUnavailableSamples++;
                         if(privateSamples.Count==privateSampleCapacity)privateSamples.Dequeue();
                         privateSamples.Enqueue(new
                         {
                             sample=++privateSampleCount,
-                            elapsed_ms=Stopwatch.GetElapsedTime(privateSampleClock).TotalMilliseconds,
-                            private_bytes=usedBytes,exceeds_memory_limit=usedBytes>memoryLimitMiB*1024L*1024
+                            elapsed_ms=sampledElapsedMilliseconds,
+                            private_bytes=usedBytes,exceeds_memory_limit=usedBytes>memoryLimitMiB*1024L*1024,
+                            linux_status=status
                         });
                     }
                     if((DateTime.UtcNow-started).TotalSeconds>deadlineSeconds||usedBytes>memoryLimitMiB*1024L*1024)
@@ -319,7 +332,16 @@ foreach (string mode in modes)
             capacity=privateSampleCapacity,total_samples=privateSampleCount,
             retained_samples=privateSamples.Count,omitted_earlier_samples=privateSampleCount-privateSamples.Count,
             sample_period_ms=500,samples=privateSamples.ToArray(),
-            scope="Existing Process.PrivateMemorySize64 samples for this owned PID only, taken after WaitForExit(500). Elapsed time includes sampling/scheduling overhead; these are not exact periodic or absolute peak measurements. The last and bound-breaching sample are retained before the unchanged acceptance comparison. No managed/native/renderer attribution or descendant-tree total is inferred."
+            collector_runtime=memoryCollectorIdentity,collector_runtime_file=prefix+".collector-runtime.json",
+            linux_status_summary=new
+            {
+                valid_samples=statusValidSamples,unavailable_samples=statusUnavailableSamples,invalid_samples=statusInvalidSamples,
+                all_observed_samples_valid=privateSampleCount>0&&statusValidSamples==privateSampleCount,
+                total_status_capture_ms=statusCaptureMilliseconds,maximum_status_read_bytes=LinuxProcessMemoryObservation.MaximumStatusBytes,
+                selected_fields=new[]{"VmData","VmRSS","VmSize","RssAnon","RssFile","RssShmem"},
+                scope="One bounded procfs status read after each original memory sample, only for this mode; no smaps, ptrace, new timer or resource walk. Fields are converted from exact kB units to bytes. Missing, duplicate, malformed, overflowed, capped or unavailable reads never yield partial valid fields. capture_ms includes the status read, parsing and owned-process exit checks, but excludes record serialization and receipt flushing. Total overhead is for all samples, including any retired from the640-record FIFO. Status and original memory reads are sequential, not atomic. Neither VmData minus VmRSS nor process bytes minus renderer/CLR counters is treated as a memory-domain decomposition."
+            },
+            scope="Existing Process.PrivateMemorySize64 samples for this owned PID only, taken after WaitForExit(500). The original value/comparison/deadline remain authoritative. The additional bounded status observation adds measured overhead to the existing poll; no extra wake-up or changed limit is introduced. Elapsed time includes sampling/scheduling overhead and is not an exact periodic or absolute peak measurement. The last and bound-breaching sample are retained before the unchanged acceptance comparison. Status absence makes this observation incomplete, not a clean memory attribution. No managed/native/renderer attribution or descendant-tree total is inferred."
         },
         environment_messages = environmentMessages, log_prefix = prefix, failure });
     Console.WriteLine($"{mode}: {(ok ? "PASS" : "FAIL")}; sampled private peak {(peak > 0 ? (peak / 1048576.0).ToString("F1") + " MiB" : "unsampled")}");

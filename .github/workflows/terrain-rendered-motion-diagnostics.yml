@@ -1,4 +1,4 @@
-name: Rendered terrain first-draw memory observation
+name: Rendered terrain virtual and resident memory observation
 on:
   push:
     branches: ['dev/terrain-rendered-motion-diagnostics']
@@ -7,13 +7,12 @@ on:
       - 'tools/csharp/TerrainRenderedMotionObserver.cs'
       - 'tools/csharp/terrain_rendered_motion_diagnostic.tscn'
       - 'tools/csharp-runner/Program.cs'
-      - '.github/diagnostics/rendered-motion/read-saved-startup-evidence.py'
-      - '.github/diagnostics/rendered-motion/read-saved-transition-profiles.py'
+      - 'tools/csharp-runner/LinuxProcessMemoryObservation.cs'
+      - 'tools/csharp-runner/LinuxProcessMemoryObservationChecks.cs'
       - 'docs/terrain-repair/recovery/focused-regressions/rendered-motion-diagnostic-integration.json'
 
 permissions:
   contents: read
-  actions: read
 
 concurrency:
   group: terrain-rendered-motion-${{ github.ref }}
@@ -29,18 +28,18 @@ env:
 
 jobs:
   observe:
-    name: One original route with bounded first-draw and private-memory observation
+    name: One original route with bounded Linux process-memory observation
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     defaults:
       run:
         shell: bash
     steps:
-      - name: Check out the reviewed child of the preserved startup failure
+      - name: Check out the reviewed child of the preserved first-draw failure
         id: checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          fetch-depth: 4
+          fetch-depth: 6
           persist-credentials: false
 
       - name: Install the reviewed .NET 8 SDK
@@ -56,13 +55,17 @@ jobs:
           mkdir -p "$evidence"
           base=d222ebe6b6aa3db531c5f249e13c26a6a14044e6
           prior_probe=3c4548dbeb3cf5926f6ba40da9a30eba718a5b69
-          activation_parent=17b8463b0b9b2325c4f8a6725445e1941e8f7f59
+          prior_startup_failure=17b8463b0b9b2325c4f8a6725445e1941e8f7f59
+          prior_draw_probe=7c7deb239b6d3f7a878f971f6e18c80e31c28ea6
+          activation_parent=2a1ce342b3cf4ac834a831519ab83c59278a378e
           git rev-parse HEAD > "$evidence/commit.txt"
           git rev-parse HEAD^{tree} > "$evidence/tree.txt"
           git rev-parse HEAD^ > "$evidence/parent.txt"
-          git ls-tree HEAD -- tools/csharp/TerrainFlightCheck.cs tools/csharp/terrain_flight_check.tscn tools/csharp/TerrainRenderedMotionObserver.cs tools/csharp/terrain_rendered_motion_diagnostic.tscn tools/csharp-runner/Program.cs .github/scripts/import-godot.sh .github/workflows/terrain-rendered-motion-diagnostics.yml .github/diagnostics/rendered-motion/read-saved-startup-evidence.py .github/diagnostics/rendered-motion/read-saved-transition-profiles.py > "$evidence/overlay-blobs.txt"
+          git ls-tree HEAD -- tools/csharp/TerrainFlightCheck.cs tools/csharp/terrain_flight_check.tscn tools/csharp/TerrainRenderedMotionObserver.cs tools/csharp/terrain_rendered_motion_diagnostic.tscn tools/csharp-runner/Program.cs tools/csharp-runner/LinuxProcessMemoryObservation.cs tools/csharp-runner/LinuxProcessMemoryObservationChecks.cs .github/scripts/import-godot.sh .github/workflows/terrain-rendered-motion-diagnostics.yml .github/diagnostics/rendered-motion/read-saved-startup-evidence.py .github/diagnostics/rendered-motion/read-saved-transition-profiles.py > "$evidence/overlay-blobs.txt"
           test "$(git rev-parse HEAD^)" = "$activation_parent"
-          test "$(git rev-parse "$activation_parent^")" = "$prior_probe"
+          test "$(git rev-parse "$activation_parent^")" = "$prior_draw_probe"
+          test "$(git rev-parse "$prior_draw_probe^")" = "$prior_startup_failure"
+          test "$(git rev-parse "$prior_startup_failure^")" = "$prior_probe"
           test "$(git rev-parse "$prior_probe^")" = "$base"
           git merge-base --is-ancestor "$base" HEAD
           test "$(git rev-list --parents -n 1 HEAD | wc -w)" -eq 2
@@ -72,7 +75,9 @@ jobs:
           test "$(git rev-parse "$base":tools/csharp-runner/Program.cs)" = e8bde014a65e7eacbabc7061419012973e1776e9
           test "$(git rev-parse HEAD:tools/csharp/TerrainRenderedMotionObserver.cs)" = ea6b2a4ea3036384b5c739d00338e91091450a9a
           test "$(git rev-parse HEAD:tools/csharp/terrain_rendered_motion_diagnostic.tscn)" = 21c07d812dd6785ee7959051f09a7823ec12d216
-          test "$(git rev-parse HEAD:tools/csharp-runner/Program.cs)" = 8d7c9f59b61e454ca0ee28f6aba31fcf58bb3ecb
+          test "$(git rev-parse HEAD:tools/csharp-runner/Program.cs)" = 24c50427cd2cd811568c0139a88b0f1d211d9ea0
+          test "$(git rev-parse HEAD:tools/csharp-runner/LinuxProcessMemoryObservation.cs)" = 444be427dccd85409e3c7a93d19cf90bc3e547be
+          test "$(git rev-parse HEAD:tools/csharp-runner/LinuxProcessMemoryObservationChecks.cs)" = ea0dee2bab8e375849b7b5dca16e1ae3300391b9
           test "$(git rev-parse HEAD:.github/scripts/import-godot.sh)" = 85d6a1d119ecb731fd7fe10ce4d11b08759e0ac9
           test "$(git rev-parse HEAD:.github/diagnostics/rendered-motion/read-saved-startup-evidence.py)" = d180e4560ff74d25aa1feaa5dd7ad28b79240cb8
           test "$(git rev-parse HEAD:.github/diagnostics/rendered-motion/read-saved-transition-profiles.py)" = 4fadf942e3d43ac797d88391ca7d8e5e632a2cdb
@@ -84,9 +89,8 @@ jobs:
           import pathlib,sys
           expected={
             ".github/workflows/terrain-rendered-motion-diagnostics.yml",
-            ".github/diagnostics/rendered-motion/read-saved-startup-evidence.py",
-            ".github/diagnostics/rendered-motion/read-saved-transition-profiles.py",
-            "tools/csharp/TerrainRenderedMotionObserver.cs",
+            "tools/csharp-runner/LinuxProcessMemoryObservation.cs",
+            "tools/csharp-runner/LinuxProcessMemoryObservationChecks.cs",
             "tools/csharp-runner/Program.cs",
             "docs/terrain-repair/recovery/focused-regressions/rendered-motion-diagnostic-integration.json"}
           changed=set(pathlib.Path(sys.argv[1]).read_text().splitlines())
@@ -95,7 +99,9 @@ jobs:
           expected_code={
             "tools/csharp/TerrainRenderedMotionObserver.cs",
             "tools/csharp/terrain_rendered_motion_diagnostic.tscn",
-            "tools/csharp-runner/Program.cs"}
+            "tools/csharp-runner/Program.cs",
+            "tools/csharp-runner/LinuxProcessMemoryObservation.cs",
+            "tools/csharp-runner/LinuxProcessMemoryObservationChecks.cs"}
           code=set(pathlib.Path(sys.argv[2]).read_text().splitlines())
           if code!=expected_code:
               raise SystemExit("Original runtime/fixture delta differs: "+repr({"unexpected":sorted(code-expected_code),"missing":sorted(expected_code-code)}))
@@ -126,29 +132,6 @@ jobs:
           bash "$evidence/capture-source-manifest.sh" > "$evidence/sources-before.sha256"
           sha256sum "$evidence/capture-source-manifest.sh" "$evidence/NuGet.actual.config" > "$evidence/setup-inputs.sha256"
 
-      - name: Read the exact previous saved startup header and display metadata
-        timeout-minutes: 3
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          helper=.github/diagnostics/rendered-motion/read-saved-startup-evidence.py
-          test "$(git hash-object "$helper")" = d180e4560ff74d25aa1feaa5dd7ad28b79240cb8
-          python3 -B "$helper" "$RUNNER_TEMP/terrain-rendered-motion/saved-startup-evidence"
-
-      - name: Read the exact six saved transition workload profiles
-        timeout-minutes: 3
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          directory=.github/diagnostics/rendered-motion
-          test "$(git hash-object "$directory/read-saved-startup-evidence.py")" = d180e4560ff74d25aa1feaa5dd7ad28b79240cb8
-          test "$(git hash-object "$directory/read-saved-transition-profiles.py")" = 4fadf942e3d43ac797d88391ca7d8e5e632a2cdb
-          python3 -B "$directory/read-saved-transition-profiles.py" "$RUNNER_TEMP/terrain-rendered-motion/saved-transition-profiles"
-
       - name: Install and verify the exact Godot ZIP and executable
         run: |
           set -euo pipefail
@@ -176,7 +159,7 @@ jobs:
           sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri libglx-mesa0
           dpkg-query -W -f='${Package} ${Version}\n' xvfb xauth libgl1-mesa-dri libglx-mesa0 > "$RUNNER_TEMP/terrain-rendered-motion/display-packages.txt"
 
-      - name: Build the unchanged runtime plus observer and strict launcher
+      - name: Build the unchanged observed game and revised strict launcher
         id: build
         run: |
           set -euo pipefail
@@ -200,12 +183,14 @@ jobs:
           done
           sha256sum --check --quiet "$evidence/sources-before.sha256"
 
-      - name: Verify the unchanged native guard's pure controls
+      - name: Verify the unchanged native guard and bounded status parser controls
         run: |
           set -euo pipefail
           evidence="$RUNNER_TEMP/terrain-rendered-motion"
           dotnet tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll native-guard-checks \
             --output "$evidence/native-guard-checks" 2>&1 | tee "$evidence/native-guard-checks.log"
+          dotnet tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll process-memory-observation-checks \
+            2>&1 | tee "$evidence/process-memory-observation-checks.log"
 
       - name: Import with exact project restoration and source/PE guards
         id: import
@@ -308,7 +293,7 @@ jobs:
                       event="RENDERED_MOTION_NATIVE_CONTEXT "+json.dumps({"path":str(path),"matching_lines":len(hits),"context_matches_retained":min(8,len(hits)),"context":context})
                       if len(event.encode())<=262144: events.append(event)
                       else: receipt["issues"].append({"path":str(path),"reason":"context exceeds256KiB; completefile preserved"})
-              for ending in (".guard.json",".semantic.json"):
+              for ending in (".guard.json",".semantic.json",".collector-runtime.json"):
                   path=pathlib.Path(prefix+ending); data=read(path)
                   if data is None: continue
                   record=json.loads(data)
