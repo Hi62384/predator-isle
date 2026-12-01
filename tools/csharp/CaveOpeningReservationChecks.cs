@@ -35,6 +35,10 @@ internal static class CaveOpeningReservationChecks
             require(CaveOpeningFootprint.TryVolumes(mouth,regions,out var associated)&&
                 associated.Select(v=>(v.A,v.B,v.Radius,v.Height)).SequenceEqual(volumes.Select(v=>(v.A,v.B,v.Radius,v.Height))),
                 "Surface reservation guessed the wrong canonical opening sweeps.");
+            var influence=CaveOpeningFootprint.Columns(associated);
+            require(reserved.Keys.All(canonical.ContainsKey)&&
+                canonical.Keys.Where(influence.ContainsKey).ToHashSet().SetEquals(reserved.Keys),
+                "Runtime reservation expanded the canonical opening or removed an authorized column inside its influence envelope.");
             require(before.AsSpan().SequenceEqual(GD.VarToBytes(new A{mouth,region})),
                 "Runtime reservation rewrote canonical cave metadata or cache identity.");
             if(index<2)require(reserved.Count<canonical.Count,
@@ -55,11 +59,20 @@ internal static class CaveOpeningReservationChecks
                     if(field.sample(new(x,y,z))>=PortalCaveField.EntranceFillet)continue;
                     affectedSamples++;
                     foreach(float dx in new[]{-4f,0,4f})foreach(float dz in new[]{-4f,0,4f})
-                        require(reserved.ContainsKey(new Vector2I(Mathf.FloorToInt((x+dx)/64),Mathf.FloorToInt((z+dz)/64))),
-                            "A warped/filleted natural opening or its mesh support escaped its reserved columns.");
+                    {
+                        var column=new Vector2I(Mathf.FloorToInt((x+dx)/64),Mathf.FloorToInt((z+dz)/64));
+                        // Full-field containment remains an independent proof.
+                        // The runtime mask additionally preserves every affected
+                        // column within the existing canonical portal domain.
+                        require(influence.ContainsKey(column),
+                            "A warped/filleted natural opening or its mesh support escaped the complete influence envelope.");
+                        if(canonical.ContainsKey(column))require(reserved.ContainsKey(column),
+                            "Runtime optimization removed existing canonical opening geometry or mesh support.");
+                    }
                 }
             }
-            rows.Add(new D{["fixture"]=index,["canonical_columns"]=canonical.Count,["reserved_columns"]=reserved.Count});
+            rows.Add(new D{["fixture"]=index,["canonical_columns"]=canonical.Count,["reserved_columns"]=reserved.Count,
+                ["complete_influence_columns"]=influence.Count});
             if(index==0)CheckCachedCells(canonical,reserved,require);
         }
         require(affectedSamples>1000,"Opening containment checks sampled too little actual canonical air.");
@@ -72,7 +85,7 @@ internal static class CaveOpeningReservationChecks
             "Surface reservation lost segment crossings, parallel edges or degenerate caps.");
         var production=SavedProduction(require);
         return new D{["fixtures"]=rows,["affected_canonical_field_samples"]=affectedSamples,["saved_production"]=production,
-            ["scope"]="Runtime reservation containment across both warp modes and seeds, narrow/negative/anisotropic openings, immutable canonical map bytes and exact retained baked-cell payloads."};
+            ["scope"]="Complete influence-envelope containment across both warp modes and seeds; runtime reservations only shrink the existing canonical portal domain, preserving every authorized affected column, canonical map bytes and retained baked-cell payloads."};
     }
 
     private static CaveErosionPlan.Volume Volume(Vector3 a,Vector3 b,float radius,float height)=>new(a,b,radius,height,default,0);
@@ -121,8 +134,16 @@ internal static class CaveOpeningReservationChecks
                     !seen.Add((mouth["region"].AsVector2I(),mouth["point"].AsVector3())))continue;
                 var canonical=mouth["columns"].AsGodotDictionary();
                 var reserved=CaveWorkload.FootprintColumns(mouth,regions);
-                bool exact=CaveOpeningFootprint.TryVolumes(mouth,regions,out _);if(exact)matched++;
+                bool exact=CaveOpeningFootprint.TryVolumes(mouth,regions,out var volumes);if(exact)matched++;
                 require(reserved.Count>0,"A saved natural entrance lost every surface reservation.");
+                require(reserved.Keys.All(canonical.ContainsKey),
+                    "Runtime optimization expanded a saved production entrance and invalidated its bake.");
+                if(exact)
+                {
+                    var influence=CaveOpeningFootprint.Columns(volumes);
+                    require(canonical.Keys.Where(influence.ContainsKey).ToHashSet().SetEquals(reserved.Keys),
+                        "Production optimization removed a canonically authorized column inside the full influence envelope.");
+                }
                 rows.Add(new D{["mouth"]=mouth["point"],["canonical_columns"]=canonical.Count,
                     ["reserved_columns"]=reserved.Count,["exact_primitive_match"]=exact,
                     ["can_reuse_baked_columns"]=reserved.Keys.All(canonical.ContainsKey)});

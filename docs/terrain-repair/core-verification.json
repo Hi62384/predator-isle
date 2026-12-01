@@ -1,0 +1,1470 @@
+{
+  "scope": "Local correctness and lifecycle evidence. Several suites ran concurrently; their wall times are not controlled performance comparisons. Unchanged subsystems retain the executed assembly identities rather than claiming every suite ran against one final PE. Final pull-request CI rebuilds and tests the integrated source.",
+  "suites": [
+    {
+      "mode": "samplers",
+      "passed": true,
+      "checks": 1358580,
+      "utc": "2026-12-01T02:08:07.8448716Z",
+      "assembly_sha256": "69215ea2c2a2dc1cc30099f5c66aa78227aaccb4fbbe8706651c8ccd73e10bb1"
+    },
+    {
+      "mode": "sampling",
+      "passed": true,
+      "checks": 31737,
+      "utc": "2026-12-01T02:08:09.9685003Z",
+      "assembly_sha256": "69215ea2c2a2dc1cc30099f5c66aa78227aaccb4fbbe8706651c8ccd73e10bb1"
+    },
+    {
+      "mode": "gpu-pipeline",
+      "passed": true,
+      "checks": 118220,
+      "utc": "2026-12-01T02:08:13.4578285Z",
+      "assembly_sha256": "69215ea2c2a2dc1cc30099f5c66aa78227aaccb4fbbe8706651c8ccd73e10bb1"
+    },
+    {
+      "mode": "collision",
+      "passed": true,
+      "checks": 223,
+      "utc": "2026-12-01T02:08:14.0315146Z",
+      "assembly_sha256": "69215ea2c2a2dc1cc30099f5c66aa78227aaccb4fbbe8706651c8ccd73e10bb1"
+    },
+    {
+      "mode": "cave-lifetime",
+      "passed": true,
+      "checks": 395,
+      "utc": "2026-12-01T02:08:32.0713227Z",
+      "assembly_sha256": "69215ea2c2a2dc1cc30099f5c66aa78227aaccb4fbbe8706651c8ccd73e10bb1",
+      "measurements": {
+        "active_regions": 14,
+        "cases": [
+          {
+            "cycle": 0,
+            "probes": 24,
+            "region": "(-1, -2)",
+            "seed": 17,
+            "valid": true
+          },
+          {
+            "cycle": 1,
+            "region": "(0, -1)",
+            "seed": 104746,
+            "valid": false
+          },
+          {
+            "cycle": 2,
+            "probes": 24,
+            "region": "(1, 0)",
+            "seed": 209475,
+            "valid": true
+          },
+          {
+            "cycle": 3,
+            "probes": 24,
+            "region": "(-1, 1)",
+            "seed": 314204,
+            "valid": true
+          },
+          {
+            "cycle": 4,
+            "probes": 24,
+            "region": "(0, 2)",
+            "seed": 418933,
+            "valid": true
+          },
+          {
+            "cycle": 5,
+            "probes": 24,
+            "region": "(1, -2)",
+            "seed": 523662,
+            "valid": true
+          },
+          {
+            "cycle": 6,
+            "region": "(-1, -1)",
+            "seed": 628391,
+            "valid": false
+          },
+          {
+            "cycle": 7,
+            "probes": 24,
+            "region": "(0, 0)",
+            "seed": 733120,
+            "valid": true
+          },
+          {
+            "cycle": 8,
+            "probes": 24,
+            "region": "(1, 1)",
+            "seed": 17,
+            "valid": true
+          },
+          {
+            "cycle": 9,
+            "probes": 24,
+            "region": "(-1, 2)",
+            "seed": 104746,
+            "valid": true
+          },
+          {
+            "cycle": 10,
+            "probes": 24,
+            "region": "(0, -2)",
+            "seed": 209475,
+            "valid": true
+          },
+          {
+            "cycle": 11,
+            "probes": 24,
+            "region": "(1, -1)",
+            "seed": 314204,
+            "valid": true
+          },
+          {
+            "cycle": 12,
+            "probes": 24,
+            "region": "(-1, 0)",
+            "seed": 418933,
+            "valid": true
+          },
+          {
+            "cycle": 13,
+            "probes": 24,
+            "region": "(0, 1)",
+            "seed": 523662,
+            "valid": true
+          },
+          {
+            "cycle": 14,
+            "probes": 24,
+            "region": "(1, 2)",
+            "seed": 628391,
+            "valid": true
+          },
+          {
+            "cycle": 15,
+            "probes": 24,
+            "region": "(-1, -2)",
+            "seed": 733120,
+            "valid": true
+          }
+        ],
+        "cycles": 16,
+        "managed_bytes_after_collection": 2156160,
+        "native_object_counts_after_collection": [
+          1554,
+          1649,
+          1558,
+          1558,
+          1558,
+          1558,
+          1649,
+          1558,
+          1558,
+          1558,
+          1558,
+          1558,
+          1558,
+          1558,
+          1558,
+          1558
+        ],
+        "scope": "One-process production worker disposal/recreation and active-field survival across forced collections. Source resources retained for fixture lifetime; no worker history retained. Collection timings are excluded from performance claims.",
+        "working_set_bytes": 220798976
+      }
+    },
+    {
+      "mode": "mesh-integrity",
+      "passed": true,
+      "checks": 437225,
+      "utc": "2026-12-01T02:08:39.5937993Z",
+      "assembly_sha256": "69215ea2c2a2dc1cc30099f5c66aa78227aaccb4fbbe8706651c8ccd73e10bb1",
+      "measurements": {
+        "field_orientation_disagreements": 0,
+        "geological_refined_edges": 694,
+        "geological_refinement_evaluations": 2390,
+        "inconsistent_winding_edges": 0,
+        "interior_unpaired_edges": 0,
+        "nonmanifold_edges": 0,
+        "orientation_uncertain_triangles": 436,
+        "scope": "Production 2m mesh and collision-source triangles; oriented-manifold topology, field approximation, exact seam cuts and frontier collision outlines. This does not exercise the live physics server.",
+        "source_seed": 1895931209,
+        "triangles": 16919,
+        "verified_shared_faces": 2
+      }
+    },
+    {
+      "mode": "terrain-performance",
+      "passed": true,
+      "checks": 1620,
+      "utc": "2026-12-01T02:08:51.2312744Z",
+      "assembly_sha256": "69215ea2c2a2dc1cc30099f5c66aa78227aaccb4fbbe8706651c8ccd73e10bb1"
+    },
+    {
+      "mode": "terrain-outer-distance-startup",
+      "passed": true,
+      "checks": 6,
+      "utc": "2026-12-01T02:18:39.1511029Z",
+      "assembly_sha256": "785cfd7cb3db7058e01fd4a43d92192f8bdcbc10fb6dfe11c896a0545d719c17",
+      "measurements": {
+        "elapsed_ms": 14755,
+        "first_layer4_visible_ms": 14755,
+        "first_layer5_visible_ms": 14755,
+        "first_ring4_gap_ms": 199,
+        "maximum_workers": 4,
+        "outer_distance_layers": {
+          "inner_three_ready_usec": 8312104,
+          "layers": [
+            {
+              "active_jobs": 0,
+              "chunk_metres": 4000.0,
+              "distance_layer": 1,
+              "first_start_ordinal": 4,
+              "first_started_usec": 7123153,
+              "last_completed_usec": 7366884,
+              "ready": 1,
+              "requested": 1
+            },
+            {
+              "active_jobs": 0,
+              "chunk_metres": 4000.0,
+              "distance_layer": 2,
+              "first_start_ordinal": 1,
+              "first_started_usec": 6558046,
+              "last_completed_usec": 7928391,
+              "ready": 8,
+              "requested": 8
+            },
+            {
+              "active_jobs": 0,
+              "chunk_metres": 4000.0,
+              "distance_layer": 3,
+              "first_start_ordinal": 9,
+              "first_started_usec": 7507069,
+              "last_completed_usec": 8312046,
+              "ready": 16,
+              "requested": 16
+            },
+            {
+              "active_jobs": 0,
+              "chunk_metres": 4000.0,
+              "distance_layer": 4,
+              "first_start_ordinal": 21,
+              "first_started_usec": 7982032,
+              "last_completed_usec": 9039963,
+              "ready": 24,
+              "requested": 24
+            },
+            {
+              "active_jobs": 0,
+              "chunk_metres": 4000.0,
+              "distance_layer": 5,
+              "first_start_ordinal": 41,
+              "first_started_usec": 8406370,
+              "last_completed_usec": 10064056,
+              "ready": 32,
+              "requested": 32
+            },
+            {
+              "active_jobs": 0,
+              "chunk_metres": 4000.0,
+              "distance_layer": 6,
+              "first_start_ordinal": 65,
+              "first_started_usec": 8939395,
+              "last_completed_usec": 10967956,
+              "ready": 40,
+              "requested": 40
+            },
+            {
+              "active_jobs": 0,
+              "chunk_metres": 4000.0,
+              "distance_layer": 7,
+              "first_start_ordinal": 97,
+              "first_started_usec": 9645478,
+              "last_completed_usec": 11883605,
+              "ready": 48,
+              "requested": 48
+            },
+            {
+              "active_jobs": 0,
+              "chunk_metres": 4000.0,
+              "distance_layer": 8,
+              "first_start_ordinal": 137,
+              "first_started_usec": 10230205,
+              "last_completed_usec": 12110767,
+              "ready": 56,
+              "requested": 56
+            }
+          ],
+          "starts": [
+            {
+              "distance_metres": 1606.83455944061,
+              "key": "(-1, 0, 3)",
+              "ordinal": 1
+            },
+            {
+              "distance_metres": 1608.34507816317,
+              "key": "(-1, -1, 3)",
+              "ordinal": 2
+            },
+            {
+              "distance_metres": 1669.68923187256,
+              "key": "(0, -1, 3)",
+              "ordinal": 3
+            },
+            {
+              "distance_metres": 2330.31076812744,
+              "key": "(0, 0, 3)",
+              "ordinal": 4
+            },
+            {
+              "distance_metres": 3930.31076812744,
+              "key": "(0, 1, 3)",
+              "ordinal": 5
+            },
+            {
+              "distance_metres": 3930.31671055416,
+              "key": "(-1, 1, 3)",
+              "ordinal": 6
+            },
+            {
+              "distance_metres": 3993.16544055939,
+              "key": "(1, 0, 3)",
+              "ordinal": 7
+            },
+            {
+              "distance_metres": 3993.77350693762,
+              "key": "(1, -1, 3)",
+              "ordinal": 8
+            },
+            {
+              "distance_metres": 4006.83455944061,
+              "key": "(-2, 0, 3)",
+              "ordinal": 9
+            },
+            {
+              "distance_metres": 4007.44055174455,
+              "key": "(-2, -1, 3)",
+              "ordinal": 10
+            },
+            {
+              "distance_metres": 4069.68923187256,
+              "key": "(0, -2, 3)",
+              "ordinal": 11
+            },
+            {
+              "distance_metres": 4069.69497078371,
+              "key": "(-1, -2, 3)",
+              "ordinal": 12
+            },
+            {
+              "distance_metres": 5602.92003956297,
+              "key": "(1, 1, 3)",
+              "ordinal": 13
+            },
+            {
+              "distance_metres": 5612.67012399501,
+              "key": "(-2, 1, 3)",
+              "ordinal": 14
+            },
+            {
+              "distance_metres": 5701.55598759648,
+              "key": "(1, -2, 3)",
+              "ordinal": 15
+            },
+            {
+              "distance_metres": 5711.13768269923,
+              "key": "(-2, -2, 3)",
+              "ordinal": 16
+            },
+            {
+              "distance_metres": 7930.31076812744,
+              "key": "(0, 2, 3)",
+              "ordinal": 17
+            },
+            {
+              "distance_metres": 7930.31371323233,
+              "key": "(-1, 2, 3)",
+              "ordinal": 18
+            },
+            {
+              "distance_metres": 7993.16544055939,
+              "key": "(2, 0, 3)",
+              "ordinal": 19
+            },
+            {
+              "distance_metres": 7993.46923114063,
+              "key": "(2, -1, 3)",
+              "ordinal": 20
+            },
+            {
+              "distance_metres": 8006.83455944061,
+              "key": "(-3, 0, 3)",
+              "ordinal": 21
+            },
+            {
+              "distance_metres": 8007.13783141589,
+              "key": "(-3, -1, 3)",
+              "ordinal": 22
+            },
+            {
+              "distance_metres": 8069.68923187256,
+              "key": "(0, -3, 3)",
+              "ordinal": 23
+            },
+            {
+              "distance_metres": 8069.69212611006,
+              "key": "(-1, -3, 3)",
+              "ordinal": 24
+            },
+            {
+              "distance_metres": 8878.91880325279,
+              "key": "(1, 2, 3)",
+              "ordinal": 25
+            },
+            {
+              "distance_metres": 8885.07467981028,
+              "key": "(-2, 2, 3)",
+              "ordinal": 26
+            },
+            {
+              "distance_metres": 8907.19015707038,
+              "key": "(2, 1, 3)",
+              "ordinal": 27
+            },
+            {
+              "distance_metres": 8919.4586380739,
+              "key": "(-3, 1, 3)",
+              "ordinal": 28
+            },
+            {
+              "distance_metres": 8969.56321144862,
+              "key": "(2, -2, 3)",
+              "ordinal": 29
+            },
+            {
+              "distance_metres": 8981.74649532439,
+              "key": "(-3, -2, 3)",
+              "ordinal": 30
+            },
+            {
+              "distance_metres": 9003.6245220843,
+              "key": "(1, -3, 3)",
+              "ordinal": 31
+            },
+            {
+              "distance_metres": 9009.69519383023,
+              "key": "(-2, -3, 3)",
+              "ordinal": 32
+            },
+            {
+              "distance_metres": 11259.6857255978,
+              "key": "(2, 2, 3)",
+              "ordinal": 33
+            },
+            {
+              "distance_metres": 11269.3934415891,
+              "key": "(-3, 2, 3)",
+              "ordinal": 34
+            },
+            {
+              "distance_metres": 11358.282355143,
+              "key": "(2, -3, 3)",
+              "ordinal": 35
+            },
+            {
+              "distance_metres": 11367.9058740496,
+              "key": "(-3, -3, 3)",
+              "ordinal": 36
+            },
+            {
+              "distance_metres": 11930.3107681274,
+              "key": "(0, 3, 3)",
+              "ordinal": 37
+            },
+            {
+              "distance_metres": 11930.3127257964,
+              "key": "(-1, 3, 3)",
+              "ordinal": 38
+            },
+            {
+              "distance_metres": 11993.1654405594,
+              "key": "(3, 0, 3)",
+              "ordinal": 39
+            },
+            {
+              "distance_metres": 11993.3679120448,
+              "key": "(3, -1, 3)",
+              "ordinal": 40
+            },
+            {
+              "distance_metres": 12006.8345594406,
+              "key": "(-4, 0, 3)",
+              "ordinal": 41
+            },
+            {
+              "distance_metres": 12007.0368004273,
+              "key": "(-4, -1, 3)",
+              "ordinal": 42
+            },
+            {
+              "distance_metres": 12069.6892318726,
+              "key": "(0, -4, 3)",
+              "ordinal": 43
+            },
+            {
+              "distance_metres": 12069.6911669348,
+              "key": "(-1, -4, 3)",
+              "ordinal": 44
+            },
+            {
+              "distance_metres": 12580.8459675721,
+              "key": "(1, 3, 3)",
+              "ordinal": 45
+            },
+            {
+              "distance_metres": 12585.1912266292,
+              "key": "(-2, 3, 3)",
+              "ordinal": 46
+            },
+            {
+              "distance_metres": 12620.7511669744,
+              "key": "(3, 1, 3)",
+              "ordinal": 47
+            },
+            {
+              "distance_metres": 12633.7412856143,
+              "key": "(-4, 1, 3)",
+              "ordinal": 48
+            },
+            {
+              "distance_metres": 12664.8485079233,
+              "key": "(3, -2, 3)",
+              "ordinal": 49
+            },
+            {
+              "distance_metres": 12677.7934429378,
+              "key": "(-4, -2, 3)",
+              "ordinal": 50
+            },
+            {
+              "distance_metres": 12713.0943672128,
+              "key": "(1, -4, 3)",
+              "ordinal": 51
+            },
+            {
+              "distance_metres": 12717.3944399279,
+              "key": "(-2, -4, 3)",
+              "ordinal": 52
+            },
+            {
+              "distance_metres": 14360.466872085,
+              "key": "(2, 3, 3)",
+              "ordinal": 53
+            },
+            {
+              "distance_metres": 14368.0797146435,
+              "key": "(-3, 3, 3)",
+              "ordinal": 54
+            },
+            {
+              "distance_metres": 14377.9639088331,
+              "key": "(3, 2, 3)",
+              "ordinal": 55
+            },
+            {
+              "distance_metres": 14389.3677768294,
+              "key": "(-4, 2, 3)",
+              "ordinal": 56
+            },
+            {
+              "distance_metres": 14455.3070387186,
+              "key": "(3, -3, 3)",
+              "ordinal": 57
+            },
+            {
+              "distance_metres": 14466.6499382814,
+              "key": "(-4, -3, 3)",
+              "ordinal": 58
+            },
+            {
+              "distance_metres": 14476.4668311758,
+              "key": "(2, -4, 3)",
+              "ordinal": 59
+            },
+            {
+              "distance_metres": 14484.0187039452,
+              "key": "(-3, -4, 3)",
+              "ordinal": 60
+            },
+            {
+              "distance_metres": 15930.3107681274,
+              "key": "(0, 4, 3)",
+              "ordinal": 61
+            },
+            {
+              "distance_metres": 15930.3122342382,
+              "key": "(-1, 4, 3)",
+              "ordinal": 62
+            },
+            {
+              "distance_metres": 15993.1654405594,
+              "key": "(4, 0, 3)",
+              "ordinal": 63
+            },
+            {
+              "distance_metres": 15993.3172731032,
+              "key": "(4, -1, 3)",
+              "ordinal": 64
+            },
+            {
+              "distance_metres": 16006.8345594406,
+              "key": "(-5, 0, 3)",
+              "ordinal": 65
+            },
+            {
+              "distance_metres": 16006.9862623275,
+              "key": "(-5, -1, 3)",
+              "ordinal": 66
+            },
+            {
+              "distance_metres": 16069.6892318726,
+              "key": "(0, -5, 3)",
+              "ordinal": 67
+            },
+            {
+              "distance_metres": 16069.6906852672,
+              "key": "(-1, -5, 3)",
+              "ordinal": 68
+            },
+            {
+              "distance_metres": 16423.1596048018,
+              "key": "(1, 4, 3)",
+              "ordinal": 69
+            },
+            {
+              "distance_metres": 16426.4884974192,
+              "key": "(-2, 4, 3)",
+              "ordinal": 70
+            },
+            {
+              "distance_metres": 16469.0219364467,
+              "key": "(4, 1, 3)",
+              "ordinal": 71
+            },
+            {
+              "distance_metres": 16482.2964221422,
+              "key": "(-5, 1, 3)",
+              "ordinal": 72
+            },
+            {
+              "distance_metres": 16502.8394906187,
+              "key": "(4, -2, 3)",
+              "ordinal": 73
+            },
+            {
+              "distance_metres": 16516.0867961307,
+              "key": "(-5, -2, 3)",
+              "ordinal": 74
+            },
+            {
+              "distance_metres": 16558.3900861358,
+              "key": "(1, -5, 3)",
+              "ordinal": 75
+            },
+            {
+              "distance_metres": 16561.6917975094,
+              "key": "(-2, -5, 3)",
+              "ordinal": 76
+            },
+            {
+              "distance_metres": 16916.5106422313,
+              "key": "(3, 3, 3)",
+              "ordinal": 77
+            },
+            {
+              "distance_metres": 16926.2042750841,
+              "key": "(-4, 3, 3)",
+              "ordinal": 78
+            },
+            {
+              "distance_metres": 17015.0937534475,
+              "key": "(3, -4, 3)",
+              "ordinal": 79
+            },
+            {
+              "distance_metres": 17024.7312546119,
+              "key": "(-4, -4, 3)",
+              "ordinal": 80
+            },
+            {
+              "distance_metres": 17823.1729759117,
+              "key": "(2, 4, 3)",
+              "ordinal": 81
+            },
+            {
+              "distance_metres": 17829.3073570279,
+              "key": "(-3, 4, 3)",
+              "ordinal": 82
+            },
+            {
+              "distance_metres": 17851.3632445307,
+              "key": "(4, 2, 3)",
+              "ordinal": 83
+            },
+            {
+              "distance_metres": 17863.6105390926,
+              "key": "(-5, 2, 3)",
+              "ordinal": 84
+            },
+            {
+              "distance_metres": 17913.7161166549,
+              "key": "(4, -3, 3)",
+              "ordinal": 85
+            },
+            {
+              "distance_metres": 17925.9208107227,
+              "key": "(-5, -3, 3)",
+              "ordinal": 86
+            },
+            {
+              "distance_metres": 17947.8579716108,
+              "key": "(2, -5, 3)",
+              "ordinal": 87
+            },
+            {
+              "distance_metres": 17953.9497512724,
+              "key": "(-3, -5, 3)",
+              "ordinal": 88
+            },
+            {
+              "distance_metres": 19930.3107681274,
+              "key": "(0, 5, 3)",
+              "ordinal": 89
+            },
+            {
+              "distance_metres": 19930.3119399908,
+              "key": "(-1, 5, 3)",
+              "ordinal": 90
+            },
+            {
+              "distance_metres": 19940.1810035352,
+              "key": "(3, 4, 3)",
+              "ordinal": 91
+            },
+            {
+              "distance_metres": 19948.4053825586,
+              "key": "(-4, 4, 3)",
+              "ordinal": 92
+            },
+            {
+              "distance_metres": 19952.7856659966,
+              "key": "(4, 3, 3)",
+              "ordinal": 93
+            },
+            {
+              "distance_metres": 19963.7438281851,
+              "key": "(-5, 3, 3)",
+              "ordinal": 94
+            },
+            {
+              "distance_metres": 19993.1654405594,
+              "key": "(5, 0, 3)",
+              "ordinal": 95
+            },
+            {
+              "distance_metres": 19993.2868964214,
+              "key": "(5, -1, 3)",
+              "ordinal": 96
+            },
+            {
+              "distance_metres": 20006.8345594406,
+              "key": "(-6, 0, 3)",
+              "ordinal": 97
+            },
+            {
+              "distance_metres": 20006.9559323218,
+              "key": "(-6, -1, 3)",
+              "ordinal": 98
+            },
+            {
+              "distance_metres": 20036.4352858258,
+              "key": "(4, -4, 3)",
+              "ordinal": 99
+            },
+            {
+              "distance_metres": 20047.3477240079,
+              "key": "(-5, -4, 3)",
+              "ordinal": 100
+            },
+            {
+              "distance_metres": 20051.7063935613,
+              "key": "(3, -5, 3)",
+              "ordinal": 101
+            },
+            {
+              "distance_metres": 20059.8850481935,
+              "key": "(-4, -5, 3)",
+              "ordinal": 102
+            },
+            {
+              "distance_metres": 20069.6892318726,
+              "key": "(0, -6, 3)",
+              "ordinal": 103
+            },
+            {
+              "distance_metres": 20069.6903955976,
+              "key": "(-1, -6, 3)",
+              "ordinal": 104
+            },
+            {
+              "distance_metres": 20326.4029663346,
+              "key": "(1, 5, 3)",
+              "ordinal": 105
+            },
+            {
+              "distance_metres": 20329.0927121912,
+              "key": "(-2, 5, 3)",
+              "ordinal": 106
+            },
+            {
+              "distance_metres": 20375.8191753764,
+              "key": "(5, 1, 3)",
+              "ordinal": 107
+            },
+            {
+              "distance_metres": 20389.2317614687,
+              "key": "(-6, 1, 3)",
+              "ordinal": 108
+            },
+            {
+              "distance_metres": 20403.1623719853,
+              "key": "(5, -2, 3)",
+              "ordinal": 109
+            },
+            {
+              "distance_metres": 20416.5569950677,
+              "key": "(-6, -2, 3)",
+              "ordinal": 110
+            },
+            {
+              "distance_metres": 20463.0837387628,
+              "key": "(1, -6, 3)",
+              "ordinal": 111
+            },
+            {
+              "distance_metres": 20465.7555211301,
+              "key": "(-2, -6, 3)",
+              "ordinal": 112
+            },
+            {
+              "distance_metres": 21473.4249963598,
+              "key": "(2, 5, 3)",
+              "ordinal": 113
+            },
+            {
+              "distance_metres": 21478.5168709664,
+              "key": "(-3, 5, 3)",
+              "ordinal": 114
+            },
+            {
+              "distance_metres": 21508.5214092614,
+              "key": "(5, 2, 3)",
+              "ordinal": 115
+            },
+            {
+              "distance_metres": 21521.228077596,
+              "key": "(-6, 2, 3)",
+              "ordinal": 116
+            },
+            {
+              "distance_metres": 21560.3002908721,
+              "key": "(5, -3, 3)",
+              "ordinal": 117
+            },
+            {
+              "distance_metres": 21572.9764610224,
+              "key": "(-6, -3, 3)",
+              "ordinal": 118
+            },
+            {
+              "distance_metres": 21602.8498033036,
+              "key": "(2, -6, 3)",
+              "ordinal": 119
+            },
+            {
+              "distance_metres": 21607.9111791537,
+              "key": "(-3, -6, 3)",
+              "ordinal": 120
+            },
+            {
+              "distance_metres": 22573.3502603894,
+              "key": "(4, 4, 3)",
+              "ordinal": 121
+            },
+            {
+              "distance_metres": 22583.0368591653,
+              "key": "(-5, 4, 3)",
+              "ordinal": 122
+            },
+            {
+              "distance_metres": 22671.9265352123,
+              "key": "(4, -5, 3)",
+              "ordinal": 123
+            },
+            {
+              "distance_metres": 22681.5710351436,
+              "key": "(-5, -5, 3)",
+              "ordinal": 124
+            },
+            {
+              "distance_metres": 23260.5525428517,
+              "key": "(3, 5, 3)",
+              "ordinal": 125
+            },
+            {
+              "distance_metres": 23267.6033027021,
+              "key": "(-4, 5, 3)",
+              "ordinal": 126
+            },
+            {
+              "distance_metres": 23282.1601093557,
+              "key": "(5, 3, 3)",
+              "ordinal": 127
+            },
+            {
+              "distance_metres": 23293.8992895763,
+              "key": "(-6, 3, 3)",
+              "ordinal": 128
+            },
+            {
+              "distance_metres": 23353.8875240838,
+              "key": "(5, -4, 3)",
+              "ordinal": 129
+            },
+            {
+              "distance_metres": 23365.5906675352,
+              "key": "(-6, -4, 3)",
+              "ordinal": 130
+            },
+            {
+              "distance_metres": 23380.0864658061,
+              "key": "(3, -6, 3)",
+              "ordinal": 131
+            },
+            {
+              "distance_metres": 23387.1011885124,
+              "key": "(-4, -6, 3)",
+              "ordinal": 132
+            },
+            {
+              "distance_metres": 23930.3107681274,
+              "key": "(0, 6, 3)",
+              "ordinal": 133
+            },
+            {
+              "distance_metres": 23930.3117441115,
+              "key": "(-1, 6, 3)",
+              "ordinal": 134
+            },
+            {
+              "distance_metres": 23993.1654405594,
+              "key": "(6, 0, 3)",
+              "ordinal": 135
+            },
+            {
+              "distance_metres": 23993.2666481055,
+              "key": "(6, -1, 3)",
+              "ordinal": 136
+            },
+            {
+              "distance_metres": 24006.8345594406,
+              "key": "(-7, 0, 3)",
+              "ordinal": 137
+            },
+            {
+              "distance_metres": 24006.935709361,
+              "key": "(-7, -1, 3)",
+              "ordinal": 138
+            },
+            {
+              "distance_metres": 24069.6892318726,
+              "key": "(0, -7, 3)",
+              "ordinal": 139
+            },
+            {
+              "distance_metres": 24069.690202205,
+              "key": "(-1, -7, 3)",
+              "ordinal": 140
+            },
+            {
+              "distance_metres": 24261.1859498837,
+              "key": "(1, 6, 3)",
+              "ordinal": 141
+            },
+            {
+              "distance_metres": 24263.4395056819,
+              "key": "(-2, 6, 3)",
+              "ordinal": 142
+            },
+            {
+              "distance_metres": 24312.9457407389,
+              "key": "(6, 1, 3)",
+              "ordinal": 143
+            },
+            {
+              "distance_metres": 24326.4351744848,
+              "key": "(-7, 1, 3)",
+              "ordinal": 144
+            },
+            {
+              "distance_metres": 24335.8656780907,
+              "key": "(6, -2, 3)",
+              "ordinal": 145
+            },
+            {
+              "distance_metres": 24349.3424142906,
+              "key": "(-7, -2, 3)",
+              "ordinal": 146
+            },
+            {
+              "distance_metres": 24398.6743483042,
+              "key": "(1, -7, 3)",
+              "ordinal": 147
+            },
+            {
+              "distance_metres": 24400.9152063124,
+              "key": "(-2, -7, 3)",
+              "ordinal": 148
+            },
+            {
+              "distance_metres": 25229.9517878911,
+              "key": "(2, 6, 3)",
+              "ordinal": 149
+            },
+            {
+              "distance_metres": 25234.2856669534,
+              "key": "(-3, 6, 3)",
+              "ordinal": 150
+            },
+            {
+              "distance_metres": 25269.7807021971,
+              "key": "(6, 2, 3)",
+              "ordinal": 151
+            },
+            {
+              "distance_metres": 25282.759628716,
+              "key": "(-7, 2, 3)",
+              "ordinal": 152
+            },
+            {
+              "distance_metres": 25313.867190871,
+              "key": "(6, -3, 3)",
+              "ordinal": 153
+            },
+            {
+              "distance_metres": 25326.823524938,
+              "key": "(-7, -3, 3)",
+              "ordinal": 154
+            },
+            {
+              "distance_metres": 25362.1890514024,
+              "key": "(2, -7, 3)",
+              "ordinal": 155
+            },
+            {
+              "distance_metres": 25366.5003376732,
+              "key": "(-3, -7, 3)",
+              "ordinal": 156
+            },
+            {
+              "distance_metres": 25553.8378355041,
+              "key": "(4, 5, 3)",
+              "ordinal": 157
+            },
+            {
+              "distance_metres": 25562.39503504,
+              "key": "(-5, 5, 3)",
+              "ordinal": 158
+            },
+            {
+              "distance_metres": 25563.6747261167,
+              "key": "(5, 4, 3)",
+              "ordinal": 159
+            },
+            {
+              "distance_metres": 25574.3666638676,
+              "key": "(-6, 4, 3)",
+              "ordinal": 160
+            },
+            {
+              "distance_metres": 25650.7617107668,
+              "key": "(5, -5, 3)",
+              "ordinal": 161
+            },
+            {
+              "distance_metres": 25661.417363384,
+              "key": "(-6, -5, 3)",
+              "ordinal": 162
+            },
+            {
+              "distance_metres": 25662.692116632,
+              "key": "(4, -6, 3)",
+              "ordinal": 163
+            },
+            {
+              "distance_metres": 25671.2130308882,
+              "key": "(-5, -6, 3)",
+              "ordinal": 164
+            },
+            {
+              "distance_metres": 26767.4390023361,
+              "key": "(3, 6, 3)",
+              "ordinal": 165
+            },
+            {
+              "distance_metres": 26773.5662472696,
+              "key": "(-4, 6, 3)",
+              "ordinal": 166
+            },
+            {
+              "distance_metres": 26795.6023048961,
+              "key": "(6, 3, 3)",
+              "ordinal": 167
+            },
+            {
+              "distance_metres": 26807.8425202113,
+              "key": "(-7, 3, 3)",
+              "ordinal": 168
+            },
+            {
+              "distance_metres": 26857.9482837396,
+              "key": "(6, -4, 3)",
+              "ordinal": 169
+            },
+            {
+              "distance_metres": 26870.1600984872,
+              "key": "(-7, -4, 3)",
+              "ordinal": 170
+            },
+            {
+              "distance_metres": 26892.1170048687,
+              "key": "(3, -7, 3)",
+              "ordinal": 171
+            },
+            {
+              "distance_metres": 26898.2158489499,
+              "key": "(-4, -7, 3)",
+              "ordinal": 172
+            },
+            {
+              "distance_metres": 27930.3107681274,
+              "key": "(0, 7, 3)",
+              "ordinal": 173
+            },
+            {
+              "distance_metres": 27930.3116043373,
+              "key": "(-1, 7, 3)",
+              "ordinal": 174
+            },
+            {
+              "distance_metres": 27993.1654405594,
+              "key": "(7, 0, 3)",
+              "ordinal": 175
+            },
+            {
+              "distance_metres": 27993.2521864032,
+              "key": "(7, -1, 3)",
+              "ordinal": 176
+            },
+            {
+              "distance_metres": 28214.3160441619,
+              "key": "(1, 7, 3)",
+              "ordinal": 177
+            },
+            {
+              "distance_metres": 28216.2538759294,
+              "key": "(-2, 7, 3)",
+              "ordinal": 178
+            },
+            {
+              "distance_metres": 28230.1957422848,
+              "key": "(5, 5, 3)",
+              "ordinal": 179
+            },
+            {
+              "distance_metres": 28239.8781230189,
+              "key": "(-6, 5, 3)",
+              "ordinal": 180
+            },
+            {
+              "distance_metres": 28267.7316761814,
+              "key": "(7, 1, 3)",
+              "ordinal": 181
+            },
+            {
+              "distance_metres": 28287.4474250779,
+              "key": "(7, -2, 3)",
+              "ordinal": 182
+            },
+            {
+              "distance_metres": 28328.7678905652,
+              "key": "(5, -6, 3)",
+              "ordinal": 183
+            },
+            {
+              "distance_metres": 28338.4165921946,
+              "key": "(-6, -6, 3)",
+              "ordinal": 184
+            },
+            {
+              "distance_metres": 28782.6530095518,
+              "key": "(4, 6, 3)",
+              "ordinal": 185
+            },
+            {
+              "distance_metres": 28790.2505385497,
+              "key": "(-5, 6, 3)",
+              "ordinal": 186
+            },
+            {
+              "distance_metres": 28800.1178648139,
+              "key": "(6, 4, 3)",
+              "ordinal": 187
+            },
+            {
+              "distance_metres": 28811.5064988534,
+              "key": "(-7, 4, 3)",
+              "ordinal": 188
+            },
+            {
+              "distance_metres": 28877.4462144251,
+              "key": "(6, -5, 3)",
+              "ordinal": 189
+            },
+            {
+              "distance_metres": 28888.8043638589,
+              "key": "(-7, -5, 3)",
+              "ordinal": 190
+            },
+            {
+              "distance_metres": 28898.6380393268,
+              "key": "(4, -7, 3)",
+              "ordinal": 191
+            },
+            {
+              "distance_metres": 28906.2050835495,
+              "key": "(-5, -7, 3)",
+              "ordinal": 192
+            },
+            {
+              "distance_metres": 29051.5568148134,
+              "key": "(2, 7, 3)",
+              "ordinal": 193
+            },
+            {
+              "distance_metres": 29055.3206705145,
+              "key": "(-3, 7, 3)",
+              "ordinal": 194
+            },
+            {
+              "distance_metres": 29094.7957590633,
+              "key": "(7, 2, 3)",
+              "ordinal": 195
+            },
+            {
+              "distance_metres": 29133.0945091923,
+              "key": "(7, -3, 3)",
+              "ordinal": 196
+            },
+            {
+              "distance_metres": 30396.353019545,
+              "key": "(3, 7, 3)",
+              "ordinal": 197
+            },
+            {
+              "distance_metres": 30401.7488928179,
+              "key": "(-4, 7, 3)",
+              "ordinal": 198
+            },
+            {
+              "distance_metres": 30429.4204086543,
+              "key": "(7, 3, 3)",
+              "ordinal": 199
+            },
+            {
+              "distance_metres": 30484.3354780207,
+              "key": "(7, -4, 3)",
+              "ordinal": 200
+            },
+            {
+              "distance_metres": 31183.1114193682,
+              "key": "(5, 6, 3)",
+              "ordinal": 201
+            },
+            {
+              "distance_metres": 31191.1730329622,
+              "key": "(6, 5, 3)",
+              "ordinal": 202
+            },
+            {
+              "distance_metres": 31191.8771885884,
+              "key": "(-6, 6, 3)",
+              "ordinal": 203
+            },
+            {
+              "distance_metres": 31201.6889427237,
+              "key": "(-7, 5, 3)",
+              "ordinal": 204
+            },
+            {
+              "distance_metres": 31280.4158176005,
+              "key": "(6, -6, 3)",
+              "ordinal": 205
+            },
+            {
+              "distance_metres": 31290.1998084464,
+              "key": "(5, -7, 3)",
+              "ordinal": 206
+            },
+            {
+              "distance_metres": 31290.9017356211,
+              "key": "(-7, -6, 3)",
+              "ordinal": 207
+            },
+            {
+              "distance_metres": 31298.935585859,
+              "key": "(-6, -7, 3)",
+              "ordinal": 208
+            },
+            {
+              "distance_metres": 32185.1456484708,
+              "key": "(4, 7, 3)",
+              "ordinal": 209
+            },
+            {
+              "distance_metres": 32191.9401747934,
+              "key": "(-5, 7, 3)",
+              "ordinal": 210
+            },
+            {
+              "distance_metres": 32208.5720352773,
+              "key": "(7, 4, 3)",
+              "ordinal": 211
+            },
+            {
+              "distance_metres": 32277.7357228088,
+              "key": "(7, -5, 3)",
+              "ordinal": 212
+            },
+            {
+              "distance_metres": 33887.0441513746,
+              "key": "(6, 6, 3)",
+              "ordinal": 213
+            },
+            {
+              "distance_metres": 33896.7237210841,
+              "key": "(-7, 6, 3)",
+              "ordinal": 214
+            },
+            {
+              "distance_metres": 33985.6135383338,
+              "key": "(6, -7, 3)",
+              "ordinal": 215
+            },
+            {
+              "distance_metres": 33995.2650421095,
+              "key": "(-7, -7, 3)",
+              "ordinal": 216
+            },
+            {
+              "distance_metres": 34348.6378760171,
+              "key": "(5, 7, 3)",
+              "ordinal": 217
+            },
+            {
+              "distance_metres": 34356.5959997932,
+              "key": "(-6, 7, 3)",
+              "ordinal": 218
+            },
+            {
+              "distance_metres": 34363.2739810494,
+              "key": "(7, 5, 3)",
+              "ordinal": 219
+            },
+            {
+              "distance_metres": 34444.2990529125,
+              "key": "(7, -6, 3)",
+              "ordinal": 220
+            },
+            {
+              "distance_metres": 36820.839852755,
+              "key": "(6, 7, 3)",
+              "ordinal": 221
+            },
+            {
+              "distance_metres": 36827.6673825764,
+              "key": "(7, 6, 3)",
+              "ordinal": 222
+            },
+            {
+              "distance_metres": 36829.7483723216,
+              "key": "(-7, 7, 3)",
+              "ordinal": 223
+            },
+            {
+              "distance_metres": 36918.3863556013,
+              "key": "(7, -7, 3)",
+              "ordinal": 224
+            },
+            {
+              "distance_metres": 39543.8942314323,
+              "key": "(7, 7, 3)",
+              "ordinal": 225
+            }
+          ],
+          "starts_when_inner_three_ready": 35,
+          "total_starts": 225
+        },
+        "physical_sizes_metres": [
+          32,
+          160,
+          800,
+          4000
+        ],
+        "render_distance_metres": 23328.0,
+        "retained_ground_cells": 25,
+        "retained_ground_checks": 17400,
+        "ring3_finished_ms": 5459,
+        "scope": "Actual saved main scene. Four physical nested rings stop at4000m; outer distance layers4/5 are Chebyshev bands of the same4km tiles. Worker admission, numerical completion and visible publication are separate."
+      }
+    },
+    {
+      "mode": "cave-integration",
+      "passed": true,
+      "checks": 35500,
+      "utc": "2026-12-01T02:06:26.3327863Z",
+      "assembly_sha256": "69215ea2c2a2dc1cc30099f5c66aa78227aaccb4fbbe8706651c8ccd73e10bb1"
+    },
+    {
+      "mode": "parent-clipping",
+      "passed": true,
+      "checks": 76,
+      "utc": "2026-12-01T02:06:24.9057933Z",
+      "assembly_sha256": "69215ea2c2a2dc1cc30099f5c66aa78227aaccb4fbbe8706651c8ccd73e10bb1"
+    }
+  ],
+  "actual_world_flight": {
+    "scope": "Headless correctness run, concurrent with other checks; not a controlled frame-time benchmark.",
+    "speed_metres_per_second": 35,
+    "new_near_cells": 14,
+    "coverage_ready_frames": 712,
+    "coverage_frames": 712,
+    "terrain_samples": 6408,
+    "uncovered_samples": 0,
+    "unstitched_frames": 0,
+    "entrance_frames": 0,
+    "max_observed_near_cell_wait_seconds": 0.94,
+    "assembly_sha256": "785cfd7cb3db7058e01fd4a43d92192f8bdcbc10fb6dfe11c896a0545d719c17"
+  }
+}

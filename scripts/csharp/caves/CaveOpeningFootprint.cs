@@ -24,8 +24,15 @@ internal static class CaveOpeningFootprint
         var canonical=mouth.TryGetValue("columns",out var held)?held.AsGodotDictionary():BoundsColumns(mouth);
         if(!mouth.TryGetValue("natural_surface_opening",out var natural)||!natural.AsBool()||
             !TryVolumes(mouth,regions,out var volumes))return canonical;
-        var result=Columns(volumes);
-        return result.Count>0?result:canonical;
+        var influence=Columns(volumes);
+        if(influence.Count==0)return canonical;
+        // The serialized columns define the existing portal cut. Optimize
+        // within that domain: remove only columns proved outside the complete
+        // influence envelope. Expanding the cut to the envelope's theoretical
+        // outer bound would change existing openings and discard valid bakes.
+        var result=new D();
+        foreach(var column in canonical.Keys)if(influence.ContainsKey(column))result[column]=true;
+        return result.Count>0&&result.Count<canonical.Count?result:canonical;
     }
 
     internal static bool TryVolumes(D mouth,A regions,out CaveErosionPlan.Volume[] volumes)

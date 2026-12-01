@@ -82,8 +82,10 @@ public partial class TerrainThroughputCheck:Node
             // canonical discovery are both complete, not from a stale latch.
             if(terrainReady>0&&cavesReady>0&&terrain.committed_revision==terrain.partition_revision&&terrain._active_chunks.Count>0)
             {
+                var completed=terrain.get_ring_progress();
+                CaptureLatencies(completed,elapsed);
                 flightStart=now;
-                initialRequestedTiles=terrain.get_ring_progress().GetValueOrDefault("requested").AsInt32();
+                initialRequestedTiles=completed.GetValueOrDefault("requested").AsInt32();
                 initialActiveTiles=terrain._active_chunks.Count;
                 GD.Print("Throughput initial products complete: "+label);
             }

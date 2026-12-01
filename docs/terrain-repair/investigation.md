@@ -149,9 +149,13 @@ serialized identity and bounds can be verified. The conservative horizontal
 projection includes bounded warp, anisotropic scalar expansion, fillets and
 mesh support. Unrecognized or legacy data keeps its rectangle fallback. This
 avoids refining empty corners of long diagonal rectangles without changing
-canonical maps or geological output. A narrower baked entrance reuses the
-exact retained cell payloads; a wider required footprint uses the existing
-generation path instead of falsely certifying an incomplete bake.
+canonical maps or geological output. Runtime selection is the intersection of
+that conservative influence envelope with the original serialized opening
+mask. It retains every originally reserved column that could be affected; it
+does not enlarge the existing opening or unnecessarily invalidate its bake.
+A narrower baked entrance reuses the exact retained cell payloads. The full
+mathematical envelope's field containment and the runtime mask's preservation
+of its original domain are separate assertions.
 
 ## Temporary cave surfaces and collider attachment
 
@@ -233,11 +237,45 @@ retains its occupied control encoding and geometric-slope fallback. These
 remaining spatial approximations are measured separately from the repaired
 camera-distance colour switch and filtering-driven material changes.
 
+An additional 19,179-check Compatibility comparison renders the original
+`e6cee692` shader and every original include against the repaired shader on
+the **same current geometry**, production textures, framing, and lighting.
+It reconstructs the original scalar drainage and curvature conventions, and
+checks that the geometric-normal images are unchanged. At that steep site,
+the spatially matched near-to-level-2 measurements are:
+
+| Near preset | Original weight drift | Repaired weight drift | Original base-colour drift | Repaired base-colour drift |
+| --- | ---: | ---: | ---: | ---: |
+| Low (16 cells) | 0.212420 | 0.151540 | 0.071392 | 0.049510 |
+| Medium (32 cells) | 0.135260 | 0.128125 | 0.045630 | 0.041701 |
+
+The Low residual decreases by 28.7% for the weight diagnostic and 30.7% for
+base colour; Medium also improves, as does level 1 at both presets. This
+establishes that the measured residual predates these shader/control repairs
+and is reduced by them. It does not establish complete geographic material
+invariance or compare total historical world performance. Removing the
+remaining spatial approximation would require a separate fixed-scale
+material-field design; this repair adds no runtime canonical height probes
+and does not lower terrain detail.
+
+The optional diagnostic uses `material-lod-baseline` after the scene arguments
+and requires `PREDATOR_ISLE_MATERIAL_BASELINE_ROOT` to name a directory containing
+the `shaders` tree exported by `git archive e6cee692 shaders`. This keeps every
+historical include separate from current shader helpers. The regular fixture
+needs no historical export. Compact measurements and executed-assembly
+identities are retained in [material-verification.json](material-verification.json).
+
 Frozen cave texture coordinates also require a spare interpolator component.
 They now use world-position W instead of the mountain-control W component
 reserved for canonical material slope. The 68-float cave payload layout is
 unchanged; adapter checks and a maximum frozen/crystal/magma hive shader draw
-verify that this composition retains its original output.
+verify that this composition retains its original output. Compatibility and
+Forward+ both compare all 68 payload lanes in 204 rendered cases with zero
+byte difference. The maximum triple-biome/hive/shared-projection spatial draw
+also has zero difference on both methods. The complete terrain shader passes
+the 18-owner material matrix on all three methods (165,888 spatial pixels per
+method); these controlled identity fixtures bind synthetic art, while the
+distance fixture above uses the production texture arrays.
 
 ## Measurement discipline
 

@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Threading;
+using System.Threading.Tasks;
 using PredatorIsle.Caves;
 using PredatorIsle.Terrain;
 using A=Godot.Collections.Array;
@@ -58,6 +59,7 @@ internal static class CaveStreamingRepairChecks
         }
         VerifyUnderground(require);
         VerifyIndependentPublication(owner,require);
+        VerifyOverlappingCachedMouth(require);
         CaveEntranceInterestChecks.Run(require);
         var reservation=CaveOpeningReservationChecks.Run(require);
         using(var stream=new CaveStreamer{configuration=GD.Load<Resource>("res://config/caves/cave_settings.tres")})
@@ -106,6 +108,86 @@ internal static class CaveStreamingRepairChecks
         return rows;
     }
 
+    private static void VerifyOverlappingCachedMouth(Action<bool,string> require)
+    {
+        using var saved=ResourceLoader.Load<Resource>(CaveWorkload.StartupMapPath(new(-1,0)),"",ResourceLoader.CacheMode.Ignore);
+        var map=GD.BytesToVar(saved.GetMeta("map").AsByteArray()).AsGodotDictionary();
+        map["baked_signature"]=saved.GetMeta("signature");
+        var mouth=map["entrances"].AsGodotArray().Select(value=>value.AsGodotDictionary())
+            .Single(value=>CaveWorkload.EntrancePath(value["point"].AsVector3())=="res://data/caves/entrance_-131_198.res");
+        using var bake=ResourceLoader.Load<Resource>(CaveWorkload.EntrancePath(mouth["point"].AsVector3()),"",ResourceLoader.CacheMode.Ignore);
+        var original=CaveWorkload.ReadEntranceCells(bake)!;
+        using var stream=new CaveStreamer{configuration=GD.Load<Resource>("res://config/caves/cave_settings.tres")};
+        try
+        {
+            stream._bundle=map.Duplicate();stream._bundle["entrances"]=new A{mouth};
+            var full=CaveWorkload.FootprintColumns(mouth,map["regions"].AsGodotArray());
+            var addition=full.Duplicate();var overlap=addition.Keys.First();addition.Remove(overlap);
+            var requested=full.Duplicate();requested[new Vector2I(1000,1000)]=true;
+            require(addition.Count>0,"The overlapping production bake fixture has no new columns");
+            require(stream.TryCachedEntrance(requested,addition,out var cells,out var point,out var materials),
+                "An overlapping published mouth forced regeneration instead of reusing its exact remaining baked cells");
+            require(point==mouth["point"].AsVector3()&&materials.RecursiveEqual(bake.GetMeta("columns").AsGodotDictionary()),
+                "Overlapping entrance reuse lost the canonical mouth or shared-edge material sources");
+            require(addition.Keys.All(column=>cells.Any(value=>
+                new Vector2I(value.AsGodotDictionary()["key"].AsVector3I().X,value.AsGodotDictionary()["key"].AsVector3I().Z)==column.AsVector2I())),
+                "An overlapping cached upload omitted a requested surface column");
+            foreach(var value in cells)
+            {
+                var key=value.AsGodotDictionary()["key"].AsVector3I();
+                require(addition.ContainsKey(new Vector2I(key.X,key.Z))&&
+                    GD.VarToBytes(value).AsSpan().SequenceEqual(GD.VarToBytes(original.Single(candidate=>candidate.AsGodotDictionary()["key"].AsVector3I()==key))),
+                    "An appended cached cell duplicated existing geometry or changed its material/collision payload");
+            }
+            var request=stream.EntranceCacheRequest(requested,addition);byte[] requestBytes=GD.VarToBytes(request);
+            using var preparation=new CaveWorkload();
+            var prepared=preparation.PrepareEntranceSurface(map,request,true,false);
+            require(prepared["cache_hit"].AsBool()&&CaveStreamer.PreparedEntranceMatches(prepared,requested,addition,true),
+                "A verified worker cache result failed to retain the requested append partition");
+            var changedAddition=addition.Duplicate();changedAddition.Remove(changedAddition.Keys.First());
+            require(!CaveStreamer.PreparedEntranceMatches(prepared,requested,changedAddition,true)&&
+                !CaveStreamer.PreparedEntranceMatches(prepared,requested,addition,false),
+                "A completed subset upload survived a different published cut in the same region");
+            using(var cancellation=new CancellationTokenSource())
+            using(var loaded=new ManualResetEventSlim())
+            using(var release=new ManualResetEventSlim())
+            {
+                bool workerThread=false;
+                var active=Task.Run(()=>
+                {
+                    using var scope=CaveJobCancellation.Enter(cancellation.Token);
+                    return CaveWorkload.ReadEntranceCache(request,()=>
+                    {workerThread=OS.GetThreadCallerId()!=OS.GetMainThreadId();loaded.Set();release.Wait();});
+                });
+                try
+                {
+                    require(loaded.Wait(TimeSpan.FromSeconds(10)),"Background entrance cache read failed to reach its owned loaded resource");
+                    cancellation.Cancel();release.Set();bool cancelled=false;
+                    try{active.GetAwaiter().GetResult();}catch(OperationCanceledException){cancelled=true;}
+                    require(workerThread&&cancelled,"An active worker cache read ignored cancellation after acquiring its native resource");
+                }
+                finally
+                {
+                    cancellation.Cancel();release.Set();
+                    try{active.GetAwaiter().GetResult();}catch(OperationCanceledException){}
+                }
+            }
+            var reused=CaveWorkload.ReadEntranceCache(request);
+            require(reused["valid"].AsBool()&&GD.VarToBytes(reused["cells"]).AsSpan().SequenceEqual(GD.VarToBytes(prepared["cells"]))&&
+                requestBytes.AsSpan().SequenceEqual(GD.VarToBytes(request)),
+                "Cancelling an active bake read corrupted later cache reuse or its immutable request");
+            require(!stream.TryCachedEntrance(addition,addition,out _,out _,out _),
+                "A partial mouth without its overlapping published columns was accepted as a complete cut");
+            stream._bundle["cell"]=new Vector2I(-1,-1);
+            require(!stream.TryCachedEntrance(requested,addition,out _,out _,out _),
+                "A bake from another canonical discovery halo was reused despite differing regional geometry");
+            stream._bundle["cell"]=map["cell"];stream._bundle["baked_signature"]="stale";
+            require(!stream.TryCachedEntrance(requested,addition,out _,out _,out _),
+                "Overlapping entrance reuse accepted a stale world configuration signature");
+        }
+        finally {stream.Free();}
+    }
+
     private static void VerifyIndependentPublication(Node owner,Action<bool,string> require)
     {
         using var host=new ChunkTerrain{nested_rings=true};
@@ -138,6 +220,17 @@ internal static class CaveStreamingRepairChecks
                 "Unchanged mouth parents made an unrelated ready chunk wait for an entrance");
             require(stream.partition_ready(new A{replacement,distant}),
                 "Unopened cave preparation held back complete solid terrain");
+            stream._bundle["entrances"]=new A{
+                new D{["point"]=new Vector3(32,0,32),["columns"]=new D{[Vector2I.Zero]=true}},
+                new D{["point"]=new Vector3(300,0,0),["columns"]=new D{[new Vector2I(4,0)]=true}},
+                new D{["point"]=new Vector3(500,0,0),["columns"]=new D{[new Vector2I(7,0)]=true}}};
+            var firstMouth=stream.nearby_columns(Vector3.Zero);
+            require(firstMouth.Count==1&&firstMouth.ContainsKey(Vector2I.Zero)&&
+                stream.PendingRimColumns.ContainsKey(new Vector2I(4,0))&&
+                !stream.PendingRimColumns.ContainsKey(new Vector2I(7,0)),
+                "Rim preparation did not look ahead exactly one mouth independently of the current cut");
+            var aheadRim=stream.PendingRimColumns;stream.nearby_columns(Vector3.Zero);
+            require(ReferenceEquals(aheadRim,stream.PendingRimColumns),"An unchanged one-mouth rim forecast invalidated terrain priorities");
             stream._bundle["entrances"]=new A{new D{["point"]=new Vector3(300,0,0),
                 ["columns"]=new D{[new Vector2I(4,0)]=true}}};
             require(stream.nearby_columns(Vector3.Zero).Count==0&&stream.PendingRimColumns.ContainsKey(new Vector2I(4,0)),

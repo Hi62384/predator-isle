@@ -1,0 +1,208 @@
+{
+  "updated_utc": "2026-12-01T03:22:22.463379+00:00",
+  "status": "Implementation and focused checks verified; strict live entrance acceptance remains unresolved.",
+  "runtime": "Godot 4.6.1 mono, .NET 8, Linux; native checks use headless Jolt. These are not Windows F5 or discrete-GPU measurements.",
+  "latest_executed_assembly_sha256": "69b5b6780e98d2492e854f86957e657bc3c60054a546f500dd7f792cd30e9502",
+  "scope": "Streaming, cancellation, bounded worker/native resource ownership, actual cave membership, canonical opening reservations and atomic terrain/cave publication. No cave topology or generation-design changes.",
+  "tests": {
+    "cave-streaming-focused": {
+      "passed": true,
+      "checks": 163470,
+      "utc": "2026-12-01T03:03:22.6754186Z",
+      "assembly_sha256": "a1c067a6f8ea1440fa73c32d25d016952426ef9940bc5c9951938a995a50723f"
+    },
+    "cave-streaming-repair": {
+      "passed": true,
+      "checks": 163462,
+      "utc": "2026-12-01T03:03:43.0282061Z",
+      "assembly_sha256": "a1c067a6f8ea1440fa73c32d25d016952426ef9940bc5c9951938a995a50723f"
+    },
+    "cave-authority": {
+      "passed": true,
+      "checks": 13916,
+      "utc": "2026-12-01T02:28:37.4331034Z",
+      "assembly_sha256": "6f53b41623b48ded09a3095ed9c66bcf2e63d3e2c7a52c2bc5866595edaf8195"
+    },
+    "parent-clipping": {
+      "passed": true,
+      "checks": 76,
+      "utc": "2026-12-01T02:06:24.9057933Z",
+      "assembly_sha256": "69215ea2c2a2dc1cc30099f5c66aa78227aaccb4fbbe8706651c8ccd73e10bb1"
+    },
+    "cave-collision-latency": {
+      "passed": true,
+      "checks": 10,
+      "utc": "2026-12-01T01:55:27.1361089Z",
+      "assembly_sha256": "24dfd6db07d28f34d78bd3817d106ea6a7e7ed3576123d97763768a82eef5790"
+    },
+    "cave-integration": {
+      "passed": true,
+      "checks": 35500,
+      "utc": "2026-12-01T02:06:26.3327863Z",
+      "assembly_sha256": "69215ea2c2a2dc1cc30099f5c66aa78227aaccb4fbbe8706651c8ccd73e10bb1"
+    },
+    "terrain-restart": {
+      "passed": true,
+      "checks": 152,
+      "utc": "2026-12-01T03:06:32.0489880Z",
+      "assembly_sha256": "a1c067a6f8ea1440fa73c32d25d016952426ef9940bc5c9951938a995a50723f"
+    },
+    "live-cave-from-deep": {
+      "passed": false,
+      "checks": 742,
+      "utc": "2026-12-01T03:15:14.4509099Z",
+      "assembly_sha256": "69b5b6780e98d2492e854f86957e657bc3c60054a546f500dd7f792cd30e9502",
+      "error": "System.InvalidOperationException: Generated opening appeared too late relative to visible ground: opening_ms=6120, ground_ms=1784, cache={\"hits\":4,\"misses\":{},\"pending\":false,\"read_ms\":613.9696,\"worst_read_ms\":263.0475}"
+    },
+    "live-procedural-cave": {
+      "passed": true,
+      "checks": 2838,
+      "utc": "2026-12-01T03:15:49.2426579Z",
+      "assembly_sha256": "69b5b6780e98d2492e854f86957e657bc3c60054a546f500dd7f792cd30e9502"
+    }
+  },
+  "layout_parity": {
+    "independently_executed_baseline_commit": "e6cee692",
+    "synthetic_seed17_region": [
+      -1,
+      1
+    ],
+    "synthetic_complete_region_sha256": "0F3465BEF1379B894B9452AFC0865B8138E5E632F0316363C3ED149991CD487F",
+    "production_complete_regions": [
+      {
+        "payload_bytes": 172428,
+        "region": "(0, 0)",
+        "seed": 73921,
+        "sha256": "C330EC885BB63446D2B125B4BE4011814FD4853DA2CBD920D9446AC9FB877931"
+      },
+      {
+        "payload_bytes": 266640,
+        "region": "(-1, 0)",
+        "seed": 73921,
+        "sha256": "10F799A658B71E53BC01661D5F6EC64F7EDBBFF8F2DDBC55D5F4A575A467AAF2"
+      },
+      {
+        "payload_bytes": 154112,
+        "region": "(-1, 1)",
+        "seed": 73921,
+        "sha256": "6CC769CF367103ABC3AEFC7C5FD9688E8FCBFE9B82019CB5545B99DCB4E95424"
+      }
+    ],
+    "comparison": "SHA256 of complete GD.VarToBytes region dictionaries, including geology, entrances and decorations; synchronous, resumed and canceled/restarted paths also compared.",
+    "cache_layout_version_changed": false,
+    "isolated_full_run_wall_seconds": 9.68,
+    "isolated_focused_run_wall_seconds": 4.89,
+    "slice_budget_ms": 2,
+    "largest_observed_slice_ms": 35.5139,
+    "slice_limit": "Cooperative operation boundaries, not a hard real-time deadline."
+  },
+  "canonical_opening_reservations": {
+    "sample_mouths": 43,
+    "canonical_column_count_sum": 266,
+    "reserved_column_count_sum": 262,
+    "reduced_mouths": 4,
+    "expanded_mouths": 0,
+    "unchanged_count_mouths": 39,
+    "exact_primitive_associations": 43,
+    "fallbacks_in_saved_sample": 0,
+    "baked_column_subset_compatible": 43,
+    "actual_air_samples_in_synthetic_containment_check": 9047,
+    "proof_scope": "Complete analytic influence bound independently contains sampled warped/filleted air and mesh support. Runtime footprint only intersects that bound with the existing canonical portal mask. Unknown/legacy association retains canonical mask. Saved map bytes and retained cell payloads are unchanged.",
+    "rejected_intermediate_envelope": "An earlier unbounded runtime envelope expanded 14 of 43 mouths and summed 297 columns versus 266 canonical columns, invalidating 14 bake subsets. That behavior was corrected before the final footprint evidence; current runtime never expands a canonical opening."
+  },
+  "native_cell_collision_preparation": {
+    "source_cell": "(-3, -1, 2)",
+    "triangles": 10918,
+    "unprepared_scene_attach_ms": [
+      9.5425,
+      7.8719,
+      8.0872,
+      8.1361
+    ],
+    "prepared_scene_attach_ms": [
+      0.0314,
+      0.0217,
+      0.0191,
+      0.0192
+    ],
+    "worker_native_prepare_ms": [
+      14.4361,
+      7.4144,
+      7.9588,
+      8.4704
+    ],
+    "shape_faces_unchanged": true,
+    "ownership": "One existing shared native lane; bounded detached upload holders; active query retains shape and whole detached node until join; publication waits for readiness; canceled holders retire on main thread.",
+    "timing_scope": "Exact saved production collider, local isolated attachment probe. First native preparation includes allocator/JIT warmup. Not end-to-end frame rate."
+  },
+  "worker_bake_loading": {
+    "verified": "Bounded existing entrance-preview worker performs CacheMode.Ignore load, metadata validation, hash and Variant decode; no scene mutation. Active loaded-resource cancellation, exact later reuse, immutable request and stale source-column/append checks passed.",
+    "current_live_read_total_ms": 405.3879,
+    "current_live_maximum_read_ms": 221.4774,
+    "diagnostics": "get_ring_progress.cave_interest and cave debug_graph expose hits/misses/pending/read durations; active entrance-preview stage reports cache read or cell extraction.",
+    "remaining": "Moving this work off the scene thread did not by itself satisfy the live three-second opening-after-ground deadline."
+  },
+  "strict_live_acceptance": {
+    "fixture_region": [
+      0,
+      0
+    ],
+    "deep_rock_cover_m": 371.3,
+    "mouth": [
+      853.8931,
+      62.032856,
+      79.08285
+    ],
+    "deep": [
+      1249.5454,
+      -289.44095,
+      246.21492
+    ],
+    "selected_exit_horizontal_m": 429.5,
+    "nearest_eligible_exit_horizontal_m": 202.4,
+    "deep_opening_ms": 5690,
+    "deep_first_visible_ground_ms": 1790,
+    "deep_opening_after_ground_ms": 3900,
+    "opening_after_ground_limit_ms": 3000,
+    "entrance_total_deadline_ms": 90000,
+    "minimum_deep_cover_m": 200,
+    "deep_result": "FAIL unchanged relative opening deadline; no threshold was reduced and no nearer mouth was substituted.",
+    "surface_result": "PASS build 8: entrance 926ms, first real ground 217ms, relative gap 709ms, 39 solid-ground checks before opening, 180 stable LOD frames, zero dropouts, deep floor 402ms, cells settled 7615ms, 377 frontier checks with 33 active guards.",
+    "completed_broad_authority": "Build 4 passed 13,916 checks with actual floor rays for two actors, peer canonical equality, join retention, primary promotion and cleanup.",
+    "not_yet_claimed": "Final strict deep-start acceptance. Cross-halo retained-node append provenance was reviewed but not independently proven; no concrete retained-node seam defect was established.",
+    "deep_trace_repeat": {
+      "opening_ms": 5988,
+      "first_visible_ground_ms": 2095,
+      "opening_after_ground_ms": 3893,
+      "read_total_ms": 584.6348,
+      "read_maximum_ms": 270.9667,
+      "cache_hits": 4,
+      "cache_misses": 0
+    },
+    "build8_diagnostic_repeat": {
+      "opening_ms": 6120,
+      "first_visible_ground_ms": 1784,
+      "opening_after_ground_ms": 4336,
+      "cache_hits": 4,
+      "cache_misses": 0,
+      "read_total_ms": 613.9696,
+      "read_maximum_ms": 263.0475,
+      "diagnostic_overhead": "Full terrain queue snapshot was printed every200ms; not used as a controlled performance benchmark."
+    }
+  },
+  "inconclusive_run": {
+    "log": "cave-streaming-footprint.log",
+    "started_utc": "2026-12-01T02:17:26Z",
+    "last_output_utc": "2026-12-01T02:17:31Z",
+    "duration_before_interrupt_minutes": 19,
+    "exit_code": 130,
+    "classification": "Interrupted stalled run, not a pass. Cause unproven.",
+    "isolated_retries_seconds": [
+      9.52,
+      9.25,
+      9.68
+    ],
+    "retry_result": "All three full golden runs passed under a 60-second external watchdog; the stall was not reproduced."
+  },
+  "raw_evidence_directory": "/workspace/scratch/652c81619d58/verification"
+}

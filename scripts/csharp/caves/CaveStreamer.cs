@@ -263,7 +263,7 @@ public partial class CaveStreamer : Node3D
     internal bool NeedsWorker=>parentCollision.HasPending||AwaitingLocalMap||_discovery_pending||NeedsInterestCompilation||_surface_request.Count>0||
         _surface_batch?.pending()==true||wasUnderground&&_pending.Count>0||
         _detail_columns.Count>0&&initialUpload is null&&!previewPending&&
-        (attemptedColumns is null||!attemptedColumns.RecursiveEqual(_detail_columns));
+        (attemptedColumns is null||attemptedCacheOnly||!attemptedColumns.RecursiveEqual(_detail_columns));
     private long auxiliaryWorkerLimit=long.MaxValue;
     public void tick(Vector3 point,Vector3 protected_point,long terrain_free_slots,bool terrain_waiting)
     {
@@ -444,12 +444,16 @@ public partial class CaveStreamer : Node3D
             if(kind=="entrance-preview")
             {
                 _idle.Add(work);
+                long currentBundle=Get(_bundle,CaveCompiledFields.BundleId,-1L).AsInt64();
+                if(Get(job,"bundle_id",-1L).AsInt64()!=currentBundle){attemptedColumns=null;continue;}
+                RecordEntranceCache(data);
                 if(Get(data,"valid",false).AsBool()){
                     generatedSurface=data;
                     generatedSurface["columns"]=job["columns"];
+                    generatedSurface["bundle_id"]=currentBundle;
                     attemptedColumns=null;
                 }
-                else if(_detail_columns.RecursiveEqual(job["columns"].AsGodotDictionary()))
+                else if(Get(job,"allow_build",true).AsBool()&&_detail_columns.RecursiveEqual(job["columns"].AsGodotDictionary()))
                 {
                     host!.Call("_refresh_visible_chunks",Teleport?host.Get("_teleport_destination").AsVector3():Vector3.Inf);
                 }
@@ -973,6 +977,7 @@ public partial class CaveStreamer : Node3D
         // Retain before spending the remaining bounded budget on new mouths.
         if(_surface_transaction?.committed==true&&!teleport)
             foreach(var key in RetainedSurfaceColumns(point).Keys)columns[key]=true;
+        bool admittedNewMouth=false;
         foreach (var item in nearby)
         {
             if (!entrance_needed(item.Data,point)) continue;
@@ -981,6 +986,21 @@ public partial class CaveStreamer : Node3D
             var proposed=columns.Duplicate();
             foreach(var key in mouthColumns.Keys)proposed[key]=true;
             if(proposed.Count>64)continue;
+            if(admittedNewMouth)
+            {
+                if(mouthColumns.Keys.All(columns.ContainsKey)||mouthColumns.Keys.All(_surface_columns.ContainsKey))continue;
+                // While this mouth's hidden cells upload, prepare the first
+                // actually missing rim. Already-covered mouths need no work
+                // and must not hide a later required owner until they commit.
+                // Only one missing rim is requested, and its columns never
+                // enter the current visual/collision publication transaction.
+                if(!teleport&&host is ChunkTerrain {nested_rings:true,authority_only:false} nextTerrain)
+                {
+                    if(nextTerrain.HasCaveRimCoverage(proposed))continue;
+                    pendingRim??=proposed;
+                }
+                break;
+            }
             // Discovery and prefetch can see mouths beyond currently drawn
             // terrain. Keep the published cut while waiting for rim support
             // for another mouth, without preventing ordinary terrain builds.
@@ -1002,13 +1022,14 @@ public partial class CaveStreamer : Node3D
             // Prepare one new complete mouth at a time. Already published
             // mouths remain retained; the next poll admits the next missing
             // mouth instead of coupling unrelated new portals into one gate.
-            if(addsMouth)break;
+            if(addsMouth)admittedNewMouth=true;
         }
         if(pendingRim is null){if(PendingRimColumns.Count>0)PendingRimColumns=new();}
         else if(!PendingRimColumns.RecursiveEqual(pendingRim))PendingRimColumns=pendingRim.Duplicate();
         return columns;
     }
     private D? attemptedColumns;
+    private bool attemptedCacheOnly;
     private D? generatedSurface;
     private bool previewPending;
     private bool prefetchPending;
@@ -1055,6 +1076,73 @@ public partial class CaveStreamer : Node3D
         _surface_snapshot.ContainsKey("initial") && _surface_columns.ContainsKey(column) &&
         _surface_transaction?.committed==true;
 
+    private long cachedEntranceHits;
+    private double cachedEntranceReadMilliseconds,cachedEntranceWorstReadMilliseconds;
+    private readonly Dictionary<string,long> cachedEntranceMisses=new();
+    internal D EntranceCacheProfile
+    {
+        get
+        {
+            var reasons=new D();foreach(var pair in cachedEntranceMisses)reasons[pair.Key]=pair.Value;
+            return new D{["hits"]=cachedEntranceHits,["misses"]=reasons,["pending"]=previewPending,
+                ["read_ms"]=cachedEntranceReadMilliseconds,["worst_read_ms"]=cachedEntranceWorstReadMilliseconds};
+        }
+    }
+    internal D EntranceDiagnostics=>new()
+    {
+        ["status"]=surface_status,["jobs"]=JobDiagnostics(),["worker_limit"]=auxiliaryWorkerLimit,
+        ["cache"]=EntranceCacheProfile,["native"]=ParentCollisionProfile,
+        ["published_columns"]=new A(_surface_columns.Keys),["detail_columns"]=new A(_detail_columns.Keys),
+        ["preview_columns"]=attemptedColumns is null?new A():new A(attemptedColumns.Keys),
+        ["upload"]=initialUpload is not {} upload?new D():new D
+        {
+            ["mouth"]=upload.Mouth,["cursor"]=upload.Cursor,["cells"]=upload.Cells.Count,
+            ["attached"]=upload.Nodes.Count,["pending_cell"]=upload.PendingNode is not null,
+            ["pending_cell_ready"]=upload.PendingNode?.Ready??false,
+            ["parent_transaction"]=upload.Transaction is not null
+        }
+    };
+    internal D EntranceCacheRequest(D columns,D sourceColumns)
+    {
+        var mouths=new A();
+        foreach(var value in Get(_bundle,"entrances",new A()).AsGodotArray())
+        {
+            var mouth=value.AsGodotDictionary();var footprint=MouthColumns(mouth);
+            // An appended mouth may overlap an existing opening. Reuse only
+            // its missing columns while retaining the already published cells;
+            // exact footprint equality would regenerate the complete union.
+            if(sourceColumns.Count==0||!sourceColumns.Keys.All(footprint.ContainsKey)||
+                !footprint.Keys.All(columns.ContainsKey))continue;
+            mouths.Add(new D{["point"]=mouth["point"],["columns"]=mouth["columns"].AsGodotDictionary().Duplicate()});
+        }
+        return new D{["signature"]=Get(_bundle,"baked_signature",""),["scope"]=Get(_bundle,"cell",Vector2I.Zero),
+            ["columns"]=columns.Duplicate(),["source_columns"]=sourceColumns.Duplicate(),["mouths"]=mouths,["focus"]=_surface_interest};
+    }
+    private void RecordEntranceCache(D result)
+    {
+        double duration=Get(result,"cache_read_ms",0.0).AsDouble();
+        cachedEntranceReadMilliseconds+=duration;cachedEntranceWorstReadMilliseconds=Math.Max(cachedEntranceWorstReadMilliseconds,duration);
+        if(Get(result,"cache_hit",false).AsBool()){cachedEntranceHits++;return;}
+        string reason=Get(result,"cache_miss",Get(result,"reason","unknown")).AsString();
+        cachedEntranceMisses[reason]=cachedEntranceMisses.GetValueOrDefault(reason)+1;
+    }
+    // Direct synchronous entry is used by numerical cache checks. Live reads
+    // always run through the existing bounded entrance-preview worker below.
+    internal bool TryCachedEntrance(D columns,D sourceColumns,out A cells,out Vector3 point,out D materialColumns)
+    {
+        var result=CaveWorkload.ReadEntranceCache(EntranceCacheRequest(columns,sourceColumns));
+        bool valid=result["valid"].AsBool();result["cache_hit"]=valid;RecordEntranceCache(result);
+        cells=Get(result,"cells",new A()).AsGodotArray();
+        point=Get(result,"mouth",_surface_interest).AsVector3();
+        materialColumns=Get(result,"material_columns",sourceColumns).AsGodotDictionary();return valid;
+    }
+    internal static bool PreparedEntranceMatches(D result,D columns,D sourceColumns,bool append)
+    {
+        if(!result["columns"].AsGodotDictionary().RecursiveEqual(columns))return false;
+        return !Get(result,"cache_hit",false).AsBool()||
+            result["append"].AsBool()==append&&result["source_columns"].AsGodotDictionary().RecursiveEqual(sourceColumns);
+    }
+
     private void ShowInitialEntrance(D columns,bool allowBuild=true)
     {
         if(initialUpload!=null || _bundle.ContainsKey("local_only") ||
@@ -1074,56 +1162,47 @@ public partial class CaveStreamer : Node3D
             sourceColumns=columns.Duplicate();
             foreach(var key in _surface_columns.Keys)sourceColumns.Remove(key);
         }
-        var point=_surface_interest;
-        foreach(var value in _bundle["entrances"].AsGodotArray())
-        {
-            var mouth=value.AsGodotDictionary();
-            if(!MouthColumns(mouth).RecursiveEqual(sourceColumns))continue;
-            point=mouth["point"].AsVector3();
-            string path=CaveWorkload.EntrancePath(point);
-            if(_bundle.TryGetValue("baked_signature",out var signature) && ResourceLoader.Exists(path)){
-                using var resource=ResourceLoader.Load<Resource>(path,"",ResourceLoader.CacheMode.Ignore);
-                if(resource is not null&&resource.GetMeta("signature","").AsString()==signature.AsString() &&
-                    resource.HasMeta("scope")&&resource.GetMeta("scope").AsVector2I()==_bundle["cell"].AsVector2I()&&
-                    resource.HasMeta("mouth")&&resource.GetMeta("mouth").AsVector3()==point&&
-                    resource.GetMeta("columns",new D()).AsGodotDictionary().RecursiveEqual(mouth["columns"].AsGodotDictionary()))
-                {
-                    var cached=CaveWorkload.ReadEntranceCells(resource);
-                    if(cached is not null)cells=CaveOpeningFootprint.CachedCells(cached,
-                        resource.GetMeta("columns").AsGodotDictionary(),sourceColumns)??new A();
-                }
-            }
-            break;
-        }
+        var point=_surface_interest;var materialColumns=sourceColumns;
         if(forecastSurface?.TryGetValue("columns",out var forecastColumns)==true &&
             forecastSurface["map"].AsGodotDictionary()["cell"].AsVector2I()==_bundle["cell"].AsVector2I()&&
             sourceColumns.RecursiveEqual(forecastColumns.AsGodotDictionary())){
             cells=forecastSurface["cells"].AsGodotArray();
+            materialColumns=sourceColumns;
             forecastSurface=null;
         }
         if(generatedSurface!=null && columns.RecursiveEqual(generatedSurface["columns"].AsGodotDictionary())){
-            cells=generatedSurface["cells"].AsGodotArray();
+            if(Get(generatedSurface,"bundle_id",-1L).AsInt64()==Get(_bundle,CaveCompiledFields.BundleId,-1L).AsInt64()&&
+                PreparedEntranceMatches(generatedSurface,columns,sourceColumns,append))
+            {
+                cells=generatedSurface["cells"].AsGodotArray();
+                sourceColumns=generatedSurface["source_columns"].AsGodotDictionary();
+                materialColumns=generatedSurface["material_columns"].AsGodotDictionary();
+                point=generatedSurface["mouth"].AsVector3();append=generatedSurface["append"].AsBool();
+            }
+            else attemptedColumns=null;
             generatedSurface=null;
-            sourceColumns=columns;
-            append=false;
         }
-        if(cells.Count==0 && (!allowBuild || previewPending || attemptedColumns?.RecursiveEqual(columns)==true))return;
-        attemptedColumns=columns.Duplicate();
+        if(cells.Count==0 && (previewPending || attemptedColumns?.RecursiveEqual(columns)==true&&(!attemptedCacheOnly||!allowBuild)))return;
+        attemptedColumns=columns.Duplicate();attemptedCacheOnly=!allowBuild;
         if(cells.Count==0){
+            var request=EntranceCacheRequest(columns,sourceColumns);
+            if(!allowBuild&&(request["signature"].AsString().Length==0||request["mouths"].AsGodotArray().Count==0))return;
             if(job_count()>=auxiliaryWorkerLimit){attemptedColumns=null;return;}
             var work=worker();
             if(work==null)return;
             var map=_bundle;
             var result=new A();
-            StartJob(new D{["kind"]="entrance-preview",["generation"]=_generation,["work"]=work,["result"]=result,["columns"]=columns},
-                ()=>work.BuildEntranceSurface(map,columns));
+            bool appendSnapshot=append;
+            StartJob(new D{["kind"]="entrance-preview",["generation"]=_generation,["work"]=work,["result"]=result,
+                ["columns"]=columns.Duplicate(),["bundle_id"]=Get(map,CaveCompiledFields.BundleId,-1L),["allow_build"]=allowBuild},
+                ()=>work.PrepareEntranceSurface(map,request,appendSnapshot,allowBuild));
             previewPending=true;
             return;
         }
         var sources=new D();
         var material=(ShaderMaterial)terrain._terrain_material.Duplicate();
         material.SetShaderParameter("chunk_size_metres",64.0);
-        foreach(var raw in sourceColumns.Keys)
+        foreach(var raw in materialColumns.Keys)
         {
             var column=raw.AsVector2I();
             sources[column.ToString()]=new D {["origin"]=new Vector3(column.X*64,0,column.Y*64),["material"]=material};
@@ -1131,6 +1210,13 @@ public partial class CaveStreamer : Node3D
         initialUpload=new EntranceUpload(columns,sourceColumns,sources,cells,point,append);
         if(OS.GetCmdlineUserArgs().Contains("trace"))GD.Print($"Queued entrance {point} at camera {_surface_interest}, cells={cells.Count}, time_ms={Time.GetTicksMsec()}");
         if(terrain._active_chunks.Count==0)UploadInitialEntrance(useFrameBudget:false);
+        else if(host.Get("upload_budget_ms").AsDouble()>0)
+        {
+            // Enqueue the first native cell before this tick fills spare lanes
+            // with interior meshes. Deferring it until the next frame can
+            // leave a complete entrance waiting for every new mesh job.
+            UploadInitialEntrance();
+        }
     }
 
     private sealed record EntranceUpload(D Columns,D NewColumns,D Sources,A Cells,Vector3 Mouth,bool Append)
@@ -1437,6 +1523,7 @@ public partial class CaveStreamer : Node3D
         report["streaming"]=new D{["region"]=_region,["discovery_pending"]=_discovery_pending,["discovery_progress"]=discovery_progress.Duplicate(true),
             ["resident_cells"]=new A(_cells.Keys),["wanted_cells"]=new A(_wanted.Keys),["pending_cells"]=_pending.Duplicate(),["all_bundle_cells"]=Get(_bundle,"cells",new A()),
             ["active_collision_frontiers"]=frontierFaces,["surface_status"]=surface_status,["last_error"]=last_error,
+            ["entrance_cache"]=EntranceCacheProfile,
             ["underground_state"]=UndergroundState,["cancelled_jobs"]=CancelledJobs,["worker_limit"]=auxiliaryWorkerLimit,
             ["jobs"]=JobDiagnostics()};
         return report;
@@ -1451,12 +1538,13 @@ public partial class CaveStreamer : Node3D
     private A JobDiagnostics()
     {
         var result=new A();ulong now=Time.GetTicksUsec();
-        foreach(var value in _jobs.Values)
+        foreach(var pair in _jobs)
         {
-            var job=value.AsGodotDictionary();var work=job["work"].As<CaveWorkload>();
+            var job=pair.Value.AsGodotDictionary();var work=job["work"].As<CaveWorkload>();
             result.Add(new D{["kind"]=job["kind"],["generation"]=job["generation"],
                 ["elapsed_ms"]=(now-Get(job,"started_usec",now).AsUInt64())/1000.0,
-                ["stage"]=work.network.GenerationStage,["key"]=Get(job,"key")});
+                ["stage"]=job["kind"].AsString()=="entrance-preview"?work.EntranceOperation:work.network.GenerationStage,
+                ["task_completed"]=WorkerThreadPool.IsTaskCompleted(pair.Key.AsInt64()),["key"]=Get(job,"key")});
         }
         return result;
     }

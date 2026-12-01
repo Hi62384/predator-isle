@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using A=Godot.Collections.Array;
 
 namespace PredatorIsle.Terrain;
 
@@ -132,6 +133,48 @@ public partial class ChunkTerrain
             }
         }
         return true;
+    }
+
+    // On-demand explanation of the same exact rim predicate. Trace fixtures
+    // can distinguish a late request from numerical or publication latency
+    // without logging every terrain frame or changing the coverage gate.
+    internal Godot.Collections.Dictionary CaveRimDiagnostics(Godot.Collections.Dictionary columns)
+    {
+        var missing=new A();var seen=new HashSet<Vector2I>();
+        var result=new Godot.Collections.Dictionary
+        {
+            ["columns"]=new A(columns.Keys),["generation"]=ringStream?.Generation??-1,
+            ["ready"]=false,["missing_cells"]=missing
+        };
+        if(ringLayout is null||columns.Count==0)return result;
+        double size=ringLayout.BaseSize;
+        if(size>64||64%size!=0)return result;
+        int span=(int)(64/size);
+        foreach(var raw in columns.Keys)
+        {
+            var column=raw.AsVector2I();
+            foreach(var side in FlightSides)
+            {
+                if(columns.ContainsKey(column+side))continue;
+                for(int i=0;i<span;i++)
+                {
+                    var cell=new Vector2I(column.X*span+(side.X<0?-1:side.X>0?span:i),
+                        column.Y*span+(side.Y<0?-1:side.Y>0?span:i));
+                    if(!seen.Add(cell)||SurfaceAt(cell) is not null)continue;
+                    var row=new Godot.Collections.Dictionary{["cell"]=cell};
+                    if(ringStream?.Requested?.Owner((cell.X+.5)*size,(cell.Y+.5)*size) is {} owner)
+                    {
+                        row["requested_owner"]=owner.Key;
+                        row["owner_size_metres"]=owner.Size;
+                        row["owner_hole_bits"]=(long)owner.Hole.CoveredBits;
+                    }
+                    missing.Add(row);
+                }
+            }
+        }
+        result["rim_cells"]=seen.Count;result["covered_cells"]=seen.Count-missing.Count;
+        result["ready"]=missing.Count==0;
+        return result;
     }
 
     private sealed record CaveBorder(MeshInstance3D Node,int Side,bool AlongZ, double Line, Vector2I Neighbor, Vector3 Start, Vector3 End);

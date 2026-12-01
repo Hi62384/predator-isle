@@ -208,6 +208,7 @@ public partial class CaveWorkload : RefCounted
     }
     internal static A? ReadEntranceCells(Resource resource)
     {
+        CaveJobCancellation.Checkpoint();
         if(!resource.HasMeta("cells_bytes")||!resource.HasMeta("cells_sha256"))return null;
         var encoded=resource.GetMeta("cells_bytes");
         if(encoded.VariantType!=Variant.Type.PackedByteArray)return null;
@@ -215,18 +216,78 @@ public partial class CaveWorkload : RefCounted
         if(bytes.Length==0||bytes.Length>512*1024*1024)return null;
         if(!StringComparer.Ordinal.Equals(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)),
             resource.GetMeta("cells_sha256").AsString()))return null;
+        CaveJobCancellation.Checkpoint();
         var decoded=GD.BytesToVar(bytes);
+        CaveJobCancellation.Checkpoint();
         if(decoded.VariantType!=Variant.Type.Array)return null;
         var cells=decoded.AsGodotArray();
         if(cells.Count is 0 or >512)return null;
         foreach(var item in cells)
         {
+            CaveJobCancellation.Checkpoint();
             if(item.VariantType!=Variant.Type.Dictionary)return null;
             var cell=item.AsGodotDictionary();
             if(!cell.ContainsKey("key")||!cell.ContainsKey("groups")||!cell.ContainsKey("collision_faces"))return null;
         }
         return cells;
     }
+
+    internal static D ReadEntranceCache(D request,Action? afterResourceLoad=null)
+    {
+        CaveJobCancellation.Checkpoint();
+        string reason="no covering mouth";
+        var signature=request["signature"].AsString();
+        if(signature.Length==0)return new D{["valid"]=false,["reason"]="no canonical bake signature"};
+        var scope=request["scope"].AsVector2I();var sourceColumns=request["source_columns"].AsGodotDictionary();
+        foreach(var value in request["mouths"].AsGodotArray())
+        {
+            CaveJobCancellation.Checkpoint();
+            var mouth=value.AsGodotDictionary();var point=mouth["point"].AsVector3();string path=EntrancePath(point);
+            if(!ResourceLoader.Exists(path)){reason="missing entrance bake";continue;}
+            // A bake is an immutable Resource containing numeric metadata, not
+            // scene nodes/materials. This mirrors ReadStartupMap's worker-owned
+            // CacheMode.Ignore load and releases it on every cancellation path.
+            using var resource=ResourceLoader.Load<Resource>(path,"",ResourceLoader.CacheMode.Ignore);
+            afterResourceLoad?.Invoke();CaveJobCancellation.Checkpoint();
+            if(resource is null||resource.GetMeta("signature","").AsString()!=signature)
+            {reason="bake signature mismatch";continue;}
+            if(!resource.HasMeta("scope")||resource.GetMeta("scope").AsVector2I()!=scope)
+            {reason="canonical halo scope mismatch";continue;}
+            var bakedColumns=resource.GetMeta("columns",new D()).AsGodotDictionary();
+            if(!resource.HasMeta("mouth")||resource.GetMeta("mouth").AsVector3()!=point||
+                !bakedColumns.RecursiveEqual(mouth["columns"].AsGodotDictionary()))
+            {reason="canonical mouth metadata mismatch";continue;}
+            var cached=ReadEntranceCells(resource);
+            var retained=cached is null?null:CaveOpeningFootprint.CachedCells(cached,bakedColumns,sourceColumns);
+            if(retained is null||retained.Count==0){reason="invalid or incomplete baked cells";continue;}
+            CaveJobCancellation.Checkpoint();
+            return new D{["valid"]=true,["cells"]=retained,["mouth"]=point,["material_columns"]=bakedColumns};
+        }
+        return new D{["valid"]=false,["reason"]=reason};
+    }
+
+    internal D PrepareEntranceSurface(D map,D request,bool append,bool allowBuild)
+    {
+        entranceOperation="reading and verifying entrance bake";
+        try
+        {
+            long began=System.Diagnostics.Stopwatch.GetTimestamp();
+            var result=ReadEntranceCache(request);bool cached=result["valid"].AsBool();
+            double cacheMilliseconds=System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds;
+            string miss=cached?"":result["reason"].AsString();
+            var columns=request["columns"].AsGodotDictionary();
+            if(!cached&&allowBuild){entranceOperation="extracting entrance cells";result=BuildEntranceSurface(map,columns);}
+            result["cache_hit"]=cached;result["cache_miss"]=miss;result["cache_read_ms"]=cacheMilliseconds;
+            result["columns"]=columns;
+            result["source_columns"]=cached?request["source_columns"]:columns;
+            result["append"]=cached&&append;
+            if(!cached){result["material_columns"]=columns;result["mouth"]=request["focus"];}
+            CaveJobCancellation.Checkpoint();return result;
+        }
+        finally {entranceOperation="idle";}
+    }
+    private volatile string entranceOperation="idle";
+    internal string EntranceOperation=>entranceOperation;
 
     internal D BuildEntranceSurface(D map,D columns)
     {

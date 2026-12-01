@@ -146,6 +146,7 @@ public partial class ChunkTerrain
             ["pending_publication"]=ringStream.PendingPublication,
             ["priority_focus"]=ringStream.PriorityFocus,
             ["terrain_worker_allowance"]=ringTerrainSlots,["cave_active_jobs"]=ringCaveJobs,
+            ["terrain_worker_demand"]=ringStream.NeedsWorker,["terrain_urgent_worker_needed"]=ringStream.NeedsUrgentWorker,
             ["distant_surface_deferred"]=ringStream.DeferDistantSurface,
             ["shared_worker_capacity"]=ringCapacity,
             ["renderer"]=RenderingServer.GetCurrentRenderingMethod(),["display"]=DisplayServer.GetName(),
@@ -154,6 +155,7 @@ public partial class ChunkTerrain
             {
                 ["state"]=stream.UndergroundState,
                 ["required_rim_columns"]=stream.PendingRimColumns.Count,
+                ["entrance_cache"]=stream.EntranceCacheProfile,
                 ["cover"]=double.IsFinite(stream.UndergroundCover)&&stream.UndergroundState!="awaiting canonical field"
                     ?Variant.From(stream.UndergroundCover):default(Variant)
             })),

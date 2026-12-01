@@ -1,6 +1,8 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using PredatorIsle.Caves;
 using PredatorIsle.Terrain;
 using A=Godot.Collections.Array;
@@ -63,6 +65,64 @@ internal static class CaveEntranceInterestChecks
         stream._bundle["entrances"]=new A{westMouth,eastMouth};
         require(tie.Count==33&&tie.RecursiveEqual(stream.nearby_columns(new Vector3(1536,-500,32))),
             "Equal-distance mouths exceeding the shared budget depend on discovery order");
+        }
+        finally{stream.Free();host.Free();}
+        CheckBlockedRimLookahead(require);
+    }
+
+    private static void CheckBlockedRimLookahead(Action<bool,string> require)
+    {
+        using var host=new ChunkTerrain{nested_rings=true};
+        using var stream=new CaveStreamer{configuration=GD.Load<Resource>("res://config/caves/cave_settings.tres"),host=host};
+        using var arrays=new A();arrays.Resize((int)Mesh.ArrayType.Max);
+        arrays[(int)Mesh.ArrayType.Vertex]=new[]{Vector3.Zero,Vector3.Right*160,Vector3.Back*160,new Vector3(160,0,160)};
+        var topology=new TerrainRingTopology().Get(1,false,TerrainRingLayout.Mask.None);
+        arrays[(int)Mesh.ArrayType.Index]=topology.Indices.ToArray();
+        var layoutField=typeof(ChunkTerrain).GetField("ringLayout",BindingFlags.Instance|BindingFlags.NonPublic)!;
+        var renderField=typeof(ChunkTerrain).GetField("committedRender",BindingFlags.Instance|BindingFlags.NonPublic)!;
+        layoutField.SetValue(host,new TerrainRingLayout(32,1,4000));
+        void PublishThrough(int lastX)
+        {
+            // Install immutable published sources, as a normal commit does.
+            // The production rim predicate still resolves each external 32m
+            // cell through the real ownership lookup and its coverage cache.
+            var published=new Dictionary<Vector3I,TerrainRingMeshGeometry.Data>();
+            for(int z=-1;z<=0;z++)for(int x=-1;x<=lastX;x++)
+            {
+                var patch=new TerrainRingLayout.Patch(new Vector3I(x,z,1),160,default);
+                published[patch.Key]=new TerrainRingMeshGeometry.Data(patch,topology,arrays,
+                    Array.Empty<byte>(),0,0,-1,Array.Empty<byte>(),0);
+            }
+            renderField.SetValue(host,published);
+        }
+        D Column(int x)=>new(){[new Vector2I(x,0)]=true};
+        D Mouth(float x,int column)=>new(){["point"]=new Vector3(x,25,32),["columns"]=Column(column)};
+        try
+        {
+            PublishThrough(0);
+            stream._bundle=new D{["entrances"]=new A{Mouth(32,0),Mouth(96,1),Mouth(300,4),Mouth(500,7)}};
+            byte[] originalMap=GD.VarToBytes(stream._bundle);
+            var firstAndReady=Column(0);firstAndReady[new Vector2I(1,0)]=true;
+            require(host.HasCaveRimCoverage(firstAndReady)&&!host.HasCaveRimCoverage(Column(4)),
+                "Rim lookahead fixture did not cover the next mouth while leaving the later mouth unsupported");
+            var admitted=stream.nearby_columns(Vector3.Zero);
+            require(admitted.Count==1&&admitted.ContainsKey(Vector2I.Zero),
+                "Looking ahead at a missing rim coupled another opening into the current publication");
+            require(stream.PendingRimColumns.Count==2&&stream.PendingRimColumns.ContainsKey(Vector2I.Zero)&&
+                stream.PendingRimColumns.ContainsKey(new Vector2I(4,0))&&
+                !stream.PendingRimColumns.ContainsKey(new Vector2I(1,0))&&!stream.PendingRimColumns.ContainsKey(new Vector2I(7,0)),
+                "An already-covered next mouth hid the first actually missing rim or requested multiple new rims");
+            var pending=stream.PendingRimColumns;
+            require(stream.nearby_columns(Vector3.Zero).RecursiveEqual(admitted)&&ReferenceEquals(pending,stream.PendingRimColumns),
+                "Unchanged first-missing-rim lookahead invalidated priority identity or changed mouth admission");
+            PublishThrough(2);
+            require(host.HasCaveRimCoverage(Column(4))&&!host.HasCaveRimCoverage(Column(7)),
+                "Rim progression fixture did not resolve exactly the first missing support");
+            require(stream.nearby_columns(Vector3.Zero).RecursiveEqual(admitted)&&stream.PendingRimColumns.Count==2&&
+                stream.PendingRimColumns.ContainsKey(new Vector2I(7,0))&&!stream.PendingRimColumns.ContainsKey(new Vector2I(4,0)),
+                "Resolving one rim did not advance bounded support demand independently of mouth publication");
+            require(originalMap.AsSpan().SequenceEqual(GD.VarToBytes(stream._bundle)),
+                "Rim lookahead mutated the canonical entrance map");
         }
         finally{stream.Free();host.Free();}
     }
