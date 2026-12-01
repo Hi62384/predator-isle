@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "status": "Source reviewed; compilation, synthetic capture capability and native execution are pending at commit creation.",
+  "repository": "Hi62384/predator-isle",
+  "intended_branch": "dev/terrain-finalizer-diagnostics",
+  "files": [
+    {
+      "path": ".github/diagnostics/finalizer/RuntimeReceipt.cs",
+      "blob": "566ecc53ed416c84d9225e3a92ee4e4dea81e98d"
+    },
+    {
+      "path": ".github/diagnostics/finalizer/Program.cs",
+      "blob": "deb95050e848417573b0d304ad9375e15c5c8315"
+    },
+    {
+      "path": ".github/diagnostics/finalizer/FinalizerDiagnostic.csproj",
+      "blob": "fc185a49334d9e84f7e4f44d55af3243e49d723e"
+    },
+    {
+      "path": ".github/workflows/terrain-finalizer-capture.yml",
+      "blob": "e61ea8b40d3aba4539eed9698c4cb1a51e3aa38d"
+    }
+  ],
+  "observed_failure": {
+    "source": "deba1808b4559b6af25845025fb3376d9747049a",
+    "mode": "live-procedural-cave",
+    "native_exit": 134,
+    "stderr_sha256": "886cd8f8e15d442543530009738b2a603cdeb053c2fef5fa367dc1a485240f83",
+    "stderr_bytes": 2909,
+    "exception": "System.NullReferenceException",
+    "stack_boundary": "ConcurrentDictionary.TryRemoveInternal -> DisposablesTracker.UnregisterDisposable -> Godot.Collections.Array.Dispose(bool) -> Array.Finalize",
+    "phase_evidence": "LIVE_CAVE_OPENING elapsed_ms=916 first_ground_ms=221, followed by ERROR; no LIVE_CAVE_OVERHAUL, semantic result, or shutdown marker. This favors failure before fixture completion; exact phase and cause are unproved.",
+    "actual_child_runtime_and_effective_gc": "Not yet observed in the failed process. Host SDK identity alone does not establish these values."
+  },
+  "declared_sequence": [
+    "One deliberate BCL unhandled-exception child. Expected nonzero is valid only if exact exception, managed Program stack, dictionary/tables, automatic dump and native postmortem are recovered. Stop before games if capability is incomplete.",
+    "One unchanged live-procedural-cave invocation on candidate deba1808b4559b6af25845025fb3376d9747049a.",
+    "Only if candidate is completely clean, one unchanged live-procedural-cave invocation on baseline d222ebe6b6aa3db531c5f249e13c26a6a14044e6.",
+    "Stop on the first unclean result. Dump analysis never changes an actual game failure to success."
+  ],
+  "exact_game_runner_blob": "e8bde014a65e7eacbabc7061419012973e1776e9",
+  "invariants": [
+    "No production, fixture, scene, native gate, route, or threshold change. Only pinned diagnostic source is copied into tools/csharp; identical public NuGet build-only policy is separately recorded.",
+    "No forced collection, tracker manipulation, finalizer suppression, live debugger, retry-until-green, or performance claim.",
+    "Runtime observer uses System APIs only and records loaded/disk MVID association, exact corelib/ConcurrentDictionary/GodotPlugins identities, actual host runtimeconfig, loaded native runtime modules, separately labeled sibling DAC, requested GC knobs and effective configuration.",
+    "Actual game remains bounded by the unchanged strict runner's 360 seconds and 2048 MiB sampled private-memory cap.",
+    "Automatic createdump descendants are not included in the controller's per-process memory sampler. Each private game dump file is capped at 2048 MiB; synthetic file cap is256MiB.",
+    "Analysis has a120-second running budget; each process at most60 seconds, plus existing bounded10-second join and10-second drain cleanup. These are not a120-second inclusive wall-clock guarantee.",
+    "Raw heaps and raw crash-report JSON never enter upload paths. Only private identities and explicitly scripted text/JSON are durable. Private cleanup failure remains visible.",
+    "Console relay reads only selected evidence paths, emits at most1MiB, prints original hashes/lengths and explicit omissions, and does not alter native acceptance.",
+    "Absent or optimized postmortem fields are reported as unavailable; GDB current PC is post-abort, not assumed to be the original managed null instruction."
+  ],
+  "tool_pins": {
+    "sdk": "8.0.428",
+    "dotnet_dump": "10.0.750501",
+    "godot_version": "4.6.1-stable_mono_linux_x86_64",
+    "godot_zip_sha256": "3708d74f19a66b7139f6ba0055ccab0bbc2ed771c3752426fe59046c1b086a17",
+    "godot_executable_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+    "actions_checkout": "11d5960a326750d5838078e36cf38b85af677262",
+    "actions_setup_dotnet": "67a3573c9a986a3f9c594539f4ab511d57bb3ce9",
+    "actions_upload_artifact": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+    "gdb": "Ubuntu24 package; actual executable hash/version archived before capability control."
+  },
+  "primary_sources": [
+    "https://github.com/godotengine/godot/blob/14d19694e0c88a3f9e82d899a0400f27a24c176e/modules/mono/glue/GodotSharp/GodotSharp/Core/DisposablesTracker.cs",
+    "https://github.com/godotengine/godot/blob/14d19694e0c88a3f9e82d899a0400f27a24c176e/modules/mono/glue/GodotSharp/GodotSharp/Core/Array.cs",
+    "https://github.com/godotengine/godot/blob/14d19694e0c88a3f9e82d899a0400f27a24c176e/modules/mono/glue/GodotSharp/GodotPlugins/Main.cs",
+    "https://github.com/dotnet/runtime/blob/v8.0.34/docs/design/coreclr/botr/xplat-minidump-generation.md",
+    "https://github.com/dotnet/runtime/blob/v8.0.34/src/coreclr/System.Private.CoreLib/src/System/GC.CoreCLR.cs",
+    "https://learn.microsoft.com/en-us/dotnet/core/diagnostics/sos-debugging-extension"
+  ],
+  "outcome_limit": "The diagnostic may fail capability, reproduce a managed/native fault, or complete cleanly. None alone proves a cause or a fix; no actual runtime-config-related issue is assumed.",
+  "source_reviewed_parent": "d25dd3519c226b97b42655f54973bd37e2cd5a04",
+  "activation_parent": "ca37f55396be822efed1771ad083bd32a9d7bf12",
+  "review": {
+    "root": "Reviewed observer/controller/workflow and final bounded evidence relay.",
+    "independent": "Scheduler reviewed final sources and exact tool pins; no concrete source blocker found.",
+    "execution_claim": "None at commit creation."
+  }
+}

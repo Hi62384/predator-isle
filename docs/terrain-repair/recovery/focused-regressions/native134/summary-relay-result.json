@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "source_commit": "ca37f55396be822efed1771ad083bd32a9d7bf12",
+  "run_id": 46686382996,
+  "job_id": 142781367586,
+  "build": {
+    "warnings": 0,
+    "errors": 0
+  },
+  "self_checks": {
+    "original_inspector": 35,
+    "summary_reader": 14
+  },
+  "reader_exit_code": 2,
+  "original_inspector_exit_code": 1,
+  "completed_cohorts": 6,
+  "requested_cohorts": 6,
+  "only_reader_issue": {
+    "reason": "Selected console projection exceeds unchanged 2 MiB bound",
+    "bytes": 8797241
+  },
+  "per_cohort_selected_inspection_bytes": {
+    "focused-shape-candidate-deba": 781794,
+    "focused-baseline-d222": 341526,
+    "checkpoint13-linux-native": 5407315,
+    "checkpoint13-windows-native": 489980,
+    "checkpoint13-frame": 1714158,
+    "checkpoint13-throughput": 32863
+  },
+  "critical_native134_files_recovered_complete": true,
+  "artifact": {
+    "id": 15509316287,
+    "name": "terrain-saved-evidence-summary-46686382996",
+    "size_in_bytes": 4472280,
+    "url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15509316287",
+    "archive_download_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15509316287/zip",
+    "expired": false,
+    "created_at": "2026-12-01T16:03:16Z",
+    "expires_at": "2026-12-15T16:03:14Z",
+    "updated_at": "2026-12-01T16:03:16Z",
+    "digest": "sha256:dce49d038eeb0896c3576d7dd9b19d8eacd82d21815ba3c78eb7fba7738a553b",
+    "workflow_run": {
+      "id": 46686382996,
+      "repository_id": 1416151977,
+      "head_repository_id": 1416151977,
+      "head_branch": "dev/terrain-finalizer-diagnostics",
+      "head_sha": "ca37f55396be822efed1771ad083bd32a9d7bf12"
+    }
+  },
+  "interpretation": "This run executes only the package-free saved-evidence reader. It does not rerun games or alter prior native failures. All selected full JSON remains in the artifact; compact native/guard identity projection still needs correction."
+}
