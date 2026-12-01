@@ -18,6 +18,17 @@ public partial class MigrationChecks : Node
     {
         try
         {
+            // A renderer-specific regression must not pass on a different
+            // renderer after a silent driver fallback.
+            string? requestedRenderer=System.Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_RENDER_METHOD");
+            if (requestedRenderer is "gl_compatibility" or "forward_plus" or "mobile")
+            {
+                Require(DisplayServer.GetName()!="headless","Renderer-specific migration check requires a graphical display");
+                string actualRenderer=RenderingServer.GetCurrentRenderingMethod();
+                Require(actualRenderer==requestedRenderer,
+                    $"Requested renderer {requestedRenderer}, but Godot initialized {actualRenderer}");
+                GD.Print($"Renderer check: {actualRenderer}, adapter: {RenderingServer.GetVideoAdapterName()}");
+            }
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "ocean-coverage") >= 0)
             {
                 var world = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();

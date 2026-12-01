@@ -141,6 +141,8 @@ jobs:
       - name: Verify general scene and gameplay migration on a virtual display
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' && steps.graphics.outcome == 'success' }}
         timeout-minutes: 6
+        env:
+          PREDATOR_ISLE_TEST_RENDER_METHOD: 'gl_compatibility'
         run: |
           LIBGL_ALWAYS_SOFTWARE=1 PREDATOR_ISLE_TEST_DUMMY_AUDIO=1 xvfb-run -a \
             dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- general
@@ -150,14 +152,22 @@ jobs:
         env:
           # Bound llvmpipe threads independently of Godot's shader workers.
           LP_NUM_THREADS: '2'
+          PREDATOR_ISLE_TEST_RENDER_METHOD: 'gl_compatibility'
         run: |
           LIBGL_ALWAYS_SOFTWARE=1 PREDATOR_ISLE_TEST_DUMMY_AUDIO=1 xvfb-run -a \
             dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- \
               gpu-queues gpu-sampler gpu-vertex gpu-extension gpu-terrain
-          # Full original/candidate spatial programs need a separate bounded
-          # compiler allowance. The existing GPU checks retain their 2-GiB gate.
-          # Godot submits Vulkan compiler work to its worker pool. A temporary
-          # test-only override also bounds that pool on high-core-count hosts.
+      - name: Verify Compatibility material and cave scene parity under Mesa
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' && steps.graphics.outcome == 'success' }}
+        timeout-minutes: 20
+        env:
+          LP_NUM_THREADS: '2'
+          PREDATOR_ISLE_TEST_RENDER_METHOD: 'gl_compatibility'
+        run: |
+          # Full original/candidate spatial programs retain their separate
+          # bounded compiler allowance. Earlier GPU checks retain 2 GiB.
+          # Run this independently so a numerical failure cannot skip cave
+          # and material coverage. Bound the test-only compiler worker pool.
           test ! -e override.cfg
           trap 'rm -f override.cfg' EXIT
           cat > override.cfg <<'CFG'
