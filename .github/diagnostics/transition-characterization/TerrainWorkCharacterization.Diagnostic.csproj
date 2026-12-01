@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <AssemblyName>TerrainWorkCharacterization.Diagnostic</AssemblyName>
+    <StartupObject>CharacterizationPair</StartupObject>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <NuGetAudit>false</NuGetAudit>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="CharacterizationPair.cs" />
+    <Compile Include="CharacterizationBindingChecks.cs" />
+    <Compile Include="CharacterizationChecks.cs" />
+    <Compile Include="common/TerrainWorkCharacterization.cs" />
+    <Compile Include="contract/TerrainThreadCpuClock.cs" />
+    <Compile Include="contract/ThroughputCapture.cs" />
+    <None Include="source-contract.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,365 @@
+name: One fixed terrain work characterization pair
+on:
+  push:
+    branches: ['dev/terrain-work-characterization']
+    paths:
+      - '.github/workflows/terrain-work-characterization.yml'
+      - '.github/diagnostics/transition-characterization/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terrain-work-characterization-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_ROLL_FORWARD: LatestMinor
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  PREDATOR_ISLE_TEST_DUMMY_AUDIO: '1'
+  LP_NUM_THREADS: '2'
+
+jobs:
+  characterize:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the isolated diagnostic and unchanged prior validator
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: controller
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/workflows/terrain-work-characterization.yml
+            /.github/diagnostics/transition-characterization/
+            /.github/diagnostics/transition-throughput/
+      - name: Check out exact original repaired baseline
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: baseline
+          ref: d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Check out exact original transition-only candidate
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: candidate
+          ref: af0afb981fc2652bcc3914bdfe13890a8fda025d
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Install the same SDK
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.428'
+      - name: Verify the entire diagnostic source boundary before executing it
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/terrain-work-characterization"
+          test ! -e "$evidence"
+          mkdir -p "$evidence/administrative" "$evidence/compiled/baseline" "$evidence/compiled/candidate" "$evidence/diagnostic-source" "$evidence/original-validator-source"
+          echo "DIAGNOSTIC_EVIDENCE=$evidence" >> "$GITHUB_ENV"
+          parent=46919b75c84cbb1d9caeddec9cc3d7fa1b43be43
+          test "$(git -C controller rev-parse HEAD^)" = "$parent"
+          test "$(git -C controller rev-parse "$parent^{tree}")" = 716c35f45f2101526f9b8627d830ecd980f12e55
+          test "$(git -C controller rev-list --parents -n 1 HEAD | wc -w)" -eq 2
+          git -C controller rev-parse HEAD HEAD^{tree} HEAD^ > "$evidence/administrative/controller-git.txt"
+          git -C controller diff --name-only "$parent" HEAD -- > "$evidence/administrative/controller-delta.txt"
+          python3 -B - "$evidence/administrative/controller-delta.txt" <<'PY'
+          import pathlib,sys
+          expected=[".github/diagnostics/transition-characterization/CharacterizationPair.cs",".github/diagnostics/transition-characterization/CharacterizationBindingChecks.cs",".github/diagnostics/transition-characterization/CharacterizationChecks.cs",".github/diagnostics/transition-characterization/TerrainWorkCharacterization.Diagnostic.csproj",".github/diagnostics/transition-characterization/source-contract.json",".github/diagnostics/transition-characterization/run-pair.py",".github/diagnostics/transition-characterization/common/TerrainWorkCharacterization.cs",".github/diagnostics/transition-characterization/common/ChunkTerrainRings.cs",".github/diagnostics/transition-characterization/baseline/TerrainRingStream.cs",".github/diagnostics/transition-characterization/baseline/TerrainRingTransitions.cs",".github/diagnostics/transition-characterization/candidate/TerrainRingStream.cs",".github/diagnostics/transition-characterization/candidate/TerrainRingTransitions.cs",".github/diagnostics/transition-characterization/contract/TerrainThreadCpuClock.cs",".github/diagnostics/transition-characterization/contract/ThroughputCapture.cs",".github/diagnostics/transition-characterization/README.md",".github/diagnostics/transition-characterization/manifest.json",".github/workflows/terrain-work-characterization.yml"]
+          actual=set(pathlib.Path(sys.argv[1]).read_text().splitlines())
+          if actual!=set(expected): raise SystemExit("Unreviewed diagnostic activation paths: "+repr({"missing":sorted(set(expected)-actual),"unexpected":sorted(actual-set(expected))}))
+          PY
+          helper="$GITHUB_WORKSPACE/controller/.github/diagnostics/transition-characterization"
+          original="$GITHUB_WORKSPACE/controller/.github/diagnostics/transition-throughput"
+          test "$(git hash-object "$helper/CharacterizationPair.cs")" = 9e9fbf2790af503ce735f9f82c3cb9e20a5ffeb1
+          test "$(git hash-object "$helper/CharacterizationBindingChecks.cs")" = b52d9abde1acf9b0f42e21b485b56426ea9d7b2f
+          test "$(git hash-object "$helper/CharacterizationChecks.cs")" = 069ad2242fe9982868d2c07811a6572119091db3
+          test "$(git hash-object "$helper/TerrainWorkCharacterization.Diagnostic.csproj")" = 31c7acca58daf27839d2bbd69b4803f190985c2e
+          test "$(git hash-object "$helper/source-contract.json")" = e44ee6e7df0d87847a78d611340ad760c1e3f27a
+          test "$(git hash-object "$helper/run-pair.py")" = b6222f58ffa875ceab89c0b7af7776f1f867a62e
+          test "$(git hash-object "$helper/common/TerrainWorkCharacterization.cs")" = b6292cc6a652fa6c735f8b2cd0e942132aad9c6f
+          test "$(git hash-object "$helper/common/ChunkTerrainRings.cs")" = 1a870425eceaa10b55d6a7de8f9fe374eabc9a92
+          test "$(git hash-object "$helper/baseline/TerrainRingStream.cs")" = 71a7186882a9d8ceeeba6198c3b4d19f7f82c3d2
+          test "$(git hash-object "$helper/baseline/TerrainRingTransitions.cs")" = 663c538f96453fa808596bcea60b7aa8bbf61640
+          test "$(git hash-object "$helper/candidate/TerrainRingStream.cs")" = 846697b5ac35058f856d4178b95461c022d17180
+          test "$(git hash-object "$helper/candidate/TerrainRingTransitions.cs")" = d0f5fbf95fdb1ee164a2aac2957d864671050e79
+          test "$(git hash-object "$helper/contract/TerrainThreadCpuClock.cs")" = 23c95035101154cdd2229a15aee9b5e7a6c72be3
+          test "$(git hash-object "$helper/contract/ThroughputCapture.cs")" = ec5f1e087aaeaeaa3e2d5f137acbcd92b98407dc
+          test "$(git hash-object "$original/Program.cs")" = 70bad1fbfbba4cda0d39b7f30d8076ab5cb92f56
+          test "$(git hash-object "$original/CohortChecks.cs")" = 85c9cca8ccf7196c309429ee3a2a357193416904
+          test "$(git hash-object "$original/HostedBinding.cs")" = 4580c9f8c51ab2b8bfc5c4d1a2db1a70996c3c0e
+          test "$(git hash-object "$original/HostedBindingChecks.cs")" = 25ba9eeeaf880d8ee45685c99cc1a68cf2a09b73
+          test "$(git hash-object "$original/ThroughputCohort.csproj")" = 39f93db357e97fd31412f79689f63b0b29aea0fa
+          test "$(git hash-object "$original/contract/ThroughputCapture.cs")" = ec5f1e087aaeaeaa3e2d5f137acbcd92b98407dc
+          cp -a "$helper/." "$evidence/diagnostic-source/"
+          cp -a "$original/." "$evidence/original-validator-source/"
+          cp controller/.github/workflows/terrain-work-characterization.yml "$evidence/administrative/workflow.yml"
+          for role in baseline candidate; do
+            test ! -e "$role/override.cfg"
+            test -z "$(git -C "$role" status --porcelain)"
+            test "$(git -C "$role" hash-object tools/csharp/TerrainThroughputCheck.cs)" = 27650dd49a7ab9e991527f20a37db1a9b50609fa
+            test "$(git -C "$role" hash-object tools/csharp/terrain_throughput_check.tscn)" = 1504ee4ce49589d08fd44c5cd03db623b126d3eb
+            test "$(git -C "$role" hash-object tools/csharp-runner/ThroughputCapture.cs)" = ec5f1e087aaeaeaa3e2d5f137acbcd92b98407dc
+            git -C "$role" rev-parse HEAD HEAD^{tree} > "$evidence/administrative/$role-original-git.txt"
+          done
+          test "$(git -C baseline rev-parse HEAD)" = d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+          test "$(git -C candidate rev-parse HEAD)" = af0afb981fc2652bcc3914bdfe13890a8fda025d
+          test "$(git -C baseline hash-object tools/csharp-runner/Program.cs)" = e8bde014a65e7eacbabc7061419012973e1776e9
+          (cd baseline && test "$(dotnet --version)" = 8.0.428 && dotnet --info && dotnet --list-runtimes) > "$evidence/administrative/dotnet-info.txt"
+          uname -a > "$evidence/administrative/uname.txt"
+          lscpu > "$evidence/administrative/cpu.txt"
+          nproc > "$evidence/administrative/cpu-count.txt"
+          awk '/Cpus_allowed_list|Mems_allowed_list/ {print}' /proc/self/status > "$evidence/administrative/affinity.txt"
+          awk '/MemTotal:|MemAvailable:/ {print}' /proc/meminfo > "$evidence/administrative/memory.txt"
+      - name: Install the exact shared engine and restore inputs
+        run: |
+          set -euo pipefail
+          evidence="$DIAGNOSTIC_EVIDENCE"
+          archive="$RUNNER_TEMP/characterization-godot.zip"
+          install="$RUNNER_TEMP/characterization-godot"
+          mkdir -p "$install"
+          curl --fail --location --retry 3 --retry-delay 2 \
+            'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' --output "$archive"
+          printf '%s  %s\n' 3708d74f19a66b7139f6ba0055ccab0bbc2ed771c3752426fe59046c1b086a17 "$archive" | sha256sum --check -
+          unzip -q "$archive" -d "$install"
+          engine_root="$install/Godot_v4.6.1-stable_mono_linux_x86_64"
+          engine="$engine_root/Godot_v4.6.1-stable_mono_linux.x86_64"
+          chmod +x "$engine"
+          printf '%s  %s\n' 2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1 "$engine" | sha256sum --check -
+          sha256sum "$archive" "$engine" > "$evidence/administrative/engine.sha256"
+          echo "GODOT_BIN=$engine" >> "$GITHUB_ENV"
+          packages="$engine_root/GodotSharp/Tools/nupkgs"
+          test -d "$packages"
+          find "$packages" -maxdepth 1 -type f -print0 | sort -z | xargs -0 sha256sum > "$evidence/administrative/godot-packages.sha256"
+          for role in baseline candidate; do
+            destination="$role/.tools/Godot_v4.6.1-stable_mono_win64/GodotSharp/Tools/nupkgs"
+            mkdir -p "$destination"
+            cp -a "$packages/." "$destination/"
+          done
+          cat > "$evidence/restore.config" <<XML
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration><packageSources><clear/>
+          <add key="PinnedGodot" value="$packages"/>
+          <add key="nuget.org" value="https://api.nuget.org/v3/index.json"/>
+          </packageSources></configuration>
+          XML
+          sha256sum "$evidence/restore.config" > "$evidence/administrative/restore-config.sha256"
+      - name: Build and check the separate diagnostic utility before applying overlays
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          evidence="$DIAGNOSTIC_EVIDENCE"
+          helper="$GITHUB_WORKSPACE/controller/.github/diagnostics/transition-characterization"
+          (
+            cd baseline
+            dotnet restore "$helper/TerrainWorkCharacterization.Diagnostic.csproj" --configfile "$evidence/restore.config" --nologo
+            dotnet build "$helper/TerrainWorkCharacterization.Diagnostic.csproj" --no-restore --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror \
+              2>&1 | tee "$evidence/administrative/diagnostic-build.log"
+          )
+          validator="$helper/bin/Debug/net8.0/TerrainWorkCharacterization.Diagnostic.dll"
+          dotnet "$validator" checks "$evidence/diagnostic-pure-checks.json" 2>&1 | tee "$evidence/administrative/diagnostic-pure-checks.log"
+          dotnet "$validator" apply "$helper" "$GITHUB_WORKSPACE/baseline" "$GITHUB_WORKSPACE/candidate" "$evidence/overlay-apply.json" \
+            2>&1 | tee "$evidence/administrative/overlay-apply.log"
+          echo "DIAGNOSTIC_VALIDATOR=$validator" >> "$GITHUB_ENV"
+          for role in baseline candidate; do
+            (
+              cd "$role"
+              git ls-files -z -- scripts tools/csharp config scenes shaders data/caves project.godot global.json NuGet.Config '*.csproj' '*.props' '*.targets' '*.sln' packages.lock.json \
+                | sort -z | xargs -0 sha256sum
+              sha256sum scripts/csharp/terrain/TerrainWorkCharacterization.cs
+            ) > "$evidence/administrative/$role-instrumented-inputs.sha256"
+          done
+      - name: Build both instrumented games and unchanged controllers before native capture
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          evidence="$DIAGNOSTIC_EVIDENCE"
+          original="$GITHUB_WORKSPACE/controller/.github/diagnostics/transition-throughput"
+          for role in baseline candidate; do
+            (
+              cd "$role"
+              dotnet restore PredatorIsle.csproj --configfile "$evidence/restore.config" --nologo 2>&1 | tee "$evidence/administrative/$role-restore.log"
+              dotnet build PredatorIsle.csproj --no-restore --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror 2>&1 | tee "$evidence/administrative/$role-build.log"
+              sha256sum .godot/mono/temp/bin/Debug/PredatorIsle.dll .godot/mono/temp/bin/Debug/PredatorIsle.pdb > "$evidence/administrative/$role-game.sha256"
+              cp .godot/mono/temp/bin/Debug/PredatorIsle.dll .godot/mono/temp/bin/Debug/PredatorIsle.pdb "$evidence/compiled/$role/"
+              sha256sum --check --quiet "$evidence/administrative/$role-instrumented-inputs.sha256"
+            )
+          done
+          (
+            cd baseline
+            dotnet restore tools/csharp-runner/PredatorIsle.Checks.csproj --configfile "$evidence/restore.config" --nologo
+            dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --no-restore --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror 2>&1 | tee "$evidence/administrative/capture-controller-build.log"
+            dotnet restore "$original/ThroughputCohort.csproj" --configfile "$evidence/restore.config" --nologo
+            dotnet build "$original/ThroughputCohort.csproj" --no-restore --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror 2>&1 | tee "$evidence/administrative/original-validator-build.log"
+          )
+          capture="$GITHUB_WORKSPACE/baseline/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll"
+          prior="$original/bin/Debug/net8.0/ThroughputCohort.dll"
+          sha256sum "$DIAGNOSTIC_VALIDATOR" "${DIAGNOSTIC_VALIDATOR%.dll}.pdb" "$capture" "${capture%.dll}.pdb" "$prior" "${prior%.dll}.pdb" > "$evidence/administrative/controllers.sha256"
+          cp "$DIAGNOSTIC_VALIDATOR" "${DIAGNOSTIC_VALIDATOR%.dll}.pdb" "$capture" "${capture%.dll}.pdb" "$prior" "${prior%.dll}.pdb" "$evidence/compiled/"
+          echo "DIAGNOSTIC_CAPTURE=$capture" >> "$GITHUB_ENV"
+          echo "ORIGINAL_VALIDATOR=$prior" >> "$GITHUB_ENV"
+      - name: Run the unchanged 74 capture, 93 cohort and 28 original binding controls
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          evidence="$DIAGNOSTIC_EVIDENCE"
+          dotnet "$DIAGNOSTIC_CAPTURE" throughput-controller-checks --output "$evidence/original-capture-controls" 2>&1 | tee "$evidence/administrative/original-capture-controls.log"
+          dotnet "$ORIGINAL_VALIDATOR" self-checks "$evidence/original-cohort-controls" 2>&1 | tee "$evidence/administrative/original-cohort-controls.log"
+          dotnet "$ORIGINAL_VALIDATOR" hosted-binding-checks "$evidence/original-binding-controls" 2>&1 | tee "$evidence/administrative/original-binding-controls.log"
+      - name: Import both worlds and preserve every post-import source and PE check
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          evidence="$DIAGNOSTIC_EVIDENCE"
+          for role in baseline candidate; do
+            (
+              cd "$role"
+              test "$(git hash-object .github/scripts/import-godot.sh)" = 85d6a1d119ecb731fd7fe10ce4d11b08759e0ac9
+              sha256sum --check "$evidence/administrative/$role-game.sha256"
+              set +e
+              bash .github/scripts/import-godot.sh "$GODOT_BIN" . "$evidence/administrative/$role-import.log"
+              import_status=$?
+              (
+                set -e
+                sha256sum --check "$evidence/administrative/$role-game.sha256"
+                sha256sum --check --quiet "$evidence/administrative/$role-instrumented-inputs.sha256"
+                test ! -e override.cfg
+              ) > "$evidence/administrative/$role-after-import-guard.log" 2>&1
+              guard_status=$?
+              set -e
+              printf 'import_exit=%s\nafter_guard_exit=%s\n' "$import_status" "$guard_status" > "$evidence/administrative/$role-import-exits.txt"
+              if test "$import_status" -ne 0; then exit "$import_status"; fi
+              if test "$guard_status" -ne 0; then exit "$guard_status"; fi
+            )
+          done
+      - name: Bind explicit instrumented identities after build and import
+        run: |
+          set -euo pipefail
+          evidence="$DIAGNOSTIC_EVIDENCE"
+          dotnet "$DIAGNOSTIC_VALIDATOR" bind "$evidence/overlay-apply.json" "$GODOT_BIN" "$DIAGNOSTIC_CAPTURE" \
+            "$(command -v dotnet)" "$evidence/captures" "$evidence/pair-plan.json" \
+            2>&1 | tee "$evidence/administrative/diagnostic-binding.log"
+          sha256sum "$evidence/pair-plan.json" > "$evidence/administrative/pair-plan.sha256"
+      - name: Run one baseline then one candidate diagnostic and stop at first failure
+        timeout-minutes: 15
+        env:
+          PREDATOR_TERRAIN_CHARACTERIZATION: transition-work-v1
+        run: |
+          set -euo pipefail
+          evidence="$DIAGNOSTIC_EVIDENCE"
+          plan="$evidence/pair-plan.json"
+          plan_hash=$(cut -d' ' -f1 "$evidence/administrative/pair-plan.sha256")
+          sha256sum --check "$evidence/administrative/controllers.sha256"
+          set +e
+          python3 -B controller/.github/diagnostics/transition-characterization/run-pair.py "$plan" "$plan_hash" \
+            2>&1 | tee "$evidence/administrative/sequence.log"
+          transport_status=("${PIPESTATUS[@]}")
+          dotnet "$DIAGNOSTIC_VALIDATOR" finish "$plan" "$evidence/diagnostic-pair.json" 2>&1 | tee "$evidence/administrative/diagnostic-finish.log"
+          finish_status=("${PIPESTATUS[@]}")
+          dotnet "$DIAGNOSTIC_VALIDATOR" preflight "$plan" "$evidence/final-preflight.json" 2>&1 | tee "$evidence/administrative/final-preflight.log"
+          preflight_status=("${PIPESTATUS[@]}")
+          sha256sum --check "$evidence/administrative/controllers.sha256" > "$evidence/administrative/controllers-after.log" 2>&1
+          controller_status=$?
+          set -e
+          printf 'transport_exit=%s\ntransport_tee_exit=%s\nfinish_exit=%s\nfinish_tee_exit=%s\nfinal_preflight_exit=%s\nfinal_preflight_tee_exit=%s\ncontroller_guard_exit=%s\n' \
+            "${transport_status[0]}" "${transport_status[1]}" "${finish_status[0]}" "${finish_status[1]}" \
+            "${preflight_status[0]}" "${preflight_status[1]}" "$controller_status" > "$evidence/administrative/diagnostic-exits.txt"
+          cat "$evidence/administrative/diagnostic-exits.txt"
+          if test "${transport_status[0]}" -ne 0; then exit "${transport_status[0]}"; fi
+          if test "${finish_status[0]}" -ne 0; then exit "${finish_status[0]}"; fi
+          if test "${transport_status[1]}" -ne 0 || test "${finish_status[1]}" -ne 0 || test "${preflight_status[0]}" -ne 0 || test "${preflight_status[1]}" -ne 0 || test "$controller_status" -ne 0; then exit 1; fi
+      - name: Relay critical outcomes first within one exact byte budget
+        if: always()
+        timeout-minutes: 3
+        run: |
+          python3 -B - "$RUNNER_TEMP/terrain-work-characterization" <<'PY'
+          import hashlib,json,pathlib,secrets,sys
+          root=pathlib.Path(sys.argv[1])
+          limit=2*1024*1024;single_limit=1024*1024;chunk_size=65536
+          token=("characterization_"+secrets.token_hex(12)).encode("ascii")
+          opening=b"::stop-commands::"+token+b"\n";closing=b"::"+token+b"::\n"
+          names=["administrative/diagnostic-exits.txt","diagnostic-pure-checks.json","diagnostic-pair.json","captures/sequence.json"]
+          # Both roles' critical outcomes precede either role's bulky history.
+          for label in ("baseline-characterization-1","candidate-characterization-1"):
+              for phase in ("before","after"):
+                  names.extend(["captures/validation/"+label+"."+phase+".json",
+                      "captures/validation/"+label+"."+phase+".err.log",
+                      "captures/validation/"+label+"."+phase+".process.json"])
+              names.extend(["captures/"+label+".err.log","captures/"+label+".receipt.json",
+                  "captures/launcher/"+label+".controller.err.log",
+                  "captures/launcher/"+label+".launcher.json",
+                  "captures/validation/"+label+".validation.json",
+                  "captures/validation/"+label+".validation.err.log",
+                  "captures/validation/"+label+".validation.process.json"])
+          for label in ("baseline-characterization-1","candidate-characterization-1"):
+              names.append("captures/"+label+".raw-result.json")
+          for label in ("baseline-characterization-1","candidate-characterization-1"):
+              names.append("captures/validation/"+label+".validation.json.observations.json")
+          omission=b"Payload omitted by the bounded relay; the original remains in the artifact. No failure or acceptance is inferred.\n"
+          descriptors=[]
+          for name in names:
+              path=root/name;meta={"path":name,"present":path.is_file()}
+              if meta["present"]:
+                  # Exact streaming SHA with fixed memory; no read_bytes of a
+                  # large log or history merely to report its omission.
+                  digest=hashlib.sha256();count=0
+                  try:
+                      with path.open("rb") as source:
+                          while True:
+                              block=source.read(chunk_size)
+                              if not block: break
+                              digest.update(block);count+=len(block)
+                      meta.update(bytes=count,sha256=digest.hexdigest(),complete=False)
+                  except OSError as error:
+                      meta.update(complete=False,relay_issue=type(error).__name__)
+              descriptors.append((path,meta))
+          def header(meta):
+              return b"CHARACTERIZATION_RELAY "+json.dumps(meta,ensure_ascii=True,separators=(",",":")).encode("ascii")+b"\n"
+          def fallback(meta):
+              return header(meta)+(omission if meta["present"] else b"")
+          bodies=[fallback(meta) for _,meta in descriptors]
+          total=len(opening)+len(closing)+sum(map(len,bodies));selected=[]
+          if total>limit: raise SystemExit("Critical relay metadata itself exceeds the declared total byte bound.")
+          for index,(path,meta) in enumerate(descriptors):
+              if not meta["present"] or "sha256" not in meta or meta["bytes"]>single_limit: continue
+              complete=dict(meta,complete=True)
+              proposed_size=len(header(complete))+meta["bytes"]+1
+              if total-len(bodies[index])+proposed_size>limit: continue
+              try:
+                  with path.open("rb") as source: data=source.read(single_limit+1)
+                  if len(data)!=meta["bytes"] or hashlib.sha256(data).hexdigest()!=meta["sha256"]:
+                      raise ValueError("changed-during-bounded-read")
+                  data.decode("utf-8")  # Do not emit malformed text as a complete file.
+                  body=header(complete)+data+b"\n"
+                  total+=len(body)-len(bodies[index]);bodies[index]=body;selected.append(index)
+              except (OSError,UnicodeError,ValueError) as error:
+                  meta["relay_issue"]=type(error).__name__
+                  body=fallback(meta);total+=len(body)-len(bodies[index]);bodies[index]=body
+                  # Preserve all failure metadata even if this rare extra field
+                  # consumes the last bytes; retire the lowest-priority payload.
+                  while total>limit and selected:
+                      prior=selected.pop();replacement=fallback(descriptors[prior][1])
+                      total+=len(replacement)-len(bodies[prior]);bodies[prior]=replacement
+                  if total>limit: raise SystemExit("Relay failure metadata exceeds the declared total byte bound.")
+          payload=opening+b"".join(bodies)+closing
+          if len(payload)>limit: raise SystemExit("Exact encoded relay exceeds its declared total byte bound.")
+          sys.stdout.buffer.write(payload)
+          sys.stdout.buffer.flush()
+          PY
+      - name: Preserve both instrumented identities and every failed or completed outcome
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: terrain-work-characterization-${{ github.run_id }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+          path: ${{ runner.temp }}/terrain-work-characterization/

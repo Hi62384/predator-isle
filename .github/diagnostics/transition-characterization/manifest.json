@@ -1,0 +1,380 @@
+{
+  "schema_version": 1,
+  "status": "source_reviewed_activated_for_one_hosted_pair_results_pending_at_commit_creation",
+  "diagnostic_contract": "transition-work-characterization-v1",
+  "intended_branch": "dev/terrain-work-characterization",
+  "activation_parent": "46919b75c84cbb1d9caeddec9cc3d7fa1b43be43",
+  "activation_parent_tree": "716c35f45f2101526f9b8627d830ecd980f12e55",
+  "scope": "Exactly one explicit instrumented baseline→candidate diagnostic pair; not a rerun of the acceptance cohort.",
+  "files": [
+    {
+      "path": "CharacterizationPair.cs",
+      "blob": "9e9fbf2790af503ce735f9f82c3cb9e20a5ffeb1",
+      "sha256": "adb61c167922b2188a52bb7276044b2826de7c5d3e7ce8657b6ab38cecd3aa4c",
+      "bytes": 40394
+    },
+    {
+      "path": "CharacterizationBindingChecks.cs",
+      "blob": "b52d9abde1acf9b0f42e21b485b56426ea9d7b2f",
+      "sha256": "3f43298a99e61e9c5be9c2b8566633d9b5087e366407710df5ba2ee88eaabe8a",
+      "bytes": 12516
+    },
+    {
+      "path": "CharacterizationChecks.cs",
+      "blob": "069ad2242fe9982868d2c07811a6572119091db3",
+      "sha256": "7ad189af3b9ac8e01c3922d847e0f3a512342903af00fb7a9702ded25155b078",
+      "bytes": 10693
+    },
+    {
+      "path": "TerrainWorkCharacterization.Diagnostic.csproj",
+      "blob": "31c7acca58daf27839d2bbd69b4803f190985c2e",
+      "sha256": "e0c8faa94e54f51cb0caf3b2c892cbb21eaf3e195cd0ab14b28b5078240dfd65",
+      "bytes": 974
+    },
+    {
+      "path": "source-contract.json",
+      "blob": "e44ee6e7df0d87847a78d611340ad760c1e3f27a",
+      "sha256": "bc4683a8b205749b6b4a9a524303e890f39120327349701fcb089d52ecdbb67b",
+      "bytes": 11223
+    },
+    {
+      "path": "run-pair.py",
+      "blob": "b6222f58ffa875ceab89c0b7af7776f1f867a62e",
+      "sha256": "57561f12816271a37a4231c3e30d5a95ac2931990324f61010e85e1a1205219f",
+      "bytes": 8142
+    },
+    {
+      "path": "common/TerrainWorkCharacterization.cs",
+      "blob": "b6292cc6a652fa6c735f8b2cd0e942132aad9c6f",
+      "sha256": "685e5ff86a0c44fcfd2d523ac73a61568cf7773d8cb5ea4bc81f2b08dd7f0961",
+      "bytes": 24960
+    },
+    {
+      "path": "common/ChunkTerrainRings.cs",
+      "blob": "1a870425eceaa10b55d6a7de8f9fe374eabc9a92",
+      "sha256": "c180602a0fa2a8b3dfc278433e3635c51a38c0131a05d15380d8bc694966b242",
+      "bytes": 40836
+    },
+    {
+      "path": "baseline/TerrainRingStream.cs",
+      "blob": "71a7186882a9d8ceeeba6198c3b4d19f7f82c3d2",
+      "sha256": "2d9314ead46c0f1a0db6064c87d1bf869cb4b9b4a3e571134ecbf40293293b68",
+      "bytes": 79427
+    },
+    {
+      "path": "baseline/TerrainRingTransitions.cs",
+      "blob": "663c538f96453fa808596bcea60b7aa8bbf61640",
+      "sha256": "9abe934f909952d5f56197af4e70f478d16fe74f4bf2a3688c0f1f39dff31202",
+      "bytes": 18350
+    },
+    {
+      "path": "candidate/TerrainRingStream.cs",
+      "blob": "846697b5ac35058f856d4178b95461c022d17180",
+      "sha256": "f3bea7a73653e58bd3295378fb7c70a491d817325a3f9811872c8790795dfe16",
+      "bytes": 79940
+    },
+    {
+      "path": "candidate/TerrainRingTransitions.cs",
+      "blob": "d0f5fbf95fdb1ee164a2aac2957d864671050e79",
+      "sha256": "a07ef9c37975d3380beb43bf4974b2f8a72dc670825ba3cbdd8ce0ce1026b6d4",
+      "bytes": 25730
+    },
+    {
+      "path": "contract/TerrainThreadCpuClock.cs",
+      "blob": "23c95035101154cdd2229a15aee9b5e7a6c72be3",
+      "sha256": "862e8c01099a42d528f553cf653b3da0467fa7fe28309f6c6f1695e482812603",
+      "bytes": 2610
+    },
+    {
+      "path": "contract/ThroughputCapture.cs",
+      "blob": "ec5f1e087aaeaeaa3e2d5f137acbcd92b98407dc",
+      "sha256": "02c586deeddc92a39a05d06c005d5958ba3ff1609be78df2b74d0752ffca6409",
+      "bytes": 29028
+    }
+  ],
+  "README": {
+    "blob": "80ca5e332ffdb10c3e0eacbebd9777213207cc3c",
+    "sha256": "27d33e7afa6e72540ad65447f46aafab56461fefdb10e14a178fd949581500dc",
+    "bytes": 8425
+  },
+  "workflow": {
+    "path": ".github/workflows/terrain-work-characterization.yml",
+    "expected_activation_paths": [
+      ".github/diagnostics/transition-characterization/CharacterizationPair.cs",
+      ".github/diagnostics/transition-characterization/CharacterizationBindingChecks.cs",
+      ".github/diagnostics/transition-characterization/CharacterizationChecks.cs",
+      ".github/diagnostics/transition-characterization/TerrainWorkCharacterization.Diagnostic.csproj",
+      ".github/diagnostics/transition-characterization/source-contract.json",
+      ".github/diagnostics/transition-characterization/run-pair.py",
+      ".github/diagnostics/transition-characterization/common/TerrainWorkCharacterization.cs",
+      ".github/diagnostics/transition-characterization/common/ChunkTerrainRings.cs",
+      ".github/diagnostics/transition-characterization/baseline/TerrainRingStream.cs",
+      ".github/diagnostics/transition-characterization/baseline/TerrainRingTransitions.cs",
+      ".github/diagnostics/transition-characterization/candidate/TerrainRingStream.cs",
+      ".github/diagnostics/transition-characterization/candidate/TerrainRingTransitions.cs",
+      ".github/diagnostics/transition-characterization/contract/TerrainThreadCpuClock.cs",
+      ".github/diagnostics/transition-characterization/contract/ThroughputCapture.cs",
+      ".github/diagnostics/transition-characterization/README.md",
+      ".github/diagnostics/transition-characterization/manifest.json",
+      ".github/workflows/terrain-work-characterization.yml"
+    ],
+    "note": "The source workflow and this manifest are pinned by the published commit/tree. Workflow source pins every executable input; no circular self-hash is embedded.",
+    "blob": "f817371b8c9ee708e5b1239a8c4e5ee3d24f3cba",
+    "sha256": "5e5cdfcdb6d101981b49267f99ffb9c654eba38dce3ba5a15ad22d2d44a622b6",
+    "bytes": 25608
+  },
+  "original_source_contract": {
+    "schema_version": 1,
+    "diagnostic_contract": "transition-work-characterization-v1",
+    "scope": "One fixed baseline then candidate diagnostic pair. Not an acceptance cohort; no medians, allowances, promotion or causality inferred. Original matched comparison45d and rejected unmodified six-run result remain unchanged.",
+    "roles": {
+      "baseline": {
+        "revision": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+        "tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
+        "overlay": {
+          "scripts/csharp/terrain/TerrainRingStream.cs": {
+            "source": "baseline/TerrainRingStream.cs",
+            "before_blob": "e68b6f8e1c540bc82eaf3c862d9004838ff5c142",
+            "after_blob": "71a7186882a9d8ceeeba6198c3b4d19f7f82c3d2",
+            "sha256": "2d9314ead46c0f1a0db6064c87d1bf869cb4b9b4a3e571134ecbf40293293b68",
+            "bytes": 79427
+          },
+          "scripts/csharp/terrain/TerrainRingTransitions.cs": {
+            "source": "baseline/TerrainRingTransitions.cs",
+            "before_blob": "d1c4eb9d97e3c160f6024767c27ab8184f9f5c11",
+            "after_blob": "663c538f96453fa808596bcea60b7aa8bbf61640",
+            "sha256": "9abe934f909952d5f56197af4e70f478d16fe74f4bf2a3688c0f1f39dff31202",
+            "bytes": 18350
+          },
+          "scripts/csharp/terrain/ChunkTerrainRings.cs": {
+            "source": "common/ChunkTerrainRings.cs",
+            "before_blob": "ef9898fd15e0ad5f7fb11326efaead9c0b23062b",
+            "after_blob": "1a870425eceaa10b55d6a7de8f9fe374eabc9a92",
+            "sha256": "c180602a0fa2a8b3dfc278433e3635c51a38c0131a05d15380d8bc694966b242",
+            "bytes": 40836
+          },
+          "scripts/csharp/terrain/TerrainWorkCharacterization.cs": {
+            "source": "common/TerrainWorkCharacterization.cs",
+            "before_blob": null,
+            "after_blob": "b6292cc6a652fa6c735f8b2cd0e942132aad9c6f",
+            "sha256": "685e5ff86a0c44fcfd2d523ac73a61568cf7773d8cb5ea4bc81f2b08dd7f0961",
+            "bytes": 24960
+          }
+        }
+      },
+      "candidate": {
+        "revision": "af0afb981fc2652bcc3914bdfe13890a8fda025d",
+        "tree": "0b03edfaf283b7505fb7bb15e94e3a6230d9cd53",
+        "overlay": {
+          "scripts/csharp/terrain/TerrainRingStream.cs": {
+            "source": "candidate/TerrainRingStream.cs",
+            "before_blob": "773a8e73ef18852c0637b79892c0d00cf9c5269e",
+            "after_blob": "846697b5ac35058f856d4178b95461c022d17180",
+            "sha256": "f3bea7a73653e58bd3295378fb7c70a491d817325a3f9811872c8790795dfe16",
+            "bytes": 79940
+          },
+          "scripts/csharp/terrain/TerrainRingTransitions.cs": {
+            "source": "candidate/TerrainRingTransitions.cs",
+            "before_blob": "9920b4c8c742f43e689fe7abdf0af65abb0f354c",
+            "after_blob": "d0f5fbf95fdb1ee164a2aac2957d864671050e79",
+            "sha256": "a07ef9c37975d3380beb43bf4974b2f8a72dc670825ba3cbdd8ce0ce1026b6d4",
+            "bytes": 25730
+          },
+          "scripts/csharp/terrain/ChunkTerrainRings.cs": {
+            "source": "common/ChunkTerrainRings.cs",
+            "before_blob": "ef9898fd15e0ad5f7fb11326efaead9c0b23062b",
+            "after_blob": "1a870425eceaa10b55d6a7de8f9fe374eabc9a92",
+            "sha256": "c180602a0fa2a8b3dfc278433e3635c51a38c0131a05d15380d8bc694966b242",
+            "bytes": 40836
+          },
+          "scripts/csharp/terrain/TerrainWorkCharacterization.cs": {
+            "source": "common/TerrainWorkCharacterization.cs",
+            "before_blob": null,
+            "after_blob": "b6292cc6a652fa6c735f8b2cd0e942132aad9c6f",
+            "sha256": "685e5ff86a0c44fcfd2d523ac73a61568cf7773d8cb5ea4bc81f2b08dd7f0961",
+            "bytes": 24960
+          }
+        }
+      }
+    },
+    "original_delta": {
+      "scripts/csharp/terrain/TerrainRingStream.cs": {
+        "before": "e68b6f8e1c540bc82eaf3c862d9004838ff5c142",
+        "after": "773a8e73ef18852c0637b79892c0d00cf9c5269e"
+      },
+      "scripts/csharp/terrain/TerrainRingTransitions.cs": {
+        "before": "d1c4eb9d97e3c160f6024767c27ab8184f9f5c11",
+        "after": "9920b4c8c742f43e689fe7abdf0af65abb0f354c"
+      },
+      "tools/csharp-runner/Program.cs": {
+        "before": "e8bde014a65e7eacbabc7061419012973e1776e9",
+        "after": "021e5086d3c2ce06fdb503e82c80d978206fae94"
+      },
+      "tools/csharp/MigrationChecks.cs": {
+        "before": "13bcbaa63e53fc7aeb2851d8faf870ad4225d97c",
+        "after": "5b26e688c1c0eaa62741f1cf288155f1573c3d31"
+      },
+      ".github/workflows/terrain-transition-reuse-validation.yml": {
+        "before": null,
+        "after": "0aaff6e8100e9fe1f9f64465ec9d3e61f3fac7f1"
+      },
+      "docs/terrain-repair/recovery/transition-only/README.md": {
+        "before": null,
+        "after": "91d82fdafdcc03b39148cff47d8a62dee245e76d"
+      },
+      "docs/terrain-repair/recovery/transition-only/manifest.json": {
+        "before": null,
+        "after": "d500a74ca470b4d2b913d6c4fce17239bdae025e"
+      },
+      "tools/csharp/TerrainTransitionReuseLifecycleChecks.cs": {
+        "before": null,
+        "after": "164b25fab8147af6241c28f9251918df806a540f"
+      }
+    },
+    "shared_inputs_sha256": {
+      "NuGet.Config": "1fbdbefedd43806b33be9bcda416a60f5d1df3587c5e8a76ee7a551c17b8fc6b",
+      "PredatorIsle.csproj": "c9eaddc7eb38bb4e4c309a351a332081901d8efcca47af83377d80302907eead",
+      "config/biomes/alien_infected_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+      "config/biomes/badlands_settings.tres": "fa06f79700ec20f41e47485c80e06166f027cf133b381252ac6ef7d7c870a1cd",
+      "config/biomes/beach_settings.tres": "0e5672896dc859c17d2ae48270bc4d00bfc710e86fd2013f8fdc954b4f862e8b",
+      "config/biomes/crystal_wastes_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+      "config/biomes/desert_settings.tres": "c4d72234d97cbed71c45f6ecd9f0dc5880dd8d6e5f6ab1eb437ca8f1a7746fd8",
+      "config/biomes/forest_settings.tres": "7a7c7d4d06821db4e7f728de5e06927134523a8dd2ca0541be6772e1854ce120",
+      "config/biomes/insect_colony_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+      "config/biomes/jungle_settings.tres": "82cba24a81c42ff27606d460183b5e5b6f4398d2de205e5e9782cd39f2b2b8e4",
+      "config/biomes/mountain_settings.tres": "b46ba48253560bdc641e89c51dfd0cc80b835bbf094145625dceb432ae72b405",
+      "config/biomes/quarry_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+      "config/biomes/radiation_wasteland_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+      "config/biomes/rocky_coast_settings.tres": "36113c701d66c92bbf22b80a1ac951a94d5c9c84cbb90f99eef3fbdb567c591d",
+      "config/biomes/savanna_settings.tres": "63f8dafe42cabdde338564863ea7d8379d3965cac7658441acaa361f96230d04",
+      "config/biomes/snow_settings.tres": "cb38b5a02ba4affd74550fc266deaf0da60b0648363eab21fe7f3eb0a683caf3",
+      "config/biomes/spore_forest_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+      "config/biomes/swamp_settings.tres": "c03e21e70d6cf3eeb07b55dfa049427a65d46019cd00b6a568cbda6412f7a382",
+      "config/biomes/tropical_settings.tres": "3c2c0622edc87334fc66c9cf6f7d80d51fa2e3e4d443fb1187c3c879f8b2f641",
+      "config/biomes/volcanic_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+      "config/biomes/wise_mountains_settings.tres": "1fb9ee7c85738d508951808619bc28c22c623ec6f64ad0f38240af9462531655",
+      "config/caves/biomes/crystal_cave_definition.tres": "7cc307275c9623cfcf9d74c670045b9ad3a408d854d1dd81409415b73c7066d7",
+      "config/caves/biomes/default_cave_definition.tres": "a47a9e569d1ea72d14e0d37e0aa2ddbf17628d9d1893d25fc6a7c8f3f8f6a308",
+      "config/caves/biomes/frozen_cave_definition.tres": "30481f67fed8f0a975033fc50c6eb7b107c5a3b70b09a812134f3d53de64594a",
+      "config/caves/biomes/magma_cave_definition.tres": "47ea96a71ff2d9142274670f2cd760e96e4a673f0598fa8074ed1c3b389a6fdd",
+      "config/caves/cave_biome_regions.tres": "ed4f7f828d1a966e8e68b5e669b50c48dc8f5ed69aa91c45c3d43bd8e5239af0",
+      "config/caves/cave_settings.tres": "9f3b687b20fab4365d95543c29c3efc210b30dbd75cd4d136e9dfabb1f15962e",
+      "config/rendering/cliff_normals.tres": "9e4ade365457fdd4962e526b1ff2cde9ceffd622ea5ba20b3fa63444148e516b",
+      "config/rendering/ground_materials.tres": "ecb7d1c4886b14d4b00884aa3c7754fd6204e3fb3c41d37a1469e69ecbde793a",
+      "config/world/terrain_rings.tres": "3b4071b58a3d1359078ada5e5a57b126e6162669d4f59471fca383b0522e2764",
+      "config/world/terrain_settings.tres": "59cf521f57ec644d0ad84d8f64eaa9adfe9ebab75661bca8c4805cc9f9260d76",
+      "global.json": "8cc8d308b97305bc79652f4af28c9e82706638cadbb74adbf7e67cd38ce1df61",
+      "project.godot": "5ccc4529306969ede00bc4015df83b9285890794863f97152496c02c1683b406",
+      "scenes/main.tscn": "c61e96d758eed5e2d6baa51a0e7224aff0d71453bca802fa261bc702efeb5975",
+      "tools/csharp/TerrainThroughputCheck.cs": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+      "tools/csharp/terrain_throughput_check.tscn": "6f27811bb35137a300202e11ba29e45421afd63d1771d8a3d6d53f791b9e66bd"
+    },
+    "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+    "capture_source_blob": "ec5f1e087aaeaeaa3e2d5f137acbcd92b98407dc",
+    "capture_source_sha256": "02c586deeddc92a39a05d06c005d5958ba3ff1609be78df2b74d0752ffca6409",
+    "native_limit_seconds": 180,
+    "native_private_memory_limit_bytes": 2147483648,
+    "environment": {
+      "PREDATOR_TERRAIN_CHARACTERIZATION": "transition-work-v1",
+      "LP_NUM_THREADS": "2",
+      "PREDATOR_ISLE_TEST_DUMMY_AUDIO": "1"
+    },
+    "forbidden_profiling_environment": [
+      "DOTNET_EnableEventPipe",
+      "DOTNET_EventPipeConfig",
+      "DOTNET_DiagnosticPorts",
+      "DOTNET_EventPipeOutputPath",
+      "COMPlus_EnableEventPipe",
+      "COMPlus_EventPipeConfig",
+      "COMPlus_DiagnosticPorts",
+      "CORECLR_ENABLE_PROFILING",
+      "COR_ENABLE_PROFILING",
+      "DOTNET_DbgEnableMiniDump",
+      "COMPlus_DbgEnableMiniDump",
+      "DOTNET_DbgMiniDumpType",
+      "COMPlus_DbgMiniDumpType",
+      "DOTNET_DbgMiniDumpName",
+      "COMPlus_DbgMiniDumpName",
+      "DOTNET_EnableCrashReport",
+      "COMPlus_EnableCrashReport"
+    ],
+    "order": [
+      {
+        "role": "baseline",
+        "label": "baseline-characterization-1"
+      },
+      {
+        "role": "candidate",
+        "label": "candidate-characterization-1"
+      }
+    ],
+    "unchanged_fixture": {
+      "blob": "27650dd49a7ab9e991527f20a37db1a9b50609fa",
+      "sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+      "scene_blob": "1504ee4ce49589d08fd44c5cd03db623b126d3eb",
+      "distance_metres": 420,
+      "speed_metres_per_second": 35,
+      "terrain_workers": 4,
+      "render_width_metres": 60000,
+      "seed": 73921,
+      "quality": "exact shared committed configuration hashes; no override.cfg"
+    },
+    "observation_scope": "Existing progress queries only, with one terminal after-join record kept separate. Numerical stage CPU/allocation are synchronous after existing awaits; separate publication Task, Stitch/normalization/witness are inclusive. No native Godot calls added on workers. Queue/readiness times include native preparation and main-thread admission. Existing main-thread CPU/seam hooks are enabled by the pinned environment flag. Pure controls check counter validity/lifecycle/bounds; strict native receipt remains authoritative."
+  },
+  "preserved_sources": {
+    "fixture": "27650dd49a7ab9e991527f20a37db1a9b50609fa",
+    "capture": "ec5f1e087aaeaeaa3e2d5f137acbcd92b98407dc",
+    "capture_launcher": "e8bde014a65e7eacbabc7061419012973e1776e9",
+    "cohort93": "85c9cca8ccf7196c309429ee3a2a357193416904",
+    "hosted_binding": "4580c9f8c51ab2b8bfc5c4d1a2db1a70996c3c0e",
+    "binding28": "25ba9eeeaf880d8ee45685c99cc1a68cf2a09b73"
+  },
+  "independent_source_reviews": {
+    "helper_and_measurement_controls": "cave agent: no concrete blocker; main merges require existing joins and publication TLS must remain synchronous",
+    "hooks": "rendering agent: no concrete arithmetic, ownership, cancellation, scheduling or scope-boundary blocker",
+    "binding_and_controls": "parent reviewed full initial source with no concrete blocker; only exact-cache default and derived hash changes followed",
+    "exact_cache_correction": "Unobserved Work exact fields initialize to-1; two additive pure assertions cover numeric rows. Cache(...) actual assignments unchanged."
+  },
+  "output_limits": {
+    "snapshots_per_stream": 128,
+    "publication_rows": 256,
+    "worst_terrain_rows": 32,
+    "single_json_line_bytes": 1048576,
+    "console_relay_total_bytes": 2097152,
+    "native_seconds": 180,
+    "native_sampled_private_bytes": 2147483648,
+    "outer_seconds": 240
+  },
+  "validation_status": "Source reviewed only. No execution claims, numerical performance thresholds changed, or new acceptance statistics.",
+  "primary_result_preserved": {
+    "comparison_run": 46697227356,
+    "job": 142820473421,
+    "artifact": 15515465886,
+    "artifact_sha256": "ce6a59b493abf61151f553b9bb0a6568b9dbfa52b4c33843b8ce8e7df8f775c1",
+    "analysis_commit": "46919b75c84cbb1d9caeddec9cc3d7fa1b43be43",
+    "outcome": "All 6 native captures clean; candidate failed terrain_complete/initial_complete allowances; no promotion."
+  },
+  "activation_review": {
+    "reviewers": [
+      "root",
+      "terrain_scheduler",
+      "terrain_rendering",
+      "cave_streaming"
+    ],
+    "root_source_pins_verified": 14,
+    "all_hook_diffs_reviewed": true,
+    "complete_helper_controls_binding_project_transport_reviewed": true,
+    "prior_shared36_and_original_delta8_pins_match": true,
+    "transport_diff_only_scope_wording": true,
+    "unobserved_cache_reporting_corrected": true,
+    "complete_workflow_reviewed": true,
+    "final_relay_scope": "Both roles' critical outcomes before bulk; streamed hashes; at-most1MiB payload reads; encoded complete output including metadata/newlines/stop markers at most2MiB. Only the relay changed after the independent workflow review.",
+    "execution": "No compilation or native result is claimed at commit creation. Exactly one explicit diagnostic baseline→candidate pair is activated."
+  },
+  "source_proposal_manifest_blob": "2ccdc7f9bf1078446470c30f35f362e6f6e0aaa2",
+  "source_proposal_readme": {
+    "blob": "cd26eb4ad60576c052e0167563f5621eddadbafb",
+    "sha256": "6c89ac15631df20bcbe493361ef06caa7ac385cb8b5e86321b1cacf9769983f9",
+    "bytes": 8154
+  }
+}
