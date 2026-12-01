@@ -1,0 +1,677 @@
+{
+  "schema_version": 1,
+  "status": "unexpected-original-reference-equality-failure; owned-holder-residual-observed",
+  "branch": "dev/terrain-cliff-startup",
+  "source_commit": "5aef774a89fefd29e2b2d33e6c744e3bb4973556",
+  "source_tree": "f8dff19ec862864a095e72c65f37df9a642ce718",
+  "run": {
+    "id": 46747962651,
+    "job_id": 143002871961,
+    "conclusion": "failure",
+    "url": "https://github.com/Hi62384/predator-isle/actions/runs/46747962651"
+  },
+  "setup": {
+    "clean_builds": 5,
+    "warnings": 0,
+    "compiler_errors": 0,
+    "administrative_controls": 43,
+    "adjudicator_controls": 55,
+    "native_guard_controls": 91,
+    "capture_controls": 74,
+    "both_imports_passed": true,
+    "sidecars_per_role": 83,
+    "original_uid_contents_verified": 166,
+    "final_source_compiled_uid_guards_passed": true
+  },
+  "actual_native": {
+    "mode": "cliff-startup-fallback",
+    "passed": false,
+    "started_utc": "2026-12-01T21:28:34.0368794Z",
+    "completed_utc": "2026-12-01T21:28:38.4363002Z",
+    "exit_code": 1,
+    "native_pid": 3984,
+    "native_joined": true,
+    "pipes_drained": true,
+    "native_completed_utc": "2026-12-01T21:28:38.2208706Z",
+    "preflight_passed": true,
+    "inputs_unchanged": true,
+    "after_guard_after_exit_and_drain": true,
+    "guarded_files_before": 1364,
+    "guarded_files_after": 1364,
+    "inputs_before": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T212833809/01_cliff-startup-fallback.inputs-before.json",
+    "inputs_after": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T212833809/01_cliff-startup-fallback.inputs-after.json",
+    "guard_verdict": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T212833809/01_cliff-startup-fallback.guard.json",
+    "runtime_error_line_count": 2,
+    "deadline_seconds": 180,
+    "assembly_sha256": "24c72a92be999c0d72e0d027b963aa04a139319c9c41f302a9ca30416c7191be",
+    "report_mode": "cliff-startup-fallback",
+    "sampled_peak_private_bytes": 1586094080,
+    "environment_messages": [],
+    "log_prefix": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T212833809/01_cliff-startup-fallback",
+    "failure": " Godot exit code 1.\nNative runtime diagnostics: ERROR: System.InvalidOperationException: The fixture's completed startup/cleanup changed native reference counts on borrowed saved textures.\nERROR: System.InvalidOperationException: The fixture's completed startup/cleanup changed native reference counts on borrowed saved textures."
+  },
+  "outer": {
+    "schema_version": 1,
+    "role": "baseline",
+    "mode": "cliff-startup-fallback",
+    "started_utc": "2026-12-01T21:28:33.472224+00:00",
+    "completed_utc": "2026-12-01T21:28:38.824600+00:00",
+    "runner_exit_code": 1,
+    "pre_guard_exit_code": 0,
+    "post_guard_exit_code": 0,
+    "source_check_exit_code": 0,
+    "compiled_check_exit_code": 0,
+    "scope": "Actual synchronous strict-runner outer exit; original runner owns, bounds, joins and drains its native process. All post-run guards execute even for a nonzero runner."
+  },
+  "semantic": {
+    "passed": false,
+    "checks_recorded_including_failed_assertion": 333,
+    "source_sha256_count": 689,
+    "assembly_identity": {
+      "hash_status": "On-disk PE module identity matches executed assembly",
+      "module_version_id": "e926069c-77a4-4065-a620-5a7cf6960109",
+      "sha256": "24c72a92be999c0d72e0d027b963aa04a139319c9c41f302a9ca30416c7191be"
+    },
+    "fixture_body_completed": true,
+    "owner_disposal_completed": true,
+    "functional_cases_passed": false,
+    "cases_observed": 8,
+    "native_layer_comparisons": 13,
+    "canonical_layer_sha256": [
+      "b9c5acd186799b6c948dbb299cedf0681c7acba5df125fc140570d62a748305b",
+      "f2e673bf4f6cfdce980a3a1a79f6746ed6bd06cf7ce9deb49e0d271e640e026e",
+      "b3c3b557001b501802f4c40ec21581aaf5484e74e3a2859acb971b3ebef836ac",
+      "4e67bbc72db07dde69a00b8df390af2d007c269905d7b57b1867f7d93dde3ac8",
+      "a33f96b2a17b5f532a54015f696b4d61ef2d00063dc348469147c79a537a9572",
+      "806942b90ac2f94d4f88932c10e3fe0adbe4d91563b57632cac64825a0133004"
+    ],
+    "before_references": [
+      3,
+      3,
+      3,
+      3,
+      3,
+      3
+    ],
+    "after_references": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+    ],
+    "saved_root_valid": true,
+    "saved_layers_valid": true,
+    "reference_observations": [
+      {
+        "gc_collection_counts": [
+          1,
+          1,
+          1
+        ],
+        "invalid_reference_count_sentinel": -1,
+        "phase": "before_saved_startup",
+        "texture_native_reference_counts": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "texture_valid": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "gc_collection_counts": [
+          5,
+          5,
+          5
+        ],
+        "invalid_reference_count_sentinel": -1,
+        "phase": "saved_builtin_completed",
+        "texture_native_reference_counts": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "texture_valid": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "gc_collection_counts": [
+          5,
+          5,
+          5
+        ],
+        "invalid_reference_count_sentinel": -1,
+        "phase": "absent_configuration_completed",
+        "texture_native_reference_counts": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "texture_valid": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "gc_collection_counts": [
+          5,
+          5,
+          5
+        ],
+        "invalid_reference_count_sentinel": -1,
+        "phase": "custom_resource_completed",
+        "texture_native_reference_counts": [
+          4,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "texture_valid": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "gc_collection_counts": [
+          5,
+          5,
+          5
+        ],
+        "invalid_reference_count_sentinel": -1,
+        "phase": "derived_builtin_resource_completed",
+        "texture_native_reference_counts": [
+          5,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "texture_valid": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "gc_collection_counts": [
+          5,
+          5,
+          5
+        ],
+        "invalid_reference_count_sentinel": -1,
+        "phase": "failed_builtin_restores_fallback_completed",
+        "texture_native_reference_counts": [
+          5,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "texture_valid": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "gc_collection_counts": [
+          7,
+          7,
+          7
+        ],
+        "invalid_reference_count_sentinel": -1,
+        "phase": "recovery_and_later_failure_preserve_prior_completed",
+        "texture_native_reference_counts": [
+          6,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "texture_valid": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "gc_collection_counts": [
+          7,
+          7,
+          7
+        ],
+        "invalid_reference_count_sentinel": -1,
+        "phase": "source_removed_after_setup_completed",
+        "texture_native_reference_counts": [
+          6,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "texture_valid": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "gc_collection_counts": [
+          7,
+          7,
+          7
+        ],
+        "invalid_reference_count_sentinel": -1,
+        "phase": "before_empty_builtin_compression",
+        "texture_native_reference_counts": [
+          6,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "texture_valid": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "gc_collection_counts": [
+          7,
+          7,
+          7
+        ],
+        "invalid_reference_count_sentinel": -1,
+        "phase": "empty_builtin_neutral_array_completed",
+        "texture_native_reference_counts": [
+          6,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "texture_valid": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "gc_collection_counts": [
+          7,
+          7,
+          7
+        ],
+        "invalid_reference_count_sentinel": -1,
+        "phase": "before_owner_dispose",
+        "texture_native_reference_counts": [
+          6,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "texture_valid": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "gc_collection_counts": [
+          7,
+          7,
+          7
+        ],
+        "invalid_reference_count_sentinel": -1,
+        "phase": "after_owner_dispose",
+        "texture_native_reference_counts": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "texture_valid": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "gc_collection_counts": [
+          7,
+          7,
+          7
+        ],
+        "invalid_reference_count_sentinel": -1,
+        "phase": "fixture_exit",
+        "texture_native_reference_counts": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "texture_valid": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      }
+    ]
+  },
+  "owned_saved_holder_probe": {
+    "complete": true,
+    "fixture_resource_type": "Godot.Resource",
+    "forced_gc": false,
+    "gc_after_dispose": [
+      1,
+      1,
+      1
+    ],
+    "gc_after_retain": [
+      1,
+      1,
+      1
+    ],
+    "gc_before": [
+      1,
+      1,
+      1
+    ],
+    "immediate_residual_reference_observed": true,
+    "native_wrapper_identity_unchanged": true,
+    "native_wrapper_not_queried_after_dispose": true,
+    "no_new_collection_observed": true,
+    "post_dispose_reference_delta": 1,
+    "references_after_dispose": 2,
+    "references_after_retain": 3,
+    "references_balanced": false,
+    "references_before": 1,
+    "retain_reference_delta": 2,
+    "retained_managed_count": 1,
+    "retained_native_payload_matches_root": true,
+    "retained_seen_count": 1,
+    "root_null_and_owned_members_empty": true,
+    "saved_or_global_graph_mutated": false,
+    "scope": "Immediate actual private HeldGraph constructor/disposal on an owned native-leaf Resource. Positive residual reference count is evidence, not an accepted adjustment to the unchanged saved-texture equality assertion. No native Array query occurs after its owner disposes it.",
+    "source_blob": "934f9f14d8a3c8be6af80552319fe802b7d2c3b4"
+  },
+  "disposal": {
+    "complete": true,
+    "rows": 92,
+    "retained": 92,
+    "omitted": 0,
+    "errors": 0,
+    "encoded_string_bytes": 5834,
+    "encoded_string_limit": 65536,
+    "reference_change_callbacks": 4,
+    "reference_decrease_callbacks": 4,
+    "all_original_rows_retained_in_semantic": true,
+    "observed_releases": [
+      {
+        "phase": "owner_after_container_dispose",
+        "ordinal": 8,
+        "before": [
+          6,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "after": [
+          5,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "gc_before": [
+          7,
+          7,
+          7
+        ],
+        "gc_after": [
+          7,
+          7,
+          7
+        ]
+      },
+      {
+        "phase": "owner_after_container_dispose",
+        "ordinal": 16,
+        "before": [
+          5,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "after": [
+          4,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "gc_before": [
+          7,
+          7,
+          7
+        ],
+        "gc_after": [
+          7,
+          7,
+          7
+        ]
+      },
+      {
+        "phase": "owner_after_container_dispose",
+        "ordinal": 23,
+        "before": [
+          4,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "after": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "gc_before": [
+          7,
+          7,
+          7
+        ],
+        "gc_after": [
+          7,
+          7,
+          7
+        ]
+      },
+      {
+        "phase": "owner_after_container_dispose",
+        "ordinal": 28,
+        "before": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "after": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "gc_before": [
+          7,
+          7,
+          7
+        ],
+        "gc_after": [
+          7,
+          7,
+          7
+        ]
+      }
+    ],
+    "all_gc_counts_during_cleanup": 7,
+    "direct_scans_changed_no_counts": true,
+    "interpretation": "Direct holder occurrences and exact deltas account for the terminal6/4-to2 release, without a release during _ExitTree, Terrain.Free or generated-resource disposal. The initial saved third reference's owner is still not established by this cleanup trace. The actual private native-leaf probe independently observes residual+1 after its holder fields clear; a source correction still needs differential proof."
+  },
+  "candidate_started": false,
+  "lifetime_started": false,
+  "expected_optimization_control_accepted": false,
+  "evidence": {
+    "raw_job": {
+      "path": "job.log",
+      "git_blob": "36947be94fff3b7e762f8d69928407e6cbc713eb",
+      "sha256": "bebc4f9c87f3ebe30231113c1661884b7e8aca0fd032a6559c4745d3e2787b72",
+      "bytes": 1740146
+    },
+    "semantic": {
+      "path": "semantic.json",
+      "git_blob": "8c7be79f92b801f07a506a2b657c0fe828fa2713",
+      "sha256": "7db17af2ae195600f9b5f8d833422f414b3e933542658f4958b1f17e9fe24d63",
+      "bytes": 105655
+    },
+    "engine": {
+      "path": "engine.log",
+      "git_blob": "aaab7548f05d7b004a5737202d1cdb9f67f4a78e",
+      "sha256": "eaf5adfbd0d7dbb565cc64431a313d877868a3180ed69f15c940e85229d1543a",
+      "bytes": 29053
+    },
+    "relay_records": 36,
+    "complete_original_payloads_verified": 24,
+    "missing_later_stage_selections": 12,
+    "artifact": {
+      "id": 15542361105,
+      "name": "cliff-startup-component-evidence",
+      "size_in_bytes": 7387780,
+      "digest": "sha256:67ddfed9a989931c43be7aba43e2b59041a7f34cd04ad23168478258357c173c",
+      "created_at": "2026-12-01T21:28:42Z",
+      "expires_at": "2026-12-08T21:28:39Z"
+    },
+    "root_consistency_checks": [
+      "Original actual baseline failure retained",
+      "Actual native joined/drained with unchanged1364 inputs",
+      "All outer source/compiled/pre/post guards passed",
+      "Original180s/2GiB/500ms limits retained",
+      "Executed/disk PE and receipt identity agree",
+      "Actual new fixture source pinned",
+      "Actual original holder source pinned",
+      "Functional body/cleanup completed but strict equality failed",
+      "All six exact saved reference counts3to2",
+      "Saved root/layers/textures remain valid",
+      "All92 cleanup callbacks retained with no omissions/errors",
+      "Actual compact row-string size5834 within original64KiB cap",
+      "Complete native semantic fits unchanged relay cap",
+      "Complete actual private probe retains residual+1 without intervening collections",
+      "Private probe leaves saved/global graph untouched",
+      "Four observed releases at exact private-container boundaries",
+      "No count change during scoped direct scans",
+      "All cleanup GC counters remain7",
+      "Native comparisons and cases preserved",
+      "Only original reference assertion runtime diagnostics",
+      "43 UID and55 adjudicator controls passed",
+      "All166 original UID contents independently verified",
+      "All16 original post-install ICD contents verified",
+      "Capability exit0 and stderr empty",
+      "All24 complete original relay payloads verified",
+      "Original raw job blob verified",
+      "Preserved evidence has no credential markers"
+    ],
+    "credential_marker_scan_clear": true
+  },
+  "remaining": [
+    "Validate a narrow owner-temporary-lifetime correction separately, without altering the original saved-reference equality.",
+    "Only after valid common-owner proof, require the original optimization rejection and strict candidate/lifetime outcomes with exact hashes.",
+    "No rendered-motion, memory, performance or historical134/139 cause/fix acceptance is established."
+  ]
+}
