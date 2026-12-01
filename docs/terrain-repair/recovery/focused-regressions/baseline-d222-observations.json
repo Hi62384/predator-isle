@@ -1,0 +1,512 @@
+{
+  "schema": 1,
+  "baseline_commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+  "baseline_tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
+  "runtime_commit": "d615d285a0663b809749a3ace75b12b2b16d8f99",
+  "branch": "dev/terrain-regression-validation",
+  "run": 46666068178,
+  "job": 142708225690,
+  "workflow_conclusion": "failure",
+  "build": {
+    "game_warnings": 0,
+    "game_errors": 0,
+    "runner_warnings": 0,
+    "runner_errors": 0
+  },
+  "pure_checks": {
+    "native_guards": 91,
+    "throughput_controller": 74,
+    "passed": true
+  },
+  "guarded_modes": [
+    {
+      "mode": "terrain-turn-settle",
+      "runner_result": "PASS",
+      "sampled_private_mib": 1422.4
+    },
+    {
+      "mode": "terrain-stop-settlement",
+      "runner_result": "PASS",
+      "sampled_private_mib": 1386.3
+    },
+    {
+      "mode": "terrain-transition-identity",
+      "runner_result": "PASS",
+      "checks": 198,
+      "sampled_private_mib": 299.7
+    },
+    {
+      "mode": "shape-metadata-lifetime",
+      "runner_result": "FAIL",
+      "actual_native_exit": 1,
+      "outer_exit": 1,
+      "sampled_private_mib": 335.9
+    }
+  ],
+  "game_and_runner_dll_pdb_after_import_and_after_failed_control": "All four compiled files reported matching SHA256 after import and after the expected failed control.",
+  "observations": {
+    "transition": {
+      "cases": [
+        {
+          "allocation_scope": "One warmed API call including ordinary cache work; no allocation, speed or whole-game benefit is asserted.",
+          "cancellation_recovered": true,
+          "changed_edge_controls": [
+            {
+              "dependent_sha256": "2D836895FF3F77B04913D62EA1EC9F583F0481B648FDB5AE659D3B3010B25737",
+              "field": "height",
+              "invalidated": true
+            },
+            {
+              "dependent_sha256": "E29FF5DDCA91A2EB37AC019438F4C88C8433B69E54B85545CB9A625E907D364A",
+              "field": "normal",
+              "invalidated": true
+            },
+            {
+              "dependent_sha256": "887476FEFFC740D46D870E9D20A7D4FEC651E43CA3BA86E7B83DDD758DE3A667",
+              "field": "weights",
+              "invalidated": true
+            },
+            {
+              "dependent_sha256": "6C7E44038642CDB757FD8CD65331003F37BEBB50D13FA7989963EEFF7BAC5189",
+              "field": "material_up",
+              "invalidated": true
+            }
+          ],
+          "changed_input_sha256": "63D973985ECA856B162C80A1A06F88386B634A98E74D221B9DA953BBA0F3C7F5",
+          "changed_owner_invalidated": true,
+          "counterfactual_call_allocated_bytes": 373040,
+          "dependency_removal_invalidated": true,
+          "dependent_after_sha256": "733CB1B03C5A0069971DDB0D6DA93ED7D3D577182B567EF9EA798D9CD42CE1F4",
+          "dependent_before_sha256": "733CB1B03C5A0069971DDB0D6DA93ED7D3D577182B567EF9EA798D9CD42CE1F4",
+          "dependent_payload_bit_exact": true,
+          "gpu_pages": false,
+          "input_sha256": "970DBFF5A39C7E2ACE6DBCC13A505DE71356F6D9FD1620C63817A9592C66CDD7",
+          "kind": "same-level normalization",
+          "nonempty_water_bit_exact": true,
+          "own_water_invalidated": true,
+          "retained_dependent_identity": false
+        },
+        {
+          "allocation_scope": "One warmed API call including ordinary cache work; no allocation, speed or whole-game benefit is asserted.",
+          "cancellation_recovered": true,
+          "changed_edge_controls": [
+            {
+              "dependent_sha256": "09E9242B74B31690DF9302D4146282D8661C4440183D28644AD75FE9FCFCD123",
+              "field": "height",
+              "invalidated": true
+            },
+            {
+              "dependent_sha256": "F2978226098CBD4263B8A3DF2E4AF2C23DE06749506E3C4C6F71F6E759959F2E",
+              "field": "normal",
+              "invalidated": true
+            },
+            {
+              "dependent_sha256": "C313B295FF2C05924DB1502BDB969AB0E05A599A3A33E049610A7BBAB9375B1E",
+              "field": "weights",
+              "invalidated": true
+            },
+            {
+              "dependent_sha256": "963D48A276EA12179F3CB004F3729E781B6C4FDA408B2B7B9FE62FD2077ED116",
+              "field": "material_up",
+              "invalidated": true
+            }
+          ],
+          "changed_input_sha256": "34DDED3FB0D091EE0B0291388DC1BD3BD018664669BA088547354C863A4C1BD9",
+          "changed_owner_invalidated": true,
+          "counterfactual_call_allocated_bytes": 316872,
+          "dependency_removal_invalidated": true,
+          "dependent_after_sha256": "4E4F38641D448E743B565899DAFB6E86FC82CC65F15E6F832C1308D7FCB2D82D",
+          "dependent_before_sha256": "4E4F38641D448E743B565899DAFB6E86FC82CC65F15E6F832C1308D7FCB2D82D",
+          "dependent_payload_bit_exact": true,
+          "gpu_pages": false,
+          "input_sha256": "295492FD4F42512477186ABA97C8C1F32D0094D903369C667432BF8221543517",
+          "kind": "coarse-to-fine sampled edge",
+          "nonempty_water_bit_exact": true,
+          "own_water_invalidated": true,
+          "retained_dependent_identity": false
+        },
+        {
+          "allocation_scope": "One warmed API call including ordinary cache work; no allocation, speed or whole-game benefit is asserted.",
+          "cancellation_recovered": true,
+          "changed_edge_controls": [
+            {
+              "dependent_sha256": "7640C95FB43029C20D29A1C4E41242DA62A0F6690BD65624D4E052EA06B220F1",
+              "field": "height",
+              "invalidated": true
+            },
+            {
+              "dependent_sha256": "0FFA7A5D13D599C9B804BFD032B2A3B7528F9B039DCBC54643C9CFB22ABF37CC",
+              "field": "normal",
+              "invalidated": true
+            },
+            {
+              "dependent_sha256": "79BC4A10C6A96D39B001AB47BCAF1F09781835C0E7D09E47E9C90BFCA88BBC84",
+              "field": "weights",
+              "invalidated": true
+            },
+            {
+              "dependent_sha256": "B0E5170130D533E74D0910D2EB704B032E7809847A96F2B280E8FF285FB9F984",
+              "field": "material_up",
+              "invalidated": true
+            }
+          ],
+          "changed_input_sha256": "63D973985ECA856B162C80A1A06F88386B634A98E74D221B9DA953BBA0F3C7F5",
+          "changed_owner_invalidated": true,
+          "counterfactual_call_allocated_bytes": 582848,
+          "dependency_removal_invalidated": true,
+          "dependent_after_sha256": "FE18DB3A16074A7E9CF6456F26B1BA289D71E0AB6FD0A546A428BAAFB1F6F031",
+          "dependent_before_sha256": "FE18DB3A16074A7E9CF6456F26B1BA289D71E0AB6FD0A546A428BAAFB1F6F031",
+          "dependent_payload_bit_exact": true,
+          "gpu_pages": true,
+          "input_sha256": "970DBFF5A39C7E2ACE6DBCC13A505DE71356F6D9FD1620C63817A9592C66CDD7",
+          "kind": "same-level normalization",
+          "nonempty_water_bit_exact": true,
+          "own_water_invalidated": true,
+          "retained_dependent_identity": false
+        },
+        {
+          "allocation_scope": "One warmed API call including ordinary cache work; no allocation, speed or whole-game benefit is asserted.",
+          "cancellation_recovered": true,
+          "changed_edge_controls": [
+            {
+              "dependent_sha256": "8354CFDB367EEFDABA234F9F93EDB05349EAD021DD63BC2DD51C6CDA8040D717",
+              "field": "height",
+              "invalidated": true
+            },
+            {
+              "dependent_sha256": "ACAC74FBA80955BB97B395833F62F63E389AC3A1658BF07CD6EE13CA7C0997B2",
+              "field": "normal",
+              "invalidated": true
+            },
+            {
+              "dependent_sha256": "F53FFCA40DE44A6B4DF9E90DF620292DA9A4F314CA712BE9F91BA1A6058DBA07",
+              "field": "weights",
+              "invalidated": true
+            },
+            {
+              "dependent_sha256": "B5170F416597DB2A7BC6D80038C3C2F564CA543C1E11FBBF3FB47E3B5FF045F5",
+              "field": "material_up",
+              "invalidated": true
+            }
+          ],
+          "changed_input_sha256": "34DDED3FB0D091EE0B0291388DC1BD3BD018664669BA088547354C863A4C1BD9",
+          "changed_owner_invalidated": true,
+          "counterfactual_call_allocated_bytes": 514376,
+          "dependency_removal_invalidated": true,
+          "dependent_after_sha256": "37FE80F0BA2C3F622FCC1F835C36DA27C469E3B4879B16F44549F4164CE0EDCE",
+          "dependent_before_sha256": "37FE80F0BA2C3F622FCC1F835C36DA27C469E3B4879B16F44549F4164CE0EDCE",
+          "dependent_payload_bit_exact": true,
+          "gpu_pages": true,
+          "input_sha256": "295492FD4F42512477186ABA97C8C1F32D0094D903369C667432BF8221543517",
+          "kind": "coarse-to-fine sampled edge",
+          "nonempty_water_bit_exact": true,
+          "own_water_invalidated": true,
+          "retained_dependent_identity": false
+        }
+      ],
+      "require_exact_reuse": false,
+      "schema": 1,
+      "scope": "Two independent dependency paths, each with CPU and GPU products. Full emitted channels and nonempty water are compared byte-for-byte, with immutable source/collision ownership, changed-owner, four changed-edge, dependency-removal, own-water and cancellation/recovery controls. Synthetic numerical proof only; no native mesh upload or whole-game performance claim."
+    },
+    "stop": {
+      "accepted": true,
+      "audited_physics_frame": 2662,
+      "began": true,
+      "checkpoints": [
+        {
+          "active_owners": 300,
+          "committed_revision": 18,
+          "coverage_complete": true,
+          "generation": 18,
+          "partition_revision": 18,
+          "reason": "awaiting a second completed terrain tick",
+          "requested_owners": 300,
+          "staged_owners": 0,
+          "terrain_tick": 2634,
+          "ticks_ms": 45929,
+          "upload_pending": false
+        },
+        {
+          "active_owners": 300,
+          "committed_revision": 18,
+          "coverage_complete": true,
+          "generation": 18,
+          "partition_revision": 18,
+          "reason": "awaiting a later physics audit of the same plan and owners",
+          "requested_owners": 300,
+          "staged_owners": 0,
+          "terrain_tick": 2635,
+          "ticks_ms": 45940,
+          "upload_pending": false
+        },
+        {
+          "active_owners": 300,
+          "committed_revision": 18,
+          "coverage_complete": true,
+          "generation": 18,
+          "partition_revision": 18,
+          "reason": "current endpoint request and final physical coverage verified",
+          "requested_owners": 300,
+          "staged_owners": 0,
+          "terrain_tick": 2636,
+          "ticks_ms": 45964,
+          "upload_pending": false
+        }
+      ],
+      "committed_cave_cut_id": 0,
+      "committed_revision": 18,
+      "committed_source_revision": 1,
+      "elapsed_since_stop_ms": 84,
+      "endpoint": "(236.0307, 113.1399, -742.0955)",
+      "final_physical_audit": [
+        {
+          "cell": "(6, -25)",
+          "collider_id": 87174416944,
+          "committed_cave_cut_id": 0,
+          "hit": "(208.0, -32.02148, -784.0)",
+          "physical_owner_kind": "requested-body",
+          "requested_body_id": 87174416944,
+          "requested_node_id": 87157639727,
+          "requested_owner": "(6, -25, 0)",
+          "sample": "(208.0, 113.1399, -784.0)"
+        },
+        {
+          "cell": "(7, -25)",
+          "collider_id": 103699974990,
+          "committed_cave_cut_id": 0,
+          "hit": "(240.0, -31.82031, -784.0)",
+          "physical_owner_kind": "requested-body",
+          "requested_body_id": 103699974990,
+          "requested_node_id": 103683197773,
+          "requested_owner": "(7, -25, 0)",
+          "sample": "(240.0, 113.1399, -784.0)"
+        },
+        {
+          "cell": "(8, -25)",
+          "collider_id": 181965688430,
+          "committed_cave_cut_id": 0,
+          "hit": "(272.0, -31.52539, -784.0)",
+          "physical_owner_kind": "requested-body",
+          "requested_body_id": 181965688430,
+          "requested_node_id": 181948911213,
+          "requested_owner": "(8, -25, 0)",
+          "sample": "(272.0, 113.1399, -784.0)"
+        },
+        {
+          "cell": "(6, -24)",
+          "collider_id": 319287201525,
+          "committed_cave_cut_id": 0,
+          "hit": "(208.0, -30.95312, -752.0)",
+          "physical_owner_kind": "requested-body",
+          "requested_body_id": 319287201525,
+          "requested_node_id": 112927443894,
+          "requested_owner": "(6, -24, 0)",
+          "sample": "(208.0, 113.1399, -752.0)"
+        },
+        {
+          "cell": "(7, -24)",
+          "collider_id": 80077654426,
+          "committed_cave_cut_id": 0,
+          "hit": "(240.0, -30.66992, -752.0)",
+          "physical_owner_kind": "requested-body",
+          "requested_body_id": 80077654426,
+          "requested_node_id": 80060877209,
+          "requested_owner": "(7, -24, 0)",
+          "sample": "(240.0, 113.1399, -752.0)"
+        },
+        {
+          "cell": "(8, -24)",
+          "collider_id": 319387864738,
+          "committed_cave_cut_id": 0,
+          "hit": "(272.0, -30.29492, -752.0)",
+          "physical_owner_kind": "requested-body",
+          "requested_body_id": 319387864738,
+          "requested_node_id": 314170150687,
+          "requested_owner": "(8, -24, 0)",
+          "sample": "(272.0, 113.1399, -752.0)"
+        },
+        {
+          "cell": "(6, -23)",
+          "collider_id": 319589191486,
+          "committed_cave_cut_id": 0,
+          "hit": "(208.0, -29.86523, -720.0)",
+          "physical_owner_kind": "requested-body",
+          "requested_body_id": 319589191486,
+          "requested_node_id": 106837314387,
+          "requested_owner": "(6, -23, 0)",
+          "sample": "(208.0, 113.1399, -720.0)"
+        },
+        {
+          "cell": "(7, -23)",
+          "collider_id": 90009766501,
+          "committed_cave_cut_id": 0,
+          "hit": "(240.0, -29.50977, -720.0)",
+          "physical_owner_kind": "requested-body",
+          "requested_body_id": 90009766501,
+          "requested_node_id": 89992989284,
+          "requested_owner": "(7, -23, 0)",
+          "sample": "(240.0, 113.1399, -720.0)"
+        },
+        {
+          "cell": "(8, -23)",
+          "collider_id": 73383545108,
+          "committed_cave_cut_id": 0,
+          "hit": "(272.0, -29.13477, -720.0)",
+          "physical_owner_kind": "requested-body",
+          "requested_body_id": 73383545108,
+          "requested_node_id": 73366767891,
+          "requested_owner": "(8, -23, 0)",
+          "sample": "(272.0, 113.1399, -720.0)"
+        }
+      ],
+      "final_physical_samples": 9,
+      "final_physics_frame": 2662,
+      "final_terrain_tick": 2636,
+      "first_stable_terrain_tick": 2634,
+      "generation": 18,
+      "host_source_revision": 1,
+      "last_wait_reason": "current endpoint request and final physical coverage verified",
+      "native_ownership_note": "Witnesses retain only managed plans, values, strings and instance IDs. Native metadata/result views are private scoped copies; borrowed nodes, meshes and colliders are never disposed. No forced collection or scheduling mutation is introduced.",
+      "observations": 6,
+      "oracle_checks": 51,
+      "owner_identity_sha256": "92c51fc987fb4886218fefed2ee12ad9414bf44f5d5b766bad5c7e13eaf8097b",
+      "partition_revision": 18,
+      "physical_hits": 9,
+      "physical_misses": 0,
+      "physical_owner_rule": "A terrain-descendant hit alone is insufficient. The ordinary hit must be the exact current requested node's NearTerrainCollision with matching mesh/span/resolution metadata and enabled Heightfield. A cave hit must instead be a current committed replacement in that sample's cut column, with the exact current requested parent record, mesh, transform and assigned shape binding, including legitimate null/empty/disabled parent ground. Existing parent bodies still require current source metadata; an absent shape node must be explicitly absent in the record. Temporary flight support and retired cut nodes cannot certify settlement.",
+      "physical_samples": 9,
+      "ready_physics_frame": 2661,
+      "requested_base_size": 32,
+      "requested_camera": "(236.0307, -767.7155)",
+      "requested_outer_rings": 3,
+      "requested_source_revision": 1,
+      "same_requested_committed_plan": true,
+      "scope": "Additive endpoint-settlement verification after the unchanged long-turn flight. Exact requested/committed plan identity, endpoint layout validity, source revisions, complete patch/mask/node ownership, two consecutive completed terrain ticks and a later nine-ray physical audit. Original flight coverage/ring assertions and observer remain independently required by native exit. This is not a throughput measurement or completion proof for future cave discoveries.",
+      "second_stable_terrain_tick": 2635,
+      "stop_deadline_ms": 90000,
+      "stopped_terrain_tick": 2633,
+      "uniquely_owned_samples": 9,
+      "verified_elapsed_since_stop_ms": 63,
+      "verified_owners": 300,
+      "visible_misses": 0,
+      "visible_samples": 9
+    },
+    "shape": {
+      "geometry_material_identity_preserved": true,
+      "observation_without_collection": true,
+      "observations": [
+        {
+          "extra_native_references": [
+            8
+          ],
+          "gc_collection_delta": [
+            0,
+            0,
+            0
+          ],
+          "phase": "actual_upload_metadata_write",
+          "repetitions": 8
+        },
+        {
+          "extra_native_references": [
+            16
+          ],
+          "gc_collection_delta": [
+            0,
+            0,
+            0
+          ],
+          "phase": "actual_install_release",
+          "repetitions": 16
+        },
+        {
+          "extra_native_references": [
+            1,
+            2
+          ],
+          "gc_collection_delta": [
+            0,
+            0,
+            0
+          ],
+          "phase": "actual_gpu_to_cpu_metadata_copy",
+          "repetitions": 1
+        },
+        {
+          "extra_native_references": [
+            1
+          ],
+          "gc_collection_delta": [
+            0,
+            0,
+            0
+          ],
+          "phase": "actual_cave_record_production",
+          "repetitions": 1
+        },
+        {
+          "extra_native_references": [
+            16,
+            8
+          ],
+          "gc_collection_delta": [
+            0,
+            0,
+            0
+          ],
+          "phase": "actual_cave_commit_reset",
+          "repetitions": 8
+        },
+        {
+          "extra_native_references": [
+            1,
+            1
+          ],
+          "gc_collection_delta": [
+            0,
+            0,
+            0
+          ],
+          "phase": "last_public_record_alias_release",
+          "repetitions": 1
+        }
+      ],
+      "public_aliases_preserved": true,
+      "scope": "Actual UploadRing/UploadSurface, TerrainCollision.stage/release, GPU-to-CPU metadata transfer and cave prepare/commit/reset/inherited-record ownership. Native refcounts distinguish private temporary owners from explicitly retained metadata, collider and public record aliases. Automatic collection makes an interval inconclusive. No forced GC, finalizer wait, tracker mutation, worker-policy change or timing acceptance. Does not identify prior leaked RIDs or establish native-exit crash causality.",
+      "shape_references_balanced": false
+    }
+  },
+  "raw_job_log": {
+    "path": "baseline-d222-job.log",
+    "git_blob": "1881d2d4d08a04c0310d73a5c59292876383b854",
+    "utf8_bytes": 401508,
+    "exact_readback_verified": true,
+    "secret_pattern_matches": 0
+  },
+  "artifact": {
+    "id": 15497161517,
+    "name": "terrain-focused-regression-evidence",
+    "size_in_bytes": 6112802,
+    "url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15497161517",
+    "archive_download_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15497161517/zip",
+    "expired": false,
+    "created_at": "2026-12-01T14:25:29Z",
+    "expires_at": "2026-12-15T14:25:27Z",
+    "updated_at": "2026-12-01T14:25:29Z",
+    "digest": "sha256:460a814fe5abbf14f4b557ec51dcf583cbdd95b7c2a5d0c6a0b87aa89f05d277",
+    "workflow_run": {
+      "id": 46666068178,
+      "repository_id": 1416151977,
+      "head_repository_id": 1416151977,
+      "head_branch": "dev/terrain-regression-validation",
+      "head_sha": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6"
+    }
+  },
+  "limits": [
+    "Mode outcomes and observations are recovered from the exact completed job log and reviewed guarded launcher. Complete raw artifact receipt/log/input audit is pending the separate hosted inspector.",
+    "The shape control confirms the specific retained private interop/native-reference defect with zero measured collections and preserved functional/public aliases; it does not identify historical leaked RIDs or establish the cause of prior native crashes.",
+    "The endpoint route used ordinary requested collision bodies, with committed cave-cut ID zero; it is not a live endpoint-cave-cut proof.",
+    "Transition cases prove redundant exact numerical products, not native mesh upload counts or whole-game performance gains.",
+    "No production source changed between checkpoint13 and this fixture/launcher baseline."
+  ]
+}

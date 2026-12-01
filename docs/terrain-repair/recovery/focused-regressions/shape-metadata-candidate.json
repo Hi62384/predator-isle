@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "parent": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+  "runtime_base": "d615d285a0663b809749a3ace75b12b2b16d8f99",
+  "runtime_files": [
+    {
+      "path": "scripts/csharp/terrain/ChunkTerrainUploads.cs",
+      "sha": "5b7e1724236370f1c739fefc189a652349bb0466",
+      "base_blob_sha": "39d856e81aa53d59560c7e753b3740c096ed044e"
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainCollision.cs",
+      "sha": "eafcf901a3d88228c17d371e928ce14c4744be5c",
+      "base_blob_sha": "47404372908c1ed42917ea4610a023d724d6c77a"
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainGpuGrids.cs",
+      "sha": "da26128e847cb7a044fe13d6cc102a4caeb64d25",
+      "base_blob_sha": "19fda3e4b885e21e268d81404fa46fead6a8c636"
+    },
+    {
+      "path": "scripts/csharp/caves/CaveSurfaceTransaction.cs",
+      "sha": "2b2438338f5af234930888c9f0f8f665347fdc68",
+      "base_blob_sha": "a19be6cfc647346f5d9418c2f59160c0cd4c5251"
+    }
+  ],
+  "workflow_blob": "ba3987fd779adaa5669c0ec0d0b524f7580975f5",
+  "fixtures_and_launcher": "Byte-identical to d222; enforced by hosted git diff.",
+  "baseline_run": 46666068178,
+  "baseline_artifact": 15497161517,
+  "baseline_result": "Expected native1 with positive native-reference deltas in all six paths, no measured GC, functional/public aliases preserved.",
+  "candidate_requirements": [
+    "all native-reference deltas exactly zero",
+    "all measured GC deltas zero",
+    "geometry/material/public alias controls pass",
+    "actual native exit0, joined/drained, no runtime/leak diagnostics",
+    "unchanged guarded inputs and compiled DLL/PDB after test groups"
+  ],
+  "candidate_status": "Source reviewed; not yet compiled or executed.",
+  "integration_modes": [
+    "collision",
+    "rings",
+    "cave-streaming-repair",
+    "terrain-resource-scope",
+    "cave-border-fit",
+    "cliff-refresh-lifetime",
+    "terrain-saved-configuration-owner",
+    "cave-stopped-stream",
+    "terrain-stopped-flight-references",
+    "live-procedural-cave",
+    "live-cave-from-deep",
+    "terrain-restart"
+  ],
+  "historical_failures_remain": true
+}

@@ -18,9 +18,9 @@ env:
   LP_NUM_THREADS: '2'
 jobs:
   verify:
-    name: Stopped ownership, transition identity, and native shape references
+    name: Metadata ownership, stopped terrain, and native integration
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,15 +29,24 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Preserve source identity and unchanged runtime boundary
+      - name: Preserve source identity and verify the four reviewed ownership changes
         run: |
           mkdir -p "$RUNNER_TEMP/terrain-stop"
           test ! -e override.cfg
-          git fetch --no-tags --depth=1 origin d615d285a0663b809749a3ace75b12b2b16d8f99
+          git fetch --no-tags --depth=1 origin d615d285a0663b809749a3ace75b12b2b16d8f99 d222ebe6b6aa3db531c5f249e13c26a6a14044e6
           git rev-parse HEAD > "$RUNNER_TEMP/terrain-stop/commit.txt"
           git rev-parse HEAD^{tree} > "$RUNNER_TEMP/terrain-stop/tree.txt"
           git diff --stat d615d285a0663b809749a3ace75b12b2b16d8f99 > "$RUNNER_TEMP/terrain-stop/change-stat.txt"
-          git diff --exit-code d615d285a0663b809749a3ace75b12b2b16d8f99 -- scripts shaders config scenes project.godot PredatorIsle.csproj tools/csharp/TerrainThroughputCheck.cs tools/csharp/terrain_throughput_check.tscn tools/csharp/terrain_flight_observed.tscn
+          git diff --exit-code d615d285a0663b809749a3ace75b12b2b16d8f99 -- scripts shaders config scenes project.godot PredatorIsle.csproj tools/csharp/TerrainThroughputCheck.cs tools/csharp/terrain_throughput_check.tscn tools/csharp/terrain_flight_observed.tscn ':(exclude)scripts/csharp/terrain/ChunkTerrainUploads.cs' ':(exclude)scripts/csharp/terrain/TerrainCollision.cs' ':(exclude)scripts/csharp/terrain/TerrainGpuGrids.cs' ':(exclude)scripts/csharp/caves/CaveSurfaceTransaction.cs'
+          git diff --exit-code d222ebe6b6aa3db531c5f249e13c26a6a14044e6 -- tools/csharp tools/csharp-runner
+          while read -r terrain_blob terrain_path; do
+            test "$(git hash-object "$terrain_path")" = "$terrain_blob"
+          done <<'RUNTIME'
+          5b7e1724236370f1c739fefc189a652349bb0466 scripts/csharp/terrain/ChunkTerrainUploads.cs
+          eafcf901a3d88228c17d371e928ce14c4744be5c scripts/csharp/terrain/TerrainCollision.cs
+          da26128e847cb7a044fe13d6cc102a4caeb64d25 scripts/csharp/terrain/TerrainGpuGrids.cs
+          2b2438338f5af234930888c9f0f8f665347fdc68 scripts/csharp/caves/CaveSurfaceTransaction.cs
+          RUNTIME
           dotnet --info > "$RUNNER_TEMP/terrain-stop/dotnet-info.txt"
           cp NuGet.Config "$RUNNER_TEMP/terrain-stop/NuGet.original.config"
           cat > NuGet.Config <<'XML'
@@ -79,9 +88,9 @@ jobs:
         run: |
           bash .github/scripts/import-godot.sh "$GODOT_BIN" . "$RUNNER_TEMP/terrain-stop/import.log"
           sha256sum --check "$RUNNER_TEMP/terrain-stop/compiled.sha256"
-      # The unchanged runtime is expected to fail the shape-reference balance
-      # assertions. Keep the actual failed native/outer exits and all evidence;
-      # do not turn the failing control into a successful workflow.
+      # Baseline d222 reproduced the native-reference defect with actual exit 1
+      # and zero measured GC collections. The identical fixture must now pass
+      # with every extra-reference count exactly zero; no assertion is changed.
       - name: Run the four isolated strict controls with unchanged limits
         timeout-minutes: 17
         run: |
@@ -94,6 +103,20 @@ jobs:
           terrain_hash_status=("${PIPESTATUS[@]}")
           set -e
           printf '%s\n' "runner_exit=${terrain_pipeline_status[0]}" "capture_exit=${terrain_pipeline_status[1]}" "compiled_check_exit=${terrain_hash_status[0]}" "compiled_capture_exit=${terrain_hash_status[1]}" > "$RUNNER_TEMP/terrain-stop/launcher-exits.txt"
+          if test "${terrain_pipeline_status[0]}" -ne 0; then exit "${terrain_pipeline_status[0]}"; fi
+          if test "${terrain_pipeline_status[1]}" -ne 0 || test "${terrain_hash_status[0]}" -ne 0 || test "${terrain_hash_status[1]}" -ne 0; then exit 1; fi
+      - name: Verify collision, cave ownership, stopped retention, and active restart
+        timeout-minutes: 20
+        run: |
+          set -o pipefail
+          test ! -e override.cfg
+          set +e
+          dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- collision rings cave-streaming-repair terrain-resource-scope cave-border-fit cliff-refresh-lifetime terrain-saved-configuration-owner cave-stopped-stream terrain-stopped-flight-references live-procedural-cave live-cave-from-deep terrain-restart 2>&1 | tee "$RUNNER_TEMP/terrain-stop/integration-runner.log"
+          terrain_pipeline_status=("${PIPESTATUS[@]}")
+          sha256sum --check "$RUNNER_TEMP/terrain-stop/compiled.sha256" 2>&1 | tee "$RUNNER_TEMP/terrain-stop/compiled-after-integration.log"
+          terrain_hash_status=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "runner_exit=${terrain_pipeline_status[0]}" "capture_exit=${terrain_pipeline_status[1]}" "compiled_check_exit=${terrain_hash_status[0]}" "compiled_capture_exit=${terrain_hash_status[1]}" > "$RUNNER_TEMP/terrain-stop/integration-launcher-exits.txt"
           if test "${terrain_pipeline_status[0]}" -ne 0; then exit "${terrain_pipeline_status[0]}"; fi
           if test "${terrain_pipeline_status[1]}" -ne 0 || test "${terrain_hash_status[0]}" -ne 0 || test "${terrain_hash_status[1]}" -ne 0; then exit 1; fi
       - name: Expose focused observations from preserved native stdout

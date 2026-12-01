@@ -59,7 +59,11 @@ public sealed class TerrainGpuGrids
         material.SetShaderParameter("terrain_grid_control_mask",page.ControlMask);
         material.SetShaderParameter("terrain_grid_color_is_constant",page.HasConstantColor);
         material.SetShaderParameter("terrain_grid_constant_color",page.ConstantColor);
-        carrier.SetMeta("terrain_gpu_template",Template(data.Topology,data.Patch.Size));carrier.SetMeta("terrain_gpu_material",material);carrier.SetMeta("terrain_render_bounds",page.Bounds);carrier.SetMeta("terrain_cpu_payload",new TerrainCpuSurfacePayload{Data=data});
+        carrier.SetMeta("terrain_gpu_template",Template(data.Topology,data.Patch.Size));carrier.SetMeta("terrain_gpu_material",material);carrier.SetMeta("terrain_render_bounds",page.Bounds);
+        // The public metadata copy keeps the payload and its shared prepared
+        // shape alive; this conversion value is only an interop temporary.
+        using var payloadValue=Variant.From(new TerrainCpuSurfacePayload{Data=data});
+        carrier.SetMeta("terrain_cpu_payload",payloadValue);
     }
     private ImageTexture PageTexture(long revision,TerrainGpuGridPage page)
     {
@@ -111,8 +115,18 @@ public sealed class TerrainGpuGrids
     public static void EnsureCpuSurface(MeshInstance3D node)
     {
         var carrier=node.Mesh;if(carrier is null||!carrier.HasMeta("terrain_gpu_template"))return;
-        var mesh=new ArrayMesh();var arrays=carrier.GetMeta("terrain_cpu_payload").As<TerrainCpuSurfacePayload>().Data.Arrays;mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,flags:ControlFlags);
-        mesh.SurfaceSetMaterial(0,carrier.SurfaceGetMaterial(0));foreach(var name in carrier.GetMetaList())if(name!="terrain_gpu_template"&&name!="terrain_gpu_material"&&name!="terrain_cpu_payload")mesh.SetMeta(name,carrier.GetMeta(name));mesh.SetMeta("terrain_cpu_arrays",arrays);node.Mesh=mesh;TerrainCollision.RebindEquivalentMesh(node,carrier,mesh);
+        using var payloadValue=carrier.GetMeta("terrain_cpu_payload");
+        var mesh=new ArrayMesh();var arrays=payloadValue.As<TerrainCpuSurfacePayload>().Data.Arrays;mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,flags:ControlFlags);
+        mesh.SurfaceSetMaterial(0,carrier.SurfaceGetMaterial(0));
+        foreach(var name in carrier.GetMetaList())
+            if(name!="terrain_gpu_template"&&name!="terrain_gpu_material"&&name!="terrain_cpu_payload")
+            {
+                // Includes ring_ground_shape. Both meshes retain their own
+                // metadata; this returned Variant must not outlive the copy.
+                using var value=carrier.GetMeta(name);
+                mesh.SetMeta(name,value);
+            }
+        mesh.SetMeta("terrain_cpu_arrays",arrays);node.Mesh=mesh;TerrainCollision.RebindEquivalentMesh(node,carrier,mesh);
         Stage(node);
     }
     internal static Mesh.ArrayFormat ControlFlags=>(Mesh.ArrayFormat)(((ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)Mesh.ArrayFormat.FormatCustom0Shift)|((ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)Mesh.ArrayFormat.FormatCustom1Shift)|((ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)Mesh.ArrayFormat.FormatCustom2Shift)|((ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)Mesh.ArrayFormat.FormatCustom3Shift));
