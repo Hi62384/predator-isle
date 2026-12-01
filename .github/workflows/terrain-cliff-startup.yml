@@ -62,7 +62,7 @@ jobs:
           mkdir -p "$evidence/administrative" "$evidence/compiled/baseline" "$evidence/compiled/candidate" "$evidence/proposal"
           echo "CLIFF_EVIDENCE=$evidence" >> "$GITHUB_ENV"
           base=d222ebe6b6aa3db531c5f249e13c26a6a14044e6
-          test "$(git -C candidate rev-parse HEAD^)" = f6f415d729cd4b5e878cc4fb2fbce63b93f889b6
+          test "$(git -C candidate rev-parse HEAD^)" = c0b8ddf6ca244cf7020ea0ac81b072ed9d2337ac
           test "$(git -C candidate rev-parse "$base^{tree}")" = 9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325
           test "$(git -C baseline rev-parse HEAD)" = "$base"
           test "$(git -C baseline rev-parse HEAD^{tree})" = 9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325
@@ -144,6 +144,130 @@ jobs:
           helper="$GITHUB_WORKSPACE/candidate/.github/diagnostics/cliff-startup-validation"
           python3 -B "$helper/guard-import-uids.py" checks "$CLIFF_EVIDENCE/uid-guard-checks.json" \
             2>&1 | tee "$CLIFF_EVIDENCE/administrative/uid-guard-checks.log"
+      - name: Provision and identify Compatibility plus its auxiliary compression device
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          inventory_vulkan() {
+            python3 -B - "$CLIFF_EVIDENCE/administrative/vulkan-$1.json" "$1" <<'PY'
+          import base64,hashlib,json,os,pathlib,subprocess,sys
+          destination=pathlib.Path(sys.argv[1]);phase=sys.argv[2]
+          packages=("libvulkan1","mesa-vulkan-drivers","vulkan-tools")
+          query=subprocess.run(["dpkg-query","-W","-f=${Package}\t${Version}\t${Status}\n",*packages],
+                               stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=15)
+          if len(query.stdout)+len(query.stderr)>65536:raise SystemExit("Vulkan package inventory exceeds64KiB")
+          roots=[pathlib.Path("/etc/vulkan/icd.d"),pathlib.Path("/usr/share/vulkan/icd.d")]
+          rows=[]
+          for root in roots:
+              paths=sorted(root.glob("*.json")) if root.is_dir() else []
+              if len(paths)>64:raise SystemExit("Vulkan ICD inventory exceeds64 files in a root")
+              for path in paths:
+                  row={"path":str(path),"symlink":path.is_symlink()}
+                  if path.is_symlink():
+                      row["link_target"]=os.readlink(path)
+                  elif path.is_file():
+                      with path.open("rb") as stream:raw=stream.read(16385)
+                      if len(raw)>16384:raise SystemExit("Vulkan ICD manifest exceeds16KiB")
+                      row.update(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),
+                                 content_base64=base64.b64encode(raw).decode("ascii"))
+                  else:row["non_regular"]=True
+                  rows.append(row)
+          value={"phase":phase,"packages_command_exit":query.returncode,
+                 "packages_stdout":query.stdout.decode("utf-8"),"packages_stderr":query.stderr.decode("utf-8"),
+                 "icd_roots":[{"path":str(root),"exists":root.is_dir()} for root in roots],"icds":rows,
+                 "selected_environment":{key:os.environ.get(key) for key in
+                    ("VK_DRIVER_FILES","VK_ICD_FILENAMES","VK_ADD_DRIVER_FILES","VK_LOADER_DRIVERS_SELECT","VK_LOADER_DRIVERS_DISABLE")},
+                 "scope":"Read-only package/default-system-ICD inventory. Missing before-install packages are recorded, not inferred as the prior failure's cause. No Godot, scene, cache warmup, or native acceptance."}
+          with destination.open("x",encoding="utf-8") as output:json.dump(value,output,indent=2);output.write("\n")
+          PY
+          }
+          # Isolate source/index/cache selection; do not modify the runner's APT sources.
+          # Keep the same Noble pockets/components/keyring and package names.
+          . /etc/os-release
+          test "$ID" = ubuntu
+          test "$VERSION_CODENAME" = noble
+          apt_root="$RUNNER_TEMP/cliff-startup-apt"
+          test ! -e "$apt_root"
+          mkdir -m 755 "$apt_root"
+          mkdir -m 755 "$apt_root/sourceparts" "$apt_root/lists" "$apt_root/archives"
+          test -r /usr/share/keyrings/ubuntu-archive-keyring.gpg
+          cat > "$apt_root/ubuntu.sources" <<'SOURCES'
+          Types: deb
+          URIs: https://archive.ubuntu.com/ubuntu/
+          Suites: noble noble-updates noble-backports
+          Components: main restricted universe multiverse
+          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+          Types: deb
+          URIs: https://security.ubuntu.com/ubuntu/
+          Suites: noble-security
+          Components: main restricted universe multiverse
+          Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+          SOURCES
+          apt_options=(
+            -o "Dir::Etc::sourcelist=$apt_root/ubuntu.sources"
+            -o "Dir::Etc::sourceparts=$apt_root/sourceparts"
+            -o "Dir::State::lists=$apt_root/lists"
+            -o "Dir::Cache::archives=$apt_root/archives"
+            -o "Dir::Cache::pkgcache=$apt_root/pkgcache.bin"
+            -o "Dir::Cache::srcpkgcache=$apt_root/srcpkgcache.bin"
+          )
+          cp "$apt_root/ubuntu.sources" "$CLIFF_EVIDENCE/administrative/apt-sources.sources"
+          printf '%s\n' "${apt_options[@]}" > "$CLIFF_EVIDENCE/administrative/apt-options.txt"
+          sha256sum "$apt_root/ubuntu.sources" /usr/share/keyrings/ubuntu-archive-keyring.gpg \
+            > "$CLIFF_EVIDENCE/administrative/apt-inputs.sha256"
+          {
+            dpkg-query -W -f='${Package}\t${Version}\t${Status}\n' apt ubuntu-keyring ca-certificates
+            dpkg --print-architecture
+            dpkg --print-foreign-architectures
+          } > "$CLIFF_EVIDENCE/administrative/apt-tools.txt"
+          inventory_vulkan before-install
+          echo "::group::Refresh package indexes (bounded)"
+          sudo timeout --signal=TERM --kill-after=5s 150s apt-get "${apt_options[@]}" \
+            -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 \
+            update 2>&1 | tee "$CLIFF_EVIDENCE/administrative/apt-update.log"
+          echo "::endgroup::"
+          timeout --signal=TERM --kill-after=5s 30s apt-cache "${apt_options[@]}" \
+            policy xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-utils libvulkan1 mesa-vulkan-drivers vulkan-tools \
+            > "$CLIFF_EVIDENCE/administrative/apt-package-policy.txt"
+          echo "::group::Install the unchanged rendering dependencies (bounded)"
+          sudo timeout --signal=TERM --kill-after=5s 180s apt-get "${apt_options[@]}" \
+            -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 \
+            -o DPkg::Lock::Timeout=20 install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-utils libvulkan1 mesa-vulkan-drivers vulkan-tools \
+            2>&1 | tee "$CLIFF_EVIDENCE/administrative/apt-install.log"
+          echo "::endgroup::"
+          inventory_vulkan after-install
+          dpkg-query -W xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-utils libvulkan1 mesa-vulkan-drivers vulkan-tools > "$CLIFF_EVIDENCE/administrative/display-packages.txt"
+          timeout --signal=TERM --kill-after=5s 30s xvfb-run -a glxinfo -B > "$CLIFF_EVIDENCE/administrative/display.txt" 2>&1
+          mapfile -t icds < <(find /usr/share/vulkan/icd.d -maxdepth 1 -type f -name 'lvp_icd*.json' | LC_ALL=C sort)
+          test "${#icds[@]}" -eq 1
+          export VK_DRIVER_FILES="${icds[0]}"
+          export VK_ICD_FILENAMES="${icds[0]}"
+          runtime="$RUNNER_TEMP/cliff-vulkan-runtime"
+          test ! -e "$runtime"
+          mkdir -m 700 "$runtime"
+          export XDG_RUNTIME_DIR="$runtime"
+          sha256sum "$(command -v vulkaninfo)" "$VK_DRIVER_FILES" > "$CLIFF_EVIDENCE/administrative/vulkan-capability-inputs.sha256"
+          inventory_vulkan selected-device
+          set +e
+          timeout --signal=TERM --kill-after=5s 30s xvfb-run -a vulkaninfo --summary \
+            > "$CLIFF_EVIDENCE/administrative/vulkan-capability.out.log" \
+            2> "$CLIFF_EVIDENCE/administrative/vulkan-capability.err.log"
+          capability_status=$?
+          set -e
+          printf '{"exit_code":%s,"deadline_seconds":30,"scope":"One non-Godot Vulkan capability probe; not a game validation or cache warmup."}\n' "$capability_status" \
+            > "$CLIFF_EVIDENCE/administrative/vulkan-capability-exit.json"
+          test "$capability_status" -eq 0
+          grep -Eq '^[[:space:]]*VK_KHR_surface[[:space:]]*:' "$CLIFF_EVIDENCE/administrative/vulkan-capability.out.log"
+          if grep -Eiq '(^|[[:space:]])ERROR([[:space:]:]|$)' "$CLIFF_EVIDENCE/administrative/vulkan-capability.out.log" "$CLIFF_EVIDENCE/administrative/vulkan-capability.err.log"; then
+            printf '%s\n' 'Vulkan capability probe emitted an error; original logs are retained.' >&2
+            exit 1
+          fi
+          # Apply these only after import, matching the original game/import boundary.
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nXDG_RUNTIME_DIR=%s\n' \
+            "$VK_DRIVER_FILES" "$VK_ICD_FILENAMES" "$XDG_RUNTIME_DIR" > "$CLIFF_EVIDENCE/administrative/display-runtime.env"
+          sha256sum "$CLIFF_EVIDENCE/administrative/display-runtime.env" \
+            > "$CLIFF_EVIDENCE/administrative/display-runtime.env.sha256"
       - name: Install the exact shared Godot build and external restore source
         run: |
           set -euo pipefail
@@ -247,84 +371,11 @@ jobs:
               "$evidence/administrative/$role.uids-after-import.json" "$evidence/administrative/$role.generated-uids.sha256"
             cat "$evidence/administrative/$role.generated-uids.sha256" >> "$evidence/administrative/$role.source.sha256"
           done
-      - name: Provision and identify Compatibility plus its auxiliary compression device
-        timeout-minutes: 8
+      - name: Apply the already-verified display environment for component processes
         run: |
           set -euo pipefail
-          inventory_vulkan() {
-            python3 -B - "$CLIFF_EVIDENCE/administrative/vulkan-$1.json" "$1" <<'PY'
-          import base64,hashlib,json,os,pathlib,subprocess,sys
-          destination=pathlib.Path(sys.argv[1]);phase=sys.argv[2]
-          packages=("libvulkan1","mesa-vulkan-drivers","vulkan-tools")
-          query=subprocess.run(["dpkg-query","-W","-f=${Package}\t${Version}\t${Status}\n",*packages],
-                               stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=15)
-          if len(query.stdout)+len(query.stderr)>65536:raise SystemExit("Vulkan package inventory exceeds64KiB")
-          roots=[pathlib.Path("/etc/vulkan/icd.d"),pathlib.Path("/usr/share/vulkan/icd.d")]
-          rows=[]
-          for root in roots:
-              paths=sorted(root.glob("*.json")) if root.is_dir() else []
-              if len(paths)>64:raise SystemExit("Vulkan ICD inventory exceeds64 files in a root")
-              for path in paths:
-                  row={"path":str(path),"symlink":path.is_symlink()}
-                  if path.is_symlink():
-                      row["link_target"]=os.readlink(path)
-                  elif path.is_file():
-                      with path.open("rb") as stream:raw=stream.read(16385)
-                      if len(raw)>16384:raise SystemExit("Vulkan ICD manifest exceeds16KiB")
-                      row.update(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),
-                                 content_base64=base64.b64encode(raw).decode("ascii"))
-                  else:row["non_regular"]=True
-                  rows.append(row)
-          value={"phase":phase,"packages_command_exit":query.returncode,
-                 "packages_stdout":query.stdout.decode("utf-8"),"packages_stderr":query.stderr.decode("utf-8"),
-                 "icd_roots":[{"path":str(root),"exists":root.is_dir()} for root in roots],"icds":rows,
-                 "selected_environment":{key:os.environ.get(key) for key in
-                    ("VK_DRIVER_FILES","VK_ICD_FILENAMES","VK_ADD_DRIVER_FILES","VK_LOADER_DRIVERS_SELECT","VK_LOADER_DRIVERS_DISABLE")},
-                 "scope":"Read-only package/default-system-ICD inventory. Missing before-install packages are recorded, not inferred as the prior failure's cause. No Godot, scene, cache warmup, or native acceptance."}
-          with destination.open("x",encoding="utf-8") as output:json.dump(value,output,indent=2);output.write("\n")
-          PY
-          }
-          inventory_vulkan before-install
-          echo "::group::Refresh package indexes (bounded)"
-          sudo timeout --signal=TERM --kill-after=5s 150s apt-get \
-            -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 \
-            update 2>&1 | tee "$CLIFF_EVIDENCE/administrative/apt-update.log"
-          echo "::endgroup::"
-          echo "::group::Install the unchanged rendering dependencies (bounded)"
-          sudo timeout --signal=TERM --kill-after=5s 180s apt-get \
-            -o Acquire::Retries=1 -o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 \
-            -o DPkg::Lock::Timeout=20 install -y xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-utils libvulkan1 mesa-vulkan-drivers vulkan-tools \
-            2>&1 | tee "$CLIFF_EVIDENCE/administrative/apt-install.log"
-          echo "::endgroup::"
-          inventory_vulkan after-install
-          dpkg-query -W xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-utils libvulkan1 mesa-vulkan-drivers vulkan-tools > "$CLIFF_EVIDENCE/administrative/display-packages.txt"
-          timeout --signal=TERM --kill-after=5s 30s xvfb-run -a glxinfo -B > "$CLIFF_EVIDENCE/administrative/display.txt" 2>&1
-          mapfile -t icds < <(find /usr/share/vulkan/icd.d -maxdepth 1 -type f -name 'lvp_icd*.json' | LC_ALL=C sort)
-          test "${#icds[@]}" -eq 1
-          export VK_DRIVER_FILES="${icds[0]}"
-          export VK_ICD_FILENAMES="${icds[0]}"
-          runtime="$RUNNER_TEMP/cliff-vulkan-runtime"
-          test ! -e "$runtime"
-          mkdir -m 700 "$runtime"
-          export XDG_RUNTIME_DIR="$runtime"
-          sha256sum "$(command -v vulkaninfo)" "$VK_DRIVER_FILES" > "$CLIFF_EVIDENCE/administrative/vulkan-capability-inputs.sha256"
-          inventory_vulkan selected-device
-          set +e
-          timeout --signal=TERM --kill-after=5s 30s xvfb-run -a vulkaninfo --summary \
-            > "$CLIFF_EVIDENCE/administrative/vulkan-capability.out.log" \
-            2> "$CLIFF_EVIDENCE/administrative/vulkan-capability.err.log"
-          capability_status=$?
-          set -e
-          printf '{"exit_code":%s,"deadline_seconds":30,"scope":"One non-Godot Vulkan capability probe; not a game validation or cache warmup."}\n' "$capability_status" \
-            > "$CLIFF_EVIDENCE/administrative/vulkan-capability-exit.json"
-          test "$capability_status" -eq 0
-          grep -Eq '^[[:space:]]*VK_KHR_surface[[:space:]]*:' "$CLIFF_EVIDENCE/administrative/vulkan-capability.out.log"
-          if grep -Eiq '(^|[[:space:]])ERROR([[:space:]:]|$)' "$CLIFF_EVIDENCE/administrative/vulkan-capability.out.log" "$CLIFF_EVIDENCE/administrative/vulkan-capability.err.log"; then
-            printf '%s\n' 'Vulkan capability probe emitted an error; original logs are retained.' >&2
-            exit 1
-          fi
-          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nXDG_RUNTIME_DIR=%s\n' \
-            "$VK_DRIVER_FILES" "$VK_ICD_FILENAMES" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+          sha256sum --check "$CLIFF_EVIDENCE/administrative/display-runtime.env.sha256"
+          cat "$CLIFF_EVIDENCE/administrative/display-runtime.env" >> "$GITHUB_ENV"
       - name: Pin immutable compiled inputs before any component process
         run: |
           set -euo pipefail
@@ -389,6 +440,10 @@ jobs:
           selected += optional
           selected += [root/"uid-guard-checks.json",root/"adjudicator-checks.json",root/"administrative/validator-build.log",
                        root/"administrative/baseline-build.log",root/"administrative/candidate-build.log"]
+          selected += [root/"administrative/apt-sources.sources",root/"administrative/apt-options.txt",
+                       root/"administrative/apt-inputs.sha256",root/"administrative/apt-tools.txt",
+                       root/"administrative/apt-package-policy.txt",root/"administrative/display-packages.txt",
+                       root/"administrative/apt-update.log",root/"administrative/apt-install.log"]
           for path in selected:
               if not path.is_file():
                   row={"path":str(path),"available":False}; body=b""
