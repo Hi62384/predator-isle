@@ -14,6 +14,13 @@ public static class TerrainRingTransitions
     {
         internal Dictionary<string,(TerrainRingMeshGeometry.Data Data,int Count,double Adjustment)> Entries=new();
         internal Dictionary<string,(TerrainRingMeshGeometry.Data Data,int Count,double Adjustment)> Boundaries=new();
+        // Production uses a local-neighborhood certificate. The established
+        // exhaustive path remains available as an independent numerical oracle.
+        internal bool Incremental{get;init;}
+        internal Dictionary<Vector3I,NormalizedEntry> Normalized=new();
+        internal Dictionary<Vector3I,SeamEntry> Seams=new();
+        internal long IncrementalBoundarySkips{get;set;}
+        internal long IncrementalSeamSkips{get;set;}
         private Dictionary<BoundaryKey,BoundaryOwner> boundaryOwners=new();
         private int boundaryCapacity;
         internal int BoundaryScratchCapacity=>boundaryCapacity;
@@ -34,7 +41,17 @@ public static class TerrainRingTransitions
         public long Hits{get;internal set;}
         public long Misses{get;internal set;}
         public long BoundaryHits{get;internal set;}
-        public void Clear(){Entries.Clear();Boundaries.Clear();boundaryOwners=new();boundaryCapacity=0;}
+        public void Clear(){Entries.Clear();Boundaries.Clear();Normalized.Clear();Seams.Clear();boundaryOwners=new();boundaryCapacity=0;}
+    }
+    internal readonly record struct RawNeighborhood(long A,long B,long C,long D,long E,long F,long G,long H,long I);
+    internal sealed record NormalizedEntry(RawNeighborhood Signature,TerrainRingMeshGeometry.Data Data,
+        int Count,double Adjustment,string? LegacyKey);
+    internal sealed record SeamEntry(string Signature,string LegacyKey,TerrainRingMeshGeometry.Data Data,
+        int Count,double Adjustment);
+    private static RawNeighborhood Neighborhood(Vector3I key,Dictionary<Vector3I,TerrainRingMeshGeometry.Data> raw)
+    {
+        long At(int x,int z)=>raw.TryGetValue(key+new Vector3I(x,z,0),out var data)?data.ProductRevision:0;
+        return new(At(-1,-1),At(0,-1),At(1,-1),At(-1,0),At(0,0),At(1,0),At(-1,1),At(0,1),At(1,1));
     }
     private sealed class Working
     {
@@ -64,7 +81,13 @@ public static class TerrainRingTransitions
         // Adjacent workers can use a GPU batch or its CPU fallback independently.
         // Reconcile their shared raw endpoints before coarser-edge interpolation;
         // otherwise a fine corner can see two valid but millimetres-apart owners.
-        NormalizeBoundaries(plan,originals,cancelled,cache,out int stitched,out double maxAdjustment);
+        // A same-level shared boundary can only see the eight adjacent
+        // world-aligned tiles. Mixed physical sizes fall back to the exhaustive
+        // algorithm rather than making an invalid locality assumption.
+        bool incremental=cache?.Incremental==true&&plan.Patches.GroupBy(p=>p.Key.Z)
+            .All(group=>group.All(p=>p.Size==group.First().Size));
+        NormalizeBoundaries(plan,originals,cancelled,cache,out int stitched,out double maxAdjustment,incremental);
+        var nextSeams=incremental?new Dictionary<Vector3I,SeamEntry>(plan.Patches.Length):null;
         double epsilon=plan.BaseSize*.0001;
         var byLevel=plan.Patches.GroupBy(p=>p.Key.Z).OrderBy(g=>g.Key)
             .Select(g=>(Level:g.Key,Size:g.First().Size,Uniform:g.All(p=>p.Size==g.First().Size),
@@ -88,6 +111,43 @@ public static class TerrainRingTransitions
         {
             if(cancelled?.Invoke()==true)throw new OperationCanceledException();
             var original=originals[patch.Key];int row=original.Topology.Axis.Length;
+            string? localSignature=null;
+            if(incremental)
+            {
+                // Only a finalized coarser owner (or lower-density peer) can
+                // supply an interpolated edge. Enumerate the small envelope
+                // neighborhood using the same world-grid ownership index.
+                // Include the raw normalized identity and all possibly sampled
+                // final neighbor identities, even if this particular edge does
+                // not touch their owned cells. Extra invalidation is safe.
+                var signature=new System.Text.StringBuilder(128);
+                signature.Append(original.ProductRevision).Append(':').Append(gpuPages).Append(':')
+                    .Append(BitConverter.DoubleToInt64Bits(plan.BaseSize));
+                foreach(var level in byLevel)
+                {
+                    if(level.Level<patch.Key.Z)continue;
+                    int minX=(int)Math.Floor((patch.OriginX-epsilon)/level.Size),
+                        maxX=(int)Math.Floor((patch.OriginX+patch.Size+epsilon)/level.Size),
+                        minZ=(int)Math.Floor((patch.OriginZ-epsilon)/level.Size),
+                        maxZ=(int)Math.Floor((patch.OriginZ+patch.Size+epsilon)/level.Size);
+                    for(int z=minZ;z<=maxZ;z++)for(int x=minX;x<=maxX;x++)
+                    {
+                        var candidate=new Vector3I(x,z,level.Level);
+                        if(candidate==patch.Key||!level.Tiles.ContainsKey(candidate))continue;
+                        if(level.Level==patch.Key.Z&&originals[candidate].Topology.Denominator>=original.Topology.Denominator)continue;
+                        signature.Append(':').Append(final[candidate].ProductRevision);
+                    }
+                }
+                localSignature=signature.ToString();
+                if(cache!.Seams.TryGetValue(patch.Key,out var previous)&&previous.Signature==localSignature)
+                {
+                    cache.Hits++;cache.IncrementalSeamSkips++;
+                    next[previous.LegacyKey]=(previous.Data,previous.Count,previous.Adjustment);
+                    nextSeams![patch.Key]=previous;
+                    final[patch.Key]=previous.Data;stitched+=previous.Count;
+                    maxAdjustment=Math.Max(maxAdjustment,previous.Adjustment);continue;
+                }
+            }
             visits.Clear();resolved.Clear();
             for(int i=0;i<row;i++)
             {
@@ -97,7 +157,12 @@ public static class TerrainRingTransitions
             // The raw product identity also invalidates water, materials, sidecars and collision.
             string key=original.ProductRevision+":"+gpuPages+":"+string.Join(",",visits.Select(v=>v.Owner.Key).Distinct().OrderBy(k=>k.Z).ThenBy(k=>k.Y).ThenBy(k=>k.X).Select(k=>final[k].ProductRevision));
             if(cache is not null&&cache.Entries.TryGetValue(key,out var saved))
-            {cache.Hits++;next[key]=saved;final[patch.Key]=saved.Data;stitched+=saved.Count;maxAdjustment=Math.Max(maxAdjustment,saved.Adjustment);continue;}
+            {
+                cache.Hits++;next[key]=saved;final[patch.Key]=saved.Data;stitched+=saved.Count;
+                maxAdjustment=Math.Max(maxAdjustment,saved.Adjustment);
+                if(incremental)nextSeams![patch.Key]=new(localSignature!,key,saved.Data,saved.Count,saved.Adjustment);
+                continue;
+            }
             if(cache is not null)cache.Misses++;
             Working? mesh=null;double adjustment=0;
             if(visits.Count>0)
@@ -129,7 +194,9 @@ public static class TerrainRingTransitions
             data=data with{GeometryFingerprint=data.ProductRevision.ToString(System.Globalization.CultureInfo.InvariantCulture)};
             data=data with{LocalWater=TerrainRingWater.Build(data,data.WaterLevel,data.BeachesEnabled,data.WaterEnabled)};
             if(gpuPages)data=data with{GpuPage=data.Products is not null?TerrainGpuGridPage.Create(data.Products,row):TerrainGpuGridPage.Create(data.Arrays,row)};
-            final[patch.Key]=data;next[key]=(data,resolved.Count,adjustment);stitched+=resolved.Count;maxAdjustment=Math.Max(maxAdjustment,adjustment);
+            final[patch.Key]=data;next[key]=(data,resolved.Count,adjustment);
+            if(incremental)nextSeams![patch.Key]=new(localSignature!,key,data,resolved.Count,adjustment);
+            stitched+=resolved.Count;maxAdjustment=Math.Max(maxAdjustment,adjustment);
             void Find(int index,double dx,double dz)
             {
                 var axis=original.Topology.Axis.Span;double x=patch.OriginX+patch.Size*axis[index%row]/original.Topology.Denominator,z=patch.OriginZ+patch.Size*axis[index/row]/original.Topology.Denominator;
@@ -155,16 +222,44 @@ public static class TerrainRingTransitions
                 }
             }
         }
-        if(cache is not null)cache.Entries=next;return new Result(plan.Patches.Select(p=>final[p.Key]).ToArray(),stitched,maxAdjustment);
+        if(cache is not null)
+        {
+            cache.Entries=next;
+            if(incremental)cache.Seams=nextSeams!;else cache.Seams.Clear();
+        }
+        return new Result(plan.Patches.Select(p=>final[p.Key]).ToArray(),stitched,maxAdjustment);
     }
     internal readonly record struct BoundaryKey(int Level,double X,double Z);
     internal readonly record struct BoundaryOwner(Vector3I Patch,int Index);
     private static void NormalizeBoundaries(TerrainRingLayout.Plan plan,Dictionary<Vector3I,TerrainRingMeshGeometry.Data> originals,
-        Func<bool>? cancelled,Cache? cache,out int count,out double adjustment)
+        Func<bool>? cancelled,Cache? cache,out int count,out double adjustment,bool incremental)
     {
+        Dictionary<Vector3I,RawNeighborhood>? signatures=null;
+        Dictionary<Vector3I,NormalizedEntry>? nextNormalized=null;
+        HashSet<Vector3I>? participants=null;
+        if(incremental)
+        {
+            signatures=new(plan.Patches.Length);nextNormalized=new(plan.Patches.Length);
+            participants=new();
+            foreach(var patch in plan.Patches)
+            {
+                if(cancelled?.Invoke()==true)throw new OperationCanceledException();
+                var key=patch.Key;var signature=Neighborhood(key,originals);
+                signatures.Add(key,signature);
+                if(cache!.Normalized.TryGetValue(key,out var previous)&&previous.Signature==signature)
+                    nextNormalized.Add(key,previous);
+                else
+                    for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++)
+                    {
+                        var neighbor=key+new Vector3I(x,z,0);
+                        if(originals.ContainsKey(neighbor))participants.Add(neighbor);
+                    }
+            }
+        }
         int maximumOwners=0;
         foreach(var patch in plan.Patches)
-            maximumOwners=checked(maximumOwners+4*originals[patch.Key].Topology.Axis.Length-4);
+            if(participants is null||participants.Contains(patch.Key))
+                maximumOwners=checked(maximumOwners+4*originals[patch.Key].Topology.Axis.Length-4);
         var owners=cache?.BoundaryScratch(maximumOwners)??new Dictionary<BoundaryKey,BoundaryOwner>(maximumOwners);
         try
         {
@@ -174,6 +269,7 @@ public static class TerrainRingTransitions
         foreach(var patch in plan.Patches.OrderBy(p=>originals[p.Key].Topology.Denominator).ThenBy(p=>p.Key.X).ThenBy(p=>p.Key.Y))
         {
             if(cancelled?.Invoke()==true)throw new OperationCanceledException();
+            if(participants is not null&&!participants.Contains(patch.Key))continue;
             var data=originals[patch.Key];views.Add(patch.Key,new Working(data,false));
             foreach(int index in BoundaryIndices(data.Topology.Axis.Length))
                 owners.TryAdd(WorldKey(data,index),new BoundaryOwner(patch.Key,index));
@@ -185,7 +281,19 @@ public static class TerrainRingTransitions
         foreach(var patch in plan.Patches)
         {
             if(cancelled?.Invoke()==true)throw new OperationCanceledException();
-            var original=originals[patch.Key];var source=views[patch.Key];
+            var original=originals[patch.Key];
+            if(nextNormalized is not null&&nextNormalized.TryGetValue(patch.Key,out var retained))
+            {
+                cache!.IncrementalBoundarySkips++;
+                if(retained.LegacyKey is {} legacy)
+                {
+                    next[legacy]=(retained.Data,retained.Count,retained.Adjustment);
+                    cache.BoundaryHits++;
+                }
+                originals[patch.Key]=retained.Data;count+=retained.Count;
+                adjustment=Math.Max(adjustment,retained.Adjustment);continue;
+            }
+            var source=views[patch.Key];
             updates.Clear();dependencies.Clear();
             double maximum=0;
             foreach(int index in BoundaryIndices(original.Topology.Axis.Length))
@@ -197,11 +305,18 @@ public static class TerrainRingTransitions
                 updates.Add((index,height,normal,weights,materialUp));dependencies.Add(winner.Data.ProductRevision);
                 maximum=Math.Max(maximum,Math.Abs((double)source.Vertices[index].Y-height));
             }
-            if(updates.Count==0)continue;
+            if(updates.Count==0)
+            {
+                if(incremental)nextNormalized![patch.Key]=new(signatures![patch.Key],original,0,0,null);
+                continue;
+            }
             string key=original.ProductRevision+":"+string.Join(",",dependencies.OrderBy(revision=>revision));
             if(cache is not null&&cache.Boundaries.TryGetValue(key,out var saved))
             {
-                cache.BoundaryHits++;next[key]=saved;originals[patch.Key]=saved.Data;count+=saved.Count;adjustment=Math.Max(adjustment,saved.Adjustment);continue;
+                cache.BoundaryHits++;next[key]=saved;originals[patch.Key]=saved.Data;count+=saved.Count;
+                adjustment=Math.Max(adjustment,saved.Adjustment);
+                if(incremental)nextNormalized![patch.Key]=new(signatures![patch.Key],saved.Data,saved.Count,saved.Adjustment,key);
+                continue;
             }
             var changed=new Working(original);
             foreach(var update in updates)
@@ -209,9 +324,15 @@ public static class TerrainRingTransitions
                 var position=changed.Vertices[update.Index];position.Y=update.Height;changed.Vertices[update.Index]=position;changed.Normals[update.Index]=update.Normal;changed.Colors[update.Index]=update.Weights;changed.SetMaterialUp(update.Index,update.MaterialUp);
             }
             changed.Publish();var normalized=changed.Data with{ProductRevision=TerrainRingMeshGeometry.Data.NewRevision(),GpuPage=null};
-            originals[patch.Key]=normalized;next[key]=(normalized,updates.Count,maximum);count+=updates.Count;adjustment=Math.Max(adjustment,maximum);
+            originals[patch.Key]=normalized;next[key]=(normalized,updates.Count,maximum);
+            if(incremental)nextNormalized![patch.Key]=new(signatures![patch.Key],normalized,updates.Count,maximum,key);
+            count+=updates.Count;adjustment=Math.Max(adjustment,maximum);
         }
-        if(cache is not null)cache.Boundaries=next;
+        if(cache is not null)
+        {
+            cache.Boundaries=next;
+            if(incremental)cache.Normalized=nextNormalized!;else cache.Normalized.Clear();
+        }
         }
         finally{owners.Clear();}
     }

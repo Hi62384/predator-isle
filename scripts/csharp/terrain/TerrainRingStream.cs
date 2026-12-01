@@ -124,6 +124,8 @@ public sealed class TerrainRingStream : IDisposable
                 ["physics_native_active"]=physicsPreparations.Count(p=>p.IsPreparing),
                 ["physics_preparation_spaces"]=physicsPreparations.Count,
                 ["transition_scratch_bytes"]=transitionCache.BoundaryScratchBytes,
+                ["incremental_boundary_skips"]=transitionCache.IncrementalBoundarySkips,
+                ["incremental_seam_skips"]=transitionCache.IncrementalSeamSkips,
                 ["preserved_publications"]=preservedPublications,["rejected_publication_rebases"]=rejectedRebases,
                 ["flight_interest_active"]=flightWindow is not null,["flight_queue_patches"]=flightQueue.Count,
                 ["flight_focus"]=FlightFocus,["flight_velocity"]=flightVelocity,
@@ -173,7 +175,7 @@ public sealed class TerrainRingStream : IDisposable
     private sealed record Cached(TerrainRingMeshGeometry.Data Data,long Bytes,LinkedListNode<Key> Order);
     private readonly TerrainRingMeshGeometry geometry;
     internal TerrainGpuPreparation? GpuPreparation{get;set;}
-    private readonly TerrainRingTransitions.Cache transitionCache=new();
+    private readonly TerrainRingTransitions.Cache transitionCache=new(){Incremental=true};
     private TerrainSharedSamples sharedSamples=new();
     private TerrainRingGround.Cache groundCells=new();
     internal long GroundCellCacheHits=>groundCells.Hits;

@@ -337,6 +337,37 @@ internal static class TerrainRingChecks
             var second=TerrainRingTransitions.Stitch(plan,source.Reverse(),cache:cache,gpuPages:true);
             require(cache.Hits==source.Length&&cache.BoundaryHits>0&&first.Meshes.Zip(second.Meshes).All(pair=>ReferenceEquals(pair.First,pair.Second)&&pair.First.ProductRevision==pair.Second.ProductRevision),
                 "Repeated mixed-backend cut rebuilt normalized products or depended on worker completion order");
+            var incremental=new TerrainRingTransitions.Cache{Incremental=true};
+            var localFirst=TerrainRingTransitions.Stitch(plan,source,cache:incremental,gpuPages:true);
+            var localRepeat=TerrainRingTransitions.Stitch(plan,source.Reverse(),cache:incremental,gpuPages:true);
+            require(incremental.IncrementalBoundarySkips==source.Length&&incremental.IncrementalSeamSkips==source.Length&&
+                localFirst.Meshes.Zip(localRepeat.Meshes).All(pair=>ReferenceEquals(pair.First,pair.Second)),
+                "Incremental certificates did not reuse the unchanged publication exactly.");
+            CompareLocal(first,localFirst);
+            // Remove an outer corner owner, retain the others, then restore
+            // it in reversed source order with one changed raw revision.
+            var removed=source.Last(d=>d.Patch.Key.Z==plan.OuterRings);
+            var reduced=source.Where(d=>d.Patch!=removed.Patch).ToArray();
+            var reducedPlan=plan with{Patches=reduced.Select(d=>d.Patch).ToArray()};
+            CompareLocal(TerrainRingTransitions.Stitch(reducedPlan,reduced,gpuPages:true),
+                TerrainRingTransitions.Stitch(reducedPlan,reduced,cache:incremental,gpuPages:true));
+            var changed=source.ToArray();
+            changed[0]=changed[0] with{ProductRevision=TerrainRingMeshGeometry.Data.NewRevision(),WaterEnabled=!changed[0].WaterEnabled};
+            CompareLocal(TerrainRingTransitions.Stitch(plan,changed,gpuPages:true),
+                TerrainRingTransitions.Stitch(plan,changed.Reverse(),cache:incremental,gpuPages:true));
+            incremental.Clear();
+            require(incremental.Normalized.Count==0&&incremental.Seams.Count==0,
+                "Incremental transition cache retained native products after release.");
+            void CompareLocal(TerrainRingTransitions.Result expected,TerrainRingTransitions.Result actual)
+            {
+                require(expected.StitchedVertices==actual.StitchedVertices&&expected.MaximumHeightAdjustment==actual.MaximumHeightAdjustment&&
+                    expected.Meshes.Length==actual.Meshes.Length,"Incremental seam certificate changed numerical seam results.");
+                foreach(var (a,b) in expected.Meshes.Zip(actual.Meshes))
+                    require(a.Patch==b.Patch&&GD.VarToBytes(a.Arrays).SequenceEqual(GD.VarToBytes(b.Arrays))&&
+                        GD.VarToBytes(a.LocalWater).SequenceEqual(GD.VarToBytes(b.LocalWater))&&
+                        ReferenceEquals(a.Collision,b.Collision)&&ReferenceEquals(a.AuthoritativeGround,b.AuthoritativeGround),
+                        "Incremental seam work changed emitted geometry, material channels, water or collision.");
+            }
             var reordered=TerrainRingTransitions.Stitch(plan with{Patches=plan.Patches.Reverse().ToArray()},source);
             var reorderedByKey=reordered.Meshes.ToDictionary(data=>data.Patch.Key);
             for(int i=0;i<source.Length;i++)

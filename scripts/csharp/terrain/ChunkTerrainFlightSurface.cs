@@ -327,7 +327,7 @@ public partial class ChunkTerrain
         var middleStage=BeginRingTiming();
         var near=(Vector2I)(((Vector2)center)/5).Floor();
         var middle=(Vector2I)(((Vector2)center)/25).Floor();
-        bool settled=ringStream!.IsCoverageComplete&&!ringStream.HasFlightInterest;
+        bool settled=ringStream is {IsCoverageComplete:true,HasFlightInterest:false};
         var state=(near,middle,ringSourceRevision,(object)committedRender,_teleport_pending,(object?)_cave_streamer?._surface_transaction,settled);
         bool changed=middleState is not {} prior || prior.Revision!=ringSourceRevision ||
             !ReferenceEquals(prior.Render,committedRender) || prior.Teleport!=_teleport_pending ||

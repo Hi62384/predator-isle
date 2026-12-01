@@ -409,7 +409,7 @@ public partial class ChunkTerrain
             signature^=unchecked((ulong)cave._surface_columns.Count*0x9e3779b97f4a7c15UL);
             foreach(var key in cave._detail_columns.Keys)signature^=unchecked((ulong)key.AsVector2I().GetHashCode()*14029467366897019727UL);
             signature^=unchecked((ulong)cave._detail_columns.Count*0xc2b2ae3d27d4eb4fUL);
-            if(!publicationColumnSignatures.TryGetValue(cave,out var prior)||prior!=signature)protectionChanged=true;
+            if(!publicationColumnSignatures.TryGetValue(cave,out var priorSignature)||priorSignature!=signature)protectionChanged=true;
             publicationColumnSignatures[cave]=signature;
         }
         if(protectionChanged)
@@ -592,7 +592,22 @@ public partial class ChunkTerrain
 
     private void UploadRings()
     {
-        if(ringStream is null||ringBudget is null)return;if(ringUploading is null){if(!ringStream.TryPrepare(out ringUploadGeneration,out ringUploading)||ringUploading is null)return;ringNext=new D();ringUploadIndex=0;}
+        if(ringStream is null||ringBudget is null)return;if(ringUploading is null){if(!ringStream.TryPrepare(out ringUploadGeneration,out ringUploading)||ringUploading is null)return;
+            var focus=ringStream.PriorityFocus;
+            bool Reusable(TerrainRingMeshGeometry.Data data)=>committedRender.TryGetValue(data.Patch.Key,out var prior)&&
+                prior.GeometryFingerprint==data.GeometryFingerprint&&_active_chunks.ContainsKey(data.Patch.Key);
+            double Distance(TerrainRingMeshGeometry.Data data)
+            {
+                if(Reusable(data))return -1;
+                return data.Patch.OwnedRegions().Min(region=>
+                {
+                    double x=data.Patch.OriginX+region.Position.X,z=data.Patch.OriginZ+region.Position.Y;
+                    double dx=Math.Max(0,Math.Max(x-focus.X,focus.X-x-region.Size.X));
+                    double dz=Math.Max(0,Math.Max(z-focus.Y,focus.Y-z-region.Size.Y));return dx*dx+dz*dz;
+                });
+            }
+            ringUploading=ringUploading with{Meshes=ringUploading.Meshes.OrderBy(Distance).ToArray()};
+            ringNext=new D();ringUploadIndex=0;}
         if(!ringStream.IsCurrent(ringUploadGeneration)){DiscardRingStaging();return;}ulong begin=Time.GetTicksUsec();int uploaded=0;
         while(ringUploadIndex<ringUploading.Meshes.Length)
         {
