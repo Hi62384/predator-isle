@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "comparison_contract": "transition-d222-af0-v1",
+  "baseline": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+  "candidate": "af0afb981fc2652bcc3914bdfe13890a8fda025d",
+  "plan_path": "/home/runner/work/_temp/transition-throughput/binding/plan.json",
+  "plan_sha256": "4f770cbf8e2d485eea5eca4a8868686c803346e84b9258ebc5c8b17182b7716b",
+  "validator_sha256": "83157003b5e031c9ebda8660bfde7276451fd074233a6654ee425abd628b3198",
+  "controller_sha256": "65aafb4ec5d1ec53f97b38bda7e2adec493093586c607508777493a17ab496ea",
+  "game_processes_launched": 0,
+  "expected_main": {
+    "project": "/home/runner/work/predator-isle/predator-isle/baseline",
+    "source_revision": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+    "source_tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
+    "assembly_sha256": "ae8141dfda61bf228ec71123a50d0914525b2188ffce92911d6a55cc1a226fca",
+    "expected_inputs_path": "/home/runner/work/_temp/transition-throughput/binding/expected-main-inputs.json",
+    "expected_inputs_sha256": "f41ba267cc6724e0232df14917ac2ec3c24f9f191f0e4d855768d22b0582ef66",
+    "guarded_file_count": 1362,
+    "compiled_source_count": 430,
+    "identity_scope": "Fresh exact tracked checkout, no source/fixture overlay. Generated UID sidecars and Debug outputs are frozen in this full expected map. Snapshot controller_sha256 is this offline utility; the separately pinned capture controller is authoritative."
+  },
+  "expected_candidate": {
+    "project": "/home/runner/work/predator-isle/predator-isle/candidate",
+    "source_revision": "af0afb981fc2652bcc3914bdfe13890a8fda025d",
+    "source_tree": "0b03edfaf283b7505fb7bb15e94e3a6230d9cd53",
+    "assembly_sha256": "fe48cb82b5323e4f87107fc69061f713165568b9ea63447ddbba22b2fe8f8a97",
+    "expected_inputs_path": "/home/runner/work/_temp/transition-throughput/binding/expected-candidate-inputs.json",
+    "expected_inputs_sha256": "5a21a47f25fba18da03cbeb0b9da79a6dc077986e81ee00b7644aa5fe8c6fd74",
+    "guarded_file_count": 1364,
+    "compiled_source_count": 431,
+    "identity_scope": "Fresh exact tracked checkout, no source/fixture overlay. Generated UID sidecars and Debug outputs are frozen in this full expected map. Snapshot controller_sha256 is this offline utility; the separately pinned capture controller is authoritative."
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "status": "failed-startup-allowances",
+  "controller_commit": "45d04e56cccb60397b98ade9ead5e36e732e14df",
+  "baseline": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+  "candidate": "af0afb981fc2652bcc3914bdfe13890a8fda025d",
+  "run_id": 46697227356,
+  "job_id": 142820473421,
+  "url": "https://github.com/Hi62384/predator-isle/actions/runs/46697227356",
+  "artifact": {
+    "id": 15515465886,
+    "name": "transition-throughput-46697227356",
+    "size_in_bytes": 9110136,
+    "url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15515465886",
+    "archive_download_url": "https://api.github.com/repos/Hi62384/predator-isle/actions/artifacts/15515465886/zip",
+    "expired": false,
+    "created_at": "2026-12-01T17:06:37Z",
+    "expires_at": "2026-12-15T17:06:34Z",
+    "updated_at": "2026-12-01T17:06:37Z",
+    "digest": "sha256:ce6a59b493abf61151f553b9bb0a6568b9dbfa52b4c33843b8ce8e7df8f775c1",
+    "workflow_run": {
+      "id": 46697227356,
+      "repository_id": 1416151977,
+      "head_repository_id": 1416151977,
+      "head_branch": "dev/terrain-transition-throughput",
+      "head_sha": "45d04e56cccb60397b98ade9ead5e36e732e14df"
+    }
+  },
+  "controls": {
+    "unchanged_capture": 74,
+    "original_offline": 93,
+    "additive_binding": 28,
+    "all_passed": true
+  },
+  "build_warnings": 0,
+  "build_errors": 0,
+  "native_clean_count": 6,
+  "outer_clean_count": 6,
+  "validation_passed": true,
+  "allowances_passed": false,
+  "failed_allowances": [
+    {
+      "metric": "terrain_complete_ms",
+      "ratio": 1.1,
+      "margin_ms": 250,
+      "main_median": 8814,
+      "candidate_median": 10418,
+      "maximum": 9945.400000000001,
+      "passed": false
+    },
+    {
+      "metric": "initial_complete_ms",
+      "ratio": 1.1,
+      "margin_ms": 250,
+      "main_median": 8814,
+      "candidate_median": 10418,
+      "maximum": 9945.400000000001,
+      "passed": false
+    }
+  ],
+  "independent_recomputed_statistics": true,
+  "scope": "Exact six emitted rows and all original allowances verified; no new measurement, no inferred reuse-hit counter, no loaded MVID or stronger endpoint-settlement proof.",
+  "source_relay_records": [
+    {
+      "metadata": {
+        "path": "administrative/cohort-exits.txt",
+        "bytes": 150,
+        "sha256": "bc4061a16fcded133a71d64e755344b353319cc675143b90771eafc9d230b561",
+        "complete": true
+      },
+      "digest_verified": true
+    },
+    {
+      "metadata": {
+        "path": "binding/binding-receipt.json",
+        "bytes": 2311,
+        "sha256": "8bd2b6b2fc6bcd41e247f90b35e9705f94df49db46ba95e62046a2fc06a8b110",
+        "complete": true
+      },
+      "digest_verified": true
+    },
+    {
+      "metadata": {
+        "path": "binding/binding-failure.json",
+        "present": false
+      },
+      "digest_verified": false
+    },
+    {
+      "metadata": {
+        "path": "captures/sequence.json",
+        "bytes": 2553,
+        "sha256": "1263cd5ada695cd9b23ce40e7bd27cc0207e308c23ecabd22336b0fdac02375f",
+        "complete": true
+      },
+      "digest_verified": true
+    },
+    {
+      "metadata": {
+        "path": "offline-comparison.json",
+        "bytes": 28570,
+        "sha256": "f83953656848e7dcd18a2c4724635f24038a988f3e68d27ddb8594f3e515c876",
+        "complete": true
+      },
+      "digest_verified": true
+    }
+  ],
+  "raw_log": {
+    "sha256": "90f14525d9f2a873ff73247b3ddd257728219eb2a22544fdb85ecac25bbe4aa9",
+    "bytes": 837631,
+    "path": "job-142820473421.log"
+  }
+}

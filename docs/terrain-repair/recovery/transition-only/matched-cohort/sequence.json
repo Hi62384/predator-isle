@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "plan_sha256": "4f770cbf8e2d485eea5eca4a8868686c803346e84b9258ebc5c8b17182b7716b",
+  "started_utc": "2026-12-01T17:04:02.989215+00:00",
+  "updated_utc": "2026-12-01T17:06:32.515055+00:00",
+  "records": [
+    {
+      "label": "baseline-transition-1",
+      "outer_exit_code": 0,
+      "controller_passed": true,
+      "native_exit_code": 0,
+      "launcher_sha256": "77358317c47b383988b79e252981723602f038bc4b06fb286005cbdcc21caada",
+      "before_preflight_exit": 0,
+      "after_preflight_exit": 0,
+      "offline_validation_exit": 0
+    },
+    {
+      "label": "candidate-transition-1",
+      "outer_exit_code": 0,
+      "controller_passed": true,
+      "native_exit_code": 0,
+      "launcher_sha256": "b0c45ac412a3d9bb1a8836aa1925bcea2cbc902dabfc3c4f2ed614cd6ffc274a",
+      "before_preflight_exit": 0,
+      "after_preflight_exit": 0,
+      "offline_validation_exit": 0
+    },
+    {
+      "label": "candidate-transition-2",
+      "outer_exit_code": 0,
+      "controller_passed": true,
+      "native_exit_code": 0,
+      "launcher_sha256": "adea91c5f1df3e13f1cb62e949a3daff3fba6eade4521efcf057e375b71c789b",
+      "before_preflight_exit": 0,
+      "after_preflight_exit": 0,
+      "offline_validation_exit": 0
+    },
+    {
+      "label": "baseline-transition-2",
+      "outer_exit_code": 0,
+      "controller_passed": true,
+      "native_exit_code": 0,
+      "launcher_sha256": "87cbc9e9e27cb8fd3a7f203319be61e5ebaef609566bfe8a06b1bdf1af1318c9",
+      "before_preflight_exit": 0,
+      "after_preflight_exit": 0,
+      "offline_validation_exit": 0
+    },
+    {
+      "label": "baseline-transition-3",
+      "outer_exit_code": 0,
+      "controller_passed": true,
+      "native_exit_code": 0,
+      "launcher_sha256": "ad7ae7ec1ff8278ca700f420f2a0d3f318ee56700d172f2b6d06cfaea8607e42",
+      "before_preflight_exit": 0,
+      "after_preflight_exit": 0,
+      "offline_validation_exit": 0
+    },
+    {
+      "label": "candidate-transition-3",
+      "outer_exit_code": 0,
+      "controller_passed": true,
+      "native_exit_code": 0,
+      "launcher_sha256": "ebd169c9769e46271fb1407131b9c5332df897eb9107e8a9574870bb6085f42e",
+      "before_preflight_exit": 0,
+      "after_preflight_exit": 0,
+      "offline_validation_exit": 0
+    }
+  ],
+  "complete": true,
+  "stopped_on_failure": false,
+  "stop_reason": null,
+  "not_started": [],
+  "scope": "Execution transport only. Actual native ownership is recorded by unchanged ThroughputCapture; all validation and allowance rules remain in C#. No retries or substitute samples."
+}
