@@ -34,6 +34,9 @@ string[] caveInterestArguments=string.IsNullOrWhiteSpace(caveInterestBaseline)
 string? caveFitBaseline=Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_CAVE_FIT_BASELINE");
 string[] caveFitArguments=string.IsNullOrWhiteSpace(caveFitBaseline)
     ?new[]{"cave-border-fit-only"}:new[]{"cave-border-fit-only","cave-fit-baseline="+Path.GetFullPath(caveFitBaseline)};
+string? islandBaseline=Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_ISLAND_BASELINE");
+string[] islandArguments=string.IsNullOrWhiteSpace(islandBaseline)
+    ?new[]{"terrain-island-invariants-only"}:new[]{"terrain-island-invariants-only","island-baseline="+Path.GetFullPath(islandBaseline)};
 // These formerly direct CI invocations retain their scene arguments and
 // workflow deadlines, while using the same error/report checks as older modes.
 // The workflow's shared step deadline still bounds a sequence of modes.
@@ -52,6 +55,8 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["shape-metadata-lifetime"]=("res://tools/csharp/collision_preparation_check.tscn","shape-metadata-lifetime",new[]{"shape-metadata-lifetime-only"},false,false,180),
     ["cave-saved-configuration"]=(migrationScene,"cave-saved-configuration",new[]{"cave-saved-configuration-only"},false,false,360),
     ["terrain-saved-configuration-owner"]=(migrationScene,"terrain-saved-configuration-owner",new[]{"terrain-saved-configuration-owner-only"},false,false,360),
+    ["terrain-worker-settings"]=(migrationScene,"terrain-worker-settings",new[]{"terrain-worker-settings-only"},false,false,180),
+    ["terrain-island-invariants"]=(migrationScene,"terrain-island-invariants",islandArguments,false,false,180),
     ["terrain-transition-identity"]=(migrationScene,"transition-identity",new[]{"transition-identity-only"},false,false,180),
     ["terrain-transition-allocation"]=("res://tools/csharp/collision_preparation_check.tscn","transition-allocation",allocationArguments,false,false,360),
     ["terrain-stopped-flight-references"]=(migrationScene,"terrain-stopped-flight-references",new[]{"terrain-stopped-flight-references-only"},false,false,360),

@@ -557,6 +557,23 @@ public partial class MigrationChecks : Node
             if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"blob-only")){_mode="blob";BlobRuntimeChecks.Run(this,Require);MigrationEvidence.Write(_mode,_checks,true);GD.Print($"C# blob runtime checks passed: {_checks}");await Finish();return;}
             if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"cave-terrain-seams-only")){_mode="cave-terrain-seams";CaveTerrainSeamChecks.Run(this,Require);MigrationEvidence.Write(_mode,_checks,true);GD.Print($"Cave terrain seam checks passed: {_checks}");await Finish();return;}
             if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"rings-only")){_mode="rings";CaveTerrainSeamChecks.Run(this,Require);TerrainRingChecks.Run(Require);MigrationEvidence.Write(_mode,_checks,true);GD.Print($"C# ring checks passed: {_checks}");await Finish();return;}
+            if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"terrain-worker-settings-only"))
+            {
+                _mode="terrain-worker-settings";
+                await TerrainWorkerSettingsChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true);
+                GD.Print($"Terrain worker settings checks passed: {_checks}.");
+                await Finish();return;
+            }
+            if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"terrain-island-invariants-only"))
+            {
+                _mode="terrain-island-invariants";
+                TerrainIslandInvariantChecks.Run(Require);
+                GD.Print("TERRAIN_ISLAND_INVARIANTS "+Json.Stringify(TerrainIslandInvariantChecks.Measurements));
+                MigrationEvidence.Write(_mode,_checks,true,TerrainIslandInvariantChecks.Measurements);
+                GD.Print($"Terrain island invariant checks passed: {_checks}.");
+                await Finish();return;
+            }
             if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"terrain-performance-only")){_mode="terrain-performance";TerrainGenerationPerformanceChecks.Run(Require);MigrationEvidence.Write(_mode,_checks,true,TerrainGenerationPerformanceChecks.Measurements);GD.Print($"C# terrain generation performance checks passed: {_checks}");await Finish();return;}
             if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"sampling-only")){_mode="sampling";TerrainSamplingChecks.Run(Require);TerrainFeatureOptimizationChecks.Run(Require);TerrainTrailBoundsChecks.Run(Require);TerrainHeightFilterChecks.Run(Require);
                 var measurements=TerrainSamplingBenchmark.Run();measurements["height_filter"]=TerrainHeightFilterChecks.Measurements;MigrationEvidence.Write(_mode,_checks,true,measurements);GD.Print($"C# terrain sampling checks passed: {_checks}");await Finish();return;}
@@ -832,6 +849,7 @@ public partial class MigrationChecks : Node
         {
             GD.PushError(error.ToString());
             try{MigrationEvidence.Write(_mode, _checks, false,
+                _mode=="terrain-island-invariants"?TerrainIslandInvariantChecks.Measurements:
                 _mode=="geological-entrance"?CaveGeologicalEntranceChecks.Measurements:
                 _mode=="cave-stopped-stream"?CaveStoppedStreamChecks.Measurements:
                 _mode is "cave-bake-payload-probe" or "cave-bake-payload-cohort"?CaveBakePayloadProbe.Measurements:null,error: error.ToString());}

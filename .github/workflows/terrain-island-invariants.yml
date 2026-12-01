@@ -1,0 +1,398 @@
+name: Isolated terrain island invariants
+on:
+  push:
+    branches: ['dev/terrain-island-invariants']
+    paths:
+      - '.github/workflows/terrain-island-invariants.yml'
+      - '.github/diagnostics/terrain-island-invariants/**'
+      - 'scripts/csharp/terrain/TerrainIslands.cs'
+      - 'tools/csharp/TerrainIslandsD222Reference.cs'
+      - 'tools/csharp/TerrainIslandInvariantReferenceChecks.cs'
+      - 'tools/csharp/TerrainIslandInvariantChecks.cs'
+      - 'tools/csharp/MigrationChecks.cs'
+      - 'tools/csharp-runner/Program.cs'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terrain-island-invariants-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_ROLL_FORWARD: LatestMinor
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  PREDATOR_ISLE_TEST_DUMMY_AUDIO: '1'
+  PREDATOR_ISLE_TEST_RENDER_METHOD: 'gl_compatibility'
+  PREDATOR_ISLE_TEST_MEMORY_MIB: '2048'
+  LIBGL_ALWAYS_SOFTWARE: '1'
+  LP_NUM_THREADS: '2'
+
+jobs:
+  invariants:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the isolated candidate once
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: candidate
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Create the exact original control from the same fetched objects
+        run: |
+          set -euo pipefail
+          base=d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+          test ! -e "$GITHUB_WORKSPACE/baseline"
+          test "$(git -C candidate rev-parse HEAD^)" = "$base"
+          test "$(git -C candidate rev-parse "$base^{tree}")" = 9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325
+          git -C candidate worktree add --detach "$GITHUB_WORKSPACE/baseline" "$base"
+      - name: Install the exact SDK
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.428'
+      - name: Bind the exact runtime and identical five fixture overlays
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/terrain-island-invariants"
+          test ! -e "$evidence"
+          mkdir -p "$evidence/administrative" "$evidence/compiled/baseline" "$evidence/compiled/candidate" "$evidence/proposal"
+          echo "ISLAND_EVIDENCE=$evidence" >> "$GITHUB_ENV"
+          base=d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+          test "$(git -C candidate rev-parse HEAD^)" = "$base"
+          test "$(git -C candidate rev-list --parents -n 1 HEAD | wc -w)" -eq 2
+          test "$(git -C candidate rev-parse "$base^{tree}")" = 9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325
+          test "$(git -C baseline rev-parse HEAD)" = "$base"
+          test "$(git -C baseline rev-parse HEAD^{tree})" = 9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325
+          test -z "$(git -C candidate status --porcelain)"
+          test -z "$(git -C baseline status --porcelain)"
+          git -C candidate worktree list --porcelain > "$evidence/administrative/worktrees.txt"
+          git -C candidate diff --name-only "$base" HEAD -- | LC_ALL=C sort > "$evidence/administrative/actual-delta.txt"
+          cat > "$evidence/administrative/expected-delta.txt" <<'PATHS'
+          .github/diagnostics/terrain-island-invariants/generated-csharp-uids.json
+          .github/diagnostics/terrain-island-invariants/guard-import-uids.py
+          .github/diagnostics/terrain-island-invariants/manifest.json
+          .github/diagnostics/terrain-island-invariants/run-validation.sh
+          .github/diagnostics/terrain-island-invariants/source-contract.json
+          .github/workflows/terrain-island-invariants.yml
+          scripts/csharp/terrain/TerrainIslands.cs
+          tools/csharp-runner/Program.cs
+          tools/csharp/MigrationChecks.cs
+          tools/csharp/TerrainIslandInvariantChecks.cs
+          tools/csharp/TerrainIslandInvariantReferenceChecks.cs
+          tools/csharp/TerrainIslandsD222Reference.cs
+          PATHS
+          diff -u "$evidence/administrative/expected-delta.txt" "$evidence/administrative/actual-delta.txt"
+          helper="$GITHUB_WORKSPACE/candidate/.github/diagnostics/terrain-island-invariants"
+          test "$(git hash-object "$helper/guard-import-uids.py")" = f1ddb1388c0cf0da4fc0879f575059789f700aa7
+          test "$(git hash-object "$helper/generated-csharp-uids.json")" = 8def446e78d97cb74285a1321a4466bf9888c89d
+          test "$(git hash-object "$helper/run-validation.sh")" = 824cac84bb923726d72388da3224a046148151a9
+          test "$(git hash-object "$helper/source-contract.json")" = 6acf4e5b45b75943e1bb44ff5fac2293c0921933
+          test "$(git -C candidate hash-object scripts/csharp/terrain/TerrainIslands.cs)" = 7a6096c2e45b6cd7f85f73c7442163fd20721c4e
+          test "$(git -C candidate hash-object tools/csharp/TerrainIslandsD222Reference.cs)" = 05c5d02c1f754789013ebbaded40e0983be484fc
+          test "$(git -C candidate hash-object tools/csharp/TerrainIslandInvariantReferenceChecks.cs)" = 96838dafa27540095c82142f027b62f134232f09
+          test "$(git -C candidate hash-object tools/csharp/TerrainIslandInvariantChecks.cs)" = be66eb7155113c732b04d7acd045351d83f7edee
+          test "$(git -C candidate hash-object tools/csharp/MigrationChecks.cs)" = 187828db0dc9e73bb2ef162939261974f27166d5
+          test "$(git -C candidate hash-object tools/csharp-runner/Program.cs)" = 63a7478831a6d9dd46008771cf6b7625101a12ac
+          test "$(git -C baseline hash-object scripts/csharp/terrain/TerrainIslands.cs)" = f9a8a239638450c2cb0d91f31c95360390597200
+          for role in baseline candidate; do
+            test ! -e "$role/override.cfg"
+            test "$(git -C "$role" hash-object .github/scripts/import-godot.sh)" = 85d6a1d119ecb731fd7fe10ce4d11b08759e0ac9
+            test "$(git -C "$role" hash-object tools/csharp-runner/NativeCheckGuards.cs)" = 593140ee889f9a9b4e8e3db2225707f3e86db4a4
+            test "$(git -C "$role" hash-object tools/csharp-runner/NativeCheckGuardChecks.cs)" = 5afe75cb10db0cfb0357e286be25b3a104031193
+            test "$(git -C "$role" hash-object tools/csharp-runner/ThroughputCapture.cs)" = ec5f1e087aaeaeaa3e2d5f137acbcd92b98407dc
+            test "$(git -C "$role" hash-object tools/csharp-runner/ThroughputCaptureChecks.cs)" = 4d03abff16b59ccd058f418467d728e8e29168df
+            test "$(git -C "$role" hash-object tools/csharp-runner/PredatorIsle.Checks.csproj)" = 5cdbccbf64e03e0c8d06bc26ef7908e2c608036c
+            test "$(git -C "$role" hash-object tools/csharp-runner/.gdignore)" = 8b137891791fe96927ad78e64b0aad7bded08bdc
+            test "$(git -C "$role" hash-object tools/csharp/MigrationEvidence.cs)" = 4255f0aa0950bf180a199883538959e110820016
+            test "$(git -C "$role" hash-object tools/csharp/TerrainWorkerSettingsChecks.cs)" = f7b7ec7128f376921c5fc05d3980f5ddc502821d
+            test "$(git -C "$role" hash-object tools/csharp/TerrainSamplingChecks.cs)" = 5ab24aa6d5dfc1bd3f2bb01796adf94b10058d50
+            test "$(git -C "$role" hash-object tools/csharp/CaveStreamingRepairChecks.cs)" = 819e161194e1f91d83d30c95f14cd27079cd59e9
+            test "$(git -C "$role" hash-object tools/csharp/CaveCanonicalBaselines.cs)" = 2d1d78e1bbb110ba220d372e7548b9f7021aec82
+            git -C "$role" rev-parse HEAD HEAD^{tree} > "$evidence/administrative/$role-git.txt"
+          done
+          # The original worktree receives only the five exact shared tests.
+          for path in tools/csharp/TerrainIslandsD222Reference.cs tools/csharp/TerrainIslandInvariantReferenceChecks.cs tools/csharp/TerrainIslandInvariantChecks.cs tools/csharp/MigrationChecks.cs tools/csharp-runner/Program.cs; do
+            cp -- "candidate/$path" "baseline/$path"
+            cmp -- "baseline/$path" "candidate/$path"
+          done
+          cp -a "$helper/." "$evidence/proposal/"
+          cp candidate/.github/workflows/terrain-island-invariants.yml "$evidence/administrative/workflow.yml"
+          for role in baseline candidate; do
+            touch "$evidence/administrative/$role.attempted-modes.txt"
+            (
+              cd "$role"
+              git ls-files -z -- scripts tools/csharp tools/csharp-runner config scenes shaders data/caves project.godot global.json NuGet.Config '*.csproj' '*.props' '*.targets' '*.sln' packages.lock.json
+              if [[ "$role" == baseline ]]; then
+                printf '%s\0' tools/csharp/TerrainIslandsD222Reference.cs tools/csharp/TerrainIslandInvariantReferenceChecks.cs tools/csharp/TerrainIslandInvariantChecks.cs
+              fi
+            ) | LC_ALL=C sort -zu > "$evidence/administrative/$role.source-paths"
+            (
+              cd "$role"
+              xargs -0 sha256sum < "$evidence/administrative/$role.source-paths"
+              find scripts/csharp tools/csharp -type f -name '*.cs' -print | LC_ALL=C sort > "$evidence/administrative/$role.compile-paths.txt"
+            ) > "$evidence/administrative/$role.source.sha256"
+          done
+          diff -u "$evidence/administrative/baseline.compile-paths.txt" "$evidence/administrative/candidate.compile-paths.txt"
+          (
+            cd candidate
+            test "$(dotnet --version)" = 8.0.428
+            dotnet --info
+            dotnet --list-runtimes
+          ) > "$evidence/administrative/dotnet-info.txt"
+          uname -a > "$evidence/administrative/uname.txt"
+          (
+            find "$helper" -type f -print0
+            printf '%s\0' "$GITHUB_WORKSPACE/candidate/.github/workflows/terrain-island-invariants.yml"
+          ) | LC_ALL=C sort -z | xargs -0 sha256sum > "$evidence/administrative/proposal.sha256"
+      - name: Check the administrative source-derived UID guard
+        run: |
+          set -euo pipefail
+          python3 -B candidate/.github/diagnostics/terrain-island-invariants/guard-import-uids.py checks "$ISLAND_EVIDENCE/uid-guard-checks.json" \
+            2>&1 | tee "$ISLAND_EVIDENCE/administrative/uid-guard-checks.log"
+      - name: Install the exact shared Godot build and external restore source
+        run: |
+          set -euo pipefail
+          evidence="$ISLAND_EVIDENCE"
+          archive="$RUNNER_TEMP/island-invariants-godot.zip"
+          install="$RUNNER_TEMP/island-invariants-godot"
+          mkdir -p "$install"
+          curl --fail --location --retry 3 --retry-delay 2 \
+            'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' --output "$archive"
+          printf '%s  %s\n' 3708d74f19a66b7139f6ba0055ccab0bbc2ed771c3752426fe59046c1b086a17 "$archive" | sha256sum --check -
+          unzip -q "$archive" -d "$install"
+          engine_root="$install/Godot_v4.6.1-stable_mono_linux_x86_64"
+          engine="$engine_root/Godot_v4.6.1-stable_mono_linux.x86_64"
+          chmod +x "$engine"
+          printf '%s  %s\n' 2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1 "$engine" | sha256sum --check -
+          sha256sum "$archive" "$engine" > "$evidence/administrative/engine.sha256"
+          echo "GODOT_BIN=$engine" >> "$GITHUB_ENV"
+          packages="$engine_root/GodotSharp/Tools/nupkgs"
+          test -d "$packages"
+          find "$packages" -maxdepth 1 -type f -print0 | sort -z | xargs -0 sha256sum > "$evidence/administrative/godot-packages.sha256"
+          for role in baseline candidate; do
+            destination="$role/.tools/Godot_v4.6.1-stable_mono_win64/GodotSharp/Tools/nupkgs"
+            mkdir -p "$destination"
+            cp -a "$packages/." "$destination/"
+          done
+          cat > "$evidence/restore.config" <<XML
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration><packageSources><clear/>
+          <add key="PinnedGodot" value="$packages"/>
+          <add key="nuget.org" value="https://api.nuget.org/v3/index.json"/>
+          </packageSources></configuration>
+          XML
+          sha256sum "$evidence/restore.config" > "$evidence/administrative/restore-config.sha256"
+      - name: Build both exact games and identical strict runners
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          evidence="$ISLAND_EVIDENCE"
+          for role in baseline candidate; do
+            (
+              cd "$role"
+              dotnet restore PredatorIsle.csproj --configfile "$evidence/restore.config" --nologo
+              dotnet build PredatorIsle.csproj --no-restore --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror
+              dotnet restore tools/csharp-runner/PredatorIsle.Checks.csproj --configfile "$evidence/restore.config" --nologo
+              dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --no-restore --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror
+              sha256sum --check "$evidence/administrative/$role.source.sha256"
+              find .godot/mono/temp/bin/Debug tools/csharp-runner/bin/Debug/net8.0 -type f -print0 |
+                LC_ALL=C sort -z | xargs -0 sha256sum > "$evidence/administrative/$role.compiled.sha256"
+              cp .godot/mono/temp/bin/Debug/PredatorIsle.dll .godot/mono/temp/bin/Debug/PredatorIsle.pdb "$evidence/compiled/$role/"
+              cp tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.pdb "$evidence/compiled/$role/"
+            ) 2>&1 | tee "$evidence/administrative/$role-build.log"
+          done
+      - name: Run the unchanged91 native guards and74 owning-controller controls
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          evidence="$ISLAND_EVIDENCE"
+          runner="$GITHUB_WORKSPACE/candidate/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll"
+          dotnet "$runner" native-guard-checks --output "$evidence/native-guard-checks" 2>&1 | tee "$evidence/administrative/native-guard-checks.log"
+          dotnet "$runner" throughput-controller-checks --output "$evidence/throughput-controller-checks" 2>&1 | tee "$evidence/administrative/throughput-controller-checks.log"
+      - name: Import both projects with the unchanged scoped authoring-import helper
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          evidence="$ISLAND_EVIDENCE"
+          helper="$GITHUB_WORKSPACE/candidate/.github/diagnostics/terrain-island-invariants"
+          for role in baseline candidate; do
+            cp "$evidence/administrative/$role.source.sha256" "$evidence/administrative/$role.source-before-import.sha256"
+            python3 -B "$helper/guard-import-uids.py" before "$GITHUB_WORKSPACE/$role" "$role" \
+              "$helper/generated-csharp-uids.json" "$evidence/administrative/$role.compile-paths.txt" \
+              "$evidence/administrative/$role.source.sha256" "$evidence/administrative/$role.uids-before-import.json"
+            bash "$role/.github/scripts/import-godot.sh" "$GODOT_BIN" "$GITHUB_WORKSPACE/$role" "$evidence/administrative/$role-import.log"
+            (
+              cd "$role"
+              test ! -e override.cfg
+              sha256sum --check "$evidence/administrative/$role.source.sha256"
+              sha256sum --check "$evidence/administrative/$role.compiled.sha256"
+              find .godot/mono/temp/bin/Debug tools/csharp-runner/bin/Debug/net8.0 -type f -print0 |
+                LC_ALL=C sort -z | xargs -0 sha256sum > "$evidence/administrative/$role.compiled-after-import.sha256"
+              find scripts/csharp tools/csharp -type f -name '*.cs' -print | LC_ALL=C sort > "$evidence/administrative/$role.compile-paths-after-import.txt"
+            )
+            diff -u "$evidence/administrative/$role.compiled.sha256" "$evidence/administrative/$role.compiled-after-import.sha256"
+            diff -u "$evidence/administrative/$role.compile-paths.txt" "$evidence/administrative/$role.compile-paths-after-import.txt"
+            # Only85 exact, initially absent sidecars may be created. The state
+            # keeps actual bytes and absence; the runner snapshots bind both.
+            python3 -B "$helper/guard-import-uids.py" after "$GITHUB_WORKSPACE/$role" "$role" \
+              "$helper/generated-csharp-uids.json" "$evidence/administrative/$role.uids-before-import.json" \
+              "$evidence/administrative/$role.compile-paths-after-import.txt" "$evidence/administrative/$role.source.sha256" \
+              "$evidence/administrative/$role.uids-after-import.json" "$evidence/administrative/$role.generated-uids.sha256"
+            cat "$evidence/administrative/$role.generated-uids.sha256" >> "$evidence/administrative/$role.source.sha256"
+            python3 -B "$helper/guard-import-uids.py" tracked "$GITHUB_WORKSPACE/$role" "$role" \
+              "$evidence/administrative/$role.attempted-modes.txt" "$evidence/administrative/$role.tracked-after-import.json"
+          done
+      - name: Require original parity then candidate parity and unchanged integration gates
+        timeout-minutes: 22
+        run: |
+          set -euo pipefail
+          # Five finite one-mode native runs, in order, with no warmup/retry.
+          # The unchanged C# runner owns actual0/error/deadline/memory acceptance.
+          bash candidate/.github/diagnostics/terrain-island-invariants/run-validation.sh \
+            2>&1 | tee "$ISLAND_EVIDENCE/administrative/native-sequence.log"
+      - name: Preserve final source and compiled integrity even after failure
+        if: always()
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/terrain-island-invariants"
+          if [[ ! -d "$evidence/administrative" ]]; then
+            echo "No evidence root was created; source preparation did not complete."
+            exit 1
+          fi
+          helper="$GITHUB_WORKSPACE/candidate/.github/diagnostics/terrain-island-invariants"
+          failed=0
+          for role in baseline candidate; do
+            set +e
+            (
+              set -euo pipefail
+              cd "$GITHUB_WORKSPACE/$role"
+              test ! -e override.cfg
+              sha256sum --check "$evidence/administrative/$role.source.sha256"
+              sha256sum --check "$evidence/administrative/$role.compiled.sha256"
+              find .godot/mono/temp/bin/Debug tools/csharp-runner/bin/Debug/net8.0 -type f -print0 |
+                LC_ALL=C sort -z | xargs -0 sha256sum > "$evidence/administrative/$role.final-compiled.sha256"
+              diff -u "$evidence/administrative/$role.compiled.sha256" "$evidence/administrative/$role.final-compiled.sha256"
+              find scripts/csharp tools/csharp -type f -name '*.cs' -print | LC_ALL=C sort > "$evidence/administrative/$role.final-compile-paths.txt"
+              diff -u "$evidence/administrative/$role.compile-paths.txt" "$evidence/administrative/$role.final-compile-paths.txt"
+              python3 -B "$helper/guard-import-uids.py" state "$GITHUB_WORKSPACE/$role" "$role" \
+                "$helper/generated-csharp-uids.json" "$evidence/administrative/$role.uids-after-import.json" \
+                "$evidence/administrative/$role.uids-final.json"
+              python3 -B "$helper/guard-import-uids.py" tracked "$GITHUB_WORKSPACE/$role" "$role" \
+                "$evidence/administrative/$role.attempted-modes.txt" "$evidence/administrative/$role.tracked-final.json"
+              git status --short
+            ) > "$evidence/administrative/$role-final-guard.log" 2>&1
+            code=$?
+            set -e
+            printf '%s\n' "$code" > "$evidence/administrative/$role-final-guard.exit"
+            if [[ "$code" -ne 0 ]]; then failed=1; fi
+          done
+          set +e
+          sha256sum --check "$evidence/administrative/proposal.sha256" > "$evidence/administrative/proposal-final-guard.log" 2>&1
+          code=$?
+          set -e
+          printf '%s\n' "$code" > "$evidence/administrative/proposal-final-guard.exit"
+          if [[ "$code" -ne 0 ]]; then failed=1; fi
+          if [[ -e "$evidence/accepted-baseline.sha256" ]]; then
+            set +e
+            sha256sum --check "$evidence/accepted-baseline.sha256" > "$evidence/administrative/baseline-semantic-final-guard.log" 2>&1
+            code=$?
+            set -e
+            printf '%s\n' "$code" > "$evidence/administrative/baseline-semantic-final-guard.exit"
+            if [[ "$code" -ne 0 ]]; then failed=1; fi
+          fi
+          exit "$failed"
+      - name: Relay bounded complete original outcomes and diagnostics
+        if: always()
+        run: |
+          python3 -B - "$RUNNER_TEMP/terrain-island-invariants" <<'PY'
+          import hashlib,json,pathlib,sys,uuid
+          root=pathlib.Path(sys.argv[1])
+          token="island-relay-"+uuid.uuid4().hex
+          begin=("::stop-commands::"+token+"\n").encode()
+          finish=("\n::"+token+"::\n").encode()
+          cap=2*1024*1024
+          payload=bytearray(begin)
+          selected=[]; optional=[]; selection_issues=[]
+          labels=("01_baseline_invariants","02_candidate_invariants","03_candidate_sampling",
+                  "04_candidate_worker_settings","05_candidate_cave_repair")
+          for label in labels:
+              stage=root/"native"/label
+              selected.append(stage/"transport-exits.txt")
+              selected.append(stage/"csharp_runner_latest.json")
+              native=stage/"native"
+              if native.is_dir() and not native.is_symlink():
+                  selected.extend(sorted(native.glob("*.semantic.json")))
+                  selected.extend(sorted(native.glob("*.guard.json")))
+                  selected.extend(sorted(native.glob("*.err.log")))
+                  optional.extend(sorted(native.glob("*.out.log")))
+                  optional.extend(sorted(native.glob("*.engine.log")))
+              else:
+                  selected.append(native/"receipt.json")
+              optional += [stage/"before-guard.log",stage/"after-guard.log",stage/"uid-binding.log"]
+          # Decisive transport/final-guard status and the baseline pin precede
+          # optional native/source/build logs, even when the relay cap is reached.
+          selected += [root/"administrative/baseline-final-guard.exit",root/"administrative/candidate-final-guard.exit",
+                       root/"administrative/proposal-final-guard.exit",root/"administrative/baseline-semantic-final-guard.exit",
+                       root/"accepted-baseline.sha256",
+                       root/"administrative/baseline.attempted-modes.txt",root/"administrative/candidate.attempted-modes.txt",
+                       root/"administrative/baseline.uids-after-import.json",
+                       root/"administrative/candidate.uids-after-import.json",root/"uid-guard-checks.json"]
+          # Select only each pure suite's root receipt, never nested synthetic
+          # failing child captures. Missing/ambiguous selections stay explicit.
+          for parent,pattern in (("native-guard-checks","native-guards-*/receipt.json"),
+                                 ("throughput-controller-checks","controller-checks-*/receipt.json")):
+              matches=sorted((root/parent).glob(pattern))
+              if len(matches)!=1:
+                  selection_issues.append({"parent":parent,"pattern":pattern,"root_receipt_count":len(matches)})
+              selected.extend(matches)
+          selected += optional
+          selected += [root/"administrative/native-sequence.log",
+                       root/"administrative/baseline-final-guard.log",root/"administrative/candidate-final-guard.log",
+                       root/"administrative/baseline-build.log",root/"administrative/candidate-build.log",
+                       root/"administrative/baseline-import.log",root/"administrative/candidate-import.log"]
+          payload.extend((json.dumps({"relay_root_receipt_selection_issues":selection_issues,
+                                     "scope":"Read-only selection; original native/step failures remain unchanged."},sort_keys=True)+"\n").encode())
+          for path in dict.fromkeys(selected):
+              relative=path.relative_to(root)
+              symbolic=any((root/pathlib.Path(*relative.parts[:i])).is_symlink() for i in range(1,len(relative.parts)+1))
+              if symbolic or not path.is_file():
+                  row={"path":str(relative),"available":False,"scope":"Missing or nonregular evidence; no outcome is inferred."}; body=b""
+              else:
+                  size=path.stat().st_size; digest=hashlib.sha256()
+                  with path.open("rb") as stream:
+                      for chunk in iter(lambda:stream.read(65536),b""):digest.update(chunk)
+                  row={"path":str(relative),"bytes":size,"sha256":digest.hexdigest(),"available":True}
+                  body=b""
+                  if size<=256*1024:
+                      with path.open("rb") as stream:body=stream.read(256*1024+1)
+                      if len(body)!=size or hashlib.sha256(body).hexdigest()!=row["sha256"]:raise SystemExit("Evidence changed during relay: "+str(relative))
+                  row["complete_in_relay"]=bool(body) or size==0
+                  if size>256*1024:row["omission"]="Original exceeds256KiB per-file relay cap; complete bytes remain in artifact."
+              meta=(json.dumps(row,sort_keys=True,ensure_ascii=True)+"\n").encode()
+              if len(payload)+len(meta)+len(body)+1+len(finish)>cap:
+                  row["complete_in_relay"]=False
+                  row["omission"]="Complete original retained in artifact;2MiB total relay cap reached."
+                  body=b"";meta=(json.dumps(row,sort_keys=True,ensure_ascii=True)+"\n").encode()
+              if len(payload)+len(meta)+1+len(finish)>cap:raise SystemExit("Bounded relay metadata cap exceeded.")
+              payload.extend(meta);payload.extend(body);payload.extend(b"\n")
+          payload.extend(finish)
+          if len(payload)>cap:raise SystemExit("Relay exceeded declared2MiB bound.")
+          sys.stdout.buffer.write(payload)
+          PY
+      - name: Preserve every original receipt, log, guard and compiled identity
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: terrain-island-invariants-evidence
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            ${{ runner.temp }}/terrain-island-invariants
+            candidate/.godot/csharp_checks
+            baseline/.godot/csharp_checks

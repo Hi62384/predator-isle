@@ -1,0 +1,261 @@
+{
+  "schema_version": 1,
+  "status": "source_only_uncompiled_unexecuted",
+  "runtime_base_commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+  "runtime_base_tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
+  "runtime_base_islands_sha256": "0aa0ed10d22b7028d0363025da62534b3c9f2572eb5112738337d62f60b4971b",
+  "activation_owner": "root; no ref, workflow, build or native process was activated by this agent",
+  "isolated_scope": "Exactly one production file differs from d222. Both roles receive the same five fixture/integration overlays. No af0 transition reuse, deba shape ownership, cliff startup, characterization instrumentation, settings, shader, scene, layout, quality, distance or canonical cave change.",
+  "runtime_design_git_blob": "a500a687506d7617d07d3da64e43b160bc16b4cf",
+  "independent_reference_design_git_blob": "27b7c1898fe86af4eb1b0a6b3c1dfdd88762ca7e",
+  "files": [
+    {
+      "role": "runtime",
+      "path": "scripts/csharp/terrain/TerrainIslands.cs",
+      "base_blob": "f9a8a239638450c2cb0d91f31c95360390597200",
+      "proposed_blob": "7a6096c2e45b6cd7f85f73c7442163fd20721c4e",
+      "applied_to": [
+        "candidate"
+      ],
+      "sha256": "9313748e0bf247f060870ac16e1cb6c3e1673ae9730d9b9697da8121b77f15bf",
+      "utf8_bytes": 11735
+    },
+    {
+      "role": "fixture",
+      "path": "tools/csharp/TerrainIslandsD222Reference.cs",
+      "base_blob": null,
+      "proposed_blob": "05c5d02c1f754789013ebbaded40e0983be484fc",
+      "applied_to": [
+        "baseline",
+        "candidate"
+      ],
+      "sha256": "243dd7ca1eb6e90d00e54e319aa7bb5b4e25391e208dd4c1f4ae73ddc0fecb4e",
+      "utf8_bytes": 10752
+    },
+    {
+      "role": "fixture",
+      "path": "tools/csharp/TerrainIslandInvariantReferenceChecks.cs",
+      "base_blob": null,
+      "proposed_blob": "96838dafa27540095c82142f027b62f134232f09",
+      "applied_to": [
+        "baseline",
+        "candidate"
+      ],
+      "sha256": "2651328e23b14e83a3afed7dfc47e1f8551e58d82d01ab33b957132e6ba9c980",
+      "utf8_bytes": 37043
+    },
+    {
+      "role": "fixture",
+      "path": "tools/csharp/TerrainIslandInvariantChecks.cs",
+      "base_blob": null,
+      "proposed_blob": "be66eb7155113c732b04d7acd045351d83f7edee",
+      "applied_to": [
+        "baseline",
+        "candidate"
+      ],
+      "sha256": "ef3fa0f07b2c5536c649cc53581fd764a8e13ff14735ede818c70651856a1286",
+      "utf8_bytes": 33570
+    },
+    {
+      "role": "fixture",
+      "path": "tools/csharp/MigrationChecks.cs",
+      "base_blob": "13bcbaa63e53fc7aeb2851d8faf870ad4225d97c",
+      "proposed_blob": "187828db0dc9e73bb2ef162939261974f27166d5",
+      "applied_to": [
+        "baseline",
+        "candidate"
+      ],
+      "sha256": "5a68320b11fb65b6856c95929f91613382d77a6c8f50b6f070c17d7a998659ab",
+      "utf8_bytes": 77055
+    },
+    {
+      "role": "fixture",
+      "path": "tools/csharp-runner/Program.cs",
+      "base_blob": "e8bde014a65e7eacbabc7061419012973e1776e9",
+      "proposed_blob": "63a7478831a6d9dd46008771cf6b7625101a12ac",
+      "applied_to": [
+        "baseline",
+        "candidate"
+      ],
+      "sha256": "5a767dd97aa1df36e9159eeac8694e32636724e903da7575afb86842186a8c09",
+      "utf8_bytes": 27065
+    }
+  ],
+  "source_reversal_proofs": {
+    "reference": "Remove its three provenance comment lines and rename TerrainIslandsD222Reference back to TerrainIslands; the complete resulting file equals f9a8a239638450c2cb0d91f31c95360390597200.",
+    "migration": "Remove the two additive explicit mode branches and the island failed-evidence ternary; the entire file equals13bcbaa63e53fc7aeb2851d8faf870ad4225d97c.",
+    "runner": "Remove the optional island-baseline environment argument block and the two additive mappings; the entire file equals e8bde014a65e7eacbabc7061419012973e1776e9.",
+    "worker_check": "tools/csharp/TerrainWorkerSettingsChecks.cs remains exactly f7b7ec7128f376921c5fc05d3980f5ddc502821d; only its awaited registration is new."
+  },
+  "fixed_environment": {
+    "engine": "Godot4.6.1-stable .NET Linux x86_64",
+    "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+    "engine_archive_sha256": "3708d74f19a66b7139f6ba0055ccab0bbc2ed771c3752426fe59046c1b086a17",
+    "sdk": "8.0.428",
+    "renderer": "headless; the new numerical fixture performs no native GPU upload or physics installation",
+    "new_modes_native_deadline_seconds": 180,
+    "memory_limit_mib": 2048,
+    "same_engine_sdk_platform_and_configuration_for_both_roles": true
+  },
+  "modes": [
+    {
+      "mode": "terrain-island-invariants",
+      "scene": "res://tools/csharp/migration_checks.tscn",
+      "arguments": [
+        "terrain-island-invariants-only"
+      ],
+      "report": "data/csharp_check_terrain-island-invariants_latest.json",
+      "expected_native_exit": 0,
+      "expected_semantic_passed": true,
+      "deadline_seconds": 180
+    },
+    {
+      "mode": "terrain-worker-settings",
+      "scene": "res://tools/csharp/migration_checks.tscn",
+      "arguments": [
+        "terrain-worker-settings-only"
+      ],
+      "report": "data/csharp_check_terrain-worker-settings_latest.json",
+      "expected_native_exit": 0,
+      "expected_semantic_passed": true,
+      "deadline_seconds": 180,
+      "scope": "Await the unchanged saved/all-biome/concurrent settings and mesh parity assertions. Existing runner worker is cave-only and is not substituted for this route."
+    }
+  ],
+  "cross_role": {
+    "baseline": "Unset PREDATOR_ISLE_TEST_ISLAND_BASELINE. Execute the strict terrain-island-invariants mode on exact d222 plus the five identical fixture overlays. Stop on any actual outer/native failure, leaked-resource/error line, missing/stale report, input change, PE mismatch, or process ownership failure.",
+    "copied_semantic": "Only after strict baseline acceptance, copy and SHA256-pin the complete baseline semantic report to a regular file outside mutable generated-output locations. Preserve its exact bytes and verify the pin before and after the candidate run.",
+    "candidate": "Set PREDATOR_ISLE_TEST_ISLAND_BASELINE to that exact regular file, then execute the same strict mode on d222 plus the five identical overlays and only runtime7a6096c2. The runner passes island-baseline=<absolute path>; the C# fixture performs the comparison.",
+    "reader_bounds": "Existing non-reparse regular file,1..2097152bytes; exact-sized bounded read and EOF check; parsed JSON only. The byte length/SHA256 are recorded before comparison.",
+    "compared": "Complete deterministic Measurements objects, including independent-original arithmetic/cache evidence and all four ordered ring rows. Only cross_role is removed because it contains role-dependent provenance. Every other existing or unknown field remains included; no tolerances, sorting of payloads, normalization or omitted category.",
+    "shape_requirements": "Correct mode/passed/error/checks/assembly-hash syntax; version1; exact seed73921/resolution16/settings path/reference source; complete independent oracle; four complete ordered levels0..3;14 named typed payload categories and a combined hash for each.",
+    "candidate_required_observation": {
+      "requested": true,
+      "verified": true,
+      "compared_ring_count": 4,
+      "compared_payload_categories": 56,
+      "baseline_report_sha256": "must equal the previously accepted and pinned baseline report"
+    },
+    "native_provenance_limit": "The inner C# comparison does not attest the baseline process. Actual native exit/freshness/source/PE/log acceptance is the unchanged outer strict runner/workflow prerequisite. A semantic file marked passed is not independently sufficient.",
+    "expected_failures": "None. Both original and candidate must pass. The extra successful cross-role assertion may increase the candidate top-level check count by one; all comparable numerical/reference measurements remain identical."
+  },
+  "focused_controls": {
+    "payload_encoder": 8,
+    "parsed_json_comparator": 16,
+    "reference": "Independent preserved d222 source: exact IEEE candidate/plane/mask components,25 ordered sites/24 planes, public candidate, saved and clamp profiles, signed zeros/subnormals/NaNs/infinities without invalid native noise calls, negative/extreme seeds, cache-hit object reuse, native mirror import/mutation/clear, source snapshot mutation/configure boundaries, single-site and malformed exception ordering, and natural520-cell eviction with/without mirrors.",
+    "four_ring_cases": {
+      "reused_definition": "Unchanged TerrainGenerationPerformanceChecks.cs7f34f842e6025dff0210963193ca915125a691df",
+      "seed": 73921,
+      "resolution": 16,
+      "levels": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "patch_rule": "size=TerrainRingResidency.Size(level); key=(0,floor(70/size),level); Mask.None; unchanged detail/local-ground/exact-cell defaults",
+      "cold_builders": 4,
+      "surface_only": false,
+      "shape_refinement": true,
+      "checks": "Complete finite vertex lattices, exact requested owners, near authoritative ground, no prepared native Shape; all full features/structures/collision/refinement remain built. Explicit water generation and managed GPU pages are hashed."
+    },
+    "payload_categories": [
+      "patch_topology",
+      "vertex_products",
+      "cpu_surface",
+      "material_sidecars",
+      "authoritative_ground",
+      "collision",
+      "local_water_source",
+      "generated_water",
+      "structures",
+      "features",
+      "structure_flow",
+      "refinement_regions",
+      "gpu_page",
+      "flags"
+    ],
+    "encoding": "typed-little-endian-raw-bits-v1: lengths/types/emission order and exact IEEE scalar or unmanaged packed bytes; numeric native containers traversed through scoped fresh views; identity-bearing/unsupported Variant types fail closed; bounded collection depth48; no value rounding, tolerated epsilon or native Resource serialization",
+    "excluded_from_product_hashes": [
+      "ProductRevision",
+      "GroundRevision",
+      "managed/native object identities",
+      "wall time",
+      "CPU time",
+      "allocated bytes"
+    ],
+    "retained_in_exact_measurements": [
+      "canonical evaluation counts",
+      "owner coordinates/sizes/masks/topology",
+      "all14 hash and encoded-length records",
+      "full deterministic reference report",
+      "architecture/endian/schema/scope metadata"
+    ]
+  },
+  "unchanged_followup_gates": [
+    {
+      "mode": "sampling",
+      "scope": "Existing registered numerical sampling, feature optimization, trail bounds and distant-height-filter checks; original assertions unchanged."
+    },
+    {
+      "mode": "terrain-worker-settings",
+      "scope": "New awaited registration of unchanged f7b7ec7 saved/all-biome shared-snapshot, discovery-order and concurrent terrain/collision parity checks."
+    },
+    {
+      "mode": "cave-streaming-repair",
+      "scope": "Existing FULL repair route, including original platform-selected canonical cave hashes. Do not replace it with focused-only or update a golden."
+    }
+  ],
+  "unchanged_runner_contract": [
+    {
+      "path": "tools/csharp-runner/NativeCheckGuards.cs",
+      "git_blob": "593140ee889f9a9b4e8e3db2225707f3e86db4a4"
+    },
+    {
+      "path": "tools/csharp-runner/NativeCheckGuardChecks.cs",
+      "git_blob": "5afe75cb10db0cfb0357e286be25b3a104031193",
+      "existing_controls": 91
+    },
+    {
+      "path": "tools/csharp-runner/ThroughputCapture.cs",
+      "git_blob": "ec5f1e087aaeaeaa3e2d5f137acbcd92b98407dc"
+    },
+    {
+      "path": "tools/csharp-runner/ThroughputCaptureChecks.cs",
+      "git_blob": "4d03abff16b59ccd058f418467d728e8e29168df",
+      "existing_controls": 74
+    },
+    {
+      "path": "tools/csharp-runner/PredatorIsle.Checks.csproj",
+      "git_blob": "5cdbccbf64e03e0c8d06bc26ef7908e2c608036c"
+    }
+  ],
+  "import_and_input_guards": {
+    "tracked": "All original tracked runtime/configuration/scene/shader/build/fixture input hashes and compile inventories remain exact apart from the six listed paths, with five overlays identical across roles. Build PE/PDB identities are recorded and checked before/after every native outcome.",
+    "generated_uid_sidecars": "Three new fixture C# files add three eligible sidecars to the exact82 source-derived d222 missing sidecars:85 total. Derive from the pinned original tree plus the three new source paths, require absence before import, reject symlinks, record actual bounded bytes/hash or absence, and bind the resulting inventory to native before/after guards. Existing tracked UID files remain immutable.",
+    "generated_reports": [
+      "data/csharp_check_terrain-island-invariants_latest.json",
+      "data/csharp_check_terrain-worker-settings_latest.json",
+      "data/csharp_check_sampling_latest.json",
+      "data/csharp_check_cave-streaming-repair_latest.json",
+      "data/csharp_runner_latest.json"
+    ],
+    "exclusions": "Allow only the exact generated report appropriate to an already executed mode and the derived import sidecar bookkeeping; do not broadly exclude source folders, data files, or postfailure changes."
+  },
+  "ownership": {
+    "products": "Four full Mask.None Data roots are fixture-owned. Actual Array/Dictionary wrapper objects are reference-deduplicated and disposed only after all hashing, including after partial hash failure. Sidecar alias roots are not cleared in use; separate fresh conversion views and element Variants are scoped.",
+    "resources": "Saved settings and cloned resource graphs remain under existing TerrainBenchmarkResources; the oracle privately pins/disposes only its own clones/noise/samplers/mirrors and borrows the saved canonical root. No forced GC added.",
+    "summaries": "Static evidence retains scalar/hash/count values and report containers only, no products, Resource, Shape, or native object IDs."
+  },
+  "verification_status": {
+    "exact_source_readbacks": true,
+    "root_source_review": "No concrete blocker in frozen runtime, independent oracle, bit encoding, complete56-category comparison, negative controls or failure path; source review only.",
+    "cave_source_review": "No concrete runtime lifetime/mirror/canonical blocker; no main payload-type/owned-wrapper or cross-role comparator/runner blocker; source review only.",
+    "compiled": false,
+    "native_executed": false,
+    "performance_measured": false,
+    "performance_acceptance": false,
+    "remaining": "Hosted compilation and all actual strict native/cross-role/compatibility gates are pending. Later performance characterization is conditional on full functional parity and must not reinterpret the rejected af0 cohort.",
+    "renderer_source_review": "No concrete blocker in the independent oracle cleanup/API review. Main fixture/comparator source was independently reviewed by root and cave. Workflow/UID integration is authored separately and remains pending its own review."
+  }
+}

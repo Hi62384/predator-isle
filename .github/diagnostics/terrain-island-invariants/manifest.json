@@ -1,0 +1,297 @@
+{
+  "schema_version": 1,
+  "status": "source_only_uncompiled_unexecuted",
+  "activation": {
+    "branch": "dev/terrain-island-invariants",
+    "owner": "root only",
+    "required_direct_parent": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+    "required_parent_tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
+    "one_parent_only": true,
+    "exact_changed_paths": [
+      ".github/diagnostics/terrain-island-invariants/generated-csharp-uids.json",
+      ".github/diagnostics/terrain-island-invariants/guard-import-uids.py",
+      ".github/diagnostics/terrain-island-invariants/manifest.json",
+      ".github/diagnostics/terrain-island-invariants/run-validation.sh",
+      ".github/diagnostics/terrain-island-invariants/source-contract.json",
+      ".github/workflows/terrain-island-invariants.yml",
+      "scripts/csharp/terrain/TerrainIslands.cs",
+      "tools/csharp-runner/Program.cs",
+      "tools/csharp/MigrationChecks.cs",
+      "tools/csharp/TerrainIslandInvariantChecks.cs",
+      "tools/csharp/TerrainIslandInvariantReferenceChecks.cs",
+      "tools/csharp/TerrainIslandsD222Reference.cs"
+    ],
+    "source_boundary": "Exactly one production C# file differs. Both roles receive the same five reviewed fixture/integration overlays. No other production source, settings, scene, shader, layout, cave golden, asset or quality change is authorized by this workflow.",
+    "checkout": "One exact candidate checkout at fetch-depth2, then a local detached d222 worktree from the same fetched objects; no second network checkout."
+  },
+  "source_contract": {
+    "path": ".github/diagnostics/terrain-island-invariants/source-contract.json",
+    "git_blob": "6acf4e5b45b75943e1bb44ff5fac2293c0921933",
+    "sha256": "bda57623805c68779d87a1ca385ceefe98ab9cd2ad388e287d56b459c3b13fbd",
+    "utf8_bytes": 14901,
+    "scope": "The complete frozen scheduler contract defines the arithmetic/reference/edge/payload/cross-role evidence. Its source review is not executed proof."
+  },
+  "files": [
+    {
+      "role": "runtime",
+      "path": "scripts/csharp/terrain/TerrainIslands.cs",
+      "base_blob": "f9a8a239638450c2cb0d91f31c95360390597200",
+      "proposed_blob": "7a6096c2e45b6cd7f85f73c7442163fd20721c4e",
+      "applied_to": [
+        "candidate"
+      ],
+      "sha256": "9313748e0bf247f060870ac16e1cb6c3e1673ae9730d9b9697da8121b77f15bf",
+      "utf8_bytes": 11735
+    },
+    {
+      "role": "fixture",
+      "path": "tools/csharp/TerrainIslandsD222Reference.cs",
+      "base_blob": null,
+      "proposed_blob": "05c5d02c1f754789013ebbaded40e0983be484fc",
+      "applied_to": [
+        "baseline",
+        "candidate"
+      ],
+      "sha256": "243dd7ca1eb6e90d00e54e319aa7bb5b4e25391e208dd4c1f4ae73ddc0fecb4e",
+      "utf8_bytes": 10752
+    },
+    {
+      "role": "fixture",
+      "path": "tools/csharp/TerrainIslandInvariantReferenceChecks.cs",
+      "base_blob": null,
+      "proposed_blob": "96838dafa27540095c82142f027b62f134232f09",
+      "applied_to": [
+        "baseline",
+        "candidate"
+      ],
+      "sha256": "2651328e23b14e83a3afed7dfc47e1f8551e58d82d01ab33b957132e6ba9c980",
+      "utf8_bytes": 37043
+    },
+    {
+      "role": "fixture",
+      "path": "tools/csharp/TerrainIslandInvariantChecks.cs",
+      "base_blob": null,
+      "proposed_blob": "be66eb7155113c732b04d7acd045351d83f7edee",
+      "applied_to": [
+        "baseline",
+        "candidate"
+      ],
+      "sha256": "ef3fa0f07b2c5536c649cc53581fd764a8e13ff14735ede818c70651856a1286",
+      "utf8_bytes": 33570
+    },
+    {
+      "role": "fixture",
+      "path": "tools/csharp/MigrationChecks.cs",
+      "base_blob": "13bcbaa63e53fc7aeb2851d8faf870ad4225d97c",
+      "proposed_blob": "187828db0dc9e73bb2ef162939261974f27166d5",
+      "applied_to": [
+        "baseline",
+        "candidate"
+      ],
+      "sha256": "5a68320b11fb65b6856c95929f91613382d77a6c8f50b6f070c17d7a998659ab",
+      "utf8_bytes": 77055
+    },
+    {
+      "role": "fixture",
+      "path": "tools/csharp-runner/Program.cs",
+      "base_blob": "e8bde014a65e7eacbabc7061419012973e1776e9",
+      "proposed_blob": "63a7478831a6d9dd46008771cf6b7625101a12ac",
+      "applied_to": [
+        "baseline",
+        "candidate"
+      ],
+      "sha256": "5a767dd97aa1df36e9159eeac8694e32636724e903da7575afb86842186a8c09",
+      "utf8_bytes": 27065
+    }
+  ],
+  "administrative_files": [
+    {
+      "path": ".github/diagnostics/terrain-island-invariants/guard-import-uids.py",
+      "git_blob": "f1ddb1388c0cf0da4fc0879f575059789f700aa7",
+      "sha256": "63241e199341e04538b88df01d3178a16dcc7706752869fcbc6424b32ca4d920",
+      "utf8_bytes": 30698,
+      "derived_from": "eb97a7a46503fad1258670834c157b89dbf4db19"
+    },
+    {
+      "path": ".github/diagnostics/terrain-island-invariants/generated-csharp-uids.json",
+      "git_blob": "8def446e78d97cb74285a1321a4466bf9888c89d",
+      "sha256": "9b082fb71fb50a014be36e7d0feba6204f6487499d1062c39d96c799a7d0dcb2",
+      "utf8_bytes": 19657,
+      "derived_from": "Exact d222 recursive tree and the reviewed three new fixtures"
+    },
+    {
+      "path": ".github/diagnostics/terrain-island-invariants/run-validation.sh",
+      "git_blob": "824cac84bb923726d72388da3224a046148151a9",
+      "sha256": "2fb6bea7d7b5e32064f5227815bc575de435673fb442fdf3bec7e91662b1032b",
+      "utf8_bytes": 5882,
+      "derived_from": "New positive-only shell orchestration; no replacement C# native adjudicator"
+    },
+    {
+      "path": ".github/workflows/terrain-island-invariants.yml",
+      "git_blob": "0a1ccc6a8513418c1797366d8916e39709141634",
+      "sha256": "1014e3cc99d8faf61cc6900da4562954b8403ffbd2a16f4c53349ef1aa3115b8",
+      "utf8_bytes": 26407,
+      "derived_from": "Pinned proven cliff import/build/guard pattern; isolated direct-d222 headless five-process route"
+    }
+  ],
+  "manifest_identity": "The activation tree binds this manifest. Its exact bytes are included in the proposal before/after SHA256 manifest; it does not adjudicate native outcomes.",
+  "native_sequence": [
+    {
+      "ordinal": 1,
+      "role": "baseline",
+      "mode": "terrain-island-invariants",
+      "deadline_seconds": 180,
+      "memory_mib": 2048,
+      "island_baseline_environment": "unset",
+      "required_actual_native_exit": 0
+    },
+    {
+      "ordinal": 2,
+      "role": "candidate",
+      "mode": "terrain-island-invariants",
+      "deadline_seconds": 180,
+      "memory_mib": 2048,
+      "island_baseline_environment": "Exact accepted/pinned baseline semantic only",
+      "required_actual_native_exit": 0
+    },
+    {
+      "ordinal": 3,
+      "role": "candidate",
+      "mode": "sampling",
+      "deadline_seconds": 180,
+      "memory_mib": 2048,
+      "island_baseline_environment": "unset",
+      "required_actual_native_exit": 0
+    },
+    {
+      "ordinal": 4,
+      "role": "candidate",
+      "mode": "terrain-worker-settings",
+      "deadline_seconds": 180,
+      "memory_mib": 2048,
+      "island_baseline_environment": "unset",
+      "required_actual_native_exit": 0,
+      "helper_git_blob": "f7b7ec7128f376921c5fc05d3980f5ddc502821d",
+      "helper_unchanged": true
+    },
+    {
+      "ordinal": 5,
+      "role": "candidate",
+      "mode": "cave-streaming-repair",
+      "deadline_seconds": 360,
+      "memory_mib": 2048,
+      "island_baseline_environment": "unset",
+      "required_actual_native_exit": 0,
+      "production_goldens": true,
+      "repair_git_blob": "819e161194e1f91d83d30c95f14cd27079cd59e9",
+      "canonical_baselines_git_blob": "2d1d78e1bbb110ba220d372e7548b9f7021aec82"
+    }
+  ],
+  "native_acceptance": {
+    "authority": "The exact unchanged generic strict C# runner and NativeCheckGuards; the additive mappings only select the new island and awaited terrain-worker-settings checks.",
+    "requirements": [
+      "Actual native exit0, joined owned process and fully drained stdout/stderr",
+      "No deadline or sampled memory breach under the existing bounds",
+      "Same actual before/after complete native input maps and selected game PE",
+      "Fresh correct-mode semantic passed=true identifying that PE",
+      "Unchanged source/import/compile/full compiled-file guards immediately before and after each invocation",
+      "Both outer runner and tee exit0; stop before all subsequent native invocations on any failure"
+    ],
+    "error_policy": "Unchanged NativeCheckGuards scans stdout, stderr and the completed engine log for errors and native leak warnings. Its pre-existing exact certificate-store message remains an explicitly recorded environment exception; no exception or ignored error is added by this proposal.",
+    "expected_native_failures": 0,
+    "warmup_processes": 0,
+    "native_retries": 0,
+    "performance_workloads": 0
+  },
+  "cross_role": {
+    "baseline_acceptance": "Copy only after original strict runner plus UID/native-snapshot and source/compiled after-guards have succeeded. A semantic passed flag alone is insufficient.",
+    "accepted_copy": "A new regular evidence file outside the generated project report locations, SHA256-pinned. The pin is checked before candidate, immediately after candidate, after all controls and during always-final guards.",
+    "candidate_authority": "The unchanged reviewed C# comparison in TerrainIslandInvariantChecks requires requested=true, verified=true, four rows and56 typed payload categories, plus exact deterministic Measurements equality. Its recorded baseline SHA must match the accepted copy. No Python/shell numerical adjudication.",
+    "semantic_reader_limit_bytes": 2097152
+  },
+  "uid_guard": {
+    "base_game_source_count": 430,
+    "base_missing_tracked_sidecar_count": 82,
+    "new_game_source_count": 3,
+    "expected_game_source_count": 433,
+    "exact_eligible_uid_count": 85,
+    "eligibility": "Predeclared from the pinned base tree plus three exact fixture blobs. Each matching source is protected and each eligible sidecar must be absent before import; arbitrary UID glob additions fail.",
+    "preservation": "Actual generated UID byte count, SHA256 and recoverable base64 bytes are recorded; continued absence is explicit. Tracked sidecars remain exact pinned blobs. Each produced UID is at most1024bytes.",
+    "phases": [
+      "Pure parser/eligibility/private temporary-file controls",
+      "before-import: exact433-source set, tracked UID blobs, compiled source inventory, original source SHA manifest and85 absent sidecars",
+      "after-import: exact only-declared additions, original source/compiled bytes unchanged, actual generated byte rows; append their SHA256s to the protected source manifest",
+      "before each native: exact current generated bytes or absence and complete game source identity",
+      "after each native: same current state plus binding to both actual C# runner input snapshots, including all433 C# source hashes and85 UID states",
+      "always final: recheck current presence/absence and source/compile/compiled manifests even after a native failure",
+      "A separate complete tracked-file/index boundary permits only exact baseline overlays and reports for the recorded role's actual launcher-attempt prefix; all other tracked modifications fail."
+    ],
+    "native_pin_limit": "This is administrative file/hash bookkeeping. The generic C# snapshots and verdict remain authoritative for native process, errors, freshness and limits. Endpoint checks do not attest that no transient between-snapshot modification occurred."
+  },
+  "build_and_environment": {
+    "sdk": "8.0.428",
+    "godot": "4.6.1-stable .NET Linux x86_64",
+    "godot_archive_sha256": "3708d74f19a66b7139f6ba0055ccab0bbc2ed771c3752426fe59046c1b086a17",
+    "godot_executable_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+    "import_helper_git_blob": "85d6a1d119ecb731fd7fe10ce4d11b08759e0ac9",
+    "builds": "Two exact game Debug builds plus two identical strict-runner builds; warnings are errors. Full compiled-file inventories and four PE/PDB files per role are preserved and compared after import and every native invocation.",
+    "pure_controls": "Original91 native guard controls and74 owning-controller controls, unchanged. Adapted administrative UID controls are additionally required before builds; they do not execute Godot.",
+    "compile_contract": "Existing explicit scripts/csharp/**/*.cs and tools/csharp/**/*.cs globs remain unchanged. The diagnostic helper/manifest/transport are outside those compile globs. tools/csharp-runner/.gdignore remains exact pinned source.",
+    "headless": true,
+    "additional_gpu_probe": false,
+    "additional_engine_process": false,
+    "settings": "No override.cfg. No settings, compression, renderer, numerical precision or quality modification. Existing scoped Blender authoring-import exclusion/restoration remains in the pinned import helper."
+  },
+  "evidence": {
+    "artifact_name": "terrain-island-invariants-evidence",
+    "always_preserve": [
+      "Both original .godot/csharp_checks trees",
+      "Every distinct native receipt, complete semantic, stdout, stderr, engine log, actual before/after input snapshot and guard",
+      "All source/import/generated UID byte states and native snapshot-binding records",
+      "Source/compile/full compiled-file before/after manifests, copied game and runner PE/PDB files per role",
+      "Exact accepted baseline semantic and its SHA256 pin",
+      "Build/import/control/outer-transport/final-guard logs and exits",
+      "Exact helper/workflow proposal sources and tool/SDK/engine/package identities",
+      "Role-specific launcher-attempt records and full tracked-file boundary decisions before/after every mode and after import/finalization."
+    ],
+    "relay": "Bounded read-only byte relay,2MiB total/256KiB per file. Distinct native receipts/semantics/guards/stderr are selected; final guard .exit files, the accepted baseline SHA and attempt records precede optional stdout/engine/source/build logs. Pure control receipts are selected only at native-guard-checks/native-guards-*/receipt.json and throughput-controller-checks/controller-checks-*/receipt.json, not nested synthetic failures. Missing/ambiguous receipt selections, nonregular/oversized files and every omission remain explicit. Complete originals remain in the artifact; relay success cannot override failed steps.",
+    "not_claimed": [
+      "No executed parity, allocation improvement, startup improvement or performance acceptance yet",
+      "No new native-crash or finalizer fix",
+      "No GPU rendered-world behavior, Windows editor F5 or hardware FPS coverage",
+      "No weakening of existing limits, golden identities or native outcome classification"
+    ]
+  },
+  "verification_status": {
+    "github_blob_readbacks": "Exact for the frozen proposed helper,85-entry policy,transport,workflow and source contract.",
+    "source_review": "Root completed full source and corrected workflow/helper/transport review with no concrete blocker. Scheduler independently verified all85 derived UID rows, all433 source inputs, the original integration, and the final narrow tracked-report/root-receipt/relay corrections with no concrete blocker. Cave/scheduler reviewed the frozen six C# overlays and rendering reviewed Pair ownership. All reviews are source-only.",
+    "local_tools_used": false,
+    "builds_run": false,
+    "engines_run": false,
+    "ci_activated": false,
+    "refs_modified": false
+  },
+  "tracked_file_boundary": {
+    "scope": "A full git diff against each checkout HEAD, plus an empty staged/index diff, is enforced after import, immediately before/after every mode and during always-final checks. It includes tracked images/assets outside the narrower native source inventory.",
+    "baseline_allowlist": "Only the exact five common fixture overlays, plus corresponding declared report paths for the recorded attempted mode prefix.",
+    "candidate_allowlist": "Only corresponding declared generated reports for the recorded attempted mode prefix; no tracked fixture or production modification.",
+    "mode_attempt_recording": "A role-specific file starts empty. The positive-only transport appends the mode immediately before deleting the old runner receipt and invoking the launcher, after candidate baseline-pin validation. The helper accepts only the exact finite role prefix; unknown, reordered and repeated modes fail. An attempt record does not claim that an actual native process started.",
+    "declared_generated_reports": [
+      "data/csharp_check_terrain-island-invariants_latest.json",
+      "data/csharp_check_terrain-worker-settings_latest.json",
+      "data/csharp_check_sampling_latest.json",
+      "data/csharp_check_cave-streaming-repair_latest.json",
+      "data/csharp_runner_latest.json"
+    ],
+    "staged_changes_allowed": false,
+    "symlinks_allowed": false,
+    "pure_controls": "Additive administrative counterexamples cover premature/other-mode reports, baseline runtime or candidate fixture changes, immutable tracked assets, staged edits, invalid role/order/repetition and the exact final report set. They do not run Godot or replace C# outcome acceptance."
+  },
+  "corrective_draft_history": {
+    "initial_workflow_blob": "1ac55eee62306e9b4f02b778ea5d935a17f0069a",
+    "initial_helper_blob": "61c2d69f6a5833fcefc9ca7c5d34738caac8c292",
+    "initial_transport_blob": "98a184d95742541f5db75b2ec501b662add21014",
+    "initial_manifest_blob": "8fe4b019380d233482e40ddafd5f2adb9b23691a",
+    "changes": "Only full tracked-diff/generated-report boundary enforcement with additive administrative controls, actual root pure-control receipt selection, and relay final-guard priority; all runtime/fixture pins,85 UID policy, original C# controls, engine/native limits and native sequence remain unchanged."
+  }
+}
