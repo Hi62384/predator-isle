@@ -1,0 +1,245 @@
+name: Matched island invariant whole-workload comparison
+on:
+  push:
+    branches: ['dev/terrain-island-throughput']
+    paths:
+      - '.github/workflows/terrain-island-throughput.yml'
+      - '.github/diagnostics/island-throughput/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terrain-island-throughput-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_ROLL_FORWARD: LatestMinor
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  PREDATOR_ISLE_TEST_DUMMY_AUDIO: '1'
+  LP_NUM_THREADS: '2'
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Fetch exact controller and its two pinned runtime ancestors
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: controller
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Create separate exact baseline and candidate worktrees
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C controller rev-parse HEAD^)" = b2d0ee5d4bf2c3201663266adc9c04170d20b3f7
+          test "$(git -C controller rev-parse HEAD^^)" = d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+          git -C controller worktree add --detach "$GITHUB_WORKSPACE/baseline" d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+          git -C controller worktree add --detach "$GITHUB_WORKSPACE/candidate" b2d0ee5d4bf2c3201663266adc9c04170d20b3f7
+      - name: Install the same reviewed SDK
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.428'
+      - name: Freeze inputs and install the exact shared engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/island-throughput"
+          test ! -e "$evidence"
+          mkdir -p "$evidence/administrative" "$evidence/compiled/baseline" "$evidence/compiled/candidate" "$evidence/controller-source"
+          echo "COHORT_EVIDENCE=$evidence" >> "$GITHUB_ENV"
+          git -C controller rev-parse HEAD HEAD^{tree} > "$evidence/administrative/controller-git.txt"
+          test "$(git -C baseline rev-parse HEAD)" = d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+          test "$(git -C candidate rev-parse HEAD)" = b2d0ee5d4bf2c3201663266adc9c04170d20b3f7
+          test "$(git -C baseline rev-parse HEAD^{tree})" = 9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325
+          test "$(git -C candidate rev-parse HEAD^{tree})" = 032152837b7b50c7bb5e1d3b9715003549162a9b
+          for role in baseline candidate; do
+            test ! -e "$role/override.cfg"
+            test -z "$(git -C "$role" status --porcelain)"
+            test "$(git -C "$role" hash-object tools/csharp/TerrainThroughputCheck.cs)" = 27650dd49a7ab9e991527f20a37db1a9b50609fa
+            test "$(git -C "$role" hash-object tools/csharp/terrain_throughput_check.tscn)" = 1504ee4ce49589d08fd44c5cd03db623b126d3eb
+            test "$(git -C "$role" hash-object tools/csharp-runner/ThroughputCapture.cs)" = ec5f1e087aaeaeaa3e2d5f137acbcd92b98407dc
+            git -C "$role" rev-parse HEAD HEAD^{tree} > "$evidence/administrative/$role-git.txt"
+          done
+          test "$(git -C baseline hash-object tools/csharp-runner/Program.cs)" = e8bde014a65e7eacbabc7061419012973e1776e9
+          helper="$GITHUB_WORKSPACE/controller/.github/diagnostics/island-throughput"
+          test "$(git hash-object "$helper/Program.cs")" = 70bad1fbfbba4cda0d39b7f30d8076ab5cb92f56
+          test "$(git hash-object "$helper/HostedBinding.cs")" = eb9724e83440f74288f0ebd391219c646a9f185f
+          test "$(git hash-object "$helper/HostedBindingChecks.cs")" = 3976ffacfb21bf95ca7e78a5b80814dd144ae089
+          test "$(git hash-object "$helper/run-cohort.py")" = 7cedfeebf45f8e123d652500f462c767dcf28852
+          test "$(git hash-object "$helper/CohortChecks.cs")" = 85c9cca8ccf7196c309429ee3a2a357193416904
+          test "$(git hash-object "$helper/ThroughputCohort.csproj")" = 39f93db357e97fd31412f79689f63b0b29aea0fa
+          test "$(git hash-object "$helper/contract/ThroughputCapture.cs")" = ec5f1e087aaeaeaa3e2d5f137acbcd92b98407dc
+          cp -a "$helper/." "$evidence/controller-source/"
+          cp controller/.github/workflows/terrain-island-throughput.yml "$evidence/administrative/workflow.yml"
+          (cd baseline && test "$(dotnet --version)" = 8.0.428 && dotnet --info && dotnet --list-runtimes) > "$evidence/administrative/dotnet-info.txt"
+          uname -a > "$evidence/administrative/uname.txt"
+          lscpu > "$evidence/administrative/cpu.txt"
+          nproc > "$evidence/administrative/cpu-count.txt"
+          awk '/Cpus_allowed_list|Mems_allowed_list/ {print}' /proc/self/status > "$evidence/administrative/affinity.txt"
+          awk '/MemTotal:|MemAvailable:/ {print}' /proc/meminfo > "$evidence/administrative/memory.txt"
+          archive="$RUNNER_TEMP/transition-godot.zip"
+          install="$RUNNER_TEMP/transition-godot"
+          mkdir -p "$install"
+          curl --fail --location --retry 3 --retry-delay 2 \
+            'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' --output "$archive"
+          printf '%s  %s\n' 3708d74f19a66b7139f6ba0055ccab0bbc2ed771c3752426fe59046c1b086a17 "$archive" | sha256sum --check -
+          unzip -q "$archive" -d "$install"
+          engine_root="$install/Godot_v4.6.1-stable_mono_linux_x86_64"
+          engine="$engine_root/Godot_v4.6.1-stable_mono_linux.x86_64"
+          chmod +x "$engine"
+          printf '%s  %s\n' 2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1 "$engine" | sha256sum --check -
+          sha256sum "$archive" "$engine" > "$evidence/administrative/engine.sha256"
+          echo "GODOT_BIN=$engine" >> "$GITHUB_ENV"
+          # Supply the committed local package-source path from this same
+          # verified official engine. This changes no tracked configuration.
+          packages="$engine_root/GodotSharp/Tools/nupkgs"
+          test -d "$packages"
+          find "$packages" -maxdepth 1 -type f -print0 | sort -z | xargs -0 sha256sum > "$evidence/administrative/godot-packages.sha256"
+          for role in baseline candidate; do
+            destination="$role/.tools/Godot_v4.6.1-stable_mono_win64/GodotSharp/Tools/nupkgs"
+            mkdir -p "$destination"
+            cp -a "$packages/." "$destination/"
+          done
+          # Identical explicit restore inputs outside both game checkouts.
+          cat > "$evidence/restore.config" <<XML
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration><packageSources><clear/>
+          <add key="PinnedGodot" value="$packages"/>
+          <add key="nuget.org" value="https://api.nuget.org/v3/index.json"/>
+          </packageSources></configuration>
+          XML
+          sha256sum "$evidence/restore.config" > "$evidence/administrative/restore-config.sha256"
+      - name: Build all processes before any measured invocation
+        timeout-minutes: 15
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$COHORT_EVIDENCE"
+          helper="$GITHUB_WORKSPACE/controller/.github/diagnostics/island-throughput"
+          for role in baseline candidate; do
+            (
+              cd "$role"
+              dotnet restore PredatorIsle.csproj --configfile "$evidence/restore.config" --nologo 2>&1 | tee "$evidence/administrative/$role-restore.log"
+              dotnet build PredatorIsle.csproj --no-restore --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror 2>&1 | tee "$evidence/administrative/$role-build.log"
+              sha256sum .godot/mono/temp/bin/Debug/PredatorIsle.dll .godot/mono/temp/bin/Debug/PredatorIsle.pdb > "$evidence/administrative/$role-game.sha256"
+              cp .godot/mono/temp/bin/Debug/PredatorIsle.dll .godot/mono/temp/bin/Debug/PredatorIsle.pdb "$evidence/compiled/$role/"
+            )
+          done
+          (
+            cd baseline
+            dotnet restore tools/csharp-runner/PredatorIsle.Checks.csproj --configfile "$evidence/restore.config" --nologo
+            dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --no-restore --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror 2>&1 | tee "$evidence/administrative/capture-controller-build.log"
+            dotnet restore "$helper/ThroughputCohort.csproj" --configfile "$evidence/restore.config" --nologo
+            dotnet build "$helper/ThroughputCohort.csproj" --no-restore --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror 2>&1 | tee "$evidence/administrative/validator-build.log"
+          )
+          validator="$helper/bin/Debug/net8.0/ThroughputCohort.dll"
+          capture="$GITHUB_WORKSPACE/baseline/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll"
+          sha256sum "$validator" "${validator%.dll}.pdb" "$capture" "${capture%.dll}.pdb" > "$evidence/administrative/controllers.sha256"
+          cp "$validator" "${validator%.dll}.pdb" "$capture" "${capture%.dll}.pdb" "$evidence/compiled/"
+          echo "COHORT_VALIDATOR=$validator" >> "$GITHUB_ENV"
+          echo "COHORT_CAPTURE=$capture" >> "$GITHUB_ENV"
+      - name: Preserve the existing74 and93 controls plus focused binding controls
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$COHORT_EVIDENCE"
+          dotnet "$COHORT_CAPTURE" throughput-controller-checks --output "$evidence/throughput-controller-checks" 2>&1 | tee "$evidence/administrative/capture-controls.log"
+          dotnet "$COHORT_VALIDATOR" self-checks "$evidence/original-offline-controls" 2>&1 | tee "$evidence/administrative/offline-controls.log"
+          dotnet "$COHORT_VALIDATOR" hosted-binding-checks "$evidence/binding-controls" 2>&1 | tee "$evidence/administrative/binding-controls.log"
+      - name: Import both unchanged worlds and retain exact restoration checks
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$COHORT_EVIDENCE"
+          for role in baseline candidate; do
+            (
+              cd "$role"
+              sha256sum --check "$evidence/administrative/$role-game.sha256"
+              set +e
+              bash .github/scripts/import-godot.sh "$GODOT_BIN" . "$evidence/administrative/$role-import.log"
+              import_status=$?
+              (
+                set -e
+                sha256sum --check "$evidence/administrative/$role-game.sha256"
+                git diff --exit-code HEAD
+                test ! -e override.cfg
+              ) > "$evidence/administrative/$role-after-import-guard.log" 2>&1
+              guard_status=$?
+              set -e
+              printf 'import_exit=%s\nafter_guard_exit=%s\n' "$import_status" "$guard_status" > "$evidence/administrative/$role-import-exits.txt"
+              if test "$import_status" -ne 0; then exit "$import_status"; fi
+              if test "$guard_status" -ne 0; then exit "$guard_status"; fi
+            )
+          done
+      - name: Bind fresh exact source, PE, configuration and controller identities
+        id: bind
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet "$COHORT_VALIDATOR" bind-hosted \
+            --workspace "$GITHUB_WORKSPACE" --evidence "$COHORT_EVIDENCE" \
+            --dotnet "$(command -v dotnet)" --engine "$GODOT_BIN" \
+            2>&1 | tee "$COHORT_EVIDENCE/administrative/binding.log"
+      - name: Run exactly the six original-order captures and aggregate in C#
+        timeout-minutes: 25
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$COHORT_EVIDENCE"
+          plan="$evidence/binding/plan.json"
+          plan_hash=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["plan_sha256"])' "$evidence/binding/binding-receipt.json")
+          sha256sum --check "$evidence/administrative/controllers.sha256"
+          set +e
+          python3 controller/.github/diagnostics/island-throughput/run-cohort.py "$plan" "$plan_hash" 2>&1 | tee "$evidence/administrative/sequence.log"
+          transport_status=("${PIPESTATUS[@]}")
+          # Partial/failed cohorts get a rejection report with no medians.
+          dotnet "$COHORT_VALIDATOR" aggregate "$plan" "$evidence/offline-comparison.json" 2>&1 | tee "$evidence/administrative/aggregate.log"
+          aggregate_status=("${PIPESTATUS[@]}")
+          dotnet "$COHORT_VALIDATOR" preflight "$plan" "$evidence/final-preflight.json" 2>&1 | tee "$evidence/administrative/final-preflight.log"
+          preflight_status=("${PIPESTATUS[@]}")
+          sha256sum --check "$evidence/administrative/controllers.sha256" > "$evidence/administrative/controllers-after.log" 2>&1
+          controller_guard_status=$?
+          set -e
+          printf 'transport_exit=%s\ntransport_tee_exit=%s\naggregate_exit=%s\naggregate_tee_exit=%s\nfinal_preflight_exit=%s\nfinal_preflight_tee_exit=%s\ncontroller_guard_exit=%s\n' \
+            "${transport_status[0]}" "${transport_status[1]}" "${aggregate_status[0]}" "${aggregate_status[1]}" \
+            "${preflight_status[0]}" "${preflight_status[1]}" "$controller_guard_status" > "$evidence/administrative/cohort-exits.txt"
+          cat "$evidence/administrative/cohort-exits.txt"
+          if test "${transport_status[0]}" -ne 0; then exit "${transport_status[0]}"; fi
+          if test "${aggregate_status[0]}" -ne 0; then exit "${aggregate_status[0]}"; fi
+          if test "${transport_status[1]}" -ne 0 || test "${aggregate_status[1]}" -ne 0 || test "${preflight_status[0]}" -ne 0 || test "${preflight_status[1]}" -ne 0 || test "$controller_guard_status" -ne 0; then exit 1; fi
+      - name: Relay the bounded completed comparison without reclassifying it
+        if: always()
+        shell: bash
+        run: |
+          python3 - "$RUNNER_TEMP/island-throughput" <<'PY'
+          import hashlib,json,pathlib,secrets,sys
+          root=pathlib.Path(sys.argv[1])
+          token="transition_cohort_"+secrets.token_hex(12)
+          print("::stop-commands::"+token)
+          try:
+              for name in ("administrative/cohort-exits.txt","binding/binding-receipt.json","binding/binding-failure.json","captures/sequence.json","offline-comparison.json"):
+                  path=root/name
+                  if not path.is_file():
+                      print("COHORT_RELAY "+json.dumps({"path":name,"present":False})); continue
+                  data=path.read_bytes()
+                  print("COHORT_RELAY "+json.dumps({"path":name,"bytes":len(data),"sha256":hashlib.sha256(data).hexdigest(),"complete":len(data)<=131072}))
+                  if len(data)<=131072: print(data.decode("utf-8"))
+                  else: print("Complete file exceeds the source relay cap; original remains in the artifact. No result is inferred.")
+          finally: print("::"+token+"::")
+          PY
+      - name: Preserve all strict captures, failures, controls and frozen identities
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: island-throughput-${{ github.run_id }}
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+          path: ${{ runner.temp }}/island-throughput/
