@@ -20,9 +20,13 @@ public partial class TerrainCollision : RefCounted
 
     private void InstallRingGround(CollisionShape3D node,Mesh mesh,D data)
     {
-        if(mesh.HasMeta("ring_ground_shape")&&mesh.GetMeta("ring_ground_shape").As<ConcavePolygonShape3D>() is {} prepared)
+        if(mesh.HasMeta("ring_ground_shape"))
         {
-            node.Shape=prepared;node.Position=Vector3.Zero;node.Scale=Vector3.One;GroundShapeHits++;return;
+            using var shapeValue=mesh.GetMeta("ring_ground_shape");
+            if(shapeValue.As<ConcavePolygonShape3D>() is {} prepared)
+            {
+                node.Shape=prepared;node.Position=Vector3.Zero;node.Scale=Vector3.One;GroundShapeHits++;return;
+            }
         }
         long identity=mesh.GetMeta("ring_ground_revision",0L).AsInt64();
         if(identity!=0&&groundShapes.TryGetValue(identity,out var cached))
@@ -320,7 +324,8 @@ public partial class TerrainCollision : RefCounted
         if (body is null || node.Mesh != newMesh || !oldMesh.HasMeta("terrain_cpu_payload") ||
             !newMesh.HasMeta("terrain_cpu_arrays") || !oldMesh.HasMeta("collision_data") || !newMesh.HasMeta("collision_data") ||
             body.GetMeta(SourceMesh, -1L).AsInt64() != unchecked((long)oldMesh.GetInstanceId())) return false;
-        var source = oldMesh.GetMeta("terrain_cpu_payload").As<TerrainCpuSurfacePayload>().Data;
+        using var payloadValue=oldMesh.GetMeta("terrain_cpu_payload");
+        var source = payloadValue.As<TerrainCpuSurfacePayload>().Data;
         int resolution = body.GetMeta(SourceResolution, -1).AsInt32();
         if (body.GetMeta(SourceSpan, double.NaN).AsDouble() != source.Patch.Size ||
             resolution != source.Topology.Axis.Length - 1 ||

@@ -542,6 +542,18 @@ public partial class MigrationChecks : Node
                 Require(mouths>=1 && mouths<=3 && underground,"Expected sparse exposed entrances and real underground geometry");
                 await Finish();return;
             }
+            if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"transition-identity-only"))
+            {
+                _mode="transition-identity";
+                bool exactReuse=System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"transition-exact-reuse");
+                using(var evidence=TerrainTransitionIdentityChecks.Run(Require,exactReuse))
+                {
+                    GD.Print("TRANSITION_IDENTITY_OBSERVATIONS "+Json.Stringify(evidence));
+                    MigrationEvidence.Write(_mode,_checks,true,evidence);
+                }
+                GD.Print($"Transition identity checks passed: {_checks}; exact_reuse_required={exactReuse}.");
+                await Finish();return;
+            }
             if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"blob-only")){_mode="blob";BlobRuntimeChecks.Run(this,Require);MigrationEvidence.Write(_mode,_checks,true);GD.Print($"C# blob runtime checks passed: {_checks}");await Finish();return;}
             if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"cave-terrain-seams-only")){_mode="cave-terrain-seams";CaveTerrainSeamChecks.Run(this,Require);MigrationEvidence.Write(_mode,_checks,true);GD.Print($"Cave terrain seam checks passed: {_checks}");await Finish();return;}
             if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"rings-only")){_mode="rings";CaveTerrainSeamChecks.Run(this,Require);TerrainRingChecks.Run(Require);MigrationEvidence.Write(_mode,_checks,true);GD.Print($"C# ring checks passed: {_checks}");await Finish();return;}

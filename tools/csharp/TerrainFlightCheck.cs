@@ -370,6 +370,10 @@ public partial class TerrainFlightCheck : Node
                 if(now-stopped>90000){GD.PushError("Terrain failed to settle");SetProcess(false);GetTree().Quit(1);}
                 return;
             }
+            // Only the additive strict scene supplies this child. The original
+            // route, stop gate and final flight/coverage assertions stay intact.
+            if(GetNodeOrNull<PredatorIsle.Checks.TerrainStopSettlementCheck>("Settlement") is {} settlement &&
+                !settlement.AllowFinish(terrain,camera,stopped,stoppedStreamingSerial))return;
             GD.Print($"After stopping: first same-key replacement {firstReplacement:F2}s, complete {(now-stopped)/1000.0:F2}s, terrain ticks={terrain.StreamingFrameSerial-stoppedStreamingSerial}");
             now=stopped;t=duration;
         }
