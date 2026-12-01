@@ -51,8 +51,10 @@ jobs:
           git -C controller rev-parse HEAD > "$diagnostic_root/administrative/controller-commit.txt"
           dotnet --info > "$diagnostic_root/administrative/dotnet-info.txt"
           test "$(git -C controller hash-object .github/diagnostics/finalizer/RuntimeReceipt.cs)" = 566ecc53ed416c84d9225e3a92ee4e4dea81e98d
-          test "$(git -C controller hash-object .github/diagnostics/finalizer/Program.cs)" = b233db8bf449301d75d09528f4bbed5c365c326b
-          test "$(git -C controller hash-object .github/diagnostics/finalizer/FinalizerDiagnostic.csproj)" = fc185a49334d9e84f7e4f44d55af3243e49d723e
+          test "$(git -C controller hash-object .github/diagnostics/finalizer/Program.cs)" = 5d8ca0fa8c6e7cc455350f55b7066ad01c1c7ad3
+          test "$(git -C controller hash-object .github/diagnostics/finalizer/FinalizerDiagnostic.csproj)" = dd48465b3f4675847b71f43a8c4fe803b288f984
+          test "$(git -C controller hash-object .github/diagnostics/finalizer/DumpStorage.cs)" = ec8b06ea96d353812fc75c27841ffe0a58efd07a
+          test "$(git -C controller hash-object .github/diagnostics/finalizer/dump-storage.sh)" = ddad463eede418e666fd250a335cafa2c1a531be
           for role in candidate baseline; do
             target="$GITHUB_WORKSPACE/$role"
             if test "$role" = candidate; then expected=deba1808b4559b6af25845025fb3376d9747049a; else expected=d222ebe6b6aa3db531c5f249e13c26a6a14044e6; fi
@@ -79,7 +81,11 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y gdb
+          sudo apt-get install --no-install-recommends -y gdb dosfstools
+          dpkg-query -W --showformat='${Package}=${Version}\n' dosfstools util-linux > "$FINALIZER_ROOT/administrative/storage-tools.txt"
+          for tool in mkfs.fat losetup mount umount fallocate findmnt; do
+            sha256sum "$(command -v "$tool")"
+          done > "$FINALIZER_ROOT/administrative/storage-tools.sha256"
           /usr/bin/gdb --version > "$FINALIZER_ROOT/administrative/gdb-version.txt"
           sha256sum /usr/bin/gdb > "$FINALIZER_ROOT/administrative/gdb.sha256"
           dotnet tool install dotnet-dump --version 10.0.750501 --tool-path "$RUNNER_TEMP/finalizer-tools" --configfile "$FINALIZER_ROOT/restore.config"
@@ -107,6 +113,17 @@ jobs:
           sha256sum "$helper" "${helper%.dll}.pdb" > "$FINALIZER_ROOT/administrative/helper.sha256"
           echo "FINALIZER_HELPER=$helper" >> "$GITHUB_ENV"
           dotnet "$helper" self-check | tee "$FINALIZER_ROOT/administrative/parser-controls.txt"
+      - name: Prepare and verify bounded private dump storage before any child
+        timeout-minutes: 3
+        shell: bash
+        run: |
+          set -euo pipefail
+          storage_root=$(realpath -m -- "$RUNNER_TEMP/finalizer-dump-storage")
+          echo "PREDATOR_FINALIZER_STORAGE_ROOT=$storage_root" >> "$GITHUB_ENV"
+          test "$(git -C controller hash-object .github/diagnostics/finalizer/dump-storage.sh)" = ddad463eede418e666fd250a335cafa2c1a531be
+          bash controller/.github/diagnostics/finalizer/dump-storage.sh prepare "$storage_root" 2>&1 | tee "$FINALIZER_ROOT/administrative/storage-prepare.log"
+          dotnet "$FINALIZER_HELPER" storage-proof "$storage_root" control "$FINALIZER_ROOT/administrative/storage-control.json"
+          dotnet "$FINALIZER_HELPER" storage-proof "$storage_root" game "$FINALIZER_ROOT/administrative/storage-game.json"
       - name: Prove bootstrap identity then one automatic synthetic crash before gameplay
         timeout-minutes: 4
         shell: bash
@@ -169,6 +186,37 @@ jobs:
             if test "$diagnostic_status" -ne 0; then exit "$diagnostic_status"; fi
             if test "$guard_status" -ne 0; then exit "$guard_status"; fi
           done
+      - name: Release private storage only after completed ownership and private cleanup
+        if: always()
+        timeout-minutes: 2
+        shell: bash
+        run: |
+          set -euo pipefail
+          storage_root=$(realpath -m -- "$RUNNER_TEMP/finalizer-dump-storage")
+          if test ! -e "$storage_root"; then
+            printf '%s\n' 'FINALIZER_STORAGE: no prepared storage exists; no release attempted.'
+            exit 0
+          fi
+          if test -z "${FINALIZER_HELPER:-}" || test ! -f "$FINALIZER_HELPER"; then
+            printf '%s\n' 'FINALIZER_STORAGE: ownership verifier unavailable; storage retained for hosted-runner teardown.'
+            exit 1
+          fi
+          test "$(git -C controller hash-object .github/diagnostics/finalizer/dump-storage.sh)" = ddad463eede418e666fd250a335cafa2c1a531be
+          # This command fails closed on a missing/malformed capture after any
+          # recorded launch, or an unfinished native/analysis owner.
+          if ! dotnet "$FINALIZER_HELPER" storage-release-check "$FINALIZER_ROOT" "$FINALIZER_ROOT/administrative/storage-release.json"; then
+            printf '%s\n' 'FINALIZER_STORAGE: unresolved ownership or private cleanup; no unmount, detach, or deletion attempted.'
+            exit 1
+          fi
+          set +e
+          bash controller/.github/diagnostics/finalizer/dump-storage.sh cleanup "$storage_root" 2>&1 | tee "$FINALIZER_ROOT/administrative/storage-cleanup.log"
+          cleanup_codes=("${PIPESTATUS[@]}")
+          set -e
+          complete=false
+          if test "${cleanup_codes[0]}" -eq 0; then complete=true; fi
+          printf '{"all_storage_cleanup_completed":%s,"cleanup_exit":%s,"log_exit":%s,"scope":"Ordinary unmount, verified detach and image deletion only after C# release permission; no force or lazy unmount. Original capture outcome remains unchanged."}\n' "$complete" "${cleanup_codes[0]}" "${cleanup_codes[1]}" > "$FINALIZER_ROOT/administrative/storage-cleanup.json"
+          test "${cleanup_codes[0]}" -eq 0
+          test "${cleanup_codes[1]}" -eq 0
       - name: Emit bounded critical evidence even after native failure
         if: always()
         timeout-minutes: 2

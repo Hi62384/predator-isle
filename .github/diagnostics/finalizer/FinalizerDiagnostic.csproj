@@ -8,5 +8,5 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <AssemblyName>FinalizerDiagnostic</AssemblyName>
   </PropertyGroup>
-  <ItemGroup><Compile Include="Program.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="Program.cs" /><Compile Include="DumpStorage.cs" /></ItemGroup>
 </Project>

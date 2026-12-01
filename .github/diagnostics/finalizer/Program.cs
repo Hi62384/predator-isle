@@ -42,15 +42,18 @@ internal static class Program
                 Require(Address("invalid field","_tables") is null,"Missing fields fail closed");
                 Require(ClassAddress("EEClass: 00007fa912345678")=="0x7fa912345678","Class parser");
                 Require(ClassAddress("EEClass: invalid") is null,"Invalid class parser");
-                Console.WriteLine("Finalizer diagnostic parser checks passed:5");return 0;
+                Console.WriteLine("Finalizer diagnostic parser checks passed:5");
+                Console.WriteLine("Dump storage release policy checks passed:"+DumpStoragePolicy.SelfChecks());return 0;
             }
+            if(args.Length==4&&args[0]=="storage-proof")return DumpStoragePolicy.WriteProof(args[1],args[2],args[3]);
+            if(args.Length==3&&args[0]=="storage-release-check")return DumpStoragePolicy.ReleaseCheck(args[1],args[2]);
             if(args.Length==2&&args[0]=="bootstrap")return Bootstrap(args[1]);
             if(args.Length==2&&args[0]=="emit")return Emit(args[1]);
             if(args.Length==4&&args[0]=="control")
                 return await Capture(true,null,null,null,args[1],args[2],args[3]);
             if(args.Length==7&&args[0]=="game")
                 return await Capture(false,args[1],args[2],args[3],args[4],args[5],args[6]);
-            throw new ArgumentException("self-check | emit OUTPUT_ROOT | control DOTNET_DUMP GDB OUTPUT | game PROJECT ENGINE SOURCE_REF DOTNET_DUMP GDB OUTPUT");
+            throw new ArgumentException("self-check | storage-proof ROOT ROLE OUTPUT | storage-release-check CAPTURE_ROOT OUTPUT | bootstrap OUTPUT | emit OUTPUT_ROOT | control DOTNET_DUMP GDB OUTPUT | game PROJECT ENGINE SOURCE_REF DOTNET_DUMP GDB OUTPUT");
         }
         catch(Exception error)
         {
@@ -135,6 +138,8 @@ internal static class Program
                 Show(Path.Combine(evidence,"launcher.launch.json"),128*1024,true,false);
                 Show(Path.Combine(evidence,"launcher.err.txt"),128*1024,true,false);
                 Show(Path.Combine(evidence,"launcher.out.txt"),128*1024,true,false);
+                Show(Path.Combine(evidence,"dump-storage-before.json"),128*1024,true,false);
+                Show(Path.Combine(evidence,"dump-storage-after.json"),128*1024,true,false);
                 Show(Path.Combine(evidence,"bootstrap-request.json"),128*1024,true,false);
                 Show(Path.Combine(evidence,"bootstrap.launch.json"),128*1024,true,false);
                 Show(Path.Combine(evidence,"bootstrap-runtime.json"),128*1024,true,false);
@@ -142,6 +147,10 @@ internal static class Program
                 Show(Path.Combine(evidence,"bootstrap.err.txt"),128*1024,true,false);
                 Show(Path.Combine(evidence,"bootstrap.out.txt"),128*1024,true,false);
             }
+            foreach(string name in new[]{"storage-control.json","storage-game.json","storage-release.json","storage-cleanup.json"})
+                Show(Path.Combine(root,"administrative",name),24*1024,true,false);
+            foreach(string name in new[]{"storage-prepare.log","storage-cleanup.log"})
+                Show(Path.Combine(root,"administrative",name),24*1024,false,false);
             foreach(string role in roles)
                 foreach(string name in new[]{"fault-context-candidates.json","sos-06-named-exceptions.out.txt",
                     "sos-02-static.out.txt","sos-03-dictionary.out.txt","sos-04-tables.out.txt","sos-05-table-owners.out.txt",
@@ -196,15 +205,20 @@ internal static class Program
     {
         root=Path.GetFullPath(root);
         Require(!Directory.Exists(root),"Fresh diagnostic root required");
-        string evidence=Path.Combine(root,"evidence"),privateDir=Path.Combine(root,"private"),runtime=Path.Combine(evidence,"runtime");
-        Directory.CreateDirectory(runtime);Directory.CreateDirectory(privateDir);
+        string evidence=Path.Combine(root,"evidence"),runtime=Path.Combine(evidence,"runtime"),scratchDir=Path.Combine(root,"private");
+        DumpStorageProof storage=DumpStoragePolicy.Verify(
+            Environment.GetEnvironmentVariable("PREDATOR_FINALIZER_STORAGE_ROOT")??throw new InvalidOperationException("Dedicated dump storage is required."),
+            synthetic?"control":"game");
+        string privateDir=Path.Combine(storage.Mount,"capture-"+Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(runtime);Directory.CreateDirectory(privateDir);Directory.CreateDirectory(scratchDir);
+        Save(Path.Combine(evidence,"dump-storage-before.json"),storage);
         string dotnet=Environment.ProcessPath??throw new InvalidOperationException("Missing controller host path");
         var env=SafeEnvironment();
         env["DOTNET_DbgEnableMiniDump"]="1";env["DOTNET_DbgMiniDumpType"]="2";
         env["DOTNET_DbgMiniDumpName"]=Path.Combine(privateDir,"core.%p");
         env["DOTNET_EnableCrashReport"]="1";env["DOTNET_CreateDumpDiagnostics"]="1";
         env["DOTNET_CreateDumpLogToFile"]=Path.Combine(privateDir,"createdump.txt");
-        env["TMPDIR"]=Path.Combine(privateDir,"tmp");Directory.CreateDirectory(env["TMPDIR"]);
+        env["TMPDIR"]=Path.Combine(scratchDir,"tmp");Directory.CreateDirectory(env["TMPDIR"]);
         env["PREDATOR_FINALIZER_RECEIPT_DIR"]=runtime;
         Child? bootstrap=null,child=null;Analysis? analysis=null;JsonElement? nativeRecord=null;int? nativePid=null;bool bootstrapPassed=false;
         object? dumpIdentity=null;bool runtimeValid=false,passed=false,privateCleanupSucceeded=false,nativeOwnedFinished=false;string? failure=null;
@@ -225,10 +239,10 @@ internal static class Program
                 launch=new[]{Path.Combine(project,"tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll"),"live-procedural-cave"};
                 Require(!Directory.Exists(Path.Combine(project,".godot/csharp_checks")),"Game runner output must be fresh");
             }
-            // Only the file limit is new. The unchanged runner still enforces the
-            // actual game's360s and2048MiB sampled-private bounds. CoreCLR's private
-            // writer is not a kernel core and does not need a nonzero RLIMIT_CORE.
-            var command=new List<string>{"--core=0","--fsize="+(synthetic?256L*1024*1024:2L*1024*1024*1024).ToString(CultureInfo.InvariantCulture),"--",dotnet};
+            // RLIMIT_FSIZE also limits CoreCLR's anonymous 2TiB W^X memfd.
+            // Bound only raw dump storage instead; keep OS core dumps disabled
+            // and leave every existing time/private-memory/game bound unchanged.
+            var command=new List<string>{"--core=0","--",dotnet};
             if(synthetic)
             {
                 string bootstrapReceipt=Path.Combine(evidence,"bootstrap-runtime.json");
@@ -344,7 +358,12 @@ internal static class Program
             // Raw heaps are deliberately not artifacts, including incomplete dumps.
             // A hash/length and bounded postmortem text are the durable evidence.
             if(ownedFinished)
-                try{Directory.Delete(privateDir,true);privateCleanupSucceeded=true;}
+                try
+                {
+                    Directory.Delete(privateDir,true);Directory.Delete(scratchDir,true);
+                    Save(Path.Combine(evidence,"dump-storage-after.json"),DumpStoragePolicy.Verify(storage.Root,storage.Role));
+                    privateCleanupSucceeded=true;
+                }
                 catch(Exception error){failure=(failure??"")+" Private cleanup failed: "+error.Message;passed=false;}
             else{failure=(failure??"")+" Private cleanup skipped because an owned process or pipe did not finish.";passed=false;}
             Save(Path.Combine(evidence,"capture.json"),new
@@ -352,14 +371,15 @@ internal static class Program
                 schema=1,synthetic,source_commit=source,started_utc=began,completed_utc=DateTimeOffset.UtcNow,passed,
                 native_pid=nativePid,bootstrap,bootstrap_passed=bootstrapPassed,launcher=child,native_record=nativeRecord,runtime_valid=runtimeValid,
                 dump=dumpIdentity,private_dump_inventory=dumpInventory,private_dump_inventory_complete=dumpInventoryComplete,
-                analysis,failure,private_cleanup_succeeded=privateCleanupSucceeded,
+                analysis,failure,owned_processes_finished=ownedFinished,private_cleanup_succeeded=privateCleanupSucceeded,
+                dump_storage=storage,
                 raw_dump_retained=privateCleanupSucceeded?(bool?)false:null,
                 diagnostic_tools=new {dotnet_dump=Identity(dumpTool),gdb=Identity(gdb)},
                 bounds=new {bootstrap_seconds=synthetic?(int?)60:null,bootstrap_sampled_private_mib=synthetic?(int?)256:null,
                     native_seconds=synthetic?60:360,native_sampled_private_mib=synthetic?256:2048,
                     launcher_seconds=synthetic?60:420,launcher_sampled_private_mib=synthetic?256:512,
-                    private_dump_file_mib=synthetic?256:2048,analysis_seconds_total=120,analysis_seconds_per_process_max=60,analysis_sampled_private_mib=2048,text_mib=32},
-                limits="Synthetic capability uses at most one harmless bootstrap then one deliberate exception, each under the same existing60s/256MiB/file cap; bootstrap failure stops before the exception. Memory bounds sample each launched process, not an instantaneous or descendant-tree maximum; automatic createdump descendants are not included. The unchanged runner separately samples the actual game. Each private dump file is kernel-file-capped. Analysis has a120s running budget, with bounded10s join and10s drain cleanup per terminated child. Automatic capture can add residency or fail under unchanged limits. No collection requested. Off-line state may follow the fault; optimized/unwound locals may be absent. A clean diagnostic proves neither performance nor absence of the fault."
+                    private_dump_file_mib=synthetic?256:2048,private_dump_aggregate_filesystem_mib=synthetic?256:2048,analysis_seconds_total=120,analysis_seconds_per_process_max=60,analysis_sampled_private_mib=2048,text_mib=32},
+                limits="Synthetic capability uses at most one harmless bootstrap then one deliberate exception, each under the same existing60s/256MiB process and256MiB dump maximum; bootstrap failure stops before the exception. Memory bounds sample each launched process, not an instantaneous or descendant-tree maximum; automatic createdump descendants are not included. The unchanged runner separately samples the actual game. Raw dump storage alone uses a verified fixed-size non-sparse disk filesystem; its aggregate capacity includes metadata, so usable space is slightly smaller. Every raw dump/report logical length is also checked against the unchanged maximum. TMPDIR remains outside the sink. No RLIMIT_FSIZE is applied to the managed target. Analysis has a120s running budget, with bounded10s join and10s drain cleanup per terminated child. Automatic capture can add residency or fail under unchanged limits. No collection requested. Off-line state may follow the fault; optimized/unwound locals may be absent. A clean diagnostic proves neither performance nor absence of the fault."
             });
         }
         return passed?0:1;
@@ -367,6 +387,7 @@ internal static class Program
         object PrivateIdentity(string path)
         {
             if(privateIdentities.TryGetValue(path,out object? prior))return prior;
+            Require(new FileInfo(path).Length<=storage.MaximumBytes,"Raw dump/report logical size exceeds the fixed maximum");
             object identity=Identity(path);privateIdentities.Add(path,identity);return identity;
         }
     }
