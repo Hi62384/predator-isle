@@ -1,0 +1,354 @@
+name: Material curvature seam regression
+on:
+  push:
+    branches: ['dev/terrain-curvature-seams']
+    paths:
+      - '.github/workflows/terrain-curvature-seams.yml'
+      - '.github/diagnostics/terrain-curvature-validation/**'
+      - 'scripts/csharp/terrain/TerrainRingTransitions.cs'
+      - 'tools/csharp/TerrainMaterialShapeChecks.cs'
+permissions:
+  contents: read
+concurrency:
+  group: terrain-curvature-seams-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  DOTNET_ROLL_FORWARD: LatestMinor
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  PREDATOR_ISLE_TEST_DUMMY_AUDIO: '1'
+  PREDATOR_ISLE_TEST_MEMORY_MIB: '2048'
+jobs:
+  components:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the exact administrative controller
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: controller
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/diagnostics/terrain-curvature-validation/
+            /.github/workflows/terrain-curvature-seams.yml
+      - name: Check out one exact game source and its two required parents
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: candidate
+          ref: 702c1c35814663871c520ec519ff9878a40f99c8
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Create the exact independent original-runtime worktree
+        run: |
+          set -euo pipefail
+          test ! -e baseline
+          git -C candidate worktree add --detach "$GITHUB_WORKSPACE/baseline" e1a68a3a352b9c9d754aff8e626e540010baaaea
+          evidence="$RUNNER_TEMP/terrain-curvature-seams"
+          test ! -e "$evidence"
+          mkdir -p "$evidence/administrative" "$evidence/compiled/baseline" "$evidence/compiled/candidate"
+          echo "CURVATURE_EVIDENCE=$evidence" >> "$GITHUB_ENV"
+      - name: Install the same reviewed SDK
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.428'
+      - name: Verify exact source identities before any build or engine process
+        run: |
+          set -euo pipefail
+          evidence="$CURVATURE_EVIDENCE"
+          test -z "${PREDATOR_ISLE_TEST_RENDER_METHOD:-}"
+          python3 -B - <<'PY'
+          import hashlib,json,pathlib,subprocess,sys
+          workspace=pathlib.Path.cwd();controller=workspace/'controller';candidate=workspace/'candidate';baseline=workspace/'baseline'
+          def git(root,*args):return subprocess.check_output(['git','-C',str(root),*args],text=True).strip()
+          def require(ok,message):
+              if not ok:raise SystemExit(message)
+          def blob(path):
+              require(path.is_file() and not path.is_symlink(),'Missing/symbolic pinned file: '+str(path))
+              raw=path.read_bytes();return hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+          pins={".github/diagnostics/terrain-curvature-validation/Program.cs":"3fc5ff915ac863e470bf5968d1720af685b4516a",".github/diagnostics/terrain-curvature-validation/CurvatureValidationChecks.cs":"3a94317a768ddb199fe15778567b6fbab37fad43",".github/diagnostics/terrain-curvature-validation/TerrainCurvatureValidation.csproj":"5eef4cfc77425e888144e9c43e28b062a2d23778",".github/diagnostics/terrain-curvature-validation/contract/NativeCheckGuards.cs":"593140ee889f9a9b4e8e3db2225707f3e86db4a4",".github/diagnostics/terrain-curvature-validation/contract/ThroughputCapture.cs":"ec5f1e087aaeaeaa3e2d5f137acbcd92b98407dc",".github/diagnostics/terrain-curvature-validation/guard-import-uids.py":"3c0355d49c88c057e3d44cec28dc1f7de1558b96",".github/diagnostics/terrain-curvature-validation/generated-csharp-uids.json":"9e82991018431dde0f3106efffd6d8f2b1fedca6",".github/diagnostics/terrain-curvature-validation/run-components.sh":"3e0c977b246ea95e2faa8b6c50cd111dd6b42e65",".github/diagnostics/terrain-curvature-validation/source-contract.json":"83c308eb4fc272a4d9b8e4c5b265d4671fddf0a7"}
+          required_parent='702c1c35814663871c520ec519ff9878a40f99c8'
+          require(git(controller,'rev-parse','HEAD^')==required_parent,'Controller parent changed')
+          require(git(controller,'rev-parse','HEAD^{tree}')!='60db0262af9817b905ce8c6b5f0847b29dc7996c','Controller has no activation delta')
+          expected=sorted([*pins,'.github/workflows/terrain-curvature-seams.yml'])
+          require(git(controller,'diff','--name-only','HEAD^','HEAD').splitlines()==expected,'Controller delta is not the ten declared administrative files')
+          for relative,sha in pins.items():require(blob(controller/relative)==sha,'Controller blob differs: '+relative)
+          roles=[(baseline,'e1a68a3a352b9c9d754aff8e626e540010baaaea','fbae5df0b1dcc2301d580645186222c3ecb558a6'),(candidate,required_parent,'60db0262af9817b905ce8c6b5f0847b29dc7996c')]
+          for root,commit,tree in roles:
+              require(git(root,'rev-parse','HEAD')==commit and git(root,'rev-parse','HEAD^{tree}')==tree,'Runtime role commit/tree differs')
+              require(git(root,'status','--porcelain')=='','Runtime checkout is not initially clean')
+              require(git(root,'rev-parse','9ac9b480a611db1ae1b27b3032d4ddb47d3fd23e^{tree}')=='c92b4ce58e05d64e3f484956753fa3430eebed9d','Common ownership-fixed tree differs')
+              require(blob(root/'tools/csharp/TerrainMaterialShapeChecks.cs')=='7f3f0104ffaa2d5d9ec6aacb2d28d9909623390e','Shared regression fixture differs')
+              require(blob(root/'.github/scripts/import-godot.sh')=='85d6a1d119ecb731fd7fe10ce4d11b08759e0ac9','Import helper differs')
+              for relative,sha in [('tools/csharp-runner/Program.cs','e8bde014a65e7eacbabc7061419012973e1776e9'),('tools/csharp-runner/NativeCheckGuards.cs','593140ee889f9a9b4e8e3db2225707f3e86db4a4'),('tools/csharp-runner/ThroughputCapture.cs','ec5f1e087aaeaeaa3e2d5f137acbcd92b98407dc'),('scripts/csharp/terrain/TerrainSavedConfigurationOwner.cs','bfd0c3c0a0cb8d5630b89ca960464ecec5be6250'),('scripts/csharp/terrain/TerrainResourceScope.cs','b84b7c2805f31928df8fc94bb04ac05712434fee'),('tools/csharp/TerrainSavedConfigurationOwnerChecks.cs','e2ee4f6df2bb28a66cdf5eaaf4f4934e7af6cb91')]:require(blob(root/relative)==sha,'Shared source differs: '+relative)
+          require(git(baseline,'rev-parse','HEAD^')=='9ac9b480a611db1ae1b27b3032d4ddb47d3fd23e','Baseline parent differs')
+          require(git(baseline,'diff','--name-only','HEAD^','HEAD').splitlines()==['tools/csharp/TerrainMaterialShapeChecks.cs'],'Baseline adds more than the shared regression fixture')
+          require(git(candidate,'rev-parse','HEAD^')=='e1a68a3a352b9c9d754aff8e626e540010baaaea','Candidate parent differs')
+          expected_runtime=['docs/terrain-repair/recovery/material-curvature-seams/README.md','docs/terrain-repair/recovery/material-curvature-seams/source-proposal.json','scripts/csharp/terrain/TerrainRingTransitions.cs']
+          require(git(candidate,'diff','--name-only','HEAD^','HEAD').splitlines()==expected_runtime,'Candidate source delta differs')
+          require(blob(baseline/'scripts/csharp/terrain/TerrainRingTransitions.cs')=='d1c4eb9d97e3c160f6024767c27ab8184f9f5c11','Original transition differs')
+          require(blob(candidate/'scripts/csharp/terrain/TerrainRingTransitions.cs')=='60d8b69c696dcfe6625fe6fd087e19668aef578f','Candidate transition differs')
+          print('CURVATURE_SOURCE_BINDING '+json.dumps({'passed':True,'baseline':roles[0][1],'candidate':roles[1][1],'common_basis':'9ac9b480a611db1ae1b27b3032d4ddb47d3fd23e','runtime_delta':1,'controller_files':len(expected),'game_processes_launched':0}))
+          PY
+          for role in baseline candidate; do
+            (
+              cd "$role"
+              test ! -e override.cfg
+              find scripts/csharp tools/csharp -type f -name '*.cs' -print | LC_ALL=C sort > "$evidence/administrative/$role.compile-paths.txt"
+              git ls-files -z -- scripts tools/csharp tools/csharp-runner config scenes shaders data/caves project.godot PredatorIsle.csproj NuGet.Config nuget.config .github/scripts/import-godot.sh | sort -zu | xargs -0 sha256sum > "$evidence/administrative/$role.source.sha256"
+            )
+          done
+          (
+            cd candidate
+            test "$(dotnet --version)" = 8.0.428
+            dotnet --info
+            dotnet --list-runtimes
+          ) > "$evidence/administrative/dotnet-info.txt"
+          uname -a > "$evidence/administrative/uname.txt"
+          helper="$GITHUB_WORKSPACE/controller/.github/diagnostics/terrain-curvature-validation"
+          python3 -B "$helper/guard-import-uids.py" checks "$evidence/uid-guard-checks.json" 2>&1 | tee "$evidence/administrative/uid-guard-checks.log"
+      - name: Build and check the pure C# adjudicator before game provisioning
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          evidence="$CURVATURE_EVIDENCE"
+          helper="$GITHUB_WORKSPACE/controller/.github/diagnostics/terrain-curvature-validation"
+          cd candidate
+          printf '%s\n' '<?xml version="1.0" encoding="utf-8"?><configuration><packageSources><clear/></packageSources></configuration>' > "$evidence/administrative/pure-restore.config"
+          dotnet restore "$helper/TerrainCurvatureValidation.csproj" --configfile "$evidence/administrative/pure-restore.config" --nologo
+          dotnet build "$helper/TerrainCurvatureValidation.csproj" --no-restore --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror 2>&1 | tee "$evidence/administrative/validator-build.log"
+          validator="$helper/bin/Debug/net8.0/TerrainCurvatureValidation.dll"
+          echo "CURVATURE_VALIDATOR=$validator" >> "$GITHUB_ENV"
+          dotnet "$validator" checks "$evidence/adjudicator-checks.json" 2>&1 | tee "$evidence/administrative/adjudicator-checks.log"
+      - name: Install the exact shared Godot build and external restore source
+        run: |
+          set -euo pipefail
+          evidence="$CURVATURE_EVIDENCE"
+          archive="$RUNNER_TEMP/curvature-seams-godot.zip"
+          install="$RUNNER_TEMP/curvature-seams-godot"
+          mkdir -p "$install"
+          curl --fail --location --retry 3 --retry-delay 2 \
+            'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' --output "$archive"
+          printf '%s  %s\n' 3708d74f19a66b7139f6ba0055ccab0bbc2ed771c3752426fe59046c1b086a17 "$archive" | sha256sum --check -
+          unzip -q "$archive" -d "$install"
+          engine_root="$install/Godot_v4.6.1-stable_mono_linux_x86_64"
+          engine="$engine_root/Godot_v4.6.1-stable_mono_linux.x86_64"
+          chmod +x "$engine"
+          printf '%s  %s\n' 2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1 "$engine" | sha256sum --check -
+          sha256sum "$archive" "$engine" > "$evidence/administrative/engine.sha256"
+          echo "GODOT_BIN=$engine" >> "$GITHUB_ENV"
+          packages="$engine_root/GodotSharp/Tools/nupkgs"
+          test -d "$packages"
+          find "$packages" -maxdepth 1 -type f -print0 | sort -z | xargs -0 sha256sum > "$evidence/administrative/godot-packages.sha256"
+          for role in baseline candidate; do
+            destination="$role/.tools/Godot_v4.6.1-stable_mono_win64/GodotSharp/Tools/nupkgs"
+            mkdir -p "$destination"
+            cp -a "$packages/." "$destination/"
+          done
+          cat > "$evidence/restore.config" <<XML
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration><packageSources><clear/>
+          <add key="PinnedGodot" value="$packages"/>
+          <add key="nuget.org" value="https://api.nuget.org/v3/index.json"/>
+          </packageSources></configuration>
+          XML
+          sha256sum "$evidence/restore.config" > "$evidence/administrative/restore-config.sha256"
+      - name: Build both games and unchanged strict runners before native checks
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          evidence="$CURVATURE_EVIDENCE"
+          helper="$GITHUB_WORKSPACE/controller/.github/diagnostics/terrain-curvature-validation"
+          for role in baseline candidate; do
+            (
+              cd "$role"
+              dotnet restore PredatorIsle.csproj --configfile "$evidence/restore.config" --nologo
+              dotnet build PredatorIsle.csproj --no-restore --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror
+              dotnet restore tools/csharp-runner/PredatorIsle.Checks.csproj --configfile "$evidence/restore.config" --nologo
+              dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --no-restore --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror
+              sha256sum --check "$evidence/administrative/$role.source.sha256"
+              find .godot/mono/temp/bin/Debug tools/csharp-runner/bin/Debug/net8.0 -type f -print0 | sort -z | xargs -0 sha256sum > "$evidence/administrative/$role.compiled.sha256"
+              cp .godot/mono/temp/bin/Debug/PredatorIsle.dll .godot/mono/temp/bin/Debug/PredatorIsle.pdb "$evidence/compiled/$role/"
+              cp tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.pdb "$evidence/compiled/$role/"
+            ) 2>&1 | tee "$evidence/administrative/$role-build.log"
+          done
+          (
+            find "$helper" -type f ! -path '*/obj/*' -print0
+            printf '%s\0' "$GITHUB_WORKSPACE/controller/.github/workflows/terrain-curvature-seams.yml"
+          ) | sort -z | xargs -0 sha256sum > "$evidence/administrative/validator.sha256"
+          git -C controller diff --exit-code
+          git -C controller ls-files -z -- .github/diagnostics/terrain-curvature-validation .github/workflows/terrain-curvature-seams.yml | (cd controller && xargs -0 sha256sum) > "$evidence/administrative/controller-source.sha256"
+      - name: Run the unchanged91 native guards and74 owning-controller controls
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          evidence="$CURVATURE_EVIDENCE"
+          runner="$GITHUB_WORKSPACE/candidate/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll"
+          dotnet "$runner" native-guard-checks --output "$evidence/native-guard-checks" 2>&1 | tee "$evidence/administrative/native-guard-checks.log"
+          dotnet "$runner" throughput-controller-checks --output "$evidence/throughput-controller-checks" 2>&1 | tee "$evidence/administrative/throughput-controller-checks.log"
+      - name: Import both projects with the unchanged scoped authoring-import helper
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          evidence="$CURVATURE_EVIDENCE"
+          helper="$GITHUB_WORKSPACE/controller/.github/diagnostics/terrain-curvature-validation"
+          for role in baseline candidate; do
+            cp "$evidence/administrative/$role.source.sha256" "$evidence/administrative/$role.source-before-import.sha256"
+            python3 -B "$helper/guard-import-uids.py" before "$GITHUB_WORKSPACE/$role" "$role" \
+              "$helper/generated-csharp-uids.json" "$evidence/administrative/$role.compile-paths.txt" \
+              "$evidence/administrative/$role.source.sha256" "$evidence/administrative/$role.uids-before-import.json"
+            bash "$role/.github/scripts/import-godot.sh" "$GODOT_BIN" "$GITHUB_WORKSPACE/$role" "$evidence/administrative/$role-import.log"
+            (
+              cd "$role"
+              test ! -e override.cfg
+              sha256sum --check "$evidence/administrative/$role.source.sha256"
+              sha256sum --check "$evidence/administrative/$role.compiled.sha256"
+              find scripts/csharp tools/csharp -type f -name '*.cs' -print | LC_ALL=C sort > "$evidence/administrative/$role.compile-paths-after-import.txt"
+            )
+            diff -u "$evidence/administrative/$role.compile-paths.txt" "$evidence/administrative/$role.compile-paths-after-import.txt"
+            # Only the82 predeclared absent sidecars for exact protected game
+            # sources may be generated. Tracked UIDs/source bytes stay immutable.
+            # Preserve the original manifest and append actual generated hashes;
+            # the unchanged C# native pin also guards any continued absence.
+            python3 -B "$helper/guard-import-uids.py" after "$GITHUB_WORKSPACE/$role" "$role" \
+              "$helper/generated-csharp-uids.json" "$evidence/administrative/$role.uids-before-import.json" \
+              "$evidence/administrative/$role.compile-paths-after-import.txt" "$evidence/administrative/$role.source.sha256" \
+              "$evidence/administrative/$role.uids-after-import.json" "$evidence/administrative/$role.generated-uids.sha256"
+            cat "$evidence/administrative/$role.generated-uids.sha256" >> "$evidence/administrative/$role.source.sha256"
+          done
+      - name: Pin immutable compiled inputs before any component process
+        run: |
+          set -euo pipefail
+          for role in baseline candidate; do
+            dotnet "$CURVATURE_VALIDATOR" pin "$GITHUB_WORKSPACE/$role" "$role" "$CURVATURE_EVIDENCE/$role.pin.json" \
+              > "$CURVATURE_EVIDENCE/administrative/$role-pin.out.log" 2> "$CURVATURE_EVIDENCE/administrative/$role-pin.err.log"
+            helper="$GITHUB_WORKSPACE/controller/.github/diagnostics/terrain-curvature-validation"
+            python3 -B "$helper/guard-import-uids.py" verify "$GITHUB_WORKSPACE/$role" "$role" \
+              "$helper/generated-csharp-uids.json" "$CURVATURE_EVIDENCE/administrative/$role.uids-after-import.json" \
+              "$CURVATURE_EVIDENCE/$role.pin.json" "$CURVATURE_EVIDENCE/administrative/$role.uids-pinned-before-native.json"
+          done
+      - name: Preserve the exact negative control and require the repaired rings pass
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          bash controller/.github/diagnostics/terrain-curvature-validation/run-components.sh \
+            "$GITHUB_WORKSPACE/baseline" "$GITHUB_WORKSPACE/candidate" "$CURVATURE_VALIDATOR" "$CURVATURE_EVIDENCE"
+      - name: Verify all source and compiled inputs after success or failure
+        if: always()
+        run: |
+          set -uo pipefail
+          evidence="$RUNNER_TEMP/terrain-curvature-seams"
+          status=0
+          for role in baseline candidate; do
+            if test -f "$evidence/administrative/$role.source.sha256"; then
+              (cd "$role" && sha256sum --check "$evidence/administrative/$role.source.sha256") > "$evidence/administrative/$role-final-source.log" 2>&1 || status=1
+            fi
+            if test -f "$evidence/administrative/$role.compiled.sha256"; then
+              (cd "$role" && sha256sum --check "$evidence/administrative/$role.compiled.sha256") > "$evidence/administrative/$role-final-compiled.log" 2>&1 || status=1
+            fi
+          done
+          if test -f "$evidence/administrative/validator.sha256"; then
+            sha256sum --check "$evidence/administrative/validator.sha256" > "$evidence/administrative/validator-final.log" 2>&1 || status=1
+          fi
+          if test -f "$evidence/administrative/controller-source.sha256"; then
+            (cd controller && sha256sum --check "$evidence/administrative/controller-source.sha256") > "$evidence/administrative/controller-final-source.log" 2>&1 || status=1
+          fi
+          git -C controller diff --exit-code > "$evidence/administrative/controller-final-diff.log" 2>&1 || status=1
+          printf 'final_source_compiled_status=%s\n' "$status" > "$evidence/administrative/final-status.txt"
+          exit "$status"
+      - name: Verify post-import sidecars against the same pinned native inputs
+        if: always()
+        run: |
+          set -uo pipefail
+          evidence="$RUNNER_TEMP/terrain-curvature-seams"
+          helper="$GITHUB_WORKSPACE/controller/.github/diagnostics/terrain-curvature-validation"
+          status=0
+          for role in baseline candidate; do
+            if test -f "$evidence/$role.pin.json" && test -f "$evidence/administrative/$role.uids-after-import.json"; then
+              python3 -B "$helper/guard-import-uids.py" verify "$GITHUB_WORKSPACE/$role" "$role" \
+                "$helper/generated-csharp-uids.json" "$evidence/administrative/$role.uids-after-import.json" \
+                "$evidence/$role.pin.json" "$evidence/administrative/$role.uids-final.json" || status=1
+            else
+              printf 'UID final verification unavailable for %s: import snapshot/native pin was not completed; no native success inferred.\n' "$role"
+            fi
+          done
+          exit "$status"
+      - name: Relay bounded original results without altering their status
+        if: always()
+        run: |
+          python3 -B - "$RUNNER_TEMP/terrain-curvature-seams" "$GITHUB_WORKSPACE" <<'PY'
+          import hashlib,json,pathlib,sys,uuid
+          root=pathlib.Path(sys.argv[1]); workspace=pathlib.Path(sys.argv[2])
+          token="curvature-relay-"+uuid.uuid4().hex
+          begin=("::stop-commands::"+token+"\n").encode()
+          finish=("\n::"+token+"::\n").encode()
+          cap=2*1024*1024
+          payload=bytearray(begin)
+          selected=[]; optional=[]
+          for label in ("baseline-rings","candidate-rings"):
+              stage=root/label
+              for name in ("outer.json","audit.json","audit.err.log","strict-runner.err.log","pre-inputs.err.log","post-inputs.err.log"):
+                  selected.append(stage/name)
+          for role in ("baseline","candidate"):
+              native=workspace/role/".godot/csharp_checks"
+              if native.is_dir():
+                  for directory in sorted(native.iterdir()):
+                      if directory.is_dir():
+                          selected.extend(sorted(directory.glob("*.err.log")))
+                          selected.extend(sorted(directory.glob("receipt.json")))
+                          selected.extend(sorted(directory.glob("*.semantic.json")))
+                          selected.extend(sorted(directory.glob("*.guard.json")))
+                          selected.extend(sorted(directory.glob("*.out.log")))
+                          optional.extend(sorted(directory.glob("*.engine.log")))
+          selected += [root/"administrative/baseline.uids-after-import.json",
+                       root/"administrative/candidate.uids-after-import.json"]
+          selected += optional
+          selected += [root/"administrative/final-status.txt"]
+          selected += [root/"uid-guard-checks.json",root/"adjudicator-checks.json",root/"administrative/validator-build.log",
+                       root/"administrative/baseline-build.log",root/"administrative/candidate-build.log"]
+          for path in selected:
+              if not path.is_file():
+                  row={"path":str(path),"available":False}; body=b""
+              else:
+                  size=path.stat().st_size; digest=hashlib.sha256()
+                  with path.open("rb") as stream:
+                      for chunk in iter(lambda:stream.read(65536),b""):digest.update(chunk)
+                  row={"path":str(path),"bytes":size,"sha256":digest.hexdigest(),"available":True}
+                  body=b""
+                  if size<=256*1024:
+                      with path.open("rb") as stream:body=stream.read(256*1024+1)
+                      if len(body)!=size or hashlib.sha256(body).hexdigest()!=row["sha256"]:raise SystemExit("Evidence changed during relay: "+str(path))
+                  row["complete_in_relay"]=bool(body) or size==0
+                  if size>256*1024:row["omission"]="Original file exceeds per-file relay cap; full bytes remain in artifact."
+              meta=(json.dumps(row,sort_keys=True,ensure_ascii=True)+"\n").encode()
+              if len(payload)+len(meta)+len(body)+1+len(finish)>cap:
+                  row["complete_in_relay"]=False
+                  row["omission"]="Original file retained in artifact; total relay cap reached."
+                  body=b"";meta=(json.dumps(row,sort_keys=True,ensure_ascii=True)+"\n").encode()
+              if len(payload)+len(meta)+1+len(finish)>cap:raise SystemExit("Bounded relay metadata cap exceeded.")
+              payload.extend(meta);payload.extend(body);payload.extend(b"\n")
+          payload.extend(finish)
+          if len(payload)>cap:raise SystemExit("Relay exceeded declared2MiB bound.")
+          sys.stdout.buffer.write(payload)
+          PY
+      - name: Preserve complete original native and validation evidence on every outcome
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: curvature-seam-component-evidence
+          if-no-files-found: warn
+          include-hidden-files: true
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/terrain-curvature-seams/**
+            baseline/.godot/csharp_checks/**
+            candidate/.godot/csharp_checks/**
+            baseline/data/csharp_check_rings_latest.json
+            baseline/data/csharp_runner_latest.json
+            candidate/data/csharp_check_rings_latest.json
+            candidate/data/csharp_runner_latest.json
+

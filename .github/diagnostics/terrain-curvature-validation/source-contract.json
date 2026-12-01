@@ -1,0 +1,230 @@
+{
+  "schema_version": 1,
+  "title": "Offline adjudication for the curvature seam regression",
+  "status": "Source-only proposal. No adjudicator build, pure-control execution, import, native baseline or native candidate has been performed by this proposal.",
+  "common_basis": {
+    "commit": "9ac9b480a611db1ae1b27b3032d4ddb47d3fd23e",
+    "tree": "c92b4ce58e05d64e3f484956753fa3430eebed9d",
+    "parent": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+    "scope": "The existing two owning-Variant corrections and saved-owner fixture are common to both roles. They are not a curvature delta or revalidated ownership proof."
+  },
+  "roles": {
+    "baseline": {
+      "commit": "e1a68a3a352b9c9d754aff8e626e540010baaaea",
+      "tree": "fbae5df0b1dcc2301d580645186222c3ecb558a6",
+      "parent": "9ac9b480a611db1ae1b27b3032d4ddb47d3fd23e",
+      "runtime_blob": "d1c4eb9d97e3c160f6024767c27ab8184f9f5c11",
+      "runtime_sha256": "626ae49d3709db1b398d4247c8031ba86c65ab39285221056dd154c27c213939",
+      "delta": "Only the shared TerrainMaterialShapeChecks fixture differs from the common basis."
+    },
+    "candidate": {
+      "commit": "702c1c35814663871c520ec519ff9878a40f99c8",
+      "tree": "60db0262af9817b905ce8c6b5f0847b29dc7996c",
+      "parent": "e1a68a3a352b9c9d754aff8e626e540010baaaea",
+      "runtime_blob": "60d8b69c696dcfe6625fe6fd087e19668aef578f",
+      "runtime_sha256": "e8dcda75f869774e05ff7411ea08b09bc8c749f97908bc5969233d182603e997",
+      "delta": "Only TerrainRingTransitions changes at runtime; the two additional published proposal documents are outside runtime inputs."
+    }
+  },
+  "runtime_path": "scripts/csharp/terrain/TerrainRingTransitions.cs",
+  "shared_fixture": {
+    "path": "tools/csharp/TerrainMaterialShapeChecks.cs",
+    "blob": "7f3f0104ffaa2d5d9ec6aacb2d28d9909623390e",
+    "sha256": "04798aff49619cd884477a9c52a2ae0a23ea2d7bb52227b75c91ea0aafbd0447",
+    "bytes": 29653,
+    "original_blob": "8eedff885c863a64f65c89954f717203d3c233e1",
+    "scope": "Removing the added Run invocation and appended curvature helpers restores the original fixture byte for byte. No quiet host, relaxed assertion or exception filter is introduced."
+  },
+  "source_files": [
+    {
+      "path": ".github/diagnostics/terrain-curvature-validation/Program.cs",
+      "blob": "3fc5ff915ac863e470bf5968d1720af685b4516a",
+      "sha256": "5cb73f6eab9364f4776a8803304ca0496223f865f8574cbfd973b2c831523969",
+      "bytes": 31335
+    },
+    {
+      "path": ".github/diagnostics/terrain-curvature-validation/CurvatureValidationChecks.cs",
+      "blob": "3a94317a768ddb199fe15778567b6fbab37fad43",
+      "sha256": "38216b3ce2a9ac451a55bc2c3520bb53d48e6309728aad865fa2179045d257a0",
+      "bytes": 27197
+    },
+    {
+      "path": ".github/diagnostics/terrain-curvature-validation/TerrainCurvatureValidation.csproj",
+      "blob": "5eef4cfc77425e888144e9c43e28b062a2d23778",
+      "sha256": "6a216497abba5be834bf934c07babb3f7535f05bb50ca980760c1628e8594599",
+      "bytes": 591
+    },
+    {
+      "path": ".github/diagnostics/terrain-curvature-validation/contract/NativeCheckGuards.cs",
+      "blob": "593140ee889f9a9b4e8e3db2225707f3e86db4a4",
+      "sha256": "9bcdd7759fb76295a6246ce430a00dc98fe1e408a8ab04fe8f4210e73a774442",
+      "bytes": 9546,
+      "source_path": "tools/csharp-runner/NativeCheckGuards.cs"
+    },
+    {
+      "path": ".github/diagnostics/terrain-curvature-validation/contract/ThroughputCapture.cs",
+      "blob": "ec5f1e087aaeaeaa3e2d5f137acbcd92b98407dc",
+      "sha256": "02c586deeddc92a39a05d06c005d5958ba3ff1609be78df2b74d0752ffca6409",
+      "bytes": 29028,
+      "source_path": "tools/csharp-runner/ThroughputCapture.cs"
+    }
+  ],
+  "unchanged_entry": {
+    "runner_path": "tools/csharp-runner/Program.cs",
+    "runner_blob": "e8bde014a65e7eacbabc7061419012973e1776e9",
+    "mode": "rings",
+    "scene": "res://tools/csharp/migration_checks.tscn",
+    "scene_blob": "13b61282694bff6eb60d1c347ea1687a10a47e7e",
+    "user_args": [
+      "rings-only"
+    ],
+    "headless": true,
+    "deadline_seconds": 180,
+    "memory_limit_mib": 2048,
+    "memory_sample_period_ms": 500,
+    "report": "data/csharp_check_rings_latest.json",
+    "runner_report": "data/csharp_runner_latest.json",
+    "host_blob": "13bcbaa63e53fc7aeb2851d8faf870ad4225d97c",
+    "evidence_blob": "4255f0aa0950bf180a199883538959e110820016",
+    "ring_checks_blob": "87f07dad59c9d2bfbd243b1340916c6833e8c72f",
+    "distant_checks_blob": "f78e72a448dc01f8d8dabf6fe08674a0e0556562",
+    "environment": {
+      "PREDATOR_ISLE_TEST_RENDER_METHOD": "must be absent or empty; exclusively headless mode",
+      "PREDATOR_ISLE_TEST_MEMORY_MIB": "absent/default or exactly2048",
+      "override_cfg": "must be absent"
+    }
+  },
+  "toolchain": {
+    "framework": "net8.0",
+    "sdk": "8.0.428",
+    "engine": "Godot4.6.1-stable mono Linux x86_64",
+    "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+    "engine_zip_sha256": "3708d74f19a66b7139f6ba0055ccab0bbc2ed771c3752426fe59046c1b086a17",
+    "scope": "Pure offline utility; its copied guard/capture contract sources are compiled locally. No archived binary or game assembly is loaded by the adjudicator; PEReader reads metadata only."
+  },
+  "baseline_control": {
+    "classification": "expected_original_assertion_rejection",
+    "native_passed": false,
+    "native_exit_code": 1,
+    "outer_runner_exit_code": 1,
+    "semantic_passed": false,
+    "strict_guard_passed": false,
+    "expected_assertion": "Equal canonical boundary height, normal and slope retained two material curvatures",
+    "expected_exception_first_line": "System.InvalidOperationException: Equal canonical boundary height, normal and slope retained two material curvatures",
+    "expected_scanner_line": "ERROR: System.InvalidOperationException: Equal canonical boundary height, normal and slope retained two material curvatures",
+    "diagnostic_inventory": {
+      "stdout": 0,
+      "stderr": 1,
+      "engine_log": 1,
+      "recomputed_total": 2,
+      "meaning": "One unchanged GD.PushError is represented in two independently retained native log streams. Both copies remain scanner failures, not suppressed errors."
+    },
+    "semantic_exception_checks": "Exact first line and the seven pinned call-chain methods; optional portable-PDB locations must identify the matching file under the pinned project root. The complete semantic exception string must also occur verbatim after ERROR in both stderr and engine log.",
+    "host_flow": "MigrationChecks.Require increments _checks and throws InvalidOperationException. The unchanged catch pushes error.ToString, writes failed rings evidence, and requests native exit1. Generic runner remains failed and its exact guard is independently recomputed.",
+    "local_fixture_prefix": {
+      "old_shape_require_calls": 279,
+      "analytic_preconditions": 2,
+      "failing_local_require_ordinal": 282,
+      "scope": "This is the shape helper's local count, not a guessed overall rings assertion count. The real overall count is recorded and must be at least282."
+    },
+    "no_other_failures": "All additional scanner diagnostics, missing evidence, environment exception diagnostics, different failures/exits, lifecycle failures, changed inputs, or wrong exception/call-chain details reject adjudication. The generic guard's global certificate policy is unchanged; this finite component additionally admits no such environment exception.",
+    "primary_error_format_sources": [
+      {
+        "repository": "godotengine/godot",
+        "ref": "4.6.1-stable",
+        "path": "modules/mono/glue/GodotSharp/GodotSharp/Core/GD.cs",
+        "blob": "b6073c5cfc98a3b3ee008f949214bbbcb06d8745",
+        "scope": "PushError(string) passes the complete string to ErrPrintError with ERR_HANDLER_ERROR."
+      },
+      {
+        "repository": "godotengine/godot",
+        "ref": "4.6.1-stable",
+        "path": "modules/mono/glue/runtime_interop.cpp",
+        "blob": "b1f52e15306ef447473dbf03a7b93b8d98efc194",
+        "scope": "godotsharp_err_print_error forwards the same error payload."
+      },
+      {
+        "repository": "godotengine/godot",
+        "ref": "4.6.1-stable",
+        "path": "core/io/logger.cpp",
+        "blob": "c9625354d25c352915b22da9e5a61574bb43f55d",
+        "scope": "Logger.log_error prints error type, colon, and the complete multiline error details before its call-site context."
+      }
+    ],
+    "status": "Predeclared source-derived negative-control format; actual native evidence has not yet been observed. An unexpected actual format fails closed and must be investigated, not silently accepted."
+  },
+  "candidate_acceptance": {
+    "native_exit_code": 0,
+    "outer_runner_exit_code": 0,
+    "semantic_passed": true,
+    "strict_guard_passed": true,
+    "runtime_error_line_count": 0,
+    "environment_exception_count": 0,
+    "success_marker": "Exactly one C# ring checks passed: <actual semantic checks> in native stdout.",
+    "complete_route": "The unchanged host writes successful rings evidence and marker only after CaveTerrainSeamChecks and the complete TerrainRingChecks route return. Candidate checks must exceed the observed baseline count; no full-count value is guessed.",
+    "prior_control": "A validated baseline adjudication must precede the candidate, identify the exact baseline source/fixture/runtime, retain native1/strict failure and the expected two scanner copies, and retain its original game PE/MVID.",
+    "cross_role_sources": "All semantic source hashes must match across roles after excluding exactly res://scripts/csharp/terrain/TerrainRingTransitions.cs. Digest is SHA256 of UTF8 System.Text.Json serialization of a StringComparer.Ordinal SortedDictionary without indentation; original complete semantic maps are retained as evidence.",
+    "no_payload_cross_equality": "The curvature fix intentionally changes the corrected UV lane; exact expected channel and GPU-page equality is asserted by the shared fixture, not by pretending baseline/candidate payloads should be identical."
+  },
+  "evidence_contract": {
+    "pin": "Capture exact native input inventory and launcher source/PE inventory after import/build, reject unknown runtime/shared fixture/common owner source blobs and any override, record game PE/MVID and tool identities.",
+    "before_after": "Read the actual strict runner's before/after input snapshots and guard verdict. Require both snapshots without errors, equal native inputs/counts, matching engine/launcher/game identity, positive PID, joined/drained native process, and after-snapshot bracket after exit/drain. Recompute the unmodified NativeCheckGuards verdict and compare complete saved JSON.",
+    "fresh_bytes": "Fresh semantic utc and archived file mtime must fall within the existing2-second report allowance around actual native execution. Original latest semantic and preserved semantic copy hashes must match; original latest runner receipt and archived receipt bytes must match.",
+    "executed_module": "Require MigrationEvidence assembly_identity MVID and SHA to match the pinned on-disk PE; require its exact successful association message. Read PE metadata only in the offline tool.",
+    "native_bounds": "Actual recorded native interval must be ordered and no longer than180seconds; original500ms sampled private limit remains2GiB. Null unsampled memory is preserved as unsampled, not asserted to be a measured zero.",
+    "outer_receipt_fields": [
+      "runner_exit_code",
+      "pre_guard_exit_code",
+      "post_guard_exit_code",
+      "source_check_exit_code",
+      "compiled_check_exit_code",
+      "started_utc",
+      "completed_utc"
+    ],
+    "outer_guard_results": "All four guard status fields must be actual0, and outer timestamps bracket the runner. Root's transport preserves actual runner exit rather than tee/pipe status.",
+    "artifacts": "Hash and record raw native stdout/stderr/engine log, semantic original/copy, receipt original/copy, pin, outer receipt, guard, before/after input JSON and prior baseline audit when present. Required text files are bounded at16MiB; no truncation is accepted.",
+    "scope_limits": "On-disk endpoint snapshots do not prove absence of transient between-snapshot changes, inventory every imported/art asset, or establish a true peak. Required Git role commits/trees are separately enforced by the workflow, not inferred from constant strings."
+  },
+  "commands": {
+    "directory": ".github/diagnostics/terrain-curvature-validation",
+    "build": "dotnet build .github/diagnostics/terrain-curvature-validation/TerrainCurvatureValidation.csproj --configuration Release -warnaserror -nodeReuse:false -p:UseSharedCompilation=false",
+    "checks": "dotnet <validator.dll> checks <fresh-output>/adjudicator-checks.json",
+    "pin": "dotnet <validator.dll> pin <project> baseline|candidate <fresh-role-pin.json>",
+    "verify": "dotnet <validator.dll> verify <project> <role-pin.json> <fresh-verification.json>",
+    "baseline_audit": "dotnet <validator.dll> audit <baseline-project> <baseline-pin.json> baseline rings <actual-outer.json> <fresh-baseline-audit.json>",
+    "candidate_audit": "dotnet <validator.dll> audit <candidate-project> <candidate-pin.json> candidate rings <actual-outer.json> <validated-baseline-audit.json> <fresh-candidate-audit.json>",
+    "native": "(cd <exact-role-project> && dotnet tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll rings)",
+    "output_tags": [
+      "CURVATURE_VALIDATION_CHECKS",
+      "CURVATURE_VALIDATION_PIN",
+      "CURVATURE_VALIDATION_INPUTS",
+      "CURVATURE_VALIDATION_RESULT"
+    ],
+    "exit_meaning": "Adjudicator exit0 means the evidence matches its declared role. Baseline still explicitly has native_passed=false, native1, semanticfalse, guardfalse. This is not a blanket expected-failure filter or a rewritten generic runner result."
+  },
+  "pure_controls": {
+    "status": "Uncompiled and unexecuted; actual control count/results will be supplied by the utility's own JSON, not guessed here.",
+    "provenance": "Adapted the previously reviewed cliff offline evidence skeleton; original NativeCheckGuards and ThroughputCapture implementations remain byte-identical.",
+    "families": [
+      "actual exit/nonzero versus semantic bits",
+      "additional errors/leak warnings including singular RID/ObjectDB/resource forms",
+      "exact assertion, exception type, call-chain and source locations",
+      "one complete fixed error in each required native log with no pass marker",
+      "candidate success marker/count and prior negative-control identity",
+      "engine/game/runner/loaded-MVID and common-source mismatches",
+      "source/count/override errors and before/after guard consistency",
+      "stale or changed semantic/receipt bytes and duplicate JSON fields",
+      "join/drain/outer guard/time/memory bounds",
+      "ordinary benign observation text remains distinct from actual diagnostic lines"
+    ],
+    "mutation_policy": "All synthetic JSON mutations are parsed before evaluation, including refreshed integer guard fields; each negative control must fail for its intended reason. File-copy controls use isolated temporary files only.",
+    "scope": "No Godot launch, process lifecycle execution, rendering, sampling or performance acceptance is performed by these pure controls."
+  },
+  "review_limits": [
+    "Runtime and shared fixture source review found no concrete blocker; source review is not compile/native proof.",
+    "Fixture tests CPU/array products and GPU-page bytes, not actual Vulkan/rendered output.",
+    "Negative finite/clamp cases and exact unaffected-channel bytes are covered. No constructed signed-zero or NaN fixture is claimed; logical equality retains target signed zero.",
+    "Canonical boundary analytic counterexample is not a proof of matching independent coarse-lattice interior material classification.",
+    "No benchmark, whole-world appearance, finalizer-crash fix or performance claim."
+  ]
+}
