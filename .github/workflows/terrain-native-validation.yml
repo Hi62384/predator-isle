@@ -125,34 +125,49 @@ jobs:
         timeout-minutes: 6
         run: |
           dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- blob authority
-      - name: Verify general scene and gameplay migration on a virtual display
+      - name: Install and verify software graphics drivers for virtual-display checks
+        id: graphics
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
-        timeout-minutes: 6
+        timeout-minutes: 5
         run: |
-          if ! command -v xvfb-run >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y xvfb libgl1-mesa-dri
-          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri libglx-mesa0 libvulkan1 mesa-vulkan-drivers vulkan-tools
+          ICD="$(find /usr/share/vulkan/icd.d -type f -name 'lvp_icd*.json' -print -quit)"
+          test -n "$ICD"
+          VK_DRIVER_FILES="$ICD" xvfb-run -a vulkaninfo --summary > "$RUNNER_TEMP/terrain-native-vulkaninfo.txt"
+          cat "$RUNNER_TEMP/terrain-native-vulkaninfo.txt"
+          grep -Eq '^[[:space:]]*VK_KHR_surface[[:space:]]*:' "$RUNNER_TEMP/terrain-native-vulkaninfo.txt"
+          echo "VK_DRIVER_FILES=$ICD" >> "$GITHUB_ENV"
+      - name: Verify general scene and gameplay migration on a virtual display
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' && steps.graphics.outcome == 'success' }}
+        timeout-minutes: 6
+        env:
+          PREDATOR_ISLE_TEST_RENDER_METHOD: 'gl_compatibility'
+        run: |
           LIBGL_ALWAYS_SOFTWARE=1 PREDATOR_ISLE_TEST_DUMMY_AUDIO=1 xvfb-run -a \
             dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- general
       - name: Verify Compatibility shaders and GPU/CPU numerical parity under Mesa
-        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' && steps.graphics.outcome == 'success' }}
         timeout-minutes: 20
         env:
           # Bound llvmpipe threads independently of Godot's shader workers.
           LP_NUM_THREADS: '2'
+          PREDATOR_ISLE_TEST_RENDER_METHOD: 'gl_compatibility'
         run: |
-          if ! command -v xvfb-run >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y xvfb libgl1-mesa-dri
-          fi
           LIBGL_ALWAYS_SOFTWARE=1 PREDATOR_ISLE_TEST_DUMMY_AUDIO=1 xvfb-run -a \
             dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- \
               gpu-queues gpu-sampler gpu-vertex gpu-extension gpu-terrain
-          # Full original/candidate spatial programs need a separate bounded
-          # compiler allowance. The existing GPU checks retain their 2-GiB gate.
-          # Godot submits Vulkan compiler work to its worker pool. A temporary
-          # test-only override also bounds that pool on high-core-count hosts.
+      - name: Verify Compatibility material and cave scene parity under Mesa
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' && steps.graphics.outcome == 'success' }}
+        timeout-minutes: 20
+        env:
+          LP_NUM_THREADS: '2'
+          PREDATOR_ISLE_TEST_RENDER_METHOD: 'gl_compatibility'
+        run: |
+          # Full original/candidate spatial programs retain their separate
+          # bounded compiler allowance. Earlier GPU checks retain 2 GiB.
+          # Run this independently so a numerical failure cannot skip cave
+          # and material coverage. Bound the test-only compiler worker pool.
           test ! -e override.cfg
           trap 'rm -f override.cfg' EXIT
           cat > override.cfg <<'CFG'

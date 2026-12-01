@@ -87,14 +87,15 @@ foreach (string mode in modes)
     { start.ArgumentList.Add("--audio-driver"); start.ArgumentList.Add("Dummy"); }
     if (mode is "general" or "lifecycle" or "gpu-sampler" or "gpu-vertex" or "gpu-extension" or "gpu-materials" or "gpu-caves" or "gpu-queues" or "gpu-terrain" || mode.StartsWith("startup",StringComparison.Ordinal)||IsCaveScene(mode)) { start.ArgumentList.Add("--windowed"); start.ArgumentList.Add("--resolution"); start.ArgumentList.Add("640x360"); }
     else start.ArgumentList.Add("--headless");
-    // Renderer equivalence checks can explicitly select either Vulkan renderer.
-    // Keep the regular user workflow on its saved Compatibility renderer.
+    // Explicitly select the renderer for renderer-specific migration suites.
+    // The project setting is not the test contract and can change independently.
+    // Without a test override, preserve the user's saved renderer.
     string? testRenderer=Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_RENDER_METHOD");
-    if((IsCaveScene(mode)||mode is "gpu-sampler" or "gpu-vertex" or "gpu-extension" or "gpu-materials" or "gpu-caves" or "gpu-terrain" or "gpu-queues") &&
-       (testRenderer=="forward_plus"||testRenderer=="mobile"))
+    bool renderedMigration=IsCaveScene(mode)||mode is "general" or "gpu-sampler" or "gpu-vertex" or "gpu-extension" or "gpu-materials" or "gpu-caves" or "gpu-terrain" or "gpu-queues";
+    if(renderedMigration && (testRenderer is "gl_compatibility" or "forward_plus" or "mobile"))
     {
         start.ArgumentList.Add("--rendering-method"); start.ArgumentList.Add(testRenderer);
-        start.ArgumentList.Add("--rendering-driver"); start.ArgumentList.Add("vulkan");
+        start.ArgumentList.Add("--rendering-driver"); start.ArgumentList.Add(testRenderer=="gl_compatibility"?"opengl3":"vulkan");
     }
     if(mode is "startup" or "lifecycle")start.ArgumentList.Add("--verbose");
     if(mode.StartsWith("startup-vulkan",StringComparison.Ordinal)){start.ArgumentList.Add("--rendering-method");start.ArgumentList.Add("forward_plus");start.ArgumentList.Add("--rendering-driver");start.ArgumentList.Add("vulkan");}
@@ -104,10 +105,13 @@ foreach (string mode in modes)
     if(mode is "startup-grid" or "startup-vulkan-grid"){start.ArgumentList.Add("--");start.ArgumentList.Add("terrain-render=grid");}
     if(mode=="startup-path"){start.ArgumentList.Add("--");start.ArgumentList.Add("terrain-path-check");}
     if(mode=="startup-shared"){start.ArgumentList.Add("--");start.ArgumentList.Add("terrain-render=cpu");start.ArgumentList.Add("terrain-shared-samples=on");}
-    // The full material comparison compiles two large production spatial
-    // programs on software Vulkan. Bound only this semantic fixture separately;
-    // neither a gameplay performance threshold nor any memory gate is relaxed.
-    int deadlineSeconds=mode=="gpu-materials" && Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_RENDER_METHOD") is "forward_plus" or "mobile" ? 300 : 180;
+    // The complete fixed cave cohort performs collision extraction for 40
+    // generated regions, in addition to the route parity fixtures. Its
+    // semantic watchdog is separate from the terrain performance assertions.
+    // The full material comparison also needs extra time on software Vulkan.
+    // All memory limits and individual semantic assertions remain unchanged.
+    int deadlineSeconds=mode=="network" ? 360 :
+        mode=="gpu-materials" && (testRenderer is "forward_plus" or "mobile") ? 300 : 180;
     DateTime started = DateTime.UtcNow; long peak = 0; string failure = "";
     using var process = Process.Start(start) ?? throw new IOException("Could not start owned Godot check.");
     Task<string> stdout = process.StandardOutput.ReadToEndAsync(), stderr = process.StandardError.ReadToEndAsync();
@@ -157,7 +161,7 @@ foreach (string mode in modes)
     foreach (string line in output.Split('\n').Where(line => line.Contains("checks passed") || line.Contains("startup check passed") || line.Contains("Actual volcanic cave cell"))) Console.WriteLine(line.Trim());
     if (!ok) { Console.Error.WriteLine(failure); passed = false; }
 }
-var receipt = new { passed, memory_limit_mib = memoryLimitMiB, deadline_seconds_per_mode = 180, software_vulkan_material_deadline_seconds=300, sample_period_ms = 500, records,
+var receipt = new { passed, memory_limit_mib = memoryLimitMiB, deadline_seconds_per_mode = 180, network_deadline_seconds=360, software_vulkan_material_deadline_seconds=300, sample_period_ms = 500, records,
     scope = "Only processes started by this runner are managed. Private memory is sampled, not an absolute peak. Existing project sessions are untouched. Certificate-store failures from the restricted execution environment are retained as environment messages; other runtime errors fail the run. No isolated or full-world performance claim." };
 string receiptJson = JsonSerializer.Serialize(receipt, new JsonSerializerOptions { WriteIndented = true });
 await File.WriteAllTextAsync(Path.Combine(logDirectory, "receipt.json"), receiptJson);

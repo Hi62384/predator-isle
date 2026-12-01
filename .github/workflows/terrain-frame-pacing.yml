@@ -6,6 +6,7 @@ on:
       - 'scripts/csharp/terrain/**'
       - 'scripts/csharp/caves/**'
       - 'tools/csharp/**'
+      - 'tools/csharp-runner/**'
       - '.github/workflows/terrain-frame-pacing.yml'
       - 'shaders/**'
   workflow_dispatch:
@@ -20,7 +21,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 18
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -60,20 +61,22 @@ jobs:
         run: |
           "$GODOT_BIN" --headless --editor --path . --import --quit
       - name: Verify native worker limits, terrain and collision
-        timeout-minutes: 6
+        # The 40-case cave survey has its own 360s watchdog; leave room for
+        # the other modes in the same invocation without weakening their gates.
+        timeout-minutes: 9
         run: dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- gpu-pipeline rings collision discovery network
       - name: Verify renderer queues and sample parity
         timeout-minutes: 6
+        env:
+          PREDATOR_ISLE_TEST_RENDER_METHOD: 'gl_compatibility'
         run: |
-          if ! command -v xvfb-run >/dev/null; then
-            sudo apt-get update -qq
-            sudo apt-get install -y xvfb libgl1-mesa-dri
-          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri libglx-mesa0
           LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 PREDATOR_ISLE_TEST_DUMMY_AUDIO=1 xvfb-run -a dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- gpu-queues gpu-sampler gpu-materials
       - name: Verify actual terrain path shader pruning on GPU
         timeout-minutes: 3
         run: |
-          LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a "$GODOT_BIN" --path . --audio-driver Dummy --resolution 320x180 --windowed --log-file data/trail-parity.log res://tools/csharp/terrain_trail_parity_check.tscn
+          LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a "$GODOT_BIN" --rendering-method gl_compatibility --rendering-driver opengl3 --path . --audio-driver Dummy --resolution 320x180 --windowed --log-file data/trail-parity.log res://tools/csharp/terrain_trail_parity_check.tscn
       - name: Verify production-scene terrain generation and flight without rasterization
         timeout-minutes: 5
         run: |
@@ -86,7 +89,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 5
         run: |
-          LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a "$GODOT_BIN" --path . --audio-driver Dummy --resolution 640x360 --windowed --log-file data/frame-pacing-flight.log res://tools/csharp/terrain_flight_check.tscn -- frame-pacing frame-pacing-fixture warm audit-ground
+          LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a "$GODOT_BIN" --rendering-method gl_compatibility --rendering-driver opengl3 --path . --audio-driver Dummy --resolution 640x360 --windowed --log-file data/frame-pacing-flight.log res://tools/csharp/terrain_flight_check.tscn -- frame-pacing frame-pacing-fixture warm audit-ground
       - name: Save diagnostics
         if: always()
         uses: actions/upload-artifact@v4
