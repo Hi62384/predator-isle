@@ -21,6 +21,8 @@ GLIBC_NAMES = {
 }
 MAX_UNCOMPRESSED = 256 * 1024 * 1024
 MAX_ARCHIVE = 64 * 1024 * 1024
+PACKAGE_SPEC = re.compile(r"[a-z0-9][a-z0-9+.-]+(?::[a-z0-9][a-z0-9-]*)?")
+OWNERSHIP_RESOLUTIONS = []
 
 
 def run(*args):
@@ -56,16 +58,76 @@ def dependencies(path):
     return result
 
 
+def ownership_lines(text, queried_path):
+    """Diversion notices describe redirection, not an installed file owner."""
+    owners, diversions = [], []
+    for line in text.splitlines():
+        if line.startswith(("diversion by ", "local diversion ")):
+            diversions.append(line)
+            continue
+        packages, separator, claimed_path = line.rpartition(": ")
+        if not separator or claimed_path != queried_path:
+            continue
+        values = packages.split(", ")
+        if not values or not all(PACKAGE_SPEC.fullmatch(value) for value in values):
+            continue
+        owners.extend(values)
+    return list(dict.fromkeys(owners)), diversions
+
+
+def resolve_owner(choices, search, installed):
+    """Pure lookup orchestration, with deterministic regression fixtures."""
+    queries = []
+    for candidate in choices:
+        code, output = search(candidate)
+        names, diversions = ownership_lines(output, candidate) if code == 0 else ([], [])
+        valid = list(dict.fromkeys(value for name in names if (value := installed(name)) is not None))
+        queries.append({"path": candidate, "search_exit": code, "owner_records": names,
+                        "installed_owners": valid, "diversion_notices": diversions})
+        if len(valid) > 1:
+            raise RuntimeError("Ambiguous installed file ownership: " + json.dumps(queries))
+        if valid:
+            return {"package": valid[0], "matched_path": candidate, "queries": queries}
+    raise RuntimeError("No genuine installed package owns an exact source path: " + json.dumps(queries))
+
+
+def installed_package(name):
+    process = subprocess.run(["dpkg-query", "-W", "-f=${binary:Package}\t${db:Status-Abbrev}", name],
+                             text=True, capture_output=True)
+    if process.returncode != 0:
+        return None
+    fields = process.stdout.rstrip("\n").split("\t")
+    if len(fields) != 2 or fields[1].strip() != "ii" or not PACKAGE_SPEC.fullmatch(fields[0]):
+        return None
+    actual = fields[0]
+    if (":" in name and actual != name) or (":" not in name and actual.split(":")[0] != name):
+        return None
+    return actual
+
+
 def owner(path):
-    # dpkg can record /lib even on usr-merged installations.
-    choices = [str(path), str(path.resolve())]
-    if str(path).startswith("/usr/lib/"):
-        choices.append(str(path)[4:])
-    for candidate in dict.fromkeys(choices):
-        process = subprocess.run(["dpkg-query", "-S", candidate], text=True, capture_output=True)
-        if process.returncode == 0:
-            return process.stdout.split(": ", 1)[0].splitlines()[0]
-    raise RuntimeError("Installed package owner is unknown: " + str(path))
+    # Attribute the actual copied binary first, then equivalent usr-merge
+    # aliases. Never infer ownership from a diversion's package description.
+    resolved = path.resolve(strict=True)
+    choices = []
+    for source in (resolved, path.absolute()):
+        names = [str(source)]
+        for old, new in (("/usr/lib/", "/lib/"), ("/usr/bin/", "/bin/"), ("/usr/sbin/", "/sbin/")):
+            if str(source).startswith(old):
+                names.append(new + str(source)[len(old):])
+            elif str(source).startswith(new):
+                names.append(old + str(source)[len(new):])
+        for candidate in names:
+            if candidate not in choices and Path(candidate).resolve(strict=False) == resolved:
+                choices.append(candidate)
+
+    def search(candidate):
+        process = subprocess.run(["dpkg-query", "-S", "--", candidate], text=True, capture_output=True)
+        return process.returncode, process.stdout
+
+    result = resolve_owner(choices, search, installed_package)
+    OWNERSHIP_RESOLUTIONS.append({"source": str(path), "resolved_source": str(resolved), **result})
+    return result["package"]
 
 
 def main():
@@ -75,6 +137,7 @@ def main():
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     receipt = {"started_utc": datetime.now(timezone.utc).isoformat(), "passed": False,
+               "package_ownership": OWNERSHIP_RESOLUTIONS,
                "scope": "Installed debugger packaging and Python self-test only; no application or inferior launched."}
     try:
         assert platform.machine() == "x86_64", "This private bundle targets Linux x86_64"

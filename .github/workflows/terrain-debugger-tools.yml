@@ -31,6 +31,7 @@ jobs:
       - name: Package private dependencies and verify relocated Python
         timeout-minutes: 6
         run: |
+          /usr/bin/python3.12 .github/debugger-tools/test_package_owners.py
           /usr/bin/python3.12 .github/debugger-tools/package.py \
             --output "$RUNNER_TEMP/debugger-tools-artifact"
       - name: Preserve package and all packaging outcomes
