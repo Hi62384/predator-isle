@@ -53,7 +53,7 @@ Queue-to-task-entry wall totals were 645.406934/654.365973 ms over 441 jobs. Nat
 
 The probes themselves cost time and allocations. Reported overhead is partial and must not be subtracted to invent an uninstrumented result. Global GC pause/count deltas overlap threads and nested scopes and cannot be assigned to individual phases as GC CPU.
 
-## Exact preserved evidence and remaining recovery
+## Exact preserved evidence and completed recovery
 
 `selected-evidence.json` retains 32 complete original files with their exact text, original byte counts and SHA-256 hashes. Root independently verified each extracted complete payload. These include both raw throughput profiles, strict native receipts, owned launcher receipts, pre/post checks, detailed validation summaries and the final pair receipt. `job.log` is the complete original job log, unchanged.
 
@@ -68,4 +68,4 @@ Both histories remain complete in artifact 15524554925. Its archive is 9,524,927
 
 The accompanying read-only recovery copies exactly those two original scalar histories after checking the completed source run, artifact identity, full archive bytes/hash, safe member names and both original history byte/hash identities. It permits at most 4 MiB selected text and 8 MiB encoded console output, including relay markers. It never executes archived code, builds a game or launches a native sample. This makes startup and movement snapshots plus the terminal worst-job/publication records available for inspection without replaying either process.
 
-The full history interpretation and exact startup-stage attribution remain pending that recovery. The complete diagnostic source and first-pair result are durably checkpointed here; the repair PR head and main are unchanged.
+That read-only recovery completed successfully in run 46723099624. Both original histories and the descriptive startup/subsequent-work analysis are now preserved in [history-recovery](../history-recovery/README.md). Almost all observed numerical CPU difference precedes initial settlement; this does not establish its cause or change the original performance failure. The repair PR head and main are unchanged.
