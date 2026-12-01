@@ -1,0 +1,137 @@
+﻿2026-12-01T22:19:23.5202988Z Current runner version: '2.338.2'
+2026-12-01T22:19:23.5254514Z ##[group]Runner Image Provisioner
+2026-12-01T22:19:23.5255416Z Hosted Compute Agent
+2026-12-01T22:19:23.5256198Z Version: 20261111.635
+2026-12-01T22:19:23.5256886Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-01T22:19:23.5257654Z Build Date: 2026-11-11T01:49:01Z
+2026-12-01T22:19:23.5258441Z Worker ID: {439cffb2-2c2d-448e-8175-7d4a9326cbaa}
+2026-12-01T22:19:23.5259222Z Region: eastus
+2026-12-01T22:19:23.5259802Z Cloud: Azure
+2026-12-01T22:19:23.5260416Z ##[endgroup]
+2026-12-01T22:19:23.5261936Z ##[group]Operating System
+2026-12-01T22:19:23.5263078Z Ubuntu
+2026-12-01T22:19:23.5263674Z 24.04.5
+2026-12-01T22:19:23.5264274Z LTS
+2026-12-01T22:19:23.5264884Z ##[endgroup]
+2026-12-01T22:19:23.5265499Z ##[group]Runner Image
+2026-12-01T22:19:23.5266160Z Image: ubuntu-24.04
+2026-12-01T22:19:23.5266774Z Version: 20261129.29.1
+2026-12-01T22:19:23.5268143Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-01T22:19:23.5269756Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-01T22:19:23.5270784Z ##[endgroup]
+2026-12-01T22:19:23.5272082Z ##[group]GITHUB_TOKEN Permissions
+2026-12-01T22:19:23.5275278Z Actions: read
+2026-12-01T22:19:23.5275966Z Contents: read
+2026-12-01T22:19:23.5276554Z Metadata: read
+2026-12-01T22:19:23.5277180Z ##[endgroup]
+2026-12-01T22:19:23.5279714Z Secret source: Actions
+2026-12-01T22:19:23.5280820Z Cache mode: write
+2026-12-01T22:19:23.5281742Z Prepare workflow directory
+2026-12-01T22:19:23.5616911Z Prepare all required actions
+2026-12-01T22:19:23.5721971Z Complete job name: recover (cliff-provision)
+2026-12-01T22:19:23.6842415Z ##[group]Run set -euo pipefail
+2026-12-01T22:19:23.6843482Z [36;1mset -euo pipefail[0m
+2026-12-01T22:19:23.6844599Z [36;1mpython3 - <<'PY'[0m
+2026-12-01T22:19:23.6845601Z [36;1mimport hashlib, io, json, os, pathlib, secrets, urllib.error, urllib.request, zipfile[0m
+2026-12-01T22:19:23.6846729Z [36;1mREPO = "Hi62384/predator-isle"[0m
+2026-12-01T22:19:23.6847424Z [36;1mCASES = [[0m
+2026-12-01T22:19:23.6848775Z [36;1m    ("island-cohort", 46754407439, 15544158257, "d634bec69f2a6b3eabebdf58d9410856a91c3e92", 9075054, "168cfd9b974b38d4d458263756b0c0821b707f54bb82b36a73633544ac35beaa"),[0m
+2026-12-01T22:19:23.6851118Z [36;1m    ("configuration-owner", 46753393732, 15545221352, "9ac9b480a611db1ae1b27b3032d4ddb47d3fd23e", 1132220, "bc48734178463b18673b61bdbdfe079c5c6292f81f99d9aef803d26392f29eb7"),[0m
+2026-12-01T22:19:23.6853697Z [36;1m    ("cliff-provision", 46755771652, 15545018404, "f6f415d729cd4b5e878cc4fb2fbce63b93f889b6", 6840839, "99f08e9e3b608e51a383872da27dca1858d1091222bfaea0994afe665a5920b7"),[0m
+2026-12-01T22:19:23.6855251Z [36;1m][0m
+2026-12-01T22:19:23.6855963Z [36;1mclass NoRedirect(urllib.request.HTTPRedirectHandler):[0m
+2026-12-01T22:19:23.6857061Z [36;1m    def redirect_request(self, req, fp, code, msg, headers, newurl):[0m
+2026-12-01T22:19:23.6857966Z [36;1m        return None[0m
+2026-12-01T22:19:23.6859164Z [36;1mheaders = {"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"}[0m
+2026-12-01T22:19:23.6860473Z [36;1mdef api(path):[0m
+2026-12-01T22:19:23.6861701Z [36;1m    with urllib.request.urlopen(urllib.request.Request("https://api.github.com/repos/" + REPO + path, headers=headers), timeout=45) as response:[0m
+2026-12-01T22:19:23.6863382Z [36;1m        return json.load(response)[0m
+2026-12-01T22:19:23.6864219Z [36;1mdef download(artifact):[0m
+2026-12-01T22:19:23.6865445Z [36;1m    request = urllib.request.Request("https://api.github.com/repos/" + REPO + "/actions/artifacts/" + str(artifact) + "/zip", headers=headers)[0m
+2026-12-01T22:19:23.6866749Z [36;1m    try:[0m
+2026-12-01T22:19:23.6867589Z [36;1m        response = urllib.request.build_opener(NoRedirect).open(request, timeout=45)[0m
+2026-12-01T22:19:23.6868638Z [36;1m    except urllib.error.HTTPError as error:[0m
+2026-12-01T22:19:23.6869813Z [36;1m        if error.code not in (301, 302, 303, 307, 308):[0m
+2026-12-01T22:19:23.6870958Z [36;1m            raise RuntimeError("Artifact download endpoint returned HTTP " + str(error.code)) from None[0m
+2026-12-01T22:19:23.6872294Z [36;1m        location = error.headers["Location"][0m
+2026-12-01T22:19:23.6873119Z [36;1m        if not location.startswith("https://"):[0m
+2026-12-01T22:19:23.6874076Z [36;1m            raise RuntimeError("Artifact redirect is not HTTPS")[0m
+2026-12-01T22:19:23.6875213Z [36;1m        response = urllib.request.urlopen(urllib.request.Request(location), timeout=60)[0m
+2026-12-01T22:19:23.6876181Z [36;1m    with response:[0m
+2026-12-01T22:19:23.6876887Z [36;1m        data = response.read(33554433)[0m
+2026-12-01T22:19:23.6877599Z [36;1m    if len(data) > 33554432:[0m
+2026-12-01T22:19:23.6878475Z [36;1m        raise RuntimeError("Archive exceeds recovery bound")[0m
+2026-12-01T22:19:23.6879294Z [36;1m    return data[0m
+2026-12-01T22:19:23.6879934Z [36;1mdef emit(kind, metadata, data):[0m
+2026-12-01T22:19:23.6881174Z [36;1m    print(kind + " " + json.dumps(dict(metadata, bytes=len(data), sha256=hashlib.sha256(data).hexdigest(), complete=True)), flush=True)[0m
+2026-12-01T22:19:23.6882526Z [36;1m    print(data.decode("utf-8"), flush=True)[0m
+2026-12-01T22:19:23.6883382Z [36;1mtoken = "native_evidence_" + secrets.token_hex(16)[0m
+2026-12-01T22:19:23.6884358Z [36;1mprint("::stop-commands::" + token, flush=True)[0m
+2026-12-01T22:19:23.6885086Z [36;1mtry:[0m
+2026-12-01T22:19:23.6885669Z [36;1m    total = 0[0m
+2026-12-01T22:19:23.6886707Z [36;1m    selected_cases = [case for case in CASES if case[0] == os.environ["EVIDENCE_CASE"]][0m
+2026-12-01T22:19:23.6887704Z [36;1m    if len(selected_cases) != 1:[0m
+2026-12-01T22:19:23.6888677Z [36;1m        raise RuntimeError("Exactly one declared artifact must be selected")[0m
+2026-12-01T22:19:23.6889825Z [36;1m    for label, run, artifact, head, expected_bytes, expected_sha in selected_cases:[0m
+2026-12-01T22:19:23.6890913Z [36;1m        metadata = api("/actions/artifacts/" + str(artifact))[0m
+2026-12-01T22:19:23.6892635Z [36;1m        if metadata["workflow_run"]["id"] != run or metadata["workflow_run"]["head_sha"] != head or metadata["size_in_bytes"] != expected_bytes or metadata.get("expired"):[0m
+2026-12-01T22:19:23.6894186Z [36;1m            raise RuntimeError(label + ": artifact/run/head/size identity mismatch")[0m
+2026-12-01T22:19:23.6895239Z [36;1m        advertised = metadata.get("digest")[0m
+2026-12-01T22:19:23.6896165Z [36;1m        if advertised is not None and advertised != "sha256:" + expected_sha:[0m
+2026-12-01T22:19:23.6968965Z [36;1m            raise RuntimeError(label + ": metadata digest mismatch")[0m
+2026-12-01T22:19:23.6969936Z [36;1m        data = download(artifact)[0m
+2026-12-01T22:19:23.6970848Z [36;1m        if len(data) != expected_bytes or hashlib.sha256(data).hexdigest() != expected_sha:[0m
+2026-12-01T22:19:23.6973004Z [36;1m            raise RuntimeError(label + ": complete archive identity mismatch")[0m
+2026-12-01T22:19:23.6974230Z [36;1m        with zipfile.ZipFile(io.BytesIO(data)) as archive:[0m
+2026-12-01T22:19:23.6974989Z [36;1m            names = archive.namelist()[0m
+2026-12-01T22:19:23.6975661Z [36;1m            if len(names) != len(set(names)):[0m
+2026-12-01T22:19:23.6976440Z [36;1m                raise RuntimeError(label + ": duplicate ZIP entry")[0m
+2026-12-01T22:19:23.6977174Z [36;1m            selected = [][0m
+2026-12-01T22:19:23.6977784Z [36;1m            for item in archive.infolist():[0m
+2026-12-01T22:19:23.6978445Z [36;1m                name = item.filename[0m
+2026-12-01T22:19:23.6979073Z [36;1m                if item.is_dir():[0m
+2026-12-01T22:19:23.6979659Z [36;1m                    continue[0m
+2026-12-01T22:19:23.6980298Z [36;1m                path = pathlib.PurePosixPath(name)[0m
+2026-12-01T22:19:23.6981352Z [36;1m                if path.is_absolute() or ".." in path.parts or "\\" in name or (item.external_attr >> 16) & 0o170000 == 0o120000:[0m
+2026-12-01T22:19:23.6983141Z [36;1m                    raise RuntimeError(label + ": nonregular archive path")[0m
+2026-12-01T22:19:23.6983938Z [36;1m                if label == "island-cohort":[0m
+2026-12-01T22:19:23.6984863Z [36;1m                    leaf = name[len("captures/"):] if name.startswith("captures/") else ""[0m
+2026-12-01T22:19:23.6986918Z [36;1m                    wanted = bool(leaf) and "/" not in leaf and (leaf.startswith("baseline-island-") or leaf.startswith("candidate-island-") or leaf == "sequence.json") and ".inputs-" not in leaf and not leaf.endswith(".log") or bool(leaf) and "/" not in leaf and leaf.endswith((".out.log", ".err.log"))[0m
+2026-12-01T22:19:23.6989397Z [36;1m                    wanted = wanted or name in ("administrative/capture-controls.log", "administrative/offline-controls.log", "administrative/binding-controls.log")[0m
+2026-12-01T22:19:23.6990712Z [36;1m                elif label == "configuration-owner":[0m
+2026-12-01T22:19:23.6991605Z [36;1m                    wanted = "/.godot/csharp_checks/" in "/" + name and ".inputs-" not in name[0m
+2026-12-01T22:19:23.6992754Z [36;1m                else:[0m
+2026-12-01T22:19:23.6993969Z [36;1m                    wanted = name.startswith("administrative/vulkan-") or name.startswith("administrative/display") or name.startswith("administrative/provision")[0m
+2026-12-01T22:19:23.6995356Z [36;1m                if not wanted or path.suffix not in (".json", ".log", ".txt"):[0m
+2026-12-01T22:19:23.6996094Z [36;1m                    continue[0m
+2026-12-01T22:19:23.6996686Z [36;1m                if item.file_size > 4194304:[0m
+2026-12-01T22:19:23.6997770Z [36;1m                    raise RuntimeError(label + ": selected file exceeds individual recovery bound")[0m
+2026-12-01T22:19:23.6998698Z [36;1m                payload = archive.read(item)[0m
+2026-12-01T22:19:23.6999355Z [36;1m                payload.decode("utf-8")[0m
+2026-12-01T22:19:23.6999980Z [36;1m                total += len(payload)[0m
+2026-12-01T22:19:23.7000585Z [36;1m                if total > 6291456:[0m
+2026-12-01T22:19:23.7001468Z [36;1m                    raise RuntimeError("Selected original evidence exceeds total recovery bound")[0m
+2026-12-01T22:19:23.7002658Z [36;1m                selected.append((name, payload))[0m
+2026-12-01T22:19:23.7003297Z [36;1m            if not selected:[0m
+2026-12-01T22:19:23.7004074Z [36;1m                raise RuntimeError(label + ": no original native evidence selected")[0m
+2026-12-01T22:19:23.7007430Z [36;1m            inventory = json.dumps({"label": label, "run": run, "artifact": artifact, "head": head, "archive_sha256": expected_sha, "archive_bytes": expected_bytes, "archive_entry_count": len(names), "administrative_inventory": [{"path": item.filename, "bytes": item.file_size} for item in archive.infolist() if item.filename.startswith("administrative/")], "selected_file_count": len(selected), "selected": [{"path": name, "bytes": len(payload), "sha256": hashlib.sha256(payload).hexdigest()} for name, payload in selected]}, indent=2).encode()[0m
+2026-12-01T22:19:23.7010751Z [36;1m            emit("RECOVERY_INVENTORY", {"case": label}, inventory)[0m
+2026-12-01T22:19:23.7011508Z [36;1m            for name, payload in selected:[0m
+2026-12-01T22:19:23.7012443Z [36;1m                emit("RECOVERY_FILE", {"case": label, "path": name}, payload)[0m
+2026-12-01T22:19:23.7014063Z [36;1m    print("RECOVERY_COMPLETE " + json.dumps({"cases": len(selected_cases), "selected_original_bytes": total, "new_game_processes": 0, "new_measurements": 0, "acceptance_rules_changed": False}), flush=True)[0m
+2026-12-01T22:19:23.7015492Z [36;1mfinally:[0m
+2026-12-01T22:19:23.7016010Z [36;1m    print("::" + token + "::", flush=True)[0m
+2026-12-01T22:19:23.7016780Z [36;1m[0m
+2026-12-01T22:19:23.7017223Z [36;1mPY[0m
+2026-12-01T22:19:23.7798877Z shell: /usr/bin/bash -e {0}
+2026-12-01T22:19:23.7799933Z env:
+2026-12-01T22:19:23.7804814Z   GH_TOKEN: ***
+2026-12-01T22:19:23.7805596Z   EVIDENCE_CASE: cliff-provision
+2026-12-01T22:19:23.7806166Z ##[endgroup]
+2026-12-01T22:19:23.8507023Z ::stop-commands::***
+2026-12-01T22:19:24.6041981Z ::***::
+2026-12-01T22:19:24.7791532Z Traceback (most recent call last):
+2026-12-01T22:19:24.7792919Z   File "<stdin>", line 82, in <module>
+2026-12-01T22:19:24.7794216Z RuntimeError: cliff-provision: no original native evidence selected
+2026-12-01T22:19:24.7990714Z ##[error]Process completed with exit code 1.
+2026-12-01T22:19:24.8155198Z Cleaning up orphan processes
