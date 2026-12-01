@@ -1,0 +1,681 @@
+{
+  "archive": "docs/terrain-repair/evidence/checkpoint13/native-throughput-diagnostic.tar.xz",
+  "bytes": 3479612,
+  "sha256": "240b1a9f7413ac1830e8680b12242cb7a7c31eba2a5902936a00839aa50134c4",
+  "file_count": 134,
+  "uncompressed_bytes": 21977295,
+  "roundtrip_all_file_bytes_verified": true,
+  "scope": "All89 captured native/GDB files, metadata and download/extraction receipts, isolated published diagnostic source and local pure build/self-check proof. Original ZIP hash is recorded; its redundant container is omitted. Six clean captures do not resolve the prior native crash.",
+  "files": [
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-1/before.controller.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-1/before.controller.out.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-1/before.json",
+      "bytes": 185873,
+      "sha256": "d8332a43c75c7b8e04b3d05d848d8cc391ce315d33cb537202ef09e65a7e6b23"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-1/capture.json",
+      "bytes": 2559,
+      "sha256": "fadb9e78b4156360e465f986042743afcede85312c05231833b3c0b2a750951b"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-1/engine.log",
+      "bytes": 4529,
+      "sha256": "16c2487cd6d2afa113fdeec4c530871a325505aff46768f592922c947df14a28"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-1/gdb-and-child.log",
+      "bytes": 4832,
+      "sha256": "e411a068a3673a31c36fb4a22204824299dc37cc83187a0d60a489d5ea6978d3"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-1/receipt.json",
+      "bytes": 205692,
+      "sha256": "db4b7c19c77744444f1a59bef15696e1452f23da7b9abe51c00b79e6a212405a"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-1/validation.controller.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-1/validation.controller.out.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-1/validation.json",
+      "bytes": 192843,
+      "sha256": "068e46297be9e820ca08c9001760e2aa68230fb684e4cf6cad7a281d08039d95"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-2/before.controller.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-2/before.controller.out.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-2/before.json",
+      "bytes": 185873,
+      "sha256": "d8332a43c75c7b8e04b3d05d848d8cc391ce315d33cb537202ef09e65a7e6b23"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-2/capture.json",
+      "bytes": 2560,
+      "sha256": "6e931171c568c0b629091441abec8ce0b90a2faba26b0f601a998054af9f99f8"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-2/engine.log",
+      "bytes": 4314,
+      "sha256": "1679fb55c5e1ada000a1a1f9eb1e16ce6ddd64dfa5555e6fcaef71e8577dfc2a"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-2/gdb-and-child.log",
+      "bytes": 4617,
+      "sha256": "76b9d134c24a5ed64e4e27493b1202d732ce32e541e2cf4c973aca27b48ea83b"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-2/receipt.json",
+      "bytes": 205440,
+      "sha256": "1f34ad7104dd68cb4870878119e0dd6049b0743751d42dbc54f5edcb3d609535"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-2/validation.controller.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-2/validation.controller.out.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-2/validation.json",
+      "bytes": 192608,
+      "sha256": "034145a96d27df0f3cdf618202e5c7fe89c9830f030ca97364bcee96b58e89c5"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-3/before.controller.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-3/before.controller.out.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-3/before.json",
+      "bytes": 185873,
+      "sha256": "d8332a43c75c7b8e04b3d05d848d8cc391ce315d33cb537202ef09e65a7e6b23"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-3/capture.json",
+      "bytes": 2560,
+      "sha256": "9500d22d80654284324f0b671b79d1c516f8e529ac6c2706150bbac5bc4a7f5d"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-3/engine.log",
+      "bytes": 4437,
+      "sha256": "9fbabcd874dc88a339ca9931912c0a7e506bd65f6af5acc097d396ba9e5787d5"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-3/gdb-and-child.log",
+      "bytes": 4740,
+      "sha256": "71f9757f0dbb22d09b0474fd0b0ee92aeb344d7a2a895b07ea0a2cfea46ea95a"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-3/receipt.json",
+      "bytes": 205683,
+      "sha256": "9e00ff5cd5bbbbd33e7649634704d6e0fd580caa61490d319f15ff91fa92def9"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-3/validation.controller.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-3/validation.controller.out.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/baseline-3/validation.json",
+      "bytes": 192833,
+      "sha256": "e6d72d051027af22a2984736a64204a38e6c2a29b180d6c5c7b4130435542338"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-1/before.controller.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-1/before.controller.out.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-1/before.json",
+      "bytes": 213633,
+      "sha256": "decef6799b7d3449cf8a62a61abb8948ed7f8320aea7d46ba6880ccb896f9992"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-1/capture.json",
+      "bytes": 2568,
+      "sha256": "280e7169728dd6a7277b6c48c44f331c9f587b357a65223884c5560cd074e35e"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-1/engine.log",
+      "bytes": 121261,
+      "sha256": "4240bef11226ff045c4366e13888ff34eb5812289ab43ed98dd0a5c1206e6c93"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-1/gdb-and-child.log",
+      "bytes": 121564,
+      "sha256": "6469e16c76f6633275493f1426c65718fc26c6937d482ad4f9bac0dfbafd8274"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-1/receipt.json",
+      "bytes": 431917,
+      "sha256": "dc44380942c6179593e584fa9cfcf1e8499b4ab2a301b36490e89dd4bacb961a"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-1/validation.controller.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-1/validation.controller.out.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-1/validation.json",
+      "bytes": 405591,
+      "sha256": "000f8727d282693af3e842e14c8832025b266a451fea286a67a71f0c4b020861"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-2/before.controller.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-2/before.controller.out.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-2/before.json",
+      "bytes": 213633,
+      "sha256": "decef6799b7d3449cf8a62a61abb8948ed7f8320aea7d46ba6880ccb896f9992"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-2/capture.json",
+      "bytes": 2567,
+      "sha256": "dc887851405b5a8bfe7825e38df4ff5d00c55345a2689a352dcaf65a84ec9801"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-2/engine.log",
+      "bytes": 121334,
+      "sha256": "c89f97c15e4b86753e96d51f0018a8f3bd8161ffd0b2679934097949f5abb76b"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-2/gdb-and-child.log",
+      "bytes": 121637,
+      "sha256": "cf9e0aebd2507bec7d9d6ffc8c03eae6205dcfc0a135bc712d1f2f3efa236fe4"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-2/receipt.json",
+      "bytes": 431989,
+      "sha256": "0c3e783ec79d416f62da726e93c8145750a19fcdd6f91673470aafc0b57fec9a"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-2/validation.controller.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-2/validation.controller.out.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-2/validation.json",
+      "bytes": 405664,
+      "sha256": "941d51247387c0893a136b0a5fceffa8e1b0b871325d9a6f924319ce8b7a9d48"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-3/before.controller.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-3/before.controller.out.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-3/before.json",
+      "bytes": 213633,
+      "sha256": "decef6799b7d3449cf8a62a61abb8948ed7f8320aea7d46ba6880ccb896f9992"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-3/capture.json",
+      "bytes": 2568,
+      "sha256": "8117d3800d36ddbc36294bf70b3c2e015e2230c45cc615260f2ceb98e8465e8c"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-3/engine.log",
+      "bytes": 121345,
+      "sha256": "f56d1a92b71e039be9359c7dd2f60be5558a25d1914041f7054b11e8fb70c813"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-3/gdb-and-child.log",
+      "bytes": 121648,
+      "sha256": "e1822eaf2d462201b16ccd548ca06e1199dbc9853dbe53db53f82f2c467f7d62"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-3/receipt.json",
+      "bytes": 431916,
+      "sha256": "a5795afddb5777a8120955f539f668f73800b185c078609a49e34b1e184476a5"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-3/validation.controller.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-3/validation.controller.out.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/candidate-3/validation.json",
+      "bytes": 405590,
+      "sha256": "e240be943795a1dd3a21fc0b63efb54955b5a82de5b66ce887ed2927e5f398d0"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/capture.gdb",
+      "bytes": 1366,
+      "sha256": "1c7f57d54f2a538d2e484d6dc4278604730ae7cddcdd196442b2e8643b1881e1"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/inputs/baseline/PredatorIsle.dll",
+      "bytes": 3518464,
+      "sha256": "a17258886d1315725feee337d88d11af402678c70ebfc88a423dca72a5875304"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/inputs/baseline/PredatorIsle.pdb",
+      "bytes": 1932404,
+      "sha256": "ff0e0e06de5ba6be0db88ec58177ed42c9b5956ccb921566d8dc00af12adf4bd"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/inputs/baseline/identity.controller.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/inputs/baseline/identity.controller.out.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/inputs/baseline/identity.json",
+      "bytes": 185745,
+      "sha256": "57f6dd9caf28d7c0e29d22a878c03a8c7b5585225ec74fa342b53a31b0c92342"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/inputs/candidate/PredatorIsle.dll",
+      "bytes": 4805120,
+      "sha256": "d0426b6b55734b60190f9a6895183e51a1d3bf9fb19f858bf104edac633e741b"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/inputs/candidate/PredatorIsle.pdb",
+      "bytes": 2318284,
+      "sha256": "5436469500b4c99fa867eec4e9dd5c91e89d7d5eb3c24a23e130a0ddcb39fb23"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/inputs/candidate/identity.controller.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/inputs/candidate/identity.controller.out.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/inputs/candidate/identity.json",
+      "bytes": 213505,
+      "sha256": "6565a6a830afbbacc46a849dd4f7593d6e5261a7d8ac39ecfcb4c33de706d86c"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-capture/receipt.json",
+      "bytes": 2112510,
+      "sha256": "9d7ae9ec1377742a9f589227098fdb726c5898d79811ec2e1e1c42d1ad08586d"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-preparation/NuGet.Config",
+      "bytes": 178,
+      "sha256": "33aa39ee926a9e2651ae39549df08dddc8e43d11896cf14d0465bc869d56b4c2"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-preparation/candidate-build.log",
+      "bytes": 194,
+      "sha256": "c69294d6b0297cdc24f82368c49c84848d05b404d7727726e2dbe9d55575b3b5"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-preparation/candidate-import.engine.log",
+      "bytes": 157479,
+      "sha256": "44111b9188587110fe2e7d0b39f991a009b7c71b180e4e9f3f0418727f590c44"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-preparation/candidate-import.log",
+      "bytes": 239129,
+      "sha256": "4420e0e1de899eea2eaa11886f090a5c0543a00dd15a16649d5cb1a7f4912e37"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-preparation/candidate-import.project.log",
+      "bytes": 177,
+      "sha256": "ac6d85903067a0b1bf32df56b984d522a88d7a2432e7ba41d3d89f71f40233c0"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-preparation/candidate-restore.log",
+      "bytes": 617,
+      "sha256": "5307cb1b5c550717f33cdaf446bdfa8e39bf6ac7928512938dd61173751690d0"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-preparation/controller-build.log",
+      "bytes": 264,
+      "sha256": "470d2c60b2b9545b4a108b06adaaee1b416e2137634fa8ff826fa1b727dacbfd"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-preparation/controller-restore.log",
+      "bytes": 200,
+      "sha256": "9f5e4a4b177adc043c1e628735157fcdf335a406c3f8204ef934166cd9528d13"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-preparation/controller-self-test.json",
+      "bytes": 169,
+      "sha256": "cc6913d0b351fdbe309585398a99ef7ff9dbee4e52183458fb0b59064ada41e5"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-preparation/dotnet-info.txt",
+      "bytes": 2976,
+      "sha256": "044122f5bc694b8559961b8cc1236e4a05f6c40e2e5530f21a4bf767e936a440"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-preparation/gdb-version.txt",
+      "bytes": 293,
+      "sha256": "ba629d43b60066f7f75fa61fd28746eabedfd1527ba5f40516d4057243583846"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-preparation/godot-archive.sha256",
+      "bytes": 118,
+      "sha256": "3f60e98e790d8ca409832ecd07eae2073b1cf8ff331557d1287ed0f70920ff6e"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-preparation/historical-build.log",
+      "bytes": 195,
+      "sha256": "972f9b2b207dd9affec3ce88a0c8c5c980852e56bd86ce31382f8aa561ce9eff"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-preparation/historical-import.engine.log",
+      "bytes": 150134,
+      "sha256": "b19f394ca885024d992ef3fa3d6ea47f60866d5ef3163f184c4b00f50ed284a9"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-preparation/historical-import.log",
+      "bytes": 228173,
+      "sha256": "083351ab2c3c4ed6adfc0d613489626600462247cc6333ef8e76f2633f0ffed4"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-preparation/historical-import.project.log",
+      "bytes": 177,
+      "sha256": "cba734978ac23047cda62be0fa4578134bedb67ebe29c7029eb224c9804ec7b9"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/artifact/throughput-native-preparation/historical-restore.log",
+      "bytes": 622,
+      "sha256": "137227419e792fd20aa0d010bc60a9e34eab95ce1479e46aa8b4c1bac4b41ffd"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/download-receipt.json",
+      "bytes": 269,
+      "sha256": "e1db2073d1e4f4342a93fd1e40d616dacef70717b70b0245faf4c3db790cd1f7"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/extraction-manifest.json",
+      "bytes": 17030,
+      "sha256": "a2ce74020af3713924cde8d465016807d75544ffd0096836470e2643155b5660"
+    },
+    {
+      "path": "ci/native-throughput-fbff63f/metadata.json",
+      "bytes": 18207,
+      "sha256": "1d6212d1102ff9b6726f11ab5f17677eff11a19abfea2b4a553c036da19c5258"
+    },
+    {
+      "path": "native-throughput-v2-local-fetch-verification.json",
+      "bytes": 385,
+      "sha256": "e6a3b05bbc73d58131dfc792b8a9a6eb86b815ebcb5c6006bd14a9422417ef44"
+    },
+    {
+      "path": "native-throughput-v2-published.json",
+      "bytes": 3404,
+      "sha256": "610681ce5854dfdd6441f9ce3fa3e2a5d8005b93cab43b905abd68ad56918fb0"
+    },
+    {
+      "path": "proposed-throughput-native-capture-v2/.github/diagnostics/THROUGHPUT_NATIVE.md",
+      "bytes": 4404,
+      "sha256": "444ca4286760d8c22bec2d0b974a4b37a2ff313b779f35279361bf3a19a8099f"
+    },
+    {
+      "path": "proposed-throughput-native-capture-v2/.github/diagnostics/run-throughput-native-capture.py",
+      "bytes": 14788,
+      "sha256": "7607b6d72f4a8caee3e272a9c4471e9ad1de3ccb1cd60fba9218d0ad72c9cf2a"
+    },
+    {
+      "path": "proposed-throughput-native-capture-v2/.github/diagnostics/throughput-native-controller/Program.cs",
+      "bytes": 20918,
+      "sha256": "d90bc371f0afd5038c0cff46952c0a2dfa6cb1f6df49f37369828d6c7d4cacc8"
+    },
+    {
+      "path": "proposed-throughput-native-capture-v2/.github/diagnostics/throughput-native-controller/ThroughputNativeController.csproj",
+      "bytes": 293,
+      "sha256": "aaa88fc3b0e57834ced799bd04d7cf7043be72de4fc1ab02cceab3e82d09aff6"
+    },
+    {
+      "path": "proposed-throughput-native-capture-v2/.github/workflows/terrain-native-diagnostics.yml",
+      "bytes": 6060,
+      "sha256": "3849fefdba4dd4abee36358d53666631f0e22dbad86593de653033199d2a5000"
+    },
+    {
+      "path": "proposed-throughput-native-capture-v2/applicability-fixture/.github/workflows/terrain-native-diagnostics.yml",
+      "bytes": 2755,
+      "sha256": "f4b7640ca2397d085a47e7056b94c06452871ce348df0aefb8c835a474e7d548"
+    },
+    {
+      "path": "proposed-throughput-native-capture-v2/delta-applicability-fixture/.github/diagnostics/throughput-native-controller/Program.cs",
+      "bytes": 20584,
+      "sha256": "07ba79f544a4a8b7d70da9d7165975b865433e7e6f2b5fa43db100986dacd641"
+    },
+    {
+      "path": "proposed-throughput-native-capture-v2/deployment.patch",
+      "bytes": 50408,
+      "sha256": "e22a0f3c88e5c0f21ad3d1668e73f2b9da19008b759dacef86b4617c1d0d0c63"
+    },
+    {
+      "path": "proposed-throughput-native-capture-v2/manifest.json",
+      "bytes": 3842,
+      "sha256": "5d9a92a2f53a13bc0e58b7ab549017174d89d98a6597fe93f18c45d3c7cd8607"
+    },
+    {
+      "path": "proposed-throughput-native-capture-v2/v1-to-v2.patch",
+      "bytes": 3012,
+      "sha256": "7de3abde98484f140db56c83dd00d41f987ed96a572a8c5555db0129c0ce888b"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/NuGet.Config",
+      "bytes": 74,
+      "sha256": "9508cae5f76364f56e80eb97cb16493977243cf38e5cca6284e3d74f83b20a2c"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/bin/ThroughputNativeController",
+      "bytes": 72504,
+      "sha256": "b8c16bfb221e14961a418e8db51fb008fcffb154e43c5d6fe27786e2acf0c7be"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/bin/ThroughputNativeController.deps.json",
+      "bytes": 448,
+      "sha256": "cad625de9e2b01e8a719c6a6b861c6184e465fa92be848cd06648a5612914a25"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/bin/ThroughputNativeController.dll",
+      "bytes": 31744,
+      "sha256": "6e16b3eccce0903985c8ea6dedbd7c28019cbc57cde2c124da886e5bb6e1140d"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/bin/ThroughputNativeController.pdb",
+      "bytes": 14596,
+      "sha256": "22ed8e9e4c86398d505b86480d136b6637f0d4eb1822e5a781c52f2a85488574"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/bin/ThroughputNativeController.runtimeconfig.json",
+      "bytes": 328,
+      "sha256": "97c9700542b659150b230c3578b29530fd76ab01ec66a92cd16945e0245713df"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/build-receipt.json",
+      "bytes": 1118,
+      "sha256": "b012018c1acd08975bae790b903a4f3c3f907f37e498db60183324574f016054"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/build.log",
+      "bytes": 453,
+      "sha256": "0f5a8f9b28d9db3059b6f5f84ca78be9aa5ee142f9bd0923872b75c097374a05"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/obj/Release/net8.0/.NETCoreApp,Version=v8.0.AssemblyAttributes.cs",
+      "bytes": 197,
+      "sha256": "3509c0134d01417e72dac88c9162978a33a28868b5b416aa946cabdf0d822198"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/obj/Release/net8.0/ThroughputNativeController.AssemblyInfo.cs",
+      "bytes": 991,
+      "sha256": "3b3276646b935da14534daef7ac6b83ecb07b7811954d5ee309fb55c4ebf22ba"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/obj/Release/net8.0/ThroughputNativeController.AssemblyInfoInputs.cache",
+      "bytes": 65,
+      "sha256": "f363ce4aa25da5dee7df426574dbf3dfadad865023a96f687e5b1e3fd18a9ae5"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/obj/Release/net8.0/ThroughputNativeController.GeneratedMSBuildEditorConfig.editorconfig",
+      "bytes": 683,
+      "sha256": "0b06da99ec01d2b7e4627c36130ba009404ddd29256c3957132bfa9f962779a6"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/obj/Release/net8.0/ThroughputNativeController.GlobalUsings.g.cs",
+      "bytes": 287,
+      "sha256": "addb143f8c43b95f1bb73a0cba7c793281935c4ab8ccabbdf6b04d3e0f809e0e"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/obj/Release/net8.0/ThroughputNativeController.assets.cache",
+      "bytes": 149,
+      "sha256": "29078a918450645aac1b801886e51b4868cc0297b8314d3edfa6c89843d2a8eb"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/obj/Release/net8.0/ThroughputNativeController.csproj.CoreCompileInputs.cache",
+      "bytes": 65,
+      "sha256": "1c07e67488c997084f2187bc3ca3595cb38261364a27de92265c169c396b82ec"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/obj/Release/net8.0/ThroughputNativeController.csproj.FileListAbsolute.txt",
+      "bytes": 1946,
+      "sha256": "ea0768287f174c2135f7e81a19bd16ee2e4fc45b2e695043d1bf41587b123656"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/obj/Release/net8.0/ThroughputNativeController.dll",
+      "bytes": 31744,
+      "sha256": "6e16b3eccce0903985c8ea6dedbd7c28019cbc57cde2c124da886e5bb6e1140d"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/obj/Release/net8.0/ThroughputNativeController.genruntimeconfig.cache",
+      "bytes": 65,
+      "sha256": "6f2055c806aec05ca4e96d2e4fead4ecfc3e01c6ff6e13d09b1f092dd51d8e7c"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/obj/Release/net8.0/ThroughputNativeController.pdb",
+      "bytes": 14596,
+      "sha256": "22ed8e9e4c86398d505b86480d136b6637f0d4eb1822e5a781c52f2a85488574"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/obj/Release/net8.0/apphost",
+      "bytes": 72504,
+      "sha256": "b8c16bfb221e14961a418e8db51fb008fcffb154e43c5d6fe27786e2acf0c7be"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/obj/Release/net8.0/ref/ThroughputNativeController.dll",
+      "bytes": 6656,
+      "sha256": "987ebb9d5c1a4ccdeb8a56eb5ac2ec5f7a92036594b32b60cac16f18a047b804"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/obj/Release/net8.0/refint/ThroughputNativeController.dll",
+      "bytes": 6656,
+      "sha256": "987ebb9d5c1a4ccdeb8a56eb5ac2ec5f7a92036594b32b60cac16f18a047b804"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/obj/ThroughputNativeController.csproj.nuget.dgspec.json",
+      "bytes": 2389,
+      "sha256": "9fce1b2c3b68fdbd3564e10f807080a40acb687271f44e26271adb84d5f88143"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/obj/ThroughputNativeController.csproj.nuget.g.props",
+      "bytes": 1113,
+      "sha256": "1ba5255c76820f22237b58839c04eddef02797f1596251f385f822069d169b8a"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/obj/ThroughputNativeController.csproj.nuget.g.targets",
+      "bytes": 149,
+      "sha256": "b14461e0cb1be3f77fcf9fe2fdd62889325ca92523d0f606980ed59eb5c4aa1c"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/obj/project.assets.json",
+      "bytes": 2083,
+      "sha256": "23edb3639b3f562eb7b9b2b8786aaf349b9e77c84275a2162a6c3bf5995e937c"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/obj/project.nuget.cache",
+      "bytes": 303,
+      "sha256": "0d9f4d1144b11281ceb8a8bf38cb59d4b72246b84f61ec6b9f26054c9de9133b"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/self-test-receipt.json",
+      "bytes": 444,
+      "sha256": "eaf944c3508922e1f66762dd9c0078d481f866fb7e20f0673bdca9492eac8710"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/self-test.json",
+      "bytes": 169,
+      "sha256": "cc6913d0b351fdbe309585398a99ef7ff9dbee4e52183458fb0b59064ada41e5"
+    },
+    {
+      "path": "throughput-native-controller-v2-build1/self-test.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

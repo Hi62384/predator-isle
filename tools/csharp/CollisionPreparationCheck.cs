@@ -26,6 +26,16 @@ public partial class CollisionPreparationCheck : Node3D
         var records = new A();
         try
         {
+            if(OS.GetCmdlineUserArgs().Contains("cliff-refresh-lifetime-only"))
+            {
+                var result=CliffRefreshLifetimeChecks.Run(Require);
+                bool passed=result["observation_without_collection"].AsBool()&&result["texture_references_unchanged"].AsBool()&&
+                    result["native_collection_wrappers_retained"].AsInt64()==0;
+                string error=passed?"":"Cliff refresh retained private native views/references, or collection made the observation inconclusive.";
+                MigrationEvidence.Write("cliff-refresh-lifetime",checks+1,passed,result,error);
+                GD.Print($"Cliff refresh lifetime passed={passed}, checks={checks+1}, retained={result["native_collection_wrappers_retained"]}.");
+                GetTree().Quit(passed?0:1);return;
+            }
             if(OS.GetCmdlineUserArgs().Contains("payload-native-lifetime-only"))
             {
                 var result=TerrainPayloadLifetimeChecks.Run(Require);

@@ -1,5 +1,6 @@
 using Godot;
 using PredatorIsle.Terrain;
+using PredatorIsle.Caves;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -40,7 +41,10 @@ internal static class CaveBorderFitChecks
         using var ground=new ShaderMaterial{Shader=shader};ground.SetShaderParameter("cave_surface_payload",texture);
         using var interior=new StandardMaterial3D();
         using var mesh=BuildMesh(ground,interior);
-        var node=new MeshInstance3D{Mesh=mesh,Position=new Vector3(-7744,128,3648)};
+        var node=new MeshInstance3D{Mesh=mesh,Position=new Vector3(-7744,128,3648),Visible=false};
+        var terrain=new ChunkTerrain();
+        var staged=new CaveBorderPreparation();
+        using var cut=new CaveSurfaceTransaction();
         node.SetMeta("cave_cell",new Vector3I(-121,2,57));parent.AddChild(node);
         var profiles=Enumerable.Range(0,12).Select(Profile).ToArray();
         var sourceCopies=new List<A>();
@@ -48,7 +52,14 @@ internal static class CaveBorderFitChecks
         try
         {
             for(int surface=0;surface<mesh.GetSurfaceCount();surface++)sourceCopies.Add(mesh.SurfaceGetArrays(surface));
-            var cache=new ChunkTerrain.CaveBorderMesh(mesh);
+            cut.patches=new A{node};cut.columns=new D{[new Vector2I(-121,57)]=true};
+            require(staged.Prepare(node,cut.columns),"Hidden exposed ground did not prepare its native border classifications.");
+            var cache=staged.Sources[node];cut.committed=true;
+            require(staged.TransferTo(terrain,cut)==1&&staged.Count==0,
+                "Prepared native fitting source did not transfer once to the committed terrain cache.");
+            terrain.RefreshCaveBorders(cut,32);
+            require(ReferenceEquals(cache,terrain.CachedCaveBorderSources[node]),
+                "Visible fitting replaced the staged compact source instead of reusing it.");
             var borders=new List<ChunkTerrain.CaveBorder>();cache.AppendBorders(node,15,32,borders);
             require(cache.SurfaceReadbacks==2,"Two immutable ground surfaces should be decoded once for border extraction.");
             long available=0,visited=0,changed=0;int normalDecodes=0;
@@ -166,6 +177,7 @@ internal static class CaveBorderFitChecks
         }
         finally
         {
+            staged.Clear();cut.committed=false;terrain.Free();
             node.Free();foreach(var arrays in sourceCopies)arrays.Dispose();
         }
     }

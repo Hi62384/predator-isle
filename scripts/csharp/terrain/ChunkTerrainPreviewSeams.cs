@@ -212,6 +212,7 @@ public partial class ChunkTerrain
         private LocalBorder[]? localBorders;
         private int[]?[]? fittingVertices;
         internal int[]? FittingVertices(int surface)=>fittingVertices?[surface];
+        internal bool Prepared=>!HasGround||localBorders is not null;
         internal long FittingIndexBytes
         {
             get
@@ -240,58 +241,61 @@ public partial class ChunkTerrain
         // Uploaded cave sources are immutable. Only the displayed fitted mesh
         // changes; a replacement source gets a new cache record. Cache ordered
         // local edges, never sampled neighbouring terrain or the exposed mask.
+        internal void PrepareLocalBorders()
+        {
+            if(localBorders is not null||!HasGround)return;
+            var edges=new List<LocalBorder>();
+            fittingVertices=new int[groundSurfaces.Length][];
+            for(int surface=0;surface<groundSurfaces.Length;surface++)
+            {
+                if(!groundSurfaces[surface])continue;
+                using var arrays=Original.SurfaceGetArrays(surface);
+                SurfaceReadbacks++;
+                var points=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                var indices=arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+                var normals=arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
+                // Every triangle edge asks the same four immutable vertex
+                // membership questions. Classify once, retaining exact
+                // tolerance/NaN comparison and side traversal semantics.
+                var sides=new byte[points.Length];
+                List<int>? fit=normals.Length>=points.Length?new():null;
+                for(int index=0;index<points.Length;index++)
+                {
+                    var point=points[index];
+                    for(int side=0;side<FlightSides.Length;side++)
+                    {
+                        bool alongZ=FlightSides[side].X!=0;
+                        float coordinate=FlightSides[side].X+FlightSides[side].Y>0?64:0;
+                        if(!(Math.Abs((alongZ?point.X:point.Z)-coordinate)>.002))sides[index]|=(byte)(1<<side);
+                    }
+                    // FitCaveVertex cannot change a vertex if all four
+                    // side distances exceed6m. Cache only integer indices;
+                    // native point/normal arrays remain per-read temporaries.
+                    if(fit is not null&&!(normals[index].Y<=.35f)&&
+                        !(point.X>6&&64-point.X>6&&point.Z>6&&64-point.Z>6))fit.Add(index);
+                }
+                if(fit is not null)fittingVertices[surface]=fit.ToArray();
+                int count=indices.Length==0?points.Length:indices.Length;
+                for(int i=0;i+2<count;i+=3)
+                for(int edge=0;edge<3;edge++)
+                {
+                    int a=indices.Length==0?i+edge:indices[i+edge];
+                    int b=indices.Length==0?i+(edge+1)%3:indices[i+(edge+1)%3];
+                    if(normals.Length>0&&normals[a].Y+normals[b].Y<.4f)continue;
+                    int shared=sides[a]&sides[b];
+                    for(int side=0;side<FlightSides.Length;side++)
+                        if((shared&(1<<side))!=0)edges.Add(new(side,points[a],points[b]));
+                }
+            }
+            localBorders=edges.ToArray();
+        }
+
         internal void AppendBorders(MeshInstance3D node,int exposedSides,float size,List<CaveBorder> output)
         {
             if(exposedSides==0||!HasGround)return;
-            if(localBorders is null)
-            {
-                var edges=new List<LocalBorder>();
-                fittingVertices=new int[groundSurfaces.Length][];
-                for(int surface=0;surface<groundSurfaces.Length;surface++)
-                {
-                    if(!groundSurfaces[surface])continue;
-                    using var arrays=Original.SurfaceGetArrays(surface);
-                    SurfaceReadbacks++;
-                    var points=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-                    var indices=arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
-                    var normals=arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
-                    // Every triangle edge asks the same four immutable vertex
-                    // membership questions. Classify once, retaining exact
-                    // tolerance/NaN comparison and side traversal semantics.
-                    var sides=new byte[points.Length];
-                    List<int>? fit=normals.Length>=points.Length?new():null;
-                    for(int index=0;index<points.Length;index++)
-                    {
-                        var point=points[index];
-                        for(int side=0;side<FlightSides.Length;side++)
-                        {
-                            bool alongZ=FlightSides[side].X!=0;
-                            float coordinate=FlightSides[side].X+FlightSides[side].Y>0?64:0;
-                            if(!(Math.Abs((alongZ?point.X:point.Z)-coordinate)>.002))sides[index]|=(byte)(1<<side);
-                        }
-                        // FitCaveVertex cannot change a vertex if all four
-                        // side distances exceed6m. Cache only integer indices;
-                        // native point/normal arrays remain per-read temporaries.
-                        if(fit is not null&&!(normals[index].Y<=.35f)&&
-                            !(point.X>6&&64-point.X>6&&point.Z>6&&64-point.Z>6))fit.Add(index);
-                    }
-                    if(fit is not null)fittingVertices[surface]=fit.ToArray();
-                    int count=indices.Length==0?points.Length:indices.Length;
-                    for(int i=0;i+2<count;i+=3)
-                    for(int edge=0;edge<3;edge++)
-                    {
-                        int a=indices.Length==0?i+edge:indices[i+edge];
-                        int b=indices.Length==0?i+(edge+1)%3:indices[i+(edge+1)%3];
-                        if(normals.Length>0&&normals[a].Y+normals[b].Y<.4f)continue;
-                        int shared=sides[a]&sides[b];
-                        for(int side=0;side<FlightSides.Length;side++)
-                            if((shared&(1<<side))!=0)edges.Add(new(side,points[a],points[b]));
-                    }
-                }
-                localBorders=edges.ToArray();
-            }
+            PrepareLocalBorders();
             var origin=node.GlobalPosition;
-            foreach(var edge in localBorders)
+            foreach(var edge in localBorders!)
             {
                 if((exposedSides&(1<<edge.Side))==0)continue;
                 var side=FlightSides[edge.Side];bool alongZ=side.X!=0;
@@ -327,6 +331,34 @@ public partial class ChunkTerrain
         caveBorders.Clear();caveBorderNodes.Clear();drawnCaveColumns.Clear();
         caveBorderMeshes.Clear();caveBorderColumns=null;caveBorderCellSize=0;
     }
+    internal bool CanPrewarmCaveBorders
+    {
+        get
+        {
+            if(!nested_rings||authority_only||ringLayout is null)return false;
+            float size=(float)ringLayout.BaseSize;
+            return size<=64&&64%size==0;
+        }
+    }
+    internal static int ExposedCaveSides(Godot.Collections.Dictionary columns,Vector2I column)
+    {
+        int exposed=0;
+        for(int side=0;side<FlightSides.Length;side++)
+            if(!columns.ContainsKey(column+FlightSides[side]))exposed|=1<<side;
+        return exposed;
+    }
+    internal bool AdoptPreparedCaveBorder(MeshInstance3D node,CaveBorderMesh source)
+    {
+        if(!GodotObject.IsInstanceValid(node)||node.IsQueuedForDeletion()||node.Mesh!=source.Original||
+            source.Displayed!=source.Original||!source.Prepared)return false;
+        if(caveBorderMeshes.TryGetValue(node,out var current)&&
+            current.Original==source.Original&&current.Prepared)return false;
+        caveBorderMeshes[node]=source;
+        // A replacement can retain the same node and cut. Rebuild the ordered
+        // world segments next time even when those outer identities match.
+        caveBorderColumns=null;
+        return true;
+    }
     internal void RefreshCaveBorders(PredatorIsle.Caves.CaveSurfaceTransaction cut,float size)
     {
         bool changed=caveBorderColumns==null||caveBorderCellSize!=size||!caveBorderColumns.RecursiveEqual(cut.columns)||
@@ -357,9 +389,7 @@ public partial class ChunkTerrain
                 if(!caveBorderMeshes.TryGetValue(node,out var borderMesh)||node.Mesh!=borderMesh.Displayed)
                     caveBorderMeshes[node]=borderMesh=new CaveBorderMesh((ArrayMesh)node.Mesh);
                 if(borderMesh.HasGround)drawnCaveColumns.Add(column);
-                int exposed=0;
-                for(int side=0;side<FlightSides.Length;side++)
-                    if(!cut.columns.ContainsKey(column+FlightSides[side]))exposed|=1<<side;
+                int exposed=ExposedCaveSides(cut.columns,column);
                 int beforeReadbacks=ringMeasureThreadCpu?borderMesh.SurfaceReadbacks:0;
                 borderMesh.AppendBorders(node,exposed,size,caveBorders);
                 if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} readbackDiagnostic)

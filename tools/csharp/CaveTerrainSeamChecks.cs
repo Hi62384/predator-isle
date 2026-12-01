@@ -111,17 +111,18 @@ internal static class CaveTerrainSeamChecks
             owner.Free();terrain.Free();
             foreach(var mesh in ownedMeshes)mesh.Dispose();
         }
+        CaveBorderPreparationChecks.Run(parent,require);
         GD.Print($"Cave border cache parity: {comparisons} exact geometry comparisons; interior readback, retained source, exposure, replacement and retirement checks passed");
     }
 
-    private static D Columns(Vector2I column,int exposed)
+    internal static D Columns(Vector2I column,int exposed)
     {
         var result=new D{[column]=true};
         for(int side=0;side<Sides.Length;side++)if((exposed&(1<<side))==0)result[column+Sides[side]]=true;
         return result;
     }
 
-    private static ArrayMesh BuildMesh(ShaderMaterial ground,Material interior,float height)
+    internal static ArrayMesh BuildMesh(ShaderMaterial ground,Material interior,float height)
     {
         var mesh=new ArrayMesh();
         for(int surface=0;surface<3;surface++)
@@ -154,7 +155,7 @@ internal static class CaveTerrainSeamChecks
 
     // Independent copy of the former direct triangle traversal. Read the
     // uploaded mesh, including native normal packing, just as production did.
-    private static List<ChunkTerrain.CaveBorder> ReferenceBorders(MeshInstance3D node,ArrayMesh original,D columns,float size)
+    internal static List<ChunkTerrain.CaveBorder> ReferenceBorders(MeshInstance3D node,ArrayMesh original,D columns,float size)
     {
         var result=new List<ChunkTerrain.CaveBorder>();
         var key=node.GetMeta("cave_cell").AsVector3I();var column=new Vector2I(key.X,key.Z);

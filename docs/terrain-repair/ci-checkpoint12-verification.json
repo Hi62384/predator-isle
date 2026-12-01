@@ -1,0 +1,1709 @@
+{
+  "schema_version": 1,
+  "updated_utc": "2026-12-01T12:44:56.931264+00:00",
+  "status": "Partial checkpoint12 CI audit: Windows standalone12/12 clean native passes; frame10/11 strict passes with terrain-flight native139 after semantic success; all six throughput processes clean but the existing streaming P99 comparison fails. Linux native/Compatibility and Vulkan workflows remain pending in the saved inventory. This is not full CI acceptance.",
+  "checkpoint": {
+    "repository": "Hi62384/predator-isle",
+    "branch": "dev/terrain-streaming-repair",
+    "pull_request": 8,
+    "head_sha": "a645d5726873226d88ae516330cc3f7c8fc263a9",
+    "head_tree_sha": "62c30db8cbb48937e8fdd7edb7177618e55995b8",
+    "observed_pr_merge_sha": "ec3085cbfb1b1e231e5f9c58545f27c0b9a65c93",
+    "merge_base_sha": "e6cee6926a680ca4d77893204673d366150698a2",
+    "provenance": "The saved build/throughput job logs identify the PR merge checkout. All678 current frame and Windows semantic source guards independently match the checkpoint head Git blobs. The merge object itself was not fetched during this audit.",
+    "excluded_later_work": "The unpublished build35/37 hidden-cell border preparation and cliff-refresh temporary-wrapper repairs are absent from this checkpoint. Build37 receipts are separate evidence and cannot replace these CI outcomes."
+  },
+  "inventory_snapshot": {
+    "source": {
+      "path": "verification/ci/checkpoint12/second-inventory.json",
+      "bytes": 16364,
+      "sha256": "79f4e1df21e68b380aeac4da7908f215f568f763286944348ddd9c46eed62696"
+    },
+    "status_scope": "Saved second inventory only; no new polling or inferred completion.",
+    "workflow_runs": [
+      {
+        "id": 46643521177,
+        "name": "Godot terrain and cave native validation",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 46643521224,
+        "name": "Godot C# build validation",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46643521307,
+        "name": "Terrain frame pacing and streaming regression",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "id": 46643521286,
+        "name": "Godot Vulkan terrain shader validation",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 46643521106,
+        "name": "Procedural cave quality and live entrance validation",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "frame_jobs": [
+      {
+        "id": 142628607382,
+        "name": "verify",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_id": 46643521307
+      },
+      {
+        "id": 142628607860,
+        "name": "throughput",
+        "status": "completed",
+        "conclusion": "failure",
+        "run_id": 46643521307
+      }
+    ],
+    "native_jobs": [
+      {
+        "id": 142628609350,
+        "name": "Godot 4.6.1 .NET CPU and Compatibility GPU regression",
+        "status": "in_progress",
+        "conclusion": null,
+        "run_id": 46643521177
+      },
+      {
+        "id": 142628610694,
+        "name": "Windows standalone native lifetime and restart",
+        "status": "completed",
+        "conclusion": "success",
+        "run_id": 46643521177
+      }
+    ],
+    "quality_workflow_success_scope": "The cave quality/live workflow46643521106 is success in metadata; its process artifacts were not downloaded or audited in this report.",
+    "pending": [
+      {
+        "run_id": 46643521177,
+        "job_id": 142628609350,
+        "name": "Linux CPU and Compatibility GPU regression",
+        "status": "in_progress",
+        "active_step_at_snapshot": 20,
+        "remaining_production_distance_and_shader_interruption_step": 21
+      },
+      {
+        "run_id": 46643521286,
+        "name": "Vulkan terrain shader validation",
+        "status": "in_progress",
+        "job_results": "Not in this saved inventory; no final platform pass claim."
+      }
+    ]
+  },
+  "shared_source_verification": {
+    "semantic_guard_count": 678,
+    "semantic_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+    "guard_digest_definition": "SHA256 over JSON sorted by path with compact separators, using the exact recorded res:// keys and hashes.",
+    "all23_current_semantic_maps_identical_across_windows_and_linux": true,
+    "every_semantic_guard_matches_exact_checkpoint_Git_blob": true,
+    "current_semantic_artifacts_only": true,
+    "ignored_as_current_process_receipts": "The frame artifact also includes43 data/csharp_check_*latest.json snapshots, including inherited historical reports and current duplicates. They are not counted as additional current runs.",
+    "raw_game_binary_limit": "These downloaded ordinary CI artifacts do not contain the actual tested game PE/PDB binaries. PE/MVID values come from executed semantic identity validation or throughput before/after file hashes; only the JSON/log artifacts themselves are independently rehashed here. The synthetic37-byte controller selfcheck DLL is not a game binary."
+  },
+  "windows": {
+    "workflow_run_id": 46643521177,
+    "job_id": 142628610694,
+    "job_conclusion": "success",
+    "process_count": 12,
+    "strict_native_passes": 12,
+    "semantic_passes": 12,
+    "all_native_exit_codes_zero": true,
+    "all_stdout_stderr_and_engine_error_leak_scans_clean": true,
+    "executed_assembly_identity": {
+      "hash_status": "On-disk PE module identity matches executed assembly",
+      "module_version_id": "bb943cff-c4a5-486a-9cc0-330fd89b10a8",
+      "sha256": "920759c3bb0ec1a36f826532be1d8d2e1bd65f134f7afc7d5f95e49fe2b71c94"
+    },
+    "build": {
+      "game_zero_warnings_errors": true,
+      "game_elapsed_seconds": 18.28,
+      "runner_zero_warnings_errors": true,
+      "runner_elapsed_seconds": 0.94,
+      "artifact": {
+        "path": "verification/ci/checkpoint12/windows/artifact/windows-build.log",
+        "bytes": 638,
+        "sha256": "593535cc2075b252e024c268d10817de72a6127638d1c78c453cbf0f2c00e04f"
+      }
+    },
+    "authoring_import": {
+      "job_step_conclusion": "success",
+      "all_import_logs_error_leak_scan_clean": true,
+      "exact_project_bytes_restored": true,
+      "project_sha256": "5ccc4529306969ede00bc4015df83b9285890794863f97152496c02c1683b406",
+      "restoration_receipt": {
+        "path": "verification/ci/checkpoint12/windows/artifact/windows-import-project.log",
+        "bytes": 178,
+        "sha256": "a0e2aecf7e13cdc81ae198c097c6e916faae90a28c2213f3073cae0265e917a0"
+      }
+    },
+    "canonical_layout": {
+      "full_repair_checks": 201133,
+      "focused_repair_checks": 201147,
+      "production_layouts_executed_in_full": true,
+      "canonical_baseline": {
+        "architecture": "X64",
+        "engine": "4.6.1-stable/official@14d19694e0c88a3f9e82d899a0400f27a24c176e",
+        "original_assembly_sha256": "85794459590a5ccf18927e76c3aeccc40abd2b9f73ff3a48b1b479bb4d0b622e",
+        "original_commit": "e6cee6926a680ca4d77893204673d366150698a2",
+        "original_module_version_id": "f5205442-35e6-43b1-8d62-6bfcb6ba0116",
+        "original_report_sha256": "20977c38105b31831a410f05fcc2d3e81654a728b8fb69a3863b436ad684043c",
+        "original_source": "GitHub artifact 15478797228 original-e6/payload/report.json",
+        "os": "Windows",
+        "platform_key": "Windows|X64|Godot 4.6.1-stable/official@14d19694e0c88a3f9e82d899a0400f27a24c176e|.NET 8.0.34",
+        "probe_sha256": "A92F70FD29E8563D4A3B8C740784B9F0EB448A5901385654EA3A264266C825AC",
+        "runtime": "8.0.34",
+        "synthetic_payload_bytes": 133812,
+        "synthetic_sha256": "0F3465BEF1379B894B9452AFC0865B8138E5E632F0316363C3ED149991CD487F",
+        "verification_report": "docs/terrain-repair/canonical-layout-platform-verification.json"
+      },
+      "selector_checks": {
+        "cross_platform_origin_hashes_rejected": true,
+        "malformed_hashes_rejected": 3,
+        "payload_length_mismatch_rejected": true,
+        "supported_platform_keys": [
+          "Linux|X64|Godot 4.6.1-stable/official@14d19694e0c88a3f9e82d899a0400f27a24c176e|.NET 8.0.34",
+          "Windows|X64|Godot 4.6.1-stable/official@14d19694e0c88a3f9e82d899a0400f27a24c176e|.NET 8.0.34"
+        ],
+        "unsupported_keys_rejected": 5
+      },
+      "production_layouts": [
+        {
+          "expected_payload_bytes": 172428,
+          "expected_sha256": "DCB33C9744005C537A0816F1B50A04C841AEE4E5838BCE583D9B525E1FDC4A03",
+          "payload_bytes": 172428,
+          "region": "(0, 0)",
+          "seed": 73921,
+          "sha256": "DCB33C9744005C537A0816F1B50A04C841AEE4E5838BCE583D9B525E1FDC4A03"
+        },
+        {
+          "expected_payload_bytes": 266640,
+          "expected_sha256": "10F799A658B71E53BC01661D5F6EC64F7EDBBFF8F2DDBC55D5F4A575A467AAF2",
+          "payload_bytes": 266640,
+          "region": "(-1, 0)",
+          "seed": 73921,
+          "sha256": "10F799A658B71E53BC01661D5F6EC64F7EDBBFF8F2DDBC55D5F4A575A467AAF2"
+        },
+        {
+          "expected_payload_bytes": 154112,
+          "expected_sha256": "6CC769CF367103ABC3AEFC7C5FD9688E8FCBFE9B82019CB5545B99DCB4E95424",
+          "payload_bytes": 154112,
+          "region": "(-1, 1)",
+          "seed": 73921,
+          "sha256": "6CC769CF367103ABC3AEFC7C5FD9688E8FCBFE9B82019CB5545B99DCB4E95424"
+        }
+      ],
+      "temporary_saved_configuration_control_enabled": false,
+      "interpretation": "The full Windows test now selects the independently preserved original Windows/.NET/Godot baseline and matches all three exact production payload lengths/hashes. This is a platform-specific test-oracle correction; it does not assert Linux and Windows origin layouts are byte-identical or change cave generation/baked assets."
+    },
+    "processes": [
+      {
+        "mode": "cave-streaming-repair",
+        "semantic_mode": "cave-streaming-repair",
+        "semantic_passed": true,
+        "checks": 201133,
+        "strict_runner_passed": true,
+        "native_exit_code": 0,
+        "failure": "",
+        "started_utc": "2026-12-01T12:13:42.3487132Z",
+        "completed_utc": "2026-12-01T12:13:49.8060172Z",
+        "semantic_utc": "2026-12-01T12:13:49.6129899Z",
+        "sampled_peak_private_bytes": 362754048,
+        "deadline_seconds": 360,
+        "display_server": "headless",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "bb943cff-c4a5-486a-9cc0-330fd89b10a8",
+          "sha256": "920759c3bb0ec1a36f826532be1d8d2e1bd65f134f7afc7d5f95e49fe2b71c94"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/windows/artifact/20261201T121342341",
+        "artifact_sha256": {
+          "01_cave-streaming-repair.semantic.json": "29d29a366aa54f5be84e3ed932fabb74924ad55ad56fd008064366a669a268ee",
+          "01_cave-streaming-repair.engine.log": "7ebcfd09557b1f644a58de091805efd992efc5f004a726e97a14067fb57c3968",
+          "01_cave-streaming-repair.out.log": "06f84206ca013978dd300a188d560f051c1739aa17e01956ae0cddb0bf07abe2",
+          "01_cave-streaming-repair.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "mode": "cave-streaming-focused",
+        "semantic_mode": "cave-streaming-focused",
+        "semantic_passed": true,
+        "checks": 201147,
+        "strict_runner_passed": true,
+        "native_exit_code": 0,
+        "failure": "",
+        "started_utc": "2026-12-01T12:13:49.8077851Z",
+        "completed_utc": "2026-12-01T12:13:53.9031349Z",
+        "semantic_utc": "2026-12-01T12:13:53.6995941Z",
+        "sampled_peak_private_bytes": 338374656,
+        "deadline_seconds": 360,
+        "display_server": "headless",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "bb943cff-c4a5-486a-9cc0-330fd89b10a8",
+          "sha256": "920759c3bb0ec1a36f826532be1d8d2e1bd65f134f7afc7d5f95e49fe2b71c94"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/windows/artifact/20261201T121342341",
+        "artifact_sha256": {
+          "02_cave-streaming-focused.semantic.json": "61092bb918aa1a66eafb7108f3e84933970d8e2f8628696e1be01af71883ca1c",
+          "02_cave-streaming-focused.engine.log": "27823c68ac6e2cbadabf46423bc16b43e10107a674d60a165addf7551be584ec",
+          "02_cave-streaming-focused.out.log": "e89d90605b74e2dab8959af8cd9fed6735e16db9ab861a44634905e1237ee58b",
+          "02_cave-streaming-focused.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "mode": "cave-lifetime",
+        "semantic_mode": "cave-lifetime",
+        "semantic_passed": true,
+        "checks": 395,
+        "strict_runner_passed": true,
+        "native_exit_code": 0,
+        "failure": "",
+        "started_utc": "2026-12-01T12:13:53.9033505Z",
+        "completed_utc": "2026-12-01T12:14:06.0731734Z",
+        "semantic_utc": "2026-12-01T12:14:05.9215118Z",
+        "sampled_peak_private_bytes": 167989248,
+        "deadline_seconds": 180,
+        "display_server": "headless",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "bb943cff-c4a5-486a-9cc0-330fd89b10a8",
+          "sha256": "920759c3bb0ec1a36f826532be1d8d2e1bd65f134f7afc7d5f95e49fe2b71c94"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/windows/artifact/20261201T121342341",
+        "artifact_sha256": {
+          "03_cave-lifetime.semantic.json": "20523728828876d9a14e83a31c1ca715ec643c09cdbba6efc7f34727140c5579",
+          "03_cave-lifetime.engine.log": "ba1da79baf620d44fdd5ea10a9fdeb09be452beca4c064abe57a6fb7ed1d2b60",
+          "03_cave-lifetime.out.log": "3711376291f9190f862bbdbd7aa52f888dadda572795333f6dd05cbbfb38d658",
+          "03_cave-lifetime.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "mode": "terrain-resource-scope",
+        "semantic_mode": "terrain-resource-scope",
+        "semantic_passed": true,
+        "checks": 2476,
+        "strict_runner_passed": true,
+        "native_exit_code": 0,
+        "failure": "",
+        "started_utc": "2026-12-01T12:14:06.0732902Z",
+        "completed_utc": "2026-12-01T12:14:08.02309Z",
+        "semantic_utc": "2026-12-01T12:14:07.8573832Z",
+        "sampled_peak_private_bytes": 127959040,
+        "deadline_seconds": 360,
+        "display_server": "headless",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "bb943cff-c4a5-486a-9cc0-330fd89b10a8",
+          "sha256": "920759c3bb0ec1a36f826532be1d8d2e1bd65f134f7afc7d5f95e49fe2b71c94"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/windows/artifact/20261201T121342341",
+        "artifact_sha256": {
+          "04_terrain-resource-scope.semantic.json": "9ed72c4afbe881cc7267335eb8444dc2b17721d19944a2ee28e7b4cb2712c4f4",
+          "04_terrain-resource-scope.engine.log": "cf2361c19d5fb369232b66255efe0da2cfc3b3ebce7c64d7153cf04dd2305549",
+          "04_terrain-resource-scope.out.log": "c7b2d868595f286475ce0a1b52082f91c597e30631c0f130b1a98303dfc328db",
+          "04_terrain-resource-scope.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "mode": "cave-saved-configuration",
+        "semantic_mode": "cave-saved-configuration",
+        "semantic_passed": true,
+        "checks": 589,
+        "strict_runner_passed": true,
+        "native_exit_code": 0,
+        "failure": "",
+        "started_utc": "2026-12-01T12:14:08.0232326Z",
+        "completed_utc": "2026-12-01T12:14:09.4340192Z",
+        "semantic_utc": "2026-12-01T12:14:09.2565351Z",
+        "sampled_peak_private_bytes": 330104832,
+        "deadline_seconds": 360,
+        "display_server": "headless",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "bb943cff-c4a5-486a-9cc0-330fd89b10a8",
+          "sha256": "920759c3bb0ec1a36f826532be1d8d2e1bd65f134f7afc7d5f95e49fe2b71c94"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/windows/artifact/20261201T121342341",
+        "artifact_sha256": {
+          "05_cave-saved-configuration.semantic.json": "22649ec85dfd7cfe0320dd5d0b230b52561c6ec2001808a284cb81043db52242",
+          "05_cave-saved-configuration.engine.log": "e77ce5f182c43f4f68cbc049fcb27d873dc3735eaabc7afd979e979d35b5345c",
+          "05_cave-saved-configuration.out.log": "2919121899d1bbb885f1cb3097200a12463d91b4f5a7afd07db02a0ced8cbfc2",
+          "05_cave-saved-configuration.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "mode": "cave-entrance-proximity",
+        "semantic_mode": "cave-entrance-proximity",
+        "semantic_passed": true,
+        "checks": 8748,
+        "strict_runner_passed": true,
+        "native_exit_code": 0,
+        "failure": "",
+        "started_utc": "2026-12-01T12:14:09.4341555Z",
+        "completed_utc": "2026-12-01T12:14:10.7373198Z",
+        "semantic_utc": "2026-12-01T12:14:10.5376309Z",
+        "sampled_peak_private_bytes": 167583744,
+        "deadline_seconds": 360,
+        "display_server": "headless",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "bb943cff-c4a5-486a-9cc0-330fd89b10a8",
+          "sha256": "920759c3bb0ec1a36f826532be1d8d2e1bd65f134f7afc7d5f95e49fe2b71c94"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/windows/artifact/20261201T121342341",
+        "artifact_sha256": {
+          "06_cave-entrance-proximity.semantic.json": "c4c2921220a907899844b5e94fccf8e7fdee3d92d1cb2597e9ff0fe8ea5c6e6b",
+          "06_cave-entrance-proximity.engine.log": "9fcc662d267c07f572c6c1ce6cd8b8e0172db72fd8527b50dd2c2554d1e443fa",
+          "06_cave-entrance-proximity.out.log": "ed6ac4bd95a9a0b5c08d22cc21e213bf7cab8354df002c923742e0895a4769fe",
+          "06_cave-entrance-proximity.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "mode": "cave-border-fit",
+        "semantic_mode": "cave-border-fit",
+        "semantic_passed": true,
+        "checks": 793,
+        "strict_runner_passed": true,
+        "native_exit_code": 0,
+        "failure": "",
+        "started_utc": "2026-12-01T12:14:10.7374559Z",
+        "completed_utc": "2026-12-01T12:14:11.7616676Z",
+        "semantic_utc": "2026-12-01T12:14:11.6141677Z",
+        "sampled_peak_private_bytes": 127496192,
+        "deadline_seconds": 360,
+        "display_server": "headless",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "bb943cff-c4a5-486a-9cc0-330fd89b10a8",
+          "sha256": "920759c3bb0ec1a36f826532be1d8d2e1bd65f134f7afc7d5f95e49fe2b71c94"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/windows/artifact/20261201T121342341",
+        "artifact_sha256": {
+          "07_cave-border-fit.semantic.json": "588893d1ac86fa0c19f006a6efc0c89f217f6ed0ee1cd4d97b43dd706a30fa57",
+          "07_cave-border-fit.engine.log": "1010202656e261d834870e98775ed957b15b3f8284b358fcb4778e0b003c8950",
+          "07_cave-border-fit.out.log": "2bdbb3a3cb9de9ea4571109fff78a74678b32fc7331169f7222f77fc785869bc",
+          "07_cave-border-fit.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "mode": "terrain-saved-configuration-owner",
+        "semantic_mode": "terrain-saved-configuration-owner",
+        "semantic_passed": true,
+        "checks": 242,
+        "strict_runner_passed": true,
+        "native_exit_code": 0,
+        "failure": "",
+        "started_utc": "2026-12-01T12:14:11.7618103Z",
+        "completed_utc": "2026-12-01T12:14:12.9843117Z",
+        "semantic_utc": "2026-12-01T12:14:12.7868340Z",
+        "sampled_peak_private_bytes": 630558720,
+        "deadline_seconds": 360,
+        "display_server": "headless",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "bb943cff-c4a5-486a-9cc0-330fd89b10a8",
+          "sha256": "920759c3bb0ec1a36f826532be1d8d2e1bd65f134f7afc7d5f95e49fe2b71c94"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/windows/artifact/20261201T121342341",
+        "artifact_sha256": {
+          "08_terrain-saved-configuration-owner.semantic.json": "1100b6c8442e73accbb9ca870572b5e3ba86c2ad5c811f5161419c73d3dd060e",
+          "08_terrain-saved-configuration-owner.engine.log": "686f0408d526abfc57473f7784aee4a69c1626492a1b2e03f19d3c5e0921267b",
+          "08_terrain-saved-configuration-owner.out.log": "78aa4f655e75d3ffb0a26bec7b1126bc62d27ffb7594424bd0720d03a5a9aa82",
+          "08_terrain-saved-configuration-owner.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "mode": "terrain-transition-allocation",
+        "semantic_mode": "transition-allocation",
+        "semantic_passed": true,
+        "checks": 9400,
+        "strict_runner_passed": true,
+        "native_exit_code": 0,
+        "failure": "",
+        "started_utc": "2026-12-01T12:14:12.9844318Z",
+        "completed_utc": "2026-12-01T12:14:13.7267525Z",
+        "semantic_utc": "2026-12-01T12:14:13.6469919Z",
+        "sampled_peak_private_bytes": 87392256,
+        "deadline_seconds": 360,
+        "display_server": "headless",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "bb943cff-c4a5-486a-9cc0-330fd89b10a8",
+          "sha256": "920759c3bb0ec1a36f826532be1d8d2e1bd65f134f7afc7d5f95e49fe2b71c94"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/windows/artifact/20261201T121342341",
+        "artifact_sha256": {
+          "09_terrain-transition-allocation.semantic.json": "dbcb81f79687569475dd795cef710386012738fdbd8e108cdf82036a14811d03",
+          "09_terrain-transition-allocation.engine.log": "b1df3816cdba419bde36819b8f1f9532bb223dcf2561f31071c31e442cd50393",
+          "09_terrain-transition-allocation.out.log": "a8ccf4ca3fadfcefa7654f7377f79c3473874075207a591b5719b7138e3fbaed",
+          "09_terrain-transition-allocation.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "mode": "cave-stopped-stream",
+        "semantic_mode": "cave-stopped-stream",
+        "semantic_passed": true,
+        "checks": 29,
+        "strict_runner_passed": true,
+        "native_exit_code": 0,
+        "failure": "",
+        "started_utc": "2026-12-01T12:14:13.7268729Z",
+        "completed_utc": "2026-12-01T12:14:14.3727643Z",
+        "semantic_utc": "2026-12-01T12:14:14.2525715Z",
+        "sampled_peak_private_bytes": 133681152,
+        "deadline_seconds": 360,
+        "display_server": "headless",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "bb943cff-c4a5-486a-9cc0-330fd89b10a8",
+          "sha256": "920759c3bb0ec1a36f826532be1d8d2e1bd65f134f7afc7d5f95e49fe2b71c94"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/windows/artifact/20261201T121342341",
+        "artifact_sha256": {
+          "10_cave-stopped-stream.semantic.json": "313113cf97859cdf5810646be40ef532b4443a96efc496d76314326f055ac5d4",
+          "10_cave-stopped-stream.engine.log": "321c7c560e7a3fdf9241d0fe0cd58807b7a843ed4590aa94483bb0a40044d597",
+          "10_cave-stopped-stream.out.log": "e45ace26fb329a52a5fdbe72d4935c9f863191061d1ed7db158ff21f492a0438",
+          "10_cave-stopped-stream.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "mode": "terrain-stopped-flight-references",
+        "semantic_mode": "terrain-stopped-flight-references",
+        "semantic_passed": true,
+        "checks": 6,
+        "strict_runner_passed": true,
+        "native_exit_code": 0,
+        "failure": "",
+        "started_utc": "2026-12-01T12:14:14.372895Z",
+        "completed_utc": "2026-12-01T12:14:15.1148635Z",
+        "semantic_utc": "2026-12-01T12:14:14.9481825Z",
+        "sampled_peak_private_bytes": 132485120,
+        "deadline_seconds": 360,
+        "display_server": "headless",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "bb943cff-c4a5-486a-9cc0-330fd89b10a8",
+          "sha256": "920759c3bb0ec1a36f826532be1d8d2e1bd65f134f7afc7d5f95e49fe2b71c94"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/windows/artifact/20261201T121342341",
+        "artifact_sha256": {
+          "11_terrain-stopped-flight-references.semantic.json": "67d59498c4c280aac1ebb0b45c750bf95e3807c4b0c45fb2e62146a22f86da90",
+          "11_terrain-stopped-flight-references.engine.log": "aa62efb69f1982db8e68019cb63e882f674d7f9463902b2eb64e3ce232d1b387",
+          "11_terrain-stopped-flight-references.out.log": "e1204649a7dc56440ae95095805080ab538b450174cdde4d3dff7052aeed8d25",
+          "11_terrain-stopped-flight-references.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "mode": "terrain-restart",
+        "semantic_mode": "terrain-restart",
+        "semantic_passed": true,
+        "checks": 236,
+        "strict_runner_passed": true,
+        "native_exit_code": 0,
+        "failure": "",
+        "started_utc": "2026-12-01T12:14:15.1149829Z",
+        "completed_utc": "2026-12-01T12:14:21.5777882Z",
+        "semantic_utc": "2026-12-01T12:14:21.4906176Z",
+        "sampled_peak_private_bytes": 445493248,
+        "deadline_seconds": 360,
+        "display_server": "headless",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "bb943cff-c4a5-486a-9cc0-330fd89b10a8",
+          "sha256": "920759c3bb0ec1a36f826532be1d8d2e1bd65f134f7afc7d5f95e49fe2b71c94"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/windows/artifact/20261201T121342341",
+        "artifact_sha256": {
+          "12_terrain-restart.semantic.json": "1a8184982b0a5f9bb0aebdf6fe74b0da620e3498a3198442a6db0b54217b719e",
+          "12_terrain-restart.engine.log": "f1e44f3e0c5daa82dac010b222c735336bebd5fa03609f1f10774758af408c80",
+          "12_terrain-restart.out.log": "0b8d707dc38ccf88f1561b5a534e7dd952401473074436cf50737c2c02ef5f91",
+          "12_terrain-restart.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "functional_measurements": {
+          "cycles": 6,
+          "startup_interruptions": 4,
+          "shader_interruptions": 0,
+          "maximum_stop_ms": 394.0103,
+          "nodes_after_collection": [
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0,
+            2.0
+          ],
+          "orphan_nodes_after_collection": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "native_resources_after_collection": [
+            145.0,
+            145.0,
+            145.0,
+            145.0,
+            145.0,
+            145.0
+          ],
+          "terrain_jobs_active_at_stop_total": 25,
+          "cave_jobs_active_at_stop_total": 3,
+          "generated_stop_holders": {
+            "borrowed_controls": 63,
+            "checked_before_existing_gc": true,
+            "observed_generated_resource_fields": [
+              "_terrain_material",
+              "_swamp_water_material",
+              "_cliff_array",
+              "_settings_snapshot",
+              "flightMask",
+              "flightTexture",
+              "middleMask",
+              "middleTexture"
+            ],
+            "retained_resource_controls": 24,
+            "scope": "Actual saved-world setup and stop with the managed terrain wrapper plus original resource/collection aliases held. Verifies terminal reference release and surviving borrowed products; optional ocean/seam/mesh/shape fields are covered only when observed. Does not establish exit139 causality."
+          },
+          "scope": "Actual saved world restarted with terrain/cave workers active; interrupted startup and shader warm-up. Standalone process lifecycle evidence, not embedded editor F5 certification."
+        }
+      }
+    ],
+    "receipts": [
+      {
+        "path": "verification/ci/checkpoint12/windows/artifact/20261201T121342341/receipt.json",
+        "bytes": 8831,
+        "sha256": "dbd19afd4adeebbf36b9c782417021fc591532613003377a9eab02f844390489"
+      }
+    ],
+    "scope": "Standalone headless Windows native lifetime and restart. No embedded editor F5, Windows graphics, hardware FPS or universal shutdown-stability claim."
+  },
+  "frame": {
+    "workflow_run_id": 46643521307,
+    "job_id": 142628607382,
+    "job_conclusion": "failure",
+    "process_count": 11,
+    "semantic_passes": 11,
+    "strict_native_passes": 10,
+    "native_failures": 1,
+    "failed_step": {
+      "number": 11,
+      "name": "Verify production-scene terrain generation and flight without rasterization"
+    },
+    "skipped_after_failure": {
+      "number": 12,
+      "name": "Measure full scene software-rendered frame pacing (diagnostic only)"
+    },
+    "executed_assembly_identity": {
+      "hash_status": "On-disk PE module identity matches executed assembly",
+      "module_version_id": "93be43f8-417f-4e51-8691-60243881d837",
+      "sha256": "259094df195b09ba0fbab14eba4dafb239a1cbca334ab3ffb6ed52e5eef16b36"
+    },
+    "flight_failure": {
+      "semantic_checks": 1647,
+      "semantic_passed": true,
+      "physical_samples": 1647,
+      "physical_misses": 0,
+      "visual_missing": 0,
+      "native_exit_code": 139,
+      "native_error": "ERROR: 2 RID allocations of type 'P11JoltShape3D' were leaked at exit.",
+      "error_line_occurrences": {
+        "stderr": 1,
+        "combined_engine_log": 1,
+        "interpretation": "The same error appears in two captured streams; this is two leaked RIDs, not four."
+      },
+      "shutdown_stages_9_10_11_observed": true,
+      "observer_pass_line_after_shutdown_observed": true,
+      "failed_native_process_after_semantic_report": true,
+      "native_stack_available": false,
+      "interpretation": "Functional traversal completion and logged shutdown do not override the native139/leak failure. The artifact supplies no native stack or demonstrated disposal cause."
+    },
+    "nonfailure_warnings": {
+      "processes": [
+        "gpu-queues",
+        "gpu-sampler",
+        "gpu-materials"
+      ],
+      "warning": "Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+      "renderer": "Compatibility OpenGL4.5; Mesa25.2.8 llvmpipe LLVM20.1.2",
+      "interpretation": "Preserved graphics-capability warning; not a native leak/error or hardware-GPU measurement."
+    },
+    "processes": [
+      {
+        "mode": "gpu-pipeline",
+        "semantic_mode": "gpu-pipeline",
+        "semantic_passed": true,
+        "checks": 117484,
+        "strict_runner_passed": true,
+        "native_exit_code": 0,
+        "failure": "",
+        "started_utc": "2026-12-01T12:13:47.9724291Z",
+        "completed_utc": "2026-12-01T12:13:50.6511779Z",
+        "semantic_utc": "2026-12-01T12:13:50.4766541Z",
+        "sampled_peak_private_bytes": 602251264,
+        "deadline_seconds": 180,
+        "display_server": "headless",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "93be43f8-417f-4e51-8691-60243881d837",
+          "sha256": "259094df195b09ba0fbab14eba4dafb239a1cbca334ab3ffb6ed52e5eef16b36"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966",
+        "artifact_sha256": {
+          "01_gpu-pipeline.semantic.json": "5a90f3beae6b12077c488692e12bde9e4efb5021e7a28c3e7b99c5edcecb4016",
+          "01_gpu-pipeline.engine.log": "cd0b93207e61daa1753969c26e84578020df345973a074109c6c38f3f3348670",
+          "01_gpu-pipeline.out.log": "cd0b93207e61daa1753969c26e84578020df345973a074109c6c38f3f3348670",
+          "01_gpu-pipeline.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "mode": "rings",
+        "semantic_mode": "rings",
+        "semantic_passed": true,
+        "checks": 6582773,
+        "strict_runner_passed": true,
+        "native_exit_code": 0,
+        "failure": "",
+        "started_utc": "2026-12-01T12:13:50.6536387Z",
+        "completed_utc": "2026-12-01T12:13:53.6008419Z",
+        "semantic_utc": "2026-12-01T12:13:53.4520588Z",
+        "sampled_peak_private_bytes": 548401152,
+        "deadline_seconds": 180,
+        "display_server": "headless",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "93be43f8-417f-4e51-8691-60243881d837",
+          "sha256": "259094df195b09ba0fbab14eba4dafb239a1cbca334ab3ffb6ed52e5eef16b36"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966",
+        "artifact_sha256": {
+          "02_rings.semantic.json": "4e2559ec061b91cc4b1fb3b606b92b4fd5b3d1ddb4d5f1117f853f403b558e4e",
+          "02_rings.engine.log": "c55203a8188dcee505199aef5bfd4cae4044d0ed569e0d440e6f9fd34d5192eb",
+          "02_rings.out.log": "c55203a8188dcee505199aef5bfd4cae4044d0ed569e0d440e6f9fd34d5192eb",
+          "02_rings.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "mode": "collision",
+        "semantic_mode": "collision",
+        "semantic_passed": true,
+        "checks": 223,
+        "strict_runner_passed": true,
+        "native_exit_code": 0,
+        "failure": "",
+        "started_utc": "2026-12-01T12:13:53.601026Z",
+        "completed_utc": "2026-12-01T12:13:54.033896Z",
+        "semantic_utc": "2026-12-01T12:13:53.9777972Z",
+        "sampled_peak_private_bytes": null,
+        "deadline_seconds": 180,
+        "display_server": "headless",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "93be43f8-417f-4e51-8691-60243881d837",
+          "sha256": "259094df195b09ba0fbab14eba4dafb239a1cbca334ab3ffb6ed52e5eef16b36"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966",
+        "artifact_sha256": {
+          "03_collision.semantic.json": "17dfab25294edc39f253fe5a3dc76bf4820a4716f6cc55fdad75952135acb344",
+          "03_collision.engine.log": "3e73ce5faf5e02059a70ba39ae81b11bf79b61743a613e83228a27f2106d5a3c",
+          "03_collision.out.log": "3e73ce5faf5e02059a70ba39ae81b11bf79b61743a613e83228a27f2106d5a3c",
+          "03_collision.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "mode": "discovery",
+        "semantic_mode": "discovery",
+        "semantic_passed": true,
+        "checks": 323,
+        "strict_runner_passed": true,
+        "native_exit_code": 0,
+        "failure": "",
+        "started_utc": "2026-12-01T12:13:54.0340271Z",
+        "completed_utc": "2026-12-01T12:14:13.9957996Z",
+        "semantic_utc": "2026-12-01T12:14:13.6560039Z",
+        "sampled_peak_private_bytes": 618364928,
+        "deadline_seconds": 180,
+        "display_server": "headless",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "93be43f8-417f-4e51-8691-60243881d837",
+          "sha256": "259094df195b09ba0fbab14eba4dafb239a1cbca334ab3ffb6ed52e5eef16b36"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966",
+        "artifact_sha256": {
+          "04_discovery.semantic.json": "bc7943c5f097d4c4dab41112cb57bc2ffe7ef6e175fc968ed781b0e5a7dbb0d1",
+          "04_discovery.engine.log": "6e9d9c7f6a713a59ce774b0ba6cd2639df31304344128466b12dc3bd4f23a379",
+          "04_discovery.out.log": "6e9d9c7f6a713a59ce774b0ba6cd2639df31304344128466b12dc3bd4f23a379",
+          "04_discovery.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "mode": "network",
+        "semantic_mode": "network",
+        "semantic_passed": true,
+        "checks": 995721,
+        "strict_runner_passed": true,
+        "native_exit_code": 0,
+        "failure": "",
+        "started_utc": "2026-12-01T12:14:13.9959836Z",
+        "completed_utc": "2026-12-01T12:16:27.3884274Z",
+        "semantic_utc": "2026-12-01T12:16:27.2620383Z",
+        "sampled_peak_private_bytes": 696524800,
+        "deadline_seconds": 360,
+        "display_server": "headless",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "93be43f8-417f-4e51-8691-60243881d837",
+          "sha256": "259094df195b09ba0fbab14eba4dafb239a1cbca334ab3ffb6ed52e5eef16b36"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966",
+        "artifact_sha256": {
+          "05_network.semantic.json": "b3147404d7b87f938e452f55b7035cf94cfeae24a711163a49cacb4332a7a304",
+          "05_network.engine.log": "92917cd2775f5a2a8518925f69ae75075e8176bab8a419bbb6b1112fdcc719d7",
+          "05_network.out.log": "92917cd2775f5a2a8518925f69ae75075e8176bab8a419bbb6b1112fdcc719d7",
+          "05_network.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "mode": "gpu-queues",
+        "semantic_mode": "gpu-queues",
+        "semantic_passed": true,
+        "checks": 16,
+        "strict_runner_passed": true,
+        "native_exit_code": 0,
+        "failure": "",
+        "started_utc": "2026-12-01T12:16:41.7862102Z",
+        "completed_utc": "2026-12-01T12:16:50.547217Z",
+        "semantic_utc": "2026-12-01T12:16:50.3075826Z",
+        "sampled_peak_private_bytes": 664342528,
+        "deadline_seconds": 180,
+        "display_server": "X11",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "93be43f8-417f-4e51-8691-60243881d837",
+          "sha256": "259094df195b09ba0fbab14eba4dafb239a1cbca334ab3ffb6ed52e5eef16b36"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121641780",
+        "artifact_sha256": {
+          "01_gpu-queues.semantic.json": "6ef405704f1dd8f06d137a49910b39eee7719fb864044b1d4f816cac70b999b4",
+          "01_gpu-queues.engine.log": "3bbc458f9d811feacb254e678a03607caa080509af1c423ee45680506413875e",
+          "01_gpu-queues.out.log": "2e035df4fa3e40807dbef42f1d340f29181f841e651c78e293ea3bfdf86ac3fc",
+          "01_gpu-queues.err.log": "12bab35d551a3e20a027c0a1164acc445f84527e1e857d5d898cfa9e45f3a5b0"
+        }
+      },
+      {
+        "mode": "gpu-sampler",
+        "semantic_mode": "gpu-sampler",
+        "semantic_passed": true,
+        "checks": 34,
+        "strict_runner_passed": true,
+        "native_exit_code": 0,
+        "failure": "",
+        "started_utc": "2026-12-01T12:16:50.5495958Z",
+        "completed_utc": "2026-12-01T12:16:55.7735437Z",
+        "semantic_utc": "2026-12-01T12:16:55.4732980Z",
+        "sampled_peak_private_bytes": 766840832,
+        "deadline_seconds": 180,
+        "display_server": "X11",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "93be43f8-417f-4e51-8691-60243881d837",
+          "sha256": "259094df195b09ba0fbab14eba4dafb239a1cbca334ab3ffb6ed52e5eef16b36"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121641780",
+        "artifact_sha256": {
+          "02_gpu-sampler.semantic.json": "6c3ab1a7a756dedb01c3122116fc0592d5caec397d3cec280bfc58919818f6a7",
+          "02_gpu-sampler.engine.log": "b00464840fb14b7e7429315d7d100d258e1a4dd8a919de4a88946e3d3e220bc4",
+          "02_gpu-sampler.out.log": "1ec43f0576d53e781451722010c882d5f1db6c7b36c6f1ad27343afcfe613972",
+          "02_gpu-sampler.err.log": "12bab35d551a3e20a027c0a1164acc445f84527e1e857d5d898cfa9e45f3a5b0"
+        }
+      },
+      {
+        "mode": "gpu-materials",
+        "semantic_mode": "gpu-materials",
+        "semantic_passed": true,
+        "checks": 1167,
+        "strict_runner_passed": true,
+        "native_exit_code": 0,
+        "failure": "",
+        "started_utc": "2026-12-01T12:16:55.7737077Z",
+        "completed_utc": "2026-12-01T12:17:55.9849871Z",
+        "semantic_utc": "2026-12-01T12:17:55.7884556Z",
+        "sampled_peak_private_bytes": 1884860416,
+        "deadline_seconds": 180,
+        "display_server": "X11",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "93be43f8-417f-4e51-8691-60243881d837",
+          "sha256": "259094df195b09ba0fbab14eba4dafb239a1cbca334ab3ffb6ed52e5eef16b36"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121641780",
+        "artifact_sha256": {
+          "03_gpu-materials.semantic.json": "277ef98dc2865e56d91da87eafe1273e7267d2ecb8716b6591d24dd87d5f8e58",
+          "03_gpu-materials.engine.log": "5ac756fb4d216b25cceaada3e4333beea18f97c5705d66b07c2fe24b4618d389",
+          "03_gpu-materials.out.log": "837a66a095c129b55278edb070a4d8b52064693bf2a632264f8f039776da567f",
+          "03_gpu-materials.err.log": "12bab35d551a3e20a027c0a1164acc445f84527e1e857d5d898cfa9e45f3a5b0"
+        },
+        "functional_measurements": {
+          "renderer": "gl_compatibility",
+          "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+          "projection_family_count": 11,
+          "maximum_rgba8_difference": 0,
+          "minified_maximum_rgba8_difference": 0,
+          "production_owner_count": 18,
+          "production_terrain_maximum_byte_difference": 1,
+          "production_terrain_scope": "Complete terrain_biomes spatial shader on shared GPU grids: all 16 owners plus coast/beach, synthetic bound art, albedo, geometric and mapped normals; rotated cameras, nonuniform model scales, varying vertex normals and translated origins. Not original texture art or whole-world traversal.",
+          "scope": "Actual primary/coastal/snow projection procedures; all eight extension families use the tested badlands helper. Numerical terrain generation and full-world frame rate are separate checks."
+        }
+      },
+      {
+        "mode": "terrain-flight",
+        "semantic_mode": "terrain-flight",
+        "semantic_passed": true,
+        "checks": 1647,
+        "strict_runner_passed": false,
+        "native_exit_code": 139,
+        "failure": " Godot exit code 139. ERROR: 2 RID allocations of type 'P11JoltShape3D' were leaked at exit.",
+        "started_utc": "2026-12-01T12:17:57.4406554Z",
+        "completed_utc": "2026-12-01T12:18:25.1148373Z",
+        "semantic_utc": "2026-12-01T12:18:21.4775713Z",
+        "sampled_peak_private_bytes": 1334259712,
+        "deadline_seconds": 300,
+        "display_server": "headless",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "93be43f8-417f-4e51-8691-60243881d837",
+          "sha256": "259094df195b09ba0fbab14eba4dafb239a1cbca334ab3ffb6ed52e5eef16b36"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121757435",
+        "artifact_sha256": {
+          "01_terrain-flight.semantic.json": "1317cf76d65885f30bdd25f5bcf795db28183919bc4c76507902afebf76910bf",
+          "01_terrain-flight.engine.log": "9f1bf125b4869a7cd09a8a6fc735bc4ceae805c71f6ad0b2a2d7079451db0773",
+          "01_terrain-flight.out.log": "25c01f2db7bbf6ad8256ed6abe284f04930e667539680fd84f8d37ca5d497f59",
+          "01_terrain-flight.err.log": "cc75505eda69f99aae9cba9ca3edbb06d945777dd5a901f88ae65ad3f59388ea"
+        },
+        "functional_measurements": {
+          "physical_samples": 1647,
+          "physical_misses": 0,
+          "visual_misses_at_physics_audit": 0,
+          "seed": 73921
+        }
+      },
+      {
+        "mode": "terrain-turn-settle",
+        "semantic_mode": "terrain-turn-settle",
+        "semantic_passed": true,
+        "checks": 3267,
+        "strict_runner_passed": true,
+        "native_exit_code": 0,
+        "failure": "",
+        "started_utc": "2026-12-01T12:18:25.1174088Z",
+        "completed_utc": "2026-12-01T12:19:07.49076Z",
+        "semantic_utc": "2026-12-01T12:19:06.9316040Z",
+        "sampled_peak_private_bytes": 1657520128,
+        "deadline_seconds": 300,
+        "display_server": "headless",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "93be43f8-417f-4e51-8691-60243881d837",
+          "sha256": "259094df195b09ba0fbab14eba4dafb239a1cbca334ab3ffb6ed52e5eef16b36"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121757435",
+        "artifact_sha256": {
+          "02_terrain-turn-settle.semantic.json": "ba7a4d5301f7520a4ba55397d5357ae55c1c0033b719cf14d66ad3d76582ecba",
+          "02_terrain-turn-settle.engine.log": "ef08c6ca4e88747a723c949bf6eac0415293d06ce40069360da8cbabdc43139c",
+          "02_terrain-turn-settle.out.log": "ef08c6ca4e88747a723c949bf6eac0415293d06ce40069360da8cbabdc43139c",
+          "02_terrain-turn-settle.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "functional_measurements": {
+          "physical_samples": 3267,
+          "physical_misses": 0,
+          "visual_misses_at_physics_audit": 0,
+          "seed": 73921
+        }
+      },
+      {
+        "mode": "terrain-distance-startup",
+        "semantic_mode": "terrain-outer-distance-startup",
+        "semantic_passed": true,
+        "checks": 6,
+        "strict_runner_passed": true,
+        "native_exit_code": 0,
+        "failure": "",
+        "started_utc": "2026-12-01T12:19:07.4911084Z",
+        "completed_utc": "2026-12-01T12:19:16.7026925Z",
+        "semantic_utc": "2026-12-01T12:19:16.5138155Z",
+        "sampled_peak_private_bytes": 1145569280,
+        "deadline_seconds": 300,
+        "display_server": "headless",
+        "environment_messages": [],
+        "source_guard_count": 678,
+        "source_guard_sha256": "1b175ff45b0e2075c8df3ab2eb50ee240234f4183bfb3e27d282b211ec8a0c6c",
+        "executed_assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "93be43f8-417f-4e51-8691-60243881d837",
+          "sha256": "259094df195b09ba0fbab14eba4dafb239a1cbca334ab3ffb6ed52e5eef16b36"
+        },
+        "artifact_directory": "verification/ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121757435",
+        "artifact_sha256": {
+          "03_terrain-distance-startup.semantic.json": "20a26882c685f9f2690eb0470250dfcce6ac03060d6b4a0727c4b06e2e783ff6",
+          "03_terrain-distance-startup.engine.log": "c62dac8d270bac7274d33d740730e18bbd3553e2757ac074541357951975b0e8",
+          "03_terrain-distance-startup.out.log": "c62dac8d270bac7274d33d740730e18bbd3553e2757ac074541357951975b0e8",
+          "03_terrain-distance-startup.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    ],
+    "receipts": [
+      {
+        "path": "verification/ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121347966/receipt.json",
+        "bytes": 4203,
+        "sha256": "a41a70d2a92460faa0d0f3befb23cd34bcbb569e5a6e6c967892571ec40d5d27"
+      },
+      {
+        "path": "verification/ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121641780/receipt.json",
+        "bytes": 3094,
+        "sha256": "e1bacc50e48a65a908bae984b3cb88f6dbdb8cbd6167a4074315e1f1111cc68b"
+      },
+      {
+        "path": "verification/ci/checkpoint12/frame/artifact/.godot/csharp_checks/20261201T121757435/receipt.json",
+        "bytes": 3276,
+        "sha256": "ed416c444d8716fb20c3678749f7fbfb44b589d7982fb871561ad8ad90209651"
+      }
+    ],
+    "scope": "Eight targeted CPU/software-Compatibility modes plus three actual production-scene headless modes. Dedicated Vulkan workflow completion remains separate and pending."
+  },
+  "throughput": {
+    "workflow_run_id": 46643521307,
+    "job_id": 142628607860,
+    "job_conclusion": "failure",
+    "failed_step": "Compare identical live generation and flight workloads",
+    "failure_kind": "existing_numerical_allowance_after_six_clean_native_processes",
+    "order": [
+      "baseline-1",
+      "candidate-1",
+      "candidate-2",
+      "baseline-2",
+      "baseline-3",
+      "candidate-3"
+    ],
+    "native_process_count": 6,
+    "native_clean_count": 6,
+    "all_guard_maps_stable_before_after_and_within_revision": true,
+    "all48_controller_artifact_hashes_verified": true,
+    "all_receipt_identity_and_accepted_metadata_match": true,
+    "all_raw_result_rows_equal_unique_fresh_stdout_payloads": true,
+    "comparison_rows_equal_accepted_result_files": true,
+    "input_roles": {
+      "baseline": {
+        "source_revision": "1ff1a3e442d60d494f7ef89961827d5c12ad5b9a",
+        "recorded_assembly_sha256": "3bebd66bc01e1d6ed41ea3404a0515fd924f639f73d54f62c32d039c426878fc",
+        "recorded_pdb_sha256": "24cd934fc89c1631a8dd8ace18844cfb95ba7e8f3465601ad7ba7ff76a7ced7d",
+        "recorded_engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+        "recorded_controller_sha256": "f63fd78e7d8616f3e60d07a94c9607961eeca75998deec5053a34c13a583769a",
+        "compiled_source_count": 321,
+        "guarded_file_count": 1121,
+        "guarded_files_sha256": "0784b8e0ff2d445abf5a338c9a9343ecb0e0315df52ff31291b6325156d70765",
+        "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+        "scene_sha256": "6f27811bb35137a300202e11ba29e45421afd63d1771d8a3d6d53f791b9e66bd",
+        "matched_committed_inputs": 1100,
+        "explicit_exceptions": {
+          "generated_uid_sidecars": 14,
+          "Debug_output_files": 6,
+          "source_independent_ci_NuGet_Config": {
+            "count": 1,
+            "sha256": "33aa39ee926a9e2651ae39549df08dddc8e43d11896cf14d0465bc869d56b4c2"
+          }
+        },
+        "identical_before_after_and_across_three_runs": true,
+        "fixture_overlay": [
+          "tools/csharp/TerrainThroughputCheck.cs",
+          "tools/csharp/terrain_throughput_check.tscn"
+        ],
+        "loaded_managed_MVID_reported_by_throughput_fixture": false
+      },
+      "candidate": {
+        "source_revision": "a645d5726873226d88ae516330cc3f7c8fc263a9",
+        "recorded_assembly_sha256": "259094df195b09ba0fbab14eba4dafb239a1cbca334ab3ffb6ed52e5eef16b36",
+        "recorded_pdb_sha256": "505935892b333076296d41f60177818e6d8fa385c750685cabde0dd58f5ec42f",
+        "recorded_engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+        "recorded_controller_sha256": "f63fd78e7d8616f3e60d07a94c9607961eeca75998deec5053a34c13a583769a",
+        "compiled_source_count": 421,
+        "guarded_file_count": 1343,
+        "guarded_files_sha256": "f4aa0cae54e6dd830bbfaf3462425a5b200de943a1c68372f829847cefcf51d5",
+        "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+        "scene_sha256": "6f27811bb35137a300202e11ba29e45421afd63d1771d8a3d6d53f791b9e66bd",
+        "matched_committed_inputs": 1263,
+        "explicit_exceptions": {
+          "generated_uid_sidecars": 73,
+          "Debug_output_files": 6,
+          "source_independent_ci_NuGet_Config": {
+            "count": 1,
+            "sha256": "33aa39ee926a9e2651ae39549df08dddc8e43d11896cf14d0465bc869d56b4c2"
+          }
+        },
+        "identical_before_after_and_across_three_runs": true,
+        "fixture_overlay": [],
+        "loaded_managed_MVID_reported_by_throughput_fixture": false
+      }
+    },
+    "limits": {
+      "native_deadline_seconds": 180,
+      "sampled_private_memory_bytes": 2147483648,
+      "sample_period_ms": 500
+    },
+    "controller_selfchecks": {
+      "passed": true,
+      "checks": 74,
+      "controller_sha256": "f63fd78e7d8616f3e60d07a94c9607961eeca75998deec5053a34c13a583769a",
+      "receipt": {
+        "path": "verification/ci/checkpoint12/throughput/artifact/controller-selfchecks/controller-checks-d1d2db9f74d34e07aa6f77595eb2ef19/receipt.json",
+        "bytes": 2155,
+        "sha256": "8945e2f1a218cdb1727d50b116bb246a9f198aee7528c37afb3135c23bd8abe2"
+      },
+      "scope": "Pure validation, temporary input guards and owned lightweight .NET children only. No Godot, game correctness, timing or performance acceptance claim.",
+      "interpretation": "Intentional synthetic leak/crash/timeout/memory/mutation failures are test controls, not additional production workload failures."
+    },
+    "processes": [
+      {
+        "label": "baseline-1",
+        "role": "baseline",
+        "passed": true,
+        "native_exit_code": 0,
+        "native_joined": true,
+        "pipes_drained": true,
+        "kill_requested": false,
+        "started_utc": "2026-12-01T12:14:45.0074Z",
+        "completed_utc": "2026-12-01T12:15:04.1324122Z",
+        "native_elapsed_ms": 18804.1224,
+        "sampled_peak_private_bytes": 925392896,
+        "result_line_count": 1,
+        "runtime_error_line_count": 0,
+        "inputs_unchanged": true,
+        "guarded_file_count": 1121,
+        "guarded_files_sha256": "0784b8e0ff2d445abf5a338c9a9343ecb0e0315df52ff31291b6325156d70765",
+        "assembly_sha256": "3bebd66bc01e1d6ed41ea3404a0515fd924f639f73d54f62c32d039c426878fc",
+        "coverage": {
+          "distance_metres": 420.0,
+          "coverage_samples": 6498,
+          "holes": 0,
+          "initial_requested_tiles": 63,
+          "initial_active_tiles": 63,
+          "render_width_metres": 69984.0,
+          "renderer": "gl_compatibility",
+          "display": "headless"
+        },
+        "metrics": {
+          "first_visible_ms": 885,
+          "terrain_complete_ms": 6247,
+          "cave_discovery_ms": 6397,
+          "initial_complete_ms": 6397,
+          "settle_after_flight_ms": 33,
+          "streaming_p95_ms": 10.888,
+          "streaming_p99_ms": 14.424,
+          "headless_process_p95_ms": 16.6666666666667
+        },
+        "all_eight_artifact_hashes_verified": true,
+        "artifact_directory": "verification/ci/checkpoint12/throughput/artifact",
+        "artifact_sha256": {
+          "baseline-1.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "baseline-1.identity.json": "460cc845d359a2c0ea9d975c6e1633b79dab79f63500303d7acdfbcc748dc719",
+          "baseline-1.inputs-after.json": "77268b7e0b436af3b7f9348a991dab3239cb96b95e2c1edc792375f557cc8d6b",
+          "baseline-1.inputs-before.json": "2d49096777ac5ff547f66770c32012ee272bb52db621aada2cbba6d545931dc8",
+          "baseline-1.json": "c388cd905a8055105cc5601fe838df40aefb896f7fd6434a7fab91f3ec3d0c68",
+          "baseline-1.log": "06bbb6fac3ab6532de9d3b1cb1440e9d9b29968b97023e452853bf6ab207f496",
+          "baseline-1.out.log": "06bbb6fac3ab6532de9d3b1cb1440e9d9b29968b97023e452853bf6ab207f496",
+          "baseline-1.raw-result.json": "4f0e99402746a249ef23ee0ef5db47bb3d03db622b787dd33dcbb237633c6202",
+          "baseline-1.receipt.json": "5635f14c020414ba7146b541a4c06356907b709ad998d7280a1e429b72b2b43b"
+        }
+      },
+      {
+        "label": "candidate-1",
+        "role": "candidate",
+        "passed": true,
+        "native_exit_code": 0,
+        "native_joined": true,
+        "pipes_drained": true,
+        "kill_requested": false,
+        "started_utc": "2026-12-01T12:15:04.1816737Z",
+        "completed_utc": "2026-12-01T12:15:24.1784899Z",
+        "native_elapsed_ms": 19561.2801,
+        "sampled_peak_private_bytes": 1289093120,
+        "result_line_count": 1,
+        "runtime_error_line_count": 0,
+        "inputs_unchanged": true,
+        "guarded_file_count": 1343,
+        "guarded_files_sha256": "f4aa0cae54e6dd830bbfaf3462425a5b200de943a1c68372f829847cefcf51d5",
+        "assembly_sha256": "259094df195b09ba0fbab14eba4dafb239a1cbca334ab3ffb6ed52e5eef16b36",
+        "coverage": {
+          "distance_metres": 420.0,
+          "coverage_samples": 6480,
+          "holes": 0,
+          "initial_requested_tiles": 312,
+          "initial_active_tiles": 312,
+          "render_width_metres": 60000.0,
+          "renderer": "mobile",
+          "display": "headless"
+        },
+        "metrics": {
+          "first_visible_ms": 1148,
+          "terrain_complete_ms": 7100,
+          "cave_discovery_ms": 1373,
+          "initial_complete_ms": 7100,
+          "settle_after_flight_ms": 0,
+          "streaming_p95_ms": 7.281,
+          "streaming_p99_ms": 13.301,
+          "headless_process_p95_ms": 16.666
+        },
+        "all_eight_artifact_hashes_verified": true,
+        "artifact_directory": "verification/ci/checkpoint12/throughput/artifact",
+        "artifact_sha256": {
+          "candidate-1.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "candidate-1.identity.json": "cdcf9278ea990e89d0a2f8a48cd5a4450f8a640252fa383ef2601c45723e46d7",
+          "candidate-1.inputs-after.json": "504323d1cfb99ddcdb66bf9ac3c51c775d688fc9924e7ff603a3473c76b34faf",
+          "candidate-1.inputs-before.json": "7bf9421ddd1dc5ffea0cf81da178aa516228e50129da502c50d5b9b549acfd46",
+          "candidate-1.json": "2df86008d396775a8a3591bad4e98729bd8633a44844b24338b0536583b59cdf",
+          "candidate-1.log": "348a2038e6694f9e90d5d532b23f213d54484a11ee46ac64b36d0492406918d7",
+          "candidate-1.out.log": "348a2038e6694f9e90d5d532b23f213d54484a11ee46ac64b36d0492406918d7",
+          "candidate-1.raw-result.json": "eae7b96de6804ce0c7c7f672978283f0a988ae83f305ba6df2c6210f001c6e16",
+          "candidate-1.receipt.json": "b5e1057999df18a0ea92e3be4fee1d40df68a0365876df2f0ac21e951d87e7b4"
+        }
+      },
+      {
+        "label": "candidate-2",
+        "role": "candidate",
+        "passed": true,
+        "native_exit_code": 0,
+        "native_joined": true,
+        "pipes_drained": true,
+        "kill_requested": false,
+        "started_utc": "2026-12-01T12:15:24.2287596Z",
+        "completed_utc": "2026-12-01T12:15:44.2392662Z",
+        "native_elapsed_ms": 19567.7996,
+        "sampled_peak_private_bytes": 1253076992,
+        "result_line_count": 1,
+        "runtime_error_line_count": 0,
+        "inputs_unchanged": true,
+        "guarded_file_count": 1343,
+        "guarded_files_sha256": "f4aa0cae54e6dd830bbfaf3462425a5b200de943a1c68372f829847cefcf51d5",
+        "assembly_sha256": "259094df195b09ba0fbab14eba4dafb239a1cbca334ab3ffb6ed52e5eef16b36",
+        "coverage": {
+          "distance_metres": 420.0,
+          "coverage_samples": 6489,
+          "holes": 0,
+          "initial_requested_tiles": 312,
+          "initial_active_tiles": 312,
+          "render_width_metres": 60000.0,
+          "renderer": "mobile",
+          "display": "headless"
+        },
+        "metrics": {
+          "first_visible_ms": 1140,
+          "terrain_complete_ms": 7138,
+          "cave_discovery_ms": 1369,
+          "initial_complete_ms": 7138,
+          "settle_after_flight_ms": 0,
+          "streaming_p95_ms": 6.747,
+          "streaming_p99_ms": 18.295,
+          "headless_process_p95_ms": 16.666
+        },
+        "all_eight_artifact_hashes_verified": true,
+        "artifact_directory": "verification/ci/checkpoint12/throughput/artifact",
+        "artifact_sha256": {
+          "candidate-2.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "candidate-2.identity.json": "a1e7a4416ffc3779cd8e5fbe1a76baf434eeb1873d698eaf2afc355862785a52",
+          "candidate-2.inputs-after.json": "e10bc786052ed9d492d3e642f66d52655f87eeb20b5abc738a4421edc90023e1",
+          "candidate-2.inputs-before.json": "5d8e1bff96379bc9dc849b6d67d4e15f18deb5555b914b3ffa751bce5e5239d3",
+          "candidate-2.json": "6a7ca10cff144ac6e9a6f06b37a325e9479788306b04e7c2d4c26dfb262b19cb",
+          "candidate-2.log": "c96914dcd0d7ba642e79e5e7bf9b03890b82e46bad856b884b5172d30027ad4b",
+          "candidate-2.out.log": "c96914dcd0d7ba642e79e5e7bf9b03890b82e46bad856b884b5172d30027ad4b",
+          "candidate-2.raw-result.json": "76c879c6f7432035451d9a39851b41a0e513b2304d2d195dd313f3a85eeb5da2",
+          "candidate-2.receipt.json": "427ad5a3e1f96b949a0a6a44aa984903dcf528247f59437b8fb32e143a4edef5"
+        }
+      },
+      {
+        "label": "baseline-2",
+        "role": "baseline",
+        "passed": true,
+        "native_exit_code": 0,
+        "native_joined": true,
+        "pipes_drained": true,
+        "kill_requested": false,
+        "started_utc": "2026-12-01T12:15:44.2857334Z",
+        "completed_utc": "2026-12-01T12:16:04.8975986Z",
+        "native_elapsed_ms": 20290.1332,
+        "sampled_peak_private_bytes": 913588224,
+        "result_line_count": 1,
+        "runtime_error_line_count": 0,
+        "inputs_unchanged": true,
+        "guarded_file_count": 1121,
+        "guarded_files_sha256": "0784b8e0ff2d445abf5a338c9a9343ecb0e0315df52ff31291b6325156d70765",
+        "assembly_sha256": "3bebd66bc01e1d6ed41ea3404a0515fd924f639f73d54f62c32d039c426878fc",
+        "coverage": {
+          "distance_metres": 420.0,
+          "coverage_samples": 6498,
+          "holes": 0,
+          "initial_requested_tiles": 63,
+          "initial_active_tiles": 63,
+          "render_width_metres": 69984.0,
+          "renderer": "gl_compatibility",
+          "display": "headless"
+        },
+        "metrics": {
+          "first_visible_ms": 909,
+          "terrain_complete_ms": 7835,
+          "cave_discovery_ms": 7602,
+          "initial_complete_ms": 7835,
+          "settle_after_flight_ms": 34,
+          "streaming_p95_ms": 11.316,
+          "streaming_p99_ms": 14.269,
+          "headless_process_p95_ms": 16.6666666666667
+        },
+        "all_eight_artifact_hashes_verified": true,
+        "artifact_directory": "verification/ci/checkpoint12/throughput/artifact",
+        "artifact_sha256": {
+          "baseline-2.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "baseline-2.identity.json": "631feb3956bcc9a670c42f29c9ba5f698bc2959a4c7579b2e837404be5fe4818",
+          "baseline-2.inputs-after.json": "67019d411df2dc8066e4762fcd77a623a54d408778e8d2b55c3e759c09014776",
+          "baseline-2.inputs-before.json": "aaa7896edfbd273eb1f1d0a568150e77c839310325a070620b6dd4125ba8683a",
+          "baseline-2.json": "2dbfdcdd5107df6f7f0a9f91b97f48417d0c5325dc315bdd726565e0e542df83",
+          "baseline-2.log": "43a4050cd479a7335dfec0f64049dbd6f7ad215315ff1e48348c5b6218474109",
+          "baseline-2.out.log": "43a4050cd479a7335dfec0f64049dbd6f7ad215315ff1e48348c5b6218474109",
+          "baseline-2.raw-result.json": "42271a30f81b7a5c77fb508c6c7009645d28eb8026d3d5e4a58cefb2da5c0ab2",
+          "baseline-2.receipt.json": "a72f5d3ce374bc9f8abf4f5ca4b3c12ef60f790f4050b63b9e98f59bd44d5b16"
+        }
+      },
+      {
+        "label": "baseline-3",
+        "role": "baseline",
+        "passed": true,
+        "native_exit_code": 0,
+        "native_joined": true,
+        "pipes_drained": true,
+        "kill_requested": false,
+        "started_utc": "2026-12-01T12:16:04.9479671Z",
+        "completed_utc": "2026-12-01T12:16:24.1796802Z",
+        "native_elapsed_ms": 18902.8899,
+        "sampled_peak_private_bytes": 905699328,
+        "result_line_count": 1,
+        "runtime_error_line_count": 0,
+        "inputs_unchanged": true,
+        "guarded_file_count": 1121,
+        "guarded_files_sha256": "0784b8e0ff2d445abf5a338c9a9343ecb0e0315df52ff31291b6325156d70765",
+        "assembly_sha256": "3bebd66bc01e1d6ed41ea3404a0515fd924f639f73d54f62c32d039c426878fc",
+        "coverage": {
+          "distance_metres": 420.0,
+          "coverage_samples": 6498,
+          "holes": 0,
+          "initial_requested_tiles": 63,
+          "initial_active_tiles": 63,
+          "render_width_metres": 69984.0,
+          "renderer": "gl_compatibility",
+          "display": "headless"
+        },
+        "metrics": {
+          "first_visible_ms": 895,
+          "terrain_complete_ms": 6492,
+          "cave_discovery_ms": 6425,
+          "initial_complete_ms": 6492,
+          "settle_after_flight_ms": 33,
+          "streaming_p95_ms": 11.453,
+          "streaming_p99_ms": 15.525,
+          "headless_process_p95_ms": 16.949
+        },
+        "all_eight_artifact_hashes_verified": true,
+        "artifact_directory": "verification/ci/checkpoint12/throughput/artifact",
+        "artifact_sha256": {
+          "baseline-3.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "baseline-3.identity.json": "81d3ec35531fc31a267dff63d8416ebcdb01765d801c0403faa9b86cea6aada5",
+          "baseline-3.inputs-after.json": "0d9fd5f8af95f91c99b1eebcf15a52a51e9ab643e74871c004125203be81a09a",
+          "baseline-3.inputs-before.json": "ac34e7ae4476f9a13cf0184a8032c02f79e7691870d78190b3dbaed57af11705",
+          "baseline-3.json": "87be1e6b310d4f791609190d285b670c17291c211948b999f28dcea117e0004c",
+          "baseline-3.log": "992a8478641388e22b14023f4da15166bb9e1015a14e94342c4ff721ddd7092c",
+          "baseline-3.out.log": "992a8478641388e22b14023f4da15166bb9e1015a14e94342c4ff721ddd7092c",
+          "baseline-3.raw-result.json": "fb9383015f4b5621730364243672e530c42d9f9b50412fe9b509a9413f7246c9",
+          "baseline-3.receipt.json": "ece1461a9e503b3c067a910275a26a853ad2c062d8d813dfbb74df6974aa8a8a"
+        }
+      },
+      {
+        "label": "candidate-3",
+        "role": "candidate",
+        "passed": true,
+        "native_exit_code": 0,
+        "native_joined": true,
+        "pipes_drained": true,
+        "kill_requested": false,
+        "started_utc": "2026-12-01T12:16:24.223994Z",
+        "completed_utc": "2026-12-01T12:16:43.932241Z",
+        "native_elapsed_ms": 19282.2121,
+        "sampled_peak_private_bytes": 1364066304,
+        "result_line_count": 1,
+        "runtime_error_line_count": 0,
+        "inputs_unchanged": true,
+        "guarded_file_count": 1343,
+        "guarded_files_sha256": "f4aa0cae54e6dd830bbfaf3462425a5b200de943a1c68372f829847cefcf51d5",
+        "assembly_sha256": "259094df195b09ba0fbab14eba4dafb239a1cbca334ab3ffb6ed52e5eef16b36",
+        "coverage": {
+          "distance_metres": 420.0,
+          "coverage_samples": 6489,
+          "holes": 0,
+          "initial_requested_tiles": 312,
+          "initial_active_tiles": 312,
+          "render_width_metres": 60000.0,
+          "renderer": "mobile",
+          "display": "headless"
+        },
+        "metrics": {
+          "first_visible_ms": 1177,
+          "terrain_complete_ms": 6894,
+          "cave_discovery_ms": 1337,
+          "initial_complete_ms": 6894,
+          "settle_after_flight_ms": 0,
+          "streaming_p95_ms": 9.585,
+          "streaming_p99_ms": 18.461,
+          "headless_process_p95_ms": 16.6666666666667
+        },
+        "all_eight_artifact_hashes_verified": true,
+        "artifact_directory": "verification/ci/checkpoint12/throughput/artifact",
+        "artifact_sha256": {
+          "candidate-3.err.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "candidate-3.identity.json": "c9ec3bc1870d50452e5e5f47c944c606c835e6be1c5f566aebc56c8a110b04a6",
+          "candidate-3.inputs-after.json": "19f562383af55455bb0fbfc324d9364570bfd201dc139eb93df301873f216d71",
+          "candidate-3.inputs-before.json": "d85a073a6748de2a256ba3feb1a5b3c9682b6fce8ab1e41b2ae9da3d717f03cd",
+          "candidate-3.json": "347f71926e07cfb2ce5671005e7d8d0f2b7abbd5a08983bbb6a2feb6b0d2d594",
+          "candidate-3.log": "5c46b1544d218c9915960df8858d8a02f110d74082e160f5808fa15368f5b93c",
+          "candidate-3.out.log": "5c46b1544d218c9915960df8858d8a02f110d74082e160f5808fa15368f5b93c",
+          "candidate-3.raw-result.json": "360f0f1b99a151b7871ec6eddf7fc409e0d520db3582a9e5c04abdabfbe7d79c",
+          "candidate-3.receipt.json": "6c047314bffa877984429a682d51750d4a8656710ab04e05b4473a6ba1486c92"
+        }
+      }
+    ],
+    "recomputed_medians": {
+      "candidate": {
+        "first_visible_ms": 1148,
+        "terrain_complete_ms": 7100,
+        "cave_discovery_ms": 1369,
+        "initial_complete_ms": 7100,
+        "settle_after_flight_ms": 0,
+        "streaming_p95_ms": 7.281,
+        "streaming_p99_ms": 18.295,
+        "headless_process_p95_ms": 16.666
+      },
+      "baseline": {
+        "first_visible_ms": 895,
+        "terrain_complete_ms": 6492,
+        "cave_discovery_ms": 6425,
+        "initial_complete_ms": 6492,
+        "settle_after_flight_ms": 33,
+        "streaming_p95_ms": 11.316,
+        "streaming_p99_ms": 14.424,
+        "headless_process_p95_ms": 16.6666666666667
+      }
+    },
+    "all_original_eight_medians_exactly_recomputed": true,
+    "existing_six_allowances": [
+      {
+        "metric": "first_visible_ms",
+        "baseline_median": 895.0,
+        "candidate_median": 1148.0,
+        "ratio": 1.15,
+        "margin_ms": 150.0,
+        "maximum_ms": 1179.25,
+        "passed": true,
+        "candidate_minus_limit_ms": -31.25
+      },
+      {
+        "metric": "terrain_complete_ms",
+        "baseline_median": 6492.0,
+        "candidate_median": 7100.0,
+        "ratio": 1.1,
+        "margin_ms": 250.0,
+        "maximum_ms": 7391.2,
+        "passed": true,
+        "candidate_minus_limit_ms": -291.2
+      },
+      {
+        "metric": "initial_complete_ms",
+        "baseline_median": 6492.0,
+        "candidate_median": 7100.0,
+        "ratio": 1.1,
+        "margin_ms": 250.0,
+        "maximum_ms": 7391.2,
+        "passed": true,
+        "candidate_minus_limit_ms": -291.2
+      },
+      {
+        "metric": "cave_discovery_ms",
+        "baseline_median": 6425.0,
+        "candidate_median": 1369.0,
+        "ratio": 1.1,
+        "margin_ms": 250.0,
+        "maximum_ms": 7317.5,
+        "passed": true,
+        "candidate_minus_limit_ms": -5948.5
+      },
+      {
+        "metric": "streaming_p95_ms",
+        "baseline_median": 11.316,
+        "candidate_median": 7.281,
+        "ratio": 1.1,
+        "margin_ms": 1.0,
+        "maximum_ms": 13.4476,
+        "passed": true,
+        "candidate_minus_limit_ms": -6.1666
+      },
+      {
+        "metric": "streaming_p99_ms",
+        "baseline_median": 14.424,
+        "candidate_median": 18.295,
+        "ratio": 1.1,
+        "margin_ms": 2.0,
+        "maximum_ms": 17.8664,
+        "passed": false,
+        "candidate_minus_limit_ms": 0.4286
+      }
+    ],
+    "allowances_passed": false,
+    "failed_metric": "streaming_p99_ms",
+    "failed_metric_detail": {
+      "baseline_samples_ms": [
+        14.424,
+        14.269,
+        15.525
+      ],
+      "candidate_samples_ms": [
+        13.301,
+        18.295,
+        18.461
+      ],
+      "baseline_median_ms": 14.424,
+      "candidate_median_ms": 18.295,
+      "unchanged_formula": "baseline median *1.10 +2 ms",
+      "maximum_ms": 17.8664,
+      "excess_ms": 0.4286
+    },
+    "protocol_limits": [
+      "This is the existing historical1ff CI comparison with the identical candidate fixture overlaid, not the equal-configuration local e6 counterpart.",
+      "The preserved raw results report historical render width69984 m, renderer setting gl_compatibility and63 initial active/requested tiles; candidate60000 m, mobile setting and312 initial tiles. Both run headless and traverse420 m. No normalization, configuration rewrite or reinterpretation of the failed gate was applied.",
+      "initial_complete_ms is full initial startup completion; terrain_complete_ms is the first completed terrain plan. They are separately preserved and gated even where their medians happen to coincide.",
+      "settle_after_flight_ms is the unchanged fixture oracle; a reported zero is not independent proof that all work at the final position settled.",
+      "The unchanged throughput fixture emits no loaded managed MVID. Its candidate PE hash equals the frame job PE hash, whose separately executed semantic identity reports MVID93be43f8-417f-4e51-8691-60243881d837; that is not substituted as a throughput loaded-module observation.",
+      "The six runs form the current CI comparison only. They are not pooled with local build37, GDB or prior attempts, and provide no hardware-FPS claim."
+    ],
+    "comparison_artifact": {
+      "path": "verification/ci/checkpoint12/throughput/artifact/comparison.json",
+      "bytes": 637518,
+      "sha256": "2677a870b1e91efd929805347efea5c0c92f866b99bd2c10dff3cfdf548404cb"
+    },
+    "job_log": {
+      "path": "verification/ci/checkpoint12/throughput-job-142628607860.log",
+      "bytes": 1504908,
+      "sha256": "e37de3a5719c6a0866139a1df7c1c603e7d3fd4d677798ea5c420a97b9ef2d23"
+    },
+    "job_log_failure_lines": [
+      7585,
+      7587
+    ]
+  },
+  "build_only_job": {
+    "workflow_run_id": 46643521224,
+    "job_id": 142628607098,
+    "conclusion": "success",
+    "game_and_runner_zero_warnings_errors": true,
+    "native_game_processes": 0,
+    "log": {
+      "path": "verification/ci/checkpoint12/csharp-job-142628607098.log",
+      "bytes": 23103,
+      "sha256": "166f084a9e6cc1e28f541bc91c47326be27edcc7b51da43a2dc5a2b5fb6052c8"
+    },
+    "initial_receipt": {
+      "path": "verification/ci/checkpoint12/receipt-20261201T121351Z.json",
+      "bytes": 2285,
+      "sha256": "7b0842633af3eef86f624aca6d12b6940f0d6bc86847a6a90f7be2ad03a6b2bf"
+    }
+  },
+  "artifact_audit": {
+    "archives": [
+      {
+        "kind": "throughput",
+        "artifact_id": 15487735926,
+        "downloaded_once": true,
+        "file_count": 151,
+        "uncompressed_bytes": 5021321,
+        "all_extracted_bytes_and_sha256_match_manifest_and_zip": true,
+        "zip": {
+          "path": "verification/ci/checkpoint12/throughput/artifact.zip",
+          "bytes": 1012707,
+          "sha256": "02ca862b23558d8d5d5de76c9b626debb8b709dd7161252bf24174408095abe2"
+        },
+        "download_receipt": {
+          "path": "verification/ci/checkpoint12/throughput/download-receipt.json",
+          "bytes": 171,
+          "sha256": "dd51096b13ceee00f93d9d73dc7f4cfea69724845521fa013fdc573f7caeb6f7"
+        },
+        "extraction_manifest": {
+          "path": "verification/ci/checkpoint12/throughput/extraction-manifest.json",
+          "bytes": 29643,
+          "sha256": "6c25de189df6e73e936bcf2ce945983e4ef88d20d0b43febe5a74ffaa07e29ec"
+        }
+      },
+      {
+        "kind": "frame",
+        "artifact_id": 15485534578,
+        "downloaded_once": true,
+        "file_count": 94,
+        "uncompressed_bytes": 27129766,
+        "all_extracted_bytes_and_sha256_match_manifest_and_zip": true,
+        "zip": {
+          "path": "verification/ci/checkpoint12/frame/artifact.zip",
+          "bytes": 3644560,
+          "sha256": "ea115792ea695c98732f5e54ea429454b8e8fb1334a7a215924619dcaf305ffc"
+        },
+        "download_receipt": {
+          "path": "verification/ci/checkpoint12/frame/download-receipt.json",
+          "bytes": 166,
+          "sha256": "c01e60a6a68138be94dddb7eadada9800b37fa9bb8190f41d8dd89995dbe5551"
+        },
+        "extraction_manifest": {
+          "path": "verification/ci/checkpoint12/frame/extraction-manifest.json",
+          "bytes": 16756,
+          "sha256": "a2502514c2dda5e48b6875d6b653b0b4159e359c47a7d21a242696a2c6e6d525"
+        }
+      },
+      {
+        "kind": "windows",
+        "artifact_id": 15486626918,
+        "downloaded_once": true,
+        "file_count": 54,
+        "uncompressed_bytes": 1467244,
+        "all_extracted_bytes_and_sha256_match_manifest_and_zip": true,
+        "zip": {
+          "path": "verification/ci/checkpoint12/windows/artifact.zip",
+          "bytes": 447107,
+          "sha256": "d613537646342dbeb85bf1a8ade0f5cd8d9488652096ad7b587ad0e2e295c485"
+        },
+        "download_receipt": {
+          "path": "verification/ci/checkpoint12/windows/download-receipt.json",
+          "bytes": 167,
+          "sha256": "f0ccb7616813828286abf9387439ab843d03abd1c21f70cde48d4a7002af5b2f"
+        },
+        "extraction_manifest": {
+          "path": "verification/ci/checkpoint12/windows/extraction-manifest.json",
+          "bytes": 9473,
+          "sha256": "f126083ac60b1d11745314a948d1aba623f9687b92fbeebc89eb6f26d8d1bcc8"
+        }
+      }
+    ],
+    "total_verified_files": 299,
+    "all_zip_and_extracted_hashes_verified": true,
+    "all23_semantics_and_their_current_runner_receipts_inspected": true,
+    "all_six_throughput_receipts_and_endpoint_guards_verified": true,
+    "13_fresh_import_logs_error_leak_scan_clean": true,
+    "no_network_redownload_engine_or_build_performed": true,
+    "repo_raw_archive": {
+      "status": "saved_and_all_files_roundtrip_verified",
+      "path": "docs/terrain-repair/evidence/checkpoint13/checkpoint12-ci-captures.tar.xz",
+      "sha256": "f8f2c5871134f7a055bc5ed8c1189101dabed298e92e3f0f5e25790f15edc2a6",
+      "bytes": 588220,
+      "manifest": "docs/terrain-repair/evidence/checkpoint13/checkpoint12-ci-captures.manifest.json",
+      "manifest_sha256": "5a90998f79f8a221a3446b8cadd838590306a3043c78ce6466aa57af8150d287",
+      "file_count": 310,
+      "scope": "Every299 extracted file from the checkpoint12 Windows/frame/throughput artifacts, all download/extraction and saved metadata receipts, C# build and complete throughput job logs. Linux and Vulkan status remains limited to the saved inventory. Original ZIP hashes are recorded; redundant ZIP containers are omitted."
+    }
+  },
+  "acceptance": {
+    "full_ci_pass": false,
+    "known_blockers": [
+      "terrain-flight native139 and two leaked Jolt shape RIDs",
+      "existing throughput streaming P99 allowance failure"
+    ],
+    "pending_platform_completion": [
+      "Linux native/Compatibility workflow remaining material/distance/restart steps",
+      "Vulkan workflow final results"
+    ],
+    "not_claimed": [
+      "Cause or repair of intermittent native shutdown failures",
+      "Verification of unpublished build37 prewarm/cliff runtime on this CI head",
+      "Windows embedded editor F5 or hardware rendered frame rate",
+      "Final acceptance from partial inventory"
+    ]
+  }
+}

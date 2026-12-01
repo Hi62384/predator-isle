@@ -27,14 +27,58 @@ public partial class ChunkTerrain
     public void _refresh_cliff_settings()=>_refresh_cliff_settings(false);
     public void _refresh_cliff_settings(bool force)
     {
-        if(cliff_normal_settings is null)return;var values=cliff_normal_settings.Call("uniforms").AsGodotDictionary();var signature=cliff_normal_settings.Call("texture_signature").AsGodotArray();
-        if(force||!signature.RecursiveEqual(_cliff_texture_cache))
+        if(cliff_normal_settings is null)return;
+        D? values=null;A? signature=null;
+        try
         {
-            var rebuilt=cliff_normal_settings.Call("build_texture_array").AsGodotObject() as Texture2DArray;if(rebuilt is null){GD.PushError("Cliff normal texture array rebuild failed; previous settings retained");return;}
-            _cliff_array=rebuilt;_cliff_texture_cache=signature;foreach(var m in _material_variants())Obj<ShaderMaterial>(m).SetShaderParameter("cliff_ambient_normals",_cliff_array);
+            values=ReadCliffUniforms(cliff_normal_settings);
+            signature=ReadCliffTextureSignature(cliff_normal_settings);
+            if(force||!signature.RecursiveEqual(_cliff_texture_cache))
+            {
+                var rebuilt=BuildCliffTextureArray(cliff_normal_settings);
+                if(rebuilt is null){GD.PushError("Cliff normal texture array rebuild failed; previous settings retained");return;}
+                _cliff_array=rebuilt;_cliff_texture_cache=signature;signature=null;
+                foreach(var m in _material_variants())Obj<ShaderMaterial>(m).SetShaderParameter("cliff_ambient_normals",_cliff_array);
+            }
+            if(force||!values.RecursiveEqual(_cliff_uniform_cache))
+            {
+                foreach(var m in _material_variants())foreach(var parameter in values.Keys)
+                    Obj<ShaderMaterial>(m).SetShaderParameter(parameter.AsStringName(),values[parameter]);
+                _cliff_uniform_cache=values;values=null;
+            }
+            if(force&&cliff_normal_settings.ResourcePath.Length>0)_cliff_file_time=(long)FileAccess.GetModifiedTime(cliff_normal_settings.ResourcePath);
         }
-        if(force||!values.RecursiveEqual(_cliff_uniform_cache)){foreach(var m in _material_variants())foreach(var parameter in values.Keys)Obj<ShaderMaterial>(m).SetShaderParameter(parameter.AsStringName(),values[parameter]);_cliff_uniform_cache=values;}
-        if(force&&cliff_normal_settings.ResourcePath.Length>0)_cliff_file_time=(long)FileAccess.GetModifiedTime(cliff_normal_settings.ResourcePath);
+        finally
+        {
+            // Only unpublished views belong to this call. Public cache values
+            // and older aliases remain valid; none of their Resources is disposed.
+            signature?.Dispose();values?.Dispose();
+        }
+    }
+    private static D ReadCliffUniforms(Resource source)
+    {
+        // Preserve custom Resource and subclass/script dispatch. Only this
+        // exact built-in type promises a new private container on every call.
+        if(source.GetType()==typeof(PredatorIsle.Rendering.CliffNormalSettings))
+            return ((PredatorIsle.Rendering.CliffNormalSettings)source).uniforms();
+        using var result=source.Call("uniforms");
+        return result.AsGodotDictionary();
+    }
+    private static A ReadCliffTextureSignature(Resource source)
+    {
+        if(source.GetType()==typeof(PredatorIsle.Rendering.CliffNormalSettings))
+            return ((PredatorIsle.Rendering.CliffNormalSettings)source).texture_signature();
+        using var result=source.Call("texture_signature");
+        // Conversion owns a native copy/reference; disposing this view never
+        // clears the custom Resource's original returned container.
+        return result.AsGodotArray();
+    }
+    private static Texture2DArray? BuildCliffTextureArray(Resource source)
+    {
+        if(source.GetType()==typeof(PredatorIsle.Rendering.CliffNormalSettings))
+            return ((PredatorIsle.Rendering.CliffNormalSettings)source).build_texture_array();
+        using var result=source.Call("build_texture_array");
+        return result.AsGodotObject() as Texture2DArray;
     }
     public void _refresh_ground_settings()=>_refresh_ground_settings(false);
     public void _refresh_ground_settings(bool force)

@@ -70,6 +70,7 @@ public partial class CaveStreamer : Node3D
     private readonly CaveParentCollisionPreparation parentCollision=new();
     internal CaveParentCollisionPreparation ParentCollisionPreparation=>parentCollision;
     private CaveCellUpload? cellUpload,stagedCellUpload;
+    private CaveBorderPreparation? stagedBorderPreparation;
     private Vector3I cellUploadKey;
     private long cellUploadGeneration;
     private readonly CaveWaterRenderer _water=new();
@@ -500,7 +501,12 @@ public partial class CaveStreamer : Node3D
                 if(_surface_batch.complete())
                 {
                     var assembled=_surface_batch.assemble();var request=_surface_batch.request;_surface_batch=null;_surface_build_pending=false;
-                    if(Get(assembled,"valid",false).AsBool())_surface_staging=new D{["request"]=request,["data"]=assembled,["remaining"]=assembled["cells"].AsGodotArray().Duplicate(),["nodes"]=new A()};else surface_status=Get(assembled,"reason","Portal extraction failed").AsString();
+                    if(Get(assembled,"valid",false).AsBool())
+                    {
+                        stagedBorderPreparation?.Clear();stagedBorderPreparation=null;
+                        _surface_staging=new D{["request"]=request,["data"]=assembled,["remaining"]=assembled["cells"].AsGodotArray().Duplicate(),["nodes"]=new A()};
+                    }
+                    else surface_status=Get(assembled,"reason","Portal extraction failed").AsString();
                 }
             }
             else _ready.Add(data);
@@ -1097,7 +1103,7 @@ public partial class CaveStreamer : Node3D
     public void apply_parent(MeshInstance3D node)=>_surface_transaction?.apply_node(node);
     public void release_parent(MeshInstance3D node)=>_surface_transaction?.release_node(node);
     public void clear_surface_staging()
-    {stagedCellUpload?.Dispose();stagedCellUpload=null;_surface_prepared?.CancelPreparation();foreach(var value in Get(_surface_staging,"nodes",new A()).AsGodotArray()){var node=value.As<Node>();if(Valid(node))node!.QueueFree();}_surface_staging=new();_surface_prepared=null;}
+    {stagedBorderPreparation?.Clear();stagedBorderPreparation=null;stagedCellUpload?.Dispose();stagedCellUpload=null;_surface_prepared?.CancelPreparation();foreach(var value in Get(_surface_staging,"nodes",new A()).AsGodotArray()){var node=value.As<Node>();if(Valid(node))node!.QueueFree();}_surface_staging=new();_surface_prepared=null;}
     public double surface_distance(Vector3 point)
     {double distance=double.PositiveInfinity;var p=new Vector2(point.X,point.Z);foreach(var value in _surface_columns.Keys){var origin=(Vector2)value.AsVector2I()*64;distance=Math.Min(distance,p.DistanceTo(p.Clamp(origin,origin+Vector2.One*64)));}return distance;}
     public void close_surface()
@@ -1558,6 +1564,7 @@ public partial class CaveStreamer : Node3D
         public CaveCellUpload? PendingNode {get;set;}
         public D? Snapshot {get;set;}
         public A? Products {get;set;}
+        public CaveBorderPreparation Borders {get;}=new();
     }
     private EntranceUpload? initialUpload;
 
@@ -1565,6 +1572,7 @@ public partial class CaveStreamer : Node3D
     {
         deferredEntrancePreview=null;
         if(initialUpload is null)return;
+        initialUpload.Borders.Clear();
         initialUpload.PendingNode?.Dispose();
         initialUpload.Transaction?.CancelPreparation();
         foreach(var item in initialUpload.Nodes)item.As<Node>().QueueFree();
@@ -1597,6 +1605,11 @@ public partial class CaveStreamer : Node3D
             if(result["node"].AsGodotObject() is MeshInstance3D node)
             {
                 upload.PendingNode=new CaveCellUpload(node,parentCollision);
+                // The cell is still hidden and owns the same upload budget.
+                // Prepare compact native-normal classifications before the
+                // atomic visible commit, without retaining its decoded arrays.
+                if(host is ChunkTerrain borderTerrain&&borderTerrain.CanPrewarmCaveBorders)
+                    upload.Borders.Prepare(node,upload.Columns);
             }
             if(useFrameBudget && Time.GetTicksUsec()-began>=Math.Max(2.0,host!.Get("upload_budget_ms").AsDouble())*1000)return;
         }
@@ -1674,6 +1687,8 @@ public partial class CaveStreamer : Node3D
         _rebuild_nodes=new();
         _rebuild_columns=new();
         adopt_surface(transaction,upload.Snapshot!,new D{["cells"]=upload.Products!,["columns"]=upload.Columns});
+        if(host is ChunkTerrain borderOwner)upload.Borders.TransferTo(borderOwner,transaction);
+        else upload.Borders.Clear();
         if(OS.GetCmdlineUserArgs().Contains("trace"))GD.Print($"Published entrance {upload.Mouth} at camera {_surface_interest}, time_ms={Time.GetTicksMsec()}");
     }
 
@@ -1759,6 +1774,8 @@ public partial class CaveStreamer : Node3D
                 if(node!=null)
                 {
                     stagedCellUpload=new CaveCellUpload(node,parentCollision);
+                    if(host is ChunkTerrain borderTerrain&&borderTerrain.CanPrewarmCaveBorders)
+                        (stagedBorderPreparation??=new()).Prepare(node,columns);
                     if(stagedCellUpload.Ready){_surface_staging["nodes"].AsGodotArray().Add(stagedCellUpload.Attach(this));stagedCellUpload.Dispose();stagedCellUpload=null;}
                 }
                 _renderer.release_uploaded_data(data);return;
@@ -1820,6 +1837,12 @@ public partial class CaveStreamer : Node3D
             if(Valid(old)&&old!=node){old!.Visible=false;old.GetNode<StaticBody3D>("CaveCollision").CollisionLayer=0;old.QueueFree();}_cells[key]=ObjectValue(node);_surface_owned[key]=true;
         }
         _surface_transaction=transaction;_surface_columns=data["columns"].AsGodotDictionary().Duplicate();_surface_snapshot=snapshot;_last_plan=Vector3.Inf;surface_status="active";_frontiers_dirty=true;refresh_frontiers();
+        if(transaction.committed&&ReferenceEquals(transaction,_surface_prepared)&&stagedBorderPreparation is {} borders)
+        {
+            stagedBorderPreparation=null;
+            if(host is ChunkTerrain terrain)borders.TransferTo(terrain,transaction);
+            else borders.Clear();
+        }
     }
     public A surface_materials()
     {

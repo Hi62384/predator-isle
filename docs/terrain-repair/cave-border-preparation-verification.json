@@ -1,0 +1,1637 @@
+{
+  "schema_version": 1,
+  "updated_utc": "2026-12-01T12:25:44.576270+00:00",
+  "status": "Build37 ownership/layout follow-up passed seven strict native processes, including the complete937-check border comparison against the unchanged build30 baseline. All six border-preparation sources remain byte-identical to build35. The preserved build35 throughput shutdown failure and single clean build34 control remain unresolved evidence; no build37 live, restart or whole-game performance acceptance is claimed here.",
+  "scope": "Compact evidence from root-owned build35 and build37 runs, independently checked against archived receipts, exact fitted-output identities and source/PE guards. This report does not claim a whole-game performance gain, additional platform coverage or resolution of native exit failures.",
+  "build35": {
+    "engine_banner": "Godot Engine v4.6.1.stable.mono.official.14d19694e",
+    "git_head_at_build": "ed550658e3e44e44a0da7ded630e9eb74fcf1623",
+    "head_is_not_complete_build_tree": true,
+    "executed_assembly_identity": {
+      "hash_status": "On-disk PE module identity matches executed assembly",
+      "module_version_id": "27ab6cd7-bad7-4449-b5b6-de93377a0a4e",
+      "sha256": "03794850e44cdf6d5502624aa8a19fae0b0de46a0d844aa72f1b31913974fe62"
+    },
+    "compile_input_count": 424,
+    "compile_inputs_description": "423 C# source files and the project file; the recorded manifest and archived snapshot, rather than Git HEAD alone, identify this build.",
+    "archived_source_tar_exactly_matches_compile_manifest": true,
+    "current_compile_inputs_match_manifest_at_audit": true,
+    "only_changed_compile_inputs_from_build34": [
+      "scripts/csharp/caves/CaveBorderPreparation.cs",
+      "scripts/csharp/caves/CaveStreamer.cs",
+      "scripts/csharp/terrain/ChunkTerrainPreviewSeams.cs",
+      "tools/csharp/CaveBorderFitChecks.cs",
+      "tools/csharp/CaveBorderPreparationChecks.cs",
+      "tools/csharp/CaveTerrainSeamChecks.cs"
+    ],
+    "source_delta_sha256": [
+      {
+        "path": "scripts/csharp/caves/CaveBorderPreparation.cs",
+        "build34": null,
+        "build35": "36ea4aa314ef70f4b2188f2505e438ab50e9ebf976f4385c27aed50c048e47b7"
+      },
+      {
+        "path": "scripts/csharp/caves/CaveStreamer.cs",
+        "build34": "fb46ff0b14cf1624c39a56b5ff15cc2d44b40a152e4b52b427d050929e3a4e34",
+        "build35": "2a0fdb0cbb665a6394f9a4a2daf1810810456d67997a68e577cb5d4d3cf1fbcf"
+      },
+      {
+        "path": "scripts/csharp/terrain/ChunkTerrainPreviewSeams.cs",
+        "build34": "026e8d88ab2eeb8843affe48b25f911670b94777865b82e7711aa24f93ecc2b9",
+        "build35": "de70d85d329ce614d04d92d630bec921a1481296ab58be37365488886fbd6b21"
+      },
+      {
+        "path": "tools/csharp/CaveBorderFitChecks.cs",
+        "build34": "c14ac3c698b8b4c71feb3520038fa328196f397f0d2f28248cdd2789a2272895",
+        "build35": "1374832364ba7f6c9f3c513077fbd927a29c556879015719067d7ea93f730748"
+      },
+      {
+        "path": "tools/csharp/CaveBorderPreparationChecks.cs",
+        "build34": null,
+        "build35": "cedbb84245346771a13256e56f819fd7b88c18e6613debd694fe65f130095f91"
+      },
+      {
+        "path": "tools/csharp/CaveTerrainSeamChecks.cs",
+        "build34": "7d499d32970f25f5f8cc43f196d1987b13650ddb3a2aa87f9fd2cf25ac11854c",
+        "build35": "a8bc5097df8c316e0de179766ea5a72803dcc7eb5b61f63dae313a31dcd967a2"
+      }
+    ],
+    "all_six_paths_match_frozen_v2_bytes": true,
+    "build_result": {
+      "exit_code": 0,
+      "source_unchanged_during_build": true,
+      "elapsed_s": 17.273066908004694,
+      "build_log_sha256": "9726f70891521c94c6c5d525a87329f6dd733b87938f177c814fa34b3131e13b",
+      "assembly_sha256": "03794850e44cdf6d5502624aa8a19fae0b0de46a0d844aa72f1b31913974fe62"
+    },
+    "artifacts": [
+      {
+        "path": "verification/build35/PredatorIsle.dll",
+        "sha256": "03794850e44cdf6d5502624aa8a19fae0b0de46a0d844aa72f1b31913974fe62",
+        "bytes": 4831232
+      },
+      {
+        "path": "verification/build35/PredatorIsle.pdb",
+        "sha256": "ec6437943cef075f96dd127f4c6e55c4b822a3f26eca21d4b3a5a0269f5afe9a",
+        "bytes": 2320188
+      },
+      {
+        "path": "verification/build35/source-identity.json",
+        "sha256": "a8301e223c8246dbd947bb7a857cb0cb1fe13e74efe8ac5df9c489d470d9c682",
+        "bytes": 49915
+      },
+      {
+        "path": "verification/build35/source-snapshot.tar.gz",
+        "sha256": "34978b799ec0a90e3fe1d68f98ca191965ae3edb151dd8c510a97ea2c8dfe069",
+        "bytes": 1045283
+      },
+      {
+        "path": "verification/build35/build-receipt.json",
+        "sha256": "e7d13d295ef32bc7418a31b881060dffc55d88e2e3fc4286dc163aa5cf5db718",
+        "bytes": 276
+      },
+      {
+        "path": "verification/build35/build.log",
+        "sha256": "9726f70891521c94c6c5d525a87329f6dd733b87938f177c814fa34b3131e13b",
+        "bytes": 184
+      },
+      {
+        "path": "verification/proposed-cave-border-prewarm-v2/hidden-border-prewarm-v2.patch",
+        "sha256": "80ffff56c368f653b19dc5a2215547740f5542f02067db7b331f88725bf94226",
+        "bytes": 39160
+      }
+    ]
+  },
+  "source_contract": {
+    "placement": "Prepare compact raw-mesh border records after the existing hidden cell upload and before its existing per-cell upload budget check. This adds no new worker, queue or publication stage; collision dispatch remains later in the main-thread service sequence.",
+    "eligibility": "Only the existing nested visual terrain seam path with a valid grid dividing the 64 m cave cell. Cells must belong to the pending cut and expose at least one side; interior or unowned cells are rejected before material classification or native surface readback.",
+    "classification": "Uses the same actual ground-material predicate and uploaded native mesh normals as the existing lazy border cache. Native normal thresholds, NaN-sensitive comparisons, surface/triangle/edge/side ordering, local coordinates and ascending fitting-index order are preserved.",
+    "why_native": "The classification consumes uploaded normals, preserving native representation at threshold boundaries. It does not replace those values with pre-upload numerical normals.",
+    "record_contents": "Compact per-side local edge endpoints, fitting candidate integer indices, ground flags and existing node/source-mesh references. No additional retained full vertex/normal/index arrays, encoded payload dictionaries or sampled fitting profiles.",
+    "staging_owners": "One holder per existing initial EntranceUpload and one holder for the existing fallback staging owner. These are bounded by the same admitted hidden cells and existing upload capacity, not by a new cache of worlds or requests.",
+    "transfer": "Only after the real transaction commits; requires actual patch membership, current exposure and exact original mesh identity. The same compact record moves to the existing active-node border cache, and the staging dictionary is cleared.",
+    "fallback_identity_guard": "adopt_surface consumes stagedBorderPreparation only when ReferenceEquals(transaction, _surface_prepared). An unrelated adoption leaves that owner untouched.",
+    "raw_and_fitted_identity": "Prepared data describes the immutable original mesh. A fitted display mesh remains distinct; same-node raw-mesh replacement invalidates the old record, and changed exposure still recomputes world borders using the existing rounding and cell-size rules.",
+    "fallback_and_retirement": "Existing newly exposed retained cells without a prepared record use the original lazy path. Cancellation, replacement and shutdown clear managed staging references; active-cache pruning/retirement remain unchanged.",
+    "native_ownership": "Preparation neither disposes Resources nor frees Nodes. CaveCellUpload and its existing native ticket retain their own node/shape ownership until completion. A newly enqueued cell is classified before its collision query can be dispatched; older collision work operates on separate shapes.",
+    "invariants": "No canonical geometry, collider contents, shader/material controls, bake bytes/signatures/layout, level of detail, coverage or atomic commit condition changes.",
+    "review_limit": "These are source and targeted-fixture conclusions. The source review does not establish an actual frame-time reduction or exclude unrelated engine finalizer/shutdown failures."
+  },
+  "processes": [
+    {
+      "mode": "cave-border-fit",
+      "passed": true,
+      "checks": 937,
+      "native_exit_code": 0,
+      "runner_exit_code": 0,
+      "semantic_utc": "2026-12-01T11:33:15.1717687Z",
+      "started_utc": "2026-12-01T11:33:13.3320689Z",
+      "completed_utc": "2026-12-01T11:33:15.2549834Z",
+      "display_server": "headless",
+      "godot_worker_pool_max_threads": -1,
+      "mesa_lp_num_threads": "2",
+      "sampled_peak_private_bytes": 300720128,
+      "memory_limit_mib": 2048,
+      "deadline_seconds": 360,
+      "failure": "",
+      "environment_messages": [],
+      "runtime_guard_entries": 680,
+      "canonical_runtime_guard_sha256": "76e492fc4237cb709e981ed1b0257b63553ace6901bc7b650710b0f575ef0695",
+      "executed_module_and_archived_pe_match": true,
+      "current_bytes_match_all_recorded_guards_at_audit": true,
+      "native_error_or_leak_log_matches": [],
+      "artifacts": [
+        {
+          "path": "verification/build35/focused/01_cave-border-fit.semantic.json",
+          "sha256": "2002f234cee49fb1e9497203322059152bb09e196282828a0a90cc5f5821e9ed",
+          "bytes": 83860
+        },
+        {
+          "path": "verification/build35/focused/receipt.json",
+          "sha256": "d33120eb8c691481c38e8c7ade9c820a66232f1befd826c63c88989e1a2f08d8",
+          "bytes": 2074
+        },
+        {
+          "path": "verification/build35/focused/runner.log",
+          "sha256": "333f93dd13952857f2791e8710fda2a3dd59073892c9041a29e21dbf72abd392",
+          "bytes": 412
+        },
+        {
+          "path": "verification/build35/focused/01_cave-border-fit.engine.log",
+          "sha256": "e42a7fb5bc5558bd3e8f01dd4b9ec5e3b4dd38a82f0c308ccbfcf01a8f93b065",
+          "bytes": 436
+        },
+        {
+          "path": "verification/build35/focused/01_cave-border-fit.out.log",
+          "sha256": "e42a7fb5bc5558bd3e8f01dd4b9ec5e3b4dd38a82f0c308ccbfcf01a8f93b065",
+          "bytes": 436
+        },
+        {
+          "path": "verification/build35/focused/01_cave-border-fit.err.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      ]
+    },
+    {
+      "mode": "cave-stopped-stream",
+      "passed": true,
+      "checks": 29,
+      "native_exit_code": 0,
+      "runner_exit_code": 0,
+      "semantic_utc": "2026-12-01T11:35:38.7034570Z",
+      "started_utc": "2026-12-01T11:35:37.4543031Z",
+      "completed_utc": "2026-12-01T11:35:38.882586Z",
+      "display_server": "headless",
+      "godot_worker_pool_max_threads": -1,
+      "mesa_lp_num_threads": "2",
+      "sampled_peak_private_bytes": 317952000,
+      "memory_limit_mib": 2048,
+      "deadline_seconds": 360,
+      "failure": "",
+      "environment_messages": [],
+      "runtime_guard_entries": 680,
+      "canonical_runtime_guard_sha256": "76e492fc4237cb709e981ed1b0257b63553ace6901bc7b650710b0f575ef0695",
+      "executed_module_and_archived_pe_match": true,
+      "current_bytes_match_all_recorded_guards_at_audit": true,
+      "native_error_or_leak_log_matches": [],
+      "artifacts": [
+        {
+          "path": "verification/build35/ownership/01_cave-stopped-stream.semantic.json",
+          "sha256": "cd10485357d903a35fbaf81e99654012beb34bfa6d8a97a71ba1b8070c0e6fc1",
+          "bytes": 84233
+        },
+        {
+          "path": "verification/build35/ownership/receipt.json",
+          "sha256": "9f2faf75054c8340cfcceb80fd1ffb05692cb35275f9e21cac4c2d1804f5d7af",
+          "bytes": 2697
+        },
+        {
+          "path": "verification/build35/ownership/runner.log",
+          "sha256": "45828c6d3f357b486cfa98bbd0fc45a3622c474ae83a3f543d21a5571ee1fd50",
+          "bytes": 213
+        },
+        {
+          "path": "verification/build35/ownership/01_cave-stopped-stream.engine.log",
+          "sha256": "321c7c560e7a3fdf9241d0fe0cd58807b7a843ed4590aa94483bb0a40044d597",
+          "bytes": 126
+        },
+        {
+          "path": "verification/build35/ownership/01_cave-stopped-stream.out.log",
+          "sha256": "321c7c560e7a3fdf9241d0fe0cd58807b7a843ed4590aa94483bb0a40044d597",
+          "bytes": 126
+        },
+        {
+          "path": "verification/build35/ownership/01_cave-stopped-stream.err.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      ]
+    },
+    {
+      "mode": "terrain-resource-scope",
+      "passed": true,
+      "checks": 2476,
+      "native_exit_code": 0,
+      "runner_exit_code": 0,
+      "semantic_utc": "2026-12-01T11:35:40.8453479Z",
+      "started_utc": "2026-12-01T11:35:38.8858727Z",
+      "completed_utc": "2026-12-01T11:35:40.9187551Z",
+      "display_server": "headless",
+      "godot_worker_pool_max_threads": -1,
+      "mesa_lp_num_threads": "2",
+      "sampled_peak_private_bytes": 310194176,
+      "memory_limit_mib": 2048,
+      "deadline_seconds": 360,
+      "failure": "",
+      "environment_messages": [],
+      "runtime_guard_entries": 680,
+      "canonical_runtime_guard_sha256": "76e492fc4237cb709e981ed1b0257b63553ace6901bc7b650710b0f575ef0695",
+      "executed_module_and_archived_pe_match": true,
+      "current_bytes_match_all_recorded_guards_at_audit": true,
+      "native_error_or_leak_log_matches": [],
+      "artifacts": [
+        {
+          "path": "verification/build35/ownership/02_terrain-resource-scope.semantic.json",
+          "sha256": "5e54d4604be26726cf47be2ae8f5ccd3ecb36723f191e1401bd69852da1dd0fd",
+          "bytes": 84072
+        },
+        {
+          "path": "verification/build35/ownership/receipt.json",
+          "sha256": "9f2faf75054c8340cfcceb80fd1ffb05692cb35275f9e21cac4c2d1804f5d7af",
+          "bytes": 2697
+        },
+        {
+          "path": "verification/build35/ownership/runner.log",
+          "sha256": "45828c6d3f357b486cfa98bbd0fc45a3622c474ae83a3f543d21a5571ee1fd50",
+          "bytes": 213
+        },
+        {
+          "path": "verification/build35/ownership/02_terrain-resource-scope.engine.log",
+          "sha256": "cf2361c19d5fb369232b66255efe0da2cfc3b3ebce7c64d7153cf04dd2305549",
+          "bytes": 124
+        },
+        {
+          "path": "verification/build35/ownership/02_terrain-resource-scope.out.log",
+          "sha256": "cf2361c19d5fb369232b66255efe0da2cfc3b3ebce7c64d7153cf04dd2305549",
+          "bytes": 124
+        },
+        {
+          "path": "verification/build35/ownership/02_terrain-resource-scope.err.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      ]
+    }
+  ],
+  "focused_geometry_evidence": {
+    "mode": "cave-border-fit",
+    "assertions": 937,
+    "new_exact_staged_border_comparisons": 18,
+    "existing_exact_ordered_native_border_comparisons": 288,
+    "staged_cell_coordinates": [
+      [
+        -121,
+        2,
+        57
+      ],
+      [
+        4096,
+        -2,
+        -8192
+      ]
+    ],
+    "grid_sizes_metres": [
+      2,
+      32,
+      64
+    ],
+    "exposed_side_masks": [
+      5,
+      10,
+      15
+    ],
+    "fitting_profiles": 12,
+    "native_surfaces": 3,
+    "native_ground_surfaces": 2,
+    "geometry_and_material_oracle": "Independent native triangle/edge reference plus the preserved full-scan fitting oracle. All uploaded channels/material identity are compared across indexed/unindexed surfaces and twelve fitting profiles using actually transferred prepared records.",
+    "transfer_and_invalidation_cases": [
+      "Precommit rejection without consuming staging",
+      "Exactly one transfer of the same compact record",
+      "Repeated transfer is inert",
+      "Unrelated actual adopt_surface preserves the other staging owner",
+      "Same-node replacement mesh rejects stale data and rebuilds correctly",
+      "Fitted display retains the raw source identity",
+      "New exposure of an unprepared retained interior cell uses lazy classification",
+      "Interior/unowned cells avoid surface readback",
+      "Negative ground-material classification transfers without readback",
+      "Initial/fallback cancellation and stop clear staged references while borrowed node/mesh/material remain valid"
+    ],
+    "cancellation_test_scope": "The new initial-upload cancellation case injects the preparation holder without an active native ticket. It proves managed holder release and does not replace the existing active-native cancellation tests.",
+    "compact_retention_scope": "Reflection-based assertions reject full Vector3 arrays and Godot array/dictionary payload fields in the new compact record. No whole-world retained-byte measurement is inferred."
+  },
+  "measured_comparison": {
+    "rows": [
+      {
+        "label": "build30_full_scan_control",
+        "assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "e712b628-3a68-4815-b011-775eeea894a8",
+          "sha256": "6a87ff958ee077ee717cc9453a22567563384d86d681b06715d7e9c63a1ac329"
+        },
+        "passed": true,
+        "checks": 745,
+        "measurements": {
+          "bitwise_changed_vertices": 69831,
+          "cached_fit_allocated_bytes": 33214464,
+          "cold_border_and_fit_allocated_bytes": 6285120,
+          "fit_normal_array_decodes": 24,
+          "fit_vertex_visits": 345612,
+          "ground_surfaces": 2,
+          "native_surfaces": 3,
+          "optimized_runtime_available": false,
+          "output_sha256": "5C90CD18F49E7E23C57683B9405BD721A81BCF1AB1FD7D2494375249DBD785D1",
+          "profiles": 12,
+          "raw_vertex_visits": 345612,
+          "repetitions": 4,
+          "retained_fitting_index_payload_bytes": 0,
+          "scope": "Native indexed/unindexed ground with exact previous full-scan fitting and all uploaded-channel/material parity. Allocation excludes warmup/assertions and does not claim a wall-time or whole-game improvement. Retained bytes count integer payload only, not object headers."
+        },
+        "semantic": {
+          "path": "verification/build30/seam-baseline/01_cave-border-fit.semantic.json",
+          "sha256": "188cae324716809489c3fed2f5f0fbed6257e7b0726114fb54c95e945c4dee05",
+          "bytes": 83395
+        }
+      },
+      {
+        "label": "build31_previous_optimized",
+        "assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "c99ddf0f-23d8-4ac3-8481-ec23c79055ea",
+          "sha256": "8ec2382ed10f396e76ce5f2c14f7b4346c216d0e24c04ddde7528f86cfca73fd"
+        },
+        "passed": true,
+        "checks": 806,
+        "measurements": {
+          "baseline_sha256": "188CAE324716809489C3FED2F5F0FBED6257E7B0726114FB54C95E945C4DEE05",
+          "bitwise_changed_vertices": 69831,
+          "cached_fit_allocated_bytes": 16611840,
+          "cold_border_and_fit_allocated_bytes": 5486112,
+          "fit_normal_array_decodes": 0,
+          "fit_vertex_visits": 104064,
+          "ground_surfaces": 2,
+          "native_surfaces": 3,
+          "optimized_runtime_available": true,
+          "output_sha256": "5C90CD18F49E7E23C57683B9405BD721A81BCF1AB1FD7D2494375249DBD785D1",
+          "profiles": 12,
+          "raw_vertex_visits": 345612,
+          "repetitions": 4,
+          "retained_fitting_index_payload_bytes": 34688,
+          "scope": "Native indexed/unindexed ground with exact previous full-scan fitting and all uploaded-channel/material parity. Allocation excludes warmup/assertions and does not claim a wall-time or whole-game improvement. Retained bytes count integer payload only, not object headers."
+        },
+        "semantic": {
+          "path": "verification/build31/seam-comparison/01_cave-border-fit.semantic.json",
+          "sha256": "d589ffaa5f8a540285ffd94324982f818c64ee20b629d716b71b036ba7a88ae8",
+          "bytes": 83488
+        }
+      },
+      {
+        "label": "build33_previous_optimized",
+        "assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "1648df94-07ba-4470-ae40-68dd4ba1f604",
+          "sha256": "38e1da14f1e8b41402e4bc63b35b1303e2767059615396f7ba009b8e047080df"
+        },
+        "passed": true,
+        "checks": 806,
+        "measurements": {
+          "baseline_sha256": "188CAE324716809489C3FED2F5F0FBED6257E7B0726114FB54C95E945C4DEE05",
+          "bitwise_changed_vertices": 69831,
+          "cached_fit_allocated_bytes": 16611840,
+          "cold_border_and_fit_allocated_bytes": 5486112,
+          "fit_normal_array_decodes": 0,
+          "fit_vertex_visits": 104064,
+          "ground_surfaces": 2,
+          "native_surfaces": 3,
+          "optimized_runtime_available": true,
+          "output_sha256": "5C90CD18F49E7E23C57683B9405BD721A81BCF1AB1FD7D2494375249DBD785D1",
+          "profiles": 12,
+          "raw_vertex_visits": 345612,
+          "repetitions": 4,
+          "retained_fitting_index_payload_bytes": 34688,
+          "scope": "Native indexed/unindexed ground with exact previous full-scan fitting and all uploaded-channel/material parity. Allocation excludes warmup/assertions and does not claim a wall-time or whole-game improvement. Retained bytes count integer payload only, not object headers."
+        },
+        "semantic": {
+          "path": "verification/build33/focused/01_cave-border-fit.semantic.json",
+          "sha256": "3e134ceee017dee0355201f2e4d42e3f0353408f7d97487815a091376eea749f",
+          "bytes": 83488
+        }
+      },
+      {
+        "label": "build35_hidden_preparation",
+        "assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "27ab6cd7-bad7-4449-b5b6-de93377a0a4e",
+          "sha256": "03794850e44cdf6d5502624aa8a19fae0b0de46a0d844aa72f1b31913974fe62"
+        },
+        "passed": true,
+        "checks": 937,
+        "measurements": {
+          "baseline_sha256": "188CAE324716809489C3FED2F5F0FBED6257E7B0726114FB54C95E945C4DEE05",
+          "bitwise_changed_vertices": 69831,
+          "cached_fit_allocated_bytes": 16611840,
+          "cold_border_and_fit_allocated_bytes": 5486144,
+          "fit_normal_array_decodes": 0,
+          "fit_vertex_visits": 104064,
+          "ground_surfaces": 2,
+          "native_surfaces": 3,
+          "optimized_runtime_available": true,
+          "output_sha256": "5C90CD18F49E7E23C57683B9405BD721A81BCF1AB1FD7D2494375249DBD785D1",
+          "profiles": 12,
+          "raw_vertex_visits": 345612,
+          "repetitions": 4,
+          "retained_fitting_index_payload_bytes": 34688,
+          "scope": "Native indexed/unindexed ground with exact previous full-scan fitting and all uploaded-channel/material parity. Allocation excludes warmup/assertions and does not claim a wall-time or whole-game improvement. Retained bytes count integer payload only, not object headers."
+        },
+        "semantic": {
+          "path": "verification/build35/focused/01_cave-border-fit.semantic.json",
+          "sha256": "2002f234cee49fb1e9497203322059152bb09e196282828a0a90cc5f5821e9ed",
+          "bytes": 83860
+        }
+      },
+      {
+        "label": "build37_hidden_preparation_followup",
+        "assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "30111708-e0ef-46de-98b4-93183659f033",
+          "sha256": "de89d0033892f2195cadc6522b7a6f644f83c2780c9af335560c466fcd457552"
+        },
+        "passed": true,
+        "checks": 937,
+        "measurements": {
+          "baseline_sha256": "188CAE324716809489C3FED2F5F0FBED6257E7B0726114FB54C95E945C4DEE05",
+          "bitwise_changed_vertices": 69831,
+          "cached_fit_allocated_bytes": 16611840,
+          "cold_border_and_fit_allocated_bytes": 5486112,
+          "fit_normal_array_decodes": 0,
+          "fit_vertex_visits": 104064,
+          "ground_surfaces": 2,
+          "native_surfaces": 3,
+          "optimized_runtime_available": true,
+          "output_sha256": "5C90CD18F49E7E23C57683B9405BD721A81BCF1AB1FD7D2494375249DBD785D1",
+          "profiles": 12,
+          "raw_vertex_visits": 345612,
+          "repetitions": 4,
+          "retained_fitting_index_payload_bytes": 34688,
+          "scope": "Native indexed/unindexed ground with exact previous full-scan fitting and all uploaded-channel/material parity. Allocation excludes warmup/assertions and does not claim a wall-time or whole-game improvement. Retained bytes count integer payload only, not object headers."
+        },
+        "semantic": {
+          "path": "verification/build37/border-baseline-comparison/01_cave-border-fit.semantic.json",
+          "sha256": "a744e336fd023f82e718c2852de5f6f0ac67aa23ba48c0cc7ef5ab436917091f",
+          "bytes": 84225
+        }
+      }
+    ],
+    "same_fitted_output_sha256": "5C90CD18F49E7E23C57683B9405BD721A81BCF1AB1FD7D2494375249DBD785D1",
+    "same_bitwise_changed_vertices_each": 69831,
+    "meaning_of_changed_vertices": "Vertices changed by the requested seam fitting relative to the raw mesh; these are not mismatches between implementations.",
+    "build35_vs_build33": {
+      "cached_fit_allocated_bytes_before": 16611840,
+      "cached_fit_allocated_bytes_after": 16611840,
+      "cached_fit_delta_bytes": 0,
+      "cold_border_and_fit_allocated_bytes_before": 5486112,
+      "cold_border_and_fit_allocated_bytes_after": 5486144,
+      "cold_border_and_fit_delta_bytes": 32,
+      "interpretation": "Cached allocation is unchanged; the observed cold total is 32 B higher. No causal explanation for that small difference or new allocation reduction is asserted. The larger improvement against build30 predates hidden preparation and belongs to the earlier fitting-index optimization."
+    },
+    "retained_fitting_index_payload_bytes": 34688,
+    "retained_byte_scope": "34,688 B counts the integer fitting-index payload of this source-cache workload only. It excludes local edge records, dictionaries, object/array headers, native resources and total hidden-stage or active-world retention.",
+    "allocation_scope": "Calling-thread allocation over four measured repetitions of the preserved cold/cached microfixture, excluding warmup and assertions. The measurement is not visible-publication latency, process memory growth, GPU cost or whole-game throughput.",
+    "no_new_material_regression_in_tested_outputs": true,
+    "material_scope": "Exact tested native surface/channel/material parity; no new shader changes or new all-biome rendered matrix is claimed.",
+    "build37_vs_build35": {
+      "cached_fit_allocated_bytes_before": 16611840,
+      "cached_fit_allocated_bytes_after": 16611840,
+      "cached_fit_delta_bytes": 0,
+      "cold_border_and_fit_allocated_bytes_before": 5486144,
+      "cold_border_and_fit_allocated_bytes_after": 5486112,
+      "cold_border_and_fit_delta_bytes": -32,
+      "interpretation": "The complete external-baseline invocation preserves cached allocation and has an observed32 B lower cold total than build35. The independent general invocation measured5,493,680 B cold allocation and is retained above. No causal new optimization, stable timing or whole-game allocation conclusion is inferred from these microfixture observations."
+    }
+  },
+  "ownership_evidence": {
+    "cave_stopped_stream": {
+      "borrowed_resources_still_valid": true,
+      "bundle_fields_after_stop": 0,
+      "configuration_after_stop": false,
+      "forecast_surface_after_stop": false,
+      "generated_surface_after_stop": false,
+      "host_after_stop": false,
+      "inherited_successor": {
+        "actual_record_alias": true,
+        "idempotent_terminal_release": true,
+        "rollback_preserved": true,
+        "shared_resources_preserved": true,
+        "successor_scene_state_unchanged": true
+      },
+      "material_cache_after_stop": 0,
+      "material_cache_before_stop": 1,
+      "native_shapes_prepared": 1,
+      "palette_and_include_holders_released": true,
+      "parent_baseline_restored": true,
+      "parent_records_before_stop": 1,
+      "parent_shader_cache_after_stop": 0,
+      "parent_shader_cache_before_stop": 1,
+      "patch_disabled": true,
+      "patches_before_stop": 1,
+      "scope": "Real committed parent cut and native collider; stopped managed stream and transaction deliberately retained; borrowed resources must remain valid.",
+      "shared_completed_products_unchanged": true,
+      "snapshot_fields_after_stop": 0,
+      "transaction_mask_after_stop": false,
+      "transaction_patches_after_stop": 0,
+      "transaction_records_after_stop": 0,
+      "transaction_retained_by_stream": false
+    },
+    "terrain_resource_scope": {
+      "actual_owner_disposal": {
+        "cave_owned_objects_released": 17,
+        "detached_reconfiguration_releases_previous_graph": true,
+        "detached_terrain_free_releases_sampler": true,
+        "native_collection_holds_disposed_workers": true
+      },
+      "borrowed_resources_preserved": true,
+      "cave_field_retention": {
+        "cache_compiles": 1,
+        "cache_hits": 2,
+        "native_owner_retained_during_dispose": true,
+        "packed_views_released": 15,
+        "probe_positions": 48,
+        "resolved_bins_released": 1811,
+        "scope": "Explicit and repeated field disposal, independent packed-value retention, shared compiled geometry adoption, cache eviction and forced collection.",
+        "survivor_phases": 4
+      },
+      "clone_hill_height": 57.0625,
+      "collection_graph_resources": 4,
+      "concurrent_readers": 4,
+      "forced_gen2_collections": 22,
+      "gc_waves": 4,
+      "invalid_numeric_getter_rejected": true,
+      "numeric_captures": 1056,
+      "numeric_comparisons": 58697,
+      "production_graph_resources": 54,
+      "replacement_scopes": 12,
+      "source_hill_height": 231.375
+    },
+    "interpretation": "Both root-owned processes exited natively with zero and no observed engine errors/leaks. The stopped stream and transaction were deliberately retained, generated holders cleared, inherited successor/rollback state preserved and borrowed resources remained valid. Resource-scope checks include actual owner disposal, native retention, collection, independent packed views and exact numeric controls. Passing these processes does not resolve previously preserved intermittent native crashes."
+  },
+  "log_review": {
+    "reviewed_all_focused_and_ownership_engine_stdout_stderr_and_runner_logs": true,
+    "matched_native_errors_or_leaks": [],
+    "stderr_empty_for_all_three_processes": true,
+    "environment_messages_empty_for_all_three_processes": true,
+    "scan_terms": [
+      "ERROR",
+      "SCRIPT ERROR",
+      "FATAL",
+      "Unhandled exception",
+      "Disposable not registered",
+      "leaked at exit",
+      "ObjectDB instances leaked",
+      "resources still in use",
+      "RID allocations",
+      "SIGSEGV",
+      "Segmentation fault"
+    ],
+    "runner_policy_note": "The archived runner schema mentions a restricted-environment certificate exception. These actual runs recorded no environment messages and no matching error/leak text; no such exception was needed to call them clean."
+  },
+  "pending": {
+    "actual_frame_diagnostic": {
+      "status": "pending",
+      "result": null
+    },
+    "live_traversal": {
+      "status": "completed_clean_build37",
+      "result": "cliff-refresh-lifetime-verification.json#live_and_restart_followup"
+    },
+    "restart": {
+      "status": "completed_clean_build37",
+      "result": "cliff-refresh-lifetime-verification.json#live_and_restart_followup"
+    },
+    "comparative_whole_game_performance": {
+      "status": "complete_clean_cohort_all_allowances_passed_overall_improvement_not_established",
+      "result": "performance-build37-verification.json"
+    },
+    "native_crash_resolution": {
+      "status": "unresolved",
+      "result": null
+    },
+    "raw_archive": {
+      "status": "preserved_in_checkpoint12",
+      "path": "docs/terrain-repair/evidence/checkpoint12-followup/throughput-controller-complete-captures.tar.xz",
+      "sha256": "bf728d3cc573b6f752a67680d9f9da185756240abd1b6101959ae160cae027e7",
+      "scope": "Complete build35 source/PE/PDB and initial strict outcomes are preserved in the verified checkpoint12 controller archive."
+    },
+    "preparation_causality_control": {
+      "status": "single_build34_control_complete_causality_unresolved",
+      "result": "preparation_control_build34"
+    }
+  },
+  "failed_throughput_followup": {
+    "status": "failed_strict_native_log_validation",
+    "label": "candidate-controller-build35",
+    "assembly_sha256": "03794850e44cdf6d5502624aa8a19fae0b0de46a0d844aa72f1b31913974fe62",
+    "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+    "controller_sha256": "51fbd0add7bae3d835eb5396df6b1211b3a517681a5741d289c24d27bc1394b5",
+    "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+    "identity_scope": "Actual owned native process exit, fresh captured stdout, and before/after on-disk input identity. No loaded-module identifier is emitted by the unchanged fixture. Guarded inputs include the explicit C# compile globs, runtime scripts, configuration, scenes, shaders, saved cave resources, root build configuration and the Debug output directory. This is not an inventory of every art asset or imported cache. Endpoint guards do not prove absence of transient changes. Private memory is sampled, not an absolute peak; logs preserve arrival order between streams.",
+    "passed": false,
+    "native_exit_code": 0,
+    "native_started_utc": "2026-12-01T11:41:53.3086062Z",
+    "native_completed_utc": "2026-12-01T11:42:16.5656412Z",
+    "native_elapsed_ms": 23257.0567,
+    "native_arguments": [
+      "--headless",
+      "--path",
+      "/workspace/scratch/652c81619d58/predator-isle",
+      "--audio-driver",
+      "Dummy",
+      "--max-fps",
+      "60",
+      "res://tools/csharp/terrain_throughput_check.tscn",
+      "--",
+      "benchmark-label=candidate-controller-build35"
+    ],
+    "deadline_seconds": 180,
+    "memory_limit_bytes": 2147483648,
+    "sampled_peak_private_bytes": 1318834176,
+    "kill_requested": false,
+    "native_joined": true,
+    "pipes_drained": true,
+    "guarded_file_count": 1272,
+    "inputs_unchanged": true,
+    "archived_before_after_file_entries_independently_equal": true,
+    "all_receipt_artifact_hashes_independently_verified": true,
+    "raw_result_line_count": 1,
+    "accepted_result_exists": false,
+    "runtime_error_line_count": 8,
+    "runtime_error_examples": [
+      "ERROR: 6 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.",
+      "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
+      "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
+      "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
+      "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
+      "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
+      "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
+      "WARNING: ObjectDB instances leaked at exit (run with --verbose for details)."
+    ],
+    "failures": [
+      "Native log contains 8 error/fatal/leak line(s); examples and full logs are retained."
+    ],
+    "sequence": "The fixture emitted its complete raw THROUGHPUT_RESULT, then printed terrain shutdown stages9-11. The combined captured log subsequently contains six DummyTexture RID allocations leaked at exit, six RenderingServer::get_singleton null errors at ~ImageTexture (scene/resources/image_texture.cpp:230), and an ObjectDB leak warning. Cross-stream arrival order is not a precise destructor timeline.",
+    "raw_observation_only": {
+      "distance_metres": 420.0,
+      "holes": 0,
+      "coverage_samples": 6480,
+      "initial_requested_tiles": 312,
+      "initial_active_tiles": 312,
+      "requested_tiles": 299,
+      "first_visible_ms": 2679,
+      "initial_complete_ms": 10599,
+      "terrain_complete_ms": 10599,
+      "completed_jobs": 441,
+      "fresh_surface_builds": 387,
+      "reused_surface_builds": 54
+    },
+    "interpretation": "The completed420 m raw observation and native exit0 do not constitute a passing process. No accepted performance JSON was written, no cohort result is accepted, and no before/after performance conclusion is drawn. This new failure does not by itself identify the six texture objects or establish that preparation caused the shutdown error. The exact build34 pre-preparation control subsequently passed once; see preparation_control_build34. This single pair does not establish causality.",
+    "artifacts": [
+      {
+        "path": "verification/throughput-controller-build1/integration/candidate-controller-build35.receipt.json",
+        "sha256": "f739002583475812da9f2b36db582d2f089f0ba1e0d854cddae60d41e34fa8c2",
+        "bytes": 3963
+      },
+      {
+        "path": "verification/throughput-controller-build1/integration/candidate-controller-build35.identity.json",
+        "sha256": "57feacafa743ccdd44cb91a3525a1f2465d7f70683ddf96d4bf19a963e461286",
+        "bytes": 1267
+      },
+      {
+        "path": "verification/throughput-controller-build1/integration/candidate-controller-build35.inputs-before.json",
+        "sha256": "3f91e83006e9f05c3245afaf9da028e5d21a0d68a1b51a3f2cd2b08c9ac0cecb",
+        "bytes": 147673
+      },
+      {
+        "path": "verification/throughput-controller-build1/integration/candidate-controller-build35.inputs-after.json",
+        "sha256": "31d93348e81a388bee9a18d04c0200eaca95e7b6b3ef2ddb5f8ea86373272987",
+        "bytes": 147673
+      },
+      {
+        "path": "verification/throughput-controller-build1/integration/candidate-controller-build35.raw-result.json",
+        "sha256": "f504bd6d742d6a3113efe174f5ad9dae2cb469b39f7b3b238480e94bacff26a9",
+        "bytes": 167053
+      },
+      {
+        "path": "verification/throughput-controller-build1/integration/candidate-controller-build35.out.log",
+        "sha256": "a3f2b62e151cd5040170d73a2dc0c0739511e2721f3076651d1f0fc441d4fb2d",
+        "bytes": 122334
+      },
+      {
+        "path": "verification/throughput-controller-build1/integration/candidate-controller-build35.err.log",
+        "sha256": "b33cd1cac8b216bc50ccf286f9dc0695d70d9afce6482bd2e4eadc95b71bb492",
+        "bytes": 961
+      },
+      {
+        "path": "verification/throughput-controller-build1/integration/candidate-controller-build35.log",
+        "sha256": "3035a66872a2fd48cf3c7ff25f9cc92c52fe7458480c539bc1f50239b909521f",
+        "bytes": 123295
+      },
+      {
+        "path": "verification/throughput-controller-build1/integration/controller.log",
+        "sha256": "7f28035081c8e13cadbac9f780ae21dbfb6966f208099a5d6422ec36304001bf",
+        "bytes": 123586
+      }
+    ],
+    "focused_source_audit": {
+      "status": "No confirmed prewarm retirement defect or identified leaked texture instances. Existing six-texture holders and a deferred native-reference release pattern are documented for diagnosis.",
+      "source_selection": "The changed runtime paths were reviewed from frozen v2/build35 sources while root temporarily restored build34 for an isolated control. Unchanged terminal/material/saved-owner sources were read directly; no audit edits were made to runtime source.",
+      "prewarm_retirement": {
+        "paths": [
+          "CaveStreamer.CancelInitialUpload clears initialUpload.Borders before pending upload cancellation",
+          "CaveStreamer.clear_surface_staging clears and nulls stagedBorderPreparation",
+          "Successful initial transfer clears the initial holder; fallback transfer requires the exact _surface_prepared identity",
+          "CaveStreamer.shutdown performs existing native/worker joins and staging clears",
+          "ChunkTerrain._ExitTree calls ReleaseFlightReferences, which clears all active cave-border collections before generated terrain references"
+        ],
+        "texture_relationship": "CaveBorderMesh retains its original/display ArrayMesh references and compact classifications. Materials/textures are native dependencies of those meshes; the new record has no texture collection, persistent callback or static owner. This does not prove arbitrary native resource lifetime, but no unhandled terminal staging/cache holder was found."
+      },
+      "existing_six_texture_graph": {
+        "saved_configuration": "res://config/rendering/cliff_normals.tres",
+        "texture_paths": [
+          "res://materials/cliff_texture_Rock064.res",
+          "res://materials/cliff_texture_Rock058.res",
+          "res://materials/cliff_texture_Rock051.res",
+          "res://materials/cliff_texture_Rock030.res",
+          "res://materials/cliff_texture_Rocks007.res",
+          "res://materials/cliff_texture_Rocks011.res"
+        ],
+        "type_evidence": "tools/externalize_cliff_textures.gd creates the corresponding saved resources using ImageTexture.create_from_image. The existing saved-owner fixture separately observes six fixed texture resources and no retained Image views.",
+        "fixed_owner": "TerrainSavedConfigurationOwner.HeldGraph retains managed wrappers plus private native Array references. Textures are leaves; their Image storage is not traversed. Its guarded Dispose(true) releases the private arrays and clears managed references, without disposing borrowed textures.",
+        "identity_limit": "The failed nonverbose log contains no leaked object IDs, paths or RIDs that map to these six saved resources. Equal counts do not establish identity; per-cave payload and generated coverage ImageTextures also exist."
+      },
+      "concrete_deferred_reference_pattern": {
+        "poll": "ChunkTerrain._Process invokes _refresh_cliff_settings every0.5 seconds, even when the saved configuration is unchanged.",
+        "allocation": "CliffNormalSettings.texture_signature creates a fresh native Godot Array containing the six normal textures. _refresh_cliff_settings obtains it through Call(...).AsGodotArray().",
+        "unchanged_case": "An unchanged signature is neither retained in the cache nor explicitly disposed; the owning Call-return Variant is also a temporary without explicit disposal. These native reference holders depend on managed finalization or the global disposable sweep.",
+        "terminal_case": "ReleaseGeneratedTerrainReferences replaces _cliff_texture_cache with a fresh empty Array rather than disposing the previous container. This drops the world reference and preserves possible aliases; it does not synchronously release every outstanding native reference.",
+        "classification": "This is source-confirmed deferred ownership in pre-existing code, not proof that it caused this failure. No borrowed Resource disposal, forced GC or runtime change has been made."
+      },
+      "pinned_engine_boundary": {
+        "main": "Godot4.6.1 Main::cleanup deletes the main loop, exits language worker threads and calls ScriptServer::finish_languages before rendering-server sync and later finalize_display.",
+        "csharp": "CSharpLanguage::finalize calls DisposablesTracker_OnGodotShuttingDown before releasing its script bindings.",
+        "tracker": "The tracker disposes reachable GodotObject weak-reference targets first and other disposable weak-reference targets second. It does not first retain a strong snapshot of every target. Variant resource values use a tracked Disposer.",
+        "interpretation": "Normal scheduled saved-owner release occurs before RenderingServer deletion. A resource becoming unreachable or queued for finalization during weak-target disposal could require separate timing evidence; it remains a hypothesis here, not a diagnosed engine race or an application fix.",
+        "sources": [
+          "https://github.com/godotengine/godot/blob/4.6.1-stable/main/main.cpp",
+          "https://github.com/godotengine/godot/blob/4.6.1-stable/modules/mono/csharp_script.cpp",
+          "https://github.com/godotengine/godot/blob/4.6.1-stable/modules/mono/glue/GodotSharp/GodotSharp/Core/DisposablesTracker.cs",
+          "https://github.com/godotengine/godot/blob/4.6.1-stable/modules/mono/glue/GodotSharp/GodotSharp/Core/Variant.cs"
+        ]
+      },
+      "next_discriminator": "The exact build34 control passed once under the same strict controller. This is not sufficient to assign an intermittent lifetime failure to preparation. Actual leaked object identity or native stack evidence is still required before a causal cleanup claim."
+    }
+  },
+  "preparation_control_build34": {
+    "status": "single_clean_pre_preparation_control",
+    "passed": true,
+    "native_exit_code": 0,
+    "native_elapsed_ms": 22311.0185,
+    "native_started_utc": "2026-12-01T11:47:08.2953122Z",
+    "native_completed_utc": "2026-12-01T11:47:30.606309Z",
+    "assembly_sha256": "38aee156f8b5b5885564336b9baf23b0ccce1d3e70111956e0ce85e839630875",
+    "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+    "controller_sha256": "51fbd0add7bae3d835eb5396df6b1211b3a517681a5741d289c24d27bc1394b5",
+    "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+    "native_arguments": [
+      "--headless",
+      "--path",
+      "/workspace/scratch/652c81619d58/predator-isle",
+      "--audio-driver",
+      "Dummy",
+      "--max-fps",
+      "60",
+      "res://tools/csharp/terrain_throughput_check.tscn",
+      "--",
+      "benchmark-label=candidate-controller-prewarm-control-build34"
+    ],
+    "identity_scope": "Actual owned native process exit, fresh captured stdout, and before/after on-disk input identity. No loaded-module identifier is emitted by the unchanged fixture. Guarded inputs include the explicit C# compile globs, runtime scripts, configuration, scenes, shaders, saved cave resources, root build configuration and the Debug output directory. This is not an inventory of every art asset or imported cache. Endpoint guards do not prove absence of transient changes. Private memory is sampled, not an absolute peak; logs preserve arrival order between streams.",
+    "guarded_file_count": 1270,
+    "inputs_unchanged": true,
+    "archived_before_after_file_entries_independently_equal": true,
+    "all_receipt_artifact_hashes_independently_verified": true,
+    "native_error_line_count": 0,
+    "stderr_empty": true,
+    "accepted_result_exists": true,
+    "kill_requested": false,
+    "native_joined": true,
+    "pipes_drained": true,
+    "sampled_peak_private_bytes": 1297690624,
+    "deadline_seconds": 180,
+    "memory_limit_bytes": 2147483648,
+    "raw_observation_only": {
+      "distance_metres": 420.0,
+      "holes": 0,
+      "coverage_samples": 6471,
+      "initial_requested_tiles": 312,
+      "initial_active_tiles": 312,
+      "requested_tiles": 299,
+      "completed_jobs": 441,
+      "fresh_surface_builds": 387,
+      "reused_surface_builds": 54
+    },
+    "controlled_source_swap": {
+      "build34_compile_inputs": 422,
+      "build35_compile_inputs": 424,
+      "changed_paths": [
+        "scripts/csharp/caves/CaveBorderPreparation.cs",
+        "scripts/csharp/caves/CaveStreamer.cs",
+        "scripts/csharp/terrain/ChunkTerrainPreviewSeams.cs",
+        "tools/csharp/CaveBorderFitChecks.cs",
+        "tools/csharp/CaveBorderPreparationChecks.cs",
+        "tools/csharp/CaveTerrainSeamChecks.cs"
+      ],
+      "build34_restored_exactly_recorded": true,
+      "build35_restored_recorded": true,
+      "current_source_bytes_independently_match_all_424_build35_inputs_after_control": true,
+      "mtime_scope": "The root-owned swap used finally restoration and concurrent-change guards. The compact journal records exact restoration; this read-only audit separately verified restored source bytes, not an independent pre-swap mtime inventory."
+    },
+    "interpretation": "One failed build35 process followed by one clean build34 process is not a repeatability result, causal proof, performance cohort or a reason to accept the failing process. It shows that this pre-preparation control can complete the same fixture and strict controller cleanly; intermittent lifetime behavior remains unresolved.",
+    "artifacts": [
+      {
+        "path": "verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.receipt.json",
+        "sha256": "40e0ea2cc369c9ede9d9cb71c65a254890e9d38bdd8c21b1c8d79809075517af",
+        "bytes": 3480
+      },
+      {
+        "path": "verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.identity.json",
+        "sha256": "27f2ba426d52cf93f47f6ada876a74b5700d03b608f72dfe6cb60ec524e5581d",
+        "bytes": 1303
+      },
+      {
+        "path": "verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.inputs-before.json",
+        "sha256": "5963212454a1cdcec5e67a73d74e2f21df0058171b167ccc0327378ddda98b70",
+        "bytes": 147433
+      },
+      {
+        "path": "verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.inputs-after.json",
+        "sha256": "cd7f22746a614f82854ca1cf70b0ba333102f07c6e599e3c778a5318952e5090",
+        "bytes": 147433
+      },
+      {
+        "path": "verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.raw-result.json",
+        "sha256": "8c5dfb337a0e0983be8cfaad24b791bf286f5aacdd32b5f740356a6f427b0098",
+        "bytes": 166830
+      },
+      {
+        "path": "verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.json",
+        "sha256": "98404d423e6533efdc955d30d967658d3c8edb69e8cc6567ce5c0ecf8ddcbd77",
+        "bytes": 168432
+      },
+      {
+        "path": "verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.out.log",
+        "sha256": "498a6eba12bf67bc0c1fb5469510d5370a1dfdbcfcee2bc3ebbff33715a88cd2",
+        "bytes": 122273
+      },
+      {
+        "path": "verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.err.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      {
+        "path": "verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.log",
+        "sha256": "498a6eba12bf67bc0c1fb5469510d5370a1dfdbcfcee2bc3ebbff33715a88cd2",
+        "bytes": 122273
+      },
+      {
+        "path": "verification/throughput-controller-build1/control-build34/swap-journal.json",
+        "sha256": "d81bd6ebd6c960da49878430efe105a4b1de72e49f086c85f74fdbb3a78a70de",
+        "bytes": 993
+      },
+      {
+        "path": "verification/throughput-controller-build1/control-build34/outer-process-observation.json",
+        "sha256": "e627a4d3a24f6744d9b2f02114e232047bf960a059418f21001b393330f451bf",
+        "bytes": 546
+      },
+      {
+        "path": "verification/throughput-controller-build1/control-build34/controller.log",
+        "sha256": "6875d6536593ecdcaf29b5bdb21b1c8d936695112307ea5b50e841aad2cb41a4",
+        "bytes": 122515
+      }
+    ]
+  },
+  "build37_followup": {
+    "status": "completed_strict_ownership_layout_and_external_border_comparison",
+    "engine_banner": "Godot Engine v4.6.1.stable.mono.official.14d19694e",
+    "git_head_at_build": "a645d5726873226d88ae516330cc3f7c8fc263a9",
+    "head_is_not_complete_build_tree": true,
+    "executed_assembly_identity": {
+      "hash_status": "On-disk PE module identity matches executed assembly",
+      "module_version_id": "30111708-e0ef-46de-98b4-93183659f033",
+      "sha256": "de89d0033892f2195cadc6522b7a6f644f83c2780c9af335560c466fcd457552"
+    },
+    "build_result": {
+      "command": [
+        "dotnet",
+        "build",
+        "PredatorIsle.csproj",
+        "--no-restore",
+        "--nologo",
+        "--configuration",
+        "Debug",
+        "-m:1",
+        "-p:UseSharedCompilation=false",
+        "-warnaserror"
+      ],
+      "exit_code": 0,
+      "source_unchanged_during_build": true,
+      "elapsed_s": 16.824479234004684,
+      "build_log_sha256": "aaae36c194eaa1053742c2dedf1ab58e0d5ee87bbd35d8b41c3887dc87d58dae",
+      "assembly_sha256": "de89d0033892f2195cadc6522b7a6f644f83c2780c9af335560c466fcd457552",
+      "pdb_sha256": "1e7d16aa91dc8ffe119dc70e96e85d4bd20ab6934d7d1ed38f029b761e0c7705",
+      "compiled_source_count": 427
+    },
+    "compile_input_count": 427,
+    "compile_input_description": "426 C# sources and the project file; build configuration inputs are recorded separately. The archived compile manifest and snapshot identify the executed working tree, not Git HEAD alone.",
+    "archived_source_tar_exactly_matches_compile_manifest": true,
+    "current_compile_and_configuration_inputs_match_manifest_at_audit": true,
+    "all_seven_runtime_guard_maps_identical": true,
+    "runtime_guard_entries": 683,
+    "canonical_runtime_guard_sha256": "36f4b5f2d35f9f898565055405ad32e0924fc10c2d3c800b474b7f188c52f9da",
+    "guard_digest_encoding": "UTF-8 sorted-key compact JSON of the complete res:// path-to-SHA256 map; no trailing newline.",
+    "current_bytes_match_all_recorded_runtime_guards_at_audit": true,
+    "guard_scope": "Endpoint/runtime evidence covers the source/configuration/shader paths enumerated by MigrationEvidence and the build snapshot. This is not an all-art-asset/import-cache inventory or proof against transient intermediate changes.",
+    "prewarm_sources_unchanged_build35_to_build37": [
+      {
+        "path": "scripts/csharp/caves/CaveBorderPreparation.cs",
+        "build35_and_build37_sha256": "36ea4aa314ef70f4b2188f2505e438ab50e9ebf976f4385c27aed50c048e47b7"
+      },
+      {
+        "path": "scripts/csharp/caves/CaveStreamer.cs",
+        "build35_and_build37_sha256": "2a0fdb0cbb665a6394f9a4a2daf1810810456d67997a68e577cb5d4d3cf1fbcf"
+      },
+      {
+        "path": "scripts/csharp/terrain/ChunkTerrainPreviewSeams.cs",
+        "build35_and_build37_sha256": "de70d85d329ce614d04d92d630bec921a1481296ab58be37365488886fbd6b21"
+      },
+      {
+        "path": "tools/csharp/CaveBorderFitChecks.cs",
+        "build35_and_build37_sha256": "1374832364ba7f6c9f3c513077fbd927a29c556879015719067d7ea93f730748"
+      },
+      {
+        "path": "tools/csharp/CaveBorderPreparationChecks.cs",
+        "build35_and_build37_sha256": "cedbb84245346771a13256e56f819fd7b88c18e6613debd694fe65f130095f91"
+      },
+      {
+        "path": "tools/csharp/CaveTerrainSeamChecks.cs",
+        "build35_and_build37_sha256": "a8bc5097df8c316e0de179766ea5a72803dcc7eb5b61f63dae313a31dcd967a2"
+      }
+    ],
+    "other_compile_input_changes_from_build35": [
+      {
+        "path": "scripts/csharp/rendering/CliffNormalSettings.cs",
+        "build35_sha256": "cf94e782116bb02d71bf4c722630194dc6fc8ba468d46b4290edd3ef0dcbfe08",
+        "build37_sha256": "f15dcaed2f0c0253a010ca8e02c4197dfcc7b2a10f384ba63dd62d009f7ec203"
+      },
+      {
+        "path": "scripts/csharp/terrain/ChunkTerrainMaterials.cs",
+        "build35_sha256": "4051e72a0dfca61967cb2bf0a75ccb5d8c181f5960b8c6bcc0a9f575c6287b2a",
+        "build37_sha256": "c68586bb0045819d34850bda09be0e20e413bd64ff61e8f0f470f1e3681f246e"
+      },
+      {
+        "path": "tools/csharp/CliffRefreshDerivedFixture.cs",
+        "build35_sha256": null,
+        "build37_sha256": "ff6a0a457e4f2432b2aa781c23eade28648c5a7e57010b55eb980246eb85bd93"
+      },
+      {
+        "path": "tools/csharp/CliffRefreshFixture.cs",
+        "build35_sha256": null,
+        "build37_sha256": "067ac09dbf3da0d850f0216fb4bf9d6c13fe5943ecdb33f2629e160292bc9b33"
+      },
+      {
+        "path": "tools/csharp/CliffRefreshLifetimeChecks.cs",
+        "build35_sha256": null,
+        "build37_sha256": "294681cc4e7a158e32e0065687becfee32a9f1818ec2e83ec63f056e0f12a2ea"
+      },
+      {
+        "path": "tools/csharp/CollisionPreparationCheck.cs",
+        "build35_sha256": "ed0bf4730dbe5848b57b20f76d3e4ec7f710f0d49ca223dda23fb115d17c6453",
+        "build37_sha256": "6c3b1d930866bfa6f485911745b2c9fa651db57589e80fb17ab87c27c1a62d8c"
+      }
+    ],
+    "batches": [
+      {
+        "label": "ownership-and-layout",
+        "passed": true,
+        "runner_exit_code": 0,
+        "archive_started_utc": "2026-12-01T12:20:27.158040+00:00",
+        "archive_elapsed_s": 19.35916942499898,
+        "memory_limit_mib": 2048,
+        "sample_period_ms": 500,
+        "records": [
+          {
+            "mode": "cave-border-fit",
+            "checks": 924,
+            "passed": true,
+            "native_exit_code": 0,
+            "started_utc": "2026-12-01T12:20:27.7881149Z",
+            "semantic_utc": "2026-12-01T12:20:29.3645568Z",
+            "completed_utc": "2026-12-01T12:20:29.5016859Z",
+            "fresh_semantic_within_native_interval": true,
+            "deadline_seconds": 360,
+            "sampled_peak_private_bytes": 281423872,
+            "environment_messages": [],
+            "display_server": "headless",
+            "godot_worker_pool_max_threads": -1,
+            "mesa_lp_num_threads": "2",
+            "semantic": {
+              "path": "verification/build37/ownership-and-layout/01_cave-border-fit.semantic.json",
+              "sha256": "4cecebbb403267cebbb6dbaddc4f2dbe210fc18fc190919faf509caee351573e",
+              "bytes": 84134
+            },
+            "logs": [
+              {
+                "path": "verification/build37/ownership-and-layout/01_cave-border-fit.engine.log",
+                "sha256": "23e990f08cc81016f2c31c4408428d325455b27d47cb40c0ae90d6d9e3f79c6f",
+                "bytes": 436
+              },
+              {
+                "path": "verification/build37/ownership-and-layout/01_cave-border-fit.out.log",
+                "sha256": "23e990f08cc81016f2c31c4408428d325455b27d47cb40c0ae90d6d9e3f79c6f",
+                "bytes": 436
+              },
+              {
+                "path": "verification/build37/ownership-and-layout/01_cave-border-fit.err.log",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bytes": 0
+              }
+            ]
+          },
+          {
+            "mode": "terrain-stopped-flight-references",
+            "checks": 6,
+            "passed": true,
+            "native_exit_code": 0,
+            "started_utc": "2026-12-01T12:20:29.5049569Z",
+            "semantic_utc": "2026-12-01T12:20:30.2138795Z",
+            "completed_utc": "2026-12-01T12:20:30.3214728Z",
+            "fresh_semantic_within_native_interval": true,
+            "deadline_seconds": 360,
+            "sampled_peak_private_bytes": 265142272,
+            "environment_messages": [],
+            "display_server": "headless",
+            "godot_worker_pool_max_threads": -1,
+            "mesa_lp_num_threads": "2",
+            "semantic": {
+              "path": "verification/build37/ownership-and-layout/02_terrain-stopped-flight-references.semantic.json",
+              "sha256": "2a2fce821929873595a4d2fe35a593d44152bd21fb731dbc141d61c8c0e7f2ed",
+              "bytes": 83752
+            },
+            "logs": [
+              {
+                "path": "verification/build37/ownership-and-layout/02_terrain-stopped-flight-references.engine.log",
+                "sha256": "aa62efb69f1982db8e68019cb63e882f674d7f9463902b2eb64e3ce232d1b387",
+                "bytes": 121
+              },
+              {
+                "path": "verification/build37/ownership-and-layout/02_terrain-stopped-flight-references.out.log",
+                "sha256": "aa62efb69f1982db8e68019cb63e882f674d7f9463902b2eb64e3ce232d1b387",
+                "bytes": 121
+              },
+              {
+                "path": "verification/build37/ownership-and-layout/02_terrain-stopped-flight-references.err.log",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bytes": 0
+              }
+            ]
+          },
+          {
+            "mode": "terrain-resource-scope",
+            "checks": 2476,
+            "passed": true,
+            "native_exit_code": 0,
+            "started_utc": "2026-12-01T12:20:30.3216144Z",
+            "semantic_utc": "2026-12-01T12:20:32.3603020Z",
+            "completed_utc": "2026-12-01T12:20:32.4442828Z",
+            "fresh_semantic_within_native_interval": true,
+            "deadline_seconds": 360,
+            "sampled_peak_private_bytes": 349618176,
+            "environment_messages": [],
+            "display_server": "headless",
+            "godot_worker_pool_max_threads": -1,
+            "mesa_lp_num_threads": "2",
+            "semantic": {
+              "path": "verification/build37/ownership-and-layout/03_terrain-resource-scope.semantic.json",
+              "sha256": "dfaa3cafa16a787e1d5251b082e45801df59f8e40d63625ea2b7f3cc485e69a2",
+              "bytes": 84437
+            },
+            "logs": [
+              {
+                "path": "verification/build37/ownership-and-layout/03_terrain-resource-scope.engine.log",
+                "sha256": "cf2361c19d5fb369232b66255efe0da2cfc3b3ebce7c64d7153cf04dd2305549",
+                "bytes": 124
+              },
+              {
+                "path": "verification/build37/ownership-and-layout/03_terrain-resource-scope.out.log",
+                "sha256": "cf2361c19d5fb369232b66255efe0da2cfc3b3ebce7c64d7153cf04dd2305549",
+                "bytes": 124
+              },
+              {
+                "path": "verification/build37/ownership-and-layout/03_terrain-resource-scope.err.log",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bytes": 0
+              }
+            ]
+          },
+          {
+            "mode": "terrain-saved-configuration-owner",
+            "checks": 242,
+            "passed": true,
+            "native_exit_code": 0,
+            "started_utc": "2026-12-01T12:20:32.4443969Z",
+            "semantic_utc": "2026-12-01T12:20:34.8411428Z",
+            "completed_utc": "2026-12-01T12:20:35.0498528Z",
+            "fresh_semantic_within_native_interval": true,
+            "deadline_seconds": 360,
+            "sampled_peak_private_bytes": 667729920,
+            "environment_messages": [],
+            "display_server": "headless",
+            "godot_worker_pool_max_threads": -1,
+            "mesa_lp_num_threads": "2",
+            "semantic": {
+              "path": "verification/build37/ownership-and-layout/04_terrain-saved-configuration-owner.semantic.json",
+              "sha256": "303628ffb3268a95e94c6cc97f22b79e4735ab3fd2875db2582168e38279cccd",
+              "bytes": 84433
+            },
+            "logs": [
+              {
+                "path": "verification/build37/ownership-and-layout/04_terrain-saved-configuration-owner.engine.log",
+                "sha256": "686f0408d526abfc57473f7784aee4a69c1626492a1b2e03f19d3c5e0921267b",
+                "bytes": 129
+              },
+              {
+                "path": "verification/build37/ownership-and-layout/04_terrain-saved-configuration-owner.out.log",
+                "sha256": "686f0408d526abfc57473f7784aee4a69c1626492a1b2e03f19d3c5e0921267b",
+                "bytes": 129
+              },
+              {
+                "path": "verification/build37/ownership-and-layout/04_terrain-saved-configuration-owner.err.log",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bytes": 0
+              }
+            ]
+          },
+          {
+            "mode": "cave-stopped-stream",
+            "checks": 29,
+            "passed": true,
+            "native_exit_code": 0,
+            "started_utc": "2026-12-01T12:20:35.0500267Z",
+            "semantic_utc": "2026-12-01T12:20:35.9660340Z",
+            "completed_utc": "2026-12-01T12:20:36.0636522Z",
+            "fresh_semantic_within_native_interval": true,
+            "deadline_seconds": 360,
+            "sampled_peak_private_bytes": 302452736,
+            "environment_messages": [],
+            "display_server": "headless",
+            "godot_worker_pool_max_threads": -1,
+            "mesa_lp_num_threads": "2",
+            "semantic": {
+              "path": "verification/build37/ownership-and-layout/05_cave-stopped-stream.semantic.json",
+              "sha256": "c6a111c59a503d9b331b1c99c5c0cb6a7968cee38c63b93ae50311570b6ed020",
+              "bytes": 84598
+            },
+            "logs": [
+              {
+                "path": "verification/build37/ownership-and-layout/05_cave-stopped-stream.engine.log",
+                "sha256": "321c7c560e7a3fdf9241d0fe0cd58807b7a843ed4590aa94483bb0a40044d597",
+                "bytes": 126
+              },
+              {
+                "path": "verification/build37/ownership-and-layout/05_cave-stopped-stream.out.log",
+                "sha256": "321c7c560e7a3fdf9241d0fe0cd58807b7a843ed4590aa94483bb0a40044d597",
+                "bytes": 126
+              },
+              {
+                "path": "verification/build37/ownership-and-layout/05_cave-stopped-stream.err.log",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bytes": 0
+              }
+            ]
+          },
+          {
+            "mode": "cave-streaming-repair",
+            "checks": 201203,
+            "passed": true,
+            "native_exit_code": 0,
+            "started_utc": "2026-12-01T12:20:36.063868Z",
+            "semantic_utc": "2026-12-01T12:20:46.3825265Z",
+            "completed_utc": "2026-12-01T12:20:46.4721582Z",
+            "fresh_semantic_within_native_interval": true,
+            "deadline_seconds": 360,
+            "sampled_peak_private_bytes": 479293440,
+            "environment_messages": [],
+            "display_server": "headless",
+            "godot_worker_pool_max_threads": -1,
+            "mesa_lp_num_threads": "2",
+            "semantic": {
+              "path": "verification/build37/ownership-and-layout/06_cave-streaming-repair.semantic.json",
+              "sha256": "c87f207b5deb74a3eb7557f4162f6423f784a81f7b3c094f2c25f0ad2a118647",
+              "bytes": 100143
+            },
+            "logs": [
+              {
+                "path": "verification/build37/ownership-and-layout/06_cave-streaming-repair.engine.log",
+                "sha256": "67b9d0192a1ed8cff2e43db38bb8e5620a225090219c9510bb7c5aa79d4aa981",
+                "bytes": 708
+              },
+              {
+                "path": "verification/build37/ownership-and-layout/06_cave-streaming-repair.out.log",
+                "sha256": "67b9d0192a1ed8cff2e43db38bb8e5620a225090219c9510bb7c5aa79d4aa981",
+                "bytes": 708
+              },
+              {
+                "path": "verification/build37/ownership-and-layout/06_cave-streaming-repair.err.log",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bytes": 0
+              }
+            ]
+          }
+        ],
+        "native_error_or_leak_log_matches": [],
+        "all_stderr_empty": true,
+        "artifacts": [
+          {
+            "path": "verification/build37/ownership-and-layout/receipt.json",
+            "sha256": "6d4edfde3a4e2efc72a8f3c916853872ea91c55c34544dcdc0a0e938ef09eac5",
+            "bytes": 5222
+          },
+          {
+            "path": "verification/build37/ownership-and-layout/runner.log",
+            "sha256": "f9ffe4c77231acc5bb4bf46140fb0a6c548914ca011257054e0559130ac642b9",
+            "bytes": 967
+          }
+        ]
+      },
+      {
+        "label": "border-baseline-comparison",
+        "passed": true,
+        "runner_exit_code": 0,
+        "archive_started_utc": "2026-12-01T12:22:39.269950+00:00",
+        "archive_elapsed_s": 2.4796035020044656,
+        "memory_limit_mib": 2048,
+        "sample_period_ms": 500,
+        "records": [
+          {
+            "mode": "cave-border-fit",
+            "checks": 937,
+            "passed": true,
+            "native_exit_code": 0,
+            "started_utc": "2026-12-01T12:22:39.9617253Z",
+            "semantic_utc": "2026-12-01T12:22:41.5306850Z",
+            "completed_utc": "2026-12-01T12:22:41.690078Z",
+            "fresh_semantic_within_native_interval": true,
+            "deadline_seconds": 360,
+            "sampled_peak_private_bytes": 280653824,
+            "environment_messages": [],
+            "display_server": "headless",
+            "godot_worker_pool_max_threads": -1,
+            "mesa_lp_num_threads": "2",
+            "semantic": {
+              "path": "verification/build37/border-baseline-comparison/01_cave-border-fit.semantic.json",
+              "sha256": "a744e336fd023f82e718c2852de5f6f0ac67aa23ba48c0cc7ef5ab436917091f",
+              "bytes": 84225
+            },
+            "logs": [
+              {
+                "path": "verification/build37/border-baseline-comparison/01_cave-border-fit.engine.log",
+                "sha256": "e42a7fb5bc5558bd3e8f01dd4b9ec5e3b4dd38a82f0c308ccbfcf01a8f93b065",
+                "bytes": 436
+              },
+              {
+                "path": "verification/build37/border-baseline-comparison/01_cave-border-fit.out.log",
+                "sha256": "e42a7fb5bc5558bd3e8f01dd4b9ec5e3b4dd38a82f0c308ccbfcf01a8f93b065",
+                "bytes": 436
+              },
+              {
+                "path": "verification/build37/border-baseline-comparison/01_cave-border-fit.err.log",
+                "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "bytes": 0
+              }
+            ]
+          }
+        ],
+        "native_error_or_leak_log_matches": [],
+        "all_stderr_empty": true,
+        "artifacts": [
+          {
+            "path": "verification/build37/border-baseline-comparison/receipt.json",
+            "sha256": "4821c4891977e4b7a2ff832d5692412ecf573238b03ace886e406d9c431ba303",
+            "bytes": 2109
+          },
+          {
+            "path": "verification/build37/border-baseline-comparison/runner.log",
+            "sha256": "65f380880ddd808c90af9bd3b552904719c318af523e018a921df0a7e89e6378",
+            "bytes": 412
+          }
+        ]
+      }
+    ],
+    "border_comparison": {
+      "general_run_checks": 924,
+      "general_run_includes_external_baseline": false,
+      "complete_comparison_checks": 937,
+      "external_baseline_comparison_checks": 13,
+      "same_test_and_runtime_sources_for_both_invocations": true,
+      "baseline_semantic": {
+        "path": "verification/build30/seam-baseline/01_cave-border-fit.semantic.json",
+        "sha256": "188cae324716809489c3fed2f5f0fbed6257e7b0726114fb54c95e945c4dee05",
+        "bytes": 83395
+      },
+      "baseline_original_assembly_identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "e712b628-3a68-4815-b011-775eeea894a8",
+        "sha256": "6a87ff958ee077ee717cc9453a22567563384d86d681b06715d7e9c63a1ac329"
+      },
+      "comparison_declared_baseline_sha256": "188CAE324716809489C3FED2F5F0FBED6257E7B0726114FB54C95E945C4DEE05",
+      "same_fitted_output_sha256": "5C90CD18F49E7E23C57683B9405BD721A81BCF1AB1FD7D2494375249DBD785D1",
+      "general_run_measurements": {
+        "bitwise_changed_vertices": 69831,
+        "cached_fit_allocated_bytes": 16611840,
+        "cold_border_and_fit_allocated_bytes": 5493680,
+        "fit_normal_array_decodes": 0,
+        "fit_vertex_visits": 104064,
+        "ground_surfaces": 2,
+        "native_surfaces": 3,
+        "optimized_runtime_available": true,
+        "output_sha256": "5C90CD18F49E7E23C57683B9405BD721A81BCF1AB1FD7D2494375249DBD785D1",
+        "profiles": 12,
+        "raw_vertex_visits": 345612,
+        "repetitions": 4,
+        "retained_fitting_index_payload_bytes": 34688,
+        "scope": "Native indexed/unindexed ground with exact previous full-scan fitting and all uploaded-channel/material parity. Allocation excludes warmup/assertions and does not claim a wall-time or whole-game improvement. Retained bytes count integer payload only, not object headers."
+      },
+      "comparison_run_measurements": {
+        "baseline_sha256": "188CAE324716809489C3FED2F5F0FBED6257E7B0726114FB54C95E945C4DEE05",
+        "bitwise_changed_vertices": 69831,
+        "cached_fit_allocated_bytes": 16611840,
+        "cold_border_and_fit_allocated_bytes": 5486112,
+        "fit_normal_array_decodes": 0,
+        "fit_vertex_visits": 104064,
+        "ground_surfaces": 2,
+        "native_surfaces": 3,
+        "optimized_runtime_available": true,
+        "output_sha256": "5C90CD18F49E7E23C57683B9405BD721A81BCF1AB1FD7D2494375249DBD785D1",
+        "profiles": 12,
+        "raw_vertex_visits": 345612,
+        "repetitions": 4,
+        "retained_fitting_index_payload_bytes": 34688,
+        "scope": "Native indexed/unindexed ground with exact previous full-scan fitting and all uploaded-channel/material parity. Allocation excludes warmup/assertions and does not claim a wall-time or whole-game improvement. Retained bytes count integer payload only, not object headers."
+      },
+      "interpretation": "The general invocation performs924 assertions without an optional external report; the separately completed invocation performs all937 assertions, including13 strict comparisons to the same build30 report. No check or threshold was removed. Exact fitted output, all tested uploaded channels/materials, visits and compact integer payload agree. Allocation is the preserved microfixture, not visible-publication latency or whole-game performance."
+    },
+    "canonical_layout_evidence": {
+      "canonical_baseline": {
+        "architecture": "X64",
+        "engine": "4.6.1-stable/official@14d19694e0c88a3f9e82d899a0400f27a24c176e",
+        "original_assembly_sha256": "096aeba35225ec014510c28561b791ad9d9dfe95c1b5357f4e08a5e79cedf05f",
+        "original_commit": "e6cee6926a680ca4d77893204673d366150698a2",
+        "original_module_version_id": "09b71f14-b463-4fad-a49d-5e6ceccbac71",
+        "original_report_sha256": "fbfbcccb8b3ec978e132f992b0ea8429667d1a4c6e52755db731a566fdb66602",
+        "original_source": "local canonical-layout-v2/runtime/original-e6/payload/report.json",
+        "os": "Linux",
+        "platform_key": "Linux|X64|Godot 4.6.1-stable/official@14d19694e0c88a3f9e82d899a0400f27a24c176e|.NET 8.0.34",
+        "probe_sha256": "A92F70FD29E8563D4A3B8C740784B9F0EB448A5901385654EA3A264266C825AC",
+        "runtime": "8.0.34",
+        "synthetic_payload_bytes": 133812,
+        "synthetic_sha256": "0F3465BEF1379B894B9452AFC0865B8138E5E632F0316363C3ED149991CD487F",
+        "verification_report": "docs/terrain-repair/canonical-layout-platform-verification.json"
+      },
+      "canonical_region_sha256": "0F3465BEF1379B894B9452AFC0865B8138E5E632F0316363C3ED149991CD487F",
+      "production_baseline_layouts_executed": true,
+      "production_baseline_layouts": [
+        {
+          "expected_payload_bytes": 172428,
+          "expected_sha256": "C330EC885BB63446D2B125B4BE4011814FD4853DA2CBD920D9446AC9FB877931",
+          "payload_bytes": 172428,
+          "region": "(0, 0)",
+          "seed": 73921,
+          "sha256": "C330EC885BB63446D2B125B4BE4011814FD4853DA2CBD920D9446AC9FB877931"
+        },
+        {
+          "expected_payload_bytes": 266640,
+          "expected_sha256": "10F799A658B71E53BC01661D5F6EC64F7EDBBFF8F2DDBC55D5F4A575A467AAF2",
+          "payload_bytes": 266640,
+          "region": "(-1, 0)",
+          "seed": 73921,
+          "sha256": "10F799A658B71E53BC01661D5F6EC64F7EDBBFF8F2DDBC55D5F4A575A467AAF2"
+        },
+        {
+          "expected_payload_bytes": 154112,
+          "expected_sha256": "6CC769CF367103ABC3AEFC7C5FD9688E8FCBFE9B82019CB5545B99DCB4E95424",
+          "payload_bytes": 154112,
+          "region": "(-1, 1)",
+          "seed": 73921,
+          "sha256": "6CC769CF367103ABC3AEFC7C5FD9688E8FCBFE9B82019CB5545B99DCB4E95424"
+        }
+      ],
+      "canonical_baseline_selector_checks": {
+        "cross_platform_origin_hashes_rejected": true,
+        "malformed_hashes_rejected": 3,
+        "payload_length_mismatch_rejected": true,
+        "supported_platform_keys": [
+          "Linux|X64|Godot 4.6.1-stable/official@14d19694e0c88a3f9e82d899a0400f27a24c176e|.NET 8.0.34",
+          "Windows|X64|Godot 4.6.1-stable/official@14d19694e0c88a3f9e82d899a0400f27a24c176e|.NET 8.0.34"
+        ],
+        "unsupported_keys_rejected": 5
+      }
+    },
+    "ownership_measurements": {
+      "terrain-stopped-flight-references": {
+        "borrowed_shape_material_mask_valid": true,
+        "collection_required_for_assertions": false,
+        "obsolete_cave_cut_released": true,
+        "obsolete_render_map_released": true,
+        "scope": "Production middle-preview capture followed by a replaced render map; terminal private-holder release with managed host/old graph/resources deliberately retained. Does not establish native-crash causality."
+      },
+      "terrain-resource-scope": {
+        "actual_owner_disposal": {
+          "cave_owned_objects_released": 17,
+          "detached_reconfiguration_releases_previous_graph": true,
+          "detached_terrain_free_releases_sampler": true,
+          "native_collection_holds_disposed_workers": true
+        },
+        "borrowed_resources_preserved": true,
+        "cave_field_retention": {
+          "cache_compiles": 1,
+          "cache_hits": 2,
+          "native_owner_retained_during_dispose": true,
+          "packed_views_released": 15,
+          "probe_positions": 48,
+          "resolved_bins_released": 1811,
+          "scope": "Explicit and repeated field disposal, independent packed-value retention, shared compiled geometry adoption, cache eviction and forced collection.",
+          "survivor_phases": 4
+        },
+        "clone_hill_height": 57.0625,
+        "collection_graph_resources": 4,
+        "concurrent_readers": 4,
+        "forced_gen2_collections": 22,
+        "gc_waves": 4,
+        "invalid_numeric_getter_rejected": true,
+        "numeric_captures": 1056,
+        "numeric_comparisons": 58697,
+        "production_graph_resources": 54,
+        "replacement_scopes": 12,
+        "source_hill_height": 231.375
+      },
+      "terrain-saved-configuration-owner": {
+        "borrowed_resources_valid_after_release": true,
+        "exact_storage_bytes_preserved": true,
+        "fixed_slots": 24,
+        "fixed_texture_resources": 6,
+        "native_owner_during_dispose": true,
+        "owner_free_gc_intervals": 4,
+        "repeated_owner_dispose_safe": true,
+        "replace_paths_exercised": 2,
+        "retained_image_views": 0,
+        "retained_references_before_replace": 74,
+        "same_root_child_refresh": {
+          "current_child_only": true,
+          "cycles": 8,
+          "fixed_slots_and_references_bounded": true,
+          "material_values_and_texture_ids_unchanged": true,
+          "original_graph_and_asset_restored": true,
+          "retired_holders_empty": true,
+          "root_identity_unchanged": true
+        },
+        "scope": "Actual fixed default constructors, native/managed source retention and exact storage bytes; unchanged clone/override behavior; both Replace paths; tracked-owner cleanup while native-retained. Owner-level unload ordering simulated; not actual collectible-editor reload or proof of the separate exit139 cause.",
+        "unique_retained_resources_before_replace": 45
+      },
+      "cave-stopped-stream": {
+        "borrowed_resources_still_valid": true,
+        "bundle_fields_after_stop": 0,
+        "configuration_after_stop": false,
+        "forecast_surface_after_stop": false,
+        "generated_surface_after_stop": false,
+        "host_after_stop": false,
+        "inherited_successor": {
+          "actual_record_alias": true,
+          "idempotent_terminal_release": true,
+          "rollback_preserved": true,
+          "shared_resources_preserved": true,
+          "successor_scene_state_unchanged": true
+        },
+        "material_cache_after_stop": 0,
+        "material_cache_before_stop": 1,
+        "native_shapes_prepared": 1,
+        "palette_and_include_holders_released": true,
+        "parent_baseline_restored": true,
+        "parent_records_before_stop": 1,
+        "parent_shader_cache_after_stop": 0,
+        "parent_shader_cache_before_stop": 1,
+        "patch_disabled": true,
+        "patches_before_stop": 1,
+        "scope": "Real committed parent cut and native collider; stopped managed stream and transaction deliberately retained; borrowed resources must remain valid.",
+        "shared_completed_products_unchanged": true,
+        "snapshot_fields_after_stop": 0,
+        "transaction_mask_after_stop": false,
+        "transaction_patches_after_stop": 0,
+        "transaction_records_after_stop": 0,
+        "transaction_retained_by_stream": false
+      }
+    },
+    "log_review": {
+      "all_native_exit_codes_zero": true,
+      "all_runner_exit_codes_zero": true,
+      "all_semantics_fresh_and_passed": true,
+      "all_engine_stdout_stderr_and_runner_logs_scanned": true,
+      "matching_error_or_leak_lines": [],
+      "generic_warning_leak_and_still_in_use_patterns_included": true,
+      "runner_policy_note": "The archived runner schema describes certificate environment exceptions; all seven actual processes have empty environment messages and no matching native/engine error or leak text, so no exception is used for these clean results."
+    },
+    "interpretation": "These completed checks revalidate exact tested borders/fitting, canonical cave bytes and resource-holder contracts with the unchanged preparation code. They do not erase build35 failure, establish native-crash causality, establish whole-world memory behavior, or supply live traversal/restart/performance evidence.",
+    "artifacts": [
+      {
+        "path": "verification/build37/PredatorIsle.dll",
+        "sha256": "de89d0033892f2195cadc6522b7a6f644f83c2780c9af335560c466fcd457552",
+        "bytes": 4854272
+      },
+      {
+        "path": "verification/build37/PredatorIsle.pdb",
+        "sha256": "1e7d16aa91dc8ffe119dc70e96e85d4bd20ab6934d7d1ed38f029b761e0c7705",
+        "bytes": 2332024
+      },
+      {
+        "path": "verification/build37/source-identity.json",
+        "sha256": "fd80fc4e54062534f8a8167e06f857e6e9d160af88fdb9c2e08f3c720658b3d7",
+        "bytes": 50475
+      },
+      {
+        "path": "verification/build37/source-snapshot.tar.gz",
+        "sha256": "70420bf46e477121edab8006d163eef4e04838b693c97f1549a5b9ce402ce5e2",
+        "bytes": 1050856
+      },
+      {
+        "path": "verification/build37/build-receipt.json",
+        "sha256": "158fcef139c1c3e6f3713bbe5966653fab0e71839f1a96098576a53befb18bc1",
+        "bytes": 606
+      },
+      {
+        "path": "verification/build37/build.log",
+        "sha256": "aaae36c194eaa1053742c2dedf1ab58e0d5ee87bbd35d8b41c3887dc87d58dae",
+        "bytes": 184
+      }
+    ]
+  },
+  "pending_at_build35": {
+    "actual_frame_diagnostic": {
+      "status": "pending",
+      "result": null
+    },
+    "live_traversal": {
+      "status": "pending",
+      "result": null
+    },
+    "restart": {
+      "status": "pending",
+      "result": null
+    },
+    "comparative_whole_game_performance": {
+      "status": "blocked_by_failed_build35_native_shutdown_validation",
+      "result": null
+    },
+    "native_crash_resolution": {
+      "status": "unresolved",
+      "result": null
+    },
+    "raw_archive": {
+      "status": "pending_root_archive",
+      "path": null,
+      "sha256": null,
+      "scope": "Root will add the complete build35 raw archive after verification. The individual local artifacts above are already hashed; no durable archive is invented here."
+    },
+    "preparation_causality_control": {
+      "status": "single_build34_control_complete_causality_unresolved",
+      "result": "preparation_control_build34"
+    }
+  },
+  "raw_capture_archives": {
+    "build37": {
+      "status": "saved_and_all_files_roundtrip_verified",
+      "path": "docs/terrain-repair/evidence/checkpoint13/runtime-captures.tar.xz",
+      "sha256": "b91c464c7104b59068af5b6bc0a1750a283e08c49c42c865b19222be60ef58b8",
+      "bytes": 7132412,
+      "manifest": "docs/terrain-repair/evidence/checkpoint13/runtime-captures.manifest.json",
+      "manifest_sha256": "c92a188112b327bf429686b4868fa3bd308167379417f426c35616d291410db4",
+      "file_count": 129,
+      "scope": "Exact fixture-only baseline36 and repaired37 sources, PE/PDB, all local strict reports/logs, frozen cliff patches and binding ownership proof. Build35 prewarm proposal and failure remain preserved in checkpoint12."
+    }
+  }
+}
