@@ -1,0 +1,844 @@
+{
+  "schema_version": 1,
+  "updated_utc": "2026-12-01T12:00:42.086192+00:00",
+  "status": "Standalone controller build and 74 self-checks audited. Real build35 native-cleanup failure was correctly rejected; the exact pre-prewarm build34 control completed cleanly and was accepted. These are separate controller integrations, not a comparative performance cohort or a causal test of the prewarm delta.",
+  "scope": "Validation-controller evidence only. No six-run performance cohort or runtime-regression acceptance is asserted.",
+  "controller_build": {
+    "receipt": {
+      "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/receipt.json",
+      "bytes": 938,
+      "sha256": "f7bcb323f00c0add27ecc300c0562f5a43ec28b3c77d18da03b98392feda0335"
+    },
+    "build_log": {
+      "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/build.log",
+      "bytes": 208,
+      "sha256": "6255675092d64b08131e77d00c1910d64b94b36595f0bc8618cf95430758fc21"
+    },
+    "exit_code": 0,
+    "warnings": 0,
+    "errors": 0,
+    "elapsed_seconds": 3.1100787140021566,
+    "controller_sha256": "51fbd0add7bae3d835eb5396df6b1211b3a517681a5741d289c24d27bc1394b5",
+    "archived_controller": {
+      "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/PredatorIsle.Checks.dll",
+      "bytes": 121344,
+      "sha256": "51fbd0add7bae3d835eb5396df6b1211b3a517681a5741d289c24d27bc1394b5"
+    },
+    "source_sha256": {
+      "tools/csharp-runner/Program.cs": "faca8a776aba4c2b78ee71280d3b50ca36c4a8885bf3d6f202e6647cdae29bb0",
+      "tools/csharp-runner/ThroughputCapture.cs": "02c586deeddc92a39a05d06c005d5958ba3ff1609be78df2b74d0752ffca6409",
+      "tools/csharp-runner/ThroughputCaptureChecks.cs": "9e4b9227f8fc5cce0e535898fff66eee11707bab13cba6425e4185d8e4baea52",
+      "tools/csharp-runner/PredatorIsle.Checks.csproj": "2bd22a93f91330450f504600f1fcdb70e6ae3525ba465c2a885869321f341020"
+    },
+    "all_current_sources_match_receipt": true,
+    "game_pe_unchanged_during_runner_build": "03794850e44cdf6d5502624aa8a19fae0b0de46a0d844aa72f1b31913974fe62",
+    "proposed_patch": {
+      "path": "/workspace/scratch/652c81619d58/verification/proposed-throughput-controller/deployment.patch",
+      "bytes": 52139,
+      "sha256": "7508a2a965267a8373acba0f6a74ac39f5ee850d99aec089d68ea6c421ac783c"
+    },
+    "all_four_applied_files_match_reviewed_proposal": true,
+    "workflow_sha256": "4f4a7b0c2a9eab8705e50365d3b6de22514c7c814e7374fa342468f5f23be8d5"
+  },
+  "selfchecks": {
+    "outer_receipt": {
+      "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks-receipt.json",
+      "bytes": 808,
+      "sha256": "525916333b9fcb4b06b21b3625793f23311f0199763d2f3020c6f86226071844"
+    },
+    "semantic_receipt": {
+      "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/receipt.json",
+      "bytes": 2350,
+      "sha256": "aae9dced9db4843e4fe3fa026c9ebf23b2f39fb0c1da8ccc351615d4ed69d486"
+    },
+    "log": {
+      "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks.log",
+      "bytes": 6213,
+      "sha256": "9c1a6202aaa1f1baa44ba34a471a6b83700c48755838a7e8d0b949f318632c45"
+    },
+    "actual_parent_exit_code": 0,
+    "passed": true,
+    "checks": 74,
+    "elapsed_seconds": 1.3448980920002214,
+    "launched_dotnet_children": 8,
+    "rejected_without_child": 2,
+    "outcome_receipts": 10,
+    "verified_artifact_hash_entries": 66,
+    "all_expected_outcomes_match": true,
+    "all_after_guards_present": true,
+    "all_launched_children_joined_and_pipes_drained": true,
+    "scope": "Synthetic temporary project/input bytes and short-lived owned .NET children. No Godot is launched by selfchecks. Expected rejection messages and synthetic leak warnings in this log are successful negative controls, not an engine-suite failure.",
+    "pure_controls": [
+      "Valid JSON, missing/duplicate/stderr/wrong-label results, incomplete route, holes, zero coverage, negative/overflow comparison metrics and duplicate JSON keys.",
+      "Engine error/script/assertion/parse/fatal/unhandled/lifetime/ObjectDB/RID/resource warning classification; unrelated warnings are not blanket-rejected.",
+      "Same-size/same-timestamp mutations across source/config/scene/shader/bake/project/global/NuGet/props/PE; added/removed source/input; restored input recovery.",
+      "Unsupported explicit compile additions, stale PE timestamp and override.cfg refusal."
+    ],
+    "cases": [
+      {
+        "case": "clean",
+        "expected_acceptance": true,
+        "observed_passed": true,
+        "actual_exit_code": 0,
+        "native_pid": 13,
+        "native_joined": true,
+        "pipes_drained": true,
+        "kill_requested": false,
+        "result_lines": 1,
+        "runtime_error_lines": 0,
+        "runtime_error_examples": [],
+        "input_file_count": 13,
+        "inputs_unchanged": true,
+        "changed_inputs": [],
+        "accepted_result_written": true,
+        "failure_reasons": [],
+        "deadline_seconds": 10,
+        "memory_limit_bytes": 2147483648,
+        "native_elapsed_ms": 126.9139,
+        "receipt": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/clean.receipt.json",
+          "bytes": 3219,
+          "sha256": "2c062f8b8668c69670d007444741c73a8ab6a0aabbba82f04c66e7c29d4c0d2f"
+        },
+        "before_guard": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/clean.inputs-before.json",
+          "bytes": 1605,
+          "sha256": "db348d2893ada60d477bbf1c96731b8e51a4f8562aa49f1b38f1a47f46a8ad60"
+        },
+        "after_guard": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/clean.inputs-after.json",
+          "bytes": 1604,
+          "sha256": "141d47aa0e7867ee696f462822a2af4445c3d7e2f8b8ff25551ed00878bd78e6"
+        },
+        "artifact_hashes_verified": 8
+      },
+      {
+        "case": "stale",
+        "expected_acceptance": false,
+        "observed_passed": false,
+        "actual_exit_code": null,
+        "native_pid": null,
+        "native_joined": false,
+        "pipes_drained": false,
+        "kill_requested": false,
+        "result_lines": 0,
+        "runtime_error_lines": 0,
+        "runtime_error_examples": [],
+        "input_file_count": 13,
+        "inputs_unchanged": true,
+        "changed_inputs": [],
+        "accepted_result_written": false,
+        "failure_reasons": [
+          "Label output already exists; earlier evidence was preserved and no process was launched.",
+          "Expected exactly one fresh throughput result on this process's stdout.",
+          "Native process did not join with exit code zero (actual exit: ).",
+          "Native stdout/stderr did not drain completely."
+        ],
+        "deadline_seconds": 180,
+        "memory_limit_bytes": 2147483648,
+        "native_elapsed_ms": null,
+        "receipt": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/clean.rejected-08f0326fa55e4fc1aed089ee9f675a28.receipt.json",
+          "bytes": 3207,
+          "sha256": "972fd7ce8eaec80a5a7e92f461138bb53cbbf9515677abdd54a3f7c371c68c74"
+        },
+        "before_guard": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/clean.rejected-08f0326fa55e4fc1aed089ee9f675a28.inputs-before.json",
+          "bytes": 1605,
+          "sha256": "a9ba4b964ab6cd84cd2fb850a43698b73772c88b068017f2492942fc2ceae9ad"
+        },
+        "after_guard": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/clean.rejected-08f0326fa55e4fc1aed089ee9f675a28.inputs-after.json",
+          "bytes": 1605,
+          "sha256": "ad6128ed9519bf39053e3b1026dedf342e08c993654789db746252fb1633d969"
+        },
+        "artifact_hashes_verified": 6
+      },
+      {
+        "case": "duplicate",
+        "expected_acceptance": false,
+        "observed_passed": false,
+        "actual_exit_code": 0,
+        "native_pid": 42,
+        "native_joined": true,
+        "pipes_drained": true,
+        "kill_requested": false,
+        "result_lines": 2,
+        "runtime_error_lines": 0,
+        "runtime_error_examples": [],
+        "input_file_count": 13,
+        "inputs_unchanged": true,
+        "changed_inputs": [],
+        "accepted_result_written": false,
+        "failure_reasons": [
+          "Expected exactly one fresh throughput result on this process's stdout."
+        ],
+        "deadline_seconds": 10,
+        "memory_limit_bytes": 2147483648,
+        "native_elapsed_ms": 119.4958,
+        "receipt": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/duplicate.receipt.json",
+          "bytes": 3161,
+          "sha256": "1d6c4f30dfdcb47de69270e1382bd8532e88509d123df7aa6564ab0cd80878ac"
+        },
+        "before_guard": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/duplicate.inputs-before.json",
+          "bytes": 1605,
+          "sha256": "581eebc3573470e2b4482058c837f8e0a6d2e9c218b5023603f5a34754df3296"
+        },
+        "after_guard": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/duplicate.inputs-after.json",
+          "bytes": 1605,
+          "sha256": "f9edc634ad2b6f315fd26ed237a65aa33b31cb2edf0b9590eea737f579cc4135"
+        },
+        "artifact_hashes_verified": 6
+      },
+      {
+        "case": "kill-failure",
+        "expected_acceptance": false,
+        "observed_passed": false,
+        "actual_exit_code": 0,
+        "native_pid": 64,
+        "native_joined": true,
+        "pipes_drained": true,
+        "kill_requested": true,
+        "result_lines": 1,
+        "runtime_error_lines": 0,
+        "runtime_error_examples": [],
+        "input_file_count": 13,
+        "inputs_unchanged": true,
+        "changed_inputs": [],
+        "accepted_result_written": false,
+        "failure_reasons": [
+          "Native process exceeded the fixed deadline.",
+          "Owned native termination request failed: Injected termination request failure"
+        ],
+        "deadline_seconds": 0.001,
+        "memory_limit_bytes": 2147483648,
+        "native_elapsed_ms": 249.728,
+        "receipt": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/kill-failure.receipt.json",
+          "bytes": 3349,
+          "sha256": "a09b0ca6dc537b5e41a9a82eb51670e5c299aa005f6d2465739532ea8c1aa5f5"
+        },
+        "before_guard": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/kill-failure.inputs-before.json",
+          "bytes": 1605,
+          "sha256": "d9b3eeaf695536e54baa714671710004919d340bfc73445fd7feddde2b611a8c"
+        },
+        "after_guard": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/kill-failure.inputs-after.json",
+          "bytes": 1605,
+          "sha256": "8eba19c01c199c2a81766b18aee40da06b67b60ca461d371a088a088907160dc"
+        },
+        "artifact_hashes_verified": 7
+      },
+      {
+        "case": "launch-failure",
+        "expected_acceptance": false,
+        "observed_passed": false,
+        "actual_exit_code": null,
+        "native_pid": null,
+        "native_joined": false,
+        "pipes_drained": false,
+        "kill_requested": false,
+        "result_lines": 0,
+        "runtime_error_lines": 0,
+        "runtime_error_examples": [],
+        "input_file_count": 13,
+        "inputs_unchanged": true,
+        "changed_inputs": [],
+        "accepted_result_written": false,
+        "failure_reasons": [
+          "Capture: Win32Exception: An error occurred trying to start process '/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/missing-executable' with working directory '/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/project'. No such file or directory",
+          "Expected exactly one fresh throughput result on this process's stdout.",
+          "Native process did not join with exit code zero (actual exit: ).",
+          "Native stdout/stderr did not drain completely."
+        ],
+        "deadline_seconds": 180,
+        "memory_limit_bytes": 2147483648,
+        "native_elapsed_ms": null,
+        "receipt": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/launch-failure.receipt.json",
+          "bytes": 3851,
+          "sha256": "f50cf68048eff29ee09f9bf9ca4700c83ca2a0bcc2942e0d12194892db54a896"
+        },
+        "before_guard": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/launch-failure.inputs-before.json",
+          "bytes": 1605,
+          "sha256": "481e6dfcd1921f737753b9850a7cda2ea762173e41daeea596da7a694f91347f"
+        },
+        "after_guard": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/launch-failure.inputs-after.json",
+          "bytes": 1605,
+          "sha256": "9bc4e74c363719f033469d4dea35714a4d806177af7ad760216ee76206639888"
+        },
+        "artifact_hashes_verified": 6
+      },
+      {
+        "case": "leak",
+        "expected_acceptance": false,
+        "observed_passed": false,
+        "actual_exit_code": 0,
+        "native_pid": 28,
+        "native_joined": true,
+        "pipes_drained": true,
+        "kill_requested": false,
+        "result_lines": 1,
+        "runtime_error_lines": 1,
+        "runtime_error_examples": [
+          "WARNING: ObjectDB instances leaked at exit (run with --verbose for details)."
+        ],
+        "input_file_count": 13,
+        "inputs_unchanged": true,
+        "changed_inputs": [],
+        "accepted_result_written": false,
+        "failure_reasons": [
+          "Native log contains 1 error/fatal/leak line(s); examples and full logs are retained."
+        ],
+        "deadline_seconds": 10,
+        "memory_limit_bytes": 2147483648,
+        "native_elapsed_ms": 92.265,
+        "receipt": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/leak.receipt.json",
+          "bytes": 3298,
+          "sha256": "2624cf9c00410c6c3b3deaa727c128a41753be75b9bd63540a9757db3f64c346"
+        },
+        "before_guard": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/leak.inputs-before.json",
+          "bytes": 1605,
+          "sha256": "ab99b822080325929d7cfee91d594be7d9a3e6cac5c46ca9efd103148e434ea0"
+        },
+        "after_guard": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/leak.inputs-after.json",
+          "bytes": 1605,
+          "sha256": "bf52d24efb6ad41343dab1e135fecdfb9d6115ba3978f31c56c2cc0cee8bd888"
+        },
+        "artifact_hashes_verified": 7
+      },
+      {
+        "case": "memory",
+        "expected_acceptance": false,
+        "observed_passed": false,
+        "actual_exit_code": 137,
+        "native_pid": 63,
+        "native_joined": true,
+        "pipes_drained": true,
+        "kill_requested": true,
+        "result_lines": 0,
+        "runtime_error_lines": 0,
+        "runtime_error_examples": [],
+        "input_file_count": 13,
+        "inputs_unchanged": true,
+        "changed_inputs": [],
+        "accepted_result_written": false,
+        "failure_reasons": [
+          "Native process exceeded the fixed private-memory bound.",
+          "Expected exactly one fresh throughput result on this process's stdout.",
+          "Native process did not join with exit code zero (actual exit: 137)."
+        ],
+        "deadline_seconds": 10,
+        "memory_limit_bytes": 1,
+        "native_elapsed_ms": 1.9842,
+        "receipt": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/memory.receipt.json",
+          "bytes": 3259,
+          "sha256": "a0a9da8e082fc171ebbc20519cb36105d89b16d6f1da737f41e62e5d9a270ed6"
+        },
+        "before_guard": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/memory.inputs-before.json",
+          "bytes": 1605,
+          "sha256": "a2cd8701db458d33fd8eb457f996264c54f7c766ebcee497540b4395c9646819"
+        },
+        "after_guard": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/memory.inputs-after.json",
+          "bytes": 1605,
+          "sha256": "ea9089ad334a13e111e2d13b43fb85f98c262f61d48301054a84964afc4697c7"
+        },
+        "artifact_hashes_verified": 6
+      },
+      {
+        "case": "mutation",
+        "expected_acceptance": false,
+        "observed_passed": false,
+        "actual_exit_code": 0,
+        "native_pid": 49,
+        "native_joined": true,
+        "pipes_drained": true,
+        "kill_requested": false,
+        "result_lines": 1,
+        "runtime_error_lines": 0,
+        "runtime_error_examples": [],
+        "input_file_count": 13,
+        "inputs_unchanged": false,
+        "changed_inputs": [
+          "config/input.tres"
+        ],
+        "accepted_result_written": false,
+        "failure_reasons": [
+          "Guarded inputs are unavailable, invalid or changed during the invocation."
+        ],
+        "deadline_seconds": 10,
+        "memory_limit_bytes": 2147483648,
+        "native_elapsed_ms": 125.4442,
+        "receipt": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/mutation.receipt.json",
+          "bytes": 3250,
+          "sha256": "23d2fcf986a3961e24a99878d36f1285024e03adf84c84e8e8e4989dfbb22fb4"
+        },
+        "before_guard": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/mutation.inputs-before.json",
+          "bytes": 1605,
+          "sha256": "5f5ce5f36556b8fd1be7ba45152b36b5a26e85170629ab916180b9cc0a6601e2"
+        },
+        "after_guard": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/mutation.inputs-after.json",
+          "bytes": 1605,
+          "sha256": "14cc2d0ad4d0b196e6ae4269b8ea01fbf02cd03f077856d8cd74d65140c1ecd3"
+        },
+        "artifact_hashes_verified": 7
+      },
+      {
+        "case": "nonzero",
+        "expected_acceptance": false,
+        "observed_passed": false,
+        "actual_exit_code": 9,
+        "native_pid": 35,
+        "native_joined": true,
+        "pipes_drained": true,
+        "kill_requested": false,
+        "result_lines": 1,
+        "runtime_error_lines": 0,
+        "runtime_error_examples": [],
+        "input_file_count": 13,
+        "inputs_unchanged": true,
+        "changed_inputs": [],
+        "accepted_result_written": false,
+        "failure_reasons": [
+          "Native process did not join with exit code zero (actual exit: 9)."
+        ],
+        "deadline_seconds": 10,
+        "memory_limit_bytes": 2147483648,
+        "native_elapsed_ms": 120.2245,
+        "receipt": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/nonzero.receipt.json",
+          "bytes": 3229,
+          "sha256": "776e470b7d211a8c14da38f35d677d1560f9ba44feb2eda8759aa1939e5d3687"
+        },
+        "before_guard": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/nonzero.inputs-before.json",
+          "bytes": 1605,
+          "sha256": "3cbdaaf8d66b35e3d866bcd73942a9c58e9292ec91bfa956e4384a30e0bab679"
+        },
+        "after_guard": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/nonzero.inputs-after.json",
+          "bytes": 1605,
+          "sha256": "ac8b5bcb61f37a79cc6d6a1a2047187fd49eccb3db6be9d0740eaacce6a763d9"
+        },
+        "artifact_hashes_verified": 7
+      },
+      {
+        "case": "timeout",
+        "expected_acceptance": false,
+        "observed_passed": false,
+        "actual_exit_code": 137,
+        "native_pid": 56,
+        "native_joined": true,
+        "pipes_drained": true,
+        "kill_requested": true,
+        "result_lines": 0,
+        "runtime_error_lines": 0,
+        "runtime_error_examples": [],
+        "input_file_count": 13,
+        "inputs_unchanged": true,
+        "changed_inputs": [],
+        "accepted_result_written": false,
+        "failure_reasons": [
+          "Native process exceeded the fixed deadline.",
+          "Expected exactly one fresh throughput result on this process's stdout.",
+          "Native process did not join with exit code zero (actual exit: 137)."
+        ],
+        "deadline_seconds": 0.15,
+        "memory_limit_bytes": 2147483648,
+        "native_elapsed_ms": 155.114,
+        "receipt": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/timeout.receipt.json",
+          "bytes": 3269,
+          "sha256": "88ed528d60312ca0172df564691a197e44375706924c1be32df7146a9ab891df"
+        },
+        "before_guard": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/timeout.inputs-before.json",
+          "bytes": 1605,
+          "sha256": "7ac3a0f8673b540d85ae09bd2547109e8724671e5d397c9dbf1d7dcb80b8afd8"
+        },
+        "after_guard": {
+          "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/timeout.inputs-after.json",
+          "bytes": 1605,
+          "sha256": "22009c22d3a36ee94da1961df15e29579058fc68c7384afb55bb976b51ca72d7"
+        },
+        "artifact_hashes_verified": 6
+      }
+    ]
+  },
+  "protocol_preserved": {
+    "native_deadline_seconds": 180,
+    "sampled_private_memory_limit_bytes": 2147483648,
+    "sample_period_ms": 500,
+    "fixed_scene": "res://tools/csharp/terrain_throughput_check.tscn",
+    "fixed_flags": [
+      "--headless",
+      "--audio-driver",
+      "Dummy",
+      "--max-fps",
+      "60"
+    ],
+    "ordinary_ci_baseline": "1ff1a3e442d60d494f7ef89961827d5c12ad5b9a",
+    "ci_order": [
+      "baseline-1",
+      "candidate-1",
+      "candidate-2",
+      "baseline-2",
+      "baseline-3",
+      "candidate-3"
+    ],
+    "unchanged_aggregate_thresholds": true,
+    "fixture_or_runtime_source_changed_by_controller_patch": false,
+    "failure_policy": "Every actual failed/rejected invocation preserves its receipt, logs and both endpoint guards; shell exits before later cohort labels or aggregation. No native-zero inference from a valid result row.",
+    "identity_scope": "Before/after on-disk files and actual controller/native exits. The unchanged game fixture emits no loaded MVID; none is claimed."
+  },
+  "integration": {
+    "status": "Completed: actual native exit 0 with eight cleanup-error/leak lines; the controller correctly rejected the game run and wrote no accepted result.",
+    "directory": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/integration",
+    "comparison_cohort": false,
+    "expected_game_pe_sha256": "03794850e44cdf6d5502624aa8a19fae0b0de46a0d844aa72f1b31913974fe62",
+    "runtime_source_scope": "Integration targets build35, which includes six uncommitted hidden-border-prewarm source/test changes beyond the already verified test-only platform baseline build34. Those six files are not part of checkpoint12 runtime publication. This integration cannot be represented as a run of the checkpoint12 runtime tree.",
+    "build34_pe_sha256": "38aee156f8b5b5885564336b9baf23b0ccce1d3e70111956e0ce85e839630875",
+    "build35_build_receipt": {
+      "path": "/workspace/scratch/652c81619d58/verification/build35/build-receipt.json",
+      "bytes": 276,
+      "sha256": "e7d13d295ef32bc7418a31b881060dffc55d88e2e3fc4286dc163aa5cf5db718"
+    },
+    "build35_source_manifest": {
+      "path": "/workspace/scratch/652c81619d58/verification/build35/source-identity.json",
+      "bytes": 49915,
+      "sha256": "a8301e223c8246dbd947bb7a857cb0cb1fe13e74efe8ac5df9c489d470d9c682"
+    },
+    "six_file_delta_from_build34": [
+      {
+        "path": "scripts/csharp/caves/CaveBorderPreparation.cs",
+        "build34_sha256": null,
+        "build35_sha256": "36ea4aa314ef70f4b2188f2505e438ab50e9ebf976f4385c27aed50c048e47b7"
+      },
+      {
+        "path": "scripts/csharp/caves/CaveStreamer.cs",
+        "build34_sha256": "fb46ff0b14cf1624c39a56b5ff15cc2d44b40a152e4b52b427d050929e3a4e34",
+        "build35_sha256": "2a0fdb0cbb665a6394f9a4a2daf1810810456d67997a68e577cb5d4d3cf1fbcf"
+      },
+      {
+        "path": "scripts/csharp/terrain/ChunkTerrainPreviewSeams.cs",
+        "build34_sha256": "026e8d88ab2eeb8843affe48b25f911670b94777865b82e7711aa24f93ecc2b9",
+        "build35_sha256": "de70d85d329ce614d04d92d630bec921a1481296ab58be37365488886fbd6b21"
+      },
+      {
+        "path": "tools/csharp/CaveBorderFitChecks.cs",
+        "build34_sha256": "c14ac3c698b8b4c71feb3520038fa328196f397f0d2f28248cdd2789a2272895",
+        "build35_sha256": "1374832364ba7f6c9f3c513077fbd927a29c556879015719067d7ea93f730748"
+      },
+      {
+        "path": "tools/csharp/CaveBorderPreparationChecks.cs",
+        "build34_sha256": null,
+        "build35_sha256": "cedbb84245346771a13256e56f819fd7b88c18e6613debd694fe65f130095f91"
+      },
+      {
+        "path": "tools/csharp/CaveTerrainSeamChecks.cs",
+        "build34_sha256": "7d499d32970f25f5f8cc43f196d1987b13650ddb3a2aa87f9fd2cf25ac11854c",
+        "build35_sha256": "a8bc5097df8c316e0de179766ea5a72803dcc7eb5b61f63dae313a31dcd967a2"
+      }
+    ],
+    "passed": false,
+    "controller_rejection_expected_and_observed": true,
+    "positive_real_fixture_acceptance": false,
+    "actual_native_exit_code": 0,
+    "actual_controller_exit_code": 1,
+    "controller_exit_evidence_scope": "Outer exit 1 was recorded retrospectively from root's observed original exec session 65359 completion; the observation identifies and hashes the original controller receipt. It is not a contemporaneous outer-process receipt. Actual native exit 0 is directly recorded by the owning C# controller.",
+    "native_pid": 13,
+    "native_started_utc": "2026-12-01T11:41:53.3086062Z",
+    "native_completed_utc": "2026-12-01T11:42:16.5656412Z",
+    "native_elapsed_ms": 23257.0567,
+    "native_joined": true,
+    "pipes_drained": true,
+    "kill_requested": false,
+    "sampled_peak_private_bytes": 1318834176,
+    "deadline_seconds": 180,
+    "memory_limit_bytes": 2147483648,
+    "receipt": {
+      "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/integration/candidate-controller-build35.receipt.json",
+      "bytes": 3963,
+      "sha256": "f739002583475812da9f2b36db582d2f089f0ba1e0d854cddae60d41e34fa8c2"
+    },
+    "controller_log": {
+      "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/integration/controller.log",
+      "bytes": 123586,
+      "sha256": "7f28035081c8e13cadbac9f780ae21dbfb6966f208099a5d6422ec36304001bf"
+    },
+    "artifact_hashes_verified": 7,
+    "artifacts": [
+      {
+        "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/integration/candidate-controller-build35.err.log",
+        "bytes": 961,
+        "sha256": "b33cd1cac8b216bc50ccf286f9dc0695d70d9afce6482bd2e4eadc95b71bb492"
+      },
+      {
+        "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/integration/candidate-controller-build35.identity.json",
+        "bytes": 1267,
+        "sha256": "57feacafa743ccdd44cb91a3525a1f2465d7f70683ddf96d4bf19a963e461286"
+      },
+      {
+        "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/integration/candidate-controller-build35.inputs-after.json",
+        "bytes": 147673,
+        "sha256": "31d93348e81a388bee9a18d04c0200eaca95e7b6b3ef2ddb5f8ea86373272987"
+      },
+      {
+        "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/integration/candidate-controller-build35.inputs-before.json",
+        "bytes": 147673,
+        "sha256": "3f91e83006e9f05c3245afaf9da028e5d21a0d68a1b51a3f2cd2b08c9ac0cecb"
+      },
+      {
+        "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/integration/candidate-controller-build35.log",
+        "bytes": 123295,
+        "sha256": "3035a66872a2fd48cf3c7ff25f9cc92c52fe7458480c539bc1f50239b909521f"
+      },
+      {
+        "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/integration/candidate-controller-build35.out.log",
+        "bytes": 122334,
+        "sha256": "a3f2b62e151cd5040170d73a2dc0c0739511e2721f3076651d1f0fc441d4fb2d"
+      },
+      {
+        "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/integration/candidate-controller-build35.raw-result.json",
+        "bytes": 167053,
+        "sha256": "f504bd6d742d6a3113efe174f5ad9dae2cb469b39f7b3b238480e94bacff26a9"
+      }
+    ],
+    "guarded_file_count": 1272,
+    "guarded_files_unchanged": true,
+    "all_424_build35_source_manifest_entries_match_captured_guard": true,
+    "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+    "controller_sha256": "51fbd0add7bae3d835eb5396df6b1211b3a517681a5741d289c24d27bc1394b5",
+    "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+    "raw_result": {
+      "label": "candidate-controller-build35",
+      "fresh_result_count": 1,
+      "exact_stdout_and_raw_json_match": true,
+      "distance_metres": 420,
+      "holes": 0,
+      "coverage_samples": 6480,
+      "initial_requested_tiles": 312,
+      "initial_active_tiles": 312,
+      "final_requested_tiles": 299,
+      "render_width_metres": 60000.0,
+      "renderer": "mobile",
+      "display": "headless",
+      "accepted_result_written": false,
+      "performance_metrics_accepted": false
+    },
+    "runtime_error_line_count": 8,
+    "cleanup_findings": [
+      {
+        "kind": "Dummy texture RID leak",
+        "error_lines": 1,
+        "reported_leaked_allocations": 6,
+        "native_type": "PN13RendererDummy14TextureStorage12DummyTextureE"
+      },
+      {
+        "kind": "RenderingServer singleton unavailable during ImageTexture destruction",
+        "error_lines": 6,
+        "native_location": "scene/resources/image_texture.cpp:230"
+      },
+      {
+        "kind": "ObjectDB instances leaked at exit",
+        "warning_lines": 1,
+        "native_location": "core/object/object.cpp:2641"
+      }
+    ],
+    "runtime_error_examples": [
+      "ERROR: 6 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.",
+      "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
+      "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
+      "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
+      "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
+      "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
+      "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
+      "WARNING: ObjectDB instances leaked at exit (run with --verbose for details)."
+    ],
+    "combined_log_result_line": 18,
+    "combined_log_error_lines": [
+      22,
+      23,
+      25,
+      27,
+      29,
+      31,
+      33,
+      35
+    ],
+    "ordering_limit": "The combined log puts the result at line 18 and cleanup errors at lines 22\u201335. Ordering across stdout/stderr is capture arrival order, not a synchronized native event timeline.",
+    "failure_reasons": [
+      "Native log contains 8 error/fatal/leak line(s); examples and full logs are retained."
+    ],
+    "attribution_limit": "This build35 capture proves native shutdown cleanup failures and correct controller rejection. The separate exact build34 control is clean, but one process per build does not establish which source change caused the intermittent cleanup failure.",
+    "outer_process_observation": {
+      "artifact": {
+        "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/integration/outer-process-observation.json",
+        "bytes": 530,
+        "sha256": "d82a6185caae8a97be0e37df6e37832ddde64985ae69227d5bb113358d1937e8"
+      },
+      "recorded_utc": "2026-12-01T11:53:25.617262+00:00",
+      "label": "candidate-controller-build35",
+      "observed_outer_exit_code": 1,
+      "exec_session_id": 65359,
+      "basis": "Root observed tools.write_stdin completion for the original exec session. The Python wrapper returned the actual subprocess.run returncode unchanged via SystemExit; this observation is recorded after completion, not a timestamped original process receipt.",
+      "controller_receipt_sha256": "f739002583475812da9f2b36db582d2f089f0ba1e0d854cddae60d41e34fa8c2"
+    }
+  },
+  "limits": [
+    "Self-check time/memory bounds are deliberately small or injected to exercise controller termination branches; the public Godot capture retains 180 seconds and 2 GiB.",
+    "Memory is sampled, not a proof of an absolute peak; native process exit is reported separately from parent/controller exit.",
+    "Endpoint file guards cannot exclude a transient mutation restored before the after snapshot and do not prove which module was loaded.",
+    "Guarded scope is explicit runtime/build inputs, saved cave resources and target Debug outputs, not all art assets, imported caches or external SDK packages.",
+    "The eight launched lightweight children do not reproduce native Godot SIGSEGV or finalizer faults; they prove rejection/receipt behavior for controlled outcomes.",
+    "The failed build35 and clean build34 runs are separately identified, single-process controller integrations. Their differing cleanup outcomes do not establish causation or a performance comparison. A new six-run cohort remains unstarted."
+  ],
+  "positive_control_build34": {
+    "status": "Completed cleanly and accepted by the strict C# controller.",
+    "passed": true,
+    "native_exit_code": 0,
+    "outer_exit_code": 0,
+    "outer_process_observation": {
+      "artifact": {
+        "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/control-build34/outer-process-observation.json",
+        "bytes": 546,
+        "sha256": "e627a4d3a24f6744d9b2f02114e232047bf960a059418f21001b393330f451bf"
+      },
+      "recorded_utc": "2026-12-01T11:53:25.618040+00:00",
+      "label": "candidate-controller-prewarm-control-build34",
+      "observed_outer_exit_code": 0,
+      "exec_session_id": 66623,
+      "basis": "Root observed tools.write_stdin completion for the original exec session. The Python wrapper returned the actual subprocess.run returncode unchanged via SystemExit; this observation is recorded after completion, not a timestamped original process receipt.",
+      "controller_receipt_sha256": "40e0ea2cc369c9ede9d9cb71c65a254890e9d38bdd8c21b1c8d79809075517af"
+    },
+    "native_pid": 12,
+    "native_elapsed_ms": 22311.0185,
+    "sampled_peak_private_bytes": 1297690624,
+    "native_joined": true,
+    "pipes_drained": true,
+    "kill_requested": false,
+    "native_started_utc": "2026-12-01T11:47:08.2953122Z",
+    "native_completed_utc": "2026-12-01T11:47:30.606309Z",
+    "deadline_seconds": 180,
+    "memory_limit_bytes": 2147483648,
+    "guarded_file_count": 1270,
+    "guarded_files_unchanged": true,
+    "all_422_build34_source_manifest_entries_match_captured_guard": true,
+    "assembly_sha256": "38aee156f8b5b5885564336b9baf23b0ccce1d3e70111956e0ce85e839630875",
+    "controller_sha256": "51fbd0add7bae3d835eb5396df6b1211b3a517681a5741d289c24d27bc1394b5",
+    "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+    "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+    "runtime_error_line_count": 0,
+    "stderr_bytes": 0,
+    "failures": [],
+    "accepted_result_written": true,
+    "accepted_result_exactly_matches_raw_with_only_controller_identity_fields_added": true,
+    "raw_result": {
+      "label": "candidate-controller-prewarm-control-build34",
+      "distance_metres": 420.0,
+      "holes": 0,
+      "coverage_samples": 6471,
+      "initial_requested_tiles": 312,
+      "initial_active_tiles": 312,
+      "requested_tiles": 299,
+      "render_width_metres": 60000.0,
+      "renderer": "mobile",
+      "display": "headless"
+    },
+    "receipt": {
+      "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.receipt.json",
+      "bytes": 3480,
+      "sha256": "40e0ea2cc369c9ede9d9cb71c65a254890e9d38bdd8c21b1c8d79809075517af"
+    },
+    "controller_log": {
+      "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/control-build34/controller.log",
+      "bytes": 122515,
+      "sha256": "6875d6536593ecdcaf29b5bdb21b1c8d936695112307ea5b50e841aad2cb41a4"
+    },
+    "artifacts": [
+      {
+        "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.err.log",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.identity.json",
+        "bytes": 1303,
+        "sha256": "27f2ba426d52cf93f47f6ada876a74b5700d03b608f72dfe6cb60ec524e5581d"
+      },
+      {
+        "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.inputs-after.json",
+        "bytes": 147433,
+        "sha256": "cd7f22746a614f82854ca1cf70b0ba333102f07c6e599e3c778a5318952e5090"
+      },
+      {
+        "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.inputs-before.json",
+        "bytes": 147433,
+        "sha256": "5963212454a1cdcec5e67a73d74e2f21df0058171b167ccc0327378ddda98b70"
+      },
+      {
+        "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.json",
+        "bytes": 168432,
+        "sha256": "98404d423e6533efdc955d30d967658d3c8edb69e8cc6567ce5c0ecf8ddcbd77"
+      },
+      {
+        "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.log",
+        "bytes": 122273,
+        "sha256": "498a6eba12bf67bc0c1fb5469510d5370a1dfdbcfcee2bc3ebbff33715a88cd2"
+      },
+      {
+        "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.out.log",
+        "bytes": 122273,
+        "sha256": "498a6eba12bf67bc0c1fb5469510d5370a1dfdbcfcee2bc3ebbff33715a88cd2"
+      },
+      {
+        "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.raw-result.json",
+        "bytes": 166830,
+        "sha256": "8c5dfb337a0e0983be8cfaad24b791bf286f5aacdd32b5f740356a6f427b0098"
+      }
+    ],
+    "verified_artifact_hash_entries": 8,
+    "swap_journal": {
+      "path": "/workspace/scratch/652c81619d58/verification/throughput-controller-build1/control-build34/swap-journal.json",
+      "bytes": 993,
+      "sha256": "d81bd6ebd6c960da49878430efe105a4b1de72e49f086c85f74fdbb3a78a70de"
+    },
+    "source_swap_scope": "One unchanged-fixture pre-prewarm control. Temporarily restore exact archived build34 source/PE, then restore exact build35 in finally; no build, fixture edit or comparative acceptance cohort.",
+    "journal_records_exact_build34_and_final_build35_restoration": true,
+    "independent_post_control_restore_check": {
+      "all_424_build35_manifest_entries_match_current_tree": true,
+      "active_and_archived_build35_pe_equal": true,
+      "active_and_archived_build35_pdb_equal": true,
+      "exact_six_changed_paths_match_build34_to_build35_manifest_delta": true,
+      "mtime_scope": "Root reports that the wrapper restored original timestamps. This audit independently checks restored contents and PE/PDB identity; the journal has restoration booleans rather than a per-file before/after mtime table."
+    },
+    "publication_scope": "This control ran the archived build34 platform-test baseline. Build35's six prewarm source/test paths were temporarily replaced or absent, then restored. The archived prewarm patch/source/evidence remain reproduction inputs; including those artifacts in checkpoint12 does not make those six files part of its active runtime.",
+    "measurement_scope": "One accepted unchanged-fixture controller integration. No medians, paired speed comparison, stability guarantee or performance acceptance is derived from its duration or memory sample."
+  },
+  "raw_evidence_archive": {
+    "archive": "docs/terrain-repair/evidence/checkpoint12-followup/throughput-controller-complete-captures.tar.xz",
+    "bytes": 3603916,
+    "sha256": "bf728d3cc573b6f752a67680d9f9da185756240abd1b6101959ae160cae027e7",
+    "file_count": 164,
+    "uncompressed_bytes": 11096257,
+    "roundtrip_all_file_bytes_verified": true,
+    "scope": "Complete standalone controller build/selfchecks, failed build35 real capture, clean build34 control and exact swap journal. Includes unpublished build35 source/PE/PDB and reviewed prewarm proposal for recovery of that independently identified runtime, not as active checkpoint12 runtime changes. All contents are reproduction evidence; no acceptance cohort is claimed.",
+    "manifest": "docs/terrain-repair/evidence/checkpoint12-followup/throughput-controller-complete-captures.manifest.json",
+    "manifest_sha256": "dbcebfde6f23235347c5bbb228bef2fb6aab8a0da29aad33e18731195c6eb945"
+  }
+}

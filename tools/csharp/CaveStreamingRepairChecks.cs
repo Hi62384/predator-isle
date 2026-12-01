@@ -16,6 +16,8 @@ internal static class CaveStreamingRepairChecks
 {
     internal static D Run(Node owner,Action<bool,string> require,bool productionGoldens=true)
     {
+        var baseline=CaveCanonicalBaselines.Select(CaveCanonicalBaselines.CurrentPlatform());
+        var baselineSelector=CaveCanonicalBaselines.CheckSelector(require);
         using var savedSources=CaveSavedConfigurationChecks.RetainIfRequested();
         bool lifetimeCollections=Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-lifetime-phases")>=0;
         bool lifetimePhases=lifetimeCollections||Array.IndexOf(OS.GetCmdlineUserArgs(),"cave-lifetime-markers")>=0;
@@ -57,9 +59,9 @@ internal static class CaveStreamingRepairChecks
             require(slices<100000,"Resumable regional discovery failed to make progress");
         }
         double slicedMilliseconds=elapsed.Elapsed.TotalMilliseconds;
-        const string baselineSynthetic="0F3465BEF1379B894B9452AFC0865B8138E5E632F0316363C3ED149991CD487F";
-        require(Convert.ToHexString(SHA256.HashData(GD.VarToBytes(actual)))==baselineSynthetic,
-            "The active synthetic region changed from independently executed baseline e6cee692");
+        byte[] syntheticBytes=GD.VarToBytes(actual);
+        require(baseline.Synthetic.MatchesHash(Convert.ToHexString(SHA256.HashData(syntheticBytes)),syntheticBytes.Length),
+            "The active synthetic region changed from independently executed baseline e6cee692 on "+baseline.Identity);
         require(slices>4&&sliced.RegionalSlices>0,"Discovery still executes an entire active region as one operation");
         require(GD.VarToBytes(expected).SequenceEqual(GD.VarToBytes(actual)),
             "Resumable formation/navigation changed deterministic geological output: "+MigrationComparison.FirstDifference(expected,actual));
@@ -97,10 +99,11 @@ internal static class CaveStreamingRepairChecks
             stream.Free();
         }
         FinishPhase("worker-reservation");
-        var production=productionGoldens?VerifyBaselineLayouts(require):new A();
+        var production=productionGoldens?VerifyBaselineLayouts(baseline,require):new A();
         return new D{["regional_slices"]=slices,["maximum_slice_ms"]=longest,
             ["sliced_region_elapsed_ms"]=slicedMilliseconds,["production_baseline_layouts"]=production,
             ["production_baseline_layouts_executed"]=productionGoldens,
+            ["canonical_baseline"]=baseline.Evidence(),["canonical_baseline_selector_checks"]=baselineSelector,
             ["saved_configuration_anchor"]=savedSources?.Evidence??new D{["enabled"]=false},
             ["entrance_preview_admission"]=admission,
             ["independent_publication"]=publication,
@@ -110,28 +113,26 @@ internal static class CaveStreamingRepairChecks
             ["scope"]="Exact complete geological payload parity for synchronous/resumable/cancelled execution; canonical underground membership, separate mouth admission, pending deduplication and terrain worker reservation. Slice duration is measured, not a hard realtime promise."};
     }
 
-    private static A VerifyBaselineLayouts(Action<bool,string> require)
+    private static A VerifyBaselineLayouts(CaveCanonicalBaselines.Cohort baseline,Action<bool,string> require)
     {
-        // Independently obtained by compiling and executing unmodified e6cee692
-        // with the saved production configuration. These are complete regional
-        // dictionaries, including entrances, geology and biome decorations.
-        var cases=new[]{
-            (new Vector2I(0,0),"C330EC885BB63446D2B125B4BE4011814FD4853DA2CBD920D9446AC9FB877931"),
-            (new Vector2I(-1,0),"10F799A658B71E53BC01661D5F6EC64F7EDBBFF8F2DDBC55D5F4A575A467AAF2"),
-            (new Vector2I(-1,1),"6CC769CF367103ABC3AEFC7C5FD9688E8FCBFE9B82019CB5545B99DCB4E95424")};
+        // Select only this runtime's independently executed original-e6
+        // complete payloads, including entrances, geology and decorations.
         using var work=new CaveWorkload();
         require(work.configure(GD.Load<Resource>("res://config/world/terrain_settings.tres"),
             GD.Load<Resource>("res://config/caves/cave_settings.tres"),73921,0),"Production layout parity configuration failed");
         var rows=new A();
-        foreach(var (cell,expected) in cases)
+        foreach(var expected in baseline.Production)
         {
+            var cell=expected.Region;
             var timer=Stopwatch.StartNew();
             GD.Print($"CAVE_LAYOUT_PARITY starting production seed73921 region{cell}");
             var region=work.network.region(cell);byte[] bytes=GD.VarToBytes(region);
             string actual=Convert.ToHexString(SHA256.HashData(bytes));
-            require(region["valid"].AsBool()&&actual==expected,
-                "Production cave layout changed from e6cee692 at "+cell+": "+actual);
-            rows.Add(new D{["seed"]=73921,["region"]=cell,["sha256"]=actual,["payload_bytes"]=bytes.Length});
+            require(region["valid"].AsBool()&&expected.MatchesHash(actual,bytes.Length),
+                "Production cave layout changed from e6cee692 on "+baseline.Identity+" at "+cell+
+                ": "+actual+" ("+bytes.Length+" bytes), expected "+expected.Sha256+" ("+expected.Bytes+" bytes)");
+            rows.Add(new D{["seed"]=73921,["region"]=cell,["sha256"]=actual,["payload_bytes"]=bytes.Length,
+                ["expected_sha256"]=expected.Sha256,["expected_payload_bytes"]=expected.Bytes});
             GD.Print($"CAVE_LAYOUT_PARITY matched region{cell}, elapsed_ms={timer.Elapsed.TotalMilliseconds:0.0}, sha256={actual}");
         }
         return rows;

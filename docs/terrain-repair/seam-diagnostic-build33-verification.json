@@ -1,0 +1,1735 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-12-01T11:14:59.047254+00:00",
+  "scope": "One unchanged-PE existing frame/CPU diagnostic with verbose native logging, separate from performance acceptance.",
+  "receipt": {
+    "label": "candidate-seam-diagnostic-build33-verbose1",
+    "started_utc": "2026-12-01T10:56:08.684873+00:00",
+    "argv": [
+      "/workspace/scratch/652c81619d58/runtime/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64",
+      "--headless",
+      "--verbose",
+      "--path",
+      "/workspace/scratch/652c81619d58/predator-isle",
+      "--audio-driver",
+      "Dummy",
+      "--max-fps",
+      "60",
+      "--log-file",
+      "/workspace/scratch/652c81619d58/verification/candidate-seam-diagnostic-build33-verbose1/engine.log",
+      "res://tools/csharp/terrain_throughput_check.tscn",
+      "--",
+      "benchmark-label=candidate-seam-diagnostic-build33-verbose1",
+      "terrain-thread-cpu"
+    ],
+    "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+    "input_before": {
+      "head": "ed550658e3e44e44a0da7ded630e9eb74fcf1623",
+      "assembly_sha256": "38e1da14f1e8b41402e4bc63b35b1303e2767059615396f7ba009b8e047080df",
+      "source_file_count": 421,
+      "source_manifest_sha256": "02a10dfb5b8cda2f33a3897f8c13828de105f4d4cf88ee1df4836336f6f0e8d9",
+      "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+      "configuration_sha256": {
+        "config/biomes/alien_infected_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+        "config/biomes/badlands_settings.tres": "fa06f79700ec20f41e47485c80e06166f027cf133b381252ac6ef7d7c870a1cd",
+        "config/biomes/beach_settings.tres": "0e5672896dc859c17d2ae48270bc4d00bfc710e86fd2013f8fdc954b4f862e8b",
+        "config/biomes/crystal_wastes_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+        "config/biomes/desert_settings.tres": "c4d72234d97cbed71c45f6ecd9f0dc5880dd8d6e5f6ab1eb437ca8f1a7746fd8",
+        "config/biomes/forest_settings.tres": "7a7c7d4d06821db4e7f728de5e06927134523a8dd2ca0541be6772e1854ce120",
+        "config/biomes/insect_colony_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+        "config/biomes/jungle_settings.tres": "82cba24a81c42ff27606d460183b5e5b6f4398d2de205e5e9782cd39f2b2b8e4",
+        "config/biomes/mountain_settings.tres": "b46ba48253560bdc641e89c51dfd0cc80b835bbf094145625dceb432ae72b405",
+        "config/biomes/quarry_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+        "config/biomes/radiation_wasteland_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+        "config/biomes/rocky_coast_settings.tres": "36113c701d66c92bbf22b80a1ac951a94d5c9c84cbb90f99eef3fbdb567c591d",
+        "config/biomes/savanna_settings.tres": "63f8dafe42cabdde338564863ea7d8379d3965cac7658441acaa361f96230d04",
+        "config/biomes/snow_settings.tres": "cb38b5a02ba4affd74550fc266deaf0da60b0648363eab21fe7f3eb0a683caf3",
+        "config/biomes/spore_forest_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+        "config/biomes/swamp_settings.tres": "c03e21e70d6cf3eeb07b55dfa049427a65d46019cd00b6a568cbda6412f7a382",
+        "config/biomes/tropical_settings.tres": "3c2c0622edc87334fc66c9cf6f7d80d51fa2e3e4d443fb1187c3c879f8b2f641",
+        "config/biomes/volcanic_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+        "config/biomes/wise_mountains_settings.tres": "1fb9ee7c85738d508951808619bc28c22c623ec6f64ad0f38240af9462531655",
+        "config/caves/biomes/crystal_cave_definition.tres": "7cc307275c9623cfcf9d74c670045b9ad3a408d854d1dd81409415b73c7066d7",
+        "config/caves/biomes/default_cave_definition.tres": "a47a9e569d1ea72d14e0d37e0aa2ddbf17628d9d1893d25fc6a7c8f3f8f6a308",
+        "config/caves/biomes/frozen_cave_definition.tres": "30481f67fed8f0a975033fc50c6eb7b107c5a3b70b09a812134f3d53de64594a",
+        "config/caves/biomes/magma_cave_definition.tres": "47ea96a71ff2d9142274670f2cd760e96e4a673f0598fa8074ed1c3b389a6fdd",
+        "config/caves/cave_biome_regions.tres": "ed4f7f828d1a966e8e68b5e669b50c48dc8f5ed69aa91c45c3d43bd8e5239af0",
+        "config/caves/cave_settings.tres": "9f3b687b20fab4365d95543c29c3efc210b30dbd75cd4d136e9dfabb1f15962e",
+        "config/rendering/cliff_normals.tres": "9e4ade365457fdd4962e526b1ff2cde9ceffd622ea5ba20b3fa63444148e516b",
+        "config/rendering/ground_materials.tres": "ecb7d1c4886b14d4b00884aa3c7754fd6204e3fb3c41d37a1469e69ecbde793a",
+        "config/world/terrain_rings.tres": "3b4071b58a3d1359078ada5e5a57b126e6162669d4f59471fca383b0522e2764",
+        "config/world/terrain_settings.tres": "59cf521f57ec644d0ad84d8f64eaa9adfe9ebab75661bca8c4805cc9f9260d76",
+        "scenes/main.tscn": "c61e96d758eed5e2d6baa51a0e7224aff0d71453bca802fa261bc702efeb5975",
+        "project.godot": "5ccc4529306969ede00bc4015df83b9285890794863f97152496c02c1683b406"
+      }
+    },
+    "deadline_seconds": 180,
+    "private_memory_limit_bytes": 2147483648,
+    "peak_private_bytes": 1219383296,
+    "exit_code": 0,
+    "limit": null,
+    "clean": true,
+    "scope": "One default-off CPU/frame diagnostic with verbose native logging; not an acceptance cohort or replacement for its rejected run.",
+    "identity_limit": "Unchanged fixture has no loaded-module identifier; exact on-disk PE/source/configuration are checked before and after every outcome.",
+    "elapsed_s": 22.08015490300022,
+    "completed_utc": "2026-12-01T10:56:31.283522+00:00",
+    "inputs_unchanged": true,
+    "runtime_errors": [],
+    "frame_diagnostic_count": 9,
+    "semantic_valid": true,
+    "artifacts": {
+      "input-before.json": {
+        "bytes": 3875,
+        "sha256": "d4f421926850f89b4e1b97ca67234fd0e5b6358423af2de8089a3eaf7d6bebe4"
+      },
+      "raw-result.json": {
+        "bytes": 177234,
+        "sha256": "69c9a2bfa7e8a3e6481bfb7f0750e396972196ddbee231f5bae3f4ad3e33a319"
+      },
+      "stderr.log": {
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "frame-diagnostics.json": {
+        "bytes": 63349,
+        "sha256": "19861b6e50e0e5147d00bdf3b982a5fff27168d599c0127ab1f476eedc68ebc9"
+      },
+      "input-after.json": {
+        "bytes": 3875,
+        "sha256": "d4f421926850f89b4e1b97ca67234fd0e5b6358423af2de8089a3eaf7d6bebe4"
+      },
+      "engine.log": {
+        "bytes": 199223,
+        "sha256": "08adb742b9c5226143327ca197f5a3228d5103dc14f93ce7e781580be10a7641"
+      },
+      "stdout.log": {
+        "bytes": 199272,
+        "sha256": "9571ee7700789f7f9799402ddcb17e5fe3e1c435a935e42e4ee0ab47f7c8f80d"
+      }
+    }
+  },
+  "analysis": {
+    "schema_version": 1,
+    "created_utc": "2026-12-01T10:51:52.852823+00:00",
+    "scope": "Read-only analysis of an incomplete rejected performance cohort and one earlier diagnostic. No production change, new build, engine, profiling capture or acceptance comparison. No medians or allowance claim.",
+    "input_evidence": {
+      "main-checkpoint11-1": {
+        "log": {
+          "path": "/workspace/scratch/652c81619d58/verification/controlled/main-checkpoint11-1.log",
+          "bytes": 24894,
+          "sha256": "b0c9c774bdf6b78220918771498c8baba7eb7371ee6905ff6324724599009a5f"
+        },
+        "identity": {
+          "path": "/workspace/scratch/652c81619d58/verification/controlled/main-checkpoint11-1.identity.json",
+          "bytes": 3953,
+          "sha256": "b8cf5a48de0da23fc021b68d16ffd4ae12c1cf2183e871c7f45b721d2b867574"
+        },
+        "prelaunch_identity": {
+          "label": "main-checkpoint11-1",
+          "started_utc": "2026-12-01T10:19:26.675571+00:00",
+          "assembly_sha256": "6af2e0bf88b0a436f1f352496ca50524adf8bab0e5c0f0f7badb0301ae3c6d46",
+          "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+          "configuration_sha256": {
+            "config/biomes/alien_infected_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/badlands_settings.tres": "fa06f79700ec20f41e47485c80e06166f027cf133b381252ac6ef7d7c870a1cd",
+            "config/biomes/beach_settings.tres": "0e5672896dc859c17d2ae48270bc4d00bfc710e86fd2013f8fdc954b4f862e8b",
+            "config/biomes/crystal_wastes_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/desert_settings.tres": "c4d72234d97cbed71c45f6ecd9f0dc5880dd8d6e5f6ab1eb437ca8f1a7746fd8",
+            "config/biomes/forest_settings.tres": "7a7c7d4d06821db4e7f728de5e06927134523a8dd2ca0541be6772e1854ce120",
+            "config/biomes/insect_colony_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/jungle_settings.tres": "82cba24a81c42ff27606d460183b5e5b6f4398d2de205e5e9782cd39f2b2b8e4",
+            "config/biomes/mountain_settings.tres": "b46ba48253560bdc641e89c51dfd0cc80b835bbf094145625dceb432ae72b405",
+            "config/biomes/quarry_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/radiation_wasteland_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/rocky_coast_settings.tres": "36113c701d66c92bbf22b80a1ac951a94d5c9c84cbb90f99eef3fbdb567c591d",
+            "config/biomes/savanna_settings.tres": "63f8dafe42cabdde338564863ea7d8379d3965cac7658441acaa361f96230d04",
+            "config/biomes/snow_settings.tres": "cb38b5a02ba4affd74550fc266deaf0da60b0648363eab21fe7f3eb0a683caf3",
+            "config/biomes/spore_forest_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/swamp_settings.tres": "c03e21e70d6cf3eeb07b55dfa049427a65d46019cd00b6a568cbda6412f7a382",
+            "config/biomes/tropical_settings.tres": "3c2c0622edc87334fc66c9cf6f7d80d51fa2e3e4d443fb1187c3c879f8b2f641",
+            "config/biomes/volcanic_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/wise_mountains_settings.tres": "1fb9ee7c85738d508951808619bc28c22c623ec6f64ad0f38240af9462531655",
+            "config/caves/biomes/crystal_cave_definition.tres": "7cc307275c9623cfcf9d74c670045b9ad3a408d854d1dd81409415b73c7066d7",
+            "config/caves/biomes/default_cave_definition.tres": "a47a9e569d1ea72d14e0d37e0aa2ddbf17628d9d1893d25fc6a7c8f3f8f6a308",
+            "config/caves/biomes/frozen_cave_definition.tres": "30481f67fed8f0a975033fc50c6eb7b107c5a3b70b09a812134f3d53de64594a",
+            "config/caves/biomes/magma_cave_definition.tres": "47ea96a71ff2d9142274670f2cd760e96e4a673f0598fa8074ed1c3b389a6fdd",
+            "config/caves/cave_biome_regions.tres": "ed4f7f828d1a966e8e68b5e669b50c48dc8f5ed69aa91c45c3d43bd8e5239af0",
+            "config/caves/cave_settings.tres": "9f3b687b20fab4365d95543c29c3efc210b30dbd75cd4d136e9dfabb1f15962e",
+            "config/rendering/cliff_normals.tres": "9e4ade365457fdd4962e526b1ff2cde9ceffd622ea5ba20b3fa63444148e516b",
+            "config/rendering/ground_materials.tres": "ecb7d1c4886b14d4b00884aa3c7754fd6204e3fb3c41d37a1469e69ecbde793a",
+            "config/world/terrain_rings.tres": "3b4071b58a3d1359078ada5e5a57b126e6162669d4f59471fca383b0522e2764",
+            "config/world/terrain_settings.tres": "59cf521f57ec644d0ad84d8f64eaa9adfe9ebab75661bca8c4805cc9f9260d76",
+            "scenes/main.tscn": "c61e96d758eed5e2d6baa51a0e7224aff0d71453bca802fa261bc702efeb5975",
+            "project.godot": "5ccc4529306969ede00bc4015df83b9285890794863f97152496c02c1683b406"
+          },
+          "scope": "Files hashed immediately before engine launch and verified unchanged after exit; the unchanged benchmark fixture does not emit a loaded module identifier."
+        },
+        "raw_result_payload_sha256": "b3f86b7fdd32cdc2b9fa5c583d4b9f85e768ac971c9c8a8b6f6d4d116ea18273",
+        "result_payloads": 1,
+        "validated_result": {
+          "path": "/workspace/scratch/652c81619d58/verification/controlled/main-checkpoint11-1.json",
+          "bytes": 24459,
+          "sha256": "a0ba43b90a0759a20f600a7c28e2ea5b16a46670e49d4871973d84ea6cbd9e3c"
+        }
+      },
+      "candidate-checkpoint11-1": {
+        "log": {
+          "path": "/workspace/scratch/652c81619d58/verification/controlled/candidate-checkpoint11-1.log",
+          "bytes": 122340,
+          "sha256": "751c1899701c4e4e37baa611920a08eaf79260fb8cdef91c0557bc291ac4c30f"
+        },
+        "identity": {
+          "path": "/workspace/scratch/652c81619d58/verification/controlled/candidate-checkpoint11-1.identity.json",
+          "bytes": 3958,
+          "sha256": "b180b629b61f95e66fdf47c09e718d1db31c107522fbf0b05a0d4a26fd7305bd"
+        },
+        "prelaunch_identity": {
+          "label": "candidate-checkpoint11-1",
+          "started_utc": "2026-12-01T10:19:52.797127+00:00",
+          "assembly_sha256": "38e1da14f1e8b41402e4bc63b35b1303e2767059615396f7ba009b8e047080df",
+          "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+          "configuration_sha256": {
+            "config/biomes/alien_infected_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/badlands_settings.tres": "fa06f79700ec20f41e47485c80e06166f027cf133b381252ac6ef7d7c870a1cd",
+            "config/biomes/beach_settings.tres": "0e5672896dc859c17d2ae48270bc4d00bfc710e86fd2013f8fdc954b4f862e8b",
+            "config/biomes/crystal_wastes_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/desert_settings.tres": "c4d72234d97cbed71c45f6ecd9f0dc5880dd8d6e5f6ab1eb437ca8f1a7746fd8",
+            "config/biomes/forest_settings.tres": "7a7c7d4d06821db4e7f728de5e06927134523a8dd2ca0541be6772e1854ce120",
+            "config/biomes/insect_colony_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/jungle_settings.tres": "82cba24a81c42ff27606d460183b5e5b6f4398d2de205e5e9782cd39f2b2b8e4",
+            "config/biomes/mountain_settings.tres": "b46ba48253560bdc641e89c51dfd0cc80b835bbf094145625dceb432ae72b405",
+            "config/biomes/quarry_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/radiation_wasteland_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/rocky_coast_settings.tres": "36113c701d66c92bbf22b80a1ac951a94d5c9c84cbb90f99eef3fbdb567c591d",
+            "config/biomes/savanna_settings.tres": "63f8dafe42cabdde338564863ea7d8379d3965cac7658441acaa361f96230d04",
+            "config/biomes/snow_settings.tres": "cb38b5a02ba4affd74550fc266deaf0da60b0648363eab21fe7f3eb0a683caf3",
+            "config/biomes/spore_forest_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/swamp_settings.tres": "c03e21e70d6cf3eeb07b55dfa049427a65d46019cd00b6a568cbda6412f7a382",
+            "config/biomes/tropical_settings.tres": "3c2c0622edc87334fc66c9cf6f7d80d51fa2e3e4d443fb1187c3c879f8b2f641",
+            "config/biomes/volcanic_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/wise_mountains_settings.tres": "1fb9ee7c85738d508951808619bc28c22c623ec6f64ad0f38240af9462531655",
+            "config/caves/biomes/crystal_cave_definition.tres": "7cc307275c9623cfcf9d74c670045b9ad3a408d854d1dd81409415b73c7066d7",
+            "config/caves/biomes/default_cave_definition.tres": "a47a9e569d1ea72d14e0d37e0aa2ddbf17628d9d1893d25fc6a7c8f3f8f6a308",
+            "config/caves/biomes/frozen_cave_definition.tres": "30481f67fed8f0a975033fc50c6eb7b107c5a3b70b09a812134f3d53de64594a",
+            "config/caves/biomes/magma_cave_definition.tres": "47ea96a71ff2d9142274670f2cd760e96e4a673f0598fa8074ed1c3b389a6fdd",
+            "config/caves/cave_biome_regions.tres": "ed4f7f828d1a966e8e68b5e669b50c48dc8f5ed69aa91c45c3d43bd8e5239af0",
+            "config/caves/cave_settings.tres": "9f3b687b20fab4365d95543c29c3efc210b30dbd75cd4d136e9dfabb1f15962e",
+            "config/rendering/cliff_normals.tres": "9e4ade365457fdd4962e526b1ff2cde9ceffd622ea5ba20b3fa63444148e516b",
+            "config/rendering/ground_materials.tres": "ecb7d1c4886b14d4b00884aa3c7754fd6204e3fb3c41d37a1469e69ecbde793a",
+            "config/world/terrain_rings.tres": "3b4071b58a3d1359078ada5e5a57b126e6162669d4f59471fca383b0522e2764",
+            "config/world/terrain_settings.tres": "59cf521f57ec644d0ad84d8f64eaa9adfe9ebab75661bca8c4805cc9f9260d76",
+            "scenes/main.tscn": "c61e96d758eed5e2d6baa51a0e7224aff0d71453bca802fa261bc702efeb5975",
+            "project.godot": "5ccc4529306969ede00bc4015df83b9285890794863f97152496c02c1683b406"
+          },
+          "scope": "Files hashed immediately before engine launch and verified unchanged after exit; the unchanged benchmark fixture does not emit a loaded module identifier."
+        },
+        "raw_result_payload_sha256": "8904243e5e633974ffc4dbd7d03d4a6db5ca218c9398454a9b4122247a8165b9",
+        "result_payloads": 1,
+        "validated_result": {
+          "path": "/workspace/scratch/652c81619d58/verification/controlled/candidate-checkpoint11-1.json",
+          "bytes": 171312,
+          "sha256": "b6dbaba03d89e5488d7f5995c662d0b33132f7720d5fb0156dcc500a17f54b48"
+        }
+      },
+      "candidate-checkpoint11-2": {
+        "log": {
+          "path": "/workspace/scratch/652c81619d58/verification/controlled/candidate-checkpoint11-2.log",
+          "bytes": 121992,
+          "sha256": "121ca081fe8ad2169c617d4a64f09cda7dfd38638aac350d1474108e0760ebf1"
+        },
+        "identity": {
+          "path": "/workspace/scratch/652c81619d58/verification/controlled/candidate-checkpoint11-2.identity.json",
+          "bytes": 3958,
+          "sha256": "37cf7cc0b685c1461a06d6190dafee51557a0e38af605619757cc6b6e85841dc"
+        },
+        "prelaunch_identity": {
+          "label": "candidate-checkpoint11-2",
+          "started_utc": "2026-12-01T10:20:14.868373+00:00",
+          "assembly_sha256": "38e1da14f1e8b41402e4bc63b35b1303e2767059615396f7ba009b8e047080df",
+          "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+          "configuration_sha256": {
+            "config/biomes/alien_infected_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/badlands_settings.tres": "fa06f79700ec20f41e47485c80e06166f027cf133b381252ac6ef7d7c870a1cd",
+            "config/biomes/beach_settings.tres": "0e5672896dc859c17d2ae48270bc4d00bfc710e86fd2013f8fdc954b4f862e8b",
+            "config/biomes/crystal_wastes_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/desert_settings.tres": "c4d72234d97cbed71c45f6ecd9f0dc5880dd8d6e5f6ab1eb437ca8f1a7746fd8",
+            "config/biomes/forest_settings.tres": "7a7c7d4d06821db4e7f728de5e06927134523a8dd2ca0541be6772e1854ce120",
+            "config/biomes/insect_colony_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/jungle_settings.tres": "82cba24a81c42ff27606d460183b5e5b6f4398d2de205e5e9782cd39f2b2b8e4",
+            "config/biomes/mountain_settings.tres": "b46ba48253560bdc641e89c51dfd0cc80b835bbf094145625dceb432ae72b405",
+            "config/biomes/quarry_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/radiation_wasteland_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/rocky_coast_settings.tres": "36113c701d66c92bbf22b80a1ac951a94d5c9c84cbb90f99eef3fbdb567c591d",
+            "config/biomes/savanna_settings.tres": "63f8dafe42cabdde338564863ea7d8379d3965cac7658441acaa361f96230d04",
+            "config/biomes/snow_settings.tres": "cb38b5a02ba4affd74550fc266deaf0da60b0648363eab21fe7f3eb0a683caf3",
+            "config/biomes/spore_forest_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/swamp_settings.tres": "c03e21e70d6cf3eeb07b55dfa049427a65d46019cd00b6a568cbda6412f7a382",
+            "config/biomes/tropical_settings.tres": "3c2c0622edc87334fc66c9cf6f7d80d51fa2e3e4d443fb1187c3c879f8b2f641",
+            "config/biomes/volcanic_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/wise_mountains_settings.tres": "1fb9ee7c85738d508951808619bc28c22c623ec6f64ad0f38240af9462531655",
+            "config/caves/biomes/crystal_cave_definition.tres": "7cc307275c9623cfcf9d74c670045b9ad3a408d854d1dd81409415b73c7066d7",
+            "config/caves/biomes/default_cave_definition.tres": "a47a9e569d1ea72d14e0d37e0aa2ddbf17628d9d1893d25fc6a7c8f3f8f6a308",
+            "config/caves/biomes/frozen_cave_definition.tres": "30481f67fed8f0a975033fc50c6eb7b107c5a3b70b09a812134f3d53de64594a",
+            "config/caves/biomes/magma_cave_definition.tres": "47ea96a71ff2d9142274670f2cd760e96e4a673f0598fa8074ed1c3b389a6fdd",
+            "config/caves/cave_biome_regions.tres": "ed4f7f828d1a966e8e68b5e669b50c48dc8f5ed69aa91c45c3d43bd8e5239af0",
+            "config/caves/cave_settings.tres": "9f3b687b20fab4365d95543c29c3efc210b30dbd75cd4d136e9dfabb1f15962e",
+            "config/rendering/cliff_normals.tres": "9e4ade365457fdd4962e526b1ff2cde9ceffd622ea5ba20b3fa63444148e516b",
+            "config/rendering/ground_materials.tres": "ecb7d1c4886b14d4b00884aa3c7754fd6204e3fb3c41d37a1469e69ecbde793a",
+            "config/world/terrain_rings.tres": "3b4071b58a3d1359078ada5e5a57b126e6162669d4f59471fca383b0522e2764",
+            "config/world/terrain_settings.tres": "59cf521f57ec644d0ad84d8f64eaa9adfe9ebab75661bca8c4805cc9f9260d76",
+            "scenes/main.tscn": "c61e96d758eed5e2d6baa51a0e7224aff0d71453bca802fa261bc702efeb5975",
+            "project.godot": "5ccc4529306969ede00bc4015df83b9285890794863f97152496c02c1683b406"
+          },
+          "scope": "Files hashed immediately before engine launch and verified unchanged after exit; the unchanged benchmark fixture does not emit a loaded module identifier."
+        },
+        "raw_result_payload_sha256": "edf43c8bd600535879590053b71e520a7759bb1aab3917ab7da97ff4d998765c",
+        "result_payloads": 1
+      },
+      "candidate-seam-diagnostic-build31": {
+        "log": {
+          "path": "/workspace/scratch/652c81619d58/verification/controlled/candidate-seam-diagnostic-build31.log",
+          "bytes": 171123,
+          "sha256": "b78e7b2af441a898235d48104979d00837a0ad080fa5a6a11b92d4b0babfa6b5"
+        },
+        "identity": {
+          "path": "/workspace/scratch/652c81619d58/verification/controlled/candidate-seam-diagnostic-build31.identity.json",
+          "bytes": 4025,
+          "sha256": "c3e8c27a0da3d9249183b13e28bce90010d2ce87f617150af2c71efff40f386a"
+        },
+        "prelaunch_identity": {
+          "diagnostic_arguments": [
+            "terrain-thread-cpu"
+          ],
+          "label": "candidate-seam-diagnostic-build31",
+          "started_utc": "2026-12-01T10:01:34.200313+00:00",
+          "assembly_sha256": "8ec2382ed10f396e76ce5f2c14f7b4346c216d0e24c04ddde7528f86cfca73fd",
+          "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+          "configuration_sha256": {
+            "config/biomes/alien_infected_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/badlands_settings.tres": "fa06f79700ec20f41e47485c80e06166f027cf133b381252ac6ef7d7c870a1cd",
+            "config/biomes/beach_settings.tres": "0e5672896dc859c17d2ae48270bc4d00bfc710e86fd2013f8fdc954b4f862e8b",
+            "config/biomes/crystal_wastes_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/desert_settings.tres": "c4d72234d97cbed71c45f6ecd9f0dc5880dd8d6e5f6ab1eb437ca8f1a7746fd8",
+            "config/biomes/forest_settings.tres": "7a7c7d4d06821db4e7f728de5e06927134523a8dd2ca0541be6772e1854ce120",
+            "config/biomes/insect_colony_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/jungle_settings.tres": "82cba24a81c42ff27606d460183b5e5b6f4398d2de205e5e9782cd39f2b2b8e4",
+            "config/biomes/mountain_settings.tres": "b46ba48253560bdc641e89c51dfd0cc80b835bbf094145625dceb432ae72b405",
+            "config/biomes/quarry_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/radiation_wasteland_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/rocky_coast_settings.tres": "36113c701d66c92bbf22b80a1ac951a94d5c9c84cbb90f99eef3fbdb567c591d",
+            "config/biomes/savanna_settings.tres": "63f8dafe42cabdde338564863ea7d8379d3965cac7658441acaa361f96230d04",
+            "config/biomes/snow_settings.tres": "cb38b5a02ba4affd74550fc266deaf0da60b0648363eab21fe7f3eb0a683caf3",
+            "config/biomes/spore_forest_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/swamp_settings.tres": "c03e21e70d6cf3eeb07b55dfa049427a65d46019cd00b6a568cbda6412f7a382",
+            "config/biomes/tropical_settings.tres": "3c2c0622edc87334fc66c9cf6f7d80d51fa2e3e4d443fb1187c3c879f8b2f641",
+            "config/biomes/volcanic_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+            "config/biomes/wise_mountains_settings.tres": "1fb9ee7c85738d508951808619bc28c22c623ec6f64ad0f38240af9462531655",
+            "config/caves/biomes/crystal_cave_definition.tres": "7cc307275c9623cfcf9d74c670045b9ad3a408d854d1dd81409415b73c7066d7",
+            "config/caves/biomes/default_cave_definition.tres": "a47a9e569d1ea72d14e0d37e0aa2ddbf17628d9d1893d25fc6a7c8f3f8f6a308",
+            "config/caves/biomes/frozen_cave_definition.tres": "30481f67fed8f0a975033fc50c6eb7b107c5a3b70b09a812134f3d53de64594a",
+            "config/caves/biomes/magma_cave_definition.tres": "47ea96a71ff2d9142274670f2cd760e96e4a673f0598fa8074ed1c3b389a6fdd",
+            "config/caves/cave_biome_regions.tres": "ed4f7f828d1a966e8e68b5e669b50c48dc8f5ed69aa91c45c3d43bd8e5239af0",
+            "config/caves/cave_settings.tres": "9f3b687b20fab4365d95543c29c3efc210b30dbd75cd4d136e9dfabb1f15962e",
+            "config/rendering/cliff_normals.tres": "9e4ade365457fdd4962e526b1ff2cde9ceffd622ea5ba20b3fa63444148e516b",
+            "config/rendering/ground_materials.tres": "ecb7d1c4886b14d4b00884aa3c7754fd6204e3fb3c41d37a1469e69ecbde793a",
+            "config/world/terrain_rings.tres": "3b4071b58a3d1359078ada5e5a57b126e6162669d4f59471fca383b0522e2764",
+            "config/world/terrain_settings.tres": "59cf521f57ec644d0ad84d8f64eaa9adfe9ebab75661bca8c4805cc9f9260d76",
+            "scenes/main.tscn": "c61e96d758eed5e2d6baa51a0e7224aff0d71453bca802fa261bc702efeb5975",
+            "project.godot": "5ccc4529306969ede00bc4015df83b9285890794863f97152496c02c1683b406"
+          },
+          "scope": "Files hashed immediately before engine launch and verified unchanged after exit; the unchanged benchmark fixture does not emit a loaded module identifier."
+        },
+        "raw_result_payload_sha256": "4a5b568250176051bc9ee59ca6f5ad7cfcde120af8d3d9e8630de43c9d1cdb68",
+        "result_payloads": 1,
+        "validated_result": {
+          "path": "/workspace/scratch/652c81619d58/verification/controlled/candidate-seam-diagnostic-build31.json",
+          "bytes": 181773,
+          "sha256": "2ad744fc08d6790da29b375356fdfc043e9df4318a19504a94f13356a637ef08"
+        }
+      }
+    },
+    "source_boundary": {
+      "build31_manifest": {
+        "path": "/workspace/scratch/652c81619d58/verification/build31/source-identity.json",
+        "bytes": 49561,
+        "sha256": "64df9ff6a1c765c904a540ec5855162985bd537af738cbdf64be89028a7a2e7f"
+      },
+      "build33_manifest": {
+        "path": "/workspace/scratch/652c81619d58/verification/build33/source-identity.json",
+        "bytes": 49561,
+        "sha256": "02a10dfb5b8cda2f33a3897f8c13828de105f4d4cf88ee1df4836336f6f0e8d9"
+      },
+      "only_source_changes": [
+        {
+          "path": "scripts/csharp/caves/CaveStreamer.cs",
+          "build31_sha256": "b8127e2bb18652092b24680fbe2502675990110afa37efdb05c4a767d06d1d85",
+          "build33_sha256": "fb46ff0b14cf1624c39a56b5ff15cc2d44b40a152e4b52b427d050929e3a4e34"
+        },
+        {
+          "path": "scripts/csharp/terrain/ChunkTerrainLifetime.cs",
+          "build31_sha256": "2e60dffd03a08d9aada0f8289af85f91b6775ecd25f7ca3a64fd8d608a7db0d5",
+          "build33_sha256": "d3482d6af217205114519cdeb31a1e2da4d4c2d4265405393f16874713e78abf"
+        }
+      ],
+      "unchanged_relevant_paths": [
+        {
+          "path": "scripts/csharp/terrain/ChunkTerrainPreviewSeams.cs",
+          "sha256": "026e8d88ab2eeb8843affe48b25f911670b94777865b82e7711aa24f93ecc2b9",
+          "equal": true
+        },
+        {
+          "path": "scripts/csharp/terrain/ChunkTerrainPreviewDiagnostics.cs",
+          "sha256": "47fc9dfdba038e3d184f5e2c89d35a0eb407d45677896d9e0d4e0fdc30df3fd9",
+          "equal": true
+        },
+        {
+          "path": "scripts/csharp/terrain/ChunkTerrainRings.cs",
+          "sha256": "62a71c88787197209252dd5fa301e8d9a8ff62cfdd9b691e2f4b892a6d5f3cbf",
+          "equal": true
+        },
+        {
+          "path": "scripts/csharp/terrain/ChunkTerrainFlightSurface.cs",
+          "sha256": "04f2f5abf002048fb566cf40b6dd500b8b26e38ad5133f4eba050fff984cb4d7",
+          "equal": true
+        },
+        {
+          "path": "tools/csharp/TerrainThroughputCheck.cs",
+          "sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+          "equal": true
+        }
+      ],
+      "interpretation": "Build31 is diagnostic-only, with terrain-thread-cpu enabled. Build33 has the later live mouth-key overlap loop and terminal diagnostic-holder clear; frame/seam instrumentation, seam implementation and throughput fixture are byte-identical. Do not pool runs."
+    },
+    "cohort_status": {
+      "planned": 6,
+      "validated": 2,
+      "rejected": 1,
+      "not_started": 3,
+      "rejected_label": "candidate-checkpoint11-2",
+      "reason": "ObjectDB instances leaked at exit warning at log line22; strict validator rejected process after raw result.",
+      "target_exit": {
+        "value": 0,
+        "basis": "Previously established inference from sequential set-e controller reaching strict validator; no independent process receipt. Not newly revalidated."
+      },
+      "wrapper_exit": 1,
+      "medians": null,
+      "allowance_result": null
+    },
+    "individual_observations": {
+      "main-checkpoint11-1": {
+        "first_visible_ms": 2892,
+        "initial_complete_ms": 10080,
+        "streaming_p50_ms": 0.419,
+        "streaming_p95_ms": 9.488,
+        "streaming_p99_ms": 17.905,
+        "streaming_worst_ms": 37.105,
+        "coverage_samples": 6480,
+        "holes": 0,
+        "initial_active_tiles": 300,
+        "completed_jobs": 439,
+        "fresh_surface_builds": 387,
+        "reused_surface_builds": 52,
+        "local_publications": 44,
+        "managed_process_allocated_bytes": 1756729288,
+        "managed_worker_allocated_bytes": 873579720,
+        "sampled_peak_working_set_bytes": 791781376,
+        "cache_bytes": 128309724,
+        "process_cpu_ms": 44280.0
+      },
+      "candidate-checkpoint11-1": {
+        "first_visible_ms": 1752,
+        "initial_complete_ms": 9367,
+        "streaming_p50_ms": 0.541,
+        "streaming_p95_ms": 9.53,
+        "streaming_p99_ms": 17.441,
+        "streaming_worst_ms": 41.446,
+        "coverage_samples": 6480,
+        "holes": 0,
+        "initial_active_tiles": 312,
+        "completed_jobs": 441,
+        "fresh_surface_builds": 387,
+        "reused_surface_builds": 54,
+        "local_publications": 47,
+        "managed_process_allocated_bytes": 1795485664,
+        "managed_worker_allocated_bytes": 879179984,
+        "sampled_peak_working_set_bytes": 933957632,
+        "cache_bytes": 128422474,
+        "process_cpu_ms": 47490.0
+      },
+      "candidate-checkpoint11-2": {
+        "first_visible_ms": 1591,
+        "initial_complete_ms": 8852,
+        "streaming_p50_ms": 0.56,
+        "streaming_p95_ms": 10.095,
+        "streaming_p99_ms": 16.214,
+        "streaming_worst_ms": 107.187,
+        "coverage_samples": 6444,
+        "holes": 0,
+        "initial_active_tiles": 312,
+        "completed_jobs": 441,
+        "fresh_surface_builds": 387,
+        "reused_surface_builds": 54,
+        "local_publications": 47,
+        "managed_process_allocated_bytes": 1840067000,
+        "managed_worker_allocated_bytes": 874007112,
+        "sampled_peak_working_set_bytes": 924241920,
+        "cache_bytes": 130401240,
+        "process_cpu_ms": 45710.0
+      },
+      "candidate-seam-diagnostic-build31": {
+        "first_visible_ms": 2634,
+        "initial_complete_ms": 10536,
+        "streaming_p50_ms": 0.579,
+        "streaming_p95_ms": 9.325,
+        "streaming_p99_ms": 16.699,
+        "streaming_worst_ms": 36.114,
+        "coverage_samples": 6480,
+        "holes": 0,
+        "initial_active_tiles": 312,
+        "completed_jobs": 441,
+        "fresh_surface_builds": 387,
+        "reused_surface_builds": 54,
+        "local_publications": 47,
+        "managed_process_allocated_bytes": 1858562480,
+        "managed_worker_allocated_bytes": 881885616,
+        "sampled_peak_working_set_bytes": 948387840,
+        "cache_bytes": 128422474,
+        "process_cpu_ms": 49090.0
+      }
+    },
+    "new_seam_outlier": {
+      "candidate1": {
+        "calls": 302,
+        "main_allocated_bytes": 7494032,
+        "observed_gc_pause_counter_delta_ms": 8.676,
+        "sampled_thread_cpu_ms": 0.0,
+        "thread_cpu_samples": 0,
+        "total_ms": 149.523,
+        "worst_end_usec": 12673355,
+        "worst_main_allocated_bytes": 1407248,
+        "worst_ms": 19.063,
+        "worst_observed_gc_pause_counter_delta_ms": 0.0,
+        "worst_thread_cpu_lower_ms": -1.0,
+        "worst_thread_cpu_ms": -1.0,
+        "worst_thread_cpu_upper_ms": -1.0
+      },
+      "rejected_candidate2": {
+        "calls": 292,
+        "main_allocated_bytes": 9727816,
+        "observed_gc_pause_counter_delta_ms": 7.294,
+        "sampled_thread_cpu_ms": 0.0,
+        "thread_cpu_samples": 0,
+        "total_ms": 215.841,
+        "worst_end_usec": 12506580,
+        "worst_main_allocated_bytes": 1407248,
+        "worst_ms": 85.868,
+        "worst_observed_gc_pause_counter_delta_ms": 0.0,
+        "worst_thread_cpu_lower_ms": -1.0,
+        "worst_thread_cpu_ms": -1.0,
+        "worst_thread_cpu_upper_ms": -1.0
+      },
+      "rejected_interval_usec": [
+        12420712,
+        12506580
+      ],
+      "same_worst_call_allocated_bytes": true,
+      "worst_call_wall_difference_ms": 66.805,
+      "aggregate_wall_difference_ms": 66.318,
+      "aggregate_excluding_own_single_worst_ms": {
+        "candidate1": 130.46,
+        "candidate2": 129.973
+      },
+      "movement_window_bound": {
+        "fixture_start_no_later_than_usec": 1879303,
+        "movement_start_no_later_than_usec": 10731303,
+        "seam_interval_is_after_bound": true,
+        "basis": "TerrainThroughputCheck assigns fixture start before AddChild(world); every recorded terrain stage follows that start. The earliest recorded stage endpoint is an upper bound, not exact fixture start."
+      },
+      "interpretation": [
+        "A specific long movement seam interval is established. Its association with the exact107.187ms maximum streaming frame is not recorded: no frame serial or whole-frame maximum timestamp exists in this untraced result.",
+        "The two maxima are from different processes/calls. Equal allocation does not prove identical geometry, native workload or scheduling. It is evidence against assuming a large extra managed-output expansion at that invocation.",
+        "Zero observed global GC-pause-counter delta is not a complete GC-event trace. No thread CPU samples were enabled, so CPU calculation, native blocking and OS scheduling cannot be separated.",
+        "Broad preview_seams includes the coverage texture update, seam geometry, cave border readback/fitting, native mesh upload/assignment and cleanup. It is not only managed vertex fitting.",
+        "All other seam calls together total130.460ms and129.973ms respectively, despite differing calls. This identifies a single dominant wall outlier, not a proven per-call throughput regression."
+      ]
+    },
+    "allocation_changes_candidate2_minus_candidate1": {
+      "process_allocated_bytes": 44581336,
+      "completed_terrain_worker_allocated_bytes": -5172872,
+      "difference_outside_completed_terrain_worker_counter": 49754208,
+      "preview_seams_allocated_bytes": 2233784,
+      "upload_surface_allocated_bytes": 276288,
+      "upload_nodes_allocated_bytes": 119520,
+      "upload_call_difference": 14,
+      "retire_call_difference": 14,
+      "sampled_peak_working_set_difference_bytes": -9715712,
+      "cache_estimate_difference_bytes": 1978766,
+      "process_cpu_difference_ms": -1780.0,
+      "limits": [
+        "All-process allocation is measured over startup plus movement; it is not a movement-only or main-thread counter.",
+        "Terrain worker profile counts collected numerical/native-preparation jobs. Difference from total includes cave workers, fixture/serialization, other engine-managed threads and allocations outside instrumented terrain phases, not just main-thread work.",
+        "Per-stage main-thread measurements are nested; their allocations, durations and global GC-counter deltas must not be naively summed.",
+        "The failed run has more managed allocations but lower sampled peak working set and lower process CPU. These different measures do not identify a leak or GC cause.",
+        "14 additional upload/retire invocations establish native object churn candidates but their recorded managed allocations are far smaller than the44.58MB total difference; exact native object ownership requires the verbose leak listing or debugger."
+      ]
+    },
+    "publication_wait_observations": {
+      "candidate-checkpoint11-1": {
+        "startup": {
+          "sampled_rows": 316,
+          "maximum_ready_to_publication_ms": 420.5,
+          "maximum_generation_ms": 406.596
+        },
+        "movement": {
+          "sampled_rows": 122,
+          "maximum_ready_to_publication_ms": 521.759,
+          "maximum_generation_ms": 99.955
+        }
+      },
+      "candidate-checkpoint11-2": {
+        "startup": {
+          "sampled_rows": 315,
+          "maximum_ready_to_publication_ms": 335.971,
+          "maximum_generation_ms": 413.193
+        },
+        "movement": {
+          "sampled_rows": 122,
+          "maximum_ready_to_publication_ms": 765.553,
+          "maximum_generation_ms": 82.862
+        }
+      },
+      "limit": "Observed rows are retained once from500ms samples; they are not an exhaustive per-frame/cave wait trace. The recorded candidate maxima do not show the former multi-second native-parent admission stall."
+    },
+    "build31_frame_linked_diagnostic": {
+      "records_total": 7,
+      "selected_records": [
+        {
+          "record": 6,
+          "frame_serial": 667,
+          "frame_start_usec": 14108526,
+          "frame_end_usec": 14144640,
+          "frame_ms": 36.114,
+          "generation": 4,
+          "position": "(117.0846, 113.1399, 69.68923)",
+          "motion_above_25mps": true,
+          "frame_phases": {
+            "cave": {
+              "calls": 1,
+              "first_begin_usec": 14108613,
+              "last_end_usec": 14126835,
+              "main_allocated_bytes": 524016,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 18.2217,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 18.2232,
+              "wall_ms": 18.222,
+              "worst_call_begin_usec": 14108613,
+              "worst_call_end_usec": 14126835,
+              "worst_call_ms": 18.222
+            },
+            "commit": {
+              "calls": 1,
+              "first_begin_usec": 14126835,
+              "last_end_usec": 14126840,
+              "main_allocated_bytes": 912,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 0.0038,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 0.0054,
+              "wall_ms": 0.005,
+              "worst_call_begin_usec": 14126835,
+              "worst_call_end_usec": 14126840,
+              "worst_call_ms": 0.005
+            },
+            "edges": {
+              "calls": 1,
+              "first_begin_usec": 14126840,
+              "last_end_usec": 14144639,
+              "main_allocated_bytes": 1541736,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 17.7993,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 17.7999,
+              "wall_ms": 17.799,
+              "worst_call_begin_usec": 14126840,
+              "worst_call_end_usec": 14144639,
+              "worst_call_ms": 17.799
+            },
+            "jobs": {
+              "calls": 1,
+              "first_begin_usec": 14108533,
+              "last_end_usec": 14108611,
+              "main_allocated_bytes": 1664,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 0.0782,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 0.0788,
+              "wall_ms": 0.078,
+              "worst_call_begin_usec": 14108533,
+              "worst_call_end_usec": 14108611,
+              "worst_call_ms": 0.078
+            },
+            "plan": {
+              "calls": 1,
+              "first_begin_usec": 14108529,
+              "last_end_usec": 14108533,
+              "main_allocated_bytes": 176,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 0.0037,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 0.0049,
+              "wall_ms": 0.004,
+              "worst_call_begin_usec": 14108529,
+              "worst_call_end_usec": 14108533,
+              "worst_call_ms": 0.004
+            },
+            "upload": {
+              "calls": 1,
+              "first_begin_usec": 14108611,
+              "last_end_usec": 14108613,
+              "main_allocated_bytes": 48,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 0.0012,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 0.0017,
+              "wall_ms": 0.002,
+              "worst_call_begin_usec": 14108611,
+              "worst_call_end_usec": 14108613,
+              "worst_call_ms": 0.002
+            }
+          },
+          "seam_wall_ms": 15.332,
+          "seam_counts": {
+            "coverage_texture_updated": false,
+            "visible_middle_count": 0,
+            "cave_nodes": 7,
+            "cave_border_native_readbacks": 6,
+            "cave_border_segments": 528,
+            "fit_ground_surfaces": 6,
+            "fit_vertices_available": 17841,
+            "fit_vertices_examined": 6822,
+            "native_fitted_meshes_created": 6,
+            "fit_vertices_bitwise_changed_from_raw_original": 3022,
+            "profile_updates": 6,
+            "profile_unchanged": 0
+          },
+          "seam_phases": {
+            "cave_border_refresh": {
+              "calls": 1,
+              "first_begin_usec": 14129310,
+              "last_end_usec": 14137511,
+              "main_allocated_bytes": 1143456,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 8.1984,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 8.2012,
+              "wall_ms": 8.201,
+              "worst_call_begin_usec": 14129310,
+              "worst_call_end_usec": 14137511,
+              "worst_call_ms": 8.201
+            },
+            "cave_fit_readback_and_vertices": {
+              "calls": 8,
+              "first_begin_usec": 14138419,
+              "last_end_usec": 14144455,
+              "main_allocated_bytes": 219312,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 4.2428,
+              "thread_cpu_samples": 8,
+              "thread_cpu_upper_ms": 4.255,
+              "wall_ms": 4.25,
+              "worst_call_begin_usec": 14142023,
+              "worst_call_end_usec": 14143125,
+              "worst_call_ms": 1.102
+            },
+            "cave_fit_native_surface": {
+              "calls": 8,
+              "first_begin_usec": 14139388,
+              "last_end_usec": 14144563,
+              "main_allocated_bytes": 2496,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 1.7853,
+              "thread_cpu_samples": 8,
+              "thread_cpu_upper_ms": 1.7993,
+              "wall_ms": 1.791,
+              "worst_call_begin_usec": 14143125,
+              "worst_call_end_usec": 14143567,
+              "worst_call_ms": 0.442
+            },
+            "coverage_texture": {
+              "calls": 1,
+              "first_begin_usec": 14129305,
+              "last_end_usec": 14129308,
+              "main_allocated_bytes": 448,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 0.0023,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 0.0027,
+              "wall_ms": 0.003,
+              "worst_call_begin_usec": 14129305,
+              "worst_call_end_usec": 14129308,
+              "worst_call_ms": 0.003
+            }
+          }
+        },
+        {
+          "record": 7,
+          "frame_serial": 1091,
+          "frame_start_usec": 21180488,
+          "frame_end_usec": 21206625,
+          "frame_ms": 26.137,
+          "generation": 8,
+          "position": "(364.6046, 113.1399, 69.68923)",
+          "motion_above_25mps": true,
+          "frame_phases": {
+            "cave": {
+              "calls": 1,
+              "first_begin_usec": 21180569,
+              "last_end_usec": 21185888,
+              "main_allocated_bytes": 497112,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 5.3181,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 5.3196,
+              "wall_ms": 5.319,
+              "worst_call_begin_usec": 21180569,
+              "worst_call_end_usec": 21185888,
+              "worst_call_ms": 5.319
+            },
+            "commit": {
+              "calls": 1,
+              "first_begin_usec": 21185888,
+              "last_end_usec": 21185891,
+              "main_allocated_bytes": 912,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 0.0027,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 0.0043,
+              "wall_ms": 0.003,
+              "worst_call_begin_usec": 21185888,
+              "worst_call_end_usec": 21185891,
+              "worst_call_ms": 0.003
+            },
+            "edges": {
+              "calls": 1,
+              "first_begin_usec": 21185891,
+              "last_end_usec": 21206625,
+              "main_allocated_bytes": 1879336,
+              "observed_gc_pause_counter_delta_ms": 5.351,
+              "thread_cpu_lower_ms": 16.3116,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 16.3122,
+              "wall_ms": 20.734,
+              "worst_call_begin_usec": 21185891,
+              "worst_call_end_usec": 21206625,
+              "worst_call_ms": 20.734
+            },
+            "jobs": {
+              "calls": 1,
+              "first_begin_usec": 21180493,
+              "last_end_usec": 21180567,
+              "main_allocated_bytes": 1664,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 0.0738,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 0.0742,
+              "wall_ms": 0.074,
+              "worst_call_begin_usec": 21180493,
+              "worst_call_end_usec": 21180567,
+              "worst_call_ms": 0.074
+            },
+            "plan": {
+              "calls": 1,
+              "first_begin_usec": 21180490,
+              "last_end_usec": 21180493,
+              "main_allocated_bytes": 176,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 0.0031,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 0.0042,
+              "wall_ms": 0.003,
+              "worst_call_begin_usec": 21180490,
+              "worst_call_end_usec": 21180493,
+              "worst_call_ms": 0.003
+            },
+            "upload": {
+              "calls": 1,
+              "first_begin_usec": 21180567,
+              "last_end_usec": 21180569,
+              "main_allocated_bytes": 48,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 0.0011,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 0.0015,
+              "wall_ms": 0.002,
+              "worst_call_begin_usec": 21180567,
+              "worst_call_end_usec": 21180569,
+              "worst_call_ms": 0.002
+            }
+          },
+          "seam_wall_ms": 18.246,
+          "seam_counts": {
+            "coverage_texture_updated": false,
+            "visible_middle_count": 0,
+            "cave_nodes": 35,
+            "cave_border_native_readbacks": 7,
+            "cave_border_segments": 1436,
+            "fit_ground_surfaces": 5,
+            "fit_vertices_available": 19844,
+            "fit_vertices_examined": 7050,
+            "native_fitted_meshes_created": 5,
+            "fit_vertices_bitwise_changed_from_raw_original": 3072,
+            "profile_updates": 5,
+            "profile_unchanged": 10
+          },
+          "seam_phases": {
+            "cave_border_refresh": {
+              "calls": 1,
+              "first_begin_usec": 21188380,
+              "last_end_usec": 21193800,
+              "main_allocated_bytes": 1357616,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 5.4177,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 5.4198,
+              "wall_ms": 5.42,
+              "worst_call_begin_usec": 21188380,
+              "worst_call_end_usec": 21193800,
+              "worst_call_ms": 5.42
+            },
+            "cave_fit_readback_and_vertices": {
+              "calls": 9,
+              "first_begin_usec": 21194722,
+              "last_end_usec": 21205918,
+              "main_allocated_bytes": 245224,
+              "observed_gc_pause_counter_delta_ms": 5.351,
+              "thread_cpu_lower_ms": 4.71,
+              "thread_cpu_samples": 9,
+              "thread_cpu_upper_ms": 4.7207,
+              "wall_ms": 9.138,
+              "worst_call_begin_usec": 21200363,
+              "worst_call_end_usec": 21205918,
+              "worst_call_ms": 5.555
+            },
+            "cave_fit_native_surface": {
+              "calls": 9,
+              "first_begin_usec": 21195862,
+              "last_end_usec": 21206511,
+              "main_allocated_bytes": 2968,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 2.5948,
+              "thread_cpu_samples": 9,
+              "thread_cpu_upper_ms": 2.6065,
+              "wall_ms": 2.6,
+              "worst_call_begin_usec": 21205918,
+              "worst_call_end_usec": 21206511,
+              "worst_call_ms": 0.593
+            },
+            "coverage_texture": {
+              "calls": 1,
+              "first_begin_usec": 21188376,
+              "last_end_usec": 21188378,
+              "main_allocated_bytes": 448,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 0.0019,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 0.0023,
+              "wall_ms": 0.002,
+              "worst_call_begin_usec": 21188376,
+              "worst_call_end_usec": 21188378,
+              "worst_call_ms": 0.002
+            }
+          }
+        }
+      ],
+      "interpretation": [
+        "Frame667 is the actual worst moving frame36.114ms: cave18.222ms plus edges17.799ms; both approximately equal measured main-thread CPU and zero observed GC pause change. Cold border refresh8.201ms and fit4.250ms remain recorded work, not an85ms reproduction.",
+        "Frame1091 has later seam18.246ms with GC-counter delta5.351ms and a4.422ms wall-versus-CPU edge gap. This demonstrates a different diagnostic mechanism, not the cause of candidate2 zero-delta interval.",
+        "Coverage texture is0.003/0.002ms and visible middle count0 in these selected frames; that cannot exclude a different texture or middle cost in the untraced85.868ms candidate2 call."
+      ]
+    },
+    "native_ownership_limit": "Rejected log identifies only ObjectDB instances leaked at exit, with no names/IDs/backtrace. It follows terrain shutdown completion; this establishes a strict lifecycle failure but cannot link the leaked object to the earlier seam stall, retained border indices, ArrayMesh, Jolt, or a worker.",
+    "actionable_next_observation": {
+      "production_fix_proven": false,
+      "recommendation": "If root authorizes one further process for diagnosis, reuse the unchanged fixed420m fixture with the existing terrain-thread-cpu flag and native --verbose logging. Preserve exact PE/source/config and both exit/strict log outcomes. Existing bounded seam records already attach whole-frame IDs, CPU bounds, GC observations, native-readback/fitted-mesh counts and split wall/allocation phases; verbose output can name any exit leak. No new EventPipe capture or geometry/capacity change is justified by these data.",
+      "decisive_branches": [
+        "High seam wall and low main-thread CPU narrows to a wait/descheduling path; exact subphase distinguishes readback/upload/assignment from managed calculation.",
+        "High CPU with larger readback/fit counts supports actual extra geometry work; high CPU at unchanged counts directs a narrower source audit.",
+        "A repeated leak with native names is a separate ownership lead; absence of names in this preserved rejected run prevents an ownership fix based on it."
+      ],
+      "not_requested_or_run": true,
+      "historical_initial_recommendation": true,
+      "followup_section": "followup_diagnostic_build33_verbose1"
+    },
+    "followup_diagnostic_build33_verbose1": {
+      "analyzed_utc": "2026-12-01T11:00:31.057157+00:00",
+      "scope": "Separate one-process diagnostic performed by root after the initial read-only analysis. Not a completed cohort, baseline speedup, leak fix or replacement for the rejected candidate result.",
+      "receipt": {
+        "path": "/workspace/scratch/652c81619d58/verification/candidate-seam-diagnostic-build33-verbose1/receipt.json",
+        "bytes": 6384,
+        "sha256": "3c255a897098dd671dcb1d0b0ba10479d60071fd28b9780b139098b4eee2b510"
+      },
+      "artifacts": [
+        {
+          "path": "/workspace/scratch/652c81619d58/verification/candidate-seam-diagnostic-build33-verbose1/input-before.json",
+          "bytes": 3875,
+          "sha256": "d4f421926850f89b4e1b97ca67234fd0e5b6358423af2de8089a3eaf7d6bebe4"
+        },
+        {
+          "path": "/workspace/scratch/652c81619d58/verification/candidate-seam-diagnostic-build33-verbose1/raw-result.json",
+          "bytes": 177234,
+          "sha256": "69c9a2bfa7e8a3e6481bfb7f0750e396972196ddbee231f5bae3f4ad3e33a319"
+        },
+        {
+          "path": "/workspace/scratch/652c81619d58/verification/candidate-seam-diagnostic-build33-verbose1/stderr.log",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "/workspace/scratch/652c81619d58/verification/candidate-seam-diagnostic-build33-verbose1/frame-diagnostics.json",
+          "bytes": 63349,
+          "sha256": "19861b6e50e0e5147d00bdf3b982a5fff27168d599c0127ab1f476eedc68ebc9"
+        },
+        {
+          "path": "/workspace/scratch/652c81619d58/verification/candidate-seam-diagnostic-build33-verbose1/input-after.json",
+          "bytes": 3875,
+          "sha256": "d4f421926850f89b4e1b97ca67234fd0e5b6358423af2de8089a3eaf7d6bebe4"
+        },
+        {
+          "path": "/workspace/scratch/652c81619d58/verification/candidate-seam-diagnostic-build33-verbose1/engine.log",
+          "bytes": 199223,
+          "sha256": "08adb742b9c5226143327ca197f5a3228d5103dc14f93ce7e781580be10a7641"
+        },
+        {
+          "path": "/workspace/scratch/652c81619d58/verification/candidate-seam-diagnostic-build33-verbose1/stdout.log",
+          "bytes": 199272,
+          "sha256": "9571ee7700789f7f9799402ddcb17e5fe3e1c435a935e42e4ee0ab47f7c8f80d"
+        }
+      ],
+      "integrity": {
+        "all_controller_artifact_hashes_verified": true,
+        "frame_records_equal_engine_log": true,
+        "raw_result_equal_engine_log": true,
+        "before_after_equal": true,
+        "source_files": 421,
+        "configuration_files": 31,
+        "assembly_sha256": "38e1da14f1e8b41402e4bc63b35b1303e2767059615396f7ba009b8e047080df",
+        "fixture_sha256": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+        "source_manifest_sha256": "02a10dfb5b8cda2f33a3897f8c13828de105f4d4cf88ee1df4836336f6f0e8d9",
+        "executed_module_limit": "Unchanged fixture has no loaded-module identifier; exact on-disk PE/source/configuration are checked before and after every outcome."
+      },
+      "launch_result": {
+        "started_utc": "2026-12-01T10:56:08.684873+00:00",
+        "completed_utc": "2026-12-01T10:56:31.283522+00:00",
+        "argv": [
+          "/workspace/scratch/652c81619d58/runtime/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64",
+          "--headless",
+          "--verbose",
+          "--path",
+          "/workspace/scratch/652c81619d58/predator-isle",
+          "--audio-driver",
+          "Dummy",
+          "--max-fps",
+          "60",
+          "--log-file",
+          "/workspace/scratch/652c81619d58/verification/candidate-seam-diagnostic-build33-verbose1/engine.log",
+          "res://tools/csharp/terrain_throughput_check.tscn",
+          "--",
+          "benchmark-label=candidate-seam-diagnostic-build33-verbose1",
+          "terrain-thread-cpu"
+        ],
+        "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+        "elapsed_s": 22.08015490300022,
+        "deadline_seconds": 180,
+        "private_memory_limit_bytes": 2147483648,
+        "peak_private_bytes": 1219383296,
+        "exit_code": 0,
+        "limit": null,
+        "clean": true,
+        "inputs_unchanged": true,
+        "runtime_errors": [],
+        "semantic_valid": true,
+        "frame_diagnostic_count": 9
+      },
+      "memory_measurement_note": "Controller peak_private_bytes is the sampled Linux VmData guard supplied by this capture,1,219,383,296 bytes. It is not the fixture sampled working set,947,785,728 bytes, and neither is a native leak inventory.",
+      "individual_metrics": {
+        "first_visible_ms": 1918,
+        "initial_complete_ms": 9510,
+        "distance_metres": 420.0,
+        "coverage_samples": 6480,
+        "holes": 0,
+        "streaming_p50_ms": 0.531,
+        "streaming_p95_ms": 8.493,
+        "streaming_p99_ms": 16.812,
+        "streaming_worst_ms": 43.287,
+        "managed_process_allocated_bytes": 1821109192,
+        "managed_worker_allocated_bytes": 879040872,
+        "sampled_peak_working_set_bytes": 947785728,
+        "process_cpu_ms": 47799.9999,
+        "completed_jobs": 441,
+        "fresh_surface_builds": 387,
+        "reused_surface_builds": 54,
+        "local_publications": 47
+      },
+      "worst_moving_frame": {
+        "broad_preview_stage_executed": true,
+        "frame_end_usec": 12960041,
+        "frame_ms": 43.287,
+        "frame_phases": {
+          "cave": {
+            "calls": 1,
+            "first_begin_usec": 12916847,
+            "last_end_usec": 12938710,
+            "main_allocated_bytes": 534928,
+            "observed_gc_pause_counter_delta_ms": 0.0,
+            "thread_cpu_lower_ms": 21.8622,
+            "thread_cpu_samples": 1,
+            "thread_cpu_upper_ms": 21.8634,
+            "wall_ms": 21.863,
+            "worst_call_begin_usec": 12916847,
+            "worst_call_end_usec": 12938710,
+            "worst_call_ms": 21.863
+          },
+          "commit": {
+            "calls": 1,
+            "first_begin_usec": 12938710,
+            "last_end_usec": 12938716,
+            "main_allocated_bytes": 912,
+            "observed_gc_pause_counter_delta_ms": 0.0,
+            "thread_cpu_lower_ms": 0.0053,
+            "thread_cpu_samples": 1,
+            "thread_cpu_upper_ms": 0.0067,
+            "wall_ms": 0.006,
+            "worst_call_begin_usec": 12938710,
+            "worst_call_end_usec": 12938716,
+            "worst_call_ms": 0.006
+          },
+          "edges": {
+            "calls": 1,
+            "first_begin_usec": 12938716,
+            "last_end_usec": 12960040,
+            "main_allocated_bytes": 1541896,
+            "observed_gc_pause_counter_delta_ms": 4.844,
+            "thread_cpu_lower_ms": 21.3234,
+            "thread_cpu_samples": 1,
+            "thread_cpu_upper_ms": 21.324,
+            "wall_ms": 21.324,
+            "worst_call_begin_usec": 12938716,
+            "worst_call_end_usec": 12960040,
+            "worst_call_ms": 21.324
+          },
+          "jobs": {
+            "calls": 1,
+            "first_begin_usec": 12916761,
+            "last_end_usec": 12916846,
+            "main_allocated_bytes": 1664,
+            "observed_gc_pause_counter_delta_ms": 0.0,
+            "thread_cpu_lower_ms": 0.084,
+            "thread_cpu_samples": 1,
+            "thread_cpu_upper_ms": 0.0845,
+            "wall_ms": 0.085,
+            "worst_call_begin_usec": 12916761,
+            "worst_call_end_usec": 12916846,
+            "worst_call_ms": 0.085
+          },
+          "plan": {
+            "calls": 1,
+            "first_begin_usec": 12916757,
+            "last_end_usec": 12916761,
+            "main_allocated_bytes": 176,
+            "observed_gc_pause_counter_delta_ms": 0.0,
+            "thread_cpu_lower_ms": 0.0034,
+            "thread_cpu_samples": 1,
+            "thread_cpu_upper_ms": 0.0052,
+            "wall_ms": 0.004,
+            "worst_call_begin_usec": 12916757,
+            "worst_call_end_usec": 12916761,
+            "worst_call_ms": 0.004
+          },
+          "upload": {
+            "calls": 1,
+            "first_begin_usec": 12916846,
+            "last_end_usec": 12916847,
+            "main_allocated_bytes": 48,
+            "observed_gc_pause_counter_delta_ms": 0.0,
+            "thread_cpu_lower_ms": 0.0016,
+            "thread_cpu_samples": 1,
+            "thread_cpu_upper_ms": 0.002,
+            "wall_ms": 0.001,
+            "worst_call_begin_usec": 12916846,
+            "worst_call_end_usec": 12916847,
+            "worst_call_ms": 0.001
+          }
+        },
+        "frame_serial": 644,
+        "frame_start_usec": 12916754,
+        "generation": 4,
+        "motion_above_25mps": true,
+        "new_frame_maximum": true,
+        "new_seam_maximum": true,
+        "position": "(112.4296, 113.1399, 69.68923)",
+        "published_owners": 299,
+        "record": 9,
+        "record_limit": 64,
+        "scope": "Default-off diagnostic. Timings include instrumentation and scheduling/native waits; nested phases overlap. A clean diagnostic is not a comparative cohort run.",
+        "seams": {
+          "begin_usec": 12940817,
+          "cave_border_native_readbacks": 6,
+          "cave_border_segments": 528,
+          "cave_changed": true,
+          "cave_nodes": 7,
+          "cave_profiles": 6,
+          "cave_seam_vertices": 660,
+          "coverage_texture_updated": false,
+          "end_usec": 12960037,
+          "expanded_cell_candidates": 0,
+          "fallback_decoded_vertices": 0,
+          "fallback_repeated_source_decodes": 0,
+          "fallback_source_count_truncated": false,
+          "fallback_surface_decodes": 0,
+          "fallback_unique_sources": 0,
+          "fine_changed": false,
+          "fit_comparison_scope": "Immutable raw Original, not previous Displayed. Zero may require restoring Original instead of retaining a prior nonzero morph.",
+          "fit_ground_surfaces": 6,
+          "fit_surfaces": 8,
+          "fit_vertices_available": 17841,
+          "fit_vertices_bitwise_changed_from_raw_original": 3022,
+          "fit_vertices_examined": 6822,
+          "middle_changed": true,
+          "native_fitted_meshes_created": 6,
+          "ordinary_seam_vertices": 0,
+          "phases": {
+            "cave_border_refresh": {
+              "calls": 1,
+              "first_begin_usec": 12940826,
+              "last_end_usec": 12953625,
+              "main_allocated_bytes": 1143456,
+              "observed_gc_pause_counter_delta_ms": 4.844,
+              "thread_cpu_lower_ms": 12.7959,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 12.7999,
+              "wall_ms": 12.799,
+              "worst_call_begin_usec": 12940826,
+              "worst_call_end_usec": 12953625,
+              "worst_call_ms": 12.799
+            },
+            "cave_bridge_geometry": {
+              "calls": 1,
+              "first_begin_usec": 12953903,
+              "last_end_usec": 12954738,
+              "main_allocated_bytes": 952,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 0.8338,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 0.8372,
+              "wall_ms": 0.835,
+              "worst_call_begin_usec": 12953903,
+              "worst_call_end_usec": 12954738,
+              "worst_call_ms": 0.835
+            },
+            "cave_completion": {
+              "calls": 1,
+              "first_begin_usec": 12959982,
+              "last_end_usec": 12959983,
+              "main_allocated_bytes": 80,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 0.0009,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 0.0013,
+              "wall_ms": 0.001,
+              "worst_call_begin_usec": 12959982,
+              "worst_call_end_usec": 12959983,
+              "worst_call_ms": 0.001
+            },
+            "cave_fit_assignment": {
+              "calls": 6,
+              "first_begin_usec": 12956154,
+              "last_end_usec": 12959981,
+              "main_allocated_bytes": 2552,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 0.0742,
+              "thread_cpu_samples": 6,
+              "thread_cpu_upper_ms": 0.0775,
+              "wall_ms": 0.075,
+              "worst_call_begin_usec": 12956154,
+              "worst_call_end_usec": 12956189,
+              "worst_call_ms": 0.035
+            },
+            "cave_fit_native_surface": {
+              "calls": 8,
+              "first_begin_usec": 12955936,
+              "last_end_usec": 12959974,
+              "main_allocated_bytes": 2656,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 1.2538,
+              "thread_cpu_samples": 8,
+              "thread_cpu_upper_ms": 1.2622,
+              "wall_ms": 1.256,
+              "worst_call_begin_usec": 12958841,
+              "worst_call_end_usec": 12959250,
+              "worst_call_ms": 0.409
+            },
+            "cave_fit_readback_and_vertices": {
+              "calls": 8,
+              "first_begin_usec": 12954747,
+              "last_end_usec": 12959872,
+              "main_allocated_bytes": 219312,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 3.8893,
+              "thread_cpu_samples": 8,
+              "thread_cpu_upper_ms": 3.8972,
+              "wall_ms": 3.896,
+              "worst_call_begin_usec": 12954747,
+              "worst_call_end_usec": 12955936,
+              "worst_call_ms": 1.189
+            },
+            "cave_profile_selection": {
+              "calls": 7,
+              "first_begin_usec": 12954738,
+              "last_end_usec": 12959982,
+              "main_allocated_bytes": 11760,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 0.0146,
+              "thread_cpu_samples": 7,
+              "thread_cpu_upper_ms": 0.0197,
+              "wall_ms": 0.017,
+              "worst_call_begin_usec": 12954738,
+              "worst_call_end_usec": 12954747,
+              "worst_call_ms": 0.009
+            },
+            "cave_profiles": {
+              "calls": 1,
+              "first_begin_usec": 12953625,
+              "last_end_usec": 12953903,
+              "main_allocated_bytes": 27280,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 0.2759,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 0.281,
+              "wall_ms": 0.278,
+              "worst_call_begin_usec": 12953625,
+              "worst_call_end_usec": 12953903,
+              "worst_call_ms": 0.278
+            },
+            "cleanup": {
+              "calls": 1,
+              "first_begin_usec": 12960034,
+              "last_end_usec": 12960037,
+              "main_allocated_bytes": 64,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 0.0026,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 0.0031,
+              "wall_ms": 0.003,
+              "worst_call_begin_usec": 12960034,
+              "worst_call_end_usec": 12960037,
+              "worst_call_ms": 0.003
+            },
+            "coverage_texture": {
+              "calls": 1,
+              "first_begin_usec": 12940817,
+              "last_end_usec": 12940821,
+              "main_allocated_bytes": 448,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 0.0032,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 0.0036,
+              "wall_ms": 0.004,
+              "worst_call_begin_usec": 12940817,
+              "worst_call_end_usec": 12940821,
+              "worst_call_ms": 0.004
+            },
+            "mesh_upload": {
+              "calls": 1,
+              "first_begin_usec": 12959983,
+              "last_end_usec": 12960034,
+              "main_allocated_bytes": 16600,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 0.0509,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 0.0514,
+              "wall_ms": 0.051,
+              "worst_call_begin_usec": 12959983,
+              "worst_call_end_usec": 12960034,
+              "worst_call_ms": 0.051
+            },
+            "ordinary_geometry": {
+              "calls": 1,
+              "first_begin_usec": 12940821,
+              "last_end_usec": 12940826,
+              "main_allocated_bytes": 480,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 0.0046,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 0.005,
+              "wall_ms": 0.005,
+              "worst_call_begin_usec": 12940821,
+              "worst_call_end_usec": 12940826,
+              "worst_call_ms": 0.005
+            }
+          },
+          "profile_resets": 0,
+          "profile_unchanged": 0,
+          "profile_updates": 6,
+          "raw_original_unchanged_native_fitted_meshes": 0,
+          "seam_hidden": false,
+          "seam_mesh_reused": false,
+          "seam_mesh_uploaded": true,
+          "seam_rebuild_requested": true,
+          "total_seam_vertices": 660,
+          "unique_preview_cells": 0,
+          "visible_middle_count": 0,
+          "wall_ms": 19.22
+        },
+        "selection": "New streaming-frame or broad preview_seams maximum, separately for motion above/below25m/s",
+        "velocity": "(34.92526, 0.0)"
+      },
+      "comparison_with_build31_diagnostic": {
+        "scope": "Independent diagnostic processes, different timing/input histories and verbosity; same relevant seam/frame/fixture source as already documented. No paired timing or regression acceptance claim.",
+        "build31_frame": {
+          "frame_serial": 667,
+          "frame_ms": 36.114,
+          "position": "(117.0846, 113.1399, 69.68923)",
+          "generation": 4,
+          "frame_start_usec": 14108526,
+          "frame_end_usec": 14144640
+        },
+        "counts_equal": true,
+        "equal_counts": {
+          "cave_nodes": 7,
+          "cave_border_native_readbacks": 6,
+          "cave_border_segments": 528,
+          "fit_ground_surfaces": 6,
+          "fit_vertices_available": 17841,
+          "fit_vertices_examined": 6822,
+          "native_fitted_meshes_created": 6,
+          "fit_vertices_bitwise_changed_from_raw_original": 3022,
+          "profile_updates": 6,
+          "profile_unchanged": 0
+        },
+        "selected_phase_rows": [
+          {
+            "phase": "cave",
+            "build31": {
+              "calls": 1,
+              "first_begin_usec": 14108613,
+              "last_end_usec": 14126835,
+              "main_allocated_bytes": 524016,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 18.2217,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 18.2232,
+              "wall_ms": 18.222,
+              "worst_call_begin_usec": 14108613,
+              "worst_call_end_usec": 14126835,
+              "worst_call_ms": 18.222
+            },
+            "build33_verbose": {
+              "calls": 1,
+              "first_begin_usec": 12916847,
+              "last_end_usec": 12938710,
+              "main_allocated_bytes": 534928,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 21.8622,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 21.8634,
+              "wall_ms": 21.863,
+              "worst_call_begin_usec": 12916847,
+              "worst_call_end_usec": 12938710,
+              "worst_call_ms": 21.863
+            }
+          },
+          {
+            "phase": "edges",
+            "build31": {
+              "calls": 1,
+              "first_begin_usec": 14126840,
+              "last_end_usec": 14144639,
+              "main_allocated_bytes": 1541736,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 17.7993,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 17.7999,
+              "wall_ms": 17.799,
+              "worst_call_begin_usec": 14126840,
+              "worst_call_end_usec": 14144639,
+              "worst_call_ms": 17.799
+            },
+            "build33_verbose": {
+              "calls": 1,
+              "first_begin_usec": 12938716,
+              "last_end_usec": 12960040,
+              "main_allocated_bytes": 1541896,
+              "observed_gc_pause_counter_delta_ms": 4.844,
+              "thread_cpu_lower_ms": 21.3234,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 21.324,
+              "wall_ms": 21.324,
+              "worst_call_begin_usec": 12938716,
+              "worst_call_end_usec": 12960040,
+              "worst_call_ms": 21.324
+            }
+          },
+          {
+            "phase": "cave_border_refresh",
+            "build31": {
+              "calls": 1,
+              "first_begin_usec": 14129310,
+              "last_end_usec": 14137511,
+              "main_allocated_bytes": 1143456,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 8.1984,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 8.2012,
+              "wall_ms": 8.201,
+              "worst_call_begin_usec": 14129310,
+              "worst_call_end_usec": 14137511,
+              "worst_call_ms": 8.201
+            },
+            "build33_verbose": {
+              "calls": 1,
+              "first_begin_usec": 12940826,
+              "last_end_usec": 12953625,
+              "main_allocated_bytes": 1143456,
+              "observed_gc_pause_counter_delta_ms": 4.844,
+              "thread_cpu_lower_ms": 12.7959,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 12.7999,
+              "wall_ms": 12.799,
+              "worst_call_begin_usec": 12940826,
+              "worst_call_end_usec": 12953625,
+              "worst_call_ms": 12.799
+            }
+          },
+          {
+            "phase": "cave_fit_readback_and_vertices",
+            "build31": {
+              "calls": 8,
+              "first_begin_usec": 14138419,
+              "last_end_usec": 14144455,
+              "main_allocated_bytes": 219312,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 4.2428,
+              "thread_cpu_samples": 8,
+              "thread_cpu_upper_ms": 4.255,
+              "wall_ms": 4.25,
+              "worst_call_begin_usec": 14142023,
+              "worst_call_end_usec": 14143125,
+              "worst_call_ms": 1.102
+            },
+            "build33_verbose": {
+              "calls": 8,
+              "first_begin_usec": 12954747,
+              "last_end_usec": 12959872,
+              "main_allocated_bytes": 219312,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 3.8893,
+              "thread_cpu_samples": 8,
+              "thread_cpu_upper_ms": 3.8972,
+              "wall_ms": 3.896,
+              "worst_call_begin_usec": 12954747,
+              "worst_call_end_usec": 12955936,
+              "worst_call_ms": 1.189
+            }
+          },
+          {
+            "phase": "cave_fit_native_surface",
+            "build31": {
+              "calls": 8,
+              "first_begin_usec": 14139388,
+              "last_end_usec": 14144563,
+              "main_allocated_bytes": 2496,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 1.7853,
+              "thread_cpu_samples": 8,
+              "thread_cpu_upper_ms": 1.7993,
+              "wall_ms": 1.791,
+              "worst_call_begin_usec": 14143125,
+              "worst_call_end_usec": 14143567,
+              "worst_call_ms": 0.442
+            },
+            "build33_verbose": {
+              "calls": 8,
+              "first_begin_usec": 12955936,
+              "last_end_usec": 12959974,
+              "main_allocated_bytes": 2656,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 1.2538,
+              "thread_cpu_samples": 8,
+              "thread_cpu_upper_ms": 1.2622,
+              "wall_ms": 1.256,
+              "worst_call_begin_usec": 12958841,
+              "worst_call_end_usec": 12959250,
+              "worst_call_ms": 0.409
+            }
+          },
+          {
+            "phase": "coverage_texture",
+            "build31": {
+              "calls": 1,
+              "first_begin_usec": 14129305,
+              "last_end_usec": 14129308,
+              "main_allocated_bytes": 448,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 0.0023,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 0.0027,
+              "wall_ms": 0.003,
+              "worst_call_begin_usec": 14129305,
+              "worst_call_end_usec": 14129308,
+              "worst_call_ms": 0.003
+            },
+            "build33_verbose": {
+              "calls": 1,
+              "first_begin_usec": 12940817,
+              "last_end_usec": 12940821,
+              "main_allocated_bytes": 448,
+              "observed_gc_pause_counter_delta_ms": 0.0,
+              "thread_cpu_lower_ms": 0.0032,
+              "thread_cpu_samples": 1,
+              "thread_cpu_upper_ms": 0.0036,
+              "wall_ms": 0.004,
+              "worst_call_begin_usec": 12940817,
+              "worst_call_end_usec": 12940821,
+              "worst_call_ms": 0.004
+            }
+          }
+        ],
+        "interpretation": [
+          "The full43.287ms moving maximum is exactly record9/frame644. Cave21.863ms and edges21.324ms account for nearly the whole frame; both measured main-thread CPU ranges approximately equal wall time.",
+          "The border phase12.799ms has observed global GC pause-counter delta4.844ms while measured main-thread CPU is12.7959\u201312.7999ms. CPU can include GC work; this is not proof of either12.799ms pure geometry CPU or a4.844ms schedulable wait. Do not subtract the counter as exact causal cost.",
+          "The counterpart build31 frame36.114ms had cave18.222ms, edges17.799ms, border8.201ms and zero observed GC counter change. Matched counts establish workload context, not an identical event schedule.",
+          "Fitting3.896ms, native fitted-surface creation1.256ms, mesh assignment0.075ms, coverage texture0.004ms and zero visible middle cells do not indicate a native wait or enlarged middle-workload spike in this frame.",
+          "The85.868ms seam invocation and107.187ms whole-frame outlier from the rejected process were not reproduced. Their original cause remains unproven."
+        ]
+      },
+      "verbose_native_context": {
+        "last_context_before_record9": [
+          {
+            "line": 331,
+            "text": "Loading resource: res://scripts/csharp/caves/CaveFormations.cs"
+          },
+          {
+            "line": 332,
+            "text": "Loading resource: res://scripts/csharp/caves/CaveFormations.cs"
+          },
+          {
+            "line": 333,
+            "text": "Loading resource: res://data/caves/entrance_854_79.res"
+          },
+          {
+            "line": 334,
+            "text": "Loading resource: res://data/caves/entrance_-131_198.res"
+          },
+          {
+            "line": 335,
+            "text": "Loading resource: res://scripts/csharp/caves/CaveSurfaceTransaction.cs"
+          },
+          {
+            "line": 336,
+            "text": "Loading resource: res://data/caves/entrance_-131_198.res"
+          }
+        ],
+        "context_limit": "Log ordering only. Resource loads have no per-line timestamp/thread identity; their proximity does not prove which operation consumed the cave21.863ms.",
+        "shutdown_tail": [
+          "Terrain startup [9]: terrain shutdown starting",
+          "Terrain startup [10]: cave workers joined",
+          "Terrain startup [11]: terrain shutdown completed",
+          "Unloading: Disposing tracked instances...",
+          "Unloading: Finished disposing tracked instances.",
+          "XR: Clearing primary interface",
+          "XR: Removed interface \"Native mobile\"",
+          "XR: Removed interface \"OpenXR\""
+        ],
+        "ObjectDB_warning_reproduced": false,
+        "named_leaked_objects": null,
+        "scope": "Clean native exit0 with no error/leak warning in this one process does not clear the prior strict failure."
+      },
+      "global_vs_phase_metrics": {
+        "frame_total": {
+          "calls": 1182,
+          "main_allocated_bytes": 165885096,
+          "observed_gc_pause_counter_delta_ms": 410.724,
+          "sampled_thread_cpu_ms": 2732.8737,
+          "thread_cpu_samples": 1182,
+          "total_ms": 3157.002,
+          "worst_end_usec": 2208520,
+          "worst_main_allocated_bytes": 8752824,
+          "worst_ms": 184.128,
+          "worst_observed_gc_pause_counter_delta_ms": 21.638,
+          "worst_thread_cpu_lower_ms": 171.196,
+          "worst_thread_cpu_ms": 171.201,
+          "worst_thread_cpu_upper_ms": 171.206
+        },
+        "preview_seams": {
+          "calls": 287,
+          "main_allocated_bytes": 8480600,
+          "observed_gc_pause_counter_delta_ms": 25.752,
+          "sampled_thread_cpu_ms": 124.3764,
+          "thread_cpu_samples": 287,
+          "total_ms": 145.21,
+          "worst_end_usec": 12960038,
+          "worst_main_allocated_bytes": 1425640,
+          "worst_ms": 19.221,
+          "worst_observed_gc_pause_counter_delta_ms": 4.844,
+          "worst_thread_cpu_lower_ms": 19.2203,
+          "worst_thread_cpu_ms": 19.2205,
+          "worst_thread_cpu_upper_ms": 19.2207
+        },
+        "cave_border_refresh": {
+          "calls": 67,
+          "main_allocated_bytes": 3112296,
+          "observed_gc_pause_counter_delta_ms": 4.844,
+          "sampled_thread_cpu_ms": 22.7677,
+          "thread_cpu_samples": 67,
+          "total_ms": 22.79,
+          "worst_end_usec": 12953625,
+          "worst_main_allocated_bytes": 1143456,
+          "worst_ms": 12.799,
+          "worst_observed_gc_pause_counter_delta_ms": 4.844,
+          "worst_thread_cpu_lower_ms": 12.7959,
+          "worst_thread_cpu_ms": 12.7979,
+          "worst_thread_cpu_upper_ms": 12.7999
+        },
+        "limits": [
+          "Whole-process allocation includes startup, movement, cave/numerical workers, fixture reporting and other managed threads.",
+          "Frame-total and nested stage allocation/GC counters are different scopes; do not sum overlapping rows.",
+          "Verbose resource logging and opt-in sampling alter workload, so these totals are diagnostic-only."
+        ]
+      },
+      "publication_rows": {
+        "startup": {
+          "count": 316,
+          "maximum_ready_to_publication_ms": 434.216
+        },
+        "movement": {
+          "count": 122,
+          "maximum_ready_to_publication_ms": 573.106
+        }
+      },
+      "conclusion": {
+        "production_fix_supported": false,
+        "new_engine_or_instrumentation_requested": false,
+        "reason": "The planned observation cleanly resolves this diagnostic frame to CPU-active cave plus cold border/fitting work, with an overlapping GC counter observation. It reproduces neither the prior isolated85ms seam interval nor the exit leak. No additional speculative scheduling, geometry, capacity or ownership change is justified by this capture.",
+        "next_useful_evidence": "Use the already pending native-crash/ownership investigation for a concrete object identity or reproducible path; do not infer a seam ownership fix from a clean repeat."
+      }
+    },
+    "analysis_append_history": [
+      {
+        "previous_report": {
+          "path": "/workspace/scratch/652c81619d58/verification/checkpoint11-incomplete/checkpoint11-tail-analysis.json",
+          "bytes": 46273,
+          "sha256": "a40c2eb5f1bc8b377f44e54b861d8d8a3ecc47082d1f4db79a1076052dc8503a"
+        },
+        "reason": "Append root-authorized unchanged-build33 CPU and verbose diagnostic separately; preserve original rejected run and incomplete-cohort conclusions."
+      }
+    ]
+  },
+  "raw_evidence": {
+    "path": "docs/terrain-repair/evidence/checkpoint12-followup/seam-diagnostic-build33.tar.gz",
+    "bytes": 83425,
+    "sha256": "7ddc5f413cd1159c707b13c0a55a06052879117b0be32a4beca7bc1daa4da2c7",
+    "roundtrip_verified": true
+  },
+  "conclusion": "Clean full420m route, zero holes,9 bounded records; neither the85.868ms seam outlier nor the ObjectDB warning reproduced. No native-crash fix or accepted comparative cohort follows."
+}

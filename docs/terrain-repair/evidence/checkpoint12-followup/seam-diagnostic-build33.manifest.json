@@ -1,0 +1,48 @@
+{
+  "path": "docs/terrain-repair/evidence/checkpoint12-followup/seam-diagnostic-build33.tar.gz",
+  "bytes": 83425,
+  "sha256": "7ddc5f413cd1159c707b13c0a55a06052879117b0be32a4beca7bc1daa4da2c7",
+  "roundtrip_verified": true,
+  "files": {
+    "controller.py": {
+      "bytes": 6321,
+      "sha256": "f5d0c3d569b613e85dbc6d3b8b723952134a7cb466f4a2badda4913ec5e4ac20"
+    },
+    "run/engine.log": {
+      "bytes": 199223,
+      "sha256": "08adb742b9c5226143327ca197f5a3228d5103dc14f93ce7e781580be10a7641"
+    },
+    "run/frame-diagnostics.json": {
+      "bytes": 63349,
+      "sha256": "19861b6e50e0e5147d00bdf3b982a5fff27168d599c0127ab1f476eedc68ebc9"
+    },
+    "run/input-after.json": {
+      "bytes": 3875,
+      "sha256": "d4f421926850f89b4e1b97ca67234fd0e5b6358423af2de8089a3eaf7d6bebe4"
+    },
+    "run/input-before.json": {
+      "bytes": 3875,
+      "sha256": "d4f421926850f89b4e1b97ca67234fd0e5b6358423af2de8089a3eaf7d6bebe4"
+    },
+    "run/raw-result.json": {
+      "bytes": 177234,
+      "sha256": "69c9a2bfa7e8a3e6481bfb7f0750e396972196ddbee231f5bae3f4ad3e33a319"
+    },
+    "run/receipt.json": {
+      "bytes": 6384,
+      "sha256": "3c255a897098dd671dcb1d0b0ba10479d60071fd28b9780b139098b4eee2b510"
+    },
+    "run/stderr.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "run/stdout.log": {
+      "bytes": 199272,
+      "sha256": "9571ee7700789f7f9799402ddcb17e5fe3e1c435a935e42e4ee0ab47f7c8f80d"
+    },
+    "tail-analysis.json": {
+      "bytes": 77130,
+      "sha256": "147136fbdd5f14589de281e98c99066070fe19b4729bdab5da2bb241e2fd4b6d"
+    }
+  }
+}

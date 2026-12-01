@@ -1,0 +1,831 @@
+{
+  "archive": "docs/terrain-repair/evidence/checkpoint12-followup/throughput-controller-complete-captures.tar.xz",
+  "bytes": 3603916,
+  "sha256": "bf728d3cc573b6f752a67680d9f9da185756240abd1b6101959ae160cae027e7",
+  "file_count": 164,
+  "uncompressed_bytes": 11096257,
+  "roundtrip_all_file_bytes_verified": true,
+  "scope": "Complete standalone controller build/selfchecks, failed build35 real capture, clean build34 control and exact swap journal. Includes unpublished build35 source/PE/PDB and reviewed prewarm proposal for recovery of that independently identified runtime, not as active checkpoint12 runtime changes. All contents are reproduction evidence; no acceptance cohort is claimed.",
+  "files": [
+    {
+      "path": "controller-source/.github/workflows/terrain-frame-pacing.yml",
+      "bytes": 11080,
+      "sha256": "4f4a7b0c2a9eab8705e50365d3b6de22514c7c814e7374fa342468f5f23be8d5"
+    },
+    {
+      "path": "controller-source/tools/csharp-runner/PredatorIsle.Checks.csproj",
+      "bytes": 272,
+      "sha256": "2bd22a93f91330450f504600f1fcdb70e6ae3525ba465c2a885869321f341020"
+    },
+    {
+      "path": "controller-source/tools/csharp-runner/Program.cs",
+      "bytes": 21406,
+      "sha256": "faca8a776aba4c2b78ee71280d3b50ca36c4a8885bf3d6f202e6647cdae29bb0"
+    },
+    {
+      "path": "controller-source/tools/csharp-runner/ThroughputCapture.cs",
+      "bytes": 29028,
+      "sha256": "02c586deeddc92a39a05d06c005d5958ba3ff1609be78df2b74d0752ffca6409"
+    },
+    {
+      "path": "controller-source/tools/csharp-runner/ThroughputCaptureChecks.cs",
+      "bytes": 16794,
+      "sha256": "9e4b9227f8fc5cce0e535898fff66eee11707bab13cba6425e4185d8e4baea52"
+    },
+    {
+      "path": "verification/build35/PredatorIsle.dll",
+      "bytes": 4831232,
+      "sha256": "03794850e44cdf6d5502624aa8a19fae0b0de46a0d844aa72f1b31913974fe62"
+    },
+    {
+      "path": "verification/build35/PredatorIsle.pdb",
+      "bytes": 2320188,
+      "sha256": "ec6437943cef075f96dd127f4c6e55c4b822a3f26eca21d4b3a5a0269f5afe9a"
+    },
+    {
+      "path": "verification/build35/build-receipt.json",
+      "bytes": 276,
+      "sha256": "e7d13d295ef32bc7418a31b881060dffc55d88e2e3fc4286dc163aa5cf5db718"
+    },
+    {
+      "path": "verification/build35/build.log",
+      "bytes": 184,
+      "sha256": "9726f70891521c94c6c5d525a87329f6dd733b87938f177c814fa34b3131e13b"
+    },
+    {
+      "path": "verification/build35/focused/01_cave-border-fit.engine.log",
+      "bytes": 436,
+      "sha256": "e42a7fb5bc5558bd3e8f01dd4b9ec5e3b4dd38a82f0c308ccbfcf01a8f93b065"
+    },
+    {
+      "path": "verification/build35/focused/01_cave-border-fit.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/build35/focused/01_cave-border-fit.out.log",
+      "bytes": 436,
+      "sha256": "e42a7fb5bc5558bd3e8f01dd4b9ec5e3b4dd38a82f0c308ccbfcf01a8f93b065"
+    },
+    {
+      "path": "verification/build35/focused/01_cave-border-fit.semantic.json",
+      "bytes": 83860,
+      "sha256": "2002f234cee49fb1e9497203322059152bb09e196282828a0a90cc5f5821e9ed"
+    },
+    {
+      "path": "verification/build35/focused/receipt.json",
+      "bytes": 2074,
+      "sha256": "d33120eb8c691481c38e8c7ade9c820a66232f1befd826c63c88989e1a2f08d8"
+    },
+    {
+      "path": "verification/build35/focused/runner.log",
+      "bytes": 412,
+      "sha256": "333f93dd13952857f2791e8710fda2a3dd59073892c9041a29e21dbf72abd392"
+    },
+    {
+      "path": "verification/build35/ownership/01_cave-stopped-stream.engine.log",
+      "bytes": 126,
+      "sha256": "321c7c560e7a3fdf9241d0fe0cd58807b7a843ed4590aa94483bb0a40044d597"
+    },
+    {
+      "path": "verification/build35/ownership/01_cave-stopped-stream.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/build35/ownership/01_cave-stopped-stream.out.log",
+      "bytes": 126,
+      "sha256": "321c7c560e7a3fdf9241d0fe0cd58807b7a843ed4590aa94483bb0a40044d597"
+    },
+    {
+      "path": "verification/build35/ownership/01_cave-stopped-stream.semantic.json",
+      "bytes": 84233,
+      "sha256": "cd10485357d903a35fbaf81e99654012beb34bfa6d8a97a71ba1b8070c0e6fc1"
+    },
+    {
+      "path": "verification/build35/ownership/02_terrain-resource-scope.engine.log",
+      "bytes": 124,
+      "sha256": "cf2361c19d5fb369232b66255efe0da2cfc3b3ebce7c64d7153cf04dd2305549"
+    },
+    {
+      "path": "verification/build35/ownership/02_terrain-resource-scope.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/build35/ownership/02_terrain-resource-scope.out.log",
+      "bytes": 124,
+      "sha256": "cf2361c19d5fb369232b66255efe0da2cfc3b3ebce7c64d7153cf04dd2305549"
+    },
+    {
+      "path": "verification/build35/ownership/02_terrain-resource-scope.semantic.json",
+      "bytes": 84072,
+      "sha256": "5e54d4604be26726cf47be2ae8f5ccd3ecb36723f191e1401bd69852da1dd0fd"
+    },
+    {
+      "path": "verification/build35/ownership/receipt.json",
+      "bytes": 2697,
+      "sha256": "9f2faf75054c8340cfcceb80fd1ffb05692cb35275f9e21cac4c2d1804f5d7af"
+    },
+    {
+      "path": "verification/build35/ownership/runner.log",
+      "bytes": 213,
+      "sha256": "45828c6d3f357b486cfa98bbd0fc45a3622c474ae83a3f543d21a5571ee1fd50"
+    },
+    {
+      "path": "verification/build35/source-identity.json",
+      "bytes": 49915,
+      "sha256": "a8301e223c8246dbd947bb7a857cb0cb1fe13e74efe8ac5df9c489d470d9c682"
+    },
+    {
+      "path": "verification/build35/source-snapshot.tar.gz",
+      "bytes": 1045283,
+      "sha256": "34978b799ec0a90e3fe1d68f98ca191965ae3edb151dd8c510a97ea2c8dfe069"
+    },
+    {
+      "path": "verification/proposed-cave-border-prewarm-v2/applied-receipt.json",
+      "bytes": 256,
+      "sha256": "f05d854f1b2bb3515cc8d5ae539a6b7ba883669fb51fcc5d47e5a74b80196479"
+    },
+    {
+      "path": "verification/proposed-cave-border-prewarm-v2/base-revision.txt",
+      "bytes": 41,
+      "sha256": "59d15b3fe3e0b0233d0d068ca2987efdc509dec582344f37f1b249bbdbfdf099"
+    },
+    {
+      "path": "verification/proposed-cave-border-prewarm-v2/base/scripts/csharp/caves/CaveStreamer.cs",
+      "bytes": 121050,
+      "sha256": "fb46ff0b14cf1624c39a56b5ff15cc2d44b40a152e4b52b427d050929e3a4e34"
+    },
+    {
+      "path": "verification/proposed-cave-border-prewarm-v2/base/scripts/csharp/terrain/ChunkTerrainPreviewSeams.cs",
+      "bytes": 33650,
+      "sha256": "026e8d88ab2eeb8843affe48b25f911670b94777865b82e7711aa24f93ecc2b9"
+    },
+    {
+      "path": "verification/proposed-cave-border-prewarm-v2/base/tools/csharp/CaveBorderFitChecks.cs",
+      "bytes": 16311,
+      "sha256": "c14ac3c698b8b4c71feb3520038fa328196f397f0d2f28248cdd2789a2272895"
+    },
+    {
+      "path": "verification/proposed-cave-border-prewarm-v2/base/tools/csharp/CaveTerrainSeamChecks.cs",
+      "bytes": 12400,
+      "sha256": "7d499d32970f25f5f8cc43f196d1987b13650ddb3a2aa87f9fd2cf25ac11854c"
+    },
+    {
+      "path": "verification/proposed-cave-border-prewarm-v2/delta.md",
+      "bytes": 874,
+      "sha256": "3b3d60acca53dca1dace95eac6d6aa063043202c652a7e13ffd67dab6aaa726e"
+    },
+    {
+      "path": "verification/proposed-cave-border-prewarm-v2/design-and-validation.md",
+      "bytes": 8596,
+      "sha256": "b301c226c62c46b83ebf7801486286c7f68a4d458bf8072908c956faea69d2b6"
+    },
+    {
+      "path": "verification/proposed-cave-border-prewarm-v2/hidden-border-prewarm-v2.patch",
+      "bytes": 39160,
+      "sha256": "80ffff56c368f653b19dc5a2215547740f5542f02067db7b331f88725bf94226"
+    },
+    {
+      "path": "verification/proposed-cave-border-prewarm-v2/modified/scripts/csharp/caves/CaveBorderPreparation.cs",
+      "bytes": 2934,
+      "sha256": "36ea4aa314ef70f4b2188f2505e438ab50e9ebf976f4385c27aed50c048e47b7"
+    },
+    {
+      "path": "verification/proposed-cave-border-prewarm-v2/modified/scripts/csharp/caves/CaveStreamer.cs",
+      "bytes": 122449,
+      "sha256": "2a0fdb0cbb665a6394f9a4a2daf1810810456d67997a68e577cb5d4d3cf1fbcf"
+    },
+    {
+      "path": "verification/proposed-cave-border-prewarm-v2/modified/scripts/csharp/terrain/ChunkTerrainPreviewSeams.cs",
+      "bytes": 34732,
+      "sha256": "de70d85d329ce614d04d92d630bec921a1481296ab58be37365488886fbd6b21"
+    },
+    {
+      "path": "verification/proposed-cave-border-prewarm-v2/modified/tools/csharp/CaveBorderFitChecks.cs",
+      "bytes": 17172,
+      "sha256": "1374832364ba7f6c9f3c513077fbd927a29c556879015719067d7ea93f730748"
+    },
+    {
+      "path": "verification/proposed-cave-border-prewarm-v2/modified/tools/csharp/CaveBorderPreparationChecks.cs",
+      "bytes": 15687,
+      "sha256": "cedbb84245346771a13256e56f819fd7b88c18e6613debd694fe65f130095f91"
+    },
+    {
+      "path": "verification/proposed-cave-border-prewarm-v2/modified/tools/csharp/CaveTerrainSeamChecks.cs",
+      "bytes": 12460,
+      "sha256": "a8bc5097df8c316e0de179766ea5a72803dcc7eb5b61f63dae313a31dcd967a2"
+    },
+    {
+      "path": "verification/proposed-cave-border-prewarm-v2/source-manifest.json",
+      "bytes": 1337,
+      "sha256": "a0f6fbd94547ad0961dedf55f4f57e35b4409e76b600bdd8202b5dd5ba7b7ee9"
+    },
+    {
+      "path": "verification/proposed-cave-border-prewarm-v2/static-verification.json",
+      "bytes": 1122,
+      "sha256": "0fca1df59c85fc26c00f0bc364226ec378097e457e78bbbfcb1e2b8541fac0b9"
+    },
+    {
+      "path": "verification/proposed-cave-border-prewarm-v2/v1-provenance.json",
+      "bytes": 394,
+      "sha256": "c019f5393516ec6dc67e53403c86d612b8704a2e4551ab755bdfa9d49cef097e"
+    },
+    {
+      "path": "verification/proposed-cave-border-prewarm-v2/v1-to-v2.patch",
+      "bytes": 5649,
+      "sha256": "66fec585842e362b9a34b0bc47f8228aad442dab419f5f0ea70c790a1578a2ea"
+    },
+    {
+      "path": "verification/run-build34-control.py",
+      "bytes": 5537,
+      "sha256": "334fd048f31ed263eba97c92bc327e0ad825d4fe9b2343f6104ae5cbbff47597"
+    },
+    {
+      "path": "verification/throughput-controller-build1/PredatorIsle.Checks.dll",
+      "bytes": 121344,
+      "sha256": "51fbd0add7bae3d835eb5396df6b1211b3a517681a5741d289c24d27bc1394b5"
+    },
+    {
+      "path": "verification/throughput-controller-build1/build.log",
+      "bytes": 208,
+      "sha256": "6255675092d64b08131e77d00c1910d64b94b36595f0bc8618cf95430758fc21"
+    },
+    {
+      "path": "verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.identity.json",
+      "bytes": 1303,
+      "sha256": "27f2ba426d52cf93f47f6ada876a74b5700d03b608f72dfe6cb60ec524e5581d"
+    },
+    {
+      "path": "verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.inputs-after.json",
+      "bytes": 147433,
+      "sha256": "cd7f22746a614f82854ca1cf70b0ba333102f07c6e599e3c778a5318952e5090"
+    },
+    {
+      "path": "verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.inputs-before.json",
+      "bytes": 147433,
+      "sha256": "5963212454a1cdcec5e67a73d74e2f21df0058171b167ccc0327378ddda98b70"
+    },
+    {
+      "path": "verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.json",
+      "bytes": 168432,
+      "sha256": "98404d423e6533efdc955d30d967658d3c8edb69e8cc6567ce5c0ecf8ddcbd77"
+    },
+    {
+      "path": "verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.log",
+      "bytes": 122273,
+      "sha256": "498a6eba12bf67bc0c1fb5469510d5370a1dfdbcfcee2bc3ebbff33715a88cd2"
+    },
+    {
+      "path": "verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.out.log",
+      "bytes": 122273,
+      "sha256": "498a6eba12bf67bc0c1fb5469510d5370a1dfdbcfcee2bc3ebbff33715a88cd2"
+    },
+    {
+      "path": "verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.raw-result.json",
+      "bytes": 166830,
+      "sha256": "8c5dfb337a0e0983be8cfaad24b791bf286f5aacdd32b5f740356a6f427b0098"
+    },
+    {
+      "path": "verification/throughput-controller-build1/control-build34/candidate-controller-prewarm-control-build34.receipt.json",
+      "bytes": 3480,
+      "sha256": "40e0ea2cc369c9ede9d9cb71c65a254890e9d38bdd8c21b1c8d79809075517af"
+    },
+    {
+      "path": "verification/throughput-controller-build1/control-build34/controller.log",
+      "bytes": 122515,
+      "sha256": "6875d6536593ecdcaf29b5bdb21b1c8d936695112307ea5b50e841aad2cb41a4"
+    },
+    {
+      "path": "verification/throughput-controller-build1/control-build34/outer-process-observation.json",
+      "bytes": 546,
+      "sha256": "e627a4d3a24f6744d9b2f02114e232047bf960a059418f21001b393330f451bf"
+    },
+    {
+      "path": "verification/throughput-controller-build1/control-build34/swap-journal.json",
+      "bytes": 993,
+      "sha256": "d81bd6ebd6c960da49878430efe105a4b1de72e49f086c85f74fdbb3a78a70de"
+    },
+    {
+      "path": "verification/throughput-controller-build1/integration/candidate-controller-build35.err.log",
+      "bytes": 961,
+      "sha256": "b33cd1cac8b216bc50ccf286f9dc0695d70d9afce6482bd2e4eadc95b71bb492"
+    },
+    {
+      "path": "verification/throughput-controller-build1/integration/candidate-controller-build35.identity.json",
+      "bytes": 1267,
+      "sha256": "57feacafa743ccdd44cb91a3525a1f2465d7f70683ddf96d4bf19a963e461286"
+    },
+    {
+      "path": "verification/throughput-controller-build1/integration/candidate-controller-build35.inputs-after.json",
+      "bytes": 147673,
+      "sha256": "31d93348e81a388bee9a18d04c0200eaca95e7b6b3ef2ddb5f8ea86373272987"
+    },
+    {
+      "path": "verification/throughput-controller-build1/integration/candidate-controller-build35.inputs-before.json",
+      "bytes": 147673,
+      "sha256": "3f91e83006e9f05c3245afaf9da028e5d21a0d68a1b51a3f2cd2b08c9ac0cecb"
+    },
+    {
+      "path": "verification/throughput-controller-build1/integration/candidate-controller-build35.log",
+      "bytes": 123295,
+      "sha256": "3035a66872a2fd48cf3c7ff25f9cc92c52fe7458480c539bc1f50239b909521f"
+    },
+    {
+      "path": "verification/throughput-controller-build1/integration/candidate-controller-build35.out.log",
+      "bytes": 122334,
+      "sha256": "a3f2b62e151cd5040170d73a2dc0c0739511e2721f3076651d1f0fc441d4fb2d"
+    },
+    {
+      "path": "verification/throughput-controller-build1/integration/candidate-controller-build35.raw-result.json",
+      "bytes": 167053,
+      "sha256": "f504bd6d742d6a3113efe174f5ad9dae2cb469b39f7b3b238480e94bacff26a9"
+    },
+    {
+      "path": "verification/throughput-controller-build1/integration/candidate-controller-build35.receipt.json",
+      "bytes": 3963,
+      "sha256": "f739002583475812da9f2b36db582d2f089f0ba1e0d854cddae60d41e34fa8c2"
+    },
+    {
+      "path": "verification/throughput-controller-build1/integration/controller.log",
+      "bytes": 123586,
+      "sha256": "7f28035081c8e13cadbac9f780ae21dbfb6966f208099a5d6422ec36304001bf"
+    },
+    {
+      "path": "verification/throughput-controller-build1/integration/outer-process-observation.json",
+      "bytes": 530,
+      "sha256": "d82a6185caae8a97be0e37df6e37832ddde64985ae69227d5bb113358d1937e8"
+    },
+    {
+      "path": "verification/throughput-controller-build1/receipt.json",
+      "bytes": 938,
+      "sha256": "f7bcb323f00c0add27ecc300c0562f5a43ec28b3c77d18da03b98392feda0335"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks-receipt.json",
+      "bytes": 808,
+      "sha256": "525916333b9fcb4b06b21b3625793f23311f0199763d2f3020c6f86226071844"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks.log",
+      "bytes": 6213,
+      "sha256": "9c1a6202aaa1f1baa44ba34a471a6b83700c48755838a7e8d0b949f318632c45"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/clean.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/clean.identity.json",
+      "bytes": 1280,
+      "sha256": "da96a62cf0789cbda8d414b19b092cc9631a74d2140d75c6c83fa9076fed5a3a"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/clean.inputs-after.json",
+      "bytes": 1604,
+      "sha256": "141d47aa0e7867ee696f462822a2af4445c3d7e2f8b8ff25551ed00878bd78e6"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/clean.inputs-before.json",
+      "bytes": 1605,
+      "sha256": "db348d2893ada60d477bbf1c96731b8e51a4f8562aa49f1b38f1a47f46a8ad60"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/clean.json",
+      "bytes": 1886,
+      "sha256": "38f5b085a04c09d7c668712bc367a671e34782236414f92601c3e0483a31df44"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/clean.log",
+      "bytes": 277,
+      "sha256": "997e4230e2a9e787484b1775ba62738d76be5cecb3e597d9c192da7ceeaaa0e4"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/clean.out.log",
+      "bytes": 277,
+      "sha256": "997e4230e2a9e787484b1775ba62738d76be5cecb3e597d9c192da7ceeaaa0e4"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/clean.raw-result.json",
+      "bytes": 307,
+      "sha256": "78dd60cbcd4edb8173befd6fa2fb4b6c85aa6ff2f38163c2b24b5ff19ada33b5"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/clean.receipt.json",
+      "bytes": 3219,
+      "sha256": "2c062f8b8668c69670d007444741c73a8ab6a0aabbba82f04c66e7c29d4c0d2f"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/clean.rejected-08f0326fa55e4fc1aed089ee9f675a28.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/clean.rejected-08f0326fa55e4fc1aed089ee9f675a28.identity.json",
+      "bytes": 1322,
+      "sha256": "30d5b4363e07e4b12cfbbf28d53bc5c1be212217c39efe5f837c7f0d84327c30"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/clean.rejected-08f0326fa55e4fc1aed089ee9f675a28.inputs-after.json",
+      "bytes": 1605,
+      "sha256": "ad6128ed9519bf39053e3b1026dedf342e08c993654789db746252fb1633d969"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/clean.rejected-08f0326fa55e4fc1aed089ee9f675a28.inputs-before.json",
+      "bytes": 1605,
+      "sha256": "a9ba4b964ab6cd84cd2fb850a43698b73772c88b068017f2492942fc2ceae9ad"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/clean.rejected-08f0326fa55e4fc1aed089ee9f675a28.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/clean.rejected-08f0326fa55e4fc1aed089ee9f675a28.out.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/clean.rejected-08f0326fa55e4fc1aed089ee9f675a28.receipt.json",
+      "bytes": 3207,
+      "sha256": "972fd7ce8eaec80a5a7e92f461138bb53cbbf9515677abdd54a3f7c371c68c74"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/duplicate.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/duplicate.identity.json",
+      "bytes": 1288,
+      "sha256": "f85d965cc05ed36e53e3406c00feffb2f59dd1ad36d47ea18c8153179a066266"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/duplicate.inputs-after.json",
+      "bytes": 1605,
+      "sha256": "f9edc634ad2b6f315fd26ed237a65aa33b31cb2edf0b9590eea737f579cc4135"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/duplicate.inputs-before.json",
+      "bytes": 1605,
+      "sha256": "581eebc3573470e2b4482058c837f8e0a6d2e9c218b5023603f5a34754df3296"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/duplicate.log",
+      "bytes": 562,
+      "sha256": "4322b3c47cd660163330e60e848f3e332d84a20bc81fd4973ea06efdcd4068fc"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/duplicate.out.log",
+      "bytes": 562,
+      "sha256": "4322b3c47cd660163330e60e848f3e332d84a20bc81fd4973ea06efdcd4068fc"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/duplicate.receipt.json",
+      "bytes": 3161,
+      "sha256": "1d6c4f30dfdcb47de69270e1382bd8532e88509d123df7aa6564ab0cd80878ac"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/kill-failure.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/kill-failure.identity.json",
+      "bytes": 1294,
+      "sha256": "4e37b6a446230f81c3e73300ada4a7fdca013e98f534a53dca521a8a525c7b43"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/kill-failure.inputs-after.json",
+      "bytes": 1605,
+      "sha256": "8eba19c01c199c2a81766b18aee40da06b67b60ca461d371a088a088907160dc"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/kill-failure.inputs-before.json",
+      "bytes": 1605,
+      "sha256": "d9b3eeaf695536e54baa714671710004919d340bfc73445fd7feddde2b611a8c"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/kill-failure.log",
+      "bytes": 284,
+      "sha256": "470876cabb5dc22d08e246871b094b9cfd714a1dafa4bc34017ecc8a7711e050"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/kill-failure.out.log",
+      "bytes": 284,
+      "sha256": "470876cabb5dc22d08e246871b094b9cfd714a1dafa4bc34017ecc8a7711e050"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/kill-failure.raw-result.json",
+      "bytes": 314,
+      "sha256": "3317b649d5abdb3f58b16adfd198c0133a87d6829e7d07d548e64046ce14b7cf"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/kill-failure.receipt.json",
+      "bytes": 3349,
+      "sha256": "a09b0ca6dc537b5e41a9a82eb51670e5c299aa005f6d2465739532ea8c1aa5f5"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/launch-failure.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/launch-failure.identity.json",
+      "bytes": 1298,
+      "sha256": "d93afda301980e5e8252b016b044518e82ca93d7865e1bec317ad46d18cf7e84"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/launch-failure.inputs-after.json",
+      "bytes": 1605,
+      "sha256": "9bc4e74c363719f033469d4dea35714a4d806177af7ad760216ee76206639888"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/launch-failure.inputs-before.json",
+      "bytes": 1605,
+      "sha256": "481e6dfcd1921f737753b9850a7cda2ea762173e41daeea596da7a694f91347f"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/launch-failure.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/launch-failure.out.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/launch-failure.receipt.json",
+      "bytes": 3851,
+      "sha256": "f50cf68048eff29ee09f9bf9ca4700c83ca2a0bcc2942e0d12194892db54a896"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/leak.err.log",
+      "bytes": 77,
+      "sha256": "d6af180779519bbd7041d42f5fe0ecd34c662a84199ad38b2b68137d6d8fb127"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/leak.identity.json",
+      "bytes": 1278,
+      "sha256": "29e106ab8d36146f100c68f5c715e4fe7aaefd60c66b778ef048ea8601056973"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/leak.inputs-after.json",
+      "bytes": 1605,
+      "sha256": "bf52d24efb6ad41343dab1e135fecdfb9d6115ba3978f31c56c2cc0cee8bd888"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/leak.inputs-before.json",
+      "bytes": 1605,
+      "sha256": "ab99b822080325929d7cfee91d594be7d9a3e6cac5c46ca9efd103148e434ea0"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/leak.log",
+      "bytes": 353,
+      "sha256": "56010204657ebda881c1cbb9c923d067c3c7898194727cd6ea8a04dedddd5613"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/leak.out.log",
+      "bytes": 276,
+      "sha256": "b60a556d19834fba99519b8459f74dea7bae8d88d713d76ec2aa82539fdb6429"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/leak.raw-result.json",
+      "bytes": 306,
+      "sha256": "bbd71a6bea0f085eb4babc1227b0d1cf8e6afe1c5320a1615fb727247609f255"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/leak.receipt.json",
+      "bytes": 3298,
+      "sha256": "2624cf9c00410c6c3b3deaa727c128a41753be75b9bd63540a9757db3f64c346"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/memory.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/memory.identity.json",
+      "bytes": 1282,
+      "sha256": "182b82f6f4fa911158de216e2e04074a1ecf7bbdeac521a680640709e39bd6a4"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/memory.inputs-after.json",
+      "bytes": 1605,
+      "sha256": "ea9089ad334a13e111e2d13b43fb85f98c262f61d48301054a84964afc4697c7"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/memory.inputs-before.json",
+      "bytes": 1605,
+      "sha256": "a2cd8701db458d33fd8eb457f996264c54f7c766ebcee497540b4395c9646819"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/memory.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/memory.out.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/memory.receipt.json",
+      "bytes": 3259,
+      "sha256": "a0a9da8e082fc171ebbc20519cb36105d89b16d6f1da737f41e62e5d9a270ed6"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/mutation.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/mutation.identity.json",
+      "bytes": 1286,
+      "sha256": "8c23cbe6b78e7858b3a5b8f5de7211bff1d355bd2ba394d1fd7da7766e828a23"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/mutation.inputs-after.json",
+      "bytes": 1605,
+      "sha256": "14cc2d0ad4d0b196e6ae4269b8ea01fbf02cd03f077856d8cd74d65140c1ecd3"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/mutation.inputs-before.json",
+      "bytes": 1605,
+      "sha256": "5f5ce5f36556b8fd1be7ba45152b36b5a26e85170629ab916180b9cc0a6601e2"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/mutation.log",
+      "bytes": 280,
+      "sha256": "76aac3fa745df0125a0c292e92730b10093dda1f2901a6dd12ab02ebf7eba04d"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/mutation.out.log",
+      "bytes": 280,
+      "sha256": "76aac3fa745df0125a0c292e92730b10093dda1f2901a6dd12ab02ebf7eba04d"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/mutation.raw-result.json",
+      "bytes": 310,
+      "sha256": "e837c2e5de89459ba1f0b6367445be4f6bc84e9610375de63485e0b3e3f27a91"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/mutation.receipt.json",
+      "bytes": 3250,
+      "sha256": "23d2fcf986a3961e24a99878d36f1285024e03adf84c84e8e8e4989dfbb22fb4"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/nonzero.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/nonzero.identity.json",
+      "bytes": 1284,
+      "sha256": "f33400af450311f43c71379e5fb5b9b0d20ec0f5aa387c460b10c7801be0261c"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/nonzero.inputs-after.json",
+      "bytes": 1605,
+      "sha256": "ac8b5bcb61f37a79cc6d6a1a2047187fd49eccb3db6be9d0740eaacce6a763d9"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/nonzero.inputs-before.json",
+      "bytes": 1605,
+      "sha256": "3cbdaaf8d66b35e3d866bcd73942a9c58e9292ec91bfa956e4384a30e0bab679"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/nonzero.log",
+      "bytes": 279,
+      "sha256": "423a64f5bf709f93e65ff1f8adc3c87740ba1258ed8afa360bbd6032a6e1c5d3"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/nonzero.out.log",
+      "bytes": 279,
+      "sha256": "423a64f5bf709f93e65ff1f8adc3c87740ba1258ed8afa360bbd6032a6e1c5d3"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/nonzero.raw-result.json",
+      "bytes": 309,
+      "sha256": "6606ad973f39bcf4baabf4451f871ad1bce3d22e2a4fb8ee33622fcf83b2ce8c"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/nonzero.receipt.json",
+      "bytes": 3229,
+      "sha256": "776e470b7d211a8c14da38f35d677d1560f9ba44feb2eda8759aa1939e5d3687"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/timeout.err.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/timeout.identity.json",
+      "bytes": 1284,
+      "sha256": "7b0cfd183ed738a9851b46f218229b1fc263978d9d7774bbbc331b559ee75d78"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/timeout.inputs-after.json",
+      "bytes": 1605,
+      "sha256": "22009c22d3a36ee94da1961df15e29579058fc68c7384afb55bb976b51ca72d7"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/timeout.inputs-before.json",
+      "bytes": 1605,
+      "sha256": "7ac3a0f8673b540d85ae09bd2547109e8724671e5d397c9dbf1d7dcb80b8afd8"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/timeout.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/timeout.out.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/captures/timeout.receipt.json",
+      "bytes": 3269,
+      "sha256": "88ed528d60312ca0172df564691a197e44375706924c1be32df7146a9ab891df"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/project/.godot/mono/temp/bin/Debug/PredatorIsle.dll",
+      "bytes": 37,
+      "sha256": "a4845e1286e0215b6cffb0cea4c4b914265f300c96c29a3a47e245d7f6e98a43"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/project/Directory.Build.props",
+      "bytes": 11,
+      "sha256": "360d9302d942de5ba435265063190c36eec8de5d42a0b2a14c92852a2052df93"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/project/NuGet.Config",
+      "bytes": 17,
+      "sha256": "568269850dbb3f5f52e0e38e3c0b29be06c70c58fe425b39746f5ccefdd668a4"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/project/PredatorIsle.csproj",
+      "bytes": 217,
+      "sha256": "8a6ccd9a8a8ef541c3ab0eb95799f742e9ba77b647b1fced4dcd38e56a82a5f4"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/project/config/input.tres",
+      "bytes": 74,
+      "sha256": "3f1e640e3a5248f50bf3523d11a68dad6ff892c6548059a09f7ae941a85418e3"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/project/data/caves/baked.res",
+      "bytes": 32,
+      "sha256": "a41a4b9af127fb2c6120b8a89c31e6a64d9e2b1911666f0fd37f428608fb0558"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/project/global.json",
+      "bytes": 3,
+      "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/project/project.godot",
+      "bytes": 34,
+      "sha256": "eb89c6ef75e0e88a800fb33bab5107e4eefe91c5d760a81a45dc950793cfbe6d"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/project/scenes/main.tscn",
+      "bytes": 24,
+      "sha256": "5f1a236a029d478b997c737488840d93446e00541362b0dd26c3ec8766f77fce"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/project/scripts/csharp/Fake.cs",
+      "bytes": 26,
+      "sha256": "6928d4b39de6909bc68b7cad1d9c76afe6466637fbe3d99d035b1255a48331f9"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/project/shaders/test.gdshader",
+      "bytes": 26,
+      "sha256": "46f54cc874aa4203d90209e2c51f690edaaa0ae707572e302a880d1d253e7c9b"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/project/tools/csharp/TerrainThroughputCheck.cs",
+      "bytes": 34,
+      "sha256": "07dc0fb330f5669e14c77c3fe1e3e7ff886fe4707ae6efa5909df0eeb04f9f86"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/project/tools/csharp/terrain_throughput_check.tscn",
+      "bytes": 24,
+      "sha256": "5f1a236a029d478b997c737488840d93446e00541362b0dd26c3ec8766f77fce"
+    },
+    {
+      "path": "verification/throughput-controller-build1/selfchecks/controller-checks-1a3f9ee8aff94ca3b6849b28fc4a1e2b/receipt.json",
+      "bytes": 2350,
+      "sha256": "aae9dced9db4843e4fe3fa026c9ebf23b2f39fb0c1da8ccc351615d4ed69d486"
+    }
+  ]
+}

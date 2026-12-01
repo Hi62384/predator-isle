@@ -2,6 +2,12 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
 
+// The standalone throughput controller operates on either compared checkout;
+// its own checks use only temporary files and owned .NET child processes.
+if (args.Length > 0 && args[0] == "throughput-capture") return await ThroughputCapture.RunAsync(args[1..]);
+if (args.Length > 0 && args[0] == "throughput-controller-checks") return await ThroughputCaptureChecks.RunAsync(args[1..]);
+if (args.Length > 0 && args[0] == "throughput-controller-child") return await ThroughputCaptureChecks.ChildAsync(args[1..]);
+
 var root = new DirectoryInfo(Directory.GetCurrentDirectory());
 while (root != null && !File.Exists(Path.Combine(root.FullName, "project.godot"))) root = root.Parent;
 if (root == null) throw new InvalidOperationException("Run from inside the Predator Isle project.");
