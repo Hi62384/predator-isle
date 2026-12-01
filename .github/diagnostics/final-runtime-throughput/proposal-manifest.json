@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "kind": "final_combined_runtime_matched_cohort_proposal",
+  "repository": "Hi62384/predator-isle",
+  "status": "Inert Git blobs only; no compile, native execution, CI activation or ref mutation by the author.",
+  "branch": "dev/terrain-final-runtime-throughput",
+  "required_direct_parent": "61cd5d89357835ddd0596136a2144a80fb0c4f85",
+  "required_parent_tree": "7dcab0a42e7aa482ee5219b154cb2ec086d119c0",
+  "exact_added_paths": [
+    ".github/diagnostics/final-runtime-throughput/CohortChecks.cs",
+    ".github/diagnostics/final-runtime-throughput/HostedBinding.cs",
+    ".github/diagnostics/final-runtime-throughput/HostedBindingChecks.cs",
+    ".github/diagnostics/final-runtime-throughput/Program.cs",
+    ".github/diagnostics/final-runtime-throughput/README.md",
+    ".github/diagnostics/final-runtime-throughput/ThroughputCohort.csproj",
+    ".github/diagnostics/final-runtime-throughput/contract/ThroughputCapture.cs",
+    ".github/diagnostics/final-runtime-throughput/proposal-manifest.json",
+    ".github/diagnostics/final-runtime-throughput/run-cohort.py",
+    ".github/diagnostics/final-runtime-throughput/source-contract.json",
+    ".github/workflows/terrain-final-runtime-throughput.yml"
+  ],
+  "files": [
+    {
+      "path": ".github/diagnostics/final-runtime-throughput/CohortChecks.cs",
+      "expected_before_blob": null,
+      "git_blob": "85c9cca8ccf7196c309429ee3a2a357193416904",
+      "bytes": 16596,
+      "sha256": "b134179e49ad05a26f90cb4876307c4f3adecfa13b141579f2d6996c50ef93cc",
+      "purpose": "unchanged executed93-control suite"
+    },
+    {
+      "path": ".github/diagnostics/final-runtime-throughput/HostedBinding.cs",
+      "expected_before_blob": null,
+      "git_blob": "697db6dde3da7224cc446d3900fe967cf272c01a",
+      "bytes": 38520,
+      "sha256": "588f900288e4b490f72aa93f2c6ee3d564236be425dd53f1715d5455c390d2a6",
+      "purpose": "new exact combined identity binding"
+    },
+    {
+      "path": ".github/diagnostics/final-runtime-throughput/HostedBindingChecks.cs",
+      "expected_before_blob": null,
+      "git_blob": "b9f5a09f34353e1585e0a2aad50f46d49d6b7b00",
+      "bytes": 18871,
+      "sha256": "7afc2697534bff13c3e8b713f054043ea9120fd91b8118b5f5d436cf0b32b07e",
+      "purpose": "71 authored pure identity/owner controls; not executed"
+    },
+    {
+      "path": ".github/diagnostics/final-runtime-throughput/Program.cs",
+      "expected_before_blob": null,
+      "git_blob": "70bad1fbfbba4cda0d39b7f30d8076ab5cb92f56",
+      "bytes": 24611,
+      "sha256": "3a07bb74406e636f7b5aa23fca6f38d9212847fa38b9a5c39823d117b5fc58e6",
+      "purpose": "unchanged executed C# cohort validator/aggregation"
+    },
+    {
+      "path": ".github/diagnostics/final-runtime-throughput/README.md",
+      "expected_before_blob": null,
+      "git_blob": "29df39e701b135e6a9d2c39536747e8d0173864d",
+      "bytes": 8127,
+      "sha256": "8e3e5939d0c8d9f0c5fb3d15e6dbc5cbf97f7a7b20a2a63c5147dc8c458485b9",
+      "purpose": "proposal scope and limits"
+    },
+    {
+      "path": ".github/diagnostics/final-runtime-throughput/ThroughputCohort.csproj",
+      "expected_before_blob": null,
+      "git_blob": "39f93db357e97fd31412f79689f63b0b29aea0fa",
+      "bytes": 328,
+      "sha256": "02d5047eb6c44b3011bdab3be04a5a508686a301e2e27f6046802b1db0d9db40",
+      "purpose": "unchanged standalone project"
+    },
+    {
+      "path": ".github/diagnostics/final-runtime-throughput/contract/ThroughputCapture.cs",
+      "expected_before_blob": null,
+      "git_blob": "ec5f1e087aaeaeaa3e2d5f137acbcd92b98407dc",
+      "bytes": 29028,
+      "sha256": "02c586deeddc92a39a05d06c005d5958ba3ff1609be78df2b74d0752ffca6409",
+      "purpose": "unchanged shared capture/parser/input/strict scanner source"
+    },
+    {
+      "path": ".github/diagnostics/final-runtime-throughput/run-cohort.py",
+      "expected_before_blob": null,
+      "git_blob": "7cedfeebf45f8e123d652500f462c767dcf28852",
+      "bytes": 7961,
+      "sha256": "d89875b268ff4de8d5bf9938159d48780a269e1f5791217ce14e30626ed12deb",
+      "purpose": "unchanged transport order/ownership/first-failure stop"
+    },
+    {
+      "path": ".github/diagnostics/final-runtime-throughput/source-contract.json",
+      "expected_before_blob": null,
+      "git_blob": "fb65808c33042b4f191260874d1361474b151286",
+      "bytes": 21632,
+      "sha256": "6e56e1948400a8029abc7e8a3ac4bcf84f2fc6c759e037a36fe7282f9e0840e3",
+      "purpose": "immutable role/source/overlay contract"
+    },
+    {
+      "path": ".github/workflows/terrain-final-runtime-throughput.yml",
+      "expected_before_blob": null,
+      "git_blob": "ba4519cc0ea9cd35555cafb76f5a7ee6ceea0d68",
+      "bytes": 32012,
+      "sha256": "0531d068536713c3a4df651a09e46d310ce175814838de2833a890b9f0249138",
+      "purpose": "inert workflow proposal; exact eleven-file direct-child administrative boundary"
+    }
+  ],
+  "self_manifest": {
+    "path": ".github/diagnostics/final-runtime-throughput/proposal-manifest.json",
+    "included_in_exact_added_paths": true,
+    "hash_omitted_to_avoid_self_reference": true
+  },
+  "immutable_comparison": {
+    "baseline_commit": "dcc1a766bb1b5d8a1c4ea173142cb38d3421c132",
+    "baseline_tree": "6d8bc3c8b2ee32ee50c7bff14a03082234510ec1",
+    "candidate_commit": "61cd5d89357835ddd0596136a2144a80fb0c4f85",
+    "candidate_tree": "7dcab0a42e7aa482ee5219b154cb2ec086d119c0",
+    "main_merge_provenance": {
+      "commit": "d9a5a5f44bdd83cdad686a5ae4d701178bf3888c",
+      "tree_equals_baseline": true,
+      "scope": "Root reported and verified this merge; runtime role remains pinned to immutable dcc1."
+    },
+    "shared_tool_overlays": 12,
+    "baseline_existing_tracked_tool_changes": 3,
+    "baseline_new_tool_files": 9,
+    "runtime_differences": 4,
+    "protected_common_ownership_files": 3,
+    "raw_git_differences": 21,
+    "effective_game_compile_inputs": 433,
+    "eligible_generated_csharp_uid_paths": 85
+  },
+  "provenance": {
+    "executed_before_binding": "eb9724e83440f74288f0ebd391219c646a9f185f",
+    "executed_before28_controls": "3976ffacfb21bf95ca7e78a5b80814dd144ae089",
+    "executed_before_workflow": "cde11ab91791669076f8026857c6b602baef08f8",
+    "overlay_source_pattern": "516afdec74d82898f457e9acd21dab2e3fe43e0f",
+    "overlay_controls_source_pattern": "21fee08acdc824830455cee06a5dde20f72547c8",
+    "overlay_pattern_limit": "Reviewed earlier source-only proposal, not an executed controller. It is not presented as validation evidence.",
+    "original_rejected_cohort": "d634 island cohort46754407439/job143025917349 remains rejected; final candidate ObjectDB warning and original native/outer/source results are untouched. No samples are reused."
+  },
+  "preserved_protocol": {
+    "order": [
+      "B1",
+      "C1",
+      "C2",
+      "B2",
+      "B3",
+      "C3"
+    ],
+    "native_deadline_seconds": 180,
+    "sampled_native_private_memory_limit_bytes": 2147483648,
+    "outer_transport_deadline_seconds": 240,
+    "workload_distance_metres": 420,
+    "game_warmups": 0,
+    "native_retries": 0,
+    "invalid_partial_cohort": "Stop first unclean; preserve all original outcomes; aggregate rejection has no medians and no subset substitution.",
+    "numeric_rules": "Exactly the six original Program70bad allowances and original per-role three-sample statistics; no newly authored performance threshold.",
+    "unchanged_game_fixture": "27650dd49a7ab9e991527f20a37db1a9b50609fa",
+    "unchanged_game_scene": "1504ee4ce49589d08fd44c5cd03db623b126d3eb"
+  },
+  "controls": {
+    "preexisting_native_guards": 91,
+    "preexisting_capture": 74,
+    "preexisting_offline": 93,
+    "proposed_binding": 71,
+    "scope": "Counts are source-defined requirements, not a new executed result."
+  },
+  "source_review": {
+    "author": "Exact source/manifest/tree comparison, full raw21-path derivation, byte-exact reused mechanics and stored blob readback. No C#/YAML/shell execution. Final workflow deltas were read back and reversed exactly to the reviewed predecessor; no acceptance or native code changed.",
+    "independent_binding_review": "terrain_scheduler reviewed697db6/b9f5 against516af/21fee and actual61cd; no concrete source blocker, authored71 count agrees. Uncompiled/unexecuted.",
+    "workflow_review": "Root reviewed b704 workflow and all source/identity/native/limit boundaries with no concrete blocker. terrain_scheduler independently derived both exact trees, all21 raw deltas,12 overlays,433 compile inputs,85 UID paths and all four effective production differences. It then read final ba4519, verified32012bytes/SHA0531d068536713c3a4df651a09e46d310ce175814838de2833a890b9f0249138 and the exact relay-only two-line reversal to b704; no remaining concrete source blocker. Source review only; compilation and execution remain unverified.",
+    "root_binding_review": "Root compared697db6/b9f5 against executedeb9724/3976 and verified RequiredShared36 remains byte-identical; no source blocker. No execution claim."
+  },
+  "evidence_transport": {
+    "console_total_limit_bytes": 2097152,
+    "complete_file_content_limit_bytes": 131072,
+    "originals": "All complete capture/guard/log/control/compiled evidence stays in artifact; console omissions explicitly retain byte count/SHA when readable. Relay does not determine acceptance."
+  },
+  "activation_requirement": "Root must establish clean required combined functional/native integration and approve final controller source before activating. Current rendered startup memory-limit failures, historical native/finalizer failures and rejected old performance cohorts remain unresolved independent evidence.",
+  "interpretation_limits": [
+    "Combined cohort measures the four-file runtime as a unit; no single-file performance attribution.",
+    "Existing allowance passage does not establish simultaneous generation latency, frame, CPU and memory improvement.",
+    "Three samples per role are descriptive; no pooling of percentiles or prior runs.",
+    "Headless zero-hole/420m fixture and original settlement oracle are unchanged; separate stronger endpoint proof is not re-executed by this cohort.",
+    "Snapshot/file/PE identity does not claim executing module MVID or exclude transient between-snapshot changes.",
+    "New main merge has baseline-identical source bytes; no moving ref or role substitution is permitted.",
+    "Gap run46772046700 subsequently passed the three headless routes per root's independently recovered evidence; that evidence does not itself execute this cohort or close rendered/native issues in other routes."
+  ],
+  "superseded_inert_proposals": [
+    {
+      "manifest": "1e88ab81f27bac09fe32426ffb9af0d881967a68",
+      "workflow": "0bbfb084bb6891a265f697d1acd6e291325e31c0",
+      "reason": "Explicit set +e added in the always-final guard collector so GitHub's inherited errexit cannot skip later guard statuses."
+    },
+    {
+      "manifest": "be003e04e4af951853b3c922f2e8e163a9807ed2",
+      "workflow": "b704a43a02eb78053ac43b419d2fe28c024cbed8",
+      "reason": "Relay now bounds retained contents by the running byte total and clears pieces once128KiB is exceeded; hashing and changed-size/original-outcome classification remain unchanged."
+    }
+  ]
+}

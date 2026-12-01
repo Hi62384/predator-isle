@@ -1,0 +1,447 @@
+{
+  "schema_version": 1,
+  "kind": "final-runtime-throughput-source-contract",
+  "comparison_contract": "final-runtime-dcc1-61cd-v1",
+  "repository": "Hi62384/predator-isle",
+  "status": "inert-source-proposal-no-execution",
+  "controller_direct_parent": "61cd5d89357835ddd0596136a2144a80fb0c4f85",
+  "baseline": {
+    "commit": "dcc1a766bb1b5d8a1c4ea173142cb38d3421c132",
+    "tree": "6d8bc3c8b2ee32ee50c7bff14a03082234510ec1",
+    "merged_primary_commit": "d9a5a5f44bdd83cdad686a5ae4d701178bf3888c",
+    "merged_primary_tree": "6d8bc3c8b2ee32ee50c7bff14a03082234510ec1"
+  },
+  "candidate": {
+    "commit": "61cd5d89357835ddd0596136a2144a80fb0c4f85",
+    "tree": "7dcab0a42e7aa482ee5219b154cb2ec086d119c0",
+    "parent": "dcc1a766bb1b5d8a1c4ea173142cb38d3421c132"
+  },
+  "source_manifest": {
+    "path": "docs/terrain-repair/recovery/primary-integration/source-manifest.json",
+    "git_blob": "73fb87ce6a7dffe85b2eb685ccbefc0413e04b18",
+    "bytes": 41096,
+    "sha256": "fee8ac839c338d6d7ef503f314c599ae980a346a571de2d8b0bedd9baf9f04ca"
+  },
+  "shared_regression_runner_files": [
+    {
+      "path": "tools/csharp-runner/Program.cs",
+      "baseline_blob": "55309f118bc20591771b7cad311d189e181ae448",
+      "shared_blob": "c2dadab56c2262198e016affa0fc4b68b2ba1a84",
+      "bytes": 26614,
+      "sha256": "65603e6e4986d5854149b0883d4104a59109326b034f147bff5c500df3b76f19"
+    },
+    {
+      "path": "tools/csharp-runner/NativeCheckGuards.cs",
+      "baseline_blob": null,
+      "shared_blob": "593140ee889f9a9b4e8e3db2225707f3e86db4a4",
+      "bytes": 9546,
+      "sha256": "9bcdd7759fb76295a6246ce430a00dc98fe1e408a8ab04fe8f4210e73a774442"
+    },
+    {
+      "path": "tools/csharp-runner/NativeCheckGuardChecks.cs",
+      "baseline_blob": null,
+      "shared_blob": "5afe75cb10db0cfb0357e286be25b3a104031193",
+      "bytes": 21169,
+      "sha256": "0c92fe8b9f572fdd57e784776ee35234971c5f1af7f272567a7617ac2bc29fc3"
+    },
+    {
+      "path": "tools/csharp/TerrainMaterialShapeChecks.cs",
+      "baseline_blob": "8eedff885c863a64f65c89954f717203d3c233e1",
+      "shared_blob": "7f3f0104ffaa2d5d9ec6aacb2d28d9909623390e",
+      "bytes": 29653,
+      "sha256": "04798aff49619cd884477a9c52a2ae0a23ea2d7bb52227b75c91ea0aafbd0447"
+    },
+    {
+      "path": "tools/csharp/TerrainStopSettlementOracle.cs",
+      "baseline_blob": null,
+      "shared_blob": "a22dccb5a2cc2be579875542360916ab87fea72a",
+      "bytes": 16683,
+      "sha256": "668026060feaf75fb1e4554b65038b0a29645459e8fd06ff22f57c112dd8c834"
+    },
+    {
+      "path": "tools/csharp/TerrainStopSettlementCheck.cs",
+      "baseline_blob": null,
+      "shared_blob": "28f90e87434a7079a86b59168c6b77d59492a9f7",
+      "bytes": 30382,
+      "sha256": "28ddf767b4845fce1f55078a601dcccf46fa89a24394173b0fc0cfac943f4051"
+    },
+    {
+      "path": "tools/csharp/CaveEndpointSettlementOracle.cs",
+      "baseline_blob": null,
+      "shared_blob": "a640d3d8f1482360f661963d0f947aaf9e0c89bc",
+      "bytes": 12536,
+      "sha256": "8f2404171c49d4cd1b2220a0151517c1e9bb8656874f837fc79e1eef470acbc4"
+    },
+    {
+      "path": "tools/csharp/CaveEndpointSettlementCheck.cs",
+      "baseline_blob": null,
+      "shared_blob": "3685cbe6a3fe83b71e704fce6a775cc89099db06",
+      "bytes": 35415,
+      "sha256": "3b3660c52317344bdf6cd23e73f147d07ad1c6c96e14657f77c9ab6fb79ad187"
+    },
+    {
+      "path": "tools/csharp/TerrainIslandsD222Reference.cs",
+      "baseline_blob": null,
+      "shared_blob": "05c5d02c1f754789013ebbaded40e0983be484fc",
+      "bytes": 10752,
+      "sha256": "243dd7ca1eb6e90d00e54e319aa7bb5b4e25391e208dd4c1f4ae73ddc0fecb4e"
+    },
+    {
+      "path": "tools/csharp/TerrainIslandInvariantReferenceChecks.cs",
+      "baseline_blob": null,
+      "shared_blob": "96838dafa27540095c82142f027b62f134232f09",
+      "bytes": 37043,
+      "sha256": "2651328e23b14e83a3afed7dfc47e1f8551e58d82d01ab33b957132e6ba9c980"
+    },
+    {
+      "path": "tools/csharp/TerrainIslandInvariantChecks.cs",
+      "baseline_blob": null,
+      "shared_blob": "5dc3bbfa074f330e2779e6b90cd40f08007cfff2",
+      "bytes": 33581,
+      "sha256": "3c23dbea544d63f0f05d9c12926b88dfd4d44ba5bd5e0e6670f17902e7ed56c7"
+    },
+    {
+      "path": "tools/csharp/MigrationChecks.cs",
+      "baseline_blob": "69f76f95ab19dbcefc274e8c90c5dd98176e42fc",
+      "shared_blob": "18d6b0b46ca80d517d4bc547ee80b7a2a08b5055",
+      "bytes": 76772,
+      "sha256": "7b3b0f6c4067a991fae236b8620bae77b29078369d7d0038378a5ed6ebada7ea"
+    }
+  ],
+  "common_ownership": [
+    {
+      "path": "scripts/csharp/terrain/TerrainResourceScope.cs",
+      "git_blob": "b84b7c2805f31928df8fc94bb04ac05712434fee",
+      "bytes": 3179
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainSavedConfigurationOwner.cs",
+      "git_blob": "bfd0c3c0a0cb8d5630b89ca960464ecec5be6250",
+      "bytes": 7179
+    },
+    {
+      "path": "tools/csharp/TerrainSavedConfigurationOwnerChecks.cs",
+      "git_blob": "e2ee4f6df2bb28a66cdf5eaaf4f4934e7af6cb91",
+      "bytes": 17586
+    }
+  ],
+  "production_changes": [
+    {
+      "path": "scripts/csharp/terrain/TerrainIslands.cs",
+      "before": "f9a8a239638450c2cb0d91f31c95360390597200",
+      "after": "7a6096c2e45b6cd7f85f73c7442163fd20721c4e",
+      "bytes": 11735,
+      "sha256": "9313748e0bf247f060870ac16e1cb6c3e1673ae9730d9b9697da8121b77f15bf"
+    },
+    {
+      "path": "scripts/csharp/terrain/ChunkTerrainStartup.cs",
+      "before": "305eab0fae4c4683fa5bc2c11572217be51a66a0",
+      "after": "7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7",
+      "bytes": 17862,
+      "sha256": "aec8e8e1a0574fb510970c7890b9df7345d8fe963e3a1956dad91b02c3824367"
+    },
+    {
+      "path": "scripts/csharp/terrain/ChunkTerrainMaterials.cs",
+      "before": "cb00c2b2442b0e9b2ad6bfa4e8a089179f58e2bd",
+      "after": "8f78d4ad108ba206b472b4acc65ce2b2354dddaf",
+      "bytes": 12562,
+      "sha256": "805ee140173af77b029acb3b1d32998d14b6d0a85f9958f28c915d0e6b997013"
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainRingTransitions.cs",
+      "before": "d1c4eb9d97e3c160f6024767c27ab8184f9f5c11",
+      "after": "60d8b69c696dcfe6625fe6fd087e19668aef578f",
+      "bytes": 20669,
+      "sha256": "e8dcda75f869774e05ff7411ea08b09bc8c749f97908bc5969233d182603e997"
+    }
+  ],
+  "raw_git_delta": [
+    {
+      "path": ".github/workflows/terrain-frame-pacing.yml",
+      "before": "100e3eb19f2f854aefd3b94f24d1458aa5461cf4",
+      "after": "1e49d69be400652068608cac433a38438f6dddef"
+    },
+    {
+      "path": ".github/workflows/terrain-native-validation.yml",
+      "before": "9e34ef3676acd78034be335a0e99878eef54f4fb",
+      "after": "3fbbeb877294efed638660b215aa7b2061605e1d"
+    },
+    {
+      "path": ".github/workflows/terrain-vulkan-validation.yml",
+      "before": "b20e9365a83f1b317ea270ad9db8123b8f208db3",
+      "after": "a6c26d8e29fc43365a221e490f265ed43da1c659"
+    },
+    {
+      "path": "docs/terrain-repair/recovery/primary-integration/README.md",
+      "before": null,
+      "after": "26902296f6b9270d20f6051df83fafb279d3c1c8"
+    },
+    {
+      "path": "docs/terrain-repair/recovery/primary-integration/source-manifest.json",
+      "before": null,
+      "after": "73fb87ce6a7dffe85b2eb685ccbefc0413e04b18"
+    },
+    {
+      "path": "scripts/csharp/terrain/ChunkTerrainMaterials.cs",
+      "before": "cb00c2b2442b0e9b2ad6bfa4e8a089179f58e2bd",
+      "after": "8f78d4ad108ba206b472b4acc65ce2b2354dddaf"
+    },
+    {
+      "path": "scripts/csharp/terrain/ChunkTerrainStartup.cs",
+      "before": "305eab0fae4c4683fa5bc2c11572217be51a66a0",
+      "after": "7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7"
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainIslands.cs",
+      "before": "f9a8a239638450c2cb0d91f31c95360390597200",
+      "after": "7a6096c2e45b6cd7f85f73c7442163fd20721c4e"
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainRingTransitions.cs",
+      "before": "d1c4eb9d97e3c160f6024767c27ab8184f9f5c11",
+      "after": "60d8b69c696dcfe6625fe6fd087e19668aef578f"
+    },
+    {
+      "path": "tools/csharp-runner/NativeCheckGuardChecks.cs",
+      "before": null,
+      "after": "5afe75cb10db0cfb0357e286be25b3a104031193"
+    },
+    {
+      "path": "tools/csharp-runner/NativeCheckGuards.cs",
+      "before": null,
+      "after": "593140ee889f9a9b4e8e3db2225707f3e86db4a4"
+    },
+    {
+      "path": "tools/csharp-runner/Program.cs",
+      "before": "55309f118bc20591771b7cad311d189e181ae448",
+      "after": "c2dadab56c2262198e016affa0fc4b68b2ba1a84"
+    },
+    {
+      "path": "tools/csharp/CaveEndpointSettlementCheck.cs",
+      "before": null,
+      "after": "3685cbe6a3fe83b71e704fce6a775cc89099db06"
+    },
+    {
+      "path": "tools/csharp/CaveEndpointSettlementOracle.cs",
+      "before": null,
+      "after": "a640d3d8f1482360f661963d0f947aaf9e0c89bc"
+    },
+    {
+      "path": "tools/csharp/MigrationChecks.cs",
+      "before": "69f76f95ab19dbcefc274e8c90c5dd98176e42fc",
+      "after": "18d6b0b46ca80d517d4bc547ee80b7a2a08b5055"
+    },
+    {
+      "path": "tools/csharp/TerrainIslandInvariantChecks.cs",
+      "before": null,
+      "after": "5dc3bbfa074f330e2779e6b90cd40f08007cfff2"
+    },
+    {
+      "path": "tools/csharp/TerrainIslandInvariantReferenceChecks.cs",
+      "before": null,
+      "after": "96838dafa27540095c82142f027b62f134232f09"
+    },
+    {
+      "path": "tools/csharp/TerrainIslandsD222Reference.cs",
+      "before": null,
+      "after": "05c5d02c1f754789013ebbaded40e0983be484fc"
+    },
+    {
+      "path": "tools/csharp/TerrainMaterialShapeChecks.cs",
+      "before": "8eedff885c863a64f65c89954f717203d3c233e1",
+      "after": "7f3f0104ffaa2d5d9ec6aacb2d28d9909623390e"
+    },
+    {
+      "path": "tools/csharp/TerrainStopSettlementCheck.cs",
+      "before": null,
+      "after": "28f90e87434a7079a86b59168c6b77d59492a9f7"
+    },
+    {
+      "path": "tools/csharp/TerrainStopSettlementOracle.cs",
+      "before": null,
+      "after": "a22dccb5a2cc2be579875542360916ab87fea72a"
+    }
+  ],
+  "fixed_shared_sha256": {
+    "NuGet.Config": "1fbdbefedd43806b33be9bcda416a60f5d1df3587c5e8a76ee7a551c17b8fc6b",
+    "PredatorIsle.csproj": "c9eaddc7eb38bb4e4c309a351a332081901d8efcca47af83377d80302907eead",
+    "config/biomes/alien_infected_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+    "config/biomes/badlands_settings.tres": "fa06f79700ec20f41e47485c80e06166f027cf133b381252ac6ef7d7c870a1cd",
+    "config/biomes/beach_settings.tres": "0e5672896dc859c17d2ae48270bc4d00bfc710e86fd2013f8fdc954b4f862e8b",
+    "config/biomes/crystal_wastes_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+    "config/biomes/desert_settings.tres": "c4d72234d97cbed71c45f6ecd9f0dc5880dd8d6e5f6ab1eb437ca8f1a7746fd8",
+    "config/biomes/forest_settings.tres": "7a7c7d4d06821db4e7f728de5e06927134523a8dd2ca0541be6772e1854ce120",
+    "config/biomes/insect_colony_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+    "config/biomes/jungle_settings.tres": "82cba24a81c42ff27606d460183b5e5b6f4398d2de205e5e9782cd39f2b2b8e4",
+    "config/biomes/mountain_settings.tres": "b46ba48253560bdc641e89c51dfd0cc80b835bbf094145625dceb432ae72b405",
+    "config/biomes/quarry_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+    "config/biomes/radiation_wasteland_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+    "config/biomes/rocky_coast_settings.tres": "36113c701d66c92bbf22b80a1ac951a94d5c9c84cbb90f99eef3fbdb567c591d",
+    "config/biomes/savanna_settings.tres": "63f8dafe42cabdde338564863ea7d8379d3965cac7658441acaa361f96230d04",
+    "config/biomes/snow_settings.tres": "cb38b5a02ba4affd74550fc266deaf0da60b0648363eab21fe7f3eb0a683caf3",
+    "config/biomes/spore_forest_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+    "config/biomes/swamp_settings.tres": "c03e21e70d6cf3eeb07b55dfa049427a65d46019cd00b6a568cbda6412f7a382",
+    "config/biomes/tropical_settings.tres": "3c2c0622edc87334fc66c9cf6f7d80d51fa2e3e4d443fb1187c3c879f8b2f641",
+    "config/biomes/volcanic_settings.tres": "2e2056f4657d0a8cea3fb8b8579c7afae075c3aa16150a7dc13f8bf5ef1fec90",
+    "config/biomes/wise_mountains_settings.tres": "1fb9ee7c85738d508951808619bc28c22c623ec6f64ad0f38240af9462531655",
+    "config/caves/biomes/crystal_cave_definition.tres": "7cc307275c9623cfcf9d74c670045b9ad3a408d854d1dd81409415b73c7066d7",
+    "config/caves/biomes/default_cave_definition.tres": "a47a9e569d1ea72d14e0d37e0aa2ddbf17628d9d1893d25fc6a7c8f3f8f6a308",
+    "config/caves/biomes/frozen_cave_definition.tres": "30481f67fed8f0a975033fc50c6eb7b107c5a3b70b09a812134f3d53de64594a",
+    "config/caves/biomes/magma_cave_definition.tres": "47ea96a71ff2d9142274670f2cd760e96e4a673f0598fa8074ed1c3b389a6fdd",
+    "config/caves/cave_biome_regions.tres": "ed4f7f828d1a966e8e68b5e669b50c48dc8f5ed69aa91c45c3d43bd8e5239af0",
+    "config/caves/cave_settings.tres": "9f3b687b20fab4365d95543c29c3efc210b30dbd75cd4d136e9dfabb1f15962e",
+    "config/rendering/cliff_normals.tres": "9e4ade365457fdd4962e526b1ff2cde9ceffd622ea5ba20b3fa63444148e516b",
+    "config/rendering/ground_materials.tres": "ecb7d1c4886b14d4b00884aa3c7754fd6204e3fb3c41d37a1469e69ecbde793a",
+    "config/world/terrain_rings.tres": "3b4071b58a3d1359078ada5e5a57b126e6162669d4f59471fca383b0522e2764",
+    "config/world/terrain_settings.tres": "59cf521f57ec644d0ad84d8f64eaa9adfe9ebab75661bca8c4805cc9f9260d76",
+    "global.json": "8cc8d308b97305bc79652f4af28c9e82706638cadbb74adbf7e67cd38ce1df61",
+    "project.godot": "5ccc4529306969ede00bc4015df83b9285890794863f97152496c02c1683b406",
+    "scenes/main.tscn": "c61e96d758eed5e2d6baa51a0e7224aff0d71453bca802fa261bc702efeb5975",
+    "tools/csharp/TerrainThroughputCheck.cs": "17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d",
+    "tools/csharp/terrain_throughput_check.tscn": "6f27811bb35137a300202e11ba29e45421afd63d1771d8a3d6d53f791b9e66bd"
+  },
+  "generated_csharp_sidecars": {
+    "scope": "Only absent tracked sidecars of these exact effective C# sources may be generated by editor import; their actual bytes/presence are frozen independently per role by the unchanged full input snapshots. No C# source or existing tracked UID is excluded.",
+    "baseline_game_sources": 426,
+    "effective_game_sources": 433,
+    "eligible_missing_count": 85,
+    "eligible_paths": [
+      "scripts/csharp/caves/CaveBorderPreparation.cs.uid",
+      "scripts/csharp/caves/CaveCellUpload.cs.uid",
+      "scripts/csharp/caves/CaveEntranceMaterialEncoding.cs.uid",
+      "scripts/csharp/caves/CaveGeologicalEntrance.cs.uid",
+      "scripts/csharp/caves/CaveOpeningFootprint.cs.uid",
+      "scripts/csharp/caves/CaveParentCollisionPreparation.cs.uid",
+      "scripts/csharp/caves/CaveStratigraphy.cs.uid",
+      "scripts/csharp/caves/CaveSupportClearance.cs.uid",
+      "scripts/csharp/caves/CaveSurfaceWeathering.cs.uid",
+      "scripts/csharp/terrain/ChunkTerrainLifetime.cs.uid",
+      "scripts/csharp/terrain/ChunkTerrainPreviewDiagnostics.cs.uid",
+      "scripts/csharp/terrain/TerrainFlightPhysics.cs.uid",
+      "scripts/csharp/terrain/TerrainMaterialShape.cs.uid",
+      "scripts/csharp/terrain/TerrainResourceScope.cs.uid",
+      "scripts/csharp/terrain/TerrainSavedConfiguration.cs.uid",
+      "scripts/csharp/terrain/TerrainSavedConfigurationOwner.cs.uid",
+      "scripts/csharp/terrain/TerrainThreadCpuClock.cs.uid",
+      "tools/csharp/CaveAuthorityChecks.cs.uid",
+      "tools/csharp/CaveBakePayloadProbe.cs.uid",
+      "tools/csharp/CaveBorderFitChecks.cs.uid",
+      "tools/csharp/CaveBorderPreparationChecks.cs.uid",
+      "tools/csharp/CaveCanonicalBaselines.cs.uid",
+      "tools/csharp/CaveCollisionLatencyChecks.cs.uid",
+      "tools/csharp/CaveEndpointSettlementCheck.cs.uid",
+      "tools/csharp/CaveEndpointSettlementOracle.cs.uid",
+      "tools/csharp/CaveEntranceAdmissionChecks.cs.uid",
+      "tools/csharp/CaveEntranceInterestChecks.cs.uid",
+      "tools/csharp/CaveEntranceMaterialEncodingChecks.cs.uid",
+      "tools/csharp/CaveEntranceProximityChecks.cs.uid",
+      "tools/csharp/CaveExplorationChecks.cs.uid",
+      "tools/csharp/CaveFieldRetentionChecks.cs.uid",
+      "tools/csharp/CaveFormationAudit.cs.uid",
+      "tools/csharp/CaveGenerationSafetySurvey.cs.uid",
+      "tools/csharp/CaveGeologicalEntranceChecks.cs.uid",
+      "tools/csharp/CaveGeologicalNavigationChecks.cs.uid",
+      "tools/csharp/CaveLifetimeChecks.cs.uid",
+      "tools/csharp/CaveLiveInspection.cs.uid",
+      "tools/csharp/CaveMeshEvidencePerspective.cs.uid",
+      "tools/csharp/CaveMeshEvidenceProjection.cs.uid",
+      "tools/csharp/CaveMeshEvidenceRender.cs.uid",
+      "tools/csharp/CaveMeshIntegrityChecks.cs.uid",
+      "tools/csharp/CaveOpeningReservationChecks.cs.uid",
+      "tools/csharp/CaveParentCollisionChecks.cs.uid",
+      "tools/csharp/CaveParentReadinessChecks.cs.uid",
+      "tools/csharp/CavePersistentDataChecks.cs.uid",
+      "tools/csharp/CaveProtectedFloorChecks.cs.uid",
+      "tools/csharp/CaveSavedConfigurationChecks.cs.uid",
+      "tools/csharp/CaveStoppedStreamChecks.cs.uid",
+      "tools/csharp/CaveStratigraphyChecks.cs.uid",
+      "tools/csharp/CaveStreamingRepairChecks.cs.uid",
+      "tools/csharp/CaveSupportClearanceChecks.cs.uid",
+      "tools/csharp/CaveSupportCrossingChecks.cs.uid",
+      "tools/csharp/CaveSupportDepthChecks.cs.uid",
+      "tools/csharp/CaveSurfaceArtifactSurvey.cs.uid",
+      "tools/csharp/CaveSurfaceOpeningFieldChecks.cs.uid",
+      "tools/csharp/CaveTerrainSeamChecks.cs.uid",
+      "tools/csharp/CaveTraversalMeshChecks.cs.uid",
+      "tools/csharp/CaveTraversalSurface.cs.uid",
+      "tools/csharp/CliffRefreshDerivedFixture.cs.uid",
+      "tools/csharp/CliffRefreshFixture.cs.uid",
+      "tools/csharp/CliffRefreshLifetimeChecks.cs.uid",
+      "tools/csharp/TerrainCoastTransientChecks.cs.uid",
+      "tools/csharp/TerrainFeatureLifetimeChecks.cs.uid",
+      "tools/csharp/TerrainFlightObserver.cs.uid",
+      "tools/csharp/TerrainFlightPhysicsChecks.cs.uid",
+      "tools/csharp/TerrainFlightSchedulingChecks.cs.uid",
+      "tools/csharp/TerrainGcEvents.cs.uid",
+      "tools/csharp/TerrainIslandInvariantChecks.cs.uid",
+      "tools/csharp/TerrainIslandInvariantReferenceChecks.cs.uid",
+      "tools/csharp/TerrainIslandsD222Reference.cs.uid",
+      "tools/csharp/TerrainMaterialShapeChecks.cs.uid",
+      "tools/csharp/TerrainParentClippingChecks.cs.uid",
+      "tools/csharp/TerrainPayloadLifetimeChecks.cs.uid",
+      "tools/csharp/TerrainPayloadMemoryChecks.cs.uid",
+      "tools/csharp/TerrainResourceScopeChecks.cs.uid",
+      "tools/csharp/TerrainResourceScopeFixture.cs.uid",
+      "tools/csharp/TerrainSavedConfigurationOwnerChecks.cs.uid",
+      "tools/csharp/TerrainSchedulingAllocationChecks.cs.uid",
+      "tools/csharp/TerrainStopSettlementCheck.cs.uid",
+      "tools/csharp/TerrainStopSettlementOracle.cs.uid",
+      "tools/csharp/TerrainStoppedFlightReferencesChecks.cs.uid",
+      "tools/csharp/TerrainStoppedGeneratedReferencesChecks.cs.uid",
+      "tools/csharp/TerrainThreadCpuChecks.cs.uid",
+      "tools/csharp/TerrainTransitionAllocationChecks.cs.uid",
+      "tools/csharp/TerrainTransitionScratchChecks.cs.uid"
+    ]
+  },
+  "baseline_tracked_overlay_paths": [
+    "tools/csharp-runner/Program.cs",
+    "tools/csharp/MigrationChecks.cs",
+    "tools/csharp/TerrainMaterialShapeChecks.cs"
+  ],
+  "baseline_new_overlay_paths": [
+    "tools/csharp-runner/NativeCheckGuardChecks.cs",
+    "tools/csharp-runner/NativeCheckGuards.cs",
+    "tools/csharp/CaveEndpointSettlementCheck.cs",
+    "tools/csharp/CaveEndpointSettlementOracle.cs",
+    "tools/csharp/TerrainIslandInvariantChecks.cs",
+    "tools/csharp/TerrainIslandInvariantReferenceChecks.cs",
+    "tools/csharp/TerrainIslandsD222Reference.cs",
+    "tools/csharp/TerrainStopSettlementCheck.cs",
+    "tools/csharp/TerrainStopSettlementOracle.cs"
+  ],
+  "native_protocol": {
+    "labels": [
+      "baseline-final-1",
+      "candidate-final-1",
+      "candidate-final-2",
+      "baseline-final-2",
+      "baseline-final-3",
+      "candidate-final-3"
+    ],
+    "roles": [
+      "main",
+      "candidate",
+      "candidate",
+      "main",
+      "main",
+      "candidate"
+    ],
+    "native_deadline_seconds": 180,
+    "memory_limit_bytes": 2147483648,
+    "outer_transport_deadline_seconds": 240,
+    "retries": 0,
+    "warmups": 0,
+    "original_fixture_git_blob": "27650dd49a7ab9e991527f20a37db1a9b50609fa",
+    "original_scene_git_blob": "1504ee4ce49589d08fd44c5cd03db623b126d3eb"
+  },
+  "unchanged_mechanics": {
+    "program": "70bad1fbfbba4cda0d39b7f30d8076ab5cb92f56",
+    "checks": "85c9cca8ccf7196c309429ee3a2a357193416904",
+    "capture": "ec5f1e087aaeaeaa3e2d5f137acbcd92b98407dc",
+    "project": "39f93db357e97fd31412f79689f63b0b29aea0fa",
+    "transport": "7cedfeebf45f8e123d652500f462c767dcf28852"
+  },
+  "acceptance_scope": "Original strict native/source/PE/coverage/error/leak gates and all six existing numerical allowances remain unchanged. All six captures must be valid before aggregate medians; a failed or partial cohort produces rejection with no medians. Passing allowances alone is not simultaneous generation/frame/CPU/memory success and cannot attribute a result to one production change.",
+  "activation_gate": "Root may activate only after the required combined functional/native integration is clean. This source proposal does not close rendered startup memory-limit failures, historical finalizer/native faults, or rejected older cohorts.",
+  "old_evidence": "The rejected d634 cohort and original six-process outcomes remain immutable and are not pooled, normalized, replayed selectively or relabeled."
+}
