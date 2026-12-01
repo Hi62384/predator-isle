@@ -1,0 +1,71 @@
+{
+  "schema_version": 1,
+  "status": "Source reviewed; hosted build/native validation pending at commit creation.",
+  "baseline": {
+    "baseline_commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+    "baseline_tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
+    "runtime_files": [
+      "scripts/csharp/terrain/TerrainRingTransitions.cs",
+      "scripts/csharp/terrain/TerrainRingStream.cs"
+    ],
+    "fixture_unchanged": "01b6f0b88268f829b86585740615d6521fe0d896",
+    "original_native_guards_unchanged": true,
+    "shape_ownership_delta_included": false,
+    "full_game_acceptance_established": false
+  },
+  "branch": "dev/terrain-transition-reuse-validation",
+  "files": [
+    {
+      "path": "scripts/csharp/terrain/TerrainRingTransitions.cs",
+      "git_blob": "9920b4c8c742f43e689fe7abdf0af65abb0f354c"
+    },
+    {
+      "path": "scripts/csharp/terrain/TerrainRingStream.cs",
+      "git_blob": "773a8e73ef18852c0637b79892c0d00cf9c5269e"
+    },
+    {
+      "path": "tools/csharp/TerrainTransitionReuseLifecycleChecks.cs",
+      "git_blob": "164b25fab8147af6241c28f9251918df806a540f"
+    },
+    {
+      "path": "tools/csharp/MigrationChecks.cs",
+      "git_blob": "5b26e688c1c0eaa62741f1cf288155f1573c3d31"
+    },
+    {
+      "path": "tools/csharp-runner/Program.cs",
+      "git_blob": "021e5086d3c2ce06fdb503e82c80d978206fae94"
+    },
+    {
+      "path": ".github/workflows/terrain-transition-reuse-validation.yml",
+      "git_blob": "0aaff6e8100e9fe1f9f64465ec9d3e61f3fac7f1"
+    }
+  ],
+  "source_review": {
+    "runtime": "Root and cave source reviews found no concrete blocker.",
+    "lifecycle": "Root and cave source reviews found no concrete blocker.",
+    "integration": "Removing only the exact lifecycle hook reproduces baseline MigrationChecks; removing the two mode mappings reproduces baseline strict runner."
+  },
+  "declaration": {
+    "modes": [
+      "terrain-transition-exact-reuse",
+      "terrain-transition-reuse-lifecycle",
+      "rings",
+      "collision",
+      "terrain-stop-settlement"
+    ],
+    "stop_on_first_failure": true,
+    "per_mode_native_limits_unchanged": true,
+    "memory_limit_mib": 2048,
+    "unchanged_original_fixture_assertions": true,
+    "strict_guard_source_unchanged": true,
+    "throughput_controller_unchanged": true,
+    "full_workload_performance_not_yet_measured": true,
+    "native134_not_resolved": true
+  },
+  "provenance": {
+    "sdk": "8.0.428",
+    "engine": "4.6.1-stable-mono-linux-x86_64",
+    "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+    "engine_zip_sha256": "3708d74f19a66b7139f6ba0055ccab0bbc2ed771c3752426fe59046c1b086a17"
+  }
+}

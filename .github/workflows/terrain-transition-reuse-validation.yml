@@ -1,0 +1,144 @@
+name: Terrain transition exact reuse validation
+on:
+  push:
+    branches: ['dev/terrain-transition-reuse-validation']
+    paths:
+      - '.github/workflows/terrain-transition-reuse-validation.yml'
+      - 'scripts/csharp/terrain/TerrainRingTransitions.cs'
+      - 'scripts/csharp/terrain/TerrainRingStream.cs'
+      - 'tools/csharp/**'
+      - 'tools/csharp-runner/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: terrain-transition-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  DOTNET_ROLL_FORWARD: LatestMinor
+  PREDATOR_ISLE_TEST_DUMMY_AUDIO: '1'
+  LP_NUM_THREADS: '2'
+jobs:
+  verify:
+    name: Exact transition reuse, cache lifecycle, rings, collision, and stopped ownership
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.428'
+      - name: Preserve source identity and unchanged runtime boundary
+        run: |
+          mkdir -p "$RUNNER_TEMP/terrain-transition"
+          test ! -e override.cfg
+          git fetch --no-tags --depth=1 origin d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+          git rev-parse HEAD > "$RUNNER_TEMP/terrain-transition/commit.txt"
+          git rev-parse HEAD^{tree} > "$RUNNER_TEMP/terrain-transition/tree.txt"
+          git diff --stat d222ebe6b6aa3db531c5f249e13c26a6a14044e6 > "$RUNNER_TEMP/terrain-transition/change-stat.txt"
+          git diff --exit-code d222ebe6b6aa3db531c5f249e13c26a6a14044e6 -- scripts shaders config scenes project.godot PredatorIsle.csproj global.json NuGet.Config .github/scripts tools/csharp tools/csharp-runner \
+            ':(exclude)scripts/csharp/terrain/TerrainRingTransitions.cs' \
+            ':(exclude)scripts/csharp/terrain/TerrainRingStream.cs' \
+            ':(exclude)tools/csharp/TerrainTransitionReuseLifecycleChecks.cs' \
+            ':(exclude)tools/csharp/MigrationChecks.cs' \
+            ':(exclude)tools/csharp-runner/Program.cs'
+          test "$(git hash-object scripts/csharp/terrain/TerrainRingTransitions.cs)" = '9920b4c8c742f43e689fe7abdf0af65abb0f354c'
+          test "$(git hash-object scripts/csharp/terrain/TerrainRingStream.cs)" = '773a8e73ef18852c0637b79892c0d00cf9c5269e'
+          test "$(git hash-object tools/csharp/TerrainTransitionIdentityChecks.cs)" = '01b6f0b88268f829b86585740615d6521fe0d896'
+          test "$(git hash-object tools/csharp/TerrainTransitionReuseLifecycleChecks.cs)" = '164b25fab8147af6241c28f9251918df806a540f'
+          test "$(git hash-object tools/csharp/MigrationChecks.cs)" = '5b26e688c1c0eaa62741f1cf288155f1573c3d31'
+          test "$(git hash-object tools/csharp-runner/Program.cs)" = '021e5086d3c2ce06fdb503e82c80d978206fae94'
+          git ls-files -s > "$RUNNER_TEMP/terrain-transition/tracked-inputs.txt"
+          mkdir -p "$RUNNER_TEMP/terrain-transition/changed-sources"
+          cp --parents scripts/csharp/terrain/TerrainRingTransitions.cs scripts/csharp/terrain/TerrainRingStream.cs tools/csharp/TerrainTransitionIdentityChecks.cs tools/csharp/TerrainTransitionReuseLifecycleChecks.cs tools/csharp/MigrationChecks.cs tools/csharp-runner/Program.cs "$RUNNER_TEMP/terrain-transition/changed-sources/"
+          dotnet --info > "$RUNNER_TEMP/terrain-transition/dotnet-info.txt"
+          cp NuGet.Config "$RUNNER_TEMP/terrain-transition/NuGet.original.config"
+          cat > NuGet.Config <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration>
+            <packageSources>
+              <clear />
+              <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+            </packageSources>
+          </configuration>
+          XML
+          cp NuGet.Config "$RUNNER_TEMP/terrain-transition/NuGet.actual.config"
+      - name: Install the pinned Godot executable
+        run: |
+          mkdir -p "$RUNNER_TEMP/terrain-transition-engine"
+          curl --fail --location --retry 3 --retry-delay 2 'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' --output "$RUNNER_TEMP/godot.zip"
+          printf '%s  %s\n' '3708d74f19a66b7139f6ba0055ccab0bbc2ed771c3752426fe59046c1b086a17' "$RUNNER_TEMP/godot.zip" | sha256sum --check -
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/terrain-transition-engine"
+          ENGINE="$RUNNER_TEMP/terrain-transition-engine/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64"
+          chmod +x "$ENGINE"
+          printf '%s  %s\n' '2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1' "$ENGINE" | sha256sum --check -
+          sha256sum "$ENGINE" > "$RUNNER_TEMP/terrain-transition/engine.sha256"
+          echo "GODOT_BIN=$ENGINE" >> "$GITHUB_ENV"
+      - name: Build the game and strict C# launcher
+        run: |
+          set -o pipefail
+          dotnet restore PredatorIsle.csproj --nologo 2>&1 | tee "$RUNNER_TEMP/terrain-transition/restore.log"
+          dotnet build PredatorIsle.csproj --no-restore --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror 2>&1 | tee "$RUNNER_TEMP/terrain-transition/game-build.log"
+          dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror 2>&1 | tee "$RUNNER_TEMP/terrain-transition/runner-build.log"
+          sha256sum .godot/mono/temp/bin/Debug/PredatorIsle.dll .godot/mono/temp/bin/Debug/PredatorIsle.pdb tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.pdb > "$RUNNER_TEMP/terrain-transition/compiled.sha256"
+          cp .godot/mono/temp/bin/Debug/PredatorIsle.dll .godot/mono/temp/bin/Debug/PredatorIsle.pdb "$RUNNER_TEMP/terrain-transition/"
+          cp tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.pdb "$RUNNER_TEMP/terrain-transition/"
+          git ls-files -z -- scripts shaders config scenes project.godot PredatorIsle.csproj global.json NuGet.Config .github/scripts tools/csharp tools/csharp-runner | xargs -0 sha256sum > "$RUNNER_TEMP/terrain-transition/source.sha256"
+      - name: Verify the launcher and throughput guard controls
+        run: |
+          set -o pipefail
+          dotnet tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll native-guard-checks --output "$RUNNER_TEMP/terrain-transition/native-guard-checks" 2>&1 | tee "$RUNNER_TEMP/terrain-transition/native-guard-checks.log"
+          dotnet tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll throughput-controller-checks --output "$RUNNER_TEMP/terrain-transition/throughput-controller-checks" 2>&1 | tee "$RUNNER_TEMP/terrain-transition/throughput-controller-checks.log"
+      - name: Import saved project resources
+        timeout-minutes: 8
+        run: |
+          bash .github/scripts/import-godot.sh "$GODOT_BIN" . "$RUNNER_TEMP/terrain-transition/import.log"
+          sha256sum --check --quiet "$RUNNER_TEMP/terrain-transition/source.sha256" "$RUNNER_TEMP/terrain-transition/compiled.sha256"
+      # Each mode uses the unchanged strict C# launcher limits and a separate
+      # process receipt. A failed native/semantic/identity check stops this
+      # sequence before the next mode; all evidence is still archived.
+      - name: Run exact reuse and targeted integration controls
+        timeout-minutes: 17
+        run: |
+          set -o pipefail
+          test ! -e override.cfg
+          for terrain_mode in terrain-transition-exact-reuse terrain-transition-reuse-lifecycle rings collision terrain-stop-settlement; do
+            test ! -e override.cfg
+            sha256sum --check --quiet "$RUNNER_TEMP/terrain-transition/source.sha256" "$RUNNER_TEMP/terrain-transition/compiled.sha256"
+            set +e
+            dotnet tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll "$terrain_mode" 2>&1 | tee "$RUNNER_TEMP/terrain-transition/$terrain_mode.runner.log"
+            terrain_pipeline_status=("${PIPESTATUS[@]}")
+            sha256sum --check --quiet "$RUNNER_TEMP/terrain-transition/source.sha256" "$RUNNER_TEMP/terrain-transition/compiled.sha256" 2>&1 | tee "$RUNNER_TEMP/terrain-transition/$terrain_mode.source-and-compiled-after-check.log"
+            terrain_hash_status=("${PIPESTATUS[@]}")
+            set -e
+            printf '%s\n' "mode=$terrain_mode" "runner_exit=${terrain_pipeline_status[0]}" "capture_exit=${terrain_pipeline_status[1]}" "source_and_compiled_check_exit=${terrain_hash_status[0]}" "source_and_compiled_capture_exit=${terrain_hash_status[1]}" > "$RUNNER_TEMP/terrain-transition/$terrain_mode.launcher-exits.txt"
+            if test "${terrain_pipeline_status[0]}" -ne 0; then exit "${terrain_pipeline_status[0]}"; fi
+            if test "${terrain_pipeline_status[1]}" -ne 0 || test "${terrain_hash_status[0]}" -ne 0 || test "${terrain_hash_status[1]}" -ne 0; then exit 1; fi
+          done
+      - name: Expose focused observations from preserved native stdout
+        if: always()
+        run: |
+          if test -d .godot/csharp_checks; then
+            find .godot/csharp_checks -type f -name '*.out.log' -exec grep -hE '^(STOP_SETTLEMENT|TRANSITION_IDENTITY_OBSERVATIONS|TRANSITION_REUSE_LIFECYCLE_OBSERVATIONS)' {} + || true
+          fi
+      - name: Preserve logs, native receipts, identities, and semantic reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: terrain-transition-exact-reuse-evidence
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            ${{ runner.temp }}/terrain-transition/
+            .godot/csharp_checks/**/*.json
+            .godot/csharp_checks/**/*.log
+            data/csharp_check_terrain-stop-settlement_latest.json
+            data/csharp_check_terrain-stop-settlement-coverage_latest.json
+            data/csharp_check_transition-identity_latest.json
+            data/csharp_check_transition-reuse-lifecycle_latest.json
+            data/csharp_check_rings_latest.json
+            data/csharp_check_collision_latest.json

@@ -542,6 +542,17 @@ public partial class MigrationChecks : Node
                 Require(mouths>=1 && mouths<=3 && underground,"Expected sparse exposed entrances and real underground geometry");
                 await Finish();return;
             }
+            if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"transition-reuse-lifecycle-only"))
+            {
+                _mode="transition-reuse-lifecycle";
+                using(var evidence=TerrainTransitionReuseLifecycleChecks.Run(Require))
+                {
+                    GD.Print("TRANSITION_REUSE_LIFECYCLE_OBSERVATIONS "+Json.Stringify(evidence));
+                    MigrationEvidence.Write(_mode,_checks,true,evidence);
+                }
+                GD.Print($"Transition reuse lifecycle checks passed: {_checks}.");
+                await Finish();return;
+            }
             if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"transition-identity-only"))
             {
                 _mode="transition-identity";
