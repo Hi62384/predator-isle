@@ -16,12 +16,12 @@
     {
       "path": "tools/csharp/CliffStartupFallbackChecks.cs",
       "base_blob": null,
-      "overlay_blob": "685d51f7126a6ecf1e87bf6fa5814c60f38e868b"
+      "overlay_blob": "bd8bff4bfa6774029a0dd5e8d697bee72ce0f629"
     },
     {
       "path": "tools/csharp/CollisionPreparationCheck.cs",
       "base_blob": "fb15ecea12a044bb400d2f973a89e1d8254e9ef0",
-      "overlay_blob": "de6d088a2212fd19a453fd511cb6d88d1c620afc"
+      "overlay_blob": "f32ea681c881066883ffd604db1f825a3969f269"
     }
   ],
   "candidate_runtime_overlays": [
@@ -335,7 +335,7 @@
     },
     {
       "source": "tools/csharp/CliffStartupFallbackChecks.cs",
-      "source_git_blob": "685d51f7126a6ecf1e87bf6fa5814c60f38e868b",
+      "source_git_blob": "bd8bff4bfa6774029a0dd5e8d697bee72ce0f629",
       "sidecar": "tools/csharp/CliffStartupFallbackChecks.cs.uid"
     },
     {

@@ -19,133 +19,225 @@ internal static class CliffStartupFallbackChecks
     private static readonly MethodInfo Setup=typeof(ChunkTerrain).GetMethod("SetupMaterials",BindingFlags.Instance|BindingFlags.NonPublic)
         ??throw new InvalidOperationException("Actual terrain material setup is unavailable.");
 
-    internal static D Run(Action<bool,string> require)
+    internal static D Run(Action<bool,string> require,D result)
     {
+        // The caller owns this result even when an assertion or cleanup throws.
+        // Only scalar values/arrays enter the report; no borrowed Resource is retained.
         using var cases=new A();
+        using var referenceObservations=new A();
         bool cachedBefore=ResourceLoader.HasCached(FallbackPath);
-        require(!cachedBefore,"The isolated startup fixture requires a process with no cached fallback cliff array.");
         bool deferred=false,cacheAbsentAfterSetup=false;
         long[] referencesBefore=Array.Empty<long>(),referencesAfter=Array.Empty<long>();
+        int[] gcBefore=Array.Empty<int>();
         Texture2D[] borrowed=Array.Empty<Texture2D>();
+        CliffNormalSettings? savedOwner=null;
+        CliffNormalLayer[] savedLayers=Array.Empty<CliffNormalLayer>();
         int layerComparisons=0;
         string[] canonicalLayers=Array.Empty<string>();
-        using(var owner=new Owner())
+        Exception? primary=null;
+        result["cases"]=cases;
+        result["reference_observations"]=referenceObservations;
+        result["functional_cases_passed"]=false;
+        result["fixture_body_completed"]=false;
+        result["owner_disposal_completed"]=false;
+        result["borrowed_texture_references_balanced"]=false;
+        result["renderer"]=RenderingServer.GetCurrentRenderingMethod();
+        result["adapter"]=RenderingServer.GetVideoAdapterName();
+        using(var compression=ProjectSettings.GetSetting("rendering/textures/vram_compression/compress_with_gpu"))
+            result["compression_with_gpu"]=compression;
+        result["scope"]="Actual detached ChunkTerrain.SetupMaterials and public refresh with saved world/ring/cliff resources. Four LOD materials; exact native layer bytes and cliff uniforms versus the unchanged builder. The first setup's cache/binding observation is captured before cases that intentionally load the fallback. Baseline is expected to fail only that optimization gate; all behavior assertions still execute. The handled invalid-collection exception proves initial fallback restoration and later prior-state preservation; no native error is suppressed. A native-null build's existing GD.PushError remains a failure path and is not deliberately induced here. No forced GC, memory threshold, timing acceptance, whole-game rendering or prior crash-cause claim. Counts and GC counters are observational at the listed case boundaries; collection does not excuse a count mismatch. Saved source root/layers stay managed-live through the unchanged terminal checks. Completed and partial observations are caller-owned and emitted on failure; body and cleanup exceptions remain distinct. Phase/report work adds diagnostic allocations and is not a performance measurement.";
+
+        void Update()
         {
-            var terrain=owner.Terrain;
-            var saved=terrain.cliff_normal_settings as CliffNormalSettings
-                ??throw new InvalidOperationException("Saved terrain did not provide built-in cliff settings.");
-            require(saved.GetType()==typeof(CliffNormalSettings)&&saved.layers.Count==6,
-                "The control must use the exact saved six-layer built-in configuration.");
-            borrowed=saved.layers.Select(layer=>layer.normal_texture
-                ??throw new InvalidOperationException("Saved cliff layer has no texture.")).ToArray();
-            referencesBefore=References(borrowed);
-
-            owner.Start(saved);
-            cacheAbsentAfterSetup=!ResourceLoader.HasCached(FallbackPath);
-            deferred=owner.Materials().All(material=>Texture(material)?.ResourcePath!=FallbackPath);
-            // Record the optimization observation without aborting the baseline.
-            // The mode hook makes it decisive after all behavior checks finish.
-            using(var item=new D{["case"]="saved_builtin",["initial_fallback_deferred"]=deferred,
-                ["fallback_cache_absent_after_setup"]=cacheAbsentAfterSetup,["lod_materials"]=terrain._lod_materials.Count})
-                cases.Add(item);
-            terrain._refresh_cliff_settings(true);owner.Remember();
-            var actual=terrain._cliff_array??throw new InvalidOperationException("Configured cliff build returned no array.");
-            require(actual.GetLayers()==6,"Saved startup did not construct its configured six-layer array.");
-            VerifyBindings(owner,actual,require);
-            using(var expected=saved.build_texture_array()
-                ??throw new InvalidOperationException("Unchanged canonical builder returned no comparison array."))
-                canonicalLayers=CompareLayers(actual,expected,require,ref layerComparisons);
-            using(var expected=saved.uniforms())VerifyUniforms(owner,expected,require);
-            using(var expected=saved.texture_signature())
-                require(expected.RecursiveEqual(terrain._cliff_texture_cache),"Startup changed the published texture signature.");
-            var signature=terrain._cliff_texture_cache;var uniforms=terrain._cliff_uniform_cache;
-            terrain._refresh_cliff_settings();owner.Remember();
-            require(ReferenceEquals(actual,terrain._cliff_array)&&ReferenceEquals(signature,terrain._cliff_texture_cache)&&
-                ReferenceEquals(uniforms,terrain._cliff_uniform_cache),"An unchanged refresh rebuilt or republished cliff data.");
-
-            owner.Start(null);
-            var fallback=RequireFallback(owner,require);
-            terrain._refresh_cliff_settings(true);owner.Remember();
-            VerifyBindings(owner,fallback,require);
-            require(terrain._cliff_array is null,"Absent configuration unexpectedly created a configured array.");
-            AddCase(cases,"absent_configuration",true);
-
-            var custom=owner.Own(new CliffRefreshFixture{State=State(owner,borrowed[0])});
-            VerifyCustom(owner,custom,custom.State,require);AddCase(cases,"custom_resource",true);
-            var derived=owner.Own(new CliffRefreshDerivedFixture{State=State(owner,borrowed[0])});
-            owner.Own((A)derived.layers);
-            VerifyCustom(owner,derived,derived.State,require);AddCase(cases,"derived_builtin_resource",true);
-
-            // A direct built-in call throws before any Godot error is emitted.
-            // The exception remains observable; the fixture handles only this
-            // intentionally invalid required collection, without filtering logs.
-            var invalid=owner.Own(new CliffNormalSettings());
-            owner.Own((A)invalid.layers);invalid.layers=null!;
-            owner.Start(invalid);
-            signature=terrain._cliff_texture_cache;uniforms=terrain._cliff_uniform_cache;
-            bool threw=false;
-            try{terrain._refresh_cliff_settings(true);}
-            catch(NullReferenceException){threw=true;}
-            owner.Remember();
-            require(threw,"Invalid built-in configuration no longer propagated its original managed failure.");
-            RequireFallback(owner,require);
-            require(terrain._cliff_array is null&&ReferenceEquals(signature,terrain._cliff_texture_cache)&&
-                ReferenceEquals(uniforms,terrain._cliff_uniform_cache),"Failed initial refresh published partial configured state.");
-            AddCase(cases,"failed_builtin_restores_fallback",true);
-
-            invalid.layers=saved.layers; // Borrow the unchanged source collection.
-            terrain._refresh_cliff_settings(true);owner.Remember();
-            var recovered=terrain._cliff_array??throw new InvalidOperationException("Corrected configuration did not recover.");
-            VerifyBindings(owner,recovered,require);
-            using(var expected=saved.build_texture_array()
-                ??throw new InvalidOperationException("Canonical recovery builder failed."))
-                CompareLayers(recovered,expected,require,ref layerComparisons);
-            using(var expected=invalid.uniforms())VerifyUniforms(owner,expected,require);
-            signature=terrain._cliff_texture_cache;uniforms=terrain._cliff_uniform_cache;
-            invalid.layers=null!;
-            threw=false;
-            try{terrain._refresh_cliff_settings(true);}
-            catch(NullReferenceException){threw=true;}
-            owner.Remember();
-            require(threw&&ReferenceEquals(recovered,terrain._cliff_array)&&
-                ReferenceEquals(signature,terrain._cliff_texture_cache)&&ReferenceEquals(uniforms,terrain._cliff_uniform_cache),
-                "A later failed refresh replaced the valid prior configured state.");
-            VerifyBindings(owner,recovered,require);
-            AddCase(cases,"recovery_and_later_failure_preserve_prior",true);
-
-            // A changed source between setup and first refresh cannot leave the
-            // deferred initial slot empty when its new configuration is absent.
-            owner.Start(saved);terrain.cliff_normal_settings=null;
-            terrain._refresh_cliff_settings(true);owner.Remember();
-            RequireFallback(owner,require);AddCase(cases,"source_removed_after_setup",true);
-
-            var empty=owner.Own(new CliffNormalSettings());owner.Own((A)empty.layers);
-            owner.Start(empty);terrain._refresh_cliff_settings(true);owner.Remember();
-            var neutral=terrain._cliff_array??throw new InvalidOperationException("Empty built-in settings lost their neutral array.");
-            require(neutral.GetLayers()==1,"Empty built-in settings changed the original neutral-layer count.");
-            VerifyBindings(owner,neutral,require);
-            using(var expected=empty.build_texture_array()
-                ??throw new InvalidOperationException("Canonical neutral builder failed."))
-                CompareLayers(neutral,expected,require,ref layerComparisons);
-            using(var expected=empty.uniforms())VerifyUniforms(owner,expected,require);
-            AddCase(cases,"empty_builtin_neutral_array",true);
+            result["fallback_cached_before"]=cachedBefore;
+            result["saved_builtin_initial_fallback_deferred"]=deferred;
+            result["saved_builtin_fallback_cache_absent_after_setup"]=cacheAbsentAfterSetup;
+            result["native_layer_comparisons"]=layerComparisons;
+            result["canonical_layer_sha256"]=canonicalLayers;
+            result["borrowed_texture_references_before"]=referencesBefore;
+            result["borrowed_texture_references_after"]=referencesAfter;
+            result["gc_collection_counts_before"]=gcBefore;
         }
-        referencesAfter=References(borrowed);
-        require(referencesBefore.AsSpan().SequenceEqual(referencesAfter),
-            "The fixture's completed startup/cleanup changed native reference counts on borrowed saved textures.");
-        require(borrowed.All(GodotObject.IsInstanceValid),"A saved source texture was disposed.");
-        GC.KeepAlive(borrowed);
-        return new D
+        void Observe(string phase)
         {
-            ["fallback_cached_before"]=cachedBefore,
-            ["saved_builtin_initial_fallback_deferred"]=deferred,
-            ["saved_builtin_fallback_cache_absent_after_setup"]=cacheAbsentAfterSetup,
-            ["functional_cases_passed"]=true,["cases"]=cases,
-            ["native_layer_comparisons"]=layerComparisons,["canonical_layer_sha256"]=canonicalLayers,
-            ["borrowed_texture_references_before"]=referencesBefore,["borrowed_texture_references_after"]=referencesAfter,
-            ["renderer"]=RenderingServer.GetCurrentRenderingMethod(),["adapter"]=RenderingServer.GetVideoAdapterName(),
-            ["scope"]="Actual detached ChunkTerrain.SetupMaterials and public refresh with saved world/ring/cliff resources. Four LOD materials; exact native layer bytes and cliff uniforms versus the unchanged builder. The first setup's cache/binding observation is captured before cases that intentionally load the fallback. Baseline is expected to fail only that optimization gate; all behavior assertions still execute. The handled invalid-collection exception proves initial fallback restoration and later prior-state preservation; no native error is suppressed. A native-null build's existing GD.PushError remains a failure path and is not deliberately induced here. No forced GC, memory threshold, timing acceptance, whole-game rendering or prior crash-cause claim."
-        };
+            Update();
+            using var item=ReferenceObservation(phase,borrowed);
+            referenceObservations.Add(item);
+            GD.Print("CLIFF_STARTUP_FALLBACK_PHASE "+Json.Stringify(item));
+            Console.Out.Flush();
+        }
+        Update();
+        try
+        {
+            require(!cachedBefore,"The isolated startup fixture requires a process with no cached fallback cliff array.");
+            using(var owner=new Owner())
+            {
+                try
+                {
+                    var terrain=owner.Terrain;
+                    var saved=terrain.cliff_normal_settings as CliffNormalSettings
+                        ??throw new InvalidOperationException("Saved terrain did not provide built-in cliff settings.");
+                    savedOwner=saved;savedLayers=saved.layers.ToArray();
+                    require(saved.GetType()==typeof(CliffNormalSettings)&&saved.layers.Count==6,
+                        "The control must use the exact saved six-layer built-in configuration.");
+                    borrowed=saved.layers.Select(layer=>layer.normal_texture
+                        ??throw new InvalidOperationException("Saved cliff layer has no texture.")).ToArray();
+                    referencesBefore=References(borrowed);
+                    gcBefore=Collections();
+                    result["saved_root_id"]=saved.GetInstanceId().ToString();
+                    result["saved_layer_ids"]=savedLayers.Select(layer=>layer.GetInstanceId().ToString()).ToArray();
+                    result["borrowed_texture_ids"]=borrowed.Select(texture=>texture.GetInstanceId().ToString()).ToArray();
+                    Observe("before_saved_startup");
+        
+                    owner.Start(saved);
+                    cacheAbsentAfterSetup=!ResourceLoader.HasCached(FallbackPath);
+                    deferred=owner.Materials().All(material=>Texture(material)?.ResourcePath!=FallbackPath);
+                    // Record the optimization observation without aborting the baseline.
+                    // The mode hook makes it decisive after all behavior checks finish.
+                    using(var item=new D{["case"]="saved_builtin",["initial_fallback_deferred"]=deferred,
+                        ["fallback_cache_absent_after_setup"]=cacheAbsentAfterSetup,["lod_materials"]=terrain._lod_materials.Count})
+                        cases.Add(item);
+                    terrain._refresh_cliff_settings(true);owner.Remember();
+                    var actual=terrain._cliff_array??throw new InvalidOperationException("Configured cliff build returned no array.");
+                    require(actual.GetLayers()==6,"Saved startup did not construct its configured six-layer array.");
+                    VerifyBindings(owner,actual,require);
+                    using(var expected=saved.build_texture_array()
+                        ??throw new InvalidOperationException("Unchanged canonical builder returned no comparison array."))
+                        canonicalLayers=CompareLayers(actual,expected,require,ref layerComparisons);
+                    using(var expected=saved.uniforms())VerifyUniforms(owner,expected,require);
+                    using(var expected=saved.texture_signature())
+                        require(expected.RecursiveEqual(terrain._cliff_texture_cache),"Startup changed the published texture signature.");
+                    var signature=terrain._cliff_texture_cache;var uniforms=terrain._cliff_uniform_cache;
+                    terrain._refresh_cliff_settings();owner.Remember();
+                    require(ReferenceEquals(actual,terrain._cliff_array)&&ReferenceEquals(signature,terrain._cliff_texture_cache)&&
+                        ReferenceEquals(uniforms,terrain._cliff_uniform_cache),"An unchanged refresh rebuilt or republished cliff data.");
+                    Observe("saved_builtin_completed");
+        
+                    owner.Start(null);
+                    var fallback=RequireFallback(owner,require);
+                    terrain._refresh_cliff_settings(true);owner.Remember();
+                    VerifyBindings(owner,fallback,require);
+                    require(terrain._cliff_array is null,"Absent configuration unexpectedly created a configured array.");
+                    AddCase(cases,"absent_configuration",true);Observe("absent_configuration_completed");
+        
+                    var custom=owner.Own(new CliffRefreshFixture{State=State(owner,borrowed[0])});
+                    VerifyCustom(owner,custom,custom.State,require);AddCase(cases,"custom_resource",true);Observe("custom_resource_completed");
+                    var derived=owner.Own(new CliffRefreshDerivedFixture{State=State(owner,borrowed[0])});
+                    owner.Own((A)derived.layers);
+                    VerifyCustom(owner,derived,derived.State,require);AddCase(cases,"derived_builtin_resource",true);Observe("derived_builtin_resource_completed");
+        
+                    // A direct built-in call throws before any Godot error is emitted.
+                    // The exception remains observable; the fixture handles only this
+                    // intentionally invalid required collection, without filtering logs.
+                    var invalid=owner.Own(new CliffNormalSettings());
+                    owner.Own((A)invalid.layers);invalid.layers=null!;
+                    owner.Start(invalid);
+                    signature=terrain._cliff_texture_cache;uniforms=terrain._cliff_uniform_cache;
+                    bool threw=false;
+                    try{terrain._refresh_cliff_settings(true);}
+                    catch(NullReferenceException){threw=true;}
+                    owner.Remember();
+                    require(threw,"Invalid built-in configuration no longer propagated its original managed failure.");
+                    RequireFallback(owner,require);
+                    require(terrain._cliff_array is null&&ReferenceEquals(signature,terrain._cliff_texture_cache)&&
+                        ReferenceEquals(uniforms,terrain._cliff_uniform_cache),"Failed initial refresh published partial configured state.");
+                    AddCase(cases,"failed_builtin_restores_fallback",true);Observe("failed_builtin_restores_fallback_completed");
+        
+                    invalid.layers=saved.layers; // Borrow the unchanged source collection.
+                    terrain._refresh_cliff_settings(true);owner.Remember();
+                    var recovered=terrain._cliff_array??throw new InvalidOperationException("Corrected configuration did not recover.");
+                    VerifyBindings(owner,recovered,require);
+                    using(var expected=saved.build_texture_array()
+                        ??throw new InvalidOperationException("Canonical recovery builder failed."))
+                        CompareLayers(recovered,expected,require,ref layerComparisons);
+                    using(var expected=invalid.uniforms())VerifyUniforms(owner,expected,require);
+                    signature=terrain._cliff_texture_cache;uniforms=terrain._cliff_uniform_cache;
+                    invalid.layers=null!;
+                    threw=false;
+                    try{terrain._refresh_cliff_settings(true);}
+                    catch(NullReferenceException){threw=true;}
+                    owner.Remember();
+                    require(threw&&ReferenceEquals(recovered,terrain._cliff_array)&&
+                        ReferenceEquals(signature,terrain._cliff_texture_cache)&&ReferenceEquals(uniforms,terrain._cliff_uniform_cache),
+                        "A later failed refresh replaced the valid prior configured state.");
+                    VerifyBindings(owner,recovered,require);
+                    AddCase(cases,"recovery_and_later_failure_preserve_prior",true);Observe("recovery_and_later_failure_preserve_prior_completed");
+        
+                    // A changed source between setup and first refresh cannot leave the
+                    // deferred initial slot empty when its new configuration is absent.
+                    owner.Start(saved);terrain.cliff_normal_settings=null;
+                    terrain._refresh_cliff_settings(true);owner.Remember();
+                    RequireFallback(owner,require);AddCase(cases,"source_removed_after_setup",true);Observe("source_removed_after_setup_completed");
+        
+                    Observe("before_empty_builtin_compression");
+                    var empty=owner.Own(new CliffNormalSettings());owner.Own((A)empty.layers);
+                    owner.Start(empty);terrain._refresh_cliff_settings(true);owner.Remember();
+                    var neutral=terrain._cliff_array??throw new InvalidOperationException("Empty built-in settings lost their neutral array.");
+                    require(neutral.GetLayers()==1,"Empty built-in settings changed the original neutral-layer count.");
+                    VerifyBindings(owner,neutral,require);
+                    using(var expected=empty.build_texture_array()
+                        ??throw new InvalidOperationException("Canonical neutral builder failed."))
+                        CompareLayers(neutral,expected,require,ref layerComparisons);
+                    using(var expected=empty.uniforms())VerifyUniforms(owner,expected,require);
+                    AddCase(cases,"empty_builtin_neutral_array",true);Observe("empty_builtin_neutral_array_completed");
+                    result["fixture_body_completed"]=true;
+                    Observe("before_owner_dispose");
+                }
+                catch(Exception error)
+                {
+                    // The using block can subsequently throw during disposal.
+                    // Keep the body exception before that cleanup begins.
+                    result["fixture_body_exception"]=error.ToString();
+                    Update();throw;
+                }
+            }
+            result["owner_disposal_completed"]=true;
+            referencesAfter=References(borrowed);
+            result["borrowed_texture_references_balanced"]=referencesBefore.AsSpan().SequenceEqual(referencesAfter);
+            Observe("after_owner_dispose");
+            require(referencesBefore.AsSpan().SequenceEqual(referencesAfter),
+                "The fixture's completed startup/cleanup changed native reference counts on borrowed saved textures.");
+            require(borrowed.All(GodotObject.IsInstanceValid),"A saved source texture was disposed.");
+            result["functional_cases_passed"]=true;
+            return result;
+        }
+        catch(Exception error)
+        {
+            primary=error;result["fixture_exception"]=error.ToString();Update();throw;
+        }
+        finally
+        {
+            try
+            {
+                // Capture even when a body, disposal or terminal assertion fails.
+                // Invalid wrappers are explicit; they are never queried for native counts.
+                using var final=ReferenceObservation("fixture_exit",borrowed);
+                referenceObservations.Add(final);
+                result["saved_root_valid_at_exit"]=savedOwner is not null&&GodotObject.IsInstanceValid(savedOwner);
+                result["saved_layer_valid_at_exit"]=savedLayers.Select(layer=>GodotObject.IsInstanceValid(layer)?1:0).ToArray();
+                result["gc_collection_counts_at_exit"]=Collections();
+                Update();
+            }
+            catch(Exception observationError)
+            {
+                result["exit_observation_exception"]=observationError.ToString();
+                if(primary is null)throw;
+            }
+            finally
+            {
+                GC.KeepAlive(savedOwner);GC.KeepAlive(savedLayers);GC.KeepAlive(borrowed);
+            }
+        }
+    }
+
+    private static int[] Collections()=>new[]{GC.CollectionCount(0),GC.CollectionCount(1),GC.CollectionCount(2)};
+    private static D ReferenceObservation(string phase,Texture2D[] textures)
+    {
+        var valid=textures.Select(GodotObject.IsInstanceValid).ToArray();
+        var counts=textures.Select((texture,index)=>valid[index]?(long)texture.GetReferenceCount():-1L).ToArray();
+        return new D{["phase"]=phase,["texture_native_reference_counts"]=counts,
+            ["texture_valid"]=valid.Select(value=>value?1:0).ToArray(),["gc_collection_counts"]=Collections(),
+            ["invalid_reference_count_sentinel"]=-1};
     }
 
     private static void AddCase(A cases,string name,bool passed)

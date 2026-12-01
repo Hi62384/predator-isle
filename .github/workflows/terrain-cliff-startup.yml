@@ -41,7 +41,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           path: candidate
-          fetch-depth: 3
+          fetch-depth: 5
           persist-credentials: false
       - name: Create the exact original runtime control from the fetched objects
         run: |
@@ -62,8 +62,14 @@ jobs:
           mkdir -p "$evidence/administrative" "$evidence/compiled/baseline" "$evidence/compiled/candidate" "$evidence/proposal"
           echo "CLIFF_EVIDENCE=$evidence" >> "$GITHUB_ENV"
           base=d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+          prior_result=97cef2336d3d91d1c2f58955a2ff99b797283efb
+          prior_native=ea82db2d54eddc4c7d87eca21660522b80c5af0d
           failed_activation=456ce80d8a6136310273747226fbb0018b9c4628
-          test "$(git -C candidate rev-parse HEAD^)" = "$failed_activation"
+          test "$(git -C candidate rev-parse HEAD^)" = "$prior_result"
+          test "$(git -C candidate rev-parse "$prior_result^{tree}")" = 1d29063d32e75f9a6f023ff13fe1bdf4549614fa
+          test "$(git -C candidate rev-parse "$prior_result^")" = "$prior_native"
+          test "$(git -C candidate rev-parse "$prior_native^{tree}")" = 2660ea93c2e4dc27c4964dcaf6056703197d1a65
+          test "$(git -C candidate rev-parse "$prior_native^")" = "$failed_activation"
           test "$(git -C candidate rev-parse "$failed_activation^{tree}")" = 3f71f18252d450c7870675b0b76f78d08fc18e4c
           test "$(git -C candidate rev-parse "$failed_activation^")" = "$base"
           test "$(git -C candidate rev-parse "$base^{tree}")" = 9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325
@@ -73,15 +79,15 @@ jobs:
           test -z "$(git -C candidate status --porcelain)"
           test -z "$(git -C baseline status --porcelain)"
           git -C candidate worktree list --porcelain > "$evidence/administrative/worktrees.txt"
-          git -C candidate diff --name-only "$failed_activation" HEAD -- | LC_ALL=C sort > "$evidence/administrative/actual-continuation-delta.txt"
+          git -C candidate diff --name-only "$prior_result" HEAD -- | LC_ALL=C sort > "$evidence/administrative/actual-continuation-delta.txt"
           cat > "$evidence/administrative/expected-continuation-delta.txt" <<'PATHS'
+          .github/diagnostics/cliff-startup-validation/Program.cs
           .github/diagnostics/cliff-startup-validation/generated-csharp-uids.json
-          .github/diagnostics/cliff-startup-validation/guard-import-uids.py
           .github/diagnostics/cliff-startup-validation/manifest.json
+          .github/diagnostics/cliff-startup-validation/source-contract.json
           .github/workflows/terrain-cliff-startup.yml
-          docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/README.md
-          docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/job.log
-          docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/result.json
+          tools/csharp/CliffStartupFallbackChecks.cs
+          tools/csharp/CollisionPreparationCheck.cs
           PATHS
           LC_ALL=C sort -o "$evidence/administrative/expected-continuation-delta.txt" "$evidence/administrative/expected-continuation-delta.txt"
           diff -u "$evidence/administrative/expected-continuation-delta.txt" "$evidence/administrative/actual-continuation-delta.txt"
@@ -98,6 +104,11 @@ jobs:
           .github/diagnostics/cliff-startup-validation/runtime-proposal.json
           .github/diagnostics/cliff-startup-validation/source-contract.json
           .github/workflows/terrain-cliff-startup.yml
+          docs/terrain-repair/recovery/focused-regressions/cliff-startup-component-failure/README.md
+          docs/terrain-repair/recovery/focused-regressions/cliff-startup-component-failure/engine.log
+          docs/terrain-repair/recovery/focused-regressions/cliff-startup-component-failure/job.log
+          docs/terrain-repair/recovery/focused-regressions/cliff-startup-component-failure/result.json
+          docs/terrain-repair/recovery/focused-regressions/cliff-startup-component-failure/selected-evidence.json
           docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/README.md
           docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/job.log
           docs/terrain-repair/recovery/focused-regressions/cliff-startup-import-failure/result.json
@@ -110,20 +121,20 @@ jobs:
           LC_ALL=C sort -o "$evidence/administrative/expected-delta.txt" "$evidence/administrative/expected-delta.txt"
           diff -u "$evidence/administrative/expected-delta.txt" "$evidence/administrative/actual-delta.txt"
           helper="$GITHUB_WORKSPACE/candidate/.github/diagnostics/cliff-startup-validation"
-          test "$(git hash-object "$helper/Program.cs")" = b7945949a22c8aec12bfd9394b7925eab0a57823
+          test "$(git hash-object "$helper/Program.cs")" = 1746a0f9964fe9cbfc7ac5207ebd86d045e4343a
           test "$(git hash-object "$helper/Checks.cs")" = 16b299752b495be71c5da5072d00d1400234463c
           test "$(git hash-object "$helper/CliffStartupValidation.csproj")" = c658bf32c19e7d2335f035f7ea182b2aebc960c4
-          test "$(git hash-object "$helper/source-contract.json")" = 96f14434e293796cd94a419cfff4353ed8a290a8
+          test "$(git hash-object "$helper/source-contract.json")" = 823fedce29097c17f67ecbfc9996a1fc556d7f0f
           test "$(git hash-object "$helper/run-components.sh")" = b1eea6d1881aa3b3027aeb18db80c1134c7473fc
           test "$(git hash-object "$helper/runtime-proposal.json")" = 19be7e5a5cbfb2e15a1dfa1ec7d6a98d6cd56a3b
-          test "$(git hash-object "$helper/generated-csharp-uids.json")" = 767db4b46477cbab8cdca180255cf9572c5c6e9f
+          test "$(git hash-object "$helper/generated-csharp-uids.json")" = 02ef14a04fa99aed0e6c20c57f704feba471a044
           test "$(git hash-object "$helper/guard-import-uids.py")" = eb97a7a46503fad1258670834c157b89dbf4db19
           test "$(git -C candidate hash-object scripts/csharp/terrain/ChunkTerrainStartup.cs)" = 7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7
           test "$(git -C candidate hash-object scripts/csharp/terrain/ChunkTerrainMaterials.cs)" = 8f78d4ad108ba206b472b4acc65ce2b2354dddaf
           test "$(git -C baseline hash-object scripts/csharp/terrain/ChunkTerrainStartup.cs)" = 305eab0fae4c4683fa5bc2c11572217be51a66a0
           test "$(git -C baseline hash-object scripts/csharp/terrain/ChunkTerrainMaterials.cs)" = cb00c2b2442b0e9b2ad6bfa4e8a089179f58e2bd
-          test "$(git -C candidate hash-object tools/csharp/CliffStartupFallbackChecks.cs)" = 685d51f7126a6ecf1e87bf6fa5814c60f38e868b
-          test "$(git -C candidate hash-object tools/csharp/CollisionPreparationCheck.cs)" = de6d088a2212fd19a453fd511cb6d88d1c620afc
+          test "$(git -C candidate hash-object tools/csharp/CliffStartupFallbackChecks.cs)" = bd8bff4bfa6774029a0dd5e8d697bee72ce0f629
+          test "$(git -C candidate hash-object tools/csharp/CollisionPreparationCheck.cs)" = f32ea681c881066883ffd604db1f825a3969f269
           test "$(git -C candidate hash-object tools/csharp-runner/Program.cs)" = 7acf2e9e2cb966648778fab927a8bdaf162f1f33
           for role in baseline candidate; do
             test ! -e "$role/override.cfg"
@@ -270,14 +281,75 @@ jobs:
               "$evidence/administrative/$role.uids-after-import.json" "$evidence/administrative/$role.generated-uids.sha256"
             cat "$evidence/administrative/$role.generated-uids.sha256" >> "$evidence/administrative/$role.source.sha256"
           done
-      - name: Install and identify the actual software Compatibility display
+      - name: Provision and identify Compatibility plus its auxiliary compression device
         timeout-minutes: 5
         run: |
           set -euo pipefail
+          inventory_vulkan() {
+            python3 -B - "$CLIFF_EVIDENCE/administrative/vulkan-$1.json" "$1" <<'PY'
+          import base64,hashlib,json,os,pathlib,subprocess,sys
+          destination=pathlib.Path(sys.argv[1]);phase=sys.argv[2]
+          packages=("libvulkan1","mesa-vulkan-drivers","vulkan-tools")
+          query=subprocess.run(["dpkg-query","-W","-f=${Package}\t${Version}\t${Status}\n",*packages],
+                               stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=15)
+          if len(query.stdout)+len(query.stderr)>65536:raise SystemExit("Vulkan package inventory exceeds64KiB")
+          roots=[pathlib.Path("/etc/vulkan/icd.d"),pathlib.Path("/usr/share/vulkan/icd.d")]
+          rows=[]
+          for root in roots:
+              paths=sorted(root.glob("*.json")) if root.is_dir() else []
+              if len(paths)>64:raise SystemExit("Vulkan ICD inventory exceeds64 files in a root")
+              for path in paths:
+                  row={"path":str(path),"symlink":path.is_symlink()}
+                  if path.is_symlink():
+                      row["link_target"]=os.readlink(path)
+                  elif path.is_file():
+                      with path.open("rb") as stream:raw=stream.read(16385)
+                      if len(raw)>16384:raise SystemExit("Vulkan ICD manifest exceeds16KiB")
+                      row.update(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest(),
+                                 content_base64=base64.b64encode(raw).decode("ascii"))
+                  else:row["non_regular"]=True
+                  rows.append(row)
+          value={"phase":phase,"packages_command_exit":query.returncode,
+                 "packages_stdout":query.stdout.decode("utf-8"),"packages_stderr":query.stderr.decode("utf-8"),
+                 "icd_roots":[{"path":str(root),"exists":root.is_dir()} for root in roots],"icds":rows,
+                 "selected_environment":{key:os.environ.get(key) for key in
+                    ("VK_DRIVER_FILES","VK_ICD_FILENAMES","VK_ADD_DRIVER_FILES","VK_LOADER_DRIVERS_SELECT","VK_LOADER_DRIVERS_DISABLE")},
+                 "scope":"Read-only package/default-system-ICD inventory. Missing before-install packages are recorded, not inferred as the prior failure's cause. No Godot, scene, cache warmup, or native acceptance."}
+          with destination.open("x",encoding="utf-8") as output:json.dump(value,output,indent=2);output.write("\n")
+          PY
+          }
+          inventory_vulkan before-install
           sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-utils
-          dpkg-query -W xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-utils > "$CLIFF_EVIDENCE/administrative/display-packages.txt"
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-utils libvulkan1 mesa-vulkan-drivers vulkan-tools
+          inventory_vulkan after-install
+          dpkg-query -W xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-utils libvulkan1 mesa-vulkan-drivers vulkan-tools > "$CLIFF_EVIDENCE/administrative/display-packages.txt"
           xvfb-run -a glxinfo -B > "$CLIFF_EVIDENCE/administrative/display.txt" 2>&1
+          mapfile -t icds < <(find /usr/share/vulkan/icd.d -maxdepth 1 -type f -name 'lvp_icd*.json' | LC_ALL=C sort)
+          test "${#icds[@]}" -eq 1
+          export VK_DRIVER_FILES="${icds[0]}"
+          export VK_ICD_FILENAMES="${icds[0]}"
+          runtime="$RUNNER_TEMP/cliff-vulkan-runtime"
+          test ! -e "$runtime"
+          mkdir -m 700 "$runtime"
+          export XDG_RUNTIME_DIR="$runtime"
+          sha256sum "$(command -v vulkaninfo)" "$VK_DRIVER_FILES" > "$CLIFF_EVIDENCE/administrative/vulkan-capability-inputs.sha256"
+          inventory_vulkan selected-device
+          set +e
+          timeout --signal=TERM --kill-after=5s 30s xvfb-run -a vulkaninfo --summary \
+            > "$CLIFF_EVIDENCE/administrative/vulkan-capability.out.log" \
+            2> "$CLIFF_EVIDENCE/administrative/vulkan-capability.err.log"
+          capability_status=$?
+          set -e
+          printf '{"exit_code":%s,"deadline_seconds":30,"scope":"One non-Godot Vulkan capability probe; not a game validation or cache warmup."}\n' "$capability_status" \
+            > "$CLIFF_EVIDENCE/administrative/vulkan-capability-exit.json"
+          test "$capability_status" -eq 0
+          grep -Eq '^[[:space:]]*VK_KHR_surface[[:space:]]*:' "$CLIFF_EVIDENCE/administrative/vulkan-capability.out.log"
+          if grep -Eiq '(^|[[:space:]])ERROR([[:space:]:]|$)' "$CLIFF_EVIDENCE/administrative/vulkan-capability.out.log" "$CLIFF_EVIDENCE/administrative/vulkan-capability.err.log"; then
+            printf '%s\n' 'Vulkan capability probe emitted an error; original logs are retained.' >&2
+            exit 1
+          fi
+          printf 'VK_DRIVER_FILES=%s\nVK_ICD_FILENAMES=%s\nXDG_RUNTIME_DIR=%s\n' \
+            "$VK_DRIVER_FILES" "$VK_ICD_FILENAMES" "$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
       - name: Pin immutable compiled inputs before any component process
         run: |
           set -euo pipefail
@@ -339,6 +411,13 @@ jobs:
                           optional.extend(sorted(directory.glob("*.engine.log")))
           selected += [root/"administrative/baseline.uids-after-import.json",
                        root/"administrative/candidate.uids-after-import.json"]
+          selected += [root/"administrative/vulkan-before-install.json",
+                       root/"administrative/vulkan-after-install.json",
+                       root/"administrative/vulkan-selected-device.json",
+                       root/"administrative/vulkan-capability-exit.json",
+                       root/"administrative/vulkan-capability.out.log",
+                       root/"administrative/vulkan-capability.err.log",
+                       root/"administrative/vulkan-capability-inputs.sha256"]
           selected += optional
           selected += [root/"uid-guard-checks.json",root/"adjudicator-checks.json",root/"administrative/validator-build.log",
                        root/"administrative/baseline-build.log",root/"administrative/candidate-build.log"]

@@ -22,13 +22,13 @@
       "group": "fixture",
       "path": "tools/csharp/CliffStartupFallbackChecks.cs",
       "base_git_blob": null,
-      "proposed_git_blob": "685d51f7126a6ecf1e87bf6fa5814c60f38e868b"
+      "proposed_git_blob": "bd8bff4bfa6774029a0dd5e8d697bee72ce0f629"
     },
     {
       "group": "fixture",
       "path": "tools/csharp/CollisionPreparationCheck.cs",
       "base_git_blob": "fb15ecea12a044bb400d2f973a89e1d8254e9ef0",
-      "proposed_git_blob": "de6d088a2212fd19a453fd511cb6d88d1c620afc"
+      "proposed_git_blob": "f32ea681c881066883ffd604db1f825a3969f269"
     },
     {
       "group": "fixture",
@@ -94,5 +94,19 @@
     "data/csharp_check_cliff-refresh-lifetime_latest.json",
     "data/csharp_runner_latest.json"
   ],
-  "exclusions": "No original ownership or transition-only runtime delta; no performance acceptance, broad rendering, memory allowance increase, or fixture changes."
+  "exclusions": "No original ownership or transition-only runtime delta; no performance acceptance, broad rendering, memory allowance increase, saved-setting change, or functional assertion relaxation. Only the separately recorded fixture observation revision is permitted.",
+  "fixture_observation_revision": {
+    "prior_fixture_blobs": [
+      "685d51f7126a6ecf1e87bf6fa5814c60f38e868b",
+      "de6d088a2212fd19a453fd511cb6d88d1c620afc"
+    ],
+    "current_fixture_blobs": [
+      "bd8bff4bfa6774029a0dd5e8d697bee72ce0f629",
+      "f32ea681c881066883ffd604db1f825a3969f269"
+    ],
+    "purpose": "Preserve partial/completed functional observations, per-case native texture reference counts and GC counts, source-owner validity, body and escaping exception text on unexpected failure.",
+    "native_acceptance": "All original21 require sites, expected original optimization-only native1 gate, actual native errors and limits remain decisive. Caller-owned false semantic is emitted for unexpected failure; it is not an expected-control pass.",
+    "ownership": "Saved source root/layers are explicitly managed-live through the unchanged comparison; no new native owner, borrowed Resource disposal or forced GC.",
+    "source_proposal_manifest_scope": "The original19be proposal remains historical provenance for the frozen two-file runtime change and original fixture; these two revised fixture pins supersede only its observation/error-reporting implementation."
+  }
 }
