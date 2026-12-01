@@ -208,6 +208,40 @@ internal static class TerrainSchedulingRepairChecks
             .Select(key=>new TerrainRingLayout.Patch(key,32,default)).ToArray();
         var independent=new TerrainRingLayout.Patch(new Vector3I(-1,0,0),32,default);
         var desired=children.Append(independent).ToArray();
+        // Each transferred fine tile changes exactly one owned parent cell.
+        // Check the production selector and actual topology index coverage,
+        // including negative parent coordinates and a previously masked parent.
+        foreach(var p in new[]{parent,new TerrainRingLayout.Patch(new Vector3I(-3,-2,1),160,default)})
+        {
+            var owned=p;
+            var topology=new TerrainRingTopology();
+            var childKeys=TerrainRingLayout.Children(p.Key);
+            for(int index=0;index<childKeys.Length-1;index++)
+            {
+                var child=new TerrainRingLayout.Patch(childKeys[index],32,default);
+                var old=owned;
+                require(TerrainLocalPublication.TryCellTransfer(new[]{old},child,out var transfer),
+                    "A ready full child could not independently remask its immediate parent.");
+                owned=transfer.Remainder;
+                require(transfer.Parent==old&&transfer.Child==child&&
+                    owned.Hole.CoveredBits==(old.Hole.CoveredBits|(1u<<index)),
+                    "A cell transfer modified unrelated parent ownership.");
+                require(!owned.Contains(child.OriginX+16,child.OriginZ+16),
+                    "A transferred child still overlapped its coarse parent.");
+                var grid=topology.Get(20,true,owned.Hole);
+                require(grid.Indices.Length==20*20*6*(24-index)/25,
+                    "The actual remasked mesh still submitted triangles from a transferred cell.");
+                for(int cell=0;cell<childKeys.Length;cell++)
+                {
+                    var key=childKeys[cell];
+                    require(owned.Contains(key.X*32+16,key.Y*32+16)==(cell>index),
+                        "An independent ownership transfer left a hole or duplicate in another child cell.");
+                }
+            }
+            var last=new TerrainRingLayout.Patch(childKeys[^1],32,default);
+            require(!TerrainLocalPublication.TryCellTransfer(new[]{owned},last,out _),
+                "A fully masked parent should use the normal retirement transaction.");
+        }
         var dependencies=TerrainPublicationDependencies.Build(new[]{parent},desired);
         require(children.Select(p=>dependencies[p]).Distinct().Count()==1&&
             dependencies[independent]!=dependencies[children[0]],

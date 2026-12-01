@@ -14,6 +14,53 @@ internal static class TerrainLocalPublication
         public bool Touches(Rectangle b)=>((X1==b.X0||X0==b.X1)&&Math.Min(Z1,b.Z1)>Math.Max(Z0,b.Z0))||((Z1==b.Z0||Z0==b.Z1)&&Math.Min(X1,b.X1)>Math.Max(X0,b.X0));
         public double IntersectionArea(Rectangle b)=>Math.Max(0,Math.Min(X1,b.X1)-Math.Max(X0,b.X0))*Math.Max(0,Math.Min(Z1,b.Z1)-Math.Max(Z0,b.Z0));
     }
+    /// <summary>A single full child takes exactly one immediate-parent cell.
+    /// The remaining parent's immutable sample lattice can be remasked.
+    /// Other cases retain the conservative general replacement closure.</summary>
+    internal readonly record struct CellTransfer(TerrainRingLayout.Patch Parent,
+        TerrainRingLayout.Patch Child,TerrainRingLayout.Patch Remainder);
+
+    internal static bool TryCellTransfer(TerrainRingLayout.Patch[] published,
+        TerrainRingLayout.Patch child,out CellTransfer transfer)
+    {
+        transfer=default;
+        if(!child.Hole.Empty||child.Key.Z<0)return false;
+        var parentKey=TerrainRingLayout.Parent(child.Key);
+        TerrainRingLayout.Patch? owner=null;
+        foreach(var patch in published)
+        {
+            if(patch.Key==child.Key)return false;
+            if(patch.Key==parentKey)owner=patch;
+        }
+        if(owner is not {} parent||parent.Size!=child.Size*TerrainRingLayout.Nesting)return false;
+        int x=child.Key.X-parent.Key.X*TerrainRingLayout.Nesting;
+        int z=child.Key.Y-parent.Key.Y*TerrainRingLayout.Nesting;
+        if(x<0||x>=TerrainRingLayout.Nesting||z<0||z>=TerrainRingLayout.Nesting||
+            parent.Hole.Covers(x,z))return false;
+        uint covered=parent.Hole.CoveredBits|(1u<<(z*TerrainRingLayout.Nesting+x));
+        // A completely replaced parent already has a minimal ordinary closure.
+        if(covered==TerrainRingResidency.AllCells)return false;
+        var remainder=parent with
+        {
+            Hole=TerrainRingLayout.Mask.FromVisible(TerrainRingResidency.AllCells&~covered),
+            ExactGroundCells=parent.LocalGround?parent.ExactGroundCells&~covered:parent.ExactGroundCells
+        };
+        var region=new Rectangle(child.OriginX,child.OriginZ,child.OriginX+child.Size,child.OriginZ+child.Size);
+        foreach(var other in published)
+        {
+            if(other==parent)continue;
+            if(other.OriginX>region.X1||other.OriginX+other.Size<region.X0||
+                other.OriginZ>region.Z1||other.OriginZ+other.Size<region.Z0)continue;
+            foreach(var rect in other.OwnedRegions())
+            {
+                var world=new Rectangle(other.OriginX+rect.Position.X,other.OriginZ+rect.Position.Y,
+                    other.OriginX+rect.End.X,other.OriginZ+rect.End.Y);
+                if(region.Overlaps(world)||Math.Abs(child.Key.Z-other.Key.Z)>1&&region.Touches(world))return false;
+            }
+        }
+        transfer=new(parent,child,remainder);return true;
+    }
+
     internal static TerrainRingLayout.Patch[]? Select(TerrainRingLayout.Patch[] published,TerrainRingLayout.Patch[] requested,HashSet<TerrainRingLayout.Patch> ready,Func<bool>? cancelled=null, int additionBudget=int.MaxValue, HashSet<TerrainRingLayout.Patch>? entranceGroup=null,
         IReadOnlyList<HashSet<TerrainRingLayout.Patch>>? entranceGroups=null)
     {

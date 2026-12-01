@@ -18,3 +18,7 @@ Added C# regression assertions for preemption capacity, independent ready public
 ## Remaining work before merging
 
 Local transfer of individual child cells from a coarse parent, actual native collision/seam-safe remasks, independent admission of ready transactions when an entrance transaction is blocked, incremental stitching, safe movement-aware transaction preservation, preview retirement and actual scene inventory, full ownership diagnostics/export and matched rendered movement benchmarks. Do not treat this checkpoint as completion of the overhaul.
+
+## Checkpoint 2: immediate-parent cell ownership
+
+Added a bounded temporary remask inventory (one pending mask per immediate parent, at most four in total). An ordinary full child can transfer its exact parent cell while the parent retains its other cells, using the established numerical-product reuse, collision preparation and atomic scene publication paths. The selector rejects nonadjacent LOD boundaries and overlapping other owners, and routes known entrance/rim support through the conservative transaction path. Added regression assertions for mask and actual topology index ownership at positive and negative coordinates. The final native geometry, collision and movement verification remains required. This implementation deliberately handles full immediate children first; partial children and multi-level replacement closures still use the general selector. No change is made to cave generation.
