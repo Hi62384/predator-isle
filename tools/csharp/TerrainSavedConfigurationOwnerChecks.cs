@@ -15,6 +15,7 @@ internal static class TerrainSavedConfigurationOwnerChecks
 {
     internal static D Run(Action<bool,string> require)
     {
+        int immediateCases=VerifyImmediateOwnership(require);
         using var owner=new TerrainSavedConfigurationOwner();
         using var nativeOwner=new A{owner};
         var roots=new Dictionary<string,Resource>(StringComparer.Ordinal);
@@ -110,11 +111,102 @@ internal static class TerrainSavedConfigurationOwnerChecks
         }
         return new D{["fixed_slots"]=slots,["retained_references_before_replace"]=references,
             ["unique_retained_resources_before_replace"]=resources.Length,["fixed_texture_resources"]=textures.Length,
-            ["retained_image_views"]=0,["owner_free_gc_intervals"]=4,["replace_paths_exercised"]=replacements,
+            ["retained_image_views"]=0,["immediate_exact_ownership_cases"]=immediateCases,
+            ["owner_free_gc_intervals"]=4,["replace_paths_exercised"]=replacements,
             ["same_root_child_refresh"]=childRefresh,
             ["exact_storage_bytes_preserved"]=true,["native_owner_during_dispose"]=true,
             ["borrowed_resources_valid_after_release"]=true,["repeated_owner_dispose_safe"]=true,
             ["scope"]="Actual fixed default constructors, native/managed source retention and exact storage bytes; unchanged clone/override behavior; both Replace paths; tracked-owner cleanup while native-retained. Owner-level unload ordering simulated; not actual collectible-editor reload or proof of the separate exit139 cause."};
+    }
+
+    // These checks run before the existing forced-GC intervals. Garbage
+    // collection must not be required to balance a holder's native references.
+    private static int VerifyImmediateOwnership(Action<bool,string> require)
+    {
+        var holderType=typeof(TerrainSavedConfigurationOwner).GetNestedType("HeldGraph",BindingFlags.NonPublic)
+            ??throw new InvalidOperationException("Missing actual saved graph holder");
+        var constructor=holderType.GetConstructor(BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public,
+            null,new[]{typeof(Resource)},null)
+            ??throw new InvalidOperationException("Missing actual saved graph constructor");
+        IDisposable CreateSaved(Resource root)=>(IDisposable)constructor.Invoke(new object[]{root});
+        IDisposable CreateScope(Resource root)
+        {
+            var scope=new TerrainResourceScope();
+            try{scope.Retain(root);return scope;}
+            catch{scope.Dispose();throw;}
+        }
+
+        using(var leaf=new Resource())
+        {
+            CheckImmediateGraph(new[]{leaf},CreateSaved,"saved leaf",require);
+            CheckImmediateGraph(new[]{leaf},CreateScope,"scope leaf",require);
+        }
+
+        using var root=new TerrainResourceScopeFixture();
+        using var direct=new Resource();
+        using var arrayOnly=new Resource();
+        using var dictionaryOnly=new Resource();
+        using var outerArray=root.nested_array;
+        using var outerDictionary=root.nested_dictionary;
+        using var innerDictionary=new D();
+        using var innerArray=new A();
+        root.direct=direct;
+        // Exercise recursive dictionary-in-array, array-in-dictionary and
+        // shared resources without leaving any owning fixture Variants live.
+        using(Variant key="direct")using(Variant value=direct)innerDictionary[key]=value;
+        using(Variant key="array_child")using(Variant value=arrayOnly)innerDictionary[key]=value;
+        using(Variant value=innerDictionary)outerArray.Add(value);
+        using(Variant value=dictionaryOnly)innerArray.Add(value);
+        using(Variant value=arrayOnly)innerArray.Add(value);
+        using(Variant key="dictionary_child")using(Variant value=innerArray)outerDictionary[key]=value;
+        try
+        {
+            var graph=new Resource[]{root,direct,arrayOnly,dictionaryOnly};
+            // Repeat to expose accumulation or incorrect deduplication.
+            for(int cycle=0;cycle<3;cycle++)
+            {
+                CheckImmediateGraph(graph,CreateSaved,"saved nested graph",require);
+                CheckImmediateGraph(graph,CreateScope,"scope nested graph",require);
+            }
+        }
+        finally
+        {
+            root.direct=null;
+            outerArray.Clear();outerDictionary.Clear();
+            innerDictionary.Clear();innerArray.Clear();
+        }
+        return 8;
+    }
+
+    private static void CheckImmediateGraph(Resource[] graph,Func<Resource,IDisposable> create,
+        string label,Action<bool,string> require)
+    {
+        static int[] Collections()=>new[]{GC.CollectionCount(0),GC.CollectionCount(1),GC.CollectionCount(2)};
+        static long[] Counts(Resource[] resources)=>resources.Select(resource=>(long)resource.GetReferenceCount()).ToArray();
+        var gcBefore=Collections();
+        var before=Counts(graph);
+        long[] retained;
+        int count;
+        int[] gcRetained;
+        var holder=create(graph[0]);
+        try
+        {
+            count=holder is TerrainResourceScope scope?scope.Count:TerrainSavedConfigurationOwner.RetainedBySlot(holder);
+            retained=Counts(graph);
+            gcRetained=Collections();
+        }
+        finally{holder.Dispose();}
+        var after=Counts(graph);
+        var gcAfter=Collections();
+        string counts=$"{label}: {string.Join(",",before)} -> {string.Join(",",retained)} -> {string.Join(",",after)}";
+        require(gcBefore.SequenceEqual(gcRetained)&&gcBefore.SequenceEqual(gcAfter),
+            "Immediate ownership fixture collected during its measurement: "+counts);
+        require(count==graph.Length&&retained.SequenceEqual(before.Select(value=>value+1)),
+            "A holder must retain exactly one native reference per unique resource: "+counts);
+        require(after.SequenceEqual(before)&&graph.All(GodotObject.IsInstanceValid),
+            "Holder disposal must immediately balance every native reference: "+counts);
+        holder.Dispose();
+        require(Counts(graph).SequenceEqual(before),"Repeated holder disposal changed a borrowed resource: "+counts);
     }
 
     private static D VerifySameRootChildRefresh(TerrainSavedConfigurationOwner owner,

@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using A=Godot.Collections.Array;
 
 namespace PredatorIsle.Terrain;
 
@@ -24,13 +25,24 @@ internal sealed class TerrainResourceScope : IDisposable
         ObjectDisposedException.ThrowIf(disposed,this);
         if(!seen.Add(resource.GetInstanceId()))return resource;
         managed.Add(resource);
-        native.Add(resource);
-        foreach(var property in resource.GetPropertyList())
+        // Keep only the native Array's reference, not the implicit owning
+        // Variant created to add the Resource to that Array.
+        using(Variant reference=resource)native.Add(reference);
+        using A properties=(A)resource.GetPropertyList();
+        using Variant usageKey="usage";
+        using Variant nameKey="name";
+        for(int i=0;i<properties.Count;i++)
         {
-            if((property["usage"].AsInt64()&(long)PropertyUsageFlags.Storage)==0)continue;
-            string name=property["name"].AsString();
+            using var raw=properties[i];
+            using var property=raw.AsGodotDictionary();
+            using var usageValue=property[usageKey];
+            if((usageValue.AsInt64()&(long)PropertyUsageFlags.Storage)==0)continue;
+            using var nameValue=property[nameKey];
+            string name=nameValue.AsString();
             if(name=="script")continue;
-            RetainValue(resource.Get(name),0);
+            using var propertyName=new StringName(name);
+            using var value=resource.Get(propertyName);
+            RetainValue(value,0);
         }
         return resource;
     }
@@ -44,11 +56,23 @@ internal sealed class TerrainResourceScope : IDisposable
                 if(value.AsGodotObject() is Resource child)Retain(child);
                 break;
             case Variant.Type.Array:
-                foreach(var item in value.AsGodotArray())RetainValue(item,depth+1);
+                using(var array=value.AsGodotArray())
+                    RetainItems(array,depth);
                 break;
             case Variant.Type.Dictionary:
-                foreach(var item in value.AsGodotDictionary().Values)RetainValue(item,depth+1);
+                using(var dictionary=value.AsGodotDictionary())
+                using(var values=(A)dictionary.Values)
+                    RetainItems(values,depth);
                 break;
+        }
+    }
+
+    private void RetainItems(A items,int depth)
+    {
+        for(int i=0;i<items.Count;i++)
+        {
+            using var item=items[i];
+            RetainValue(item,depth+1);
         }
     }
 
