@@ -1,0 +1,46 @@
+--- recovered/Program.cs
++++ .github/diagnostics/transition-throughput/Program.cs
+@@ -24,6 +24,8 @@
+ 
+     private static int Main(string[] args)
+     {
++        if (args.Length > 0 && args[0] == "bind-hosted") return HostedBinding.Run(args[1..]);
++        if (args.Length == 2 && args[0] == "hosted-binding-checks") return HostedBindingChecks.Run(args[1]);
+         if (args.Length == 2 && args[0] == "self-checks") return CohortChecks.Run(args[1]);
+         if (args.Length is not (3 or 4) || args[0] is not ("preflight" or "validate-one" or "aggregate") ||
+             (args[0] == "validate-one") != (args.Length == 4))
+@@ -59,6 +61,7 @@
+         JsonObject plan = Read(path);
+         plan["loaded_plan_sha256"] = ThroughputCapture.Digest(path);
+         Require(Number(plan, "schema_version") == 1, "Unknown cohort plan schema.");
++        _ = HostedBinding.IsHosted(plan);
+         var order = Array(plan, "run_order");
+         Require(order.Count == 6 && order.Select(n => Text(n!.AsObject(), "revision")).SequenceEqual(new[] { "main", "candidate", "candidate", "main", "main", "candidate" }), "Six-run order differs from the existing protocol.");
+         Require(order.Select(n => Text(n!.AsObject(), "label")).Distinct(StringComparer.Ordinal).Count() == 6, "Duplicate planned label.");
+@@ -88,6 +91,7 @@
+ 
+     internal static JsonObject Preflight(JsonObject plan)
+     {
++        HostedBinding.ValidateEnvironment(plan);
+         string engine = Text(plan, "engine_path"), controller = Text(plan, "controller_path");
+         Require(ThroughputCapture.Digest(engine) == Text(plan, "engine_sha256"), "Engine changed.");
+         Require(ThroughputCapture.Digest(controller) == Text(plan, "controller_sha256"), "Controller changed.");
+@@ -168,8 +172,7 @@
+         Require(JsonNode.DeepEquals(embedded["completed_utc"], receipt["completed_utc"]) && Text(embedded, "receipt") == prefix + ".receipt.json" &&
+             Text(identity, "input_snapshot") == prefix + ".inputs-before.json" && Text(identity, "scene_sha256") == Text(expected, ThroughputCapture.ScenePath), "Sidecar/embedded identity mismatch.");
+         foreach (string phase in new[] { "before", "after" }) Require(Text(embedded, "inputs_" + phase + "_sha256") == Text(artifacts, label + ".inputs-" + phase + ".json"), "Embedded snapshot hash mismatch.");
++        HostedBinding.ValidateOwners(plan, revision, raw);
+-        Require(Number(raw, "render_width_metres") == 60000 && Number(raw, "initial_requested_tiles") >= 300 && Number(raw, "initial_active_tiles") == Number(raw, "initial_requested_tiles") &&
+-            (revision != "main" || Number(raw, "initial_requested_tiles") == 300), "Owner/width coverage differs from the preserved workload.");
+         Require(Text(raw, "display") == "headless" && Text(raw, "renderer") == Text(plan, "renderer"), "Renderer/display changed.");
+         foreach (string metric in Metrics) if (raw[metric] != null) _ = Number(raw, metric);
+         return new(label, revision, raw, receipt, launcher, artifacts, Time(launcher, "started_utc"), Time(launcher, "completed_utc"));
+@@ -195,7 +198,7 @@
+         for (int i = 1; i < valid.Count; i++) if (valid[i].Start < valid[i - 1].End) failures.Add("Actual controller invocations overlap or run out of order.");
+         var report = new JsonObject { ["validation_passed"] = failures.Count == 0 && valid.Count == 6, ["runs"] = outcomes,
+             ["failures"] = JsonSerializer.SerializeToNode(failures), ["summary"] = null, ["allowances"] = null, ["allowances_passed"] = false,
++            ["scope"] = HostedBinding.Scope(plan) };
+-            ["scope"] = "Six fresh processes, original e6 local counterpart, unchanged 420m fixture. Native/guard validation precedes all aggregation. Numerical allowances are the existing CI rules; passing them is not acceptance of every performance metric. No loaded MVID is claimed. No pooling with previous cohorts." };
+         if (!Bool(report, "validation_passed")) return report;
+         var summaries = new JsonObject();
+         foreach (string revision in new[] { "main", "candidate" })
