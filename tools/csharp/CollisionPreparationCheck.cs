@@ -38,28 +38,13 @@ public partial class CollisionPreparationCheck : Node3D
             }
             if(OS.GetCmdlineUserArgs().Contains("cliff-startup-fallback-only"))
             {
-                using var result=new D();
-                bool passed=false;string error="";int reportedChecks=checks;
-                try
-                {
-                    CliffStartupFallbackChecks.Run(Require,result);
-                    passed=result["saved_builtin_initial_fallback_deferred"].AsBool()&&
-                        result["saved_builtin_fallback_cache_absent_after_setup"].AsBool();
-                    error=passed?"":"Saved built-in startup loaded/bound the superseded fallback cliff array.";
-                    reportedChecks=checks+1;
-                }
-                catch(Exception failure)
-                {
-                    // The native guard still rejects every engine error. Keep a
-                    // false semantic plus completed/partial evidence for this mode.
-                    error=failure.ToString();reportedChecks=checks;
-                    result["mode_exception"]=error;
-                    GD.PushError(error);
-                }
+                using var result=CliffStartupFallbackChecks.Run(Require);
+                bool passed=result["saved_builtin_initial_fallback_deferred"].AsBool()&&
+                    result["saved_builtin_fallback_cache_absent_after_setup"].AsBool();
+                string error=passed?"":"Saved built-in startup loaded/bound the superseded fallback cliff array.";
                 GD.Print("CLIFF_STARTUP_FALLBACK_OBSERVATIONS "+Json.Stringify(result));
-                Console.Out.Flush();
-                MigrationEvidence.Write("cliff-startup-fallback",reportedChecks,passed,result,error);
-                GD.Print($"Cliff startup fallback passed={passed}, checks={reportedChecks}.");
+                MigrationEvidence.Write("cliff-startup-fallback",checks+1,passed,result,error);
+                GD.Print($"Cliff startup fallback passed={passed}, checks={checks+1}.");
                 GetTree().Quit(passed?0:1);return;
             }
             if(OS.GetCmdlineUserArgs().Contains("cliff-refresh-lifetime-only"))

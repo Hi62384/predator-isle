@@ -21,8 +21,8 @@ internal static class Program
         ("scripts/csharp/terrain/ChunkTerrainStartup.cs","305eab0fae4c4683fa5bc2c11572217be51a66a0","7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7"),
         ("scripts/csharp/terrain/ChunkTerrainMaterials.cs","cb00c2b2442b0e9b2ad6bfa4e8a089179f58e2bd","8f78d4ad108ba206b472b4acc65ce2b2354dddaf")};
     internal static readonly (string Path,string Blob)[] FixtureFiles={
-        ("tools/csharp/CliffStartupFallbackChecks.cs","8b91474fd462de9f0c176def1360e7b5ba4548f3"),
-        ("tools/csharp/CollisionPreparationCheck.cs","f32ea681c881066883ffd604db1f825a3969f269"),
+        ("tools/csharp/CliffStartupFallbackChecks.cs","685d51f7126a6ecf1e87bf6fa5814c60f38e868b"),
+        ("tools/csharp/CollisionPreparationCheck.cs","de6d088a2212fd19a453fd511cb6d88d1c620afc"),
         ("tools/csharp-runner/Program.cs","7acf2e9e2cb966648778fab927a8bdaf162f1f33")};
     internal sealed record Bundle(string Role,string Mode,JsonObject Pin,JsonObject Receipt,JsonObject Outer,
         JsonObject Semantic,JsonObject Guard,ThroughputCapture.Snapshot Before,ThroughputCapture.Snapshot After,
