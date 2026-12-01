@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>CliffStartupValidation</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="Checks.cs" />
+    <Compile Include="../../../tools/csharp-runner/ThroughputCapture.cs" Link="Contract/ThroughputCapture.cs" />
+    <Compile Include="../../../tools/csharp-runner/NativeCheckGuards.cs" Link="Contract/NativeCheckGuards.cs" />
+  </ItemGroup>
+</Project>

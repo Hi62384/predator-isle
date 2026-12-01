@@ -1,0 +1,344 @@
+name: Isolated cliff startup fallback component validation
+on:
+  push:
+    branches: ['dev/terrain-cliff-startup']
+    paths:
+      - '.github/workflows/terrain-cliff-startup.yml'
+      - '.github/diagnostics/cliff-startup-validation/**'
+      - 'scripts/csharp/terrain/ChunkTerrainStartup.cs'
+      - 'scripts/csharp/terrain/ChunkTerrainMaterials.cs'
+      - 'tools/csharp/CliffStartupFallbackChecks.cs'
+      - 'tools/csharp/CollisionPreparationCheck.cs'
+      - 'tools/csharp-runner/Program.cs'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: terrain-cliff-startup-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_ROLL_FORWARD: LatestMinor
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  PREDATOR_ISLE_TEST_DUMMY_AUDIO: '1'
+  PREDATOR_ISLE_TEST_RENDER_METHOD: 'gl_compatibility'
+  PREDATOR_ISLE_TEST_MEMORY_MIB: '2048'
+  LIBGL_ALWAYS_SOFTWARE: '1'
+  LP_NUM_THREADS: '2'
+
+jobs:
+  components:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the isolated candidate
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: candidate
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Check out the exact original runtime control
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: baseline
+          ref: d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Install the same SDK
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.428'
+      - name: Verify the finite source boundary and identical fixture overlay
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/terrain-cliff-startup"
+          test ! -e "$evidence"
+          mkdir -p "$evidence/administrative" "$evidence/compiled/baseline" "$evidence/compiled/candidate" "$evidence/proposal"
+          echo "CLIFF_EVIDENCE=$evidence" >> "$GITHUB_ENV"
+          base=d222ebe6b6aa3db531c5f249e13c26a6a14044e6
+          test "$(git -C candidate rev-parse HEAD^)" = "$base"
+          test "$(git -C candidate rev-parse "$base^{tree}")" = 9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325
+          test "$(git -C candidate rev-list --parents -n 1 HEAD | wc -w)" -eq 2
+          test "$(git -C baseline rev-parse HEAD)" = "$base"
+          test "$(git -C baseline rev-parse HEAD^{tree})" = 9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325
+          test -z "$(git -C candidate status --porcelain)"
+          test -z "$(git -C baseline status --porcelain)"
+          git -C candidate diff --name-only "$base" HEAD -- | LC_ALL=C sort > "$evidence/administrative/actual-delta.txt"
+          cat > "$evidence/administrative/expected-delta.txt" <<'PATHS'
+          .github/diagnostics/cliff-startup-validation/Checks.cs
+          .github/diagnostics/cliff-startup-validation/CliffStartupValidation.csproj
+          .github/diagnostics/cliff-startup-validation/Program.cs
+          .github/diagnostics/cliff-startup-validation/README.md
+          .github/diagnostics/cliff-startup-validation/manifest.json
+          .github/diagnostics/cliff-startup-validation/run-components.sh
+          .github/diagnostics/cliff-startup-validation/runtime-proposal.json
+          .github/diagnostics/cliff-startup-validation/source-contract.json
+          .github/workflows/terrain-cliff-startup.yml
+          scripts/csharp/terrain/ChunkTerrainMaterials.cs
+          scripts/csharp/terrain/ChunkTerrainStartup.cs
+          tools/csharp-runner/Program.cs
+          tools/csharp/CliffStartupFallbackChecks.cs
+          tools/csharp/CollisionPreparationCheck.cs
+          PATHS
+          LC_ALL=C sort -o "$evidence/administrative/expected-delta.txt" "$evidence/administrative/expected-delta.txt"
+          diff -u "$evidence/administrative/expected-delta.txt" "$evidence/administrative/actual-delta.txt"
+          helper="$GITHUB_WORKSPACE/candidate/.github/diagnostics/cliff-startup-validation"
+          test "$(git hash-object "$helper/Program.cs")" = b7945949a22c8aec12bfd9394b7925eab0a57823
+          test "$(git hash-object "$helper/Checks.cs")" = 16b299752b495be71c5da5072d00d1400234463c
+          test "$(git hash-object "$helper/CliffStartupValidation.csproj")" = c658bf32c19e7d2335f035f7ea182b2aebc960c4
+          test "$(git hash-object "$helper/source-contract.json")" = 96f14434e293796cd94a419cfff4353ed8a290a8
+          test "$(git hash-object "$helper/run-components.sh")" = b1eea6d1881aa3b3027aeb18db80c1134c7473fc
+          test "$(git hash-object "$helper/runtime-proposal.json")" = 19be7e5a5cbfb2e15a1dfa1ec7d6a98d6cd56a3b
+          test "$(git -C candidate hash-object scripts/csharp/terrain/ChunkTerrainStartup.cs)" = 7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7
+          test "$(git -C candidate hash-object scripts/csharp/terrain/ChunkTerrainMaterials.cs)" = 8f78d4ad108ba206b472b4acc65ce2b2354dddaf
+          test "$(git -C baseline hash-object scripts/csharp/terrain/ChunkTerrainStartup.cs)" = 305eab0fae4c4683fa5bc2c11572217be51a66a0
+          test "$(git -C baseline hash-object scripts/csharp/terrain/ChunkTerrainMaterials.cs)" = cb00c2b2442b0e9b2ad6bfa4e8a089179f58e2bd
+          test "$(git -C candidate hash-object tools/csharp/CliffStartupFallbackChecks.cs)" = 685d51f7126a6ecf1e87bf6fa5814c60f38e868b
+          test "$(git -C candidate hash-object tools/csharp/CollisionPreparationCheck.cs)" = de6d088a2212fd19a453fd511cb6d88d1c620afc
+          test "$(git -C candidate hash-object tools/csharp-runner/Program.cs)" = 7acf2e9e2cb966648778fab927a8bdaf162f1f33
+          for role in baseline candidate; do
+            test ! -e "$role/override.cfg"
+            test "$(git -C "$role" hash-object .github/scripts/import-godot.sh)" = 85d6a1d119ecb731fd7fe10ce4d11b08759e0ac9
+            test "$(git -C "$role" hash-object tools/csharp-runner/NativeCheckGuards.cs)" = 593140ee889f9a9b4e8e3db2225707f3e86db4a4
+            test "$(git -C "$role" hash-object tools/csharp-runner/NativeCheckGuardChecks.cs)" = 5afe75cb10db0cfb0357e286be25b3a104031193
+            test "$(git -C "$role" hash-object tools/csharp-runner/ThroughputCapture.cs)" = ec5f1e087aaeaeaa3e2d5f137acbcd92b98407dc
+            test "$(git -C "$role" hash-object tools/csharp-runner/ThroughputCaptureChecks.cs)" = 4d03abff16b59ccd058f418467d728e8e29168df
+            git -C "$role" rev-parse HEAD HEAD^{tree} > "$evidence/administrative/$role-git.txt"
+          done
+          # Only the three reviewed fixture files enter the original runtime.
+          for path in tools/csharp/CliffStartupFallbackChecks.cs tools/csharp/CollisionPreparationCheck.cs tools/csharp-runner/Program.cs; do
+            cp -- "candidate/$path" "baseline/$path"
+            cmp -- "baseline/$path" "candidate/$path"
+          done
+          cp -a "$helper/." "$evidence/proposal/"
+          cp candidate/.github/workflows/terrain-cliff-startup.yml "$evidence/administrative/workflow.yml"
+          for role in baseline candidate; do
+            (
+              cd "$role"
+              git ls-files -z -- scripts tools/csharp tools/csharp-runner config scenes shaders data/caves project.godot global.json NuGet.Config '*.csproj' '*.props' '*.targets' '*.sln' packages.lock.json
+              if [[ "$role" == baseline ]]; then printf 'tools/csharp/CliffStartupFallbackChecks.cs\0'; fi
+            ) | sort -zu > "$evidence/administrative/$role.source-paths"
+            (
+              cd "$role"
+              xargs -0 sha256sum < "$evidence/administrative/$role.source-paths"
+              find scripts/csharp tools/csharp -type f -name '*.cs' -print | LC_ALL=C sort > "$evidence/administrative/$role.compile-paths.txt"
+            ) > "$evidence/administrative/$role.source.sha256"
+          done
+          diff -u "$evidence/administrative/baseline.compile-paths.txt" "$evidence/administrative/candidate.compile-paths.txt"
+          (
+            cd candidate
+            test "$(dotnet --version)" = 8.0.428
+            dotnet --info
+            dotnet --list-runtimes
+          ) > "$evidence/administrative/dotnet-info.txt"
+          uname -a > "$evidence/administrative/uname.txt"
+      - name: Install the exact shared Godot build and external restore source
+        run: |
+          set -euo pipefail
+          evidence="$CLIFF_EVIDENCE"
+          archive="$RUNNER_TEMP/cliff-startup-godot.zip"
+          install="$RUNNER_TEMP/cliff-startup-godot"
+          mkdir -p "$install"
+          curl --fail --location --retry 3 --retry-delay 2 \
+            'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' --output "$archive"
+          printf '%s  %s\n' 3708d74f19a66b7139f6ba0055ccab0bbc2ed771c3752426fe59046c1b086a17 "$archive" | sha256sum --check -
+          unzip -q "$archive" -d "$install"
+          engine_root="$install/Godot_v4.6.1-stable_mono_linux_x86_64"
+          engine="$engine_root/Godot_v4.6.1-stable_mono_linux.x86_64"
+          chmod +x "$engine"
+          printf '%s  %s\n' 2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1 "$engine" | sha256sum --check -
+          sha256sum "$archive" "$engine" > "$evidence/administrative/engine.sha256"
+          echo "GODOT_BIN=$engine" >> "$GITHUB_ENV"
+          packages="$engine_root/GodotSharp/Tools/nupkgs"
+          test -d "$packages"
+          find "$packages" -maxdepth 1 -type f -print0 | sort -z | xargs -0 sha256sum > "$evidence/administrative/godot-packages.sha256"
+          for role in baseline candidate; do
+            destination="$role/.tools/Godot_v4.6.1-stable_mono_win64/GodotSharp/Tools/nupkgs"
+            mkdir -p "$destination"
+            cp -a "$packages/." "$destination/"
+          done
+          cat > "$evidence/restore.config" <<XML
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration><packageSources><clear/>
+          <add key="PinnedGodot" value="$packages"/>
+          <add key="nuget.org" value="https://api.nuget.org/v3/index.json"/>
+          </packageSources></configuration>
+          XML
+          sha256sum "$evidence/restore.config" > "$evidence/administrative/restore-config.sha256"
+      - name: Build the pure adjudicator, two games and identical strict runners
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          evidence="$CLIFF_EVIDENCE"
+          helper="$GITHUB_WORKSPACE/candidate/.github/diagnostics/cliff-startup-validation"
+          (
+            cd candidate
+            dotnet restore "$helper/CliffStartupValidation.csproj" --configfile "$evidence/restore.config" --nologo
+            dotnet build "$helper/CliffStartupValidation.csproj" --no-restore --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror \
+              2>&1 | tee "$evidence/administrative/validator-build.log"
+          )
+          validator="$helper/bin/Debug/net8.0/CliffStartupValidation.dll"
+          echo "CLIFF_VALIDATOR=$validator" >> "$GITHUB_ENV"
+          dotnet "$validator" checks "$evidence/adjudicator-checks.json" 2>&1 | tee "$evidence/administrative/adjudicator-checks.log"
+          for role in baseline candidate; do
+            (
+              cd "$role"
+              dotnet restore PredatorIsle.csproj --configfile "$evidence/restore.config" --nologo
+              dotnet build PredatorIsle.csproj --no-restore --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror
+              dotnet restore tools/csharp-runner/PredatorIsle.Checks.csproj --configfile "$evidence/restore.config" --nologo
+              dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --no-restore --configuration Debug --nologo -m:1 -p:UseSharedCompilation=false -warnaserror
+              sha256sum --check "$evidence/administrative/$role.source.sha256"
+              find .godot/mono/temp/bin/Debug tools/csharp-runner/bin/Debug/net8.0 -type f -print0 | sort -z | xargs -0 sha256sum > "$evidence/administrative/$role.compiled.sha256"
+              cp .godot/mono/temp/bin/Debug/PredatorIsle.dll .godot/mono/temp/bin/Debug/PredatorIsle.pdb "$evidence/compiled/$role/"
+              cp tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.pdb "$evidence/compiled/$role/"
+            ) 2>&1 | tee "$evidence/administrative/$role-build.log"
+          done
+          (
+            find "$helper" -type f ! -path '*/obj/*' -print0
+            printf '%s\0' "$GITHUB_WORKSPACE/candidate/.github/workflows/terrain-cliff-startup.yml"
+          ) | sort -z | xargs -0 sha256sum > "$evidence/administrative/validator.sha256"
+      - name: Run the unchanged91 native guards and74 owning-controller controls
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          evidence="$CLIFF_EVIDENCE"
+          runner="$GITHUB_WORKSPACE/candidate/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll"
+          dotnet "$runner" native-guard-checks --output "$evidence/native-guard-checks" 2>&1 | tee "$evidence/administrative/native-guard-checks.log"
+          dotnet "$runner" throughput-controller-checks --output "$evidence/throughput-controller-checks" 2>&1 | tee "$evidence/administrative/throughput-controller-checks.log"
+      - name: Import both projects with the unchanged scoped authoring-import helper
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          evidence="$CLIFF_EVIDENCE"
+          for role in baseline candidate; do
+            bash "$role/.github/scripts/import-godot.sh" "$GODOT_BIN" "$GITHUB_WORKSPACE/$role" "$evidence/administrative/$role-import.log"
+            (
+              cd "$role"
+              test ! -e override.cfg
+              sha256sum --check "$evidence/administrative/$role.source.sha256"
+              sha256sum --check "$evidence/administrative/$role.compiled.sha256"
+              find scripts/csharp tools/csharp -type f -name '*.cs' -print | LC_ALL=C sort > "$evidence/administrative/$role.compile-paths-after-import.txt"
+            )
+            diff -u "$evidence/administrative/$role.compile-paths.txt" "$evidence/administrative/$role.compile-paths-after-import.txt"
+            # The only new import-generated source sidecar belongs to the new
+            # fixture. Record it as generated evidence and guard its actual bytes
+            # from this point; do not replace or relax any original source hash.
+            uid=tools/csharp/CliffStartupFallbackChecks.cs.uid
+            (
+              cd "$role"
+              git ls-files --others --exclude-standard -- scripts tools/csharp tools/csharp-runner config scenes shaders data/caves
+            ) > "$evidence/administrative/$role.untracked-inputs-after-import.txt"
+            while IFS= read -r path; do
+              if [[ "$path" == "$uid" ]]; then continue; fi
+              if [[ "$role" == baseline && "$path" == tools/csharp/CliffStartupFallbackChecks.cs ]]; then continue; fi
+              echo "Unexpected untracked runtime input after import: $role/$path" >&2
+              exit 1
+            done < "$evidence/administrative/$role.untracked-inputs-after-import.txt"
+            if [[ -e "$role/$uid" ]]; then
+              test -f "$role/$uid"
+              test ! -L "$role/$uid"
+              (
+                cd "$role"
+                sha256sum "$uid"
+              ) > "$evidence/administrative/$role.generated-fixture-uid.sha256"
+              cat "$evidence/administrative/$role.generated-fixture-uid.sha256" >> "$evidence/administrative/$role.source.sha256"
+            else
+              printf 'No fixture .cs.uid was generated.\n' > "$evidence/administrative/$role.generated-fixture-uid.absent.txt"
+            fi
+          done
+      - name: Install and identify the actual software Compatibility display
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-utils
+          dpkg-query -W xvfb xauth libgl1-mesa-dri libglx-mesa0 mesa-utils > "$CLIFF_EVIDENCE/administrative/display-packages.txt"
+          xvfb-run -a glxinfo -B > "$CLIFF_EVIDENCE/administrative/display.txt" 2>&1
+      - name: Pin immutable compiled inputs before any component process
+        run: |
+          set -euo pipefail
+          for role in baseline candidate; do
+            dotnet "$CLIFF_VALIDATOR" pin "$GITHUB_WORKSPACE/$role" "$role" "$CLIFF_EVIDENCE/$role.pin.json" \
+              > "$CLIFF_EVIDENCE/administrative/$role-pin.out.log" 2> "$CLIFF_EVIDENCE/administrative/$role-pin.err.log"
+          done
+      - name: Require the exact failing original control, repaired startup and unchanged lifetime
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          xvfb-run -a bash candidate/.github/diagnostics/cliff-startup-validation/run-components.sh \
+            "$GITHUB_WORKSPACE/baseline" "$GITHUB_WORKSPACE/candidate" "$CLIFF_VALIDATOR" "$CLIFF_EVIDENCE"
+      - name: Relay bounded original results without altering their status
+        if: always()
+        run: |
+          python3 -B - "$RUNNER_TEMP/terrain-cliff-startup" "$GITHUB_WORKSPACE" <<'PY'
+          import hashlib,json,pathlib,sys,uuid
+          root=pathlib.Path(sys.argv[1]); workspace=pathlib.Path(sys.argv[2])
+          token="cliff-relay-"+uuid.uuid4().hex
+          begin=("::stop-commands::"+token+"\n").encode()
+          finish=("\n::"+token+"::\n").encode()
+          cap=2*1024*1024
+          payload=bytearray(begin)
+          selected=[]
+          for label in ("baseline-cliff-startup-fallback","candidate-cliff-startup-fallback","candidate-cliff-refresh-lifetime"):
+              stage=root/label
+              for name in ("outer.json","audit.json","audit.err.log","strict-runner.err.log","pre-inputs.err.log","post-inputs.err.log"):
+                  selected.append(stage/name)
+          for role in ("baseline","candidate"):
+              native=workspace/role/".godot/csharp_checks"
+              if native.is_dir():
+                  for directory in sorted(native.iterdir()):
+                      if directory.is_dir():
+                          selected.extend(sorted(directory.glob("*.err.log")))
+                          selected.extend(sorted(directory.glob("receipt.json")))
+                          selected.extend(sorted(directory.glob("*.semantic.json")))
+                          selected.extend(sorted(directory.glob("*.engine.log")))
+          selected += [root/"adjudicator-checks.json",root/"administrative/validator-build.log",
+                       root/"administrative/baseline-build.log",root/"administrative/candidate-build.log"]
+          for path in selected:
+              if not path.is_file():
+                  row={"path":str(path),"available":False}; body=b""
+              else:
+                  size=path.stat().st_size; digest=hashlib.sha256()
+                  with path.open("rb") as stream:
+                      for chunk in iter(lambda:stream.read(65536),b""):digest.update(chunk)
+                  row={"path":str(path),"bytes":size,"sha256":digest.hexdigest(),"available":True}
+                  body=b""
+                  if size<=256*1024:
+                      with path.open("rb") as stream:body=stream.read(256*1024+1)
+                      if len(body)!=size or hashlib.sha256(body).hexdigest()!=row["sha256"]:raise SystemExit("Evidence changed during relay: "+str(path))
+                  row["complete_in_relay"]=bool(body) or size==0
+                  if size>256*1024:row["omission"]="Original file exceeds per-file relay cap; full bytes remain in artifact."
+              meta=(json.dumps(row,sort_keys=True,ensure_ascii=True)+"\n").encode()
+              if len(payload)+len(meta)+len(body)+1+len(finish)>cap:
+                  row["complete_in_relay"]=False
+                  row["omission"]="Original file retained in artifact; total relay cap reached."
+                  body=b"";meta=(json.dumps(row,sort_keys=True,ensure_ascii=True)+"\n").encode()
+              if len(payload)+len(meta)+1+len(finish)>cap:raise SystemExit("Bounded relay metadata cap exceeded.")
+              payload.extend(meta);payload.extend(body);payload.extend(b"\n")
+          payload.extend(finish)
+          if len(payload)>cap:raise SystemExit("Relay exceeded declared2MiB bound.")
+          sys.stdout.buffer.write(payload)
+          PY
+      - name: Preserve complete original native and validation evidence on every outcome
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cliff-startup-component-evidence
+          if-no-files-found: warn
+          include-hidden-files: true
+          retention-days: 7
+          path: |
+            ${{ runner.temp }}/terrain-cliff-startup/**
+            baseline/.godot/csharp_checks/**
+            candidate/.godot/csharp_checks/**
+            baseline/data/csharp_check_cliff-startup-fallback_latest.json
+            baseline/data/csharp_runner_latest.json
+            candidate/data/csharp_check_cliff-startup-fallback_latest.json
+            candidate/data/csharp_check_cliff-refresh-lifetime_latest.json
+            candidate/data/csharp_runner_latest.json

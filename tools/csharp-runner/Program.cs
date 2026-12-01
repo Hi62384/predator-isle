@@ -48,6 +48,7 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["terrain-resource-scope"]=(migrationScene,"terrain-resource-scope",new[]{"terrain-resource-scope-only"},false,false,360),
     ["cave-entrance-proximity"]=(migrationScene,"cave-entrance-proximity",caveInterestArguments,false,false,360),
     ["cave-border-fit"]=("res://tools/csharp/collision_preparation_check.tscn","cave-border-fit",caveFitArguments,false,false,360),
+    ["cliff-startup-fallback"]=("res://tools/csharp/collision_preparation_check.tscn","cliff-startup-fallback",new[]{"cliff-startup-fallback-only"},true,false,180),
     ["cliff-refresh-lifetime"]=("res://tools/csharp/collision_preparation_check.tscn","cliff-refresh-lifetime",new[]{"cliff-refresh-lifetime-only"},false,false,180),
     ["shape-metadata-lifetime"]=("res://tools/csharp/collision_preparation_check.tscn","shape-metadata-lifetime",new[]{"shape-metadata-lifetime-only"},false,false,180),
     ["cave-saved-configuration"]=(migrationScene,"cave-saved-configuration",new[]{"cave-saved-configuration-only"},false,false,360),

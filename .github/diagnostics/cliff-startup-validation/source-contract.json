@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "base_commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+  "base_tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
+  "source_proposal_manifest_git_blob": "19be7e5a5cbfb2e15a1dfa1ec7d6a98d6cd56a3b",
+  "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+  "engine_zip_sha256": "3708d74f19a66b7139f6ba0055ccab0bbc2ed771c3752426fe59046c1b086a17",
+  "files": [
+    {
+      "group": "runtime",
+      "path": "scripts/csharp/terrain/ChunkTerrainStartup.cs",
+      "base_git_blob": "305eab0fae4c4683fa5bc2c11572217be51a66a0",
+      "proposed_git_blob": "7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7"
+    },
+    {
+      "group": "runtime",
+      "path": "scripts/csharp/terrain/ChunkTerrainMaterials.cs",
+      "base_git_blob": "cb00c2b2442b0e9b2ad6bfa4e8a089179f58e2bd",
+      "proposed_git_blob": "8f78d4ad108ba206b472b4acc65ce2b2354dddaf"
+    },
+    {
+      "group": "fixture",
+      "path": "tools/csharp/CliffStartupFallbackChecks.cs",
+      "base_git_blob": null,
+      "proposed_git_blob": "685d51f7126a6ecf1e87bf6fa5814c60f38e868b"
+    },
+    {
+      "group": "fixture",
+      "path": "tools/csharp/CollisionPreparationCheck.cs",
+      "base_git_blob": "fb15ecea12a044bb400d2f973a89e1d8254e9ef0",
+      "proposed_git_blob": "de6d088a2212fd19a453fd511cb6d88d1c620afc"
+    },
+    {
+      "group": "fixture",
+      "path": "tools/csharp-runner/Program.cs",
+      "base_git_blob": "e8bde014a65e7eacbabc7061419012973e1776e9",
+      "proposed_git_blob": "7acf2e9e2cb966648778fab927a8bdaf162f1f33"
+    }
+  ],
+  "unchanged_runner_files": [
+    {
+      "path": "tools/csharp-runner/NativeCheckGuardChecks.cs",
+      "git_blob": "5afe75cb10db0cfb0357e286be25b3a104031193"
+    },
+    {
+      "path": "tools/csharp-runner/NativeCheckGuards.cs",
+      "git_blob": "593140ee889f9a9b4e8e3db2225707f3e86db4a4"
+    },
+    {
+      "path": "tools/csharp-runner/PredatorIsle.Checks.csproj",
+      "git_blob": "5cdbccbf64e03e0c8d06bc26ef7908e2c608036c"
+    },
+    {
+      "path": "tools/csharp-runner/ThroughputCapture.cs",
+      "git_blob": "ec5f1e087aaeaeaa3e2d5f137acbcd92b98407dc"
+    },
+    {
+      "path": "tools/csharp-runner/ThroughputCaptureChecks.cs",
+      "git_blob": "4d03abff16b59ccd058f418467d728e8e29168df"
+    }
+  ],
+  "import_helper": {
+    "path": ".github/scripts/import-godot.sh",
+    "git_blob": "85d6a1d119ecb731fd7fe10ce4d11b08759e0ac9"
+  },
+  "fixed_modes": [
+    {
+      "role": "baseline",
+      "mode": "cliff-startup-fallback",
+      "expected_native_exit": 1,
+      "expected_semantic_passed": false,
+      "deadline_seconds": 180,
+      "memory_limit_mib": 2048
+    },
+    {
+      "role": "candidate",
+      "mode": "cliff-startup-fallback",
+      "expected_native_exit": 0,
+      "expected_semantic_passed": true,
+      "deadline_seconds": 180,
+      "memory_limit_mib": 2048
+    },
+    {
+      "role": "candidate",
+      "mode": "cliff-refresh-lifetime",
+      "expected_native_exit": 0,
+      "expected_semantic_passed": true,
+      "deadline_seconds": 180,
+      "memory_limit_mib": 2048
+    }
+  ],
+  "exact_generated_outputs": [
+    "data/csharp_check_cliff-startup-fallback_latest.json",
+    "data/csharp_check_cliff-refresh-lifetime_latest.json",
+    "data/csharp_runner_latest.json"
+  ],
+  "exclusions": "No original ownership or transition-only runtime delta; no performance acceptance, broad rendering, memory allowance increase, or fixture changes."
+}

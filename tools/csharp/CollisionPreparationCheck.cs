@@ -36,6 +36,17 @@ public partial class CollisionPreparationCheck : Node3D
                 GD.Print($"Shape metadata lifetime passed={passed}, checks={checks+1}.");
                 GetTree().Quit(passed?0:1);return;
             }
+            if(OS.GetCmdlineUserArgs().Contains("cliff-startup-fallback-only"))
+            {
+                using var result=CliffStartupFallbackChecks.Run(Require);
+                bool passed=result["saved_builtin_initial_fallback_deferred"].AsBool()&&
+                    result["saved_builtin_fallback_cache_absent_after_setup"].AsBool();
+                string error=passed?"":"Saved built-in startup loaded/bound the superseded fallback cliff array.";
+                GD.Print("CLIFF_STARTUP_FALLBACK_OBSERVATIONS "+Json.Stringify(result));
+                MigrationEvidence.Write("cliff-startup-fallback",checks+1,passed,result,error);
+                GD.Print($"Cliff startup fallback passed={passed}, checks={checks+1}.");
+                GetTree().Quit(passed?0:1);return;
+            }
             if(OS.GetCmdlineUserArgs().Contains("cliff-refresh-lifetime-only"))
             {
                 var result=CliffRefreshLifetimeChecks.Run(Require);

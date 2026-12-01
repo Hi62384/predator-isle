@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "status": "inert_source_proposal_unbuilt",
+  "repository": "Hi62384/predator-isle",
+  "source_base_commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+  "current_rendered_diagnostic_docs_head": "f36a2892118fc04d720a5944017c28aa4019c7a6",
+  "runtime_source_relationship": "The rendered diagnostic retains the d222 production runtime. This proposal is expressed against d222 and does not inherit the separate ownership/transition candidates.",
+  "files": [
+    {
+      "group": "runtime",
+      "path": "scripts/csharp/terrain/ChunkTerrainStartup.cs",
+      "base_git_blob": "305eab0fae4c4683fa5bc2c11572217be51a66a0",
+      "proposed_git_blob": "7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7",
+      "characters": 17862,
+      "readback_exact": true
+    },
+    {
+      "group": "runtime",
+      "path": "scripts/csharp/terrain/ChunkTerrainMaterials.cs",
+      "base_git_blob": "cb00c2b2442b0e9b2ad6bfa4e8a089179f58e2bd",
+      "proposed_git_blob": "8f78d4ad108ba206b472b4acc65ce2b2354dddaf",
+      "characters": 12562,
+      "readback_exact": true
+    },
+    {
+      "group": "fixture",
+      "path": "tools/csharp/CliffStartupFallbackChecks.cs",
+      "base_git_blob": null,
+      "proposed_git_blob": "685d51f7126a6ecf1e87bf6fa5814c60f38e868b",
+      "characters": 19042,
+      "readback_exact": true
+    },
+    {
+      "group": "fixture",
+      "path": "tools/csharp/CollisionPreparationCheck.cs",
+      "base_git_blob": "fb15ecea12a044bb400d2f973a89e1d8254e9ef0",
+      "proposed_git_blob": "de6d088a2212fd19a453fd511cb6d88d1c620afc",
+      "characters": 19993,
+      "readback_exact": true
+    },
+    {
+      "group": "fixture",
+      "path": "tools/csharp-runner/Program.cs",
+      "base_git_blob": "e8bde014a65e7eacbabc7061419012973e1776e9",
+      "proposed_git_blob": "7acf2e9e2cb966648778fab927a8bdaf162f1f33",
+      "characters": 26686,
+      "readback_exact": true
+    }
+  ],
+  "runtime_contract": {
+    "exact_type_only": "Only cliff_normal_settings.GetType()==typeof(CliffNormalSettings) defers the saved fallback bind during SetupMaterials. Null/custom/subclass sources retain original eager bank ordering.",
+    "successful_path": "Existing forced refresh constructs the same configured texture array and publishes the same signature, uniforms and material bindings. The pending scalar is cleared as soon as the build succeeds. No shader, texture builder, source image, material palette or numerical sampling code changes.",
+    "unsuccessful_initial_path": "The refresh finally restores the original nine-layer fallback when initial built-in preparation throws or returns null. The null-return GD.PushError and propagated exceptions are preserved. Private unpublished cache cleanup still runs even if fallback binding throws.",
+    "source_replacement": "If the source becomes null/custom/subclass after setup, the deferred fallback is bound before the new source's methods can run.",
+    "later_refresh": "After a successful initial build the scalar is false, so subsequent signature checks, force behavior and failure retention use the original path without loading a fallback.",
+    "ownership": "One bool retains no native object. The exceptional fallback binder owns only its Variant, material-list Array and indexed element Variants; all are scoped once. GD.Load's saved texture and borrowed materials are never disposed. Published/older public cache aliases are not cleared or disposed.",
+    "excluded": "No resource cache sweep, borrowed Resource.Dispose, forced GC, native-finalizer workaround, geometry/material redesign, detail reduction, route change or process-limit change."
+  },
+  "fixture_contract": {
+    "new_mode": "cliff-startup-fallback",
+    "scene": "res://tools/csharp/collision_preparation_check.tscn",
+    "arguments": [
+      "cliff-startup-fallback-only"
+    ],
+    "renderer": "gl_compatibility via existing PREDATOR_ISLE_TEST_RENDER_METHOD setting",
+    "rendered": true,
+    "resolution_from_unchanged_runner": "320x180",
+    "frame_cap": false,
+    "deadline_seconds": 180,
+    "default_memory_limit_mib": 2048,
+    "fixture_only_paths": [
+      "tools/csharp/CliffStartupFallbackChecks.cs",
+      "tools/csharp/CollisionPreparationCheck.cs",
+      "tools/csharp-runner/Program.cs"
+    ],
+    "prerequisite": "A fresh isolated process with ResourceLoader.HasCached(res://materials/cliff_ambient_normals.tres)==false before the first real SetupMaterials call. Editor import is a separate process.",
+    "actual_path": "Detached ChunkTerrain.SetupMaterials via reflection plus public _refresh_cliff_settings; saved world/ring/cliff inputs, four LOD materials. No numerical workers, collision preparation, cave publication or full route are started.",
+    "functional_cases": [
+      "saved six-layer built-in result and unchanged refresh",
+      "absent source retains nine-layer fallback",
+      "custom Resource dynamic dispatch and cached return aliases",
+      "derived CliffNormalSettings dynamic dispatch",
+      "caught original NullReferenceException from intentionally invalid built-in layers restores initial fallback",
+      "corrected source recovery and later failure retain prior configured array/caches",
+      "source removed between setup and refresh restores fallback",
+      "empty built-in source retains original one-layer neutral array"
+    ],
+    "expected_native_layer_comparisons": 13,
+    "output_oracle": "Native readback dimensions/format/mips/full bytes against independently built arrays from the unchanged production builder; exact cliff uniform bytes and shared expected texture identity across all four LOD materials. First six actual layer SHA256s are emitted for before/after comparison.",
+    "ownership_checks": "Fixture-only generated resources/containers are retained through all assertions and actual terminal reset, then disposed once. Saved shaders, texture banks, source settings and six source textures are excluded. Borrowed source texture reference counts must equal the captured starting counts after fixture cleanup.",
+    "negative_control": {
+      "runtime": "unchanged d222 plus only the three fixture files",
+      "expected_native_exit": 1,
+      "expected_semantic_passed": false,
+      "required_functional_cases_passed": true,
+      "required_initial_fallback_deferred": false,
+      "required_fallback_cache_absent_after_setup": false,
+      "requirement": "Require a complete semantic report, clean native logs, joined/drained actual exit1, unchanged source/PE/fixture guards, thirteen native layer comparisons and balanced borrowed references. A setup failure, native error, signal, timeout, memory breach, missing report or unrelated assertion is not the expected control.",
+      "record": "The helper deliberately records the optimization observation without aborting, and the mode hook makes both observation booleans decisive after all functional assertions."
+    },
+    "candidate": {
+      "runtime": "the same fixture files plus only the two runtime files",
+      "expected_native_exit": 0,
+      "expected_semantic_passed": true,
+      "required_initial_fallback_deferred": true,
+      "required_fallback_cache_absent_after_setup": true,
+      "requirement": "All the same functional, native-layer, ownership, complete-output and input guard conditions remain required. Compare the six canonical_layer_sha256 entries to the baseline on the same renderer."
+    },
+    "limitations": [
+      "This is source-only and has not been compiled or executed.",
+      "The first setup cache/binding observation is exact at that point; it is not a process-wide RID allocation history.",
+      "Later cases intentionally load the fallback, so whole-fixture memory or timing differences are not an optimization benchmark.",
+      "The handled managed invalid-collection exception exercises initial and later failure retention without suppressing engine errors. The null-return path's unchanged GD.PushError is not deliberately induced.",
+      "Native layer equality and final uniforms/bindings establish material inputs; this fixture is not a rendered pixel or gameplay-motion test.",
+      "No success would resolve earlier native139/native134 or prove a cause for the rendered2GiB bound failure."
+    ]
+  },
+  "integration": {
+    "parent_owns_activation": true,
+    "recommended_branch": "dev/terrain-cliff-startup",
+    "baseline_then_candidate": "Apply fixture-only group to the unchanged runtime for its decisive failing control; use identical fixture blobs for the candidate. Do not overwrite any differently based existing runner/scene module wholesale without checking its base blob.",
+    "existing_checks": "The established cliff-refresh-lifetime and material-distance checks remain unchanged and can supply broader ownership/rendered validation at the parent's finite validation boundary.",
+    "no_workflow_blob_in_this_proposal": true,
+    "no_refs_or_ci_triggered": true
+  },
+  "memory_interpretation": {
+    "original_gate_preserved": true,
+    "corrected_source_contract": "On the observed .NET8.0.34 Linux collector, PrivateMemorySize64 includes parsed VmData plus VmStk. The six-field procfs diagnostic did not select VmStk.",
+    "renderer_scope": "Godot Compatibility texture memory includes tracked textures plus render buffers. No subtraction of incompatible counters, LLVM attribution, native-RID retirement proof or tolerance change is proposed."
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "status": "source_checkpoint_activated_for_finite_component_validation",
+  "repository": "Hi62384/predator-isle",
+  "intended_branch": "dev/terrain-cliff-startup",
+  "parent_commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+  "parent_tree": "9ea51d6ac1970c3a5589f7f3b8f7c2fe834fc325",
+  "changed_path_count_including_this_manifest": 14,
+  "files": [
+    {
+      "path": "scripts/csharp/terrain/ChunkTerrainStartup.cs",
+      "group": "runtime",
+      "git_blob": "7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7",
+      "bytes": 17862,
+      "sha256": "aec8e8e1a0574fb510970c7890b9df7345d8fe963e3a1956dad91b02c3824367"
+    },
+    {
+      "path": "scripts/csharp/terrain/ChunkTerrainMaterials.cs",
+      "group": "runtime",
+      "git_blob": "8f78d4ad108ba206b472b4acc65ce2b2354dddaf",
+      "bytes": 12562,
+      "sha256": "805ee140173af77b029acb3b1d32998d14b6d0a85f9958f28c915d0e6b997013"
+    },
+    {
+      "path": "tools/csharp/CliffStartupFallbackChecks.cs",
+      "group": "fixture",
+      "git_blob": "685d51f7126a6ecf1e87bf6fa5814c60f38e868b",
+      "bytes": 19042,
+      "sha256": "5f4a087b2ef21522ba8a5f41c2d11d8cb2d6965db95505f46d18a5d53f5ba4b9"
+    },
+    {
+      "path": "tools/csharp/CollisionPreparationCheck.cs",
+      "group": "fixture",
+      "git_blob": "de6d088a2212fd19a453fd511cb6d88d1c620afc",
+      "bytes": 19993,
+      "sha256": "684b662663309b1782641c3810dbf3cf03045eeacab40ad1295429e181301ebd"
+    },
+    {
+      "path": "tools/csharp-runner/Program.cs",
+      "group": "fixture",
+      "git_blob": "7acf2e9e2cb966648778fab927a8bdaf162f1f33",
+      "bytes": 26686,
+      "sha256": "f92d17d8dfaa6ace075ae899a6cb88197b9c2a04add14e7ce372a33b1c089bd0"
+    },
+    {
+      "path": ".github/diagnostics/cliff-startup-validation/Program.cs",
+      "group": "validation",
+      "git_blob": "b7945949a22c8aec12bfd9394b7925eab0a57823",
+      "bytes": 23860,
+      "sha256": "1dde94c9c5081042b60a1c74d76afabc6b67c396ba29333b2e1d20b502daee36"
+    },
+    {
+      "path": ".github/diagnostics/cliff-startup-validation/Checks.cs",
+      "group": "validation",
+      "git_blob": "16b299752b495be71c5da5072d00d1400234463c",
+      "bytes": 15489,
+      "sha256": "e90fd8a8b816ab61afb7ef8a77ac3eb98a491a9ef77bcb96980840517a14862d"
+    },
+    {
+      "path": ".github/diagnostics/cliff-startup-validation/CliffStartupValidation.csproj",
+      "group": "validation",
+      "git_blob": "c658bf32c19e7d2335f035f7ea182b2aebc960c4",
+      "bytes": 686,
+      "sha256": "1105120df3b175176701e17f1cc16984ed95cab34c8f54831af38d0fe83e60f5"
+    },
+    {
+      "path": ".github/diagnostics/cliff-startup-validation/source-contract.json",
+      "group": "validation",
+      "git_blob": "96f14434e293796cd94a419cfff4353ed8a290a8",
+      "bytes": 3431,
+      "sha256": "621ab02f7eb5afbbccd5f4ba77348b0e084b2ec21cda2a79b3d7c86a94fdb763"
+    },
+    {
+      "path": ".github/diagnostics/cliff-startup-validation/run-components.sh",
+      "group": "orchestration",
+      "git_blob": "b1eea6d1881aa3b3027aeb18db80c1134c7473fc",
+      "bytes": 3943,
+      "sha256": "227284a7ec51b886549cd011bce3a3d5700575958b3abf3376d3b0f9f6590b06"
+    },
+    {
+      "path": ".github/diagnostics/cliff-startup-validation/runtime-proposal.json",
+      "group": "provenance",
+      "git_blob": "19be7e5a5cbfb2e15a1dfa1ec7d6a98d6cd56a3b",
+      "bytes": 9404,
+      "sha256": "46c2bb5fc082b4c70d8c80c95b59cd5fe3f1f705cf791917cd6aea6a99ddc4c2"
+    },
+    {
+      "path": ".github/diagnostics/cliff-startup-validation/README.md",
+      "group": "documentation",
+      "git_blob": "f75b3326ebd0bdff8141008dd6977bc52bab3311",
+      "bytes": 7396,
+      "sha256": "61a3302a4d5d64f44c53d1467b4f7d65623a3a4756d66560752daf9efe092000"
+    },
+    {
+      "path": ".github/workflows/terrain-cliff-startup.yml",
+      "group": "workflow",
+      "git_blob": "9e0a5513433f4feb4560a72de4610fd2638a613d",
+      "bytes": 21358,
+      "sha256": "dbdfa9f223ef323dda10e7ab345e1b5515d678f7bc3c875eb9a40dd027b567f4"
+    }
+  ],
+  "declaration": "The original runtime remains a rejected native1/semanticfalse process. A separate C# evidence adjudicator recognizes only the fully specified expected control after all functional cases. Candidate and unchanged lifetime require native0/semantictrue. Any unrelated failure stops the remaining sequence.",
+  "source_boundary": {
+    "runtime_changes": 2,
+    "identical_fixture_changes": 3,
+    "source_proposal": "runtime-proposal.json at exact Git blob19be7e5a5cbfb2e15a1dfa1ec7d6a98d6cd56a3b",
+    "excludes": [
+      "shape ownership candidate",
+      "transition reuse candidate",
+      "full-world rendered diagnostic",
+      "performance threshold or allowance change"
+    ],
+    "source_guards": "Exact parent/tree/path delta and executable blob pins before build; source/compile-path/compiled identities before imports and natives; known new .cs.uid sidecar admitted only after import and then protected. Existing source hashes are not replaced.",
+    "report_outputs": [
+      "data/csharp_check_cliff-startup-fallback_latest.json",
+      "data/csharp_check_cliff-refresh-lifetime_latest.json",
+      "data/csharp_runner_latest.json"
+    ]
+  },
+  "native_sequence": [
+    {
+      "role": "baseline",
+      "mode": "cliff-startup-fallback",
+      "expected_native_exit": 1,
+      "expected_semantic_passed": false,
+      "deadline_seconds": 180,
+      "memory_limit_mib": 2048
+    },
+    {
+      "role": "candidate",
+      "mode": "cliff-startup-fallback",
+      "expected_native_exit": 0,
+      "expected_semantic_passed": true,
+      "deadline_seconds": 180,
+      "memory_limit_mib": 2048
+    },
+    {
+      "role": "candidate",
+      "mode": "cliff-refresh-lifetime",
+      "expected_native_exit": 0,
+      "expected_semantic_passed": true,
+      "deadline_seconds": 180,
+      "memory_limit_mib": 2048
+    }
+  ],
+  "controls": {
+    "native_guard_source_git_blob": "5afe75cb10db0cfb0357e286be25b3a104031193",
+    "original_native_guard_checks": 91,
+    "owning_controller_source_git_blob": "4d03abff16b59ccd058f418467d728e8e29168df",
+    "original_owning_controller_checks": 74,
+    "new_adjudicator": "Pure C# controls execute before the native tests. JSON mutations are parsed again as real evidence; key controls require their specific rejection reason, and changed canonical layers keep stdout/semantic observations synchronized.",
+    "no_execution_claim": true
+  },
+  "capture_limits": {
+    "per_native_deadline_seconds": 180,
+    "memory_limit_mib": 2048,
+    "memory_sampling_ms": 500,
+    "renderer": "gl_compatibility via X11",
+    "startup_resolution": [
+      320,
+      180
+    ],
+    "startup_frame_cap": false,
+    "lifetime_renderer": "unchanged headless",
+    "lp_num_threads": 2,
+    "job_timeout_minutes": 40,
+    "native_sequence_step_timeout_minutes": 12,
+    "native_logs": "Unchanged scanner, including warning-only leaks and recorded exact certificate-store exception.",
+    "artifact": "Complete strict native/outer/input/semantic/build/import/source/PE evidence on all workflow outcomes.",
+    "relay_total_bytes": 2097152,
+    "relay_per_file_bytes": 262144
+  },
+  "limitations": [
+    "No build, native run or outcome is claimed by this source manifest.",
+    "Fixture later loads the fallback intentionally; whole-fixture memory/time is not an optimization measurement.",
+    "Exact material input/layer parity does not prove pixels or full-world motion.",
+    "No earlier native crash cause or resolution is established.",
+    "On-disk endpoint guards exclude transient between-snapshot changes and are not a complete imported-art inventory.",
+    "Private memory remains sampled; observed .NET8 Linux collection includes VmData plus VmStk."
+  ],
+  "source_proposal_state": {
+    "status": "source_frozen_unbuilt_unexecuted",
+    "no_refs_created": true,
+    "no_ci_triggered": true,
+    "manifest_git_blob": "ba53b915d18eb447ecd52ebac6f8d00062e6dcb4"
+  },
+  "root_activation_review": {
+    "all13_source_payloads_independently_byte_and_sha256_verified": true,
+    "production_diffs_reviewed": true,
+    "fixture_ownership_independently_reviewed": true,
+    "unchanged_native_guards_and_semantic_writer_checked": true,
+    "pure_negative_control_json_type_and_hash_gate_correction_reviewed": true,
+    "exact_parent_and14_path_delta_required": true,
+    "compilation_and_native_outcomes": "pending",
+    "primary_branch_or_repair_pr_changes": false,
+    "component_success_required_before_rendered_candidate_activation": true
+  }
+}
