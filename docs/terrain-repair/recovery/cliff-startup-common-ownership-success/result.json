@@ -1,0 +1,745 @@
+{
+  "schema_version": 1,
+  "title": "Cliff startup functional prerequisite with common verified ownership fixes",
+  "functional_prerequisite_passed": true,
+  "whole_world_rendered_motion_passed": null,
+  "performance_accepted": false,
+  "prior_native_crash_cause_resolved": false,
+  "executed_controller": {
+    "branch": "dev/terrain-cliff-startup",
+    "commit": "c088b4de7f8afaa87790f574394e0a1a447791d3",
+    "tree": "c7819d25b90d505e904978ac34abbf757f752585",
+    "workflow_blob": "8f36c8bb1841d871b1357e8ebe65cd08ac2c1ed8"
+  },
+  "workflow": {
+    "run_id": 46761940736,
+    "job_id": 143052546345,
+    "conclusion": "success",
+    "url": "https://github.com/Hi62384/predator-isle/actions/runs/46761940736",
+    "artifact": {
+      "id": 15546489400,
+      "size_in_bytes": 7795386,
+      "github_reported_zip_sha256": "be7dda6c5a945e98ae9a7de1c55ec4cf9789021d71d2751d7296e09c08d10c38",
+      "archive_downloaded_and_rehashed_by_root": false
+    }
+  },
+  "native_acceptance_authority": {
+    "language": "C#",
+    "adjudicator_blob": "b7945949a22c8aec12bfd9394b7925eab0a57823",
+    "source_contract_blob": "aa3f5f4b828227e0deda9fe9a688d47b1f5192f7",
+    "description": "The executed C# adjudicator makes each native evidence decision. Root's 80 checks compare original bytes and recorded identities/results; they do not replace or relax native acceptance."
+  },
+  "source_basis": {
+    "original_runtime_commit": "d222ebe6b6aa3db531c5f249e13c26a6a14044e6",
+    "common_runtime_overlays": {
+      "scripts/csharp/terrain/TerrainSavedConfigurationOwner.cs": "bfd0c3c0a0cb8d5630b89ca960464ecec5be6250",
+      "scripts/csharp/terrain/TerrainResourceScope.cs": "b84b7c2805f31928df8fc94bb04ac05712434fee"
+    },
+    "candidate_only_runtime_overlays": {
+      "scripts/csharp/terrain/ChunkTerrainStartup.cs": "7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7",
+      "scripts/csharp/terrain/ChunkTerrainMaterials.cs": "8f78d4ad108ba206b472b4acc65ce2b2354dddaf"
+    },
+    "shared_fixture_blob": "685d51f7126a6ecf1e87bf6fa5814c60f38e868b",
+    "shared_host_blob": "de6d088a2212fd19a453fd511cb6d88d1c620afc",
+    "semantic_source_count": 689,
+    "semantic_source_difference_paths": [
+      "res://scripts/csharp/terrain/ChunkTerrainMaterials.cs",
+      "res://scripts/csharp/terrain/ChunkTerrainStartup.cs"
+    ]
+  },
+  "components": [
+    {
+      "role": "baseline",
+      "mode": "cliff-startup-fallback",
+      "native_pid": 4031,
+      "original_csharp_audit": {
+        "schema_version": 1,
+        "passed": true,
+        "classification": "expected_original_runtime_rejection",
+        "native_passed": false,
+        "role": "baseline",
+        "mode": "cliff-startup-fallback",
+        "native_exit_code": 1,
+        "outer_exit_code": 1,
+        "checks": 332,
+        "game_sha256": "5f3e549581076a3c446f2ce18bdb74b3bc098a8c611e3063f8ab0f4a26096535",
+        "game_mvid": "e28683dd-ddb4-4463-b7b2-c1e310650afd",
+        "runner_sha256": "a08c53006b75ab79932581c10902f24ad223d273715841da702774b3b31601af",
+        "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+        "runtime_error_line_count": 0,
+        "native_elapsed_ms": 4208.9935,
+        "sampled_peak_private_bytes": 1578508288,
+        "canonical_layer_sha256": [
+          "b9c5acd186799b6c948dbb299cedf0681c7acba5df125fc140570d62a748305b",
+          "f2e673bf4f6cfdce980a3a1a79f6746ed6bd06cf7ce9deb49e0d271e640e026e",
+          "b3c3b557001b501802f4c40ec21581aaf5484e74e3a2859acb971b3ebef836ac",
+          "4e67bbc72db07dde69a00b8df390af2d007c269905d7b57b1867f7d93dde3ac8",
+          "a33f96b2a17b5f532a54015f696b4d61ef2d00063dc348469147c79a537a9572",
+          "806942b90ac2f94d4f88932c10e3fe0adbe4d91563b57632cac64825a0133004"
+        ],
+        "complete_measurements": {
+          "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+          "borrowed_texture_references_after": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "borrowed_texture_references_before": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "canonical_layer_sha256": [
+            "b9c5acd186799b6c948dbb299cedf0681c7acba5df125fc140570d62a748305b",
+            "f2e673bf4f6cfdce980a3a1a79f6746ed6bd06cf7ce9deb49e0d271e640e026e",
+            "b3c3b557001b501802f4c40ec21581aaf5484e74e3a2859acb971b3ebef836ac",
+            "4e67bbc72db07dde69a00b8df390af2d007c269905d7b57b1867f7d93dde3ac8",
+            "a33f96b2a17b5f532a54015f696b4d61ef2d00063dc348469147c79a537a9572",
+            "806942b90ac2f94d4f88932c10e3fe0adbe4d91563b57632cac64825a0133004"
+          ],
+          "cases": [
+            {
+              "case": "saved_builtin",
+              "fallback_cache_absent_after_setup": false,
+              "initial_fallback_deferred": false,
+              "lod_materials": 4
+            },
+            {
+              "case": "absent_configuration",
+              "passed": true
+            },
+            {
+              "case": "custom_resource",
+              "passed": true
+            },
+            {
+              "case": "derived_builtin_resource",
+              "passed": true
+            },
+            {
+              "case": "failed_builtin_restores_fallback",
+              "passed": true
+            },
+            {
+              "case": "recovery_and_later_failure_preserve_prior",
+              "passed": true
+            },
+            {
+              "case": "source_removed_after_setup",
+              "passed": true
+            },
+            {
+              "case": "empty_builtin_neutral_array",
+              "passed": true
+            }
+          ],
+          "fallback_cached_before": false,
+          "functional_cases_passed": true,
+          "native_layer_comparisons": 13,
+          "renderer": "gl_compatibility",
+          "saved_builtin_fallback_cache_absent_after_setup": false,
+          "saved_builtin_initial_fallback_deferred": false,
+          "scope": "Actual detached ChunkTerrain.SetupMaterials and public refresh with saved world/ring/cliff resources. Four LOD materials; exact native layer bytes and cliff uniforms versus the unchanged builder. The first setup's cache/binding observation is captured before cases that intentionally load the fallback. Baseline is expected to fail only that optimization gate; all behavior assertions still execute. The handled invalid-collection exception proves initial fallback restoration and later prior-state preservation; no native error is suppressed. A native-null build's existing GD.PushError remains a failure path and is not deliberately induced here. No forced GC, memory threshold, timing acceptance, whole-game rendering or prior crash-cause claim."
+        },
+        "utc": "2026-12-01T22:44:51.3321194Z",
+        "scope": "Finite component evidence only. The original native1/semanticfalse remains a rejection, recognized solely as the expected control after complete functional/native-layer/reference assertions. No performance, whole-game rendered motion, finalizer-crash resolution or process-memory attribution.",
+        "artifacts": {
+          "baseline.pin.json": {
+            "path": "/home/runner/work/_temp/terrain-cliff-startup/baseline.pin.json",
+            "bytes": 160192,
+            "sha256": "f87c80d33ceb97c1ae0266c4e3bcd38c09e6d581ba25f5068e26b12e882fbfe6"
+          },
+          "outer.json": {
+            "path": "/home/runner/work/_temp/terrain-cliff-startup/baseline-cliff-startup-fallback/outer.json",
+            "bytes": 519,
+            "sha256": "17dc72febc4183c1f1c8d2e75f10485cf8629036762f82ceda193a2b4eb66254"
+          },
+          "csharp_runner_latest.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/baseline/data/csharp_runner_latest.json",
+            "bytes": 3345,
+            "sha256": "fdf847a21ac42a4c6ea2b5bdd9f08651544f1d24ae156f48cda739094f4bcccd"
+          },
+          "01_cliff-startup-fallback.out.log": {
+            "path": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T224446045/01_cliff-startup-fallback.out.log",
+            "bytes": 2635,
+            "sha256": "6075f90f8cd0111f89760f5b55a3d12001c4b5182968c37ceb2d888fd4531987"
+          },
+          "01_cliff-startup-fallback.err.log": {
+            "path": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T224446045/01_cliff-startup-fallback.err.log",
+            "bytes": 171,
+            "sha256": "12bab35d551a3e20a027c0a1164acc445f84527e1e857d5d898cfa9e45f3a5b0"
+          },
+          "01_cliff-startup-fallback.engine.log": {
+            "path": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T224446045/01_cliff-startup-fallback.engine.log",
+            "bytes": 2804,
+            "sha256": "13199c2cfc053d24ceb51dd2967d2ddbdb2044ac3530b859af41a6d4f5d6635b"
+          },
+          "01_cliff-startup-fallback.guard.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T224446045/01_cliff-startup-fallback.guard.json",
+            "bytes": 441,
+            "sha256": "cfa0b1ebad4809200b878febecab6fdf7df8363bc0aa775ad94cd7294a23ae1e"
+          },
+          "01_cliff-startup-fallback.inputs-before.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T224446045/01_cliff-startup-fallback.inputs-before.json",
+            "bytes": 158924,
+            "sha256": "1a358e13bd5f6f09eaceb5d5813bd70384d3d91803b26d869bd680b416d3156d"
+          },
+          "01_cliff-startup-fallback.inputs-after.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T224446045/01_cliff-startup-fallback.inputs-after.json",
+            "bytes": 158924,
+            "sha256": "304a214028121e850eecbabbdadd17b87800187c6bf0589ab91500e5e9aedba8"
+          },
+          "01_cliff-startup-fallback.semantic.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T224446045/01_cliff-startup-fallback.semantic.json",
+            "bytes": 86733,
+            "sha256": "f2e132bc459962804551263d626d966e03fe7edcd8102f7608033b4c3d5c62a8"
+          }
+        }
+      },
+      "audit_original": {
+        "path": "/home/runner/work/_temp/terrain-cliff-startup/baseline-cliff-startup-fallback/audit.json",
+        "sha256": "0f2ba5f0f1e01a34542613097f0e67a04687a0d69061f0c154df5eae8f88eb79",
+        "bytes": 6996
+      },
+      "semantic_original": {
+        "path": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T224446045/01_cliff-startup-fallback.semantic.json",
+        "sha256": "f2e132bc459962804551263d626d966e03fe7edcd8102f7608033b4c3d5c62a8",
+        "bytes": 86733
+      },
+      "receipt_original": {
+        "path": "/home/runner/work/predator-isle/predator-isle/baseline/.godot/csharp_checks/20261201T224446045/receipt.json",
+        "sha256": "fdf847a21ac42a4c6ea2b5bdd9f08651544f1d24ae156f48cda739094f4bcccd",
+        "bytes": 3345
+      },
+      "recorded_native_lifecycle": {
+        "preflight_passed": true,
+        "inputs_unchanged": true,
+        "guarded_files_before": 1364,
+        "guarded_files_after": 1364,
+        "native_joined": true,
+        "pipes_drained": true,
+        "after_guard_after_exit_and_drain": true,
+        "started_utc": "2026-12-01T22:44:46.3134295Z",
+        "native_completed_utc": "2026-12-01T22:44:50.522423Z",
+        "completed_utc": "2026-12-01T22:44:50.7659851Z"
+      },
+      "matched_recovered_artifact_names": [
+        "outer.json",
+        "csharp_runner_latest.json",
+        "01_cliff-startup-fallback.err.log",
+        "01_cliff-startup-fallback.engine.log",
+        "01_cliff-startup-fallback.semantic.json"
+      ]
+    },
+    {
+      "role": "candidate",
+      "mode": "cliff-startup-fallback",
+      "native_pid": 4135,
+      "original_csharp_audit": {
+        "schema_version": 1,
+        "passed": true,
+        "classification": "strict_candidate_native_pass",
+        "native_passed": true,
+        "role": "candidate",
+        "mode": "cliff-startup-fallback",
+        "native_exit_code": 0,
+        "outer_exit_code": 0,
+        "checks": 332,
+        "game_sha256": "9c6523187f19a6482402e3d042c28970d458e94f335cb142a317e16f260b71c8",
+        "game_mvid": "83b5e2df-a039-4a31-9805-5a2749772763",
+        "runner_sha256": "5aeb82afa48b5cef09cf239fbd2f957d9e7ade80766c93579bd9c96898c1cc0c",
+        "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+        "runtime_error_line_count": 0,
+        "native_elapsed_ms": 3486.6234,
+        "sampled_peak_private_bytes": 1549754368,
+        "canonical_layer_sha256": [
+          "b9c5acd186799b6c948dbb299cedf0681c7acba5df125fc140570d62a748305b",
+          "f2e673bf4f6cfdce980a3a1a79f6746ed6bd06cf7ce9deb49e0d271e640e026e",
+          "b3c3b557001b501802f4c40ec21581aaf5484e74e3a2859acb971b3ebef836ac",
+          "4e67bbc72db07dde69a00b8df390af2d007c269905d7b57b1867f7d93dde3ac8",
+          "a33f96b2a17b5f532a54015f696b4d61ef2d00063dc348469147c79a537a9572",
+          "806942b90ac2f94d4f88932c10e3fe0adbe4d91563b57632cac64825a0133004"
+        ],
+        "complete_measurements": {
+          "adapter": "llvmpipe (LLVM 20.1.2, 256 bits)",
+          "borrowed_texture_references_after": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "borrowed_texture_references_before": [
+            2,
+            2,
+            2,
+            2,
+            2,
+            2
+          ],
+          "canonical_layer_sha256": [
+            "b9c5acd186799b6c948dbb299cedf0681c7acba5df125fc140570d62a748305b",
+            "f2e673bf4f6cfdce980a3a1a79f6746ed6bd06cf7ce9deb49e0d271e640e026e",
+            "b3c3b557001b501802f4c40ec21581aaf5484e74e3a2859acb971b3ebef836ac",
+            "4e67bbc72db07dde69a00b8df390af2d007c269905d7b57b1867f7d93dde3ac8",
+            "a33f96b2a17b5f532a54015f696b4d61ef2d00063dc348469147c79a537a9572",
+            "806942b90ac2f94d4f88932c10e3fe0adbe4d91563b57632cac64825a0133004"
+          ],
+          "cases": [
+            {
+              "case": "saved_builtin",
+              "fallback_cache_absent_after_setup": true,
+              "initial_fallback_deferred": true,
+              "lod_materials": 4
+            },
+            {
+              "case": "absent_configuration",
+              "passed": true
+            },
+            {
+              "case": "custom_resource",
+              "passed": true
+            },
+            {
+              "case": "derived_builtin_resource",
+              "passed": true
+            },
+            {
+              "case": "failed_builtin_restores_fallback",
+              "passed": true
+            },
+            {
+              "case": "recovery_and_later_failure_preserve_prior",
+              "passed": true
+            },
+            {
+              "case": "source_removed_after_setup",
+              "passed": true
+            },
+            {
+              "case": "empty_builtin_neutral_array",
+              "passed": true
+            }
+          ],
+          "fallback_cached_before": false,
+          "functional_cases_passed": true,
+          "native_layer_comparisons": 13,
+          "renderer": "gl_compatibility",
+          "saved_builtin_fallback_cache_absent_after_setup": true,
+          "saved_builtin_initial_fallback_deferred": true,
+          "scope": "Actual detached ChunkTerrain.SetupMaterials and public refresh with saved world/ring/cliff resources. Four LOD materials; exact native layer bytes and cliff uniforms versus the unchanged builder. The first setup's cache/binding observation is captured before cases that intentionally load the fallback. Baseline is expected to fail only that optimization gate; all behavior assertions still execute. The handled invalid-collection exception proves initial fallback restoration and later prior-state preservation; no native error is suppressed. A native-null build's existing GD.PushError remains a failure path and is not deliberately induced here. No forced GC, memory threshold, timing acceptance, whole-game rendering or prior crash-cause claim."
+        },
+        "utc": "2026-12-01T22:44:56.3344460Z",
+        "scope": "Finite component evidence only. The original native1/semanticfalse remains a rejection, recognized solely as the expected control after complete functional/native-layer/reference assertions. No performance, whole-game rendered motion, finalizer-crash resolution or process-memory attribution.",
+        "artifacts": {
+          "candidate.pin.json": {
+            "path": "/home/runner/work/_temp/terrain-cliff-startup/candidate.pin.json",
+            "bytes": 160194,
+            "sha256": "7f19a50aa4c0f3bb5b87ee96f4f2b78564a89f7fb5f0b002d17682775e14190c"
+          },
+          "outer.json": {
+            "path": "/home/runner/work/_temp/terrain-cliff-startup/candidate-cliff-startup-fallback/outer.json",
+            "bytes": 520,
+            "sha256": "7b2cf51bc9c3ede1ef518ef238be0f8b348f27edaac2803c6d3a12acb5c9b8b6"
+          },
+          "csharp_runner_latest.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/data/csharp_runner_latest.json",
+            "bytes": 3329,
+            "sha256": "4edfa946bd2bc2d5ad4d84b23c21a1324ca4f51399044838290dfe5cdcecb7be"
+          },
+          "01_cliff-startup-fallback.out.log": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T224451751/01_cliff-startup-fallback.out.log",
+            "bytes": 2630,
+            "sha256": "2d725967b3c3d2f1cf9fb75e28981ea1aee2cf6ec68d674c79a4387255c5ceba"
+          },
+          "01_cliff-startup-fallback.err.log": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T224451751/01_cliff-startup-fallback.err.log",
+            "bytes": 171,
+            "sha256": "12bab35d551a3e20a027c0a1164acc445f84527e1e857d5d898cfa9e45f3a5b0"
+          },
+          "01_cliff-startup-fallback.engine.log": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T224451751/01_cliff-startup-fallback.engine.log",
+            "bytes": 2799,
+            "sha256": "5f5423f2bc5a8c5d6dc42ec962ee41a09f49044f33d551cdf9e3fdfa982e0533"
+          },
+          "01_cliff-startup-fallback.guard.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T224451751/01_cliff-startup-fallback.guard.json",
+            "bytes": 412,
+            "sha256": "9a3faf37327831359b0a022e4471ba69a5e63027342eee6867259ec5e9bffa61"
+          },
+          "01_cliff-startup-fallback.inputs-before.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T224451751/01_cliff-startup-fallback.inputs-before.json",
+            "bytes": 158924,
+            "sha256": "e36e19e13f6282c74bd5c864672776a8ca6ffa3830b61748c21229d87febbaea"
+          },
+          "01_cliff-startup-fallback.inputs-after.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T224451751/01_cliff-startup-fallback.inputs-after.json",
+            "bytes": 158923,
+            "sha256": "27861d1fbeb3ea6149a6b11024c055e4853b86930939816d29310ea39a81f466"
+          },
+          "01_cliff-startup-fallback.semantic.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T224451751/01_cliff-startup-fallback.semantic.json",
+            "bytes": 86656,
+            "sha256": "a883201bf3492c62b0e40faa25bc5347c551d62e700667e18fbcc9e32625f411"
+          },
+          "baseline_audit": {
+            "path": "/home/runner/work/_temp/terrain-cliff-startup/baseline-cliff-startup-fallback/audit.json",
+            "sha256": "0f2ba5f0f1e01a34542613097f0e67a04687a0d69061f0c154df5eae8f88eb79"
+          }
+        }
+      },
+      "audit_original": {
+        "path": "/home/runner/work/_temp/terrain-cliff-startup/candidate-cliff-startup-fallback/audit.json",
+        "sha256": "5c684b7b3d4d7bde5407a943b93741f34b08e140c8673e425c6ae70355cad984",
+        "bytes": 7216
+      },
+      "semantic_original": {
+        "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T224451751/01_cliff-startup-fallback.semantic.json",
+        "sha256": "a883201bf3492c62b0e40faa25bc5347c551d62e700667e18fbcc9e32625f411",
+        "bytes": 86656
+      },
+      "receipt_original": {
+        "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T224451751/receipt.json",
+        "sha256": "4edfa946bd2bc2d5ad4d84b23c21a1324ca4f51399044838290dfe5cdcecb7be",
+        "bytes": 3329
+      },
+      "recorded_native_lifecycle": {
+        "preflight_passed": true,
+        "inputs_unchanged": true,
+        "guarded_files_before": 1364,
+        "guarded_files_after": 1364,
+        "native_joined": true,
+        "pipes_drained": true,
+        "after_guard_after_exit_and_drain": true,
+        "started_utc": "2026-12-01T22:44:52.0180688Z",
+        "native_completed_utc": "2026-12-01T22:44:55.5046922Z",
+        "completed_utc": "2026-12-01T22:44:55.7649949Z"
+      },
+      "matched_recovered_artifact_names": [
+        "outer.json",
+        "csharp_runner_latest.json",
+        "01_cliff-startup-fallback.err.log",
+        "01_cliff-startup-fallback.engine.log",
+        "01_cliff-startup-fallback.semantic.json",
+        "baseline_audit"
+      ]
+    },
+    {
+      "role": "candidate",
+      "mode": "cliff-refresh-lifetime",
+      "native_pid": 4241,
+      "original_csharp_audit": {
+        "schema_version": 1,
+        "passed": true,
+        "classification": "strict_candidate_native_pass",
+        "native_passed": true,
+        "role": "candidate",
+        "mode": "cliff-refresh-lifetime",
+        "native_exit_code": 0,
+        "outer_exit_code": 0,
+        "checks": 73,
+        "game_sha256": "9c6523187f19a6482402e3d042c28970d458e94f335cb142a317e16f260b71c8",
+        "game_mvid": "83b5e2df-a039-4a31-9805-5a2749772763",
+        "runner_sha256": "5aeb82afa48b5cef09cf239fbd2f957d9e7ade80766c93579bd9c96898c1cc0c",
+        "engine_sha256": "2c21d9b8dbaf3427201da3ef82e70affaa9267ef670ee39c99ce7105a415d9f1",
+        "runtime_error_line_count": 0,
+        "native_elapsed_ms": 634.6809,
+        "sampled_peak_private_bytes": 353980416,
+        "canonical_layer_sha256": null,
+        "complete_measurements": {
+          "borrowed_saved_textures": 6,
+          "custom_resource_dispatch_preserved": true,
+          "direct_signature_texture_native_ref_delta": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "native_collection_wrappers_retained": 0,
+          "observation_without_collection": true,
+          "old_cache_aliases_preserved": true,
+          "refresh_gc_collection_delta": [
+            0,
+            0,
+            0
+          ],
+          "scope": "Fixture-only observation of immediate private collection/reference retention in the actual cliff refresh. No forced GC, finalizer wait or runtime GC policy. Functional cases verify old aliases, cached custom returns, subclass dispatch, changed uniforms/signatures and forced rebuild decisions. Collection during a measured interval makes the retention observation inconclusive. Does not identify leaked shutdown objects or establish native-crash causality.",
+          "shader_parameters_match": true,
+          "signature_gc_collection_delta": [
+            0,
+            0,
+            0
+          ],
+          "subclass_dispatch_preserved": true,
+          "texture_references_unchanged": true,
+          "unchanged_refresh_reads": 16,
+          "unchanged_refresh_texture_native_ref_delta": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "unpublished_array_wrappers_retained": 0,
+          "unpublished_dictionary_wrappers_retained": 0
+        },
+        "utc": "2026-12-01T22:44:58.4783109Z",
+        "scope": "Finite component evidence only. The original native1/semanticfalse remains a rejection, recognized solely as the expected control after complete functional/native-layer/reference assertions. No performance, whole-game rendered motion, finalizer-crash resolution or process-memory attribution.",
+        "artifacts": {
+          "candidate.pin.json": {
+            "path": "/home/runner/work/_temp/terrain-cliff-startup/candidate.pin.json",
+            "bytes": 160194,
+            "sha256": "7f19a50aa4c0f3bb5b87ee96f4f2b78564a89f7fb5f0b002d17682775e14190c"
+          },
+          "outer.json": {
+            "path": "/home/runner/work/_temp/terrain-cliff-startup/candidate-cliff-refresh-lifetime/outer.json",
+            "bytes": 520,
+            "sha256": "08b05cadad0d24f6ca786b3a88ed4086abdde7bb2bc404db99cc0f8c670fcbf0"
+          },
+          "csharp_runner_latest.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/data/csharp_runner_latest.json",
+            "bytes": 3328,
+            "sha256": "e5cc627b40e65ab0b13f8ae45441cdc48606ac965c71d5cd02eb7bcea4f7a198"
+          },
+          "01_cliff-refresh-lifetime.out.log": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T224456760/01_cliff-refresh-lifetime.out.log",
+            "bytes": 137,
+            "sha256": "e241b1ce24f2e19bc1430154e4e4521bcfe8aaa984ef4ebc9888475d11ac87a5"
+          },
+          "01_cliff-refresh-lifetime.err.log": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T224456760/01_cliff-refresh-lifetime.err.log",
+            "bytes": 0,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "01_cliff-refresh-lifetime.engine.log": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T224456760/01_cliff-refresh-lifetime.engine.log",
+            "bytes": 137,
+            "sha256": "e241b1ce24f2e19bc1430154e4e4521bcfe8aaa984ef4ebc9888475d11ac87a5"
+          },
+          "01_cliff-refresh-lifetime.guard.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T224456760/01_cliff-refresh-lifetime.guard.json",
+            "bytes": 412,
+            "sha256": "9a3faf37327831359b0a022e4471ba69a5e63027342eee6867259ec5e9bffa61"
+          },
+          "01_cliff-refresh-lifetime.inputs-before.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T224456760/01_cliff-refresh-lifetime.inputs-before.json",
+            "bytes": 158924,
+            "sha256": "b67d0ab66ee9f0db9a7e051444cb95a660fd204b886b2332c48230484465581d"
+          },
+          "01_cliff-refresh-lifetime.inputs-after.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T224456760/01_cliff-refresh-lifetime.inputs-after.json",
+            "bytes": 158924,
+            "sha256": "4a8584cba2a61c0fcd9a78f764ab74b7ada7c3ea4c05a9f9cb5de626f11106af"
+          },
+          "01_cliff-refresh-lifetime.semantic.json": {
+            "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T224456760/01_cliff-refresh-lifetime.semantic.json",
+            "bytes": 85401,
+            "sha256": "e72f6d88b520501e2ad7f39a2c7e6821d4c2e034b3e08b995689f6eca008192f"
+          }
+        }
+      },
+      "audit_original": {
+        "path": "/home/runner/work/_temp/terrain-cliff-startup/candidate-cliff-refresh-lifetime/audit.json",
+        "sha256": "9765d160fdcb4b42b32056eceacb2673a9f5e389ef2581d51ed75cbd9d118ffc",
+        "bytes": 5288
+      },
+      "semantic_original": {
+        "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T224456760/01_cliff-refresh-lifetime.semantic.json",
+        "sha256": "e72f6d88b520501e2ad7f39a2c7e6821d4c2e034b3e08b995689f6eca008192f",
+        "bytes": 85401
+      },
+      "receipt_original": {
+        "path": "/home/runner/work/predator-isle/predator-isle/candidate/.godot/csharp_checks/20261201T224456760/receipt.json",
+        "sha256": "e5cc627b40e65ab0b13f8ae45441cdc48606ac965c71d5cd02eb7bcea4f7a198",
+        "bytes": 3328
+      },
+      "recorded_native_lifecycle": {
+        "preflight_passed": true,
+        "inputs_unchanged": true,
+        "guarded_files_before": 1364,
+        "guarded_files_after": 1364,
+        "native_joined": true,
+        "pipes_drained": true,
+        "after_guard_after_exit_and_drain": true,
+        "started_utc": "2026-12-01T22:44:57.0280006Z",
+        "native_completed_utc": "2026-12-01T22:44:57.6626815Z",
+        "completed_utc": "2026-12-01T22:44:57.9084474Z"
+      },
+      "matched_recovered_artifact_names": [
+        "outer.json",
+        "csharp_runner_latest.json",
+        "01_cliff-refresh-lifetime.err.log",
+        "01_cliff-refresh-lifetime.engine.log",
+        "01_cliff-refresh-lifetime.semantic.json"
+      ]
+    }
+  ],
+  "observed_controls": {
+    "csharp_adjudicator": 55,
+    "native_guard": 91,
+    "throughput_capture": 74,
+    "administrative_uid": 43,
+    "clean_builds": 5,
+    "build_warnings": 0,
+    "build_errors": 0,
+    "generated_uid_sidecars_per_role": 83,
+    "original_uid_contents_recovered_and_hashed": 166
+  },
+  "root_administrative_consistency": {
+    "passed": true,
+    "check_count": 80,
+    "checks": [
+      "45 relay declarations: 44 original payloads verified, one administrative log not recovered",
+      "Only the optional administrative apt-install log has transformed relay bytes",
+      "All 44 original byte counts and SHA256 digests recomputed",
+      "baseline cliff-startup-fallback: original semantic payload found",
+      "baseline cliff-startup-fallback: original C# audit classification matches",
+      "baseline cliff-startup-fallback: baseline remains a failed native control and candidates remain native passes",
+      "baseline cliff-startup-fallback: exact one-mode original receipt agrees",
+      "baseline cliff-startup-fallback: original failure field exact",
+      "baseline cliff-startup-fallback: original outer exit and guards agree",
+      "baseline cliff-startup-fallback: unchanged recorded native bounds",
+      "baseline cliff-startup-fallback: original lifecycle/input guard fields agree",
+      "baseline cliff-startup-fallback: no native error/leak diagnostics recorded",
+      "baseline cliff-startup-fallback: original semantic outcome agrees",
+      "baseline cliff-startup-fallback: original loaded-module/PE identities agree",
+      "baseline cliff-startup-fallback: recorded timestamp order agrees",
+      "baseline cliff-startup-fallback: original measurements identical to C# audit",
+      "baseline cliff-startup-fallback: audit hash matches recovered outer.json",
+      "baseline cliff-startup-fallback: audit hash matches recovered csharp_runner_latest.json",
+      "baseline cliff-startup-fallback: audit hash matches recovered 01_cliff-startup-fallback.err.log",
+      "baseline cliff-startup-fallback: audit hash matches recovered 01_cliff-startup-fallback.engine.log",
+      "baseline cliff-startup-fallback: audit hash matches recovered 01_cliff-startup-fallback.semantic.json",
+      "baseline cliff-startup-fallback: critical original payloads represented",
+      "baseline cliff-startup-fallback: component guard/audit stderr empty",
+      "candidate cliff-startup-fallback: original semantic payload found",
+      "candidate cliff-startup-fallback: original C# audit classification matches",
+      "candidate cliff-startup-fallback: baseline remains a failed native control and candidates remain native passes",
+      "candidate cliff-startup-fallback: exact one-mode original receipt agrees",
+      "candidate cliff-startup-fallback: original failure field exact",
+      "candidate cliff-startup-fallback: original outer exit and guards agree",
+      "candidate cliff-startup-fallback: unchanged recorded native bounds",
+      "candidate cliff-startup-fallback: original lifecycle/input guard fields agree",
+      "candidate cliff-startup-fallback: no native error/leak diagnostics recorded",
+      "candidate cliff-startup-fallback: original semantic outcome agrees",
+      "candidate cliff-startup-fallback: original loaded-module/PE identities agree",
+      "candidate cliff-startup-fallback: recorded timestamp order agrees",
+      "candidate cliff-startup-fallback: original measurements identical to C# audit",
+      "candidate cliff-startup-fallback: audit hash matches recovered outer.json",
+      "candidate cliff-startup-fallback: audit hash matches recovered csharp_runner_latest.json",
+      "candidate cliff-startup-fallback: audit hash matches recovered 01_cliff-startup-fallback.err.log",
+      "candidate cliff-startup-fallback: audit hash matches recovered 01_cliff-startup-fallback.engine.log",
+      "candidate cliff-startup-fallback: audit hash matches recovered 01_cliff-startup-fallback.semantic.json",
+      "candidate cliff-startup-fallback: audit hash matches recovered baseline_audit",
+      "candidate cliff-startup-fallback: critical original payloads represented",
+      "candidate cliff-startup-fallback: component guard/audit stderr empty",
+      "candidate cliff-refresh-lifetime: original semantic payload found",
+      "candidate cliff-refresh-lifetime: original C# audit classification matches",
+      "candidate cliff-refresh-lifetime: baseline remains a failed native control and candidates remain native passes",
+      "candidate cliff-refresh-lifetime: exact one-mode original receipt agrees",
+      "candidate cliff-refresh-lifetime: original failure field exact",
+      "candidate cliff-refresh-lifetime: original outer exit and guards agree",
+      "candidate cliff-refresh-lifetime: unchanged recorded native bounds",
+      "candidate cliff-refresh-lifetime: original lifecycle/input guard fields agree",
+      "candidate cliff-refresh-lifetime: no native error/leak diagnostics recorded",
+      "candidate cliff-refresh-lifetime: original semantic outcome agrees",
+      "candidate cliff-refresh-lifetime: original loaded-module/PE identities agree",
+      "candidate cliff-refresh-lifetime: recorded timestamp order agrees",
+      "candidate cliff-refresh-lifetime: original measurements identical to C# audit",
+      "candidate cliff-refresh-lifetime: audit hash matches recovered outer.json",
+      "candidate cliff-refresh-lifetime: audit hash matches recovered csharp_runner_latest.json",
+      "candidate cliff-refresh-lifetime: audit hash matches recovered 01_cliff-refresh-lifetime.err.log",
+      "candidate cliff-refresh-lifetime: audit hash matches recovered 01_cliff-refresh-lifetime.engine.log",
+      "candidate cliff-refresh-lifetime: audit hash matches recovered 01_cliff-refresh-lifetime.semantic.json",
+      "candidate cliff-refresh-lifetime: critical original payloads represented",
+      "candidate cliff-refresh-lifetime: component guard/audit stderr empty",
+      "Candidate startup audit binds exact original baseline audit",
+      "All six canonical texture layer hashes match across roles",
+      "Both complete sets of eight functional cases, 13 native comparisons and six unchanged borrowed references recorded",
+      "Only candidate removes the initially superseded fallback",
+      "All 689 semantic source entries differ only at the two declared cliff runtime files",
+      "Source key sets and both candidate source maps agree",
+      "Verified ownership fixes are common in all three original semantic source maps",
+      "Three distinct recorded native processes",
+      "Both exact 83-sidecar import inventories recorded",
+      "All 166 original sidecar contents decode to their recorded bytes and SHA256",
+      "Both UID inventories bind the exact reviewed policy bytes",
+      "All 55 original C# adjudicator controls passed",
+      "All 43 original UID administrative controls passed",
+      "Original job records 91 native-guard and 74 throughput-capture controls",
+      "All five original builds succeeded with zero warnings and errors",
+      "Only unchanged graphics-driver V-Sync warning appears in fallback stderr; lifetime stderr is empty"
+    ]
+  },
+  "retained_evidence": {
+    "raw_job_log": {
+      "blob": "8a21b8c9146b154b0488ecc5c90089b2ea9defd3",
+      "sha256": "29d46b1c75f5db7521625fe08fdcad03470d0f8545c5880218e5c0f4b44f9296",
+      "bytes": 1976438
+    },
+    "selected_originals": {
+      "blob": "69ad9bed51b07f57e5cd561d8df3925124a0b0b9",
+      "sha256": "21586c5f78ab49bb8c1368c7c52726c1088f7adcf71441ce02aece6ff9077a95",
+      "bytes": 558220
+    },
+    "semantic_files": [
+      {
+        "file": "baseline-cliff-startup-fallback.semantic.json",
+        "blob": "dd7b5f85f6656c70b3a1cabef2890605e7d702c4",
+        "sha256": "f2e132bc459962804551263d626d966e03fe7edcd8102f7608033b4c3d5c62a8",
+        "bytes": 86733
+      },
+      {
+        "file": "candidate-cliff-startup-fallback.semantic.json",
+        "blob": "f3b4488aff0fc0006f27e70b216ffa386c1c557c",
+        "sha256": "a883201bf3492c62b0e40faa25bc5347c551d62e700667e18fbcc9e32625f411",
+        "bytes": 86656
+      },
+      {
+        "file": "candidate-cliff-refresh-lifetime.semantic.json",
+        "blob": "8b6170bc067f82a12faa9d7be3e8570d36c36b1d",
+        "sha256": "e72f6d88b520501e2ad7f39a2c7e6821d4c2e034b3e08b995689f6eca008192f",
+        "bytes": 85401
+      }
+    ],
+    "verified_original_payload_count": 44,
+    "unrecovered_administrative_payloads": [
+      {
+        "path": "/home/runner/work/_temp/terrain-cliff-startup/administrative/apt-install.log",
+        "original_bytes": 6136,
+        "original_sha256": "97dc674ff80681741a33ba7fcdbd420aa869c8a196bb504a15772218f6388c4a",
+        "reason": "GitHub job-log text normalization prevents reconstruction of original apt-install log bytes. Original remains in workflow artifact; no transformed text is asserted to be original."
+      }
+    ],
+    "artifact_only_native_material": "Full before/after input inventories, native guard JSON, stdout and compiled archives remain in the original full artifact. Their hashes and C# checks are recorded by the original audits; this selected relay does not claim to reproduce all of those file bytes."
+  },
+  "provisioning": {
+    "sources": "Official HTTPS archive.ubuntu.com and security.ubuntu.com, isolated deb822 lists/cache/sourceparts, installed Ubuntu archive signing keyring.",
+    "package_versions": "libgl1-mesa-dri:amd64\t25.2.8-0ubuntu0.24.04.5\nlibglx-mesa0:amd64\t25.2.8-0ubuntu0.24.04.5\nlibvulkan1:amd64\t1.3.275.0-1build1\nmesa-utils\t9.0.0-2\nmesa-vulkan-drivers:amd64\t25.2.8-0ubuntu0.24.04.5\nvulkan-tools\t1.3.275.0+dfsg1-1\nxauth\t1:1.1.2-1build1\nxvfb\t2:21.1.12-1ubuntu1.9\n",
+    "administrative_change": "Bounded package provisioning moved before engine/build/import. VK environment was applied at the prior post-import boundary. Installing packages earlier changes availability during import, so byte-equivalence of that environment ordering is not claimed.",
+    "runtime_bounds_changed": false
+  },
+  "findings": [
+    "The baseline completes all behavior, layer-byte and reference assertions, then remains native1/outer1/semanticfalse solely because it loads and binds the superseded fallback array.",
+    "The candidate startup completes all332 assertions at native0/outer0, including eight functional cases, thirteen native layer comparisons, four LOD materials, unchanged six canonical layer hashes and unchanged six borrowed reference counts without forced collection.",
+    "The candidate refresh completes73 assertions at native0/outer0: sixteen reads, immediate reference deltas zero, all three GC-generation deltas zero, no retained unpublished native collection wrappers, and preserved custom/subclass/alias behavior.",
+    "Both rendered fallback processes emit the same existing unsupported V-Sync graphics-driver warning. The unchanged strict scanner records zero runtime error/leak diagnostics. The headless lifetime stderr is empty."
+  ],
+  "limitations": [
+    "This establishes the finite functional prerequisite for a new full rendered-motion measurement. It does not establish that the whole world starts or moves below2GiB.",
+    "Component timing and sampled-private differences are observations, not an accepted throughput, frame-pacing or memory improvement.",
+    "The prior native134/139 failures and failed C3 ObjectDB-leak throughput cohort remain unresolved; this run does not identify their objects or causal mechanism.",
+    "The negative baseline is still a rejected native runtime control, never reclassified as a successful game run.",
+    "No terrain radii, recentering, collision/render distance, biome generation or original cave design is changed by this component comparison."
+  ]
+}
