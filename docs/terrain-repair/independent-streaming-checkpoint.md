@@ -22,3 +22,12 @@ Local transfer of individual child cells from a coarse parent, actual native col
 ## Checkpoint 2: immediate-parent cell ownership
 
 Added a bounded temporary remask inventory (one pending mask per immediate parent, at most four in total). An ordinary full child can transfer its exact parent cell while the parent retains its other cells, using the established numerical-product reuse, collision preparation and atomic scene publication paths. The selector rejects nonadjacent LOD boundaries and overlapping other owners, and routes known entrance/rim support through the conservative transaction path. Added regression assertions for mask and actual topology index ownership at positive and negative coordinates. The final native geometry, collision and movement verification remains required. This implementation deliberately handles full immediate children first; partial children and multi-level replacement closures still use the general selector. No change is made to cave generation.
+
+### Third checkpoint: actual scene residency and diagnostics
+
+- Retire redundant previews and reset stale ahead focus when flight interest stops. Preserve collision and cave-rim fallback. Partially owned previews still use the existing shader coverage masks.
+- Revalidate intermediate parent transfers against current neighbors and cave support; use the actual committed parent's lattice where available.
+- Record exact per-ring requested/committed agreement. The ring debug map distinguishes requested, committed, fallback, staged and preview tiles; with the overlay enabled, Ctrl+Shift+F9 exports user://terrain-streaming-report.json, including actual scene inventory. Counts are visible ArrayMesh surface/vertex/index totals, not GPU draw calls or effective shader-clipped triangles. The JSON also includes off-window nodes.
+- Existing turn-and-settle flight fixture now checks actual scene canonical ownership, retained fallback and staging. Runtime and rendered validation remain necessary.
+
+Remaining limitations: one prepared/staged cut can still wait for cave collision, movement can still cancel a safe preparation, and whole-cut seam reconciliation is not yet incremental. No matched benchmark or hardware performance result is claimed.

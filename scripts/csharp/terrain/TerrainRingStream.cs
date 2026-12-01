@@ -527,6 +527,7 @@ public sealed class TerrainRingStream : IDisposable
     private bool sprinting;
     private Vector2 flightVelocity;
     internal Vector2I FlightFocus { get; private set; }
+    internal bool HasFlightInterest=>flightWindow is not null;
     internal void FollowCamera(Vector2 position,bool enabled,Vector2 velocity=default)
     {
         UpdateFocus(position);
@@ -534,7 +535,8 @@ public sealed class TerrainRingStream : IDisposable
         sprinting=enabled && velocity.LengthSquared()>60*60;
         if(!enabled || requested is null)
         {
-            if(flightQueue.Count>0)priorityRevision++;
+            if(flightWindow is not null||flightQueue.Count>0){priorityRevision++;FlightProductRevision++;}
+            if(requested is not null)FlightFocus=(Vector2I)(position/(float)requested.BaseSize).Floor();
             flightWindow=null;flightCoverage=null;flightReady.Clear();flightQueue.Clear();return;
         }
         var size=(float)requested.BaseSize;
@@ -935,6 +937,10 @@ public sealed class TerrainRingStream : IDisposable
             if(sameTile is null&&key.Patch.Key.Z>0&&committedSourceRevision==key.SourceRevision)
                 sameTile=committedSources.FirstOrDefault(data=>data.Patch.Key==key.Patch.Key&&
                     data.Patch.Size==key.Patch.Size&&data.Topology.Denominator==key.Resolution*TerrainRingLayout.Nesting);
+            // Remask the actual committed parent's lattice rather than an
+            // arbitrary cached ownership variant of that lattice.
+            if(transfers.TryGetValue(key,out var activeTransfer)&&committedSourceRevision==key.SourceRevision)
+                sameTile=committedSources.FirstOrDefault(data=>data.Patch==activeTransfer.Parent)??sameTile;
             TerrainRingMeshGeometry.Data? sameWorldTile=null;
             if(sameTile is null&&key.Patch.Key.Z==3)
             {
@@ -1124,7 +1130,9 @@ public sealed class TerrainRingStream : IDisposable
         {
             var transfer=transfers[key];
             if(!existing.Contains(transfer.Parent)||existing.Contains(transfer.Child)||
-                !wanted.Contains(KeyFor(transfer.Child))||RequiredSurfaceSupport(transfer.Child))
+                !wanted.Contains(KeyFor(transfer.Child))||RequiredSurfaceSupport(transfer.Child)||
+                RequiredSurfaceSupport(transfer.Parent)||
+                !TerrainLocalPublication.TryCellTransfer(published,transfer.Child,out var current)||current!=transfer)
             {
                 transfers.Remove(key);transferReady.Remove(key);transferRevision++;
             }

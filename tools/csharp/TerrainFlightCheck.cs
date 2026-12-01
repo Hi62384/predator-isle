@@ -370,6 +370,11 @@ public partial class TerrainFlightCheck : Node
                 if(now-stopped>90000){GD.PushError("Terrain failed to settle");SetProcess(false);GetTree().Quit(1);}
                 return;
             }
+            using var inventory=terrain.get_terrain_ownership_inventory();
+            GD.Print($"Settled scene inventory: canonical={inventory["canonical"]} requested={inventory["requested"]} retained={inventory["retained_fallback"]} staged={inventory["staged"]} fine previews={inventory["fine_preview"]} middle previews={inventory["middle_preview"]} visible array indices={inventory["visible_array_indices"]}");
+            if(inventory["canonical"].AsInt32()!=inventory["requested"].AsInt32()||
+                inventory["retained_fallback"].AsInt32()!=0||inventory["staged"].AsInt32()!=0)
+            {GD.PushError("Settled terrain still has a mismatched scene inventory.");SetProcess(false);GetTree().Quit(1);return;}
             GD.Print($"After stopping: first same-key replacement {firstReplacement:F2}s, complete {(now-stopped)/1000.0:F2}s, terrain ticks={terrain.StreamingFrameSerial-stoppedStreamingSerial}");
             now=stopped;t=duration;
         }
