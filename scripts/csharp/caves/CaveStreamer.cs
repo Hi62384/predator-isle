@@ -144,6 +144,7 @@ public partial class CaveStreamer : Node3D
     private void StartJob(D job,Func<D> execute)
     {
         if(stopped)throw new InvalidOperationException("Cannot dispatch to a stopped cave stream");
+        if(job["kind"].AsString()=="entrance-preview")deferredEntrancePreview=null;
         var cancellation=new CancellationTokenSource();
         var result=job["result"].AsGodotArray();var work=job["work"].As<CaveWorkload>();
         job["started_usec"]=Time.GetTicksUsec();
@@ -167,6 +168,7 @@ public partial class CaveStreamer : Node3D
     }
     private void CancelObsoleteJobs()
     {
+        deferredEntrancePreview=null;
         foreach(var pair in jobCancellation)
             if(_jobs.TryGetValue(pair.Key,out var value)&&value.AsGodotDictionary()["kind"].AsString()!="prefetch")
                 pair.Value.Cancel();
@@ -411,7 +413,7 @@ public partial class CaveStreamer : Node3D
                 CancelledJobs++;_idle.Add(work);
                 if(kind=="prefetch"){prefetchPending=false;forecastRegion=null;}
                 if(kind=="location")locationPending=false;
-                if(kind=="entrance-preview")previewPending=false;
+                if(kind=="entrance-preview"){previewPending=false;deferredEntrancePreview=null;}
                 if(kind=="discovery"&&generation==_generation)_discovery_pending=true;
                 continue;
             }
@@ -420,7 +422,7 @@ public partial class CaveStreamer : Node3D
                 last_error=results[0].AsGodotDictionary()["error"].AsString();
                 if(kind=="prefetch"){prefetchPending=false;forecastRegion=null;}
                 if(kind=="location")locationPending=false;
-                if(kind=="entrance-preview")previewPending=false;
+                if(kind=="entrance-preview"){previewPending=false;deferredEntrancePreview=null;}
                 if(kind=="portal"){_surface_batch=null;_surface_build_pending=false;}
                 _idle.Add(work);continue;
             }
@@ -428,7 +430,7 @@ public partial class CaveStreamer : Node3D
                 prefetchPending=false;
                 if(results.Count>0 && Get(results[0].AsGodotDictionary(),"valid",false).AsBool()){
                     forecastSurface=results[0].AsGodotDictionary();
-                    if(_bundle.Count==0 && forecastRegion==_region)_bundle=forecastSurface["map"].AsGodotDictionary();
+                    if(_bundle.Count==0 && forecastRegion==_region){deferredEntrancePreview=null;_bundle=forecastSurface["map"].AsGodotDictionary();}
                     attemptedColumns=null;
                 }
                 _idle.Add(work);continue;
@@ -444,7 +446,7 @@ public partial class CaveStreamer : Node3D
                 _idle.Add(work);continue;
             }
             if(kind=="membership"){_idle.Add(work);continue;}
-            if(kind=="entrance-preview")previewPending=false;
+            if(kind=="entrance-preview"){previewPending=false;deferredEntrancePreview=null;}
             if(generation!=_generation||results.Count==0){_idle.Add(work);continue;}
             var data=results[0].AsGodotDictionary();
             if(kind=="entrance-preview")
@@ -470,7 +472,7 @@ public partial class CaveStreamer : Node3D
                 // An incomplete graph can resume only on this exact worker.
                 // Keep it out of the shared pool until it completes, fails,
                 // or the player moves to another discovery region.
-                if (data.TryGetValue("local_bundle",out var local)) { _bundle = local.AsGodotDictionary(); data.Remove("local_bundle"); }
+                if (data.TryGetValue("local_bundle",out var local)) { deferredEntrancePreview=null;_bundle = local.AsGodotDictionary(); data.Remove("local_bundle"); }
                 parkedDiscoveryWorker=work;discovery_progress=data;_discovery_pending=true;continue;
             }
             _idle.Add(work);
@@ -478,7 +480,7 @@ public partial class CaveStreamer : Node3D
             {if(data.ContainsKey("error")){last_error=data["error"].AsString();continue;}discovery_progress=new D{["complete"]=true};
                 // The completed discovery owns its own cache provenance.
                 // Never copy a previous provisional or neighbouring scope.
-                _bundle=data;discoveryCache.Add(_region,data,work.DiscoveryBytes);_last_plan=Vector3.Inf;_biome_debug=_regions.description(Get(data,"cave_biome_regions",new D()).AsGodotDictionary());}
+                deferredEntrancePreview=null;_bundle=data;discoveryCache.Add(_region,data,work.DiscoveryBytes);_last_plan=Vector3.Inf;_biome_debug=_regions.description(Get(data,"cave_biome_regions",new D()).AsGodotDictionary());}
             else if(kind=="portal")
             {
                 if(_surface_batch==null||job["batch_id"].AsInt64()!=_surface_batch.id)continue;
@@ -724,6 +726,7 @@ public partial class CaveStreamer : Node3D
     public Godot.Collections.Array<Rect2> detail_rectangles()
     {
         var result=new Godot.Collections.Array<Rect2>();
+        var deferred=CurrentDeferredEntranceColumns();
         foreach(var key in _detail_columns.Keys)
         {
             var bounds=new Rect2((Vector2)key.AsVector2I()*64,Vector2.One*64);
@@ -733,6 +736,7 @@ public partial class CaveStreamer : Node3D
                 // split a distant ring into fine tiles just to make a preview.
                 if(_surface_transaction?.committed==true && _surface_columns.ContainsKey(key))continue;
                 if((previewPending || initialUpload!=null) && attemptedColumns?.ContainsKey(key)==true)continue;
+                if(deferred?.ContainsKey(key)==true)continue;
                 var focus=new Vector2(_protected_point.X,_protected_point.Z);
                 if(focus.DistanceSquaredTo(focus.Clamp(bounds.Position,bounds.End))>160*160)continue;
             }
@@ -745,7 +749,8 @@ public partial class CaveStreamer : Node3D
     public bool needs_fine_surface(Vector3I key)
     {if(key.Z!=0)return false;float span=(float)host!.Get("chunk_size").AsDouble();var bounds=new Rect2(new Vector2(key.X,key.Y)*span,Vector2.One*span);foreach(var keyValue in _detail_columns.Keys)if(bounds.Intersects(new Rect2((Vector2)keyValue.AsVector2I()*64,Vector2.One*64)))return true;return false;}
     public void reserve_detail(D columns)
-    {if(columns.RecursiveEqual(_detail_columns))return;_detail_columns=columns.Duplicate();_rebuild_nodes=new();host!.Call("_refresh_visible_chunks",Teleport?host.Get("_teleport_destination").AsVector3():Vector3.Inf);}
+    {if(deferredEntrancePreview is {} deferred&&!deferred.Columns.RecursiveEqual(columns))deferredEntrancePreview=null;
+        if(columns.RecursiveEqual(_detail_columns))return;_detail_columns=columns.Duplicate();_rebuild_nodes=new();host!.Call("_refresh_visible_chunks",Teleport?host.Get("_teleport_destination").AsVector3():Vector3.Inf);}
     // A local preview proves only one region, never the absence of an
     // existing entrance in another region. During a discovery handoff retain
     // the old canonical cut and rebind its current parents.
@@ -1053,6 +1058,49 @@ public partial class CaveStreamer : Node3D
     private bool attemptedCacheOnly;
     private D? generatedSurface;
     private bool previewPending;
+    private sealed record DeferredEntrancePreview(D Columns,D SourceColumns,bool Append,long Generation,
+        long BundleId,Vector2I Scope,string Signature);
+    private DeferredEntrancePreview? deferredEntrancePreview;
+    private long entranceCapacityDeferrals;
+
+    private bool DeferredEntranceMatches(DeferredEntrancePreview deferred)
+    {
+        if(stopped||host is not ChunkTerrain {nested_rings:true,authority_only:false}||Teleport||
+            _bundle.ContainsKey("local_only")||deferred.Generation!=_generation||
+            !_bundle.TryGetValue(CaveCompiledFields.BundleId,out var stamp)||stamp.AsInt64()!=deferred.BundleId||
+            !_bundle.TryGetValue("cell",out var scope)||scope.AsVector2I()!=deferred.Scope||
+            Get(_bundle,"baked_signature","").AsString()!=deferred.Signature)return false;
+        bool append=_surface_transaction?.committed==true&&_surface_columns.Keys.All(deferred.Columns.ContainsKey);
+        if(append!=deferred.Append||deferred.SourceColumns.Count!=deferred.Columns.Count-(append?_surface_columns.Count:0))return false;
+        return deferred.Columns.Keys.All(key=>deferred.SourceColumns.ContainsKey(key)==(!append||!_surface_columns.ContainsKey(key)));
+    }
+    private D? CurrentDeferredEntranceColumns()
+    {
+        if(deferredEntrancePreview is not {} deferred)return null;
+        if(!DeferredEntranceMatches(deferred)||!deferred.Columns.RecursiveEqual(_detail_columns))
+        {deferredEntrancePreview=null;return null;}
+        return deferred.Columns;
+    }
+    private void DeferEntranceForCapacity(D request,bool append,bool allowBuild)
+    {
+        // This is preparation intent, not proof that a cached payload is valid.
+        // The worker still validates its exact halo and may build canonical
+        // cells instead. A rejected build takes the existing live-parent
+        // fallback, which clears this marker and forces a terrain replan.
+        var columns=request["columns"].AsGodotDictionary();
+        var source=request["source_columns"].AsGodotDictionary();
+        string signature=request["signature"].AsString();
+        if(!allowBuild||signature.Length==0||request["mouths"].AsGodotArray().Count==0||
+            columns.Count is 0 or >64||source.Count==0||!source.Keys.All(columns.ContainsKey)||
+            !_bundle.TryGetValue(CaveCompiledFields.BundleId,out var stamp))
+        {deferredEntrancePreview=null;return;}
+        var next=new DeferredEntrancePreview(columns,source,append,_generation,stamp.AsInt64(),
+            request["scope"].AsVector2I(),signature);
+        if(!DeferredEntranceMatches(next)){deferredEntrancePreview=null;return;}
+        if(deferredEntrancePreview is {} prior&&DeferredEntranceMatches(prior)&&
+            prior.Columns.RecursiveEqual(columns)&&prior.SourceColumns.RecursiveEqual(source))return;
+        deferredEntrancePreview=next;entranceCapacityDeferrals++;
+    }
     private bool prefetchPending;
     private Vector2I? forecastRegion;
     private D? forecastSurface;
@@ -1105,7 +1153,10 @@ public partial class CaveStreamer : Node3D
         get
         {
             var reasons=new D();foreach(var pair in cachedEntranceMisses)reasons[pair.Key]=pair.Value;
+            var deferred=CurrentDeferredEntranceColumns();
             return new D{["hits"]=cachedEntranceHits,["misses"]=reasons,["pending"]=previewPending,
+                ["waiting_for_capacity"]=deferred is not null,["waiting_columns"]=deferred?.Count??0,
+                ["capacity_deferrals"]=entranceCapacityDeferrals,
                 ["read_ms"]=cachedEntranceReadMilliseconds,["worst_read_ms"]=cachedEntranceWorstReadMilliseconds};
         }
     }
@@ -1115,6 +1166,7 @@ public partial class CaveStreamer : Node3D
         ["cache"]=EntranceCacheProfile,["native"]=ParentCollisionProfile,
         ["published_columns"]=new A(_surface_columns.Keys),["detail_columns"]=new A(_detail_columns.Keys),
         ["preview_columns"]=attemptedColumns is null?new A():new A(attemptedColumns.Keys),
+        ["waiting_preview_columns"]=CurrentDeferredEntranceColumns() is {} deferred?new A(deferred.Keys):new A(),
         ["upload"]=initialUpload is not {} upload?new D():new D
         {
             ["mouth"]=upload.Mouth,["cursor"]=upload.Cursor,["cells"]=upload.Cells.Count,
@@ -1168,11 +1220,14 @@ public partial class CaveStreamer : Node3D
     {
         attemptedColumns=columns.Duplicate();attemptedCacheOnly=!allowBuild;
         var request=EntranceCacheRequest(columns,sourceColumns);
-        if(!allowBuild&&(request["signature"].AsString().Length==0||request["mouths"].AsGodotArray().Count==0))return;
+        if(!allowBuild&&(request["signature"].AsString().Length==0||request["mouths"].AsGodotArray().Count==0))
+        {deferredEntrancePreview=null;return;}
         // Future cache work may overlap the current hidden upload, but cannot
         // take the lane needed to prepare that upload's next native cell.
         int nativeSlots=Math.Max(parentCollision.Running,retainNativeLane?1:0);
-        if(_jobs.Count+nativeSlots>=auxiliaryWorkerLimit){attemptedColumns=null;return;}
+        if(_jobs.Count+nativeSlots>=auxiliaryWorkerLimit)
+        {DeferEntranceForCapacity(request,append,allowBuild);attemptedColumns=null;return;}
+        deferredEntrancePreview=null;
         var work=worker();
         if(work==null)return;
         var map=_bundle;var result=new A();
@@ -1260,6 +1315,7 @@ public partial class CaveStreamer : Node3D
 
     private void ShowInitialEntrance(D columns,bool allowBuild=true)
     {
+        if(deferredEntrancePreview is {} deferred&&!deferred.Columns.RecursiveEqual(columns))deferredEntrancePreview=null;
         if(initialUpload!=null || _bundle.ContainsKey("local_only") ||
            host is not ChunkTerrain terrain || terrain.authority_only || Teleport ||
            columns.RecursiveEqual(_surface_columns) || !PreservesRetainedSurface(columns))return;
@@ -1338,6 +1394,7 @@ public partial class CaveStreamer : Node3D
 
     private void CancelInitialUpload()
     {
+        deferredEntrancePreview=null;
         if(initialUpload is null)return;
         initialUpload.PendingNode?.Dispose();
         initialUpload.Transaction?.CancelPreparation();

@@ -2,7 +2,7 @@
 
 The repair separates live terrain priorities from ring recentering, allows independent safe terrain publication, makes existing cave discovery resumable, and keeps material identity stable as shader detail fades. Native collision preparation and scene shutdown now have explicit ownership and cancellation boundaries. The verification below includes actual saved-world movement, native collision, interrupted restarts, and production-texture rendering.
 
-**Report status:** build14 passes the current live entrance, ownership, canonical-layout, and 24-cycle restart checks. Two earlier build13 process failures remain unexplained and block stability acceptance. The first nine-run performance cohort shows faster startup but worse movement streaming tails than starting main; that regression is being investigated. GitHub CI and integration also remain pending. A checkpoint or a successful compilation does not establish completion of the full task.
+**Report status:** build17 passes focused/full canonical-layout checks, two strict deep entrance runs, surface traversal, and six headless plus six rendered interrupted restarts. Build16 independently passes the new seam geometry oracle, rings and resource-lifetime checks; its two fixture failures were corrected and remain recorded. Two earlier build13 process failures remain unexplained and block stability acceptance. Both controlled performance cohorts are complete: the later fixes bring movement P95 close to starting main while retaining faster startup, but P99, worst spikes, allocations and memory remain higher. GitHub CI and integration remain pending. A checkpoint or a successful compilation does not establish completion of the full task.
 
 ## Scope and recovery
 
@@ -13,7 +13,7 @@ The repair separates live terrain priorities from ring recentering, allows indep
 | Target branch | `main`; final integration status is recorded below |
 | Verified starting revision | [`e6cee6926a680ca4d77893204673d366150698a2`](https://github.com/Hi62384/predator-isle/commit/e6cee6926a680ca4d77893204673d366150698a2) |
 | Immediate pre-overhaul comparison | [`4ef20db9581a622cb3b62d5e7ad74ba0f319fdc1`](https://github.com/Hi62384/predator-isle/commit/4ef20db9581a622cb3b62d5e7ad74ba0f319fdc1) |
-| Published recovery checkpoints, verified on GitHub | [`e7d4018`](https://github.com/Hi62384/predator-isle/commit/e7d4018), [`2517466`](https://github.com/Hi62384/predator-isle/commit/2517466), [`fe56ee7`](https://github.com/Hi62384/predator-isle/commit/fe56ee7), [`2a8f483`](https://github.com/Hi62384/predator-isle/commit/2a8f483), [`2ad1e1f`](https://github.com/Hi62384/predator-isle/commit/2ad1e1f) |
+| Published recovery checkpoints, verified on GitHub | [`e7d4018`](https://github.com/Hi62384/predator-isle/commit/e7d4018), [`2517466`](https://github.com/Hi62384/predator-isle/commit/2517466), [`fe56ee7`](https://github.com/Hi62384/predator-isle/commit/fe56ee7), [`2a8f483`](https://github.com/Hi62384/predator-isle/commit/2a8f483), [`2ad1e1f`](https://github.com/Hi62384/predator-isle/commit/2ad1e1f), [`0fdc765`](https://github.com/Hi62384/predator-isle/commit/0fdc765) |
 | Local engine/runtime | Godot 4.6.1 .NET, .NET 8, Linux |
 | Full requirements | [specification.md](specification.md) |
 | Investigation and design decisions | [investigation.md](investigation.md) |
@@ -36,6 +36,16 @@ All new runtime implementations and checks use C#; shader changes use Godot shad
 | Promoting the remaining actor in an authority scene could enable client-style distant deferral and park required collision. | Authority collision requests are exempt from horizon deferral. The two-actor floor, join-retention, promotion, and cleanup regression passes. |
 
 The old terrain stays visible until a complete local replacement is ready. Terrain openings, cave lining, and replacement collision still publish together. Essential-support membership is cached separately from live distance, so movement does not repeat unchanged mouth/owner intersection work. The implementation is in [TerrainRingStream.cs](../../scripts/csharp/terrain/TerrainRingStream.cs), [TerrainWorkScheduling.cs](../../scripts/csharp/terrain/TerrainWorkScheduling.cs), [TerrainLocalPublication.cs](../../scripts/csharp/terrain/TerrainLocalPublication.cs), and [ChunkTerrainRings.cs](../../scripts/csharp/terrain/ChunkTerrainRings.cs); [scheduling-verification.json](scheduling-verification.json) records the exercised behaviors.
+
+### Measured repeated work during movement
+
+The initial cohort exposed a movement-tail regression despite faster startup. A separate diagnostic then measured a 58.861 ms `preview_seams` frame and repeated ownership decoding during parent-readiness retries. The seam stage includes fitting and mesh upload as well as extraction, so this does not assign its entire cost to one operation.
+
+Parent comparison now inspects ownership geometry only for node identities added or removed in the current synchronous call. It retains no readiness result across frames; changed geometry, transforms and transaction preparation still have their existing validation. The exhaustive comparison oracle passes 1,944 cases. In the 300-owner, 32-retry fixture, calling-thread allocation falls from 14,692,280 to 2,162,432 bytes in the focused run; this is an isolated operation measurement, not the total process-allocation change.
+
+Cave-border extraction now skips interior columns before reading mesh arrays and caches each retained source's ordered local boundary candidates. Exposed sides, world translation and terrain-cell splits are applied anew. The original geometry remains separate from the fitted display mesh, and source replacement or retirement releases the old cache. All 288 exact comparisons against the former native-array traversal pass, including large negative coordinates, every exposure mask, six cell sizes, replacement and ordering. Ground-payload membership and source geometry are immutable in the inspected production paths; live visual uniforms can still change.
+
+A signed, covering canonical entrance request also retains its precise preparation intent while shared worker capacity is unavailable. Its detail demand, pending rim and retries remain active. The actual saved-spawn planner stays at 300 owners while waiting, and an actual joined rejection still forces the required 312-owner fallback, including twelve fine owners and four remasked parents. This does not assume that a foreign-halo bake can be reused or that the real canonical build succeeds. [Source contracts, exact results and preserved fixture failures](streaming-cost-verification.json)
 
 ### Cave execution, membership, and temporary boundaries
 
@@ -119,19 +129,21 @@ Both headless processes returned to **two scene nodes and zero orphan nodes afte
 
 ### Current live-cave and restart results
 
-The two planned fresh deep processes and surface process pass on assembly `81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d` (build14). The deep fixture still starts beneath 371.326 m of actual rock cover and targets the same fourth eligible mouth, rather than a nearer or easier exit. The original 3,000 ms limit after first visible ground is unchanged.
+The two planned fresh deep processes and surface process pass on assembly `150ebe85fe9856547bad88f4e03ba5224eb768062c0373f63a6c80e58d887f5e` (build17). The deep fixture still starts beneath 371.326 m of actual rock cover and targets the same fourth eligible mouth. The original 3,000 ms limit after first visible ground is unchanged.
 
 | Fresh process | First visible ground | Entrance published | Opening gap | Stable LOD frames / dropouts | Floor ready |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Deep, first | 2,103 ms | 4,597 ms | **2,494 ms** | 180 / 0 | 418 ms |
-| Deep, repeat | 2,126 ms | 4,349 ms | **2,223 ms** | 180 / 0 | 519 ms |
-| Surface | 274 ms | 1,047 ms | **773 ms** | 180 / 0 | 604 ms |
+| Deep, first | 1,829 ms | 4,091 ms | **2,262 ms** | 180 / 0 | 413 ms |
+| Deep, repeat | 1,882 ms | 4,157 ms | **2,275 ms** | 180 / 0 | 348 ms |
+| Surface | 315 ms | 856 ms | **541 ms** | 180 / 0 | 477 ms |
 
-All three processes exit with code zero, no engine errors, and fresh reports matching the executed assembly. The surface process also verifies 44 solid-ground physics rays before the cut. Frontier and completed-cell checks pass in each case. The earlier 3,060 ms failed repeat, diagnostic trace, and other development failures remain in [cave-verification.json](cave-verification.json); they are not replaced by these later successes.
+All three processes exit with code zero, no engine errors, and fresh reports matching the executed assembly. The surface process verifies solid-ground physics rays before the cut; its first fine collider appears at 316 ms. Frontier and completed-cell checks pass in each case. The earlier 3,060 ms failed repeat, diagnostic trace, build14 successes and other development failures remain in [cave-verification.json](cave-verification.json); they are not replaced by these later successes.
 
 Build14's 24-cycle actual-world restart passes 520 assertions. Terrain work was active at all 24 stops and cave work at 12. Every cycle returned to two scene nodes, zero orphan nodes, and 148 native resources; the slowest shutdown was 333.09 ms. This exercises the current resource/disposal changes, separately from the earlier restart rows above. [Current restart evidence](restart-verification.json)
 
 Build15 changes only the restart report's platform wording. Its two new launcher mappings pass focused repair (163,522 assertions) and cave lifetime (395 assertions), with exact assembly `e1599a4d19d9008b70cbb71b33dc59eca8dd7470387688a0cd624f892c2ead54`. These clean results do not explain the earlier exit139 and exit134 failures; stability acceptance remains blocked.
+
+Build17 adds six headless and six Compatibility rendered world restarts, both with four startup interruptions; the rendered process also interrupts three shader warm-ups. Every cycle returns to two scene nodes, zero orphan nodes and 148 native resources. Maximum shutdown times are 299.85 ms headless and 122.06 ms rendered. Both processes exit cleanly with no engine errors; the rendered process stays within the unchanged 2 GiB sampled-private-memory bound. These are current Linux lifecycle observations, separate from build14's 24-cycle evidence and from Windows embedded execution. [Restart evidence](restart-verification.json)
 
 ## Rendering measurements and the remaining LOD approximation
 
@@ -162,21 +174,40 @@ All local rendered results use **Mesa llvmpipe, LLVM 19.1.7, Linux/X11, with `LP
 
 ## Controlled performance comparison
 
-<!-- FINAL_PERFORMANCE_RESULTS: root fills after the sequential nine-run cohort. Keep raw traces in an artifact; summarize results and tradeoffs here. -->
+**Initial nine-run cohort complete; movement-tail regression under investigation.** The candidate is [`0fdc765`](https://github.com/Hi62384/predator-isle/commit/0fdc765ca3e755465526d78002301f5142d925d4), executed assembly `e1599a4d19d9008b70cbb71b33dc59eca8dd7470387688a0cd624f892c2ead54`. All nine fresh processes exited cleanly and recorded zero coverage holes over the full 420 m route. Values below are medians of three runs; startup ranges are minimum–maximum. Full rows, hashes, protocol, and limitations are in [performance-verification.json](performance-verification.json).
 
-**Initial nine-run cohort complete; movement-tail regression under investigation.** Three sequential fresh processes per revision give candidate versus starting-main medians of 1,534 versus 2,546 ms for first ground, and 8,460 versus 10,560 ms for full initial completion. Movement streaming P95 is 12.801 versus 10.421 ms and P99 is 25.228 versus 18.320 ms. Every run has zero coverage holes. The faster startup is not accepted as a complete performance repair while these tails regress. Full aggregation and the next measured correction will replace the pending table below; all original observations are retained.
-
-| Revision | Runs | First visible ground | Nearby collider readiness | Full initial terrain + cave discovery | Movement P50 / P95 / P99 / worst | Peak working set / allocations |
+| Revision | Runs | First visible ground, ms | Nearby collider readiness, ms | Full initial terrain + discovery, ms | Movement streaming P50 / P95 / P99 / worst, ms | Sampled peak working set / total process allocations |
 | --- | ---: | --- | --- | --- | --- | --- |
-| Pre-overhaul `4ef20db9` | 3 planned | Pending | Pending | Pending | Pending | Pending |
-| Starting main `e6cee692` | 3 planned | Pending | Pending | Pending | Pending | Pending |
-| Repair candidate — exact commit/PE to record | 3 planned | Pending | Pending | Pending | Pending | Pending |
+| Pre-overhaul `4ef20db9` | 3 | 2,471 (2,054–2,492) | 2,620 (2,166–2,742) | 10,911 (10,398–11,249) | 0.221 / 13.391 / 28.367 / 50.902 | 666.4 MiB / 2.024 GiB |
+| Starting main `e6cee692` | 3 | 2,546 (1,836–3,128) | 2,647 (1,903–3,228) | 10,560 (9,997–10,600) | 0.476 / 10.421 / 18.320 / 32.547 | 766.2 MiB / 1.690 GiB |
+| Candidate `0fdc765` | 3 | 1,534 (1,479–2,221) | 1,593 (1,578–2,271) | 8,460 (8,246–9,973) | 0.654 / 12.801 / 25.228 / 49.375 | 844.9 MiB / 1.825 GiB |
+
+Relative to starting main, the candidate improves first ground by 39.7%, nearby collider readiness by 39.8%, and full initial completion by 19.9%. It also regresses movement streaming P95 by 22.8%, P99 by 37.7%, median worst streaming time by 51.7%, sampled peak working set by 10.3%, and total process allocations by 8.0%. Process CPU time decreases only 2.0% (45.85 to 44.92 seconds). These tradeoffs remain visible: the faster startup is not a complete simultaneous throughput-and-frame-time repair.
+
+The baseline plans finish startup with 300 owners; the candidate finishes with 312, including twelve additional 32 m owners around one nearby canonical entrance and four numerically reused 160 m parent remasks. All three revisions finish the movement route at 299 requested owners and retain the 60 km view width. The candidate therefore did not obtain its startup gain by requesting fewer owners or reducing detail. Capacity-deferred canonical preparation exposes a possible unnecessary-refinement path in source, but this cohort does not record the private admission/cache outcomes needed to assign the twelve owners or a measured time penalty to that particular branch.
+
+Per-chunk diagnostics are available only in the candidate revision. For movement, the medians of each run's P50/P95/P99 are 33.486/71.419/90.621 ms for generation, 201.930/697.080/862.090 ms from ready to publication, and 232.878/1,042.217/1,261.498 ms from request to publication. These describe the bounded observed record window, including dependency and budget waits; missing historical metrics remain absent. Headless engine-delta P95 is approximately 16.67 ms in every cohort because this is a capped run, and is not evidence of improved target-GPU FPS.
 
 Use the same [TerrainThroughputCheck.cs](../../tools/csharp/TerrainThroughputCheck.cs) in all three checkouts. It retains the saved render distance and production world/cave resources, caps workers at four, waits for current terrain and discovery completion, then flies 420 m at 35 m/s and waits for settling. It records startup and movement frame/streaming percentiles, process CPU time, sampled working set, allocations, canonical evaluations, cache/reuse counters, and coverage holes. Startup progress is sampled every 500 ms. Individual publication records are deduplicated by key/source/generation and captured at the startup-to-flight boundary; absent historical fields remain absent rather than becoming invented zeros.
 
 The startup clock begins in the fixture's `_Ready` immediately before loading `main.tscn`. It measures scene generation, excluding process launch, resource import, and the separate `WorldStartup` shader warm-up. Nearby readiness checks nine visible fine tiles with enabled collision layers and nonnull heightfield shapes; the separate native tests supply actual physics-ray evidence. Frame percentiles use Godot `_Process(delta)`, not an uncapped monotonic callback-interval measurement. Streaming CPU wall time is measured separately. `terrain_complete_ms` records the first completed partition; `initial_complete_ms` records the current complete partition plus discovery and is the full-startup comparison endpoint.
 
-The completed summary must discuss generation throughput **and** frame-time behavior, including any regression or remaining publication wait. Per-chunk `generation_ms`, `ready_to_publication_ms`, and `requested_to_publication_ms` should be reported separately. Headless process/streaming timings do not measure real GPU utilization or hardware FPS; software-renderer validation must remain identified as such.
+Runs used the same fixture SHA-256 `17328028636535855599711b86c149f80af6aac4c2cdc367faac493e11d17b6d` and ran sequentially without overlapping engines, builds, or rendered checks. Resources were already imported, each process was fresh, and the OS filesystem cache was not flushed. The first four baseline runs have cohort-level identity notes; later runs have per-process pre/post file hashes. Exact identity limitations, including a corrected malformed hash transcription, are retained in the report. Three observations per revision are descriptive measurements, not a statistical guarantee for every machine.
+
+### Follow-up after the measured cost fixes
+
+The separate six-run cohort alternates three build17 candidates with three fresh starting-main controls, preserving the same fixture, configuration, worker cap and 420 m route. All six processes exit cleanly with zero holes. Each has exact pre/post PE, fixture and configuration hashes; the candidate's compiled-source manifest was captured before measurement and verified unchanged afterward. The original nine observations are preserved in their original report. [Complete follow-up data and identities](performance-followup-verification.json)
+
+| Revision | First visible ground, ms | Nearby collider readiness, ms | Full initial terrain + discovery, ms | Movement streaming P50 / P95 / P99 / worst, ms | Sampled peak working set / total process allocations |
+| --- | --- | --- | --- | --- | --- |
+| Starting main `e6cee692`, three fresh controls | 1,812 (1,577–2,246) | 1,877 (1,646–2,331) | 10,283 (9,075–10,488) | 0.497 / 11.468 / 17.236 / 32.043 | 767.8 MiB / 1.680 GiB |
+| Candidate build17, three fresh processes | 1,511 (1,465–2,084) | 1,596 (1,515–2,134) | 9,173 (8,068–10,196) | 2.664 / 11.327 / 18.949 / 44.749 | 893.2 MiB / 2.051 GiB |
+
+Values remain medians, with startup minimum–maximum ranges. Compared with these contemporaneous controls, first ground improves 16.6%, nearby readiness 15.0%, and full initial completion 10.8%. Movement P95 improves 1.2%, but P99 increases 9.9%, median worst time 39.7%, sampled working set 16.3%, total allocations 22.0%, and process CPU time 8.2% (46.25 to 50.03 seconds). Two candidate runs spend roughly seven seconds with the final terrain generation ready but waiting for parent/cave publication, repeatedly executing readiness work. This remaining dependency and allocation cost is under investigation; the result does not establish a complete simultaneous performance repair.
+
+The median worst seam stage decreases from 39.07 ms in the earlier candidate cohort to 18.60 ms here, while readiness retry counts vary markedly. This is a combined, noncontemporaneous candidate comparison, so it does not isolate the seam cache's contribution. Every new candidate still requests 312 initial owners and every new baseline 300; all finish at 299 owners and retain the 60 km view width. The capacity-intent fix therefore does not eliminate the observed 312-owner startup outcome. This workload does not record which cache/build branch produced that refinement.
+
+The report also applies the existing CI ratio/additive allowances to the local starting-main medians as a separate diagnostic calculation. Those allowances pass, but the actual historical-`1ff` CI comparison has not run and uses different baseline settings. A local allowance pass does not erase the P99, memory, allocation or worst-frame increases above and is not overall performance acceptance.
 
 ## Diagnostics and reproduction
 
@@ -235,7 +266,7 @@ The optional `material-lod-baseline` scene argument requires `PREDATOR_ISLE_MATE
 ## Remaining limits and unresolved provenance
 
 - **Original Windows F5 crash:** Windows embedded and standalone execution were unavailable locally. Confirmed lifetime fixes and Linux evidence do not prove that crash's native cause or establish a Windows pass.
-- **Live cave acceptance:** the unchanged deep entrance latency gate is unresolved in the evidence available to this draft. The dedicated paragraph above must be replaced with final measured surface/deep outcomes; an older successful run cannot certify the current candidate.
+- **Intermittent native/finalizer failure:** two build13 focused processes exited139/134, including a `Dictionary.Finalize` disposable-tracker exception. The ownership audit and later clean controls have not established their cause. They remain a stability acceptance blocker despite the current live and restart passes.
 - **Hardware performance:** local rendered tests used software Mesa. Controlled headless comparisons and shader readbacks do not establish discrete/integrated target-GPU utilization, hardware FPS, or every supported driver.
 - **Remaining LOD approximation:** coarse spatial derivative footprints still change material classification, particularly at steep Low-quality terrain. The original-control comparison demonstrates a reduction, not elimination. Mountain retains its legacy slope fallback.
 - **Cross-halo append provenance:** no cross-halo append defect was demonstrated. Checks reject wrong-halo/stale-signature cache input and verify exact retained payloads for overlapping same-halo append. Retained patches do not carry a runtime bundle stamp, so those checks do not establish equivalent field/material provenance for every older retained cut combined with newly appended geometry from another discovery halo. This pre-existing unverified case is retained as a limit rather than a claimed root cause or a reason to invalidate canonical caches speculatively.

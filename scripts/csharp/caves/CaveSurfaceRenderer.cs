@@ -15,6 +15,8 @@ public partial class CaveSurfaceRenderer : RefCounted
     private readonly Dictionary<string, Shader> _shaders = new(); private readonly Queue<string> _shaderRing = new();
     private readonly CaveBiomeMaterials _biomes = new(); private readonly CaveFeatureRenderer _features = new();
     private static Shader? _grassAndCoastShader;
+    private readonly Dictionary<ulong,MeshInstance3D> _parentDifference = new();
+    private bool _parentComparisonActive;
     private static Variant Get(D d, string key, Variant fallback = default) => d.ContainsKey(key) ? d[key] : fallback;
     private static string Hash(string value) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(value))).ToLowerInvariant();
     internal static Rect2[] ColumnBounds(D columns)
@@ -41,19 +43,40 @@ public partial class CaveSurfaceRenderer : RefCounted
     {
         var bounds=ColumnBounds(columns);
         if(bounds.Length==0)return true;
-        var existing=new Dictionary<ulong,(Mesh Mesh,Vector3 Origin,Basis Basis)>();
-        foreach(var raw in current)
+        // This is one synchronous main-thread comparison. A shared node is
+        // the same current mesh and transform in both partitions; only added
+        // and removed identities can change their affected parent set. Avoid
+        // decoding native ownership arrays for every surviving horizon tile
+        // on each frame while an entrance preparation is still progressing.
+        // Nothing survives this call except reusable managed capacity: changed
+        // columns, meshes, transforms and recycled nodes are examined afresh.
+        bool ownsScratch=!_parentComparisonActive;
+        var changed=ownsScratch?_parentDifference:new Dictionary<ulong,MeshInstance3D>();
+        if(ownsScratch)_parentComparisonActive=true;
+        try
         {
-            var node=raw.As<MeshInstance3D>();if(!Touches(node,bounds))continue;
-            existing[node.GetInstanceId()]=(node.Mesh,node.GlobalPosition,node.GlobalBasis);
+            foreach(var raw in current)
+            {
+                var node=raw.As<MeshInstance3D>();
+                if(GodotObject.IsInstanceValid(node))changed[node.GetInstanceId()]=node;
+            }
+            foreach(var raw in proposed)
+            {
+                var node=raw.As<MeshInstance3D>();
+                if(!GodotObject.IsInstanceValid(node))continue;
+                if(changed.Remove(node.GetInstanceId()))continue;
+                // A second proposed affected node must still reject, matching
+                // the original remove-once semantics; distant duplicates do not.
+                if(Touches(node,bounds))return false;
+            }
+            foreach(var node in changed.Values)if(Touches(node,bounds))return false;
+            return true;
         }
-        foreach(var raw in proposed)
+        finally
         {
-            var node=raw.As<MeshInstance3D>();if(!Touches(node,bounds))continue;
-            if(!existing.Remove(node.GetInstanceId(),out var previous)||previous.Mesh!=node.Mesh||
-                previous.Origin!=node.GlobalPosition||previous.Basis!=node.GlobalBasis)return false;
+            changed.Clear();
+            if(ownsScratch)_parentComparisonActive=false;
         }
-        return existing.Count==0;
     }
 
     internal bool Touches(MeshInstance3D node, ReadOnlySpan<Rect2> columns)

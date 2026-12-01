@@ -1,0 +1,853 @@
+{
+  "schema": 1,
+  "updated_utc": "2026-12-01T05:25:54.914635+00:00",
+  "status": "Build16 seam/rings/resource/lifetime processes passed; both failed build16 repair processes remain preserved. Build17 corrected the fixture join ownership and passed focused/full repair, two strict deep runs, surface, and six headless plus six rendered restarts. The separate six-run cohort validates all inputs/processes/coverage and records faster startup with near-baseline P95 but higher P99, worst spikes, allocations and memory. Overall performance and stability acceptance remain open.",
+  "scope": "Compact evidence for the measured seam/readiness/admission cost work. Preserves successful and failed build16 processes separately; does not claim an integrated clean gate or an isolated performance gain.",
+  "build16": {
+    "engine": "Godot 4.6.1.stable.mono.official.14d19694e",
+    "display_server": "headless",
+    "godot_worker_pool_max_threads": -1,
+    "mesa_lp_num_threads": "2",
+    "assembly_identity": {
+      "hash_status": "On-disk PE module identity matches executed assembly",
+      "module_version_id": "86e4dde7-965a-42bb-8d54-cd628bae7141",
+      "sha256": "931ed606e4e93c0fbc9eae79a2e7eba5098e3c5edc9290d50590a7592d8bda38"
+    },
+    "selected_source_sha256": {
+      "res://scripts/csharp/terrain/ChunkTerrainPreviewSeams.cs": "68e9a1924f755aa8306ca74ae1fd865722bed05768909ec52675ff1f6dd8a89b",
+      "res://scripts/csharp/terrain/ChunkTerrainFlightSurface.cs": "5537c4ea143bb2c3063e728cae581f6ab9203f92d29ebdc9864872770904ab4d",
+      "res://scripts/csharp/caves/CaveSurfaceRenderer.cs": "61ac0c382487ccaa46941b1a6bbcefa77ddf21dbf5411cd92f2009418d092cf0",
+      "res://tools/csharp/CaveTerrainSeamChecks.cs": "7d499d32970f25f5f8cc43f196d1987b13650ddb3a2aa87f9fd2cf25ac11854c",
+      "res://tools/csharp/MigrationChecks.cs": "c6804a7398a312a4dcf3c4e26b609e7f5021fbdd38842461f83c8231d7432e2c",
+      "res://tools/csharp/CaveEntranceAdmissionChecks.cs": "e95b5c5cab0b42743661b365f6aee2260774aa0ff0807c97af02849ef6881cda"
+    },
+    "identity_scope": "Assembly identity and source hashes come from preserved build16 semantic reports. They are not substituted with a later on-disk assembly or source state.",
+    "targeted_runner_passed": false,
+    "processes": [
+      {
+        "mode": "cave-terrain-seams",
+        "passed": true,
+        "semantic_passed": true,
+        "reported_checks": 609,
+        "exit_code": 0,
+        "started_utc": "2026-12-01T05:20:05.424726+00:00",
+        "report_utc": "2026-12-01T05:20:06.5600837Z",
+        "semantic_report": "cave-terrain-seams.semantic.json",
+        "elapsed_s": 1.2217492279996804,
+        "receipt": "cave-terrain-seams.receipt.json",
+        "logs": [
+          "cave-terrain-seams.log"
+        ],
+        "runtime_errors": [],
+        "warnings": [
+          "WARNING: res://config/world/terrain_settings.tres:4 - ext_resource, invalid UID: uid://cgqn82xbvmau4 - using text path instead: res://config/biomes/jungle_settings.tres"
+        ]
+      },
+      {
+        "mode": "cave-streaming-focused",
+        "passed": false,
+        "semantic_passed": false,
+        "reported_checks": 428,
+        "exit_code": 1,
+        "started_utc": "2026-12-01T05:20:16.2114339Z",
+        "report_utc": "2026-12-01T05:20:20.2283783Z",
+        "semantic_report": "cave-streaming-focused.semantic.json",
+        "completed_utc": "2026-12-01T05:20:20.3372925Z",
+        "sampled_peak_private_bytes": 396013568,
+        "deadline_seconds": 360,
+        "receipt": "targeted-receipt.json",
+        "logs": [
+          "cave-streaming-focused.out.log",
+          "cave-streaming-focused.err.log",
+          "cave-streaming-focused.engine.log"
+        ],
+        "runtime_errors": [
+          "ERROR: Invalid Task ID",
+          "ERROR: Invalid Task ID",
+          "ERROR: System.InvalidOperationException: A genuine canonical rejection did not force the unchanged reservation's exact12-fine/4-parent fallback replan"
+        ],
+        "warnings": [
+          "WARNING: res://config/world/terrain_settings.tres:4 - ext_resource, invalid UID: uid://cgqn82xbvmau4 - using text path instead: res://config/biomes/jungle_settings.tres"
+        ],
+        "failure": "Godot exit code 1. ERROR: Invalid Task ID\nERROR: Invalid Task ID\nERROR: System.InvalidOperationException: A genuine canonical rejection did not force the unchanged reservation's exact12-fine/4-parent fallback replan",
+        "reported_checks_scope": "Count reached when the fixture failed; not a count of successful assertions.",
+        "failed_phase": "entrance-admission / VerifyDeferredCanonicalRefinement",
+        "not_reached": [
+          "parent-readiness",
+          "opening-reservation",
+          "worker-reservation",
+          "production-baseline-layout comparison"
+        ]
+      },
+      {
+        "mode": "rings",
+        "passed": true,
+        "semantic_passed": true,
+        "reported_checks": 6574012,
+        "exit_code": 0,
+        "started_utc": "2026-12-01T05:20:20.3409198Z",
+        "report_utc": "2026-12-01T05:20:23.9479429Z",
+        "semantic_report": "rings.semantic.json",
+        "completed_utc": "2026-12-01T05:20:24.1062017Z",
+        "sampled_peak_private_bytes": 406077440,
+        "deadline_seconds": 180,
+        "receipt": "targeted-receipt.json",
+        "logs": [
+          "rings.out.log",
+          "rings.err.log",
+          "rings.engine.log"
+        ],
+        "runtime_errors": [],
+        "warnings": [
+          "WARNING: res://config/world/terrain_settings.tres:4 - ext_resource, invalid UID: uid://cgqn82xbvmau4 - using text path instead: res://config/biomes/jungle_settings.tres"
+        ]
+      },
+      {
+        "mode": "cave-streaming-repair",
+        "passed": false,
+        "semantic_passed": false,
+        "reported_checks": 406,
+        "exit_code": 1,
+        "started_utc": "2026-12-01T05:20:24.1064004Z",
+        "report_utc": "2026-12-01T05:20:27.5603219Z",
+        "semantic_report": "cave-streaming-repair.semantic.json",
+        "completed_utc": "2026-12-01T05:20:27.7156491Z",
+        "sampled_peak_private_bytes": 382955520,
+        "deadline_seconds": 360,
+        "receipt": "targeted-receipt.json",
+        "logs": [
+          "cave-streaming-repair.out.log",
+          "cave-streaming-repair.err.log",
+          "cave-streaming-repair.engine.log"
+        ],
+        "runtime_errors": [
+          "ERROR: Invalid Task ID",
+          "ERROR: Invalid Task ID",
+          "ERROR: System.InvalidOperationException: A genuine canonical rejection did not force the unchanged reservation's exact12-fine/4-parent fallback replan"
+        ],
+        "warnings": [
+          "WARNING: res://config/world/terrain_settings.tres:4 - ext_resource, invalid UID: uid://cgqn82xbvmau4 - using text path instead: res://config/biomes/jungle_settings.tres"
+        ],
+        "failure": "Godot exit code 1. ERROR: Invalid Task ID\nERROR: Invalid Task ID\nERROR: System.InvalidOperationException: A genuine canonical rejection did not force the unchanged reservation's exact12-fine/4-parent fallback replan",
+        "reported_checks_scope": "Count reached when the fixture failed; not a count of successful assertions.",
+        "failed_phase": "entrance-admission / VerifyDeferredCanonicalRefinement",
+        "not_reached": [
+          "parent-readiness",
+          "opening-reservation",
+          "worker-reservation",
+          "production-baseline-layout comparison"
+        ]
+      },
+      {
+        "mode": "terrain-resource-scope",
+        "passed": true,
+        "semantic_passed": true,
+        "reported_checks": 2476,
+        "exit_code": 0,
+        "started_utc": "2026-12-01T05:20:27.715855Z",
+        "report_utc": "2026-12-01T05:20:29.6232271Z",
+        "semantic_report": "terrain-resource-scope.semantic.json",
+        "completed_utc": "2026-12-01T05:20:29.7480313Z",
+        "sampled_peak_private_bytes": 312639488,
+        "deadline_seconds": 360,
+        "receipt": "targeted-receipt.json",
+        "logs": [
+          "terrain-resource-scope.out.log",
+          "terrain-resource-scope.err.log",
+          "terrain-resource-scope.engine.log"
+        ],
+        "runtime_errors": [],
+        "warnings": [
+          "WARNING: res://config/world/terrain_settings.tres:4 - ext_resource, invalid UID: uid://cgqn82xbvmau4 - using text path instead: res://config/biomes/jungle_settings.tres"
+        ]
+      },
+      {
+        "mode": "cave-lifetime",
+        "passed": true,
+        "semantic_passed": true,
+        "reported_checks": 395,
+        "exit_code": 0,
+        "started_utc": "2026-12-01T05:20:29.7482542Z",
+        "report_utc": "2026-12-01T05:20:46.8889423Z",
+        "semantic_report": "cave-lifetime.semantic.json",
+        "completed_utc": "2026-12-01T05:20:47.0484096Z",
+        "sampled_peak_private_bytes": 273301504,
+        "deadline_seconds": 180,
+        "receipt": "targeted-receipt.json",
+        "logs": [
+          "cave-lifetime.out.log",
+          "cave-lifetime.err.log",
+          "cave-lifetime.engine.log"
+        ],
+        "runtime_errors": [],
+        "warnings": [
+          "WARNING: res://config/world/terrain_settings.tres:4 - ext_resource, invalid UID: uid://cgqn82xbvmau4 - using text path instead: res://config/biomes/jungle_settings.tres"
+        ]
+      }
+    ],
+    "runner_bounds": {
+      "memory_limit_mib": 2048,
+      "deadline_seconds_per_mode": 180,
+      "sample_period_ms": 500
+    },
+    "runner_scope": "Only processes started by this runner are managed. Private memory is sampled, not an absolute peak. Existing project sessions are untouched. Certificate-store failures from the restricted execution environment are retained as environment messages; other runtime errors fail the run. No isolated or full-world performance claim."
+  },
+  "seam_geometry_regression": {
+    "source": "tools/csharp/CaveTerrainSeamChecks.cs",
+    "assertions_in_dedicated_process": 609,
+    "exact_geometry_comparisons": 288,
+    "executed_in": [
+      "cave-terrain-seams",
+      "rings"
+    ],
+    "exposed_side_masks": 16,
+    "base_cell_sizes_metres": [
+      1,
+      2,
+      8,
+      16,
+      32,
+      64
+    ],
+    "cave_cell_origins": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        -121,
+        2,
+        57
+      ],
+      [
+        4096,
+        -2,
+        -8192
+      ]
+    ],
+    "world_origin_rule": "Each cave cell coordinate is multiplied by 64 metres.",
+    "oracle": "Independent copy of the former direct triangle traversal reads actual uploaded ArrayMesh arrays, including native normal packing. Exact ordered Border records compare node identity, side, axis, boundary line, neighbouring terrain cell and both endpoints.",
+    "geometry_cases": [
+      "Indexed and nonindexed surfaces",
+      "Ground surfaces with and without normal arrays",
+      "Non-ground material surface excluded",
+      "Reversed edges, fractional crossings, normal-Y and boundary tolerances",
+      "Large positive and negative world coordinates; degeneracy and splitting tested after world translation"
+    ],
+    "asserted_readbacks": {
+      "interior_column_surface_readbacks": 0,
+      "eligible_ground_surfaces_per_source": 2,
+      "surface_readbacks_per_retained_source_after_all_mask_and_base_size_changes": 2,
+      "scope": "These values are enforced by passing assertions in the dedicated fixture, not inferred runtime workload counters."
+    },
+    "invalidation_and_ownership_cases": [
+      "Interior columns retain drawn-ground ownership with no exposed border",
+      "Unchanged cut reuses the same Border records",
+      "Own fitted display mesh does not become the raw source",
+      "Changing exposed sides recomputes active borders without rereading raw arrays",
+      "Replacing the source mesh clears source boundaries and previous fitting profile",
+      "Replacing a node retires the old cache owner",
+      "Appending or reordering patches preserves patch and triangle traversal order",
+      "Empty retired cut clears cached source meshes, boundaries and drawn columns"
+    ],
+    "scope": "Headless native mesh extraction/cache correctness. Height fitting and material assignment remain unchanged in production; this is not a rendered seam image, live traversal or GPU performance test."
+  },
+  "source_contract_review": {
+    "production_geometry": "CaveSurfaceRenderer.node constructs each source ArrayMesh, adds surfaces and assigns materials before returning. No inspected production path updates the retained source vertex, normal or index arrays in place.",
+    "ground_membership": "Each ground surface receives cave_surface_payload before upload completes. Live debug, ground/cliff and flood uniform updates do not remove that binding or change source-surface eligibility. Material properties as a whole are not immutable.",
+    "fitted_display": "Fitting creates a separate ArrayMesh and retains the same materials. The cache tracks that displayed mesh separately from the immutable source, so its own fit is not interpreted as a replacement source.",
+    "publication": "Cave transactions alter patch visibility/collision and terrain-parent overrides. The optimization does not defer publication, change geometry detail, alter fitting profiles or remove collision/coverage gates.",
+    "invalidation": "Current cut columns, patch ordering, base cell size and displayed/source mesh identity determine boundary rebuilding. A replacement source/node resets the relevant cache; exposed sides are filtered on each rebuild.",
+    "boundedness": "One cache record per retained active patch node; local edge structs are proportional to that source boundary geometry. Entries can remain after a side becomes interior but are removed when the patch leaves the cut. This is a bound by active geometry, not a fixed byte cap or a history of visited cuts.",
+    "lifetime": "Managed local-edge arrays do not retain worker payload dictionaries or uploaded group arrays. Current nodes retain source and fitted meshes through existing records; departed nodes are removed, no committed cut clears all records, and terrain shutdown releases them after worker joins. No borrowed mesh is explicitly disposed by this cache.",
+    "maintenance_contract": "Future in-place edits to original surfaces or cave_surface_payload membership must invalidate the cache or replace the source mesh/node. Production also fixes uploaded cave-node origins at their 64 m cell positions.",
+    "review_scope": "Source audit by terrain/rendering and cave-streaming reviewers; no concrete production mutation or lifetime blocker found. Source review is separate from the executed assertions and pending live verification.",
+    "files": [
+      "scripts/csharp/terrain/ChunkTerrainPreviewSeams.cs",
+      "scripts/csharp/terrain/ChunkTerrainFlightSurface.cs",
+      "scripts/csharp/terrain/ChunkTerrainMaterials.cs",
+      "scripts/csharp/caves/CaveSurfaceRenderer.cs",
+      "scripts/csharp/caves/CaveSurfaceTransaction.cs",
+      "scripts/csharp/caves/CaveStreamer.cs"
+    ]
+  },
+  "build16_failures": {
+    "preserved_modes": [
+      "cave-streaming-focused",
+      "cave-streaming-repair"
+    ],
+    "diagnosis": "The new fixture explicitly called WorkerThreadPool.WaitForTaskCompletion on a task still registered in CaveStreamer._jobs, then called stream.collect(). The consumed task ID was queried by collect and joined again during cleanup, producing Invalid Task ID. The subsequent exact12-fine/4-parent fallback assertion failed. This is a fixture task-ownership defect; these process results remain failures.",
+    "fixture_source": "tools/csharp/CaveEntranceAdmissionChecks.cs / VerifyDeferredCanonicalRefinement",
+    "error_sequence": [
+      "Invalid Task ID at WorkerThreadPool.IsTaskCompleted via CaveStreamer.collect",
+      "Invalid Task ID at WorkerThreadPool.WaitForTaskCompletion via CaveStreamer.shutdown",
+      "A genuine canonical rejection did not force the unchanged reservation's exact12-fine/4-parent fallback replan"
+    ],
+    "parent_readiness_result": "Not reached in either process. CaveParentReadinessChecks.Run follows entrance-admission in CaveStreamingRepairChecks.Run; no passing readiness result is attributed to build16.",
+    "production_golden_result": "Not reached by the full build16 repair process; earlier golden evidence remains identified in its existing report.",
+    "future_result_policy": "A corrected fixture and later successful process must be appended under its actual executed assembly identity. It must not replace or relabel these failed build16 processes.",
+    "correction_recorded_under": "build17; original failed process records and artifact hashes remain unchanged"
+  },
+  "resource_and_lifetime_results": {
+    "terrain_resource_scope": {
+      "passed": true,
+      "checks": 2476,
+      "measurements": {
+        "actual_owner_disposal": {
+          "cave_owned_objects_released": 17,
+          "detached_reconfiguration_releases_previous_graph": true,
+          "detached_terrain_free_releases_sampler": true,
+          "native_collection_holds_disposed_workers": true
+        },
+        "borrowed_resources_preserved": true,
+        "cave_field_retention": {
+          "cache_compiles": 1,
+          "cache_hits": 2,
+          "native_owner_retained_during_dispose": true,
+          "packed_views_released": 15,
+          "probe_positions": 48,
+          "resolved_bins_released": 1811,
+          "scope": "Explicit and repeated field disposal, independent packed-value retention, shared compiled geometry adoption, cache eviction and forced collection.",
+          "survivor_phases": 4
+        },
+        "clone_hill_height": 57.0625,
+        "collection_graph_resources": 4,
+        "concurrent_readers": 4,
+        "forced_gen2_collections": 21,
+        "gc_waves": 4,
+        "invalid_numeric_getter_rejected": true,
+        "numeric_captures": 1056,
+        "numeric_comparisons": 58697,
+        "production_graph_resources": 54,
+        "replacement_scopes": 12,
+        "source_hill_height": 231.375
+      }
+    },
+    "cave_lifetime": {
+      "passed": true,
+      "checks": 395,
+      "measurements": {
+        "active_regions": 14,
+        "cases": [
+          {
+            "cycle": 0,
+            "probes": 24,
+            "region": "(-1, -2)",
+            "seed": 17,
+            "valid": true
+          },
+          {
+            "cycle": 1,
+            "region": "(0, -1)",
+            "seed": 104746,
+            "valid": false
+          },
+          {
+            "cycle": 2,
+            "probes": 24,
+            "region": "(1, 0)",
+            "seed": 209475,
+            "valid": true
+          },
+          {
+            "cycle": 3,
+            "probes": 24,
+            "region": "(-1, 1)",
+            "seed": 314204,
+            "valid": true
+          },
+          {
+            "cycle": 4,
+            "probes": 24,
+            "region": "(0, 2)",
+            "seed": 418933,
+            "valid": true
+          },
+          {
+            "cycle": 5,
+            "probes": 24,
+            "region": "(1, -2)",
+            "seed": 523662,
+            "valid": true
+          },
+          {
+            "cycle": 6,
+            "region": "(-1, -1)",
+            "seed": 628391,
+            "valid": false
+          },
+          {
+            "cycle": 7,
+            "probes": 24,
+            "region": "(0, 0)",
+            "seed": 733120,
+            "valid": true
+          },
+          {
+            "cycle": 8,
+            "probes": 24,
+            "region": "(1, 1)",
+            "seed": 17,
+            "valid": true
+          },
+          {
+            "cycle": 9,
+            "probes": 24,
+            "region": "(-1, 2)",
+            "seed": 104746,
+            "valid": true
+          },
+          {
+            "cycle": 10,
+            "probes": 24,
+            "region": "(0, -2)",
+            "seed": 209475,
+            "valid": true
+          },
+          {
+            "cycle": 11,
+            "probes": 24,
+            "region": "(1, -1)",
+            "seed": 314204,
+            "valid": true
+          },
+          {
+            "cycle": 12,
+            "probes": 24,
+            "region": "(-1, 0)",
+            "seed": 418933,
+            "valid": true
+          },
+          {
+            "cycle": 13,
+            "probes": 24,
+            "region": "(0, 1)",
+            "seed": 523662,
+            "valid": true
+          },
+          {
+            "cycle": 14,
+            "probes": 24,
+            "region": "(1, 2)",
+            "seed": 628391,
+            "valid": true
+          },
+          {
+            "cycle": 15,
+            "probes": 24,
+            "region": "(-1, -2)",
+            "seed": 733120,
+            "valid": true
+          }
+        ],
+        "cycles": 16,
+        "managed_bytes_after_collection": 2156904,
+        "native_object_counts_after_collection": [
+          1554,
+          1577,
+          1558,
+          1558,
+          1558,
+          1558,
+          1577,
+          1558,
+          1558,
+          1558,
+          1558,
+          1558,
+          1558,
+          1558,
+          1558,
+          1558
+        ],
+        "scope": "One-process production worker disposal/recreation and active-field survival across forced collections. Source resources retained for fixture lifetime; no worker history retained. Collection timings are excluded from performance claims.",
+        "working_set_bytes": 227590144
+      }
+    },
+    "scope": "Both exited 0 without runtime ERROR lines in the preserved build16 logs. A resource UID warning falls back to the text resource path and is retained in process warnings. These bounded clean runs do not resolve the earlier exit139/exit134 finalizer failures recorded in resource-ownership-verification.json."
+  },
+  "motivating_diagnostic": {
+    "label": "candidate-diagnostic-profile",
+    "artifact_path_base": "Repository root; raw verification is in its sibling directory.",
+    "json": {
+      "path": "../verification/controlled/candidate-diagnostic-profile.json",
+      "sha256": "1e92dc703841ac2551d31cabb4bb222f4bf6c08e76d64baa8c594eb07ff8bfbe"
+    },
+    "log": {
+      "path": "../verification/controlled/candidate-diagnostic-profile.log",
+      "sha256": "5ed490fa67e2c5dc35179f9549f7bfcc8f701637c9462e741bce8237465c6f96"
+    },
+    "assembly_identity": "No assembly identity is present in these two diagnostic artifacts; no later PE is assigned to them.",
+    "display": "headless",
+    "renderer": "mobile",
+    "preview_seams": {
+      "calls": 299,
+      "main_allocated_bytes": 15026424,
+      "observed_gc_pause_counter_delta_ms": 17.411,
+      "sampled_thread_cpu_ms": 192.5635,
+      "thread_cpu_samples": 299,
+      "total_ms": 205.32,
+      "worst_end_usec": 27018158,
+      "worst_main_allocated_bytes": 4518512,
+      "worst_ms": 58.861,
+      "worst_observed_gc_pause_counter_delta_ms": 2.744,
+      "worst_thread_cpu_lower_ms": 58.8568,
+      "worst_thread_cpu_ms": 58.8588,
+      "worst_thread_cpu_upper_ms": 58.8609
+    },
+    "trace_context": {
+      "fallback_cells": 36,
+      "queued_time_ms": 26299,
+      "published_time_ms": 26955,
+      "mouth_world": [
+        248.01956,
+        113.13994,
+        69.68923
+      ],
+      "camera_world": [
+        426.83456,
+        113.13994,
+        69.68923
+      ]
+    },
+    "interpretation": "The worst preview_seams stage takes 58.861 ms wall time and 58.8588 ms calling-thread CPU, with 4518512 main-thread allocated bytes, immediately after the traced 36-cell entrance publication. This supports actual scene-thread work rather than principally scheduling delay. Source inspection confirms redundant readback/extraction, but the stage also contains profile fitting and mesh upload, so it does not isolate the cost of SurfaceGetArrays or prove the optimization's speedup.",
+    "comparison_limit": "Combined changes can alter entrance admission and eliminate this fallback workload. A later lower maximum would then be an end-to-end result, not an isolated cache benchmark. Controlled cohort, live coverage and seam evidence must be recorded separately."
+  },
+  "raw_artifacts": {
+    "path_base": "../verification/build16 relative to repository root",
+    "hash_algorithm": "SHA-256",
+    "files": {
+      "cave-lifetime.engine.log": {
+        "sha256": "65107560c786ce329cfb3787c9fad608863cbba7d2ee2880f3fb2a1898bbad3e",
+        "bytes": 3555
+      },
+      "cave-lifetime.err.log": {
+        "sha256": "cfa4c3bba4855b7bc5f70fe02eccd5b297c84d46be2b0e28fe43f2887a8e8f4f",
+        "bytes": 2641
+      },
+      "cave-lifetime.out.log": {
+        "sha256": "ef4ab689d6ede35843df74afb02c8a3c23e43f18887453c9ba36b2bc500c2e95",
+        "bytes": 942
+      },
+      "cave-lifetime.semantic.json": {
+        "sha256": "23392d0a00620a260396c36e83e8ce682d39949cdc1b5d8f4af4683dafa4c492",
+        "bytes": 83265
+      },
+      "cave-streaming-focused.engine.log": {
+        "sha256": "2270a1831d1200d8b71cc9a2b94804b0a6dc9f520b9b957596d238cb25b13175",
+        "bytes": 11413
+      },
+      "cave-streaming-focused.err.log": {
+        "sha256": "04528b303a5b852ae58ec29bc9ed137a83e2ca5c997de7af43e77347b3b2bac2",
+        "bytes": 11365
+      },
+      "cave-streaming-focused.out.log": {
+        "sha256": "d81a01647bd55b0a0f1c8c24f558f97b0291eaef4ef11f9bd4bd9014ad726d68",
+        "bytes": 78
+      },
+      "cave-streaming-focused.semantic.json": {
+        "sha256": "ef9eae8e33b672f099c3c7140c0d3ee7db7e7ce7f014662511d42ca18adca299",
+        "bytes": 81620
+      },
+      "cave-streaming-repair.engine.log": {
+        "sha256": "2270a1831d1200d8b71cc9a2b94804b0a6dc9f520b9b957596d238cb25b13175",
+        "bytes": 11413
+      },
+      "cave-streaming-repair.err.log": {
+        "sha256": "04528b303a5b852ae58ec29bc9ed137a83e2ca5c997de7af43e77347b3b2bac2",
+        "bytes": 11365
+      },
+      "cave-streaming-repair.out.log": {
+        "sha256": "d81a01647bd55b0a0f1c8c24f558f97b0291eaef4ef11f9bd4bd9014ad726d68",
+        "bytes": 78
+      },
+      "cave-streaming-repair.semantic.json": {
+        "sha256": "79603fc215fc602eed75d3037b2f75af6e528f48ae33b54aab92bc5ea2bdc4a7",
+        "bytes": 81619
+      },
+      "cave-terrain-seams.log": {
+        "sha256": "d99de7aa0240b8c4ca2df311f88fca41f9b8ab5d36d6cdd5e6a24dc15744328b",
+        "bytes": 3041
+      },
+      "cave-terrain-seams.receipt.json": {
+        "sha256": "b1544e720a1094f935c8d377cd1fa489fff4b2159e0ee905e271d91ecb116441",
+        "bytes": 272
+      },
+      "cave-terrain-seams.semantic.json": {
+        "sha256": "ddb07440939a7ecc5e3cc386282548dcb882c06cfdb9f93e39730046e4d1c62d",
+        "bytes": 80527
+      },
+      "rings.engine.log": {
+        "sha256": "4788763806dc125055d020b7179f3ae62135338f91adb48f5aaffece8b12e371",
+        "bytes": 3005
+      },
+      "rings.err.log": {
+        "sha256": "8b8f0f573b8bc30d60463e42eae63266026a689c5848042412324362659b18f7",
+        "bytes": 2781
+      },
+      "rings.out.log": {
+        "sha256": "cd2912ed9ee9bf785c01bf7057b9b1532f9d3c4a8913d570374a7a7431414827",
+        "bytes": 254
+      },
+      "rings.semantic.json": {
+        "sha256": "bc686ff319118dece63e9f5002cbb1b23dd5ed42541688355f06bd08def42c9e",
+        "bytes": 80521
+      },
+      "targeted-receipt.json": {
+        "sha256": "6df8a143d4b4371e687915daefe4019823f0d6d8588600b6ed1d3f0ecc5263cd",
+        "bytes": 4470
+      },
+      "targeted-runner.log": {
+        "sha256": "72b442c3027c5bfb5c40a81e2352fbf793ce26febc301995e02b9fe56e11ec76",
+        "bytes": 976
+      },
+      "terrain-resource-scope.engine.log": {
+        "sha256": "f4b771c22ff781c17bf966ce02b5ea066c75806fc9c1afdd4db27a6fee8816b2",
+        "bytes": 3089
+      },
+      "terrain-resource-scope.err.log": {
+        "sha256": "1cbe0c305c6332218013bc6d660a42748c2d76dfebeeee6a609fccef7cec4fd0",
+        "bytes": 2999
+      },
+      "terrain-resource-scope.out.log": {
+        "sha256": "cf2361c19d5fb369232b66255efe0da2cfc3b3ebce7c64d7153cf04dd2305549",
+        "bytes": 124
+      },
+      "terrain-resource-scope.semantic.json": {
+        "sha256": "3844924b70377795368e1af6573d16918d6cceaf99e8f385e4d8ff4e79afc804",
+        "bytes": 81626
+      }
+    }
+  },
+  "pending_evidence": [
+    "Remaining final-generation publication wait and repeated readiness allocation cost",
+    "Earlier build13 finalizer/native failure cause and platform-specific acceptance remain unresolved"
+  ],
+  "build17": {
+    "assembly_identity": {
+      "hash_status": "On-disk PE module identity matches executed assembly",
+      "module_version_id": "54094e0b-7ba6-41d1-8ea5-bda2a11ed093",
+      "sha256": "150ebe85fe9856547bad88f4e03ba5224eb768062c0373f63a6c80e58d887f5e"
+    },
+    "runner_passed": true,
+    "runner_exit_code": 0,
+    "source_change_from_build16": {
+      "res://tools/csharp/CaveEntranceAdmissionChecks.cs": {
+        "build16_sha256": "e95b5c5cab0b42743661b365f6aee2260774aa0ff0807c97af02849ef6881cda",
+        "build17_sha256": "b22d9f154a39995edbd08ef19b3a9dd809e3898caa4be7fab1c4196bc7b0c107"
+      }
+    },
+    "change_scope": "The recorded source manifests differ only in CaveEntranceAdmissionChecks.cs: bounded IsTaskCompleted polling leaves collect() as the sole task join owner. Production source and the seam regression source match build16; their earlier executed results retain the build16 PE identity.",
+    "processes": [
+      {
+        "mode": "cave-streaming-focused",
+        "passed": true,
+        "exit_code": 0,
+        "started_utc": "2026-12-01T05:23:48.8819172Z",
+        "completed_utc": "2026-12-01T05:23:53.5653137Z",
+        "sampled_peak_private_bytes": 585801728,
+        "deadline_seconds": 360,
+        "reported_checks": 165476,
+        "report_utc": "2026-12-01T05:23:53.3922331Z",
+        "semantic_report": "01_cave-streaming-focused.semantic.json",
+        "receipt": "receipt.json",
+        "logs": [
+          "01_cave-streaming-focused.out.log",
+          "01_cave-streaming-focused.err.log",
+          "01_cave-streaming-focused.engine.log"
+        ],
+        "runtime_errors": [],
+        "warnings": [
+          "WARNING: res://config/world/terrain_settings.tres:4 - ext_resource, invalid UID: uid://cgqn82xbvmau4 - using text path instead: res://config/biomes/jungle_settings.tres"
+        ],
+        "measurements": {
+          "canonical_region_sha256": "0F3465BEF1379B894B9452AFC0865B8138E5E632F0316363C3ED149991CD487F",
+          "entrance_preview_admission": {
+            "cache_buffers_added": 0,
+            "capacity_deferred_refinement": {
+              "base_tiles": 300,
+              "failed_build_tiles": 312,
+              "fallback_added_fine_tiles": 12,
+              "fallback_remasked_parents": 4,
+              "fixture_scope": "(0, 0)",
+              "mouth": "(-130.8446, 15.44882, 197.537)",
+              "mouth_home_scope": "(-1, 0)",
+              "scope": "Actual saved-spawn geometry and signed covering request; zero-capacity intent preserves demand without refinement, and an actual joined rejected-build result forces exact live-parent fallback. This does not assert the real foreign-halo canonical build succeeds.",
+              "scope_validation_unchanged": true,
+              "waiting_tiles": 300
+            },
+            "current_and_protected_traversal_priority": true,
+            "existing_native_lane_unchanged": true,
+            "minimum_capacity_for_reservation": 3,
+            "protected_actor_bypasses_ordinary_queue_head": true,
+            "reserved_preview_lanes": 1,
+            "scope": "Real next-mouth planner and rim coverage; exact source/bundle/append handoff, single-lane admission, final/blocked/invalid demand release and unchanged capsule-boundary priority.",
+            "shared_capacity": 4
+          },
+          "parent_readiness": {
+            "exhaustive_elapsed_ms": 127.7451,
+            "exhaustive_main_thread_allocated_bytes": 14692280,
+            "optimized_elapsed_ms": 21.4325,
+            "optimized_main_thread_allocated_bytes": 2162432,
+            "oracle_comparisons": 1944,
+            "partition_owners": 300,
+            "persistent_readiness_cache": false,
+            "repeated_readiness_checks": 32,
+            "scope": "Exhaustive same-call parent-set parity, duplicate/nil/retired nodes, changed footprints, live mesh/origin/basis invalidation, and repeated native ownership allocation evidence. Timing is diagnostic, not a hardware threshold."
+          },
+          "production_baseline_layouts": [],
+          "production_baseline_layouts_executed": false
+        },
+        "measurement_scope": "Selected admission/readiness and canonical/golden fields. Complete other-phase measurements remain in the hashed raw semantic report."
+      },
+      {
+        "mode": "cave-streaming-repair",
+        "passed": true,
+        "exit_code": 0,
+        "started_utc": "2026-12-01T05:23:53.567983Z",
+        "completed_utc": "2026-12-01T05:24:04.0814191Z",
+        "sampled_peak_private_bytes": 487354368,
+        "deadline_seconds": 360,
+        "reported_checks": 165510,
+        "report_utc": "2026-12-01T05:24:03.9435321Z",
+        "semantic_report": "02_cave-streaming-repair.semantic.json",
+        "receipt": "receipt.json",
+        "logs": [
+          "02_cave-streaming-repair.out.log",
+          "02_cave-streaming-repair.err.log",
+          "02_cave-streaming-repair.engine.log"
+        ],
+        "runtime_errors": [],
+        "warnings": [
+          "WARNING: res://config/world/terrain_settings.tres:4 - ext_resource, invalid UID: uid://cgqn82xbvmau4 - using text path instead: res://config/biomes/jungle_settings.tres",
+          "WARNING: res://config/world/terrain_settings.tres:4 - ext_resource, invalid UID: uid://cgqn82xbvmau4 - using text path instead: res://config/biomes/jungle_settings.tres"
+        ],
+        "measurements": {
+          "canonical_region_sha256": "0F3465BEF1379B894B9452AFC0865B8138E5E632F0316363C3ED149991CD487F",
+          "entrance_preview_admission": {
+            "cache_buffers_added": 0,
+            "capacity_deferred_refinement": {
+              "base_tiles": 300,
+              "failed_build_tiles": 312,
+              "fallback_added_fine_tiles": 12,
+              "fallback_remasked_parents": 4,
+              "fixture_scope": "(0, 0)",
+              "mouth": "(-130.8446, 15.44882, 197.537)",
+              "mouth_home_scope": "(-1, 0)",
+              "scope": "Actual saved-spawn geometry and signed covering request; zero-capacity intent preserves demand without refinement, and an actual joined rejected-build result forces exact live-parent fallback. This does not assert the real foreign-halo canonical build succeeds.",
+              "scope_validation_unchanged": true,
+              "waiting_tiles": 300
+            },
+            "current_and_protected_traversal_priority": true,
+            "existing_native_lane_unchanged": true,
+            "minimum_capacity_for_reservation": 3,
+            "protected_actor_bypasses_ordinary_queue_head": true,
+            "reserved_preview_lanes": 1,
+            "scope": "Real next-mouth planner and rim coverage; exact source/bundle/append handoff, single-lane admission, final/blocked/invalid demand release and unchanged capsule-boundary priority.",
+            "shared_capacity": 4
+          },
+          "parent_readiness": {
+            "exhaustive_elapsed_ms": 119.1561,
+            "exhaustive_main_thread_allocated_bytes": 14647320,
+            "optimized_elapsed_ms": 27.5879,
+            "optimized_main_thread_allocated_bytes": 2162432,
+            "oracle_comparisons": 1944,
+            "partition_owners": 300,
+            "persistent_readiness_cache": false,
+            "repeated_readiness_checks": 32,
+            "scope": "Exhaustive same-call parent-set parity, duplicate/nil/retired nodes, changed footprints, live mesh/origin/basis invalidation, and repeated native ownership allocation evidence. Timing is diagnostic, not a hardware threshold."
+          },
+          "production_baseline_layouts": [
+            {
+              "payload_bytes": 172428,
+              "region": "(0, 0)",
+              "seed": 73921,
+              "sha256": "C330EC885BB63446D2B125B4BE4011814FD4853DA2CBD920D9446AC9FB877931"
+            },
+            {
+              "payload_bytes": 266640,
+              "region": "(-1, 0)",
+              "seed": 73921,
+              "sha256": "10F799A658B71E53BC01661D5F6EC64F7EDBBFF8F2DDBC55D5F4A575A467AAF2"
+            },
+            {
+              "payload_bytes": 154112,
+              "region": "(-1, 1)",
+              "seed": 73921,
+              "sha256": "6CC769CF367103ABC3AEFC7C5FD9688E8FCBFE9B82019CB5545B99DCB4E95424"
+            }
+          ],
+          "production_baseline_layouts_executed": true
+        },
+        "measurement_scope": "Selected admission/readiness and canonical/golden fields. Complete other-phase measurements remain in the hashed raw semantic report."
+      }
+    ],
+    "interpretation": "Both corrected processes exited 0 without runtime ERROR lines. The parent-readiness oracle now executed in both processes; its elapsed/allocation figures are diagnostic, not hardware thresholds or whole-world frame-time results. The focused mode deliberately skipped production golden regeneration; the full mode executed all three original production layout hashes.",
+    "raw_artifacts": {
+      "path_base": "../verification/build17-core relative to repository root",
+      "hash_algorithm": "SHA-256",
+      "files": {
+        "01_cave-streaming-focused.engine.log": {
+          "sha256": "ddf45dfaee3af1d69d0a9e32f169f1f5308959ee1cc93bdcf642a75e9c19a155",
+          "bytes": 2989
+        },
+        "01_cave-streaming-focused.err.log": {
+          "sha256": "fd5f83f3cc7f9ba07c7d866b7a93db1d38628d34b81d4c93cba103ec3fd7c003",
+          "bytes": 2897
+        },
+        "01_cave-streaming-focused.out.log": {
+          "sha256": "d7495215b3fc44e767ab44fe08ea2eb708911121519351f6ef1853f83945804d",
+          "bytes": 122
+        },
+        "01_cave-streaming-focused.semantic.json": {
+          "sha256": "a186334af3fb2050889b5547c3b0377842e5bd22ec4fa39e3c5e0bc80b5bc7be",
+          "bytes": 93465
+        },
+        "02_cave-streaming-repair.engine.log": {
+          "sha256": "e20fdca2bec09bc74f3b0d074941f28a3b0e38249f81c9884c2f3a828f87f1e6",
+          "bytes": 6465
+        },
+        "02_cave-streaming-repair.err.log": {
+          "sha256": "272f40440a0def402cc216077706fb20591627a8e86a1e4afdcb57a45cc3f31f",
+          "bytes": 5817
+        },
+        "02_cave-streaming-repair.out.log": {
+          "sha256": "36e0b0c80ba76d2815b59789bbfa2da42b34423b72d2f0b393f4f1d137a96543",
+          "bytes": 708
+        },
+        "02_cave-streaming-repair.semantic.json": {
+          "sha256": "f6bdd1040703ab218b22cea90a1d1078a255a66c90cc96fa7ece8f3d3c25de17",
+          "bytes": 94027
+        },
+        "receipt.json": {
+          "sha256": "dee08c2c1729ad080885d85fb5ffea9cf5dfed81a06e6bcdc5639ad4c979db5f",
+          "bytes": 2402
+        },
+        "runner.log": {
+          "sha256": "38338e13c5e9aad4ec27018b589028ccd6de902bbf369ec24a84a1a23eb0aa5d",
+          "bytes": 209
+        }
+      }
+    }
+  },
+  "live_and_restart_evidence": {
+    "assembly_sha256": "150ebe85fe9856547bad88f4e03ba5224eb768062c0373f63a6c80e58d887f5e",
+    "cave_report": "cave-verification.json#build17_validation",
+    "restart_report": "restart-verification.json#build17_validation",
+    "deep_opening_after_ground_ms": [
+      2262,
+      2275
+    ],
+    "surface_opening_after_ground_ms": 541,
+    "all_live_stable_lod_frames": 180,
+    "all_live_dropouts": 0,
+    "restart_cycles": {
+      "headless": 6,
+      "rendered_compatibility": 6
+    },
+    "all_exit_codes": 0,
+    "all_engine_error_lines": 0
+  },
+  "followup_performance_report": "performance-followup-verification.json"
+}

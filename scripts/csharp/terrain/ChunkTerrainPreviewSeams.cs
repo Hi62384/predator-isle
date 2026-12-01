@@ -177,32 +177,120 @@ public partial class ChunkTerrain
         return result;
     }
 
-    private sealed record CaveBorder(MeshInstance3D Node,int Side,bool AlongZ, double Line, Vector2I Neighbor, Vector3 Start, Vector3 End);
+    internal sealed record CaveBorder(MeshInstance3D Node,int Side,bool AlongZ, double Line, Vector2I Neighbor, Vector3 Start, Vector3 End);
     private readonly List<MeshInstance3D> caveBorderNodes = new();
     private readonly HashSet<Vector2I> drawnCaveColumns = new();
     private readonly List<CaveBorder> caveBorders = new();
     private const int CaveBorderSamples = 65;
-    private sealed class CaveBorderMesh(ArrayMesh original)
+    internal sealed class CaveBorderMesh
     {
-        public ArrayMesh Original { get; } = original;
+        private readonly record struct LocalBorder(int Side,Vector3 Start,Vector3 End);
+        private readonly bool[] groundSurfaces;
+        private LocalBorder[]? localBorders;
+        public ArrayMesh Original { get; }
+        public ArrayMesh Displayed { get; set; }
+        public bool HasGround { get; }
         public float[] Profile { get; set; } = Array.Empty<float>();
+        internal int SurfaceReadbacks { get; private set; }
+
+        public CaveBorderMesh(ArrayMesh original)
+        {
+            Original=Displayed=original;
+            groundSurfaces=new bool[original.GetSurfaceCount()];
+            for(int surface=0;surface<groundSurfaces.Length;surface++)
+                if(original.SurfaceGetMaterial(surface) is ShaderMaterial material &&
+                    material.GetShaderParameter("cave_surface_payload").VariantType!=Variant.Type.Nil)
+                    groundSurfaces[surface]=HasGround=true;
+        }
+
+        // Uploaded cave sources are immutable. Only the displayed fitted mesh
+        // changes; a replacement source gets a new cache record. Cache ordered
+        // local edges, never sampled neighbouring terrain or the exposed mask.
+        internal void AppendBorders(MeshInstance3D node,int exposedSides,float size,List<CaveBorder> output)
+        {
+            if(exposedSides==0||!HasGround)return;
+            if(localBorders is null)
+            {
+                var edges=new List<LocalBorder>();
+                for(int surface=0;surface<groundSurfaces.Length;surface++)
+                {
+                    if(!groundSurfaces[surface])continue;
+                    using var arrays=Original.SurfaceGetArrays(surface);
+                    SurfaceReadbacks++;
+                    var points=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+                    var indices=arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+                    var normals=arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
+                    int count=indices.Length==0?points.Length:indices.Length;
+                    for(int i=0;i+2<count;i+=3)
+                    for(int edge=0;edge<3;edge++)
+                    {
+                        int a=indices.Length==0?i+edge:indices[i+edge];
+                        int b=indices.Length==0?i+(edge+1)%3:indices[i+(edge+1)%3];
+                        if(normals.Length>0&&normals[a].Y+normals[b].Y<.4f)continue;
+                        for(int side=0;side<FlightSides.Length;side++)
+                        {
+                            bool alongZ=FlightSides[side].X!=0;
+                            float coordinate=FlightSides[side].X+FlightSides[side].Y>0?64:0;
+                            if(Math.Abs((alongZ?points[a].X:points[a].Z)-coordinate)>.002 ||
+                                Math.Abs((alongZ?points[b].X:points[b].Z)-coordinate)>.002)continue;
+                            edges.Add(new(side,points[a],points[b]));
+                        }
+                    }
+                }
+                localBorders=edges.ToArray();
+            }
+            var origin=node.GlobalPosition;
+            foreach(var edge in localBorders)
+            {
+                if((exposedSides&(1<<edge.Side))==0)continue;
+                var side=FlightSides[edge.Side];bool alongZ=side.X!=0;
+                float coordinate=side.X+side.Y>0?64:0;
+                var p=edge.Start+origin;var q=edge.End+origin;
+                float from=alongZ?p.Z:p.X,to=alongZ?q.Z:q.X;
+                // Keep these tests after world translation: large-coordinate
+                // float rounding must match the original triangle traversal.
+                if(Math.Abs(to-from)<.001)continue;
+                if(to<from)(p,q,from,to)=(q,p,to,from);
+                float line=(alongZ?origin.X:origin.Z)+coordinate;
+                for(int cell=Mathf.FloorToInt(from/size);cell*size<to;cell++)
+                {
+                    float left=Math.Max(from,cell*size),right=Math.Min(to,(cell+1)*size);
+                    int opposite=Mathf.FloorToInt(line/size)+(side.X+side.Y<0?-1:0);
+                    output.Add(new CaveBorder(node,edge.Side,alongZ,line,alongZ?new(opposite,cell):new(cell,opposite),
+                        p.Lerp(q,(left-from)/(to-from)),p.Lerp(q,(right-from)/(to-from))));
+                }
+            }
+        }
     }
     private readonly Dictionary<MeshInstance3D,CaveBorderMesh> caveBorderMeshes = new();
     internal int CaveBorderSegments => caveBorders.Count;
     internal int UncoveredCaveBorderSegments { get; private set; }
     internal Vector2I? FirstUncoveredCaveBorderCell {get;private set;}
     private Godot.Collections.Dictionary? caveBorderColumns;
-    private void AddCaveTerrainSeams(List<Vector3> vertices)
+    private float caveBorderCellSize;
+    internal IReadOnlyList<CaveBorder> CachedCaveBorders=>caveBorders;
+    internal IReadOnlyDictionary<MeshInstance3D,CaveBorderMesh> CachedCaveBorderSources=>caveBorderMeshes;
+    internal bool CaveBorderDrawsColumn(Vector2I column)=>drawnCaveColumns.Contains(column);
+    private void ReleaseCaveBorderReferences()
     {
-        UncoveredCaveBorderSegments=0;FirstUncoveredCaveBorderCell=null;
-        var cut = _cave_streamer?._surface_transaction;
-        if (cut is null || !cut.committed) { caveBorders.Clear(); caveBorderNodes.Clear(); drawnCaveColumns.Clear(); caveBorderMeshes.Clear(); caveBorderColumns=null; return; }
-        float size = (float)ringLayout!.BaseSize;
-        if (size > 64 || 64 % size != 0) return;
-        if (caveBorderColumns==null || !caveBorderColumns.RecursiveEqual(cut.columns) ||
-            cut.patches.Count!=caveBorderNodes.Count || cut.patches.Where((node,i)=>node.As<MeshInstance3D>()!=caveBorderNodes[i]).Any())
+        caveBorders.Clear();caveBorderNodes.Clear();drawnCaveColumns.Clear();
+        caveBorderMeshes.Clear();caveBorderColumns=null;caveBorderCellSize=0;
+    }
+    internal void RefreshCaveBorders(PredatorIsle.Caves.CaveSurfaceTransaction cut,float size)
+    {
+        bool changed=caveBorderColumns==null||caveBorderCellSize!=size||!caveBorderColumns.RecursiveEqual(cut.columns)||
+            cut.patches.Count!=caveBorderNodes.Count;
+        if(!changed)
+            for(int i=0;i<cut.patches.Count;i++)
+            {
+                var node=cut.patches[i].As<MeshInstance3D>();
+                if(node!=caveBorderNodes[i] || caveBorderMeshes.TryGetValue(node,out var source)&&node.Mesh!=source.Displayed)
+                {changed=true;break;}
+            }
+        if(changed)
         {
             caveBorderColumns=cut.columns.Duplicate();
+            caveBorderCellSize=size;
             caveBorderNodes.Clear();
             drawnCaveColumns.Clear();
             foreach(var old in caveBorderMeshes.Keys.ToArray())
@@ -215,51 +303,24 @@ public partial class ChunkTerrain
                 var key=node.GetMeta("cave_cell").AsVector3I();
                 var column=new Vector2I(key.X,key.Z);
                 if (!cut.columns.ContainsKey(column)) continue;
-                if(!caveBorderMeshes.TryGetValue(node,out var borderMesh))
+                if(!caveBorderMeshes.TryGetValue(node,out var borderMesh)||node.Mesh!=borderMesh.Displayed)
                     caveBorderMeshes[node]=borderMesh=new CaveBorderMesh((ArrayMesh)node.Mesh);
-                var original=borderMesh.Original;
-                for(int surface=0;surface<original.GetSurfaceCount();surface++)
-                {
-                    if (original.SurfaceGetMaterial(surface) is not ShaderMaterial material ||
-                        material.GetShaderParameter("cave_surface_payload").VariantType==Variant.Type.Nil) continue;
-                    drawnCaveColumns.Add(column);
-                    var arrays=original.SurfaceGetArrays(surface);
-                    var points=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-                    var indices=arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
-                    var normals=arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
-                    int count=indices.Length==0?points.Length:indices.Length;
-                    var borderSides=FlightSides.Where(side=>!cut.columns.ContainsKey(column+side)).ToArray();
-                    if(borderSides.Length==0)continue;
-                    for(int i=0;i+2<count;i+=3)
-                    for(int edge=0;edge<3;edge++)
-                    {
-                        int a=indices.Length==0?i+edge:indices[i+edge];
-                        int b=indices.Length==0?i+(edge+1)%3:indices[i+(edge+1)%3];
-                        if(normals.Length>0 && normals[a].Y+normals[b].Y<.4f)continue;
-                        foreach(var side in borderSides)
-                        {
-                            bool alongZ=side.X!=0;
-                            float edgeCoordinate=side.X+side.Y>0?64:0;
-                            if(Math.Abs((alongZ?points[a].X:points[a].Z)-edgeCoordinate)>.002 ||
-                               Math.Abs((alongZ?points[b].X:points[b].Z)-edgeCoordinate)>.002)continue;
-                            var p=points[a]+node.GlobalPosition;
-                            var q=points[b]+node.GlobalPosition;
-                            float from=alongZ?p.Z:p.X,to=alongZ?q.Z:q.X;
-                            if(Math.Abs(to-from)<.001)continue;
-                            if(to<from)(p,q,from,to)=(q,p,to,from);
-                            float line=(alongZ?node.GlobalPosition.X:node.GlobalPosition.Z)+edgeCoordinate;
-                            for(int cell=Mathf.FloorToInt(from/size);cell*size<to;cell++)
-                            {
-                                float left=Math.Max(from,cell*size),right=Math.Min(to,(cell+1)*size);
-                                int opposite=Mathf.FloorToInt(line/size)+(side.X+side.Y<0?-1:0);
-                                caveBorders.Add(new CaveBorder(node,Array.IndexOf(FlightSides,side),alongZ,line,alongZ?new(opposite,cell):new(cell,opposite),
-                                    p.Lerp(q,(left-from)/(to-from)),p.Lerp(q,(right-from)/(to-from))));
-                            }
-                        }
-                    }
-                }
+                if(borderMesh.HasGround)drawnCaveColumns.Add(column);
+                int exposed=0;
+                for(int side=0;side<FlightSides.Length;side++)
+                    if(!cut.columns.ContainsKey(column+FlightSides[side]))exposed|=1<<side;
+                borderMesh.AppendBorders(node,exposed,size,caveBorders);
             }
         }
+    }
+    private void AddCaveTerrainSeams(List<Vector3> vertices)
+    {
+        UncoveredCaveBorderSegments=0;FirstUncoveredCaveBorderCell=null;
+        var cut = _cave_streamer?._surface_transaction;
+        if(cut is null||!cut.committed){ReleaseCaveBorderReferences();return;}
+        float size=(float)ringLayout!.BaseSize;
+        if(size>64||64%size!=0)return;
+        RefreshCaveBorders(cut,size);
         // Sample the actual displayed grid, including its temporary flight
         // edge morph. Reuse the fitted mesh until its border heights change.
         const int samples=CaveBorderSamples;
@@ -276,7 +337,8 @@ public partial class ChunkTerrain
                 continue;
             }
             double start=edge.AlongZ?edge.Start.Z:edge.Start.X,end=edge.AlongZ?edge.End.Z:edge.End.X;
-            double origin=edge.AlongZ?edge.Node.GlobalPosition.Z:edge.Node.GlobalPosition.X;
+            var offset=edge.Node.GlobalPosition;
+            double origin=edge.AlongZ?offset.Z:offset.X;
             if(!profiles.TryGetValue(edge.Node,out var profile))
                 profiles[edge.Node]=profile=new float[samples*4*4];
             int first=Math.Clamp((int)Math.Ceiling(start-origin-.002),0,64);
@@ -284,8 +346,8 @@ public partial class ChunkTerrain
             for(int station=first;station<=last;station++)
             {
                 double t=origin+station;
-                float target=SurfacePoint(terrain,edge.AlongZ,edge.Line,t).Y-edge.Node.GlobalPosition.Y;
-                float original=Mathf.Lerp(edge.Start.Y,edge.End.Y,(float)Math.Clamp((t-start)/(end-start),0,1))-edge.Node.GlobalPosition.Y;
+                float target=SurfacePoint(terrain,edge.AlongZ,edge.Line,t).Y-offset.Y;
+                float original=Mathf.Lerp(edge.Start.Y,edge.End.Y,(float)Math.Clamp((t-start)/(end-start),0,1))-offset.Y;
                 int index=(edge.Side*samples+station)*4;
                 profile[index]=target;
                 profile[index+1]=target-original;
@@ -329,7 +391,7 @@ public partial class ChunkTerrain
             {
                 if(border.Profile.Length==0)continue;
                 border.Profile=Array.Empty<float>();
-                node.Mesh=border.Original;
+                node.Mesh=border.Displayed=border.Original;
                 continue;
             }
             if(border.Profile.AsSpan().SequenceEqual(profile))continue;
@@ -354,7 +416,7 @@ public partial class ChunkTerrain
                 fitted.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
                 fitted.SurfaceSetMaterial(surface,material);
             }
-            node.Mesh=fitted;
+            node.Mesh=border.Displayed=fitted;
         }
     }
 

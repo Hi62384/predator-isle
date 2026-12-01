@@ -1,8 +1,8 @@
 {
-  "updated_utc": "2026-12-01T04:55:07.2340509Z",
-  "status": "Build14 focused admission, full exact-layout, resource ownership, two fresh strict deep runs, surface start and 24 active-world restarts all passed with clean process exits and no engine errors. Earlier build13 intermittent exits139/134 remain unexplained and preserved; their cause is not claimed resolved.",
+  "updated_utc": "2026-12-01T05:28:05.195950+00:00",
+  "status": "Build17 focused/full repair, two fresh strict deep runs, surface start, six headless restarts and six rendered restarts passed with clean process exits and no engine errors. Build16 fixture double-join failures are preserved separately in streaming-cost-verification.json and corrected in build17. Earlier build13 intermittent exits139/134 remain unexplained; their cause is not claimed resolved.",
   "runtime": "Godot 4.6.1 mono, .NET 8, Linux; native checks use headless Jolt. These are not Windows F5 or discrete-GPU measurements.",
-  "latest_executed_assembly_sha256": "81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d",
+  "latest_executed_assembly_sha256": "150ebe85fe9856547bad88f4e03ba5224eb768062c0373f63a6c80e58d887f5e",
   "scope": "Streaming, cancellation, bounded worker/native resource ownership, actual cave membership, canonical opening reservations and atomic terrain/cave publication. No cave topology or generation-design changes.",
   "tests": {
     "cave-streaming-focused": {
@@ -249,14 +249,14 @@
     ],
     "selected_exit_horizontal_m": 429.5,
     "nearest_eligible_exit_horizontal_m": 202.4,
-    "deep_opening_ms": 4349,
-    "deep_first_visible_ground_ms": 2126,
-    "deep_opening_after_ground_ms": 2223,
+    "deep_opening_ms": 4157,
+    "deep_first_visible_ground_ms": 1882,
+    "deep_opening_after_ground_ms": 2275,
     "opening_after_ground_limit_ms": 3000,
     "entrance_total_deadline_ms": 90000,
     "minimum_deep_cover_m": 200,
-    "deep_result": "Build14 two independent untraced launcher processes passed unchanged3000ms gate at2494ms and2223ms, with the same selected exit and371.326m cover. Both completed actual floor/frontier and180-frame LOD stability checks with zero dropouts and no engine errors. The earlier3060ms failure is retained below and was not replaced by a successful diagnostic trace.",
-    "surface_result": "Build14 clean PASS: entrance1047ms, solid fine ground274ms, gap773ms,44 pre-cut ground rays,180 stable LOD frames, zero dropouts, deep floor604ms, cells settled8072ms,379 frontier checks with37 active guards.",
+    "deep_result": "Build17 two independent untraced launcher processes passed unchanged3000ms gate at2262ms and2275ms, with the same selected exit and371.326m cover. Both completed actual floor/frontier and180-frame LOD stability checks with zero dropouts, clean exits and no engine errors. Older successful and failed runs remain preserved.",
+    "surface_result": "Build17 clean PASS: entrance856ms, first visible ground315ms (fine316ms), gap541ms,180 stable LOD frames, zero dropouts and deep floor477ms. Full pre-cut physics and frontier counts are preserved in surface_build17.measurements.",
     "completed_broad_authority": "Build 4 passed 13,916 checks with actual floor rays for two actors, peer canonical equality, join retention, primary promotion and cleanup.",
     "not_yet_claimed": "The separate intermittent build13 native/finalizer failures remain unexplained. Cross-halo retained-node append provenance remains pre-existing and not independently proven; no concrete retained-node seam defect was established. Linux headless gates do not certify Windows embedded F5 or discrete-GPU performance.",
     "deep_trace_repeat": {
@@ -342,118 +342,178 @@
     },
     "current_deep_runs": [
       {
+        "mode": "live-cave-from-deep",
         "passed": true,
-        "checks": 2790,
-        "utc": "2026-12-01T04:53:00.7530694Z",
-        "assembly_sha256": "81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d",
-        "active_collision_frontiers_checked": 35,
-        "deep_cells_settled_ms": 7894,
-        "deep_chamber": [
-          1249.54541015625,
-          -289.440948486328,
-          246.214920043945
-        ],
-        "deep_floor_ready_ms": 418,
-        "deep_rock_cover_m": 371.326416921896,
-        "dropouts": 0,
-        "entrance_after_visible_ground_ms": 2494,
-        "entrance_cache": {
-          "hits": 4,
-          "misses": {},
-          "pending": false,
-          "read_ms": 682.0122,
-          "worst_read_ms": 245.3056
+        "checks": 2752,
+        "assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "54094e0b-7ba6-41d1-8ea5-bda2a11ed093",
+          "sha256": "150ebe85fe9856547bad88f4e03ba5224eb768062c0373f63a6c80e58d887f5e"
         },
-        "entrance_open_ms": 4597,
-        "first_fine_ground_ms": -1,
-        "fixture_region": "(0, 0)",
-        "fixture_regions": [
-          {
-            "region": "(0, 0)",
-            "supported_deep_points": 44
-          }
-        ],
-        "ground_observed_before_entrance": true,
-        "initial_position": [
-          1249.54541015625,
-          -289.440948486328,
-          246.214920043945
-        ],
-        "invisible_frontiers_checked": 375,
-        "mouth": [
-          853.893127441406,
-          62.0328559875488,
-          79.0828475952148
-        ],
-        "nearest_eligible_exit_horizontal_m": 202.375411987305,
-        "selected_exit_horizontal_m": 429.504211425781,
-        "solid_ground_before_open_checks": 0,
-        "stable_lod_frames": 180,
-        "started_deep_underground": true,
-        "name": "first",
+        "started_utc": "2026-12-01T05:24:17.9657329Z",
+        "completed_utc": "2026-12-01T05:24:39.6922657Z",
         "exit_code": 0,
-        "launcher_passed": true,
-        "engine_log_clean": true,
-        "sampled_peak_private_bytes": 1208000512,
-        "report": "cave-live-deep-build14-first-report.json",
-        "receipt": "cave-live-deep-build14-first-receipt.json"
+        "engine_error_lines": 0,
+        "warnings": [
+          "WARNING: res://config/world/terrain_settings.tres:4 - ext_resource, invalid UID: uid://cgqn82xbvmau4 - using text path instead: res://config/biomes/jungle_settings.tres",
+          "WARNING: res://materials/terrain.tres:3 - ext_resource, invalid UID: uid://cec23k8fjricw - using text path instead: res://shaders/terrain_biomes.gdshader"
+        ],
+        "sampled_peak_private_bytes": 1251049472,
+        "measurements": {
+          "active_collision_frontiers_checked": 35,
+          "deep_cells_settled_ms": 8017,
+          "deep_chamber": [
+            1249.54541015625,
+            -289.440948486328,
+            246.214920043945
+          ],
+          "deep_floor_ready_ms": 413,
+          "deep_rock_cover_m": 371.326416921896,
+          "dropouts": 0,
+          "entrance_after_visible_ground_ms": 2262,
+          "entrance_cache": {
+            "capacity_deferrals": 1,
+            "hits": 4,
+            "misses": {},
+            "pending": false,
+            "read_ms": 730.1833,
+            "waiting_columns": 0,
+            "waiting_for_capacity": false,
+            "worst_read_ms": 251.1708
+          },
+          "entrance_open_ms": 4091,
+          "first_fine_ground_ms": -1,
+          "fixture_region": "(0, 0)",
+          "fixture_regions": [
+            {
+              "region": "(0, 0)",
+              "supported_deep_points": 44
+            }
+          ],
+          "ground_observed_before_entrance": true,
+          "initial_position": [
+            1249.54541015625,
+            -289.440948486328,
+            246.214920043945
+          ],
+          "invisible_frontiers_checked": 381,
+          "mouth": [
+            853.893127441406,
+            62.0328559875488,
+            79.0828475952148
+          ],
+          "nearest_eligible_exit_horizontal_m": 202.375411987305,
+          "selected_exit_horizontal_m": 429.504211425781,
+          "solid_ground_before_open_checks": 0,
+          "stable_lod_frames": 180,
+          "started_deep_underground": true
+        },
+        "raw_directory": "build17-live",
+        "artifacts": {
+          "01_live-cave-from-deep.semantic.json": {
+            "sha256": "7b70c22be27d1d02ad37acaed7c1ffcbfaccc60d900fd8333bae5f0f65fb55c4",
+            "bytes": 81818
+          },
+          "01_live-cave-from-deep.out.log": {
+            "sha256": "b50c559fbcd53a0f3d0b3b62c38785e753e6f899dc0e4baec2cfee3ba372cc38",
+            "bytes": 2166
+          },
+          "01_live-cave-from-deep.err.log": {
+            "sha256": "33ba1dfeaf23ee7342b30b46ae59f0c36de2125b5958da12d9400ebe79fa702e",
+            "bytes": 11113
+          },
+          "01_live-cave-from-deep.engine.log": {
+            "sha256": "897beda32fc34077988fda10f84bac0460be5cf2b89aa8dcfd5115eee91d5a87",
+            "bytes": 13167
+          }
+        }
       },
       {
+        "mode": "live-cave-from-deep",
         "passed": true,
-        "checks": 2688,
-        "utc": "2026-12-01T04:53:41.4341097Z",
-        "assembly_sha256": "81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d",
-        "active_collision_frontiers_checked": 33,
-        "deep_cells_settled_ms": 7218,
-        "deep_chamber": [
-          1249.54541015625,
-          -289.440948486328,
-          246.214920043945
-        ],
-        "deep_floor_ready_ms": 519,
-        "deep_rock_cover_m": 371.326416921896,
-        "dropouts": 0,
-        "entrance_after_visible_ground_ms": 2223,
-        "entrance_cache": {
-          "hits": 4,
-          "misses": {},
-          "pending": false,
-          "read_ms": 688.3308,
-          "worst_read_ms": 297.1266
+        "checks": 2694,
+        "assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "54094e0b-7ba6-41d1-8ea5-bda2a11ed093",
+          "sha256": "150ebe85fe9856547bad88f4e03ba5224eb768062c0373f63a6c80e58d887f5e"
         },
-        "entrance_open_ms": 4349,
-        "first_fine_ground_ms": -1,
-        "fixture_region": "(0, 0)",
-        "fixture_regions": [
-          {
-            "region": "(0, 0)",
-            "supported_deep_points": 44
-          }
-        ],
-        "ground_observed_before_entrance": true,
-        "initial_position": [
-          1249.54541015625,
-          -289.440948486328,
-          246.214920043945
-        ],
-        "invisible_frontiers_checked": 377,
-        "mouth": [
-          853.893127441406,
-          62.0328559875488,
-          79.0828475952148
-        ],
-        "nearest_eligible_exit_horizontal_m": 202.375411987305,
-        "selected_exit_horizontal_m": 429.504211425781,
-        "solid_ground_before_open_checks": 0,
-        "stable_lod_frames": 180,
-        "started_deep_underground": true,
-        "name": "repeat",
+        "started_utc": "2026-12-01T05:24:39.695407Z",
+        "completed_utc": "2026-12-01T05:24:59.843113Z",
         "exit_code": 0,
-        "launcher_passed": true,
-        "engine_log_clean": true,
-        "sampled_peak_private_bytes": 1254580224,
-        "report": "cave-live-deep-build14-repeat-report.json",
-        "receipt": "cave-live-deep-build14-repeat-receipt.json"
+        "engine_error_lines": 0,
+        "warnings": [
+          "WARNING: res://config/world/terrain_settings.tres:4 - ext_resource, invalid UID: uid://cgqn82xbvmau4 - using text path instead: res://config/biomes/jungle_settings.tres",
+          "WARNING: res://materials/terrain.tres:3 - ext_resource, invalid UID: uid://cec23k8fjricw - using text path instead: res://shaders/terrain_biomes.gdshader"
+        ],
+        "sampled_peak_private_bytes": 1221242880,
+        "measurements": {
+          "active_collision_frontiers_checked": 35,
+          "deep_cells_settled_ms": 7503,
+          "deep_chamber": [
+            1249.54541015625,
+            -289.440948486328,
+            246.214920043945
+          ],
+          "deep_floor_ready_ms": 348,
+          "deep_rock_cover_m": 371.326416921896,
+          "dropouts": 0,
+          "entrance_after_visible_ground_ms": 2275,
+          "entrance_cache": {
+            "capacity_deferrals": 0,
+            "hits": 4,
+            "misses": {},
+            "pending": false,
+            "read_ms": 495.6316,
+            "waiting_columns": 0,
+            "waiting_for_capacity": false,
+            "worst_read_ms": 249.4853
+          },
+          "entrance_open_ms": 4157,
+          "first_fine_ground_ms": -1,
+          "fixture_region": "(0, 0)",
+          "fixture_regions": [
+            {
+              "region": "(0, 0)",
+              "supported_deep_points": 44
+            }
+          ],
+          "ground_observed_before_entrance": true,
+          "initial_position": [
+            1249.54541015625,
+            -289.440948486328,
+            246.214920043945
+          ],
+          "invisible_frontiers_checked": 375,
+          "mouth": [
+            853.893127441406,
+            62.0328559875488,
+            79.0828475952148
+          ],
+          "nearest_eligible_exit_horizontal_m": 202.375411987305,
+          "selected_exit_horizontal_m": 429.504211425781,
+          "solid_ground_before_open_checks": 0,
+          "stable_lod_frames": 180,
+          "started_deep_underground": true
+        },
+        "raw_directory": "build17-live",
+        "artifacts": {
+          "02_live-cave-from-deep.semantic.json": {
+            "sha256": "9a88d175e8003b89b4b084b8d0ad7a38f630ed324bb449c0bc48d6041f25ba9c",
+            "bytes": 81818
+          },
+          "02_live-cave-from-deep.out.log": {
+            "sha256": "fb134164abbd75cdced9165ef9ad6d63ec4894df57e2cfed5d149bbc4b532ae6",
+            "bytes": 2166
+          },
+          "02_live-cave-from-deep.err.log": {
+            "sha256": "33ba1dfeaf23ee7342b30b46ae59f0c36de2125b5958da12d9400ebe79fa702e",
+            "bytes": 11113
+          },
+          "02_live-cave-from-deep.engine.log": {
+            "sha256": "bfab829b106d25b07cfcb921a9edd90062ada61e82f969d4967a3637fb8693cf",
+            "bytes": 13167
+          }
+        }
       }
     ],
     "preserved_pre_build14_deep_runs": [
@@ -626,6 +686,209 @@
       "sampled_peak_private_bytes": 1202462720,
       "report": "cave-live-surface-build14-report.json",
       "receipt": "cave-live-surface-build14-receipt.json"
+    },
+    "preserved_build14_deep_runs": [
+      {
+        "passed": true,
+        "checks": 2790,
+        "utc": "2026-12-01T04:53:00.7530694Z",
+        "assembly_sha256": "81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d",
+        "active_collision_frontiers_checked": 35,
+        "deep_cells_settled_ms": 7894,
+        "deep_chamber": [
+          1249.54541015625,
+          -289.440948486328,
+          246.214920043945
+        ],
+        "deep_floor_ready_ms": 418,
+        "deep_rock_cover_m": 371.326416921896,
+        "dropouts": 0,
+        "entrance_after_visible_ground_ms": 2494,
+        "entrance_cache": {
+          "hits": 4,
+          "misses": {},
+          "pending": false,
+          "read_ms": 682.0122,
+          "worst_read_ms": 245.3056
+        },
+        "entrance_open_ms": 4597,
+        "first_fine_ground_ms": -1,
+        "fixture_region": "(0, 0)",
+        "fixture_regions": [
+          {
+            "region": "(0, 0)",
+            "supported_deep_points": 44
+          }
+        ],
+        "ground_observed_before_entrance": true,
+        "initial_position": [
+          1249.54541015625,
+          -289.440948486328,
+          246.214920043945
+        ],
+        "invisible_frontiers_checked": 375,
+        "mouth": [
+          853.893127441406,
+          62.0328559875488,
+          79.0828475952148
+        ],
+        "nearest_eligible_exit_horizontal_m": 202.375411987305,
+        "selected_exit_horizontal_m": 429.504211425781,
+        "solid_ground_before_open_checks": 0,
+        "stable_lod_frames": 180,
+        "started_deep_underground": true,
+        "name": "first",
+        "exit_code": 0,
+        "launcher_passed": true,
+        "engine_log_clean": true,
+        "sampled_peak_private_bytes": 1208000512,
+        "report": "cave-live-deep-build14-first-report.json",
+        "receipt": "cave-live-deep-build14-first-receipt.json"
+      },
+      {
+        "passed": true,
+        "checks": 2688,
+        "utc": "2026-12-01T04:53:41.4341097Z",
+        "assembly_sha256": "81c9cd8b605eb3b852e122232e9eac8779d42354fdc2df8fd3eba6f74d70620d",
+        "active_collision_frontiers_checked": 33,
+        "deep_cells_settled_ms": 7218,
+        "deep_chamber": [
+          1249.54541015625,
+          -289.440948486328,
+          246.214920043945
+        ],
+        "deep_floor_ready_ms": 519,
+        "deep_rock_cover_m": 371.326416921896,
+        "dropouts": 0,
+        "entrance_after_visible_ground_ms": 2223,
+        "entrance_cache": {
+          "hits": 4,
+          "misses": {},
+          "pending": false,
+          "read_ms": 688.3308,
+          "worst_read_ms": 297.1266
+        },
+        "entrance_open_ms": 4349,
+        "first_fine_ground_ms": -1,
+        "fixture_region": "(0, 0)",
+        "fixture_regions": [
+          {
+            "region": "(0, 0)",
+            "supported_deep_points": 44
+          }
+        ],
+        "ground_observed_before_entrance": true,
+        "initial_position": [
+          1249.54541015625,
+          -289.440948486328,
+          246.214920043945
+        ],
+        "invisible_frontiers_checked": 377,
+        "mouth": [
+          853.893127441406,
+          62.0328559875488,
+          79.0828475952148
+        ],
+        "nearest_eligible_exit_horizontal_m": 202.375411987305,
+        "selected_exit_horizontal_m": 429.504211425781,
+        "solid_ground_before_open_checks": 0,
+        "stable_lod_frames": 180,
+        "started_deep_underground": true,
+        "name": "repeat",
+        "exit_code": 0,
+        "launcher_passed": true,
+        "engine_log_clean": true,
+        "sampled_peak_private_bytes": 1254580224,
+        "report": "cave-live-deep-build14-repeat-report.json",
+        "receipt": "cave-live-deep-build14-repeat-receipt.json"
+      }
+    ],
+    "surface_build17": {
+      "mode": "live-procedural-cave",
+      "passed": true,
+      "checks": 2952,
+      "assembly_identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "54094e0b-7ba6-41d1-8ea5-bda2a11ed093",
+        "sha256": "150ebe85fe9856547bad88f4e03ba5224eb768062c0373f63a6c80e58d887f5e"
+      },
+      "started_utc": "2026-12-01T05:24:59.843508Z",
+      "completed_utc": "2026-12-01T05:25:18.9777458Z",
+      "exit_code": 0,
+      "engine_error_lines": 0,
+      "warnings": [
+        "WARNING: res://config/world/terrain_settings.tres:4 - ext_resource, invalid UID: uid://cgqn82xbvmau4 - using text path instead: res://config/biomes/jungle_settings.tres",
+        "WARNING: res://materials/terrain.tres:3 - ext_resource, invalid UID: uid://cec23k8fjricw - using text path instead: res://shaders/terrain_biomes.gdshader"
+      ],
+      "sampled_peak_private_bytes": 1210019840,
+      "measurements": {
+        "active_collision_frontiers_checked": 35,
+        "deep_cells_settled_ms": 8245,
+        "deep_chamber": [
+          1249.54541015625,
+          -289.440948486328,
+          246.214920043945
+        ],
+        "deep_floor_ready_ms": 477,
+        "deep_rock_cover_m": 371.326416921896,
+        "dropouts": 0,
+        "entrance_after_visible_ground_ms": 541,
+        "entrance_cache": {
+          "capacity_deferrals": 0,
+          "hits": 4,
+          "misses": {},
+          "pending": false,
+          "read_ms": 254.0558,
+          "waiting_columns": 0,
+          "waiting_for_capacity": false,
+          "worst_read_ms": 119.0909
+        },
+        "entrance_open_ms": 856,
+        "first_fine_ground_ms": 316,
+        "fixture_region": "(0, 0)",
+        "fixture_regions": [
+          {
+            "region": "(0, 0)",
+            "supported_deep_points": 44
+          }
+        ],
+        "ground_observed_before_entrance": true,
+        "initial_position": [
+          861.893127441406,
+          127.032852172852,
+          87.0828475952148
+        ],
+        "invisible_frontiers_checked": 381,
+        "mouth": [
+          853.893127441406,
+          62.0328559875488,
+          79.0828475952148
+        ],
+        "nearest_eligible_exit_horizontal_m": 202.375411987305,
+        "selected_exit_horizontal_m": 429.504211425781,
+        "solid_ground_before_open_checks": 30,
+        "stable_lod_frames": 180,
+        "started_deep_underground": false
+      },
+      "raw_directory": "build17-live",
+      "artifacts": {
+        "03_live-procedural-cave.semantic.json": {
+          "sha256": "76978efcd794aaa299166ef3099195259d4b4519bc0c0d0d72ec98cb6b0a1586",
+          "bytes": 81819
+        },
+        "03_live-procedural-cave.out.log": {
+          "sha256": "04383b3eb036c84aa968e3136a0119c454adf9a508bdde4a8f79a75be7e8b424",
+          "bytes": 2161
+        },
+        "03_live-procedural-cave.err.log": {
+          "sha256": "33ba1dfeaf23ee7342b30b46ae59f0c36de2125b5958da12d9400ebe79fa702e",
+          "bytes": 11113
+        },
+        "03_live-procedural-cave.engine.log": {
+          "sha256": "ccdff0ec5064ad2130ba170d00feef73d6848fbe7349887caf637454b0879fe1",
+          "bytes": 13162
+        }
+      }
     }
   },
   "inconclusive_run": {
@@ -647,7 +910,7 @@
     "log": "cave-live-deep-build11-repeat.log",
     "assembly_sha256": "c4fe3dad8cd5eced6de6b94a79333270ad79345b33ce8ee1fecec17558e3a5c8",
     "occurrence": "One bridge Get error after opening during subsequent movement; test assertions and exit code remained successful.",
-    "stack": "GCHandle.FromIntPtr → CSharpInstanceBridge.Get → GodotObject.Get → TerrainParameterSnapshot.Capture:21 → GrasslandField.configure:72 → TerrainMeshBuilder._configure_noise:190 → ChunkTerrainRings builder factory:412",
+    "stack": "GCHandle.FromIntPtr \u2192 CSharpInstanceBridge.Get \u2192 GodotObject.Get \u2192 TerrainParameterSnapshot.Capture:21 \u2192 GrasslandField.configure:72 \u2192 TerrainMeshBuilder._configure_noise:190 \u2192 ChunkTerrainRings builder factory:412",
     "status": "Production managed/native resource graph retention and explicit RefCounted disposal were implemented. Build14 targeted ownership test passed2476 assertions with exact numeric comparisons; both strict deep runs, surface and24-world restart completed without handle errors. Earlier Dictionary finalizer/exit failures remain a separate unresolved issue."
   },
   "focused_build13_failure": {
@@ -1020,5 +1283,276 @@
     "no_additional_capacity_or_cache_buffer": true,
     "earlier_failures_preserved": true,
     "phase_diagnostics_disabled_in_remaining_runs": true
+  },
+  "build17_validation": {
+    "assembly_sha256": "150ebe85fe9856547bad88f4e03ba5224eb768062c0373f63a6c80e58d887f5e",
+    "core_report": "streaming-cost-verification.json",
+    "unchanged_live_thresholds": true,
+    "runs": [
+      {
+        "mode": "live-cave-from-deep",
+        "passed": true,
+        "checks": 2752,
+        "assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "54094e0b-7ba6-41d1-8ea5-bda2a11ed093",
+          "sha256": "150ebe85fe9856547bad88f4e03ba5224eb768062c0373f63a6c80e58d887f5e"
+        },
+        "started_utc": "2026-12-01T05:24:17.9657329Z",
+        "completed_utc": "2026-12-01T05:24:39.6922657Z",
+        "exit_code": 0,
+        "engine_error_lines": 0,
+        "warnings": [
+          "WARNING: res://config/world/terrain_settings.tres:4 - ext_resource, invalid UID: uid://cgqn82xbvmau4 - using text path instead: res://config/biomes/jungle_settings.tres",
+          "WARNING: res://materials/terrain.tres:3 - ext_resource, invalid UID: uid://cec23k8fjricw - using text path instead: res://shaders/terrain_biomes.gdshader"
+        ],
+        "sampled_peak_private_bytes": 1251049472,
+        "measurements": {
+          "active_collision_frontiers_checked": 35,
+          "deep_cells_settled_ms": 8017,
+          "deep_chamber": [
+            1249.54541015625,
+            -289.440948486328,
+            246.214920043945
+          ],
+          "deep_floor_ready_ms": 413,
+          "deep_rock_cover_m": 371.326416921896,
+          "dropouts": 0,
+          "entrance_after_visible_ground_ms": 2262,
+          "entrance_cache": {
+            "capacity_deferrals": 1,
+            "hits": 4,
+            "misses": {},
+            "pending": false,
+            "read_ms": 730.1833,
+            "waiting_columns": 0,
+            "waiting_for_capacity": false,
+            "worst_read_ms": 251.1708
+          },
+          "entrance_open_ms": 4091,
+          "first_fine_ground_ms": -1,
+          "fixture_region": "(0, 0)",
+          "fixture_regions": [
+            {
+              "region": "(0, 0)",
+              "supported_deep_points": 44
+            }
+          ],
+          "ground_observed_before_entrance": true,
+          "initial_position": [
+            1249.54541015625,
+            -289.440948486328,
+            246.214920043945
+          ],
+          "invisible_frontiers_checked": 381,
+          "mouth": [
+            853.893127441406,
+            62.0328559875488,
+            79.0828475952148
+          ],
+          "nearest_eligible_exit_horizontal_m": 202.375411987305,
+          "selected_exit_horizontal_m": 429.504211425781,
+          "solid_ground_before_open_checks": 0,
+          "stable_lod_frames": 180,
+          "started_deep_underground": true
+        },
+        "raw_directory": "build17-live",
+        "artifacts": {
+          "01_live-cave-from-deep.semantic.json": {
+            "sha256": "7b70c22be27d1d02ad37acaed7c1ffcbfaccc60d900fd8333bae5f0f65fb55c4",
+            "bytes": 81818
+          },
+          "01_live-cave-from-deep.out.log": {
+            "sha256": "b50c559fbcd53a0f3d0b3b62c38785e753e6f899dc0e4baec2cfee3ba372cc38",
+            "bytes": 2166
+          },
+          "01_live-cave-from-deep.err.log": {
+            "sha256": "33ba1dfeaf23ee7342b30b46ae59f0c36de2125b5958da12d9400ebe79fa702e",
+            "bytes": 11113
+          },
+          "01_live-cave-from-deep.engine.log": {
+            "sha256": "897beda32fc34077988fda10f84bac0460be5cf2b89aa8dcfd5115eee91d5a87",
+            "bytes": 13167
+          }
+        }
+      },
+      {
+        "mode": "live-cave-from-deep",
+        "passed": true,
+        "checks": 2694,
+        "assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "54094e0b-7ba6-41d1-8ea5-bda2a11ed093",
+          "sha256": "150ebe85fe9856547bad88f4e03ba5224eb768062c0373f63a6c80e58d887f5e"
+        },
+        "started_utc": "2026-12-01T05:24:39.695407Z",
+        "completed_utc": "2026-12-01T05:24:59.843113Z",
+        "exit_code": 0,
+        "engine_error_lines": 0,
+        "warnings": [
+          "WARNING: res://config/world/terrain_settings.tres:4 - ext_resource, invalid UID: uid://cgqn82xbvmau4 - using text path instead: res://config/biomes/jungle_settings.tres",
+          "WARNING: res://materials/terrain.tres:3 - ext_resource, invalid UID: uid://cec23k8fjricw - using text path instead: res://shaders/terrain_biomes.gdshader"
+        ],
+        "sampled_peak_private_bytes": 1221242880,
+        "measurements": {
+          "active_collision_frontiers_checked": 35,
+          "deep_cells_settled_ms": 7503,
+          "deep_chamber": [
+            1249.54541015625,
+            -289.440948486328,
+            246.214920043945
+          ],
+          "deep_floor_ready_ms": 348,
+          "deep_rock_cover_m": 371.326416921896,
+          "dropouts": 0,
+          "entrance_after_visible_ground_ms": 2275,
+          "entrance_cache": {
+            "capacity_deferrals": 0,
+            "hits": 4,
+            "misses": {},
+            "pending": false,
+            "read_ms": 495.6316,
+            "waiting_columns": 0,
+            "waiting_for_capacity": false,
+            "worst_read_ms": 249.4853
+          },
+          "entrance_open_ms": 4157,
+          "first_fine_ground_ms": -1,
+          "fixture_region": "(0, 0)",
+          "fixture_regions": [
+            {
+              "region": "(0, 0)",
+              "supported_deep_points": 44
+            }
+          ],
+          "ground_observed_before_entrance": true,
+          "initial_position": [
+            1249.54541015625,
+            -289.440948486328,
+            246.214920043945
+          ],
+          "invisible_frontiers_checked": 375,
+          "mouth": [
+            853.893127441406,
+            62.0328559875488,
+            79.0828475952148
+          ],
+          "nearest_eligible_exit_horizontal_m": 202.375411987305,
+          "selected_exit_horizontal_m": 429.504211425781,
+          "solid_ground_before_open_checks": 0,
+          "stable_lod_frames": 180,
+          "started_deep_underground": true
+        },
+        "raw_directory": "build17-live",
+        "artifacts": {
+          "02_live-cave-from-deep.semantic.json": {
+            "sha256": "9a88d175e8003b89b4b084b8d0ad7a38f630ed324bb449c0bc48d6041f25ba9c",
+            "bytes": 81818
+          },
+          "02_live-cave-from-deep.out.log": {
+            "sha256": "fb134164abbd75cdced9165ef9ad6d63ec4894df57e2cfed5d149bbc4b532ae6",
+            "bytes": 2166
+          },
+          "02_live-cave-from-deep.err.log": {
+            "sha256": "33ba1dfeaf23ee7342b30b46ae59f0c36de2125b5958da12d9400ebe79fa702e",
+            "bytes": 11113
+          },
+          "02_live-cave-from-deep.engine.log": {
+            "sha256": "bfab829b106d25b07cfcb921a9edd90062ada61e82f969d4967a3637fb8693cf",
+            "bytes": 13167
+          }
+        }
+      },
+      {
+        "mode": "live-procedural-cave",
+        "passed": true,
+        "checks": 2952,
+        "assembly_identity": {
+          "hash_status": "On-disk PE module identity matches executed assembly",
+          "module_version_id": "54094e0b-7ba6-41d1-8ea5-bda2a11ed093",
+          "sha256": "150ebe85fe9856547bad88f4e03ba5224eb768062c0373f63a6c80e58d887f5e"
+        },
+        "started_utc": "2026-12-01T05:24:59.843508Z",
+        "completed_utc": "2026-12-01T05:25:18.9777458Z",
+        "exit_code": 0,
+        "engine_error_lines": 0,
+        "warnings": [
+          "WARNING: res://config/world/terrain_settings.tres:4 - ext_resource, invalid UID: uid://cgqn82xbvmau4 - using text path instead: res://config/biomes/jungle_settings.tres",
+          "WARNING: res://materials/terrain.tres:3 - ext_resource, invalid UID: uid://cec23k8fjricw - using text path instead: res://shaders/terrain_biomes.gdshader"
+        ],
+        "sampled_peak_private_bytes": 1210019840,
+        "measurements": {
+          "active_collision_frontiers_checked": 35,
+          "deep_cells_settled_ms": 8245,
+          "deep_chamber": [
+            1249.54541015625,
+            -289.440948486328,
+            246.214920043945
+          ],
+          "deep_floor_ready_ms": 477,
+          "deep_rock_cover_m": 371.326416921896,
+          "dropouts": 0,
+          "entrance_after_visible_ground_ms": 541,
+          "entrance_cache": {
+            "capacity_deferrals": 0,
+            "hits": 4,
+            "misses": {},
+            "pending": false,
+            "read_ms": 254.0558,
+            "waiting_columns": 0,
+            "waiting_for_capacity": false,
+            "worst_read_ms": 119.0909
+          },
+          "entrance_open_ms": 856,
+          "first_fine_ground_ms": 316,
+          "fixture_region": "(0, 0)",
+          "fixture_regions": [
+            {
+              "region": "(0, 0)",
+              "supported_deep_points": 44
+            }
+          ],
+          "ground_observed_before_entrance": true,
+          "initial_position": [
+            861.893127441406,
+            127.032852172852,
+            87.0828475952148
+          ],
+          "invisible_frontiers_checked": 381,
+          "mouth": [
+            853.893127441406,
+            62.0328559875488,
+            79.0828475952148
+          ],
+          "nearest_eligible_exit_horizontal_m": 202.375411987305,
+          "selected_exit_horizontal_m": 429.504211425781,
+          "solid_ground_before_open_checks": 30,
+          "stable_lod_frames": 180,
+          "started_deep_underground": false
+        },
+        "raw_directory": "build17-live",
+        "artifacts": {
+          "03_live-procedural-cave.semantic.json": {
+            "sha256": "76978efcd794aaa299166ef3099195259d4b4519bc0c0d0d72ec98cb6b0a1586",
+            "bytes": 81819
+          },
+          "03_live-procedural-cave.out.log": {
+            "sha256": "04383b3eb036c84aa968e3136a0119c454adf9a508bdde4a8f79a75be7e8b424",
+            "bytes": 2161
+          },
+          "03_live-procedural-cave.err.log": {
+            "sha256": "33ba1dfeaf23ee7342b30b46ae59f0c36de2125b5958da12d9400ebe79fa702e",
+            "bytes": 11113
+          },
+          "03_live-procedural-cave.engine.log": {
+            "sha256": "ccdff0ec5064ad2130ba170d00feef73d6848fbe7349887caf637454b0879fe1",
+            "bytes": 13162
+          }
+        }
+      }
+    ],
+    "restart_report": "restart-verification.json",
+    "prior_failures_preserved": true,
+    "scope": "Same fourth eligible deep exit,371.326m cover,3000ms opening-after-ground gate and180 stable LOD frames; no layout, collision or streaming-quality reduction."
   }
 }

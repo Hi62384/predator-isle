@@ -80,7 +80,8 @@ internal static class CaveStreamingRepairChecks
         StartPhase("independent-publication");VerifyIndependentPublication(owner,require);FinishPhase("independent-publication");
         StartPhase("overlapping-cache");VerifyOverlappingCachedMouth(require);FinishPhase("overlapping-cache");
         StartPhase("entrance-interest");CaveEntranceInterestChecks.Run(require);FinishPhase("entrance-interest");
-        StartPhase("entrance-admission");var admission=CaveEntranceAdmissionChecks.Run(require);FinishPhase("entrance-admission");
+        StartPhase("entrance-admission");var admission=CaveEntranceAdmissionChecks.Run(owner,require);FinishPhase("entrance-admission");
+        StartPhase("parent-readiness");var parentReadiness=CaveParentReadinessChecks.Run(owner,require);FinishPhase("parent-readiness");
         StartPhase("opening-reservation");var reservation=CaveOpeningReservationChecks.Run(require);FinishPhase("opening-reservation");
         StartPhase("worker-reservation");
         using(var stream=new CaveStreamer{configuration=GD.Load<Resource>("res://config/caves/cave_settings.tres")})
@@ -99,6 +100,7 @@ internal static class CaveStreamingRepairChecks
             ["sliced_region_elapsed_ms"]=slicedMilliseconds,["production_baseline_layouts"]=production,
             ["production_baseline_layouts_executed"]=productionGoldens,
             ["entrance_preview_admission"]=admission,
+            ["parent_readiness"]=parentReadiness,
             ["opening_reservations"]=reservation,
             ["canonical_region_sha256"]=Convert.ToHexString(SHA256.HashData(GD.VarToBytes(actual))),
             ["scope"]="Exact complete geological payload parity for synchronous/resumable/cancelled execution; canonical underground membership, separate mouth admission, pending deduplication and terrain worker reservation. Slice duration is measured, not a hard realtime promise."};

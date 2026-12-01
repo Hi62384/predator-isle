@@ -266,6 +266,7 @@ public partial class ChunkTerrain
     private void ReleaseFlightReferences()
     {
         flightPhysics?.Dispose();flightPhysics=null;
+        ReleaseCaveBorderReferences();
         foreach(var tile in flightNodes.Values)
         {
             if(!GodotObject.IsInstanceValid(tile.Node))continue;
