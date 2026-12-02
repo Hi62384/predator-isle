@@ -1,0 +1,178 @@
+{
+  "schema": "predator-isle.first-draw-shader-source-review.v1",
+  "status": "source_review_only_no_runtime_change",
+  "target": {
+    "repository": "Hi62384/predator-isle",
+    "commit": "61cd5d89357835ddd0596136a2144a80fb0c4f85",
+    "tree": "7dcab0a42e7aa482ee5219b154cb2ec086d119c0"
+  },
+  "scope": "Actual default rendered TerrainFlightCheck frame-pacing fixture path, SetupMaterials/shared terrain shaders, LOD/patch materials, and pinned Godot Compatibility shader ownership/initialization. No engine, build, new trace, CI/log download, branch or reference action.",
+  "findings": [
+    {
+      "id": "ordinary_route_skips_explicit_preparation",
+      "kind": "source_proven",
+      "statement": "TerrainFlightCheck invokes TerrainShaderPreparation only with from-world-startup. The ordinary frame-pacing frame-pacing-fixture warm audit-ground invocation lacks that flag and instantiates scenes/main.tscn. This audit does not attribute allocations from the separate preparation viewport to the failing route.",
+      "references": [
+        {
+          "path": "tools/csharp/TerrainFlightCheck.cs",
+          "blob": "39e97beabad05c1596cd2c68640d13b3e991390c",
+          "sections": "_Ready (conditional preparation and original main-scene instantiation)"
+        },
+        {
+          "path": "scenes/main.tscn",
+          "blob": "ce61e17b72a8908a48ae64d21ccdb20b64e93bc7",
+          "sections": "Terrain node has nested_rings=true; no preview/coverage override"
+        }
+      ]
+    },
+    {
+      "id": "one_shared_terrain_shader",
+      "kind": "source_proven",
+      "statement": "SetupMaterials selects and wraps the terrain Shader once. The LOD materials are shallow duplicates with different uniforms and retain that same Shader. Ordinary UploadSurface selects a LOD material; patch-specific duplicates are material instances for extension/portal uniforms, not new Shader source resources.",
+      "references": [
+        {
+          "path": "scripts/csharp/terrain/ChunkTerrainStartup.cs",
+          "blob": "7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7",
+          "sections": "SetupMaterials 111-158"
+        },
+        {
+          "path": "scripts/csharp/terrain/ChunkTerrainUploads.cs",
+          "blob": "39d856e81aa53d59560c7e753b3740c096ed044e",
+          "sections": "UploadSurface, extension payload and portal material duplication"
+        },
+        {
+          "path": "scripts/csharp/terrain/ChunkTerrainRings.cs",
+          "blob": "ef9898fd15e0ad5f7fb11326efaead9c0b23062b",
+          "sections": "InitializeRings"
+        }
+      ]
+    },
+    {
+      "id": "bounded_source_caches",
+      "kind": "source_proven",
+      "statement": "TerrainShaderVariants caches at most eight source-hash/mask variants; CaveSurfaceShader.SharedTerrain caches by source identity and records its source in metadata. The configured intermediate Shader is used as source text/metadata, not assigned to the ordinary terrain material before the final shared Shader. The source retention is intentional; source object counts do not measure driver programs or memory.",
+      "references": [
+        {
+          "path": "scripts/csharp/rendering/TerrainShaderVariants.cs",
+          "blob": "eaee59234995d2a10d599eff883e95a19fb680b7",
+          "sections": "select, Cache and Recency limit; configured_mask"
+        },
+        {
+          "path": "scripts/csharp/caves/CaveSurfaceShader.cs",
+          "blob": "2e8d5745dc663a0b29271c9fa11b4853a68b8c3e",
+          "sections": "SharedTerrain, IsSharedTerrain, OriginalTerrain"
+        }
+      ]
+    },
+    {
+      "id": "native_initialization_stages",
+      "kind": "primary_source_proven",
+      "statement": "Shader.set_code preprocesses/stores source and only updates an already valid RID; get_rid lazily creates it. ShaderMaterial.set_shader requests the Shader RID. Compatibility SceneShaderData.set_code translates source and installs version code without eager default initialization. First binding initializes cached/default GL variants; absent specializations compile when requested. Thus original saved Shader assignment and final shared Shader assignment can create translation state, but the unassigned intermediate is not proof of an additional compiled driver program.",
+      "references": [
+        {
+          "repository": "godotengine/godot",
+          "ref": "4.6.1-stable",
+          "path": "scene/resources/shader.cpp",
+          "blob": "0e8b41fd5b909d564d4301be772c7fc3fbd461ad",
+          "sections": "_check_shader_rid 54-59; set_code 85-135; get_rid 211-215",
+          "url": "https://github.com/godotengine/godot/blob/4.6.1-stable/scene/resources/shader.cpp"
+        },
+        {
+          "repository": "godotengine/godot",
+          "ref": "4.6.1-stable",
+          "path": "scene/resources/material.cpp",
+          "blob": "043279a6c9c0bddd90ea4d3eb471f535427dc117",
+          "sections": "ShaderMaterial.set_shader 416-441; _check_material_rid 494-517",
+          "url": "https://github.com/godotengine/godot/blob/4.6.1-stable/scene/resources/material.cpp"
+        },
+        {
+          "repository": "godotengine/godot",
+          "ref": "4.6.1-stable",
+          "path": "drivers/gles3/storage/material_storage.cpp",
+          "blob": "138a6c45193ef2d8406c8bd7bb8a1e9657dda42f",
+          "sections": "shader_set_code 2216-2292; SceneShaderData.set_code compiler_scene and version_set_code",
+          "url": "https://github.com/godotengine/godot/blob/4.6.1-stable/drivers/gles3/storage/material_storage.cpp"
+        },
+        {
+          "repository": "godotengine/godot",
+          "ref": "4.6.1-stable",
+          "path": "drivers/gles3/shader_gles3.cpp",
+          "blob": "02443b00027cac5f0abec8f52002f6cc0f437de9",
+          "sections": "_initialize_version 700-717; version_set_code 719-742; version_is_valid 744-747",
+          "url": "https://github.com/godotengine/godot/blob/4.6.1-stable/drivers/gles3/shader_gles3.cpp"
+        },
+        {
+          "repository": "godotengine/godot",
+          "ref": "4.6.1-stable",
+          "path": "drivers/gles3/shader_gles3.h",
+          "blob": "7589e828cf277da977141d3e15eea06079c6f766",
+          "sections": "_version_bind_shader 185-223",
+          "url": "https://github.com/godotengine/godot/blob/4.6.1-stable/drivers/gles3/shader_gles3.h"
+        }
+      ]
+    },
+    {
+      "id": "small_eager_unused_families",
+      "kind": "bounded_source_opportunity_unmeasured",
+      "statement": "SetupMaterials eagerly constructs four feature materials and three extension structure materials. The three extension materials are created even for zero extension coverage; initial biome_structures assignments and subsequent crystal/insect substitutions may create unused shader translation state. Shared GD.Load shaders and bounded material count prevent treating this as per-chunk source duplication. Their actual bytes, draw status and latency were not measured. Deferring them would require preserving later refresh/debug/custom configuration behavior and is not a confirmed correction here.",
+      "references": [
+        {
+          "path": "scripts/csharp/terrain/ChunkTerrainStartup.cs",
+          "blob": "7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7",
+          "sections": "SetupMaterials 145-154"
+        },
+        {
+          "path": "scripts/csharp/terrain/ChunkTerrainUploads.cs",
+          "blob": "39d856e81aa53d59560c7e753b3740c096ed044e",
+          "sections": "feature/structure surfaces use preexisting per-family materials"
+        },
+        {
+          "path": "scripts/csharp/terrain/TerrainConfiguration.cs",
+          "blob": "afe0032917280fe11d711b00ce763a8d7bc147f0",
+          "sections": "extension coverage defaults"
+        },
+        {
+          "path": "config/world/terrain_settings.tres",
+          "blob": "5f844fdcfda129e3cf97cc01b1d5d86e95a044d8",
+          "sections": "saved values do not enable extensions"
+        },
+        {
+          "path": "scripts/csharp/biomes/BiomeExtensionSettings.cs",
+          "blob": "6dc81b7860f56de6346e6a0128e35895129fad6c",
+          "sections": "overlay_strength default zero"
+        }
+      ]
+    },
+    {
+      "id": "polling_is_not_large_bank_duplication",
+      "kind": "source_proven_scope",
+      "statement": "Cliff/ground polling is every 0.5 seconds, not per rendered frame. Current cliff read helpers scope unpublished signature/uniform containers. The separate ground uniforms result is an older unscoped scalar-only Dictionary/Variant path; it is transient wrapper churn, not a newly discovered texture bank. Repeated BindBank loads and shallow material duplicates share saved resources.",
+      "references": [
+        {
+          "path": "scripts/csharp/terrain/ChunkTerrain.cs",
+          "blob": "e34c89287eb8af6e80eb556df91d683cd3f5c7ff",
+          "sections": "_Process refresh timers"
+        },
+        {
+          "path": "scripts/csharp/terrain/ChunkTerrainMaterials.cs",
+          "blob": "8f78d4ad108ba206b472b4acc65ce2b2354dddaf",
+          "sections": "_refresh_cliff_settings, private read helpers, _refresh_ground_settings"
+        },
+        {
+          "path": "scripts/csharp/rendering/GroundMaterialSettings.cs",
+          "blob": "b2a2a3f3d64bdb6b8144892901a88d56ea6d7260",
+          "sections": "uniforms returns scalars only"
+        }
+      ]
+    }
+  ],
+  "conclusion": "No confirmed per-LOD/per-chunk Shader duplication or second large native texture bank was found in this narrow path. No runtime fix is proposed from this audit alone. Backend variant compilation is a source-supported possible first-draw cost, not measured attribution.",
+  "future_observation_if_needed": "Use bounded existing stage/draw snapshots and code-hash/native-ID counts of already published materials/shaders. Do not call GetRid or GetShaderUniformList on previously unassigned sources merely to count them, because those observations can create the backend state being investigated. A source count cannot substitute for driver/process-memory evidence.",
+  "limitations": [
+    "No engine, shader compilation or native allocation measurement was performed.",
+    "No claim that compiler/LLVM cache, unused material families, cave payloads or this source audit explains the actual 2 GiB startup rejection or 181.1-second setup failure.",
+    "Ordinary nonblocking frame job success does not make its failed fullscene child pass.",
+    "The renderer's separate actual-node atlas Image/argument-Variant proposal is an independent lifetime correction and remains outside this shader audit.",
+    "No shader code, quality, sampling, configuration, distances, canonical data or native thresholds changed."
+  ]
+}

@@ -1,0 +1,841 @@
+{
+  "schema_version": 1,
+  "status": "Source audit only; no runtime mutation, build, Godot process, CI operation, or performance acceptance.",
+  "subject": "Remaining saved-world startup image/texture/material ownership after the verified cliff fallback deferral",
+  "candidate": {
+    "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+    "tree": "a826f6dcfce63325fa0f297bca68c0cea30d6b0a",
+    "run_id": 46766179696,
+    "job_id": 143067366128,
+    "game_pe_sha256": "83805ab53e55ccea12a346b3cbfa12e17067fe1d3bb058863c328eb19315f51e"
+  },
+  "evidence": {
+    "original_strict_receipt": {
+      "blob": "c4bd2b5c1f007a18b6164d8fa9c8999f1c0759a0",
+      "sha256": "c55205cbf47580d6eeba3a5cb2269dcc31e466994eee52263010d80276e61981",
+      "bytes": 28766,
+      "independently_read_and_hashed": true
+    },
+    "selected_events_and_nine_small_files": {
+      "blob": "ef565d644fe5bafcbb8396a13b10a98c84b60311",
+      "sha256": "30c5ab1a16d60cd6bb77d7a901fa10482a6437c0bf9116a333317546afb265ec",
+      "bytes": 104843,
+      "scope": "Nine small original payload bytes and the separately preserved original receipt are hash verified. Observer event JSON is a selected/parsed relay, not claimed to reproduce whole stdout/engine/guard/collector file bytes."
+    },
+    "outcome": {
+      "passed": false,
+      "actual_native_exit": 137,
+      "native_pid": 3204,
+      "native_joined": true,
+      "pipes_drained": true,
+      "inputs_unchanged": true,
+      "guarded_files_before": 1365,
+      "guarded_files_after": 1365,
+      "runtime_error_lines": 0,
+      "original_failure": "Owned check exceeded its 300-second/2048MiB bound. Godot exit code 137.",
+      "original_memory_limit_mib": 2048,
+      "original_deadline_seconds": 300,
+      "samples": 29,
+      "omitted_samples": 0,
+      "peak_private_bytes": 2191323136,
+      "last_sample": {
+        "sample": 29,
+        "elapsed_ms": 14530.9973,
+        "private_bytes": 2191323136,
+        "exceeds_memory_limit": true,
+        "linux_status": {
+          "valid": true,
+          "availability": "valid",
+          "issue": null,
+          "bytes_read": 1526,
+          "started_utc": "2026-12-01T23:08:33.9463279+00:00",
+          "capture_ms": 0.0636,
+          "fields_bytes": {
+            "VmData": 2191183872,
+            "VmRSS": 1664819200,
+            "VmSize": 283038416896,
+            "RssAnon": 1437872128,
+            "RssFile": 197120000,
+            "RssShmem": 29827072
+          }
+        }
+      },
+      "final_semantic_observed": false
+    },
+    "interpretation": [
+      "The process was terminated by the unchanged collector bound; this is not proof of an operating-system out-of-memory event.",
+      "The exact collector implementation maps PrivateMemorySize64 to VmData plus VmStk. The six-field procfs observation did not select VmStk, and sequential counters are not atomic.",
+      "No subtraction of CLR, rendering, VmData, RSS or virtual size counters is used to assign bytes to an allocator.",
+      "Only one full startup snapshot and the capped two pre/two post draw markers were captured. Their silence afterward does not locate a stall.",
+      "The first snapshot records zero cave active jobs, zero committed/staged/active terrain nodes and three completed numerical jobs. It cannot establish later cave atlas upload activity before termination."
+    ]
+  },
+  "conclusion": {
+    "additional_large_cliff_or_bank_duplicate_confirmed": false,
+    "latest_memory_breach_cause_identified": false,
+    "private_cave_atlas_temporary_lifetime_candidate": true,
+    "immediate_action": "Retain the failed gate. A narrow actual-node no-GC lifetime control can test the source-local cave atlas temporaries before any cleanup change. Do not rerun unchanged or alter GC, rendering quality, saved settings, budgets or limits."
+  },
+  "allocation_map": [
+    {
+      "domain": "Saved terrain palette and biome banks",
+      "creation": "SetupMaterials loads palette and mountain/beach/swamp/savanna/forest/jungle color+normal arrays for the actual enabled saved settings.",
+      "ownership": "Fourteen distinct path-cached Texture2DArray resources. LOD and cave parent ShaderMaterial.Duplicate() calls are shallow and refer to the same texture resources; repeated BindBank calls do not prove a second payload allocation.",
+      "declared_array_layers": 72,
+      "source": {
+        "repository": "Hi62384/predator-isle",
+        "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+        "path": "scripts/csharp/terrain/ChunkTerrainStartup.cs",
+        "blob": "7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7",
+        "lines": [
+          108,
+          159
+        ]
+      },
+      "limits": "Array input Image resource paths are known; binary image dimensions/formats/actual RID sizes were not decoded in this audit."
+    },
+    {
+      "domain": "Standard cave palette",
+      "creation": "CaveStreamer.initialize calls PrepareStandard before cells when caves are enabled and host is not authority-only.",
+      "ownership": "Two separate path-cached Texture2DArray resources, eight layers each. Cave colors intentionally assemble existing terrain Image paths into a differently indexed bank; this is a distinct array payload, not a duplicated same-path load.",
+      "declared_array_layers": 16,
+      "sources": [
+        {
+          "repository": "Hi62384/predator-isle",
+          "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+          "path": "scripts/csharp/caves/CaveStreamer.cs",
+          "blob": "419938e9921ae685fa4b5a46c6756f45f7ed9f5b",
+          "lines": [
+            106,
+            129
+          ]
+        },
+        {
+          "repository": "Hi62384/predator-isle",
+          "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+          "path": "scripts/csharp/caves/CaveMaterialPalette.cs",
+          "blob": "f66c82295a36421ba5bfbf5fa004a3e7412c091f",
+          "lines": [
+            15,
+            19
+          ]
+        }
+      ],
+      "limits": "Changing bank layout or deferring its load would change the material/publication design. No such proposal is made."
+    },
+    {
+      "domain": "Saved cliff input textures",
+      "creation": "The six exported normal_texture entries load six ImageTexture resources through CliffNormalSettings.",
+      "ownership": "The fixed saved owner retains native texture leaves and never traverses their storage/Image getters. These borrowed resources remain valid for configuration/editor/custom refresh semantics.",
+      "count": 6,
+      "sources": [
+        {
+          "repository": "Hi62384/predator-isle",
+          "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+          "path": "config/rendering/cliff_normals.tres",
+          "blob": "a8ae6d4d692d9f016ebaf13b33168f6a6d6d6718",
+          "lines": [
+            1,
+            93
+          ]
+        },
+        {
+          "repository": "Hi62384/predator-isle",
+          "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+          "path": "scripts/csharp/terrain/TerrainSavedConfigurationOwner.cs",
+          "blob": "bfd0c3c0a0cb8d5630b89ca960464ecec5be6250",
+          "lines": [
+            95,
+            121
+          ]
+        }
+      ],
+      "limits": "Eliminating these source textures would require a resource/API/asset strategy change. They must not be disposed or mutated as a speculative memory fix."
+    },
+    {
+      "domain": "Generated configured cliff array",
+      "creation": "The exact built-in type defers the fallback, then immediately builds one configured six-layer array before first draw.",
+      "ownership": "Current _cliff_array and live material parameters own the generated output. Unchanged signatures do not rebuild it on the half-second refresh. Failed/custom/absent configurations retain the original fallback behavior.",
+      "count": 1,
+      "layers": 6,
+      "sources": [
+        {
+          "repository": "Hi62384/predator-isle",
+          "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+          "path": "scripts/csharp/terrain/ChunkTerrainStartup.cs",
+          "blob": "7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7",
+          "lines": [
+            111,
+            123
+          ]
+        },
+        {
+          "repository": "Hi62384/predator-isle",
+          "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+          "path": "scripts/csharp/terrain/ChunkTerrainMaterials.cs",
+          "blob": "8f78d4ad108ba206b472b4acc65ce2b2354dddaf",
+          "lines": [
+            43,
+            103
+          ]
+        }
+      ],
+      "limits": "The successful component proof already verifies this change; the full scene still failed its original memory bound."
+    },
+    {
+      "domain": "Cliff conversion temporaries",
+      "creation": "Each Texture2D.GetImage is scoped; an owned Image duplicate is placed into a typed cleanup list. Conversion/compression occurs only for wrong format, dimensions or missing mipmaps.",
+      "ownership": "All owned Images are disposed and the list is cleared in finally. Pinned Array<Image>.Add disposes its own native temporary; typed indexing borrows the element for conversion. The leftover empty managed Array wrapper is not a retained image-payload graph.",
+      "sources": [
+        {
+          "repository": "Hi62384/predator-isle",
+          "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+          "path": "scripts/csharp/rendering/CliffNormalSettings.cs",
+          "blob": "ea2eccba33ac00d468bffaedec9dd4b23057fe78",
+          "lines": [
+            67,
+            96
+          ]
+        },
+        {
+          "repository": "godotengine/godot",
+          "commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+          "path": "modules/mono/glue/GodotSharp/GodotSharp/Core/Array.cs",
+          "blob": "959a6b4b475e3282698c88bae1fbe760a0c66c53",
+          "lines": [
+            1431,
+            1436
+          ]
+        },
+        {
+          "repository": "godotengine/godot",
+          "commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+          "path": "modules/mono/glue/GodotSharp/GodotSharp/Core/Array.cs",
+          "blob": "959a6b4b475e3282698c88bae1fbe760a0c66c53",
+          "lines": [
+            1616,
+            1623
+          ]
+        }
+      ],
+      "limits": "Image.Duplicate uses COW image storage, so a second Image object is not automatically a second full pixel buffer."
+    },
+    {
+      "domain": "General configuration snapshots",
+      "creation": "Terrain snapshot deep duplication and the cave registry's private snapshot.",
+      "ownership": "The exact saved terrain configuration's ten biome settings types contain scalar/vector controls; the four cave definitions contain scalar dictionaries, packed preferences and Scripts. No Image/Texture values occur in these saved graphs. ChunkTerrain's TerrainResourceScope retains terrain/cave/snapshot, not cliff_normal_settings.",
+      "sources": [
+        {
+          "repository": "Hi62384/predator-isle",
+          "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+          "path": "scripts/csharp/terrain/TerrainConfiguration.cs",
+          "blob": "afe0032917280fe11d711b00ce763a8d7bc147f0",
+          "lines": [
+            35,
+            140
+          ]
+        },
+        {
+          "repository": "Hi62384/predator-isle",
+          "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+          "path": "scripts/csharp/terrain/ChunkTerrainStartup.cs",
+          "blob": "7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7",
+          "lines": [
+            37,
+            41
+          ]
+        },
+        {
+          "repository": "Hi62384/predator-isle",
+          "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+          "path": "scripts/csharp/terrain/ChunkTerrain.cs",
+          "blob": "e34c89287eb8af6e80eb556df91d683cd3f5c7ff",
+          "lines": [
+            185,
+            198
+          ]
+        },
+        {
+          "repository": "Hi62384/predator-isle",
+          "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+          "path": "config/caves/cave_biome_regions.tres",
+          "blob": "c8aac1a936a437975918def6c45740eefd811a5c",
+          "lines": [
+            1,
+            11
+          ]
+        }
+      ],
+      "limits": "This conclusion is for these exact saved graphs; arbitrary custom Resource graphs can contain images."
+    },
+    {
+      "domain": "Flight and middle coverage images",
+      "creation": "InitializeFlightMask creates one 8x8 and one 128x128 RGBAF Image plus their ImageTextures.",
+      "ownership": "The initialization guard prevents recreation; later Update/SetData operations reuse the same images/textures.",
+      "logical_image_payload_bytes": 263168,
+      "sources": [
+        {
+          "repository": "Hi62384/predator-isle",
+          "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+          "path": "scripts/csharp/terrain/ChunkTerrainFlightSurface.cs",
+          "blob": "558b4b3c2eff88746930fb45f6a172ae845d1d46",
+          "lines": [
+            25,
+            32
+          ]
+        },
+        {
+          "repository": "Hi62384/predator-isle",
+          "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+          "path": "scripts/csharp/terrain/ChunkTerrainFlightSurface.cs",
+          "blob": "558b4b3c2eff88746930fb45f6a172ae845d1d46",
+          "lines": [
+            222,
+            225
+          ]
+        },
+        {
+          "repository": "Hi62384/predator-isle",
+          "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+          "path": "scripts/csharp/terrain/ChunkTerrainFlightSurface.cs",
+          "blob": "558b4b3c2eff88746930fb45f6a172ae845d1d46",
+          "lines": [
+            404,
+            405
+          ]
+        }
+      ],
+      "limits": "Logical payload bytes exclude native/allocator overhead and are not a process-memory measurement."
+    },
+    {
+      "domain": "GPU terrain generation and render-grid payload caches",
+      "creation": "Disabled in this exact saved route.",
+      "ownership": "terrain_rings.tres has generation_backend=0 and gpu_render_grids=false; none of the four fixture arguments overrides them. Cave GPU admission also uses the disabled generation backend unless explicitly forced.",
+      "sources": [
+        {
+          "repository": "Hi62384/predator-isle",
+          "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+          "path": "config/world/terrain_rings.tres",
+          "blob": "d16c0a47f5d6001e1eee946f41e993e65823a1c2",
+          "lines": [
+            1,
+            18
+          ]
+        },
+        {
+          "repository": "Hi62384/predator-isle",
+          "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+          "path": "scripts/csharp/terrain/ChunkTerrainRings.cs",
+          "blob": "ef9898fd15e0ad5f7fb11326efaead9c0b23062b",
+          "lines": [
+            245,
+            291
+          ]
+        },
+        {
+          "repository": "Hi62384/predator-isle",
+          "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+          "path": "scripts/csharp/caves/CaveStreamer.cs",
+          "blob": "419938e9921ae685fa4b5a46c6756f45f7ed9f5b",
+          "lines": [
+            119,
+            127
+          ]
+        }
+      ],
+      "limits": "No grid-cache byte budget or GPU-generator allocation is assigned to this run."
+    },
+    {
+      "domain": "Scene rendering resources",
+      "creation": "Saved main scene's procedural sky, environment, shadow-enabled directional light, terrain ocean plane and ordinary HUD.",
+      "ownership": "These are scene/RenderingServer-owned resources. BlobWorkshop's non-laboratory startup builds only hidden UI and returns without organism generation.",
+      "sources": [
+        {
+          "repository": "Hi62384/predator-isle",
+          "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+          "path": "scenes/main.tscn",
+          "blob": "ce61e17b72a8908a48ae64d21ccdb20b64e93bc7",
+          "lines": [
+            1,
+            70
+          ]
+        },
+        {
+          "repository": "Hi62384/predator-isle",
+          "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+          "path": "scripts/csharp/blobs/BlobWorkshop.cs",
+          "blob": "781fb653922431faa74897ca5553ccff6248b954",
+          "lines": [
+            35,
+            43
+          ]
+        },
+        {
+          "repository": "Hi62384/predator-isle",
+          "commit": "889e3205787155f7bad136023a3068e00895a0ca",
+          "path": "scripts/csharp/terrain/ChunkTerrainStartup.cs",
+          "blob": "7af4bed9d87cf0cca2bd3d078b6ce08ede1960b7",
+          "lines": [
+            165,
+            172
+          ]
+        }
+      ],
+      "limits": "Their native render-buffer sizes and any driver/compiler allocations were not individually observed. No lighting/detail reduction is proposed."
+    }
+  ],
+  "banks": [
+    {
+      "path": "materials/palette_color_roughness.tres",
+      "blob": "18be8b3df0d70802ba09551281635bbc5e743de0",
+      "layers": 9,
+      "source_paths": [
+        "res://materials/palette_color_Grass001.res",
+        "res://materials/palette_color_Ground054.res",
+        "res://materials/palette_color_Snow001.res",
+        "res://materials/palette_color_Rock030.res",
+        "res://materials/palette_color_Ground037.res",
+        "res://materials/palette_color_Ground048.res",
+        "res://materials/palette_color_Gravel020.res",
+        "res://materials/palette_color_Rock035.res",
+        "res://materials/palette_color_Rock028.res"
+      ]
+    },
+    {
+      "path": "materials/palette_normals.tres",
+      "blob": "3f198c8782f2d7d7c6e0eaac52c7c226ad7cde09",
+      "layers": 9,
+      "source_paths": [
+        "res://materials/palette_normal_Grass001.res",
+        "res://materials/palette_normal_Ground054.res",
+        "res://materials/palette_normal_Snow001.res",
+        "res://materials/palette_normal_Rock030.res",
+        "res://materials/palette_normal_Ground037.res",
+        "res://materials/palette_normal_Ground048.res",
+        "res://materials/palette_normal_Gravel020.res",
+        "res://materials/palette_normal_Rock035.res",
+        "res://materials/palette_normal_Rock028.res"
+      ]
+    },
+    {
+      "path": "materials/mountain_colors.tres",
+      "blob": "48fbc70885cf080a30fea214c903236f7789361b",
+      "layers": 3,
+      "source_paths": [
+        "res://materials/mountain_color_massive_rock.res",
+        "res://materials/mountain_color_coarse_talus.res",
+        "res://materials/mountain_color_angular_scree.res"
+      ]
+    },
+    {
+      "path": "materials/mountain_normals.tres",
+      "blob": "c9ea83f5d2cd2cdcbaf11043012b9cbdcc7822d9",
+      "layers": 3,
+      "source_paths": [
+        "res://materials/mountain_normal_Rock051.res",
+        "res://materials/mountain_normal_Ground108.res",
+        "res://materials/mountain_normal_Gravel040.res"
+      ]
+    },
+    {
+      "path": "materials/beach_colors.tres",
+      "blob": "5fcfe6bac160f59a301d689bf04164225ab0c150",
+      "layers": 4,
+      "source_paths": [
+        "res://materials/beach_color_fine_sand.res",
+        "res://materials/beach_color_compacted_wet_sand.res",
+        "res://materials/beach_color_coarse_shell_sand.res",
+        "res://materials/beach_color_rippled_sand.res"
+      ]
+    },
+    {
+      "path": "materials/beach_normals.tres",
+      "blob": "ac6d1d24b1af0ec37881e1a1d842c5bbeccda051",
+      "layers": 4,
+      "source_paths": [
+        "res://materials/beach_normal_Ground055S.res",
+        "res://materials/beach_normal_Ground059.res",
+        "res://materials/beach_normal_Ground060.res",
+        "res://materials/beach_normal_Ground080.res"
+      ]
+    },
+    {
+      "path": "materials/swamp_colors.tres",
+      "blob": "9500b3cbf0c4e02b8f32a5e39fdf3dde109d6b4f",
+      "layers": 3,
+      "source_paths": [
+        "res://materials/swamp_color_wet_mud.res",
+        "res://materials/swamp_color_river_silt.res",
+        "res://materials/swamp_color_organic_peat_like.res"
+      ]
+    },
+    {
+      "path": "materials/swamp_normals.tres",
+      "blob": "186a01f149dab21a0cfaa4d16b4dc8dc5d158926",
+      "layers": 3,
+      "source_paths": [
+        "res://materials/swamp_normal_Ground036.res",
+        "res://materials/swamp_normal_Ground083.res",
+        "res://materials/swamp_normal_Ground071.res"
+      ]
+    },
+    {
+      "path": "materials/savanna_colors.tres",
+      "blob": "1534c9ada7695fb1eb634b2f47a79d45f4cbf975",
+      "layers": 8,
+      "source_paths": [
+        "res://materials/savanna_color_dry_grass.res",
+        "res://materials/savanna_color_sparse_grassy_soil.res",
+        "res://materials/savanna_color_green_grass.res",
+        "res://materials/savanna_color_warm_red_weathered_soil.res",
+        "res://materials/savanna_color_clay_hardpan.res",
+        "res://materials/savanna_color_weathered_kopje_bedrock.res",
+        "res://materials/savanna_color_warm_layered_bedrock.res",
+        "res://materials/savanna_color_cracked_basin_soil.res"
+      ]
+    },
+    {
+      "path": "materials/savanna_normals.tres",
+      "blob": "5ce27ec986f1b92ff36abb480d67fa93552e6a35",
+      "layers": 8,
+      "source_paths": [
+        "res://materials/savanna_normal_Grass003.res",
+        "res://materials/savanna_normal_Ground030.res",
+        "res://materials/savanna_normal_Grass003.res",
+        "res://materials/savanna_normal_Ground105.res",
+        "res://materials/savanna_normal_Ground026.res",
+        "res://materials/savanna_normal_Rock042L.res",
+        "res://materials/savanna_normal_Rock055.res",
+        "res://materials/savanna_normal_Ground031.res"
+      ]
+    },
+    {
+      "path": "materials/forest_colors.tres",
+      "blob": "f14b006c76bd990060851b473ede7849d8e72549",
+      "layers": 2,
+      "source_paths": [
+        "res://materials/forest_color_Ground077.res",
+        "res://materials/forest_color_Ground070.res"
+      ]
+    },
+    {
+      "path": "materials/forest_normals.tres",
+      "blob": "68f7f589834d81aea6a2809471a50dacfb8d4372",
+      "layers": 2,
+      "source_paths": [
+        "res://materials/forest_normal_Ground077.res",
+        "res://materials/forest_normal_Ground070.res"
+      ]
+    },
+    {
+      "path": "materials/jungle_colors.tres",
+      "blob": "09fa01d188d3ddd920bce9f66b68251f8542d962",
+      "layers": 7,
+      "source_paths": [
+        "res://materials/jungle_color_Ground023.res",
+        "res://materials/jungle_color_Ground048.res",
+        "res://materials/jungle_color_Ground031.res",
+        "res://materials/jungle_color_Gravel020.res",
+        "res://materials/jungle_color_Rock030.res",
+        "res://materials/jungle_color_Rock064.res",
+        "res://materials/jungle_color_Ground037.res"
+      ]
+    },
+    {
+      "path": "materials/jungle_normals.tres",
+      "blob": "e9fc78d95cab17a39351b12a440b2096d84e33b3",
+      "layers": 7,
+      "source_paths": [
+        "res://materials/jungle_normal_Ground023.res",
+        "res://materials/jungle_normal_Ground048.res",
+        "res://materials/jungle_normal_Ground031.res",
+        "res://materials/jungle_normal_Gravel020.res",
+        "res://materials/jungle_normal_Rock030.res",
+        "res://materials/jungle_normal_Rock064.res",
+        "res://materials/jungle_normal_Ground037.res"
+      ]
+    },
+    {
+      "path": "materials/cave_colors.tres",
+      "blob": "409916060402e2da5f51f9fa03c47ee2b0bc1782",
+      "layers": 8,
+      "source_paths": [
+        "res://materials/mountain_color_massive_rock.res",
+        "res://materials/savanna_color_weathered_kopje_bedrock.res",
+        "res://materials/savanna_color_warm_layered_bedrock.res",
+        "res://materials/jungle_color_Rock030.res",
+        "res://materials/mountain_color_coarse_talus.res",
+        "res://materials/jungle_color_Gravel020.res",
+        "res://materials/mountain_color_angular_scree.res",
+        "res://materials/savanna_color_clay_hardpan.res"
+      ]
+    },
+    {
+      "path": "materials/cave_normals.tres",
+      "blob": "1ed4aebb08567f87800816eac7967826535f76ac",
+      "layers": 8,
+      "source_paths": [
+        "res://materials/cave_normal_Rock051.res",
+        "res://materials/cave_normal_Rock042L.res",
+        "res://materials/cave_normal_Rock055.res",
+        "res://materials/cave_normal_Rock030.res",
+        "res://materials/cave_normal_Ground108.res",
+        "res://materials/cave_normal_Gravel020.res",
+        "res://materials/cave_normal_Gravel040.res",
+        "res://materials/cave_normal_Ground026.res"
+      ]
+    }
+  ],
+  "engine_image_contract": {
+    "sources": [
+      {
+        "repository": "godotengine/godot",
+        "commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+        "path": "scene/resources/image_texture.cpp",
+        "blob": "b3552ed4f2ae7978c0965108b4090cca2a494d0d",
+        "lines": [
+          66,
+          89
+        ]
+      },
+      {
+        "repository": "godotengine/godot",
+        "commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+        "path": "scene/resources/image_texture.cpp",
+        "blob": "b3552ed4f2ae7978c0965108b4090cca2a494d0d",
+        "lines": [
+          114,
+          119
+        ]
+      },
+      {
+        "repository": "godotengine/godot",
+        "commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+        "path": "scene/resources/image_texture.cpp",
+        "blob": "b3552ed4f2ae7978c0965108b4090cca2a494d0d",
+        "lines": [
+          259,
+          323
+        ]
+      },
+      {
+        "repository": "godotengine/godot",
+        "commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+        "path": "core/io/image.cpp",
+        "blob": "47e7342e48a918697ea0a330654755a25894dd9c",
+        "lines": [
+          3374,
+          3379
+        ]
+      },
+      {
+        "repository": "godotengine/godot",
+        "commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+        "path": "core/io/image.cpp",
+        "blob": "47e7342e48a918697ea0a330654755a25894dd9c",
+        "lines": [
+          4646,
+          4650
+        ]
+      },
+      {
+        "repository": "godotengine/godot",
+        "commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+        "path": "core/io/image.h",
+        "blob": "933478e457fd35205ce24e40270b822569c48962",
+        "lines": [
+          262,
+          262
+        ]
+      },
+      {
+        "repository": "godotengine/godot",
+        "commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+        "path": "core/templates/vector.h",
+        "blob": "784272fa757a5a7969d763b06b3c2573f13a52a5",
+        "lines": [
+          70,
+          70
+        ]
+      },
+      {
+        "repository": "godotengine/godot",
+        "commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+        "path": "core/templates/cowdata.h",
+        "blob": "9be5aa32f8eefa9f171f62429b54a3df8acc23b3",
+        "lines": [
+          548,
+          561
+        ]
+      },
+      {
+        "repository": "godotengine/godot",
+        "commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+        "path": "drivers/gles3/storage/texture_storage.cpp",
+        "blob": "bd7b1db65caf5081c7290e6fe1d1209930d63f04",
+        "lines": [
+          1250,
+          1301
+        ]
+      },
+      {
+        "repository": "godotengine/godot",
+        "commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+        "path": "drivers/gles3/storage/texture_storage.cpp",
+        "blob": "bd7b1db65caf5081c7290e6fe1d1209930d63f04",
+        "lines": [
+          1369,
+          1375
+        ]
+      }
+    ],
+    "findings": [
+      "ImageTexture and Texture2DArray publish data to RenderingServer. Their public resource state does not retain an application-managed Image wrapper as a required upload owner.",
+      "Image._duplicate copies Image state and shares Vector/CowData storage until a write; do not count a full duplicate pixel buffer merely from Duplicate().",
+      "Desktop OpenGL Texture2D readback preserves compressed mipmapped data. The always-RGBA8 layered readback is a different function.",
+      "GLES3 retains an Image readback cache only with editor_hint; this standalone scene run is not an editor session."
+    ]
+  },
+  "conditional_auxiliary_compressor": {
+    "invoked_in_actual_saved_six_proven": false,
+    "measured_bytes": null,
+    "findings": [
+      "Image::compress_from_channels may use Betsy when compress_with_gpu is true.",
+      "Both compress_with_gpu and cache_gpu_compressor default true in the pinned engine.",
+      "Betsy can create its own RenderingDevice/Vulkan context even while the scene renderer is Compatibility, and retains device/shader state with the cache enabled.",
+      "Per-image source/destination textures are explicitly freed after compression; retained compressor state is freed on module shutdown.",
+      "Correct already-compressed 2048x2048 mipmapped cliff input bypasses compression, so earlier custom-fixture Vulkan errors do not establish this actual startup path."
+    ],
+    "sources": [
+      {
+        "repository": "godotengine/godot",
+        "commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+        "path": "core/io/image.cpp",
+        "blob": "47e7342e48a918697ea0a330654755a25894dd9c",
+        "lines": [
+          2938,
+          2962
+        ]
+      },
+      {
+        "repository": "godotengine/godot",
+        "commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+        "path": "servers/rendering/rendering_server.cpp",
+        "blob": "6e0db2c8ce4e674fac23237cb84ac3c59ec6a093",
+        "lines": [
+          3692,
+          3693
+        ]
+      },
+      {
+        "repository": "godotengine/godot",
+        "commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+        "path": "modules/betsy/image_compress_betsy.cpp",
+        "blob": "e689d7dd2a82ebf5121784a0627b1c2f8ab0e614",
+        "lines": [
+          83,
+          123
+        ]
+      },
+      {
+        "repository": "godotengine/godot",
+        "commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+        "path": "modules/betsy/image_compress_betsy.cpp",
+        "blob": "e689d7dd2a82ebf5121784a0627b1c2f8ab0e614",
+        "lines": [
+          819,
+          833
+        ]
+      },
+      {
+        "repository": "godotengine/godot",
+        "commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+        "path": "modules/betsy/image_compress_betsy.cpp",
+        "blob": "e689d7dd2a82ebf5121784a0627b1c2f8ab0e614",
+        "lines": [
+          846,
+          913
+        ]
+      },
+      {
+        "repository": "godotengine/godot",
+        "commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+        "path": "modules/betsy/register_types.cpp",
+        "blob": "a3a3b5a99bf2c7d5fe8f3a6e917f53092303f9b6",
+        "lines": [
+          34,
+          51
+        ]
+      }
+    ],
+    "scope": "No setting override, cache flush, device lifetime change, or memory attribution is proposed."
+  },
+  "source_local_candidate": {
+    "file": "scripts/csharp/caves/CaveSurfaceRenderer.cs",
+    "blob": "92adbf2dd7bb37b31da12306181634eecb0a4e74",
+    "lines": [
+      268,
+      269
+    ],
+    "current_expression": "material.SetShaderParameter(\"cave_surface_payload\", ImageTexture.CreateFromImage(Image.CreateFromData(...)));",
+    "confirmed_source_fact": "The newly created private Image and owning implicit GodotObject-to-Variant conversion have no explicit disposal scope. The published ImageTexture wrapper and the material's native texture reference are legitimate output ownership and must remain intact.",
+    "binding_sources": [
+      {
+        "repository": "godotengine/godot",
+        "commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+        "path": "modules/mono/glue/GodotSharp/GodotSharp/Core/Variant.cs",
+        "blob": "b40f524859db191f08f650a31aff06031a96e89c",
+        "lines": [
+          18,
+          49
+        ]
+      },
+      {
+        "repository": "godotengine/godot",
+        "commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+        "path": "modules/mono/glue/GodotSharp/GodotSharp/Core/Variant.cs",
+        "blob": "b40f524859db191f08f650a31aff06031a96e89c",
+        "lines": [
+          931,
+          932
+        ]
+      },
+      {
+        "repository": "godotengine/godot",
+        "commit": "14d19694e0c88a3f9e82d899a0400f27a24c176e",
+        "path": "scene/resources/image_texture.cpp",
+        "blob": "b3552ed4f2ae7978c0965108b4090cca2a494d0d",
+        "lines": [
+          56,
+          89
+        ]
+      }
+    ],
+    "independent_cave_review": "No verified requirement or executed control was found that requires the unpublished Image or implicit Variant to survive publication. Prior terminal-holder reviews did not cover this expression.",
+    "proposed_test_before_any_runtime_change": [
+      "Use the real CaveSurfaceRenderer.node path for representative full and compact ground atlas groups; snapshot newly created private Image/Variant owners separately from the published ImageTexture wrapper with the existing native-wrapper tracking approach.",
+      "Require no automatic GC during immediate ownership measurements; do not force collection or mutate the global tracker.",
+      "Check exact published RGBAF atlas bytes, material parameters, mesh channels and borrowed parent/source resources.",
+      "Retain the output material/node and its published ImageTexture wrapper as legitimate owners, then retire the output through normal fixture cleanup and measure only the redundant Image and Variant owners.",
+      "Exercise actual post-binding success and an existing cancellation/release boundary without relaxing native error or lifetime gates.",
+      "If the expected temporary-owner control fails before cleanup, apply only once-owned using scopes for the private Image and argument Variant, preserving the published ImageTexture wrapper and material's native texture reference. Do not dispose a borrowed/public texture or material."
+    ],
+    "limits": [
+      "No fixture or runtime patch for this candidate has been authored or executed in this audit.",
+      "No atlas group count/bytes are observed for the failed whole-world interval after the first snapshot.",
+      "Immediate native-ref reduction would prove temporary ownership, not process-memory savings, throughput improvement, or the cause/resolution of this bound failure or older native crashes."
+    ]
+  },
+  "scope_limits": [
+    "No binary texture assets were downloaded/decoded.",
+    "No new GPU/CLR/resource probe was run.",
+    "No shader preparation/worker concurrency audit is duplicated here; root owns that separate axis.",
+    "The curvature renderer extension remains inert and unrelated to this startup failure."
+  ],
+  "deferred_renderer_draft_blobs": {
+    "helper": "e6798503db2a85b0cd0aa3b58d693ddea0b99a8e",
+    "host": "711dbc15287d0185e5d119f7ffc056e541830185",
+    "runner": "41fe35bcf0ed57b8198a4b40eaf9b53f547c9a2a",
+    "status": "Uncompiled, unexecuted, incomplete independent review; not integrated."
+  }
+}

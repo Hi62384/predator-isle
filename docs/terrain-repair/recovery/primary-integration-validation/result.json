@@ -1,0 +1,1015 @@
+{
+  "schema_version": 1,
+  "kind": "combined_primary_pr_validation_observations",
+  "repository": "Hi62384/predator-isle",
+  "pull_request": {
+    "number": 10,
+    "url": "https://github.com/Hi62384/predator-isle/pull/10",
+    "draft": true,
+    "head": "61cd5d89357835ddd0596136a2144a80fb0c4f85",
+    "base": "d9a5a5f44bdd83cdad686a5ae4d701178bf3888c",
+    "executed_merge": "bf8455cc25f346dd7f12cd9f9c482718af8d6264",
+    "merge_and_head_tree": "7dcab0a42e7aa482ee5219b154cb2ec086d119c0",
+    "all12_downloaded_job_logs_show_exact_merge_checkout": true
+  },
+  "workflow_conclusions": [
+    {
+      "run_id": 46769158514,
+      "name": "Godot C# build validation",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-01T23:22:38Z",
+      "updated_at": "2026-12-01T23:24:13Z",
+      "url": "https://github.com/Hi62384/predator-isle/actions/runs/46769158514"
+    },
+    {
+      "run_id": 46769158510,
+      "name": "Procedural cave quality and live entrance validation",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-01T23:22:38Z",
+      "updated_at": "2026-12-01T23:35:02Z",
+      "url": "https://github.com/Hi62384/predator-isle/actions/runs/46769158510"
+    },
+    {
+      "run_id": 46769158647,
+      "name": "Terrain frame pacing and streaming regression",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-01T23:22:38Z",
+      "updated_at": "2026-12-01T23:37:07Z",
+      "url": "https://github.com/Hi62384/predator-isle/actions/runs/46769158647"
+    },
+    {
+      "run_id": 46769158565,
+      "name": "Godot Vulkan terrain shader validation",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-01T23:22:38Z",
+      "updated_at": "2026-12-01T23:40:09Z",
+      "url": "https://github.com/Hi62384/predator-isle/actions/runs/46769158565"
+    },
+    {
+      "run_id": 46769158608,
+      "name": "Godot terrain and cave native validation",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-01T23:22:38Z",
+      "updated_at": "2026-12-01T23:50:54Z",
+      "url": "https://github.com/Hi62384/predator-isle/actions/runs/46769158608"
+    }
+  ],
+  "logs": [
+    {
+      "label": "build",
+      "job_id": 143077782784,
+      "run_id": 46769158514,
+      "git_blob": "3db450e5c3c369c67a977e4d45976af2fa9f02d1",
+      "sha256": "9fde7427ce410e281a946084d0bbe6c18f11d5be6379eb7ce5d2e1e8b545a9a3",
+      "bytes": 23168,
+      "path": "docs/terrain-repair/recovery/primary-integration-validation/logs/build.log",
+      "observations": {
+        "label": "build",
+        "checkout_sha_seen": true,
+        "merge_mentions": 3,
+        "strict_passes": [],
+        "diagnostic_lines": [],
+        "sha256": "9fde7427ce410e281a946084d0bbe6c18f11d5be6379eb7ce5d2e1e8b545a9a3",
+        "bytes": 23168
+      }
+    },
+    {
+      "label": "windows_native",
+      "job_id": 143077784563,
+      "run_id": 46769158608,
+      "git_blob": "da8dccdd083540165b13dd6dcb4c3d9bbf1765e1",
+      "sha256": "f7f22ada400a860f5716130aee78613324394e41c9e9ff365f369b53be3e261f",
+      "bytes": 650020,
+      "path": "docs/terrain-repair/recovery/primary-integration-validation/logs/windows_native.log",
+      "observations": {
+        "label": "windows_native",
+        "checkout_sha_seen": true,
+        "merge_mentions": 3,
+        "strict_passes": [
+          {
+            "mode": "cave-streaming-repair",
+            "sampled_private_peak_mib": 310.7
+          },
+          {
+            "mode": "cave-streaming-focused",
+            "sampled_private_peak_mib": 340.6
+          },
+          {
+            "mode": "cave-lifetime",
+            "sampled_private_peak_mib": 148.1
+          },
+          {
+            "mode": "terrain-resource-scope",
+            "sampled_private_peak_mib": 137
+          },
+          {
+            "mode": "cave-saved-configuration",
+            "sampled_private_peak_mib": 637.6
+          },
+          {
+            "mode": "cave-entrance-proximity",
+            "sampled_private_peak_mib": 150.9
+          },
+          {
+            "mode": "cave-border-fit",
+            "sampled_private_peak_mib": 160
+          },
+          {
+            "mode": "cliff-refresh-lifetime",
+            "sampled_private_peak_mib": 109.3
+          },
+          {
+            "mode": "terrain-saved-configuration-owner",
+            "sampled_private_peak_mib": 512.4
+          },
+          {
+            "mode": "terrain-transition-allocation",
+            "sampled_private_peak_mib": 79.9
+          },
+          {
+            "mode": "cave-stopped-stream",
+            "sampled_private_peak_mib": 167.5
+          },
+          {
+            "mode": "terrain-stopped-flight-references",
+            "sampled_private_peak_mib": 109
+          },
+          {
+            "mode": "terrain-restart",
+            "sampled_private_peak_mib": 416.7
+          }
+        ],
+        "diagnostic_lines": [],
+        "sha256": "f7f22ada400a860f5716130aee78613324394e41c9e9ff365f369b53be3e261f",
+        "bytes": 650020
+      }
+    },
+    {
+      "label": "frame_throughput",
+      "job_id": 143077783896,
+      "run_id": 46769158647,
+      "git_blob": "155dcf017d5ff7aa5de4724c1f60a7ba8f552de1",
+      "sha256": "cfc99f45256206a4b62a04cf85f50f3635cb606bd20ca4e1c6e910a2f20bf2e3",
+      "bytes": 1509788,
+      "path": "docs/terrain-repair/recovery/primary-integration-validation/logs/frame_throughput.log",
+      "observations": {
+        "label": "frame_throughput",
+        "checkout_sha_seen": true,
+        "merge_mentions": 3,
+        "strict_passes": [],
+        "diagnostic_lines": [
+          "WARNING: ObjectDB instances leaked at exit (run with --verbose for details)."
+        ],
+        "sha256": "cfc99f45256206a4b62a04cf85f50f3635cb606bd20ca4e1c6e910a2f20bf2e3",
+        "bytes": 1509788
+      }
+    },
+    {
+      "label": "frame_verify",
+      "job_id": 143077784409,
+      "run_id": 46769158647,
+      "git_blob": "033c5cec79317e4059d4e3f8ac5dce969d6ccc95",
+      "sha256": "32ac0ffeb6d1aeed4bd00ad4da11301f7d75c8ef8760ddf8024935d34700dcb5",
+      "bytes": 393142,
+      "path": "docs/terrain-repair/recovery/primary-integration-validation/logs/frame_verify.log",
+      "observations": {
+        "label": "frame_verify",
+        "checkout_sha_seen": true,
+        "merge_mentions": 3,
+        "strict_passes": [
+          {
+            "mode": "gpu-pipeline",
+            "sampled_private_peak_mib": 471.5
+          },
+          {
+            "mode": "rings",
+            "sampled_private_peak_mib": 462.6
+          },
+          {
+            "mode": "collision",
+            "sampled_private_peak_mib": 347.3
+          },
+          {
+            "mode": "discovery",
+            "sampled_private_peak_mib": 415.3
+          },
+          {
+            "mode": "network",
+            "sampled_private_peak_mib": 474.2
+          },
+          {
+            "mode": "gpu-queues",
+            "sampled_private_peak_mib": 630.6
+          },
+          {
+            "mode": "gpu-sampler",
+            "sampled_private_peak_mib": 668
+          },
+          {
+            "mode": "gpu-materials",
+            "sampled_private_peak_mib": 1630.2
+          },
+          {
+            "mode": "terrain-flight",
+            "sampled_private_peak_mib": 1247.9
+          },
+          {
+            "mode": "terrain-turn-settle",
+            "sampled_private_peak_mib": 1456.7
+          },
+          {
+            "mode": "terrain-distance-startup",
+            "sampled_private_peak_mib": 965.7
+          }
+        ],
+        "diagnostic_lines": [
+          "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+          "WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.",
+          "ERROR: Terrain did not finish test setup: ",
+          "##[error]Process completed with exit code 1."
+        ],
+        "sha256": "32ac0ffeb6d1aeed4bd00ad4da11301f7d75c8ef8760ddf8024935d34700dcb5",
+        "bytes": 393142
+      }
+    },
+    {
+      "label": "cave_survey",
+      "job_id": 143077783194,
+      "run_id": 46769158510,
+      "git_blob": "d8672ec3a4c65be441fa5f01e4bfd8458372c9c0",
+      "sha256": "d97282ff8befbfe97308e3897ff853e95932aa6b1f80f6a937a453decfd20d59",
+      "bytes": 713854,
+      "path": "docs/terrain-repair/recovery/primary-integration-validation/logs/cave_survey.log",
+      "observations": {
+        "label": "cave_survey",
+        "checkout_sha_seen": true,
+        "merge_mentions": 3,
+        "strict_passes": [],
+        "diagnostic_lines": [],
+        "sha256": "d97282ff8befbfe97308e3897ff853e95932aa6b1f80f6a937a453decfd20d59",
+        "bytes": 713854
+      }
+    },
+    {
+      "label": "vulkan_143077783028",
+      "job_id": 143077783028,
+      "run_id": 46769158565,
+      "git_blob": "362a605362d2de126226ace2718e7512749bfd3b",
+      "sha256": "a47ff27429e6208293eefd69ccb64a520b949cad97a219097d9c97e999a1718f",
+      "bytes": 382427,
+      "path": "docs/terrain-repair/recovery/primary-integration-validation/logs/vulkan_143077783028.log",
+      "observations": {
+        "label": "vulkan_143077783028",
+        "checkout_sha_seen": true,
+        "merge_mentions": 3,
+        "strict_passes": [
+          {
+            "mode": "gpu-cave-scene-4",
+            "sampled_private_peak_mib": 2526.8
+          },
+          {
+            "mode": "gpu-cave-scene-5",
+            "sampled_private_peak_mib": 2788.5
+          },
+          {
+            "mode": "gpu-cave-scene-6",
+            "sampled_private_peak_mib": 2498.3
+          },
+          {
+            "mode": "gpu-cave-scene-7",
+            "sampled_private_peak_mib": 2500.9
+          }
+        ],
+        "diagnostic_lines": [],
+        "sha256": "a47ff27429e6208293eefd69ccb64a520b949cad97a219097d9c97e999a1718f",
+        "bytes": 382427
+      }
+    },
+    {
+      "label": "vulkan_143077783446",
+      "job_id": 143077783446,
+      "run_id": 46769158565,
+      "git_blob": "5f33165c9a0060e6739f5bc9dbf66d132ad0e729",
+      "sha256": "bb82c224c540a57cbf09799af1eb8aef8ca7627c9522bc17a1be3a68f664ed3f",
+      "bytes": 382601,
+      "path": "docs/terrain-repair/recovery/primary-integration-validation/logs/vulkan_143077783446.log",
+      "observations": {
+        "label": "vulkan_143077783446",
+        "checkout_sha_seen": true,
+        "merge_mentions": 3,
+        "strict_passes": [
+          {
+            "mode": "gpu-cave-scene-0",
+            "sampled_private_peak_mib": 2465.8
+          },
+          {
+            "mode": "gpu-cave-scene-1",
+            "sampled_private_peak_mib": 2451.8
+          },
+          {
+            "mode": "gpu-cave-scene-2",
+            "sampled_private_peak_mib": 2434.9
+          },
+          {
+            "mode": "gpu-cave-scene-3",
+            "sampled_private_peak_mib": 2439.7
+          }
+        ],
+        "diagnostic_lines": [],
+        "sha256": "bb82c224c540a57cbf09799af1eb8aef8ca7627c9522bc17a1be3a68f664ed3f",
+        "bytes": 382601
+      }
+    },
+    {
+      "label": "vulkan_143077783499",
+      "job_id": 143077783499,
+      "run_id": 46769158565,
+      "git_blob": "20c79d2a29163b1b26a2039fab91177601e81b65",
+      "sha256": "c372b106ef13b10c02beee17548584d7c7ac9d89da03b21646ef64e7f0bd15f5",
+      "bytes": 384726,
+      "path": "docs/terrain-repair/recovery/primary-integration-validation/logs/vulkan_143077783499.log",
+      "observations": {
+        "label": "vulkan_143077783499",
+        "checkout_sha_seen": true,
+        "merge_mentions": 3,
+        "strict_passes": [
+          {
+            "mode": "gpu-sampler",
+            "sampled_private_peak_mib": 4470.4
+          },
+          {
+            "mode": "gpu-vertex",
+            "sampled_private_peak_mib": 472.4
+          },
+          {
+            "mode": "gpu-extension",
+            "sampled_private_peak_mib": 1065
+          },
+          {
+            "mode": "gpu-materials",
+            "sampled_private_peak_mib": 3098.3
+          },
+          {
+            "mode": "gpu-caves",
+            "sampled_private_peak_mib": 2566.1
+          },
+          {
+            "mode": "gpu-terrain",
+            "sampled_private_peak_mib": 3223.5
+          },
+          {
+            "mode": "terrain-material-distance",
+            "sampled_private_peak_mib": 1455.6
+          }
+        ],
+        "diagnostic_lines": [],
+        "sha256": "c372b106ef13b10c02beee17548584d7c7ac9d89da03b21646ef64e7f0bd15f5",
+        "bytes": 384726
+      }
+    },
+    {
+      "label": "vulkan_143077783549",
+      "job_id": 143077783549,
+      "run_id": 46769158565,
+      "git_blob": "4b8416b9ba666308c7ac6e946eeb8e1b2c4a188c",
+      "sha256": "a0b91951b17bf66b23c8916c4825767e7b26d692c73ed80562ca22de0e06b2cb",
+      "bytes": 384216,
+      "path": "docs/terrain-repair/recovery/primary-integration-validation/logs/vulkan_143077783549.log",
+      "observations": {
+        "label": "vulkan_143077783549",
+        "checkout_sha_seen": true,
+        "merge_mentions": 3,
+        "strict_passes": [
+          {
+            "mode": "gpu-vertex",
+            "sampled_private_peak_mib": 532.9
+          },
+          {
+            "mode": "gpu-extension",
+            "sampled_private_peak_mib": 910.7
+          },
+          {
+            "mode": "gpu-materials",
+            "sampled_private_peak_mib": 2627.6
+          },
+          {
+            "mode": "gpu-caves",
+            "sampled_private_peak_mib": 2807.4
+          },
+          {
+            "mode": "gpu-terrain",
+            "sampled_private_peak_mib": 4323.8
+          },
+          {
+            "mode": "terrain-material-distance",
+            "sampled_private_peak_mib": 1229.7
+          }
+        ],
+        "diagnostic_lines": [],
+        "sha256": "a0b91951b17bf66b23c8916c4825767e7b26d692c73ed80562ca22de0e06b2cb",
+        "bytes": 384216
+      }
+    },
+    {
+      "label": "vulkan_143077783568",
+      "job_id": 143077783568,
+      "run_id": 46769158565,
+      "git_blob": "c68a75eb5e283b13f1a52c4c89bcd29ea6f06ef0",
+      "sha256": "7b9dd3a53947a3ee907d18d0010d36039c8d4d3fa17fb87ba14dc2f4629b5388",
+      "bytes": 382807,
+      "path": "docs/terrain-repair/recovery/primary-integration-validation/logs/vulkan_143077783568.log",
+      "observations": {
+        "label": "vulkan_143077783568",
+        "checkout_sha_seen": true,
+        "merge_mentions": 3,
+        "strict_passes": [
+          {
+            "mode": "gpu-cave-scene-4",
+            "sampled_private_peak_mib": 3334
+          },
+          {
+            "mode": "gpu-cave-scene-5",
+            "sampled_private_peak_mib": 3022.5
+          },
+          {
+            "mode": "gpu-cave-scene-6",
+            "sampled_private_peak_mib": 3438.6
+          },
+          {
+            "mode": "gpu-cave-scene-7",
+            "sampled_private_peak_mib": 3200.2
+          }
+        ],
+        "diagnostic_lines": [],
+        "sha256": "7b9dd3a53947a3ee907d18d0010d36039c8d4d3fa17fb87ba14dc2f4629b5388",
+        "bytes": 382807
+      }
+    },
+    {
+      "label": "vulkan_143077783585",
+      "job_id": 143077783585,
+      "run_id": 46769158565,
+      "git_blob": "5a64daf400ee0432df93b3448d5846753e8f1cef",
+      "sha256": "38e63c8b0e5d28a8673fc973bd0906c37553e17eae06111405e4c0e322afd166",
+      "bytes": 382451,
+      "path": "docs/terrain-repair/recovery/primary-integration-validation/logs/vulkan_143077783585.log",
+      "observations": {
+        "label": "vulkan_143077783585",
+        "checkout_sha_seen": true,
+        "merge_mentions": 3,
+        "strict_passes": [
+          {
+            "mode": "gpu-cave-scene-0",
+            "sampled_private_peak_mib": 3265
+          },
+          {
+            "mode": "gpu-cave-scene-1",
+            "sampled_private_peak_mib": 3288.9
+          },
+          {
+            "mode": "gpu-cave-scene-2",
+            "sampled_private_peak_mib": 3221.7
+          },
+          {
+            "mode": "gpu-cave-scene-3",
+            "sampled_private_peak_mib": 3069.5
+          }
+        ],
+        "diagnostic_lines": [],
+        "sha256": "38e63c8b0e5d28a8673fc973bd0906c37553e17eae06111405e4c0e322afd166",
+        "bytes": 382451
+      }
+    },
+    {
+      "label": "linux_native",
+      "job_id": 143077784059,
+      "run_id": 46769158608,
+      "git_blob": "964f633a0642c6bd4b50b8b27f8d2b187b200da4",
+      "sha256": "80268aac8299e13b29d7001d70a7a02ae2b4033010b5801d5e07c403e2d0d82c",
+      "bytes": 405886,
+      "path": "docs/terrain-repair/recovery/primary-integration-validation/logs/linux_native.log",
+      "observations": {
+        "label": "linux_native",
+        "checkout_sha_seen": true,
+        "merge_mentions": 3,
+        "strict_passes": [
+          {
+            "mode": "samplers",
+            "sampled_private_peak_mib": 391.8
+          },
+          {
+            "mode": "quarry",
+            "sampled_private_peak_mib": 350.5
+          },
+          {
+            "mode": "rings",
+            "sampled_private_peak_mib": 469
+          },
+          {
+            "mode": "sampling",
+            "sampled_private_peak_mib": 384.1
+          },
+          {
+            "mode": "gpu-pipeline",
+            "sampled_private_peak_mib": 501.6
+          },
+          {
+            "mode": "collision",
+            "sampled_private_peak_mib": 347.8
+          },
+          {
+            "mode": "network",
+            "sampled_private_peak_mib": 492
+          },
+          {
+            "mode": "discovery",
+            "sampled_private_peak_mib": 457
+          },
+          {
+            "mode": "field",
+            "sampled_private_peak_mib": 378
+          },
+          {
+            "mode": "worker",
+            "sampled_private_peak_mib": 786.5
+          },
+          {
+            "mode": "tropical",
+            "sampled_private_peak_mib": 448.2
+          },
+          {
+            "mode": "beach",
+            "sampled_private_peak_mib": 369.9
+          },
+          {
+            "mode": "placement",
+            "sampled_private_peak_mib": 343.9
+          },
+          {
+            "mode": "tissue",
+            "sampled_private_peak_mib": 365.2
+          },
+          {
+            "mode": "cave-biomes",
+            "sampled_private_peak_mib": 370.5
+          },
+          {
+            "mode": "cave-payload",
+            "sampled_private_peak_mib": 387.3
+          },
+          {
+            "mode": "cave-streaming-repair",
+            "sampled_private_peak_mib": 661.6
+          },
+          {
+            "mode": "terrain-resource-scope",
+            "sampled_private_peak_mib": 444.9
+          },
+          {
+            "mode": "cave-saved-configuration",
+            "sampled_private_peak_mib": 855.8
+          },
+          {
+            "mode": "cave-entrance-proximity",
+            "sampled_private_peak_mib": 423.8
+          },
+          {
+            "mode": "cave-border-fit",
+            "sampled_private_peak_mib": 384.9
+          },
+          {
+            "mode": "cliff-refresh-lifetime",
+            "sampled_private_peak_mib": 330.9
+          },
+          {
+            "mode": "terrain-saved-configuration-owner",
+            "sampled_private_peak_mib": 783.2
+          },
+          {
+            "mode": "terrain-transition-allocation",
+            "sampled_private_peak_mib": 301.9
+          },
+          {
+            "mode": "cave-integration",
+            "sampled_private_peak_mib": 592.7
+          },
+          {
+            "mode": "cave-stopped-stream",
+            "sampled_private_peak_mib": 439.1
+          },
+          {
+            "mode": "terrain-stopped-flight-references",
+            "sampled_private_peak_mib": 331.3
+          },
+          {
+            "mode": "terrain-restart",
+            "sampled_private_peak_mib": 740
+          },
+          {
+            "mode": "cave-authority",
+            "sampled_private_peak_mib": 1395.3
+          },
+          {
+            "mode": "live-procedural-cave",
+            "sampled_private_peak_mib": 1279.9
+          },
+          {
+            "mode": "live-cave-from-deep",
+            "sampled_private_peak_mib": 1249.4
+          },
+          {
+            "mode": "gpu-biome-grass",
+            "sampled_private_peak_mib": 303.2
+          },
+          {
+            "mode": "gpu-biome-forest",
+            "sampled_private_peak_mib": 303.4
+          },
+          {
+            "mode": "gpu-biome-savanna",
+            "sampled_private_peak_mib": 303.4
+          },
+          {
+            "mode": "gpu-biome-swamp",
+            "sampled_private_peak_mib": 303.4
+          },
+          {
+            "mode": "gpu-biome-jungle",
+            "sampled_private_peak_mib": 303.4
+          },
+          {
+            "mode": "gpu-biome-mountain",
+            "sampled_private_peak_mib": 303.4
+          },
+          {
+            "mode": "gpu-biome-tropical",
+            "sampled_private_peak_mib": 303.6
+          },
+          {
+            "mode": "gpu-biome-badlands",
+            "sampled_private_peak_mib": 303.9
+          },
+          {
+            "mode": "gpu-biome-quarry",
+            "sampled_private_peak_mib": 303.8
+          },
+          {
+            "mode": "gpu-biome-wise_mountains",
+            "sampled_private_peak_mib": 303.8
+          },
+          {
+            "mode": "gpu-biome-volcanic",
+            "sampled_private_peak_mib": 303.8
+          },
+          {
+            "mode": "gpu-biome-spore_forest",
+            "sampled_private_peak_mib": 303.2
+          },
+          {
+            "mode": "gpu-biome-radiation_wasteland",
+            "sampled_private_peak_mib": 303.8
+          },
+          {
+            "mode": "gpu-biome-crystal_wastes",
+            "sampled_private_peak_mib": 303.7
+          },
+          {
+            "mode": "gpu-biome-insect_colony",
+            "sampled_private_peak_mib": 303.6
+          },
+          {
+            "mode": "gpu-biome-alien_infected",
+            "sampled_private_peak_mib": 303.8
+          },
+          {
+            "mode": "terrain-performance",
+            "sampled_private_peak_mib": 355
+          },
+          {
+            "mode": "blob",
+            "sampled_private_peak_mib": 435.6
+          },
+          {
+            "mode": "authority",
+            "sampled_private_peak_mib": 682.6
+          },
+          {
+            "mode": "general",
+            "sampled_private_peak_mib": 1186.4
+          },
+          {
+            "mode": "gpu-queues",
+            "sampled_private_peak_mib": 580.9
+          },
+          {
+            "mode": "gpu-sampler",
+            "sampled_private_peak_mib": 675.2
+          },
+          {
+            "mode": "gpu-vertex",
+            "sampled_private_peak_mib": 680.2
+          },
+          {
+            "mode": "gpu-extension",
+            "sampled_private_peak_mib": 725.4
+          },
+          {
+            "mode": "gpu-terrain",
+            "sampled_private_peak_mib": 602.1
+          },
+          {
+            "mode": "gpu-materials",
+            "sampled_private_peak_mib": 1767.8
+          },
+          {
+            "mode": "gpu-caves",
+            "sampled_private_peak_mib": 569.5
+          },
+          {
+            "mode": "gpu-cave-scene-0",
+            "sampled_private_peak_mib": 1617.1
+          },
+          {
+            "mode": "gpu-cave-scene-1",
+            "sampled_private_peak_mib": 1618.5
+          },
+          {
+            "mode": "gpu-cave-scene-2",
+            "sampled_private_peak_mib": 1603.8
+          },
+          {
+            "mode": "gpu-cave-scene-3",
+            "sampled_private_peak_mib": 1800.9
+          },
+          {
+            "mode": "gpu-cave-scene-4",
+            "sampled_private_peak_mib": 1670.1
+          },
+          {
+            "mode": "gpu-cave-scene-5",
+            "sampled_private_peak_mib": 1670.1
+          },
+          {
+            "mode": "gpu-cave-scene-6",
+            "sampled_private_peak_mib": 1658.8
+          },
+          {
+            "mode": "gpu-cave-scene-7",
+            "sampled_private_peak_mib": 1659.6
+          },
+          {
+            "mode": "terrain-material-distance",
+            "sampled_private_peak_mib": 1034.9
+          },
+          {
+            "mode": "terrain-restart-rendered",
+            "sampled_private_peak_mib": 2037.3
+          }
+        ],
+        "diagnostic_lines": [],
+        "sha256": "80268aac8299e13b29d7001d70a7a02ae2b4033010b5801d5e07c403e2d0d82c",
+        "bytes": 405886
+      }
+    }
+  ],
+  "native_job_scope": {
+    "linux_strict_mode_pass_markers": 68,
+    "windows_strict_mode_pass_markers": 13,
+    "frame_strict_mode_pass_markers": 11,
+    "vulkan_strict_mode_pass_markers": 29,
+    "interpretation": "Counts are original strict-runner PASS lines in these individual job logs, not a new cross-job acceptance algorithm. Existing mode/renderer limits and source preparation remain unchanged.",
+    "native_workflow_continue_on_error": false,
+    "all_native_job_steps_success": true,
+    "rendered_restart": {
+      "checks": 150,
+      "active_world_restarts": 6,
+      "shader_interruptions": 3,
+      "sampled_peak_private_mib_as_reported": 2037.3
+    },
+    "grass_material_distance": {
+      "assertions_per_renderer": 17194,
+      "renderers": [
+        "gl_compatibility",
+        "mobile",
+        "forward_plus"
+      ]
+    },
+    "software_vulkan_and_explicit_compatibility_scene_suite_memory_limit_mib": 5120
+  },
+  "optional_full_scene_failure": {
+    "workflow": 46769158647,
+    "job": 143077784409,
+    "step": "Measure full scene software-rendered frame pacing (diagnostic only)",
+    "continue_on_error": true,
+    "step_exit": 1,
+    "native_exit_separate_receipt": false,
+    "error": "Terrain did not finish test setup:",
+    "last_reported_elapsed_seconds": 181.1,
+    "last_reported_active": 184,
+    "last_reported_ready": 244,
+    "requested": 300,
+    "last_reported_workers": 4,
+    "frame_size": [
+      640,
+      360
+    ],
+    "renderer": "gl_compatibility",
+    "software_renderer": true,
+    "lp_num_threads": 2,
+    "arguments": [
+      "frame-pacing",
+      "frame-pacing-fixture",
+      "warm",
+      "audit-ground"
+    ],
+    "scope": "Original direct engine diagnostic remains failed. Green workflow conclusion does not establish completed rendered setup, movement, memory-bound acceptance or hardware performance."
+  },
+  "ordinary_throughput": {
+    "run_id": 46769158647,
+    "job_id": 143077783896,
+    "original_baseline": "1ff1a3e442d60d494f7ef89961827d5c12ad5b9a",
+    "candidate_checkout": "bf8455cc25f346dd7f12cd9f9c482718af8d6264",
+    "capture_markers": [
+      "throughput-capture baseline-1: PASS; native exit 0; receipt /home/runner/work/_temp/throughput/baseline-1.receipt.json",
+      "throughput-capture candidate-1: PASS; native exit 0; receipt /home/runner/work/_temp/throughput/candidate-1.receipt.json",
+      "throughput-capture candidate-2: PASS; native exit 0; receipt /home/runner/work/_temp/throughput/candidate-2.receipt.json",
+      "throughput-capture baseline-2: PASS; native exit 0; receipt /home/runner/work/_temp/throughput/baseline-2.receipt.json",
+      "throughput-capture baseline-3: PASS; native exit 0; receipt /home/runner/work/_temp/throughput/baseline-3.receipt.json",
+      "throughput-capture candidate-3: PASS; native exit 0; receipt /home/runner/work/_temp/throughput/candidate-3.receipt.json"
+    ],
+    "original_reported_medians": {
+      "candidate": {
+        "first_visible_ms": 1120,
+        "terrain_complete_ms": 6967,
+        "cave_discovery_ms": 1322,
+        "initial_complete_ms": 6967,
+        "settle_after_flight_ms": 0,
+        "streaming_p95_ms": 7.12,
+        "streaming_p99_ms": 12.568,
+        "headless_process_p95_ms": 16.6666666666667
+      },
+      "baseline": {
+        "first_visible_ms": 958,
+        "terrain_complete_ms": 7584,
+        "cave_discovery_ms": 7434,
+        "initial_complete_ms": 7584,
+        "settle_after_flight_ms": 33,
+        "streaming_p95_ms": 12.327,
+        "streaming_p99_ms": 16.062,
+        "headless_process_p95_ms": 16.6666666666667
+      }
+    },
+    "interpretation": "These are the existing workflow's original six captures and Python-reported medians, retained descriptively. They are not substituted for the dedicated C# dcc1-versus61cd comparison and do not establish simultaneous improvement in all requested dimensions. First-visible latency worsened against this older baseline.",
+    "negative_control_warning": {
+      "time_utc": "2026-12-01T23:27:04.3768910Z",
+      "message": "WARNING: ObjectDB instances leaked at exit (run with --verbose for details).",
+      "label": "leak",
+      "expected_capture_verdict": "FAIL",
+      "scope": "Expected synthetic capture-controller negative case, before the six game captures. It is not a new game leak and does not erase the prior rejected d634 C3 game warning."
+    }
+  },
+  "artifacts": [
+    {
+      "id": 15552613663,
+      "name": "terrain-native-evidence",
+      "bytes": 13755238,
+      "reported_archive_digest": "sha256:ff2ad078498f358e92ac69e128fbf6fbf66c0d4076573cf1c6bb700ee29db60a",
+      "expires_at": "2026-12-08T23:50:47Z",
+      "archive_independently_downloaded_and_hashed": false
+    },
+    {
+      "id": 15552325907,
+      "name": "terrain-windows-native-evidence",
+      "bytes": 2106144,
+      "reported_archive_digest": "sha256:3d3b0193066ce877e2de45b9251e531fb78642020342ac295ee0a20fe61591cc",
+      "expires_at": "2026-12-08T23:27:42Z",
+      "archive_independently_downloaded_and_hashed": false
+    },
+    {
+      "id": 15553160173,
+      "name": "terrain-frame-pacing",
+      "bytes": 5269344,
+      "reported_archive_digest": "sha256:0ede4a0480f63a20bcd61d2d9a4bf11daa24e893173fff058d2ab96027b46dfc",
+      "expires_at": "2027-03-01T23:22:38Z",
+      "archive_independently_downloaded_and_hashed": false
+    },
+    {
+      "id": 15552430990,
+      "name": "throughput-comparison",
+      "bytes": 1019586,
+      "reported_archive_digest": "sha256:041550564c58c79a5db82cbb7595edc7f499a7f68c15bfbe374886acea22b6b8",
+      "expires_at": "2027-03-01T23:22:38Z",
+      "archive_independently_downloaded_and_hashed": false
+    },
+    {
+      "id": 15551927337,
+      "name": "procedural-cave-evidence",
+      "bytes": 520251,
+      "reported_archive_digest": "sha256:b88cb509a89bb0c8d3952decfbde53a22834d86ff7d275fb64cb3e2be67586ca",
+      "expires_at": "2027-03-01T23:22:38Z",
+      "archive_independently_downloaded_and_hashed": false
+    },
+    {
+      "id": 15553346348,
+      "name": "terrain-vulkan-mobile-cave-mixed",
+      "bytes": 1810782,
+      "reported_archive_digest": "sha256:8a1c76795990e9316ead0f133188d38e419b0837c9dbcad87d990a308feccfdc",
+      "expires_at": "2026-12-08T23:39:30Z",
+      "archive_independently_downloaded_and_hashed": false
+    },
+    {
+      "id": 15552885802,
+      "name": "terrain-vulkan-mobile-cave-ordinary",
+      "bytes": 1810729,
+      "reported_archive_digest": "sha256:646b003fa332a9edbdc98655183c673baab1ba2fb7c30c90d96c98792d78748e",
+      "expires_at": "2026-12-08T23:38:29Z",
+      "archive_independently_downloaded_and_hashed": false
+    },
+    {
+      "id": 15551947056,
+      "name": "terrain-vulkan-forward_plus-cave-mixed",
+      "bytes": 1810859,
+      "reported_archive_digest": "sha256:3fc44d58f59a242c6041bab3af33fb548b1b3be7b35772a629d4e53dad2c4a36",
+      "expires_at": "2026-12-08T23:32:59Z",
+      "archive_independently_downloaded_and_hashed": false
+    },
+    {
+      "id": 15551763793,
+      "name": "terrain-vulkan-mobile-terrain",
+      "bytes": 2215753,
+      "reported_archive_digest": "sha256:153a53cdb52c5c6b535e53c744118e39f82707cf1065e940fdd1ca8884f8da11",
+      "expires_at": "2026-12-08T23:30:59Z",
+      "archive_independently_downloaded_and_hashed": false
+    },
+    {
+      "id": 15551708572,
+      "name": "terrain-vulkan-forward_plus-cave-ordinary",
+      "bytes": 1810801,
+      "reported_archive_digest": "sha256:e74f263057b688836cb045e50fc53108fbc2feb4992ca740a4b0379798777b26",
+      "expires_at": "2026-12-08T23:32:31Z",
+      "archive_independently_downloaded_and_hashed": false
+    },
+    {
+      "id": 15551213426,
+      "name": "terrain-vulkan-forward_plus-terrain",
+      "bytes": 2409142,
+      "reported_archive_digest": "sha256:37766039f8342e4a6d03f363e8a74a9782347247cbb235b798d8438f5c645866",
+      "expires_at": "2026-12-08T23:40:03Z",
+      "archive_independently_downloaded_and_hashed": false
+    }
+  ],
+  "strict_gap_proof": {
+    "branch": "dev/terrain-primary-gap-validation",
+    "evidence_commit": "ef225e85035da0bf350a9a346be6973cadf1a1c0",
+    "executed_controller": "3585c4a8adb92f0b62129ebc48299b4485ffc43b",
+    "run_id": 46772046700,
+    "result_blob": "6648805131199b77f29f3b7a96b88fbc2dc84d15",
+    "all_three_native_zero": true,
+    "all53_originals_hash_verified": true,
+    "game_sha256": "882d7501f4ba10ea466072bdd1219faf76aeffd0e4fd3284690e5e34fe80aae6",
+    "game_mvid": "7c894b4e-0a97-45f5-ad8b-d34f1d66b59e"
+  },
+  "new_dedicated_cohort": {
+    "branch": "dev/terrain-final-runtime-throughput",
+    "commit": "8b124b384c2fcbfb2ae7921b0660345b29ee4ec9",
+    "tree": "ecdf5abe25e8047eafa48f681a77fee7bbcd251e",
+    "parent": "61cd5d89357835ddd0596136a2144a80fb0c4f85",
+    "administrative_paths": 11,
+    "remote_verified": true,
+    "run_id": 46774282074,
+    "status_at_this_checkpoint": "Running; no result or acceptance inferred.",
+    "source_review_only_clear": true,
+    "protocol": "B1, C1, C2, B2, B3, C3; unchanged 180-second/2-GiB native bounds; no retries or pooling; original C# adjudicator and six allowance rules."
+  },
+  "source_audits": [
+    {
+      "path": "startup-resource-audit.json",
+      "git_blob": "ace62413e89d58cc2c9ac09707fe652e0e34687c",
+      "sha256": "7504380913c788c4fe513c9d65bc1a42ca33744937eda4ed540fd0dead43a505",
+      "bytes": 34745,
+      "scope": "Source-only ownership/allocation map; no large duplicate or memory-failure cause established."
+    },
+    {
+      "path": "first-draw-shader-audit.json",
+      "git_blob": "238ded3536665d30442c2629fb760bfa7269b31a",
+      "sha256": "d6568fbe44deb5def2c679e982efc4c396697870423486a2b8183e568ad11092",
+      "bytes": 10643,
+      "scope": "Source-only actual material/LOD/patch/Compatibility first-draw map; no per-patch Shader duplication or measured driver attribution established."
+    }
+  ],
+  "remaining_gates": [
+    "Preserved strict rendered-motion native exit 137 at 2,191,323,136 sampled private bytes remains unresolved; evidence on dev/terrain-rendered-motion-diagnostics at fa3c170a739a861f576794a3093da436c8e5777b.",
+    "Optional full-scene rendered setup failed independently; no completed current rendered motion proof.",
+    "Original Windows embedded F5 crash and historical 134/139 finalizer/native failures are not declared fixed by later standalone successes.",
+    "Default lifecycle and 1920x1080 startup remain outstanding.",
+    "Meaningful simultaneous generation/frame improvement remains subject to the dedicated unchanged strict cohort and interpretation of all metrics.",
+    "Actual curvature-seam rendering and the separate steep Low interior residual remain to be verified; headless byte/geometry proof alone is insufficient.",
+    "The narrowly scoped cave-atlas Image/Variant fix is source-reviewed only at this checkpoint; no runtime execution or memory-cause claim."
+  ],
+  "scope": "Evidence only. No game/runtime/controller source is changed by this checkpoint. Source snapshots/PE verification are precisely those retained by each original workflow; the exact no-overlay gap job provides a separate stronger combined-runtime identity proof."
+}
