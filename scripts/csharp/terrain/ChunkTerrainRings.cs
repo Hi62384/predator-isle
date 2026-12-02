@@ -85,6 +85,9 @@ public partial class ChunkTerrain
     private readonly int[] ringRetained=new int[4],ringIncoming=new int[4],ringCoverageChanges=new int[4],ringRetired=new int[4];
     private MeshInstance3D[] ringCollisionNodes=Array.Empty<MeshInstance3D>();
     private TerrainRingDebugMap? ringDebugMap;
+    private CanvasLayer? ringDebugOverlay;
+    private readonly Queue<(ulong Time,long Transaction,int Added,int Retired,int Staged,double Elapsed,string Kind)> publicationHistory=new();
+    private ulong publicationStartUsec,independentStartUsec;
     [Export] public bool show_ring_debug_map{get;set;}
     private ulong ringLastPlanTime;
     private int ringCaveCursor;
@@ -120,6 +123,10 @@ public partial class ChunkTerrain
                 ["committed_tiles"]=committed?.Patches.Count(p=>p.Key.Z==level)??0,
                 ["recenter_requests"]=ringRecenters[level],["retained"]=ringRetained[level],["incoming"]=ringIncoming[level],
                 ["coverage_changes"]=ringCoverageChanges[level],["retiring"]=ringRetired[level],
+                ["ready_requested_tiles"]=stream.RingReady(level),["generating_requested_tiles"]=stream.RingRequestedJobs(level),
+                ["staged_tiles"]=_staged.Keys.Count(key=>key.AsVector3I().Z==level),
+                ["published_tiles"]=_active_chunks.Keys.Count(key=>key.AsVector3I().Z==level),
+                ["retained_fallback_tiles"]=committed?.Patches.Count(p=>p.Key.Z==level&&!patches.Contains(p))??0,
                 ["cache_hits"]=stream.RingCacheHits[level],["cache_misses"]=stream.RingCacheMisses[level],
                 ["fresh_builds"]=stream.RingFreshBuilds[level],["remasked_builds"]=stream.RingRemasks[level],["worker_jobs"]=stream.RingJobs(level)
             };
@@ -193,6 +200,7 @@ public partial class ChunkTerrain
             ["fine_preview_nodes"]=flightNodes.Count,
             ["middle_preview_nodes"]=middleNodes.Count,
             ["visible_middle_preview_nodes"]=VisibleMiddle.Count,
+            ["middle_preview_pruned_triangles"]=MiddlePrunedTriangles,["middle_preview_index_uploads"]=middleIndexUploads,
             ["preview_rebuilds"]=previewRebuilds,
             ["preview_idle_skips"]=previewIdleSkips,
             ["nearby_published"]=ringStream.IsNearbyPublished,
@@ -275,11 +283,9 @@ public partial class ChunkTerrain
         ringStream=new TerrainRingStream(topology,ring_settings.filtered_distant_heights){GenerateShapeRefinement=false,ShareSamples=(ring_settings.shared_samples||OS.GetCmdlineUserArgs().Contains("terrain-shared-samples=on"))&&!OS.GetCmdlineUserArgs().Contains("terrain-shared-samples=off"),GpuGrids=!authority_only&&(ring_settings.gpu_render_grids||OS.GetCmdlineUserArgs().Contains("terrain-render=grid"))&&!OS.GetCmdlineUserArgs().Contains("terrain-render=cpu"),MaximumWorkers=worker_count,CacheBudgetBytes=(long)ring_settings.cache_mebibytes*1024*1024};ringBudget=new TerrainRingBudget(ring_settings);
         if(!authority_only&&(show_ring_debug_map||OS.GetCmdlineUserArgs().Contains("terrain-ring-debug-map")))
         {
-            var overlay=new CanvasLayer{Layer=90};AddChild(overlay);
-            ringDebugMap=new TerrainRingDebugMap{Position=new Vector2(14,106),MouseFilter=Control.MouseFilterEnum.Ignore,
-                ExportReport=()=>export_terrain_streaming_report()};
-            overlay.AddChild(ringDebugMap);
+            SetRingDebugMap(true);
         }
+        ringStream.CaptureSchedulingHistory=ringDebugMap is not null||OS.GetCmdlineUserArgs().Contains("terrain-streaming-history");
         // Automatic generation selects CPU/GPU using completed job latency.
         // Do not globally pause generation or shrink GPU batches due to FPS.
         NumericalFrameGate=null;
@@ -297,6 +303,27 @@ public partial class ChunkTerrain
             ringStream.GpuPreparation=new TerrainGpuPreparation(ringGpuSampler,topology,ring_settings.filtered_distant_heights,
                 ring_settings.generation_backend==2,ring_settings.selective_geometry_refinement);
         }
+    }
+    private void SetRingDebugMap(bool enabled)
+    {
+        if(enabled&&ringDebugMap is null)
+        {
+            ringDebugOverlay=new CanvasLayer{Layer=90};AddChild(ringDebugOverlay);
+            ringDebugMap=new TerrainRingDebugMap{Position=new Vector2(14,106),MouseFilter=Control.MouseFilterEnum.Ignore,
+                ExportReport=()=>export_terrain_streaming_report()};
+            ringDebugOverlay.AddChild(ringDebugMap);
+        }
+        else if(!enabled&&ringDebugOverlay is not null)
+        {ringDebugOverlay.QueueFree();ringDebugOverlay=null;ringDebugMap=null;}
+        if(ringStream is not null)
+            ringStream.CaptureSchedulingHistory=enabled||OS.GetCmdlineUserArgs().Contains("terrain-streaming-history");
+    }
+    public override void _UnhandledKeyInput(InputEvent @event)
+    {
+        if(!nested_rings||authority_only||@event is not InputEventKey{Pressed:true,Echo:false,CtrlPressed:true,ShiftPressed:true} key)return;
+        if(key.Keycode==Key.F8){SetRingDebugMap(ringDebugMap is null);GetViewport().SetInputAsHandled();}
+        else if(key.Keycode==Key.F9&&ringDebugMap is null)
+        {export_terrain_streaming_report();GetViewport().SetInputAsHandled();}
     }
     internal static bool UseGpuGeneration(int backend,bool authority,string displayServer,string adapter)
     {
@@ -533,16 +560,41 @@ public partial class ChunkTerrain
         mesh.SetMeta("terrain_owned_regions",owned);
         mesh.SetMeta("terrain_owned_bounds",bounds);
     }
+    private void RecordPublicationTransaction(Dictionary<Vector3I,TerrainRingMeshGeometry.Data> old,
+        Dictionary<Vector3I,TerrainRingMeshGeometry.Data> next,int staged,ulong began,string kind)
+    {
+        if(ringStream?.CaptureSchedulingHistory!=true)return;
+        if(publicationHistory.Count>=256)publicationHistory.Dequeue();
+        ulong now=Time.GetTicksUsec();
+        publicationHistory.Enqueue((now,ringUploadGeneration,next.Keys.Count(key=>!old.ContainsKey(key)),
+            old.Keys.Count(key=>!next.ContainsKey(key)),staged,(now-began)/1000.0,kind));
+    }
+    private A PublicationHistory()
+    {
+        var result=new A();
+        foreach(var item in publicationHistory)result.Add(new D
+        {
+            ["time_usec"]=(long)item.Time,["transaction"]=item.Transaction,["kind"]=item.Kind,
+            ["new_owner_keys"]=item.Added,["retired_owner_keys"]=item.Retired,["uploaded_or_replaced"]=item.Staged,
+            ["upload_and_dependency_wait_ms"]=item.Elapsed
+        });
+        return result;
+    }
+
     /// <summary>On-demand actual scene inventory, separate from desired ownership.</summary>
     public D get_terrain_ownership_inventory()
     {
         var entries=new A();
         var requested=ringStream?.Requested?.Patches.ToHashSet()??new HashSet<TerrainRingLayout.Patch>();
         int canonical=0,retained=0,staged=0,fine=0,middle=0,visible=0;
-        long visibleVertices=0,visibleIndices=0,visibleSurfaces=0;
+        int unknownVisible=0,retiringNodes=0,missingMetadata=0,mismatchedMetadata=0;
+        long visibleVertices=0,visibleIndices=0,visibleSurfaces=0,visibleTriangles=0;
+        var known=new HashSet<ulong>();
+        var actualRegions=new List<(Vector3I Key,Rect2 Bounds)>();
         void Add(Vector3I key,MeshInstance3D node,string role)
         {
-            long vertices=0,indices=0,surfaces=0;
+            known.Add(node.GetInstanceId());
+            long vertices=0,indices=0,surfaces=0,triangles=0;
             bool drawn=false;
             void Count(MeshInstance3D? instance)
             {
@@ -550,15 +602,35 @@ public partial class ChunkTerrain
                 drawn=true;
                 for(int i=0;i<mesh.GetSurfaceCount();i++)
                 {
-                    vertices+=mesh.SurfaceGetArrayLen(i);
-                    indices+=mesh.SurfaceGetArrayIndexLen(i);
-                    surfaces++;
+                    int vertexCount=mesh.SurfaceGetArrayLen(i),indexCount=mesh.SurfaceGetArrayIndexLen(i);
+                    vertices+=vertexCount;indices+=indexCount;surfaces++;
+                    if(mesh.SurfaceGetPrimitiveType(i)==Mesh.PrimitiveType.Triangles)
+                        triangles+=(indexCount>0?indexCount:vertexCount)/3;
                 }
             }
             Count(node);Count(node.GetNodeOrNull<MeshInstance3D>("TerrainGrid"));
-            if(drawn){visible++;visibleVertices+=vertices;visibleIndices+=indices;visibleSurfaces+=surfaces;}
-            entries.Add(new D{["key"]=key,["role"]=role,["visible"]=drawn,["node_id"]=(long)node.GetInstanceId(),
-                ["visible_array_vertices"]=vertices,["visible_array_indices"]=indices,["visible_array_surfaces"]=surfaces});
+            foreach(string name in new[]{"TerrainFeatures","BiomeStructures","SwampWater"})
+                Count(node.GetNodeOrNull<MeshInstance3D>(name));
+            if(drawn){visible++;visibleVertices+=vertices;visibleIndices+=indices;visibleSurfaces+=surfaces;visibleTriangles+=triangles;}
+            var body=node.GetNodeOrNull<StaticBody3D>("NearTerrainCollision");
+            var shape=body?.GetNodeOrNull<CollisionShape3D>("Heightfield");
+            var entry=new D{["key"]=key,["role"]=role,["visible"]=drawn,["node_id"]=(long)node.GetInstanceId(),
+                ["visible_array_vertices"]=vertices,["visible_array_indices"]=indices,["visible_array_surfaces"]=surfaces,
+                ["visible_array_triangles"]=triangles,["physical_ground"]=body is not null&&(body.CollisionLayer&1)!=0&&shape is {Disabled:false,Shape:not null}};
+            if(role is "canonical" or "retained_fallback")
+            {
+                if(!node.HasMeta("terrain_owned_regions"))missingMetadata++;
+                else
+                {
+                    var owned=node.GetMeta("terrain_owned_regions").AsGodotArray();
+                    var local=owned.Select(raw=>raw.AsRect2()).ToArray();
+                    if(!committedRender.TryGetValue(key,out var product)||!product.Patch.OwnedRegions().SequenceEqual(local))mismatchedMetadata++;
+                    if(drawn)
+                        foreach(var rect in local)actualRegions.Add((key,new Rect2(rect.Position+new Vector2(node.GlobalPosition.X,node.GlobalPosition.Z),rect.Size)));
+                    entry["owned_regions"]=owned;
+                }
+            }
+            entries.Add(entry);
         }
         foreach(var pair in _active_chunks)
         {
@@ -570,12 +642,55 @@ public partial class ChunkTerrain
         foreach(var pair in _staged){staged++;Add(pair.Key.AsVector3I(),pair.Value.As<MeshInstance3D>(),"staged");}
         foreach(var pair in flightNodes){fine++;Add(new Vector3I(pair.Key.X,pair.Key.Y,0),pair.Value.Node,"fine_preview");}
         foreach(var pair in middleNodes){middle++;Add(pair.Key,pair.Value,"middle_preview");}
+        foreach(var child in GetChildren())
+        {
+            if(child is not MeshInstance3D mesh||!mesh.HasMeta("terrain_streaming_role")||known.Contains(mesh.GetInstanceId()))continue;
+            if(mesh.IsQueuedForDeletion()){retiringNodes++;continue;}
+            if(mesh.Mesh is not null&&mesh.IsVisibleInTree())unknownVisible++;
+        }
+        double overlap=0,uncovered=0;
+        for(int i=0;i<actualRegions.Count;i++)for(int j=i+1;j<actualRegions.Count;j++)
+        {
+            if(actualRegions[i].Key==actualRegions[j].Key)continue;
+            var intersection=actualRegions[i].Bounds.Intersection(actualRegions[j].Bounds);
+            overlap+=(double)intersection.Size.X*intersection.Size.Y;
+        }
+        foreach(var patch in requested)foreach(var local in patch.OwnedRegions())
+        {
+            var wanted=new Rect2(local.Position+new Vector2((float)patch.OriginX,(float)patch.OriginZ),local.Size);
+            double remaining=(double)wanted.Size.X*wanted.Size.Y;
+            foreach(var owner in actualRegions)
+            {
+                var intersection=wanted.Intersection(owner.Bounds);
+                remaining-=(double)intersection.Size.X*intersection.Size.Y;
+            }
+            uncovered+=Math.Max(0,remaining);
+        }
+        double previewOverlap=0;
+        if(ringLayout is not null)
+        {
+            var cells=new HashSet<Vector2I>(flightNodes.Where(pair=>pair.Value.Node.IsVisibleInTree()).Select(pair=>pair.Key));
+            foreach(var key in VisibleMiddle)
+            {
+                int span=key.Z==1?5:25;
+                for(int z=0;z<span;z++)for(int x=0;x<span;x++)
+                {
+                    int wx=key.X*span+x,wz=key.Y*span+z;var pixel=MiddlePixel(wx,wz);
+                    if(pixel.A>0&&pixel.R==wx&&pixel.G==wz&&pixel.B==key.Z)cells.Add(new Vector2I(wx,wz));
+                }
+            }
+            previewOverlap=cells.Count(cell=>CommittedSurface(cell) is not null)*ringLayout.BaseSize*ringLayout.BaseSize;
+        }
         return new D
         {
             ["requested"]=requested.Count,["canonical"]=canonical,["retained_fallback"]=retained,
             ["staged"]=staged,["fine_preview"]=fine,["middle_preview"]=middle,["visible_mesh_nodes"]=visible,
             ["visible_array_vertices"]=visibleVertices,["visible_array_indices"]=visibleIndices,["visible_array_surfaces"]=visibleSurfaces,
-            ["surface_count_note"]="Visible ArrayMesh terrain surfaces only; not GPU draw calls or effective shader-clipped triangles.",
+            ["visible_array_triangles"]=visibleTriangles,["untracked_visible_terrain_nodes"]=unknownVisible,["retiring_scene_nodes"]=retiringNodes,
+            ["missing_ownership_metadata"]=missingMetadata,["mismatched_ownership_metadata"]=mismatchedMetadata,
+            ["canonical_owned_overlap_m2"]=overlap,["requested_uncovered_canonical_m2"]=uncovered,
+            ["preview_over_canonical_m2"]=previewOverlap,["middle_preview_pruned_triangles"]=MiddlePrunedTriangles,
+            ["surface_count_note"]="Visible submitted ArrayMesh terrain surfaces and selected sidecars before shader discard/culling; canonical coverage uses actual scene owner metadata, not rasterized pixels. Preview overlap is intentional masked coverage, not proof of visible z-fighting.",
             ["entries"]=entries
         };
     }
@@ -586,8 +701,15 @@ public partial class ChunkTerrain
         var report=new D
         {
             ["position"]=Valid(target)?target!.GlobalPosition:Vector3.Zero,
-            ["planar_velocity"]=ringFlightVelocity,["progress"]=get_ring_progress(),
-            ["scene_inventory"]=get_terrain_ownership_inventory()
+            ["planar_velocity"]=ringFlightVelocity,["speed_mps"]=ringFlightVelocity.Length(),["progress"]=get_ring_progress(),
+            ["scene_inventory"]=get_terrain_ownership_inventory(),
+            ["history_enabled"]=ringStream?.CaptureSchedulingHistory==true,
+            ["scheduling_history"]=ringStream?.SchedulingHistory()??new A(),["publication_history"]=PublicationHistory(),
+            ["managed_memory_bytes"]=GC.GetTotalMemory(false),
+            ["rendered_frame_objects"]=RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalObjectsInFrame),
+            ["rendered_frame_primitives"]=RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame),
+            ["rendered_frame_draw_calls"]=RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame),
+            ["gpu_video_memory_bytes"]=RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.VideoMemUsed)
         };
         using var file=FileAccess.Open(path,FileAccess.ModeFlags.Write);
         if(file is null){GD.PushError("Cannot export terrain report: "+FileAccess.GetOpenError());return "";}
@@ -612,7 +734,7 @@ public partial class ChunkTerrain
                 });
             }
             ringUploading=ringUploading with{Meshes=ringUploading.Meshes.OrderBy(Distance).ToArray()};
-            ringNext=new D();ringUploadIndex=0;}
+            ringNext=new D();ringUploadIndex=0;publicationStartUsec=Time.GetTicksUsec();}
         if(!ringStream.IsCurrent(ringUploadGeneration)){DiscardRingStaging();return;}ulong begin=Time.GetTicksUsec();int uploaded=0;
         while(ringUploadIndex<ringUploading.Meshes.Length)
         {
@@ -639,6 +761,7 @@ public partial class ChunkTerrain
         var node=Obj<MeshInstance3D>(_staged[key]);
         node.SetMeta("ring_source_revision",ringSourceRevision);
         node.SetMeta("ring_geometry_fingerprint",data.GeometryFingerprint);
+        node.SetMeta("terrain_streaming_role","canonical");
         RecordRingTiming("upload_nodes_and_collision",stage);return node;
     }
 
@@ -650,7 +773,7 @@ public partial class ChunkTerrain
         {
             ringIndependent=ringStream.ReadyIndependent(ringUploadGeneration);
             if(ringIndependent is null)return;
-            ringIndependentNext=new D();ringIndependentIndex=0;
+            ringIndependentNext=new D();ringIndependentIndex=0;independentStartUsec=Time.GetTicksUsec();
         }
         if(!ReferenceEquals(ringIndependent,ringStream.ReadyIndependent(ringUploadGeneration)))
         {DiscardIndependentStaging();return;}
@@ -702,6 +825,7 @@ public partial class ChunkTerrain
         foreach(var (key,old) in committedRender)
             if(!nextRender.TryGetValue(key,out var next)||next.GeometryFingerprint!=old.GeometryFingerprint)
                 if(_active_chunks.TryGetValue(key,out var node))_release_node(Obj<MeshInstance3D>(node));
+        RecordPublicationTransaction(committedRender,nextRender,ringIndependentStaged.Count,independentStartUsec,"independent");
         _active_chunks=ringIndependentNext;committedRender=nextRender;
         ringCollisionNodes=committedRender.Values.Where(d=>d.Patch.Key.Z<=1||d.HasStructureCollision)
             .Select(d=>Obj<MeshInstance3D>(_active_chunks[d.Patch.Key])).ToArray();
@@ -738,6 +862,7 @@ public partial class ChunkTerrain
         if(!ringStream.Acknowledge(ringUploadGeneration,recordVisibility:false))return;
         var previousRender=committedRender;
         committedRender=ringUploading.Meshes.ToDictionary(data=>data.Patch.Key);
+        RecordPublicationTransaction(previousRender,committedRender,_staged.Count,publicationStartUsec,"canonical");
         stage=RecordRingTiming("commit_render_map",stage);
         ulong begin=Time.GetTicksUsec();
         // Every staged key replaces its former node. Other existing keys can

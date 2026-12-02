@@ -65,6 +65,27 @@ public sealed class TerrainRingStream : IDisposable
     // history. Godot diagnostic dictionaries are built only when requested.
     private readonly Dictionary<Key,PublicationTiming> publicationTimings=new();
     private readonly Queue<PublishedTiming> publicationLatency=new();
+    private readonly record struct SchedulingEvent(ulong Time,long Generation,Vector3I Key,string Event,double Distance,int Tier,string Reason);
+    private readonly Queue<SchedulingEvent> schedulingHistory=new();
+    internal bool CaptureSchedulingHistory{get;set;}
+    private void RecordScheduling(Key key,string kind,string reason)
+    {
+        if(!CaptureSchedulingHistory)return;
+        if(schedulingHistory.Count>=1024)schedulingHistory.Dequeue();
+        schedulingHistory.Enqueue(new(Time.GetTicksUsec(),generation,key.Patch.Key,kind,
+            Math.Sqrt(LiveDistance(key.Patch)),Priority(key).Tier,reason));
+    }
+    internal Godot.Collections.Array SchedulingHistory()
+    {
+        var result=new Godot.Collections.Array();
+        foreach(var item in schedulingHistory)
+            result.Add(new Godot.Collections.Dictionary
+            {
+                ["time_usec"]=(long)item.Time,["generation"]=item.Generation,["key"]=item.Key,
+                ["event"]=item.Event,["distance_metres"]=item.Distance,["tier"]=item.Tier,["reason"]=item.Reason
+            });
+        return result;
+    }
     private readonly List<TerrainPhysicsPreparation> physicsPreparations=new();
     private (TerrainRingResidency.Window Window,long Revision,int Resolution)? outerTimingIdentity;
     private readonly Dictionary<Vector3I,(ulong Started,ulong Completed,int Ordinal)> outerTimings=new();
@@ -154,6 +175,7 @@ public sealed class TerrainRingStream : IDisposable
     }
     private void RecordReady(Key key,ulong now,double elapsed,bool cached,bool reused)
     {
+        RecordScheduling(key,"ready",cached?"cached product":reused?"reused numerical lattice":"generation and native preparation complete");
         if(publicationTimings.TryGetValue(key,out var timing))
             publicationTimings[key]=timing with{Ready=now,GenerationMilliseconds=elapsed,CacheHit=cached,NumericalReuse=reused};
     }
@@ -168,6 +190,7 @@ public sealed class TerrainRingStream : IDisposable
             var key=KeyFor(patch);
             if(!publicationTimings.Remove(key,out var timing)||timing.Ready==0)continue;
             if(publicationLatency.Count==256)publicationLatency.Dequeue();
+            RecordScheduling(key,"published","visible scene and collision activation");
             publicationLatency.Enqueue(new(patch.Key,revision,generation,timing.GenerationMilliseconds,
                 (now-timing.Ready)/1000.0,(now-timing.Requested)/1000.0,timing.CacheHit,timing.NumericalReuse));
         }
@@ -468,7 +491,7 @@ public sealed class TerrainRingStream : IDisposable
     internal double SecondsSincePublication=>lastPublication==0?-1:(Time.GetTicksUsec()-lastPublication)/1000000.0;
 
     private long generation,revision,cacheBytes;
-    private long preparedGeneration=-1;
+    private long preparedGeneration=-1,nextPublicationId;
     private int committedResolution=-1;
     private long preservedPublications,rejectedRebases;
     private TerrainRingTransitions.Result? preparedCut,committedCut;
@@ -526,6 +549,8 @@ public sealed class TerrainRingStream : IDisposable
     public string LastError{get;private set;}="";
     internal readonly long[] RingCacheHits=new long[4],RingCacheMisses=new long[4],RingFreshBuilds=new long[4],RingRemasks=new long[4];
     internal int RingJobs(int level)=>jobs.Keys.Count(k=>k.Patch.Key.Z==level);
+    internal int RingReady(int level)=>ready.Keys.Count(k=>k.Patch.Key.Z==level);
+    internal int RingRequestedJobs(int level)=>jobs.Keys.Count(k=>k.Patch.Key.Z==level&&wanted.Contains(k));
     public long CacheHits{get;private set;}
     public long CacheMisses{get;private set;}
     public long CancelledJobs{get;private set;}
@@ -959,7 +984,7 @@ public sealed class TerrainRingStream : IDisposable
                         committed?.Patches??Array.Empty<TerrainRingLayout.Patch>(),result.Plan.Patches,requested.Patches))
                     {
                         if(!current)preservedPublications++;
-                        preparedCut=result.Cut;preparedGeneration=result.Generation;preparedPlan=result.Plan;
+                        preparedCut=result.Cut;preparedGeneration=++nextPublicationId;preparedPlan=result.Plan;
                         preparedSources=result.Source;
                     }
                     else rejectedRebases++;
@@ -1117,6 +1142,7 @@ public sealed class TerrainRingStream : IDisposable
                     }
                 },token);
                 jobs[key]=new Job(key,builder,cancellation,task,started,progress);
+                RecordScheduling(key,"started",transfers.ContainsKey(key)?"specific ready-child parent remask":wanted.Contains(key)?"requested owner":"speculative flight/prefetch");
                 if(wanted.Contains(key)&&key.Patch.Key.Z==3&&!outerTimings.ContainsKey(key.Patch.Key))
                 {
                     outerTimings[key.Patch.Key]=(started,0,++outerStarts);
@@ -1150,7 +1176,7 @@ public sealed class TerrainRingStream : IDisposable
         int count=TerrainWorkerAllocation.UrgentPreemptionCount(allowance,jobs.Count,cancelling,urgent.Count,victims.Length);
         // Multiple urgent requests can free multiple lanes. Never issue more
         // cancellations while previously retired lanes will satisfy demand.
-        for(int i=0;i<count;i++){victims[i].Cancellation.Cancel();CancelledJobs++;}
+        for(int i=0;i<count;i++){RecordScheduling(victims[i].Key,"cancelled","urgent waiting terrain needed worker capacity");victims[i].Cancellation.Cancel();CancelledJobs++;}
     }
 
     private bool BeginPhysicsPreparation(Job job,TerrainRingMeshGeometry.Data data)
@@ -1483,7 +1509,7 @@ public sealed class TerrainRingStream : IDisposable
         priorities.Clear();transfers.Clear();transferReady.Clear();transferScan=null;essentialSurfaceOwners.Clear();essentialSurfaceWork.Clear();essentialDependencyGroups=null;
         requiredSurfaceRegions=Array.Empty<Rect2>();
         priorityRegions.Clear();coverageTiers.Clear();dependencyGroups.Clear();
-        publicationTimings.Clear();publicationLatency.Clear();completionLatencyMilliseconds.Clear();
+        publicationTimings.Clear();publicationLatency.Clear();completionLatencyMilliseconds.Clear();schedulingHistory.Clear();
         entranceGroups=Array.Empty<HashSet<TerrainRingLayout.Patch>>();dependencyCommitted=null;
     }
 }
