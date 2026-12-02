@@ -19,7 +19,8 @@ public partial class TerrainOwnershipRouteCheck:Node
     private ulong start,flight,stopped,nextMove,lastFrame,nextSample,settledSince;
     private int segment=1,steps,visualSamples,visualMisses,peakActive,peakRequested,peakStaged,checks;
     private int physicalSamples,physicalMisses,finalFrames;
-    private long peakWorkingSet;
+    private long peakWorkingSet,peakPrivateBytes;
+    private ulong nextRenderedLog;
     private bool rendered,finishing,physicsAudit;
     private readonly long[] recentered=new long[4];
     private TerrainRingResidency.Selection? previous;
@@ -74,9 +75,21 @@ public partial class TerrainOwnershipRouteCheck:Node
         nextSample=now+1000000;
         using var process=Process.GetCurrentProcess();
         long bytes=process.WorkingSet64;peakWorkingSet=Math.Max(peakWorkingSet,bytes);
+        long privateBytes=process.PrivateMemorySize64;peakPrivateBytes=Math.Max(peakPrivateBytes,privateBytes);
+        long gpuBytes=RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.VideoMemUsed);
+        long staticBytes=(long)OS.GetStaticMemoryUsage();
+        // Emit bounded progress to the owned runner's stdout. Even if the
+        // memory/deadline watchdog terminates the process before a semantic
+        // report, distinguish startup/compiler pressure from movement growth.
+        if(rendered&&now>=nextRenderedLog)
+        {
+            nextRenderedLog=now+5000000;
+            GD.Print($"OWNERSHIP_RENDER_PROGRESS elapsed_ms={(now-start)/1000.0:F0} phase={(flight==0?"startup":stopped==0?"movement":"settle")} steps={steps} active={terrain._active_chunks.Count} staged={terrain._staged.Count} private_mib={privateBytes/1048576.0:F1} working_mib={bytes/1048576.0:F1} static_mib={staticBytes/1048576.0:F1} managed_mib={GC.GetTotalMemory(false)/1048576.0:F1} video_mib={gpuBytes/1048576.0:F1}");
+        }
         samples.Add(new D{["elapsed_ms"]=(now-start)/1000.0,["position"]=camera.GlobalPosition,
             ["active"]=terrain._active_chunks.Count,["requested"]=terrain.RequestedRingPlan?.Patches.Length??0,
-            ["staged"]=terrain._staged.Count,["working_set_bytes"]=bytes,["managed_bytes"]=GC.GetTotalMemory(false),
+            ["staged"]=terrain._staged.Count,["working_set_bytes"]=bytes,["private_bytes"]=privateBytes,
+            ["static_memory_bytes"]=staticBytes,["gpu_video_memory_bytes"]=gpuBytes,["managed_bytes"]=GC.GetTotalMemory(false),
             ["streaming_ms"]=terrain.LastTerrainStreamingMilliseconds,["partition"]=terrain.partition_revision,
             ["committed"]=terrain.committed_revision,["segment"]=segment});
     }
@@ -182,10 +195,33 @@ public partial class TerrainOwnershipRouteCheck:Node
             {
                 // The user's actual report was wireframe at high altitude.
                 // Capture identical settled geometry and camera in both modes.
-                var shadeResult=await Capture(Viewport.DebugDrawEnum.Disabled,"shaded");shaded=shadeResult.Item1;byte[] shade=shadeResult.Item2;
-                var wireResult=await Capture(Viewport.DebugDrawEnum.Wireframe,"wireframe");wireframe=wireResult.Item1;byte[] wire=wireResult.Item2;
-                Require(shade.Length>0&&wire.Length>0&&!shade.AsSpan().SequenceEqual(wire),"Shaded and wireframe captures were absent or indistinguishable");
-                GetViewport().DebugDraw=Viewport.DebugDrawEnum.Disabled;
+                // Suppress the changing HUD only for the paired captures. Its
+                // FPS counter must not be the sole difference between images.
+                var ui=terrain.GetNodeOrNull<CanvasLayer>("../Interface");
+                bool uiVisible=ui?.Visible??false;
+                if(ui is not null)ui.Visible=false;
+                GD.Print($"OWNERSHIP_RENDER_CAPTURE steps={steps} settled_owners={expected} phase=shaded");
+                try
+                {
+                    var shadeResult=await Capture(Viewport.DebugDrawEnum.Disabled,"shaded");shaded=shadeResult.Item1;byte[] shade=shadeResult.Item2;
+                    GD.Print($"OWNERSHIP_RENDER_CAPTURE steps={steps} settled_owners={expected} phase=wireframe");
+                    var wireResult=await Capture(Viewport.DebugDrawEnum.Wireframe,"wireframe");wireframe=wireResult.Item1;byte[] wire=wireResult.Item2;
+                    Require(shade.Length>0&&wire.Length==shade.Length&&!shade.AsSpan().SequenceEqual(wire),"Shaded and wireframe captures were absent or indistinguishable");
+                    Require(shaded["width"].AsInt32()==wireframe["width"].AsInt32()&&shaded["height"].AsInt32()==wireframe["height"].AsInt32(),
+                        "Shaded and wireframe viewport dimensions differ");
+                    int changedPixels=0;
+                    if(shade.Length==wire.Length&&shade.Length%4==0)
+                        for(int i=0;i<shade.Length;i+=4)
+                            if(shade[i]!=wire[i]||shade[i+1]!=wire[i+1]||shade[i+2]!=wire[i+2])changedPixels++;
+                    wireframe["changed_rgb_pixels_from_shaded"]=changedPixels;
+                    Require(changedPixels>0,"Wireframe capture has no differing RGB pixels");
+                    Require(Complete()&&camera.GlobalPosition.DistanceTo(Origin)<.01f,"Terrain or camera changed during final captures");
+                }
+                finally
+                {
+                    GetViewport().DebugDraw=Viewport.DebugDrawEnum.Disabled;
+                    if(ui is not null)ui.Visible=uiVisible;
+                }
             }
             Report();
         }
@@ -210,10 +246,13 @@ public partial class TerrainOwnershipRouteCheck:Node
         string path="res://data/terrain-high-altitude-"+name+".png";
         var saved=image.SavePng(path);
         Require(saved==Error.Ok&&!image.IsEmpty(),"Cannot capture "+name+": "+saved);
-        return (new D{["path"]=path,["viewport_debug_mode"]=(int)debug,["frame_wall_ms"]=Stats(wall),
+        image.Convert(Image.Format.Rgba8);
+        var pixels=image.GetData();
+        return (new D{["path"]=path,["viewport_debug_mode"]=(int)debug,["width"]=image.GetWidth(),["height"]=image.GetHeight(),
+            ["rgba_sha256"]=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(pixels)),["frame_wall_ms"]=Stats(wall),
             ["renderer_gpu_ms"]=Stats(gpu),["renderer_cpu_ms"]=Stats(cpu),
             ["gpu_frame_primitives"]=RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalPrimitivesInFrame),
-            ["gpu_frame_draw_calls"]=RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)},image.GetData());
+            ["gpu_frame_draw_calls"]=RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.TotalDrawCallsInFrame)},pixels);
     }
 
     private static D Stats(List<double> values)
@@ -236,7 +275,7 @@ public partial class TerrainOwnershipRouteCheck:Node
             ["movement_steps"]=steps,["recenter_counts"]=recentered,["visual_samples"]=visualSamples,["visual_misses"]=visualMisses,
             ["first_visual_misses"]=firstMisses,["final_physical_samples"]=physicalSamples,["final_physical_misses"]=physicalMisses,
             ["peak_active"]=peakActive,["peak_staged"]=peakStaged,["peak_requested"]=peakRequested,
-            ["peak_working_set_bytes"]=peakWorkingSet,["sampled_progress"]=samples,
+            ["peak_working_set_bytes"]=peakWorkingSet,["sampled_peak_private_bytes"]=peakPrivateBytes,["sampled_progress"]=samples,
             ["startup_ms"]=flight==0?-1:(flight-start)/1000.0,["movement_ms"]=stopped==0?-1:(stopped-flight)/1000.0,
             ["settle_ms"]=settledSince==0?-1:(settledSince-stopped)/1000.0,
             ["loading_wall_ms"]=Stats(loadingFrameMs),["moving_wall_ms"]=Stats(movingFrameMs),["moving_streaming_ms"]=Stats(movingStreamingMs),

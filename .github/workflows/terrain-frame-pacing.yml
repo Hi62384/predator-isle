@@ -164,7 +164,12 @@ jobs:
           if [ "$ROUTE_MODE" = terrain-high-altitude-rendered ]; then
             sudo apt-get update -qq
             sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri libglx-mesa0
-            LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 PREDATOR_ISLE_TEST_DUMMY_AUDIO=1 xvfb-run -a dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- "$ROUTE_MODE"
+            # This process runs Mesa's software shader compiler/rasterizer, not
+            # a hardware gameplay renderer. Use the existing bounded 5-GiB
+            # software material-suite allowance from terrain-native-validation.
+            # The headless route, normal runtime tests, and all throughput gates
+            # retain their original limits. Do not change route/terrain quality.
+            LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 PREDATOR_ISLE_TEST_DUMMY_AUDIO=1 PREDATOR_ISLE_TEST_MEMORY_MIB=5120 xvfb-run -a dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- "$ROUTE_MODE"
           else
             dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- "$ROUTE_MODE"
           fi
