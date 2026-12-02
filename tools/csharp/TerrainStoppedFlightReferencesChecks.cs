@@ -107,7 +107,24 @@ internal static class TerrainStoppedFlightReferencesChecks
             }
             require(middleField.GetValue(host) is null&&cut.records.Count==1&&retiredRender.Count==1,
                 "Repeated terminal reference release changed surviving borrowed owners");
-            return new D{["obsolete_render_map_released"]=true,["obsolete_cave_cut_released"]=true,
+            // Cancellation before collection must keep the old records alive,
+            // then clear the transaction's own outer references without
+            // disposing a borrowed collision/material resource.
+            using(var abandoned=new CaveSurfaceTransaction())
+            {
+                abandoned.records.Add(record);abandoned.mask_texture=mask;
+                var ticket=new CaveParentCollisionPreparation.Ticket(new Shape3D[]{shape});
+                ticket.RetireTransaction(abandoned);ticket.RetireTransaction(abandoned);
+                require(ticket.Cancelled&&abandoned.records.Count==1&&ticket.Shapes.Length==1,
+                    "Cancellation released a native transaction before collection");
+                ticket.Finish(false);
+                require(ticket.Complete&&ticket.Shapes.Length==0&&abandoned.records.Count==0&&abandoned.mask_texture is null,
+                    "Retired native ticket retained its abandoned transaction");
+                ticket.RetireTransaction(abandoned);
+                require(record.Count==3&&GodotObject.IsInstanceValid(shape)&&GodotObject.IsInstanceValid(mask),
+                    "Abandonment mutated shared records or disposed borrowed resources");
+            }
+            return new D{["retired_native_transaction_released"]=true,["obsolete_render_map_released"]=true,["obsolete_cave_cut_released"]=true,
                 ["borrowed_shape_material_mask_valid"]=true,["collection_required_for_assertions"]=false,
                 ["scope"]="Production middle-preview capture followed by a replaced render map; terminal private-holder release with managed host/old graph/resources deliberately retained. Does not establish native-crash causality."};
         }

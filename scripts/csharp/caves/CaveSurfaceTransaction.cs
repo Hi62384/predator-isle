@@ -39,6 +39,15 @@ public partial class CaveSurfaceTransaction : RefCounted
     internal CaveParentCollisionPreparation? CollisionPreparation {get;init;}
     internal CaveParentCollisionPreparation.Ticket? NativePreparation {get;private set;}
     internal void CancelPreparation()=>NativePreparation?.Cancel();
+    // Discard a stale/failed transaction, never a currently committed cut.
+    // Its ticket takes the last retirement ownership until the native query
+    // is collected (including cancellation before dispatch and shutdown).
+    internal void Abandon()
+    {
+        if(committed)throw new InvalidOperationException("Cannot abandon a committed cave cut.");
+        if(NativePreparation is {} ticket)ticket.RetireTransaction(this);
+        else ReleaseOwnedReferences();
+    }
     private readonly TerrainCollision _collision = new();
     private Vector2I maskOrigin;
     private readonly HashSet<ulong> inheritedParents = new();

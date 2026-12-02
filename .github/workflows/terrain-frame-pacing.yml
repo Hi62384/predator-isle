@@ -79,11 +79,26 @@ jobs:
         run: |
           LIBGL_ALWAYS_SOFTWARE=1 LP_NUM_THREADS=2 xvfb-run -a "$GODOT_BIN" --rendering-method gl_compatibility --rendering-driver opengl3 --path . --audio-driver Dummy --resolution 320x180 --windowed --log-file data/trail-parity.log res://tools/csharp/terrain_trail_parity_check.tscn
       - name: Verify production-scene terrain generation and flight without rasterization
-        timeout-minutes: 5
+        timeout-minutes: 8
         run: |
-          # Two independent warm-flight exits exercise the observed intermittent
-          # native shutdown failure. Preserve all existing route assertions.
+          # Preserve the actual native exit status and every route assertion.
+          # On Linux collect a bounded stack trace from a failing native exit;
+          # never upload raw core dumps or turn a crash into a passing test.
+          command -v gdb >/dev/null || sudo apt-get install -y -qq gdb
+          original_pattern="$(cat /proc/sys/kernel/core_pattern)"
+          trap 'sudo sysctl -w "kernel.core_pattern=$original_pattern" >/dev/null; rm -f "$RUNNER_TEMP"/terrain-flight-core.*' EXIT
+          sudo sysctl -w "kernel.core_pattern=$RUNNER_TEMP/terrain-flight-core.%p" >/dev/null
+          ulimit -c unlimited
+          set +e
           dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- terrain-flight terrain-flight terrain-turn-settle terrain-distance-startup
+          result=$?
+          set -e
+          for core in "$RUNNER_TEMP"/terrain-flight-core.*; do
+            test -f "$core" || continue
+            timeout 60s gdb --batch -ex 'set debuginfod enabled off' -ex 'set pagination off' -ex 'info threads' -ex 'thread apply all bt 30' "$GODOT_BIN" "$core" >"data/terrain-flight-native-${core##*.}.log" 2>&1 || true
+            rm -f "$core"
+          done
+          exit "$result"
       # The software rasterizer takes seconds per frame in the real world.
       # Keep the original integration/performance diagnostic and its coverage
       # assertions, but do not interpret its wall-clock timeout as a hardware
@@ -105,6 +120,7 @@ jobs:
             data/ci-godot-import*.log
             data/frame-pacing-flight.log
             data/frame-pacing-headless.log
+            data/terrain-flight-native-*.log
             data/frame-pacing-turn-settle.log
             data/terrain-distance-startup.log
             data/trail-parity.log
