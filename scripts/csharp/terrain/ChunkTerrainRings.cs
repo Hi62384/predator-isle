@@ -609,12 +609,13 @@ public partial class ChunkTerrain
                 }
             }
             Count(node);Count(node.GetNodeOrNull<MeshInstance3D>("TerrainGrid"));
+            bool groundDrawn=drawn;
             foreach(string name in new[]{"TerrainFeatures","BiomeStructures","SwampWater"})
                 Count(node.GetNodeOrNull<MeshInstance3D>(name));
             if(drawn){visible++;visibleVertices+=vertices;visibleIndices+=indices;visibleSurfaces+=surfaces;visibleTriangles+=triangles;}
             var body=node.GetNodeOrNull<StaticBody3D>("NearTerrainCollision");
             var shape=body?.GetNodeOrNull<CollisionShape3D>("Heightfield");
-            var entry=new D{["key"]=key,["role"]=role,["visible"]=drawn,["node_id"]=(long)node.GetInstanceId(),
+            var entry=new D{["key"]=key,["role"]=role,["visible"]=drawn,["ground_drawn"]=groundDrawn,["node_id"]=(long)node.GetInstanceId(),
                 ["visible_array_vertices"]=vertices,["visible_array_indices"]=indices,["visible_array_surfaces"]=surfaces,
                 ["visible_array_triangles"]=triangles,["physical_ground"]=body is not null&&(body.CollisionLayer&1)!=0&&shape is {Disabled:false,Shape:not null}};
             if(role is "canonical" or "retained_fallback")
@@ -625,7 +626,7 @@ public partial class ChunkTerrain
                     var owned=node.GetMeta("terrain_owned_regions").AsGodotArray();
                     var local=owned.Select(raw=>raw.AsRect2()).ToArray();
                     if(!committedRender.TryGetValue(key,out var product)||!product.Patch.OwnedRegions().SequenceEqual(local))mismatchedMetadata++;
-                    if(drawn)
+                    if(groundDrawn)
                         foreach(var rect in local)actualRegions.Add((key,new Rect2(rect.Position+new Vector2(node.GlobalPosition.X,node.GlobalPosition.Z),rect.Size)));
                     entry["owned_regions"]=owned;
                 }
@@ -693,6 +694,38 @@ public partial class ChunkTerrain
             ["surface_count_note"]="Visible submitted ArrayMesh terrain surfaces and selected sidecars before shader discard/culling; canonical coverage uses actual scene owner metadata, not rasterized pixels. Preview overlap is intentional masked coverage, not proof of visible z-fighting.",
             ["entries"]=entries
         };
+    }
+
+    internal D AuditPublishedGroundIndices()
+    {
+        int checkedMeshes=0,missing=0,mismatched=0,unexpectedDraws=0;
+        long actualIndices=0,expectedIndices=0;
+        var failures=new A();
+        foreach(var pair in _active_chunks)
+        {
+            var key=pair.Key.AsVector3I();var node=pair.Value.As<MeshInstance3D>();
+            if(!committedRender.TryGetValue(key,out var data)){missing++;continue;}
+            var grid=node.GetNodeOrNull<MeshInstance3D>("TerrainGrid");
+            bool cpuDraw=node.Mesh is ArrayMesh&&node.IsVisibleInTree()&&node.Layers!=0;
+            bool gpuDraw=grid?.Mesh is ArrayMesh&&grid.IsVisibleInTree()&&grid.Layers!=0;
+            if(cpuDraw&&gpuDraw)unexpectedDraws++;
+            var mesh=gpuDraw?grid!.Mesh as ArrayMesh:cpuDraw?node.Mesh as ArrayMesh:null;
+            if(mesh is null||mesh.GetSurfaceCount()==0){missing++;continue;}
+            using var arrays=mesh.SurfaceGetArrays(0);
+            var indices=arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+            checkedMeshes++;actualIndices+=indices.Length;expectedIndices+=data.Topology.Indices.Length;
+            if(mesh.SurfaceGetPrimitiveType(0)==Mesh.PrimitiveType.Triangles&&
+                mesh.SurfaceGetArrayLen(0)==data.Topology.VertexCount&&
+                indices.AsSpan().SequenceEqual(data.Topology.Indices.Span))continue;
+            mismatched++;
+            if(failures.Count<16)failures.Add(new D{["key"]=key,["actual_indices"]=indices.Length,
+                ["expected_indices"]=data.Topology.Indices.Length,["actual_vertices"]=mesh.SurfaceGetArrayLen(0),
+                ["expected_vertices"]=data.Topology.VertexCount});
+        }
+        return new D{["checked_meshes"]=checkedMeshes,["missing_meshes"]=missing,["mismatched_meshes"]=mismatched,
+            ["double_drawn_ground_meshes"]=unexpectedDraws,["actual_indices"]=actualIndices,
+            ["expected_indices"]=expectedIndices,["failures"]=failures,
+            ["scope"]="Canonical ground surface index readback (CPU ArrayMesh or shared GPU grid); excludes cave-owned replacement mesh and sidecar geometry."};
     }
 
     public string export_terrain_streaming_report()

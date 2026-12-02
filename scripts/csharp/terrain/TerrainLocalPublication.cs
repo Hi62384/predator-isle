@@ -70,7 +70,17 @@ internal static class TerrainLocalPublication
     {
         var previous=published.ToHashSet();var target=requested.ToHashSet();
         var next=proposed.ToHashSet();
-        if(proposed.Any(p=>!previous.Contains(p)&&!target.Contains(p)))return false;
+        // A remasked remainder is not necessarily the final requested parent.
+        // Accept it only if the exact retained immediate-child transfer can
+        // be reconstructed from the old cut and the child is still requested.
+        foreach(var patch in proposed)
+        {
+            if(previous.Contains(patch)||target.Contains(patch))continue;
+            bool proved=proposed.Any(child=>target.Contains(child)&&!previous.Contains(child)&&
+                TryCellTransfer(published,child,out var transfer)&&transfer.Remainder==patch&&
+                !next.Contains(transfer.Parent));
+            if(!proved)return false;
+        }
         var removed=published.Where(p=>!next.Contains(p)).ToArray();
         if(removed.Length==0)return true;
         Rectangle[] Regions(TerrainRingLayout.Patch p)=>p.OwnedRegions().Select(r=>

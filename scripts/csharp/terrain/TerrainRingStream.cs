@@ -523,7 +523,7 @@ public sealed class TerrainRingStream : IDisposable
     private Task<Prepared>? preparation;
     private TerrainRingMeshGeometry.Data[] committedSources=Array.Empty<TerrainRingMeshGeometry.Data>(),preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();
     private long committedSourceRevision=-1;
-    private (long Generation,int Ready,int Published,bool AllowLocal,long EntranceVersion,long TransferRevision,long ProtectionVersion)? lastPreparationAttempt;
+    private (long Generation,int Ready,int Published,bool AllowLocal,long EntranceVersion,long TransferRevision,long ProtectionVersion,bool MayRetire)? lastPreparationAttempt;
     public long LocalPublications{get;private set;}
     public bool AllowLocalPublication{get;set;}=true;
     public bool IsNearbyPublished
@@ -762,9 +762,25 @@ public sealed class TerrainRingStream : IDisposable
         }
         requested=plan;revision=sourceRevision;resolution=subdivisions;generation++;
         publishedCount=committed?.Patches.Length??0;LastError="";
-        wanted.Clear();wantedByTile.Clear();pending.Clear();transfers.Clear();transferReady.Clear();
+        wanted.Clear();wantedByTile.Clear();pending.Clear();
         transferScan=null;transferRevision++;
         foreach(var patch in plan.Patches){var key=KeyFor(patch);wanted.Add(key);wantedByTile[patch.Key]=key;}
+        if(!compatibleRequest||committed is null||committedSourceRevision!=revision||committedResolution!=resolution)
+        {transfers.Clear();transferReady.Clear();}
+        else
+        {
+            foreach(var key in transfers.Keys.ToArray())
+            {
+                var transfer=transfers[key];
+                if(!wanted.Contains(KeyFor(transfer.Child))||
+                    RequiredSurfaceSupport(transfer.Child)||RequiredSurfaceSupport(transfer.Parent)||
+                    !TerrainLocalPublication.TryCellTransfer(committed.Patches,transfer.Child,out var current)||current!=transfer)
+                {transfers.Remove(key);transferReady.Remove(key);continue;}
+                if(wanted.Contains(key)&&transferReady.Remove(key,out var promoted))ready[key]=promoted;
+                if(!wanted.Contains(key)&&ready.TryGetValue(key,out var retained))transferReady[key]=retained;
+                if(!wanted.Contains(key)&&!HasTransferProduct(key)&&!jobs.ContainsKey(key))pending.Add(key);
+            }
+        }
         foreach(var job in jobs.Values)if(!WorkWanted(job.Key)&&!prefetch.Contains(job.Key)&&!flightQueue.Contains(job.Key)&&!ReusableJob(job.Key)&&!job.Cancellation.IsCancellationRequested){job.Cancellation.Cancel();CancelledJobs++;}
         foreach(var key in ready.Keys.ToArray())if(!wanted.Contains(key))
         {
@@ -777,7 +793,8 @@ public sealed class TerrainRingStream : IDisposable
         if(newSource){sharedSamples=new();groundCells=new();foreach(var item in idle)item.Builder.Dispose();idle.Clear();foreach(var key in cache.Keys.Where(k=>k.SourceRevision!=sourceRevision).ToArray())RemoveCache(key);}
         sharedSamples.Protect(plan.Camera.X,plan.Camera.Y,plan.BaseSize*2+2);
         ulong requestedAt=Time.GetTicksUsec();
-        var visible=committedSourceRevision==revision?committed?.Patches.ToHashSet():null;
+        var visible=committedSourceRevision==revision&&committedResolution==resolution?committed?.Patches.ToHashSet():null;
+        var retainedSources=visible is null?null:committedSources.ToDictionary(data=>KeyFor(data.Patch));
         foreach(var key in wanted)
         {
             if(visible?.Contains(key.Patch)==true)publicationTimings.Remove(key);
@@ -788,6 +805,8 @@ public sealed class TerrainRingStream : IDisposable
                     RecordReady(key,requestedAt,0,true,false);
                 continue;
             }
+            if(retainedSources is not null&&retainedSources.TryGetValue(key,out var activeProduct))
+            {ready[key]=activeProduct;RecordReady(key,requestedAt,0,true,true);continue;}
             if(jobs.TryGetValue(key,out var job)&&!job.Cancellation.IsCancellationRequested)continue;
             if(cache.TryGetValue(key,out var entry)){ready[key]=entry.Data;RecordReady(key,requestedAt,0,true,false);Touch(entry);CacheHits++;RingCacheHits[Math.Clamp(key.Patch.Key.Z,0,3)]++;if(prefetched.Remove(key))PrefetchHits++;}else{pending.Add(key);CacheMisses++;RingCacheMisses[Math.Clamp(key.Patch.Key.Z,0,3)]++;}
         }
@@ -1335,7 +1354,8 @@ public sealed class TerrainRingStream : IDisposable
         if(RunningJobs>=allowance&&(!ConcurrentPublication||!complete&&!local))return;
         EnsurePriorities();
         if(local)RefreshCellTransfers();
-        var stamp=(generation,available,publishedCount,AllowLocalPublication,EntranceSupportVersion,transferRevision,publicationProtectionRevision);
+        bool retireObsolete=IsNearbyPublished;
+        var stamp=(generation,available,publishedCount,AllowLocalPublication,EntranceSupportVersion,transferRevision,publicationProtectionRevision,retireObsolete);
         if(lastPreparationAttempt==stamp)return;
         lastPreparationAttempt=stamp;
         var desired=requested;var prior=committed;var originals=committedSources;
@@ -1343,7 +1363,6 @@ public sealed class TerrainRingStream : IDisposable
         var ranked=desired.Patches.OrderBy(p=>KeyFor(p),Comparer<Key>.Create(CompareWork)).ToArray();
         var publicationGroups=entranceGroups;
         var protectedOwners=ranked.Concat(prior?.Patches??Array.Empty<TerrainRingLayout.Patch>()).Where(IsProtectedPublicationOwner).ToHashSet();
-        bool retireObsolete=IsNearbyPublished;
         int readyBudget=Math.Clamp(MaximumWorkers*2,1,8);
         // Only a ready remask and its ready child enter the atomic cut. Other
         // independent transactions can prepare while this mask is generating.
