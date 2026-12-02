@@ -63,7 +63,7 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["terrain-turn-settle"]=("res://tools/csharp/terrain_flight_observed.tscn","terrain-turn-settle",new[]{"frame-pacing","frame-pacing-fixture","warm","audit-ground","long-flight","turn","settle","flight-evidence-label=terrain-turn-settle"},false,true,300),
     ["terrain-distance-startup"]=("res://tools/csharp/terrain_flight_check.tscn","terrain-outer-distance-startup",new[]{"five-layers"},false,true,300),
     ["terrain-high-altitude-route"]=("res://tools/csharp/terrain_ownership_route_check.tscn","terrain-high-altitude-route",new[]{"terrain-streaming-history"},false,true,420),
-    ["terrain-high-altitude-rendered"]=("res://tools/csharp/terrain_ownership_route_check.tscn","terrain-high-altitude-rendered",new[]{"ownership-route-rendered","terrain-streaming-history"},true,false,600)
+    ["terrain-high-altitude-rendered"]=("res://tools/csharp/terrain_ownership_route_check.tscn","terrain-high-altitude-rendered",new[]{"ownership-route-rendered","terrain-streaming-history"},true,true,600)
 };
 string[] modes = args.Length == 0 || args.SequenceEqual(new[] { "all" }) ? new[] { "blob", "authority", "lifecycle", "rings", "sampling", "gpu-pipeline", "collision", "gpu-queues", "gpu-sampler", "gpu-terrain", "general", "field", "worker", "network", "discovery", "samplers", "placement", "tissue", "beach", "coast", "tropical", "startup" } : args;
 static bool IsCaveScene(string mode) => mode.StartsWith("gpu-cave-scene-",StringComparison.Ordinal)

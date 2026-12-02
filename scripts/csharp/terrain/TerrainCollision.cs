@@ -20,9 +20,15 @@ public partial class TerrainCollision : RefCounted
 
     private void InstallRingGround(CollisionShape3D node,Mesh mesh,D data)
     {
-        if(mesh.HasMeta("ring_ground_shape")&&mesh.GetMeta("ring_ground_shape").As<ConcavePolygonShape3D>() is {} prepared)
+        if(mesh.HasMeta("ring_ground_shape"))
         {
-            node.Shape=prepared;node.Position=Vector3.Zero;node.Scale=Vector3.One;GroundShapeHits++;return;
+            // GetMeta returns an owning native Variant; the Shape property
+            // acquires its own reference. Never leave a temporary owner to GC.
+            using var reference=mesh.GetMeta("ring_ground_shape");
+            if(reference.As<ConcavePolygonShape3D>() is {} prepared)
+            {
+                node.Shape=prepared;node.Position=Vector3.Zero;node.Scale=Vector3.One;GroundShapeHits++;return;
+            }
         }
         long identity=mesh.GetMeta("ring_ground_revision",0L).AsInt64();
         if(identity!=0&&groundShapes.TryGetValue(identity,out var cached))
@@ -367,6 +373,14 @@ public partial class TerrainCollision : RefCounted
         }
         uint layer=enabled?1u:0u;
         if(body.CollisionLayer!=layer)body.CollisionLayer=layer;
+    }
+    internal static void DetachFlightGround(Node3D node)
+    {
+        var body=node.GetNodeOrNull<StaticBody3D>("FlightGroundCollision");
+        if(body is null)return;
+        body.CollisionLayer=0;body.CollisionMask=0;
+        var collision=body.GetNodeOrNull<CollisionShape3D>("Ground");
+        if(collision is not null){collision.Disabled=true;collision.Shape=null;}
     }
     private static ConcavePolygonShape3D Concave(Vector3[] faces, bool backface = false)
     {

@@ -22,6 +22,7 @@ internal static class TerrainStoppedFlightReferencesChecks
         var previewField=typeof(ChunkTerrain).GetField("lastPreviewState",flags)!;
         var update=typeof(ChunkTerrain).GetMethod("UpdateMiddleSurface",flags)!;
         var release=typeof(ChunkTerrain).GetMethod("ReleaseFlightReferences",flags)!;
+        var detach=typeof(ChunkTerrain).GetMethod("ReleaseLiveTerrainCollision",flags)!;
         using var host=new ChunkTerrain{nested_rings=true,_teleport_pending=true};
         using var stream=new CaveStreamer{host=host};
         using var cut=new CaveSurfaceTransaction();
@@ -72,6 +73,38 @@ internal static class TerrainStoppedFlightReferencesChecks
                 GodotObject.IsInstanceValid(mask)&&mask.GetWidth()==2&&mask.GetHeight()==2,
                 "Terminal cache release disposed or changed borrowed native resources");
             release.Invoke(host,null);
+            // Nodes are not in the live tree here. The real terminal path
+            // must remove body references even from detached pooled owners.
+            using(var activeNode=new MeshInstance3D())
+            using(var stagedNode=new MeshInstance3D())
+            using(var pooledNode=new MeshInstance3D())
+            {
+                var nodes=new[]{activeNode,stagedNode,pooledNode};
+                try
+                {
+                    foreach(var node in nodes)
+                    {
+                        var body=new StaticBody3D{Name="NearTerrainCollision",CollisionLayer=1,CollisionMask=1};
+                        body.AddChild(new CollisionShape3D{Name="Heightfield",Shape=shape});node.AddChild(body);
+                        TerrainCollision.SetFlightGround(node,shape,true);
+                    }
+                    host._active_chunks[Vector3I.Zero]=activeNode;
+                    host._staged[Vector3I.Right]=stagedNode;host._chunk_pool.Add(pooledNode);
+                    detach.Invoke(host,null);detach.Invoke(host,null);
+                    foreach(var node in nodes)
+                        require(node.GetNode<StaticBody3D>("NearTerrainCollision").CollisionLayer==0&&
+                            node.GetNode<CollisionShape3D>("NearTerrainCollision/Heightfield").Shape is null&&
+                            node.GetNode<CollisionShape3D>("FlightGroundCollision/Ground").Shape is null,
+                            "Terminal cleanup retained native terrain or preview collision references.");
+                    require(GodotObject.IsInstanceValid(shape)&&shape.GetFaces().SequenceEqual(faces),
+                        "Terminal collision detachment disposed or changed a shared borrowed shape.");
+                }
+                finally
+                {
+                    host._active_chunks.Clear();host._staged.Clear();host._chunk_pool.Clear();
+                    foreach(var node in nodes)node.Free();
+                }
+            }
             require(middleField.GetValue(host) is null&&cut.records.Count==1&&retiredRender.Count==1,
                 "Repeated terminal reference release changed surviving borrowed owners");
             return new D{["obsolete_render_map_released"]=true,["obsolete_cave_cut_released"]=true,

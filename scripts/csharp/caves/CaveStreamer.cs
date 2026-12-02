@@ -743,7 +743,20 @@ public partial class CaveStreamer : Node3D
         interestField?.Dispose();interestField=null;interestBundleId=-1;interestPending=false;PendingRimColumns=new();
         compiledFields.Clear();
         _jobs.Clear();_ready.Clear();_idle.Clear();_surface_batch=null;_surface_request=new();_surface_build_pending=false;_surface_transaction?.reset();clear_surface_staging();_frontiers.Synchronize(_cells,false,false);
-        foreach(var value in _cells.Values){var node=value.As<Node3D>();if(Valid(node))node!.GetNode<StaticBody3D>("CaveCollision").CollisionLayer=0;}_cells.Clear();
+        // All native tickets have joined and committed parents were restored.
+        // Remove the scene's remaining collision references explicitly.
+        using(var cells=(A)_cells.Values)
+            for(int i=0;i<cells.Count;i++)
+            {
+                using var value=cells[i];var node=value.As<Node3D>();
+                if(!Valid(node))continue;
+                var body=node!.GetNodeOrNull<StaticBody3D>("CaveCollision");
+                if(body is null)continue;
+                body.CollisionLayer=0;body.CollisionMask=0;
+                foreach(var child in body.GetChildren())
+                    if(child is CollisionShape3D shape){shape.Disabled=true;shape.Shape=null;}
+            }
+        _cells.Clear();
         foreach(var transaction in transactions)transaction.ReleaseOwnedReferences();
         _surface_transaction=null;_surface_snapshot=new();_rebuild_nodes=new();_surface_owned=new();_surface_columns=new();
         // These completed products may still hold large native packed arrays
@@ -1077,9 +1090,11 @@ public partial class CaveStreamer : Node3D
                 _renderer.matches(new D{["sources"]=ringRebindSources!},parents,ringRebind.columns) &&
                 ringRebind.commit())
             {
+                var superseded=_surface_transaction;
                 _surface_transaction = ringRebind;
                 _surface_snapshot["sources"] = ringRebindSources!;
                 clear_surface_staging();
+                ReleaseSupersededCut(superseded);
             }
             else ringRebind.CancelPreparation();
             ringRebind=null;ringRebindSources=null;ringRebindPublication=-1;
@@ -1110,6 +1125,13 @@ public partial class CaveStreamer : Node3D
             }
         }
         if(_surface_transaction!=null)foreach(var value in parents)_surface_transaction.apply_node(value.As<MeshInstance3D>());
+    }
+    private static void ReleaseSupersededCut(CaveSurfaceTransaction? transaction)
+    {
+        // A committed successor has already inherited its own record refs.
+        // Do not mutate those shared values or release a running native ticket.
+        if(transaction is {committed:false}&&transaction.NativePreparation is not {Complete:false})
+            transaction.ReleaseOwnedReferences();
     }
     public void apply_parent(MeshInstance3D node)=>_surface_transaction?.apply_node(node);
     public void release_parent(MeshInstance3D node)=>_surface_transaction?.release_node(node);
@@ -1847,7 +1869,10 @@ public partial class CaveStreamer : Node3D
             var result=value.AsGodotDictionary();var key=result["key"].AsVector3I();var node=retained.ContainsKey(key)?retained[key].As<MeshInstance3D>():null;var old=_cells.ContainsKey(key)?_cells[key].As<MeshInstance3D>():null;
             if(Valid(old)&&old!=node){old!.Visible=false;old.GetNode<StaticBody3D>("CaveCollision").CollisionLayer=0;old.QueueFree();}_cells[key]=ObjectValue(node);_surface_owned[key]=true;
         }
-        _surface_transaction=transaction;_surface_columns=data["columns"].AsGodotDictionary().Duplicate();_surface_snapshot=snapshot;_last_plan=Vector3.Inf;surface_status="active";_frontiers_dirty=true;refresh_frontiers();
+        var superseded=_surface_transaction;
+        _surface_transaction=transaction;
+        if(!ReferenceEquals(superseded,transaction))ReleaseSupersededCut(superseded);
+        _surface_columns=data["columns"].AsGodotDictionary().Duplicate();_surface_snapshot=snapshot;_last_plan=Vector3.Inf;surface_status="active";_frontiers_dirty=true;refresh_frontiers();
         if(transaction.committed&&ReferenceEquals(transaction,_surface_prepared)&&stagedBorderPreparation is {} borders)
         {
             stagedBorderPreparation=null;

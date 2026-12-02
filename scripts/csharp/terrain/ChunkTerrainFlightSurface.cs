@@ -116,7 +116,8 @@ public partial class ChunkTerrain
                  Math.Max(Math.Abs(cell.X-ahead.X),Math.Abs(cell.Y-ahead.Y))<=1 ||
                  Math.Max(Math.Abs(cell.X-center.X),Math.Abs(cell.Y-center.Y))<=2 && !CommittedCell(cell.X,cell.Y)) &&
                  !caves.Any(c=>c.DeferFinePreview(key)))))continue;
-            var node=flightNodes[cell].Node;node.Hide();node.QueueFree();flightNodes.Remove(cell);
+            var node=flightNodes[cell].Node;TerrainCollision.DetachFlightGround(node);
+            node.Hide();node.QueueFree();flightNodes.Remove(cell);
             SetFlightCell(cell,false);changed=coverageChanged=true;
         }
         flightRevision=ringSourceRevision;
@@ -276,10 +277,7 @@ public partial class ChunkTerrain
         foreach(var tile in flightNodes.Values)
         {
             if(!GodotObject.IsInstanceValid(tile.Node))continue;
-            var body=tile.Node.GetNodeOrNull<StaticBody3D>("FlightGroundCollision");
-            if(body is null)continue;
-            body.CollisionLayer=0;
-            body.GetNode<CollisionShape3D>("Ground").Shape=null;
+            TerrainCollision.DetachFlightGround(tile.Node);
         }
         flightNodes.Clear();middleNodes.Clear();middleSources.Clear();middleDraw.Clear();middleNeighbors.Clear();middleMasks.Clear();middleIndices.Clear();
         committedCellOwners.Clear();committedCellOwnerRevision=null;committedRender.Clear();

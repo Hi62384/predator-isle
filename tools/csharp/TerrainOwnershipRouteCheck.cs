@@ -21,7 +21,9 @@ public partial class TerrainOwnershipRouteCheck:Node
     private int physicalSamples,physicalMisses,finalFrames;
     private long peakWorkingSet,peakPrivateBytes;
     private ulong nextRenderedLog;
-    private bool rendered,finishing,physicsAudit;
+    private bool rendered,finishing,physicsAudit,sampledRendering;
+    private int renderedSpatialSamples;
+    private readonly List<double> sampledRenderMs=new();
     private readonly long[] recentered=new long[4];
     private TerrainRingResidency.Selection? previous;
     private readonly List<double> movingFrameMs=new(),movingStreamingMs=new(),loadingFrameMs=new();
@@ -38,6 +40,12 @@ public partial class TerrainOwnershipRouteCheck:Node
             RenderingServer.SetDebugGenerateWireframes(true);
             RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(),true);
             DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
+            // Mesa llvmpipe took >150 seconds to render the loading frames
+            // for a cut whose simulation completes in seconds. Separate the
+            // simulation and rasterization workloads, without reducing any
+            // ring, terrain detail, spatial route or coverage assertion.
+            sampledRendering=OS.GetEnvironment("LIBGL_ALWAYS_SOFTWARE")=="1";
+            if(sampledRendering)RenderingServer.RenderLoopEnabled=false;
         }
         var world=GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
         terrain=world.GetNode<ChunkTerrain>("Terrain");
@@ -129,11 +137,18 @@ public partial class TerrainOwnershipRouteCheck:Node
                     visualMisses++;
                     if(firstMisses.Count<32)firstMisses.Add(new D{["position"]=camera.GlobalPosition,["cell"]=point,["time_ms"]=(now-flight)/1000.0});
                 }
-                if(segment>=Waypoints.Length){stopped=now;return;}
+                if(sampledRendering)
+                {
+                    ulong drawStart=Time.GetTicksUsec();
+                    RenderingServer.ForceDraw();
+                    sampledRenderMs.Add((Time.GetTicksUsec()-drawStart)/1000.0);
+                    renderedSpatialSamples++;
+                }
+                if(segment>=Waypoints.Length){stopped=Time.GetTicksUsec();return;}
                 var pointTo=Waypoints[segment];var direction=pointTo-camera.GlobalPosition;
                 if(direction.Length()<=Step){camera.GlobalPosition=pointTo;segment++;}
                 else camera.GlobalPosition+=direction.Normalized()*Step;
-                steps++;nextMove=now+160000;
+                steps++;nextMove=Time.GetTicksUsec()+160000;
             }
             return;
         }
@@ -193,6 +208,12 @@ public partial class TerrainOwnershipRouteCheck:Node
             Require(peakActive<=Math.Max(expected,peakRequested)*2,"Active canonical residency exceeded its two-cut bound");
             if(rendered)
             {
+                if(sampledRendering)
+                {
+                    Require(renderedSpatialSamples==visualSamples/9&&renderedSpatialSamples==steps+1,
+                        "Software rasterization omitted one or more fixed route positions.");
+                    RenderingServer.RenderLoopEnabled=true;
+                }
                 // The user's actual report was wireframe at high altitude.
                 // Capture identical settled geometry and camera in both modes.
                 // Suppress the changing HUD only for the paired captures. Its
@@ -266,6 +287,10 @@ public partial class TerrainOwnershipRouteCheck:Node
     }
 
     private void Fail(string reason){finishing=true;SetProcess(false);failures.Add(reason);Report();}
+    public override void _ExitTree()
+    {
+        if(sampledRendering)RenderingServer.RenderLoopEnabled=true;
+    }
     private void Report()
     {
         bool passed=failures.Count==0;
@@ -282,8 +307,10 @@ public partial class TerrainOwnershipRouteCheck:Node
             ["inventory"]=finalInventory,["ground_index_audit"]=meshAudit,["final_progress"]=terrain.get_ring_progress(),
             ["shaded_capture"]=shaded,["wireframe_capture"]=wireframe,["renderer"]=RenderingServer.GetCurrentRenderingMethod(),
             ["adapter"]=RenderingServer.GetVideoAdapterName(),["display"]=DisplayServer.GetName(),
-            ["rendered"]=rendered,["failures"]=failures,
-            ["scope"]="Saved main scene at reported coordinates; same fixed 160m spatial samples and production settings. Headless wall frame rates are not rendered FPS; software-rendered frame timing is not hardware performance. Moving visual coverage and final actual collision/mesh index checks are separate."
+            ["rendered"]=rendered,["sampled_software_rendering"]=sampledRendering,
+            ["rendered_spatial_samples"]=renderedSpatialSamples,["sampled_render_call_ms"]=Stats(sampledRenderMs),
+            ["failures"]=failures,
+            ["scope"]="Saved main scene at reported coordinates; same fixed 160m spatial samples and production settings. For Mesa software mode, render each spatial sample explicitly and measure continuous shaded/wireframe frames after settlement. Loading and between-sample logic are not continuously rasterized. Headless and sampled simulation wall times are not rendered FPS; final continuous software frame timing is not hardware performance. Moving coverage and final actual collision/mesh index checks are separate."
         };
         MigrationEvidence.Write(mode,checks,passed,evidence,passed?"":string.Join("; ",failures.Select(v=>v.AsString())));
         GD.Print("TERRAIN_OWNERSHIP_ROUTE "+mode+" passed="+passed+" steps="+steps+" visual_misses="+visualMisses+" final_collision_misses="+physicalMisses);

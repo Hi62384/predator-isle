@@ -81,7 +81,9 @@ jobs:
       - name: Verify production-scene terrain generation and flight without rasterization
         timeout-minutes: 5
         run: |
-          dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- terrain-flight terrain-turn-settle terrain-distance-startup
+          # Two independent warm-flight exits exercise the observed intermittent
+          # native shutdown failure. Preserve all existing route assertions.
+          dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- terrain-flight terrain-flight terrain-turn-settle terrain-distance-startup
       # The software rasterizer takes seconds per frame in the real world.
       # Keep the original integration/performance diagnostic and its coverage
       # assertions, but do not interpret its wall-clock timeout as a hardware
