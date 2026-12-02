@@ -17,7 +17,6 @@ config/icon="res://icon.svg"
 
 [autoload]
 
-; First root child: Godot frees root children in reverse creation order.
 RuntimeShutdownBarrier="*res://scripts/csharp/RuntimeShutdownBarrier.cs"
 
 [display]
