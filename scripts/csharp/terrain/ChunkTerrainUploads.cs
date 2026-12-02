@@ -71,7 +71,11 @@ public partial class ChunkTerrain
         else mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,null,null,(Mesh.ArrayFormat)flags);
         if(gridData is not null){mesh.SetMeta("collision_data",gridData.Collision);mesh.SetMeta("edge_profiles",new D());
             if(gridData.AuthoritativeGround.Count>0)mesh.SetMeta("ring_ground_revision",gridData.GroundRevision);
-            if(gridData.PreparedGroundShape is {} shape)mesh.SetMeta("ring_ground_shape",shape);}
+            if(gridData.PreparedGroundShape is {} shape)
+            {
+                using Variant reference=shape;
+                mesh.SetMeta("ring_ground_shape",reference);
+            }}
         else{mesh.SetMeta("collision_data",result!["collision_data"]);mesh.SetMeta("edge_profiles",result!["edge_profiles"]);}
         if(gridData?.GpuPage is null&&_cave_streamer is not null&&key.Z<=1)mesh.SetMeta("terrain_cpu_arrays",arrays);
         surfaceEnd=Time.GetTicksUsec();

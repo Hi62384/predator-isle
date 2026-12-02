@@ -360,6 +360,11 @@ public partial class ChunkTerrain : Node3D
         foreach(var builder in _idle_builders)builder.Dispose();
         _idle_builders.Clear();_jobs.Clear();_workerOutcomes.Clear();
         authorityCaves.Clear();authorityActors.Clear();
+        // Cave rollback and all native/numerical queries are finished. Detach
+        // the actual scene's body references before dropping the maps. Merely
+        // abandoning these wrappers leaves active Jolt shape owners to the
+        // engine/managed teardown ordering at application exit.
+        ReleaseLiveTerrainCollision();
         ReleaseFlightReferences();
         ringGpuGrids.Clear();_collision.ClearGroundShapeCache();
         _ready_chunks.Clear();_mesh_cache.Clear();_ready_cut_cache.Clear();

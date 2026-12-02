@@ -29,6 +29,18 @@ internal static class TerrainWorkerAllocation
         return underground&&!urgentTerrain?Math.Max(1,capacity/2):1;
     }
 
+    // Cancel only the number of occupied, preemptible slots needed for
+    // distinct urgent requests after existing cancellations have drained.
+    internal static int UrgentPreemptionCount(int capacity,int running,int cancelling,int urgentWaiting,int eligible)
+    {
+        int remaining=Math.Max(0,running-cancelling);
+        int target=Math.Min(Math.Max(0,capacity),Math.Max(0,urgentWaiting));
+        // If capacity has contracted, first account for the excess running
+        // workers; cancellation cannot make more than capacity lanes runnable.
+        int needed=Math.Max(0,remaining-Math.Max(0,capacity-target));
+        return Math.Min(Math.Max(0,eligible),Math.Min(remaining,Math.Max(0,needed)));
+    }
+
     // A clipped parent collider completes already generated terrain. Protect
     // one existing slot from distant numerical refills without enlarging the
     // allowance used by cave discovery or entrance preview jobs.

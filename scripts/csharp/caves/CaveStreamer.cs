@@ -743,7 +743,20 @@ public partial class CaveStreamer : Node3D
         interestField?.Dispose();interestField=null;interestBundleId=-1;interestPending=false;PendingRimColumns=new();
         compiledFields.Clear();
         _jobs.Clear();_ready.Clear();_idle.Clear();_surface_batch=null;_surface_request=new();_surface_build_pending=false;_surface_transaction?.reset();clear_surface_staging();_frontiers.Synchronize(_cells,false,false);
-        foreach(var value in _cells.Values){var node=value.As<Node3D>();if(Valid(node))node!.GetNode<StaticBody3D>("CaveCollision").CollisionLayer=0;}_cells.Clear();
+        // All native tickets have joined and committed parents were restored.
+        // Remove the scene's remaining collision references explicitly.
+        using(var cells=(A)_cells.Values)
+            for(int i=0;i<cells.Count;i++)
+            {
+                using var value=cells[i];var node=value.As<Node3D>();
+                if(!Valid(node))continue;
+                var body=node!.GetNodeOrNull<StaticBody3D>("CaveCollision");
+                if(body is null)continue;
+                body.CollisionLayer=0;body.CollisionMask=0;
+                foreach(var child in body.GetChildren())
+                    if(child is CollisionShape3D shape){shape.Disabled=true;shape.Shape=null;}
+            }
+        _cells.Clear();
         foreach(var transaction in transactions)transaction.ReleaseOwnedReferences();
         _surface_transaction=null;_surface_snapshot=new();_rebuild_nodes=new();_surface_owned=new();_surface_columns=new();
         // These completed products may still hold large native packed arrays
@@ -892,6 +905,17 @@ public partial class CaveStreamer : Node3D
             };
         }
     }
+    // A speculative independent terrain cut must not disturb a pending
+    // rebind, its native tickets, or a currently visible mouth. Compare only
+    // real main-thread parent identities and ownership; no state is mutated.
+    internal bool CanPublishUnrelatedParents(A nodes)
+    {
+        if(Teleport||stopped)return false;
+        using var affected=_detail_columns.Duplicate();
+        foreach(var key in _surface_columns.Keys)affected[key]=true;
+        return _renderer.SameParents(active_parent_nodes(),nodes,affected);
+    }
+
     public bool partition_ready(A nodes)
     {
         _close_surface_on_partition=false;
@@ -1020,7 +1044,7 @@ public partial class CaveStreamer : Node3D
         return parentCollision.Dispatch(1);
     }
     private void CancelRingRebind()
-    {if(ringRebind is not null)ringRebindCancellations++;ringRebind?.CancelPreparation();ringRebind=null;ringRebindSources=null;ringRebindPublication=-1;}
+    {if(ringRebind is not null){ringRebindCancellations++;ringRebind.Abandon();}ringRebind=null;ringRebindSources=null;ringRebindPublication=-1;}
     private bool RebindRingParents(A nodes)
     {
         ringRebindResult=RingRebindResult.NoCommittedCut;
@@ -1050,7 +1074,7 @@ public partial class CaveStreamer : Node3D
         };
         ringRebindResult=RingRebindResult.PreparationRejected;
         if (!next.prepare(parents, current.patches, _surface_columns, new Vector2(_protected_point.X,_protected_point.Z), current))
-            return false;
+        {next.Abandon();return false;}
         ringRebind = next;
         ringRebindSources = sources;
         ringRebindPublication=(host as ChunkTerrain)?.RingPublicationGeneration??-1;
@@ -1066,11 +1090,13 @@ public partial class CaveStreamer : Node3D
                 _renderer.matches(new D{["sources"]=ringRebindSources!},parents,ringRebind.columns) &&
                 ringRebind.commit())
             {
+                var superseded=_surface_transaction;
                 _surface_transaction = ringRebind;
                 _surface_snapshot["sources"] = ringRebindSources!;
                 clear_surface_staging();
+                ReleaseSupersededCut(superseded);
             }
-            else ringRebind.CancelPreparation();
+            else ringRebind.Abandon();
             ringRebind=null;ringRebindSources=null;ringRebindPublication=-1;
         }
         if(_close_surface_on_partition){close_surface();_close_surface_on_partition=false;_rebuild_nodes=new();_rebuild_columns=new();}
@@ -1100,17 +1126,23 @@ public partial class CaveStreamer : Node3D
         }
         if(_surface_transaction!=null)foreach(var value in parents)_surface_transaction.apply_node(value.As<MeshInstance3D>());
     }
+    private static void ReleaseSupersededCut(CaveSurfaceTransaction? transaction)
+    {
+        // A committed successor has already inherited its own record refs.
+        // Do not mutate those shared values or release a running native ticket.
+        if(transaction is {committed:false})transaction.Abandon();
+    }
     public void apply_parent(MeshInstance3D node)=>_surface_transaction?.apply_node(node);
     public void release_parent(MeshInstance3D node)=>_surface_transaction?.release_node(node);
     public void clear_surface_staging()
-    {stagedBorderPreparation?.Clear();stagedBorderPreparation=null;stagedCellUpload?.Dispose();stagedCellUpload=null;_surface_prepared?.CancelPreparation();foreach(var value in Get(_surface_staging,"nodes",new A()).AsGodotArray()){var node=value.As<Node>();if(Valid(node))node!.QueueFree();}_surface_staging=new();_surface_prepared=null;}
+    {stagedBorderPreparation?.Clear();stagedBorderPreparation=null;stagedCellUpload?.Dispose();stagedCellUpload=null;if(_surface_prepared is {committed:false} prepared)prepared.Abandon();foreach(var value in Get(_surface_staging,"nodes",new A()).AsGodotArray()){var node=value.As<Node>();if(Valid(node))node!.QueueFree();}_surface_staging=new();_surface_prepared=null;}
     public double surface_distance(Vector3 point)
     {double distance=double.PositiveInfinity;var p=new Vector2(point.X,point.Z);foreach(var value in _surface_columns.Keys){var origin=(Vector2)value.AsVector2I()*64;distance=Math.Min(distance,p.DistanceTo(p.Clamp(origin,origin+Vector2.One*64)));}return distance;}
     public void close_surface()
     {
         CancelRingRebind();
-        _surface_transaction?.reset();foreach(var key in _surface_owned.Keys){var node=_cells.ContainsKey(key)?_cells[key].As<Node>():null;if(Valid(node))node!.QueueFree();_cells.Remove(key);}
-        _surface_transaction=null;_surface_owned.Clear();_surface_columns.Clear();_surface_snapshot=new();_last_plan=Vector3.Inf;_frontiers_dirty=true;refresh_frontiers();
+        var retired=_surface_transaction;retired?.reset();foreach(var key in _surface_owned.Keys){var node=_cells.ContainsKey(key)?_cells[key].As<Node>():null;if(Valid(node))node!.QueueFree();_cells.Remove(key);}
+        _surface_transaction=null;retired?.Abandon();_surface_owned.Clear();_surface_columns.Clear();_surface_snapshot=new();_last_plan=Vector3.Inf;_frontiers_dirty=true;refresh_frontiers();
     }
     private D RetainedSurfaceColumns(Vector3 point)=>
         RetainedSurfaceColumns(point,_surface_columns,_surface_transaction?.committed==true);
@@ -1574,7 +1606,7 @@ public partial class CaveStreamer : Node3D
         if(initialUpload is null)return;
         initialUpload.Borders.Clear();
         initialUpload.PendingNode?.Dispose();
-        initialUpload.Transaction?.CancelPreparation();
+        initialUpload.Transaction?.Abandon();
         foreach(var item in initialUpload.Nodes)item.As<Node>().QueueFree();
         initialUpload=null;
     }
@@ -1631,7 +1663,7 @@ public partial class CaveStreamer : Node3D
         {
             // The entrance meshes remain hidden and reusable. Only the stale
             // parent cut is discarded while its immutable native query finishes.
-            upload.Transaction.CancelPreparation();upload.Transaction=null;
+            upload.Transaction.Abandon();upload.Transaction=null;
         }
         if(upload.Transaction is null)
         {
@@ -1669,7 +1701,7 @@ public partial class CaveStreamer : Node3D
                 common_vertex_projection=Flag("common_vertex_projection")
             };
             if(!pending.prepare(parents,patches,upload.Columns,new Vector2(upload.Mouth.X,upload.Mouth.Z),_surface_transaction))
-            {CancelInitialUpload();return;}
+            {pending.Abandon();CancelInitialUpload();return;}
             upload.Transaction=pending;upload.Snapshot=new D{["sources"]=liveSources,["initial"]=true};upload.Products=products;
         }
         var transaction=upload.Transaction;
@@ -1784,7 +1816,7 @@ public partial class CaveStreamer : Node3D
             {
                 var transaction=new CaveSurfaceTransaction{ParentCut=parentCut,CollisionPreparation=parentCollision,collision_enabled=HostFlag("terrain_collision_enabled"),common_vertex_projection=Flag("common_vertex_projection")};var nodes=new A();
                 foreach(var value in snapshot["sources"].AsGodotDictionary().Values)nodes.Add(value.AsGodotDictionary()["node"]);
-                if(!transaction.prepare(nodes,_surface_staging["nodes"].AsGodotArray(),columns,new Vector2(point.X,point.Z),_surface_transaction,_surface_staging["data"].AsGodotDictionary()["ground"].AsGodotDictionary())){clear_surface_staging();surface_status="surface commit preparation rejected";return;}
+                if(!transaction.prepare(nodes,_surface_staging["nodes"].AsGodotArray(),columns,new Vector2(point.X,point.Z),_surface_transaction,_surface_staging["data"].AsGodotDictionary()["ground"].AsGodotDictionary())){transaction.Abandon();clear_surface_staging();surface_status="surface commit preparation rejected";return;}
                 _surface_prepared=transaction;
             }
             if(_rebuild_nodes.Count==0&&!Teleport&&_surface_prepared.ready_to_commit())
@@ -1836,7 +1868,10 @@ public partial class CaveStreamer : Node3D
             var result=value.AsGodotDictionary();var key=result["key"].AsVector3I();var node=retained.ContainsKey(key)?retained[key].As<MeshInstance3D>():null;var old=_cells.ContainsKey(key)?_cells[key].As<MeshInstance3D>():null;
             if(Valid(old)&&old!=node){old!.Visible=false;old.GetNode<StaticBody3D>("CaveCollision").CollisionLayer=0;old.QueueFree();}_cells[key]=ObjectValue(node);_surface_owned[key]=true;
         }
-        _surface_transaction=transaction;_surface_columns=data["columns"].AsGodotDictionary().Duplicate();_surface_snapshot=snapshot;_last_plan=Vector3.Inf;surface_status="active";_frontiers_dirty=true;refresh_frontiers();
+        var superseded=_surface_transaction;
+        _surface_transaction=transaction;
+        if(!ReferenceEquals(superseded,transaction))ReleaseSupersededCut(superseded);
+        _surface_columns=data["columns"].AsGodotDictionary().Duplicate();_surface_snapshot=snapshot;_last_plan=Vector3.Inf;surface_status="active";_frontiers_dirty=true;refresh_frontiers();
         if(transaction.committed&&ReferenceEquals(transaction,_surface_prepared)&&stagedBorderPreparation is {} borders)
         {
             stagedBorderPreparation=null;

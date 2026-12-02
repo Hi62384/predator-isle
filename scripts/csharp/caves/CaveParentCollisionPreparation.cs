@@ -22,6 +22,7 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
         internal bool Ready {get;private set;}
         internal string Error {get;private set;}="";
         private Node? retiredNode;
+        private CaveSurfaceTransaction? retiredTransaction;
         internal CancellationToken Token=>cancellation.Token;
         internal bool Cancelled=>!Complete&&cancellation.IsCancellationRequested;
         internal Ticket(Shape3D[] shapes){Shapes=shapes;}
@@ -34,6 +35,20 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
             if(retiredNode!=null)throw new InvalidOperationException("One native ticket cannot own two retired cave cells.");
             retiredNode=node;
         }
+        // The detached transaction owns its native record references until
+        // every shape query has returned. Cancellation alone cannot release them.
+        internal void RetireTransaction(CaveSurfaceTransaction transaction)
+        {
+            if(OS.GetThreadCallerId()!=OS.GetMainThreadId())
+                throw new InvalidOperationException("Cave transaction retirement must occur on the main thread.");
+            if(transaction.committed)
+                throw new InvalidOperationException("A committed cave transaction must be restored or superseded before retirement.");
+            if(Complete){transaction.ReleaseOwnedReferences();return;}
+            if(retiredTransaction is not null&&!ReferenceEquals(retiredTransaction,transaction))
+                throw new InvalidOperationException("One native ticket cannot own two retired transactions.");
+            retiredTransaction=transaction;
+            Cancel();
+        }
         internal void Finish(bool ready,string error="")
         {
             Ready=ready;Error=error;Complete=true;Shapes=Array.Empty<Shape3D>();cancellation.Dispose();
@@ -42,6 +57,8 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
             // then release it on this main-thread collection/shutdown path.
             var node=retiredNode;retiredNode=null;
             if(node!=null&&GodotObject.IsInstanceValid(node))node.Free();
+            var transaction=retiredTransaction;retiredTransaction=null;
+            transaction?.ReleaseOwnedReferences();
         }
     }
 

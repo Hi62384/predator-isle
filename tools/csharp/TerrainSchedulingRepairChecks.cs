@@ -106,6 +106,14 @@ internal static class TerrainSchedulingRepairChecks
                 "Exit support unnecessarily recentered rings, regenerated owners, cancelled jobs or resumed speculative work.");
         }
         CheckDependencies(require);
+        // A running urgent job does not satisfy other waiting urgent jobs.
+        require(TerrainWorkerAllocation.UrgentPreemptionCount(4,4,0,2,3)==2,
+            "One running urgent job prevented two independent waiting jobs from acquiring workers.");
+        require(TerrainWorkerAllocation.UrgentPreemptionCount(4,4,2,2,1)==0,
+            "Outstanding cancellations were ignored and useful work was repeatedly discarded.");
+        require(TerrainWorkerAllocation.UrgentPreemptionCount(4,3,0,2,2)==1&&
+            TerrainWorkerAllocation.UrgentPreemptionCount(4,4,0,4,1)==1,
+            "Urgent admission ignored existing free capacity or preemptible limits.");
         for(int capacity=1;capacity<=8;capacity++)
         {
             int reserve=TerrainWorkerAllocation.CaveReservation(capacity,true,true,true,false,true);
@@ -200,6 +208,40 @@ internal static class TerrainSchedulingRepairChecks
             .Select(key=>new TerrainRingLayout.Patch(key,32,default)).ToArray();
         var independent=new TerrainRingLayout.Patch(new Vector3I(-1,0,0),32,default);
         var desired=children.Append(independent).ToArray();
+        // Each transferred fine tile changes exactly one owned parent cell.
+        // Check the production selector and actual topology index coverage,
+        // including negative parent coordinates and a previously masked parent.
+        foreach(var p in new[]{parent,new TerrainRingLayout.Patch(new Vector3I(-3,-2,1),160,default)})
+        {
+            var owned=p;
+            var topology=new TerrainRingTopology();
+            var childKeys=TerrainRingLayout.Children(p.Key);
+            for(int index=0;index<childKeys.Length-1;index++)
+            {
+                var child=new TerrainRingLayout.Patch(childKeys[index],32,default);
+                var old=owned;
+                require(TerrainLocalPublication.TryCellTransfer(new[]{old},child,out var transfer),
+                    "A ready full child could not independently remask its immediate parent.");
+                owned=transfer.Remainder;
+                require(transfer.Parent==old&&transfer.Child==child&&
+                    owned.Hole.CoveredBits==(old.Hole.CoveredBits|(1u<<index)),
+                    "A cell transfer modified unrelated parent ownership.");
+                require(!owned.Contains(child.OriginX+16,child.OriginZ+16),
+                    "A transferred child still overlapped its coarse parent.");
+                var grid=topology.Get(20,true,owned.Hole);
+                require(grid.Indices.Length==20*20*6*(24-index)/25,
+                    "The actual remasked mesh still submitted triangles from a transferred cell.");
+                for(int cell=0;cell<childKeys.Length;cell++)
+                {
+                    var key=childKeys[cell];
+                    require(owned.Contains(key.X*32+16,key.Y*32+16)==(cell>index),
+                        "An independent ownership transfer left a hole or duplicate in another child cell.");
+                }
+            }
+            var last=new TerrainRingLayout.Patch(childKeys[^1],32,default);
+            require(!TerrainLocalPublication.TryCellTransfer(new[]{owned},last,out _),
+                "A fully masked parent should use the normal retirement transaction.");
+        }
         var dependencies=TerrainPublicationDependencies.Build(new[]{parent},desired);
         require(children.Select(p=>dependencies[p]).Distinct().Count()==1&&
             dependencies[independent]!=dependencies[children[0]],
@@ -224,6 +266,39 @@ internal static class TerrainSchedulingRepairChecks
             entranceGroups:groups);
         require(local is not null&&local.ToHashSet().SetEquals(available),
             "A distant unready entrance blocked a complete nearby mouth and ordinary terrain.");
+        // A ready independent tile must publish even when the first ranked
+        // owner is deliberately unavailable. A wholly obsolete owner can
+        // retire without an unrelated replacement finishing.
+        var obsolete=Fine(-50);
+        var independentCut=TerrainLocalPublication.Select(new[]{obsolete},patches,
+            new HashSet<TerrainRingLayout.Patch>{unrelated},additionBudget:1,entranceGroups:groups);
+        require(independentCut is not null&&independentCut.ToHashSet().SetEquals(new[]{obsolete,unrelated}),
+            "Missing central terrain or an obsolete distant tile blocked a ready independent owner.");
+        var retired=TerrainLocalPublication.Select(new[]{obsolete,unrelated},patches,
+            new HashSet<TerrainRingLayout.Patch>{unrelated},additionBudget:1,entranceGroups:groups,retireObsolete:true);
+        require(retired is not null&&retired.SequenceEqual(new[]{unrelated}),
+            "A wholly obsolete owner remained resident without a coverage dependency.");
+        var protectedRetirement=TerrainLocalPublication.Select(new[]{obsolete,unrelated},patches,
+            new HashSet<TerrainRingLayout.Patch>{unrelated},additionBudget:1,entranceGroups:groups,
+            retireObsolete:true,protectedOwners:new(){obsolete});
+        require(protectedRetirement is null,"Retirement bypassed an affected cave parent.");
+        var batch=TerrainLocalPublication.Select(Array.Empty<TerrainRingLayout.Patch>(),patches,
+            patches.ToHashSet(),additionBudget:8,entranceGroups:groups,protectedOwners:near.Concat(far).ToHashSet());
+        require(batch is not null&&batch.ToHashSet().SetEquals(near),
+            "Protected mouth publication was batched with unrelated terrain.");
+        var twoOrdinary=new[]{Fine(20),Fine(25)};
+        var budgeted=TerrainLocalPublication.Select(Array.Empty<TerrainRingLayout.Patch>(),
+            twoOrdinary.Append(near[0]).ToArray(),twoOrdinary.ToHashSet(),additionBudget:8);
+        require(budgeted is not null&&budgeted.ToHashSet().SetEquals(twoOrdinary),
+            "Already ready independent ordinary work was not admitted within its budget.");
+        require(TerrainLocalPublication.CanRebase(new[]{obsolete},new[]{obsolete,unrelated},patches),
+            "Compatible ready publication was discarded on a harmless recenter.");
+        require(!TerrainLocalPublication.CanRebase(new[]{obsolete},new[]{obsolete,unrelated},near),
+            "An obsolete staged owner was admitted after a recenter.");
+        require(!TerrainLocalPublication.CanRebase(new[]{parent},new[]{children[0]},children),
+            "A stale retirement left an uncovered part of the latest request.");
+        require(TerrainLocalPublication.CanRebase(new[]{parent},children,children.Append(unrelated).ToArray()),
+            "A complete local replacement became invalid when an unrelated owner was requested.");
         var incomplete=TerrainLocalPublication.Select(Array.Empty<TerrainRingLayout.Patch>(),patches,
             new HashSet<TerrainRingLayout.Patch>{near[0]},entranceGroups:groups);
         require(incomplete is null,"A partial mouth transaction exposed ground without its complete local replacement.");

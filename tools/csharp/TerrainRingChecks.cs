@@ -88,6 +88,8 @@ internal static class TerrainRingChecks
                 "Dry terrain unexpectedly allocated a local-water mesh");
         }
         CheckMixedBackendSeams(require,topology);
+        CheckIndependentPublication(require,topology);
+        CheckPreviewIndexCoverage(require,topology);
         {
             var raw=Surface(new TerrainRingLayout.Patch(new Vector3I(-1,2,0),16,TerrainRingLayout.Mask.None),topology);var data=raw with{GpuPage=TerrainGpuGridPage.Create(raw.Arrays,raw.Topology.Axis.Length)};
             var grids=new TerrainGpuGrids();require(ReferenceEquals(grids.Template(data.Topology,data.Patch.Size),grids.Template(data.Topology,data.Patch.Size)),"Grid instances did not share the actual mesh resource");
@@ -268,6 +270,87 @@ internal static class TerrainRingChecks
         var arrays=new A();arrays.Resize((int)Mesh.ArrayType.Max);arrays[(int)Mesh.ArrayType.Vertex]=vertices;arrays[(int)Mesh.ArrayType.Normal]=normals;arrays[(int)Mesh.ArrayType.Color]=colors;arrays[(int)Mesh.ArrayType.TexUV]=uv;for(int i=0;i<3;i++)arrays[(int)Mesh.ArrayType.Custom0+i]=new float[count*4];arrays[(int)Mesh.ArrayType.Custom3]=controls;arrays[(int)Mesh.ArrayType.Index]=grid.Indices.ToArray();return new(patch,grid,arrays,Array.Empty<byte>(),0,0,-1,Array.Empty<byte>(),0);
     }
 
+    private static void CheckPreviewIndexCoverage(Action<bool,string> require,TerrainRingTopology topology)
+    {
+        foreach(int span in new[]{5,25})foreach(int resolution in new[]{5,16,20,32,40})
+        {
+            var grid=topology.Get(resolution,true,default);
+            var mask=new bool[span*span];Array.Fill(mask,true);
+            require(TerrainPreviewIndexCoverage.Clip(grid,span,mask) is null,
+                "Fully owned preview changed its original index buffer.");
+            Array.Clear(mask);
+            require(TerrainPreviewIndexCoverage.Clip(grid,span,mask)?.Length==0,
+                "Fully hidden preview submitted triangles.");
+            for(int trial=0;trial<8;trial++)
+            {
+                for(int cell=0;cell<mask.Length;cell++)mask[cell]=(cell*17+trial*11)%29<5;
+                var actual=TerrainPreviewIndexCoverage.Clip(grid,span,mask)??grid.Indices.ToArray();
+                var expected=new List<int>();var axis=grid.Axis.ToArray();var indices=grid.Indices.ToArray();
+                int row=axis.Length,d=grid.Denominator;
+                for(int i=0;i<indices.Length;i+=3)
+                {
+                    int a=indices[i],b=indices[i+1],c=indices[i+2];
+                    int minX=Math.Min(axis[a%row],Math.Min(axis[b%row],axis[c%row]))*span,
+                        maxX=Math.Max(axis[a%row],Math.Max(axis[b%row],axis[c%row]))*span,
+                        minZ=Math.Min(axis[a/row],Math.Min(axis[b/row],axis[c/row]))*span,
+                        maxZ=Math.Max(axis[a/row],Math.Max(axis[b/row],axis[c/row]))*span;
+                    bool retain=false;
+                    for(int z=0;z<span&&!retain;z++)for(int x=0;x<span&&!retain;x++)
+                        retain=mask[z*span+x]&&minX<=(x+1)*d&&maxX>=x*d&&minZ<=(z+1)*d&&maxZ>=z*d;
+                    if(retain){expected.Add(a);expected.Add(b);expected.Add(c);}
+                }
+                require(actual.SequenceEqual(expected),"Preview clipping discarded a potentially owned triangle or retained a fully hidden envelope.");
+            }
+        }
+        require(TerrainPreviewIndexCoverage.Aliases(-130,-10,5,-2,-10,5,128)&&
+            !TerrainPreviewIndexCoverage.Aliases(-25,-25,25,-20,-20,5,128)&&
+            !TerrainPreviewIndexCoverage.Aliases(-130,-10,5,-2,15,5,128),
+            "Wrapped preview ownership confused distinct negative/world cells or genuine nested overlap.");
+    }
+
+    private static void CheckIndependentPublication(Action<bool,string> require,TerrainRingTopology topology)
+    {
+        TerrainRingLayout.Patch Fine(int x)=>new(new Vector3I(x,0,0),32,default);
+        var existing=Fine(0);var blocked=Fine(1);var first=Fine(-25);var late=Fine(-24);var adjacent=Fine(2);
+        var desired=new TerrainRingLayout.Plan(new[]{blocked,adjacent,first,late,existing},
+            new Rect2(-800,0,896,32),Vector2.Zero,32,0);
+        var active=desired with{Patches=new[]{existing}};var parked=desired with{Patches=new[]{existing,blocked}};
+        var data=desired.Patches.Select(p=>Surface(p,topology)).ToDictionary(d=>d.Patch);
+        var activeRaw=active.Patches.Select(p=>data[p]).ToArray();
+        var parkedRaw=parked.Patches.Select(p=>data[p]).ToArray();
+        var activeCache=new TerrainRingTransitions.Cache{Incremental=true};
+        var activeCut=TerrainRingTransitions.Stitch(active,activeRaw,cache:activeCache);
+        var parkedCache=activeCache.Fork();
+        var parkedCut=TerrainRingTransitions.Stitch(parked,parkedRaw,cache:parkedCache);
+        var protectedOwners=new HashSet<TerrainRingLayout.Patch>{blocked};
+        // Simulate the parked cave parent waiting for native preparation while
+        // numerical work arrives independently in two steps.
+        var firstResult=TerrainIndependentPublication.Prepare(desired,desired.Patches,
+            new[]{data[existing],data[blocked],data[first],data[adjacent]},
+            active,activeRaw,activeCut,activeCache.Fork(),parked,parkedRaw,parkedCut,parkedCache.Fork(),
+            Array.Empty<HashSet<TerrainRingLayout.Patch>>(),protectedOwners,false);
+        require(firstResult is not null,"A parked native entrance dependency blocked unrelated ready terrain.");
+        if(firstResult is null)return;
+        require(firstResult.PublishedPlan.Patches.ToHashSet().SetEquals(new[]{existing,first})&&
+            firstResult.MergedPlan.Patches.ToHashSet().SetEquals(new[]{existing,first,blocked}),
+            "Independent publication admitted the delayed/adjacent owner or lost the parked cave owner.");
+        require(firstResult.MergedCut.Meshes.Single(d=>d.Patch==blocked).GeometryFingerprint==
+            parkedCut.Meshes.Single(d=>d.Patch==blocked).GeometryFingerprint,
+            "Independent publication replaced the parked cave parent mesh identity.");
+        var secondResult=TerrainIndependentPublication.Prepare(desired,desired.Patches,
+            data.Values.ToArray(),firstResult.PublishedPlan,firstResult.PublishedSources,firstResult.PublishedCut,
+            firstResult.PublishedCache.Fork(),firstResult.MergedPlan,firstResult.MergedSources,firstResult.MergedCut,
+            firstResult.MergedCache.Fork(),Array.Empty<HashSet<TerrainRingLayout.Patch>>(),protectedOwners,false);
+        require(secondResult is not null&&secondResult.PublishedPlan.Patches.ToHashSet().SetEquals(new[]{existing,first,late})&&
+            secondResult.MergedCut.Meshes.Single(d=>d.Patch==blocked).GeometryFingerprint==
+            parkedCut.Meshes.Single(d=>d.Patch==blocked).GeometryFingerprint,
+            "A subsequent ready independent neighbor could not publish before the parked native ticket.");
+        var unsafeOnly=TerrainIndependentPublication.Prepare(desired,desired.Patches,
+            new[]{data[existing],data[blocked],data[adjacent]},active,activeRaw,activeCut,activeCache.Fork(),
+            parked,parkedRaw,parkedCut,parkedCache.Fork(),Array.Empty<HashSet<TerrainRingLayout.Patch>>(),protectedOwners,false);
+        require(unsafeOnly is null,"Independent publication accepted an unproven overlapping or adjacent parked dependency.");
+    }
+
     private static void CheckAlignedCoarseGrids(Action<bool,string> require)
     {
         var topology=new TerrainRingTopology();
@@ -337,6 +420,37 @@ internal static class TerrainRingChecks
             var second=TerrainRingTransitions.Stitch(plan,source.Reverse(),cache:cache,gpuPages:true);
             require(cache.Hits==source.Length&&cache.BoundaryHits>0&&first.Meshes.Zip(second.Meshes).All(pair=>ReferenceEquals(pair.First,pair.Second)&&pair.First.ProductRevision==pair.Second.ProductRevision),
                 "Repeated mixed-backend cut rebuilt normalized products or depended on worker completion order");
+            var incremental=new TerrainRingTransitions.Cache{Incremental=true};
+            var localFirst=TerrainRingTransitions.Stitch(plan,source,cache:incremental,gpuPages:true);
+            var localRepeat=TerrainRingTransitions.Stitch(plan,source.Reverse(),cache:incremental,gpuPages:true);
+            require(incremental.IncrementalBoundarySkips==source.Length&&incremental.IncrementalSeamSkips==source.Length&&
+                localFirst.Meshes.Zip(localRepeat.Meshes).All(pair=>ReferenceEquals(pair.First,pair.Second)),
+                "Incremental certificates did not reuse the unchanged publication exactly.");
+            CompareLocal(first,localFirst);
+            // Remove an outer corner owner, retain the others, then restore
+            // it in reversed source order with one changed raw revision.
+            var removed=source.Last(d=>d.Patch.Key.Z==plan.OuterRings);
+            var reduced=source.Where(d=>d.Patch!=removed.Patch).ToArray();
+            var reducedPlan=plan with{Patches=reduced.Select(d=>d.Patch).ToArray()};
+            CompareLocal(TerrainRingTransitions.Stitch(reducedPlan,reduced,gpuPages:true),
+                TerrainRingTransitions.Stitch(reducedPlan,reduced,cache:incremental,gpuPages:true));
+            var changed=source.ToArray();
+            changed[0]=changed[0] with{ProductRevision=TerrainRingMeshGeometry.Data.NewRevision(),WaterEnabled=!changed[0].WaterEnabled};
+            CompareLocal(TerrainRingTransitions.Stitch(plan,changed,gpuPages:true),
+                TerrainRingTransitions.Stitch(plan,changed.Reverse(),cache:incremental,gpuPages:true));
+            incremental.Clear();
+            require(incremental.Normalized.Count==0&&incremental.Seams.Count==0,
+                "Incremental transition cache retained native products after release.");
+            void CompareLocal(TerrainRingTransitions.Result expected,TerrainRingTransitions.Result actual)
+            {
+                require(expected.StitchedVertices==actual.StitchedVertices&&expected.MaximumHeightAdjustment==actual.MaximumHeightAdjustment&&
+                    expected.Meshes.Length==actual.Meshes.Length,"Incremental seam certificate changed numerical seam results.");
+                foreach(var (a,b) in expected.Meshes.Zip(actual.Meshes))
+                    require(a.Patch==b.Patch&&GD.VarToBytes(a.Arrays).SequenceEqual(GD.VarToBytes(b.Arrays))&&
+                        GD.VarToBytes(a.LocalWater).SequenceEqual(GD.VarToBytes(b.LocalWater))&&
+                        ReferenceEquals(a.Collision,b.Collision)&&ReferenceEquals(a.AuthoritativeGround,b.AuthoritativeGround),
+                        "Incremental seam work changed emitted geometry, material channels, water or collision.");
+            }
             var reordered=TerrainRingTransitions.Stitch(plan with{Patches=plan.Patches.Reverse().ToArray()},source);
             var reorderedByKey=reordered.Meshes.ToDictionary(data=>data.Patch.Key);
             for(int i=0;i<source.Length;i++)

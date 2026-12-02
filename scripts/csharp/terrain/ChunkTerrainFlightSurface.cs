@@ -94,6 +94,9 @@ public partial class ChunkTerrain
         if(flightMask is null || ringStream is null)return;
         var center=world_to_chunk(point);
         var ahead=ringStream.FlightFocus;
+        bool settled=ringStream.IsCoverageComplete&&!ringStream.HasFlightInterest;
+        bool CanonicalSatisfies(Vector2I cell)=>settled&&CommittedCell(cell.X,cell.Y)&&
+            (!terrain_collision_enabled||CommittedPhysicalGround(cell));
         var state=(center,ahead,ringStream.FlightProductRevision,ringSourceRevision,(object)committedRender,_teleport_pending,
             (object?)_cave_streamer?._surface_transaction,(object?)_cave_streamer?._detail_columns,_cave_streamer?.AwaitingLocalMap==true,terrain_collision_enabled);
         if(lastPreviewState==state&&!previewNeedsRetry){previewIdleSkips++;return;}
@@ -106,14 +109,15 @@ public partial class ChunkTerrain
         foreach(var cell in flightNodes.Keys.ToArray())
         {
             var key=new Vector3I(cell.X,cell.Y,0);
-            if(flightRevision==ringSourceRevision && !_teleport_pending && !_active_chunks.ContainsKey(key) &&
+            if(!CanonicalSatisfies(cell)&&flightRevision==ringSourceRevision && !_teleport_pending && !_active_chunks.ContainsKey(key) &&
                !CaveOwnsTerrainCell(cell) &&
                (CaveRimNeedsFallback(cell) ||
                 ((Math.Max(Math.Abs(cell.X-center.X),Math.Abs(cell.Y-center.Y))<=1 ||
                  Math.Max(Math.Abs(cell.X-ahead.X),Math.Abs(cell.Y-ahead.Y))<=1 ||
                  Math.Max(Math.Abs(cell.X-center.X),Math.Abs(cell.Y-center.Y))<=2 && !CommittedCell(cell.X,cell.Y)) &&
                  !caves.Any(c=>c.DeferFinePreview(key)))))continue;
-            var node=flightNodes[cell].Node;node.Hide();node.QueueFree();flightNodes.Remove(cell);
+            var node=flightNodes[cell].Node;TerrainCollision.DetachFlightGround(node);
+            node.Hide();node.QueueFree();flightNodes.Remove(cell);
             SetFlightCell(cell,false);changed=coverageChanged=true;
         }
         flightRevision=ringSourceRevision;
@@ -138,7 +142,7 @@ public partial class ChunkTerrain
             foreach(var cell in candidates.Distinct())
             {
                 var key=new Vector3I(cell.X,cell.Y,0);
-                if(flightNodes.ContainsKey(cell)||_active_chunks.ContainsKey(key)||CaveOwnsTerrainCell(cell))continue;
+                if(flightNodes.ContainsKey(cell)||_active_chunks.ContainsKey(key)||CaveOwnsTerrainCell(cell)||CanonicalSatisfies(cell))continue;
                 // Existing coarse terrain normally supplies collision until the
                 // stitched cut commits. Under sustained fast travel a preview
                 // can overtake that physical footprint; its already prepared
@@ -154,7 +158,7 @@ public partial class ChunkTerrain
                 if(!allowAdditions){previewNeedsRetry=true;break;}
                 var node=new MeshInstance3D{Position=new Vector3((float)data.Patch.OriginX,0,(float)data.Patch.OriginZ),
                     CastShadow=terrain_shadows?GeometryInstance3D.ShadowCastingSetting.On:GeometryInstance3D.ShadowCastingSetting.Off};
-                AddChild(node);AddFlightWater(node,data);flightNodes.Add(cell,new FlightTile(node,data));SetFlightCell(cell,true);
+                node.SetMeta("terrain_streaming_role","fine_preview");AddChild(node);AddFlightWater(node,data);flightNodes.Add(cell,new FlightTile(node,data));SetFlightCell(cell,true);
                 changed=coverageChanged=true;
                 if(++addedFine>=1){previewNeedsRetry=true;break;}
             }
@@ -227,7 +231,7 @@ public partial class ChunkTerrain
     private ImageTexture? middleTexture;
     private readonly Dictionary<Vector3I,MeshInstance3D> middleNodes=new();
     internal readonly HashSet<Vector3I> VisibleMiddle=new();
-    private (Vector2I Near,Vector2I Middle,long Revision,object Render,bool Teleport,object? CaveCut)? middleState;
+    private (Vector2I Near,Vector2I Middle,long Revision,object Render,bool Teleport,object? CaveCut,bool Settled)? middleState;
 
     private readonly Dictionary<Vector2I,TerrainRingMeshGeometry.Data?> committedCellOwners=new();
     private object? committedCellOwnerRevision;
@@ -273,14 +277,13 @@ public partial class ChunkTerrain
         foreach(var tile in flightNodes.Values)
         {
             if(!GodotObject.IsInstanceValid(tile.Node))continue;
-            var body=tile.Node.GetNodeOrNull<StaticBody3D>("FlightGroundCollision");
-            if(body is null)continue;
-            body.CollisionLayer=0;
-            body.GetNode<CollisionShape3D>("Ground").Shape=null;
+            TerrainCollision.DetachFlightGround(tile.Node);
         }
-        flightNodes.Clear();middleNodes.Clear();middleSources.Clear();middleDraw.Clear();middleNeighbors.Clear();
+        flightNodes.Clear();middleNodes.Clear();middleSources.Clear();middleDraw.Clear();middleNeighbors.Clear();middleMasks.Clear();middleIndices.Clear();
         committedCellOwners.Clear();committedCellOwnerRevision=null;committedRender.Clear();
-        ringCollisionNodes=Array.Empty<MeshInstance3D>();ringUploading=null;lastPreviewState=null;middleState=null;
+        ringCollisionNodes=Array.Empty<MeshInstance3D>();ringUploading=null;ringIndependent=null;
+        ringIndependentStaged.Clear();ringIndependentNext=new();ringIndependentIndex=0;
+        lastPreviewState=null;middleState=null;
     }
     internal Godot.Collections.Dictionary GroundPublicationState(Vector2I cell)
     {
@@ -305,15 +308,30 @@ public partial class ChunkTerrain
         return false;
     }
 
+    // No draw contribution remains when canonical or cave terrain already
+    // owns every base cell at equal or higher detail.
+    private bool MiddlePreviewHasOwnedCell(Vector3I key,int span)
+    {
+        for(int z=0;z<span;z++)for(int x=0;x<span;x++)
+        {
+            var cell=new Vector2I(key.X*span+x,key.Y*span+z);
+            if(CaveOwnsTerrainCell(cell))continue;
+            var owner=CommittedSurface(cell);
+            if(owner is null||owner.Patch.Key.Z>key.Z)return true;
+        }
+        return false;
+    }
+
     private bool UpdateMiddleSurface(Vector2I center,bool allowAdditions)
     {
         var middleStage=BeginRingTiming();
         var near=(Vector2I)(((Vector2)center)/5).Floor();
         var middle=(Vector2I)(((Vector2)center)/25).Floor();
-        var state=(near,middle,ringSourceRevision,(object)committedRender,_teleport_pending,(object?)_cave_streamer?._surface_transaction);
+        bool settled=ringStream is {IsCoverageComplete:true,HasFlightInterest:false};
+        var state=(near,middle,ringSourceRevision,(object)committedRender,_teleport_pending,(object?)_cave_streamer?._surface_transaction,settled);
         bool changed=middleState is not {} prior || prior.Revision!=ringSourceRevision ||
             !ReferenceEquals(prior.Render,committedRender) || prior.Teleport!=_teleport_pending ||
-            !ReferenceEquals(prior.CaveCut,state.Item6);
+            !ReferenceEquals(prior.CaveCut,state.Item6)||prior.Settled!=settled;
         if(middleState!=state)foreach(var (key,node) in middleNodes.ToArray())
         {
             int factor=key.Z==1?5:25;
@@ -321,8 +339,9 @@ public partial class ChunkTerrain
             if(!_teleport_pending && middleState?.Revision==ringSourceRevision &&
                (CaveRimNeedsMiddleFallback(key,factor) ||
                 Math.Max(Math.Abs(key.X-pivot.X),Math.Abs(key.Y-pivot.Y))<=2 &&
-                (Math.Abs(key.X-pivot.X)<=1 && Math.Abs(key.Y-pivot.Y)<=1 || NeedsMiddleFallback(key,factor))))continue;
-            node.Hide();node.QueueFree();middleNodes.Remove(key);middleSources.Remove(key);middleDraw.Remove(key);middleNeighbors.Remove(key);changed=true;
+                MiddlePreviewHasOwnedCell(key,factor)&&
+                (!settled&&(Math.Abs(key.X-pivot.X)<=1 && Math.Abs(key.Y-pivot.Y)<=1) || NeedsMiddleFallback(key,factor))))continue;
+            node.Hide();node.QueueFree();middleNodes.Remove(key);middleSources.Remove(key);middleDraw.Remove(key);middleNeighbors.Remove(key);middleMasks.Remove(key);middleIndices.Remove(key);changed=true;
         }
         bool added=false;
         for(int radius=0;radius<=1&&!added&&!_teleport_pending;radius++)
@@ -338,6 +357,14 @@ public partial class ChunkTerrain
                 var data=ringStream!.ReadyFlight(key);
                 if(data is null)continue;
                 int span=level==1?5:25;
+                if(!MiddlePreviewHasOwnedCell(key,span))continue;
+                if(middleNodes.Keys.Any(other=>
+                {
+                    int otherSpan=other.Z==1?5:25;
+                    return TerrainPreviewIndexCoverage.Aliases(key.X*span,key.Y*span,span,
+                        other.X*otherSpan,other.Y*otherSpan,otherSpan,MiddleMaskSize);
+                }))continue;
+                if(settled&&!NeedsMiddleFallback(key,span)&&!CaveRimNeedsMiddleFallback(key,span))continue;
                 // A ready, unmasked requested tile can replace the coarser draw
                 // while the canonical cut waits for its neighboring owners.
                 if(!ringStream.WantsFlightTile(data) && !NeedsMiddleFallback(key,span) &&
@@ -349,7 +376,7 @@ public partial class ChunkTerrain
                 mesh.SurfaceSetMaterial(0,material);
                 var node=new MeshInstance3D{Position=new Vector3((float)data.Patch.OriginX,0,(float)data.Patch.OriginZ),Mesh=mesh,
                     CastShadow=terrain_shadows&&key.Z<=1?GeometryInstance3D.ShadowCastingSetting.On:GeometryInstance3D.ShadowCastingSetting.Off};
-                AddChild(node);AddFlightWater(node,data);middleNodes.Add(key,node);middleSources.Add(key,data);added=changed=true;previewNeedsRetry=true;
+                node.SetMeta("terrain_streaming_role","middle_preview");AddChild(node);AddFlightWater(node,data);middleNodes.Add(key,node);middleSources.Add(key,data);added=changed=true;previewNeedsRetry=true;
             }
         }
         middleState=state;
@@ -410,6 +437,10 @@ public partial class ChunkTerrain
     }
     private readonly Dictionary<Vector3I,TerrainRingMeshGeometry.Data> middleDraw=new();
     private readonly Dictionary<Vector3I,TerrainRingMeshGeometry.Data?[]> middleNeighbors=new();
+    private readonly Dictionary<Vector3I,bool[]> middleMasks=new();
+    private readonly Dictionary<Vector3I,int[]?> middleIndices=new();
+    private long middleIndexUploads;
+    private long MiddlePrunedTriangles=>middleIndices.Sum(pair=>pair.Value is {} indices&&middleSources.TryGetValue(pair.Key,out var data)?(data.Topology.Indices.Length-indices.Length)/3L:0L);
     private void FitMiddleEdges(Vector3I key)
     {
         var source=middleSources[key];
@@ -426,26 +457,45 @@ public partial class ChunkTerrain
                 neighbors[side*span+part]=other.Data;
         }
         bool previouslyFitted=middleNeighbors.TryGetValue(key,out var old);
-        if(previouslyFitted && old!.SequenceEqual(neighbors))return;
+        bool seamChanged=previouslyFitted?!old!.SequenceEqual(neighbors):!Array.TrueForAll(neighbors,ground=>ground is null);
         middleNeighbors[key]=neighbors;
-        // A fresh tile with no coarser neighbours is already the exact mesh.
-        // If it had a previous morph we must still restore the original edge.
-        if(!previouslyFitted && Array.TrueForAll(neighbors,ground=>ground is null))return;
-        var arrays=source.Arrays.Duplicate();
-        var fittedVertices=source.Products is {} products?(Vector3[])products.Vertices.Clone():arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-        var fittedNormals=source.Products is {} normals?(Vector3[])normals.Normals.Clone():arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
-        for(int i=0;i<neighbors.Length;i++)
-            if(neighbors[i] is {} ground)
-                MatchFlightEdges(fittedVertices,fittedNormals,source,ground,i/span,i%span,span);
-        arrays[(int)Mesh.ArrayType.Vertex]=fittedVertices;arrays[(int)Mesh.ArrayType.Normal]=fittedNormals;
+        var owns=new bool[span*span];
+        for(int z=0;z<span;z++)for(int x=0;x<span;x++)
+        {
+            int wx=key.X*span+x,wz=key.Y*span+z;
+            var pixel=MiddlePixel(wx,wz);
+            owns[z*span+x]=pixel.A>0&&pixel.R==wx&&pixel.G==wz&&pixel.B==key.Z;
+        }
+        bool maskChanged=!middleMasks.TryGetValue(key,out var priorMask)||!priorMask.AsSpan().SequenceEqual(owns);
+        middleIndices.TryGetValue(key,out var oldIndices);
+        var clipped=maskChanged?TerrainPreviewIndexCoverage.Clip(source.Topology,span,owns):oldIndices;
+        bool indexChanged=maskChanged&&(oldIndices is null?clipped is not null:
+            clipped is null||!oldIndices.AsSpan().SequenceEqual(clipped));
+        if(maskChanged){middleMasks[key]=owns;middleIndices[key]=clipped;}
+        if(!seamChanged&&!indexChanged)return;
+        // Retain a full fitted numerical lattice for seam/cave sampling.
+        // Only the ArrayMesh's index buffer is clipped; the shader still
+        // handles partially covered boundary triangles and the fine mask.
+        var draw=middleDraw.GetValueOrDefault(key)??source;
+        if(seamChanged)
+        {
+            var fittedVertices=source.Products is {} products?(Vector3[])products.Vertices.Clone():
+                source.Arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            var fittedNormals=source.Products is {} normals?(Vector3[])normals.Normals.Clone():
+                source.Arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
+            for(int i=0;i<neighbors.Length;i++)
+                if(neighbors[i] is {} ground)
+                    MatchFlightEdges(fittedVertices,fittedNormals,source,ground,i/span,i%span,span);
+            draw=source with{Arrays=null!,Products=source.Products! with{Vertices=fittedVertices,Normals=fittedNormals}};
+            middleDraw[key]=draw;
+        }
+        using var arrays=draw.Arrays.Duplicate();
+        if(clipped is not null)arrays[(int)Mesh.ArrayType.Index]=clipped;
         var mesh=new ArrayMesh();
         mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays,flags:TerrainGpuGrids.ControlFlags);
         var node=middleNodes[key];
-        mesh.SurfaceSetMaterial(0,node.Mesh.SurfaceGetMaterial(0));
-        node.Mesh=mesh;
-        middleDraw[key]=source with{Arrays=arrays,Products=source.Products! with{
-            Vertices=fittedVertices,
-            Normals=fittedNormals}};
+        mesh.SurfaceSetMaterial(0,node.Mesh.SurfaceGetMaterial(0));node.Mesh=mesh;
+        if(indexChanged)middleIndexUploads++;
     }
     private static readonly Vector2I[] FlightSides={Vector2I.Left,Vector2I.Right,Vector2I.Up,Vector2I.Down};
     private void SetFlightCell(Vector2I cell,bool covered)

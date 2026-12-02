@@ -1,4 +1,5 @@
 using Godot;
+using System.Collections.Generic;
 using A = Godot.Collections.Array;
 using D = Godot.Collections.Dictionary;
 
@@ -6,6 +7,29 @@ namespace PredatorIsle.Terrain;
 
 public partial class ChunkTerrain
 {
+    // Called only after cave rollback and every terrain/cave native query joins.
+    // Release body references, not shared Shape3D wrappers: a previously
+    // borrowed numerical product or resource remains valid after scene stop.
+    private void ReleaseLiveTerrainCollision()
+    {
+        var seen=new HashSet<ulong>();
+        void Release(MeshInstance3D? node)
+        {
+            if(node is null||!GodotObject.IsInstanceValid(node)||!seen.Add(node.GetInstanceId()))return;
+            _collision.release(node);
+            TerrainCollision.DetachFlightGround(node);
+        }
+        foreach(var collection in new[]{_active_chunks,_staged})
+        {
+            using var values=(A)collection.Values;
+            for(int i=0;i<values.Count;i++)
+            {
+                using var value=values[i];Release(value.As<MeshInstance3D>());
+            }
+        }
+        foreach(var node in _chunk_pool)Release(node);
+    }
+
     // Called only after worker joins, cave restoration, and sampler/scope release.
     // Materials, meshes, textures, and exported settings can have other owners.
     // Drop this world's generated references without disposing those products or

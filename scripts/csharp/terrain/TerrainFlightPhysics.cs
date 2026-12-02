@@ -46,8 +46,7 @@ internal sealed class TerrainFlightPhysics(Node3D owner) : IDisposable
     private void Remove(Vector2I cell)
     {
         if(!support.Remove(cell,out var old)||!GodotObject.IsInstanceValid(old.Node))return;
-        TerrainCollision.SetFlightGround(old.Node,null,false);
-        old.Node.GetNode<CollisionShape3D>("FlightGroundCollision/Ground").Shape=null;
+        TerrainCollision.DetachFlightGround(old.Node);
         old.Node.QueueFree();
     }
 

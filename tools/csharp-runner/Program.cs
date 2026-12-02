@@ -61,7 +61,9 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["terrain-material-distance"]=("res://tools/csharp/terrain_material_distance.tscn","material-distance-"+testRenderer,Array.Empty<string>(),true,false,360),
     ["terrain-flight"]=("res://tools/csharp/terrain_flight_observed.tscn","terrain-flight",new[]{"frame-pacing","frame-pacing-fixture","warm","audit-ground","flight-evidence-label=terrain-flight"},false,true,300),
     ["terrain-turn-settle"]=("res://tools/csharp/terrain_flight_observed.tscn","terrain-turn-settle",new[]{"frame-pacing","frame-pacing-fixture","warm","audit-ground","long-flight","turn","settle","flight-evidence-label=terrain-turn-settle"},false,true,300),
-    ["terrain-distance-startup"]=("res://tools/csharp/terrain_flight_check.tscn","terrain-outer-distance-startup",new[]{"five-layers"},false,true,300)
+    ["terrain-distance-startup"]=("res://tools/csharp/terrain_flight_check.tscn","terrain-outer-distance-startup",new[]{"five-layers"},false,true,300),
+    ["terrain-high-altitude-route"]=("res://tools/csharp/terrain_ownership_route_check.tscn","terrain-high-altitude-route",new[]{"terrain-streaming-history"},false,true,420),
+    ["terrain-high-altitude-rendered"]=("res://tools/csharp/terrain_ownership_route_check.tscn","terrain-high-altitude-rendered",new[]{"ownership-route-rendered","terrain-streaming-history"},true,true,600)
 };
 string[] modes = args.Length == 0 || args.SequenceEqual(new[] { "all" }) ? new[] { "blob", "authority", "lifecycle", "rings", "sampling", "gpu-pipeline", "collision", "gpu-queues", "gpu-sampler", "gpu-terrain", "general", "field", "worker", "network", "discovery", "samplers", "placement", "tissue", "beach", "coast", "tropical", "startup" } : args;
 static bool IsCaveScene(string mode) => mode.StartsWith("gpu-cave-scene-",StringComparison.Ordinal)
@@ -201,6 +203,16 @@ foreach (string mode in modes)
         && line.Trim() != "ERROR: Failed to read the root certificate store.").ToArray();
     if (process.ExitCode != 0) failure += $" Godot exit code {process.ExitCode}.";
     if (runtimeErrors.Length > 0) failure += " " + string.Join("\n", runtimeErrors);
+    // An assertion report before process exit is insufficient. Require proof
+    // that the actual production autoload completed its terminal barrier
+    // exactly once, in addition to the existing native exit/error gates.
+    bool requiresShutdownBarrier=mode is "terrain-flight" or "terrain-turn-settle" or
+        "terrain-distance-startup" or "terrain-high-altitude-route" or "terrain-high-altitude-rendered" or
+        "terrain-restart" or "terrain-restart-rendered";
+    int shutdownBegins=lines.Count(line=>line.Trim()=="RUNTIME_SHUTDOWN_BARRIER_BEGIN");
+    int shutdownCompletes=lines.Count(line=>line.Trim().StartsWith("RUNTIME_SHUTDOWN_BARRIER_COMPLETE elapsed_ms=",StringComparison.Ordinal));
+    if(requiresShutdownBarrier&&(shutdownBegins!=1||shutdownCompletes!=1))
+        failure+=$" Production shutdown barrier did not complete exactly once (begins={shutdownBegins}, completes={shutdownCompletes}).";
     if (failure.Length == 0)
     {
         if (!File.Exists(reportPath) || File.GetLastWriteTimeUtc(reportPath) < started.AddSeconds(-2)) failure = "No fresh semantic report was produced.";
@@ -224,7 +236,8 @@ foreach (string mode in modes)
     bool ok = failure.Length == 0;
     records.Add(new { mode, passed = ok, started_utc = started, completed_utc = DateTime.UtcNow, exit_code = process.ExitCode,
         deadline_seconds=deadlineSeconds, assembly_sha256=assemblySha256, report_mode=reportName,
-        sampled_peak_private_bytes = peak > 0 ? (long?)peak : null, environment_messages = environmentMessages, log_prefix = prefix, failure });
+        sampled_peak_private_bytes = peak > 0 ? (long?)peak : null, environment_messages = environmentMessages, log_prefix = prefix,
+        shutdown_barrier_required=requiresShutdownBarrier,shutdown_barrier_begins=shutdownBegins,shutdown_barrier_completes=shutdownCompletes,failure });
     Console.WriteLine($"{mode}: {(ok ? "PASS" : "FAIL")}; sampled private peak {(peak > 0 ? (peak / 1048576.0).ToString("F1") + " MiB" : "unsampled")}");
     foreach (string line in output.Split('\n').Where(line => line.Contains("checks passed") || line.Contains("startup check passed") || line.Contains("Actual volcanic cave cell"))) Console.WriteLine(line.Trim());
     if (!ok) { Console.Error.WriteLine(failure); passed = false; }
