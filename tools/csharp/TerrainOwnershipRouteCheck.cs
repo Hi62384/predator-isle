@@ -76,7 +76,7 @@ public partial class TerrainOwnershipRouteCheck:Node
         using var process=Process.GetCurrentProcess();
         long bytes=process.WorkingSet64;peakWorkingSet=Math.Max(peakWorkingSet,bytes);
         long privateBytes=process.PrivateMemorySize64;peakPrivateBytes=Math.Max(peakPrivateBytes,privateBytes);
-        long gpuBytes=RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.VideoMemUsed);
+        long gpuBytes=checked((long)RenderingServer.GetRenderingInfo(RenderingServer.RenderingInfo.VideoMemUsed));
         long staticBytes=(long)OS.GetStaticMemoryUsage();
         // Emit bounded progress to the owned runner's stdout. Even if the
         // memory/deadline watchdog terminates the process before a semantic
