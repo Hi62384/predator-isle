@@ -5,6 +5,8 @@ on:
     paths:
       - 'scripts/csharp/terrain/**'
       - 'scripts/csharp/caves/**'
+      - 'scripts/csharp/RuntimeShutdownBarrier.cs'
+      - 'project.godot'
       - 'tools/csharp/**'
       - 'tools/csharp-runner/**'
       - '.github/workflows/terrain-frame-pacing.yml'

@@ -183,16 +183,18 @@ public partial class TerrainFlightObserver : Node
     {
         if(recorded)return;recorded=true;
         bool passed=AcceptancePassed;
-        var measurements=new D
+        using var process=Process.GetCurrentProcess();
+        using var gcSnapshot=gcEvents?.Snapshot()??new D();
+        using var measurements=new D
         {
             ["seed"]=seed,["initial_position"]=origin,["physical_samples"]=physicalSamples,
             ["physical_misses"]=physicalMisses,["visual_misses_at_physics_audit"]=visualMisses,
             ["moving_interest_samples"]=movingInterestSamples,["active_flight_interest_samples"]=activeInterestSamples,
             ["first_physical_failures"]=failures,["samples"]=samples,
             ["gc_collections"]=collections,
-            ["gc_runtime_events"]=gcEvents?.Snapshot()??new D(),
+            ["gc_runtime_events"]=gcSnapshot,
             ["sampled_peak_working_set_bytes"]=peakWorkingSet,
-            ["process_peak_working_set_bytes"]=Process.GetCurrentProcess().PeakWorkingSet64,
+            ["process_peak_working_set_bytes"]=process.PeakWorkingSet64,
             ["stationary_wall_frame_ms"]=stationaryFrames.ToArray(),["moving_wall_frame_ms"]=movingFrames.ToArray(),
             ["observer_cpu_ms"]=observerMilliseconds,["maximum_physics_audit_ms"]=largestAudit,
             ["observer_timing_note"]="Observer and main/worker stage durations use monotonic elapsed time and include scheduling/GC suspension. Process CPU time is separate. Nested stage totals overlap; GC-pause counter deltas are diagnostic counter changes, not a CPU-time subtraction. Optional terrain-thread-cpu records calling-thread OS CPU separately, including GC work executed on that thread. Peak CPU lower/upper values bracket clock-read uncertainty. Elapsed minus CPU does not distinguish scheduling, native waiting, or GC suspension.",
@@ -202,5 +204,11 @@ public partial class TerrainFlightObserver : Node
             passed?"":"Physical/visual coverage, producer error, or initial-coverage condition failed; inspect measurements and original flight log.");
         GD.Print($"FLIGHT_OBSERVER passed={passed}, physical={physicalSamples}, misses={physicalMisses}, visual_missing={visualMisses}, peak_working_set={peakWorkingSet}");
         gcEvents?.Dispose();gcEvents=null;
+        // These private diagnostic containers have no surviving consumers
+        // after the semantic report. Drop native and managed references
+        // before the production autoload reaches its finalization barrier.
+        samples.Clear();failures.Clear();collections.Clear();
+        samples.Dispose();failures.Dispose();collections.Dispose();
+        terrain=null;camera=null;
     }
 }

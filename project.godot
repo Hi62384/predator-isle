@@ -15,6 +15,11 @@ run/main_scene="res://scenes/world_startup.tscn"
 config/features=PackedStringArray("4.6", "C#", "Mobile")
 config/icon="res://icon.svg"
 
+[autoload]
+
+; First root child: Godot frees root children in reverse creation order.
+RuntimeShutdownBarrier="*res://scripts/csharp/RuntimeShutdownBarrier.cs"
+
 [display]
 
 window/size/viewport_width=1280

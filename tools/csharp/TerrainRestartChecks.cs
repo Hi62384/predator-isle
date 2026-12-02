@@ -29,6 +29,9 @@ public partial class TerrainRestartChecks : Node
         var tree = GetTree();
         try
         {
+            var shutdownBarrier=tree.Root.GetNodeOrNull<PredatorIsle.RuntimeShutdownBarrier>("RuntimeShutdownBarrier");
+            Require(shutdownBarrier is not null&&shutdownBarrier.DrainCount==0,
+                "The production shutdown barrier is absent or already ran during initialization.");
             var startup = GD.Load<PackedScene>("res://scenes/world_startup.tscn");
             for (int i = 0; i < 4; i++)
             {
@@ -104,6 +107,8 @@ public partial class TerrainRestartChecks : Node
                 world.Free();
                 double stopMs = timer.Elapsed.TotalMilliseconds;
                 world = null;
+                Require(GodotObject.IsInstanceValid(shutdownBarrier)&&shutdownBarrier!.IsInsideTree()&&shutdownBarrier.DrainCount==0,
+                    "A normal world restart ran or removed the process-only shutdown barrier.");
                 Require(!GodotObject.IsInstanceValid(terrain) && !GodotObject.IsInstanceValid(cave),
                     "Freed world retained a live terrain or cave node.");
                 Require(stopMs < 5000, "Stopping active terrain/cave jobs exceeded five seconds.");
