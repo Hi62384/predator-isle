@@ -283,7 +283,9 @@ public partial class ChunkTerrain
         }
         flightNodes.Clear();middleNodes.Clear();middleSources.Clear();middleDraw.Clear();middleNeighbors.Clear();
         committedCellOwners.Clear();committedCellOwnerRevision=null;committedRender.Clear();
-        ringCollisionNodes=Array.Empty<MeshInstance3D>();ringUploading=null;lastPreviewState=null;middleState=null;
+        ringCollisionNodes=Array.Empty<MeshInstance3D>();ringUploading=null;ringIndependent=null;
+        ringIndependentStaged.Clear();ringIndependentNext=new();ringIndependentIndex=0;
+        lastPreviewState=null;middleState=null;
     }
     internal Godot.Collections.Dictionary GroundPublicationState(Vector2I cell)
     {

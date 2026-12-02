@@ -102,7 +102,8 @@ internal static class TerrainLocalPublication
 
     internal static TerrainRingLayout.Patch[]? Select(TerrainRingLayout.Patch[] published,TerrainRingLayout.Patch[] requested,HashSet<TerrainRingLayout.Patch> ready,Func<bool>? cancelled=null, int additionBudget=int.MaxValue, HashSet<TerrainRingLayout.Patch>? entranceGroup=null,
         IReadOnlyList<HashSet<TerrainRingLayout.Patch>>? entranceGroups=null,
-        bool retireObsolete=false,HashSet<TerrainRingLayout.Patch>? protectedOwners=null)
+        bool retireObsolete=false,HashSet<TerrainRingLayout.Patch>? protectedOwners=null,
+        HashSet<TerrainRingLayout.Patch>? forbiddenOwners=null)
     {
         var groups=entranceGroups??(entranceGroup is null?Array.Empty<HashSet<TerrainRingLayout.Patch>>():new[]{entranceGroup});
         var regions=new Dictionary<TerrainRingLayout.Patch,Rectangle[]>();
@@ -197,6 +198,7 @@ internal static class TerrainLocalPublication
                 if(cancelled?.Invoke()==true)throw new OperationCanceledException();
             }
             if(!valid)continue;
+            if(forbiddenOwners is not null&&(additions.Overlaps(forbiddenOwners)||removals.Overlaps(forbiddenOwners)))continue;
             bool affected=additions.Any(Protected)||removals.Any(Protected);
             // An entrance or its immediate seam support gets its own atomic
             // transaction, never mixed with an unrelated already-ready owner.
@@ -221,7 +223,7 @@ internal static class TerrainLocalPublication
             foreach(var old in published)
             {
                 if(cancelled?.Invoke()==true)throw new OperationCanceledException();
-                if(Protected(old)||requested.Any(next=>Conflicts(old,next)))continue;
+                if(Protected(old)||forbiddenOwners?.Contains(old)==true||requested.Any(next=>Conflicts(old,next)))continue;
                 accepted.Remove(old);
                 if(++added>=additionBudget)break;
             }

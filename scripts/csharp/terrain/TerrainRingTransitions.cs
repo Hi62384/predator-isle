@@ -41,7 +41,39 @@ public static class TerrainRingTransitions
         public long Hits{get;internal set;}
         public long Misses{get;internal set;}
         public long BoundaryHits{get;internal set;}
-        public void Clear(){Entries.Clear();Boundaries.Clear();Normalized.Clear();Seams.Clear();boundaryOwners=new();boundaryCapacity=0;}
+        // The tables are immutable once a stitch has completed. Forks share
+        // those tables, never the mutable scratch map. Import builds private
+        // tables before adding a disjoint publication's proven identities.
+        internal Cache Fork()=>new()
+        {
+            Incremental=Incremental,Entries=Entries,Boundaries=Boundaries,
+            Normalized=Normalized,Seams=Seams
+        };
+        internal void Import(Cache other,IReadOnlySet<Vector3I> keys)
+        {
+            Entries=new(Entries);Boundaries=new(Boundaries);Normalized=new(Normalized);Seams=new(Seams);
+            foreach(var key in keys)
+            {
+                if(other.Normalized.TryGetValue(key,out var n))
+                {
+                    Normalized[key]=n;
+                    if(n.LegacyKey is {} legacy)Boundaries[legacy]=(n.Data,n.Count,n.Adjustment);
+                }
+                if(other.Seams.TryGetValue(key,out var s))
+                {
+                    Seams[key]=s;Entries[s.LegacyKey]=(s.Data,s.Count,s.Adjustment);
+                }
+            }
+        }
+        internal void Adopt(Cache completed)
+        {
+            Entries=completed.Entries;Boundaries=completed.Boundaries;
+            Normalized=completed.Normalized;Seams=completed.Seams;
+            Hits+=completed.Hits;Misses+=completed.Misses;BoundaryHits+=completed.BoundaryHits;
+            IncrementalBoundarySkips+=completed.IncrementalBoundarySkips;
+            IncrementalSeamSkips+=completed.IncrementalSeamSkips;
+        }
+        public void Clear(){Entries=new();Boundaries=new();Normalized=new();Seams=new();boundaryOwners=new();boundaryCapacity=0;}
     }
     internal readonly record struct RawNeighborhood(long A,long B,long C,long D,long E,long F,long G,long H,long I);
     internal sealed record NormalizedEntry(RawNeighborhood Signature,TerrainRingMeshGeometry.Data Data,
@@ -225,7 +257,7 @@ public static class TerrainRingTransitions
         if(cache is not null)
         {
             cache.Entries=next;
-            if(incremental)cache.Seams=nextSeams!;else cache.Seams.Clear();
+            if(incremental)cache.Seams=nextSeams!;else cache.Seams=new();
         }
         return new Result(plan.Patches.Select(p=>final[p.Key]).ToArray(),stitched,maxAdjustment);
     }
@@ -331,7 +363,7 @@ public static class TerrainRingTransitions
         if(cache is not null)
         {
             cache.Boundaries=next;
-            if(incremental)cache.Normalized=nextNormalized!;else cache.Normalized.Clear();
+            if(incremental)cache.Normalized=nextNormalized!;else cache.Normalized=new();
         }
         }
         finally{owners.Clear();}

@@ -892,6 +892,17 @@ public partial class CaveStreamer : Node3D
             };
         }
     }
+    // A speculative independent terrain cut must not disturb a pending
+    // rebind, its native tickets, or a currently visible mouth. Compare only
+    // real main-thread parent identities and ownership; no state is mutated.
+    internal bool CanPublishUnrelatedParents(A nodes)
+    {
+        if(Teleport||stopped)return false;
+        using var affected=_detail_columns.Duplicate();
+        foreach(var key in _surface_columns.Keys)affected[key]=true;
+        return _renderer.SameParents(active_parent_nodes(),nodes,affected);
+    }
+
     public bool partition_ready(A nodes)
     {
         _close_surface_on_partition=false;

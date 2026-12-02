@@ -127,6 +127,7 @@ public sealed class TerrainRingStream : IDisposable
                 ["incremental_boundary_skips"]=transitionCache.IncrementalBoundarySkips,
                 ["incremental_seam_skips"]=transitionCache.IncrementalSeamSkips,
                 ["preserved_publications"]=preservedPublications,["rejected_publication_rebases"]=rejectedRebases,
+                ["independent_publications"]=IndependentPublications,["independent_rejections"]=IndependentRejections,
                 ["flight_interest_active"]=flightWindow is not null,["flight_queue_patches"]=flightQueue.Count,
                 ["flight_focus"]=FlightFocus,["flight_velocity"]=flightVelocity,
                 ["outer_distance_layers"]=OuterLayerProgress,
@@ -470,7 +471,31 @@ public sealed class TerrainRingStream : IDisposable
     private long preparedGeneration=-1;
     private int committedResolution=-1;
     private long preservedPublications,rejectedRebases;
-    private TerrainRingTransitions.Result? preparedCut;
+    private TerrainRingTransitions.Result? preparedCut,committedCut;
+    private TerrainRingTransitions.Cache? committedTransition;
+    private sealed record IndependentAttempt(long Request,long Publication,TerrainIndependentPublication.Transaction? Work);
+    private Task<IndependentAttempt>? independentTask;
+    private CancellationTokenSource? independentCancellation;
+    private TerrainIndependentPublication.Transaction? independentReady;
+    private long blockedPublication=-1;
+    private (long Generation,long Publication,int Ready,long Protection,long Entrances,int Published)? lastIndependentAttempt;
+    internal long IndependentPublications{get;private set;}
+    internal long IndependentRejections{get;private set;}
+    internal void MarkPublicationBlocked(long publication)
+    {
+        if(IsCurrent(publication)&&AllowLocalPublication)blockedPublication=publication;
+    }
+    private void CancelIndependent()
+    {
+        independentCancellation?.Cancel();independentReady=null;blockedPublication=-1;lastIndependentAttempt=null;
+    }
+    internal TerrainIndependentPublication.Transaction? ReadyIndependent(long publication)=>
+        IsCurrent(publication)&&blockedPublication==publication?independentReady:null;
+    internal void RejectIndependent(TerrainIndependentPublication.Transaction work)
+    {
+        if(!ReferenceEquals(independentReady,work))return;
+        IndependentRejections++;independentReady=null;
+    }
     private sealed record Prepared(long Generation,TerrainRingLayout.Plan Plan,TerrainRingTransitions.Result? Cut,bool Complete,TerrainRingMeshGeometry.Data[] Source);
     private Task<Prepared>? preparation;
     private TerrainRingMeshGeometry.Data[] committedSources=Array.Empty<TerrainRingMeshGeometry.Data>(),preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();
@@ -636,7 +661,7 @@ public sealed class TerrainRingStream : IDisposable
         if(best is not {} selected){key=default;return false;}
         pending.Remove(selected);key=selected;return true;
     }
-    public int RunningJobs=>jobs.Count+(preparation is not null?1:0);
+    public int RunningJobs=>jobs.Count+(preparation is not null?1:0)+(independentTask is not null?1:0);
     internal int NumericalJobs=>ConcurrentPublication?jobs.Count:RunningJobs;
     public int PendingPatches=>pending.Count(key=>wanted.Contains(key));
     // NeedsWorker also includes a completed cut awaiting publication. That
@@ -690,6 +715,7 @@ public sealed class TerrainRingStream : IDisposable
             outerTimingIdentity=(state.Far,sourceRevision,subdivisions);
             outerTimings.Clear();outerStartDistances.Clear();outerStarts=outerCoreStartCount=0;outerCoreReady=0;
         }
+        CancelIndependent();
         bool compatibleRequest=AllowLocalPublication&&requested is not null&&sourceRevision==revision&&
             subdivisions==resolution&&requested.BaseSize==plan.BaseSize;
         FlightProductRevision++;bool newSource=sourceRevision!=revision;if(newSource)prefetch.Clear();
@@ -862,7 +888,7 @@ public sealed class TerrainRingStream : IDisposable
     public void Tick(int availableSharedWorkers,Func<TerrainMeshBuilder> createBuilder)
     {
         ObjectDisposedException.ThrowIf(disposed,this);
-        if(IsCoverageComplete&&jobs.Count==0&&pending.Count==0&&preparation is null&&flightQueue.Count==0){Trim();return;}
+        if(IsCoverageComplete&&jobs.Count==0&&pending.Count==0&&preparation is null&&independentTask is null&&flightQueue.Count==0){Trim();return;}
         ulong registrationStart=Time.GetTicksUsec();
         TerrainWorkerScripts.Prepare();
         workerRegistrationMilliseconds+=(Time.GetTicksUsec()-registrationStart)/1000.0;
@@ -942,6 +968,26 @@ public sealed class TerrainRingStream : IDisposable
             catch(OperationCanceledException){}
             catch(Exception error){if(preparationGeneration==generation)LastError=error.ToString();else LastRetiredWorkerError=error.ToString();}
             finally{preparation=null;preparationCancellation?.Dispose();preparationCancellation=null;preparationGeneration=-1;}
+        }
+        if(independentTask is {IsCompleted:true})
+        {
+            try
+            {
+                var result=independentTask.GetAwaiter().GetResult();
+                if(result.Request==generation&&result.Publication==blockedPublication&&IsCurrent(result.Publication))
+                {
+                    independentReady=result.Work;
+                    if(result.Work is null)IndependentRejections++;
+                }
+            }
+            catch(OperationCanceledException){}
+            catch(Exception error)
+            {
+                // The parked transaction remains valid if the optional
+                // independent stitch fails; expose the failure in diagnostics.
+                IndependentRejections++;LastRetiredWorkerError=error.ToString();
+            }
+            finally{independentTask=null;independentCancellation?.Dispose();independentCancellation=null;}
         }
         Trim();if(LastError.Length>0)return;int allowance=Math.Max(0,Math.Min(MaximumWorkers,availableSharedWorkers));
         if(outerCoreReady==0 && requested?.Residency is not null)
@@ -1223,9 +1269,34 @@ public sealed class TerrainRingStream : IDisposable
         }
     }
 
+    private void TryStartIndependent(int allowance)
+    {
+        if(!AllowLocalPublication||blockedPublication!=preparedGeneration||!IsCurrent(blockedPublication)||
+            independentTask is not null||independentReady is not null||allowance<=0||
+            !ConcurrentPublication&&RunningJobs>=allowance||
+            requested is null||committed is null||committedCut is null||committedTransition is null||
+            preparedPlan is null||preparedCut is null||committedSourceRevision!=revision||committedResolution!=resolution)return;
+        EnsurePriorities();
+        var stamp=(generation,blockedPublication,ready.Count,publicationProtectionRevision,EntranceSupportVersion,publishedCount);
+        if(lastIndependentAttempt==stamp)return;
+        lastIndependentAttempt=stamp;
+        var desired=requested;var active=committed;var parked=preparedPlan;
+        var activeSources=committedSources;var parkedSources=preparedSources;
+        var activeCut=committedCut;var parkedCut=preparedCut;
+        var products=ready.Values.ToArray();var ranked=desired.Patches.OrderBy(p=>KeyFor(p),Comparer<Key>.Create(CompareWork)).ToArray();
+        var protectedOwners=ranked.Concat(active.Patches).Concat(parked.Patches).Where(IsProtectedPublicationOwner).ToHashSet();
+        var groups=entranceGroups;var activeCache=committedTransition.Fork();var parkedCache=transitionCache.Fork();
+        long request=generation,publication=blockedPublication;bool gpu=GpuGrids;
+        independentCancellation=new CancellationTokenSource();var token=independentCancellation.Token;
+        independentTask=Task.Run(()=>new IndependentAttempt(request,publication,
+            TerrainIndependentPublication.Prepare(desired,ranked,products,active,activeSources,activeCut,activeCache,
+                parked,parkedSources,parkedCut,parkedCache,groups,protectedOwners,gpu,()=>token.IsCancellationRequested)),token);
+    }
+
     private void TryStartPreparation(int allowance)
     {
-        if(preparation is not null||preparedCut is not null||requested is null||IsCoverageComplete||allowance<=0)return;
+        if(preparedCut is not null){TryStartIndependent(allowance);return;}
+        if(preparation is not null||independentTask is not null||requested is null||IsCoverageComplete||allowance<=0)return;
         int available=ready.Count;
         bool complete=available==wanted.Count;
         // An incompatible source revision/base size must still swap atomically.
@@ -1311,15 +1382,32 @@ public sealed class TerrainRingStream : IDisposable
     public bool IsCurrent(long preparedGeneration)=>!disposed&&preparedGeneration>=0&&this.preparedGeneration==preparedGeneration&&preparedCut is not null;
     public void RejectPrepared(long preparedGeneration,Exception error)
     {
-        if(!IsCurrent(preparedGeneration))return;LastError=error.ToString();preparedCut=null;preparedPlan=null;preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();this.preparedGeneration=-1;
+        if(!IsCurrent(preparedGeneration))return;CancelIndependent();LastError=error.ToString();preparedCut=null;preparedPlan=null;preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();this.preparedGeneration=-1;
     }
+    internal bool AcknowledgeIndependent(long publication,TerrainIndependentPublication.Transaction work)
+    {
+        if(!ReferenceEquals(ReadyIndependent(publication),work)||requested is null)return false;
+        committed=work.PublishedPlan with{Camera=requested.Camera,CollisionInterests=requested.CollisionInterests,Residency=committed?.Residency};
+        committedSources=work.PublishedSources;committedCut=work.PublishedCut;
+        committedTransition=work.PublishedCache;
+        committedSourceRevision=revision;committedResolution=resolution;
+        preparedPlan=work.MergedPlan;preparedSources=work.MergedSources;preparedCut=work.MergedCut;
+        transitionCache.Adopt(work.MergedCache);
+        independentReady=null;lastIndependentAttempt=null;lastPreparationAttempt=null;transferScan=null;
+        publishedCount=committed.Patches.Length;lastPublication=Time.GetTicksUsec();priorityRevision++;
+        IndependentPublications++;if(completeEver)LocalPublications++;
+        return true;
+    }
+
     public bool Acknowledge(long preparedGeneration,bool recordVisibility=true)
     {
         if(!IsCurrent(preparedGeneration)||preparedCut is null||preparedPlan is null||requested is null)return false;
+        CancelIndependent();
         bool exact=preparedPlan.Patches.ToHashSet().SetEquals(requested.Patches);
         if(completeEver&&!exact)LocalPublications++;
         committed=exact?requested:preparedPlan with{Camera=requested.Camera,CollisionInterests=requested.CollisionInterests,Residency=committed?.Residency};
-        committedSources=preparedSources;committedSourceRevision=revision;committedResolution=resolution;
+        committedSources=preparedSources;committedCut=preparedCut;committedTransition=transitionCache.Fork();
+        committedSourceRevision=revision;committedResolution=resolution;
         lastPreparationAttempt=null;lastPublication=Time.GetTicksUsec();priorityRevision++;
         preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();completeEver|=exact;
         publishedCount=preparedCut.Meshes.Length;preparedCut=null;preparedPlan=null;this.preparedGeneration=-1;
@@ -1349,6 +1437,7 @@ public sealed class TerrainRingStream : IDisposable
         if(OS.GetThreadCallerId()!=OS.GetMainThreadId())
             throw new InvalidOperationException("Terrain ring resources must be disposed on the Godot main thread.");
         disposed=true;
+        CancelIndependent();
         preparationCancellation?.Cancel();
         foreach(var job in jobs.Values)job.Cancellation.Cancel();
         foreach(var job in jobs.Values)
@@ -1371,6 +1460,15 @@ public sealed class TerrainRingStream : IDisposable
             preparation=null;
         }
         preparationCancellation?.Dispose();preparationCancellation=null;
+        if(independentTask is not null)
+        {
+            try{independentTask.GetAwaiter().GetResult();}
+            catch(OperationCanceledException){}
+            catch(Exception error){LastRetiredWorkerError=error.ToString();}
+            independentTask=null;
+        }
+        independentCancellation?.Dispose();independentCancellation=null;
+        committedTransition?.Clear();committedTransition=null;committedCut=null;
         foreach(var service in physicsPreparations)service.Dispose();
         physicsPreparations.Clear();
         foreach(var entry in idle)entry.Builder.Dispose();

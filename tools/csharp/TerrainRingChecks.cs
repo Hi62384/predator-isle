@@ -88,6 +88,7 @@ internal static class TerrainRingChecks
                 "Dry terrain unexpectedly allocated a local-water mesh");
         }
         CheckMixedBackendSeams(require,topology);
+        CheckIndependentPublication(require,topology);
         {
             var raw=Surface(new TerrainRingLayout.Patch(new Vector3I(-1,2,0),16,TerrainRingLayout.Mask.None),topology);var data=raw with{GpuPage=TerrainGpuGridPage.Create(raw.Arrays,raw.Topology.Axis.Length)};
             var grids=new TerrainGpuGrids();require(ReferenceEquals(grids.Template(data.Topology,data.Patch.Size),grids.Template(data.Topology,data.Patch.Size)),"Grid instances did not share the actual mesh resource");
@@ -266,6 +267,49 @@ internal static class TerrainRingChecks
         var grid=topology.Get(patch.VisualResolution(16),patch.Key.Z>0,patch.Hole);int row=grid.Axis.Length,count=grid.VertexCount;var vertices=new Vector3[count];var normals=new Vector3[count];var colors=new Color[count];var uv=new Vector2[count];var controls=new float[count*4];var axis=grid.Axis.Span;
         for(int z=0;z<row;z++)for(int x=0;x<row;x++){double lx=patch.Size*axis[x]/grid.Denominator,lz=patch.Size*axis[z]/grid.Denominator;int i=z*row+x;vertices[i]=new Vector3((float)lx,(float)(Math.Sin((patch.OriginX+lx)*.003)*3+Math.Cos((patch.OriginZ+lz)*.002)),(float)lz);normals[i]=Vector3.Up;colors[i]=new Color(0,0,0,1);uv[i]=new Vector2(1000,0);controls[i*4]=255*65536;}
         var arrays=new A();arrays.Resize((int)Mesh.ArrayType.Max);arrays[(int)Mesh.ArrayType.Vertex]=vertices;arrays[(int)Mesh.ArrayType.Normal]=normals;arrays[(int)Mesh.ArrayType.Color]=colors;arrays[(int)Mesh.ArrayType.TexUV]=uv;for(int i=0;i<3;i++)arrays[(int)Mesh.ArrayType.Custom0+i]=new float[count*4];arrays[(int)Mesh.ArrayType.Custom3]=controls;arrays[(int)Mesh.ArrayType.Index]=grid.Indices.ToArray();return new(patch,grid,arrays,Array.Empty<byte>(),0,0,-1,Array.Empty<byte>(),0);
+    }
+
+    private static void CheckIndependentPublication(Action<bool,string> require,TerrainRingTopology topology)
+    {
+        TerrainRingLayout.Patch Fine(int x)=>new(new Vector3I(x,0,0),32,default);
+        var existing=Fine(0);var blocked=Fine(1);var first=Fine(-25);var late=Fine(-24);var adjacent=Fine(2);
+        var desired=new TerrainRingLayout.Plan(new[]{blocked,adjacent,first,late,existing},
+            new Rect2(-800,0,896,32),Vector2.Zero,32,0);
+        var active=desired with{Patches=new[]{existing}};var parked=desired with{Patches=new[]{existing,blocked}};
+        var data=desired.Patches.Select(p=>Surface(p,topology)).ToDictionary(d=>d.Patch);
+        var activeRaw=active.Patches.Select(p=>data[p]).ToArray();
+        var parkedRaw=parked.Patches.Select(p=>data[p]).ToArray();
+        var activeCache=new TerrainRingTransitions.Cache{Incremental=true};
+        var activeCut=TerrainRingTransitions.Stitch(active,activeRaw,cache:activeCache);
+        var parkedCache=activeCache.Fork();
+        var parkedCut=TerrainRingTransitions.Stitch(parked,parkedRaw,cache:parkedCache);
+        var protectedOwners=new HashSet<TerrainRingLayout.Patch>{blocked};
+        // Simulate the parked cave parent waiting for native preparation while
+        // numerical work arrives independently in two steps.
+        var firstResult=TerrainIndependentPublication.Prepare(desired,desired.Patches,
+            new[]{data[existing],data[blocked],data[first],data[adjacent]},
+            active,activeRaw,activeCut,activeCache.Fork(),parked,parkedRaw,parkedCut,parkedCache.Fork(),
+            Array.Empty<HashSet<TerrainRingLayout.Patch>>(),protectedOwners,false);
+        require(firstResult is not null,"A parked native entrance dependency blocked unrelated ready terrain.");
+        if(firstResult is null)return;
+        require(firstResult.PublishedPlan.Patches.ToHashSet().SetEquals(new[]{existing,first})&&
+            firstResult.MergedPlan.Patches.ToHashSet().SetEquals(new[]{existing,first,blocked}),
+            "Independent publication admitted the delayed/adjacent owner or lost the parked cave owner.");
+        require(firstResult.MergedCut.Meshes.Single(d=>d.Patch==blocked).GeometryFingerprint==
+            parkedCut.Meshes.Single(d=>d.Patch==blocked).GeometryFingerprint,
+            "Independent publication replaced the parked cave parent mesh identity.");
+        var secondResult=TerrainIndependentPublication.Prepare(desired,desired.Patches,
+            data.Values.ToArray(),firstResult.PublishedPlan,firstResult.PublishedSources,firstResult.PublishedCut,
+            firstResult.PublishedCache.Fork(),firstResult.MergedPlan,firstResult.MergedSources,firstResult.MergedCut,
+            firstResult.MergedCache.Fork(),Array.Empty<HashSet<TerrainRingLayout.Patch>>(),protectedOwners,false);
+        require(secondResult is not null&&secondResult.PublishedPlan.Patches.ToHashSet().SetEquals(new[]{existing,first,late})&&
+            secondResult.MergedCut.Meshes.Single(d=>d.Patch==blocked).GeometryFingerprint==
+            parkedCut.Meshes.Single(d=>d.Patch==blocked).GeometryFingerprint,
+            "A subsequent ready independent neighbor could not publish before the parked native ticket.");
+        var unsafeOnly=TerrainIndependentPublication.Prepare(desired,desired.Patches,
+            new[]{data[existing],data[blocked],data[adjacent]},active,activeRaw,activeCut,activeCache.Fork(),
+            parked,parkedRaw,parkedCut,parkedCache.Fork(),Array.Empty<HashSet<TerrainRingLayout.Patch>>(),protectedOwners,false);
+        require(unsafeOnly is null,"Independent publication accepted an unproven overlapping or adjacent parked dependency.");
     }
 
     private static void CheckAlignedCoarseGrids(Action<bool,string> require)

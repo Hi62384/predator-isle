@@ -23,6 +23,10 @@ public partial class ChunkTerrain
     private TerrainGpuSampler? ringGpuSampler;
     private TerrainRingTransitions.Result? ringUploading;
     private D ringNext=new();
+    private TerrainIndependentPublication.Transaction? ringIndependent;
+    private D ringIndependentNext=new();
+    private int ringIndependentIndex;
+    private readonly HashSet<Vector3I> ringIndependentStaged=new();
     private long ringUploadGeneration=-1,ringSourceRevision;
     internal long RingPublicationGeneration=>ringUploadGeneration;
     private int ringUploadIndex;
@@ -327,7 +331,8 @@ public partial class ChunkTerrain
             if(previousResidency is {} previous&&plan.Residency is {} next)
                 for(int level=0;level<=ringLayout.OuterRings;level++)
                     if(previous.At(level).Anchor!=next.At(level).Anchor)ringRecenters[level]++;
-            last_error="";if(ringUploading is not null&&!ringStream.IsCurrent(ringUploadGeneration))DiscardRingStaging();ringLastPlanTime=Time.GetTicksMsec();_last_plan_position=new Vector2(focus.X,focus.Z);_target_chunk=world_to_chunk(focus);_wanted=new D();foreach(var patch in plan.Patches)_wanted[patch.Key]=true;partition_revision++;_update_water_position();
+            last_error="";DiscardIndependentStaging();
+            if(ringUploading is not null&&!ringStream.IsCurrent(ringUploadGeneration))DiscardRingStaging();ringLastPlanTime=Time.GetTicksMsec();_last_plan_position=new Vector2(focus.X,focus.Z);_target_chunk=world_to_chunk(focus);_wanted=new D();foreach(var patch in plan.Patches)_wanted[patch.Key]=true;partition_revision++;_update_water_position();
         }
         catch(Exception error){last_error=error.ToString();GD.PushError("Terrain ring plan rejected; existing terrain retained: "+error.Message);}
     }
@@ -618,23 +623,117 @@ public partial class ChunkTerrain
                 ringNext[key]=existing;
                 continue;
             }
-            var stage=BeginRingTiming();
-            var mesh=UploadRing(data,data.GpuPage is null?data.Arrays:new A());if(data.GpuPage is not null)ringGpuGrids.AttachPayload(mesh,data);
-            stage=RecordRingTiming("upload_surface",stage);
-            mesh.SetMeta("terrain_canonical_surface",true);AttachRingOwnership(mesh,data.Patch);_stage_chunk(key,data.Topology.Axis.Length-1,mesh);var node=Obj<MeshInstance3D>(_staged[key]);node.SetMeta("ring_source_revision",ringSourceRevision);node.SetMeta("ring_geometry_fingerprint",data.GeometryFingerprint);ringNext[key]=node;uploaded++;
-            RecordRingTiming("upload_nodes_and_collision",stage);
+            ringNext[key]=StageRingSurface(data);uploaded++;
             if(uploaded>=chunks_created_per_frame||(Time.GetTicksUsec()-begin)/1000.0>=ringBudget.UploadMilliseconds)break;
         }
+        UploadIndependentRings(begin,uploaded);
     }
+    private MeshInstance3D StageRingSurface(TerrainRingMeshGeometry.Data data)
+    {
+        var stage=BeginRingTiming();var key=data.Patch.Key;
+        var mesh=UploadRing(data,data.GpuPage is null?data.Arrays:new A());
+        if(data.GpuPage is not null)ringGpuGrids.AttachPayload(mesh,data);
+        stage=RecordRingTiming("upload_surface",stage);
+        mesh.SetMeta("terrain_canonical_surface",true);AttachRingOwnership(mesh,data.Patch);
+        _stage_chunk(key,data.Topology.Axis.Length-1,mesh);
+        var node=Obj<MeshInstance3D>(_staged[key]);
+        node.SetMeta("ring_source_revision",ringSourceRevision);
+        node.SetMeta("ring_geometry_fingerprint",data.GeometryFingerprint);
+        RecordRingTiming("upload_nodes_and_collision",stage);return node;
+    }
+
+    private void UploadIndependentRings(ulong begin,int uploaded)
+    {
+        if(ringStream is null||ringBudget is null||ringUploading is null||
+            ringUploadIndex<ringUploading.Meshes.Length)return;
+        if(ringIndependent is null)
+        {
+            ringIndependent=ringStream.ReadyIndependent(ringUploadGeneration);
+            if(ringIndependent is null)return;
+            ringIndependentNext=new D();ringIndependentIndex=0;
+        }
+        if(!ReferenceEquals(ringIndependent,ringStream.ReadyIndependent(ringUploadGeneration)))
+        {DiscardIndependentStaging();return;}
+        var work=ringIndependent;
+        while(ringIndependentIndex<work.PublishedCut.Meshes.Length)
+        {
+            var data=work.PublishedCut.Meshes[ringIndependentIndex];var key=data.Patch.Key;
+            if(committedRender.TryGetValue(key,out var old)&&old.GeometryFingerprint==data.GeometryFingerprint&&
+                _active_chunks.TryGetValue(key,out var existing))
+            {ringIndependentNext[key]=existing;ringIndependentIndex++;continue;}
+            if(uploaded>=chunks_created_per_frame||(Time.GetTicksUsec()-begin)/1000.0>=ringBudget.UploadMilliseconds)return;
+            // The independent proof excludes all staged keys, including seam
+            // neighbors changed by the parked transaction.
+            if(_staged.ContainsKey(key)){ringStream.RejectIndependent(work);DiscardIndependentStaging();return;}
+            ringIndependentStaged.Add(key);
+            ringIndependentNext[key]=StageRingSurface(data);ringIndependentIndex++;uploaded++;
+        }
+    }
+
+    private void DiscardIndependentStaging()
+    {
+        foreach(var key in ringIndependentStaged)
+            if(_staged.TryGetValue(key,out var value)){_release_node(Obj<MeshInstance3D>(value));_staged.Remove(key);}
+        ringIndependentStaged.Clear();ringIndependent=null;ringIndependentNext=new D();ringIndependentIndex=0;
+    }
+
+    private bool CommitIndependentRings()
+    {
+        if(ringIndependent is not {} work||ringStream is null||ringUploading is null||
+            ringIndependentIndex<work.PublishedCut.Meshes.Length)return false;
+        // This is a fresh main-thread native parent identity proof. A newly
+        // admitted mouth can invalidate the speculative bypass, never the
+        // parked cut or the currently visible ground.
+        if(!ReferenceEquals(ringStream.ReadyIndependent(ringUploadGeneration),work)||
+            CaveStreams().Any(cave=>!cave.CanPublishUnrelatedParents(Values(ringIndependentNext))))
+        {ringStream.RejectIndependent(work);DiscardIndependentStaging();return false;}
+        var nextRender=work.PublishedCut.Meshes.ToDictionary(d=>d.Patch.Key);
+        var mergedNext=new D();
+        foreach(var data in work.MergedCut.Meshes)
+        {
+            var key=data.Patch.Key;
+            if(nextRender.TryGetValue(key,out var next)&&next.GeometryFingerprint==data.GeometryFingerprint)
+                mergedNext[key]=ringIndependentNext[key];
+            else if(ringNext.TryGetValue(key,out var parked))mergedNext[key]=parked;
+            else {ringStream.RejectIndependent(work);DiscardIndependentStaging();return false;}
+        }
+        if(!ringStream.AcknowledgeIndependent(ringUploadGeneration,work))
+        {DiscardIndependentStaging();return false;}
+        foreach(var (key,old) in committedRender)
+            if(!nextRender.TryGetValue(key,out var next)||next.GeometryFingerprint!=old.GeometryFingerprint)
+                if(_active_chunks.TryGetValue(key,out var node))_release_node(Obj<MeshInstance3D>(node));
+        _active_chunks=ringIndependentNext;committedRender=nextRender;
+        ringCollisionNodes=committedRender.Values.Where(d=>d.Patch.Key.Z<=1||d.HasStructureCollision)
+            .Select(d=>Obj<MeshInstance3D>(_active_chunks[d.Patch.Key])).ToArray();
+        foreach(var key in ringIndependentStaged)
+        {
+            var node=Obj<MeshInstance3D>(_staged[key]);_staged.Remove(key);
+            node.SetMeta("published_usec",(long)Time.GetTicksUsec());node.Visible=true;
+            _collision.activate(node,terrain_collision_enabled);
+        }
+        // The affected cave parents have exactly the same live/staged node
+        // identities. Do not call partition_committed, which would cancel a
+        // still-hidden rebind against the parked parents.
+        ringIndependentStaged.Clear();ringIndependent=null;ringIndependentNext=new D();ringIndependentIndex=0;
+        ringNext=mergedNext;ringUploading=work.MergedCut;ringUploadIndex=ringUploading.Meshes.Length;
+        _startup_coverage_complete=false;_ready_edge_certificates.Clear();
+        ringStream.RecordPublishedVisibility();return true;
+    }
+
     private void CommitRings()
     {
         if(ringStream is null||ringStream.LastError.Length>0||ringUploading is null||ringUploadIndex<ringUploading.Meshes.Length)return;if(!ringStream.IsCurrent(ringUploadGeneration)){DiscardRingStaging();return;}
+        if(ringIndependent is not null)
+        {
+            if(ringIndependentIndex<ringIndependent.PublishedCut.Meshes.Length)return;
+            if(CommitIndependentRings())return;
+        }
         var stage=BeginRingTiming();
         ringPublicationWait="";
         if(_teleport_pending&&_cave_streamer is not null&&!_cave_streamer.position_ready(_teleport_destination))
         {ringPublicationWait="teleport destination cave collision";RecordRingTiming("commit_parent_readiness",stage);return;}
         foreach(var stream in CaveStreams())if(!stream.partition_ready(Values(ringNext)))
-        {ringPublicationWait="affected cave opening mesh/collision transaction";RecordRingTiming("commit_parent_readiness",stage);return;}
+        {ringPublicationWait="affected cave opening mesh/collision transaction";ringStream.MarkPublicationBlocked(ringUploadGeneration);RecordRingTiming("commit_parent_readiness",stage);return;}
         stage=RecordRingTiming("commit_parent_readiness",stage);
         if(!ringStream.Acknowledge(ringUploadGeneration,recordVisibility:false))return;
         var previousRender=committedRender;
@@ -670,6 +769,7 @@ public partial class ChunkTerrain
     }
     private void DiscardRingStaging()
     {
+        DiscardIndependentStaging();
         foreach(var value in _staged.Values)_release_node(Obj<MeshInstance3D>(value));_staged.Clear();ringNext=new D();ringUploading=null;ringUploadIndex=0;ringUploadGeneration=-1;ringPublicationWait="";
     }
     private string RingDebug()
