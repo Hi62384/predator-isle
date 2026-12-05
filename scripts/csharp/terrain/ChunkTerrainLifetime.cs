@@ -47,11 +47,13 @@ public partial class ChunkTerrain
         _ground_uniform_cache = new D();
         _settings_snapshot = null!;
 
-        flightMask = middleMask = oceanLand = null;
-        flightTexture = middleTexture = oceanLandTexture = null;
+        flightMask = middleMask = oceanLand = oceanLookup = null;
+        flightTexture = middleTexture = oceanLandTexture = oceanLookupTexture = null;
         seamMaterial = null;
-        oceanCaveColumns = null;
-        oceanColumnsToSample.Clear();
+        oceanCaveSamples.Clear();
+        oceanPublishedCells.Clear();
+        oceanCaveSlots.Clear();LastCaveOceanTilesWritten=0;
+        oceanCavePending.Clear();oceanCavePendingReady=false;
         previousEntranceSupports.Clear();
         ringNext = new D();
         authoritySurfaceCut.ReleaseCachedReferences();

@@ -136,8 +136,12 @@ public partial class TerrainConfiguration : Resource
     [Export]
     public Resource alien_infected { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/biomes/alien_infected_settings.tres");
     [ExportGroup("Jungle Terrain")]
-    [Export]
-    public PredatorIsle.Biomes.JungleSettings jungle { get; set; } = TerrainSavedConfiguration.Load<PredatorIsle.Biomes.JungleSettings>("res://config/biomes/jungle_settings.tres");
+    // Keep a lightweight managed default for Godot's export-default reflection.
+    // The saved world explicitly assigns jungle_settings.tres, so editor class
+    // registration never needs to load a script-backed resource from a property
+    // initializer while the C# assembly is still being registered.
+    [Export(PropertyHint.ResourceType, "JungleSettings")]
+    public Resource jungle { get; set; } = new PredatorIsle.Biomes.JungleSettings();
     [ExportGroup("Biome Blending")]
     // Regional weight sharpness for smoothly blending terrain heights.
     [Export(PropertyHint.Range,"1.0,12.0,0.5,or_less,or_greater")]

@@ -126,6 +126,21 @@ internal static class CaveMesherOptimizationChecks
             require(portalNative.SurfaceColumnEvaluations==axis*axis&&
                 portalNative.SurfaceColumnReuseHits==axis*axis*(axis-1),
                 "Native portal cave recomputed surface heights for each vertical voxel");
+            portal.RoundEntrance=true;
+            foreach(bool stratified in new[]{false,true})
+            {
+            portal.StratigraphyEnabled=stratified;
+            for(int z=0;z<=64;z+=4)for(int y=0;y<=64;y+=4)for(int x=0;x<=64;x+=4)
+            {
+                var point=new Vector3(x,y,z);
+                if(!portal.TryGetBin(portal.bin_cell(point),out var features))continue;
+                double terrain=32+x*.125+z*.0625;
+                double direct=portal.SampleWithSurfaceHeight(point,terrain,out int directController);
+                double reused=portal.SampleWithSurfaceHeight(point,terrain,features.ToArray(),out int reusedController);
+                require(direct==reused&&directController==reusedController,
+                    "Reusing a portal bin changed its scalar or geological controller");
+            }
+            }
             portal.include_surface_air=false;
             portalNative.build(portal,Vector3I.Zero,4);
             require(portalNative.SurfaceColumnEvaluations==0&&

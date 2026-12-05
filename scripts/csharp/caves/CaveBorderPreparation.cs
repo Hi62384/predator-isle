@@ -19,7 +19,7 @@ internal sealed class CaveBorderPreparation
     internal IReadOnlyDictionary<MeshInstance3D,ChunkTerrain.CaveBorderMesh> Sources=>sources;
     internal int Count=>sources.Count;
 
-    internal bool Prepare(MeshInstance3D node,D columns)
+    internal bool Prepare(MeshInstance3D node,D columns,D? surfaceArrays=null)
     {
         if(finished)throw new InvalidOperationException("A completed cave border staging owner cannot be reused.");
         if(!GodotObject.IsInstanceValid(node)||node.IsQueuedForDeletion()||node.Mesh is not ArrayMesh mesh)return false;
@@ -35,7 +35,7 @@ internal sealed class CaveBorderPreparation
         // A non-ground exposed cell retains only the negative material flags,
         // which the active cache also needs. No native arrays are read and the
         // same material scan is not repeated when the cell becomes visible.
-        source.PrepareLocalBorders();
+        source.PrepareLocalBorders(surfaceArrays);
         sources.Add(node,source);
         return true;
     }

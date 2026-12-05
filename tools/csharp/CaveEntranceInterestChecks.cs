@@ -23,6 +23,12 @@ internal static class CaveEntranceInterestChecks
         D Mouth(float x,D columns)=>new(){["point"]=new Vector3(x,25,32),["columns"]=columns};
         var mouths=new A{Mouth(1496,left),Mouth(1576,right)};
         stream._bundle=new D{["entrances"]=mouths};
+        var partial=new D{[new Vector2I(23,0)]=true};
+        var retainedPartial=stream.RetainedSurfaceColumns(new Vector3(1496,25,32),partial,true);
+        require(retainedPartial.RecursiveEqual(partial),
+            "A nearby partially published mouth was not retained exactly as committed");
+        require(stream.RetainedSurfaceColumns(new Vector3(1496,25,32),partial,false).Count==0,
+            "An uncommitted mouth was treated as a published surface");
         foreach(float y in new[]{25f,-75f,-500f,-1000f,1525f})
         {
             var point=new Vector3(1536,y,32);var selected=stream.nearby_columns(point);

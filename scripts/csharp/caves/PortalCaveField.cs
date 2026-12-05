@@ -44,6 +44,24 @@ public partial class PortalCaveField : CaveField
         double cave=StratigraphyEnabled && TryGetBin(bin_cell(point),out var features)
             ? CaveFieldEvaluation.Evaluate(this,point,CollectionsMarshal.AsSpan(features),out controller,out support,out supportController)
             : base.SampleWithController(point,out controller);
+        return CombineSurface(point,terrain,cave,support,supportController,ref controller);
+    }
+    // The caller may reuse the immutable bin lookup for repeated crossing
+    // probes. Keep the same support and daylight union as the regular path.
+    internal double SampleWithSurfaceHeight(Vector3 point,double terrain,ReadOnlySpan<int> features)
+        =>SampleWithSurfaceHeight(point,terrain,features,out _);
+    internal double SampleWithSurfaceHeight(Vector3 point,double terrain,ReadOnlySpan<int> features,out int controller)
+    {
+        controller=-1;
+        if(!SafePoint(point)||!double.IsFinite(terrain))return Far;
+        double cave=CaveFieldEvaluation.Evaluate(this,point,features,out controller,out double support,out int supportController);
+        // The legacy, non-stratified path uses the base scalar and does not
+        // reapply the separate support constraint after the daylight union.
+        if(!StratigraphyEnabled){support=double.NegativeInfinity;supportController=-1;}
+        return CombineSurface(point,terrain,cave,support,supportController,ref controller);
+    }
+    private double CombineSurface(Vector3 point,double terrain,double cave,double support,int supportController,ref int controller)
+    {
         double surface=terrain-point.Y;
         if(surface<cave)controller=-4;
         double distance=Math.Min(cave,surface);

@@ -38,6 +38,8 @@ internal static class CavePersistentDataChecks
                 fallback++;rows.Add(new D{["mouth"]=point,["mode"]="streamed extension/local-water surface"});continue;
             }
             require(current,"Startup entrance bake missing or stale: "+path);
+            require(cached!.GetMeta("geometry_revision",0).AsInt32()==CaveWorkload.EntranceGeometryRevision,
+                "Startup entrance bake has an outdated geometry revision: "+path);
             require(cached!.GetMeta("columns").AsGodotDictionary().RecursiveEqual(columns)&&
                 cached.HasMeta("scope")&&cached.GetMeta("scope").AsVector2I()==map["cell"].AsVector2I()&&
                 cached.HasMeta("mouth")&&cached.GetMeta("mouth").AsVector3()==point,
@@ -45,6 +47,10 @@ internal static class CavePersistentDataChecks
             var cells=fresh["cells"].AsGodotArray();
             var stored=CaveWorkload.ReadEntranceCells(cached);
             require(stored is not null,"Baked entrance payload is malformed or corrupted: "+path);
+            var request=new D{["signature"]=signature,["scope"]=map["cell"],["source_columns"]=columns,
+                ["mouths"]=new A{new D{["point"]=point,["columns"]=columns}}};
+            var runtime=CaveWorkload.ReadEntranceCache(request);
+            require(runtime["valid"].AsBool(),"Runtime rejected its regenerated entrance cache: "+path+" "+runtime);
             byte[] freshBytes=GD.VarToBytes(cells);
             var rawStored=CaveWorkload.ReadStoredEntranceCells(cached);
             require(rawStored is not null&&cached.GetMeta("cells_bytes").AsByteArray().AsSpan().SequenceEqual(GD.VarToBytes(rawStored)),

@@ -68,7 +68,13 @@ internal sealed class CaveMeshRelaxation
     {
         var corners = CollectionsMarshal.AsSpan(_corners);
         var faces = CollectionsMarshal.AsSpan(_faces);
+        bool hasDiscarded=_discardedFaces.Count>0;
         bool protectedFloors=field is CaveField native&&native.Kinds.Contains(6);
+        // A portal can have tens of thousands of vertices, while most bins
+        // contain no walking-support features. Resolve that immutable subset
+        // once per bin for this mesh instead of scanning every feature for
+        // every corner. The cache is local to this field and this write.
+        Dictionary<Vector3I,int[]>? supportBins=protectedFloors?new():null;
         bool stratified=field is CaveField { StratigraphyEnabled:true };
         float absoluteBed=float.NegativeInfinity;
         if(field is CaveField depthField&&depthField.maximum_depth<0)
@@ -78,7 +84,7 @@ internal sealed class CaveMeshRelaxation
         }
         for (int i = 0; i < faces.Length; i++)
         {
-            if (_discardedFaces.Contains(i)) continue;
+            if (hasDiscarded&&_discardedFaces.Contains(i)) continue;
             var face = faces[i];
             ref var a = ref corners[face.A];
             ref var b = ref corners[face.B];
@@ -100,6 +106,9 @@ internal sealed class CaveMeshRelaxation
             if (corner.Area == 0) continue;
             var local = corner.Point - origin;
             corner.Fixed = local.X is 0 or 64 || local.Y is 0 or 64 || local.Z is 0 or 64;
+            // Fixed borders and precise shores never move. Avoid expensive
+            // terrain sampling and normal normalization for those corners.
+            if(corner.Fixed || preciseShore)continue;
             var normal = corner.Normal.Normalized();
             bool terrain = portal && normal.Y > .25f &&
                 Math.Abs(field.SurfaceHeight(new Vector2(corner.Point.X, corner.Point.Z)) - corner.Point.Y) < 1.25;
@@ -108,7 +117,7 @@ internal sealed class CaveMeshRelaxation
             // create a steep collision facet even when average route samples
             // remain flat. Preserve only these existing tops; natural floors,
             // walls and ceilings retain ordinary geometric relaxation.
-            if (corner.Fixed || terrain || preciseShore || protectedFloors&&OnProtectedFloor(field,corner.Point)) continue;
+            if (terrain || protectedFloors&&OnProtectedFloor(field,corner.Point,.012,supportBins)) continue;
             float offset = (corner.Offset / corner.Area).Dot(normal);
             // A 40cm normal move is tiny on a broad wall but enormous on
             // a narrow CSG sliver. Bound it by the smallest incident altitude
@@ -127,21 +136,25 @@ internal sealed class CaveMeshRelaxation
             changed = false;
             for (int i = 0; i < faces.Length; i++)
             {
-                if (_discardedFaces.Contains(i)) continue;
+                if (hasDiscarded&&_discardedFaces.Contains(i)) continue;
                 var face = faces[i];
                 ref var a = ref corners[face.A];
                 ref var b = ref corners[face.B];
                 ref var c = ref corners[face.C];
+                // A face whose three corners are already at their original
+                // positions cannot trigger another reset. Later passes often
+                // consist mostly of these settled faces.
+                if(a.Adjusted==a.Point&&b.Adjusted==b.Point&&c.Adjusted==c.Point)continue;
                 var cross = (c.Adjusted - a.Adjusted).Cross(b.Adjusted - a.Adjusted);
                 // A projected-area bound alone allows a tiny sliver to grow
                 // while turning almost ninety degrees. Its winding stays the
                 // same algebraically but its face can point into the rock.
                 // Bound angular rotation as well as projected area.
                 float alignment = cross.Dot(face.Cross);
-                float minimumAlignment = Math.Max(.12f * face.Cross.LengthSquared(),
-                    .75f * MathF.Sqrt(cross.LengthSquared() * face.Cross.LengthSquared()));
-                if (alignment >= minimumAlignment ||
-                    a.Adjusted == a.Point && b.Adjusted == b.Point && c.Adjusted == c.Point) continue;
+                float originalLengthSquared=face.Cross.LengthSquared();
+                float minimumAlignment = Math.Max(.12f * originalLengthSquared,
+                    .75f * MathF.Sqrt(cross.LengthSquared() * originalLengthSquared));
+                if (alignment >= minimumAlignment) continue;
                 a.Adjusted = a.Point;
                 b.Adjusted = b.Point;
                 c.Adjusted = c.Point;
@@ -161,7 +174,7 @@ internal sealed class CaveMeshRelaxation
             var reversed=new List<int>();
             for(int i=0;i<faces.Length;i++)
             {
-                if(_discardedFaces.Contains(i))continue;
+                if(hasDiscarded&&_discardedFaces.Contains(i))continue;
                 var f=faces[i];
                 if(ReversedSliver(field,corners[f.A].Adjusted,corners[f.B].Adjusted,corners[f.C].Adjusted,origin))
                     reversed.Add(i);
@@ -174,10 +187,12 @@ internal sealed class CaveMeshRelaxation
             }
         }
 
+        // Edge contraction above can discard additional faces.
+        hasDiscarded=_discardedFaces.Count>0;
         foreach (ref var corner in corners) corner.Normal = Vector3.Zero;
         for (int i = 0; i < faces.Length; i++)
         {
-            if (_discardedFaces.Contains(i)) continue;
+            if (hasDiscarded&&_discardedFaces.Contains(i)) continue;
             var face = faces[i];
             ref var a = ref corners[face.A];
             ref var b = ref corners[face.B];
@@ -597,9 +612,26 @@ internal sealed class CaveMeshRelaxation
     private static bool NearTerrain(ICaveField field,Vector3 p)
         => Math.Abs(field.SurfaceHeight(new Vector2(p.X,p.Z))-p.Y)<3;
 
-    private static bool OnProtectedFloor(ICaveField source,Vector3 point,double tolerance=.012)
+    private static bool OnProtectedFloor(ICaveField source,Vector3 point,double tolerance=.012,
+        Dictionary<Vector3I,int[]>? supportBins=null)
     {
-        if(source is not CaveField field || !field.TryGetBin(field.bin_cell(point),out var features))return false;
+        if(source is not CaveField field)return false;
+        var bin=field.bin_cell(point);
+        if(supportBins is not null)
+        {
+            if(!supportBins.TryGetValue(bin,out var support))
+            {
+                var filtered=new List<int>();
+                if(field.TryGetBin(bin,out var candidates))
+                    foreach(int feature in candidates)if(field.Kinds[feature]==6)filtered.Add(feature);
+                support=filtered.ToArray();supportBins[bin]=support;
+            }
+            return Matches(field,point,tolerance,support);
+        }
+        return field.TryGetBin(bin,out var features)&&Matches(field,point,tolerance,CollectionsMarshal.AsSpan(features));
+    }
+    private static bool Matches(CaveField field,Vector3 point,double tolerance,ReadOnlySpan<int> features)
+    {
         foreach(int feature in features)
         {
             if(field.Kinds[feature]!=6)continue;

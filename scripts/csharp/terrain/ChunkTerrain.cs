@@ -113,7 +113,7 @@ public partial class ChunkTerrain : Node3D
     [ExportCategory("Cliff Normal Controls")]
     // Edit cliff_normals.tres. Saved changes reload automatically while running.
     [Export]
-    public Resource? cliff_normal_settings { get; set; } = TerrainSavedConfiguration.Load<CliffNormalSettings>("res://config/rendering/cliff_normals.tres");
+    public Resource? cliff_normal_settings { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/rendering/cliff_normals.tres");
     [Export]
     public bool auto_reload_cliff_settings { get; set; } = true;
     public double _cliff_poll_time { get; set; } = 0.0;
@@ -123,7 +123,7 @@ public partial class ChunkTerrain : Node3D
     public Texture2DArray? _cliff_array { get; set; } = null;
     [ExportCategory("Ground Material Controls")]
     [Export]
-    public Resource? ground_material_settings { get; set; } = TerrainSavedConfiguration.Load<GroundMaterialSettings>("res://config/rendering/ground_materials.tres");
+    public Resource? ground_material_settings { get; set; } = TerrainSavedConfiguration.Load<Resource>("res://config/rendering/ground_materials.tres");
     [Export]
     public bool auto_reload_ground_settings { get; set; } = true;
     public long _ground_file_time { get; set; } = 0;
@@ -147,7 +147,7 @@ public partial class ChunkTerrain : Node3D
     [Export]
     public Node3D? target { get; set; } = null;
     [Export(PropertyHint.Range,"1,6")]
-    public int worker_count { get; set; } = 4;
+    public int worker_count { get; set; } = 6;
     [Export(PropertyHint.Range,"1,8")]
     public int distant_job_batch { get; set; } = 8;
     [Export(PropertyHint.Range,"0.5,5.0")]
@@ -324,13 +324,8 @@ public partial class ChunkTerrain : Node3D
         var point = target!.GlobalPosition;
         _update_water_position();
         var focus = _teleport_pending ? _teleport_destination : point;
-        // The island-wide sea plane extends through inland tunnels as well.
-        // Use the current view, even while streaming a teleport destination.
-        if (_water is not null && _cave_streamer is not null)
-        {
-            var cameraPosition = GetViewport().GetCamera3D()?.GlobalPosition ?? point;
-            _water.Visible = !_cave_streamer.underground_interest(cameraPosition);
-        }
+        // Ocean exclusions follow published cave geometry, not the camera.
+        // This also preserves the normal water debug-visibility setting.
         // Actual cave membership influences the shared scheduler's admission
         // budget. It must never stop collection/publication or nearby ground:
         // exits and underground teleports still need those products to advance.
@@ -394,6 +389,9 @@ public partial class ChunkTerrain : Node3D
     public void _configure_noise()
     {
         heightQueryFrame=ulong.MaxValue;heightQueryPosition=Vector2.Inf;
+        // Ground samples depend on the current seed and terrain settings.
+        // Keep the previous visible mask until replacement samples are ready.
+        oceanCaveRevision++;oceanCaveSamples.Clear();oceanCaveNeedsRefresh=true;oceanCavePendingReady=false;
         if(nested_rings)ringSourceRevision++;
         foreach (var cache in new[] { _badlands_mesh_tiles, _coast_mesh_tiles, _jungle_mesh_tiles, _forest_mesh_tiles, _savanna_mesh_tiles, _swamp_mesh_tiles, _mountain_mesh_tiles, _tropical_mesh_tiles }) cache.Clear();
         RetainCurrentConfiguration();

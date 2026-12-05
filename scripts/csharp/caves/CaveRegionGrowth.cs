@@ -112,6 +112,7 @@ public partial class CaveNetwork
         }
         private IEnumerable<string> Paths(CaveField field)
         {
+            bool trace=OS.GetCmdlineUserArgs().Contains("trace-cave-paths");
             var pairs=new List<(int A,int B,float Distance)>();var ids=landmarks.Keys.ToArray();
             for(int i=0;i<ids.Length;i++)for(int j=i+1;j<ids.Length;j++)
             {
@@ -125,8 +126,14 @@ public partial class CaveNetwork
             {
                 yield return "paths";
                 var a=landmarks[pair.A];var b=landmarks[pair.B];
+                long began=trace?Stopwatch.GetTimestamp():0;
                 var path=CaveGeologicalNavigation.Path(field,a["point"].AsVector3(),b["point"].AsVector3(),
                     (float)g.half_width,(float)g.headroom,g.maximum_grade);
+                if(trace)
+                {
+                    double elapsed=Stopwatch.GetElapsedTime(began).TotalMilliseconds;
+                    if(elapsed>=10)GD.Print($"CAVE_PATH_PROFILE region={cell} first={pair.A} last={pair.B} distance={pair.Distance:F1} points={path.Length} elapsed_ms={elapsed:F2}");
+                }
                 if(path.Length<2)continue;
                 var edge=WalkingEdge(a,b,path);
                 if(!g.supported_join(edge,edges))continue;

@@ -36,14 +36,17 @@ internal static class CaveGeologicalEntrance
         for(int lane=-2;lane<=2;lane++)
         {
             var point=floor+new Vector3(lateral.X,0,lateral.Y)*(width*lane*.5f);
-            if(SurfaceSample(field,point-Vector3.Up*1.85f)<0)return false;
+            // Body probes in this lane share one terrain column.
+            double ground=field.ground_height(point);
+            double Sample(Vector3 probe)=>Math.Min(field.sample(probe),ground-probe.Y);
+            if(Sample(point-Vector3.Up*1.85f)<0)return false;
             // A weathered rim may receive a bounded narrow bench cut. The
             // upper body already has to be natural/composite air; this cannot
             // authorize tunnelling through a wall or excavating a new room.
             float first=Math.Min(benchCut+.12f,room-.08f);
             for(float y=first;y<room-.08f;y+=.75f)
-                if(SurfaceSample(field,point+Vector3.Up*y)>-.015)return false;
-            if(SurfaceSample(field,point+Vector3.Up*(room-.08f))>-.015)return false;
+                if(Sample(point+Vector3.Up*y)>-.015)return false;
+            if(Sample(point+Vector3.Up*(room-.08f))>-.015)return false;
         }
         return true;
     }

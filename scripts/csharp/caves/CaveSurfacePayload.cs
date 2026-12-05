@@ -11,6 +11,27 @@ public partial class CaveSurfacePayload : RefCounted
     // Ownership weights in the order used by TerrainShaderVariants.
     private static readonly int[] LandBiomeWeights = { 5, 8, 16, 28, 40, 56, 59 };
 
+    // The depth lane is part of both old cached atlases and newly generated
+    // compact atlases. Recover it without re-sampling terrain or changing the
+    // serialized cave format, so cached and freshly built entrances agree.
+    internal static byte[] BuriedVertices(D atlas,byte[] data)
+    {
+        int count=atlas["vertices"].AsInt32();
+        int stride=atlas["texels_per_vertex"].AsInt32()*4;
+        int mask=atlas.TryGetValue("texel_mask",out var value)?value.AsInt32():(1<<Texels)-1;
+        if(count<0||stride<0||data.Length%sizeof(float)!=0)return Array.Empty<byte>();
+        var values=MemoryMarshal.Cast<byte,float>(data);
+        if((long)count*stride>values.Length)return Array.Empty<byte>();
+        var buried=new byte[(count+7)/8];
+        const int depthTexel=1<<16;
+        if((mask&depthTexel)==0)return buried;
+        int lane=System.Numerics.BitOperations.PopCount((uint)(mask&(depthTexel-1)))*4+3;
+        if(lane>=stride)return Array.Empty<byte>();
+        for(int index=0;index<count;index++)
+            if(values[index*stride+lane]>3f)buried[index>>3]|=(byte)(1<<(index&7));
+        return buried;
+    }
+
     internal static bool UsesOnlyGrassAndCoast(D atlas, byte[] data)
     {
         int count = atlas["vertices"].AsInt32();

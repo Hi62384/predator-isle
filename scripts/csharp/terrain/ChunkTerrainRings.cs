@@ -10,15 +10,39 @@ namespace PredatorIsle.Terrain;
 
 public partial class ChunkTerrain
 {
+    internal static Rect2[] CaveRimSupportRegions(IEnumerable<Vector2I> pending,
+        IEnumerable<Vector2I> published,float margin) => pending.Concat(published).Distinct()
+        .OrderBy(key=>key.Y).ThenBy(key=>key.X)
+        .Select(key=>new Rect2((Vector2)key*64,Vector2.One*64).Grow(margin)).ToArray();
+
     [ExportCategory("Terrain streaming")]
     [Export] public bool nested_rings{get;set;}
-    [Export] public TerrainRingSettings ring_settings{get;set;}=TerrainSavedConfiguration.Load<TerrainRingSettings>("res://config/world/terrain_rings.tres");
+    private TerrainRingSettings? configuredRingSettings;
+    // Resolve the typed preset when terrain actually uses it. Godot queries
+    // export initializers while C# scripts are still being reattached after a
+    // reload; at that moment the saved resource can have only its native
+    // Resource wrapper and cannot yet be cast to TerrainRingSettings.
+    [Export] public TerrainRingSettings ring_settings
+    {
+        get=>configuredRingSettings??=TerrainSavedConfiguration.Load<TerrainRingSettings>("res://config/world/terrain_rings.tres");
+        set=>configuredRingSettings=value;
+    }
     private TerrainRingLayout? ringLayout;
     private TerrainRingStream? ringStream;
+    internal D RingFlightTileWorkState(Vector3I tile)=>ringStream?.FlightTileWorkState(tile)??new D();
     internal TerrainRingLayout.Plan? RequestedRingPlan => ringStream?.Requested;
     private TerrainRingBudget? ringBudget;
     internal TerrainFrameGate? NumericalFrameGate {get;private set;}
     private int FrameWorkerLimit=>ringBudget?.WorkerAllowance??worker_count;
+    // Called on the main thread immediately before a cave numerical task is
+    // launched. Count live terrain and all cave workers against the same cap.
+    internal bool HasCaveCutWorkerSlot()
+    {
+        if(ringStream is null)return true; // isolated collision fixtures
+        int capacity=Math.Min(worker_count,FrameWorkerLimit);
+        return TerrainWorkerAllocation.CanStartBackgroundCut(capacity,ringStream.RunningJobs,
+            CaveStreams().Sum(stream=>stream.job_count()));
+    }
     private readonly TerrainGpuGrids ringGpuGrids=new();
     private TerrainGpuSampler? ringGpuSampler;
     private TerrainRingTransitions.Result? ringUploading;
@@ -423,12 +447,6 @@ public partial class ChunkTerrain
             foreach(var old in previousEntranceSupports.Keys.Where(cave=>!caves.Contains(cave)).ToArray())previousEntranceSupports.Remove(old);
             ringStream.EntranceSupportVersion++;
             ringStream.EntranceSupport=caves.Length==0?null:patch=>patch.Key.Z==0&&caves.Any(stream=>stream.needs_fine_surface(patch.Key));
-            // Admission waits for a complete rim, so that rim must remain
-            // runnable before the mouth itself enters the surface transaction.
-            // Existing requested coarse owners can supply it; no new ring
-            // anchor, speculative horizon or fine-detail rectangle is needed.
-            ringStream.RequireSurfaceRegions(caves.SelectMany(stream=>stream.PendingRimColumns.Keys
-                .Select(key=>new Rect2((Vector2)key.AsVector2I()*64,Vector2.One*64).Grow((float)chunk_size))).ToArray());
         }
         bool protectionChanged=publicationColumnSignatures.Count!=caves.Length;
         foreach(var cave in caves)
@@ -451,6 +469,17 @@ public partial class ChunkTerrain
                 .Select(key=>key.AsVector2I()).Distinct().OrderBy(key=>key.Y).ThenBy(key=>key.X)
                 .Select(key=>new Rect2((Vector2)key*64,Vector2.One*64)).ToArray());
         }
+        if(supportChanged||protectionChanged)
+        {
+            // Keep both the pending entrance and already-published cave rim
+            // eligible for fine flight work. A different pending mouth can
+            // otherwise replace the only rim request while the first cave is
+            // still on screen, leaving its edge fitted to coarse terrain.
+            ringStream.RequireSurfaceRegions(CaveRimSupportRegions(
+                caves.SelectMany(stream=>stream.PendingRimColumns.Keys).Select(key=>key.AsVector2I()),
+                caves.SelectMany(stream=>stream._surface_columns.Keys).Select(key=>key.AsVector2I()),
+                (float)chunk_size));
+        }
         bool underground=caves.Length==1&&caves[0].underground_interest(point);
         bool deepUnderground=caves.Length==1&&caves[0].DeepUndergroundInterest(point);
         // Every authoritative requested owner is an actor/entrance collision
@@ -463,11 +492,14 @@ public partial class ChunkTerrain
         if(!authority_only&&!_teleport_pending&&!deepUnderground&&velocity.LengthSquared()>.01)
             ringStream.Prefetch(planar,velocity);
         int capacity=Math.Min(worker_count,FrameWorkerLimit);
-        bool caveDemand=caves.Any(stream=>stream.NeedsWorker||stream.PreparingEntrance);
         bool terrainDemand=ringStream.NeedsWorker;
         bool urgentTerrain=ringStream.NeedsUrgentWorker;
+        bool forecastDemand=caves.Any(stream=>stream.NeedsForecastWorker(point));
+        bool parallelDiscoveryDemand=caves.Any(stream=>stream.NeedsParallelDiscoveryWork);
+        bool caveDemand=forecastDemand||parallelDiscoveryDemand||caves.Any(stream=>stream.NeedsWorker||stream.PreparingEntrance);
+        bool deepDiscovery=caves.Any(stream=>stream.DeepDiscoveryPriority(point));
         int reserve=TerrainWorkerAllocation.CaveReservation(capacity,terrainDemand,urgentTerrain,
-            caveDemand,underground,preferCaveLane);
+            caveDemand,underground||deepDiscovery,preferCaveLane,caves.Any(stream=>stream.PreparingEntrance),forecastDemand,parallelDiscoveryDemand);
         bool caveTurn=capacity==1&&reserve>0;
         int terrainReservation=terrainDemand?Math.Max(0,capacity-reserve):0;
         int caveJobs=caves.Sum(stream=>stream.job_count());
@@ -728,6 +760,7 @@ public partial class ChunkTerrain
             ["scope"]="Canonical ground surface index readback (CPU ArrayMesh or shared GPU grid); excludes cave-owned replacement mesh and sidecar geometry."};
     }
 
+    internal A RingSchedulingHistory()=>ringStream?.SchedulingHistory()??new A();
     public string export_terrain_streaming_report()
     {
         string path="user://terrain-streaming-report.json";
@@ -889,8 +922,19 @@ public partial class ChunkTerrain
         ringPublicationWait="";
         if(_teleport_pending&&_cave_streamer is not null&&!_cave_streamer.position_ready(_teleport_destination))
         {ringPublicationWait="teleport destination cave collision";RecordRingTiming("commit_parent_readiness",stage);return;}
-        foreach(var stream in CaveStreams())if(!stream.partition_ready(Values(ringNext)))
-        {ringPublicationWait="affected cave opening mesh/collision transaction";ringStream.MarkPublicationBlocked(ringUploadGeneration);RecordRingTiming("commit_parent_readiness",stage);return;}
+        foreach(var stream in CaveStreams())
+        {
+            bool trace=OS.GetCmdlineUserArgs().Contains("trace-scheduling");
+            ulong started=trace?Time.GetTicksUsec():0;
+            bool ready=stream.partition_ready(Values(ringNext));
+            if(trace&&Time.GetTicksUsec()-started>4000)
+            {
+                using var detail=stream.PartitionReadinessDiagnostics;
+                GD.Print($"CAVE_PARTITION_SLOW ms={(Time.GetTicksUsec()-started)/1000.0:F2} reason={detail["reason"]} ready={ready}");
+            }
+            if(!ready)
+            {ringPublicationWait="affected cave opening mesh/collision transaction";ringStream.MarkPublicationBlocked(ringUploadGeneration);RecordRingTiming("commit_parent_readiness",stage);return;}
+        }
         stage=RecordRingTiming("commit_parent_readiness",stage);
         if(!ringStream.Acknowledge(ringUploadGeneration,recordVisibility:false))return;
         var previousRender=committedRender;

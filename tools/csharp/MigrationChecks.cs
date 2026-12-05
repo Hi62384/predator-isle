@@ -29,6 +29,62 @@ public partial class MigrationChecks : Node
                     $"Requested renderer {requestedRenderer}, but Godot initialized {actualRenderer}");
                 GD.Print($"Renderer check: {actualRenderer}, adapter: {RenderingServer.GetVideoAdapterName()}");
             }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), "cave-forecast-transition") >= 0)
+            {
+                await CaveRegionTransitionCheck.RunForecast(this,Require);
+                GD.Print($"Cave forecast transition checks passed: {_checks}");
+                await Finish();return;
+            }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), "cave-region-transition") >= 0)
+            {
+                await CaveRegionTransitionCheck.Run(this,Require);
+                GD.Print($"Cave region transition checks passed: {_checks}");
+                await Finish();return;
+            }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), "cave-region-profile") >= 0)
+            {
+                CaveDiscoveryChecks.ProfileProductionRegions(Require);
+                await Finish();return;
+            }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), "parallel-entrance-production") >= 0)
+            {
+                CaveDiscoveryChecks.ProductionEntrancePartParity(Require);
+                GD.Print($"Production entrance part checks passed: {_checks}");
+                await Finish();return;
+            }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), "parallel-discovery-production") >= 0)
+            {
+                CaveDiscoveryChecks.ProductionImportParity(Require);
+                GD.Print($"Production cave region import checks passed: {_checks}");
+                await Finish();return;
+            }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), "cave-native-collision-only") >= 0)
+            {
+                var fixture=new Node3D();AddChild(fixture);
+                try{await CaveParentCollisionChecks.Run(fixture,Require);}
+                finally{fixture.QueueFree();}
+                GD.Print($"Cave native collision checks passed: {_checks}");
+                await Finish();return;
+            }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), "cave-entrance-admission-only") >= 0)
+            {
+                CaveEntranceAdmissionChecks.Run(this,Require);
+                GD.Print($"Cave entrance admission checks passed: {_checks}");
+                await Finish();return;
+            }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), "cave-ocean-render") >= 0)
+            {
+                Require(DisplayServer.GetName()!="headless","Cave ocean rendering requires a graphical renderer");
+                await CaveOceanPublicationChecks.RunRender(this,Require);
+                GD.Print($"Cave ocean render checks passed: {_checks}");
+                await Finish();return;
+            }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), "cave-ocean-publication") >= 0)
+            {
+                CaveOceanPublicationChecks.Run(Require);
+                GD.Print($"Cave ocean publication checks passed: {_checks}");
+                await Finish();return;
+            }
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "ocean-coverage") >= 0)
             {
                 var world = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
@@ -281,7 +337,7 @@ public partial class MigrationChecks : Node
             }
             // Previous diagnostic names remain accepted, but all use the
             // current generated graph rather than retired beach/vault IDs.
-            if(Array.Exists(OS.GetCmdlineUserArgs(),arg=>arg is "live-procedural-cave" or "live-cave-from-deep" or "live-beach-mouth" or
+            if(Array.Exists(OS.GetCmdlineUserArgs(),arg=>arg is "live-procedural-cave" or "live-cave-from-deep" or "live-rocky-cave" or "live-beach-mouth" or
                 "fly-to-beach-mouth" or "live-underground" or "vault-flight"))
             {
                 _mode=Array.IndexOf(OS.GetCmdlineUserArgs(),"live-cave-from-deep")>=0?"live-cave-from-deep":"live-procedural-cave";
@@ -733,6 +789,12 @@ public partial class MigrationChecks : Node
                 var evidence=CaveStreamingRepairChecks.Run(this,Require,!focused);
                 MigrationEvidence.Write(_mode,_checks,true,evidence);
                 GD.Print($"Cave streaming repair checks passed: {_checks}");await Finish();return;
+            }
+            if (System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "terrain-cave-admission-only"))
+            {
+                _mode="terrain-cave-admission";TerrainSchedulingRepairChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true);
+                GD.Print($"Terrain and cave admission checks passed: {_checks}");await Finish();return;
             }
             if (System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(), "discovery-only"))
             {

@@ -12,18 +12,22 @@ internal static class CaveGeologicalNavigation
     internal static bool Floor(CaveField field,Vector2 xz,float lower,float upper,float room,
         float preferred,out Vector3 point,bool surfaceAir=false,bool extendLower=true)
     {
-        double Sample(Vector3 p)=>surfaceAir?Math.Min(field.sample(p),field.ground_height(p)-p.Y):field.sample(p);
         point=default;
         if(!xz.IsFinite() || !float.IsFinite(lower) || !float.IsFinite(upper) || !float.IsFinite(preferred) ||
             !float.IsFinite(room) || room<2 || upper<=lower || upper-lower>12000 ||
             Math.Abs(lower)>100000 || Math.Abs(upper)>100000)return false;
+        // Every probe in this survey has the same X/Z. Resolve terrain once
+        // even when height memoization is disabled on the worker.
+        double surface=surfaceAir?field.ground_height(new Vector3(xz.X,0,xz.Y)):0;
+        double Sample(Vector3 p)=>surfaceAir?Math.Min(field.sample(p),surface-p.Y):field.sample(p);
         const float step=1.5f;
         // A source primitive can lie inside a merged void. Extend its search
         // to rock, but visit the nearest heights first: route samples normally
         // need only one or two brackets instead of rescanning the whole cavern.
         if(extendLower && Sample(new Vector3(xz.X,lower,xz.Y))<0)
         {
-            double limit=CaveDepthLimit.LowerFloor(field.ground_height(new Vector3(xz.X,lower,xz.Y)),field.maximum_depth)-2;
+            double ground=surfaceAir?surface:field.ground_height(new Vector3(xz.X,lower,xz.Y));
+            double limit=CaveDepthLimit.LowerFloor(ground,field.maximum_depth)-2;
             for(int expand=0;expand<64 && lower>limit && Sample(new Vector3(xz.X,lower,xz.Y))<0;expand++)
                 lower=Math.Max((float)limit,lower-32);
         }
@@ -78,8 +82,9 @@ internal static class CaveGeologicalNavigation
             Math.Abs(lower)>100000 || Math.Abs(upper)>100000)
             return Array.Empty<Vector3>();
         maximum=Math.Min(maximum,64);
-        double Sample(Vector3 p)=>surfaceAir?Math.Min(field.sample(p),field.ground_height(p)-p.Y):field.sample(p);
-        double limit=CaveDepthLimit.LowerFloor(field.ground_height(new Vector3(xz.X,lower,xz.Y)),field.maximum_depth)-2;
+        double surface=field.ground_height(new Vector3(xz.X,lower,xz.Y));
+        double Sample(Vector3 p)=>surfaceAir?Math.Min(field.sample(p),surface-p.Y):field.sample(p);
+        double limit=CaveDepthLimit.LowerFloor(surface,field.maximum_depth)-2;
         for(int expand=0;expand<64 && lower>limit && Sample(new Vector3(xz.X,lower,xz.Y))<0;expand++)
             lower=Math.Max((float)limit,lower-32);
         var floors=new List<Vector3>();
@@ -168,14 +173,19 @@ internal static class CaveGeologicalNavigation
     {
         if(surfaceAir || benchCut>0)
             return CaveGeologicalEntrance.SupportedBody(field,floor,side,width,room,benchCut);
+        var lateralAxis=new Vector3(side.X,0,side.Y);
         for(int lateral=-2;lateral<=2;lateral++)
         {
-            var p=floor+new Vector3(side.X,0,side.Y)*(width*lateral*.5f);
+            var p=floor+lateralAxis*(width*lateral*.5f);
             // The protected strip must rest on existing rock, and all of the
             // player's body must already fit in the natural cavity.
             if(field.sample(p-Vector3.Up*1.85f)<0)return false;
-            foreach(float y in new[]{.12f,room*.5f,room-.08f})
-                if(field.sample(p+Vector3.Up*y)>-.015)return false;
+            // This is on the hot route-survey path. Avoid allocating an
+            // array for every lateral body probe while retaining the exact
+            // sample order and thresholds used for admission.
+            if(field.sample(p+Vector3.Up*.12f)>-.015 ||
+                field.sample(p+Vector3.Up*(room*.5f))>-.015 ||
+                field.sample(p+Vector3.Up*(room-.08f))>-.015)return false;
         }
         return true;
     }

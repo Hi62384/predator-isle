@@ -23,6 +23,16 @@ internal static class CaveSurfaceCutChecks
             using var typed=current.CutGround(faces,actualOrigin,columns).Pack();
             require(GD.VarToBytes(expected).AsSpan().SequenceEqual(GD.VarToBytes(typed)),
                 "Typed saved-terrain clipping changed exact ordered geometry or counts.");
+            var immutableColumns=columns.Keys.Select(value=>value.AsVector2I()).ToHashSet();
+            using var workerResult=CaveSurfaceCut.CutGroundCanonical(faces,actualOrigin,immutableColumns).Pack();
+            require(GD.VarToBytes(expected).AsSpan().SequenceEqual(GD.VarToBytes(workerResult)),
+                "Worker-safe cave cut changed exact ordered geometry or counts.");
+            using var batch=new CaveGroundCutBatch(new[]{new CaveGroundCutBatch.Input(Vector3I.Zero,actualOrigin,faces)},immutableColumns);
+            var outputs=batch.Result();
+            using var workerBatch=outputs[0].Cut.Pack();
+            require(outputs.Length==1&&outputs[0].Tile==Vector3I.Zero&&
+                GD.VarToBytes(expected).AsSpan().SequenceEqual(GD.VarToBytes(workerBatch)),
+                "Background cave cut changed parent identity or ordered collision geometry.");
         }
         using var alignedColumns=new D{[new Vector2I(Mathf.FloorToInt(origin.X/64),Mathf.FloorToInt(origin.Z/64))]=true};
         // The input is a canonical one-metre parent. Its triangles do not
@@ -55,6 +65,13 @@ internal static class CaveSurfaceCutChecks
         var unchanged=current.CutGround(faces,origin,noColumns);
         require(unchanged.Valid&&!unchanged.Changed&&ReferenceEquals(unchanged.Faces,faces),
             "An unchanged parent unnecessarily replaced its immutable authoritative faces.");
+        using(var cancel=new System.Threading.CancellationTokenSource())
+        {
+            cancel.Cancel();bool stopped=false;
+            try{_ = CaveSurfaceCut.CutGroundCanonical(faces,origin,new System.Collections.Generic.HashSet<Vector2I>{Vector2I.Zero},cancel.Token);}
+            catch(OperationCanceledException){stopped=true;}
+            require(stopped,"Cancelled worker collision cut continued processing stale geometry.");
+        }
         return new D{["origin"]=origin,["source_triangles"]=faces.Length/3,["retained_triangles"]=copied.Length/3,
             ["adapter_handoff_allocated_bytes"]=adapterBytes,["typed_handoff_allocated_bytes"]=directBytes,
             ["saved_managed_bytes"]=adapterBytes-directBytes};

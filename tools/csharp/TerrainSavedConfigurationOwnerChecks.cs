@@ -36,6 +36,9 @@ internal static class TerrainSavedConfigurationOwnerChecks
                 require(terrain.settings.GetInstanceId()==roots[CaveSavedConfigurationChecks.RootPaths[0]].GetInstanceId()&&
                     terrain.cave_settings.GetInstanceId()==roots[CaveSavedConfigurationChecks.RootPaths[1]].GetInstanceId(),
                     "A real terrain constructor changed the saved source identity");
+                require(terrain.ring_settings.GetInstanceId()==roots["res://config/world/terrain_rings.tres"].GetInstanceId()&&
+                    terrain.ring_settings.base_patch_metres==32&&terrain.ring_settings.outer_rings==3,
+                    "The deferred ring preset lost its saved identity or terrain hierarchy");
                 terrain.Free();
             }
             GC.Collect();GC.WaitForPendingFinalizers();GC.Collect();
@@ -48,14 +51,26 @@ internal static class TerrainSavedConfigurationOwnerChecks
                 "Fixed source ownership changed exact saved numeric/storage/packed bytes");
         }
         var saved=(TerrainConfiguration)roots[CaveSavedConfigurationChecks.RootPaths[0]];
+        require(saved.jungle.GetInstanceId()==roots["res://config/biomes/jungle_settings.tres"].GetInstanceId()&&
+            saved.jungle is PredatorIsle.Biomes.JungleSettings,
+            "The reload-safe jungle resource lost its saved identity or runtime script type");
+        using(var properties=(A)saved.GetPropertyList())
+        {
+            var jungle=properties.Select(value=>value.AsGodotDictionary()).Single(p=>p["name"].AsString()=="jungle");
+            require(jungle["hint"].AsInt32()==(int)PropertyHint.ResourceType&&jungle["hint_string"].AsString().Contains("JungleSettings"),
+                "The reload-safe jungle setting lost its Inspector resource restriction");
+        }
         using(var clone=(TerrainConfiguration)saved.DuplicateDeep(Resource.DeepDuplicateMode.All))
         using(var cloneScope=new TerrainResourceScope())
         {
             cloneScope.Retain(clone);clone.grass_hill_height+=9.125;
             using(var overridden=new ChunkTerrain{settings=clone})
             {
+                using var alternateRings=new TerrainRingSettings{render_distance_metres=12000};
+                overridden.ring_settings=alternateRings;
                 require(ReferenceEquals(overridden.settings,clone)&&!ReferenceEquals(clone,saved)&&
-                    clone.forest.GetInstanceId()!=saved.forest.GetInstanceId(),
+                    clone.forest.GetInstanceId()!=saved.forest.GetInstanceId()&&
+                    ReferenceEquals(overridden.ring_settings,alternateRings),
                     "The saved facade replaced an exported override or changed deep cloning");
                 overridden.Free();
             }

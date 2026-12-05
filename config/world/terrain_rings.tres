@@ -12,6 +12,6 @@ render_distance_metres = 23328.0
 profile = 1
 shader_detail_quality = 0
 nearby_vertex_metres = 1.0
-maximum_workers = 4
+maximum_workers = 6
 upload_budget_ms = 1.5
 cache_mebibytes = 128

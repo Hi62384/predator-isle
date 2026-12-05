@@ -50,7 +50,22 @@ public partial class CaveWorkload : RefCounted
         internal int RegionIndex,ConnectionIndex,EntranceIndex;
         internal readonly A Regions=new(),Edges=new(),Entrances=new();
         internal D? Bundle;
-        internal Vector2I At(int index)=>Cell+new Vector2I(index%Width-Halo,index/Width-Halo);
+        internal Vector2I At(int index)
+        {
+            // The local region owns the entrance and immediate interior. Make
+            // it the first regional product for both canonical discovery and
+            // directional forecasts; row-major order used to spend several
+            // expensive region builds on remote halo corners first.
+            if(index==0)return Cell;
+            int remaining=index-1;
+            for(int radius=1;radius<=Halo;radius++)
+            for(int z=-radius;z<=radius;z++)for(int x=-radius;x<=radius;x++)
+            {
+                if(Math.Max(Math.Abs(x),Math.Abs(z))!=radius)continue;
+                if(remaining--==0)return Cell+new Vector2I(x,z);
+            }
+            return Cell+new Vector2I(index%Width-Halo,index/Width-Halo);
+        }
     }
     private Discovery? discovery;
     internal long DiscoveryBytes{get;private set;}
@@ -156,6 +171,21 @@ public partial class CaveWorkload : RefCounted
         return Stamp(new D { ["cell"]=cell, ["regions"]=new A{local}, ["connections"]=new A(),
             ["entrances"]=mouths, ["local_only"]=true });
     }
+    internal D BuildProvisionalMap(Vector2I cell, D local)
+    {
+        var mouths = new A();
+        AppendEntrances(local, mouths);
+        foreach (var value in mouths)
+        {
+            var mouth = value.AsGodotDictionary();
+            mouth["columns"] = exposed_columns(mouth);
+        }
+        var bundle = Stamp(new D { ["cell"]=cell, ["regions"]=new A{local}, ["connections"]=new A(),
+            ["entrances"]=mouths, ["partial_region"]=true });
+        if (!use_bundle(bundle)) return new D { ["error"] = "Local cave region exceeds numeric field bounds" };
+        bundle["cells"] = new A(field!.Get("chunks").AsGodotDictionary().Keys);
+        return bundle;
+    }
     internal static string StartupMapPath(Vector2I cell) => $"res://data/caves/region_{cell.X}_{cell.Y}.res";
     private string? mapSignature;
     internal string MapSignature() => mapSignature ??= builder is TerrainMeshBuilder native?TerrainWorldIdentity.CaveLayoutSignature(_seed,native.water_level,native.settings,configuration):TerrainWorldIdentity.CaveLayoutSignature(_seed,builder.Get("water_level").AsDouble(),builder.Get("settings").As<Resource>(),configuration);
@@ -190,6 +220,12 @@ public partial class CaveWorkload : RefCounted
     }
     // The baked surface carries the same material channels, frontiers and collision as a streamed portal.
     internal static string EntrancePath(Vector3 mouth) => $"res://data/caves/entrance_{Mathf.RoundToInt(mouth.X)}_{Mathf.RoundToInt(mouth.Z)}.res";
+    internal const int EntranceGeometryRevision=1;
+    internal static bool HasCurrentEntranceGeometry(Resource resource)
+    {
+        var revision=resource.GetMeta("geometry_revision",0);
+        return revision.VariantType==Variant.Type.Int&&revision.AsInt64()==EntranceGeometryRevision;
+    }
     internal void BakeEntranceGeometry(D map,string signature)
     {
         if(map.ContainsKey("local_only")||!map.ContainsKey("cells"))
@@ -214,6 +250,7 @@ public partial class CaveWorkload : RefCounted
             resource.SetMeta("cells_bytes",cells);
             resource.SetMeta("cells_sha256",Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(cells)));
             resource.SetMeta(CaveEntranceMaterialEncoding.Metadata,CaveEntranceMaterialEncoding.Current);
+            resource.SetMeta("geometry_revision",EntranceGeometryRevision);
             resource.SetMeta("signature",signature);
             resource.SetMeta("scope",scope);
             var point=mouth["point"].AsVector3();
@@ -284,6 +321,8 @@ public partial class CaveWorkload : RefCounted
             afterResourceLoad?.Invoke();CaveJobCancellation.Checkpoint();
             if(resource is null||resource.GetMeta("signature","").AsString()!=signature)
             {reason="bake signature mismatch";continue;}
+            if(!HasCurrentEntranceGeometry(resource))
+            {reason="outdated entrance geometry";continue;}
             if(!resource.HasMeta("scope")||resource.GetMeta("scope").AsVector2I()!=scope)
             {reason="canonical halo scope mismatch";continue;}
             var bakedColumns=resource.GetMeta("columns",new D()).AsGodotDictionary();
@@ -309,12 +348,13 @@ public partial class CaveWorkload : RefCounted
             double cacheMilliseconds=System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds;
             string miss=cached?"":result["reason"].AsString();
             var columns=request["columns"].AsGodotDictionary();
-            if(!cached&&allowBuild){entranceOperation="extracting entrance cells";result=BuildEntranceSurface(map,columns);}
+            var sourceColumns=request["source_columns"].AsGodotDictionary();
+            if(!cached&&allowBuild){entranceOperation="extracting entrance cells";result=BuildEntranceSurfacePart(map,columns,sourceColumns,true);}
             result["cache_hit"]=cached;result["cache_miss"]=miss;result["cache_read_ms"]=cacheMilliseconds;
             result["columns"]=columns;
-            result["source_columns"]=cached?request["source_columns"]:columns;
-            result["append"]=cached&&append;
-            if(!cached){result["material_columns"]=columns;result["mouth"]=request["focus"];}
+            result["source_columns"]=sourceColumns;
+            result["append"]=append;
+            if(!cached){result["material_columns"]=sourceColumns;result["mouth"]=request["focus"];}
             CaveJobCancellation.Checkpoint();return result;
         }
         finally {entranceOperation="idle";}
@@ -323,7 +363,17 @@ public partial class CaveWorkload : RefCounted
     internal string EntranceOperation=>entranceOperation;
 
     internal D BuildEntranceSurface(D map,D columns)
+        =>BuildEntranceSurfacePart(map,columns,new D(),true);
+
+    // Each part retains the entire canonical parent snapshot. Only the cave
+    // columns owned by this part are extracted, so interpolation at a part
+    // boundary uses exactly the same surface as the serial extraction.
+    internal D BuildEntranceSurfacePart(D map,D columns,D owned,bool prepareGround,CaveEntranceParentSnapshot? sharedParents=null)
     {
+        bool trace=OS.GetCmdlineUserArgs().Contains("trace");
+        ulong started=trace?Time.GetTicksUsec():0;
+        A? BuildParents()
+        {
         var geometry=new TerrainRingMeshGeometry(new TerrainRingTopology()) { GenerateShapeRefinement=false };
             var records=new A();
             var terrainBuilder=(TerrainMeshBuilder)builder;
@@ -339,8 +389,13 @@ public partial class CaveWorkload : RefCounted
                     ["span"]=64.0,["resolution"]=32,["arrays"]=data.Arrays,["ground_faces"]=Array.Empty<Vector3>(),
                     ["canonical_surface"]=true,["extension_normalization"]=false});
             }
-            if(!standardSurface)return new D();
-            var surface=portal(map,columns,records);
+            return standardSurface?records:null;
+        }
+            var records=sharedParents is null?BuildParents():sharedParents.GetOrBuild(BuildParents);
+            if(records is null)return new D();
+            ulong parentReady=trace?Time.GetTicksUsec():0;
+            var surface=portal(map,columns,records,owned,prepareGround);
+            if(trace)GD.Print($"CAVE_ENTRANCE_PART owned={owned.Count} columns={columns.Count} parent_ms={(parentReady-started)/1000.0:F1} portal_ms={(Time.GetTicksUsec()-parentReady)/1000.0:F1} cells={Get(surface,"cells",new A()).AsGodotArray().Count} valid={Get(surface,"valid",false).AsBool()} reason={Get(surface,"reason","")}");
             return surface;
     }
     public D discover_step(Vector2I cell)=>discover_step(cell,1,0);
@@ -350,6 +405,8 @@ public partial class CaveWorkload : RefCounted
     /// The one-step overload remains the exact deterministic reference.
     /// </summary>
     public D discover_step(Vector2I cell,int maxOperations,double maxMilliseconds)
+        => DiscoverStep(cell,maxOperations,maxMilliseconds,null);
+    internal D DiscoverStep(Vector2I cell,int maxOperations,double maxMilliseconds,System.Collections.Generic.HashSet<Vector2I>? regionsInFlight)
     {
         if(network is null)return new D{["error"]="Cave network is not configured"};
         if(maxOperations<1||maxOperations>16||!double.IsFinite(maxMilliseconds)||
@@ -386,8 +443,18 @@ public partial class CaveWorkload : RefCounted
             }
             if(cursor.RegionIndex<total)
             {
+                var nextRegion=cursor.At(cursor.RegionIndex);
+                // Another worker owns this region. Do not start a second,
+                // expensive copy just because the coordinator reached it
+                // during the same batch. The caller imports the completed
+                // product before resuming the canonical cursor.
+                if(regionsInFlight is not null && regionsInFlight.Contains(nextRegion) &&
+                    !network._regions.ContainsKey(nextRegion))
+                {
+                    var waiting=Pending();waiting["awaiting_region"]=nextRegion;return waiting;
+                }
                 double remaining=maxMilliseconds<=0?0:Math.Max(.01,maxMilliseconds-(Time.GetTicksUsec()-began)/1000.0);
-                if(!network.TryRegion(cursor.At(cursor.RegionIndex),remaining,out var region))return Pending();
+                if(!network.TryRegion(nextRegion,remaining,out var region))return Pending();
                 cursor.RegionIndex++;
                 cursor.Regions.Add(region);
                 AppendEntrances(region,cursor.Entrances);
@@ -596,6 +663,22 @@ public partial class CaveWorkload : RefCounted
     public D build_cell(Vector3I key)
     {
         var arrays = build(key,Enabled("seal_stream_frontiers")); var result = new D { ["key"] = key, ["arrays"] = arrays, ["water"] = water_cell(key), ["valid"] = _last_valid };
+        // A sea-level cave cell cannot be published until the ocean exclusion
+        // has its ground samples. Produce them on this cell's existing worker
+        // so publication does not synchronously evaluate 64 terrain heights.
+        if(builder is TerrainMeshBuilder terrain && network is not null &&
+            double.IsFinite(network.OceanLevel) && (double)key.Y*64<=network.OceanLevel &&
+            ((double)key.Y+1)*64>=network.OceanLevel)
+        {
+            var samples=new float[64];bool valid=true;
+            for(int z=0;z<8&&valid;z++)for(int x=0;x<8;x++)
+            {
+                double h=terrain._get_height(key.X*64.0+x*8+4,key.Z*64.0+z*8+4,false);
+                if(!double.IsFinite(h)){valid=false;break;}
+                samples[x+z*8]=(float)h;
+            }
+            if(valid)result["ocean_ground_samples"]=samples;
+        }
         if(IndexLiveMeshes&&arrays.Count>0)
         {
             var indexed=CaveRenderIndex.Weld(arrays,out var faces);
@@ -620,10 +703,14 @@ public partial class CaveWorkload : RefCounted
         mesher.capture_boundary_values=false; mesher.GpuLattice=GpuLattice; if (!context.configure(parents,Height)) return Failure("Invalid immutable surface snapshot");
         bool canonical=parents.All(value=>Get(value.AsGodotDictionary(),"canonical_surface",false).AsBool());
         field.Set("top_height",new Callable(context,canonical ? nameof(CaveSurfaceContext.grid_height) : nameof(CaveSurfaceContext.height_at))); field.Set("include_surface_air",true); field.Set("opening_rock_cover",0.0);
+        bool trace=OS.GetCmdlineUserArgs().Contains("trace");
+        ulong meshUsec=0,decorationUsec=0,surfaceUsec=0,biomeUsec=0,frontierUsec=0,groundUsec=0;
         // Every exit releases the snapshot callable; build() restores ordinary underground extraction settings.
         try
         {
+            ulong measureStart=trace?Time.GetTicksUsec():0;
             if (!field.Call("measure_surface",extraction).AsBool()) return Failure("Invalid measured surface bounds");
+            if(trace)GD.Print($"CAVE_PORTAL_MEASURE ms={(Time.GetTicksUsec()-measureStart)/1000.0:F1} columns={extraction.Count}");
             field.Set("surface_columns",columns.Duplicate());
             var result = new A();
             foreach (var item in extraction.Keys)
@@ -633,27 +720,37 @@ public partial class CaveWorkload : RefCounted
                 for (int y = (int)Math.Floor((double)limits.X/64)-1; y <= (int)Math.Floor((double)limits.Y/64); y++)
                 {
                     CaveJobCancellation.Checkpoint();
-                    var key = new Vector3I(column.X,y,column.Y); var arrays = decorated(mesher.build(field,key,2),key);
+                    var key = new Vector3I(column.X,y,column.Y);ulong phase=trace?Time.GetTicksUsec():0;
+                    var rawArrays=mesher.build(field,key,2);if(trace)meshUsec+=Time.GetTicksUsec()-phase;
+                    phase=trace?Time.GetTicksUsec():0;var arrays=decorated(rawArrays,key);if(trace)decorationUsec+=Time.GetTicksUsec()-phase;
+                    phase=trace?Time.GetTicksUsec():0;
                     var groups = Enabled("indexed_entry_payload") ? context.surfaces_indexed(arrays,(Vector3)key*64) : context.surfaces(arrays,(Vector3)key*64);
+                    if(trace)surfaceUsec+=Time.GetTicksUsec()-phase;
                     if (!groups["valid"].AsBool()) return groups;
                     groups["key"] = key; groups["water"] = water_cell(key); var ids = field.Call("biome_ids_for_cell",key).AsGodotArray();
                     if (ids.Count > 4) return Failure("More than four surface biome overlaps at portal");
                     if (ids.Count > 0)
                     {
+                        phase=trace?Time.GetTicksUsec():0;
                         groups["biome_ids"] = ids;
-                        foreach (var entry in groups["groups"].AsGodotDictionary().Values) { var group = entry.AsGodotDictionary(); group["arrays"] = SurfaceBiomes.bind(group["arrays"].AsGodotArray(),field,key,ids)["arrays"]; }
+                        var biomeWeights = new System.Collections.Generic.Dictionary<Vector3, Vector4>();
+                        foreach (var entry in groups["groups"].AsGodotDictionary().Values) { var group = entry.AsGodotDictionary(); group["arrays"] = SurfaceBiomes.BindWithCache(group["arrays"].AsGodotArray(),field,key,ids,biomeWeights)["arrays"]; }
                         var features = Features.build(field,key,_seed,_regions,Registry,groups["water"].AsGodotDictionary());
                         if (!features["valid"].AsBool()) return Failure(features["reason"].AsString());
                         if (features["batches"].AsGodotArray().Count > 0) groups["features"] = features["batches"];
+                        if(trace)biomeUsec+=Time.GetTicksUsec()-phase;
                     }
                     if (Enabled("seal_stream_frontiers"))
                     {
+                        phase=trace?Time.GetTicksUsec():0;
                         groups["frontiers"] = Frontiers.BuildCollision(field,key,new A());
+                        if(trace)frontierUsec+=Time.GetTicksUsec()-phase;
                     }
                     result.Add(groups);
                 }
             }
             var ground = new D();
+            ulong groundStart=trace?Time.GetTicksUsec():0;
             if (prepare_ground) foreach (var item in parents)
             {
                 var parent = item.AsGodotDictionary(); var original = parent["ground_faces"].AsVector3Array();
@@ -661,7 +758,25 @@ public partial class CaveWorkload : RefCounted
                 var cut = SurfaceCut.ground(original,parent["origin"].AsVector3(),columns); ground[parent["id"]] = cut;
                 if (!cut["valid"].AsBool()) return Failure("Original ground subtraction failed");
             }
-            return new D { ["valid"] = true, ["cells"] = result, ["ground"] = ground, ["columns"] = columns, ["owned_columns"] = extraction };
+            if(trace){groundUsec=Time.GetTicksUsec()-groundStart;GD.Print($"CAVE_PORTAL_TOTAL mesh_ms={meshUsec/1000.0:F1} decoration_ms={decorationUsec/1000.0:F1} surface_ms={surfaceUsec/1000.0:F1} biome_ms={biomeUsec/1000.0:F1} frontier_ms={frontierUsec/1000.0:F1} ground_ms={groundUsec/1000.0:F1} cells={result.Count} refined={mesher.GeologicalRefinementEvaluations} gpu_samples={mesher.GpuLatticeSamples}");}
+            // Prepare the mask heights on this already-admitted worker. Each
+            // parallel part owns distinct columns; the main thread can retain
+            // the previous mask while it incorporates these exact samples.
+            var oceanSamples=new D();
+            if(builder is TerrainMeshBuilder oceanTerrain)
+                foreach(var item in extraction.Keys)
+                {
+                    CaveJobCancellation.Checkpoint();
+                    var column=item.AsVector2I();var heights=new float[64];bool valid=true;
+                    for(int z=0;z<8&&valid;z++)for(int x=0;x<8;x++)
+                    {
+                        double height=oceanTerrain._get_height(column.X*64.0+x*8+4,column.Y*64.0+z*8+4,false);
+                        if(!double.IsFinite(height)){valid=false;break;}
+                        heights[x+z*8]=(float)height;
+                    }
+                    if(valid)oceanSamples[column]=heights;
+                }
+            return new D { ["valid"] = true, ["cells"] = result, ["ground"] = ground, ["columns"] = columns, ["owned_columns"] = extraction,["ocean_ground_columns"]=oceanSamples };
         }
         finally { ClearSurface(); }
     }

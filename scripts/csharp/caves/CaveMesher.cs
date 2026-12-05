@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using PredatorIsle.Terrain;
 using A = Godot.Collections.Array;
 using D = Godot.Collections.Dictionary;
@@ -50,7 +51,16 @@ public partial class CaveMesher : RefCounted
     // Legacy ordinary cuts retain their original cheap interpolation.
     // Every biome uses this canonical mesher, including portals and specialty caves.
     private readonly Dictionary<(Vector3 A, Vector3 B), Vector3> _refinedEdges = new();
-    private const int RefinedEdgeCapacity = 32768;
+    // Stratified zero refinements repeatedly sample points inside the same
+    // 16 m geology bins. The compiled feature lists are immutable for a mesh
+    // job, so resolve each bin once instead of repeating the fine/large-bin
+    // dictionary walk for every secant/bisection evaluation.
+    private readonly Dictionary<Vector3I,List<int>?> _crossingBins = new();
+    private readonly Dictionary<Vector2,double> _crossingSurfaceHeights = new();
+    // A full-resolution 64 m stratified cell can contain more than 32k unique
+    // surface crossings. Preserve the canonical root through the whole cell
+    // so repeated tetrahedra sharing that edge never repeat field refinement.
+    private const int RefinedEdgeCapacity = 131072;
     private const int UnknownController = int.MinValue;
     private bool _refineGeologicalEdges;
     private bool _caveOnlyCrossings;
@@ -204,8 +214,43 @@ public partial class CaveMesher : RefCounted
         float magnitude=Math.Max(Math.Abs(p.X),Math.Max(Math.Abs(p.Y),Math.Abs(p.Z)));
         return Math.Max(1f/4096,MathF.BitIncrement(magnitude)-magnitude);
     }
-    private double SampleCrossing(Vector3 point) => _caveOnlyCrossings && Field is PortalCaveField portal
-        ? portal.cave_sample(point) : Field!.Sample(point);
+    internal double SampleCrossing(Vector3 point)
+    {
+        if(Field is PortalCaveField portal&&!_caveOnlyCrossings&&portal.include_surface_air)
+        {
+            if(!CaveField.SafePoint(point))return CaveField.Far;
+            var horizontal=new Vector2(point.X,point.Z);
+            if(!_crossingSurfaceHeights.TryGetValue(horizontal,out double height))
+            {
+                height=portal.SurfaceHeight(horizontal);
+                if(_crossingSurfaceHeights.Count<65536)_crossingSurfaceHeights[horizontal]=height;
+            }
+            // A refined crossing probes the same spatial bins repeatedly for
+            // stratified and ordinary portals alike. The span overload keeps
+            // each mode's support semantics, while avoiding repeated bin
+            // resolution for the ordinary path too.
+            {
+                var portalBin=portal.bin_cell(point);
+                if(!_crossingBins.TryGetValue(portalBin,out var portalFeatures))
+                {
+                    portalFeatures=portal.TryGetBin(portalBin,out var found)?found:null;
+                    if(_crossingBins.Count<512)_crossingBins[portalBin]=portalFeatures;
+                }
+                if(portalFeatures is not null)
+                    return portal.SampleWithSurfaceHeight(point,height,CollectionsMarshal.AsSpan(portalFeatures));
+            }
+            return portal.SampleWithSurfaceHeight(point,height);
+        }
+        if(Field is not CaveField field)return Field!.Sample(point);
+        if(!CaveField.SafePoint(point))return CaveField.Far;
+        var key=field.bin_cell(point);
+        if(!_crossingBins.TryGetValue(key,out var features))
+        {
+            features=field.TryGetBin(key,out var found)?found:null;
+            if(_crossingBins.Count<512)_crossingBins[key]=features;
+        }
+        return features is null?CaveField.Far:field.Evaluate(point,CollectionsMarshal.AsSpan(features));
+    }
     private int Controller(Vector3 point)
     {
         if (_controllerCache.TryGetValue(point, out int controller)) return controller;
@@ -225,6 +270,10 @@ public partial class CaveMesher : RefCounted
     // rendered cave, even when no complete chunk mesh is requested.
     internal void PrepareCrossings(GodotObject volume, bool caveOnly = false)
     {
+        _crossingSurfaceHeights.Clear();
+        _crossingBins.Clear();
+        _refinedEdges.Clear();
+        _controllerCache.Clear();
         Field = volume as ICaveField ?? new LegacyCaveField(volume);
         _caveOnlyCrossings = caveOnly;
         _refineGeologicalEdges = false;
@@ -326,8 +375,10 @@ public partial class CaveMesher : RefCounted
     public A build(GodotObject volume, Vector3I coordinate) => build(volume, coordinate, 2);
     public A build(GodotObject volume, Vector3I coordinate, double step_metres)
     {
+        bool tracePortal=volume is PortalCaveField&&Array.IndexOf(OS.GetCmdlineUserArgs(),"trace")>=0;
+        ulong sampleStart=tracePortal?Time.GetTicksUsec():0;ulong topologyUsec=0,relaxUsec=0;
         CaveJobCancellation.Checkpoint();
-        _vertices.Clear(); _normals.Clear(); _normalCache.Clear(); _refinedEdges.Clear(); _controllerCache.Clear();
+        _vertices.Clear(); _normals.Clear(); _normalCache.Clear();
         _relaxation.Clear();
         RefinedCacheHits = RefinedEvaluations = 0;
         GeologicalRefinedEdges = GeologicalRefinementEvaluations = 0;
@@ -381,7 +432,7 @@ public partial class CaveMesher : RefCounted
                 screened=CaveGpuLattice.TryFill(gpu,native,origin,row,(float)step_metres,values,out exactSamples);
             if(screened){GpuLatticeSamples=latticeCount;GpuLatticeExactSamples=exactSamples;}
         }
-        if(!screened && !reuseSurface && Field is CaveField sparse &&
+        if(!screened && Field is CaveField sparse &&
             (sparse.GetType()==typeof(CaveField)||sparse.GetType()==typeof(PortalCaveField)) &&
             CaveField.SafePoint(origin)&&CaveField.SafePoint(origin+Vector3.One*64))
         {
@@ -405,16 +456,52 @@ public partial class CaveMesher : RefCounted
                     int offset=row*y+plane*z;
                     if(!sparse.TryGetBin(new Vector3I(bx[first],by[y],bz[z]),out var features))
                     {
-                        values.AsSpan(offset+first,last-first).Fill((float)CaveField.Far);
-                        if(controllers is not null)controllers.AsSpan(offset+first,last-first).Fill(-1);
+                        if(reuseSurface&&portal is not null)
+                        {
+                            for(int x=first;x<last;x++)
+                            {
+                                var point=new Vector3(xs[x],ys[y],zs[z]);int column=x+row*z;
+                                if(!CaveField.SafePoint(point)){values[offset+x]=(float)CaveField.Far;if(controllers is not null)controllers[offset+x]=-1;continue;}
+                                if(!surfaceReady![column])
+                                {surfaceColumns![column]=portal.SurfaceHeight(new Vector2(point.X,point.Z));surfaceReady[column]=true;SurfaceColumnEvaluations++;}
+                                else SurfaceColumnReuseHits++;
+                                // With an empty cave feature bin the cave and
+                                // support fields are Far everywhere. The exact
+                                // portal result is therefore just the daylight
+                                // half-space at this X/Z lattice column.
+                                values[offset+x]=(float)(surfaceColumns![column]-point.Y);
+                                if(controllers is not null)controllers[offset+x]=-4;
+                            }
+                        }
+                        else
+                        {
+                            values.AsSpan(offset+first,last-first).Fill((float)CaveField.Far);
+                            if(controllers is not null)controllers.AsSpan(offset+first,last-first).Fill(-1);
+                        }
                     }
                     else
                     {
                         var span=System.Runtime.InteropServices.CollectionsMarshal.AsSpan(features);
                         for(int x=first;x<last;x++)
-                            values[offset+x]=controllers is null
-                                ? (float)sparse.Evaluate(new Vector3(xs[x],ys[y],zs[z]),span)
-                                : (float)sparse.Evaluate(new Vector3(xs[x],ys[y],zs[z]),span,out controllers[offset+x]);
+                        {
+                            var point=new Vector3(xs[x],ys[y],zs[z]);
+                            if(!reuseSurface||portal is null)
+                                values[offset+x]=controllers is null
+                                    ? (float)sparse.Evaluate(point,span)
+                                    : (float)sparse.Evaluate(point,span,out controllers[offset+x]);
+                            else if(!CaveField.SafePoint(point))
+                            {values[offset+x]=(float)CaveField.Far;if(controllers is not null)controllers[offset+x]=-1;}
+                            else
+                            {
+                                int column=x+row*z;
+                                if(!surfaceReady![column])
+                                {surfaceColumns![column]=portal.SurfaceHeight(new Vector2(point.X,point.Z));surfaceReady[column]=true;SurfaceColumnEvaluations++;}
+                                else SurfaceColumnReuseHits++;
+                                values[offset+x]=controllers is null
+                                    ? (float)portal.SampleWithSurfaceHeight(point,surfaceColumns![column],span)
+                                    : (float)portal.SampleWithSurfaceHeight(point,surfaceColumns![column],span,out controllers[offset+x]);
+                            }
+                        }
                     }
                     first=last;
                 }
@@ -446,6 +533,7 @@ public partial class CaveMesher : RefCounted
             values[index]=controllers is null ? (float)portal!.SampleWithSurfaceHeight(point,surfaceColumns![column])
                 : (float)portal!.SampleWithSurfaceHeight(point,surfaceColumns![column],out controllers[index]);
         }
+        if(tracePortal)topologyUsec=Time.GetTicksUsec();
         if (capture_boundary_values && step_metres == 2)
             for (int face = 0; face < 6; face++)
             {
@@ -491,7 +579,12 @@ public partial class CaveMesher : RefCounted
             for(int t=0;t<Tets.Length;t++)Tetra(cubePoints,cubeValues,cubeControllers,Tets[t],cases<0?-1:(cases>>(t*4))&15);
         }
         if (SmoothSurface)
+        {
+            ulong relaxStart=tracePortal?Time.GetTicksUsec():0;
             _relaxation.Write(Field, origin, reuseSurface, _preciseShores.Length != 0, _vertices, _normals);
+            if(tracePortal)relaxUsec=Time.GetTicksUsec()-relaxStart;
+        }
+        if(tracePortal)GD.Print($"CAVE_MESHER_PHASE cell={coordinate} samples_ms={(topologyUsec-sampleStart)/1000.0:F1} topology_ms={(Time.GetTicksUsec()-topologyUsec-relaxUsec)/1000.0:F1} relax_ms={relaxUsec/1000.0:F1} vertices={_vertices.Count} surface_columns={SurfaceColumnEvaluations} refinement={GeologicalRefinementEvaluations}");
         if (_vertices.Count == 0){attempt?.Complete();return new();}
         var arrays = new A(); arrays.Resize((int)Mesh.ArrayType.Max);
         arrays[(int)Mesh.ArrayType.Vertex] = vertices; arrays[(int)Mesh.ArrayType.Normal] = normals; arrays[(int)Mesh.ArrayType.Color] = colors;

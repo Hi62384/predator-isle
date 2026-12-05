@@ -46,8 +46,21 @@ internal static class TerrainSavedConfiguration
     }
     internal static IReadOnlyList<string> Paths=>Array.AsReadOnly(paths);
     internal static bool IsFixed(string path)=>allowed.Contains(path);
-    internal static T Load<T>(string path) where T:Resource => owner.Acquire(path) as T ??
-        throw new InvalidOperationException("Saved configuration has an unexpected type: "+path);
+    internal static T Load<T>(string path) where T:Resource
+    {
+        try
+        {
+            return owner.Acquire(path) as T ??
+                throw new InvalidOperationException("Saved configuration has an unexpected type: "+path);
+        }
+        catch(Exception error)
+        {
+            // Constructor failures otherwise surface as a native editor reload
+            // failure without identifying the saved resource that caused them.
+            GD.PushError($"Failed to load saved configuration {path}: {error}");
+            throw;
+        }
+    }
 
     // Called after the existing caller's Replace load and acceptance checks.
     // Dynamic exported paths preserve their original behavior without a slot.

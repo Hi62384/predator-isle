@@ -33,6 +33,20 @@ internal static class CaveBorderPreparationChecks
                 var preparation=new CaveBorderPreparation();
                 require(preparation.Prepare(node,pending)&&preparation.Count==1,"Exposed hidden ground did not create one compact preparation.");
                 var prepared=preparation.Sources[node];var indices=prepared.FittingVertices(0);
+                // The renderer already has these arrays during upload. Their
+                // classification must match a fresh native mesh readback.
+                using(var supplied=new D())
+                {
+                    supplied[0]=mesh.SurfaceGetArrays(0);supplied[1]=mesh.SurfaceGetArrays(1);
+                    var fast=new CaveBorderPreparation();
+                    require(fast.Prepare(node,pending,supplied),"Upload arrays did not prepare an exposed border.");
+                    var cached=fast.Sources[node];var expected=new List<ChunkTerrain.CaveBorder>();var actual=new List<ChunkTerrain.CaveBorder>();
+                    prepared.AppendBorders(node,15,32,expected);cached.AppendBorders(node,15,32,actual);
+                    require(cached.SurfaceReadbacks==0&&expected.SequenceEqual(actual)&&
+                        Enumerable.Range(0,2).All(i=>(prepared.FittingVertices(i)??Array.Empty<int>()).SequenceEqual(cached.FittingVertices(i)??Array.Empty<int>())),
+                        "Upload-array border preparation differs from the native geometry oracle.");
+                    fast.Clear();
+                }
                 require(prepared.Prepared&&prepared.SurfaceReadbacks==2&&prepared.Profile.Length==0,
                     "Preparation did not use the same two native ground surfaces or retained a dynamic fit profile.");
                 require(preparation.Prepare(node,pending)&&ReferenceEquals(prepared,preparation.Sources[node])&&prepared.SurfaceReadbacks==2,

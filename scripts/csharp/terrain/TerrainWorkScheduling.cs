@@ -18,15 +18,22 @@ internal readonly record struct TerrainWorkPriority(int Tier,double Distance) : 
 /// <summary>Reserve runnable terrain capacity before admitting unrelated cave discovery.</summary>
 internal static class TerrainWorkerAllocation
 {
+    internal static bool CanStartBackgroundCut(int capacity,int terrainJobs,int caveJobs)
+        =>capacity>0&&Math.Max(0,terrainJobs)+(long)Math.Max(0,caveJobs)<capacity;
     internal static int CaveReservation(int capacity,bool terrainDemand,bool urgentTerrain,
-        bool caveDemand,bool underground,bool preferCave)
+        bool caveDemand,bool underground,bool preferCave,bool entrancePending=false,bool forecastDemand=false,bool parallelDiscoveryDemand=false)
     {
         if(capacity<=0||!caveDemand)return 0;
         if(!terrainDemand)return capacity;
         if(capacity==1)return preferCave&&(!urgentTerrain||underground)?1:0;
         // Even a pending entrance cannot consume the last surface lane. Deep
         // exploration can use more cave lanes after nearby support is prepared.
-        return underground&&!urgentTerrain?Math.Max(1,capacity/2):1;
+        if(urgentTerrain&&parallelDiscoveryDemand)return Math.Max(1,Math.Min(4,capacity-2));
+        if(urgentTerrain&&forecastDemand)return 1;
+        // Once immediate terrain is no longer waiting, use spare lanes for
+        // the local entrance batch while retaining one lane for terrain.
+        if(!urgentTerrain&&entrancePending)return Math.Min(4,capacity-1);
+        return !urgentTerrain&&(underground||entrancePending)?Math.Max(1,capacity/2):1;
     }
 
     // Cancel only the number of occupied, preemptible slots needed for
@@ -90,20 +97,53 @@ internal static class TerrainPublicationDependencies
     internal static Dictionary<TerrainRingLayout.Patch,int> Build(
         TerrainRingLayout.Patch[] published,TerrainRingLayout.Patch[] requested,
         IReadOnlyList<HashSet<TerrainRingLayout.Patch>>? entranceGroups=null)
+        =>new Workspace(requested,entranceGroups).Build(published);
+
+    // The requested cut stays fixed across many independent publications.
+    // Cache each old owner's exact overlap list for that cut; rebuilding the
+    // same geometric relationships on every commit stalls the main thread.
+    internal sealed class Workspace
     {
-        var index=requested.Select((patch,i)=>(patch,i)).ToDictionary(p=>p.patch,p=>p.i);
+        private readonly TerrainRingLayout.Patch[] requested;
+        private readonly IReadOnlyList<HashSet<TerrainRingLayout.Patch>>? entranceGroups;
+        private readonly Dictionary<TerrainRingLayout.Patch,int> index;
+        private readonly Dictionary<TerrainRingLayout.Patch,Rect2[]> regions=new();
+        private readonly Dictionary<TerrainRingLayout.Patch,int[]> related=new();
+        internal Workspace(TerrainRingLayout.Patch[] requested,IReadOnlyList<HashSet<TerrainRingLayout.Patch>>? entranceGroups)
+        {this.requested=requested;this.entranceGroups=entranceGroups;index=requested.Select((patch,i)=>(patch,i)).ToDictionary(p=>p.patch,p=>p.i);}
+        internal Dictionary<TerrainRingLayout.Patch,int> Build(TerrainRingLayout.Patch[] published)
+        {
         int[] parents=Enumerable.Range(0,requested.Length).ToArray();
-        var regions=new Dictionary<TerrainRingLayout.Patch,Rect2[]>();
         int Root(int i){while(parents[i]!=i){parents[i]=parents[parents[i]];i=parents[i];}return i;}
         void Join(int a,int b){a=Root(a);b=Root(b);if(a!=b)parents[b]=a;}
-        Rect2[] Regions(TerrainRingLayout.Patch patch)
+        foreach(var old in published)
+        {
+            if(index.ContainsKey(old))continue;
+            if(!related.TryGetValue(old,out var matches))
+            {
+                var found=new List<int>();
+                for(int i=0;i<requested.Length;i++)if(Relates(old,requested[i]))found.Add(i);
+                related[old]=matches=found.ToArray();
+            }
+            if(matches.Length>1)for(int i=1;i<matches.Length;i++)Join(matches[0],matches[i]);
+        }
+        if(entranceGroups is not null)
+            foreach(var group in entranceGroups)
+            {
+                int first=-1;
+                foreach(var patch in group)if(index.TryGetValue(patch,out int i))
+                {if(first<0)first=i;else Join(first,i);}
+            }
+        return index.ToDictionary(pair=>pair.Key,pair=>Root(pair.Value));
+        }
+        private Rect2[] Regions(TerrainRingLayout.Patch patch)
         {
             if(!regions.TryGetValue(patch,out var result))
                 regions[patch]=result=patch.OwnedRegions().Select(r=>new Rect2(r.Position+
                     new Vector2((float)patch.OriginX,(float)patch.OriginZ),r.Size)).ToArray();
             return result;
         }
-        bool Relates(TerrainRingLayout.Patch a,TerrainRingLayout.Patch b)
+        private bool Relates(TerrainRingLayout.Patch a,TerrainRingLayout.Patch b)
         {
             if(a.Key==b.Key)return true;
             if(a.OriginX>b.OriginX+b.Size||a.OriginX+a.Size<b.OriginX||
@@ -119,23 +159,5 @@ internal static class TerrainPublicationDependencies
             }
             return false;
         }
-        foreach(var old in published)
-        {
-            if(index.ContainsKey(old))continue;
-            int first=-1;
-            for(int i=0;i<requested.Length;i++)
-            {
-                if(!Relates(old,requested[i]))continue;
-                if(first<0)first=i;else Join(first,i);
-            }
-        }
-        if(entranceGroups is not null)
-            foreach(var group in entranceGroups)
-            {
-                int first=-1;
-                foreach(var patch in group)if(index.TryGetValue(patch,out int i))
-                {if(first<0)first=i;else Join(first,i);}
-            }
-        return index.ToDictionary(pair=>pair.Key,pair=>Root(pair.Value));
     }
 }

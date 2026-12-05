@@ -1,4 +1,5 @@
 using Godot;
+using PredatorIsle.Caves;
 using PredatorIsle.Terrain;
 using System;
 using System.Collections.Generic;
@@ -10,6 +11,10 @@ internal static class TerrainSchedulingRepairChecks
 {
     internal static void Run(Action<bool,string> require)
     {
+        require(!TerrainWorkerAllocation.CanStartBackgroundCut(4,3,1),"A cave cut exceeded fully occupied shared worker capacity.");
+        require(!TerrainWorkerAllocation.CanStartBackgroundCut(4,1,4),"A cave cut worsened an already oversubscribed worker pool.");
+        require(TerrainWorkerAllocation.CanStartBackgroundCut(4,2,1),"A cave cut could not use the last genuinely free worker slot.");
+        require(!TerrainWorkerAllocation.CanStartBackgroundCut(0,0,0),"A cave cut started with no worker capacity.");
         var layout=new TerrainRingLayout(32,3,4000);
         var initial=new Vector2(16,16);
         var plan=layout.Select(initial);
@@ -126,6 +131,28 @@ internal static class TerrainSchedulingRepairChecks
         require(TerrainWorkerAllocation.CaveReservation(1,true,false,true,false,true)==1&&
             TerrainWorkerAllocation.CaveReservation(1,true,false,true,false,false)==0,
             "Single-worker streaming lost fair admission after urgent ground completed.");
+        for(int capacity=2;capacity<=8;capacity++)
+        {
+            int cave=TerrainWorkerAllocation.CaveReservation(capacity,true,false,true,false,true,true);
+            require(cave==Math.Min(4,capacity-1)&&capacity-cave>=1,
+                "A pending entrance failed to share spare workers with nonurgent terrain.");
+            int urgent=TerrainWorkerAllocation.CaveReservation(capacity,true,true,true,false,true,true);
+            require(urgent==1&&capacity-urgent>=1,
+                "Entrance preparation displaced the urgent terrain reservation.");
+            int forecast=TerrainWorkerAllocation.CaveReservation(capacity,true,true,true,false,true,false,true);
+            require(forecast==1&&capacity-forecast>=1,
+                "A single predictive forecast consumed more than its bounded lane during urgent terrain work.");
+            int parallel=TerrainWorkerAllocation.CaveReservation(capacity,true,true,true,false,true,false,false,true);
+            require(parallel==Math.Max(1,Math.Min(4,capacity-2))&&capacity-parallel>=1,
+                "Parallel canonical discovery failed to use bounded cave lanes while preserving terrain workers.");
+        }
+        var admission=new CaveStreamer();
+        bool parallelAllowance=admission.dispatch_allowance(3,0,true,4,2)==2&&
+            admission.dispatch_allowance(3,1,true,4,2)==1&&
+            admission.dispatch_allowance(1,0,true,4,2)==1;
+        admission.Free();
+        require(parallelAllowance,
+            "Parallel discovery exceeded the shared worker allowance or failed to use its reserved second lane.");
         CheckPublicationNativeAllocation(require);
     }
 
@@ -243,6 +270,14 @@ internal static class TerrainSchedulingRepairChecks
                 "A fully masked parent should use the normal retirement transaction.");
         }
         var dependencies=TerrainPublicationDependencies.Build(new[]{parent},desired);
+        var dependencyWorkspace=new TerrainPublicationDependencies.Workspace(desired,null);
+        foreach(var published in new[]{new[]{parent},Array.Empty<TerrainRingLayout.Patch>(),new[]{independent,parent},new[]{parent}})
+        {
+            var cached=dependencyWorkspace.Build(published);
+            var fresh=TerrainPublicationDependencies.Build(published,desired);
+            require(cached.Count==fresh.Count&&fresh.All(pair=>cached.TryGetValue(pair.Key,out var component)&&component==pair.Value),
+                "Cached publication dependencies changed after the published cut changed.");
+        }
         require(children.Select(p=>dependencies[p]).Distinct().Count()==1&&
             dependencies[independent]!=dependencies[children[0]],
             "Replacement collision/ownership dependencies did not form a local priority component.");

@@ -9,6 +9,9 @@ namespace PredatorIsle.Caves;
 /// <summary>Assemble independently extracted columns; incomplete batches cannot be committed.</summary>
 public partial class SurfaceBatch : RefCounted
 {
+    // Batch-scoped immutable numerical terrain records. Active jobs retain the
+    // owner through their closures even if this batch is superseded.
+    internal CaveEntranceParentSnapshot ParentSnapshot {get;private set;}=new();
     public long id { get; set; }
     public long generation { get; set; }
     public D request { get; set; } = new();
@@ -20,10 +23,38 @@ public partial class SurfaceBatch : RefCounted
     {
         var columns = source.TryGetValue("columns", out var value) ? value.AsGodotDictionary() : new();
         if (columns.Count == 0 || columns.Count > 64) return false;
-        id = batch_id; generation = revision; request = source; groups = new(); cursor = 0; received = new(); failure = "";
-        var ordered = columns.Keys.Select(key => key.AsVector2I()).OrderBy(key => key.X).ThenBy(key => key.Y).ToArray();
-        for (int i = 0; i < System.Math.Min(4, ordered.Length); i++) groups.Add(new D());
-        for (int i = 0; i < ordered.Length; i++) groups[i % groups.Count].AsGodotDictionary()[ordered[i]] = true;
+        var owned=source.TryGetValue("source_columns",out var subset)?subset.AsGodotDictionary():columns;
+        if(owned.Count==0||owned.Count>columns.Count||!owned.Keys.All(columns.ContainsKey))return false;
+        id = batch_id; generation = revision; request = source; groups = new(); cursor = 0; received = new(); failure = "";ParentSnapshot=new();
+        var ordered = owned.Keys.Select(key => key.AsVector2I()).OrderBy(key => key.X).ThenBy(key => key.Y).ToArray();
+        // Live extraction may use smaller bounded parts to avoid waiting on
+        // one unusually dense column. Legacy callers retain four-part parity.
+        int maxParts=source.TryGetValue("max_parts",out var partLimit)
+            ?System.Math.Clamp(partLimit.AsInt32(),1,8):4;
+        // Live batches are dispatched in group order. Start with columns near
+        // the player, while retaining the legacy order for callers that do not
+        // opt into granular streaming. Measure distance to each column's
+        // footprint, so a player inside a column always gives it priority.
+        bool prioritized=source.ContainsKey("max_parts") && source.TryGetValue("focus",out var focusValue) &&
+            focusValue.VariantType==Variant.Type.Vector3 && focusValue.AsVector3().IsFinite();
+        if(prioritized)
+        {
+            var focus=source["focus"].AsVector3();
+            double Distance(Vector2I column)
+            {
+                double x=System.Math.Clamp((double)focus.X,(double)column.X*64,((double)column.X+1)*64);
+                double z=System.Math.Clamp((double)focus.Z,(double)column.Y*64,((double)column.Y+1)*64);
+                return (focus.X-x)*(focus.X-x)+(focus.Z-z)*(focus.Z-z);
+            }
+            ordered=ordered.OrderBy(Distance).ThenBy(key=>key.X).ThenBy(key=>key.Y).ToArray();
+        }
+        for (int i = 0; i < System.Math.Min(maxParts, ordered.Length); i++) groups.Add(new D());
+        for (int i = 0; i < ordered.Length; i++)
+        {
+            // Keep extra distant columns out of the first, nearest group.
+            int group=prioritized&&i>=groups.Count?groups.Count-1-(i-groups.Count)%groups.Count:i%groups.Count;
+            groups[group].AsGodotDictionary()[ordered[i]] = true;
+        }
         return true;
     }
     public bool pending() => failure.Length == 0 && cursor < groups.Count;

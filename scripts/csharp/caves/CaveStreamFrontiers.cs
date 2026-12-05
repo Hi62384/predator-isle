@@ -20,22 +20,40 @@ public partial class CaveStreamFrontiers : RefCounted
     {
         var result = new D(); var origin = (Vector3)key * 64; using var mesher = new CaveMesher();
         if (!volume.Call("has_chunk", key).AsBool()) return result;
-        double cover = volume.Get("opening_rock_cover").AsDouble(); volume.Set("opening_rock_cover", Math.Max(6, cover));
+        var portal = volume as PortalCaveField;
+        bool portalSurface=portal?.include_surface_air==true;
+        double cover = volume.Get("opening_rock_cover").AsDouble();
+        // An entrance is extracted with its own opening cover. Adding a roof
+        // here changes the clipped passage and leaves gaps beside the portal.
+        // Ordinary underground chunks retain their existing six-metre cover.
+        if(!portalSurface)volume.Set("opening_rock_cover", Math.Max(6, cover));
         try
         {
-            var portal = volume as PortalCaveField;
             bool caveOnly = volume.HasMethod("cave_sample");
             mesher.PrepareCrossings(volume, caveOnly);
             for (int face = 0; face < 6; face++)
             {
                 var direction = (Vector3)Directions[face]; var start = origin + direction.Max(Vector3.Zero) * 64;
                 var u = Axes[face]; var v = Other[face]; var points = new Vector3[1089]; var values = new float[1089];
+                var caveValues=portalSurface?new float[1089]:null;
+                var groundValues=portalSurface?new float[1089]:null;
                 float[]? reuse = boundary_values.Count == 6 ? boundary_values[face].AsFloat32Array() : null;
                 if (reuse?.Length != 1089) reuse = null;
                 for (int y = 0; y < 33; y++) for (int x = 0; x < 33; x++)
                 {
                     int index = x + y * 33; var point = start + u * x * 2 + v * y * 2; points[index] = point;
-                    values[index] = reuse != null ? reuse[index] : (float)(portal != null ? portal.cave_sample(point) : caveOnly ? volume.Call("cave_sample", point).AsDouble() : volume is ICaveField native ? native.Sample(point) : volume.Call("sample", point).AsDouble());
+                    if(portalSurface)
+                    {
+                        // Seal only cave air beneath the ground, not the
+                        // exterior daylight air included by the portal field.
+                        float cave=(float)portal!.cave_sample(point);
+                        // A solid cave sample is already outside the seal;
+                        // defer its terrain query unless a crossing uses it.
+                        float ground=cave<0?(float)(point.Y-portal.surface_height(new Vector2(point.X,point.Z))):float.NaN;
+                        caveValues![index]=cave;groundValues![index]=ground;
+                        values[index]=cave<0?Math.Max(cave,ground):cave;
+                    }
+                    else values[index] = reuse != null ? reuse[index] : (float)(portal != null ? portal.cave_sample(point) : caveOnly ? volume.Call("cave_sample", point).AsDouble() : volume is ICaveField native ? native.Sample(point) : volume.Call("sample", point).AsDouble());
                 }
                 var vertices = new List<Vector3>(); var inward = -direction;
                 for (int y = 0; y < 32; y++) for (int x = 0; x < 32; x++)
@@ -60,7 +78,7 @@ public partial class CaveStreamFrontiers : RefCounted
                     {
                         int first = indices[i], next = indices[(i + 1) % 3];
                         if (values[first] < 0) polygon[count++] = points[first];
-                        if ((values[first] < 0) != (values[next] < 0)) polygon[count++] = mesher.crossing(points[first], points[next], values[first], values[next]);
+                        if ((values[first] < 0) != (values[next] < 0)) polygon[count++] = Crossing(first,next);
                     }
                     for (int i = 1; i < count - 1; i++)
                     {
@@ -68,6 +86,30 @@ public partial class CaveStreamFrontiers : RefCounted
                         if (normal.LengthSquared() == 0) continue; if (normal.Dot(inward) < 0) (q, r) = (r, q);
                         vertices.Add(p - origin); vertices.Add(q - origin); vertices.Add(r - origin);
                     }
+                }
+                Vector3 Crossing(int a,int b)
+                {
+                    if(!portalSurface)return mesher.crossing(points[a],points[b],values[a],values[b]);
+                    // The clipped air is the intersection of cave air and
+                    // below-ground space. Its boundary is whichever of those
+                    // two surfaces is reached first from the air endpoint.
+                    int inside=values[a]<0?a:b,outside=inside==a?b:a;
+                    Vector3 from=points[inside],to=points[outside],best=to;
+                    if(caveValues![outside]>=0)
+                        best=mesher.crossing(from,to,caveValues[inside],caveValues[outside]);
+                    float outsideGround=groundValues![outside];
+                    if(float.IsNaN(outsideGround))
+                    {
+                        var point=points[outside];
+                        groundValues[outside]=outsideGround=(float)(point.Y-portal!.surface_height(new Vector2(point.X,point.Z)));
+                    }
+                    if(outsideGround>=0)
+                    {
+                        float t=groundValues[inside]/(groundValues[inside]-outsideGround);
+                        var surface=from.Lerp(to,Math.Clamp(t,0,1));
+                        if(from.DistanceSquaredTo(surface)<from.DistanceSquaredTo(best))best=surface;
+                    }
+                    return best;
                 }
             }
             return result;
@@ -132,7 +174,8 @@ public partial class CaveStreamFrontiers : RefCounted
         // node is not a readiness certificate, even if its stale key remains.
         if(value.VariantType==Variant.Type.Nil)return true;
         return value.VariantType==Variant.Type.Object&&value.AsGodotObject() is Node node&&
-            GodotObject.IsInstanceValid(node)&&!node.IsQueuedForDeletion();
+            GodotObject.IsInstanceValid(node)&&node.IsInsideTree()&&!node.IsQueuedForDeletion()&&
+            (node is not Node3D spatial||spatial.Visible);
     }
     internal void Synchronize(D cells,bool collisionEnabled,bool renderEnabled)
     {

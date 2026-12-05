@@ -96,7 +96,21 @@ public partial class CaveSurfaceCut : RefCounted
             if(raw.VariantType!=Variant.Type.Vector2I){canonicalColumns=false;break;}
             cutColumns.Add(raw.AsVector2I());
         }
-        bool IsCut(Vector2I key)=>canonicalColumns?cutColumns.Contains(key):columns.ContainsKey(key);
+        return canonicalColumns
+            ? CutGroundCanonical(faces,world_origin,cutColumns)
+            : CutGroundCore(faces,world_origin,key=>columns.ContainsKey(key));
+    }
+    // Worker-safe numerical entry point: callers snapshot the complete set of
+    // canonical column keys and the source face array before dispatch.
+    internal static GroundCut CutGroundCanonical(Vector3[] faces,Vector3 worldOrigin,IReadOnlySet<Vector2I> columns,System.Threading.CancellationToken cancellation=default)
+    {
+        if(!worldOrigin.IsFinite()||faces.Length%3!=0)return new(false,faces,0,0);
+        if(columns.Count==0)return new(true,faces,0,0);
+        return CutGroundCore(faces,worldOrigin,columns.Contains,cancellation);
+    }
+    private static GroundCut CutGroundCore(Vector3[] faces,Vector3 world_origin,Func<Vector2I,bool> IsCut,System.Threading.CancellationToken cancellation=default)
+    {
+        GroundCut Reject()=>new(false,faces,0,0);
         // Classify first, then write exact-sized output. Only boundary-split
         // polygons need to survive the first pass. Large regular parents no
         // longer grow a List and copy all retained triangles a second time.
@@ -105,6 +119,7 @@ public partial class CaveSurfaceCut : RefCounted
         long outputCount=0;int removed = 0, split = 0;
         for (int i = 0; i < faces.Length; i += 3)
         {
+            if(i%3072==0)cancellation.ThrowIfCancellationRequested();
             // Most source triangles are wholly inside one 64m cell; do not
             // allocate a polygon list for triangles that are retained/removed.
             var a=faces[i];var b=faces[i+1];var c=faces[i+2];
@@ -163,6 +178,7 @@ public partial class CaveSurfaceCut : RefCounted
         var output=new Vector3[(int)outputCount];int cursor=0;
         for(int triangle=0;triangle<classification.Length;)
         {
+            if((triangle&1023)==0)cancellation.ThrowIfCancellationRequested();
             if(classification[triangle]==0){triangle++;continue;}
             if(classification[triangle]==1)
             {

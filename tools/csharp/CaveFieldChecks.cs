@@ -47,6 +47,8 @@ internal static class CaveFieldChecks
             require(old.Call("compile", new A { region }, surface, new A(), assignment).AsBool() && current.compile(new A { region }, surface, new A(), assignment), "Field compile failed");
             foreach (string name in new[] { "directions", "span_squared", "span_length", "arch_height", "arch_center", "arch_scale", "begins", "ends", "dimensions", "kinds", "styles", "endpoint_grades", "bins", "chunks", "_biome_fields" })
                 require(Equal(old.Get(name), current.Get(name)), $"Compiled field {name} differs: style={style}, offset={offset}, cap={cap}");
+            var sampledIds = new A { "crystal" };
+            var cachedWeights = new CaveFieldBiomes.WeightSampler(current,sampledIds);
             for (int i = 0; i < 360; i++)
             {
                 var point = basis + new Vector3(i % 61 * .8125f - 4, i % 47 * .8125f - 3, i % 53 * .8125f - 4);
@@ -60,6 +62,7 @@ internal static class CaveFieldChecks
                 require(old.Call("normal", point).AsVector3() == current.normal(point), $"Field normal differs: style={style}, offset={offset}, point={point}");
                 var ids = new A { "crystal" };
                 require(old.Call("biome_weights_at", point, ids).AsVector4() == current.biome_weights_at(point, ids), "Field material weights differ");
+                require(cachedWeights.Sample(point)==current.biome_weights_at(point,sampledIds),"Cached portal biome weights differ");
             }
             // New material-face data is stored even for disabled legacy sections: two Vector3
             // normals, four face limits and two hydraulic apertures per feature. The old independent oracle has no
@@ -157,6 +160,8 @@ internal static class CaveFieldChecks
         var region = new D { ["valid"] = true, ["id"] = Vector2I.Zero, ["nodes"] = new A { room }, ["edges"] = new A(), ["cave_floor_relief"] = new D { ["crystal"] = .45 }, ["cave_thermal_sources"] = new A { thermal } };
         var assignment = Assignment("crystal", "frozen", "magma");
         require(old.Call("compile", new A { region }, height, new A(), assignment).AsBool() && current.compile(new A { region }, height, new A(), assignment), "Relief/thermal field compile failed");
+        var sampledIds=new A { "frozen", "crystal", "magma" };
+        var cachedWeights=new CaveFieldBiomes.WeightSampler(current,sampledIds);
         foreach (bool air in new[] { false, true })
         {
             old.Set("include_surface_air", air); current.include_surface_air = air;
@@ -168,6 +173,7 @@ internal static class CaveFieldChecks
                 require(old.Call("heat_at", p).AsDouble() == current.heat_at(p), "Heat field differs");
                 var ids = new A { "frozen", "crystal", "magma" };
                 require(old.Call("biome_weights_at", p, ids).AsVector4() == current.biome_weights_at(p, ids), "Thermal material exclusion differs");
+                require(cachedWeights.Sample(p)==current.biome_weights_at(p,sampledIds),"Cached thermal portal biome weights differ");
             }
         }
         var columns = new D { [Vector2I.Zero] = true, [new Vector2I(-1, 0)] = true };

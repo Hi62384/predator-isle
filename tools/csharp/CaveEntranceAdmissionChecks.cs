@@ -15,6 +15,22 @@ internal static class CaveEntranceAdmissionChecks
 {
     internal static D Run(Node owner,Action<bool,string> require)
     {
+        var forecastRegion=new Vector2I(-1,2);
+        var bakedForecast=new D{["cell"]=forecastRegion,["baked_signature"]="verified-on-read"};
+        require(CaveStreamer.PreferBakedForecast(bakedForecast,forecastRegion,true) &&
+            !CaveStreamer.PreferBakedForecast(bakedForecast,forecastRegion,false) &&
+            !CaveStreamer.PreferBakedForecast(bakedForecast,forecastRegion+Vector2I.Right,true) &&
+            !CaveStreamer.PreferBakedForecast(new D{["cell"]=forecastRegion},forecastRegion,true),
+            "Forecast cache preference suppressed an uncached, unsigned or unrelated entrance");
+        require(CaveStreamer.DeepDiscoveryCandidate(new Vector3(0,-500,0),0,true)&&
+            !CaveStreamer.DeepDiscoveryCandidate(new Vector3(0,-100,0),0,true)&&
+            !CaveStreamer.DeepDiscoveryCandidate(new Vector3(0,-500,0),0,false)&&
+            !CaveStreamer.DeepDiscoveryCandidate(Vector3.Inf,0,true)&&
+            !CaveStreamer.DeepDiscoveryCandidate(Vector3.Zero,double.NaN,true),
+            "Deep discovery worker hints misclassified surface, completed, or non-finite positions");
+        require(TerrainWorkerAllocation.CaveReservation(4,true,false,true,true,false,parallelDiscoveryDemand:true)==2&&
+            TerrainWorkerAllocation.CaveReservation(4,true,true,true,true,false,parallelDiscoveryDemand:true)==2,
+            "Deep discovery did not retain the existing bounded terrain/cave worker split");
         var deferredRefinement=VerifyDeferredCanonicalRefinement(owner,require);
         using var host=new ChunkTerrain{nested_rings=true,upload_budget_ms=1.5};
         using var stream=new CaveStreamer{host=host,
@@ -73,6 +89,19 @@ internal static class CaveEntranceAdmissionChecks
             require(!stream.CanDispatchInterior(0,Vector3I.Zero,Vector3.Zero)&&
                 stream.CanDispatchInterior(1,Vector3I.Zero,Vector3.Zero),
                 "Preview priority exceeded the shared budget or blocked the current underfoot cave cell");
+            require(CaveStreamer.CanPreemptForEntrance(ordinary,Vector3.Zero,Vector3.Zero)&&
+                !CaveStreamer.CanPreemptForEntrance(Vector3I.Zero,Vector3.Zero,Vector3.Zero)&&
+                !CaveStreamer.CanPreemptForEntrance(ordinary,Vector3.Zero,(Vector3)ordinary*64+Vector3.One),
+                "Entrance native work preempted an actor's traversal cell or retained unrelated work");
+            var stagedCells=new A{new D{["key"]=new Vector3I(2,0,2)}};
+            var stagedUpload=Activator.CreateInstance(uploadType,BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic,
+                binder:null,args:new object[]{current,current,new D(),stagedCells,new Vector3(32,25,32),false},culture:null)!;
+            uploadField.SetValue(stream,stagedUpload);
+            require(!stream.CanDispatchInterior(1,ordinary,Vector3.Zero)&&
+                stream.CanDispatchInterior(2,ordinary,Vector3.Zero)&&
+                stream.CanDispatchInterior(1,Vector3I.Zero,Vector3.Zero),
+                "A staged entrance lost its final native lane or blocked protected traversal");
+            uploadField.SetValue(stream,upload);
 
             stream._protected_point=Vector3.Inf;
             var corner=new Vector3(2,2,2);var diagonal=new Vector3I(-1,-1,-1);
@@ -89,6 +118,9 @@ internal static class CaveEntranceAdmissionChecks
             require(stream.InteriorDispatchIndex(1,Vector3.Zero)==1&&stream.InteriorDispatchIndex(0,Vector3.Zero)==-1&&
                 stream._pending.Count==2&&stream._pending[0].AsVector3I()==ordinary&&stream._pending[1].AsVector3I()==actorCell,
                 "An ordinary queue head blocked a later protected-actor cell, exceeded capacity or changed the queue before dispatch");
+            require(stream.TraversalDispatchIndex(Vector3.Zero,stream._protected_point)==1&&
+                stream.TraversalDispatchIndex(Vector3.Zero,Vector3.Zero)==-1,
+                "Urgent underground dispatch did not select the protected actor's missing cell without selecting distant work");
             stream._pending.RemoveAt(1);
             require(stream.InteriorDispatchIndex(1,Vector3.Zero)==-1&&stream.InteriorDispatchIndex(2,Vector3.Zero)==0,
                 "Interior selection consumed a reserved final lane or blocked additional free capacity");
@@ -197,9 +229,21 @@ internal static class CaveEntranceAdmissionChecks
         }
         try
         {
+            var nearRimFixture=new D{[Vector2I.Zero]=true};
+            require(!host.HasNearbyFineCaveRim(nearRimFixture,new Vector3(16,0,16)),
+                "Missing nearby cave-rim detail was mistaken for fine terrain coverage");
+            require(host.HasNearbyFineCaveRim(nearRimFixture,new Vector3(4096,0,4096)),
+                "A distant cave rim requested fine terrain outside the bounded camera window");
             host._refresh_visible_chunks();var original=rings.Requested!;
             require(original.Patches.Length==300,"Saved-spawn base terrain plan changed before the entrance fixture");
             stream.nearby_columns(target.Position);var rim=stream.PendingRimColumns;
+            var rimOrigin=expectedColumns[0]*2;
+            var rimCell=ChunkTerrain.NearbyCaveRimCells(rim,32,rimOrigin,rimOrigin).First();
+            var needsRim=typeof(ChunkTerrain).GetMethod("CaveRimNeedsFallback",flags)!;
+            require((bool)needsRim.Invoke(host,new object[]{rimCell})!,
+                "A hidden entrance did not retain its neighboring fine terrain before publication");
+            require(!(bool)needsRim.Invoke(host,new object[]{rimOrigin})!,
+                "An interior pending cave cell was misclassified as its own exposed terrain rim");
             Hold();
             require(Waiting()&&stream.EntranceCacheProfile["waiting_columns"].AsInt32()==4&&
                 stream.job_count()==0&&stream.NeedsWorker&&stream._detail_columns.RecursiveEqual(columns)&&

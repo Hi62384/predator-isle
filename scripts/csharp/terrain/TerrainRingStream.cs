@@ -227,7 +227,7 @@ public sealed class TerrainRingStream : IDisposable
     // layout. They have a bounded, separately pinned worker/ready inventory.
     private readonly Dictionary<Key,TerrainLocalPublication.CellTransfer> transfers=new();
     private readonly Dictionary<Key,TerrainRingMeshGeometry.Data> transferReady=new();
-    private (long Generation,int Ready,TerrainRingLayout.Plan? Published,long EntranceVersion)? transferScan;
+    private (long Generation,int Ready,TerrainRingLayout.Plan? Published,long EntranceVersion,long SurfaceRevision)? transferScan;
     private long transferRevision;
     internal long CellTransfersPublished{get;private set;}
     internal int PendingCellTransfers=>transfers.Count;
@@ -250,16 +250,25 @@ public sealed class TerrainRingStream : IDisposable
     private bool dependencyAdditive;
     private Dictionary<TerrainRingLayout.Patch,int> dependencyGroups=new();
     private HashSet<TerrainRingLayout.Patch>[] entranceGroups=Array.Empty<HashSet<TerrainRingLayout.Patch>>();
+    private TerrainPublicationDependencies.Workspace? dependencyWorkspace;
     private readonly Dictionary<Key,TerrainWorkPriority> priorities=new();
     private readonly HashSet<Key> essentialSurfaceOwners=new();
     private readonly HashSet<Key> essentialSurfaceWork=new();
     private Rect2[] requiredSurfaceRegions=Array.Empty<Rect2>();
+    private readonly HashSet<Vector2I> urgentCaveRims=new();
     private long requiredSurfaceRevision,essentialSurfaceRevision=-1,essentialGeneration=-1,essentialEntranceVersion=-1;
     private Dictionary<TerrainRingLayout.Patch,int>? essentialDependencyGroups;
     internal void RequireSurfaceRegions(Rect2[] regions)
     {
         if(requiredSurfaceRegions.AsSpan().SequenceEqual(regions))return;
         requiredSurfaceRegions=regions;requiredSurfaceRevision++;priorityRevision++;
+    }
+    internal void RequireUrgentCaveRims(IEnumerable<Vector2I> cells)
+    {
+        var next=cells.ToHashSet();
+        if(urgentCaveRims.SetEquals(next))return;
+        urgentCaveRims.Clear();urgentCaveRims.UnionWith(next);
+        priorityRevision++;requiredSurfaceRevision++;
     }
     private readonly Dictionary<TerrainRingLayout.Patch,Rect2[]> priorityRegions=new();
     private readonly Dictionary<TerrainRingLayout.Patch,int> coverageTiers=new();
@@ -283,10 +292,13 @@ public sealed class TerrainRingStream : IDisposable
         if(sameRequest&&sameEntrances&&dependencyAdditive&&additive)
         {dependencyCommitted=committed;return;}
         if(!sameRequest||!sameEntrances)
+        {
             entranceGroups=TerrainPublicationDependencies.EntranceGroups(requested.Patches,EntranceSupport);
-        dependencyGroups=TerrainPublicationDependencies.Build(committedSourceRevision==revision
-            ?committed?.Patches??Array.Empty<TerrainRingLayout.Patch>():Array.Empty<TerrainRingLayout.Patch>(),
-            requested.Patches,entranceGroups);
+            dependencyWorkspace=new TerrainPublicationDependencies.Workspace(requested.Patches,entranceGroups);
+        }
+        dependencyWorkspace??=new TerrainPublicationDependencies.Workspace(requested.Patches,entranceGroups);
+        dependencyGroups=dependencyWorkspace.Build(committedSourceRevision==revision
+            ?committed?.Patches??Array.Empty<TerrainRingLayout.Patch>():Array.Empty<TerrainRingLayout.Patch>());
         if(!sameRequest)
         {
             priorityRegions.Clear();coverageTiers.Clear();
@@ -336,7 +348,21 @@ public sealed class TerrainRingStream : IDisposable
                 foreach(var point in requested.CollisionInterests)
                     if(key.Patch.Contains(point.X,point.Y)){contains=true;break;}
             if(contains)return new(0,0);
+            if(key.Patch.Key.Z==0&&urgentCaveRims.Contains(new Vector2I(key.Patch.Key.X,key.Patch.Key.Y)))
+                return new(1,Math.Min(distance,Math.Pow(requested?.BaseSize??32,2)));
             if(distance<=Math.Pow((requested?.BaseSize??32)*2,2))return new(1,distance);
+            // Fine support for an already known entrance must be ready before
+            // its cave edge is fitted against a distant coarse parent. The
+            // camera footprint remains tier zero; other rim work competes with
+            // the near ring instead of waiting for an observed large correction.
+            if(key.Patch.Key.Z==0&&(requiredSupport??RequiredSurfaceSupport(key.Patch)))
+                return new(1,Math.Min(distance,Math.Pow((requested?.BaseSize??32)*2,2)));
+            // A requested middle tile can also be the forward flight preview.
+            // Do not let its requested status demote it behind an endless
+            // supply of farther near-ring work; immediate ground/rim stays
+            // in tier 0/1.
+            if(sprinting&&key.Patch.Key.Z==2&&flightQueue.Contains(key))
+                return new(2,Math.Min(distance,Math.Pow((requested?.BaseSize??32)*4,2)));
             if(requestedWork&&(requiredSupport??RequiredSurfaceSupport(key.Patch)))return new(3,distance);
             if(requestedWork&&key.Patch.Key.Z<PriorityLayerCount)
                 return new(2,distance);
@@ -397,6 +423,30 @@ public sealed class TerrainRingStream : IDisposable
         int distance=LiveDistance(a.Patch).CompareTo(LiveDistance(b.Patch));if(distance!=0)return distance;
         int level=a.Patch.Key.Z.CompareTo(b.Patch.Key.Z);if(level!=0)return level;
         int row=a.Patch.Key.Y.CompareTo(b.Patch.Key.Y);return row!=0?row:a.Patch.Key.X.CompareTo(b.Patch.Key.X);
+    }
+    // Sorting used to recompute dictionary lookups and owned-region distances
+    // for every comparison. Snapshot them once per patch; retain the original
+    // order when all priority and coordinate keys compare equal.
+    private TerrainRingLayout.Patch[] RankPatches(TerrainRingLayout.Patch[] patches)
+    {
+        var ranked=new (TerrainRingLayout.Patch Patch,TerrainWorkPriority Rank,double Distance,int Index)[patches.Length];
+        for(int index=0;index<patches.Length;index++)
+        {
+            var patch=patches[index];
+            var key=KeyFor(patch);
+            ranked[index]=(patch,Priority(key),LiveDistance(patch),index);
+        }
+        Array.Sort(ranked,static (left,right)=>
+        {
+            int value=left.Rank.CompareTo(right.Rank);if(value!=0)return value;
+            value=left.Distance.CompareTo(right.Distance);if(value!=0)return value;
+            value=left.Patch.Key.Z.CompareTo(right.Patch.Key.Z);if(value!=0)return value;
+            value=left.Patch.Key.Y.CompareTo(right.Patch.Key.Y);if(value!=0)return value;
+            value=left.Patch.Key.X.CompareTo(right.Patch.Key.X);return value!=0?value:left.Index.CompareTo(right.Index);
+        });
+        var result=new TerrainRingLayout.Patch[ranked.Length];
+        for(int index=0;index<ranked.Length;index++)result[index]=ranked[index].Patch;
+        return result;
     }
     internal bool NeedsUrgentWorker
     {
@@ -523,7 +573,7 @@ public sealed class TerrainRingStream : IDisposable
     private Task<Prepared>? preparation;
     private TerrainRingMeshGeometry.Data[] committedSources=Array.Empty<TerrainRingMeshGeometry.Data>(),preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();
     private long committedSourceRevision=-1;
-    private (long Generation,int Ready,int Published,bool AllowLocal,long EntranceVersion,long TransferRevision,long ProtectionVersion,bool MayRetire)? lastPreparationAttempt;
+    private (long Generation,int Ready,int Published,bool AllowLocal,long EntranceVersion,long SurfaceRevision,long TransferRevision,long ProtectionVersion,bool MayRetire)? lastPreparationAttempt;
     public long LocalPublications{get;private set;}
     public bool AllowLocalPublication{get;set;}=true;
     public bool IsNearbyPublished
@@ -575,11 +625,14 @@ public sealed class TerrainRingStream : IDisposable
         return data;
     }
     private readonly List<Key> flightQueue=new();
+    internal bool HasFlightTile(Vector3I tile)=>flightQueue.Any(key=>key.Patch.Key==tile);
     private readonly Dictionary<Key,TerrainRingMeshGeometry.Data> flightReady=new();
     private (Vector2I Cell,Vector2I Ahead,long Revision,int Resolution)? flightWindow;
+    private long flightRimRevision=-1,flightEntranceRevision=-1;
     private TerrainRingLayout.Plan? flightCoverage;
     private (Vector2I Current,Vector2I Ahead,long Revision)? prefetchWindow;
     private bool sprinting;
+    private int nearBuildsSinceForward;
     private Vector2 flightVelocity;
     internal Vector2I FlightFocus { get; private set; }
     internal bool HasFlightInterest=>flightWindow is not null;
@@ -598,8 +651,10 @@ public sealed class TerrainRingStream : IDisposable
         var cell=(Vector2I)(position/size).Floor();
         FlightFocus=(Vector2I)((position+(velocity*.55f).LimitLength(size*2))/size).Floor();
         var window=(cell,FlightFocus,revision,resolution);
-        if(flightWindow==window&&ReferenceEquals(flightCoverage,committed))return;
+        if(flightWindow==window&&ReferenceEquals(flightCoverage,committed)&&
+            flightRimRevision==requiredSurfaceRevision&&flightEntranceRevision==EntranceSupportVersion)return;
         flightWindow=window;priorityRevision++;
+        flightRimRevision=requiredSurfaceRevision;flightEntranceRevision=EntranceSupportVersion;
         flightCoverage=committed;
         flightQueue.Clear();
         var velocityLead=(velocity*.7f).LimitLength(size*2.5f);
@@ -619,6 +674,29 @@ public sealed class TerrainRingStream : IDisposable
                 for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++)nearby.Add(ahead+new Vector2I(x,z));
             }
         }
+        // The flight window normally only prepares the immediate camera and
+        // its lead. An entrance can reach the screen just outside that window,
+        // where a coarse committed tile is coverage but may differ sharply
+        // from the cave edge. Prepare nearby rim cells while the hidden mouth
+        // is being extracted. Exclude the cave-owned cells themselves; their
+        // ground is supplied by the entrance transaction.
+        if(requiredSurfaceRegions.Length>0)
+        foreach(var pivot in new[]{cell,FlightFocus}.Distinct())
+        for(int z=-ChunkTerrain.FineRimPrefetchRadius;z<=ChunkTerrain.FineRimPrefetchRadius;z++)
+        for(int x=-ChunkTerrain.FineRimPrefetchRadius;x<=ChunkTerrain.FineRimPrefetchRadius;x++)
+        {
+            var rimCell=pivot+new Vector2I(x,z);
+            var rimPatch=new TerrainRingLayout.Patch(new Vector3I(rimCell.X,rimCell.Y,0),size,default);
+            if(EntranceSupport?.Invoke(rimPatch)==true||!RequiredSurfaceSupport(rimPatch))continue;
+            nearby.Add(rimCell);
+        }
+        foreach(var rimCell in urgentCaveRims)
+        {
+            if(Math.Min(Math.Max(Math.Abs(rimCell.X-cell.X),Math.Abs(rimCell.Y-cell.Y)),
+                Math.Max(Math.Abs(rimCell.X-FlightFocus.X),Math.Abs(rimCell.Y-FlightFocus.Y)))>ChunkTerrain.FineRimPrefetchRadius)continue;
+            var rimPatch=new TerrainRingLayout.Patch(new Vector3I(rimCell.X,rimCell.Y,0),size,default);
+            if(EntranceSupport?.Invoke(rimPatch)!=true)nearby.Add(rimCell);
+        }
         foreach(var nextCell in nearby.OrderBy(p=>((Vector2)p*size+Vector2.One*size*.5f).DistanceSquaredTo(lead)))
         {
             var patch=new TerrainRingLayout.Patch(new Vector3I(nextCell.X,nextCell.Y,0),size,default);
@@ -633,17 +711,64 @@ public sealed class TerrainRingStream : IDisposable
             for(int x=-radius;x<=radius;x++)
             {
                 if(Math.Max(Math.Abs(x),Math.Abs(z))!=radius)continue;
+                if(level==2&&radius>0)
+                {
+                    // Limit speculative 800 m work to the direction of
+                    // travel. Generating all eight neighbors competes with
+                    // the nearer ring even though most are behind the player.
+                    int dx=Math.Sign(velocity.X),dz=Math.Sign(velocity.Y);
+                    if(dx==0&&dz!=0)
+                    {if(z!=dz)continue;}
+                    else if(dz==0&&dx!=0)
+                    {if(x!=dx)continue;}
+                    else if((x!=0&&x!=dx)||(z!=0&&z!=dz))continue;
+                }
                 var patch=new TerrainRingLayout.Patch(new Vector3I(middle.X+x,middle.Y+z,level),span,default);
-                // Exact fine support has its own bounded queue. Middle
-                // previews are useful only where the committed visual cut
-                // has an actual gap; ordinary requested middle tiles retain
-                // their existing generation order and can be reused above.
-                if(!CoveredBounds(patch,committed))flightQueue.Add(KeyFor(patch));
+                // A 4 km fallback covers the ground but cannot substitute for
+                // the approaching 800 m ring. Request its local preview while
+                // the canonical ownership transaction is still assembling.
+                if(!CoveredBounds(patch,committed,level==2?level:int.MaxValue))flightQueue.Add(KeyFor(patch));
             }
         }
-        foreach(var key in flightReady.Keys.ToArray())if(!flightQueue.Contains(key))flightReady.Remove(key);
+        if(sprinting&&requested.OuterRings>=2)
+        {
+            // The visible 800 m window extends two tiles from its anchor.
+            // Its next leading edge is therefore three tiles ahead, not the
+            // adjacent tile already covered by the current five-by-five cut.
+            // Prepare that strip before the anchor crosses the next boundary;
+            // the normal worker cap and near/cave priorities still apply.
+            double span=size*Math.Pow(TerrainRingLayout.Nesting,2);
+            var middle=(Vector2I)(position/(float)span).Floor();
+            bool alongX=Math.Abs(velocity.X)>=Math.Abs(velocity.Y);
+            int direction=alongX?Math.Sign(velocity.X):Math.Sign(velocity.Y);
+            for(int side=-2;side<=2;side++)
+            {
+                var next=alongX?new Vector2I(middle.X+direction*3,middle.Y+side):
+                    new Vector2I(middle.X+side,middle.Y+direction*3);
+                var patch=new TerrainRingLayout.Patch(new Vector3I(next.X,next.Y,2),span,default);
+                var key=KeyFor(patch);
+                if(!CoveredBounds(patch,committed,2)&&!flightQueue.Contains(key))flightQueue.Add(key);
+            }
+        }
+        var outerCenter=(Vector2I)(position/(size*TerrainRingLayout.Nesting*TerrainRingLayout.Nesting)).Floor();
+        foreach(var key in flightReady.Keys.ToArray())
+            if(!flightQueue.Contains(key)&&!(sprinting&&key.Patch.Key.Z==2&&
+                RetainForwardFlightProduct(new Vector2I(key.Patch.Key.X,key.Patch.Key.Y),outerCenter,velocity)))
+                flightReady.Remove(key);
         // Worker preemption is centralized in Tick. The previous flight-only
         // cancellation could discard native preparation and ignored free slots.
+    }
+    internal static bool RetainForwardFlightProduct(Vector2I tile,Vector2I center,Vector2 velocity)
+    {
+        if(!velocity.IsFinite()||velocity.LengthSquared()<=60*60)return false;
+        bool alongX=Math.Abs(velocity.X)>=Math.Abs(velocity.Y);
+        int direction=alongX?Math.Sign(velocity.X):Math.Sign(velocity.Y);
+        var delta=tile-center;
+        int forward=(alongX?delta.X:delta.Y)*direction;
+        int lateral=alongX?delta.Y:delta.X;
+        // At most four 5-tile strips survive; old products behind a turn or
+        // outside the upcoming window are released on the next update.
+        return forward>=0&&forward<=3&&Math.Abs(lateral)<=2;
     }
     private static bool SameLattice(Key a,Key b)=>a.Patch.Key==b.Patch.Key && a.Patch.Size==b.Patch.Size &&
         a.Resolution==b.Resolution && a.SourceRevision==b.SourceRevision;
@@ -653,11 +778,43 @@ public sealed class TerrainRingStream : IDisposable
     {
         var key=KeyFor(new TerrainRingLayout.Patch(new Vector3I(cell.X,cell.Y,0),requested?.BaseSize??32,default));
         jobs.TryGetValue(key,out var job);
+        EnsurePriorities();
+        var rank=Priority(key);
+        var ahead=new Godot.Collections.Array();
+        foreach(var candidate in OS.GetCmdlineUserArgs().Contains("trace")
+            ? pending.Concat(flightQueue).Distinct()
+                .Where(candidate=>!FlightFinished(candidate)&&!LatticeJobPending(candidate)&&CompareWork(candidate,key)<0)
+                .OrderBy(candidate=>candidate,Comparer<Key>.Create(CompareWork)).Take(8)
+            : Enumerable.Empty<Key>())
+        {
+            var candidateRank=Priority(candidate);
+            ahead.Add(new Godot.Collections.Dictionary{["key"]=candidate.Patch.Key,
+                ["tier"]=candidateRank.Tier,["distance"]=Math.Sqrt(candidateRank.Distance)});
+        }
         return new(){["flight_queued"]=flightQueue.Contains(key),["requested"]=wanted.Contains(key),
             ["prefetched"]=prefetch.Contains(key),["cached"]=cache.ContainsKey(key),
             ["job_stage"]=job is null?"":Volatile.Read(ref job.Progress.Stage),
             ["job_seconds"]=job is null?0:(Time.GetTicksUsec()-job.Started)/1000000.0,
-            ["job_cancelled"]=job?.Cancellation.IsCancellationRequested??false};
+            ["job_cancelled"]=job?.Cancellation.IsCancellationRequested??false,
+            ["tier"]=rank.Tier,["distance"]=Math.Sqrt(rank.Distance),["ahead"]=ahead};
+    }
+    internal Godot.Collections.Dictionary FlightTileWorkState(Vector3I tile)
+    {
+        double size=(requested?.BaseSize??32)*Math.Pow(TerrainRingLayout.Nesting,tile.Z);
+        var key=KeyFor(new TerrainRingLayout.Patch(tile,size,default));
+        jobs.TryGetValue(key,out var job);
+        EnsurePriorities();
+        var ahead=new Godot.Collections.Array();
+        if(OS.GetCmdlineUserArgs().Contains("trace-ring"))
+            foreach(var candidate in pending.Concat(flightQueue).Distinct()
+                .Where(candidate=>!FlightFinished(candidate)&&!LatticeJobPending(candidate)&&CompareWork(candidate,key)<0)
+                .OrderBy(candidate=>candidate,Comparer<Key>.Create(CompareWork)).Take(8))
+                ahead.Add(new Godot.Collections.Dictionary{["key"]=candidate.Patch.Key,["tier"]=Priority(candidate).Tier,
+                    ["distance"]=Math.Sqrt(Priority(candidate).Distance)});
+        return new(){["queued"]=flightQueue.Contains(key),["requested"]=wanted.Contains(key),["tier"]=Priority(key).Tier,["ahead"]=ahead,
+            ["flight_ready"]=flightReady.ContainsKey(key),["ready"]=ready.ContainsKey(key),
+            ["cached"]=cache.ContainsKey(key),["job_stage"]=job is null?"":Volatile.Read(ref job.Progress.Stage),
+            ["job_seconds"]=job is null?0:(Time.GetTicksUsec()-job.Started)/1000000.0};
     }
     private bool LatticeJobPending(Key key)
     {
@@ -672,18 +829,49 @@ public sealed class TerrainRingStream : IDisposable
     internal bool NextBuild(out Key key)
     {
         EnsurePriorities();
+        // Selecting a job scans both queues. Cache the sort keys for this
+        // scan: the current best is otherwise re-evaluated for every item,
+        // including its owned-region and entrance dependency lookups.
+        var ranks=new Dictionary<Key,(TerrainWorkPriority Priority,double Distance)>();
+        (TerrainWorkPriority Priority,double Distance) Rank(Key candidate)
+        {
+            if(!ranks.TryGetValue(candidate,out var rank))
+            {rank=(Priority(candidate),LiveDistance(candidate.Patch));ranks.Add(candidate,rank);}
+            return rank;
+        }
+        int CompareCandidates(Key a,Key b)
+        {
+            var left=Rank(a);var right=Rank(b);
+            int rank=left.Priority.CompareTo(right.Priority);if(rank!=0)return rank;
+            int distance=left.Distance.CompareTo(right.Distance);if(distance!=0)return distance;
+            int level=a.Patch.Key.Z.CompareTo(b.Patch.Key.Z);if(level!=0)return level;
+            int row=a.Patch.Key.Y.CompareTo(b.Patch.Key.Y);return row!=0?row:a.Patch.Key.X.CompareTo(b.Patch.Key.X);
+        }
         Key? best=null;
         for(int index=0;index<pending.Count;)
         {
             var candidate=pending[index];
             if(!(WorkWanted(candidate)||prefetch.Contains(candidate))||HasTransferProduct(candidate))
             {pending.RemoveAt(index);continue;}
-            if(RunnableInMode(candidate)&&!LatticeJobPending(candidate)&&(best is null||CompareWork(candidate,best.Value)<0))best=candidate;
+            if(RunnableInMode(candidate)&&!LatticeJobPending(candidate)&&(best is null||CompareCandidates(candidate,best.Value)<0))best=candidate;
             index++;
         }
         foreach(var candidate in flightQueue)
-            if(RunnableInMode(candidate)&&!FlightFinished(candidate)&&!LatticeJobPending(candidate)&&(best is null||CompareWork(candidate,best.Value)<0))best=candidate;
+            if(RunnableInMode(candidate)&&!FlightFinished(candidate)&&!LatticeJobPending(candidate)&&(best is null||CompareCandidates(candidate,best.Value)<0))best=candidate;
         if(best is not {} selected){key=default;return false;}
+        double immediateRadius=requested?.BaseSize??32;
+        bool critical=Priority(selected).Tier==0||LiveDistance(selected.Patch)<=immediateRadius*immediateRadius||
+            selected.Patch.Key.Z==0&&RequiredSurfaceSupport(selected.Patch);
+        if(sprinting&&!critical&&nearBuildsSinceForward>=8)
+        {
+            Key? forward=null;
+            foreach(var candidate in flightQueue)
+                if(candidate.Patch.Key.Z==2&&RunnableInMode(candidate)&&!FlightFinished(candidate)&&!LatticeJobPending(candidate)&&
+                    (forward is null||CompareCandidates(candidate,forward.Value)<0))forward=candidate;
+            if(forward is {} nextForward)selected=nextForward;
+        }
+        if(selected.Patch.Key.Z==2)nearBuildsSinceForward=0;
+        else if(selected.Patch.Key.Z<=1)nearBuildsSinceForward=Math.Min(8,nearBuildsSinceForward+1);
         pending.Remove(selected);key=selected;return true;
     }
     public int RunningJobs=>jobs.Count+(preparation is not null?1:0)+(independentTask is not null?1:0);
@@ -818,7 +1006,20 @@ public sealed class TerrainRingStream : IDisposable
     private void SortPending()
     {
         if(requested is null||pending.Count<2)return;
-        EnsurePriorities();pending.Sort(CompareWork);
+        EnsurePriorities();
+        // A sort compares each entry many times. The camera and ownership
+        // state cannot change during this main-thread call, so calculate the
+        // same priority and distance once per key instead of at every compare.
+        var ranks=new Dictionary<Key,(TerrainWorkPriority Priority,double Distance)>(pending.Count);
+        foreach(var key in pending)ranks[key]=(Priority(key),LiveDistance(key.Patch));
+        pending.Sort((a,b)=>
+        {
+            var left=ranks[a];var right=ranks[b];
+            int rank=left.Priority.CompareTo(right.Priority);if(rank!=0)return rank;
+            int distance=left.Distance.CompareTo(right.Distance);if(distance!=0)return distance;
+            int level=a.Patch.Key.Z.CompareTo(b.Patch.Key.Z);if(level!=0)return level;
+            int row=a.Patch.Key.Y.CompareTo(b.Patch.Key.Y);return row!=0?row:a.Patch.Key.X.CompareTo(b.Patch.Key.X);
+        });
     }
 
     internal static int PriorityTier(TerrainRingLayout.Patch patch, TerrainRingLayout.Plan desired,
@@ -855,12 +1056,13 @@ public sealed class TerrainRingStream : IDisposable
             : plan.CollisionInterests.Min(point => DistanceTo(patch, point));
     }
 
-    internal static bool CoveredBounds(TerrainRingLayout.Patch candidate,TerrainRingLayout.Plan? published)
+    internal static bool CoveredBounds(TerrainRingLayout.Patch candidate,TerrainRingLayout.Plan? published,int maximumOwnerLevel=int.MaxValue)
     {
         if(published is null)return false;
         double area=candidate.Size*candidate.Size;
         foreach(var owner in published.Patches)
         {
+            if(owner.Key.Z>maximumOwnerLevel)continue;
             double x0=Math.Max(candidate.OriginX,owner.OriginX),z0=Math.Max(candidate.OriginZ,owner.OriginZ),
                 x1=Math.Min(candidate.OriginX+candidate.Size,owner.OriginX+owner.Size),
                 z1=Math.Min(candidate.OriginZ+candidate.Size,owner.OriginZ+owner.Size);
@@ -933,6 +1135,19 @@ public sealed class TerrainRingStream : IDisposable
     {
         ObjectDisposedException.ThrowIf(disposed,this);
         if(IsCoverageComplete&&jobs.Count==0&&pending.Count==0&&preparation is null&&independentTask is null&&flightQueue.Count==0){Trim();return;}
+        bool traceScheduling=OS.GetCmdlineUserArgs().Contains("trace-scheduling");
+        ulong schedulingPhase=traceScheduling?Time.GetTicksUsec():0;
+        long schedulingAllocated=traceScheduling?GC.GetAllocatedBytesForCurrentThread():0;
+        void MarkScheduling(string phase)
+        {
+            if(!traceScheduling)return;
+            ulong now=Time.GetTicksUsec();
+            long allocated=GC.GetAllocatedBytesForCurrentThread();
+            if(now-schedulingPhase>4000||allocated-schedulingAllocated>100000)
+                GD.Print($"TERRAIN_SCHEDULING {phase} ms={(now-schedulingPhase)/1000.0:F2} allocated={allocated-schedulingAllocated} jobs={jobs.Count} pending={pending.Count} ready={ready.Count}");
+            schedulingPhase=now;
+            schedulingAllocated=allocated;
+        }
         ulong registrationStart=Time.GetTicksUsec();
         TerrainWorkerScripts.Prepare();
         workerRegistrationMilliseconds+=(Time.GetTicksUsec()-registrationStart)/1000.0;
@@ -1033,6 +1248,7 @@ public sealed class TerrainRingStream : IDisposable
             }
             finally{independentTask=null;independentCancellation?.Dispose();independentCancellation=null;}
         }
+        MarkScheduling("collect");
         Trim();if(LastError.Length>0)return;int allowance=Math.Max(0,Math.Min(MaximumWorkers,availableSharedWorkers));
         if(outerCoreReady==0 && requested?.Residency is not null)
         {
@@ -1046,18 +1262,23 @@ public sealed class TerrainRingStream : IDisposable
             if(found&&allReady)
             {outerCoreReady=Time.GetTicksUsec();outerCoreStartCount=outerStarts;}
         }
+        MarkScheduling("trim and outer readiness");
         PreemptDistantWork(allowance);
+        MarkScheduling("preempt");
         TryStartPreparation(allowance);
+        MarkScheduling("prepare before dispatch");
         // Near terrain changes priority, not numerical concurrency. Live
         // multi-worker streams can stitch on a separate publication lane.
         int startedJobs=0;
         while((ConcurrentPublication?jobs.Count:RunningJobs)<allowance && startedJobs<MaxStartsPerTick && NextBuild(out var key))
         {
+            MarkScheduling("select next job");
             startedJobs++;
             TerrainMeshBuilder builder;ulong builderStart=Time.GetTicksUsec();
             try{builder=idle.Count>0?idle.Dequeue().Builder:createBuilder();}
             catch(Exception error){LastError=error.ToString();pending.Insert(0,key);return;}
             finally{builderSetupMilliseconds+=(Time.GetTicksUsec()-builderStart)/1000.0;}
+            MarkScheduling("acquire builder");
             var cancellation=new CancellationTokenSource();var token=cancellation.Token;
             var progress=new BuildProgress();TerrainSharedSamples? samples=ShareSamples&&key.Patch.Key.Z<=1?sharedSamples:null;ulong started=Time.GetTicksUsec();var sameTile=key.Patch.Key.Z>0
                 ? ready.FirstOrDefault(pair=>SameLattice(pair.Key,key)).Value
@@ -1087,6 +1308,7 @@ public sealed class TerrainRingStream : IDisposable
             var gpuPreparation=sameTile is null&&!backdrop?GpuPreparation:null;
             var groundCache=groundCells;
             bool prepareNativePhysics=TerrainPhysicsPreparation.IsSupported;
+            MarkScheduling("find reusable data");
             try
             {
                 var task=Task.Run(async ()=>
@@ -1167,10 +1389,13 @@ public sealed class TerrainRingStream : IDisposable
                     outerTimings[key.Patch.Key]=(started,0,++outerStarts);
                     outerStartDistances[key.Patch.Key]=Math.Sqrt(LiveDistance(key.Patch));
                 }
+                MarkScheduling("start worker");
             }
             catch(Exception error){builder.Dispose();cancellation.Dispose();LastError=error.ToString();pending.Insert(0,key);return;}
         }
+        MarkScheduling("dispatch");
         TryStartPreparation(allowance);
+        MarkScheduling("prepare after dispatch");
     }
 
     private void PreemptDistantWork(int allowance)
@@ -1187,9 +1412,22 @@ public sealed class TerrainRingStream : IDisposable
             if(!FlightFinished(key)&&!LatticeJobPending(key)&&Priority(key).Tier<=1)
                 urgent.Add(key);
         if(urgent.Count==0)return;
+        // A forward tile admitted by NextBuild must be allowed to finish.
+        // Otherwise a steady stream of nearby (but noncritical) work cancels
+        // it on the very next tick, so the third ring never follows flight.
+        // Camera-footprint and cave-support work can still reclaim every lane.
+        double immediateRadius=requested?.BaseSize??32;
+        bool criticalUrgent=urgent.Any(key=>Priority(key).Tier==0||
+            LiveDistance(key.Patch)<=immediateRadius*immediateRadius||
+            key.Patch.Key.Z==0&&RequiredSurfaceSupport(key.Patch));
+        var protectedForward=!sprinting||criticalUrgent?null:jobs.Values
+            .Where(job=>job.Key.Patch.Key.Z==2&&flightQueue.Contains(job.Key)&&
+                !job.Cancellation.IsCancellationRequested&&!job.Task.IsCompleted)
+            .OrderBy(job=>job.Started).FirstOrDefault();
         int cancelling=jobs.Values.Count(job=>job.Cancellation.IsCancellationRequested);
         var victims=jobs.Values.Where(job=>!job.NativePrepared&&!job.Task.IsCompleted&&
             !job.Cancellation.IsCancellationRequested&&Priority(job.Key).Tier>1&&
+            !ReferenceEquals(job,protectedForward)&&
             !transfers.ContainsKey(job.Key)&&(wanted.Contains(job.Key)||!ReusableJob(job.Key)))
             .OrderByDescending(job=>job.Key,Comparer<Key>.Create(CompareWork)).ToArray();
         int count=TerrainWorkerAllocation.UrgentPreemptionCount(allowance,jobs.Count,cancelling,urgent.Count,victims.Length);
@@ -1266,7 +1504,7 @@ public sealed class TerrainRingStream : IDisposable
     private void RefreshCellTransfers()
     {
         if(requested is null||committed is null||committedSourceRevision!=revision)return;
-        var scan=(generation,ready.Count,committed,EntranceSupportVersion);
+        var scan=(generation,ready.Count,committed,EntranceSupportVersion,requiredSurfaceRevision);
         if(transferScan==scan)return;
         transferScan=scan;
         var published=committed.Patches;
@@ -1328,7 +1566,7 @@ public sealed class TerrainRingStream : IDisposable
         var desired=requested;var active=committed;var parked=preparedPlan;
         var activeSources=committedSources;var parkedSources=preparedSources;
         var activeCut=committedCut;var parkedCut=preparedCut;
-        var products=ready.Values.ToArray();var ranked=desired.Patches.OrderBy(p=>KeyFor(p),Comparer<Key>.Create(CompareWork)).ToArray();
+        var products=ready.Values.ToArray();var ranked=RankPatches(desired.Patches);
         var protectedOwners=ranked.Concat(active.Patches).Concat(parked.Patches).Where(IsProtectedPublicationOwner).ToHashSet();
         var groups=entranceGroups;var activeCache=committedTransition.Fork();var parkedCache=transitionCache.Fork();
         long request=generation,publication=blockedPublication;bool gpu=GpuGrids;
@@ -1340,6 +1578,15 @@ public sealed class TerrainRingStream : IDisposable
 
     private void TryStartPreparation(int allowance)
     {
+        bool trace=OS.GetCmdlineUserArgs().Contains("trace-scheduling");
+        ulong phase=trace?Time.GetTicksUsec():0;
+        void MarkPreparation(string name)
+        {
+            if(!trace)return;
+            ulong now=Time.GetTicksUsec();
+            if(now-phase>3000)GD.Print($"TERRAIN_PREPARATION {name} ms={(now-phase)/1000.0:F2} ready={ready.Count} transfers={transfers.Count}");
+            phase=now;
+        }
         if(preparedCut is not null){TryStartIndependent(allowance);return;}
         if(preparation is not null||independentTask is not null||requested is null||IsCoverageComplete||allowance<=0)return;
         int available=ready.Count;
@@ -1353,16 +1600,19 @@ public sealed class TerrainRingStream : IDisposable
         if(!complete&&committed is null&&available==0)return;
         if(RunningJobs>=allowance&&(!ConcurrentPublication||!complete&&!local))return;
         EnsurePriorities();
+        MarkPreparation("priorities");
         if(local)RefreshCellTransfers();
+        MarkPreparation("transfers");
         bool retireObsolete=IsNearbyPublished;
-        var stamp=(generation,available,publishedCount,AllowLocalPublication,EntranceSupportVersion,transferRevision,publicationProtectionRevision,retireObsolete);
+        var stamp=(generation,available,publishedCount,AllowLocalPublication,EntranceSupportVersion,requiredSurfaceRevision,transferRevision,publicationProtectionRevision,retireObsolete);
         if(lastPreparationAttempt==stamp)return;
         lastPreparationAttempt=stamp;
         var desired=requested;var prior=committed;var originals=committedSources;
         var source=desired.Patches.Select(KeyFor).Where(ready.ContainsKey).Select(key=>ready[key]).ToArray();
-        var ranked=desired.Patches.OrderBy(p=>KeyFor(p),Comparer<Key>.Create(CompareWork)).ToArray();
+        var ranked=RankPatches(desired.Patches);
         var publicationGroups=entranceGroups;
         var protectedOwners=ranked.Concat(prior?.Patches??Array.Empty<TerrainRingLayout.Patch>()).Where(IsProtectedPublicationOwner).ToHashSet();
+        MarkPreparation("snapshot and rank");
         int readyBudget=Math.Clamp(MaximumWorkers*2,1,8);
         // Only a ready remask and its ready child enter the atomic cut. Other
         // independent transactions can prepare while this mask is generating.

@@ -34,7 +34,8 @@ internal static class CaveRendererChecks
             parent.SetMeta("resolution", resolution); var expected = old.Call("capture", nodes, columns); var actual = current.capture(nodes, columns);
             require(expected.AsGodotDictionary()["valid"].AsBool()==actual["valid"].AsBool(), "Surface snapshot admission differs");
             if (resolution<32)
-                require(!actual["valid"].AsBool() && actual["reason"].AsString().StartsWith("Portal awaits fine terrain parent",StringComparison.Ordinal),"Insufficiently resolved parent was not rejected");
+                require(!actual["valid"].AsBool() && (actual["reason"].AsString().StartsWith("No parent coverage",StringComparison.Ordinal)||
+                    resolution==0&&actual["reason"].AsString().StartsWith("Portal has invalid terrain parent",StringComparison.Ordinal)),"Insufficiently resolved parent was not rejected");
             else require(GD.VarToBytes(expected).SequenceEqual(GD.VarToBytes(actual)), "Accepted surface snapshot capture differs");
             if (actual["valid"].AsBool())
             {
@@ -42,6 +43,33 @@ internal static class CaveRendererChecks
                 parent.Position = Vector3.Right; require(!current.matches(actual, nodes, columns), "Moved parent retained stale snapshot"); parent.Position = Vector3.Zero;
             }
         }
+        // A coarse ring patch may overlap the opening while a canonical fine
+        // patch fully owns it. That fallback must not block the local portal.
+        parent.SetMeta("resolution",32);
+        var coarseMesh=new ArrayMesh();coarseMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
+        coarseMesh.SetMeta("terrain_canonical_surface",true);
+        coarseMesh.SetMeta("terrain_render_bounds",new Aabb(Vector3.Zero,new Vector3(800,1,800)));
+        coarseMesh.SurfaceSetMaterial(0,material);
+        var coarse=new MeshInstance3D{Mesh=coarseMesh};coarse.SetMeta("tile",new Vector3I(17,15,2));coarse.SetMeta("resolution",30);owner.AddChild(coarse);
+        var overlap=current.capture(new A{parent,coarse},columns);
+        require(overlap["valid"].AsBool(),"Coarse overlapping fallback blocked a fine-covered cave entrance");
+        require(overlap["records"].AsGodotArray().Count==1,"Portal retained a superseded coarse terrain parent");
+        require(current.matches(overlap,new A{parent,coarse},columns),"Superseded coarse fallback invalidated its own fine-covered snapshot");
+        coarse.SetMeta("resolution",100);
+        require(!current.matches(overlap,new A{parent,coarse},columns),"New eligible parent failed to invalidate a stale surface snapshot");
+        coarse.Free();
+        parent.SetMeta("terrain_owned_regions",new A{new Rect2(Vector2.Zero,new Vector2(32,64))});
+        require(!current.capture(nodes,columns)["valid"].AsBool(),"A parent's unowned half was counted as fine portal coverage");
+        parent.SetMeta("terrain_owned_regions",new A{new Rect2(Vector2.Zero,new Vector2(32,64)),new Rect2(new Vector2(32,0),new Vector2(32,64))});
+        var ownedSnapshot=current.capture(nodes,columns);
+        require(ownedSnapshot["valid"].AsBool(),"Adjacent owned regions failed to cover the portal footprint");
+        require(current.matches(ownedSnapshot,nodes,columns),"Unchanged owned-region snapshot did not match");
+        var initialSnapshot=new D{["sources"]=new D{[Vector3I.Zero.ToString()]=CaveSurfaceRenderer.ParentSource(parent)}};
+        require(current.matches(initialSnapshot,nodes,columns),"Initial entrance parent snapshot rejected unchanged ownership");
+        parent.GetMeta("terrain_owned_regions").AsGodotArray().RemoveAt(1);
+        require(!current.matches(ownedSnapshot,nodes,columns),"In-place ownership change retained a stale portal snapshot");
+        require(!current.matches(initialSnapshot,nodes,columns),"Initial entrance snapshot missed an ownership change");
+        parent.RemoveMeta("terrain_owned_regions");
         var surface = new A(); surface.Resize((int)Mesh.ArrayType.Max); var faces = new[] { Vector3.Zero, Vector3.Right, Vector3.Back }; surface[(int)Mesh.ArrayType.Vertex] = faces;
         var data = new D { ["valid"] = true, ["key"] = new Vector3I(1, -1, 2), ["groups"] = new D { ["__interior__"] = new D { ["arrays"] = surface } }, ["collision_faces"] = faces };
         var expectedNode = old.Call("node", data, new D(), material, 0).AsGodotDictionary()["node"].As<MeshInstance3D>(); var actualNode = current.node(data, new D(), material, 0)["node"].As<MeshInstance3D>();

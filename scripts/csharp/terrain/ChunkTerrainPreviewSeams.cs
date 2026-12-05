@@ -18,6 +18,8 @@ public partial class ChunkTerrain
     private readonly List<double> previewSeamKnots=new(128);
     private StandardMaterial3D? seamMaterial;
     private readonly record struct DrawSurface(TerrainRingMeshGeometry.Data Data,Vector3[] Vertices,bool Preview);
+    internal static bool MiddleBoundaryCell(int x,int z,Func<int,int,bool> owns)=>owns(x,z)&&
+        !(owns(x-1,z)&&owns(x+1,z)&&owns(x,z-1)&&owns(x,z+1));
 
     internal bool HasVisibleGround(Vector2I cell) => CaveOwnsTerrainCell(cell,requireDraw:true) || flightNodes.ContainsKey(cell) || (middleMask != null && SurfaceAt(cell) != null) || (ringLayout != null && CommittedSurface(cell) != null);
     private DrawSurface? SurfaceAt(Vector2I cell)
@@ -51,8 +53,23 @@ public partial class ChunkTerrain
         {
             int span=key.Z==1?5:25;
             if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} expandedDiagnostic)expandedDiagnostic.ExpandedCellCandidates+=span*span;
+            int minX=key.X*span,minZ=key.Y*span;
+            bool Owns(int x,int z)
+            {
+                if(x<minX||x>=minX+span||z<minZ||z>=minZ+span)return false;
+                var pixel=MiddlePixel(x,z);
+                return pixel.A>0&&pixel.R==x&&pixel.G==z&&pixel.B==key.Z;
+            }
+            Func<int,int,bool> owns=Owns;
             for(int z=0;z<span;z++)
-            for(int x=0;x<span;x++)cells.Add(new(key.X*span+x,key.Y*span+z));
+            for(int x=0;x<span;x++)
+            {
+                int cx=minX+x,cz=minZ+z;
+                // Interior cells share one immutable mesh on every side.
+                // Flight previews are added separately above; only the
+                // middle mask's ownership boundary can form another seam.
+                if(MiddleBoundaryCell(cx,cz,owns))cells.Add(new(cx,cz));
+            }
         }
         if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} uniqueDiagnostic)uniqueDiagnostic.UniqueCells=cells.Count;
         DrawSurface? Read(Vector2I cell)
@@ -158,6 +175,21 @@ public partial class ChunkTerrain
         return true;
     }
 
+    // Coarse ground is sufficient to keep a mouth covered during loading,
+    // but near the camera it can diverge greatly from the cave's sampled
+    // terrain. Request fine support separately without turning it into an
+    // entrance-publication barrier.
+    internal bool HasNearbyFineCaveRim(Godot.Collections.Dictionary columns,Vector3 point)
+    {
+        if(ringLayout is null||columns.Count==0||!point.IsFinite())return true;
+        float size=(float)ringLayout.BaseSize;
+        if(size<=0||size>64||64%size!=0)return true;
+        var center=new Vector2I(Mathf.FloorToInt(point.X/size),Mathf.FloorToInt(point.Z/size));
+        foreach(var cell in NearbyCaveRimCells(columns,size,center,center))
+            if(SurfaceAt(cell) is not {} surface||surface.Data.Patch.Key.Z!=0)return false;
+        return true;
+    }
+
     // On-demand explanation of the same exact rim predicate. Trace fixtures
     // can distinguish a late request from numerical or publication latency
     // without logging every terrain frame or changing the coverage gate.
@@ -200,14 +232,15 @@ public partial class ChunkTerrain
         return result;
     }
 
-    internal sealed record CaveBorder(MeshInstance3D Node,int Side,bool AlongZ, double Line, Vector2I Neighbor, Vector3 Start, Vector3 End);
+    internal sealed record CaveBorder(MeshInstance3D Node,int Side,bool AlongZ, double Line, Vector2I Neighbor, Vector3 Start, Vector3 End,
+        Vector3 SourceStart,Vector3 SourceEnd,bool FitStart,bool FitEnd,float StartFraction,float EndFraction);
     private readonly List<MeshInstance3D> caveBorderNodes = new();
     private readonly HashSet<Vector2I> drawnCaveColumns = new();
     private readonly List<CaveBorder> caveBorders = new();
     private const int CaveBorderSamples = 65;
     internal sealed class CaveBorderMesh
     {
-        private readonly record struct LocalBorder(int Side,Vector3 Start,Vector3 End);
+        private readonly record struct LocalBorder(int Side,Vector3 Start,Vector3 End,bool FitStart,bool FitEnd);
         private readonly bool[] groundSurfaces;
         private LocalBorder[]? localBorders;
         private int[]?[]? fittingVertices;
@@ -226,6 +259,23 @@ public partial class ChunkTerrain
         public ArrayMesh Displayed { get; set; }
         public bool HasGround { get; }
         public float[] Profile { get; set; } = Array.Empty<float>();
+        private float[] scratchProfile=Array.Empty<float>();
+        internal float[] BeginProfile(int length)
+        {
+            if(scratchProfile.Length!=length)scratchProfile=new float[length];
+            else Array.Clear(scratchProfile);
+            return scratchProfile;
+        }
+        internal void CommitProfile(float[] profile)
+        {
+            var prior=Profile;Profile=profile;
+            scratchProfile=prior;
+        }
+        internal void ResetProfile()
+        {
+            if(Profile.Length>0)scratchProfile=Profile;
+            Profile=Array.Empty<float>();
+        }
         internal int SurfaceReadbacks { get; private set; }
 
         public CaveBorderMesh(ArrayMesh original)
@@ -238,10 +288,56 @@ public partial class ChunkTerrain
                     groundSurfaces[surface]=HasGround=true;
         }
 
+        private static int[]? Classify(Vector3[] points,int[] indices,Vector3[] normals,byte[] buried,List<LocalBorder> edges,List<LocalBorder>? steep)
+        {
+            var sides=new byte[points.Length];
+            bool hasDepth=buried.Length==(points.Length+7)/8;
+            bool IsBuried(int index)=>hasDepth&&(buried[index>>3]&(1<<(index&7)))!=0;
+            List<int>? fit=normals.Length>=points.Length?new():null;
+            for(int index=0;index<points.Length;index++)
+            {
+                var point=points[index];
+                // Most vertices cannot be on any column boundary. Keep the
+                // exact slow comparisons for the narrow border and for NaN.
+                if(!(point.X>.002f&&point.X<63.998f&&point.Z>.002f&&point.Z<63.998f))
+                for(int side=0;side<FlightSides.Length;side++)
+                {
+                    bool alongZ=FlightSides[side].X!=0;
+                    float coordinate=FlightSides[side].X+FlightSides[side].Y>0?64:0;
+                    if(!(Math.Abs((alongZ?point.X:point.Z)-coordinate)>.002))sides[index]|=(byte)(1<<side);
+                }
+                if(fit is not null&&!IsBuried(index)&&!(normals[index].Y<=.35f)&&
+                    !(point.X>6&&64-point.X>6&&point.Z>6&&64-point.Z>6))fit.Add(index);
+            }
+            int count=indices.Length==0?points.Length:indices.Length;
+            for(int i=0;i+2<count;i+=3)for(int edge=0;edge<3;edge++)
+            {
+                int a=indices.Length==0?i+edge:indices[i+edge];
+                int b=indices.Length==0?i+(edge+1)%3:indices[i+(edge+1)%3];
+                int shared=sides[a]&sides[b];
+                if(shared==0)continue;
+                // Terrain material extends below the surface for blending.
+                // Those buried cave-wall edges do not border the heightfield
+                // and must not be fitted or bridged up to it.
+                if(IsBuried(a)&&IsBuried(b))continue;
+                if(normals.Length>0&&normals[a].Y+normals[b].Y<.4f)
+                {
+                    if(steep is not null)for(int side=0;side<FlightSides.Length;side++)
+                        if((shared&(1<<side))!=0)steep.Add(new(side,points[a],points[b],false,false));
+                    continue;
+                }
+                for(int side=0;side<FlightSides.Length;side++)
+                    if((shared&(1<<side))!=0)edges.Add(new(side,points[a],points[b],
+                        !IsBuried(a)&&(normals.Length==0||normals[a].Y>.35f),
+                        !IsBuried(b)&&(normals.Length==0||normals[b].Y>.35f)));
+            }
+            return fit?.ToArray();
+        }
+
         // Uploaded cave sources are immutable. Only the displayed fitted mesh
         // changes; a replacement source gets a new cache record. Cache ordered
         // local edges, never sampled neighbouring terrain or the exposed mask.
-        internal void PrepareLocalBorders()
+        internal void PrepareLocalBorders(Godot.Collections.Dictionary? sourceArrays=null)
         {
             if(localBorders is not null||!HasGround)return;
             var edges=new List<LocalBorder>();
@@ -249,42 +345,22 @@ public partial class ChunkTerrain
             for(int surface=0;surface<groundSurfaces.Length;surface++)
             {
                 if(!groundSurfaces[surface])continue;
-                using var arrays=Original.SurfaceGetArrays(surface);
-                SurfaceReadbacks++;
+                bool trace=OS.GetCmdlineUserArgs().Contains("trace");
+                ulong started=trace?Time.GetTicksUsec():0;
+                bool supplied=sourceArrays is not null&&sourceArrays.ContainsKey(surface);
+                using var arrays=supplied?sourceArrays![surface].AsGodotArray():Original.SurfaceGetArrays(surface);
+                if(!supplied)SurfaceReadbacks++;
                 var points=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
                 var indices=arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
                 var normals=arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
-                // Every triangle edge asks the same four immutable vertex
-                // membership questions. Classify once, retaining exact
-                // tolerance/NaN comparison and side traversal semantics.
-                var sides=new byte[points.Length];
-                List<int>? fit=normals.Length>=points.Length?new():null;
-                for(int index=0;index<points.Length;index++)
+                var depthKey=$"cave_buried_vertices_{surface}";
+                var buried=Original.HasMeta(depthKey)?Original.GetMeta(depthKey).AsByteArray():Array.Empty<byte>();
+                ulong decoded=trace?Time.GetTicksUsec():0;
+                fittingVertices[surface]=Classify(points,indices,normals,buried,edges,null);
+                if(trace)
                 {
-                    var point=points[index];
-                    for(int side=0;side<FlightSides.Length;side++)
-                    {
-                        bool alongZ=FlightSides[side].X!=0;
-                        float coordinate=FlightSides[side].X+FlightSides[side].Y>0?64:0;
-                        if(!(Math.Abs((alongZ?point.X:point.Z)-coordinate)>.002))sides[index]|=(byte)(1<<side);
-                    }
-                    // FitCaveVertex cannot change a vertex if all four
-                    // side distances exceed6m. Cache only integer indices;
-                    // native point/normal arrays remain per-read temporaries.
-                    if(fit is not null&&!(normals[index].Y<=.35f)&&
-                        !(point.X>6&&64-point.X>6&&point.Z>6&&64-point.Z>6))fit.Add(index);
-                }
-                if(fit is not null)fittingVertices[surface]=fit.ToArray();
-                int count=indices.Length==0?points.Length:indices.Length;
-                for(int i=0;i+2<count;i+=3)
-                for(int edge=0;edge<3;edge++)
-                {
-                    int a=indices.Length==0?i+edge:indices[i+edge];
-                    int b=indices.Length==0?i+(edge+1)%3:indices[i+(edge+1)%3];
-                    if(normals.Length>0&&normals[a].Y+normals[b].Y<.4f)continue;
-                    int shared=sides[a]&sides[b];
-                    for(int side=0;side<FlightSides.Length;side++)
-                        if((shared&(1<<side))!=0)edges.Add(new(side,points[a],points[b]));
+                    ulong ended=Time.GetTicksUsec();
+                    if(ended-started>12000)GD.Print($"Cave border classify vertices={points.Length} decode_ms={(decoded-started)/1000.0:F1} classify_ms={(ended-decoded)/1000.0:F1}");
                 }
             }
             localBorders=edges.ToArray();
@@ -295,24 +371,27 @@ public partial class ChunkTerrain
             if(exposedSides==0||!HasGround)return;
             PrepareLocalBorders();
             var origin=node.GlobalPosition;
-            foreach(var edge in localBorders!)
+            foreach(var edge in localBorders!)Append(edge);
+            void Append(LocalBorder edge)
             {
-                if((exposedSides&(1<<edge.Side))==0)continue;
+                if((exposedSides&(1<<edge.Side))==0)return;
                 var side=FlightSides[edge.Side];bool alongZ=side.X!=0;
                 float coordinate=side.X+side.Y>0?64:0;
                 var p=edge.Start+origin;var q=edge.End+origin;
                 float from=alongZ?p.Z:p.X,to=alongZ?q.Z:q.X;
                 // Keep these tests after world translation: large-coordinate
                 // float rounding must match the original triangle traversal.
-                if(Math.Abs(to-from)<.001)continue;
-                if(to<from)(p,q,from,to)=(q,p,to,from);
+                if(Math.Abs(to-from)<.001)return;
+                bool fitP=edge.FitStart,fitQ=edge.FitEnd;
+                if(to<from){(p,q,from,to)=(q,p,to,from);(fitP,fitQ)=(fitQ,fitP);}
                 float line=(alongZ?origin.X:origin.Z)+coordinate;
                 for(int cell=Mathf.FloorToInt(from/size);cell*size<to;cell++)
                 {
                     float left=Math.Max(from,cell*size),right=Math.Min(to,(cell+1)*size);
                     int opposite=Mathf.FloorToInt(line/size)+(side.X+side.Y<0?-1:0);
+                    float first=(left-from)/(to-from),last=(right-from)/(to-from);
                     output.Add(new CaveBorder(node,edge.Side,alongZ,line,alongZ?new(opposite,cell):new(cell,opposite),
-                        p.Lerp(q,(left-from)/(to-from)),p.Lerp(q,(right-from)/(to-from))));
+                        p.Lerp(q,first),p.Lerp(q,last),p,q,fitP,fitQ,first,last));
                 }
             }
         }
@@ -320,6 +399,11 @@ public partial class ChunkTerrain
     private readonly Dictionary<MeshInstance3D,CaveBorderMesh> caveBorderMeshes = new();
     internal int CaveBorderSegments => caveBorders.Count;
     internal int UncoveredCaveBorderSegments { get; private set; }
+    // Largest pre-fit vertical difference is useful when coverage exists but
+    // a mismatched surface would require an extreme, visibly stretched seam.
+    internal float MaximumCaveBorderCorrection { get; private set; }
+    internal string MaximumCaveBorderCorrectionLocation { get; private set; } = "";
+    internal float MaximumCavePreviewSourceError { get; private set; }
     internal Vector2I? FirstUncoveredCaveBorderCell {get;private set;}
     private Godot.Collections.Dictionary? caveBorderColumns;
     private float caveBorderCellSize;
@@ -399,9 +483,9 @@ public partial class ChunkTerrain
     }
     private void AddCaveTerrainSeams(List<Vector3> vertices)
     {
-        UncoveredCaveBorderSegments=0;FirstUncoveredCaveBorderCell=null;
+        UncoveredCaveBorderSegments=0;FirstUncoveredCaveBorderCell=null;MaximumCaveBorderCorrection=0;MaximumCaveBorderCorrectionLocation="";MaximumCavePreviewSourceError=0;
         var cut = _cave_streamer?._surface_transaction;
-        if(cut is null||!cut.committed){ReleaseCaveBorderReferences();return;}
+        if(cut is null||!cut.committed){ringStream?.RequireUrgentCaveRims(Array.Empty<Vector2I>());ReleaseCaveBorderReferences();return;}
         float size=(float)ringLayout!.BaseSize;
         if(size>64||64%size!=0)return;
         RefreshCaveBorders(cut,size);
@@ -414,8 +498,13 @@ public partial class ChunkTerrain
         // Sample the actual displayed grid, including its temporary flight
         // edge morph. Reuse the fitted mesh until its border heights change.
         const int samples=CaveBorderSamples;
+        // The detailed worst-edge report samples terrain and formats a large
+        // diagnostic string repeatedly as the maximum changes. Keep it out of
+        // ordinary timing runs so profiling does not manufacture frame stalls.
+        bool traceBorder=OS.GetCmdlineUserArgs().Contains("trace")||OS.GetCmdlineUserArgs().Contains("trace-seam");
         var profiles=new Dictionary<MeshInstance3D,float[]>();
         var surfaces=new Dictionary<Vector2I,DrawSurface?>();
+        var urgentRims=new HashSet<Vector2I>();
         foreach(var edge in caveBorders)
         {
             if(!surfaces.TryGetValue(edge.Neighbor,out var visible))
@@ -430,7 +519,7 @@ public partial class ChunkTerrain
             var offset=edge.Node.GlobalPosition;
             double origin=edge.AlongZ?offset.Z:offset.X;
             if(!profiles.TryGetValue(edge.Node,out var profile))
-                profiles[edge.Node]=profile=new float[samples*4*4];
+                profiles[edge.Node]=profile=caveBorderMeshes[edge.Node].BeginProfile(samples*4*4);
             int first=Math.Clamp((int)Math.Ceiling(start-origin-.002),0,64);
             int last=Math.Clamp((int)Math.Floor(end-origin+.002),0,64);
             for(int station=first;station<=last;station++)
@@ -438,12 +527,47 @@ public partial class ChunkTerrain
                 double t=origin+station;
                 float target=SurfacePoint(terrain,edge.AlongZ,edge.Line,t).Y-offset.Y;
                 float original=Mathf.Lerp(edge.Start.Y,edge.End.Y,(float)Math.Clamp((t-start)/(end-start),0,1))-offset.Y;
+                var originalData=terrain.Preview&&terrain.Data.Patch.Key.Z>0
+                    ?middleSources.GetValueOrDefault(terrain.Data.Patch.Key)??terrain.Data:terrain.Data;
+                if(traceBorder&&terrain.Preview&&originalData.Products is {} sourceProducts)
+                {
+                    float sourceY=SurfacePoint(new DrawSurface(terrain.Data,sourceProducts.Vertices,false),edge.AlongZ,edge.Line,t).Y;
+                    MaximumCavePreviewSourceError=Math.Max(MaximumCavePreviewSourceError,Math.Abs(sourceY-(target+offset.Y)));
+                }
+                float correction=Math.Abs(target-original);
+                // Bridges on steep or mixed-normal edges can also span a
+                // large gap even when neither endpoint is eligible for vertex
+                // fitting. Request the same fine terrain for those edges.
+                if(correction>4)urgentRims.Add(edge.Neighbor);
+                if(correction>MaximumCaveBorderCorrection)
+                {
+                    MaximumCaveBorderCorrection=correction;
+                    if(traceBorder)
+                    {
+                        var samplePoint=edge.AlongZ?new Vector3((float)edge.Line,0,(float)t):new Vector3((float)t,0,(float)edge.Line);
+                        double canonicalHeight=get_height_at(samplePoint),sourceHeight=double.NaN;
+                        if(originalData.Products is {} products)
+                            sourceHeight=SurfacePoint(new DrawSurface(originalData,products.Vertices,false),edge.AlongZ,edge.Line,t).Y;
+                        var data=terrain.Data;var axis=data.Topology.Axis.Span;double scale=data.Topology.Denominator/data.Patch.Size;
+                        int ix=Segment(axis,Math.Clamp((samplePoint.X-data.Patch.OriginX)*scale,axis[0],axis[^1]));
+                        int iz=Segment(axis,Math.Clamp((samplePoint.Z-data.Patch.OriginZ)*scale,axis[0],axis[^1]));
+                        int vertex=iz*axis.Length+ix;double unit=data.Patch.Size/data.Topology.Denominator;
+                        double vx=data.Patch.OriginX+axis[ix]*unit,vz=data.Patch.OriginZ+axis[iz]*unit;
+                        double vertexCanonical=get_height_at(new Vector3((float)vx,0,(float)vz));
+                        double vx1=data.Patch.OriginX+axis[ix+1]*unit,vz1=data.Patch.OriginZ+axis[iz+1]*unit;
+                        string cornerHeights=string.Join(",",new[]{(vertex,vx,vz),(vertex+1,vx1,vz),
+                            (vertex+axis.Length,vx,vz1),(vertex+axis.Length+1,vx1,vz1)}.Select(corner=>
+                            $"{terrain.Vertices[corner.Item1].Y:F2}/{get_height_at(new Vector3((float)corner.Item2,0,(float)corner.Item3)):F2}/{_get_height(corner.Item2,corner.Item3):F2}@{corner.Item2:R},{corner.Item3:R}"));
+                        MaximumCaveBorderCorrectionLocation=$"cave={edge.Node.GetMeta("cave_cell")} neighbor={edge.Neighbor} side={edge.Side} line={edge.Line:F1} station={t:F1} cave_y={original+offset.Y:F2} terrain_y={target+offset.Y:F2} source_y={sourceHeight:F2} canonical_y={canonicalHeight:F2} terrain_patch={data.Patch.Key} preview={terrain.Preview} edge={edge.SourceStart}->{edge.SourceEnd} edge_ground={get_height_at(edge.SourceStart):F2}/{get_height_at(edge.SourceEnd):F2} fit={edge.FitStart}/{edge.FitEnd} vertex=({vx:F1},{vz:F1}) vertex_y={terrain.Vertices[vertex].Y:F2} vertex_canonical={vertexCanonical:F2} spacing={unit*(axis[ix+1]-axis[ix]):F2} corners={cornerHeights} ground={Json.Stringify(GroundPublicationState(edge.Neighbor))}";
+                    }
+                }
                 int index=(edge.Side*samples+station)*4;
                 profile[index]=target;
                 profile[index+1]=target-original;
                 profile[index+2]=1;
             }
         }
+        ringStream?.RequireUrgentCaveRims(urgentRims);
         if(ringMeasureThreadCpu)
         {
             if(previewDiagnosticFrame?.Seams is {} profileDiagnostic)profileDiagnostic.Profiles=profiles.Count;
@@ -462,12 +586,7 @@ public partial class ChunkTerrain
             // terrain sample leaves slivers at fractional crossings and at corners
             // whose two neighbour profiles have different heights.
             var offset = edge.Node.GlobalPosition;
-            var startPoint = edge.Start - offset;
-            var endPoint = edge.End - offset;
-            FitCaveVertex(ref startPoint, profile);
-            FitCaveVertex(ref endPoint, profile);
-            startPoint += offset;
-            endPoint += offset;
+            var (startPoint,endPoint)=FittedCaveBorderEndpoints(edge,profile,offset);
             var previous=startPoint;
             var previousGround=SurfacePoint(terrain,edge.AlongZ,edge.Line,start);
             foreach(double position in knots)
@@ -486,7 +605,7 @@ public partial class ChunkTerrain
             if(!profiles.TryGetValue(node,out var profile))
             {
                 if(border.Profile.Length==0)continue;
-                border.Profile=Array.Empty<float>();
+                border.ResetProfile();
                 if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} resetDiagnostic)resetDiagnostic.ProfileResets++;
                 node.Mesh=border.Displayed=border.Original;
                 continue;
@@ -501,7 +620,7 @@ public partial class ChunkTerrain
                 if(previewDiagnosticFrame?.Seams is {} updateDiagnostic){updateDiagnostic.ProfileUpdates++;updateDiagnostic.NativeFittedMeshes++;}
                 CapturePreviewSeamDiagnosticPhase("cave_profile_selection");
             }
-            border.Profile=profile;
+            border.CommitProfile(profile);
             int changedForNode=0;
             var fitted=new ArrayMesh();
             for(int surface=0;surface<border.Original.GetSurfaceCount();surface++)
@@ -593,6 +712,14 @@ public partial class ChunkTerrain
             fade=Math.Max(fade,blend);
         }
         if(weights>0)point.Y+=correction/weights*fade;
+    }
+
+    internal static (Vector3 Start,Vector3 End) FittedCaveBorderEndpoints(CaveBorder edge,float[] profile,Vector3 offset)
+    {
+        var start=edge.SourceStart-offset;var end=edge.SourceEnd-offset;
+        if(edge.FitStart)FitCaveVertex(ref start,profile);
+        if(edge.FitEnd)FitCaveVertex(ref end,profile);
+        return(start.Lerp(end,edge.StartFraction)+offset,start.Lerp(end,edge.EndFraction)+offset);
     }
 
     // Include the intersections with both meshes' grid lines and diagonals.

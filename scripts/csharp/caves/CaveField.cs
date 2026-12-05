@@ -465,10 +465,13 @@ public partial class CaveField : RefCounted, ICaveField
         if(!SafePoint(point))return Far;
         return TryGetBin(bin_cell(point),out var features)?Evaluate(point,CollectionsMarshal.AsSpan(features),out controller):Far;
     }
-    private int cancellationSamples;
     public virtual double sample(Vector3 point)
     {
-        if((++cancellationSamples&255)==0)CaveJobCancellation.Checkpoint();
+        // This API is also reached through Godot.Call() from biome feature
+        // builders. Throwing OperationCanceledException through that reflected
+        // boundary is logged as a Godot script error before the worker wrapper
+        // can handle it. Keep the public sampler non-throwing; long-running
+        // C# generation loops checkpoint at their own iteration boundaries.
         if (!SafePoint(point)) return Far;
         return TryGetBin(bin_cell(point), out var features) ? Evaluate(point, CollectionsMarshal.AsSpan(features)) : Far;
     }

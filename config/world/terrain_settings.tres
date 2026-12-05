@@ -5,6 +5,7 @@
 
 [resource]
 script = ExtResource("1")
+jungle = ExtResource("2_qsvvu")
 beaches_enabled = true
 tropical_coverage = 20.0
 grass_region_size = 940000.0

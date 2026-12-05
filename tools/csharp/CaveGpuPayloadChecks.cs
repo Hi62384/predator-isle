@@ -31,6 +31,12 @@ internal static class CaveGpuPayloadChecks
             require(EqualBits(source, Expand(compact)), "Compact cave atlas changed a floating-point payload lane");
             var legacy = payload.atlas(source);
             require(compact["bytes"].AsByteArray().Length <= legacy["bytes"].AsByteArray().Length, "Compact cave upload grew beyond the original atlas");
+            var expectedBuried=new byte[(vertices+7)/8];
+            for(int index=0;index<vertices;index++)
+                if(source[index*CaveSurfacePayload.Stride+67]>3f)expectedBuried[index>>3]|=(byte)(1<<(index&7));
+            require(expectedBuried.SequenceEqual(CaveSurfacePayload.BuriedVertices(compact,compact["bytes"].AsByteArray()))&&
+                expectedBuried.SequenceEqual(CaveSurfacePayload.BuriedVertices(legacy,legacy["bytes"].AsByteArray())),
+                "Cached or compact cave atlas changed the recovered terrain-depth mask");
             cases++;
         }
         // A negative zero is not a missing +0 control, even when it is the only
@@ -39,6 +45,13 @@ internal static class CaveGpuPayloadChecks
         foreach (var item in new[] { (0, unchecked((int)0x80000000)), (41, 1), (111, 0x7fc01234), (200, 0x7f800000) })
             unusual[item.Item1] = BitConverter.Int32BitsToSingle(item.Item2);
         var unusualAtlas = payload.CompactAtlas(unusual);
+        var depthFixture=new float[CaveSurfacePayload.Stride*10];
+        depthFixture[67]=3f;depthFixture[CaveSurfacePayload.Stride+67]=3.01f;
+        depthFixture[9*CaveSurfacePayload.Stride+67]=12f;
+        var compactDepth=payload.CompactAtlas(depthFixture);var legacyDepth=payload.atlas(depthFixture);
+        require(CaveSurfacePayload.BuriedVertices(compactDepth,compactDepth["bytes"].AsByteArray()).SequenceEqual(new byte[]{2,2})&&
+            CaveSurfacePayload.BuriedVertices(legacyDepth,legacyDepth["bytes"].AsByteArray()).SequenceEqual(new byte[]{2,2}),
+            "Cave depth masks did not preserve the burial threshold or vertices across byte boundaries");
         require(EqualBits(unusual, Expand(unusualAtlas)), "Cave atlas lost signed zero or special IEEE-754 bits");
         require(payload.CompactAtlas(Array.Empty<float>()).Count == 0 && payload.CompactAtlas(new float[67]).Count == 0,
             "Malformed cave payload was accepted");

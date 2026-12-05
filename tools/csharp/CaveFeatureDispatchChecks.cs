@@ -16,6 +16,13 @@ internal static class CaveFeatureDispatchChecks
         var oldBind = GD.Load<GDScript>("res://scripts/caves/surface_biomes.gd"); using var currentBind = new CaveSurfaceBiomes(); var arrays = new A(); arrays.Resize((int)Mesh.ArrayType.Max); arrays[(int)Mesh.ArrayType.Vertex] = new[] { new Vector3(32, 2, 32), new Vector3(34, 2, 32), new Vector3(32, 2, 32) };
         foreach (var ids in new[] { new A(), new A { "fixture" }, new A { "a", "b", "c", "d", "e" } })
             require(GD.VarToBytes(oldBind.Call("bind", arrays, field, Vector3I.Zero, ids)).SequenceEqual(GD.VarToBytes(currentBind.bind(arrays, field, Vector3I.Zero, ids))), "Local biome channel binding differs");
+        var sharedWeights = new Dictionary<Vector3, Vector4>();
+        var chosen = new A { "fixture" };
+        var firstGroup = currentBind.BindWithCache(arrays, field, Vector3I.Zero, chosen, sharedWeights);
+        var secondGroup = currentBind.BindWithCache(arrays, field, Vector3I.Zero, chosen, sharedWeights);
+        require(sharedWeights.Count == 2 && GD.VarToBytes(firstGroup).SequenceEqual(GD.VarToBytes(secondGroup)) &&
+            GD.VarToBytes(firstGroup).SequenceEqual(GD.VarToBytes(currentBind.bind(arrays, field, Vector3I.Zero, chosen))),
+            "Shared portal biome weights changed material channels or failed to reuse repeated vertices");
         require(arrays[(int)Mesh.ArrayType.TexUV].VariantType == Variant.Type.Nil, "Biome binding overwrote original mesh controls");
         using var definition = new CaveBiomeDefinition { biome_id = "fixture", feature_provider = GD.Load<CSharpScript>("res://tools/csharp/CaveFeatureTestProvider.cs") };
         using var registry = new CaveBiomeRegionSettings { definitions = new Godot.Collections.Array<Resource> { definition } };

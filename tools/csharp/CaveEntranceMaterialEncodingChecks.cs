@@ -15,6 +15,16 @@ internal static class CaveEntranceMaterialEncodingChecks
 {
     internal static D Run(Action<bool,string> require)
     {
+        using(var revisionFixture=new Resource())
+        {
+            require(!CaveWorkload.HasCurrentEntranceGeometry(revisionFixture),"Unversioned entrance geometry was accepted");
+            revisionFixture.SetMeta("geometry_revision","invalid");
+            require(!CaveWorkload.HasCurrentEntranceGeometry(revisionFixture),"Malformed entrance geometry revision was accepted");
+            revisionFixture.SetMeta("geometry_revision",CaveWorkload.EntranceGeometryRevision);
+            require(CaveWorkload.HasCurrentEntranceGeometry(revisionFixture),"Current entrance geometry revision was rejected");
+            revisionFixture.SetMeta("geometry_revision",(long)CaveWorkload.EntranceGeometryRevision+1);
+            require(!CaveWorkload.HasCurrentEntranceGeometry(revisionFixture),"Unknown future entrance geometry was accepted");
+        }
         int layouts=0,malformed=0;
         foreach(bool compact in new[]{false,true})
         {

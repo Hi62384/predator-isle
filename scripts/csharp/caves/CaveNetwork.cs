@@ -2,6 +2,7 @@ using System.Linq;
 using Godot;
 using System;
 using System.Collections.Generic;
+using PredatorIsle.Terrain;
 using A = Godot.Collections.Array;
 using D = Godot.Collections.Dictionary;
 
@@ -33,6 +34,9 @@ public partial class CaveNetwork : RefCounted
     public Callable region_context { get; set; } public Callable region_decorator { get; set; } public Callable region_finalizer { get; set; } public Callable access_admission { get; set; }
     public D _active_context { get; set; } = new(); public D _regions { get; set; } = new(); public D last_support_conflict { get; set; } = new();
     private readonly Queue<Vector2I> _ring = new();
+    private readonly Dictionary<Vector2I,long> regionPayloadBytes=new();
+    internal bool TrackRegionPayloadBytes {get;set;}
+    internal bool TryRegionPayloadBytes(Vector2I key,out long bytes)=>regionPayloadBytes.TryGetValue(key,out bytes);
     private static Variant Get(D d, string key, Variant fallback = default) => d.ContainsKey(key) ? d[key] : fallback;
     private static double Number(D d, string key, double fallback = 0) => d.ContainsKey(key) ? d[key].AsDouble() : fallback;
     private static A Items(D d, string key) => Get(d, key, new A()).AsGodotArray();
@@ -42,7 +46,7 @@ public partial class CaveNetwork : RefCounted
     private static double Smooth(double a, double b, double x) { double t = Math.Clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
     public void configure(Callable surface, Callable water_surface, long seed_value) => configure(surface, water_surface, seed_value, 400);
     public void configure(Callable surface, Callable water_surface, long seed_value, double depth)
-    { CancelPendingRegion();height = surface; water = water_surface; seed_id = seed_value; max_depth = depth; _regions.Clear(); _ring.Clear(); }
+    { CancelPendingRegion();height = surface; water = water_surface; seed_id = seed_value; max_depth = depth; _regions.Clear(); _ring.Clear();regionPayloadBytes.Clear(); }
     public double random(Vector2I cell, long salt)
     { long h = unchecked(cell.X * 374761393L + cell.Y * 668265263L + seed_id * 69069 + salt * 1274126177) & 0x7fffffff; h = unchecked((h ^ (h >> 13)) * 1274126177) & 0x7fffffff; return (double)(h ^ (h >> 16)) / 2147483647.0; }
     public Vector2[] curve(Vector2[] control)
@@ -217,6 +221,17 @@ public partial class CaveNetwork : RefCounted
     {
         regionCursor?.Steps.Dispose();regionCursor=null;GenerationStage="idle";
     }
+    // The caller must own this network and must not import the region whose
+    // incremental cursor is active. Products come from an identically
+    // configured worker and are consumed in the original canonical order.
+    internal bool ImportCompletedRegion(Vector2I cell,D data)
+    {
+        if(regionCursor?.Cell==cell||_regions.ContainsKey(cell))return false;
+        if(!data.ContainsKey("id")||data["id"].AsVector2I()!=cell)
+            throw new ArgumentException("Precomputed cave region identity mismatch");
+        if(_ring.Count>=32){var expired=_ring.Dequeue();_regions.Remove(expired);regionPayloadBytes.Remove(expired);}
+        _ring.Enqueue(cell);_regions[cell]=data;return true;
+    }
     public D region(Vector2I cell)
     {
         D result;
@@ -263,7 +278,11 @@ public partial class CaveNetwork : RefCounted
             if(_active_context.ContainsKey("hive_region"))data["hive_region"]=_active_context["hive_region"];
         }
         finally {half_width=width;headroom=room;flat_radius=flat;_active_context=new D();}
-        if(_ring.Count>=32)_regions.Remove(_ring.Dequeue());_ring.Enqueue(cell);_regions[cell]=data;complete(data);
+        // Account for a completed numerical product on its worker, before it
+        // can be transferred to the main-thread shared region cache.
+        long bytes=TrackRegionPayloadBytes?TerrainPayloadMemory.Estimate(data):0;
+        if(_ring.Count>=32){var expired=_ring.Dequeue();_regions.Remove(expired);regionPayloadBytes.Remove(expired);}
+        _ring.Enqueue(cell);_regions[cell]=data;if(bytes>0)regionPayloadBytes[cell]=bytes;complete(data);
     }
     public D connection(Vector2I first,Vector2I second)
     {

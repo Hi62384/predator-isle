@@ -37,6 +37,7 @@ public partial class CaveSurfaceTransaction : RefCounted
     };
     internal CaveSurfaceCut ParentCut { get; init; } = new();
     internal CaveParentCollisionPreparation? CollisionPreparation {get;init;}
+    internal IReadOnlyDictionary<Vector3I,CaveSurfaceCut.GroundCut>? PreparedManagedGround {get;set;}
     internal CaveParentCollisionPreparation.Ticket? NativePreparation {get;private set;}
     internal void CancelPreparation()=>NativePreparation?.Cancel();
     // Discard a stale/failed transaction, never a currently committed cut.
@@ -149,9 +150,13 @@ public partial class CaveSurfaceTransaction : RefCounted
                 int resolution = node.GetMeta("resolution", 0).AsInt32(); var tile = node.GetMeta("tile", Vector3I.Zero).AsVector3I();
                 if (originalShape != null && tile.Z <= 1)
                 {
-                    var clipped = Get(prepared_ground, tile.ToString(), new D()).AsGodotDictionary();
                     CaveSurfaceCut.GroundCut cut;
-                    if (clipped.Count == 0)
+                    var clipped = Get(prepared_ground, tile.ToString(), new D()).AsGodotDictionary();
+                    if(PreparedManagedGround is not null&&PreparedManagedGround.TryGetValue(tile,out var managed))
+                    {
+                        cut=managed;
+                    }
+                    else if (clipped.Count == 0)
                     {
                         var data = node.Mesh.GetMeta("collision_data", new D()).AsGodotDictionary(); var faces = Get(data, "ground_faces", System.Array.Empty<Vector3>()).AsVector3Array();
                         if (faces.Length == 0)

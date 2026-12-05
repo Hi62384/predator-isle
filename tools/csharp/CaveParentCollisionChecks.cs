@@ -111,7 +111,7 @@ internal static class CaveParentCollisionChecks
         var host=new ChunkTerrain{nested_rings=true,worker_count=4};
         var stream=new CaveStreamer{host=host};owner.AddChild(stream);
         var queue=stream.ParentCollisionPreparation;
-        var oldParent=Parent(owner,96);var nextParent=Parent(owner,96);var patch=Patch(owner);
+        var oldParent=Parent(owner,96);var nextParent=Parent(owner,96);var alternateParent=Parent(owner,96);var patch=Patch(owner);
         nextParent.Mesh.SetMeta("terrain_canonical_surface",true);
         nextParent.Visible=false;nextParent.GetNode<StaticBody3D>("NearTerrainCollision").CollisionLayer=0;
         var nextOriginal=nextParent.GetNode<CollisionShape3D>("NearTerrainCollision/Heightfield").Shape;
@@ -146,9 +146,24 @@ internal static class CaveParentCollisionChecks
             // bounded FIFO. The borrowing path may not reorder or cancel it.
             var preceding=queue.Enqueue(new[]{precedingShape});
             var proposed=new A{nextParent};
-            require(!stream.partition_ready(proposed)&&stream.HasPublicationNativeDependency,
+            async System.Threading.Tasks.Task AwaitNativeDependency()
+            {
+                ulong start=Time.GetTicksMsec();
+                do
+                {
+                    require(!stream.partition_ready(proposed),"A parent cut published before its native collision was ready.");
+                    if(stream.HasPublicationNativeDependency)return;
+                    require(Time.GetTicksMsec()-start<10000,"Background parent cut did not reach native preparation.");
+                    await owner.ToSignal(owner.GetTree(),SceneTree.SignalName.ProcessFrame);
+                }while(true);
+            }
+            await AwaitNativeDependency();
+            require(stream.HasPublicationNativeDependency,
                 "Current exact parent preparation did not expose its queued publication dependency.");
             var pending=(CaveSurfaceTransaction)rebind.GetValue(stream)!;
+            require(!stream.partition_ready(new A{alternateParent})&&ReferenceEquals(rebind.GetValue(stream),pending)&&
+                stream.HasPublicationNativeDependency,
+                "Inspecting a different candidate canceled an otherwise current in-flight parent preparation.");
             require(!stream.DispatchPublicationNative(0)&&queue.Running==0,
                 "Publication dependency ignored a zero physical worker allowance.");
 
@@ -183,7 +198,8 @@ internal static class CaveParentCollisionChecks
             require(!stream.HasPublicationNativeDependency&&!stream.DispatchPublicationNative(1),
                 "A canceled native ticket borrowed publication capacity.");
             cancelRebind.Invoke(stream,null);
-            require(!stream.partition_ready(proposed)&&stream.HasPublicationNativeDependency,
+            await AwaitNativeDependency();
+            require(stream.HasPublicationNativeDependency,
                 "Canceling an obsolete ticket prevented a current replacement from preparing.");
             pending=(CaveSurfaceTransaction)rebind.GetValue(stream)!;
 
@@ -234,7 +250,7 @@ internal static class CaveParentCollisionChecks
         {
             release.Set();stream.shutdown();
             bool stoppedClean=!stream.HasPublicationNativeDependency&&stream.job_count()==0;
-            host._active_chunks=new();oldParent.Free();nextParent.Free();patch.Free();stream.Free();host.Free();
+            host._active_chunks=new();oldParent.Free();nextParent.Free();alternateParent.Free();patch.Free();stream.Free();host.Free();
             require(stoppedClean,"Shutdown retained native dependency admission or a held preview worker.");
         }
     }
@@ -285,6 +301,38 @@ internal static class CaveParentCollisionChecks
             require(!queue.Dispatch(1)&&cancelled.Failed&&stream.job_count()==0&&
                 !GodotObject.IsInstanceValid(queuedNode),
                 "Cancelling a queued cell leaked detached nodes or compiled stale geometry.");
+
+            var stagedNodes=new MeshInstance3D[3];var stagedUploads=new CaveCellUpload[3];
+            var stagedShapes=new ConcavePolygonShape3D[3];
+            try
+            {
+                for(int i=0;i<3;i++)
+                {
+                    stagedNodes[i]=Patch(owner);owner.RemoveChild(stagedNodes[i]);
+                    stagedShapes[i]=TerrainCollision.CreateRingGroundShape(Faces(20+i));
+                    stagedNodes[i].GetNode<StaticBody3D>("CaveCollision").AddChild(new CollisionShape3D{Shape=stagedShapes[i]});
+                    stagedUploads[i]=new CaveCellUpload(stagedNodes[i],queue);
+                }
+                require(queue.Dispatch(1)&&stream.job_count()==1&&!queue.Dispatch(4),
+                    "Three staged entrance cells started more than one native lane.");
+                stagedUploads[2].Dispose();
+                ulong deadline=Time.GetTicksMsec()+10000;
+                while(!stagedUploads[0].Ready||!stagedUploads[1].Ready)
+                {
+                    queue.Collect();queue.Dispatch(1);
+                    require(!stagedUploads[0].Failed&&!stagedUploads[1].Failed&&stream.job_count()<=1&&Time.GetTicksMsec()<deadline,
+                        "Bounded staged-cell native preparation failed or exceeded its one worker.");
+                    await owner.ToSignal(owner.GetTree(),SceneTree.SignalName.ProcessFrame);
+                }
+                require(stagedUploads[2].Failed&&!GodotObject.IsInstanceValid(stagedNodes[2])&&
+                    !stagedNodes[0].Visible&&!stagedNodes[1].Visible&&!stagedNodes[0].IsInsideTree()&&!stagedNodes[1].IsInsideTree(),
+                    "Queued cancellation or staged-cell visibility changed before atomic publication.");
+            }
+            finally
+            {
+                foreach(var staged in stagedUploads)staged?.Dispose();
+                foreach(var stagedShape in stagedShapes)stagedShape?.Dispose();
+            }
 
             var activeNode=Patch(owner);owner.RemoveChild(activeNode);
             using var activeShape=TerrainCollision.CreateRingGroundShape(Faces(256));

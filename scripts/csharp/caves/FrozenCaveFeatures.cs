@@ -16,7 +16,19 @@ public partial class FrozenCaveFeatures : RefCounted
     internal static double N(D d,string name)=>d[name].AsDouble();
     internal static double Setting(D d,string name,double fallback)=>Get(d,name,fallback).AsDouble();
     internal static double Smooth(double a,double b,double x){double t=Math.Clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
-    internal static double Sample(GodotObject field,Vector3 p)=>field is CaveField native?native.sample(p):field.Call("sample",p).AsDouble();
+    internal static double Sample(GodotObject field,Vector3 p)
+    {
+        if(field is CaveField native)return native.sample(p);
+        try{return field.Call("sample",p).AsDouble();}
+        catch(OperationCanceledException)
+        {
+            // Godot's managed-call bridge logs exceptions thrown through a
+            // reflected C# method. Re-check cancellation after returning from
+            // that boundary so the worker wrapper can handle it normally.
+            CaveJobCancellation.Checkpoint();
+            throw;
+        }
+    }
     internal static bool Hot(GodotObject field,Aabb bounds)=>field is CaveField native?native.hot_bounds(bounds):field.Call("hot_bounds",bounds).AsBool();
     internal static Vector3I Cell(GodotObject field,Vector3 p)=>field is CaveField native?native.cell(p):field.Call("cell",p).AsVector3I();
     internal static string Parent(string id)=>id.EndsWith(":seepage",StringComparison.Ordinal)?id[..^8]:id;

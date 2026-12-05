@@ -44,8 +44,12 @@ internal static class CaveLiveOverhaulCheck
         terrain.ring_settings.maximum_workers=4;terrain.worker_count=4;
         var seedArg=Array.Find(OS.GetCmdlineUserArgs(),arg=>arg.StartsWith("interior-flight=",StringComparison.Ordinal));
         if(seedArg!=null)terrain.world_seed=int.Parse(seedArg.Split('=')[1]);
+        if(Array.IndexOf(OS.GetCmdlineUserArgs(),"live-rocky-cave")>=0)
+            world.GetNode<Camera3D>("FreeCamera").Position=new Vector3(-5768,35,485);
         owner.AddChild(world);
         var camera=world.GetNode<Camera3D>("FreeCamera");
+        if(Array.IndexOf(OS.GetCmdlineUserArgs(),"live-rocky-cave")>=0)
+            camera.GlobalPosition=new Vector3(-5768,35,485);
         var stream=terrain.GetNode<CaveStreamer>("CaveStreaming");
         bool fromDeep=Array.IndexOf(OS.GetCmdlineUserArgs(),"live-cave-from-deep")>=0;
         Vector3 mouth=Vector3.Inf,deep=Vector3.Inf;
@@ -108,9 +112,19 @@ internal static class CaveLiveOverhaulCheck
         double selectedMouthDistance=new Vector2(mouth.X-deep.X,mouth.Z-deep.Z).Length();
         GD.Print($"LIVE_CAVE_FIXTURE region={fixtureRegion}, mouth={mouth}, deep={deep}, cover={terrain.get_height_at(deep)-deep.Y:0.0}m, selected_exit_distance={selectedMouthDistance:0.0}m, nearest_exit_distance={nearestMouthDistance:0.0}m, columns={columns.Count}, from_deep={fromDeep}");
         bool Open()=>stream._surface_transaction?.committed==true&&columns.Keys.All(k=>stream._surface_columns.ContainsKey(k));
+        bool initialOceanVisibility=terrain._water?.Visible??false;
         void Healthy()
         {
             require(terrain.last_error.Length==0&&stream.last_error.Length==0,"Live terrain/cave failure: "+terrain.last_error+" "+stream.last_error);
+            require(terrain._water is null||terrain._water.Visible==initialOceanVisibility,
+                "The global ocean changed visibility while crossing the cave boundary");
+            if(terrain._water is not null)
+                foreach(var item in stream._cells.Keys)
+                {
+                    var cell=item.AsVector3I();
+                    require(terrain.HasPublishedCaveOceanCell(cell),
+                        "Published sea-level cave cell lacks its ocean exclusion: "+cell);
+                }
         }
         int invisibleGuards=0,activeGuards=0;
         void AuditFrontiers()
@@ -136,13 +150,36 @@ internal static class CaveLiveOverhaulCheck
         camera.GlobalPosition=fromDeep?deep:mouth+new Vector3(8,65,8);
         camera.LookAt(fromDeep?deep+Vector3.Forward:mouth);
         var initialPosition=camera.GlobalPosition;
-        ulong started=Time.GetTicksMsec(),firstGround=0,firstFine=0;int solidGroundChecks=0;
+        ulong started=Time.GetTicksMsec(),firstGround=0,firstFine=0,firstPartial=0;int solidGroundChecks=0;
         bool trace=Array.IndexOf(OS.GetCmdlineUserArgs(),"trace")>=0;
+        bool capture=Array.IndexOf(OS.GetCmdlineUserArgs(),"capture-streaming")>=0&&DisplayServer.GetName()!="headless";
+        int captureStage=0;
+        async Task Capture(string stage)
+        {
+            var viewport=owner.GetViewport();
+            foreach(var wire in new[]{false,true})
+            {
+                viewport.DebugDraw=wire?Viewport.DebugDrawEnum.Wireframe:Viewport.DebugDrawEnum.Disabled;
+                await owner.ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                using var image=viewport.GetTexture().GetImage();
+                string path=ProjectSettings.GlobalizePath($"res://.godot/cave-stream-{stage}-{(wire?"wire":"shaded")}.png");
+                require(image.SavePng(path)==Error.Ok,"Could not save streaming evidence: "+path);
+            }
+            viewport.DebugDraw=Viewport.DebugDrawEnum.Disabled;
+        }
         ulong nextTrace=started;
         var tile=terrain.world_to_chunk(mouth);
         while(!Open())
         {
             Healthy();
+            if(firstPartial==0&&stream._surface_transaction?.committed==true&&stream._surface_columns.Count>0)
+            {
+                firstPartial=Time.GetTicksMsec();
+                GD.Print($"LIVE_CAVE_PARTIAL elapsed_ms={firstPartial-started} columns={stream._surface_columns.Count} uncovered={terrain.UncoveredCaveBorderSegments}");
+                AuditFrontiers();
+            }
+            if(capture&&captureStage<2&&Time.GetTicksMsec()-started>=(captureStage==0?2000UL:10000UL))
+            {await Capture(captureStage++==0?"early":"waiting");}
             if(firstGround==0&&terrain.HasVisibleGround(tile))firstGround=Time.GetTicksMsec();
             if(firstFine==0&&terrain.HasVisibleFineCell(tile))firstFine=Time.GetTicksMsec();
             if(trace&&Time.GetTicksMsec()>=nextTrace)
@@ -194,6 +231,24 @@ internal static class CaveLiveOverhaulCheck
         }
         ulong opened=Time.GetTicksMsec();
         GD.Print($"LIVE_CAVE_OPENING elapsed_ms={opened-started}, first_ground_ms={(firstGround==0?-1L:(long)(firstGround-started))}, cache={Json.Stringify(stream.EntranceCacheProfile)}");
+        if(capture)
+        {
+            foreach(var item in stream._cells)
+            {
+                if(item.Value.AsGodotObject() is not MeshInstance3D node||!GodotObject.IsInstanceValid(node))continue;
+                var root=node.GetNodeOrNull<Node3D>("CaveFrontiers");if(root is null)continue;
+                foreach(var child in root.GetChildren())
+                {
+                    var guard=(MeshInstance3D)child;if(!guard.Visible||guard.Mesh is null)continue;
+                    var shape=(ConcavePolygonShape3D)guard.GetNode<StaticBody3D>("FrontierCollision").GetChild<CollisionShape3D>(0).Shape;
+                    var vertices=shape.Data;if(vertices.Length==0)continue;
+                    Vector3 average=Vector3.Zero;foreach(var vertex in vertices)average+=vertex;average/=vertices.Length;
+                    var center=node.ToGlobal(average);
+                    GD.Print($"LIVE_CAVE_FRONTIER cell={item.Key} face={guard.GetMeta("face")} center={center} screen={camera.UnprojectPosition(center)} vertices={vertices.Length}");
+                }
+            }
+        }
+        if(capture)await Capture("published");
         require(firstGround==0||opened-firstGround<=3000,$"Generated opening appeared too late relative to visible ground: opening_ms={opened-started}, ground_ms={(firstGround==0?-1L:(long)(firstGround-started))}, cache={Json.Stringify(stream.EntranceCacheProfile)}");
         int frames=0;ulong settledDeadline=opened+30000;
         while(terrain._active_chunks.Count==0||terrain.UncoveredCaveBorderSegments>0||terrain.HasCavePreviewOverlap)
@@ -255,6 +310,7 @@ internal static class CaveLiveOverhaulCheck
             ["deep_floor_ready_ms"]=(long)(floorReady-deepStart),
             ["deep_cells_settled_ms"]=(long)(Time.GetTicksMsec()-deepStart),["invisible_frontiers_checked"]=invisibleGuards,
             ["active_collision_frontiers_checked"]=activeGuards,["dropouts"]=0};
+        evidence["ocean_visibility_consistent"]=true;
         GD.Print("LIVE_CAVE_OVERHAUL "+Json.Stringify(evidence));
         if(DisplayServer.GetName()!="headless")
         {

@@ -39,6 +39,42 @@ internal static class CaveBiomeMaterialChecks
             require(current.shader(original, ids, registry, false) == actual, "Biome material cache was not reused");
         }
         require(current.shader(original, new A { "missing" }, registry) == null, "Unknown biome adapter was accepted");
+        using(var surface=new CaveSurfaceShader())
+        using(var viaResource=new CaveBiomeMaterials())
+        using(var direct=new CaveBiomeMaterials())
+        {
+            string terrain=GD.Load<Shader>("res://shaders/terrain_biomes.gdshader").Code;
+            using var renderer=new CaveSurfaceRenderer();
+            using var sourceShader=new Shader{Code=terrain};
+            foreach(bool hive in new[]{false,true})
+            {
+                string entry=surface.CompactCode(terrain,true,true,hive,true);
+                require(entry.Length>0,"Entrance shader fixture failed to compose");
+                require(renderer.EntranceCompactSource(sourceShader,hive,true)==entry&&
+                    renderer.EntranceCompactSource(sourceShader,hive,true)==entry,
+                    "Cached entrance source changed the generated shader.");
+                using var intermediate=new Shader{Code=entry};
+                foreach(var ids in new[]{new A(),new A{"frozen"},new A{"crystal"},new A{"magma"},new A{"frozen","crystal"}})
+                {
+                    var expected=viaResource.shader(intermediate,ids,registry,true);
+                    var actual=direct.shader_source(entry,ids,registry,true);
+                    require(expected is not null&&actual is not null&&expected.Code==actual.Code,
+                        "Direct entrance shader source changed a biome variant");
+                }
+            }
+            sourceShader.Code=terrain+"\n// changed for cache invalidation\n";
+            require(renderer.EntranceCompactSource(sourceShader,false,true)==surface.CompactCode(sourceShader.Code,true,true,false,true),
+                "Entrance source cache did not invalidate after a shader edit.");
+            var rendererAdapter=(CaveSurfaceShader)typeof(CaveSurfaceRenderer)
+                .GetField("_surfaceShader",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!.GetValue(renderer)!;
+            using var extensionCopy=(ShaderInclude)rendererAdapter.Extensions.Duplicate();
+            rendererAdapter.Extensions=extensionCopy;
+            string before=renderer.EntranceCompactSource(sourceShader,true,true);
+            extensionCopy.Code+="\n// changed extension for cache invalidation\n";
+            string after=renderer.EntranceCompactSource(sourceShader,true,true);
+            require(before!=after&&after==rendererAdapter.CompactCode(sourceShader.Code,true,true,true,true),
+                "Entrance hive source cache did not invalidate after its extension changed.");
+        }
         using var features = new CaveFeatureRenderer(); var referenceFeatures = GD.Load<GDScript>("res://scripts/caves/feature_renderer.gd");
         var arrays = new A(); arrays.Resize((int)Mesh.ArrayType.Max); arrays[(int)Mesh.ArrayType.Vertex] = new[] { Vector3.Zero, Vector3.Right, Vector3.Back };
         var batches = new A { new D { ["biome_id"] = "frozen", ["kind"] = "thin_ice", ["far_kind"] = "ice", ["arrays"] = arrays, ["near_distance"] = 40.0, ["source_basins"] = new A { "pool" } } };

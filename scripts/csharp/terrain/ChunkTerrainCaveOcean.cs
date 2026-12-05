@@ -1,49 +1,194 @@
 using Godot;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using D=Godot.Collections.Dictionary;
 
 namespace PredatorIsle.Terrain;
 
 public partial class ChunkTerrain
 {
-    private Godot.Collections.Dictionary? oceanCaveColumns;
-    private readonly Queue<Vector2I> oceanColumnsToSample=new();
-    private Vector2I oceanMinColumn;
+    // Samples are immutable for a configured world. Keep the previous mask
+    // bound while a replacement is sampled, so adding an entrance never clears
+    // the already-published exclusions.
+    private readonly Dictionary<Vector2I,float[]> oceanCaveSamples=new();
+    private HashSet<Vector2I> oceanPublishedCells=new();
+    private Dictionary<Vector2I,int> oceanCaveSlots=new();
+    internal int LastCaveOceanTilesWritten {get;private set;}
+    private bool oceanCaveNeedsRefresh;
+    private long oceanCaveRevision;
+    internal long CaveOceanRevision=>oceanCaveRevision;
+    private D oceanCavePending=new();
+    private bool oceanCavePendingReady;
     private Image? oceanLand;
     private ImageTexture? oceanLandTexture;
+    private Image? oceanLookup;
+    private ImageTexture? oceanLookupTexture;
+
+    internal bool CaveCellTouchesOcean(Vector3I key)
+        =>(double)key.Y*64<=water_level&&((double)key.Y+1)*64>=water_level;
+
+    internal bool PrepareCaveOceanCellMask(Vector3I key)
+        =>!CaveCellTouchesOcean(key)||PrepareCaveOceanMask(new D{[new Vector2I(key.X,key.Z)]=true});
+
+    internal bool HasPublishedCaveOceanCell(Vector3I key)
+        =>!CaveCellTouchesOcean(key)||oceanLookupTexture is not null&&
+            oceanPublishedCells.Contains(new Vector2I(key.X,key.Z));
+
+    // This data comes from the same configured terrain snapshot as the cave
+    // worker. Validate it before sharing it with the main-thread atlas; a
+    // rejected payload falls back to the existing synchronous sampler.
+    internal bool AcceptCaveOceanSamples(Vector3I key,float[] values,long revision)
+    {
+        if(!CaveCellTouchesOcean(key))return false;
+        return AcceptCaveOceanColumnSamples(new Vector2I(key.X,key.Z),values,revision);
+    }
+
+    internal bool AcceptCaveOceanColumnSamples(Vector2I column,float[] values,long revision)
+    {
+        if(revision!=oceanCaveRevision||values.Length!=64||values.Any(value=>!float.IsFinite(value)))return false;
+        if(!oceanCaveSamples.ContainsKey(column))oceanCaveSamples[column]=values;
+        return true;
+    }
+
+    private bool HasPublishedOceanCaveCells()
+    {
+        if(_cave_streamer is null)return false;
+        foreach(var key in _cave_streamer._cells.Keys)
+            if(CaveCellTouchesOcean(key.AsVector3I()))return true;
+        return false;
+    }
+
+    // Match the shader's unsigned arithmetic exactly, including negative
+    // world-cell coordinates. The table contains immutable 64m columns, not
+    // a rectangle whose cost grows with the distance between entrances.
+    internal static uint CaveOceanHash(Vector2I cell)=>unchecked((uint)cell.X*2376512323u^(uint)cell.Y*2891336453u);
+    internal static int[] CaveOceanTable(IReadOnlyList<Vector2I> cells)
+    {
+        int size=1;while(size<Math.Max(2,cells.Count*2))size*=2;
+        while(size<=16384)
+        {
+            var table=Enumerable.Repeat(-1,size).ToArray();bool fits=true;
+            for(int i=0;i<cells.Count&&fits;i++)
+            {
+                uint hash=CaveOceanHash(cells[i]);int probe=0;
+                while(probe<16&&table[(int)((hash+(uint)probe)&(uint)(size-1))]>=0)probe++;
+                if(probe==16){fits=false;break;}
+                table[(int)((hash+(uint)probe)&(uint)(size-1))]=i;
+            }
+            if(fits)return table;
+            size*=2;
+        }
+        return Array.Empty<int>();
+    }
+
+    internal bool PrepareCaveOceanMask(D requested)
+    {
+        if(authority_only || _water?.Mesh is not PlaneMesh plane || plane.Material is not ShaderMaterial material)
+            return true;
+        var cells=new HashSet<Vector2I>(requested.Keys.Select(key=>key.AsVector2I()));
+        // Keep exclusions for existing mouths until their replacement has
+        // actually committed, even for disjoint publication transactions.
+        if(_cave_streamer is not null)
+        {
+            foreach(var key in _cave_streamer._surface_columns.Keys)cells.Add(key.AsVector2I());
+            // An ordinary cave cell can expose the global ocean far from any
+            // entrance. Retain each already-published sea-level column while
+            // preparing the new cell's exclusion.
+            foreach(var key in _cave_streamer._cells.Keys)
+            {
+                var cell=key.AsVector3I();
+                if(CaveCellTouchesOcean(cell))cells.Add(new Vector2I(cell.X,cell.Z));
+            }
+        }
+        if(cells.Count==0)return true;
+        foreach(var cell in cells.OrderBy(p=>p.X).ThenBy(p=>p.Y))
+        {
+            if(oceanCaveSamples.ContainsKey(cell))continue;
+            var values=new float[64];
+            for(int z=0;z<8;z++)for(int x=0;x<8;x++)
+            {
+                double height=_get_height(cell.X*64.0+x*8+4,cell.Y*64.0+z*8+4);
+                if(!double.IsFinite(height))return false;
+                values[x+z*8]=(float)height;
+            }
+            oceanCaveSamples[cell]=values;
+            // Sample one column per call to avoid an unbounded publication stall.
+            return false;
+        }
+        if(!oceanCaveNeedsRefresh&&oceanPublishedCells.SetEquals(cells))return true;
+        var ordered=cells.OrderBy(p=>p.X).ThenBy(p=>p.Y).ToArray();
+        var table=CaveOceanTable(ordered);
+        const int columnsPerRow=32;
+        // Retain existing slots so a new or retired column does not force
+        // every unaffected height tile to be rewritten. The old bound images
+        // remain untouched until both replacement textures are ready.
+        var slots=new Dictionary<Vector2I,int>();var used=new HashSet<int>();
+        foreach(var cell in ordered)
+            if(oceanCaveSlots.TryGetValue(cell,out int existing))
+            {slots[cell]=existing;used.Add(existing);}
+        int free=0;
+        foreach(var cell in ordered)
+        {
+            if(slots.ContainsKey(cell))continue;
+            while(used.Contains(free))free++;
+            slots[cell]=free;used.Add(free++);
+        }
+        int requiredRows=(used.Max()+columnsPerRow)/columnsPerRow;
+        int previousRows=oceanLand is null?0:oceanLand.GetHeight()/8;
+        int atlasHeight=Math.Max(requiredRows,previousRows)*8;
+        if(table.Length==0||atlasHeight>16384)return false;
+        var next=Image.CreateEmpty(columnsPerRow*8,atlasHeight,false,Image.Format.Rf);
+        if(oceanLand is not null)
+            next.BlitRect(oceanLand,new Rect2I(0,0,oceanLand.GetWidth(),oceanLand.GetHeight()),Vector2I.Zero);
+        int written=0;
+        foreach(var cell in ordered)
+        {
+            if(!oceanCaveNeedsRefresh&&oceanPublishedCells.Contains(cell))continue;
+            int index=slots[cell];var offset=new Vector2I(index%columnsPerRow,index/columnsPerRow)*8;var values=oceanCaveSamples[cell];
+            for(int z=0;z<8;z++)for(int x=0;x<8;x++)next.SetPixel(offset.X+x,offset.Y+z,new Color(values[x+z*8],0,0));
+            written++;
+        }
+        var lookup=Image.CreateEmpty(table.Length,1,false,Image.Format.Rgbaf);
+        lookup.Fill(Colors.Transparent);
+        for(int slot=0;slot<table.Length;slot++)if(table[slot]>=0)
+        {
+            int index=table[slot];var cell=ordered[index];
+            lookup.SetPixel(slot,0,new Color(cell.X,cell.Y,slots[cell],1));
+        }
+        var texture=ImageTexture.CreateFromImage(next);
+        var lookupTexture=ImageTexture.CreateFromImage(lookup);
+        material.SetShaderParameter("cave_ground_height",texture);
+        material.SetShaderParameter("cave_ground_lookup",lookupTexture);
+        material.SetShaderParameter("cave_ground_lookup_size",table.Length);
+        // Publish all uniforms in this main-thread call before the matching
+        // entrance transaction can expose its cut.
+        oceanLand=next;oceanLandTexture=texture;oceanLookup=lookup;oceanLookupTexture=lookupTexture;
+        oceanPublishedCells=cells;oceanCaveSlots=slots;LastCaveOceanTilesWritten=written;oceanCaveNeedsRefresh=false;
+        foreach(var old in oceanCaveSamples.Keys.Where(key=>!cells.Contains(key)).Take(Math.Max(0,oceanCaveSamples.Count-256)).ToArray())
+            oceanCaveSamples.Remove(old);
+        return true;
+    }
+
+    internal void RequestCaveOceanMask(D columns)
+    {
+        if(oceanCavePending.RecursiveEqual(columns))return;
+        oceanCavePending=columns.Duplicate();oceanCavePendingReady=false;
+    }
 
     private void UpdateCaveOceanMask()
     {
-        if(_water?.Mesh is not PlaneMesh plane || plane.Material is not ShaderMaterial material || _cave_streamer is null)return;
-        var columns=_cave_streamer._surface_columns;
-        if(!ReferenceEquals(oceanCaveColumns,columns) || columns.Count==0 && oceanLand is not null)
+        if(_cave_streamer is null)return;
+        if(oceanCavePending.Count>0&&!oceanCavePendingReady)
+            oceanCavePendingReady=PrepareCaveOceanMask(oceanCavePending);
+        if(_cave_streamer._surface_columns.Count!=0||HasPublishedOceanCaveCells())
         {
-            if(columns.Count==0 && oceanCaveColumns is null)return;
-            oceanCaveColumns=columns;
-            oceanColumnsToSample.Clear();
-            material.SetShaderParameter("cave_ground_bounds",Vector4.Zero);
-            if(columns.Count==0){oceanLand=null;oceanLandTexture=null;return;}
-            var cells=columns.Keys.Select(key=>key.AsVector2I()).ToArray();
-            var low=new Vector2I(cells.Min(p=>p.X),cells.Min(p=>p.Y));
-            var high=new Vector2I(cells.Max(p=>p.X),cells.Max(p=>p.Y));
-            var size=(high-low+Vector2I.One)*8;
-            oceanMinColumn=low;
-            oceanLand=Image.CreateEmpty(size.X,size.Y,false,Image.Format.Rf);
-            oceanLand.Fill(new Color(float.MinValue,0,0));
-            oceanLandTexture=ImageTexture.CreateFromImage(oceanLand);
-            material.SetShaderParameter("cave_ground_height",oceanLandTexture);
-            material.SetShaderParameter("cave_ground_bounds",new Vector4(low.X*64,low.Y*64,size.X*8,size.Y*8));
-            foreach(var cell in cells.OrderBy(p=>((Vector2)p*64+Vector2.One*32-new Vector2(target!.GlobalPosition.X,target.GlobalPosition.Z)).LengthSquared()))oceanColumnsToSample.Enqueue(cell);
+            if(oceanCaveNeedsRefresh)PrepareCaveOceanMask(_cave_streamer._surface_columns);
+            return;
         }
-        if(!oceanColumnsToSample.TryDequeue(out var column))return;
-        // Sample the original surface above the opened cave. The ocean can still
-        // draw in coastal cells where the original land lies below the waves.
-        var offset=(column-oceanMinColumn)*8;
-        for(int z=0;z<8;z++)for(int x=0;x<8;x++)
-        {
-            var height=_get_height(column.X*64+x*8+4,column.Y*64+z*8+4);
-            oceanLand!.SetPixel(offset.X+x,offset.Y+z,new Color((float)height,0,0));
-        }
-        oceanLandTexture!.Update(oceanLand!);
+        if(oceanCavePending.Count>0||oceanPublishedCells.Count==0)return;
+        if(_water?.Mesh is PlaneMesh plane&&plane.Material is ShaderMaterial material)
+            material.SetShaderParameter("cave_ground_lookup_size",0);
+        oceanPublishedCells.Clear();oceanCaveSlots.Clear();LastCaveOceanTilesWritten=0;oceanLand=null;oceanLandTexture=null;oceanLookup=null;oceanLookupTexture=null;
     }
 }

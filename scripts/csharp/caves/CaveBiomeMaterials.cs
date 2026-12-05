@@ -26,7 +26,14 @@ public partial class CaveBiomeMaterials : RefCounted
     public Shader? shader(Shader original, A ids, Resource? registry, bool entry)
     {
         if (ids.Count == 0 && !entry) return original;
-        string key = Hash(original.Code) + "/" + ids + "/" + entry + "/independent_targets_v1/csharp/" + typeof(CaveBiomeBlend).Assembly.ManifestModule.ModuleVersionId;
+        return shader_source(original.Code,ids,registry,entry);
+    }
+    // Entrance adaptation operates on source text. Accept it directly so an
+    // intermediate Shader does not have to compile before the final biome
+    // shader is assembled and assigned.
+    internal Shader? shader_source(string originalCode,A ids,Resource? registry,bool entry)
+    {
+        string key = Hash(originalCode) + "/" + ids + "/" + entry + "/independent_targets_v1/csharp/" + typeof(CaveBiomeBlend).Assembly.ManifestModule.ModuleVersionId;
         foreach (var id in ids)
         {
             var provider = Provider(definition(registry, id.AsString())); if (provider == null) return null;
@@ -34,7 +41,7 @@ public partial class CaveBiomeMaterials : RefCounted
             key += "/" + Fingerprint(provider);
         }
         if (_shaders.TryGetValue(key, out var cached)) return cached;
-        string code = _blend.source(original.Code, ids.Count, true); if (code.Length == 0) return null;
+        string code = _blend.source(originalCode, ids.Count, true); if (code.Length == 0) return null;
         if (ids.Count > 1) code = code.Insert(code.LastIndexOf('}'), _blend.begin(ids.Count));
         for (int slot = 0; slot < ids.Count; slot++)
         {

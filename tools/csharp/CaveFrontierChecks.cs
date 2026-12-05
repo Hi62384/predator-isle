@@ -10,6 +10,37 @@ internal static class CaveFrontierChecks
 {
     internal static void Run(Node owner, Action<bool, string> require)
     {
+        using(var portal=new PortalCaveField())
+        using(var crossing=new CaveMesher())
+        {
+            portal.top_height=Callable.From<double,double,double>((x,z)=>10+x*.1+z*.05);
+            var point=new Vector3(4,12,6);
+            crossing.PrepareCrossings(portal);
+            require(Math.Abs(crossing.SampleCrossing(point)-portal.sample(point))<1e-10&&crossing.SampleCrossing(point)<0,
+                "Entrance refinement ignored the surface-air field");
+            crossing.PrepareCrossings(portal,true);
+            require(Math.Abs(crossing.SampleCrossing(point)-portal.cave_sample(point))<1e-10,
+                "Cave-only frontier refinement unexpectedly included daylight air");
+            portal.top_height=Callable.From<double,double,double>((x,z)=>20+x*.1+z*.05);
+            crossing.PrepareCrossings(portal);
+            require(Math.Abs(crossing.SampleCrossing(point)-portal.sample(point))<1e-10,
+                "Entrance refinement retained a surface-height cache from an earlier field");
+            portal.height=Callable.From<double,double,double>((x,z)=>20+x*.1+z*.05);
+            portal.StratigraphyEnabled=true;
+            require(portal.append_feature(new Vector3(0,0,0),new Vector3(24,0,0),new Vector2(8,10),0),
+                "Stratified portal cache fixture was rejected");
+            crossing.PrepareCrossings(portal);
+            foreach(var sample in new[]{new Vector3(4,2,1),new Vector3(6,5,2),new Vector3(4,12,6)})
+                require(Math.Abs(crossing.SampleCrossing(sample)-portal.sample(sample))<1e-10,
+                    "Cached portal bin changed the daylight or cave field");
+            using var secondPortal=new PortalCaveField { StratigraphyEnabled=true, top_height=portal.top_height, height=portal.height };
+            require(secondPortal.append_feature(new Vector3(0,0,0),new Vector3(24,0,0),new Vector2(2,3),0),
+                "Second portal cache fixture was rejected");
+            crossing.PrepareCrossings(secondPortal);
+            var changedPoint=new Vector3(4,2,1);
+            require(Math.Abs(crossing.SampleCrossing(changedPoint)-secondPortal.sample(changedPoint))<1e-10,
+                "Crossing refinement retained a bin from the previous portal field");
+        }
         var old = GD.Load<GDScript>("res://scripts/caves/stream_frontiers.gd"); using var current = new CaveStreamFrontiers();
         using var field = new CaveField(); field.height = Callable.From<double, double, double>((x, z) => 200); field.opening_rock_cover = 10;
         require(field.append_feature(new Vector3(-20, 0, 30), new Vector3(150, 0, 30), new Vector2(10, 20), 0), "Frontier fixture not admitted");
@@ -47,8 +78,16 @@ internal static class CaveFrontierChecks
                     dark.Shader.Code.Contains("cave_project_vertex"),"Frontier material may expose sky tint or lose shared projection");
                 require(node.GetNode<StaticBody3D>("FrontierCollision").GetChild<CollisionShape3D>(0).Shape is ConcavePolygonShape3D, "Frontier physics shape missing");
             }
-            var neighbour = new MeshInstance3D(); owner.AddChild(neighbour);
+            var neighbour = new MeshInstance3D();
             cells[key + Vector3I.Right] = neighbour; current.synchronize(cells);
+            foreach(var node in mesh.GetNode<Node3D>("CaveFrontiers").GetChildren().Cast<MeshInstance3D>())
+                if(node.GetMeta("face").AsInt32()==1)require(node.Visible&&node.GetNode<StaticBody3D>("FrontierCollision").CollisionLayer==1,
+                    "A detached staged neighbour opened a frontier before publication");
+            neighbour.Visible=false;owner.AddChild(neighbour);current.synchronize(cells);
+            foreach(var node in mesh.GetNode<Node3D>("CaveFrontiers").GetChildren().Cast<MeshInstance3D>())
+                if(node.GetMeta("face").AsInt32()==1)require(node.Visible&&node.GetNode<StaticBody3D>("FrontierCollision").CollisionLayer==1,
+                    "A hidden staged neighbour opened a frontier before publication");
+            neighbour.Visible=true;current.synchronize(cells);
             foreach (var node in mesh.GetNode<Node3D>("CaveFrontiers").GetChildren().Cast<MeshInstance3D>())
                 if (node.GetMeta("face").AsInt32() == 1) require(!node.Visible && node.Mesh is null && node.GetNode<StaticBody3D>("FrontierCollision").CollisionLayer == 0, "Ready neighbour remained sealed");
             neighbour.QueueFree();current.synchronize(cells);
@@ -66,6 +105,33 @@ internal static class CaveFrontierChecks
             mesh.Free();
         }
         require(sealedFaces > 0, "Frontier fixture never exercised clipped occlusion or native collision");
+        using(var portal=new PortalCaveField())
+        {
+            portal.height=Callable.From<double,double,double>((x,z)=>32);
+            portal.top_height=Callable.From<double,double,double>((x,z)=>32);
+            portal.opening_rock_cover=0;portal.include_surface_air=true;
+            require(portal.append_feature(new Vector3(-20,25,30),new Vector3(150,25,30),new Vector2(12,20),1),
+                "Portal frontier fixture not admitted");
+            var entranceSeal=current.BuildCollision(portal,Vector3I.Zero,new A());
+            require(entranceSeal.ContainsKey(1),"Entrance passage has no side frontier");
+            var points=entranceSeal[1].AsGodotArray()[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            require(points.Any(point=>point.Y>30),"Entrance seal incorrectly retained six metres of roof cover");
+            require(points.All(point=>point.Y<=32.001f),"Entrance seal covers daylight above terrain");
+            require(portal.opening_rock_cover==0,"Entrance seal changed the portal field's opening cover");
+            using var portalMesher=new CaveMesher();
+            var portalArrays=portalMesher.build(portal,Vector3I.Zero,2);
+            var wallPoints=portalArrays[(int)Mesh.ArrayType.Vertex].AsVector3Array()
+                .Where(point=>Math.Abs(point.X-64)<.001f&&point.Y<29.5f).Distinct().ToArray();
+            require(wallPoints.Length>0,"Portal fixture produced no submerged side-wall boundary");
+            foreach(var wall in wallPoints)
+                require(points.Any(seal=>seal.DistanceTo(wall)<.01f),"Entrance frontier did not meet the generated cave wall");
+            portal.height=Callable.From<double,double,double>((x,z)=>32+.1*(z-30));
+            portal.top_height=Callable.From<double,double,double>((x,z)=>32+.1*(z-30));
+            var slopeSeal=current.BuildCollision(portal,Vector3I.Zero,new A());
+            var slopePoints=slopeSeal[1].AsGodotArray()[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            require(slopePoints.All(point=>point.Y<=32+.1*(point.Z-30)+.002),
+                "Entrance seal extended into daylight above sloped terrain");
+        }
         var captured = new A(); for (int i = 0; i < 6; i++) { var values = new float[1089]; for (int j = 0; j < values.Length; j++) values[j] = j % 3 == 0 ? -.5f : 1.5f; captured.Add(values); }
         require(GD.VarToBytes(old.Call("build", field, Vector3I.Zero, captured)).SequenceEqual(GD.VarToBytes(current.build(field, Vector3I.Zero, captured))), "Captured frontier lattice differs");
         using var water = new CaveWaterRenderer(); var originalWater = GD.Load<GDScript>("res://scripts/caves/water_renderer.gd");
