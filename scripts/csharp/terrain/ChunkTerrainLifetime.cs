@@ -54,6 +54,7 @@ public partial class ChunkTerrain
         oceanPublishedCells.Clear();
         oceanCaveSlots.Clear();LastCaveOceanTilesWritten=0;
         oceanCavePending.Clear();oceanCavePendingReady=false;
+        oceanReconcileColumns.Clear();oceanMaskMaterialId=0;oceanMaskLookupSize=0;
         previousEntranceSupports.Clear();
         ringNext = new D();
         authoritySurfaceCut.ReleaseCachedReferences();

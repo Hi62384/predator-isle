@@ -1222,6 +1222,7 @@ public partial class CaveStreamer : Node3D
         _cells.Clear();
         foreach(var transaction in transactions)transaction.ReleaseOwnedReferences();
         _surface_transaction=null;_surface_snapshot=new();_rebuild_nodes=new();_surface_owned=new();_surface_columns=new();
+        ReleaseLocalPublicationReferences();
         // These completed products may still hold large native packed arrays
         // or shared maps. Drop only our references; another reader may retain
         // the same immutable dictionaries and resource/configuration graph.
@@ -1262,7 +1263,7 @@ public partial class CaveStreamer : Node3D
     internal bool AwaitingLocalMap => _bundle.Count == 0 && last_error.Length == 0;
     internal bool DeferFinePreview(Vector3I key) => needs_fine_surface(key);
     public bool needs_fine_surface(Vector3I key)
-    {if(key.Z!=0)return false;float span=(float)host!.Get("chunk_size").AsDouble();var bounds=new Rect2(new Vector2(key.X,key.Y)*span,Vector2.One*span);foreach(var keyValue in _detail_columns.Keys.Concat(PendingRimColumns.Keys))if(bounds.Intersects(new Rect2((Vector2)keyValue.AsVector2I()*64,Vector2.One*64)))return true;return false;}
+    {if(key.Z!=0||NeedsLocalRimCell(new Vector2I(key.X,key.Y)))return false;float span=(float)host!.Get("chunk_size").AsDouble();var bounds=new Rect2(new Vector2(key.X,key.Y)*span,Vector2.One*span);foreach(var keyValue in _detail_columns.Keys.Concat(PendingRimColumns.Keys))if(bounds.Intersects(new Rect2((Vector2)keyValue.AsVector2I()*64,Vector2.One*64)))return true;return false;}
     public void reserve_detail(D columns)
     {if(deferredEntrancePreview is {} deferred&&!deferred.Columns.RecursiveEqual(columns))deferredEntrancePreview=null;
         if(host is ChunkTerrain oceanTerrain)oceanTerrain.RequestCaveOceanMask(columns);
@@ -2115,6 +2116,7 @@ public partial class CaveStreamer : Node3D
         ["cache"]=EntranceCacheProfile,["native"]=ParentCollisionProfile,
         ["partition_readiness"]=PartitionReadinessDiagnostics,
         ["published_columns"]=new A(_surface_columns.Keys),["detail_columns"]=new A(_detail_columns.Keys),
+        ["local_rim_cells"]=new A(LocalRimCells.Select(cell=>(Variant)cell)),
         ["preview_columns"]=attemptedColumns is null?new A():new A(attemptedColumns.Keys),
         ["waiting_preview_columns"]=CurrentDeferredEntranceColumns() is {} deferred?new A(deferred.Keys):new A(),
         ["upload"]=initialUpload is not {} upload?new D():new D
@@ -2183,7 +2185,7 @@ public partial class CaveStreamer : Node3D
             var batchRequest=new D{["columns"]=columns.Duplicate(),["source_columns"]=sourceColumns.Duplicate(),
                 ["append"]=append,["bundle"]=_bundle,["focus"]=_surface_interest,["max_parts"]=8};
             if(batch.configure(++parallelEntranceSerial,_generation,batchRequest))
-            {parallelEntrance=batch;previewPending=true;surface_status="preparing canonical entrance columns";return;}
+            {parallelEntrance=batch;previewPending=true;surface_status="preparing canonical entrance columns";PrimeLocalPublication(batch);return;}
         }
         var work=worker();
         if(work==null)return;
@@ -2532,9 +2534,18 @@ public partial class CaveStreamer : Node3D
                 foreach(var value in parents)
                 {
                     var node=value.As<MeshInstance3D>();var tile=node.GetMeta("tile").AsVector3I();
-                    if(tile.Z>1||node.GetNodeOrNull<CollisionShape3D>("NearTerrainCollision/Heightfield") is not {} shape||shape.Shape is null)continue;
+                    if(tile.Z>1||node.GetNodeOrNull<CollisionShape3D>("NearTerrainCollision/Heightfield") is not {} shape)continue;
                     using var inherited=_surface_transaction?.baseline(node)??new D();
-                    if(inherited.Count>0&&inherited["transform"].AsTransform3D()==node.GlobalTransform)continue;
+                    // An append changes the mask of existing parents too.
+                    // Their original collider must be clipped on the worker,
+                    // not synchronously when the next section commits.
+                    if(inherited.Count>0)
+                    {
+                        if(inherited["original_shape"].As<Shape3D>() is null)continue;
+                        if(_surface_columns.RecursiveEqual(upload.Columns)&&
+                            inherited["transform"].AsTransform3D()==node.GlobalTransform)continue;
+                    }
+                    else if(shape.Shape is null)continue;
                     var data=node.Mesh.GetMeta("collision_data",new D()).AsGodotDictionary();
                     var faces=Get(data,"ground_faces",Array.Empty<Vector3>()).AsVector3Array();
                     if(faces.Length>0)inputs.Add(new(tile,node.GlobalPosition,faces));
@@ -2595,6 +2606,7 @@ public partial class CaveStreamer : Node3D
     public void service_surface(Vector3 point)
     {
         _surface_interest=point;
+        ServiceLocalPublication();
         if(_bundle.ContainsKey("local_only"))return;
         long now=(long)Time.GetTicksUsec();
         // An underground camera can be moving toward the surface exit of its

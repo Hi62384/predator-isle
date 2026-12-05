@@ -212,6 +212,23 @@ internal static class SurfaceBatchChecks
             require(!CaveStreamFrontiers.HoldPortalBoundary(from,to,pending,owned),"A matching committed portal neighbour retained a temporary seal");
             require(!CaveStreamFrontiers.HoldPortalBoundary(from,from+Vector3I.Down,pending,owned),"Local guard blocked an ordinary vertical traversal boundary");
         }
+        // A negative-world 64m column has eight independent 32m rim tiles.
+        // The shared side disappears only when the adjacent column owns
+        // committed cave ground, not merely when it is requested.
+        using(var proposed=new D{[new Vector2I(-2,-1)]=true})
+        {
+            var column=new Vector2I(-2,-1);
+            var rim=PredatorIsle.Terrain.ChunkTerrain.LocalCaveRimCells(proposed,new[]{column},32);
+            require(rim.Length==8&&rim.Contains(new Vector2I(-5,-2))&&rim.Contains(new Vector2I(-2,-1))&&
+                !rim.Contains(new Vector2I(-4,-2)),"Local rim generation lost negative-coordinate edge ownership.");
+            proposed[column+Vector2I.Right]=true;
+            var joined=PredatorIsle.Terrain.ChunkTerrain.LocalCaveRimCells(proposed,new[]{column},32);
+            require(joined.Length==6&&!joined.Contains(new Vector2I(-2,-1)),
+                "An already-owned adjoining column still requested a terrain rim.");
+            var union=PredatorIsle.Terrain.ChunkTerrain.LocalCaveRimCells(proposed,new[]{column,column+Vector2I.Right},32);
+            require(union.Length==12&&union.Distinct().Count()==union.Length,
+                "Local rim union duplicated or omitted exterior fine tiles.");
+        }
         var ticket=new CaveParentCollisionPreparation.Ticket(Array.Empty<Shape3D>());
         ticket.Cancel();ticket.Finish(false);ticket.Finish(true);
         require(ticket.Complete&&!ticket.Ready,"Collision ticket's terminal state changed during repeated retirement");

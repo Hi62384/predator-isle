@@ -1,38 +1,52 @@
 using Godot;
 using System.Collections.Generic;
+using System.Linq;
 using D=Godot.Collections.Dictionary;
 
 namespace PredatorIsle.Terrain;
 
 public partial class ChunkTerrain
 {
-    // A temporary internal border between completed and unfinished portal
-    // columns must not inherit a distant, low-resolution terrain owner.
-    // Existing complete-mouth publication retains its original policy.
-    internal bool HasLocalCaveRimCoverage(D columns,IEnumerable<Vector2I> added)
+    // Exact finest-tile edges of the newly published columns. Adjacent
+    // retained columns already own their lining and are not terrain rims.
+    internal static Vector2I[] LocalCaveRimCells(D columns,IEnumerable<Vector2I> added,float size)
     {
-        if(ringLayout is null||columns.Count==0||!HasCaveRimCoverage(columns))return false;
-        double size=ringLayout.BaseSize;
-        if(size<=0||size>64||64%size!=0)return false;
+        if(!float.IsFinite(size)||size<=0||size>64||64%size!=0)return System.Array.Empty<Vector2I>();
         int span=(int)(64/size);
+        var cells=new HashSet<Vector2I>();
         foreach(var column in added)
         {
-            if(!columns.ContainsKey(column))return false;
+            if(!columns.ContainsKey(column))continue;
             foreach(var side in FlightSides)
             {
                 if(columns.ContainsKey(column+side))continue;
                 for(int i=0;i<span;i++)
-                {
-                    var cell=new Vector2I(column.X*span+(side.X<0?-1:side.X>0?span:i),
-                        column.Y*span+(side.Y<0?-1:side.Y>0?span:i));
-                    if(SurfaceAt(cell) is not {} surface||surface.Data.Patch.Key.Z!=0||!HasVisibleFineCell(cell))return false;
-                    if(!terrain_collision_enabled||CommittedPhysicalGround(cell)||flightPhysics?.Contains(cell)==true)continue;
-                    if(!flightNodes.TryGetValue(cell,out var preview)||
-                        preview.Node.GetNodeOrNull<StaticBody3D>("FlightGroundCollision") is not {} body||
-                        (body.CollisionLayer&1)==0||body.GetChildCount()==0||
-                        body.GetChild(0) is not CollisionShape3D shape||shape.Disabled||shape.Shape is null)return false;
-                }
+                    cells.Add(new Vector2I(column.X*span+(side.X<0?-1:side.X>0?span:i),
+                        column.Y*span+(side.Y<0?-1:side.Y>0?span:i)));
             }
+        }
+        return cells.OrderBy(cell=>cell.X).ThenBy(cell=>cell.Y).ToArray();
+    }
+
+    // Never publish a temporary internal border against a coarse or morphed
+    // preview. Its fine visual owner and real collision must both be ready.
+    internal bool HasLocalCaveRimCoverage(D columns,IEnumerable<Vector2I> added)
+    {
+        if(ringLayout is null||columns.Count==0||!HasCaveRimCoverage(columns))return false;
+        float size=(float)ringLayout.BaseSize;
+        if(size<=0||size>64||64%size!=0)return false;
+        var section=added.ToArray();
+        if(section.Length==0||section.Any(column=>!columns.ContainsKey(column)))return false;
+        foreach(var cell in LocalCaveRimCells(columns,section,size))
+        {
+            if(SurfaceAt(cell) is not {} surface||surface.Data.Patch.Key.Z!=0||!HasVisibleFineCell(cell))return false;
+            if(flightNodes.TryGetValue(cell,out var drawn)&&
+                (drawn.DrawVertices.Length==0||System.Array.Exists(drawn.Neighbors,neighbor=>neighbor is not null)))return false;
+            if(!terrain_collision_enabled||CommittedPhysicalGround(cell)||flightPhysics?.Contains(cell)==true)continue;
+            if(!flightNodes.TryGetValue(cell,out var preview)||
+                preview.Node.GetNodeOrNull<StaticBody3D>("FlightGroundCollision") is not {} body||
+                (body.CollisionLayer&1)==0||body.GetChildCount()==0||
+                body.GetChild(0) is not CollisionShape3D shape||shape.Disabled||shape.Shape is null)return false;
         }
         return true;
     }

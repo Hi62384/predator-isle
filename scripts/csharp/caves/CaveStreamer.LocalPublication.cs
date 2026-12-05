@@ -10,11 +10,9 @@ namespace PredatorIsle.Caves;
 
 public partial class CaveStreamer
 {
-    // Selection is a second, lightweight phase of the host's streaming frame.
-    // The existing tick owns all worker dispatch, uploads, physics preparation,
-    // ocean masks, terrain transactions and visible adoption. No worker or
-    // native resource is owned by this coordinator.
-    private long localPublicationFrame=-1;
+    // Selection runs in the host's existing surface service, after collection
+    // and region handoff and before the same frame's worker dispatch. There is
+    // no additional process loop or independent native/upload budget.
     private long localPublicationBatch=-1;
     private long localPublicationBundle=-1;
     private long localPublicationGeneration=-1;
@@ -22,6 +20,54 @@ public partial class CaveStreamer
     private bool localPublicationStrictRim;
     private WeakReference<EntranceUpload>? localPublicationUpload;
     private readonly Dictionary<long,HashSet<Vector2I>> localPublicationFootprints=new();
+    private readonly HashSet<Vector2I> localRimCells=new();
+    private Vector2I? localRimColumn;
+    private D? localRimPredecessor;
+    private float localRimSize;
+    internal long LocalRimRevision {get;private set;}
+    internal IReadOnlyCollection<Vector2I> LocalRimCells=>localRimCells;
+    internal bool NeedsLocalRimCell(Vector2I cell)=>localRimCells.Contains(cell);
+
+    private void RequestLocalRim(ChunkTerrain terrain,Vector2I column)
+    {
+        float size=(float)terrain.chunk_size;
+        if(localRimColumn==column&&ReferenceEquals(localRimPredecessor,_surface_columns)&&localRimSize==size)return;
+        localRimColumn=column;localRimPredecessor=_surface_columns;localRimSize=size;
+        using var proposed=_surface_columns.Duplicate();proposed[column]=true;
+        var next=ChunkTerrain.LocalCaveRimCells(proposed,new[]{column},size);
+        if(localRimCells.SetEquals(next))return;
+        localRimCells.Clear();localRimCells.UnionWith(next);LocalRimRevision++;
+    }
+
+    private void ClearLocalRim()
+    {
+        localRimColumn=null;localRimPredecessor=null;
+        if(localRimCells.Count==0)return;
+        localRimCells.Clear();LocalRimRevision++;
+    }
+
+    private void ReleaseLocalPublicationReferences()
+    {
+        ClearLocalRim();
+        localPublicationBatch=localPublicationBundle=localPublicationGeneration=-1;
+        localPublicationSection=null;localPublicationStrictRim=false;localPublicationUpload=null;
+        localPublicationFootprints.Clear();
+    }
+
+    // Called when the batch is configured, before its first dispatch. A
+    // mouth can be on the far side of the camera's nearest approach column.
+    private void PrimeLocalPublication(SurfaceBatch batch)
+    {
+        if(host is not ChunkTerrain {nested_rings:true,authority_only:false} terrain||
+            Teleport||localPublicationBatch>=0||!Flag("seal_stream_frontiers")||
+            !CanUseLocalBatch(batch,out var target,out var source))return;
+        var mouth=LocalMouth(target,source);
+        if(!mouth.IsFinite())return;
+        var column=new Vector2I(Mathf.FloorToInt(mouth.X/64),Mathf.FloorToInt(mouth.Z/64));
+        if(!source.ContainsKey(column)||_surface_columns.ContainsKey(column))return;
+        batch.PrioritizePendingColumn(column);
+        RequestLocalRim(terrain,column);
+    }
 
     private static HashSet<Vector2I> LocalColumnSet(D columns)=>
         columns.Keys.Select(key=>key.AsVector2I()).ToHashSet();
@@ -88,6 +134,7 @@ public partial class CaveStreamer
         }
         localPublicationBatch=localPublicationBundle=localPublicationGeneration=-1;
         localPublicationSection=null;localPublicationStrictRim=false;localPublicationUpload=null;
+        ClearLocalRim();
         UpdateLocalPublicationGuards();
     }
 
@@ -152,20 +199,19 @@ public partial class CaveStreamer
         surface_status="preparing local entrance section";
         if(OS.GetCmdlineUserArgs().Contains("trace"))
             GD.Print($"CAVE_LOCAL_SECTION_QUEUED id={batch.id} columns={added.Count} total={target.Count} cells={cells.Count} extracted_parts={batch.received.Count}/{batch.groups.Count} strict_rim={strict} time_ms={Time.GetTicksMsec()}");
-        // Do not call UploadInitialEntrance here. The host's next streaming
-        // tick admits the work using its real shared worker and upload budget.
+        // The existing surface service admits this upload using its shared
+        // worker and frame budget; never upload directly from selection.
     }
 
-    public override void _Process(double delta)
+    private void ServiceLocalPublication()
     {
         if(stopped||host is not ChunkTerrain {nested_rings:true,authority_only:false} terrain||configuration is null)return;
-        if(localPublicationBatch<0&&parallelEntrance is null&&localPublicationFootprints.Count==0)return;
-        long frame=terrain.StreamingFrameSerial;
-        if(frame==localPublicationFrame)return;
-        localPublicationFrame=frame;
+        if(localPublicationBatch<0&&parallelEntrance is null&&localPublicationFootprints.Count==0)
+        {ClearLocalRim();return;}
         if(localPublicationBatch>=0)
         {
-            if(!LocalPublicationContextCurrent()) {EndLocalPublication(false);return;}
+            if(!LocalPublicationContextCurrent()||parallelEntrance?.id!=localPublicationBatch)
+            {EndLocalPublication(false);return;}
             if(localPublicationSection is {} section)
             {
                 if(LocalUploadCurrent())
@@ -193,14 +239,14 @@ public partial class CaveStreamer
                         GD.Print($"CAVE_LOCAL_SECTION_COMMITTED id={localPublicationBatch} columns={section.Count} published={_surface_columns.Count} time_ms={Time.GetTicksMsec()}");
                 }
             }
-            if(parallelEntrance?.id!=localPublicationBatch){EndLocalPublication(false);return;}
         }
         UpdateLocalPublicationGuards();
+        if(parallelEntrance is null&&localPublicationBatch<0)ClearLocalRim();
         if(Teleport||!Flag("seal_stream_frontiers")||initialUpload is not null||generatedSurface is not null||
             _surface_batch is not null||_surface_build_pending||_surface_request.Count!=0||_surface_staging.Count!=0||
             _surface_prepared is not null||parallelEntrance is not {} batch||!previewPending)return;
         if(!CanUseLocalBatch(batch,out var target,out var source))
-        {if(localPublicationBatch>=0)EndLocalPublication(false);return;}
+        {if(localPublicationBatch>=0)EndLocalPublication(false);else ClearLocalRim();return;}
         var remaining=new D();foreach(var raw in source.Keys)if(!_surface_columns.ContainsKey(raw))remaining[raw]=true;
         if(remaining.Count==0)
         {
@@ -209,16 +255,25 @@ public partial class CaveStreamer
                 RecordEntranceCache(new D{["cache_hit"]=false,["cache_miss"]="no canonical bake signature",["cache_read_ms"]=0.0});
                 EndLocalPublication(false);
             }
+            else ClearLocalRim();
             return;
         }
         var mouth=LocalMouth(target,source);
-        if(!mouth.IsFinite()){if(localPublicationBatch>=0)EndLocalPublication(false);return;}
+        if(!mouth.IsFinite()){if(localPublicationBatch>=0)EndLocalPublication(false);else ClearLocalRim();return;}
         var mouthColumn=new Vector2I(Mathf.FloorToInt(mouth.X/64),Mathf.FloorToInt(mouth.Z/64));
         // The extraction scheduler originally sorted by camera position, which
         // can favor a solid approach column over the actual entrance. Advance
         // the mouth's undispatched part without invalidating running jobs.
         if(localPublicationBatch<0&&remaining.ContainsKey(mouthColumn))
             batch.PrioritizePendingColumn(mouthColumn);
+        // Request the temporary exposed edges even before the product arrives.
+        // Otherwise the full-mouth reservation suppresses the fine terrain
+        // between this section and its still-unfinished neighbours.
+        var ordered=LocalColumnSet(remaining).OrderBy(column=>column==mouthColumn?0:1)
+            .ThenBy(column=>((Vector2)column*64+Vector2.One*32).DistanceSquaredTo(new Vector2(mouth.X,mouth.Z)))
+            .ThenBy(column=>column.X).ThenBy(column=>column.Y).ToArray();
+        var requested=localRimColumn is {} prior&&remaining.ContainsKey(prior)&&localPublicationBatch>=0?prior:ordered[0];
+        RequestLocalRim(terrain,requested);
         if(batch.received.Count==0)return;
         if(localPublicationBatch>=0&&batch.ExtractionComplete)
         {
@@ -226,13 +281,13 @@ public partial class CaveStreamer
             // one final successor; the existing full-rim and collision gates
             // still apply, and no completed column is extracted again.
             if(batch.TrySection(remaining,out var cells))
+            {
+                ClearLocalRim();
                 QueueLocalSection(terrain,batch,target.Duplicate(),remaining,cells,mouth,false);
+            }
             else EndLocalPublication(true);
             return;
         }
-        var ordered=LocalColumnSet(remaining).OrderBy(column=>column==mouthColumn?0:1)
-            .ThenBy(column=>((Vector2)column*64+Vector2.One*32).DistanceSquaredTo(new Vector2(mouth.X,mouth.Z)))
-            .ThenBy(column=>column.X).ThenBy(column=>column.Y);
         foreach(var column in ordered)
         {
             // The first partial must actually contain the selected mouth,
@@ -242,6 +297,7 @@ public partial class CaveStreamer
             if(!batch.TrySection(added,out var cells))continue;
             var proposed=_surface_columns.Duplicate();proposed[column]=true;
             if(!terrain.HasLocalCaveRimCoverage(proposed,new[]{column}))continue;
+            RequestLocalRim(terrain,column);
             QueueLocalSection(terrain,batch,proposed,added.Duplicate(),cells,mouth,true);
             return;
         }

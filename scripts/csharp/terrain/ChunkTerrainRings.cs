@@ -117,7 +117,7 @@ public partial class ChunkTerrain
     private int ringCaveCursor;
     private (Vector2 Position,ulong Ticks)? ringFlightSample;
     private Vector2 ringFlightVelocity;
-    private readonly Dictionary<CaveStreamer,(D Detail,D Rim)> previousEntranceSupports=new();
+    private readonly Dictionary<CaveStreamer,(D Detail,D Rim,long LocalRevision)> previousEntranceSupports=new();
     private bool preferCaveLane=true;
     private string ringPublicationWait="";
     private int ringTerrainSlots,ringCaveJobs,ringCapacity,ringPublicationNativeReservation;
@@ -439,8 +439,9 @@ public partial class ChunkTerrain
         foreach(var cave in caves)
         {
             if(!previousEntranceSupports.TryGetValue(cave,out var priorSupport)||
-                !ReferenceEquals(priorSupport.Detail,cave._detail_columns)||!ReferenceEquals(priorSupport.Rim,cave.PendingRimColumns))supportChanged=true;
-            previousEntranceSupports[cave]=(cave._detail_columns,cave.PendingRimColumns);
+                !ReferenceEquals(priorSupport.Detail,cave._detail_columns)||!ReferenceEquals(priorSupport.Rim,cave.PendingRimColumns)||
+                priorSupport.LocalRevision!=cave.LocalRimRevision)supportChanged=true;
+            previousEntranceSupports[cave]=(cave._detail_columns,cave.PendingRimColumns,cave.LocalRimRevision);
         }
         if(supportChanged)
         {
@@ -478,7 +479,9 @@ public partial class ChunkTerrain
             ringStream.RequireSurfaceRegions(CaveRimSupportRegions(
                 caves.SelectMany(stream=>stream.PendingRimColumns.Keys).Select(key=>key.AsVector2I()),
                 caves.SelectMany(stream=>stream._surface_columns.Keys).Select(key=>key.AsVector2I()),
-                (float)chunk_size));
+                (float)chunk_size).Concat(caves.SelectMany(stream=>stream.LocalRimCells).Distinct()
+                    .OrderBy(cell=>cell.X).ThenBy(cell=>cell.Y)
+                    .Select(cell=>new Rect2((Vector2)cell*(float)chunk_size,Vector2.One*(float)chunk_size))).ToArray());
         }
         bool underground=caves.Length==1&&caves[0].underground_interest(point);
         bool deepUnderground=caves.Length==1&&caves[0].DeepUndergroundInterest(point);
