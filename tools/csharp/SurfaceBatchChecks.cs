@@ -161,6 +161,27 @@ internal static class SurfaceBatchChecks
             require(!production.accept(48,8,0,Product(first,new A{Cell(Key(first))})),
                 "Undispatched production result was accepted");
         }
+        using(var live=new SurfaceBatch())
+        {
+            var many=new D();for(int i=0;i<17;i++)many[new Vector2I(i,0)]=true;
+            var request=new D{["columns"]=many,["source_columns"]=many.Duplicate(),["bundle"]=new D(),
+                ["focus"]=Vector3.Zero,["max_parts"]=8,["live_sections"]=true};
+            require(live.configure(55,8,request)&&live.LiveSectionMode&&!live.RequiresGroundPreparation&&live.groups.Count==17,
+                "Live batch grouped unrelated columns or required a redundant canonical ground cut.");
+            require(live.PrioritizePendingColumn(new Vector2I(16,0)),"Live mouth priority could not select its exact column.");
+            var first=live.take();
+            require(first["columns"].AsGodotDictionary().Count==1&&first["columns"].AsGodotDictionary().ContainsKey(new Vector2I(16,0)),
+                "Prioritized live part included unrelated columns.");
+            bool Accept(D part)=>live.accept(55,8,part["part"].AsInt32(),new D{["valid"]=true,
+                ["owned_columns"]=part["columns"],["columns"]=many,["cells"]=new A(),["ground"]=new D()});
+            require(Accept(first)&&!live.complete(),"Live batch certified an incomplete extraction.");
+            while(live.pending())require(Accept(live.take()),"Live batch rejected a disjoint column.");
+            require(live.complete()&&live.assemble()["valid"].AsBool(),
+                "Live canonical batch could not use its actual-parent ground transaction.");
+            request.Remove("live_sections");
+            require(live.configure(56,8,request)&&live.RequiresGroundPreparation&&live.groups.Count==8,
+                "Legacy ground-preparation or partition contract changed.");
+        }
         // The live section path accepts a complete column while its unrelated
         // sibling is absent. The full assembly contract remains unavailable
         // once the local coordinator owns the batch, even after all jobs finish.
@@ -237,6 +258,9 @@ internal static class SurfaceBatchChecks
             var union=PredatorIsle.Terrain.ChunkTerrain.LocalCaveRimCells(proposed,new[]{column,column+Vector2I.Right},32);
             require(union.Length==12&&union.Distinct().Count()==union.Length,
                 "Local rim union duplicated or omitted exterior fine tiles.");
+            require(PredatorIsle.Terrain.ChunkTerrain.LocalRimFitsPreviewWindow(rim,new Vector2I(-4,-2),new Vector2I(-4,-2))&&
+                !PredatorIsle.Terrain.ChunkTerrain.LocalRimFitsPreviewWindow(rim,Vector2I.Zero,Vector2I.Zero),
+                "Hidden local upload admitted support outside the bounded preview window.");
         }
         var ticket=new CaveParentCollisionPreparation.Ticket(Array.Empty<Shape3D>());
         ticket.Cancel();ticket.Finish(false);ticket.Finish(true);

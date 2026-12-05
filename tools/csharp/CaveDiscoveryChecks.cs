@@ -54,6 +54,19 @@ internal static class CaveDiscoveryChecks
         require(partialCells.Length==fullCells.Count&&partialCells.All(cell=>
             fullCells.TryGetValue(cell["key"].AsVector3I(),out var full)&&GD.VarToBytes(full).SequenceEqual(GD.VarToBytes(cell))),
             "Append subset changed or regenerated entrance geometry outside its owned columns");
+        // The live canonical path does not need a duplicate canonical
+        // ground cut: compare one complete production column against the
+        // serial oracle, preserving its geometry, water and frontier data.
+        var singleColumn=subset.Keys.First().AsVector2I();
+        var liveColumn=reference.BuildEntranceSurfacePart(map,columns,new D{[singleColumn]=true},false);
+        var oracleColumn=fullCells.Values.Where(cell=>{var key=cell["key"].AsVector3I();
+            return key.X==singleColumn.X&&key.Z==singleColumn.Y;}).ToDictionary(cell=>cell["key"].AsVector3I());
+        require(liveColumn["valid"].AsBool()&&liveColumn["ground"].AsGodotDictionary().Count==0&&
+            liveColumn["cells"].AsGodotArray().Count==oracleColumn.Count&&oracleColumn.Count>0&&
+            liveColumn["cells"].AsGodotArray().All(raw=>{var cell=raw.AsGodotDictionary();return
+                oracleColumn.TryGetValue(cell["key"].AsVector3I(),out var originalCell)&&
+                GD.VarToBytes(originalCell).SequenceEqual(GD.VarToBytes(cell));}),
+            "Independent live extraction changed geometry while omitting redundant canonical ground clipping.");
         if(OS.GetCmdlineUserArgs().Contains("local-entrance-probe"))
         {
             var mouthPoint=mouth["point"].AsVector3();

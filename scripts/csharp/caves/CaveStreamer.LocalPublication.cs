@@ -220,11 +220,13 @@ public partial class CaveStreamer
                     {EndLocalPublication(true);return;}
                     if(localPublicationStrictRim&&parallelEntrance is {ExtractionComplete:true}&&
                         initialUpload is {} active&&
-                        !terrain.HasLocalCaveRimCoverage(active.Columns,section))
+                        !terrain.HasLocalCaveRimCoverage(active.Columns,section)&&
+                        !terrain.CanPrepareLocalCaveRim(active.Columns,section,_surface_interest))
                     {
-                        // A moved rim cannot authorize the smaller transaction.
-                        // All extraction is ready, so retry the still-hidden
-                        // columns together without undoing any committed cut.
+                        // Only abandon an unfinished local upload when the
+                        // camera has left its bounded support window. Sibling
+                        // extraction finishing does not invalidate a locally
+                        // preparing rim or its already-built native resources.
                         CancelInitialUpload();localPublicationSection=null;
                         localPublicationStrictRim=false;localPublicationUpload=null;
                     }
@@ -296,7 +298,11 @@ public partial class CaveStreamer
             using var added=new D{[column]=true};
             if(!batch.TrySection(added,out var cells))continue;
             var proposed=_surface_columns.Duplicate();proposed[column]=true;
-            if(!terrain.HasLocalCaveRimCoverage(proposed,new[]{column}))continue;
+            // Begin hidden mesh and native collision work while the exact
+            // rim is still streaming. The commit fence, not this selection,
+            // certifies fine support immediately before any visible cut.
+            if(!terrain.HasLocalCaveRimCoverage(proposed,new[]{column})&&
+                !terrain.CanPrepareLocalCaveRim(proposed,new[]{column},_surface_interest))continue;
             RequestLocalRim(terrain,column);
             QueueLocalSection(terrain,batch,proposed,added.Duplicate(),cells,mouth,true);
             return;

@@ -336,7 +336,7 @@ public partial class CaveStreamer : Node3D
         return confirmedUnderground;
     }
     internal bool DeepUndergroundInterest(Vector3 point)
-        =>underground_interest(point)&&sampledGround-point.Y>48&&!ApproachingEntrance(point,128);
+        =>underground_interest(point)&&sampledGround-point.Y>48&&!ApproachingEntranceForPreparation(point,128);
     private Vector2I discoveryDepthCell=new(int.MinValue,int.MinValue);
     private double discoveryGround=double.NaN;
     internal static bool DeepDiscoveryCandidate(Vector3 point,double ground,bool pending)=>
@@ -357,12 +357,16 @@ public partial class CaveStreamer : Node3D
         }
         return DeepDiscoveryCandidate(point,discoveryGround,true);
     }
+    // Published-mouth interest and preparation interest are distinct.
+    // The former retains its overlap contract; hidden mouths can still start
+    // extraction and prewarm their connected interiors before the first cut.
     private bool ApproachingEntrance(Vector3 point,double radius=1024)
+        =>_surface_columns.Count>0&&EntranceInRange(point,radius,true);
+    internal bool ApproachingEntranceForPreparation(Vector3 point,double radius=1024)
+        =>EntranceInRange(point,radius,false);
+
+    private bool EntranceInRange(Vector3 point,double radius,bool requirePublished)
     {
-        // Admit the first local entrance before any cut is published. Requiring
-        // overlap with an existing cut here deadlocked first-time discovery:
-        // the entrance could not trigger its own preparation. The surface
-        // transaction still enforces terrain rim, collision and water readiness.
         if(!_bundle.TryGetValue("entrances",out var rawEntrances))return false;
         var entrances=rawEntrances.AsGodotArray();
         var horizontal=new Vector2(point.X,point.Z);
@@ -372,6 +376,13 @@ public partial class CaveStreamer : Node3D
             var mouth=entrance["point"].AsVector3();
             if(Math.Abs(point.Y-mouth.Y)>radius)continue;
             var columns=entrance["columns"].AsGodotDictionary();
+            if(requirePublished)
+            {
+                bool overlap=false;
+                foreach(var entry in columns)
+                    if(_surface_columns.ContainsKey(entry.Key)){overlap=true;break;}
+                if(!overlap)continue;
+            }
             foreach(var entry in columns)
             {
                 var first=(Vector2)entry.Key.AsVector2I()*64;
@@ -385,7 +396,8 @@ public partial class CaveStreamer : Node3D
     private ulong previousFocusTime;
     internal bool PreparingEntrance => parentCollision.HasPending || previewPending || initialUpload != null || _surface_batch?.pending() == true || _surface_request.Count > 0;
     internal bool NeedsWorker=>parentCollision.HasPending||AwaitingLocalMap||_discovery_pending||NeedsInterestCompilation||_surface_request.Count>0||
-        _surface_batch?.pending()==true||_pending.Count>0&&(wasUnderground||initialUpload is not null||ApproachingEntrance(_surface_interest))||
+        _surface_batch?.pending()==true||_pending.Count>0&&(wasUnderground||initialUpload is not null||
+            ApproachingEntrance(_surface_interest)||_detail_columns.Count>0&&ApproachingEntranceForPreparation(_surface_interest))||
         _detail_columns.Count>0&&initialUpload is null&&!previewPending&&
         (attemptedColumns is null||attemptedCacheOnly||!attemptedColumns.RecursiveEqual(_detail_columns));
     internal bool NeedsParallelDiscoveryWork=>_discovery_pending||parkedDiscoveryWorker is not null||
@@ -483,7 +495,7 @@ public partial class CaveStreamer : Node3D
         // Once the entrance geometry exists, its immediately connected
         // interior can be prepared behind the still-solid terrain. Do not
         // wait until the cut is already visible before requesting those cells.
-        bool caveInterest=underground||initialUpload is not null||ApproachingEntrance(point);
+        bool caveInterest=underground||initialUpload is not null||ApproachingEntranceForPreparation(point);
         if(underground!=wasUnderground)
         {
             _last_plan=Vector3.Inf;wasUnderground=underground;
@@ -624,7 +636,8 @@ public partial class CaveStreamer : Node3D
                 job["generation"]=part["generation"];
                 var bundle=parallelEntrance.request["bundle"].AsGodotDictionary();var columns=parallelEntrance.request["columns"].AsGodotDictionary();
                 var parents=parallelEntrance.ParentSnapshot;
-                var owned=part["columns"].AsGodotDictionary();bool ground=part["part"].AsInt32()==0;
+                var owned=part["columns"].AsGodotDictionary();
+                bool ground=parallelEntrance.RequiresGroundPreparation&&part["part"].AsInt32()==0;
                 execute=()=>work.BuildEntranceSurfacePart(bundle,columns,owned,ground,parents);
             }
             else if(!prioritizeTraversal&&_surface_batch!=null&&_surface_batch.pending())
@@ -2183,7 +2196,7 @@ public partial class CaveStreamer : Node3D
         {
             var batch=new SurfaceBatch();
             var batchRequest=new D{["columns"]=columns.Duplicate(),["source_columns"]=sourceColumns.Duplicate(),
-                ["append"]=append,["bundle"]=_bundle,["focus"]=_surface_interest,["max_parts"]=8};
+                ["append"]=append,["bundle"]=_bundle,["focus"]=_surface_interest,["max_parts"]=8,["live_sections"]=true};
             if(batch.configure(++parallelEntranceSerial,_generation,batchRequest))
             {parallelEntrance=batch;previewPending=true;surface_status="preparing canonical entrance columns";PrimeLocalPublication(batch);return;}
         }

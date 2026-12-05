@@ -23,6 +23,9 @@ internal static class CaveEntranceInterestChecks
         D Mouth(float x,D columns)=>new(){["point"]=new Vector3(x,25,32),["columns"]=columns};
         var mouths=new A{Mouth(1496,left),Mouth(1576,right)};
         stream._bundle=new D{["entrances"]=mouths};
+        require(stream._surface_columns.Count==0&&stream.ApproachingEntranceForPreparation(new Vector3(1496,25,32),96)&&
+            !stream.ApproachingEntranceForPreparation(new Vector3(1496,1000,32),96),
+            "Unpublished entrance preparation lost proximity or ignored vertical distance");
         var partial=new D{[new Vector2I(23,0)]=true};
         var retainedPartial=stream.RetainedSurfaceColumns(new Vector3(1496,25,32),partial,true);
         require(retainedPartial.RecursiveEqual(partial),

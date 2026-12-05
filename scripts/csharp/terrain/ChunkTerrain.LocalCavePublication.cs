@@ -28,6 +28,29 @@ public partial class ChunkTerrain
         return cells.OrderBy(cell=>cell.X).ThenBy(cell=>cell.Y).ToArray();
     }
 
+    // A hidden upload may start before its exact rim is ready, but only
+    // inside the existing bounded fine-preview window. This is not a
+    // readiness certificate and never authorizes visual/physics changes.
+    internal bool CanPrepareLocalCaveRim(D columns,IEnumerable<Vector2I> added,Vector3 point)
+    {
+        if(ringLayout is null||ringStream is null||!point.IsFinite())return false;
+        var size=(float)ringLayout.BaseSize;
+        if(size<=0||size>64||64%size!=0)return false;
+        var center=new Vector2I(Mathf.FloorToInt(point.X/size),Mathf.FloorToInt(point.Z/size));
+        var ahead=ringStream.FlightFocus;
+        return LocalRimFitsPreviewWindow(LocalCaveRimCells(columns,added,size),center,ahead);
+    }
+
+    internal static bool LocalRimFitsPreviewWindow(IEnumerable<Vector2I> cells,Vector2I center,Vector2I ahead)
+    {
+        foreach(var cell in cells)
+        {
+            long Distance(Vector2I pivot)=>System.Math.Max(System.Math.Abs((long)cell.X-pivot.X),System.Math.Abs((long)cell.Y-pivot.Y));
+            if(System.Math.Min(Distance(center),Distance(ahead))>FineRimRadius)return false;
+        }
+        return true;
+    }
+
     // Never publish a temporary internal border against a coarse or morphed
     // preview. Its fine visual owner and real collision must both be ready.
     internal bool HasLocalCaveRimCoverage(D columns,IEnumerable<Vector2I> added)

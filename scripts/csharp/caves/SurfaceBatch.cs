@@ -23,6 +23,8 @@ public partial class SurfaceBatch : RefCounted
     // Only the live canonical coordinator can take section ownership. Legacy
     // consumers must continue to use the complete batch contract.
     internal bool SectionPublicationOwned {get;private set;}
+    internal bool LiveSectionMode {get;private set;}
+    internal bool RequiresGroundPreparation=>!LiveSectionMode;
     internal bool ExtractionComplete => failure.Length == 0 && groups.Count > 0 && received.Count == groups.Count;
     private bool trace;
     private long configuredAt;
@@ -35,9 +37,14 @@ public partial class SurfaceBatch : RefCounted
         if(owned.Count==0||owned.Count>columns.Count||!owned.Keys.All(columns.ContainsKey))return false;
         id = batch_id; generation = revision; request = source; groups = new(); cursor = 0; received = new(); failure = "";ParentSnapshot=new();SectionPublicationOwned=false;
         var ordered = owned.Keys.Select(key => key.AsVector2I()).OrderBy(key => key.X).ThenBy(key => key.Y).ToArray();
-        // Live extraction may use smaller bounded parts to avoid waiting on
-        // one unusually dense column. Legacy callers retain four-part parity.
-        int maxParts=source.TryGetValue("max_parts",out var partLimit)
+        // For a live canonical upload, the real terrain transaction will
+        // clip its current parents. Do not make the closest column wait for
+        // unrelated extraction or a redundant all-column ground cut.
+        // All other callers retain their original batch and ground contract.
+        LiveSectionMode=source.TryGetValue("live_sections",out var live)&&live.AsBool()&&
+            source.ContainsKey("bundle")&&source.ContainsKey("source_columns")&&source.ContainsKey("max_parts")&&
+            !(source.TryGetValue("provisional",out var forecast)&&forecast.AsBool());
+        int maxParts=LiveSectionMode?ordered.Length:source.TryGetValue("max_parts",out var partLimit)
             ?System.Math.Clamp(partLimit.AsInt32(),1,8):4;
         // Live batches are dispatched in group order. Start with columns near
         // the player, while retaining the legacy order for callers that do not
@@ -206,7 +213,7 @@ public partial class SurfaceBatch : RefCounted
             }
             if (i == 0) ground = part.TryGetValue("ground", out var g) ? g.AsGodotDictionary() : new();
         }
-        if (ground.Count == 0) return Invalid("Missing complete original-ground subtraction");
+        if (RequiresGroundPreparation&&ground.Count == 0) return Invalid("Missing complete original-ground subtraction");
         cells.Sort((a, b) =>
         {
             var ka = a["key"].AsVector3I(); var kb = b["key"].AsVector3I();
