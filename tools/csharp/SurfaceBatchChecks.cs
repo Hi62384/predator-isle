@@ -171,7 +171,8 @@ internal static class SurfaceBatchChecks
             var request=new D{["columns"]=columns,["source_columns"]=columns.Duplicate(),
                 ["bundle"]=new D(),["max_parts"]=2,["focus"]=new Vector3(-5800,35,485)};
             D Product(D part,A cells)=>new D{["valid"]=true,["owned_columns"]=part["columns"],
-                ["columns"]=columns,["cells"]=cells,["ground"]=new D{["original"]=true}};
+                ["columns"]=columns,["cells"]=cells,["ground"]=new D{["original"]=true},
+                ["surface_y_ranges"]=new D{[Column(part)]=new Vector2I(-1,0)}};
             Vector2I Column(D part)=>part["columns"].AsGodotDictionary().Keys.First().AsVector2I();
             D Cell(Vector2I column,int y)=>new D{["key"]=new Vector3I(column.X,y,column.Y),["valid"]=true,
                 ["groups"]=new D{["ground"]=new D()},["collision_faces"]=new[]{Vector3.Zero,Vector3.Right,Vector3.Forward},
@@ -199,6 +200,14 @@ internal static class SurfaceBatchChecks
             first=sections.take();a=Column(first);onlyA=new D{[a]=true};var incomplete=Cell(a,0);incomplete.Remove("frontiers");
             require(sections.accept(51,8,0,Product(first,new A{incomplete}))&&!sections.TrySection(onlyA,out _),
                 "Local section accepted a missing frontier product");
+            require(sections.configure(52,8,request),"Truncated endpoint fixture could not reset");
+            first=sections.take();a=Column(first);onlyA=new D{[a]=true};
+            require(sections.accept(52,8,0,Product(first,new A{Cell(a,0)}))&&!sections.TrySection(onlyA,out _),
+                "Contiguous product without its measured lower endpoint was certified.");
+            require(sections.configure(53,8,request),"Truncated upper endpoint fixture could not reset");
+            first=sections.take();a=Column(first);onlyA=new D{[a]=true};
+            require(sections.accept(53,8,0,Product(first,new A{Cell(a,-1)}))&&!sections.TrySection(onlyA,out _),
+                "Contiguous product without its measured upper endpoint was certified.");
             require(!CaveStreamer.LocalTargetCovered(columns,new D{[firstColumn]=true},new D()),
                 "Local transaction accepted a missing retained predecessor");
             require(CaveStreamer.LocalTargetCovered(columns,new D{[firstColumn]=true},new D{[secondColumn]=true}),

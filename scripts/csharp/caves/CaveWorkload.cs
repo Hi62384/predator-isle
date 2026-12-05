@@ -712,12 +712,18 @@ public partial class CaveWorkload : RefCounted
             if (!field.Call("measure_surface",extraction).AsBool()) return Failure("Invalid measured surface bounds");
             if(trace)GD.Print($"CAVE_PORTAL_MEASURE ms={(Time.GetTicksUsec()-measureStart)/1000.0:F1} columns={extraction.Count}");
             field.Set("surface_columns",columns.Duplicate());
-            var result = new A();
+            var result = new A();var surfaceRanges=new D();
             foreach (var item in extraction.Keys)
             {
                 CaveJobCancellation.Checkpoint();
                 var column = item.AsVector2I(); var limits = field.Get("surface_limits").AsGodotDictionary()[column].AsVector2();
-                for (int y = (int)Math.Floor((double)limits.X/64)-1; y <= (int)Math.Floor((double)limits.Y/64); y++)
+                // Record the measured endpoints, independently of the
+                // number of meshes emitted. A contiguous but truncated
+                // product must never certify a local entrance section.
+                int firstY=(int)Math.Floor((double)limits.X/64)-1;
+                int lastY=(int)Math.Floor((double)limits.Y/64);
+                surfaceRanges[column]=new Vector2I(firstY,lastY);
+                for (int y = firstY; y <= lastY; y++)
                 {
                     CaveJobCancellation.Checkpoint();
                     var key = new Vector3I(column.X,y,column.Y);ulong phase=trace?Time.GetTicksUsec():0;
@@ -776,7 +782,7 @@ public partial class CaveWorkload : RefCounted
                     }
                     if(valid)oceanSamples[column]=heights;
                 }
-            return new D { ["valid"] = true, ["cells"] = result, ["ground"] = ground, ["columns"] = columns, ["owned_columns"] = extraction,["ocean_ground_columns"]=oceanSamples };
+            return new D { ["valid"] = true, ["cells"] = result, ["ground"] = ground, ["columns"] = columns, ["owned_columns"] = extraction,["surface_y_ranges"]=surfaceRanges,["ocean_ground_columns"]=oceanSamples };
         }
         finally { ClearSurface(); }
     }

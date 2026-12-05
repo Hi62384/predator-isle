@@ -47,6 +47,16 @@ jobs:
           XML
           dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
           bash .github/scripts/import-godot.sh "$ENGINE" . data/ci-godot-import.log
+      - name: Verify independently ready production columns and ocean exclusion parity
+        run: |
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- parallel-entrance-production eight-entrance-parts
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- cave-ocean-publication
+      - name: Reproduce the Rocky Coast startup and retain its timing evidence
+        run: |
+          set -o pipefail
+          trap 'test ! -f data/csharp_check_live-procedural-cave_latest.json || cp data/csharp_check_live-procedural-cave_latest.json data/ci-live-rocky-cave.json' EXIT
+          rm -f data/csharp_check_live-procedural-cave_latest.json
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy --max-fps 60 res://tools/csharp/migration_checks.tscn -- live-rocky-cave trace 2>&1 | tee data/ci-live-rocky-cave.log
       - name: Verify baked startup maps match live deterministic generation
         run: |
           "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- verify-startup-caves
@@ -76,5 +86,7 @@ jobs:
             data/csharp_check_cave-quality_latest.json
             data/ci-godot-import*.log
             data/csharp_check_live-procedural-cave_latest.json
+            data/ci-live-rocky-cave.json
+            data/ci-live-rocky-cave.log
             ${{ runner.temp }}/cave-survey/
           if-no-files-found: warn

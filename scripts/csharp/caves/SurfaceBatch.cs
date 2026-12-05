@@ -148,11 +148,19 @@ public partial class SurfaceBatch : RefCounted
         if(failure.Length!=0||selected.Count==0||!request.TryGetValue("source_columns",out var source)||
             !selected.Keys.All(source.AsGodotDictionary().ContainsKey))return false;
         var ordered=new List<D>();var covered=new HashSet<Vector2I>();
-        var ys=new Dictionary<Vector2I,List<int>>();var hasGround=new HashSet<Vector2I>();
+        var ys=new Dictionary<Vector2I,List<int>>();var ranges=new Dictionary<Vector2I,Vector2I>();var hasGround=new HashSet<Vector2I>();
         foreach(var raw in received.Values)
         {
             var part=raw.AsGodotDictionary();var owned=part["owned_columns"].AsGodotDictionary();
             if(!selected.Keys.Any(owned.ContainsKey))continue;
+            if(!part.TryGetValue("surface_y_ranges",out var rawRanges)||rawRanges.VariantType!=Variant.Type.Dictionary)return false;
+            var measured=rawRanges.AsGodotDictionary();
+            foreach(var rawColumn in selected.Keys)
+            {
+                if(!owned.ContainsKey(rawColumn))continue;
+                if(!measured.TryGetValue(rawColumn,out var range)||range.VariantType!=Variant.Type.Vector2I||
+                    !ranges.TryAdd(rawColumn.AsVector2I(),range.AsVector2I()))return false;
+            }
             foreach(var item in part["cells"].AsGodotArray())
             {
                 var cell=item.AsGodotDictionary();var key=cell["key"].AsVector3I();var column=new Vector2I(key.X,key.Z);
@@ -167,10 +175,13 @@ public partial class SurfaceBatch : RefCounted
                 if(mesh.AsGodotDictionary().Count>0)hasGround.Add(column);
             }
         }
-        if(covered.Count!=selected.Count||hasGround.Count!=selected.Count)return false;
-        foreach(var levels in ys.Values)
+        if(covered.Count!=selected.Count||hasGround.Count!=selected.Count||ranges.Count!=selected.Count)return false;
+        foreach(var (column,levels) in ys)
         {
-            levels.Sort();for(int i=1;i<levels.Count;i++)if((long)levels[i]!=((long)levels[i-1]+1))return false;
+            levels.Sort();var range=ranges[column];
+            if(range.X>range.Y||levels[0]!=range.X||levels[^1]!=range.Y||
+                (long)levels.Count!=(long)range.Y-range.X+1)return false;
+            for(int i=1;i<levels.Count;i++)if((long)levels[i]!=((long)levels[i-1]+1))return false;
         }
         foreach(var cell in ordered.OrderBy(value=>value["key"].AsVector3I().X)
             .ThenBy(value=>value["key"].AsVector3I().Y).ThenBy(value=>value["key"].AsVector3I().Z))cells.Add(cell);

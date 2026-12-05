@@ -70,7 +70,7 @@ internal static class CaveDiscoveryChecks
             GD.Print($"LOCAL_ENTRANCE_PROBE column={closest} valid={local.TryGetValue("valid",out var valid)&&valid.AsBool()} local_cells={localCells.Length} full_cells={expectedLocal.Count} identical_cells={exact}");
         }
         using var batch=new SurfaceBatch();
-        var batchRequest=new Godot.Collections.Dictionary{["columns"]=columns};
+        var batchRequest=new Godot.Collections.Dictionary{["columns"]=columns,["source_columns"]=columns.Duplicate(),["bundle"]=map};
         if(OS.GetCmdlineUserArgs().Contains("eight-entrance-parts"))
         {
             batchRequest["max_parts"]=8;
@@ -107,8 +107,31 @@ internal static class CaveDiscoveryChecks
             foreach(var key in columns.Keys)
                 require(receivedOcean.ContainsKey(key)&&expectedOcean[key].AsFloat32Array().SequenceEqual(receivedOcean[key].AsFloat32Array()),
                     "Parallel entrance ocean samples differ from the canonical serial extraction.");
+            // Consume real production products out of order. Before the
+            // complete batch can assemble, each ready column must preserve
+            // its measured vertical interval and byte-exact geometry.
+            var fullByColumn=expected["cells"].AsGodotArray().Select(raw=>raw.AsGodotDictionary())
+                .GroupBy(cell=>{var key=cell["key"].AsVector3I();return new Vector2I(key.X,key.Z);})
+                .ToDictionary(group=>group.Key,group=>group.ToDictionary(cell=>cell["key"].AsVector3I()));
+            int verifiedSections=0;
             for(int i=parts.Length-1;i>=0;i--)
+            {
                 require(batch.accept(1,1,i,results[i]),"Canonical entrance part failed or changed ownership");
+                if(batch.ExtractionComplete)continue;
+                foreach(var column in parts[i]["columns"].AsGodotDictionary().Keys)
+                {
+                    var key=column.AsVector2I();var full=fullByColumn[key];
+                    // A complete void column is not a candidate for a terrain
+                    // cut. Check only columns with actual replacement geometry.
+                    if(!full.Values.Any(cell=>cell["groups"].AsGodotDictionary().Count>0))continue;
+                    require(batch.TrySection(new D{[key]=true},out var section)&&section.Count==full.Count&&
+                        section.All(raw=>{var cell=raw.AsGodotDictionary();return full.TryGetValue(cell["key"].AsVector3I(),out var originalCell)&&
+                            GD.VarToBytes(originalCell).SequenceEqual(GD.VarToBytes(cell));}),
+                        "Ready production column could not be consumed independently with exact geometry: "+key);
+                    verifiedSections++;
+                }
+            }
+            require(verifiedSections>0,"Production parity did not exercise an independently ready column.");
             var actual=batch.assemble();require(actual["valid"].AsBool(),"Canonical entrance batch failed assembly");
             var original=expected["cells"].AsGodotArray().Select(v=>v.AsGodotDictionary()).ToDictionary(v=>v["key"].AsVector3I());
             var combined=actual["cells"].AsGodotArray().Select(v=>v.AsGodotDictionary()).ToDictionary(v=>v["key"].AsVector3I());
