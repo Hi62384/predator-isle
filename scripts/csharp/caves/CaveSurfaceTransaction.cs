@@ -52,6 +52,7 @@ public partial class CaveSurfaceTransaction : RefCounted
     private readonly TerrainCollision _collision = new();
     private Vector2I maskOrigin;
     private readonly HashSet<ulong> inheritedParents = new();
+    private Func<bool>? localPublicationFence;
     internal int StateWrites { get; private set; }
     public A records { get; set; } = new();
     public A patches { get; set; } = new();
@@ -81,7 +82,7 @@ public partial class CaveSurfaceTransaction : RefCounted
     {
         if (prepared || committed || requested_columns.Count == 0) return false;
         ulong stage=Time.GetTicksUsec();
-        records.Clear(); patches.Clear(); columns.Clear(); inheritedParents.Clear(); mask_texture = null; previous = null;
+        records.Clear(); patches.Clear(); columns.Clear(); inheritedParents.Clear(); mask_texture = null; previous = null;localPublicationFence=null;
         var predecessor=prior as CaveSurfaceTransaction;
         bool reuseMask=predecessor?.mask_texture!=null &&
             predecessor.common_vertex_projection==common_vertex_projection &&
@@ -113,9 +114,11 @@ public partial class CaveSurfaceTransaction : RefCounted
         var newShapes=new List<ConcavePolygonShape3D>();
         foreach (var raw in replacements)
         {
-            if (raw.VariantType != Variant.Type.Object || raw.AsGodotObject() is not MeshInstance3D node || !GodotObject.IsInstanceValid(node) || node.Mesh == null || !node.IsInsideTree()) return false;
+            if (raw.VariantType != Variant.Type.Object || raw.AsGodotObject() is not MeshInstance3D node || !GodotObject.IsInstanceValid(node) || node.Mesh == null || !node.IsInsideTree() || node.IsQueuedForDeletion()) return false;
             var body = node.GetNodeOrNull<StaticBody3D>("CaveCollision"); bool retained = prior is CaveSurfaceTransaction current && current.committed && current.patches.Contains(raw);
             if (body == null || (!retained && (body.CollisionLayer != 0 || node.Visible))) return false;
+            if(!retained&&node.GetParent() is CaveStreamer stream)
+                localPublicationFence??=stream.CaptureLocalPublicationFence(requested_columns);
             patches.Add(node);
         }
         if (patches.Count == 0) return false;
@@ -134,6 +137,11 @@ public partial class CaveSurfaceTransaction : RefCounted
                 stage=PreparationStage("inherited_parent",stage);
                 continue;
             }
+            // A successor with a different cut mask still owns the original
+            // baseline of this exact parent. Do not restore its original mesh
+            // collider and immediately replace it again in the same commit.
+            if(inherited.Count>0&&inherited["transform"].AsTransform3D()==node.GlobalTransform)
+                inheritedParents.Add(node.GetInstanceId());
             var originalOverride = inherited.Count == 0 ? node.GetSurfaceOverrideMaterial(0) : inherited["original_override"].As<Material>();
             var material = originalOverride ?? node.Mesh.SurfaceGetMaterial(0); if (material is not ShaderMaterial source) return false;
             var shader = ParentCut.shader(source.Shader, common_vertex_projection); if (shader == null) return false;
@@ -212,7 +220,7 @@ public partial class CaveSurfaceTransaction : RefCounted
     {
         if (!prepared || committed) return false;
         if(NativePreparation is {Ready:false})return false;
-        return InputsCurrent();
+        return InputsCurrent()&&(localPublicationFence is null||localPublicationFence());
     }
     // On-demand observation only: do not collect, dispatch or join the native
     // ticket, and do not apply any visual/physics state while diagnosing a wait.
@@ -222,10 +230,12 @@ public partial class CaveSurfaceTransaction : RefCounted
         {
             var native=NativePreparation;
             bool inputsCurrent=InputsCurrent();
+            bool rimReady=localPublicationFence is null||localPublicationFence();
             return new D
             {
                 ["prepared"]=prepared,["committed"]=committed,["inputs_current"]=inputsCurrent,
-                ["ready"]=prepared&&!committed&&(native is null||native.Ready)&&inputsCurrent,
+                ["ready"]=prepared&&!committed&&(native is null||native.Ready)&&inputsCurrent&&rimReady,
+                ["local_rim_ready"]=rimReady,
                 ["native_ticket"]=native is not null,["native_complete"]=native?.Complete??true,
                 ["native_ready"]=native?.Ready??true,["native_cancelled"]=native?.Cancelled??false,
                 ["native_error"]=native?.Error??"",["native_shape_references"]=native?.Shapes.Length??0,
@@ -239,9 +249,9 @@ public partial class CaveSurfaceTransaction : RefCounted
         {
             using var value=records[i];using var record=value.AsGodotDictionary();
             var node=record["node"].As<MeshInstance3D>();using var mesh=record["mesh"];
-            if(!GodotObject.IsInstanceValid(node)||node.Mesh!=mesh.As<Mesh>()||node.GlobalTransform!=record["transform"].AsTransform3D())return false;
+            if(!GodotObject.IsInstanceValid(node)||node.IsQueuedForDeletion()||node.Mesh!=mesh.As<Mesh>()||node.GlobalTransform!=record["transform"].AsTransform3D())return false;
         }
-        foreach (var value in patches) { var node = value.As<MeshInstance3D>(); if (!GodotObject.IsInstanceValid(node) || node.Mesh == null) return false; } return true;
+        foreach (var value in patches) { var node = value.As<MeshInstance3D>(); if (!GodotObject.IsInstanceValid(node) || node.IsQueuedForDeletion() || node.Mesh == null) return false; } return true;
     }
     public void restore_node(D record)
     {
@@ -323,11 +333,11 @@ public partial class CaveSurfaceTransaction : RefCounted
             foreach (var value in previous.Get("patches").AsGodotArray()) { var node = value.As<MeshInstance3D>(); if (GodotObject.IsInstanceValid(node) && !patches.Contains(value)) { SetPatchState(node, false, 0); } }
             previous.Set("committed", false);
         }
-        previous = null; committed = true; return true;
+        previous = null; localPublicationFence=null; committed = true; return true;
     }
     public void reset()
     {
-        CancelPreparation();
+        CancelPreparation();localPublicationFence=null;
         if(committed)for(int i=0;i<records.Count;i++)
         {
             using var value=records[i];using var record=value.AsGodotDictionary();
@@ -347,7 +357,7 @@ public partial class CaveSurfaceTransaction : RefCounted
         if(committed)throw new InvalidOperationException("Restore the committed cave cut before releasing its owner references.");
         if(NativePreparation is {Complete:false})throw new InvalidOperationException("Join native cave preparation before releasing transaction references.");
         records.Clear();patches.Clear();columns.Clear();inheritedParents.Clear();
-        mask_texture=null;previous=null;NativePreparation=null;prepared=false;
+        mask_texture=null;previous=null;NativePreparation=null;localPublicationFence=null;prepared=false;
     }
     public void release_node(MeshInstance3D node) { using var record=baseline(node);if(record.Count>0)restore_node(record); }
     public A materials() { var result = new A(); if (committed) foreach (var value in records) result.Add(value.AsGodotDictionary()["material"]); return result; }

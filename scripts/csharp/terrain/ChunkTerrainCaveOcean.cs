@@ -20,6 +20,11 @@ public partial class ChunkTerrain
     internal long CaveOceanRevision=>oceanCaveRevision;
     private D oceanCavePending=new();
     private bool oceanCavePendingReady;
+    // Scratch set for the per-frame reconciliation; never transfer it to the
+    // published set. Explicit publication keeps its own transactional set.
+    private readonly HashSet<Vector2I> oceanReconcileColumns=new();
+    private ulong oceanMaskMaterialId;
+    private int oceanMaskLookupSize;
     private Image? oceanLand;
     private ImageTexture? oceanLandTexture;
     private Image? oceanLookup;
@@ -51,12 +56,40 @@ public partial class ChunkTerrain
         return true;
     }
 
-    private bool HasPublishedOceanCaveCells()
+    private void AddLiveCaveOceanColumns(HashSet<Vector2I> cells)
     {
-        if(_cave_streamer is null)return false;
-        foreach(var key in _cave_streamer._cells.Keys)
-            if(CaveCellTouchesOcean(key.AsVector3I()))return true;
-        return false;
+        if(_cave_streamer is null)return;
+        using var surfaceKeys=(Godot.Collections.Array)_cave_streamer._surface_columns.Keys;
+        foreach(var key in surfaceKeys)cells.Add(key.AsVector2I());
+        using var interiorKeys=(Godot.Collections.Array)_cave_streamer._cells.Keys;
+        foreach(var raw in interiorKeys)
+        {
+            var cell=raw.AsVector3I();
+            if(CaveCellTouchesOcean(cell))cells.Add(new Vector2I(cell.X,cell.Z));
+        }
+    }
+
+    private void BindCaveOceanMask(ShaderMaterial material)
+    {
+        if(oceanLookupTexture is not null&&oceanLandTexture is not null)
+        {
+            material.SetShaderParameter("cave_ground_height",oceanLandTexture);
+            material.SetShaderParameter("cave_ground_lookup",oceanLookupTexture);
+        }
+        material.SetShaderParameter("cave_ground_lookup_size",oceanMaskLookupSize);
+        oceanMaskMaterialId=material.GetInstanceId();
+    }
+
+    private void ClearCaveOceanMask(ShaderMaterial material)
+    {
+        oceanPublishedCells.Clear();oceanCaveSlots.Clear();LastCaveOceanTilesWritten=0;
+        oceanLand=null;oceanLandTexture=null;oceanLookup=null;oceanLookupTexture=null;
+        oceanMaskLookupSize=0;oceanCaveNeedsRefresh=false;
+        // Drop the material's references too, after disabling the lookup.
+        material.SetShaderParameter("cave_ground_lookup_size",0);
+        material.SetShaderParameter("cave_ground_height",default(Variant));
+        material.SetShaderParameter("cave_ground_lookup",default(Variant));
+        oceanMaskMaterialId=material.GetInstanceId();
     }
 
     // Match the shader's unsigned arithmetic exactly, including negative
@@ -86,22 +119,35 @@ public partial class ChunkTerrain
     {
         if(authority_only || _water?.Mesh is not PlaneMesh plane || plane.Material is not ShaderMaterial material)
             return true;
-        var cells=new HashSet<Vector2I>(requested.Keys.Select(key=>key.AsVector2I()));
-        // Keep exclusions for existing mouths until their replacement has
-        // actually committed, even for disjoint publication transactions.
-        if(_cave_streamer is not null)
+        using var requestedKeys=(Godot.Collections.Array)requested.Keys;
+        var cells=new HashSet<Vector2I>(requestedKeys.Select(key=>key.AsVector2I()));
+        AddLiveCaveOceanColumns(cells);
+        // Retain already-warmed, still-requested masks across interleaved
+        // interior publications, without making a local cell wait for an
+        // unrelated unsampled entrance or a previous configuration revision.
+        using var pendingKeys=(Godot.Collections.Array)oceanCavePending.Keys;
+        foreach(var raw in pendingKeys)
         {
-            foreach(var key in _cave_streamer._surface_columns.Keys)cells.Add(key.AsVector2I());
-            // An ordinary cave cell can expose the global ocean far from any
-            // entrance. Retain each already-published sea-level column while
-            // preparing the new cell's exclusion.
-            foreach(var key in _cave_streamer._cells.Keys)
-            {
-                var cell=key.AsVector3I();
-                if(CaveCellTouchesOcean(cell))cells.Add(new Vector2I(cell.X,cell.Z));
-            }
+            var column=raw.AsVector2I();
+            if(oceanPublishedCells.Contains(column)&&oceanCaveSamples.ContainsKey(column))cells.Add(column);
         }
-        if(cells.Count==0)return true;
+        return PublishCaveOceanMask(cells,material);
+    }
+
+    private bool PublishCaveOceanMask(HashSet<Vector2I> cells,ShaderMaterial material)
+    {
+        if(cells.Count==0)
+        {
+            if(oceanPublishedCells.Count>0||oceanMaskLookupSize!=0||oceanMaskMaterialId!=material.GetInstanceId())ClearCaveOceanMask(material);
+            return true;
+        }
+        if(!oceanCaveNeedsRefresh&&oceanPublishedCells.SetEquals(cells)&&oceanLookupTexture is not null&&oceanLandTexture is not null)
+        {
+            if(oceanMaskMaterialId!=material.GetInstanceId())BindCaveOceanMask(material);
+            return true;
+        }
+        if(oceanMaskMaterialId!=material.GetInstanceId()&&oceanLookupTexture is not null&&oceanLandTexture is not null)
+            BindCaveOceanMask(material);
         foreach(var cell in cells.OrderBy(p=>p.X).ThenBy(p=>p.Y))
         {
             if(oceanCaveSamples.ContainsKey(cell))continue;
@@ -116,7 +162,6 @@ public partial class ChunkTerrain
             // Sample one column per call to avoid an unbounded publication stall.
             return false;
         }
-        if(!oceanCaveNeedsRefresh&&oceanPublishedCells.SetEquals(cells))return true;
         var ordered=cells.OrderBy(p=>p.X).ThenBy(p=>p.Y).ToArray();
         var table=CaveOceanTable(ordered);
         const int columnsPerRow=32;
@@ -138,13 +183,17 @@ public partial class ChunkTerrain
         int previousRows=oceanLand is null?0:oceanLand.GetHeight()/8;
         int atlasHeight=Math.Max(requiredRows,previousRows)*8;
         if(table.Length==0||atlasHeight>16384)return false;
-        var next=Image.CreateEmpty(columnsPerRow*8,atlasHeight,false,Image.Format.Rf);
-        if(oceanLand is not null)
+        // Retirement-only updates change the sparse lookup, not the retained
+        // height pixels. Reuse the immutable height texture in that case.
+        bool rewriteHeights=oceanCaveNeedsRefresh||oceanLand is null||oceanLandTexture is null||
+            ordered.Any(cell=>!oceanPublishedCells.Contains(cell));
+        var next=rewriteHeights?Image.CreateEmpty(columnsPerRow*8,atlasHeight,false,Image.Format.Rf):oceanLand!;
+        if(rewriteHeights&&oceanLand is not null)
             next.BlitRect(oceanLand,new Rect2I(0,0,oceanLand.GetWidth(),oceanLand.GetHeight()),Vector2I.Zero);
         int written=0;
         foreach(var cell in ordered)
         {
-            if(!oceanCaveNeedsRefresh&&oceanPublishedCells.Contains(cell))continue;
+            if(!oceanCaveNeedsRefresh&&oceanLand is not null&&oceanLandTexture is not null&&oceanPublishedCells.Contains(cell))continue;
             int index=slots[cell];var offset=new Vector2I(index%columnsPerRow,index/columnsPerRow)*8;var values=oceanCaveSamples[cell];
             for(int z=0;z<8;z++)for(int x=0;x<8;x++)next.SetPixel(offset.X+x,offset.Y+z,new Color(values[x+z*8],0,0));
             written++;
@@ -156,15 +205,15 @@ public partial class ChunkTerrain
             int index=table[slot];var cell=ordered[index];
             lookup.SetPixel(slot,0,new Color(cell.X,cell.Y,slots[cell],1));
         }
-        var texture=ImageTexture.CreateFromImage(next);
+        var texture=rewriteHeights?ImageTexture.CreateFromImage(next):oceanLandTexture!;
         var lookupTexture=ImageTexture.CreateFromImage(lookup);
-        material.SetShaderParameter("cave_ground_height",texture);
-        material.SetShaderParameter("cave_ground_lookup",lookupTexture);
-        material.SetShaderParameter("cave_ground_lookup_size",table.Length);
         // Publish all uniforms in this main-thread call before the matching
-        // entrance transaction can expose its cut.
+        // entrance transaction can expose its cut. Do not hand the reusable
+        // reconciliation scratch set to the published state.
         oceanLand=next;oceanLandTexture=texture;oceanLookup=lookup;oceanLookupTexture=lookupTexture;
-        oceanPublishedCells=cells;oceanCaveSlots=slots;LastCaveOceanTilesWritten=written;oceanCaveNeedsRefresh=false;
+        oceanMaskLookupSize=table.Length;
+        BindCaveOceanMask(material);
+        oceanPublishedCells=new HashSet<Vector2I>(cells);oceanCaveSlots=slots;LastCaveOceanTilesWritten=written;oceanCaveNeedsRefresh=false;
         foreach(var old in oceanCaveSamples.Keys.Where(key=>!cells.Contains(key)).Take(Math.Max(0,oceanCaveSamples.Count-256)).ToArray())
             oceanCaveSamples.Remove(old);
         return true;
@@ -176,19 +225,20 @@ public partial class ChunkTerrain
         oceanCavePending=columns.Duplicate();oceanCavePendingReady=false;
     }
 
-    private void UpdateCaveOceanMask()
+    internal void UpdateCaveOceanMask()
     {
-        if(_cave_streamer is null)return;
-        if(oceanCavePending.Count>0&&!oceanCavePendingReady)
-            oceanCavePendingReady=PrepareCaveOceanMask(oceanCavePending);
-        if(_cave_streamer._surface_columns.Count!=0||HasPublishedOceanCaveCells())
-        {
-            if(oceanCaveNeedsRefresh)PrepareCaveOceanMask(_cave_streamer._surface_columns);
-            return;
-        }
-        if(oceanCavePending.Count>0||oceanPublishedCells.Count==0)return;
-        if(_water?.Mesh is PlaneMesh plane&&plane.Material is ShaderMaterial material)
-            material.SetShaderParameter("cave_ground_lookup_size",0);
-        oceanPublishedCells.Clear();oceanCaveSlots.Clear();LastCaveOceanTilesWritten=0;oceanLand=null;oceanLandTexture=null;oceanLookup=null;oceanLookupTexture=null;
+        if(_cave_streamer is null||authority_only||_water?.Mesh is not PlaneMesh plane||plane.Material is not ShaderMaterial material)return;
+        // The previous ready flag only described the last requested mask.
+        // It did not detect cells retired while other mouths stayed resident,
+        // or masks replaced by an interleaved interior publication.
+        var cells=oceanReconcileColumns;cells.Clear();
+        AddLiveCaveOceanColumns(cells);
+        using var pendingKeys=(Godot.Collections.Array)oceanCavePending.Keys;
+        foreach(var key in pendingKeys)cells.Add(key.AsVector2I());
+        if(oceanCavePendingReady&&!oceanCaveNeedsRefresh&&oceanMaskMaterialId==material.GetInstanceId()&&
+            oceanPublishedCells.SetEquals(cells)&&(cells.Count>0?oceanLookupTexture is not null&&oceanLandTexture is not null:oceanMaskLookupSize==0))return;
+        // Prewarm one missing sample column per call, preserving the previous
+        // bound mask until the whole requested replacement is actually ready.
+        oceanCavePendingReady=PublishCaveOceanMask(cells,material);
     }
 }
