@@ -113,11 +113,11 @@ internal static class SurfaceBatchChecks
             require(reordered.configure(54,8,new D{["columns"]=columns,["max_parts"]=5,["bundle"]=new D()}),
                 "Mouth priority fixture failed to configure");
             var first=reordered.take();var firstOwned=first["columns"].AsGodotDictionary();
-            var mouth=new Vector2I(4,0);
-            require(reordered.PrioritizePendingColumn(mouth),"Undispatched mouth could not be prioritized");
+            var mouthColumn=new Vector2I(4,0);
+            require(reordered.PrioritizePendingColumn(mouthColumn),"Undispatched mouth could not be prioritized");
             var second=reordered.take();
-            require(second["columns"].AsGodotDictionary().ContainsKey(mouth),"Mouth did not become the next dispatched part");
-            require(!reordered.PrioritizePendingColumn(mouth),"Already dispatched mouth part could move");
+            require(second["columns"].AsGodotDictionary().ContainsKey(mouthColumn),"Mouth did not become the next dispatched part");
+            require(!reordered.PrioritizePendingColumn(mouthColumn),"Already dispatched mouth part could move");
             require(reordered.accept(54,8,0,new D{["valid"]=true,["owned_columns"]=firstOwned,
                 ["columns"]=columns,["cells"]=new A()}),"Reprioritization invalidated an in-flight part index");
         }
