@@ -291,7 +291,20 @@ jobs:
           if any(row['holes'] for runs in rows.values() for row in runs):
               raise SystemExit('Terrain coverage regression')
           if sys.argv[2]=='pre-overhaul':
-              for key in ('render_width_metres','initial_requested_tiles','requested_tiles','distance_metres'):
+              # Physical ownership and minimum visual/collision resolution
+              # are audited over the complete base layout in the C# fixture.
+              # Extra cave refinements may change the physical node count,
+              # not the required base footprint or its quality. Continue
+              # requiring every actual requested owner to be published.
+              for runs in rows.values():
+                  for row in runs:
+                      if (row['initial_active_tiles']!=row['initial_requested_tiles'] or
+                          row['final_active_tiles']!=row['requested_tiles']):
+                          raise SystemExit('Incomplete actual terrain ownership')
+                      for key in ('initial_base_layout_sha256','final_base_layout_sha256'):
+                          if len(row[key])!=64:
+                              raise SystemExit('Missing current-layout physical coverage audit')
+              for key in ('render_width_metres','initial_base_layout_sha256','final_base_layout_sha256','distance_metres'):
                   values={row[key] for runs in rows.values() for row in runs}
                   if len(values)!=1:
                       raise SystemExit(f'Non-equivalent current-layout workload: {key}={values}')

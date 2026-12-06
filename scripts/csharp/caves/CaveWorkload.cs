@@ -49,6 +49,11 @@ public partial class CaveWorkload : RefCounted
         internal bool PublishedLocal;
         internal int RegionIndex,ConnectionIndex,EntranceIndex;
         internal readonly A Regions=new(),Edges=new(),Entrances=new();
+        // Work may finish center-first, but the canonical graph and field
+        // must always be compiled and serialized in the original row order.
+        internal readonly D[] OrderedRegions=new D[(halo*2+1)*(halo*2+1)];
+        internal Vector2I RowMajorAt(int index)=>Cell+new Vector2I(index%Width-Halo,index/Width-Halo);
+        internal int RowMajorSlot(Vector2I key)=>(key.Y-Cell.Y+Halo)*Width+key.X-Cell.X+Halo;
         internal D? Bundle;
         internal Vector2I At(int index)
         {
@@ -64,7 +69,7 @@ public partial class CaveWorkload : RefCounted
                 if(Math.Max(Math.Abs(x),Math.Abs(z))!=radius)continue;
                 if(remaining--==0)return Cell+new Vector2I(x,z);
             }
-            return Cell+new Vector2I(index%Width-Halo,index/Width-Halo);
+            return RowMajorAt(index);
         }
     }
     private Discovery? discovery;
@@ -220,7 +225,9 @@ public partial class CaveWorkload : RefCounted
     }
     // The baked surface carries the same material channels, frontiers and collision as a streamed portal.
     internal static string EntrancePath(Vector3 mouth) => $"res://data/caves/entrance_{Mathf.RoundToInt(mouth.X)}_{Mathf.RoundToInt(mouth.Z)}.res";
-    internal const int EntranceGeometryRevision=1;
+    // Revision 2 uses the canonical clamped empty-bin portal field for
+    // both CPU extraction and GPU frontier parity. Reject old baked cells.
+    internal const int EntranceGeometryRevision=2;
     internal static bool HasCurrentEntranceGeometry(Resource resource)
     {
         var revision=resource.GetMeta("geometry_revision",0);
@@ -350,6 +357,15 @@ public partial class CaveWorkload : RefCounted
             var columns=request["columns"].AsGodotDictionary();
             var sourceColumns=request["source_columns"].AsGodotDictionary();
             if(!cached&&allowBuild){entranceOperation="extracting entrance cells";result=BuildEntranceSurfacePart(map,columns,sourceColumns,true);}
+            if(cached)
+            {
+                // A successful cache read already has a worker-owned terrain
+                // snapshot. Sample only the newly owned columns before its
+                // geometry is uploaded, just as the fresh extraction does.
+                entranceOperation="sampling cached entrance water mask";
+                result["owned_columns"]=sourceColumns;
+                result["ocean_ground_columns"]=SampleEntranceOceanColumns(sourceColumns);
+            }
             result["cache_hit"]=cached;result["cache_miss"]=miss;result["cache_read_ms"]=cacheMilliseconds;
             result["columns"]=columns;
             result["source_columns"]=sourceColumns;
@@ -456,13 +472,18 @@ public partial class CaveWorkload : RefCounted
                 double remaining=maxMilliseconds<=0?0:Math.Max(.01,maxMilliseconds-(Time.GetTicksUsec()-began)/1000.0);
                 if(!network.TryRegion(nextRegion,remaining,out var region))return Pending();
                 cursor.RegionIndex++;
-                cursor.Regions.Add(region);
-                AppendEntrances(region,cursor.Entrances);
+                cursor.OrderedRegions[cursor.RowMajorSlot(nextRegion)]=region;
                 continue;
             }
             if(cursor.ConnectionIndex<total)
             {
-                var here=cursor.At(cursor.ConnectionIndex++);
+                if(cursor.ConnectionIndex==0)
+                    foreach(var region in cursor.OrderedRegions)
+                    {
+                        cursor.Regions.Add(region);
+                        AppendEntrances(region,cursor.Entrances);
+                    }
+                var here=cursor.RowMajorAt(cursor.ConnectionIndex++);
                 foreach(var offset in new[]{Vector2I.Right,Vector2I.Down})
                 {
                     var other=here+offset;
@@ -762,22 +783,28 @@ public partial class CaveWorkload : RefCounted
             // Prepare the mask heights on this already-admitted worker. Each
             // parallel part owns distinct columns; the main thread can retain
             // the previous mask while it incorporates these exact samples.
-            var oceanSamples=new D();
-            if(builder is TerrainMeshBuilder oceanTerrain)
-                foreach(var item in extraction.Keys)
-                {
-                    CaveJobCancellation.Checkpoint();
-                    var column=item.AsVector2I();var heights=new float[64];bool valid=true;
-                    for(int z=0;z<8&&valid;z++)for(int x=0;x<8;x++)
-                    {
-                        double height=oceanTerrain._get_height(column.X*64.0+x*8+4,column.Y*64.0+z*8+4,false);
-                        if(!double.IsFinite(height)){valid=false;break;}
-                        heights[x+z*8]=(float)height;
-                    }
-                    if(valid)oceanSamples[column]=heights;
-                }
+            var oceanSamples=SampleEntranceOceanColumns(extraction);
             return new D { ["valid"] = true, ["cells"] = result, ["ground"] = ground, ["columns"] = columns, ["owned_columns"] = extraction,["ocean_ground_columns"]=oceanSamples };
         }
         finally { ClearSurface(); }
+    }
+
+    private D SampleEntranceOceanColumns(D columns)
+    {
+        var samples=new D();
+        if(builder is not TerrainMeshBuilder terrain)return samples;
+        foreach(var item in columns.Keys)
+        {
+            CaveJobCancellation.Checkpoint();
+            var column=item.AsVector2I();var heights=new float[64];bool valid=true;
+            for(int z=0;z<8&&valid;z++)for(int x=0;x<8;x++)
+            {
+                double height=terrain._get_height(column.X*64.0+x*8+4,column.Y*64.0+z*8+4,false);
+                if(!double.IsFinite(height)){valid=false;break;}
+                heights[x+z*8]=(float)height;
+            }
+            if(valid)samples[column]=heights;
+        }
+        return samples;
     }
 }

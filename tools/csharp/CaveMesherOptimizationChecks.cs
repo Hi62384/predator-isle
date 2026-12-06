@@ -141,6 +141,36 @@ internal static class CaveMesherOptimizationChecks
                     "Reusing a portal bin changed its scalar or geological controller");
             }
             }
+            // Test the missing sparse-bin path independently of renderer
+            // availability, including rounding near the truncated Far field.
+            var emptyPoint=new Vector3(1024,10,-1024);
+            require(!portal.TryGetBin(portal.bin_cell(emptyPoint),out _),"Empty-bin regression fixture has geometry");
+            foreach(bool rounded in new[]{false,true})
+            {
+                portal.RoundEntrance=rounded;
+                foreach(double surface in new[]{double.NaN,-30.0,10.0,13.5,14.0,14.5,180.0})
+                {
+                    double exact=portal.SampleWithSurfaceHeight(emptyPoint,surface,out int exactOwner);
+                    double sparse=portal.SampleWithoutFeatures(emptyPoint,surface,out int sparseOwner);
+                    require(exact==sparse&&exactOwner==sparseOwner,"Empty portal bin changed canonical distance or owner");
+                }
+            }
+            portal.RoundEntrance=true;
+            portal.top_height=Callable.From<double,double,double>((x,z)=>57);
+            portalNative.capture_boundary_values=true;
+            portalNative.build(portal,Vector3I.Zero,2);
+            require(portalNative.boundary_values.Count==6,"Portal mesher omitted frontier samples");
+            for(int face=0;face<6;face++)
+            {
+                var values=portalNative.boundary_values[face].AsFloat32Array();
+                for(int y=0;y<33;y++)for(int x=0;x<33;x++)
+                {
+                    float edge=face%2==0?0:64;
+                    var point=face<2?new Vector3(edge,x*2,y*2):
+                        face<4?new Vector3(x*2,edge,y*2):new Vector3(x*2,y*2,edge);
+                    require(values[x+y*33]==(float)portal.sample(point),"Sparse portal frontier differs from canonical field");
+                }
+            }
             portal.include_surface_air=false;
             portalNative.build(portal,Vector3I.Zero,4);
             require(portalNative.SurfaceColumnEvaluations==0&&

@@ -249,7 +249,7 @@ internal static class CaveLiveOverhaulCheck
             }
         }
         if(capture)await Capture("published");
-        require(firstGround==0||opened-firstGround<=3000,$"Generated opening appeared too late relative to visible ground: opening_ms={opened-started}, ground_ms={(firstGround==0?-1L:(long)(firstGround-started))}, cache={Json.Stringify(stream.EntranceCacheProfile)}");
+        require(firstGround==0||opened-firstGround<=3000,$"Generated opening appeared too late relative to visible ground: opening_ms={opened-started}, ground_ms={(firstGround==0?-1L:(long)(firstGround-started))}, cache={Json.Stringify(stream.EntranceCacheProfile)}, entrance={Json.Stringify(stream.EntranceDiagnostics)}");
         int frames=0;ulong settledDeadline=opened+30000;
         while(terrain._active_chunks.Count==0||terrain.UncoveredCaveBorderSegments>0||terrain.HasCavePreviewOverlap)
         {
