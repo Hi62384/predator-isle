@@ -139,6 +139,13 @@ internal static class TerrainSchedulingRepairChecks
             "Single-worker streaming lost fair admission after urgent ground completed.");
         for(int capacity=2;capacity<=8;capacity++)
         {
+            for(int runnable=0;runnable<=5;runnable++)
+            {
+                int demand=TerrainWorkerAllocation.CaveReservation(capacity,true,false,true,false,true,true,
+                    runnableEntranceLanes:runnable);
+                require(demand==Math.Min(Math.Min(4,capacity-1),Math.Max(1,runnable)),
+                    "Idle cave reservation displaced runnable terrain work or exceeded shared capacity.");
+            }
             int cave=TerrainWorkerAllocation.CaveReservation(capacity,true,false,true,false,true,true);
             require(cave==Math.Min(4,capacity-1)&&capacity-cave>=1,
                 "A pending entrance failed to share spare workers with nonurgent terrain.");

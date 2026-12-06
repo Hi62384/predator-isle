@@ -253,7 +253,8 @@ internal static class CaveParentReadinessChecks
             }
             using var columns=new D{[Vector2I.Zero]=true};
             var initial=first??throw new InvalidOperationException("Missing broad-phase fixture parent");
-            using var source=new D{["node"]=initial,["mesh"]=carrier,["origin"]=initial.GlobalPosition};
+            using var source=new D{["node"]=initial,["mesh"]=carrier,["origin"]=initial.GlobalPosition,
+                ["owned_regions"]=owned.Duplicate(true)};
             using var sources=new D{[Vector3I.Zero.ToString()]=source};using var snapshot=new D{["sources"]=sources};
             for(int warm=0;warm<3;warm++)
                 require(ExhaustiveMatches(snapshot,proposed,columns)&&renderer.matches(snapshot,proposed,columns),
@@ -272,6 +273,13 @@ internal static class CaveParentReadinessChecks
             initial.GlobalPosition=Vector3.Right;SnapshotParity("origin change",false);
             initial.GlobalPosition=Vector3.Zero;initial.Basis=Basis.FromEuler(Vector3.Up*.25f);SnapshotParity("basis change",false);
             initial.Basis=Basis.Identity;
+            using(var changedOwnership=new A{new Rect2(Vector2.Zero,Vector2.One*16)})
+            {
+                initial.SetMeta("terrain_owned_regions",changedOwnership);
+                SnapshotParity("ownership changed with identical mesh and transform",false);
+                initial.SetMeta("terrain_owned_regions",owned);
+                SnapshotParity("ownership restored",true);
+            }
             using var unknown=new ArrayMesh();initial.Mesh=unknown;SnapshotParity("unknown mesh replacement",false);
             using var outside=new A{new Rect2(new Vector2(256,0),Vector2.One*64)};
             initial.SetMeta("terrain_owned_regions",outside);
@@ -381,6 +389,17 @@ internal static class CaveParentReadinessChecks
             var source=sources[id].AsGodotDictionary();
             if(source["node"].AsGodotObject()!=node||source["mesh"].As<Mesh>()!=node.Mesh||
                 source["origin"].AsVector3()!=node.GlobalPosition||!node.GlobalBasis.IsEqualApprox(Basis.Identity))return false;
+            // Independent exhaustive oracle must validate the ownership
+            // rectangles as well as mesh identity and transform.
+            if(source.ContainsKey("owned_regions")!=node.HasMeta("terrain_owned_regions"))return false;
+            if(source.ContainsKey("owned_regions"))
+            {
+                var expected=source["owned_regions"].AsGodotArray();
+                var actual=node.GetMeta("terrain_owned_regions").AsGodotArray();
+                if(expected.Count!=actual.Count)return false;
+                for(int index=0;index<expected.Count;index++)
+                    if(expected[index].AsRect2()!=actual[index].AsRect2())return false;
+            }
             seen.Add(id);
         }
         return seen.Count==sources.Count;

@@ -829,47 +829,47 @@ public sealed class TerrainRingStream : IDisposable
     internal bool NextBuild(out Key key)
     {
         EnsurePriorities();
-        // Selecting a job scans both queues. Cache the sort keys for this
-        // scan: the current best is otherwise re-evaluated for every item,
-        // including its owned-region and entrance dependency lookups.
-        var ranks=new Dictionary<Key,(TerrainWorkPriority Priority,double Distance)>();
-        (TerrainWorkPriority Priority,double Distance) Rank(Key candidate)
+        // Retain just the current winner's rank. The previous per-dispatch
+        // dictionary allocated a second copy of almost the entire pending
+        // queue, even though each candidate only competes with the winner.
+        Key? best=null,forward=null;
+        TerrainWorkPriority bestRank=default,forwardRank=default;
+        double bestDistance=0,forwardDistance=0;
+        bool needForward=sprinting&&nearBuildsSinceForward>=8;
+        static bool Before(Key candidate,TerrainWorkPriority rank,double distance,
+            Key? prior,TerrainWorkPriority oldRank,double oldDistance)
         {
-            if(!ranks.TryGetValue(candidate,out var rank))
-            {rank=(Priority(candidate),LiveDistance(candidate.Patch));ranks.Add(candidate,rank);}
-            return rank;
+            if(prior is not {} previous)return true;
+            int order=rank.CompareTo(oldRank);if(order!=0)return order<0;
+            order=distance.CompareTo(oldDistance);if(order!=0)return order<0;
+            order=candidate.Patch.Key.Z.CompareTo(previous.Patch.Key.Z);if(order!=0)return order<0;
+            order=candidate.Patch.Key.Y.CompareTo(previous.Patch.Key.Y);
+            return order!=0?order<0:candidate.Patch.Key.X<previous.Patch.Key.X;
         }
-        int CompareCandidates(Key a,Key b)
+        void Consider(Key candidate,bool flight)
         {
-            var left=Rank(a);var right=Rank(b);
-            int rank=left.Priority.CompareTo(right.Priority);if(rank!=0)return rank;
-            int distance=left.Distance.CompareTo(right.Distance);if(distance!=0)return distance;
-            int level=a.Patch.Key.Z.CompareTo(b.Patch.Key.Z);if(level!=0)return level;
-            int row=a.Patch.Key.Y.CompareTo(b.Patch.Key.Y);return row!=0?row:a.Patch.Key.X.CompareTo(b.Patch.Key.X);
+            var rank=Priority(candidate);double distance=LiveDistance(candidate.Patch);
+            if(Before(candidate,rank,distance,best,bestRank,bestDistance))
+            {best=candidate;bestRank=rank;bestDistance=distance;}
+            if(needForward&&flight&&candidate.Patch.Key.Z==2&&
+                Before(candidate,rank,distance,forward,forwardRank,forwardDistance))
+            {forward=candidate;forwardRank=rank;forwardDistance=distance;}
         }
-        Key? best=null;
         for(int index=0;index<pending.Count;)
         {
             var candidate=pending[index];
             if(!(WorkWanted(candidate)||prefetch.Contains(candidate))||HasTransferProduct(candidate))
             {pending.RemoveAt(index);continue;}
-            if(RunnableInMode(candidate)&&!LatticeJobPending(candidate)&&(best is null||CompareCandidates(candidate,best.Value)<0))best=candidate;
+            if(RunnableInMode(candidate)&&!LatticeJobPending(candidate))Consider(candidate,false);
             index++;
         }
         foreach(var candidate in flightQueue)
-            if(RunnableInMode(candidate)&&!FlightFinished(candidate)&&!LatticeJobPending(candidate)&&(best is null||CompareCandidates(candidate,best.Value)<0))best=candidate;
+            if(RunnableInMode(candidate)&&!FlightFinished(candidate)&&!LatticeJobPending(candidate))Consider(candidate,true);
         if(best is not {} selected){key=default;return false;}
         double immediateRadius=requested?.BaseSize??32;
         bool critical=Priority(selected).Tier==0||LiveDistance(selected.Patch)<=immediateRadius*immediateRadius||
             selected.Patch.Key.Z==0&&RequiredSurfaceSupport(selected.Patch);
-        if(sprinting&&!critical&&nearBuildsSinceForward>=8)
-        {
-            Key? forward=null;
-            foreach(var candidate in flightQueue)
-                if(candidate.Patch.Key.Z==2&&RunnableInMode(candidate)&&!FlightFinished(candidate)&&!LatticeJobPending(candidate)&&
-                    (forward is null||CompareCandidates(candidate,forward.Value)<0))forward=candidate;
-            if(forward is {} nextForward)selected=nextForward;
-        }
+        if(needForward&&!critical&&forward is {} nextForward)selected=nextForward;
         if(selected.Patch.Key.Z==2)nearBuildsSinceForward=0;
         else if(selected.Patch.Key.Z<=1)nearBuildsSinceForward=Math.Min(8,nearBuildsSinceForward+1);
         pending.Remove(selected);key=selected;return true;

@@ -202,9 +202,17 @@ internal static class CaveDiscoveryChecks
         require(neighbors.Count==1&&neighbors.Contains(new Vector3I(0,-2,0)),
             "Entrance preloading failed to prioritize only nearby, uncovered downward frontier cells");
         using var ground=new CaveDiscoveryFixture();
+        // Keep the entire immutable fixture configuration native-owned across
+        // repeated worker creation, disposal and GC pressure. Loading and
+        // deep-duplicating the cached preset for every producer could lose its
+        // scripted child wrappers after the previous producer was disposed.
+        using var fixtureScope=new TerrainResourceScope();
+        var config=fixtureScope.Retain(TerrainSavedConfiguration.Load<Resource>("res://config/caves/cave_settings.tres")
+            .DuplicateDeep(Resource.DeepDuplicateMode.All));
+        var registry=config.Get("biome_regions").As<Resource>()??throw new InvalidOperationException("Missing discovery fixture biome registry");
+        registry.Set("enabled",false);
         CaveWorkload Make()
         {
-            var config=GD.Load<Resource>("res://config/caves/cave_settings.tres").DuplicateDeep(Resource.DeepDuplicateMode.All);config.Get("biome_regions").As<Resource>().Set("enabled",false);
             var network=new CaveNetwork{activity=1};network.configure(new Callable(ground,"_get_height"),new Callable(ground,"water"),17);
             return new CaveWorkload{builder=ground,configuration=config,network=network,field=new PortalCaveField()};
         }
@@ -316,7 +324,10 @@ internal static class CaveDiscoveryChecks
         require(!new CaveDiscoveryCache().TryGet(cell,out _),"Different cave world scopes reused stale discovery");
         // A changed interest discards partial cursor state while retaining valid region memoization.
         incremental.discover_step(new Vector2I(3,4));var restarted=incremental.discover_step(new Vector2I(-5,-6));require(restarted["regions_ready"].AsInt32()==1,"A stale regional cursor crossed destination changes");
-        var stream=new CaveStreamer{configuration=reference.configuration.DuplicateDeep(Resource.DeepDuplicateMode.All),_surface_transaction=new CaveSurfaceTransaction{committed=true}};stream.configuration.Set("seal_stream_frontiers",false);var point=new Vector3(10,20,10);stream._cells[Vector3I.Zero]=true;
+        var stream=new CaveStreamer{configuration=fixtureScope.Retain(reference.configuration.DuplicateDeep(Resource.DeepDuplicateMode.All)),_surface_transaction=new CaveSurfaceTransaction{committed=true}};
+        try
+        {
+        stream.configuration.Set("seal_stream_frontiers",false);var point=new Vector3(10,20,10);stream._cells[Vector3I.Zero]=true;
         // The actual forecast admission path must consume completed overlap,
         // not just the normal region-transition path tested above.
         stream.RetainRegionalProducts(reference);
@@ -348,6 +359,8 @@ internal static class CaveDiscoveryChecks
         stream._discovery_pending=true;require(!stream.CanRetireSurface,"Pending graph could retire a published cut");
         stream._discovery_pending=false;require(stream.CanRetireSurface,"Completed graph could not retire an obsolete cut");
         stream._bundle["entrances"]=new Godot.Collections.Array{new Godot.Collections.Dictionary{["point"]=point,["columns"]=new Godot.Collections.Dictionary{[Vector2I.Zero]=true}}};
-        require(!stream.traversal_ready(point),"Cave traversal accepted an unpublished entrance column");stream._surface_columns[Vector2I.Zero]=true;require(stream.traversal_ready(point),"Cave traversal did not read exposure dictionary keys");stream.Free();
+        require(!stream.traversal_ready(point),"Cave traversal accepted an unpublished entrance column");stream._surface_columns[Vector2I.Zero]=true;require(stream.traversal_ready(point),"Cave traversal did not read exposure dictionary keys");
+        }
+        finally {stream._surface_transaction=null;stream.Free();}
     }
 }

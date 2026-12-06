@@ -446,7 +446,14 @@ public partial class ChunkTerrain
         {
             foreach(var old in previousEntranceSupports.Keys.Where(cave=>!caves.Contains(cave)).ToArray())previousEntranceSupports.Remove(old);
             ringStream.EntranceSupportVersion++;
-            ringStream.EntranceSupport=caves.Length==0?null:patch=>patch.Key.Z==0&&caves.Any(stream=>stream.needs_fine_surface(patch.Key));
+            // These column dictionaries are replaced whenever their demand
+            // changes. Snapshot their exact geometry once instead of crossing
+            // the Godot Variant/Keys bridge for every priority comparison.
+            var support=CaveRimSupportRegions(
+                caves.SelectMany(stream=>stream._detail_columns.Keys).Select(key=>key.AsVector2I()),
+                caves.SelectMany(stream=>stream.PendingRimColumns.Keys).Select(key=>key.AsVector2I()),0);
+            ringStream.EntranceSupport=support.Length==0?null:patch=>patch.Key.Z==0&&
+                support.Any(region=>region.Intersects(patch.Bounds));
         }
         bool protectionChanged=publicationColumnSignatures.Count!=caves.Length;
         foreach(var cave in caves)
@@ -495,11 +502,12 @@ public partial class ChunkTerrain
         bool terrainDemand=ringStream.NeedsWorker;
         bool urgentTerrain=ringStream.NeedsUrgentWorker;
         bool forecastDemand=caves.Any(stream=>stream.NeedsForecastWorker(point));
-        bool parallelDiscoveryDemand=caves.Any(stream=>stream.NeedsParallelDiscoveryWork);
+        bool parallelDiscoveryDemand=caves.Any(stream=>stream.NeedsParallelDiscoveryWork&&!stream.PreparingEntrance);
+        int entranceLanes=caves.Sum(stream=>stream.EntranceLaneDemand);
         bool caveDemand=forecastDemand||parallelDiscoveryDemand||caves.Any(stream=>stream.NeedsWorker||stream.PreparingEntrance);
         bool deepDiscovery=caves.Any(stream=>stream.DeepDiscoveryPriority(point));
         int reserve=TerrainWorkerAllocation.CaveReservation(capacity,terrainDemand,urgentTerrain,
-            caveDemand,underground||deepDiscovery,preferCaveLane,caves.Any(stream=>stream.PreparingEntrance),forecastDemand,parallelDiscoveryDemand);
+            caveDemand,underground||deepDiscovery,preferCaveLane,entranceLanes>0,forecastDemand,parallelDiscoveryDemand,entranceLanes);
         bool caveTurn=capacity==1&&reserve>0;
         int terrainReservation=terrainDemand?Math.Max(0,capacity-reserve):0;
         int caveJobs=caves.Sum(stream=>stream.job_count());

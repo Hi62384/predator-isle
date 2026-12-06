@@ -394,6 +394,28 @@ public partial class CaveStreamer : Node3D
     private Vector2 previousFocus = Vector2.Inf, flightLead;
     private ulong previousFocusTime;
     internal bool PreparingEntrance => parentCollision.HasPending || previewPending || initialUpload != null || _surface_batch?.pending() == true || _surface_request.Count > 0;
+    // Reserve only lanes that can actually run. A cached preview uses one
+    // numerical lane; a hidden upload can overlap one ground cut/cache read
+    // with its native collision lane, while a multi-part extraction may
+    // genuinely use more. Waiting for a rim is not a four-worker workload.
+    internal int EntranceLaneDemand
+    {
+        get
+        {
+            if(!PreparingEntrance)return 0;
+            int parts=0;
+            if(parallelEntrance is {} parallel&&parallel.pending())parts+=parallel.groups.Count-parallel.cursor;
+            if(_surface_batch is {} batch&&batch.pending())parts+=batch.groups.Count-batch.cursor;
+            if(parts>0)return Math.Min(4,job_count()+parts);
+            if(initialUpload is {} upload)
+            {
+                bool uploadingCells=upload.Cursor<upload.Cells.Count||upload.PendingNodes.Count>0;
+                return uploadingCells||upload.GroundBatch is {IsCompleted:false}||previewPending
+                    ?2:1;
+            }
+            return 1;
+        }
+    }
     internal bool NeedsWorker=>parentCollision.HasPending||AwaitingLocalMap||_discovery_pending||NeedsInterestCompilation||_surface_request.Count>0||
         _surface_batch?.pending()==true||_pending.Count>0&&(wasUnderground||initialUpload is not null||EntranceInStreamingRange(_surface_interest,128))||
         _detail_columns.Count>0&&initialUpload is null&&!previewPending&&
@@ -1633,11 +1655,13 @@ public partial class CaveStreamer : Node3D
     }
     public void partition_committed()
     {
-        var parents=active_parent_nodes();
+        // Only hidden replacement/rebind validation needs the entire active
+        // parent array. Ordinary disjoint publications reapply affected records.
+        using var parents=ringRebind is not null||_surface_prepared is not null?active_parent_nodes():null;
         if (ringRebind != null)
         {
             if (ringRebind.previous==_surface_transaction &&
-                _renderer.matches(new D{["sources"]=ringRebindSources!},parents,ringRebind.columns) &&
+                _renderer.matches(new D{["sources"]=ringRebindSources!},parents!,ringRebind.columns) &&
                 ringRebind.commit())
             {
                 var superseded=_surface_transaction;
@@ -1654,7 +1678,7 @@ public partial class CaveStreamer : Node3D
         {
             var request=_surface_staging["request"].AsGodotDictionary();
             bool current=_surface_prepared.previous==_surface_transaction &&
-                _renderer.matches(request["snapshot"].AsGodotDictionary(),parents,request["columns"].AsGodotDictionary());
+                _renderer.matches(request["snapshot"].AsGodotDictionary(),parents!,request["columns"].AsGodotDictionary());
             // A disjoint solid-ground publication may run while an entrance
             // prepared against older parents is still hidden. Object validity
             // alone does not prove those parents belong to the active cut.
@@ -1675,7 +1699,15 @@ public partial class CaveStreamer : Node3D
                 _rebuild_nodes=new();_rebuild_columns=new();
             }
         }
-        if(_surface_transaction!=null)foreach(var value in parents)_surface_transaction.apply_node(value.As<MeshInstance3D>());
+        if(_surface_transaction is {} activeCut)
+        {
+            if(host is ChunkTerrain terrain)activeCut.ApplyActiveParents(terrain._active_chunks);
+            else
+            {
+                using var fallback=active_parent_nodes();
+                foreach(var value in fallback)activeCut.apply_node(value.As<MeshInstance3D>());
+            }
+        }
     }
     private static void ReleaseSupersededCut(CaveSurfaceTransaction? transaction)
     {
@@ -2467,7 +2499,10 @@ public partial class CaveStreamer : Node3D
             var node=value.As<MeshInstance3D>();var tile=node.GetMeta("tile").AsVector3I();
             if(tile.Z>1||node.GetNodeOrNull<CollisionShape3D>("NearTerrainCollision/Heightfield") is not {} shape||shape.Shape is null)continue;
             using var inherited=_surface_transaction?.baseline(node)??new D();
-            if(inherited.Count>0&&inherited["transform"].AsTransform3D()==node.GlobalTransform)continue;
+            // An inherited collider can be reused only for the same mask.
+            // Appending a mouth changes the cut even if its parent has not moved.
+            if(inherited.Count>0&&_surface_transaction!.columns.RecursiveEqual(upload.Columns)&&
+                inherited["transform"].AsTransform3D()==node.GlobalTransform)continue;
             var data=node.Mesh.GetMeta("collision_data",new D()).AsGodotDictionary();
             var faces=Get(data,"ground_faces",Array.Empty<Vector3>()).AsVector3Array();
             if(faces.Length>0)inputs.Add(new(tile,node.GlobalPosition,faces));
