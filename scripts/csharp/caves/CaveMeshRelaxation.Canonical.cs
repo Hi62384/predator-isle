@@ -32,8 +32,9 @@ internal sealed partial class CaveMeshRelaxation
         {
             if(_discardedFaces.Contains(i))continue;
             var face=faces[i];var a=corners[face.A].Adjusted;var b=corners[face.B].Adjusted;var c=corners[face.C].Adjusted;
-            if(FaceCross(a,b,c).Y>0)continue;
-            if(IsTerrain(face.A,a)&&IsTerrain(face.B,b)&&IsTerrain(face.C,c))candidates.Add(i);
+            var cross=FaceCross(a,b,c);
+            if(cross.Y>0)continue;
+            if(cross.LengthSquared()==0||IsTerrain(face.A,a)&&IsTerrain(face.B,b)&&IsTerrain(face.C,c))candidates.Add(i);
         }
         if(candidates.Count==0)return;
         static (int,int) Edge(int a,int b)=>a<b?(a,b):(b,a);
@@ -76,9 +77,22 @@ internal sealed partial class CaveMeshRelaxation
                     foreach(int index in incidence)if(index!=i)other=index;
                     if(other<0||_discardedFaces.Contains(other)||!DirectedEdge(faces[other],v,u,out int d)||d==w)continue;
                     var pu=corners[u].Adjusted;var pv=corners[v].Adjusted;var pw=corners[w].Adjusted;var pd=corners[d].Adjusted;
-                    if(!IsTerrain(d,pd))continue;
                     var first=FaceCross(pv,pw,pd);var second=FaceCross(pw,pu,pd);
-                    if(first.Y<=0||second.Y<=0)continue;
+                    // A retained collinear ground split can border a cave
+                    // wall instead of another terrain triangle. If w lies
+                    // exactly inside uv, replacing the degenerate face and
+                    // its opposite neighbour with these two triangles only
+                    // subdivides the existing neighbour. Its plane, surface
+                    // area, oriented perimeter and collision remain identical.
+                    bool exactSplit=StrictlyInsideCollinearEdge(pu,pv,pw);
+                    if(exactSplit)
+                    {
+                        var original=FaceCross(pv,pu,pd);
+                        if(first.LengthSquared()==0||second.LengthSquared()==0||
+                            first.Dot(original)<=0||second.Dot(original)<=0)continue;
+                    }
+                    else if(!IsTerrain(face.A,a)||!IsTerrain(face.B,b)||!IsTerrain(face.C,c)||
+                        !IsTerrain(d,pd)||first.Y<=0||second.Y<=0)continue;
                     bool existing=false;
                     for(int j=0;j<faces.Length&&!existing;j++)
                         if(j!=i&&j!=other&&!_discardedFaces.Contains(j)&&ContainsEdge(faces[j],w,d))existing=true;
@@ -94,10 +108,22 @@ internal sealed partial class CaveMeshRelaxation
         // the same exposed boundary, without removing any terrain coverage.
         foreach(int i in candidates)
         {
+            if(_discardedFaces.Contains(i))continue;
             var face=faces[i];var a=corners[face.A].Adjusted;var b=corners[face.B].Adjusted;var c=corners[face.C].Adjusted;
             bool OnCut(Vector3 p,Vector3 q)=>OnBoundary(p,q,origin)||boundaryEdge?.Invoke(p,q)==true;
-            if(FaceCross(a,b,c).Y==0&&OnCut(a,b)&&OnCut(b,c)&&OnCut(c,a))
-                _discardedFaces.Add(i);
+            var cross=FaceCross(a,b,c);
+            if(cross.Y==0&&(cross.LengthSquared()==0||IsTerrain(face.A,a)&&IsTerrain(face.B,b)&&IsTerrain(face.C,c))&&
+                OnCut(a,b)&&OnCut(b,c)&&OnCut(c,a))_discardedFaces.Add(i);
         }
+    }
+
+    internal static bool StrictlyInsideCollinearEdge(Vector3 a,Vector3 b,Vector3 p)
+    {
+        // Evaluate the exact representable endpoints in double, avoiding
+        // float cancellation at translated world coordinates.
+        double x=(double)b.X-a.X,y=(double)b.Y-a.Y,z=(double)b.Z-a.Z;
+        double u=(double)p.X-a.X,v=(double)p.Y-a.Y,w=(double)p.Z-a.Z;
+        double length=x*x+y*y+z*z,dot=x*u+y*v+z*w;
+        return dot>0&&dot<length&&y*w-z*v==0&&z*u-x*w==0&&x*v-y*u==0;
     }
 }

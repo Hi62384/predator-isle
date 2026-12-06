@@ -258,7 +258,28 @@ foreach (string mode in modes)
         shutdown_barrier_required=requiresShutdownBarrier,shutdown_barrier_begins=shutdownBegins,shutdown_barrier_completes=shutdownCompletes,failure });
     Console.WriteLine($"{mode}: {(ok ? "PASS" : "FAIL")}; sampled private peak {(peak > 0 ? (peak / 1048576.0).ToString("F1") + " MiB" : "unsampled")}");
     foreach (string line in output.Split('\n').Where(line => line.Contains("checks passed") || line.Contains("startup check passed") || line.Contains("Actual volcanic cave cell"))) Console.WriteLine(line.Trim());
-    if (!ok) { Console.Error.WriteLine(failure); passed = false; }
+    if (!ok)
+    {
+        Console.Error.WriteLine(failure);
+        // Keep the complete logs as artifacts, but expose the actual semantic
+        // failure and the last few trace lines even when the test reports its
+        // exception via GD.PrintErr rather than the engine ERROR prefix.
+        if(File.Exists(reportPath))
+        {
+            try
+            {
+                using var report=JsonDocument.Parse(await File.ReadAllTextAsync(reportPath));
+                if(report.RootElement.TryGetProperty("error",out var detail))
+                    Console.Error.WriteLine("Semantic error: "+detail.GetString());
+            }
+            catch(JsonException){}
+        }
+        foreach(var line in lines.Where(line=>line.Contains("CAVE_FLIGHT_WAIT")||
+            line.Contains("CANONICAL_UNPAIRED_EDGE")||line.Contains("CANONICAL_MULTIPLE_EDGE")||
+            line.Contains("CAVE_COMPUTE_CASE")||line.Contains("terrain-to-opening")).TakeLast(5))
+            Console.Error.WriteLine(line.Length>3500?line[..3500]:line);
+        passed=false;
+    }
 }
 var receipt = new { passed, memory_limit_mib = memoryLimitMiB, deadline_seconds_per_mode = 180, network_deadline_seconds=360, software_vulkan_material_deadline_seconds=300,
     explicit_scene_deadline_seconds=sceneModes.ToDictionary(pair=>pair.Key,pair=>pair.Value.Deadline),sample_period_ms = 500, records,

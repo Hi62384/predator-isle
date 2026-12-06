@@ -61,7 +61,7 @@ internal static class CaveStreamingRepairChecks
         double slicedMilliseconds=elapsed.Elapsed.TotalMilliseconds;
         byte[] syntheticBytes=GD.VarToBytes(actual);
         require(baseline.Synthetic.MatchesHash(Convert.ToHexString(SHA256.HashData(syntheticBytes)),syntheticBytes.Length),
-            "The active synthetic region changed from independently executed baseline e6cee692 on "+baseline.Identity);
+            "The active synthetic region changed from independently executed revision "+baseline.AlgorithmRevision+" baseline on "+baseline.Identity);
         require(slices>4&&sliced.RegionalSlices>0,"Discovery still executes an entire active region as one operation");
         require(GD.VarToBytes(expected).SequenceEqual(GD.VarToBytes(actual)),
             "Resumable formation/navigation changed deterministic geological output: "+MigrationComparison.FirstDifference(expected,actual));
@@ -129,7 +129,7 @@ internal static class CaveStreamingRepairChecks
             var region=work.network.region(cell);byte[] bytes=GD.VarToBytes(region);
             string actual=Convert.ToHexString(SHA256.HashData(bytes));
             require(region["valid"].AsBool()&&expected.MatchesHash(actual,bytes.Length),
-                "Production cave layout changed from e6cee692 on "+baseline.Identity+" at "+cell+
+                "Production cave layout changed from revision "+baseline.AlgorithmRevision+" on "+baseline.Identity+" at "+cell+
                 ": "+actual+" ("+bytes.Length+" bytes), expected "+expected.Sha256+" ("+expected.Bytes+" bytes)");
             rows.Add(new D{["seed"]=73921,["region"]=cell,["sha256"]=actual,["payload_bytes"]=bytes.Length,
                 ["expected_sha256"]=expected.Sha256,["expected_payload_bytes"]=expected.Bytes});

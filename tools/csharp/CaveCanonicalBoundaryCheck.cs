@@ -25,6 +25,7 @@ public partial class CaveCanonicalBoundaryCheck:Node3D
         try
         {
             CheckRimDemand();
+            CheckMixedCollinearRepair();
             measurements["portal_frontiers"]=await CheckPortalFrontiers();
             measurements["portal_frontiers_world"]=await CheckPortalFrontiers(new Vector2I(163,8));
             foreach(var scenario in new[]{"flat","hillside","cliff","mountain","coast"})
@@ -40,6 +41,41 @@ public partial class CaveCanonicalBoundaryCheck:Node3D
             MigrationEvidence.Write("cave-canonical-boundary",checks,false,measurements,error.ToString());
             GD.PrintErr(error.ToString());GetTree().Quit(1);
         }
+    }
+
+    private void CheckMixedCollinearRepair()
+    {
+        var origin=new Vector3(10432,0,512);
+        var a=origin+new Vector3(10,42,10);
+        var b=origin+new Vector3(12,42,10);
+        var middle=origin+new Vector3(11,42,10);
+        var wall=origin+new Vector3(10,41,11);
+        Require(CaveMeshRelaxation.StrictlyInsideCollinearEdge(a,b,middle),
+            "Exact translated edge split was not recognized");
+        Require(!CaveMeshRelaxation.StrictlyInsideCollinearEdge(a,b,a)&&
+            !CaveMeshRelaxation.StrictlyInsideCollinearEdge(a,b,wall),
+            "Endpoint or off-plane point was accepted as an exact split");
+        using var field=new PortalCaveField{CanonicalBoundary=true,include_surface_air=true,
+            height=Callable.From<double,double,double>((x,z)=>42)};
+        var relaxation=new CaveMeshRelaxation();
+        relaxation.Add(a,b,middle,Vector3.Zero,true);
+        var cross=(wall-b).Cross(a-b);
+        relaxation.Add(b,a,wall,cross,true);
+        var vertices=new List<Vector3>();var normals=new List<Vector3>();
+        relaxation.Write(field,origin,true,false,vertices,normals,_=>true);
+        Require(vertices.Count==6&&normals.Count==6,"Mixed wall split lost a face or its normal");
+        Vector3 area=Vector3.Zero;
+        for(int i=0;i<vertices.Count;i+=3)
+        {
+            var p=vertices[i];var q=vertices[i+1];var r=vertices[i+2];
+            var normal=(r-p).Cross(q-p);
+            Require(normal.LengthSquared()>0&&normal.Dot(cross)>0,
+                "Mixed terrain/wall split retained a degenerate or reversed triangle");
+            Require(p==middle-origin||q==middle-origin||r==middle-origin,
+                "Wall neighbour failed to preserve the terrain edge's intermediate vertex");
+            area+=normal;
+        }
+        Require(area==cross,"Exact collinear split changed the wall plane or signed area");
     }
 
     private void CheckRimDemand()

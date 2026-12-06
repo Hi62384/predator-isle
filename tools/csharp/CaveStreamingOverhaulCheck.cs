@@ -68,6 +68,12 @@ public partial class CaveStreamingOverhaulCheck:Node3D
     }
     private void PublicationBudget()
     {
+        Require(!CaveStreamer.CanAdmitNumericalJob(1,8,false)&&
+            CaveStreamer.CanAdmitNumericalJob(1,8,true)&&
+            !CaveStreamer.CanAdmitNumericalJob(0,8,true),
+            "Full interior ready queue blocked an independent entrance dependency or exceeded worker capacity");
+        Require(CaveStreamer.CanAdmitNumericalJob(1,7,false),
+            "Ordinary interior admission stopped before reaching its original bound");
         var budget=new CavePublicationBudget();
         Require(budget.Remaining(7,2000)==2000,"New frame did not receive its cave publication allowance");
         budget.Charge(7,1400);

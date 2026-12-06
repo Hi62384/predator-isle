@@ -183,7 +183,10 @@ internal sealed partial class CaveMeshRelaxation
         } while (changed);
 
         if(field is PortalCaveField {CanonicalBoundary:true,include_surface_air:true} canonicalPortal)
+        {
             RepairCanonicalTerrainProjection(canonicalPortal,origin,corners,faces,boundaryEdge);
+            hasDiscarded=_discardedFaces.Count>0;
+        }
 
         // Exact edge roots do not by themselves resolve a subcell CSG
         // crease. Repair a folded two-face patch only when an alternative
