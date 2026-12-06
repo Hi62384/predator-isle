@@ -395,7 +395,7 @@ public partial class CaveStreamer : Node3D
     private ulong previousFocusTime;
     internal bool PreparingEntrance => parentCollision.HasPending || previewPending || initialUpload != null || _surface_batch?.pending() == true || _surface_request.Count > 0;
     internal bool NeedsWorker=>parentCollision.HasPending||AwaitingLocalMap||_discovery_pending||NeedsInterestCompilation||_surface_request.Count>0||
-        _surface_batch?.pending()==true||_pending.Count>0&&(wasUnderground||initialUpload is not null||EntranceInStreamingRange(_surface_interest))||
+        _surface_batch?.pending()==true||_pending.Count>0&&(wasUnderground||initialUpload is not null||EntranceInStreamingRange(_surface_interest,128))||
         _detail_columns.Count>0&&initialUpload is null&&!previewPending&&
         (attemptedColumns is null||attemptedCacheOnly||!attemptedColumns.RecursiveEqual(_detail_columns));
     internal bool NeedsParallelDiscoveryWork=>_discovery_pending||parkedDiscoveryWorker is not null||
@@ -493,7 +493,10 @@ public partial class CaveStreamer : Node3D
         // Once the entrance geometry exists, its immediately connected
         // interior can be prepared behind the still-solid terrain. Do not
         // wait until the cut is already visible before requesting those cells.
-        bool caveInterest=underground||initialUpload is not null||EntranceInStreamingRange(point);
+        // The broad mouth search is for portal prewarming, not for ordinary
+        // interior meshes. Avoid filling the shared pool with unrelated cells
+        // while a surface actor still has no entrance to traverse.
+        bool caveInterest=underground||initialUpload is not null||EntranceInStreamingRange(point,128);
         if(underground!=wasUnderground)
         {
             _last_plan=Vector3.Inf;wasUnderground=underground;
@@ -666,9 +669,11 @@ public partial class CaveStreamer : Node3D
         if(allowance>0&&(_discovery_pending||discoveryRunning||parkedDiscoveryWorker is not null)&&Registry is not null)
         {
             int halo=Registry.Call("discovery_halo").AsInt32(),width=halo*2+1;
-            int completed=Get(discovery_progress,"regions_ready",0).AsInt32();
             var heading=flightLead.LengthSquared()>128*128?flightLead.Normalized():Vector2.Zero;
-            var candidates=Enumerable.Range(0,width*width).Where(index=>index>completed)
+            // The discovery cursor visits the center first, not row-major.
+            // A completed count cannot identify which regional keys are done.
+            // Existing started/cache checks below prevent duplicate work.
+            var candidates=Enumerable.Range(0,width*width)
                 .Select(index=>
                 {
                     var key=_region+new Vector2I(index%width-halo,index/width-halo);
@@ -2189,8 +2194,8 @@ public partial class CaveStreamer : Node3D
         {deferredEntrancePreview=null;return;}
         // Future cache work may overlap the current hidden upload, but cannot
         // take the lane needed to prepare that upload's next native cell.
-        int nativeSlots=Math.Max(parentCollision.Running,retainNativeLane?1:0);
-        if(_jobs.Count+nativeSlots>=auxiliaryWorkerLimit)
+        int nativeSlots=retainNativeLane&&parentCollision.Running==0?1:0;
+        if(job_count()+nativeSlots>=auxiliaryWorkerLimit)
         {DeferEntranceForCapacity(request,append,allowBuild);attemptedColumns=null;return;}
         deferredEntrancePreview=null;
         if(allowBuild&&!parallelEntranceDisabled&&columns.Count>1&&request["signature"].AsString().Length==0)
@@ -2213,7 +2218,7 @@ public partial class CaveStreamer : Node3D
     private void PrepareNextEntrance(EntranceUpload upload)
     {
         if(previewPending||generatedSurface!=null||Teleport||
-            _jobs.Count+Math.Max(parentCollision.Running,1)>=auxiliaryWorkerLimit)return;
+            job_count()+(parentCollision.Running==0?1:0)>=auxiliaryWorkerLimit)return;
         var columns=AnticipatedEntranceColumns(_surface_interest,upload.Columns);
         if(columns.RecursiveEqual(upload.Columns)||!upload.Columns.Keys.All(columns.ContainsKey)||
             attemptedColumns?.RecursiveEqual(columns)==true)return;
@@ -2400,6 +2405,7 @@ public partial class CaveStreamer : Node3D
         public D? Snapshot {get;set;}
         public CaveGroundCutBatch? GroundBatch {get;set;}
         public CaveSurfaceTransaction? GroundPrevious {get;set;}
+        public bool GroundPrewarmAttempted {get;set;}
         public A? Products {get;set;}
         public CaveBorderPreparation Borders {get;}=new();
     }
@@ -2433,12 +2439,71 @@ public partial class CaveStreamer : Node3D
         initialUpload=null;
     }
 
+    // Capture the identical touching parent set for both early numerical work
+    // and the final transaction. Never expose a cut until every live parent,
+    // detached cell, native collider and ocean exclusion is validated.
+    private (A Parents,D Sources) CaptureEntranceParents(EntranceUpload upload,A liveParents)
+    {
+        var parents=new A();
+        var liveSources=new D();
+        var columnBounds=CaveSurfaceRenderer.ColumnBounds(upload.Columns);
+        foreach(var item in liveParents)
+        {
+            var parent=item.As<MeshInstance3D>();
+            if(!_renderer.Touches(parent,columnBounds))continue;
+            TerrainGpuGrids.EnsureCpuSurface(parent);
+            parents.Add(parent);
+            liveSources[parent.GetMeta("tile").AsVector3I().ToString()]=CaveSurfaceRenderer.ParentSource(parent);
+        }
+        return (parents,liveSources);
+    }
+
+    // Return true if a ground cut is required (started or capacity-blocked).
+    private bool StartEntranceGroundCut(EntranceUpload upload,A parents,D liveSources)
+    {
+        var inputs=new List<CaveGroundCutBatch.Input>();
+        foreach(var value in parents)
+        {
+            var node=value.As<MeshInstance3D>();var tile=node.GetMeta("tile").AsVector3I();
+            if(tile.Z>1||node.GetNodeOrNull<CollisionShape3D>("NearTerrainCollision/Heightfield") is not {} shape||shape.Shape is null)continue;
+            using var inherited=_surface_transaction?.baseline(node)??new D();
+            if(inherited.Count>0&&inherited["transform"].AsTransform3D()==node.GlobalTransform)continue;
+            var data=node.Mesh.GetMeta("collision_data",new D()).AsGodotDictionary();
+            var faces=Get(data,"ground_faces",Array.Empty<Vector3>()).AsVector3Array();
+            if(faces.Length>0)inputs.Add(new(tile,node.GlobalPosition,faces));
+        }
+        if(inputs.Count==0)return false;
+        if(host is ChunkTerrain owner&&!owner.HasCaveCutWorkerSlot())return true;
+        upload.Snapshot=new D{["sources"]=liveSources,["initial"]=true};
+        upload.GroundPrevious=_surface_transaction;
+        upload.GroundBatch=new CaveGroundCutBatch(inputs.ToArray(),upload.Columns.Keys.Select(key=>key.AsVector2I()).ToHashSet());
+        return true;
+    }
+
+    internal static bool CanOverlapEntranceGroundCut(long allowance,int jobs,int nativeRunning)
+        =>allowance-jobs>(nativeRunning==0?1:0);
+
+    private void PrewarmEntranceGroundCut(EntranceUpload upload)
+    {
+        // The old path serialized all cell collision preparation before even
+        // starting the independent managed ground cut. Overlap only when a
+        // real shared slot is free, leaving the next native cell its own lane.
+        if(upload.GroundPrewarmAttempted||upload.GroundBatch is not null||upload.Transaction is not null||
+            upload.PendingNodes.Count==0||!CanOverlapEntranceGroundCut(auxiliaryWorkerLimit,job_count(),parentCollision.Running)||
+            host is not ChunkTerrain terrain||!terrain.HasCaveCutWorkerSlot()||
+            upload.RequireRim&&!terrain.HasCaveRimCoverage(upload.Columns))return;
+        upload.GroundPrewarmAttempted=true;
+        var (parents,sources)=CaptureEntranceParents(upload,active_parent_nodes());
+        StartEntranceGroundCut(upload,parents,sources);
+    }
+
     private void UploadInitialEntrance(bool useFrameBudget=true)
     {
         if(initialUpload is not {} upload)return;
         if(!PreservesRetainedSurface(upload.Columns))
         {CancelInitialUpload();attemptedColumns=null;return;}
         ulong began=Time.GetTicksUsec();
+        PrewarmEntranceGroundCut(upload);
         // Prepare a small bounded queue of detached cells while the existing
         // native lane is compiling the first one. This does not add native
         // workers or attach any cell before its own collision is ready.
@@ -2531,39 +2596,8 @@ public partial class CaveStreamer : Node3D
                 foreach(var patch in _surface_transaction.patches)patches.Add(patch);
                 foreach(var key in _surface_owned.Keys)products.Add(new D{["key"]=key});
             }
-            var parents=new A();
-            var liveSources=new D();
-            var columnBounds = CaveSurfaceRenderer.ColumnBounds(upload.Columns);
-            foreach(var item in liveParents)
-            {
-                var parent=item.As<MeshInstance3D>();
-                if(!_renderer.Touches(parent,columnBounds))continue;
-                TerrainGpuGrids.EnsureCpuSurface(parent);
-                parents.Add(parent);
-                liveSources[parent.GetMeta("tile").AsVector3I().ToString()]=CaveSurfaceRenderer.ParentSource(parent);
-            }
-            if(upload.GroundBatch is null)
-            {
-                var inputs=new List<CaveGroundCutBatch.Input>();
-                foreach(var value in parents)
-                {
-                    var node=value.As<MeshInstance3D>();var tile=node.GetMeta("tile").AsVector3I();
-                    if(tile.Z>1||node.GetNodeOrNull<CollisionShape3D>("NearTerrainCollision/Heightfield") is not {} shape||shape.Shape is null)continue;
-                    using var inherited=_surface_transaction?.baseline(node)??new D();
-                    if(inherited.Count>0&&inherited["transform"].AsTransform3D()==node.GlobalTransform)continue;
-                    var data=node.Mesh.GetMeta("collision_data",new D()).AsGodotDictionary();
-                    var faces=Get(data,"ground_faces",Array.Empty<Vector3>()).AsVector3Array();
-                    if(faces.Length>0)inputs.Add(new(tile,node.GlobalPosition,faces));
-                }
-                if(inputs.Count>0)
-                {
-                    if(host is ChunkTerrain owner&&!owner.HasCaveCutWorkerSlot())return;
-                    upload.Snapshot=new D{["sources"]=liveSources,["initial"]=true};
-                    upload.GroundPrevious=_surface_transaction;
-                    upload.GroundBatch=new CaveGroundCutBatch(inputs.ToArray(),upload.Columns.Keys.Select(key=>key.AsVector2I()).ToHashSet());
-                    return;
-                }
-            }
+            var (parents,liveSources)=CaptureEntranceParents(upload,liveParents);
+            if(upload.GroundBatch is null&&StartEntranceGroundCut(upload,parents,liveSources))return;
             var preparedGround=new Dictionary<Vector3I,CaveSurfaceCut.GroundCut>();
             if(upload.GroundBatch is not null)
             {

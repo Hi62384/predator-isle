@@ -11,6 +11,12 @@ internal static class TerrainSchedulingRepairChecks
 {
     internal static void Run(Action<bool,string> require)
     {
+        require(!CaveStreamer.CanOverlapEntranceGroundCut(1,0,0)&&
+            !CaveStreamer.CanOverlapEntranceGroundCut(3,2,0)&&
+            !CaveStreamer.CanOverlapEntranceGroundCut(3,3,1)&&
+            CaveStreamer.CanOverlapEntranceGroundCut(3,1,0)&&
+            CaveStreamer.CanOverlapEntranceGroundCut(3,2,1),
+            "Entrance ground-cut prewarm must leave a native lane and stay within its shared allowance.");
         require(!TerrainWorkerAllocation.CanStartBackgroundCut(4,3,1),"A cave cut exceeded fully occupied shared worker capacity.");
         require(!TerrainWorkerAllocation.CanStartBackgroundCut(4,1,4),"A cave cut worsened an already oversubscribed worker pool.");
         require(TerrainWorkerAllocation.CanStartBackgroundCut(4,2,1),"A cave cut could not use the last genuinely free worker slot.");
