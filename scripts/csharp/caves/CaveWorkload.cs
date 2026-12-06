@@ -78,7 +78,7 @@ public partial class CaveWorkload : RefCounted
     {network?.CancelPendingRegion();discovery=null;}
     private void ReleaseConfiguredResources()
     {
-        CancelDiscovery();
+        CancelDiscovery();unstampedBundle=null;
         if(!ownsConfiguredResources)return;ownsConfiguredResources=false;
         // All consumers have joined before this owner is released. Drop the
         // scope's native references while its borrowed managed wrappers and
@@ -133,7 +133,7 @@ public partial class CaveWorkload : RefCounted
         _biomes.geometry_provider = Callable.From<D, D>(region => Features.decorate(region, configuration, _seed, Height, _magma_heat));
         network.region_finalizer = new Callable(_biomes, "decorate");
         field = new PortalCaveField { RoundEntrance = true, maximum_depth = CaveDepthLimit.FromSettings(configuration), minimum_roof = Number("minimum_rock_cover_metres") };
-        bundle_key = new(int.MaxValue, int.MaxValue); compiledBundleId=-1; return true;
+        bundle_key = new(int.MaxValue, int.MaxValue); compiledBundleId=-1;unstampedBundle=null;return true;
     }
     public D discover(Vector2I cell)
     {
@@ -529,13 +529,18 @@ public partial class CaveWorkload : RefCounted
     internal CaveCompiledFields? CompiledFields{get;set;}
     private long compiledBundleId=-1;
     private bool localBundle;
+    private D? unstampedBundle;
     private D Stamp(D bundle)=>CompiledFields?.Stamp(bundle)??bundle;
     public bool use_bundle(D bundle)
     {
         if (field == null || !bundle.ContainsKey("cell") || !bundle.ContainsKey("regions") || !bundle.ContainsKey("connections")) return false;
         bool local = bundle.ContainsKey("local_only");
         long id=CompiledFields is not null&&bundle.TryGetValue(CaveCompiledFields.BundleId,out var stamp)?stamp.AsInt64():-1;
-        if(id>=0?compiledBundleId==id:bundle_key==bundle["cell"].AsVector2I()&&localBundle==local&&compiledBundleId<0)return true;
+        // Two unstamped bundles can describe the same coordinates but a
+        // different set of regions/connections (e.g. local -> full halo).
+        // Coordinates alone are not a compiled-field identity.
+        if(id>=0?compiledBundleId==id:ReferenceEquals(unstampedBundle,bundle)&&
+            bundle_key==bundle["cell"].AsVector2I()&&localBundle==local&&compiledBundleId<0)return true;
         var regions=bundle["regions"].AsGodotArray();var connections=bundle["connections"].AsGodotArray();
         bool Compile()
         {
@@ -549,8 +554,9 @@ public partial class CaveWorkload : RefCounted
                 field.Call("compile",regions,Height,connections,assignment).AsBool();
         }
         bool valid=id>=0&&field is CaveField target?CompiledFields!.Use(id,target,Height,Compile):Compile();
-        if(!valid){bundle_key=new(int.MaxValue,int.MaxValue);compiledBundleId=-1;return false;}
-        compiledBundleId=id;localBundle=local;_regions=regions;bundle_key=bundle["cell"].AsVector2I();_water_cache.Clear();return true;
+        if(!valid){bundle_key=new(int.MaxValue,int.MaxValue);compiledBundleId=-1;unstampedBundle=null;return false;}
+        compiledBundleId=id;localBundle=local;unstampedBundle=id<0?bundle:null;
+        _regions=regions;bundle_key=bundle["cell"].AsVector2I();_water_cache.Clear();return true;
     }
     internal bool PrepareMembership(D bundle)
     {

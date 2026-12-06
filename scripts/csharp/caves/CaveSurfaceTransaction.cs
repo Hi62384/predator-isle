@@ -265,6 +265,30 @@ public partial class CaveSurfaceTransaction : RefCounted
         SetParentState(node, record, false);
     }
 
+    // The transaction already owns the exact set of affected parent records.
+    // Do not perform an O(all ring owners * cave records) baseline scan on
+    // every independent terrain publication. A recycled node with the same
+    // tile key must never inherit an obsolete cave material or collider.
+    internal void ApplyActiveParentRecords(D active)
+    {
+        if(!committed||records.Count==0)return;
+        for(int i=0;i<records.Count;i++)
+        {
+            using var raw=records[i];using var record=raw.AsGodotDictionary();
+            using var owner=record["node"];var node=owner.As<MeshInstance3D>();
+            if(!GodotObject.IsInstanceValid(node)||node.IsQueuedForDeletion())continue;
+            using var tile=node.GetMeta("tile",Vector3I.Zero);
+            if(!active.TryGetValue(tile,out var current))continue;
+            using(current)
+            {
+                if(current.AsGodotObject()!=node)continue;
+                using var mesh=record["mesh"];
+                if(node.Mesh!=mesh.As<Mesh>()||node.GlobalTransform!=record["transform"].AsTransform3D())continue;
+                SetParentState(node,record,false);
+            }
+        }
+    }
+
     // Avoid redundant RenderingServer/PhysicsServer updates, particularly when
     // a camera changes terrain rings while the same cave mouth stays open.
     private void SetParentState(MeshInstance3D node, D record, bool restore)

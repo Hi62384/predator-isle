@@ -75,8 +75,16 @@ internal static class CaveTransactionChecks
             parent.SetSurfaceOverrideMaterial(0, null);
             heightfield.Shape = oldShape;
             heightfield.Transform = oldTransform;
-            second.apply_node(parent);
-            require(second.StateWrites > 0 && parent.GetSurfaceOverrideMaterial(0) == cutMaterial &&
+            // An unrelated active owner and recycled tile cannot receive the
+            // old cut; the actual recorded parent still repairs its state.
+            using var active=new D{[Vector3I.Zero]=removed};
+            int before=second.StateWrites;
+            second.ApplyActiveParentRecords(active);
+            require(second.StateWrites==before&&removed.GetSurfaceOverrideMaterial(0)==null,
+                "Bound-parent publication modified a replaced owner.");
+            active[Vector3I.Zero]=parent;
+            second.ApplyActiveParentRecords(active);
+            require(second.StateWrites > before && parent.GetSurfaceOverrideMaterial(0) == cutMaterial &&
                 heightfield.Shape == cutShape && heightfield.Transform == cutTransform,
                 "Retained publication did not repair externally changed state");
             second.reset();

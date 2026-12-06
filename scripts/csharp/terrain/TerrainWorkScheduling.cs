@@ -36,6 +36,9 @@ internal static class TerrainWorkerAllocation
         return !urgentTerrain&&(underground||entrancePending)?Math.Max(1,capacity/2):1;
     }
 
+    internal static int CapCaveReservation(int reservation,int runnableLimit)
+        =>Math.Min(Math.Max(0,reservation),Math.Max(0,runnableLimit));
+
     // Cancel only the number of occupied, preemptible slots needed for
     // distinct urgent requests after existing cancellations have drained.
     internal static int UrgentPreemptionCount(int capacity,int running,int cancelling,int urgentWaiting,int eligible)

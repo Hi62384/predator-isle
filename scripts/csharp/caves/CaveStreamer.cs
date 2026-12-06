@@ -48,6 +48,7 @@ public partial class CaveStreamer : Node3D
     private readonly CaveRegionProductCache regionProductCache=new();
     private readonly bool regionReuseEnabled=!OS.GetCmdlineUserArgs().Contains("disable-cave-region-reuse");
     private readonly CaveCompiledFields compiledFields=new();
+    private TerrainResourceScope? configurationScope;
     public long compiled_field_cache_hits=>compiledFields.Hits;
     public long compiled_field_builds=>compiledFields.Compiles;
     public long discovery_cache_bytes=>discoveryCache.ResidentBytes;
@@ -122,7 +123,11 @@ public partial class CaveStreamer : Node3D
         stopped=false;discoveryCache.Clear();compiledFields.Clear();host=terrain_node;
         ResetPartitionReadiness();
         interestBundleId=-1;confirmedUnderground=false;groundSamplePosition=Vector2.Inf;lastInterestFrame=ulong.MaxValue;
-        configuration=host.Get("cave_settings").As<Resource>().DuplicateDeep(Resource.DeepDuplicateMode.All);
+        configurationScope?.Dispose();
+        configurationScope=new TerrainResourceScope();
+        var saved=configurationScope.Retain(host.Get("cave_settings").As<Resource>()??
+            throw new InvalidOperationException("Cave stream has no saved configuration"));
+        configuration=configurationScope.Retain(saved.DuplicateDeep(Resource.DeepDuplicateMode.All));
         if(Flag("enabled") && terrain_node is not ChunkTerrain { authority_only:true })
         {
             _palette.PrepareStandard();
@@ -395,6 +400,21 @@ public partial class CaveStreamer : Node3D
     private Vector2 previousFocus = Vector2.Inf, flightLead;
     private ulong previousFocusTime;
     internal bool PreparingEntrance => parentCollision.HasPending || previewPending || initialUpload != null || _surface_batch?.pending() == true || _surface_request.Count > 0;
+    // A hidden entrance waiting for fine support or native upload is not
+    // three runnable extraction jobs. Let terrain reclaim unused lanes;
+    // retain one for the next collision/ground dependency and never ignore
+    // work that is already running.
+    internal int EntranceReservationLimit
+    {
+        get
+        {
+            if(_surface_request.Count>0||!previewPending&&initialUpload is null&&_surface_prepared is null&&_surface_batch is null)
+                return int.MaxValue;
+            int pending=parallelEntrance is {} entrance&&entrance.pending()?entrance.groups.Count-entrance.cursor:0;
+            if(_surface_batch is {} portal&&portal.pending())pending+=portal.groups.Count-portal.cursor;
+            return Math.Max(1,job_count()+pending+1);
+        }
+    }
     internal bool NeedsWorker=>parentCollision.HasPending||AwaitingLocalMap||_discovery_pending||NeedsInterestCompilation||_surface_request.Count>0||
         _surface_batch?.pending()==true||_pending.Count>0&&(wasUnderground||initialUpload is not null||
             ApproachingEntrance(_surface_interest)||_detail_columns.Count>0&&ApproachingEntranceForPreparation(_surface_interest))||
@@ -1257,7 +1277,7 @@ public partial class CaveStreamer : Node3D
         _renderer.ReleaseCachedReferences();parentCut.ReleaseCachedReferences();
         _water.ReleaseCachedReferences();_palette.ReleaseCachedReferences();_frontiers.ReleaseCachedReferences();
         _biomeMaterials.ReleaseCachedReferences();_features.ReleaseCachedReferences();
-        caveGpu=null;configuration=null;host=null;
+        caveGpu=null;configurationScope?.Dispose();configurationScope=null;configuration=null;host=null;
     }
     public override void _ExitTree()=>shutdown();
     // Godot Dictionary.Values already returns a fresh owning native Array.
@@ -1644,11 +1664,15 @@ public partial class CaveStreamer : Node3D
     }
     public void partition_committed()
     {
-        var parents=active_parent_nodes();
+        // Most progressive ring commits only add distant solid terrain.
+        // A native snapshot of every active parent is necessary only when
+        // validating an incoming cave transaction (or a legacy host).
+        using var parents=ringRebind is not null||_surface_prepared is not null||host is not ChunkTerrain
+            ?active_parent_nodes():null;
         if (ringRebind != null)
         {
             if (ringRebind.previous==_surface_transaction &&
-                _renderer.matches(new D{["sources"]=ringRebindSources!},parents,ringRebind.columns) &&
+                _renderer.matches(new D{["sources"]=ringRebindSources!},parents!,ringRebind.columns) &&
                 ringRebind.commit())
             {
                 var superseded=_surface_transaction;
@@ -1665,7 +1689,7 @@ public partial class CaveStreamer : Node3D
         {
             var request=_surface_staging["request"].AsGodotDictionary();
             bool current=_surface_prepared.previous==_surface_transaction &&
-                _renderer.matches(request["snapshot"].AsGodotDictionary(),parents,request["columns"].AsGodotDictionary());
+                _renderer.matches(request["snapshot"].AsGodotDictionary(),parents!,request["columns"].AsGodotDictionary());
             // A disjoint solid-ground publication may run while an entrance
             // prepared against older parents is still hidden. Object validity
             // alone does not prove those parents belong to the active cut.
@@ -1686,7 +1710,11 @@ public partial class CaveStreamer : Node3D
                 _rebuild_nodes=new();_rebuild_columns=new();
             }
         }
-        if(_surface_transaction!=null)foreach(var value in parents)_surface_transaction.apply_node(value.As<MeshInstance3D>());
+        if(_surface_transaction is {} cut)
+        {
+            if(host is ChunkTerrain terrain)cut.ApplyActiveParentRecords(terrain._active_chunks);
+            else if(parents is not null)foreach(var value in parents)cut.apply_node(value.As<MeshInstance3D>());
+        }
     }
     private static void ReleaseSupersededCut(CaveSurfaceTransaction? transaction)
     {
