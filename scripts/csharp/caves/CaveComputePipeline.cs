@@ -115,15 +115,37 @@ public partial class CaveComputePipeline:Node
         var request=new Request{Plan=plan};
         lock(gate)
         {
-            if(stopped!=0||pending.Count>=Math.Clamp(MaximumQueued,1,64))
+            int limit=Math.Clamp(MaximumQueued,1,64);
+            if(stopped!=0)return Task.FromResult<CaveComputeProduct?>(null);
+            if(pending.Count>=limit)PruneCompletedPending();
+            if(pending.Count>=limit)
             {fallbackReason="Bounded cave compute queue is full";return Task.FromResult<CaveComputeProduct?>(null);}
+            // Register before publishing to the render-thread queue. Otherwise
+            // a very fast cancellation/dispatch can dispose a default registration
+            // while this thread is still installing the real registration.
+            request.Cancellation=cancellation.Register(()=>
+            {
+                if(request.Completion.TrySetCanceled(cancellation))Interlocked.Increment(ref cancelled);
+            });
+            if(request.Completion.Task.IsCompleted){request.Cancellation.Dispose();return request.Completion.Task;}
             live.Add(request);pending.Enqueue(request,(plan.Priority,sequence++));
         }
-        request.Cancellation=cancellation.Register(()=>
-        {
-            if(request.Completion.TrySetCanceled(cancellation))Interlocked.Increment(ref cancelled);
-        });
         return request.Completion.Task;
+    }
+
+    // Called with gate held. Only compact on pressure, not every frame.
+    // Canceled low-priority requests must not keep the admission queue full
+    // when all render slots are still awaiting their readbacks.
+    private void PruneCompletedPending()
+    {
+        var retained=new List<(Request Request,(int Priority,long Sequence) Priority)>(pending.Count);
+        while(pending.TryDequeue(out var request,out var priority))
+        {
+            if(request.Completion.Task.IsCompleted)
+            {live.Remove(request);request.Cancellation.Dispose();}
+            else retained.Add((request,priority));
+        }
+        foreach(var item in retained)pending.Enqueue(item.Request,item.Priority);
     }
 
     public override void _Process(double delta)
@@ -181,18 +203,31 @@ public partial class CaveComputePipeline:Node
         var plan=request.Plan;var rd=device!;
         uint latticeBytes=checked((uint)plan.LatticeCount*4);
         uint countBytes=checked((uint)(4+plan.Cells*plan.Cells*plan.Cells*2)*4);
-        bool changed=EnsureBuffer(ref slot.Input,ref slot.InputBytes,checked((uint)plan.Inputs.Length));
-        changed|=EnsureBuffer(ref slot.Lattice,ref slot.LatticeBytes,latticeBytes);
-        changed|=EnsureBuffer(ref slot.Counts,ref slot.CountBytes,countBytes);
-        changed|=EnsureBuffer(ref slot.Edges,ref slot.EdgeBytes,checked((uint)plan.LatticeCount*7*VertexStride));
+        uint inputBytes=checked((uint)plan.Inputs.Length),edgeBytes=checked((uint)plan.LatticeCount*7*VertexStride);
+        bool changed=!slot.Input.IsValid||slot.InputBytes<inputBytes||
+            !slot.Lattice.IsValid||slot.LatticeBytes<latticeBytes||
+            !slot.Counts.IsValid||slot.CountBytes<countBytes||
+            !slot.Edges.IsValid||slot.EdgeBytes<edgeBytes||!slot.Vertices.IsValid;
+        // RenderingDevice invalidates dependent uniform sets when a bound
+        // buffer is freed. Release the set FIRST, and clear the handle before
+        // any allocation can fail. Rid.IsValid alone only checks the handle.
+        if(changed||!slot.Uniforms.IsValid||!rd.UniformSetIsValid(slot.Uniforms))
+        {
+            if(slot.Uniforms.IsValid&&rd.UniformSetIsValid(slot.Uniforms))rd.FreeRid(slot.Uniforms);
+            slot.Uniforms=default;
+        }
+        EnsureBuffer(ref slot.Input,ref slot.InputBytes,inputBytes);
+        EnsureBuffer(ref slot.Lattice,ref slot.LatticeBytes,latticeBytes);
+        EnsureBuffer(ref slot.Counts,ref slot.CountBytes,countBytes);
+        EnsureBuffer(ref slot.Edges,ref slot.EdgeBytes,edgeBytes);
         if(!slot.Vertices.IsValid)
         {
-            slot.Vertices=rd.StorageBufferCreate(MaximumVertices*VertexStride);
-            Interlocked.Add(ref allocatedBytes,MaximumVertices*VertexStride);changed=true;
+            var vertices=rd.StorageBufferCreate(MaximumVertices*VertexStride);
+            if(!vertices.IsValid)throw new InvalidOperationException("Compute vertex allocation failed");
+            slot.Vertices=vertices;Interlocked.Add(ref allocatedBytes,MaximumVertices*VertexStride);
         }
-        if(changed||!slot.Uniforms.IsValid)
+        if(!slot.Uniforms.IsValid)
         {
-            if(slot.Uniforms.IsValid)rd.FreeRid(slot.Uniforms);
             var uniforms=new Godot.Collections.Array<RDUniform>();
             var buffers=new[]{slot.Input,slot.Lattice,slot.Counts,slot.Vertices,slot.Edges};
             foreach(var buffer in buffers)
@@ -226,14 +261,14 @@ public partial class CaveComputePipeline:Node
         var error=rd.BufferGetDataAsync(slot.Counts,Callable.From<byte[]>(bytes=>renderContinuations.Enqueue(()=>HeaderReady(slot,request,bytes))),0,16);
         if(error!=Error.Ok)throw new InvalidOperationException("Asynchronous count readback failed: "+error);
     }
-    private bool EnsureBuffer(ref Rid buffer,ref uint capacity,uint required)
+    private void EnsureBuffer(ref Rid buffer,ref uint capacity,uint required)
     {
-        if(buffer.IsValid&&capacity>=required)return false;
-        if(buffer.IsValid){device!.FreeRid(buffer);Interlocked.Add(ref allocatedBytes,-capacity);}
+        if(buffer.IsValid&&capacity>=required)return;
         uint size=256;while(size<required)size=checked(size*2);
-        buffer=device!.StorageBufferCreate(size);capacity=size;Interlocked.Add(ref allocatedBytes,size);
-        if(!buffer.IsValid)throw new InvalidOperationException("Compute storage allocation failed");
-        return true;
+        var replacement=device!.StorageBufferCreate(size);
+        if(!replacement.IsValid)throw new InvalidOperationException("Compute storage allocation failed");
+        if(buffer.IsValid){device.FreeRid(buffer);Interlocked.Add(ref allocatedBytes,-capacity);}
+        buffer=replacement;capacity=size;Interlocked.Add(ref allocatedBytes,size);
     }
     private void HeaderReady(Slot slot,Request request,byte[] bytes)
     {
@@ -307,7 +342,8 @@ public partial class CaveComputePipeline:Node
         if(device is null)return;
         foreach(var slot in slots)
         {
-            foreach(var rid in new[]{slot.Uniforms,slot.Input,slot.Lattice,slot.Counts,slot.Vertices,slot.Edges})if(rid.IsValid)device.FreeRid(rid);
+            if(slot.Uniforms.IsValid&&device.UniformSetIsValid(slot.Uniforms))device.FreeRid(slot.Uniforms);
+            foreach(var rid in new[]{slot.Input,slot.Lattice,slot.Counts,slot.Vertices,slot.Edges})if(rid.IsValid)device.FreeRid(rid);
             slot.Request=null;
         }
         slots.Clear();

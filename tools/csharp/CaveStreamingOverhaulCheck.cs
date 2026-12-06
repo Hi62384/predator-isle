@@ -258,6 +258,38 @@ public partial class CaveStreamingOverhaulCheck:Node3D
                     "Predictive expansion changed a complete decorated mesh at "+key);
             }
         }
+        // The forecast-only path is a real production map, not a
+        // region-coordinate cache alias or permission to publish incomplete
+        // boundary geometry.
+        var forecast=local.BuildProvisionalMap(region,local.network.region(region));
+        Require(!forecast.ContainsKey("error")&&forecast.ContainsKey("authoritative_local")&&forecast.ContainsKey("partial_region"),
+            "Forecast did not retain the authoritative owner contract");
+        var coverage=forecast["authoritative_regions"].AsGodotDictionary();
+        foreach(var raw in forecast["entrances"].AsGodotArray())
+        {
+            var mouth=raw.AsGodotDictionary();var columns=mouth["columns"].AsGodotDictionary();
+            foreach(var columnRaw in columns.Keys)
+            {
+                var column=columnRaw.AsVector2I();
+                Require(CaveTraversalPlan.LocalAffectedRegions(new Vector3I(column.X,0,column.Y)).All(owner=>coverage.ContainsKey(owner)),
+                    "Forecast admitted a mouth requiring an uncompiled owner");
+            }
+            Require(full["entrances"].AsGodotArray().Any(v=>
+                v.AsGodotDictionary()["point"].AsVector3()==mouth["point"].AsVector3()&&
+                v.AsGodotDictionary()["columns"].AsGodotDictionary().RecursiveEqual(columns)),
+                "Forecast entrance differs from full discovery");
+        }
+        foreach(var key in candidates)
+        {
+            using var anticipated=local.build(key,false);using var final=regional.build(key,false);
+            Require(GD.VarToBytes(anticipated).AsSpan().SequenceEqual(GD.VarToBytes(final)),
+                "Forecast mesh differs from the complete regional geometry at "+key);
+        }
+        Require(local.use_bundle(full),"Same-coordinate full bundle was rejected");
+        var fullMembership=local.field.Get("chunks").AsGodotDictionary();
+        Require(fullMembership.Count==full["cells"].AsGodotArray().Count&&
+            full["cells"].AsGodotArray().All(key=>fullMembership.ContainsKey(key)),
+            "Unstamped full bundle reused a different local scope with the same region coordinate");
         return new(){["focus"]=focus,["margin_cells"]=margin,["local_ms"]=localMs,["regional_ms"]=regionalMs,
             ["expanded_ms"]=expansionMs,["expanded_regions"]=expansion is null?0:expansion["regions"].AsGodotArray().Count,
             ["local_regions"]=map["regions"].AsGodotArray().Count,

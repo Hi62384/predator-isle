@@ -320,7 +320,7 @@ public partial class CaveStreamer : Node3D
         // second worker's copy receives a different runtime stamp even when
         // its numeric contents are the same. Keep the first map so forecast
         // portal results remain adoptable across the region transition.
-        if(provisionalRegionMaps.ContainsKey(region))return;
+        if(!local.ContainsKey("authoritative_local")||provisionalRegionMaps.ContainsKey(region))return;
         provisionalRegionMaps[region]=local;
         while(provisionalRegionMaps.Count>3)
         {
@@ -391,7 +391,9 @@ public partial class CaveStreamer : Node3D
     }
     private void ScheduleLocalDiscovery(Vector3 point,long freeSlots)
     {
-        if(localMapPending||CompleteRegionalBundle||LocalInfluenceReady(point,2)||freeSlots<=job_count())return;
+        // Give a saved canonical map its bounded validation probe before
+        // spending a second lane rebuilding identical local geology.
+        if(checkingStartupMap||localMapPending||CompleteRegionalBundle||LocalInfluenceReady(point,2)||freeSlots<=job_count())return;
         bool currentReady=LocalInfluenceReady(point);
         // First finish the finite owners of the actor's actual cell. A wider
         // speculative window can cross a regional boundary even while every
@@ -2274,6 +2276,7 @@ public partial class CaveStreamer : Node3D
     {
         if(parallelEntranceDisabled||
             !provisionalRegionMaps.TryGetValue(region,out var map)||!Get(map,"partial_region",false).AsBool()||
+            !map.ContainsKey("authoritative_local")||
             !map.TryGetValue(CaveCompiledFields.BundleId,out var bundleStamp))return;
         long bundleId=bundleStamp.AsInt64();
         if(provisionalEntranceBuilds.Contains(bundleId))return;
@@ -2933,7 +2936,8 @@ public partial class CaveStreamer : Node3D
     public void service_surface(Vector3 point)
     {
         _surface_interest=point;
-        if(_bundle.ContainsKey("local_only"))return;
+        if(_bundle.ContainsKey("local_only")||
+            _bundle.ContainsKey("partial_region")&&!_bundle.ContainsKey("authoritative_local"))return;
         long now=(long)Time.GetTicksUsec();
         // An underground camera can be moving toward the surface exit of its
         // current cave. Do not suppress the only directional terrain-mouth

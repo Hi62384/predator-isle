@@ -50,7 +50,7 @@ internal sealed class CaveComputePlan
         var packed=new List<Vector4>(HeaderVectors+BinCount+1024);
         for(int i=0;i<HeaderVectors+BinCount;i++)packed.Add(Vector4.Zero);
         var unique=new List<int>();var remap=new Dictionary<int,int>();var references=new List<int>();
-        bool localChambers=false,refine=false;
+        bool unsupportedFloorRelief=false,refine=false;
         for(int z=0;z<BinsPerAxis;z++)for(int y=0;y<BinsPerAxis;y++)for(int x=0;x<BinsPerAxis;x++)
         {
             CaveJobCancellation.Checkpoint();
@@ -62,14 +62,19 @@ internal sealed class CaveComputePlan
                     {
                         id=unique.Count;remap.Add(index,id);unique.Add(index);
                         if(field.Kinds[index]==3)return Reject("Legacy bridge vault requires canonical CPU extraction",out reason);
-                        localChambers|=field.Kinds[index]==2;
+                        // Hybrid chamber relief is owned per regional feature.
+                        // A remote magma/crystal owner must not disable GPU
+                        // extraction for ordinary chambers in this cell.
+                        if(field.Kinds[index]==2)
+                            unsupportedFloorRelief|=field.RegionalFloorRelief.TryGetValue(index,out var relief)
+                                ?relief.Length>0:field.floor_relief.Count>0;
                         refine|=field.Kinds[index] is 4 or 5 or 7&&field.Styles[index]>=8;
                     }
                     references.Add(id);
                 }
             packed[HeaderVectors+x+BinsPerAxis*(y+BinsPerAxis*z)]=new Vector4(begin,references.Count-begin,0,0);
         }
-        if(localChambers&&field.floor_relief.Count>0)
+        if(unsupportedFloorRelief)
             return Reject("Biome chamber floor relief requires canonical CPU extraction",out reason);
         foreach(var raw in field.precise_shores)
         {

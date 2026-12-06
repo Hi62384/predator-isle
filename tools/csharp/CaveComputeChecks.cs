@@ -28,10 +28,31 @@ internal static class CaveComputeChecks
                 await host.ToSignal(host.GetTree(),SceneTree.SignalName.ProcessFrame);
             }
             require(gpu.IsAvailable,"Cave compute device failed to initialize: "+gpu.FallbackReason);
+            // Start with the small lattice, then force the same slot to grow
+            // on the first 2 m job. This exercises real uniform/buffer lifetime
+            // rather than merely checking the nonzero RID value.
+            var coarseKey=new Vector3I(-2,-8,1);
+            using(var coarseField=Fixture((Vector3)coarseKey*64,0,require))
+            using(var coarse=new CaveMesher{SmoothSurface=true,ComputePipeline=gpu})
+            {
+                var coarseArrays=await coarse.BuildAsync(coarseField,coarseKey,4,CancellationToken.None);
+                require(coarseArrays.Count>0&&coarse.GpuComputeVertices>0,"Coarse GPU warmup failed: "+coarse.GpuFallbackReason);
+            }
             for(int style=0;style<8;style++)
             {
                 var key=new Vector3I(style==7?4096:-2,-8,style==7?-4096:1);var origin=(Vector3)key*64;
                 using var field=Fixture(origin,style,require);
+                if(style==0)
+                {
+                    // A remote biome's legacy aggregate is present even when
+                    // this chamber has no relief in its owning region.
+                    int chamber=field.Begins.Count-1;
+                    field.floor_relief["magma"]=.5;
+                    field.RegionalFloorRelief[chamber]=new[]{new KeyValuePair<string,double>("magma",.5)};
+                    require(CaveComputePlan.Create(field,origin,33,2,out string reason) is null&&
+                        reason.Contains("floor relief",StringComparison.OrdinalIgnoreCase),"Local chamber relief was not kept on canonical CPU");
+                    field.RegionalFloorRelief[chamber]=Array.Empty<KeyValuePair<string,double>>();
+                }
                 using var cpu=new CaveMesher{SmoothSurface=true,capture_boundary_values=true};
                 using var candidate=new CaveMesher{SmoothSurface=true,capture_boundary_values=true,ComputePipeline=gpu};
                 long before=Stopwatch.GetTimestamp();
@@ -94,7 +115,7 @@ internal static class CaveComputeChecks
             }
             string screenshot=renderArrays is null?"":await Render(host,renderArrays);
             var diagnostics=gpu.GetDiagnostics();
-            require(diagnostics["completed"].AsInt64()>=11,"Compute queue did not complete the requested real jobs");
+            require(diagnostics["completed"].AsInt64()>=12,"Compute queue did not complete the requested real jobs");
             require(diagnostics["device_buffer_bytes"].AsInt64()<96L*1024*1024,"Compute buffer memory exceeded its bounded budget");
             return new D{["cases"]=cases,["pipeline"]=diagnostics,["rendered_interior"]=screenshot,
                 ["hardware"]=RenderingServer.GetVideoAdapterName(),["scope"]="Actual compute mesh, canonical CPU comparison, final oriented geometry, seam/frontier parity, cancellation, buffer reuse, dense bins and explicit roof fallback. Software GPU timings are not hardware performance claims."};

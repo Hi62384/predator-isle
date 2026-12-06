@@ -140,7 +140,7 @@ public partial class CaveWorkload : RefCounted
         _biomes.geometry_provider = Callable.From<D, D>(region => Features.decorate(region, configuration, _seed, Height, _magma_heat));
         network.region_finalizer = new Callable(_biomes, "decorate");
         field = new PortalCaveField { RoundEntrance = true, maximum_depth = CaveDepthLimit.FromSettings(configuration), minimum_roof = Number("minimum_rock_cover_metres") };
-        bundle_key = new(int.MaxValue, int.MaxValue); compiledBundleId=-1; return true;
+        bundle_key = new(int.MaxValue, int.MaxValue); compiledBundleId=-1; unstampedBundle=null; return true;
     }
     public D discover(Vector2I cell)
     {
@@ -182,17 +182,14 @@ public partial class CaveWorkload : RefCounted
     }
     internal D BuildProvisionalMap(Vector2I cell, D local)
     {
-        var mouths = new A();
-        AppendEntrances(local, mouths);
-        foreach (var value in mouths)
-        {
-            var mouth = value.AsGodotDictionary();
-            mouth["columns"] = exposed_columns(mouth);
-        }
-        var bundle = Stamp(new D { ["cell"]=cell, ["regions"]=new A{local}, ["connections"]=new A(),
-            ["entrances"]=mouths, ["partial_region"]=true });
-        if (!use_bundle(bundle)) return new D { ["error"] = "Local cave region exceeds numeric field bounds" };
-        bundle["cells"] = new A(field!.Get("chunks").AsGodotDictionary().Keys);
+        // Forecast work must obey the same finite-influence contract as
+        // immediate local streaming. A single-owner field may prewarm only
+        // mouths whose ENTIRE footprint and every affected owner are known.
+        // Near-border mouths wait for the expanded authoritative scope.
+        network.ImportCompletedRegion(cell,local);
+        var focus=new Vector3I(checked(cell.X*24+12),0,checked(cell.Y*24+12));
+        var bundle=BuildAuthoritativeLocalMap(focus,0);
+        if(!bundle.ContainsKey("error"))bundle["partial_region"]=true;
         return bundle;
     }
     internal static string StartupMapPath(Vector2I cell) => $"res://data/caves/region_{cell.X}_{cell.Y}.res";
@@ -532,14 +529,15 @@ public partial class CaveWorkload : RefCounted
     internal bool IndexLiveMeshes;
     internal CaveCompiledFields? CompiledFields{get;set;}
     private long compiledBundleId=-1;
-    private bool localBundle;
+    private D? unstampedBundle;
     private D Stamp(D bundle)=>CompiledFields?.Stamp(bundle)??bundle;
     public bool use_bundle(D bundle)
     {
         if (field == null || !bundle.ContainsKey("cell") || !bundle.ContainsKey("regions") || !bundle.ContainsKey("connections")) return false;
-        bool local = bundle.ContainsKey("local_only");
         long id=CompiledFields is not null&&bundle.TryGetValue(CaveCompiledFields.BundleId,out var stamp)?stamp.AsInt64():-1;
-        if(id>=0?compiledBundleId==id:bundle_key==bundle["cell"].AsVector2I()&&localBundle==local&&compiledBundleId<0)return true;
+        // An unstamped region coordinate does not identify a compiled field:
+        // single-owner, expanded and full-halo maps share that coordinate.
+        if(id>=0?compiledBundleId==id:compiledBundleId<0&&ReferenceEquals(unstampedBundle,bundle))return true;
         var regions=bundle["regions"].AsGodotArray();var connections=bundle["connections"].AsGodotArray();
         bool Compile()
         {
@@ -553,8 +551,8 @@ public partial class CaveWorkload : RefCounted
                 field.Call("compile",regions,Height,connections,assignment).AsBool();
         }
         bool valid=id>=0&&field is CaveField target?CompiledFields!.Use(id,target,Height,Compile):Compile();
-        if(!valid){bundle_key=new(int.MaxValue,int.MaxValue);compiledBundleId=-1;return false;}
-        compiledBundleId=id;localBundle=local;_regions=regions;bundle_key=bundle["cell"].AsVector2I();_water_cache.Clear();return true;
+        if(!valid){bundle_key=new(int.MaxValue,int.MaxValue);compiledBundleId=-1;unstampedBundle=null;return false;}
+        compiledBundleId=id;unstampedBundle=id<0?bundle:null;_regions=regions;bundle_key=bundle["cell"].AsVector2I();_water_cache.Clear();return true;
     }
     internal bool PrepareMembership(D bundle)
     {
