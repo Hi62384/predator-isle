@@ -215,6 +215,7 @@ public partial class CaveNetwork : RefCounted
         internal D? Result;
     }
     private RegionCursor? regionCursor;
+    internal Vector2I? PendingRegion=>regionCursor?.Cell;
     internal string GenerationStage {get;private set;}="idle";
     internal long RegionalSlices {get;private set;}
     internal void CancelPendingRegion()

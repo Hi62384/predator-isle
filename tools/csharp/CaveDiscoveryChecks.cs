@@ -54,6 +54,19 @@ internal static class CaveDiscoveryChecks
         require(partialCells.Length==fullCells.Count&&partialCells.All(cell=>
             fullCells.TryGetValue(cell["key"].AsVector3I(),out var full)&&GD.VarToBytes(full).SequenceEqual(GD.VarToBytes(cell))),
             "Append subset changed or regenerated entrance geometry outside its owned columns");
+        // The live canonical path does not need a duplicate canonical
+        // ground cut: compare one complete production column against the
+        // serial oracle, preserving its geometry, water and frontier data.
+        var singleColumn=subset.Keys.First().AsVector2I();
+        var liveColumn=reference.BuildEntranceSurfacePart(map,columns,new D{[singleColumn]=true},false);
+        var oracleColumn=fullCells.Values.Where(cell=>{var key=cell["key"].AsVector3I();
+            return key.X==singleColumn.X&&key.Z==singleColumn.Y;}).ToDictionary(cell=>cell["key"].AsVector3I());
+        require(liveColumn["valid"].AsBool()&&liveColumn["ground"].AsGodotDictionary().Count==0&&
+            liveColumn["cells"].AsGodotArray().Count==oracleColumn.Count&&oracleColumn.Count>0&&
+            liveColumn["cells"].AsGodotArray().All(raw=>{var cell=raw.AsGodotDictionary();return
+                oracleColumn.TryGetValue(cell["key"].AsVector3I(),out var originalCell)&&
+                GD.VarToBytes(originalCell).SequenceEqual(GD.VarToBytes(cell));}),
+            "Independent live extraction changed geometry while omitting redundant canonical ground clipping.");
         if(OS.GetCmdlineUserArgs().Contains("local-entrance-probe"))
         {
             var mouthPoint=mouth["point"].AsVector3();
@@ -70,7 +83,7 @@ internal static class CaveDiscoveryChecks
             GD.Print($"LOCAL_ENTRANCE_PROBE column={closest} valid={local.TryGetValue("valid",out var valid)&&valid.AsBool()} local_cells={localCells.Length} full_cells={expectedLocal.Count} identical_cells={exact}");
         }
         using var batch=new SurfaceBatch();
-        var batchRequest=new Godot.Collections.Dictionary{["columns"]=columns};
+        var batchRequest=new Godot.Collections.Dictionary{["columns"]=columns,["source_columns"]=columns.Duplicate(),["bundle"]=map};
         if(OS.GetCmdlineUserArgs().Contains("eight-entrance-parts"))
         {
             batchRequest["max_parts"]=8;
@@ -107,8 +120,31 @@ internal static class CaveDiscoveryChecks
             foreach(var key in columns.Keys)
                 require(receivedOcean.ContainsKey(key)&&expectedOcean[key].AsFloat32Array().SequenceEqual(receivedOcean[key].AsFloat32Array()),
                     "Parallel entrance ocean samples differ from the canonical serial extraction.");
+            // Consume real production products out of order. Before the
+            // complete batch can assemble, each ready column must preserve
+            // its measured vertical interval and byte-exact geometry.
+            var fullByColumn=expected["cells"].AsGodotArray().Select(raw=>raw.AsGodotDictionary())
+                .GroupBy(cell=>{var key=cell["key"].AsVector3I();return new Vector2I(key.X,key.Z);})
+                .ToDictionary(group=>group.Key,group=>group.ToDictionary(cell=>cell["key"].AsVector3I()));
+            int verifiedSections=0;
             for(int i=parts.Length-1;i>=0;i--)
+            {
                 require(batch.accept(1,1,i,results[i]),"Canonical entrance part failed or changed ownership");
+                if(batch.ExtractionComplete)continue;
+                foreach(var column in parts[i]["columns"].AsGodotDictionary().Keys)
+                {
+                    var key=column.AsVector2I();var full=fullByColumn[key];
+                    // A complete void column is not a candidate for a terrain
+                    // cut. Check only columns with actual replacement geometry.
+                    if(!full.Values.Any(cell=>cell["groups"].AsGodotDictionary().Count>0))continue;
+                    require(batch.TrySection(new D{[key]=true},out var section)&&section.Count==full.Count&&
+                        section.All(raw=>{var cell=raw.AsGodotDictionary();return full.TryGetValue(cell["key"].AsVector3I(),out var originalCell)&&
+                            GD.VarToBytes(originalCell).SequenceEqual(GD.VarToBytes(cell));}),
+                        "Ready production column could not be consumed independently with exact geometry: "+key);
+                    verifiedSections++;
+                }
+            }
+            require(verifiedSections>0,"Production parity did not exercise an independently ready column.");
             var actual=batch.assemble();require(actual["valid"].AsBool(),"Canonical entrance batch failed assembly");
             var original=expected["cells"].AsGodotArray().Select(v=>v.AsGodotDictionary()).ToDictionary(v=>v["key"].AsVector3I());
             var combined=actual["cells"].AsGodotArray().Select(v=>v.AsGodotDictionary()).ToDictionary(v=>v["key"].AsVector3I());
@@ -202,9 +238,18 @@ internal static class CaveDiscoveryChecks
         require(neighbors.Count==1&&neighbors.Contains(new Vector3I(0,-2,0)),
             "Entrance preloading failed to prioritize only nearby, uncovered downward frontier cells");
         using var ground=new CaveDiscoveryFixture();
+        // These fixture workers borrow an immutable configuration. Keep its
+        // entire native/managed graph alive through all serial/imported
+        // cohorts rather than repeatedly duplicating unanchored script
+        // resources under heavy allocation/finalizer pressure.
+        using var configurationScope=new TerrainResourceScope();
+        var saved=configurationScope.Retain(TerrainSavedConfiguration.Load<SharedCaveSettings>("res://config/caves/cave_settings.tres"));
+        var config=configurationScope.Retain((SharedCaveSettings)saved.DuplicateDeep(Resource.DeepDuplicateMode.All));
+        var registry=config.biome_regions??throw new InvalidOperationException("Discovery fixture lost its duplicated cave registry");
+        require(!ReferenceEquals(registry,saved.biome_regions),"Discovery fixture must not modify the saved biome registry");
+        registry.Set("enabled",false);
         CaveWorkload Make()
         {
-            var config=GD.Load<Resource>("res://config/caves/cave_settings.tres").DuplicateDeep(Resource.DeepDuplicateMode.All);config.Get("biome_regions").As<Resource>().Set("enabled",false);
             var network=new CaveNetwork{activity=1};network.configure(new Callable(ground,"_get_height"),new Callable(ground,"water"),17);
             return new CaveWorkload{builder=ground,configuration=config,network=network,field=new PortalCaveField()};
         }
@@ -220,6 +265,12 @@ internal static class CaveDiscoveryChecks
             }
             require(!actual.ContainsKey("error")&&steps<1024,"Incremental cave discovery failed to finish its bounded graph");
         }while(actual.ContainsKey("discovery_pending")&&steps<1024);
+        require(GD.VarToBytes(expected).SequenceEqual(GD.VarToBytes(actual)),
+            "Single-operation discovery changed canonical serialization order");
+        foreach(bool live in new[]{false,true})
+        foreach(int completed in new[]{0,1,8})
+            require(CaveWorkload.DiscoveryRegionBudget(live,completed,25)==(live&&completed==0?0:25),
+                "Cold-center worker lease changed the bounded halo budget.");
         // A bounded batch must produce the exact original graph and never
         // publish a partial bundle, regardless of where the budget yields.
         using var batched=Make();
@@ -239,7 +290,7 @@ internal static class CaveDiscoveryChecks
         // worker instead of spending another worker on the identical graph.
         using(var coordinated=Make())using(var producer=Make())
         {
-            var first=cell+new Vector2I(-1,-1);
+            var first=cell; // Center-first acquisition; canonical output remains row-major.
             var waiting=coordinated.DiscoverStep(cell,16,100,new System.Collections.Generic.HashSet<Vector2I>{first});
             require(waiting.ContainsKey("awaiting_region")&&waiting["awaiting_region"].AsVector2I()==first&&
                 !coordinated.network._regions.ContainsKey(first),"Coordinator duplicated an in-flight region");
@@ -313,7 +364,12 @@ internal static class CaveDiscoveryChecks
         require(!new CaveDiscoveryCache().TryGet(cell,out _),"Different cave world scopes reused stale discovery");
         // A changed interest discards partial cursor state while retaining valid region memoization.
         incremental.discover_step(new Vector2I(3,4));var restarted=incremental.discover_step(new Vector2I(-5,-6));require(restarted["regions_ready"].AsInt32()==1,"A stale regional cursor crossed destination changes");
-        var stream=new CaveStreamer{configuration=reference.configuration.DuplicateDeep(Resource.DeepDuplicateMode.All),_surface_transaction=new CaveSurfaceTransaction{committed=true}};stream.configuration.Set("seal_stream_frontiers",false);var point=new Vector3(10,20,10);stream._cells[Vector3I.Zero]=true;
+        var streamConfiguration=configurationScope.Retain((SharedCaveSettings)config.DuplicateDeep(Resource.DeepDuplicateMode.All));
+        streamConfiguration.seal_stream_frontiers=false;
+        var stream=new CaveStreamer{configuration=streamConfiguration,_surface_transaction=new CaveSurfaceTransaction{committed=true}};
+        var point=new Vector3(10,20,10);stream._cells[Vector3I.Zero]=default(Variant);
+        try
+        {
         // The actual forecast admission path must consume completed overlap,
         // not just the normal region-transition path tested above.
         stream.RetainRegionalProducts(reference);
@@ -331,6 +387,13 @@ internal static class CaveDiscoveryChecks
         stream._discovery_pending=true;
         require(!stream.AdoptCompletedForecast(cell)&&stream._discovery_pending&&stream._bundle.Count==0,
             "An incomplete forecast replaced the canonical cave graph");
+        using(var partial=expected.Duplicate())
+        {
+            partial["partial_region"]=true;
+            forecastField.SetValue(stream,new D{["valid"]=true,["map"]=partial});
+            require(!stream.AdoptCompletedForecast(cell)&&stream._discovery_pending&&stream._bundle.Count==0,
+                "A provisional center map was accepted as a complete forecast.");
+        }
         forecastField.SetValue(stream,new Godot.Collections.Dictionary{["valid"]=true,["map"]=expected,
             ["map_bytes"]=TerrainPayloadMemory.Estimate(expected)});
         require(!stream.AdoptCompletedForecast(cell+Vector2I.Right)&&stream._discovery_pending&&
@@ -342,9 +405,14 @@ internal static class CaveDiscoveryChecks
         require(!stream.CanRetireSurface,"Empty discovery could retire a published cut");
         stream._bundle["local_only"]=true;require(!stream.CanRetireSurface,"Local preview could retire a published cut");
         stream._bundle.Remove("local_only");stream._bundle["regions"]=new Godot.Collections.Array();
+        stream._bundle["partial_region"]=true;
+        require(!stream.CanRetireSurface,"A partial regional graph could retire a published cut");
+        stream._bundle.Remove("partial_region");
         stream._discovery_pending=true;require(!stream.CanRetireSurface,"Pending graph could retire a published cut");
         stream._discovery_pending=false;require(stream.CanRetireSurface,"Completed graph could not retire an obsolete cut");
         stream._bundle["entrances"]=new Godot.Collections.Array{new Godot.Collections.Dictionary{["point"]=point,["columns"]=new Godot.Collections.Dictionary{[Vector2I.Zero]=true}}};
-        require(!stream.traversal_ready(point),"Cave traversal accepted an unpublished entrance column");stream._surface_columns[Vector2I.Zero]=true;require(stream.traversal_ready(point),"Cave traversal did not read exposure dictionary keys");stream.Free();
+        require(!stream.traversal_ready(point),"Cave traversal accepted an unpublished entrance column");stream._surface_columns[Vector2I.Zero]=true;require(stream.traversal_ready(point),"Cave traversal did not read exposure dictionary keys");
+        }
+        finally {stream.shutdown();stream.Free();}
     }
 }

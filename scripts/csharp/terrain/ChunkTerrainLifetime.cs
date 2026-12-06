@@ -53,7 +53,10 @@ public partial class ChunkTerrain
         oceanCaveSamples.Clear();
         oceanPublishedCells.Clear();
         oceanCaveSlots.Clear();LastCaveOceanTilesWritten=0;
-        oceanCavePending.Clear();oceanCavePendingReady=false;
+        // Pending requests may have been borrowed by a diagnostic reader.
+        // Replace the holder rather than modifying that immutable request.
+        oceanCavePending=new D();oceanCavePendingReady=false;oceanCaveNeedsRefresh=false;
+        oceanReconcileColumns.Clear();oceanMaskMaterialId=0;oceanMaskLookupSize=0;
         previousEntranceSupports.Clear();
         ringNext = new D();
         authoritySurfaceCut.ReleaseCachedReferences();

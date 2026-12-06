@@ -324,8 +324,13 @@ internal static class CaveStreamingRepairChecks
                 "A future cache plan changed the real nonempty rim demand or pretended its predecessor was published");
             stream._bundle["entrances"]=new A{new D{["point"]=new Vector3(300,0,0),
                 ["columns"]=new D{[new Vector2I(4,0)]=true}}};
-            require(stream.nearby_columns(Vector3.Zero).Count==0&&stream.PendingRimColumns.ContainsKey(new Vector2I(4,0)),
-                "A hidden nearby exit neither retained its rim gate nor exposed the required ground dependency");
+            // The current planner deliberately admits a hidden extraction
+            // while its rim streams. Intent is not a published surface cut.
+            var hiddenExit=stream.nearby_columns(Vector3.Zero);
+            require(hiddenExit.Count==1&&hiddenExit.ContainsKey(new Vector2I(4,0))&&
+                stream.PendingRimColumns.RecursiveEqual(hiddenExit)&&stream._surface_columns.Count==0&&
+                stream._surface_transaction is null&&stream.partition_ready(new A{replacement,distant}),
+                "Hidden exit preparation lost its exact rim demand or blocked valid solid terrain");
             var pendingRim=stream.PendingRimColumns;stream.nearby_columns(Vector3.Zero);
             require(ReferenceEquals(pendingRim,stream.PendingRimColumns),"An unchanged rim dependency invalidated cached terrain priorities");
             stream.nearby_columns(new Vector3(5000,0,0));

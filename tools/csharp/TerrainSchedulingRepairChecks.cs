@@ -146,6 +146,13 @@ internal static class TerrainSchedulingRepairChecks
             require(parallel==Math.Max(1,Math.Min(4,capacity-2))&&capacity-parallel>=1,
                 "Parallel canonical discovery failed to use bounded cave lanes while preserving terrain workers.");
         }
+        for(int capacity=1;capacity<=8;capacity++)
+        {
+            int original=TerrainWorkerAllocation.CaveReservation(capacity,true,false,true,false,true,true);
+            require(TerrainWorkerAllocation.CapCaveReservation(original,1)==Math.Min(original,1)&&
+                TerrainWorkerAllocation.CapCaveReservation(original,int.MaxValue)==original,
+                "A support-blocked entrance hoarded idle extraction lanes or changed ordinary discovery allocation.");
+        }
         var admission=new CaveStreamer();
         bool parallelAllowance=admission.dispatch_allowance(3,0,true,4,2)==2&&
             admission.dispatch_allowance(3,1,true,4,2)==1&&

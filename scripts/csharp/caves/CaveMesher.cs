@@ -465,12 +465,12 @@ public partial class CaveMesher : RefCounted
                                 if(!surfaceReady![column])
                                 {surfaceColumns![column]=portal.SurfaceHeight(new Vector2(point.X,point.Z));surfaceReady[column]=true;SurfaceColumnEvaluations++;}
                                 else SurfaceColumnReuseHits++;
-                                // With an empty cave feature bin the cave and
-                                // support fields are Far everywhere. The exact
-                                // portal result is therefore just the daylight
-                                // half-space at this X/Z lattice column.
-                                values[offset+x]=(float)(surfaceColumns![column]-point.Y);
-                                if(controllers is not null)controllers[offset+x]=-4;
+                                // Empty bins still obey the canonical portal
+                                // union's finite Far cap and natural fillet.
+                                // Raw terrain-minus-Y gave different CPU and
+                                // GPU exact boundary values.
+                                values[offset+x]=(float)portal.EmptySurfaceSample(point,surfaceColumns![column],out int controller);
+                                if(controllers is not null)controllers[offset+x]=controller;
                             }
                         }
                         else

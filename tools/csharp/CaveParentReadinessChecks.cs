@@ -253,7 +253,7 @@ internal static class CaveParentReadinessChecks
             }
             using var columns=new D{[Vector2I.Zero]=true};
             var initial=first??throw new InvalidOperationException("Missing broad-phase fixture parent");
-            using var source=new D{["node"]=initial,["mesh"]=carrier,["origin"]=initial.GlobalPosition};
+            using var source=CaveSurfaceRenderer.ParentSource(initial);
             using var sources=new D{[Vector3I.Zero.ToString()]=source};using var snapshot=new D{["sources"]=sources};
             for(int warm=0;warm<3;warm++)
                 require(ExhaustiveMatches(snapshot,proposed,columns)&&renderer.matches(snapshot,proposed,columns),
@@ -279,6 +279,9 @@ internal static class CaveParentReadinessChecks
             require(renderer.Touches(initial,outsideColumns)&&Touches(initial,outsideColumns),
                 "Unknown mesh ownership outside its empty AABB lost the exhaustive fallback");
             initial.Mesh=carrier;initial.SetMeta("terrain_owned_regions",owned);SnapshotParity("current producer restored",true);
+            using var changedOwned=new A{new Rect2(Vector2.Zero,new Vector2(16,32))};
+            initial.SetMeta("terrain_owned_regions",changedOwned);SnapshotParity("same-mesh ownership change",false);
+            initial.SetMeta("terrain_owned_regions",owned);SnapshotParity("same-mesh ownership restored",true);
             initial.Mesh=null;SnapshotParity("null mesh",false);initial.Mesh=carrier;
             columns[new Vector2I(4,0)]=true;SnapshotParity("new affected column",false);columns.Remove(new Vector2I(4,0));
             SnapshotParity("original columns restored",true);
@@ -381,6 +384,9 @@ internal static class CaveParentReadinessChecks
             var source=sources[id].AsGodotDictionary();
             if(source["node"].AsGodotObject()!=node||source["mesh"].As<Mesh>()!=node.Mesh||
                 source["origin"].AsVector3()!=node.GlobalPosition||!node.GlobalBasis.IsEqualApprox(Basis.Identity))return false;
+            if(source.ContainsKey("owned_regions")!=node.HasMeta("terrain_owned_regions")||
+                source.ContainsKey("owned_regions")&&!source["owned_regions"].AsGodotArray()
+                    .RecursiveEqual(node.GetMeta("terrain_owned_regions").AsGodotArray()))return false;
             seen.Add(id);
         }
         return seen.Count==sources.Count;

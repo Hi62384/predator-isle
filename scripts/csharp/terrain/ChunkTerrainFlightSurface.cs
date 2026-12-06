@@ -72,6 +72,7 @@ public partial class ChunkTerrain
         // fitted to an 800 m surface while the player crosses the opening.
         var owner=CommittedSurface(cell);
         if(owner is not null&&owner.Patch.Key.Z==0)return false;
+        if(stream.NeedsLocalRimCell(cell))return true;
         bool PendingOwns(Vector2I candidate)
         {
             double size=ringLayout.BaseSize;
@@ -134,7 +135,7 @@ public partial class ChunkTerrain
         return flightNodes.TryGetValue(cell,out var tile)&&tile.Node.Mesh!=null&&tile.Node.IsVisibleInTree();
     }
     private (Vector2I Center,Vector2I Ahead,long Product,long Revision,object Render,bool Teleport,
-        object? CaveCut,object? CaveDetail,bool Awaiting,bool CollisionEnabled)? lastPreviewState;
+        object? CaveCut,object? CaveDetail,bool Awaiting,bool CollisionEnabled,long LocalRimRevision)? lastPreviewState;
     private bool previewNeedsRetry;
     private long previewIdleSkips,previewRebuilds;
     private TerrainFlightPhysics? flightPhysics;
@@ -149,7 +150,7 @@ public partial class ChunkTerrain
         bool CanonicalSatisfies(Vector2I cell)=>settled&&CommittedCell(cell.X,cell.Y)&&
             (!terrain_collision_enabled||CommittedPhysicalGround(cell));
         var state=(center,ahead,ringStream.FlightProductRevision,ringSourceRevision,(object)committedRender,_teleport_pending,
-            (object?)_cave_streamer?._surface_transaction,(object?)_cave_streamer?._detail_columns,_cave_streamer?.AwaitingLocalMap==true,terrain_collision_enabled);
+            (object?)_cave_streamer?._surface_transaction,(object?)_cave_streamer?._detail_columns,_cave_streamer?.AwaitingLocalMap==true,terrain_collision_enabled,_cave_streamer?.LocalRimRevision??0L);
         if(lastPreviewState==state&&!previewNeedsRetry){previewIdleSkips++;return;}
         var phaseStarted=BeginRingTiming();
         bool caveSeamChanged=lastPreviewState?.CaveCut!=state.Item7 ||
@@ -191,6 +192,11 @@ public partial class ChunkTerrain
                 candidates.AddRange(NearbyCaveRimCells(caveCut.columns,(float)ringLayout!.BaseSize,center,ahead));
             if(_cave_streamer?.PendingRimColumns is {Count:>0} pendingColumns)
                 candidates.AddRange(NearbyCaveRimCells(pendingColumns,(float)ringLayout!.BaseSize,center,ahead));
+            if(_cave_streamer is {} localStream)
+                candidates.AddRange(localStream.LocalRimCells.Where(cell=>Math.Min(
+                    Math.Max(Math.Abs(cell.X-center.X),Math.Abs(cell.Y-center.Y)),
+                    Math.Max(Math.Abs(cell.X-ahead.X),Math.Abs(cell.Y-ahead.Y)))<=FineRimRadius)
+                    .OrderBy(cell=>(cell-center).LengthSquared()));
             for(int dz=-1;dz<=1;dz++)
             for(int dx=-1;dx<=1;dx++)
                 if(dx!=0 || dz!=0)candidates.Add(center+new Vector2I(dx,dz));
@@ -245,7 +251,7 @@ public partial class ChunkTerrain
             // This classification is identical for all four sides. Evaluate
             // it once per tile; cave ownership crosses a Godot dictionary and
             // this loop runs while the player is streaming terrain.
-            bool nearCave=CaveOwnsTerrainCell(cell)||FlightSides.Any(side=>CaveOwnsTerrainCell(cell+side));
+            bool nearCave=_cave_streamer?.NeedsLocalRimCell(cell)==true||CaveOwnsTerrainCell(cell)||FlightSides.Any(side=>CaveOwnsTerrainCell(cell+side));
             for(int side=0;side<4;side++)
             {
                 var neighbor=cell+FlightSides[side];
@@ -369,7 +375,7 @@ public partial class ChunkTerrain
             ["fine_preview"]=preview is not null,["fine_ready"]=ringStream?.ReadyFine(cell) is not null,
             ["fine_work"]=ringStream?.FineWorkState(cell)??new Godot.Collections.Dictionary(),
             ["preview_layer"]=body?.CollisionLayer??0,["cave_owns"]=CaveOwnsTerrainCell(cell),
-            ["rim_needed"]=CaveRimNeedsFallback(cell),["preview_retry"]=previewNeedsRetry,
+            ["rim_needed"]=CaveRimNeedsFallback(cell),["local_rim_needed"]=_cave_streamer?.NeedsLocalRimCell(cell)==true,["preview_retry"]=previewNeedsRetry,
             ["mask_alias"]=flightNodes.Keys.Any(other=>(other.X&(FineCoverageSize-1))==(cell.X&(FineCoverageSize-1))&&
                 (other.Y&(FineCoverageSize-1))==(cell.Y&(FineCoverageSize-1))),
             ["flight_center"]=lastPreviewState?.Center??Vector2I.Zero,

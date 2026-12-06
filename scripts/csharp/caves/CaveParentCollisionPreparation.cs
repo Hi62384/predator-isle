@@ -2,6 +2,7 @@ using Godot;
 using PredatorIsle.Terrain;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -25,7 +26,10 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
         private CaveSurfaceTransaction? retiredTransaction;
         internal CancellationToken Token=>cancellation.Token;
         internal bool Cancelled=>!Complete&&cancellation.IsCancellationRequested;
-        internal Ticket(Shape3D[] shapes){Shapes=shapes;}
+        internal readonly long EnqueuedAt=Stopwatch.GetTimestamp();
+        internal long DispatchedAt,NativeStartedAt,NativeFinishedAt;
+        internal readonly int ShapeCount;
+        internal Ticket(Shape3D[] shapes){Shapes=shapes;ShapeCount=shapes.Length;}
         internal void Cancel(){if(!Complete)cancellation.Cancel();}
         internal void RetireNode(Node node)
         {
@@ -51,14 +55,32 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
         }
         internal void Finish(bool ready,string error="")
         {
+            // A ticket has one terminal state, including cancellation and
+            // retirement. Never finalize the same native owner twice.
+            if(Complete)return;
             Ready=ready;Error=error;Complete=true;Shapes=Array.Empty<Shape3D>();cancellation.Dispose();
             // Removing a detached CollisionShape still changes its native body
             // ownership. Keep the entire node alive until the query has joined,
             // then release it on this main-thread collection/shutdown path.
             var node=retiredNode;retiredNode=null;
-            if(node!=null&&GodotObject.IsInstanceValid(node))node.Free();
             var transaction=retiredTransaction;retiredTransaction=null;
-            transaction?.ReleaseOwnedReferences();
+            // Cleanup failure is not a native-query failure and must never
+            // cause the collector to enter Finish a second time. Attempt both
+            // independent retirements and propagate a diagnostic to the owner.
+            try { if(node!=null&&GodotObject.IsInstanceValid(node))node.Free(); }
+            catch(Exception failure){Ready=false;Error=JoinError(Error,"Cell retirement: "+failure);}
+            try { transaction?.ReleaseOwnedReferences(); }
+            catch(Exception failure){Ready=false;Error=JoinError(Error,"Transaction retirement: "+failure);}
+        }
+        private static string JoinError(string original,string error)=>original.Length==0?error:original+"\n"+error;
+        internal string Trace()
+        {
+            long collected=Stopwatch.GetTimestamp();
+            double queue=DispatchedAt==0?Stopwatch.GetElapsedTime(EnqueuedAt,collected).TotalMilliseconds:Stopwatch.GetElapsedTime(EnqueuedAt,DispatchedAt).TotalMilliseconds;
+            double startDelay=NativeStartedAt==0||DispatchedAt==0?0:Stopwatch.GetElapsedTime(DispatchedAt,NativeStartedAt).TotalMilliseconds;
+            double native=NativeStartedAt==0||NativeFinishedAt==0?0:Stopwatch.GetElapsedTime(NativeStartedAt,NativeFinishedAt).TotalMilliseconds;
+            double collectDelay=NativeFinishedAt==0?0:Stopwatch.GetElapsedTime(NativeFinishedAt,collected).TotalMilliseconds;
+            return $"CAVE_NATIVE_TICKET shapes={ShapeCount} ready={Ready} queue_ms={queue:F2} task_start_ms={startDelay:F2} native_ms={native:F2} collect_ms={collectDelay:F2} error={Error}";
         }
     }
 
@@ -67,6 +89,7 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
     private Task? task;
     private TerrainPhysicsPreparation? preparation;
     private bool disposed;
+    private readonly bool trace=Array.IndexOf(OS.GetCmdlineUserArgs(),"trace")>=0;
     internal int Running=>task is null?0:1;
     internal bool HasPending=>task is not null||pending.Count>0;
     internal long Completed=>preparation?.Completed??0;
@@ -108,9 +131,12 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
         active=pending.Dequeue();
         var ticket=active;
         var service=preparation;
+        ticket.DispatchedAt=Stopwatch.GetTimestamp();
         task=Task.Run(()=>
         {
-            foreach(var shape in ticket.Shapes)service.Prepare(shape,ticket.Token);
+            ticket.NativeStartedAt=Stopwatch.GetTimestamp();
+            try { foreach(var shape in ticket.Shapes)service.Prepare(shape,ticket.Token); }
+            finally { ticket.NativeFinishedAt=Stopwatch.GetTimestamp(); }
         });
         return true;
     }
@@ -121,21 +147,33 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
         for(int i=0;i<count;i++)
         {
             var ticket=pending.Dequeue();
-            if(ticket.Cancelled)ticket.Finish(false);
+            if(ticket.Cancelled)FinishTicket(ticket,false);
             else pending.Enqueue(ticket);
         }
     }
 
+    private void FinishTicket(Ticket ticket,bool ready,string error="")
+    {
+        ticket.Finish(ready,error);
+        if(ticket.Error.Length>0)LastError=ticket.Error;
+        if(trace)GD.Print(ticket.Trace());
+    }
+
     private void FinishActive()
     {
+        var ticket=active!;
+        bool ready=false;string error="";
         try
         {
             task!.GetAwaiter().GetResult();
-            active!.Finish(!active.Cancelled);
+            ready=!ticket.Cancelled;
         }
-        catch(OperationCanceledException){active!.Finish(false);}
-        catch(Exception error){LastError=error.ToString();active!.Finish(false,LastError);}
+        catch(OperationCanceledException){}
+        catch(Exception failure){error=failure.ToString();}
         finally{task=null;active=null;}
+        // Worker result and main-thread resource retirement are distinct.
+        // Finish exactly once after the query is joined.
+        FinishTicket(ticket,ready,error);
     }
 
     public void Dispose()

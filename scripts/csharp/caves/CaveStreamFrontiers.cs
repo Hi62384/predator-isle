@@ -116,6 +116,27 @@ public partial class CaveStreamFrontiers : RefCounted
         }
         finally { volume.Set("opening_rock_cover", cover); }
     }
+    private readonly HashSet<Vector2I> pendingPortalColumns=new();
+    private D? publishedPortalKeys;
+
+    internal bool SetPendingPortalColumns(IEnumerable<Vector2I> columns,D surfaceOwned)
+    {
+        var next=new HashSet<Vector2I>(columns);
+        bool changed=!pendingPortalColumns.SetEquals(next);
+        pendingPortalColumns.Clear();pendingPortalColumns.UnionWith(next);
+        publishedPortalKeys=next.Count==0?null:surfaceOwned;
+        return changed;
+    }
+    // A regular cave cell may be present before its portal replacement.
+    // Its visibility (or a completed nil) does not certify that the daylight
+    // geometry on that side of a local entrance is ready.
+    internal static bool HoldPortalBoundary(Vector3I from,Vector3I to,HashSet<Vector2I> pending,D owned)
+    {
+        if(from.X==to.X&&from.Z==to.Z)return false;
+        bool fromPortal=owned.ContainsKey(from),toPortal=owned.ContainsKey(to);
+        return fromPortal&&!toPortal&&pending.Contains(new Vector2I(to.X,to.Z))||
+            toPortal&&!fromPortal&&pending.Contains(new Vector2I(from.X,from.Z));
+    }
     private Shader? occlusionShader;
     private ShaderMaterial? sharedOcclusion, legacyOcclusion;
     internal void ReleaseCachedReferences()
@@ -123,6 +144,7 @@ public partial class CaveStreamFrontiers : RefCounted
         occlusionShader=null;
         sharedOcclusion=null;
         legacyOcclusion=null;
+        pendingPortalColumns.Clear();publishedPortalKeys=null;
     }
     private ShaderMaterial Occlusion(bool commonProjection)
     {
@@ -181,12 +203,14 @@ public partial class CaveStreamFrontiers : RefCounted
     {
         foreach (var entry in cells)
         {
-            var parent = entry.Value.As<Node>(); if (!GodotObject.IsInstanceValid(parent)) continue;
+            var parent = entry.Value.As<Node>(); if (!GodotObject.IsInstanceValid(parent)||parent!.IsQueuedForDeletion()) continue;
             var container = parent.GetNodeOrNull<Node3D>("CaveFrontiers"); if (container == null) continue;
             foreach (var child in container.GetChildren())
             {
                 var node = (MeshInstance3D)child;
-                bool closed=!ReadyNeighbour(cells,entry.Key.AsVector3I()+Directions[node.GetMeta("face").AsInt32()]);
+                var from=entry.Key.AsVector3I();var to=from+Directions[node.GetMeta("face").AsInt32()];
+                bool closed=!ReadyNeighbour(cells,to)||publishedPortalKeys is not null&&
+                    HoldPortalBoundary(from,to,pendingPortalColumns,publishedPortalKeys);
                 var body=node.GetNode<StaticBody3D>("FrontierCollision");
                 uint layer=closed&&collisionEnabled?1u:0u;
                 if(body.CollisionLayer!=layer)body.CollisionLayer=layer;

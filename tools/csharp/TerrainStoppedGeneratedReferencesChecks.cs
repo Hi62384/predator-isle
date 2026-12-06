@@ -16,7 +16,7 @@ internal sealed class TerrainStoppedGeneratedReferencesChecks : IDisposable
     private static readonly string[] resourceNames = {
         "_terrain_material", "_swamp_water_material", "_cliff_array", "_settings_snapshot",
         "flightMask", "flightTexture", "middleMask", "middleTexture", "seamMaterial",
-        "oceanLand", "oceanLandTexture"
+        "oceanLand", "oceanLandTexture", "oceanLookup", "oceanLookupTexture"
     };
     private static readonly string[] dictionaryNames = {
         "_lod_materials", "_cliff_uniform_cache", "_ground_uniform_cache",
@@ -77,9 +77,12 @@ internal sealed class TerrainStoppedGeneratedReferencesChecks : IDisposable
         foreach (var material in terrain._feature_materials) Borrow("actual feature material", material);
         foreach (var material in terrain._extension_materials) Borrow("actual extension material", material);
         KeepDictionary("ring staging", (D)Read("ringNext")!);
-        if (Read("oceanCaveColumns") is D ocean) KeepDictionary("ocean columns", ocean);
+        // The sparse ocean atlas replaced the old rectangular mask holder.
+        // Retain its actual pending dictionary and optional texture resources,
+        // and verify that its managed caches empty at terminal release.
+        KeepDictionary("pending ocean columns", (D)Read("oceanCavePending")!);
         foreach (DictionaryEntry entry in (IDictionary)Read("previousEntranceSupports")!)
-            if (entry.Value is ValueTuple<D, D> support)
+            if (entry.Value is ValueTuple<D, D, long> support)
             { KeepDictionary("borrowed detail columns", support.Item1); KeepDictionary("borrowed rim columns", support.Item2); }
         if (terrain._water?.Mesh is Mesh water) Borrow("actual water mesh", water);
         // Initial cancellation may precede the first uploaded terrain owner.
@@ -148,8 +151,13 @@ internal sealed class TerrainStoppedGeneratedReferencesChecks : IDisposable
         foreach (string name in dictionaryNames) require(((D)Read(name)!).Count == 0, "Stopped terrain retains generated cache: " + name);
         require(host!._feature_materials.Count == 0 && host._extension_materials.Count == 0 && host._cliff_texture_cache.Count == 0,
             "Stopped terrain retains generated material/signature arrays");
-        require(Read("oceanCaveColumns") is null && ((IDictionary)Read("previousEntranceSupports")!).Count == 0 &&
-            ((D)Read("ringNext")!).Count == 0, "Stopped terrain retains borrowed ocean/entrance/staging holders");
+        require(((D)Read("oceanCavePending")!).Count==0&&
+            ((IDictionary)Read("oceanCaveSamples")!).Count==0&&((IDictionary)Read("oceanCaveSlots")!).Count==0&&
+            ((HashSet<Vector2I>)Read("oceanPublishedCells")!).Count==0&&((HashSet<Vector2I>)Read("oceanReconcileColumns")!).Count==0&&
+            Read("oceanCavePendingReady") is false&&Read("oceanCaveNeedsRefresh") is false&&
+            Read("oceanMaskMaterialId") is 0UL&&Read("oceanMaskLookupSize") is 0&&
+            ((IDictionary)Read("previousEntranceSupports")!).Count == 0&&((D)Read("ringNext")!).Count == 0,
+            "Stopped terrain retains sparse ocean/entrance/staging holders");
         require(Read("_water") is null && Read("previewSeams") is null && Read("ringDebugMap") is null,
             "Stopped terrain retains generated scene-node aliases");
         foreach (var item in borrowed) require(item.Preserved(), "Terminal terrain release modified or disposed borrowed " + item.Name);

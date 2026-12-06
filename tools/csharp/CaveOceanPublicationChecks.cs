@@ -58,6 +58,13 @@ internal static class CaveOceanPublicationChecks
             var absent=new Vector2I(-2,1);var absentWater=await Pixel(absent,Sample(absent)-20);
             require(distantDry.A<.1f&&retainedDry.A<.1f&&absentWater.A>.9f,
                 $"GPU sparse lookup lost a distant, retained or absent column: distant={distantDry}, retained={retainedDry}, absent={absentWater}");
+            // Retirement of one exclusion must not require retiring the last
+            // cave in the world, and must not remove another live mouth.
+            terrain.UpdateCaveOceanMask();
+            var retiredWater=await Pixel(distant,Sample(distant)-20);
+            var stillDry=await Pixel(cell,sample-20);
+            require(retiredWater.A>.9f&&stillDry.A<.1f,
+                $"GPU retired exclusion remained active or removed live exclusion: retired={retiredWater}, retained={stillDry}");
             GD.Print($"GPU cave ocean sparse mask passed: dry={dry}, open={open}");
         }
         finally
@@ -235,6 +242,50 @@ internal static class CaveOceanPublicationChecks
             require(slot>=0&&replacedHeights.GetPixel(slot%32*8,slot/32*8).R==1000+i,
                 "Atlas slot reuse mixed a new column with old data.");
         }
+        // Only one of the atlas columns remains live. Retirement changes the
+        // lookup without replacing immutable retained height data.
+        var liveColumn=new Vector2I(-80,30);var pendingColumn=new Vector2I(-79,30);
+        streamer._surface_columns=new D{[liveColumn]=true};
+        var oldHeightTexture=material.GetShaderParameter("cave_ground_height").As<ImageTexture>();
+        terrain.UpdateCaveOceanMask();
+        using(var pruned=material.GetShaderParameter("cave_ground_lookup").As<ImageTexture>().GetImage())
+            require(Find(pruned,liveColumn)>=0&&Find(pruned,pendingColumn)<0&&
+                terrain.LastCaveOceanTilesWritten==0&&material.GetShaderParameter("cave_ground_height").As<ImageTexture>()==oldHeightTexture,
+                "Retirement did not prune stale exclusions while retaining the live height texture.");
+        terrain.RequestCaveOceanMask(new D{[pendingColumn]=true});
+        terrain.UpdateCaveOceanMask();
+        var ordinary=new Vector3I(7,0,-3);
+        require(terrain.PrepareCaveOceanCellMask(ordinary),"Interleaved interior exclusion did not publish.");
+        streamer._cells[ordinary]=default(Variant);
+        using(var interleaved=material.GetShaderParameter("cave_ground_lookup").As<ImageTexture>().GetImage())
+            require(Find(interleaved,liveColumn)>=0&&Find(interleaved,pendingColumn)>=0&&Find(interleaved,new Vector2I(7,-3))>=0,
+                "Interleaved publication lost a live or warmed exclusion.");
+        var unsampled=new Vector2I(12000,-12000);var localColumn=new Vector2I(-78,30);
+        terrain.RequestCaveOceanMask(new D{[unsampled]=true});
+        require(terrain.PrepareCaveOceanMask(new D{[localColumn]=true}),
+            "Unrelated unsampled entrance blocked an otherwise ready local exclusion.");
+        streamer._surface_columns[localColumn]=true;
+        var beforePending=material.GetShaderParameter("cave_ground_lookup").As<ImageTexture>();
+        terrain.UpdateCaveOceanMask();
+        require(material.GetShaderParameter("cave_ground_lookup").As<ImageTexture>()==beforePending,
+            "Pending sample replaced the previous lookup before completion.");
+        terrain.UpdateCaveOceanMask();
+        using(var afterPending=material.GetShaderParameter("cave_ground_lookup").As<ImageTexture>().GetImage())
+            require(Find(afterPending,unsampled)>=0&&Find(afterPending,pendingColumn)<0&&Find(afterPending,localColumn)>=0,
+                "Completed prewarm retained a cancelled column or lost the committed local exclusion.");
+        using(var replacement=new ShaderMaterial{Shader=shader})
+        {
+            var lookupBefore=material.GetShaderParameter("cave_ground_lookup").As<ImageTexture>();
+            plane.Material=replacement;terrain.UpdateCaveOceanMask();
+            require(replacement.GetShaderParameter("cave_ground_lookup").As<ImageTexture>()==lookupBefore&&
+                replacement.GetShaderParameter("cave_ground_lookup_size").AsInt32()==material.GetShaderParameter("cave_ground_lookup_size").AsInt32(),
+                "Recreated ocean material did not receive the active lookup.");
+            plane.Material=material;terrain.UpdateCaveOceanMask();
+        }
+        streamer._surface_columns=new D();streamer._cells.Clear();terrain.RequestCaveOceanMask(new D());
+        terrain.UpdateCaveOceanMask();
+        require(material.GetShaderParameter("cave_ground_lookup_size").AsInt32()==0,
+            "Retirement of the final exclusion did not disable the ocean lookup.");
         terrain._water=null;terrain._cave_streamer=null;
         water.Mesh=null;plane.Material=null;material.Shader=null;
         water.Free();streamer.Free();terrain.Free();
