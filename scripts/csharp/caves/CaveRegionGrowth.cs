@@ -24,6 +24,8 @@ public partial class CaveNetwork
         private readonly Dictionary<string,int> rejected=new(StringComparer.Ordinal);
         private readonly List<D> trunk=new();
         private readonly List<(D Node,Vector2 Heading)> tips=new();
+        private readonly List<CaveSupportClearance.AdmittedRoute> admittedSupports=new();
+        private CaveSupportClearance.AdmittedRoute? pendingSupport;
         private double walkingLength;
         internal string Failure {get;private set;}="no_dry_walk_in_entrance";
         internal double Deepest {get;private set;}=double.PositiveInfinity;
@@ -58,12 +60,14 @@ public partial class CaveNetwork
         {
             double surface=H(Xz(point));
             double width=g.half_width,room=g.headroom;
+            chamber=chamber||R(28000+ordinal)<.24;
             return new D{["id"]=FormattableString.Invariant($"{cell.X}:{cell.Y}:channel:{ordinal}"),
                 ["point"]=point,["level"]=Math.Max(0,(int)Math.Floor(Math.Max(0,surface-point.Y)/100)),
                 ["half_width"]=width,["headroom"]=room,["chamber_radius"]=chamber?width*2.5:width,
                 ["chamber_height"]=chamber?room*1.6:room,["local_depth_m"]=surface-point.Y,
                 ["geological_anchor"]=true,["walking_anchor"]=true,["mandatory"]=true,
-                ["geological_component"]=0,["traversal_foundation"]=true};
+                ["geological_component"]=0,["traversal_foundation"]=true,["planned_chamber"]=chamber,
+                ["junction_flat_radius"]=chamber?g.half_width*6+8:12};
         }
         private bool Access(D edge)
         {
@@ -91,7 +95,8 @@ public partial class CaveNetwork
             using var solver=new RouteSolver();
             var solved=solver.solve(path,g.height,admissionWidth,admissionRoom,g.minimum_roof,
                 CaveDepthLimit.Reserve(g.max_depth,Number(g._active_context,"planning_depth_reserve")),
-                g.maximum_grade*.82,a.Y,b.Y,cover,entry?0:Math.Min(12,total*.08),Math.Min(12,total*.08));
+                g.maximum_grade*.82,a.Y,b.Y,cover,entry?0:Math.Min(Number(from,"junction_flat_radius",12),total*.22),
+                Math.Min(Number(to,"junction_flat_radius",12),total*.22));
             if(!solved["valid"].AsBool()){Reject("slope_roof_"+solved["reason"].AsString());return new();}
             var points=solved["points"].AsVector3Array();
             var edge=new D{["from"]=from["id"],["to"]=to["id"],["points"]=points,
@@ -103,17 +108,22 @@ public partial class CaveNetwork
                 ["profile_phase"]=R(salt)*Math.Tau,["procedural_profile"]=true,
                 ["retain_cross_section_style"]=true,["cross_section_style"]=8+(int)(R(7000+salt)*6),
                 ["primary_route"]=!branch,["horizontal_length_m"]=total};
-            if(!CaveSupportClearance.Compatible(points,(float)g.half_width,(float)g.headroom,g.maximum_grade))
+            var support=CaveSupportClearance.Admit(points,(float)g.half_width,(float)g.headroom,g.maximum_grade,PredatorIsle.Player.PlayerTraversalProfile.GeneratedStep);
+            if(support is null)
             {Reject("self_support_overlap");return new();}
             // Shared junctions have level landings. All other crossings need
             // enough rock between their complete excavation envelopes.
-            if(!g.supported_join(edge,edges)){Reject("route_envelope_overlap");return new();}
+            foreach(var retained in admittedSupports)
+                if(!CaveSupportClearance.CompatibleAdmittedJoin(support,retained))
+                {Reject("route_envelope_overlap_hybrid_support_envelope");return new();}
             if(entry&&!Access(edge)){Reject("surface_biome_access");return new();}
+            pendingSupport=support;
             return edge;
         }
         private void Append(D node,D edge,Vector2 heading,bool primary)
         {
             nodes.Add(node);edges.Add(edge);
+            admittedSupports.Add(pendingSupport??throw new InvalidOperationException("Unadmitted cave route"));pendingSupport=null;
             var point=node["point"].AsVector3();Deepest=Math.Min(Deepest,point.Y);
             walkingLength+=Number(edge,"horizontal_length_m");
             if(primary){trunk.Add(node);tips.Add((node,heading));}
@@ -144,11 +154,20 @@ public partial class CaveNetwork
                     float span=(float)(260+R(810+entrances.Count)*80);
                     var p=candidate.Point;var q=p+direction*span;
                     if(!Inside(q,90))continue;
-                    double h=H(p),endHeight=H(q);
-                    double floor=Math.Min(h-34,endHeight-g.minimum_roof-g.headroom*1.85-8);
-                    if(!double.IsFinite(floor)||floor<Low(endHeight)||h-floor>span*g.maximum_grade*.65)continue;
-                    var mouth=Node(new Vector3(p.X,(float)h,p.Y),0);
+                    double h=H(p),endHeight=H(q),lip=h;
+                    var lateral=direction.Orthogonal();
+                    foreach(float fraction in new[]{-1f,-.5f,.5f,1f})
+                        lip=Math.Min(lip,H(p+lateral*(float)(g.half_width*2.05+5)*fraction));
+                    lip-=.05;
+                    // The centre of a curved hillside can be centimetres above
+                    // the cross-slope minimum even when heading uphill. Admit
+                    // the actual lip, with a tighter bound than the real step.
+                    if(h-lip>PredatorIsle.Player.PlayerTraversalProfile.MaximumStep)continue;
+                    double floor=Math.Min(lip-34,endHeight-g.minimum_roof-g.headroom*1.85-8);
+                    if(!double.IsFinite(floor)||floor<Low(endHeight)||lip-floor>span*g.maximum_grade*.65)continue;
+                    var mouth=Node(new Vector3(p.X,(float)lip,p.Y),0);
                     mouth["id"]=FormattableString.Invariant($"{cell.X}:{cell.Y}:entrance:0");mouth["level"]=-1;
+                    mouth.Remove("chamber_radius");mouth.Remove("chamber_height");mouth.Remove("planned_chamber");
                     mouth["surface_height"]=h;mouth["inward_direction"]=direction;
                     var landing=Node(new Vector3(q.X,(float)floor,q.Y),1);
                     var edge=Solve(mouth,landing,direction,Turn(direction,(R(897)-.5)*.26),912,true);
@@ -166,10 +185,11 @@ public partial class CaveNetwork
             TargetFloor=Math.Max(Low(H(Xz(first))),first.Y-Math.Max(80,available*fraction));
             int desired=Math.Clamp((int)Math.Ceiling((first.Y-TargetFloor)/18)+5,10,82);
             Vector2 heading=tips[0].Heading;
-            for(int ordinal=0;ordinal<desired;ordinal++)
+            var exhausted=new HashSet<string>(StringComparer.Ordinal);int active=0;
+            for(int ordinal=0;ordinal<desired+12&&trunk.Count<=desired;ordinal++)
             {
                 yield return "connected-primary-channels";
-                var parent=trunk[^1];var current=parent["point"].AsVector3();
+                var parent=trunk[active];var current=parent["point"].AsVector3();
                 var rock=CaveGeology.At(current,g.seed_id);MaterialSamples++;
                 var grain=Xz(rock.Grain);if(grain.LengthSquared()<.01f)grain=heading;else grain=grain.Normalized();
                 if(grain.Dot(heading)<0)grain=-grain;
@@ -177,16 +197,26 @@ public partial class CaveNetwork
                 var inward=(centre-Xz(current)).Normalized();
                 double wallDistance=Math.Min(Math.Min(current.X-origin.X,origin.X+g.REGION_METRES-current.X),
                     Math.Min(current.Z-origin.Y,origin.Y+g.REGION_METRES-current.Z));
-                var preferred=(heading*.62f+grain*.23f+inward*(float)(wallDistance<280?.7:.08)).Normalized();
+                var preferred=(heading*.62f+grain*.23f+inward*(float)(wallDistance<450?1.6:.08)).Normalized();
+                var gradient=new Vector2((float)(H(Xz(current)+Vector2.Right*16)-H(Xz(current)-Vector2.Right*16)),
+                    (float)(H(Xz(current)+Vector2.Down*16)-H(Xz(current)-Vector2.Down*16)));
+                var uphill=gradient.LengthSquared()>.002f?gradient.Normalized():inward;
                 bool found=false;
-                for(int attempt=0;attempt<18&&!found;attempt++)
+                for(int attempt=0;attempt<28&&!found;attempt++)
                 {
                     CaveJobCancellation.Checkpoint();
                     double angle=(R(2100+ordinal*97+attempt*3)-.5)*1.18;
                     if(attempt>5)angle+=(attempt%2==0?1:-1)*(attempt-5)*.12;
-                    var direction=Turn(preferred,angle).Normalized();
-                    float span=(float)(150+100*R(2101+ordinal*97+attempt*3));
-                    var q=Xz(current)+direction*span;if(!Inside(q,80))continue;
+                    if(attempt>=18)angle=(attempt-18-4.5)*.29;
+                    var direction=Turn(attempt>=18?uphill:attempt>=12?inward:preferred,angle).Normalized();
+                    float span=(float)(150+100*R(2101+ordinal*97+attempt*3)+Math.Clamp((first.Y-TargetFloor)/1500,0,1)*220);
+                    if(attempt>=18)span*=.58f;
+                    var q=Xz(current)+direction*span;
+                    if(!Inside(q,80))
+                    {
+                        if(attempt<12)continue;
+                        span*=.65f;q=Xz(current)+direction*span;if(!Inside(q,80))continue;
+                    }
                     double h=H(q);if(!double.IsFinite(h))continue;
                     double drop=span*g.maximum_grade*(.32+.13*rock.Discharge);
                     if(current.Y<TargetFloor+14)drop=(R(4100+ordinal)-.5)*12;
@@ -194,16 +224,25 @@ public partial class CaveNetwork
                     floor=Math.Min(floor,h-g.minimum_roof-g.headroom*1.85-9);
                     if(floor<Low(h)||Math.Abs(floor-current.Y)>span*g.maximum_grade*.6)continue;
                     var node=Node(new Vector3(q.X,(float)floor,q.Y),nodes.Count);
-                    var edge=Solve(parent,node,heading,direction,5100+ordinal*97+attempt);
+                    var edge=Solve(parent,node,attempt>=12?direction:heading,direction,5100+ordinal*97+attempt);
                     if(edge.Count==0)continue;
-                    Append(node,edge,direction,true);heading=direction;found=true;
+                    Append(node,edge,direction,true);heading=direction;active=trunk.Count-1;found=true;
                 }
-                if(!found){Reject("primary_channel_exhausted");break;}
+                if(!found)
+                {
+                    // A pinched fracture ends locally. Continue from another
+                    // admitted junction instead of abandoning the entrance's
+                    // entire connected system or carving through its roof.
+                    Reject("primary_channel_exhausted");exhausted.Add(parent["id"].AsString());
+                    active=trunk.FindLastIndex(n=>!exhausted.Contains(n["id"].AsString()));
+                    if(active<0)break;
+                    heading=tips[active].Heading;
+                }
             }
         }
         private IEnumerable<string> Branches()
         {
-            int count=Math.Min(34,Math.Max(3,(int)(trunk.Count*g.BranchDensity*.5)));
+            int count=g.BranchDensity<=0?0:Math.Min(34,Math.Max(3,(int)(trunk.Count*g.BranchDensity*.5)));
             for(int ordinal=0;ordinal<count&&nodes.Count<116;ordinal++)
             {
                 yield return "connected-secondary-channels";
@@ -217,7 +256,9 @@ public partial class CaveNetwork
                     float span=(float)(100+140*R(16000+ordinal*17+attempt));
                     var q=Xz(point)+direction*span;if(!Inside(q,70))continue;
                     double h=H(q),floor=point.Y+(R(17000+ordinal)-.5)*span*g.maximum_grade*.5;
-                    floor=Math.Clamp(floor,Low(h)+4,h-g.minimum_roof-g.headroom*1.85-9);
+                    double minimum=Low(h)+4,maximum=h-g.minimum_roof-g.headroom*1.85-9;
+                    if(!double.IsFinite(h)||minimum>maximum)continue;
+                    floor=Math.Clamp(floor,minimum,maximum);
                     if(Math.Abs(floor-point.Y)>span*g.maximum_grade*.55)continue;
                     var node=Node(new Vector3(q.X,(float)floor,q.Y),nodes.Count);
                     var edge=Solve(parent,node,direction,Turn(direction,(R(18000+ordinal)-.5)*.7),19000+ordinal,false,true);
@@ -232,7 +273,9 @@ public partial class CaveNetwork
                         if(delta.Length()<70||delta.Length()>360)continue;
                         var join=Solve(node,target,direction,delta.Normalized(),21000+ordinal,false,true);
                         if(join.Count==0)continue;
-                        join["loop"]=true;edges.Add(join);walkingLength+=Number(join,"horizontal_length_m");Loops++;break;
+                        join["loop"]=true;edges.Add(join);
+                        admittedSupports.Add(pendingSupport??throw new InvalidOperationException("Unadmitted cave loop"));pendingSupport=null;
+                        walkingLength+=Number(join,"horizontal_length_m");Loops++;break;
                     }
                     break;
                 }
@@ -247,10 +290,10 @@ public partial class CaveNetwork
             {
                 yield return "bounded-geological-shaping";
                 var node=trunk[index];var floor=node["point"].AsVector3();
-                if(R(25000+index)>.4)continue;
+                if(!Get(node,"planned_chamber",false).AsBool())continue;
                 var rock=CaveGeology.At(floor,g.seed_id);MaterialSamples++;
-                double radius=g.half_width*(1.4+2.3*rock.Dissolution);
-                double room=g.headroom*(1.15+1.6*rock.Expansion);
+                double radius=g.half_width*(2.8+3.5*rock.Dissolution);
+                double room=g.headroom*(1.5+2.0*rock.Expansion);
                 double h=H(Xz(floor));
                 if(h-floor.Y<g.minimum_roof+room+6)continue;
                 var enlarged=node.Duplicate();enlarged["chamber_radius"]=radius;enlarged["chamber_height"]=room;
@@ -265,13 +308,63 @@ public partial class CaveNetwork
                 node["geological_aspect"]=.4+.5*rock.Anisotropy;
                 node["cross_section_style"]=8+(int)(R(27000+index)*6);
             }
+            // Occasional side collapses open off a level chamber shoulder.
+            // Their entire vertical volume stays outside every protected
+            // walking route, so the principal return path remains intact.
+            for(int index=1;index<trunk.Count&&Shafts.Count<2;index++)
+            {
+                var node=trunk[index];if(!Get(node,"biome_excavation",false).AsBool()||R(31000+index)>.16)continue;
+                yield return "optional-side-collapse";
+                var floor=node["point"].AsVector3();float chamber=(float)Number(node,"chamber_radius");
+                float radius=(float)(2.2+1.4*R(32000+index)),depth=(float)(16+28*R(33000+index));
+                for(int attempt=0;attempt<6;attempt++)
+                {
+                    double bearing=Number(node,"geological_bearing")+(R(34000+index*7+attempt)-.5)*Math.Tau;
+                    var direction=new Vector3((float)Math.Cos(bearing),0,(float)Math.Sin(bearing));
+                    var center=floor+direction*(chamber*.82f);
+                    if(!Inside(Xz(center),24)||center.Y-depth-radius<Low(H(Xz(center)))+2||
+                        !ClearOptionalVertical(center,center.Y-depth-radius,center.Y+radius*2,radius))continue;
+                    var rim=center-direction*(radius+1);bool clear=true;
+                    using var profiles=new CaveChamberProfiles();
+                    var region=new D{["nodes"]=nodes,["edges"]=edges};
+                    for(int station=0;station<=6;station++)
+                        if(!profiles.compatible(floor.Lerp(rim,station/6f),2.4,g.headroom,region,new A())){clear=false;break;}
+                    if(!clear)continue;
+                    Volumes.Add(new D{["parent"]=node["id"],["a"]=floor,["b"]=rim,["radius"]=2.4,
+                        ["height"]=g.headroom,["kind"]=0,["optional"]=true});
+                    Shafts.Add(new D{["parent"]=node["id"],["start"]=center+Vector3.Up*radius,
+                        ["end"]=center-Vector3.Up*depth,["radius"]=radius,["optional"]=true,
+                        ["role"]="side_collapse"});
+                    break;
+                }
+            }
+        }
+        private bool ClearOptionalVertical(Vector3 point,double low,double high,float radius)
+        {
+            foreach(var raw in edges)
+            {
+                var edge=raw.AsGodotDictionary();var points=edge["points"].AsVector3Array();
+                double clearance=radius+Number(edge,"half_width")+4;
+                for(int i=1;i<points.Length;i++)
+                {
+                    var a=points[i-1];var b=points[i];var direction=Xz(b-a);
+                    float t=Math.Clamp(Xz(point-a).Dot(direction)/Math.Max(direction.LengthSquared(),.00001f),0,1);
+                    var nearest=a.Lerp(b,t);if(Xz(nearest-point).Length()>=clearance)continue;
+                    if(high>=nearest.Y-CaveField.SupportThickness-1&&low<=nearest.Y+Number(edge,"headroom")+2)return false;
+                }
+            }
+            return true;
         }
         internal IEnumerable<string> BuildSteps()
         {
             var timer=Stopwatch.StartNew();g.LastGenerationProfile=new D();
             foreach(string stage in Entrance())yield return stage;
             g.LastGenerationProfile["entrances_ms"]=timer.Elapsed.TotalMilliseconds;
-            if(entrances.Count==0)yield break;
+            if(entrances.Count==0)
+            {
+                var failedEntrance=new D();foreach(var pair in rejected)failedEntrance[pair.Key]=pair.Value;
+                g.LastGenerationProfile["rejected_traversal_reasons"]=failedEntrance;yield break;
+            }
             timer.Restart();foreach(string stage in Channels())yield return stage;
             g.LastGenerationProfile["primary_plan_ms"]=timer.Elapsed.TotalMilliseconds;
             var primaryRejected=new D();foreach(var pair in rejected)primaryRejected[pair.Key]=pair.Value;
@@ -288,7 +381,9 @@ public partial class CaveNetwork
             g.LastGenerationProfile["landmarks_ms"]=0d;
             g.LastGenerationProfile["paths_ms"]=0d;
             g.LastGenerationProfile["volumes"]=Volumes.Count;g.LastGenerationProfile["remnants"]=Remnants.Count;
+            g.LastGenerationProfile["optional_side_collapses"]=Shafts.Count;
             g.LastGenerationProfile["landmarks"]=nodes.Count;g.LastGenerationProfile["paths"]=edges.Count;
+            g.LastGenerationProfile["geological_chambers"]=nodes.Count(n=>Get(n.AsGodotDictionary(),"biome_excavation",false).AsBool());
             g.LastGenerationProfile["walkable_length_m"]=walkingLength;
             g.LastGenerationProfile["primary_links"]=trunk.Count;g.LastGenerationProfile["loops"]=Loops;
             var reasons=new D();foreach(var pair in rejected)reasons[pair.Key]=pair.Value;

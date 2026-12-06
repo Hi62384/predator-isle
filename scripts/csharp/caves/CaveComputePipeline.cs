@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
@@ -34,6 +35,10 @@ public partial class CaveComputePipeline:Node
     private readonly PriorityQueue<Request,(int Priority,long Sequence)> pending=new();
     private readonly HashSet<Request> live=new();
     private readonly List<Slot> slots=new();
+    // Godot executes download callbacks while iterating the current frame's
+    // readback list. Starting another download inside a callback appends to
+    // that list before its copy commands have run. Resume from a later pump.
+    private readonly ConcurrentQueue<Action> renderContinuations=new();
     private long sequence,completed,cancelled,failed,cpuJobs,gpuJobs,readbackBytes;
     private double cpuMilliseconds,gpuMilliseconds,lastQueue,lastDispatch,lastReadback;
     private long allocatedBytes;
@@ -48,8 +53,8 @@ public partial class CaveComputePipeline:Node
     }
     private sealed class Slot
     {
-        internal Rid Input,Lattice,Counts,Vertices,Uniforms;
-        internal uint InputBytes,LatticeBytes,CountBytes;
+        internal Rid Input,Lattice,Counts,Vertices,Edges,Uniforms;
+        internal uint InputBytes,LatticeBytes,CountBytes,EdgeBytes;
         internal Request? Request;
     }
 
@@ -133,7 +138,7 @@ public partial class CaveComputePipeline:Node
                     fallbackReason="Cave compute request exceeded its bounded deadline";
                     if(request.Completion.TrySetResult(null))Interlocked.Increment(ref failed);
                 }
-            if(pending.Count==0)return;
+            if(pending.Count==0&&renderContinuations.IsEmpty)return;
         }
         if(IsAvailable&&Interlocked.CompareExchange(ref pumpScheduled,1,0)==0)
             RenderingServer.CallOnRenderThread(Callable.From(Pump));
@@ -143,6 +148,7 @@ public partial class CaveComputePipeline:Node
         try
         {
             if(!IsAvailable||device is null)return;
+            while(renderContinuations.TryDequeue(out var continuation))continuation();
             int dispatched=0,limit=Math.Clamp(MaximumInFlight,1,MaximumSlots);
             while(dispatched<2)
             {
@@ -178,6 +184,7 @@ public partial class CaveComputePipeline:Node
         bool changed=EnsureBuffer(ref slot.Input,ref slot.InputBytes,checked((uint)plan.Inputs.Length));
         changed|=EnsureBuffer(ref slot.Lattice,ref slot.LatticeBytes,latticeBytes);
         changed|=EnsureBuffer(ref slot.Counts,ref slot.CountBytes,countBytes);
+        changed|=EnsureBuffer(ref slot.Edges,ref slot.EdgeBytes,checked((uint)plan.LatticeCount*7*VertexStride));
         if(!slot.Vertices.IsValid)
         {
             slot.Vertices=rd.StorageBufferCreate(MaximumVertices*VertexStride);
@@ -187,7 +194,7 @@ public partial class CaveComputePipeline:Node
         {
             if(slot.Uniforms.IsValid)rd.FreeRid(slot.Uniforms);
             var uniforms=new Godot.Collections.Array<RDUniform>();
-            var buffers=new[]{slot.Input,slot.Lattice,slot.Counts,slot.Vertices};
+            var buffers=new[]{slot.Input,slot.Lattice,slot.Counts,slot.Vertices,slot.Edges};
             foreach(var buffer in buffers)
             {
                 using var uniform=new RDUniform{UniformType=RenderingDevice.UniformType.StorageBuffer,Binding=uniforms.Count};
@@ -206,16 +213,17 @@ public partial class CaveComputePipeline:Node
         rd.ComputeListBindComputePipeline(list,pipeline);rd.ComputeListBindUniformSet(list,slot.Uniforms,0);
         byte[] push=new byte[16];BinaryPrimitives.WriteUInt32LittleEndian(push.AsSpan(4),MaximumVertices);
         uint cubeCount=(uint)(plan.Cells*plan.Cells*plan.Cells);
-        for(uint pass=0;pass<4;pass++)
+        for(uint pass=0;pass<6;pass++)
         {
+            if(pass==4&&!plan.ComputeNormals)continue;
             BinaryPrimitives.WriteUInt32LittleEndian(push,pass);rd.ComputeListSetPushConstant(list,push,16);
-            uint size=pass==0?(uint)plan.LatticeCount:pass==2?128:cubeCount;
+            uint size=pass==0?(uint)plan.LatticeCount:pass==2?128:pass==3?(uint)plan.LatticeCount*7:pass==4?(uint)plan.LatticeCount*21:cubeCount;
             rd.ComputeListDispatch(list,(size+127)/128,1,1);
-            if(pass<3)rd.ComputeListAddBarrier(list);
+            if(pass<5)rd.ComputeListAddBarrier(list);
         }
         rd.ComputeListEnd();
         request.DispatchMilliseconds=Stopwatch.GetElapsedTime(request.Dispatched).TotalMilliseconds;
-        var error=rd.BufferGetDataAsync(slot.Counts,Callable.From<byte[]>(bytes=>HeaderReady(slot,request,bytes)),0,16);
+        var error=rd.BufferGetDataAsync(slot.Counts,Callable.From<byte[]>(bytes=>renderContinuations.Enqueue(()=>HeaderReady(slot,request,bytes))),0,16);
         if(error!=Error.Ok)throw new InvalidOperationException("Asynchronous count readback failed: "+error);
     }
     private bool EnsureBuffer(ref Rid buffer,ref uint capacity,uint required)
@@ -238,7 +246,7 @@ public partial class CaveComputePipeline:Node
         {Finish(slot,null,"Cave mesh exceeds the bounded GPU vertex buffer");return;}
         if(count==0){Finish(slot,new CaveComputeProduct(Array.Empty<byte>(),0,request.QueueMilliseconds,request.DispatchMilliseconds,
             Stopwatch.GetElapsedTime(request.Dispatched).TotalMilliseconds,16));return;}
-        var error=device!.BufferGetDataAsync(slot.Vertices,Callable.From<byte[]>(data=>VerticesReady(slot,request,(int)count,data)),0,count*VertexStride);
+        var error=device!.BufferGetDataAsync(slot.Vertices,Callable.From<byte[]>(data=>renderContinuations.Enqueue(()=>VerticesReady(slot,request,(int)count,data))),0,count*VertexStride);
         if(error!=Error.Ok)Finish(slot,null,"Asynchronous mesh readback failed: "+error);
     }
     private void VerticesReady(Slot slot,Request request,int count,byte[] bytes)
@@ -290,6 +298,7 @@ public partial class CaveComputePipeline:Node
             foreach(var request in live)
             {if(request.Completion.TrySetResult(null))Interlocked.Increment(ref cancelled);request.Cancellation.Dispose();}
             pending.Clear();live.Clear();
+            renderContinuations.Clear();
         }
         RenderingServer.CallOnRenderThread(Callable.From(ReleaseDeviceResources));
     }
@@ -298,7 +307,7 @@ public partial class CaveComputePipeline:Node
         if(device is null)return;
         foreach(var slot in slots)
         {
-            foreach(var rid in new[]{slot.Uniforms,slot.Input,slot.Lattice,slot.Counts,slot.Vertices})if(rid.IsValid)device.FreeRid(rid);
+            foreach(var rid in new[]{slot.Uniforms,slot.Input,slot.Lattice,slot.Counts,slot.Vertices,slot.Edges})if(rid.IsValid)device.FreeRid(rid);
             slot.Request=null;
         }
         slots.Clear();

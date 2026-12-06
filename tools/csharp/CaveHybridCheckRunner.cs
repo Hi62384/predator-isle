@@ -21,8 +21,9 @@ public partial class CaveHybridCheckRunner : Node3D
     {
         try
         {
-            bool profile=OS.GetCmdlineUserArgs().Contains("profile");
-            int count=profile?1:OS.GetCmdlineUserArgs().Contains("extended")?32:8;
+            CaveSupportClearanceChecks.Run(Require);
+            bool profile=OS.GetCmdlineUserArgs().Contains("profile"),plansOnly=OS.GetCmdlineUserArgs().Contains("plans");
+            int count=profile||OS.GetCmdlineUserArgs().Contains("one")?1:OS.GetCmdlineUserArgs().Contains("extended")?32:8;
             var cases=new A();int deep=0,loops=0;var hashes=new HashSet<string>(StringComparer.Ordinal);
             for(int index=0;index<count;index++)
             {
@@ -54,6 +55,7 @@ public partial class CaveHybridCheckRunner : Node3D
                 Require(total>=600,"Primary entrance has less than 600m of explorable network");
                 double lowest=nodes.Values.Min(n=>n["point"].AsVector3().Y);if(lowest< -850)deep++;
                 int localLoops=routes.Length-nodes.Count+1;loops+=localLoops;
+                GD.Print($"HYBRID_CONNECTIVITY seed={seed} region={key} nodes={nodes.Count} routes={routes.Length} length_m={total:F1} minimum_floor_y={lowest:F2} loops={localLoops}");
                 var bytes=GD.VarToBytes(region);string hash=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));hashes.Add(hash);
                 using var reverse=new CaveNetwork{activity=1,EntrancesPerRegion=3,BranchDensity=1,geological_morphology=true,chamber_variety=true};
                 reverse.configure(height,Callable.From<double,double,double>((x,z)=>-2000),seed,-1000);
@@ -64,7 +66,7 @@ public partial class CaveHybridCheckRunner : Node3D
                 var record=new D{["seed"]=seed,["region"]=key,["plan_ms"]=milliseconds,["nodes"]=nodes.Count,["routes"]=routes.Length,
                     ["connected_fraction"]=1d,["route_metres"]=total,["minimum_floor_y"]=lowest,["loops"]=localLoops,["plan_sha256"]=hash,
                     ["features"]=field.Begins.Count,["indexed_cells"]=field.chunks.Count};cases.Add(record);
-                if(!profile)
+                if(!profile&&!plansOnly)
                 {
                     foreach(var edge in routes)
                     {
@@ -89,6 +91,7 @@ public partial class CaveHybridCheckRunner : Node3D
                         .Concat(routes.Where(e=>e["entrance"].AsBool())).Concat(routes.Where(e=>e.ContainsKey("loop")).Take(1)).Distinct().ToArray();
                     using var surface=new CaveTraversalSurface(field,routes,Require);
                     record["collision"]=CaveTraversalMeshChecks.Run(surface.Field,selected,network.maximum_grade,Require);
+                    if(index==0)record["character_walk"]=await WalkGeneratedRoute(surface.Field,routes.First(e=>e["entrance"].AsBool()));
                 }
             }
             if(!profile)
@@ -100,10 +103,78 @@ public partial class CaveHybridCheckRunner : Node3D
                 if(count>=32)Require(deep>0,"Representative caves never reach a connected floor below -850m");
             }
             GD.Print("HYBRID_ACCEPTANCE "+Json.Stringify(new D{["schema"]="traversable-caves-v3",["checks"]=checks,["cases"]=cases,
-                ["deep_cases"]=deep,["loop_count"]=loops,["profile_only"]=profile}));
+                ["deep_cases"]=deep,["loop_count"]=loops,["profile_only"]=profile,["plans_only"]=plansOnly}));
             await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             GetTree().Quit(0);
         }
         catch(Exception error){GD.PushError(error.ToString());GetTree().Quit(1);}
     }
+    private async System.Threading.Tasks.Task<D> WalkGeneratedRoute(CaveField field,D route)
+    {
+        var points=route["points"].AsVector3Array();var keys=new HashSet<Vector3I>();
+        foreach(var p in points)
+        {
+            var cell=field.cell(p);
+            for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)
+                keys.Add(cell+new Vector3I(x,y,z));
+        }
+        var fixture=new Node3D{Name="GeneratedWalkingCollision"};AddChild(fixture);
+        var shapes=new List<ConcavePolygonShape3D>();int triangles=0;
+        using var mesher=new CaveMesher{SmoothSurface=true};
+        foreach(var key in keys)
+        {
+            if(!field.has_chunk(key))continue;
+            using var arrays=mesher.build(field,key,2);if(arrays.Count==0)continue;
+            var faces=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();if(faces.Length==0)continue;
+            var shape=new ConcavePolygonShape3D{BackfaceCollision=false};shape.SetFaces(faces);shapes.Add(shape);
+            var body=new StaticBody3D{Position=(Vector3)key*64,CollisionLayer=1,CollisionMask=0};
+            body.AddChild(new CollisionShape3D{Shape=shape});fixture.AddChild(body);triangles+=faces.Length/3;
+        }
+        var walker=new CaveWalkingController{Name="AcceptancePlayer"};fixture.AddChild(walker);
+        double oldScale=Engine.TimeScale;int oldTicks=Engine.PhysicsTicksPerSecond;
+        int steps=0;double metres=0,maxDeviation=0;
+        try
+        {
+            Engine.PhysicsTicksPerSecond=240;Engine.TimeScale=4;
+            await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);
+            await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);
+            foreach(bool backwards in new[]{false,true})
+            {
+                var ordered=backwards?points.Reverse().ToArray():points;
+                Require(walker.TryActivate(ordered[0]+Vector3.Up*(PlayerTraversalProfile.EyeHeight+1),out string reason),
+                    "Real walking capsule cannot enter generated route: "+reason);
+                for(int station=1;station<ordered.Length;station++)
+                {
+                    var target=ordered[station];var previous=walker.GlobalPosition;double segment=ordered[station-1].DistanceTo(target);
+                    int budget=(int)Math.Ceiling(segment/PlayerTraversalProfile.WalkSpeed*60*2)+120;
+                    for(int tick=0;tick<budget;tick++)
+                    {
+                        var delta=target-walker.GlobalPosition;delta.Y=0;
+                        if(delta.Length()<.16f)break;
+                        walker.Walk(1.0/60,delta.Normalized(),false);
+                        await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);steps++;
+                        metres+=walker.GlobalPosition.DistanceTo(previous);previous=walker.GlobalPosition;
+                        var a=ordered[station-1];var b=target;var flat=new Vector2(b.X-a.X,b.Z-a.Z);
+                        float t=Math.Clamp(new Vector2(previous.X-a.X,previous.Z-a.Z).Dot(flat)/Math.Max(flat.LengthSquared(),.00001f),0,1);
+                        double expected=a.Y+(b.Y-a.Y)*t;
+                        maxDeviation=Math.Max(maxDeviation,Math.Abs(previous.Y-expected));
+                        Require(previous.Y>=expected-.8&&previous.Y<=expected+.9,
+                            $"Real capsule lost its generated floor while {(backwards?"ascending":"descending")} at {previous}, expected {expected}");
+                        if(tick==budget-1)Require(false,$"Real capsule became stuck at {previous}, target {target}");
+                    }
+                }
+                walker.Deactivate();
+            }
+        }
+        finally
+        {
+            Engine.TimeScale=oldScale;Engine.PhysicsTicksPerSecond=oldTicks;
+            fixture.QueueFree();await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);
+            foreach(var shape in shapes)shape.Dispose();
+        }
+        return new D{["directions"]=2,["physics_steps"]=steps,["travel_metres"]=metres,
+            ["capsule_height"]=PlayerTraversalProfile.Height,["capsule_radius"]=PlayerTraversalProfile.Radius,
+            ["maximum_floor_deviation"]=maxDeviation,["collision_triangles"]=triangles,["flying"]=false};
+    }
+
 }

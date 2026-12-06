@@ -41,3 +41,34 @@ rejected an insufficiently connected plan; this is being corrected, not waived.
 Do not merge this checkpoint or treat old geometry hashes as evidence of the
 new generator's correctness. Subsequent checkpoints will record exact tested
 commits, failures, repairs, performance comparisons, and remaining limitations.
+
+## Second integration checkpoint
+
+The new publication path prepares exact triangle partitions on workers, including
+reindexed entrance material atlases. A live cell remains detached until its
+mesh, all collision partitions and native collision preparation are complete.
+Entrance replacement retains its atomic terrain/cave ownership transaction.
+The in-game opt-in diagnostics panel exports geometry, backend, cache, operation
+and frame-spike data; Ctrl+Shift+D opens it and Ctrl+Shift+C copies a report.
+
+Development verification (these are not final release results):
+
+- Warnings-as-errors integration build passed with zero warnings/errors.
+- Streaming priority, bounded cache, exact partition and real native collision
+  checks passed; the expanded atlas test also passed before the local field
+  fixture stopped on an inactive production region. The fixture is now the
+  independently confirmed active region (0,0), seed73921; parity rerun pending.
+- Thirty-two traversable plans passed finite bounds and discovery-order checks,
+  including eight entrance-connected networks below Y=-850.
+- A real 1.8m by0.35m capsule walked674.26m into and out of the generated cave.
+  Three complete final-mesh routes totaling1175.67m passed4194 clearance/floor
+  rays; these isolated results still require the final integrated boundary rerun.
+- Canonical terrain intersection checks passed five terrain types, then a
+  stricter actual-opening test found transition T-junctions. The shared edge
+  subdivision repair is included and under verification; it is not waived.
+- Actual compute extraction passed styles0–6 under software Vulkan. Testing
+  exposed an async readback ordering bug and loss of low seed bits during input
+  packing; both are repaired. Large-coordinate style7 parity is still pending.
+
+Saved bakes, complete CI, live rendered ownership and controlled performance
+comparisons remain outstanding. Main has not been merged.

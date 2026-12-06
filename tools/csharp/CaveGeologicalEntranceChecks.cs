@@ -100,8 +100,8 @@ internal static class CaveGeologicalEntranceChecks
         var terrain=retained.Retain(GD.Load<Resource>("res://config/world/terrain_settings.tres"));
         var settings=retained.Retain(GD.Load<Resource>("res://config/caves/cave_settings.tres"));
         var rows=new A();int mouths=0;
-        Measurements=new D{["regions"]=rows,["entrances"]=0,
-            ["maximum_new_excavation_metres"]=CaveGeologicalEntrance.MaximumBreachMetres};
+        Measurements=new D{["schema"]="traversable-walk-in-v3",["regions"]=rows,["entrances"]=0,
+            ["maximum_player_step_metres"]=PredatorIsle.Player.PlayerTraversalProfile.MaximumStep};
         foreach(long seed in new long[]{73921,17})
         {
             using var work=new CaveWorkload();
@@ -114,13 +114,30 @@ internal static class CaveGeologicalEntranceChecks
                 foreach(var value in region["edges"].AsGodotArray())
                 {
                     var edge=value.AsGodotDictionary();if(!edge["entrance"].AsBool())continue;
-                    require(edge.ContainsKey("natural_entry_station")&&edge.ContainsKey("excavated_breach_metres"),
-                        "A generated geological entrance bypassed the natural-space survey");
-                    float length=edge["excavated_breach_metres"].AsSingle();
-                    require(length<=CaveGeologicalEntrance.MaximumBreachMetres,"Generated entrance drilled beyond its short breach budget");
+                    require(edge.TryGetValue("hybrid_path",out var hybrid)&&hybrid.AsBool()&&
+                        edge["traversal"].AsString()=="walkable",
+                        "Production entrance bypassed the connected walking foundation");
                     var path=edge["points"].AsVector3Array();
-                    local.Add(new D{["mouth"]=path[0],["landing"]=path[^1],["breach_metres"]=length,
-                        ["natural_station"]=edge["natural_entry_station"],["stations"]=path.Length});mouths++;
+                    require(path.Length>2&&path.All(p=>p.IsFinite()),"Walk-in entrance has no finite continuous descent");
+                    double length=0,grade=0;
+                    for(int station=1;station<path.Length;station++)
+                    {
+                        var delta=path[station]-path[station-1];double run=new Vector2(delta.X,delta.Z).Length();
+                        require(run>.001,"Walk-in entrance contains a vertical or duplicate station");
+                        length+=run;grade=Math.Max(grade,Math.Abs(delta.Y)/run);
+                    }
+                    require(grade<=work.network.maximum_grade+.001,"Walk-in entrance exceeds the walking grade");
+                    require(path[0].Y>path[^1].Y&&length>=100,"Walk-in entrance does not reach a meaningful buried landing");
+                    var mouth=region["nodes"].AsGodotArray().Select(v=>v.AsGodotDictionary())
+                        .Single(n=>n["id"].AsString()==edge["from"].AsString());
+                    double lip=mouth["surface_height"].AsDouble()-path[0].Y;
+                    require(lip>=-.001&&lip<=PredatorIsle.Player.PlayerTraversalProfile.MaximumStep+.001,
+                        "Walk-in surface lip exceeds the real player's step height");
+                    require(edge["half_width"].AsDouble()>PredatorIsle.Player.PlayerTraversalProfile.Radius&&
+                        edge["headroom"].AsDouble()>PredatorIsle.Player.PlayerTraversalProfile.Height,
+                        "Walk-in entrance lacks real capsule clearance");
+                    local.Add(new D{["mouth"]=path[0],["landing"]=path[^1],["route_metres"]=length,
+                        ["maximum_grade"]=grade,["surface_lip_metres"]=lip,["stations"]=path.Length});mouths++;
                 }
                 rows.Add(new D{["seed"]=seed,["region"]=cell,["valid"]=region["valid"],["entrances"]=local,
                     ["natural_surface_openings"]=region.ContainsKey("natural_surface_openings")?region["natural_surface_openings"].AsGodotArray().Count:0,
@@ -129,9 +146,10 @@ internal static class CaveGeologicalEntranceChecks
                 GD.Print($"NATURAL_ENTRANCE seed={seed} region={cell} mouths={local.Count}");
             }
         }
-        // Retain every zero-mouth region. A completely inaccessible cohort is
-        // an acceptance failure, not permission to reinstate long drilling.
-        require(mouths>0,"Fixed real-world cohort produced no short natural entrance; access remains unfinished");
+        // The primitive survey above remains covered for old serialized plans.
+        // Production now admits the complete connected approach before rock
+        // shaping, with the real player's dimensions and a dry surface lip.
+        require(mouths>0,"Fixed real-world cohort produced no traversable surface entrance");
         return Measurements;
     }
 }

@@ -22,13 +22,14 @@ internal sealed class CaveComputePlan
     internal required int ReferenceCount;
     internal required int CanonicalSamples;
     internal required double PreparationMilliseconds;
+    internal bool ComputeNormals;
     internal int Priority{get;set;}
     internal int Cells=>Row-1;
     internal int LatticeCount=>Row*Row*Row;
 
     private static CaveComputePlan? Reject(string why,out string reason){reason=why;return null;}
 
-    internal static CaveComputePlan? Create(CaveField field,Vector3 origin,int row,float step,out string reason)
+    internal static CaveComputePlan? Create(CaveField field,Vector3 origin,int row,float step,out string reason,bool computeNormals=true)
     {
         reason="";long started=Stopwatch.GetTimestamp();
         // Surface ownership, exact lake shores, custom callbacks and legacy
@@ -126,11 +127,11 @@ internal sealed class CaveComputePlan
             return Reject("Near-surface roof requires exact canonical terrain samples",out reason);
         if(field.maximum_depth>=0)
             return Reject("Surface-relative depth boundary requires canonical CPU extraction",out reason);
-        int flags=(field.StratigraphyEnabled?1:0)+(refine?2:0);
+        int flags=(field.StratigraphyEnabled?1:0)+(refine?2:0)+(computeNormals?4:0);
         packed[0]=new Vector4(origin.X,origin.Y,origin.Z,step);
         packed[1]=new Vector4(row,(float)field.maximum_depth,(float)field.minimum_roof,(float)field.opening_rock_cover);
         packed[2]=new Vector4(HeaderVectors,featureStart,indexStart,groundStart);
-        packed[3]=new Vector4(field.GeologicalSeed,flags,BinsPerAxis,unique.Count);
+        packed[3]=new Vector4(BitConverter.UInt32BitsToSingle(field.GeologicalSeed),flags,BinsPerAxis,unique.Count);
         // Trigonometric phases are reduced in double precision before upload.
         // A distant cell therefore never silently loses its wall relief merely
         // because float(world * frequency) no longer retains the phase.
@@ -150,7 +151,7 @@ internal sealed class CaveComputePlan
         }
         return new CaveComputePlan{Origin=origin,Row=row,Step=step,Inputs=MemoryMarshal.AsBytes(CollectionsMarshal.AsSpan(packed)).ToArray(),
             BoundaryLattice=boundary,FeatureCount=unique.Count,ReferenceCount=references.Count,CanonicalSamples=canonical,
-            PreparationMilliseconds=Stopwatch.GetElapsedTime(started).TotalMilliseconds};
+            PreparationMilliseconds=Stopwatch.GetElapsedTime(started).TotalMilliseconds,ComputeNormals=computeNormals};
     }
 }
 

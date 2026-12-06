@@ -14,7 +14,7 @@ namespace PredatorIsle.Terrain;
 public sealed class TerrainRingStream : IDisposable
 {
     private const int PriorityLayerCount=3;
-    internal readonly record struct Key(TerrainRingLayout.Patch Patch,int Resolution,long SourceRevision);
+    internal readonly record struct Key(TerrainRingLayout.Patch Patch,int Resolution,long SourceRevision,bool CanonicalCaveRim=false);
     private sealed class BuildProgress
     {
         public string Stage="queued";
@@ -608,7 +608,18 @@ public sealed class TerrainRingStream : IDisposable
     internal bool WantsFlightTile(TerrainRingMeshGeometry.Data data) => wanted.Contains(KeyFor(data.Patch));
     internal TerrainRingMeshGeometry.Data? ReadyFine(Vector2I cell)
     {
+        if(urgentCaveRims.Contains(cell)&&requested is not null)
+        {
+            var rim=CanonicalRimKey(cell);
+            return ready.GetValueOrDefault(rim)??flightReady.GetValueOrDefault(rim)??cache.GetValueOrDefault(rim)?.Data;
+        }
         return ReadyFlight(new Vector3I(cell.X,cell.Y,0));
+    }
+    private Key CanonicalRimKey(Vector2I cell)
+    {
+        double size=requested?.BaseSize??32;
+        var patch=new TerrainRingLayout.Patch(new Vector3I(cell.X,cell.Y,0),size,default);
+        return new(patch,(int)Math.Ceiling(size),revision,true);
     }
     internal TerrainRingMeshGeometry.Data? ReadyFlight(Vector3I tile)
     {
@@ -641,7 +652,7 @@ public sealed class TerrainRingStream : IDisposable
         UpdateFocus(position);
         flightVelocity=velocity;
         sprinting=enabled && velocity.LengthSquared()>60*60;
-        if(!enabled || requested is null)
+        if((!enabled&&urgentCaveRims.Count==0) || requested is null)
         {
             if(flightWindow is not null||flightQueue.Count>0){priorityRevision++;FlightProductRevision++;}
             if(requested is not null)FlightFocus=(Vector2I)(position/(float)requested.BaseSize).Floor();
@@ -692,15 +703,15 @@ public sealed class TerrainRingStream : IDisposable
         }
         foreach(var rimCell in urgentCaveRims)
         {
-            if(Math.Min(Math.Max(Math.Abs(rimCell.X-cell.X),Math.Abs(rimCell.Y-cell.Y)),
-                Math.Max(Math.Abs(rimCell.X-FlightFocus.X),Math.Abs(rimCell.Y-FlightFocus.Y)))>ChunkTerrain.FineRimPrefetchRadius)continue;
-            var rimPatch=new TerrainRingLayout.Patch(new Vector3I(rimCell.X,rimCell.Y,0),size,default);
-            if(EntranceSupport?.Invoke(rimPatch)!=true)nearby.Add(rimCell);
+            // A complete entrance boundary is an explicit retained dependency.
+            // Truncating it to a moving preview radius leaves far sides of a
+            // prepared mouth permanently waiting while the player stands still.
+            nearby.Add(rimCell);
         }
         foreach(var nextCell in nearby.OrderBy(p=>((Vector2)p*size+Vector2.One*size*.5f).DistanceSquaredTo(lead)))
         {
             var patch=new TerrainRingLayout.Patch(new Vector3I(nextCell.X,nextCell.Y,0),size,default);
-            flightQueue.Add(KeyFor(patch));
+            flightQueue.Add(urgentCaveRims.Contains(nextCell)?CanonicalRimKey(nextCell):KeyFor(patch));
         }
         for(int radius=0;radius<=1;radius++)
         for(int level=1;level<=Math.Min(2,requested.OuterRings);level++)
@@ -771,12 +782,12 @@ public sealed class TerrainRingStream : IDisposable
         return forward>=0&&forward<=3&&Math.Abs(lateral)<=2;
     }
     private static bool SameLattice(Key a,Key b)=>a.Patch.Key==b.Patch.Key && a.Patch.Size==b.Patch.Size &&
-        a.Resolution==b.Resolution && a.SourceRevision==b.SourceRevision;
+        a.Resolution==b.Resolution && a.SourceRevision==b.SourceRevision&&a.CanonicalCaveRim==b.CanonicalCaveRim;
     private bool ReusableJob(Key key)=>key.Patch.Key.Z>0 && wanted.Any(candidate=>SameLattice(candidate,key));
     private bool FlightFinished(Key key)=>flightReady.ContainsKey(key)||ready.ContainsKey(key)||cache.ContainsKey(key);
     internal Godot.Collections.Dictionary FineWorkState(Vector2I cell)
     {
-        var key=KeyFor(new TerrainRingLayout.Patch(new Vector3I(cell.X,cell.Y,0),requested?.BaseSize??32,default));
+        var key=urgentCaveRims.Contains(cell)?CanonicalRimKey(cell):KeyFor(new TerrainRingLayout.Patch(new Vector3I(cell.X,cell.Y,0),requested?.BaseSize??32,default));
         jobs.TryGetValue(key,out var job);
         EnsurePriorities();
         var rank=Priority(key);
@@ -1304,8 +1315,10 @@ public sealed class TerrainRingStream : IDisposable
                     sameWorldTile=committedSources.FirstOrDefault(data=>data.Patch.Key==key.Patch.Key&&data.Patch.Size==key.Patch.Size&&data.Sidecars is not null);
             }
             bool prepareFlightWater=key.Patch.Key.Z<=2 && key.Patch.Hole.Empty;
-            bool backdrop=key.Resolution!=key.Patch.VisualResolution(resolution);
-            var gpuPreparation=sameTile is null&&!backdrop?GpuPreparation:null;
+            bool backdrop=!key.CanonicalCaveRim&&key.Resolution!=key.Patch.VisualResolution(resolution);
+            // A rim shares CPU-authoritative vertices with cave collision.
+            // It cannot reuse an approximate GPU visual-height product.
+            var gpuPreparation=sameTile is null&&!backdrop&&!key.CanonicalCaveRim?GpuPreparation:null;
             var groundCache=groundCells;
             bool prepareNativePhysics=TerrainPhysicsPreparation.IsSupported;
             MarkScheduling("find reusable data");

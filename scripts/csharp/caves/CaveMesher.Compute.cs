@@ -32,7 +32,7 @@ public partial class CaveMesher
             {
                 using var cancellation=CaveJobCancellation.Enter(token);token.ThrowIfCancellationRequested();
                 if(!native.HasChunk(coordinate))return null;
-                return CaveComputePlan.Create(native,(Vector3)coordinate*64,(int)(64/step)+1,(float)step,out failure);
+                return CaveComputePlan.Create(native,(Vector3)coordinate*64,(int)(64/step)+1,(float)step,out failure,!SmoothSurface);
             },token).ConfigureAwait(false);
             if(plan is not null)
             {
@@ -94,6 +94,7 @@ public partial class CaveMesher
                 boundary_values.Add(values);
             }
         var bytes=product.Vertices;
+        string readFailure="";
         Vector3 Coordinate(uint i)=>new((int)i%row,(int)i/row%row,(int)i/plane);
         bool Read(int index,out Vector3 point,out Vector3 normal)
         {
@@ -103,7 +104,8 @@ public partial class CaveMesher
             normal=new Vector3(F(16),F(20),F(24));
             uint ia=BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(at+12,4));
             uint ib=BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(at+28,4));
-            if(ia>=plan.LatticeCount||ib>=plan.LatticeCount||!point.IsFinite()||!normal.IsFinite())return false;
+            if(ia>=plan.LatticeCount||ib>=plan.LatticeCount||!point.IsFinite()||!normal.IsFinite())
+            {readFailure=$"vertex={index}, edges={ia}/{ib}, point={point-origin}, normal={normal}";return false;}
             var a=Coordinate(ia);var b=Coordinate(ib);bool boundary=false;
             for(int axis=0;axis<3;axis++)if(a[axis]==b[axis]&&(a[axis]==0||a[axis]==plan.Cells)){boundary=true;break;}
             if(boundary)
@@ -116,13 +118,15 @@ public partial class CaveMesher
             }
             if(!SmoothSurface&&_normalCache.Count<65536)_normalCache[point]=normal;
             var local=point-origin;
-            return local.X>=-.01f&&local.Y>=-.01f&&local.Z>=-.01f&&local.X<=64.01f&&local.Y<=64.01f&&local.Z<=64.01f;
+            bool valid=local.X>=-.01f&&local.Y>=-.01f&&local.Z>=-.01f&&local.X<=64.01f&&local.Y<=64.01f&&local.Z<=64.01f;
+            if(!valid)readFailure=$"vertex={index}, edges={ia}/{ib}, point={local}";
+            return valid;
         }
         for(int i=0;i<product.VertexCount;i+=3)
         {
             if(i%768==0)CaveJobCancellation.Checkpoint();
             if(!Read(i,out var a,out _)||!Read(i+1,out var b,out _)||!Read(i+2,out var c,out _))
-            {failure="GPU returned invalid or out-of-cell geometry";return null;}
+            {failure="GPU returned invalid or out-of-cell geometry: "+readFailure;return null;}
             case_flip=false;emit(a,b,c);
         }
         if(SmoothSurface)_relaxation.Write(Field!,origin,false,_preciseShores.Length!=0,_vertices,_normals);

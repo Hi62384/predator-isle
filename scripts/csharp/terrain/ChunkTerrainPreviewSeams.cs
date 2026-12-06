@@ -168,17 +168,15 @@ public partial class ChunkTerrain
                 {
                     var cell=new Vector2I(column.X*span+(side.X<0?-1:side.X>0?span:i),
                         column.Y*span+(side.Y<0?-1:side.Y>0?span:i));
-                    if(SurfaceAt(cell) is null)return false;
+                    if(!HasExactCaveRim(cell))return false;
                 }
             }
         }
         return true;
     }
 
-    // Coarse ground is sufficient to keep a mouth covered during loading,
-    // but near the camera it can diverge greatly from the cave's sampled
-    // terrain. Request fine support separately without turning it into an
-    // entrance-publication barrier.
+    // Canonical rim support remains resident independently of camera motion.
+    // Both the admission gate and nearby diagnostics use that same contract.
     internal bool HasNearbyFineCaveRim(Godot.Collections.Dictionary columns,Vector3 point)
     {
         if(ringLayout is null||columns.Count==0||!point.IsFinite())return true;
@@ -186,7 +184,7 @@ public partial class ChunkTerrain
         if(size<=0||size>64||64%size!=0)return true;
         var center=new Vector2I(Mathf.FloorToInt(point.X/size),Mathf.FloorToInt(point.Z/size));
         foreach(var cell in NearbyCaveRimCells(columns,size,center,center))
-            if(SurfaceAt(cell) is not {} surface||surface.Data.Patch.Key.Z!=0)return false;
+            if(!HasExactCaveRim(cell))return false;
         return true;
     }
 
@@ -215,7 +213,7 @@ public partial class ChunkTerrain
                 {
                     var cell=new Vector2I(column.X*span+(side.X<0?-1:side.X>0?span:i),
                         column.Y*span+(side.Y<0?-1:side.Y>0?span:i));
-                    if(!seen.Add(cell)||SurfaceAt(cell) is not null)continue;
+                    if(!seen.Add(cell)||HasExactCaveRim(cell))continue;
                     var row=new Godot.Collections.Dictionary{["cell"]=cell};
                     if(ringStream?.Requested?.Owner((cell.X+.5)*size,(cell.Y+.5)*size) is {} owner)
                     {
@@ -483,181 +481,45 @@ public partial class ChunkTerrain
     }
     private void AddCaveTerrainSeams(List<Vector3> vertices)
     {
-        UncoveredCaveBorderSegments=0;FirstUncoveredCaveBorderCell=null;MaximumCaveBorderCorrection=0;MaximumCaveBorderCorrectionLocation="";MaximumCavePreviewSourceError=0;
-        var cut = _cave_streamer?._surface_transaction;
-        if(cut is null||!cut.committed){ringStream?.RequireUrgentCaveRims(Array.Empty<Vector2I>());ReleaseCaveBorderReferences();return;}
+        UncoveredCaveBorderSegments=0;FirstUncoveredCaveBorderCell=null;
+        MaximumCaveBorderCorrection=0;MaximumCaveBorderCorrectionLocation="";MaximumCavePreviewSourceError=0;
+        var cut=_cave_streamer?._surface_transaction;
+        if(cut is null||!cut.committed){ReleaseCaveBorderReferences();return;}
         float size=(float)ringLayout!.BaseSize;
         if(size>64||64%size!=0)return;
         RefreshCaveBorders(cut,size);
-        if(ringMeasureThreadCpu)
-        {
-            if(previewDiagnosticFrame?.Seams is {} borderDiagnostic)
-            {borderDiagnostic.CaveNodes=caveBorderMeshes.Count;borderDiagnostic.CaveBorders=caveBorders.Count;}
-            CapturePreviewSeamDiagnosticPhase("cave_border_refresh");
-        }
-        // Sample the actual displayed grid, including its temporary flight
-        // edge morph. Reuse the fitted mesh until its border heights change.
-        const int samples=CaveBorderSamples;
-        // The detailed worst-edge report samples terrain and formats a large
-        // diagnostic string repeatedly as the maximum changes. Keep it out of
-        // ordinary timing runs so profiling does not manufacture frame stalls.
-        bool traceBorder=OS.GetCmdlineUserArgs().Contains("trace")||OS.GetCmdlineUserArgs().Contains("trace-seam");
-        var profiles=new Dictionary<MeshInstance3D,float[]>();
-        var surfaces=new Dictionary<Vector2I,DrawSurface?>();
-        var urgentRims=new HashSet<Vector2I>();
+        // The replacement and its retained terrain rim were extracted from
+        // the same one-metre triangle surface. Do not move an already uploaded
+        // cave toward a temporary LOD or append vertical corrective triangles:
+        // either operation creates geometry absent from physical collision.
+        // Boundary records remain useful for diagnostics and ownership checks.
+        bool inspect=ringMeasureThreadCpu||OS.GetCmdlineUserArgs().Contains("trace-seam");
         foreach(var edge in caveBorders)
         {
-            if(!surfaces.TryGetValue(edge.Neighbor,out var visible))
-                surfaces[edge.Neighbor]=visible=SurfaceAt(edge.Neighbor);
-            if(visible is not {} terrain)
+            if(!HasExactCaveRim(edge.Neighbor))
             {
-                UncoveredCaveBorderSegments++;
-                FirstUncoveredCaveBorderCell??=edge.Neighbor;
+                UncoveredCaveBorderSegments++;FirstUncoveredCaveBorderCell??=edge.Neighbor;
                 continue;
             }
-            double start=edge.AlongZ?edge.Start.Z:edge.Start.X,end=edge.AlongZ?edge.End.Z:edge.End.X;
-            var offset=edge.Node.GlobalPosition;
-            double origin=edge.AlongZ?offset.Z:offset.X;
-            if(!profiles.TryGetValue(edge.Node,out var profile))
-                profiles[edge.Node]=profile=caveBorderMeshes[edge.Node].BeginProfile(samples*4*4);
-            int first=Math.Clamp((int)Math.Ceiling(start-origin-.002),0,64);
-            int last=Math.Clamp((int)Math.Floor(end-origin+.002),0,64);
-            for(int station=first;station<=last;station++)
+            if(!inspect||SurfaceAt(edge.Neighbor) is not {} surface)continue;
+            double from=edge.AlongZ?edge.Start.Z:edge.Start.X;
+            double to=edge.AlongZ?edge.End.Z:edge.End.X;
+            foreach(double t in new[]{from,(from+to)*.5,to})
             {
-                double t=origin+station;
-                float target=SurfacePoint(terrain,edge.AlongZ,edge.Line,t).Y-offset.Y;
-                float original=Mathf.Lerp(edge.Start.Y,edge.End.Y,(float)Math.Clamp((t-start)/(end-start),0,1))-offset.Y;
-                var originalData=terrain.Preview&&terrain.Data.Patch.Key.Z>0
-                    ?middleSources.GetValueOrDefault(terrain.Data.Patch.Key)??terrain.Data:terrain.Data;
-                if(traceBorder&&terrain.Preview&&originalData.Products is {} sourceProducts)
-                {
-                    float sourceY=SurfacePoint(new DrawSurface(terrain.Data,sourceProducts.Vertices,false),edge.AlongZ,edge.Line,t).Y;
-                    MaximumCavePreviewSourceError=Math.Max(MaximumCavePreviewSourceError,Math.Abs(sourceY-(target+offset.Y)));
-                }
-                float correction=Math.Abs(target-original);
-                // Bridges on steep or mixed-normal edges can also span a
-                // large gap even when neither endpoint is eligible for vertex
-                // fitting. Request the same fine terrain for those edges.
-                if(correction>4)urgentRims.Add(edge.Neighbor);
-                if(correction>MaximumCaveBorderCorrection)
-                {
-                    MaximumCaveBorderCorrection=correction;
-                    if(traceBorder)
-                    {
-                        var samplePoint=edge.AlongZ?new Vector3((float)edge.Line,0,(float)t):new Vector3((float)t,0,(float)edge.Line);
-                        double canonicalHeight=get_height_at(samplePoint),sourceHeight=double.NaN;
-                        if(originalData.Products is {} products)
-                            sourceHeight=SurfacePoint(new DrawSurface(originalData,products.Vertices,false),edge.AlongZ,edge.Line,t).Y;
-                        var data=terrain.Data;var axis=data.Topology.Axis.Span;double scale=data.Topology.Denominator/data.Patch.Size;
-                        int ix=Segment(axis,Math.Clamp((samplePoint.X-data.Patch.OriginX)*scale,axis[0],axis[^1]));
-                        int iz=Segment(axis,Math.Clamp((samplePoint.Z-data.Patch.OriginZ)*scale,axis[0],axis[^1]));
-                        int vertex=iz*axis.Length+ix;double unit=data.Patch.Size/data.Topology.Denominator;
-                        double vx=data.Patch.OriginX+axis[ix]*unit,vz=data.Patch.OriginZ+axis[iz]*unit;
-                        double vertexCanonical=get_height_at(new Vector3((float)vx,0,(float)vz));
-                        double vx1=data.Patch.OriginX+axis[ix+1]*unit,vz1=data.Patch.OriginZ+axis[iz+1]*unit;
-                        string cornerHeights=string.Join(",",new[]{(vertex,vx,vz),(vertex+1,vx1,vz),
-                            (vertex+axis.Length,vx,vz1),(vertex+axis.Length+1,vx1,vz1)}.Select(corner=>
-                            $"{terrain.Vertices[corner.Item1].Y:F2}/{get_height_at(new Vector3((float)corner.Item2,0,(float)corner.Item3)):F2}/{_get_height(corner.Item2,corner.Item3):F2}@{corner.Item2:R},{corner.Item3:R}"));
-                        MaximumCaveBorderCorrectionLocation=$"cave={edge.Node.GetMeta("cave_cell")} neighbor={edge.Neighbor} side={edge.Side} line={edge.Line:F1} station={t:F1} cave_y={original+offset.Y:F2} terrain_y={target+offset.Y:F2} source_y={sourceHeight:F2} canonical_y={canonicalHeight:F2} terrain_patch={data.Patch.Key} preview={terrain.Preview} edge={edge.SourceStart}->{edge.SourceEnd} edge_ground={get_height_at(edge.SourceStart):F2}/{get_height_at(edge.SourceEnd):F2} fit={edge.FitStart}/{edge.FitEnd} vertex=({vx:F1},{vz:F1}) vertex_y={terrain.Vertices[vertex].Y:F2} vertex_canonical={vertexCanonical:F2} spacing={unit*(axis[ix+1]-axis[ix]):F2} corners={cornerHeights} ground={Json.Stringify(GroundPublicationState(edge.Neighbor))}";
-                    }
-                }
-                int index=(edge.Side*samples+station)*4;
-                profile[index]=target;
-                profile[index+1]=target-original;
-                profile[index+2]=1;
+                var ground=SurfacePoint(surface,edge.AlongZ,edge.Line,t);
+                var cave=edge.Start.Lerp(edge.End,(float)((t-from)/(to-from)));
+                float difference=Math.Abs(ground.Y-cave.Y);
+                if(difference<=MaximumCaveBorderCorrection)continue;
+                MaximumCaveBorderCorrection=difference;
+                MaximumCaveBorderCorrectionLocation=$"cell={edge.Node.GetMeta("cave_cell")} rim={edge.Neighbor} terrain={ground} cave={cave}";
             }
         }
-        ringStream?.RequireUrgentCaveRims(urgentRims);
-        if(ringMeasureThreadCpu)
-        {
-            if(previewDiagnosticFrame?.Seams is {} profileDiagnostic)profileDiagnostic.Profiles=profiles.Count;
-            CapturePreviewSeamDiagnosticPhase("cave_profiles");
-        }
-        foreach (var edge in caveBorders)
-        {
-            if (surfaces[edge.Neighbor] is not {} terrain || !profiles.TryGetValue(edge.Node, out var profile))
-                continue;
-            double start = edge.AlongZ ? edge.Start.Z : edge.Start.X;
-            double end = edge.AlongZ ? edge.End.Z : edge.End.X;
-            var knots=previewSeamKnots;knots.Clear();knots.Add(start);knots.Add(end);
-            AddKnots(knots,terrain,edge.AlongZ,edge.Line,start,end);
-            SortPreviewKnots(knots);
-            // Use the actual fitted cave line. Assuming it reaches the exact
-            // terrain sample leaves slivers at fractional crossings and at corners
-            // whose two neighbour profiles have different heights.
-            var offset = edge.Node.GlobalPosition;
-            var (startPoint,endPoint)=FittedCaveBorderEndpoints(edge,profile,offset);
-            var previous=startPoint;
-            var previousGround=SurfacePoint(terrain,edge.AlongZ,edge.Line,start);
-            foreach(double position in knots)
-            {
-                if(position<=start)continue;
-                var next=startPoint.Lerp(endPoint,(float)((position-start)/(end-start)));
-                var nextGround=SurfacePoint(terrain,edge.AlongZ,edge.Line,position);
-                AppendSeam(vertices,previous,previousGround,next,nextGround);
-                previous=next;
-                previousGround=nextGround;
-            }
-        }
-        if(ringMeasureThreadCpu)CapturePreviewSeamDiagnosticPhase("cave_bridge_geometry");
-        foreach(var (node,border) in caveBorderMeshes)
-        {
-            if(!profiles.TryGetValue(node,out var profile))
-            {
-                if(border.Profile.Length==0)continue;
-                border.ResetProfile();
-                if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} resetDiagnostic)resetDiagnostic.ProfileResets++;
-                node.Mesh=border.Displayed=border.Original;
-                continue;
-            }
-            if(border.Profile.AsSpan().SequenceEqual(profile))
-            {
-                if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} unchangedDiagnostic)unchangedDiagnostic.ProfileUnchanged++;
-                continue;
-            }
-            if(ringMeasureThreadCpu)
-            {
-                if(previewDiagnosticFrame?.Seams is {} updateDiagnostic){updateDiagnostic.ProfileUpdates++;updateDiagnostic.NativeFittedMeshes++;}
-                CapturePreviewSeamDiagnosticPhase("cave_profile_selection");
-            }
-            border.CommitProfile(profile);
-            int changedForNode=0;
-            var fitted=new ArrayMesh();
-            for(int surface=0;surface<border.Original.GetSurfaceCount();surface++)
-            {
-                var material=border.Original.SurfaceGetMaterial(surface);
-                using var arrays=border.Original.SurfaceGetArrays(surface);
-                if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} surfaceDiagnostic)surfaceDiagnostic.FitSurfaces++;
-                if(material is ShaderMaterial ground &&
-                    ground.GetShaderParameter("cave_surface_payload").VariantType!=Variant.Type.Nil)
-                {
-                    var points=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-                    var candidates=border.FittingVertices(surface);
-                    // The cached indices already checked immutable native
-                    // normals. Missing/malformed source normals retain the
-                    // former full-scan path and its validation behavior.
-                    var normals=candidates is null?arrays[(int)Mesh.ArrayType.Normal].AsVector3Array():Array.Empty<Vector3>();
-                    if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} groundDiagnostic)
-                    {groundDiagnostic.FitGroundSurfaces++;groundDiagnostic.FitVerticesAvailable+=points.Length;groundDiagnostic.FitVertices+=candidates?.Length??points.Length;}
-                    changedForNode+=ApplyCaveVertexFit(points,normals,profile,candidates,ringMeasureThreadCpu);
-                    arrays[(int)Mesh.ArrayType.Vertex]=points;
-                }
-                if(ringMeasureThreadCpu)CapturePreviewSeamDiagnosticPhase("cave_fit_readback_and_vertices");
-                fitted.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
-                fitted.SurfaceSetMaterial(surface,material);
-                if(ringMeasureThreadCpu)CapturePreviewSeamDiagnosticPhase("cave_fit_native_surface");
-            }
-            node.Mesh=border.Displayed=fitted;
-            if(ringMeasureThreadCpu)
-            {
-                if(previewDiagnosticFrame?.Seams is {} fitDiagnostic)
-                {fitDiagnostic.ChangedFitVertices+=changedForNode;if(changedForNode==0)fitDiagnostic.ZeroChangeFittedMeshes++;}
-                CapturePreviewSeamDiagnosticPhase("cave_fit_assignment");
-            }
-        }
-        if(ringMeasureThreadCpu)CapturePreviewSeamDiagnosticPhase("cave_profile_selection");
+        if(ringMeasureThreadCpu&&previewDiagnosticFrame?.Seams is {} diagnostic)
+        {diagnostic.CaveNodes=caveBorderMeshes.Count;diagnostic.CaveBorders=caveBorders.Count;}
     }
 
+    // Retained as a numerical compatibility oracle for historic diagnostic
+    // receipts. Production never applies this render-only fitting algorithm.
     internal static int ApplyCaveVertexFit(Vector3[] points,Vector3[] normals,float[] profile,int[]? candidates,bool countChanges=false)
     {
         int changed=0;

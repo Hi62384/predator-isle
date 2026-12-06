@@ -8,10 +8,9 @@ using D = Godot.Collections.Dictionary;
 
 namespace PredatorIsle.Checks;
 
-/// <summary>Architecture and safety checks on actual geological fields and
-/// collision-source triangles. CaveGeometrySurvey measures morphology against
-/// the baseline. Natural cavities need not all have surface entrances, reach
-/// the world floor, or be accessible to a walking character.</summary>
+/// <summary>Acceptance of connected, physically walkable cave geometry.
+/// Geological variety is allowed outside the protected exploration routes;
+/// every primary network must provide a meaningful dry return to daylight.</summary>
 internal static class CaveGenerationQualityChecks
 {
     internal static D Measurements { get; private set; } = new();
@@ -20,14 +19,18 @@ internal static class CaveGenerationQualityChecks
     private const int KnownSyntheticFacetCase=6,KnownWorldFacetCase=7;
     internal static void Run(Action<bool, string> require, bool extended, bool focused=false)
     {
+        // The primitive erosion and old strict support checks remain useful
+        // for optional formations. The production architecture deliberately
+        // changed: deleting all routes is no longer supposed to preserve 70%
+        // of the playable void. Its replacement proves accessible geometry.
         CaveErosionPlanChecks.Run(require);
         CaveSupportClearanceChecks.Run(require);
         CaveGeologicalNavigationChecks.Run(require);
-        int scheduled=extended?128:32, requested=focused?1:scheduled, admitted=0,rejected=0,mouthsTotal=0,noMouths=0,routes=0,mandatory=0;
-        int probes=0,air=0,geologicalAir=0,collisionRays=0;
-        int bedAir=0,bedVertices=0,bedRays=0;var bedCases=new A();
-        double minimumY=double.PositiveInfinity,maximumY=double.NegativeInfinity;
-        var cases=new A();var collisionCases=new A();var coverCases=new A();var retained=new List<double>();var watch=System.Diagnostics.Stopwatch.StartNew();
+        int scheduled=extended?128:32,requested=focused?1:scheduled,admitted=0,rejected=0,mouthsTotal=0,routesTotal=0;
+        int deep=0,loops=0,chambers=0,collisionRays=0,mandatory=0;
+        double totalLength=0,minimumY=double.PositiveInfinity;
+        var cases=new A();var collisionCases=new A();var coverCases=new A();var hashes=new HashSet<string>();
+        var watch=System.Diagnostics.Stopwatch.StartNew();
         for(int i=0;i<scheduled;i++)
         {
             if(focused&&i!=KnownSyntheticFacetCase)continue;
@@ -46,104 +49,66 @@ internal static class CaveGenerationQualityChecks
             using var reverse=new CaveNetwork{activity=.82,EntrancesPerRegion=3,geological_morphology=true,chamber_variety=true};
             network.configure(surface,water,seed,-1000);reverse.configure(surface,water,seed,-1000);
             void Verify(bool success,string message)=>require(success,$"seed {seed}, region {cell}: {message}");
-            var region=network.region(cell);reverse.region(cell+Vector2I.Right);
-            Verify(GD.VarToBytes(region).AsSpan().SequenceEqual(GD.VarToBytes(reverse.region(cell))),"Geology changes with discovery order");
+            var timer=System.Diagnostics.Stopwatch.StartNew();var region=network.region(cell);double planMs=timer.Elapsed.TotalMilliseconds;
+            var bytes=GD.VarToBytes(region);reverse.region(cell+Vector2I.Right);
+            Verify(bytes.AsSpan().SequenceEqual(GD.VarToBytes(reverse.region(cell))),"Traversal foundation changes with discovery order");
             Verify(GD.VarToBytes(network.connections(cell,cell+Vector2I.Right)).AsSpan().SequenceEqual(
                 GD.VarToBytes(reverse.connections(cell+Vector2I.Right,cell))),"Canonical cross-region traversal changes with discovery order");
-            var record=new D{["seed"]=seed,["region"]=new A{cell.X,cell.Y},["landscape"]=landscape,["valid"]=region["valid"],["schedule_index"]=i};cases.Add(record);
-            if(focused)Verify(seed==2092322397&&cell==new Vector2I(7,-3),"Focused synthetic fixture identity changed");
+            var record=new D{["seed"]=seed,["region"]=new A{cell.X,cell.Y},["landscape"]=landscape,["valid"]=region["valid"],["schedule_index"]=i,["plan_ms"]=planMs};cases.Add(record);
             if(!region["valid"].AsBool())
             {
                 rejected++;record["reason"]=region["reason"];
-                GD.Print($"CAVE_QUALITY_CASE synthetic:{i} seed={seed} region={cell} rejected={region["reason"]}");
-                continue;
+                GD.Print($"CAVE_QUALITY_CASE synthetic:{i} seed={seed} region={cell} rejected={region["reason"]}");continue;
             }
-            admitted++;
-            Verify(region.TryGetValue("geology_first",out var marker)&&marker.AsBool(),"Live generator still emits the room-first schema");
+            admitted++;hashes.Add(Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes)));
+            Verify(region.TryGetValue("traversability_first",out var marker)&&marker.AsBool(),"Live generator does not use the traversal foundation");
+            Verify(region["cave_algorithm_revision"].AsInt32()==CaveTraversalPlan.AlgorithmRevision,"Unversioned cave geometry");
             var nodes=region["nodes"].AsGodotArray().Select(v=>v.AsGodotDictionary()).ToDictionary(n=>n["id"].AsString());
             var edges=region["edges"].AsGodotArray().Select(v=>v.AsGodotDictionary()).ToArray();
             int mouths=region["entrances"].AsGodotArray().Count;
-            Verify(mouths<=network.EntrancesPerRegion,"Surface entrance cap violated");
-            mouthsTotal+=mouths;if(mouths==0)noMouths++;
-            CheckMandatoryConnectivity(region,nodes,edges,Verify);
-            mandatory+=nodes.Values.Count(n=>n.TryGetValue("mandatory",out var m)&&m.AsBool());routes+=edges.Length;
+            Verify(mouths>0&&mouths<=network.EntrancesPerRegion,"Primary network lacks a bounded walk-in entrance");
+            mouthsTotal+=mouths;CheckMandatoryConnectivity(region,nodes,edges,Verify);
+            mandatory+=nodes.Values.Count(n=>n.TryGetValue("mandatory",out var m)&&m.AsBool());routesTotal+=edges.Length;
+            double length=0;foreach(var edge in edges){var points=edge["points"].AsVector3Array();for(int j=1;j<points.Length;j++)length+=points[j-1].DistanceTo(points[j]);}
+            Verify(length>=600,"Entrance leads to less than600m of connected exploration");totalLength+=length;
+            int localLoops=edges.Length-nodes.Count+1;loops+=localLoops;
+            int localChambers=nodes.Values.Count(n=>n.TryGetValue("biome_excavation",out var room)&&room.AsBool());chambers+=localChambers;
+            double low=nodes.Values.Min(n=>n["point"].AsVector3().Y);minimumY=Math.Min(minimumY,low);if(low<=-850)deep++;
             using var field=new CaveField{maximum_depth=-1000,minimum_roof=network.minimum_roof};
-            Verify(field.compile(new A{region},surface),"Geological field exceeds native compiler limits");
-            Verify(field.chunks.Count>0,"Admitted geological region has no indexed geometry");
+            Verify(field.compile(new A{region},surface),"Hybrid field violates compilation/ownership limits");
+            Verify(field.chunks.Count>0,"Admitted walking region has no indexed geometry");
             var cover=CheckGeneratedCover(field,seed,Verify);cover["seed"]=seed;cover["region"]=new A{cell.X,cell.Y};coverCases.Add(cover);
-            var bed=CheckGeneratedAbsoluteBed(field,seed,Verify);
-            bed["seed"]=seed;bed["region"]=new A{cell.X,cell.Y};bedCases.Add(bed);
-            bedAir+=bed["air_witnesses"].AsInt32();bedVertices+=bed["bed_vertices"].AsInt32();
-            bedRays+=bed["collision_rays_hitting_bed"].AsInt32();
             using var traversal=new CaveTraversalSurface(field,edges,Verify);
             foreach(var edge in edges)CheckRoute(traversal.Field,edge,network.maximum_grade,(ok,message)=>Verify(ok,$"route {edge["from"]} → {edge["to"]}: {message}"));
-
-            // Removing all traversal must leave the primary geological spaces.
-            // A renamed room/route-first generator cannot pass this counterfactual.
-            var withoutRoutes=region.Duplicate(true);withoutRoutes["edges"]=new A();withoutRoutes["entrances"]=new A();
-            using var geology=new CaveField{maximum_depth=-1000,minimum_roof=network.minimum_roof};
-            Verify(geology.compile(new A{withoutRoutes},surface)&&geology.chunks.Count>0,"Cave geometry disappears without traversal routes");
-            var relabeled=withoutRoutes.Duplicate(true);
-            foreach(var raw in relabeled["nodes"].AsGodotArray())
-            {var n=raw.AsGodotDictionary();n["chamber_radius"]=1d;n["chamber_height"]=1d;}
-            using var metadata=new CaveField{maximum_depth=-1000,minimum_roof=network.minimum_roof};
-            Verify(metadata.compile(new A{relabeled},surface),"Metadata-only anchors changed compiler admission");
-            int localAir=0,remaining=0;
-            var keys=field.chunks.Keys.Select(v=>v.AsVector3I()).OrderBy(k=>CaveGeometryMetrics.Rank(k.X,k.Y,k.Z,seed)).Take(extended?96:32);
-            foreach(var key in keys)
-            for(int z=0;z<4;z++)for(int y=0;y<4;y++)for(int x=0;x<4;x++)
-            {
-                var p=(Vector3)key*64+new Vector3(x+.5f,y+.5f,z+.5f)*16;
-                double a=field.sample(p),b=geology.sample(p),c=metadata.sample(p);probes++;
-                Verify(double.IsFinite(a)&&double.IsFinite(b)&&double.IsFinite(c),"Non-finite geological field");
-                Verify(b==c,"Navigation-anchor dimensions dictate geological geometry");
-                Verify(p.Y>=-1000||a>=0,"Geological void breached absolute floor");
-                if(a>=0)continue;
-                air++;localAir++;minimumY=Math.Min(minimumY,p.Y);maximumY=Math.Max(maximumY,p.Y);
-                if(b<0){geologicalAir++;remaining++;}
-            }
-            if(localAir>0)retained.Add((double)remaining/localAir);
-            record["air_probes"]=localAir;record["air_remaining_without_routes"]=remaining;
-            {
-                var collision=CaveTraversalMeshChecks.Run(traversal.Field,edges,network.maximum_grade,Verify,diagnoseFacets:focused);
-                collision["schedule_index"]=i;
-                collision["family"]="synthetic";collision["seed"]=seed;collision["region"]=new A{cell.X,cell.Y};
-                collision["canonical_route_surface_columns"]=traversal.SurfaceColumns;
-                collisionCases.Add(collision);
-                collisionRays+=collision["floor_rays"].AsInt32()+collision["head_and_shoulder_rays"].AsInt32();
-            }
-            GD.Print($"CAVE_QUALITY_CASE synthetic:{i} seed={seed} region={cell} routes={edges.Length} air_probes={localAir} bed_air={bed["air_witnesses"]}");
+            // Retain complete final-mesh coverage of every primary and side
+            // route in the original fixed seed/terrain schedule. Physical rays
+            // verify the continuous floor rather than trusting graph labels.
+            var collision=CaveTraversalMeshChecks.Run(traversal.Field,edges,network.maximum_grade,Verify,diagnoseFacets:focused);
+            collision["schedule_index"]=i;collision["family"]="synthetic";collision["seed"]=seed;
+            collision["region"]=new A{cell.X,cell.Y};collision["canonical_route_surface_columns"]=traversal.SurfaceColumns;
+            collisionCases.Add(collision);collisionRays+=collision["floor_rays"].AsInt32()+collision["head_and_shoulder_rays"].AsInt32();
+            record["route_metres"]=length;record["reachable_node_fraction"]=1d;record["minimum_connected_floor_y"]=low;
+            record["loops"]=localLoops;record["geological_chambers"]=localChambers;record["rejections"]=network.LastGenerationProfile;
+            GD.Print($"CAVE_QUALITY_CASE synthetic:{i} seed={seed} region={cell} routes={edges.Length} walking_metres={length:F1} deepest_floor={low:F1}");
         }
         collisionRays+=CheckWorldRouteCollision(collisionCases,coverCases,require,focused);
-        if(focused)
-        {
-            require(cases.Count==1&&admitted==1&&routes>0,"Focused synthetic case no longer provides an admitted walking route");
-            require(collisionCases.Count==2,"Focused diagnostic did not preserve both scheduled cases");
-        }
+        if(focused)require(cases.Count==1&&admitted==1&&routesTotal>0,"Focused fixture lost its admitted walking network");
         else
         {
-            require(admitted>=requested/3,"Representative survey admitted too few geological regions");
-            require(air>100,"Representative survey measured insufficient actual void");
-            require(air>0&&(double)geologicalAir/air>=.7,"Most actual cave volume is still created by navigation routes");
-            require(bedAir>0&&bedVertices>0&&bedRays>0,
-                "Fixed generated cohort never reached Y=-1000 in actual field, mesh and collision-source geometry");
+            require(admitted>=requested/2,"Representative survey admits too few explorable cave networks");
+            require(hashes.Count==admitted,"Different seed/regions repeated an entire cave layout");
+            require(loops>0&&chambers>0,"Representative survey lacks reconnecting branches or geological chambers");
+            require(deep>0,"Fixed cohort never reaches a physically verified entrance-connected floor below-850m");
         }
-        require(collisionRays>0,"No mandatory route checked against extracted collision-source triangles");
-        Measurements=new D
-        {
-            ["schema"]="geology-first-architecture-v1",["focused_known_facets"]=focused,["geological_plan_checks"]=CaveErosionPlanChecks.Measurements,
-            ["requested"]=requested,["admitted"]=admitted,["rejected"]=rejected,
-            ["surface_entrances"]=mouthsTotal,["regions_without_surface_entrances"]=noMouths,["mandatory_anchors"]=mandatory,
-            ["traversal_edges"]=routes,["actual_field_probes"]=probes,["actual_air_probes"]=air,
-            ["actual_air_remaining_without_routes"]=geologicalAir,["geology_only_void_retention_by_region"]=CaveGeometryMetrics.Distribution(retained),
-            ["sampled_min_y"]=double.IsFinite(minimumY)?minimumY:0,["sampled_max_y"]=double.IsFinite(maximumY)?maximumY:0,
-            ["collision_source_rays"]=collisionRays,["complete_collision_route_cases"]=collisionCases,["cases"]=cases,["elapsed_ms"]=watch.Elapsed.TotalMilliseconds,
-            ["absolute_bed_field_witnesses"]=bedAir,["absolute_bed_mesh_vertices"]=bedVertices,
-            ["absolute_bed_collision_rays"]=bedRays,["absolute_bed_generated_cases"]=bedCases,
-            ["rock_cover_and_geometric_opening_cases"]=coverCases,
-            ["scope"]="Architecture counterfactual, actual CSG-based roof-cover exceptions, field-based mandatory clearance/grade, deterministic generation and production 2m collision-source triangles. Traversal uses the production daylight union/fillet and canonical 2m terrain near surface landings; volume/depth probes use cave-only geometry. CaveGeometrySurvey measures morphology distributions and baseline comparison. No live physics or visual acceptance inferred."
-        };
-        GD.Print("Geology-first cave checks: "+Json.Stringify(Measurements));
+        require(collisionRays>0,"No route checked against extracted collision-source triangles");
+        Measurements=new D{["schema"]="traversable-geology-v3",["focused_known_facets"]=focused,
+            ["requested"]=requested,["admitted"]=admitted,["rejected"]=rejected,["surface_entrances"]=mouthsTotal,
+            ["mandatory_anchors"]=mandatory,["traversal_edges"]=routesTotal,["connected_route_metres"]=totalLength,
+            ["deep_connected_networks"]=deep,["minimum_connected_floor_y"]=minimumY,["loops"]=loops,["geological_chambers"]=chambers,
+            ["collision_source_rays"]=collisionRays,["complete_collision_route_cases"]=collisionCases,["cases"]=cases,
+            ["rock_cover_and_geometric_opening_cases"]=coverCases,["elapsed_ms"]=watch.Elapsed.TotalMilliseconds,
+            ["scope"]="Original fixed terrain/seed cohort, deterministic complete generated networks, final relaxed production collision triangles for every route, bidirectional grade and floor/head/shoulder clearance. Separate hybrid runner performs real CharacterBody3D entry/exit acceptance."};
+        GD.Print("Traversable geology cave checks: "+Json.Stringify(Measurements));
     }
 
     private static D CheckGeneratedCover(CaveField field,long seed,Action<bool,string> require)

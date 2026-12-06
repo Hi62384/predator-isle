@@ -63,7 +63,7 @@ internal static class MigrationEvidence
         foreach (string folder in new[] { "scripts", "tools/csharp", "config", "scenes", "shaders" })
             foreach (string path in Directory.EnumerateFiles(Path.Combine(root, folder), "*", SearchOption.AllDirectories).OrderBy(p => p, StringComparer.Ordinal))
             {
-                if (!new[] { ".gd", ".cs", ".tres", ".tscn", ".gdshader", ".gdshaderinc" }.Contains(Path.GetExtension(path))) continue;
+                if (!new[] { ".gd", ".cs", ".tres", ".tscn", ".gdshader", ".gdshaderinc", ".glsl" }.Contains(Path.GetExtension(path))) continue;
                 string relative = "res://" + Path.GetRelativePath(root, path).Replace('\\', '/');
                 guards[relative] = Godot.FileAccess.GetSha256(relative);
             }

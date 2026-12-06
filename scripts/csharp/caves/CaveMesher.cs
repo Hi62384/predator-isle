@@ -197,8 +197,8 @@ public partial class CaveMesher : RefCounted
     }
     private Vector3 CanonicalCrossing(Vector3 a,Vector3 b,Vector3 point)
     {
-        point=CanonicalPortalCrossing(a,b,point);
-        if(!_refineGeologicalEdges)return point;
+        point=CanonicalPortalCrossing(a,b,point,out bool canonicalGround);
+        if(canonicalGround||!_refineGeologicalEdges)return point;
         // At ordinary world coordinates, X may round onto a chunk plane while
         // the finer-precision Y component stays a fraction of a millimetre off
         // the shared lattice corner. The neighbouring chunk then sees an extra

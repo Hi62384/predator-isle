@@ -65,7 +65,7 @@ public partial class ChunkTerrain
     }
     private bool HasExactCaveRim(Vector2I cell)
     {
-        if(!flightNodes.TryGetValue(cell,out var tile)||tile.Node.Mesh is null||!tile.Node.IsVisibleInTree())return false;
+        if(!flightNodes.TryGetValue(cell,out var tile)||!tile.CanonicalRim||tile.Node.Mesh is null||!tile.Node.IsVisibleInTree())return false;
         return tile.Source.Patch.Size/(tile.Source.Topology.Axis.Length-1)<=1.000001&&
             tile.Neighbors.All(neighbor=>neighbor is null);
     }

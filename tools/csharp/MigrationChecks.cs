@@ -634,6 +634,14 @@ public partial class MigrationChecks : Node
                 GD.Print($"C# all-biome GPU material checks passed: {_checks}");
                 await Finish();return;
             }
+            if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"gpu-cave-compute-only"))
+            {
+                _mode="gpu-cave-compute";
+                var measurements=await CaveComputeChecks.Run(this,Require);
+                MigrationEvidence.Write(_mode,_checks,true,measurements);
+                GD.Print($"C# GPU cave compute checks passed: {_checks}");
+                await Finish();return;
+            }
             if(System.Linq.Enumerable.Contains(OS.GetCmdlineUserArgs(),"gpu-cave-lattice-only"))
             {
                 _mode="gpu-cave-lattice";

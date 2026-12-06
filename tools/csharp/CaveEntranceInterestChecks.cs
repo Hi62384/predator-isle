@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Collections;
 using System.Linq;
 using System.Reflection;
 using PredatorIsle.Caves;
@@ -86,12 +87,21 @@ internal static class CaveEntranceInterestChecks
         arrays[(int)Mesh.ArrayType.Index]=topology.Indices.ToArray();
         var layoutField=typeof(ChunkTerrain).GetField("ringLayout",BindingFlags.Instance|BindingFlags.NonPublic)!;
         var renderField=typeof(ChunkTerrain).GetField("committedRender",BindingFlags.Instance|BindingFlags.NonPublic)!;
+        var flightField=typeof(ChunkTerrain).GetField("flightNodes",BindingFlags.Instance|BindingFlags.NonPublic)!;
+        var flightType=typeof(ChunkTerrain).GetNestedType("FlightTile",BindingFlags.NonPublic)!;
+        var flights=(IDictionary)flightField.GetValue(host)!;
+        var displayed=new List<MeshInstance3D>();
+        var fineTopology=new TerrainRingTopology().Get(32,false,TerrainRingLayout.Mask.None);
+        using var fineArrays=new A();fineArrays.Resize((int)Mesh.ArrayType.Max);
+        fineArrays[(int)Mesh.ArrayType.Vertex]=Enumerable.Range(0,33*33).Select(i=>new Vector3(i%33,0,i/33)).ToArray();
+        fineArrays[(int)Mesh.ArrayType.Index]=fineTopology.Indices.ToArray();
+        using var fineMesh=new ArrayMesh();fineMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,fineArrays);
         layoutField.SetValue(host,new TerrainRingLayout(32,1,4000));
         void PublishThrough(int lastX)
         {
-            // Install immutable published sources, as a normal commit does.
-            // The production rim predicate still resolves each external 32m
-            // cell through the real ownership lookup and its coverage cache.
+            // Coarse published ownership alone cannot certify a canonical
+            // rim. Install actual visible, unmorphed one-metre flight meshes
+            // as the runtime's dedicated rim publication now does.
             var published=new Dictionary<Vector3I,TerrainRingMeshGeometry.Data>();
             for(int z=-1;z<=0;z++)for(int x=-1;x<=lastX;x++)
             {
@@ -100,6 +110,21 @@ internal static class CaveEntranceInterestChecks
                     Array.Empty<byte>(),0,0,-1,Array.Empty<byte>(),0);
             }
             renderField.SetValue(host,published);
+            flights.Clear();foreach(var node in displayed)node.Free();displayed.Clear();
+            require(!host.HasCaveRimCoverage(Column(0)),
+                "A coarse published terrain owner incorrectly satisfied the canonical entrance rim.");
+            for(int z=-5;z<5;z++)for(int x=-5;x<(lastX+1)*5;x++)
+            {
+                var cell=new Vector2I(x,z);
+                var patch=new TerrainRingLayout.Patch(new Vector3I(x,z,0),32,default);
+                var data=new TerrainRingMeshGeometry.Data(patch,fineTopology,fineArrays,
+                    Array.Empty<byte>(),0,0,-1,Array.Empty<byte>(),0);
+                var node=new MeshInstance3D{Mesh=fineMesh,Position=new Vector3(x*32,0,z*32)};
+                ((SceneTree)Engine.GetMainLoop()).Root.AddChild(node);displayed.Add(node);
+                var tile=Activator.CreateInstance(flightType,node,data)!;
+                flightType.GetProperty("CanonicalRim")!.SetValue(tile,true);
+                flights.Add(cell,tile);
+            }
         }
         D Column(int x)=>new(){[new Vector2I(x,0)]=true};
         D Mouth(float x,int column)=>new(){["point"]=new Vector3(x,25,32),["columns"]=Column(column)};
@@ -130,6 +155,6 @@ internal static class CaveEntranceInterestChecks
             require(originalMap.AsSpan().SequenceEqual(GD.VarToBytes(stream._bundle)),
                 "Rim lookahead mutated the canonical entrance map");
         }
-        finally{stream.Free();host.Free();}
+        finally{flights.Clear();foreach(var node in displayed)node.Free();stream.Free();host.Free();}
     }
 }

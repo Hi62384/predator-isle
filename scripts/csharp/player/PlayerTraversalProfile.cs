@@ -12,6 +12,9 @@ internal static class PlayerTraversalProfile
     internal const float Skin=.035f;
     internal const float FloorSnap=.32f;
     internal const float MaximumStep=.25f;
+    // Generator stays well below the real body's step capability; final
+    // collision probes still test both directions and cumulative floor grade.
+    internal const float GeneratedStep=.08f;
     internal const float MaximumSlopeRadians=Mathf.Pi/5;
     internal const float WalkSpeed=5;
     internal const float SprintSpeed=8;

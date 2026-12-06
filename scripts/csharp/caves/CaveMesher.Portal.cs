@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Buffers;
+using System.Collections.Generic;
 
 namespace PredatorIsle.Caves;
 
@@ -33,8 +34,98 @@ public partial class CaveMesher
         new[]{1,0,3,1,3,2},new[]{5,4,7,5,7,6}
     };
 
-    private Vector3 CanonicalPortalCrossing(Vector3 a,Vector3 b,Vector3 point)
+    private static bool InCanonicalGroundBand(float low,float high,double bottom)
+        =>bottom+2>=low-4&&bottom<=high+4;
+
+    private static Vector3I FaceEdgeOffset(int face,int edge)=>edge switch
     {
+        0=>face<4?Vector3I.Forward:Vector3I.Down,
+        1=>face<2?Vector3I.Up:Vector3I.Right,
+        2=>face<4?Vector3I.Back:Vector3I.Up,
+        _=>face<2?Vector3I.Down:Vector3I.Left
+    };
+    private static readonly Lazy<Vector3I[][]> CanonicalFacePatterns=new(CreateCanonicalFacePatterns);
+    private static Vector3I[][] CreateCanonicalFacePatterns()
+    {
+        var patterns=new Vector3I[6*17][];
+        for(int face=0;face<6;face++)
+        {
+            Vector3I Point(int u,int v)=>face<2?new Vector3I((face%2)*2,u,v):
+                face<4?new Vector3I(u,(face%2)*2,v):new Vector3I(u,v,(face%2)*2);
+            patterns[face*17]=Array.ConvertAll(CoarseFaces[face],i=>CubeCorners[i]*2);
+            for(int mask=1;mask<16;mask++)
+            {
+                var perimeter=new List<Vector3I>(8);
+                var corners=new[]{Point(0,0),Point(2,0),Point(2,2),Point(0,2)};
+                for(int edge=0;edge<4;edge++)
+                {
+                    perimeter.Add(corners[edge]);
+                    if((mask&(1<<edge))!=0)perimeter.Add((corners[edge]+corners[(edge+1)%4])/2);
+                }
+                var triangles=new Vector3I[perimeter.Count*3];
+                for(int i=0;i<perimeter.Count;i++)
+                {triangles[i*3]=Point(1,1);triangles[i*3+1]=perimeter[i];triangles[i*3+2]=perimeter[(i+1)%perimeter.Count];}
+                patterns[face*17+mask]=triangles;
+            }
+            var fine=new List<Vector3I>(24);
+            for(int v=0;v<2;v++)for(int u=0;u<2;u++)
+            {
+                var sub=face<2?new Vector3I(face%2,u,v):
+                    face<4?new Vector3I(u,face%2,v):new Vector3I(u,v,face%2);
+                foreach(int i in TerrainFaces[face])fine.Add(sub+CubeCorners[i]);
+            }
+            patterns[face*17+16]=fine.ToArray();
+        }
+        return patterns;
+    }
+
+    // Frontier caps must use the very same boundary triangles as both cells.
+    // A shared face is refined when either of its neighbouring cubes is
+    // refined; two coarse/transition cubes retain the ordinary 2 m diagonal.
+    internal static void VisitCanonicalPortalFace(PortalCaveField field,Vector3 origin,int face,
+        Action<Vector3,Vector3,Vector3> visit)
+    {
+        var ranges=new Dictionary<Vector2I,Vector2>();
+        bool Refined(Vector3 start)
+        {
+            var column=new Vector2I((int)start.X,(int)start.Z);
+            if(!ranges.TryGetValue(column,out var range))
+            {
+                float low=float.PositiveInfinity,high=float.NegativeInfinity;
+                for(int z=0;z<=2;z++)for(int x=0;x<=2;x++)
+                {
+                    float height=(float)field.SurfaceHeight(new Vector2(start.X+x,start.Z+z));
+                    low=Math.Min(low,height);high=Math.Max(high,height);
+                }
+                ranges.Add(column,range=new Vector2(low,high));
+            }
+            return InCanonicalGroundBand(range.X,range.Y,start.Y);
+        }
+        for(int y=0;y<32;y++)
+        {
+            CaveJobCancellation.Checkpoint();
+            for(int x=0;x<32;x++)
+            {
+                var cell=face<2?new Vector3I((face%2)*31,x,y):
+                    face<4?new Vector3I(x,(face%2)*31,y):new Vector3I(x,y,(face%2)*31);
+                var start=origin+(Vector3)cell*2;
+                var across=(Vector3)PortalSides[face]*2;
+                bool fine=Refined(start)||Refined(start+across);int mask=0;
+                if(!fine)for(int edge=0;edge<4;edge++)
+                {
+                    var beside=(Vector3)FaceEdgeOffset(face,edge)*2;
+                    if(Refined(start+beside)||Refined(start+across+beside))mask|=1<<edge;
+                }
+                var triangles=CanonicalFacePatterns.Value[face*17+(fine?16:mask)];
+                for(int t=0;t<triangles.Length;t+=3)
+                    visit(start+(Vector3)triangles[t],start+(Vector3)triangles[t+1],start+(Vector3)triangles[t+2]);
+            }
+        }
+    }
+
+    private Vector3 CanonicalPortalCrossing(Vector3 a,Vector3 b,Vector3 point,out bool canonicalGround)
+    {
+        canonicalGround=false;
         if(Field is not PortalCaveField {CanonicalBoundary:true,include_surface_air:true} portal)
             return Weld(point);
         // Keep the analytic ground plane. Independently quantizing X/Y/Z
@@ -42,10 +133,26 @@ public partial class CaveMesher
         // The same ordered edge produces the same float intersection in both
         // neighbours. Preserve an exact horizontal chunk plane when present.
         double ground=portal.SurfaceHeight(new Vector2(point.X,point.Z));
-        if(Math.Abs(ground-point.Y)<.004&&portal.cave_sample(point)>PortalCaveField.EntranceFillet+.01)
+        if(Math.Abs(ground-point.Y)<.004)
         {
-            if(a.Y!=b.Y)point.Y=(float)ground;
-            return point;
+            portal.SampleWithSurfaceHeight(point,ground,out int controller);
+            if(controller==-4)
+            {
+                // The field truncates far rock distances. On a very steep
+                // triangle that truncation can affect even a one-metre edge.
+                // Intersect its known linear terrain plane analytically,
+                // rather than stopping a generic root iteration at 2 mm.
+                double ga=portal.SurfaceHeight(new Vector2(a.X,a.Z))-a.Y;
+                double gb=portal.SurfaceHeight(new Vector2(b.X,b.Z))-b.Y;
+                if((ga<0)!=(gb<0)||ga==0||gb==0)
+                {
+                    double denominator=ga-gb;
+                    if(denominator!=0)point=a.Lerp(b,(float)Math.Clamp(ga/denominator,0,1));
+                    canonicalGround=true;
+                    if(a.Y!=b.Y)point.Y=(float)portal.SurfaceHeight(new Vector2(point.X,point.Z));
+                    return point;
+                }
+            }
         }
         return Weld(point);
     }
@@ -73,24 +180,32 @@ public partial class CaveMesher
         {
             this.owner=owner;this.field=field;this.coarse=coarse;coarseControllers=controllers;
             Array.Clear(seen,0,(FineCount+31)/32);
-            for(int z=-1;z<=32;z++)for(int x=-1;x<=32;x++)
+            try
             {
-                float low=float.PositiveInfinity,high=float.NegativeInfinity;
-                for(int dz=0;dz<=2;dz++)for(int dx=0;dx<=2;dx++)
+                for(int z=-1;z<=32;z++)
                 {
-                    var point=new Vector2(owner.origin.X+x*2+dx,owner.origin.Z+z*2+dz);
-                    float height=(float)field.SurfaceHeight(point);
-                    low=Math.Min(low,height);high=Math.Max(high,height);
+                    CaveJobCancellation.Checkpoint();
+                    for(int x=-1;x<=32;x++)
+                    {
+                        float low=float.PositiveInfinity,high=float.NegativeInfinity;
+                        for(int dz=0;dz<=2;dz++)for(int dx=0;dx<=2;dx++)
+                        {
+                            var point=new Vector2(owner.origin.X+x*2+dx,owner.origin.Z+z*2+dz);
+                            float height=(float)field.SurfaceHeight(point);
+                            low=Math.Min(low,height);high=Math.Max(high,height);
+                        }
+                        surfaceRange[x+1+(z+1)*HaloRow]=new(low,high);
+                    }
                 }
-                surfaceRange[x+1+(z+1)*HaloRow]=new(low,high);
             }
+            catch{Dispose();throw;}
         }
 
         private bool Refined(int x,int y,int z)
         {
             var range=surfaceRange[x+1+(z+1)*HaloRow];
             double bottom=(double)owner.origin.Y+y*2;
-            return bottom+2>=range.X-4&&bottom<=range.Y+4;
+            return InCanonicalGroundBand(range.X,range.Y,bottom);
         }
         private void Read(Vector3I local,out Vector3 point,out float value,out int controller)
         {
@@ -123,6 +238,15 @@ public partial class CaveMesher
                 fineFaces[side]=Refined(x+offset.X,y+offset.Y,z+offset.Z);
                 transition|=fineFaces[side];
             }
+            // A refined cube can touch only an edge of this cube. Its edge
+            // midpoint still belongs to all four incident cells, so the
+            // diagonal neighbour must participate in the transition too.
+            if(!refined&&!transition)
+                for(int dz=-1;dz<=1&&!transition;dz++)
+                for(int dy=-1;dy<=1&&!transition;dy++)
+                for(int dx=-1;dx<=1&&!transition;dx++)
+                    if(Math.Abs(dx)+Math.Abs(dy)+Math.Abs(dz)==2)
+                        transition=Refined(x+dx,y+dy,z+dz);
             if(!refined&&!transition)return false;
             var start=new Vector3I(x*2,y*2,z*2);
             if(refined)
@@ -147,22 +271,18 @@ public partial class CaveMesher
             Read(start+Vector3I.One,out tetraPoints[0],out tetraValues[0],out tetraControllers[0]);
             for(int face=0;face<6;face++)
             {
-                int divisions=fineFaces[face]?2:1,spacing=2/divisions;
-                var triangles=fineFaces[face]?TerrainFaces[face]:CoarseFaces[face];
-                for(int v=0;v<divisions;v++)for(int u=0;u<divisions;u++)
+                int mask=0;
+                if(!fineFaces[face])for(int edge=0;edge<4;edge++)
                 {
-                    var sub=face<2?new Vector3I(face%2,u,v):
-                        face<4?new Vector3I(u,face%2,v):new Vector3I(u,v,face%2);
-                    // For a subdivided positive face, the neighbouring
-                    // subcube starts at one metre; its far corners lie at two.
-                    var offset=fineFaces[face]?sub:Vector3I.Zero;
-                    for(int triangle=0;triangle<6;triangle+=3)
-                    {
-                        for(int i=0;i<3;i++)
-                            Read(start+offset+CubeCorners[triangles[triangle+i]]*spacing,
-                                out tetraPoints[i+1],out tetraValues[i+1],out tetraControllers[i+1]);
-                        owner.Tetra(tetraPoints,tetraValues,tetraControllers,TransitionTet);
-                    }
+                    var beside=FaceEdgeOffset(face,edge);var across=beside+PortalSides[face];
+                    if(Refined(x+beside.X,y+beside.Y,z+beside.Z)||Refined(x+across.X,y+across.Y,z+across.Z))mask|=1<<edge;
+                }
+                var triangles=CanonicalFacePatterns.Value[face*17+(fineFaces[face]?16:mask)];
+                for(int triangle=0;triangle<triangles.Length;triangle+=3)
+                {
+                    for(int i=0;i<3;i++)
+                        Read(start+triangles[triangle+i],out tetraPoints[i+1],out tetraValues[i+1],out tetraControllers[i+1]);
+                    owner.Tetra(tetraPoints,tetraValues,tetraControllers,TransitionTet);
                 }
             }
             return true;

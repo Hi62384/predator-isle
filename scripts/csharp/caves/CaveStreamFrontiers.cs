@@ -18,6 +18,8 @@ public partial class CaveStreamFrontiers : RefCounted
         => Build(volume,key,boundaryValues,true);
     private D Build(GodotObject volume,Vector3I key,A boundary_values,bool collisionOnly)
     {
+        if(volume is PortalCaveField {CanonicalBoundary:true,include_surface_air:true} canonical)
+            return BuildCanonical(canonical,key,collisionOnly);
         var result = new D(); var origin = (Vector3)key * 64; using var mesher = new CaveMesher();
         if (!volume.Call("has_chunk", key).AsBool()) return result;
         var portal = volume as PortalCaveField;
@@ -149,7 +151,8 @@ public partial class CaveStreamFrontiers : RefCounted
     public void attach(MeshInstance3D parent, D payload, Material material, bool shadows)
     {
         if (payload.Count == 0) return;
-        var container = new Node3D { Name = "CaveFrontiers" }; parent.AddChild(container);
+        var container = parent.GetNodeOrNull<Node3D>("CaveFrontiers");
+        if(container is null){container=new Node3D{Name="CaveFrontiers"};parent.AddChild(container);}
         foreach (var entry in payload)
         {
             var arrays = entry.Value.AsGodotArray();
@@ -161,6 +164,10 @@ public partial class CaveStreamFrontiers : RefCounted
             var body = new StaticBody3D { Name = "FrontierCollision", CollisionLayer = 0, CollisionMask = 0 };
             var shape = new ConcavePolygonShape3D { BackfaceCollision = true, Data = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array() };
             body.AddChild(new CollisionShape3D { Shape = shape }); node.AddChild(body); container.AddChild(node);
+            // Stage the bounded face upload while its owning cell is detached.
+            // Opening a neighbour later only changes visibility and collision,
+            // rather than constructing every exposed guard in that frame.
+            if(DisplayServer.GetName()!="headless")PrepareOcclusion(node,shape);
         }
     }
     public void synchronize(D cells) => synchronize(cells, true);
@@ -218,13 +225,7 @@ public partial class CaveStreamFrontiers : RefCounted
                         // colours and biome payloads. The collision shape owns
                         // the exact original clipped opening vertices.
                         var shape=(ConcavePolygonShape3D)body.GetChild<CollisionShape3D>(0).Shape;
-                        using var arrays=new A();
-                        arrays.Resize((int)Mesh.ArrayType.Max);
-                        arrays[(int)Mesh.ArrayType.Vertex]=shape.Data;
-                        var mesh=new ArrayMesh();
-                        mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
-                        mesh.SurfaceSetMaterial(0,Occlusion(node.GetMeta("common_projection",true).AsBool()));
-                        node.Mesh=mesh;
+                        PrepareOcclusion(node,shape);
                     }
                     if(!node.Visible)node.Visible=true;
                 }
@@ -237,5 +238,12 @@ public partial class CaveStreamFrontiers : RefCounted
                     if(node.Mesh is {} retired){node.Mesh=null;retired.Dispose();}
                 }
         }
+    }
+    private void PrepareOcclusion(MeshInstance3D node,ConcavePolygonShape3D shape)
+    {
+        using var arrays=new A();arrays.Resize((int)Mesh.ArrayType.Max);
+        arrays[(int)Mesh.ArrayType.Vertex]=shape.Data;
+        var mesh=new ArrayMesh();mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
+        mesh.SurfaceSetMaterial(0,Occlusion(node.GetMeta("common_projection",true).AsBool()));node.Mesh=mesh;
     }
 }

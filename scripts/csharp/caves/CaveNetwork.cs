@@ -122,6 +122,21 @@ public partial class CaveNetwork : RefCounted
             double maxSeparation=Math.Max(candidateRoom,Number(edge,"admission_headroom",Number(edge,"headroom")))+
                 (finiteSupport?CaveField.SupportThickness:3);
             if(OptimizeRouteJoins&&(minY>=previous.Max(p=>p.Y)+maxSeparation||maxY<=previous.Min(p=>p.Y)-maxSeparation))continue;
+            bool hybridJoin=Get(candidate,"hybrid_path",false).AsBool()&&Get(edge,"hybrid_path",false).AsBool();
+            if(hybridJoin)
+            {
+                // The excavation envelope and the retained walking body are
+                // different contracts. Widened walls may overlap safely; the
+                // finite body supports must remain continuous in both ways.
+                if(!CaveSupportClearance.CompatibleJoin(points,(float)Number(candidate,"half_width"),(float)Number(candidate,"headroom"),
+                    previous,(float)Number(edge,"half_width"),(float)Number(edge,"headroom"),maximum_grade,
+                    PredatorIsle.Player.PlayerTraversalProfile.GeneratedStep))
+                {
+                    last_support_conflict=new D{["edge"]=edge["from"].AsString()+">"+edge["to"].AsString(),["reason"]="hybrid_support_envelope"};
+                    return false;
+                }
+                continue;
+            }
             if(candidateFinite&&retainedFinite&&!CaveSupportClearance.CompatibleJoin(points,(float)candidateWidth,(float)candidateRoom,
                 previous,(float)Number(edge,"admission_half_width",Number(edge,"half_width")),
                 (float)Number(edge,"admission_headroom",Number(edge,"headroom")),maximum_grade))
@@ -359,7 +374,7 @@ public partial class CaveNetwork : RefCounted
                 if(Get(a,"traversability_first",false).AsBool()&&Get(b,"traversability_first",false).AsBool())
                 {
                     var points=solved["points"].AsVector3Array();
-                    if(!CaveSupportClearance.Compatible(points,(float)half_width,(float)headroom,maximum_grade)||
+                    if(!CaveSupportClearance.Compatible(points,(float)half_width,(float)headroom,maximum_grade,PredatorIsle.Player.PlayerTraversalProfile.GeneratedStep)||
                         !CaveTraversalPlan.FitsConnection(first,second,points,(float)half_width+24))continue;
                     solved["hybrid_path"]=true;solved["geological_path"]=true;
                     solved["admission_half_width"]=half_width;solved["admission_headroom"]=headroom;

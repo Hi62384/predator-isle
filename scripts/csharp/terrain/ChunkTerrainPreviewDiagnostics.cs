@@ -25,10 +25,12 @@ public partial class ChunkTerrain
         public int FallbackDecodes,FallbackVertices,RepeatedFallbackDecodes;
         public readonly HashSet<TerrainRingMeshGeometry.Data> DecodedSources=new(ReferenceEqualityComparer.Instance);
         public bool DecodedSourceLimit;
-        public int CaveNodes,CaveBorders,BorderReadbacks,Profiles;
-        public int ProfileUpdates,ProfileUnchanged,ProfileResets;
-        public int FitSurfaces,FitGroundSurfaces,FitVertices,FitVerticesAvailable,ChangedFitVertices;
-        public int NativeFittedMeshes,ZeroChangeFittedMeshes;
+        public int CaveNodes,CaveBorders,BorderReadbacks;
+        // Historical receipt fields remain comparable. Canonical entrances
+        // perform no display-only fitting, so these counts are exactly zero.
+        public readonly int Profiles=0,ProfileUpdates=0,ProfileUnchanged=0,ProfileResets=0;
+        public readonly int FitSurfaces=0,FitGroundSurfaces=0,FitVertices=0,FitVerticesAvailable=0,ChangedFitVertices=0;
+        public readonly int NativeFittedMeshes=0,ZeroChangeFittedMeshes=0;
         public int OrdinaryVertices,CaveVertices,TotalVertices;
         public bool SeamMeshUploaded,SeamMeshReused,SeamHidden;
         public readonly Dictionary<string,PreviewDiagnosticPhase> Phases=new();
@@ -150,7 +152,7 @@ public partial class ChunkTerrain
             ["fit_vertices_examined"]=seam.FitVertices,["fit_vertices_available"]=seam.FitVerticesAvailable,
             ["fit_vertices_bitwise_changed_from_raw_original"]=seam.ChangedFitVertices,
             ["native_fitted_meshes_created"]=seam.NativeFittedMeshes,["raw_original_unchanged_native_fitted_meshes"]=seam.ZeroChangeFittedMeshes,
-            ["fit_comparison_scope"]="Immutable raw Original, not previous Displayed. Zero may require restoring Original instead of retaining a prior nonzero morph.",
+            ["fit_comparison_scope"]="Canonical cave and terrain boundary; no post-upload vertex fitting or corrective cave seam geometry.",
             ["ordinary_seam_vertices"]=seam.OrdinaryVertices,["cave_seam_vertices"]=seam.CaveVertices,
             ["total_seam_vertices"]=seam.TotalVertices,["seam_mesh_uploaded"]=seam.SeamMeshUploaded,
             ["seam_mesh_reused"]=seam.SeamMeshReused,["seam_hidden"]=seam.SeamHidden,

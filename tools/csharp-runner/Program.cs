@@ -39,6 +39,10 @@ string[] caveFitArguments=string.IsNullOrWhiteSpace(caveFitBaseline)
 const string migrationScene="res://tools/csharp/migration_checks.tscn";
 var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Arguments,bool Rendered,bool CapFrames,int Deadline)>(StringComparer.Ordinal)
 {
+    ["cave-streaming-overhaul"]=("res://tools/csharp/cave_streaming_overhaul_check.tscn","cave-streaming-overhaul",new[]{"local"},false,false,360),
+    ["cave-canonical-boundary"]=("res://tools/csharp/cave_canonical_boundary_check.tscn","cave-canonical-boundary",Array.Empty<string>(),false,false,360),
+    ["cave-hybrid"]=("res://tools/csharp/cave_hybrid_check.tscn","cave-hybrid",Array.Empty<string>(),false,false,360),
+    ["gpu-cave-compute"]=(migrationScene,"gpu-cave-compute",new[]{"gpu-cave-compute-only"},true,true,600),
     ["cave-streaming-repair"]=(migrationScene,"cave-streaming-repair",new[]{"cave-streaming-repair-only"},false,false,360),
     ["cave-streaming-focused"]=(migrationScene,"cave-streaming-focused",new[]{"cave-streaming-focused-only"},false,false,360),
     ["cave-lifetime"]=(migrationScene,"cave-lifetime",new[]{"cave-lifetime-only"},false,false,180),

@@ -11,12 +11,15 @@ public partial class FreeCamera : Camera3D
     [Export] public Node? terrain { get; set; }
     [Export] public Label? debug_label { get; set; }
     [Export] public bool debug_overlay_visible { get; set; }
+    [Export] public bool start_walking { get; set; } = true;
     private Label? frameRateLabel;
     private Label? positionLabel;
     private Label? speedLabel,biomeLabel;
     private double speedDisplayRemaining;
     private CaveWalkingController? walkingBody;
     private bool toggleWalkingPending;
+    private bool initialWalkingPending=true;
+    private double walkingRetry;
     public bool IsWalking=>walkingBody?.Active==true;
     private double _pitch = -25;
     private double _debugRefresh;
@@ -138,8 +141,31 @@ public partial class FreeCamera : Camera3D
 
     public override void _PhysicsProcess(double delta)
     {
+        if(walkingBody is not null&&walkingBody.Active&&GlobalPosition.DistanceSquaredTo(walkingBody.EyePosition)>16)
+        {
+            // A biome jump or external teleport moves the streaming target.
+            // Release the old collision body and wait for the new local floor.
+            walkingBody.Deactivate();initialWalkingPending=start_walking;walkingRetry=0;
+        }
+        if(initialWalkingPending&&walkingBody is not null)
+        {
+            // The game starts as an ordinary grounded player. Embedded flight
+            // fixtures retain their explicitly controlled camera trajectories.
+            if(!start_walking||GetTree().CurrentScene!=GetParent())initialWalkingPending=false;
+            else
+            {
+                walkingRetry-=delta;
+                if(walkingRetry<=0)
+                {
+                    walkingRetry=.25;
+                    if(walkingBody.TryActivate(GlobalPosition,out _))
+                    {GlobalPosition=walkingBody.EyePosition;initialWalkingPending=false;}
+                }
+            }
+        }
         if(toggleWalkingPending&&walkingBody is not null)
         {
+            initialWalkingPending=false;
             toggleWalkingPending=false;string message;
             if(walkingBody.Active){walkingBody.Deactivate();message="Flying  ·  G to walk";}
             else if(walkingBody.TryActivate(GlobalPosition,out string reason)){GlobalPosition=walkingBody.EyePosition;message="Walking  ·  G to fly";}

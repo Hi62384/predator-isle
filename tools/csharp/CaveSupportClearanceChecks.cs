@@ -58,5 +58,21 @@ internal static class CaveSupportClearanceChecks
         var end=new[]{new Vector3(16,.15f,0),new Vector3(24,.15f,0)};
         require(!CaveSupportClearance.CompatibleJoin(across,4,8,end,4,8,.2),
             "Capsule tangency at a trace endpoint escaped one-sided admission");
+        // The incremental planner optimization is valid only for already
+        // admitted traces. Compare it with the complete independent guard,
+        // including crossings, nearby lattice influence and different levels.
+        foreach(var first in new[]{flat,straight,levelLoop,across,crossing,raised,beside,upper,end})
+            foreach(var second in new[]{flat,straight,levelLoop,across,crossing,raised,beside,upper,end})
+                foreach(double step in new[]{0d,PredatorIsle.Player.PlayerTraversalProfile.GeneratedStep})
+                {
+                    var a=CaveSupportClearance.Admit(first,4,8,.2,step);
+                    var b=CaveSupportClearance.Admit(second,4,8,.2,step);
+                    if(a is null||b is null)continue;
+                    require(CaveSupportClearance.CompatibleAdmittedJoin(a,b)==
+                        CaveSupportClearance.CompatibleJoin(first,4,8,second,4,8,.2,step),
+                        "Incremental support admission differs from the complete envelope guard");
+                }
+        require(CaveSupportClearance.Admit(Hairpin,4,8,.2) is null,
+            "Incremental support cache trusted an unadmitted hairpin");
     }
 }

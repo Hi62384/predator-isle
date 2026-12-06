@@ -8,9 +8,12 @@ layout(set=0,binding=1,std430) buffer LatticeBuffer { float lattice_values[]; };
 layout(set=0,binding=2,std430) buffer CountBuffer { uint counts[]; };
 struct Vertex { vec3 point; uint edge_a; vec3 normal; uint edge_b; };
 layout(set=0,binding=3,std430) buffer VertexBuffer { Vertex vertices[]; };
+layout(set=0,binding=4,std430) buffer EdgeBuffer { Vertex edge_vertices[]; };
 layout(push_constant,std430) uniform Push { uint stage; uint capacity; uint reserved0; uint reserved1; } push_data;
 const float SUPPORT_THICKNESS=4.0;
 vec4 data_at(int i){return input_data[i];}
+float component(vec4 value,int axis){return axis==0?value.x:axis==1?value.y:axis==2?value.z:value.w;}
+int component_i(ivec4 value,int axis){return axis==0?value.x:axis==1?value.y:axis==2?value.z:value.w;}
 float ground_height(vec2 p){
  int row=int(data_at(1).x),start=int(data_at(2).w);
  vec2 q=clamp(p/data_at(0).w,vec2(0.0),vec2(float(row-1)));
@@ -86,14 +89,14 @@ float field_value(vec3 p){
  float wall=sin(p.x*.71+phase0.x+sin(p.y*.23+phase0.y))*sin(p.z*.53+p.y*.41+phase0.z)*.12;
  for(int i=0;i<int(range.y);i++){
   int reference=int(range.x)+i;
-  int feature=int(data_at(int(layout_data.z)+reference/4)[reference%4]);
+  int feature=int(component(data_at(int(layout_data.z)+reference/4),reference%4));
   int at=int(layout_data.y)+feature*6;
   vec4 a=data_at(at),b=data_at(at+1),shape=data_at(at+2),direction=data_at(at+3),grades=data_at(at+4),hydraulic=data_at(at+5);
   int kind=int(a.w),raw_style=int(b.w),style=raw_style%8;
   if(kind==3)return 5.0;
   if(kind==4||kind==5||kind==7){
    bool natural=raw_style>=8;
-   if(natural&&!has_deformed){deformed=rock_warp(world,uint(options.x),stratified)-header.xyz;has_deformed=true;}
+   if(natural&&!has_deformed){deformed=rock_warp(world,floatBitsToUint(options.x),stratified)-header.xyz;has_deformed=true;}
    vec3 scale=vec3(shape.x,shape.y,shape.x);
    vec3 q3=((natural?deformed:p)-a.xyz)/scale,axis=(b.xyz-a.xyz)/scale;
    float length_squared=dot(axis,axis),projection=dot(q3,axis)/max(length_squared,.000001);
@@ -184,15 +187,15 @@ float field_value(vec3 p){
  geological=-geological_minimum(-geological,remnant);
  if(limits.y<0.0&&world.y<limits.y+18.0){
   float basal=limits.y-world.y;
-  if(world.y>limits.y-4.0)basal+=basal_thickness(world,limits.y,uint(options.x));
+  if(world.y>limits.y-4.0)basal+=basal_thickness(world,limits.y,floatBitsToUint(options.x));
   geological=max(geological,basal);
  }
- if(stratified)geological=max(geological,stratigraphic_material(world,uint(options.x)));
+ if(stratified)geological=max(geological,stratigraphic_material(world,floatBitsToUint(options.x)));
  natural_opening=max(-4.0,geological_minimum(natural_opening,second_natural_opening));
  natural_opening=-geological_minimum(-natural_opening,remnant);
  if(limits.y<0.0&&world.y<limits.y+18.0){
   float basal=limits.y-world.y;
-  if(world.y>limits.y-4.0)basal+=basal_thickness(world,limits.y,uint(options.x));
+  if(world.y>limits.y-4.0)basal+=basal_thickness(world,limits.y,floatBitsToUint(options.x));
   natural_opening=max(natural_opening,basal);
  }
  opening=min(opening,natural_opening);
@@ -264,13 +267,6 @@ vec3 crossing(uint first,uint last,int row){
  }
  return best;
 }
-vec3 field_normal(vec3 p){
- const float e=.125;
- vec3 gradient=vec3(field_value(p+vec3(e,0,0))-field_value(p-vec3(e,0,0)),
-                    field_value(p+vec3(0,e,0))-field_value(p-vec3(0,e,0)),
-                    field_value(p+vec3(0,0,e))-field_value(p-vec3(0,0,e)));
- return dot(gradient,gradient)>1e-14?-normalize(gradient):vec3(0.0);
-}
 float quality(vec3 a,vec3 b,vec3 c){
  vec3 x=b-a,y=c-a,z=c-b;float total=dot(x,x)+dot(y,y)+dot(z,z);
  return total>1e-12?dot(cross(x,y),cross(x,y))/(total*total):0.0;
@@ -281,8 +277,11 @@ float pair_quality(vec3 a,vec3 b,vec3 c,vec3 d){
  return min(quality(a,b,c),quality(a,c,d))*clamp(alignment/sqrt(dot(first,first)*dot(last,last)),0.0,1.0);
 }
 Vertex make_vertex(uvec2 edge,int row){
- Vertex v;v.point=crossing(edge.x,edge.y,row);v.edge_a=edge.x;v.edge_b=edge.y;
- v.normal=field_normal(v.point);return v;
+ ivec3 a=lattice_coordinate(edge.x,row),b=lattice_coordinate(edge.y,row),start=min(a,b),direction=abs(a-b);
+ uint axis_mask=uint(direction.x+2*direction.y+4*direction.z);
+ Vertex v=edge_vertices[lattice_index(start,row)*7u+axis_mask-1u];
+ v.edge_a=edge.x;v.edge_b=edge.y;
+ v.normal=dot(v.normal,v.normal)>1e-14?normalize(v.normal):vec3(0.0);return v;
 }
 void triangle(uint at,Vertex a,Vertex b,Vertex c,bool flip){
  if(flip){Vertex swap=b;b=c;c=swap;}
@@ -294,7 +293,7 @@ void triangle(uint at,Vertex a,Vertex b,Vertex c,bool flip){
  if(dot(c.normal,c.normal)<.5||dot(c.normal,face)<.15)c.normal=face;
  vertices[at]=a;vertices[at+1u]=b;vertices[at+2u]=c;
 }
-uint case_count(uint mask){uint n=bitCount(mask);return n==0u||n==4u?0u:n==2u?6u:3u;}
+uint case_count(uint mask){uint n=uint(bitCount(mask));return n==0u||n==4u?0u:n==2u?6u:3u;}
 void main(){
  uint index=gl_GlobalInvocationID.x;int row=int(data_at(1).x),cells=row-1;
  uint cube_count=uint(cells*cells*cells);
@@ -320,6 +319,30 @@ void main(){
   if(lane==0u){counts[0]=scan_total;counts[1]=scan_total>push_data.capacity?1u:0u;counts[2]=cube_count;}
   return;
  }
+ if(push_data.stage==3u){
+  if(index>=uint(row*row*row)*7u||counts[1]!=0u)return;
+  uint first=index/7u,mask=index%7u+1u;
+  ivec3 a=lattice_coordinate(first,row),b=a+ivec3(int(mask&1u),int((mask>>1u)&1u),int((mask>>2u)&1u));
+  if(any(greaterThanEqual(b,ivec3(row))))return;
+  uint last=lattice_index(b,row);
+  if((lattice_values[first]<0.0)==(lattice_values[last]<0.0))return;
+  Vertex v;v.point=crossing(first,last,row);v.edge_a=first;v.edge_b=last;
+  v.normal=vec3(0.0);edge_vertices[index]=v;return;
+ }
+ if(push_data.stage==4u){
+  if(index>=uint(row*row*row)*21u||counts[1]!=0u)return;
+  uint edge=index/3u,axis=index%3u,first=edge/7u,mask=edge%7u+1u;
+  ivec3 a=lattice_coordinate(first,row),b=a+ivec3(int(mask&1u),int((mask>>1u)&1u),int((mask>>2u)&1u));
+  if(any(greaterThanEqual(b,ivec3(row))))return;
+  uint last=lattice_index(b,row);
+  if((lattice_values[first]<0.0)==(lattice_values[last]<0.0))return;
+  vec3 p=edge_vertices[edge].point,e=axis==0u?vec3(.125,0,0):axis==1u?vec3(0,.125,0):vec3(0,0,.125);
+  float component_value=field_value(p-e)-field_value(p+e);
+  if(axis==0u)edge_vertices[edge].normal.x=component_value;
+  else if(axis==1u)edge_vertices[edge].normal.y=component_value;
+  else edge_vertices[edge].normal.z=component_value;
+  return;
+ }
  if(index>=cube_count)return;
  ivec3 cube=ivec3(int(index)%cells,int(index)/cells%cells,int(index)/(cells*cells));
  uint corner[8];uint cube_mask=0u;
@@ -327,7 +350,7 @@ void main(){
  if(push_data.stage==1u){
   uint count=0u;
   if(cube_mask!=0u&&cube_mask!=255u)for(int t=0;t<6;t++){
-   uint mask=0u;for(int i=0;i<4;i++)mask|=((cube_mask>>TETS[t][i])&1u)<<i;
+   uint mask=0u;for(int i=0;i<4;i++)mask|=((cube_mask>>component_i(TETS[t],i))&1u)<<i;
    count+=case_count(mask);
   }
   counts[4u+index]=count;return;
@@ -336,10 +359,10 @@ void main(){
  if(count==0u||output_at+count>push_data.capacity)return;
  for(int t=0;t<6;t++){
   ivec4 tet=TETS[t];uint mask=0u;
-  for(int i=0;i<4;i++)mask|=((cube_mask>>tet[i])&1u)<<i;
+  for(int i=0;i<4;i++)mask|=((cube_mask>>component_i(tet,i))&1u)<<i;
   if(mask==0u||mask==15u)continue;
   uint inside[4],outside[4];int ni=0,no=0;
-  for(int i=0;i<4;i++){if((mask&(1u<<i))!=0u)inside[ni++]=corner[tet[i]];else outside[no++]=corner[tet[i]];}
+  for(int i=0;i<4;i++){if((mask&(1u<<i))!=0u)inside[ni++]=corner[component_i(tet,i)];else outside[no++]=corner[component_i(tet,i)];}
   vec3 a=vec3(CORNERS[tet.y]-CORNERS[tet.x]),b=vec3(CORNERS[tet.z]-CORNERS[tet.x]),c=vec3(CORNERS[tet.w]-CORNERS[tet.x]);
   bool flip=FLIP[mask]!=(dot(a,cross(b,c))<0.0);
   if(ni==1||no==1){

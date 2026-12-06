@@ -15,6 +15,7 @@ public partial class ChunkTerrain
         public MeshInstance3D Node {get;}=node;
         public TerrainRingMeshGeometry.Data Source {get;}=source;
         public Vector3[] DrawVertices {get;set;}=Array.Empty<Vector3>();
+        public bool CanonicalRim {get;init;}
         public TerrainRingMeshGeometry.Data?[] Neighbors {get;}=new TerrainRingMeshGeometry.Data?[4];
     }
     private readonly Dictionary<Vector2I,FlightTile> flightNodes=new();
@@ -161,7 +162,8 @@ public partial class ChunkTerrain
         foreach(var cell in flightNodes.Keys.ToArray())
         {
             var key=new Vector3I(cell.X,cell.Y,0);
-            if((!CanonicalSatisfies(cell)||CaveRimNeedsFallback(cell))&&flightRevision==ringSourceRevision && !_teleport_pending && (!_active_chunks.ContainsKey(key)||canonicalCaveRims.Contains(cell)) &&
+            bool replaceForRim=canonicalCaveRims.Contains(cell)&&!flightNodes[cell].CanonicalRim&&ringStream.ReadyFine(cell) is not null;
+            if(!replaceForRim&&(!CanonicalSatisfies(cell)||CaveRimNeedsFallback(cell))&&flightRevision==ringSourceRevision && !_teleport_pending && (!_active_chunks.ContainsKey(key)||canonicalCaveRims.Contains(cell)) &&
                !CaveOwnsTerrainCell(cell) &&
                (CaveRimNeedsFallback(cell) ||
                 ((Math.Max(Math.Abs(cell.X-center.X),Math.Abs(cell.Y-center.Y))<=1 ||
@@ -225,7 +227,7 @@ public partial class ChunkTerrain
                 if(!allowAdditions){previewNeedsRetry=true;break;}
                 var node=new MeshInstance3D{Position=new Vector3((float)data.Patch.OriginX,0,(float)data.Patch.OriginZ),
                     CastShadow=terrain_shadows?GeometryInstance3D.ShadowCastingSetting.On:GeometryInstance3D.ShadowCastingSetting.Off};
-                node.SetMeta("terrain_streaming_role","fine_preview");AddChild(node);AddFlightWater(node,data);flightNodes.Add(cell,new FlightTile(node,data));SetFlightCell(cell,true);
+                node.SetMeta("terrain_streaming_role",canonicalCaveRims.Contains(cell)?"canonical_cave_rim":"fine_preview");AddChild(node);AddFlightWater(node,data);flightNodes.Add(cell,new FlightTile(node,data){CanonicalRim=canonicalCaveRims.Contains(cell)});SetFlightCell(cell,true);
                 changed=coverageChanged=true;
                 if(++addedFine>=1){previewNeedsRetry=true;break;}
             }

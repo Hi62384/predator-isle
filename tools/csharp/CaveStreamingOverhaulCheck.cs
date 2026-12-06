@@ -1,0 +1,197 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.InteropServices;
+using System.Threading.Tasks;
+using PredatorIsle.Caves;
+using A=Godot.Collections.Array;
+using D=Godot.Collections.Dictionary;
+
+namespace PredatorIsle.Checks;
+
+public partial class CaveStreamingOverhaulCheck:Node3D
+{
+    private int checks;
+    private void Require(bool condition,string message){checks++;if(!condition)throw new InvalidOperationException(message);}
+    public override async void _Ready()
+    {
+        var evidence=new D();
+        try
+        {
+            Priorities();Cache();
+            await PartitionsAndCollision();
+            Frontiers();
+            if(OS.GetCmdlineUserArgs().Contains("local"))evidence["local_discovery"]=LocalDiscovery();
+            evidence["checks"]=checks;MigrationEvidence.Write("cave-streaming-overhaul",checks,true,evidence);
+            GD.Print($"CAVE_STREAMING_OVERHAUL PASS checks={checks}");GetTree().Quit();
+        }
+        catch(Exception error)
+        {MigrationEvidence.Write("cave-streaming-overhaul",checks,false,evidence,error.ToString());GD.PushError(error.ToString());GetTree().Quit(1);}
+    }
+    private void Priorities()
+    {
+        var focus=new Vector3(32,-32,32);var cell=CaveStreamingPriority.CellAt(focus);
+        Require(cell==new Vector3I(0,-1,0),"Negative depth was truncated toward zero");
+        var current=CaveStreamingPriority.For(cell,focus,Vector3.Inf,Vector3.Down*100);
+        var ahead=CaveStreamingPriority.For(cell+Vector3I.Down*2,focus,Vector3.Inf,Vector3.Down*100);
+        var behind=CaveStreamingPriority.For(cell+Vector3I.Up*2,focus,Vector3.Inf,Vector3.Down*100);
+        Require(current.Tier==0&&current.CompareTo(ahead)<0,"Prediction outranked the actor's current cell");
+        Require(ahead.CompareTo(behind)<0,"Vertical descent did not prefetch the passage ahead");
+        var boundary=new Vector3(63,-32,32);
+        Require(CaveStreamingPriority.For(new Vector3I(1,-1,0),boundary,Vector3.Inf,Vector3.Left*100).Tier==1,
+            "A capsule-adjacent neighbour lost priority to the old heading");
+        var motion=new CaveMotionPrediction();motion.Update(Vector3.Zero,1);motion.Update(Vector3.Down*5,100001);
+        Require(motion.Velocity.Y<0,"Vertical movement was discarded");motion.Update(Vector3.Up*5,200001);
+        Require(motion.Velocity.Y>0,"Abrupt direction reversal retained old prediction");
+        motion.Update(new Vector3(10000,-1000,10000),300001);
+        Require(motion.Teleported&&motion.Velocity==Vector3.Zero,"Teleport was interpreted as predictive velocity");
+    }
+    private void Cache()
+    {
+        var cache=new CaveCellProductCache(1000,2);
+        using var product=new D{["valid"]=true,["arrays"]=new A()};
+        cache.Add(1,Vector3I.Zero,product,400);cache.Add(1,Vector3I.Right,product,400);
+        Require(cache.TryGet(1,Vector3I.Zero,out var same)&&ReferenceEquals(same,product),"Warm product was copied or missed");
+        cache.Add(1,Vector3I.Up,product,400);
+        Require(!cache.TryGet(1,Vector3I.Right,out _)&&cache.TryGet(1,Vector3I.Zero,out _),"Product LRU did not retain recently visited geometry");
+        Require(!cache.TryGet(2,Vector3I.Zero,out _),"A different compiled field reused stale geometry");
+        cache.Add(1,Vector3I.Down,product,2000);
+        Require(cache.ResidentBytes==800&&cache.Count==2,"Oversized product exceeded memory bound");
+        cache.Clear();Require(cache.ResidentBytes==0&&cache.Count==0,"Product cache retained payloads after shutdown");
+    }
+    private async Task PartitionsAndCollision()
+    {
+        var vertices=new List<Vector3>();var normals=new List<Vector3>();var colors=new List<Color>();var uv=new List<Vector2>();
+        for(int z=0;z<10;z++)for(int x=0;x<10;x++)
+            foreach(var p in new[]{new Vector3(x,0,z),new Vector3(x+1,0,z),new Vector3(x,0,z+1),
+                new Vector3(x+1,0,z),new Vector3(x+1,0,z+1),new Vector3(x,0,z+1)})
+            {vertices.Add(p);normals.Add(Vector3.Up);colors.Add(new Color(p.X/10,p.Z/10,.7f));uv.Add(new Vector2(p.X,p.Z));}
+        using var arrays=new A();arrays.Resize((int)Mesh.ArrayType.Max);arrays[(int)Mesh.ArrayType.Vertex]=vertices.ToArray();
+        arrays[(int)Mesh.ArrayType.Normal]=normals.ToArray();arrays[(int)Mesh.ArrayType.Color]=colors.ToArray();arrays[(int)Mesh.ArrayType.TexUV]=uv.ToArray();
+        using var indexed=CaveRenderIndex.Weld(arrays,out var faces);
+        var parts=CaveMeshPartitions.Split(indexed,11,faces);Require(parts.Count==19,"Large mesh was not split into bounded uploads");
+        var reconstructed=new List<Vector3>();int offset=0;
+        foreach(var raw in parts)
+        {
+            var part=raw.AsGodotDictionary();var output=part["arrays"].AsGodotArray();var positions=output[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            var indices=output[(int)Mesh.ArrayType.Index].AsInt32Array();var texture=output[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+            var cs=output[(int)Mesh.ArrayType.Color].AsColorArray();var ns=output[(int)Mesh.ArrayType.Normal].AsVector3Array();
+            Require(indices.Length<=33,"Mesh part exceeded per-operation triangle bound");
+            foreach(int index in indices)
+            {
+                Require(positions[index]==vertices[offset]&&texture[index]==uv[offset]&&cs[index]==colors[offset]&&ns[index]==normals[offset],
+                    "Partition changed a vertex attribute or triangle order");offset++;
+            }
+            reconstructed.AddRange(part["collision_faces"].AsVector3Array());
+        }
+        Require(reconstructed.SequenceEqual(faces),"Partition changed exact collision geometry");
+        SurfacePartitions(indexed,faces);
+        using var product=new D{["valid"]=true,["arrays"]=indexed,["mesh_parts"]=parts};
+        using var material=new StandardMaterial3D();
+        using var publication=new CaveCellPublication(Vector3I.Zero,product,material,true,false,(_,_)=>true,(_,_)=>{},(_,_,_)=>{});
+        int operations=0;
+        while(!publication.Complete)
+        {
+            int before=publication.UploadedParts;publication.Step();operations++;
+            Require(publication.UploadedParts-before<=1,"One staging operation uploaded multiple large mesh parts");
+        }
+        Require(operations>=parts.Count,"Staging skipped geometry");
+        var node=publication.Take();Require(!node.IsInsideTree(),"Incomplete cell leaked into live render/physics ownership");AddChild(node);
+        await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);
+        for(int z=0;z<10;z++)for(int x=0;x<10;x++)
+        {
+            using var ray=PhysicsRayQueryParameters3D.Create(new Vector3(x+.37f,2,z+.41f),new Vector3(x+.37f,-2,z+.41f));
+            var hit=GetWorld3D().DirectSpaceState.IntersectRay(ray);
+            Require(hit.Count>0&&Math.Abs(hit["position"].AsVector3().Y)<.0001,"Staged collision has a gap or does not match the rendered surface");
+        }
+        node.QueueFree();await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+    }
+    private void SurfacePartitions(A arrays,Vector3[] collision)
+    {
+        var positions=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var lanes=new float[positions.Length*CaveSurfacePayload.Stride];
+        for(int index=0;index<positions.Length;index++)
+        {
+            lanes[index*CaveSurfacePayload.Stride]=positions[index].X+.5f;
+            lanes[index*CaveSurfacePayload.Stride+67]=positions[index].Z+4;
+        }
+        using var payload=new CaveSurfacePayload();var atlas=payload.CompactAtlas(lanes);
+        using var product=new D{["valid"]=true,["key"]=Vector3I.Zero,
+            ["groups"]=new D{["terrain"]=new D{["arrays"]=arrays,["atlas"]=atlas}},["collision_faces"]=collision};
+        CaveMeshPartitions.PrepareSurface(product,11);
+        int triangles=0;
+        foreach(var value in product["surface_parts"].AsGodotArray())
+        {
+            var part=value.AsGodotDictionary();var mesh=part["arrays"].AsGodotArray();var points=mesh[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            int corners=mesh[(int)Mesh.ArrayType.Index].AsInt32Array().Length;
+            Require(corners<=33,"Entrance render upload exceeded the declared triangle bound");triangles+=corners/3;
+            var slice=part["atlas"].AsGodotDictionary();var values=MemoryMarshal.Cast<byte,float>(slice["bytes"].AsByteArray());
+            int stride=slice["texels_per_vertex"].AsInt32()*4;
+            Require(slice["vertices"].AsInt32()==points.Length,"Entrance material atlas lost its vertex correspondence");
+            for(int index=0;index<points.Length;index++)
+                Require(values[index*stride]==points[index].X+.5f&&values[index*stride+stride-1]==points[index].Z+4,
+                    "Reindexed VERTEX_ID fetches the wrong entrance material payload");
+        }
+        Require(triangles==collision.Length/3,"Entrance partition lost a rendered triangle");
+        var physical=new List<Vector3>();
+        foreach(var value in product["collision_parts"].AsGodotArray())
+        {
+            var faces=value.AsVector3Array();Require(faces.Length<=33,"Entrance collision upload exceeded the declared triangle bound");physical.AddRange(faces);
+        }
+        Require(physical.SequenceEqual(collision),"Entrance publication changed canonical collision triangles");
+    }
+    private void Frontiers()
+    {
+        using var helper=new CaveStreamFrontiers();using var cells=new D();using var material=new StandardMaterial3D();
+        var nodes=new List<MeshInstance3D>();
+        for(int x=0;x<20;x++)
+        {
+            var key=new Vector3I(x,0,0);var node=new MeshInstance3D();AddChild(node);nodes.Add(node);cells[key]=node;
+            var face=new A();face.Resize((int)Mesh.ArrayType.Max);face[(int)Mesh.ArrayType.Vertex]=new[]{Vector3.Zero,Vector3.Up,Vector3.Back};
+            helper.attach(node,new D{[0]=face,[1]=face},material,false);
+        }
+        helper.Synchronize(cells,true,false);cells.Remove(new Vector3I(10,0,0));nodes[10].QueueFree();
+        int visited=helper.SynchronizeChanged(cells,new[]{new Vector3I(10,0,0)},true,false);
+        Require(visited<=6,"One residency change scanned the entire resident cave set");
+        string Snapshot()=>string.Join(";",cells.Select(p=>
+        {
+            var root=p.Value.As<Node>().GetNode<Node3D>("CaveFrontiers");
+            return p.Key+":"+string.Join(",",root.GetChildren().Select(child=>child.GetNode<StaticBody3D>("FrontierCollision").CollisionLayer));
+        }));
+        string before=Snapshot();helper.Synchronize(cells,true,false);
+        Require(before==Snapshot(),"Incremental frontier ownership differs from the complete safety recomputation");
+        foreach(var node in nodes)if(GodotObject.IsInstanceValid(node)&&!node.IsQueuedForDeletion())node.QueueFree();
+    }
+    private D LocalDiscovery()
+    {
+        using var keep=new TerrainBenchmarkResources();
+        var terrain=keep.Retain(GD.Load<Resource>("res://config/world/terrain_settings.tres"));
+        var caves=keep.Retain(GD.Load<Resource>("res://config/caves/cave_settings.tres"));
+        using var local=new CaveWorkload();using var regional=new CaveWorkload();
+        Require(local.configure(terrain,caves,73921,0)&&regional.configure(terrain,caves,73921,0),"Local discovery configuration failed");
+        var focus=new Vector3I(12,-3,12);var clock=System.Diagnostics.Stopwatch.StartNew();
+        var map=local.BuildAuthoritativeLocalMap(focus);double localMs=clock.Elapsed.TotalMilliseconds;
+        Require(!map.ContainsKey("error"),"Authoritative local map failed: "+GetReason(map));
+        Require(map["regions"].AsGodotArray().Count==1,"Central query waited for unrelated regional discovery");
+        clock.Restart();var full=regional.discover(new Vector2I(0,0));double regionalMs=clock.Elapsed.TotalMilliseconds;
+        Require(!full.ContainsKey("error"),"Regional reference discovery failed: "+GetReason(full));
+        var candidates=map["cells"].AsGodotArray().Select(v=>v.AsVector3I()).OrderBy(k=>k.DistanceSquaredTo(focus)).Take(2).ToArray();
+        Require(candidates.Length>0,"Local parity fixture produced no cave geometry");
+        foreach(var key in candidates)
+        {
+            var origin=(Vector3)key*64;
+            for(int z=0;z<=64;z+=8)for(int y=0;y<=64;y+=8)for(int x=0;x<=64;x+=8)
+            {
+                var point=origin+new Vector3(x,y,z);
+                Require(Math.Abs(((CaveField)local.field).sample(point)-((CaveField)regional.field).sample(point))<1e-9,
+                    "Nearby geometry changes after the complete regional map arrives at "+point);
+            }
+            using var first=local.build(key,false);using var second=regional.build(key,false);
+            Require(GD.VarToBytes(first).AsSpan().SequenceEqual(GD.VarToBytes(second)),"Local/full final decorated mesh or biome attributes differ at "+key);
+        }
+        return new(){["local_ms"]=localMs,["regional_ms"]=regionalMs,["local_regions"]=map["regions"].AsGodotArray().Count,
+            ["regional_regions"]=full["regions"].AsGodotArray().Count,["compared_final_cells"]=candidates.Length};
+    }
+    private static string GetReason(D map)=>map.TryGetValue("error",out var error)?error.AsString():"";
+}

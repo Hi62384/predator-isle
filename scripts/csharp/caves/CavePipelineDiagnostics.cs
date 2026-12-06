@@ -21,7 +21,11 @@ internal sealed class CavePipelineDiagnostics
     {
         if(!Enabled){previousFrame=0;return;}
         if(previousFrame>0&&now>previousFrame)
-        {frames[frameCursor]=(now-previousFrame)/1000.0;frameCursor=(frameCursor+1)%frames.Length;frameCount=Math.Min(frameCount+1,frames.Length);}
+        {
+            double milliseconds=(now-previousFrame)/1000.0;
+            frames[frameCursor]=milliseconds;frameCursor=(frameCursor+1)%frames.Length;frameCount=Math.Min(frameCount+1,frames.Length);
+            if(milliseconds>33.334)Record("frame_spike",milliseconds);
+        }
         previousFrame=now;
         long collections=GC.CollectionCount(0)+GC.CollectionCount(1)+GC.CollectionCount(2);
         if(collections!=previousCollections){Record("garbage_collection_count",0,default,collections-previousCollections);previousCollections=collections;}

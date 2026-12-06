@@ -10,7 +10,7 @@ namespace PredatorIsle.Caves;
 /// where its active set changes; continuous overlaps remain permitted.</summary>
 internal static class CaveSupportClearance
 {
-    private readonly record struct Segment(double X,double Z,double Y,double Dx,double Dz,double Dy,double Length,
+    internal readonly record struct Segment(double X,double Z,double Y,double Dx,double Dz,double Dy,double Length,
         double BeforeGrade,double AfterGrade,double Width,double Room)
     {
         internal double Along(double x,double z)=>((x-X)*Dx+(z-Z)*Dz)/(Length*Length);
@@ -28,24 +28,72 @@ internal static class CaveSupportClearance
         }
     }
 
-    internal static bool Compatible(Vector3[] points,float width,float room,double grade)
+    // A regional planner admits a route once, then tests only the portions
+    // whose envelope can change when another admitted route is added. This
+    // immutable numerical product avoids repeatedly rebuilding Variants and
+    // rechecking the unchanged self-overlap of every retained route.
+    internal sealed class AdmittedRoute
+    {
+        internal readonly Segment[] Supports;
+        internal readonly double Grade,Step;
+        internal readonly double MinX,MaxX,MinZ,MaxZ,MinY,MaxY,Width,Room;
+        internal AdmittedRoute(Segment[] supports,double grade,double step)
+        {
+            Supports=supports;Grade=grade;Step=step;
+            double minX=double.PositiveInfinity,minZ=minX,minY=minX,maxX=double.NegativeInfinity,maxZ=maxX,maxY=maxX,width=0,room=0;
+            foreach(var s in supports)
+            {
+                minX=Math.Min(minX,Math.Min(s.X,s.X+s.Dx));maxX=Math.Max(maxX,Math.Max(s.X,s.X+s.Dx));
+                minZ=Math.Min(minZ,Math.Min(s.Z,s.Z+s.Dz));maxZ=Math.Max(maxZ,Math.Max(s.Z,s.Z+s.Dz));
+                minY=Math.Min(minY,Math.Min(s.Y,s.Y+s.Dy));maxY=Math.Max(maxY,Math.Max(s.Y,s.Y+s.Dy));
+                width=Math.Max(width,s.Width);room=Math.Max(room,s.Room);
+            }
+            MinX=minX;MaxX=maxX;MinZ=minZ;MaxZ=maxZ;MinY=minY;MaxY=maxY;Width=width;Room=room;
+        }
+    }
+
+    internal static AdmittedRoute? Admit(Vector3[] points,float width,float room,double grade,double maximumStep=0)
+    {
+        if(!double.IsFinite(maximumStep)||maximumStep<0||maximumStep>PredatorIsle.Player.PlayerTraversalProfile.MaximumStep)return null;
+        var supports=Segments(points,width,room,grade);
+        return supports is not null&&Check(supports,supports,grade,maximumStep)?new AdmittedRoute(supports,grade,maximumStep):null;
+    }
+
+    internal static bool CompatibleAdmittedJoin(AdmittedRoute first,AdmittedRoute second)
+    {
+        if(first.Grade!=second.Grade||first.Step!=second.Step)return false;
+        double clearance=first.Width+second.Width+4;
+        if(first.MaxX+clearance<second.MinX||first.MinX-clearance>second.MaxX||
+            first.MaxZ+clearance<second.MinZ||first.MinZ-clearance>second.MaxZ)return true;
+        double height=Math.Max(first.Room,second.Room)+CaveField.SupportThickness+
+            (first.Width+second.Width)*first.Grade+4;
+        if(first.MinY>second.MaxY+height||first.MaxY<second.MinY-height)return true;
+        var combined=new Segment[first.Supports.Length+second.Supports.Length];
+        first.Supports.CopyTo(combined,0);second.Supports.CopyTo(combined,first.Supports.Length);
+        return Check(first.Supports,combined,first.Grade,first.Step,second.Supports)&&
+            Check(second.Supports,combined,first.Grade,first.Step,first.Supports);
+    }
+
+    internal static bool Compatible(Vector3[] points,float width,float room,double grade,double maximumStep=0)
     {
         var segments=Segments(points,width,room,grade);
-        return segments is not null && Check(segments,segments,grade);
+        return double.IsFinite(maximumStep)&&maximumStep>=0&&maximumStep<=PredatorIsle.Player.PlayerTraversalProfile.MaximumStep&&
+            segments is not null && Check(segments,segments,grade,maximumStep);
     }
 
     // A new route must not introduce a step on either the new or an already
     // protected route. The old centreline join tolerance permitted 0.35m
     // differences even where the upper capsule ended inside the walking floor.
     internal static bool CompatibleJoin(Vector3[] first,float firstWidth,float firstRoom,
-        Vector3[] second,float secondWidth,float secondRoom,double grade)
+        Vector3[] second,float secondWidth,float secondRoom,double grade,double maximumStep=0)
     {
         var a=Segments(first,firstWidth,firstRoom,grade);
         var b=Segments(second,secondWidth,secondRoom,grade);
         if(a is null||b is null)return false;
         var combined=new Segment[a.Length+b.Length];
         a.CopyTo(combined,0);b.CopyTo(combined,a.Length);
-        return Check(a,combined,grade)&&Check(b,combined,grade);
+        return double.IsFinite(maximumStep)&&maximumStep>=0&&maximumStep<=PredatorIsle.Player.PlayerTraversalProfile.MaximumStep&&
+            Check(a,combined,grade,maximumStep)&&Check(b,combined,grade,maximumStep);
     }
 
     private static Segment[]? Segments(Vector3[] points,float width,float room,double grade)
@@ -65,7 +113,16 @@ internal static class CaveSupportClearance
         return segments;
     }
 
-    private static bool Check(Segment[] traces,Segment[] supports,double grade)
+    private static bool Nearby(Segment trace,Segment support,double halo)
+    {
+        double radius=halo+support.Width;
+        return !(Math.Max(trace.X,trace.X+trace.Dx)+radius<Math.Min(support.X,support.X+support.Dx)||
+            Math.Min(trace.X,trace.X+trace.Dx)-radius>Math.Max(support.X,support.X+support.Dx)||
+            Math.Max(trace.Z,trace.Z+trace.Dz)+radius<Math.Min(support.Z,support.Z+support.Dz)||
+            Math.Min(trace.Z,trace.Z+trace.Dz)-radius>Math.Max(support.Z,support.Z+support.Dz));
+    }
+
+    private static bool Check(Segment[] traces,Segment[] supports,double grade,double maximumStep,Segment[]? changed=null)
     {
         var critical=new List<double>(32);var nearby=new List<Segment>(24);
         foreach(var trace in traces)
@@ -76,14 +133,16 @@ internal static class CaveSupportClearance
             // that halo as well as the actual player lanes. These are bounded
             // geometric guards, not a substitute for extracted collision tests.
             double halo=Math.Min(trace.Width*.98,laneWidth+2*Math.Sqrt(2));
+            if(changed is not null)
+            {
+                bool affected=false;
+                foreach(var support in changed)if(Nearby(trace,support,halo)){affected=true;break;}
+                if(!affected)continue;
+            }
             nearby.Clear();
             foreach(var support in supports)
             {
-                double radius=halo+support.Width;
-                if(Math.Max(trace.X,trace.X+trace.Dx)+radius<Math.Min(support.X,support.X+support.Dx)||
-                   Math.Min(trace.X,trace.X+trace.Dx)-radius>Math.Max(support.X,support.X+support.Dx)||
-                   Math.Max(trace.Z,trace.Z+trace.Dz)+radius<Math.Min(support.Z,support.Z+support.Dz)||
-                   Math.Min(trace.Z,trace.Z+trace.Dz)-radius>Math.Max(support.Z,support.Z+support.Dz))continue;
+                if(!Nearby(trace,support,halo))continue;
                 nearby.Add(support);
             }
             foreach(double lane in new[]{-halo,-(halo+laneWidth)*.5,-laneWidth,-laneWidth*.5,0,
@@ -105,7 +164,7 @@ internal static class CaveSupportClearance
                 }
                 bool HeightFits(double t,double height)=>Math.Abs(lane)>laneWidth+1e-9||
                     height-(trace.Y+trace.Dy*t)<=.25;
-                double Allowed(double run)=>run*(grade+.005)+.003;
+                double Allowed(double run)=>run*(grade+.005)+.003+maximumStep;
                 critical.Clear();critical.Add(0);critical.Add(1);
                 foreach(var support in nearby)
                 {

@@ -396,28 +396,44 @@ public partial class CaveSurfaceRenderer : RefCounted
         return compact;
     }
 
-    public void release_uploaded_data(D data) { foreach (string field in new[] { "groups", "collision_faces", "water", "frontiers", "features", "biome_ids" }) data.Remove(field); }
-    public D node(D data, D sources, ShaderMaterial interior, int style) => node(data, sources, interior, style, true, true);
-    public D node(D data, D sources, ShaderMaterial interior, int style, bool shadows) => node(data, sources, interior, style, shadows, true);
-    public D node(D data, D sources, ShaderMaterial interior, int style, bool shadows, bool specialize_insect)
+    public void release_uploaded_data(D data)
     {
-        if (!Get(data, "valid", false).AsBool()) return Reject(Get(data, "reason", "Invalid surface result").AsString());
-        bool trace=OS.GetCmdlineUserArgs().Contains("trace");ulong phase=trace?Time.GetTicksUsec():0;
-        void MarkNode(string name)
+        foreach(string field in new[]{"groups","collision_faces","surface_parts","collision_parts","water","frontiers","features","biome_ids"})data.Remove(field);
+    }
+    public D node(D data,D sources,ShaderMaterial interior,int style)=>node(data,sources,interior,style,true,true);
+    public D node(D data,D sources,ShaderMaterial interior,int style,bool shadows)=>node(data,sources,interior,style,shadows,true);
+    // Synchronous compatibility entry for offline baking and geometry checks.
+    // The live streamer advances BeginPublication one bounded step at a time.
+    public D node(D data,D sources,ShaderMaterial interior,int style,bool shadows,bool specialize_insect)
+    {
+        try
+        {
+            using var publication=BeginPublication(data,sources,interior,style,shadows,specialize_insect);
+            while(!publication.Complete)publication.Step();
+            return publication.TakeResult();
+        }
+        catch(Exception error){return Reject(error.Message);}
+    }
+    internal Publication BeginPublication(D data,D sources,ShaderMaterial interior,int style,bool shadows,bool specializeInsect)
+        =>new(this,data,sources,interior,style,shadows,specializeInsect);
+
+    private ShaderMaterial GroupMaterial(Vector3I key,string id,D group,D sources,ShaderMaterial interior,int style,
+        bool specialize_insect,out byte[]? buriedVertices)
+    {
+        var material=interior;var origin=(Vector3)key*64;
+        bool common=interior.GetMeta("cave_common_projection",true).AsBool();
+        bool trace=OS.GetCmdlineUserArgs().Contains("trace");ulong began=trace?Time.GetTicksUsec():0;
+        void mark(string operation)
         {
             if(!trace)return;
             ulong now=Time.GetTicksUsec();
-            if(now-phase>12000)GD.Print($"Entrance node {name} took {(now-phase)/1000.0:F1} ms cell={data["key"]}");
-            phase=now;
+            if(now-began>12000)GD.Print($"Entrance material {operation} took {(now-began)/1000.0:F1} ms cell={key}");
+            began=now;
         }
-        var mesh = new ArrayMesh(); var borderArrays=new D(); var origin = (Vector3)data["key"].AsVector3I() * 64; bool common = interior.GetMeta("cave_common_projection", true).AsBool();
-        foreach (var entry in data["groups"].AsGodotDictionary())
-        {
-            string id = entry.Key.AsString(); var group = entry.Value.AsGodotDictionary(); var material = interior;
-            byte[]? buriedVertices=null;
+        buriedVertices=null;
             if (id != "__interior__")
             {
-                if (!sources.ContainsKey(id)) return Reject("Original parent material unavailable"); var parent = sources[id].AsGodotDictionary(); material = (ShaderMaterial)parent["material"].As<ShaderMaterial>().Duplicate();
+                if (!sources.ContainsKey(id)) throw new InvalidOperationException("Original parent material unavailable"); var parent = sources[id].AsGodotDictionary(); material = (ShaderMaterial)parent["material"].As<ShaderMaterial>().Duplicate();
                 var atlas = group["atlas"].AsGodotDictionary();
                 var atlasBytes = atlas["bytes"].AsByteArray();
                 buriedVertices=CaveSurfacePayload.BuriedVertices(atlas,atlasBytes);
@@ -433,20 +449,20 @@ public partial class CaveSurfaceRenderer : RefCounted
                 else
                 {
                     var terrainShader=EntranceTerrainShader(material,atlas,atlasBytes,style==7);
-                    MarkNode("terrain shader selection");
+                    mark("terrain shader selection");
                     string source=EntranceCompactSource(terrainShader,style==7,common);
-                    MarkNode("entrance shader source");
-                    if(source.Length==0)return Reject("Surface material compilation rejected");
+                    mark("entrance shader source");
+                    if(source.Length==0)throw new InvalidOperationException("Surface material compilation rejected");
                     var alternate = _biomes.shader_source(source, ids, registry, true);
-                    MarkNode("biome shader creation");
-                    if (alternate == null) return Reject("Cave biome surface adapter rejected");
-                    if(trace)GD.Print($"CAVE_ENTRANCE_SHADER cell={data["key"]} biomes={ids} style={style} shared={CaveSurfaceShader.IsSharedTerrain(material.Shader)} source_bytes={source.Length} shader_id={alternate.GetInstanceId()}");
+                    mark("biome shader creation");
+                    if (alternate == null) throw new InvalidOperationException("Cave biome surface adapter rejected");
+                    if(trace)GD.Print($"CAVE_ENTRANCE_SHADER cell={key} biomes={ids} style={style} shared={CaveSurfaceShader.IsSharedTerrain(material.Shader)} source_bytes={source.Length} shader_id={alternate.GetInstanceId()}");
                     material.Shader = alternate;
-                    MarkNode("shader assignment");
+                    mark("shader assignment");
                 }
                 material.SetShaderParameter("cave_parent_offset", origin - parent["origin"].AsVector3()); material.SetShaderParameter("cave_parent_origin", parent["origin"]);
                 if (ids.Count > 0) _biomes.bind(material, ids, registry, interior.GetMeta("biome_context", new D()).AsGodotDictionary());
-                MarkNode("biome binding");
+                mark("biome binding");
                 if (style == 7)
                 { material.SetShaderParameter("biological_colors", GD.Load<Resource>("res://materials/biological_colors_v3.tres")); material.SetShaderParameter("cave_hive_entry_material", true); material.SetShaderParameter("alien_tissue_variation_enabled", interior.GetShaderParameter("alien_tissue_variation_enabled")); }
                 else
@@ -455,23 +471,8 @@ public partial class CaveSurfaceRenderer : RefCounted
                     Image.CreateFromData(atlas["width"].AsInt32(), atlas["height"].AsInt32(), false, Image.Format.Rgbaf, atlasBytes)));
                 material.SetShaderParameter("cave_surface_texel_mask", Get(atlas, "texel_mask", (1 << CaveSurfacePayload.Texels) - 1));
                 material.SetShaderParameter("cave_surface_texels", Get(atlas, "texels_per_vertex", CaveSurfacePayload.Texels));
-                MarkNode("atlas and palette");
+                mark("atlas and palette");
             }
-            mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, group["arrays"].AsGodotArray()); mesh.SurfaceSetMaterial(mesh.GetSurfaceCount() - 1, material);
-            if(id!="__interior__")borderArrays[mesh.GetSurfaceCount()-1]=group["arrays"];
-            if(buriedVertices is {Length:>0})
-                mesh.SetMeta($"cave_buried_vertices_{mesh.GetSurfaceCount()-1}",buriedVertices);
-            MarkNode("mesh surface");
-        }
-        if (mesh.GetSurfaceCount() == 0 && Get(data, "frontiers", new D()).AsGodotDictionary().Count == 0 && Get(data, "features", new A()).AsGodotArray().Count == 0) return new D { ["valid"] = true, ["node"] = default(Variant) };
-        var result = new MeshInstance3D { Mesh = mesh, Position = origin, Visible = false, CastShadow = shadows ? GeometryInstance3D.ShadowCastingSetting.DoubleSided : GeometryInstance3D.ShadowCastingSetting.Off }; result.SetMeta("cave_cell", data["key"]);
-        var body = new StaticBody3D { Name = "CaveCollision", CollisionLayer = 0, CollisionMask = 0 }; var faces = data["collision_faces"].AsVector3Array();
-        if (faces.Length > 0) body.AddChild(new CollisionShape3D { Shape = new ConcavePolygonShape3D { BackfaceCollision = true, Data = faces } }); result.AddChild(body);
-        MarkNode("collision shape");
-        if (!_features.attach(result, Get(data, "features", new A()).AsGodotArray(), interior.HasMeta("biome_registry") ? interior.GetMeta("biome_registry").As<Resource>() : null, common, shadows)) { result.Free(); return Reject("Cave biome feature material rejected"); }
-        _water.attach(result, Get(data, "water", new D()).AsGodotDictionary(), common); _frontiers.attach(result, Get(data, "frontiers", new D()).AsGodotDictionary(), interior, shadows);
-        MarkNode("features water and frontiers");
-        return new D { ["valid"] = true, ["node"] = result, ["border_arrays"] = borderArrays };
+        return material;
     }
 }
-
