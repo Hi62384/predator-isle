@@ -336,7 +336,7 @@ public partial class CaveStreamer : Node3D
         return confirmedUnderground;
     }
     internal bool DeepUndergroundInterest(Vector3 point)
-        =>underground_interest(point)&&sampledGround-point.Y>48&&!ApproachingEntrance(point,128);
+        =>underground_interest(point)&&sampledGround-point.Y>48&&!EntranceInStreamingRange(point,128);
     private Vector2I discoveryDepthCell=new(int.MinValue,int.MinValue);
     private double discoveryGround=double.NaN;
     internal static bool DeepDiscoveryCandidate(Vector3 point,double ground,bool pending)=>
@@ -357,12 +357,15 @@ public partial class CaveStreamer : Node3D
         }
         return DeepDiscoveryCandidate(point,discoveryGround,true);
     }
-    private bool ApproachingEntrance(Vector3 point,double radius=1024)
+    // Published-mouth proximity is a separate predicate from speculative
+    // streaming interest. Hidden mouths may prewarm, but cannot be reported
+    // as already-open entrances to published-state consumers.
+    private bool ApproachingEntrance(Vector3 point,double radius=96)
+        =>EntranceWithinRange(point,radius,requirePublished:true);
+    private bool EntranceInStreamingRange(Vector3 point,double radius=1024)
+        =>EntranceWithinRange(point,radius,requirePublished:false);
+    private bool EntranceWithinRange(Vector3 point,double radius,bool requirePublished)
     {
-        // Admit the first local entrance before any cut is published. Requiring
-        // overlap with an existing cut here deadlocked first-time discovery:
-        // the entrance could not trigger its own preparation. The surface
-        // transaction still enforces terrain rim, collision and water readiness.
         if(!_bundle.TryGetValue("entrances",out var rawEntrances))return false;
         var entrances=rawEntrances.AsGodotArray();
         var horizontal=new Vector2(point.X,point.Z);
@@ -372,6 +375,13 @@ public partial class CaveStreamer : Node3D
             var mouth=entrance["point"].AsVector3();
             if(Math.Abs(point.Y-mouth.Y)>radius)continue;
             var columns=entrance["columns"].AsGodotDictionary();
+            if(requirePublished)
+            {
+                bool intersects=false;
+                foreach(var entry in columns)
+                    if(_surface_columns.ContainsKey(entry.Key)){intersects=true;break;}
+                if(!intersects)continue;
+            }
             foreach(var entry in columns)
             {
                 var first=(Vector2)entry.Key.AsVector2I()*64;
@@ -385,7 +395,7 @@ public partial class CaveStreamer : Node3D
     private ulong previousFocusTime;
     internal bool PreparingEntrance => parentCollision.HasPending || previewPending || initialUpload != null || _surface_batch?.pending() == true || _surface_request.Count > 0;
     internal bool NeedsWorker=>parentCollision.HasPending||AwaitingLocalMap||_discovery_pending||NeedsInterestCompilation||_surface_request.Count>0||
-        _surface_batch?.pending()==true||_pending.Count>0&&(wasUnderground||initialUpload is not null||ApproachingEntrance(_surface_interest))||
+        _surface_batch?.pending()==true||_pending.Count>0&&(wasUnderground||initialUpload is not null||EntranceInStreamingRange(_surface_interest))||
         _detail_columns.Count>0&&initialUpload is null&&!previewPending&&
         (attemptedColumns is null||attemptedCacheOnly||!attemptedColumns.RecursiveEqual(_detail_columns));
     internal bool NeedsParallelDiscoveryWork=>_discovery_pending||parkedDiscoveryWorker is not null||
@@ -483,7 +493,7 @@ public partial class CaveStreamer : Node3D
         // Once the entrance geometry exists, its immediately connected
         // interior can be prepared behind the still-solid terrain. Do not
         // wait until the cut is already visible before requesting those cells.
-        bool caveInterest=underground||initialUpload is not null||ApproachingEntrance(point);
+        bool caveInterest=underground||initialUpload is not null||EntranceInStreamingRange(point);
         if(underground!=wasUnderground)
         {
             _last_plan=Vector3.Inf;wasUnderground=underground;
@@ -1141,7 +1151,7 @@ public partial class CaveStreamer : Node3D
 
     }
     public bool defer_surface_plan(Vector3 point)
-    {if(configuration==null||!Flag("retain_deep_surface_cut")||_bundle.Count==0||!point.IsFinite()||!Valid(host)||!DeepUndergroundInterest(point))return false;return _surfacePolicy.can_defer(point,sampledGround,true,false)&&nearby_columns(point).Count==0;}
+    {if(configuration==null||!Flag("retain_deep_surface_cut")||_bundle.Count==0||!point.IsFinite()||!Valid(host)||!DeepUndergroundInterest(point))return false;return _surfacePolicy.can_defer(point,sampledGround,true,false)&&PreparationColumns(point).Count==0;}
     public ShaderMaterial? material_for(Vector3I key)=>material_for(key,new A());
     public ShaderMaterial? material_for(Vector3I key,A biome_ids)
     {
@@ -1723,15 +1733,20 @@ public partial class CaveStreamer : Node3D
     }
 
     public D nearby_columns(Vector3 point)=>
-        ColumnsForInterest(point,_surface_columns,_surface_transaction?.committed==true,true);
+        ColumnsForInterest(point,_surface_columns,_surface_transaction?.committed==true,true,false);
+
+    // The hidden worker request can start before rim support exists. It is
+    // not a publication/admission proof and cannot bypass UploadInitialEntrance.
+    internal D PreparationColumns(Vector3 point)=>
+        ColumnsForInterest(point,_surface_columns,_surface_transaction?.committed==true,true,true);
 
     // Plan against an expected predecessor without changing any published
     // state or current terrain-rim demand. The result is only a cache request;
     // ordinary admission and exact source-mask checks still gate its use.
     internal D AnticipatedEntranceColumns(Vector3 point,D expectedColumns)=>
-        ColumnsForInterest(point,expectedColumns,true,false);
+        ColumnsForInterest(point,expectedColumns,true,false,true);
 
-    private D ColumnsForInterest(Vector3 point,D publishedColumns,bool committed,bool updateRim)
+    private D ColumnsForInterest(Vector3 point,D publishedColumns,bool committed,bool updateRim,bool prepareHidden)
     {
         var columns=new D();
         D? pendingRim=null;
@@ -1796,6 +1811,7 @@ public partial class CaveStreamer : Node3D
                 // UploadInitialEntrance; delaying extraction until the rim is
                 // already resident caused fast movers to reach an empty mouth.
                 pendingRim??=proposed;
+                if(!prepareHidden)break;
             }
             // A still-admitted published mouth may be outside the narrower
             // retention envelope. Re-adding it to this proposal is not new
@@ -2735,7 +2751,7 @@ public partial class CaveStreamer : Node3D
         if (_detail_columns.Count>0 && _bundle.Count>0) ShowInitialEntrance(_detail_columns);
         if(_bundle.Count==0||_surface_build_pending||_surface_request.Count>0||
             !committedInitialUpload&&now-_surface_poll_usec<250000)return;
-        _surface_poll_usec=now;var wantedColumns=nearby_columns(point);if(_rebuild_nodes.Count>0)wantedColumns=_rebuild_columns.Duplicate();
+        _surface_poll_usec=now;var wantedColumns=PreparationColumns(point);if(_rebuild_nodes.Count>0)wantedColumns=_rebuild_columns.Duplicate();
         if(wantedColumns.Count==0)
         {
             if(_surface_transaction!=null&&_rebuild_nodes.Count==0)

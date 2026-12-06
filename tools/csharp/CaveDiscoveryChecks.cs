@@ -239,10 +239,13 @@ internal static class CaveDiscoveryChecks
         // worker instead of spending another worker on the identical graph.
         using(var coordinated=Make())using(var producer=Make())
         {
-            var first=cell+new Vector2I(-1,-1);
+            // The nearest region is scheduled first, but imported products
+            // must still enter the canonical row-major output order.
+            var first=cell;
             var waiting=coordinated.DiscoverStep(cell,16,100,new System.Collections.Generic.HashSet<Vector2I>{first});
             require(waiting.ContainsKey("awaiting_region")&&waiting["awaiting_region"].AsVector2I()==first&&
-                !coordinated.network._regions.ContainsKey(first),"Coordinator duplicated an in-flight region");
+                waiting["regions_ready"].AsInt32()==0&&!coordinated.network._regions.ContainsKey(first),
+                "Coordinator skipped or duplicated the local in-flight region");
             require(coordinated.network.ImportCompletedRegion(first,producer.network.region(first)),
                 "Could not import a completed in-flight region");
             Godot.Collections.Dictionary finished;

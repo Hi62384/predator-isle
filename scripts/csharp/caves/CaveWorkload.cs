@@ -49,6 +49,11 @@ public partial class CaveWorkload : RefCounted
         internal bool PublishedLocal;
         internal int RegionIndex,ConnectionIndex,EntranceIndex;
         internal readonly A Regions=new(),Edges=new(),Entrances=new();
+        // Work may finish center-first, but the canonical graph and field
+        // must always be compiled and serialized in the original row order.
+        internal readonly D[] OrderedRegions=new D[(halo*2+1)*(halo*2+1)];
+        internal Vector2I RowMajorAt(int index)=>Cell+new Vector2I(index%Width-Halo,index/Width-Halo);
+        internal int RowMajorSlot(Vector2I key)=>(key.Y-Cell.Y+Halo)*Width+key.X-Cell.X+Halo;
         internal D? Bundle;
         internal Vector2I At(int index)
         {
@@ -64,7 +69,7 @@ public partial class CaveWorkload : RefCounted
                 if(Math.Max(Math.Abs(x),Math.Abs(z))!=radius)continue;
                 if(remaining--==0)return Cell+new Vector2I(x,z);
             }
-            return Cell+new Vector2I(index%Width-Halo,index/Width-Halo);
+            return RowMajorAt(index);
         }
     }
     private Discovery? discovery;
@@ -456,13 +461,18 @@ public partial class CaveWorkload : RefCounted
                 double remaining=maxMilliseconds<=0?0:Math.Max(.01,maxMilliseconds-(Time.GetTicksUsec()-began)/1000.0);
                 if(!network.TryRegion(nextRegion,remaining,out var region))return Pending();
                 cursor.RegionIndex++;
-                cursor.Regions.Add(region);
-                AppendEntrances(region,cursor.Entrances);
+                cursor.OrderedRegions[cursor.RowMajorSlot(nextRegion)]=region;
                 continue;
             }
             if(cursor.ConnectionIndex<total)
             {
-                var here=cursor.At(cursor.ConnectionIndex++);
+                if(cursor.ConnectionIndex==0)
+                    foreach(var region in cursor.OrderedRegions)
+                    {
+                        cursor.Regions.Add(region);
+                        AppendEntrances(region,cursor.Entrances);
+                    }
+                var here=cursor.RowMajorAt(cursor.ConnectionIndex++);
                 foreach(var offset in new[]{Vector2I.Right,Vector2I.Down})
                 {
                     var other=here+offset;

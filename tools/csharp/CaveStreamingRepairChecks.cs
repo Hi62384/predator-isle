@@ -326,6 +326,11 @@ internal static class CaveStreamingRepairChecks
                 ["columns"]=new D{[new Vector2I(4,0)]=true}}};
             require(stream.nearby_columns(Vector3.Zero).Count==0&&stream.PendingRimColumns.ContainsKey(new Vector2I(4,0)),
                 "A hidden nearby exit neither retained its rim gate nor exposed the required ground dependency");
+            var hiddenPreparation=stream.PreparationColumns(Vector3.Zero);
+            require(hiddenPreparation.Count==1&&hiddenPreparation.ContainsKey(new Vector2I(4,0))&&
+                stream._surface_transaction==null&&stream._surface_columns.Count==0&&
+                !host.HasCaveRimCoverage(hiddenPreparation),
+                "Preparing a hidden exit must not claim a published cut or bypass its missing rim");
             var pendingRim=stream.PendingRimColumns;stream.nearby_columns(Vector3.Zero);
             require(ReferenceEquals(pendingRim,stream.PendingRimColumns),"An unchanged rim dependency invalidated cached terrain priorities");
             stream.nearby_columns(new Vector3(5000,0,0));
