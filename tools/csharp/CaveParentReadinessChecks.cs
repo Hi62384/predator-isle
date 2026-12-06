@@ -272,17 +272,6 @@ internal static class CaveParentReadinessChecks
             using var source=new D{["node"]=initial,["mesh"]=carrier,["origin"]=initial.GlobalPosition,
                 ["owned_regions"]=owned.Duplicate(true)};
             using var sources=new D{[Vector3I.Zero.ToString()]=source};using var snapshot=new D{["sources"]=sources};
-            for(int warm=0;warm<3;warm++)
-                require(ExhaustiveMatches(snapshot,proposed,columns)&&renderer.matches(snapshot,proposed,columns),
-                    "Broad-phase snapshot allocation fixture has mismatched parents");
-            var watch=Stopwatch.StartNew();long start=GC.GetAllocatedBytesForCurrentThread();bool reference=true;
-            for(int retry=0;retry<retries;retry++)reference&=ExhaustiveMatches(snapshot,proposed,columns);
-            long referenceBytes=GC.GetAllocatedBytesForCurrentThread()-start;double referenceMs=watch.Elapsed.TotalMilliseconds;
-            watch.Restart();start=GC.GetAllocatedBytesForCurrentThread();bool optimized=true;
-            for(int retry=0;retry<retries;retry++)optimized&=renderer.matches(snapshot,proposed,columns);
-            long optimizedBytes=GC.GetAllocatedBytesForCurrentThread()-start;double optimizedMs=watch.Elapsed.TotalMilliseconds;
-            require(reference&&optimized&&optimizedBytes<referenceBytes,
-                "Snapshot broad-phase retained exhaustive distant ownership-array allocation");
             void SnapshotParity(string label,bool expected)
             {require(renderer.matches(snapshot,proposed,columns)==expected&&ExhaustiveMatches(snapshot,proposed,columns)==expected,
                 "Broad-phase snapshot validation changed after "+label);}
@@ -296,16 +285,55 @@ internal static class CaveParentReadinessChecks
                 initial.SetMeta("terrain_owned_regions",owned);
                 SnapshotParity("ownership restored",true);
             }
-            using var unknown=new ArrayMesh();initial.Mesh=unknown;SnapshotParity("unknown mesh replacement",false);
             using var outside=new A{new Rect2(new Vector2(256,0),Vector2.One*64)};
             initial.SetMeta("terrain_owned_regions",outside);
             var outsideColumns=new[]{new Rect2(new Vector2(256,0),Vector2.One*64)};
+            require(Touches(initial,outsideColumns)&&renderer.Touches(initial,outsideColumns),
+                "Changed node ownership outside its current mesh's producer bound was rejected");
+            initial.SetMeta("terrain_owned_regions",owned);SnapshotParity("changed ownership restored",true);
+            var distant=proposed[1].As<MeshInstance3D>();
+            using(var changedOwnership=new A{new Rect2(new Vector2(-256,0),Vector2.One*32)})
+            {
+                distant.SetMeta("terrain_owned_regions",changedOwnership);
+                SnapshotParity("distant owner moved into the snapshot footprint without changing its mesh",false);
+                changedOwnership[0]=new Rect2(Vector2.Zero,Vector2.One*32);
+                SnapshotParity("mutable ownership became equal to the producer",true);
+                changedOwnership[0]=new Rect2(new Vector2(-256,0),Vector2.One*32);
+                SnapshotParity("equal ownership mutated back into the snapshot footprint",false);
+                distant.SetMeta("terrain_owned_regions",owned);
+                SnapshotParity("distant producer restored",true);
+            }
+            using(var mutableMesh=new ArrayMesh())
+            using(var mutableOwnership=new A{new Rect2(Vector2.Zero,Vector2.One*32)})
+            {
+                mutableMesh.SetMeta("terrain_owned_bounds",new Rect2(Vector2.Zero,Vector2.One*32));
+                mutableMesh.SetMeta("terrain_owned_regions",mutableOwnership);
+                initial.Mesh=mutableMesh;initial.SetMeta("terrain_owned_regions",mutableOwnership);
+                mutableOwnership[0]=outside[0];
+                require(Touches(initial,outsideColumns)&&renderer.Touches(initial,outsideColumns),
+                    "Mutable mesh ownership bypassed the exhaustive fallback after an in-place change");
+                initial.Mesh=carrier;initial.SetMeta("terrain_owned_regions",owned);
+            }
+            using var unknown=new ArrayMesh();initial.Mesh=unknown;SnapshotParity("unknown mesh replacement",false);
+            initial.SetMeta("terrain_owned_regions",outside);
             require(renderer.Touches(initial,outsideColumns)&&Touches(initial,outsideColumns),
                 "Unknown mesh ownership outside its empty AABB lost the exhaustive fallback");
             initial.Mesh=carrier;initial.SetMeta("terrain_owned_regions",owned);SnapshotParity("current producer restored",true);
             initial.Mesh=null;SnapshotParity("null mesh",false);initial.Mesh=carrier;
             columns[new Vector2I(4,0)]=true;SnapshotParity("new affected column",false);columns.Remove(new Vector2I(4,0));
             SnapshotParity("original columns restored",true);
+            require(owned.IsReadOnly,"Producer ownership can mutate without rebuilding its conservative bound");
+            for(int warm=0;warm<3;warm++)
+                require(ExhaustiveMatches(snapshot,proposed,columns)&&renderer.matches(snapshot,proposed,columns),
+                    "Broad-phase snapshot allocation fixture has mismatched parents");
+            var watch=Stopwatch.StartNew();long start=GC.GetAllocatedBytesForCurrentThread();bool reference=true;
+            for(int retry=0;retry<retries;retry++)reference&=ExhaustiveMatches(snapshot,proposed,columns);
+            long referenceBytes=GC.GetAllocatedBytesForCurrentThread()-start;double referenceMs=watch.Elapsed.TotalMilliseconds;
+            watch.Restart();start=GC.GetAllocatedBytesForCurrentThread();bool optimized=true;
+            for(int retry=0;retry<retries;retry++)optimized&=renderer.matches(snapshot,proposed,columns);
+            long optimizedBytes=GC.GetAllocatedBytesForCurrentThread()-start;double optimizedMs=watch.Elapsed.TotalMilliseconds;
+            require(reference&&optimized&&optimizedBytes<referenceBytes,
+                $"Snapshot broad-phase retained exhaustive distant ownership-array allocation (reference={reference}, optimized={optimized}, exhaustive_bytes={referenceBytes}, optimized_bytes={optimizedBytes})");
             VerifyPooledOwnership(owner,require,renderer);
             VerifyCpuOwnership(owner,require,renderer);
             return new D{["producer_mask_size_cases"]=producerCases,["actual_owned_rectangles"]=rectangles,
@@ -314,7 +342,8 @@ internal static class CaveParentReadinessChecks
                 ["exhaustive_main_thread_allocated_bytes"]=referenceBytes,["optimized_main_thread_allocated_bytes"]=optimizedBytes,
                 ["exhaustive_elapsed_ms"]=referenceMs,["optimized_elapsed_ms"]=optimizedMs,
                 ["pooled_restage_and_unknown_mesh"]=true,["gpu_empty_carrier_and_cpu_conversion"]=true,
-                ["scope"]="Actual producer metadata and exhaustive intersection/snapshot parity across rectangular, irregular, full/empty and fractional-span ownership; current mesh/origin/basis/columns, pooled restage and real GPU-to-CPU metadata conversion. No persistent readiness answers."};
+                ["independent_node_ownership_and_mutable_producer"]=true,
+                ["scope"]="Actual producer metadata and exhaustive intersection/snapshot parity across rectangular, irregular, full/empty and fractional-span ownership; independent node masks, mutable producers, current mesh/origin/basis/columns, pooled restage and real GPU-to-CPU metadata conversion. No persistent readiness answers."};
         }
         finally {foreach(var node in nodes)if(GodotObject.IsInstanceValid(node))node.Free();}
     }

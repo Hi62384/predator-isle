@@ -588,7 +588,7 @@ public partial class ChunkTerrain
     }
     internal static void AttachRingOwnership(ArrayMesh mesh,TerrainRingLayout.Patch patch)
     {
-        var owned=new A();
+        using var owned=new A();
         var bounds=new Rect2(Vector2.Zero,Vector2.One*(float)patch.Size);
         foreach(var region in patch.OwnedRegions())
         {
@@ -597,6 +597,9 @@ public partial class ChunkTerrain
             // fractional cell span rounds just beyond the nominal patch size.
             bounds=bounds.Merge(region);
         }
+        // Nodes share this array with their mesh. Freeze the producer data so
+        // a bound stays valid for its entire lifetime, including CPU conversion.
+        owned.MakeReadOnly();
         mesh.SetMeta("terrain_owned_regions",owned);
         mesh.SetMeta("terrain_owned_bounds",bounds);
     }

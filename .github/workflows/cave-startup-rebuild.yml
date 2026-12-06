@@ -23,7 +23,9 @@ concurrency:
 jobs:
   survey:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # Setup, baked-map verification and the full survey exceed 20 minutes
+    # before the live entrance and production graph checks run.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
