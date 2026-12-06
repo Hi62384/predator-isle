@@ -2,7 +2,9 @@ name: Rebuild corrected cave entrance assets (isolated checkpoint)
 on:
   push:
     branches: [codex/cave-bake-dec05]
-    paths: ['.github/workflows/refresh-cave-bakes-once.yml']
+    paths:
+      - '.github/workflows/refresh-cave-bakes-once.yml'
+      - 'tools/csharp/CaveParentReadinessChecks.cs'
 permissions:
   contents: read
 concurrency:
