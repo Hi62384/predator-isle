@@ -1,0 +1,54 @@
+name: Inspect frozen cave regression evidence
+on:
+  push:
+    branches: ['dev/traversable-cave-gpu-overhaul']
+    paths: ['.github/workflows/cave-evidence-summary.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47718197623
+          pattern: cave-layout-baseline-*
+          path: baseline
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47715243444
+          pattern: closeout-*
+          path: failures
+      - name: Extract only frozen semantic results and relevant failure lines
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          for path in pathlib.Path('baseline').rglob('csharp_check_cave-layout-baseline-capture_latest.json'):
+              r=json.loads(path.read_text())
+              print('FROZEN_LAYOUT', path, json.dumps({k:r[k] for k in ('passed','checks','assembly_sha256','assembly_identity','measurements')}))
+          for path in pathlib.Path('failures').rglob('receipt.json'):
+              r=json.loads(path.read_text())
+              for entry in r['records']:
+                  if entry.get('passed') is not False: continue
+                  print('FAILURE',path,entry.get('mode'),str(entry.get('failure'))[:2200])
+          for path in pathlib.Path('failures').rglob('*.semantic.json'):
+              r=json.loads(path.read_text())
+              if not r.get('passed', True):
+                  print('SEMANTIC_FAILURE',path, r.get('mode'), r.get('checks'),str(r.get('error'))[:1500])
+          for path in pathlib.Path('failures').rglob('*.log'):
+              if 'cave-interior-flight' not in str(path) and 'cave-canonical-boundary' not in str(path): continue
+              lines=path.read_text(errors='replace').splitlines()
+              for line in lines:
+                  if any(k in line for k in ('CANONICAL_UNPAIRED_EDGE','CANONICAL_MULTIPLE_EDGE','Non-finite or degenerate','CAVE_FLIGHT_WAIT','CAVE_ENTRANCE_PART','entrance ', 'Cave streaming ')):
+                      if 'CAVE_FLIGHT_WAIT' in line:
+                          try:
+                              record=json.loads(line.split('CAVE_FLIGHT_WAIT ',1)[1])
+                              e=record.get('entrance',{});p=record.get('publication',{})
+                              line=json.dumps({'elapsed_ms':record.get('elapsed_ms'),'status':e.get('status'),'jobs':e.get('jobs'),'upload':e.get('upload'),'batch':p.get('batch'),'worker_limit':e.get('worker_limit'),'terrain':record.get('terrain')})
+                          except (ValueError,IndexError): pass
+                      print('TRACE',path.name,line[:1600])
+          PY
