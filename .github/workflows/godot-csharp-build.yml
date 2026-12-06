@@ -2,7 +2,7 @@ name: Godot C# build validation
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'dev/traversable-cave-gpu-overhaul']
     paths:
       - 'scripts/csharp/**'
       - 'tools/csharp/**'
@@ -17,6 +17,11 @@ on:
       - 'PredatorIsle.csproj'
       - '.github/workflows/godot-csharp-build.yml'
   workflow_dispatch:
+    inputs:
+      capture_cave_layout:
+        description: 'Independently capture candidate layout hashes on Linux and Windows without updating acceptance baselines'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -51,3 +56,159 @@ jobs:
         run: dotnet build PredatorIsle.csproj --no-restore --configuration Debug --nologo -warnaserror
       - name: Compile C# validation launcher
         run: dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --no-restore --configuration Debug --nologo -warnaserror
+
+  capture-layout:
+    if: (github.event_name == 'workflow_dispatch' && inputs.capture_cave_layout) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[capture-cave-layout]'))
+    name: Independent cave layout capture (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    env:
+      DOTNET_ROLL_FORWARD: LatestMinor
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install matching Godot .NET and compile candidate
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $platform = if ($IsWindows) { 'win64' } else { 'linux_x86_64' }
+          $archive = Join-Path $env:RUNNER_TEMP 'godot-cave-baseline.zip'
+          $destination = Join-Path $env:RUNNER_TEMP 'godot-cave-baseline'
+          Invoke-WebRequest "https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_$platform.zip" -OutFile $archive
+          Expand-Archive $archive $destination
+          $binary = if ($IsWindows) { 'Godot_v4.6.1-stable_mono_win64_console.exe' } else { 'Godot_v4.6.1-stable_mono_linux.x86_64' }
+          $engine = (Get-ChildItem $destination -Recurse -File -Filter $binary | Select-Object -First 1).FullName
+          if (-not $engine) { throw 'Matching Godot executable not found' }
+          if (-not $IsWindows) { chmod +x $engine }
+          "GODOT_BIN=$engine" | Add-Content $env:GITHUB_ENV
+          @'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration><packageSources><clear/><add key="nuget.org" value="https://api.nuget.org/v3/index.json"/></packageSources></configuration>
+          '@ | Set-Content NuGet.Config
+          dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Import runtime assets without optional Blender authoring files
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $project = Join-Path $PWD 'project.godot'
+          $original = [IO.File]::ReadAllBytes($project)
+          try {
+            [IO.File]::AppendAllText($project, "`n[filesystem]`nimport/blender/enabled=false`n")
+            & $env:GODOT_BIN --headless --editor --path . --import --quit --audio-driver Dummy --log-file data/layout-capture-import.log
+            if ($LASTEXITCODE -ne 0) { throw "Godot import failed: $LASTEXITCODE" }
+          } finally { [IO.File]::WriteAllBytes($project, $original) }
+      - name: Capture independently regenerated complete region payloads
+        run: |
+          & $env:GODOT_BIN --headless --path . --audio-driver Dummy --log-file data/layout-capture-engine.log res://tools/csharp/migration_checks.tscn -- capture-cave-layout-baseline
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $report = Get-Content data/csharp_check_cave-layout-baseline-capture_latest.json -Raw | ConvertFrom-Json
+          if (-not $report.passed) { throw $report.error }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cave-layout-baseline-${{ matrix.os }}
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            data/csharp_check_cave-layout-baseline-capture_latest.json
+            data/layout-capture-*.log
+
+  regenerate-cave-assets:
+    # Explicit checkpoint markers run this reproducible asset build once.
+    # The fast-forward lease below prevents overwriting concurrent user work.
+    if: github.event_name == 'push' && github.ref_name == 'dev/traversable-cave-gpu-overhaul' && contains(github.event.head_commit.message, '[regenerate-cave-assets]')
+    name: Regenerate and independently verify versioned startup caves
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 2
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Verify the requested checkpoint and install matching Godot
+        env:
+          REQUESTED_COMMIT: ${{ github.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$REQUESTED_COMMIT"
+          cat > NuGet.Config <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration><packageSources><clear/><add key="nuget.org" value="https://api.nuget.org/v3/index.json"/></packageSources></configuration>
+          XML
+          curl --fail --location --retry 3 --retry-delay 2 \
+            'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' \
+            --output "$RUNNER_TEMP/godot-cave-bake.zip"
+          unzip -q "$RUNNER_TEMP/godot-cave-bake.zip" -d "$RUNNER_TEMP/godot-cave-bake"
+          ENGINE="$(find "$RUNNER_TEMP/godot-cave-bake" -type f -name 'Godot_v4.6.1-stable_mono_linux.x86_64' -print -quit)"
+          test -n "$ENGINE"
+          chmod +x "$ENGINE"
+          echo "GODOT_BIN=$ENGINE" >> "$GITHUB_ENV"
+          dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
+      - name: Import runtime assets
+        timeout-minutes: 8
+        run: bash .github/scripts/import-godot.sh "$GODOT_BIN" . data/ci-cave-bake-import.log
+      - name: Regenerate every startup map and owner entrance from an empty cache
+        run: |
+          git ls-files -z data/caves | while IFS= read -r -d '' cave_asset; do
+            case "$cave_asset" in *.res) rm -- "$cave_asset" ;; esac
+          done
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy --log-file data/ci-cave-bake.log \
+            res://tools/csharp/migration_checks.tscn -- bake-startup-caves
+      - name: Verify complete regenerated bytes and saved entrance collision in a fresh process
+        run: |
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy --log-file data/ci-cave-bake-verify.log \
+            res://tools/csharp/migration_checks.tscn -- verify-startup-caves
+          python3 - <<'PY'
+          import json, pathlib, shutil
+          target = pathlib.Path('docs/caves/evidence/overhaul')
+          target.mkdir(parents=True, exist_ok=True)
+          for mode in ('bake-startup-caves', 'verify-startup-caves'):
+              source = pathlib.Path(f'data/csharp_check_{mode}_latest.json')
+              report = json.loads(source.read_text())
+              if report.get('passed') is not True:
+                  raise SystemExit(f'{mode} did not pass')
+              shutil.copyfile(source, target / f'{mode}.json')
+          assets = list(pathlib.Path('data/caves').glob('*.res'))
+          if len(list(pathlib.Path('data/caves').glob('region_*.res'))) != 9:
+              raise SystemExit('The complete nine-region startup cache was not regenerated')
+          if any(asset.stat().st_size >= 50*1024*1024 for asset in assets):
+              raise SystemExit('A regenerated asset exceeds the repository file-size gate')
+          PY
+      - name: Publish the verified generated assets on the development branch
+        env:
+          REQUESTED_COMMIT: ${{ github.sha }}
+          DEVELOPMENT_BRANCH: ${{ github.ref_name }}
+        run: |
+          git fetch origin "$DEVELOPMENT_BRANCH"
+          test "$(git rev-parse FETCH_HEAD)" = "$REQUESTED_COMMIT"
+          git add -- data/caves docs/caves/evidence/overhaul/bake-startup-caves.json docs/caves/evidence/overhaul/verify-startup-caves.json
+          git diff --cached --check
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m 'Regenerate verified traversal revision 4 startup cave assets'
+          git push origin "HEAD:refs/heads/$DEVELOPMENT_BRANCH"
+          test "$(git ls-remote origin "refs/heads/$DEVELOPMENT_BRANCH" | cut -f1)" = "$(git rev-parse HEAD)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cave-startup-bake-evidence
+          if-no-files-found: error
+          retention-days: 14
+          path: |
+            data/csharp_check_bake-startup-caves_latest.json
+            data/csharp_check_verify-startup-caves_latest.json
+            data/ci-cave-bake*.log

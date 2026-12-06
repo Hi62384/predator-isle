@@ -365,7 +365,7 @@ public partial class CaveSurfaceRenderer : RefCounted
         const string terrainPath = "res://shaders/terrain_biomes.gdshader";
         if (hive || parent.GetShaderParameter("extension_payload_enabled").AsBool() ||
             !(original.ResourcePath == terrainPath || original.Code.StartsWith("// CONFIGURED_TERRAIN_OWNERS_", StringComparison.Ordinal)) ||
-            !CaveSurfacePayload.UsesOnlyGrassAndCoast(atlas, bytes))
+            !(atlas.TryGetValue("grass_and_coast_only",out var classification)?classification.AsBool():CaveSurfacePayload.UsesOnlyGrassAndCoast(atlas, bytes)))
             return original;
         if (_grassAndCoastShader != null) return _grassAndCoastShader;
         var baseShader = GD.Load<Shader>(terrainPath);
@@ -436,7 +436,7 @@ public partial class CaveSurfaceRenderer : RefCounted
                 if (!sources.ContainsKey(id)) throw new InvalidOperationException("Original parent material unavailable"); var parent = sources[id].AsGodotDictionary(); material = (ShaderMaterial)parent["material"].As<ShaderMaterial>().Duplicate();
                 var atlas = group["atlas"].AsGodotDictionary();
                 var atlasBytes = atlas["bytes"].AsByteArray();
-                buriedVertices=CaveSurfacePayload.BuriedVertices(atlas,atlasBytes);
+                buriedVertices=atlas.TryGetValue("buried_vertices",out var preparedBuried)?preparedBuried.AsByteArray():CaveSurfacePayload.BuriedVertices(atlas,atlasBytes);
                 var ids = interior.GetMeta("biome_ids", new A()).AsGodotArray(); var registry = interior.HasMeta("biome_registry") ? interior.GetMeta("biome_registry").As<Resource>() : null;
                 if (style != 7 && ids.Count == 0 && CaveSurfaceShader.IsSharedTerrain(material.Shader))
                 {

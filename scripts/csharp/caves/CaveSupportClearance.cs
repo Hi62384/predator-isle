@@ -36,10 +36,11 @@ internal static class CaveSupportClearance
     {
         internal readonly Segment[] Supports;
         internal readonly double Grade,Step;
+        internal readonly bool Exhaustive;
         internal readonly double MinX,MaxX,MinZ,MaxZ,MinY,MaxY,Width,Room;
-        internal AdmittedRoute(Segment[] supports,double grade,double step)
+        internal AdmittedRoute(Segment[] supports,double grade,double step,bool exhaustive)
         {
-            Supports=supports;Grade=grade;Step=step;
+            Supports=supports;Grade=grade;Step=step;Exhaustive=exhaustive;
             double minX=double.PositiveInfinity,minZ=minX,minY=minX,maxX=double.NegativeInfinity,maxZ=maxX,maxY=maxX,width=0,room=0;
             foreach(var s in supports)
             {
@@ -52,11 +53,11 @@ internal static class CaveSupportClearance
         }
     }
 
-    internal static AdmittedRoute? Admit(Vector3[] points,float width,float room,double grade,double maximumStep=0)
+    internal static AdmittedRoute? Admit(Vector3[] points,float width,float room,double grade,double maximumStep=0,bool exhaustive=false)
     {
         if(!double.IsFinite(maximumStep)||maximumStep<0||maximumStep>PredatorIsle.Player.PlayerTraversalProfile.MaximumStep)return null;
         var supports=Segments(points,width,room,grade);
-        return supports is not null&&Check(supports,supports,grade,maximumStep)?new AdmittedRoute(supports,grade,maximumStep):null;
+        return supports is not null&&Check(supports,supports,grade,maximumStep,exhaustive:exhaustive)?new AdmittedRoute(supports,grade,maximumStep,exhaustive):null;
     }
 
     internal static bool CompatibleAdmittedJoin(AdmittedRoute first,AdmittedRoute second)
@@ -70,22 +71,23 @@ internal static class CaveSupportClearance
         if(first.MinY>second.MaxY+height||first.MaxY<second.MinY-height)return true;
         var combined=new Segment[first.Supports.Length+second.Supports.Length];
         first.Supports.CopyTo(combined,0);second.Supports.CopyTo(combined,first.Supports.Length);
-        return Check(first.Supports,combined,first.Grade,first.Step,second.Supports)&&
-            Check(second.Supports,combined,first.Grade,first.Step,first.Supports);
+        bool exhaustive=first.Exhaustive||second.Exhaustive;
+        return Check(first.Supports,combined,first.Grade,first.Step,second.Supports,exhaustive)&&
+            Check(second.Supports,combined,first.Grade,first.Step,first.Supports,exhaustive);
     }
 
-    internal static bool Compatible(Vector3[] points,float width,float room,double grade,double maximumStep=0)
+    internal static bool Compatible(Vector3[] points,float width,float room,double grade,double maximumStep=0,bool exhaustive=false)
     {
         var segments=Segments(points,width,room,grade);
         return double.IsFinite(maximumStep)&&maximumStep>=0&&maximumStep<=PredatorIsle.Player.PlayerTraversalProfile.MaximumStep&&
-            segments is not null && Check(segments,segments,grade,maximumStep);
+            segments is not null && Check(segments,segments,grade,maximumStep,exhaustive:exhaustive);
     }
 
     // A new route must not introduce a step on either the new or an already
     // protected route. The old centreline join tolerance permitted 0.35m
     // differences even where the upper capsule ended inside the walking floor.
     internal static bool CompatibleJoin(Vector3[] first,float firstWidth,float firstRoom,
-        Vector3[] second,float secondWidth,float secondRoom,double grade,double maximumStep=0)
+        Vector3[] second,float secondWidth,float secondRoom,double grade,double maximumStep=0,bool exhaustive=false)
     {
         var a=Segments(first,firstWidth,firstRoom,grade);
         var b=Segments(second,secondWidth,secondRoom,grade);
@@ -93,7 +95,7 @@ internal static class CaveSupportClearance
         var combined=new Segment[a.Length+b.Length];
         a.CopyTo(combined,0);b.CopyTo(combined,a.Length);
         return double.IsFinite(maximumStep)&&maximumStep>=0&&maximumStep<=PredatorIsle.Player.PlayerTraversalProfile.MaximumStep&&
-            Check(a,combined,grade,maximumStep)&&Check(b,combined,grade,maximumStep);
+            Check(a,combined,grade,maximumStep,exhaustive:exhaustive)&&Check(b,combined,grade,maximumStep,exhaustive:exhaustive);
     }
 
     private static Segment[]? Segments(Vector3[] points,float width,float room,double grade)
@@ -122,7 +124,7 @@ internal static class CaveSupportClearance
             Math.Min(trace.Z,trace.Z+trace.Dz)-radius>Math.Max(support.Z,support.Z+support.Dz));
     }
 
-    private static bool Check(Segment[] traces,Segment[] supports,double grade,double maximumStep,Segment[]? changed=null)
+    private static bool Check(Segment[] traces,Segment[] supports,double grade,double maximumStep,Segment[]? changed=null,bool exhaustive=false)
     {
         var critical=new List<double>(32);var nearby=new List<Segment>(24);
         for(int traceIndex=0;traceIndex<traces.Length;traceIndex++)
@@ -152,6 +154,7 @@ internal static class CaveSupportClearance
                 if(!Nearby(trace,support,influence))continue;
                 nearby.Add(support);
             }
+            if(!exhaustive&&maximumStep>0&&UniformEnvelope(trace,nearby,halo,firstT,lastT,maximumStep))continue;
             foreach(double lane in new[]{-halo,-(halo+laneWidth)*.5,-laneWidth,-laneWidth*.5,0,
                 laneWidth*.5,laneWidth,(halo+laneWidth)*.5,halo})
             {
@@ -219,6 +222,40 @@ internal static class CaveSupportClearance
                     previousT=afterT;previous=after;
                 }
             }
+        }
+        return true;
+    }
+
+    // If every possible support plane stays within one allowed step of the
+    // nominal floor over this entire rectangle, their upper envelope does too.
+    // Any two samples then differ by at most the nominal grade plus one step,
+    // exactly the bound checked by the exhaustive boundary sweep below.
+    // Affine differences reach extrema at rectangle corners. Testing all
+    // endpoint-extension planes conservatively covers each piecewise floor;
+    // an inconclusive proof always retains the original nine-lane sweep.
+    private static bool UniformEnvelope(Segment trace,List<Segment> nearby,double halo,double first,double last,double step)
+    {
+        foreach(var support in nearby)
+        {
+            bool below=true,above=true;
+            for(int corner=0;corner<4;corner++)
+            {
+                double t=(corner&1)==0?first:last,lane=(corner&2)==0?-halo:halo;
+                double x=trace.X+trace.Dx*t-trace.Dz/trace.Length*lane;
+                double z=trace.Z+trace.Dz*t+trace.Dx/trace.Length*lane;
+                double nominal=trace.Y+trace.Dy*t,u=support.Along(x,z);
+                void Test(double value)
+                {
+                    double offset=value-nominal;
+                    if(offset>step-1e-7)below=false;
+                    if(offset<trace.Room+CaveField.SupportThickness+1e-7)above=false;
+                }
+                Test(support.Y+u*support.Dy);
+                if(double.IsFinite(support.BeforeGrade))Test(support.Y+u*support.Length*support.BeforeGrade);
+                if(double.IsFinite(support.AfterGrade))Test(support.Y+support.Dy+(u-1)*support.Length*support.AfterGrade);
+                if(!below&&!above)return false;
+            }
+            if(!below&&!above)return false;
         }
         return true;
     }

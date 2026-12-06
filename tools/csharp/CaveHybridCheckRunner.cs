@@ -26,7 +26,7 @@ public partial class CaveHybridCheckRunner : Node3D
             bool profile=OS.GetCmdlineUserArgs().Contains("profile"),plansOnly=OS.GetCmdlineUserArgs().Contains("plans");
             int count=profile||OS.GetCmdlineUserArgs().Contains("one")?1:OS.GetCmdlineUserArgs().Contains("extended")?32:8;
             var cases=new A();int deep=0,loops=0;var hashes=new HashSet<string>(StringComparer.Ordinal);
-            evidence=new D{["schema"]="traversable-caves-v3",["cases"]=cases,["profile_only"]=profile,["plans_only"]=plansOnly};
+            evidence=new D{["schema"]="traversable-caves-v4",["algorithm_revision"]=CaveTraversalPlan.AlgorithmRevision,["cases"]=cases,["profile_only"]=profile,["plans_only"]=plansOnly};
             evidence["regional_relief"]=CaveRegionalReliefChecks.Run(Require);
             if(!profile&&!plansOnly)evidence["player_step_contract"]=await PlayerTraversalChecks.Run(this,Require);
             for(int index=0;index<count;index++)
@@ -61,10 +61,10 @@ public partial class CaveHybridCheckRunner : Node3D
                 int localLoops=routes.Length-nodes.Count+1;loops+=localLoops;
                 GD.Print($"HYBRID_CONNECTIVITY seed={seed} region={key} nodes={nodes.Count} routes={routes.Length} length_m={total:F1} minimum_floor_y={lowest:F2} loops={localLoops}");
                 var bytes=GD.VarToBytes(region);string hash=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(bytes));hashes.Add(hash);
-                using var reverse=new CaveNetwork{activity=1,EntrancesPerRegion=3,BranchDensity=1,geological_morphology=true,chamber_variety=true};
+                using var reverse=new CaveNetwork{activity=1,EntrancesPerRegion=3,BranchDensity=1,geological_morphology=true,chamber_variety=true,ExhaustiveSupportAdmission=true};
                 reverse.configure(height,Callable.From<double,double,double>((x,z)=>-2000),seed,-1000);
                 reverse.region(key+Vector2I.Right);
-                Require(bytes.AsSpan().SequenceEqual(GD.VarToBytes(reverse.region(key))),"Generation order changed the immutable walking cave plan");
+                Require(bytes.AsSpan().SequenceEqual(GD.VarToBytes(reverse.region(key))),"Discovery order or analytical support proof changed the exhaustive walking cave plan");
                 using var field=new CaveField{maximum_depth=-1000,minimum_roof=10};
                 Require(field.compile(new A{region},height),"Hybrid geometry violated compiler or ownership bounds");
                 var record=new D{["seed"]=seed,["region"]=key,["plan_ms"]=milliseconds,["nodes"]=nodes.Count,["routes"]=routes.Length,

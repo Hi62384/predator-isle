@@ -79,9 +79,13 @@ internal static class CaveSupportClearanceChecks
                 {
                     var a=CaveSupportClearance.Admit(first,4,8,.2,step);
                     var b=CaveSupportClearance.Admit(second,4,8,.2,step);
+                    require((a is not null)==CaveSupportClearance.Compatible(first,4,8,.2,step,exhaustive:true),
+                        "Analytical self-support proof differs from exhaustive admission");
+                    require((b is not null)==CaveSupportClearance.Compatible(second,4,8,.2,step,exhaustive:true),
+                        "Analytical reverse self-support proof differs from exhaustive admission");
                     if(a is null||b is null)continue;
                     require(CaveSupportClearance.CompatibleAdmittedJoin(a,b)==
-                        CaveSupportClearance.CompatibleJoin(first,4,8,second,4,8,.2,step),
+                        CaveSupportClearance.CompatibleJoin(first,4,8,second,4,8,.2,step,exhaustive:true),
                         "Incremental support admission differs from the complete envelope guard");
                 }
         require(CaveSupportClearance.Admit(Hairpin,4,8,.2) is null,

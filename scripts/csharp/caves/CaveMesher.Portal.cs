@@ -190,6 +190,19 @@ public partial class CaveMesher
         return Weld(point);
     }
 
+    // A distinct, exactly collinear terrain face carries a boundary split
+    // even though it has no drawable area. Preserve it through the connected
+    // topology repair instead of leaving an internal T-junction by dropping
+    // it during extraction. Ordinary cave degenerates retain the cheap exit.
+    private bool IsCanonicalTerrainPoint(Vector3 point)
+    {
+        if(Field is not PortalCaveField {CanonicalBoundary:true,include_surface_air:true} portal)return false;
+        double height=portal.SurfaceHeight(new Vector2(point.X,point.Z));
+        if((float)height!=point.Y)return false;
+        portal.SampleWithSurfaceHeight(point,height,out int controller);
+        return controller==-4;
+    }
+
     /// <summary>
     /// Refine only the canonical ground band. A coarse neighbour of a refined
     /// cube is tetrahedralized from its centre to the actual shared face

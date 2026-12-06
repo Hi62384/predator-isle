@@ -1,0 +1,794 @@
+{
+  "utc": "2026-12-06T23:20:54.3307082Z",
+  "assembly_identity": {
+    "hash_status": "On-disk PE module identity matches executed assembly",
+    "module_version_id": "5b8d881f-643a-498a-9ac4-e850bdf3371d",
+    "sha256": "31829ed428845e228c1935a2ade2d1f4df97ed054fa5e0b5b65ec54adcb24665"
+  },
+  "passed": true,
+  "checks": 288,
+  "display_server": "X11",
+  "measurements": {
+    "adapter": "llvmpipe (LLVM 19.1.7, 256 bits)",
+    "canonical_eye_scalar": -1.70406913757324,
+    "captures": [
+      {
+        "cave_collision_ray_hits": 5,
+        "cave_only_scalar": -1.70406913757324,
+        "closed_collision_frontiers": 3,
+        "diagnostic_light": false,
+        "file": "/workspace/scratch/85c85a610656/predator-isle/data/overhaul-shallow/cave-73921-0-0-00-game.png",
+        "jobs": 1,
+        "loaded_cells": 1,
+        "neutral_material": false,
+        "neutral_shading": "two view-space directions, actual mesh normals, no texture or fog, backface culling",
+        "pending_cells": 11,
+        "physics_rays": [
+          {
+            "cave_only_scalar_at_hit": 0.082339110753739,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.082339110753739,
+            "direction": "(1.0, 0.0, 0.0)",
+            "distance_m": 7.593994140625,
+            "hit": true,
+            "position": "(1074.064, -19.97, 631.41)",
+            "surface_cover_at_hit_m": 81.352350078555
+          },
+          {
+            "cave_only_scalar_at_hit": 0.031452386621679,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.031452386621679,
+            "direction": "(-1.0, 0.0, 0.0)",
+            "distance_m": 6.2408447265625,
+            "hit": true,
+            "position": "(1060.229, -19.97, 631.41)",
+            "surface_cover_at_hit_m": 80.8759526688229
+          },
+          {
+            "cave_only_scalar_at_hit": -0.0355729245870966,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": -0.0355729245870966,
+            "direction": "(0.0, 1.0, 0.0)",
+            "distance_m": 12.597318649292,
+            "hit": true,
+            "position": "(1066.47, -7.372681, 631.41)",
+            "surface_cover_at_hit_m": 69.3474484393834
+          },
+          {
+            "cave_only_scalar_at_hit": 1.9073486328125e-06,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 1.9073486328125e-06,
+            "direction": "(0.0, -1.0, 0.0)",
+            "distance_m": 1.70407104492188,
+            "hit": true,
+            "position": "(1066.47, -21.67407, 631.41)",
+            "surface_cover_at_hit_m": 83.6488381335973
+          },
+          {
+            "cave_only_scalar_at_hit": 0.0524133386160401,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.0524133386160401,
+            "direction": "(0.0, 0.0, -1.0)",
+            "distance_m": 13.5780029296875,
+            "hit": true,
+            "position": "(1066.47, -19.97, 617.832)",
+            "surface_cover_at_hit_m": 82.569863132731
+          },
+          {
+            "cave_only_scalar_at_hit": -1.70406913757324,
+            "collider": "FrontierCollision",
+            "composite_scalar_at_hit": -1.70406913757324,
+            "direction": "(0.0, 0.0, 1.0)",
+            "distance_m": 8.59002685546875,
+            "hit": true,
+            "position": "(1066.47, -19.97, 640.0)",
+            "surface_cover_at_hit_m": 81.752516652315
+          },
+          {
+            "cave_only_scalar_at_hit": -1.60515308424668,
+            "collider": "FrontierCollision",
+            "composite_scalar_at_hit": -1.60515308424668,
+            "direction": "(0.359872, -0.049983, -0.931662)",
+            "distance_m": 59.4743118286133,
+            "hit": true,
+            "position": "(1087.873, -22.94272, 576.0)",
+            "surface_cover_at_hit_m": 87.8745663732
+          }
+        ],
+        "position": "(1066.47, -19.97, 631.41)",
+        "rock_cover_m": 81.9447670886754,
+        "terrain_height": 61.9747677753209,
+        "view_direction": "(0.359872, -0.049983, -0.931662)",
+        "viewport_size": "(1280, 720)",
+        "visible_frontier_occluders": 3
+      },
+      {
+        "cave_collision_ray_hits": 5,
+        "cave_only_scalar": -1.70406913757324,
+        "closed_collision_frontiers": 3,
+        "diagnostic_light": true,
+        "file": "/workspace/scratch/85c85a610656/predator-isle/data/overhaul-shallow/cave-73921-0-0-01-neutral.png",
+        "jobs": 0,
+        "loaded_cells": 1,
+        "neutral_material": true,
+        "neutral_shading": "two view-space directions, actual mesh normals, no texture or fog, backface culling",
+        "pending_cells": 11,
+        "physics_rays": [
+          {
+            "cave_only_scalar_at_hit": 0.082339110753739,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.082339110753739,
+            "direction": "(1.0, 0.0, 0.0)",
+            "distance_m": 7.593994140625,
+            "hit": true,
+            "position": "(1074.064, -19.97, 631.41)",
+            "surface_cover_at_hit_m": 81.352350078555
+          },
+          {
+            "cave_only_scalar_at_hit": 0.031452386621679,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.031452386621679,
+            "direction": "(-1.0, 0.0, 0.0)",
+            "distance_m": 6.2408447265625,
+            "hit": true,
+            "position": "(1060.229, -19.97, 631.41)",
+            "surface_cover_at_hit_m": 80.8759526688229
+          },
+          {
+            "cave_only_scalar_at_hit": -0.0355729245870966,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": -0.0355729245870966,
+            "direction": "(0.0, 1.0, 0.0)",
+            "distance_m": 12.597318649292,
+            "hit": true,
+            "position": "(1066.47, -7.372681, 631.41)",
+            "surface_cover_at_hit_m": 69.3474484393834
+          },
+          {
+            "cave_only_scalar_at_hit": 1.9073486328125e-06,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 1.9073486328125e-06,
+            "direction": "(0.0, -1.0, 0.0)",
+            "distance_m": 1.70407104492188,
+            "hit": true,
+            "position": "(1066.47, -21.67407, 631.41)",
+            "surface_cover_at_hit_m": 83.6488381335973
+          },
+          {
+            "cave_only_scalar_at_hit": 0.0524133386160401,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.0524133386160401,
+            "direction": "(0.0, 0.0, -1.0)",
+            "distance_m": 13.5780029296875,
+            "hit": true,
+            "position": "(1066.47, -19.97, 617.832)",
+            "surface_cover_at_hit_m": 82.569863132731
+          },
+          {
+            "cave_only_scalar_at_hit": -1.70406913757324,
+            "collider": "FrontierCollision",
+            "composite_scalar_at_hit": -1.70406913757324,
+            "direction": "(0.0, 0.0, 1.0)",
+            "distance_m": 8.59002685546875,
+            "hit": true,
+            "position": "(1066.47, -19.97, 640.0)",
+            "surface_cover_at_hit_m": 81.752516652315
+          },
+          {
+            "cave_only_scalar_at_hit": -1.60515308424668,
+            "collider": "FrontierCollision",
+            "composite_scalar_at_hit": -1.60515308424668,
+            "direction": "(0.359872, -0.049983, -0.931662)",
+            "distance_m": 59.4743118286133,
+            "hit": true,
+            "position": "(1087.873, -22.94272, 576.0)",
+            "surface_cover_at_hit_m": 87.8745663732
+          }
+        ],
+        "position": "(1066.47, -19.97, 631.41)",
+        "rock_cover_m": 81.9447670886754,
+        "terrain_height": 61.9747677753209,
+        "view_direction": "(0.359872, -0.049983, -0.931662)",
+        "viewport_size": "(1280, 720)",
+        "visible_frontier_occluders": 3
+      },
+      {
+        "cave_collision_ray_hits": 5,
+        "cave_only_scalar": -1.70406913757324,
+        "closed_collision_frontiers": 3,
+        "diagnostic_light": false,
+        "file": "/workspace/scratch/85c85a610656/predator-isle/data/overhaul-shallow/cave-73921-0-0-02-game.png",
+        "jobs": 0,
+        "loaded_cells": 1,
+        "neutral_material": false,
+        "neutral_shading": "two view-space directions, actual mesh normals, no texture or fog, backface culling",
+        "pending_cells": 11,
+        "physics_rays": [
+          {
+            "cave_only_scalar_at_hit": 0.082339110753739,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.082339110753739,
+            "direction": "(1.0, 0.0, 0.0)",
+            "distance_m": 7.593994140625,
+            "hit": true,
+            "position": "(1074.064, -19.97, 631.41)",
+            "surface_cover_at_hit_m": 81.352350078555
+          },
+          {
+            "cave_only_scalar_at_hit": 0.031452386621679,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.031452386621679,
+            "direction": "(-1.0, 0.0, 0.0)",
+            "distance_m": 6.2408447265625,
+            "hit": true,
+            "position": "(1060.229, -19.97, 631.41)",
+            "surface_cover_at_hit_m": 80.8759526688229
+          },
+          {
+            "cave_only_scalar_at_hit": -0.0355729245870966,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": -0.0355729245870966,
+            "direction": "(0.0, 1.0, 0.0)",
+            "distance_m": 12.597318649292,
+            "hit": true,
+            "position": "(1066.47, -7.372681, 631.41)",
+            "surface_cover_at_hit_m": 69.3474484393834
+          },
+          {
+            "cave_only_scalar_at_hit": 1.9073486328125e-06,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 1.9073486328125e-06,
+            "direction": "(0.0, -1.0, 0.0)",
+            "distance_m": 1.70407104492188,
+            "hit": true,
+            "position": "(1066.47, -21.67407, 631.41)",
+            "surface_cover_at_hit_m": 83.6488381335973
+          },
+          {
+            "cave_only_scalar_at_hit": 0.0524133386160401,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.0524133386160401,
+            "direction": "(0.0, 0.0, -1.0)",
+            "distance_m": 13.5780029296875,
+            "hit": true,
+            "position": "(1066.47, -19.97, 617.832)",
+            "surface_cover_at_hit_m": 82.569863132731
+          },
+          {
+            "cave_only_scalar_at_hit": -1.70406913757324,
+            "collider": "FrontierCollision",
+            "composite_scalar_at_hit": -1.70406913757324,
+            "direction": "(0.0, 0.0, 1.0)",
+            "distance_m": 8.59002685546875,
+            "hit": true,
+            "position": "(1066.47, -19.97, 640.0)",
+            "surface_cover_at_hit_m": 81.752516652315
+          },
+          {
+            "cave_only_scalar_at_hit": 0.035382450157977,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.035382450157977,
+            "direction": "(-0.931662, -0.049983, -0.359872)",
+            "distance_m": 5.76938819885254,
+            "hit": true,
+            "position": "(1061.095, -20.25837, 629.3337)",
+            "surface_cover_at_hit_m": 81.6468644699027
+          }
+        ],
+        "position": "(1066.47, -19.97, 631.41)",
+        "rock_cover_m": 81.9447670886754,
+        "terrain_height": 61.9747677753209,
+        "view_direction": "(-0.931662, -0.049983, -0.359872)",
+        "viewport_size": "(1280, 720)",
+        "visible_frontier_occluders": 3
+      },
+      {
+        "cave_collision_ray_hits": 5,
+        "cave_only_scalar": -1.70406913757324,
+        "closed_collision_frontiers": 3,
+        "diagnostic_light": true,
+        "file": "/workspace/scratch/85c85a610656/predator-isle/data/overhaul-shallow/cave-73921-0-0-03-neutral.png",
+        "jobs": 0,
+        "loaded_cells": 1,
+        "neutral_material": true,
+        "neutral_shading": "two view-space directions, actual mesh normals, no texture or fog, backface culling",
+        "pending_cells": 11,
+        "physics_rays": [
+          {
+            "cave_only_scalar_at_hit": 0.082339110753739,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.082339110753739,
+            "direction": "(1.0, 0.0, 0.0)",
+            "distance_m": 7.593994140625,
+            "hit": true,
+            "position": "(1074.064, -19.97, 631.41)",
+            "surface_cover_at_hit_m": 81.352350078555
+          },
+          {
+            "cave_only_scalar_at_hit": 0.031452386621679,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.031452386621679,
+            "direction": "(-1.0, 0.0, 0.0)",
+            "distance_m": 6.2408447265625,
+            "hit": true,
+            "position": "(1060.229, -19.97, 631.41)",
+            "surface_cover_at_hit_m": 80.8759526688229
+          },
+          {
+            "cave_only_scalar_at_hit": -0.0355729245870966,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": -0.0355729245870966,
+            "direction": "(0.0, 1.0, 0.0)",
+            "distance_m": 12.597318649292,
+            "hit": true,
+            "position": "(1066.47, -7.372681, 631.41)",
+            "surface_cover_at_hit_m": 69.3474484393834
+          },
+          {
+            "cave_only_scalar_at_hit": 1.9073486328125e-06,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 1.9073486328125e-06,
+            "direction": "(0.0, -1.0, 0.0)",
+            "distance_m": 1.70407104492188,
+            "hit": true,
+            "position": "(1066.47, -21.67407, 631.41)",
+            "surface_cover_at_hit_m": 83.6488381335973
+          },
+          {
+            "cave_only_scalar_at_hit": 0.0524133386160401,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.0524133386160401,
+            "direction": "(0.0, 0.0, -1.0)",
+            "distance_m": 13.5780029296875,
+            "hit": true,
+            "position": "(1066.47, -19.97, 617.832)",
+            "surface_cover_at_hit_m": 82.569863132731
+          },
+          {
+            "cave_only_scalar_at_hit": -1.70406913757324,
+            "collider": "FrontierCollision",
+            "composite_scalar_at_hit": -1.70406913757324,
+            "direction": "(0.0, 0.0, 1.0)",
+            "distance_m": 8.59002685546875,
+            "hit": true,
+            "position": "(1066.47, -19.97, 640.0)",
+            "surface_cover_at_hit_m": 81.752516652315
+          },
+          {
+            "cave_only_scalar_at_hit": 0.035382450157977,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.035382450157977,
+            "direction": "(-0.931662, -0.049983, -0.359872)",
+            "distance_m": 5.76938819885254,
+            "hit": true,
+            "position": "(1061.095, -20.25837, 629.3337)",
+            "surface_cover_at_hit_m": 81.6468644699027
+          }
+        ],
+        "position": "(1066.47, -19.97, 631.41)",
+        "rock_cover_m": 81.9447670886754,
+        "terrain_height": 61.9747677753209,
+        "view_direction": "(-0.931662, -0.049983, -0.359872)",
+        "viewport_size": "(1280, 720)",
+        "visible_frontier_occluders": 3
+      },
+      {
+        "cave_collision_ray_hits": 5,
+        "cave_only_scalar": -1.70406913757324,
+        "closed_collision_frontiers": 3,
+        "diagnostic_light": false,
+        "file": "/workspace/scratch/85c85a610656/predator-isle/data/overhaul-shallow/cave-73921-0-0-04-game.png",
+        "jobs": 0,
+        "loaded_cells": 1,
+        "neutral_material": false,
+        "neutral_shading": "two view-space directions, actual mesh normals, no texture or fog, backface culling",
+        "pending_cells": 11,
+        "physics_rays": [
+          {
+            "cave_only_scalar_at_hit": 0.082339110753739,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.082339110753739,
+            "direction": "(1.0, 0.0, 0.0)",
+            "distance_m": 7.593994140625,
+            "hit": true,
+            "position": "(1074.064, -19.97, 631.41)",
+            "surface_cover_at_hit_m": 81.352350078555
+          },
+          {
+            "cave_only_scalar_at_hit": 0.031452386621679,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.031452386621679,
+            "direction": "(-1.0, 0.0, 0.0)",
+            "distance_m": 6.2408447265625,
+            "hit": true,
+            "position": "(1060.229, -19.97, 631.41)",
+            "surface_cover_at_hit_m": 80.8759526688229
+          },
+          {
+            "cave_only_scalar_at_hit": -0.0355729245870966,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": -0.0355729245870966,
+            "direction": "(0.0, 1.0, 0.0)",
+            "distance_m": 12.597318649292,
+            "hit": true,
+            "position": "(1066.47, -7.372681, 631.41)",
+            "surface_cover_at_hit_m": 69.3474484393834
+          },
+          {
+            "cave_only_scalar_at_hit": 1.9073486328125e-06,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 1.9073486328125e-06,
+            "direction": "(0.0, -1.0, 0.0)",
+            "distance_m": 1.70407104492188,
+            "hit": true,
+            "position": "(1066.47, -21.67407, 631.41)",
+            "surface_cover_at_hit_m": 83.6488381335973
+          },
+          {
+            "cave_only_scalar_at_hit": 0.0524133386160401,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.0524133386160401,
+            "direction": "(0.0, 0.0, -1.0)",
+            "distance_m": 13.5780029296875,
+            "hit": true,
+            "position": "(1066.47, -19.97, 617.832)",
+            "surface_cover_at_hit_m": 82.569863132731
+          },
+          {
+            "cave_only_scalar_at_hit": -1.70406913757324,
+            "collider": "FrontierCollision",
+            "composite_scalar_at_hit": -1.70406913757324,
+            "direction": "(0.0, 0.0, 1.0)",
+            "distance_m": 8.59002685546875,
+            "hit": true,
+            "position": "(1066.47, -19.97, 640.0)",
+            "surface_cover_at_hit_m": 81.752516652315
+          },
+          {
+            "cave_only_scalar_at_hit": -1.24321746826172,
+            "collider": "FrontierCollision",
+            "composite_scalar_at_hit": -1.24321746826172,
+            "direction": "(-0.359872, -0.049983, 0.931662)",
+            "distance_m": 9.22013187408447,
+            "hit": true,
+            "position": "(1063.152, -20.43085, 640.0)",
+            "surface_cover_at_hit_m": 82.0930669316354
+          }
+        ],
+        "position": "(1066.47, -19.97, 631.41)",
+        "rock_cover_m": 81.9447670886754,
+        "terrain_height": 61.9747677753209,
+        "view_direction": "(-0.359872, -0.049983, 0.931662)",
+        "viewport_size": "(1280, 720)",
+        "visible_frontier_occluders": 3
+      },
+      {
+        "cave_collision_ray_hits": 5,
+        "cave_only_scalar": -1.70406913757324,
+        "closed_collision_frontiers": 3,
+        "diagnostic_light": true,
+        "file": "/workspace/scratch/85c85a610656/predator-isle/data/overhaul-shallow/cave-73921-0-0-05-neutral.png",
+        "jobs": 0,
+        "loaded_cells": 1,
+        "neutral_material": true,
+        "neutral_shading": "two view-space directions, actual mesh normals, no texture or fog, backface culling",
+        "pending_cells": 11,
+        "physics_rays": [
+          {
+            "cave_only_scalar_at_hit": 0.082339110753739,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.082339110753739,
+            "direction": "(1.0, 0.0, 0.0)",
+            "distance_m": 7.593994140625,
+            "hit": true,
+            "position": "(1074.064, -19.97, 631.41)",
+            "surface_cover_at_hit_m": 81.352350078555
+          },
+          {
+            "cave_only_scalar_at_hit": 0.031452386621679,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.031452386621679,
+            "direction": "(-1.0, 0.0, 0.0)",
+            "distance_m": 6.2408447265625,
+            "hit": true,
+            "position": "(1060.229, -19.97, 631.41)",
+            "surface_cover_at_hit_m": 80.8759526688229
+          },
+          {
+            "cave_only_scalar_at_hit": -0.0355729245870966,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": -0.0355729245870966,
+            "direction": "(0.0, 1.0, 0.0)",
+            "distance_m": 12.597318649292,
+            "hit": true,
+            "position": "(1066.47, -7.372681, 631.41)",
+            "surface_cover_at_hit_m": 69.3474484393834
+          },
+          {
+            "cave_only_scalar_at_hit": 1.9073486328125e-06,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 1.9073486328125e-06,
+            "direction": "(0.0, -1.0, 0.0)",
+            "distance_m": 1.70407104492188,
+            "hit": true,
+            "position": "(1066.47, -21.67407, 631.41)",
+            "surface_cover_at_hit_m": 83.6488381335973
+          },
+          {
+            "cave_only_scalar_at_hit": 0.0524133386160401,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.0524133386160401,
+            "direction": "(0.0, 0.0, -1.0)",
+            "distance_m": 13.5780029296875,
+            "hit": true,
+            "position": "(1066.47, -19.97, 617.832)",
+            "surface_cover_at_hit_m": 82.569863132731
+          },
+          {
+            "cave_only_scalar_at_hit": -1.70406913757324,
+            "collider": "FrontierCollision",
+            "composite_scalar_at_hit": -1.70406913757324,
+            "direction": "(0.0, 0.0, 1.0)",
+            "distance_m": 8.59002685546875,
+            "hit": true,
+            "position": "(1066.47, -19.97, 640.0)",
+            "surface_cover_at_hit_m": 81.752516652315
+          },
+          {
+            "cave_only_scalar_at_hit": -1.24321746826172,
+            "collider": "FrontierCollision",
+            "composite_scalar_at_hit": -1.24321746826172,
+            "direction": "(-0.359872, -0.049983, 0.931662)",
+            "distance_m": 9.22013187408447,
+            "hit": true,
+            "position": "(1063.152, -20.43085, 640.0)",
+            "surface_cover_at_hit_m": 82.0930669316354
+          }
+        ],
+        "position": "(1066.47, -19.97, 631.41)",
+        "rock_cover_m": 81.9447670886754,
+        "terrain_height": 61.9747677753209,
+        "view_direction": "(-0.359872, -0.049983, 0.931662)",
+        "viewport_size": "(1280, 720)",
+        "visible_frontier_occluders": 3
+      },
+      {
+        "cave_collision_ray_hits": 5,
+        "cave_only_scalar": -1.70406913757324,
+        "closed_collision_frontiers": 3,
+        "diagnostic_light": false,
+        "file": "/workspace/scratch/85c85a610656/predator-isle/data/overhaul-shallow/cave-73921-0-0-06-game.png",
+        "jobs": 0,
+        "loaded_cells": 1,
+        "neutral_material": false,
+        "neutral_shading": "two view-space directions, actual mesh normals, no texture or fog, backface culling",
+        "pending_cells": 11,
+        "physics_rays": [
+          {
+            "cave_only_scalar_at_hit": 0.082339110753739,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.082339110753739,
+            "direction": "(1.0, 0.0, 0.0)",
+            "distance_m": 7.593994140625,
+            "hit": true,
+            "position": "(1074.064, -19.97, 631.41)",
+            "surface_cover_at_hit_m": 81.352350078555
+          },
+          {
+            "cave_only_scalar_at_hit": 0.031452386621679,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.031452386621679,
+            "direction": "(-1.0, 0.0, 0.0)",
+            "distance_m": 6.2408447265625,
+            "hit": true,
+            "position": "(1060.229, -19.97, 631.41)",
+            "surface_cover_at_hit_m": 80.8759526688229
+          },
+          {
+            "cave_only_scalar_at_hit": -0.0355729245870966,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": -0.0355729245870966,
+            "direction": "(0.0, 1.0, 0.0)",
+            "distance_m": 12.597318649292,
+            "hit": true,
+            "position": "(1066.47, -7.372681, 631.41)",
+            "surface_cover_at_hit_m": 69.3474484393834
+          },
+          {
+            "cave_only_scalar_at_hit": 1.9073486328125e-06,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 1.9073486328125e-06,
+            "direction": "(0.0, -1.0, 0.0)",
+            "distance_m": 1.70407104492188,
+            "hit": true,
+            "position": "(1066.47, -21.67407, 631.41)",
+            "surface_cover_at_hit_m": 83.6488381335973
+          },
+          {
+            "cave_only_scalar_at_hit": 0.0524133386160401,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.0524133386160401,
+            "direction": "(0.0, 0.0, -1.0)",
+            "distance_m": 13.5780029296875,
+            "hit": true,
+            "position": "(1066.47, -19.97, 617.832)",
+            "surface_cover_at_hit_m": 82.569863132731
+          },
+          {
+            "cave_only_scalar_at_hit": -1.70406913757324,
+            "collider": "FrontierCollision",
+            "composite_scalar_at_hit": -1.70406913757324,
+            "direction": "(0.0, 0.0, 1.0)",
+            "distance_m": 8.59002685546875,
+            "hit": true,
+            "position": "(1066.47, -19.97, 640.0)",
+            "surface_cover_at_hit_m": 81.752516652315
+          },
+          {
+            "cave_only_scalar_at_hit": -0.0147867699189893,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": -0.0147867699189893,
+            "direction": "(0.931662, -0.049983, 0.359872)",
+            "distance_m": 12.4598779678345,
+            "hit": true,
+            "position": "(1078.078, -20.59279, 635.8939)",
+            "surface_cover_at_hit_m": 81.7341035286393
+          }
+        ],
+        "position": "(1066.47, -19.97, 631.41)",
+        "rock_cover_m": 81.9447670886754,
+        "terrain_height": 61.9747677753209,
+        "view_direction": "(0.931662, -0.049983, 0.359872)",
+        "viewport_size": "(1280, 720)",
+        "visible_frontier_occluders": 3
+      },
+      {
+        "cave_collision_ray_hits": 5,
+        "cave_only_scalar": -1.70406913757324,
+        "closed_collision_frontiers": 3,
+        "diagnostic_light": true,
+        "file": "/workspace/scratch/85c85a610656/predator-isle/data/overhaul-shallow/cave-73921-0-0-07-neutral.png",
+        "jobs": 0,
+        "loaded_cells": 1,
+        "neutral_material": true,
+        "neutral_shading": "two view-space directions, actual mesh normals, no texture or fog, backface culling",
+        "pending_cells": 11,
+        "physics_rays": [
+          {
+            "cave_only_scalar_at_hit": 0.082339110753739,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.082339110753739,
+            "direction": "(1.0, 0.0, 0.0)",
+            "distance_m": 7.593994140625,
+            "hit": true,
+            "position": "(1074.064, -19.97, 631.41)",
+            "surface_cover_at_hit_m": 81.352350078555
+          },
+          {
+            "cave_only_scalar_at_hit": 0.031452386621679,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.031452386621679,
+            "direction": "(-1.0, 0.0, 0.0)",
+            "distance_m": 6.2408447265625,
+            "hit": true,
+            "position": "(1060.229, -19.97, 631.41)",
+            "surface_cover_at_hit_m": 80.8759526688229
+          },
+          {
+            "cave_only_scalar_at_hit": -0.0355729245870966,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": -0.0355729245870966,
+            "direction": "(0.0, 1.0, 0.0)",
+            "distance_m": 12.597318649292,
+            "hit": true,
+            "position": "(1066.47, -7.372681, 631.41)",
+            "surface_cover_at_hit_m": 69.3474484393834
+          },
+          {
+            "cave_only_scalar_at_hit": 1.9073486328125e-06,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 1.9073486328125e-06,
+            "direction": "(0.0, -1.0, 0.0)",
+            "distance_m": 1.70407104492188,
+            "hit": true,
+            "position": "(1066.47, -21.67407, 631.41)",
+            "surface_cover_at_hit_m": 83.6488381335973
+          },
+          {
+            "cave_only_scalar_at_hit": 0.0524133386160401,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": 0.0524133386160401,
+            "direction": "(0.0, 0.0, -1.0)",
+            "distance_m": 13.5780029296875,
+            "hit": true,
+            "position": "(1066.47, -19.97, 617.832)",
+            "surface_cover_at_hit_m": 82.569863132731
+          },
+          {
+            "cave_only_scalar_at_hit": -1.70406913757324,
+            "collider": "FrontierCollision",
+            "composite_scalar_at_hit": -1.70406913757324,
+            "direction": "(0.0, 0.0, 1.0)",
+            "distance_m": 8.59002685546875,
+            "hit": true,
+            "position": "(1066.47, -19.97, 640.0)",
+            "surface_cover_at_hit_m": 81.752516652315
+          },
+          {
+            "cave_only_scalar_at_hit": -0.0147867699189893,
+            "collider": "CaveCollision",
+            "composite_scalar_at_hit": -0.0147867699189893,
+            "direction": "(0.931662, -0.049983, 0.359872)",
+            "distance_m": 12.4598779678345,
+            "hit": true,
+            "position": "(1078.078, -20.59279, 635.8939)",
+            "surface_cover_at_hit_m": 81.7341035286393
+          }
+        ],
+        "position": "(1066.47, -19.97, 631.41)",
+        "rock_cover_m": 81.9447670886754,
+        "terrain_height": 61.9747677753209,
+        "view_direction": "(0.931662, -0.049983, 0.359872)",
+        "viewport_size": "(1280, 720)",
+        "visible_frontier_occluders": 3
+      }
+    ],
+    "composite_eye_scalar": -1.70406913757324,
+    "control_mode": "fixed valid-air eye, four view directions, production and neutral materials",
+    "eye_location": "underground",
+    "initial_collision_ready_ms": 54981,
+    "local_generation_profile": {
+      "boundary_port_plan_ms": 120.0232,
+      "boundary_ports": 3,
+      "branch_plan_ms": 372.7974,
+      "entrances_ms": 107.9371,
+      "formation_ms": 0.0,
+      "geological_chambers": 13,
+      "geological_shaping_ms": 10.767,
+      "landmarks": 46,
+      "landmarks_ms": 0.0,
+      "loops": 2,
+      "navigation_field_ms": 0.0,
+      "optional_side_collapses": 0,
+      "paths": 47,
+      "paths_ms": 0.0,
+      "primary_links": 28,
+      "primary_plan_ms": 884.4328,
+      "rejected_traversal_reasons": {
+        "route_envelope_overlap_hybrid_support_envelope": 7,
+        "self_support_overlap": 72,
+        "slope_roof_forward_slope_envelope_empty": 1
+      },
+      "remnants": 0,
+      "volumes": 0,
+      "walkable_length_m": 13379.3985791206
+    },
+    "recorded_eye": "(1066.47, -19.97, 631.41)",
+    "region": "(0, 0)",
+    "rock_cover_at_eye_m": 81.9447670886754,
+    "scope": "Actual main-scene cave publication, biome materials, collision rays and backface-culled views at one exact recorded eye. Static inspection does not establish traversal, all-world morphology or frame pacing.",
+    "seed": 73921,
+    "startup_phases_ms": {
+      "inspection_local_compile_ms": 119.383,
+      "inspection_local_generation_ms": 1756.462,
+      "inspection_worker_ms": 129.294,
+      "scene_resource_and_instance_ms": 1956.652,
+      "world_ready_ms": 7077.165
+    },
+    "terrain_height_at_eye": 61.9747677753209,
+    "terrain_startup_phases_ms": {
+      "cave_setup_and_plan_ms": 884.641,
+      "configuration_ms": 266.157,
+      "initial_position_ms": 57.209,
+      "materials_ms": 5462.674,
+      "surface_resources_ms": 279.361
+    }
+  },
+  "visual_review": {
+    "status": "First resident cell only; retained as early publication evidence, not a settled interior survey.",
+    "observed": "Normal and neutral views show continuous floor and walls but large black temporary frontier closures; all four normal views and neutral view 01 were inspected.",
+    "frontier_evidence": "Native rays hit FrontierCollision at z640, 8.590026855m behind the exact eye, and z576, 59.474311829m along the initial look.",
+    "publication": "All eight frames have 1 resident cell and 11 pending. The tool has since been changed to wait strict production local-interest readiness.",
+    "materials": "Production cave surfaces and neutral override retain backface culling; baseline temporary frontier occluders are two-sided. No shader change was made to hide topology."
+  }
+}

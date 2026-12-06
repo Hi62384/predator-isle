@@ -140,13 +140,8 @@ internal static class CaveStreamingRepairChecks
 
     private static void VerifyOverlappingCachedMouth(Action<bool,string> require)
     {
-        using var saved=ResourceLoader.Load<Resource>(CaveWorkload.StartupMapPath(new(-1,0)),"",ResourceLoader.CacheMode.Ignore);
-        var map=GD.BytesToVar(saved.GetMeta("map").AsByteArray()).AsGodotDictionary();
-        map["baked_signature"]=saved.GetMeta("signature");
-        var mouth=map["entrances"].AsGodotArray().Select(value=>value.AsGodotDictionary())
-            .Single(value=>CaveWorkload.EntrancePath(value["point"].AsVector3())=="res://data/caves/entrance_-131_198.res");
-        using var bake=ResourceLoader.Load<Resource>(CaveWorkload.EntrancePath(mouth["point"].AsVector3()),"",ResourceLoader.CacheMode.Ignore);
-        var original=CaveWorkload.ReadEntranceCells(bake)!;
+        using var fixture=CaveSavedEntranceFixture.Load();
+        var map=fixture.Map;var mouth=fixture.Mouth;var bake=fixture.Bake;var original=fixture.Cells;
         using var host=new ChunkTerrain{nested_rings=false};
         using var stream=new CaveStreamer{host=host,configuration=GD.Load<Resource>("res://config/caves/cave_settings.tres")};
         try

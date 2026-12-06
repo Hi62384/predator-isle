@@ -1,0 +1,389 @@
+{
+  "scope": "Instrumented isolated production planning under concurrent validation. One run per variant; wall time is not a controlled serial performance benchmark. An ineffective exact height memo was rejected. No sample, route density or quality reduction.",
+  "production_region_byte_parity": true,
+  "runs": {
+    "exact_sampler": {
+      "utc": "2026-12-06T22:55:48.2735694Z",
+      "passed": true,
+      "checks": 1,
+      "assembly_identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "179d2c8a-d646-46aa-8001-17cde70f5354",
+        "sha256": "f259bd83079b7a90706c16bac8106d2226f675469d473e41977f19deb28afa1c"
+      },
+      "assembly_sha256": "f259bd83079b7a90706c16bac8106d2226f675469d473e41977f19deb28afa1c",
+      "measurements": {
+        "elapsed_ms": 4767.0367,
+        "height_samples": 152420,
+        "height_sampling_ms": 2347.033501,
+        "process_cpu_ms": 5590.0,
+        "profile": {
+          "branch_plan_ms": 544.6211,
+          "entrances_ms": 117.3412,
+          "formation_ms": 0.0,
+          "geological_chambers": 12,
+          "geological_shaping_ms": 32.823,
+          "height_memo_hits": 447,
+          "height_memo_misses": 959,
+          "landmarks": 93,
+          "landmarks_ms": 0.0,
+          "loops": 1,
+          "navigation_field_ms": 0.0,
+          "optional_side_collapses": 0,
+          "paths": 93,
+          "paths_ms": 0.0,
+          "primary_links": 62,
+          "primary_plan_ms": 3188.2478,
+          "profile_join_attempts": 12327,
+          "profile_join_support_ms": 214.080462,
+          "profile_route_solver_ms": 2439.813681,
+          "profile_self_support_ms": 913.709058,
+          "profile_solver_attempts": 404,
+          "rejected_traversal_reasons": {
+            "route_envelope_overlap_hybrid_support_envelope": 182,
+            "self_support_overlap": 127,
+            "slope_roof_forward_slope_envelope_empty": 2
+          },
+          "remnants": 0,
+          "volumes": 0,
+          "walkable_length_m": 29214.6353251338
+        },
+        "region": "(1, 0)",
+        "region_sha256": "B03D35D07815B718AAC8EA5F13013A53C1E8D879AC7EC933FA05029B9B16640D",
+        "seed": 73921,
+        "valid": true
+      },
+      "source_sha256": {
+        "res://config/caves/cave_settings.tres": "9f3b687b20fab4365d95543c29c3efc210b30dbd75cd4d136e9dfabb1f15962e",
+        "res://config/world/terrain_settings.tres": "f6ab3711eea391f2ca6b887d12a82c82d99b6fed2c7a9d663c5ac026fe2b6a94",
+        "res://scripts/csharp/caves/CaveNetwork.cs": "0f8f1307a93fdca3d1f7d4371a4d1e1fe04e3d4fd307210a0413f7f250758980",
+        "res://scripts/csharp/caves/CaveRegionGrowth.cs": "6ea777792195ac7eb8ee1f3b68c5a35b33edba8d1cdea95e5173cfe8a001c425",
+        "res://scripts/csharp/caves/CaveSupportClearance.cs": "17784a667591c1031cb8f0e57ca2c012e154c7cf16177345636c14c0aee8b0c1",
+        "res://scripts/csharp/caves/RouteSolver.cs": "32c748da1bd909179fd08dc6d7a9a7108d5cf3f4b38805ffd1575e094b908d34",
+        "res://scripts/csharp/terrain/TerrainHeightField.cs": "005bf49838d994ff2168096f61e856116164377179a2a5ede7b7a4e8575e3202",
+        "res://scripts/csharp/terrain/TerrainMeshBuilder.cs": "9267750cfd6d20d2e9e5acb477c2d40304c3a4767be4227a98d96437d6471402",
+        "res://tools/csharp/CaveProductionPlanProfile.cs": "8282b49cd1b5bde9f8da86b675d655525f2b76cbb7c77a5aa1fcf501befc0a7c"
+      }
+    },
+    "extra_memo": {
+      "utc": "2026-12-06T22:55:54.2206843Z",
+      "passed": true,
+      "checks": 1,
+      "assembly_identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "179d2c8a-d646-46aa-8001-17cde70f5354",
+        "sha256": "f259bd83079b7a90706c16bac8106d2226f675469d473e41977f19deb28afa1c"
+      },
+      "assembly_sha256": "f259bd83079b7a90706c16bac8106d2226f675469d473e41977f19deb28afa1c",
+      "measurements": {
+        "elapsed_ms": 4814.0775,
+        "height_samples": 152420,
+        "height_sampling_ms": 2353.980014,
+        "process_cpu_ms": 5570.0,
+        "profile": {
+          "branch_plan_ms": 514.3779,
+          "entrances_ms": 215.9971,
+          "formation_ms": 0.0,
+          "geological_chambers": 12,
+          "geological_shaping_ms": 42.8185,
+          "height_memo_hits": 302,
+          "height_memo_misses": 153524,
+          "landmarks": 93,
+          "landmarks_ms": 0.0,
+          "loops": 1,
+          "navigation_field_ms": 0.0,
+          "optional_side_collapses": 0,
+          "paths": 93,
+          "paths_ms": 0.0,
+          "primary_links": 62,
+          "primary_plan_ms": 3262.9962,
+          "profile_join_attempts": 12327,
+          "profile_join_support_ms": 214.084158,
+          "profile_route_solver_ms": 2423.211189,
+          "profile_self_support_ms": 1011.485151,
+          "profile_solver_attempts": 404,
+          "rejected_traversal_reasons": {
+            "route_envelope_overlap_hybrid_support_envelope": 182,
+            "self_support_overlap": 127,
+            "slope_roof_forward_slope_envelope_empty": 2
+          },
+          "remnants": 0,
+          "volumes": 0,
+          "walkable_length_m": 29214.6353251338
+        },
+        "region": "(1, 0)",
+        "region_sha256": "B03D35D07815B718AAC8EA5F13013A53C1E8D879AC7EC933FA05029B9B16640D",
+        "seed": 73921,
+        "valid": true
+      },
+      "source_sha256": {
+        "res://config/caves/cave_settings.tres": "9f3b687b20fab4365d95543c29c3efc210b30dbd75cd4d136e9dfabb1f15962e",
+        "res://config/world/terrain_settings.tres": "f6ab3711eea391f2ca6b887d12a82c82d99b6fed2c7a9d663c5ac026fe2b6a94",
+        "res://scripts/csharp/caves/CaveNetwork.cs": "0f8f1307a93fdca3d1f7d4371a4d1e1fe04e3d4fd307210a0413f7f250758980",
+        "res://scripts/csharp/caves/CaveRegionGrowth.cs": "6ea777792195ac7eb8ee1f3b68c5a35b33edba8d1cdea95e5173cfe8a001c425",
+        "res://scripts/csharp/caves/CaveSupportClearance.cs": "17784a667591c1031cb8f0e57ca2c012e154c7cf16177345636c14c0aee8b0c1",
+        "res://scripts/csharp/caves/RouteSolver.cs": "32c748da1bd909179fd08dc6d7a9a7108d5cf3f4b38805ffd1575e094b908d34",
+        "res://scripts/csharp/terrain/TerrainHeightField.cs": "005bf49838d994ff2168096f61e856116164377179a2a5ede7b7a4e8575e3202",
+        "res://scripts/csharp/terrain/TerrainMeshBuilder.cs": "9267750cfd6d20d2e9e5acb477c2d40304c3a4767be4227a98d96437d6471402",
+        "res://tools/csharp/CaveProductionPlanProfile.cs": "8282b49cd1b5bde9f8da86b675d655525f2b76cbb7c77a5aa1fcf501befc0a7c"
+      }
+    },
+    "analytical_support": {
+      "utc": "2026-12-06T22:58:19.1955383Z",
+      "passed": true,
+      "checks": 1,
+      "assembly_identity": {
+        "hash_status": "On-disk PE module identity matches executed assembly",
+        "module_version_id": "c85b5e66-06e5-4519-b64b-fb076fdadaae",
+        "sha256": "f65e950b731b2c94b6cfd825c1b98e61b0916f472df5aced5b9633d28e8136a2"
+      },
+      "assembly_sha256": "f65e950b731b2c94b6cfd825c1b98e61b0916f472df5aced5b9633d28e8136a2",
+      "measurements": {
+        "elapsed_ms": 4405.7355,
+        "height_samples": 152420,
+        "height_sampling_ms": 2818.03262,
+        "process_cpu_ms": 4960.0,
+        "profile": {
+          "branch_plan_ms": 504.1541,
+          "entrances_ms": 110.6905,
+          "formation_ms": 0.0,
+          "geological_chambers": 12,
+          "geological_shaping_ms": 37.4438,
+          "height_memo_hits": 447,
+          "height_memo_misses": 959,
+          "landmarks": 93,
+          "landmarks_ms": 0.0,
+          "loops": 1,
+          "navigation_field_ms": 0.0,
+          "optional_side_collapses": 0,
+          "paths": 93,
+          "paths_ms": 0.0,
+          "primary_links": 62,
+          "primary_plan_ms": 3030.0473,
+          "profile_join_attempts": 12327,
+          "profile_join_support_ms": 130.263022,
+          "profile_route_solver_ms": 2896.082773,
+          "profile_self_support_ms": 352.036621,
+          "profile_solver_attempts": 404,
+          "rejected_traversal_reasons": {
+            "route_envelope_overlap_hybrid_support_envelope": 182,
+            "self_support_overlap": 127,
+            "slope_roof_forward_slope_envelope_empty": 2
+          },
+          "remnants": 0,
+          "volumes": 0,
+          "walkable_length_m": 29214.6353251338
+        },
+        "region": "(1, 0)",
+        "region_sha256": "B03D35D07815B718AAC8EA5F13013A53C1E8D879AC7EC933FA05029B9B16640D",
+        "seed": 73921,
+        "valid": true
+      },
+      "source_sha256": {
+        "res://config/caves/cave_settings.tres": "9f3b687b20fab4365d95543c29c3efc210b30dbd75cd4d136e9dfabb1f15962e",
+        "res://config/world/terrain_settings.tres": "f6ab3711eea391f2ca6b887d12a82c82d99b6fed2c7a9d663c5ac026fe2b6a94",
+        "res://scripts/csharp/caves/CaveNetwork.cs": "0f8f1307a93fdca3d1f7d4371a4d1e1fe04e3d4fd307210a0413f7f250758980",
+        "res://scripts/csharp/caves/CaveRegionGrowth.cs": "6ea777792195ac7eb8ee1f3b68c5a35b33edba8d1cdea95e5173cfe8a001c425",
+        "res://scripts/csharp/caves/CaveSupportClearance.cs": "9767e05f0f4dd2ec77d99a3757b3b60176c797b354c2aa48adc13e91c23b1041",
+        "res://scripts/csharp/caves/RouteSolver.cs": "32c748da1bd909179fd08dc6d7a9a7108d5cf3f4b38805ffd1575e094b908d34",
+        "res://scripts/csharp/terrain/TerrainHeightField.cs": "005bf49838d994ff2168096f61e856116164377179a2a5ede7b7a4e8575e3202",
+        "res://scripts/csharp/terrain/TerrainMeshBuilder.cs": "9267750cfd6d20d2e9e5acb477c2d40304c3a4767be4227a98d96437d6471402",
+        "res://tools/csharp/CaveProductionPlanProfile.cs": "8282b49cd1b5bde9f8da86b675d655525f2b76cbb7c77a5aa1fcf501befc0a7c"
+      }
+    }
+  },
+  "analytical_vs_exhaustive_32_plan_comparison": [
+    {
+      "seed": 73921,
+      "region": "(-1, -2)",
+      "same_plan_sha256": true,
+      "sha256": "349DBE55E478EFC0ED7421CF380CF3BCD9AFE60406B9027B4E07D82BB2B1D37E"
+    },
+    {
+      "seed": 81840,
+      "region": "(0, -1)",
+      "same_plan_sha256": true,
+      "sha256": "1418C842D12C85EEB5F9525D4A14E15B9479F1EA9C3524C36D2F0998DD67E1D1"
+    },
+    {
+      "seed": 89759,
+      "region": "(1, 0)",
+      "same_plan_sha256": true,
+      "sha256": "D33EC81C3DD35BB7EE6C571205CA76265164EF91B57062697095A2BC24EB8EDD"
+    },
+    {
+      "seed": 97678,
+      "region": "(-1, 1)",
+      "same_plan_sha256": true,
+      "sha256": "8B5B9ACABF9C072C8F7BBFDC52A7F5E833F38EF1499D0F562D329776B29A227F"
+    },
+    {
+      "seed": 105597,
+      "region": "(0, 2)",
+      "same_plan_sha256": true,
+      "sha256": "D640266E9FE850C4C5D896980919B0BD11C040B7569FF8B36F0B0FF6CCD7637D"
+    },
+    {
+      "seed": 113516,
+      "region": "(1, -2)",
+      "same_plan_sha256": true,
+      "sha256": "AAD26904750C18F14B9F6FB27121B77285313C5AA99322F6BBD358CC9C7D96E6"
+    },
+    {
+      "seed": 121435,
+      "region": "(-1, -1)",
+      "same_plan_sha256": true,
+      "sha256": "4B5244B1C5F69313F9842EB3D1ECDCDF80C1B8D731BF1F14A843BC70E1861A0C"
+    },
+    {
+      "seed": 129354,
+      "region": "(0, 0)",
+      "same_plan_sha256": true,
+      "sha256": "BAEED7828E176A855B71993250F3B0815D174573BC2AE33EA1F0AF080D57B595"
+    },
+    {
+      "seed": 137273,
+      "region": "(1, 1)",
+      "same_plan_sha256": true,
+      "sha256": "2CF6FF351BA936C40E0A8F1CA87AD2D5BCFA0385804BB7444E6AEFE6C903B6D0"
+    },
+    {
+      "seed": 145192,
+      "region": "(-1, 2)",
+      "same_plan_sha256": true,
+      "sha256": "BB6450C2A3AED7B229676809F46E01C22BDA055DFAB2FFF66FC652647513D220"
+    },
+    {
+      "seed": 153111,
+      "region": "(0, -2)",
+      "same_plan_sha256": true,
+      "sha256": "368141AE6A329E1325377E3357D116B81E9675DA41905D022503261F070C6A33"
+    },
+    {
+      "seed": 161030,
+      "region": "(1, -1)",
+      "same_plan_sha256": true,
+      "sha256": "86FBD7121AFB3E4147B38B4F702A782882DA233AA1D9F8491D3870C7B5688C00"
+    },
+    {
+      "seed": 168949,
+      "region": "(-1, 0)",
+      "same_plan_sha256": true,
+      "sha256": "7D71C68F9D6976EF39798D12CE237A59C00D19FD6075008040B297B76AF045FF"
+    },
+    {
+      "seed": 176868,
+      "region": "(0, 1)",
+      "same_plan_sha256": true,
+      "sha256": "F330A89EAE71E86C50B3366A1EB5BEBB9B32C045EEFB96A8F9E9C49E26971B8F"
+    },
+    {
+      "seed": 184787,
+      "region": "(1, 2)",
+      "same_plan_sha256": true,
+      "sha256": "FB113783137572BA6267AA9E24F757FECCE0680C621821B61BF02F2CBA8273D0"
+    },
+    {
+      "seed": 192706,
+      "region": "(-1, -2)",
+      "same_plan_sha256": true,
+      "sha256": "390D7B9424C3B9A4D9AAA59D839C61CF63AA5216FE2E9B0A30F5D005399A9A44"
+    },
+    {
+      "seed": 200625,
+      "region": "(0, -1)",
+      "same_plan_sha256": true,
+      "sha256": "568D2B9EED928BFDD7752BA386A19D68EFEE3ACE2477FB2CFE7B429561B8B485"
+    },
+    {
+      "seed": 208544,
+      "region": "(1, 0)",
+      "same_plan_sha256": true,
+      "sha256": "5C1ADF03181774AB535DFE84AF5A2B339C0E5096B071B8C32C3C8D4896C588D7"
+    },
+    {
+      "seed": 216463,
+      "region": "(-1, 1)",
+      "same_plan_sha256": true,
+      "sha256": "ADFBF823EB89CDD75287C46582CC9E81C20033F01AF545821AD6EA842C285DD0"
+    },
+    {
+      "seed": 224382,
+      "region": "(0, 2)",
+      "same_plan_sha256": true,
+      "sha256": "F291429B13AC50777D17468A5A978922945B16368AD9EBE08FDFAE330A7FC8FB"
+    },
+    {
+      "seed": 232301,
+      "region": "(1, -2)",
+      "same_plan_sha256": true,
+      "sha256": "6DCECC41518DB4660D787EFADBF80514BEAE448025D919EB0CA38BF18FF4778B"
+    },
+    {
+      "seed": 240220,
+      "region": "(-1, -1)",
+      "same_plan_sha256": true,
+      "sha256": "2CDB776C0EFEA8E263F72EFC4EA38D2A48712512F5C42CA9599D6103E3F4959D"
+    },
+    {
+      "seed": 248139,
+      "region": "(0, 0)",
+      "same_plan_sha256": true,
+      "sha256": "FC14CF3044AFC2FDF4D71039C226C5FE1FB560F8E1DB569832DD460D7EE0BD16"
+    },
+    {
+      "seed": 256058,
+      "region": "(1, 1)",
+      "same_plan_sha256": true,
+      "sha256": "904CFBED0C571396CDD2FFF759A052BCDFD58F9A347F54AF684FD7C5C195A6D8"
+    },
+    {
+      "seed": 263977,
+      "region": "(-1, 2)",
+      "same_plan_sha256": true,
+      "sha256": "660BE947ADEACCA8F4D87341730775A350947B11A1A33886BD95C41E8C437779"
+    },
+    {
+      "seed": 271896,
+      "region": "(0, -2)",
+      "same_plan_sha256": true,
+      "sha256": "23D822EE353D6C7773AC990ED3A391D7F59A6AB49FDC934BE4F4A500A1CF64A9"
+    },
+    {
+      "seed": 279815,
+      "region": "(1, -1)",
+      "same_plan_sha256": true,
+      "sha256": "A85F255A53FBE51D3B096637A366752F5BB65A64B7DB6A1674085BE0D72EECFC"
+    },
+    {
+      "seed": 287734,
+      "region": "(-1, 0)",
+      "same_plan_sha256": true,
+      "sha256": "1C24A3123EF9648E79A5E45EFA0E6ED6006EC01B1C2A67F06076B40CD87650EA"
+    },
+    {
+      "seed": 295653,
+      "region": "(0, 1)",
+      "same_plan_sha256": true,
+      "sha256": "C70304E3C81FBB1679CF557BEEDC08012F1AA5C01AE3F0D428C3BDE6752CEDA2"
+    },
+    {
+      "seed": 303572,
+      "region": "(1, 2)",
+      "same_plan_sha256": true,
+      "sha256": "299290D4D9C45C781B8D18EE2D9C8C6CDB809F8F007B9C257A91D4F5B4DA01A7"
+    },
+    {
+      "seed": 311491,
+      "region": "(-1, -2)",
+      "same_plan_sha256": true,
+      "sha256": "B0F2BFF2F26C23EE590A2C9BC534DD3C8CEC474C86B656DB3D09B37005D17D58"
+    },
+    {
+      "seed": 319410,
+      "region": "(0, -1)",
+      "same_plan_sha256": true,
+      "sha256": "3C6DE9CD67EC2347B6FAC9956454AF561E7FE0E50E5C2E8D431CA47C0DA4F44A"
+    }
+  ]
+}

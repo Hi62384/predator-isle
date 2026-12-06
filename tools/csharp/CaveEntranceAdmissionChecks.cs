@@ -45,6 +45,14 @@ internal static class CaveEntranceAdmissionChecks
         var previewField=typeof(CaveStreamer).GetField("previewPending",fields)!;
         var capacityField=typeof(CaveStreamer).GetField("auxiliaryWorkerLimit",fields)!;
         var renderField=typeof(ChunkTerrain).GetField("committedRender",fields)!;
+        var flightType=typeof(ChunkTerrain).GetNestedType("FlightTile",BindingFlags.NonPublic)!;
+        var flights=(System.Collections.IDictionary)typeof(ChunkTerrain).GetField("flightNodes",fields)!.GetValue(host)!;
+        var displayed=new List<MeshInstance3D>();
+        var fineTopology=new TerrainRingTopology().Get(32,false,TerrainRingLayout.Mask.None);
+        using var fineArrays=new A();fineArrays.Resize((int)Mesh.ArrayType.Max);
+        fineArrays[(int)Mesh.ArrayType.Vertex]=Enumerable.Range(0,33*33).Select(i=>new Vector3(i%33,0,i/33)).ToArray();
+        fineArrays[(int)Mesh.ArrayType.Index]=fineTopology.Indices.ToArray();
+        using var fineMesh=new ArrayMesh();fineMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,fineArrays);
         typeof(ChunkTerrain).GetField("ringLayout",fields)!.SetValue(host,new TerrainRingLayout(32,1,4000));
         void PublishThrough(int lastX)
         {
@@ -56,6 +64,18 @@ internal static class CaveEntranceAdmissionChecks
                     Array.Empty<byte>(),0,0,-1,Array.Empty<byte>(),0);
             }
             renderField.SetValue(host,published);
+            flights.Clear();foreach(var node in displayed)node.Free();displayed.Clear();
+            require(!host.HasCaveRimCoverage(Column(0)),"Coarse numerical terrain alone certified an attached one-metre cave rim");
+            // The runtime now requires actual visible, unmorphed one-metre
+            // surfaces. Preserve that gate in this scheduling fixture too.
+            for(int z=-5;z<5;z++)for(int x=-5;x<(lastX+1)*5;x++)
+            {
+                var cell=new Vector2I(x,z);var patch=new TerrainRingLayout.Patch(new Vector3I(x,z,0),32,default);
+                var data=new TerrainRingMeshGeometry.Data(patch,fineTopology,fineArrays,Array.Empty<byte>(),0,0,-1,Array.Empty<byte>(),0);
+                var node=new MeshInstance3D{Mesh=fineMesh,Position=new Vector3(x*32,0,z*32)};owner.AddChild(node);displayed.Add(node);
+                var tile=Activator.CreateInstance(flightType,node,data)!;
+                flightType.GetProperty("CanonicalRim")!.SetValue(tile,true);flights.Add(cell,tile);
+            }
         }
         D Column(int x)=>new(){[new Vector2I(x,0)]=true};
         D Mouth(float x,int column)=>new(){["point"]=new Vector3(x,25,32),["columns"]=Column(column)};
@@ -185,22 +205,25 @@ internal static class CaveEntranceAdmissionChecks
         finally
         {
             previewField.SetValue(stream,false);uploadField.SetValue(stream,null);readyField.SetValue(stream,null);
+            flights.Clear();foreach(var node in displayed)node.Free();
             stream.shutdown();stream.Free();host.Free();
         }
     }
 
     private static D VerifyDeferredCanonicalRefinement(Node owner,Action<bool,string> require)
     {
-        using var saved=ResourceLoader.Load<Resource>(CaveWorkload.StartupMapPath(Vector2I.Zero),"",ResourceLoader.CacheMode.Ignore);
-        var map=GD.BytesToVar(saved.GetMeta("map").AsByteArray()).AsGodotDictionary();
-        map["baked_signature"]=saved.GetMeta("signature");map[CaveCompiledFields.BundleId]=41L;
-        var mouth=map["entrances"].AsGodotArray().Select(value=>value.AsGodotDictionary())
-            .Single(value=>CaveWorkload.EntrancePath(value["point"].AsVector3())=="res://data/caves/entrance_-131_198.res");
-        var columns=CaveWorkload.FootprintColumns(mouth,map["regions"].AsGodotArray());
+        // Fixed scheduling geometry, independent of the generator version.
+        // This fixture never accepts a cached mesh: the actual joined worker
+        // below deliberately rejects, proving the precise fallback replan.
         var expectedColumns=new[]{new Vector2I(-3,2),new Vector2I(-2,2),new Vector2I(-3,3),new Vector2I(-2,3)};
+        var heldColumns=new D();foreach(var column in expectedColumns)heldColumns[column]=true;
+        var mouth=new D{["point"]=new Vector3(-131,25,198),["region"]=new Vector2I(-1,0),["columns"]=heldColumns};
+        var map=new D{["cell"]=Vector2I.Zero,["regions"]=new A(),["connections"]=new A(),["entrances"]=new A{mouth},
+            ["baked_signature"]="fixed-deferred-admission-rectangle-v1",[CaveCompiledFields.BundleId]=41L};
+        var columns=CaveWorkload.FootprintColumns(mouth,map["regions"].AsGodotArray());
         require(columns.Keys.Select(value=>value.AsVector2I()).ToHashSet().SetEquals(expectedColumns)&&
             map["cell"].AsVector2I()==Vector2I.Zero&&mouth["region"].AsVector2I()==new Vector2I(-1,0),
-            "Deferred-preview fixture no longer represents the saved spawn and its neighboring canonical mouth");
+            "Deferred-preview fixture lost its fixed spawn and neighboring canonical rectangle");
         byte[] mapBefore=GD.VarToBytes(map),columnsBefore=GD.VarToBytes(columns);
         using var target=new Node3D{Name="DeferredEntranceSpawn",Position=new Vector3(0,45,70)};
         owner.AddChild(target);
@@ -322,7 +345,7 @@ internal static class CaveEntranceAdmissionChecks
             return new D{["fixture_scope"]=Vector2I.Zero,["mouth_home_scope"]=new Vector2I(-1,0),
                 ["mouth"]=mouth["point"],["base_tiles"]=300,["waiting_tiles"]=300,["failed_build_tiles"]=312,
                 ["fallback_added_fine_tiles"]=12,["fallback_remasked_parents"]=4,["scope_validation_unchanged"]=true,
-                ["scope"]="Actual saved-spawn geometry and signed covering request; zero-capacity intent preserves demand without refinement, and an actual joined rejected-build result forces exact live-parent fallback. This does not assert the real foreign-halo canonical build succeeds."};
+                ["scope"]="Fixed spawn/neighbor rectangle and signed preparation intent, independent of generated layout. Zero-capacity intent preserves demand without refinement; an actual joined rejected-build result forces the exact12-fine/4-parent fallback. No cached geometry acceptance is inferred."};
         }
         finally
         {

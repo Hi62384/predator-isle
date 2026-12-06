@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Linq;
+using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using PredatorIsle.Terrain;
@@ -79,6 +80,10 @@ public partial class CaveWorkload : RefCounted
     internal TerrainBiomeNoiseGpu? GpuLattice{get;set;}
     internal CaveComputePipeline? ComputePipeline{get;set;}
     internal int ComputePriority{get;set;}
+    // Live stream workers receive the host's finalized, retained snapshot.
+    // Offline callers keep their own copy unless they explicitly opt in.
+    internal bool ShareImmutableTerrainSettings{get;set;}
+    internal bool CaptureGenerationDiagnostics{get;set;}
     private bool ownsConfiguredResources,released;
     private TerrainResourceScope? configuredResources;
     internal void CancelDiscovery()
@@ -118,7 +123,7 @@ public partial class CaveWorkload : RefCounted
         configuredResources.Retain(terrain_settings);configuredResources.Retain(caves);
         mapSignature=null;_water_cache.Clear();discovery=null;
         configuration = configuredResources.Retain(caves.DuplicateDeep(Resource.DeepDuplicateMode.All)); _seed = seed_value; _regions = new();
-        var nativeBuilder=new TerrainMeshBuilder{settings=terrain_settings.DuplicateDeep(Resource.DeepDuplicateMode.All),world_seed=seed_value,water_level=water};
+        var nativeBuilder=new TerrainMeshBuilder{settings=ShareImmutableTerrainSettings?terrain_settings:terrain_settings.DuplicateDeep(Resource.DeepDuplicateMode.All),world_seed=seed_value,water_level=water};
         nativeBuilder._configure_noise();builder=nativeBuilder;
         network = new CaveNetwork(); network.configure(Height, new Callable(builder, "get_water_surface_height"), seed_value, CaveDepthLimit.FromSettings(configuration));
         network.EntrancesPerRegion=Math.Clamp((int)Number("entrances_per_region"),1,24);
@@ -231,7 +236,7 @@ public partial class CaveWorkload : RefCounted
     internal static string EntrancePath(Vector3 mouth) => $"res://data/caves/entrance_{Mathf.RoundToInt(mouth.X)}_{Mathf.RoundToInt(mouth.Z)}.res";
     // Revision 2 uses the canonical clamped empty-bin portal field for
     // both CPU extraction and GPU frontier parity. Reject old baked cells.
-    internal const int EntranceGeometryRevision=3;
+    internal const int EntranceGeometryRevision=4;
     internal static bool HasCurrentEntranceGeometry(Resource resource)
     {
         var revision=resource.GetMeta("geometry_revision",0);
@@ -671,7 +676,7 @@ public partial class CaveWorkload : RefCounted
     {
         if (field != null) { ClearSurface(); field.Set("include_surface_air", false); field.Set("opening_rock_cover", 6.0); }
         _last_frontiers = new(); _last_biome_ids = new(); _last_valid = true;
-        mesher.capture_boundary_values=capture_frontiers;mesher.GpuLattice=GpuLattice;mesher.ComputePipeline=ComputePipeline;mesher.ComputePriority=ComputePriority;
+        mesher.capture_boundary_values=capture_frontiers;mesher.GpuLattice=ComputePipeline is null?GpuLattice:null;mesher.ComputePipeline=ComputePipeline;mesher.ComputePriority=ComputePriority;mesher.CaptureComputeDiagnostics=CaptureGenerationDiagnostics||configuration is SharedCaveSettings {cave_diagnostics_enabled:true};
     }
     private A FinishInterior(A arrays,Vector3I key,bool capture_frontiers)
     {
@@ -700,14 +705,32 @@ public partial class CaveWorkload : RefCounted
     }
     internal async Task<D> BuildCellAsync(Vector3I key,CancellationToken token)
     {
+        long cellStarted=Stopwatch.GetTimestamp();
         bool capture=Enabled("seal_stream_frontiers");
-        await Task.Run(()=>{using var cancellation=CaveJobCancellation.Enter(token);token.ThrowIfCancellationRequested();PrepareInterior(capture);},token).ConfigureAwait(false);
+        bool diagnostics=CaptureGenerationDiagnostics||configuration is SharedCaveSettings {cave_diagnostics_enabled:true};
+        D? preparationReport=diagnostics?new D():null;
+        await Task.Run(()=>
+        {
+            using var cancellation=CaveJobCancellation.Enter(token);token.ThrowIfCancellationRequested();
+            var measurement=new CaveWorkerMeasurement(diagnostics);
+            try{PrepareInterior(capture);}finally{measurement.Write(preparationReport,"cell_setup");}
+        },token).ConfigureAwait(false);
         var raw=field is null?new A():await mesher.BuildAsync(field,key,2,token).ConfigureAwait(false);
         return await Task.Run(()=>
         {
             using var cancellation=CaveJobCancellation.Enter(token);token.ThrowIfCancellationRequested();
+            var report=mesher.ComputeReport;
+            if(preparationReport is not null)foreach(var pair in preparationReport)report[pair.Key]=pair.Value;
+            long interiorStarted=Stopwatch.GetTimestamp();var interiorMeasurement=new CaveWorkerMeasurement(diagnostics);
             var arrays=field is null?raw:FinishInterior(raw,key,capture);
-            var product=FinishCell(key,arrays);product["generation"]=mesher.ComputeReport;return product;
+            double interiorMilliseconds=Stopwatch.GetElapsedTime(interiorStarted).TotalMilliseconds;
+            interiorMeasurement.Write(report,"frontiers_decorations_and_biomes");
+            long productStarted=Stopwatch.GetTimestamp();var productMeasurement=new CaveWorkerMeasurement(diagnostics);
+            var product=FinishCell(key,arrays);productMeasurement.Write(report,"water_features_and_collision_arrays");
+            report["finish_interior_ms"]=interiorMilliseconds;
+            report["finish_cell_ms"]=Stopwatch.GetElapsedTime(productStarted).TotalMilliseconds;
+            report["total_cell_ms"]=Stopwatch.GetElapsedTime(cellStarted).TotalMilliseconds;
+            product["generation"]=report;return product;
         },token).ConfigureAwait(false);
     }
     private D FinishCell(Vector3I key,A arrays)

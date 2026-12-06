@@ -133,11 +133,12 @@
     "scope": "Production 2m mesh and collision-source triangles; oriented-manifold topology, field approximation, exact seam cuts and frontier collision outlines. This does not exercise the live physics server.",
     "triangles": 71721
   },
-  "compiled_source_sha256": {
+  "reported_source_sha256": {
     "scripts/csharp/caves/CaveMesher.Portal.cs": "aa0f78adffebfd7fc69c5cc87314a8d7543dbea346fb5d8f52866acc5f74c10e",
     "scripts/csharp/caves/PortalCaveMesher.cs": "9c427f9e887444f0a8f7946565a325ce81f1622b5026b6b0d93f3cda496a9464",
     "scripts/csharp/caves/CaveMeshRelaxation.cs": "87302071febc304b830ba4d08e4a378fbf9402b61e081122b544e790d2cb2f0c",
     "scripts/csharp/caves/CaveMeshRelaxation.Canonical.cs": "f6c5c20db8388bbe1b4c2fae64056bcaae17d89e41e04f9dbd3e6790f52fb73a",
     "tools/csharp/CaveCanonicalBoundaryCheck.cs": "b6d9cfd866dd1db707b617ef7091f39cf8ccfb1d05b998db440a0b5b47f573ae"
-  }
+  },
+  "source_identity_note": "Source hashes were collected by the report writer during development; they are not proof of a frozen source-to-assembly build. The on-disk PE module identity did match the executed assembly."
 }

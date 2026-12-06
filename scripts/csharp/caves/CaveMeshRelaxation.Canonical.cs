@@ -39,20 +39,16 @@ internal sealed partial class CaveMeshRelaxation
         static (int,int) Edge(int a,int b)=>a<b?(a,b):(b,a);
         // Only candidate edges need adjacency. A single complete traversal
         // fills this small map; unaffected portal faces allocate no entries.
-        var adjacent=new Dictionary<(int,int),(int First,int Second)>();
+        var adjacent=new Dictionary<(int,int),HashSet<int>>();
         foreach(int i in candidates)
         {
-            var face=faces[i];adjacent.TryAdd(Edge(face.A,face.B),(-1,-1));
-            adjacent.TryAdd(Edge(face.B,face.C),(-1,-1));adjacent.TryAdd(Edge(face.C,face.A),(-1,-1));
+            var face=faces[i];adjacent.TryAdd(Edge(face.A,face.B),new());
+            adjacent.TryAdd(Edge(face.B,face.C),new());adjacent.TryAdd(Edge(face.C,face.A),new());
         }
         void Link(int a,int b,int index,bool add)
         {
-            var key=Edge(a,b);if(!adjacent.TryGetValue(key,out var pair))return;
-            if(add)
-            {if(pair.First<0)pair.First=index;else if(pair.First!=index)pair.Second=index;}
-            else
-            {if(pair.First==index)pair.First=-1;if(pair.Second==index)pair.Second=-1;}
-            adjacent[key]=pair;
+            var key=Edge(a,b);if(!adjacent.TryGetValue(key,out var incidence))return;
+            if(add)incidence.Add(index);else incidence.Remove(index);
         }
         void Links(Face face,int index,bool add)
         {Link(face.A,face.B,index,add);Link(face.B,face.C,index,add);Link(face.C,face.A,index,add);}
@@ -70,7 +66,14 @@ internal sealed partial class CaveMeshRelaxation
                 for(int edge=0;edge<3;edge++)
                 {
                     int u=ids[edge],v=ids[(edge+1)%3],w=ids[(edge+2)%3];
-                    var pair=adjacent[Edge(u,v)];int other=pair.First==i?pair.Second:pair.First;
+                    // A previous flip can leave either incident face first in
+                    // the set. Keep the actual incidence, including transient
+                    // collapsed-edge multiplicity, instead of overwriting a
+                    // two-slot pair and later mistaking its empty slot for a
+                    // missing neighbour.
+                    var incidence=adjacent[Edge(u,v)];int other=-1;
+                    if(incidence.Count!=2||!incidence.Contains(i))continue;
+                    foreach(int index in incidence)if(index!=i)other=index;
                     if(other<0||_discardedFaces.Contains(other)||!DirectedEdge(faces[other],v,u,out int d)||d==w)continue;
                     var pu=corners[u].Adjusted;var pv=corners[v].Adjusted;var pw=corners[w].Adjusted;var pd=corners[d].Adjusted;
                     if(!IsTerrain(d,pd))continue;

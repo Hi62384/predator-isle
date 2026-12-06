@@ -152,6 +152,31 @@ internal static class TerrainResourceScopeChecks
             held.Clear();GC.KeepAlive(workload);
         }
 
+        // Live cave workers borrow the same finalized terrain snapshot as
+        // ring workers. Each retains it independently; disposing one consumer
+        // must not invalidate the other's sampler or the terrain owner.
+        long beforeShared=source.GetReferenceCount();
+        var sharedNumbers=new Sample(source,"",ReadNumbers(source));
+        using(var first=new CaveWorkload{ShareImmutableTerrainSettings=true})
+        using(var second=new CaveWorkload{ShareImmutableTerrainSettings=true})
+        {
+            require(first.configure(source,caves,73921,0)&&second.configure(source,caves,73921,0),
+                "Shared immutable cave terrain configuration failed");
+            var one=(TerrainMeshBuilder)first.builder;var two=(TerrainMeshBuilder)second.builder;
+            require(one.settings.GetInstanceId()==source.GetInstanceId()&&two.settings.GetInstanceId()==source.GetInstanceId()&&
+                one.GetInstanceId()!=two.GetInstanceId(),"Shared cave workers copied the terrain snapshot or aliased their samplers");
+            var points=new[]{new Vector2(-151.25f,204.5f),new Vector2(2681.75f,573.25f),new Vector2(4096.5f,-8192.25f)};
+            var expected=points.Select(p=>one._sample_normal_height(p.X,p.Y)).ToArray();
+            first.Dispose();ForceGc();
+            for(int index=0;index<points.Length;index++)
+                require(two._sample_normal_height(points[index].X,points[index].Y)==expected[index],
+                    "Disposing a shared cave worker changed another worker's exact terrain samples");
+            Verify(sharedNumbers,require);
+        }
+        ForceGc();
+        require(source.GetReferenceCount()==beforeShared&&GodotObject.IsInstanceValid(source),
+            "Shared cave worker teardown leaked or destroyed the terrain snapshot");
+
         var firstSnapshot=inputs.Retain(source.DuplicateDeep(Resource.DeepDuplicateMode.All));
         var nextSnapshot=inputs.Retain(replacement.DuplicateDeep(Resource.DeepDuplicateMode.All));
         var terrain=new ChunkTerrain{settings=source,_settings_snapshot=firstSnapshot,nested_rings=false};
@@ -179,7 +204,7 @@ internal static class TerrainResourceScopeChecks
             if(GodotObject.IsInstanceValid(terrain))terrain.Free();
             inputs.Dispose();firstSnapshot.Dispose();nextSnapshot.Dispose();
         }
-        return new D{["native_collection_holds_disposed_workers"]=true,["cave_owned_objects_released"]=owned.Count,
+        return new D{["native_collection_holds_disposed_workers"]=true,["cave_owned_objects_released"]=owned.Count,["shared_terrain_snapshot_owners"]=2,
             ["detached_reconfiguration_releases_previous_graph"]=true,["detached_terrain_free_releases_sampler"]=true};
     }
 

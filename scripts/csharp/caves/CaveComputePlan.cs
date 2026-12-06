@@ -29,7 +29,7 @@ internal sealed class CaveComputePlan
 
     private static CaveComputePlan? Reject(string why,out string reason){reason=why;return null;}
 
-    internal static CaveComputePlan? Create(CaveField field,Vector3 origin,int row,float step,out string reason,bool computeNormals=true)
+    internal static CaveComputePlan? Create(CaveField field,Vector3 origin,int row,float step,out string reason,bool computeNormals=true,bool refineCrossings=true)
     {
         reason="";long started=Stopwatch.GetTimestamp();
         // Surface ownership, exact lake shores, custom callbacks and legacy
@@ -50,7 +50,10 @@ internal sealed class CaveComputePlan
         var packed=new List<Vector4>(HeaderVectors+BinCount+1024);
         for(int i=0;i<HeaderVectors+BinCount;i++)packed.Add(Vector4.Zero);
         var unique=new List<int>();var remap=new Dictionary<int,int>();var references=new List<int>();
-        bool localChambers=false,refine=false;
+        bool localRelief=false,refine=false;
+        if(refineCrossings)
+            for(int i=0;i<field.Kinds.Count;i++)
+                if(field.Kinds[i] is 4 or 5 or 7&&field.Styles[i]>=8){refine=true;break;}
         for(int z=0;z<BinsPerAxis;z++)for(int y=0;y<BinsPerAxis;y++)for(int x=0;x<BinsPerAxis;x++)
         {
             CaveJobCancellation.Checkpoint();
@@ -62,14 +65,21 @@ internal sealed class CaveComputePlan
                     {
                         id=unique.Count;remap.Add(index,id);unique.Add(index);
                         if(field.Kinds[index]==3)return Reject("Legacy bridge vault requires canonical CPU extraction",out reason);
-                        localChambers|=field.Kinds[index]==2;
-                        refine|=field.Kinds[index] is 4 or 5 or 7&&field.Styles[index]>=8;
+                        if(field.Kinds[index]==2)
+                        {
+                            if(field.RegionalFloorRelief.TryGetValue(index,out var regional))
+                            {foreach(var relief in regional)localRelief|=relief.Value>0;}
+                            else localRelief|=field.floor_relief.Count>0;
+                        }
                     }
                     references.Add(id);
+                    if((references.Count&255)==0)CaveJobCancellation.Checkpoint();
+                    if((long)(HeaderVectors+BinCount+row*row)*16+unique.Count*96L+references.Count*4L>MaximumInputBytes)
+                        return Reject("Cell spatial input exceeds the bounded compute memory budget",out reason);
                 }
             packed[HeaderVectors+x+BinsPerAxis*(y+BinsPerAxis*z)]=new Vector4(begin,references.Count-begin,0,0);
         }
-        if(localChambers&&field.floor_relief.Count>0)
+        if(localRelief)
             return Reject("Biome chamber floor relief requires canonical CPU extraction",out reason);
         foreach(var raw in field.precise_shores)
         {
@@ -156,4 +166,7 @@ internal sealed class CaveComputePlan
 }
 
 internal sealed record CaveComputeProduct(byte[] Vertices,int VertexCount,double QueueMilliseconds,
-    double DispatchMilliseconds,double ReadbackMilliseconds,long TransferBytes);
+    double DispatchMilliseconds,double ReadbackMilliseconds,long TransferBytes,double GpuMilliseconds=double.NaN,
+    double DispatchCpuMilliseconds=double.NaN,long DispatchAllocatedBytes=0);
+
+internal sealed record CaveComputeResponse(CaveComputeProduct? Product,string FallbackReason);

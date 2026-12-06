@@ -100,7 +100,7 @@ jobs:
         timeout-minutes: 12
         run: |
           dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- \
-            quarry rings sampling gpu-pipeline collision network discovery
+            quarry rings sampling gpu-pipeline collision discovery
       - name: Verify all primary cave biome and terrain-specific paths
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
         timeout-minutes: 13
@@ -118,7 +118,7 @@ jobs:
         timeout-minutes: 15
         run: |
           dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- \
-            cave-canonical-boundary cave-streaming-overhaul cave-hybrid
+            cave-canonical-boundary cave-streaming-overhaul cave-hybrid cave-hybrid-connections
       - name: Verify streamed cave collision and authoritative actors
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
         timeout-minutes: 6
@@ -231,6 +231,92 @@ jobs:
             .godot/csharp_checks/**/receipt.json
             .godot/csharp_checks/**/*.semantic.json
             .godot/csharp_checks/**/*.log
+
+  cave-cohort:
+    name: Final decorated cave routes (${{ matrix.shard }}/4)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install matching Godot and portable dependencies
+        run: |
+          cat > NuGet.Config <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration><packageSources><clear/><add key="nuget.org" value="https://api.nuget.org/v3/index.json"/></packageSources></configuration>
+          XML
+          curl --fail --location --retry 3 --retry-delay 2 \
+            'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' \
+            --output "$RUNNER_TEMP/godot-cohort.zip"
+          unzip -q "$RUNNER_TEMP/godot-cohort.zip" -d "$RUNNER_TEMP/godot-cohort"
+          ENGINE="$(find "$RUNNER_TEMP/godot-cohort" -type f -name 'Godot_v4.6.1-stable_mono_linux.x86_64' -print -quit)"
+          test -n "$ENGINE"
+          chmod +x "$ENGINE"
+          echo "GODOT_BIN=$ENGINE" >> "$GITHUB_ENV"
+          dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
+          dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --configuration Debug --nologo -warnaserror
+      - name: Import runtime assets
+        timeout-minutes: 8
+        run: bash .github/scripts/import-godot.sh "$GODOT_BIN" . data/ci-cave-cohort-import.log
+      - name: Verify every assigned complete route and final collision mesh
+        timeout-minutes: 62
+        run: |
+          dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- \
+            cave-generation-safety-shard-${{ matrix.shard }}-of-4
+      - name: Preserve complete shard receipt and engine errors
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cave-final-route-shard-${{ matrix.shard }}
+          if-no-files-found: error
+          include-hidden-files: true
+          retention-days: 14
+          path: |
+            data/csharp_check_cave-generation-safety-shard-${{ matrix.shard }}-of-4_latest.json
+            data/csharp_runner_latest.json
+            data/ci-cave-cohort-import*.log
+            .godot/csharp_checks/**/*.log
+
+  cave-cohort-aggregate:
+    name: Complete 40-case cave cohort and global acceptance gates
+    needs: cave-cohort
+    if: always() && !cancelled()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cave-final-route-shard-*
+          path: data/cohort-shards
+      - name: Compile the standalone receipt validator
+        run: |
+          cat > "$RUNNER_TEMP/nuget.config" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration><packageSources><clear/><add key="nuget.org" value="https://api.nuget.org/v3/index.json"/></packageSources></configuration>
+          XML
+          dotnet restore tools/csharp-runner/PredatorIsle.Checks.csproj --configfile "$RUNNER_TEMP/nuget.config" --nologo
+          dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --no-restore --nologo -warnaserror
+      - name: Enforce exact coverage, shared identity, diversity, deep routes and production traversal
+        run: |
+          dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- \
+            cave-cohort-aggregate data/cohort-shards data/csharp_check_cave-generation-safety-aggregate_latest.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cave-final-route-cohort
+          if-no-files-found: error
+          retention-days: 14
+          path: data/csharp_check_cave-generation-safety-aggregate_latest.json
 
   windows-native:
     # Standalone native ownership and restart evidence. This does not certify

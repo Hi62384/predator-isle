@@ -198,13 +198,14 @@ public partial class CaveMesher : RefCounted
     private Vector3 CanonicalCrossing(Vector3 a,Vector3 b,Vector3 point)
     {
         point=CanonicalPortalCrossing(a,b,point,out bool canonicalGround);
-        if(canonicalGround||!_refineGeologicalEdges)return point;
+        if(canonicalGround)return point;
+        float first=EndpointPrecision(a),last=EndpointPrecision(b);
+        if(!_refineGeologicalEdges&&Math.Max(first,last)<=1f/4096)return point;
         // At ordinary world coordinates, X may round onto a chunk plane while
         // the finer-precision Y component stays a fraction of a millimetre off
         // the shared lattice corner. The neighbouring chunk then sees an extra
         // boundary vertex/T-junction. Snap the *whole* near-endpoint crossing
         // at the endpoint's representable precision, independent of edge/chunk.
-        float first=EndpointPrecision(a),last=EndpointPrecision(b);
         if(point.DistanceSquaredTo(a)<=first*first)return a;
         if(point.DistanceSquaredTo(b)<=last*last)return b;
         return point;
@@ -301,11 +302,12 @@ public partial class CaveMesher : RefCounted
     public virtual void emit(Vector3 a, Vector3 b, Vector3 c)
     {
         var cross = (c - a).Cross(b - a);
-        if (cross.LengthSquared() == 0) return;
+        if (cross.LengthSquared() == 0 &&
+            (!SmoothSurface||a==b||b==c||c==a||!IsCanonicalTerrainPoint(a)||!IsCanonicalTerrainPoint(b)||!IsCanonicalTerrainPoint(c)))return;
         if (case_flip) { (b, c) = (c, b); cross = -cross; }
         if (SmoothSurface)
         {
-            _relaxation.Add(a, b, c, cross);
+            _relaxation.Add(a, b, c, cross,Field is PortalCaveField {CanonicalBoundary:true,include_surface_air:true});
             return;
         }
         var face = cross.Normalized();

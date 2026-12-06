@@ -1,0 +1,6607 @@
+{
+  "scope": "Contended development headless baked-entrance run before startup-cache admission correction; not a controlled performance comparison.",
+  "mode": "interior-flight=73921 cave-diagnostics",
+  "mouth": [
+    2660.906,
+    84.85639,
+    573.7095
+  ],
+  "opened_ms": 16179,
+  "terrain_to_open_ms": 15541,
+  "timing_gate_ms": 3000,
+  "timing_gate_passed": false,
+  "pipeline": {
+    "completed_cell_capacity": 128,
+    "completed_cells": [
+      {
+        "at_usec": 18548794,
+        "backend": "CPU",
+        "canonical_boundary_samples": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "compute_and_readback_ms": 0.0,
+        "fallback_reason": "Headless renderer has no compute device",
+        "gpu_vertices": 0,
+        "job_and_collection_ms": 102.812,
+        "payload_bytes": 5626,
+        "preparation_ms": 0.0,
+        "queue_ms": 0.0,
+        "readback_bytes": 0,
+        "render_thread_dispatch_ms": 0.0,
+        "spatial_references": 0,
+        "total_ms": 58.4338,
+        "unique_features": 0
+      },
+      {
+        "at_usec": 18753832,
+        "backend": "CPU",
+        "canonical_boundary_samples": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "compute_and_readback_ms": 0.0,
+        "fallback_reason": "Headless renderer has no compute device",
+        "gpu_vertices": 0,
+        "job_and_collection_ms": 201.398,
+        "payload_bytes": 170762,
+        "preparation_ms": 0.0,
+        "queue_ms": 0.0,
+        "readback_bytes": 0,
+        "render_thread_dispatch_ms": 0.0,
+        "spatial_references": 0,
+        "total_ms": 172.4554,
+        "unique_features": 0
+      }
+    ],
+    "completed_worker_capacity": 128,
+    "completed_workers": [
+      {
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "collection_wait_ms": 14.851,
+        "completed_usec": 18391047,
+        "kind": "authoritative-local",
+        "managed_allocated_bytes": 235469984,
+        "queue_wait_ms": 16.913,
+        "thread_cpu_clock": "clock_gettime(CLOCK_THREAD_CPUTIME_ID)",
+        "worker_cpu_ms": 5924.3236,
+        "worker_elapsed_ms": 10496.065
+      },
+      {
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "collection_wait_ms": 14.468,
+        "completed_usec": 20220548,
+        "kind": "entrance-part",
+        "managed_allocated_bytes": 109006200,
+        "queue_wait_ms": 1.463,
+        "thread_cpu_clock": "clock_gettime(CLOCK_THREAD_CPUTIME_ID)",
+        "worker_cpu_ms": 1352.5996,
+        "worker_elapsed_ms": 1588.855
+      },
+      {
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "collection_wait_ms": 6.908,
+        "completed_usec": 20957991,
+        "kind": "entrance-part",
+        "managed_allocated_bytes": 119652904,
+        "queue_wait_ms": 0.12,
+        "thread_cpu_clock": "clock_gettime(CLOCK_THREAD_CPUTIME_ID)",
+        "worker_cpu_ms": 1697.8436,
+        "worker_elapsed_ms": 2275.895
+      },
+      {
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "collection_wait_ms": 15.656,
+        "completed_usec": 21990765,
+        "kind": "entrance-part",
+        "managed_allocated_bytes": 121159016,
+        "queue_wait_ms": 1.376,
+        "thread_cpu_clock": "clock_gettime(CLOCK_THREAD_CPUTIME_ID)",
+        "worker_cpu_ms": 2500.697,
+        "worker_elapsed_ms": 3250.793
+      }
+    ],
+    "enabled": true,
+    "engine_process_elapsed": {
+      "p50_ms": 0.0,
+      "p95_ms": 0.0,
+      "p99_ms": 0.0,
+      "samples": 0,
+      "timer_returned_values": false,
+      "worst_ms": 0.0
+    },
+    "frame_p50_ms": 16.43,
+    "frame_p95_ms": 36.813,
+    "frame_p99_ms": 72.973,
+    "frame_samples": 820,
+    "gc_pause_ms_while_observed": 3008.352,
+    "godot_static_bytes": 435155353,
+    "main_thread_cpu": {
+      "p50_ms": 2.74,
+      "p95_ms": 8.7259,
+      "p99_ms": 28.8247,
+      "samples": 820,
+      "timer_returned_values": true,
+      "worst_ms": 345.3269
+    },
+    "managed_bytes": 194452096,
+    "thread_cpu_clock": "clock_gettime(CLOCK_THREAD_CPUTIME_ID)",
+    "timeline": [
+      {
+        "at_usec": 17752840,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 17766914,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 17781887,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 17804269,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 17824234,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 17859930,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 35.725,
+        "operation": "frame_spike"
+      },
+      {
+        "at_usec": 17859930,
+        "bytes_or_count": 1,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 17859931,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 13.7450000000003,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 17859977,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.002,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 17872403,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 17880308,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 17882602,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 17898994,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 17927381,
+        "bytes_or_count": 2,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 17927381,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 23.587,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 17927400,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 17937975,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 17956040,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 17966870,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 17987065,
+        "bytes_or_count": 1,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 17987065,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 4.77799999999979,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 17987094,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18002418,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18028146,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.002,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18065798,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 37.685,
+        "operation": "frame_spike"
+      },
+      {
+        "at_usec": 18065798,
+        "bytes_or_count": 2,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 18065798,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 27.8670000000002,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 18066982,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18070564,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.002,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18075348,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18087572,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18102085,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18120359,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.002,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18141572,
+        "bytes_or_count": 1,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 18141572,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 17.9449999999997,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 18141595,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18166940,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18171640,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18208723,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 37.107,
+        "operation": "frame_spike"
+      },
+      {
+        "at_usec": 18208723,
+        "bytes_or_count": 2,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 18208723,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 21.2470000000003,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 18208754,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18212526,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18221337,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18236419,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18254376,
+        "bytes_or_count": 1,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 18254376,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 7.85299999999961,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 18254413,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18269817,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.002,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18285424,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18315982,
+        "bytes_or_count": 2,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 18315983,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 13.7780000000002,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 18316014,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18319662,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18336783,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18360203,
+        "bytes_or_count": 1,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 18360204,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 7.41300000000001,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 18360232,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18368608,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18390007,
+        "bytes_or_count": 1,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 18390007,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 3.40999999999985,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 18390035,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18403742,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 10525.341,
+        "operation": "authoritative-local"
+      },
+      {
+        "at_usec": 18406390,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.002,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18473576,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 70.623,
+        "operation": "frame_spike"
+      },
+      {
+        "at_usec": 18473602,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18484325,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.002,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18489361,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18517503,
+        "bytes_or_count": 2,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 18517504,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 14.7719999999999,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 18517522,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18523953,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18528913,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18548079,
+        "bytes_or_count": 1,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 18548080,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 2.35800000000017,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 18548126,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 102.574,
+        "operation": "mesh"
+      },
+      {
+        "at_usec": 18551043,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.396,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18552262,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 1.218,
+        "operation": "frontier_update"
+      },
+      {
+        "at_usec": 18563316,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18578463,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18598890,
+        "bytes_or_count": 1,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 18598890,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 2.96199999999999,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 18598920,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18753740,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 154.849,
+        "operation": "frame_spike"
+      },
+      {
+        "at_usec": 18753740,
+        "bytes_or_count": 2,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 18753740,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 14.8150000000001,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 18753782,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 201.354,
+        "operation": "mesh"
+      },
+      {
+        "at_usec": 18773951,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 19.926,
+        "operation": "material"
+      },
+      {
+        "at_usec": 18774845,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 20.837,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18780567,
+        "bytes_or_count": 2,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 18780567,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 10.6790000000001,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 18781575,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.87,
+        "operation": "cell_mesh_upload"
+      },
+      {
+        "at_usec": 18781856,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.28,
+        "operation": "cell_collision_shape"
+      },
+      {
+        "at_usec": 18782192,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.335,
+        "operation": "cell_water"
+      },
+      {
+        "at_usec": 18782193,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 1.602,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18786383,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.764,
+        "operation": "cell_frontier"
+      },
+      {
+        "at_usec": 18786447,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.063,
+        "operation": "cell_mesh_finalize"
+      },
+      {
+        "at_usec": 18788076,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 2.459,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18795820,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.003,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18813712,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.002,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18829087,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.002,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18845964,
+        "bytes_or_count": 1,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 18845965,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 5.1909999999998,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 18845992,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.003,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18866313,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.002,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18881755,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.003,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18897810,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.003,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18937851,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 40.087,
+        "operation": "frame_spike"
+      },
+      {
+        "at_usec": 18938200,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.033,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18945238,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.002,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18980090,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.052,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18981512,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.002,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 18988735,
+        "bytes_or_count": 1,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 18988735,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 5.85100000000011,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 18988752,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.002,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19005463,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.003,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19021013,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.003,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19035691,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 248.869,
+        "operation": "collision_queue_and_preparation"
+      },
+      {
+        "at_usec": 19035963,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.272,
+        "operation": "collision_attach"
+      },
+      {
+        "at_usec": 19036059,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.427,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19036721,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.662,
+        "operation": "frontier_update"
+      },
+      {
+        "at_usec": 19051659,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19068553,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19088666,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19101586,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19122942,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19135148,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19151622,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19168500,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19184974,
+        "bytes_or_count": 3,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 19184974,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 1.34899999999971,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 19184994,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19214962,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19221005,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19244134,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 17.0010000000002,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 19244158,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19258057,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19269383,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19285190,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19301600,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19321034,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19334923,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19351703,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19368657,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19384912,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19404553,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19420971,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19450700,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.002,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19454801,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19468449,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19485142,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19501634,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19520003,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19538492,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19551813,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19572993,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19585340,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19602049,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19620946,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19635061,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19652469,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19668498,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19685098,
+        "bytes_or_count": 1,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 19685098,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 6.00300000000016,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 19685118,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19701718,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19718337,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19735145,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19751841,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19768664,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19785007,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19801810,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19818464,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19835185,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19851767,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19868397,
+        "bytes_or_count": 2,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 19868397,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 6.80099999999993,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 19868418,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.002,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19885125,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19901655,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19918538,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19935030,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19951772,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19968451,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 19985417,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20001837,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20018549,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20035926,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20051886,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20068344,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20087890,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20103160,
+        "bytes_or_count": 1,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 20103160,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 2.13400000000001,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 20103180,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20121015,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20136298,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20151895,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20168415,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20185601,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.002,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20201594,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20218311,
+        "bytes_or_count": 1,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 20218311,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 1.61799999999994,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 20218333,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20234976,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 1604.739,
+        "operation": "entrance-part"
+      },
+      {
+        "at_usec": 20236932,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.002,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20251782,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20268209,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20285680,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20302613,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20320518,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20335438,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20355499,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20368492,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20387711,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20403231,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20421210,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20435393,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20451683,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20470020,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20485792,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20505380,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20522148,
+        "bytes_or_count": 1,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 20522148,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 3.42900000000009,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 20522166,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20541394,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20583740,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20585105,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20586219,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20604932,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20628018,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20642056,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20653792,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20684776,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20716380,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20814475,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 98.115,
+        "operation": "frame_spike"
+      },
+      {
+        "at_usec": 20814508,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20815656,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20872015,
+        "bytes_or_count": 1,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 20872016,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 7.47600000000011,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 20872061,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20883774,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 38.257,
+        "operation": "frame_spike"
+      },
+      {
+        "at_usec": 20883824,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20885464,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20896191,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20913863,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20923552,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20945603,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20964863,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 2282.881,
+        "operation": "entrance-part"
+      },
+      {
+        "at_usec": 20965161,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 20983947,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21012475,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 35.567,
+        "operation": "frame_spike"
+      },
+      {
+        "at_usec": 21012496,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21013564,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21023193,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21045613,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.002,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21056677,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21088062,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21092858,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21106623,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21124130,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21140961,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21161064,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21192076,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21193534,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21206496,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21223259,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21244840,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21257062,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21277125,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21289966,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21309356,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21332820,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21340080,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21356982,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21383763,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21390080,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21406460,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21424895,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21440233,
+        "bytes_or_count": 1,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 21440233,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 4.52399999999989,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 21440250,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21461906,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21473169,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21492822,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21506469,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21523082,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21540956,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21556508,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21573121,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21589768,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21606626,
+        "bytes_or_count": 3,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 21606626,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.458999999999833,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 21606642,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21624257,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 6.49699999999984,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 21624272,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21640959,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21656861,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.081,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21676953,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21689840,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21706467,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21725183,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21739958,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21765122,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21777169,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21789851,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21806931,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21824485,
+        "bytes_or_count": 1,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 21824485,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 3.13900000000012,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 21824502,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21846826,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21860302,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21889318,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21902383,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21908293,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21931158,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21960243,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21969471,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21973533,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 21989702,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22006392,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 3267.79,
+        "operation": "entrance-part"
+      },
+      {
+        "at_usec": 22008345,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.002,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22016129,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          0,
+          9
+        ],
+        "milliseconds": 0.101,
+        "operation": "entrance_interior_material"
+      },
+      {
+        "at_usec": 22023621,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22024734,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          0,
+          9
+        ],
+        "milliseconds": 0.851,
+        "operation": "entrance_water"
+      },
+      {
+        "at_usec": 22024755,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          0,
+          9
+        ],
+        "milliseconds": 0.018,
+        "operation": "entrance_mesh_finalize"
+      },
+      {
+        "at_usec": 22045029,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22045156,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.036,
+        "operation": "entrance_interior_material"
+      },
+      {
+        "at_usec": 22050722,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 5.277,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22056518,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22056849,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.24,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22058411,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 1.562,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22073238,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22073578,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.252,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22088216,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 14.636,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22090429,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22090741,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.218,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22097966,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 7.225,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22106456,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22106769,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.198,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22109235,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 2.464,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22125067,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22125438,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.271,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22132198,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 6.759,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22139958,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22140318,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.216,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22142628,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 2.308,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22156548,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22156850,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.217,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22159246,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 2.394,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22184914,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22185256,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.218,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22192564,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 7.307,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22193881,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22194179,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.213,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22195831,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 1.651,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22206682,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22206930,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.158,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22206942,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.011,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22207022,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.08,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22207284,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.261,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22208032,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.747,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22208283,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.248,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22223098,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22224159,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.975,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22225051,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.888,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22240025,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22241104,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.706,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22241908,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.8,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22256688,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22257549,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.768,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22258330,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.779,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22284632,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22285775,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.773,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22285787,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.01,
+        "operation": "entrance_water"
+      },
+      {
+        "at_usec": 22285950,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.138,
+        "operation": "entrance_frontier"
+      },
+      {
+        "at_usec": 22286030,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.079,
+        "operation": "entrance_frontier"
+      },
+      {
+        "at_usec": 22286092,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.061,
+        "operation": "entrance_frontier"
+      },
+      {
+        "at_usec": 22286111,
+        "bytes_or_count": 0,
+        "cell": [
+          40,
+          1,
+          9
+        ],
+        "milliseconds": 0.018,
+        "operation": "entrance_mesh_finalize"
+      },
+      {
+        "at_usec": 22297244,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22344574,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          0,
+          8
+        ],
+        "milliseconds": 0.057,
+        "operation": "entrance_interior_material"
+      },
+      {
+        "at_usec": 22345894,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 48.666,
+        "operation": "frame_spike"
+      },
+      {
+        "at_usec": 22345909,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22345992,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          0,
+          8
+        ],
+        "milliseconds": 0.006,
+        "operation": "entrance_water"
+      },
+      {
+        "at_usec": 22345994,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          0,
+          8
+        ],
+        "milliseconds": 0.002,
+        "operation": "entrance_mesh_finalize"
+      },
+      {
+        "at_usec": 22346086,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          0,
+          9
+        ],
+        "milliseconds": 0.031,
+        "operation": "entrance_interior_material"
+      },
+      {
+        "at_usec": 22346164,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          0,
+          9
+        ],
+        "milliseconds": 0.005,
+        "operation": "entrance_water"
+      },
+      {
+        "at_usec": 22346165,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          0,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "entrance_mesh_finalize"
+      },
+      {
+        "at_usec": 22346206,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 0.023,
+        "operation": "entrance_interior_material"
+      },
+      {
+        "at_usec": 22357070,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 10.816,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22358285,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22358633,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 0.261,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22367341,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 8.706,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22368498,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22368791,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 0.205,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22371504,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 2.711,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22393128,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22393472,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 0.244,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22404501,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 11.027,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22405775,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22406089,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 0.208,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22413057,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 6.966,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22414148,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22414501,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 0.266,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22424758,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 10.254,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22436419,
+        "bytes_or_count": 1,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 22436420,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 10.4659999999999,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 22436436,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22436740,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 0.2,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22439227,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 2.485,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22454786,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22454884,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 168.76,
+        "operation": "entrance_collision_queue_and_preparation"
+      },
+      {
+        "at_usec": 22455100,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.216,
+        "operation": "entrance_collision_attach"
+      },
+      {
+        "at_usec": 22455314,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 0.207,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22462621,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 7.305,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22483995,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22484373,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 0.228,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22487093,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 2.719,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22492375,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22492696,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 0.206,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22493509,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 0.811,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22494317,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 0.805,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22501285,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22502345,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 0.867,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22503578,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 1.229,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22512646,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22514231,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 1.419,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22515114,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 0.879,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22531324,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22532330,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 0.895,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22533228,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 0.895,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22548921,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22549207,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 0.203,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22549215,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 0.007,
+        "operation": "entrance_water"
+      },
+      {
+        "at_usec": 22549321,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 0.105,
+        "operation": "entrance_frontier"
+      },
+      {
+        "at_usec": 22549337,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          8
+        ],
+        "milliseconds": 0.015,
+        "operation": "entrance_mesh_finalize"
+      },
+      {
+        "at_usec": 22549593,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.044,
+        "operation": "entrance_interior_material"
+      },
+      {
+        "at_usec": 22556362,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 6.695,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22562351,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22562779,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.234,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22565319,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 2.538,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22585441,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.002,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22585842,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.275,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22588134,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 2.29,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22601174,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22601561,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.283,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22612552,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 10.983,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22613871,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22614208,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.225,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22621019,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 6.773,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22632690,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22633179,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.211,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22648237,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 15.053,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22649353,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22649502,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 100.152,
+        "operation": "entrance_collision_queue_and_preparation"
+      },
+      {
+        "at_usec": 22649616,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.114,
+        "operation": "entrance_collision_attach"
+      },
+      {
+        "at_usec": 22649832,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.212,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22652672,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 2.839,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22662490,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22662860,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.26,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22665930,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 3.069,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22681627,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22681870,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.164,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22683987,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 2.116,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22695970,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22696281,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.171,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22699006,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 2.724,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22713306,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22713807,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.291,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22715671,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 1.848,
+        "operation": "entrance_material"
+      },
+      {
+        "at_usec": 22737797,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22737966,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.086,
+        "operation": "entrance_mesh_upload"
+      },
+      {
+        "at_usec": 22748708,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 10.74,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22749739,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22750648,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.81,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22751664,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 1.012,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22768883,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22769680,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.71,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22770566,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.882,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22786366,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22787693,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 1.193,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22788532,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.835,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22795680,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22796499,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.733,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22797602,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 1.1,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22812484,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22821022,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 8.455,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22829673,
+        "bytes_or_count": 3,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.0,
+        "operation": "garbage_collection_count"
+      },
+      {
+        "at_usec": 22829673,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 7.54100000000017,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 22829688,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22829841,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.074,
+        "operation": "entrance_collision_shape"
+      },
+      {
+        "at_usec": 22829848,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.006,
+        "operation": "entrance_water"
+      },
+      {
+        "at_usec": 22829970,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.122,
+        "operation": "entrance_frontier"
+      },
+      {
+        "at_usec": 22830024,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.05,
+        "operation": "entrance_frontier"
+      },
+      {
+        "at_usec": 22830043,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.018,
+        "operation": "entrance_mesh_finalize"
+      },
+      {
+        "at_usec": 22848946,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22862589,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 8.12199999999984,
+        "operation": "garbage_collection_pause"
+      },
+      {
+        "at_usec": 22862604,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22885330,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22895993,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22912364,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22933016,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22945866,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22962385,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22984670,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22995795,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.0,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 22995889,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 165.833,
+        "operation": "entrance_collision_queue_and_preparation"
+      },
+      {
+        "at_usec": 22996027,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.138,
+        "operation": "entrance_collision_attach"
+      },
+      {
+        "at_usec": 23156260,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 160.485,
+        "operation": "frame_spike"
+      },
+      {
+        "at_usec": 23156337,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 23171835,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 23193006,
+        "bytes_or_count": 0,
+        "cell": [
+          41,
+          1,
+          9
+        ],
+        "milliseconds": 0.001,
+        "operation": "publication_frame"
+      },
+      {
+        "at_usec": 23210935,
+        "bytes_or_count": 0,
+        "cell": [
+          0,
+          0,
+          0
+        ],
+        "milliseconds": 0.475,
+        "operation": "frontier_update"
+      }
+    ],
+    "timeline_capacity": 512,
+    "viewport_render_cpu": {
+      "p50_ms": 0.0,
+      "p95_ms": 0.0,
+      "p99_ms": 0.0,
+      "samples": 0,
+      "timer_returned_values": false,
+      "worst_ms": 0.0
+    },
+    "viewport_render_gpu": {
+      "p50_ms": 0.0,
+      "p95_ms": 0.0,
+      "p99_ms": 0.0,
+      "samples": 0,
+      "timer_returned_values": false,
+      "worst_ms": 0.0
+    },
+    "worst_frame_ms": 356.922
+  },
+  "streaming": {
+    "active_collision_frontiers": [
+      {
+        "cell": "(40, 1, 9)",
+        "face": 0
+      },
+      {
+        "cell": "(40, 1, 9)",
+        "face": 5
+      }
+    ],
+    "all_bundle_cells": [
+      "(31, -1, 15)",
+      "(31, -1, 16)",
+      "(32, -1, 15)",
+      "(32, -1, 16)",
+      "(31, -2, 15)",
+      "(32, -2, 15)",
+      "(31, -2, 16)",
+      "(32, -2, 16)",
+      "(36, -2, 16)",
+      "(36, -1, 16)",
+      "(35, -2, 16)",
+      "(35, -1, 16)",
+      "(35, -2, 17)",
+      "(36, -2, 17)",
+      "(35, -1, 17)",
+      "(36, -1, 17)",
+      "(33, -12, 14)",
+      "(32, -12, 13)",
+      "(33, -12, 13)",
+      "(32, -11, 13)",
+      "(33, -11, 13)",
+      "(32, -12, 14)",
+      "(32, -11, 14)",
+      "(33, -11, 14)",
+      "(34, -14, 9)",
+      "(35, -14, 9)",
+      "(34, -13, 9)",
+      "(35, -13, 9)",
+      "(34, -14, 8)",
+      "(35, -14, 8)",
+      "(34, -13, 8)",
+      "(35, -13, 8)",
+      "(34, -14, 10)",
+      "(35, -14, 10)",
+      "(34, -13, 10)",
+      "(35, -13, 10)",
+      "(37, -15, 17)",
+      "(36, -16, 17)",
+      "(37, -16, 17)",
+      "(36, -15, 17)",
+      "(36, -15, 12)",
+      "(36, -16, 12)",
+      "(36, -16, 13)",
+      "(36, -15, 13)",
+      "(35, -16, 12)",
+      "(35, -15, 12)",
+      "(35, -16, 13)",
+      "(35, -15, 13)",
+      "(38, -15, 12)",
+      "(38, -16, 12)",
+      "(38, -16, 13)",
+      "(38, -15, 13)",
+      "(40, -15, 11)",
+      "(40, -16, 10)",
+      "(41, -16, 10)",
+      "(40, -15, 10)",
+      "(41, -15, 10)",
+      "(40, -16, 11)",
+      "(41, -16, 11)",
+      "(41, -15, 11)",
+      "(38, -6, 11)",
+      "(39, -6, 11)",
+      "(38, -5, 11)",
+      "(39, -5, 11)",
+      "(38, -6, 12)",
+      "(39, -6, 12)",
+      "(38, -5, 12)",
+      "(39, -5, 12)",
+      "(41, 1, 8)",
+      "(41, 1, 9)",
+      "(40, 1, 9)",
+      "(40, 0, 9)",
+      "(41, 0, 9)",
+      "(40, 0, 10)",
+      "(40, 1, 10)",
+      "(39, 0, 9)",
+      "(39, 1, 9)",
+      "(39, 0, 10)",
+      "(39, 1, 10)",
+      "(38, 0, 10)",
+      "(38, 1, 10)",
+      "(38, 0, 11)",
+      "(38, 1, 11)",
+      "(37, 0, 11)",
+      "(37, 1, 11)",
+      "(37, 0, 12)",
+      "(37, 1, 12)",
+      "(36, 0, 11)",
+      "(36, 1, 11)",
+      "(36, 0, 12)",
+      "(36, 1, 12)",
+      "(35, 0, 12)",
+      "(34, 0, 12)",
+      "(34, 0, 11)",
+      "(35, 0, 11)",
+      "(33, 0, 11)",
+      "(33, 0, 12)",
+      "(32, 0, 11)",
+      "(32, 0, 12)",
+      "(31, 0, 11)",
+      "(31, 0, 12)",
+      "(30, 0, 12)",
+      "(30, -1, 12)",
+      "(30, -1, 14)",
+      "(30, -1, 15)",
+      "(33, -1, 16)",
+      "(34, -1, 16)",
+      "(33, -2, 16)",
+      "(34, -2, 16)",
+      "(37, -2, 16)",
+      "(37, -1, 16)",
+      "(38, -2, 16)",
+      "(38, -1, 16)",
+      "(37, -2, 17)",
+      "(38, -2, 17)",
+      "(37, -1, 17)",
+      "(38, -1, 17)",
+      "(41, -3, 11)",
+      "(41, -2, 11)",
+      "(41, -3, 12)",
+      "(41, -2, 12)",
+      "(41, -3, 10)",
+      "(41, -3, 9)",
+      "(40, -3, 9)",
+      "(39, -3, 9)",
+      "(39, -3, 8)",
+      "(40, -3, 8)",
+      "(38, -3, 8)",
+      "(38, -3, 7)",
+      "(37, -3, 7)",
+      "(37, -3, 6)",
+      "(36, -3, 6)",
+      "(36, -3, 7)",
+      "(36, -4, 6)",
+      "(37, -4, 6)",
+      "(34, -4, 6)",
+      "(33, -4, 6)",
+      "(33, -4, 7)",
+      "(34, -4, 7)",
+      "(33, -4, 8)",
+      "(34, -4, 8)",
+      "(33, -4, 9)",
+      "(34, -4, 9)",
+      "(33, -4, 10)",
+      "(33, -4, 11)",
+      "(33, -5, 10)",
+      "(33, -5, 11)",
+      "(33, -4, 12)",
+      "(33, -5, 12)",
+      "(32, -5, 11)",
+      "(32, -4, 11)",
+      "(32, -5, 12)",
+      "(32, -4, 12)",
+      "(32, -5, 13)",
+      "(33, -5, 13)",
+      "(32, -4, 13)",
+      "(33, -4, 13)",
+      "(32, -5, 14)",
+      "(32, -4, 14)",
+      "(32, -5, 15)",
+      "(32, -4, 15)",
+      "(32, -5, 16)",
+      "(32, -4, 16)",
+      "(31, -5, 15)",
+      "(31, -4, 15)",
+      "(31, -5, 16)",
+      "(31, -4, 16)",
+      "(31, -5, 17)",
+      "(32, -5, 17)",
+      "(33, -5, 17)",
+      "(34, -5, 17)",
+      "(35, -5, 17)",
+      "(35, -6, 17)",
+      "(36, -5, 17)",
+      "(36, -6, 17)",
+      "(36, -5, 16)",
+      "(36, -6, 16)",
+      "(37, -5, 16)",
+      "(37, -5, 17)",
+      "(37, -6, 16)",
+      "(37, -6, 17)",
+      "(38, -5, 16)",
+      "(38, -5, 17)",
+      "(38, -6, 16)",
+      "(38, -6, 17)",
+      "(38, -6, 15)",
+      "(38, -5, 15)",
+      "(38, -6, 14)",
+      "(38, -5, 14)",
+      "(38, -6, 13)",
+      "(38, -5, 13)",
+      "(38, -6, 10)",
+      "(39, -6, 10)",
+      "(39, -6, 9)",
+      "(40, -6, 9)",
+      "(40, -6, 10)",
+      "(40, -6, 8)",
+      "(41, -6, 8)",
+      "(41, -6, 9)",
+      "(41, -6, 7)",
+      "(32, -7, 6)",
+      "(33, -7, 6)",
+      "(32, -7, 7)",
+      "(32, -8, 7)",
+      "(33, -7, 7)",
+      "(33, -8, 7)",
+      "(32, -7, 8)",
+      "(33, -7, 8)",
+      "(32, -8, 8)",
+      "(33, -8, 8)",
+      "(34, -8, 8)",
+      "(34, -7, 8)",
+      "(33, -8, 9)",
+      "(34, -8, 9)",
+      "(33, -7, 9)",
+      "(34, -7, 9)",
+      "(34, -8, 10)",
+      "(34, -7, 10)",
+      "(34, -8, 11)",
+      "(34, -7, 11)",
+      "(34, -8, 12)",
+      "(34, -7, 12)",
+      "(34, -8, 13)",
+      "(34, -7, 13)",
+      "(35, -8, 12)",
+      "(35, -7, 12)",
+      "(35, -8, 13)",
+      "(35, -7, 13)",
+      "(35, -8, 14)",
+      "(36, -8, 14)",
+      "(35, -8, 15)",
+      "(36, -8, 15)",
+      "(36, -8, 16)",
+      "(36, -8, 17)",
+      "(37, -8, 17)",
+      "(41, -9, 17)",
+      "(41, -8, 17)",
+      "(41, -9, 13)",
+      "(41, -10, 13)",
+      "(41, -9, 12)",
+      "(41, -10, 12)",
+      "(40, -9, 12)",
+      "(40, -9, 13)",
+      "(40, -10, 12)",
+      "(40, -9, 11)",
+      "(40, -10, 11)",
+      "(39, -9, 11)",
+      "(39, -10, 11)",
+      "(39, -9, 10)",
+      "(40, -9, 10)",
+      "(39, -10, 10)",
+      "(39, -10, 9)",
+      "(39, -9, 9)",
+      "(40, -10, 9)",
+      "(40, -9, 9)",
+      "(40, -10, 10)",
+      "(39, -10, 8)",
+      "(40, -10, 8)",
+      "(39, -9, 8)",
+      "(40, -9, 8)",
+      "(40, -10, 7)",
+      "(40, -9, 7)",
+      "(40, -10, 6)",
+      "(36, -10, 6)",
+      "(37, -10, 6)",
+      "(35, -10, 6)",
+      "(33, -10, 6)",
+      "(34, -10, 6)",
+      "(33, -11, 6)",
+      "(34, -11, 6)",
+      "(33, -11, 7)",
+      "(33, -10, 7)",
+      "(32, -11, 6)",
+      "(32, -10, 6)",
+      "(32, -11, 7)",
+      "(32, -10, 7)",
+      "(32, -11, 8)",
+      "(32, -10, 8)",
+      "(31, -11, 7)",
+      "(31, -10, 7)",
+      "(31, -11, 8)",
+      "(31, -10, 8)",
+      "(30, -11, 8)",
+      "(30, -10, 8)",
+      "(30, -11, 9)",
+      "(30, -10, 9)",
+      "(30, -12, 15)",
+      "(30, -11, 15)",
+      "(30, -12, 16)",
+      "(30, -11, 16)",
+      "(31, -12, 15)",
+      "(31, -11, 15)",
+      "(30, -12, 14)",
+      "(31, -12, 14)",
+      "(30, -11, 14)",
+      "(31, -11, 14)",
+      "(34, -12, 14)",
+      "(34, -12, 13)",
+      "(35, -12, 13)",
+      "(35, -12, 14)",
+      "(36, -12, 13)",
+      "(36, -12, 12)",
+      "(37, -12, 12)",
+      "(37, -12, 13)",
+      "(38, -12, 12)",
+      "(39, -12, 12)",
+      "(38, -12, 11)",
+      "(39, -12, 11)",
+      "(40, -12, 11)",
+      "(40, -12, 12)",
+      "(39, -13, 11)",
+      "(40, -13, 11)",
+      "(40, -13, 12)",
+      "(41, -12, 11)",
+      "(41, -12, 12)",
+      "(41, -13, 11)",
+      "(41, -13, 12)",
+      "(41, -13, 13)",
+      "(41, -12, 13)",
+      "(41, -14, 8)",
+      "(41, -13, 8)",
+      "(40, -14, 8)",
+      "(40, -13, 8)",
+      "(40, -14, 7)",
+      "(40, -13, 7)",
+      "(39, -14, 7)",
+      "(39, -13, 7)",
+      "(39, -14, 8)",
+      "(39, -13, 8)",
+      "(38, -14, 7)",
+      "(38, -13, 7)",
+      "(38, -14, 8)",
+      "(38, -13, 8)",
+      "(37, -14, 7)",
+      "(37, -13, 7)",
+      "(37, -14, 8)",
+      "(37, -13, 8)",
+      "(36, -14, 8)",
+      "(36, -14, 9)",
+      "(37, -14, 9)",
+      "(33, -14, 9)",
+      "(33, -14, 10)",
+      "(32, -14, 9)",
+      "(32, -14, 8)",
+      "(31, -14, 8)",
+      "(31, -14, 9)",
+      "(31, -15, 8)",
+      "(31, -14, 7)",
+      "(31, -15, 7)",
+      "(30, -14, 7)",
+      "(30, -14, 8)",
+      "(30, -15, 7)",
+      "(30, -15, 8)",
+      "(30, -15, 15)",
+      "(30, -15, 16)",
+      "(31, -15, 16)",
+      "(30, -15, 17)",
+      "(31, -15, 17)",
+      "(35, -15, 17)",
+      "(38, -15, 17)",
+      "(39, -15, 17)",
+      "(38, -15, 16)",
+      "(37, -15, 16)",
+      "(37, -15, 15)",
+      "(38, -15, 15)",
+      "(37, -15, 14)",
+      "(36, -15, 14)",
+      "(36, -15, 15)",
+      "(36, -15, 11)",
+      "(36, -15, 10)",
+      "(35, -15, 10)",
+      "(35, -15, 11)",
+      "(35, -15, 9)",
+      "(34, -15, 9)",
+      "(34, -15, 10)",
+      "(34, -15, 8)",
+      "(33, -15, 8)",
+      "(33, -15, 7)",
+      "(34, -15, 7)",
+      "(33, -15, 6)",
+      "(34, -15, 6)",
+      "(35, -15, 6)",
+      "(35, -15, 7)",
+      "(35, -15, 8)",
+      "(36, -15, 9)",
+      "(37, -15, 10)",
+      "(37, -15, 11)",
+      "(38, -15, 11)",
+      "(37, -15, 12)",
+      "(39, -15, 12)",
+      "(39, -15, 13)",
+      "(39, -15, 14)",
+      "(39, -15, 15)",
+      "(40, -15, 15)",
+      "(39, -15, 16)",
+      "(40, -15, 16)",
+      "(40, -15, 17)",
+      "(40, -15, 14)",
+      "(40, -15, 13)",
+      "(40, -15, 12)",
+      "(40, -15, 9)",
+      "(41, -15, 9)",
+      "(39, -15, 9)",
+      "(38, -15, 9)",
+      "(37, -15, 9)",
+      "(37, -15, 8)",
+      "(38, -15, 8)",
+      "(36, -15, 8)",
+      "(36, -15, 7)",
+      "(37, -15, 7)",
+      "(38, -15, 7)",
+      "(39, -15, 7)",
+      "(40, -15, 7)",
+      "(41, -15, 7)",
+      "(41, -15, 8)",
+      "(41, -16, 9)",
+      "(41, -15, 12)",
+      "(41, -16, 12)",
+      "(41, -15, 13)",
+      "(41, -16, 13)",
+      "(41, -15, 14)",
+      "(41, -16, 14)",
+      "(41, -15, 15)",
+      "(41, -16, 15)",
+      "(39, -16, 17)",
+      "(40, -16, 17)",
+      "(41, -15, 17)",
+      "(41, -16, 17)",
+      "(41, -15, 16)",
+      "(40, -16, 16)",
+      "(41, -16, 16)",
+      "(30, -16, 17)",
+      "(30, -16, 16)",
+      "(30, -16, 15)",
+      "(30, -15, 12)",
+      "(30, -15, 13)",
+      "(30, -16, 12)",
+      "(30, -16, 13)",
+      "(31, -15, 12)",
+      "(31, -16, 12)",
+      "(32, -15, 12)",
+      "(32, -16, 12)",
+      "(32, -15, 11)",
+      "(32, -16, 11)",
+      "(33, -15, 11)",
+      "(33, -15, 12)",
+      "(33, -16, 11)",
+      "(33, -16, 12)",
+      "(34, -15, 11)",
+      "(34, -15, 12)",
+      "(34, -16, 11)",
+      "(34, -16, 12)",
+      "(34, -15, 13)",
+      "(35, -15, 14)",
+      "(35, -15, 15)",
+      "(33, -15, 10)",
+      "(32, -15, 10)",
+      "(32, -15, 9)",
+      "(31, -15, 9)",
+      "(30, -15, 9)",
+      "(31, -15, 6)",
+      "(32, -15, 6)",
+      "(32, -16, 6)",
+      "(33, -16, 6)",
+      "(31, -16, 6)",
+      "(30, -15, 6)",
+      "(30, -16, 6)",
+      "(30, -16, 7)",
+      "(31, -16, 7)",
+      "(39, -10, 6)",
+      "(38, -10, 6)",
+      "(36, -5, 15)",
+      "(36, -6, 15)",
+      "(36, -6, 14)",
+      "(36, -5, 14)",
+      "(35, -6, 14)",
+      "(35, -5, 14)",
+      "(35, -6, 15)",
+      "(35, -5, 15)",
+      "(35, -6, 13)",
+      "(35, -5, 13)",
+      "(33, -8, 11)",
+      "(33, -7, 11)",
+      "(32, -8, 11)",
+      "(32, -7, 11)",
+      "(37, -15, 13)",
+      "(41, -15, 6)",
+      "(41, -6, 6)",
+      "(41, -7, 6)",
+      "(41, -7, 7)",
+      "(40, -6, 6)",
+      "(40, -7, 6)",
+      "(34, -14, 7)",
+      "(34, -14, 6)",
+      "(33, -14, 6)",
+      "(30, -11, 7)",
+      "(30, -10, 7)",
+      "(30, -11, 6)",
+      "(31, -11, 6)",
+      "(30, -10, 6)",
+      "(31, -10, 6)",
+      "(32, -15, 8)",
+      "(32, -15, 7)",
+      "(39, -9, 12)",
+      "(39, -10, 12)",
+      "(39, -9, 13)",
+      "(39, -10, 13)",
+      "(38, -9, 13)",
+      "(38, -10, 13)",
+      "(36, -16, 7)",
+      "(37, -16, 7)",
+      "(36, -15, 6)",
+      "(37, -15, 6)",
+      "(36, -16, 6)",
+      "(37, -16, 6)",
+      "(31, -1, 17)",
+      "(34, -14, 11)",
+      "(35, -14, 11)",
+      "(34, -14, 12)",
+      "(35, -14, 12)",
+      "(35, -14, 13)",
+      "(36, -15, 16)",
+      "(33, -12, 15)",
+      "(33, -12, 16)",
+      "(34, -12, 16)",
+      "(33, -12, 17)",
+      "(34, -12, 17)",
+      "(34, -12, 15)",
+      "(41, -2, 6)",
+      "(41, -2, 7)"
+    ],
+    "cancelled_jobs": 0,
+    "discovery_pending": false,
+    "discovery_progress": {
+      "cached": false,
+      "forecast": false
+    },
+    "entrance_cache": {
+      "capacity_deferrals": 0,
+      "hits": 0,
+      "misses": {
+        "no canonical bake signature": 1
+      },
+      "pending": false,
+      "read_ms": 0.0,
+      "waiting_columns": 0,
+      "waiting_for_capacity": false,
+      "worst_read_ms": 0.0
+    },
+    "jobs": [
+      {
+        "elapsed_ms": 712.315,
+        "generation": 1,
+        "key": null,
+        "kind": "discovery",
+        "priority_tier": -1,
+        "stage": "idle",
+        "task_completed": false
+      },
+      {
+        "elapsed_ms": 711.762,
+        "generation": 1,
+        "key": "(40, 1, 10)",
+        "kind": "mesh",
+        "priority_tier": 3,
+        "stage": "idle",
+        "task_completed": true
+      },
+      {
+        "elapsed_ms": 711.66,
+        "generation": 1,
+        "key": "(40, 0, 10)",
+        "kind": "mesh",
+        "priority_tier": 3,
+        "stage": "idle",
+        "task_completed": true
+      },
+      {
+        "elapsed_ms": 711.612,
+        "generation": 1,
+        "key": "(39, 1, 9)",
+        "kind": "mesh",
+        "priority_tier": 3,
+        "stage": "idle",
+        "task_completed": true
+      },
+      {
+        "elapsed_ms": 533.658,
+        "generation": 1,
+        "key": "(39, 0, 9)",
+        "kind": "mesh",
+        "priority_tier": 3,
+        "stage": "idle",
+        "task_completed": true
+      },
+      {
+        "elapsed_ms": 348.313,
+        "generation": 1,
+        "key": "(39, 1, 10)",
+        "kind": "mesh",
+        "priority_tier": 3,
+        "stage": "idle",
+        "task_completed": false
+      }
+    ],
+    "last_error": "",
+    "native_collision": {
+      "active": false,
+      "completed_shapes": 39,
+      "worker_ms": 441.339334
+    },
+    "partition_readiness": {
+      "attempted_cache_only": false,
+      "attempted_columns": [
+        "(41, 8)",
+        "(41, 9)",
+        "(40, 9)"
+      ],
+      "batch": {},
+      "blocked": false,
+      "blocked_ms": 0.0,
+      "checks": 69,
+      "decision_age_ms": 4926.74,
+      "deferred_preview": false,
+      "detail_columns": [
+        "(41, 8)",
+        "(41, 9)",
+        "(40, 9)"
+      ],
+      "failed_checks": 0,
+      "generated_surface": false,
+      "generation": 1,
+      "initial_upload": {},
+      "interest": "(2660.906, 96.85639, 575.7095)",
+      "jobs": [
+        {
+          "elapsed_ms": 710.483,
+          "generation": 1,
+          "key": null,
+          "kind": "discovery",
+          "priority_tier": -1,
+          "stage": "idle",
+          "task_completed": false
+        },
+        {
+          "elapsed_ms": 709.93,
+          "generation": 1,
+          "key": "(40, 1, 10)",
+          "kind": "mesh",
+          "priority_tier": 3,
+          "stage": "idle",
+          "task_completed": true
+        },
+        {
+          "elapsed_ms": 709.828,
+          "generation": 1,
+          "key": "(40, 0, 10)",
+          "kind": "mesh",
+          "priority_tier": 3,
+          "stage": "idle",
+          "task_completed": true
+        },
+        {
+          "elapsed_ms": 709.78,
+          "generation": 1,
+          "key": "(39, 1, 9)",
+          "kind": "mesh",
+          "priority_tier": 3,
+          "stage": "idle",
+          "task_completed": true
+        },
+        {
+          "elapsed_ms": 531.826,
+          "generation": 1,
+          "key": "(39, 0, 9)",
+          "kind": "mesh",
+          "priority_tier": 3,
+          "stage": "idle",
+          "task_completed": true
+        },
+        {
+          "elapsed_ms": 346.481,
+          "generation": 1,
+          "key": "(39, 1, 10)",
+          "kind": "mesh",
+          "priority_tier": 3,
+          "stage": "idle",
+          "task_completed": false
+        }
+      ],
+      "native": {
+        "completed_shapes": 39,
+        "native_active": false,
+        "native_ms": 441.339334,
+        "pending": false,
+        "pending_cell_uploads": 0,
+        "running": 0
+      },
+      "observed": true,
+      "prepared_previous_current": false,
+      "preview_pending": false,
+      "proposed_parents": 300,
+      "protected_point": "(2660.906, 96.85639, 575.7095)",
+      "published_columns": [
+        "(41, 8)",
+        "(41, 9)",
+        "(40, 9)"
+      ],
+      "ready": true,
+      "reason": "SolidCoverage",
+      "reason_ms": 15711.007,
+      "rebuild_columns": [],
+      "rebuild_parents": 0,
+      "ring_rebind": {},
+      "ring_rebind_cancel_reasons": {},
+      "ring_rebind_cancellations": 0,
+      "ring_rebind_previous_current": false,
+      "ring_rebind_result": "Unobserved",
+      "staging_attached_cells": 0,
+      "staging_pending_cell": false,
+      "staging_pending_cell_failed": false,
+      "staging_pending_cell_ready": false,
+      "staging_remaining_cells": 0,
+      "status": "active",
+      "stopped": false,
+      "surface_build_pending": false,
+      "surface_prepared": {},
+      "surface_request": false,
+      "surface_serial": 0,
+      "surface_staging": false,
+      "terrain_partition_revision": 2,
+      "time_ms": 23932.406,
+      "worker_limit": 6
+    },
+    "pending_cells": [
+      "(39, 0, 10)",
+      "(41, -2, 7)",
+      "(38, 1, 10)",
+      "(38, 0, 10)",
+      "(41, -2, 6)",
+      "(41, -2, 11)",
+      "(38, 1, 11)"
+    ],
+    "region": "(1, 0)",
+    "resident_cells": [
+      "(41, 1, 8)",
+      "(41, 1, 9)",
+      "(40, 0, 9)",
+      "(40, 1, 9)",
+      "(41, 0, 8)",
+      "(41, 0, 9)"
+    ],
+    "surface_status": "active",
+    "underground_state": "surface",
+    "wanted_cells": [
+      "(41, 1, 8)",
+      "(41, 1, 9)",
+      "(41, 0, 9)",
+      "(40, 1, 9)",
+      "(40, 0, 9)",
+      "(40, 1, 10)",
+      "(40, 0, 10)",
+      "(39, 1, 9)",
+      "(39, 0, 9)",
+      "(39, 1, 10)",
+      "(39, 0, 10)",
+      "(41, -2, 7)",
+      "(38, 1, 10)",
+      "(38, 0, 10)",
+      "(41, -2, 6)",
+      "(41, -2, 11)",
+      "(38, 1, 11)",
+      "(38, 0, 11)",
+      "(41, -3, 9)",
+      "(40, -3, 8)",
+      "(40, -3, 9)",
+      "(41, -3, 10)",
+      "(39, -3, 8)",
+      "(39, -3, 9)",
+      "(41, -2, 12)"
+    ],
+    "worker_limit": 6
+  },
+  "cache": {
+    "bytes": 0,
+    "compiled_builds": 1,
+    "compiled_entries": 2,
+    "compiled_hits": 5,
+    "hits": 0,
+    "local_bytes": 1965752,
+    "misses": 1,
+    "regional_bytes": 1397946
+  }
+}

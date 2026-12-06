@@ -52,6 +52,10 @@ internal static class CaveMeshPartitions
         for(int index=0;index<source.Length;index++)
             original.AsSpan(checked(source[index]*stride),stride).CopyTo(bytes.AsSpan(index*stride,stride));
         var result=atlas.Duplicate();result["height"]=rows;result["bytes"]=bytes;result["vertices"]=source.Length;
+        // These immutable classifications belong with numerical preparation,
+        // not the scene-thread texture/material upload of every surface part.
+        result["buried_vertices"]=CaveSurfacePayload.BuriedVertices(result,bytes);
+        result["grass_and_coast_only"]=CaveSurfacePayload.UsesOnlyGrassAndCoast(result,bytes);
         return result;
     }
 

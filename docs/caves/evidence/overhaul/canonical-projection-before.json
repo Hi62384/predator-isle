@@ -1,0 +1,35 @@
+{
+  "utc": "2026-12-06T22:53:46.3117346Z",
+  "assembly_identity": {
+    "hash_status": "On-disk PE module identity matches executed assembly",
+    "module_version_id": "0e3c4f7f-74a4-4fe5-94d5-1d067baa97b7",
+    "sha256": "1c4ab8947b67efed8f24cc0ed77247cd75a5d41e0713ef57e3d9a521b9da7320"
+  },
+  "passed": false,
+  "checks": 3153956,
+  "display_server": "headless",
+  "error": "System.InvalidOperationException: Canonical mountain terrain triangle is reversed or vertically folded in (-167, 0, 140): (3.006836, 26.993229, 47.993164), (3, 27.000975, 48), (3.0009766, 26.999868, 47.999023).\n   at PredatorIsle.Checks.CaveCanonicalBoundaryCheck.Require(Boolean condition, String message) in /workspace/scratch/85c85a610656/predator-isle/tools/csharp/CaveCanonicalBoundaryCheck.cs:line 20\n   at PredatorIsle.Checks.CaveCanonicalBoundaryCheck.CheckSurface(String scenario, Vector2I offsetCells) in /workspace/scratch/85c85a610656/predator-isle/tools/csharp/CaveCanonicalBoundaryCheck.cs:line 142\n   at PredatorIsle.Checks.CaveCanonicalBoundaryCheck._Ready() in /workspace/scratch/85c85a610656/predator-isle/tools/csharp/CaveCanonicalBoundaryCheck.cs:line 32",
+  "scope": "Development regression: centroid ownership fix retained all triangles and passed strict manifold inspection; the next positive projected-area check found a microscopic vertical triangle at a distant mountain diagonal. Not a final visual result.",
+  "witness_world_origin": [
+    -10688,
+    0,
+    8960
+  ],
+  "witness_local_vertices": [
+    [
+      3.0068359375,
+      26.993229,
+      47.9931640625
+    ],
+    [
+      3,
+      27.000975,
+      48
+    ],
+    [
+      3.0009765625,
+      26.999868,
+      47.9990234375
+    ]
+  ]
+}

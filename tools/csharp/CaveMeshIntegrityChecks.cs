@@ -173,7 +173,20 @@ internal static class CaveMeshIntegrityChecks
             var (a,b)=pair.Key;var incidence=pair.Value;
             bool boundary=boundaryEdge?.Invoke(a,b)==true;
             for(int axis=0;axis<3;axis++)boundary|=a[axis]==b[axis]&&(a[axis]==0||a[axis]==64);
-            if(incidence.Count>2)nonmanifold++;
+            if(incidence.Count>2)
+            {
+                nonmanifold++;
+                if(boundaryEdge is not null&&nonmanifold<=4)
+                {
+                    GD.Print($"CANONICAL_MULTIPLE_EDGE origin={origin} a={a} b={b} count={incidence.Count}");
+                    for(int at=0;at<vertices.Length;at+=3)
+                    {
+                        bool hasA=false,hasB=false;
+                        for(int k=0;k<3;k++){hasA|=vertices[at+k]==a;hasB|=vertices[at+k]==b;}
+                        if(hasA&&hasB)GD.Print($"CANONICAL_MULTIPLE_FACE a={vertices[at]} b={vertices[at+1]} c={vertices[at+2]}");
+                    }
+                }
+            }
             else if(incidence.Count==2&&incidence.Direction!=0)inconsistent++;
             else if(incidence.Count==1&&!boundary)
             {

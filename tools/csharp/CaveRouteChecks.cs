@@ -94,7 +94,20 @@ internal static class CaveRouteChecks
             {
                 var expected = oldNetwork.region(cell); var actual = newNetwork.region(cell);
                 require(GD.VarToBytes(expected).SequenceEqual(GD.VarToBytes(actual)), $"Optimized procedural cave region differs: {seed}/{cell}; {MigrationComparison.FirstDifference(expected, actual)}");
-                require(actual["valid"].AsBool(), "Cave region fixture was not admitted");
+                // Physical entrance admission intentionally rejects this one
+                // former square-layout fixture. Preserve its original seed
+                // and location, compare rejection bytes, and retain strict
+                // admission of the other five fixed regions.
+                bool expectedAdmission=seed!=17||cell!=Vector2I.Zero;
+                require(actual["valid"].AsBool()==expectedAdmission,
+                    $"Fixed cave admission changed: {seed}/{cell}, reason={actual["reason"]}");
+                if(!actual["valid"].AsBool())
+                {
+                    require(actual["reason"].AsString()=="no_dry_walk_in_entrance"&&actual["nodes"].AsGodotArray().Count==0&&
+                        actual["edges"].AsGodotArray().Count==0&&actual["entrances"].AsGodotArray().Count==0,
+                        "Rejected walk-in fixture published a partial network or changed rejection contract");
+                    continue;
+                }
                 var nodes=actual["nodes"].AsGodotArray().Select(value=>value.AsGodotDictionary()).ToDictionary(node=>node["id"].AsString());
                 var entrances=actual["entrances"].AsGodotArray();
                 require(entrances.Count<=3,"Cave region violated entrance limit");
@@ -124,9 +137,24 @@ internal static class CaveRouteChecks
             network.Set("activity", 1.0); network.Set("chamber_variety", true); network.Set("geological_morphology", true); network.Set("seepage_density", .6);
             network.Set("region_context", context); network.Set("region_decorator", decorate); network.Set("region_finalizer", finalize); network.Set("access_admission", Callable.From<D,bool>(edge => true));
         }
-        var contextualExpected = contextualReference.region(Vector2I.Zero); var contextualActual = contextualCandidate.region(Vector2I.Zero);
-        require(contextualActual["valid"].AsBool()&&contextualActual["decorated"].AsBool()&&contextualActual["finalized"].AsBool(),"Contextual graph lost admitted region or provider callbacks");
-        require(GD.VarToBytes(contextualExpected).SequenceEqual(GD.VarToBytes(contextualActual)), "Contextual cave graph/profile/seepage differs: " + MigrationComparison.FirstDifference(contextualExpected, contextualActual));
+        int contextualAdmissions=0;
+        // The original origin fixture is still checked, including safe
+        // rejection. These are the same three immutable locations used above;
+        // admitted ones must actually execute both provider callbacks.
+        foreach(var cell in new[]{Vector2I.Zero,new Vector2I(-2,3),new Vector2I(9,-3)})
+        {
+            var contextualExpected=contextualReference.region(cell);var contextualActual=contextualCandidate.region(cell);
+            require(GD.VarToBytes(contextualExpected).SequenceEqual(GD.VarToBytes(contextualActual)),
+                $"Contextual cave graph/profile/seepage differs at {cell}: "+MigrationComparison.FirstDifference(contextualExpected,contextualActual));
+            if(contextualActual["valid"].AsBool())
+            {
+                contextualAdmissions++;
+                require(contextualActual["decorated"].AsBool()&&contextualActual["finalized"].AsBool(),"Admitted contextual graph lost provider callbacks");
+            }
+            else require(contextualActual["reason"].AsString().Length>0&&!contextualActual.ContainsKey("decorated")&&!contextualActual.ContainsKey("finalized"),
+                "Rejected contextual graph executed geometry decoration or lost its reason");
+        }
+        require(contextualAdmissions>0,"Fixed contextual cohort never exercised admitted provider callbacks");
         require(contextualCandidate.half_width == 4 && contextualCandidate.headroom == 8 && contextualCandidate.flat_radius == 26, "Context overrides leaked into later regions");
         foreach (var network in new GodotObject[] { contextualReference, contextualCandidate }) network.Set("activity", -1.0);
         for (int i = 1; i < 36; i++)

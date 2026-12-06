@@ -1,0 +1,67 @@
+Godot Engine v4.6.1.stable.mono.official.14d19694e - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+CAVE_EDITOR_RESTART_PROBE waiting for editor import
+CAVE_EDITOR_PLAY cycle=0 main_scene=res://scenes/world_startup.tscn
+Godot Engine v4.6.1.stable.mono.official.14d19694e - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+Terrain startup [1]: startup scene entered
+Terrain startup journal: /home/agent/.local/share/godot/app_userdata/Predator Isle/diagnostics/terrain-startup-20261206T2331071753386Z-842.jsonl
+Terrain startup [2]: worker scripts registered
+Terrain startup [3]: shader preparation starting
+CAVE_EDITOR_CHILD phase=startup cycle=0 ready=True
+CAVE_EDITOR_STOP cycle=0 phase=startup
+CAVE_EDITOR_PLAY cycle=1 main_scene=res://scenes/world_startup.tscn
+Godot Engine v4.6.1.stable.mono.official.14d19694e - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+Terrain startup [1]: startup scene entered
+Terrain startup journal: /home/agent/.local/share/godot/app_userdata/Predator Isle/diagnostics/terrain-startup-20261206T2331147664233Z-910.jsonl
+Terrain startup [2]: worker scripts registered
+Terrain startup [3]: shader preparation starting
+Startup: terrain shaders ready in 4.61s; loading world
+Terrain startup [4]: shader preparation completed
+Terrain startup [5]: world scene loading; client
+Terrain startup [6]: terrain initialization starting
+Terrain startup [7]: configuration_ms
+Terrain startup [8]: production materials loading
+Terrain startup [9]: materials_ms
+Terrain startup [10]: surface_resources_ms
+Terrain startup [11]: initial_position_ms
+Terrain startup [12]: cave_setup_and_plan_ms
+Terrain startup [13]: terrain streaming started; seed=73921; workers=6; nested=True
+CAVE_EDITOR_CHILD phase=active-cave-workers cycle=1 ready=True
+CAVE_EDITOR_STOP cycle=1 phase=active-cave-workers
+CAVE_EDITOR_PLAY cycle=2 main_scene=res://scenes/world_startup.tscn
+Godot Engine v4.6.1.stable.mono.official.14d19694e - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+Terrain startup [1]: startup scene entered
+Terrain startup journal: /home/agent/.local/share/godot/app_userdata/Predator Isle/diagnostics/terrain-startup-20261206T2331295613885Z-989.jsonl
+Terrain startup [2]: worker scripts registered
+Terrain startup [3]: shader preparation starting
+Startup: terrain shaders ready in 3.81s; loading world
+Terrain startup [4]: shader preparation completed
+Terrain startup [5]: world scene loading; client
+Terrain startup [6]: terrain initialization starting
+Terrain startup [7]: configuration_ms
+Terrain startup [8]: production materials loading
+Terrain startup [9]: materials_ms
+Terrain startup [10]: surface_resources_ms
+Terrain startup [11]: initial_position_ms
+Terrain startup [12]: cave_setup_and_plan_ms
+Terrain startup [13]: terrain streaming started; seed=73921; workers=6; nested=True
+CAVE_EDITOR_CHILD phase=published-entrance cycle=2 ready=True
+CAVE_EDITOR_STOP cycle=2 phase=published-entrance
+CAVE_EDITOR_RESTART_PROBE PASS cycles=3 
+ERROR: EditorSettings not instantiated yet when getting setting "export/android/android_sdk_path".
+   at: _EDITOR_GET (editor/settings/editor_settings.cpp:1531)

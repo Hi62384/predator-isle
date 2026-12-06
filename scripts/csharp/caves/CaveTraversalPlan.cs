@@ -11,7 +11,7 @@ namespace PredatorIsle.Caves;
 /// features; a local query never substitutes temporary geological shapes.</summary>
 internal static class CaveTraversalPlan
 {
-    internal const int AlgorithmRevision=3;
+    internal const int AlgorithmRevision=4;
     internal const float RegionMetres=1536;
     internal const float RegionalInfluenceMetres=256;
     internal const float ConnectionBandMetres=320;

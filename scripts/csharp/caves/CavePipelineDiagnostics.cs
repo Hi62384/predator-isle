@@ -17,8 +17,10 @@ internal sealed class CavePipelineDiagnostics
     private readonly double[] mainThreadCpu=new double[1800];
     private readonly double[] renderCpu=new double[1800],renderGpu=new double[1800],processCpu=new double[1800];
     private readonly D?[] completedCells=new D?[128];
+    private readonly D?[] completedJobs=new D?[128];
     private int cursor,count,frameCursor,frameCount;
     private int cellCursor,cellCount;
+    private int jobCursor,jobCount;
     private int renderCursor,renderCount;
     private ulong previousFrame;
     private long previousCollections;
@@ -64,6 +66,15 @@ internal sealed class CavePipelineDiagnostics
         record["payload_bytes"]=product.TryGetValue("payload_bytes",out var bytes)?bytes:0L;
         completedCells[cellCursor]=record;cellCursor=(cellCursor+1)%completedCells.Length;cellCount=Math.Min(cellCount+1,completedCells.Length);
     }
+    internal void CompletedJob(string kind,Vector3I cell,D product)
+    {
+        if(!Enabled||!product.TryGetValue("worker_profile",out var raw))return;
+        var record=raw.AsGodotDictionary().Duplicate();
+        ulong completed=record["completed_usec"].AsUInt64(),now=Time.GetTicksUsec();
+        record["kind"]=kind;record["cell"]=new A{cell.X,cell.Y,cell.Z};
+        record["collection_wait_ms"]=(now>=completed?now-completed:0)/1000.0;
+        completedJobs[jobCursor]=record;jobCursor=(jobCursor+1)%completedJobs.Length;jobCount=Math.Min(jobCount+1,completedJobs.Length);
+    }
     internal void RenderFrame(double cpuMilliseconds,double gpuMilliseconds,double processMilliseconds)
     {
         if(!Enabled)return;
@@ -90,12 +101,15 @@ internal sealed class CavePipelineDiagnostics
         }
         var cells=new A();
         for(int index=0;index<cellCount;index++)cells.Add(completedCells[(cellCursor-cellCount+index+completedCells.Length)%completedCells.Length]!);
+        var jobs=new A();
+        for(int index=0;index<jobCount;index++)jobs.Add(completedJobs[(jobCursor-jobCount+index+completedJobs.Length)%completedJobs.Length]!);
         return new(){["enabled"]=Enabled,["frame_samples"]=frameCount,["frame_p50_ms"]=Percentile(.5),
             ["frame_p95_ms"]=Percentile(.95),["frame_p99_ms"]=Percentile(.99),["worst_frame_ms"]=Percentile(1),
             ["managed_bytes"]=GC.GetTotalMemory(false),["godot_static_bytes"]=OS.GetStaticMemoryUsage(),
             ["main_thread_cpu"]=RenderStatistics(mainThreadCpu,mainThreadCount),["thread_cpu_clock"]=TerrainThreadCpuClock.Source,
             ["gc_pause_ms_while_observed"]=gcPauseMilliseconds,
             ["timeline"]=timeline,["timeline_capacity"]=samples.Length,["completed_cells"]=cells,["completed_cell_capacity"]=completedCells.Length,
+            ["completed_workers"]=jobs,["completed_worker_capacity"]=completedJobs.Length,
             ["viewport_render_cpu"]=RenderStatistics(renderCpu),["viewport_render_gpu"]=RenderStatistics(renderGpu),
             ["engine_process_elapsed"]=RenderStatistics(processCpu)};
     }

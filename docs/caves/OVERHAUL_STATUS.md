@@ -67,8 +67,10 @@ Development verification (these are not final release results):
   stricter actual-opening test found transition T-junctions. The shared edge
   subdivision repair is included and under verification; it is not waived.
 - Actual compute extraction passed styles0–6 under software Vulkan. Testing
-  exposed an async readback ordering bug and loss of low seed bits during input
-  packing; both are repaired. Large-coordinate style7 parity is still pending.
+  exposed an async readback ordering bug. Bit-preserving input packing also
+  handles the field's full uint seed contract; existing production seeds were
+  masked to24 bits, so the old numeric packing was not a demonstrated production
+  seed defect. Large-coordinate style7 parity is still pending at this checkpoint.
 
 Saved bakes, complete CI, live rendered ownership and controlled performance
 comparisons remain outstanding. Main has not been merged.
@@ -133,3 +135,74 @@ This remains a recovery checkpoint. Cold latency, complete decorated traversal,
 strict large-coordinate boundary/GPU tests, actual rendered inspection, saved
 bakes, controlled performance comparisons and full CI are outstanding. Main
 has not been merged.
+
+## Fourth integration checkpoint
+
+Traversal revision 4 and world layout 31 are frozen for final geometry surveys.
+Deterministic shared border ports now join independently planned neighboring
+networks without changing their finite 320 m influence bound. The complete
+32-plan survey and the 40-pair connector survey pass; the latter measures
+5,274 m of final decorated routes with 19,050 native collision rays. The
+separate complete 32-synthetic/eight-production decorated-region survey runs
+as four immutable-assembly shards. A standalone C# merger rejects missing,
+duplicated, altered or mixed-identity receipts and applies every original
+global admission, diversity, deep-route and production-traversal gate.
+
+The canonical matrix passes 3,577,188 rendered assertions after correcting
+the mountain camera. Exact double-precision centroid ownership, complete
+edge incidence, removal of exact opposing zero-volume faces and delayed
+collinear-face repair fix the observed boundary defects without moving
+canonical coordinates. The newly translated mixed-opening/frontier case then
+exposed a degenerate face near 10 km; its investigation remains a merge gate.
+See `CANONICAL_BOUNDARY.md` and the retained red/green
+reports for measured vertex, triangle and physical collision errors.
+
+The asynchronous compute path passes 12,177 checks on frozen layout 31, with
+1,432/1,639 indexed production cells eligible (87.37%); exact roof and
+source-scoped chamber-relief cases select CPU. Sampled current production
+cells retain 27.8–79.4% of unique GPU-generated crossings after required
+face/precision corrections (the small flat chamber needs the most repairs); final relaxation, production
+normals and exact terrain/roof/shore cases remain explicit CPU work. Completed
+software-adapter timings, concurrent readbacks, cancellation, queue bounds,
+precision regressions and all fallback reasons are documented in
+`GPU_COMPUTE.md`. No physical-GPU speedup is claimed.
+
+Publication now separates material creation, mesh upload and collision-shape
+construction into distinct budgeted operations. Atlas classification runs on
+workers. Diagnostics include same-thread worker CPU/allocations, collection
+delay and optional device timestamps; the normal disabled path omits those
+measurements. Live workers safely share the retained immutable terrain
+snapshot; independent disposal and exact-sample checks pass 2,587 assertions.
+
+The first settled actual-game shallow survey passes 4,920 checks at its fixed
+eye with 99 resident cells, 95 wanted cells, no pending work and six cardinal
+rays hitting cave collision. The earlier black closures disappear once
+neighbors publish. These software-rendered views still show coarse facets and
+repeated entrance-corridor shapes; mid/deep views and broader natural-variety
+assessment remain required.
+
+All nine startup maps and six owner entrance bakes were regenerated from an
+empty cache and verified in a fresh process (226 assertions). A live profile
+then found that local discovery bypassed the startup-map check, spending
+5.924 s of worker CPU on a needless regional rebuild. The scheduling guard
+now gives the existing validated-map check its first lane. Its live latency
+rerun is pending. The observed 16.179 s contended pre-fix opening fails the
+unchanged three-second relative-to-ground gate and is retained as a failure.
+
+The graphical editor probe exposed legacy GDScript/C# type-inference errors;
+explicit return types repair those bridges. A subsequent native launch crash
+was in the test harness: Godot 4.6.1 retains quotes in its editor argument
+splitter, so the log-file argument contained literal quote characters. After
+correcting that argument, real editor Play/Stop cycles reach startup and
+active cave work and a published entrance. All three child cycles pass, but
+outer editor teardown emits an Android editor-settings access error after
+completion. Proper editor-close teardown and the final-runtime rerun remain
+pending. This is distinct from the standalone lifetime checks.
+
+This checkpoint is not a merge candidate. Final decorated coverage, new
+platform-specific layout baselines, full CI, controlled cold/warm/flight and
+revisit measurements, final editor cycles and remaining rendered surveys must
+pass before main is updated. The checkpoint explicitly requests independent
+Linux/Windows layout captures and a reproducible CI bake/verify commit on this
+development branch. That asset job refuses a changed branch head and uses a
+normal fast-forward push.
