@@ -91,6 +91,7 @@ public partial class CaveStreamer : Node3D
     private long asynchronousSerial;
     private readonly HashSet<Vector3I> changedFrontierCells=new();
     private bool localMapPending;
+    private D? deferredRegionalPromotion;
     private readonly HashSet<Vector2I> localDiscoveryOwners=new();
     private readonly CaveDiscoveryCache localMapCache=new();
     private D? localOwnerBundle;
@@ -389,11 +390,31 @@ public partial class CaveStreamer : Node3D
                 if(!localOwners.Contains(owner))return false;
         return true;
     }
+    private bool HasLocalEntranceWork=>previewPending||initialUpload is not null||
+        _surface_batch is not null||_surface_prepared is not null||_surface_staging.Count>0||_surface_request.Count>0||
+        (generatedSurface is not null&&Get(generatedSurface,"columns",new D()).AsGodotDictionary().RecursiveEqual(_detail_columns));
+    private void PromoteRegionalBundle(D data)
+    {
+        deferredRegionalPromotion=null;deferredEntrancePreview=null;_bundle=data;_surface_poll_usec=0;_last_plan=Vector3.Inf;
+        _biome_debug=_regions.description(Get(data,"cave_biome_regions",new D()).AsGodotDictionary());
+    }
+    private void TryPromoteRegionalBundle(Vector3 point)
+    {
+        if(deferredRegionalPromotion is not {} full)return;
+        // A finite local field is already authoritative. Let its matching
+        // portal finish rather than invalidating the bundle stamp mid-upload.
+        // Never keep that smaller scope once the actor leaves its coverage.
+        if(LocalInfluenceReady(point)&&EntranceInStreamingRange(point,128)&&HasLocalEntranceWork)return;
+        PromoteRegionalBundle(full);
+    }
+    private bool NeedsProvisionalMap(Vector2I key)=>!provisionalRegionMaps.ContainsKey(key)&&
+        !provisionalRegionMapsBuilding.Contains(key)&&
+        (key==_region?_bundle.Count==0&&!localMapPending:key==forecastRegion);
     private void ScheduleLocalDiscovery(Vector3 point,long freeSlots)
     {
         // Give a saved canonical map its bounded validation probe before
         // spending a second lane rebuilding identical local geology.
-        if(checkingStartupMap||localMapPending||CompleteRegionalBundle||LocalInfluenceReady(point,2)||freeSlots<=job_count())return;
+        if(checkingStartupMap||localMapPending||deferredRegionalPromotion is not null||CompleteRegionalBundle||LocalInfluenceReady(point,2)||freeSlots<=job_count())return;
         bool currentReady=LocalInfluenceReady(point);
         // First finish the finite owners of the actor's actual cell. A wider
         // speculative window can cross a regional boundary even while every
@@ -629,7 +650,7 @@ public partial class CaveStreamer : Node3D
             CancelCellUpload();
             PendingRimColumns=new();
             attemptedColumns=null;generatedSurface=null;reserve_detail(new D());
-            _region=cell;_generation++;ResetPartitionReadiness();_wanted.Clear();_pending.Clear();_ready.Clear();_last_plan=Vector3.Inf;_discovery_pending=!discoveryCache.TryGet(cell,out var cached);_bundle=cached;
+            deferredRegionalPromotion=null;_region=cell;_generation++;ResetPartitionReadiness();_wanted.Clear();_pending.Clear();_ready.Clear();_last_plan=Vector3.Inf;_discovery_pending=!discoveryCache.TryGet(cell,out var cached);_bundle=cached;
             bool adoptedForecast=_bundle.Count==0&&AdoptCompletedForecast(cell);
             if(_bundle.Count==0&&provisionalRegionMaps.TryGetValue(cell,out var provisional))_bundle=provisional;
             if(_bundle.TryGetValue(CaveCompiledFields.BundleId,out var activeBundle)&&
@@ -642,6 +663,7 @@ public partial class CaveStreamer : Node3D
         // Foreground cave work must not cancel or suppress the one directional
         // region forecast. Its center product is what lets the next entrance
         // start extraction before the player reaches the boundary.
+        TryPromoteRegionalBundle(point);
         ScheduleLocalDiscovery(point,terrain_free_slots);
         PreloadAcrossBoundary(point);
         bool parallelDiscovery=NeedsParallelDiscoveryWork;
@@ -760,7 +782,7 @@ public partial class CaveStreamer : Node3D
             bool parallelPending=parallelEntrance?.pending()==true;
             bool portalPending = _surface_batch?.pending() == true;
             bool waitingForMouth = PreparingEntrance && _detail_columns.Count > 0 && _surface_transaction == null;
-            bool discoverNow = _discovery_pending && !entranceBuildUrgent && !parallelPending && !portalPending && !waitingForMouth;
+            bool discoverNow = _discovery_pending && !entranceBuildUrgent && !parallelPending && !portalPending && !waitingForMouth && !(surfaceDemand&&localMapPending);
             if(discoverNow && discovery_progress.TryGetValue("awaiting_region",out var waitingRegion))
             {
                 var key=waitingRegion.AsVector2I();
@@ -840,7 +862,7 @@ public partial class CaveStreamer : Node3D
         // the highest priority immutable regions while that cursor is parked;
         // otherwise it stops after the first slice and the player outruns the
         // entrance map for the next region.
-        if(allowance>0&&!checkingStartupMap&&(_discovery_pending||discoveryRunning||parkedDiscoveryWorker is not null)&&Registry is not null)
+        if(allowance>0&&!checkingStartupMap&&!(surfaceDemand&&localMapPending)&&(_discovery_pending||discoveryRunning||parkedDiscoveryWorker is not null)&&Registry is not null)
         {
             int halo=Registry.Call("discovery_halo").AsInt32(),width=halo*2+1;
             var heading=flightLead.LengthSquared()>128*128?flightLead.Normalized():Vector2.Zero;
@@ -872,7 +894,7 @@ public partial class CaveStreamer : Node3D
                 if(entranceBuildUrgent&&key!=_region&&key!=forecastRegion)continue;
                 D? cachedRegion=null;
                 if(regionReuseEnabled&&regionProductCache.TryGet(key,out var retainedRegion))cachedRegion=retainedRegion;
-                bool needsLocalMap=key==_region||key==forecastRegion;
+                bool needsLocalMap=NeedsProvisionalMap(key);
                 if(cachedRegion is not null&&!needsLocalMap)continue;
                 if(!discoveryRegionsStarted.Add(key))continue;
                 var work=worker();if(work is null){discoveryRegionsStarted.Remove(key);break;}
@@ -884,8 +906,7 @@ public partial class CaveStreamer : Node3D
                     // Compile a bounded center-region entrance map alongside
                     // its reusable regional product. This is an early local
                     // representation; the canonical halo remains authoritative.
-                    bool prepareRegionalMap=key==_region||key==forecastRegion;
-                    if(prepareRegionalMap)
+                    if(needsLocalMap)
                     {
                         var local=work.BuildProvisionalMap(key,value);
                         if(!local.ContainsKey("error"))product["local_map"]=local;
@@ -968,7 +989,7 @@ public partial class CaveStreamer : Node3D
                     // immediately so the entrance can prewarm before crossing
                     // the region boundary.
                     if(forecastRegion is {} targetRegion&&work.network is not null&&
-                        work.network._regions.ContainsKey(targetRegion)&&
+                        work.network._regions.ContainsKey(targetRegion)&&NeedsProvisionalMap(targetRegion)&&
                         provisionalRegionMapsBuilding.Add(targetRegion))
                     {
                         var localWork=worker();
@@ -1033,7 +1054,7 @@ public partial class CaveStreamer : Node3D
                         if(local.TryGetValue("cell",out var localCell)&&localCell.AsVector2I()==productRegion&&local.ContainsKey("partial_region"))
                             StoreProvisionalRegionMap(productRegion,local);
                     }
-                    else if((productRegion==_region||productRegion==forecastRegion)&&
+                    else if(NeedsProvisionalMap(productRegion)&&
                         provisionalRegionMapsBuilding.Add(productRegion))
                     {
                         StartJob(new D{["kind"]="provisional-map",["generation"]=_generation,["work"]=work,
@@ -1096,7 +1117,7 @@ public partial class CaveStreamer : Node3D
                 _idle.Add(work);
                 var focus=job["key"].AsVector3I();
                 localMapCache.Add(new Vector2I(focus.X,focus.Z),data,work.DiscoveryBytes);
-                if(!CompleteRegionalBundle)
+                if(!CompleteRegionalBundle&&deferredRegionalPromotion is null)
                 {_bundle=data;_last_plan=Vector3.Inf;_surface_poll_usec=0;attemptedColumns=null;}
                 continue;
             }
@@ -1151,7 +1172,10 @@ public partial class CaveStreamer : Node3D
                 discoveryRegionsReady.Clear();
                 // The completed discovery owns its own cache provenance.
                 // Never copy a previous provisional or neighbouring scope.
-                deferredEntrancePreview=null;_bundle=data;_surface_poll_usec=0;discoveryCache.Add(_region,data,work.DiscoveryBytes);_last_plan=Vector3.Inf;_biome_debug=_regions.description(Get(data,"cave_biome_regions",new D()).AsGodotDictionary());}
+                discoveryCache.Add(_region,data,work.DiscoveryBytes);
+                if(_bundle.ContainsKey("authoritative_local")&&HasLocalEntranceWork)deferredRegionalPromotion=data;
+                else PromoteRegionalBundle(data);
+            }
             else if(kind=="portal")
             {
                 if(_surface_batch==null||job["batch_id"].AsInt64()!=_surface_batch.id)continue;
@@ -1466,7 +1490,7 @@ public partial class CaveStreamer : Node3D
         foreach(var work in workers){work.CancelDiscovery();work.Dispose();}
         foreach(var cancellation in jobCancellation.Values)cancellation.Dispose();jobCancellation.Clear();
         interestField?.Dispose();interestField=null;interestBundleId=-1;interestPending=false;PendingRimColumns=new();
-        compiledFields.Clear();meshCache.Clear();localMapCache.Clear();localMapPending=false;localDiscoveryOwners.Clear();localOwnerBundle=null;localOwners.Clear();motion.Reset();changedFrontierCells.Clear();
+        compiledFields.Clear();meshCache.Clear();localMapCache.Clear();localMapPending=false;deferredRegionalPromotion=null;localDiscoveryOwners.Clear();localOwnerBundle=null;localOwners.Clear();motion.Reset();changedFrontierCells.Clear();
         _jobs.Clear();_ready.Clear();_idle.Clear();parallelEntrance=null;_surface_batch=null;_surface_request=new();_surface_build_pending=false;_surface_transaction?.reset();clear_surface_staging();_frontiers.Synchronize(_cells,false,false);
         // All native tickets have joined and committed parents were restored.
         // Remove the scene's remaining collision references explicitly.
@@ -2211,12 +2235,12 @@ public partial class CaveStreamer : Node3D
         {
             if(forecastRegion==region||forecastRegion==Region(point))
             {
-                if(parkedForecastWaitingRegion is {} waiting&&_jobs.Values.Any(value=>
+                if(parkedForecastWaitingRegion is {} waiting&&(localDiscoveryOwners.Contains(waiting)||_jobs.Values.Any(value=>
                     {
                         var job=value.AsGodotDictionary();
                         return job["kind"].AsString()=="discovery-region"&&job["region"].AsVector2I()==waiting||
                             job["kind"].AsString()=="discovery"&&_region==waiting;
-                    }))return;
+                    })))return;
                 parkedForecastWaitingRegion=null;
                 if(!prefetchPending&&job_count()<auxiliaryWorkerLimit)
                 {
@@ -2251,7 +2275,8 @@ public partial class CaveStreamer : Node3D
         // the entrance the player is approaching. Build that immutable product
         // immediately on a separate cave worker so local entrance mapping does
         // not wait behind eight unrelated regional products.
-        if(discoveryRegionsStarted.Add(region)&&job_count()<Math.Max(1,host!.Get("worker_count").AsInt64()-1))
+        if(job_count()<Math.Max(1,host!.Get("worker_count").AsInt64()-1)&&
+            !localDiscoveryOwners.Contains(region)&&discoveryRegionsStarted.Add(region))
         {
             var regionalWork=worker();
             if(regionalWork is not null)
@@ -2353,7 +2378,7 @@ public partial class CaveStreamer : Node3D
     private void DispatchForecastStep(CaveWorkload work,Vector2I region,Vector2 start,Vector2 lead)
     {
         ImportCachedRegions(work,region);
-        var inFlight=new HashSet<Vector2I>();
+        var inFlight=new HashSet<Vector2I>(localDiscoveryOwners);
         foreach(var value in _jobs.Values)
         {
             var job=value.AsGodotDictionary();

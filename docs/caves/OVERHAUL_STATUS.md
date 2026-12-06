@@ -133,3 +133,14 @@ This remains a recovery checkpoint. Cold latency, complete decorated traversal,
 strict large-coordinate boundary/GPU tests, actual rendered inspection, saved
 bakes, controlled performance comparisons and full CI are outstanding. Main
 has not been merged.
+
+
+## Continued closeout checkpoint
+
+Source-level repairs since a6a049b (not yet executable validation):
+
+- Compute: retire uniform sets before replacing their bound buffers, keep allocations consistent on failure, register cancellation before enqueue, and reclaim completed queue entries before refusing admission. Eligibility uses local chamber relief, not unrelated regions' aggregate relief. Regression fixtures exercise coarse-to-fine slot growth and scoped relief.
+- Local/forecast geometry: require authoritative finite owner coverage before a forecast portal can publish; distinguish unstamped maps with the same region coordinates. Added forecast/full mesh and coverage checks.
+- Streaming: retain the current authoritative local bundle during its near-entrance publication when a complete regional result arrives. Retain the full result in the cache and promote when publication finishes or the actor leaves local coverage. Avoid duplicate forecast compilation and prevent background halo work competing with the first local scope under surface demand.
+
+These changes do not by themselves prove the entrance latency or rendered quality gates pass. New bakes, strict collision/mesh checks, rendered and software-Vulkan tests remain required.

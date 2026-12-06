@@ -237,7 +237,7 @@ public partial class CaveComputePipeline:Node
             }
             slot.Uniforms=rd.UniformSetCreate(uniforms,shader,0);
         }
-        if(!slot.Uniforms.IsValid)throw new InvalidOperationException("Compute uniform set is invalid");
+        if(!slot.Uniforms.IsValid||!rd.UniformSetIsValid(slot.Uniforms))throw new InvalidOperationException("Compute uniform set is invalid");
         var boundaryBytes=new byte[latticeBytes];Buffer.BlockCopy(plan.BoundaryLattice,0,boundaryBytes,0,boundaryBytes.Length);
         request.Dispatched=Stopwatch.GetTimestamp();
         request.QueueMilliseconds=Stopwatch.GetElapsedTime(request.Enqueued,request.Dispatched).TotalMilliseconds;
@@ -265,9 +265,10 @@ public partial class CaveComputePipeline:Node
     {
         if(buffer.IsValid&&capacity>=required)return;
         uint size=256;while(size<required)size=checked(size*2);
-        var replacement=device!.StorageBufferCreate(size);
+        var rd=device!;
+        var replacement=rd.StorageBufferCreate(size);
         if(!replacement.IsValid)throw new InvalidOperationException("Compute storage allocation failed");
-        if(buffer.IsValid){device.FreeRid(buffer);Interlocked.Add(ref allocatedBytes,-capacity);}
+        if(buffer.IsValid){rd.FreeRid(buffer);Interlocked.Add(ref allocatedBytes,-capacity);}
         buffer=replacement;capacity=size;Interlocked.Add(ref allocatedBytes,size);
     }
     private void HeaderReady(Slot slot,Request request,byte[] bytes)
