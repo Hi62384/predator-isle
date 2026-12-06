@@ -267,6 +267,10 @@ internal static class CaveDiscoveryChecks
         }while(actual.ContainsKey("discovery_pending")&&steps<1024);
         require(GD.VarToBytes(expected).SequenceEqual(GD.VarToBytes(actual)),
             "Single-operation discovery changed canonical serialization order");
+        foreach(bool live in new[]{false,true})
+        foreach(int completed in new[]{0,1,8})
+            require(CaveWorkload.DiscoveryRegionBudget(live,completed,25)==(live&&completed==0?0:25),
+                "Cold-center worker lease changed the bounded halo budget.");
         // A bounded batch must produce the exact original graph and never
         // publish a partial bundle, regardless of where the budget yields.
         using var batched=Make();
@@ -383,6 +387,13 @@ internal static class CaveDiscoveryChecks
         stream._discovery_pending=true;
         require(!stream.AdoptCompletedForecast(cell)&&stream._discovery_pending&&stream._bundle.Count==0,
             "An incomplete forecast replaced the canonical cave graph");
+        using(var partial=expected.Duplicate())
+        {
+            partial["partial_region"]=true;
+            forecastField.SetValue(stream,new D{["valid"]=true,["map"]=partial});
+            require(!stream.AdoptCompletedForecast(cell)&&stream._discovery_pending&&stream._bundle.Count==0,
+                "A provisional center map was accepted as a complete forecast.");
+        }
         forecastField.SetValue(stream,new Godot.Collections.Dictionary{["valid"]=true,["map"]=expected,
             ["map_bytes"]=TerrainPayloadMemory.Estimate(expected)});
         require(!stream.AdoptCompletedForecast(cell+Vector2I.Right)&&stream._discovery_pending&&
@@ -394,6 +405,9 @@ internal static class CaveDiscoveryChecks
         require(!stream.CanRetireSurface,"Empty discovery could retire a published cut");
         stream._bundle["local_only"]=true;require(!stream.CanRetireSurface,"Local preview could retire a published cut");
         stream._bundle.Remove("local_only");stream._bundle["regions"]=new Godot.Collections.Array();
+        stream._bundle["partial_region"]=true;
+        require(!stream.CanRetireSurface,"A partial regional graph could retire a published cut");
+        stream._bundle.Remove("partial_region");
         stream._discovery_pending=true;require(!stream.CanRetireSurface,"Pending graph could retire a published cut");
         stream._discovery_pending=false;require(stream.CanRetireSurface,"Completed graph could not retire an obsolete cut");
         stream._bundle["entrances"]=new Godot.Collections.Array{new Godot.Collections.Dictionary{["point"]=point,["columns"]=new Godot.Collections.Dictionary{[Vector2I.Zero]=true}}};

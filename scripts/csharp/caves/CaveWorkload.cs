@@ -408,6 +408,12 @@ public partial class CaveWorkload : RefCounted
     /// </summary>
     public D discover_step(Vector2I cell,int maxOperations,double maxMilliseconds)
         => DiscoverStep(cell,maxOperations,maxMilliseconds,null);
+    // The cold center is one mandatory, cancellable worker product. Repeated
+    // main-thread lease/dispatch handoffs cannot make it available sooner.
+    // The remaining halo keeps its original small numerical slices.
+    internal static double DiscoveryRegionBudget(bool live,int completed,double remaining)
+        =>live&&completed==0?0:remaining;
+
     internal D DiscoverStep(Vector2I cell,int maxOperations,double maxMilliseconds,System.Collections.Generic.HashSet<Vector2I>? regionsInFlight)
     {
         if(network is null)return new D{["error"]="Cave network is not configured"};
@@ -439,8 +445,9 @@ public partial class CaveWorkload : RefCounted
                     discovery=null;
                     return cached;
                 }
-                // Continue bounded canonical discovery without a speculative
-                // local field. The terrain remains intact until publication.
+                // Acquire the complete local region first. Its immutable
+                // provisional representation is not a full-halo solid-ground
+                // certificate. The terrain stays intact until a cut commits.
                 continue;
             }
             if(cursor.RegionIndex<total)
@@ -456,7 +463,8 @@ public partial class CaveWorkload : RefCounted
                     var waiting=Pending();waiting["awaiting_region"]=nextRegion;return waiting;
                 }
                 double remaining=maxMilliseconds<=0?0:Math.Max(.01,maxMilliseconds-(Time.GetTicksUsec()-began)/1000.0);
-                if(!network.TryRegion(nextRegion,remaining,out var region))return Pending();
+                double budget=DiscoveryRegionBudget(PublishLocalEntrances,cursor.RegionIndex,remaining);
+                if(!network.TryRegion(nextRegion,budget,out var region))return Pending();
                 cursor.RegionIndex++;
                 cursor.Products.Add(nextRegion,region);
                 // Hand off this worker's own completed center product. The

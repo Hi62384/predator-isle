@@ -181,9 +181,10 @@ public partial class CaveStreamer : Node3D
         var cancellation=new CancellationTokenSource();
         var result=job["result"].AsGodotArray();var work=job["work"].As<CaveWorkload>();
         job["started_usec"]=Time.GetTicksUsec();
-        // Current entrance work already owns one shared worker slot. Give that
-        // admitted publication dependency precedence over queued interior jobs;
-        // discovery, meshes and speculative preloads retain normal priority.
+        // Give already-admitted foreground publication dependencies priority.
+        // The first mandatory local graph is not optional halo discovery.
+        bool highPriority=(job["kind"].AsString() is "entrance-preview" or "entrance-part" or "discovery-region" or "prefetch")||
+            Get(job,"priority_local_map",false).AsBool();
         long task=WorkerThreadPool.AddTask(Callable.From(()=>
         {
             using var scope=CaveJobCancellation.Enter(cancellation.Token);
@@ -196,7 +197,7 @@ public partial class CaveStreamer : Node3D
             {work.CancelDiscovery();result.Add(new D{["cancelled"]=true});}
             catch(Exception error)
             {work.CancelDiscovery();result.Add(new D{["valid"]=false,["error"]=error.ToString()});}
-        }),highPriority:job["kind"].AsString() is "entrance-preview" or "entrance-part" or "discovery-region" or "prefetch");
+        }),highPriority:highPriority);
         _jobs[task]=job;jobCancellation[task]=cancellation;
     }
     private void CancelObsoleteJobs()
@@ -408,6 +409,7 @@ public partial class CaveStreamer : Node3D
     {
         get
         {
+            if(AwaitingLocalMap)return 1;
             if(_surface_request.Count>0||!previewPending&&initialUpload is null&&_surface_prepared is null&&_surface_batch is null)
                 return int.MaxValue;
             int pending=parallelEntrance is {} entrance&&entrance.pending()?entrance.groups.Count-entrance.cursor:0;
@@ -638,9 +640,10 @@ public partial class CaveStreamer : Node3D
             var result=new A();long generation=_generation;var job=new D{["work"]=work,["result"]=result,["generation"]=generation,["kind"]=discoverNow?"discovery":"mesh"};Func<D> execute;
             if(discoverNow)
             {
+                job["priority_local_map"]=AwaitingLocalMap;
                 _discovery_pending=false;var region=_region;
-                // Amortize thread-pool dispatch overhead while keeping individual
-                // steps small enough to release old interests promptly.
+                // The mandatory center is a single cancellable product; the
+                // rest of the halo remains resumable in bounded slices.
                 var regionsInFlight=new HashSet<Vector2I>();
                 foreach(var value in _jobs.Values)
                 {
@@ -688,7 +691,11 @@ public partial class CaveStreamer : Node3D
         // entrance map for the next region.
         // Never refill speculative halo tasks which the urgent entrance path
         // would cancel on the next frame. Leave its native/extraction lane free.
-        if(allowance>0&&!entranceBuildUrgent&&(_discovery_pending||discoveryRunning||parkedDiscoveryWorker is not null)&&Registry is not null)
+        // Before any local map is available, unrelated halo products compete
+        // with its mandatory center on small CPUs. Admit them only after the
+        // center handoff; the separate directional forecast remains bounded.
+        if(allowance>0&&!entranceBuildUrgent&&!AwaitingLocalMap&&
+            (_discovery_pending||discoveryRunning||parkedDiscoveryWorker is not null)&&Registry is not null)
         {
             int halo=Registry.Call("discovery_halo").AsInt32(),width=halo*2+1;
             int completed=Get(discovery_progress,"regions_ready",0).AsInt32();
@@ -1316,7 +1323,8 @@ public partial class CaveStreamer : Node3D
     // A local preview proves only one region, never the absence of an
     // existing entrance in another region. During a discovery handoff retain
     // the old canonical cut and rebind its current parents.
-    internal bool CanRetireSurface => _bundle.Count>0 && !_bundle.ContainsKey("local_only") && !_discovery_pending;
+    internal bool CanRetireSurface => _bundle.Count>0 && !_bundle.ContainsKey("local_only") &&
+        !_bundle.ContainsKey("partial_region") && !_discovery_pending;
     private enum PartitionReadinessReason
     {
         Unobserved,Stopped,SolidCoverage,UnchangedParents,RingRebind,
@@ -1944,7 +1952,8 @@ public partial class CaveStreamer : Node3D
             !forecastSurface.TryGetValue("map",out var raw)||raw.VariantType!=Variant.Type.Dictionary)return false;
         var map=raw.AsGodotDictionary();
         if(!map.TryGetValue("cell",out var region)||region.AsVector2I()!=cell||
-            map.ContainsKey("local_only")||!map.ContainsKey("regions")||!map.ContainsKey("connections")||
+            map.ContainsKey("local_only")||map.ContainsKey("partial_region")||
+            !map.ContainsKey("regions")||!map.ContainsKey("connections")||
             !map.ContainsKey("entrances")||!map.ContainsKey("cells"))return false;
         _bundle=map;_discovery_pending=false;
         discoveryCache.Add(cell,map,Get(forecastSurface,"map_bytes",0L).AsInt64());
