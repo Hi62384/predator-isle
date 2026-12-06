@@ -15,6 +15,9 @@ public partial class FreeCamera : Camera3D
     private Label? positionLabel;
     private Label? speedLabel,biomeLabel;
     private double speedDisplayRemaining;
+    private CaveWalkingController? walkingBody;
+    private bool toggleWalkingPending;
+    public bool IsWalking=>walkingBody?.Active==true;
     private double _pitch = -25;
     private double _debugRefresh;
     private PhysicsRayQueryParameters3D? distanceQuery;
@@ -31,6 +34,7 @@ public partial class FreeCamera : Camera3D
         frameRateLabel=GetNodeOrNull<Label>("../Interface/FrameRate");
         speedLabel=GetNodeOrNull<Label>("../Interface/FlightSpeed");
         CreateInputActions(); _set_debug_overlay_visible(debug_overlay_visible);
+        walkingBody=new CaveWalkingController{Name="WalkingPlayer"};AddChild(walkingBody);
         Input.MouseMode = Input.MouseModeEnum.Captured;
         foreach (string name in new[] { "_badlands_feature_active", "badlands_preview", "start_in_badlands", "_tropical_feature_active", "tropical_preview", "start_in_tropical", "_coast_feature_active", "start_in_coast", "_mountain_feature_active", "start_in_mountain", "_jungle_feature_active", "_forest_feature_active", "_savanna_feature_active", "_swamp_feature_active", "start_in_swamp", "start_in_jungle", "start_in_forest", "start_in_savanna" })
             if (Flag(name)) { _pitch = RotationDegrees.X; break; }
@@ -80,6 +84,7 @@ public partial class FreeCamera : Camera3D
             else if (mouse.Pressed && mouse.ButtonIndex == MouseButton.WheelDown) SetFlightSpeed(move_speed / 1.2);
         }
         else if (input.IsActionPressed("toggle_fullscreen")) ToggleFullscreen();
+        else if (input.IsActionPressed("toggle_walking")&&!input.IsEcho())toggleWalkingPending=true;
         else if (input.IsActionPressed("measure_distance"))
         {
             var center = GetViewport().GetVisibleRect().GetCenter();
@@ -133,17 +138,34 @@ public partial class FreeCamera : Camera3D
 
     public override void _PhysicsProcess(double delta)
     {
+        if(toggleWalkingPending&&walkingBody is not null)
+        {
+            toggleWalkingPending=false;string message;
+            if(walkingBody.Active){walkingBody.Deactivate();message="Flying  ·  G to walk";}
+            else if(walkingBody.TryActivate(GlobalPosition,out string reason)){GlobalPosition=walkingBody.EyePosition;message="Walking  ·  G to fly";}
+            else message=reason;
+            if(speedLabel is not null){speedLabel.Text=message;speedLabel.Show();speedDisplayRemaining=2.5;}
+        }
         var axes = Input.GetVector("freecam_left", "freecam_right", "freecam_forward", "freecam_back");
         var direction = Basis * new Vector3(axes.X, 0, axes.Y) + Vector3.Up * Input.GetAxis("freecam_down", "freecam_up");
         if (direction.LengthSquared() > 0) direction = direction.Normalized();
-        double speed = move_speed * (Input.IsActionPressed("freecam_sprint") ? sprint_multiplier : 1);
+        bool sprint=Input.IsActionPressed("freecam_sprint");
+        double speed=IsWalking?(sprint?PlayerTraversalProfile.SprintSpeed:PlayerTraversalProfile.WalkSpeed):move_speed*(sprint?sprint_multiplier:1);
         if (speedLabel is not null && speedDisplayRemaining > 0)
         {
-            speedLabel.Text = $"Flight speed  {speed:0.#} m/s";
+            if(speedDisplayRemaining<1.5)speedLabel.Text=$"{(IsWalking?"Walking":"Flying")}  {speed:0.#} m/s  ·  G to switch";
             speedDisplayRemaining -= delta;
             if (speedDisplayRemaining <= 0) speedLabel.Hide();
         }
-        GlobalPosition += direction * (float)(speed * delta);
+        if(IsWalking&&walkingBody is not null)
+        {
+            var forward=-GlobalBasis.Z;forward.Y=0;forward=forward.Normalized();
+            var right=GlobalBasis.X;right.Y=0;right=right.Normalized();
+            var desired=right*axes.X-forward*axes.Y;
+            walkingBody.Walk(delta,desired,sprint,Input.IsActionJustPressed("walking_jump"));
+            GlobalPosition=walkingBody.EyePosition;
+        }
+        else GlobalPosition += direction * (float)(speed * delta);
         if (distanceQuery is not null)
         {
             var hit = GetWorld3D().DirectSpaceState.IntersectRay(distanceQuery);
@@ -184,7 +206,7 @@ public partial class FreeCamera : Camera3D
         string climate = terrain?.Call("get_climate_description", p).AsString() ?? "";
         var text = new StringBuilder();
         text.AppendLine($"PREDATOR ISLE  |  TERRAIN STREAMING TEST  |  FPS: {Engine.GetFramesPerSecond()}");
-        text.AppendLine("WASD move   Q/E down/up   Shift boost   Mouse look   Wheel speed   F11 fullscreen   Esc release");
+        text.AppendLine("WASD move   G walk/fly   Space jump   Q/E fly down/up   Shift sprint   Mouse look   Wheel flight speed   F11 fullscreen   Esc release");
         text.AppendLine($"Position: ({p.X:F1}, {p.Y:F1}, {p.Z:F1})   Chunk: {chunk}   Biome below camera: {biome}   Loaded: {loaded}   Speed: {speed:F0}");
         text.Append($"{temperature:F1} C ({climate})   |   F7 scale on/off   P place   Reference: 1.80 m");
         if (terrain != null) text.Append($"\nF5: {terrain.Call("get_debug_view_name")}   Ctrl+F5 shaded   F2 Mountain / Ctrl+F2 views");
@@ -202,6 +224,7 @@ public partial class FreeCamera : Camera3D
             ("toggle_debug_overlay", Key.Quoteleft), ("freecam_forward", Key.W), ("freecam_back", Key.S),
             ("freecam_left", Key.A), ("freecam_right", Key.D), ("freecam_down", Key.Q), ("freecam_up", Key.E),
             ("freecam_sprint", Key.Shift), ("freecam_release_mouse", Key.Escape), ("toggle_fullscreen", Key.F11),
+            ("toggle_walking", Key.G), ("walking_jump", Key.Space),
             ("measure_distance", Key.V), ("scale_toggle", Key.F7), ("scale_place", Key.P), ("terrain_debug", Key.F5)
         }) AddKey(name, new InputEventKey { PhysicalKeycode = key });
         AddKey("terrain_debug_shaded", new InputEventKey { PhysicalKeycode = Key.F5, CtrlPressed = true });

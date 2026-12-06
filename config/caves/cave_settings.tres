@@ -11,3 +11,8 @@ maximum_depth_metres = 1200.0
 
 use_absolute_world_floor = true
 minimum_world_y = -1000.0
+cave_generation_backend = 2
+cave_gpu_in_flight = 3
+cave_gpu_queue_limit = 24
+cave_upload_budget_ms = 2.0
+cave_upload_triangles_per_step = 4096

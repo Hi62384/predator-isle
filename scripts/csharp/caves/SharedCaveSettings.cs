@@ -29,6 +29,13 @@ public partial class SharedCaveSettings : Resource
     [Export]public bool insect_networks {get;set;}=true;
     [Export]public bool hive_networks {get;set;}=true;
     [Export]public bool specialize_insect_palette {get;set;}=true;
+    [ExportGroup("Cave Generation")]
+    [Export(PropertyHint.Enum,"CPU,GPU,Automatic")]public int cave_generation_backend {get;set;}=2;
+    [Export(PropertyHint.Range,"1,4,1")]public int cave_gpu_in_flight {get;set;}=3;
+    [Export(PropertyHint.Range,"1,64,1")]public int cave_gpu_queue_limit {get;set;}=24;
+    [Export(PropertyHint.Range,"0.25,8,0.25")]public double cave_upload_budget_ms {get;set;}=2;
+    [Export(PropertyHint.Range,"1024,16384,1024")]public int cave_upload_triangles_per_step {get;set;}=4096;
+    [Export]public bool cave_diagnostics_enabled {get;set;}
     [ExportGroup("Sparse Streaming")]
     [Export]public bool retain_deep_surface_cut {get;set;}=true;
     [Export]public bool indexed_entry_payload {get;set;}=true;
@@ -41,6 +48,9 @@ public partial class SharedCaveSettings : Resource
     public Godot.Collections.Array<string> validation_errors()
     {
         var errors=new Godot.Collections.Array<string>();
+        if(cave_generation_backend<0||cave_generation_backend>2)errors.Add("Cave generation backend must be CPU, GPU or Automatic");
+        if(cave_gpu_in_flight<1||cave_gpu_in_flight>4||cave_gpu_queue_limit<1||cave_gpu_queue_limit>64)errors.Add("Cave compute memory and queue bounds exceeded");
+        if(!double.IsFinite(cave_upload_budget_ms)||cave_upload_budget_ms<.25||cave_upload_budget_ms>8||cave_upload_triangles_per_step<1024||cave_upload_triangles_per_step>16384)errors.Add("Cave publication budget is outside supported bounds");
         if(biome_regions==null||!biome_regions.HasMethod("validation_errors"))errors.Add("Cave biome registry is required");
         else foreach(var error in biome_regions.Call("validation_errors").AsGodotArray())errors.Add(error.AsString());
         foreach(double value in new[]{maximum_depth_metres,regional_activity,minimum_rock_cover_metres,main_route_width_metres,main_route_height_metres,maximum_route_grade,visible_radius_metres,preload_radius_metres,formation_density,seepage_density})

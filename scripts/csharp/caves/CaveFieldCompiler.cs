@@ -72,6 +72,51 @@ internal static class CaveFieldCompiler
         return true;
     }
 
+    // The irregular exterior and the protected walking core use the same
+    // surveyed floor. The broad passage is carved from rock before optional
+    // chambers are added; its retained core is embedded in that natural bed,
+    // rather than suspended across an unrelated geological chasm.
+    private static bool CompileTraversalEdge(CaveField f,D edge)
+    {
+        var points=edge["points"].AsVector3Array();
+        if(points.Length<2||points.Length>4096)return false;
+        float width=(float)Num(edge,"half_width"),room=(float)Num(edge,"headroom");
+        if(width<1||room<PredatorIsle.Player.PlayerTraversalProfile.Height)return false;
+        double phase=Num(edge,"profile_phase"),length=0,station=0;
+        long seed=(long)(phase*1000000);
+        for(int i=1;i<points.Length;i++)length+=points[i-1].DistanceTo(points[i]);
+        string from=Text(edge,"biome_parent",Text(edge,"from")),to=Text(edge,"biome_parent",Text(edge,"to"));
+        int style=Int(edge,"cross_section_style",8);if(style<8)style+=8;
+        float maxWidth=(float)Num(edge,"admission_half_width",width),maxRoom=(float)Num(edge,"admission_headroom",room);
+        for(int i=0;i+1<points.Length;i++)
+        {
+            var a=points[i];var b=points[i+1];var middle=(a+b)*.5f;
+            double dissolution=CaveGeology.Sample(middle,seed+91,59);
+            double fracture=CaveGeology.Sample(middle,seed+37,33);
+            var section=new Vector2(Math.Min(maxWidth,width*(float)(1.15+.65*dissolution)),
+                Math.Min(maxRoom,room*(float)(1.08+.65*fracture)));
+            if(!f.append_feature(a,b,section,Flag(edge,"entrance")?1:0,style))return false;
+            int exterior=f.Begins.Count-1;
+            if(!f.append_feature(a,b,new Vector2(width,room),6))return false;
+            int core=f.Begins.Count-1;
+            if(f.continuous_route_floors)
+            {
+                double before=i>0?((double)a.Y-points[i-1].Y)/Math.Max(new Vector2(a.X-points[i-1].X,a.Z-points[i-1].Z).Length(),.000001):double.PositiveInfinity;
+                double after=i+2<points.Length?((double)points[i+2].Y-b.Y)/Math.Max(new Vector2(points[i+2].X-b.X,points[i+2].Z-b.Z).Length(),.000001):double.PositiveInfinity;
+                f.EndpointGrades[exterior*2]=f.EndpointGrades[core*2]=before;
+                f.EndpointGrades[exterior*2+1]=f.EndpointGrades[core*2+1]=after;
+            }
+            double end=station+a.DistanceTo(b);
+            if(f.BiomeFields.Count>0)
+            {
+                f.bind_feature_biomes(exterior,from,to,station,end,length);
+                f.bind_feature_biomes(core,from,to,station,end,length);
+            }
+            station=end;
+        }
+        return true;
+    }
+
     internal static bool Compile(CaveField f, A regions, Callable surface, A extraEdges, D assignment)
     {
         f.clear(); f.height = surface;
@@ -93,6 +138,7 @@ internal static class CaveFieldCompiler
         foreach (var item in regions)
         {
             var region = item.AsGodotDictionary(); if (!Flag(region, "valid")) continue;
+            int firstRegionFeature=f.Begins.Count;bool hybridRegion=Flag(region,"traversability_first");
             int family = Int(region, "cave_family", -1);
             if (f.enable_thermal_sources && family is not (6 or 7))
                 foreach (var source in Arr(region, "cave_thermal_sources")) if (!f.append_thermal_source(source.AsGodotDictionary())) return Failed();
@@ -106,7 +152,7 @@ internal static class CaveFieldCompiler
             }
             if (f.BiomeFields.Count > 0 && family is 6 or 7) f._biome_locks[region["id"]] = true;
             int style = Int(region, "cross_section_style");
-            bool geological = Flag(region,"geology_first");
+            bool geological = Flag(region,"geology_first") || Flag(region,"traversability_first");
             if(geological)
             {
                 if(!region.TryGetValue("geological_seed",out var seedValue) || seedValue.VariantType!=Variant.Type.Int)return Failed();
@@ -121,7 +167,7 @@ internal static class CaveFieldCompiler
             foreach(var passage in Arr(region,"fracture_passages"))regionEdges.Add(passage);
             foreach (var raw in regionEdges)
             {
-                var edge = raw.AsGodotDictionary(); var decorated = edge.Duplicate(); decorated["cross_section_style"] = Flag(edge, "retain_cross_section_style") ? Int(edge, "cross_section_style", style) : style; edges.Add(decorated);
+                var edge = raw.AsGodotDictionary(); var decorated = edge.Duplicate(); if(hybridRegion)decorated["field_owner_region"]=region["id"]; decorated["cross_section_style"] = Flag(edge, "retain_cross_section_style") ? Int(edge, "cross_section_style", style) : style; edges.Add(decorated);
             }
             foreach(var raw in Arr(region,"geological_shafts"))
             {
@@ -171,7 +217,7 @@ internal static class CaveFieldCompiler
                 foreach (string name in new[] { "bed_lobes", "bank_lobes" })
                     foreach (var lobe in Arr(pool, name)) { var part = lobe.AsGodotDictionary().Duplicate(); part["biome_parent"] = parent; rooms.Add(part); }
                 foreach (string name in new[] { "stream_edges", "bank_access" })
-                    foreach (var access in Arr(pool, name)) { var part = access.AsGodotDictionary().Duplicate(); part["cross_section_style"] = style; part["biome_parent"] = parent; edges.Add(part); }
+                    foreach (var access in Arr(pool, name)) { var part = access.AsGodotDictionary().Duplicate(); part["cross_section_style"] = style; part["biome_parent"] = parent; if(hybridRegion)part["field_owner_region"]=region["id"]; edges.Add(part); }
             }
             foreach (var raw in rooms)
             {
@@ -210,10 +256,19 @@ internal static class CaveFieldCompiler
                     if(f.BiomeFields.Count>0){string id=Text(node,"biome_parent",Text(node,"id"));f.bind_feature_biomes(f.Begins.Count-1,id,id,0,0,0);}
                 }
             }
+            if(hybridRegion&&!CaveTraversalPlan.FitsOwner(f,firstRegionFeature,region["id"].AsVector2I()))return Failed();
         }
         foreach (var raw in edges)
         {
-            var edge = raw.AsGodotDictionary(); var points = edge["points"].AsVector3Array(); double length = 0, station = 0;
+            int firstEdgeFeature=f.Begins.Count;
+            var edge = raw.AsGodotDictionary();
+            if(Flag(edge,"hybrid_path"))
+            {
+                if(!CompileTraversalEdge(f,edge))return Failed();
+                if(edge.TryGetValue("field_owner_region",out var owner)&&!CaveTraversalPlan.FitsOwner(f,firstEdgeFeature,owner.AsVector2I()))return Failed();
+                continue;
+            }
+            var points = edge["points"].AsVector3Array(); double length = 0, station = 0;
             var size = new Vector2((float)Num(edge,"half_width"), (float)Num(edge,"headroom"));
             bool varied = edge.ContainsKey("profile_phase") && !Flag(edge,"geological_path");
             bool protectedPath=Flag(edge,"geological_path");
@@ -299,6 +354,7 @@ internal static class CaveFieldCompiler
                     if(sideFeature>=0)f.bind_feature_biomes(sideFeature, parent.Length == 0 ? Text(edge, "from") : parent, parent.Length == 0 ? Text(edge, "to") : parent, end-points[i].DistanceTo(points[i+1]), end, parent.Length == 0 ? length : 0);
                 }
             }
+            if(edge.TryGetValue("field_owner_region",out var ownerRegion)&&!CaveTraversalPlan.FitsOwner(f,firstEdgeFeature,ownerRegion.AsVector2I()))return Failed();
         }
         f.references = f.SpatialReferences;
         f.InvalidatePacked(); return true;

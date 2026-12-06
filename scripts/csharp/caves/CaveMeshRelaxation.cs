@@ -110,7 +110,9 @@ internal sealed class CaveMeshRelaxation
             // terrain sampling and normal normalization for those corners.
             if(corner.Fixed || preciseShore)continue;
             var normal = corner.Normal.Normalized();
-            bool terrain = portal && normal.Y > .25f &&
+            bool canonicalTerrain=field is PortalCaveField {CanonicalBoundary:true} &&
+                Math.Abs(field.SurfaceHeight(new Vector2(corner.Point.X,corner.Point.Z))-corner.Point.Y)<.003;
+            bool terrain = canonicalTerrain || portal && normal.Y > .25f &&
                 Math.Abs(field.SurfaceHeight(new Vector2(corner.Point.X, corner.Point.Z)) - corner.Point.Y) < 1.25;
             // The narrow admitted support tops already satisfy the walking
             // grade. Relaxing them with neighbouring wall/underside faces can

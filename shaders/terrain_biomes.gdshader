@@ -503,7 +503,7 @@ void fragment() {
  float view_distance=length(VERTEX);
  if(flight_cell_size>0.0){
   vec2 cell=floor(world_position.xz/flight_cell_size);
-  vec4 cover=texelFetch(flight_coverage,ivec2(mod(cell,8.0)),0);
+  vec4 cover=texelFetch(flight_coverage,ivec2(mod(cell,vec2(textureSize(flight_coverage,0)))),0);
   vec4 mid=texelFetch(middle_coverage,ivec2(mod(cell,vec2(textureSize(middle_coverage,0)))),0);
   bool matched=mid.a>0.5 && all(equal(cell,mid.xy));
   if(middle_preview ? (!matched || mid.z!=chunk_lod) : (matched && mid.z<chunk_lod))discard;

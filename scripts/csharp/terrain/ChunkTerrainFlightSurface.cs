@@ -18,7 +18,6 @@ public partial class ChunkTerrain
         public TerrainRingMeshGeometry.Data?[] Neighbors {get;}=new TerrainRingMeshGeometry.Data?[4];
     }
     private readonly Dictionary<Vector2I,FlightTile> flightNodes=new();
-    private const int FineCoverageSize=8;
     internal const int FineRimRadius=4;
     // Generate a little farther ahead than the 8x8 display mask permits.
     // The existing alias checks still limit what can actually be drawn.
@@ -30,7 +29,7 @@ public partial class ChunkTerrain
     private void InitializeFlightMask()
     {
         if(flightMask!=null)return;
-        flightMask=Image.CreateEmpty(FineCoverageSize,FineCoverageSize,false,Image.Format.Rgbaf);
+        flightMask=Image.CreateEmpty(fineCoverageSize,fineCoverageSize,false,Image.Format.Rgbaf);
         flightMask.Fill(Colors.Transparent);
         middleMask=Image.CreateEmpty(MiddleMaskSize,MiddleMaskSize,false,Image.Format.Rgbaf);
         middleMask.Fill(Colors.Transparent);middleTexture=ImageTexture.CreateFromImage(middleMask);
@@ -66,6 +65,7 @@ public partial class ChunkTerrain
     private bool CaveRimNeedsFallback(Vector2I cell)
     {
         if(_cave_streamer is not {} stream || CaveOwnsTerrainCell(cell) || ringLayout is null)return false;
+        if(canonicalCaveRims.Contains(cell))return true;
         // A coarse committed owner is coverage, but it is not equivalent to
         // the fine preview at a portal edge. Retire that preview only after a
         // level-zero owner replaces it; otherwise the cave can suddenly be
@@ -134,7 +134,7 @@ public partial class ChunkTerrain
         return flightNodes.TryGetValue(cell,out var tile)&&tile.Node.Mesh!=null&&tile.Node.IsVisibleInTree();
     }
     private (Vector2I Center,Vector2I Ahead,long Product,long Revision,object Render,bool Teleport,
-        object? CaveCut,object? CaveDetail,bool Awaiting,bool CollisionEnabled)? lastPreviewState;
+        object? CaveCut,object? CaveDetail,bool Awaiting,bool CollisionEnabled,object? CaveRim)? lastPreviewState;
     private bool previewNeedsRetry;
     private long previewIdleSkips,previewRebuilds;
     private TerrainFlightPhysics? flightPhysics;
@@ -149,18 +149,19 @@ public partial class ChunkTerrain
         bool CanonicalSatisfies(Vector2I cell)=>settled&&CommittedCell(cell.X,cell.Y)&&
             (!terrain_collision_enabled||CommittedPhysicalGround(cell));
         var state=(center,ahead,ringStream.FlightProductRevision,ringSourceRevision,(object)committedRender,_teleport_pending,
-            (object?)_cave_streamer?._surface_transaction,(object?)_cave_streamer?._detail_columns,_cave_streamer?.AwaitingLocalMap==true,terrain_collision_enabled);
+            (object?)_cave_streamer?._surface_transaction,(object?)_cave_streamer?._detail_columns,_cave_streamer?.AwaitingLocalMap==true,terrain_collision_enabled,(object?)_cave_streamer?.PendingRimColumns);
         if(lastPreviewState==state&&!previewNeedsRetry){previewIdleSkips++;return;}
         var phaseStarted=BeginRingTiming();
         bool caveSeamChanged=lastPreviewState?.CaveCut!=state.Item7 ||
             state.Item7!=null && !ReferenceEquals(lastPreviewState?.Render,state.Item5);
         lastPreviewState=state;previewNeedsRetry=false;
         var caves=CaveStreams().ToArray();
+        RefreshCanonicalCaveRims(caves);
         bool changed=false,coverageChanged=false;
         foreach(var cell in flightNodes.Keys.ToArray())
         {
             var key=new Vector3I(cell.X,cell.Y,0);
-            if((!CanonicalSatisfies(cell)||CaveRimNeedsFallback(cell))&&flightRevision==ringSourceRevision && !_teleport_pending && !_active_chunks.ContainsKey(key) &&
+            if((!CanonicalSatisfies(cell)||CaveRimNeedsFallback(cell))&&flightRevision==ringSourceRevision && !_teleport_pending && (!_active_chunks.ContainsKey(key)||canonicalCaveRims.Contains(cell)) &&
                !CaveOwnsTerrainCell(cell) &&
                (CaveRimNeedsFallback(cell) ||
                 ((Math.Max(Math.Abs(cell.X-center.X),Math.Abs(cell.Y-center.Y))<=1 ||
@@ -184,6 +185,7 @@ public partial class ChunkTerrain
             // Upload the tile under the camera and one ahead before side
             // tiles, so ready detail is visible before the next crossing.
             var candidates=new List<Vector2I>{center,ahead};
+            candidates.AddRange(canonicalCaveRims.OrderBy(cell=>cell.DistanceSquaredTo(center)));
             // A coarse owner can differ sharply from an already-visible cave
             // border. Publish its ready fine rim before unrelated side tiles;
             // the immediate player footprint above remains first.
@@ -200,7 +202,7 @@ public partial class ChunkTerrain
             foreach(var cell in candidates.Distinct())
             {
                 var key=new Vector3I(cell.X,cell.Y,0);
-                if(flightNodes.ContainsKey(cell)||_active_chunks.ContainsKey(key)||CaveOwnsTerrainCell(cell)||
+                if(flightNodes.ContainsKey(cell)||_active_chunks.ContainsKey(key)&&!canonicalCaveRims.Contains(cell)||CaveOwnsTerrainCell(cell)||
                    (CanonicalSatisfies(cell)&&!CaveRimNeedsFallback(cell)))continue;
                 // Existing coarse terrain normally supplies collision until the
                 // stitched cut commits. Under sustained fast travel a preview
@@ -211,8 +213,8 @@ public partial class ChunkTerrain
                     !CaveRimNeedsFallback(cell))continue;
                 // Retained rim support can be outside the regular fine window;
                 // never alias its wrapped coverage-mask texel with a new tile.
-                if(flightNodes.Keys.Any(other=>(other.X&(FineCoverageSize-1))==(cell.X&(FineCoverageSize-1))&&
-                    (other.Y&(FineCoverageSize-1))==(cell.Y&(FineCoverageSize-1))))continue;
+                if(flightNodes.Keys.Any(other=>(other.X&(fineCoverageSize-1))==(cell.X&(fineCoverageSize-1))&&
+                    (other.Y&(fineCoverageSize-1))==(cell.Y&(fineCoverageSize-1))))continue;
                 var data=ringStream.ReadyFine(cell);
                 // A future cave reservation is not yet the published owner.
                 // If this cell borders the current cut, retain exact ground
@@ -245,7 +247,7 @@ public partial class ChunkTerrain
             // This classification is identical for all four sides. Evaluate
             // it once per tile; cave ownership crosses a Godot dictionary and
             // this loop runs while the player is streaming terrain.
-            bool nearCave=CaveOwnsTerrainCell(cell)||FlightSides.Any(side=>CaveOwnsTerrainCell(cell+side));
+            bool nearCave=canonicalCaveRims.Contains(cell)||CaveOwnsTerrainCell(cell)||FlightSides.Any(side=>CaveOwnsTerrainCell(cell+side));
             for(int side=0;side<4;side++)
             {
                 var neighbor=cell+FlightSides[side];
@@ -286,6 +288,7 @@ public partial class ChunkTerrain
             changed=true;
 
         }
+        UpdateCanonicalRimOwnership();
         phaseStarted=RecordRingTiming("preview_fine_mesh_collision",phaseStarted);
         if(ringMeasureThreadCpu)BeginPreviewSeamDiagnostic(phaseStarted,coverageChanged,changed,middleChanged,caveSeamChanged);
         if(coverageChanged)flightTexture!.Update(flightMask);
@@ -345,6 +348,7 @@ public partial class ChunkTerrain
     }
     private void ReleaseFlightReferences()
     {
+        ReleaseCanonicalRimReferences();
         flightPhysics?.Dispose();flightPhysics=null;
         ReleaseCaveBorderReferences();
         foreach(var tile in flightNodes.Values)
@@ -370,8 +374,10 @@ public partial class ChunkTerrain
             ["fine_work"]=ringStream?.FineWorkState(cell)??new Godot.Collections.Dictionary(),
             ["preview_layer"]=body?.CollisionLayer??0,["cave_owns"]=CaveOwnsTerrainCell(cell),
             ["rim_needed"]=CaveRimNeedsFallback(cell),["preview_retry"]=previewNeedsRetry,
-            ["mask_alias"]=flightNodes.Keys.Any(other=>(other.X&(FineCoverageSize-1))==(cell.X&(FineCoverageSize-1))&&
-                (other.Y&(FineCoverageSize-1))==(cell.Y&(FineCoverageSize-1))),
+            ["mask_alias"]=flightNodes.Keys.Any(other=>other!=cell&&(other.X&(fineCoverageSize-1))==(cell.X&(fineCoverageSize-1))&&
+                (other.Y&(fineCoverageSize-1))==(cell.Y&(fineCoverageSize-1))),
+            ["canonical_rim_required"]=canonicalCaveRims.Contains(cell),["canonical_rim_ready"]=HasExactCaveRim(cell),
+            ["fine_coverage_size"]=fineCoverageSize,
             ["flight_center"]=lastPreviewState?.Center??Vector2I.Zero,
             ["flight_ahead"]=lastPreviewState?.Ahead??Vector2I.Zero,
             ["ready_physical_support"]=flightPhysics?.Contains(cell)==true,
@@ -598,7 +604,7 @@ public partial class ChunkTerrain
     private static readonly Vector2I[] FlightSides={Vector2I.Left,Vector2I.Right,Vector2I.Up,Vector2I.Down};
     private void SetFlightCell(Vector2I cell,bool covered)
     {
-        flightMask!.SetPixel(cell.X&(FineCoverageSize-1),cell.Y&(FineCoverageSize-1),covered?new Color(cell.X,cell.Y,1):Colors.Transparent);
+        flightMask!.SetPixel(cell.X&(fineCoverageSize-1),cell.Y&(fineCoverageSize-1),covered?new Color(cell.X,cell.Y,1):Colors.Transparent);
     }
     // Walk only the selected edge, not the entire two-dimensional grid.
     // Both vertex arrays are decoded and written once per mesh, not per edge.

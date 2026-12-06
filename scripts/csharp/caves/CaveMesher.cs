@@ -197,7 +197,7 @@ public partial class CaveMesher : RefCounted
     }
     private Vector3 CanonicalCrossing(Vector3 a,Vector3 b,Vector3 point)
     {
-        point=Weld(point);
+        point=CanonicalPortalCrossing(a,b,point);
         if(!_refineGeologicalEdges)return point;
         // At ordinary world coordinates, X may round onto a chunk plane while
         // the finer-precision Y component stays a fraction of a millimetre off
@@ -281,6 +281,8 @@ public partial class CaveMesher : RefCounted
             for (int i = 0; i < geologicalField.Kinds.Count; i++)
                 if (geologicalField.Kinds[i] is 4 or 5 or 7 && geologicalField.Styles[i] >= 8)
                 { _refineGeologicalEdges = true; break; }
+        if(Field is PortalCaveField {CanonicalBoundary:true,include_surface_air:true})
+            _refineGeologicalEdges=true;
         _shores = Field.PreciseShores;
         _preciseShores = _shores.Count == 0 ? Array.Empty<PreciseShore>() : new PreciseShore[_shores.Count];
         for (int i = 0; i < _shores.Count; i++)
@@ -548,6 +550,8 @@ public partial class CaveMesher : RefCounted
                 boundary_values.Add(faceValues);
             }
         ReadOnlySpan<int> offsets = stackalloc int[] { 0, 1, 1 + row, row, plane, 1 + plane, 1 + row + plane, row + plane };
+        using var canonicalPortal=portal is {include_surface_air:true,CanonicalBoundary:true}&&step_metres==2
+            ?new CanonicalPortalMeshing(this,portal,values,controllers):null;
         Span<Vector3> cubePoints = stackalloc Vector3[8]; Span<float> cubeValues = stackalloc float[8];
         Span<int> cubeControllers = stackalloc int[8];
         for (int z = 0; z < count; z++)
@@ -555,6 +559,10 @@ public partial class CaveMesher : RefCounted
         for (int x = 0; x < count; x++)
         {
             if(x==0)CaveJobCancellation.Checkpoint();
+            // Refined samples can contain a surface missed by the coarse
+            // corner signs. Inspect the canonical ground band before the
+            // ordinary homogeneous-cube rejection below.
+            if(canonicalPortal?.EmitCube(x,y,z)==true)continue;
             int start=x+row*y+plane*z;
             int cases=gpuCases is null?-1:gpuCases[x+count*(y+count*z)];
             if(cases is 0 or 0xffffff)continue;

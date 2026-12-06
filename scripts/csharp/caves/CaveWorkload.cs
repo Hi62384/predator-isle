@@ -1,6 +1,8 @@
 using Godot;
 using System;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using PredatorIsle.Terrain;
 using A = Godot.Collections.Array;
 using D = Godot.Collections.Dictionary;
@@ -75,6 +77,7 @@ public partial class CaveWorkload : RefCounted
     private Discovery? discovery;
     internal long DiscoveryBytes{get;private set;}
     internal TerrainBiomeNoiseGpu? GpuLattice{get;set;}
+    internal CaveComputePipeline? ComputePipeline{get;set;}
     private bool ownsConfiguredResources,released;
     private TerrainResourceScope? configuredResources;
     internal void CancelDiscovery()
@@ -655,13 +658,22 @@ public partial class CaveWorkload : RefCounted
         entrance["minimum_exposed_floor"] = minimum; return columns;
     }
     private void ClearSurface()
-    { field.Get("surface_columns").AsGodotDictionary().Clear(); field.Get("surface_limits").AsGodotDictionary().Clear(); field.Set("top_height", default(Callable)); }
+    { field.Get("surface_columns").AsGodotDictionary().Clear(); field.Get("surface_limits").AsGodotDictionary().Clear(); field.Set("top_height", default(Callable)); if(field is PortalCaveField portal)portal.CanonicalBoundary=false; }
     public A build(Vector3I key) => build(key, false);
     public A build(Vector3I key, bool capture_frontiers)
     {
+        PrepareInterior(capture_frontiers);
+        if(field==null)return new();
+        return FinishInterior(mesher.build(field,key,2),key,capture_frontiers);
+    }
+    private void PrepareInterior(bool capture_frontiers)
+    {
         if (field != null) { ClearSurface(); field.Set("include_surface_air", false); field.Set("opening_rock_cover", 6.0); }
-        _last_frontiers = new(); _last_biome_ids = new(); _last_valid = true; if (field == null) return new();
-        mesher.capture_boundary_values=capture_frontiers; mesher.GpuLattice=GpuLattice; var arrays = mesher.build(field,key,2);
+        _last_frontiers = new(); _last_biome_ids = new(); _last_valid = true;
+        mesher.capture_boundary_values=capture_frontiers;mesher.GpuLattice=GpuLattice;mesher.ComputePipeline=ComputePipeline;
+    }
+    private A FinishInterior(A arrays,Vector3I key,bool capture_frontiers)
+    {
         if (capture_frontiers) _last_frontiers = Frontiers.BuildCollision(field,key,mesher.boundary_values);
         var bound = SurfaceBiomes.bind(decorated(arrays,key),field,key); _last_biome_ids = bound["ids"].AsGodotArray(); _last_valid = bound["valid"].AsBool();
         return bound["arrays"].AsGodotArray();
@@ -683,7 +695,23 @@ public partial class CaveWorkload : RefCounted
     }
     public D build_cell(Vector3I key)
     {
-        var arrays = build(key,Enabled("seal_stream_frontiers")); var result = new D { ["key"] = key, ["arrays"] = arrays, ["water"] = water_cell(key), ["valid"] = _last_valid };
+        var arrays = build(key,Enabled("seal_stream_frontiers"));return FinishCell(key,arrays);
+    }
+    internal async Task<D> BuildCellAsync(Vector3I key,CancellationToken token)
+    {
+        bool capture=Enabled("seal_stream_frontiers");
+        await Task.Run(()=>{using var cancellation=CaveJobCancellation.Enter(token);token.ThrowIfCancellationRequested();PrepareInterior(capture);},token).ConfigureAwait(false);
+        var raw=field is null?new A():await mesher.BuildAsync(field,key,2,token).ConfigureAwait(false);
+        return await Task.Run(()=>
+        {
+            using var cancellation=CaveJobCancellation.Enter(token);token.ThrowIfCancellationRequested();
+            var arrays=field is null?raw:FinishInterior(raw,key,capture);
+            var product=FinishCell(key,arrays);product["generation"]=mesher.ComputeReport;return product;
+        },token).ConfigureAwait(false);
+    }
+    private D FinishCell(Vector3I key,A arrays)
+    {
+        var result = new D { ["key"] = key, ["arrays"] = arrays, ["water"] = water_cell(key), ["valid"] = _last_valid };
         // A sea-level cave cell cannot be published until the ocean exclusion
         // has its ground samples. Produce them on this cell's existing worker
         // so publication does not synchronously evaluate 64 terrain heights.
@@ -723,6 +751,7 @@ public partial class CaveWorkload : RefCounted
         foreach (var column in extraction.Keys) if (!columns.ContainsKey(column)) return Failure("Owned column outside complete surface mask");
         mesher.capture_boundary_values=false; mesher.GpuLattice=GpuLattice; if (!context.configure(parents,Height)) return Failure("Invalid immutable surface snapshot");
         bool canonical=parents.All(value=>Get(value.AsGodotDictionary(),"canonical_surface",false).AsBool());
+        if(field is PortalCaveField portalField)portalField.CanonicalBoundary=canonical;
         field.Set("top_height",new Callable(context,canonical ? nameof(CaveSurfaceContext.grid_height) : nameof(CaveSurfaceContext.height_at))); field.Set("include_surface_air",true); field.Set("opening_rock_cover",0.0);
         bool trace=OS.GetCmdlineUserArgs().Contains("trace");
         ulong meshUsec=0,decorationUsec=0,surfaceUsec=0,biomeUsec=0,frontierUsec=0,groundUsec=0;

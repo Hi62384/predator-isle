@@ -79,23 +79,27 @@ public partial class CaveSurfaceContext : RefCounted
         }
         return value;
     }
-    // Match the portal mesher's two-metre grid. Shared edge samples also
-    // give both neighbouring columns the same ground height and slope.
+    // A terrain cell has two planar triangles, not a bilinear surface. Use
+    // exactly the one-metre authoritative ground vertices (including their
+    // float storage precision) and the same anti-diagonal as ring terrain.
+    // This contract is independent of the currently displayed LOD/preview.
     private double CanonicalGridHeight(Vector2 point)
     {
-        var cell = (Vector2I)(point / 2).Floor();
-        var fraction = point / 2 - (Vector2)cell;
+        var cell = (Vector2I)point.Floor();
+        var fraction = point - (Vector2)cell;
         double At(Vector2I key)
         {
             if (!groundGrid.TryGetValue(key,out var height))
-                groundGrid[key] = height = sampleCanonical!(key.X*2,key.Y*2);
+                groundGrid[key] = height = (float)sampleCanonical!(key.X,key.Y);
             return height;
         }
         double a = At(cell);
         if (fraction == Vector2.Zero) return a;
         double b = At(cell+Vector2I.Right), c = At(cell+Vector2I.Down);
+        if(fraction.X+fraction.Y<=1)
+            return a+(b-a)*fraction.X+(c-a)*fraction.Y;
         double d = At(cell+Vector2I.One);
-        return Mathf.Lerp(Mathf.Lerp(a,b,fraction.X),Mathf.Lerp(c,d,fraction.X),fraction.Y);
+        return d+(c-d)*(1-fraction.X)+(b-d)*(1-fraction.Y);
     }
     internal void ConfigureCanonicalGrid(Callable sampler)
     {

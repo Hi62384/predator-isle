@@ -180,13 +180,32 @@ public partial class CaveStreamFrontiers : RefCounted
     internal void Synchronize(D cells,bool collisionEnabled,bool renderEnabled)
     {
         foreach (var entry in cells)
+            SynchronizeCell(cells,entry.Key.AsVector3I(),entry.Value,collisionEnabled,renderEnabled);
+    }
+
+    internal int SynchronizeChanged(D cells,IEnumerable<Vector3I> changed,bool collisionEnabled,bool renderEnabled)
+    {
+        var affected=new HashSet<Vector3I>();
+        foreach(var key in changed)
         {
-            var parent = entry.Value.As<Node>(); if (!GodotObject.IsInstanceValid(parent)) continue;
-            var container = parent.GetNodeOrNull<Node3D>("CaveFrontiers"); if (container == null) continue;
-            foreach (var child in container.GetChildren())
-            {
+            affected.Add(key);
+            foreach(var direction in Directions)affected.Add(key+direction);
+        }
+        int visited=0;
+        foreach(var key in affected)
+            if(cells.TryGetValue(key,out var value))
+            {SynchronizeCell(cells,key,value,collisionEnabled,renderEnabled);visited++;}
+        return visited;
+    }
+
+    private void SynchronizeCell(D cells,Vector3I key,Variant value,bool collisionEnabled,bool renderEnabled)
+    {
+        var parent = value.As<Node>(); if (!GodotObject.IsInstanceValid(parent)) return;
+        var container = parent.GetNodeOrNull<Node3D>("CaveFrontiers"); if (container == null) return;
+        foreach (var child in container.GetChildren())
+        {
                 var node = (MeshInstance3D)child;
-                bool closed=!ReadyNeighbour(cells,entry.Key.AsVector3I()+Directions[node.GetMeta("face").AsInt32()]);
+                bool closed=!ReadyNeighbour(cells,key+Directions[node.GetMeta("face").AsInt32()]);
                 var body=node.GetNode<StaticBody3D>("FrontierCollision");
                 uint layer=closed&&collisionEnabled?1u:0u;
                 if(body.CollisionLayer!=layer)body.CollisionLayer=layer;
@@ -217,7 +236,6 @@ public partial class CaveStreamFrontiers : RefCounted
                     // main-thread transaction as opening its collision guard.
                     if(node.Mesh is {} retired){node.Mesh=null;retired.Dispose();}
                 }
-            }
         }
     }
 }

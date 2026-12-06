@@ -173,7 +173,9 @@ public partial class CaveNetwork : RefCounted
         if (planner.Failure.Length>0) { empty["reason"]=planner.Failure;empty["rejected_growth_candidates"]=planner.Rejections;empty["deepest_world_y"]=double.IsFinite(planner.Deepest)?planner.Deepest:0;complete(empty);yield break; }
         var result = new D { ["id"] = cell, ["center"] = center, ["nodes"] = nodes, ["edges"] = edges, ["entrances"] = entrances, ["valid"] = true, ["reason"] = "", ["default_biome_id"] = 0, ["geology"] = Math.Min(5, (int)(random(cell, 102) * 6)) };
         result["procedural_growth"]=true;
-        result["geology_first"]=true;
+        result["geology_first"]=false;
+        result["traversability_first"]=true;
+        result["cave_algorithm_revision"]=CaveTraversalPlan.AlgorithmRevision;
         result["geological_stratigraphy"]=true;
         result["geological_seed"]=seed_id;
         result["geological_volumes"]=planner.Volumes;
@@ -186,7 +188,8 @@ public partial class CaveNetwork : RefCounted
         result["geological_shafts"]=planner.Shafts;
         result["deepest_world_y"]=planner.Deepest;
         result["target_floor_y"]=planner.TargetFloor;
-        result["depth_extent_kind"]="conservative_field_bounds";
+        result["depth_extent_kind"]="connected_walkable_floor";
+        result["walkable_loops"]=planner.Loops;
         result["rejected_growth_candidates"]=planner.Rejections;
         if(geological_morphology)
         {
@@ -202,7 +205,7 @@ public partial class CaveNetwork : RefCounted
             }
         }
         if(region_decorator.Target is CaveHiveNetwork decoration&&region_decorator.Method==nameof(CaveHiveNetwork.decorate))result=decoration.decorate(result,_active_context);else if(Valid(region_decorator))result=region_decorator.Call(result,_active_context).AsGodotDictionary();
-        if (chamber_variety && !Get(result,"geology_first",false).AsBool() && !result.ContainsKey("pockets")) { result["pockets"] = Profiles.make(result, height, seed_id, max_depth, minimum_roof); result["pocket_passages"] = Profiles.passages(result, result["pockets"].AsGodotArray()); }
+        if (chamber_variety && !Get(result,"geology_first",false).AsBool() && !Get(result,"traversability_first",false).AsBool() && !result.ContainsKey("pockets")) { result["pockets"] = Profiles.make(result, height, seed_id, max_depth, minimum_roof); result["pocket_passages"] = Profiles.passages(result, result["pockets"].AsGodotArray()); }
         if(seepage_density>0)result["pools"]=Basins.make(result,seed_id,seepage_density);if(region_finalizer.Target is CaveBiomeRegions finalizer&&region_finalizer.Method==nameof(CaveBiomeRegions.decorate))result=finalizer.decorate(result);else if(Valid(region_finalizer))result=region_finalizer.Call(result).AsGodotDictionary();
         // Geological CSG is immutable after formation. Biome-specific lakes,
         // ice, magma and colony features remain explicit secondary products.
@@ -353,6 +356,16 @@ public partial class CaveNetwork : RefCounted
                 if(solved.Count==0||!supported_join(solved,protectedEdges))continue;
                 solved["id"]=FormattableString.Invariant($"{first.X}:{first.Y}>{second.X}:{second.Y}{(secondary?":secondary":"")}");
                 if(geological_morphology){solved["cross_section_style"]=Get(a,"cross_section_style",0);solved["procedural_profile"]=true;solved["profile_phase"]=random(first,74000+second.X*19L+second.Y*31L)*Math.Tau;}
+                if(Get(a,"traversability_first",false).AsBool()&&Get(b,"traversability_first",false).AsBool())
+                {
+                    var points=solved["points"].AsVector3Array();
+                    if(!CaveSupportClearance.Compatible(points,(float)half_width,(float)headroom,maximum_grade)||
+                        !CaveTraversalPlan.FitsConnection(first,second,points,(float)half_width+24))continue;
+                    solved["hybrid_path"]=true;solved["geological_path"]=true;
+                    solved["admission_half_width"]=half_width;solved["admission_headroom"]=headroom;
+                    solved["cross_section_style"]=8+Get(a,"cross_section_style",0).AsInt32();
+                    solved["retain_cross_section_style"]=true;
+                }
                 return solved;
             }
         }

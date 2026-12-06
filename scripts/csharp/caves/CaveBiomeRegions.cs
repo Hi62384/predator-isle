@@ -95,7 +95,17 @@ public partial class CaveBiomeRegions : RefCounted
         }
         candidates = new A(candidates.OrderBy(v => Text(v.AsGodotDictionary(), "id"), StringComparer.Ordinal));
         edges = new A(edges.OrderBy(v => Text(v.AsGodotDictionary(), "from") + "/" + Text(v.AsGodotDictionary(), "to"), StringComparer.Ordinal));
-        if (candidates.Any(v => Get(v.AsGodotDictionary(), "connected_growth", false).AsBool()))
+        // The hybrid plan finalizes each region's geometry and biome identity
+        // before it can be streamed locally. Re-flooding arbitrary loaded
+        // neighbours here changed both material weights and biome floor relief
+        // when discovery expanded. Keep those authoritative regional distances;
+        // a connecting passage blends its two fixed endpoint assignments.
+        bool immutableHybrid=regions.Count>0&&regions.All(v=>
+        {
+            var region=v.AsGodotDictionary();
+            return !Get(region,"valid",false).AsBool()||Get(region,"traversability_first",false).AsBool();
+        });
+        if (!immutableHybrid&&candidates.Any(v => Get(v.AsGodotDictionary(), "connected_growth", false).AsBool()))
         {
             var nodes = new D(); var adjacency = new D(); var locked = new System.Collections.Generic.HashSet<string>();
             foreach (var value in regions)

@@ -15,6 +15,9 @@ public partial class PortalCaveField : CaveField
     public bool include_surface_air { get; set; } = true;
     internal const double EntranceFillet = 2.0;
     internal bool RoundEntrance { get; set; }
+    // Canonical terrain portals share the authoritative one-metre surface
+    // lattice; other/custom providers retain their declared mesh contract.
+    internal bool CanonicalBoundary { get; set; }
     public double cave_sample(Vector3 point) => base.sample(point);
     public double surface_height(Vector2 point) => SurfaceHeight(point);
     public override bool HasSurfaceColumn(Vector2I column) => surface_columns.ContainsKey(column);
@@ -97,9 +100,11 @@ public partial class PortalCaveField : CaveField
         foreach (var pair in surface_columns)
         {
             var key = pair.Key.AsVector2I(); double minimum = double.PositiveInfinity, maximum = double.NegativeInfinity;
-            for (int z = 0; z < 33; z++) for (int x = 0; x < 33; x++)
+            int count=CanonicalBoundary?64:32;
+            float spacing=64f/count;
+            for (int z = 0; z <= count; z++) for (int x = 0; x <= count; x++)
             {
-                double h = SurfaceHeight((Vector2)key * 64 + new Vector2(x, z) * 2);
+                double h = SurfaceHeight((Vector2)key * 64 + new Vector2(x, z) * spacing);
                 if (!double.IsFinite(h)) { surface_columns.Clear(); surface_limits.Clear(); return false; }
                 minimum = Math.Min(minimum, h); maximum = Math.Max(maximum, h);
             }
