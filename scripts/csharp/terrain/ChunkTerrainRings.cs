@@ -934,7 +934,7 @@ public partial class ChunkTerrain
         {
             bool trace=OS.GetCmdlineUserArgs().Contains("trace-scheduling");
             ulong started=trace?Time.GetTicksUsec():0;
-            bool ready=stream.partition_ready(Values(ringNext));
+            bool ready=stream.PartitionReady(ringNext);
             if(trace&&Time.GetTicksUsec()-started>4000)
             {
                 using var detail=stream.PartitionReadinessDiagnostics;

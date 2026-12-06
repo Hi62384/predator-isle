@@ -225,7 +225,9 @@ public partial class CaveWorkload : RefCounted
     }
     // The baked surface carries the same material channels, frontiers and collision as a streamed portal.
     internal static string EntrancePath(Vector3 mouth) => $"res://data/caves/entrance_{Mathf.RoundToInt(mouth.X)}_{Mathf.RoundToInt(mouth.Z)}.res";
-    internal const int EntranceGeometryRevision=1;
+    // Revision 2 uses the canonical clamped empty-bin portal field for
+    // both CPU extraction and GPU frontier parity. Reject old baked cells.
+    internal const int EntranceGeometryRevision=2;
     internal static bool HasCurrentEntranceGeometry(Resource resource)
     {
         var revision=resource.GetMeta("geometry_revision",0);
@@ -355,6 +357,15 @@ public partial class CaveWorkload : RefCounted
             var columns=request["columns"].AsGodotDictionary();
             var sourceColumns=request["source_columns"].AsGodotDictionary();
             if(!cached&&allowBuild){entranceOperation="extracting entrance cells";result=BuildEntranceSurfacePart(map,columns,sourceColumns,true);}
+            if(cached)
+            {
+                // A successful cache read already has a worker-owned terrain
+                // snapshot. Sample only the newly owned columns before its
+                // geometry is uploaded, just as the fresh extraction does.
+                entranceOperation="sampling cached entrance water mask";
+                result["owned_columns"]=sourceColumns;
+                result["ocean_ground_columns"]=SampleEntranceOceanColumns(sourceColumns);
+            }
             result["cache_hit"]=cached;result["cache_miss"]=miss;result["cache_read_ms"]=cacheMilliseconds;
             result["columns"]=columns;
             result["source_columns"]=sourceColumns;
@@ -772,22 +783,28 @@ public partial class CaveWorkload : RefCounted
             // Prepare the mask heights on this already-admitted worker. Each
             // parallel part owns distinct columns; the main thread can retain
             // the previous mask while it incorporates these exact samples.
-            var oceanSamples=new D();
-            if(builder is TerrainMeshBuilder oceanTerrain)
-                foreach(var item in extraction.Keys)
-                {
-                    CaveJobCancellation.Checkpoint();
-                    var column=item.AsVector2I();var heights=new float[64];bool valid=true;
-                    for(int z=0;z<8&&valid;z++)for(int x=0;x<8;x++)
-                    {
-                        double height=oceanTerrain._get_height(column.X*64.0+x*8+4,column.Y*64.0+z*8+4,false);
-                        if(!double.IsFinite(height)){valid=false;break;}
-                        heights[x+z*8]=(float)height;
-                    }
-                    if(valid)oceanSamples[column]=heights;
-                }
+            var oceanSamples=SampleEntranceOceanColumns(extraction);
             return new D { ["valid"] = true, ["cells"] = result, ["ground"] = ground, ["columns"] = columns, ["owned_columns"] = extraction,["ocean_ground_columns"]=oceanSamples };
         }
         finally { ClearSurface(); }
+    }
+
+    private D SampleEntranceOceanColumns(D columns)
+    {
+        var samples=new D();
+        if(builder is not TerrainMeshBuilder terrain)return samples;
+        foreach(var item in columns.Keys)
+        {
+            CaveJobCancellation.Checkpoint();
+            var column=item.AsVector2I();var heights=new float[64];bool valid=true;
+            for(int z=0;z<8&&valid;z++)for(int x=0;x<8;x++)
+            {
+                double height=terrain._get_height(column.X*64.0+x*8+4,column.Y*64.0+z*8+4,false);
+                if(!double.IsFinite(height)){valid=false;break;}
+                heights[x+z*8]=(float)height;
+            }
+            if(valid)samples[column]=heights;
+        }
+        return samples;
     }
 }

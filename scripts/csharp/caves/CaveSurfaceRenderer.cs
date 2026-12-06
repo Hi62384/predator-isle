@@ -68,6 +68,34 @@ public partial class CaveSurfaceRenderer : RefCounted
         return false;
     }
 
+    // Production ring partitions have unique tile keys. Inspect only
+    // changed owners' bounds; if a node ever moves to another key the result
+    // is conservatively false and the exhaustive publication path rechecks it.
+    internal bool SameKeyedParents(D current,D proposed,D columns)
+    {
+        var bounds=ColumnBounds(columns);
+        if(bounds.Length==0)return true;
+        foreach(var pair in current)
+        {
+            var node=pair.Value.As<MeshInstance3D>();
+            if(proposed.TryGetValue(pair.Key,out var next))
+            {
+                using(next)if(next.AsGodotObject()==node)continue;
+            }
+            if(Touches(node,bounds))return false;
+        }
+        foreach(var pair in proposed)
+        {
+            var node=pair.Value.As<MeshInstance3D>();
+            if(current.TryGetValue(pair.Key,out var previous))
+            {
+                using(previous)if(previous.AsGodotObject()==node)continue;
+            }
+            if(Touches(node,bounds))return false;
+        }
+        return true;
+    }
+
     internal bool SameParents(A current,A proposed,D columns)
     {
         bool trace=OS.GetCmdlineUserArgs().Contains("trace-scheduling");

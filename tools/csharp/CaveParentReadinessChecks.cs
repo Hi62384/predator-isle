@@ -68,6 +68,22 @@ internal static class CaveParentReadinessChecks
             Case("duplicate proposed distant",local,true,new[]{a,far},new[]{a,far,far});
             Case("changed columns",distantColumns,false,new[]{a,far},new[]{a,otherFar});
             Case("fresh columns after false result",local,true,new[]{a,far},new[]{a,otherFar});
+            using(var current=new D{[Vector3I.Zero]=a,[new Vector3I(4,0,0)]=far})
+            using(var proposed=new D{[Vector3I.Zero]=a,[new Vector3I(4,0,0)]=otherFar})
+            {
+                require(renderer.SameKeyedParents(current,proposed,local)&&
+                    !renderer.SameKeyedParents(current,proposed,distantColumns),
+                    "Tile-keyed publication misclassified a disjoint or affected replacement");
+                proposed[Vector3I.Zero]=b;
+                require(!renderer.SameKeyedParents(current,proposed,local),
+                    "Tile-keyed publication missed an affected parent replacement");
+                proposed.Remove(Vector3I.Zero);
+                require(!renderer.SameKeyedParents(current,proposed,local),
+                    "Tile-keyed publication missed an affected parent removal");
+                proposed[Vector3I.Zero]=a;
+                require(renderer.SameKeyedParents(current,proposed,local),
+                    "Restoring the exact keyed parent did not clear the dependency");
+            }
 
             // The same proposed array is rechecked after real node mutations.
             // No readiness answer or native ownership metadata is memoized.

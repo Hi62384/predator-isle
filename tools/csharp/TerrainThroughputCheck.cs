@@ -21,6 +21,7 @@ public partial class TerrainThroughputCheck:Node
     private double processorAtStart;
     private double lastFlightDistance;
     private int initialRequestedTiles,initialActiveTiles;
+    private TerrainRingLayout.Plan? initialPlan;
     private string label="candidate";
     public override void _Ready()
     {
@@ -87,6 +88,9 @@ public partial class TerrainThroughputCheck:Node
                 flightStart=now;
                 initialRequestedTiles=completed.GetValueOrDefault("requested").AsInt32();
                 initialActiveTiles=terrain._active_chunks.Count;
+                initialPlan=terrain.RequestedRingPlan;
+                if(initialPlan is null||!ActivePlanMatches(initialPlan))
+                {Fail("Initial complete terrain did not publish every requested owner");return;}
                 GD.Print("Throughput initial products complete: "+label);
             }
             else if(elapsed>150000)Fail("Initial terrain or cave discovery timed out");
@@ -113,11 +117,25 @@ public partial class TerrainThroughputCheck:Node
         var streaming=streamingTimes.OrderBy(v=>v).ToArray();
         using var completedProcess=Process.GetCurrentProcess();
         double processorMs=completedProcess.TotalProcessorTime.TotalMilliseconds-processorAtStart;
+        // Audit the exact base layout outside the measured flight. A cave
+        // optimization may avoid unnecessary local refinement, so the raw
+        // number of terrain nodes alone is not physical workload identity.
+        string initialLayout,finalLayout;
+        try
+        {
+            var finalPlan=terrain.RequestedRingPlan??throw new InvalidOperationException("No final terrain plan");
+            if(!ActivePlanMatches(finalPlan))throw new InvalidOperationException("Final plan has unpublished owners");
+            initialLayout=AuditBaseLayout(initialPlan!);
+            finalLayout=AuditBaseLayout(finalPlan);
+        }
+        catch(Exception error){Fail("Terrain workload audit failed: "+error);return;}
         var result=new D
         {
             ["label"]=label,["render_width_metres"]=terrain.RequestedRingPlan?.Bounds.Size.X??0,["requested_tiles"]=profile.GetValueOrDefault("requested"),["first_visible_ms"]=(long)(first-start),["terrain_complete_ms"]=(long)(terrainReady-start),
             ["cave_discovery_ms"]=(long)(cavesReady-start),["initial_complete_ms"]=(long)(flightStart-start),
             ["initial_requested_tiles"]=initialRequestedTiles,["initial_active_tiles"]=initialActiveTiles,
+            ["final_active_tiles"]=terrain._active_chunks.Count,
+            ["initial_base_layout_sha256"]=initialLayout,["final_base_layout_sha256"]=finalLayout,
             ["nearby_terrain_ms"]=nearbyReady==0?-1:(long)(nearbyReady-start),
             ["settle_after_flight_ms"]=(long)(now-settledAt),["peak_workers"]=peakWorkers,["peak_jobs"]=peakJobs,
             ["coverage_samples"]=coverageSamples,["holes"]=holes,["distance_metres"]=distance,
@@ -161,6 +179,108 @@ public partial class TerrainThroughputCheck:Node
         GetTree().Quit(holes==0&&coverageSamples>0?0:1);
         SetProcess(false);
     }
+    private bool ActivePlanMatches(TerrainRingLayout.Plan plan)
+    {
+        if(terrain._active_chunks.Count!=plan.Patches.Length)return false;
+        foreach(var patch in plan.Patches)
+            if(!terrain._active_chunks.TryGetValue(patch.Key,out var value)||
+                value.AsGodotObject() is not MeshInstance3D node||!GodotObject.IsInstanceValid(node)||
+                !node.Visible||node.Mesh is null)return false;
+        return true;
+    }
+
+    // The historical three-to-one layout compiles this same fixture but has
+    // no retained five-to-one base-plan API. Its established timing/route
+    // gates remain independent. Current-layout peers must pass this audit.
+    private string AuditBaseLayout(TerrainRingLayout.Plan actual)
+    {
+        var layoutType=typeof(TerrainRingLayout);
+        var patchType=typeof(TerrainRingLayout.Patch);
+        var constructor=layoutType.GetConstructor(new[]{typeof(double),typeof(int),typeof(double)});
+        var select=layoutType.GetMethod("Select",new[]{typeof(Vector2),typeof(TerrainRingLayout.Plan)});
+        var distance=terrain.ring_settings.GetType().GetProperty("render_distance_metres");
+        if(constructor is null||select is null||distance is null)return "historical";
+        var resolution=patchType.GetMethod("VisualResolution",new[]{typeof(int)})
+            ??throw new InvalidOperationException("Current terrain has no visual-resolution contract");
+        var localGround=patchType.GetProperty("LocalGround",System.Reflection.BindingFlags.Instance|
+            System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic)
+            ??throw new InvalidOperationException("Current terrain has no physical-ground contract");
+        var exactGround=patchType.GetProperty("ExactGroundCells",System.Reflection.BindingFlags.Instance|
+            System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic)
+            ??throw new InvalidOperationException("Current terrain has no physical-ground mask");
+        var groundApply=layoutType.Assembly.GetType("PredatorIsle.Terrain.TerrainRingGround")?
+            .GetMethod("Apply",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.Public|System.Reflection.BindingFlags.NonPublic)
+            ??throw new InvalidOperationException("Current terrain has no canonical ground planner");
+        var layout=constructor.Invoke(new object[]{actual.BaseSize,actual.OuterRings,distance.GetValue(terrain.ring_settings)!});
+        var unrefined=(TerrainRingLayout.Plan)select.Invoke(layout,new object[]{actual.Camera,actual})!;
+        var required=(TerrainRingLayout.Plan)groundApply.Invoke(null,new object[]{unrefined,Array.Empty<Rect2>()})!;
+        if(required.Bounds!=actual.Bounds||required.BaseSize!=actual.BaseSize)
+            throw new InvalidOperationException("Refinement changed the configured physical terrain extent");
+        int subdivisions=terrain.ring_settings.subdivisions();
+        double Spacing(TerrainRingLayout.Patch p)=>p.Size/(int)resolution.Invoke(p,new object[]{subdivisions})!;
+        bool Exact(TerrainRingLayout.Patch p,int x,int z)=>!(bool)localGround.GetValue(p)!||
+            ((uint)exactGround.GetValue(p)!&(1u<<(z*5+x)))!=0;
+        static Rect2 WorldRect(TerrainRingLayout.Patch p,Rect2 local)
+        {local.Position+=new Vector2((float)p.OriginX,(float)p.OriginZ);return local;}
+        static double Area(Rect2 r)=>(double)r.Size.X*r.Size.Y;
+        static double Overlap(Rect2 a,Rect2 b)=>
+            Math.Max(0,Math.Min((double)a.End.X,b.End.X)-Math.Max((double)a.Position.X,b.Position.X))*
+            Math.Max(0,Math.Min((double)a.End.Y,b.End.Y)-Math.Max((double)a.Position.Y,b.Position.Y));
+        var owners=actual.Patches.SelectMany(p=>p.OwnedRegions().Select(r=>(Patch:p,Rect:WorldRect(p,r),Spacing:Spacing(p)))).ToArray();
+        double actualArea=0;
+        for(int i=0;i<owners.Length;i++)
+        {
+            var r=owners[i].Rect;double area=Area(r);
+            if(area<=0||Overlap(r,required.Bounds)!=area)
+                throw new InvalidOperationException("Terrain owner escaped the common coverage extent");
+            actualArea+=area;
+            for(int j=0;j<i;j++)
+                if(Overlap(r,owners[j].Rect)>0)
+                    throw new InvalidOperationException("Overlapping terrain ownership in comparison");
+        }
+        if(actualArea!=Area(required.Bounds))
+            throw new InvalidOperationException("Terrain ownership area differs from the required world footprint");
+        var identity=new System.Text.StringBuilder();
+        identity.Append(FormattableString.Invariant($"base={required.BaseSize:R};rings={required.OuterRings};resolution={subdivisions};"));
+        foreach(var p in required.Patches.OrderBy(p=>p.Key.Z).ThenBy(p=>p.Key.Y).ThenBy(p=>p.Key.X))
+        {
+            double spacing=Spacing(p);
+            identity.Append(FormattableString.Invariant($"{p.Key.X},{p.Key.Y},{p.Key.Z}:{p.Size:R}:{spacing:R}:{exactGround.GetValue(p)};"));
+            foreach(var local in p.OwnedRegions())
+            {
+                var world=WorldRect(p,local);
+                double covered=0;
+                foreach(var owner in owners)
+                {
+                    double area=Overlap(world,owner.Rect);
+                    if(area<=0)continue;
+                    if(owner.Patch.Size>p.Size||owner.Spacing>spacing+1e-9)
+                        throw new InvalidOperationException("Actual terrain reduced required visual detail");
+                    covered+=area;
+                }
+                if(covered!=Area(world))throw new InvalidOperationException("Required base terrain region has a coverage gap");
+                identity.Append(FormattableString.Invariant($"{world.Position.X:R},{world.Position.Y:R},{world.Size.X:R},{world.Size.Y:R};"));
+            }
+            // Exact physical support is required for the base fine halo.
+            // Finer ownership is acceptable; coarser or decimated support
+            // in a required one-metre cell is not.
+            if(p.Key.Z==1)
+                for(int z=0;z<5;z++)for(int x=0;x<5;x++)
+                {
+                    double span=p.Size/5,px=p.OriginX+(x+.5)*span,pz=p.OriginZ+(z+.5)*span;
+                    if(!p.Contains(px,pz)||!Exact(p,x,z))continue;
+                    var owner=actual.Owner(px,pz)??throw new InvalidOperationException("Missing required exact ground owner");
+                    if(owner.Key.Z==0)continue;
+                    int ox=(int)Math.Floor((px-owner.OriginX)/(owner.Size/5));
+                    int oz=(int)Math.Floor((pz-owner.OriginZ)/(owner.Size/5));
+                    if(owner.Key.Z!=1||!Exact(owner,ox,oz))
+                        throw new InvalidOperationException("Actual terrain reduced required physical ground resolution");
+                }
+        }
+        return Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+            System.Text.Encoding.UTF8.GetBytes(identity.ToString())));
+    }
+
     private static bool Flag(D data,string key)=>data.TryGetValue(key,out var value)&&value.AsBool();
     private void CaptureLatencies(D progress,ulong elapsed)
     {
