@@ -173,6 +173,25 @@ internal static class CaveStreamingRepairChecks
             var request=stream.EntranceCacheRequest(requested,addition);byte[] requestBytes=GD.VarToBytes(request);
             using var preparation=new CaveWorkload();
             var prepared=preparation.PrepareEntranceSurface(map,request,true,false);
+            using(var configured=new CaveWorkload())
+            {
+                require(configured.configure(host.settings,host.cave_settings,host.world_seed,host.water_level),
+                    "Cached entrance water-mask worker failed configuration");
+                var withOcean=configured.PrepareEntranceSurface(map,request,true,false);
+                var ocean=withOcean["ocean_ground_columns"].AsGodotDictionary();
+                require(withOcean["cache_hit"].AsBool()&&withOcean["owned_columns"].AsGodotDictionary().RecursiveEqual(addition)&&
+                    ocean.Count==addition.Count,"Cached entrance omitted or sampled foreign water-mask columns");
+                foreach(var pair in ocean)
+                {
+                    var column=pair.Key.AsVector2I();
+                    var expected=new float[64];
+                    for(int z=0;z<8;z++)for(int x=0;x<8;x++)
+                        expected[x+z*8]=(float)((TerrainMeshBuilder)configured.builder)._get_height(
+                            column.X*64.0+x*8+4,column.Y*64.0+z*8+4,false);
+                    require(addition.ContainsKey(pair.Key)&&expected.AsSpan().SequenceEqual(pair.Value.AsFloat32Array()),
+                        "Cached entrance water mask differs from canonical worker terrain");
+                }
+            }
             require(prepared["cache_hit"].AsBool()&&CaveStreamer.PreparedEntranceMatches(prepared,requested,addition,true),
                 "A verified worker cache result failed to retain the requested append partition");
             var changedAddition=addition.Duplicate();changedAddition.Remove(changedAddition.Keys.First());
@@ -326,6 +345,11 @@ internal static class CaveStreamingRepairChecks
                 ["columns"]=new D{[new Vector2I(4,0)]=true}}};
             require(stream.nearby_columns(Vector3.Zero).Count==0&&stream.PendingRimColumns.ContainsKey(new Vector2I(4,0)),
                 "A hidden nearby exit neither retained its rim gate nor exposed the required ground dependency");
+            var hiddenPreparation=stream.PreparationColumns(Vector3.Zero);
+            require(hiddenPreparation.Count==1&&hiddenPreparation.ContainsKey(new Vector2I(4,0))&&
+                stream._surface_transaction==null&&stream._surface_columns.Count==0&&
+                !host.HasCaveRimCoverage(hiddenPreparation),
+                "Preparing a hidden exit must not claim a published cut or bypass its missing rim");
             var pendingRim=stream.PendingRimColumns;stream.nearby_columns(Vector3.Zero);
             require(ReferenceEquals(pendingRim,stream.PendingRimColumns),"An unchanged rim dependency invalidated cached terrain priorities");
             stream.nearby_columns(new Vector3(5000,0,0));

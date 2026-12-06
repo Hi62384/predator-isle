@@ -21,7 +21,8 @@ internal static class TerrainWorkerAllocation
     internal static bool CanStartBackgroundCut(int capacity,int terrainJobs,int caveJobs)
         =>capacity>0&&Math.Max(0,terrainJobs)+(long)Math.Max(0,caveJobs)<capacity;
     internal static int CaveReservation(int capacity,bool terrainDemand,bool urgentTerrain,
-        bool caveDemand,bool underground,bool preferCave,bool entrancePending=false,bool forecastDemand=false,bool parallelDiscoveryDemand=false)
+        bool caveDemand,bool underground,bool preferCave,bool entrancePending=false,bool forecastDemand=false,bool parallelDiscoveryDemand=false,
+        int runnableEntranceLanes=int.MaxValue)
     {
         if(capacity<=0||!caveDemand)return 0;
         if(!terrainDemand)return capacity;
@@ -32,7 +33,8 @@ internal static class TerrainWorkerAllocation
         if(urgentTerrain&&forecastDemand)return 1;
         // Once immediate terrain is no longer waiting, use spare lanes for
         // the local entrance batch while retaining one lane for terrain.
-        if(!urgentTerrain&&entrancePending)return Math.Min(4,capacity-1);
+        if(!urgentTerrain&&entrancePending)
+            return Math.Min(Math.Min(4,capacity-1),Math.Max(1,runnableEntranceLanes));
         return !urgentTerrain&&(underground||entrancePending)?Math.Max(1,capacity/2):1;
     }
 

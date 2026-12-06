@@ -1,4 +1,5 @@
 using Godot;
+using Godot.NativeInterop;
 using PredatorIsle.Rendering;
 using System;
 using System.Collections.Generic;
@@ -12,6 +13,11 @@ namespace PredatorIsle.Caves;
 /// <summary>Main-thread materialization of immutable replacement surface payloads.</summary>
 public partial class CaveSurfaceRenderer : RefCounted
 {
+    // Object metadata takes StringName: keep these hot keys interned instead
+    // of allocating a managed wrapper for every owner in each readiness check.
+    private static readonly StringName OwnedRegionsMeta="terrain_owned_regions";
+    private static readonly StringName OwnedBoundsMeta="terrain_owned_bounds";
+    private static readonly StringName TileMeta="tile";
     private readonly CaveSurfaceShader _surfaceShader = new(); private readonly CaveWaterRenderer _water = new(); private readonly CaveStreamFrontiers _frontiers = new(); private readonly CaveMaterialPalette _palette = new();
     private readonly Dictionary<string, Shader> _shaders = new(); private readonly Queue<string> _shaderRing = new();
     private readonly Dictionary<(ulong Shader,bool Hive,bool Common),(string Original,string Extensions,string Compact)> _compactSources=new();
@@ -45,8 +51,11 @@ public partial class CaveSurfaceRenderer : RefCounted
     }
     private static void AddOwnership(D source,MeshInstance3D node)
     {
-        if(node.HasMeta("terrain_owned_regions"))
-            source["owned_regions"]=node.GetMeta("terrain_owned_regions").AsGodotArray().Duplicate(true);
+        if(!node.HasMeta(OwnedRegionsMeta))return;
+        using var value=node.GetMeta(OwnedRegionsMeta);
+        using var regions=value.AsGodotArray();
+        using var copy=regions.Duplicate(true);
+        source["owned_regions"]=copy;
     }
     internal static Rect2[] ColumnBounds(D columns)
     {
@@ -66,6 +75,34 @@ public partial class CaveSurfaceRenderer : RefCounted
         foreach(var value in nodes)
             if(Touches(value.As<MeshInstance3D>(),bounds))return true;
         return false;
+    }
+
+    // Production ring partitions have unique tile keys. Inspect only
+    // changed owners' bounds; if a node ever moves to another key the result
+    // is conservatively false and the exhaustive publication path rechecks it.
+    internal bool SameKeyedParents(D current,D proposed,D columns)
+    {
+        var bounds=ColumnBounds(columns);
+        if(bounds.Length==0)return true;
+        foreach(var pair in current)
+        {
+            var node=pair.Value.As<MeshInstance3D>();
+            if(proposed.TryGetValue(pair.Key,out var next))
+            {
+                using(next)if(next.AsGodotObject()==node)continue;
+            }
+            if(Touches(node,bounds))return false;
+        }
+        foreach(var pair in proposed)
+        {
+            var node=pair.Value.As<MeshInstance3D>();
+            if(current.TryGetValue(pair.Key,out var previous))
+            {
+                using(previous)if(previous.AsGodotObject()==node)continue;
+            }
+            if(Touches(node,bounds))return false;
+        }
+        return true;
     }
 
     internal bool SameParents(A current,A proposed,D columns)
@@ -119,15 +156,17 @@ public partial class CaveSurfaceRenderer : RefCounted
         if(mesh is null)return false;
         var position = node.GlobalPosition;
         var offset = new Vector2(position.X, position.Z);
-        if(node.HasMeta("terrain_owned_regions"))
+        if(node.HasMeta(OwnedRegionsMeta))
         {
-            // UploadRings emits this bound with the exact owned rectangles.
-            // Read it from the current immutable mesh, never from a cached
-            // readiness result or mesh AABB (GPU carriers may have no ground
-            // vertices). Unknown meshes retain the exhaustive ownership path.
-            if(mesh.HasMeta("terrain_owned_bounds"))
+            using var ownership=node.GetMeta(OwnedRegionsMeta);
+            // UploadRings emits this bound with frozen ownership rectangles.
+            // The node can replace its ownership independently of its mesh, so
+            // reject only when its current regions still match that producer.
+            // GPU carrier AABBs do not describe ground; unknown or mutable
+            // producers retain the exact current-node ownership path.
+            if(mesh.HasMeta(OwnedBoundsMeta))
             {
-                var whole=mesh.GetMeta("terrain_owned_bounds").AsRect2();
+                var whole=mesh.GetMeta(OwnedBoundsMeta).AsRect2();
                 // The exact loop rounds (region.Position + offset) before
                 // adding region.Size. Outward double bounds cover both float
                 // additions, including fractional spans at large coordinates.
@@ -140,9 +179,10 @@ public partial class CaveSurfaceRenderer : RefCounted
                 foreach(var column in columns)
                     if(minX<column.End.X&&maxX>column.Position.X&&minZ<column.End.Y&&maxZ>column.Position.Y)
                     {overlaps=true;break;}
-                if(!overlaps)return false;
+                if(!overlaps&&OwnershipMatchesBound(mesh,ownership))return false;
             }
-            foreach(var value in node.GetMeta("terrain_owned_regions").AsGodotArray())
+            using var regions=ownership.AsGodotArray();
+            foreach(var value in regions)
             {
                 var owned=value.AsRect2();owned.Position+=offset;
                 foreach(var column in columns)if(owned.Intersects(column))return true;
@@ -152,6 +192,19 @@ public partial class CaveSurfaceRenderer : RefCounted
         var aabb = node.GetAabb(); var bounds = new Rect2(offset + new Vector2(aabb.Position.X, aabb.Position.Z), new Vector2(aabb.Size.X, aabb.Size.Z));
         foreach (var column in columns) if (bounds.Intersects(column)) return true; return false;
     }
+    private static bool OwnershipMatchesBound(Mesh mesh,in Variant current)
+    {
+        if(current.VariantType!=Variant.Type.Array||!mesh.HasMeta(OwnedRegionsMeta))return false;
+        using var produced=mesh.GetMeta(OwnedRegionsMeta);
+        if(produced.VariantType!=Variant.Type.Array)return false;
+        // Public native views retain their own references and are disposed in
+        // this call. Native array equality has an identity fast path and avoids
+        // constructing managed Array wrappers for every distant owner.
+        using var producedNative=produced.CopyNativeVariant();
+        if(!producedNative.Array.IsReadOnly)return false;
+        using var currentNative=current.CopyNativeVariant();
+        return NativeFuncs.godotsharp_variant_equals(producedNative,currentNative).ToBool();
+    }
     public bool matches(D snapshot, A nodes, D columns)
     {
         var seen = new HashSet<string>(); var sources = snapshot["sources"].AsGodotDictionary();
@@ -159,7 +212,7 @@ public partial class CaveSurfaceRenderer : RefCounted
         foreach (var value in nodes)
         {
             var node = value.As<MeshInstance3D>(); if (!Touches(node, bounds)) continue;
-            string id = node.GetMeta("tile", Vector3I.Zero).AsVector3I().ToString();
+            string id = node.GetMeta(TileMeta, Vector3I.Zero).AsVector3I().ToString();
             if (!sources.ContainsKey(id))
             {
                 // capture() deliberately excludes a coarse overlapping ring
@@ -171,8 +224,16 @@ public partial class CaveSurfaceRenderer : RefCounted
             }
             var source = sources[id].AsGodotDictionary();
             if (source["node"].AsGodotObject() != node || source["mesh"].As<Mesh>() != node.Mesh || source["origin"].AsVector3() != node.GlobalPosition || !node.GlobalBasis.IsEqualApprox(Basis.Identity)) return false;
-            if(source.ContainsKey("owned_regions")!=node.HasMeta("terrain_owned_regions") ||
-               source.ContainsKey("owned_regions")&&!source["owned_regions"].AsGodotArray().RecursiveEqual(node.GetMeta("terrain_owned_regions").AsGodotArray()))return false;
+            bool hasOwnership=source.ContainsKey("owned_regions");
+            if(hasOwnership!=node.HasMeta(OwnedRegionsMeta))return false;
+            if(hasOwnership)
+            {
+                using var expected=source["owned_regions"];
+                using var actual=node.GetMeta(OwnedRegionsMeta);
+                using var expectedRegions=expected.AsGodotArray();
+                using var actualRegions=actual.AsGodotArray();
+                if(!expectedRegions.RecursiveEqual(actualRegions))return false;
+            }
             seen.Add(id);
         }
         return seen.Count == sources.Count;
@@ -182,7 +243,7 @@ public partial class CaveSurfaceRenderer : RefCounted
         var mesh=node.Mesh;if(mesh is null)return false;
         int resolution=node.GetMeta("resolution",0).AsInt32();if(resolution<1)return false;
         var span=mesh.HasMeta("terrain_render_bounds")?mesh.GetMeta("terrain_render_bounds").AsAabb().Size.X:mesh.GetAabb().Size.X;
-        var key=node.GetMeta("tile",Vector3I.Zero).AsVector3I();
+        var key=node.GetMeta(TileMeta,Vector3I.Zero).AsVector3I();
         return mesh.GetMeta("terrain_canonical_surface",false).AsBool()
             ?span/resolution>9:key.Z!=0||span/(double)resolution>2.00001;
     }
@@ -199,7 +260,7 @@ public partial class CaveSurfaceRenderer : RefCounted
             if(!node.GlobalBasis.IsEqualApprox(Basis.Identity))return Reject("Unsupported rotated/scaled terrain parent");
             var mesh=node.Mesh;
             var span=mesh.HasMeta("terrain_render_bounds")?mesh.GetMeta("terrain_render_bounds").AsAabb().Size.X:mesh.GetAabb().Size.X;
-            int resolution=node.GetMeta("resolution",0).AsInt32();var key=node.GetMeta("tile",Vector3I.Zero).AsVector3I();
+            int resolution=node.GetMeta("resolution",0).AsInt32();var key=node.GetMeta(TileMeta,Vector3I.Zero).AsVector3I();
             if(resolution<1)return Reject($"Portal has invalid terrain parent at {key}");
             // Coarse ring meshes can overlap the aperture bounds while fine
             // terrain already owns the entire opening. They are fallback
@@ -211,12 +272,14 @@ public partial class CaveSurfaceRenderer : RefCounted
             if(IsSupersededCoarseParent(node))continue;
             candidates.Add(node);
             var offset=new Vector2(node.GlobalPosition.X,node.GlobalPosition.Z);
-            if(node.HasMeta("terrain_owned_regions"))
+            if(node.HasMeta(OwnedRegionsMeta))
             {
                 // A ring patch can have holes owned by other levels. Its
                 // bounding square is not evidence that the portal footprint
                 // is covered by the parents actually retained in the snapshot.
-                foreach(var region in node.GetMeta("terrain_owned_regions").AsGodotArray())
+                using var ownership=node.GetMeta(OwnedRegionsMeta);
+                using var regions=ownership.AsGodotArray();
+                foreach(var region in regions)
                 {var bounds=region.AsRect2();bounds.Position+=offset;coverage.Add(bounds);}
             }
             else coverage.Add(new Rect2(offset,Vector2.One*span));
@@ -234,7 +297,7 @@ public partial class CaveSurfaceRenderer : RefCounted
             if(trace&&Time.GetTicksUsec()-readbackStarted>4000)
                 GD.Print($"CAVE_PARENT_CAPTURE readback_ms={(Time.GetTicksUsec()-readbackStarted)/1000.0:F2}");
             if (!node.GlobalBasis.IsEqualApprox(Basis.Identity)) return Reject("Unsupported rotated/scaled terrain parent");
-            int resolution = node.GetMeta("resolution", 0).AsInt32(); var key = node.GetMeta("tile", Vector3I.Zero).AsVector3I(); float span = node.Mesh.GetAabb().Size.X;
+            int resolution = node.GetMeta("resolution", 0).AsInt32(); var key = node.GetMeta(TileMeta, Vector3I.Zero).AsVector3I(); float span = node.Mesh.GetAabb().Size.X;
             bool ringGround = node.Mesh.GetMeta("terrain_canonical_surface",false).AsBool();
             if (resolution < 1 || (ringGround ? span / resolution > 9 : key.Z != 0 || span / (double)resolution > 2.00001)) return Reject($"Portal awaits fine terrain parent at {key} ({span} m, {resolution} subdivisions)");
             var arrays = node.Mesh.HasMeta("terrain_cpu_arrays") ? node.Mesh.GetMeta("terrain_cpu_arrays").AsGodotArray() : ((ArrayMesh)node.Mesh).SurfaceGetArrays(0);

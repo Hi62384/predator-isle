@@ -60,6 +60,14 @@ public partial class PortalCaveField : CaveField
         if(!StratigraphyEnabled){support=double.NegativeInfinity;supportController=-1;}
         return CombineSurface(point,terrain,cave,support,supportController,ref controller);
     }
+    // Empty bins contain no cave/support geometry, but still use the exact
+    // truncated SDF and optional daylight fillet, including invalid heights.
+    internal double SampleWithoutFeatures(Vector3 point,double terrain,out int controller)
+    {
+        controller=-1;
+        if(!SafePoint(point)||!double.IsFinite(terrain))return Far;
+        return CombineSurface(point,terrain,Far,double.NegativeInfinity,-1,ref controller);
+    }
     private double CombineSurface(Vector3 point,double terrain,double cave,double support,int supportController,ref int controller)
     {
         double surface=terrain-point.Y;

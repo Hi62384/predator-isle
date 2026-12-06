@@ -70,12 +70,23 @@ internal static class CaveTransactionChecks
             require(removed.GetSurfaceOverrideMaterial(0) == null &&
                 removed.GetNode<CollisionShape3D>("NearTerrainCollision/Heightfield").Shape is BoxShape3D,
                 "Parent leaving the transaction was not restored");
-            for (int i=0; i<20; i++) second.apply_node(parent);
+            using var active=new D{[Vector3I.Zero]=parent};
+            for (int i=0; i<20; i++) second.ApplyActiveParents(active);
             require(second.StateWrites == 0, "Unchanged parent was republished");
+            // A retired record must never write state onto a no-longer-active
+            // node, even if its mesh and transform are otherwise unchanged.
+            active[Vector3I.Zero]=removed;
+            parent.SetSurfaceOverrideMaterial(0,null);
+            second.ApplyActiveParents(active);
+            require(parent.GetSurfaceOverrideMaterial(0)==null&&second.StateWrites==0,
+                "Targeted publication reapplied a retired parent");
+            active[Vector3I.Zero]=parent;
+            second.ApplyActiveParents(active);
+            require(parent.GetSurfaceOverrideMaterial(0)==cutMaterial,"Targeted publication failed to restore live parent");
             parent.SetSurfaceOverrideMaterial(0, null);
             heightfield.Shape = oldShape;
             heightfield.Transform = oldTransform;
-            second.apply_node(parent);
+            second.ApplyActiveParents(active);
             require(second.StateWrites > 0 && parent.GetSurfaceOverrideMaterial(0) == cutMaterial &&
                 heightfield.Shape == cutShape && heightfield.Transform == cutTransform,
                 "Retained publication did not repair externally changed state");

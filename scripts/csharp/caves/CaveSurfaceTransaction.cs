@@ -255,6 +255,26 @@ public partial class CaveSurfaceTransaction : RefCounted
         SetParentState(node, record, false);
     }
 
+    // A ring commit may contain hundreds of unrelated owners. Every affected
+    // record already has its exact parent; resolve its current tile directly
+    // instead of searching every record for every active terrain node.
+    internal void ApplyActiveParents(D active)
+    {
+        if(!committed)return;
+        for(int i=0;i<records.Count;i++)
+        {
+            using var value=records[i];using var record=value.AsGodotDictionary();
+            using var owner=record["node"];var node=owner.As<MeshInstance3D>();
+            if(!GodotObject.IsInstanceValid(node))continue;
+            var tile=node.GetMeta("tile",Vector3I.Zero).AsVector3I();
+            if(!active.TryGetValue(tile,out var live))continue;
+            using(live)
+            using(var mesh=record["mesh"])
+                if(live.AsGodotObject()==node&&node.Mesh==mesh.As<Mesh>())
+                    SetParentState(node,record,false);
+        }
+    }
+
     // Avoid redundant RenderingServer/PhysicsServer updates, particularly when
     // a camera changes terrain rings while the same cave mouth stays open.
     private void SetParentState(MeshInstance3D node, D record, bool restore)
