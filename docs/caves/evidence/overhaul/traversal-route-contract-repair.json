@@ -1,0 +1,32 @@
+{
+  "passed": true,
+  "checks": 2467,
+  "diagnostic_before_log": "traversal-route-contract-diagnosis.log",
+  "after_log": "traversal-route-contract-after.log",
+  "rejected_fixed_seed": 17,
+  "rejected_fixed_region": [
+    0,
+    0
+  ],
+  "reason": "no_dry_walk_in_entrance",
+  "remaining_original_parity_regions_admitted": 5,
+  "context_cells": [
+    [
+      0,
+      0
+    ],
+    [
+      -2,
+      3
+    ],
+    [
+      9,
+      -3
+    ]
+  ],
+  "all_existing_solver_chamber_broadphase_context_envelope_checks_retained": true,
+  "source_sha256": {
+    "tools/csharp/CaveRouteChecks.cs": "67a6ed5539be8fab58d95f94c34504134c026c486239f895bcc3aad481aa8f5a"
+  },
+  "scope": "Focused actual Godot route suite; safely rejected region retained at original fixed identity. This is not the full decorated geometry cohort."
+}

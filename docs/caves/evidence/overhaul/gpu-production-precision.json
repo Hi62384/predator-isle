@@ -1,0 +1,485 @@
+{
+  "scope": "Observed precision failures and their corrections; geometric gates were retained. The successful report identifies the executed isolated assembly and source hashes; current main/layout 31 requires its own integration run.",
+  "production_chamber": {
+    "cell": "(40, -15, 16)",
+    "before": {
+      "backend": "GPU compute",
+      "canonical_boundary_samples": 6146,
+      "canonical_repair_and_relaxation_managed_allocated_bytes": 9027040,
+      "canonical_repair_and_relaxation_worker_cpu_ms": 206.1701,
+      "cell": "(40, -15, 16)",
+      "compute_and_readback_ms": 168.5565,
+      "cpu_canonical_crossings": 629,
+      "cpu_reference_ms": 2827.4773,
+      "fallback_reason": "",
+      "final_normal_backend": "CPU relaxation",
+      "geometry": {
+        "components": 1,
+        "cpu_integrity": {
+          "absolute_center_scalar_residual": {
+            "count": 9640,
+            "max": 0.592114672006984,
+            "mean": 0.050065083755721,
+            "min": 0.0,
+            "p10": 6.103515625e-05,
+            "p25": 0.00701904296875,
+            "p50": 0.0297137131339128,
+            "p75": 0.0619236835740873,
+            "p90": 0.121297129481426,
+            "p95": 0.184871965976517
+          },
+          "field_orientation_disagreements": 0,
+          "inconsistent_winding_edges": 0,
+          "interior_unpaired_edges": 0,
+          "nonmanifold_edges": 0,
+          "orientation_uncertain_triangles": 143,
+          "scope": "Production 2m mesh and collision-source triangles; oriented-manifold topology, field approximation, exact seam cuts and frontier collision outlines. This does not exercise the live physics server.",
+          "triangles": 9640
+        },
+        "difference_tolerance_m": 0.0399999991059303,
+        "euler_characteristic": 0,
+        "gpu_integrity": {
+          "absolute_center_scalar_residual": {
+            "count": 9640,
+            "max": 0.592132094812298,
+            "mean": 0.0500687902628389,
+            "min": 0.0,
+            "p10": 6.103515625e-05,
+            "p25": 0.00701262061804442,
+            "p50": 0.0297687227185751,
+            "p75": 0.0618540849619996,
+            "p90": 0.121325268057077,
+            "p95": 0.184866283590596
+          },
+          "field_orientation_disagreements": 0,
+          "inconsistent_winding_edges": 0,
+          "interior_unpaired_edges": 0,
+          "nonmanifold_edges": 0,
+          "orientation_uncertain_triangles": 144,
+          "scope": "Production 2m mesh and collision-source triangles; oriented-manifold topology, field approximation, exact seam cuts and frontier collision outlines. This does not exercise the live physics server.",
+          "triangles": 9640
+        },
+        "maximum_surface_difference_m": 0.0570432245731354,
+        "surface_samples": {
+          "first_to_second": {
+            "maximum_m": 0.0570432245731354,
+            "nearest": "(34.61468, 11.05345, 25.62411)",
+            "sample": "(34.61467, 10.99703, 25.63253)",
+            "sample_is_vertex": false,
+            "target_triangle": "[(34.0, 10.95361, 24.95361), (34.95361, 10.95337, 24.95361), (34.89453, 11.10162, 25.94763)]",
+            "target_triangle_start": 10668
+          },
+          "maximum_m": 0.0570432245731354,
+          "second_to_first": {
+            "maximum_m": 0.0493364334106445,
+            "nearest": "(34.29818, 10.95361, 25.63375)",
+            "sample": "(34.29818, 11.00295, 25.63375)",
+            "sample_is_vertex": false,
+            "target_triangle": "[(34.0, 10.95361, 24.95361), (34.95361, 10.95361, 24.95361), (34.0, 10.95361, 26.0)]",
+            "target_triangle_start": 10665
+          }
+        }
+      },
+      "gpu_compute_ms": 127.623495,
+      "gpu_density_samples": 29791,
+      "gpu_normals": false,
+      "gpu_vertices": 28920,
+      "input_preparation_managed_allocated_bytes": 653800,
+      "input_preparation_worker_cpu_ms": 22.0635,
+      "kind": "chamber",
+      "physics": {
+        "matched_hits": 258,
+        "maximum_hit_difference_m": 0.00211431994102895,
+        "minimum_normal_dot": 0.999958336353302,
+        "rays": 258,
+        "scope": "Native physics server rays against both final concave triangle collision shapes with backface collision disabled"
+      },
+      "postprocess_ms": 232.0643,
+      "preparation_ms": 22.0576,
+      "queue_ms": 4.9277,
+      "readback_bytes": 925456,
+      "render_thread_dispatch_ms": 0.1212,
+      "selection_reason": "Cave generation is explicitly set to GPU",
+      "spatial_references": 1370,
+      "total_ms": 434.8107,
+      "unique_features": 91,
+      "unrelaxed_surface_samples": {
+        "first_to_second": {
+          "maximum_m": 0.00235190009698272,
+          "nearest": "(32.58162, 22.57849, 16.58116)",
+          "sample": "(32.58057, 22.58057, 16.58081)",
+          "sample_is_vertex": true,
+          "target_triangle": "[(32.57227, 22.57227, 16.57227), (34.0, 23.53467, 18.0), (34.0, 23.4397, 17.43994)]",
+          "target_triangle_start": 7920
+        },
+        "maximum_m": 0.00235190009698272,
+        "second_to_first": {
+          "maximum_m": 0.00223718909546733,
+          "nearest": "(40.00118, 21.98093, 19.98013)",
+          "sample": "(40.0, 21.97925, 19.97925)",
+          "sample_is_vertex": true,
+          "target_triangle": "[(40.0, 21.9812, 19.9812), (41.35547, 21.35547, 19.35547), (40.0, 22.0, 19.94531)]",
+          "target_triangle_start": 8679
+        }
+      },
+      "worker_cpu_clock_source": "clock_gettime(CLOCK_THREAD_CPUTIME_ID)"
+    },
+    "before_evidence": {
+      "log": "gpu-quad-diagnostic.log",
+      "sha256": "68a6312b6b946733793107ff4d8bee198849fbbacca23b08795ed54f5bbdb335",
+      "assembly_note": "Historical diagnostic log; the matching assembly binary was not archived. These observations are not represented as a current-main acceptance run."
+    },
+    "after": {
+      "backend": "GPU compute",
+      "canonical_boundary_samples": 6146,
+      "canonical_repair_and_relaxation_managed_allocated_bytes": 9942168,
+      "canonical_repair_and_relaxation_worker_cpu_ms": 200.605,
+      "cell": "(40, -15, 16)",
+      "compute_and_readback_ms": 94.9112,
+      "cpu_ambiguous_quads": 405,
+      "cpu_canonical_crossings": 1506,
+      "cpu_changed_quad_diagonals": 18,
+      "cpu_reference_ms": 590.5763,
+      "cpu_thin_triangle_crossings": 461,
+      "fallback_reason": "",
+      "final_normal_backend": "CPU relaxation",
+      "geometry": {
+        "components": 1,
+        "cpu_integrity": {
+          "absolute_center_scalar_residual": {
+            "count": 9640,
+            "max": 0.592114672006984,
+            "mean": 0.050065083755721,
+            "min": 0.0,
+            "p10": 6.103515625e-05,
+            "p25": 0.00701904296875,
+            "p50": 0.0297137131339128,
+            "p75": 0.0619236835740873,
+            "p90": 0.121297129481426,
+            "p95": 0.184871965976517
+          },
+          "field_orientation_disagreements": 0,
+          "inconsistent_winding_edges": 0,
+          "interior_unpaired_edges": 0,
+          "nonmanifold_edges": 0,
+          "orientation_uncertain_triangles": 143,
+          "scope": "Production 2m mesh and collision-source triangles; oriented-manifold topology, field approximation, exact seam cuts and frontier collision outlines. This does not exercise the live physics server.",
+          "triangles": 9640
+        },
+        "difference_tolerance_m": 0.0399999991059303,
+        "euler_characteristic": 0,
+        "gpu_integrity": {
+          "absolute_center_scalar_residual": {
+            "count": 9640,
+            "max": 0.592132094812298,
+            "mean": 0.0500627872469999,
+            "min": 0.0,
+            "p10": 6.103515625e-05,
+            "p25": 0.00700900452800668,
+            "p50": 0.0297432414698617,
+            "p75": 0.0618540849619996,
+            "p90": 0.121325268057077,
+            "p95": 0.184895697551997
+          },
+          "field_orientation_disagreements": 0,
+          "inconsistent_winding_edges": 0,
+          "interior_unpaired_edges": 0,
+          "nonmanifold_edges": 0,
+          "orientation_uncertain_triangles": 143,
+          "scope": "Production 2m mesh and collision-source triangles; oriented-manifold topology, field approximation, exact seam cuts and frontier collision outlines. This does not exercise the live physics server.",
+          "triangles": 9640
+        },
+        "maximum_surface_difference_m": 0.0016555436886847,
+        "surface_samples": {
+          "first_to_second": {
+            "maximum_m": 0.00139307114295661,
+            "nearest": "(8.142204, 27.98929, 38.0154)",
+            "sample": "(8.142578, 27.98834, 38.01636)",
+            "sample_is_vertex": true,
+            "target_triangle": "[(9.447021, 27.96509, 37.47998), (8.139404, 27.98865, 38.01587), (10.02148, 28.81372, 38.09583)]",
+            "target_triangle_start": 17121
+          },
+          "maximum_m": 0.0016555436886847,
+          "second_to_first": {
+            "maximum_m": 0.0016555436886847,
+            "nearest": "(8.139998, 27.98822, 38.01735)",
+            "sample": "(8.139404, 27.98865, 38.01587)",
+            "sample_is_vertex": true,
+            "target_triangle": "[(8.017334, 27.84503, 38.0249), (8.054443, 27.99969, 38.05493), (8.142578, 27.98834, 38.01636)]",
+            "target_triangle_start": 18174
+          }
+        }
+      },
+      "gpu_compute_ms": 56.666402,
+      "gpu_density_samples": 29791,
+      "gpu_normals": false,
+      "gpu_quad_count": 2325,
+      "gpu_unique_crossings": 4906,
+      "gpu_vertices": 28920,
+      "input_preparation_managed_allocated_bytes": 718248,
+      "input_preparation_worker_cpu_ms": 18.9171,
+      "kind": "chamber",
+      "physics": {
+        "matched_hits": 258,
+        "maximum_hit_difference_m": 0.000492081162519753,
+        "minimum_normal_dot": 0.999958336353302,
+        "rays": 258,
+        "scope": "Native physics server rays against both final concave triangle collision shapes with backface collision disabled"
+      },
+      "postprocess_ms": 200.9208,
+      "preparation_ms": 18.8765,
+      "queue_ms": 11.3044,
+      "readback_bytes": 925456,
+      "render_thread_dispatch_cpu_ms": 0.4232,
+      "render_thread_dispatch_managed_allocated_bytes": 144280,
+      "render_thread_dispatch_ms": 0.424,
+      "selection_reason": "Cave generation is explicitly set to GPU",
+      "spatial_references": 1370,
+      "total_ms": 326.5861,
+      "unique_features": 91,
+      "worker_cpu_clock_source": "clock_gettime(CLOCK_THREAD_CPUTIME_ID)"
+    },
+    "after_assembly_identity": {
+      "hash_status": "On-disk PE module identity matches executed assembly",
+      "module_version_id": "f953602f-f1bd-4ebc-bbb2-8f0367b121a0",
+      "sha256": "b51ce4e30354c7c380921841b40a825e88d470e40a6f927862196a7e633d3f5b"
+    },
+    "cause": "Submillimetre crossing differences changed nearly tied tetrahedron quad diagonals. The common relaxation amplified the incident-face change into a 57 mm surface discrepancy.",
+    "correction": "GPU marks nearly tied diagonals; a prepass canonicalizes the four shared edge roots globally across the cell, then uses the same CPU diagonal rule. All physical cell faces already use the same canonical roots."
+  },
+  "thin_face_ablation": {
+    "evidence": {
+      "log": "gpu-complete-indexed.log",
+      "sha256": "3aead1be9591c120d44e4af8b2d0d225ef246d13c77f0e8938eff1ff6d0ba79c",
+      "assembly_note": "Historical diagnostic log; the matching assembly binary was not archived. These observations are not represented as a current-main acceptance run."
+    },
+    "failures": [
+      "distant: Geological mesh has non-manifold edges: 2",
+      "distant: Geological mesh has field-orientation disagreements: 2",
+      "distant: GPU changed surface component count or Euler characteristic",
+      "natural CSG: CPU/GPU final surfaces differ by 0.10540025m (allowed 0.04m)",
+      "natural CSG: CPU/GPU native collision surface normals diverge"
+    ],
+    "observation": "Removing thin-face root canonicalization reintroduced two far-world nonmanifold edges and two orientation disagreements, and a 105 mm natural-CSG surface difference. Restoring the correction passes both strict cases.",
+    "restored_cases": [
+      {
+        "components": 1,
+        "cpu_integrity": {
+          "absolute_center_scalar_residual": {
+            "count": 9440,
+            "max": 0.577554694859976,
+            "mean": 0.0797634179716091,
+            "min": 0.0,
+            "p10": 0.00141005439814446,
+            "p25": 0.0143980210234629,
+            "p50": 0.046720178331551,
+            "p75": 0.115721416165836,
+            "p90": 0.201415752068978,
+            "p95": 0.268682324142133
+          },
+          "field_orientation_disagreements": 0,
+          "inconsistent_winding_edges": 0,
+          "interior_unpaired_edges": 0,
+          "nonmanifold_edges": 0,
+          "orientation_uncertain_triangles": 180,
+          "scope": "Production 2m mesh and collision-source triangles; oriented-manifold topology, field approximation, exact seam cuts and frontier collision outlines. This does not exercise the live physics server.",
+          "triangles": 9440
+        },
+        "difference_tolerance_m": 0.125,
+        "euler_characteristic": 0,
+        "generation": {
+          "backend": "GPU compute",
+          "canonical_boundary_samples": 6146,
+          "canonical_repair_and_relaxation_managed_allocated_bytes": 5405992,
+          "canonical_repair_and_relaxation_worker_cpu_ms": 56.2916,
+          "compute_and_readback_ms": 66.576,
+          "cpu_ambiguous_quads": 0,
+          "cpu_canonical_crossings": 530,
+          "cpu_changed_quad_diagonals": 0,
+          "cpu_thin_triangle_crossings": 430,
+          "fallback_reason": "",
+          "final_normal_backend": "CPU relaxation",
+          "gpu_compute_ms": 21.807925,
+          "gpu_density_samples": 29791,
+          "gpu_normals": false,
+          "gpu_quad_count": 2419,
+          "gpu_unique_crossings": 5078,
+          "gpu_vertices": 30114,
+          "input_preparation_managed_allocated_bytes": 227680,
+          "input_preparation_worker_cpu_ms": 2.3071,
+          "postprocess_ms": 56.3063,
+          "preparation_ms": 2.2924,
+          "queue_ms": 9.7147,
+          "readback_bytes": 963664,
+          "render_thread_dispatch_cpu_ms": 0.5194,
+          "render_thread_dispatch_managed_allocated_bytes": 144280,
+          "render_thread_dispatch_ms": 0.5199,
+          "selection_reason": "Cave generation is explicitly set to GPU",
+          "spatial_references": 120,
+          "total_ms": 135.619,
+          "unique_features": 3,
+          "worker_cpu_clock_source": "clock_gettime(CLOCK_THREAD_CPUTIME_ID)"
+        },
+        "gpu_integrity": {
+          "absolute_center_scalar_residual": {
+            "count": 9430,
+            "max": 0.577524249635693,
+            "mean": 0.0799539208107873,
+            "min": 0.0,
+            "p10": 0.00145353742262433,
+            "p25": 0.0146898918430948,
+            "p50": 0.0471810102593258,
+            "p75": 0.115795410542932,
+            "p90": 0.202256982470897,
+            "p95": 0.269273252763281
+          },
+          "field_orientation_disagreements": 0,
+          "inconsistent_winding_edges": 0,
+          "interior_unpaired_edges": 0,
+          "nonmanifold_edges": 0,
+          "orientation_uncertain_triangles": 176,
+          "scope": "Production 2m mesh and collision-source triangles; oriented-manifold topology, field approximation, exact seam cuts and frontier collision outlines. This does not exercise the live physics server.",
+          "triangles": 9430
+        },
+        "maximum_surface_difference_m": 0.0379210598766804,
+        "origin": "(262144.0, -512.0, -262144.0)",
+        "physics": {
+          "matched_hits": 260,
+          "maximum_hit_difference_m": 0.0318058766424656,
+          "minimum_normal_dot": 0.908904194831848,
+          "rays": 260,
+          "scope": "Native physics server rays against both final concave triangle collision shapes with backface collision disabled"
+        },
+        "surface_samples": {
+          "first_to_second": {
+            "maximum_m": 0.0379210598766804,
+            "nearest": "(26.04731, 32.02116, 48.0299)",
+            "sample": "(26.0625, 32.00345, 48.0)",
+            "sample_is_vertex": true,
+            "target_triangle": "[(26.0, 32.00467, 48.01562), (28.03125, 32.66534, 48.65625), (28.0, 33.79938, 47.96875)]",
+            "target_triangle_start": 28023
+          },
+          "maximum_m": 0.0379210598766804,
+          "second_to_first": {
+            "maximum_m": 0.0354605913162231,
+            "nearest": "(26.29881, 41.9092, 26.31398)",
+            "sample": "(26.28125, 41.93997, 26.3125)",
+            "sample_is_vertex": true,
+            "target_triangle": "[(26.03125, 41.74216, 26.01562), (26.28125, 41.98004, 28.0), (26.34375, 41.93478, 26.3125)]",
+            "target_triangle_start": 10407
+          }
+        }
+      },
+      {
+        "components": 1,
+        "cpu_integrity": {
+          "absolute_center_scalar_residual": {
+            "count": 16919,
+            "max": 0.854833737983627,
+            "mean": 0.0496337594542895,
+            "min": 1.23083132831615e-06,
+            "p10": 0.00453682790045543,
+            "p25": 0.0126196131555296,
+            "p50": 0.0307205024098702,
+            "p75": 0.0614207420220028,
+            "p90": 0.10890105893111,
+            "p95": 0.153614986067287
+          },
+          "field_orientation_disagreements": 0,
+          "inconsistent_winding_edges": 0,
+          "interior_unpaired_edges": 0,
+          "nonmanifold_edges": 0,
+          "orientation_uncertain_triangles": 436,
+          "scope": "Production 2m mesh and collision-source triangles; oriented-manifold topology, field approximation, exact seam cuts and frontier collision outlines. This does not exercise the live physics server.",
+          "triangles": 16919
+        },
+        "difference_tolerance_m": 0.0399999991059303,
+        "euler_characteristic": -1,
+        "generation": {
+          "backend": "GPU compute",
+          "canonical_boundary_samples": 6146,
+          "canonical_repair_and_relaxation_managed_allocated_bytes": 10906008,
+          "canonical_repair_and_relaxation_worker_cpu_ms": 57.381,
+          "compute_and_readback_ms": 88.604,
+          "cpu_ambiguous_quads": 0,
+          "cpu_canonical_crossings": 1577,
+          "cpu_changed_quad_diagonals": 0,
+          "cpu_thin_triangle_crossings": 1018,
+          "fallback_reason": "",
+          "final_normal_backend": "CPU relaxation",
+          "gpu_compute_ms": 50.451379,
+          "gpu_density_samples": 29791,
+          "gpu_normals": false,
+          "gpu_quad_count": 4057,
+          "gpu_unique_crossings": 8776,
+          "gpu_vertices": 50826,
+          "input_preparation_managed_allocated_bytes": 278392,
+          "input_preparation_worker_cpu_ms": 13.5426,
+          "postprocess_ms": 61.3466,
+          "preparation_ms": 14.1472,
+          "queue_ms": 16.4478,
+          "readback_bytes": 1626448,
+          "render_thread_dispatch_cpu_ms": 0.1419,
+          "render_thread_dispatch_managed_allocated_bytes": 144280,
+          "render_thread_dispatch_ms": 0.1437,
+          "selection_reason": "Cave generation is explicitly set to GPU",
+          "spatial_references": 1786,
+          "total_ms": 181.0413,
+          "unique_features": 16,
+          "worker_cpu_clock_source": "clock_gettime(CLOCK_THREAD_CPUTIME_ID)"
+        },
+        "gpu_integrity": {
+          "absolute_center_scalar_residual": {
+            "count": 16919,
+            "max": 0.854828399222502,
+            "mean": 0.0496387087562635,
+            "min": 5.13987297263378e-06,
+            "p10": 0.00453742551213185,
+            "p25": 0.0126182849401491,
+            "p50": 0.0307410835241669,
+            "p75": 0.0614348440729817,
+            "p90": 0.10890105893111,
+            "p95": 0.153549828005915
+          },
+          "field_orientation_disagreements": 0,
+          "inconsistent_winding_edges": 0,
+          "interior_unpaired_edges": 0,
+          "nonmanifold_edges": 0,
+          "orientation_uncertain_triangles": 436,
+          "scope": "Production 2m mesh and collision-source triangles; oriented-manifold topology, field approximation, exact seam cuts and frontier collision outlines. This does not exercise the live physics server.",
+          "triangles": 16919
+        },
+        "kind": "17-volume natural CSG regression",
+        "maximum_surface_difference_m": 0.00408830540254712,
+        "physics": {
+          "matched_hits": 258,
+          "maximum_hit_difference_m": 0.00139315333217382,
+          "minimum_normal_dot": 0.998900353908539,
+          "rays": 258,
+          "scope": "Native physics server rays against both final concave triangle collision shapes with backface collision disabled"
+        },
+        "surface_samples": {
+          "first_to_second": {
+            "maximum_m": 0.00408830540254712,
+            "nearest": "(43.99942, 10.00714, 32.00666)",
+            "sample": "(44.00098, 10.01074, 32.00781)",
+            "sample_is_vertex": true,
+            "target_triangle": "[(42.58789, 10.61041, 32.02148), (44.0, 10.00684, 32.00684), (44.0, 10.00903, 32.0)]",
+            "target_triangle_start": 32607
+          },
+          "maximum_m": 0.00408830540254712,
+          "second_to_first": {
+            "maximum_m": 0.0028004664927721,
+            "nearest": "(44.00243, 10.00808, 32.00746)",
+            "sample": "(44.0, 10.00684, 32.00684)",
+            "sample_is_vertex": true,
+            "target_triangle": "[(44.00098, 10.01074, 32.00781), (44.0, 10.0, 32.0332), (44.00488, 10.00458, 32.00488)]",
+            "target_triangle_start": 32634
+          }
+        }
+      }
+    ]
+  },
+  "verified_source_note": "gpu-isolated-verified.json contains the complete matching MVID, assembly SHA-256 and runtime/configuration/shader source hashes.",
+  "performance_note": "All GPU execution here uses llvmpipe software Vulkan with LP_NUM_THREADS=2. Concurrent project work and warm caches prevent treating these samples as isolated hardware performance claims."
+}

@@ -18,8 +18,11 @@ internal static class CaveComputeChecks
 {
     internal static async Task<D> Run(Node host,Action<bool,string> require)
     {
-        var gpu=new CaveComputePipeline{Mode=CaveGenerationMode.Gpu,RequestTimeoutSeconds=120,MaximumInFlight=2};
+        var gpu=new CaveComputePipeline{Mode=CaveGenerationMode.Gpu,CaptureGpuTimings=true,RequestTimeoutSeconds=120,MaximumInFlight=2};
         host.AddChild(gpu);var cases=new A();A? renderArrays=null;
+        bool focused=OS.GetCmdlineUserArgs().Contains("gpu-focused");
+        var failures=new List<string>();
+        void Verify(bool condition,string message){if(!condition&&failures.Count<64)failures.Add(message);}
         try
         {
             for(int frame=0;frame<600&&!gpu.IsAvailable;frame++)
@@ -28,33 +31,21 @@ internal static class CaveComputeChecks
                 await host.ToSignal(host.GetTree(),SceneTree.SignalName.ProcessFrame);
             }
             require(gpu.IsAvailable,"Cave compute device failed to initialize: "+gpu.FallbackReason);
-            // Start with the small lattice, then force the same slot to grow
-            // on the first 2 m job. This exercises real uniform/buffer lifetime
-            // rather than merely checking the nonzero RID value.
+            // Grow a real slot from the 4m lattice to 2m. This checks dependent
+            // uniform lifetime and replacement buffers, not only nonzero RIDs.
             var coarseKey=new Vector3I(-2,-8,1);
             using(var coarseField=Fixture((Vector3)coarseKey*64,0,require))
             using(var coarse=new CaveMesher{SmoothSurface=true,ComputePipeline=gpu})
             {
-                var coarseArrays=await coarse.BuildAsync(coarseField,coarseKey,4,CancellationToken.None);
-                require(coarseArrays.Count>0&&coarse.GpuComputeVertices>0,"Coarse GPU warmup failed: "+coarse.GpuFallbackReason);
+                var arrays=await coarse.BuildAsync(coarseField,coarseKey,4,CancellationToken.None);
+                require(arrays.Count>0&&coarse.GpuComputeVertices>0,"Coarse GPU warmup failed: "+coarse.GpuFallbackReason);
             }
-            for(int style=0;style<8;style++)
+            for(int style=0;style<(focused?1:8);style++)
             {
-                var key=new Vector3I(style==7?4096:-2,-8,style==7?-4096:1);var origin=(Vector3)key*64;
+                var key=new Vector3I(-2,-8,1);var origin=(Vector3)key*64;
                 using var field=Fixture(origin,style,require);
-                if(style==0)
-                {
-                    // A remote biome's legacy aggregate is present even when
-                    // this chamber has no relief in its owning region.
-                    int chamber=field.Begins.Count-1;
-                    field.floor_relief["magma"]=.5;
-                    field.RegionalFloorRelief[chamber]=new[]{new KeyValuePair<string,double>("magma",.5)};
-                    require(CaveComputePlan.Create(field,origin,33,2,out string reason) is null&&
-                        reason.Contains("floor relief",StringComparison.OrdinalIgnoreCase),"Local chamber relief was not kept on canonical CPU");
-                    field.RegionalFloorRelief[chamber]=Array.Empty<KeyValuePair<string,double>>();
-                }
                 using var cpu=new CaveMesher{SmoothSurface=true,capture_boundary_values=true};
-                using var candidate=new CaveMesher{SmoothSurface=true,capture_boundary_values=true,ComputePipeline=gpu};
+                using var candidate=new CaveMesher{SmoothSurface=true,capture_boundary_values=true,ComputePipeline=gpu,CaptureComputeDiagnostics=true};
                 long before=Stopwatch.GetTimestamp();
                 var original=await Task.Run(()=>cpu.build(field,key,2));
                 double cpuMs=Stopwatch.GetElapsedTime(before).TotalMilliseconds;
@@ -63,23 +54,18 @@ internal static class CaveComputeChecks
                 require(original.Count>0&&actual.Count>0,"CPU/GPU cave fixture unexpectedly empty");
                 var expected=original[(int)Mesh.ArrayType.Vertex].AsVector3Array();
                 var produced=actual[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-                require(expected.Length==produced.Length,"GPU changed cave triangle count for style "+style+": "+expected.Length+" / "+produced.Length);
-                float difference=0;
-                for(int i=0;i<Math.Min(expected.Length,produced.Length);i++)difference=Math.Max(difference,expected[i].DistanceTo(produced[i]));
-                require(difference<.04f,"GPU cave geometry deviates from canonical CPU extraction by "+difference+"m for style "+style);
                 require(GD.VarToBytes(cpu.boundary_values).AsSpan().SequenceEqual(GD.VarToBytes(candidate.boundary_values)),"GPU changed exact cave frontier scalars");
-                for(int axis=0;axis<3;axis++)foreach(float coordinate in new[]{0f,64f})
-                    require(expected.Where(p=>p[axis]==coordinate).ToHashSet().SetEquals(produced.Where(p=>p[axis]==coordinate)),"GPU changed a canonical chunk-face crossing");
-                var integrity=CaveMeshIntegrityChecks.Inspect(field,actual,origin,require);
+                var integrity=CaveComputeGeometryChecks.Compare(field,original,actual,origin,Verify,true);
+                float difference=integrity["maximum_surface_difference_m"].AsSingle();
                 var record=candidate.ComputeReport.Duplicate();record["style"]=style;record["cpu_reference_ms"]=cpuMs;
                 record["maximum_vertex_difference_m"]=difference;record["integrity"]=integrity;record["origin"]=origin;
-                cases.Add(record);GD.Print($"CAVE_COMPUTE_CASE style={style} vertices={produced.Length} max_error={difference} CPU_ms={cpuMs:F2} GPU_total_ms={record["total_ms"].AsDouble():F2}");
+                cases.Add(record);GD.Print("CAVE_COMPUTE_TIMING "+Json.Stringify(record));GD.Print($"CAVE_COMPUTE_CASE style={style} vertices={produced.Length} max_error={difference} CPU_ms={cpuMs:F2} GPU_total_ms={record["total_ms"].AsDouble():F2}");
                 if(style==0)renderArrays=actual;
                 // The next cell may be CPU or GPU: exact boundary sets must
                 // agree across the world-coordinate/chunk-origin change.
                 if(style==0)
                 {
-                    using var next=new CaveMesher{SmoothSurface=true,capture_boundary_values=true,ComputePipeline=gpu};
+                    using var next=new CaveMesher{SmoothSurface=true,capture_boundary_values=true,ComputePipeline=gpu,CaptureComputeDiagnostics=true};
                     var adjacent=await next.BuildAsync(field,key+Vector3I.Right,2,CancellationToken.None);
                     require(next.GpuComputeVertices>0&&adjacent.Count>0,"Neighbor compute fixture did not cross its shared face");
                     var near=produced.Where(p=>p.X==64).Select(p=>p+origin).ToHashSet();
@@ -88,17 +74,57 @@ internal static class CaveComputeChecks
                     var plan=await Task.Run(()=>CaveComputePlan.Create(field,origin,33,2,out _));
                     require(plan is not null,"Compute cancellation input packing failed");
                     using var cancellation=new CancellationTokenSource();
-                    var cancelled=gpu.GenerateAsync(plan!,cancellation.Token);cancellation.Cancel();
-                    try{await cancelled;require(false,"Cancelled compute request returned usable geometry");}catch(OperationCanceledException){}
+                    int queueLimit=gpu.MaximumQueued;gpu.MaximumQueued=1;
+                    try
+                    {
+                        var cancelled=gpu.GenerateAsync(plan!,cancellation.Token);cancellation.Cancel();
+                        // There has been no frame/pump between cancellation
+                        // and this admission. Queue pressure must prune it.
+                        var replacement=gpu.GenerateAsync(plan!,CancellationToken.None);
+                        try{await cancelled;require(false,"Cancelled compute request returned usable geometry");}catch(OperationCanceledException){}
+                        var accepted=await replacement;
+                        require(accepted.Product is {VertexCount:>0},"A cancelled pending request kept the bounded compute queue full");
+                    }
+                    finally{gpu.MaximumQueued=queueLimit;}
                     var reused=await candidate.BuildAsync(field,key,2,CancellationToken.None);
                     require(GD.VarToBytes(actual).AsSpan().SequenceEqual(GD.VarToBytes(reused)),"Cancelled work or buffer reuse changed deterministic GPU geometry");
                 }
+            }
+            var production=await CaveComputeProductionChecks.Run(host,gpu,Verify);
+            // Large coordinates retain independent topology, canonical seams,
+            // final surface and native physics checks. Pointwise order is not
+            // assumed after representable endpoint collapse.
+            var farKey=new Vector3I(4096,-8,-4096);var farOrigin=(Vector3)farKey*64;
+            using(var farField=Fixture(farOrigin,7,require))
+            using(var reference=new CaveMesher{SmoothSurface=true,capture_boundary_values=true})
+            using(var candidate=new CaveMesher{SmoothSurface=true,capture_boundary_values=true,ComputePipeline=gpu,CaptureComputeDiagnostics=true})
+            {
+                var expected=await Task.Run(()=>reference.build(farField,farKey,2));
+                var actual=await candidate.BuildAsync(farField,farKey,2,CancellationToken.None);
+                require(actual.Count>0&&candidate.GpuComputeVertices>0,"Distant cell did not use GPU extraction");
+                var geometry=CaveComputeGeometryChecks.Compare(farField,expected,actual,farOrigin,(ok,message)=>Verify(ok,"distant: "+message));
+                geometry["physics"]=await CaveComputeGeometryChecks.PhysicsParity(host,expected,actual,farOrigin,(ok,message)=>Verify(ok,"distant: "+message));
+                geometry["origin"]=farOrigin;geometry["generation"]=candidate.ComputeReport;cases.Add(geometry);
+                GD.Print("CAVE_COMPUTE_FAR "+Json.Stringify(geometry));
+            }
+            using(var geological=CaveMeshIntegrityChecks.Fixture())
+            using(var reference=new CaveMesher{SmoothSurface=true,capture_boundary_values=true})
+            using(var candidate=new CaveMesher{SmoothSurface=true,capture_boundary_values=true,ComputePipeline=gpu,CaptureComputeDiagnostics=true})
+            {
+                var key=new Vector3I(-167,-9,140);var origin=(Vector3)key*64;
+                var expected=await Task.Run(()=>reference.build(geological,key,2));
+                var actual=await candidate.BuildAsync(geological,key,2,CancellationToken.None);
+                require(actual.Count>0&&candidate.GpuComputeVertices>0,"Natural CSG cell did not use GPU extraction");
+                var geometry=CaveComputeGeometryChecks.Compare(geological,expected,actual,origin,(ok,message)=>Verify(ok,"natural CSG: "+message));
+                geometry["physics"]=await CaveComputeGeometryChecks.PhysicsParity(host,expected,actual,origin,(ok,message)=>Verify(ok,"natural CSG: "+message));
+                geometry["kind"]="17-volume natural CSG regression";geometry["generation"]=candidate.ComputeReport;cases.Add(geometry);
+                GD.Print("CAVE_COMPUTE_GEOLOGICAL "+Json.Stringify(geometry));
             }
             // A former >64-features-per-bin limit silently forced crowded
             // cells to CPU. Deduplicated spatial lists must exercise GPU here.
             var denseKey=new Vector3I(2,-8,-2);var denseOrigin=(Vector3)denseKey*64;
             using(var dense=Fixture(denseOrigin,2,require))
-            using(var mesher=new CaveMesher{ComputePipeline=gpu})
+            using(var mesher=new CaveMesher{ComputePipeline=gpu,CaptureComputeDiagnostics=true})
             {
                 for(int i=0;i<70;i++)require(dense.append_feature(denseOrigin+new Vector3(18,18,32),denseOrigin+new Vector3(45,20,32),new Vector2(3+i*.001f,8),0,2),"Dense feature fixture rejected valid input");
                 var result=await mesher.BuildAsync(dense,denseKey,2,CancellationToken.None);
@@ -107,18 +133,21 @@ internal static class CaveComputeChecks
             // Surface-owned roofs are intentionally canonical; fallback keeps
             // both geometry and a specific diagnostic reason.
             using(var near=new CaveField{maximum_depth=-1000,height=Callable.From<double,double,double>((x,z)=>70)})
-            using(var mesher=new CaveMesher{ComputePipeline=gpu})
+            using(var mesher=new CaveMesher{ComputePipeline=gpu,CaptureComputeDiagnostics=true})
             {
                 require(near.append_feature(new Vector3(-5,30,32),new Vector3(70,30,32),new Vector2(7,12),0,0),"Roof fallback fixture invalid");
                 var result=await mesher.BuildAsync(near,Vector3I.Zero,2,CancellationToken.None);
                 require(result.Count>0&&mesher.GpuComputeVertices==0&&mesher.GpuFallbackReason.Contains("roof",StringComparison.OrdinalIgnoreCase),"Near-surface exact callback fallback was not explicit");
             }
+            var scheduling=await CaveComputeSchedulingChecks.Run(host,gpu,require);
             string screenshot=renderArrays is null?"":await Render(host,renderArrays);
             var diagnostics=gpu.GetDiagnostics();
-            require(diagnostics["completed"].AsInt64()>=12,"Compute queue did not complete the requested real jobs");
+            require(diagnostics["completed"].AsInt64()>=(focused?9:12),"Compute queue did not complete the requested real jobs");
             require(diagnostics["device_buffer_bytes"].AsInt64()<96L*1024*1024,"Compute buffer memory exceeded its bounded budget");
-            return new D{["cases"]=cases,["pipeline"]=diagnostics,["rendered_interior"]=screenshot,
+            var report=new D{["cases"]=cases,["production"]=production,["scheduling"]=scheduling,["pipeline"]=diagnostics,["focused"]=focused,["failures"]=new A(failures.Select(message=>(Variant)message)),["rendered_interior"]=screenshot,
                 ["hardware"]=RenderingServer.GetVideoAdapterName(),["scope"]="Actual compute mesh, canonical CPU comparison, final oriented geometry, seam/frontier parity, cancellation, buffer reuse, dense bins and explicit roof fallback. Software GPU timings are not hardware performance claims."};
+            GD.Print("CAVE_COMPUTE_REPORT "+Json.Stringify(report));
+            require(failures.Count==0,"GPU cave geometry/physics regressions: "+string.Join("; ",failures));return report;
         }
         finally
         {

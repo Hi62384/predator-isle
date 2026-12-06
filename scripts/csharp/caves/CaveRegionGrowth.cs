@@ -108,7 +108,7 @@ public partial class CaveNetwork
                 ["profile_phase"]=R(salt)*Math.Tau,["procedural_profile"]=true,
                 ["retain_cross_section_style"]=true,["cross_section_style"]=8+(int)(R(7000+salt)*6),
                 ["primary_route"]=!branch,["horizontal_length_m"]=total};
-            var support=CaveSupportClearance.Admit(points,(float)g.half_width,(float)g.headroom,g.maximum_grade,PredatorIsle.Player.PlayerTraversalProfile.GeneratedStep);
+            var support=CaveSupportClearance.Admit(points,(float)g.half_width,(float)g.headroom,g.maximum_grade,PredatorIsle.Player.PlayerTraversalProfile.GeneratedStep,g.ExhaustiveSupportAdmission);
             if(support is null)
             {Reject("self_support_overlap");return new();}
             // Shared junctions have level landings. All other crossings need
@@ -339,6 +339,55 @@ public partial class CaveNetwork
                 }
             }
         }
+        private IEnumerable<string> BoundaryPorts()
+        {
+            int sideIndex=0;
+            foreach(var outward in new[]{Vector2I.Left,Vector2I.Right,Vector2I.Up,Vector2I.Down})
+            {
+                int side=sideIndex++;
+                var other=cell+outward;var first=cell;var second=other;
+                if(first.X>second.X||first.X==second.X&&first.Y>second.Y)(first,second)=(second,first);
+                double PairRandom(int salt)=>g.random(first,920000+second.X*2741L+second.Y*1297L+salt);
+                if(PairRandom(0)>.72)continue;
+                yield return "connected-boundary-port";
+                bool xBoundary=first.X!=second.X;
+                double boundary=(xBoundary?second.X:second.Y)*g.REGION_METRES;
+                double along=(xBoundary?first.Y:first.X)*g.REGION_METRES+(.25+.5*PairRandom(1))*g.REGION_METRES;
+                var seam=xBoundary?new Vector2((float)boundary,(float)along):new Vector2((float)along,(float)boundary);
+                var direction=(Vector2)outward;var point=seam-direction*32;
+                double ground=Math.Min(H(seam),Math.Min(H(seam+direction*32),H(seam-direction*32)));
+                double floor=Math.Max(CaveDepthLimit.LowerFloor(ground,g.max_depth,8),ground-96-64*PairRandom(2));
+                if(!double.IsFinite(floor)||floor+g.minimum_roof+g.headroom*1.45+3>H(point))
+                {Reject("boundary_port_roof_or_depth");continue;}
+                string pair=FormattableString.Invariant($"{first.X}:{first.Y}>{second.X}:{second.Y}");
+                var target=Node(new Vector3(point.X,(float)floor,point.Y),nodes.Count);
+                target["planned_chamber"]=false;target["chamber_radius"]=g.half_width;target["chamber_height"]=g.headroom;
+                target["junction_flat_radius"]=12;target["boundary_pair"]=pair;target["boundary_other"]=other;
+                var sources=nodes.Select(v=>v.AsGodotDictionary()).Where(n=>Get(n,"level",-1).AsInt32()>=0&&!n.ContainsKey("boundary_pair"))
+                    .Where(n=>{var p=n["point"].AsVector3();double run=Xz(p).DistanceTo(point);return run>80&&Math.Abs(p.Y-floor)<run*g.maximum_grade*.6;})
+                    .OrderBy(n=>Xz(n["point"].AsVector3()).DistanceTo(point)+Math.Abs(n["point"].AsVector3().Y-floor)*3).Take(12).ToArray();
+                bool admitted=false;
+                foreach(var source in sources)
+                {
+                    var direct=(point-Xz(source["point"].AsVector3())).Normalized();var incoming=direct;
+                    foreach(var raw in edges)
+                    {
+                        var e=raw.AsGodotDictionary();if(e["to"].AsString()!=source["id"].AsString())continue;
+                        var p=e["points"].AsVector3Array();incoming=Xz(p[^1]-p[^2]).Normalized();break;
+                    }
+                    foreach(var heading in new[]{incoming,direct,Turn(direct,.7),Turn(direct,-.7)})
+                    {
+                        CaveJobCancellation.Checkpoint();
+                        var edge=Solve(source,target,heading,direction,99000+side*71,false,true);
+                        if(edge.Count==0)continue;
+                        edge["boundary_pair"]=pair;edge["primary_route"]=true;
+                        Append(target,edge,direction,false);admitted=true;break;
+                    }
+                    if(admitted)break;
+                }
+                if(!admitted)Reject("boundary_port_no_graded_connection");
+            }
+        }
         private bool ClearOptionalVertical(Vector3 point,double low,double high,float radius)
         {
             foreach(var raw in edges)
@@ -374,6 +423,9 @@ public partial class CaveNetwork
             if(trunk.Count<4||walkingLength<600){Failure="entrance_has_no_meaningful_connected_network";yield break;}
             timer.Restart();foreach(string stage in Branches())yield return stage;
             g.LastGenerationProfile["branch_plan_ms"]=timer.Elapsed.TotalMilliseconds;
+            timer.Restart();foreach(string stage in BoundaryPorts())yield return stage;
+            g.LastGenerationProfile["boundary_port_plan_ms"]=timer.Elapsed.TotalMilliseconds;
+            g.LastGenerationProfile["boundary_ports"]=nodes.Count(n=>n.AsGodotDictionary().ContainsKey("boundary_pair"));
             timer.Restart();foreach(string stage in Geology())yield return stage;
             g.LastGenerationProfile["geological_shaping_ms"]=timer.Elapsed.TotalMilliseconds;
             g.LastGenerationProfile["formation_ms"]=0d;

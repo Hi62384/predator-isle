@@ -21,6 +21,7 @@ public partial class CaveNetwork : RefCounted
     // Native parity fixtures can replay the pre-optimization join decisions
     // against the current procedural generator, not the retired square graph.
     internal bool OptimizeRouteJoins {get;set;}=true;
+    internal bool ExhaustiveSupportAdmission {get;set;}
     public double REGION_METRES => 1536; public int MAX_REGIONS => 32;
     private Callable _height,_water;
     private Func<double,double,double>? _sampleHeight,_sampleWater;
@@ -74,15 +75,16 @@ public partial class CaveNetwork : RefCounted
     public D route(D a, D b, Vector2[] controls) => route(a, b, controls, false, 0);
     public D route(D a, D b, Vector2[] controls, bool entry) => route(a, b, controls, entry, 0);
     public D route(D a, D b, Vector2[] controls, bool entry, double extra_depth_reserve)
-        => route(a,b,controls,entry,extra_depth_reserve,flat_radius);
+        => route(a,b,controls,entry,extra_depth_reserve,Number(b,"junction_flat_radius",flat_radius));
     internal D route(D a,D b,Vector2[] controls,bool entry,double extra_depth_reserve,double end_flat_radius)
     {
         var path = curve(controls); float[] cover = System.Array.Empty<float>();
         if (entry)
         { double length = 0; var distances = new double[path.Length]; for (int i = 1; i < path.Length; i++) { length += path[i].DistanceTo(path[i - 1]); distances[i] = length; } cover = new float[path.Length]; for (int i = 0; i < path.Length; i++) cover[i] = (float)Smooth(0, .75, distances[i] / length); }
         double reserve = Math.Max(extra_depth_reserve, Number(_active_context, "planning_depth_reserve"));
-        var solved = Solver is RouteSolver native ? native.solve(path, height, half_width, headroom, minimum_roof, CaveDepthLimit.Reserve(max_depth,reserve), maximum_grade, a["point"].AsVector3().Y, b["point"].AsVector3().Y, cover, entry ? 0 : flat_radius, end_flat_radius)
-            : Solver.Call("solve", path, height, half_width, headroom, minimum_roof, CaveDepthLimit.Reserve(max_depth,reserve), maximum_grade, a["point"].AsVector3().Y, b["point"].AsVector3().Y, cover, entry ? 0 : flat_radius, end_flat_radius).AsGodotDictionary();
+        double startFlat=entry?0:Number(a,"junction_flat_radius",flat_radius);
+        var solved = Solver is RouteSolver native ? native.solve(path, height, half_width, headroom, minimum_roof, CaveDepthLimit.Reserve(max_depth,reserve), maximum_grade, a["point"].AsVector3().Y, b["point"].AsVector3().Y, cover, startFlat, end_flat_radius)
+            : Solver.Call("solve", path, height, half_width, headroom, minimum_roof, CaveDepthLimit.Reserve(max_depth,reserve), maximum_grade, a["point"].AsVector3().Y, b["point"].AsVector3().Y, cover, startFlat, end_flat_radius).AsGodotDictionary();
         if (!solved["valid"].AsBool()) return new();
         return new D { ["from"] = a["id"], ["to"] = b["id"], ["points"] = solved["points"], ["half_width"] = half_width, ["headroom"] = headroom, ["entrance"] = entry, ["maximum_grade"] = solved["maximum_grade"], ["minimum_measured_roof_m"] = solved["minimum_measured_roof_m"], ["maximum_measured_depth_m"] = solved["maximum_measured_depth_m"] };
     }
@@ -130,7 +132,7 @@ public partial class CaveNetwork : RefCounted
                 // finite body supports must remain continuous in both ways.
                 if(!CaveSupportClearance.CompatibleJoin(points,(float)Number(candidate,"half_width"),(float)Number(candidate,"headroom"),
                     previous,(float)Number(edge,"half_width"),(float)Number(edge,"headroom"),maximum_grade,
-                    PredatorIsle.Player.PlayerTraversalProfile.GeneratedStep))
+                    PredatorIsle.Player.PlayerTraversalProfile.GeneratedStep,ExhaustiveSupportAdmission))
                 {
                     last_support_conflict=new D{["edge"]=edge["from"].AsString()+">"+edge["to"].AsString(),["reason"]="hybrid_support_envelope"};
                     return false;
@@ -348,8 +350,14 @@ public partial class CaveNetwork : RefCounted
         double reserve = Get(a, "cave_family", -1).AsInt32() == 7 || Get(b, "cave_family", -1).AsInt32() == 7 ? 2 : 0;
         // The canonical owner chooses a shared depth and a bounded set of
         // endpoint pairs by geometry, not a fixed array index or level.
-        var left=Items(a,"nodes").Select(v=>v.AsGodotDictionary()).Where(v=>Get(v,"level",-1).AsInt32()>=0).ToArray();
-        var right=Items(b,"nodes").Select(v=>v.AsGodotDictionary()).Where(v=>Get(v,"level",-1).AsInt32()>=0).ToArray();
+        bool boundedHybrid=Get(a,"traversability_first",false).AsBool()&&Get(b,"traversability_first",false).AsBool();
+        bool EndpointEligible(D node)=>Get(node,"level",-1).AsInt32()>=0&&(!boundedHybrid||
+            CaveTraversalPlan.FitsConnection(first,second,new[]{node["point"].AsVector3()},(float)half_width+24));
+        // Select the shared depth and finite candidate budget from eligible
+        // endpoints. Taking eight unrestricted pairs first could spend the
+        // entire budget on deep inland nodes that can never fit this border.
+        var left=Items(a,"nodes").Select(v=>v.AsGodotDictionary()).Where(EndpointEligible).ToArray();
+        var right=Items(b,"nodes").Select(v=>v.AsGodotDictionary()).Where(EndpointEligible).ToArray();
         if(left.Length==0||right.Length==0)return new();
         double low=Math.Max(left.Min(v=>v["point"].AsVector3().Y),right.Min(v=>v["point"].AsVector3().Y));
         double high=Math.Min(left.Max(v=>v["point"].AsVector3().Y),right.Max(v=>v["point"].AsVector3().Y));
@@ -360,32 +368,45 @@ public partial class CaveNetwork : RefCounted
         var candidates=(from fromNode in left from toNode in right
             let p=fromNode["point"].AsVector3() let q=toNode["point"].AsVector3()
             let distance=Xz(p).DistanceTo(Xz(q))
-            where distance>flat_radius*2+20 && Math.Abs(p.Y-q.Y)<maximum_grade*(distance-flat_radius*2)*.95 && (!secondary||(fromNode["id"].AsString()!=previousFrom&&toNode["id"].AsString()!=previousTo))
-            orderby distance+Math.Abs(p.Y-target)*1.5+Math.Abs(q.Y-target)*1.5+Math.Abs(p.Y-q.Y)*3
+            let flat=Number(fromNode,"junction_flat_radius",flat_radius)+Number(toNode,"junction_flat_radius",flat_radius)
+            let portPair=Get(fromNode,"boundary_pair","").AsString()
+            let matchingPort=portPair.Length>0&&portPair==Get(toNode,"boundary_pair","").AsString()
+            where distance>flat+20 && Math.Abs(p.Y-q.Y)<maximum_grade*(distance-flat)*.95 && (!secondary||(fromNode["id"].AsString()!=previousFrom&&toNode["id"].AsString()!=previousTo))
+            orderby (matchingPort?-100000:0)+distance+Math.Abs(p.Y-target)*1.5+Math.Abs(q.Y-target)*1.5+Math.Abs(p.Y-q.Y)*3
             select (fromNode,toNode)).Take(8);
         foreach(var pair in candidates)
         {
-            var p=Xz(pair.fromNode["point"].AsVector3());var q=Xz(pair.toNode["point"].AsVector3());var side=(q-p).Orthogonal();
-            foreach(double offset in new[]{0.0,.14,-.14})
+            var p=Xz(pair.fromNode["point"].AsVector3());var q=Xz(pair.toNode["point"].AsVector3());
+            foreach(var control in ConnectorCurves(p,q))
             {
-                var solved=route(pair.fromNode,pair.toNode,new[]{p,(p+q)*.5f+side*(float)offset,q},false,reserve);
-                if(solved.Count==0||!supported_join(solved,protectedEdges))continue;
-                solved["id"]=FormattableString.Invariant($"{first.X}:{first.Y}>{second.X}:{second.Y}{(secondary?":secondary":"")}");
-                if(geological_morphology){solved["cross_section_style"]=Get(a,"cross_section_style",0);solved["procedural_profile"]=true;solved["profile_phase"]=random(first,74000+second.X*19L+second.Y*31L)*Math.Tau;}
-                if(Get(a,"traversability_first",false).AsBool()&&Get(b,"traversability_first",false).AsBool())
+                var solved=route(pair.fromNode,pair.toNode,control,false,reserve);
+                if(solved.Count==0)continue;
+                bool hybrid=Get(a,"traversability_first",false).AsBool()&&Get(b,"traversability_first",false).AsBool();
+                if(hybrid)
                 {
                     var points=solved["points"].AsVector3Array();
-                    if(!CaveSupportClearance.Compatible(points,(float)half_width,(float)headroom,maximum_grade,PredatorIsle.Player.PlayerTraversalProfile.GeneratedStep)||
+                    if(!CaveSupportClearance.Compatible(points,(float)half_width,(float)headroom,maximum_grade,PredatorIsle.Player.PlayerTraversalProfile.GeneratedStep,ExhaustiveSupportAdmission)||
                         !CaveTraversalPlan.FitsConnection(first,second,points,(float)half_width+24))continue;
                     solved["hybrid_path"]=true;solved["geological_path"]=true;
                     solved["admission_half_width"]=half_width;solved["admission_headroom"]=headroom;
-                    solved["cross_section_style"]=8+Get(a,"cross_section_style",0).AsInt32();
-                    solved["retain_cross_section_style"]=true;
                 }
+                // The candidate must carry its actual support contract before
+                // admission; otherwise this call uses the old 35 cm legacy
+                // tolerance and cannot protect the final connector facets.
+                if(!supported_join(solved,protectedEdges))continue;
+                solved["id"]=FormattableString.Invariant($"{first.X}:{first.Y}>{second.X}:{second.Y}{(secondary?":secondary":"")}");
+                if(geological_morphology){solved["cross_section_style"]=Get(a,"cross_section_style",0);solved["procedural_profile"]=true;solved["profile_phase"]=random(first,74000+second.X*19L+second.Y*31L)*Math.Tau;}
+                if(hybrid){solved["cross_section_style"]=8+Get(a,"cross_section_style",0).AsInt32();solved["retain_cross_section_style"]=true;}
                 return solved;
             }
         }
         return new();
+
+        IEnumerable<Vector2[]> ConnectorCurves(Vector2 p,Vector2 q)
+        {
+            var side=(q-p).Orthogonal();
+            foreach(double offset in new[]{0d,.14,-.14})yield return new[]{p,(p+q)*.5f+side*(float)offset,q};
+        }
     }
 }
 

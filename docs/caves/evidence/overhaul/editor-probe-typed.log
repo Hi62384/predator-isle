@@ -1,0 +1,21 @@
+Godot Engine v4.6.1.stable.mono.official.14d19694e - https://godotengine.org
+WARNING: Could not set V-Sync mode, as changing V-Sync mode is not supported by the graphics driver.
+     at: set_use_vsync (platform/linuxbsd/x11/gl_manager_x11.cpp:364)
+OpenGL API 4.5 (Core Profile) Mesa 25.0.7-2+deb13u1 - Compatibility - Using Device: Mesa - llvmpipe (LLVM 19.1.7, 256 bits)
+
+CAVE_EDITOR_RESTART_PROBE waiting for editor import
+CAVE_EDITOR_PLAY cycle=0 main_scene=res://scenes/world_startup.tscn
+
+================================================================
+handle_crash: Program crashed with signal 11
+Engine version: Godot Engine v4.6.1.stable.mono.official (14d19694e0c88a3f9e82d899a0400f27a24c176e)
+Dumping the backtrace. Please include this when reporting the bug on: https://github.com/godotengine/godot/issues
+[1] /lib/x86_64-linux-gnu/libc.so.6(+0x3fd70) [0x7fe6b7e1ad70] (??:0)
+[2] /workspace/scratch/85c85a610656/runtime/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64() [0x444aebf] (??:0)
+[3] /workspace/scratch/85c85a610656/runtime/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64() [0x4c9897a] (??:0)
+[4] /workspace/scratch/85c85a610656/runtime/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64() [0x4318c8] (??:0)
+[5] /lib/x86_64-linux-gnu/libc.so.6(+0x29ca8) [0x7fe6b7e04ca8] (??:0)
+[6] /lib/x86_64-linux-gnu/libc.so.6(__libc_start_main+0x85) [0x7fe6b7e04d65] (??:0)
+[7] /workspace/scratch/85c85a610656/runtime/Godot_v4.6.1-stable_mono_linux_x86_64/Godot_v4.6.1-stable_mono_linux.x86_64() [0x48bd0a] (??:0)
+-- END OF C++ BACKTRACE --
+================================================================

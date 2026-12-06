@@ -2,6 +2,8 @@ using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
 
+if (args.Length > 0 && args[0] == "cave-cohort-aggregate") return CaveCohortAggregate.Run(args[1..]);
+
 // The standalone throughput controller operates on either compared checkout;
 // its own checks use only temporary files and owned .NET child processes.
 if (args.Length > 0 && args[0] == "throughput-capture") return await ThroughputCapture.RunAsync(args[1..]);
@@ -42,6 +44,7 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["cave-streaming-overhaul"]=("res://tools/csharp/cave_streaming_overhaul_check.tscn","cave-streaming-overhaul",new[]{"local"},false,false,360),
     ["cave-canonical-boundary"]=("res://tools/csharp/cave_canonical_boundary_check.tscn","cave-canonical-boundary",Array.Empty<string>(),false,false,360),
     ["cave-hybrid"]=("res://tools/csharp/cave_hybrid_check.tscn","cave-hybrid",Array.Empty<string>(),false,false,360),
+    ["cave-hybrid-connections"]=("res://tools/csharp/cave_connection_traversal_check.tscn","cave-hybrid-connections",Array.Empty<string>(),false,false,360),
     ["cave-hybrid-extended"]=("res://tools/csharp/cave_hybrid_check.tscn","cave-hybrid",new[]{"extended"},false,false,2400),
     ["cave-interior-flight-headless"]=(migrationScene,"cave-flight-73921",new[]{"interior-flight=73921","trace"},false,true,360),
     ["cave-interior-flight-rendered"]=(migrationScene,"cave-flight-73921",new[]{"interior-flight=73921","trace"},true,true,600),
@@ -72,6 +75,14 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["terrain-high-altitude-route"]=("res://tools/csharp/terrain_ownership_route_check.tscn","terrain-high-altitude-route",new[]{"terrain-streaming-history"},false,true,420),
     ["terrain-high-altitude-rendered"]=("res://tools/csharp/terrain_ownership_route_check.tscn","terrain-high-altitude-rendered",new[]{"ownership-route-rendered","terrain-streaming-history"},true,true,600)
 };
+// The final decorated-mesh cohort keeps all 32 synthetic and eight production
+// cases. Separate processes bound each shard without shortening any route.
+for(int shard=0;shard<4;shard++)
+{
+    string mode=$"cave-generation-safety-shard-{shard}-of-4";
+    sceneModes[mode]=("res://tools/csharp/cave_generation_safety_survey.tscn",mode,
+        new[]{$"cohort-shard={shard}/4"},false,false,3600);
+}
 string[] modes = args.Length == 0 || args.SequenceEqual(new[] { "all" }) ? new[] { "blob", "authority", "lifecycle", "rings", "sampling", "gpu-pipeline", "collision", "gpu-queues", "gpu-sampler", "gpu-terrain", "general", "field", "worker", "network", "discovery", "samplers", "placement", "tissue", "beach", "coast", "tropical", "startup" } : args;
 static bool IsCaveScene(string mode) => mode.StartsWith("gpu-cave-scene-",StringComparison.Ordinal)
     &&mode.Length=="gpu-cave-scene-".Length+1&&mode[^1] is >= '0' and <= '7';

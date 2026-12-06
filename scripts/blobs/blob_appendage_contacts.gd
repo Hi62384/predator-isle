@@ -260,10 +260,10 @@ func _passive(c:Dictionary,root:Vector3,dt:float,index:int)->void:
 func _upload() -> void:
 	rests.clear(); poses.clear();rest_normals.clear();pose_normals.clear()
 	for c in chains:
-		var rest_axes:=Frames.normals(c.rest)
+		var rest_axes:PackedVector3Array=Frames.normals(c.rest)
 		var local_points:=PackedVector3Array()
 		for point:Vector3 in c.points:local_points.append(point-actor.global_position-Vector3.UP*actor.solver.height)
-		var axes:=Frames.normals(local_points,c.frame_seed)
+		var axes:PackedVector3Array=Frames.normals(local_points,c.frame_seed)
 		c.frame_seed=axes[0]
 		for i in JOINTS:
 			var rest: Vector3=c.rest[i]

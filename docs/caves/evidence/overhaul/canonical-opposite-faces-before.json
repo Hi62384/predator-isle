@@ -1,0 +1,19 @@
+{
+  "utc": "2026-12-06T23:09:21.0233200Z",
+  "assembly_identity": {
+    "hash_status": "On-disk PE module identity matches executed assembly",
+    "module_version_id": "bfa605d1-4fe2-46c4-b0aa-33910777aba1",
+    "sha256": "cd7c9ea49acc0cc69376e5766515db78fde8deff91e256cff834b27ccde9bf63"
+  },
+  "passed": false,
+  "checks": 3153952,
+  "display_server": "headless",
+  "scope": "Development failure preserving the exact opposite zero-projected-area face pair missed by the legacy even-axis-plane duplicate filter. This is not the original screenshot reproduction.",
+  "incidence_trace": [
+    "CANONICAL_MULTIPLE_EDGE origin=(-10688, 0, 8960) a=(3, 27.000975, 48) b=(3.006836, 26.993229, 47.993164) count=4",
+    "CANONICAL_MULTIPLE_FACE a=(3.006836, 26.993229, 47.993164) b=(3, 27.000975, 48) c=(3, 26.998518, 47.999023)",
+    "CANONICAL_MULTIPLE_FACE a=(3.006836, 26.993229, 47.993164) b=(3.0009766, 26.999868, 47.999023) c=(3, 27.000975, 48)",
+    "CANONICAL_MULTIPLE_FACE a=(3.006836, 26.993229, 47.993164) b=(3, 27.000975, 48) c=(3.0009766, 26.999868, 47.999023)",
+    "CANONICAL_MULTIPLE_FACE a=(3.006836, 26.993229, 47.993164) b=(3.0009766, 26.999006, 48) c=(3, 27.000975, 48)"
+  ]
+}

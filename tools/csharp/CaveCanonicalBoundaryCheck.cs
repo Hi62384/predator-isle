@@ -26,6 +26,7 @@ public partial class CaveCanonicalBoundaryCheck:Node3D
         {
             CheckRimDemand();
             measurements["portal_frontiers"]=await CheckPortalFrontiers();
+            measurements["portal_frontiers_world"]=await CheckPortalFrontiers(new Vector2I(163,8));
             foreach(var scenario in new[]{"flat","hillside","cliff","mountain","coast"})
                 rows.Add(await CheckSurface(scenario));
             rows.Add(await CheckSurface("cliff",new Vector2I(163,8)));
@@ -232,16 +233,23 @@ public partial class CaveCanonicalBoundaryCheck:Node3D
             view.AddChild(new MeshInstance3D{Mesh=rimMesh,MaterialOverride=material});
         }
         view.AddChild(new DirectionalLight3D{RotationDegrees=new Vector3(-50,-35,0),LightEnergy=1.1f});
-        var camera=new Camera3D{Position=new Vector3(182,150,190),Far=1000,Fov=55};view.AddChild(camera);camera.LookAt(new Vector3(62,32,32));
+        float eyeHeight=terrain is null?150:Math.Max(150,(float)terrain(182,190)+90);
+        float targetHeight=terrain is null?32:(float)terrain(62,32)+3;
+        var camera=new Camera3D{Position=new Vector3(182,eyeHeight,190),Far=1000,Fov=55};view.AddChild(camera);
+        Require(terrain is null||camera.Position.Y>terrain(camera.Position.X,camera.Position.Z)+3,
+            "Canonical visual fixture camera is below its terrain surface.");
+        camera.LookAt(new Vector3(62,targetHeight,32));
         for(int i=0;i<4;i++)await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
         string path=$"res://data/cave-canonical-{label}.png";
         using(var image=view.GetTexture().GetImage())Require(image.SavePng(ProjectSettings.GlobalizePath(path))==Error.Ok,"Could not save canonical boundary render.");
         view.Free();rimMesh?.Dispose();return path;
     }
 
-    private async Task<D> CheckPortalFrontiers()
+    private async Task<D> CheckPortalFrontiers(Vector2I offsetCells=default)
     {
-        double Height(double x,double z)=>42+.07*x+.03*z+.8*Math.Sin(x*1.1)*Math.Cos(z*.8);
+        var offset=new Vector3(offsetCells.X*64,0,offsetCells.Y*64);
+        double LocalHeight(double x,double z)=>42+.07*x+.03*z+.8*Math.Sin(x*1.1)*Math.Cos(z*.8);
+        double Height(double x,double z)=>LocalHeight(x-offset.X,z-offset.Z);
         var height=Callable.From<double,double,double>(Height);
         using var surface=new CaveSurfaceContext();surface.ConfigureCanonicalGrid(height);
         using var field=new PortalCaveField
@@ -250,18 +258,19 @@ public partial class CaveCanonicalBoundaryCheck:Node3D
             top_height=Callable.From<double,double,double>(surface.grid_height),
             include_surface_air=true,opening_rock_cover=0,maximum_depth=-1000
         };
-        Require(field.append_feature(new Vector3(24,37,32),new Vector3(104,37,32),new Vector2(14,18),1),
+        Require(field.append_feature(offset+new Vector3(24,37,32),offset+new Vector3(104,37,32),new Vector2(14,18),1),
             "Canonical frontier fixture rejected its entrance passage.");
-        Require(field.append_feature(new Vector3(24,37,53),new Vector3(104,37,53),new Vector2(7,14),1),
+        Require(field.append_feature(offset+new Vector3(24,37,53),offset+new Vector3(104,37,53),new Vector2(7,14),1),
             "Canonical frontier fixture rejected its adjacent entrance passage.");
-        using var columns=new D{[Vector2I.Zero]=true,[Vector2I.Right]=true};
+        using var columns=new D{[offsetCells]=true,[offsetCells+Vector2I.Right]=true};
         Require(field.measure_surface(columns),"Canonical frontier surface bounds rejected.");
         using var mesher=new PortalCaveMesher{SmoothSurface=true};
         using var frontiers=new CaveStreamFrontiers();
         var combined=new List<Vector3>();var normals=new List<Vector3>();
         var capBodies=new List<StaticBody3D>();
         HashSet<Vector3>? preceding=null;int matchingWallVertices=0,frontierTriangles=0;
-        foreach(var cell in new[]{Vector3I.Zero,Vector3I.Right})
+        var firstCell=new Vector3I(offsetCells.X,0,offsetCells.Y);
+        foreach(var cell in new[]{firstCell,firstCell+Vector3I.Right})
         {
             using var arrays=mesher.build(field,cell,2);
             Require(arrays.Count>0,"Canonical entrance passage has no mesh.");
@@ -269,7 +278,7 @@ public partial class CaveCanonicalBoundaryCheck:Node3D
             var points=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             var world=points.Select(p=>p+(Vector3)cell*64).ToArray();
             combined.AddRange(world);normals.AddRange(arrays[(int)Mesh.ArrayType.Normal].AsVector3Array());
-            var shared=world.Where(p=>p.X==64).ToHashSet();
+            var shared=world.Where(p=>p.X==offset.X+64).ToHashSet();
             if(preceding is null)preceding=shared;
             else Require(preceding.SetEquals(shared),"Canonical entrance air/rock outline disagrees across an adjacent cell.");
             using var seals=frontiers.BuildCollision(field,cell,new A());
@@ -280,7 +289,7 @@ public partial class CaveCanonicalBoundaryCheck:Node3D
                 capBody.AddChild(new CollisionShape3D{Shape=new ConcavePolygonShape3D{BackfaceCollision=true,Data=capFaces}});
                 AddChild(capBody);capBodies.Add(capBody);
             }
-            int face=cell==Vector3I.Zero?1:0;
+            int face=cell==firstCell?1:0;
             Require(seals.ContainsKey(face),"Canonical entrance frontier omitted an open adjacent passage.");
             var cap=seals[face].AsGodotArray()[(int)Mesh.ArrayType.Vertex].AsVector3Array()
                 .Select(p=>p+(Vector3)cell*64).ToHashSet();
@@ -302,12 +311,12 @@ public partial class CaveCanonicalBoundaryCheck:Node3D
         int floorHits=0;
         try
         {
-            using(var guard=PhysicsRayQueryParameters3D.Create(new Vector3(63,41,32),new Vector3(65,41,32),2))
+            using(var guard=PhysicsRayQueryParameters3D.Create(offset+new Vector3(63,41,32),offset+new Vector3(65,41,32),2))
             using(var blocked=GetWorld3D().DirectSpaceState.IntersectRay(guard))
                 Require(blocked.Count>0,"The native engine rejected the canonical cave frontier collision geometry.");
             foreach(float x in new[]{63.75f,64f,64.25f})
             {
-                using var query=PhysicsRayQueryParameters3D.Create(new Vector3(x,41,32),new Vector3(x,0,32),1);
+                using var query=PhysicsRayQueryParameters3D.Create(offset+new Vector3(x,41,32),offset+new Vector3(x,0,32),1);
                 using var hit=GetWorld3D().DirectSpaceState.IntersectRay(query);
                 Require(hit.Count>0,"Canonical entrance floor collision has a hole at the adjacent-cell boundary.");
                 Require(Math.Abs(hit["position"].AsVector3().Y-37)<.05,"The cave opening does not meet its canonical walking floor.");
@@ -315,8 +324,9 @@ public partial class CaveCanonicalBoundaryCheck:Node3D
             }
         }
         finally{body.Free();foreach(var capBody in capBodies)capBody.Free();}
-        string image=DisplayServer.GetName()=="headless"?"":await Render("adjacent-entrance",combined.ToArray(),normals.ToArray(),Height);
-        return new D{["matching_wall_vertices"]=matchingWallVertices,["frontier_triangles"]=frontierTriangles,
+        string label=offsetCells==Vector2I.Zero?"adjacent-entrance":"adjacent-entrance-world";
+        string image=DisplayServer.GetName()=="headless"?"":await Render(label,combined.Select(p=>p-offset).ToArray(),normals.ToArray(),LocalHeight);
+        return new D{["origin_cell"]=offsetCells,["matching_wall_vertices"]=matchingWallVertices,["frontier_triangles"]=frontierTriangles,
             ["native_floor_hits"]=floorHits,["native_frontier_shapes"]=capBodies.Count,["rendered_image"]=image};
     }
 }

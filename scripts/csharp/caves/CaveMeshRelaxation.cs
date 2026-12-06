@@ -41,12 +41,17 @@ internal sealed partial class CaveMeshRelaxation
         return index;
     }
 
-    public void Add(Vector3 a, Vector3 b, Vector3 c, Vector3 cross)
+    public void Add(Vector3 a, Vector3 b, Vector3 c, Vector3 cross,bool canonicalPortal=false)
     {
         int first = Index(a), second = Index(b), third = Index(c);
         // Zeros on a lattice face can emit the same triangle from both sides.
         // Opposite winding here encloses no rock, so discard both copies.
-        if ((a.X == b.X && b.X == c.X && a.X % 2 == 0) ||
+        // Canonical terrain cuts can also collapse onto the XZ diagonal at
+        // distant float coordinates. Their Y rounding leaves an exact pair
+        // of opposite vertical faces even though projected area is zero;
+        // these need the same pairing before local topology is repaired.
+        if ((canonicalPortal&&cross.Y==0)||
+            (a.X == b.X && b.X == c.X && a.X % 2 == 0) ||
             (a.Y == b.Y && b.Y == c.Y && a.Y % 2 == 0) ||
             (a.Z == b.Z && b.Z == c.Z && a.Z % 2 == 0))
         {
@@ -56,7 +61,9 @@ internal sealed partial class CaveMeshRelaxation
             if (!_flatFaces.TryAdd(key, _faces.Count))
             {
                 int prior = _flatFaces[key];
-                if (_faces[prior].Cross.Dot(cross) < 0) _discardedFaces.Add(prior);
+                // Index orientation also works when both crossings became
+                // exactly collinear and their cross products are zero.
+                if (DirectedEdge(_faces[prior],first,third,out _)) _discardedFaces.Add(prior);
                 return;
             }
         }
@@ -77,6 +84,8 @@ internal sealed partial class CaveMeshRelaxation
         // every corner. The cache is local to this field and this write.
         Dictionary<Vector3I,int[]>? supportBins=protectedFloors?new():null;
         bool stratified=field is CaveField { StratigraphyEnabled:true };
+        float worldMagnitude=Math.Max(Math.Abs(origin.X)+64,Math.Max(Math.Abs(origin.Y)+64,Math.Abs(origin.Z)+64));
+        bool guardedSurface=stratified||MathF.BitIncrement(worldMagnitude)-worldMagnitude>=1f/64;
         float absoluteBed=float.NegativeInfinity;
         if(field is CaveField depthField&&depthField.maximum_depth<0)
         {
@@ -95,7 +104,7 @@ internal sealed partial class CaveMeshRelaxation
             Accumulate(ref a, center, face.Cross, area);
             Accumulate(ref b, center, face.Cross, area);
             Accumulate(ref c, center, face.Cross, area);
-            if(stratified)
+            if(guardedSurface)
             {
                 a.MinimumAltitude=Math.Min(a.MinimumAltitude,area/Math.Max(.00001f,b.Point.DistanceTo(c.Point)));
                 b.MinimumAltitude=Math.Min(b.MinimumAltitude,area/Math.Max(.00001f,a.Point.DistanceTo(c.Point)));
@@ -133,7 +142,7 @@ internal sealed partial class CaveMeshRelaxation
             // A 40cm normal move is tiny on a broad wall but enormous on
             // a narrow CSG sliver. Bound it by the smallest incident altitude
             // rather than allowing relaxation to manufacture a sawtooth.
-            float cap=stratified?Math.Min(.40f,corner.MinimumAltitude*.22f):.40f;
+            float cap=guardedSurface?Math.Min(.40f,corner.MinimumAltitude*.22f):.40f;
             corner.Adjusted += normal * Mathf.Clamp(offset * .92f, -cap, cap);
             // Relaxation cannot move an exact hard-bed vertex, or a nearby
             // natural face, through the specified absolute world floor.
@@ -180,7 +189,7 @@ internal sealed partial class CaveMeshRelaxation
         // crease. Repair a folded two-face patch only when an alternative
         // internal diagonal is supported by the canonical scalar on both
         // sides. The patch boundary, all vertices and winding stay intact.
-        if(stratified&&!preciseShore)
+        if(guardedSurface&&!preciseShore)
         {
             // Collect genuinely field-reversed slivers once. Earlier
             // repair passes sampled the same thousands of unaffected faces

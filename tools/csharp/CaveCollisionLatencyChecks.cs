@@ -17,8 +17,8 @@ internal static class CaveCollisionLatencyChecks
 {
     internal static D Run(Node owner,Action<bool,string> require)
     {
-        using var resource=ResourceLoader.Load<Resource>("res://data/caves/entrance_-131_198.res","",ResourceLoader.CacheMode.Ignore);
-        var cells=CaveWorkload.ReadEntranceCells(resource);
+        using var fixture=CaveSavedEntranceFixture.Load(minimumTriangles:1001);
+        var cells=fixture.Cells;
         require(cells is not null&&cells.Count>0,"Saved production entrance collision is unavailable");
         var data=cells!.Select(value=>value.AsGodotDictionary())
             .OrderByDescending(cell=>cell["collision_faces"].AsVector3Array().Length).First();
@@ -42,7 +42,7 @@ internal static class CaveCollisionLatencyChecks
                 ["native_preparation_ms"]=compilation,["scene_attachment_ms"]=attachment});
             body.Free();
         }
-        return new D{["triangles"]=faces.Length/3,["cell"]=data["key"],["samples"]=rows,
+        return new D{["triangles"]=faces.Length/3,["cell"]=data["key"],["bake"]=fixture.Path,["samples"]=rows,
             ["native_preparation_supported"]=preparation is not null,
             ["scope"]="Exact saved production entrance collider. Isolated main-thread scene attachment timing, not end-to-end terrain performance; first sample includes native allocator/JIT warm-up."};
     }

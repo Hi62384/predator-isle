@@ -1,0 +1,17 @@
+{
+  "utc": "2026-12-06T23:12:35.8191658Z",
+  "assembly_identity": {
+    "hash_status": "On-disk PE module identity matches executed assembly",
+    "module_version_id": "23fcb5f8-144e-4217-83db-f79490fa8bdc",
+    "sha256": "1ab9f4552193168573b376a0b17b43dd81364ad3ab837586400ce170694c2d01"
+  },
+  "passed": false,
+  "checks": 3542572,
+  "display_server": "headless",
+  "scope": "Development regression after opposite-face pairing; the final distant mountain cell exposes a three-edge collinear T-junction caused by discarding a distinct zero-area terrain face before connected topology repair.",
+  "incidence_trace": [
+    "CANONICAL_UNPAIRED_EDGE origin=(-10624, 64, 8960) a=(41, 39.998947, 9) b=(41, 40.00042, 9.000977)",
+    "CANONICAL_UNPAIRED_EDGE origin=(-10624, 64, 8960) a=(41, 40.00042, 9.000977) b=(41, 40.001892, 9.001953)",
+    "CANONICAL_UNPAIRED_EDGE origin=(-10624, 64, 8960) a=(41, 39.998947, 9) b=(41, 40.001892, 9.001953)"
+  ]
+}

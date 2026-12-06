@@ -96,7 +96,15 @@ public partial class CaveStreamer : Node3D
     private readonly CaveDiscoveryCache localMapCache=new();
     private D? localOwnerBundle;
     private readonly HashSet<Vector2I> localOwners=new();
-    internal bool DiagnosticsEnabled {get=>pipelineDiagnostics.Enabled;set=>pipelineDiagnostics.Enabled=value;}
+    internal bool DiagnosticsEnabled
+    {
+        get=>pipelineDiagnostics.Enabled;
+        set
+        {
+            pipelineDiagnostics.Enabled=value;
+            if(caveCompute is not null)caveCompute.CaptureGpuTimings=value;
+        }
+    }
     internal string GenerationBackendSummary=>caveCompute is null?"Cave backend: CPU (headless or authority)":
         $"Cave backend: {caveCompute.Mode}; compute {(caveCompute.IsAvailable?"available":caveCompute.FallbackReason)}";
     private readonly CaveSurfaceRenderer _renderer=new();
@@ -164,7 +172,8 @@ public partial class CaveStreamer : Node3D
             if(args.Contains("cave-generation=auto"))mode=CaveGenerationMode.Auto;
             caveCompute=new CaveComputePipeline{Name="CaveComputeGeneration",Mode=mode,
                 MaximumInFlight=configuration is SharedCaveSettings limits?limits.cave_gpu_in_flight:3,
-                MaximumQueued=configuration is SharedCaveSettings queue?queue.cave_gpu_queue_limit:24};
+                MaximumQueued=configuration is SharedCaveSettings queue?queue.cave_gpu_queue_limit:24,
+                CaptureGpuTimings=DiagnosticsEnabled};
             AddChild(caveCompute);
         }
         configure_biome_runtime();
@@ -204,37 +213,56 @@ public partial class CaveStreamer : Node3D
         if(job["kind"].AsString()=="entrance-preview")deferredEntrancePreview=null;
         var cancellation=new CancellationTokenSource();
         var result=job["result"].AsGodotArray();var work=job["work"].As<CaveWorkload>();
-        job["started_usec"]=Time.GetTicksUsec();
+        work.CaptureGenerationDiagnostics=DiagnosticsEnabled;
+        ulong dispatchedAt=Time.GetTicksUsec();job["started_usec"]=dispatchedAt;
+        bool captureWorker=DiagnosticsEnabled;
+        string kind=job["kind"].AsString();
         // Current entrance work already owns one shared worker slot. Give that
         // admitted publication dependency precedence over queued interior jobs;
         // discovery, meshes and speculative preloads retain normal priority.
         long task=WorkerThreadPool.AddTask(Callable.From(()=>
         {
             using var scope=CaveJobCancellation.Enter(cancellation.Token);
+            ulong workerStarted=captureWorker?Time.GetTicksUsec():0;
+            long threadStarted=captureWorker?TerrainThreadCpuClock.ReadTicks():-1;
+            long allocationStarted=captureWorker?GC.GetAllocatedBytesForCurrentThread():0;
+            D data;
             try
             {
                 CaveJobCancellation.Checkpoint();
                 ulong numericStart=Time.GetTicksUsec();
-                var data=execute();CaveJobCancellation.Checkpoint();
-                if(job["kind"].AsString()=="mesh")
+                data=execute();CaveJobCancellation.Checkpoint();
+                if(kind=="mesh")
                 {
                     CaveMeshPartitions.Prepare(data,configuration is SharedCaveSettings upload?upload.cave_upload_triangles_per_step:4096);
                     data["generation"]=new D{["backend"]="CPU",["cell_worker_ms"]=(Time.GetTicksUsec()-numericStart)/1000.0};
                     data["payload_bytes"]=TerrainPayloadMemory.Estimate(data);
                 }
-                else if(job["kind"].AsString() is "entrance-preview" or "entrance-part" or "portal")
+                else if(kind is "entrance-preview" or "entrance-part" or "portal")
                 {
                     if(Get(data,"valid",false).AsBool())
                         foreach(var cell in Get(data,"cells",new A()).AsGodotArray())
                             CaveMeshPartitions.PrepareSurface(cell.AsGodotDictionary(),configuration is SharedCaveSettings surfaceUpload?surfaceUpload.cave_upload_triangles_per_step:4096);
                 }
-                result.Add(data);
             }
             catch(OperationCanceledException)
-            {work.CancelDiscovery();result.Add(new D{["cancelled"]=true});}
+            {work.CancelDiscovery();data=new D{["cancelled"]=true};}
             catch(Exception error)
-            {work.CancelDiscovery();result.Add(new D{["valid"]=false,["error"]=error.ToString()});}
-        }),highPriority:job["kind"].AsString() is "authoritative-local" or "entrance-preview" or "entrance-part" or "discovery-region" or "prefetch");
+            {work.CancelDiscovery();data=new D{["valid"]=false,["error"]=error.ToString()};}
+            if(captureWorker)
+            {
+                // This callback never awaits: both thread CPU and allocation
+                // counters describe the same worker, including partitioning.
+                long threadFinished=TerrainThreadCpuClock.ReadTicks();
+                long allocated=GC.GetAllocatedBytesForCurrentThread()-allocationStarted;
+                ulong completedAt=Time.GetTicksUsec();
+                data["worker_profile"]=new D{["queue_wait_ms"]=(workerStarted-dispatchedAt)/1000.0,
+                    ["worker_elapsed_ms"]=(completedAt-workerStarted)/1000.0,
+                    ["worker_cpu_ms"]=threadStarted>=0&&threadFinished>=threadStarted?(threadFinished-threadStarted)/(double)TimeSpan.TicksPerMillisecond:-1,
+                    ["managed_allocated_bytes"]=allocated,["completed_usec"]=completedAt,["thread_cpu_clock"]=TerrainThreadCpuClock.Source};
+            }
+            result.Add(data);
+        }),highPriority:kind is "authoritative-local" or "entrance-preview" or "entrance-part" or "discovery-region" or "prefetch");
         _jobs[task]=job;jobCancellation[task]=cancellation;
     }
 
@@ -243,6 +271,7 @@ public partial class CaveStreamer : Node3D
         if(stopped)throw new InvalidOperationException("Cannot dispatch to a stopped cave stream");
         var cancellation=new CancellationTokenSource();
         var work=job["work"].As<CaveWorkload>();var result=job["result"].AsGodotArray();
+        work.CaptureGenerationDiagnostics=DiagnosticsEnabled;
         long task=--asynchronousSerial;
         job["started_usec"]=Time.GetTicksUsec();job["bundle_id"]=Get(bundle,CaveCompiledFields.BundleId,-1L);
         _jobs[task]=job;jobCancellation[task]=cancellation;
@@ -361,7 +390,7 @@ public partial class CaveStreamer : Node3D
     {
         if(stopped)return null;
         if(_idle.Count>0){var value=_idle[^1].As<CaveWorkload>();_idle.RemoveAt(_idle.Count-1);return value;}
-        var work=new CaveWorkload{ComputePipeline=caveCompute,PublishLocalEntrances=true,IndexLiveMeshes=true,CompiledFields=compiledFields};if(!work.configure(host!.Get("_settings_snapshot").As<Resource>(),configuration!,host.Get("world_seed").AsInt64(),host.Get("water_level").AsDouble())){work.Dispose();return null;}work.network.TrackRegionPayloadBytes=regionReuseEnabled;return work;
+        var work=new CaveWorkload{ComputePipeline=caveCompute,ShareImmutableTerrainSettings=true,PublishLocalEntrances=true,IndexLiveMeshes=true,CompiledFields=compiledFields};if(!work.configure(host!.Get("_settings_snapshot").As<Resource>(),configuration!,host.Get("world_seed").AsInt64(),host.Get("water_level").AsDouble())){work.Dispose();return null;}work.network.TrackRegionPayloadBytes=regionReuseEnabled;return work;
     }
     public int dispatch_allowance(long terrain_free_slots,long cave_jobs,bool terrain_waiting)=>dispatch_allowance(terrain_free_slots,cave_jobs,terrain_waiting,4,1);
     public int dispatch_allowance(long terrain_free_slots,long cave_jobs,bool terrain_waiting,long total_workers,long reserved_cave_lanes=1)
@@ -412,8 +441,11 @@ public partial class CaveStreamer : Node3D
         (key==_region?_bundle.Count==0&&!localMapPending:key==forecastRegion);
     private void ScheduleLocalDiscovery(Vector3 point,long freeSlots)
     {
-        // Give a saved canonical map its bounded validation probe before
-        // spending a second lane rebuilding identical local geology.
+        // The first bounded discovery step validates an available complete
+        // startup map. Taking its only lane for a new regional plan bypasses
+        // that cache and needlessly rebuilds both the graph and entrance.
+        // A missing or stale map clears this flag on collection, then uses
+        // the same authoritative local path as any uncached location.
         if(checkingStartupMap||localMapPending||deferredRegionalPromotion is not null||CompleteRegionalBundle||LocalInfluenceReady(point,2)||freeSlots<=job_count())return;
         bool currentReady=LocalInfluenceReady(point);
         // First finish the finite owners of the actor's actual cell. A wider
@@ -939,6 +971,7 @@ public partial class CaveStreamer : Node3D
             if(kind is "discovery" or "discovery-region" or "prefetch" or "authoritative-local")RetainRegionalProducts(work);
             if(kind=="mesh"&&Get(_inflight,job["key"].AsVector3I(),-1).AsInt64()==generation)_inflight.Remove(job["key"]);
             var results=job["result"].AsGodotArray();
+            if(results.Count>0)pipelineDiagnostics.CompletedJob(kind,Get(job,"key",Vector3I.Zero).AsVector3I(),results[0].AsGodotDictionary());
             if(results.Count>0&&Get(results[0].AsGodotDictionary(),"cancelled",false).AsBool())
             {
                 CancelledJobs++;_idle.Add(work);
@@ -1254,8 +1287,8 @@ public partial class CaveStreamer : Node3D
         {
             while(!cellPublication.Complete&&Time.GetTicksUsec()<deadline)
             {
-                ulong began=Time.GetTicksUsec();cellPublication.Step();
-                pipelineDiagnostics.Record("mesh_upload_step",(Time.GetTicksUsec()-began)/1000.0,cellUploadKey);
+                string operation=cellPublication.NextOperation;ulong began=Time.GetTicksUsec();cellPublication.Step();
+                pipelineDiagnostics.Record(operation,(Time.GetTicksUsec()-began)/1000.0,cellUploadKey);
             }
             if(!cellPublication.Complete)return;
             var node=cellPublication.Take();cellPublication.Dispose();cellPublication=null;
@@ -1461,6 +1494,9 @@ public partial class CaveStreamer : Node3D
     public void shutdown()
     {
         if(stopped)return;stopped=true;
+        if(renderTimingEnabled&&IsInsideTree())
+            RenderingServer.ViewportSetMeasureRenderTime(GetViewport().GetViewportRid(),false);
+        renderTimingEnabled=false;
         // Cancellation drops transient holders before the native queue joins.
         // Keep their outer transactions until that join, then release only
         // owned references without restoring obsolete shared patches.
@@ -2839,7 +2875,9 @@ public partial class CaveStreamer : Node3D
             {
                 if(upload.Cursor>=upload.Cells.Count||upload.PendingNodes.Count>=maxPendingCells)return;
                 var data=upload.Cells[upload.Cursor++].AsGodotDictionary();var key=data["key"].AsVector3I();
+                ulong materialStarted=Time.GetTicksUsec();
                 var interior=material_for(key,Get(data,"biome_ids",new A()).AsGodotArray());
+                pipelineDiagnostics.Record("entrance_interior_material",(Time.GetTicksUsec()-materialStarted)/1000.0,key);
                 if(interior is null){last_error="Entrance material was unavailable";CancelInitialUpload();return;}
                 try
                 {
@@ -2852,8 +2890,8 @@ public partial class CaveStreamer : Node3D
             }
             try
             {
-                ulong stepBegan=Time.GetTicksUsec();upload.Publication.Step();
-                pipelineDiagnostics.Record("entrance_upload_step",(Time.GetTicksUsec()-stepBegan)/1000.0,upload.PublishingCell);
+                string operation=upload.Publication.NextOperation;ulong stepBegan=Time.GetTicksUsec();upload.Publication.Step();
+                pipelineDiagnostics.Record(operation,(Time.GetTicksUsec()-stepBegan)/1000.0,upload.PublishingCell);
                 if(upload.Publication.Complete)
                 {
                     var result=upload.Publication.TakeResult();upload.Publication.Dispose();upload.Publication=null;
@@ -3080,8 +3118,8 @@ public partial class CaveStreamer : Node3D
                     }
                     while(!stagedSurfacePublication.Complete&&Time.GetTicksUsec()<deadline)
                     {
-                        ulong stepBegan=Time.GetTicksUsec();stagedSurfacePublication.Step();
-                        pipelineDiagnostics.Record("entrance_rebuild_upload_step",(Time.GetTicksUsec()-stepBegan)/1000.0,stagedSurfaceData!["key"].AsVector3I());
+                        string operation=stagedSurfacePublication.NextOperation;ulong stepBegan=Time.GetTicksUsec();stagedSurfacePublication.Step();
+                        pipelineDiagnostics.Record(operation,(Time.GetTicksUsec()-stepBegan)/1000.0,stagedSurfaceData!["key"].AsVector3I());
                     }
                     if(!stagedSurfacePublication.Complete)return;
                     var built=stagedSurfacePublication.TakeResult();stagedSurfacePublication.Dispose();stagedSurfacePublication=null;

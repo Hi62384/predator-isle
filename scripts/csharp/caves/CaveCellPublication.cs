@@ -18,11 +18,13 @@ internal sealed class CaveCellPublication:IDisposable
     private readonly Action<Node3D,D> attachWater;
     private readonly Action<MeshInstance3D,D,Material> attachFrontiers;
     private readonly Variant[] faces;
-    private int cursor,featureCursor,frontierCursor;
+    private int cursor,collisionCursor,featureCursor,frontierCursor;
     private bool waterReady;
     internal bool Complete {get;private set;}
     internal int UploadedParts=>cursor;
     internal int TotalParts=>parts.Count;
+    internal string NextOperation=>cursor<parts.Count?"cell_mesh_upload":collisionCursor<parts.Count?"cell_collision_shape":
+        featureCursor<features.Count?"cell_decoration":!waterReady?"cell_water":frontierCursor<faces.Length?"cell_frontier":"cell_mesh_finalize";
     internal CaveCellPublication(Vector3I key,D product,Material material,bool collision,bool shadows,
         Func<Node3D,A,bool> attachFeatures,Action<Node3D,D> attachWater,Action<MeshInstance3D,D,Material> attachFrontiers)
     {
@@ -50,9 +52,14 @@ internal sealed class CaveCellPublication:IDisposable
         {
             var part=parts[cursor].AsGodotDictionary();var arrays=part["arrays"].AsGodotArray();
             mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);mesh.SurfaceSetMaterial(cursor,material);
+            cursor++;return;
+        }
+        if(collisionCursor<parts.Count)
+        {
+            var part=parts[collisionCursor++].AsGodotDictionary();
             var physical=part["collision_faces"].AsVector3Array();
             if(physical.Length>0)body.AddChild(new CollisionShape3D{Shape=new ConcavePolygonShape3D{BackfaceCollision=true,Data=physical}});
-            cursor++;return;
+            return;
         }
         if(featureCursor<features.Count)
         {

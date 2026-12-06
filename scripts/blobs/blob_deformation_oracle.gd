@@ -6,7 +6,7 @@ static func mesh_pose(mesh:Dictionary,actor:Node3D)->Dictionary:
 	for c:Dictionary in actor.contacts.chains:
 		var local:=PackedVector3Array()
 		for p:Vector3 in c.points:local.append(p-actor.global_position-Vector3.UP*actor.solver.height)
-		var rest_normals:=Frames.normals(c.rest)
+		var rest_normals:PackedVector3Array=Frames.normals(c.rest)
 		frames.append({"rest":c.rest,"posed":local,"rest_normals":rest_normals,"normals":Frames.normals(local,c.frame_seed)})
 	for i in mesh.vertices.size():
 		var rest:Vector3=mesh.vertices[i];var normal:Vector3=mesh.normals[i]
@@ -66,7 +66,7 @@ static func confirmed_inversions(mesh:Dictionary,pose:Dictionary,actor:Node3D,su
 			var t:float=(mesh.chain_binds[a*4+1]+mesh.chain_binds[b*4+1]+mesh.chain_binds[c*4+1])/3
 			var chain:Dictionary=actor.contacts.chains[id];var points:=PackedVector3Array()
 			for p:Vector3 in chain.points:points.append(p-actor.global_position-Vector3.UP*actor.solver.height)
-			var rest_axes:=Frames.normals(chain.rest);var axes:=Frames.normals(points,chain.frame_seed)
+			var rest_axes:PackedVector3Array=Frames.normals(chain.rest);var axes:PackedVector3Array=Frames.normals(points,chain.frame_seed)
 			if mesh.binds[a*4+2]<-.5:
 				var other:int=int(mesh.chain_binds[a*4+2])-1;var other_chain:Dictionary=actor.contacts.chains[other];var other_points:=PackedVector3Array()
 				for p:Vector3 in other_chain.points:other_points.append(p-actor.global_position-Vector3.UP*actor.solver.height)

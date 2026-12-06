@@ -75,7 +75,8 @@ float stratigraphic_material(vec3 p,uint seed){
  }
  return max(-32.0,min(retained/1.4,(abs(fault)*36.0-3.5)/1.05));
 }
-float field_value(vec3 p){
+float field_evaluate(vec3 p,out int controller){
+ controller=-1;
  vec4 header=data_at(0),limits=data_at(1),layout_data=data_at(2),options=data_at(3);
  int row=int(limits.x);vec3 world=p+header.xyz;
  ivec3 bin=ivec3(floor(p/16.0))+ivec3(1);
@@ -84,6 +85,7 @@ float field_value(vec3 p){
  vec4 column=vec4(ground_height(p.xz),0.0,1.0,0.0);
  bool stratified=(int(options.y)&1)!=0;
  vec4 phase0=data_at(4),phase1=data_at(5),phase2=data_at(6),phase3=data_at(7);
+ int closed_owner=-1,geological_owner=-1,remnant_owner=-1,opening_owner=-1,natural_opening_owner=-1,support_owner=-1;
  float closed_value=4.0,geological=1e20,second_geological=1e20,remnant=1e20,second_remnant=1e20,opening=4.0,natural_opening=1e20,second_natural_opening=1e20,support_rock=-1e20;
  vec3 deformed=vec3(0.0);bool has_deformed=false;
  float wall=sin(p.x*.71+phase0.x+sin(p.y*.23+phase0.y))*sin(p.z*.53+p.y*.41+phase0.z)*.12;
@@ -124,20 +126,20 @@ float field_value(vec3 p){
    }
    distance+=wall;
    if(kind==5){
-    if(distance<remnant){second_remnant=remnant;remnant=distance;}
+    if(distance<remnant){second_remnant=remnant;remnant=distance;remnant_owner=feature*2+1;}
     else second_remnant=min(second_remnant,distance);
    }
    else if(kind==7){
     distance=max(-4.0,distance);
-    if(distance<natural_opening){second_natural_opening=natural_opening;natural_opening=distance;}
+    if(distance<natural_opening){second_natural_opening=natural_opening;natural_opening=distance;natural_opening_owner=feature*2;}
     else second_natural_opening=min(second_natural_opening,distance);
    }
    else if(natural){
     distance=max(-4.0,distance);
-    if(distance<geological){second_geological=geological;geological=distance;}
+    if(distance<geological){second_geological=geological;geological=distance;geological_owner=feature*2;}
     else second_geological=min(second_geological,distance);
    }
-   else closed_value=min(closed_value,distance);
+   else if(distance<closed_value){closed_value=distance;closed_owner=feature*2;}
    continue;
   }
   float floor_y=a.y,radius=0.0;
@@ -152,7 +154,10 @@ float field_value(vec3 p){
    else if(along>1.0&&grades.w>0.5)floor_y=b.y+(along-1.0)*direction.w*grades.y;
   }
   float y=p.y-floor_y;
-  if(kind==6)support_rock=max(support_rock,-max(radius-shape.x,max(y,-SUPPORT_THICKNESS-y)));
+  if(kind==6){
+   float rock=-max(radius-shape.x,max(y,-SUPPORT_THICKNESS-y));
+   if(rock>support_rock){support_rock=rock;support_owner=feature*2+1;}
+  }
   vec2 normalized=vec2(radius/shape.x,(y-shape.z)/shape.y);
   float arch=(length(normalized)-1.0)*shape.w;
   if(style==1||style==2||style==3||style==5){
@@ -180,34 +185,55 @@ float field_value(vec3 p){
    deformation=bound*(.5+.35*broad+.15*detail)*smoothstep(1.0,4.0,y);
   }
   float value=max(-y,arch+wall-deformation);
-  if(kind==1)opening=min(opening,value);else closed_value=min(closed_value,value);
+  if(kind==1){if(value<opening){opening=value;opening_owner=feature*2;}}
+  else if(value<closed_value){closed_value=value;closed_owner=feature*2;}
  }
  geological=max(-4.0,geological_minimum(geological,second_geological));
  remnant=geological_minimum(remnant,second_remnant);
+ if(-remnant>geological)geological_owner=remnant_owner;
  geological=-geological_minimum(-geological,remnant);
  if(limits.y<0.0&&world.y<limits.y+18.0){
   float basal=limits.y-world.y;
   if(world.y>limits.y-4.0)basal+=basal_thickness(world,limits.y,floatBitsToUint(options.x));
+  if(basal>geological)geological_owner=-7;
   geological=max(geological,basal);
  }
- if(stratified)geological=max(geological,stratigraphic_material(world,floatBitsToUint(options.x)));
+ if(stratified&&geological<closed_value){
+  float material=stratigraphic_material(world,floatBitsToUint(options.x));
+  if(material>geological)geological_owner=-8;
+  geological=max(geological,material);
+ }
  natural_opening=max(-4.0,geological_minimum(natural_opening,second_natural_opening));
+ if(-remnant>natural_opening)natural_opening_owner=remnant_owner;
  natural_opening=-geological_minimum(-natural_opening,remnant);
  if(limits.y<0.0&&world.y<limits.y+18.0){
   float basal=limits.y-world.y;
   if(world.y>limits.y-4.0)basal+=basal_thickness(world,limits.y,floatBitsToUint(options.x));
+  if(basal>natural_opening)natural_opening_owner=-7;
   natural_opening=max(natural_opening,basal);
  }
- opening=min(opening,natural_opening);
- closed_value=min(closed_value,geological);
+ if(natural_opening<opening){opening=natural_opening;opening_owner=natural_opening_owner;}
+ if(geological<closed_value){closed_value=geological;closed_owner=geological_owner;}
  float result=4.0;
  if(min(closed_value,opening)<4.0&&column.z>0.5){
   float depth=column.x-p.y;
-  if(limits.w>0.0)opening=max(opening,limits.w-depth);
-  result=min(4.0,max(support_rock,max(min(max(closed_value,limits.z-depth),opening),(limits.y<0.0?limits.y-world.y:depth-limits.y))));
+  if(limits.w>0.0){
+   float cover=limits.w-depth;
+   if(cover>opening){opening=cover;opening_owner=-6;}
+  }
+  float roof=limits.z-depth;
+  if(roof>closed_value){closed_value=roof;closed_owner=-2;}
+  controller=opening<closed_value?opening_owner:closed_owner;
+  result=min(closed_value,opening);
+  float boundary=limits.y<0.0?limits.y-world.y:depth-limits.y;
+  if(boundary>result){result=boundary;controller=-3;}
+  if(support_rock>result){result=support_rock;controller=support_owner;}
+  if(result>=4.0)controller=-1;
+  result=min(4.0,result);
  }
  return result;
 }
+float field_value(vec3 p){int controller;return field_evaluate(p,controller);}
 const ivec3 CORNERS[8]=ivec3[8](ivec3(0,0,0),ivec3(1,0,0),ivec3(1,1,0),ivec3(0,1,0),ivec3(0,0,1),ivec3(1,0,1),ivec3(1,1,1),ivec3(0,1,1));
 const ivec4 TETS[6]=ivec4[6](ivec4(0,5,1,6),ivec4(0,1,2,6),ivec4(0,2,3,6),ivec4(0,3,7,6),ivec4(0,7,4,6),ivec4(0,4,5,6));
 const bool FLIP[16]=bool[16](false,false,true,false,false,true,false,false,true,false,true,true,false,false,true,false);
@@ -226,8 +252,8 @@ float endpoint_precision(vec3 local){
 }
 vec3 canonical_cut(vec3 a,vec3 b,vec3 p){
  p=world_weld(p);
- if((int(data_at(3).y)&2)==0)return p;
  float first=endpoint_precision(a),last=endpoint_precision(b);
+ if((int(data_at(3).y)&2)==0&&max(first,last)<=1.0/4096.0)return p;
  if(dot(p-a,p-a)<=first*first)return a;
  if(dot(p-b,p-b)<=last*last)return b;
  return p;
@@ -244,6 +270,10 @@ vec3 crossing(uint first,uint last,int row){
  if((int(data_at(3).y)&2)==0)return original;
  bool stratified=(int(data_at(3).y)&1)!=0;
  if(!stratified){
+  int first_owner,last_owner;
+  field_evaluate(a,first_owner);field_evaluate(b,last_owner);
+  bool support=first_owner>=0&&int(data_at(int(data_at(2).y)+(first_owner/2)*6).w)==6;
+  if(first_owner==last_owner&&first_owner!=-5&&first_owner!=-8&&!support)return original;
   vec3 low=a,high=b,p=original;float lv=va,hv=vb;
   for(int i=0;i<6;i++){
    float v=field_value(p);if(abs(v)<.002)break;
@@ -372,9 +402,17 @@ void main(){
   }else{
    Vertex v0=make_vertex(uvec2(inside[0],outside[0]),row),v1=make_vertex(uvec2(inside[0],outside[1]),row);
    Vertex v2=make_vertex(uvec2(inside[1],outside[1]),row),v3=make_vertex(uvec2(inside[1],outside[0]),row);
-   bool alternate=(int(data_at(3).y)&1)!=0&&pair_quality(v1.point,v2.point,v3.point,v0.point)>pair_quality(v0.point,v1.point,v2.point,v3.point)*1.00001;
+   bool stratified=(int(data_at(3).y)&1)!=0;
+   float standard=pair_quality(v0.point,v1.point,v2.point,v3.point),alternative=pair_quality(v1.point,v2.point,v3.point,v0.point);
+   bool alternate=stratified&&alternative>standard*1.00001;
    if(alternate){triangle(output_at,v0,v1,v3,flip);triangle(output_at+3u,v1,v2,v3,flip);}
    else{triangle(output_at,v0,v1,v2,flip);triangle(output_at+3u,v0,v2,v3,flip);}
+   // A nearly tied diagonal can flip under submillimetre CPU/GPU root
+   // rounding. Both triangulations are valid, but later relaxation depends
+   // on the incident faces. Mark that bounded ambiguous subset for the
+   // canonical CPU decision using its four shared edge roots.
+   bool ambiguous=stratified&&abs(alternative-standard*1.00001)<=max(1e-8,max(standard,alternative)*.002);
+   vertices[output_at].edge_a|=0x80000000u|(alternate?0x40000000u:0u)|(flip?0x20000000u:0u)|(ambiguous?0x10000000u:0u);
    output_at+=6u;
   }
  }

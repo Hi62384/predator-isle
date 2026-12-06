@@ -199,10 +199,10 @@ func simulate(delta: float) -> void:
 	solver.step(dt,speed*drive,locomotion)
 	var muscle_delta:=_body_contact_drive(body_previous) if locomotion in ["contractile","peristaltic","undulate","pulse"] else Vector3.ZERO
 	if locomotion not in ["contractile","peristaltic","undulate","pulse"]: _body_grips.clear()
-	var distance:=solver.current_speed*dt
+	var distance:float=solver.current_speed*dt
 	if travel_enabled:
 		var before:=global_position
-		var displacement:=steering*distance
+		var displacement:Vector3=steering*distance
 		if locomotion in ["vine","limb","drag","multicontact"]:
 			displacement=contacts.pull_displacement(dt,steering,solver.current_speed,locomotion)
 		if locomotion in ["contractile","peristaltic","undulate","pulse"]: displacement=muscle_delta

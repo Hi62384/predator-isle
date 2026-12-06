@@ -22,9 +22,14 @@ public partial class CaveSurfaceRenderer
         private readonly Variant[] faces;
         private readonly D borderArrays=new();
         private MeshInstance3D? node;
+        private ShaderMaterial? preparedMaterial;
+        private byte[]? preparedBuried;
         private int surfaceCursor,collisionCursor,featureCursor,frontierCursor;
         private bool waterReady,taken,disposed;
         internal bool Complete {get;private set;}
+        internal string NextOperation=>surfaceCursor<parts.Count?(preparedMaterial is null?"entrance_material":"entrance_mesh_upload"):
+            collisionCursor<collision.Count?"entrance_collision_shape":featureCursor<features.Count?"entrance_decoration":
+            !waterReady?"entrance_water":frontierCursor<faces.Length?"entrance_frontier":"entrance_mesh_finalize";
 
         internal Publication(CaveSurfaceRenderer renderer,D data,D sources,ShaderMaterial interior,int style,bool shadows,bool specialize)
         {
@@ -48,12 +53,17 @@ public partial class CaveSurfaceRenderer
             if(Complete||node is null)return;
             if(surfaceCursor<parts.Count)
             {
-                var part=parts[surfaceCursor++].AsGodotDictionary();string id=part["source_id"].AsString();
-                var material=renderer.GroupMaterial(key,id,part,sources,interior,style,specialize,out var buried);
+                var part=parts[surfaceCursor].AsGodotDictionary();string id=part["source_id"].AsString();
+                // Shader/texture materialization and native mesh upload are
+                // independently budgeted operations. No partially prepared
+                // surface is attached to the world between them.
+                if(preparedMaterial is null)
+                {preparedMaterial=renderer.GroupMaterial(key,id,part,sources,interior,style,specialize,out preparedBuried);return;}
                 var arrays=part["arrays"].AsGodotArray();int surface=mesh.GetSurfaceCount();
-                mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);mesh.SurfaceSetMaterial(surface,material);
+                mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);mesh.SurfaceSetMaterial(surface,preparedMaterial);
                 if(id!="__interior__")borderArrays[surface]=arrays;
-                if(buried is {Length:>0})mesh.SetMeta($"cave_buried_vertices_{surface}",buried);
+                if(preparedBuried is {Length:>0})mesh.SetMeta($"cave_buried_vertices_{surface}",preparedBuried);
+                preparedMaterial=null;preparedBuried=null;surfaceCursor++;
                 return;
             }
             if(collisionCursor<collision.Count)
@@ -90,6 +100,7 @@ public partial class CaveSurfaceRenderer
         public void Dispose()
         {
             if(disposed)return;disposed=true;
+            preparedMaterial=null;preparedBuried=null;
             if(node is not null){node.Free();node=null;mesh.Dispose();}
             foreach(var face in faces)face.Dispose();
         }

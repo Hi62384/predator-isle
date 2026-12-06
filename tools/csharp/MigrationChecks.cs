@@ -46,6 +46,14 @@ public partial class MigrationChecks : Node
                 CaveDiscoveryChecks.ProfileProductionRegions(Require);
                 await Finish();return;
             }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), "capture-cave-layout-baseline") >= 0)
+            {
+                _mode="cave-layout-baseline-capture";
+                var evidence=CaveLayoutBaselineCapture.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Cave candidate layout baseline captured with {_checks} independent determinism checks");
+                await Finish();return;
+            }
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "parallel-entrance-production") >= 0)
             {
                 CaveDiscoveryChecks.ProductionEntrancePartParity(Require);
@@ -225,9 +233,11 @@ public partial class MigrationChecks : Node
                 if(probeBakedCave||probeAllBakedCaves)
                 {
                     _mode=probeAllBakedCaves?"cave-bake-payload-cohort":"cave-bake-payload-probe";
-                    string path="res://data/caves/entrance_-473_203.res";
+                    string path="";
                     foreach(string argument in OS.GetCmdlineUserArgs())
                         if(argument.StartsWith("entrance-bake=",StringComparison.Ordinal))path=argument["entrance-bake=".Length..];
+                    if(!probeAllBakedCaves&&path.Length==0)
+                    {using var fixture=CaveSavedEntranceFixture.Load(minimumColumns:1);path=fixture.Path;}
                     var evidence=probeAllBakedCaves?CaveBakePayloadProbe.RunAll(work,signature,Require):
                         CaveBakePayloadProbe.Run(work,signature,path,Require);
                     MigrationEvidence.Write(_mode,_checks,true,evidence);
@@ -495,6 +505,14 @@ public partial class MigrationChecks : Node
                 ulong open=Time.GetTicksMsec();
                 GD.Print($"Seed {seed}, entrance {path[0]} open {open-start} ms, terrain-to-opening {(ground==0?0:open-ground)} ms");
                 GD.Print($"Remaining approach distance {flightCamera.GlobalPosition.Z-path[0].Z:0} m");
+                if(caves.DiagnosticsEnabled)caves.debug_export_graph();
+                if(DisplayServer.GetName()!="headless")
+                {
+                    await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                    using var entranceFrame=GetViewport().GetTexture().GetImage();
+                    Require(entranceFrame.SavePng(System.IO.Path.Combine(captureDirectory,$"cave-flight-{seed}-published.png"))==Error.Ok,
+                        "Could not save the actual published entrance before its timing acceptance gate");
+                }
                 Require(ground==0 || open-ground<=3000,"Entrance appeared late relative to visible ground");
                 _mode="cave-flight-"+seed;
                 int samples=0,flightFrames=0;

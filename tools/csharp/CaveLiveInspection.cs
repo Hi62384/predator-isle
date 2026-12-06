@@ -27,7 +27,7 @@ public partial class CaveLiveInspection : Node
     {
         long seed=73921;var region=Vector2I.Zero;var eye=Vector3.Inf;var look=Vector3.Forward;
         string folder=ProjectSettings.GlobalizePath("res://.godot/cave-visual-evidence");
-        Node? world=null;bool neutral=false,automatic=false;
+        Node? world=null;bool neutral=false,automatic=false,snapshot=false;
         var captures=new A();evidence["captures"]=captures;
         var startup=new D();evidence["startup_phases_ms"]=startup;
         ulong phase=Time.GetTicksUsec();
@@ -47,6 +47,7 @@ public partial class CaveLiveInspection : Node
                 else if(arg.StartsWith("capture-dir="))folder=ProjectSettings.GlobalizePath(arg[12..]);
                 else if(arg=="neutral")neutral=true;
                 else if(arg=="automatic")automatic=true;
+                else if(arg=="snapshot")snapshot=true;
             }
             Require(DisplayServer.GetName()!="headless","Live visual inspection requires a graphical Godot environment");
             Require(eye.IsFinite()&&look.IsFinite()&&look.LengthSquared()>.5f,"A finite recorded eye and view direction are required");
@@ -181,11 +182,52 @@ public partial class CaveLiveInspection : Node
                     ["rock_cover_m"]=canonical.ground_height(camera.GlobalPosition)-camera.GlobalPosition.Y,
                     ["cave_only_scalar"]=CaveOnly(camera.GlobalPosition),
                     ["loaded_cells"]=caves._cells.Count,["pending_cells"]=caves._pending.Count,["jobs"]=caves.job_count(),
+                    ["wanted_cells"]=caves._wanted.Count,["completed_meshes_waiting_publication"]=caves._ready.Count,
+                    ["local_interest_ready"]=caves.position_ready(camera.GlobalPosition),
                     ["visible_frontier_occluders"]=visibleFrontiers,["closed_collision_frontiers"]=closedFrontiers,
                     ["viewport_size"]=frame.GetSize()});
                 GD.Print($"LIVE_CAVE_CAPTURE {file} eye={camera.GlobalPosition}");
             }
-            await Capture();
+            if(!snapshot)await Capture();
+            if(snapshot)
+            {
+                evidence["control_mode"]="fixed valid-air eye, four view directions, production and neutral materials";
+                evidence["scope"]="Actual main-scene cave publication, biome materials, collision rays and backface-culled views at one exact recorded eye. Static inspection does not establish traversal, all-world morphology or frame pacing.";
+                // A safe current cell is enough to admit the camera, but its
+                // temporary frontier closures can conceal most of a survey.
+                // Let the ordinary production scheduler finish its bounded
+                // local interest before taking representative static views.
+                // Do not force cells, suppress their guards or move the eye.
+                ulong settleBegan=Time.GetTicksMsec(),lastSettleLog=settleBegan;
+                while(!caves.position_ready(eye))
+                {
+                    await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);
+                    Require(terrain.last_error.Length==0&&caves.last_error.Length==0,
+                        "Snapshot publication failed: "+terrain.last_error+" "+caves.last_error);
+                    ulong now=Time.GetTicksMsec();
+                    if(now-lastSettleLog>=10000)
+                    {
+                        lastSettleLog=now;
+                        using var native=caves.ParentCollisionProfile;
+                        GD.Print($"LIVE_CAVE_SETTLE elapsed_ms={now-settleBegan} loaded={caves._cells.Count} wanted={caves._wanted.Count} pending={caves._pending.Count} ready={caves._ready.Count} native={Json.Stringify(native)} {caves.debug_text()}");
+                    }
+                    if(now-settleBegan>=240000)
+                    {
+                        evidence["snapshot_publication_diagnostics"]=caves.EntranceDiagnostics;
+                        neutral=false;await Capture();
+                        throw new InvalidOperationException("Recorded cave local interest did not finish publication; its exact eye and temporary closures are retained: "+caves.debug_text());
+                    }
+                }
+                evidence["snapshot_local_interest_ready_ms"]=(long)(Time.GetTicksMsec()-settleBegan);
+                for(int view=0;view<4;view++)
+                {
+                    camera.LookAt(eye+look.Rotated(Vector3.Up,view*Mathf.Pi/2));
+                    neutral=false;await Capture();neutral=true;await Capture();
+                }
+                MigrationEvidence.Write("live-inspection-"+seed,checks,true,evidence);
+                world.QueueFree();world=null;
+                await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);GetTree().Quit();return;
+            }
             evidence["control_mode"]=automatic?"automatic canonical-air flight with live collision rays":"manual free camera";
             if(automatic)
             {

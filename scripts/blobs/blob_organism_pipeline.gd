@@ -52,7 +52,7 @@ func build(seed_value: int, quality: int = 1, mode: String = "auto", last_pass: 
 	var mesh := _extract(clampi(quality,0,2))
 	if mesh.has("cancelled") or mesh.has("error"): return mesh
 	_progress(.65,"Blending anatomical tissue fields")
-	var body_integrity:=Integrity.clean(mesh,true)
+	var body_integrity:Dictionary=Integrity.clean(mesh,true)
 	for attempt in 2:
 		if body_integrity.boundary_edges==0 and body_integrity.nonmanifold_edges==0 and body_integrity.inconsistent_edges==0:break
 		extraction_offset=float(attempt+1)*.173
