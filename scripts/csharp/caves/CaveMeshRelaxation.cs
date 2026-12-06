@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 
 namespace PredatorIsle.Caves;
 
-internal sealed class CaveMeshRelaxation
+internal sealed partial class CaveMeshRelaxation
 {
     private struct Corner
     {
@@ -64,7 +64,8 @@ internal sealed class CaveMeshRelaxation
     }
 
     public void Write(ICaveField field, Vector3 origin, bool portal, bool preciseShore,
-        List<Vector3> vertices, List<Vector3> normals)
+        List<Vector3> vertices, List<Vector3> normals,Func<Vector3,bool>? fixedBoundary=null,
+        Func<Vector3,Vector3,bool>? boundaryEdge=null)
     {
         var corners = CollectionsMarshal.AsSpan(_corners);
         var faces = CollectionsMarshal.AsSpan(_faces);
@@ -105,13 +106,21 @@ internal sealed class CaveMeshRelaxation
         {
             if (corner.Area == 0) continue;
             var local = corner.Point - origin;
-            corner.Fixed = local.X is 0 or 64 || local.Y is 0 or 64 || local.Z is 0 or 64;
+            corner.Fixed = local.X is 0 or 64 || local.Y is 0 or 64 || local.Z is 0 or 64||fixedBoundary?.Invoke(corner.Point)==true;
             // Fixed borders and precise shores never move. Avoid expensive
             // terrain sampling and normal normalization for those corners.
             if(corner.Fixed || preciseShore)continue;
             var normal = corner.Normal.Normalized();
-            bool canonicalTerrain=field is PortalCaveField {CanonicalBoundary:true} &&
-                Math.Abs(field.SurfaceHeight(new Vector2(corner.Point.X,corner.Point.Z))-corner.Point.Y)<.003;
+            bool canonicalTerrain=false;
+            if(field is PortalCaveField {CanonicalBoundary:true,include_surface_air:true} canonical)
+            {
+                double ground=canonical.SurfaceHeight(new Vector2(corner.Point.X,corner.Point.Z));
+                canonical.SampleWithSurfaceHeight(corner.Point,ground,out int controller);
+                // World-coordinate float spacing multiplied by a steep
+                // slope can exceed a fixed millimetre proximity tolerance.
+                // The actual controlling surface is the stable certificate.
+                canonicalTerrain=controller==-4;
+            }
             bool terrain = canonicalTerrain || portal && normal.Y > .25f &&
                 Math.Abs(field.SurfaceHeight(new Vector2(corner.Point.X, corner.Point.Z)) - corner.Point.Y) < 1.25;
             // The narrow admitted support tops already satisfy the walking
@@ -163,6 +172,9 @@ internal sealed class CaveMeshRelaxation
                 changed = true;
             }
         } while (changed);
+
+        if(field is PortalCaveField {CanonicalBoundary:true,include_surface_air:true} canonicalPortal)
+            RepairCanonicalTerrainProjection(canonicalPortal,origin,corners,faces,boundaryEdge);
 
         // Exact edge roots do not by themselves resolve a subcell CSG
         // crease. Repair a folded two-face patch only when an alternative

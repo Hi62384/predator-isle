@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using A = Godot.Collections.Array;
 using D = Godot.Collections.Dictionary;
 using static PredatorIsle.Caves.CaveField;
@@ -256,7 +257,15 @@ internal static class CaveFieldCompiler
                     if(f.BiomeFields.Count>0){string id=Text(node,"biome_parent",Text(node,"id"));f.bind_feature_biomes(f.Begins.Count-1,id,id,0,0,0);}
                 }
             }
-            if(hybridRegion&&!CaveTraversalPlan.FitsOwner(f,firstRegionFeature,region["id"].AsVector2I()))return Failed();
+            if(hybridRegion)
+            {
+                var relief=Dict(region,"cave_floor_relief").OrderBy(pair=>pair.Key.AsString(),StringComparer.Ordinal)
+                    .Select(pair=>new KeyValuePair<string,double>(pair.Key.AsString(),pair.Value.AsDouble())).ToArray();
+                for(int feature=firstRegionFeature;feature<f.Begins.Count;feature++)
+                    if(f.Kinds[feature]==2)f.RegionalFloorRelief[feature]=relief;
+                if(!CaveTraversalPlan.FitsOwner(f,firstRegionFeature,region["id"].AsVector2I())||
+                    !CaveTraversalPlan.FitsMetadata(region))return Failed();
+            }
         }
         foreach (var raw in edges)
         {

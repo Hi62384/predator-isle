@@ -270,6 +270,7 @@ public partial class CaveMesher : RefCounted
     // rendered cave, even when no complete chunk mesh is requested.
     internal void PrepareCrossings(GodotObject volume, bool caveOnly = false)
     {
+        canonicalPortalBoundaryFaces.Clear();
         _crossingSurfaceHeights.Clear();
         _crossingBins.Clear();
         _refinedEdges.Clear();
@@ -588,7 +589,9 @@ public partial class CaveMesher : RefCounted
         if (SmoothSurface)
         {
             ulong relaxStart=tracePortal?Time.GetTicksUsec():0;
-            _relaxation.Write(Field, origin, reuseSurface, _preciseShores.Length != 0, _vertices, _normals);
+            _relaxation.Write(Field, origin, reuseSurface, _preciseShores.Length != 0, _vertices, _normals,
+                canonicalPortal is not null?canonicalPortalBoundaryFaces.ContainsKey:null,
+                canonicalPortal is not null?IsCanonicalPortalWorldBoundaryEdge:null);
             if(tracePortal)relaxUsec=Time.GetTicksUsec()-relaxStart;
         }
         if(tracePortal)GD.Print($"CAVE_MESHER_PHASE cell={coordinate} samples_ms={(topologyUsec-sampleStart)/1000.0:F1} topology_ms={(Time.GetTicksUsec()-topologyUsec-relaxUsec)/1000.0:F1} relax_ms={relaxUsec/1000.0:F1} vertices={_vertices.Count} surface_columns={SurfaceColumnEvaluations} refinement={GeologicalRefinementEvaluations}");

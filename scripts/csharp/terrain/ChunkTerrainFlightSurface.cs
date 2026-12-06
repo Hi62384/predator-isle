@@ -157,7 +157,6 @@ public partial class ChunkTerrain
             state.Item7!=null && !ReferenceEquals(lastPreviewState?.Render,state.Item5);
         lastPreviewState=state;previewNeedsRetry=false;
         var caves=CaveStreams().ToArray();
-        RefreshCanonicalCaveRims(caves);
         bool changed=false,coverageChanged=false;
         foreach(var cell in flightNodes.Keys.ToArray())
         {
@@ -379,6 +378,7 @@ public partial class ChunkTerrain
             ["mask_alias"]=flightNodes.Keys.Any(other=>other!=cell&&(other.X&(fineCoverageSize-1))==(cell.X&(fineCoverageSize-1))&&
                 (other.Y&(fineCoverageSize-1))==(cell.Y&(fineCoverageSize-1))),
             ["canonical_rim_required"]=canonicalCaveRims.Contains(cell),["canonical_rim_ready"]=HasExactCaveRim(cell),
+            ["cave_boundary_geometry_inspected"]=CaveBoundaryGeometryInspected,
             ["fine_coverage_size"]=fineCoverageSize,
             ["flight_center"]=lastPreviewState?.Center??Vector2I.Zero,
             ["flight_ahead"]=lastPreviewState?.Ahead??Vector2I.Zero,

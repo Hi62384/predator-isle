@@ -113,9 +113,9 @@ jobs:
             terrain)
               if [ "$PREDATOR_ISLE_TEST_RENDER_METHOD" = "mobile" ]; then
                 echo "::notice::Software Mobile: focused GPU collision and explicit vertex-fallback checks; comprehensive 3,504-point sampler remains unverified."
-                modes=(gpu-vertex gpu-extension gpu-materials gpu-caves gpu-terrain)
+                modes=(gpu-vertex gpu-extension gpu-materials gpu-caves gpu-terrain gpu-cave-compute)
               else
-                modes=(gpu-sampler gpu-vertex gpu-extension gpu-materials gpu-caves gpu-terrain)
+                modes=(gpu-sampler gpu-vertex gpu-extension gpu-materials gpu-caves gpu-terrain gpu-cave-compute)
               fi
               ;;
             cave-ordinary) modes=(gpu-cave-scene-0 gpu-cave-scene-1 gpu-cave-scene-2 gpu-cave-scene-3) ;;

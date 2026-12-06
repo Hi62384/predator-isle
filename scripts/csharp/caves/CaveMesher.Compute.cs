@@ -12,6 +12,7 @@ namespace PredatorIsle.Caves;
 public partial class CaveMesher
 {
     internal CaveComputePipeline? ComputePipeline{get;set;}
+    internal int ComputePriority{get;set;}
     internal int GpuComputeVertices{get;private set;}
     internal D ComputeReport{get;private set;}=new();
 
@@ -36,6 +37,7 @@ public partial class CaveMesher
             },token).ConfigureAwait(false);
             if(plan is not null)
             {
+                plan.Priority=ComputePriority;
                 product=await compute!.GenerateAsync(plan,token).ConfigureAwait(false);
                 token.ThrowIfCancellationRequested();
                 if(product is not null)

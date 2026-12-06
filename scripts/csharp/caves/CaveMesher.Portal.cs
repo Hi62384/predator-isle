@@ -7,6 +7,30 @@ namespace PredatorIsle.Caves;
 
 public partial class CaveMesher
 {
+    private readonly Dictionary<Vector3,byte> canonicalPortalBoundaryFaces=new();
+    internal bool IsCanonicalPortalBoundaryPoint(Vector3 local,int face)
+    {
+        var point=local+origin;int axis=face/2;float plane=origin[axis]+(face%2)*64;
+        return point[axis]==plane||canonicalPortalBoundaryFaces.TryGetValue(point,out byte faces)&&(faces&(1<<face))!=0;
+    }
+    internal bool IsCanonicalPortalBoundaryEdge(Vector3 a,Vector3 b)
+    {
+        for(int face=0;face<6;face++)
+            if(IsCanonicalPortalBoundaryPoint(a,face)&&IsCanonicalPortalBoundaryPoint(b,face))return true;
+        return false;
+    }
+    private bool IsCanonicalPortalWorldBoundaryEdge(Vector3 a,Vector3 b)
+        =>IsCanonicalPortalBoundaryEdge(a-origin,b-origin);
+    private void RememberCanonicalPortalBoundary(Vector3 a,Vector3 b,Vector3 point)
+    {
+        byte faces=0;
+        for(int face=0;face<6;face++)
+        {
+            int axis=face/2;float plane=origin[axis]+(face%2)*64;
+            if(point[axis]==plane||a[axis]==plane&&b[axis]==plane)faces|=(byte)(1<<face);
+        }
+        if(faces!=0)canonicalPortalBoundaryFaces[point]=(byte)(canonicalPortalBoundaryFaces.GetValueOrDefault(point)|faces);
+    }
     // Reflect the ordinary tetrahedra in X. Their horizontal face diagonal
     // now matches the terrain triangles (west/south to east/north), rather
     // than crossing the terrain's two different planes inside a tetrahedron.
@@ -131,26 +155,35 @@ public partial class CaveMesher
         // Keep the analytic ground plane. Independently quantizing X/Y/Z
         // put an otherwise exact steep-ground crossing below or above it.
         // The same ordered edge produces the same float intersection in both
-        // neighbours. Preserve an exact horizontal chunk plane when present.
+        // neighbours. World X/Z rounding must always use the same terrain Y,
+        // including horizontal voxel edges, or coincident X/Z coordinates
+        // acquire different Y values and form vertical sliver triangles.
         double ground=portal.SurfaceHeight(new Vector2(point.X,point.Z));
-        if(Math.Abs(ground-point.Y)<.004)
+        portal.SampleWithSurfaceHeight(point,ground,out int controller);
+        if(controller==-4)
         {
-            portal.SampleWithSurfaceHeight(point,ground,out int controller);
-            if(controller==-4)
+            // The field truncates far rock distances. On a very steep
+            // triangle that truncation can affect even a one-metre edge.
+            // Intersect its known linear terrain plane analytically,
+            // rather than stopping a generic root iteration at 2 mm.
+            double ga=portal.SurfaceHeight(new Vector2(a.X,a.Z))-a.Y;
+            double gb=portal.SurfaceHeight(new Vector2(b.X,b.Z))-b.Y;
+            if((ga<0)!=(gb<0)||ga==0||gb==0)
             {
-                // The field truncates far rock distances. On a very steep
-                // triangle that truncation can affect even a one-metre edge.
-                // Intersect its known linear terrain plane analytically,
-                // rather than stopping a generic root iteration at 2 mm.
-                double ga=portal.SurfaceHeight(new Vector2(a.X,a.Z))-a.Y;
-                double gb=portal.SurfaceHeight(new Vector2(b.X,b.Z))-b.Y;
-                if((ga<0)!=(gb<0)||ga==0||gb==0)
+                double denominator=ga-gb;
+                var candidate=denominator!=0?a.Lerp(b,(float)Math.Clamp(ga/denominator,0,1)):point;
+                double candidateGround=portal.SurfaceHeight(new Vector2(candidate.X,candidate.Z));
+                portal.SampleWithSurfaceHeight(candidate,candidateGround,out int candidateController);
+                if(candidateController==-4)
                 {
-                    double denominator=ga-gb;
-                    if(denominator!=0)point=a.Lerp(b,(float)Math.Clamp(ga/denominator,0,1));
                     canonicalGround=true;
-                    if(a.Y!=b.Y)point.Y=(float)portal.SurfaceHeight(new Vector2(point.X,point.Z));
-                    return point;
+                    candidate.Y=(float)candidateGround;
+                    // At a horizontal chunk face, world-coordinate rounding
+                    // may move the contour a fraction of an ULP times slope.
+                    // Keep its actual topological provenance; both neighbours
+                    // still emit this identical point on canonical ground.
+                    RememberCanonicalPortalBoundary(a,b,candidate);
+                    return candidate;
                 }
             }
         }

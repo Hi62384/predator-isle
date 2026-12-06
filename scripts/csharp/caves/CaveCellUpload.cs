@@ -13,9 +13,11 @@ internal sealed class CaveCellUpload : IDisposable
 {
     private MeshInstance3D? node;
     private readonly CaveParentCollisionPreparation.Ticket preparation;
+    private readonly ulong queuedAt=Time.GetTicksUsec();
     internal bool Ready=>preparation.Ready;
     internal bool Failed=>preparation.Complete&&!preparation.Ready;
     internal string Error=>preparation.Error;
+    internal double QueueAndPreparationMilliseconds=>(Time.GetTicksUsec()-queuedAt)/1000.0;
 
     internal CaveCellUpload(MeshInstance3D node,CaveParentCollisionPreparation queue)
     {

@@ -28,7 +28,7 @@ internal partial class CaveDiagnosticsPanel:CanvasLayer
         var buttons=new HBoxContainer();
         var copy=new Button{Text="Copy report"};copy.Pressed+=()=>Export(true);buttons.AddChild(copy);
         var save=new Button{Text="Export report"};save.Pressed+=()=>Export(false);buttons.AddChild(save);
-        var close=new Button{Text="Close"};close.Pressed+=()=>{panel.Hide();SetProcess(false);};buttons.AddChild(close);body.AddChild(buttons);
+        var close=new Button{Text="Close"};close.Pressed+=()=>{panel.Hide();SetProcess(network.ButtonPressed);};buttons.AddChild(close);body.AddChild(buttons);
         feedback=new Label{Text="Ctrl+Shift+C copies a report during play.",AutowrapMode=TextServer.AutowrapMode.WordSmart};body.AddChild(feedback);
         margin.AddChild(body);panel.AddChild(margin);AddChild(panel);
         SetProcess(false);
@@ -38,13 +38,13 @@ internal partial class CaveDiagnosticsPanel:CanvasLayer
         if(input is not InputEventKey{Pressed:true,Echo:false,CtrlPressed:true,ShiftPressed:true} key)return;
         if(key.PhysicalKeycode==Key.D)
         {
-            panel.Visible=!panel.Visible;SetProcess(panel.Visible);UpdateStatus();GetViewport().SetInputAsHandled();
+            panel.Visible=!panel.Visible;SetProcess(panel.Visible||network.ButtonPressed);UpdateStatus();GetViewport().SetInputAsHandled();
         }
         else if(key.PhysicalKeycode==Key.C){Export(true);GetViewport().SetInputAsHandled();}
     }
     public override void _Process(double delta)
     {
-        elapsed+=delta;if(elapsed<.5)return;elapsed=0;UpdateStatus();
+        elapsed+=delta;if(elapsed<.5)return;elapsed=0;if(panel.Visible)UpdateStatus();if(network.ButtonPressed)ShowGraph(true);
     }
     private void UpdateStatus()
     {
@@ -65,6 +65,7 @@ internal partial class CaveDiagnosticsPanel:CanvasLayer
     private void ShowGraph(bool visible)
     {
         if(graph is not null){graph.QueueFree();graph=null;}
+        SetProcess(panel.Visible||visible);
         if(!visible)return;
         var lines=new ImmediateMesh();
         var material=new StandardMaterial3D{ShadingMode=BaseMaterial3D.ShadingModeEnum.Unshaded,VertexColorUseAsAlbedo=true,

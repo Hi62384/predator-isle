@@ -104,9 +104,10 @@ internal static class CaveTraversalMeshChecks
             ["field_air_at_minus_999"]=field.sample(witness)<0,["bed_vertices"]=contacts,["collision_ray_hit_bed"]=bedHit};
     }
 
-    internal static D Run(CaveField field,IEnumerable<D> edges,double permittedGrade,Action<bool,string> require,bool smoothSurface=true,bool diagnoseFacets=false)
+    internal static D Run(CaveField field,IEnumerable<D> edges,double permittedGrade,Action<bool,string> require,bool smoothSurface=true,bool diagnoseFacets=false,
+        Func<Vector3I,Vector3[]>? decorationFaces=null)
     {
-        using var cache=new TriangleCache(field,smoothSurface);
+        using var cache=new TriangleCache(field,smoothSurface,decorationFaces);
         using var unrelaxed=diagnoseFacets&&smoothSurface?new TriangleCache(field,false):null;
         var facetDiagnostics=new A();int failedFacets=0;
         var floorOffsets=new List<double>();var grades=new List<double>();var facetGrades=new List<double>();
@@ -204,9 +205,12 @@ internal static class CaveTraversalMeshChecks
             ["failed_facet_count"]=failedFacets,["focused_facet_diagnostics_enabled"]=diagnoseFacets,
             ["focused_facet_diagnostics"]=facetDiagnostics,["focused_facet_diagnostics_truncated"]=diagnoseFacets&&failedFacets>facetDiagnostics.Count,
             ["extracted_chunks"]=cache.Extractions,["maximum_cached_chunks"]=cache.PeakCount,
+            ["decoration_owner_chunks"]=cache.DecorationExtractions,["decoration_collision_triangles"]=cache.DecorationTriangles,
             ["maximum_cached_numeric_bytes"]=cache.PeakBytes,["mesh_generation_ms"]=cache.MeshMilliseconds,
             ["elapsed_ms"]=timer.Elapsed.TotalMilliseconds,
-            ["scope"]="Every protected edge, including endpoints, sampled at <=2m against production 2m collision-source triangles: three floor lanes, nominal headroom minus 0.5m and shoulders at 70% half-width measured from the actual hit floor, sample-to-sample floor grade and the actual hit facet's grade in the walking direction. This does not replace live character/physics or composite terrain-entrance acceptance."};
+            ["scope"]="Every protected edge, including endpoints, sampled at <=2m against production 2m collision-source triangles: three floor lanes, nominal headroom minus 0.5m and shoulders at 70% half-width measured from the actual hit floor, sample-to-sample floor grade and the actual hit facet's grade in the walking direction. "+
+                (decorationFaces is null?"Rock mesh only. ":"Includes the actual geological and specialized biome collision triangles, with all adjacent decoration owners checked for geometry crossing a cell border. ")+
+                "This does not replace live character/physics or composite terrain-entrance acceptance."};
     }
 
     private static double FacetGrade(Vector3 normal,Vector3 tangent)=>Math.Abs(normal.Dot(tangent))/Math.Max(1e-8,Math.Abs(normal.Y));
@@ -345,13 +349,19 @@ internal static class CaveTraversalMeshChecks
         private const int Capacity=16;
         private readonly CaveField field;
         private readonly CaveMesher mesher;
+        private readonly Func<Vector3I,Vector3[]>? decorationFaces;
         private readonly Dictionary<Vector3I,Cell> cells=new();
         private readonly Queue<Vector3I> order=new();
+        private readonly Dictionary<Vector3I,Cell> decorations=new();
+        private readonly Queue<Vector3I> decorationOrder=new();
+        private long decorationBytes;
         private long bytes;
-        internal int Extractions,PeakCount;
+        internal int Extractions,PeakCount,DecorationExtractions;
+        internal long DecorationTriangles;
         internal long PeakBytes;
         internal double MeshMilliseconds;
-        internal TriangleCache(CaveField source,bool smoothSurface){field=source;mesher=new CaveMesher{SmoothSurface=smoothSurface};}
+        internal TriangleCache(CaveField source,bool smoothSurface,Func<Vector3I,Vector3[]>? decorationFaces=null)
+        {field=source;mesher=new CaveMesher{SmoothSurface=smoothSurface};this.decorationFaces=decorationFaces;}
         private Cell Get(Vector3I key)
         {
             if(cells.TryGetValue(key,out var cell))return cell;
@@ -361,7 +371,20 @@ internal static class CaveTraversalMeshChecks
             var vertices=arrays.Count==0?Array.Empty<Vector3>():arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             MeshMilliseconds+=watch.Elapsed.TotalMilliseconds;Extractions++;
             cell=new Cell(vertices);cells.Add(key,cell);order.Enqueue(key);bytes+=cell.Bytes;
-            PeakCount=Math.Max(PeakCount,cells.Count);PeakBytes=Math.Max(PeakBytes,bytes);return cell;
+            PeakCount=Math.Max(PeakCount,cells.Count);PeakBytes=Math.Max(PeakBytes,bytes+decorationBytes);return cell;
+        }
+        private Cell Decoration(Vector3I key)
+        {
+            if(decorations.TryGetValue(key,out var cell))return cell;
+            // Geometric products are independent of rock extraction and can
+            // cross an owner-cell border. Keep a bounded, separate cache so
+            // those neighbors never force unrelated cave-rock extraction.
+            while(decorations.Count>=96||decorations.Count>0&&decorationBytes>32*1024*1024)
+            {var oldest=decorationOrder.Dequeue();decorationBytes-=decorations[oldest].Bytes;decorations.Remove(oldest);}
+            var watch=System.Diagnostics.Stopwatch.StartNew();var faces=decorationFaces!(key);
+            cell=new Cell(faces);MeshMilliseconds+=watch.Elapsed.TotalMilliseconds;DecorationExtractions++;
+            DecorationTriangles+=faces.Length/3;decorations.Add(key,cell);decorationOrder.Enqueue(key);decorationBytes+=cell.Bytes;
+            PeakBytes=Math.Max(PeakBytes,bytes+decorationBytes);return cell;
         }
         internal bool Raycast(Vector3 start,Vector3 end,out float distance)=>Raycast(start,end,out distance,out _);
         internal bool Raycast(Vector3 start,Vector3 end,out float distance,out Vector3 normal)=>Raycast(start,end,out distance,out normal,out _);
@@ -377,8 +400,15 @@ internal static class CaveTraversalMeshChecks
                 if(Get(key).Raycast(start-origin,end-origin,out float hit,out var candidate,out var localFacet)&&hit<distance)
                 {distance=hit;normal=candidate;facet=localFacet.Offset(origin);}
             }
+            if(decorationFaces is not null)
+                for(int z=first.Z-1;z<=last.Z+1;z++)for(int y=first.Y-1;y<=last.Y+1;y++)for(int x=first.X-1;x<=last.X+1;x++)
+                {
+                    var key=new Vector3I(x,y,z);if(!field.HasChunk(key))continue;var origin=(Vector3)key*64;
+                    if(Decoration(key).Raycast(start-origin,end-origin,out float hit,out var candidate,out var localFacet)&&hit<distance)
+                    {distance=hit;normal=candidate;facet=localFacet.Offset(origin);}
+                }
             return float.IsFinite(distance);
         }
-        public void Dispose(){cells.Clear();order.Clear();mesher.Dispose();}
+        public void Dispose(){cells.Clear();order.Clear();decorations.Clear();decorationOrder.Clear();mesher.Dispose();}
     }
 }

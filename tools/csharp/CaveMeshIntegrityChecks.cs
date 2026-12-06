@@ -142,7 +142,8 @@ internal static class CaveMeshIntegrityChecks
     }
     private static int Compare(Vector3 a,Vector3 b)
     {int c=a.X.CompareTo(b.X);if(c!=0)return c;c=a.Y.CompareTo(b.Y);return c!=0?c:a.Z.CompareTo(b.Z);}
-    internal static D Inspect(ICaveField field,A arrays,Vector3 origin,Action<bool,string> require)
+    internal static D Inspect(ICaveField field,A arrays,Vector3 origin,Action<bool,string> require,
+        Func<Vector3,Vector3,bool>? boundaryEdge=null)
     {
         var vertices=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
         var normals=arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
@@ -170,10 +171,16 @@ internal static class CaveMeshIntegrityChecks
         foreach(var pair in edges)
         {
             var (a,b)=pair.Key;var incidence=pair.Value;
-            bool boundary=false;for(int axis=0;axis<3;axis++)boundary|=a[axis]==b[axis]&&(a[axis]==0||a[axis]==64);
+            bool boundary=boundaryEdge?.Invoke(a,b)==true;
+            for(int axis=0;axis<3;axis++)boundary|=a[axis]==b[axis]&&(a[axis]==0||a[axis]==64);
             if(incidence.Count>2)nonmanifold++;
             else if(incidence.Count==2&&incidence.Direction!=0)inconsistent++;
-            else if(incidence.Count==1&&!boundary)holes++;
+            else if(incidence.Count==1&&!boundary)
+            {
+                holes++;
+                if(boundaryEdge is not null&&holes<=8)
+                    GD.Print($"CANONICAL_UNPAIRED_EDGE origin={origin} a={a} b={b}");
+            }
         }
         require(nonmanifold==0,"Geological mesh has non-manifold edges: "+nonmanifold);
         require(inconsistent==0,"Geological mesh has inconsistent face winding: "+inconsistent);

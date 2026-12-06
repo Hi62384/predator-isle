@@ -14,12 +14,13 @@ public partial class CaveStreamFrontiers
         if(!field.HasChunk(key))return result;
         var origin=(Vector3)key*64;
         using var crossing=new CaveMesher();crossing.PrepareCrossings(field);
-        var samples=new Dictionary<Vector3,(float Value,float Ground)>();
-        (float Value,float Ground) Sample(Vector3 point)
+        var samples=new Dictionary<Vector3,(float Value,float Ground,int Controller)>();
+        (float Value,float Ground,int Controller) Sample(Vector3 point)
         {
             if(samples.TryGetValue(point,out var cached))return cached;
             double height=field.SurfaceHeight(new Vector2(point.X,point.Z));
-            var value=((float)field.SampleWithSurfaceHeight(point,height),(float)(point.Y-height));
+            float scalar=(float)field.SampleWithSurfaceHeight(point,height,out int controller);
+            var value=(scalar,(float)(point.Y-height),controller);
             samples.Add(point,value);return value;
         }
         for(int face=0;face<6;face++)
@@ -40,6 +41,11 @@ public partial class CaveStreamFrontiers
             void Emit(Vector3 a,Vector3 b,Vector3 c)
             {
                 var sa=Sample(a);var sb=Sample(b);var sc=Sample(c);
+                // Exterior daylight intersected with below-ground space has
+                // no area. Float roots can otherwise manufacture tiny caps
+                // along an ordinary terrain face, which Jolt rejects as a
+                // mesh containing no viable triangles.
+                if(sa.Controller is -1 or -4&&sb.Controller is -1 or -4&&sc.Controller is -1 or -4)return;
                 if(sa.Value>=0&&sb.Value>=0&&sc.Value>=0)return;
                 if(sa.Ground>=0&&sb.Ground>=0&&sc.Ground>=0)return;
                 Span<Vector3> points=stackalloc Vector3[3]{a,b,c};
@@ -74,6 +80,12 @@ public partial class CaveStreamFrontiers
                     var p=below[0];var q=below[i];var r=below[i+1];
                     var normal=(r-p).Cross(q-p);
                     if(normal.LengthSquared()==0)continue;
+                    // A far solid cave sample may own one corner while the
+                    // entire clipped triangle is still only the zero-volume
+                    // daylight/ground intersection. Check its actual owner
+                    // before creating a native face for that numerical sliver.
+                    var center=origin+((p-origin)+(q-origin)+(r-origin))/3;
+                    if(Sample(center).Controller is -1 or -4)continue;
                     if(normal.Dot(inward)<0)(q,r)=(r,q);
                     vertices.Add(p-origin);vertices.Add(q-origin);vertices.Add(r-origin);
                 }

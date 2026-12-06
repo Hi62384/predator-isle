@@ -125,24 +125,31 @@ internal static class CaveSupportClearance
     private static bool Check(Segment[] traces,Segment[] supports,double grade,double maximumStep,Segment[]? changed=null)
     {
         var critical=new List<double>(32);var nearby=new List<Segment>(24);
-        foreach(var trace in traces)
+        for(int traceIndex=0;traceIndex<traces.Length;traceIndex++)
         {
+            var trace=traces[traceIndex];
             double laneWidth=Math.Min(.55,trace.Width*.25);
             // A 2m tetrahedral floor triangle can borrow a vertex from
             // another support up to a horizontal cell diagonal away. Probe
             // that halo as well as the actual player lanes. These are bounded
             // geometric guards, not a substitute for extracted collision tests.
             double halo=Math.Min(trace.Width*.98,laneWidth+2*Math.Sqrt(2));
+            // End caps are part of the same floor. A higher passage just
+            // beyond a terminal node can supply a tetrahedral vertex even
+            // though no centerline or transverse lane reaches that support.
+            double firstT=maximumStep>0&&traceIndex==0?-halo/trace.Length:0;
+            double lastT=maximumStep>0&&traceIndex==traces.Length-1?1+halo/trace.Length:1;
+            double influence=firstT<0||lastT>1?halo*Math.Sqrt(2):halo;
             if(changed is not null)
             {
                 bool affected=false;
-                foreach(var support in changed)if(Nearby(trace,support,halo)){affected=true;break;}
+                foreach(var support in changed)if(Nearby(trace,support,influence)){affected=true;break;}
                 if(!affected)continue;
             }
             nearby.Clear();
             foreach(var support in supports)
             {
-                if(!Nearby(trace,support,halo))continue;
+                if(!Nearby(trace,support,influence))continue;
                 nearby.Add(support);
             }
             foreach(double lane in new[]{-halo,-(halo+laneWidth)*.5,-laneWidth,-laneWidth*.5,0,
@@ -152,7 +159,7 @@ internal static class CaveSupportClearance
                 double startZ=trace.Z+trace.Dx/trace.Length*lane;
                 double Envelope(double t)
                 {
-                    double x=startX+trace.Dx*t,z=startZ+trace.Dz*t,nominal=trace.Y+trace.Dy*t,top=nominal;
+                    double x=startX+trace.Dx*t,z=startZ+trace.Dz*t,nominal=trace.Floor(x,z),top=nominal;
                     foreach(var support in nearby)
                     {
                         if(support.DistanceSquared(x,z)>support.Width*support.Width+1e-9)continue;
@@ -162,13 +169,21 @@ internal static class CaveSupportClearance
                     }
                     return top;
                 }
-                bool HeightFits(double t,double height)=>Math.Abs(lane)>laneWidth+1e-9||
-                    height-(trace.Y+trace.Dy*t)<=.25;
+                bool HeightFits(double t,double height)
+                {
+                    double excursion=height-trace.Floor(startX+trace.Dx*t,startZ+trace.Dz*t);
+                    if(Math.Abs(lane)<=laneWidth+1e-9&&t>=0&&t<=1)return excursion<=.25;
+                    // A raised parallel support can miss the player lane yet
+                    // supply a vertex to its 2m collision triangle. Along-lane
+                    // continuity alone cannot reject that transverse ridge.
+                    return maximumStep<=0||excursion<=maximumStep;
+                }
                 double Allowed(double run)=>run*(grade+.005)+.003+maximumStep;
-                critical.Clear();critical.Add(0);critical.Add(1);
+                critical.Clear();critical.Add(firstT);critical.Add(lastT);
+                if(firstT<0)critical.Add(0);if(lastT>1)critical.Add(1);
                 foreach(var support in nearby)
                 {
-                    AddCapsuleIntersections(startX,startZ,trace.Dx,trace.Dz,support,support.Width,critical);
+                    AddCapsuleIntersections(startX,startZ,trace.Dx,trace.Dz,support,support.Width,critical,firstT,lastT);
                     // The support's endpoint extension can change slope at
                     // its projection boundaries, including inside a capsule.
                     double u=support.Along(startX,startZ);
@@ -177,7 +192,7 @@ internal static class CaveSupportClearance
                         foreach(double boundary in new[]{0d,1d})
                         {
                             double t=(boundary-u)/du;
-                            if(t>0&&t<1)critical.Add(t);
+                            if(t>firstT&&t<lastT)critical.Add(t);
                         }
                 }
                 critical.Sort();
@@ -187,8 +202,8 @@ internal static class CaveSupportClearance
                 int count=1;
                 for(int i=1;i<critical.Count;i++)
                     if(critical[i]-critical[count-1]>1e-10)critical[count++]=critical[i];
-                double previousT=0,previous=Envelope(0);
-                if(!HeightFits(0,previous))return false;
+                double previousT=firstT,previous=Envelope(firstT);
+                if(!HeightFits(firstT,previous))return false;
                 for(int i=0;i<count;i++)
                 {
                     double t=critical[i],delta=.005/trace.Length;
@@ -208,11 +223,11 @@ internal static class CaveSupportClearance
         return true;
     }
 
-    private static void AddCapsuleIntersections(double x,double z,double dx,double dz,Segment support,double radius,List<double> cuts)
+    private static void AddCapsuleIntersections(double x,double z,double dx,double dz,Segment support,double radius,List<double> cuts,double first=0,double last=1)
     {
         void Add(double t,int part)
         {
-            if(t<=0||t>=1||!double.IsFinite(t))return;
+            if(t<=first||t>=last||!double.IsFinite(t))return;
             double along=support.Along(x+dx*t,z+dz*t);
             if(part==0?along>=0&&along<=1:part<0?along<=0:along>=1)cuts.Add(t);
         }

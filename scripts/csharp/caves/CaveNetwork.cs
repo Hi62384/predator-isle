@@ -185,7 +185,7 @@ public partial class CaveNetwork : RefCounted
         var nodes = new A(); var edges = new A(); var entrances = new A();
         var planner = new RegionGrowth(this,cell,center,nodes,edges,entrances);
         foreach(string stage in planner.BuildSteps())yield return stage;
-        if (planner.Failure.Length>0) { empty["reason"]=planner.Failure;empty["rejected_growth_candidates"]=planner.Rejections;empty["deepest_world_y"]=double.IsFinite(planner.Deepest)?planner.Deepest:0;complete(empty);yield break; }
+        if (planner.Failure.Length>0) { empty["reason"]=planner.Failure;empty["rejected_growth_candidates"]=planner.Rejections;empty["deepest_world_y"]=double.IsFinite(planner.Deepest)?planner.Deepest:0;empty["rejected_traversal_reasons"]=Get(LastGenerationProfile,"rejected_traversal_reasons",new D()).AsGodotDictionary().Duplicate();complete(empty);yield break; }
         var result = new D { ["id"] = cell, ["center"] = center, ["nodes"] = nodes, ["edges"] = edges, ["entrances"] = entrances, ["valid"] = true, ["reason"] = "", ["default_biome_id"] = 0, ["geology"] = Math.Min(5, (int)(random(cell, 102) * 6)) };
         result["procedural_growth"]=true;
         result["geology_first"]=false;
@@ -206,6 +206,7 @@ public partial class CaveNetwork : RefCounted
         result["depth_extent_kind"]="connected_walkable_floor";
         result["walkable_loops"]=planner.Loops;
         result["rejected_growth_candidates"]=planner.Rejections;
+        result["rejected_traversal_reasons"]=Get(LastGenerationProfile,"rejected_traversal_reasons",new D()).AsGodotDictionary().Duplicate();
         if(geological_morphology)
         {
             result["cross_section_style"]=result["geology"];

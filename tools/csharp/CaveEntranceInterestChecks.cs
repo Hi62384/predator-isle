@@ -13,7 +13,7 @@ namespace PredatorIsle.Checks;
 
 internal static class CaveEntranceInterestChecks
 {
-    internal static void Run(Action<bool,string> require)
+    internal static void Run(Action<bool,string> require,Node? renderParent=null)
     {
         using var host=new ChunkTerrain{nested_rings=false};
         using var stream=new CaveStreamer{configuration=GD.Load<Resource>("res://config/caves/cave_settings.tres"),host=host};
@@ -74,10 +74,10 @@ internal static class CaveEntranceInterestChecks
             "Equal-distance mouths exceeding the shared budget depend on discovery order");
         }
         finally{stream.Free();host.Free();}
-        CheckBlockedRimLookahead(require);
+        CheckBlockedRimLookahead(require,renderParent??((SceneTree)Engine.GetMainLoop()).CurrentScene);
     }
 
-    private static void CheckBlockedRimLookahead(Action<bool,string> require)
+    private static void CheckBlockedRimLookahead(Action<bool,string> require,Node renderParent)
     {
         using var host=new ChunkTerrain{nested_rings=true};
         using var stream=new CaveStreamer{configuration=GD.Load<Resource>("res://config/caves/cave_settings.tres"),host=host};
@@ -120,7 +120,7 @@ internal static class CaveEntranceInterestChecks
                 var data=new TerrainRingMeshGeometry.Data(patch,fineTopology,fineArrays,
                     Array.Empty<byte>(),0,0,-1,Array.Empty<byte>(),0);
                 var node=new MeshInstance3D{Mesh=fineMesh,Position=new Vector3(x*32,0,z*32)};
-                ((SceneTree)Engine.GetMainLoop()).Root.AddChild(node);displayed.Add(node);
+                renderParent.AddChild(node);displayed.Add(node);
                 var tile=Activator.CreateInstance(flightType,node,data)!;
                 flightType.GetProperty("CanonicalRim")!.SetValue(tile,true);
                 flights.Add(cell,tile);

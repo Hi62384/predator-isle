@@ -28,6 +28,9 @@ public partial class CaveField : RefCounted, ICaveField
     private readonly Dictionary<Vector3I,List<int>> resolvedBins=new();
     internal Dictionary<Vector3I, List<int>> Bins = new(), ThermalBins = new();
     internal Dictionary<string, List<Vector2>> BiomeFields = new();
+    // Hybrid chamber relief is fixed by its source plan. An explicit empty
+    // entry means this room cannot acquire relief from a distant region.
+    internal Dictionary<int,KeyValuePair<string,double>[]> RegionalFloorRelief=new();
     private bool geometryShared;
     // Does not retain a worker or its height callable. A snapshot can survive
     // the discovery worker switching regions, or the cache evicting a bundle.
@@ -53,6 +56,7 @@ public partial class CaveField : RefCounted, ICaveField
         internal void AdoptLargeBins(CaveField target) => target.largeBins=largeBins;
         internal readonly Dictionary<Vector3I,List<int>> ThermalBins;
         internal readonly Dictionary<string,List<Vector2>> BiomeFields;
+        internal readonly Dictionary<int,KeyValuePair<string,double>[]> RegionalFloorRelief;
         internal readonly D chunks;
         internal readonly D _biome_assignment;
         internal readonly D _biome_locks;
@@ -84,6 +88,7 @@ public partial class CaveField : RefCounted, ICaveField
             largeBins=f.largeBins;
             ThermalBins=f.ThermalBins;
             BiomeFields=f.BiomeFields;
+            RegionalFloorRelief=f.RegionalFloorRelief;
             chunks=f.chunks;
             _biome_assignment=f._biome_assignment;
             _biome_locks=f._biome_locks;
@@ -123,6 +128,7 @@ public partial class CaveField : RefCounted, ICaveField
         geometry.AdoptLargeBins(this);
         ThermalBins=geometry.ThermalBins;
         BiomeFields=geometry.BiomeFields;
+        RegionalFloorRelief=geometry.RegionalFloorRelief;
         chunks=geometry.chunks;
         _biome_assignment=geometry._biome_assignment;
         _biome_locks=geometry._biome_locks;
@@ -157,6 +163,7 @@ public partial class CaveField : RefCounted, ICaveField
         largeBins=copy?CloneBuckets(largeBins):new();
         ThermalBins=copy?CloneBuckets(ThermalBins):new();
         BiomeFields=copy?CloneBuckets(BiomeFields):new();
+        RegionalFloorRelief=copy?new Dictionary<int,KeyValuePair<string,double>[]>(RegionalFloorRelief):new();
         chunks=copy?chunks.Duplicate(true):new();
         _biome_assignment=copy?_biome_assignment.Duplicate(true):new();
         _biome_locks=copy?_biome_locks.Duplicate(true):new();
@@ -280,7 +287,7 @@ public partial class CaveField : RefCounted, ICaveField
     public void clear()
     {
         DetachGeometry(false);
-        GeologicalSeed = 0; StratigraphyEnabled=false; GeologicalSections.Clear(); SpatialReferences = 0; precise_shores.Clear(); floor_relief.Clear(); thermal_sources.Clear(); ThermalBins.Clear(); thermal_references = 0;
+        GeologicalSeed = 0; StratigraphyEnabled=false; GeologicalSections.Clear(); SpatialReferences = 0; precise_shores.Clear(); floor_relief.Clear(); RegionalFloorRelief.Clear(); thermal_sources.Clear(); ThermalBins.Clear(); thermal_references = 0;
         Directions.Clear(); SpanSquared.Clear(); SpanLength.Clear(); ArchHeight.Clear(); ArchCenter.Clear(); ArchScale.Clear(); Begins.Clear(); Ends.Clear(); Dimensions.Clear(); Kinds.Clear(); Styles.Clear(); EndpointGrades.Clear(); _heightMemo.Clear(); _heightOrder.Clear(); Bins.Clear(); largeBins.Clear(); chunks.Clear(); references = 0;
         _biome_assignment = new(); BiomeFields.Clear(); _biome_locks = new(); _protected_shores.Clear(); InvalidatePacked();
     }
@@ -483,7 +490,7 @@ public partial class CaveField : RefCounted, ICaveField
             (float)(sample(point + new Vector3(0, e, 0)) - sample(point - new Vector3(0, e, 0))),
             (float)(sample(point + new Vector3(0, 0, e)) - sample(point - new Vector3(0, 0, e)))).Normalized();
     }
-    public long numeric_bytes() => Begins.Count * (130L + BiomeFields.Count * 8) + references * 4 + EndpointGrades.Count * 8L + (_protected_shores.Count + precise_shores.Count) * 32L + floor_relief.Count * 32L + thermal_sources.Count * 64L + thermal_references * 4;
+    public long numeric_bytes() => Begins.Count * (130L + BiomeFields.Count * 8) + references * 4 + EndpointGrades.Count * 8L + (_protected_shores.Count + precise_shores.Count) * 32L + floor_relief.Count * 32L + RegionalFloorRelief.Count * 48L + thermal_sources.Count * 64L + thermal_references * 4;
     internal static double Num(D data, string key, double fallback = 0) => data.TryGetValue(key, out var value) ? value.AsDouble() : fallback;
     internal static int Int(D data, string key, int fallback = 0) => data.TryGetValue(key, out var value) ? value.AsInt32() : fallback;
     internal static bool Flag(D data, string key) => data.TryGetValue(key, out var value) && value.AsBool();

@@ -15,6 +15,7 @@ namespace PredatorIsle.Checks;
 public partial class CaveHybridCheckRunner : Node3D
 {
     private int checks;
+    private D evidence=new();
     private void Require(bool condition,string message)
     {checks++;if(!condition)throw new InvalidOperationException(message);}
     public override async void _Ready()
@@ -25,6 +26,9 @@ public partial class CaveHybridCheckRunner : Node3D
             bool profile=OS.GetCmdlineUserArgs().Contains("profile"),plansOnly=OS.GetCmdlineUserArgs().Contains("plans");
             int count=profile||OS.GetCmdlineUserArgs().Contains("one")?1:OS.GetCmdlineUserArgs().Contains("extended")?32:8;
             var cases=new A();int deep=0,loops=0;var hashes=new HashSet<string>(StringComparer.Ordinal);
+            evidence=new D{["schema"]="traversable-caves-v3",["cases"]=cases,["profile_only"]=profile,["plans_only"]=plansOnly};
+            evidence["regional_relief"]=CaveRegionalReliefChecks.Run(Require);
+            if(!profile&&!plansOnly)evidence["player_step_contract"]=await PlayerTraversalChecks.Run(this,Require);
             for(int index=0;index<count;index++)
             {
                 long seed=73921+index*7919;
@@ -102,12 +106,13 @@ public partial class CaveHybridCheckRunner : Node3D
                 // depth. Shallow networks remain intentional and supported.
                 if(count>=32)Require(deep>0,"Representative caves never reach a connected floor below -850m");
             }
-            GD.Print("HYBRID_ACCEPTANCE "+Json.Stringify(new D{["schema"]="traversable-caves-v3",["checks"]=checks,["cases"]=cases,
-                ["deep_cases"]=deep,["loop_count"]=loops,["profile_only"]=profile,["plans_only"]=plansOnly}));
+            evidence["checks"]=checks;evidence["deep_cases"]=deep;evidence["loop_count"]=loops;
+            MigrationEvidence.Write("cave-hybrid",checks,true,evidence);
+            GD.Print("HYBRID_ACCEPTANCE "+Json.Stringify(evidence));
             await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             GetTree().Quit(0);
         }
-        catch(Exception error){GD.PushError(error.ToString());GetTree().Quit(1);}
+        catch(Exception error){MigrationEvidence.Write("cave-hybrid",checks,false,evidence,error.ToString());GD.PushError(error.ToString());GetTree().Quit(1);}
     }
     private async System.Threading.Tasks.Task<D> WalkGeneratedRoute(CaveField field,D route)
     {

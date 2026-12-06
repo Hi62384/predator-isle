@@ -478,6 +478,9 @@ public partial class ChunkTerrain
         }
         if(supportChanged||protectionChanged)
         {
+            // Request exact cave dependencies before worker admission. This
+            // must not depend on a visible preview or camera movement.
+            RefreshCanonicalCaveRims(caves);
             // Keep both the pending entrance and already-published cave rim
             // eligible for fine flight work. A different pending mouth can
             // otherwise replace the only rim request while the first cave is

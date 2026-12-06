@@ -26,6 +26,9 @@ internal static class CaveGenerationQualityChecks
         CaveErosionPlanChecks.Run(require);
         CaveSupportClearanceChecks.Run(require);
         CaveGeologicalNavigationChecks.Run(require);
+        var regionalRelief=CaveRegionalReliefChecks.Run(require);
+        using var decorationResources=new TerrainBenchmarkResources();
+        var decorationSettings=decorationResources.Retain(GD.Load<Resource>("res://config/caves/cave_settings.tres"));
         int scheduled=extended?128:32,requested=focused?1:scheduled,admitted=0,rejected=0,mouthsTotal=0,routesTotal=0;
         int deep=0,loops=0,chambers=0,collisionRays=0,mandatory=0;
         double totalLength=0,minimumY=double.PositiveInfinity;
@@ -83,7 +86,9 @@ internal static class CaveGenerationQualityChecks
             // Retain complete final-mesh coverage of every primary and side
             // route in the original fixed seed/terrain schedule. Physical rays
             // verify the continuous floor rather than trusting graph labels.
-            var collision=CaveTraversalMeshChecks.Run(traversal.Field,edges,network.maximum_grade,Verify,diagnoseFacets:focused);
+            using var decorations=new CaveDecoratedTraversalProducts(traversal.Field,new A{region},seed,decorationSettings,Verify);
+            var collision=CaveTraversalMeshChecks.Run(traversal.Field,edges,network.maximum_grade,Verify,diagnoseFacets:focused,decorationFaces:decorations.Build);
+            collision["decoration_products"]=decorations.Measurements();
             collision["schedule_index"]=i;collision["family"]="synthetic";collision["seed"]=seed;
             collision["region"]=new A{cell.X,cell.Y};collision["canonical_route_surface_columns"]=traversal.SurfaceColumns;
             collisionCases.Add(collision);collisionRays+=collision["floor_rays"].AsInt32()+collision["head_and_shoulder_rays"].AsInt32();
@@ -105,6 +110,7 @@ internal static class CaveGenerationQualityChecks
             ["requested"]=requested,["admitted"]=admitted,["rejected"]=rejected,["surface_entrances"]=mouthsTotal,
             ["mandatory_anchors"]=mandatory,["traversal_edges"]=routesTotal,["connected_route_metres"]=totalLength,
             ["deep_connected_networks"]=deep,["minimum_connected_floor_y"]=minimumY,["loops"]=loops,["geological_chambers"]=chambers,
+            ["regional_relief_authority"]=regionalRelief,
             ["collision_source_rays"]=collisionRays,["complete_collision_route_cases"]=collisionCases,["cases"]=cases,
             ["rock_cover_and_geometric_opening_cases"]=coverCases,["elapsed_ms"]=watch.Elapsed.TotalMilliseconds,
             ["scope"]="Original fixed terrain/seed cohort, deterministic complete generated networks, final relaxed production collision triangles for every route, bidirectional grade and floor/head/shoulder clearance. Separate hybrid runner performs real CharacterBody3D entry/exit acceptance."};
@@ -258,7 +264,9 @@ internal static class CaveGenerationQualityChecks
             var cover=CheckGeneratedCover(field,seed,Verify);cover["family"]="actual-world";cover["seed"]=seed;cover["region"]=new A{cell.X,cell.Y};coverCases.Add(cover);
             using var traversal=new CaveTraversalSurface(field,edges,Verify);
             foreach(var edge in edges)CheckRoute(traversal.Field,edge,work.network.maximum_grade,Verify);
-            var measured=CaveTraversalMeshChecks.Run(traversal.Field,edges,work.network.maximum_grade,Verify,diagnoseFacets:focused);record["collision"]=measured;
+            using var decorations=new CaveDecoratedTraversalProducts(traversal.Field,new A{region},seed,settings,Verify);
+            var measured=CaveTraversalMeshChecks.Run(traversal.Field,edges,work.network.maximum_grade,Verify,diagnoseFacets:focused,decorationFaces:decorations.Build);record["collision"]=measured;
+            measured["decoration_products"]=decorations.Measurements();
             measured["canonical_route_surface_columns"]=traversal.SurfaceColumns;
             if(measured["routes"].AsInt32()>0)networks++;
             rays+=measured["floor_rays"].AsInt32()+measured["head_and_shoulder_rays"].AsInt32();

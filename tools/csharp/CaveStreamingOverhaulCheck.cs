@@ -3,8 +3,10 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
+using System.Reflection;
 using System.Threading.Tasks;
 using PredatorIsle.Caves;
+using PredatorIsle.Terrain;
 using A=Godot.Collections.Array;
 using D=Godot.Collections.Dictionary;
 
@@ -19,10 +21,14 @@ public partial class CaveStreamingOverhaulCheck:Node3D
         var evidence=new D();
         try
         {
-            Priorities();Cache();
+            Priorities();Cache();PublicationBudget();StationaryEntranceRims();
             await PartitionsAndCollision();
             Frontiers();
-            if(OS.GetCmdlineUserArgs().Contains("local"))evidence["local_discovery"]=LocalDiscovery();
+            if(OS.GetCmdlineUserArgs().Contains("local"))evidence["local_discovery"]=new A
+            {
+                LocalDiscovery(new Vector3I(12,-3,12),Vector2I.Zero,2,false),
+                LocalDiscovery(new Vector3I(41,0,8),new Vector2I(1,0),0,true)
+            };
             evidence["checks"]=checks;MigrationEvidence.Write("cave-streaming-overhaul",checks,true,evidence);
             GD.Print($"CAVE_STREAMING_OVERHAUL PASS checks={checks}");GetTree().Quit();
         }
@@ -59,6 +65,49 @@ public partial class CaveStreamingOverhaulCheck:Node3D
         cache.Add(1,Vector3I.Down,product,2000);
         Require(cache.ResidentBytes==800&&cache.Count==2,"Oversized product exceeded memory bound");
         cache.Clear();Require(cache.ResidentBytes==0&&cache.Count==0,"Product cache retained payloads after shutdown");
+    }
+    private void PublicationBudget()
+    {
+        var budget=new CavePublicationBudget();
+        Require(budget.Remaining(7,2000)==2000,"New frame did not receive its cave publication allowance");
+        budget.Charge(7,1400);
+        Require(budget.Remaining(7,2000)==600,"Entrance work received a fresh allowance after interior upload in the same frame");
+        budget.Charge(7,900);
+        Require(budget.Remaining(7,2000)==0,"A single native-operation overrun allowed more publication work");
+        Require(budget.Remaining(8,2000)==2000,"Publication debt incorrectly throttled the following frame");
+        Require(CaveWorkload.AuthoritativeLocalOwners(new Vector3I(41,1,8),0).Length==1&&
+            CaveWorkload.AuthoritativeLocalOwners(new Vector3I(41,1,8),2).Length==2,
+            "Initial authoritative scope does not isolate the current cell from an unrelated predictive owner");
+    }
+    private void StationaryEntranceRims()
+    {
+        using var host=new ChunkTerrain{nested_rings=true};
+        using var cave=new CaveStreamer{host=host};
+        using var terrain=new TerrainRingStream(new TerrainRingTopology());
+        try
+        {
+            var layout=new TerrainRingLayout(32,1,320);
+            terrain.Request(layout.Select(Vector2.Zero),32,1);
+            typeof(ChunkTerrain).GetField("ringLayout",BindingFlags.Instance|BindingFlags.NonPublic)!.SetValue(host,layout);
+            typeof(ChunkTerrain).GetField("ringStream",BindingFlags.Instance|BindingFlags.NonPublic)!.SetValue(host,terrain);
+            cave._detail_columns=new D{[Vector2I.Zero]=true,[Vector2I.Right]=true};
+            Require(cave.PendingRimColumns.Count==0&&cave._surface_transaction is null,
+                "First entrance regression fixture already has lookahead or published ownership");
+            host.RefreshCanonicalCaveRims(new[]{cave});
+            terrain.FollowCamera(Vector2.Zero,false,Vector2.Zero);
+            foreach(var cell in ChunkTerrain.CanonicalCaveRimCells(cave._detail_columns,32))
+                Require(terrain.HasFlightTile(new Vector3I(cell.X,cell.Y,0)),
+                    "A stationary first entrance did not request its exact terrain rim before preview initialization");
+            Require(!host.HasCaveRimCoverage(cave._detail_columns),"Queued rim work was mistaken for exact published coverage");
+            cave._detail_columns=new D();host.RefreshCanonicalCaveRims(new[]{cave});
+            terrain.FollowCamera(Vector2.Zero,false,Vector2.Zero);
+            Require(!terrain.HasFlightInterest,"Retired entrance kept a stationary rim queue alive");
+        }
+        finally
+        {
+            typeof(ChunkTerrain).GetField("ringStream",BindingFlags.Instance|BindingFlags.NonPublic)!.SetValue(host,null);
+            cave.Free();host.Free();
+        }
     }
     private async Task PartitionsAndCollision()
     {
@@ -163,18 +212,29 @@ public partial class CaveStreamingOverhaulCheck:Node3D
         Require(before==Snapshot(),"Incremental frontier ownership differs from the complete safety recomputation");
         foreach(var node in nodes)if(GodotObject.IsInstanceValid(node)&&!node.IsQueuedForDeletion())node.QueueFree();
     }
-    private D LocalDiscovery()
+    private D LocalDiscovery(Vector3I focus,Vector2I region,int margin,bool verifyExpansion)
     {
         using var keep=new TerrainBenchmarkResources();
         var terrain=keep.Retain(GD.Load<Resource>("res://config/world/terrain_settings.tres"));
         var caves=keep.Retain(GD.Load<Resource>("res://config/caves/cave_settings.tres"));
-        using var local=new CaveWorkload();using var regional=new CaveWorkload();
-        Require(local.configure(terrain,caves,73921,0)&&regional.configure(terrain,caves,73921,0),"Local discovery configuration failed");
-        var focus=new Vector3I(12,-3,12);var clock=System.Diagnostics.Stopwatch.StartNew();
-        var map=local.BuildAuthoritativeLocalMap(focus);double localMs=clock.Elapsed.TotalMilliseconds;
+        using var local=new CaveWorkload();using var regional=new CaveWorkload();using var expanded=new CaveWorkload();
+        Require(local.configure(terrain,caves,73921,0)&&regional.configure(terrain,caves,73921,0)&&
+            expanded.configure(terrain,caves,73921,0),"Local discovery configuration failed");
+        var clock=System.Diagnostics.Stopwatch.StartNew();
+        var map=local.BuildAuthoritativeLocalMap(focus,margin);double localMs=clock.Elapsed.TotalMilliseconds;
         Require(!map.ContainsKey("error"),"Authoritative local map failed: "+GetReason(map));
         Require(map["regions"].AsGodotArray().Count==1,"Central query waited for unrelated regional discovery");
-        clock.Restart();var full=regional.discover(new Vector2I(0,0));double regionalMs=clock.Elapsed.TotalMilliseconds;
+        D? expansion=null;double expansionMs=0;
+        if(verifyExpansion)
+        {
+            foreach(var owner in local.network._regions)
+                Require(expanded.network.ImportCompletedRegion(owner.Key.AsVector2I(),owner.Value.AsGodotDictionary()),
+                    "Expanded authoritative scope rejected a complete immutable regional plan");
+            clock.Restart();expansion=expanded.BuildAuthoritativeLocalMap(focus,2);expansionMs=clock.Elapsed.TotalMilliseconds;
+            Require(!expansion.ContainsKey("error")&&expansion["regions"].AsGodotArray().Count==2,
+                "Predictive expansion did not complete both finite owners");
+        }
+        clock.Restart();var full=regional.discover(region);double regionalMs=clock.Elapsed.TotalMilliseconds;
         Require(!full.ContainsKey("error"),"Regional reference discovery failed: "+GetReason(full));
         var candidates=map["cells"].AsGodotArray().Select(v=>v.AsVector3I()).OrderBy(k=>k.DistanceSquaredTo(focus)).Take(2).ToArray();
         Require(candidates.Length>0,"Local parity fixture produced no cave geometry");
@@ -186,11 +246,21 @@ public partial class CaveStreamingOverhaulCheck:Node3D
                 var point=origin+new Vector3(x,y,z);
                 Require(Math.Abs(((CaveField)local.field).sample(point)-((CaveField)regional.field).sample(point))<1e-9,
                     "Nearby geometry changes after the complete regional map arrives at "+point);
+                if(verifyExpansion)Require(Math.Abs(((CaveField)local.field).sample(point)-((CaveField)expanded.field).sample(point))<1e-9,
+                    "Predictive expansion changed the current cell's canonical density at "+point);
             }
             using var first=local.build(key,false);using var second=regional.build(key,false);
             Require(GD.VarToBytes(first).AsSpan().SequenceEqual(GD.VarToBytes(second)),"Local/full final decorated mesh or biome attributes differ at "+key);
+            if(verifyExpansion)
+            {
+                using var widened=expanded.build(key,false);
+                Require(GD.VarToBytes(first).AsSpan().SequenceEqual(GD.VarToBytes(widened)),
+                    "Predictive expansion changed a complete decorated mesh at "+key);
+            }
         }
-        return new(){["local_ms"]=localMs,["regional_ms"]=regionalMs,["local_regions"]=map["regions"].AsGodotArray().Count,
+        return new(){["focus"]=focus,["margin_cells"]=margin,["local_ms"]=localMs,["regional_ms"]=regionalMs,
+            ["expanded_ms"]=expansionMs,["expanded_regions"]=expansion is null?0:expansion["regions"].AsGodotArray().Count,
+            ["local_regions"]=map["regions"].AsGodotArray().Count,
             ["regional_regions"]=full["regions"].AsGodotArray().Count,["compared_final_cells"]=candidates.Length};
     }
     private static string GetReason(D map)=>map.TryGetValue("error",out var error)?error.AsString():"";

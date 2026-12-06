@@ -32,17 +32,24 @@ public partial class ChunkTerrain
         return result.OrderBy(p=>p.Y).ThenBy(p=>p.X).ToArray();
     }
 
-    private void RefreshCanonicalCaveRims(CaveStreamer[] streams)
+    internal void RefreshCanonicalCaveRims(CaveStreamer[] streams)
     {
-        canonicalCaveRims.Clear();
         if(ringLayout is null)return;
+        var required=new HashSet<Vector2I>();
         float size=(float)ringLayout.BaseSize;
         foreach(var stream in streams)
         {
             if(stream._surface_transaction is {committed:true} cut)
-                canonicalCaveRims.UnionWith(CanonicalCaveRimCells(cut.columns,size));
-            canonicalCaveRims.UnionWith(CanonicalCaveRimCells(stream.PendingRimColumns,size));
+                required.UnionWith(CanonicalCaveRimCells(cut.columns,size));
+            // The first nearby mouth starts hidden extraction before it has
+            // a published cut or a lookahead request. Its reserved columns
+            // already require the complete rim needed by publication.
+            required.UnionWith(CanonicalCaveRimCells(stream._detail_columns,size));
+            required.UnionWith(CanonicalCaveRimCells(stream.PendingRimColumns,size));
         }
+        if(canonicalCaveRims.SetEquals(required))return;
+        canonicalCaveRims.Clear();canonicalCaveRims.UnionWith(required);
+        previewNeedsRetry=true;
         // These are explicit geometry dependencies, including a stationary
         // player's complete entrance rim, rather than a moving flight guess.
         ringStream?.RequireUrgentCaveRims(canonicalCaveRims);
@@ -65,7 +72,9 @@ public partial class ChunkTerrain
     }
     private bool HasExactCaveRim(Vector2I cell)
     {
-        if(!flightNodes.TryGetValue(cell,out var tile)||!tile.CanonicalRim||tile.Node.Mesh is null||!tile.Node.IsVisibleInTree())return false;
+        if(!flightNodes.TryGetValue(cell,out var tile)||!tile.CanonicalRim||
+            !GodotObject.IsInstanceValid(tile.Node)||!tile.Node.IsInsideTree()||tile.Node.IsQueuedForDeletion()||
+            tile.Node.Mesh is null||tile.Node.Layers==0||!tile.Node.IsVisibleInTree())return false;
         return tile.Source.Patch.Size/(tile.Source.Topology.Axis.Length-1)<=1.000001&&
             tile.Neighbors.All(neighbor=>neighbor is null);
     }
@@ -81,7 +90,10 @@ public partial class ChunkTerrain
                 _active_chunks.TryGetValue(key,out var current)&&current.AsGodotObject()==node;
             if(stillOwns)continue;
             var draw=node.GetNodeOrNull<MeshInstance3D>("TerrainGrid")??node;
-            if(draw.GetSurfaceOverrideMaterial(0)==suppression.Replacement)
+            // Retirement can clear a mesh before the queued node is freed.
+            // Its rendering instance then has no surface material slots.
+            if(!draw.IsQueuedForDeletion()&&draw.Mesh is { } mesh&&mesh.GetSurfaceCount()>0&&
+                draw.GetSurfaceOverrideMaterial(0)==suppression.Replacement)
                 draw.SetSurfaceOverrideMaterial(0,suppression.Original);
             rimSuppressedOwners.Remove(node);
         }

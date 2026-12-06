@@ -78,6 +78,7 @@ public partial class CaveWorkload : RefCounted
     internal long DiscoveryBytes{get;private set;}
     internal TerrainBiomeNoiseGpu? GpuLattice{get;set;}
     internal CaveComputePipeline? ComputePipeline{get;set;}
+    internal int ComputePriority{get;set;}
     private bool ownsConfiguredResources,released;
     private TerrainResourceScope? configuredResources;
     internal void CancelDiscovery()
@@ -670,7 +671,7 @@ public partial class CaveWorkload : RefCounted
     {
         if (field != null) { ClearSurface(); field.Set("include_surface_air", false); field.Set("opening_rock_cover", 6.0); }
         _last_frontiers = new(); _last_biome_ids = new(); _last_valid = true;
-        mesher.capture_boundary_values=capture_frontiers;mesher.GpuLattice=GpuLattice;mesher.ComputePipeline=ComputePipeline;
+        mesher.capture_boundary_values=capture_frontiers;mesher.GpuLattice=GpuLattice;mesher.ComputePipeline=ComputePipeline;mesher.ComputePriority=ComputePriority;
     }
     private A FinishInterior(A arrays,Vector3I key,bool capture_frontiers)
     {

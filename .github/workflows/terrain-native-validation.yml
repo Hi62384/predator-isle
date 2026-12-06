@@ -113,6 +113,12 @@ jobs:
         run: |
           dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- \
             cave-streaming-repair terrain-resource-scope cave-saved-configuration cave-entrance-proximity cave-border-fit cliff-refresh-lifetime terrain-saved-configuration-owner terrain-transition-allocation cave-integration cave-stopped-stream terrain-stopped-flight-references terrain-restart
+      - name: Verify canonical cave boundaries, local discovery and real walking collision
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
+        timeout-minutes: 15
+        run: |
+          dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- \
+            cave-canonical-boundary cave-streaming-overhaul cave-hybrid
       - name: Verify streamed cave collision and authoritative actors
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
         timeout-minutes: 6

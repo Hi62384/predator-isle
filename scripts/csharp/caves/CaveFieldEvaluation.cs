@@ -320,7 +320,7 @@ internal static class CaveFieldEvaluation
         Vector3 deformed=default; bool hasDeformed=false;
         if (f.floor_relief.Count > 0)
             foreach (int feature in features)
-                if (f.Kinds[feature] == 2 && Math.Abs((double)point.Y - f.Begins[feature].Y) <= 5)
+                if (f.Kinds[feature] == 2 && !f.RegionalFloorRelief.ContainsKey(feature) && Math.Abs((double)point.Y - f.Begins[feature].Y) <= 5)
                 {
                     foreach (var pair in f.floor_relief) floorOffset = Math.Max(floorOffset, FloorRelief.Offset(f, point, pair.Value.AsDouble(), pair.Key.AsString()));
                     break;
@@ -442,7 +442,16 @@ internal static class CaveFieldEvaluation
                 deformation=deformationBound*(.5+.35*broad+.15*detail)*Smooth(1,4,y);
             }
             double value = Math.Max(-y, arch + wall - deformation);
-            if (floorOffset > 0 && f.Kinds[feature] == 2) value = Math.Max(value, -y + floorOffset);
+            if(f.Kinds[feature]==2)
+            {
+                double relief=floorOffset;
+                if(f.RegionalFloorRelief.TryGetValue(feature,out var regional))
+                {
+                    relief=0;
+                    foreach(var pair in regional)relief=Math.Max(relief,FloorRelief.Offset(f,point,pair.Value,pair.Key));
+                }
+                if(relief>0)value=Math.Max(value,-y+relief);
+            }
             if(f.Kinds[feature]==1)
             {
                 if(value<opening)openingOwner=feature*2;

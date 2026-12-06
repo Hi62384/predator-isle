@@ -214,7 +214,13 @@ public partial class ChunkTerrain
                     var cell=new Vector2I(column.X*span+(side.X<0?-1:side.X>0?span:i),
                         column.Y*span+(side.Y<0?-1:side.Y>0?span:i));
                     if(!seen.Add(cell)||HasExactCaveRim(cell))continue;
-                    var row=new Godot.Collections.Dictionary{["cell"]=cell};
+                    var row=new Godot.Collections.Dictionary
+                    {
+                        ["cell"]=cell,["required"]=canonicalCaveRims.Contains(cell),
+                        ["numerical_ready"]=ringStream?.ReadyFine(cell) is not null,
+                        ["preview_present"]=flightNodes.ContainsKey(cell),
+                        ["work"]=ringStream?.FineWorkState(cell)??new Godot.Collections.Dictionary()
+                    };
                     if(ringStream?.Requested?.Owner((cell.X+.5)*size,(cell.Y+.5)*size) is {} owner)
                     {
                         row["requested_owner"]=owner.Key;
@@ -397,27 +403,29 @@ public partial class ChunkTerrain
     private readonly Dictionary<MeshInstance3D,CaveBorderMesh> caveBorderMeshes = new();
     internal int CaveBorderSegments => caveBorders.Count;
     internal int UncoveredCaveBorderSegments { get; private set; }
-    // Largest pre-fit vertical difference is useful when coverage exists but
-    // a mismatched surface would require an extreme, visibly stretched seam.
+    // Optional geometry diagnostics compare the immutable boundary; they
+    // never fit, upload or bridge a replacement surface.
     internal float MaximumCaveBorderCorrection { get; private set; }
     internal string MaximumCaveBorderCorrectionLocation { get; private set; } = "";
     internal float MaximumCavePreviewSourceError { get; private set; }
     internal Vector2I? FirstUncoveredCaveBorderCell {get;private set;}
     private Godot.Collections.Dictionary? caveBorderColumns;
     private float caveBorderCellSize;
+    private bool caveBorderGeometryInspected;
+    internal bool CaveBoundaryGeometryInspected=>caveBorderGeometryInspected;
     internal IReadOnlyList<CaveBorder> CachedCaveBorders=>caveBorders;
     internal IReadOnlyDictionary<MeshInstance3D,CaveBorderMesh> CachedCaveBorderSources=>caveBorderMeshes;
     internal bool CaveBorderDrawsColumn(Vector2I column)=>drawnCaveColumns.Contains(column);
     private void ReleaseCaveBorderReferences()
     {
         caveBorders.Clear();caveBorderNodes.Clear();drawnCaveColumns.Clear();
-        caveBorderMeshes.Clear();caveBorderColumns=null;caveBorderCellSize=0;
+        caveBorderMeshes.Clear();caveBorderColumns=null;caveBorderCellSize=0;caveBorderGeometryInspected=false;
     }
     internal bool CanPrewarmCaveBorders
     {
         get
         {
-            if(!nested_rings||authority_only||ringLayout is null)return false;
+            if(!nested_rings||authority_only||ringLayout is null||!OS.GetCmdlineUserArgs().Contains("trace-seam"))return false;
             float size=(float)ringLayout.BaseSize;
             return size<=64&&64%size==0;
         }
@@ -441,10 +449,10 @@ public partial class ChunkTerrain
         caveBorderColumns=null;
         return true;
     }
-    internal void RefreshCaveBorders(PredatorIsle.Caves.CaveSurfaceTransaction cut,float size)
+    internal void RefreshCaveBorders(PredatorIsle.Caves.CaveSurfaceTransaction cut,float size,bool inspectGeometry=true)
     {
         bool changed=caveBorderColumns==null||caveBorderCellSize!=size||!caveBorderColumns.RecursiveEqual(cut.columns)||
-            cut.patches.Count!=caveBorderNodes.Count;
+            cut.patches.Count!=caveBorderNodes.Count||inspectGeometry&&!caveBorderGeometryInspected;
         if(!changed)
             for(int i=0;i<cut.patches.Count;i++)
             {
@@ -456,6 +464,7 @@ public partial class ChunkTerrain
         {
             caveBorderColumns=cut.columns.Duplicate();
             caveBorderCellSize=size;
+            caveBorderGeometryInspected=inspectGeometry;
             caveBorderNodes.Clear();
             drawnCaveColumns.Clear();
             foreach(var old in caveBorderMeshes.Keys.ToArray())
@@ -471,6 +480,7 @@ public partial class ChunkTerrain
                 if(!caveBorderMeshes.TryGetValue(node,out var borderMesh)||node.Mesh!=borderMesh.Displayed)
                     caveBorderMeshes[node]=borderMesh=new CaveBorderMesh((ArrayMesh)node.Mesh);
                 if(borderMesh.HasGround)drawnCaveColumns.Add(column);
+                if(!inspectGeometry)continue;
                 int exposed=ExposedCaveSides(cut.columns,column);
                 int beforeReadbacks=ringMeasureThreadCpu?borderMesh.SurfaceReadbacks:0;
                 borderMesh.AppendBorders(node,exposed,size,caveBorders);
@@ -487,13 +497,19 @@ public partial class ChunkTerrain
         if(cut is null||!cut.committed){ReleaseCaveBorderReferences();return;}
         float size=(float)ringLayout!.BaseSize;
         if(size>64||64%size!=0)return;
-        RefreshCaveBorders(cut,size);
+        bool inspect=OS.GetCmdlineUserArgs().Contains("trace-seam");
+        RefreshCaveBorders(cut,size,inspect);
         // The replacement and its retained terrain rim were extracted from
         // the same one-metre triangle surface. Do not move an already uploaded
         // cave toward a temporary LOD or append vertical corrective triangles:
         // either operation creates geometry absent from physical collision.
         // Boundary records remain useful for diagnostics and ownership checks.
-        bool inspect=ringMeasureThreadCpu||OS.GetCmdlineUserArgs().Contains("trace-seam");
+        if(!inspect)
+        {
+            foreach(var cell in CanonicalCaveRimCells(cut.columns,size))if(!HasExactCaveRim(cell))
+            {UncoveredCaveBorderSegments++;FirstUncoveredCaveBorderCell??=cell;}
+            return;
+        }
         foreach(var edge in caveBorders)
         {
             if(!HasExactCaveRim(edge.Neighbor))

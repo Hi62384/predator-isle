@@ -51,8 +51,32 @@ internal static class CaveTraversalPlan
         if(Math.Abs((long)first.X-second.X)+Math.Abs((long)first.Y-second.Y)!=1||radius<0||radius>=ConnectionBandMetres)return false;
         bool xBoundary=first.X!=second.X;
         double boundary=(xBoundary?Math.Max(first.X,second.X):Math.Max(first.Y,second.Y))*RegionMetres;
+        double alongLow=(xBoundary?first.Y:first.X)*RegionMetres-ConnectionBandMetres;
+        double alongHigh=alongLow+RegionMetres+2*ConnectionBandMetres;
         foreach(var p in points)
-            if(Math.Abs((xBoundary?p.X:p.Z)-boundary)+radius>ConnectionBandMetres)return false;
+        {
+            double along=xBoundary?p.Z:p.X;
+            if(Math.Abs((xBoundary?p.X:p.Z)-boundary)+radius>ConnectionBandMetres||
+                along-radius<alongLow||along+radius>alongHigh)return false;
+        }
+        return true;
+    }
+
+    internal static bool FitsMetadata(D region)
+    {
+        var owner=region["id"].AsVector2I();
+        double lowX=(double)owner.X*RegionMetres-RegionalInfluenceMetres;
+        double highX=((double)owner.X+1)*RegionMetres+RegionalInfluenceMetres;
+        double lowZ=(double)owner.Y*RegionMetres-RegionalInfluenceMetres;
+        double highZ=((double)owner.Y+1)*RegionMetres+RegionalInfluenceMetres;
+        // Thermal fields affect ice and material state, so their finite reach
+        // is part of authoritative geometry ownership too.
+        foreach(var raw in CaveField.Arr(region,"cave_thermal_sources"))
+        {
+            var source=raw.AsGodotDictionary();var p=source["point"].AsVector3();
+            double radius=CaveField.Num(source,"radius");
+            if(p.X-radius<lowX||p.X+radius>highX||p.Z-radius<lowZ||p.Z+radius>highZ)return false;
+        }
         return true;
     }
 

@@ -72,3 +72,64 @@ Development verification (these are not final release results):
 
 Saved bakes, complete CI, live rendered ownership and controlled performance
 comparisons remain outstanding. Main has not been merged.
+
+## Third integration checkpoint
+
+The first stationary entrance exposed a real scheduling deadlock: its hidden
+columns were reserved, but neither a committed cut nor a lookahead request yet
+registered their canonical terrain rims. Publication required those same rims.
+Rim dependencies now include reserved columns and are registered before terrain
+worker admission, independently of preview initialization and camera motion.
+The exact attached, visible, unmorphed one-metre geometry predicate remains in
+place. A rendered run progressed from zero to all 15 required rims. It also
+found a material restoration call against a retired terrain mesh with no
+remaining surfaces; that lifecycle guard is repaired.
+
+Interior and entrance uploads now share one per-frame cave allowance. A large
+native operation can exceed its remaining slice, but it prevents further
+publication in that frame. Work resumes with a fresh allowance on the next
+frame. The first authoritative local scope covers the player's actual cell;
+predictive expansion reuses complete regional plans afterward. Background
+discovery does not regenerate owners already being built by that local task,
+and incomplete legacy discovery previews cannot replace its authoritative field.
+The diagnostics now distinguish actual thread CPU time from elapsed engine
+process/render time, and record observed garbage-collection pauses.
+
+Development verification and remaining failures:
+
+- Integration builds passed with zero warnings/errors. The stationary first
+  entrance, shared publication allowance, priority, cache, exact mesh/atlas
+  partition and native floor checks passed 1,093 assertions. The next expanded
+  local/predictive/full decorated-mesh parity test is saved but not yet run.
+- The earlier production local/full parity run passed 2,538 assertions,
+  including byte-identical final decorated meshes for two cells. Specialized
+  crystal/magma scoped-relief tests exposed and repaired a separate global
+  biome-floor parameter leak; remote owners no longer alter local geometry.
+- The live headless entrance now opens, but still fails its existing timing
+  gate. Two contended development runs measured 25.156s and then 14.862s to
+  opening. They are not controlled before/after benchmarks and do not certify
+  acceptable cold latency. The 960x540 software-rendered run completed only
+  about 50 frames before its 90s timeout; its renderer timings dominate and
+  cannot establish physical GPU frame rates.
+- Actual canonical portal tests pass local flat, hillside, cliff, mountain
+  and coastal cases, adjacent openings, native cap collision and a 10km cliff.
+  The large-coordinate mountain case exposed an ownership filter that rounded
+  a triangle centroid onto the neighboring column. The double-precision
+  centroid repair is saved and its full matrix rerun is pending. The original
+  missing edges and executed assembly identity are retained in the evidence
+  directory; development source hashes are not a frozen-build proof.
+- The original complete walking cohort found two collision-facet defects that
+  scalar centreline tests missed. A raised neighboring support could enter the
+  same two-metre tetrahedron across a lane or beyond a route endpoint. The
+  bounded admission guards now cover both influences. The fixed focused cases
+  passed; complete decorated collision coverage is still running. Before/after
+  triangle and scalar evidence is retained rather than replacing the failures
+  with graph-only checks.
+- GPU production eligibility and native collision parity are being validated
+  in an isolated snapshot. Remaining buffer-growth lifetime and extreme-world
+  checks must finish cleanly before that snapshot is integrated.
+
+This remains a recovery checkpoint. Cold latency, complete decorated traversal,
+strict large-coordinate boundary/GPU tests, actual rendered inspection, saved
+bakes, controlled performance comparisons and full CI are outstanding. Main
+has not been merged.

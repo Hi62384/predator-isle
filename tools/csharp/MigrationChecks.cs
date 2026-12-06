@@ -468,7 +468,7 @@ public partial class MigrationChecks : Node
                 bool flyIn=Array.IndexOf(OS.GetCmdlineUserArgs(),"approach")>=0;
                 flightCamera.GlobalPosition=path[0]+new Vector3(0,flyIn?65:12,flyIn?450:2);
                 flightCamera.LookAt(path[0]);
-                ulong start=Time.GetTicksMsec(),ground=0;
+                ulong start=Time.GetTicksMsec(),ground=0,lastWaitTrace=start;
                 var tile=terrain.world_to_chunk(path[0]);
                 while(caves._surface_transaction?.committed!=true || !System.Linq.Enumerable.All(columns.Keys,key=>caves._surface_columns.ContainsKey(key))){
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
@@ -478,6 +478,18 @@ public partial class MigrationChecks : Node
                         flightCamera.LookAt(path[0]);
                     }
                     if(ground==0 && terrain.HasVisibleGround(tile))ground=Time.GetTicksMsec();
+                    if(Array.IndexOf(OS.GetCmdlineUserArgs(),"trace")>=0&&Time.GetTicksMsec()-lastWaitTrace>=5000)
+                    {
+                        lastWaitTrace=Time.GetTicksMsec();
+                        var ringProgress=terrain.get_ring_progress();var ringSummary=new GDictionary();
+                        foreach(string key in new[]{"complete","active","jobs","fine_preview_nodes","preview_idle_skips",
+                            "preview_rebuilds","terrain_worker_demand","terrain_urgent_worker_needed","terrain_worker_allowance","publication_wait"})
+                            if(ringProgress.TryGetValue(key,out var value))ringSummary[key]=value;
+                        GD.Print("CAVE_FLIGHT_WAIT "+Json.Stringify(new GDictionary{["elapsed_ms"]=lastWaitTrace-start,
+                            ["entrance"]=caves.EntranceDiagnostics,["publication"]=caves.PartitionReadinessDiagnostics,
+                            ["rim"]=terrain.CaveRimDiagnostics(columns),["terrain"]=ringSummary}));
+                    }
+                    if(Time.GetTicksMsec()-start>=90000)caves.debug_export_graph();
                     Require(Time.GetTicksMsec()-start<90000,"Entrance timeout "+caves.surface_status+" "+caves.debug_text()+" "+caves.last_error+" "+caves.discovery_progress+" region="+caves._region+" mouth="+path[0]+" owner="+caves._surface_columns+" expected="+columns);
                 }
                 ulong open=Time.GetTicksMsec();
@@ -554,6 +566,7 @@ public partial class MigrationChecks : Node
                     ["seed"]=seed,["mouth"]=path[0],["route_stations"]=path.Length,["flight_frames"]=flightFrames,
                     ["manual_inspection_frames"]=manualFrames,["manual_captures"]=manualCaptures,
                     ["samples"]=flightEvidence,["graphical"]=DisplayServer.GetName()!="headless",
+                    ["entrance_open_ms"]=open-start,["entrance_after_ground_ms"]=ground==0?0:open-ground,["diagnostics"]=caves.debug_graph(),
                     ["scope"]="Automated camera flight through a generated entrance and adjoining route with actual cave floor collision samples. Headless execution does not establish visual appearance, manual fly-through or rendered frame pacing."});
                 world.QueueFree();
                 await Finish();return;

@@ -58,25 +58,32 @@ public partial class CaveWalkingController : CharacterBody3D
         float speed=sprint?PlayerTraversalProfile.SprintSpeed:PlayerTraversalProfile.WalkSpeed;
         var velocity=Velocity;velocity.X=desired.X*speed;velocity.Z=desired.Z*speed;
         velocity.Y=IsOnFloor()?(jump?6.2f:-.1f):Math.Max(-45,velocity.Y-PlayerTraversalProfile.Gravity*dt);
-        if(IsOnFloor()&&!jump)TryStep(new Vector3(velocity.X,0,velocity.Z)*dt);
+        if(IsOnFloor()&&!jump&&TryStep(new Vector3(velocity.X,0,velocity.Z)*dt))
+            // A positive contact velocity suppresses floor snapping for this
+            // single assisted step. Otherwise snap immediately pulls the body
+            // back onto the old lower floor before its toe reaches the ledge.
+            velocity.Y=.001f;
         Velocity=velocity;MoveAndSlide();
     }
 
-    private void TryStep(Vector3 motion)
+    private bool TryStep(Vector3 motion)
     {
-        if(motion.LengthSquared()<.000001f||!TestMove(GlobalTransform,motion))return;
+        if(motion.LengthSquared()<.000001f||!TestMove(GlobalTransform,motion))return false;
         float rise=PlayerTraversalProfile.MaximumStep;
-        if(TestMove(GlobalTransform,Vector3.Up*rise))return;
+        if(TestMove(GlobalTransform,Vector3.Up*rise))return false;
         var raised=GlobalTransform;raised.Origin+=Vector3.Up*rise;
-        if(TestMove(raised,motion))return;
-        var ahead=GlobalPosition+motion;
+        if(TestMove(raised,motion))return false;
+        // The capsule toe contacts a vertical riser before its centre reaches
+        // it. Probe the toe's landing, not the still-lower floor under centre.
+        var ahead=GlobalPosition+motion+motion.Normalized()*(PlayerTraversalProfile.Radius+PlayerTraversalProfile.Skin);
         using var ray=PhysicsRayQueryParameters3D.Create(ahead+Vector3.Up*(rise+PlayerTraversalProfile.Skin),
             ahead-Vector3.Up*PlayerTraversalProfile.Skin,1);
         ray.Exclude=new Godot.Collections.Array<Rid>{GetRid()};
         using var hit=GetWorld3D().DirectSpaceState.IntersectRay(ray);
-        if(hit.Count==0||hit["normal"].AsVector3().Dot(Vector3.Up)<MathF.Cos(PlayerTraversalProfile.MaximumSlopeRadians))return;
+        if(hit.Count==0||hit["normal"].AsVector3().Dot(Vector3.Up)<MathF.Cos(PlayerTraversalProfile.MaximumSlopeRadians))return false;
         float elevation=hit["position"].AsVector3().Y-GlobalPosition.Y;
-        if(elevation<=0||elevation>rise)return;
+        if(elevation<=0||elevation>rise)return false;
         GlobalPosition+=Vector3.Up*(elevation+PlayerTraversalProfile.Skin);
+        return true;
     }
 }

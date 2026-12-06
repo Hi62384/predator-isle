@@ -1,0 +1,143 @@
+{
+  "utc": "2026-12-06T22:49:53.4297192Z",
+  "assembly_identity": {
+    "hash_status": "On-disk PE module identity matches executed assembly",
+    "module_version_id": "c0d66b2b-a9f3-4833-adea-b5acaa44c404",
+    "sha256": "29dae75f1e79a2b1d10ddc3acc509ed14faba2a41837a2795982a2553d427211"
+  },
+  "passed": false,
+  "checks": 3153938,
+  "display_server": "headless",
+  "measurements": {
+    "cases": [
+      {
+        "chunks": 2,
+        "large_normal_probe_disagreements": 0,
+        "legacy_bilinear_height_error_m": 3.5527136788005e-15,
+        "maximum_rim_error_m": 0.0,
+        "maximum_triangle_center_error_m": 0.0,
+        "maximum_vertex_error_m": 0.0,
+        "native_collision_error_m": 0.0,
+        "origin_cell": "(0, 0)",
+        "rendered_image": "",
+        "scenario": "flat",
+        "triangles": 16384,
+        "uncontrolled_generation_ms": 325.2326
+      },
+      {
+        "chunks": 3,
+        "large_normal_probe_disagreements": 0,
+        "legacy_bilinear_height_error_m": 0.931239433278314,
+        "maximum_rim_error_m": 3.70995257981122e-06,
+        "maximum_triangle_center_error_m": 2.42774985963479e-05,
+        "maximum_vertex_error_m": 3.81411518901587e-06,
+        "native_collision_error_m": 6.4849853515625e-05,
+        "origin_cell": "(0, 0)",
+        "rendered_image": "",
+        "scenario": "hillside",
+        "triangles": 122399,
+        "uncontrolled_generation_ms": 558.5414
+      },
+      {
+        "chunks": 2,
+        "large_normal_probe_disagreements": 0,
+        "legacy_bilinear_height_error_m": 0.556684891827381,
+        "maximum_rim_error_m": 1.9073486328125e-06,
+        "maximum_triangle_center_error_m": 2.87784896499943e-05,
+        "maximum_vertex_error_m": 1.9073486328125e-06,
+        "native_collision_error_m": 0.000263214111328125,
+        "origin_cell": "(0, 0)",
+        "rendered_image": "",
+        "scenario": "cliff",
+        "triangles": 123116,
+        "uncontrolled_generation_ms": 366.299
+      },
+      {
+        "chunks": 4,
+        "large_normal_probe_disagreements": 79,
+        "legacy_bilinear_height_error_m": 1.72869003903206,
+        "maximum_rim_error_m": 7.61693809181452e-06,
+        "maximum_triangle_center_error_m": 4.7860317863524e-05,
+        "maximum_vertex_error_m": 7.6263677328825e-06,
+        "native_collision_error_m": 9.918212890625e-05,
+        "origin_cell": "(0, 0)",
+        "rendered_image": "",
+        "scenario": "mountain",
+        "triangles": 177743,
+        "uncontrolled_generation_ms": 741.8574
+      },
+      {
+        "chunks": 2,
+        "large_normal_probe_disagreements": 0,
+        "legacy_bilinear_height_error_m": 0.20115160098747,
+        "maximum_rim_error_m": 4.70521626994014e-07,
+        "maximum_triangle_center_error_m": 4.45253499492537e-06,
+        "maximum_vertex_error_m": 4.75865817861632e-07,
+        "native_collision_error_m": 1.28746032714844e-05,
+        "origin_cell": "(0, 0)",
+        "rendered_image": "",
+        "scenario": "coast",
+        "triangles": 75471,
+        "uncontrolled_generation_ms": 309.5009
+      },
+      {
+        "chunks": 2,
+        "large_normal_probe_disagreements": 0,
+        "legacy_bilinear_height_error_m": 0.556684891827395,
+        "maximum_rim_error_m": 1.89803540706635e-06,
+        "maximum_triangle_center_error_m": 0.0029629385098815,
+        "maximum_vertex_error_m": 1.90082937479019e-06,
+        "native_collision_error_m": 1.1444091796875e-05,
+        "origin_cell": "(163, 8)",
+        "rendered_image": "",
+        "scenario": "cliff-world",
+        "triangles": 123044,
+        "uncontrolled_generation_ms": 541.2049
+      }
+    ],
+    "portal_frontiers": {
+      "frontier_triangles": 1644,
+      "matching_wall_vertices": 200,
+      "native_floor_hits": 3,
+      "native_frontier_shapes": 2,
+      "rendered_image": ""
+    }
+  },
+  "scope": "Development regression of production canonical portal extraction on analytic 1 m terrain fixtures. Not the original user screenshot or a hardware performance result.",
+  "failure": "Four interior unpaired edges at outer z=64 of the mountain fixture, origin (-10688,0,8960).",
+  "diagnosis": "PortalCaveMesher.emit averaged absolute float coordinates before choosing the owning column; a sub-ULP interior centroid rounded onto the next unowned column and the triangle was dropped. The unrelaxed extraction has the same four missing edges.",
+  "unpaired_edges": [
+    "CANONICAL_UNPAIRED_EDGE origin=(-10688, 0, 8960) a=(11, 36.994972, 64) b=(11.000977, 36.99806, 63.999023)",
+    "CANONICAL_UNPAIRED_EDGE origin=(-10688, 0, 8960) a=(11.000977, 36.99806, 63.999023) b=(11.00293, 36.99998, 64)",
+    "CANONICAL_UNPAIRED_EDGE origin=(-10688, 0, 8960) a=(25, 48.997864, 64) b=(25.000977, 48.999653, 63.999023)",
+    "CANONICAL_UNPAIRED_EDGE origin=(-10688, 0, 8960) a=(25.000977, 48.999653, 63.999023) b=(25.364258, 49.636913, 64)"
+  ],
+  "unrelaxed_diagnostic": {
+    "absolute_center_scalar_residual": {
+      "count": 71721,
+      "max": 0.00210017710924149,
+      "mean": 0.000582296010890078,
+      "min": 0.0,
+      "p10": 3.12551856040955e-06,
+      "p25": 0.000175278633832932,
+      "p50": 0.000515997409820557,
+      "p75": 0.000871770083904266,
+      "p90": 0.00123163685202599,
+      "p95": 0.0014787819236517
+    },
+    "field_orientation_disagreements": 29,
+    "inconsistent_winding_edges": 0,
+    "interior_unpaired_edges": 4,
+    "nonmanifold_edges": 1,
+    "orientation_uncertain_triangles": 12940,
+    "scope": "Production 2m mesh and collision-source triangles; oriented-manifold topology, field approximation, exact seam cuts and frontier collision outlines. This does not exercise the live physics server.",
+    "triangles": 71721
+  },
+  "compiled_source_sha256": {
+    "scripts/csharp/caves/CaveMesher.Portal.cs": "aa0f78adffebfd7fc69c5cc87314a8d7543dbea346fb5d8f52866acc5f74c10e",
+    "scripts/csharp/caves/PortalCaveMesher.cs": "9c427f9e887444f0a8f7946565a325ce81f1622b5026b6b0d93f3cda496a9464",
+    "scripts/csharp/caves/CaveMeshRelaxation.cs": "87302071febc304b830ba4d08e4a378fbf9402b61e081122b544e790d2cb2f0c",
+    "scripts/csharp/caves/CaveMeshRelaxation.Canonical.cs": "f6c5c20db8388bbe1b4c2fae64056bcaae17d89e41e04f9dbd3e6790f52fb73a",
+    "tools/csharp/CaveCanonicalBoundaryCheck.cs": "b6d9cfd866dd1db707b617ef7091f39cf8ccfb1d05b998db440a0b5b47f573ae"
+  }
+}

@@ -53,6 +53,18 @@ internal static class CaveSupportClearanceChecks
         var beside=new[]{new Vector3(0,.12f,5.5f),new Vector3(12,.12f,5.5f)};
         require(!CaveSupportClearance.CompatibleJoin(across,4,8,beside,4,8,.2),
             "A support step inside the collision lattice halo escaped admission");
+        var parallel=new[]{new Vector3(-20,1,6),new Vector3(60,1,6)};
+        var lower=new[]{Vector3.Zero,new Vector3(40,0,0)};
+        require(!CaveSupportClearance.CompatibleJoin(lower,4,8,parallel,4,8,.2,
+            PredatorIsle.Player.PlayerTraversalProfile.GeneratedStep),
+            "Raised parallel support contaminated the protected collision lattice halo");
+        var beyondEnd=new[]{new Vector3(45,2,-20),new Vector3(45,2,20)};
+        require(!CaveSupportClearance.CompatibleJoin(lower,4,8,beyondEnd,4,8,.2,
+            PredatorIsle.Player.PlayerTraversalProfile.GeneratedStep),
+            "Elevated support beyond a terminal cap contaminated the endpoint collision triangles");
+        require(!CaveSupportClearance.CompatibleJoin(lower.Reverse().ToArray(),4,8,beyondEnd,4,8,.2,
+            PredatorIsle.Player.PlayerTraversalProfile.GeneratedStep),
+            "Terminal-cap protection changes when a route is traversed in reverse");
         var upper=crossing.Select(p=>p+Vector3.Up*13).ToArray();
         require(CaveSupportClearance.CompatibleJoin(across,4,8,upper,4,8,.2),"Separated traversable levels rejected");
         var end=new[]{new Vector3(16,.15f,0),new Vector3(24,.15f,0)};
