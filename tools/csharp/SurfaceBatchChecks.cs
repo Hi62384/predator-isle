@@ -182,6 +182,11 @@ internal static class SurfaceBatchChecks
             require(live.configure(56,8,request)&&live.RequiresGroundPreparation&&live.groups.Count==8,
                 "Legacy ground-preparation or partition contract changed.");
         }
+        foreach(bool strict in new[]{false,true})
+        foreach(bool complete in new[]{false,true})
+        foreach(bool ready in new[]{false,true})
+            require(CaveStreamer.PromoteCompleteLocalBatch(strict,complete,ready)==(strict&&complete&&!ready),
+                "Local publication promotion failed to remove an obsolete temporary rim dependency.");
         // The live section path accepts a complete column while its unrelated
         // sibling is absent. The full assembly contract remains unavailable
         // once the local coordinator owns the batch, even after all jobs finish.

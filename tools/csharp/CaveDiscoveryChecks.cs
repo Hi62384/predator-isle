@@ -256,6 +256,8 @@ internal static class CaveDiscoveryChecks
             }
             require(!actual.ContainsKey("error")&&steps<1024,"Incremental cave discovery failed to finish its bounded graph");
         }while(actual.ContainsKey("discovery_pending")&&steps<1024);
+        require(GD.VarToBytes(expected).SequenceEqual(GD.VarToBytes(actual)),
+            "Single-operation discovery changed canonical serialization order");
         // A bounded batch must produce the exact original graph and never
         // publish a partial bundle, regardless of where the budget yields.
         using var batched=Make();
@@ -275,7 +277,7 @@ internal static class CaveDiscoveryChecks
         // worker instead of spending another worker on the identical graph.
         using(var coordinated=Make())using(var producer=Make())
         {
-            var first=cell+new Vector2I(-1,-1);
+            var first=cell; // Center-first acquisition; canonical output remains row-major.
             var waiting=coordinated.DiscoverStep(cell,16,100,new System.Collections.Generic.HashSet<Vector2I>{first});
             require(waiting.ContainsKey("awaiting_region")&&waiting["awaiting_region"].AsVector2I()==first&&
                 !coordinated.network._regions.ContainsKey(first),"Coordinator duplicated an in-flight region");

@@ -203,6 +203,10 @@ public partial class CaveStreamer
         // worker and frame budget; never upload directly from selection.
     }
 
+    // A complete successor removes the temporary internal rim entirely.
+    internal static bool PromoteCompleteLocalBatch(bool strict,bool complete,bool rimReady)
+        =>strict&&complete&&!rimReady;
+
     private void ServiceLocalPublication()
     {
         if(stopped||host is not ChunkTerrain {nested_rings:true,authority_only:false} terrain||configuration is null)return;
@@ -220,15 +224,15 @@ public partial class CaveStreamer
                     {EndLocalPublication(true);return;}
                     if(localPublicationStrictRim&&parallelEntrance is {ExtractionComplete:true}&&
                         initialUpload is {} active&&
-                        !terrain.HasLocalCaveRimCoverage(active.Columns,section)&&
-                        !terrain.CanPrepareLocalCaveRim(active.Columns,section,_surface_interest))
+                        PromoteCompleteLocalBatch(true,true,terrain.HasLocalCaveRimCoverage(active.Columns,section)))
                     {
-                        // Only abandon an unfinished local upload when the
-                        // camera has left its bounded support window. Sibling
-                        // extraction finishing does not invalidate a locally
-                        // preparing rim or its already-built native resources.
+                        // Proximity is not a certificate that a fine preview
+                        // can be installed. All extraction is ready; the full
+                        // successor eliminates this temporary boundary.
+                        if(OS.GetCmdlineUserArgs().Contains("trace"))
+                            GD.Print($"CAVE_LOCAL_SECTION_PROMOTE id={localPublicationBatch} columns={section.Count} time_ms={Time.GetTicksMsec()}");
                         CancelInitialUpload();localPublicationSection=null;
-                        localPublicationStrictRim=false;localPublicationUpload=null;
+                        localPublicationStrictRim=false;localPublicationUpload=null;ClearLocalRim();
                     }
                     else return;
                 }
@@ -301,8 +305,12 @@ public partial class CaveStreamer
             // Begin hidden mesh and native collision work while the exact
             // rim is still streaming. The commit fence, not this selection,
             // certifies fine support immediately before any visible cut.
-            if(!terrain.HasLocalCaveRimCoverage(proposed,new[]{column})&&
-                !terrain.CanPrepareLocalCaveRim(proposed,new[]{column},_surface_interest))continue;
+            bool rimReady=terrain.HasLocalCaveRimCoverage(proposed,new[]{column});
+            // Only the first actual mouth may prepare before its temporary
+            // rim is ready. Later partials need actual support; otherwise
+            // the final extracted union completes without that boundary.
+            if(!rimReady&&(localPublicationBatch>=0||
+                !terrain.CanPrepareLocalCaveRim(proposed,new[]{column},_surface_interest)))continue;
             RequestLocalRim(terrain,column);
             QueueLocalSection(terrain,batch,proposed,added.Duplicate(),cells,mouth,true);
             return;

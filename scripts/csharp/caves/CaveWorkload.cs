@@ -49,23 +49,25 @@ public partial class CaveWorkload : RefCounted
         internal bool PublishedLocal;
         internal int RegionIndex,ConnectionIndex,EntranceIndex;
         internal readonly A Regions=new(),Edges=new(),Entrances=new();
+        internal readonly System.Collections.Generic.Dictionary<Vector2I,D> Products=new();
         internal D? Bundle;
-        internal Vector2I At(int index)
+        internal Vector2I CanonicalAt(int index)=>Cell+new Vector2I(index%Width-Halo,index/Width-Halo);
+        internal Vector2I AcquisitionAt(int index)=>DiscoveryRegionAt(Cell,Halo,index);
+    }
+
+    // Acquisition order affects latency, never canonical serialized order.
+    internal static Vector2I DiscoveryRegionAt(Vector2I cell,int halo,int index)
+    {
+        if(index==0)return cell;
+        int remaining=index-1;
+        for(int radius=1;radius<=halo;radius++)
+        for(int z=-radius;z<=radius;z++)for(int x=-radius;x<=radius;x++)
         {
-            // The local region owns the entrance and immediate interior. Make
-            // it the first regional product for both canonical discovery and
-            // directional forecasts; row-major order used to spend several
-            // expensive region builds on remote halo corners first.
-            if(index==0)return Cell;
-            int remaining=index-1;
-            for(int radius=1;radius<=Halo;radius++)
-            for(int z=-radius;z<=radius;z++)for(int x=-radius;x<=radius;x++)
-            {
-                if(Math.Max(Math.Abs(x),Math.Abs(z))!=radius)continue;
-                if(remaining--==0)return Cell+new Vector2I(x,z);
-            }
-            return Cell+new Vector2I(index%Width-Halo,index/Width-Halo);
+            if(Math.Max(Math.Abs(x),Math.Abs(z))!=radius)continue;
+            if(remaining--==0)return cell+new Vector2I(x,z);
         }
+        int width=halo*2+1;
+        return cell+new Vector2I(index%width-halo,index/width-halo);
     }
     private Discovery? discovery;
     internal long DiscoveryBytes{get;private set;}
@@ -443,7 +445,7 @@ public partial class CaveWorkload : RefCounted
             }
             if(cursor.RegionIndex<total)
             {
-                var nextRegion=cursor.At(cursor.RegionIndex);
+                var nextRegion=cursor.AcquisitionAt(cursor.RegionIndex);
                 // Another worker owns this region. Do not start a second,
                 // expensive copy just because the coordinator reached it
                 // during the same batch. The caller imports the completed
@@ -456,13 +458,32 @@ public partial class CaveWorkload : RefCounted
                 double remaining=maxMilliseconds<=0?0:Math.Max(.01,maxMilliseconds-(Time.GetTicksUsec()-began)/1000.0);
                 if(!network.TryRegion(nextRegion,remaining,out var region))return Pending();
                 cursor.RegionIndex++;
-                cursor.Regions.Add(region);
-                AppendEntrances(region,cursor.Entrances);
+                cursor.Products.Add(nextRegion,region);
+                // Hand off this worker's own completed center product. The
+                // same provisional representation already exists for parallel
+                // regional workers; no duplicate center generation is needed.
+                if(cursor.RegionIndex==1&&PublishLocalEntrances)
+                {
+                    var partial=BuildProvisionalMap(cell,region);
+                    var pending=Pending();
+                    if(!partial.ContainsKey("error"))pending["local_bundle"]=partial;
+                    return pending;
+                }
                 continue;
+            }
+            if(cursor.Regions.Count==0)
+            {
+                // Preserve exact row-major graph and connection ordering,
+                // independently of numerical worker completion order.
+                for(int index=0;index<total;index++)
+                {
+                    var region=cursor.Products[cursor.CanonicalAt(index)];
+                    cursor.Regions.Add(region);AppendEntrances(region,cursor.Entrances);
+                }
             }
             if(cursor.ConnectionIndex<total)
             {
-                var here=cursor.At(cursor.ConnectionIndex++);
+                var here=cursor.CanonicalAt(cursor.ConnectionIndex++);
                 foreach(var offset in new[]{Vector2I.Right,Vector2I.Down})
                 {
                     var other=here+offset;

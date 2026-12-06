@@ -270,7 +270,7 @@ public partial class CaveStreamer : Node3D
         for(int z=-halo;z<=halo;z++)for(int x=-halo;x<=halo;x++)
         {
             var key=region+new Vector2I(x,z);
-            if(!work.network._regions.ContainsKey(key)&&regionProductCache.TryGet(key,out var cachedRegion))
+            if(work.network.PendingRegion!=key&&!work.network._regions.ContainsKey(key)&&regionProductCache.TryGet(key,out var cachedRegion))
                 work.network.ImportCompletedRegion(key,cachedRegion);
         }
     }
@@ -666,7 +666,9 @@ public partial class CaveStreamer : Node3D
         // the highest priority immutable regions while that cursor is parked;
         // otherwise it stops after the first slice and the player outruns the
         // entrance map for the next region.
-        if(allowance>0&&(_discovery_pending||discoveryRunning||parkedDiscoveryWorker is not null)&&Registry is not null)
+        // Never refill speculative halo tasks which the urgent entrance path
+        // would cancel on the next frame. Leave its native/extraction lane free.
+        if(allowance>0&&!entranceBuildUrgent&&(_discovery_pending||discoveryRunning||parkedDiscoveryWorker is not null)&&Registry is not null)
         {
             int halo=Registry.Call("discovery_halo").AsInt32(),width=halo*2+1;
             int completed=Get(discovery_progress,"regions_ready",0).AsInt32();
@@ -674,7 +676,7 @@ public partial class CaveStreamer : Node3D
             var candidates=Enumerable.Range(0,width*width).Where(index=>index>completed)
                 .Select(index=>
                 {
-                    var key=_region+new Vector2I(index%width-halo,index/width-halo);
+                    var key=CaveWorkload.DiscoveryRegionAt(_region,halo,index);
                     var offset=new Vector2((key.X+.5f-_region.X)*1536f,(key.Y+.5f-_region.Y)*1536f);
                     // Warm the active region and the area the player is
                     // travelling toward before filling remote halo corners.
@@ -691,7 +693,7 @@ public partial class CaveStreamer : Node3D
                 D? cachedRegion=null;
                 if(regionReuseEnabled&&regionProductCache.TryGet(key,out var retainedRegion))cachedRegion=retainedRegion;
                 bool needsLocalMap=key==_region||key==forecastRegion;
-                if(cachedRegion is not null&&!needsLocalMap)continue;
+                if(cachedRegion is not null&&(!needsLocalMap||provisionalRegionMaps.ContainsKey(key)))continue;
                 if(!discoveryRegionsStarted.Add(key))continue;
                 var work=worker();if(work is null){discoveryRegionsStarted.Remove(key);break;}
                 var results=new A();
@@ -781,8 +783,11 @@ public partial class CaveStreamer : Node3D
                     // incomplete. Turn that product into a bounded local map
                     // immediately so the entrance can prewarm before crossing
                     // the region boundary.
+                    var pendingData=results[0].AsGodotDictionary();
+                    if(forecastRegion is {} localRegion&&pendingData.TryGetValue("local_bundle",out var localBundle))
+                        StoreProvisionalRegionMap(localRegion,localBundle.AsGodotDictionary());
                     if(forecastRegion is {} targetRegion&&work.network is not null&&
-                        work.network._regions.ContainsKey(targetRegion)&&
+                        !provisionalRegionMaps.ContainsKey(targetRegion)&&work.network._regions.ContainsKey(targetRegion)&&
                         provisionalRegionMapsBuilding.Add(targetRegion))
                     {
                         var localWork=worker();
@@ -929,7 +934,14 @@ public partial class CaveStreamer : Node3D
                 // An incomplete graph can resume only on this exact worker.
                 // Keep it out of the shared pool until it completes, fails,
                 // or the player moves to another discovery region.
-                if (data.TryGetValue("local_bundle",out var local)) { deferredEntrancePreview=null;_bundle = local.AsGodotDictionary(); data.Remove("local_bundle"); }
+                if(data.TryGetValue("local_bundle",out var local))
+                {
+                    deferredEntrancePreview=null;
+                    var map=local.AsGodotDictionary();
+                    if(map.ContainsKey("partial_region"))StoreProvisionalRegionMap(_region,map);
+                    else if(_bundle.Count==0)_bundle=map;
+                    data.Remove("local_bundle");
+                }
                 parkedDiscoveryWorker=work;discovery_progress=data;_discovery_pending=true;continue;
             }
             _idle.Add(work);
@@ -2130,6 +2142,9 @@ public partial class CaveStreamer : Node3D
         ["partition_readiness"]=PartitionReadinessDiagnostics,
         ["published_columns"]=new A(_surface_columns.Keys),["detail_columns"]=new A(_detail_columns.Keys),
         ["local_rim_cells"]=new A(LocalRimCells.Select(cell=>(Variant)cell)),
+        ["local_batch"]=parallelEntrance is {} localBatch?new D{
+            ["id"]=localBatch.id,["received"]=localBatch.received.Count,["parts"]=localBatch.groups.Count,
+            ["extraction_complete"]=localBatch.ExtractionComplete,["section_owned"]=localBatch.SectionPublicationOwned}:new D(),
         ["preview_columns"]=attemptedColumns is null?new A():new A(attemptedColumns.Keys),
         ["waiting_preview_columns"]=CurrentDeferredEntranceColumns() is {} deferred?new A(deferred.Keys):new A(),
         ["upload"]=initialUpload is not {} upload?new D():new D
