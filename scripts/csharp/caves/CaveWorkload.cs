@@ -231,9 +231,9 @@ public partial class CaveWorkload : RefCounted
     }
     // The baked surface carries the same material channels, frontiers and collision as a streamed portal.
     internal static string EntrancePath(Vector3 mouth) => $"res://data/caves/entrance_{Mathf.RoundToInt(mouth.X)}_{Mathf.RoundToInt(mouth.Z)}.res";
-    // Revision 2 uses the canonical clamped empty-bin portal field for
-    // both CPU extraction and GPU frontier parity. Reject old baked cells.
-    internal const int EntranceGeometryRevision=4;
+    // Revision 5 retains exact collinear terrain-to-wall splits during
+    // canonical projection repair. Reject older entrance geometry caches.
+    internal const int EntranceGeometryRevision=5;
     internal static bool HasCurrentEntranceGeometry(Resource resource)
     {
         var revision=resource.GetMeta("geometry_revision",0);

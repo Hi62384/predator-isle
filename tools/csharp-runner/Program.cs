@@ -43,6 +43,7 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
 {
     ["cave-streaming-overhaul"]=("res://tools/csharp/cave_streaming_overhaul_check.tscn","cave-streaming-overhaul",new[]{"local"},false,false,360),
     ["cave-canonical-boundary"]=("res://tools/csharp/cave_canonical_boundary_check.tscn","cave-canonical-boundary",Array.Empty<string>(),false,false,360),
+    ["cave-canonical-boundary-rendered"]=("res://tools/csharp/cave_canonical_boundary_check.tscn","cave-canonical-boundary",Array.Empty<string>(),true,true,600),
     ["cave-hybrid"]=("res://tools/csharp/cave_hybrid_check.tscn","cave-hybrid",Array.Empty<string>(),false,false,360),
     ["cave-hybrid-connections"]=("res://tools/csharp/cave_connection_traversal_check.tscn","cave-hybrid-connections",Array.Empty<string>(),false,false,360),
     ["cave-hybrid-extended"]=("res://tools/csharp/cave_hybrid_check.tscn","cave-hybrid",new[]{"extended"},false,false,2400),

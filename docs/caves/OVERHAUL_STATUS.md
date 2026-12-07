@@ -216,3 +216,36 @@ Source-level repairs since a6a049b (not yet executable validation):
 - Streaming: retain the current authoritative local bundle during its near-entrance publication when a complete regional result arrives. Retain the full result in the cache and promote when publication finishes or the actor leaves local coverage. Avoid duplicate forecast compilation and prevent background halo work competing with the first local scope under surface demand.
 
 These changes do not by themselves prove the entrance latency or rendered quality gates pass. New bakes, strict collision/mesh checks, rendered and software-Vulkan tests remain required.
+
+## Failed-regression repair checkpoint
+
+The original closeout run 47715243444 tested 094f1f88, not the
+subsequent revision-4 runtime. Its failures remain recorded. Run 47718197623
+on 53bcacc passed C# compilation, independent Linux and Windows layout capture,
+and startup-asset regeneration/verification. Run 47719027417 recovered those
+capture reports and the original failure receipts without recalculating expected
+hashes on the candidate runtime.
+
+- Revision-4 graph fixtures now pin the independent platform-specific hashes
+  and payload lengths; historical cohorts are retained. No runtime tolerance,
+  timing threshold or platform rejection is removed.
+- A full interior ready queue no longer prevents independent entrance or
+  discovery work. Above-ground publication gives the entrance first use of the
+  shared budget; underground traversal retains priority. Actual entrance lane
+  demand participates in the existing bounded worker allocator. A nearby active
+  entrance cannot be displaced by a speculative forecast.
+- Exact collinear terrain-to-wall edge splits retain the middle vertex by
+  subdividing the incident wall triangle, preserving the original perimeter,
+  plane and winding. Mixed-boundary regression coverage exercises this case.
+  Successfully repaired wall faces are not retried as terrain faces. Entrance
+  bake geometry revision 5 invalidates old mesh caches without changing the
+  revision-4 region graph.
+- The closeout matrix consumes the single verified bake artifact from its own
+  run, preventing stale assets in live timing tests. It also executes the
+  canonical boundary scene with a renderer and preserves screenshots and
+  semantic failure evidence.
+
+The new repairs require the fresh closeout results. No claim is made that
+strict live latency, rendered quality, full collision coverage or Windows
+editor teardown are fixed before their respective checks pass. Main remains
+untouched.

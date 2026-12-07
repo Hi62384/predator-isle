@@ -91,7 +91,7 @@ jobs:
           test "$GITHUB_REF" = "$branch"
           test "$(git ls-remote origin "$branch" | cut -f1)" = "$GITHUB_SHA"
           git add -A -- 'data/caves/region_*.res' 'data/caves/entrance_*.res'
-          test -n "$(git diff --cached --name-only)"
+          if git diff --cached --quiet; then echo "Verified assets already match the checkout"; exit 0; fi
           if git diff --cached --name-only | grep -vE '^data/caves/(region|entrance)_[0-9-]+_[0-9-]+\.res$'; then
             echo 'Unexpected staged path'; exit 1
           fi
@@ -103,6 +103,7 @@ jobs:
 
 
   regressions:
+    needs: bake
     if: ${{ github.repository == 'Hi62384/predator-isle' && github.ref == 'refs/heads/dev/traversable-cave-gpu-overhaul' }}
     name: ${{ matrix.suite }}
     runs-on: ubuntu-24.04
@@ -117,6 +118,12 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Remove stale checked-out cave assets
+        run: rm -f data/caves/region_*.res data/caves/entrance_*.res
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-cave-assets
+          path: data/caves
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
@@ -181,7 +188,7 @@ jobs:
               ;;
             live-rendered)
               export PREDATOR_ISLE_TEST_RENDER_METHOD=gl_compatibility
-              xvfb-run -a dotnet run --project "$runner" --no-build -- cave-interior-flight-rendered
+              xvfb-run -a dotnet run --project "$runner" --no-build -- cave-canonical-boundary-rendered cave-interior-flight-rendered
               ;;
             *) exit 2 ;;
           esac
@@ -198,6 +205,7 @@ jobs:
             data/csharp_runner_latest.json
             data/ci-godot-import*.log
             data/cave_compute_interior.png
+            data/cave-canonical-*.png
             .godot/cave-visual-evidence/**/*.png
             .godot/csharp_checks/**/receipt.json
             .godot/csharp_checks/**/*.semantic.json

@@ -62,7 +62,9 @@ internal sealed partial class CaveMeshRelaxation
             {
                 if(_discardedFaces.Contains(i))continue;
                 var face=faces[i];var a=corners[face.A].Adjusted;var b=corners[face.B].Adjusted;var c=corners[face.C].Adjusted;
-                if(FaceCross(a,b,c).Y>0)continue;
+                var cross=FaceCross(a,b,c);
+                if(cross.Y>0||cross.LengthSquared()!=0&&
+                    (!IsTerrain(face.A,a)||!IsTerrain(face.B,b)||!IsTerrain(face.C,c)))continue;
                 ids[0]=face.A;ids[1]=face.B;ids[2]=face.C;
                 for(int edge=0;edge<3;edge++)
                 {
@@ -72,7 +74,8 @@ internal sealed partial class CaveMeshRelaxation
                     // collapsed-edge multiplicity, instead of overwriting a
                     // two-slot pair and later mistaking its empty slot for a
                     // missing neighbour.
-                    var incidence=adjacent[Edge(u,v)];int other=-1;
+                    if(!adjacent.TryGetValue(Edge(u,v),out var incidence))continue;
+                    int other=-1;
                     if(incidence.Count!=2||!incidence.Contains(i))continue;
                     foreach(int index in incidence)if(index!=i)other=index;
                     if(other<0||_discardedFaces.Contains(other)||!DirectedEdge(faces[other],v,u,out int d)||d==w)continue;
