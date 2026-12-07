@@ -46,6 +46,7 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["cave-canonical-boundary-rendered"]=("res://tools/csharp/cave_canonical_boundary_check.tscn","cave-canonical-boundary",Array.Empty<string>(),true,false,360),
     ["cave-hybrid"]=("res://tools/csharp/cave_hybrid_check.tscn","cave-hybrid",Array.Empty<string>(),false,false,360),
     ["cave-hybrid-connections"]=("res://tools/csharp/cave_connection_traversal_check.tscn","cave-hybrid-connections",Array.Empty<string>(),false,false,360),
+    ["cave-hybrid-facet-case3"]=("res://tools/csharp/cave_traversal_facet_check.tscn","cave-hybrid-facet-regression",new[]{"case3"},false,false,360),
     ["cave-hybrid-extended"]=("res://tools/csharp/cave_hybrid_check.tscn","cave-hybrid",new[]{"extended"},false,false,2400),
     ["cave-interior-flight-headless"]=(migrationScene,"cave-flight-73921",new[]{"interior-flight=73921","trace"},false,true,360),
     ["cave-interior-flight-rendered"]=(migrationScene,"cave-flight-73921",new[]{"interior-flight=73921","trace"},true,true,600),

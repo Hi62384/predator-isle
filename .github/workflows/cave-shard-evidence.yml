@@ -1,4 +1,4 @@
-name: Diagnose exact cave floor facet
+name: Validate focused cave failure repairs
 on:
   push:
     branches: [dev/cave-shard-evidence-dec06]
@@ -8,7 +8,7 @@ permissions:
 jobs:
   evidence:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -30,11 +30,30 @@ jobs:
           XML
           dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
           bash .github/scripts/import-godot.sh "$ENGINE" . data/ci-godot-import.log
+      - name: Build regression runner
+        run: dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --configuration Debug --nologo -warnaserror
       - name: Reproduce exact failing passage with production decorations
         run: |
           "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_traversal_facet_check.tscn -- case3
+      - name: Install software renderer
+        if: ${{ !cancelled() }}
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri
+      - name: Verify rendered boundary and general migrations
+        if: ${{ !cancelled() }}
+        env:
+          PREDATOR_ISLE_TEST_RENDER_METHOD: gl_compatibility
+          PREDATOR_ISLE_TEST_DUMMY_AUDIO: '1'
+          PREDATOR_ISLE_TEST_MEMORY_MIB: '5120'
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          LP_NUM_THREADS: '2'
+        run: xvfb-run -a dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- cave-canonical-boundary-rendered general cave-interior-flight-rendered
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: exact-case3
-          path: data/csharp_check_cave-hybrid-facet-regression_latest.json
+          name: focused-repairs
+          include-hidden-files: true
+          path: |
+            data/csharp_check_*_latest.json
+            data/cave-canonical-*.png
+            .godot/csharp_checks/**/receipt.json
+            .godot/csharp_checks/**/*.log

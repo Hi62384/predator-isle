@@ -210,6 +210,12 @@ internal sealed partial class CaveMeshRelaxation
             }
         }
 
+        // A thin upward floor facet can cross two exact support roots at
+        // a cap transition even when the actual scalar floor is nearly flat.
+        // Repair the shared diagonal, never the individual vertex heights.
+        if(stratified&&protectedFloors&&!preciseShore)
+            RepairProtectedFloorFacets(field,origin,portal,corners,faces,supportBins,boundaryEdge);
+
         // Edge contraction above can discard additional faces.
         hasDiscarded=_discardedFaces.Count>0;
         foreach (ref var corner in corners) corner.Normal = Vector3.Zero;
@@ -628,6 +634,124 @@ internal sealed partial class CaveMeshRelaxation
                 foreach(int j in incident)if(ContainsEdge(faces[j],keep,drop))_discardedFaces.Add(j);
                 foreach(var item in proposed)faces[item.Index]=item.Face;
                 corners[keep].Adjusted=best;repairs++;break;
+            }
+        }
+    }
+
+    // Squared horizontal grade of an oriented upward surface. Use double
+    // arithmetic for ratios of narrow triangles at distant coordinates.
+    private static double FloorGradeSquared(Vector3 cross)
+        =>cross.Y>0?((double)cross.X*cross.X+(double)cross.Z*cross.Z)/((double)cross.Y*cross.Y):double.PositiveInfinity;
+
+    private static double ProjectedAltitudeSquared(Vector3 a,Vector3 b,Vector3 c,Vector3 cross)
+    {
+        static double Run(Vector3 p,Vector3 q)
+        {
+            double x=(double)p.X-q.X,z=(double)p.Z-q.Z;return x*x+z*z;
+        }
+        double longest=Math.Max(Run(a,b),Math.Max(Run(b,c),Run(c,a)));
+        return longest>0?(double)cross.Y*cross.Y/longest:0;
+    }
+
+    private static bool MatchesProtectedFloorPatch(ICaveField field,Vector3 a,Vector3 b,Vector3 c)
+    {
+        // A valid replacement stays on the same scalar floor. Check the
+        // interior and its edges, rather than trusting a pleasing normal.
+        // A centimetre-scale cap transition is tolerable; walls and a real
+        // raised ledge must never be bridged by this numerical repair.
+        foreach(var weights in new[]{new Vector2(1f/3,1f/3),new Vector2(.5f,0),new Vector2(0,.5f),
+            new Vector2(.5f,.5f),new Vector2(.25f,.25f)})
+        {
+            var p=a+(b-a)*weights.X+(c-a)*weights.Y;
+            if(Math.Abs(field.Sample(p))>.04||
+                field.Sample(p+Vector3.Up*.06f)>=0||field.Sample(p-Vector3.Up*.06f)<=0)return false;
+        }
+        return true;
+    }
+
+    private void RepairProtectedFloorFacets(ICaveField field,Vector3 origin,bool portal,
+        Span<Corner> corners,Span<Face> faces,Dictionary<Vector3I,int[]>? supportBins,
+        Func<Vector3,Vector3,bool>? boundaryEdge)
+    {
+        // Ordinary floor triangles and all wall/ceiling geometry take the
+        // original path. Restrict topology changes to badly conditioned
+        // upward slivers whose four corners belong to existing support tops.
+        const double GradeThresholdSquared=.22*.22;
+        const double AllowedGradeSquared=.25*.25;
+        const double ThinAltitudeSquared=.30*.30;
+        var support=new Dictionary<int,bool>();
+        bool Supported(int index,Vector3 p)
+        {
+            if(support.TryGetValue(index,out bool result))return result;
+            result=(!portal||!NearTerrain(field,p))&&OnProtectedFloor(field,p,.035,supportBins);
+            support.Add(index,result);return result;
+        }
+        var candidates=new List<int>();
+        for(int i=0;i<faces.Length;i++)
+        {
+            if(_discardedFaces.Contains(i))continue;
+            var f=faces[i];var a=corners[f.A].Adjusted;var b=corners[f.B].Adjusted;var c=corners[f.C].Adjusted;
+            var cross=FaceCross(a,b,c);
+            if(cross.Y<=0||FloorGradeSquared(cross)<=GradeThresholdSquared||
+                ProjectedAltitudeSquared(a,b,c,cross)>=ThinAltitudeSquared)continue;
+            if(Supported(f.A,a)&&Supported(f.B,b)&&Supported(f.C,c))candidates.Add(i);
+        }
+        if(candidates.Count==0)return;
+        static (int,int) Edge(int a,int b)=>a<b?(a,b):(b,a);
+        var adjacent=new Dictionary<(int,int),HashSet<int>>();
+        foreach(int i in candidates)
+        {
+            var f=faces[i];adjacent.TryAdd(Edge(f.A,f.B),new());
+            adjacent.TryAdd(Edge(f.B,f.C),new());adjacent.TryAdd(Edge(f.C,f.A),new());
+        }
+        void Link(int a,int b,int index,bool add)
+        {
+            if(!adjacent.TryGetValue(Edge(a,b),out var set))return;
+            if(add)set.Add(index);else set.Remove(index);
+        }
+        void Links(Face f,int index,bool add)
+        {Link(f.A,f.B,index,add);Link(f.B,f.C,index,add);Link(f.C,f.A,index,add);}
+        for(int i=0;i<faces.Length;i++)if(!_discardedFaces.Contains(i))Links(faces[i],i,true);
+        bool Boundary(Vector3 a,Vector3 b)=>OnBoundary(a,b,origin)||boundaryEdge?.Invoke(a,b)==true;
+        Span<int> ids=stackalloc int[3];
+        foreach(int i in candidates)
+        {
+            var f=faces[i];var a=corners[f.A].Adjusted;var b=corners[f.B].Adjusted;var c=corners[f.C].Adjusted;
+            var cross=FaceCross(a,b,c);
+            double oldGrade=FloorGradeSquared(cross),oldAltitude=ProjectedAltitudeSquared(a,b,c,cross);
+            if(cross.Y<=0||oldGrade<=GradeThresholdSquared||oldAltitude>=ThinAltitudeSquared)continue;
+            ids[0]=f.A;ids[1]=f.B;ids[2]=f.C;
+            for(int e=0;e<3;e++)
+            {
+                int u=ids[e],v=ids[(e+1)%3],w=ids[(e+2)%3];
+                var pu=corners[u].Adjusted;var pv=corners[v].Adjusted;var pw=corners[w].Adjusted;
+                if(Boundary(pu,pv)||!adjacent.TryGetValue(Edge(u,v),out var incidence)||incidence.Count!=2||
+                    !incidence.Contains(i))continue;
+                int other=-1;foreach(int index in incidence)if(index!=i)other=index;
+                if(other<0||_discardedFaces.Contains(other)||!DirectedEdge(faces[other],v,u,out int d)||d==w)continue;
+                var pd=corners[d].Adjusted;
+                if(!Supported(u,pu)||!Supported(v,pv)||!Supported(w,pw)||!Supported(d,pd)||
+                    Boundary(pw,pd)||pw.DistanceSquaredTo(pd)>16f)continue;
+                var oldOther=FaceCross(pv,pu,pd);
+                if(oldOther.Y<=0||FloorGradeSquared(oldOther)>AllowedGradeSquared)continue;
+                var first=FaceCross(pv,pw,pd);var second=FaceCross(pw,pu,pd);
+                // Positive projected area on both replacement triangles
+                // proves the internal diagonal stays inside the same
+                // projected quadrilateral (no inverted or overlapping face).
+                if(first.Y<=0||second.Y<=0)continue;
+                double newGrade=Math.Max(FloorGradeSquared(first),FloorGradeSquared(second));
+                double newAltitude=Math.Min(ProjectedAltitudeSquared(pv,pw,pd,first),
+                    ProjectedAltitudeSquared(pw,pu,pd,second));
+                if(newGrade>AllowedGradeSquared||newGrade>=oldGrade*.75||
+                    newAltitude<=Math.Min(oldAltitude,ProjectedAltitudeSquared(pv,pu,pd,oldOther))*1.1)continue;
+                bool existing=false;
+                for(int j=0;j<faces.Length&&!existing;j++)
+                    if(j!=i&&j!=other&&!_discardedFaces.Contains(j)&&ContainsEdge(faces[j],w,d))existing=true;
+                if(existing||!MatchesProtectedFloorPatch(field,pv,pw,pd)||!MatchesProtectedFloorPatch(field,pw,pu,pd))continue;
+                Links(f,i,false);Links(faces[other],other,false);
+                faces[i]=new Face(v,w,d,first);faces[other]=new Face(w,u,d,second);
+                Links(faces[i],i,true);Links(faces[other],other,true);
+                break;
             }
         }
     }
