@@ -52,6 +52,7 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["cave-streaming-repair"]=(migrationScene,"cave-streaming-repair",new[]{"cave-streaming-repair-only"},false,false,360),
     ["cave-streaming-focused"]=(migrationScene,"cave-streaming-focused",new[]{"cave-streaming-focused-only"},false,false,360),
     ["cave-lifetime"]=(migrationScene,"cave-lifetime",new[]{"cave-lifetime-only"},false,false,180),
+    ["cave-worker-preparation"]=("res://tools/csharp/cave_worker_setup_check.tscn","cave-worker-preparation",new[]{"setup-checks"},false,false,180),
     ["cave-stopped-stream"]=(migrationScene,"cave-stopped-stream",new[]{"cave-stopped-stream-only"},false,false,360),
     ["cave-material-encoding"]=(migrationScene,"cave-material-encoding",new[]{"cave-material-encoding-only"},false,false,360),
     ["terrain-resource-scope"]=(migrationScene,"terrain-resource-scope",new[]{"terrain-resource-scope-only"},false,false,360),

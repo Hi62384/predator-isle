@@ -1,0 +1,131 @@
+{
+  "utc": "2026-12-06T23:46:28.5643134Z",
+  "assembly_identity": {
+    "hash_status": "On-disk PE module identity matches executed assembly",
+    "module_version_id": "f538101a-1d2a-40ef-98d0-649ca623d317",
+    "sha256": "d54382ed5e6122822bf90c010b48615d13637846208a2c001afec4bffc2d6c69"
+  },
+  "passed": true,
+  "checks": 3888692,
+  "display_server": "headless",
+  "measurements": {
+    "cases": [
+      {
+        "chunks": 2,
+        "large_normal_probe_disagreements": 0,
+        "legacy_bilinear_height_error_m": 3.5527136788005e-15,
+        "maximum_rim_error_m": 0.0,
+        "maximum_triangle_center_error_m": 0.0,
+        "maximum_vertex_error_m": 0.0,
+        "native_collision_error_m": 0.0,
+        "origin_cell": "(0, 0)",
+        "rendered_image": "",
+        "scenario": "flat",
+        "triangles": 16384,
+        "uncontrolled_generation_ms": 150.6861
+      },
+      {
+        "chunks": 3,
+        "large_normal_probe_disagreements": 0,
+        "legacy_bilinear_height_error_m": 0.931239433278314,
+        "maximum_rim_error_m": 3.70995257981122e-06,
+        "maximum_triangle_center_error_m": 2.42774985963479e-05,
+        "maximum_vertex_error_m": 3.81411518901587e-06,
+        "native_collision_error_m": 6.4849853515625e-05,
+        "origin_cell": "(0, 0)",
+        "rendered_image": "",
+        "scenario": "hillside",
+        "triangles": 122399,
+        "uncontrolled_generation_ms": 325.7976
+      },
+      {
+        "chunks": 2,
+        "large_normal_probe_disagreements": 0,
+        "legacy_bilinear_height_error_m": 0.556684891827381,
+        "maximum_rim_error_m": 1.9073486328125e-06,
+        "maximum_triangle_center_error_m": 2.87784896499943e-05,
+        "maximum_vertex_error_m": 1.9073486328125e-06,
+        "native_collision_error_m": 0.000263214111328125,
+        "origin_cell": "(0, 0)",
+        "rendered_image": "",
+        "scenario": "cliff",
+        "triangles": 123116,
+        "uncontrolled_generation_ms": 322.5996
+      },
+      {
+        "chunks": 4,
+        "large_normal_probe_disagreements": 79,
+        "legacy_bilinear_height_error_m": 1.72869003903206,
+        "maximum_rim_error_m": 7.61693809181452e-06,
+        "maximum_triangle_center_error_m": 4.7860317863524e-05,
+        "maximum_vertex_error_m": 7.6263677328825e-06,
+        "native_collision_error_m": 9.918212890625e-05,
+        "origin_cell": "(0, 0)",
+        "rendered_image": "",
+        "scenario": "mountain",
+        "triangles": 177743,
+        "uncontrolled_generation_ms": 463.8003
+      },
+      {
+        "chunks": 2,
+        "large_normal_probe_disagreements": 0,
+        "legacy_bilinear_height_error_m": 0.20115160098747,
+        "maximum_rim_error_m": 4.70521626994014e-07,
+        "maximum_triangle_center_error_m": 4.45253499492537e-06,
+        "maximum_vertex_error_m": 4.75865817861632e-07,
+        "native_collision_error_m": 1.28746032714844e-05,
+        "origin_cell": "(0, 0)",
+        "rendered_image": "",
+        "scenario": "coast",
+        "triangles": 75471,
+        "uncontrolled_generation_ms": 208.3067
+      },
+      {
+        "chunks": 2,
+        "large_normal_probe_disagreements": 0,
+        "legacy_bilinear_height_error_m": 0.556684891827395,
+        "maximum_rim_error_m": 1.89803540706635e-06,
+        "maximum_triangle_center_error_m": 0.0029629385098815,
+        "maximum_vertex_error_m": 1.90082937479019e-06,
+        "native_collision_error_m": 1.1444091796875e-05,
+        "origin_cell": "(163, 8)",
+        "rendered_image": "",
+        "scenario": "cliff-world",
+        "triangles": 123044,
+        "uncontrolled_generation_ms": 404.0007
+      },
+      {
+        "chunks": 4,
+        "large_normal_probe_disagreements": 78,
+        "legacy_bilinear_height_error_m": 1.72869003903207,
+        "maximum_rim_error_m": 7.62939453125e-06,
+        "maximum_triangle_center_error_m": 0.00210313498973846,
+        "maximum_vertex_error_m": 7.62939453125e-06,
+        "native_collision_error_m": 3.0517578125e-05,
+        "origin_cell": "(-167, 140)",
+        "rendered_image": "",
+        "scenario": "mountain-world",
+        "triangles": 177440,
+        "uncontrolled_generation_ms": 590.7989
+      }
+    ],
+    "portal_frontiers": {
+      "frontier_triangles": 1644,
+      "matching_wall_vertices": 200,
+      "native_floor_hits": 3,
+      "native_frontier_shapes": 2,
+      "origin_cell": "(0, 0)",
+      "rendered_image": ""
+    },
+    "portal_frontiers_world": {
+      "frontier_triangles": 1644,
+      "matching_wall_vertices": 224,
+      "native_floor_hits": 3,
+      "native_frontier_shapes": 2,
+      "origin_cell": "(163, 8)",
+      "rendered_image": ""
+    },
+    "scope": "Production adaptive portal mesh, canonical fine terrain seam, oriented triangle topology, native collision rays and backface-culled rendered views. Synthetic terrain cases isolate the reported mechanisms; this is not a claim of reproducing the user's exact screenshot or hardware performance."
+  },
+  "scope": "Isolated full expanded matrix after exact collinear terrain/cave-wall adjacency repair. Main runtime integration and rendered rerun are separate."
+}

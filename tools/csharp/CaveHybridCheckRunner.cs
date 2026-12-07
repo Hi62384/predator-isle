@@ -129,7 +129,7 @@ public partial class CaveHybridCheckRunner : Node3D
         foreach(var key in keys)
         {
             if(!field.has_chunk(key))continue;
-            using var arrays=mesher.build(field,key,2);if(arrays.Count==0)continue;
+            using var arrays=CaveTraversalSurface.BuildCollisionCell(field,mesher,key);if(arrays.Count==0)continue;
             var faces=arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();if(faces.Length==0)continue;
             var shape=new ConcavePolygonShape3D{BackfaceCollision=false};shape.SetFaces(faces);shapes.Add(shape);
             var body=new StaticBody3D{Position=(Vector3)key*64,CollisionLayer=1,CollisionMask=0};

@@ -1,0 +1,52 @@
+{
+  "completed_cohort": false,
+  "final_acceptance": false,
+  "reason": "Stopped to synchronize later CPU crossing-precision repair before final cohort; no conclusion for unvisited cases.",
+  "assembly_sha256": "93a8b6faf7e59dd2dc6e53e6c42eda349cd862f63dcfd4a6a847c7d01ea7c48d",
+  "source_manifest_sha256": "c544795706654500ca4bc5608a6f04167a28c4e447aacdc91ac410a8a2cf4397",
+  "shards": [
+    {
+      "shard": 0,
+      "completed_cases": [
+        "CAVE_QUALITY_CASE synthetic:0 seed=132837763 region=(-3, -2) routes=34 walking_metres=8768.5 deepest_floor=-175.1",
+        "CAVE_QUALITY_CASE synthetic:4 seed=708163837 region=(-3, -5) rejected=inactive_geology",
+        "CAVE_QUALITY_CASE synthetic:8 seed=308136598 region=(3, -2) routes=48 walking_metres=13916.0 deepest_floor=-338.5",
+        "CAVE_QUALITY_CASE synthetic:12 seed=291160852 region=(1, -6) routes=31 walking_metres=8903.2 deepest_floor=-136.5",
+        "CAVE_QUALITY_CASE synthetic:16 seed=904761769 region=(6, -3) routes=37 walking_metres=10683.6 deepest_floor=-148.2"
+      ],
+      "failures": [],
+      "log": "traversal-shard-0-before-final-crossing-sync.log",
+      "log_sha256": "c70df7aa54a49f9f9c51a89b3a8f149332539d787e25dde62c931263b0cc3ff0"
+    },
+    {
+      "shard": 1,
+      "completed_cases": [
+        "CAVE_QUALITY_CASE synthetic:1 seed=1895931209 region=(-7, 5) routes=47 walking_metres=12824.7 deepest_floor=187.6",
+        "CAVE_QUALITY_CASE synthetic:5 seed=714656869 region=(8, 0) rejected=inactive_geology",
+        "CAVE_QUALITY_CASE synthetic:9 seed=1912140507 region=(4, -1) routes=66 walking_metres=19046.9 deepest_floor=-137.3"
+      ],
+      "failures": [],
+      "log": "traversal-shard-1-before-final-crossing-sync.log",
+      "log_sha256": "5a7aa36b47988535eb14d43cd2b31bd4440e5c8ee4c90785a631cb00d5bf7be5"
+    },
+    {
+      "shard": 2,
+      "completed_cases": [
+        "CAVE_QUALITY_CASE synthetic:2 seed=112501078 region=(8, 1) routes=82 walking_metres=26216.5 deepest_floor=987.4",
+        "CAVE_QUALITY_CASE synthetic:6 seed=2092322397 region=(7, -3) routes=49 walking_metres=13859.2 deepest_floor=1446.1"
+      ],
+      "failures": [],
+      "log": "traversal-shard-2-before-final-crossing-sync.log",
+      "log_sha256": "25ba4a92ea156b9d17c635a140603ee5236ec216f70638566a11d9ced84ff3c7"
+    },
+    {
+      "shard": 3,
+      "completed_cases": [
+        "CAVE_QUALITY_CASE synthetic:3 seed=1747082241 region=(-5, 6) routes=89 walking_metres=29392.6 deepest_floor=-348.5"
+      ],
+      "failures": [],
+      "log": "traversal-shard-3-before-final-crossing-sync.log",
+      "log_sha256": "2a5677cd725c6c3a920e927b3fadf3e710f36487a9748eb87af37a12934da026"
+    }
+  ]
+}

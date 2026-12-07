@@ -34,7 +34,8 @@ internal sealed class CaveDecoratedTraversalProducts:IDisposable
         registry=configuration.Get("biome_regions").As<Resource>();
     }
 
-    internal Vector3[] Build(Vector3I key)
+    internal Vector3[] Build(Vector3I key)=>CaveTraversalSurface.WithCellMode(field,key,()=>BuildProduct(key));
+    private Vector3[] BuildProduct(Vector3I key)
     {
         var vertices=new List<Vector3>();
         var owner=new Vector2I((int)Math.Floor(key.X/24d),(int)Math.Floor(key.Z/24d));

@@ -216,3 +216,65 @@ Source-level repairs since a6a049b (not yet executable validation):
 - Streaming: retain the current authoritative local bundle during its near-entrance publication when a complete regional result arrives. Retain the full result in the cache and promote when publication finishes or the actor leaves local coverage. Avoid duplicate forecast compilation and prevent background halo work competing with the first local scope under surface demand.
 
 These changes do not by themselves prove the entrance latency or rendered quality gates pass. New bakes, strict collision/mesh checks, rendered and software-Vulkan tests remain required.
+
+## Fifth integration checkpoint
+
+Verified continuation checkpoints now use `dev/cave-overhaul-continuation`,
+forked after `ab542d4`. The original development branch continues to receive
+concurrent work; its additional changes are reviewed and integrated separately.
+Both histories remain available. Main remains the requested final target.
+
+The translated mixed terrain/wall opening now passes the full strict matrix:
+3,888,692 headless assertions and 3,888,710 rendered assertions. An exactly
+collinear terrain triplet can border a real underground wall face. Splitting
+that existing face at its intermediate vertex preserves its geometric patch
+and winding without moving any boundary vertex. The repair stays restricted
+to real wall neighbors and does not discard newly split wall faces during
+later terrain-only cleanup. Portal geometry revision 5 rejects prior cached
+topology. The full fixed terrain cases, translated openings, exact frontier
+faces and native collision checks remain active.
+
+The combined immutable checkpoint assembly passes 3,888,692 boundary checks,
+5,523 streaming checks, 304 worker-preparation checks and 30 stopped-stream
+ownership checks. Its C# runtime and runner both build with warnings treated
+as errors. The cohort receipt merger passes all 40 adversarial/valid scenarios
+and applies 1,123 checks to a complete synthetic receipt merge.
+
+The merged Mobile Vulkan suite passes 12,182 checks, including the concurrent
+branch's cancellation-registration, queue-pruning and buffer-growth repairs.
+This is still software-adapter correctness evidence. Hardware throughput and
+the final morphology source require their own acceptance runs.
+
+Live worker initialization was an unmeasured dispatch stall: the first direct
+setup consumed 333.5 ms of main-thread CPU, with 63.7–104.2 ms elapsed in repeated
+setups. One demand-driven background preparation now shares the existing cave
+worker allowance, yields to waiting native collision, and joins before its
+input owners are released. Its 304-check integration fixture covers actual
+zero/single-slot admission, native collider priority, pending/finished
+cancellation, disposal and exact full-cell parity. Cold admission varied
+between the retained runs; no full-game throughput improvement is inferred
+from setup-only probes. See `WORKER_PREPARATION.md`.
+
+Independent Linux and Windows jobs at commit `53bcacc` captured all fixed
+revision-4 payloads with synchronous/sliced/restarted and reversed-order
+checks. The exact platform-specific cohorts replace the deliberately retired
+geology-first hashes. Both production `(0,0)` and `(-1,0)` differ across the
+measured platforms, so selection remains strict about OS, architecture,
+engine and .NET runtime. The entire capture reports and executed identities
+are retained. Their determinism gates supplement final physical traversal
+and rendering acceptance; they do not replace them. All 15 locally generated
+revision-4 startup files also match the independent CI rebuild byte for byte.
+
+The actual shallow, mid-depth, terminal-deep and deep-chamber game captures
+are complete. They show continuous surfaces after settlement, but the chamber
+and passage sections remain too smooth and uniform for the requested quality.
+The formation audit confirms a legacy mismatch: geology 4 receives no
+formations, and existing decoration protection treats broad hybrid excavation
+volumes as protected player routes. A bounded non-route morphology/formation
+repair is being tested separately. Terrain-sampling allocation optimizations
+are also under exact-parity validation and are not included in this checkpoint.
+
+This remains a recovery checkpoint. Complete final decorated traversal,
+natural rendered variety, final versioned bakes, unchanged live latency and
+frame-time gates, repeat visits, final editor restart/teardown and full CI must
+be completed. No merge to main has occurred.

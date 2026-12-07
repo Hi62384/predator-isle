@@ -84,6 +84,9 @@ public partial class CaveWorkload : RefCounted
     // Offline callers keep their own copy unless they explicitly opt in.
     internal bool ShareImmutableTerrainSettings{get;set;}
     internal bool CaptureGenerationDiagnostics{get;set;}
+    internal Action<string>? ConfigurationPhase{get;set;}
+    private void ConfigurationCheckpoint(string phase)
+    {ConfigurationPhase?.Invoke(phase);CaveJobCancellation.Checkpoint();}
     private bool ownsConfiguredResources,released;
     private TerrainResourceScope? configuredResources;
     internal void CancelDiscovery()
@@ -117,14 +120,20 @@ public partial class CaveWorkload : RefCounted
     }
     public bool configure(Resource terrain_settings, Resource caves, long seed_value, double water)
     {
+        CaveJobCancellation.Checkpoint();
         if (caves == null || caves.Call("validation_errors").AsGodotArray().Count > 0) return false;
+        ConfigurationCheckpoint("validation");
         ReleaseConfiguredResources();ownsConfiguredResources=true;
         configuredResources=new TerrainResourceScope();
         configuredResources.Retain(terrain_settings);configuredResources.Retain(caves);
+        ConfigurationCheckpoint("retain_sources");
         mapSignature=null;_water_cache.Clear();discovery=null;
         configuration = configuredResources.Retain(caves.DuplicateDeep(Resource.DeepDuplicateMode.All)); _seed = seed_value; _regions = new();
+        ConfigurationCheckpoint("copy_cave_configuration");
         var nativeBuilder=new TerrainMeshBuilder{settings=ShareImmutableTerrainSettings?terrain_settings:terrain_settings.DuplicateDeep(Resource.DeepDuplicateMode.All),world_seed=seed_value,water_level=water};
-        nativeBuilder._configure_noise();builder=nativeBuilder;
+        builder=nativeBuilder;ConfigurationCheckpoint("terrain_builder_constructor");
+        nativeBuilder._configure_noise();
+        ConfigurationCheckpoint("terrain_noise_configuration");
         network = new CaveNetwork(); network.configure(Height, new Callable(builder, "get_water_surface_height"), seed_value, CaveDepthLimit.FromSettings(configuration));
         network.EntrancesPerRegion=Math.Clamp((int)Number("entrances_per_region"),1,24);
         network.BranchDensity=Number("underground_branch_density");
@@ -135,6 +144,7 @@ public partial class CaveWorkload : RefCounted
         var guard = new CaveInsectEntryGuard(); guard.configure(builder); _insect_guard = guard; network.access_admission = new Callable(guard, "clear_access");
         var colony = new CaveColonyNetwork(); colony.configure(builder, configuration, network); _colony = colony;
         network.region_context = new Callable(_colony, "context"); network.region_decorator = new Callable(_colony, "decorate");
+        ConfigurationCheckpoint("network_and_access");
         _biomes = new CaveBiomeRegions(); _biomes.configure(builder, Registry, seed_value); _magma_heat = null;
         foreach (var item in Registry.Get("definitions").AsGodotArray())
         {
@@ -144,7 +154,9 @@ public partial class CaveWorkload : RefCounted
         }
         _biomes.geometry_provider = Callable.From<D, D>(region => Features.decorate(region, configuration, _seed, Height, _magma_heat));
         network.region_finalizer = new Callable(_biomes, "decorate");
+        ConfigurationCheckpoint("biomes_and_heat");
         field = new PortalCaveField { RoundEntrance = true, maximum_depth = CaveDepthLimit.FromSettings(configuration), minimum_roof = Number("minimum_rock_cover_metres") };
+        ConfigurationCheckpoint("field_constructor");
         bundle_key = new(int.MaxValue, int.MaxValue); compiledBundleId=-1; unstampedBundle=null; return true;
     }
     public D discover(Vector2I cell)
@@ -231,9 +243,10 @@ public partial class CaveWorkload : RefCounted
     }
     // The baked surface carries the same material channels, frontiers and collision as a streamed portal.
     internal static string EntrancePath(Vector3 mouth) => $"res://data/caves/entrance_{Mathf.RoundToInt(mouth.X)}_{Mathf.RoundToInt(mouth.Z)}.res";
-    // Revision 2 uses the canonical clamped empty-bin portal field for
-    // both CPU extraction and GPU frontier parity. Reject old baked cells.
-    internal const int EntranceGeometryRevision=4;
+    // Revision 5 preserves exact translated terrain/wall junctions when
+    // a collinear canonical rim vertex splits an adjacent wall triangle.
+    // Reject cached topology from before that repair.
+    internal const int EntranceGeometryRevision=5;
     internal static bool HasCurrentEntranceGeometry(Resource resource)
     {
         var revision=resource.GetMeta("geometry_revision",0);

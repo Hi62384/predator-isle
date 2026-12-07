@@ -1,0 +1,4 @@
+cave-streaming-overhaul: PASS; sampled private peak 387.5 MiB
+cave-canonical-boundary: PASS; sampled private peak 564.2 MiB
+cave-stopped-stream: PASS; sampled private peak 305.9 MiB
+Stopped cave stream ownership checks passed: 30

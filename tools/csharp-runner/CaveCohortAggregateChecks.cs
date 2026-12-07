@@ -58,6 +58,7 @@ internal static class CaveCohortAggregateChecks
         Reject("failed floor facet", n => Collisions(n[0])[0]!["collision_floor_facet_grade"]!["max"] = .3);
         Reject("mismatched physical route distance", n => Collisions(n[0])[0]!["route_length_m"] = 500);
         Reject("omitted decoration collision", n => Collisions(n[0])[0]!["decoration_owner_chunks"] = 0);
+        Reject("omitted canonical terrain boundary", n => Collisions(n[0])[0]!["canonical_surface_extracted_chunks"] = 0);
         Reject("reduced decoration density", n => Collisions(n[0])[0]!["decoration_products"]!["formation_density"] = 0);
         Reject("omitted roof-cover case", n => ((JsonArray)Quality(n[0])["rock_cover_and_geometric_opening_cases"]!).RemoveAt(0));
         Console.WriteLine($"cave-cohort-aggregate --self-test: PASS ({checks} acceptance/rejection scenarios; {complete.Checks} checks in complete merge)");
@@ -143,6 +144,7 @@ internal static class CaveCohortAggregateChecks
         ["per_route"] = new JsonArray(new JsonObject { ["from"] = "start", ["to"] = "end", ["sample_positions"] = 301, ["length_m"] = 600 }),
         ["collision_floor_offset_m"] = Distribution(903, 0, 0), ["collision_floor_grade"] = Distribution(300, 0, .2),
         ["collision_floor_facet_grade"] = Distribution(903, 0, .2), ["extracted_chunks"] = 10, ["decoration_owner_chunks"] = 50,
+        ["canonical_surface_extracted_chunks"]=2,["interior_extracted_chunks"]=8,
         ["decoration_products"] = new JsonObject { ["unique_owner_cells"] = 50, ["nonempty_owner_cells"] = 5,
             ["geological_collision_triangles"] = 100, ["biome_collision_triangles"] = 10, ["formation_density"] = .75, ["adjacent_owner_reach_m"] = 64 }
     };

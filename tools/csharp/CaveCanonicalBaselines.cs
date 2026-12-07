@@ -7,13 +7,13 @@ using D=Godot.Collections.Dictionary;
 
 namespace PredatorIsle.Checks;
 
-/// <summary>Complete original-e6 payloads, independently executed on each supported platform.</summary>
+/// <summary>Complete traversal revision 4 payloads independently captured on each supported platform.</summary>
 internal static class CaveCanonicalBaselines
 {
-    internal const string OriginalCommit="e6cee6926a680ca4d77893204673d366150698a2";
+    internal const string LayoutCommit="53bcacc32126c08368520b8ac54d4a06cc8be647";
     private const string VerifiedEngine="4.6.1-stable/official@14d19694e0c88a3f9e82d899a0400f27a24c176e";
     private const string VerifiedRuntime="8.0.34";
-    private const string ProbeSha256="A92F70FD29E8563D4A3B8C740784B9F0EB448A5901385654EA3A264266C825AC";
+    private const string ProbeSha256="99FBC8CD667012FDB4C7789534A8FB935072536D64F368E8C7949DC44F1D6A5C";
 
     internal readonly record struct Platform(string OperatingSystem,string Architecture,string Engine,string Runtime)
     {
@@ -38,48 +38,53 @@ internal static class CaveCanonicalBaselines
     internal sealed class Cohort
     {
         internal Platform Identity { get; }
-        internal Payload Synthetic { get; }=new(new(-1,1),133812,
-            "0F3465BEF1379B894B9452AFC0865B8138E5E632F0316363C3ED149991CD487F");
+        internal Payload Synthetic { get; }=new(new(-1,1),76240,
+            "AA19E273A0CBC1E1879E0BF9FB266D710A83E6BCBDE01912A98199DD39116422");
         private readonly Payload[] production;
         internal ReadOnlySpan<Payload> Production=>production;
         private readonly string source,assemblySha256,moduleVersionId,reportSha256;
 
-        internal Cohort(Platform identity,string originSha256,string source,string assemblySha256,string moduleVersionId,string reportSha256)
+        internal Cohort(Platform identity,Payload[] production,string source,string assemblySha256,string moduleVersionId,string reportSha256)
         {
             Identity=identity;this.source=source;this.assemblySha256=assemblySha256;
             this.moduleVersionId=moduleVersionId;this.reportSha256=reportSha256;
-            production=new[]{
-                new Payload(new(0,0),172428,originSha256),
-                new Payload(new(-1,0),266640,"10F799A658B71E53BC01661D5F6EC64F7EDBBFF8F2DDBC55D5F4A575A467AAF2"),
-                new Payload(new(-1,1),154112,"6CC769CF367103ABC3AEFC7C5FD9688E8FCBFE9B82019CB5545B99DCB4E95424")};
+            if(production.Length!=3||production.Select(value=>value.Region).Distinct().Count()!=3)
+                throw new ArgumentException("Canonical production cohort must retain all three distinct fixed regions",nameof(production));
+            this.production=(Payload[])production.Clone();
         }
 
         internal D Evidence()=>new(){["platform_key"]=Identity.ToString(),
             ["os"]=Identity.OperatingSystem,["architecture"]=Identity.Architecture,
-            ["engine"]=Identity.Engine,["runtime"]=Identity.Runtime,["original_commit"]=OriginalCommit,
-            ["original_source"]=source,["original_assembly_sha256"]=assemblySha256,
-            ["original_module_version_id"]=moduleVersionId,["original_report_sha256"]=reportSha256,
-            ["verification_report"]="docs/terrain-repair/canonical-layout-platform-verification.json",
+            ["engine"]=Identity.Engine,["runtime"]=Identity.Runtime,["layout_commit"]=LayoutCommit,
+            ["algorithm_revision"]=4,["capture_workflow_run"]=47718197623L,
+            ["capture_assembly_sha256"]=assemblySha256,
+            ["capture_module_version_id"]=moduleVersionId,["capture_report_sha256"]=reportSha256,
+            ["verification_report"]=source,
             ["probe_sha256"]=ProbeSha256,["synthetic_sha256"]=Synthetic.Sha256,["synthetic_payload_bytes"]=Synthetic.Bytes};
     }
 
     private static Platform VerifiedPlatform(string operatingSystem)=>new(operatingSystem,"X64",VerifiedEngine,VerifiedRuntime);
 
-    // Both original-e6 processes passed strictly, and each candidate matched its
-    // own platform's original complete bytes. Only production (0,0) differs
-    // across platforms. These are not interchangeable acceptable hash values.
-    private static readonly Cohort Linux=new(VerifiedPlatform("Linux"),
-        "C330EC885BB63446D2B125B4BE4011814FD4853DA2CBD920D9446AC9FB877931",
-        "local canonical-layout-v2/runtime/original-e6/payload/report.json",
-        "096aeba35225ec014510c28561b791ad9d9dfe95c1b5357f4e08a5e79cedf05f",
-        "09b71f14-b463-4fad-a49d-5e6ceccbac71",
-        "fbfbcccb8b3ec978e132f992b0ea8429667d1a4c6e52755db731a566fdb66602");
-    private static readonly Cohort Windows=new(VerifiedPlatform("Windows"),
-        "DCB33C9744005C537A0816F1B50A04C841AEE4E5838BCE583D9B525E1FDC4A03",
-        "GitHub artifact 15478797228 original-e6/payload/report.json",
-        "85794459590a5ccf18927e76c3aeccc40abd2b9f73ff3a48b1b479bb4d0b622e",
-        "f5205442-35e6-43b1-8d62-6bfcb6ba0116",
-        "20977c38105b31831a410f05fcc2d3e81654a728b8fb69a3863b436ad684043c");
+    // Independent Linux and Windows jobs verify synchronous/sliced/restarted
+    // and reversed-order payload identity. Both (0,0) and (-1,0) differ across
+    // platforms; each exact cohort is bound to its measured runtime identity.
+    // Final mesh, collision, rendered and timing acceptance remain separate.
+    private static readonly Cohort Linux=new(VerifiedPlatform("Linux"),new[]{
+        new Payload(new(0,0),124228,"C024337C07AAD086CF8911450163925231BEE90933164E52F25CF8932F11D0DE"),
+        new Payload(new(-1,0),156576,"00FCC23C37404F239FC048DC168698522AA6DEBF933B0FAA67813D4678D3B721"),
+        new Payload(new(-1,1),108288,"F9CB7A03B35F93ADAD3A279017CE20172A60E18FDA2275524FD5675E464E5589")},
+        "docs/caves/evidence/overhaul/layout-capture-linux.json",
+        "74428073de9f5707e293d9ae180ac6d3c896bd0376141b0c9d2525c99c337b43",
+        "f87b4df6-8f6f-4bab-83bf-ed8be88d9f6b",
+        "71a608478c696fc1e12ef780e6b2415a79ddb5c254e6af3426f679de7d53f67d");
+    private static readonly Cohort Windows=new(VerifiedPlatform("Windows"),new[]{
+        new Payload(new(0,0),124232,"5C199A48D9F15DDA84B9546BEF03438E30E41EA56C4F8AD336A9A8DE7ECF75C8"),
+        new Payload(new(-1,0),156576,"E7BB80CEB11628518B7D9AACBFDFDD12DD748655F00D902102F7D89229886237"),
+        new Payload(new(-1,1),108288,"F9CB7A03B35F93ADAD3A279017CE20172A60E18FDA2275524FD5675E464E5589")},
+        "docs/caves/evidence/overhaul/layout-capture-windows.json",
+        "2a79e62b5d351e283ccafb024b6735372c943e098af34fa27c5f43c3391cdf15",
+        "ef87af42-9c95-41af-bbd4-fcf1653d3aef",
+        "0ded61e84dae2df3f3b40d4e90087f8032b3c854190b2c0a29a2853b29c2e4aa");
 
     internal static Platform CurrentPlatform()
     {
@@ -94,7 +99,7 @@ internal static class CaveCanonicalBaselines
         if(platform==Linux.Identity)return Linux;
         if(platform==Windows.Identity)return Windows;
         throw new InvalidOperationException("Unsupported canonical cave baseline platform: "+platform+
-            ". Independently execute original "+OriginalCommit+" on this platform before adding an expected cohort.");
+            ". Independently capture layout "+LayoutCommit+" on this platform before adding an expected cohort.");
     }
 
     internal static D CheckSelector(Action<bool,string> require)
@@ -117,6 +122,9 @@ internal static class CaveCanonicalBaselines
         require(a.MatchesHash(a.Sha256,a.Bytes)&&b.MatchesHash(b.Sha256,b.Bytes),"Measured canonical hashes failed their exact platform checks");
         require(!a.MatchesHash(b.Sha256,b.Bytes)&&!b.MatchesHash(a.Sha256,a.Bytes),
             "A canonical check accepted the other platform's (0,0) hash");
+        require(!linux.Production[1].MatchesHash(windows.Production[1].Sha256,windows.Production[1].Bytes)&&
+            !windows.Production[1].MatchesHash(linux.Production[1].Sha256,linux.Production[1].Bytes),
+            "A canonical check accepted the other platform's (-1,0) hash");
         require(!a.MatchesHash(a.Sha256,a.Bytes+1),"Canonical payload byte length was not checked");
         string[] malformed={"",new string('0',63),new string('G',64)};
         foreach(string hash in malformed)
@@ -127,6 +135,7 @@ internal static class CaveCanonicalBaselines
         }
         return new D{["supported_platform_keys"]=new A{linux.Identity.ToString(),windows.Identity.ToString()},
             ["unsupported_keys_rejected"]=unsupported.Length,["malformed_hashes_rejected"]=malformed.Length,
-            ["cross_platform_origin_hashes_rejected"]=true,["payload_length_mismatch_rejected"]=true};
+            ["cross_platform_origin_hashes_rejected"]=true,["platform_specific_regions_checked"]=2,
+            ["payload_length_mismatch_rejected"]=true};
     }
 }

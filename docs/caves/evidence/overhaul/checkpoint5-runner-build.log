@@ -1,0 +1,9 @@
+  Determining projects to restore...
+  Restored /workspace/scratch/85c85a610656/runtime/checkpoint5-project/tools/csharp-runner/PredatorIsle.Checks.csproj (in 87 ms).
+  PredatorIsle.Checks -> /workspace/scratch/85c85a610656/runtime/checkpoint5-project/tools/csharp-runner/bin/Debug/net8.0/PredatorIsle.Checks.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.23

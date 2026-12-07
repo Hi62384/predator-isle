@@ -286,6 +286,9 @@ internal static class CaveCohortAggregate
             Long(facets, "count") > 0 && Number(facets, "max") <= grade + tolerance + 1e-9 && Long(c, "failed_facet_count") == 0,
             "Final collision samples or facets exceed the unchanged walking grade.");
         check(Long(c, "extracted_chunks") > 0 && Long(c, "decoration_owner_chunks") > 0, "Final rock or adjacent decoration owners were not extracted.");
+        check(Long(c,"canonical_surface_extracted_chunks")>0&&Long(c,"interior_extracted_chunks")>=0&&
+            Long(c,"canonical_surface_extracted_chunks")+Long(c,"interior_extracted_chunks")==Long(c,"extracted_chunks"),
+            "Final route coverage omitted the production canonical terrain boundary or has inconsistent cell modes.");
         var decoration = Object(c, "decoration_products");
         check(Long(decoration, "unique_owner_cells") > 0 && Long(decoration, "nonempty_owner_cells") >= 0 &&
             Long(decoration, "nonempty_owner_cells") <= Long(decoration, "unique_owner_cells") &&

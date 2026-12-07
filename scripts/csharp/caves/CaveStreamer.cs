@@ -49,6 +49,8 @@ public partial class CaveStreamer : Node3D
     private readonly CaveRegionProductCache regionProductCache=new();
     private readonly bool regionReuseEnabled=!OS.GetCmdlineUserArgs().Contains("disable-cave-region-reuse");
     private readonly CaveCompiledFields compiledFields=new();
+    private readonly CaveWorkerPreparation workerPreparation=new();
+    private bool workerPreparationFailed;
     public long compiled_field_cache_hits=>compiledFields.Hits;
     public long compiled_field_builds=>compiledFields.Compiles;
     public long discovery_cache_bytes=>discoveryCache.ResidentBytes;
@@ -151,7 +153,7 @@ public partial class CaveStreamer : Node3D
     private static Vector2I Region(Vector3 point)=>new((int)Math.Floor(point.X/1536.0),(int)Math.Floor(point.Z/1536.0));
     public void initialize(Node3D terrain_node)
     {
-        stopped=false;discoveryCache.Clear();compiledFields.Clear();meshCache.Clear();motion.Reset();host=terrain_node;
+        stopped=false;workerPreparationFailed=false;discoveryCache.Clear();compiledFields.Clear();meshCache.Clear();motion.Reset();host=terrain_node;
         ResetPartitionReadiness();
         interestBundleId=-1;confirmedUnderground=false;groundSamplePosition=Vector2.Inf;lastInterestFrame=ulong.MaxValue;
         configuration=host.Get("cave_settings").As<Resource>().DuplicateDeep(Resource.DeepDuplicateMode.All);
@@ -327,7 +329,7 @@ public partial class CaveStreamer : Node3D
             if(_jobs.TryGetValue(pair.Key,out var value)&&value.AsGodotDictionary()["kind"].AsString()=="prefetch")
                 pair.Value.Cancel();
     }
-    public int job_count()=>_jobs.Count+parentCollision.Running+(ringCutBatch is {IsCompleted:false}?1:0)+
+    public int job_count()=>_jobs.Count+workerPreparation.RunningCount+parentCollision.Running+(ringCutBatch is {IsCompleted:false}?1:0)+
         (initialUpload?.GroundBatch is {IsCompleted:false}?1:0);
     internal void RetainRegionalProducts(CaveWorkload work)
     {
@@ -389,8 +391,43 @@ public partial class CaveStreamer : Node3D
     public CaveWorkload? worker()
     {
         if(stopped)return null;
+        CollectPreparedWorker();
         if(_idle.Count>0){var value=_idle[^1].As<CaveWorkload>();_idle.RemoveAt(_idle.Count-1);return value;}
-        var work=new CaveWorkload{ComputePipeline=caveCompute,ShareImmutableTerrainSettings=true,PublishLocalEntrances=true,IndexLiveMeshes=true,CompiledFields=compiledFields};if(!work.configure(host!.Get("_settings_snapshot").As<Resource>(),configuration!,host.Get("world_seed").AsInt64(),host.Get("water_level").AsDouble())){work.Dispose();return null;}work.network.TrackRegionPayloadBytes=regionReuseEnabled;return work;
+        // Explicit offline/test acquisition is synchronous. Gameplay admission
+        // below prepares the same private worker under its shared slot budget.
+        return CaveWorkerPreparation.Create(WorkerPreparationRequest());
+    }
+    private CaveWorkerPreparation.Request WorkerPreparationRequest()=>new(
+        host!.Get("_settings_snapshot").As<Resource>(),configuration!,
+        host.Get("world_seed").AsInt64(),host.Get("water_level").AsDouble(),
+        ComputePipeline:caveCompute,CompiledFields:compiledFields,
+        TrackRegionPayloadBytes:regionReuseEnabled,CaptureDiagnostics:DiagnosticsEnabled);
+    internal CaveWorkload? AcquireStreamingWorker(long preparationLimit)
+    {
+        if(stopped)return null;
+        CollectPreparedWorker();
+        if(job_count()>=preparationLimit)return null;
+        if(_idle.Count>0)
+        {
+            var work=_idle[^1].As<CaveWorkload>();_idle.RemoveAt(_idle.Count-1);return work;
+        }
+        // A collision product already waiting to attach must get its native
+        // lane before another worker is constructed for later generation.
+        if(workerPreparationFailed||workerPreparation.HasPending||
+            parentCollision.HasPending&&parentCollision.Running==0)return null;
+        ulong started=DiagnosticsEnabled?Time.GetTicksUsec():0;
+        // Capture Node-owned settings on the main thread. The background task
+        // owns only immutable inputs and its new worker until collection.
+        if(workerPreparation.TryStart(WorkerPreparationRequest())&&DiagnosticsEnabled)
+            pipelineDiagnostics.Record("worker_setup_admission",(Time.GetTicksUsec()-started)/1000.0);
+        return null;
+    }
+    private void CollectPreparedWorker()
+    {
+        if(!workerPreparation.TryTake(out var work,out string failure))return;
+        if(work is not null)_idle.Add(work);
+        if(failure.Length>0&&!stopped)
+        {workerPreparationFailed=true;last_error="Cave worker preparation failed: "+failure;}
     }
     public int dispatch_allowance(long terrain_free_slots,long cave_jobs,bool terrain_waiting)=>dispatch_allowance(terrain_free_slots,cave_jobs,terrain_waiting,4,1);
     public int dispatch_allowance(long terrain_free_slots,long cave_jobs,bool terrain_waiting,long total_workers,long reserved_cave_lanes=1)
@@ -459,7 +496,7 @@ public partial class CaveStreamer : Node3D
         if(localMapCache.TryGet(cacheKey,out var cached)&&cached.TryGetValue("authoritative_regions",out var coverage)&&
             owners.All(owner=>coverage.AsGodotDictionary().ContainsKey(owner)))
         {_bundle=cached;_last_plan=Vector3.Inf;_surface_poll_usec=0;return;}
-        var work=worker();if(work is null)return;
+        var work=AcquireStreamingWorker(freeSlots);if(work is null)return;
         ImportCachedRegions(work,Region(point));
         localMapPending=true;localDiscoveryOwners.Clear();localDiscoveryOwners.UnionWith(owners);
         StartJob(new D{["kind"]="authoritative-local",["generation"]=_generation,["key"]=focus,
@@ -794,7 +831,7 @@ public partial class CaveStreamer : Node3D
         if(parentCollision.Dispatch(allowance))allowance--;
         if(allowance>0&&!entranceBuildUrgent&&!interestPending&&NeedsInterestCompilation)
         {
-            var work=worker();
+            var work=AcquireStreamingWorker(terrain_free_slots);
             if(work!=null)
             {
                 var map=_bundle;
@@ -803,6 +840,9 @@ public partial class CaveStreamer : Node3D
                 interestPending=true;allowance--;
             }
         }
+        // Membership may have admitted worker setup without starting a job.
+        // Recount that lane before a leased discovery worker can resume.
+        allowance=Math.Min(allowance,dispatch_allowance(terrain_free_slots,job_count(),surfaceDemand,workerCount,caveLanes));
         while(allowance>0&&_ready.Count<8)
         {
             // A player already underground needs the cell containing them
@@ -828,12 +868,12 @@ public partial class CaveStreamer : Node3D
             else if(!discoverNow&&!parallelPending&&!portalPending)
             {pendingIndex=InteriorDispatchIndex(allowance,point);if(pendingIndex<0)break;}
             var resuming=discoverNow&&parkedDiscoveryWorker is not null;
-            var work=resuming?parkedDiscoveryWorker:worker();
+            var work=resuming?parkedDiscoveryWorker:AcquireStreamingWorker(terrain_free_slots);
             if(resuming){parkedDiscoveryWorker=null;discovery_worker_resumes++;
                 foreach(var pair in discoveryRegionsReady.ToArray())
                     if(work!.network.ImportCompletedRegion(pair.Key,pair.Value))discoveryRegionsReady.Remove(pair.Key);
             }
-            if(work==null){last_error="Invalid cave worker configuration";return;}
+            if(work is null)break;
             if(discoverNow)ImportCachedRegions(work,_region);
             var result=new A();long generation=_generation;var job=new D{["work"]=work,["result"]=result,["generation"]=generation,["kind"]=discoverNow?"discovery":"mesh"};Func<D> execute;
             if(discoverNow)
@@ -929,7 +969,7 @@ public partial class CaveStreamer : Node3D
                 bool needsLocalMap=NeedsProvisionalMap(key);
                 if(cachedRegion is not null&&!needsLocalMap)continue;
                 if(!discoveryRegionsStarted.Add(key))continue;
-                var work=worker();if(work is null){discoveryRegionsStarted.Remove(key);break;}
+                var work=AcquireStreamingWorker(terrain_free_slots);if(work is null){discoveryRegionsStarted.Remove(key);break;}
                 var results=new A();
                 StartJob(new D{["kind"]="discovery-region",["generation"]=_generation,["work"]=work,["result"]=results,["region"]=key},()=>
                 {
@@ -952,6 +992,7 @@ public partial class CaveStreamer : Node3D
     }
     public void collect()
     {
+        CollectPreparedWorker();
         parentCollision.Collect();
         if(parentCollision.LastError.Length>0)last_error=parentCollision.LastError;
         bool trace=OS.GetCmdlineUserArgs().Contains("trace");
@@ -1025,7 +1066,7 @@ public partial class CaveStreamer : Node3D
                         work.network._regions.ContainsKey(targetRegion)&&NeedsProvisionalMap(targetRegion)&&
                         provisionalRegionMapsBuilding.Add(targetRegion))
                     {
-                        var localWork=worker();
+                        var localWork=AcquireStreamingWorker(auxiliaryWorkerLimit);
                         if(localWork is not null)
                         {
                             var localResult=new A();var localProduct=work.network._regions[targetRegion].AsGodotDictionary();
@@ -1506,6 +1547,10 @@ public partial class CaveStreamer : Node3D
         ResetPartitionReadiness();
         mouthReservations.Clear();reservationBundle=null;
         foreach(var cancellation in jobCancellation.Values)cancellation.Cancel();
+        // Join worker construction before releasing its captured settings,
+        // compiled-field cache or compute owner. Unclaimed workers are owned
+        // and disposed by the preparation helper.
+        workerPreparation.CancelAndJoin();
         CancelCellUpload();stagedCellUpload?.Dispose();stagedCellUpload=null;
         CancelInitialUpload();
         CancelRingRebind();
@@ -2299,7 +2344,7 @@ public partial class CaveStreamer : Node3D
         int workerLimit=(int)host!.Get("worker_count").AsInt64();
         int forecastSlots=Math.Max((int)Math.Min(int.MaxValue,auxiliaryWorkerLimit),workerLimit>2?workerLimit-1:0);
         if(!NeedsForecastWorker(point)||job_count()>=forecastSlots)return;
-        var work=worker();
+        var work=AcquireStreamingWorker(forecastSlots);
         if(work==null)return;
         // Adjacent 3x3 halos overlap substantially. A forecast previously
         // rebuilt those immutable regions even when current discovery had
@@ -2314,7 +2359,9 @@ public partial class CaveStreamer : Node3D
         if(job_count()<Math.Max(1,host!.Get("worker_count").AsInt64()-1)&&
             !localDiscoveryOwners.Contains(region)&&discoveryRegionsStarted.Add(region))
         {
-            var regionalWork=worker();
+            // The forecast worker above is leased but not dispatched yet.
+            // Reserve its lane while admitting a second preparation task.
+            var regionalWork=AcquireStreamingWorker(Math.Max(1,host.Get("worker_count").AsInt64()-1)-1);
             if(regionalWork is not null)
             {
                 D? cachedRegion=regionReuseEnabled&&regionProductCache.TryGet(region,out var retained)?retained:null;
@@ -2549,7 +2596,7 @@ public partial class CaveStreamer : Node3D
             if(batch.configure(++parallelEntranceSerial,_generation,batchRequest))
             {parallelEntrance=batch;previewPending=true;surface_status="preparing canonical entrance columns";return;}
         }
-        var work=worker();
+        var work=AcquireStreamingWorker(auxiliaryWorkerLimit-nativeSlots);
         if(work==null)return;
         var map=_bundle;var result=new A();
         StartJob(new D{["kind"]="entrance-preview",["generation"]=_generation,["work"]=work,["result"]=result,
@@ -3228,7 +3275,7 @@ public partial class CaveStreamer : Node3D
         if(locationPending||!locationRequested.IsFinite()||_bundle.Count==0||job_count()>=allowance||
             _discovery_pending||PreparingEntrance||_pending.Count>0||_idle.Count==0)return;
         var point=locationRequested;locationRequested=Vector3.Inf;
-        var bundle=_bundle;var work=worker();if(work is null)return;
+        var bundle=_bundle;var work=AcquireStreamingWorker(allowance);if(work is null)return;
         var result=new A();long generation=_generation;
         StartJob(new D{["kind"]="location",["generation"]=generation,["work"]=work,["result"]=result,["point"]=point},
             ()=>new D{["name"]=work.location_name(bundle,point)});
@@ -3281,6 +3328,8 @@ public partial class CaveStreamer : Node3D
             ["resident_cells"]=new A(_cells.Keys),["wanted_cells"]=new A(_wanted.Keys),["pending_cells"]=_pending.Duplicate(),["all_bundle_cells"]=Get(_bundle,"cells",new A()),
             ["active_collision_frontiers"]=frontierFaces,["surface_status"]=surface_status,["last_error"]=last_error,
             ["entrance_cache"]=EntranceCacheProfile,
+            ["worker_preparation"]=new D{["pending"]=workerPreparation.HasPending,
+                ["running"]=workerPreparation.RunningCount,["failed"]=workerPreparationFailed,["last"]=workerPreparation.LastProfile},
             ["partition_readiness"]=PartitionReadinessDiagnostics,
             ["underground_state"]=UndergroundState,["cancelled_jobs"]=CancelledJobs,["worker_limit"]=auxiliaryWorkerLimit,
             ["jobs"]=JobDiagnostics(),["native_collision"]=new D{["completed_shapes"]=parentCollision.Completed,

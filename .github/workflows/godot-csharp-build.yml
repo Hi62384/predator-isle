@@ -2,7 +2,7 @@ name: Godot C# build validation
 
 on:
   push:
-    branches: [main, 'dev/traversable-cave-gpu-overhaul']
+    branches: [main, 'dev/traversable-cave-gpu-overhaul', 'dev/cave-overhaul-continuation']
     paths:
       - 'scripts/csharp/**'
       - 'tools/csharp/**'
@@ -126,7 +126,7 @@ jobs:
   regenerate-cave-assets:
     # Explicit checkpoint markers run this reproducible asset build once.
     # The fast-forward lease below prevents overwriting concurrent user work.
-    if: github.event_name == 'push' && github.ref_name == 'dev/traversable-cave-gpu-overhaul' && contains(github.event.head_commit.message, '[regenerate-cave-assets]')
+    if: github.event_name == 'push' && (github.ref_name == 'dev/traversable-cave-gpu-overhaul' || github.ref_name == 'dev/cave-overhaul-continuation') && contains(github.event.head_commit.message, '[regenerate-cave-assets]')
     name: Regenerate and independently verify versioned startup caves
     runs-on: ubuntu-24.04
     timeout-minutes: 30

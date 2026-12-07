@@ -1,0 +1,33 @@
+{
+  "utc": "2026-12-06T23:36:24.5355589Z",
+  "assembly_identity": {
+    "hash_status": "On-disk PE module identity matches executed assembly",
+    "module_version_id": "83fc9663-6e91-4c4c-a056-f2540c4331ff",
+    "sha256": "99349622aee4ae798ed96d567840e517df4c252da259368a9f76a58ea38e5f14"
+  },
+  "passed": false,
+  "checks": 579553,
+  "display_server": "X11",
+  "measurements": {
+    "cases": [],
+    "portal_frontiers": {
+      "frontier_triangles": 1644,
+      "matching_wall_vertices": 200,
+      "native_floor_hits": 3,
+      "native_frontier_shapes": 2,
+      "origin_cell": "(0, 0)",
+      "rendered_image": "res://data/cave-canonical-adjacent-entrance.png"
+    }
+  },
+  "error": "System.InvalidOperationException: Non-finite or degenerate geological mesh face\n   at PredatorIsle.Checks.CaveMeshIntegrityChecks.Inspect(ICaveField field, Array arrays, Vector3 origin, Action`2 require, Func`3 boundaryEdge) in /workspace/scratch/85c85a610656/predator-isle/tools/csharp/CaveMeshIntegrityChecks.cs:line 148\n   at PredatorIsle.Checks.CaveCanonicalBoundaryCheck.CheckPortalFrontiers(Vector2I offsetCells) in /workspace/scratch/85c85a610656/predator-isle/tools/csharp/CaveCanonicalBoundaryCheck.cs:line 277\n   at PredatorIsle.Checks.CaveCanonicalBoundaryCheck._Ready() in /workspace/scratch/85c85a610656/predator-isle/tools/csharp/CaveCanonicalBoundaryCheck.cs:line 29",
+  "scope": "Translated mixed cave/terrain actual opening regression at world cell(163,0,8), added after pure-terrain large-coordinate matrix. Retained failure; no gate waived.",
+  "isolated_witness": {
+    "assembly_identity": {
+      "hash_status": "On-disk PE module identity matches executed assembly",
+      "module_version_id": "1fce9ed8-68c4-4793-aeef-35fae211f056",
+      "sha256": "e36d0015e96402c605066f351b7b087cb58d43994a4cb346829aec02b8d6acc7"
+    },
+    "diagnostic": "Godot Engine v4.6.1.stable.mono.official.14d19694e - https://godotengine.org\n\nMESH_DEGENERATE_FACE origin=(10496, 0, 512) face=30996 a=(44, 50.999187, 48.99951) b=(44, 50.99935, 49) c=(44, 50.999023, 48.999023) cross=(0, -0, 0)\nMESH_DEGENERATE_POINT point=(10540, 50.999187, 560.9995) terrain_y=50.999188078567386 scalar=6.09084963798523E-07 controller=-4\nMESH_DEGENERATE_POINT point=(10540, 50.99935, 561) terrain_y=50.999351501464844 scalar=0 controller=-4\nMESH_DEGENERATE_POINT point=(10540, 50.999023, 560.999) terrain_y=50.99902465566993 scalar=1.218169927597046E-06 controller=-4\nMESH_DEGENERATE_INCIDENT face=30974 a=(44, 50.66466, 48) b=(44, 50.999023, 48.999023) c=(43.1416, 50.85913, 48.85913)\nMESH_DEGENERATE_INCIDENT face=30975 a=(44, 50.999023, 48.999023) b=(44, 50.99935, 49) c=(43.10254, 50.89746, 49)\nMESH_DEGENERATE_INCIDENT face=30976 a=(44, 50.999023, 48.999023) b=(43.10254, 50.89746, 49) c=(43.1416, 50.85913, 48.85913)\nMESH_DEGENERATE_INCIDENT face=30988 a=(43.10254, 50.89746, 49) b=(44, 50.99935, 49) c=(43.999023, 50.999947, 49.00122)\nMESH_DEGENERATE_INCIDENT face=30989 a=(44, 50.99935, 49) b=(44, 51, 49.00183) c=(43.999023, 50.999947, 49.00122)\nMESH_DEGENERATE_INCIDENT face=30996 a=(44, 50.999187, 48.99951) b=(44, 50.99935, 49) c=(44, 50.999023, 48.999023)\nMESH_DEGENERATE_INCIDENT face=30997 a=(44.19629, 50.803802, 48) b=(44, 50.999023, 48.999023) c=(44, 50.66466, 48)\nMESH_DEGENERATE_INCIDENT face=30998 a=(44.19629, 50.803802, 48) b=(44, 50.999187, 48.99951) c=(44, 50.999023, 48.999023)\nMESH_DEGENERATE_INCIDENT face=31000 a=(44.19629, 50.803802, 48) b=(44.001953, 51.000023, 48.99829) c=(44, 50.999187, 48.99951)\nMESH_DEGENERATE_INCIDENT face=31001 a=(44, 50.999187, 48.99951) b=(44.001953, 51.000023, 48.99829) c=(44.004883, 50.999977, 49)\nMESH_DEGENERATE_INCIDENT face=31002 a=(44, 50.999187, 48.99951) b=(44.004883, 50.999977, 49) c=(44.000977, 50.999477, 49)\nMESH_DEGENERATE_INCIDENT face=31003 a=(44, 50.999187, 48.99951) b=(44.000977, 50.999477, 49) c=(44, 50.99935, 49)\nMESH_DEGENERATE_INCIDENT face=31020 a=(44.000977, 50.999477, 49) b=(44, 51, 49.00183) c=(44, 50.99935, 49)\nSystem.InvalidOperationException: Non-finite or degenerate geological mesh face\n   at PredatorIsle.Checks.CaveMeshIntegrityChecks.Inspect(ICaveField field, Array arrays, Vector3 origin, Action`2 require, Func`3 boundaryEdge) in /workspace/scratch/85c85a610656/runtime/canonical-project/tools/csharp/CaveMeshIntegrityChecks.cs:line 183\n   at PredatorIsle.Checks.CaveCanonicalBoundaryCheck.CheckPortalFrontiers(Vector2I offsetCells) in /workspace/scratch/85c85a610656/runtime/canonical-project/tools/csharp/CaveCanonicalBoundaryCheck.cs:line 277\n   at PredatorIsle.Checks.CaveCanonicalBoundaryCheck._Ready() in /workspace/scratch/85c85a610656/runtime/canonical-project/tools/csharp/CaveCanonicalBoundaryCheck.cs:line 29\nRUNTIME_SHUTDOWN_BARRIER_BEGIN\nRUNTIME_SHUTDOWN_BARRIER_COMPLETE elapsed_ms=6.937\n",
+    "diagnosis": "Three distinct canonical terrain vertices are exactly collinear. Their long edge borders a valid cave-wall triangle; the previous repair rejected the opposite vertex because it is below the terrain. Splitting that wall at the intermediate point can preserve the same patch without moving any vertex."
+  }
+}

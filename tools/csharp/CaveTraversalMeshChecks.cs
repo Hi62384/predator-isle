@@ -205,10 +205,11 @@ internal static class CaveTraversalMeshChecks
             ["failed_facet_count"]=failedFacets,["focused_facet_diagnostics_enabled"]=diagnoseFacets,
             ["focused_facet_diagnostics"]=facetDiagnostics,["focused_facet_diagnostics_truncated"]=diagnoseFacets&&failedFacets>facetDiagnostics.Count,
             ["extracted_chunks"]=cache.Extractions,["maximum_cached_chunks"]=cache.PeakCount,
+            ["canonical_surface_extracted_chunks"]=cache.CanonicalExtractions,["interior_extracted_chunks"]=cache.Extractions-cache.CanonicalExtractions,
             ["decoration_owner_chunks"]=cache.DecorationExtractions,["decoration_collision_triangles"]=cache.DecorationTriangles,
             ["maximum_cached_numeric_bytes"]=cache.PeakBytes,["mesh_generation_ms"]=cache.MeshMilliseconds,
             ["elapsed_ms"]=timer.Elapsed.TotalMilliseconds,
-            ["scope"]="Every protected edge, including endpoints, sampled at <=2m against production 2m collision-source triangles: three floor lanes, nominal headroom minus 0.5m and shoulders at 70% half-width measured from the actual hit floor, sample-to-sample floor grade and the actual hit facet's grade in the walking direction. "+
+            ["scope"]="Every protected edge, including endpoints, sampled at <=2m against production collision-source triangles, using the canonical 1m terrain band at measured entrance cells and ordinary 2m interior extraction elsewhere: three floor lanes, nominal headroom minus 0.5m and shoulders at 70% half-width measured from the actual hit floor, sample-to-sample floor grade and the actual hit facet's grade in the walking direction. "+
                 (decorationFaces is null?"Rock mesh only. ":"Includes the actual geological and specialized biome collision triangles, with all adjacent decoration owners checked for geometry crossing a cell border. ")+
                 "This does not replace live character/physics or composite terrain-entrance acceptance."};
     }
@@ -356,7 +357,7 @@ internal static class CaveTraversalMeshChecks
         private readonly Queue<Vector3I> decorationOrder=new();
         private long decorationBytes;
         private long bytes;
-        internal int Extractions,PeakCount,DecorationExtractions;
+        internal int Extractions,CanonicalExtractions,PeakCount,DecorationExtractions;
         internal long DecorationTriangles;
         internal long PeakBytes;
         internal double MeshMilliseconds;
@@ -367,7 +368,8 @@ internal static class CaveTraversalMeshChecks
             if(cells.TryGetValue(key,out var cell))return cell;
             if(cells.Count==Capacity){var oldest=order.Dequeue();bytes-=cells[oldest].Bytes;cells.Remove(oldest);}
             var watch=System.Diagnostics.Stopwatch.StartNew();
-            using var arrays=mesher.build(field,key,2);
+            if(CaveTraversalSurface.IsCanonicalCell(field,key))CanonicalExtractions++;
+            using var arrays=CaveTraversalSurface.BuildCollisionCell(field,mesher,key);
             var vertices=arrays.Count==0?Array.Empty<Vector3>():arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
             MeshMilliseconds+=watch.Elapsed.TotalMilliseconds;Extractions++;
             cell=new Cell(vertices);cells.Add(key,cell);order.Enqueue(key);bytes+=cell.Bytes;

@@ -62,6 +62,7 @@ internal sealed partial class CaveMeshRelaxation
                 if(_discardedFaces.Contains(i))continue;
                 var face=faces[i];var a=corners[face.A].Adjusted;var b=corners[face.B].Adjusted;var c=corners[face.C].Adjusted;
                 if(FaceCross(a,b,c).Y>0)continue;
+                if(!IsTerrain(face.A,a)||!IsTerrain(face.B,b)||!IsTerrain(face.C,c))continue;
                 ids[0]=face.A;ids[1]=face.B;ids[2]=face.C;
                 for(int edge=0;edge<3;edge++)
                 {
@@ -76,9 +77,19 @@ internal sealed partial class CaveMeshRelaxation
                     foreach(int index in incidence)if(index!=i)other=index;
                     if(other<0||_discardedFaces.Contains(other)||!DirectedEdge(faces[other],v,u,out int d)||d==w)continue;
                     var pu=corners[u].Adjusted;var pv=corners[v].Adjusted;var pw=corners[w].Adjusted;var pd=corners[d].Adjusted;
-                    if(!IsTerrain(d,pd))continue;
                     var first=FaceCross(pv,pw,pd);var second=FaceCross(pw,pu,pd);
-                    if(first.Y<=0||second.Y<=0)continue;
+                    if(!IsTerrain(d,pd))
+                    {
+                        if(FaceCross(pu,pv,pw).LengthSquared()!=0)continue;
+                        // A collinear ground triplet can adjoin the cave wall
+                        // at the opening. Splitting that existing wall face
+                        // at its intermediate ground vertex preserves the
+                        // exact same geometric patch, including its winding;
+                        // the opposite corner need not itself be terrain.
+                        var previous=FaceCross(pv,pu,pd);
+                        if(first.Dot(previous)<=0||second.Dot(previous)<=0)continue;
+                    }
+                    else if(first.Y<=0||second.Y<=0)continue;
                     bool existing=false;
                     for(int j=0;j<faces.Length&&!existing;j++)
                         if(j!=i&&j!=other&&!_discardedFaces.Contains(j)&&ContainsEdge(faces[j],w,d))existing=true;
@@ -95,6 +106,9 @@ internal sealed partial class CaveMeshRelaxation
         foreach(int i in candidates)
         {
             var face=faces[i];var a=corners[face.A].Adjusted;var b=corners[face.B].Adjusted;var c=corners[face.C].Adjusted;
+            // A collinear repair may have replaced this candidate with a
+            // real cave-wall face. Only terrain polylines are discardable.
+            if(!IsTerrain(face.A,a)||!IsTerrain(face.B,b)||!IsTerrain(face.C,c))continue;
             bool OnCut(Vector3 p,Vector3 q)=>OnBoundary(p,q,origin)||boundaryEdge?.Invoke(p,q)==true;
             if(FaceCross(a,b,c).Y==0&&OnCut(a,b)&&OnCut(b,c)&&OnCut(c,a))
                 _discardedFaces.Add(i);

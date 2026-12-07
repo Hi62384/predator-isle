@@ -159,7 +159,28 @@ internal static class CaveMeshIntegrityChecks
         {
             var a=vertices[i];var b=vertices[i+1];var c=vertices[i+2];
             var normal=(c-a).Cross(b-a).Normalized();
-            require(a.IsFinite()&&b.IsFinite()&&c.IsFinite()&&normal.LengthSquared()>.5f,"Non-finite or degenerate geological mesh face");
+            bool validFace=a.IsFinite()&&b.IsFinite()&&c.IsFinite()&&normal.LengthSquared()>.5f;
+            if(!validFace)
+            {
+                GD.Print($"MESH_DEGENERATE_FACE origin={origin} face={i/3} a={a} b={b} c={c} cross={(c-a).Cross(b-a)}");
+                if(field is PortalCaveField portal)
+                    foreach(var point in new[]{a+origin,b+origin,c+origin})
+                    {
+                        double height=portal.SurfaceHeight(new Vector2(point.X,point.Z));
+                        double scalar=portal.SampleWithSurfaceHeight(point,height,out int controller);
+                        GD.Print($"MESH_DEGENERATE_POINT point={point} terrain_y={height:R} scalar={scalar:R} controller={controller}");
+                    }
+                int incident=0;
+                for(int at=0;at<vertices.Length&&incident<32;at+=3)
+                {
+                    bool touches=false;
+                    for(int j=0;j<3;j++)touches|=vertices[at+j]==a||vertices[at+j]==b||vertices[at+j]==c;
+                    if(!touches)continue;
+                    incident++;
+                    GD.Print($"MESH_DEGENERATE_INCIDENT face={at/3} a={vertices[at]} b={vertices[at+1]} c={vertices[at+2]}");
+                }
+            }
+            require(validFace,"Non-finite or degenerate geological mesh face");
             for(int j=i;j<i+3;j++)require(normals[j].IsFinite()&&normals[j].Dot(normal)>0,"Geological vertex normal points through its rendered face");
             Edge(a,b);Edge(b,c);Edge(c,a);
             var center=(a+b+c)/3+origin;
