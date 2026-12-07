@@ -15,11 +15,14 @@ internal static class CaveRendererChecks
         for (int z = 0; z < 33; z++) for (int x = 0; x < 33; x++) vertices[x + z * 33] = new Vector3(x * 2, 0, z * 2);
         for (int z = 0, cursor = 0; z < 32; z++) for (int x = 0; x < 32; x++) { int a = x + z * 33; foreach (int index in new[] { a, a + 1, a + 33, a + 1, a + 34, a + 33 }) indices[cursor++] = index; }
         arrays[(int)Mesh.ArrayType.Vertex] = vertices; arrays[(int)Mesh.ArrayType.Index] = indices;
-        var mesh = new ArrayMesh(); mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays); mesh.SetMeta("terrain_cpu_arrays", arrays);
+        using var mesh = new ArrayMesh(); mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays); mesh.SetMeta("terrain_cpu_arrays", arrays);
         using var material = new ShaderMaterial { Shader = new Shader { Code = "shader_type spatial; uniform bool extension_payload_enabled=false; void fragment(){ALBEDO=vec3(.5);}" } }; mesh.SurfaceSetMaterial(0, material);
         material.SetShaderParameter("extension_payload_enabled", false);
         material.SetMeta("biome_registry", GD.Load<Resource>("res://config/caves/cave_biome_regions.tres"));
         var parent = new MeshInstance3D { Mesh = mesh }; parent.SetMeta("tile", Vector3I.Zero); parent.SetMeta("resolution", 32); owner.AddChild(parent);
+        MeshInstance3D? coarse=null,expectedNode=null,actualNode=null;
+        try
+        {
         var nodes = new A { parent }; var columns = new D { [Vector2I.Zero] = true };
         // Compare batched overlap against the independent legacy AABB path,
         // including negative cells and the exact touching-but-not-overlapping edge.
@@ -46,18 +49,18 @@ internal static class CaveRendererChecks
         // A coarse ring patch may overlap the opening while a canonical fine
         // patch fully owns it. That fallback must not block the local portal.
         parent.SetMeta("resolution",32);
-        var coarseMesh=new ArrayMesh();coarseMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
+        using var coarseMesh=new ArrayMesh();coarseMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);
         coarseMesh.SetMeta("terrain_canonical_surface",true);
         coarseMesh.SetMeta("terrain_render_bounds",new Aabb(Vector3.Zero,new Vector3(800,1,800)));
         coarseMesh.SurfaceSetMaterial(0,material);
-        var coarse=new MeshInstance3D{Mesh=coarseMesh};coarse.SetMeta("tile",new Vector3I(17,15,2));coarse.SetMeta("resolution",30);owner.AddChild(coarse);
+        coarse=new MeshInstance3D{Mesh=coarseMesh};coarse.SetMeta("tile",new Vector3I(17,15,2));coarse.SetMeta("resolution",30);owner.AddChild(coarse);
         var overlap=current.capture(new A{parent,coarse},columns);
         require(overlap["valid"].AsBool(),"Coarse overlapping fallback blocked a fine-covered cave entrance");
         require(overlap["records"].AsGodotArray().Count==1,"Portal retained a superseded coarse terrain parent");
         require(current.matches(overlap,new A{parent,coarse},columns),"Superseded coarse fallback invalidated its own fine-covered snapshot");
         coarse.SetMeta("resolution",100);
         require(!current.matches(overlap,new A{parent,coarse},columns),"New eligible parent failed to invalidate a stale surface snapshot");
-        coarse.Free();
+        coarse.Free();coarse=null;
         parent.SetMeta("terrain_owned_regions",new A{new Rect2(Vector2.Zero,new Vector2(32,64))});
         require(!current.capture(nodes,columns)["valid"].AsBool(),"A parent's unowned half was counted as fine portal coverage");
         parent.SetMeta("terrain_owned_regions",new A{new Rect2(Vector2.Zero,new Vector2(32,64)),new Rect2(new Vector2(32,0),new Vector2(32,64))});
@@ -72,14 +75,39 @@ internal static class CaveRendererChecks
         parent.RemoveMeta("terrain_owned_regions");
         var surface = new A(); surface.Resize((int)Mesh.ArrayType.Max); var faces = new[] { Vector3.Zero, Vector3.Right, Vector3.Back }; surface[(int)Mesh.ArrayType.Vertex] = faces;
         var data = new D { ["valid"] = true, ["key"] = new Vector3I(1, -1, 2), ["groups"] = new D { ["__interior__"] = new D { ["arrays"] = surface } }, ["collision_faces"] = faces };
-        var expectedNode = old.Call("node", data, new D(), material, 0).AsGodotDictionary()["node"].As<MeshInstance3D>(); var actualNode = current.node(data, new D(), material, 0)["node"].As<MeshInstance3D>();
+        expectedNode = old.Call("node", data, new D(), material, 0).AsGodotDictionary()["node"].As<MeshInstance3D>();
+        actualNode = current.node(data, new D(), material, 0)["node"].As<MeshInstance3D>();
         require(expectedNode.Position == actualNode.Position && expectedNode.Visible == actualNode.Visible && expectedNode.CastShadow == actualNode.CastShadow, "Replacement node state differs");
         require(GD.VarToBytes(((ArrayMesh)expectedNode.Mesh).SurfaceGetArrays(0)).SequenceEqual(GD.VarToBytes(((ArrayMesh)actualNode.Mesh).SurfaceGetArrays(0))), "Uploaded replacement mesh differs");
         var expectedBody = expectedNode.GetNode<StaticBody3D>("CaveCollision"); var actualBody = actualNode.GetNode<StaticBody3D>("CaveCollision");
         require(expectedBody.CollisionLayer == actualBody.CollisionLayer && actualBody.CollisionLayer == 0 && ((ConcavePolygonShape3D)expectedBody.GetChild<CollisionShape3D>(0).Shape).Data.SequenceEqual(((ConcavePolygonShape3D)actualBody.GetChild<CollisionShape3D>(0).Shape).Data), "Hidden replacement collision differs");
-        var released = data.Duplicate(); var referenceReleased = data.Duplicate(); current.release_uploaded_data(released); old.Call("release_uploaded_data", referenceReleased);
+        // The native publisher adds partitioned upload buffers. The old
+        // synchronous renderer never knew those fields; compare its original
+        // contract independently and require both new buffers to be released.
+        require(data["surface_parts"].AsGodotArray().Count>0&&data["collision_parts"].AsGodotArray().Count>0,
+            "Native upload fixture failed to exercise partitioned buffers");
+        data["water"]=new D{["probe"]=1};data["frontiers"]=new D{[1]=surface};
+        data["features"]=new A{new D{["probe"]=1}};data["biome_ids"]=new A{"fixture"};
+        byte[] originalData=GD.VarToBytes(data);
+        using var released = data.Duplicate(); using var referenceReleased = data.Duplicate();
+        referenceReleased.Remove("surface_parts");referenceReleased.Remove("collision_parts");
+        current.release_uploaded_data(released); old.Call("release_uploaded_data", referenceReleased);
+        require(!released.ContainsKey("surface_parts")&&!released.ContainsKey("collision_parts"),
+            "Partitioned upload buffers retained");
         require(GD.VarToBytes(released).SequenceEqual(GD.VarToBytes(referenceReleased)), "Uploaded surface buffers retained");
-        expectedNode.Free(); actualNode.Free(); parent.Free();
+        require(released.Count==2&&released["key"].AsVector3I()==data["key"].AsVector3I()&&released["valid"].AsBool(),
+            "Publication lost retained transaction identity");
+        require(originalData.SequenceEqual(GD.VarToBytes(data)),"Releasing a copy mutated the immutable original payload");
+        }
+        finally
+        {
+            // The detached replacement nodes are not scene-owned. Release
+            // them even when an earlier assertion fails, so the runner can
+            // distinguish actual production leaks from failed fixture cleanup.
+            foreach(var node in new[]{expectedNode,actualNode,coarse,parent})
+                if(node is not null&&GodotObject.IsInstanceValid(node))node.Free();
+            current.ReleaseCachedReferences();
+        }
         CheckTemporaryFrontier(owner, require);
     }
 
