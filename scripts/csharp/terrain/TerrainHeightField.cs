@@ -32,6 +32,14 @@ public partial class TerrainHeightField : RefCounted
     private SwampSampler? _swamp;
     private MountainSampler? _mountain;
     private RockyCoastSampler? _coast;
+    // Independent migration-reference sampler, installed only by the coast
+    // parity fixture. Never replace the GDScript host's retained native object.
+    private Func<double,double,double,double[]?>? referenceCoastSample;
+    internal void UseReferenceCoastSampler(Func<double,double,double,double[]?> sample)
+    {
+        referenceCoastSample=sample;
+        ClearSampleCaches();
+    }
     private TropicalSampler? _tropical;
     private BadlandsSampler? _badlands;
     private BiomeExtensionSampler?[] _extras = new BiomeExtensionSampler?[8];
@@ -78,6 +86,7 @@ public partial class TerrainHeightField : RefCounted
     { publishedQuery = false; last_surface = surface; last_geology = geology; last_water = water; }
     public void configure(RefCounted host)
     {
+        referenceCoastSample=null;
         if(host is TerrainMeshBuilder builder)
         {
             // These are already managed runtime objects. Passing them through
@@ -333,12 +342,16 @@ public partial class TerrainHeightField : RefCounted
         double mult = Math.Max(P("height_multiplier"), .01);
         scoped ReadOnlySpan<double> coast=ReadOnlySpan<double>.Empty;
         Span<double> coastScratch=stackalloc double[21];
-        if (_coast is not null && _coast.may_affect(x, z, shoreDistance))
+        if(referenceCoastSample is {} reference)
+        {
+            coast=reference(x,z,shoreDistance)??System.Array.Empty<double>();
+        }
+        else if (_coast is not null && _coast.may_affect(x, z, shoreDistance))
         {
             if(publish){_coast.sample(x,z,0,shoreDistance,true);coast=_coast.state;}
             else{_coast.SampleTransient(x,z,0,shoreDistance,coastScratch);coast=coastScratch;}
-            if (coast[2] == 1) { last_weights = _regions.weights(x, z); if (publish) last_coast = CoastPayload(coast); last_water = water_level + coast[1] * mult; return water_level + coast[0] * mult; }
         }
+        if (coast.Length>0&&coast[2] == 1) { last_weights = _regions.weights(x, z); if (publish) last_coast = CoastPayload(coast); last_water = water_level + coast[1] * mult; return water_level + coast[0] * mult; }
         if (island <= 0)
         {
             double detail = _grass.detail.GetNoise2D((float)(x / scale), (float)(z / scale)), floor = Math.Min(-Math.Max(P("ocean_depth"), 1) + detail * P("seabed_relief"), -1);

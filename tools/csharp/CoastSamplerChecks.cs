@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Linq;
 using PredatorIsle.Biomes;
+using PredatorIsle.Terrain;
 
 namespace PredatorIsle.Checks;
 internal static class CoastSamplerChecks
@@ -25,7 +26,17 @@ internal static class CoastSamplerChecks
             var counts=native.cache_counts();require(counts["nodes"].AsInt32()==native.NodeCount&&counts["patches"].AsInt32()==native.PatchCount&&counts["regions"].AsInt32()==native.RegionCount&&counts["formations"].AsInt32()==native.FormationCount,"Coast diagnostic cache counts do not report real managed caches");
             native.clear_numeric_caches(false);require(native.NodeCount==0&&native.PatchCount==0&&native.RegionCount==counts["regions"].AsInt32()&&native.FormationCount==counts["formations"].AsInt32(),"Coast partial diagnostic cache reset changed unrelated caches");native.clear_numeric_caches();require(native.NodeCount==0&&native.PatchCount==0&&native.RegionCount==0&&native.FormationCount==0&&native.formation_cache_values().Count==0,"Coast full diagnostic cache reset failed");
             using var referenceBuilder=GD.Load<GDScript>("res://scripts/terrain_mesh_builder.gd").New().AsGodotObject();referenceBuilder.Set("settings",terrain);referenceBuilder.Set("world_seed",seed);referenceBuilder.Set("water_level",0.0);referenceBuilder.Call("_configure_noise");using var referenceCoast=script.New().AsGodotObject();referenceCoast.Call("configure",config,seed,referenceBuilder);
-            if(sand){var originalBeach=GD.Load<GDScript>("res://scripts/beach_sampler.gd").New().AsGodotObject();originalBeach.Call("configure",terrain.Get("beach"),referenceCoast);referenceCoast.Set("beach",originalBeach);}referenceBuilder.Set("_coast",referenceCoast);
+            if(sand){var originalBeach=GD.Load<GDScript>("res://scripts/beach_sampler.gd").New().AsGodotObject();originalBeach.Call("configure",terrain.Get("beach"),referenceCoast);referenceCoast.Set("beach",originalBeach);}// The native height field retains its configured RockyCoastSampler.
+            // Replacing the GDScript owner's reference releases that native
+            // object while the C# field still points to it. Inject only the
+            // independent legacy sample into the same height integration.
+            var referenceHeight=referenceBuilder.Get("_native_height").As<TerrainHeightField>();
+            referenceHeight.UseReferenceCoastSampler((x,z,distance)=>
+            {
+                if(!referenceCoast.Call("may_affect",x,z,distance).AsBool())return null;
+                referenceCoast.Call("sample",x,z,0.0,distance,true);
+                return referenceCoast.Get("state").AsFloat64Array();
+            });
             for(int i=0;i<80;i++)
             {
                 double x=(i%16-8)*1003.25,z=(i/16-3)*907.5;Equal(referenceBuilder.Call("_get_height",x,z).AsDouble(),host.Call("_get_height",x,z).AsDouble(),"Whole terrain/coast height integration");require(GD.VarToBytes(referenceBuilder.Get("_last_coast")).SequenceEqual(GD.VarToBytes(host.Get("_last_coast"))),"Whole terrain/coast packed material controls differ");Equal(referenceBuilder.Get("_last_swamp_water").AsDouble(),host.Get("_last_swamp_water").AsDouble(),"Whole terrain/coast retained water integration");

@@ -1,19 +1,22 @@
 name: Cave overhaul closeout (isolated development branch)
 on:
   push:
-    branches: [dev/traversable-cave-gpu-overhaul]
+    branches: [dev/cave-failure-repair-dec06]
     paths:
       - '.github/workflows/cave-overhaul-closeout.yml'
+      - 'scripts/csharp/**'
+      - 'tools/csharp/**'
+      - 'tools/csharp-runner/**'
 permissions:
   contents: read
 concurrency:
-  group: cave-overhaul-closeout
+  group: cave-overhaul-closeout-${{ github.ref }}
   cancel-in-progress: true
 env:
   DOTNET_ROLL_FORWARD: LatestMinor
 jobs:
   bake:
-    if: ${{ github.repository == 'Hi62384/predator-isle' && github.ref == 'refs/heads/dev/traversable-cave-gpu-overhaul' }}
+    if: ${{ github.repository == 'Hi62384/predator-isle' && github.ref == 'refs/heads/dev/cave-failure-repair-dec06' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:
@@ -69,7 +72,7 @@ jobs:
             data/cave-bake*.log
   publish:
     needs: bake
-    if: ${{ github.repository == 'Hi62384/predator-isle' && github.ref == 'refs/heads/dev/traversable-cave-gpu-overhaul' }}
+    if: ${{ github.repository == 'Hi62384/predator-isle' && github.ref == 'refs/heads/dev/cave-failure-repair-dec06' }}
     permissions:
       contents: write
     runs-on: ubuntu-24.04
@@ -87,11 +90,11 @@ jobs:
       - name: Publish verified generated resources to this isolated branch only
         run: |
           set -euo pipefail
-          branch='refs/heads/dev/traversable-cave-gpu-overhaul'
+          branch='refs/heads/dev/cave-failure-repair-dec06'
           test "$GITHUB_REF" = "$branch"
           test "$(git ls-remote origin "$branch" | cut -f1)" = "$GITHUB_SHA"
           git add -A -- 'data/caves/region_*.res' 'data/caves/entrance_*.res'
-          test -n "$(git diff --cached --name-only)"
+          if git diff --cached --quiet; then echo "Verified assets already match the checkout"; exit 0; fi
           if git diff --cached --name-only | grep -vE '^data/caves/(region|entrance)_[0-9-]+_[0-9-]+\.res$'; then
             echo 'Unexpected staged path'; exit 1
           fi
@@ -103,7 +106,8 @@ jobs:
 
 
   regressions:
-    if: ${{ github.repository == 'Hi62384/predator-isle' && github.ref == 'refs/heads/dev/traversable-cave-gpu-overhaul' }}
+    needs: bake
+    if: ${{ github.repository == 'Hi62384/predator-isle' && github.ref == 'refs/heads/dev/cave-failure-repair-dec06' }}
     name: ${{ matrix.suite }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -111,12 +115,18 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        suite: [boundary-streaming, traversal-extended, surface-regressions, gpu-forward-plus, gpu-mobile, live-headless, live-rendered]
+        suite: [boundary-streaming, traversal-extended, surface-regressions, network-regression, general-regression, gpu-forward-plus, gpu-mobile, live-headless, live-rendered]
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+      - name: Remove stale checked-out cave assets
+        run: rm -f data/caves/region_*.res data/caves/entrance_*.res
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-cave-assets
+          path: data/caves
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
@@ -139,7 +149,7 @@ jobs:
       - name: Build regression runner
         run: dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --configuration Debug --nologo -warnaserror
       - name: Install software renderers
-        if: ${{ startsWith(matrix.suite, 'gpu-') || matrix.suite == 'live-rendered' }}
+        if: ${{ startsWith(matrix.suite, 'gpu-') || matrix.suite == 'live-rendered' || matrix.suite == 'general-regression' }}
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb libvulkan1 mesa-vulkan-drivers vulkan-tools
@@ -157,13 +167,20 @@ jobs:
           runner=tools/csharp-runner/PredatorIsle.Checks.csproj
           case "${{ matrix.suite }}" in
             boundary-streaming)
-              dotnet run --project "$runner" --no-build -- cave-canonical-boundary cave-streaming-overhaul cave-lifetime cave-stopped-stream
+              dotnet run --project "$runner" --no-build -- cave-canonical-boundary cave-streaming-overhaul cave-worker-preparation cave-lifetime cave-stopped-stream
               ;;
             traversal-extended)
               dotnet run --project "$runner" --no-build -- cave-hybrid-extended
               ;;
             surface-regressions)
-              dotnet run --project "$runner" --no-build -- cave-streaming-repair rings gpu-pipeline collision discovery network
+              dotnet run --project "$runner" --no-build -- cave-streaming-repair rings gpu-pipeline collision discovery
+              ;;
+            network-regression)
+              dotnet run --project "$runner" --no-build -- network
+              ;;
+            general-regression)
+              export PREDATOR_ISLE_TEST_RENDER_METHOD=gl_compatibility
+              xvfb-run -a dotnet run --project "$runner" --no-build -- general
               ;;
             gpu-forward-plus|gpu-mobile)
               test ! -e override.cfg
@@ -181,7 +198,7 @@ jobs:
               ;;
             live-rendered)
               export PREDATOR_ISLE_TEST_RENDER_METHOD=gl_compatibility
-              xvfb-run -a dotnet run --project "$runner" --no-build -- cave-interior-flight-rendered
+              xvfb-run -a dotnet run --project "$runner" --no-build -- cave-canonical-boundary-rendered cave-interior-flight-rendered
               ;;
             *) exit 2 ;;
           esac
@@ -198,6 +215,7 @@ jobs:
             data/csharp_runner_latest.json
             data/ci-godot-import*.log
             data/cave_compute_interior.png
+            data/cave-canonical-*.png
             .godot/cave-visual-evidence/**/*.png
             .godot/csharp_checks/**/receipt.json
             .godot/csharp_checks/**/*.semantic.json

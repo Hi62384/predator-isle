@@ -692,7 +692,7 @@ public partial class CaveStreamer : Node3D
             flightLead = travel.Length() > 128 ? Vector2.Zero : flightLead.Lerp((travel * (16 / seconds)).LimitLength(700),1-Mathf.Exp(-seconds*3));
         }
         previousFocus=focus; previousFocusTime=now;
-        _protected_point=protected_point;collect();Mark("collect");var cell=Region(point);
+        _protected_point=protected_point;CollectCompletedJobs();Mark("collect");var cell=Region(point);
         foreach(var controller in _biome_runtime_controllers)controller.AsGodotObject().Call("update",this,protected_point);
         if(cell!=_region)
         {
@@ -738,7 +738,10 @@ public partial class CaveStreamer : Node3D
         bool parallelDiscovery=NeedsParallelDiscoveryWork;
         long workerCount=host!.Get("worker_count").AsInt64();
         long parallelLanes=Math.Min(4,Math.Max(1,workerCount-2));
-        auxiliaryWorkerLimit=surfaceDemand?Math.Min(Math.Max(0,terrain_free_slots),parallelDiscovery&&workerCount>2?parallelLanes:workerCount>1?1:0):Math.Max(0,terrain_free_slots);
+        long baseCaveLanes=parallelDiscovery&&workerCount>2?parallelLanes:workerCount>1?1:0;
+        // Keep the native and numerical lanes already reserved by terrain.
+        long wantedCaveLanes=Math.Max(baseCaveLanes,Math.Min(EntranceLaneDemand,Math.Max(0,workerCount-1)));
+        auxiliaryWorkerLimit=surfaceDemand?Math.Min(Math.Max(0,terrain_free_slots),wantedCaveLanes):Math.Max(0,terrain_free_slots);
         Mark("region and preload");
         bool underground=underground_interest(point);
         // Once the entrance geometry exists, its immediately connected
@@ -762,7 +765,12 @@ public partial class CaveStreamer : Node3D
         // planning. While the first mouth is hidden the dispatcher cannot
         // consume those speculative meshes anyway. Underground traversal
         // remains eligible, including when it approaches a surface exit.
+        // Surface actors need the hidden opening to publish before speculative
+        // interior uploads spend the shared budget. Underground actors retain
+        // first claim on their current collision cells.
+        if(underground)PublishReadyCells(trace);
         if(host!.HasMethod("_commit_partition"))service_surface(point);
+        if(!underground)PublishReadyCells(trace);
         Mark("surface service");
         if(caveInterest&&_bundle.Count>0&&LocalInfluenceReady(point))
         {
@@ -784,6 +792,9 @@ public partial class CaveStreamer : Node3D
         bool entranceBatchActive=parallelEntrance?.pending()==true||_surface_batch?.pending()==true;
         int caveLanes=entranceBatchActive?(int)Math.Min(4,Math.Max(1,workerCount-1)):
             parallelDiscovery?(int)parallelLanes:1;
+        caveLanes=Math.Max(caveLanes,EntranceLaneDemand);
+        auxiliaryWorkerLimit=surfaceDemand?Math.Min(Math.Max(0,terrain_free_slots),
+            Math.Min(caveLanes,Math.Max(0,workerCount-1))):Math.Max(0,terrain_free_slots);
         int allowance=dispatch_allowance(terrain_free_slots,job_count(),surfaceDemand,workerCount,caveLanes);
         bool entranceBuildUrgent=previewPending||initialUpload is not null||_surface_prepared is not null;
         if(entranceBuildUrgent)
@@ -843,13 +854,15 @@ public partial class CaveStreamer : Node3D
         // Membership may have admitted worker setup without starting a job.
         // Recount that lane before a leased discovery worker can resume.
         allowance=Math.Min(allowance,dispatch_allowance(terrain_free_slots,job_count(),surfaceDemand,workerCount,caveLanes));
-        while(allowance>0&&_ready.Count<8)
+        while(allowance>0)
         {
             // A player already underground needs the cell containing them
             // before speculative entrance parts. The ordinary interior path
             // below used to be unreachable throughout an urgent entrance
             // batch, even though these traversal cells cannot be preempted.
-            int traversalIndex=underground||EntranceInStreamingRange(point,96)?TraversalDispatchIndex(point,protected_point):-1;
+            bool interiorCapacity=CanAdmitNumericalJob(allowance,_ready.Count,false);
+            int traversalIndex=interiorCapacity&&(underground||!entranceBuildUrgent&&EntranceInStreamingRange(point,96))
+                ?TraversalDispatchIndex(point,protected_point):-1;
             bool prioritizeTraversal=traversalIndex>=0&&_bundle.Count>0;
             bool parallelPending=parallelEntrance?.pending()==true;
             bool portalPending = _surface_batch?.pending() == true;
@@ -862,6 +875,9 @@ public partial class CaveStreamer : Node3D
                     job["kind"].AsString()=="discovery-region" && job["generation"].AsInt64()==_generation &&
                     job["region"].AsVector2I()==key;}))discoverNow=false;
             }
+            // A saturated interior queue must not prevent a mouth dependency
+            // or the discovery that supplies its authoritative geometry.
+            if(!CanAdmitNumericalJob(allowance,_ready.Count,discoverNow||parallelPending||portalPending))break;
             if (!prioritizeTraversal && !discoverNow && !parallelPending && !portalPending && !(caveInterest && !entranceBuildUrgent && _pending.Count > 0 && _bundle.Count > 0)) break;
             int pendingIndex=0;
             if(prioritizeTraversal){pendingIndex=traversalIndex;discoverNow=false;}
@@ -990,7 +1006,15 @@ public partial class CaveStreamer : Node3D
         }
         Mark("dispatch");
     }
+    internal static bool CanAdmitNumericalJob(int allowance,int readyInteriorCount,bool independentDependency)
+        =>allowance>0&&(independentDependency||readyInteriorCount<8);
+
     public void collect()
+    {
+        CollectCompletedJobs();
+        PublishReadyCells(OS.GetCmdlineUserArgs().Contains("trace"));
+    }
+    private void CollectCompletedJobs()
     {
         CollectPreparedWorker();
         parentCollision.Collect();
@@ -1283,6 +1307,9 @@ public partial class CaveStreamer : Node3D
         }
         if(trace && Time.GetTicksUsec()-collectStart>12000)
             GD.Print($"Cave completed jobs took {(Time.GetTicksUsec()-collectStart)/1000.0:F1} ms");
+    }
+    private void PublishReadyCells(bool trace)
+    {
         using var publication=publicationBudget.Begin(PublicationBudgetMilliseconds);
         ulong begin=publication.Started,deadline=publication.Deadline;
         if(publication.Available){ContinueCellPublication(deadline);if(Time.GetTicksUsec()<deadline)CompleteCellUpload();}
@@ -2383,6 +2410,7 @@ public partial class CaveStreamer : Node3D
     private void StartProvisionalEntrancePreview(Vector2I region,Vector3 point,Vector2 heading)
     {
         if(parallelEntranceDisabled||
+            HasLocalEntranceWork&&_detail_columns.Count>0&&EntranceInStreamingRange(point,128)||
             !provisionalRegionMaps.TryGetValue(region,out var map)||!Get(map,"partial_region",false).AsBool()||
             !map.ContainsKey("authoritative_local")||
             !map.TryGetValue(CaveCompiledFields.BundleId,out var bundleStamp))return;
@@ -2522,6 +2550,8 @@ public partial class CaveStreamer : Node3D
     {
         ["regional_cache"]=new D{["regions"]=regionProductCache.Count,["bytes"]=regionProductCache.ResidentBytes,["hits"]=regionProductCache.Hits},
         ["status"]=surface_status,["jobs"]=JobDiagnostics(),["worker_limit"]=auxiliaryWorkerLimit,
+        ["ready_interior_cells"]=_ready.Count,["entrance_lane_demand"]=EntranceLaneDemand,
+        ["parallel_pending_parts"]=parallelEntrance is {} batch?batch.groups.Count-batch.cursor:0,
         ["cache"]=EntranceCacheProfile,["native"]=ParentCollisionProfile,
         ["partition_readiness"]=PartitionReadinessDiagnostics,
         ["published_columns"]=new A(_surface_columns.Keys),["detail_columns"]=new A(_detail_columns.Keys),

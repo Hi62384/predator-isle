@@ -68,6 +68,12 @@ public partial class CaveStreamingOverhaulCheck:Node3D
     }
     private void PublicationBudget()
     {
+        Require(!CaveStreamer.CanAdmitNumericalJob(1,8,false),
+            "Speculative interior work bypassed its ready-queue cap");
+        Require(CaveStreamer.CanAdmitNumericalJob(1,8,true)&&CaveStreamer.CanAdmitNumericalJob(1,12,true),
+            "A full interior queue deadlocked independent entrance or discovery dependencies");
+        Require(!CaveStreamer.CanAdmitNumericalJob(0,12,true)&&CaveStreamer.CanAdmitNumericalJob(1,7,false),
+            "The independent dependency exemption ignored worker allowance or blocked ordinary work");
         var budget=new CavePublicationBudget();
         Require(budget.Remaining(7,2000)==2000,"New frame did not receive its cave publication allowance");
         budget.Charge(7,1400);

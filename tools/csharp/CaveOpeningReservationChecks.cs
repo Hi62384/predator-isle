@@ -119,7 +119,8 @@ internal static class CaveOpeningReservationChecks
 
     private static A SavedProduction(Action<bool,string> require)
     {
-        var rows=new A();var seen=new HashSet<(Vector2I,Vector3)>();int matched=0;
+        var rows=new A();var seen=new HashSet<(Vector2I,Vector3)>();int matched=0,walking=0;
+        bool traversalOnly=true;
         for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++)
         {
             string path=CaveWorkload.StartupMapPath(new(x,z));
@@ -127,11 +128,37 @@ internal static class CaveOpeningReservationChecks
             using var resource=ResourceLoader.Load<Resource>(path,"",ResourceLoader.CacheMode.Ignore);
             var encoded=resource.GetMeta("map").AsByteArray();var map=GD.BytesToVar(encoded).AsGodotDictionary();
             var regions=map["regions"].AsGodotArray();
+            foreach(var item in regions)
+            {
+                var region=item.AsGodotDictionary();
+                if(region["valid"].AsBool()&&(!region.TryGetValue("traversability_first",out var traversal)||!traversal.AsBool()))
+                    traversalOnly=false;
+            }
             foreach(var raw in map["entrances"].AsGodotArray())
             {
                 var mouth=raw.AsGodotDictionary();
-                if(!mouth.TryGetValue("natural_surface_opening",out var natural)||!natural.AsBool()||
-                    !seen.Add((mouth["region"].AsVector2I(),mouth["point"].AsVector3())))continue;
+                if(!seen.Add((mouth["region"].AsVector2I(),mouth["point"].AsVector3())))continue;
+                if(!mouth.TryGetValue("natural_surface_opening",out var natural)||!natural.AsBool())
+                {
+                    // Traversability-first layouts use walk-in access edges,
+                    // not the earlier geology-first surface-failure sweeps.
+                    var owner=regions.Select(item=>item.AsGodotDictionary())
+                        .FirstOrDefault(region=>region["id"].AsVector2I()==mouth["region"].AsVector2I());
+                    require(owner is not null&&owner["valid"].AsBool()&&mouth.ContainsKey("access"),
+                        "Saved walk-in mouth has no valid authoritative owner or access edge.");
+                    var edge=mouth["access"].AsGodotDictionary();
+                    require(edge["entrance"].AsBool()&&edge["points"].AsVector3Array().Length>1&&
+                        edge["points"].AsVector3Array()[0]==mouth["point"].AsVector3()&&
+                        owner!["edges"].AsGodotArray().Any(item=>item.AsGodotDictionary().RecursiveEqual(edge)),
+                        "Saved walk-in mouth lost its exact canonical access edge.");
+                    var walkColumns=mouth["columns"].AsGodotDictionary();
+                    require(walkColumns.Count>0&&CaveWorkload.FootprintColumns(mouth,regions).RecursiveEqual(walkColumns),
+                        "A saved walk-in entrance lost its canonical reserved columns.");
+                    walking++;
+                    rows.Add(new D{["mouth"]=mouth["point"],["canonical_columns"]=walkColumns.Count,
+                        ["reserved_columns"]=walkColumns.Count,["walk_in_access"]=true});
+                    continue;
+                }
                 var canonical=mouth["columns"].AsGodotDictionary();
                 var reserved=CaveWorkload.FootprintColumns(mouth,regions);
                 bool exact=CaveOpeningFootprint.TryVolumes(mouth,regions,out var volumes);if(exact)matched++;
@@ -151,7 +178,13 @@ internal static class CaveOpeningReservationChecks
             require(encoded.AsSpan().SequenceEqual(GD.VarToBytes(map)),
                 "Production footprint lookup changed a saved canonical startup map.");
         }
-        require(matched>0,"Saved production maps did not exercise any exact natural-opening primitive association.");
+        // Preserve the natural-opening proof whenever the production cohort
+        // contains such openings (and for the legacy geology-first layout).
+        // Synthetic warped-opening fixtures above always exercise that path.
+        if(!traversalOnly||seen.Count!=walking)
+            require(matched>0,"Saved production maps did not exercise any exact natural-opening primitive association.");
+        else
+            require(walking>0,"Saved traversability-first maps did not exercise any canonical walk-in access.");
         return rows;
     }
 }
