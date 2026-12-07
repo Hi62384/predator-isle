@@ -3054,13 +3054,24 @@ public partial class CaveStreamer : Node3D
         }
         var transaction=upload.Transaction;
         if(!transaction.ready_to_commit()){surface_status="awaiting entrance parent collision";return;}
+        bool tracePublication=OS.GetCmdlineUserArgs().Contains("trace");
+        ulong phase=Time.GetTicksUsec();
+        void MarkPublication(string name)
+        {
+            ulong now=Time.GetTicksUsec();double ms=(now-phase)/1000.0;
+            pipelineDiagnostics.Record("entrance_"+name,ms);
+            if(tracePublication&&ms>12)GD.Print($"Entrance publication {name} took {ms:F1} ms");
+            phase=now;
+        }
         if(host is ChunkTerrain oceanOwner&&!oceanOwner.PrepareCaveOceanMask(upload.Columns))
-        {surface_status="preparing entrance ocean exclusions";return;}
+        {MarkPublication("ocean_mask_wait");surface_status="preparing entrance ocean exclusions";return;}
+        MarkPublication("ocean_mask");
         if(!transaction.commit())
         {
             CancelInitialUpload();
             return;
         }
+        MarkPublication("atomic_commit");
         initialUpload=null;
         clear_surface_staging();
         _surface_batch=null;
@@ -3068,9 +3079,12 @@ public partial class CaveStreamer : Node3D
         _surface_request=new();
         _rebuild_nodes=new();
         _rebuild_columns=new();
+        MarkPublication("staging_cleanup");
         adopt_surface(transaction,upload.Snapshot!,new D{["cells"]=upload.Products!,["columns"]=upload.Columns});
+        MarkPublication("cell_ownership_and_frontiers");
         if(host is ChunkTerrain borderOwner)upload.Borders.TransferTo(borderOwner,transaction);
         else upload.Borders.Clear();
+        MarkPublication("border_transfer");
         if(OS.GetCmdlineUserArgs().Contains("trace"))GD.Print($"Published entrance {upload.Mouth} at camera {_surface_interest}, time_ms={Time.GetTicksMsec()}");
     }
 

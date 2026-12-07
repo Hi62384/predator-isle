@@ -27,7 +27,7 @@ public partial class WorldStartup : Control
             bool authority=OS.HasFeature("dedicated_server")||OS.GetCmdlineUserArgs().Contains("terrain-server");
             if(!authority)
             {
-                GetNode<Label>("Title").Text = "PREDATOR ISLE\nPreparing terrain shaders (first launch may take longer)...";
+                GetNode<Label>("Title").Text = "PREDATOR ISLE\nPreparing terrain and cave shaders (first launch may take longer)...";
                 await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
                 cancellation.ThrowIfCancellationRequested();
                 TerrainStartupDiagnostics.Mark("shader preparation starting");

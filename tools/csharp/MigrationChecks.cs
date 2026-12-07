@@ -68,9 +68,11 @@ public partial class MigrationChecks : Node
             }
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "cave-native-collision-only") >= 0)
             {
+                _mode="cave-native-collision";
                 var fixture=new Node3D();AddChild(fixture);
                 try{await CaveParentCollisionChecks.Run(fixture,Require);}
                 finally{fixture.QueueFree();}
+                MigrationEvidence.Write(_mode,_checks,true);
                 GD.Print($"Cave native collision checks passed: {_checks}");
                 await Finish();return;
             }
@@ -368,6 +370,11 @@ public partial class MigrationChecks : Node
                 {
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                     await TerrainShaderPreparation.Prepare(GetTree(),GD.Load<Resource>("res://config/world/terrain_settings.tres"));
+                    if(DisplayServer.GetName()!="headless")
+                    {
+                        var prepared=GetTree().Root.GetMeta("terrain_shader_preparation").AsGodotDictionary();
+                        Require(prepared["cave_shader_prepared"].AsBool(),"Rendered flight skipped the production cave shader preparation");
+                    }
                 }
                 var world=GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
                 var terrain=world.GetNode<ChunkTerrain>("Terrain");

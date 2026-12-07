@@ -49,7 +49,8 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["cave-hybrid-facet-case3"]=("res://tools/csharp/cave_traversal_facet_check.tscn","cave-hybrid-facet-regression",new[]{"case3"},false,false,360),
     ["cave-hybrid-extended"]=("res://tools/csharp/cave_hybrid_check.tscn","cave-hybrid",new[]{"extended"},false,false,2400),
     ["cave-interior-flight-headless"]=(migrationScene,"cave-flight-73921",new[]{"interior-flight=73921","trace"},false,true,360),
-    ["cave-interior-flight-rendered"]=(migrationScene,"cave-flight-73921",new[]{"interior-flight=73921","trace"},true,true,600),
+    ["cave-interior-flight-rendered"]=(migrationScene,"cave-flight-73921",new[]{"interior-flight=73921","trace","prepare-terrain","terrain-thread-cpu"},true,true,600),
+    ["cave-native-collision"]=(migrationScene,"cave-native-collision",new[]{"cave-native-collision-only"},false,false,180),
     ["gpu-cave-compute"]=(migrationScene,"gpu-cave-compute",new[]{"gpu-cave-compute-only"},true,true,600),
     ["cave-streaming-repair"]=(migrationScene,"cave-streaming-repair",new[]{"cave-streaming-repair-only"},false,false,360),
     ["cave-streaming-focused"]=(migrationScene,"cave-streaming-focused",new[]{"cave-streaming-focused-only"},false,false,360),
@@ -278,7 +279,8 @@ foreach (string mode in modes)
         // Preserve bounded streaming and geometric evidence on failed jobs.
         foreach(string line in lines.Where(line=>line.Contains("CAVE_FLIGHT_WAIT ")||
             line.Contains("CAVE_SAFETY_FAILURE ")||line.Contains("HYBRID_FACET_REGRESSION")||
-            line.Contains("Entrance material ")).TakeLast(16))
+            line.Contains("Entrance material ")||line.Contains("Entrance publication ")||
+            line.Contains("Terrain flight frame ")||line.Contains("Cave streaming ")).TakeLast(35))
             Console.Error.WriteLine(line.Length>6000?line[..6000]:line);
         passed = false;
     }

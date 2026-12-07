@@ -1,10 +1,12 @@
-name: Validate cave sliver and entrance publication repairs
+name: Verify constrained cave floor repair and prepared rendering
 on:
   push:
     branches: [dev/cave-shard-evidence-dec06]
     paths: ['.github/workflows/cave-shard-evidence.yml']
 permissions:
   contents: read
+env:
+  DOTNET_ROLL_FORWARD: LatestMinor
 jobs:
   evidence:
     runs-on: ubuntu-24.04
@@ -35,9 +37,9 @@ jobs:
       - name: Verify exact failing passage and native collision lifetime
         run: |
           set +e
-          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_traversal_facet_check.tscn -- case3
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_traversal_facet_check.tscn -- case3 facet-repair-trace
           facet=$?
-          dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- cave-streaming-repair cave-streaming-overhaul cave-lifetime cave-stopped-stream
+          dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- cave-streaming-repair cave-native-collision cave-streaming-overhaul cave-lifetime cave-stopped-stream
           native=$?
           test "$facet" -eq 0 && test "$native" -eq 0
       - name: Install software renderer

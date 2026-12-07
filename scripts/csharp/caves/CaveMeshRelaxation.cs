@@ -210,16 +210,11 @@ internal sealed partial class CaveMeshRelaxation
             }
         }
 
-        // A thin upward floor facet can cross two exact support roots at
-        // a cap transition even when the actual scalar floor is nearly flat.
-        // Repair the shared diagonal, never the individual vertex heights.
-        // Canonical portal bakes retain their existing version and mesh.
-        // Repair only ordinary interior cells, never their shared edges.
+        // A support-cap crossing may be millimetres from the true floor
+        // yet form a steep thin triangle. Correct its complete local fan
+        // without changing its projected topology or a shared cell edge.
         if(stratified&&protectedFloors&&!preciseShore&&!portal)
-        {
-            RepairProtectedFloorFacets(field,origin,false,corners,faces,supportBins,boundaryEdge);
-            ContractProtectedFloorSlivers(field,origin,corners,faces,supportBins);
-        }
+            RepairProtectedFloorHeights(field,origin,corners,faces,supportBins);
 
         // Edge contraction above can discard additional faces.
         hasDiscarded=_discardedFaces.Count>0;
@@ -643,269 +638,195 @@ internal sealed partial class CaveMeshRelaxation
         }
     }
 
-    // Squared horizontal grade of an oriented upward surface. Use double
-    // arithmetic for ratios of narrow triangles at distant coordinates.
+    private const double FloorGradeLimit=.25, FloorCorrectionLimit=.025;
     private static double FloorGradeSquared(Vector3 cross)
         =>cross.Y>0?((double)cross.X*cross.X+(double)cross.Z*cross.Z)/((double)cross.Y*cross.Y):double.PositiveInfinity;
 
-    private static double ProjectedAltitudeSquared(Vector3 a,Vector3 b,Vector3 c,Vector3 cross)
+    private static double HorizontalDistanceSquared(Vector3 a,Vector3 b)
     {
-        static double Run(Vector3 p,Vector3 q)
-        {
-            double x=(double)p.X-q.X,z=(double)p.Z-q.Z;return x*x+z*z;
-        }
-        double longest=Math.Max(Run(a,b),Math.Max(Run(b,c),Run(c,a)));
-        return longest>0?(double)cross.Y*cross.Y/longest:0;
-    }
-
-    private static bool MatchesProtectedFloorPatch(ICaveField field,Vector3 a,Vector3 b,Vector3 c)
-    {
-        // A valid replacement stays on the same scalar floor. Check the
-        // interior and its edges, rather than trusting a pleasing normal.
-        // A centimetre-scale cap transition is tolerable; walls and a real
-        // raised ledge must never be bridged by this numerical repair.
-        foreach(var weights in new[]{new Vector2(1f/3,1f/3),new Vector2(.5f,0),new Vector2(0,.5f),
-            new Vector2(.5f,.5f),new Vector2(.25f,.25f)})
-        {
-            var p=a+(b-a)*weights.X+(c-a)*weights.Y;
-            if(Math.Abs(field.Sample(p))>.04||
-                field.Sample(p+Vector3.Up*.06f)>=0||field.Sample(p-Vector3.Up*.06f)<=0)return false;
-        }
-        return true;
-    }
-
-    private void RepairProtectedFloorFacets(ICaveField field,Vector3 origin,bool portal,
-        Span<Corner> corners,Span<Face> faces,Dictionary<Vector3I,int[]>? supportBins,
-        Func<Vector3,Vector3,bool>? boundaryEdge)
-    {
-        // Ordinary floor triangles and all wall/ceiling geometry take the
-        // original path. Restrict topology changes to badly conditioned
-        // upward slivers whose four corners belong to existing support tops.
-        const double GradeThresholdSquared=.22*.22;
-        const double AllowedGradeSquared=.25*.25;
-        const double ThinAltitudeSquared=.30*.30;
-        var support=new Dictionary<int,bool>();
-        bool Supported(int index,Vector3 p)
-        {
-            if(support.TryGetValue(index,out bool result))return result;
-            result=(!portal||!NearTerrain(field,p))&&IsProtectedFloorRoot(field,p,supportBins);
-            support.Add(index,result);return result;
-        }
-        var candidates=new List<int>();
-        for(int i=0;i<faces.Length;i++)
-        {
-            if(_discardedFaces.Contains(i))continue;
-            var f=faces[i];var a=corners[f.A].Adjusted;var b=corners[f.B].Adjusted;var c=corners[f.C].Adjusted;
-            var cross=FaceCross(a,b,c);
-            if(cross.Y<=0||FloorGradeSquared(cross)<=GradeThresholdSquared||
-                ProjectedAltitudeSquared(a,b,c,cross)>=ThinAltitudeSquared)continue;
-            if(Supported(f.A,a)&&Supported(f.B,b)&&Supported(f.C,c))candidates.Add(i);
-        }
-        if(candidates.Count==0)return;
-        static (int,int) Edge(int a,int b)=>a<b?(a,b):(b,a);
-        var adjacent=new Dictionary<(int,int),HashSet<int>>();
-        foreach(int i in candidates)
-        {
-            var f=faces[i];adjacent.TryAdd(Edge(f.A,f.B),new());
-            adjacent.TryAdd(Edge(f.B,f.C),new());adjacent.TryAdd(Edge(f.C,f.A),new());
-        }
-        void Link(int a,int b,int index,bool add)
-        {
-            if(!adjacent.TryGetValue(Edge(a,b),out var set))return;
-            if(add)set.Add(index);else set.Remove(index);
-        }
-        void Links(Face f,int index,bool add)
-        {Link(f.A,f.B,index,add);Link(f.B,f.C,index,add);Link(f.C,f.A,index,add);}
-        for(int i=0;i<faces.Length;i++)if(!_discardedFaces.Contains(i))Links(faces[i],i,true);
-        bool Boundary(Vector3 a,Vector3 b)=>OnBoundary(a,b,origin)||boundaryEdge?.Invoke(a,b)==true;
-        Span<int> ids=stackalloc int[3];
-        foreach(int i in candidates)
-        {
-            var f=faces[i];var a=corners[f.A].Adjusted;var b=corners[f.B].Adjusted;var c=corners[f.C].Adjusted;
-            var cross=FaceCross(a,b,c);
-            double oldGrade=FloorGradeSquared(cross),oldAltitude=ProjectedAltitudeSquared(a,b,c,cross);
-            if(cross.Y<=0||oldGrade<=GradeThresholdSquared||oldAltitude>=ThinAltitudeSquared)continue;
-            ids[0]=f.A;ids[1]=f.B;ids[2]=f.C;
-            for(int e=0;e<3;e++)
-            {
-                int u=ids[e],v=ids[(e+1)%3],w=ids[(e+2)%3];
-                var pu=corners[u].Adjusted;var pv=corners[v].Adjusted;var pw=corners[w].Adjusted;
-                if(Boundary(pu,pv)||!adjacent.TryGetValue(Edge(u,v),out var incidence)||incidence.Count!=2||
-                    !incidence.Contains(i))continue;
-                int other=-1;foreach(int index in incidence)if(index!=i)other=index;
-                if(other<0||_discardedFaces.Contains(other)||!DirectedEdge(faces[other],v,u,out int d)||d==w)continue;
-                var pd=corners[d].Adjusted;
-                if(!Supported(u,pu)||!Supported(v,pv)||!Supported(w,pw)||!Supported(d,pd)||
-                    Boundary(pw,pd)||pw.DistanceSquaredTo(pd)>16f)continue;
-                var oldOther=FaceCross(pv,pu,pd);
-                if(oldOther.Y<=0||FloorGradeSquared(oldOther)>AllowedGradeSquared)continue;
-                var first=FaceCross(pv,pw,pd);var second=FaceCross(pw,pu,pd);
-                // Positive projected area on both replacement triangles
-                // proves the internal diagonal stays inside the same
-                // projected quadrilateral (no inverted or overlapping face).
-                if(first.Y<=0||second.Y<=0)continue;
-                double newGrade=Math.Max(FloorGradeSquared(first),FloorGradeSquared(second));
-                double newAltitude=Math.Min(ProjectedAltitudeSquared(pv,pw,pd,first),
-                    ProjectedAltitudeSquared(pw,pu,pd,second));
-                if(newGrade>AllowedGradeSquared||newGrade>=oldGrade*.75||
-                    newAltitude<=Math.Min(oldAltitude,ProjectedAltitudeSquared(pv,pu,pd,oldOther))*1.1)continue;
-                bool existing=false;
-                for(int j=0;j<faces.Length&&!existing;j++)
-                    if(j!=i&&j!=other&&!_discardedFaces.Contains(j)&&ContainsEdge(faces[j],w,d))existing=true;
-                if(existing||!MatchesProtectedFloorPatch(field,pv,pw,pd)||!MatchesProtectedFloorPatch(field,pw,pu,pd))continue;
-                Links(f,i,false);Links(faces[other],other,false);
-                faces[i]=new Face(v,w,d,first);faces[other]=new Face(w,u,d,second);
-                Links(faces[i],i,true);Links(faces[other],other,true);
-                break;
-            }
-        }
+        double x=(double)a.X-b.X,z=(double)a.Z-b.Z;return x*x+z*z;
     }
 
     private static bool IsProtectedFloorRoot(ICaveField field,Vector3 point,Dictionary<Vector3I,int[]>? bins)
     {
         if(OnProtectedFloor(field,point,.035,bins))return true;
-        // A root on an overlapping capsule cap need not be on its
-        // analytic top plane. Verify actual kind-6 and vertical crossing.
         if(field is not CaveField native)return false;
         double value=native.SampleWithController(point,out int controller);
         return controller>=0&&controller/2<native.Kinds.Count&&native.Kinds[controller/2]==6&&
-            Math.Abs(value)<=.02&&field.Sample(point+Vector3.Up*.06f)<0&&
+            Math.Abs(value)<=.025&&field.Sample(point+Vector3.Up*.06f)<0&&
             field.Sample(point-Vector3.Up*.06f)>0;
     }
 
-    // Resolve a poorly conditioned protected floor fan that cannot be
-    // repaired by changing a single diagonal. Contract only a short edge
-    // strictly inside the cell, preserving its manifold link and perimeter.
-    private void ContractProtectedFloorSlivers(ICaveField field,Vector3 origin,
-        Span<Corner> corners,Span<Face> faces,Dictionary<Vector3I,int[]>? bins)
+    // For a fixed X/Z triangle, fixing two heights gives an exact interval
+    // for the third height under a bound on the magnitude of its gradient.
+    // The gradient parallel to the opposite edge is fixed; the perpendicular
+    // component has the remaining Euclidean slope allowance.
+    private static bool FloorHeightInterval(Vector3 p,Vector3 q,Vector3 r,double maximumGrade,
+        ref double low,ref double high)
     {
-        const double gradeLimit=.25*.25;
+        double dx=(double)r.X-q.X,dz=(double)r.Z-q.Z;
+        double length=Math.Sqrt(dx*dx+dz*dz);
+        if(length<1e-8)return false;
+        double along=((double)p.X-q.X)*dx/length+((double)p.Z-q.Z)*dz/length;
+        double perpendicular=Math.Abs(((double)p.X-q.X)*dz-((double)p.Z-q.Z)*dx)/length;
+        double grade=((double)r.Y-q.Y)/length;
+        double remaining=maximumGrade*maximumGrade-grade*grade;
+        if(remaining<0)return false;
+        double center=q.Y+grade*along,extent=perpendicular*Math.Sqrt(remaining);
+        low=Math.Max(low,center-extent);high=Math.Min(high,center+extent);
+        return low<=high;
+    }
+
+    private static bool IsMovableFloorVertex(Corner corner,Vector3 origin,ICaveField field,
+        Dictionary<Vector3I,int[]>? bins)
+    {
+        var local=corner.Adjusted-origin;
+        // Even an intersection rounded onto a boundary must stay exact.
+        return !corner.Fixed&&local.X>0&&local.X<64&&local.Y>0&&local.Y<64&&local.Z>0&&local.Z<64&&
+            IsProtectedFloorRoot(field,corner.Adjusted,bins);
+    }
+
+    private static bool TryConstrainFloorVertex(int vertex,Vector3 original,int target,
+        Span<Corner> corners,Span<Face> faces,List<int> patch,Vector3[] previousCross,out Vector3 result)
+    {
+        double low=original.Y-FloorCorrectionLimit,high=original.Y+FloorCorrectionLimit;
+        for(int j=0;j<patch.Count;j++)
+        {
+            var f=faces[patch[j]];
+            if(f.A!=vertex&&f.B!=vertex&&f.C!=vertex)continue;
+            var cross=previousCross[j];
+            if(cross.Y<=0)continue;
+            int u=f.A==vertex?f.B:f.A,v=f.C==vertex?f.B:f.C;
+            // An unrelated steep face must not become steeper. A previously
+            // legal face must remain legal, not merely better on average.
+            double limit=patch[j]==target?.244:Math.Max(.2495,Math.Sqrt(FloorGradeSquared(cross))+.00002);
+            if(!FloorHeightInterval(original,corners[u].Adjusted,corners[v].Adjusted,limit,ref low,ref high))
+            {result=original;return false;}
+        }
+        result=original;
+        result.Y=(float)Math.Clamp(original.Y,low,high);
+        if(result.Y<low)result.Y=MathF.BitIncrement(result.Y);
+        if(result.Y>high)result.Y=MathF.BitDecrement(result.Y);
+        return result.Y>=low&&result.Y<=high;
+    }
+
+    private static bool ValidateFloorFan(ICaveField field,Span<Corner> corners,Span<Face> faces,
+        List<int> patch,Vector3[] previousCross,double[] previousResidual,int target)
+    {
+        for(int j=0;j<patch.Count;j++)
+        {
+            var f=faces[patch[j]];var a=corners[f.A].Adjusted;var b=corners[f.B].Adjusted;var c=corners[f.C].Adjusted;
+            var cross=FaceCross(a,b,c);var prior=previousCross[j];
+            if(cross.LengthSquared()<1e-12f||cross.Dot(prior)<=.95f*MathF.Sqrt(cross.LengthSquared()*prior.LengthSquared()))return false;
+            if(prior.Y>0)
+            {
+                double grade=FloorGradeSquared(cross);
+                double old=FloorGradeSquared(prior);
+                double allowed=patch[j]==target?FloorGradeLimit*FloorGradeLimit:Math.Max(FloorGradeLimit*FloorGradeLimit,old+1e-5);
+                if(grade>allowed)return false;
+            }
+            // No real ledge, rock wall or air volume is flattened. Keep the
+            // complete fan within its existing scalar approximation error or
+            // the same bounded centimetre-scale floor tolerance.
+            var center=a+(b-a)/3+(c-a)/3;
+            if(Math.Abs(field.Sample(center))>Math.Max(.035,previousResidual[j]+.002))return false;
+        }
+        return true;
+    }
+
+    private static bool ValidCorrectedFloorRoot(ICaveField field,Vector3 origin,Vector3 p,Vector3 original)
+    {
+        var local=p-origin;
+        return p.IsFinite()&&local.X>0&&local.X<64&&local.Y>0&&local.Y<64&&local.Z>0&&local.Z<64&&
+            Math.Abs((double)p.Y-original.Y)<=FloorCorrectionLimit+.00002&&
+            (field is not CaveField native||native.maximum_depth>=0||p.Y>=native.maximum_depth)&&
+            Math.Abs(field.Sample(p))<=.035&&field.Sample(p+Vector3.Up*.05f)<0&&field.Sample(p-Vector3.Up*.05f)>0;
+    }
+
+    private void RepairProtectedFloorHeights(ICaveField field,Vector3 origin,Span<Corner> corners,
+        Span<Face> faces,Dictionary<Vector3I,int[]>? bins)
+    {
+        const double gradeSquared=FloorGradeLimit*FloorGradeLimit;
         var candidates=new List<int>();
+        var incident=new Dictionary<int,List<int>>();
         for(int i=0;i<faces.Length;i++)
         {
             if(_discardedFaces.Contains(i))continue;
             var f=faces[i];var a=corners[f.A].Adjusted;var b=corners[f.B].Adjusted;var c=corners[f.C].Adjusted;
             var cross=FaceCross(a,b,c);
-            if(cross.Y<=0||FloorGradeSquared(cross)<=gradeLimit||
-                ProjectedAltitudeSquared(a,b,c,cross)>=.25*.25||
-                Math.Min(a.DistanceSquaredTo(b),Math.Min(b.DistanceSquaredTo(c),c.DistanceSquaredTo(a)))>.25*.25)continue;
-            if(IsProtectedFloorRoot(field,a,bins)&&IsProtectedFloorRoot(field,b,bins)&&
-                IsProtectedFloorRoot(field,c,bins))candidates.Add(i);
+            if(cross.Y<=0||FloorGradeSquared(cross)<=gradeSquared)continue;
+            double ab=HorizontalDistanceSquared(a,b),bc=HorizontalDistanceSquared(b,c),ca=HorizontalDistanceSquared(c,a);
+            double longest=Math.Max(ab,Math.Max(bc,ca));
+            if(longest<=0||Math.Min(ab,Math.Min(bc,ca))>.30*.30||
+                (double)cross.Y*cross.Y/longest>=.30*.30)continue;
+            if(!IsProtectedFloorRoot(field,a,bins)||!IsProtectedFloorRoot(field,b,bins)||!IsProtectedFloorRoot(field,c,bins))continue;
+            candidates.Add(i);
+            incident.TryAdd(f.A,new());incident.TryAdd(f.B,new());incident.TryAdd(f.C,new());
         }
         if(candidates.Count==0)return;
-        var incident=new List<int>(32);
-        var firstLink=new HashSet<int>();var secondLink=new HashSet<int>();var opposites=new HashSet<int>();
-        var edges=new Dictionary<(int,int),(int Count,int Balance)>();
-        var perimeter=new Dictionary<(int,int),int>();
-        var replacements=new List<(int Index,Face Face)>();
-        void Edge(int a,int b)
+        for(int i=0;i<faces.Length;i++)
         {
-            var key=(Math.Min(a,b),Math.Max(a,b));var value=edges.GetValueOrDefault(key);
-            edges[key]=(value.Count+1,value.Balance+(a<b?1:-1));
+            if(_discardedFaces.Contains(i))continue;
+            var f=faces[i];
+            if(incident.TryGetValue(f.A,out var a))a.Add(i);
+            if(incident.TryGetValue(f.B,out var b))b.Add(i);
+            if(incident.TryGetValue(f.C,out var c))c.Add(i);
         }
-        bool Interior(Vector3 p)
-        {var q=p-origin;return q.X>0&&q.X<64&&q.Y>0&&q.Y<64&&q.Z>0&&q.Z<64;}
-        int repairs=0;
-        Span<int> ids=stackalloc int[3];
-        foreach(int index in candidates)
+        int repaired=0;
+        bool trace=OS.GetCmdlineUserArgs().Contains("facet-repair-trace");
+        foreach(int target in candidates)
         {
-            if(repairs>=32||_discardedFaces.Contains(index))continue;
-            var face=faces[index];
-            var faceCross=FaceCross(corners[face.A].Adjusted,corners[face.B].Adjusted,corners[face.C].Adjusted);
-            if(faceCross.Y<=0||FloorGradeSquared(faceCross)<=gradeLimit)continue;
-            ids[0]=face.A;ids[1]=face.B;ids[2]=face.C;
-            for(int edge=0;edge<3;edge++)
+            if(repaired>=32)break;
+            var f=faces[target];var before=FaceCross(corners[f.A].Adjusted,corners[f.B].Adjusted,corners[f.C].Adjusted);
+            if(before.Y<=0||FloorGradeSquared(before)<=gradeSquared)continue;
+            int[] ids={f.A,f.B,f.C};
+            bool success=false;
+            // One unknown is usually sufficient. If the bounds of adjacent
+            // faces conflict, sample the first of two unknowns and solve
+            // the second analytically. All changed triangles are checked.
+            for(int count=1;count<=2&&!success;count++)
+            for(int i=0;i<3&&!success;i++)
+            for(int j=count==1?i:0;j<(count==1?i+1:3)&&!success;j++)
             {
-                int keep=ids[edge],drop=ids[(edge+1)%3];
-                var a=corners[keep].Adjusted;var b=corners[drop].Adjusted;
-                if(corners[keep].Fixed||corners[drop].Fixed||!Interior(a)||!Interior(b)||
-                    a.DistanceSquaredTo(b)>.25*.25)continue;
-                incident.Clear();firstLink.Clear();secondLink.Clear();opposites.Clear();edges.Clear();
-                int forward=0,backward=0;bool safe=true;
-                for(int j=0;j<faces.Length;j++)
+                int first=ids[i],second=ids[j];
+                if(count==2&&first==second)continue;
+                if(!IsMovableFloorVertex(corners[first],origin,field,bins)||
+                    !IsMovableFloorVertex(corners[second],origin,field,bins))continue;
+                var patch=new List<int>(incident[first]);
+                if(first!=second)foreach(int index in incident[second])if(!patch.Contains(index))patch.Add(index);
+                if(patch.Count>48)continue;
+                var oldCross=new Vector3[patch.Count];var residual=new double[patch.Count];
+                for(int k=0;k<patch.Count;k++)
                 {
-                    if(_discardedFaces.Contains(j))continue;
-                    var f=faces[j];bool first=f.A==keep||f.B==keep||f.C==keep;
-                    bool second=f.A==drop||f.B==drop||f.C==drop;
-                    if(!first&&!second)continue;
-                    var x=corners[f.A].Adjusted;var y=corners[f.B].Adjusted;var z=corners[f.C].Adjusted;
-                    if(FaceCross(x,y,z).Y<=0||!IsProtectedFloorRoot(field,x,bins)||
-                        !IsProtectedFloorRoot(field,y,bins)||!IsProtectedFloorRoot(field,z,bins))
-                    {safe=false;break;}
-                    incident.Add(j);Edge(f.A,f.B);Edge(f.B,f.C);Edge(f.C,f.A);
-                    if(first){if(f.A!=keep)firstLink.Add(f.A);if(f.B!=keep)firstLink.Add(f.B);if(f.C!=keep)firstLink.Add(f.C);}
-                    if(second){if(f.A!=drop)secondLink.Add(f.A);if(f.B!=drop)secondLink.Add(f.B);if(f.C!=drop)secondLink.Add(f.C);}
-                    if(first&&second)
+                    var face=faces[patch[k]];var x=corners[face.A].Adjusted;var y=corners[face.B].Adjusted;var z=corners[face.C].Adjusted;
+                    oldCross[k]=FaceCross(x,y,z);residual[k]=Math.Abs(field.Sample(x+(y-x)/3+(z-x)/3));
+                }
+                var originalFirst=corners[first].Adjusted;var originalSecond=corners[second].Adjusted;
+                // Smallest adjustment first, bounded at 2.5cm. The
+                // analytically solved second vertex need not lie on this grid.
+                for(int trial=0;trial<(count==1?1:21);trial++)
+                {
+                    var trialPoint=originalFirst;
+                    if(count==2)
                     {
-                        if(DirectedEdge(f,keep,drop,out int opposite)){forward++;opposites.Add(opposite);}
-                        else if(DirectedEdge(f,drop,keep,out opposite)){backward++;opposites.Add(opposite);}
-                        else{safe=false;break;}
+                        trialPoint.Y+=(float)((trial+1)/2)*(trial%2==0?-1:1)*.0025f;
+                        if(!ValidCorrectedFloorRoot(field,origin,trialPoint,originalFirst))continue;
+                        corners[first].Adjusted=trialPoint;
                     }
-                }
-                if(!safe||incident.Count<4||incident.Count>48||forward!=1||backward!=1||opposites.Count!=2)continue;
-                firstLink.IntersectWith(secondLink);
-                if(!firstLink.SetEquals(opposites))continue;
-                perimeter.Clear();
-                foreach(var pair in edges)
-                {
-                    var (u,v)=pair.Key;
-                    bool internalEdge=u==keep||u==drop||v==keep||v==drop;
-                    if(pair.Value.Count==1&&!internalEdge)perimeter[pair.Key]=pair.Value.Balance;
-                    else if(pair.Value.Count!=2||pair.Value.Balance!=0){safe=false;break;}
-                }
-                if(!safe||perimeter.Count<3)continue;
-                var best=Vector3.Zero;double bestScore=double.PositiveInfinity;
-                for(int trial=0;trial<9;trial++)
-                {
-                    var point=a.Lerp(b,trial/8f);
-                    if(trial>0&&trial<8)
+                    if(TryConstrainFloorVertex(second,originalSecond,target,corners,faces,patch,oldCross,out var corrected)&&
+                        ValidCorrectedFloorRoot(field,origin,corrected,originalSecond))
                     {
-                        var low=point-Vector3.Up*.04f;var high=point+Vector3.Up*.04f;
-                        if(field.Sample(low)<=0||field.Sample(high)>=0)continue;
-                        for(int step=0;step<10;step++)
-                        {
-                            var middle=(low+high)*.5f;
-                            if(field.Sample(middle)<0)high=middle;else low=middle;
-                        }
-                        point=(low+high)*.5f;
+                        corners[second].Adjusted=corrected;
+                        if(ValidateFloorFan(field,corners,faces,patch,oldCross,residual,target))
+                        {success=true;repaired++;break;}
                     }
-                    if(!Interior(point)||!IsProtectedFloorRoot(field,point,bins))continue;
-                    if(field is CaveField native&&native.maximum_depth<0&&point.Y<native.maximum_depth)continue;
-                    double score=point.DistanceSquaredTo(a)+point.DistanceSquaredTo(b);bool good=true;
-                    foreach(int j in incident)
-                    {
-                        var f=faces[j];if(ContainsEdge(f,keep,drop))continue;
-                        var x=f.A==keep||f.A==drop?point:corners[f.A].Adjusted;
-                        var y=f.B==keep||f.B==drop?point:corners[f.B].Adjusted;
-                        var z=f.C==keep||f.C==drop?point:corners[f.C].Adjusted;
-                        var cross=FaceCross(x,y,z);double grade=FloorGradeSquared(cross);
-                        if(cross.Y<=1e-6f||grade>gradeLimit||!MatchesProtectedFloorPatch(field,x,y,z))
-                        {good=false;break;}
-                        score+=grade*.01;
-                    }
-                    if(good&&score<bestScore){bestScore=score;best=point;}
+                    corners[first].Adjusted=originalFirst;corners[second].Adjusted=originalSecond;
                 }
-                if(!double.IsFinite(bestScore))continue;
-                replacements.Clear();edges.Clear();
-                foreach(int j in incident)
-                {
-                    var f=faces[j];if(ContainsEdge(f,keep,drop))continue;
-                    int x=f.A==drop?keep:f.A,y=f.B==drop?keep:f.B,z=f.C==drop?keep:f.C;
-                    replacements.Add((j,new Face(x,y,z,FaceCross(x==keep?best:corners[x].Adjusted,
-                        y==keep?best:corners[y].Adjusted,z==keep?best:corners[z].Adjusted))));
-                    Edge(x,y);Edge(y,z);Edge(z,x);
-                }
-                int boundary=0;
-                foreach(var pair in edges)
-                {
-                    if(pair.Value.Count==1)
-                    {boundary++;if(!perimeter.TryGetValue(pair.Key,out int direction)||direction!=pair.Value.Balance){safe=false;break;}}
-                    else if(pair.Value.Count!=2||pair.Value.Balance!=0){safe=false;break;}
-                }
-                if(!safe||boundary!=perimeter.Count||replacements.Count!=incident.Count-2)continue;
-                foreach(int j in incident)if(ContainsEdge(faces[j],keep,drop))_discardedFaces.Add(j);
-                foreach(var replacement in replacements)faces[replacement.Index]=replacement.Face;
-                corners[keep].Adjusted=best;repairs++;break;
+            }
+            if(trace)
+            {
+                var after=FaceCross(corners[f.A].Adjusted,corners[f.B].Adjusted,corners[f.C].Adjusted);
+                GD.Print($"FLOOR_FAN_REPAIR origin={origin} face={target} repaired={success} grade_before={Math.Sqrt(FloorGradeSquared(before)):F6} grade_after={Math.Sqrt(FloorGradeSquared(after)):F6}");
             }
         }
     }

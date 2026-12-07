@@ -48,6 +48,26 @@ public static class TerrainShaderPreparation
             flags |= (Mesh.ArrayFormat)((ulong)Mesh.ArrayCustomFormat.RgbaFloat << shifts[i]);
         }
         using var mesh = new ArrayMesh(); mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, flags: flags); mesh.SurfaceSetMaterial(0, material);
+        // Keep the real cave shader Resource alive across startup/world handoff.
+        // Tiny placeholder texture arrays exercise the same shader pipeline,
+        // without loading the full cave palette just to compile it.
+        var caveConfiguration=GD.Load<Resource>("res://config/caves/cave_settings.tres");
+        bool cavesEnabled=caveConfiguration.Get("enabled").AsBool();
+        var caveShader=cavesEnabled?GD.Load<Shader>("res://shaders/default_cave_rock.gdshader"):null;
+        using var caveMaterial=new ShaderMaterial{Shader=caveShader};
+        using var caveMesh=new ArrayMesh();
+        using var caveArrays=new GArray();caveArrays.Resize((int)Mesh.ArrayType.Max);
+        if(caveShader is not null)
+        {
+            caveMaterial.SetShaderParameter("cave_rock_colors",bank);
+            caveMaterial.SetShaderParameter("cave_rock_normals",bank);
+            caveArrays[(int)Mesh.ArrayType.Vertex]=arrays[(int)Mesh.ArrayType.Vertex];
+            caveArrays[(int)Mesh.ArrayType.Normal]=arrays[(int)Mesh.ArrayType.Normal];
+            caveArrays[(int)Mesh.ArrayType.Color]=arrays[(int)Mesh.ArrayType.Color];
+            caveArrays[(int)Mesh.ArrayType.Index]=arrays[(int)Mesh.ArrayType.Index];
+            caveMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,caveArrays);
+            caveMesh.SurfaceSetMaterial(0,caveMaterial);
+        }
         var viewport = new SubViewport { Size = new Vector2I(32, 32), OwnWorld3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
         tree.Root.AddChild(viewport);
         using var environment=new Godot.Environment
@@ -57,7 +77,7 @@ public static class TerrainShaderPreparation
         };
         try
         {
-            viewport.AddChild(new MeshInstance3D { Mesh = mesh });
+            var preview=new MeshInstance3D { Mesh = mesh };viewport.AddChild(preview);
             viewport.AddChild(new DirectionalLight3D
             {
                 Transform = new Transform3D(new Vector3(.88294756f, .36994863f, -.2890356f), new Vector3(0, .6156615f, .7880107f), new Vector3(.46947157f, -.6957722f, .5435968f), Vector3.Zero),
@@ -73,9 +93,26 @@ public static class TerrainShaderPreparation
             }
             await tree.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
             cancellation.ThrowIfCancellationRequested();
+            if(caveShader is not null)
+            {
+                preview.Mesh=caveMesh;
+                preview.CastShadow=GeometryInstance3D.ShadowCastingSetting.DoubleSided;
+                viewport.AddChild(new OmniLight3D{Position=new Vector3(128,15,128),OmniRange=300,LightEnergy=.5f});
+                // Prewarm the actual visible cave mesh's shader and shadow
+                // variant during the existing loading screen, not at the
+                // atomic entrance publication frame.
+                for(int frame=0;frame<3;frame++)
+                {
+                    await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+                    cancellation.ThrowIfCancellationRequested();
+                }
+                await tree.ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                cancellation.ThrowIfCancellationRequested();
+            }
             tree.Root.SetMeta("terrain_shader_preparation", new Godot.Collections.Dictionary
             {
-                ["shader"] = shader, ["configured_mask"] = variants.configured_mask(settings),
+                ["shader"] = shader, ["cave_shader"]=caveShader is null?default(Variant):Variant.From(caveShader),
+                ["cave_shader_prepared"]=caveShader is not null, ["configured_mask"] = variants.configured_mask(settings),
                 ["seconds"] = (Time.GetTicksUsec() - start) / 1000000.0,
                 ["large_image_banks_loaded_before_preparation"] = ResourceLoader.HasCached("res://materials/terrain.tres")
             });
