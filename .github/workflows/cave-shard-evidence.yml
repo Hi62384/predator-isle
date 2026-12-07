@@ -1,35 +1,40 @@
-name: Read frozen failed cave shard
+name: Diagnose exact cave floor facet
 on:
   push:
     branches: [dev/cave-shard-evidence-dec06]
     paths: ['.github/workflows/cave-shard-evidence.yml']
 permissions:
   contents: read
-  actions: read
 jobs:
   evidence:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 15
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
         with:
-          github-token: ${{ github.token }}
-          run-id: 47741007895
-          name: closeout-network-3
-          path: evidence
-      - name: Report exact failed assertions and cohort cases
+          dotnet-version: '8.0.x'
+      - name: Install Godot 4.6.1 .NET and compile
         run: |
-          python3 - <<'PY'
-          import json, pathlib
-          paths=list(pathlib.Path('evidence').rglob('csharp_check_cave-generation-safety-shard-3-of-4_latest.json'))
-          assert len(paths)==1, paths
-          r=json.loads(paths[0].read_text())
-          m=r.get('measurements',{})
-          print('SUMMARY',json.dumps({k:v for k,v in m.items() if k!='quality'}))
-          print('QUALITY_CASES',json.dumps(m.get('quality',{}).get('cases',[]))[:18000])
-          for p in pathlib.Path('evidence').rglob('*.log'):
-              if 'shard-3-of-4' not in str(p): continue
-              for line in p.read_text(errors='replace').splitlines():
-                  if any(k in line for k in ('CAVE_SAFETY_FAILURE','CAVE_QUALITY_CASE','Exception','CAVE_GENERATION_SAFETY')):
-                      print('TRACE',line[:1800])
-          PY
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/godot"
+          curl --fail --location --retry 3 'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          ENGINE="$(find "$RUNNER_TEMP/godot" -type f -name 'Godot_v4.6.1-stable_mono_linux.x86_64' -print -quit)"
+          test -n "$ENGINE"
+          chmod +x "$ENGINE"
+          echo "GODOT_BIN=$ENGINE" >> "$GITHUB_ENV"
+          cat > NuGet.Config <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration><packageSources><clear/><add key="nuget.org" value="https://api.nuget.org/v3/index.json"/></packageSources></configuration>
+          XML
+          dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
+          bash .github/scripts/import-godot.sh "$ENGINE" . data/ci-godot-import.log
+      - name: Reproduce exact failing passage with production decorations
+        run: |
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_traversal_facet_check.tscn -- case3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: exact-case3
+          path: data/csharp_check_cave-hybrid-facet-regression_latest.json
