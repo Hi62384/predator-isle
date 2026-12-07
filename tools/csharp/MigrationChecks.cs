@@ -479,6 +479,7 @@ public partial class MigrationChecks : Node
                 flightCamera.GlobalPosition=path[0]+new Vector3(0,flyIn?65:12,flyIn?450:2);
                 flightCamera.LookAt(path[0]);
                 ulong start=Time.GetTicksMsec(),ground=0,lastWaitTrace=start;
+                ulong startFrame=Engine.GetProcessFrames(),lastFrame=startFrame;
                 var tile=terrain.world_to_chunk(path[0]);
                 while(caves._surface_transaction?.committed!=true || !System.Linq.Enumerable.All(columns.Keys,key=>caves._surface_columns.ContainsKey(key))){
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
@@ -495,9 +496,14 @@ public partial class MigrationChecks : Node
                         foreach(string key in new[]{"complete","active","jobs","fine_preview_nodes","preview_idle_skips",
                             "preview_rebuilds","terrain_worker_demand","terrain_urgent_worker_needed","terrain_worker_allowance","publication_wait"})
                             if(ringProgress.TryGetValue(key,out var value))ringSummary[key]=value;
+                        ulong frame=Engine.GetProcessFrames();
                         GD.Print("CAVE_FLIGHT_WAIT "+Json.Stringify(new GDictionary{["elapsed_ms"]=lastWaitTrace-start,
+                            ["process_frames"]=frame-startFrame,["frames_since_report"]=frame-lastFrame,
+                            ["render_setup_cpu_ms"]=RenderingServer.GetFrameSetupTimeCpu(),
+                            ["process_elapsed_ms"]=Performance.GetMonitor(Performance.Monitor.TimeProcess)*1000,
                             ["entrance"]=caves.EntranceDiagnostics,["publication"]=caves.PartitionReadinessDiagnostics,
                             ["rim"]=terrain.CaveRimDiagnostics(columns),["terrain"]=ringSummary}));
+                        lastFrame=frame;
                     }
                     if(Time.GetTicksMsec()-start>=90000)caves.debug_export_graph();
                     Require(Time.GetTicksMsec()-start<90000,"Entrance timeout "+caves.surface_status+" "+caves.debug_text()+" "+caves.last_error+" "+caves.discovery_progress+" region="+caves._region+" mouth="+path[0]+" owner="+caves._surface_columns+" expected="+columns);

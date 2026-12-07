@@ -272,7 +272,16 @@ foreach (string mode in modes)
         shutdown_barrier_required=requiresShutdownBarrier,shutdown_barrier_begins=shutdownBegins,shutdown_barrier_completes=shutdownCompletes,failure });
     Console.WriteLine($"{mode}: {(ok ? "PASS" : "FAIL")}; sampled private peak {(peak > 0 ? (peak / 1048576.0).ToString("F1") + " MiB" : "unsampled")}");
     foreach (string line in output.Split('\n').Where(line => line.Contains("checks passed") || line.Contains("startup check passed") || line.Contains("Actual volcanic cave cell"))) Console.WriteLine(line.Trim());
-    if (!ok) { Console.Error.WriteLine(failure); passed = false; }
+    if (!ok)
+    {
+        Console.Error.WriteLine(failure);
+        // Preserve bounded streaming and geometric evidence on failed jobs.
+        foreach(string line in lines.Where(line=>line.Contains("CAVE_FLIGHT_WAIT ")||
+            line.Contains("CAVE_SAFETY_FAILURE ")||line.Contains("HYBRID_FACET_REGRESSION")||
+            line.Contains("Entrance material ")).TakeLast(16))
+            Console.Error.WriteLine(line.Length>6000?line[..6000]:line);
+        passed = false;
+    }
 }
 if(aggregateNetwork)
 {

@@ -213,8 +213,13 @@ internal sealed partial class CaveMeshRelaxation
         // A thin upward floor facet can cross two exact support roots at
         // a cap transition even when the actual scalar floor is nearly flat.
         // Repair the shared diagonal, never the individual vertex heights.
-        if(stratified&&protectedFloors&&!preciseShore)
-            RepairProtectedFloorFacets(field,origin,portal,corners,faces,supportBins,boundaryEdge);
+        // Canonical portal bakes retain their existing version and mesh.
+        // Repair only ordinary interior cells, never their shared edges.
+        if(stratified&&protectedFloors&&!preciseShore&&!portal)
+        {
+            RepairProtectedFloorFacets(field,origin,false,corners,faces,supportBins,boundaryEdge);
+            ContractProtectedFloorSlivers(field,origin,corners,faces,supportBins);
+        }
 
         // Edge contraction above can discard additional faces.
         hasDiscarded=_discardedFaces.Count>0;
@@ -683,7 +688,7 @@ internal sealed partial class CaveMeshRelaxation
         bool Supported(int index,Vector3 p)
         {
             if(support.TryGetValue(index,out bool result))return result;
-            result=(!portal||!NearTerrain(field,p))&&OnProtectedFloor(field,p,.035,supportBins);
+            result=(!portal||!NearTerrain(field,p))&&IsProtectedFloorRoot(field,p,supportBins);
             support.Add(index,result);return result;
         }
         var candidates=new List<int>();
@@ -752,6 +757,155 @@ internal sealed partial class CaveMeshRelaxation
                 faces[i]=new Face(v,w,d,first);faces[other]=new Face(w,u,d,second);
                 Links(faces[i],i,true);Links(faces[other],other,true);
                 break;
+            }
+        }
+    }
+
+    private static bool IsProtectedFloorRoot(ICaveField field,Vector3 point,Dictionary<Vector3I,int[]>? bins)
+    {
+        if(OnProtectedFloor(field,point,.035,bins))return true;
+        // A root on an overlapping capsule cap need not be on its
+        // analytic top plane. Verify actual kind-6 and vertical crossing.
+        if(field is not CaveField native)return false;
+        double value=native.SampleWithController(point,out int controller);
+        return controller>=0&&controller/2<native.Kinds.Count&&native.Kinds[controller/2]==6&&
+            Math.Abs(value)<=.02&&field.Sample(point+Vector3.Up*.06f)<0&&
+            field.Sample(point-Vector3.Up*.06f)>0;
+    }
+
+    // Resolve a poorly conditioned protected floor fan that cannot be
+    // repaired by changing a single diagonal. Contract only a short edge
+    // strictly inside the cell, preserving its manifold link and perimeter.
+    private void ContractProtectedFloorSlivers(ICaveField field,Vector3 origin,
+        Span<Corner> corners,Span<Face> faces,Dictionary<Vector3I,int[]>? bins)
+    {
+        const double gradeLimit=.25*.25;
+        var candidates=new List<int>();
+        for(int i=0;i<faces.Length;i++)
+        {
+            if(_discardedFaces.Contains(i))continue;
+            var f=faces[i];var a=corners[f.A].Adjusted;var b=corners[f.B].Adjusted;var c=corners[f.C].Adjusted;
+            var cross=FaceCross(a,b,c);
+            if(cross.Y<=0||FloorGradeSquared(cross)<=gradeLimit||
+                ProjectedAltitudeSquared(a,b,c,cross)>=.25*.25||
+                Math.Min(a.DistanceSquaredTo(b),Math.Min(b.DistanceSquaredTo(c),c.DistanceSquaredTo(a)))>.25*.25)continue;
+            if(IsProtectedFloorRoot(field,a,bins)&&IsProtectedFloorRoot(field,b,bins)&&
+                IsProtectedFloorRoot(field,c,bins))candidates.Add(i);
+        }
+        if(candidates.Count==0)return;
+        var incident=new List<int>(32);
+        var firstLink=new HashSet<int>();var secondLink=new HashSet<int>();var opposites=new HashSet<int>();
+        var edges=new Dictionary<(int,int),(int Count,int Balance)>();
+        var perimeter=new Dictionary<(int,int),int>();
+        var replacements=new List<(int Index,Face Face)>();
+        void Edge(int a,int b)
+        {
+            var key=(Math.Min(a,b),Math.Max(a,b));var value=edges.GetValueOrDefault(key);
+            edges[key]=(value.Count+1,value.Balance+(a<b?1:-1));
+        }
+        bool Interior(Vector3 p)
+        {var q=p-origin;return q.X>0&&q.X<64&&q.Y>0&&q.Y<64&&q.Z>0&&q.Z<64;}
+        int repairs=0;
+        Span<int> ids=stackalloc int[3];
+        foreach(int index in candidates)
+        {
+            if(repairs>=32||_discardedFaces.Contains(index))continue;
+            var face=faces[index];
+            var faceCross=FaceCross(corners[face.A].Adjusted,corners[face.B].Adjusted,corners[face.C].Adjusted);
+            if(faceCross.Y<=0||FloorGradeSquared(faceCross)<=gradeLimit)continue;
+            ids[0]=face.A;ids[1]=face.B;ids[2]=face.C;
+            for(int edge=0;edge<3;edge++)
+            {
+                int keep=ids[edge],drop=ids[(edge+1)%3];
+                var a=corners[keep].Adjusted;var b=corners[drop].Adjusted;
+                if(corners[keep].Fixed||corners[drop].Fixed||!Interior(a)||!Interior(b)||
+                    a.DistanceSquaredTo(b)>.25*.25)continue;
+                incident.Clear();firstLink.Clear();secondLink.Clear();opposites.Clear();edges.Clear();
+                int forward=0,backward=0;bool safe=true;
+                for(int j=0;j<faces.Length;j++)
+                {
+                    if(_discardedFaces.Contains(j))continue;
+                    var f=faces[j];bool first=f.A==keep||f.B==keep||f.C==keep;
+                    bool second=f.A==drop||f.B==drop||f.C==drop;
+                    if(!first&&!second)continue;
+                    var x=corners[f.A].Adjusted;var y=corners[f.B].Adjusted;var z=corners[f.C].Adjusted;
+                    if(FaceCross(x,y,z).Y<=0||!IsProtectedFloorRoot(field,x,bins)||
+                        !IsProtectedFloorRoot(field,y,bins)||!IsProtectedFloorRoot(field,z,bins))
+                    {safe=false;break;}
+                    incident.Add(j);Edge(f.A,f.B);Edge(f.B,f.C);Edge(f.C,f.A);
+                    if(first){if(f.A!=keep)firstLink.Add(f.A);if(f.B!=keep)firstLink.Add(f.B);if(f.C!=keep)firstLink.Add(f.C);}
+                    if(second){if(f.A!=drop)secondLink.Add(f.A);if(f.B!=drop)secondLink.Add(f.B);if(f.C!=drop)secondLink.Add(f.C);}
+                    if(first&&second)
+                    {
+                        if(DirectedEdge(f,keep,drop,out int opposite)){forward++;opposites.Add(opposite);}
+                        else if(DirectedEdge(f,drop,keep,out opposite)){backward++;opposites.Add(opposite);}
+                        else{safe=false;break;}
+                    }
+                }
+                if(!safe||incident.Count<4||incident.Count>48||forward!=1||backward!=1||opposites.Count!=2)continue;
+                firstLink.IntersectWith(secondLink);
+                if(!firstLink.SetEquals(opposites))continue;
+                perimeter.Clear();
+                foreach(var pair in edges)
+                {
+                    var (u,v)=pair.Key;
+                    bool internalEdge=u==keep||u==drop||v==keep||v==drop;
+                    if(pair.Value.Count==1&&!internalEdge)perimeter[pair.Key]=pair.Value.Balance;
+                    else if(pair.Value.Count!=2||pair.Value.Balance!=0){safe=false;break;}
+                }
+                if(!safe||perimeter.Count<3)continue;
+                var best=Vector3.Zero;double bestScore=double.PositiveInfinity;
+                for(int trial=0;trial<9;trial++)
+                {
+                    var point=a.Lerp(b,trial/8f);
+                    if(trial>0&&trial<8)
+                    {
+                        var low=point-Vector3.Up*.04f;var high=point+Vector3.Up*.04f;
+                        if(field.Sample(low)<=0||field.Sample(high)>=0)continue;
+                        for(int step=0;step<10;step++)
+                        {
+                            var middle=(low+high)*.5f;
+                            if(field.Sample(middle)<0)high=middle;else low=middle;
+                        }
+                        point=(low+high)*.5f;
+                    }
+                    if(!Interior(point)||!IsProtectedFloorRoot(field,point,bins))continue;
+                    if(field is CaveField native&&native.maximum_depth<0&&point.Y<native.maximum_depth)continue;
+                    double score=point.DistanceSquaredTo(a)+point.DistanceSquaredTo(b);bool good=true;
+                    foreach(int j in incident)
+                    {
+                        var f=faces[j];if(ContainsEdge(f,keep,drop))continue;
+                        var x=f.A==keep||f.A==drop?point:corners[f.A].Adjusted;
+                        var y=f.B==keep||f.B==drop?point:corners[f.B].Adjusted;
+                        var z=f.C==keep||f.C==drop?point:corners[f.C].Adjusted;
+                        var cross=FaceCross(x,y,z);double grade=FloorGradeSquared(cross);
+                        if(cross.Y<=1e-6f||grade>gradeLimit||!MatchesProtectedFloorPatch(field,x,y,z))
+                        {good=false;break;}
+                        score+=grade*.01;
+                    }
+                    if(good&&score<bestScore){bestScore=score;best=point;}
+                }
+                if(!double.IsFinite(bestScore))continue;
+                replacements.Clear();edges.Clear();
+                foreach(int j in incident)
+                {
+                    var f=faces[j];if(ContainsEdge(f,keep,drop))continue;
+                    int x=f.A==drop?keep:f.A,y=f.B==drop?keep:f.B,z=f.C==drop?keep:f.C;
+                    replacements.Add((j,new Face(x,y,z,FaceCross(x==keep?best:corners[x].Adjusted,
+                        y==keep?best:corners[y].Adjusted,z==keep?best:corners[z].Adjusted))));
+                    Edge(x,y);Edge(y,z);Edge(z,x);
+                }
+                int boundary=0;
+                foreach(var pair in edges)
+                {
+                    if(pair.Value.Count==1)
+                    {boundary++;if(!perimeter.TryGetValue(pair.Key,out int direction)||direction!=pair.Value.Balance){safe=false;break;}}
+                    else if(pair.Value.Count!=2||pair.Value.Balance!=0){safe=false;break;}
+                }
+                if(!safe||boundary!=perimeter.Count||replacements.Count!=incident.Count-2)continue;
+                foreach(int j in incident)if(ContainsEdge(faces[j],keep,drop))_discardedFaces.Add(j);
+                foreach(var replacement in replacements)faces[replacement.Index]=replacement.Face;
+                corners[keep].Adjusted=best;repairs++;break;
             }
         }
     }

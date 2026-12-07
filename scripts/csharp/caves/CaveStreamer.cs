@@ -839,7 +839,7 @@ public partial class CaveStreamer : Node3D
                 pair.Value.Cancel();break;
             }
         }
-        if(parentCollision.Dispatch(allowance))allowance--;
+        if(parentCollision.Dispatch(allowance,initialUpload is not null?3:1))allowance--;
         if(allowance>0&&!entranceBuildUrgent&&!interestPending&&NeedsInterestCompilation)
         {
             var work=AcquireStreamingWorker(terrain_free_slots);
@@ -2792,6 +2792,7 @@ public partial class CaveStreamer : Node3D
             sources[column.ToString()]=new D {["origin"]=new Vector3(column.X*64,0,column.Y*64),["material"]=material};
         }
         initialUpload=new EntranceUpload(columns,sourceColumns,sources,cells,point,append){RequireRim=requireRim};
+        surface_status="preparing hidden entrance mesh and collision";
         // These cells will be installed by the portal transaction. Do not
         // dispatch ordinary underground meshes for the same space meanwhile.
         for(int index=_pending.Count-1;index>=0;index--)
@@ -2931,6 +2932,7 @@ public partial class CaveStreamer : Node3D
         using var publication=publicationBudget.Begin(PublicationBudgetMilliseconds,!useFrameBudget);
         if(!publication.Available)return;
         ulong deadline=publication.Deadline;
+        surface_status="preparing hidden entrance mesh and collision";
         PrewarmEntranceGroundCut(upload);
         const int maxPendingCells=3;
         while(upload.Publication is not null||upload.PendingNodes.Count>0||upload.Cursor<upload.Cells.Count)
@@ -3051,7 +3053,7 @@ public partial class CaveStreamer : Node3D
             upload.Transaction=pending;upload.Snapshot=new D{["sources"]=liveSources,["initial"]=true};upload.Products=products;
         }
         var transaction=upload.Transaction;
-        if(!transaction.ready_to_commit())return;
+        if(!transaction.ready_to_commit()){surface_status="awaiting entrance parent collision";return;}
         if(host is ChunkTerrain oceanOwner&&!oceanOwner.PrepareCaveOceanMask(upload.Columns))
         {surface_status="preparing entrance ocean exclusions";return;}
         if(!transaction.commit())

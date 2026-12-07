@@ -63,8 +63,8 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
     }
 
     private readonly Queue<Ticket> pending=new();
-    private Ticket? active;
-    private Task? task;
+    private Ticket[] active=Array.Empty<Ticket>();
+    private Task<(bool Ready,string Error)[]>? task;
     private TerrainPhysicsPreparation? preparation;
     private bool disposed;
     internal int Running=>task is null?0:1;
@@ -81,7 +81,8 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
         // At most three parent transactions and one detached cell for each
         // interior, initial-entrance and rebuilt-entrance upload can be pending.
         // Replacing an owner cancels its previous ticket before enqueuing again.
-        if(pending.Count>=8)throw new InvalidOperationException("Too many pending cave collision preparations.");
+        if(pending.Count>=8||pending.Count+active.Length>=9)
+            throw new InvalidOperationException("Too many pending cave collision preparations.");
         var resources=new Shape3D[shapes.Count];
         for(int i=0;i<resources.Length;i++)resources[i]=shapes[i];
         var ticket=new Ticket(resources);
@@ -99,18 +100,35 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
     }
 
     /// <returns>Whether one of the caller's available worker slots was used.</returns>
-    internal bool Dispatch(int availableWorkers)
+    internal bool Dispatch(int availableWorkers,int maximumTickets=1)
     {
         ObjectDisposedException.ThrowIf(disposed,this);
         Collect();PruneCancelled();
         if(availableWorkers<=0||task is not null||pending.Count==0)return false;
         preparation??=new TerrainPhysicsPreparation();
-        active=pending.Dequeue();
-        var ticket=active;
-        var service=preparation;
+        // The hidden first entrance can prepare multiple already queued
+        // cells in FIFO order on its single private native lane. Other
+        // callers retain the one-ticket publication loan contract.
+        int count=Math.Min(pending.Count,Math.Clamp(maximumTickets,1,3));
+        active=new Ticket[count];
+        for(int i=0;i<count;i++)active[i]=pending.Dequeue();
+        var tickets=active;var service=preparation;
         task=Task.Run(()=>
         {
-            foreach(var shape in ticket.Shapes)service.Prepare(shape,ticket.Token);
+            var outcomes=new (bool Ready,string Error)[tickets.Length];
+            for(int i=0;i<tickets.Length;i++)
+            {
+                var ticket=tickets[i];
+                try
+                {
+                    ticket.Token.ThrowIfCancellationRequested();
+                    foreach(var shape in ticket.Shapes)service.Prepare(shape,ticket.Token);
+                    outcomes[i]=(!ticket.Token.IsCancellationRequested,"");
+                }
+                catch(OperationCanceledException){outcomes[i]=(false,"");}
+                catch(Exception error){outcomes[i]=(false,error.ToString());}
+            }
+            return outcomes;
         });
         return true;
     }
@@ -130,12 +148,20 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
     {
         try
         {
-            task!.GetAwaiter().GetResult();
-            active!.Finish(!active.Cancelled);
+            var outcomes=task!.GetAwaiter().GetResult();
+            for(int i=0;i<active.Length;i++)
+            {
+                var ticket=active[i];var outcome=outcomes[i];
+                if(outcome.Error.Length>0)LastError=outcome.Error;
+                ticket.Finish(outcome.Ready&&!ticket.Cancelled,outcome.Error);
+            }
         }
-        catch(OperationCanceledException){active!.Finish(false);}
-        catch(Exception error){LastError=error.ToString();active!.Finish(false,LastError);}
-        finally{task=null;active=null;}
+        catch(Exception error)
+        {
+            LastError=error.ToString();
+            foreach(var ticket in active)if(!ticket.Complete)ticket.Finish(false,LastError);
+        }
+        finally{task=null;active=Array.Empty<Ticket>();}
     }
 
     public void Dispose()
@@ -146,7 +172,7 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
         disposed=true;
         foreach(var ticket in pending)ticket.Cancel();
         PruneCancelled();
-        active?.Cancel();
+        foreach(var ticket in active)ticket.Cancel();
         if(task is not null)FinishActive();
         preparation?.Dispose();preparation=null;
     }

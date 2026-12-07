@@ -1,4 +1,4 @@
-name: Validate focused cave failure repairs
+name: Validate cave sliver and entrance publication repairs
 on:
   push:
     branches: [dev/cave-shard-evidence-dec06]
@@ -32,9 +32,14 @@ jobs:
           bash .github/scripts/import-godot.sh "$ENGINE" . data/ci-godot-import.log
       - name: Build regression runner
         run: dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --configuration Debug --nologo -warnaserror
-      - name: Reproduce exact failing passage with production decorations
+      - name: Verify exact failing passage and native collision lifetime
         run: |
+          set +e
           "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/cave_traversal_facet_check.tscn -- case3
+          facet=$?
+          dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- cave-streaming-repair cave-streaming-overhaul cave-lifetime cave-stopped-stream
+          native=$?
+          test "$facet" -eq 0 && test "$native" -eq 0
       - name: Install software renderer
         if: ${{ !cancelled() }}
         run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri

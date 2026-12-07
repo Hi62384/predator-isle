@@ -16,6 +16,7 @@ internal static class CaveParentCollisionChecks
     {
         await CheckPublicationDependency(owner,require);
         await CheckCellUploads(owner,require);
+        await CheckBatchedEntranceNative(owner,require);
         var stream=new CaveStreamer();owner.AddChild(stream);
         var queue=stream.ParentCollisionPreparation;
         var parent=Parent(owner,160);
@@ -101,6 +102,32 @@ internal static class CaveParentCollisionChecks
         {
             queue.Dispose();parent.Free();patch.Free();stream.Free();
         }
+    }
+
+    private static async Task CheckBatchedEntranceNative(Node3D owner,Action<bool,string> require)
+    {
+        using var queue=new CaveParentCollisionPreparation();
+        using var first=TerrainCollision.CreateRingGroundShape(Faces(16));
+        using var second=TerrainCollision.CreateRingGroundShape(Faces(16));
+        using var third=TerrainCollision.CreateRingGroundShape(Faces(16));
+        using var fourth=TerrainCollision.CreateRingGroundShape(Faces(16));
+        var a=queue.Enqueue(new[]{first});var b=queue.Enqueue(new[]{second});
+        var c=queue.Enqueue(new[]{third});var d=queue.Enqueue(new[]{fourth});
+        require(!queue.Dispatch(0,3)&&queue.Running==0,"Batched collision bypassed shared worker allowance");
+        require(queue.Dispatch(1,3)&&queue.Running==1,"Batched collision did not acquire its one shared lane");
+        b.Cancel();
+        ulong started=Time.GetTicksMsec();
+        while(queue.Running>0)
+        {
+            queue.Collect();
+            require(Time.GetTicksMsec()-started<10000,"Batched collision failed to finish without another dispatch");
+            await owner.ToSignal(owner.GetTree(),SceneTree.SignalName.ProcessFrame);
+        }
+        require(a.Ready&&b.Complete&&!b.Ready&&c.Ready&&!d.Complete&&queue.HasPending,
+            "Batch cancellation prevented an independent ticket or exceeded the FIFO batch bound");
+        require(queue.Dispatch(1)&&queue.Running==1,"Remaining FIFO native ticket failed to dispatch");
+        queue.Dispose();
+        require(d.Complete&&queue.Running==0&&!queue.HasPending,"Batched native shutdown left work behind");
     }
 
     private static async Task CheckPublicationDependency(Node3D owner,Action<bool,string> require)
