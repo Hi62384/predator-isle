@@ -1,0 +1,35 @@
+name: Read frozen failed cave shard
+on:
+  push:
+    branches: [dev/cave-shard-evidence-dec06]
+    paths: ['.github/workflows/cave-shard-evidence.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47741007895
+          name: closeout-network-3
+          path: evidence
+      - name: Report exact failed assertions and cohort cases
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          paths=list(pathlib.Path('evidence').rglob('csharp_check_cave-generation-safety-shard-3-of-4_latest.json'))
+          assert len(paths)==1, paths
+          r=json.loads(paths[0].read_text())
+          m=r.get('measurements',{})
+          print('SUMMARY',json.dumps({k:v for k,v in m.items() if k!='quality'}))
+          print('QUALITY_CASES',json.dumps(m.get('quality',{}).get('cases',[]))[:18000])
+          for p in pathlib.Path('evidence').rglob('*.log'):
+              if 'shard-3-of-4' not in str(p): continue
+              for line in p.read_text(errors='replace').splitlines():
+                  if any(k in line for k in ('CAVE_SAFETY_FAILURE','CAVE_QUALITY_CASE','Exception','CAVE_GENERATION_SAFETY')):
+                      print('TRACE',line[:1800])
+          PY
