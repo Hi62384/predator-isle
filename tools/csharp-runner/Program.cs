@@ -85,6 +85,13 @@ for(int shard=0;shard<4;shard++)
         new[]{$"cohort-shard={shard}/4"},false,false,3600);
 }
 string[] modes = args.Length == 0 || args.SequenceEqual(new[] { "all" }) ? new[] { "blob", "authority", "lifecycle", "rings", "sampling", "gpu-pipeline", "collision", "gpu-queues", "gpu-sampler", "gpu-terrain", "general", "field", "worker", "network", "discovery", "samplers", "placement", "tissue", "beach", "coast", "tropical", "startup" } : args;
+// Keep the public network command's full original coverage, but use
+// four bounded processes and the same exact cohort validator as CI.
+bool aggregateNetwork=modes.Contains("network",StringComparer.Ordinal);
+if(aggregateNetwork)
+    modes=modes.SelectMany(mode=>mode=="network"
+        ?Enumerable.Range(0,4).Select(shard=>$"cave-generation-safety-shard-{shard}-of-4")
+        :new[]{mode}).Distinct(StringComparer.Ordinal).ToArray();
 static bool IsCaveScene(string mode) => mode.StartsWith("gpu-cave-scene-",StringComparison.Ordinal)
     &&mode.Length=="gpu-cave-scene-".Length+1&&mode[^1] is >= '0' and <= '7';
 if (modes.Any(mode => !sceneModes.ContainsKey(mode)&&!IsCaveScene(mode)&&!(mode.StartsWith("gpu-biome-",StringComparison.Ordinal)&&
@@ -146,6 +153,8 @@ if (modes.SequenceEqual(new[] { "runner-race" }))
     Console.WriteLine("runner-race: PASS (24 short-lived child processes)");
     return 0;
 }
+string networkReceiptFolder=Path.Combine(logDirectory,"network-cohort");
+if(aggregateNetwork)Directory.CreateDirectory(networkReceiptFolder);
 int modeIndex = 0;
 foreach (string mode in modes)
 {
@@ -190,7 +199,7 @@ foreach (string mode in modes)
     // semantic watchdog is separate from the terrain performance assertions.
     // The full material comparison also needs extra time on software Vulkan.
     // All memory limits and individual semantic assertions remain unchanged.
-    int deadlineSeconds=explicitScene?sceneMode.Deadline:mode=="network" ? 360 :
+    int deadlineSeconds=explicitScene?sceneMode.Deadline:
         mode=="gpu-materials" && (testRenderer is "forward_plus" or "mobile") ? 300 : 180;
     DateTime started = DateTime.UtcNow; long peak = 0; string failure = "";
     using var process = Process.Start(start) ?? throw new IOException("Could not start owned Godot check.");
@@ -253,6 +262,8 @@ foreach (string mode in modes)
     if(File.Exists(reportPath))File.Copy(reportPath,prefix+".semantic.json",true);
     string capture=Path.Combine(project,"data","startup_verified_render.png");if(mode.StartsWith("startup",StringComparison.Ordinal)&&File.Exists(capture)&&File.GetLastWriteTimeUtc(capture)>=started.AddSeconds(-2))File.Copy(capture,prefix+".png",true);
     bool ok = failure.Length == 0;
+    if(aggregateNetwork&&ok&&mode.StartsWith("cave-generation-safety-shard-",StringComparison.Ordinal))
+        File.Copy(reportPath,Path.Combine(networkReceiptFolder,Path.GetFileName(reportPath)),true);
     records.Add(new { mode, passed = ok, started_utc = started, completed_utc = DateTime.UtcNow, exit_code = process.ExitCode,
         deadline_seconds=deadlineSeconds, assembly_sha256=assemblySha256, report_mode=reportName,
         sampled_peak_private_bytes = peak > 0 ? (long?)peak : null, environment_messages = environmentMessages, log_prefix = prefix,
@@ -261,7 +272,18 @@ foreach (string mode in modes)
     foreach (string line in output.Split('\n').Where(line => line.Contains("checks passed") || line.Contains("startup check passed") || line.Contains("Actual volcanic cave cell"))) Console.WriteLine(line.Trim());
     if (!ok) { Console.Error.WriteLine(failure); passed = false; }
 }
-var receipt = new { passed, memory_limit_mib = memoryLimitMiB, deadline_seconds_per_mode = 180, network_deadline_seconds=360, software_vulkan_material_deadline_seconds=300,
+if(aggregateNetwork)
+{
+    // Only reports copied from successful child invocations in this unique
+    // run directory are eligible. A stale checked-in report cannot fill in
+    // a failed or missing shard, and all whole-cohort gates remain mandatory.
+    string resultPath=Path.Combine(logDirectory,"network-cohort-aggregate.json");
+    int aggregateExit=CaveCohortAggregate.Run(new[]{networkReceiptFolder,resultPath});
+    passed&=aggregateExit==0;
+    records.Add(new {mode="network-cohort-aggregate",passed=aggregateExit==0,
+        report_path=resultPath,assembly_sha256=assemblySha256});
+}
+var receipt = new { passed, memory_limit_mib = memoryLimitMiB, deadline_seconds_per_mode = 180, network_shard_count=4, network_shard_deadline_seconds=3600, software_vulkan_material_deadline_seconds=300,
     explicit_scene_deadline_seconds=sceneModes.ToDictionary(pair=>pair.Key,pair=>pair.Value.Deadline),sample_period_ms = 500, records,
     scope = "Only processes started by this runner are managed. Private memory is sampled, not an absolute peak. Existing project sessions are untouched. Certificate-store failures from the restricted execution environment are retained as environment messages; other runtime errors fail the run. No isolated or full-world performance claim." };
 string receiptJson = JsonSerializer.Serialize(receipt, new JsonSerializerOptions { WriteIndented = true });
