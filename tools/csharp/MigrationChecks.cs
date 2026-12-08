@@ -373,7 +373,8 @@ public partial class MigrationChecks : Node
                     if(DisplayServer.GetName()!="headless")
                     {
                         var prepared=GetTree().Root.GetMeta("terrain_shader_preparation").AsGodotDictionary();
-                        Require(prepared["cave_shader_prepared"].AsBool(),"Rendered flight skipped the production cave shader preparation");
+                        Require(prepared["cave_shader_prepared"].AsBool()&&prepared["cave_entry_shader_prepared"].AsBool(),
+                            "Rendered flight skipped the production cave and entrance shader preparation");
                     }
                 }
                 var world=GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
@@ -512,7 +513,17 @@ public partial class MigrationChecks : Node
                             ["rim"]=terrain.CaveRimDiagnostics(columns),["terrain"]=ringSummary}));
                         lastFrame=frame;
                     }
-                    if(Time.GetTicksMsec()-start>=90000)caves.debug_export_graph();
+                    if(Time.GetTicksMsec()-start>=90000)
+                    {
+                        caves.debug_export_graph();
+                        // Keep complete failed-frame evidence with the
+                        // actual CI artifacts, rather than in user:// only.
+                        using var report=Godot.FileAccess.Open("res://data/cave-flight-timeout.json",Godot.FileAccess.ModeFlags.Write);
+                        report?.StoreString(Json.Stringify(new GDictionary{["cave"]=caves.debug_graph(),["terrain"]=terrain.get_ring_progress(),
+                            ["renderer"]=RenderingServer.GetCurrentRenderingMethod(),["device"]=RenderingServer.GetVideoAdapterName(),
+                            ["directional_shadow_size"]=ProjectSettings.GetSettingWithOverride("rendering/lights_and_shadows/directional_shadow/size"),
+                            ["viewport"]=GetViewport().GetVisibleRect().Size}, "  "));
+                    }
                     Require(Time.GetTicksMsec()-start<90000,"Entrance timeout "+caves.surface_status+" "+caves.debug_text()+" "+caves.last_error+" "+caves.discovery_progress+" region="+caves._region+" mouth="+path[0]+" owner="+caves._surface_columns+" expected="+columns);
                 }
                 ulong open=Time.GetTicksMsec();
@@ -597,6 +608,11 @@ public partial class MigrationChecks : Node
                     ["seed"]=seed,["mouth"]=path[0],["route_stations"]=path.Length,["flight_frames"]=flightFrames,
                     ["manual_inspection_frames"]=manualFrames,["manual_captures"]=manualCaptures,
                     ["samples"]=flightEvidence,["graphical"]=DisplayServer.GetName()!="headless",
+                    ["renderer"]=RenderingServer.GetCurrentRenderingMethod(),
+                    ["render_device"]=RenderingServer.GetVideoAdapterName(),
+                    ["directional_shadow_size"]=ProjectSettings.GetSettingWithOverride("rendering/lights_and_shadows/directional_shadow/size"),
+                    ["positional_shadow_atlas_size"]=ProjectSettings.GetSettingWithOverride("rendering/lights_and_shadows/positional_shadow/atlas_size"),
+                    ["render_resolution"]=GetViewport().GetVisibleRect().Size,
                     ["entrance_open_ms"]=open-start,["entrance_after_ground_ms"]=ground==0?0:open-ground,["diagnostics"]=caves.debug_graph(),
                     ["scope"]="Automated camera flight through a generated entrance and adjoining route with actual cave floor collision samples. Headless execution does not establish visual appearance, manual fly-through or rendered frame pacing."});
                 world.QueueFree();

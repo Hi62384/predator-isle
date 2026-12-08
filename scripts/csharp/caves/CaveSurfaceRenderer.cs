@@ -418,61 +418,95 @@ public partial class CaveSurfaceRenderer : RefCounted
         =>new(this,data,sources,interior,style,shadows,specializeInsect);
 
     private ShaderMaterial GroupMaterial(Vector3I key,string id,D group,D sources,ShaderMaterial interior,int style,
-        bool specialize_insect,out byte[]? buriedVertices)
+        bool specializeInsect,Dictionary<(string Source,bool Compact),ShaderMaterial> templates,out byte[]? buriedVertices)
     {
-        var material=interior;var origin=(Vector3)key*64;
-        bool common=interior.GetMeta("cave_common_projection",true).AsBool();
-        bool trace=OS.GetCmdlineUserArgs().Contains("trace");ulong began=trace?Time.GetTicksUsec():0;
-        void mark(string operation)
+        buriedVertices=null;
+        if(id=="__interior__")return interior;
+        if(!sources.TryGetValue(id,out var rawParent))throw new InvalidOperationException("Original parent material unavailable");
+        using var parent=rawParent.AsGodotDictionary();
+        var original=parent["material"].As<ShaderMaterial>();
+        using var atlas=group["atlas"].AsGodotDictionary();
+        var atlasBytes=atlas["bytes"].AsByteArray();
+        buriedVertices=atlas.TryGetValue("buried_vertices",out var preparedBuried)?preparedBuried.AsByteArray():
+            CaveSurfacePayload.BuriedVertices(atlas,atlasBytes);
+        using var ids=interior.GetMeta("biome_ids",new A()).AsGodotArray();
+        var registry=interior.HasMeta("biome_registry")?interior.GetMeta("biome_registry").As<Resource>():null;
+        bool shared=style!=7&&ids.Count==0&&CaveSurfaceShader.IsSharedTerrain(original.Shader);
+        // The nonshared adapter may select a grass/coast-only shader per
+        // partition. Retain that distinction in the template key, even if
+        // both classes ultimately resolve to the same source shader.
+        bool compact=!shared&&style!=7&&
+            (atlas.TryGetValue("grass_and_coast_only",out var classification)?classification.AsBool():
+                CaveSurfacePayload.UsesOnlyGrassAndCoast(atlas,atlasBytes));
+        var templateKey=(id,compact);
+        bool trace=Array.IndexOf(OS.GetCmdlineUserArgs(),"trace")>=0;ulong began=trace?Time.GetTicksUsec():0;
+        void Mark(string operation)
         {
             if(!trace)return;
             ulong now=Time.GetTicksUsec();
             if(now-began>12000)GD.Print($"Entrance material {operation} took {(now-began)/1000.0:F1} ms cell={key}");
             began=now;
         }
-        buriedVertices=null;
-            if (id != "__interior__")
+        if(!templates.TryGetValue(templateKey,out var template))
+        {
+            template=(ShaderMaterial)original.Duplicate();
+            templates.Add(templateKey,template);
+            bool common=interior.GetMeta("cave_common_projection",true).AsBool();
+            if(shared)
             {
-                if (!sources.ContainsKey(id)) throw new InvalidOperationException("Original parent material unavailable"); var parent = sources[id].AsGodotDictionary(); material = (ShaderMaterial)parent["material"].As<ShaderMaterial>().Duplicate();
-                var atlas = group["atlas"].AsGodotDictionary();
-                var atlasBytes = atlas["bytes"].AsByteArray();
-                buriedVertices=atlas.TryGetValue("buried_vertices",out var preparedBuried)?preparedBuried.AsByteArray():CaveSurfacePayload.BuriedVertices(atlas,atlasBytes);
-                var ids = interior.GetMeta("biome_ids", new A()).AsGodotArray(); var registry = interior.HasMeta("biome_registry") ? interior.GetMeta("biome_registry").As<Resource>() : null;
-                if (style != 7 && ids.Count == 0 && CaveSurfaceShader.IsSharedTerrain(material.Shader))
-                {
-                    material.SetShaderParameter("cave_surface_enabled", true);
-                    material.SetShaderParameter("cave_common_projection", common);
-                    material.SetShaderParameter("terrain_grid_enabled", false);
-                    material.SetShaderParameter("cave_cut_enabled", false);
-                    material.SetShaderParameter("flight_cell_size", 0.0);
-                }
-                else
-                {
-                    var terrainShader=EntranceTerrainShader(material,atlas,atlasBytes,style==7);
-                    mark("terrain shader selection");
-                    string source=EntranceCompactSource(terrainShader,style==7,common);
-                    mark("entrance shader source");
-                    if(source.Length==0)throw new InvalidOperationException("Surface material compilation rejected");
-                    var alternate = _biomes.shader_source(source, ids, registry, true);
-                    mark("biome shader creation");
-                    if (alternate == null) throw new InvalidOperationException("Cave biome surface adapter rejected");
-                    if(trace)GD.Print($"CAVE_ENTRANCE_SHADER cell={key} biomes={ids} style={style} shared={CaveSurfaceShader.IsSharedTerrain(material.Shader)} source_bytes={source.Length} shader_id={alternate.GetInstanceId()}");
-                    material.Shader = alternate;
-                    mark("shader assignment");
-                }
-                material.SetShaderParameter("cave_parent_offset", origin - parent["origin"].AsVector3()); material.SetShaderParameter("cave_parent_origin", parent["origin"]);
-                if (ids.Count > 0) _biomes.bind(material, ids, registry, interior.GetMeta("biome_context", new D()).AsGodotDictionary());
-                mark("biome binding");
-                if (style == 7)
-                { material.SetShaderParameter("biological_colors", GD.Load<Resource>("res://materials/biological_colors_v3.tres")); material.SetShaderParameter("cave_hive_entry_material", true); material.SetShaderParameter("alien_tissue_variation_enabled", interior.GetShaderParameter("alien_tissue_variation_enabled")); }
-                else
-                { var bank = _palette.paths(style, specialize_insect); material.SetShaderParameter("cave_entry_geology", style); material.SetShaderParameter("cave_entry_colors", GD.Load<Resource>(bank["colors"].AsString())); material.SetShaderParameter("cave_entry_normals", GD.Load<Resource>(bank["normals"].AsString())); material.SetShaderParameter("cave_entry_compact_palette", bank["compact"]); }
-                material.SetShaderParameter("cave_surface_payload", ImageTexture.CreateFromImage(
-                    Image.CreateFromData(atlas["width"].AsInt32(), atlas["height"].AsInt32(), false, Image.Format.Rgbaf, atlasBytes)));
-                material.SetShaderParameter("cave_surface_texel_mask", Get(atlas, "texel_mask", (1 << CaveSurfacePayload.Texels) - 1));
-                material.SetShaderParameter("cave_surface_texels", Get(atlas, "texels_per_vertex", CaveSurfacePayload.Texels));
-                mark("atlas and palette");
+                template.SetShaderParameter("cave_surface_enabled",true);
+                template.SetShaderParameter("cave_common_projection",common);
+                template.SetShaderParameter("terrain_grid_enabled",false);
+                template.SetShaderParameter("cave_cut_enabled",false);
+                template.SetShaderParameter("flight_cell_size",0.0);
             }
+            else
+            {
+                var terrainShader=EntranceTerrainShader(template,atlas,atlasBytes,style==7);
+                Mark("terrain shader selection");
+                string source=EntranceCompactSource(terrainShader,style==7,common);
+                Mark("entrance shader source");
+                if(source.Length==0)throw new InvalidOperationException("Surface material compilation rejected");
+                var alternate=_biomes.shader_source(source,ids,registry,true);
+                Mark("biome shader creation");
+                if(alternate is null)throw new InvalidOperationException("Cave biome surface adapter rejected");
+                if(trace)GD.Print($"CAVE_ENTRANCE_SHADER cell={key} biomes={ids} style={style} shared={CaveSurfaceShader.IsSharedTerrain(template.Shader)} source_bytes={source.Length} shader_id={alternate.GetInstanceId()}");
+                template.Shader=alternate;
+                Mark("shader assignment");
+            }
+            var origin=(Vector3)key*64;
+            template.SetShaderParameter("cave_parent_offset",origin-parent["origin"].AsVector3());
+            template.SetShaderParameter("cave_parent_origin",parent["origin"]);
+            if(ids.Count>0)
+            {
+                using var context=interior.GetMeta("biome_context",new D()).AsGodotDictionary();
+                _biomes.bind(template,ids,registry,context);
+            }
+            Mark("biome binding");
+            if(style==7)
+            {
+                template.SetShaderParameter("biological_colors",GD.Load<Resource>("res://materials/biological_colors_v3.tres"));
+                template.SetShaderParameter("cave_hive_entry_material",true);
+                template.SetShaderParameter("alien_tissue_variation_enabled",interior.GetShaderParameter("alien_tissue_variation_enabled"));
+            }
+            else
+            {
+                using var bank=_palette.paths(style,specializeInsect);
+                template.SetShaderParameter("cave_entry_geology",style);
+                template.SetShaderParameter("cave_entry_colors",GD.Load<Resource>(bank["colors"].AsString()));
+                template.SetShaderParameter("cave_entry_normals",GD.Load<Resource>(bank["normals"].AsString()));
+                template.SetShaderParameter("cave_entry_compact_palette",bank["compact"]);
+            }
+            Mark("template palette");
+        }
+        // Only the atlas and its lane addressing are mutable per partition.
+        // Each part still has a separate material and native texture.
+        var material=(ShaderMaterial)template.Duplicate();
+        using var image=Image.CreateFromData(atlas["width"].AsInt32(),atlas["height"].AsInt32(),false,Image.Format.Rgbaf,atlasBytes);
+        material.SetShaderParameter("cave_surface_payload",ImageTexture.CreateFromImage(image));
+        material.SetShaderParameter("cave_surface_texel_mask",Get(atlas,"texel_mask",(1<<CaveSurfacePayload.Texels)-1));
+        material.SetShaderParameter("cave_surface_texels",Get(atlas,"texels_per_vertex",CaveSurfacePayload.Texels));
+        Mark("partition atlas");
         return material;
     }
 }

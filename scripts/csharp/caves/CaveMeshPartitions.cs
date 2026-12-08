@@ -23,15 +23,26 @@ internal static class CaveMeshPartitions
         var surfaces=new A();
         foreach(var entry in product["groups"].AsGodotDictionary())
         {
-            var group=entry.Value.AsGodotDictionary();
-            foreach(var raw in Split(group["arrays"].AsGodotArray(),maximumTriangles,retainSourceVertices:true))
+            using var group=entry.Value.AsGodotDictionary();
+            bool hasAtlas=group.TryGetValue("atlas",out var rawAtlas);
+            using var atlas=hasAtlas?rawAtlas.AsGodotDictionary():null;
+            // Pull the full source atlas out of native Variant storage once
+            // per group, not once for every small upload partition.
+            byte[]? original=atlas?["bytes"].AsByteArray();
+            using var arrays=group["arrays"].AsGodotArray();
+            using var split=Split(arrays,maximumTriangles,retainSourceVertices:hasAtlas,includeCollision:false);
+            foreach(var raw in split)
             {
                 var part=raw.AsGodotDictionary();part["source_id"]=entry.Key;
-                // Entrance shader atlases use VERTEX_ID. Reindex their packed
-                // payload with the exact same vertex map as the mesh.
-                if(group.TryGetValue("atlas",out var atlas))
-                    part["atlas"]=SliceAtlas(atlas.AsGodotDictionary(),part["source_vertices"].AsInt32Array());
-                part.Remove("source_vertices");part.Remove("collision_faces");surfaces.Add(part);
+                // Reindex VERTEX_ID with the exact source mapping. Physical
+                // faces are split independently below; don't expand a second
+                // collision array here only to throw it away again.
+                if(atlas is not null&&original is not null)
+                {
+                    part["atlas"]=SliceAtlas(atlas,original,part["source_vertices"].AsInt32Array());
+                    part.Remove("source_vertices");
+                }
+                surfaces.Add(part);
             }
         }
         var faces=product["collision_faces"].AsVector3Array();var collision=new A();
@@ -43,10 +54,9 @@ internal static class CaveMeshPartitions
         product["surface_parts"]=surfaces;product["collision_parts"]=collision;
     }
 
-    private static D SliceAtlas(D atlas,int[] source)
+    private static D SliceAtlas(D atlas,byte[] original,int[] source)
     {
         int width=atlas["width"].AsInt32(),stride=atlas["texels_per_vertex"].AsInt32()*16;
-        byte[] original=atlas["bytes"].AsByteArray();
         int rows=Math.Max(1,(int)(((long)source.Length*stride+width*16-1)/(width*16)));
         var bytes=new byte[checked(rows*width*16)];
         for(int index=0;index<source.Length;index++)
@@ -59,7 +69,7 @@ internal static class CaveMeshPartitions
         return result;
     }
 
-    internal static A Split(A arrays,int maximumTriangles,Vector3[]? collision=null,bool retainSourceVertices=false)
+    internal static A Split(A arrays,int maximumTriangles,Vector3[]? collision=null,bool retainSourceVertices=false,bool includeCollision=true)
     {
         if(maximumTriangles<1)throw new ArgumentOutOfRangeException(nameof(maximumTriangles));
         var result=new A();if(arrays.Count==0)return result;
@@ -71,8 +81,8 @@ internal static class CaveMeshPartitions
         if(corners%3!=0||collision is not null&&collision.Length!=corners)throw new InvalidOperationException("Cave render and collision triangles must have identical topology");
         if(corners<=maximumTriangles*3)
         {
-            var physical=collision??Expand(vertices,indices,indexed,0,corners);
-            var part=new D{["arrays"]=arrays,["collision_faces"]=physical};
+            var part=new D{["arrays"]=arrays};
+            if(includeCollision)part["collision_faces"]=collision??Expand(vertices,indices,indexed,0,corners);
             if(retainSourceVertices){var source=new int[vertices.Length];for(int index=0;index<source.Length;index++)source[index]=index;part["source_vertices"]=source;}
             result.Add(part);return result;
         }
@@ -101,8 +111,8 @@ internal static class CaveMeshPartitions
             for(int slot=0;slot<channels.Length;slot++)
                 if(channels[slot] is {} channel)part[slot]=CopyChannel(channel,source,channel.Length/vertices.Length);
             part[(int)Mesh.ArrayType.Index]=remapped;
-            var physical=collision is null?Expand(vertices,indices,indexed,begin,length):collision.AsSpan(begin,length).ToArray();
-            var output=new D{["arrays"]=part,["collision_faces"]=physical};
+            var output=new D{["arrays"]=part};
+            if(includeCollision)output["collision_faces"]=collision is null?Expand(vertices,indices,indexed,begin,length):collision.AsSpan(begin,length).ToArray();
             if(retainSourceVertices)output["source_vertices"]=source.ToArray();
             result.Add(output);
         }

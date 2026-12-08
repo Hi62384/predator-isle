@@ -1,7 +1,7 @@
 name: Cave overhaul closeout (isolated development branch)
 on:
   push:
-    branches: [dev/cave-failure-repair-dec06]
+    branches: [dev/cave-shard-evidence-dec06]
     paths:
       - '.github/workflows/cave-overhaul-closeout.yml'
       - 'scripts/csharp/**'
@@ -16,7 +16,7 @@ env:
   DOTNET_ROLL_FORWARD: LatestMinor
 jobs:
   bake:
-    if: ${{ github.repository == 'Hi62384/predator-isle' && github.ref == 'refs/heads/dev/cave-failure-repair-dec06' }}
+    if: ${{ github.repository == 'Hi62384/predator-isle' && github.ref == 'refs/heads/dev/cave-shard-evidence-dec06' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 65
     steps:
@@ -72,7 +72,7 @@ jobs:
             data/cave-bake*.log
   publish:
     needs: bake
-    if: ${{ github.repository == 'Hi62384/predator-isle' && github.ref == 'refs/heads/dev/cave-failure-repair-dec06' }}
+    if: ${{ github.repository == 'Hi62384/predator-isle' && github.ref == 'refs/heads/dev/cave-shard-evidence-dec06' }}
     permissions:
       contents: write
     runs-on: ubuntu-24.04
@@ -90,7 +90,7 @@ jobs:
       - name: Publish verified generated resources to this isolated branch only
         run: |
           set -euo pipefail
-          branch='refs/heads/dev/cave-failure-repair-dec06'
+          branch='refs/heads/dev/cave-shard-evidence-dec06'
           test "$GITHUB_REF" = "$branch"
           test "$(git ls-remote origin "$branch" | cut -f1)" = "$GITHUB_SHA"
           git add -A -- 'data/caves/region_*.res' 'data/caves/entrance_*.res'
@@ -107,7 +107,7 @@ jobs:
 
   regressions:
     needs: bake
-    if: ${{ github.repository == 'Hi62384/predator-isle' && github.ref == 'refs/heads/dev/cave-failure-repair-dec06' }}
+    if: ${{ github.repository == 'Hi62384/predator-isle' && github.ref == 'refs/heads/dev/cave-shard-evidence-dec06' }}
     name: ${{ matrix.suite }}
     runs-on: ubuntu-24.04
     timeout-minutes: 75
@@ -167,10 +167,10 @@ jobs:
           runner=tools/csharp-runner/PredatorIsle.Checks.csproj
           case "${{ matrix.suite }}" in
             boundary-streaming)
-              dotnet run --project "$runner" --no-build -- cave-canonical-boundary cave-streaming-overhaul cave-worker-preparation cave-lifetime cave-stopped-stream
+              dotnet run --project "$runner" --no-build -- cave-canonical-boundary cave-streaming-overhaul cave-worker-preparation cave-native-collision cave-lifetime cave-stopped-stream
               ;;
             traversal-extended)
-              dotnet run --project "$runner" --no-build -- cave-hybrid-extended
+              dotnet run --project "$runner" --no-build -- cave-hybrid-facet-case3 cave-hybrid-extended
               ;;
             surface-regressions)
               dotnet run --project "$runner" --no-build -- cave-streaming-repair rings gpu-pipeline collision discovery
@@ -199,7 +199,21 @@ jobs:
               ;;
             live-rendered)
               export PREDATOR_ISLE_TEST_RENDER_METHOD=gl_compatibility
-              xvfb-run -a dotnet run --project "$runner" --no-build -- cave-canonical-boundary-rendered cave-interior-flight-rendered
+              # First retain the full-quality canonical boundary render.
+              xvfb-run -a dotnet run --project "$runner" --no-build -- cave-canonical-boundary-rendered
+              # GitHub runners have no physical GPU. A 4096-square software
+              # shadow pass consumes more than a second per live world frame.
+              # Limit raster workload only in this CI process, retaining real
+              # continuous drawing, shadows, all geometry, collision, and
+              # the unchanged 90s/3s/45s streaming acceptance gates.
+              # Ordinary gameplay and manual runner invocations keep the
+              # project's full shadow quality. Receipts identify the adapter
+              # and effective settings; this is not a hardware FPS result.
+              test ! -e override.cfg
+              trap 'rm -f override.cfg' EXIT
+              printf '[rendering]\nlights_and_shadows/directional_shadow/size=512\nlights_and_shadows/directional_shadow/size.mobile=512\nlights_and_shadows/positional_shadow/atlas_size=512\nlights_and_shadows/positional_shadow/atlas_size.mobile=512\n' > override.cfg
+              echo "Software GL live flight: 512px shadow atlases; original semantic and wall-clock streaming gates"
+              xvfb-run -a dotnet run --project "$runner" --no-build -- cave-interior-flight-rendered
               ;;
             *) exit 2 ;;
           esac
@@ -216,6 +230,7 @@ jobs:
             data/csharp_runner_latest.json
             data/ci-godot-import*.log
             data/cave_compute_interior.png
+            data/cave-flight-timeout.json
             data/cave-canonical-*.png
             .godot/cave-visual-evidence/**/*.png
             .godot/csharp_checks/**/receipt.json
@@ -224,7 +239,7 @@ jobs:
 
   network-cohort-aggregate:
     needs: regressions
-    if: ${{ always() && !cancelled() && github.repository == 'Hi62384/predator-isle' && github.ref == 'refs/heads/dev/cave-failure-repair-dec06' }}
+    if: ${{ always() && !cancelled() && github.repository == 'Hi62384/predator-isle' && github.ref == 'refs/heads/dev/cave-shard-evidence-dec06' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:

@@ -1756,6 +1756,11 @@ public partial class CaveStreamer : Node3D
                     ["mouth"]=upload.Mouth,["cursor"]=upload.Cursor,["cells"]=upload.Cells.Count,
                     ["attached"]=upload.Nodes.Count,["pending_cell"]=upload.PendingNode is not null,
                     ["staging_mesh_parts"]=upload.Publication is not null,["pending_native_cells"]=upload.PendingNodes.Count,
+                    ["surface_parts_uploaded"]=upload.Publication?.UploadedSurfaceParts??0,
+                    ["surface_parts_total"]=upload.Publication?.TotalSurfaceParts??0,
+                    ["collision_parts_uploaded"]=upload.Publication?.UploadedCollisionParts??0,
+                    ["collision_parts_total"]=upload.Publication?.TotalCollisionParts??0,
+                    ["material_templates"]=upload.Publication?.MaterialTemplateCount??0,
                     ["pending_cell_ready"]=upload.PendingNode?.Ready??false,
                     ["parent_transaction"]=upload.Transaction is not null
                 },
@@ -2562,6 +2567,11 @@ public partial class CaveStreamer : Node3D
             ["mouth"]=upload.Mouth,["cursor"]=upload.Cursor,["cells"]=upload.Cells.Count,
             ["attached"]=upload.Nodes.Count,["pending_cell"]=upload.PendingNode is not null,
                     ["staging_mesh_parts"]=upload.Publication is not null,["pending_native_cells"]=upload.PendingNodes.Count,
+                    ["surface_parts_uploaded"]=upload.Publication?.UploadedSurfaceParts??0,
+                    ["surface_parts_total"]=upload.Publication?.TotalSurfaceParts??0,
+                    ["collision_parts_uploaded"]=upload.Publication?.UploadedCollisionParts??0,
+                    ["collision_parts_total"]=upload.Publication?.TotalCollisionParts??0,
+                    ["material_templates"]=upload.Publication?.MaterialTemplateCount??0,
             ["pending_cell_ready"]=upload.PendingNode?.Ready??false,
             ["parent_transaction"]=upload.Transaction is not null
         }
@@ -2791,7 +2801,10 @@ public partial class CaveStreamer : Node3D
             var column=raw.AsVector2I();
             sources[column.ToString()]=new D {["origin"]=new Vector3(column.X*64,0,column.Y*64),["material"]=material};
         }
-        initialUpload=new EntranceUpload(columns,sourceColumns,sources,cells,point,append){RequireRim=requireRim};
+        // The worker/cache product can be shared with another immutable
+        // reader. Own the outer array so materialized cells can be retired
+        // independently without mutating the cached geometry.
+        initialUpload=new EntranceUpload(columns,sourceColumns,sources,cells.Duplicate(),point,append){RequireRim=requireRim};
         surface_status="preparing hidden entrance mesh and collision";
         // These cells will be installed by the portal transaction. Do not
         // dispatch ordinary underground meshes for the same space meanwhile.
@@ -2974,6 +2987,9 @@ public partial class CaveStreamer : Node3D
                 if(upload.Publication.Complete)
                 {
                     var result=upload.Publication.TakeResult();upload.Publication.Dispose();upload.Publication=null;
+                    // The transaction needs cell identity, not copies of
+                    // geometry already owned by native render/physics RIDs.
+                    upload.Cells[upload.Cursor-1]=new D{["key"]=upload.PublishingCell,["valid"]=true};
                     if(result["node"].AsGodotObject() is MeshInstance3D node)
                     {
                         upload.PendingNodes.Enqueue(new CaveCellUpload(node,parentCollision));

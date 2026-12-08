@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 using A=Godot.Collections.Array;
 using D=Godot.Collections.Dictionary;
 
@@ -21,13 +22,20 @@ public partial class CaveSurfaceRenderer
         private readonly StaticBody3D body;
         private readonly Variant[] faces;
         private readonly D borderArrays=new();
+        private readonly Dictionary<(string Source,bool Compact),ShaderMaterial> materialTemplates=new();
+        internal int MaterialTemplateCount=>materialTemplates.Count;
+        internal int UploadedSurfaceParts=>surfaceCursor;
+        internal int TotalSurfaceParts=>parts.Count;
+        internal int UploadedCollisionParts=>collisionCursor;
+        internal int TotalCollisionParts=>collision.Count;
         private MeshInstance3D? node;
         private ShaderMaterial? preparedMaterial;
         private byte[]? preparedBuried;
         private int surfaceCursor,collisionCursor,featureCursor,frontierCursor;
         private bool waterReady,taken,disposed;
         internal bool Complete {get;private set;}
-        internal string NextOperation=>surfaceCursor<parts.Count?(preparedMaterial is null?"entrance_material":"entrance_mesh_upload"):
+        internal string NextOperation=>surfaceCursor<parts.Count?(preparedMaterial is null&&
+            parts[surfaceCursor].AsGodotDictionary()["source_id"].AsString()!="__interior__"?"entrance_material":"entrance_mesh_upload"):
             collisionCursor<collision.Count?"entrance_collision_shape":featureCursor<features.Count?"entrance_decoration":
             !waterReady?"entrance_water":frontierCursor<faces.Length?"entrance_frontier":"entrance_mesh_finalize";
 
@@ -58,7 +66,17 @@ public partial class CaveSurfaceRenderer
                 // independently budgeted operations. No partially prepared
                 // surface is attached to the world between them.
                 if(preparedMaterial is null)
-                {preparedMaterial=renderer.GroupMaterial(key,id,part,sources,interior,style,specialize,out preparedBuried);return;}
+                {
+                    // Interior parts already own their material. Avoid a
+                    // separate no-op publication step for every such part.
+                    if(id=="__interior__")preparedMaterial=interior;
+                    else
+                    {
+                        preparedMaterial=renderer.GroupMaterial(key,id,part,sources,interior,style,specialize,
+                            materialTemplates,out preparedBuried);
+                        return;
+                    }
+                }
                 var arrays=part["arrays"].AsGodotArray();int surface=mesh.GetSurfaceCount();
                 mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,arrays);mesh.SurfaceSetMaterial(surface,preparedMaterial);
                 if(id!="__interior__")borderArrays[surface]=arrays;
@@ -102,6 +120,10 @@ public partial class CaveSurfaceRenderer
             if(disposed)return;disposed=true;
             preparedMaterial=null;preparedBuried=null;
             if(node is not null){node.Free();node=null;mesh.Dispose();}
+            // Templates were never installed on a native mesh. Duplicated
+            // per-part materials own their own immutable shader references.
+            foreach(var template in materialTemplates.Values)template.Dispose();
+            materialTemplates.Clear();
             foreach(var face in faces)face.Dispose();
         }
     }

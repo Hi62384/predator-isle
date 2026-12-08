@@ -195,6 +195,32 @@ public partial class CaveStreamingOverhaulCheck:Node3D
             var faces=value.AsVector3Array();Require(faces.Length<=33,"Entrance collision upload exceeded the declared triangle bound");physical.AddRange(faces);
         }
         Require(physical.SequenceEqual(collision),"Entrance publication changed canonical collision triangles");
+        foreach(var value in product["surface_parts"].AsGodotArray())
+            Require(!value.AsGodotDictionary().ContainsKey("collision_faces"),"Render-only partition retained a duplicate physical payload");
+        // Exercise the same shared-source material path used by the live
+        // default cave entrance. Separate parts must retain unique bindings.
+        using var renderer=new CaveSurfaceRenderer();
+        using var parentMaterial=new ShaderMaterial{Shader=CaveSurfaceShader.SharedTerrain(GD.Load<Shader>("res://shaders/terrain_biomes.gdshader"))};
+        Require(CaveSurfaceShader.IsSharedTerrain(parentMaterial.Shader),"Shared terrain template fixture was not admitted");
+        using var interior=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/default_cave_rock.gdshader")};
+        using var sources=new D{["terrain"]=new D{["origin"]=Vector3.Zero,["material"]=parentMaterial}};
+        using var publication=renderer.BeginPublication(product,sources,interior,0,false,true);
+        while(!publication.Complete)publication.Step();
+        Require(publication.MaterialTemplateCount==1&&publication.UploadedSurfaceParts==product["surface_parts"].AsGodotArray().Count,
+            "A single entrance source rebuilt its material template for every partition");
+        var result=publication.TakeResult();var node=result["node"].As<MeshInstance3D>();
+        try
+        {
+            Require(node.Mesh.GetSurfaceCount()==publication.UploadedSurfaceParts,"Template reuse changed the mesh surface inventory");
+            var materials=new HashSet<ulong>();
+            for(int i=0;i<node.Mesh.GetSurfaceCount();i++)
+            {
+                var material=node.Mesh.SurfaceGetMaterial(i) as ShaderMaterial;
+                Require(material is not null&&material.Shader==parentMaterial.Shader&&materials.Add(material.GetInstanceId()),
+                    "Independent VERTEX_ID partitions shared a mutable material or changed their shader");
+            }
+        }
+        finally{node.Free();renderer.ReleaseCachedReferences();}
     }
     private void Frontiers()
     {

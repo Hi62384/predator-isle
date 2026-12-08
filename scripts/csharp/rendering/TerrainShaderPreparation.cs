@@ -95,9 +95,29 @@ public static class TerrainShaderPreparation
             cancellation.ThrowIfCancellationRequested();
             if(caveShader is not null)
             {
-                preview.Mesh=caveMesh;
+                // Exercise the shared terrain shader's portal uniforms and
+                // both the sun and the interior light before its first
+                // terrain/cave boundary is published. These placeholders
+                // have the same native texture types as real cave atlases.
+                using var entranceAtlas=Image.CreateEmpty(1024,1,false,Image.Format.Rgbaf);
+                entranceAtlas.Fill(Colors.Transparent);
+                using var entranceTexture=ImageTexture.CreateFromImage(entranceAtlas);
+                material.SetShaderParameter("cave_surface_enabled",true);
+                material.SetShaderParameter("cave_surface_payload",entranceTexture);
+                material.SetShaderParameter("cave_surface_texels",17);
+                material.SetShaderParameter("cave_surface_texel_mask",131071);
+                material.SetShaderParameter("cave_entry_colors",bank);
+                material.SetShaderParameter("cave_entry_normals",bank);
                 preview.CastShadow=GeometryInstance3D.ShadowCastingSetting.DoubleSided;
                 viewport.AddChild(new OmniLight3D{Position=new Vector3(128,15,128),OmniRange=300,LightEnergy=.5f});
+                for(int frame=0;frame<3;frame++)
+                {
+                    await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+                    cancellation.ThrowIfCancellationRequested();
+                }
+                await tree.ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                cancellation.ThrowIfCancellationRequested();
+                preview.Mesh=caveMesh;
                 // Prewarm the actual visible cave mesh's shader and shadow
                 // variant during the existing loading screen, not at the
                 // atomic entrance publication frame.
@@ -112,7 +132,7 @@ public static class TerrainShaderPreparation
             tree.Root.SetMeta("terrain_shader_preparation", new Godot.Collections.Dictionary
             {
                 ["shader"] = shader, ["cave_shader"]=caveShader is null?default(Variant):Variant.From(caveShader),
-                ["cave_shader_prepared"]=caveShader is not null, ["configured_mask"] = variants.configured_mask(settings),
+                ["cave_shader_prepared"]=caveShader is not null,["cave_entry_shader_prepared"]=caveShader is not null, ["configured_mask"] = variants.configured_mask(settings),
                 ["seconds"] = (Time.GetTicksUsec() - start) / 1000000.0,
                 ["large_image_banks_loaded_before_preparation"] = ResourceLoader.HasCached("res://materials/terrain.tres")
             });
