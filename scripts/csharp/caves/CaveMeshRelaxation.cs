@@ -773,7 +773,7 @@ internal sealed partial class CaveMeshRelaxation
             if(incident.TryGetValue(f.C,out var c))c.Add(i);
         }
         int repaired=0;
-        bool trace=OS.GetCmdlineUserArgs().Contains("facet-repair-trace");
+        bool trace=Array.IndexOf(OS.GetCmdlineUserArgs(),"facet-repair-trace")>=0;
         foreach(int target in candidates)
         {
             if(repaired>=32)break;

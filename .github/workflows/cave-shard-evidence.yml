@@ -33,6 +33,7 @@ jobs:
           dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
           bash .github/scripts/import-godot.sh "$ENGINE" . data/ci-godot-import.log
       - name: Build regression runner
+        id: build_runner
         run: dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --configuration Debug --nologo -warnaserror
       - name: Verify exact failing passage and native collision lifetime
         run: |
@@ -43,10 +44,10 @@ jobs:
           native=$?
           test "$facet" -eq 0 && test "$native" -eq 0
       - name: Install software renderer
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.build_runner.outcome == 'success' }}
         run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri
       - name: Verify rendered boundary and general migrations
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.build_runner.outcome == 'success' }}
         env:
           PREDATOR_ISLE_TEST_RENDER_METHOD: gl_compatibility
           PREDATOR_ISLE_TEST_DUMMY_AUDIO: '1'
