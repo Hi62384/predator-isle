@@ -1,0 +1,43 @@
+name: Inspect exact rendered flight timeout
+on:
+  push:
+    branches: [dev/cave-render-diagnosis-dec07]
+    paths: ['.github/workflows/cave-render-diagnosis.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  frozen:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 47976191793
+          name: closeout-live-rendered
+          path: evidence
+      - name: Summarize renderer, real frame costs and native publication phases
+        run: |
+          python3 - <<'PY'
+          import json,pathlib
+          root=pathlib.Path('evidence')
+          p=list(root.rglob('cave-flight-timeout.json'))
+          assert len(p)==1,p
+          r=json.loads(p[0].read_text())
+          print('RENDERER',json.dumps({k:v for k,v in r.items() if k not in ('cave','terrain')}))
+          c=r['cave']['pipeline'];t=r['terrain']
+          print('FRAME_STATS',json.dumps({k:v for k,v in c.items() if k not in ('timeline','completed_cells','completed_workers')}))
+          print('TERRAIN_STAGES',json.dumps(t.get('main_stage_timings',{})))
+          print('COLLISION_STAGES',json.dumps(t.get('cave_parent_collision',{})))
+          sums={}
+          for row in c['timeline']:
+              name=row['operation'];v=row['milliseconds'];a=sums.setdefault(name,{'sum':0,'max':0,'n':0});a['sum']+=v;a['max']=max(a['max'],v);a['n']+=1
+          print('CAVE_STAGES',json.dumps(sums))
+          print('WORKERS',json.dumps(c['completed_workers'])[:6000])
+          for log in root.rglob('*.out.log'):
+              if 'cave-interior-flight' not in log.name: continue
+              for line in log.read_text(errors='replace').splitlines():
+                  if any(k in line for k in ('OpenGL API','Vulkan API','Terrain flight frame','CAVE_ENTRANCE_SHADER','Cave flight','Entrance material ','Entrance publication ')):
+                      print('TRACE',line[:1000])
+          PY
