@@ -177,6 +177,8 @@ foreach (string mode in modes)
     { start.ArgumentList.Add("--audio-driver"); start.ArgumentList.Add("Dummy"); }
     if (explicitScene?sceneMode.Rendered:mode is "general" or "lifecycle" or "gpu-sampler" or "gpu-vertex" or "gpu-extension" or "gpu-materials" or "gpu-caves" or "gpu-queues" or "gpu-terrain" || mode.StartsWith("startup",StringComparison.Ordinal)||IsCaveScene(mode)) { start.ArgumentList.Add("--windowed"); start.ArgumentList.Add("--resolution"); start.ArgumentList.Add(explicitScene?"320x180":"640x360"); }
     else start.ArgumentList.Add("--headless");
+    if(mode=="cave-interior-flight-rendered")
+        start.Environment["PREDATOR_ISLE_TEST_FLIGHT_RENDER_SIZE"]="320x180";
     if(explicitScene&&sceneMode.CapFrames){start.ArgumentList.Add("--max-fps");start.ArgumentList.Add("60");}
     // Explicitly select the renderer for renderer-specific migration suites.
     // The project setting is not the test contract and can change independently.

@@ -366,6 +366,35 @@ public partial class MigrationChecks : Node
                     ProjectSettings.GlobalizePath(captureArgument[12..]);
                 if(DisplayServer.GetName()!="headless")System.IO.Directory.CreateDirectory(captureDirectory);
                 GD.Print($"Cave flight {seed}: creating live scene, renderer={DisplayServer.GetName()}");
+                // The normal game starts maximized. In Xvfb that previously
+                // overrode --windowed --resolution 320x180 and rasterized
+                // 1280x1024 instead (22.76 times the intended pixel count).
+                // Explicit runner sizing applies only to this test, before
+                // loading any world or starting the entrance timing gate.
+                string? renderSize=System.Environment.GetEnvironmentVariable("PREDATOR_ISLE_TEST_FLIGHT_RENDER_SIZE");
+                Vector2I? expectedRenderSize=null;
+                if(!string.IsNullOrEmpty(renderSize))
+                {
+                    var dimensions=renderSize.Split('x');
+                    Require(DisplayServer.GetName()!="headless"&&dimensions.Length==2,
+                        "Explicit flight render size requires a graphical display and WIDTHxHEIGHT");
+                    if(!int.TryParse(dimensions[0],out int width)||!int.TryParse(dimensions[1],out int height)||
+                        width<160||width>4096||height<90||height>2160)
+                        throw new InvalidOperationException("Invalid explicit flight render size: "+renderSize);
+                    var root=GetTree().Root;
+                    var desired=new Vector2I(width,height);
+                    root.Mode=Window.ModeEnum.Windowed;
+                    root.ContentScaleMode=Window.ContentScaleModeEnum.Disabled;
+                    root.Size=desired;
+                    for(int frame=0;frame<3;frame++)
+                        await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                    await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                    var actual=new Vector2I(root.GetTexture().GetWidth(),root.GetTexture().GetHeight());
+                    Require(root.Size==desired&&actual==desired&&root.GetVisibleRect().Size==(Vector2)desired,
+                        $"Requested flight render target {desired}; actual window={root.Size}, texture={actual}, viewport={root.GetVisibleRect().Size}");
+                    expectedRenderSize=desired;
+                    GD.Print($"FLIGHT_RENDER_TARGET window={root.Size} texture={actual} adapter={RenderingServer.GetVideoAdapterName()}");
+                }
                 if(Array.IndexOf(OS.GetCmdlineUserArgs(),"prepare-terrain")>=0)
                 {
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
@@ -496,6 +525,13 @@ public partial class MigrationChecks : Node
                         flightCamera.GlobalPosition=path[0]+new Vector3(0,65,remaining+2);
                         flightCamera.LookAt(path[0]);
                     }
+                    if(expectedRenderSize is Vector2I intended)
+                    {
+                        var viewport=GetViewport();
+                        Require(viewport.GetVisibleRect().Size==(Vector2)intended&&
+                            new Vector2I(viewport.GetTexture().GetWidth(),viewport.GetTexture().GetHeight())==intended,
+                            "Rendered flight target changed after verified startup sizing");
+                    }
                     if(ground==0 && terrain.HasVisibleGround(tile))ground=Time.GetTicksMsec();
                     if(Array.IndexOf(OS.GetCmdlineUserArgs(),"trace")>=0&&Time.GetTicksMsec()-lastWaitTrace>=5000)
                     {
@@ -613,6 +649,8 @@ public partial class MigrationChecks : Node
                     ["directional_shadow_size"]=ProjectSettings.GetSettingWithOverride("rendering/lights_and_shadows/directional_shadow/size"),
                     ["positional_shadow_atlas_size"]=ProjectSettings.GetSettingWithOverride("rendering/lights_and_shadows/positional_shadow/atlas_size"),
                     ["render_resolution"]=GetViewport().GetVisibleRect().Size,
+                    ["render_target_pixels"]=new Godot.Collections.Array{GetViewport().GetTexture().GetWidth(),GetViewport().GetTexture().GetHeight()},
+                    ["requested_render_resolution"]=expectedRenderSize.HasValue?Variant.From(expectedRenderSize.Value):default(Variant),
                     ["entrance_open_ms"]=open-start,["entrance_after_ground_ms"]=ground==0?0:open-ground,["diagnostics"]=caves.debug_graph(),
                     ["scope"]="Automated camera flight through a generated entrance and adjoining route with actual cave floor collision samples. Headless execution does not establish visual appearance, manual fly-through or rendered frame pacing."});
                 world.QueueFree();
