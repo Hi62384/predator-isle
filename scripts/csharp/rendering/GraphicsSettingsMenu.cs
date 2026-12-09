@@ -49,16 +49,7 @@ public partial class GraphicsSettingsMenu : CanvasLayer
         Sync();
     }
 
-    public override void _Input(InputEvent input)
-    {
-        if (input is InputEventKey key && key.Pressed && !key.Echo &&
-            (key.PhysicalKeycode == Key.Escape || key.Keycode == Key.Escape))
-        {
-            if (IsOpen) Close(); else Open();
-            GetViewport().SetInputAsHandled();
-        }
-    }
-
+    // FreeCamera owns ESC dispatch so inventory and settings cannot open together.
     public override void _UnhandledInput(InputEvent input)
     {
         // Anything the menu controls did not use must not reach the game.

@@ -70,6 +70,7 @@ public partial class PlayerMovementCheck : Node3D
             "Spawn camera was not at player eye height.");
         Require(body.CollisionLayer == 2 && body.CollisionMask == 1, "Player collision filtering is wrong.");
         camera.SetPhysicsProcess(false);
+        await CheckInventory(tree, camera);
 
         var pitched = new Basis(Vector3.Right, Mathf.DegToRad(70));
         var direction = GroundPlayer.HorizontalDirection(pitched, new Vector2(0, -1));
@@ -124,8 +125,29 @@ public partial class PlayerMovementCheck : Node3D
         camera._PhysicsProcess(Tick);
         Require(camera.Flying && body.CollisionLayer == 0 && body.CollisionMask == 0,
             "F did not enable collision-free flight.");
+        int slotBeforeFlightWheel = camera.GetNode<PlayerInventoryHud>("PlayerInventory").SelectedQuickSlot;
         camera._UnhandledInput(wheelUp);
         Require(Math.Abs(camera.move_speed - 42) < .001, "Flight wheel-up multiplier changed.");
+        Require(camera.GetNode<PlayerInventoryHud>("PlayerInventory").SelectedQuickSlot == slotBeforeFlightWheel,
+            "Flight wheel changed the quick slot instead of only flight speed.");
+        camera._Input(KeyPress(Key.Tab));
+        Vector3 flightPosition = camera.GlobalPosition;
+        Input.ActionPress("freecam_forward");
+        Input.ActionPress("freecam_up");
+        try
+        {
+            camera._UnhandledInput(wheelUp);
+            camera._PhysicsProcess(Tick);
+            Require(camera.GlobalPosition.DistanceTo(flightPosition) < .001f,
+                "Flight moved while inventory was open.");
+            Require(Math.Abs(camera.move_speed - 42) < .001, "Inventory scroll changed flight speed.");
+        }
+        finally
+        {
+            Input.ActionRelease("freecam_forward");
+            Input.ActionRelease("freecam_up");
+            camera._Input(KeyPress(Key.Escape));
+        }
         camera._UnhandledInput(wheelDown);
         Require(Math.Abs(camera.move_speed - 35) < .001, "Flight wheel-down multiplier changed.");
         camera._UnhandledInput(wheelUp);
@@ -156,6 +178,79 @@ public partial class PlayerMovementCheck : Node3D
             ["flight_speed_preserved"] = camera.move_speed };
     }
 
+    private static InputEventKey KeyPress(Key key, bool echo = false) =>
+        new() { PhysicalKeycode = key, Pressed = true, Echo = echo };
+
+    private async Task CheckInventory(SceneTree tree, FreeCamera camera)
+    {
+        var hud = camera.GetNode<PlayerInventoryHud>("PlayerInventory");
+        var root = hud.GetNode<Control>("InventoryRoot");
+        var overlay = root.GetNode<Control>("InventoryOverlay");
+        var panel = root.FindChild("InventoryPanel", true, false) as Control
+            ?? throw new InvalidOperationException("Inventory panel missing.");
+        var hotbar = root.FindChild("Hotbar", true, false) as Control
+            ?? throw new InvalidOperationException("Quick access row missing.");
+        Require(!hud.IsOpen && !overlay.Visible && hotbar.IsVisibleInTree(), "HUD initial visibility is wrong.");
+        Require(hotbar.GetChildCount() == 9, "Nine quick slots are required.");
+        Require(root.FindChildren("Backpack*", "Button", true, false).Count == 30, "Backpack should have 30 slots.");
+        Require(root.FindChildren("Equipment*", "Button", true, false).Count == 6, "Equipment slots missing.");
+        Require(root.FindChildren("ARMOR", "ProgressBar", true, false).Count == 1, "Armor bar missing.");
+        camera._Input(KeyPress(Key.Key9));
+        Require(hud.SelectedQuickSlot == 8, "Number key 9 did not select the last slot.");
+        camera._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.WheelDown, Pressed = true });
+        Require(hud.SelectedQuickSlot == 0, "Walking wheel-down did not wrap the hotbar.");
+        camera._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.WheelUp, Pressed = true });
+        Require(hud.SelectedQuickSlot == 8, "Walking wheel-up did not wrap the hotbar.");
+
+        camera._Input(KeyPress(Key.Tab));
+        Require(camera.InventoryOpen && overlay.Visible, "Tab did not open the inventory.");
+        camera._Input(KeyPress(Key.Tab, true));
+        Require(camera.InventoryOpen, "Holding Tab repeatedly toggled the inventory.");
+        await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        // The modal and quick slots should fit the authored logical viewport.
+        Require(panel.GetGlobalRect().Size.X > 0 && panel.GetGlobalRect().Size.Y > 0,
+            "Inventory panel was not laid out.");
+        Require(!panel.GetGlobalRect().Intersects(hotbar.GetGlobalRect()), "Inventory overlaps the hotbar.");
+        camera._Input(KeyPress(Key.F));
+        camera._UnhandledInput(KeyPress(Key.F));
+        var previousRotation = camera.Rotation;
+        camera._Input(new InputEventMouseMotion { Relative = new Vector2(120, 60) });
+        Require(camera.Rotation.IsEqualApprox(previousRotation), "Mouse movement rotated the camera in inventory.");
+        Input.ActionPress("freecam_forward");
+        Input.ActionPress("player_jump");
+        Vector3 before = camera.GlobalPosition;
+        try { camera._PhysicsProcess(Tick); }
+        finally
+        {
+            Input.ActionRelease("freecam_forward");
+            Input.ActionRelease("player_jump");
+        }
+        Require(!camera.Flying && camera.GlobalPosition.DistanceTo(before) < .12f,
+            "Inventory keyboard controls moved the grounded player or enabled flight.");
+        camera._Input(KeyPress(Key.Key3));
+        Require(hud.SelectedQuickSlot == 2, "Number selection failed inside inventory.");
+        var slot = hotbar.GetNode<Button>("QuickSlot5");
+        slot.EmitSignal(BaseButton.SignalName.Pressed);
+        Require(hud.SelectedQuickSlot == 4 && slot.ButtonPressed, "Inventory click did not select quick slot 5.");
+        var storage = root.FindChild("Backpack1", true, false) as Button
+            ?? throw new InvalidOperationException("Backpack slot missing.");
+        storage.EmitSignal(BaseButton.SignalName.Pressed);
+        Require(storage.ButtonPressed && hud.SelectedQuickSlot == 4, "Storage inspection changed equipped quick slot.");
+        camera._Input(KeyPress(Key.Escape));
+        Require(!camera.InventoryOpen && !overlay.Visible && hotbar.IsVisibleInTree(),
+            "Escape failed to close only the inventory.");
+        Require(!storage.ButtonPressed && slot.ButtonPressed, "Slot state was not restored on closing.");
+        camera._Input(KeyPress(Key.Tab));
+        var close = root.FindChild("CloseInventory", true, false) as Button
+            ?? throw new InvalidOperationException("Inventory close button missing.");
+        close.EmitSignal(BaseButton.SignalName.Pressed);
+        Require(!camera.InventoryOpen, "Close button did not close inventory.");
+        camera._Input(KeyPress(Key.Tab));
+        camera._Input(KeyPress(Key.Tab));
+        Require(!camera.InventoryOpen && hud.SelectedQuickSlot == 4, "Tab close lost the active quick slot.");
+    }
+
     private async Task<D> CheckSavedWorld(SceneTree tree)
     {
         // Exercise the project's actual F5 entry point, not the fixture's
@@ -172,6 +267,8 @@ public partial class PlayerMovementCheck : Node3D
         var terrain = scene.GetNode<ChunkTerrain>("Terrain");
         var camera = scene.GetNode<FreeCamera>("FreeCamera");
         Require(!camera.Flying && camera.start_in_player_mode, "Actual startup still entered fly mode.");
+        Require(camera.GetNodeOrNull<PlayerInventoryHud>("PlayerInventory") is { IsOpen: false },
+            "Actual F5 startup is missing the inventory HUD.");
         var body = camera.GetNode<GroundPlayer>("PlayerBody");
         Vector3 initial = camera.GlobalPosition;
         while (camera.AwaitingGround || !body.IsOnFloor())

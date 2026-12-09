@@ -162,6 +162,7 @@ public partial class SkyWeatherChecks : Node
         var camera = world.GetNode<FreeCamera>("FreeCamera");
         camera.terrain = null;
         camera.debug_label = null;
+        camera.start_in_player_mode = true;
         foreach (string name in new[] { "Terrain", "BlobWorkshop" })
         {
             var child = world.GetNode(name);
@@ -179,8 +180,20 @@ public partial class SkyWeatherChecks : Node
         try
         {
             Require(!menu.IsOpen && menu.Applied.PresetIndex == 1, "Menu did not start hidden on Balanced.");
-            menu._Input(new InputEventKey { PhysicalKeycode = Key.Escape, Pressed = true });
+            camera._Input(new InputEventKey { PhysicalKeycode = Key.Tab, Pressed = true });
+            Require(camera.InventoryOpen && !menu.IsOpen, "Tab did not open inventory independently.");
+            camera._Input(new InputEventKey { PhysicalKeycode = Key.Escape, Pressed = true });
+            Require(!camera.InventoryOpen && !menu.IsOpen, "ESC opened settings before dismissing inventory.");
+            camera.ToggleFlight();
+            Require(camera.Flying, "Fixture failed to enable flight.");
+            camera._Input(new InputEventKey { PhysicalKeycode = Key.Escape, Pressed = true });
             Require(menu.IsOpen && Input.MouseMode == Input.MouseModeEnum.Visible, "ESC did not open menu and release mouse.");
+            var inventory = camera.GetNode<PlayerInventoryHud>("PlayerInventory");
+            int selected = inventory.SelectedQuickSlot;
+            camera._Input(new InputEventKey { PhysicalKeycode = Key.Tab, Pressed = true });
+            camera._Input(new InputEventKey { PhysicalKeycode = Key.Key4, Pressed = true });
+            Require(menu.IsOpen && !camera.InventoryOpen && inventory.SelectedQuickSlot == selected,
+                "Settings leaked Tab or number shortcuts to inventory.");
             double originalSpeed = camera.move_speed;
             var position = camera.GlobalPosition;
             camera._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.WheelUp, Pressed = true });
@@ -206,7 +219,7 @@ public partial class SkyWeatherChecks : Node
             string renderer = RenderingServer.GetCurrentRenderingMethod();
             string directory = $"res://data/sky-validation/{renderer}";
             using var menuImage = await Capture(viewport, directory + "/GraphicsMenu.png");
-            menu._Input(new InputEventKey { PhysicalKeycode = Key.Escape, Pressed = true });
+            camera._Input(new InputEventKey { PhysicalKeycode = Key.Escape, Pressed = true });
             Require(!menu.IsOpen && Input.MouseMode == Input.MouseModeEnum.Captured, "ESC did not resume mouse capture.");
             camera._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.WheelUp, Pressed = true });
             Require(camera.move_speed > originalSpeed, "Flight scroll did not resume after closing settings.");

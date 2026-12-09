@@ -1,0 +1,70 @@
+name: Player inventory and movement validation
+
+on:
+  push:
+    branches: [dev/player-inventory-ui]
+    paths:
+      - 'scripts/csharp/**'
+      - 'tools/csharp/**'
+      - 'tools/csharp-runner/**'
+      - 'scenes/**'
+      - 'project.godot'
+      - 'PredatorIsle.csproj'
+      - '.github/workflows/player-inventory-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: player-inventory-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DOTNET_ROLL_FORWARD: LatestMinor
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install Godot 4.6.1 .NET
+        run: |
+          mkdir -p .tools/godot-ci
+          curl --fail --location --retry 3 'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d .tools/godot-ci
+          ENGINE="$(find .tools/godot-ci -type f -name 'Godot_v4.6.1-stable_mono_linux.x86_64' -print -quit)"
+          test -n "$ENGINE"
+          chmod +x "$ENGINE"
+          echo "GODOT_BIN=$GITHUB_WORKSPACE/$ENGINE" >> "$GITHUB_ENV"
+      - name: Build runtime and regression launcher
+        run: |
+          cat > NuGet.Config <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration>
+            <packageSources><clear /><add key="nuget.org" value="https://api.nuget.org/v3/index.json" /></packageSources>
+          </configuration>
+          XML
+          dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
+          dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --configuration Debug --nologo -warnaserror
+      - name: Import project
+        run: bash .github/scripts/import-godot.sh "$GODOT_BIN" . data/ci-inventory-import.log
+      - name: Verify inventory controls and existing movement and flight
+        timeout-minutes: 5
+        run: dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- player-movement player-world-startup
+      - name: Upload regression evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: player-inventory-evidence
+          path: |
+            data/ci-inventory-import*.log
+            data/csharp_runner_latest.json
+            .godot/csharp_checks/**/receipt.json
+            .godot/csharp_checks/**/*.semantic.json
+            .godot/csharp_checks/**/*.log
+          if-no-files-found: ignore
+          retention-days: 7

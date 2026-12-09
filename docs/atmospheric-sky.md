@@ -22,7 +22,8 @@ On the Weather node, use `automatic_day_night`, `start_hour` and
 
 ## ESC settings
 
-ESC opens the graphics panel and releases the mouse; ESC or Resume applies
+ESC closes an open Tab inventory first. Otherwise ESC opens the graphics panel
+and releases the mouse; ESC or Resume applies
 pending changes and returns mouse capture. Terrain streaming and the celestial
 clock continue while the menu is open, but gameplay controls are suspended.
 The quality bar selects Performance, Balanced (default), High, or Ultra.
