@@ -70,7 +70,15 @@ float ocean_footprint(vec2 p){
     return max(length(dFdx(p)),length(dFdy(p)));
 }
 
+// Far ocean is deliberately calm at pixel scale. Skip the wave spectrum
+// completely when neither geometry-scale shading nor whitecaps can resolve.
+vec3 ocean_fragment_swell(vec2 p,float time,float distance_to_eye,float footprint){
+    if(wave_height<=0.0 || distance_to_eye>=3500.0 || footprint>=9.0)return vec3(0.0);
+    return ocean_swell(p,time);
+}
+
 vec2 ocean_surface_slope(vec2 p,float time,vec3 swell,float distance_to_eye,float footprint){
+    if(wave_height<=0.0 || distance_to_eye>=3500.0 || footprint>=9.0)return vec2(0.0);
     float far_fade=(1.0-smoothstep(600.0,3500.0,distance_to_eye))*(1.0-smoothstep(2.0,9.0,footprint));
     vec2 slope=swell.yz*far_fade;
     float near_fade=1.0-smoothstep(75.0,330.0,distance_to_eye);
@@ -82,6 +90,7 @@ float ocean_whitecaps(vec2 p,vec3 swell,float time,float distance_to_eye,float f
     float fade=(1.0-smoothstep(120.0,950.0,distance_to_eye))*(1.0-smoothstep(.6,3.0,footprint));
     if(fade<=0.0 || wave_height<=0.0)return 0.0;
     float crest=smoothstep(.52,.82,swell.x*min(wave_height,1.8));
+    if(crest<=0.0)return 0.0;
     float breakup=smoothstep(-.15,.85,sin(dot(p,vec2(.81,-.57))*1.9+time*.8)+.55*sin(dot(p,vec2(.31,.95))*3.2-time*.35));
     return crest*breakup*fade*.45;
 }

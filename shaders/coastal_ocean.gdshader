@@ -44,10 +44,11 @@ float ocean_surf(vec2 p,float depth,float time,float footprint){
 }
 
 void fragment(){
-    if(dry_cave_ground(world_position))discard;
     vec2 p=world_position.xz;
-    float time=ocean_time(),distance_to_eye=length(VERTEX),footprint=ocean_footprint(p);
-    vec3 swell=ocean_swell(p,time);
+    float footprint=ocean_footprint(p);
+    if(dry_cave_ground(world_position))discard;
+    float time=ocean_time(),distance_to_eye=length(VERTEX);
+    vec3 swell=ocean_fragment_swell(p,time,distance_to_eye,footprint);
     vec2 slope=ocean_surface_slope(p,time,swell,distance_to_eye,footprint);
     NORMAL=normalize(mat3(VIEW_MATRIX)*vec3(-slope.x,1.0,-slope.y));
     float fresnel=ocean_fresnel(NORMAL,VIEW);

@@ -162,18 +162,23 @@ public partial class ChunkTerrain
     internal const int OceanGridIntervals = 128;
     internal const float OceanGridStep = 2f;
 
+    internal static PlaneMesh CreateOceanPlane(ShaderMaterial material,bool geometry)
+    {
+        int subdivisions=geometry?OceanGridIntervals-1:0;
+        return new PlaneMesh{Material=material,SubdivideWidth=subdivisions,SubdivideDepth=subdivisions};
+    }
+
     public void _create_water()
     {
         if(authority_only||!B("water_enabled"))return;
         var material=new ShaderMaterial{Shader=GD.Load<Shader>(ocean_shore_detail?"res://shaders/coastal_ocean.gdshader":"res://shaders/ocean.gdshader")};
         foreach(string p in new[]{"wave_height","wave_speed","water_roughness","shallow_color","deep_color"})material.SetShaderParameter(p,_settings_snapshot.Get(p));
-        int subdivisions=ocean_wave_geometry?OceanGridIntervals-1:0;
         _water=new MeshInstance3D
         {
             Name="InfiniteWater",
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off,
             ExtraCullMargin=5f,
-            Mesh=new PlaneMesh{Material=material,SubdivideWidth=subdivisions,SubdivideDepth=subdivisions}
+            Mesh=CreateOceanPlane(material,ocean_wave_geometry)
         };
         AddChild(_water);
         _update_water_position();
