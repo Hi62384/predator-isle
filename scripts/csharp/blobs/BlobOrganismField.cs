@@ -21,7 +21,6 @@ public partial class BlobOrganismPipeline
     {
         int id=features.Count;features.Add(new D{["id"]=id,["parent"]=parent,["pass_created"]=pass,["feature_type"]=kind,["center"]=center,["radii"]=radii,["bounds"]=new Aabb(center-radii,radii*2),["influence"]=new D{["shape"]="ellipsoid",["blend"]=.16*Size},["surface_mapping"]="body_vertex_feature_ids",["material_category"]=tissue,["detail_category"]=tissue,["tissue"]=tissue,["subtract"]=subtract,["direction"]=Vector3.Up,["locomotion_relevance"]=tissue=="belly"?"contact":"passive",["roll_coupling"]="coupled",["slide_coupling"]="deform"});return id;
     }
-    private static double Gaussian(Vector2 p,Vector2 width)=>Math.Exp(-(p/width).LengthSquared()*2.0);
     public double _distance(Vector3 p,D f)
     {
         if(B(f,"fused_path"))
@@ -33,8 +32,8 @@ public partial class BlobOrganismPipeline
         if(f.TryGetValue("inverse_basis",out var basis))delta=basis.AsBasis()*delta;double minimum=Math.Min(radius.X,Math.Min(radius.Y,radius.Z)),distance=(delta/radius).Length()*minimum-minimum;
         if(B(f,"face_relief")&&delta.Z>0)
         {
-            var uv=new Vector2(delta.X/radius.X,delta.Y/radius.Y);double relief=0;foreach(double side in new[]{-1.0,1.0}){var eye=new Vector2((float)(side*N(f,"eye_spacing")),.12f);relief-=.15*Gaussian(uv-eye,new Vector2(.25f,.14f));relief+=.11*Gaussian(uv-(eye+new Vector2(0,.16f)),new Vector2(.35f,.12f));relief+=.05*Gaussian(uv-(eye+new Vector2(0,-.05f)),new Vector2(.24f,.055f));relief+=.07*Gaussian(uv-new Vector2((float)(side*.52),-.2f),new Vector2(.3f,.25f));relief-=.055*Gaussian(uv-new Vector2((float)(side*.12),-.18f),new Vector2(.07f,.06f));}
-            relief+=.2*Gaussian(uv-new Vector2(0,.03f),new Vector2(.18f,(float)(N(f,"nose_length")*.65)));relief+=.22*Gaussian(uv-new Vector2(0,-.16f),new Vector2(.23f,.14f));relief-=.11*Gaussian(uv-new Vector2(0,-.44f),new Vector2(.4f,.05f));relief+=.10*Gaussian(uv-new Vector2(0,-.51f),new Vector2(.4f,.08f));relief+=.08*Gaussian(uv-new Vector2(0,-.36f),new Vector2(.39f,.07f));double boundary=Math.Pow(Math.Max(0,1-(double)uv.X*uv.X),2)*Math.Pow(Math.Max(0,1-(double)uv.Y*uv.Y),2);distance-=relief*radius.X*boundary*Smooth(0,.65,(double)delta.Z/radius.Z);
+            var q=delta/radius;q.Z-=BlobFaceShape.Read(f).Relief(q);
+            distance=q.Length()*minimum-minimum;
         }
         return distance;
     }
@@ -77,7 +76,7 @@ public partial class BlobOrganismPipeline
         for(int i=0;i<vertices.Length;i++)
         {
             if(i%256==0&&Cancelled())return;var p=vertices[i];double nearest=double.PositiveInfinity,second=double.PositiveInfinity;var owner=features[0].AsGodotDictionary();var other=owner;foreach(var value in features){var f=value.AsGodotDictionary();if(f.ContainsKey("points")&&!B(f,"fused_path"))continue;double distance=Math.Abs(_distance(p,f));if(B(f,"subtract"))distance*=.88;if(distance<nearest){second=nearest;other=owner;nearest=distance;owner=f;}else if(distance<second){second=distance;other=f;}}
-            double blend=Math.Clamp(.5-(second-nearest)/Math.Max(Size*.16,.001),0,.5);string tissue=S(owner,"tissue");colors[i]=materials?TissueColor(tissue).Lerp(TissueColor(S(other,"tissue")),(float)blend):new Color(.36f,.32f,.26f);uvs[i]=new Vector2(Array.IndexOf(Tissues,tissue),(float)N(dna,"wetness"));uvs2[i]=new Vector2(Array.IndexOf(Tissues,S(other,"tissue")),(float)blend);owners[i]=owner["id"].AsInt32();var center=V(owner,"center");anchors[i*4]=center.X;anchors[i*4+1]=center.Y;anchors[i*4+2]=center.Z;mechanics[i*4]=(float)Stiffness(tissue);
+            double blend=Math.Clamp(.5-(second-nearest)/Math.Max(Size*.16,.001),0,.5);string tissue=S(owner,"tissue");colors[i]=materials?TissueColor(tissue).Lerp(TissueColor(S(other,"tissue")),(float)blend):new Color(.36f,.32f,.26f);if(materials&&B(owner,"face_relief")){var local=owner["inverse_basis"].AsBasis()*(p-V(owner,"center"))/V(owner,"radii");colors[i]=BlobFaceShape.Read(owner).Pigment(local,colors[i]);}uvs[i]=new Vector2(Array.IndexOf(Tissues,tissue),(float)N(dna,"wetness"));uvs2[i]=new Vector2(Array.IndexOf(Tissues,S(other,"tissue")),(float)blend);owners[i]=owner["id"].AsInt32();var center=V(owner,"center");anchors[i*4]=center.X;anchors[i*4+1]=center.Y;anchors[i*4+2]=center.Z;mechanics[i*4]=(float)Stiffness(tissue);
         }
         mesh["colors"]=colors;mesh["uvs"]=uvs;mesh["uvs2"]=uvs2;mesh["feature_ids"]=owners;mesh["anchors"]=anchors;mesh["mechanics"]=mechanics;
     }

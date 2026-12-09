@@ -35,7 +35,7 @@ internal sealed partial class BlobAnatomicalGrowth
         {
             double t=(double)i/Math.Max(count-1,1),angle=rng.Randf()*Math.Tau;var p=Vector3.Zero;var proportions=Vector3.One*(float)R(.48,.78);
             switch(plan){case "compact":p=Vec(Math.Cos(angle),R(-.3,.4),Math.Sin(angle))*r*.3f;break;case "flattened":p=Vec(Math.Cos(angle),-.12,Math.Sin(angle))*r*.6f;proportions.Y=(float)R(.6,.9);break;case "tower":p=Vec(Math.Sin(t*4)*.25,t*1.1-.25,Math.Cos(t*5)*.24)*r;proportions.Y=(float)R(.45,.7);break;case "elongated":p=Vec(Math.Sin(t*5)*.4,-.06,t*1.7-.8)*r;proportions.Z=(float)R(.42,.62);break;case "lopsided":p=Vec(t*.92,t*.45-.2,Math.Sin(t*4)*.3)*r;proportions*=(float)L(.8,1.05,t);break;case "sagging":p=Vec(Math.Cos(angle)*.6,-Math.Abs(Math.Sin(angle))*.36,Math.Sin(angle)*.7)*r;proportions.Y=(float)R(.4,.7);break;case "muscular":p=Vec(Math.Cos(angle)*.55,-.18,Math.Sin(angle)*.5)*r;proportions.Y=.8f;break;default:p=Vec(Math.Cos(angle)*.65,R(-.22,.65),Math.Sin(angle)*.65)*r;break;}
-            p.X+=(float)(Math.Sin(t*9)*r.X*N(dna,"asymmetry")*.18);double variance=L(1,R(.7,1.2),N(controls,"mass_variation")*.6);Feature("primary_mass",0,1,p,r*proportions*(float)variance,"flesh");
+            p.X+=(float)(Math.Sin(t*9)*r.X*N(dna,"asymmetry")*.18);double variance=L(1,R(.64,1.35),Math.Min(1,N(controls,"mass_variation")*.72));var shape=new Vector3((float)R(.76,1.24),(float)R(.78,1.23),(float)R(.76,1.24));proportions*=Vector3.One.Lerp(shape,(float)Math.Min(1,N(controls,"mass_variation")*.75));Feature("primary_mass",0,1,p,r*proportions*(float)variance,"flesh");
         }
         var bounds=F(0)["bounds"].AsAabb();foreach(var value in g.features)bounds=bounds.Merge(value.AsGodotDictionary()["bounds"].AsAabb());var offset=bounds.GetCenter();foreach(var value in g.features){var f=value.AsGodotDictionary();f["center"]=V(f,"center")-offset;var b=f["bounds"].AsAabb();b.Position-=offset;f["bounds"]=b;}dna["core_radii"]=bounds.Size*.5f;dna["ground_contact"]=new Vector3(0,-V(dna,"core_radii").Y,0);
     }
@@ -47,7 +47,6 @@ internal sealed partial class BlobAnatomicalGrowth
     {
         for(int i=0,n=Count("sac",9);i<n;i++){var normal=Normal(0,.9);var site=g._surface(normal);double radius=size*R(.3,.58);var shape=Vec(radius*R(.7,1.2),radius*R(.7,1.8),radius*R(.65,1));int id=Feature("inflated_sac",0,3,site+normal*(float)radius*.08f,shape,"sac");F(id)["direction"]=normal;F(id)["exposure"]=R(.4,.95);g._orient(id,normal);}
         for(int i=0,n=Count("nodule",10);i<n;i++){var normal=Normal(-.3,.8);var site=g._surface(normal);double radius=size*R(.12,.3);int id=Feature("growth_nodule",0,3,site-normal*(float)radius*.5f,Vec(radius,radius*R(.7,1.5),radius),rng.Randf()<.6?"sac":"cartilage");F(id)["direction"]=normal;}
-        int faces=Count("face",3);if(N(weights,"face")>.75)faces=Math.Max(faces,1);for(int i=0;i<faces;i++){double angle=new[]{.65,2.45,1.55}[i%3]+R(-.14,.14);var normal=Vec(Math.Cos(angle)*.7,R(-.1,.45),Math.Sin(angle)).Normalized();var site=g._surface(normal);double radius=size*R(.32,.56);int id=Feature("embedded_face",0,3,site-normal*(float)radius*.18f,Vec(radius*.76,radius*R(1.2,1.65),radius*.9),"face");F(id)["direction"]=normal;F(id)["exposure"]=R(.45,.9);g._orient(id,normal);}
         for(int i=0,n=Count("lattice",4);i<n;i++){var normal=Normal(.2,1.5);var site=g._surface(normal);double radius=size*R(.45,.75);int id=Feature("porous_mantle",0,3,site-normal*(float)radius*.62f,Vec(radius,radius*.8,radius*.75),"sponge");F(id)["direction"]=normal;g._orient(id,normal);}
         for(int i=0,n=Count("cavity",3);i<n;i++){var normal=Normal(-.05,.9);var site=g._surface(normal);double radius=size*R(.2,.42);int id=Feature("recess",0,3,site-normal*(float)radius*.1f,Vec(radius*R(.65,1.5),radius*R(.6,1.3),radius*.75),"cavity",true);F(id)["direction"]=normal;g._orient(id,normal);}
         bool soft=S(dna,"locomotion")=="roll"&&Is(S(dna,"profile"),"swollen","porous","clustered","hollow")&&Is(S(dna,"body_plan"),"compact","multilobe","cluster");dna["soft_roller"]=soft;int limbs=soft?0:Count("limb",6);if(S(dna,"locomotion")=="limb")limbs=Math.Max(2,limbs);
@@ -57,6 +56,19 @@ internal sealed partial class BlobAnatomicalGrowth
         }
         for(int i=0,n=soft?0:Count("stalk",5);i<n;i++)Stalk();
         for(int i=0,n=soft?0:Count("tendril",7);i<n;i++){var normal=Normal(-.3,.8);var start=g._surface(normal)*.94f;double radius=size*R(.06,.18);var end=start+normal*(float)size*(float)R(.5,1.1)+Vector3.Down*(float)size*(float)R(.5,1.1);end.Y=Math.Max(end.Y,(float)(-V(dna,"core_radii").Y*.9));var middle=start.Lerp(end,.55f)+Vector3.Up*(float)size*.35f;int id=Path("major_vine",0,new A{start,middle,end,end+new Vector3(-normal.Z,.2f,normal.X)*(float)size*.25f},radius,"root","drag",3);Feature("vine_socket",0,3,start,Vector3.One*(float)radius*1.8f,"root");F(id)["ribbon"]=rng.Randf()<.18;}
+        // Reserve a visible facial plane after growing body sacs, mantles and sockets.
+        // Each face has a different aspect ratio and is separated angularly from its siblings.
+        int faces=Math.Min(4,Count("face",3));if(N(weights,"face")>.65)faces=Math.Max(faces,1);
+        double faceAzimuth=R(0,Math.Tau);
+        for(int i=0;i<faces;i++)
+        {
+            int style=rng.RandiRange(0,3);double angle=faceAzimuth+Math.Tau*i/Math.Max(faces,1)+R(-.19,.19);
+            var normal=Vec(Math.Cos(angle),R(-.10,.38),Math.Sin(angle)).Normalized();var site=g._surface(normal);
+            double radius=size*R(.39,.61);double width=style==1?R(.98,1.17):style==2?R(.65,.83):R(.81,1.02);
+            double height=style==1?R(.90,1.16):style==2?R(1.32,1.65):R(1.14,1.40);
+            int id=Feature("embedded_face",0,3,site-normal*(float)(radius*.18),Vec(radius*width,radius*height,radius*R(.56,.77)),"face");
+            var face=F(id);face["direction"]=normal;face["exposure"]=R(.65,.95);face["face_style"]=style;g._orient(id,normal);
+        }
     }
     internal int Path(string kind,int parent,A points,double radius,string tissue,string coupling,int pass)
     {
@@ -68,6 +80,6 @@ internal sealed partial class BlobAnatomicalGrowth
     }
     internal void Detail()
     {
-        foreach(var value in g.features.Duplicate()){var host=value.AsGodotDictionary();string kind=S(host,"feature_type"),tissue=S(host,"tissue");if(kind=="porous_mantle")Lattice(host,true);if(Is(kind,"inflated_sac","embedded_face","weight_buttress")){if(Is(tissue,"sac","root")&&N(controls,"veins")>.05)Vascular(host);if(Is(tissue,"sac","face","leg")&&rng.Randf()<N(weights,"fold"))Folds(host);if(Is(tissue,"sac","sponge","stalk")&&N(weights,"lattice")>.4&&rng.Randf()<N(controls,"combinations")*.5)Lattice(host,false);}if(kind=="recess"){double r=V(host,"radii").X;Feature("cavity_organ",host["parent"].AsInt32(),5,V(host,"center")-V(host,"direction")*(float)r*.65f,Vector3.One*(float)r*.27f,"sac");}if(Is(kind,"major_vine","sensory_stalk"))Branches(host);}
+        foreach(var value in g.features.Duplicate()){var host=value.AsGodotDictionary();string kind=S(host,"feature_type"),tissue=S(host,"tissue");if(kind=="porous_mantle")Lattice(host,true);if(Is(kind,"inflated_sac","embedded_face","weight_buttress")){if(Is(tissue,"sac","root")&&N(controls,"veins")>.05)Vascular(host);if(Is(tissue,"sac","leg")&&rng.Randf()<N(weights,"fold"))Folds(host);if(Is(tissue,"sac","sponge","stalk")&&N(weights,"lattice")>.4&&rng.Randf()<N(controls,"combinations")*.5)Lattice(host,false);}if(kind=="recess"){double r=V(host,"radii").X;Feature("cavity_organ",host["parent"].AsInt32(),5,V(host,"center")-V(host,"direction")*(float)r*.65f,Vector3.One*(float)r*.27f,"sac");}if(Is(kind,"major_vine","sensory_stalk"))Branches(host);}
     }
 }
