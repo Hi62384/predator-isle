@@ -155,13 +155,27 @@ public partial class ChunkTerrain
         var v=_settings_snapshot.Get("texture_tile_metres").AsVector4();_terrain_material.SetShaderParameter("tile_metres",new Vector4(Math.Max(v.X,.1f),Math.Max(v.Y,.1f),Math.Max(v.Z,.1f),Math.Max(v.W,.1f)));
         foreach(string p in new[]{"sand_tint","normal_strength","detail_distance","texture_blend_sharpness","shore_width","shore_strength","slope_rock_start","slope_rock_end","grass_roughness_floor","grass_specular","grass_normal_scale"})_terrain_material.SetShaderParameter(p,_settings_snapshot.Get(p));
     }
+    // Ocean quality is independent of which terrain biome families are enabled.
+    [ExportCategory("Ocean Rendering")]
+    [Export] public bool ocean_shore_detail { get; set; } = true;
+    [Export] public bool ocean_wave_geometry { get; set; } = true;
+    internal const int OceanGridIntervals = 128;
+    internal const float OceanGridStep = 2f;
+
     public void _create_water()
     {
-        if(authority_only)return;
-        if(!B("water_enabled"))return;
-        var material=new ShaderMaterial{Shader=GD.Load<Shader>(B("rocky_coast_enabled")||B("beaches_enabled")?"res://shaders/coastal_ocean.gdshader":"res://shaders/ocean.gdshader")};
+        if(authority_only||!B("water_enabled"))return;
+        var material=new ShaderMaterial{Shader=GD.Load<Shader>(ocean_shore_detail?"res://shaders/coastal_ocean.gdshader":"res://shaders/ocean.gdshader")};
         foreach(string p in new[]{"wave_height","wave_speed","water_roughness","shallow_color","deep_color"})material.SetShaderParameter(p,_settings_snapshot.Get(p));
-        _water=new MeshInstance3D{Name="InfiniteWater",CastShadow=GeometryInstance3D.ShadowCastingSetting.Off,Mesh=new PlaneMesh{Material=material}};AddChild(_water);
+        int subdivisions=ocean_wave_geometry?OceanGridIntervals-1:0;
+        _water=new MeshInstance3D
+        {
+            Name="InfiniteWater",
+            CastShadow=GeometryInstance3D.ShadowCastingSetting.Off,
+            ExtraCullMargin=5f,
+            Mesh=new PlaneMesh{Material=material,SubdivideWidth=subdivisions,SubdivideDepth=subdivisions}
+        };
+        AddChild(_water);
         _update_water_position();
     }
     public void _update_water_position()
@@ -179,8 +193,19 @@ public partial class ChunkTerrain
             var opposite = camera.ProjectPosition(viewport.Position, camera.Far);
             radius = Mathf.Max(radius, Mathf.Max(center.DistanceTo(corner), center.DistanceTo(opposite)));
         }
-        float span = Mathf.Ceil(radius * 2 + 2);
-        if (!Mathf.IsEqualApprox(plane.Size.X, span)) plane.Size = new Vector2(span, span);
-        _water.GlobalPosition = new Vector3(center.X, (float)water_level, center.Z);
+        // Quantized sizing avoids rebuilding the subdivided mesh from minor
+        // far-corner roundoff. The extra padding covers the snapped center.
+        float span = Mathf.Max(256f, Mathf.Ceil((radius * 2 + 8f) / 64f) * 64f);
+        if (!Mathf.IsEqualApprox(plane.Size.X, span))
+        {
+            plane.Size = new Vector2(span, span);
+            if(plane.Material is ShaderMaterial material)
+                material.SetShaderParameter("ocean_span",ocean_wave_geometry?span:0f);
+        }
+        // The inner two-metre grid samples the same world points as we travel.
+        // Wave phase never depends on the moving plane origin.
+        float x=Mathf.Floor(center.X/OceanGridStep)*OceanGridStep;
+        float z=Mathf.Floor(center.Z/OceanGridStep)*OceanGridStep;
+        _water.GlobalPosition = new Vector3(x, (float)water_level, z);
     }
 }
