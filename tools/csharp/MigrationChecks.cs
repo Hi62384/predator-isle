@@ -403,13 +403,24 @@ public partial class MigrationChecks : Node
                     {
                         var prepared=GetTree().Root.GetMeta("terrain_shader_preparation").AsGodotDictionary();
                         Require(prepared["cave_shader_prepared"].AsBool()&&prepared["cave_entry_shader_prepared"].AsBool(),
-                            "Rendered flight skipped the production cave and entrance shader preparation");
+                            "Rendered flight did not actually draw the production cave and entrance warm-up meshes");
+                        var stages=prepared["draw_stages"].AsGodotDictionary();
+                        foreach(string stage in new[]{"terrain_packed","terrain_gpu_grid","terrain_packed_local_light","terrain_gpu_grid_local_light"})
+                            Require(stages[stage].AsGodotDictionary()["changed_center_pixels"].AsInt32()>0,
+                                "Shader warm-up did not render "+stage);
+                        GD.Print("FLIGHT_SHADER_WARMUP "+Json.Stringify(stages));
                     }
                 }
                 var world=GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
                 var terrain=world.GetNode<ChunkTerrain>("Terrain");
                 terrain.world_seed=seed;
                 AddChild(world);
+                if(DisplayServer.GetName()!="headless"&&Array.IndexOf(OS.GetCmdlineUserArgs(),"prepare-terrain")>=0)
+                {
+                    var prepared=GetTree().Root.GetMeta("terrain_shader_preparation").AsGodotDictionary();
+                    Require(terrain._terrain_material.Shader==prepared["shader"].As<Shader>(),
+                        "The world selected a different terrain shader than its startup warm-up");
+                }
                 GD.Print($"Cave flight {seed}: live scene ready, locating generated entrance");
                 var caves=terrain.GetNode<CaveStreamer>("CaveStreaming");
                 var flightCamera=world.GetNode<Camera3D>("FreeCamera");

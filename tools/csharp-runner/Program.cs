@@ -274,7 +274,10 @@ foreach (string mode in modes)
         sampled_peak_private_bytes = peak > 0 ? (long?)peak : null, environment_messages = environmentMessages, log_prefix = prefix,
         shutdown_barrier_required=requiresShutdownBarrier,shutdown_barrier_begins=shutdownBegins,shutdown_barrier_completes=shutdownCompletes,failure });
     Console.WriteLine($"{mode}: {(ok ? "PASS" : "FAIL")}; sampled private peak {(peak > 0 ? (peak / 1048576.0).ToString("F1") + " MiB" : "unsampled")}");
-    foreach (string line in output.Split('\n').Where(line => line.Contains("checks passed") || line.Contains("startup check passed") || line.Contains("Actual volcanic cave cell"))) Console.WriteLine(line.Trim());
+    foreach (string line in output.Split('\n').Where(line => line.Contains("checks passed") || line.Contains("startup check passed") ||
+        line.Contains("Actual volcanic cave cell")||line.Contains("FLIGHT_RENDER_TARGET")||line.Contains("FLIGHT_SHADER_WARMUP")||
+        line.Contains("SHADER_WARMUP ")||line.Contains("terrain-to-opening")||line.StartsWith("Flight sample ",StringComparison.Ordinal)))
+        Console.WriteLine(line.Trim());
     if (!ok)
     {
         Console.Error.WriteLine(failure);

@@ -3,6 +3,7 @@ using System;
 using System.Threading.Tasks;
 using System.Threading;
 using PredatorIsle.Caves;
+using PredatorIsle.Terrain;
 using GArray = Godot.Collections.Array;
 
 namespace PredatorIsle.Rendering;
@@ -35,11 +36,15 @@ public static class TerrainShaderPreparation
         material.SetShaderParameter("extension_normals", new float[] { 1, 1, 1, 1, 1, 1, 1, 1 });
         material.SetShaderParameter("extension_emission", new float[8]);
         using var arrays = new GArray(); arrays.Resize((int)Mesh.ArrayType.Max);
-        arrays[(int)Mesh.ArrayType.Vertex] = new Vector3[] { Vector3.Zero, new(0, 0, 256), new(256, 0, 256), new(256, 0, 0) };
+        // Use the same row-major positions and clockwise winding as the
+        // production ring topology. The previous quad faced DOWN, so the
+        // above-ground camera could never exercise its fragment pipeline.
+        var topology=new TerrainRingTopology().Get(1,false,TerrainRingLayout.Mask.None);
+        arrays[(int)Mesh.ArrayType.Vertex] = new Vector3[] { Vector3.Zero, new(256, 0, 0), new(0, 0, 256), new(256, 0, 256) };
         arrays[(int)Mesh.ArrayType.Normal] = new[] { Vector3.Up, Vector3.Up, Vector3.Up, Vector3.Up };
         arrays[(int)Mesh.ArrayType.Color] = new[] { new Color(1, 0, 0, 0), new Color(1, 0, 0, 0), new Color(1, 0, 0, 0), new Color(1, 0, 0, 0) };
         arrays[(int)Mesh.ArrayType.TexUV] = new Vector2[4]; arrays[(int)Mesh.ArrayType.TexUV2] = new Vector2[4];
-        arrays[(int)Mesh.ArrayType.Index] = new int[] { 0, 1, 2, 0, 2, 3 };
+        arrays[(int)Mesh.ArrayType.Index] = topology.Indices.ToArray();
         Mesh.ArrayFormat flags = 0;
         int[] shifts = { (int)Mesh.ArrayFormat.FormatCustom0Shift, (int)Mesh.ArrayFormat.FormatCustom1Shift, (int)Mesh.ArrayFormat.FormatCustom2Shift, (int)Mesh.ArrayFormat.FormatCustom3Shift };
         for (int i = 0; i < 4; i++)
@@ -48,6 +53,26 @@ public static class TerrainShaderPreparation
             flags |= (Mesh.ArrayFormat)((ulong)Mesh.ArrayCustomFormat.RgbaFloat << shifts[i]);
         }
         using var mesh = new ArrayMesh(); mesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles, arrays, flags: flags); mesh.SurfaceSetMaterial(0, material);
+        // The ordinary packed mesh and the position-only shared GPU grid
+        // have different native vertex formats. Prepare both using the exact
+        // same shader Resource and page layout as production, rather than
+        // assuming the first format compiles every graphics pipeline.
+        var page=TerrainGpuGridPage.Create(arrays,2);
+        using var pageImage=Image.CreateFromData(page.Rows,page.Rows*page.Bands,false,Image.Format.Rgbaf,page.Bytes);
+        using var pageTexture=ImageTexture.CreateFromImage(pageImage);
+        using var gridMaterial=(ShaderMaterial)material.Duplicate();
+        gridMaterial.SetShaderParameter("terrain_grid_enabled",true);
+        gridMaterial.SetShaderParameter("terrain_grid_payload",pageTexture);
+        gridMaterial.SetShaderParameter("terrain_grid_rows",page.Rows);
+        gridMaterial.SetShaderParameter("terrain_grid_scale",1f);
+        gridMaterial.SetShaderParameter("terrain_grid_control_mask",page.ControlMask);
+        gridMaterial.SetShaderParameter("terrain_grid_color_is_constant",page.HasConstantColor);
+        gridMaterial.SetShaderParameter("terrain_grid_constant_color",page.ConstantColor);
+        using var gridArrays=new GArray();gridArrays.Resize((int)Mesh.ArrayType.Max);
+        gridArrays[(int)Mesh.ArrayType.Vertex]=arrays[(int)Mesh.ArrayType.Vertex];
+        gridArrays[(int)Mesh.ArrayType.Index]=arrays[(int)Mesh.ArrayType.Index];
+        using var gridMesh=new ArrayMesh();gridMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,gridArrays);
+        gridMesh.SurfaceSetMaterial(0,gridMaterial);
         // Keep the real cave shader Resource alive across startup/world handoff.
         // Tiny placeholder texture arrays exercise the same shader pipeline,
         // without loading the full cave palette just to compile it.
@@ -68,16 +93,28 @@ public static class TerrainShaderPreparation
             caveMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,caveArrays);
             caveMesh.SurfaceSetMaterial(0,caveMaterial);
         }
+        using var skyMaterial=new ProceduralSkyMaterial
+        {
+            SkyTopColor=new Color(.18f,.42f,.68f),SkyHorizonColor=new Color(.72f,.85f,.93f),
+            GroundBottomColor=new Color(.3f,.38f,.43f),GroundHorizonColor=new Color(.72f,.8f,.86f)
+        };
+        using var sky=new Sky{SkyMaterial=skyMaterial};
+        // Match the actual game environment and the production lighting
+        // passes, including sky and fog. Keep the warm-up render tiny.
         var viewport = new SubViewport { Size = new Vector2I(32, 32), OwnWorld3D = true, RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
         tree.Root.AddChild(viewport);
         using var environment=new Godot.Environment
         {
+            BackgroundMode=Godot.Environment.BGMode.Sky,Sky=sky,
             AmbientLightSource = Godot.Environment.AmbientSource.Color, AmbientLightColor = new Color(.72f, .8f, .9f), AmbientLightEnergy = .45f,
-            TonemapMode = Godot.Environment.ToneMapper.Filmic, FogEnabled = true, FogLightColor = new Color(.66f, .74f, .81f), FogDensity = .000035f
+            TonemapMode = Godot.Environment.ToneMapper.Filmic, FogEnabled = true, FogLightColor = new Color(.66f, .74f, .81f), FogDensity = .000035f,
+            FogSkyAffect=0f
         };
+        var stages=new Godot.Collections.Dictionary();
+        bool caveRockPrepared=false,entrancePrepared=false;
         try
         {
-            var preview=new MeshInstance3D { Mesh = mesh };viewport.AddChild(preview);
+            var preview=new MeshInstance3D { Mesh = mesh,Visible=false };viewport.AddChild(preview);
             viewport.AddChild(new DirectionalLight3D
             {
                 Transform = new Transform3D(new Vector3(.88294756f, .36994863f, -.2890356f), new Vector3(0, .6156615f, .7880107f), new Vector3(.46947157f, -.6957722f, .5435968f), Vector3.Zero),
@@ -86,53 +123,109 @@ public static class TerrainShaderPreparation
             viewport.AddChild(new WorldEnvironment { Environment = environment });
             var camera = new Camera3D { Position = new Vector3(128, 100, 300) }; viewport.AddChild(camera);
             camera.LookAt(new Vector3(128, 0, 128)); camera.Current = true;
-            for (int i = 0; i < 8; i++)
+            async Task Draw()
             {
-                await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+                // The process frame enqueues scene state and FramePostDraw
+                // establishes a completed render, rather than a mere
+                // Resource load. Cancellation is checked at each boundary.
+                await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
+                cancellation.ThrowIfCancellationRequested();
+                await tree.ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
                 cancellation.ThrowIfCancellationRequested();
             }
-            await tree.ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
-            cancellation.ThrowIfCancellationRequested();
+            await Draw();
+            using var background=viewport.GetTexture().GetImage();
+            async Task Warm(string name,ArrayMesh drawMesh,GeometryInstance3D.ShadowCastingSetting cast)
+            {
+                ulong began=Time.GetTicksUsec();
+                preview.Mesh=drawMesh;preview.CastShadow=cast;preview.Visible=true;
+                await Draw();
+                await Draw();
+                using var image=viewport.GetTexture().GetImage();
+                int changed=0;
+                // The fixed camera sees the interior of the quad at the
+                // center. Require actual raster output: merely waiting on
+                // FramePostDraw previously accepted back-face culling.
+                for(int y=10;y<22;y++)for(int x=10;x<22;x++)
+                {
+                    Color p=image.GetPixel(x,y),q=background.GetPixel(x,y);
+                    if(Math.Abs(p.R-q.R)+Math.Abs(p.G-q.G)+Math.Abs(p.B-q.B)>.03f)changed++;
+                }
+                stages[name]=new Godot.Collections.Dictionary
+                {
+                    ["milliseconds"]=(Time.GetTicksUsec()-began)/1000.0,
+                    ["changed_center_pixels"]=changed,
+                    ["surface_format"]=(long)drawMesh.SurfaceGetFormat(0)
+                };
+                // This is a warm-up, not a reason to prevent users with an
+                // unusual driver from starting the game. Rendered regression
+                // tests assert this evidence explicitly.
+                if(changed==0)GD.Print($"Shader warm-up {name}: no visible center pixels");
+                else GD.Print($"SHADER_WARMUP {name} visible_pixels={changed} ms={(Time.GetTicksUsec()-began)/1000.0:F1}");
+            }
+            await Warm("terrain_packed",mesh,GeometryInstance3D.ShadowCastingSetting.On);
+            await Warm("terrain_gpu_grid",gridMesh,GeometryInstance3D.ShadowCastingSetting.On);
+            // A flight camera light changes the renderer's light-count
+            // variant. Prepare that combination before revealing the cave.
+            var omni=new OmniLight3D{Position=new Vector3(128,15,128),OmniRange=300,LightEnergy=2f};
+            viewport.AddChild(omni);
+            await Warm("terrain_packed_local_light",mesh,GeometryInstance3D.ShadowCastingSetting.On);
+            await Warm("terrain_gpu_grid_local_light",gridMesh,GeometryInstance3D.ShadowCastingSetting.On);
             if(caveShader is not null)
             {
-                // Exercise the shared terrain shader's portal uniforms and
-                // both the sun and the interior light before its first
-                // terrain/cave boundary is published. These placeholders
-                // have the same native texture types as real cave atlases.
+                // A real packed portal uses VERTEX_ID payloads, but no
+                // terrain custom controls. Give it the actual lightweight
+                // cave vertex format, not the ordinary terrain format.
                 using var entranceAtlas=Image.CreateEmpty(1024,1,false,Image.Format.Rgbaf);
                 entranceAtlas.Fill(Colors.Transparent);
+                for(int vertex=0;vertex<4;vertex++)
+                {
+                    // Nonzero depth exercises the actual cave-entry rock
+                    // blend; the existing payload layout stores it at p16.w.
+                    entranceAtlas.SetPixel(vertex*17+16,0,new Color(0,0,0,6));
+                }
                 using var entranceTexture=ImageTexture.CreateFromImage(entranceAtlas);
-                material.SetShaderParameter("cave_surface_enabled",true);
-                material.SetShaderParameter("cave_surface_payload",entranceTexture);
-                material.SetShaderParameter("cave_surface_texels",17);
-                material.SetShaderParameter("cave_surface_texel_mask",131071);
-                material.SetShaderParameter("cave_entry_colors",bank);
-                material.SetShaderParameter("cave_entry_normals",bank);
-                preview.CastShadow=GeometryInstance3D.ShadowCastingSetting.DoubleSided;
-                viewport.AddChild(new OmniLight3D{Position=new Vector3(128,15,128),OmniRange=300,LightEnergy=.5f});
-                for(int frame=0;frame<3;frame++)
-                {
-                    await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
-                    cancellation.ThrowIfCancellationRequested();
-                }
-                await tree.ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
-                cancellation.ThrowIfCancellationRequested();
-                preview.Mesh=caveMesh;
-                // Prewarm the actual visible cave mesh's shader and shadow
-                // variant during the existing loading screen, not at the
-                // atomic entrance publication frame.
-                for(int frame=0;frame<3;frame++)
-                {
-                    await tree.ToSignal(tree,SceneTree.SignalName.ProcessFrame);
-                    cancellation.ThrowIfCancellationRequested();
-                }
-                await tree.ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
-                cancellation.ThrowIfCancellationRequested();
+                using var entranceMaterial=(ShaderMaterial)material.Duplicate();
+                entranceMaterial.SetShaderParameter("cave_surface_enabled",true);
+                entranceMaterial.SetShaderParameter("cave_surface_payload",entranceTexture);
+                entranceMaterial.SetShaderParameter("cave_surface_texels",17);
+                entranceMaterial.SetShaderParameter("cave_surface_texel_mask",131071);
+                entranceMaterial.SetShaderParameter("cave_entry_colors",bank);
+                entranceMaterial.SetShaderParameter("cave_entry_normals",bank);
+                using var entranceMesh=new ArrayMesh();
+                entranceMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,caveArrays);
+                entranceMesh.SurfaceSetMaterial(0,entranceMaterial);
+                omni.Visible=false;
+                await Warm("cave_entrance_sun",entranceMesh,GeometryInstance3D.ShadowCastingSetting.DoubleSided);
+                await Warm("cave_rock_sun",caveMesh,GeometryInstance3D.ShadowCastingSetting.DoubleSided);
+                omni.Visible=true;
+                await Warm("cave_entrance_local_light",entranceMesh,GeometryInstance3D.ShadowCastingSetting.DoubleSided);
+                await Warm("cave_rock_local_light",caveMesh,GeometryInstance3D.ShadowCastingSetting.DoubleSided);
+                bool Visible(string key)=>stages[key].AsGodotDictionary()["changed_center_pixels"].AsInt32()>0;
+                entrancePrepared=Visible("cave_entrance_sun")&&Visible("cave_entrance_local_light");
+                caveRockPrepared=Visible("cave_rock_sun")&&Visible("cave_rock_local_light");
+                preview.Mesh=null;
+            }
+            // The ocean is drawn from the very first world frame, even when
+            // the cave is far inland. Prepare its real depth-reading variant
+            // once during loading, with opaque ground present underneath.
+            if(settings.Get("water_enabled").AsBool())
+            {
+                bool coastal=settings.Get("rocky_coast_enabled").AsBool()||settings.Get("beaches_enabled").AsBool();
+                using var oceanMaterial=new ShaderMaterial{Shader=GD.Load<Shader>(coastal?"res://shaders/coastal_ocean.gdshader":"res://shaders/ocean.gdshader")};
+                using var oceanMesh=new PlaneMesh{Size=new Vector2(256,256),Material=oceanMaterial};
+                var ocean=new MeshInstance3D{Mesh=oceanMesh,Position=new Vector3(128,2,128),CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
+                preview.Mesh=mesh;preview.Visible=true;viewport.AddChild(ocean);
+                ulong began=Time.GetTicksUsec();
+                await Draw();await Draw();
+                stages["ocean"]=new Godot.Collections.Dictionary{["milliseconds"]=(Time.GetTicksUsec()-began)/1000.0};
+                ocean.Free();
             }
             tree.Root.SetMeta("terrain_shader_preparation", new Godot.Collections.Dictionary
             {
                 ["shader"] = shader, ["cave_shader"]=caveShader is null?default(Variant):Variant.From(caveShader),
-                ["cave_shader_prepared"]=caveShader is not null,["cave_entry_shader_prepared"]=caveShader is not null, ["configured_mask"] = variants.configured_mask(settings),
+                ["cave_shader_prepared"]=caveRockPrepared,["cave_entry_shader_prepared"]=entrancePrepared, ["configured_mask"] = variants.configured_mask(settings),
+                ["draw_stages"]=stages,
                 ["seconds"] = (Time.GetTicksUsec() - start) / 1000000.0,
                 ["large_image_banks_loaded_before_preparation"] = ResourceLoader.HasCached("res://materials/terrain.tres")
             });
