@@ -81,6 +81,15 @@ public partial class CaveStreamingOverhaulCheck:Node3D
         budget.Charge(7,900);
         Require(budget.Remaining(7,2000)==0,"A single native-operation overrun allowed more publication work");
         Require(budget.Remaining(8,2000)==2000,"Publication debt incorrectly throttled the following frame");
+        Require(CavePublicationBudget.EntranceMilliseconds(1.5,16.7,1,true)==1.5&&
+            CavePublicationBudget.EntranceMilliseconds(1.5,100,30,true)==1.5&&
+            CavePublicationBudget.EntranceMilliseconds(1.5,100,1,false)==1.5&&
+            CavePublicationBudget.EntranceMilliseconds(0,100,1,true)==0,
+            "Urgent entrance budget changed normal, CPU-bound or disabled publication");
+        Require(CavePublicationBudget.EntranceMilliseconds(1.5,100,1,true)==4.5&&
+            CavePublicationBudget.EntranceMilliseconds(2,5000,1,true)==5&&
+            CavePublicationBudget.EntranceMilliseconds(1.5,double.NaN,1,true)==1.5,
+            "Slow-render allowance accumulated unbounded debt or ignored invalid frame time");
         Require(CaveWorkload.AuthoritativeLocalOwners(new Vector3I(41,1,8),0).Length==1&&
             CaveWorkload.AuthoritativeLocalOwners(new Vector3I(41,1,8),2).Length==2,
             "Initial authoritative scope does not isolate the current cell from an unrelated predictive owner");
@@ -211,13 +220,27 @@ public partial class CaveStreamingOverhaulCheck:Node3D
         Require(CaveSurfaceRenderer.SharedEntranceShader(parentMaterial,atlas,atlasBytes)==compactShader,
             "A grass/coast-only atlas did not select the cached specialized program");
         parentMaterial.SetShaderParameter("extension_payload_enabled",true);
-        Require(CaveSurfaceRenderer.SharedEntranceShader(parentMaterial,atlas,atlasBytes)==parentMaterial.Shader,
-            "An extension-enabled entrance lost its full terrain shader");
+        var extensionShader=CaveSurfaceRenderer.SharedEntranceShader(parentMaterial,atlas,atlasBytes);
+        Require(extensionShader!=compactShader&&CaveSurfaceShader.IsSharedTerrain(extensionShader)&&
+            extensionShader.Code.Contains("uniform bool extension_payload_enabled=false;",StringComparison.Ordinal),
+            "An extension-enabled entrance discarded its extension sampler");
         parentMaterial.SetShaderParameter("extension_payload_enabled",false);
         var mixedLanes=(float[])lanes.Clone();mixedLanes[5]=.5f;
         using var mixed=payload.CompactAtlas(mixedLanes);
-        Require(CaveSurfaceRenderer.SharedEntranceShader(parentMaterial,mixed,mixed["bytes"].AsByteArray())==parentMaterial.Shader,
-            "A mixed-biome entrance lost its full terrain shader");
+        var mixedBytes=mixed["bytes"].AsByteArray();
+        Require(CaveSurfacePayload.LandBiomeMask(mixed,mixedBytes)==1,
+            "A single nonzero jungle owner was not detected in a compact atlas");
+        var mixedShader=CaveSurfaceRenderer.SharedEntranceShader(parentMaterial,mixed,mixedBytes);
+        Require(mixedShader!=compactShader&&CaveSurfaceShader.IsSharedTerrain(mixedShader)&&
+            mixedShader.Code.Contains("if(jungle_control.z>.001)",StringComparison.Ordinal)&&
+            !mixedShader.Code.Contains("if(forest_control.z>.001)",StringComparison.Ordinal),
+            "Mixed entrance specialization dropped an occupied branch or retained an absent one");
+        mixed[CaveSurfacePayload.EntranceLandMask]=2;
+        Require(CaveSurfacePayload.GroupLandBiomeMask(mixed,mixedBytes)==3,
+            "Source-group classification omitted the local nonzero owner");
+        var malformed=mixed.Duplicate();malformed["texels_per_vertex"]=0;
+        Require(CaveSurfacePayload.LandBiomeMask(malformed,mixedBytes)==CaveSurfacePayload.AllLandBiomes,
+            "Malformed material encoding incorrectly admitted a reduced shader");
         using var interior=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/default_cave_rock.gdshader")};
         using var sources=new D{["terrain"]=new D{["origin"]=Vector3.Zero,["material"]=parentMaterial}};
         using var publication=renderer.BeginPublication(product,sources,interior,0,false,true);

@@ -16,6 +16,7 @@ public partial class MigrationChecks : Node
     private string _mode = "general";
     public override async void _Ready()
     {
+        Node? activeFlightWorld=null;
         try
         {
             // A renderer-specific regression must not pass on a different
@@ -422,6 +423,7 @@ public partial class MigrationChecks : Node
                     }
                 }
                 var world=GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
+                activeFlightWorld=world;
                 var terrain=world.GetNode<ChunkTerrain>("Terrain");
                 terrain.world_seed=seed;
                 AddChild(world);
@@ -1014,7 +1016,33 @@ public partial class MigrationChecks : Node
                 _mode=="cave-stopped-stream"?CaveStoppedStreamChecks.Measurements:
                 _mode is "cave-bake-payload-probe" or "cave-bake-payload-cohort"?CaveBakePayloadProbe.Measurements:null,error: error.ToString());}
             catch(Exception evidenceError){GD.PushError("Could not record failed check: "+evidenceError);}
-            GetTree().Quit(1);
+            if(activeFlightWorld is not null&&GodotObject.IsInstanceValid(activeFlightWorld))
+            {
+                // A rendered-flight assertion used to quit while the world,
+                // its GPU jobs and camera were still attached. Follow the
+                // normal scene shutdown path before destroying native
+                // rendering/physics servers. Preserve failure evidence.
+                try
+                {
+                    var flightTerrain=activeFlightWorld.GetNodeOrNull<ChunkTerrain>("Terrain");
+                    var flightCaves=flightTerrain?.GetNodeOrNull<CaveStreamer>("CaveStreaming");
+                    if(flightTerrain is not null&&flightCaves is not null)
+                    {
+                        using var report=Godot.FileAccess.Open("res://data/cave-flight-failure.json",Godot.FileAccess.ModeFlags.Write);
+                        report?.StoreString(Json.Stringify(new GDictionary{["error"]=error.ToString(),
+                            ["renderer"]=RenderingServer.GetCurrentRenderingMethod(),["device"]=RenderingServer.GetVideoAdapterName(),
+                            ["cave"]=flightCaves.debug_graph(),["terrain"]=flightTerrain.get_ring_progress()},"  "));
+                    }
+                }
+                catch(Exception evidenceError){GD.PushError("Could not capture rendered flight failure: "+evidenceError);}
+                GD.Print("FLIGHT_FAILURE_CLEANUP_BEGIN");
+                activeFlightWorld.QueueFree();activeFlightWorld=null;
+                await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                GD.Print("FLIGHT_FAILURE_CLEANUP_COMPLETE");
+                GetTree().CallDeferred(SceneTree.MethodName.Quit,1);
+            }
+            else GetTree().CallDeferred(SceneTree.MethodName.Quit,1);
         }
     }
     private async System.Threading.Tasks.Task Finish()

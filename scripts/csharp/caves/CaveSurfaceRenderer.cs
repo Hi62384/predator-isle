@@ -23,8 +23,9 @@ public partial class CaveSurfaceRenderer : RefCounted
     private readonly Dictionary<(ulong Shader,bool Hive,bool Common),(string Original,string Extensions,string Compact)> _compactSources=new();
     private readonly Queue<(ulong Shader,bool Hive,bool Common)> _compactSourceRing=new();
     private readonly CaveBiomeMaterials _biomes = new(); private readonly CaveFeatureRenderer _features = new();
-    private static Shader? _grassAndCoastShader;
-    private static string? _grassAndCoastSource;
+    private static readonly Dictionary<(int Mask,bool NoExtensions),Shader> entranceTerrainVariants=new();
+    private static readonly Queue<(int Mask,bool NoExtensions)> entranceTerrainOrder=new();
+    private static string? entranceTerrainBaseSource;
     private readonly Dictionary<ulong,MeshInstance3D> _parentDifference = new();
     private bool _parentComparisonActive;
     // Terminal stream cleanup releases only this owner's cached references.
@@ -361,49 +362,77 @@ public partial class CaveSurfaceRenderer : RefCounted
     }
 
     private const string BaseTerrainPath="res://shaders/terrain_biomes.gdshader";
-    private static bool IsBuiltInTerrain(Shader shader)
-        =>shader.ResourcePath==BaseTerrainPath||
-            shader.Code.StartsWith("// CONFIGURED_TERRAIN_OWNERS_",StringComparison.Ordinal);
-
-    private static Shader? GrassAndCoastTerrain(Shader original)
+    private const string ConfiguredMarker="// CONFIGURED_TERRAIN_OWNERS_";
+    private static bool TryBuiltInTerrainMask(Shader original,out int mask)
     {
-        if(!IsBuiltInTerrain(original))return null;
+        mask=65535;
+        if(original.ResourcePath==BaseTerrainPath)return true;
+        string code=original.Code;
+        if(!code.StartsWith(ConfiguredMarker,StringComparison.Ordinal))return false;
+        int newline=code.IndexOf('\n');
+        return newline>ConfiguredMarker.Length&&
+            int.TryParse(code.AsSpan(ConfiguredMarker.Length,newline-ConfiguredMarker.Length),out mask)&&mask>=0&&mask<65535;
+    }
+
+    private static Shader? SpecializedTerrain(Shader original,int occupied,bool extensions)
+    {
+        if(!TryBuiltInTerrainMask(original,out int configured))return null;
+        // Keep the original coast and configured extension branches. Their
+        // fragment weights are not fully represented by the seven decoded
+        // legacy-biome ownership lanes. Remove only branches proven absent.
+        int mask=configured&((occupied&127)|128|(extensions?65280:0));
+        if(mask==configured)return original;
         var baseShader=GD.Load<Shader>(BaseTerrainPath);
         string baseSource=baseShader.Code;
-        if(_grassAndCoastShader is not null&&_grassAndCoastSource==baseSource)return _grassAndCoastShader;
+        if(entranceTerrainBaseSource!=baseSource)
+        {
+            entranceTerrainVariants.Clear();entranceTerrainOrder.Clear();entranceTerrainBaseSource=baseSource;
+        }
+        var key=(mask,!extensions);
+        if(entranceTerrainVariants.TryGetValue(key,out var cached))return cached;
         using var variants=new TerrainShaderVariants();
-        string source=variants.source_for(baseSource,1<<7);
+        string source=variants.source_for(baseSource,mask);
         if(source==baseSource)return null;
-        source=source.Replace("uniform bool extension_payload_enabled=false;",
+        if(!extensions)source=source.Replace("uniform bool extension_payload_enabled=false;",
             "const bool extension_payload_enabled=false;",StringComparison.Ordinal);
-        _grassAndCoastSource=baseSource;
-        return _grassAndCoastShader=new Shader{Code=source};
+        var result=new Shader{Code=source};
+        // Bound shader variants even while flying across many mixed biomes.
+        // Published materials retain their own references after eviction.
+        while(entranceTerrainVariants.Count>=12)
+            entranceTerrainVariants.Remove(entranceTerrainOrder.Dequeue());
+        entranceTerrainVariants.Add(key,result);entranceTerrainOrder.Enqueue(key);
+        return result;
     }
 
     internal static Shader? SharedGrassAndCoastTerrain(Shader shared)
     {
         if(!CaveSurfaceShader.IsSharedTerrain(shared))return null;
-        var compact=GrassAndCoastTerrain(CaveSurfaceShader.OriginalTerrain(shared));
+        var compact=SpecializedTerrain(CaveSurfaceShader.OriginalTerrain(shared),0,false);
         if(compact is null)return null;
         var result=CaveSurfaceShader.SharedTerrain(compact);
         return CaveSurfaceShader.IsSharedTerrain(result)?result:null;
     }
 
-    private static bool GrassAndCoastEligible(ShaderMaterial parent,D atlas,byte[] bytes,bool hive)
-        =>!hive&&!parent.GetShaderParameter("extension_payload_enabled").AsBool()&&
-            IsBuiltInTerrain(CaveSurfaceShader.OriginalTerrain(parent.Shader))&&
-            (atlas.TryGetValue("grass_and_coast_only",out var classification)?classification.AsBool():
-                CaveSurfacePayload.UsesOnlyGrassAndCoast(atlas,bytes));
+    internal static int EntranceVariantKey(ShaderMaterial parent,D atlas,byte[] bytes,bool hive)
+    {
+        if(hive||!TryBuiltInTerrainMask(CaveSurfaceShader.OriginalTerrain(parent.Shader),out _))return -1;
+        // The upper bit keeps materials that need the original extension
+        // weight sampler distinct even with identical legacy-biome masks.
+        return CaveSurfacePayload.GroupLandBiomeMask(atlas,bytes)|
+            (parent.GetShaderParameter("extension_payload_enabled").AsBool()?128:0);
+    }
 
     internal static Shader SharedEntranceShader(ShaderMaterial parent,D atlas,byte[] bytes)
     {
-        // The worker checked every source vertex ownership weight.
-        // Interpolation cannot cross the .001 material threshold when
-        // every vertex is at or below .0009. Other patches keep the full
-        // program, and no render or collision geometry is changed.
         var shared=parent.Shader;
-        return GrassAndCoastEligible(parent,atlas,bytes,false)?
-            SharedGrassAndCoastTerrain(shared)??shared:shared;
+        if(!CaveSurfaceShader.IsSharedTerrain(shared))return shared;
+        int key=EntranceVariantKey(parent,atlas,bytes,false);
+        if(key<0)return shared;
+        var original=CaveSurfaceShader.OriginalTerrain(shared);
+        var compact=SpecializedTerrain(original,key&127,(key&128)!=0);
+        if(compact is null||compact==original)return shared;
+        var result=CaveSurfaceShader.SharedTerrain(compact);
+        return CaveSurfaceShader.IsSharedTerrain(result)?result:shared;
     }
 
     internal static void ApplyEntranceShader(ShaderMaterial material,ShaderMaterial source,Shader selected)
@@ -424,8 +453,8 @@ public partial class CaveSurfaceRenderer : RefCounted
     private static Shader EntranceTerrainShader(ShaderMaterial parent,D atlas,byte[] bytes,bool hive)
     {
         var original=CaveSurfaceShader.OriginalTerrain(parent.Shader);
-        return GrassAndCoastEligible(parent,atlas,bytes,hive)?
-            GrassAndCoastTerrain(original)??original:original;
+        int key=EntranceVariantKey(parent,atlas,bytes,hive);
+        return key<0?original:SpecializedTerrain(original,key&127,(key&128)!=0)??original;
     }
 
     internal string EntranceCompactSource(Shader shader,bool hive,bool common)
@@ -466,7 +495,7 @@ public partial class CaveSurfaceRenderer : RefCounted
         =>new(this,data,sources,interior,style,shadows,specializeInsect);
 
     private ShaderMaterial GroupMaterial(Vector3I key,string id,D group,D sources,ShaderMaterial interior,int style,
-        bool specializeInsect,Dictionary<(string Source,bool Compact),ShaderMaterial> templates,out byte[]? buriedVertices)
+        bool specializeInsect,Dictionary<(string Source,int Variant),ShaderMaterial> templates,out byte[]? buriedVertices)
     {
         buriedVertices=null;
         if(id=="__interior__")return interior;
@@ -481,8 +510,8 @@ public partial class CaveSurfaceRenderer : RefCounted
         var registry=interior.HasMeta("biome_registry")?interior.GetMeta("biome_registry").As<Resource>():null;
         bool shared=style!=7&&ids.Count==0&&CaveSurfaceShader.IsSharedTerrain(original.Shader);
         // Keep proven compact and mixed-biome material templates distinct.
-        bool compact=GrassAndCoastEligible(original,atlas,atlasBytes,style==7);
-        var templateKey=(id,compact);
+        int variant=EntranceVariantKey(original,atlas,atlasBytes,style==7);
+        var templateKey=(id,variant);
         bool trace=Array.IndexOf(OS.GetCmdlineUserArgs(),"trace")>=0;ulong began=trace?Time.GetTicksUsec():0;
         void Mark(string operation)
         {
@@ -500,7 +529,7 @@ public partial class CaveSurfaceRenderer : RefCounted
             {
                 var selected=SharedEntranceShader(original,atlas,atlasBytes);
                 ApplyEntranceShader(template,original,selected);
-                if(trace)GD.Print($"CAVE_ENTRANCE_VARIANT cell={key} source={id} compact={selected!=original.Shader}");
+                if(trace)GD.Print($"CAVE_ENTRANCE_VARIANT cell={key} source={id} compact={selected!=original.Shader} land_mask={variant&127} extensions={(variant&128)!=0}");
                 template.SetShaderParameter("cave_surface_enabled",true);
                 template.SetShaderParameter("cave_common_projection",common);
                 template.SetShaderParameter("terrain_grid_enabled",false);

@@ -1,4 +1,4 @@
-name: Verify specialized cave shaders and production-lighting flight
+name: Verify source-group shader specialization and urgent entrance throughput
 on:
   push:
     branches: [dev/cave-render-diagnosis-dec07]
@@ -79,11 +79,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: production-lighting-flight-${{ matrix.renderer }}
+          name: urgent-entrance-flight-${{ matrix.renderer }}
           include-hidden-files: true
           path: |
             data/csharp_check_*_latest.json
             data/cave-flight-timeout.json
+            data/cave-flight-failure.json
             .godot/cave-visual-evidence/**/*.png
             .godot/csharp_checks/**/receipt.json
             .godot/csharp_checks/**/*.log

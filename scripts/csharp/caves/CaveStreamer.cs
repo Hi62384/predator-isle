@@ -89,6 +89,10 @@ public partial class CaveStreamer : Node3D
     private readonly CavePublicationBudget publicationBudget=new();
     private double PublicationBudgetMilliseconds=>Math.Min(host!.Get("upload_budget_ms").AsDouble(),
         configuration is SharedCaveSettings settings?settings.cave_upload_budget_ms:2);
+    private double previousPublicationFrameMilliseconds;
+    private double EntrancePublicationBudgetMilliseconds=>host is ChunkTerrain terrain&&terrain.nested_rings&&!terrain.authority_only?
+        CavePublicationBudget.EntranceMilliseconds(PublicationBudgetMilliseconds,previousPublicationFrameMilliseconds,
+            terrain.LastTerrainStreamingMilliseconds,terrain.ring_settings.adaptive_budgets):PublicationBudgetMilliseconds;
     private readonly Dictionary<long,Task> asynchronousJobs=new();
     private long asynchronousSerial;
     private readonly HashSet<Vector3I> changedFrontierCells=new();
@@ -661,6 +665,8 @@ public partial class CaveStreamer : Node3D
         auxiliaryWorkerLimit=surfaceDemand?Math.Min(Math.Max(0,terrain_free_slots),host!.Get("worker_count").AsInt64()>1?1:0):Math.Max(0,terrain_free_slots);
         var focus = new Vector2(point.X,point.Z);
         ulong now = Time.GetTicksUsec();
+        previousPublicationFrameMilliseconds=previousFocusTime>0&&now>previousFocusTime?
+            (now-previousFocusTime)/1000.0:0;
         motion.Update(point,now);pipelineDiagnostics.Frame(now);
         if(IsInsideTree()&&DisplayServer.GetName()!="headless")
         {
@@ -2942,7 +2948,7 @@ public partial class CaveStreamer : Node3D
         if(initialUpload is not {} upload)return;
         if(!PreservesRetainedSurface(upload.Columns))
         {CancelInitialUpload();attemptedColumns=null;return;}
-        using var publication=publicationBudget.Begin(PublicationBudgetMilliseconds,!useFrameBudget);
+        using var publication=publicationBudget.Begin(EntrancePublicationBudgetMilliseconds,!useFrameBudget);
         if(!publication.Available)return;
         ulong deadline=publication.Deadline;
         surface_status="preparing hidden entrance mesh and collision";

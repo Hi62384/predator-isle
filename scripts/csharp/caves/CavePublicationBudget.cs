@@ -17,6 +17,18 @@ internal sealed class CavePublicationBudget
         if(frame!=currentFrame){frame=currentFrame;spent=0;}
         spent=ulong.MaxValue-spent<microseconds?ulong.MaxValue:spent+microseconds;
     }
+    // Normal uploads retain their configured allowance. A severely delayed
+    // graphics frame has already missed several 60Hz publication opportunities.
+    // For a still-hidden entrance only, consume a small bounded fraction of
+    // that lost throughput, provided streaming itself wasn't the bottleneck.
+    // Never accumulate debt or turn an ordinary slow CPU frame into a burst.
+    internal static double EntranceMilliseconds(double normal,double priorFrameMs,double priorStreamingMs,bool adaptive)
+    {
+        if(!adaptive||!double.IsFinite(normal)||normal<=0||!double.IsFinite(priorFrameMs)||
+            !double.IsFinite(priorStreamingMs)||priorStreamingMs<0||
+            priorFrameMs<50||priorStreamingMs>priorFrameMs*.25)return normal;
+        return Math.Max(normal,Math.Min(5,normal*Math.Min(3,priorFrameMs/(1000.0/60))));
+    }
     internal Slice Begin(double milliseconds,bool unrestricted=false)
     {
         ulong current=Engine.GetProcessFrames(),start=Time.GetTicksUsec();

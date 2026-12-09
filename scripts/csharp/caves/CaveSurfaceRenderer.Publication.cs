@@ -22,7 +22,7 @@ public partial class CaveSurfaceRenderer
         private readonly StaticBody3D body;
         private readonly Variant[] faces;
         private readonly D borderArrays=new();
-        private readonly Dictionary<(string Source,bool Compact),ShaderMaterial> materialTemplates=new();
+        private readonly Dictionary<(string Source,int Variant),ShaderMaterial> materialTemplates=new();
         internal int MaterialTemplateCount=>materialTemplates.Count;
         internal int UploadedSurfaceParts=>surfaceCursor;
         internal int TotalSurfaceParts=>parts.Count;

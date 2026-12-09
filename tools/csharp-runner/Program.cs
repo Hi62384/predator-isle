@@ -276,7 +276,7 @@ foreach (string mode in modes)
     Console.WriteLine($"{mode}: {(ok ? "PASS" : "FAIL")}; sampled private peak {(peak > 0 ? (peak / 1048576.0).ToString("F1") + " MiB" : "unsampled")}");
     foreach (string line in output.Split('\n').Where(line => line.Contains("checks passed") || line.Contains("startup check passed") ||
         line.Contains("Actual volcanic cave cell")||line.Contains("FLIGHT_RENDER_TARGET")||line.Contains("FLIGHT_SHADER_WARMUP")||
-        line.Contains("SHADER_WARMUP ")||line.Contains("CAVE_ENTRANCE_VARIANT ")||line.Contains("terrain-to-opening")||line.StartsWith("Flight sample ",StringComparison.Ordinal)))
+        line.Contains("SHADER_WARMUP ")||line.Contains("CAVE_ENTRANCE_VARIANT ")||line.Contains("FLIGHT_FAILURE_CLEANUP_")||line.Contains("terrain-to-opening")||line.StartsWith("Flight sample ",StringComparison.Ordinal)))
         Console.WriteLine(line.Trim());
     if (!ok)
     {

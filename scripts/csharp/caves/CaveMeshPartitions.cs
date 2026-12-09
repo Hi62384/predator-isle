@@ -29,6 +29,8 @@ internal static class CaveMeshPartitions
             // Pull the full source atlas out of native Variant storage once
             // per group, not once for every small upload partition.
             byte[]? original=atlas?["bytes"].AsByteArray();
+            int landMask=atlas is null||original is null?CaveSurfacePayload.AllLandBiomes:
+                CaveSurfacePayload.LandBiomeMask(atlas,original);
             using var arrays=group["arrays"].AsGodotArray();
             using var split=Split(arrays,maximumTriangles,retainSourceVertices:hasAtlas,includeCollision:false);
             foreach(var raw in split)
@@ -39,7 +41,9 @@ internal static class CaveMeshPartitions
                 // collision array here only to throw it away again.
                 if(atlas is not null&&original is not null)
                 {
-                    part["atlas"]=SliceAtlas(atlas,original,part["source_vertices"].AsInt32Array());
+                    using var sliced=SliceAtlas(atlas,original,part["source_vertices"].AsInt32Array());
+                    sliced[CaveSurfacePayload.EntranceLandMask]=landMask;
+                    part["atlas"]=sliced;
                     part.Remove("source_vertices");
                 }
                 surfaces.Add(part);
