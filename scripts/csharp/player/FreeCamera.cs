@@ -214,7 +214,7 @@ public partial class FreeCamera : Camera3D
         UpdateMovementHud();
     }
 
-    private void MoveGrounded(Vector2 axes, bool running, bool jump, double delta)
+    internal void MoveGrounded(Vector2 axes, bool running, bool jump, double delta)
     {
         var body = EnsureGroundPlayer();
         var world = terrain as PredatorIsle.Terrain.ChunkTerrain;
