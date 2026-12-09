@@ -2,7 +2,14 @@ name: Verify stable production sampler formats and rendered cave flight
 on:
   push:
     branches: [dev/cave-render-diagnosis-dec07]
-    paths: ['.github/workflows/cave-render-diagnosis.yml']
+    paths:
+      - '.github/workflows/cave-render-diagnosis.yml'
+      - '.github/scripts/import-godot.sh'
+      - 'scripts/csharp/rendering/TerrainShaderPreparation.cs'
+      - 'scripts/csharp/terrain/ChunkTerrainStartup.cs'
+      - 'scripts/csharp/caves/**'
+      - 'tools/csharp/**'
+      - 'tools/csharp-runner/**'
 permissions:
   contents: read
 env:
