@@ -15,6 +15,9 @@ public partial class FreeCamera : Camera3D
     public bool Flying { get; private set; } = true;
     internal bool AwaitingGround => initialGroundPending || collisionPending;
     private GroundPlayer? groundPlayer;
+    private PlayerInventoryHud? inventory;
+    internal bool InventoryOpen => inventory?.IsOpen == true;
+    private Input.MouseModeEnum mouseModeBeforeInventory;
     private Label? modeLabel;
     private bool initialGroundPending, collisionPending, toggleRequested, showMovementHud;
     private Vector3 lastEye;
@@ -55,6 +58,9 @@ public partial class FreeCamera : Camera3D
             lastEye = GlobalPosition;
             Near = .05f;
             UpdateMovementHud();
+            inventory = new PlayerInventoryHud { Name = "PlayerInventory" };
+            AddChild(inventory);
+            inventory.CloseRequested += () => SetInventoryOpen(false);
         }
         _marker = new PlayerScaleMarker { Name = "PlayerScaleReference", Visible = false };
         GetParent().CallDeferred(Node.MethodName.AddChild, _marker);
@@ -75,8 +81,60 @@ public partial class FreeCamera : Camera3D
         if (debug_label.GetParent() is Control panel) { panel.MouseFilter = Control.MouseFilterEnum.Ignore; panel.Visible = value; }
     }
 
+    private void SetInventoryOpen(bool open)
+    {
+        if (inventory is null || inventory.IsOpen == open) return;
+        if (open)
+        {
+            mouseModeBeforeInventory = Input.MouseMode;
+            toggleRequested = false;
+            inventory.SetOpen(true);
+            Input.MouseMode = Input.MouseModeEnum.Visible;
+        }
+        else
+        {
+            inventory.SetOpen(false);
+            Input.MouseMode = mouseModeBeforeInventory;
+        }
+    }
+
     public override void _Input(InputEvent input)
     {
+        if (inventory is not null)
+        {
+            // Intercept modal shortcuts before the GUI (Tab would otherwise
+            // traverse focus) and before any debug, flight or blob shortcuts.
+            if (input.IsAction("inventory_toggle"))
+            {
+                if (input.IsPressed() && !input.IsEcho()) SetInventoryOpen(!InventoryOpen);
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+            if (InventoryOpen && input.IsAction("freecam_release_mouse"))
+            {
+                if (input.IsPressed() && !input.IsEcho()) SetInventoryOpen(false);
+                GetViewport().SetInputAsHandled();
+                return;
+            }
+            if (input is InputEventKey)
+            {
+                for (int i = 0; i < PlayerInventoryHud.QuickSlotCount; i++)
+                {
+                    if (!input.IsAction("hotbar_slot_" + (i + 1))) continue;
+                    if (input.IsPressed() && !input.IsEcho()) inventory.SelectQuickSlot(i);
+                    GetViewport().SetInputAsHandled();
+                    return;
+                }
+                if (InventoryOpen)
+                {
+                    GetViewport().SetInputAsHandled();
+                    return;
+                }
+            }
+            // Mouse clicks must reach the inventory GUI, not capture the mouse
+            // or rotate the camera; its full-screen overlay handles outside clicks.
+            if (InventoryOpen) return;
+        }
         if (input is InputEventMouseMotion motion && Input.MouseMode == Input.MouseModeEnum.Captured)
         {
             _pitch = System.Math.Clamp(_pitch - motion.Relative.Y * mouse_sensitivity, -89, 89);
@@ -94,11 +152,22 @@ public partial class FreeCamera : Camera3D
 
     public override void _UnhandledInput(InputEvent input)
     {
+        if (InventoryOpen)
+        {
+            GetViewport().SetInputAsHandled();
+            return;
+        }
         if (input is InputEventMouseButton mouse)
         {
             if (mouse.ButtonIndex == MouseButton.Left && mouse.Pressed) Input.MouseMode = Input.MouseModeEnum.Captured;
             else if (Flying && mouse.Pressed && mouse.ButtonIndex == MouseButton.WheelUp) SetFlightSpeed(move_speed * 1.2);
             else if (Flying && mouse.Pressed && mouse.ButtonIndex == MouseButton.WheelDown) SetFlightSpeed(move_speed / 1.2);
+            else if (!Flying && mouse.Pressed && inventory is not null &&
+                mouse.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
+            {
+                inventory.CycleQuickSlot(mouse.ButtonIndex == MouseButton.WheelUp ? -1 : 1);
+                GetViewport().SetInputAsHandled();
+            }
         }
         else if (input.IsActionPressed("toggle_player_flight") && !input.IsEcho())
         {
@@ -178,6 +247,13 @@ public partial class FreeCamera : Camera3D
             : AwaitingGround
                 ? "PLAYER  |  Waiting for terrain collision…  •  F fly"
                 : "PLAYER  |  WASD move  •  Shift run  •  Space jump  •  F fly";
+        if (inventory is not null) text += "  •  Tab inventory";
+        // Keep the existing movement hint clear of the bottom-center hotbar.
+        if (inventory is not null)
+        {
+            modeLabel.OffsetTop = -138;
+            modeLabel.OffsetBottom = -110;
+        }
         if (modeLabel.Text != text) modeLabel.Text = text;
     }
 
@@ -273,8 +349,9 @@ public partial class FreeCamera : Camera3D
             ToggleFlight();
         }
         blockedNotice = System.Math.Max(0, blockedNotice - delta);
-        var axes = Input.GetVector("freecam_left", "freecam_right", "freecam_forward", "freecam_back");
-        var direction = Basis * new Vector3(axes.X, 0, axes.Y) + Vector3.Up * Input.GetAxis("freecam_down", "freecam_up");
+        var axes = InventoryOpen ? Vector2.Zero : Input.GetVector("freecam_left", "freecam_right", "freecam_forward", "freecam_back");
+        var direction = Basis * new Vector3(axes.X, 0, axes.Y) +
+            Vector3.Up * (InventoryOpen ? 0f : Input.GetAxis("freecam_down", "freecam_up"));
         if (direction.LengthSquared() > 0) direction = direction.Normalized();
         double speed = move_speed * (Input.IsActionPressed("freecam_sprint") ? sprint_multiplier : 1);
         if (speedLabel is not null && speedDisplayRemaining > 0)
@@ -286,7 +363,7 @@ public partial class FreeCamera : Camera3D
         if (Flying) GlobalPosition += direction * (float)(speed * delta);
         else
         {
-            bool controls = Input.MouseMode == Input.MouseModeEnum.Captured;
+            bool controls = !InventoryOpen && Input.MouseMode == Input.MouseModeEnum.Captured;
             bool running = controls && Input.IsActionPressed("freecam_sprint");
             MoveGrounded(controls ? axes : Vector2.Zero, running,
                 controls && Input.IsActionJustPressed("player_jump"), delta);
@@ -353,9 +430,11 @@ public partial class FreeCamera : Camera3D
             ("toggle_debug_overlay", Key.Quoteleft), ("freecam_forward", Key.W), ("freecam_back", Key.S),
             ("freecam_left", Key.A), ("freecam_right", Key.D), ("freecam_down", Key.Q), ("freecam_up", Key.E),
             ("freecam_sprint", Key.Shift), ("freecam_release_mouse", Key.Escape), ("toggle_fullscreen", Key.F11),
-            ("toggle_player_flight", Key.F), ("player_jump", Key.Space),
+            ("toggle_player_flight", Key.F), ("player_jump", Key.Space), ("inventory_toggle", Key.Tab),
             ("measure_distance", Key.V), ("scale_toggle", Key.F7), ("scale_place", Key.P), ("terrain_debug", Key.F5)
         }) AddKey(name, new InputEventKey { PhysicalKeycode = key });
+        for (int i = 0; i < PlayerInventoryHud.QuickSlotCount; i++)
+            AddKey("hotbar_slot_" + (i + 1), new InputEventKey { PhysicalKeycode = (Key)((long)Key.Key1 + i) });
         AddKey("terrain_debug_shaded", new InputEventKey { PhysicalKeycode = Key.F5, CtrlPressed = true });
         AddKey("toggle_fullscreen", new InputEventKey { PhysicalKeycode = Key.Enter, AltPressed = true });
     }

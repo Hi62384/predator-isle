@@ -34,6 +34,14 @@ checks; performance measurements cover their recorded cases.
 Mouse movement looks around. **Escape** releases the cursor; click the game
 to capture it again. **Backtick (`)** shows or hides terrain diagnostics.
 
+**Tab** opens/closes the player inventory; **Escape** closes it first.
+The HUD has nine quick slots (number keys **1–9**, scroll on foot), health,
+stamina and armor indicators, and a 30-slot backpack with six equipment slots.
+Mouse wheel still adjusts speed in flight mode. Inventory slots are empty UI
+placeholders: no pickups, item transfers, armor effects or survival simulation yet.
+The open inventory suppresses player movement/flight controls without pausing terrain
+streaming. Closing restores the previous cursor mode.
+
 The main world uses four independently anchored, world-aligned 5×5 terrain rings:
 32 m, 160 m, 800 m and 4,000 m tiles. Beyond the fourth ring, tile size stays at
 4,000 m and residency follows the configured render distance. Movement within the
