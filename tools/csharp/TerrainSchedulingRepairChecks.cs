@@ -152,6 +152,14 @@ internal static class TerrainSchedulingRepairChecks
             int urgent=TerrainWorkerAllocation.CaveReservation(capacity,true,true,true,false,true,true);
             require(urgent==1&&capacity-urgent>=1,
                 "Entrance preparation displaced the urgent terrain reservation.");
+            for(int runnable=0;runnable<=4;runnable++)
+            {
+                int overlap=TerrainWorkerAllocation.CaveReservation(capacity,true,true,true,false,true,true,
+                    runnableEntranceLanes:runnable,overlappingEntranceUpload:true);
+                int expected=capacity>=4?Math.Min(2,Math.Max(1,runnable)):1;
+                require(overlap==expected&&capacity-overlap>=Math.Min(2,capacity-1),
+                    "An active hidden entrance failed to overlap bounded native/cache work or displaced urgent ground.");
+            }
             int forecast=TerrainWorkerAllocation.CaveReservation(capacity,true,true,true,false,true,false,true);
             require(forecast==1&&capacity-forecast>=1,
                 "A single predictive forecast consumed more than its bounded lane during urgent terrain work.");

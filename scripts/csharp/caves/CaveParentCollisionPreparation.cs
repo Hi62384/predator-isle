@@ -18,6 +18,7 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
     {
         private readonly CancellationTokenSource cancellation=new();
         internal Shape3D[] Shapes;
+        internal bool Batchable {get;}
         internal bool Complete {get;private set;}
         internal bool Ready {get;private set;}
         internal string Error {get;private set;}="";
@@ -25,7 +26,7 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
         private CaveSurfaceTransaction? retiredTransaction;
         internal CancellationToken Token=>cancellation.Token;
         internal bool Cancelled=>!Complete&&cancellation.IsCancellationRequested;
-        internal Ticket(Shape3D[] shapes){Shapes=shapes;}
+        internal Ticket(Shape3D[] shapes,bool batchable){Shapes=shapes;Batchable=batchable;}
         internal void Cancel(){if(!Complete)cancellation.Cancel();}
         internal void RetireNode(Node node)
         {
@@ -63,8 +64,8 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
     }
 
     private readonly Queue<Ticket> pending=new();
-    private Ticket? active;
-    private Task? task;
+    private Ticket[]? active;
+    private Task<(bool Ready,string Error)[]>? task;
     private TerrainPhysicsPreparation? preparation;
     private bool disposed;
     internal int Running=>task is null?0:1;
@@ -74,17 +75,16 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
     internal bool NativeActive=>preparation?.IsPreparing==true;
     internal string LastError {get;private set;}="";
 
-    internal Ticket Enqueue(IReadOnlyList<ConcavePolygonShape3D> shapes)
+    internal Ticket Enqueue(IReadOnlyList<ConcavePolygonShape3D> shapes,bool batchable=false)
     {
         ObjectDisposedException.ThrowIf(disposed,this);
         PruneCancelled();
-        // At most three parent transactions and one detached cell for each
-        // interior, initial-entrance and rebuilt-entrance upload can be pending.
+        // Parent transactions and bounded detached-cell queues share this FIFO.
         // Replacing an owner cancels its previous ticket before enqueuing again.
         if(pending.Count>=8)throw new InvalidOperationException("Too many pending cave collision preparations.");
         var resources=new Shape3D[shapes.Count];
         for(int i=0;i<resources.Length;i++)resources[i]=shapes[i];
-        var ticket=new Ticket(resources);
+        var ticket=new Ticket(resources,batchable);
         if(resources.Length==0||!TerrainPhysicsPreparation.IsSupported)
         {ticket.Finish(true);return ticket;}
         foreach(var shape in resources)TerrainPhysicsPreparation.InitializeShape(shape);
@@ -105,12 +105,34 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
         Collect();PruneCancelled();
         if(availableWorkers<=0||task is not null||pending.Count==0)return false;
         preparation??=new TerrainPhysicsPreparation();
-        active=pending.Dequeue();
-        var ticket=active;
+        // Detached cells in the same bounded FIFO can share a single native
+        // dispatch. Previously each cell required another main-thread collect
+        // and dispatch frame even when its neighbour was already queued and
+        // the native BVH work itself had completed in a few milliseconds.
+        // Never cross a parent-transaction ticket or add another worker.
+        var first=pending.Dequeue();
+        var batch=new List<Ticket>(3){first};
+        while(first.Batchable&&batch.Count<3&&pending.TryPeek(out var next)&&next.Batchable)
+            batch.Add(pending.Dequeue());
+        var tickets=batch.ToArray();
+        active=tickets;
         var service=preparation;
         task=Task.Run(()=>
         {
-            foreach(var shape in ticket.Shapes)service.Prepare(shape,ticket.Token);
+            var outcomes=new (bool Ready,string Error)[tickets.Length];
+            for(int i=0;i<tickets.Length;i++)
+            {
+                var ticket=tickets[i];
+                try
+                {
+                    ticket.Token.ThrowIfCancellationRequested();
+                    foreach(var shape in ticket.Shapes)service.Prepare(shape,ticket.Token);
+                    outcomes[i]=(true,"");
+                }
+                catch(OperationCanceledException){outcomes[i]=(false,"");}
+                catch(Exception error){outcomes[i]=(false,error.ToString());}
+            }
+            return outcomes;
         });
         return true;
     }
@@ -128,13 +150,26 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
 
     private void FinishActive()
     {
+        var tickets=active!;
         try
         {
-            task!.GetAwaiter().GetResult();
-            active!.Finish(!active.Cancelled);
+            (bool Ready,string Error)[] outcomes;
+            try{outcomes=task!.GetAwaiter().GetResult();}
+            catch(Exception error)
+            {
+                LastError=error.ToString();
+                foreach(var ticket in tickets)ticket.Finish(false,LastError);
+                return;
+            }
+            for(int i=0;i<tickets.Length;i++)
+            {
+                var outcome=outcomes[i];
+                if(outcome.Error.Length>0)LastError=outcome.Error;
+                // A cancellation between the last native query and this
+                // main-thread collection must still prevent publication.
+                tickets[i].Finish(outcome.Ready&&!tickets[i].Cancelled,outcome.Error);
+            }
         }
-        catch(OperationCanceledException){active!.Finish(false);}
-        catch(Exception error){LastError=error.ToString();active!.Finish(false,LastError);}
         finally{task=null;active=null;}
     }
 
@@ -146,7 +181,7 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
         disposed=true;
         foreach(var ticket in pending)ticket.Cancel();
         PruneCancelled();
-        active?.Cancel();
+        if(active is not null)foreach(var ticket in active)ticket.Cancel();
         if(task is not null)FinishActive();
         preparation?.Dispose();preparation=null;
     }

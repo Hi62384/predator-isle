@@ -394,6 +394,13 @@ public partial class CaveStreamer : Node3D
     private Vector2 previousFocus = Vector2.Inf, flightLead;
     private ulong previousFocusTime;
     internal bool PreparingEntrance => parentCollision.HasPending || previewPending || initialUpload != null || _surface_batch?.pending() == true || _surface_request.Count > 0;
+    // A bounded hidden entrance upload can overlap its native collision
+    // preparation with an independent cached successor or managed ground
+    // cut. The shared scheduler grants this second lane only when at least
+    // two urgent terrain workers remain available.
+    internal bool NeedsUrgentEntranceOverlap=>host is ChunkTerrain {nested_rings:true,authority_only:false}&&
+        !stopped&&!Teleport&&initialUpload is {} upload&&
+        (upload.Cursor<upload.Cells.Count||upload.PendingNodes.Count>0);
     // Reserve only lanes that can actually run. A cached preview uses one
     // numerical lane; a hidden upload can overlap one ground cut/cache read
     // with its native collision lane, while a multi-part extraction may
@@ -516,7 +523,9 @@ public partial class CaveStreamer : Node3D
         bool parallelDiscovery=NeedsParallelDiscoveryWork;
         long workerCount=host!.Get("worker_count").AsInt64();
         long parallelLanes=Math.Min(4,Math.Max(1,workerCount-2));
-        auxiliaryWorkerLimit=surfaceDemand?Math.Min(Math.Max(0,terrain_free_slots),parallelDiscovery&&workerCount>2?parallelLanes:workerCount>1?1:0):Math.Max(0,terrain_free_slots);
+        long urgentCaveLanes=parallelDiscovery&&workerCount>2?parallelLanes:
+            NeedsUrgentEntranceOverlap&&workerCount>=4?2:workerCount>1?1:0;
+        auxiliaryWorkerLimit=surfaceDemand?Math.Min(Math.Max(0,terrain_free_slots),urgentCaveLanes):Math.Max(0,terrain_free_slots);
         Mark("region and preload");
         bool underground=underground_interest(point);
         // Once the entrance geometry exists, its immediately connected
@@ -564,7 +573,7 @@ public partial class CaveStreamer : Node3D
         // still caps it to genuinely free global worker slots.
         bool entranceBatchActive=parallelEntrance?.pending()==true||_surface_batch?.pending()==true;
         int caveLanes=entranceBatchActive?(int)Math.Min(4,Math.Max(1,workerCount-1)):
-            parallelDiscovery?(int)parallelLanes:1;
+            (int)urgentCaveLanes;
         int allowance=dispatch_allowance(terrain_free_slots,job_count(),surfaceDemand,workerCount,caveLanes);
         bool entranceBuildUrgent=previewPending||initialUpload is not null||_surface_prepared is not null;
         if(entranceBuildUrgent)
