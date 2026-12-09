@@ -105,6 +105,29 @@ public partial class CaveSurfaceRenderer : RefCounted
         return true;
     }
 
+    // The canonical uploader supplies its exact staged/replaced/retired key
+    // delta. Read current native identities and ownership only for those keys,
+    // not the hundreds of unchanged horizon owners in both dictionaries.
+    internal bool SameChangedKeyedParents(D current,D proposed,IReadOnlyCollection<Vector3I> changedKeys,D columns)
+    {
+        var bounds=ColumnBounds(columns);
+        if(bounds.Length==0)return true;
+        foreach(var key in changedKeys)
+        {
+            bool had=current.TryGetValue(key,out var previous);
+            bool has=proposed.TryGetValue(key,out var next);
+            using(previous)
+            using(next)
+            {
+                var oldNode=had?previous.AsGodotObject() as MeshInstance3D:null;
+                var newNode=has?next.AsGodotObject() as MeshInstance3D:null;
+                if(oldNode==newNode)continue;
+                if(oldNode is not null&&Touches(oldNode,bounds)||newNode is not null&&Touches(newNode,bounds))return false;
+            }
+        }
+        return true;
+    }
+
     internal bool SameParents(A current,A proposed,D columns)
     {
         bool trace=OS.GetCmdlineUserArgs().Contains("trace-scheduling");

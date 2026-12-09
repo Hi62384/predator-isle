@@ -1449,7 +1449,7 @@ public partial class CaveStreamer : Node3D
     // The ring publisher already owns a unique tile-keyed dictionary.
     // A disjoint publication need not materialize arrays of all parents or
     // convert every unchanged node into a native instance identity.
-    internal bool PartitionReady(D proposed)
+    internal bool PartitionReady(D proposed,IReadOnlyCollection<Vector3I>? changedKeys=null)
     {
         _close_surface_on_partition=false;
         if(!Teleport&&_surface_transaction==null)
@@ -1458,8 +1458,10 @@ public partial class CaveStreamer : Node3D
         {
             using var affected=_detail_columns.Duplicate();
             foreach(var key in _surface_columns.Keys)affected[key]=true;
-            if(_renderer.SameKeyedParents(terrain._active_chunks,proposed,affected))
-                return RecordPartitionReadiness(true,PartitionReadinessReason.UnchangedParents,proposed.Count);
+            bool unchanged=changedKeys is not null
+                ?_renderer.SameChangedKeyedParents(terrain._active_chunks,proposed,changedKeys,affected)
+                :_renderer.SameKeyedParents(terrain._active_chunks,proposed,affected);
+            if(unchanged)return RecordPartitionReadiness(true,PartitionReadinessReason.UnchangedParents,proposed.Count);
             // The complex path may retain its proposed parent array until a
             // hidden replacement completes. Do not dispose that borrowed view.
             return PartitionReadyCore((A)proposed.Values,false);

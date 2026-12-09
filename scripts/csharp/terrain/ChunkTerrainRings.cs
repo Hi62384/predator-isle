@@ -922,6 +922,29 @@ public partial class ChunkTerrain
         ringStream.RecordPublishedVisibility();return true;
     }
 
+    private readonly HashSet<Vector3I> ringProposedParentKeys=new();
+    private readonly HashSet<Vector3I> ringChangedParentKeys=new();
+    private IReadOnlyCollection<Vector3I>? CollectRingParentChanges()
+    {
+        // UploadRings and CommitIndependentRings construct ringNext from the
+        // committed owner or a new staged node. No other path changes it.
+        // Count guards fall back to exhaustive native identity comparison for
+        // noncanonical/externally assembled partitions.
+        if(ringUploading is null||ringNext.Count!=ringUploading.Meshes.Length||
+            _active_chunks.Count!=committedRender.Count)return null;
+        ringProposedParentKeys.Clear();ringChangedParentKeys.Clear();
+        foreach(var data in ringUploading.Meshes)
+            if(!ringProposedParentKeys.Add(data.Patch.Key))return null;
+        foreach(var raw in _staged.Keys)ringChangedParentKeys.Add(raw.AsVector3I());
+        foreach(var key in committedRender.Keys)
+            if(!ringProposedParentKeys.Contains(key))ringChangedParentKeys.Add(key);
+        // A wholly new key must have a staged owner. This guard also catches
+        // a missing or inconsistent staging delta without scanning native nodes.
+        foreach(var key in ringProposedParentKeys)
+            if(!committedRender.ContainsKey(key)&&!ringChangedParentKeys.Contains(key))return null;
+        return ringChangedParentKeys;
+    }
+
     private void CommitRings()
     {
         if(ringStream is null||ringStream.LastError.Length>0||ringUploading is null||ringUploadIndex<ringUploading.Meshes.Length)return;if(!ringStream.IsCurrent(ringUploadGeneration)){DiscardRingStaging();return;}
@@ -934,11 +957,13 @@ public partial class ChunkTerrain
         ringPublicationWait="";
         if(_teleport_pending&&_cave_streamer is not null&&!_cave_streamer.position_ready(_teleport_destination))
         {ringPublicationWait="teleport destination cave collision";RecordRingTiming("commit_parent_readiness",stage);return;}
-        foreach(var stream in CaveStreams())
+        var caves=CaveStreams().ToArray();
+        var changedParents=caves.Any(cave=>cave._surface_transaction is not null)?CollectRingParentChanges():null;
+        foreach(var stream in caves)
         {
             bool trace=OS.GetCmdlineUserArgs().Contains("trace-scheduling");
             ulong started=trace?Time.GetTicksUsec():0;
-            bool ready=stream.PartitionReady(ringNext);
+            bool ready=stream.PartitionReady(ringNext,changedParents);
             if(trace&&Time.GetTicksUsec()-started>4000)
             {
                 using var detail=stream.PartitionReadinessDiagnostics;
