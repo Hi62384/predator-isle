@@ -1,0 +1,114 @@
+name: Atmospheric sky validation
+
+on:
+  push:
+    branches: [main, dev/atmospheric-sky]
+    paths:
+      - 'shaders/atmospheric_sky.gdshader'
+      - 'config/world/atmospheric_sky.tres'
+      - 'scripts/csharp/rendering/*Weather*.cs'
+      - 'tools/csharp/SkyWeatherChecks.cs'
+      - 'tools/csharp/sky_weather_checks.tscn'
+      - 'scenes/main.tscn'
+      - 'project.godot'
+      - '.github/workflows/sky-validation.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'shaders/atmospheric_sky.gdshader'
+      - 'config/world/atmospheric_sky.tres'
+      - 'scripts/csharp/rendering/*Weather*.cs'
+      - 'tools/csharp/SkyWeatherChecks.cs'
+      - 'tools/csharp/sky_weather_checks.tscn'
+      - 'scenes/main.tscn'
+      - 'project.godot'
+      - '.github/workflows/sky-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atmospheric-sky-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sky:
+    name: Weather and sky rendering (${{ matrix.renderer }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        renderer: [mobile, gl_compatibility]
+    env:
+      DOTNET_ROLL_FORWARD: LatestMinor
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      LP_NUM_THREADS: '2'
+      PREDATOR_SKY_RENDERER: ${{ matrix.renderer }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install Godot and software graphics drivers
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq unzip xvfb libvulkan1 mesa-vulkan-drivers
+          mkdir -p .tools/godot-ci
+          curl --fail --location --retry 3 --retry-delay 2 \
+            'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' \
+            --output "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d .tools/godot-ci
+          ENGINE="$(find .tools/godot-ci -type f -name 'Godot_v4.6.1-stable_mono_linux.x86_64' -print -quit)"
+          test -n "$ENGINE"
+          chmod +x "$ENGINE"
+          echo "GODOT_BIN=$GITHUB_WORKSPACE/$ENGINE" >> "$GITHUB_ENV"
+          ICD="$(find /usr/share/vulkan/icd.d -type f -name 'lvp_icd*.json' | head -n 1)"
+          test -n "$ICD"
+          echo "VK_DRIVER_FILES=$ICD" >> "$GITHUB_ENV"
+      - name: Build C# runtime and fixtures
+        run: |
+          cat > NuGet.Config <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration>
+            <packageSources>
+              <clear />
+              <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+            </packageSources>
+          </configuration>
+          XML
+          dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
+      - name: Import project
+        run: bash .github/scripts/import-godot.sh "$GODOT_BIN" . data/ci-sky-import.log
+      - name: Run deterministic weather simulation and capture rendered sky
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          test ! -e override.cfg
+          trap 'rm -f override.cfg' EXIT
+          printf '[threading]\nworker_pool/max_threads=2\n' > override.cfg
+          mkdir -p data/sky-validation
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy \
+            res://tools/csharp/sky_weather_checks.tscn -- schedule-only \
+            2>&1 | tee data/sky-validation/schedule.log
+          xvfb-run -a "$GODOT_BIN" --path . --audio-driver Dummy \
+            --rendering-method "$PREDATOR_SKY_RENDERER" \
+            res://tools/csharp/sky_weather_checks.tscn \
+            2>&1 | tee data/sky-validation/render.log
+          grep -q 'Atmospheric sky checks passed:' data/sky-validation/schedule.log
+          grep -q 'Atmospheric sky checks passed:' data/sky-validation/render.log
+          if grep -E 'SCRIPT ERROR:|SHADER ERROR:|Shader compilation failed|ERROR:|Assertion failed|Parse Error' \
+            data/sky-validation/{schedule,render}.log | grep -v 'ERROR: Failed to read the root certificate store.'; then
+            exit 1
+          fi
+      - name: Upload sky render evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: atmospheric-sky-${{ matrix.renderer }}
+          path: |
+            data/sky-validation/**
+            data/ci-sky-import*.log
+          retention-days: 7
+          if-no-files-found: ignore
