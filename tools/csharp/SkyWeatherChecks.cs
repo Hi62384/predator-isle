@@ -226,7 +226,12 @@ public partial class SkyWeatherChecks : Node
         }
         finally
         {
+            // Flush queued node deletion and physics-server synchronization
+            // before the fixture exits. A real player's capsule was created.
             viewport.QueueFree();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             Input.MouseMode = Input.MouseModeEnum.Visible;
         }
     }
@@ -338,10 +343,12 @@ public partial class SkyWeatherChecks : Node
             camera.RotationDegrees = new Vector3(48, 0, 0);
             using var night = await Capture(viewport, directory + "/Midnight.png");
             var nightStats = Measure(night);
+            GD.Print($"Sky Midnight: mean RGB {nightStats.Red:F4} {nightStats.Green:F4} {nightStats.Blue:F4}");
             Require(nightStats.Red + nightStats.Green + nightStats.Blue <
                 (clearStats.Red + clearStats.Green + clearStats.Blue) * .72,
                 "Night sky is not substantially darker than daytime.");
-            Require(nightStats.Blue > nightStats.Red, "Night sky has no cool atmospheric tint.");
+            Require(nightStats.Blue > .015 && nightStats.Blue - nightStats.Red > .005,
+                "Night sky is crushed to black or has no cool atmospheric tint.");
             camera.Fov = 35;
             camera.LookAt(camera.GlobalPosition + sun.GlobalTransform.Basis.Z, Vector3.Up);
             using var lunar = await Capture(viewport, directory + "/Moon.png");
@@ -368,6 +375,7 @@ public partial class SkyWeatherChecks : Node
         finally
         {
             viewport.QueueFree();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
     }
 

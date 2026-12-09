@@ -44,7 +44,8 @@ button restores Balanced graphics without changing display preferences.
 The menu also includes independent resolution, anti-aliasing, shadows, sky,
 haze, glow, AO, FPS cap, VSync and display mode controls. Compatibility uses
 2x MSAA in place of FXAA; AO is deliberately disabled outside Forward+.
-The renderer remains Mobile by default; no renderer restart or change to the
+The sky shader converts its linear lighting output for Compatibility's sRGB input,
+including its low-luminance night colors. The renderer remains Mobile by default; no renderer restart or change to the
 terrain mesh, compute, collision, or streaming settings is required.
 Settings are stored in `user://graphics.cfg` and validated at load.
 

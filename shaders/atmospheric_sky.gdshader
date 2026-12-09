@@ -176,14 +176,29 @@ vec3 meteor_color(vec3 dir) {
     return vec3(1.55, 1.82, 2.1) * (core + glow) * predator_meteor_head.w;
 }
 
+// The lighting model above is linear. GLES3 sky.glsl converts its material
+// output from sRGB to linear before tone mapping, unlike the RD sky path.
+// Encode only for that renderer. The engine uses a cubic approximation to
+// decode sRGB, so use a square-root approximation near black where the
+// standard sRGB toe would crush the darkest colors a second time.
+vec3 sky_output(vec3 linear_color) {
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+    vec3 c = max(linear_color, vec3(0.0));
+    vec3 encoded = max(vec3(1.055) * pow(c, vec3(0.416666667)) - vec3(0.055), vec3(0.0));
+    return mix(sqrt(c), encoded, smoothstep(vec3(0.01), vec3(0.06), c));
+#else
+    return linear_color;
+#endif
+}
+
 void sky() {
     if (AT_CUBEMAP_PASS) {
         // Incremental low-frequency lighting only; no animated global state.
         vec3 air = air_color(EYEDIR, radiance_weather, sun_direction);
         float daylight = smoothstep(-0.19, 0.22, sun_direction.y);
         vec3 overcast = mix(vec3(0.009, 0.014, 0.028), vec3(0.33, 0.39, 0.46) * radiance_weather.w, daylight);
-        COLOR = mix(air, overcast, radiance_weather.x * radiance_weather.z *
-            smoothstep(-0.08, 0.25, EYEDIR.y) * 0.72);
+        COLOR = sky_output(mix(air, overcast, radiance_weather.x * radiance_weather.z *
+            smoothstep(-0.08, 0.25, EYEDIR.y) * 0.72));
     } else {
         vec4 weather = predator_sky_weather;
         vec3 sun_dir = normalize(predator_sky_sun);
@@ -199,6 +214,6 @@ void sky() {
             air += (stars(EYEDIR, sun_dir) * moon_glare + meteor_color(EYEDIR)) * darkness * fade * cloud_dimming;
             air += moon_color(EYEDIR, -sun_dir) * darkness * fade * cloud_dimming;
         }
-        COLOR = cloud_layer(air, EYEDIR, weather, sun_dir);
+        COLOR = sky_output(cloud_layer(air, EYEDIR, weather, sun_dir));
     }
 }
