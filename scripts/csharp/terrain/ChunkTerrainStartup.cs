@@ -159,6 +159,9 @@ public partial class ChunkTerrain
     [ExportCategory("Ocean Rendering")]
     [Export] public bool ocean_shore_detail { get; set; } = true;
     [Export] public bool ocean_wave_geometry { get; set; } = true;
+    // Preserve existing custom Water colors; opt into the literal old palette
+    // when the configured colors are still the historical defaults.
+    [Export] public bool ocean_use_legacy_palette { get; set; } = false;
     internal const int OceanGridIntervals = 128;
     internal const float OceanGridStep = 2f;
 
@@ -168,17 +171,42 @@ public partial class ChunkTerrain
         return new PlaneMesh{Material=material,SubdivideWidth=subdivisions,SubdivideDepth=subdivisions};
     }
 
+    internal static void ApplyOceanAppearance(ShaderMaterial material,Resource settings,bool useLegacyPalette)
+    {
+        // CaveLayoutSignature hashes every stored terrain property, even
+        // presentation-only legacy fields. Never rewrite that resource to
+        // adopt the new water art: keep the pre-baked canonical world valid.
+        using var height=settings.Get("wave_height");
+        using var speed=settings.Get("wave_speed");
+        using var shallow=settings.Get("shallow_color");
+        using var deep=settings.Get("deep_color");
+        using var roughness=settings.Get("water_roughness");
+        material.SetShaderParameter("wave_height",height);
+        material.SetShaderParameter("wave_speed",speed);
+        Color shallowColor=shallow.AsColor(),deepColor=deep.AsColor();
+        double rough=roughness.AsDouble();
+        material.SetShaderParameter("shallow_color",
+            !useLegacyPalette&&shallowColor==new Color(.055f,.19f,.17f)?new Color(.09f,.48f,.43f):shallowColor);
+        material.SetShaderParameter("deep_color",
+            !useLegacyPalette&&deepColor==new Color(.025f,.075f,.10f)?new Color(.025f,.15f,.24f):deepColor);
+        material.SetShaderParameter("water_roughness",
+            !useLegacyPalette&&Math.Abs(rough-.32)<.000001?.14:rough);
+    }
+
     public void _create_water()
     {
         if(authority_only||!B("water_enabled"))return;
         var material=new ShaderMaterial{Shader=GD.Load<Shader>(ocean_shore_detail?"res://shaders/coastal_ocean.gdshader":"res://shaders/ocean.gdshader")};
-        foreach(string p in new[]{"wave_height","wave_speed","water_roughness","shallow_color","deep_color"})material.SetShaderParameter(p,_settings_snapshot.Get(p));
+        ApplyOceanAppearance(material,_settings_snapshot,ocean_use_legacy_palette);
+        // Headless streaming and server-side checks need the canonical plane
+        // and cave mask bindings, not 32,768 invisible render triangles.
+        bool geometry=ocean_wave_geometry&&DisplayServer.GetName()!="headless";
         _water=new MeshInstance3D
         {
             Name="InfiniteWater",
             CastShadow=GeometryInstance3D.ShadowCastingSetting.Off,
             ExtraCullMargin=5f,
-            Mesh=CreateOceanPlane(material,ocean_wave_geometry)
+            Mesh=CreateOceanPlane(material,geometry)
         };
         AddChild(_water);
         _update_water_position();
@@ -205,7 +233,7 @@ public partial class ChunkTerrain
         {
             plane.Size = new Vector2(span, span);
             if(plane.Material is ShaderMaterial material)
-                material.SetShaderParameter("ocean_span",ocean_wave_geometry?span:0f);
+                material.SetShaderParameter("ocean_span",plane.SubdivideWidth>0?span:0f);
         }
         // The inner two-metre grid samples the same world points as we travel.
         // Wave phase never depends on the moving plane origin.

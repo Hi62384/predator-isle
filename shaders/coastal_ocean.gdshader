@@ -11,7 +11,7 @@ uniform bool coast_foam_debug = false;
 // Depth is the actual opaque scene behind the ocean, not a guessed coast
 // biome. Reverse-Z clears to zero in Godot 4.6. Guard clear/invalid depth,
 // and reconstruct compatibility NDC correctly.
-float ocean_bottom_depth(vec2 screen_uv,mat4 inv_projection,mat4 inv_view,float sea_level){
+float ocean_bottom_depth(vec2 screen_uv,mat4 inv_projection,mat4 inv_view,float sea_level,float surface_view_z){
     float raw_depth=textureLod(coast_depth,screen_uv,0.0).r;
     if(raw_depth<=.0000001)return 80.0;
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
@@ -21,7 +21,14 @@ float ocean_bottom_depth(vec2 screen_uv,mat4 inv_projection,mat4 inv_view,float 
 #endif
     vec4 ground_view=inv_projection*vec4(ndc,1.0);
     if(abs(ground_view.w)<.0000001)return 80.0;
-    vec3 ground_world=(inv_view*vec4(ground_view.xyz/ground_view.w,1.0)).xyz;
+    vec3 bottom_view=ground_view.xyz/ground_view.w;
+    // A copied depth sample can land on an opaque foreground surface at
+    // shoreline edges. Reject it rather than classifying it as zero-depth
+    // foam. Compare with the displaced surface, not the mean sea level, so
+    // legitimate crests still wash over the beach. Hardware depth testing
+    // remains enabled; this also guards depth-based shading at intersections.
+    if(bottom_view.z>surface_view_z+max(.01,abs(surface_view_z)*.000002))return -1.0;
+    vec3 ground_world=(inv_view*vec4(bottom_view,1.0)).xyz;
     return clamp(sea_level-ground_world.y,0.0,80.0);
 }
 
@@ -55,7 +62,8 @@ void fragment(){
     float coast_detail=1.0-smoothstep(2200.0,4800.0,distance_to_eye);
     float depth=80.0,shore_foam=0.0;
     if(coast_detail>0.0){
-        depth=ocean_bottom_depth(SCREEN_UV,INV_PROJECTION_MATRIX,INV_VIEW_MATRIX,world_position.y);
+        depth=ocean_bottom_depth(SCREEN_UV,INV_PROJECTION_MATRIX,INV_VIEW_MATRIX,world_position.y,VERTEX.z);
+        if(depth<0.0)discard;
         if(depth<7.0 && coast_foam_strength>0.0){
             shore_foam=ocean_surf(p,depth,time,footprint)*coast_detail;
         }

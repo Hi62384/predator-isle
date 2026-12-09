@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Threading.Tasks;
 using PredatorIsle.Terrain;
+using PredatorIsle.Caves;
 using D=Godot.Collections.Dictionary;
 
 namespace PredatorIsle.Checks;
@@ -16,6 +17,35 @@ internal static class OceanSurfaceChecks
         Math.Max(Math.Abs(a.R-b.R),Math.Max(Math.Abs(a.G-b.G),Math.Abs(a.B-b.B)));
     private static bool WaterMask(Color c)=>c.B>.5f&&c.B>c.R+.25f&&c.B>c.G+.25f;
 
+    // This check exercises the unchanged persistent world signature, not a
+    // replacement signature or a freshly generated bake. All nine committed
+    // maps must still belong to the saved world.
+    internal static void VerifySavedWorld(ShaderMaterial material,Action<bool,string> require)
+    {
+        var settings=TerrainSavedConfiguration.Load<Resource>("res://config/world/terrain_settings.tres");
+        var caves=TerrainSavedConfiguration.Load<Resource>("res://config/caves/cave_settings.tres");
+        string signature=TerrainWorldIdentity.CaveLayoutSignature(73921,0,settings,caves);
+        ChunkTerrain.ApplyOceanAppearance(material,settings,false);
+        require(TerrainWorldIdentity.CaveLayoutSignature(73921,0,settings,caves)==signature,
+            "Ocean appearance mutated canonical terrain settings.");
+        for(int z=-1;z<=1;z++)for(int x=-1;x<=1;x++)
+        {
+            using var baked=ResourceLoader.Load<Resource>(CaveWorkload.StartupMapPath(new Vector2I(x,z)),"",ResourceLoader.CacheMode.Ignore);
+            require(baked is not null&&baked.GetMeta("signature","").AsString()==signature,
+                $"Ocean presentation invalidated a committed cave map at ({x},{z}).");
+        }
+        using var custom=settings.DuplicateDeep(Resource.DeepDuplicateMode.All);
+        var customColor=new Color(.12f,.24f,.36f);
+        custom.Set("shallow_color",customColor);
+        custom.Set("water_roughness",.27);
+        ChunkTerrain.ApplyOceanAppearance(material,custom,false);
+        using var actualColor=material.GetShaderParameter("shallow_color");
+        using var actualRoughness=material.GetShaderParameter("water_roughness");
+        require(actualColor.AsColor()==customColor&&Math.Abs(actualRoughness.AsDouble()-.27)<.00001,
+            "Ocean appearance replaced explicitly configured custom art.");
+        ChunkTerrain.ApplyOceanAppearance(material,settings,false);
+    }
+
     internal static async Task<D> Run(Node host,Action<bool,string> require)
     {
         require(DisplayServer.GetName()!="headless","Ocean surface check needs rendered pixels.");
@@ -23,6 +53,7 @@ internal static class OceanSurfaceChecks
         using var openShader=GD.Load<Shader>("res://shaders/ocean.gdshader");
         using var coast=new ShaderMaterial{Shader=coastShader};
         using var open=new ShaderMaterial{Shader=openShader};
+        VerifySavedWorld(coast,require);
         using var plane=ChunkTerrain.CreateOceanPlane(coast,true);
         using var cheapPlane=ChunkTerrain.CreateOceanPlane(open,false);
         using(var arrays=plane.GetMeshArrays())
@@ -52,7 +83,11 @@ internal static class OceanSurfaceChecks
             AmbientLightSource=Godot.Environment.AmbientSource.Color,AmbientLightColor=Colors.White,
             AmbientLightEnergy=.7f,TonemapMode=Godot.Environment.ToneMapper.Linear
         };
+        // The game defaults to 0.8x 3D rendering. Comparing an upscaled blue
+        // coverage mask with a color-difference image misclassifies blended
+        // coastline edge pixels. Use native-resolution, non-MSAA readback.
         var viewport=new SubViewport{Size=new Vector2I(Resolution,Resolution),OwnWorld3D=true,
+            Scaling3DScale=1f,Msaa3D=Viewport.Msaa.Disabled,UseDebanding=false,
             RenderTargetUpdateMode=SubViewport.UpdateMode.Always};
         host.AddChild(viewport);
         try
@@ -72,6 +107,12 @@ internal static class OceanSurfaceChecks
                     await host.ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
                 return viewport.GetTexture().GetImage();
             }
+            // Independent opaque-ground reference. Establish which pixels
+            // should be dry analytically, not by thresholding the very shader
+            // we are trying to test. Keep the blue mask as a second check.
+            ocean.Visible=false;
+            using var bareGround=await Capture();
+            ocean.Visible=true;
             using var withFoam=await Capture();
             coast.SetShaderParameter("coast_foam_strength",0f);
             using var withoutFoam=await Capture();
@@ -81,22 +122,44 @@ internal static class OceanSurfaceChecks
             coast.SetShaderParameter("coast_foam_strength",1f);
             coast.SetShaderParameter("ocean_time_override",2.3f);
             using var nextWave=await Capture();
-            int water=0,land=0,changed=0,animated=0,dryChanged=0;
+            int water=0,land=0,changed=0,animated=0,dryChanged=0,maskMismatch=0,edgePixels=0;
+            float largestDryDelta=0;
+            Vector3 groundNormal=ground.GlobalTransform.Basis.Y.Normalized();
+            // At 60m / 192px, the slope changes height by about 0.066m per
+            // pixel. Exclude only the analytic ~1.5-pixel raster boundary.
+            const float edgeTolerance=.10f;
             for(int y=0;y<Resolution;y++)for(int x=0;x<Resolution;x++)
             {
-                bool wet=WaterMask(mask.GetPixel(x,y));
-                float foamDelta=Difference(withFoam.GetPixel(x,y),withoutFoam.GetPixel(x,y));
-                if(wet)
+                var rayOrigin=camera.ProjectRayOrigin(new Vector2(x+.5f,y+.5f));
+                var offset=rayOrigin-ground.GlobalPosition;
+                float groundY=ground.GlobalPosition.Y-
+                    (groundNormal.X*offset.X+groundNormal.Z*offset.Z)/groundNormal.Y;
+                bool maskWet=WaterMask(mask.GetPixel(x,y));
+                var foamOn=withFoam.GetPixel(x,y);var foamOff=withoutFoam.GetPixel(x,y);
+                float foamDelta=Difference(foamOn,foamOff);
+                if(groundY < -edgeTolerance)
                 {
-                    water++;if(foamDelta>.025f)changed++;
-                    if(Difference(withFoam.GetPixel(x,y),nextWave.GetPixel(x,y))>.025f)animated++;
+                    water++;if(!maskWet)maskMismatch++;
+                    if(foamDelta>.025f)changed++;
+                    if(Difference(foamOn,nextWave.GetPixel(x,y))>.025f)animated++;
                 }
-                else {land++;if(foamDelta>.025f)dryChanged++;}
+                else if(groundY > edgeTolerance)
+                {
+                    land++;if(maskWet)maskMismatch++;
+                    var bare=bareGround.GetPixel(x,y);
+                    float delta=Math.Max(foamDelta,Math.Max(Difference(foamOn,bare),Difference(foamOff,bare)));
+                    largestDryDelta=Math.Max(largestDryDelta,delta);
+                    if(delta>.025f)dryChanged++;
+                }
+                else edgePixels++;
             }
+            GD.Print($"OCEAN_SHORE_DIAGNOSTICS water={water},land={land},changed={changed},animated={animated},dry_changed={dryChanged},dry_max={largestDryDelta},mask_mismatch={maskMismatch},raster_edge={edgePixels}");
             require(water>5000&&land>2000,"Coast fixture did not show both the seabed/shore and the ocean.");
+            require(edgePixels<=Resolution*4,"Dry-ground regression excluded more than the expected raster boundary.");
+            require(maskMismatch<=16,$"Rendered coverage differs from the analytic shore: {maskMismatch} interior pixels.");
             require(changed>water/30&&animated>water/30,
                 $"No visible animated surf in production shader: foam={changed}, animated={animated}, water={water}.");
-            require(dryChanged<=16,"Foam changed dry terrain pixels outside the ocean.");
+            require(dryChanged<=16,$"Ocean or foam changed dry opaque terrain: {dryChanged} pixels, largest delta {largestDryDelta}.");
 
             // A change in a solid blue coverage mask cannot be explained by
             // just normals, lighting or color animation: waves really move the
@@ -171,7 +234,9 @@ internal static class OceanSurfaceChecks
             {
                 ["renderer"]=RenderingServer.GetCurrentRenderingMethod(),["water_pixels"]=water,
                 ["dry_pixels"]=land,["surf_pixels"]=changed,["animated_surf_pixels"]=animated,
-                ["changed_dry_pixels"]=dryChanged,["moving_waterline_pixels"]=movingEdge,
+                ["changed_dry_pixels"]=dryChanged,["largest_dry_delta"]=largestDryDelta,
+                ["analytic_mask_mismatch_pixels"]=maskMismatch,["raster_edge_pixels"]=edgePixels,
+                ["moving_waterline_pixels"]=movingEdge,
                 ["recentered_waterline_pixels"]=recenteredEdge,["excluded_cave_pixels"]=removed,
                 ["clear_depth_false_surf_pixels"]=falseSurf,["opaque_animated_pixels"]=openAnimated,
                 ["mesh_vertices"]=(ChunkTerrain.OceanGridIntervals+1)*(ChunkTerrain.OceanGridIntervals+1),
@@ -179,6 +244,16 @@ internal static class OceanSurfaceChecks
                 ["scope"]="Deterministic rendered slope, shore, depth clear, geometry recenter, cave exclusion and opaque fallback. Not a full-world art review or hardware GPU benchmark."
             };
         }
-        finally { viewport.Free(); }
+        finally
+        {
+            // Release node-owned references before disposing the fixture's
+            // unique material/mesh wrappers. Never dispose the saved world.
+            viewport.Free();
+            plane.Material=null;
+            cheapPlane.Material=null;
+            bottom.Material=null;
+            coast.Shader=null;
+            open.Shader=null;
+        }
     }
 }
