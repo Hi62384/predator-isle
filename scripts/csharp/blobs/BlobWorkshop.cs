@@ -76,6 +76,7 @@ public partial class BlobWorkshop : Node3D
     }
     public override void _UnhandledInput(InputEvent input)
     {
+        if (GetParent().GetNodeOrNull<PredatorIsle.Rendering.GraphicsSettingsMenu>("SettingsMenu")?.IsOpen == true) return;
         if(input is not InputEventKey key||!key.Pressed||key.Echo)return;switch(key.PhysicalKeycode){case Key.B:if(worker is not null)return;if(key.ShiftPressed)seed_value++;generate();break;case Key.M:ToggleMode();break;case Key.X:job?.cancel();if(HasCreature)creature!.QueueFree();break;case Key.Escape:if(worker is not null)job?.cancel();break;}
     }
     public override void _ExitTree(){if(worker is null)return;job?.cancel();try{worker.GetAwaiter().GetResult();}catch(Exception error){GD.PushWarning($"Cancelled organism worker: {error.Message}");}finally{worker=null;}}

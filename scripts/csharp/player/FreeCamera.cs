@@ -1,5 +1,6 @@
 using Godot;
 using System.Text;
+using PredatorIsle.Rendering;
 
 namespace PredatorIsle.Player;
 
@@ -15,6 +16,7 @@ public partial class FreeCamera : Camera3D
     public bool Flying { get; private set; } = true;
     internal bool AwaitingGround => initialGroundPending || collisionPending;
     private GroundPlayer? groundPlayer;
+    private GraphicsSettingsMenu? settingsMenu;
     private Label? modeLabel;
     private bool initialGroundPending, collisionPending, toggleRequested, showMovementHud;
     private Vector3 lastEye;
@@ -34,6 +36,7 @@ public partial class FreeCamera : Camera3D
 
     public override void _Ready()
     {
+        settingsMenu = GetNodeOrNull<GraphicsSettingsMenu>("../SettingsMenu");
         distanceLabel = GetNodeOrNull<Label>("../Interface/RayDistance");
         biomeLabel=GetNodeOrNull<Label>("../Interface/Biome");
         positionLabel = GetNodeOrNull<Label>("../Interface/WorldPosition");
@@ -77,13 +80,18 @@ public partial class FreeCamera : Camera3D
 
     public override void _Input(InputEvent input)
     {
+        if (settingsMenu?.IsOpen == true) return;
         if (input is InputEventMouseMotion motion && Input.MouseMode == Input.MouseModeEnum.Captured)
         {
             _pitch = System.Math.Clamp(_pitch - motion.Relative.Y * mouse_sensitivity, -89, 89);
             RotationDegrees = new((float)_pitch, RotationDegrees.Y - (float)(motion.Relative.X * mouse_sensitivity), RotationDegrees.Z);
             GetViewport().SetInputAsHandled();
         }
-        else if (input.IsActionPressed("freecam_release_mouse")) { Input.MouseMode = Input.MouseModeEnum.Visible; GetViewport().SetInputAsHandled(); }
+        else if (input.IsActionPressed("freecam_release_mouse"))
+        {
+            // The playable scene menu owns ESC. Standalone diagnostics retain release-mouse.
+            if (settingsMenu == null) { Input.MouseMode = Input.MouseModeEnum.Visible; GetViewport().SetInputAsHandled(); }
+        }
         else if (input.IsActionPressed("toggle_debug_overlay") && !input.IsEcho()) { _set_debug_overlay_visible(!debug_overlay_visible); GetViewport().SetInputAsHandled(); }
     }
 
@@ -94,6 +102,7 @@ public partial class FreeCamera : Camera3D
 
     public override void _UnhandledInput(InputEvent input)
     {
+        if (settingsMenu?.IsOpen == true) return;
         if (input is InputEventMouseButton mouse)
         {
             if (mouse.ButtonIndex == MouseButton.Left && mouse.Pressed) Input.MouseMode = Input.MouseModeEnum.Captured;
@@ -267,6 +276,11 @@ public partial class FreeCamera : Camera3D
 
     public override void _PhysicsProcess(double delta)
     {
+        if (settingsMenu?.IsOpen == true)
+        {
+            toggleRequested = false;
+            return;
+        }
         if (toggleRequested)
         {
             toggleRequested = false;
@@ -334,8 +348,8 @@ public partial class FreeCamera : Camera3D
         string climate = terrain?.Call("get_climate_description", p).AsString() ?? "";
         var text = new StringBuilder();
         text.AppendLine($"PREDATOR ISLE  |  TERRAIN STREAMING TEST  |  FPS: {Engine.GetFramesPerSecond()}");
-        text.AppendLine(Flying ? "FLY | F player   WASD move   Q/E down/up   Shift boost   Mouse look   Wheel speed   F11 fullscreen   Esc release"
-            : "PLAYER | F fly   WASD move   Shift run   Space jump   Mouse look   F11 fullscreen   Esc release");
+        text.AppendLine(Flying ? "FLY | F player   WASD move   Q/E down/up   Shift boost   Mouse look   Wheel speed   F11 fullscreen   Esc settings"
+            : "PLAYER | F fly   WASD move   Shift run   Space jump   Mouse look   F11 fullscreen   Esc settings");
         text.AppendLine($"Position: ({p.X:F1}, {p.Y:F1}, {p.Z:F1})   Chunk: {chunk}   Biome below camera: {biome}   Loaded: {loaded}   Speed: {speed:F0}");
         text.Append($"{temperature:F1} C ({climate})   |   F7 scale on/off   P place   Reference: 1.80 m");
         if (terrain != null) text.Append($"\nF5: {terrain.Call("get_debug_view_name")}   Ctrl+F5 shaded   F2 Mountain / Ctrl+F2 views");

@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using PredatorIsle.Rendering;
+using PredatorIsle.Player;
 
 namespace PredatorIsle.Checks;
 
@@ -16,8 +17,12 @@ public partial class SkyWeatherChecks : Node
         {
             CheckSchedule();
             CheckCelestialClock();
+            CheckGraphicsProfiles();
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "schedule-only") < 0)
+            {
                 await CheckRenderedSky();
+                await CheckSettingsMenu();
+            }
             GD.Print($"Atmospheric sky checks passed: {checks}");
             GetTree().CallDeferred(SceneTree.MethodName.Quit, 0);
         }
@@ -113,6 +118,104 @@ public partial class SkyWeatherChecks : Node
             previous = visible;
         }
         Require(seen is >= 3 and <= 15, "Meteors are missing or excessively frequent.");
+    }
+
+    private void CheckGraphicsProfiles()
+    {
+        var d = GraphicsOptions.Default;
+        Require(d.PresetIndex == 1 && d.RenderScale == .8f && !d.Bloom, "Default rendering budget changed.");
+        for (int i = 0; i < 4; i++)
+        {
+            var p = (d with { FrameLimit = 120, VSync = false, WindowMode = 2 }).WithPreset(i);
+            Require(p.PresetIndex == i && p.FrameLimit == 120 && !p.VSync && p.WindowMode == 2,
+                "Quality preset reset unrelated display preferences.");
+        }
+        Require(d.EffectiveAa("gl_compatibility") == 2 && d.EffectiveAa("mobile") == 1,
+            "Renderer AA fallback is incorrect.");
+        var ultra = GraphicsOptions.Preset(3);
+        Require(ultra.EffectiveOcclusion("forward_plus") && !ultra.EffectiveOcclusion("mobile"),
+            "Unsupported occlusion was enabled.");
+        var invalid = (d with { RenderScale = float.NaN, Aa = 80, Sky = -3, FrameLimit = 23 }).Normalize();
+        Require(invalid.RenderScale == .8f && invalid.Aa == 3 && invalid.Sky == 0 && invalid.FrameLimit == 0,
+            "Malformed graphics settings were not normalized.");
+        string path = $"user://graphics-regression-{Guid.NewGuid():N}.cfg";
+        var custom = ultra with { RenderScale = .75f, WindowMode = 0, FrameLimit = 144, VSync = false, Fog = false };
+        try
+        {
+            Require(GraphicsSettingsStore.Load(path) == d, "Missing settings did not return defaults.");
+            Require(GraphicsSettingsStore.Save(custom, path) == Error.Ok, "Graphics settings could not be saved.");
+            Require(GraphicsSettingsStore.Load(path) == custom && custom.PresetIndex == -1,
+                "Custom graphics options failed to round-trip.");
+            using var malformed = new ConfigFile();
+            malformed.SetValue("graphics", "render_scale", "wrong type");
+            malformed.SetValue("graphics", "aa", 900);
+            Require(malformed.Save(path) == Error.Ok, "Could not create corrupt-value fixture.");
+            var loaded = GraphicsSettingsStore.Load(path);
+            Require(loaded.RenderScale == .8f && loaded.Aa == 3, "Wrong-typed persisted settings were not repaired.");
+        }
+        finally { if (FileAccess.FileExists(path)) DirAccess.RemoveAbsolute(path); }
+    }
+
+    private async Task CheckSettingsMenu()
+    {
+        var world = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        var camera = world.GetNode<FreeCamera>("FreeCamera");
+        camera.terrain = null;
+        camera.debug_label = null;
+        foreach (string name in new[] { "Terrain", "BlobWorkshop" })
+        {
+            var child = world.GetNode(name);
+            world.RemoveChild(child);
+            child.Free();
+        }
+        var viewport = new SubViewport { Size = new Vector2I(1280, 720), OwnWorld3D = true,
+            RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
+        AddChild(viewport);
+        viewport.AddChild(world);
+        camera.SetPhysicsProcess(false);
+        var menu = world.GetNode<GraphicsSettingsMenu>("SettingsMenu");
+        var environment = world.GetNode<WorldEnvironment>("WorldEnvironment").Environment!;
+        var sun = world.GetNode<DirectionalLight3D>("Sun");
+        try
+        {
+            Require(!menu.IsOpen && menu.Applied.PresetIndex == 1, "Menu did not start hidden on Balanced.");
+            menu._Input(new InputEventKey { PhysicalKeycode = Key.Escape, Pressed = true });
+            Require(menu.IsOpen && Input.MouseMode == Input.MouseModeEnum.Visible, "ESC did not open menu and release mouse.");
+            double originalSpeed = camera.move_speed;
+            var position = camera.GlobalPosition;
+            camera._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.WheelUp, Pressed = true });
+            camera._UnhandledInput(new InputEventKey { PhysicalKeycode = Key.F, Pressed = true });
+            camera._PhysicsProcess(1);
+            Require(camera.move_speed == originalSpeed && camera.Flying && camera.GlobalPosition == position,
+                "Menu leaked input to the flight camera.");
+            var quality = (HSlider)menu.FindChild("GraphicsPreset", true, false);
+            quality.Value = 0;
+            Require(menu.Draft.PresetIndex == 0 && menu.Applied.PresetIndex == 1,
+                "Preset did not stage changes before apply.");
+            menu.ApplyDraft();
+            Require(menu.Applied.PresetIndex == 0 && Mathf.IsEqualApprox(viewport.Scaling3DScale, .65f) &&
+                Mathf.IsEqualApprox(sun.DirectionalShadowMaxDistance, 180f) && !environment.GlowEnabled,
+                "Performance preset did not update render settings.");
+            quality.Value = 2;
+            var scale = (HSlider)menu.FindChild("RenderScale", true, false);
+            scale.Value = 90;
+            Require(menu.Draft.PresetIndex == -1, "Manual adjustment did not identify Custom settings.");
+            menu.ApplyDraft();
+            Require(environment.GlowEnabled && Mathf.IsEqualApprox(viewport.Scaling3DScale, .9f),
+                "Custom render settings were not applied.");
+            string renderer = RenderingServer.GetCurrentRenderingMethod();
+            string directory = $"res://data/sky-validation/{renderer}";
+            using var menuImage = await Capture(viewport, directory + "/GraphicsMenu.png");
+            menu._Input(new InputEventKey { PhysicalKeycode = Key.Escape, Pressed = true });
+            Require(!menu.IsOpen && Input.MouseMode == Input.MouseModeEnum.Captured, "ESC did not resume mouse capture.");
+            camera._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.WheelUp, Pressed = true });
+            Require(camera.move_speed > originalSpeed, "Flight scroll did not resume after closing settings.");
+        }
+        finally
+        {
+            viewport.QueueFree();
+            Input.MouseMode = Input.MouseModeEnum.Visible;
+        }
     }
 
     private async Task CheckRenderedSky()

@@ -167,6 +167,7 @@ public partial class WorldWeather : Node
     internal void Preview(SkyWeather kind)
     {
         SetProcess(false);
+        lightElapsed = radianceElapsed = 0;
         var sample = SkyWeatherSample.Preset(kind);
         ApplyVisual(sample);
         ApplyLighting(sample);
@@ -176,6 +177,7 @@ public partial class WorldWeather : Node
     internal void PreviewTime(double hour)
     {
         SetProcess(false);
+        lightElapsed = radianceElapsed = 0;
         clock.SetHour(hour);
         var sample = CurrentSample;
         ApplyVisual(sample);

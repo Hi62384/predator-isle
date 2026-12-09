@@ -54,6 +54,10 @@ vec3 cloud_layer(vec3 air, vec3 dir, vec4 weather, vec3 sun_dir) {
         detail = texture(cloud_noise, uv * 3.0 + vec2(0.31, 0.67)).r;
     }
     float edge_noise = broad * 0.79 + detail * 0.21;
+    if (predator_sky_quality >= 1.5) {
+        float fine = texture(cloud_noise, uv * 6.0 + vec2(0.72, 0.43)).r;
+        edge_noise = edge_noise * 0.92 + fine * 0.08;
+    }
     float threshold = mix(0.83, 0.19, coverage);
     float density = smoothstep(threshold - 0.045, threshold + 0.105, edge_noise);
     float horizon_fade = smoothstep(0.018, 0.15, dir.y);
@@ -119,7 +123,7 @@ vec3 stars(vec3 dir, vec3 sun_dir) {
     }
     vec2 grid = (uv * 0.5 + 0.5) * 112.0;
     vec3 h = star_hash(floor(grid), face);
-    float chance = predator_sky_quality < 0.5 ? 0.016 : 0.042;
+    float chance = predator_sky_quality < 0.5 ? 0.016 : (predator_sky_quality < 1.5 ? 0.042 : 0.065);
     vec3 result = vec3(0.0);
     if (h.z < chance) {
         vec2 offset = 0.23 + h.xy * 0.54;
@@ -134,6 +138,9 @@ vec3 stars(vec3 dir, vec3 sun_dir) {
         float band = exp(-pow(abs(dot(p, normalize(vec3(0.43, 0.79, 0.44)))) * 8.0, 2.0));
         if (band > 0.015) {
             float dust = texture(cloud_noise, p.xz * 0.8 + p.y * vec2(0.4, -0.3)).r;
+            if (predator_sky_quality >= 1.5) {
+                dust *= 0.6 + texture(cloud_noise, p.xz * 2.5 + p.y * vec2(-0.7, 0.9)).r;
+            }
             result += vec3(0.007, 0.010, 0.019) * band * (0.35 + dust);
         }
     }

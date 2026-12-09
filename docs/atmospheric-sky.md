@@ -1,51 +1,69 @@
-# Atmospheric sky and daytime weather
+# Atmospheric sky, day/night and graphics settings
 
-The playable main scene uses `config/world/atmospheric_sky.tres` and
-`WorldWeather` instead of the former gradient-only sky. No terrain or cave
-generation code is involved.
+The playable world retains the seven weather presets (clear, sunny, bright blue,
+cirrus, partly cloudy, cloudy and overcast), their 90–210 second holds, and
+30–50 second transitions. Weather and the celestial clock are independent.
 
-## Weather
+## Day/night
 
-The C# controller shuffles seven daytime presets without consecutive repeats:
-clear deep blue, sunny, bright blue, high cirrus, partly cloudy, cloudy, and
-overcast. Each state holds for 90–210 seconds, then blends for 30–50 seconds.
-This is daytime weather, not a day/night or precipitation system. A fixed
-sun direction keeps the existing shadow orientation. Sun energy, ambient
-energy and fog tint follow weather; fog density and shadow distance do not
-change.
+A full day lasts 20 real minutes by default and starts at 14:00. The sun rises
+in the east at 06:00 and sets in the west at 18:00. Twilight blends the sky,
+clouds, sunlight and distance haze; nighttime has a rotating star field,
+galactic dust, a textured moon, and intermittent short meteor trails. Clouds
+hide stars and meteors; the moon supplies weak cool directional illumination.
+The moon follows an artistic opposite-sun orbit with a fixed gibbous phase,
+not an astronomical ephemeris. The same directional light supplies sunlight
+and moonlight, so there is no second directional shadow pass.
 
-For a visual preview in the main scene's Weather node Inspector, disable
-`automatic_weather` and choose `fixed_weather`. In automatic mode a
-nonzero `weather_seed` gives a repeatable sequence; `weather_time_scale`
-accelerates the weather clock for testing. Wind continues in fixed previews.
+On the Weather node, use `automatic_day_night`, `start_hour` and
+`day_length_seconds` to preview a fixed time or change the day length.
+`automatic_weather`, `fixed_weather`, `weather_seed` and
+`weather_time_scale` still control weather separately.
 
-## Render budget
+## ESC settings
 
-- Single sky shader, only visible background pixels; no extra full-screen
-  cloud pass, ray marching, geometry, or per-chunk sky materials.
-- One shared seamless 512x512 noise texture with mipmaps, generated once
-  by Godot. Four filtered texture reads in the cloudy background path;
-  clear sky and cubemap path skip the reads.
-- Wind and visible weather are global uniforms. The sky shader does not
-  reference TIME, POSITION or LIGHT built-ins. Reflection uses a separate
-  low-frequency approximation with a 64-pixel incremental cubemap;
-  the controller changes its local uniform no more often than every
-  12 seconds during a transition, plus the exact endpoint. This intentionally
-  trades detailed cloud reflections for a smaller render budget.
-- World light and fog tint are throttled to eight updates per second while
-  conditions change; stationary weather does not rewrite them.
+ESC opens the graphics panel and releases the mouse; ESC or Resume applies
+pending changes and returns mouse capture. Terrain streaming and the celestial
+clock continue while the menu is open, but gameplay controls are suspended.
+The quality bar selects Performance, Balanced (default), High, or Ultra.
+Manual graphics changes show Custom. Apply commits a staged selection once,
+rather than reallocating render targets as a slider is dragged. The reset
+button restores Balanced graphics without changing display preferences.
 
-No GPU frame-time improvement or visual realism score is claimed without
-hardware measurements. To compare GPU cost, use the Godot visual profiler
-with the same camera position, resolution, renderer, and terrain state
-against main; test overhead at a clear sky, overcast sky and inside a cave.
+| Option | Performance | Balanced | High | Ultra |
+| --- | --- | --- | --- | --- |
+| 3D resolution | 65% | 80% | 100% | 100% |
+| Anti-aliasing | Off | FXAA | MSAA 2x | MSAA 4x |
+| Shadow distance | 180 m | 500 m | 500 m | 850 m |
+| Sky detail | Economy | Balanced | Detailed | Detailed |
+| Fog | On | On | On | On |
+| Glow | Off | Off | On | On |
+| Ambient occlusion | Off | Off | Off | Forward+ only |
 
-## Regression checks
+The menu also includes independent resolution, anti-aliasing, shadows, sky,
+haze, glow, AO, FPS cap, VSync and display mode controls. Compatibility uses
+2x MSAA in place of FXAA; AO is deliberately disabled outside Forward+.
+The renderer remains Mobile by default; no renderer restart or change to the
+terrain mesh, compute, collision, or streaming settings is required.
+Settings are stored in `user://graphics.cfg` and validated at load.
 
-The Atmospheric sky validation workflow builds the .NET project, runs
-deterministic C# weather timeline checks and renders the production sky
-on Mobile and OpenGL Compatibility using Mesa. Captured PNGs for every
-preset and sun alignment are attached to workflow artifacts. It checks
-color separation, white washout, reflection update cadence, sunlight
-dimming, texture readiness, and renderer identity. Software rendering
-is a functional check, not a GPU performance benchmark.
+## Rendering budget and verification
+
+- One sky shader on background pixels, one seamless 512x512 noise tile.
+  Economy clouds use one noise sample; balanced uses four; detailed adds one
+  fine sample. Star and meteor evaluation is skipped during daylight.
+- The sky shader avoids TIME, POSITION, and LIGHT built-ins. Visible sun,
+  clouds, star rotation and meteors use global uniforms; cubemap radiance
+  uses separate local inputs updated at most every 12 seconds in normal play
+  (plus weather transition endpoints). The 64px incremental cubemap omits
+  stars, individual meteors and cloud texture reads.
+- One directional light, environment lighting and fog updated at 8 Hz.
+  Balanced uses ACES tonemapping and distance haze without glow or SSAO;
+  extra post-processing is opt-in or on higher tiers.
+
+The Atmospheric sky validation workflow builds C#, checks weather and celestial
+timelines, graphics presets and persistence, and renders the real sky/menu on
+Mobile and Compatibility using Mesa. PNGs include all daytime weather presets,
+dawn, dusk, midnight, moon, sun and the graphics panel. These are functional
+checks, not evidence of GPU frame-time performance. Compare on real hardware
+at the same camera location, resolution and loaded terrain state.
