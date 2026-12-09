@@ -33,7 +33,7 @@ internal sealed class TerrainResourceScope : IDisposable
         // (and GPU readbacks), which do not belong to a configuration graph.
         // Retain the actual texture/material, not those transient views.
         if(resource.GetType().Assembly!=typeof(TerrainResourceScope).Assembly&&
-            resource is Texture2D or TextureLayered or Texture3D or Image or Material or Shader or Script)return;
+            resource is (Texture2D or TextureLayered or Texture3D or Image or Material or Shader or Script))return resource;
         using A properties=(A)resource.GetPropertyList();
         using Variant usageKey="usage";
         using Variant nameKey="name";
