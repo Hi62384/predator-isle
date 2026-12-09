@@ -4,32 +4,42 @@ using WorldEnvironmentResource = Godot.Environment;
 
 namespace PredatorIsle.Rendering;
 
-/// <summary>One lightweight weather owner in the playable world, not per chunk.</summary>
+/// <summary>One weather and celestial owner in the playable world, not per chunk.</summary>
 public partial class WorldWeather : Node
 {
     [Export] public bool automatic_weather { get; set; } = true;
     [Export] public SkyWeather fixed_weather { get; set; } = SkyWeather.Sunny;
     [Export] public int weather_seed { get; set; }
     [Export(PropertyHint.Range, "0.1,20,0.1")] public float weather_time_scale { get; set; } = 1f;
+    [Export] public bool automatic_day_night { get; set; } = true;
+    [Export(PropertyHint.Range, "0,24,0.1")] public float start_hour { get; set; } = 14f;
+    [Export(PropertyHint.Range, "60,7200,60")] public float day_length_seconds { get; set; } = (float)DayNightClock.DefaultDaySeconds;
 
     private static readonly StringName VisualWeather = new("predator_sky_weather");
     private static readonly StringName Drift = new("predator_sky_drift");
+    private static readonly StringName VisualSun = new("predator_sky_sun");
+    private static readonly StringName MeteorHead = new("predator_meteor_head");
+    private static readonly StringName MeteorTail = new("predator_meteor_tail");
     private static readonly StringName RadianceWeather = new("radiance_weather");
     private static readonly StringName SunDirection = new("sun_direction");
     private const double LightingInterval = 0.125;
     private const double RadianceInterval = 12.0;
     private SkyWeatherCycle cycle = null!;
+    private DayNightClock clock = null!;
+    private MeteorTimeline meteors = null!;
     private ShaderMaterial material = null!;
     private WorldEnvironmentResource environment = null!;
     private DirectionalLight3D sun = null!;
     private float baseSun, baseAmbient;
     private Color baseSunColor, baseFogColor;
     private SkyWeatherSample? visualSample, lightSample, radianceSample;
+    private Vector3 visualDirection, lightDirection, radianceDirection;
     private double lightElapsed, radianceElapsed, windX, windY;
-    private bool wasTransitioning;
+    private bool wasTransitioning, meteorVisible;
 
     internal int RadianceWrites { get; private set; }
     internal SkyWeatherSample CurrentSample => visualSample ?? cycle.Sample;
+    internal double Hour => clock.Hour;
 
     public override void _Ready()
     {
@@ -43,10 +53,12 @@ public partial class WorldWeather : Node
         baseAmbient = environment.AmbientLightEnergy;
         baseSunColor = sun.LightColor;
         baseFogColor = environment.FogLightColor;
-        // Directional lights emit along -Z; the disk is in the opposite direction.
-        material.SetShaderParameter(SunDirection, sun.GlobalTransform.Basis.Z.Normalized());
+        clock = new DayNightClock(start_hour);
+        meteors = new MeteorTimeline(weather_seed);
         cycle = new SkyWeatherCycle(weather_seed, automatic_weather ? null : fixed_weather);
         RenderingServer.GlobalShaderParameterSet(Drift, Vector2.Zero);
+        RenderingServer.GlobalShaderParameterSet(MeteorHead, Vector4.Zero);
+        RenderingServer.GlobalShaderParameterSet(MeteorTail, Vector4.Zero);
         ApplyVisual(cycle.Sample);
         ApplyLighting(cycle.Sample);
         ApplyRadiance(cycle.Sample);
@@ -55,16 +67,16 @@ public partial class WorldWeather : Node
     public override void _Process(double delta)
     {
         if (!double.IsFinite(delta) || delta <= 0) return;
-        // Wrap only whole texture periods; all wind multipliers in the shader
-        // are integers so crossing the wrap point cannot jump the clouds.
+        // Wrap only whole texture periods; all wind multipliers are integers.
         windX = (windX + delta * 0.00115) % 1.0;
         windY = (windY + delta * 0.00047) % 1.0;
         RenderingServer.GlobalShaderParameterSet(Drift, new Vector2((float)windX, (float)windY));
-        if (!automatic_weather) return;
-
-        cycle.Advance(delta * Math.Clamp(weather_time_scale, 0.1f, 20f));
-        var sample = cycle.Sample;
+        if (automatic_weather) cycle.Advance(delta * Math.Clamp(weather_time_scale, 0.1f, 20f));
+        if (automatic_day_night) clock.Advance(delta, Math.Clamp(day_length_seconds, 60f, 7200f));
+        meteors.Advance(delta);
+        var sample = automatic_weather ? cycle.Sample : SkyWeatherSample.Preset(fixed_weather);
         ApplyVisual(sample);
+        ApplyMeteor(meteors.Sample);
         lightElapsed += delta;
         radianceElapsed += delta;
         bool finished = wasTransitioning && !cycle.IsTransitioning;
@@ -86,34 +98,72 @@ public partial class WorldWeather : Node
 
     private void ApplyVisual(SkyWeatherSample sample)
     {
-        if (visualSample == sample) return;
-        RenderingServer.GlobalShaderParameterSet(VisualWeather, ShaderValues(sample));
-        visualSample = sample;
+        if (visualSample != sample)
+        {
+            RenderingServer.GlobalShaderParameterSet(VisualWeather, ShaderValues(sample));
+            visualSample = sample;
+        }
+        var direction = clock.SunDirection;
+        if (visualDirection != direction)
+        {
+            RenderingServer.GlobalShaderParameterSet(VisualSun, direction);
+            visualDirection = direction;
+        }
+    }
+
+    private void ApplyMeteor(MeteorSample sample)
+    {
+        bool visible = visualDirection.Y < -.06f && sample.Strength > 0;
+        if (visible || meteorVisible)
+        {
+            var h = sample.Head;
+            var t = sample.Tangent;
+            RenderingServer.GlobalShaderParameterSet(MeteorHead, new Vector4(h.X, h.Y, h.Z, visible ? sample.Strength : 0));
+            RenderingServer.GlobalShaderParameterSet(MeteorTail, new Vector4(t.X, t.Y, t.Z, sample.Tail));
+        }
+        meteorVisible = visible;
     }
 
     private void ApplyLighting(SkyWeatherSample sample)
     {
-        if (lightSample == sample) return;
-        sun.LightEnergy = baseSun * sample.SunMultiplier;
-        sun.LightColor = baseSunColor.Lerp(new Color(0.89f, 0.93f, 1f), sample.Coverage * 0.55f);
-        environment.AmbientLightEnergy = baseAmbient * sample.AmbientMultiplier;
-        // Preserve production fog density and shadow settings; only tint the
-        // distant haze toward the clouded horizon as the weather changes.
-        var fog = baseFogColor.Lerp(new Color(0.57f, 0.63f, 0.69f), sample.Haze);
-        environment.FogLightColor = new Color(fog.R * sample.Brightness,
-            fog.G * sample.Brightness, fog.B * sample.Brightness, fog.A);
+        var direction = clock.SunDirection;
+        if (lightSample == sample && lightDirection == direction) return;
+        float elevation = direction.Y;
+        float day = DayNightClock.Smooth(-.16f, .20f, elevation);
+        float direct = DayNightClock.Smooth(0, .23f, elevation);
+        float moon = DayNightClock.Smooth(.02f, .30f, -elevation);
+        // One shadow-casting directional light. Switch to the moon only when
+        // solar energy has reached zero, rather than render two shadow maps.
+        sun.LookAt(sun.GlobalPosition - (elevation >= 0 ? direction : -direction), Vector3.Up);
+        sun.LightEnergy = baseSun * sample.SunMultiplier * (direct + .085f * moon);
+        var golden = new Color(1f, .58f, .32f).Lerp(baseSunColor, DayNightClock.Smooth(0, .45f, elevation));
+        sun.LightColor = elevation >= 0
+            ? golden.Lerp(new Color(.89f, .93f, 1f), sample.Coverage * .55f)
+            : new Color(.58f, .70f, .95f);
+        environment.AmbientLightEnergy = baseAmbient * sample.AmbientMultiplier * (.42f + .58f * day);
+        var daytimeFog = baseFogColor.Lerp(new Color(.57f, .63f, .69f), sample.Haze);
+        float twilight = (1 - DayNightClock.Smooth(.02f, .28f, elevation)) *
+            DayNightClock.Smooth(-.22f, -.02f, elevation);
+        daytimeFog = daytimeFog.Lerp(new Color(.70f, .40f, .27f), twilight * .46f);
+        daytimeFog = new Color(daytimeFog.R * sample.Brightness, daytimeFog.G * sample.Brightness,
+            daytimeFog.B * sample.Brightness, 1);
+        environment.FogLightColor = new Color(.023f, .035f, .075f).Lerp(daytimeFog, day);
         lightSample = sample;
+        lightDirection = direction;
     }
 
     private void ApplyRadiance(SkyWeatherSample sample)
     {
-        if (radianceSample == sample) return;
-        material.SetShaderParameter(RadianceWeather, ShaderValues(sample));
+        var direction = clock.SunDirection;
+        if (radianceSample == sample && radianceDirection == direction) return;
+        if (radianceSample != sample) material.SetShaderParameter(RadianceWeather, ShaderValues(sample));
+        if (radianceDirection != direction) material.SetShaderParameter(SunDirection, direction);
         radianceSample = sample;
+        radianceDirection = direction;
         RadianceWrites++;
     }
 
-    // Internal deterministic preview for the graphical regression fixture.
+    // Deterministic preview for the graphical regression fixture.
     internal void Preview(SkyWeather kind)
     {
         SetProcess(false);
@@ -121,5 +171,16 @@ public partial class WorldWeather : Node
         ApplyVisual(sample);
         ApplyLighting(sample);
         ApplyRadiance(sample);
+    }
+
+    internal void PreviewTime(double hour)
+    {
+        SetProcess(false);
+        clock.SetHour(hour);
+        var sample = CurrentSample;
+        ApplyVisual(sample);
+        ApplyLighting(sample);
+        ApplyRadiance(sample);
+        ApplyMeteor(default);
     }
 }

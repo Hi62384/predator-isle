@@ -57,3 +57,19 @@ predator_sky_drift={
 "type": "vec2",
 "value": Vector2(0.0, 0.0)
 }
+predator_sky_sun={
+"type": "vec3",
+"value": Vector3(-0.5, 0.7621, 0.4113)
+}
+predator_meteor_head={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+predator_meteor_tail={
+"type": "vec4",
+"value": Vector4(0, 0, 0, 0)
+}
+predator_sky_quality={
+"type": "float",
+"value": 1.0
+}

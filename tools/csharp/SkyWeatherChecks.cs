@@ -15,6 +15,7 @@ public partial class SkyWeatherChecks : Node
         try
         {
             CheckSchedule();
+            CheckCelestialClock();
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "schedule-only") < 0)
                 await CheckRenderedSky();
             GD.Print($"Atmospheric sky checks passed: {checks}");
@@ -78,6 +79,42 @@ public partial class SkyWeatherChecks : Node
             SkyWeatherSample.Preset(SkyWeather.ClearBlue).SunMultiplier, "Overcast does not reduce direct sunlight.");
     }
 
+    private void CheckCelestialClock()
+    {
+        var clock = new DayNightClock(6);
+        Require(clock.SunDirection.X > .999f && Math.Abs(clock.SunDirection.Y) < .0001f, "Sunrise is not east.");
+        clock.Advance(300, 1200);
+        Require(clock.SunDirection.Y > .85f, "Noon sun is not above the horizon.");
+        clock.Advance(300, 1200);
+        Require(clock.SunDirection.X < -.999f, "Sunset is not west.");
+        clock.Advance(300, 1200);
+        Require(clock.SunDirection.Y < -.85f && clock.Hour == 0, "Midnight did not wrap.");
+        var coarse = new DayNightClock(23.9);
+        var fine = new DayNightClock(23.9);
+        coarse.Advance(5123, 1200);
+        for (int i = 0; i < 5123; i++) fine.Advance(1, 1200);
+        Require(coarse.SunDirection.DistanceTo(fine.SunDirection) < .0001f, "Solar clock depends on frame rate.");
+        coarse.Advance(double.NaN, 1200);
+        coarse.Advance(1, 0);
+        Require(double.IsFinite(coarse.Hour), "Invalid time poisoned the solar clock.");
+        var meteor = new MeteorTimeline(84);
+        int seen = 0;
+        bool previous = false;
+        for (int i = 0; i < 6000; i++)
+        {
+            meteor.Advance(.02);
+            var m = meteor.Sample;
+            bool visible = m.Strength > 0;
+            if (visible && !previous) seen++;
+            if (visible)
+                Require(m.Head.Y > 0 && Math.Abs(m.Head.Length() - 1) < .001f &&
+                    Math.Abs(m.Head.Dot(m.Tangent)) < .001f && m.Tail > 0 && m.Strength <= 1,
+                    "Invalid meteor trajectory.");
+            previous = visible;
+        }
+        Require(seen is >= 3 and <= 15, "Meteors are missing or excessively frequent.");
+    }
+
     private async Task CheckRenderedSky()
     {
         string renderer = RenderingServer.GetCurrentRenderingMethod();
@@ -105,6 +142,7 @@ public partial class SkyWeatherChecks : Node
         AddChild(viewport);
         var weather = world.GetNode<WorldWeather>("Weather");
         weather.weather_seed = 23;
+        weather.automatic_day_night = false;
         var environment = world.GetNode<WorldEnvironment>("WorldEnvironment").Environment;
         var sun = world.GetNode<DirectionalLight3D>("Sun");
         var camera = new Camera3D { Current = true, Fov = 75, RotationDegrees = new Vector3(48, 0, 0) };
@@ -176,6 +214,40 @@ public partial class SkyWeatherChecks : Node
             var nearby = solar.GetPixel(cx + 24, cy);
             Require(center.R + center.G + center.B > nearby.R + nearby.G + nearby.B + 0.12f,
                 "The solar disk is missing or points away from the directional light.");
+
+            weather.PreviewTime(0);
+            Require(sun.LightEnergy < clearSun * .15f && sun.GlobalTransform.Basis.Z.Y > 0,
+                "Midnight did not replace sunlight with weak overhead moonlight.");
+            camera.Fov = 75;
+            camera.RotationDegrees = new Vector3(48, 0, 0);
+            using var night = await Capture(viewport, directory + "/Midnight.png");
+            var nightStats = Measure(night);
+            Require(nightStats.Red + nightStats.Green + nightStats.Blue <
+                (clearStats.Red + clearStats.Green + clearStats.Blue) * .72,
+                "Night sky is not substantially darker than daytime.");
+            Require(nightStats.Blue > nightStats.Red, "Night sky has no cool atmospheric tint.");
+            camera.Fov = 35;
+            camera.LookAt(camera.GlobalPosition + sun.GlobalTransform.Basis.Z, Vector3.Up);
+            using var lunar = await Capture(viewport, directory + "/Moon.png");
+            var moonCenter = lunar.GetPixel(lunar.GetWidth()/2, lunar.GetHeight()/2);
+            var moonNearby = lunar.GetPixel(lunar.GetWidth()/2 + 24, lunar.GetHeight()/2);
+            Require(moonCenter.R + moonCenter.G + moonCenter.B >
+                moonNearby.R + moonNearby.G + moonNearby.B + .12f,
+                "The moon disk is missing or not aligned with moonlight.");
+            weather.PreviewTime(6);
+            camera.Fov = 75;
+            camera.LookAt(camera.GlobalPosition + new Vector3(1, .12f, 0), Vector3.Up);
+            using var dawn = await Capture(viewport, directory + "/Dawn.png");
+            weather.PreviewTime(18);
+            camera.LookAt(camera.GlobalPosition + new Vector3(-1, .12f, 0), Vector3.Up);
+            using var dusk = await Capture(viewport, directory + "/Dusk.png");
+            Require(Difference(night, dawn) > .03 && Difference(night, dusk) > .03, "Twilight did not change the sky.");
+            weather.PreviewTime(14);
+            Require(sun.LightEnergy > clearSun * .9f, "Daylight did not return after midnight.");
+            weather.automatic_day_night = true;
+            int previousWrites = weather.RadianceWrites;
+            for (int i = 0; i < 40; i++) weather._Process(.25);
+            Require(weather.RadianceWrites == previousWrites, "Solar motion rebuilt radiance before its budget interval.");
         }
         finally
         {
