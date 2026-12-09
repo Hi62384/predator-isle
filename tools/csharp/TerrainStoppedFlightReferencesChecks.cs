@@ -114,6 +114,7 @@ internal static class TerrainStoppedFlightReferencesChecks
             {
                 abandoned.records.Add(record);abandoned.mask_texture=mask;
                 var ticket=new CaveParentCollisionPreparation.Ticket(new Shape3D[]{shape});
+                require(!ticket.Batchable,"A parent retirement ticket unexpectedly opted into detached-cell batching");
                 ticket.RetireTransaction(abandoned);ticket.RetireTransaction(abandoned);
                 require(ticket.Cancelled&&abandoned.records.Count==1&&ticket.Shapes.Length==1,
                     "Cancellation released a native transaction before collection");

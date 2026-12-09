@@ -26,7 +26,9 @@ internal sealed class CaveParentCollisionPreparation : IDisposable
         private CaveSurfaceTransaction? retiredTransaction;
         internal CancellationToken Token=>cancellation.Token;
         internal bool Cancelled=>!Complete&&cancellation.IsCancellationRequested;
-        internal Ticket(Shape3D[] shapes,bool batchable){Shapes=shapes;Batchable=batchable;}
+        // Parent and retirement tickets remain non-batchable unless a
+        // detached-cell owner explicitly opts into the bounded native batch.
+        internal Ticket(Shape3D[] shapes,bool batchable=false){Shapes=shapes;Batchable=batchable;}
         internal void Cancel(){if(!Complete)cancellation.Cancel();}
         internal void RetireNode(Node node)
         {
