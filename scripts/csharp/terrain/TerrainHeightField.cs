@@ -317,7 +317,14 @@ public partial class TerrainHeightField : RefCounted
         if (publish) { publishedQuery = true; publishedX = x; publishedZ = z; publishedWaterLevel = water_level; }
         return result;
     }
-    private double BaseHeight(double x,double z,bool publish)
+    // The migration oracle supplies independent legacy coastal controls without
+    // replacing a configured native sampler or introducing legacy calls into
+    // the production numerical path. All downstream height/material/water
+    // composition is exactly the same as for ordinary native samples.
+    internal double HeightWithReferenceCoast(double x,double z,Func<double,double,double,double[]?> sample)
+        =>BaseHeight(x,z,true,sample)+_changes.Offset(x,z);
+
+    private double BaseHeight(double x,double z,bool publish,Func<double,double,double,double[]?>? referenceCoast=null)
     {
         query_changed = true;
         publishedQuery = false;
@@ -333,12 +340,21 @@ public partial class TerrainHeightField : RefCounted
         double mult = Math.Max(P("height_multiplier"), .01);
         scoped ReadOnlySpan<double> coast=ReadOnlySpan<double>.Empty;
         Span<double> coastScratch=stackalloc double[21];
-        if (_coast is not null && _coast.may_affect(x, z, shoreDistance))
+        if(referenceCoast is not null)
+        {
+            var controls=referenceCoast(x,z,shoreDistance);
+            if(controls is not null)
+            {
+                if(controls.Length!=21)throw new InvalidOperationException("Reference coast controls must contain 21 channels.");
+                coast=controls;
+            }
+        }
+        else if (_coast is not null && _coast.may_affect(x, z, shoreDistance))
         {
             if(publish){_coast.sample(x,z,0,shoreDistance,true);coast=_coast.state;}
             else{_coast.SampleTransient(x,z,0,shoreDistance,coastScratch);coast=coastScratch;}
-            if (coast[2] == 1) { last_weights = _regions.weights(x, z); if (publish) last_coast = CoastPayload(coast); last_water = water_level + coast[1] * mult; return water_level + coast[0] * mult; }
         }
+        if (!coast.IsEmpty && coast[2] == 1) { last_weights = _regions.weights(x, z); if (publish) last_coast = CoastPayload(coast); last_water = water_level + coast[1] * mult; return water_level + coast[0] * mult; }
         if (island <= 0)
         {
             double detail = _grass.detail.GetNoise2D((float)(x / scale), (float)(z / scale)), floor = Math.Min(-Math.Max(P("ocean_depth"), 1) + detail * P("seabed_relief"), -1);
