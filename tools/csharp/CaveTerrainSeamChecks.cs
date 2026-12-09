@@ -43,6 +43,25 @@ internal static class CaveTerrainSeamChecks
                     "Middle preview boundary pruning missed a mask or tile edge");
             }
         }
+        // Reuse is tied to the actual displayed vertex array, not a ring
+        // transaction or equal-valued replacement mesh. Missing coverage
+        // becoming visible also invalidates the previous bridge result.
+        var patch=new TerrainRingLayout.Patch(Vector3I.Zero,32,TerrainRingLayout.Mask.None);
+        var topology=new TerrainRingTopology().Get(32,false,patch.Hole);
+        var data=new TerrainRingMeshGeometry.Data(patch,topology,new A(),Array.Empty<byte>(),0,0,-1,Array.Empty<byte>(),0);
+        var lattice=new[]{Vector3.Zero,Vector3.One};
+        var draw=new ChunkTerrain.DrawSurface(data,lattice,true);
+        var inputs=new Dictionary<Vector2I,ChunkTerrain.DrawSurface?>{[Vector2I.Zero]=draw,[Vector2I.One]=null};
+        var same=new Dictionary<Vector2I,ChunkTerrain.DrawSurface?>(inputs);
+        require(ChunkTerrain.SameCaveSeamInputs(inputs,same),"Unrelated publication invalidated identical cave rim inputs");
+        same[Vector2I.Zero]=draw with{Vertices=(Vector3[])lattice.Clone()};
+        require(!ChunkTerrain.SameCaveSeamInputs(inputs,same),"A replacement fitted vertex lattice reused stale bridge geometry");
+        same[Vector2I.Zero]=draw with{Data=data with{}};
+        require(!ChunkTerrain.SameCaveSeamInputs(inputs,same),"A replacement terrain product reused stale bridge geometry");
+        same[Vector2I.Zero]=draw with{Preview=false};
+        require(!ChunkTerrain.SameCaveSeamInputs(inputs,same),"A changed preview owner reused stale bridge geometry");
+        same[Vector2I.Zero]=draw;same[Vector2I.One]=draw;
+        require(!ChunkTerrain.SameCaveSeamInputs(inputs,same),"Newly visible cave rim reused missing-coverage diagnostics");
         // A bridge endpoint clipped halfway along an edge must interpolate
         // the two actual mesh vertices after each vertex's normal-based fit.
         // Fitting the clipped point directly invents a different edge.
@@ -120,6 +139,13 @@ internal static class CaveTerrainSeamChecks
                 require(stable.Length==terrain.CachedCaveBorders.Count&&
                     stable.Where((border,index)=>!ReferenceEquals(border,terrain.CachedCaveBorders[index])).Count()==0,
                     "An unchanged cut rebuilt its cached border records");
+
+                var oldOrigin=node.GlobalPosition;
+                node.GlobalPosition+=Vector3.Up*2;
+                terrain.RefreshCaveBorders(cut,64);
+                require(ReferenceBorders(node,original,cut.columns,64).SequenceEqual(terrain.CachedCaveBorders),
+                    "Moved cave node reused stale world-space rim geometry");
+                node.GlobalPosition=oldOrigin;terrain.RefreshCaveBorders(cut,64);
 
                 // Our fitted display mesh must not become the next source.
                 // A later cut changes exposed sides but still uses the raw mesh.

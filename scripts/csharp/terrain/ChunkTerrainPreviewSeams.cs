@@ -17,7 +17,34 @@ public partial class ChunkTerrain
     private readonly List<Vector3> previewSeamVertices=new();
     private readonly List<double> previewSeamKnots=new(128);
     private StandardMaterial3D? seamMaterial;
-    private readonly record struct DrawSurface(TerrainRingMeshGeometry.Data Data,Vector3[] Vertices,bool Preview);
+    internal readonly record struct DrawSurface(TerrainRingMeshGeometry.Data Data,Vector3[] Vertices,bool Preview);
+    // Only the currently displayed cave's bordering surfaces and bridge
+    // vertices are retained. Unrelated horizon publications cannot invalidate
+    // these immutable inputs, while a changed draw lattice always does.
+    private Dictionary<Vector2I,DrawSurface?> cachedCaveSeamInputs=new(),nextCaveSeamInputs=new();
+    private readonly List<Vector3> cachedCaveSeamVertices=new();
+    private readonly Dictionary<MeshInstance3D,Vector3> caveBorderOrigins=new();
+    private bool caveSeamCacheReady;
+    internal static bool SameCaveSeamInputs(IReadOnlyDictionary<Vector2I,DrawSurface?> previous,
+        IReadOnlyDictionary<Vector2I,DrawSurface?> next)
+    {
+        if(previous.Count!=next.Count)return false;
+        foreach(var pair in previous)
+        {
+            if(!next.TryGetValue(pair.Key,out var candidate))return false;
+            if(pair.Value is {} a)
+            {
+                if(candidate is not {} b||!ReferenceEquals(a.Data,b.Data)||
+                    !ReferenceEquals(a.Vertices,b.Vertices)||a.Preview!=b.Preview)return false;
+            }
+            else if(candidate is not null)return false;
+        }
+        return true;
+    }
+    private void InvalidateCaveSeamGeometry()
+    {
+        caveSeamCacheReady=false;cachedCaveSeamInputs.Clear();nextCaveSeamInputs.Clear();cachedCaveSeamVertices.Clear();
+    }
     internal static bool MiddleBoundaryCell(int x,int z,Func<int,int,bool> owns)=>owns(x,z)&&
         !(owns(x-1,z)&&owns(x+1,z)&&owns(x,z-1)&&owns(x,z+1));
 
@@ -413,7 +440,8 @@ public partial class ChunkTerrain
     private void ReleaseCaveBorderReferences()
     {
         caveBorders.Clear();caveBorderNodes.Clear();drawnCaveColumns.Clear();
-        caveBorderMeshes.Clear();caveBorderColumns=null;caveBorderCellSize=0;
+        caveBorderOrigins.Clear();InvalidateCaveSeamGeometry();
+        caveBorderMeshes.Clear();caveBorderColumns?.Dispose();caveBorderColumns=null;caveBorderCellSize=0;
     }
     internal bool CanPrewarmCaveBorders
     {
@@ -440,7 +468,7 @@ public partial class ChunkTerrain
         caveBorderMeshes[node]=source;
         // A replacement can retain the same node and cut. Rebuild the ordered
         // world segments next time even when those outer identities match.
-        caveBorderColumns=null;
+        caveBorderColumns?.Dispose();caveBorderColumns=null;InvalidateCaveSeamGeometry();
         return true;
     }
     internal void RefreshCaveBorders(PredatorIsle.Caves.CaveSurfaceTransaction cut,float size)
@@ -451,14 +479,16 @@ public partial class ChunkTerrain
             for(int i=0;i<cut.patches.Count;i++)
             {
                 var node=cut.patches[i].As<MeshInstance3D>();
-                if(node!=caveBorderNodes[i] || caveBorderMeshes.TryGetValue(node,out var source)&&node.Mesh!=source.Displayed)
+                if(node!=caveBorderNodes[i]||!caveBorderOrigins.TryGetValue(node,out var origin)||origin!=node.GlobalPosition||
+                    caveBorderMeshes.TryGetValue(node,out var source)&&node.Mesh!=source.Displayed)
                 {changed=true;break;}
             }
         if(changed)
         {
-            caveBorderColumns=cut.columns.Duplicate();
+            InvalidateCaveSeamGeometry();
+            caveBorderColumns?.Dispose();caveBorderColumns=cut.columns.Duplicate();
             caveBorderCellSize=size;
-            caveBorderNodes.Clear();
+            caveBorderNodes.Clear();caveBorderOrigins.Clear();
             drawnCaveColumns.Clear();
             foreach(var old in caveBorderMeshes.Keys.ToArray())
                 if(!GodotObject.IsInstanceValid(old) || !cut.patches.Contains(old))caveBorderMeshes.Remove(old);
@@ -466,7 +496,7 @@ public partial class ChunkTerrain
             foreach (var raw in cut.patches)
             {
                 var node=raw.As<MeshInstance3D>();
-                caveBorderNodes.Add(node);
+                caveBorderNodes.Add(node);caveBorderOrigins[node]=node.GlobalPosition;
                 var key=node.GetMeta("cave_cell").AsVector3I();
                 var column=new Vector2I(key.X,key.Z);
                 if (!cut.columns.ContainsKey(column)) continue;
@@ -483,11 +513,15 @@ public partial class ChunkTerrain
     }
     private void AddCaveTerrainSeams(List<Vector3> vertices)
     {
-        UncoveredCaveBorderSegments=0;FirstUncoveredCaveBorderCell=null;MaximumCaveBorderCorrection=0;MaximumCaveBorderCorrectionLocation="";MaximumCavePreviewSourceError=0;
+        void ResetMetrics()
+        {
+            UncoveredCaveBorderSegments=0;FirstUncoveredCaveBorderCell=null;MaximumCaveBorderCorrection=0;
+            MaximumCaveBorderCorrectionLocation="";MaximumCavePreviewSourceError=0;
+        }
         var cut = _cave_streamer?._surface_transaction;
-        if(cut is null||!cut.committed){ringStream?.RequireUrgentCaveRims(Array.Empty<Vector2I>());ReleaseCaveBorderReferences();return;}
+        if(cut is null||!cut.committed){ResetMetrics();ringStream?.RequireUrgentCaveRims(Array.Empty<Vector2I>());ReleaseCaveBorderReferences();return;}
         float size=(float)ringLayout!.BaseSize;
-        if(size>64||64%size!=0)return;
+        if(size>64||64%size!=0){ResetMetrics();InvalidateCaveSeamGeometry();return;}
         RefreshCaveBorders(cut,size);
         if(ringMeasureThreadCpu)
         {
@@ -502,13 +536,22 @@ public partial class ChunkTerrain
         // diagnostic string repeatedly as the maximum changes. Keep it out of
         // ordinary timing runs so profiling does not manufacture frame stalls.
         bool traceBorder=OS.GetCmdlineUserArgs().Contains("trace")||OS.GetCmdlineUserArgs().Contains("trace-seam");
+        var surfaces=nextCaveSeamInputs;surfaces.Clear();
+        foreach(var edge in caveBorders)
+            if(!surfaces.ContainsKey(edge.Neighbor))surfaces[edge.Neighbor]=SurfaceAt(edge.Neighbor);
+        if(!traceBorder&&caveSeamCacheReady&&SameCaveSeamInputs(cachedCaveSeamInputs,surfaces))
+        {
+            // Keep the existing fitting profiles, urgent-rim request and
+            // diagnostics: they describe precisely these same inputs.
+            vertices.AddRange(cachedCaveSeamVertices);surfaces.Clear();return;
+        }
+        caveSeamCacheReady=false;cachedCaveSeamInputs.Clear();cachedCaveSeamVertices.Clear();
+        ResetMetrics();int bridgeStart=vertices.Count;
         var profiles=new Dictionary<MeshInstance3D,float[]>();
-        var surfaces=new Dictionary<Vector2I,DrawSurface?>();
         var urgentRims=new HashSet<Vector2I>();
         foreach(var edge in caveBorders)
         {
-            if(!surfaces.TryGetValue(edge.Neighbor,out var visible))
-                surfaces[edge.Neighbor]=visible=SurfaceAt(edge.Neighbor);
+            var visible=surfaces[edge.Neighbor];
             if(visible is not {} terrain)
             {
                 UncoveredCaveBorderSegments++;
@@ -516,7 +559,7 @@ public partial class ChunkTerrain
                 continue;
             }
             double start=edge.AlongZ?edge.Start.Z:edge.Start.X,end=edge.AlongZ?edge.End.Z:edge.End.X;
-            var offset=edge.Node.GlobalPosition;
+            var offset=caveBorderOrigins[edge.Node];
             double origin=edge.AlongZ?offset.Z:offset.X;
             if(!profiles.TryGetValue(edge.Node,out var profile))
                 profiles[edge.Node]=profile=caveBorderMeshes[edge.Node].BeginProfile(samples*4*4);
@@ -585,7 +628,7 @@ public partial class ChunkTerrain
             // Use the actual fitted cave line. Assuming it reaches the exact
             // terrain sample leaves slivers at fractional crossings and at corners
             // whose two neighbour profiles have different heights.
-            var offset = edge.Node.GlobalPosition;
+            var offset = caveBorderOrigins[edge.Node];
             var (startPoint,endPoint)=FittedCaveBorderEndpoints(edge,profile,offset);
             var previous=startPoint;
             var previousGround=SurfacePoint(terrain,edge.AlongZ,edge.Line,start);
@@ -656,6 +699,9 @@ public partial class ChunkTerrain
             }
         }
         if(ringMeasureThreadCpu)CapturePreviewSeamDiagnosticPhase("cave_profile_selection");
+        for(int i=bridgeStart;i<vertices.Count;i++)cachedCaveSeamVertices.Add(vertices[i]);
+        (cachedCaveSeamInputs,nextCaveSeamInputs)=(nextCaveSeamInputs,cachedCaveSeamInputs);
+        caveSeamCacheReady=true;
     }
 
     internal static int ApplyCaveVertexFit(Vector3[] points,Vector3[] normals,float[] profile,int[]? candidates,bool countChanges=false)

@@ -25,7 +25,7 @@ internal sealed class CaveCellUpload : IDisposable
         var shapes=new List<ConcavePolygonShape3D>();
         var seen=new HashSet<ulong>();
         Gather(node);
-        try{preparation=queue.Enqueue(shapes);}
+        try{preparation=queue.Enqueue(shapes,batchable:true);}
         catch{node.Free();this.node=null;throw;}
 
         void Gather(Node parent)

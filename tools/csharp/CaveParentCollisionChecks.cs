@@ -319,7 +319,9 @@ internal static class CaveParentCollisionChecks
                 ulong deadline=Time.GetTicksMsec()+10000;
                 while(!stagedUploads[0].Ready||!stagedUploads[1].Ready)
                 {
-                    queue.Collect();queue.Dispatch(1);
+                    // One dispatch must finish both ready neighbours; another
+                    // frame must not be required to start the second cell.
+                    queue.Collect();
                     require(!stagedUploads[0].Failed&&!stagedUploads[1].Failed&&stream.job_count()<=1&&Time.GetTicksMsec()<deadline,
                         "Bounded staged-cell native preparation failed or exceeded its one worker.");
                     await owner.ToSignal(owner.GetTree(),SceneTree.SignalName.ProcessFrame);

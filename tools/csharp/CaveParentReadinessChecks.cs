@@ -71,13 +71,25 @@ internal static class CaveParentReadinessChecks
             using(var keyedCurrent=new D{[Vector3I.Zero]=a,[new Vector3I(4,0,0)]=far})
             using(var keyedProposed=new D{[Vector3I.Zero]=a,[new Vector3I(4,0,0)]=otherFar})
             {
+                var changedKeys=new[]{new Vector3I(4,0,0)};
+                require(renderer.SameChangedKeyedParents(keyedCurrent,keyedProposed,changedKeys,local)&&
+                    !renderer.SameChangedKeyedParents(keyedCurrent,keyedProposed,changedKeys,distantColumns),
+                    "Changed-key comparison missed a disjoint or affected replacement");
+                otherFar.GlobalPosition=Vector3.Zero;
+                require(!renderer.SameChangedKeyedParents(keyedCurrent,keyedProposed,changedKeys,local),
+                    "Changed-key comparison reused a stale native transform");
+                otherFar.GlobalPosition=Vector3.Right*256;
                 require(renderer.SameKeyedParents(keyedCurrent,keyedProposed,local)&&
                     !renderer.SameKeyedParents(keyedCurrent,keyedProposed,distantColumns),
                     "Tile-keyed publication misclassified a disjoint or affected replacement");
                 keyedProposed[Vector3I.Zero]=b;
                 require(!renderer.SameKeyedParents(keyedCurrent,keyedProposed,local),
                     "Tile-keyed publication missed an affected parent replacement");
+                require(!renderer.SameChangedKeyedParents(keyedCurrent,keyedProposed,new[]{Vector3I.Zero,changedKeys[0]},local),
+                    "Changed-key comparison missed an affected replacement");
                 keyedProposed.Remove(Vector3I.Zero);
+                require(!renderer.SameChangedKeyedParents(keyedCurrent,keyedProposed,new[]{Vector3I.Zero,changedKeys[0]},local),
+                    "Changed-key comparison missed an affected removal");
                 require(!renderer.SameKeyedParents(keyedCurrent,keyedProposed,local),
                     "Tile-keyed publication missed an affected parent removal");
                 keyedProposed[Vector3I.Zero]=a;
