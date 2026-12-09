@@ -56,7 +56,7 @@ public partial class BlobOrganismPipeline
     }
     private D Extract(int quality)
     {
-        var bounds=new Aabb(Vector3.Zero,Vector3.One*.001f);foreach(var value in features){var f=value.AsGodotDictionary();if((!f.ContainsKey("points")||B(f,"fused_path"))&&!B(f,"subtract"))bounds=bounds.Merge(f["bounds"].AsAabb());}bounds=bounds.Grow((float)(Size*.3));double cell=bounds.Size[(int)bounds.Size.MaxAxisIndex()]/new[]{40.0,72,108}[quality];bounds.Position+=new Vector3(.73f,.37f,.91f)*(float)cell*(float)extraction_offset;
+        var bounds=new Aabb(Vector3.Zero,Vector3.One*.001f);foreach(var value in features){var f=value.AsGodotDictionary();if((!f.ContainsKey("points")||B(f,"fused_path"))&&!B(f,"subtract"))bounds=bounds.Merge(f["bounds"].AsAabb());}bounds=bounds.Grow((float)(Size*.3));double cell=bounds.Size[(int)bounds.Size.MaxAxisIndex()]/new[]{40.0,60,84}[quality];bounds.Position+=new Vector3(.73f,.37f,.91f)*(float)cell*(float)extraction_offset;
         var dims=new Vector3I((int)Math.Ceiling(bounds.Size.X/cell)+1,(int)Math.Ceiling(bounds.Size.Y/cell)+1,(int)Math.Ceiling(bounds.Size.Z/cell)+1);var values=new float[checked(dims.X*dims.Y*dims.Z)];Array.Fill(values,100);
         visualField=new BlobVisualField(features,dna,Tissues,(float)cell,stages.Count>=6);
         static Vector3I Truncate(Vector3 v)=>new((int)v.X,(int)v.Y,(int)v.Z);
@@ -77,7 +77,7 @@ public partial class BlobOrganismPipeline
                 }
             }
         }
-        using var extractor=new BlobStableExtractor();var result=extractor.extract(values,dims,bounds.Position,cell,controls);result["grid_samples"]=values.Length;return result;
+        using var extractor=new BlobStableExtractor();var result=extractor.ExtractBlob(values,dims,bounds.Position,cell,controls);result["grid_samples"]=values.Length;return result;
     }
     private void Attribute(D mesh,bool materials)
     {

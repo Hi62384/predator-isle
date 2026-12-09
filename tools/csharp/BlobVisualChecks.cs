@@ -1,0 +1,220 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using PredatorIsle.Blobs;
+using D=Godot.Collections.Dictionary;
+
+namespace PredatorIsle.Checks;
+
+/// <summary>Fresh geometry, independent topology checks, appearance diversity and rendered evidence.</summary>
+public partial class BlobVisualChecks : Node
+{
+    private int checks;
+    private void Require(bool ok,string message){checks++;if(!ok)throw new InvalidOperationException(message);}
+    private static D FaceOptions()=>new()
+    {
+        ["profile"]="smooth_mimic",["body_plan"]="compact",["mass_count"]=3,["diversity"]=0.0,
+        ["faces"]=.45,["sacs"]=0.0,["lattice"]=0.0,["limbs"]=0.0,["tentacles"]=0.0,["stalks"]=0.0,
+        ["membranes"]=0.0,["cavities"]=0.0,["fibers"]=0.0,["folds"]=0.0,["surface_style"]=0
+    };
+    public override async void _Ready()
+    {
+        try
+        {
+            var args=OS.GetCmdlineUserArgs();
+            if(!args.Contains("render-only"))
+            {
+                CheckBlueprintsAndFields();
+                CheckGeneratedMeshes();
+                BlobRuntimeChecks.Run(this,Require);
+            }
+            if(!args.Contains("geometry-only"))await CheckRendered();
+            GD.Print($"Blob appearance checks passed: {checks}");
+            GetTree().CallDeferred(SceneTree.MethodName.Quit,0);
+        }
+        catch(Exception error)
+        {
+            GD.PushError(error.ToString());
+            GetTree().CallDeferred(SceneTree.MethodName.Quit,1);
+        }
+    }
+    private void CheckBlueprintsAndFields()
+    {
+        using var blueprint=new BlobBlueprint();
+        var plans=new HashSet<string>();var profiles=new HashSet<string>();var styles=new HashSet<int>();
+        var fingerprints=new HashSet<Vector3>();
+        for(int seed=0;seed<64;seed++)
+        {
+            using var options=new D();using var dna=blueprint.plan(seed,"auto",options);
+            plans.Add(dna["body_plan"].AsString());profiles.Add(dna["profile"].AsString());styles.Add(dna["surface_style"].AsInt32());
+            fingerprints.Add(dna["core_radii"].AsVector3());
+            using var repeat=blueprint.plan(seed,"auto",options);
+            Require(dna["surface_phase"].AsVector3()==repeat["surface_phase"].AsVector3()&&dna["core_radii"].AsVector3()==repeat["core_radii"].AsVector3(),"Seed appearance is nondeterministic");
+        }
+        Require(plans.Count>=6&&profiles.Count>=8&&styles.Count==6&&fingerprints.Count>=60,"Appearance planning did not produce diverse identities");
+        var signatures=new HashSet<string>();
+        for(int style=0;style<6;style++)
+        {
+            using var options=new D{["surface_style"]=style};
+            using var pipeline=new BlobOrganismPipeline();
+            pipeline.dna=blueprint.plan(17,"contractile",options);
+            pipeline._feature("core",-1,1,Vector3.Zero,Vector3.One,"flesh");
+            var field=new BlobVisualField(pipeline.features,pipeline.dna,new[]{"flesh"},.08f,true);
+            var values=new float[120];
+            for(int i=0;i<values.Length;i++)
+            {
+                float y=1-2*(i+.5f)/values.Length;
+                float radius=MathF.Sqrt(1-y*y),angle=i*2.399963f;
+                values[i]=field.Evaluate(new Vector3(radius*MathF.Cos(angle),y,radius*MathF.Sin(angle)));
+            }
+            Require(values.All(float.IsFinite)&&values.Max()-values.Min()>.004f,$"Style {style} has no actual geometric surface variation");
+            signatures.Add(string.Join(",",values.Select(v=>MathF.Round(v*10000))));
+            var smooth=new BlobVisualField(pipeline.features,pipeline.dna,new[]{"flesh"},.08f,false);
+            Require(Math.Abs(smooth.Evaluate(Vector3.Right))<.00001f,"Smooth base stage contains cosmetic displacement");
+        }
+        Require(signatures.Count==6,"Skin styles share the same geometry");
+        for(int style=0;style<4;style++)
+        {
+            var face=new BlobFaceShape(new Vector4(.40f,.21f,.32f,.46f),new Vector4(.22f,-.44f,1,1),style);
+            float nose=face.Relief(new Vector3(0,.22f-.32f*.85f,1));
+            float lip=face.Relief(new Vector3(0,-.44f-.08f,1));
+            float slit=face.Relief(new Vector3(0,-.44f,1));
+            var pupil=face.Pigment(new Vector3(.40f,.22f,1),new Color(.30f,.24f,.18f));
+            Require(nose>.15f&&lip>slit+.10f&&pupil.R<.10f,$"Face style {style} does not have readable nose, mouth and eye structure");
+            Require(face.LandmarkWeight(new Vector3(.40f,.22f,1))>.95f,"Eye is not a high-detail region");
+        }
+    }
+    private D Generate(long seed,int quality,D options)
+    {
+        using var pipeline=new BlobOrganismPipeline();
+        var data=pipeline.build(seed,quality,"contractile",7,null,options);
+        Require(!data.ContainsKey("error")&&!data.ContainsKey("cancelled"),$"Blob {seed}/{quality} failed: {data}");
+        var stats=data["statistics"].AsGodotDictionary();var body=data["body"].AsGodotDictionary();
+        var vertices=body["vertices"].AsVector3Array();var indices=body["indices"].AsInt32Array();var normals=body["normals"].AsVector3Array();
+        Require(vertices.Length>100&&indices.Length>300,"Missing generated surface");
+        var incidence=new Dictionary<(int,int),(int Count,int Direction)>(indices.Length/2);
+        void Edge(int a,int b){var key=a<b?(a,b):(b,a);incidence.TryGetValue(key,out var old);incidence[key]=(old.Count+1,old.Direction+(a<b?1:-1));}
+        bool trianglesValid=vertices.All(v=>v.IsFinite())&&normals.Length==vertices.Length&&normals.All(n=>n.IsFinite())&&indices.Length%3==0;
+        for(int i=0;i+2<indices.Length;i+=3)
+        {
+            int a=indices[i],b=indices[i+1],c=indices[i+2];
+            if((uint)a>=(uint)vertices.Length||(uint)b>=(uint)vertices.Length||(uint)c>=(uint)vertices.Length){trianglesValid=false;break;}
+            if(a==b||b==c||c==a||(vertices[b]-vertices[a]).Cross(vertices[c]-vertices[a]).LengthSquared()<1e-16f)trianglesValid=false;
+            Edge(a,b);Edge(b,c);Edge(c,a);
+        }
+        Require(trianglesValid&&incidence.Values.All(v=>v.Count==2&&v.Direction==0),"Final body is not an oriented closed triangle surface");
+        Require(body["colors"].AsColorArray().Length==vertices.Length&&body["feature_ids"].AsInt32Array().Length==vertices.Length&&body["binds"].AsFloat32Array().Length==vertices.Length*4&&body["chain_binds"].AsFloat32Array().Length==vertices.Length*4,"Geometry lost vertex attributes or skin bindings");
+        var refinement=stats["local_refinement"].AsGodotDictionary();
+        int added=refinement["added_triangles"].AsInt32();
+        Require(added>=0&&added<=refinement["triangle_budget"].AsInt32()&&added<=(quality==2?18000:14000),"Local triangle budget exceeded");
+        Require(indices.Length/3==refinement["base_triangles"].AsInt32()+added,"Triangle accounting disagrees with actual mesh");
+        int limit=quality==0?42:quality==1?62:86;
+        Require(stats["grid_samples"].AsInt32()<=limit*limit*limit,"Body grid exceeded its bounded resolution");
+        Require(stats["triangles"].AsInt32()>0&&stats["generation_ms"].AsDouble()>0&&double.IsFinite(stats["generation_ms"].AsDouble()),"Missing build statistics");
+        GD.Print($"BLOB_VISUAL seed={seed} quality={quality} profile={data["dna"].AsGodotDictionary()["profile"]} triangles={stats["triangles"]} local={added} projected={refinement["projected_vertices"]} grid={stats["grid_samples"]} ms={stats["generation_ms"]}");
+        return data;
+    }
+    private void CheckFace(D data)
+    {
+        var faces=data["features"].AsGodotArray().Where(v=>v.AsGodotDictionary()["feature_type"].AsString()=="embedded_face").Select(v=>v.AsGodotDictionary()).ToArray();
+        Require(faces.Length>0,"Face-enabled mimic produced no face");
+        var body=data["body"].AsGodotDictionary();var owners=body["feature_ids"].AsInt32Array();var vertices=body["vertices"].AsVector3Array();var colors=body["colors"].AsColorArray();
+        var refinement=body["local_refinement"].AsGodotDictionary();
+        Require(refinement["added_triangles"].AsInt32()>0&&refinement["projected_vertices"].AsInt32()>0&&!refinement["fallback"].AsBool(),"Face received no valid local geometry refinement");
+        foreach(var face in faces)
+        {
+            int id=face["id"].AsInt32();var frame=face["inverse_basis"].AsBasis();var center=face["center"].AsVector3();var radius=face["radii"].AsVector3();
+            int count=0,dark=0;float minZ=float.PositiveInfinity,maxZ=float.NegativeInfinity;
+            for(int i=0;i<vertices.Length;i++)
+            {
+                if(owners[i]!=id)continue;var q=(frame*(vertices[i]-center))/radius;
+                if(q.Z<.3f||Math.Abs(q.X)>.85f||Math.Abs(q.Y)>.85f)continue;
+                count++;minZ=Math.Min(minZ,q.Z);maxZ=Math.Max(maxZ,q.Z);
+                if(colors[i].R<.12f&&colors[i].G<.12f)dark++;
+            }
+            Require(count>=80&&maxZ-minZ>.18f&&dark>0,$"Face {id} is buried, under-resolved or missing eye/mouth pigment ({count} vertices, {dark} dark)");
+        }
+    }
+    private void CheckGeneratedMeshes()
+    {
+        using var options=FaceOptions();
+        using(var mimic=Generate(22,1,options))CheckFace(mimic);
+        using(var draft=Generate(22,0,options))CheckFace(draft);
+        using var noFaces=FaceOptions();noFaces["faces"]=0.0;
+        using(var plain=Generate(22,0,noFaces))
+            Require(!plain["features"].AsGodotArray().Any(v=>v.AsGodotDictionary()["feature_type"].AsString()=="embedded_face"),"Zero faces control ignored");
+        using var porous=new D{["profile"]="porous",["body_plan"]="flattened",["surface_style"]=2,["faces"]=0.0};
+        using var rooted=new D{["profile"]="rooted",["body_plan"]="elongated",["surface_style"]=3,["faces"]=0.0};
+        using(var a=Generate(43,0,porous))
+        using(var b=Generate(81,0,rooted))
+        {
+            Require(!a["body"].AsGodotDictionary()["vertices"].AsVector3Array().SequenceEqual(b["body"].AsGodotDictionary()["vertices"].AsVector3Array()),"Different body types produced identical meshes");
+        }
+        using var cancellation=new BlobBuildControls();cancellation.cancel();
+        using var pipeline=new BlobOrganismPipeline();using var cancelled=pipeline.build(7,1,"auto",7,cancellation,new D());
+        Require(cancelled.TryGetValue("cancelled",out var flag)&&flag.AsBool(),"Pre-cancelled build generated a published organism");
+    }
+    private async Task Capture(SubViewport viewport,string filename)
+    {
+        for(int i=0;i<3;i++)
+        {
+            await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+            await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+        }
+        using var image=viewport.GetTexture().GetImage();
+        Require(image!=null&&!image.IsEmpty()&&image.GetWidth()==viewport.Size.X,"Missing rendered blob frame");
+        var colors=new HashSet<int>();
+        for(int y=0;y<image!.GetHeight();y+=4)for(int x=0;x<image.GetWidth();x+=4)
+        {
+            var c=image.GetPixel(x,y);colors.Add(((int)(c.R*31)<<10)|((int)(c.G*31)<<5)|(int)(c.B*31));
+        }
+        Require(colors.Count>12,"Blob screenshot appears blank or unshaded");
+        Require(image.SavePng("res://data/blob-visual-validation/"+filename+".png")==Error.Ok,"Could not save rendered blob evidence");
+    }
+    private async Task CheckRendered()
+    {
+        Require(DisplayServer.GetName()!="headless","Rendered test requires a graphics device");
+        Require(DirAccess.MakeDirRecursiveAbsolute("res://data/blob-visual-validation")==Error.Ok,"Could not create evidence directory");
+        var viewport=new SubViewport{Size=new Vector2I(800,600),OwnWorld3D=true,RenderTargetUpdateMode=SubViewport.UpdateMode.Always};
+        AddChild(viewport);
+        var lab=GD.Load<PackedScene>("res://scenes/labs/blob_lab.tscn").Instantiate<Node3D>();
+        lab.GetNode("Workshop").Free();lab.GetNode("UI").Free();lab.GetNode("Floor").Free();
+        viewport.AddChild(lab);
+        var camera=lab.GetNode<BlobLabCamera>("Camera");camera.HOffset=0;camera.VOffset=0;camera.Current=true;
+        try
+        {
+            foreach(var item in new[]{(22L,"mimic",0),(43L,"porous",2),(81L,"rooted",3)})
+            {
+                using var options=item.Item2=="mimic"?FaceOptions():new D{["profile"]=item.Item2,["surface_style"]=item.Item3,["faces"]=0.0};
+                using var data=Generate(item.Item1,item.Item2=="mimic"?1:0,options);
+                var actor=new BlobOrganism{simulation_enabled=false,travel_enabled=false,rest_pose_enabled=true};
+                lab.AddChild(actor);
+                try
+                {
+                    actor.configure(data);
+                    var body=data["body"].AsGodotDictionary();var vertices=body["vertices"].AsVector3Array();
+                    var bounds=new Aabb(vertices[0],Vector3.Zero);foreach(var v in vertices)bounds=bounds.Expand(v);
+                    foreach(var raw in data["appendages"].AsGodotArray())foreach(var v in raw.AsGodotDictionary()["mesh"].AsGodotDictionary()["vertices"].AsVector3Array())bounds=bounds.Expand(v);
+                    var target=actor.body.GlobalPosition+bounds.GetCenter();
+                    var face=data["features"].AsGodotArray().Select(v=>v.AsGodotDictionary()).FirstOrDefault(f=>f["feature_type"].AsString()=="embedded_face");
+                    var direction=face is null?new Vector3(.6f,.24f,1).Normalized():face["direction"].AsVector3();
+                    camera.Projection=Camera3D.ProjectionType.Orthogonal;
+                    camera.Size=bounds.Size.Length()*1.16f;camera.Position=target+direction*(bounds.Size.Length()+3);camera.LookAt(target);
+                    await Capture(viewport,item.Item2+"-body");
+                    if(face is not null)
+                    {
+                        CheckFace(data);
+                        var radii=face["radii"].AsVector3();target=actor.body.GlobalPosition+face["center"].AsVector3()+direction*radii.Z*.65f;
+                        camera.Size=Math.Max(radii.Y*2.5f,radii.X*2.7f);
+                        camera.Position=target+direction*5;camera.LookAt(target);
+                        await Capture(viewport,item.Item2+"-face");
+                    }
+                }
+                finally{actor.Free();}
+            }
+        }
+        finally{viewport.QueueFree();}
+    }
+}
