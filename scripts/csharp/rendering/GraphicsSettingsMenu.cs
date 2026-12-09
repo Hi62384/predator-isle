@@ -168,7 +168,7 @@ public partial class GraphicsSettingsMenu : CanvasLayer
     private static CheckButton Toggle(HBoxContainer row, string name, Action<bool> onChange)
     {
         var button = new CheckButton { Name = name };
-        button.Toggled += onChange;
+        button.Toggled += value => onChange(value);
         row.AddChild(button);
         return button;
     }
