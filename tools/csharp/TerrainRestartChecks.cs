@@ -82,6 +82,12 @@ public partial class TerrainRestartChecks : Node
                 AddChild(world);
                 var cave = terrain._cave_streamer;
                 Require(cave is not null, "Saved world did not start its configured cave streamer.");
+                int primed=terrain.startup_timings["primed_cpu_jobs"].AsInt32();
+                Require(primed>=0&&primed<=Math.Min(2,Math.Max(0,terrain.worker_count-1)),
+                    "Startup CPU overlap exceeded the shared worker budget.");
+                if(DisplayServer.GetName()=="headless"&&terrain.nested_rings&&!terrain.authority_only&&terrain.worker_count>1)
+                    Require(primed>0&&terrain.ActiveTerrainJobs>=primed&&terrain._active_chunks.Count==0,
+                        "CPU startup did not prime canonical jobs before material setup without early publication.");
                 var timer = Stopwatch.StartNew();
                 int active = 0, caveActive = 0;
                 do

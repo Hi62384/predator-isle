@@ -279,8 +279,17 @@ public partial class ChunkTerrain : Node3D
         TerrainStartupDiagnostics.Mark("terrain initialization starting");
         ulong stage=Time.GetTicksUsec();void Mark(string name){ulong now=Time.GetTicksUsec();startup_timings[name]=(now-stage)/1000.0;stage=now;TerrainStartupDiagnostics.Mark(name);}
         InitializeRings();ConfigurePreviews();_configure_noise();Mark("configuration_ms");
-        TerrainStartupDiagnostics.Mark("production materials loading");
-        SetupMaterials();Mark("materials_ms");_refresh_cliff_settings(true);_refresh_ground_settings(true);_create_water();Mark("surface_resources_ms");
+        // CPU terrain workers can start building the exact initial plan
+        // before the main thread loads the visual resources. GPU preparation
+        // and single-worker worlds retain their existing initialization order.
+        bool primeCpu=CanPrimeInitialCpuRings;
+        void SurfaceResources()
+        {
+            TerrainStartupDiagnostics.Mark("production materials loading");
+            SetupMaterials();Mark("materials_ms");
+            _refresh_cliff_settings(true);_refresh_ground_settings(true);_create_water();Mark("surface_resources_ms");
+        }
+        if(!primeCpu)SurfaceResources();
         target ??= GetViewport().GetCamera3D();
         if (target is Camera3D)
         {
@@ -289,6 +298,14 @@ public partial class ChunkTerrain : Node3D
         }
         if(!authority_only)PositionInitialTarget();
         Mark("initial_position_ms");
+        if(primeCpu)
+        {
+            _refresh_visible_chunks();
+            startup_timings["primed_cpu_jobs"]=PrimeInitialCpuRings();
+            Mark("cpu_ring_prime_ms");
+            SurfaceResources();
+        }
+        else startup_timings["primed_cpu_jobs"]=0;
         if (cave_settings is not null && cave_settings.Get("enabled").AsBool())
         {
             var errors = cave_settings.Call("validation_errors").AsGodotArray();

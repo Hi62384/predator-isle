@@ -21,6 +21,7 @@ internal static class TerrainResourceScopeChecks
     internal static async Task<D> Run(Action<bool,string> require)
     {
         int collectionResources=CheckCollectionsAndFailure(require);
+        CheckTextureLeaf(require);
         using var resources=new TerrainResourceScope();
         var saved=resources.Retain(GD.Load<TerrainConfiguration>("res://config/world/terrain_settings.tres"));
         var savedNumbers=ReadNumbers(saved);
@@ -216,6 +217,26 @@ internal static class TerrainResourceScopeChecks
         snapshot.Capture(root,"grass_");require(snapshot["probe_number"]==3.125,"Released borrowed settings can no longer be read");
         root.direct=null;root.nested_array.Clear();root.nested_dictionary.Clear();
         return graph.Length;
+    }
+
+    private static void CheckTextureLeaf(Action<bool,string> require)
+    {
+        using var root=new TerrainResourceScopeFixture();
+        using var pixels=Image.CreateEmpty(64,64,true,Image.Format.Rgba8);
+        pixels.Fill(new Color(.25f,.5f,.75f,1));
+        using var texture=ImageTexture.CreateFromImage(pixels);
+        root.direct=texture;
+        int references=texture.GetReferenceCount();
+        using(var owner=new TerrainResourceScope())
+        {
+            owner.Retain(root);
+            require(owner.Count==2&&texture.GetReferenceCount()==references+1,
+                "A configuration texture was not retained as one native leaf, or retained transient image views.");
+            owner.Dispose();
+            require(GodotObject.IsInstanceValid(texture)&&texture.GetReferenceCount()==references,
+                "Configuration leaf release changed borrowed texture ownership.");
+        }
+        root.direct=null;
     }
 
     private static Dictionary<string,double> ReadNumbers(Resource resource,string prefix="")

@@ -28,6 +28,12 @@ internal sealed class TerrainResourceScope : IDisposable
         // Keep only the native Array's reference, not the implicit owning
         // Variant created to add the Resource to that Array.
         using(Variant reference=resource)native.Add(reference);
+        // Native rendering resources own their dependencies already. Walking
+        // their storage properties can materialize temporary CPU Image views
+        // (and GPU readbacks), which do not belong to a configuration graph.
+        // Retain the actual texture/material, not those transient views.
+        if(resource.GetType().Assembly!=typeof(TerrainResourceScope).Assembly&&
+            resource is Texture2D or TextureLayered or Texture3D or Image or Material or Shader or Script)return;
         using A properties=(A)resource.GetPropertyList();
         using Variant usageKey="usage";
         using Variant nameKey="name";
@@ -36,7 +42,9 @@ internal sealed class TerrainResourceScope : IDisposable
             using var raw=properties[i];
             using var property=raw.AsGodotDictionary();
             using var usageValue=property[usageKey];
-            if((usageValue.AsInt64()&(long)PropertyUsageFlags.Storage)==0)continue;
+            long usage=usageValue.AsInt64();
+            if((usage&(long)PropertyUsageFlags.Storage)==0||
+                (usage&(long)PropertyUsageFlags.ResourceNotPersistent)!=0)continue;
             using var nameValue=property[nameKey];
             string name=nameValue.AsString();
             if(name=="script")continue;
