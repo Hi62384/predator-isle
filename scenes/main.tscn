@@ -100,6 +100,19 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 20
 
+[node name="MovementMode" type="Label" parent="Interface"]
+visible = false
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -40.0
+offset_right = 620.0
+offset_bottom = -12.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 16
+
 [node name="RayDistance" type="Label" parent="Interface"]
 visible = false
 anchor_right = 1.0
