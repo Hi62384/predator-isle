@@ -202,6 +202,22 @@ public partial class CaveStreamingOverhaulCheck:Node3D
         using var renderer=new CaveSurfaceRenderer();
         using var parentMaterial=new ShaderMaterial{Shader=CaveSurfaceShader.SharedTerrain(GD.Load<Shader>("res://shaders/terrain_biomes.gdshader"))};
         Require(CaveSurfaceShader.IsSharedTerrain(parentMaterial.Shader),"Shared terrain template fixture was not admitted");
+        parentMaterial.SetShaderParameter("extension_payload_enabled",false);
+        parentMaterial.SetShaderParameter("texture_blend_sharpness",7.25f);
+        var compactShader=CaveSurfaceRenderer.SharedGrassAndCoastTerrain(parentMaterial.Shader);
+        Require(compactShader is not null&&CaveSurfaceShader.IsSharedTerrain(compactShader)&&compactShader!=parentMaterial.Shader,
+            "The built-in grass/coast-only entrance program was not specialized");
+        var atlasBytes=atlas["bytes"].AsByteArray();
+        Require(CaveSurfaceRenderer.SharedEntranceShader(parentMaterial,atlas,atlasBytes)==compactShader,
+            "A grass/coast-only atlas did not select the cached specialized program");
+        parentMaterial.SetShaderParameter("extension_payload_enabled",true);
+        Require(CaveSurfaceRenderer.SharedEntranceShader(parentMaterial,atlas,atlasBytes)==parentMaterial.Shader,
+            "An extension-enabled entrance lost its full terrain shader");
+        parentMaterial.SetShaderParameter("extension_payload_enabled",false);
+        var mixedLanes=(float[])lanes.Clone();mixedLanes[5]=.5f;
+        using var mixed=payload.CompactAtlas(mixedLanes);
+        Require(CaveSurfaceRenderer.SharedEntranceShader(parentMaterial,mixed,mixed["bytes"].AsByteArray())==parentMaterial.Shader,
+            "A mixed-biome entrance lost its full terrain shader");
         using var interior=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/default_cave_rock.gdshader")};
         using var sources=new D{["terrain"]=new D{["origin"]=Vector3.Zero,["material"]=parentMaterial}};
         using var publication=renderer.BeginPublication(product,sources,interior,0,false,true);
@@ -216,8 +232,10 @@ public partial class CaveStreamingOverhaulCheck:Node3D
             for(int i=0;i<node.Mesh.GetSurfaceCount();i++)
             {
                 var material=node.Mesh.SurfaceGetMaterial(i) as ShaderMaterial;
-                Require(material is not null&&material.Shader==parentMaterial.Shader&&materials.Add(material.GetInstanceId()),
-                    "Independent VERTEX_ID partitions shared a mutable material or changed their shader");
+                Require(material is not null&&material.Shader==compactShader&&materials.Add(material.GetInstanceId()),
+                    "Independent VERTEX_ID partitions shared a mutable material or lost the correct specialized shader");
+                Require(Math.Abs(material!.GetShaderParameter("texture_blend_sharpness").AsDouble()-7.25)<.0001,
+                    "Shader specialization lost a retained parent material uniform");
             }
         }
         finally{node.Free();renderer.ReleaseCachedReferences();}

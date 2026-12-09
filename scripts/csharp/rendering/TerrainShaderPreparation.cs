@@ -10,7 +10,8 @@ namespace PredatorIsle.Rendering;
 
 public static class TerrainShaderPreparation
 {
-    public static async Task<Shader> Prepare(SceneTree tree, Resource settings, CancellationToken cancellation = default)
+    public static async Task<Shader> Prepare(SceneTree tree, Resource settings, CancellationToken cancellation = default,
+        bool prepareInspectionLight=false)
     {
         cancellation.ThrowIfCancellationRequested();
         using var variants = new TerrainShaderVariants();
@@ -31,7 +32,7 @@ public static class TerrainShaderPreparation
         for (int i = 0; i < 8; i++) payload.SetPixel(i, 0, new Color(.125f, .04f, .06f, .03f));
         using var payloadTexture=ImageTexture.CreateFromImage(payload);
         material.SetShaderParameter("extension_payload", payloadTexture);
-        material.SetShaderParameter("extension_payload_enabled", true);
+        material.SetShaderParameter("extension_payload_enabled", (variants.configured_mask(settings)>>8)!=0);
         material.SetShaderParameter("extension_active_mask", variants.configured_mask(settings) >> 8);
         material.SetShaderParameter("extension_normals", new float[] { 1, 1, 1, 1, 1, 1, 1, 1 });
         material.SetShaderParameter("extension_emission", new float[8]);
@@ -167,10 +168,17 @@ public static class TerrainShaderPreparation
             await Warm("terrain_gpu_grid",gridMesh,GeometryInstance3D.ShadowCastingSetting.On);
             // A flight camera light changes the renderer's light-count
             // variant. Prepare that combination before revealing the cave.
-            var omni=new OmniLight3D{Position=new Vector3(128,15,128),OmniRange=300,LightEnergy=2f};
+            var omni=new OmniLight3D{Position=new Vector3(128,15,128),OmniRange=300,LightEnergy=2f,Visible=false};
             viewport.AddChild(omni);
-            await Warm("terrain_packed_local_light",mesh,GeometryInstance3D.ShadowCastingSetting.On);
-            await Warm("terrain_gpu_grid_local_light",gridMesh,GeometryInstance3D.ShadowCastingSetting.On);
+            // The synthetic inspection light is opt-in, not part of normal
+            // gameplay. Avoid compiling its extra variants on every startup.
+            if(prepareInspectionLight)
+            {
+                omni.Visible=true;
+                await Warm("terrain_packed_local_light",mesh,GeometryInstance3D.ShadowCastingSetting.On);
+                await Warm("terrain_gpu_grid_local_light",gridMesh,GeometryInstance3D.ShadowCastingSetting.On);
+                omni.Visible=false;
+            }
             if(caveShader is not null)
             {
                 // A real packed portal uses VERTEX_ID payloads, but no
@@ -182,10 +190,12 @@ public static class TerrainShaderPreparation
                 {
                     // Nonzero depth exercises the actual cave-entry rock
                     // blend; the existing payload layout stores it at p16.w.
+                    entranceAtlas.SetPixel(vertex*17+15,0,new Color(0,0,0,1));
                     entranceAtlas.SetPixel(vertex*17+16,0,new Color(0,0,0,6));
                 }
                 using var entranceTexture=ImageTexture.CreateFromImage(entranceAtlas);
                 using var entranceMaterial=(ShaderMaterial)material.Duplicate();
+                entranceMaterial.SetShaderParameter("extension_payload_enabled",false);
                 entranceMaterial.SetShaderParameter("cave_surface_enabled",true);
                 entranceMaterial.SetShaderParameter("cave_surface_payload",entranceTexture);
                 entranceMaterial.SetShaderParameter("cave_surface_texels",17);
@@ -197,13 +207,41 @@ public static class TerrainShaderPreparation
                 entranceMesh.SurfaceSetMaterial(0,entranceMaterial);
                 omni.Visible=false;
                 await Warm("cave_entrance_sun",entranceMesh,GeometryInstance3D.ShadowCastingSetting.DoubleSided);
+                using var fullEntrance=viewport.GetTexture().GetImage();
+                var grassShader=CaveSurfaceRenderer.SharedGrassAndCoastTerrain(shader);
+                if(grassShader is not null)
+                {
+                    using var compactMaterial=(ShaderMaterial)entranceMaterial.Duplicate();
+                    CaveSurfaceRenderer.ApplyEntranceShader(compactMaterial,entranceMaterial,grassShader);
+                    using var compactMesh=new ArrayMesh();
+                    compactMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,caveArrays);
+                    compactMesh.SurfaceSetMaterial(0,compactMaterial);
+                    await Warm("cave_entrance_grass_coast_sun",compactMesh,GeometryInstance3D.ShadowCastingSetting.DoubleSided);
+                    using var compactImage=viewport.GetTexture().GetImage();
+                    double maximum=0,sum=0;int count=0;
+                    for(int y=10;y<22;y++)for(int x=10;x<22;x++)
+                    {
+                        var p=fullEntrance.GetPixel(x,y);var q=compactImage.GetPixel(x,y);
+                        double difference=Math.Max(Math.Abs(p.R-q.R),Math.Max(Math.Abs(p.G-q.G),Math.Abs(p.B-q.B)));
+                        maximum=Math.Max(maximum,difference);sum+=difference;count++;
+                    }
+                    stages["grass_coast_parity"]=new Godot.Collections.Dictionary
+                    {
+                        ["compared_pixels"]=count,["maximum_rgb_error"]=maximum,["mean_rgb_error"]=sum/count
+                    };
+                    preview.Mesh=null;
+                }
                 await Warm("cave_rock_sun",caveMesh,GeometryInstance3D.ShadowCastingSetting.DoubleSided);
-                omni.Visible=true;
-                await Warm("cave_entrance_local_light",entranceMesh,GeometryInstance3D.ShadowCastingSetting.DoubleSided);
-                await Warm("cave_rock_local_light",caveMesh,GeometryInstance3D.ShadowCastingSetting.DoubleSided);
+                if(prepareInspectionLight)
+                {
+                    omni.Visible=true;
+                    await Warm("cave_entrance_local_light",entranceMesh,GeometryInstance3D.ShadowCastingSetting.DoubleSided);
+                    await Warm("cave_rock_local_light",caveMesh,GeometryInstance3D.ShadowCastingSetting.DoubleSided);
+                    omni.Visible=false;
+                }
                 bool Visible(string key)=>stages[key].AsGodotDictionary()["changed_center_pixels"].AsInt32()>0;
-                entrancePrepared=Visible("cave_entrance_sun")&&Visible("cave_entrance_local_light");
-                caveRockPrepared=Visible("cave_rock_sun")&&Visible("cave_rock_local_light");
+                entrancePrepared=Visible("cave_entrance_sun")&&(!prepareInspectionLight||Visible("cave_entrance_local_light"));
+                caveRockPrepared=Visible("cave_rock_sun")&&(!prepareInspectionLight||Visible("cave_rock_local_light"));
                 preview.Mesh=null;
             }
             // The ocean is drawn from the very first world frame, even when

@@ -24,6 +24,7 @@ public partial class CaveSurfaceRenderer : RefCounted
     private readonly Queue<(ulong Shader,bool Hive,bool Common)> _compactSourceRing=new();
     private readonly CaveBiomeMaterials _biomes = new(); private readonly CaveFeatureRenderer _features = new();
     private static Shader? _grassAndCoastShader;
+    private static string? _grassAndCoastSource;
     private readonly Dictionary<ulong,MeshInstance3D> _parentDifference = new();
     private bool _parentComparisonActive;
     // Terminal stream cleanup releases only this owner's cached references.
@@ -359,25 +360,72 @@ public partial class CaveSurfaceRenderer : RefCounted
         if (_shaderRing.Count >= 8) _shaders.Remove(_shaderRing.Dequeue()); _shaderRing.Enqueue(digest); _shaders[digest] = result; return result;
     }
 
-    private static Shader EntranceTerrainShader(ShaderMaterial parent, D atlas, byte[] bytes, bool hive)
+    private const string BaseTerrainPath="res://shaders/terrain_biomes.gdshader";
+    private static bool IsBuiltInTerrain(Shader shader)
+        =>shader.ResourcePath==BaseTerrainPath||
+            shader.Code.StartsWith("// CONFIGURED_TERRAIN_OWNERS_",StringComparison.Ordinal);
+
+    private static Shader? GrassAndCoastTerrain(Shader original)
     {
-        var original = CaveSurfaceShader.OriginalTerrain(parent.Shader);
-        const string terrainPath = "res://shaders/terrain_biomes.gdshader";
-        if (hive || parent.GetShaderParameter("extension_payload_enabled").AsBool() ||
-            !(original.ResourcePath == terrainPath || original.Code.StartsWith("// CONFIGURED_TERRAIN_OWNERS_", StringComparison.Ordinal)) ||
-            !(atlas.TryGetValue("grass_and_coast_only",out var classification)?classification.AsBool():CaveSurfacePayload.UsesOnlyGrassAndCoast(atlas, bytes)))
-            return original;
-        if (_grassAndCoastShader != null) return _grassAndCoastShader;
-        var baseShader = GD.Load<Shader>(terrainPath);
-        using var variants = new TerrainShaderVariants();
-        string source = variants.source_for(baseShader.Code, 1 << 7);
-        if (source == baseShader.Code) return original;
-        // These entrance atlases have no texture-based biome extensions.
-        // Removing unreachable material branches also reduces the driver's
-        // first-draw compile cost on OpenGL.
-        source = source.Replace("uniform bool extension_payload_enabled=false;",
-            "const bool extension_payload_enabled=false;", StringComparison.Ordinal);
-        return _grassAndCoastShader = new Shader { Code = source };
+        if(!IsBuiltInTerrain(original))return null;
+        var baseShader=GD.Load<Shader>(BaseTerrainPath);
+        string baseSource=baseShader.Code;
+        if(_grassAndCoastShader is not null&&_grassAndCoastSource==baseSource)return _grassAndCoastShader;
+        using var variants=new TerrainShaderVariants();
+        string source=variants.source_for(baseSource,1<<7);
+        if(source==baseSource)return null;
+        source=source.Replace("uniform bool extension_payload_enabled=false;",
+            "const bool extension_payload_enabled=false;",StringComparison.Ordinal);
+        _grassAndCoastSource=baseSource;
+        return _grassAndCoastShader=new Shader{Code=source};
+    }
+
+    internal static Shader? SharedGrassAndCoastTerrain(Shader shared)
+    {
+        if(!CaveSurfaceShader.IsSharedTerrain(shared))return null;
+        var compact=GrassAndCoastTerrain(CaveSurfaceShader.OriginalTerrain(shared));
+        if(compact is null)return null;
+        var result=CaveSurfaceShader.SharedTerrain(compact);
+        return CaveSurfaceShader.IsSharedTerrain(result)?result:null;
+    }
+
+    private static bool GrassAndCoastEligible(ShaderMaterial parent,D atlas,byte[] bytes,bool hive)
+        =>!hive&&!parent.GetShaderParameter("extension_payload_enabled").AsBool()&&
+            IsBuiltInTerrain(CaveSurfaceShader.OriginalTerrain(parent.Shader))&&
+            (atlas.TryGetValue("grass_and_coast_only",out var classification)?classification.AsBool():
+                CaveSurfacePayload.UsesOnlyGrassAndCoast(atlas,bytes));
+
+    internal static Shader SharedEntranceShader(ShaderMaterial parent,D atlas,byte[] bytes)
+    {
+        // The worker checked every source vertex ownership weight.
+        // Interpolation cannot cross the .001 material threshold when
+        // every vertex is at or below .0009. Other patches keep the full
+        // program, and no render or collision geometry is changed.
+        var shared=parent.Shader;
+        return GrassAndCoastEligible(parent,atlas,bytes,false)?
+            SharedGrassAndCoastTerrain(shared)??shared:shared;
+    }
+
+    internal static void ApplyEntranceShader(ShaderMaterial material,ShaderMaterial source,Shader selected)
+    {
+        if(material.Shader==selected)return;
+        material.Shader=selected;
+        // Preserve all surviving parent uniforms even if replacing the
+        // Shader resets the native material's parameter storage.
+        foreach(var value in selected.GetShaderUniformList())
+        {
+            using var uniform=value.AsGodotDictionary();
+            string name=uniform["name"].AsString();
+            using var parameter=source.GetShaderParameter(name);
+            if(parameter.VariantType!=Variant.Type.Nil)material.SetShaderParameter(name,parameter);
+        }
+    }
+
+    private static Shader EntranceTerrainShader(ShaderMaterial parent,D atlas,byte[] bytes,bool hive)
+    {
+        var original=CaveSurfaceShader.OriginalTerrain(parent.Shader);
+        return GrassAndCoastEligible(parent,atlas,bytes,hive)?
+            GrassAndCoastTerrain(original)??original:original;
     }
 
     internal string EntranceCompactSource(Shader shader,bool hive,bool common)
@@ -432,12 +480,8 @@ public partial class CaveSurfaceRenderer : RefCounted
         using var ids=interior.GetMeta("biome_ids",new A()).AsGodotArray();
         var registry=interior.HasMeta("biome_registry")?interior.GetMeta("biome_registry").As<Resource>():null;
         bool shared=style!=7&&ids.Count==0&&CaveSurfaceShader.IsSharedTerrain(original.Shader);
-        // The nonshared adapter may select a grass/coast-only shader per
-        // partition. Retain that distinction in the template key, even if
-        // both classes ultimately resolve to the same source shader.
-        bool compact=!shared&&style!=7&&
-            (atlas.TryGetValue("grass_and_coast_only",out var classification)?classification.AsBool():
-                CaveSurfacePayload.UsesOnlyGrassAndCoast(atlas,atlasBytes));
+        // Keep proven compact and mixed-biome material templates distinct.
+        bool compact=GrassAndCoastEligible(original,atlas,atlasBytes,style==7);
         var templateKey=(id,compact);
         bool trace=Array.IndexOf(OS.GetCmdlineUserArgs(),"trace")>=0;ulong began=trace?Time.GetTicksUsec():0;
         void Mark(string operation)
@@ -454,6 +498,9 @@ public partial class CaveSurfaceRenderer : RefCounted
             bool common=interior.GetMeta("cave_common_projection",true).AsBool();
             if(shared)
             {
+                var selected=SharedEntranceShader(original,atlas,atlasBytes);
+                ApplyEntranceShader(template,original,selected);
+                if(trace)GD.Print($"CAVE_ENTRANCE_VARIANT cell={key} source={id} compact={selected!=original.Shader}");
                 template.SetShaderParameter("cave_surface_enabled",true);
                 template.SetShaderParameter("cave_common_projection",common);
                 template.SetShaderParameter("terrain_grid_enabled",false);

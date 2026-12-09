@@ -398,17 +398,27 @@ public partial class MigrationChecks : Node
                 if(Array.IndexOf(OS.GetCmdlineUserArgs(),"prepare-terrain")>=0)
                 {
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
-                    await TerrainShaderPreparation.Prepare(GetTree(),GD.Load<Resource>("res://config/world/terrain_settings.tres"));
+                    bool inspectionLight=Array.IndexOf(OS.GetCmdlineUserArgs(),"game-lighting")<0;
+                    await TerrainShaderPreparation.Prepare(GetTree(),GD.Load<Resource>("res://config/world/terrain_settings.tres"),
+                        prepareInspectionLight:inspectionLight);
                     if(DisplayServer.GetName()!="headless")
                     {
                         var prepared=GetTree().Root.GetMeta("terrain_shader_preparation").AsGodotDictionary();
                         Require(prepared["cave_shader_prepared"].AsBool()&&prepared["cave_entry_shader_prepared"].AsBool(),
                             "Rendered flight did not actually draw the production cave and entrance warm-up meshes");
                         var stages=prepared["draw_stages"].AsGodotDictionary();
-                        foreach(string stage in new[]{"terrain_packed","terrain_gpu_grid","terrain_packed_local_light","terrain_gpu_grid_local_light"})
+                        foreach(string stage in inspectionLight?
+                            new[]{"terrain_packed","terrain_gpu_grid","terrain_packed_local_light","terrain_gpu_grid_local_light"}:
+                            new[]{"terrain_packed","terrain_gpu_grid"})
                             Require(stages[stage].AsGodotDictionary()["changed_center_pixels"].AsInt32()>0,
                                 "Shader warm-up did not render "+stage);
                         GD.Print("FLIGHT_SHADER_WARMUP "+Json.Stringify(stages));
+                        Require(stages.TryGetValue("grass_coast_parity",out var parity),
+                            "The grass/coast-only production entrance shader was not rendered");
+                        using var compared=parity.AsGodotDictionary();
+                        Require(compared["compared_pixels"].AsInt32()==144&&
+                            compared["maximum_rgb_error"].AsDouble()<=.025&&compared["mean_rgb_error"].AsDouble()<=.006,
+                            "Grass/coast entrance specialization changed the rendered material");
                     }
                 }
                 var world=GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
@@ -655,6 +665,7 @@ public partial class MigrationChecks : Node
                     ["seed"]=seed,["mouth"]=path[0],["route_stations"]=path.Length,["flight_frames"]=flightFrames,
                     ["manual_inspection_frames"]=manualFrames,["manual_captures"]=manualCaptures,
                     ["samples"]=flightEvidence,["graphical"]=DisplayServer.GetName()!="headless",
+                    ["game_lighting"]=gameLighting,
                     ["renderer"]=RenderingServer.GetCurrentRenderingMethod(),
                     ["render_device"]=RenderingServer.GetVideoAdapterName(),
                     ["directional_shadow_size"]=ProjectSettings.GetSettingWithOverride("rendering/lights_and_shadows/directional_shadow/size"),

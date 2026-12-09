@@ -1,4 +1,4 @@
-name: Verify visible production shader warm-up and live cave flight
+name: Verify specialized cave shaders and production-lighting flight
 on:
   push:
     branches: [dev/cave-render-diagnosis-dec07]
@@ -8,9 +8,14 @@ permissions:
 env:
   DOTNET_ROLL_FORWARD: LatestMinor
 jobs:
-  evidence:
+  flight:
+    name: live-${{ matrix.renderer }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        renderer: [gl_compatibility, mobile]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
@@ -35,15 +40,23 @@ jobs:
       - name: Build regression runner
         id: build_runner
         run: dotnet build tools/csharp-runner/PredatorIsle.Checks.csproj --configuration Debug --nologo -warnaserror
-      - name: Install software renderer
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri
+      - name: Check shader selection, exact partitions and native collision
+        if: ${{ matrix.renderer == 'gl_compatibility' }}
+        run: dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- cave-streaming-overhaul
+      - name: Install software renderers
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libvulkan1 mesa-vulkan-drivers
+          ICD="$(find /usr/share/vulkan/icd.d -type f -name 'lvp_icd*.json' | head -n 1)"
+          test -n "$ICD"
+          echo "VK_DRIVER_FILES=$ICD" >> "$GITHUB_ENV"
       - name: Verify continuous rendered flight at actual intended resolution
         env:
-          PREDATOR_ISLE_TEST_RENDER_METHOD: gl_compatibility
+          PREDATOR_ISLE_TEST_RENDER_METHOD: ${{ matrix.renderer }}
           PREDATOR_ISLE_TEST_DUMMY_AUDIO: '1'
           PREDATOR_ISLE_TEST_MEMORY_MIB: '5120'
           LIBGL_ALWAYS_SOFTWARE: '1'
-          LP_NUM_THREADS: '2'
+          LP_NUM_THREADS: '4'
         run: |
           set -euo pipefail
           test ! -e override.cfg
@@ -66,7 +79,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: exact-render-target-flight
+          name: production-lighting-flight-${{ matrix.renderer }}
           include-hidden-files: true
           path: |
             data/csharp_check_*_latest.json

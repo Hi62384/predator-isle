@@ -49,7 +49,7 @@ var sceneModes=new Dictionary<string,(string Scene,string Report,string[] Argume
     ["cave-hybrid-facet-case3"]=("res://tools/csharp/cave_traversal_facet_check.tscn","cave-hybrid-facet-regression",new[]{"case3"},false,false,360),
     ["cave-hybrid-extended"]=("res://tools/csharp/cave_hybrid_check.tscn","cave-hybrid",new[]{"extended"},false,false,2400),
     ["cave-interior-flight-headless"]=(migrationScene,"cave-flight-73921",new[]{"interior-flight=73921","trace"},false,true,360),
-    ["cave-interior-flight-rendered"]=(migrationScene,"cave-flight-73921",new[]{"interior-flight=73921","trace","prepare-terrain","terrain-thread-cpu"},true,true,600),
+    ["cave-interior-flight-rendered"]=(migrationScene,"cave-flight-73921",new[]{"interior-flight=73921","trace","prepare-terrain","terrain-thread-cpu","game-lighting"},true,true,600),
     ["cave-native-collision"]=(migrationScene,"cave-native-collision",new[]{"cave-native-collision-only"},false,false,180),
     ["gpu-cave-compute"]=(migrationScene,"gpu-cave-compute",new[]{"gpu-cave-compute-only"},true,true,600),
     ["cave-streaming-repair"]=(migrationScene,"cave-streaming-repair",new[]{"cave-streaming-repair-only"},false,false,360),
@@ -276,7 +276,7 @@ foreach (string mode in modes)
     Console.WriteLine($"{mode}: {(ok ? "PASS" : "FAIL")}; sampled private peak {(peak > 0 ? (peak / 1048576.0).ToString("F1") + " MiB" : "unsampled")}");
     foreach (string line in output.Split('\n').Where(line => line.Contains("checks passed") || line.Contains("startup check passed") ||
         line.Contains("Actual volcanic cave cell")||line.Contains("FLIGHT_RENDER_TARGET")||line.Contains("FLIGHT_SHADER_WARMUP")||
-        line.Contains("SHADER_WARMUP ")||line.Contains("terrain-to-opening")||line.StartsWith("Flight sample ",StringComparison.Ordinal)))
+        line.Contains("SHADER_WARMUP ")||line.Contains("CAVE_ENTRANCE_VARIANT ")||line.Contains("terrain-to-opening")||line.StartsWith("Flight sample ",StringComparison.Ordinal)))
         Console.WriteLine(line.Trim());
     if (!ok)
     {
