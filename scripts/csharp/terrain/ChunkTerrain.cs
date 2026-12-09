@@ -297,6 +297,8 @@ public partial class ChunkTerrain : Node3D
             var p = target.GlobalPosition; p.Y = (float)Math.Max(p.Y, floor + 40); target.GlobalPosition = p;
         }
         if(!authority_only)PositionInitialTarget();
+        if (!authority_only && target is PredatorIsle.Player.FreeCamera { start_in_player_mode: true } player)
+            PrepareInitialPlayerSpawn(player);
         Mark("initial_position_ms");
         if(primeCpu)
         {
@@ -313,6 +315,20 @@ public partial class ChunkTerrain : Node3D
             else GD.PushWarning("Cave foundation disabled: " + errors);
         }
         _refresh_visible_chunks();
+        // The initial CPU terrain admission can finish during material
+        // loading. Start the nearest canonical cave map probe on its already
+        // reserved lane as part of the same startup, rather than making
+        // entrance discovery wait behind the first published ground. A
+        // subsequent region change uses the normal cancellation/adoption path.
+        int primedCaves=0;
+        if(primeCpu&&Valid(target)&&_cave_streamer is {} initialCaves&&ringStream is {} initialRings&&
+            Math.Min(worker_count,FrameWorkerLimit)>initialRings.NumericalJobs&&last_error.Length==0)
+        {
+            var point=target!.GlobalPosition;
+            initialCaves.tick(point,point,1,true);
+            primedCaves=initialCaves.job_count();
+        }
+        startup_timings["primed_cave_jobs"]=primedCaves;
         Mark("cave_setup_and_plan_ms");
         TerrainStartupDiagnostics.Mark("terrain streaming started", $"seed={world_seed}; workers={worker_count}; nested={nested_rings}");
         if (OS.GetCmdlineUserArgs().Contains("smoke-test"))

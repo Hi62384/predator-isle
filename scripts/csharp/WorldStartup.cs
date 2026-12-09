@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Linq;
 using System.Threading;
+using PredatorIsle.Player;
 using PredatorIsle.Rendering;
 using PredatorIsle.Terrain;
 
@@ -11,6 +12,8 @@ public partial class WorldStartup : Control
 {
     private readonly CancellationTokenSource lifetime = new();
     private bool handedOff;
+    // Diagnostic worlds still use the existing free-flight camera by default.
+    [Export] public bool start_in_player_mode { get; set; } = true;
 
     public override async void _Ready()
     {
@@ -41,7 +44,15 @@ public partial class WorldStartup : Control
             }
             TerrainStartupDiagnostics.Mark("world scene loading", authority ? "authority" : "client");
             handedOff = true;
-            Error result = tree.ChangeSceneToFile(authority?"res://scenes/terrain_server.tscn":"res://scenes/main.tscn");
+            Error result;
+            if (authority) result = tree.ChangeSceneToFile("res://scenes/terrain_server.tscn");
+            else
+            {
+                var world = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate();
+                world.GetNode<FreeCamera>("FreeCamera").start_in_player_mode = start_in_player_mode;
+                result = tree.ChangeSceneToNode(world);
+                if (result != Error.Ok) world.Free();
+            }
             if (result != Error.Ok) throw new InvalidOperationException($"Could not open main world: {result}");
         }
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }

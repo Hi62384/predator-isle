@@ -34,6 +34,14 @@ checks; performance measurements cover their recorded cases.
 Mouse movement looks around. **Escape** releases the cursor; click the game
 to capture it again. **Backtick (`)** shows or hides terrain diagnostics.
 
+**Tab** opens/closes the player inventory; **Escape** closes it first.
+The HUD has nine quick slots (number keys **1–9**, scroll on foot), health,
+stamina and armor indicators, and a 30-slot backpack with six equipment slots.
+Mouse wheel still adjusts speed in flight mode. Inventory slots are empty UI
+placeholders: no pickups, item transfers, armor effects or survival simulation yet.
+The open inventory suppresses player movement/flight controls without pausing terrain
+streaming. Closing restores the previous cursor mode.
+
 The main world uses four independently anchored, world-aligned 5×5 terrain rings:
 32 m, 160 m, 800 m and 4,000 m tiles. Beyond the fourth ring, tile size stays at
 4,000 m and residency follows the configured render distance. Movement within the
@@ -87,3 +95,31 @@ under `tools/maintenance/artifacts/`.
 
 Current implementation details and test limits are in
 [the terrain notes](docs/terrain/TERRAIN_TUNING.md).
+
+## Player movement
+
+Starting the project normally (F5) now uses an upright first-person player
+with terrain/cave collision, gravity, slope handling and jumping. The player
+waits for physical terrain before landing.
+
+| Control | Player | Fly |
+| --- | --- | --- |
+| WASD | Walk (4.5 m/s) | Move in view direction |
+| Shift | Sprint (7.5 m/s) | Existing 3× boost |
+| Space | Jump | — |
+| F | Enable flight | Restore player physics |
+| Q / E | — | Descend / ascend |
+| Scroll wheel | — | Adjust flight speed (1–500 m/s, 1.2× per notch) |
+| Mouse / Esc | Look / release cursor | Look / release cursor |
+
+Flight speed is preserved when switching modes. Flight remains noclip;
+switching back to player mode is rejected if the capsule intersects geometry.
+Existing diagnostic scenes that instantiate the world directly keep their
+previous aerial camera behavior; the production startup scene opts into
+player mode. All biome/debug hotkeys remain available.
+
+Run the focused checks after building and importing the Godot project:
+
+```sh
+dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- player-movement player-world-startup
+```
