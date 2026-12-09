@@ -30,10 +30,10 @@ internal sealed partial class BlobAnatomicalGrowth
     {
         int style=host["face_style"].AsInt32();
         // Narrow masks, wide amphibious faces, long angular faces and soft rounded faces.
-        float spacing=(float)(style==1?R(.43,.51):style==2?R(.30,.39):R(.36,.45));
-        float eyeWidth=(float)(style==1?R(.23,.28):style==2?R(.15,.20):R(.18,.23));
-        float nose=(float)(style==1?R(.20,.29):style==2?R(.38,.48):R(.28,.38));
-        float mouth=(float)(style==1?R(.53,.65):style==2?R(.33,.42):R(.40,.53));
+        float spacing=(float)(style==1?R(.43,.51):style==2?R(.30,.39):style==3?R(.43,.50):R(.36,.45));
+        float eyeWidth=(float)(style==1?R(.23,.28):style==2?R(.15,.20):style==3?R(.20,.26):R(.18,.23));
+        float nose=(float)(style==1?R(.20,.29):style==2?R(.38,.48):style==3?R(.23,.32):R(.28,.38));
+        float mouth=(float)(style==1?R(.53,.65):style==2?R(.33,.42):style==3?R(.46,.58):R(.40,.53));
         host["face_proportions"]=new Vector4(spacing,eyeWidth,nose,mouth);
         host["face_traits"]=new Vector4((float)R(.18,.28),(float)R(-.49,-.37),(float)R(.86,1.18),(float)R(.72,1.2));
         host["face_relief"]=true;host["eye_spacing"]=spacing;host["nose_length"]=nose;

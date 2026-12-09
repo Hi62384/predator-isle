@@ -54,8 +54,19 @@ public partial class BlobDeformationBindings : RefCounted
     }
     private void BindMesh(D mesh,A features,D groups,A chains,D chainIds,int featureId)
     {
-        var vertices=mesh["vertices"].AsVector3Array();var owners=mesh["feature_ids"].AsInt32Array();var anchors=mesh["anchors"].AsFloat32Array();
+        var vertices=mesh["vertices"].AsVector3Array();var owners=mesh["feature_ids"].AsInt32Array();
         var binds=new float[vertices.Length*4];var chainBinds=new float[vertices.Length*4];
+        if(featureId<0)
+        {
+            // Body vertices cannot be independently animated chain/sheet surfaces.
+            // Resolve each feature ancestry once rather than crossing Variant dictionaries
+            // for every new high-detail facial vertex.
+            var groupByFeature=new int[features.Count];
+            for(int i=0;i<groupByFeature.Length;i++)groupByFeature[i]=ancestor(i,features,groups)+1;
+            for(int i=0;i<vertices.Length;i++){binds[i*4]=groupByFeature[owners[i]];binds[i*4+2]=.4f;}
+            mesh["binds"]=binds;mesh["chain_binds"]=chainBinds;return;
+        }
+        var anchors=mesh["anchors"].AsFloat32Array();
         var parameters=mesh.TryGetValue("sheet_params",out var sheetParameters)?sheetParameters.AsVector2Array():Array.Empty<Vector2>();
         var rests=chains.Select(v=>v.AsGodotDictionary()["rest"].AsVector3Array()).ToArray();var normals=rests.Select(r=>Frames.normals(r)).ToArray();
         for(int i=0;i<vertices.Length;i++)

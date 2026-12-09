@@ -25,3 +25,7 @@ Opaque tissue uses rest-space pigmentation and tissue-specific roughness. Membra
 ## Results and evidence
 
 Read **[BLOB_V4_REPORT.md](BLOB_V4_REPORT.md)** for root causes, numerical results, performance, demonstrations, reproduction commands and limitations. Current outputs are in **data/blobs_v4/**. Earlier version 3 reports are historical; their count/joint/total-volume checks did not establish local mesh safety.
+
+## Blob appearance revision
+
+The C# workshop and runtime use six seed-dependent geometric tissue profiles (soft lobes, nodules, pores, fibers, folds and crumpled tissue) plus per-region shape and pigment variation. The lab's Skin geometry selector can override the DNA choice. Faces are continuous implicit relief with distinct sockets, eyes, noses, lips and jaw profiles. Shared-edge local subdivision targets landmarks on the face first, then other high-detail regions. The extra triangle budget is capped at 14,000 (draft/detailed) or 18,000 (high), with a proportional budget for smaller meshes. Every refined mesh is checked for finite geometry, closed edge incidence and consistent winding before publication; invalid refinement falls back to the conditioned base mesh. The fixed extraction grid is not increased globally. The lab reports triangle count and elapsed time, automatically faces the primary facial region, and can still show all orthogonal views. The worker caches typed primitive data and the body binding pass resolves feature ancestry once. These are implementation bounds, not measured visual or performance acceptance.

@@ -59,7 +59,8 @@ void fragment() {
 		vec3 r1 = cross(dy, NORMAL), r2 = cross(NORMAL, dx);
 		float determinant = dot(dx, r1);
 		vec3 gradient = microdetail * sign(determinant) * (dFdx(relief) * r1 + dFdy(relief) * r2);
-		NORMAL = normalize(abs(determinant) * NORMAL - gradient * 0.006);
+		vec3 perturbed = abs(determinant) * NORMAL - gradient * 0.006;
+		if (dot(perturbed,perturbed) > 1e-18) NORMAL = normalize(perturbed);
 	}
 	ROUGHNESS = tissue_enabled ? clamp((0.8 - UV.y * 0.08 - sac * 0.19 - cavity * 0.2 + root * 0.04 + anatomy_masks.x*.09 + anatomy_masks.y*.1 + grain * 0.04 + (surface_style==2?.07:surface_style==0?-.07:0.0) - anatomy_masks.z*.10) * roughness_scale, 0.2, 0.94) : 0.8;
 	CLEARCOAT=tissue_enabled ? clamp(sac*.1+membrane*.08+cavity*.14,0.0,.18) : 0.0;

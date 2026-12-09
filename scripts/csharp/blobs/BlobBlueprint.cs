@@ -47,6 +47,7 @@ public partial class BlobBlueprint : RefCounted
         for(int i=0;i<FAMILIES.Count;i++){var family=FAMILIES[i];double weight=weights[family].AsDouble();weights[family]=Math.Clamp(weight*(1+appearance.RandfRange(-.32f,.32f)*Math.Min(N(c,"diversity"),1)),0,2);}
         int style=profile switch{"smooth_mimic"=>0,"swollen"=>1,"porous"=>2,"rooted" or "tendril"=>3,"muscular"=>4,"membranous"=>5,_=>appearance.RandiRange(0,5)};
         if(appearance.Randf()<.25*N(c,"diversity"))style=appearance.RandiRange(0,5);
+        if(options.TryGetValue("surface_style",out var selectedStyle)&&selectedStyle.AsInt32() is >=0 and <=5)style=selectedStyle.AsInt32();
         dna["surface_style"]=style;
         dna["surface_phase"]=new Vector3(appearance.RandfRange(-12,12),appearance.RandfRange(-12,12),appearance.RandfRange(-12,12));
         dna["surface_scale"]=appearance.RandfRange(.76f,1.35f);

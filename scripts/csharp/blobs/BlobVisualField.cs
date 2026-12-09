@@ -87,6 +87,8 @@ internal sealed class BlobVisualField
             {
                 // Band-limited real surface displacement; no shader-only "geometry".
                 var u=delta/Size+Phase;
+                // Slow domain warp avoids evenly spaced checkerboard-like bumps.
+                u+=new Vector3(MathF.Sin(u.Y*2.4f+u.Z*1.1f),MathF.Sin(u.Z*2.1f-u.X*1.4f),MathF.Sin(u.X*2.6f+u.Y*.9f))*.11f;
                 float low=MathF.Sin(u.X*3.8f+MathF.Sin(u.Z*2.6f))*MathF.Cos(u.Y*4.3f-u.Z*1.6f);
                 float a=MathF.Sin(u.X*Frequency+MathF.Sin(u.Z*Frequency*.67f)*1.8f);
                 float b=MathF.Sin(u.Y*Frequency*.83f+MathF.Sin(u.X*Frequency*.49f)*1.4f);
@@ -119,8 +121,9 @@ internal sealed class BlobVisualField
             {
                 var q=Local(p);
                 if(q.Z<.30f||q.Z>1.6f||Math.Abs(q.X)>1.16f||Math.Abs(q.Y)>1.16f)return 0;
-                float target=Math.Max(Minimum*.065f,cell*.24f);
-                return length>target*1.12f?10+length/target:0;
+                float importance=Face.Value.LandmarkWeight(q);
+                float target=Math.Max(Minimum*(.095f-.055f*importance),cell*(.32f-.17f*importance));
+                return length>target*1.12f?10+importance*5+length/target:0;
             }
             if(Kind is not ("porous_mantle" or "recess"))return 0;
             float localTarget=cell*.62f;

@@ -43,6 +43,7 @@ public partial class BlobOrganismPipeline : RefCounted
         var refinement=BlobLocalRefinement.Refine(mesh,visualField!,quality,Cancelled);
         if(Cancelled())return new D{["cancelled"]=true};
         integrity["triangles"]=mesh["indices"].AsInt32Array().Length/3;
+        integrity["local_refinement_validated"]=refinement["levels"].AsInt32()>0;
         mesh["local_refinement"]=refinement;
         Attribute(mesh,lastPass>=7);visualField=null;if(Cancelled())return new D{["cancelled"]=true};
         using var surface=new BlobSurfaceAttachments();surface.configure(mesh,Size);var attachmentReport=surface.finalize(features,Size);if(attachmentReport["failures"].AsGodotArray().Count>0)return new D{["error"]="Attachment validation failed",["attachment_report"]=attachmentReport};

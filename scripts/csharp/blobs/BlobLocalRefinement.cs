@@ -26,7 +26,8 @@ internal static class BlobLocalRefinement
         int baseTriangles=indices.Length/3;
         // Absolute and proportional limits; facial edges take precedence over minor tissue.
         int budget=Math.Min(quality==2?18000:14000,Math.Max(1800,(int)(baseTriangles*.55f)));
-        int projected=0,reverted=0,levels=0;
+        var originalVertices=vertices;var originalIndices=indices;var originalNormals=normals;
+        int projected=0,reverted=0,levels=0,initialBudget=budget;
         if(field.HasRegions)
         for(int level=0;level<3&&budget>=2;level++)
         {
@@ -45,7 +46,7 @@ internal static class BlobLocalRefinement
             {
                 long key=Key(a,b);if(candidates.ContainsKey(key)||blocked.Contains(key))return;
                 float length=vertices[a].DistanceTo(vertices[b]);
-                if(length<field.Cell*.24f)return;
+                if(length<field.Cell*.15f)return;
                 float score=field.DetailScore((vertices[a]+vertices[b])*.5f,length);
                 if(score>0)candidates.Add(key,score);
             }
@@ -118,11 +119,40 @@ internal static class BlobLocalRefinement
             vertices=output.ToArray();indices=triangles.ToArray();normals=Normals(vertices,indices);
             budget-=selected.Length*2;levels++;
         }
+        bool rejected=false;
+        if(!cancelled()&&levels>0&&!ValidateClosed(vertices,indices,normals))
+        {
+            // Never publish an invalid refined shell or silently repair it into another shape.
+            vertices=originalVertices;indices=originalIndices;normals=originalNormals;
+            budget=initialBudget;levels=projected=reverted=0;rejected=true;
+        }
         mesh["vertices"]=vertices;mesh["indices"]=indices;mesh["normals"]=normals;
         return new D{["base_triangles"]=baseTriangles,["added_triangles"]=indices.Length/3-baseTriangles,
             ["projected_vertices"]=projected,["linear_vertices"]=reverted,["levels"]=levels,
-            ["budget_remaining"]=budget};
+            ["budget_remaining"]=budget,["triangle_budget"]=initialBudget,["fallback"]=rejected};
     }
+    // Check the exact published mesh, not the pre-subdivision integrity receipt.
+    internal static bool ValidateClosed(Vector3[] vertices,int[] indices,Vector3[] normals)
+    {
+        if(vertices.Length==0||indices.Length==0||indices.Length%3!=0||vertices.Length!=normals.Length)return false;
+        for(int i=0;i<vertices.Length;i++)if(!vertices[i].IsFinite()||!normals[i].IsFinite())return false;
+        var edges=new Dictionary<long,(int Count,int Balance)>(indices.Length/2);
+        void Add(int a,int b)
+        {
+            long key=Key(a,b);edges.TryGetValue(key,out var edge);
+            edges[key]=(edge.Count+1,edge.Balance+(a<b?1:-1));
+        }
+        for(int i=0;i<indices.Length;i+=3)
+        {
+            int a=indices[i],b=indices[i+1],c=indices[i+2];
+            if((uint)a>=(uint)vertices.Length||(uint)b>=(uint)vertices.Length||(uint)c>=(uint)vertices.Length||a==b||b==c||c==a)return false;
+            if((vertices[b]-vertices[a]).Cross(vertices[c]-vertices[a]).LengthSquared()<1e-16f)return false;
+            Add(a,b);Add(b,c);Add(c,a);
+        }
+        foreach(var edge in edges.Values)if(edge.Count!=2||edge.Balance!=0)return false;
+        return true;
+    }
+
     private static Vector3[] Normals(Vector3[] vertices,int[] indices)
     {
         var normals=new Vector3[vertices.Length];

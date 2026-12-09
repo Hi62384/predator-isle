@@ -55,12 +55,28 @@ public partial class BlobLabCamera : Camera3D
         var bounds=new Aabb(Vector3.Zero,Vector3.One*.001f);
         foreach(var p in data["body"].AsGodotDictionary()["vertices"].AsVector3Array())bounds=bounds.Expand(p);
         foreach(var item in data["appendages"].AsGodotArray())foreach(var p in item.AsGodotDictionary()["mesh"].AsGodotDictionary()["vertices"].AsVector3Array())bounds=bounds.Expand(p);
-        focus=bounds.GetCenter()+Vector3.Up*(float)bodyHeight;distance=Math.Max(4,bounds.Size[(int)bounds.Size.MaxAxisIndex()]*1.5);home_focus=focus;home_distance=distance;HOffset=.5f;UpdateView();
+        focus=bounds.GetCenter()+Vector3.Up*(float)bodyHeight;distance=Math.Max(4,bounds.Size[(int)bounds.Size.MaxAxisIndex()]*1.5);home_focus=focus;home_distance=distance;HOffset=.5f;
+        // Start on the visible side of the primary face rather than showing the back.
+        foreach(var value in data["features"].AsGodotArray())
+        {
+            var feature=value.AsGodotDictionary();
+            if(feature["feature_type"].AsString()!="embedded_face")continue;
+            FaceDirection(feature["direction"].AsVector3(),.25);break;
+        }
+        UpdateView();
     }
     public void focus_feature(Node3D actor,int id)
     {
         focus=actor.Call("attachment_position",id).AsVector3();var anatomy=actor.Get("anatomy").AsGodotDictionary();
-        distance=Math.Max(.8,anatomy["features"].AsGodotArray()[id].AsGodotDictionary()["radii"].AsVector3().Length()*4.0);UpdateView();
+        var feature=anatomy["features"].AsGodotArray()[id].AsGodotDictionary();
+        distance=Math.Max(.8,feature["radii"].AsVector3().Length()*4.0);
+        if(feature["feature_type"].AsString()=="embedded_face")FaceDirection(feature["direction"].AsVector3(),.08);
+        UpdateView();
+    }
+    private void FaceDirection(Vector3 normal,double offset)
+    {
+        angle=Math.Atan2(normal.X,normal.Z)+offset;
+        pitch=Math.Clamp(Math.Asin(Math.Clamp(normal.Y,-1,1))+.08,-1.3,1.3);
     }
     public void quick_view(int index)
     {
