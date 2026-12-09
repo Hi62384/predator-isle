@@ -86,6 +86,10 @@ jobs:
         timeout-minutes: 8
         run: |
           bash .github/scripts/import-godot.sh "$GODOT_BIN" . data/ci-godot-import.log
+      - name: Verify player movement, flight transitions, and actual grounded startup
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
+        timeout-minutes: 5
+        run: dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- player-movement player-world-startup
       - name: Verify short-lived process exit sampling in the check launcher
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' }}
         timeout-minutes: 2

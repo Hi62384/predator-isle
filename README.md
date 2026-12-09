@@ -87,3 +87,31 @@ under `tools/maintenance/artifacts/`.
 
 Current implementation details and test limits are in
 [the terrain notes](docs/terrain/TERRAIN_TUNING.md).
+
+## Player movement
+
+Starting the project normally (F5) now uses an upright first-person player
+with terrain/cave collision, gravity, slope handling and jumping. The player
+waits for physical terrain before landing.
+
+| Control | Player | Fly |
+| --- | --- | --- |
+| WASD | Walk (4.5 m/s) | Move in view direction |
+| Shift | Sprint (7.5 m/s) | Existing 3× boost |
+| Space | Jump | — |
+| F | Enable flight | Restore player physics |
+| Q / E | — | Descend / ascend |
+| Scroll wheel | — | Adjust flight speed (1–500 m/s, 1.2× per notch) |
+| Mouse / Esc | Look / release cursor | Look / release cursor |
+
+Flight speed is preserved when switching modes. Flight remains noclip;
+switching back to player mode is rejected if the capsule intersects geometry.
+Existing diagnostic scenes that instantiate the world directly keep their
+previous aerial camera behavior; the production startup scene opts into
+player mode. All biome/debug hotkeys remain available.
+
+Run the focused checks after building and importing the Godot project:
+
+```sh
+dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- player-movement player-world-startup
+```

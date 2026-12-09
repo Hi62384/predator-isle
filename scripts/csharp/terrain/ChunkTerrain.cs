@@ -288,6 +288,8 @@ public partial class ChunkTerrain : Node3D
             var p = target.GlobalPosition; p.Y = (float)Math.Max(p.Y, floor + 40); target.GlobalPosition = p;
         }
         if(!authority_only)PositionInitialTarget();
+        if (!authority_only && target is PredatorIsle.Player.FreeCamera { start_in_player_mode: true } player)
+            PrepareInitialPlayerSpawn(player);
         Mark("initial_position_ms");
         if (cave_settings is not null && cave_settings.Get("enabled").AsBool())
         {

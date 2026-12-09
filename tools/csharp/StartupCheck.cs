@@ -41,7 +41,10 @@ public partial class StartupCheck : Node
         {
             Reparent(tree.Root);
             _started = true;
-            tree.ChangeSceneToFile("res://scenes/world_startup.tscn");
+            // This existing benchmark measures the unchanged aerial streaming path.
+            var startup = GD.Load<PackedScene>("res://scenes/world_startup.tscn").Instantiate<WorldStartup>();
+            startup.start_in_player_mode = false;
+            tree.ChangeSceneToNode(startup);
         }).CallDeferred();
     }
     public override void _Process(double delta)
