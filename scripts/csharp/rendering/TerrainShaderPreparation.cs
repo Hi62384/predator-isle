@@ -102,7 +102,8 @@ public static class TerrainShaderPreparation
         bool cavesEnabled=caveConfiguration.Get("enabled").AsBool();
         using var material=(ShaderMaterial)GD.Load<ShaderMaterial>("res://materials/terrain.tres").Duplicate();
         material.Shader=shader;
-        using var keepBanks=BindPreparationBanks(material,settings);
+        var keepBanks=BindPreparationBanks(material,settings);
+        using var keepBanksOwner=(GArray)keepBanks;
         BindStableTerrainSamplers(material,cavesEnabled);
         material.SetShaderParameter("extension_payload_enabled",false);
         material.SetShaderParameter("terrain_grid_enabled",false);
@@ -370,7 +371,7 @@ public static class TerrainShaderPreparation
                 ["large_image_banks_loaded_before_preparation"] = cachedBefore,
                 ["production_texture_formats"]=true
             });
-            tree.Root.SetMeta("terrain_shader_preparation_banks",keepBanks);
+            tree.Root.SetMeta("terrain_shader_preparation_banks",keepBanksOwner);
         }
         finally { if (GodotObject.IsInstanceValid(viewport)) viewport.Free(); }
         await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);
