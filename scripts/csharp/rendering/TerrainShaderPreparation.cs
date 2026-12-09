@@ -2,6 +2,7 @@ using Godot;
 using System;
 using System.Threading.Tasks;
 using System.Threading;
+using System.Runtime.CompilerServices;
 using PredatorIsle.Caves;
 using PredatorIsle.Terrain;
 using GArray = Godot.Collections.Array;
@@ -10,6 +11,84 @@ namespace PredatorIsle.Rendering;
 
 public static class TerrainShaderPreparation
 {
+    private sealed class PreparedMarker {}
+    private static readonly ConditionalWeakTable<Shader,PreparedMarker> preparedEntranceShaders=new();
+    internal static void MarkEntrancePrepared(Shader shader)
+        =>preparedEntranceShaders.GetValue(shader,_=>new PreparedMarker());
+    internal static bool IsEntrancePrepared(Shader shader)=>preparedEntranceShaders.TryGetValue(shader,out _);
+
+    private static ImageTexture NeutralTexture(Image.Format format,int width=1)
+    {
+        using var image=Image.CreateEmpty(width,1,false,format);
+        image.Fill(Colors.Transparent);
+        return ImageTexture.CreateFromImage(image);
+    }
+
+    // A disabled uniform must still have the same sampler format it will
+    // have when enabled. Otherwise a GL driver can JIT a new program when a
+    // portal first installs its RF/RGBA32F/R8 texture instead of the engine's
+    // default RGBA8 texture. All these one-pixel payloads are inert; the
+    // original enable flags and mask semantics remain authoritative.
+    internal static void BindStableTerrainSamplers(ShaderMaterial material,bool cavesEnabled)
+    {
+        if(DisplayServer.GetName()=="headless")return;
+        var rgba=NeutralTexture(Image.Format.Rgbaf);
+        var control=NeutralTexture(Image.Format.Rgba8);
+        foreach(string name in new[]{"terrain_grid_payload","flight_coverage","middle_coverage","cavity_portals","alien_tissue_flow"})
+            material.SetShaderParameter(name,rgba);
+        material.SetShaderParameter("extension_payload",control);
+        if(CaveSurfaceShader.IsSharedTerrain(material.Shader))
+        {
+            material.SetShaderParameter("cave_surface_payload",NeutralTexture(Image.Format.Rgbaf,1024));
+            material.SetShaderParameter("cave_cut_mask",NeutralTexture(Image.Format.R8));
+            if(cavesEnabled)
+            {
+                material.SetShaderParameter("cave_entry_colors",GD.Load<Resource>("res://materials/cave_colors.tres"));
+                material.SetShaderParameter("cave_entry_normals",GD.Load<Resource>("res://materials/cave_normals.tres"));
+            }
+        }
+    }
+
+    internal static void BindStableOceanSamplers(ShaderMaterial material)
+    {
+        if(DisplayServer.GetName()=="headless")return;
+        material.SetShaderParameter("cave_ground_height",NeutralTexture(Image.Format.Rf));
+        material.SetShaderParameter("cave_ground_lookup",NeutralTexture(Image.Format.Rgbaf));
+    }
+
+    // Use the real texture Resources (including compressed formats and mip
+    // chains), not 1x1 RGBA8 substitutes for array textures. Match the same
+    // admission conditions as ChunkTerrain.SetupMaterials. The temporary
+    // material holds the resources through preparation, and the startup
+    // handoff pins only the banks, not an extra rendered mesh or viewport.
+    private static Godot.Collections.Array<Resource> BindPreparationBanks(ShaderMaterial material,Resource settings)
+    {
+        var keep=new Godot.Collections.Array<Resource>();
+        void Bind(string name,string file)
+        {
+            var resource=GD.Load<Resource>("res://materials/"+file);
+            material.SetShaderParameter(name,resource);keep.Add(resource);
+        }
+        void Bank(string family){Bind(family+"_colors",family+"_colors.tres");Bind(family+"_normals",family+"_normals.tres");}
+        bool Has(string family)=>settings.Get(family+"_coverage").AsDouble()>0;
+        bool rocky=settings.Get("rocky_coast_enabled").AsBool(),beaches=settings.Get("beaches_enabled").AsBool();
+        bool extended=Has("mountain")||rocky||beaches||Has("tropical")||Has("badlands");
+        Bind("palette_color","palette_color_roughness.tres");Bind("palette_normal","palette_normals.tres");
+        Bind("cliff_ambient_normals","cliff_ambient_normals.tres");Bind("grass_macro","grass_macro.res");Bind("meso_mask","meso_macro.res");
+        if(extended)Bank("mountain");
+        if(beaches)Bank("beach");
+        if(Has("badlands")||Has("swamp"))Bank("swamp");
+        if(Has("savanna")||extended)Bank("savanna");
+        if(Has("forest"))Bank("forest");
+        if(Has("jungle")||Has("forest")||Has("swamp")||extended)Bank("jungle");
+        using var variants=new TerrainShaderVariants();
+        int mask=variants.configured_mask(settings);
+        if((mask>>8)!=0)
+            foreach(string family in new[]{"mountain","savanna","jungle"})Bank(family);
+        if((mask&((1<<11)|(1<<15)))!=0)Bind("biological_colors","biological_colors_v3.tres");
+        return keep;
+    }
+
     public static async Task<Shader> Prepare(SceneTree tree, Resource settings, CancellationToken cancellation = default,
         bool prepareInspectionLight=false)
     {
@@ -18,24 +97,27 @@ public static class TerrainShaderPreparation
         var shader = CaveSurfaceShader.SharedTerrain(variants.select(GD.Load<Shader>("res://shaders/terrain_biomes.gdshader"), settings)!);
         if (DisplayServer.GetName() == "headless") return shader;
         ulong start = Time.GetTicksUsec();
-        using var material = new ShaderMaterial { Shader = shader };
-        using var pixel = Image.CreateEmpty(1, 1, false, Image.Format.Rgba8);
-        pixel.Fill(new Color(.5f, .5f, .5f, 1));
-        var layers = new Godot.Collections.Array<Image>();
-        using var layerOwner = (GArray)layers;
-        for (int i = 0; i < 9; i++) layers.Add(pixel);
-        using var bank = new Texture2DArray();
-        if (bank.CreateFromImages(layers) != Error.Ok) throw new InvalidOperationException("Terrain preparation texture creation failed");
-        foreach (string name in new[] { "palette_color", "palette_normal", "cliff_ambient_normals", "biological_colors", "mountain_colors", "mountain_normals", "savanna_colors", "savanna_normals", "jungle_colors", "jungle_normals", "forest_colors", "forest_normals", "swamp_colors", "swamp_normals", "beach_colors", "beach_normals" })
-            material.SetShaderParameter(name, bank);
-        using var payload = Image.CreateEmpty(8, 1, false, Image.Format.Rgba8);
-        for (int i = 0; i < 8; i++) payload.SetPixel(i, 0, new Color(.125f, .04f, .06f, .03f));
-        using var payloadTexture=ImageTexture.CreateFromImage(payload);
-        material.SetShaderParameter("extension_payload", payloadTexture);
-        material.SetShaderParameter("extension_payload_enabled", (variants.configured_mask(settings)>>8)!=0);
+        bool cachedBefore=ResourceLoader.HasCached("res://materials/terrain.tres");
+        var caveConfiguration=GD.Load<Resource>("res://config/caves/cave_settings.tres");
+        bool cavesEnabled=caveConfiguration.Get("enabled").AsBool();
+        using var material=(ShaderMaterial)GD.Load<ShaderMaterial>("res://materials/terrain.tres").Duplicate();
+        material.Shader=shader;
+        using var keepBanks=BindPreparationBanks(material,settings);
+        BindStableTerrainSamplers(material,cavesEnabled);
+        material.SetShaderParameter("extension_payload_enabled",false);
+        material.SetShaderParameter("terrain_grid_enabled",false);
+        material.SetShaderParameter("cave_surface_enabled",false);
+        material.SetShaderParameter("cave_cut_enabled",false);
         material.SetShaderParameter("extension_active_mask", variants.configured_mask(settings) >> 8);
-        material.SetShaderParameter("extension_normals", new float[] { 1, 1, 1, 1, 1, 1, 1, 1 });
-        material.SetShaderParameter("extension_emission", new float[8]);
+        // Use the saved appearance parameters for the ordinary startup draw.
+        foreach(string name in new[]{"sand_tint","normal_strength","detail_distance","texture_blend_sharpness",
+            "shore_width","shore_strength","slope_rock_start","slope_rock_end","grass_roughness_floor","grass_specular","grass_normal_scale"})
+            material.SetShaderParameter(name,settings.Get(name));
+        material.SetShaderParameter("tile_metres",settings.Get("texture_tile_metres"));
+        var ringSettings=GD.Load<TerrainRingSettings>("res://config/world/terrain_rings.tres");
+        material.SetShaderParameter("terrain_shader_quality",ringSettings.shader_detail_quality);
+        double detailQuality=ringSettings.shader_detail_quality==0?.7:ringSettings.shader_detail_quality==1?1:ringSettings.shader_detail_quality==2?1.5:2;
+        material.SetShaderParameter("detail_distance",Math.Max(32,settings.Get("detail_distance").AsDouble()*detailQuality));
         using var arrays = new GArray(); arrays.Resize((int)Mesh.ArrayType.Max);
         // Use the same row-major positions and clockwise winding as the
         // production ring topology. The previous quad faced DOWN, so the
@@ -74,19 +156,19 @@ public static class TerrainShaderPreparation
         gridArrays[(int)Mesh.ArrayType.Index]=arrays[(int)Mesh.ArrayType.Index];
         using var gridMesh=new ArrayMesh();gridMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,gridArrays);
         gridMesh.SurfaceSetMaterial(0,gridMaterial);
-        // Keep the real cave shader Resource alive across startup/world handoff.
-        // Tiny placeholder texture arrays exercise the same shader pipeline,
-        // without loading the full cave palette just to compile it.
-        var caveConfiguration=GD.Load<Resource>("res://config/caves/cave_settings.tres");
-        bool cavesEnabled=caveConfiguration.Get("enabled").AsBool();
+        // Keep the same actual cave palette as live cell publication. A
+        // different sampler format defeats first-draw preparation on GL.
         var caveShader=cavesEnabled?GD.Load<Shader>("res://shaders/default_cave_rock.gdshader"):null;
         using var caveMaterial=new ShaderMaterial{Shader=caveShader};
         using var caveMesh=new ArrayMesh();
         using var caveArrays=new GArray();caveArrays.Resize((int)Mesh.ArrayType.Max);
         if(caveShader is not null)
         {
-            caveMaterial.SetShaderParameter("cave_rock_colors",bank);
-            caveMaterial.SetShaderParameter("cave_rock_normals",bank);
+            var colors=GD.Load<Resource>("res://materials/cave_colors.tres");
+            var normals=GD.Load<Resource>("res://materials/cave_normals.tres");
+            caveMaterial.SetShaderParameter("cave_rock_colors",colors);
+            caveMaterial.SetShaderParameter("cave_rock_normals",normals);
+            keepBanks.Add(colors);keepBanks.Add(normals);
             caveArrays[(int)Mesh.ArrayType.Vertex]=arrays[(int)Mesh.ArrayType.Vertex];
             caveArrays[(int)Mesh.ArrayType.Normal]=arrays[(int)Mesh.ArrayType.Normal];
             caveArrays[(int)Mesh.ArrayType.Color]=arrays[(int)Mesh.ArrayType.Color];
@@ -165,6 +247,15 @@ public static class TerrainShaderPreparation
                 else GD.Print($"SHADER_WARMUP {name} visible_pixels={changed} ms={(Time.GetTicksUsec()-began)/1000.0:F1}");
             }
             await Warm("terrain_packed",mesh,GeometryInstance3D.ShadowCastingSetting.On);
+            // Render with the cut flag active and an all-zero, correctly
+            // typed mask. This is the same program and texture format used
+            // for the real parent material at atomic entrance publication.
+            if(cavesEnabled)
+            {
+                material.SetShaderParameter("cave_cut_enabled",true);
+                await Warm("terrain_parent_cut",mesh,GeometryInstance3D.ShadowCastingSetting.On);
+                material.SetShaderParameter("cave_cut_enabled",false);
+            }
             await Warm("terrain_gpu_grid",gridMesh,GeometryInstance3D.ShadowCastingSetting.On);
             // A flight camera light changes the renderer's light-count
             // variant. Prepare that combination before revealing the cave.
@@ -200,8 +291,8 @@ public static class TerrainShaderPreparation
                 entranceMaterial.SetShaderParameter("cave_surface_payload",entranceTexture);
                 entranceMaterial.SetShaderParameter("cave_surface_texels",17);
                 entranceMaterial.SetShaderParameter("cave_surface_texel_mask",131071);
-                entranceMaterial.SetShaderParameter("cave_entry_colors",bank);
-                entranceMaterial.SetShaderParameter("cave_entry_normals",bank);
+                // The duplicate already carries the actual standard entry
+                // palette bound by BindStableTerrainSamplers.
                 using var entranceMesh=new ArrayMesh();
                 entranceMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,caveArrays);
                 entranceMesh.SurfaceSetMaterial(0,entranceMaterial);
@@ -217,6 +308,8 @@ public static class TerrainShaderPreparation
                     compactMesh.AddSurfaceFromArrays(Mesh.PrimitiveType.Triangles,caveArrays);
                     compactMesh.SurfaceSetMaterial(0,compactMaterial);
                     await Warm("cave_entrance_grass_coast_sun",compactMesh,GeometryInstance3D.ShadowCastingSetting.DoubleSided);
+                    if(stages["cave_entrance_grass_coast_sun"].AsGodotDictionary()["changed_center_pixels"].AsInt32()>0)
+                        MarkEntrancePrepared(grassShader);
                     using var compactImage=viewport.GetTexture().GetImage();
                     double maximum=0,sum=0;int count=0;
                     for(int y=10;y<22;y++)for(int x=10;x<22;x++)
@@ -242,6 +335,7 @@ public static class TerrainShaderPreparation
                 bool Visible(string key)=>stages[key].AsGodotDictionary()["changed_center_pixels"].AsInt32()>0;
                 entrancePrepared=Visible("cave_entrance_sun")&&(!prepareInspectionLight||Visible("cave_entrance_local_light"));
                 caveRockPrepared=Visible("cave_rock_sun")&&(!prepareInspectionLight||Visible("cave_rock_local_light"));
+                if(entrancePrepared)MarkEntrancePrepared(shader);
                 preview.Mesh=null;
             }
             // The ocean is drawn from the very first world frame, even when
@@ -251,6 +345,14 @@ public static class TerrainShaderPreparation
             {
                 bool coastal=settings.Get("rocky_coast_enabled").AsBool()||settings.Get("beaches_enabled").AsBool();
                 using var oceanMaterial=new ShaderMaterial{Shader=GD.Load<Shader>(coastal?"res://shaders/coastal_ocean.gdshader":"res://shaders/ocean.gdshader")};
+                BindStableOceanSamplers(oceanMaterial);
+                // A two-slot empty hash table exercises the mask lookup
+                // without changing the water's appearance.
+                using var emptyLookup=Image.CreateEmpty(2,1,false,Image.Format.Rgbaf);
+                emptyLookup.Fill(Colors.Transparent);
+                using var lookup=ImageTexture.CreateFromImage(emptyLookup);
+                oceanMaterial.SetShaderParameter("cave_ground_lookup",lookup);
+                oceanMaterial.SetShaderParameter("cave_ground_lookup_size",2);
                 using var oceanMesh=new PlaneMesh{Size=new Vector2(256,256),Material=oceanMaterial};
                 var ocean=new MeshInstance3D{Mesh=oceanMesh,Position=new Vector3(128,2,128),CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
                 preview.Mesh=mesh;preview.Visible=true;viewport.AddChild(ocean);
@@ -265,8 +367,10 @@ public static class TerrainShaderPreparation
                 ["cave_shader_prepared"]=caveRockPrepared,["cave_entry_shader_prepared"]=entrancePrepared, ["configured_mask"] = variants.configured_mask(settings),
                 ["draw_stages"]=stages,
                 ["seconds"] = (Time.GetTicksUsec() - start) / 1000000.0,
-                ["large_image_banks_loaded_before_preparation"] = ResourceLoader.HasCached("res://materials/terrain.tres")
+                ["large_image_banks_loaded_before_preparation"] = cachedBefore,
+                ["production_texture_formats"]=true
             });
+            tree.Root.SetMeta("terrain_shader_preparation_banks",keepBanks);
         }
         finally { if (GodotObject.IsInstanceValid(viewport)) viewport.Free(); }
         await tree.ToSignal(tree, SceneTree.SignalName.ProcessFrame);

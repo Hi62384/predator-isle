@@ -296,6 +296,10 @@ public partial class ChunkTerrain : Node3D
             else GD.PushWarning("Cave foundation disabled: " + errors);
         }
         _refresh_visible_chunks();
+        // Live terrain and cave materials now own their required texture
+        // banks. Drop the startup-only retention without freeing shared RIDs.
+        if(GetTree().Root.HasMeta("terrain_shader_preparation_banks"))
+            GetTree().Root.RemoveMeta("terrain_shader_preparation_banks");
         Mark("cave_setup_and_plan_ms");
         TerrainStartupDiagnostics.Mark("terrain streaming started", $"seed={world_seed}; workers={worker_count}; nested={nested_rings}");
         if (OS.GetCmdlineUserArgs().Contains("smoke-test"))

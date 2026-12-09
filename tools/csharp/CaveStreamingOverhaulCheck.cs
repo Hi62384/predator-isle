@@ -217,6 +217,8 @@ public partial class CaveStreamingOverhaulCheck:Node3D
         Require(compactShader is not null&&CaveSurfaceShader.IsSharedTerrain(compactShader)&&compactShader!=parentMaterial.Shader,
             "The built-in grass/coast-only entrance program was not specialized");
         var atlasBytes=atlas["bytes"].AsByteArray();
+        Require(!PredatorIsle.Rendering.TerrainShaderPreparation.IsEntrancePrepared(compactShader!),
+            "Source specialization alone incorrectly certified a rendered pipeline");
         Require(CaveSurfaceRenderer.SharedEntranceShader(parentMaterial,atlas,atlasBytes)==compactShader,
             "A grass/coast-only atlas did not select the cached specialized program");
         parentMaterial.SetShaderParameter("extension_payload_enabled",true);

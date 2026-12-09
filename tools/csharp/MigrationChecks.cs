@@ -408,9 +408,10 @@ public partial class MigrationChecks : Node
                         Require(prepared["cave_shader_prepared"].AsBool()&&prepared["cave_entry_shader_prepared"].AsBool(),
                             "Rendered flight did not actually draw the production cave and entrance warm-up meshes");
                         var stages=prepared["draw_stages"].AsGodotDictionary();
+                        Require(prepared["production_texture_formats"].AsBool(),"Warm-up did not use production sampler formats");
                         foreach(string stage in inspectionLight?
-                            new[]{"terrain_packed","terrain_gpu_grid","terrain_packed_local_light","terrain_gpu_grid_local_light"}:
-                            new[]{"terrain_packed","terrain_gpu_grid"})
+                            new[]{"terrain_packed","terrain_gpu_grid","terrain_parent_cut","terrain_packed_local_light","terrain_gpu_grid_local_light"}:
+                            new[]{"terrain_packed","terrain_gpu_grid","terrain_parent_cut"})
                             Require(stages[stage].AsGodotDictionary()["changed_center_pixels"].AsInt32()>0,
                                 "Shader warm-up did not render "+stage);
                         GD.Print("FLIGHT_SHADER_WARMUP "+Json.Stringify(stages));
@@ -432,6 +433,14 @@ public partial class MigrationChecks : Node
                     var prepared=GetTree().Root.GetMeta("terrain_shader_preparation").AsGodotDictionary();
                     Require(terrain._terrain_material.Shader==prepared["shader"].As<Shader>(),
                         "The world selected a different terrain shader than its startup warm-up");
+                    foreach(var item in new[]{("cave_surface_payload",Image.Format.Rgbaf),("cave_cut_mask",Image.Format.R8),
+                        ("flight_coverage",Image.Format.Rgbaf),("middle_coverage",Image.Format.Rgbaf),("extension_payload",Image.Format.Rgba8)})
+                    {
+                        using var reference=terrain._terrain_material.GetShaderParameter(item.Item1);
+                        var texture=reference.AsGodotObject() as ImageTexture;
+                        Require(texture is not null&&texture.GetFormat()==item.Item2,
+                            "Initial terrain material lacks the live-format sampler "+item.Item1);
+                    }
                 }
                 GD.Print($"Cave flight {seed}: live scene ready, locating generated entrance");
                 var caves=terrain.GetNode<CaveStreamer>("CaveStreaming");

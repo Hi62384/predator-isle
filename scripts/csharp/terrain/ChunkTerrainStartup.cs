@@ -147,6 +147,8 @@ public partial class ChunkTerrain
         }
         if(nested_rings){double quality=ring_settings.shader_detail_quality==0?.7:ring_settings.shader_detail_quality==1?1:ring_settings.shader_detail_quality==2?1.5:2;_terrain_material.SetShaderParameter("detail_distance",Math.Max(32,P("detail_distance")*quality));_terrain_material.SetShaderParameter("terrain_shader_quality",ring_settings.shader_detail_quality);}
         _swamp_water_material?.SetShaderParameter("ocean_level",water_level);
+        if(!authority_only)
+            TerrainShaderPreparation.BindStableTerrainSamplers(_terrain_material,cave_settings is not null&&cave_settings.Get("enabled").AsBool());
         _terrain_material.SetShaderParameter("chunk_size_metres",chunk_size);_lod_materials[0]=_terrain_material;
         for(int level=1;level<=maximum_lod;level++){var m=(ShaderMaterial)_terrain_material.Duplicate();m.SetShaderParameter("chunk_lod",(double)level);m.SetShaderParameter("chunk_size_metres",TileSpan(level));if(nested_rings&&!authority_only){InitializeFlightMask();m.SetShaderParameter("flight_cell_size",chunk_size);m.SetShaderParameter("flight_coverage",flightTexture!);m.SetShaderParameter("middle_coverage",middleTexture!);}_lod_materials[level]=m;}
     }
@@ -161,6 +163,7 @@ public partial class ChunkTerrain
         if(!B("water_enabled"))return;
         var material=new ShaderMaterial{Shader=GD.Load<Shader>(B("rocky_coast_enabled")||B("beaches_enabled")?"res://shaders/coastal_ocean.gdshader":"res://shaders/ocean.gdshader")};
         foreach(string p in new[]{"wave_height","wave_speed","water_roughness","shallow_color","deep_color"})material.SetShaderParameter(p,_settings_snapshot.Get(p));
+        TerrainShaderPreparation.BindStableOceanSamplers(material);
         _water=new MeshInstance3D{Name="InfiniteWater",CastShadow=GeometryInstance3D.ShadowCastingSetting.Off,Mesh=new PlaneMesh{Material=material}};AddChild(_water);
         _update_water_position();
     }

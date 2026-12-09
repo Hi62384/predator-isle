@@ -435,6 +435,24 @@ public partial class CaveSurfaceRenderer : RefCounted
         return CaveSurfaceShader.IsSharedTerrain(result)?result:shared;
     }
 
+    // Never create a new cold shared entrance program in the live
+    // publication loop. Use a previously drawn specialization if available,
+    // otherwise retain the already prepared complete program. Offline and
+    // headless parity checks still exercise every source-group variant.
+    internal static Shader PreparedEntranceShader(ShaderMaterial parent,D atlas,byte[] bytes)
+    {
+        if(DisplayServer.GetName()=="headless")return SharedEntranceShader(parent,atlas,bytes);
+        var shared=parent.Shader;
+        int key=EntranceVariantKey(parent,atlas,bytes,false);
+        var original=CaveSurfaceShader.OriginalTerrain(shared);
+        if(key<0||!TryBuiltInTerrainMask(original,out int configured))return shared;
+        bool extensions=(key&128)!=0;
+        int mask=configured&((key&127)|128|(extensions?65280:0));
+        if(mask==configured||!entranceTerrainVariants.TryGetValue((mask,!extensions),out var cached))return shared;
+        var candidate=CaveSurfaceShader.SharedTerrain(cached);
+        return TerrainShaderPreparation.IsEntrancePrepared(candidate)?candidate:shared;
+    }
+
     internal static void ApplyEntranceShader(ShaderMaterial material,ShaderMaterial source,Shader selected)
     {
         if(material.Shader==selected)return;
@@ -527,7 +545,7 @@ public partial class CaveSurfaceRenderer : RefCounted
             bool common=interior.GetMeta("cave_common_projection",true).AsBool();
             if(shared)
             {
-                var selected=SharedEntranceShader(original,atlas,atlasBytes);
+                var selected=PreparedEntranceShader(original,atlas,atlasBytes);
                 ApplyEntranceShader(template,original,selected);
                 if(trace)GD.Print($"CAVE_ENTRANCE_VARIANT cell={key} source={id} compact={selected!=original.Shader} land_mask={variant&127} extensions={(variant&128)!=0}");
                 template.SetShaderParameter("cave_surface_enabled",true);
