@@ -14,6 +14,17 @@ internal static class CaveEntranceInterestChecks
 {
     internal static void Run(Action<bool,string> require)
     {
+        require(CaveStreamer.DeferInitialEntranceForecast(false,true,true)&&
+            !CaveStreamer.DeferInitialEntranceForecast(true,true,true)&&
+            !CaveStreamer.DeferInitialEntranceForecast(false,false,true)&&
+            !CaveStreamer.DeferInitialEntranceForecast(false,true,false),
+            "Directional forecasts must yield only to a nearby unpublished entrance in preparation");
+        require(!CaveStreamer.CanSpeculateSuccessor(false,false,false),
+            "A speculative successor may consume the first entrance's ground-cut lane");
+        require(CaveStreamer.CanSpeculateSuccessor(false,true,false)&&
+            CaveStreamer.CanSpeculateSuccessor(false,false,true)&&
+            CaveStreamer.CanSpeculateSuccessor(true,false,false),
+            "A ready ground path or existing committed cut unnecessarily disables successor overlap");
         using var host=new ChunkTerrain{nested_rings=false};
         using var stream=new CaveStreamer{configuration=GD.Load<Resource>("res://config/caves/cave_settings.tres"),host=host};
         try
