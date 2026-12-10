@@ -120,6 +120,21 @@ internal static class CaveWalkableNetworkChecks
             }
         }
         require(flat==10&&sloped>0&&admitted>=11,"Walkable networks disappeared from dry landscapes");
+        // A tunnel with no dissolved-volume primitive must still refine its
+        // finite support crossings. Verify the actual collision and exercise
+        // the code path even when the regional collapse lottery is false.
+        using(var onlyTunnel=new CaveField{maximum_depth=-1000,minimum_roof=10,
+            height=Callable.From<double,double,double>((x,z)=>120)})
+        {
+            var a=new Vector3(11304,-16.125f,-3960);var b=a+new Vector3(26,3.7f,22);
+            require(onlyTunnel.append_feature(a,b,new Vector2(4,8),6,1),"Ordinary walking support fixture rejected");
+            var edge=new D{["from"]="ordinary-support-a",["to"]="ordinary-support-b",["points"]=new[]{a,b},
+                ["half_width"]=4,["headroom"]=8,["entrance"]=false};
+            using var mesher=new CaveMesher{SmoothSurface=true};
+            mesher.build(onlyTunnel,new Vector3I(Mathf.FloorToInt(a.X/64),-1,Mathf.FloorToInt(a.Z/64)),2);
+            require(mesher.GeologicalRefinementEvaluations>0,"Ordinary support still uses unrefined zero crossings");
+            evidence.Add(CaveTraversalMeshChecks.Run(onlyTunnel,new[]{edge},.2,require,diagnoseFacets:true));
+        }
         // Exact world/seed that exposed a 33.4% entrance collision facet.
         // Do not let a rejected region silently remove the regression case.
         using(var keeper=new TerrainBenchmarkResources())

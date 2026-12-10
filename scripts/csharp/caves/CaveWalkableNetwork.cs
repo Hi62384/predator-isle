@@ -33,6 +33,7 @@ public partial class CaveNetwork
             if(heightSamples.Count<32768)heightSamples[p]=value;
             return value;
         }
+        var cachedHeight=Callable.From<double,double,double>((x,z)=>H(new Vector2((float)x,(float)z)));
         bool Dry(Vector2 p,double clearance)
         {
             double ground=H(p),waterHeight=Water(p.X,p.Y);
@@ -104,7 +105,23 @@ public partial class CaveNetwork
         }
         D Solve(D from,D to,Vector2[] control,bool entrance)
         {
-            var path=curve(control);
+            Vector2[] path;
+            if(entrance&&control.Length==2)
+            {
+                var start=control[0];var finish=control[1];
+                int stations=Math.Max(2,(int)Math.Ceiling(start.DistanceTo(finish)/6.0));
+                path=new Vector2[stations+1];
+                // Straight access corridors use a single horizontal axis and
+                // evenly spaced stations. Do not accumulate rounded cubic
+                // interpolation errors at large world coordinates.
+                for(int i=0;i<=stations;i++)
+                {
+                    double t=(double)i/stations;
+                    path[i]=new Vector2((float)(start.X+((double)finish.X-start.X)*t),
+                        (float)(start.Y+((double)finish.Y-start.Y)*t));
+                }
+            }
+            else path=curve(control);
             if(path.Any(p=>!Inside(p,24)))return new();
             var cover=Array.Empty<float>();
             if(entrance)
@@ -122,7 +139,7 @@ public partial class CaveNetwork
             }
             double reserve=Number(_active_context,"planning_depth_reserve");
             var a=from["point"].AsVector3();var b=to["point"].AsVector3();
-            var solved=Solver is RouteSolver native?native.solve(path,height,half_width,headroom,minimum_roof,
+            var solved=Solver is RouteSolver native?native.SolveWalking(path,cachedHeight,half_width,headroom,minimum_roof,
                 CaveDepthLimit.Reserve(max_depth,reserve),grade,a.Y,b.Y,cover,entrance?0:flat_radius,flat_radius):
                 Solver.Call("solve",path,height,half_width,headroom,minimum_roof,CaveDepthLimit.Reserve(max_depth,reserve),
                     grade,a.Y,b.Y,cover,entrance?0:flat_radius,flat_radius).AsGodotDictionary();
@@ -179,10 +196,17 @@ public partial class CaveNetwork
         D landing=new();
         // Search a bounded deterministic cohort. Prefer facing rising ground
         // so entries appear as hillside portals rather than long surface pits.
-        for(int attempt=0;attempt<48&&landing.Count==0;attempt++)
+        // The original annulus can miss a dry island, valley or side of a
+        // mountain. The second bounded cohort covers the remainder of the
+        // region deterministically, without admitting a flooded entrance.
+        for(int attempt=0;attempt<84&&landing.Count==0;attempt++)
         {
             yield return "walkable-entrance";
-            var p=center+Dir(heading+attempt*2.399963229728653)*(float)(170+R(81100+attempt)*380);
+            int grid=attempt-48;
+            var p=attempt<48
+                ?center+Dir(heading+attempt*2.399963229728653)*(float)(170+R(81100+attempt)*380)
+                :origin+new Vector2(120+(grid%6+(float)R(81700+grid)*.6f+.2f)*216,
+                    120+(grid/6+(float)R(81800+grid)*.6f+.2f)*216);
             if(!Inside(p,100)||!Dry(p,10))continue;
             double inward=Math.Atan2(center.Y-p.Y,center.X-p.X);
             var directions=Enumerable.Range(0,7).Select(i=>inward+(i-3)*.38)
@@ -197,7 +221,12 @@ public partial class CaveNetwork
                 double depth=Math.Max(minimum_roof+18,25+R(81300+attempt)*8);
                 float run=AccessRun(depth,R(81200+attempt)*64);
                 var q=p+axis*run;
-                var target=Room(q,lip-depth,1);
+                // Keep the same desired underground cover, but allow a
+                // rising hillside to host a dry near-level walking entrance.
+                // The room solver and every route station still enforce the
+                // hard roof, slope and absolute bed constraints.
+                double desiredFloor=Math.Min(lip-2,Math.Max(lip-depth,H(q)-depth));
+                var target=Room(q,desiredFloor,1);
                 if(target.Count==0)continue;
                 var access=Solve(entry,target,new[]{p,q},true);
                 if(access.Count==0)continue;
@@ -215,13 +244,15 @@ public partial class CaveNetwork
             var a=parent["point"].AsVector3();var p=Xz(a);
             // Try a winding reach first, then a straight reach if its curved
             // support/roof envelope cannot be admitted. Never publish half a route.
-            for(int attempt=0;attempt<10;attempt++)
+            for(int attempt=0;attempt<14;attempt++)
             {
                 double turn=attempt==0?0:((attempt+1)/2)*(attempt%2==0?-1:1)*.43;
-                var axis=Dir(direction+turn);float length=(float)(Math.Max(deep?320:150,Math.Abs(descent)/(grade*.8)+flat_radius*2+12)
-                    +R(82500+index*17+attempt)*(deep?140:90));
+                var axis=Dir(direction+turn);
+                double drop=!deep&&attempt>=10?Math.Min(descent,6):descent;
+                float length=(float)(Math.Max(deep?320:attempt>=10?96:150,Math.Abs(drop)/(grade*.8)+flat_radius*2+12)
+                    +R(82500+index*17+attempt)*(deep?140:attempt>=10?35:90));
                 var q=p+axis*length;if(!Inside(q,60))continue;
-                var target=Room(q,a.Y-descent, index);if(target.Count==0)continue;
+                var target=Room(q,a.Y-drop, index);if(target.Count==0)continue;
                 var targetPoint=target["point"].AsVector3();
                 if(nodes.Any(raw=>{var n=raw.AsGodotDictionary();var v=n["point"].AsVector3();
                     return Xz(v).DistanceTo(q)<70&&Math.Abs(v.Y-targetPoint.Y)<Math.Max(30,headroom+20);}))continue;

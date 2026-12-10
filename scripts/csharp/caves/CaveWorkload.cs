@@ -227,7 +227,7 @@ public partial class CaveWorkload : RefCounted
     internal static string EntrancePath(Vector3 mouth) => $"res://data/caves/entrance_{Mathf.RoundToInt(mouth.X)}_{Mathf.RoundToInt(mouth.Z)}.res";
     // Revision 2 uses the canonical clamped empty-bin portal field for
     // both CPU extraction and GPU frontier parity. Reject old baked cells.
-    internal const int EntranceGeometryRevision=4;
+    internal const int EntranceGeometryRevision=5;
     internal static bool HasCurrentEntranceGeometry(Resource resource)
     {
         var revision=resource.GetMeta("geometry_revision",0);

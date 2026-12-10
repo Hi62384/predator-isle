@@ -1025,10 +1025,25 @@ public partial class CaveStreamer : Node3D
         if(trace && Time.GetTicksUsec()-collectStart>12000)
             GD.Print($"Cave completed jobs took {(Time.GetTicksUsec()-collectStart)/1000.0:F1} ms");
         ulong begin=Time.GetTicksUsec();
-        if(host!.Get("upload_budget_ms").AsDouble()>0)CompleteCellUpload();
+        bool firstEntrancePending=initialUpload is not null&&_surface_transaction?.committed!=true&&!wasUnderground;
+        bool UrgentInterior(Vector3I key)=>TraversalCell(key,_protected_point)||TraversalCell(key,_surface_interest);
+        if(host!.Get("upload_budget_ms").AsDouble()>0&&(!firstEntrancePending||cellUpload is null||UrgentInterior(cellUploadKey)))
+            CompleteCellUpload();
         while(cellUpload==null&&_ready.Count>0&&host!.Get("upload_budget_ms").AsDouble()>0)
         {
-            var data=_ready[0].AsGodotDictionary();_ready.RemoveAt(0);var key=data["key"].AsVector3I();if(!_wanted.ContainsKey(key)||_cells.ContainsKey(key)||initialUpload?.CellKeys.Contains(key)==true)continue;
+            int readyIndex=0;
+            if(firstEntrancePending)
+            {
+                // Already completed speculative interior products stay in
+                // the bounded ready queue; the hidden mouth owns the main
+                // thread's upload work until it can publish. Never defer the
+                // cell physically occupied by either protected actor.
+                readyIndex=-1;
+                for(int i=0;i<_ready.Count;i++)
+                    if(UrgentInterior(_ready[i].AsGodotDictionary()["key"].AsVector3I())){readyIndex=i;break;}
+                if(readyIndex<0)break;
+            }
+            var data=_ready[readyIndex].AsGodotDictionary();_ready.RemoveAt(readyIndex);var key=data["key"].AsVector3I();if(!_wanted.ContainsKey(key)||_cells.ContainsKey(key)||initialUpload?.CellKeys.Contains(key)==true)continue;
             if(!data["valid"].AsBool()){last_error="Cave worker field compilation rejected";continue;}
             var arrays=data["arrays"].AsGodotArray();var features=Get(data,"features",new A()).AsGodotArray();var frontiers=Get(data,"frontiers",new D()).AsGodotDictionary();
             if(arrays.Count==0&&features.Count==0&&frontiers.Count==0)
@@ -2739,7 +2754,19 @@ public partial class CaveStreamer : Node3D
         // current cave. Do not suppress the only directional terrain-mouth
         // prewarm in that case; the previous above-ground gate was the reason
         // such exits waited until the player crossed the opening.
-        if(!Teleport && _bundle.Count>0 && flightLead.LengthSquared()>100*100 &&
+        bool immediateUnpublished=false;
+        if(!Teleport&&flightLead.LengthSquared()>100*100)
+            foreach(var raw in Get(_bundle,"entrances",new A()).AsGodotArray())
+            {
+                var entry=raw.AsGodotDictionary();var mouth=entry["point"].AsVector3();
+                if(new Vector2(mouth.X-point.X,mouth.Z-point.Z).LengthSquared()>128f*128f)continue;
+                if(!MouthColumns(entry).Keys.All(_surface_columns.ContainsKey))
+                {immediateUnpublished=true;break;}
+            }
+        // The predictive fast-flight branch previously bypassed the nearby
+        // planner's nearest-mouth priority. Do not start a remote entrance
+        // when an uncommitted mouth is already under the player.
+        if(!immediateUnpublished&&!Teleport && _bundle.Count>0 && flightLead.LengthSquared()>100*100 &&
             now-lastFlightEntranceCheck>=100000)
         {
             lastFlightEntranceCheck=now;

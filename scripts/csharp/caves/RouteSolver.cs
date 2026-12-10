@@ -17,6 +17,18 @@ public partial class RouteSolver : RefCounted
     public D solve(Vector2[] stations, Callable surface, double half_width, double headroom, double roof,
         double maximum_depth, double grade, double start_floor, double end_floor, float[]? cover,
         double flat_start_metres, double flat_end_metres)
+        => SolveCore(stations,surface,half_width,headroom,roof,maximum_depth,grade,start_floor,end_floor,cover,
+            flat_start_metres,flat_end_metres,false);
+
+    internal D SolveWalking(Vector2[] stations,Callable surface,double half_width,double headroom,double roof,
+        double maximum_depth,double grade,double start_floor,double end_floor,float[] cover,
+        double flat_start_metres,double flat_end_metres)
+        => SolveCore(stations,surface,half_width,headroom,roof,maximum_depth,grade,start_floor,end_floor,cover,
+            flat_start_metres,flat_end_metres,true);
+
+    private D SolveCore(Vector2[] stations,Callable surface,double half_width,double headroom,double roof,
+        double maximum_depth,double grade,double start_floor,double end_floor,float[]? cover,
+        double flat_start_metres,double flat_end_metres,bool terrainAwareEntrance)
     {
         var reject = new D { ["valid"] = false, ["points"] = System.Array.Empty<Vector3>(), ["reason"] = "invalid_input" };
         D Reject(string reason) { reject["reason"] = reason; return reject; }
@@ -78,8 +90,11 @@ public partial class RouteSolver : RefCounted
             double t = Math.Clamp((cumulative[i] - flat_start_metres) / (length - flat_start_metres - flat_end_metres), 0, 1);
             double desired = start_floor + (end_floor - start_floor) * (t * t * (3 - 2 * t)), low = lower[i], high = upper[i];
             // Descend under the lip promptly, even when the access route is hundreds of metres long.
-            if (cover.Length > 0 && cover[0] == 0)
+            if (!terrainAwareEntrance && cover.Length > 0 && cover[0] == 0)
                 desired = Math.Min(desired, start_floor - Math.Min(cumulative[i] * grade, headroom + roof));
+            // A rising hillside can supply the roof instead of forcing the
+            // access floor below sea/lake level. The same strict propagated
+            // cover envelope still chooses the maximum admissible elevation.
             if (i > 0) { low = Math.Max(low, previous - distances[i] * grade); high = Math.Min(high, previous + distances[i] * grade); }
             if (low > high + .0000001) return Reject("selected_floor_envelope_empty");
             double floor = Math.Clamp(desired, low, Math.Max(low, high)); points[i] = new(stations[i].X, (float)floor, stations[i].Y);
