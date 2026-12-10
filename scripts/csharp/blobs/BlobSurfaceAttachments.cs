@@ -58,19 +58,19 @@ public partial class BlobSurfaceAttachments : RefCounted
             var parent=features[Math.Max(f["parent"].AsInt32(),0)].AsGodotDictionary();string type=f["feature_type"].AsString();var points=f["points"].AsGodotArray();
             if(Get(f,"surface_organ",false).AsBool())
             {
-                var expected=points[0].AsVector3();var seat=nearest(expected);var radii=f["radii"].AsVector3();var basis=f["surface_basis"].AsBasis();
+                var expected=points[0].AsVector3();var organSeat=nearest(expected);var radii=f["radii"].AsVector3();var basis=f["surface_basis"].AsBasis();
                 // No floating eyes or teeth when another mass covers a face.
-                if(seat.Count==0||seat["owner"].AsInt32()!=parent["id"].AsInt32()||
-                    seat["distance"].AsDouble()>Math.Max(size*.06,radii.X*.8f)||
-                    seat["normal"].AsVector3().Dot(basis.Z)<.15f)
+                if(organSeat.Count==0||organSeat["owner"].AsInt32()!=parent["id"].AsInt32()||
+                    organSeat["distance"].AsDouble()>Math.Max(size*.06,radii.X*.8f)||
+                    organSeat["normal"].AsVector3().Dot(basis.Z)<.15f)
                 {
                     f["omitted"]=true;f["omission_reason"]="Facial organ is occluded or has no safe visible seat";continue;
                 }
-                var center=seat["point"].AsVector3()-basis.Z*radii.Z*.32f+
+                var center=organSeat["point"].AsVector3()-basis.Z*radii.Z*.32f+
                     basis.Y*radii.Y*f["organ_direction"].AsInt32()*.45f;
                 f["center"]=center;points[0]=center;points[1]=center+basis.Z*radii.Z;
-                f["root_color"]=seat["color"];f["root_tissue"]=seat["tissue"];
-                f["surface_attachment"]=new D{["point"]=seat["point"],["normal"]=seat["normal"],["triangle"]=seat["triangle"],["burial"]=radii.Z*.32f};
+                f["root_color"]=organSeat["color"];f["root_tissue"]=organSeat["tissue"];
+                f["surface_attachment"]=new D{["point"]=organSeat["point"],["normal"]=organSeat["normal"],["triangle"]=organSeat["triangle"],["burial"]=radii.Z*.32f};
                 corrected++;continue;
             }
             if(parent.ContainsKey("points")&&(type is "gripping_digit" or "sensory_bulb"))
