@@ -65,6 +65,13 @@ internal sealed class BlobContactFeedback
         if(cloud is null&&activePools<GlobalPoolLimit)Allocate();
         if(cloud is null)return false;Burst(contact);return true;
     }
+    internal bool TryDripImpact(Vector3 location)
+    {
+        var contact=Surface(location,.15f,false);
+        if(location.Y>contact.Position.Y+.025f)return false;
+        if(actor.effects_enabled){if(cloud is null&&activePools<GlobalPoolLimit)Allocate();if(cloud is not null)Burst(contact,true);}
+        return true;
+    }
     internal int ActiveMarks=>marks.FindAll(mark=>mark.Node.Visible).Count;
     internal static bool IsWaterContact(bool enabled,float water,float ground,float contactHeight)
         =>enabled&&float.IsFinite(water)&&float.IsFinite(ground)&&float.IsFinite(contactHeight)&&water>ground+.025f&&contactHeight<=water+.45f;
@@ -132,8 +139,7 @@ internal sealed class BlobContactFeedback
     }
     private void Allocate()
     {
-        using var material=new StandardMaterial3D{VertexColorUseAsAlbedo=true,Roughness=.32f};
-        using var sphere=new SphereMesh{Radius=1,Height=2,RadialSegments=6,Rings=3,Material=material};
+        using var sphere=BlobEffectMeshes.Droplet();
         using var mesh=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,UseColors=true,Mesh=sphere,
             InstanceCount=DropLimit,VisibleInstanceCount=0};
         cloud=new MultiMeshInstance3D{Multimesh=mesh,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off,Name="BiologicalContactDrops"};
@@ -148,17 +154,17 @@ internal sealed class BlobContactFeedback
         }
     }
     private float R(float a,float b)=>a+(float)random.NextDouble()*(b-a);
-    private void Burst(Contact hit)
+    private void Burst(Contact hit,bool drip=false)
     {
-        int amount=hit.Water?10:hit.Drag?5:8;
+        int amount=drip?2:hit.Water?10:hit.Drag?5:8;
         for(int i=0;i<DropLimit&&amount>0;i++)
         {
             if(drops[i].Life>0)continue;
             float angle=R(0,MathF.Tau);var side=new Vector3(MathF.Cos(angle),0,MathF.Sin(angle));
-            bool dust=!hit.Water&&amount%3==0;
+            bool dust=false;
             drops[i]=new Drop{Position=hit.Position+hit.Normal*.065f,Plane=hit.Position,Normal=hit.Normal,
                 Velocity=side*R(.35f,1.6f)*hit.Strength+hit.Normal*R(.55f,hit.Water?2.4f:1.25f),
-                Life=dust?R(.35f,.7f):R(.6f,1.1f),Size=R(.012f,hit.Water?.036f:.041f),
+                Life=dust?R(.35f,.7f):R(.6f,1.1f),Size=R(.016f,hit.Water?.046f:.042f),
                 Water=hit.Water,Dust=dust};
             amount--;
         }
@@ -166,7 +172,7 @@ internal sealed class BlobContactFeedback
         var mark=marks[nextMark++%marks.Count];mark.Age=0;mark.Duration=hit.Water?1.35:5.5+hit.Strength*2;
         mark.Point=hit.Position+hit.Normal*(hit.Water?.016f:.023f);
         var x=Vector3.Right-hit.Normal*hit.Normal.X;if(x.LengthSquared()<.1f)x=Vector3.Forward-hit.Normal*hit.Normal.Dot(Vector3.Forward);
-        x=x.Normalized();var z=x.Cross(hit.Normal).Normalized();float size=.35f+hit.Strength*(hit.Water?.75f:.45f);
+        x=x.Normalized();var z=x.Cross(hit.Normal).Normalized();float size=drip?.13f:.35f+hit.Strength*(hit.Water?.75f:.45f);
         mark.Orientation=new Basis(x*size,hit.Normal,z*size*(hit.Drag?1.55f:1));
         mark.Material.SetShaderParameter("water_ripple",hit.Water);mark.Material.SetShaderParameter("variation",R(0,100));
         mark.Material.SetShaderParameter("age",0f);mark.Node.GlobalTransform=new Transform3D(mark.Orientation,mark.Point);mark.Node.Visible=true;
@@ -193,9 +199,9 @@ internal sealed class BlobContactFeedback
                 if(drop.Position.Y<=surface+.025f){drop.Life=0;continue;}
             }
             float size=drop.Size*(drop.Dust?Math.Clamp(drop.Life*2,.2f,1):1);
-            var scale=new Vector3(size,size*(drop.Dust?.85f:1.6f),size);
-            mesh.SetInstanceTransform(active,new Transform3D(Basis.Identity.Scaled(scale),actor.ToLocal(drop.Position)));
-            mesh.SetInstanceColor(active,drop.Water?new Color(.50f,.55f,.61f):drop.Dust?new Color(.24f,.21f,.25f):new Color(.14f,.08f,.17f));
+            float stretch=1.1f+Math.Min(drop.Velocity.Length()*.33f,1.4f);
+            mesh.SetInstanceTransform(active,new Transform3D(BlobEffectMeshes.VelocityBasis(-drop.Velocity,size/MathF.Sqrt(stretch),size*stretch),actor.ToLocal(drop.Position)));
+            mesh.SetInstanceColor(active,drop.Water?new Color(.74f,.78f,.83f):new Color(.45f,.40f,.46f));
             active++;
         }
         mesh.VisibleInstanceCount=active;ActiveDrops=active;

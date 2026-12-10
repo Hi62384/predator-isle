@@ -48,6 +48,7 @@ public partial class BlobOrganism : CharacterBody3D
     private BlobBiologicalAudio? biologicalAudio;
     private double poseUploadAccumulator;
     public int biological_emitters=>livingEffects?.ActiveCount??0;
+    internal int DetachedSalivaCount=>livingEffects?.VisibleDropCount??0;
     private BlobLivingEffects? livingEffects;
     private float materialDetail=1;
     private Texture2DArray? tissueTexture;
@@ -106,9 +107,9 @@ public partial class BlobOrganism : CharacterBody3D
         contacts.configure(this,Rig["chains"].AsGodotArray());set_locomotion(locomotion);UpdateUniforms();
         if(anatomy["stages"].AsGodotArray()[^1].AsGodotDictionary()["pass"].AsInt32()==7)
         {
-            livingEffects=new BlobLivingEffects(this,bodyMesh);
+            livingEffects=new BlobLivingEffects(this,data);
             contactFeedback=new BlobContactFeedback(this);
-            biologicalAudio=new BlobBiologicalAudio(this,BlobLivingEffects.SelectAnchors(bodyMesh));
+            biologicalAudio=new BlobBiologicalAudio(this,BlobLivingEffects.SelectAnchors(data));
         }
     }
     private ShaderMaterial MakeMaterial(bool membrane)

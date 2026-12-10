@@ -312,8 +312,10 @@ public partial class BlobVisualChecks : Node
                         actor.UpdateUniforms();camera.Position=target+direction*Math.Min(bounds.Size.Length()+3,20);
                         for(int i=0;i<20;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                         await Capture(viewport,"seed-26-animated");
-                        var anchors=BlobLivingEffects.SelectAnchors(body);
+                        var anchors=BlobLivingEffects.SelectAnchors(data);
                         if(anchors.Count>0)Require(actor.biological_emitters>0&&actor.biological_emitters<=3,"Biological effects were not created within the per-blob budget");
+                        foreach(var node in actor.body.GetChildren().OfType<MeshInstance3D>())Require(node.Mesh is not SphereMesh,"A legacy spherical biological particle survived");
+                        Require(actor.DetachedSalivaCount<=8,"Detached fluid drops exceeded the per-blob budget");
                         // A controlled displacement on the real actor exercises the
                         // contact observer, pooled particles, marks and audio. It is
                         // a flat-lab fixture, not a terrain locomotion benchmark.
@@ -338,7 +340,7 @@ public partial class BlobVisualChecks : Node
                         Require(actor.contact_effect_count==0&&actor.ContactFeedback.ActiveMarks==0,"Disabling contact effects left live pooled resources");
                         actor.SetProcess(true);
                         for(int i=0;i<3;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
-                        Require(actor.biological_emitters==0,"Disabling biological effects did not release emitters");
+                        Require(actor.biological_emitters==0&&actor.DetachedSalivaCount==0,"Disabling biological effects did not release emitters");
                     }
                 }
                 finally{actor.Free();}

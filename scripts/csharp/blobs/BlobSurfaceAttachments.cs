@@ -89,7 +89,7 @@ public partial class BlobSurfaceAttachments : RefCounted
             }
             if(type is "vascular_trunk" or "vascular_branch" or "capillary" or "anatomical_fold" or "eyelid" or "face_transition")continue;
             var seat=nearest(points[0].AsVector3());if(seat.Count==0){failures.Add("No supporting surface for feature "+f["id"].AsInt64());continue;}
-            double burial=f["radii"].AsVector3().X*.65;var root=seat["point"].AsVector3()-seat["normal"].AsVector3()*(float)f["radii"].AsVector3().X*.65f;var displacement=root-points[0].AsVector3();
+            double burial=f["radii"].AsVector3().X*.84;var root=seat["point"].AsVector3()-seat["normal"].AsVector3()*(float)burial;var displacement=root-points[0].AsVector3();
             if(displacement.Length()>size*1.3){failures.Add("Feature "+f["id"].AsInt64()+" is outside its parent surface");continue;}
             for(int i=0;i<points.Count;i++){double t=(double)i/Math.Max(points.Count-1,1);points[i]=points[i].AsVector3()+displacement*(float)(1-t)*(float)(1-t);}
             f["center"]=points[0];f["surface_attachment"]=new D{["point"]=seat["point"],["normal"]=seat["normal"],["triangle"]=seat["triangle"],["burial"]=burial};f["root_color"]=seat["color"];f["root_tissue"]=seat["tissue"];corrected++;

@@ -88,10 +88,30 @@ public partial class BlobOrganismPipeline
         for(int i=0;i<points.Length;i++)
         {
             var tangent=(points[Math.Min(i+1,points.Length-1)]-points[Math.Max(i-1,0)]).Normalized();var axis=previousAxis-tangent*previousAxis.Dot(tangent);if(axis.LengthSquared()<.01){axis=tangent.Cross(Vector3.Up);if(axis.LengthSquared()<.01)axis=tangent.Cross(Vector3.Right);}axis=axis.Normalized();previousAxis=axis;double t=(double)i/Math.Max(points.Length-1,1);if(bound.Length>0){var frame=Frames.frame(bound,axes,t);axis=frame.X;tangent=frame.Z;}
-            for(int j=0;j<sides;j++){double angle=j*Math.Tau/sides;var normal=axis.Rotated(tangent,(float)angle);double radius=radii[i];if(Is(kind,"major_vine","vine_branch","root_curtain","facial_drape"))radius*=1-.8*Smooth(.78,1,t);double organic=1+.055*Math.Sin(angle*3+t*8+N(f,"id"))*Math.Sin(t*Math.PI)+.035*Math.Sin(t*23+N(f,"id"))*Math.Sin(t*Math.PI);if(Is(kind,"muscular_limb","jointed_limb","vestigial_limb","gripping_digit","gripping_palm")){double joint=Math.Exp(-Math.Pow((t-.5)*6,2));organic+=joint*.075*Math.Sin(t*56+Math.Sin(angle*3)*.85)+.13*Math.Sin(t*Math.PI)*Math.Cos(angle*2+N(f,"id"));if(kind is "muscular_limb" or "vestigial_limb"){double bulge=Math.Exp(-Math.Pow((t-.22)*5,2))+.62*Math.Exp(-Math.Pow((t-.73)*6,2));organic+=bulge*.17*(.65+.35*Math.Cos(angle*2+N(f,"id")));}}var radial=normal*(float)radius*(float)organic;if(B(f,"ribbon"))radial=axis*(float)Math.Cos(angle)*radii[i]*2.2f+tangent.Cross(axis)*(float)Math.Sin(angle)*radii[i]*.3f;AppendVertex(mesh,points[i]+radial,normal,f,t,materials);if(i<points.Length-1){int a=i*sides+j,b=i*sides+(j+1)%sides;mesh.Tri(a,b,a+sides,b,b+sides,a+sides);}}
+            for(int j=0;j<sides;j++){double angle=j*Math.Tau/sides;var normal=axis.Rotated(tangent,(float)angle);double radius=radii[i];if(f.ContainsKey("surface_attachment")&&!B(f,"surface_organ"))radius*=1+.34*(1-Smooth(.02,.23,t));if(Is(kind,"major_vine","vine_branch","root_curtain","facial_drape"))radius*=1-.8*Smooth(.78,1,t);double organic=1+.055*Math.Sin(angle*3+t*8+N(f,"id"))*Math.Sin(t*Math.PI)+.035*Math.Sin(t*23+N(f,"id"))*Math.Sin(t*Math.PI);if(Is(kind,"muscular_limb","jointed_limb","vestigial_limb","gripping_digit","gripping_palm")){double joint=Math.Exp(-Math.Pow((t-.5)*6,2));organic+=joint*.075*Math.Sin(t*56+Math.Sin(angle*3)*.85)+.13*Math.Sin(t*Math.PI)*Math.Cos(angle*2+N(f,"id"));if(kind is "muscular_limb" or "vestigial_limb"){double bulge=Math.Exp(-Math.Pow((t-.22)*5,2))+.62*Math.Exp(-Math.Pow((t-.73)*6,2));organic+=bulge*.17*(.65+.35*Math.Cos(angle*2+N(f,"id")));}}var radial=normal*(float)radius*(float)organic;if(B(f,"ribbon"))radial=axis*(float)Math.Cos(angle)*radii[i]*2.2f+tangent.Cross(axis)*(float)Math.Sin(angle)*radii[i]*.3f;AppendVertex(mesh,points[i]+radial,normal,f,t,materials);if(i<points.Length-1){int a=i*sides+j,b=i*sides+(j+1)%sides;mesh.Tri(a,b,a+sides,b,b+sides,a+sides);}}
         }
         for(int end=0;end<2;end++){int ring=end==0?0:points.Length-1,center=mesh.Vertices.Count;var tangent=end==0?(points[1]-points[0]).Normalized():(points[^1]-points[^2]).Normalized();AppendVertex(mesh,points[ring],end==0?-tangent:tangent,f,end,materials);for(int j=0;j<sides;j++){int a=ring*sides+j,b=ring*sides+(j+1)%sides;if(end==0)mesh.Tri(center,b,a);else mesh.Tri(center,a,b);}}
         var result=mesh.Finish();result["centerline"]=(Vector3[])points.Clone();result["sides"]=sides;return result;
+    }
+    private void BlendAppendageCollar(D mesh,D feature,BlobSurfaceAttachments surface,bool materials)
+    {
+        if(!feature.TryGetValue("surface_attachment",out var value)||B(feature,"surface_organ"))return;
+        var seat=value.AsGodotDictionary();var root=seat["point"].AsVector3();
+        float radius=V(feature,"radii").X;if(radius<.008f)return;
+        var vertices=mesh["vertices"].AsVector3Array();var normals=mesh["normals"].AsVector3Array();
+        var colors=mesh["colors"].AsColorArray();var uv=mesh["uvs"].AsVector2Array();var uv2=mesh["uvs2"].AsVector2Array();var mechanics=mesh["mechanics"].AsFloat32Array();
+        for(int i=0;i<vertices.Length;i++)
+        {
+            float t=mechanics[i*4+3];
+            if(t>.30f||vertices[i].DistanceSquaredTo(root)>radius*radius*5.6f)continue;
+            using var nearest=surface.nearest(vertices[i]);if(nearest.Count==0)continue;
+            float distance=nearest["distance"].AsSingle();float gain=(float)((1-Smooth(.04,.34,t))*(1-Smooth(radius*.045,radius*.45,distance)));
+            if(gain<.01f)continue;
+            var normal=normals[i].Lerp(nearest["normal"].AsVector3(),gain*.92f).Normalized();
+            if(normal.IsFinite()&&normal.LengthSquared()>.1f)normals[i]=normal;
+            if(materials){colors[i]=colors[i].Lerp(nearest["color"].AsColor(),gain);uv2[i]=new Vector2(nearest["tissue"].AsInt32(),Math.Max(uv2[i].Y,gain));}
+        }
+        mesh["normals"]=normals;mesh["colors"]=colors;mesh["uvs2"]=uv2;
     }
     private static void AlignWinding(D mesh)
     {

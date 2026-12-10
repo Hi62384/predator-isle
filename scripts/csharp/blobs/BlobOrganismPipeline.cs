@@ -67,7 +67,7 @@ public partial class BlobOrganismPipeline : RefCounted
                 }
                 detail=Tube(curve,f,lastPass>=7);
             }
-            var vertices=detail["vertices"].AsVector3Array();if(vertices.Length==0)continue;AlignWinding(detail);var report=Integrity.clean(detail);f["mesh_integrity"]=report;if(detail["indices"].AsInt32Array().Length==0||!Closed(report)){f["omitted"]=true;f["omission_reason"]="Appendage failed closed-manifold validation";continue;}vertices=detail["vertices"].AsVector3Array();var bounds=new Aabb(vertices[0],Vector3.Zero);foreach(var point in vertices)bounds=bounds.Expand(point);f["bounds"]=bounds;appendages.Add(new D{["feature"]=f,["mesh"]=detail});
+            var vertices=detail["vertices"].AsVector3Array();if(vertices.Length==0)continue;AlignWinding(detail);var report=Integrity.clean(detail);f["mesh_integrity"]=report;if(detail["indices"].AsInt32Array().Length==0||!Closed(report)){f["omitted"]=true;f["omission_reason"]="Appendage failed closed-manifold validation";continue;}BlendAppendageCollar(detail,f,surface,lastPass>=7);vertices=detail["vertices"].AsVector3Array();var bounds=new Aabb(vertices[0],Vector3.Zero);foreach(var point in vertices)bounds=bounds.Expand(point);f["bounds"]=bounds;appendages.Add(new D{["feature"]=f,["mesh"]=detail});
         }
         if(lastPass>=7)Snapshot(7);var moment=Vector3.Zero;double totalMass=0;var rig=new D{["rolling_axis"]=Vector3.Right,["contact_zones"]=new A(),["active_legs"]=new A(),["passive_trailing"]=new A(),["roll_coupled"]=new A(),["secondary_motion_groups"]=new A(),["squish_regions"]=new A(),["collision_proxies"]=new A(),["cage"]=dna["envelope"],["bone_positions"]=new A()};
         foreach(var value in features)
