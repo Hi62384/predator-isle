@@ -50,6 +50,7 @@ public partial class BlobOrganism : CharacterBody3D
     public int biological_emitters=>livingEffects?.ActiveCount??0;
     private BlobLivingEffects? livingEffects;
     private float materialDetail=1;
+    private Texture2DArray? tissueTexture;
     public bool debug_circulation{get;set;}
     public double phase{get;set;}
     public double roll_angle{get;set;}
@@ -86,7 +87,7 @@ public partial class BlobOrganism : CharacterBody3D
         }
         locomotion=Dna["locomotion"].AsString();var core=Dna["core_radii"].AsVector3();
         for(int cell=0;cell<3;cell++)foreach(double edge in new[]{-1.0,1.0}){var target=new Vector3(0,(float)(-core.Y*.85),(float)((cell-1.0)*core.Z*.45+edge*core.Z*.24));double best=double.PositiveInfinity;int selected=0;for(int i=0;i<vertices.Length;i++){double score=vertices[i].DistanceSquaredTo(target);if(score<best){best=score;selected=i;}}bodyContactRest.Add(vertices[selected]);}
-        solver.configure(Dna,Rig,bodyMesh);AddChild(body);body.Name="DeformableShell";
+        solver.configure(Dna,Rig,bodyMesh);tissueTexture=BlobTissueLibrary.Acquire();AddChild(body);body.Name="DeformableShell";
         var coupled=EmptyGroup();var membranes=EmptyGroup();foreach(var value in appendages){var item=value.AsGodotDictionary();var f=item["feature"].AsGodotDictionary();Merge(f["tissue"].AsString()=="membrane"?membranes:coupled,item["mesh"].AsGodotDictionary());attachments.Add(new D{["feature"]=f});}
         var groups=new[]{bodyMesh,coupled,membranes};for(int index=0;index<groups.Length;index++){var group=groups[index];if(group["vertices"].AsVector3Array().Length==0)continue;var instance=MakeInstance(group,MakeMaterial(index==2));body.AddChild(instance);render_instances.Add(instance);}
         skeleton.Name="AnatomicalCage";body.AddChild(skeleton);var bones=Rig["bone_positions"].AsGodotArray();for(int i=0;i<bones.Count;i++){skeleton.AddBone($"mass_{i}");if(i>0)skeleton.SetBoneParent(i,0);var parent=i>0?bones[0].AsVector3():Vector3.Zero;skeleton.SetBoneRest(i,new Transform3D(Basis.Identity,bones[i].AsVector3()-parent));}skeleton.ResetBonePoses();
@@ -113,12 +114,13 @@ public partial class BlobOrganism : CharacterBody3D
     private ShaderMaterial MakeMaterial(bool membrane)
     {
         var mat=new ShaderMaterial{Shader=GD.Load<Shader>(membrane?"res://shaders/blob_membrane.gdshader":"res://shaders/blob_organism.gdshader")};var stages=anatomy["stages"].AsGodotArray();mat.SetShaderParameter("tissue_enabled",stages[^1].AsGodotDictionary()["pass"].AsInt32()==7);var controls=Dna["controls"].AsGodotDictionary();
-        if(membrane)mat.SetShaderParameter("translucency",controls["translucency"]);else{mat.SetShaderParameter("roughness_scale",controls["roughness"]);mat.SetShaderParameter("vein_visibility",controls["veins"]);mat.SetShaderParameter("microdetail",controls["microdetail"]);if(Dna.TryGetValue("surface_style",out var style))mat.SetShaderParameter("surface_style",style);if(Dna.TryGetValue("surface_phase",out var phase))mat.SetShaderParameter("surface_phase",phase);if(Dna.TryGetValue("surface_scale",out var scale))mat.SetShaderParameter("surface_scale",scale);}mat.SetShaderParameter("follow_through",controls["follow_through"]);mat.SetShaderParameter("wobble",controls["wobble"]);materials.Add(mat);return mat;
+        if(membrane)mat.SetShaderParameter("translucency",controls["translucency"]);else{mat.SetShaderParameter("roughness_scale",controls["roughness"]);mat.SetShaderParameter("vein_visibility",controls["veins"]);mat.SetShaderParameter("microdetail",controls["microdetail"]);if(Dna.TryGetValue("surface_style",out var style))mat.SetShaderParameter("surface_style",style);if(Dna.TryGetValue("surface_phase",out var phase))mat.SetShaderParameter("surface_phase",phase);if(Dna.TryGetValue("surface_scale",out var scale))mat.SetShaderParameter("surface_scale",scale);}if(tissueTexture is not null){mat.SetShaderParameter("tissue_patterns",tissueTexture);mat.SetShaderParameter("tissue_maps_ready",true);}
+        mat.SetShaderParameter("tissue_unit",Math.Max(.12,Dna["size"].AsDouble()));mat.SetShaderParameter("follow_through",controls["follow_through"]);mat.SetShaderParameter("wobble",controls["wobble"]);materials.Add(mat);return mat;
     }
     private MeshInstance3D MakeInstance(D data,Material material)
     {
-        var arrays=new A();arrays.Resize((int)Mesh.ArrayType.Max);foreach(var pair in new[]{("vertices",Mesh.ArrayType.Vertex),("normals",Mesh.ArrayType.Normal),("indices",Mesh.ArrayType.Index),("colors",Mesh.ArrayType.Color),("uvs",Mesh.ArrayType.TexUV),("uvs2",Mesh.ArrayType.TexUV2),("anchors",Mesh.ArrayType.Custom0),("binds",Mesh.ArrayType.Custom1),("chain_binds",Mesh.ArrayType.Custom2)})arrays[(int)pair.Item2]=data[pair.Item1];
-        ulong flags=((ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)Mesh.ArrayFormat.FormatCustom0Shift)|((ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)Mesh.ArrayFormat.FormatCustom1Shift)|((ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)Mesh.ArrayFormat.FormatCustom2Shift);
+        var arrays=new A();arrays.Resize((int)Mesh.ArrayType.Max);foreach(var pair in new[]{("vertices",Mesh.ArrayType.Vertex),("normals",Mesh.ArrayType.Normal),("indices",Mesh.ArrayType.Index),("colors",Mesh.ArrayType.Color),("uvs",Mesh.ArrayType.TexUV),("uvs2",Mesh.ArrayType.TexUV2),("anchors",Mesh.ArrayType.Custom0),("binds",Mesh.ArrayType.Custom1),("chain_binds",Mesh.ArrayType.Custom2),("regions",Mesh.ArrayType.Custom3)})arrays[(int)pair.Item2]=data[pair.Item1];
+        ulong flags=((ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)Mesh.ArrayFormat.FormatCustom0Shift)|((ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)Mesh.ArrayFormat.FormatCustom1Shift)|((ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)Mesh.ArrayFormat.FormatCustom2Shift)|((ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)Mesh.ArrayFormat.FormatCustom3Shift);
         var lods=new D();var indices=data["indices"].AsInt32Array();int previous=indices.Length;
         foreach(var level in new[]{("lod_medium",.045f),("lod_far",.14f)})
         {
@@ -128,13 +130,13 @@ public partial class BlobOrganism : CharacterBody3D
         using var importer=new ImporterMesh();importer.AddSurface(Mesh.PrimitiveType.Triangles,arrays,new Godot.Collections.Array<A>(),lods,material,"anatomical_surface",flags);
         lod_count+=importer.GetSurfaceLodCount(0);var core=Dna["core_radii"].AsVector3();return new MeshInstance3D{Mesh=importer.GetMesh(),MaterialOverride=material,ExtraCullMargin=(float)(Math.Max(core.Y,core.Z)*1.5),LodBias=.8f};
     }
-    private static D EmptyGroup()=>new(){["vertices"]=Array.Empty<Vector3>(),["normals"]=Array.Empty<Vector3>(),["indices"]=Array.Empty<int>(),["colors"]=Array.Empty<Color>(),["uvs"]=Array.Empty<Vector2>(),["uvs2"]=Array.Empty<Vector2>(),["anchors"]=Array.Empty<float>(),["mechanics"]=Array.Empty<float>(),["binds"]=Array.Empty<float>(),["chain_binds"]=Array.Empty<float>(),["lod_medium"]=Array.Empty<int>(),["lod_far"]=Array.Empty<int>()};
+    private static D EmptyGroup()=>new(){["vertices"]=Array.Empty<Vector3>(),["normals"]=Array.Empty<Vector3>(),["indices"]=Array.Empty<int>(),["colors"]=Array.Empty<Color>(),["uvs"]=Array.Empty<Vector2>(),["uvs2"]=Array.Empty<Vector2>(),["anchors"]=Array.Empty<float>(),["mechanics"]=Array.Empty<float>(),["binds"]=Array.Empty<float>(),["chain_binds"]=Array.Empty<float>(),["lod_medium"]=Array.Empty<int>(),["lod_far"]=Array.Empty<int>(),["regions"]=Array.Empty<float>()};
     private static void Merge(D group,D mesh)
     {
         int offset=group["vertices"].AsVector3Array().Length;
         foreach(string level in new[]{"lod_medium","lod_far"}){var indices=mesh.TryGetValue(level,out var reduced)?reduced.AsInt32Array():mesh["indices"].AsInt32Array();group[level]=group[level].AsInt32Array().Concat(indices.Select(i=>i+offset)).ToArray();}
         foreach(string key in new[]{"vertices","normals"})group[key]=group[key].AsVector3Array().Concat(mesh[key].AsVector3Array()).ToArray();
-        group["colors"]=group["colors"].AsColorArray().Concat(mesh["colors"].AsColorArray()).ToArray();foreach(string key in new[]{"uvs","uvs2"})group[key]=group[key].AsVector2Array().Concat(mesh[key].AsVector2Array()).ToArray();foreach(string key in new[]{"anchors","mechanics","binds","chain_binds"})group[key]=group[key].AsFloat32Array().Concat(mesh[key].AsFloat32Array()).ToArray();group["indices"]=group["indices"].AsInt32Array().Concat(mesh["indices"].AsInt32Array().Select(i=>i+offset)).ToArray();
+        group["colors"]=group["colors"].AsColorArray().Concat(mesh["colors"].AsColorArray()).ToArray();foreach(string key in new[]{"uvs","uvs2"})group[key]=group[key].AsVector2Array().Concat(mesh[key].AsVector2Array()).ToArray();foreach(string key in new[]{"anchors","mechanics","binds","chain_binds","regions"})group[key]=group[key].AsFloat32Array().Concat(mesh[key].AsFloat32Array()).ToArray();group["indices"]=group["indices"].AsInt32Array().Concat(mesh["indices"].AsInt32Array().Select(i=>i+offset)).ToArray();
     }
     public override void _Process(double delta)
     {
@@ -152,6 +154,7 @@ public partial class BlobOrganism : CharacterBody3D
     {
         livingEffects?.Release();livingEffects=null;contactFeedback?.Release();contactFeedback=null;
         biologicalAudio?.Release();biologicalAudio=null;
+        if(tissueTexture is not null){BlobTissueLibrary.Release();tissueTexture=null;}
     }
     public override void _PhysicsProcess(double delta){if(simulation_enabled&&!rest_pose_enabled)simulate(delta);}
     public void simulate(double delta)

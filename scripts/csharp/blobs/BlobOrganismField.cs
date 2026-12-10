@@ -117,22 +117,22 @@ public partial class BlobOrganismPipeline
     {
         // Linear-space pigments, deliberately restricted to bruised violet and charcoal.
         // Tissue contrast is driven by anatomy, not by picking a single skin color.
-        var baseColor=new[]{new Color(.145f,.139f,.155f),new Color(.165f,.161f,.174f),
-            new Color(.104f,.100f,.119f),new Color(.154f,.132f,.162f),new Color(.120f,.108f,.135f)}
+        var baseColor=new[]{new Color(.058f,.054f,.066f),new Color(.079f,.075f,.080f),
+            new Color(.040f,.035f,.053f),new Color(.074f,.048f,.076f),new Color(.052f,.043f,.066f)}
             [Math.Clamp(dna["palette"].AsInt32(),0,4)];
         float shift=(float)N(dna,"pigment_shift");
-        baseColor=baseColor.Lerp(shift>0?new Color(.145f,.103f,.157f):new Color(.080f,.086f,.111f),Math.Abs(shift));
+        baseColor=baseColor.Lerp(shift>0?new Color(.085f,.049f,.092f):new Color(.044f,.049f,.059f),Math.Abs(shift));
         return tissue switch
         {
-            "sac"=>baseColor.Lerp(new Color(.205f,.165f,.210f),.66f),
-            "sponge"=>baseColor.Lerp(new Color(.083f,.072f,.094f),.65f),
-            "root"=>baseColor.Lerp(new Color(.145f,.115f,.140f),.52f),
+            "sac"=>baseColor.Lerp(new Color(.119f,.073f,.120f),.66f),
+            "sponge"=>baseColor.Lerp(new Color(.043f,.035f,.054f),.65f),
+            "root"=>baseColor.Lerp(new Color(.095f,.067f,.085f),.52f),
             "cavity"=>baseColor.Lerp(new Color(.015f,.010f,.021f),.86f),
-            "face"=>baseColor.Lerp(new Color(.180f,.149f,.181f),.58f),
-            "membrane"=>baseColor.Lerp(new Color(.165f,.127f,.158f),.71f),
+            "face"=>baseColor.Lerp(new Color(.090f,.077f,.085f),.58f),
+            "membrane"=>baseColor.Lerp(new Color(.105f,.064f,.100f),.71f),
             "belly"=>baseColor.Lerp(new Color(.058f,.047f,.069f),.65f),
-            "leg"=>baseColor.Lerp(new Color(.146f,.125f,.144f),.55f),
-            "cartilage"=>baseColor.Lerp(new Color(.053f,.052f,.070f),.72f),
+            "leg"=>baseColor.Lerp(new Color(.088f,.056f,.075f),.55f),
+            "cartilage"=>baseColor.Lerp(new Color(.036f,.037f,.042f),.72f),
             "vein"=>baseColor.Lerp(new Color(.040f,.019f,.055f),.82f),
             "eye"=>new Color(.022f,.017f,.032f),
             "mouth"=>new Color(.034f,.013f,.026f),

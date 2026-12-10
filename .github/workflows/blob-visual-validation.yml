@@ -2,7 +2,7 @@ name: Blob appearance and mesh validation
 
 on:
   push:
-    branches: [dev/blob-visual-diversity, dev/blob-amalgamation]
+    branches: [dev/blob-visual-diversity, dev/blob-amalgamation, dev/blob-biological-surfaces]
     paths:
       - 'scripts/csharp/blobs/**'
       - 'shaders/blob_*.gdshader'

@@ -42,6 +42,9 @@ public partial class BlobVisualChecks : Node
     }
     private void CheckBlueprintsAndFields()
     {
+        var patterns=BlobTissueLibrary.Build();Require(patterns.Length==BlobTissueLibrary.Layers&&patterns.All(p=>p.Length==BlobTissueLibrary.Resolution*BlobTissueLibrary.Resolution*4),"Tissue pattern array is incomplete");
+        Require(patterns.Select(p=>Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(p))).Distinct().Count()==patterns.Length,"Tissue patterns are not independently authored");
+        foreach(var pattern in patterns){int low=0,high=0;for(int i=0;i<pattern.Length;i+=4){if(pattern[i+2]<80)low++;if(pattern[i+2]>155)high++;}Require(low+high>pattern.Length/400,"Tissue pattern has no meaningful spatial contrast");}
         // Deterministic, non-silent, bounded PCM for every biological sound.
         foreach(var kind in Enum.GetValues<BlobBiologicalAudio.Kind>())
         {
@@ -133,6 +136,7 @@ public partial class BlobVisualChecks : Node
         Require(body["colors"].AsColorArray().Length==vertices.Length&&body["feature_ids"].AsInt32Array().Length==vertices.Length&&body["binds"].AsFloat32Array().Length==vertices.Length*4&&body["chain_binds"].AsFloat32Array().Length==vertices.Length*4,"Geometry lost vertex attributes or skin bindings");
         var uv=body["uvs"].AsVector2Array();var uv2=body["uvs2"].AsVector2Array();
         var colors=body["colors"].AsColorArray();
+        var regional=body["regions"].AsFloat32Array();Require(regional.Length==vertices.Length*4&&regional.All(v=>float.IsFinite(v)&&v>=0&&v<=1),"Body regional field buffer is invalid");
         Require(uv.Length==vertices.Length&&uv2.Length==vertices.Length&&uv.All(v=>v.IsFinite()&&v.X>=0&&v.X<=12)&&uv2.All(v=>v.IsFinite()&&v.X>=0&&v.X<=12&&v.Y>=0&&v.Y<=1),"Regional material attributes are invalid");
         Require(colors.All(c=>float.IsFinite(c.R)&&float.IsFinite(c.G)&&float.IsFinite(c.B)&&Math.Max(c.R,Math.Max(c.G,c.B))<=.30f),"Body pigment escaped the charcoal/violet palette");
         foreach(string name in new[]{"lod_medium","lod_far"})
@@ -146,6 +150,7 @@ public partial class BlobVisualChecks : Node
         {
             var entry=value.AsGodotDictionary();var mesh=entry["mesh"].AsGodotDictionary();var v=mesh["vertices"].AsVector3Array();var n=mesh["normals"].AsVector3Array();
             var binds=mesh["binds"].AsFloat32Array();var cb=mesh["chain_binds"].AsFloat32Array();var anchors=mesh["anchors"].AsFloat32Array();
+            var fields=mesh["regions"].AsFloat32Array();Require(fields.Length==v.Length*4&&fields.All(x=>float.IsFinite(x)&&x>=0&&x<=1),"Appendage lost shared regional field attributes");
             Require(binds.Length==v.Length*4&&cb.Length==v.Length*4&&anchors.Length==v.Length*4&&binds.All(float.IsFinite)&&cb.All(float.IsFinite)&&anchors.All(float.IsFinite),"Appendage repair lost per-vertex motion metadata");
             bool valid=true;
             for(int i=0;i<v.Length;i++){int j=i*4;if(cb[j]<0||cb[j]>chainCount||cb[j+1]<0||cb[j+1]>1||cb[j+2]<0||cb[j+2]>chainCount||binds[j+2]<-.5f&&(cb[j]<1||cb[j+2]<1))valid=false;}
