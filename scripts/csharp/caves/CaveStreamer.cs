@@ -1842,7 +1842,12 @@ public partial class CaveStreamer : Node3D
         {
             var mouth = entrance["point"].AsVector3();
             var offset = new Vector2(mouth.X,mouth.Z)-origin;
-            if (teleport || leadSquared<1) return offset.LengthSquared();
+            // Do not let a distant forecast mouth outrank the opening the
+            // player is already standing over. Other predictive ordering is
+            // unchanged, and all publication/rim checks still apply.
+            float distance=offset.LengthSquared();
+            if(distance<=128f*128f)return distance-128f*128f;
+            if (teleport || leadSquared<1) return distance;
             float ahead = Mathf.Clamp(offset.Dot(flightLead)/leadSquared,0,1);
             return (offset-flightLead*ahead).LengthSquared() + offset.LengthSquared()*.015f;
         }

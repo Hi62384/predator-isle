@@ -120,6 +120,23 @@ internal static class CaveWalkableNetworkChecks
             }
         }
         require(flat==10&&sloped>0&&admitted>=11,"Walkable networks disappeared from dry landscapes");
+        // Exact world/seed that exposed a 33.4% entrance collision facet.
+        // Do not let a rejected region silently remove the regression case.
+        using(var keeper=new TerrainBenchmarkResources())
+        using(var real=new CaveWorkload())
+        {
+            var terrain=keeper.Retain(GD.Load<Resource>("res://config/world/terrain_settings.tres"));
+            var settings=keeper.Retain(GD.Load<Resource>("res://config/caves/cave_settings.tres"));
+            require(real.configure(terrain,settings,2092322397,0),"Real-world entrance regression configuration failed");
+            var cell=new Vector2I(7,-3);var region=real.network.region(cell);
+            require(region["valid"].AsBool(),"Real-world steep-lip regression lost its cave");
+            require(real.use_bundle(new D{["cell"]=cell,["regions"]=new A{region},["connections"]=new A(),["local_only"]=true}),
+                "Real-world steep-lip regression failed field compilation");
+            var routes=region["edges"].AsGodotArray().Select(v=>v.AsGodotDictionary()).Where(e=>e["entrance"].AsBool()).ToArray();
+            var field=(CaveField)real.field;
+            using var traversal=new CaveTraversalSurface(field,routes,require);
+            evidence.Add(CaveTraversalMeshChecks.Run(traversal.Field,routes,real.network.maximum_grade,require,diagnoseFacets:true));
+        }
         // The lowest supported configured grade previously made the fixed
         // 120m cover transition mathematically impossible on flat ground.
         using(var gentle=new CaveNetwork{WalkableTunnelNetworks=true,activity=1,EntrancesPerRegion=1,maximum_grade=.1})

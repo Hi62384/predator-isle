@@ -23,7 +23,16 @@ public partial class CaveNetwork
         string Id(string kind,int index)=>FormattableString.Invariant($"{cell.X}:{cell.Y}:{kind}:{index}");
         bool Inside(Vector2 p,float margin=48)=>p.X>=origin.X+margin&&p.Y>=origin.Y+margin&&
             p.X<=origin.X+REGION_METRES-margin&&p.Y<=origin.Y+REGION_METRES-margin;
-        double H(Vector2 p)=>Height(p.X,p.Y);
+        // Repeated cover and entrance probes share this regional height cache.
+        // Never retain it across world snapshots or beyond a bounded region.
+        var heightSamples=new Dictionary<Vector2,double>();
+        double H(Vector2 p)
+        {
+            if(heightSamples.TryGetValue(p,out var value))return value;
+            value=Height(p.X,p.Y);
+            if(heightSamples.Count<32768)heightSamples[p]=value;
+            return value;
+        }
         bool Dry(Vector2 p,double clearance)
         {
             double ground=H(p),waterHeight=Water(p.X,p.Y);
@@ -53,10 +62,46 @@ public partial class CaveNetwork
         // endpoint rise / length. Leave margin for the terrain samples and
         // the route solver's flat landing instead of demanding an impossible
         // initial grade on level ground.
-        double grade=maximum_grade*.78;
+        double grade=maximum_grade*.70;
         double roofTransition=(minimum_roof+headroom)*1.35/grade;
         float AccessRun(double depth,double variation)=>(float)(Math.Max(230,
             Math.Max(roofTransition+flat_radius+12,(depth+3)/(grade*.88)+flat_radius))+variation);
+        // Match the canonical portal terrain grid, not only the height at
+        // the mouth centre. A rough or tilted lip can produce a collision
+        // facet steeper than the nominal tunnel grade at the surface join.
+        using var entranceGround=new CaveSurfaceContext();
+        entranceGround.ConfigureCanonicalGrid(height);
+        bool MouthLip(Vector2 p,Vector2 axis,out double ground,out double lip)
+        {
+            var side=axis.Orthogonal();
+            ground=H(p);lip=ground;double high=ground;
+            if(!double.IsFinite(ground))return false;
+            foreach(float lane in new[]{-1f,-.5f,.5f,1f})
+            {
+                double h=H(p+side*(float)(half_width+2)*lane);
+                if(!double.IsFinite(h))return false;
+                lip=Math.Min(lip,h);high=Math.Max(high,h);
+            }
+            if(high-lip>2||ground-lip>.35||!Dry(p-axis*8,6))return false;
+            // Sample the real two-metre terrain interpolation across the
+            // player's approach and the tetrahedral floor's lateral halo.
+            float halo=Math.Min((float)half_width-0.25f,3.4f);
+            if(halo<=0)return false;
+            for(int lane=-1;lane<=1;lane++)
+            {
+                double previous=double.NaN;
+                for(int station=-4;station<=3;station++)
+                {
+                    var q=p+axis*(station*2)+side*(lane*halo);
+                    double h=entranceGround.grid_height(q.X,q.Y);
+                    if(!double.IsFinite(h))return false;
+                    if(double.IsFinite(previous)&&Math.Abs(h-previous)>2*maximum_grade*.76)return false;
+                    if(station==0&&Math.Abs(h-lip)>.45)return false;
+                    previous=h;
+                }
+            }
+            return true;
+        }
         D Solve(D from,D to,Vector2[] control,bool entrance)
         {
             var path=curve(control);
@@ -85,7 +130,7 @@ public partial class CaveNetwork
             var points=solved["points"].AsVector3Array();
             if(!CaveSupportClearance.Compatible(points,(float)half_width,(float)headroom,maximum_grade))return new();
             var edge=new D{["from"]=from["id"],["to"]=to["id"],["points"]=points,["half_width"]=half_width,
-                ["headroom"]=headroom,["entrance"]=entrance,["geological_path"]=true,["traversal"]="walkable",
+                ["headroom"]=headroom,["entrance"]=entrance,["geological_path"]=true,["tunnel_first"]=true,["traversal"]="walkable",
                 ["maximum_grade"]=solved["maximum_grade"],["minimum_measured_roof_m"]=solved["minimum_measured_roof_m"],
                 ["maximum_measured_depth_m"]=solved["maximum_measured_depth_m"]};
             if(!supported_join(edge,edges))return new();
@@ -144,14 +189,8 @@ public partial class CaveNetwork
                 .OrderByDescending(angle=>H(p+Dir(angle)*40)-H(p-Dir(angle)*8)).ToArray();
             foreach(double angle in directions)
             {
-                var axis=Dir(angle);var side=axis.Orthogonal();double ground=H(p),lip=ground,high=ground;
-                foreach(float lane in new[]{-1f,-.5f,.5f,1f})
-                {
-                    double h=H(p+side*(float)(half_width+2)*lane);lip=Math.Min(lip,h);high=Math.Max(high,h);
-                }
-                if(!double.IsFinite(lip)||high-lip>3||ground-lip>.8)continue;
-                double approach=H(p-axis*8);
-                if(!double.IsFinite(approach)||Math.Abs(approach-lip)>2.0||!Dry(p-axis*8,6))continue;
+                var axis=Dir(angle);
+                if(!MouthLip(p,axis,out double ground,out double lip))continue;
                 var entry=new D{["id"]=Id("entrance",0),["point"]=new Vector3(p.X,(float)(lip-.05),p.Y),
                     ["level"]=-1,["surface_height"]=ground,["inward_direction"]=axis,["mandatory"]=true,
                     ["entrance_type"]="walkable_tunnel"};
@@ -268,7 +307,9 @@ public partial class CaveNetwork
         // Additional mouths are a bounded opportunity, not a requirement to
         // punch holes through the terrain. Prefer joining a shallow existing
         // chamber and keep each approach separated from the original mouth.
-        for(int extra=1;extra<Math.Min(3,EntrancesPerRegion);extra++)
+        bool wantsCollapse=R(86000)<CollapseChance&&EntrancesPerRegion>1;
+        int ordinaryCap=Math.Min(3,EntrancesPerRegion)-(wantsCollapse?1:0);
+        for(int extra=1;extra<ordinaryCap;extra++)
         {
             if(R(85500+extra)>.65)continue;
             yield return "walkable-extra-entrance";
@@ -284,13 +325,7 @@ public partial class CaveNetwork
                     if(!Inside(p,100)||!Dry(p,10)||nodes.Any(raw=>{
                         var n=raw.AsGodotDictionary();return Get(n,"level",0).AsInt32()<0&&
                             Xz(n["point"].AsVector3()).DistanceTo(p)<150;}))continue;
-                    var side=axis.Orthogonal();double ground=H(p),lip=ground,high=ground;
-                    foreach(float lane in new[]{-1f,-.5f,.5f,1f})
-                    {
-                        double h=H(p+side*(float)(half_width+2)*lane);lip=Math.Min(lip,h);high=Math.Max(high,h);
-                    }
-                    if(!double.IsFinite(lip)||high-lip>3||ground-lip>.8||
-                        Math.Abs(H(p-axis*8)-lip)>2||!Dry(p-axis*8,6))continue;
+                    if(!MouthLip(p,axis,out double ground,out double lip))continue;
                     var entry=new D{["id"]=Id("entrance",extra),["point"]=new Vector3(p.X,(float)(lip-.05),p.Y),
                         ["level"]=-1,["surface_height"]=ground,["inward_direction"]=axis,["mandatory"]=true,
                         ["entrance_type"]="walkable_tunnel"};
@@ -306,10 +341,10 @@ public partial class CaveNetwork
         // Optional secondary collapse: not the entrance used by the walking
         // graph. Only connect a pit to a side chamber already reached by a
         // graded tunnel. A player at its base can leave by the normal route.
-        if(R(86000)<CollapseChance&&sideRooms.Count>0&&entrances.Count<EntrancesPerRegion)
+        if(wantsCollapse&&entrances.Count<EntrancesPerRegion)
         {
             yield return "walkable-collapse";
-            foreach(var room in sideRooms)
+            foreach(var room in sideRooms.Concat(spine.Skip(1)))
             {
                 var floor=room["point"].AsVector3();var p=Xz(floor);double ground=H(p);
                 if(!double.IsFinite(ground)||ground-floor.Y<22||ground-floor.Y>72||!Inside(p,100))continue;

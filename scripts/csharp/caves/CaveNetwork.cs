@@ -368,6 +368,7 @@ public partial class CaveNetwork : RefCounted
                 if(Get(a,"tunnel_first",false).AsBool()&&Get(b,"tunnel_first",false).AsBool())
                 {
                     solved["geological_path"]=true;
+                    solved["tunnel_first"]=true;
                     solved["traversal"]="walkable";
                     if(!CaveSupportClearance.Compatible(solved["points"].AsVector3Array(),(float)half_width,(float)headroom,maximum_grade))continue;
                 }
