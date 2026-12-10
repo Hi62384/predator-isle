@@ -23,11 +23,17 @@ accelerates the weather clock for testing. Wind continues in fixed previews.
 
 ## Render budget
 
-- Single sky shader, only visible background pixels; no extra full-screen
-  cloud pass, ray marching, geometry, or per-chunk sky materials.
-- One shared seamless 512x512 noise texture with mipmaps, generated once
-  by Godot. Four filtered texture reads in the cloudy background path;
-  clear sky and cubemap path skip the reads.
+- Single sky shader with a finite-thickness layered cloud deck, only on
+  visible sky pixels. Balanced quality integrates at most five cloud layers
+  and four conditional cloud-shadow scattering taps. Clear sky and cubemap
+  paths skip the cloud reads. No geometry, extra full-screen cloud pass, or
+  per-chunk materials. One shared seamless 512x512 mipmapped noise texture.
+- The sun is deliberately enlarged to an apparent ~1.6 degree diameter for
+  gameplay visibility. Silver cloud edges, darker interiors and atmospheric
+  shafts share one density field and the actual directional light direction.
+- The shared daylight include exposes economy/balanced/detailed budgets
+  for integration with the separate day/night graphics branch; main currently
+  uses the balanced path. Real GPU timing and image review remain required.
 - Wind and visible weather are global uniforms. The sky shader does not
   reference TIME, POSITION or LIGHT built-ins. Reflection uses a separate
   low-frequency approximation with a 64-pixel incremental cubemap;

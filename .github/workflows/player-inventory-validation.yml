@@ -2,12 +2,14 @@ name: Player inventory and movement validation
 
 on:
   push:
-    branches: [dev/player-inventory-ui, dev/first-person-hands]
+    branches: [main, dev/player-inventory-ui, dev/first-person-hands, dev/sky-inventory-visual-overhaul]
     paths:
       - 'scripts/csharp/**'
       - 'tools/csharp/**'
       - 'tools/csharp-runner/**'
       - 'scenes/**'
+      - 'assets/ui/**'
+      - 'shaders/inventory_backdrop.gdshader'
       - 'project.godot'
       - 'PredatorIsle.csproj'
       - '.github/workflows/player-inventory-validation.yml'
@@ -65,6 +67,15 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT_BIN" --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1280x720 res://tools/csharp/player_movement_check.tscn -- player-hands-visual 2>&1 | tee data/first-person-hands/render.log
           grep -q 'player-hands-visual: PASS' data/first-person-hands/render.log
           if grep -E 'ERROR:|Assertion failed|Parse Error|Shader compilation failed' data/first-person-hands/render.log | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
+      - name: Render the inventory at desktop and taller aspect ratios
+        if: github.ref_name == 'dev/sky-inventory-visual-overhaul' || github.ref_name == 'main'
+        timeout-minutes: 4
+        run: |
+          set -o pipefail
+          mkdir -p data/inventory-visual
+          xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT_BIN" --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --windowed --resolution 1280x720 res://tools/csharp/inventory_visual_checks.tscn 2>&1 | tee data/inventory-visual/render.log
+          grep -q 'Inventory visual checks passed:' data/inventory-visual/render.log
+          if grep -E 'ERROR:|Assertion failed|Parse Error|Shader compilation failed' data/inventory-visual/render.log | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
       - name: Upload regression evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -74,6 +85,7 @@ jobs:
             data/ci-inventory-import*.log
             data/csharp_runner_latest.json
             data/first-person-hands/
+            data/inventory-visual/
             .godot/csharp_checks/**/receipt.json
             .godot/csharp_checks/**/*.semantic.json
             .godot/csharp_checks/**/*.log

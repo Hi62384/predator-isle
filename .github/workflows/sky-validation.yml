@@ -2,9 +2,10 @@ name: Atmospheric sky validation
 
 on:
   push:
-    branches: [main, dev/atmospheric-sky]
+    branches: [main, dev/atmospheric-sky, dev/sky-inventory-visual-overhaul]
     paths:
       - 'shaders/atmospheric_sky.gdshader'
+      - 'shaders/predator_daylight_clouds.gdshaderinc'
       - 'config/world/atmospheric_sky.tres'
       - 'scripts/csharp/rendering/*Weather*.cs'
       - 'tools/csharp/SkyWeatherChecks.cs'
@@ -16,6 +17,7 @@ on:
     branches: [main]
     paths:
       - 'shaders/atmospheric_sky.gdshader'
+      - 'shaders/predator_daylight_clouds.gdshaderinc'
       - 'config/world/atmospheric_sky.tres'
       - 'scripts/csharp/rendering/*Weather*.cs'
       - 'tools/csharp/SkyWeatherChecks.cs'
