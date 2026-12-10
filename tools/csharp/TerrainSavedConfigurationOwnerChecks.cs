@@ -182,6 +182,7 @@ internal static class TerrainSavedConfigurationOwnerChecks
             {
                 CheckImmediateGraph(graph,CreateSaved,"saved nested graph",require);
                 CheckImmediateGraph(graph,CreateScope,"scope nested graph",require);
+                require(root.NumericGetterReads==0,"Saved ownership traversed unrelated scalar properties");
             }
         }
         finally

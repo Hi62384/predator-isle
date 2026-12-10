@@ -18,6 +18,13 @@ internal static class BlobRuntimeChecks
         try
         {
             actor.configure(result);require(actor.render_instances.Count>0&&actor.skeleton.GetBoneCount()>0,"Blob rendering or skeleton did not initialize");
+            var collisionNodes=actor.GetChildren().OfType<CollisionShape3D>().ToArray();
+            require(collisionNodes.Length==Math.Min(5,result["rig"].AsGodotDictionary()["collision_proxies"].AsGodotArray().Count)&&collisionNodes.Length>0,"Blob lost its native collision proxies");
+            foreach(var collision in collisionNodes)
+            {
+                using var shape=collision.Shape;
+                require(shape is SphereShape3D sphere&&sphere.Radius>=.12f&&shape.GetRid().IsValid,"Blob collision shape did not retain a live native resource");
+            }
             foreach(string mode in new[]{"roll","vine","limb","contractile","peristaltic","drag","pulse","multicontact"})
             {
                 actor.set_locomotion(mode);for(int frame=0;frame<12;frame++)actor.simulate(1.0/60);

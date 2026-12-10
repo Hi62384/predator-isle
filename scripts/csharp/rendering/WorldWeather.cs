@@ -7,6 +7,7 @@ namespace PredatorIsle.Rendering;
 /// <summary>One weather and celestial owner in the playable world, not per chunk.</summary>
 public partial class WorldWeather : Node
 {
+    [Export] public ShaderMaterial? atmosphere_material { get; set; }
     [Export] public bool automatic_weather { get; set; } = true;
     [Export] public SkyWeather fixed_weather { get; set; } = SkyWeather.Sunny;
     [Export] public int weather_seed { get; set; }
@@ -27,9 +28,7 @@ public partial class WorldWeather : Node
     private SkyWeatherCycle cycle = null!;
     private DayNightClock clock = null!;
     private MeteorTimeline meteors = null!;
-    private ShaderMaterial material = null!;
-    private Sky? ownedSky;
-    private bool graphical;
+    private ShaderMaterial? material;
     private WorldEnvironmentResource environment = null!;
     private DirectionalLight3D sun = null!;
     private float baseSun, baseAmbient;
@@ -42,14 +41,13 @@ public partial class WorldWeather : Node
     internal int RadianceWrites { get; private set; }
     internal SkyWeatherSample CurrentSample => visualSample ?? cycle.Sample;
     internal double Hour => clock.Hour;
-    internal bool HasRenderSky => graphical && environment.Sky != null;
+    internal bool HasRenderSky => material is not null && environment.Sky != null;
 
     public override void _Ready()
     {
         environment = GetNode<WorldEnvironment>("../WorldEnvironment").Environment
             ?? throw new InvalidOperationException("World weather requires an environment.");
         sun = GetNode<DirectionalLight3D>("../Sun");
-        graphical = DisplayServer.GetName() != "headless";
         baseSun = sun.LightEnergy;
         baseAmbient = environment.AmbientLightEnergy;
         baseSunColor = sun.LightColor;
@@ -57,22 +55,23 @@ public partial class WorldWeather : Node
         clock = new DayNightClock(start_hour);
         meteors = new MeteorTimeline(weather_seed);
         cycle = new SkyWeatherCycle(weather_seed, automatic_weather ? null : fixed_weather);
-        // Never allocate a sky just to inspect/instantiate a scene or on a
-        // headless server. GLES3 queues dirty sky RIDs at resource creation;
-        // freeing an unused local-to-scene duplicate before its first render
-        // can leave orphaned raw and filtered radiance textures in that queue.
-        // A live graphical world owns exactly one sky. No eager template RID.
-        if (!graphical) return;
-        if (environment.Sky is null)
+        // Keep main's GLES3 dirty-sky lifetime protection. The authored
+        // material is shared, but its per-world uniform values are not.
+        if (DisplayServer.GetName() != "headless")
         {
-            ownedSky = ResourceLoader.Load<Sky>("res://config/world/atmospheric_sky.tres", "", ResourceLoader.CacheMode.Ignore);
-            environment.Sky = ownedSky;
+            var source = atmosphere_material ?? GD.Load<ShaderMaterial>("res://config/world/atmospheric_sky_material.tres")
+                ?? throw new InvalidOperationException("World weather requires the atmospheric sky material.");
+            material = (ShaderMaterial)source.Duplicate();
+            var sky = new Sky();
+            GetTree().Root.GetNode<RuntimeShutdownBarrier>("RuntimeShutdownBarrier").RetainPendingSky(sky);
+            sky.Set("radiance_size", 1);
+            sky.Set("process_mode", 2);
+            sky.SkyMaterial = material;
+            environment.Sky = sky;
+            RenderingServer.GlobalShaderParameterSet(Drift, Vector2.Zero);
+            RenderingServer.GlobalShaderParameterSet(MeteorHead, Vector4.Zero);
+            RenderingServer.GlobalShaderParameterSet(MeteorTail, Vector4.Zero);
         }
-        material = environment.Sky.SkyMaterial as ShaderMaterial
-            ?? throw new InvalidOperationException("World weather requires the atmospheric sky material.");
-        RenderingServer.GlobalShaderParameterSet(Drift, Vector2.Zero);
-        RenderingServer.GlobalShaderParameterSet(MeteorHead, Vector4.Zero);
-        RenderingServer.GlobalShaderParameterSet(MeteorTail, Vector4.Zero);
         ApplyVisual(cycle.Sample);
         ApplyLighting(cycle.Sample);
         ApplyRadiance(cycle.Sample);
@@ -83,17 +82,18 @@ public partial class WorldWeather : Node
         if (!double.IsFinite(delta) || delta <= 0) return;
         if (automatic_weather) cycle.Advance(delta * Math.Clamp(weather_time_scale, 0.1f, 20f));
         if (automatic_day_night) clock.Advance(delta, Math.Clamp(day_length_seconds, 60f, 7200f));
-        // The authoritative time/weather state is still advanced headlessly,
-        // without GPU uniform traffic, noise generation or shadow updates.
-        if (!graphical) return;
-        // Wrap only whole texture periods; all wind multipliers are integers.
-        windX = (windX + delta * 0.00115) % 1.0;
-        windY = (windY + delta * 0.00047) % 1.0;
-        RenderingServer.GlobalShaderParameterSet(Drift, new Vector2((float)windX, (float)windY));
-        meteors.Advance(delta);
         var sample = automatic_weather ? cycle.Sample : SkyWeatherSample.Preset(fixed_weather);
         ApplyVisual(sample);
-        ApplyMeteor(meteors.Sample);
+        if (material is not null)
+        {
+            // Wrap whole texture periods. Headless weather advances the same
+            // clocks and light state without loading render-only resources.
+            windX = (windX + delta * 0.00115) % 1.0;
+            windY = (windY + delta * 0.00047) % 1.0;
+            RenderingServer.GlobalShaderParameterSet(Drift, new Vector2((float)windX, (float)windY));
+            meteors.Advance(delta);
+            ApplyMeteor(meteors.Sample);
+        }
         lightElapsed += delta;
         radianceElapsed += delta;
         bool finished = wasTransitioning && !cycle.IsTransitioning;
@@ -117,19 +117,20 @@ public partial class WorldWeather : Node
     {
         if (visualSample != sample)
         {
-            RenderingServer.GlobalShaderParameterSet(VisualWeather, ShaderValues(sample));
+            if (material is not null) RenderingServer.GlobalShaderParameterSet(VisualWeather, ShaderValues(sample));
             visualSample = sample;
         }
         var direction = clock.SunDirection;
         if (visualDirection != direction)
         {
-            RenderingServer.GlobalShaderParameterSet(VisualSun, direction);
+            if (material is not null) RenderingServer.GlobalShaderParameterSet(VisualSun, direction);
             visualDirection = direction;
         }
     }
 
     private void ApplyMeteor(MeteorSample sample)
     {
+        if (material is null) return;
         bool visible = visualDirection.Y < -.06f && sample.Strength > 0;
         if (visible || meteorVisible)
         {
@@ -172,7 +173,7 @@ public partial class WorldWeather : Node
     private void ApplyRadiance(SkyWeatherSample sample)
     {
         var direction = clock.SunDirection;
-        if (radianceSample == sample && radianceDirection == direction) return;
+        if (material is null || (radianceSample == sample && radianceDirection == direction)) return;
         if (radianceSample != sample) material.SetShaderParameter(RadianceWeather, ShaderValues(sample));
         if (radianceDirection != direction) material.SetShaderParameter(SunDirection, direction);
         radianceSample = sample;
@@ -182,12 +183,12 @@ public partial class WorldWeather : Node
 
     public override void _ExitTree()
     {
-        if (ownedSky is null) return;
-        // Drop the environment's native ownership before the managed handle.
-        environment.Sky = null!;
-        material.Dispose();
-        ownedSky.Dispose();
-        ownedSky = null;
+        // Main's process barrier owns any Sky still pending its first
+        // renderer update; never destroy a queued GLES3 sky prematurely.
+        if (GodotObject.IsInstanceValid(environment)) environment.Sky = null;
+        material = null;
+        environment = null!;
+        sun = null!;
     }
 
     // Deterministic preview for the graphical regression fixture.

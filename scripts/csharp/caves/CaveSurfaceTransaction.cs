@@ -64,17 +64,27 @@ public partial class CaveSurfaceTransaction : RefCounted
     public bool common_vertex_projection { get; set; } = true;
     private static Variant Get(D d, string key, Variant fallback = default) => d.ContainsKey(key) ? d[key] : fallback;
     private static Variant ObjectValue(GodotObject? value) => value == null ? default : Variant.From(value);
-    public D baseline(MeshInstance3D node)
+    // Most terrain owners do not belong to the active cave cut. Do not
+    // allocate an empty native dictionary or resolve the mesh Variant of
+    // every unrelated parent for each streamed upload/retirement.
+    private D? FindBaseline(MeshInstance3D node)
     {
-        for(int i=0;i<records.Count;i++)
+        if(!GodotObject.IsInstanceValid(node))return null;
+        int count=records.Count;
+        for(int i=0;i<count;i++)
         {
             using var value=records[i];var record=value.AsGodotDictionary();
-            using var owner=record["node"];using var mesh=record["mesh"];
-            if(owner.AsGodotObject()==node&&GodotObject.IsInstanceValid(node)&&node.Mesh==mesh.As<Mesh>())return record;
+            using var owner=record["node"];
+            if(owner.AsGodotObject()==node)
+            {
+                using var mesh=record["mesh"];
+                if(node.Mesh==mesh.As<Mesh>())return record;
+            }
             record.Dispose();
         }
-        return new();
+        return null;
     }
+    public D baseline(MeshInstance3D node)=>FindBaseline(node)??new D();
     public bool prepare(A nodes, A replacements, D requested_columns, Vector2 center) => prepare(nodes, replacements, requested_columns, center, null, new D());
     public bool prepare(A nodes, A replacements, D requested_columns, Vector2 center, GodotObject? prior) => prepare(nodes, replacements, requested_columns, center, prior, new D());
     public bool prepare(A nodes, A replacements, D requested_columns, Vector2 center, GodotObject? prior, D prepared_ground)
@@ -251,7 +261,7 @@ public partial class CaveSurfaceTransaction : RefCounted
     }
     public void apply_node(MeshInstance3D node)
     {
-        using var record=baseline(node);if(record.Count==0)return;
+        using var record=FindBaseline(node);if(record is null)return;
         SetParentState(node, record, false);
     }
 
@@ -369,6 +379,6 @@ public partial class CaveSurfaceTransaction : RefCounted
         records.Clear();patches.Clear();columns.Clear();inheritedParents.Clear();
         mask_texture=null;previous=null;NativePreparation=null;prepared=false;
     }
-    public void release_node(MeshInstance3D node) { using var record=baseline(node);if(record.Count>0)restore_node(record); }
+    public void release_node(MeshInstance3D node) { using var record=FindBaseline(node);if(record is not null)restore_node(record); }
     public A materials() { var result = new A(); if (committed) foreach (var value in records) result.Add(value.AsGodotDictionary()["material"]); return result; }
 }

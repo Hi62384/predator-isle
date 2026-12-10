@@ -519,7 +519,13 @@ public partial class CaveStreamer : Node3D
         // Foreground cave work must not cancel or suppress the one directional
         // region forecast. Its center product is what lets the next entrance
         // start extraction before the player reaches the boundary.
-        PreloadAcrossBoundary(point);
+        // If a nearby first mouth is still unpublished, reserve the
+        // foreground lane before admitting optional directional forecasts.
+        // This does not suppress forecast for moving players with a committed
+        // opening, or for a player still far from the next mouth.
+        if (!DeferInitialEntranceForecast(_surface_transaction?.committed==true,
+            EntranceInStreamingRange(point,128), PreparingEntrance))
+            PreloadAcrossBoundary(point);
         bool parallelDiscovery=NeedsParallelDiscoveryWork;
         long workerCount=host!.Get("worker_count").AsInt64();
         long parallelLanes=Math.Min(4,Math.Max(1,workerCount-2));
@@ -1999,6 +2005,9 @@ public partial class CaveStreamer : Node3D
     }
     // A flight can cross a region boundary before normal discovery finishes.
     // Build the projected landing area's entrance while the current region streams.
+    internal static bool DeferInitialEntranceForecast(bool committed,bool nearMouth,bool preparing)
+        =>!committed&&nearMouth&&preparing;
+
     private void PreloadAcrossBoundary(Vector3 point)
     {
         var lead=flightLead.Normalized()*Math.Clamp(flightLead.Length(),1152f,1400f);

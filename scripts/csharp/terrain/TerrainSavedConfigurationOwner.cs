@@ -105,12 +105,15 @@ internal sealed partial class TerrainSavedConfigurationOwner : RefCounted
             // storage can create nonpersistent Image copies or GPU readbacks.
             if(resource.GetType().Assembly!=typeof(TerrainSavedConfigurationOwner).Assembly)return;
             using A properties=(A)resource.GetPropertyList();
+            using Variant typeKey="type";
             using Variant usageKey="usage";
             using Variant nameKey="name";
             for(int i=0;i<properties.Count;i++)
             {
                 using var raw=properties[i];
                 using var property=raw.AsGodotDictionary();
+                using var typeValue=property[typeKey];
+                if(!TerrainResourceScope.CanContainResources((Variant.Type)typeValue.AsInt32()))continue;
                 using var usageValue=property[usageKey];
                 long usage=usageValue.AsInt64();
                 if((usage&(long)PropertyUsageFlags.Storage)==0||

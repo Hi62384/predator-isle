@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Diagnostics;
+using System.Collections.Generic;
 
 namespace PredatorIsle;
 
@@ -20,6 +21,32 @@ public partial class RuntimeShutdownBarrier:Node
     private bool entered,exiting;
     internal int DrainCount{get;private set;}
 
+    // In Godot 4.6.1's GLES3 backend, setting Sky radiance size/material queues
+    // a native Sky pointer; freeing the Sky before the renderer drains that
+    // queue can allocate orphaned radiance and raw-radiance cubemaps. A native
+    // reference, not a delayed scene node or repeated GC, protects only the
+    // short initialization interval. RD and headless need no such hold.
+    private readonly List<Variant> pendingSkyReferences = new();
+    internal int PendingSkyCount => pendingSkyReferences.Count;
+
+    internal void RetainPendingSky(Sky sky)
+    {
+        if (DisplayServer.GetName()=="headless" ||
+            RenderingServer.GetCurrentRenderingMethod()!="gl_compatibility") return;
+        if (exiting) throw new InvalidOperationException("Cannot initialize a sky while the runtime is exiting.");
+        if (pendingSkyReferences.Count==0)
+            RenderingServer.FramePostDraw += ReleasePendingSkies;
+        pendingSkyReferences.Add(Variant.From(sky));
+    }
+
+    private void ReleasePendingSkies()
+    {
+        if(pendingSkyReferences.Count==0)return;
+        RenderingServer.FramePostDraw -= ReleasePendingSkies;
+        foreach(var reference in pendingSkyReferences)reference.Dispose();
+        pendingSkyReferences.Clear();
+    }
+
     public override void _Ready()
     {
         if(!Engine.IsEditorHint())entered=true;
@@ -27,7 +54,18 @@ public partial class RuntimeShutdownBarrier:Node
 
     public override void _ExitTree()
     {
-        if(entered)exiting=true;
+        if(!entered)return;
+        exiting=true;
+        // The ordinary frame-post-draw callback has already drained this
+        // list during gameplay. If startup is cancelled before any draw,
+        // let the still-live renderer service its dirty list once before
+        // releasing the pending native refs. No extra draw on normal frames.
+        if(pendingSkyReferences.Count>0)
+        {
+            RenderingServer.ForceDraw(false);
+            RenderingServer.ForceSync();
+            ReleasePendingSkies();
+        }
     }
 
     public override void _Notification(int what)
@@ -43,6 +81,10 @@ public partial class RuntimeShutdownBarrier:Node
         var watch=Stopwatch.StartNew();
         Console.WriteLine("RUNTIME_SHUTDOWN_BARRIER_BEGIN");
         Console.Out.Flush();
+        // Release the fixed saved configuration's native references while
+        // the servers can still free their resources. Its private holder is
+        // idempotent, including the subsequent managed unload callback.
+        Terrain.TerrainSavedConfiguration.ReleaseAtProcessExit();
         // First drain unreachable wrappers and native container references.
         // Their finalizers may release the last native ref of a script object,
         // exposing another managed graph. Collect and drain that graph too.
@@ -52,6 +94,10 @@ public partial class RuntimeShutdownBarrier:Node
             GC.Collect(GC.MaxGeneration,GCCollectionMode.Forced,blocking:true,compacting:false);
             GC.WaitForPendingFinalizers();
         }
+        // Finalizers can enqueue rendering-resource destruction from a
+        // managed thread. Complete queued renderer operations before the
+        // native driver tears down; no render sync occurs during gameplay.
+        if(DisplayServer.GetName()!="headless")RenderingServer.ForceSync();
         Console.WriteLine($"RUNTIME_SHUTDOWN_BARRIER_COMPLETE elapsed_ms={watch.Elapsed.TotalMilliseconds:F3}");
         Console.Out.Flush();
     }

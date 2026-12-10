@@ -12,17 +12,15 @@ background_mode = 2
 resource_local_to_scene = true
 ambient_light_source = 3
 ambient_light_color = Color(0.72, 0.8, 0.9, 1)
-ambient_light_energy = 0.5
-tonemap_mode = 3
-tonemap_white = 2.5
+ambient_light_energy = 0.45
+tonemap_mode = 2
 glow_hdr_threshold = 0.95
 glow_intensity = 0.24
 ssao_radius = 1.2
 ssao_intensity = 0.9
 fog_enabled = true
 fog_light_color = Color(0.66, 0.74, 0.81, 1)
-fog_density = 4.5e-05
-fog_sun_scatter = 0.12
+fog_density = 3.5e-05
 fog_sky_affect = 0.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
@@ -157,6 +155,5 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
 theme_override_constants/outline_size = 4
 
 [node name="SettingsMenu" type="CanvasLayer" parent="."]
-layer = 100
 visible = false
 script = ExtResource("6_settings")

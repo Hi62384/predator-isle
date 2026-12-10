@@ -5,6 +5,9 @@ uniform bool tissue_enabled = true;
 uniform float roughness_scale = 1.0;
 uniform float vein_visibility = 1.0;
 uniform float microdetail = 0.6;
+uniform int surface_style = 0;
+uniform vec3 surface_phase = vec3(0.0);
+uniform float surface_scale = 1.0;
 varying vec3 tissue_position;
 varying vec4 tissue_masks;
 varying vec4 anatomy_masks;
@@ -31,7 +34,7 @@ void vertex() {
 }
 #include "res://shaders/blob_tissue_fields.gdshaderinc"
 void fragment() {
-	vec3 p = tissue_position;
+	vec3 p = tissue_position * surface_scale + surface_phase;
 	float sac = tissue_masks.x;
 	float root = tissue_masks.y;
 	float membrane = tissue_masks.z;
@@ -40,22 +43,29 @@ void fragment() {
 	float mottles = noise(p * 5.0);
 	float fibers = pow(0.5 + 0.5 * sin(p.y * 55.0 + noise(p * 8.0) * 5.0), 6.0);
 	float veins = vein_visibility * (1.0 - smoothstep(0.01, 0.04, abs(noise(p * vec3(14.0, 5.0, 14.0)) - 0.5)));
-	float pores=smoothstep(.35,.43,noise(p*72.0))*(1.0-smoothstep(.48,.55,noise(p*72.0)));
-	float relief = grain * mix(0.14, 0.035, sac) + fibers * root * 0.35 + veins * sac * 0.1 + pores*anatomy_masks.x*.16 + fibers*anatomy_masks.y*.08;
+	float pore_noise=noise(p*72.0);
+	float pores=smoothstep(.35,.43,pore_noise)*(1.0-smoothstep(.48,.55,pore_noise));
+	float style_relief=surface_style==0?grain*.025:surface_style==1?mottles*.12:surface_style==2?pores*.24:surface_style==3?fibers*.23:surface_style==4?fibers*.15:grain*.18;
+	float relief = (grain * mix(0.14, 0.035, sac) + fibers * root * 0.35 + veins * sac * 0.1 + pores*anatomy_masks.x*.16 + fibers*anatomy_masks.y*.08 + style_relief) * mix(1.0,.28,anatomy_masks.z);
 	ALBEDO = COLOR.rgb;
 	if (tissue_enabled) {
-		ALBEDO = sample_tissue_color(ALBEDO,p);
+		// Reuse the already sampled grain/mottles instead of fetching them again.
+		float bruising=smoothstep(.56,.83,mottles)*.24;
+		vec3 pigment=ALBEDO*(.82+mottles*.31+grain*.10);
+		vec3 undertone=surface_style==2?vec3(.68,.79,.68):surface_style==4?vec3(.86,.59,.48):vec3(.73,.52,.66);
+		ALBEDO=mix(pigment,pigment*undertone,bruising*(1.0-anatomy_masks.z*.7));
 		ALBEDO = mix(ALBEDO, ALBEDO * vec3(0.58, 0.34, 0.29), veins * sac * 0.12);
 		vec3 dx = dFdx(VERTEX), dy = dFdy(VERTEX);
 		vec3 r1 = cross(dy, NORMAL), r2 = cross(NORMAL, dx);
 		float determinant = dot(dx, r1);
 		vec3 gradient = microdetail * sign(determinant) * (dFdx(relief) * r1 + dFdy(relief) * r2);
-		NORMAL = normalize(abs(determinant) * NORMAL - gradient * 0.006);
+		vec3 perturbed = abs(determinant) * NORMAL - gradient * 0.006;
+		if (dot(perturbed,perturbed) > 1e-18) NORMAL = normalize(perturbed);
 	}
-	ROUGHNESS = tissue_enabled ? clamp((0.8 - UV.y * 0.08 - sac * 0.19 - cavity * 0.2 + root * 0.04 + anatomy_masks.x*.09 + anatomy_masks.y*.1 + grain * 0.04) * roughness_scale, 0.2, 0.94) : 0.8;
+	ROUGHNESS = tissue_enabled ? clamp((0.8 - UV.y * 0.08 - sac * 0.19 - cavity * 0.2 + root * 0.04 + anatomy_masks.x*.09 + anatomy_masks.y*.1 + grain * 0.04 + (surface_style==2?.07:surface_style==0?-.07:0.0) - anatomy_masks.z*.10) * roughness_scale, 0.2, 0.94) : 0.8;
 	CLEARCOAT=tissue_enabled ? clamp(sac*.1+membrane*.08+cavity*.14,0.0,.18) : 0.0;
 	CLEARCOAT_ROUGHNESS=.4+root*.2;
-	SPECULAR = 0.27;
+	SPECULAR = tissue_enabled ? .30 + sac*.13 + anatomy_masks.z*.08 : .27;
 	RIM = membrane * 0.3 + sac * 0.12;
 	RIM_TINT = 0.4;
 	BACKLIGHT = COLOR.rgb * membrane * 0.07;

@@ -14,6 +14,11 @@ internal static class CaveEntranceInterestChecks
 {
     internal static void Run(Action<bool,string> require)
     {
+        require(CaveStreamer.DeferInitialEntranceForecast(false,true,true)&&
+            !CaveStreamer.DeferInitialEntranceForecast(true,true,true)&&
+            !CaveStreamer.DeferInitialEntranceForecast(false,false,true)&&
+            !CaveStreamer.DeferInitialEntranceForecast(false,true,false),
+            "Directional forecasts must yield only to a nearby unpublished entrance in preparation");
         require(!CaveStreamer.CanSpeculateSuccessor(false,false,false),
             "A speculative successor may consume the first entrance's ground-cut lane");
         require(CaveStreamer.CanSpeculateSuccessor(false,true,false)&&

@@ -50,20 +50,23 @@ terrain mesh, compute, collision, or streaming settings is required.
 Settings are stored in `user://graphics.cfg` and validated at load. The hidden
 settings interface is allocated only when first opened. Headless worlds
 advance their day/night and weather clocks without allocating a sky or issuing
-render updates; live graphical worlds load one sky on entering the scene.
+sky uniform updates; live graphical worlds create one Sky from the authored
+atmospheric_sky_material.tres on entering the scene.
 
 ## Rendering budget and verification
 
 - One sky shader on background pixels, one seamless 512x512 noise tile.
-  Economy clouds use one noise sample; balanced uses four; detailed adds one
-  fine sample. Star and meteor evaluation is skipped during daylight.
+  Retains the approved daylight sky's shared cloud deck, enlarged ~1.6° sun,
+  silver linings, cirrus, and cloud-shadow shafts. Economy integrates two
+  layers without shafts, Balanced five layers and four conditional shaft taps,
+  Detailed seven layers and six taps. Star and meteor work is skipped in daylight.
 - The sky shader avoids TIME, POSITION, and LIGHT built-ins. Visible sun,
   clouds, star rotation and meteors use global uniforms; cubemap radiance
   uses separate local inputs updated at most every 12 seconds in normal play
   (plus weather transition endpoints). The 64px incremental cubemap omits
   stars, individual meteors and cloud texture reads.
 - One directional light, environment lighting and fog updated at 8 Hz.
-  Balanced uses ACES tonemapping and distance haze without glow or SSAO;
+  Balanced preserves the approved daylight scene's filmic tonemapping and distance haze without glow or SSAO;
   extra post-processing is opt-in or on higher tiers.
 
 The Atmospheric sky validation workflow builds C#, checks weather and celestial
@@ -72,3 +75,6 @@ Mobile and Compatibility using Mesa. PNGs include all daytime weather presets,
 dawn, dusk, midnight, moon, sun and the graphics panel. These are functional
 checks, not evidence of GPU frame-time performance. Compare on real hardware
 at the same camera location, resolution and loaded terrain state.
+
+## Compatibility resource lifetime
+Godot 4.6.1 GLES3 queues a dirty Sky pointer when its radiance size/material changes; its RID-free path does not remove a pending dirty-list entry. The renderer reports two 21,844-byte allocations for a 64-pixel RGBA8 mip chain (radiance and raw radiance). This matches the two repeated shutdown diagnostics on the combined ocean/sky PR. The runtime now holds a temporary native reference only until a completed render, including cancellation before the first frame. An interrupted process startup drains the remaining dirty work before releasing those references. The rendered sky test creates and frees detached and just-entered production sky worlds before the first draw, verifies the pending-reference lifecycle, and then retains every existing weather appearance assertion. The renderer leak/error gates remain unchanged. This is a source-supported targeted repair; clean CI exits are still required to verify it.

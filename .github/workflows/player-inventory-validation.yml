@@ -2,14 +2,24 @@ name: Player inventory and movement validation
 
 on:
   push:
-    branches: [dev/player-inventory-ui]
+    branches: [main, dev/player-inventory-ui, dev/first-person-hands, dev/sky-inventory-visual-overhaul]
     paths:
       - 'scripts/csharp/**'
       - 'tools/csharp/**'
       - 'tools/csharp-runner/**'
       - 'scenes/**'
+      - 'assets/ui/**'
+      - 'shaders/inventory_backdrop.gdshader'
       - 'project.godot'
       - 'PredatorIsle.csproj'
+      - '.github/workflows/player-inventory-validation.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/csharp/player/**'
+      - 'scripts/csharp/rendering/Graphics*.cs'
+      - 'tools/csharp/PlayerMovementCheck.cs'
+      - 'scenes/main.tscn'
       - '.github/workflows/player-inventory-validation.yml'
   workflow_dispatch:
 
@@ -33,6 +43,7 @@ jobs:
           dotnet-version: '8.0.x'
       - name: Install Godot 4.6.1 .NET
         run: |
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri
           mkdir -p .tools/godot-ci
           curl --fail --location --retry 3 'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' -o "$RUNNER_TEMP/godot.zip"
           unzip -q "$RUNNER_TEMP/godot.zip" -d .tools/godot-ci
@@ -55,6 +66,24 @@ jobs:
       - name: Verify inventory controls and existing movement and flight
         timeout-minutes: 5
         run: dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- player-movement player-world-startup
+      - name: Render first-person hands and verify near-wall depth
+        if: github.ref_name == 'dev/first-person-hands'
+        timeout-minutes: 3
+        run: |
+          set -o pipefail
+          mkdir -p data/first-person-hands
+          xvfb-run -a -s "-screen 0 1280x720x24" "$GODOT_BIN" --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 1280x720 res://tools/csharp/player_movement_check.tscn -- player-hands-visual 2>&1 | tee data/first-person-hands/render.log
+          grep -q 'player-hands-visual: PASS' data/first-person-hands/render.log
+          if grep -E 'ERROR:|Assertion failed|Parse Error|Shader compilation failed' data/first-person-hands/render.log | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
+      - name: Render the inventory at desktop and taller aspect ratios
+        if: github.ref_name == 'dev/sky-inventory-visual-overhaul' || github.ref_name == 'main'
+        timeout-minutes: 4
+        run: |
+          set -o pipefail
+          mkdir -p data/inventory-visual
+          xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT_BIN" --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --windowed --resolution 1280x720 res://tools/csharp/inventory_visual_checks.tscn 2>&1 | tee data/inventory-visual/render.log
+          grep -q 'Inventory visual checks passed:' data/inventory-visual/render.log
+          if grep -E 'ERROR:|Assertion failed|Parse Error|Shader compilation failed' data/inventory-visual/render.log | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
       - name: Upload regression evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -63,6 +92,8 @@ jobs:
           path: |
             data/ci-inventory-import*.log
             data/csharp_runner_latest.json
+            data/first-person-hands/
+            data/inventory-visual/
             .godot/csharp_checks/**/receipt.json
             .godot/csharp_checks/**/*.semantic.json
             .godot/csharp_checks/**/*.log

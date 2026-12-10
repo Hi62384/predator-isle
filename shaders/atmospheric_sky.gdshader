@@ -12,19 +12,23 @@ global uniform vec4 predator_meteor_tail;
 global uniform float predator_sky_quality; // 0 economy, 1 balanced, 2 detailed
 uniform vec4 radiance_weather = vec4(0.32, 0.2, 0.78, 1.0);
 uniform vec3 sun_direction = vec3(-0.2890356, 0.7880107, 0.5435968);
+uniform bool sky_cloud_shafts = true;
 uniform sampler2D cloud_noise : repeat_enable, filter_linear_mipmap, hint_default_black;
+
+#include "res://shaders/predator_daylight_clouds.gdshaderinc"
 
 vec3 air_color(vec3 dir, vec4 weather, vec3 sun_dir) {
     float elevation = clamp(dir.y, 0.0, 1.0);
     float haze = weather.y;
     // A compact Rayleigh/Mie-inspired fit: saturated blue overhead, warmer
     // scattering near the sun, desaturated blue-gray at the distant horizon.
-    vec3 zenith = mix(vec3(0.045, 0.165, 0.405), vec3(0.125, 0.225, 0.325), haze);
-    vec3 horizon = mix(vec3(0.405, 0.545, 0.685), vec3(0.36, 0.42, 0.48), haze);
-    vec3 air = mix(zenith, horizon, pow(1.0 - elevation, 3.8));
+    vec3 zenith = mix(vec3(0.035, 0.135, 0.345), vec3(0.12, 0.22, 0.33), haze);
+    vec3 horizon = mix(vec3(0.38, 0.53, 0.68), vec3(0.36, 0.42, 0.48), haze);
+    vec3 air = mix(zenith, horizon, pow(1.0 - elevation, 3.1));
     float sun_dot = max(dot(dir, sun_dir), 0.0);
-    float scatter = pow(sun_dot, 12.0) * 0.055 + pow(sun_dot, 96.0) * 0.17;
-    air += vec3(1.0, 0.83, 0.59) * scatter * (1.0 - weather.x * 0.79);
+    air += vec3(0.94, 0.86, 0.73) *
+        (pow(sun_dot, 12.0) * 0.045 + pow(sun_dot, 90.0) * 0.10) *
+        (1.0 - weather.x * 0.7);
     // Blend below the horizon instead of extending the cloud plane under it.
     air = mix(vec3(0.21, 0.265, 0.31), air, smoothstep(-0.20, -0.015, dir.y));
     float daylight = smoothstep(-0.19, 0.22, sun_dir.y);
@@ -38,64 +42,6 @@ vec3 air_color(vec3 dir, vec4 weather, vec3 sun_dir) {
     return mix(night, air * weather.w, daylight);
 }
 
-vec3 cloud_layer(vec3 air, vec3 dir, vec4 weather, vec3 sun_dir) {
-    float coverage = weather.x;
-    if (coverage <= 0.001 || dir.y <= 0.015) {
-        return air;
-    }
-    // Dome projection with a bounded denominator (no horizon singularity).
-    // Four filtered reads from one small tileable texture, no raymarch/loops,
-    // no screen/depth sampling and no extra full-screen cloud pass.
-    vec2 plane = dir.xz / (0.24 + dir.y);
-    vec2 uv = plane * 0.175 + predator_sky_drift;
-    float broad = texture(cloud_noise, uv).r;
-    float detail = broad;
-    if (predator_sky_quality >= 0.5) {
-        detail = texture(cloud_noise, uv * 3.0 + vec2(0.31, 0.67)).r;
-    }
-    float edge_noise = broad * 0.79 + detail * 0.21;
-    if (predator_sky_quality >= 1.5) {
-        float fine = texture(cloud_noise, uv * 6.0 + vec2(0.72, 0.43)).r;
-        edge_noise = edge_noise * 0.92 + fine * 0.08;
-    }
-    float threshold = mix(0.83, 0.19, coverage);
-    float density = smoothstep(threshold - 0.045, threshold + 0.105, edge_noise);
-    float horizon_fade = smoothstep(0.018, 0.15, dir.y);
-
-    // A higher, wind-stretched wispy layer. Low-density presets emphasize
-    // this layer, thick cumulus presets emphasize the rounded lower deck.
-    vec2 high_uv = plane * vec2(0.082, 0.29) + predator_sky_drift * 2.0 + vec2(0.57, 0.19);
-    float high = 0.0;
-    if (predator_sky_quality >= 0.5) { high = texture(cloud_noise, high_uv).r; }
-    float cirrus = smoothstep(0.54, 0.79, high) * min(coverage * 2.2, 1.0);
-    cirrus *= (1.0 - weather.z * 0.70) * horizon_fade * 0.48;
-    float day = smoothstep(-0.18, 0.20, sun_dir.y);
-    float twilight = (1.0 - smoothstep(0.02, 0.35, sun_dir.y)) * smoothstep(-0.22, -0.02, sun_dir.y);
-    vec3 cirrus_color = mix(vec3(0.012, 0.018, 0.034), vec3(0.70, 0.77, 0.84) * weather.w, day);
-    cirrus_color = mix(cirrus_color, vec3(0.55, 0.25, 0.16), twilight * 0.7);
-    vec3 result = mix(air, cirrus_color, cirrus);
-
-    // Approximate self-shadowing by looking a little toward the sun in the
-    // same density field; darker cores and pale illuminated billowing edges.
-    vec3 illuminant = sun_dir.y >= 0.0 ? sun_dir : -sun_dir;
-    float toward_sun = broad;
-    if (predator_sky_quality >= 0.5) { toward_sun = texture(cloud_noise, uv + illuminant.xz * 0.035).r; }
-    float facing = clamp(0.56 + (broad - toward_sun) * 4.0 + (1.0 - density) * 0.24, 0.0, 1.0);
-    float storm = smoothstep(0.58, 0.98, coverage);
-    vec3 underside = mix(vec3(0.29, 0.36, 0.45), vec3(0.19, 0.23, 0.29), storm);
-    vec3 rim = mix(vec3(0.85, 0.87, 0.89), vec3(0.49, 0.54, 0.59), storm);
-    vec3 cloud = mix(underside, rim, facing);
-    float silver = pow(max(dot(dir, illuminant), 0.0), 24.0);
-    cloud += vec3(0.17, 0.13, 0.09) * silver * (1.0 - density) * (1.0 - storm);
-    cloud = mix(vec3(0.008, 0.013, 0.025) + vec3(0.022, 0.031, 0.052) * facing, cloud, day);
-    cloud = mix(cloud, vec3(0.43, 0.19, 0.11) * (0.4 + 0.6 * facing), twilight * 0.75);
-    cloud = mix(cloud, air, (1.0 - horizon_fade) * 0.75);
-    float opacity = density * weather.z * horizon_fade;
-    return mix(result, cloud * weather.w, opacity);
-}
-
-// Cube-face projection keeps the stellar distribution free of polar pinching.
-// One stable hash per cell, no star meshes or particle emitters.
 vec3 star_hash(vec2 p, float face) {
     vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.11369, 0.13787) + face * 0.173);
     q += dot(q, q.yzx + 19.19);
@@ -203,9 +149,6 @@ void sky() {
         vec4 weather = predator_sky_weather;
         vec3 sun_dir = normalize(predator_sky_sun);
         vec3 air = air_color(EYEDIR, weather, sun_dir);
-        float solar = smoothstep(0.999983, 0.999991, dot(EYEDIR, sun_dir));
-        float visibility = 1.0 - weather.x * 0.92;
-        air += vec3(7.0, 5.8, 4.0) * solar * visibility * visibility * smoothstep(-0.02, 0.015, sun_dir.y);
         float darkness = 1.0 - smoothstep(-0.19, -0.045, sun_dir.y);
         if (darkness > 0.001 && EYEDIR.y > 0.0) {
             float fade = smoothstep(0.0, 0.18, EYEDIR.y);
@@ -214,6 +157,6 @@ void sky() {
             air += (stars(EYEDIR, sun_dir) * moon_glare + meteor_color(EYEDIR)) * darkness * fade * cloud_dimming;
             air += moon_color(EYEDIR, -sun_dir) * darkness * fade * cloud_dimming;
         }
-        COLOR = sky_output(cloud_layer(air, EYEDIR, weather, sun_dir));
+        COLOR = sky_output(predator_clouds(air, EYEDIR, weather, sun_dir, predator_sky_quality));
     }
 }

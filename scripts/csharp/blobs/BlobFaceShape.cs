@@ -1,0 +1,75 @@
+using Godot;
+using System;
+using D=Godot.Collections.Dictionary;
+
+namespace PredatorIsle.Blobs;
+
+/// <summary>Continuous, seed-authored facial relief in the host's local coordinates.
+/// No detached eye spheres, overlapping lips or globally dense meshes are required.
+/// </summary>
+internal readonly record struct BlobFaceShape(Vector4 Proportions, Vector4 Traits, int Style)
+{
+    internal static BlobFaceShape Read(D face)=>new(face["face_proportions"].AsVector4(),face["face_traits"].AsVector4(),face["face_style"].AsInt32());
+    private static float G(float x,float y,float w,float h)
+    {
+        x/=w;y/=h;return MathF.Exp(-2*(x*x+y*y));
+    }
+    private static float Smooth(float a,float b,float x){float t=Math.Clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
+    private float MouthLine(float x)=>Traits.Y+(Style==1?.14f:Style==2?-.10f:.055f)*Math.Clamp(x*x/(Proportions.W*Proportions.W),0,1);
+    private float EyeY(float x)=>Traits.X+(Style==2?.14f:Style==1?-.075f:Style==3?-.20f:.035f)*(Math.Abs(x)-Proportions.X);
+
+    internal float LandmarkWeight(Vector3 q)
+    {
+        float x=q.X,y=q.Y;
+        float eyes=G(Math.Abs(x)-Proportions.X,y-EyeY(x),Proportions.Y*1.7f,.24f);
+        float mouth=G(x,y-MouthLine(x),Proportions.W*1.15f,.13f);
+        float nose=G(x,y-Traits.X+Proportions.Z*.60f,.24f,Proportions.Z*.95f);
+        return Math.Max(eyes,Math.Max(mouth,nose));
+    }
+
+    internal float Relief(Vector3 q)
+    {
+        if(q.Z<=0||Math.Abs(q.X)>=1||Math.Abs(q.Y)>=1)return 0;
+        float x=q.X,y=q.Y,ax=Math.Abs(x),eyeX=ax-Proportions.X,eyeY=y-EyeY(x);
+        float w=Proportions.Y,h=Style==1?.145f:Style==2?.105f:Style==3?.083f:.115f;
+        float eye=-.29f*G(eyeX,eyeY,w*1.45f,h*1.65f)
+            +.22f*G(eyeX,eyeY,w*.83f,h*.72f)
+            +.17f*G(eyeX,eyeY-h*1.45f,w*1.38f,h*.65f)
+            +.105f*G(eyeX,eyeY+h*.83f,w*1.13f,h*.38f);
+        float cheek=(Style==3?.24f:.16f)*G(ax-.57f,y+.04f,.29f,.31f)
+            +Traits.W*.11f*G(ax-.49f,y+.41f,.35f,.37f);
+        float noseWidth=Style==1?.29f:Style==2?.12f:Style==3?.23f:.18f;
+        float tip=Traits.X-Proportions.Z*.85f;
+        float nose=(Style==1?.15f:.27f)*G(x,y-(tip+Proportions.Z*.38f),noseWidth*.82f,Proportions.Z)
+            +(Style==1?.26f:.34f)*G(x,y-tip,noseWidth,.16f)
+            +.10f*G(ax-noseWidth*.75f,y-(tip-.04f),noseWidth*.72f,.095f)
+            -.15f*G(ax-noseWidth*.73f,y-(tip-.085f),noseWidth*.35f,.046f);
+        float my=y-MouthLine(x),mw=Proportions.W;
+        float mouth=-.24f*G(x,my,mw,.045f)
+            +.15f*G(x,my-.065f,mw*1.03f,.072f)
+            +.20f*G(x,my+.078f,mw*.90f,.09f)
+            -.09f*G(ax-mw*.93f,my,.08f,.09f);
+        float chin=.14f*Traits.W*G(x,y-(Traits.Y-.25f),.43f,.23f);
+        float forehead=.065f*G(x,y-.64f,.73f,.33f);
+        float mask=Smooth(0,.35f,q.Z)*Smooth(0,.25f,1-ax)*Smooth(0,.22f,1-Math.Abs(y));
+        return Math.Clamp((eye+cheek+nose+mouth+chin+forehead)*Traits.Z*mask,-.33f,.45f);
+    }
+
+    internal Color Pigment(Vector3 q,Color skin)
+    {
+        if(q.Z<.28f||Math.Abs(q.X)>.94f||Math.Abs(q.Y)>.94f)return skin;
+        float x=q.X,y=q.Y,ax=Math.Abs(x),dx=ax-Proportions.X,dy=y-EyeY(x);
+        float w=Proportions.Y,h=Style==1?.145f:Style==2?.105f:Style==3?.083f:.115f;
+        float socket=G(dx,dy,w*1.33f,h*1.43f);
+        var result=skin.Lerp(skin.Darkened(.52f),socket*.76f);
+        float globe=G(dx,dy,w*.89f,h*.75f);
+        var iris=Style switch{0=>new Color(.34f,.30f,.17f),1=>new Color(.28f,.35f,.23f),2=>new Color(.32f,.23f,.17f),_=>new Color(.37f,.31f,.25f)};
+        result=result.Lerp(iris, Smooth(.10f,.60f,globe)*.93f);
+        float pupil=G(dx,dy,w*(Style==2?.24f:.43f),h*.66f);
+        result=result.Lerp(new Color(.025f,.018f,.012f),Smooth(.17f,.66f,pupil)*.96f);
+        float mouth=G(x,y-MouthLine(x),Proportions.W,.051f);
+        result=result.Lerp(new Color(.065f,.026f,.023f),mouth*.88f);
+        float lip=G(x,y-MouthLine(x)+.07f,Proportions.W*.92f,.085f);
+        return result.Lerp(skin.Lerp(new Color(.23f,.085f,.068f),.34f),lip*.42f);
+    }
+}

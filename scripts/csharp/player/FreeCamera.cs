@@ -19,7 +19,7 @@ public partial class FreeCamera : Camera3D
     private PlayerInventoryHud? inventory;
     private GraphicsSettingsMenu? settingsMenu;
     private bool SettingsOpen => settingsMenu?.IsOpen == true;
-    private bool ModalOpen => InventoryOpen || SettingsOpen;
+    internal bool ModalOpen => InventoryOpen || SettingsOpen;
     internal bool InventoryOpen => inventory?.IsOpen == true;
     private Input.MouseModeEnum mouseModeBeforeInventory;
     private Label? modeLabel;
@@ -66,6 +66,7 @@ public partial class FreeCamera : Camera3D
             inventory = new PlayerInventoryHud { Name = "PlayerInventory" };
             AddChild(inventory);
             inventory.CloseRequested += () => SetInventoryOpen(false);
+            AddChild(new FirstPersonHands { Name = "FirstPersonHands" });
         }
         _marker = new PlayerScaleMarker { Name = "PlayerScaleReference", Visible = false };
         GetParent().CallDeferred(Node.MethodName.AddChild, _marker);

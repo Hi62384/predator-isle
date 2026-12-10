@@ -19,7 +19,7 @@ internal sealed partial class BlobAnatomicalGrowth
         foreach(var value in hosts)
         {
             var host=value.AsGodotDictionary();if(!Is(S(host,"feature_type"),"embedded_face","porous_mantle")||rng.Randf()>=Math.Max(N(weights,"tendril"),.25))continue;int count=N(controls,"fibers")>.001?(int)L(2,8,N(controls,"fibers")*N(weights,"tendril")):0;
-            for(int j=0;j<count;j++){var r=V(host,"radii");var start=V(host,"center")+V(host,"direction")*r.Z*.75f+Vector3.Right*(float)((double)j/Math.Max(count-1,1)-.5)*r.X*1.7f;var end=start+Vec(R(-.2,.2),-size*R(.5,1.2),.25);end.Y=Math.Max(end.Y,(float)(-V(dna,"core_radii").Y*.95));Path(S(host,"tissue")=="face"?"facial_drape":"root_curtain",host["id"].AsInt32(),new A{start,start.Lerp(end,.5f)+Vector3.Forward*.12f,end},size*R(.018,.035),"root","drag",6);}
+            for(int j=0;j<count;j++){var r=V(host,"radii");var frame=host.TryGetValue("inverse_basis",out var localBasis)?localBasis.AsBasis().Transposed():Frame(V(host,"direction"));var start=V(host,"center")+frame*(S(host,"tissue")=="face"?Vec((j%2==0?-1:1)*r.X*(.78+.06*(j/2)), -r.Y*.58,r.Z*.30):Vec(((double)j/Math.Max(count-1,1)-.5)*r.X*1.7,0,r.Z*.75));var end=start+Vec(R(-.2,.2),-size*R(.5,1.2),.25);end.Y=Math.Max(end.Y,(float)(-V(dna,"core_radii").Y*.95));Path(S(host,"tissue")=="face"?"facial_drape":"root_curtain",host["id"].AsInt32(),new A{start,start.Lerp(end,.5f)+Vector3.Forward*.12f,end},size*R(.018,.035),"root","drag",6);}
         }
         if(N(weights,"membrane")>.25&&!B(dna,"soft_roller"))
         {
@@ -28,13 +28,19 @@ internal sealed partial class BlobAnatomicalGrowth
     }
     private void Face(D host)
     {
-        var normal=V(host,"direction");var frame=host["inverse_basis"].AsBasis().Transposed();double r=V(host,"radii").X;var p=V(host,"center")+normal*V(host,"radii").Z*.92f;double eyeSpacing=R(.32,.46),noseLength=R(.4,.64);int parent=host["id"].AsInt32();
-        var parts=new System.Collections.Generic.List<(string,Vector3,Vector3)>{("forehead",new Vector3(0,.65f,-.04f),new Vector3(.78f,.72f,.23f)),("nose_bridge",new Vector3(0,.12f,.14f),Vec(.14,noseLength,.22)),("nose_tip",new Vector3(0,-.13f,.29f),new Vector3(.22f,.16f,.2f)),("chin",new Vector3(0,-.95f,-.02f),new Vector3(.5f,.28f,.23f)),("upper_lip",new Vector3(0,-.58f,.1f),new Vector3(.43f,.095f,.14f)),("lower_lip",new Vector3(0,-.72f,.12f),new Vector3(.4f,.095f,.15f))};
-        foreach(double side in new[]{-1.0,1.0}){parts.Add(("cheek",Vec(side*.5,-.15,-.02),new Vector3(.35f,.44f,.21f)));parts.Add(("brow",Vec(side*eyeSpacing,.36,.03),new Vector3(.36f,.14f,.18f)));}
-        foreach(var part in parts){int id=Feature(part.Item1,parent,4,p+frame*(part.Item2*(float)r),part.Item3*(float)r,"face");g._orient(id,normal);}
-        foreach(double side in new[]{-1.0,1.0}){var eye=Vec(side*eyeSpacing,.18,.15);int id=Feature("eye_recess",parent,4,p+frame*(eye*(float)r),new Vector3(.27f,.12f,.16f)*(float)r,"cavity",true);g._orient(id,normal);Path("eyelid",parent,new A{p+frame*((eye+new Vector3(-.24f,0,0))*(float)r),p+frame*((eye+new Vector3(0,-.03f,.08f))*(float)r),p+frame*((eye+new Vector3(.24f,0,0))*(float)r)},r*.035,"face","coupled",4);}
-        int mouth=Feature("mouth_slit",parent,4,p+frame*Vec(0,-.65*r,.18*r),new Vector3(.35f,.035f,.12f)*(float)r,"cavity",true);g._orient(mouth,normal);
-        foreach(double side in new[]{-1.0,1.0})Path("face_transition",parent,new A{p+frame*Vec(side*r*.7,r*.65,-r*.13),p+frame*Vec(side*r*.92,-r*.3,-r*.1),p+frame*Vec(side*r*.5,-r*1.2,-r*.2)},r*.09,"flesh","coupled",4);host["face_relief"]=true;host["eye_spacing"]=eyeSpacing;host["nose_length"]=noseLength;
+        int style=host["face_style"].AsInt32();
+        // Narrow masks, wide amphibious faces, long angular faces and soft rounded faces.
+        float spacing=(float)(style==1?R(.43,.51):style==2?R(.30,.39):style==3?R(.43,.50):R(.36,.45));
+        float eyeWidth=(float)(style==1?R(.23,.28):style==2?R(.15,.20):style==3?R(.20,.26):R(.18,.23));
+        float nose=(float)(style==1?R(.20,.29):style==2?R(.38,.48):style==3?R(.23,.32):R(.28,.38));
+        float mouth=(float)(style==1?R(.53,.65):style==2?R(.33,.42):style==3?R(.46,.58):R(.40,.53));
+        host["face_proportions"]=new Vector4(spacing,eyeWidth,nose,mouth);
+        host["face_traits"]=new Vector4((float)R(.18,.28),(float)R(-.49,-.37),(float)R(.86,1.18),(float)R(.72,1.2));
+        host["face_relief"]=true;host["eye_spacing"]=spacing;host["nose_length"]=nose;
+        host["face_landmarks"]=new A{"brow","eye_socket","eyelids","eyeball","cheek","nose_bridge","nose_tip","nostril","upper_lip","mouth_slit","lower_lip","chin"};
+        // The procedural relief is part of the closed implicit host. Expand sampling bounds
+        // to include the nose/lips rather than clipping them at the original ellipsoid.
+        host["bounds"]=host["bounds"].AsAabb().Grow(V(host,"radii").Z*.52f);
     }
     private void Lattice(D host,bool perforate)
     {

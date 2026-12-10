@@ -115,8 +115,6 @@ public partial class ChunkTerrain
         foreach(var entry in new[]{("palette_color","palette_color_roughness.tres"),("palette_normal","palette_normals.tres"),("cliff_ambient_normals","cliff_ambient_normals.tres"),("grass_macro","grass_macro.res"),("meso_mask","meso_macro.res")})_terrain_material.SetShaderParameter(entry.Item1,GD.Load<Resource>("res://materials/"+entry.Item2));
         if(_terrain_material.GetShaderParameter("palette_color").As<Texture2DArray>().GetLayers()!=9||_terrain_material.GetShaderParameter("palette_normal").As<Texture2DArray>().GetLayers()!=9)throw new InvalidOperationException("Terrain palette must contain nine layers.");
         _terrain_material.SetShaderParameter("cliff_world_seed",(double)world_seed);_terrain_material.SetShaderParameter("water_level",water_level);_apply_material_settings();
-        // Several material families are needed both by the natural biomes
-        // and extensions. Bind each shared texture bank once per terrain.
         var boundBanks=new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
         void BindTerrainBank(string bank){if(boundBanks.Add(bank))BindBank(_terrain_material,bank);}
         bool extended=P("mountain_coverage")>0||B("rocky_coast_enabled")||B("beaches_enabled")||P("tropical_coverage")>0||P("badlands_coverage")>0;
@@ -159,13 +157,60 @@ public partial class ChunkTerrain
         var v=_settings_snapshot.Get("texture_tile_metres").AsVector4();_terrain_material.SetShaderParameter("tile_metres",new Vector4(Math.Max(v.X,.1f),Math.Max(v.Y,.1f),Math.Max(v.Z,.1f),Math.Max(v.W,.1f)));
         foreach(string p in new[]{"sand_tint","normal_strength","detail_distance","texture_blend_sharpness","shore_width","shore_strength","slope_rock_start","slope_rock_end","grass_roughness_floor","grass_specular","grass_normal_scale"})_terrain_material.SetShaderParameter(p,_settings_snapshot.Get(p));
     }
+    // Ocean quality is independent of which terrain biome families are enabled.
+    [ExportCategory("Ocean Rendering")]
+    [Export] public bool ocean_shore_detail { get; set; } = true;
+    [Export] public bool ocean_wave_geometry { get; set; } = true;
+    // Preserve existing custom Water colors; opt into the literal old palette
+    // when the configured colors are still the historical defaults.
+    [Export] public bool ocean_use_legacy_palette { get; set; } = false;
+    internal const int OceanGridIntervals = 128;
+    internal const float OceanGridStep = 2f;
+
+    internal static PlaneMesh CreateOceanPlane(ShaderMaterial material,bool geometry)
+    {
+        int subdivisions=geometry?OceanGridIntervals-1:0;
+        return new PlaneMesh{Material=material,SubdivideWidth=subdivisions,SubdivideDepth=subdivisions};
+    }
+
+    internal static void ApplyOceanAppearance(ShaderMaterial material,Resource settings,bool useLegacyPalette)
+    {
+        // CaveLayoutSignature hashes every stored terrain property, even
+        // presentation-only legacy fields. Never rewrite that resource to
+        // adopt the new water art: keep the pre-baked canonical world valid.
+        using var height=settings.Get("wave_height");
+        using var speed=settings.Get("wave_speed");
+        using var shallow=settings.Get("shallow_color");
+        using var deep=settings.Get("deep_color");
+        using var roughness=settings.Get("water_roughness");
+        material.SetShaderParameter("wave_height",height);
+        material.SetShaderParameter("wave_speed",speed);
+        Color shallowColor=shallow.AsColor(),deepColor=deep.AsColor();
+        double rough=roughness.AsDouble();
+        material.SetShaderParameter("shallow_color",
+            !useLegacyPalette&&shallowColor==new Color(.055f,.19f,.17f)?new Color(.09f,.48f,.43f):shallowColor);
+        material.SetShaderParameter("deep_color",
+            !useLegacyPalette&&deepColor==new Color(.025f,.075f,.10f)?new Color(.025f,.15f,.24f):deepColor);
+        material.SetShaderParameter("water_roughness",
+            !useLegacyPalette&&Math.Abs(rough-.32)<.000001?.14:rough);
+    }
+
     public void _create_water()
     {
-        if(authority_only)return;
-        if(!B("water_enabled"))return;
-        var material=new ShaderMaterial{Shader=GD.Load<Shader>(B("rocky_coast_enabled")||B("beaches_enabled")?"res://shaders/coastal_ocean.gdshader":"res://shaders/ocean.gdshader")};
-        foreach(string p in new[]{"wave_height","wave_speed","water_roughness","shallow_color","deep_color"})material.SetShaderParameter(p,_settings_snapshot.Get(p));
-        _water=new MeshInstance3D{Name="InfiniteWater",CastShadow=GeometryInstance3D.ShadowCastingSetting.Off,Mesh=new PlaneMesh{Material=material}};AddChild(_water);
+        if(authority_only||!B("water_enabled"))return;
+        var material=new ShaderMaterial{Shader=GD.Load<Shader>(ocean_shore_detail?"res://shaders/coastal_ocean.gdshader":"res://shaders/ocean.gdshader")};
+        ApplyOceanAppearance(material,_settings_snapshot,ocean_use_legacy_palette);
+        // Headless streaming and server-side checks need the canonical plane
+        // and cave mask bindings, not 32,768 invisible render triangles.
+        bool geometry=ocean_wave_geometry&&DisplayServer.GetName()!="headless";
+        _water=new MeshInstance3D
+        {
+            Name="InfiniteWater",
+            CastShadow=GeometryInstance3D.ShadowCastingSetting.Off,
+            ExtraCullMargin=5f,
+            Mesh=CreateOceanPlane(material,geometry)
+        };
+        AddChild(_water);
         _update_water_position();
     }
     public void _update_water_position()
@@ -183,8 +228,20 @@ public partial class ChunkTerrain
             var opposite = camera.ProjectPosition(viewport.Position, camera.Far);
             radius = Mathf.Max(radius, Mathf.Max(center.DistanceTo(corner), center.DistanceTo(opposite)));
         }
-        float span = Mathf.Ceil(radius * 2 + 2);
-        if (!Mathf.IsEqualApprox(plane.Size.X, span)) plane.Size = new Vector2(span, span);
-        _water.GlobalPosition = new Vector3(center.X, (float)water_level, center.Z);
+        // Quantized sizing avoids rebuilding the subdivided mesh from minor
+        // far-corner roundoff. The extra padding covers the snapped center.
+        float span = Mathf.Max(256f, Mathf.Ceil((radius * 2 + 8f) / 64f) * 64f);
+        if (!Mathf.IsEqualApprox(plane.Size.X, span))
+        {
+            plane.Size = new Vector2(span, span);
+            if(plane.Material is ShaderMaterial material)
+                material.SetShaderParameter("ocean_span",plane.SubdivideWidth>0?span:0f);
+        }
+        // The inner two-metre grid samples the same world points as we travel.
+        // Wave phase never depends on the moving plane origin.
+        float x=Mathf.Floor(center.X/OceanGridStep)*OceanGridStep;
+        float z=Mathf.Floor(center.Z/OceanGridStep)*OceanGridStep;
+        var snapped=new Vector3(x,(float)water_level,z);
+        if(_water.GlobalPosition!=snapped)_water.GlobalPosition=snapped;
     }
 }

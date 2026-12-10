@@ -1,0 +1,79 @@
+name: Blob appearance and mesh validation
+
+on:
+  push:
+    branches: [dev/blob-visual-diversity]
+    paths:
+      - 'scripts/csharp/blobs/**'
+      - 'shaders/blob_*.gdshader'
+      - 'tools/csharp/Blob*Checks.cs'
+      - 'tools/csharp/blob_visual_checks.tscn'
+      - '.github/workflows/blob-visual-validation.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: blob-visual-validation
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      DOTNET_ROLL_FORWARD: LatestMinor
+      LIBGL_ALWAYS_SOFTWARE: '1'
+      LP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Install Godot 4.6.1 .NET and software renderer
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq unzip xvfb libgl1-mesa-dri
+          mkdir -p .tools/godot-ci
+          curl --fail --location --retry 3 'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' -o "$RUNNER_TEMP/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot.zip" -d .tools/godot-ci
+          ENGINE="$(find .tools/godot-ci -type f -name 'Godot_v4.6.1-stable_mono_linux.x86_64' -print -quit)"
+          test -n "$ENGINE"
+          chmod +x "$ENGINE"
+          echo "GODOT_BIN=$GITHUB_WORKSPACE/$ENGINE" >> "$GITHUB_ENV"
+      - name: Build C# project
+        run: |
+          cat > NuGet.Config <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <configuration>
+            <packageSources><clear /><add key="nuget.org" value="https://api.nuget.org/v3/index.json" /></packageSources>
+          </configuration>
+          XML
+          dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
+      - name: Import Godot assets
+        run: bash .github/scripts/import-godot.sh "$GODOT_BIN" . data/ci-blob-import.log
+      - name: Check procedural diversity, final topology, budget, face relief and deformation
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          mkdir -p data/blob-visual-validation
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/blob_visual_checks.tscn -- geometry-only 2>&1 | tee data/blob-visual-validation/geometry.log
+          grep -q 'Blob appearance checks passed:' data/blob-visual-validation/geometry.log
+          if grep -E 'ERROR:|Assertion failed|Parse Error|Shader compilation failed' data/blob-visual-validation/geometry.log | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
+      - name: Render real generated blobs and facial close-ups
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          xvfb-run -a "$GODOT_BIN" --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 800x600 res://tools/csharp/blob_visual_checks.tscn -- render-only 2>&1 | tee data/blob-visual-validation/render.log
+          grep -q 'Blob appearance checks passed:' data/blob-visual-validation/render.log
+          if grep -E 'ERROR:|Assertion failed|Parse Error|Shader compilation failed' data/blob-visual-validation/render.log | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
+      - name: Upload numerical and rendered evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blob-appearance-evidence
+          path: |
+            data/ci-blob-import*.log
+            data/blob-visual-validation/**
+          retention-days: 7
+          if-no-files-found: ignore

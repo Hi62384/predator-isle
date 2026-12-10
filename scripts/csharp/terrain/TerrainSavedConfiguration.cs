@@ -44,6 +44,12 @@ internal static class TerrainSavedConfiguration
         if(context?.IsCollectible==true)
             context.Unloading+=_=>owner.Dispose();
     }
+    // The runtime barrier runs after all worlds and workers stop, but before
+    // native rendering/physics shutdown. Release our process-wide native
+    // holder here instead of relying on the later managed tracker/ALC sweep.
+    // This is never called during scene reloads or editor tool execution.
+    internal static void ReleaseAtProcessExit()=>owner.Dispose();
+
     internal static IReadOnlyList<string> Paths=>Array.AsReadOnly(paths);
     internal static bool IsFixed(string path)=>allowed.Contains(path);
     internal static T Load<T>(string path) where T:Resource
