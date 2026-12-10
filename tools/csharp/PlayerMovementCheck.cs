@@ -236,15 +236,27 @@ public partial class PlayerMovementCheck : Node3D
             Require(image is not null && !image.IsEmpty(), "Rendered hand image is empty.");
             Require(image!.SavePng($"{directory}/{file}.png") == Error.Ok, "Could not save hand screenshot.");
             int width = image.GetWidth(), height = image.GetHeight(), left = 0, right = 0;
-            for (int y = height * 38 / 100; y < height * 92 / 100; y += 2)
+            int leftTop = height, rightTop = height, centralPixels = 0;
+            for (int y = height * 30 / 100; y < height * 92 / 100; y += 2)
             for (int x = width / 16; x < width * 15 / 16; x += 2)
             {
                 Color pixel = image.GetPixel(x, y);
                 if (pixel.R < .19f || pixel.R < pixel.G * 1.12f || pixel.G < pixel.B * 1.08f) continue;
-                if (x < width / 2) left++; else right++;
+                if (x < width / 2) { left++; leftTop = Math.Min(leftTop, y); }
+                else { right++; rightTop = Math.Min(rightTop, y); }
+                if (x > width * 46 / 100 && x < width * 54 / 100) centralPixels++;
             }
             int minimum = width * height / 2500;
             Require(left > minimum && right > minimum, $"Both warm-toned hands must render in {file}: {left}, {right}.");
+            if (file is "idle-open" or "idle-breath")
+            {
+                Require(leftTop > height * .30f && leftTop < height * .60f &&
+                    rightTop > height * .30f && rightTop < height * .60f,
+                    "Idle hands are positioned too high or too low relative to the reference framing.");
+                Require(centralPixels < (left + right) * .06f,
+                    "The hands obscure the centre of the first-person view.");
+            }
+            GD.Print($"Hand framing {file}: top = {leftTop}/{rightTop} of {height}, skin pixels = {left}/{right}.");
             return new Vector2I(left, right);
         }
 

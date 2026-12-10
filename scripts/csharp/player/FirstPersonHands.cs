@@ -85,6 +85,7 @@ public partial class FirstPersonHands : Node3D
             throw new InvalidOperationException("Imported hand has no skinned mesh.");
         var material = new ShaderMaterial { Shader = shader };
         material.SetShaderParameter("skin_albedo", albedo);
+        material.SetShaderParameter("hand_side", side);
         surface.MaterialOverride = material;
         surface.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         // The original mesh is lit by the scene, but must not pollute
@@ -171,11 +172,11 @@ public partial class FirstPersonHands : Node3D
         float relax = Mathf.Sin(time * Mathf.Tau / 3.9f + side * 1.1f);
         float swing = Mathf.Sin(step) * gaitBlend;
         float rise = Mathf.Cos(step * 2) * gaitBlend;
-        hand.Pivot.Position = new Vector3(side * (.269f + drift * .003f + sprintBlend * .012f),
-            -.128f + breath * .004f + rise * .005f - sprintBlend * .035f,
-            -.435f + drift * .004f + swing * (.022f + sprintBlend * .027f));
-        hand.Pivot.Rotation = new Vector3(.56f + breath * .012f + swing * .045f,
-            side * (.50f + drift * .012f), side * (-.38f + relax * .014f) + swing * .022f);
+        hand.Pivot.Position = new Vector3(side * (.225f + drift * .003f + sprintBlend * .012f),
+            -.090f + breath * .004f + rise * .005f - sprintBlend * .035f,
+            -.340f + drift * .004f + swing * (.022f + sprintBlend * .027f));
+        hand.Pivot.Rotation = new Vector3(.96f + breath * .012f + swing * .045f - sprintBlend * .12f,
+            side * (.52f + drift * .012f), side * (-.20f + relax * .014f) + swing * .022f);
 
         hand.Skeleton.SetBonePoseRotation(hand.Wrist, hand.WristRest *
             new Quaternion(Vector3.Right, breath * .018f + swing * .03f) *
