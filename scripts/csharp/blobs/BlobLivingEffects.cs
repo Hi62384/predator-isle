@@ -89,7 +89,7 @@ internal sealed class BlobLivingEffects
         foreach(var emitter in emitters)
         {
             emitter.Node.Position=actor.solver.map_point(emitter.Anchor.Rest);
-            emitter.Emit(active);
+            emitter.Emit(active);emitter.Node.ProcessMode=active?Node.ProcessModeEnum.Inherit:Node.ProcessModeEnum.Disabled;
         }
         UpdateSlime(active);
     }

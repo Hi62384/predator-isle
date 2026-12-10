@@ -42,6 +42,12 @@ public partial class BlobVisualChecks : Node
     }
     private void CheckBlueprintsAndFields()
     {
+        // Deterministic, non-silent, bounded PCM for every biological sound.
+        foreach(var kind in Enum.GetValues<BlobBiologicalAudio.Kind>())
+        {
+            var pcm=BlobBiologicalAudio.Make(kind);
+            Require(pcm.Length>1000&&pcm.Length<100000&&pcm.SequenceEqual(BlobBiologicalAudio.Make(kind))&&pcm.Any(x=>x!=0),"Biological audio is empty, nondeterministic or oversized");
+        }
         using var blueprint=new BlobBlueprint();
         var plans=new HashSet<string>();var profiles=new HashSet<string>();var styles=new HashSet<int>();
         var fingerprints=new HashSet<Vector3>();
@@ -121,7 +127,7 @@ public partial class BlobVisualChecks : Node
             foreach(string name in new[]{"lod_medium","lod_far"})
                 Require(BlobLocalRefinement.ValidateClosed(v,mesh[name].AsInt32Array(),n),"Appendage LOD is invalid");
         }
-        Require(stats["lod_far_triangles"].AsInt32()<=stats["lod_medium_triangles"].AsInt32()&&stats["lod_medium_triangles"].AsInt32()<=stats["triangles"].AsInt32(),"LOD triangle accounting is invalid");
+        Require(stats["lod_far_triangles"].AsInt32()>0&&stats["lod_far_triangles"].AsInt32()<=stats["lod_medium_triangles"].AsInt32()&&stats["lod_medium_triangles"].AsInt32()<=stats["triangles"].AsInt32(),"LOD triangle accounting is invalid");
         var refinement=stats["local_refinement"].AsGodotDictionary();
         int added=refinement["added_triangles"].AsInt32();
         Require(added>=0&&added<=refinement["triangle_budget"].AsInt32()&&added<=(quality==2?18000:14000),"Local triangle budget exceeded");
@@ -259,7 +265,7 @@ public partial class BlobVisualChecks : Node
                         await Capture(viewport,"seed-26-animated");
                         var anchors=BlobLivingEffects.SelectAnchors(body);
                         if(anchors.Count>0)Require(actor.biological_emitters>0&&actor.biological_emitters<=3,"Biological effects were not created within the per-blob budget");
-                        actor.effects_enabled=false;
+                        actor.effects_enabled=false;actor.biological_audio_enabled=false;
                         for(int i=0;i<3;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                         Require(actor.biological_emitters==0,"Disabling biological effects did not release emitters");
                     }
@@ -271,6 +277,10 @@ public partial class BlobVisualChecks : Node
                 await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             }
             Require(sheet.SavePng("res://data/blob-visual-validation/seeds-23-32-contact-sheet.png")==Error.Ok,"Could not save default seed contact sheet");
+            // Exercise native shader import even when the isolated studio has
+            // no moving ground contacts and therefore no residue instances.
+            using var residue=GD.Load<Shader>("res://shaders/blob_contact_residue.gdshader");
+            Require(residue is not null,"Contact residue shader did not load");
         }
         finally
         {
