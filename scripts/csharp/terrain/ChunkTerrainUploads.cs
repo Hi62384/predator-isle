@@ -167,15 +167,18 @@ public partial class ChunkTerrain
     {
         MeshInstance3D node;if(_chunk_pool.Count==0){node=new MeshInstance3D{Visible=false};AddChild(node);}else node=Pop(_chunk_pool,_chunk_pool.Count-1);
         double size=TileSpan(key.Z);node.Position=new Vector3((float)(key.X*size),0,(float)(key.Y*size));node.Mesh=mesh;node.Visible=false;
-        if(mesh.HasMeta("terrain_owned_regions"))node.SetMeta("terrain_owned_regions",mesh.GetMeta("terrain_owned_regions"));else if(node.HasMeta("terrain_owned_regions"))node.RemoveMeta("terrain_owned_regions");
+        if(mesh.HasMeta("terrain_owned_regions")){using var regions=mesh.GetMeta("terrain_owned_regions");node.SetMeta("terrain_owned_regions",regions);}else if(node.HasMeta("terrain_owned_regions"))node.RemoveMeta("terrain_owned_regions");
         Child("TerrainFeatures","terrain_features",GeometryInstance3D.ShadowCastingSetting.On);
         Child("BiomeStructures","extension_structures",key.Z<=1&&terrain_shadows?GeometryInstance3D.ShadowCastingSetting.On:GeometryInstance3D.ShadowCastingSetting.Off);
         Child("SwampWater","swamp_water_mesh",GeometryInstance3D.ShadowCastingSetting.Off);
         node.CastShadow=terrain_shadows&&key.Z<=1?GeometryInstance3D.ShadowCastingSetting.On:GeometryInstance3D.ShadowCastingSetting.Off;
         TerrainGpuGrids.Stage(node);
-        node.SetMeta("resolution",resolution);node.SetMeta("tile",key);node.SetMeta("published_usec",0);node.SetMeta("edge_profiles",mesh.GetMeta("edge_profiles",new D()));node.SetMeta("profile_collision",profile_streaming);_update_near_collision(node,true);_staged[key]=node;_staging_revision++;
+        node.SetMeta("resolution",resolution);node.SetMeta("tile",key);node.SetMeta("published_usec",0);
+        if(mesh.HasMeta("edge_profiles")){using var profiles=mesh.GetMeta("edge_profiles");node.SetMeta("edge_profiles",profiles);}
+        else {using var empty=new D();node.SetMeta("edge_profiles",empty);}
+        node.SetMeta("profile_collision",profile_streaming);_update_near_collision(node,true);_staged[key]=node;_staging_revision++;
         void Child(string name,string metadata,GeometryInstance3D.ShadowCastingSetting shadow)
-        {var child=node.GetNodeOrNull<MeshInstance3D>(name);if(mesh.HasMeta(metadata)){if(child is null){child=new MeshInstance3D{Name=name};node.AddChild(child);}child.Mesh=Obj<Mesh>(mesh.GetMeta(metadata));child.CastShadow=shadow;}else if(child is not null)child.Mesh=null;}
+        {var child=node.GetNodeOrNull<MeshInstance3D>(name);if(mesh.HasMeta(metadata)){if(child is null){child=new MeshInstance3D{Name=name};node.AddChild(child);}using var sidecar=mesh.GetMeta(metadata);child.Mesh=Obj<Mesh>(sidecar);child.CastShadow=shadow;}else if(child is not null)child.Mesh=null;}
     }
     public void _update_near_collision(MeshInstance3D node)=>_update_near_collision(node,false,false);
     public void _update_near_collision(MeshInstance3D node,bool force)=>_update_near_collision(node,force,false);
@@ -208,8 +211,7 @@ public partial class ChunkTerrain
         if(nested_rings)stage=RecordRingTiming("retire_cave_binding",stage);
         _collision.release(node);
         if(nested_rings)stage=RecordRingTiming("retire_collision",stage);
-        var key=node.GetMeta("tile").AsVector3I();
-        if(!nested_rings&&cached_mesh_limit>0){_mesh_cache[new Vector4I(key.X,key.Y,key.Z,node.GetMeta("resolution").AsInt32())]=node.Mesh;while(_mesh_cache.Count>cached_mesh_limit)_mesh_cache.Remove(_mesh_cache.Keys.First());}
+        if(!nested_rings&&cached_mesh_limit>0){using var tile=node.GetMeta("tile");var key=tile.AsVector3I();using var resolution=node.GetMeta("resolution");_mesh_cache[new Vector4I(key.X,key.Y,key.Z,resolution.AsInt32())]=node.Mesh;while(_mesh_cache.Count>cached_mesh_limit)_mesh_cache.Remove(_mesh_cache.Keys.First());}
         node.Visible=false;node.Mesh=null;foreach(string name in new[]{"TerrainFeatures","BiomeStructures","SwampWater","TerrainGrid"}){var child=node.GetNodeOrNull<MeshInstance3D>(name);if(child is not null){child.Mesh=null;child.MaterialOverride=null;}}
         if(_chunk_pool.Count<128)_chunk_pool.Add(node);else node.QueueFree();
         if(nested_rings)RecordRingTiming("retire_visual_resources",stage);

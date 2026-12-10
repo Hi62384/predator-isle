@@ -387,6 +387,31 @@ public partial class ChunkTerrain
         }
         catch(Exception error){last_error=error.ToString();GD.PushError("Terrain ring plan rejected; existing terrain retained: "+error.Message);}
     }
+    private bool CanPrimeInitialCpuRings=>nested_rings&&!authority_only&&ringStream is not null&&
+        ringGpuSampler is null&&worker_count>1;
+
+    private TerrainMeshBuilder CreateRingWorker()
+    {
+        var builder=new TerrainMeshBuilder{settings=_settings_snapshot,world_seed=world_seed,water_level=water_level,chunk_size=chunk_size};
+        try{builder._configure_noise();return builder;}
+        catch{builder.Dispose();throw;}
+    }
+
+    private int PrimeInitialCpuRings()
+    {
+        if(!CanPrimeInitialCpuRings||ringStream?.Requested is null||last_error.Length>0)return 0;
+        // The first Tick has no ready products. It only admits numerical
+        // work through the normal queue and shares the normal settings/cache.
+        // Keep a slot for cave discovery and leave the main thread room to
+        // load materials. No upload, publication or scene mutation occurs
+        // until the regular frame tick after the visual resources exist.
+        int slots=Math.Min(2,Math.Min(worker_count,FrameWorkerLimit)-1);
+        if(slots<=0)return 0;
+        ringStream.ConcurrentPublication=true;
+        ringStream.Tick(slots,CreateRingWorker);
+        return ringStream.RunningJobs;
+    }
+
     private void TickRings(double delta,Vector3 point)
     {
         if(ringStream is null||ringBudget is null){last_error="Restart the scene after changing the terrain streaming mode.";return;}
@@ -528,12 +553,7 @@ public partial class ChunkTerrain
         // stalls per builder. The coast-only override duplicates its child before
         // modifying it, so it cannot mutate this shared snapshot.
         ringStream.AllowLocalPublication=!_teleport_pending;
-        ringStream.Tick(terrainSlots,()=>
-        {
-            var builder=new TerrainMeshBuilder{settings=_settings_snapshot,world_seed=world_seed,water_level=water_level,chunk_size=chunk_size};
-            try{builder._configure_noise();return builder;}
-            catch{builder.Dispose();throw;}
-        });
+        ringStream.Tick(terrainSlots,CreateRingWorker);
         if(capacity==1&&!caveTurn&&ringStream.RunningJobs>0)preferCaveLane=true;
         Mark("jobs");
         // Keep both the published cut and preview moving. Ready geometry

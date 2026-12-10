@@ -186,6 +186,14 @@ public partial class ChunkTerrain : Node3D
     {
         if(configurationResources is not null&&ReferenceEquals(retainedConfigurationSource,settings)&&
             ReferenceEquals(retainedCaveSource,cave_settings)&&ReferenceEquals(retainedConfigurationSnapshot,_settings_snapshot))return;
+        // During initial startup the source graph is already pinned before
+        // DuplicateDeep. Extend that same owner with the new snapshot instead
+        // of walking and retaining all unchanged source graphs a second time.
+        if(configurationResources is not null&&ReferenceEquals(retainedConfigurationSource,settings)&&
+            ReferenceEquals(retainedCaveSource,cave_settings)&&retainedConfigurationSnapshot is null&&_settings_snapshot is not null)
+        {
+            configurationResources.Retain(_settings_snapshot);retainedConfigurationSnapshot=_settings_snapshot;return;
+        }
         var next=new TerrainResourceScope();
         try
         {
@@ -279,8 +287,17 @@ public partial class ChunkTerrain : Node3D
         TerrainStartupDiagnostics.Mark("terrain initialization starting");
         ulong stage=Time.GetTicksUsec();void Mark(string name){ulong now=Time.GetTicksUsec();startup_timings[name]=(now-stage)/1000.0;stage=now;TerrainStartupDiagnostics.Mark(name);}
         InitializeRings();ConfigurePreviews();_configure_noise();Mark("configuration_ms");
-        TerrainStartupDiagnostics.Mark("production materials loading");
-        SetupMaterials();Mark("materials_ms");_refresh_cliff_settings(true);_refresh_ground_settings(true);_create_water();Mark("surface_resources_ms");
+        // CPU terrain workers can start building the exact initial plan
+        // before the main thread loads the visual resources. GPU preparation
+        // and single-worker worlds retain their existing initialization order.
+        bool primeCpu=CanPrimeInitialCpuRings;
+        void SurfaceResources()
+        {
+            TerrainStartupDiagnostics.Mark("production materials loading");
+            SetupMaterials();Mark("materials_ms");
+            _refresh_cliff_settings(true);_refresh_ground_settings(true);_create_water();Mark("surface_resources_ms");
+        }
+        if(!primeCpu)SurfaceResources();
         target ??= GetViewport().GetCamera3D();
         if (target is Camera3D)
         {
@@ -291,6 +308,14 @@ public partial class ChunkTerrain : Node3D
         if (!authority_only && target is PredatorIsle.Player.FreeCamera { start_in_player_mode: true } player)
             PrepareInitialPlayerSpawn(player);
         Mark("initial_position_ms");
+        if(primeCpu)
+        {
+            _refresh_visible_chunks();
+            startup_timings["primed_cpu_jobs"]=PrimeInitialCpuRings();
+            Mark("cpu_ring_prime_ms");
+            SurfaceResources();
+        }
+        else startup_timings["primed_cpu_jobs"]=0;
         if (cave_settings is not null && cave_settings.Get("enabled").AsBool())
         {
             var errors = cave_settings.Call("validation_errors").AsGodotArray();
@@ -298,6 +323,20 @@ public partial class ChunkTerrain : Node3D
             else GD.PushWarning("Cave foundation disabled: " + errors);
         }
         _refresh_visible_chunks();
+        // The initial CPU terrain admission can finish during material
+        // loading. Start the nearest canonical cave map probe on its already
+        // reserved lane as part of the same startup, rather than making
+        // entrance discovery wait behind the first published ground. A
+        // subsequent region change uses the normal cancellation/adoption path.
+        int primedCaves=0;
+        if(primeCpu&&Valid(target)&&_cave_streamer is {} initialCaves&&ringStream is {} initialRings&&
+            Math.Min(worker_count,FrameWorkerLimit)>initialRings.NumericalJobs&&last_error.Length==0)
+        {
+            var point=target!.GlobalPosition;
+            initialCaves.tick(point,point,1,true);
+            primedCaves=initialCaves.job_count();
+        }
+        startup_timings["primed_cave_jobs"]=primedCaves;
         Mark("cave_setup_and_plan_ms");
         TerrainStartupDiagnostics.Mark("terrain streaming started", $"seed={world_seed}; workers={worker_count}; nested={nested_rings}");
         if (OS.GetCmdlineUserArgs().Contains("smoke-test"))

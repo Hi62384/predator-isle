@@ -149,11 +149,32 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb xauth libgl1-mesa-dri libglx-mesa0 libvulkan1 mesa-vulkan-drivers vulkan-tools
-          ICD="$(find /usr/share/vulkan/icd.d -type f -name 'lvp_icd*.json' -print -quit)"
-          test -n "$ICD"
-          VK_DRIVER_FILES="$ICD" xvfb-run -a vulkaninfo --summary > "$RUNNER_TEMP/terrain-native-vulkaninfo.txt"
-          cat "$RUNNER_TEMP/terrain-native-vulkaninfo.txt"
-          grep -Eq '^[[:space:]]*VK_KHR_surface[[:space:]]*:' "$RUNNER_TEMP/terrain-native-vulkaninfo.txt"
+          # Mesa packages may install the ICD manifest through a symlink.
+          # Keep the actual Vulkan surface probe mandatory and retain its
+          # output even when Xvfb startup or vulkaninfo exits unsuccessfully.
+          ICD=""
+          for candidate in /usr/share/vulkan/icd.d/lvp_icd*.json; do
+            if [[ -r "$candidate" ]]; then ICD="$candidate"; break; fi
+          done
+          if [[ -z "$ICD" ]]; then
+            ls -la /usr/share/vulkan/icd.d
+            echo "::error::Mesa lavapipe ICD manifest not found"
+            exit 1
+          fi
+          PROBE="$RUNNER_TEMP/terrain-native-vulkaninfo.txt"
+          verified=0
+          for attempt in 1 2 3; do
+            if VK_DRIVER_FILES="$ICD" xvfb-run -a -e /dev/stderr vulkaninfo --summary > "$PROBE" 2>&1 &&
+               grep -Eq '^[[:space:]]*VK_KHR_surface[[:space:]]*:' "$PROBE"; then
+              verified=1
+              break
+            fi
+            cat "$PROBE"
+            echo "::warning::Software graphics probe attempt $attempt failed"
+            if [[ "$attempt" != 3 ]]; then sleep 2; fi
+          done
+          cat "$PROBE"
+          test "$verified" = 1
           echo "VK_DRIVER_FILES=$ICD" >> "$GITHUB_ENV"
       - name: Verify general scene and gameplay migration on a virtual display
         if: ${{ !cancelled() && steps.build.outcome == 'success' && steps.import.outcome == 'success' && steps.graphics.outcome == 'success' }}

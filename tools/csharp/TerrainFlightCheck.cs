@@ -306,6 +306,11 @@ public partial class TerrainFlightCheck : Node
                         ["render_distance_metres"]=terrain.ring_settings.render_distance_metres,
                         ["first_layer4_visible_ms"]=(long)firstOuterVisible.GetValueOrDefault(4)-(long)start,
                         ["first_layer5_visible_ms"]=(long)firstOuterVisible.GetValueOrDefault(5)-(long)start,
+                        ["pending_work"]=progress["pending_work"],
+                        ["job_stages"]=progress["job_stages"],
+                        ["publication_wait"]=progress["publication_wait"],
+                        ["distant_surface_deferred"]=progress["distant_surface_deferred"],
+                        ["recovered_canonical_patches"]=progress["profile"].AsGodotDictionary().GetValueOrDefault("recovered_canonical_patches",0),
                         ["scope"]="Actual saved main scene. Four physical nested rings stop at4000m; outer distance layers4/5 are Chebyshev bands of the same4km tiles. Worker admission, numerical completion and visible publication are separate."
                     };
                     PredatorIsle.Checks.MigrationEvidence.Write("terrain-outer-distance-startup",firstLayer.Length+2,
