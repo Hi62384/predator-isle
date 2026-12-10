@@ -2,7 +2,7 @@ name: Player inventory and movement validation
 
 on:
   push:
-    branches: [dev/player-inventory-ui]
+    branches: [dev/player-inventory-ui, dev/first-person-hands]
     paths:
       - 'scripts/csharp/**'
       - 'tools/csharp/**'

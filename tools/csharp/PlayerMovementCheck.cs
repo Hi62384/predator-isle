@@ -71,6 +71,7 @@ public partial class PlayerMovementCheck : Node3D
         Require(body.CollisionLayer == 2 && body.CollisionMask == 1, "Player collision filtering is wrong.");
         camera.SetPhysicsProcess(false);
         await CheckInventory(tree, camera);
+        await CheckHands(tree, camera);
 
         var pitched = new Basis(Vector3.Right, Mathf.DegToRad(70));
         var direction = GroundPlayer.HorizontalDirection(pitched, new Vector2(0, -1));
@@ -125,6 +126,9 @@ public partial class PlayerMovementCheck : Node3D
         camera._PhysicsProcess(Tick);
         Require(camera.Flying && body.CollisionLayer == 0 && body.CollisionMask == 0,
             "F did not enable collision-free flight.");
+        await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        Require(!camera.GetNode<FirstPersonHands>("FirstPersonHands").Visible, "Flight inspection still displays hands.");
         int slotBeforeFlightWheel = camera.GetNode<PlayerInventoryHud>("PlayerInventory").SelectedQuickSlot;
         camera._UnhandledInput(wheelUp);
         Require(Math.Abs(camera.move_speed - 42) < .001, "Flight wheel-up multiplier changed.");
@@ -166,6 +170,9 @@ public partial class PlayerMovementCheck : Node3D
         }
         Require(body.IsOnFloor() && Math.Abs(camera.GlobalPosition.Y - standing) < .12f,
             "Disabling flight in clear air did not restore gravity and landing.");
+        await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        Require(camera.GetNode<FirstPersonHands>("FirstPersonHands").Visible, "Landing did not restore the hands.");
         Require(Math.Abs(camera.move_speed - 42) < .001, "Changing movement mode reset the flight speed.");
 
         // External terrain teleports update the camera directly.
@@ -176,6 +183,78 @@ public partial class PlayerMovementCheck : Node3D
             "External teleport left the player's physical body behind.");
         return new D { ["walk_m"] = walk, ["sprint_m"] = run, ["jump_height_m"] = peak - standing,
             ["flight_speed_preserved"] = camera.move_speed };
+    }
+
+    private async Task CheckHands(SceneTree tree, FreeCamera camera)
+    {
+        var hands = camera.GetNode<FirstPersonHands>("FirstPersonHands");
+        var right = hands.GetNode<MeshInstance3D>("RightHand");
+        var left = hands.GetNode<MeshInstance3D>("LeftHand");
+        var mesh = right.Mesh as ArrayMesh ?? throw new InvalidOperationException("Hand mesh missing.");
+        var other = left.Mesh as ArrayMesh ?? throw new InvalidOperationException("Left hand mesh missing.");
+        var arrays = mesh.SurfaceGetArrays(0);
+        var mirrored = other.SurfaceGetArrays(0);
+        var v = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var n = arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
+        var col = arrays[(int)Mesh.ArrayType.Color].AsColorArray();
+        var ix = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+        var lv = mirrored[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+        var li = mirrored[(int)Mesh.ArrayType.Index].AsInt32Array();
+        Require(v.Length > 2000 && v.Length < 45000 && ix.Length / 3 < 85000,
+            "Hand mesh density is outside the bounded viewmodel budget.");
+        Require(v.Length == n.Length && v.Length == col.Length && v.Length == lv.Length &&
+            ix.Length == li.Length && ix.Length % 3 == 0, "Hand mesh array dimensions disagree.");
+        int nails = 0;
+        for (int i = 0; i < v.Length; i++)
+        {
+            if (!v[i].IsFinite() || !n[i].IsFinite() || Math.Abs(n[i].Length() - 1) > .015f ||
+                !lv[i].IsEqualApprox(new Vector3(-v[i].X, v[i].Y, v[i].Z)))
+                throw new InvalidOperationException("Non-finite, non-unit, or incorrectly mirrored hand vertex.");
+            if (col[i].A > .5f) nails++;
+        }
+        Require(nails > 20, "Fingernail surface detail missing.");
+        var edges = new System.Collections.Generic.Dictionary<(int, int), int>();
+        void AddEdge(int a, int b)
+        {
+            var key = a < b ? (a, b) : (b, a);
+            edges.TryGetValue(key, out int count); edges[key] = count + 1;
+        }
+        for (int i = 0; i < ix.Length; i += 3)
+        {
+            int a = ix[i], b = ix[i + 1], c = ix[i + 2];
+            if ((uint)a >= v.Length || (uint)b >= v.Length || (uint)c >= v.Length ||
+                a == b || b == c || c == a || li[i] != a || li[i + 1] != c || li[i + 2] != b)
+                throw new InvalidOperationException("Invalid or incorrectly mirrored hand triangle.");
+            AddEdge(a, b); AddEdge(b, c); AddEdge(c, a);
+        }
+        foreach (int count in edges.Values)
+            if (count != 2) throw new InvalidOperationException("Hand surface has an open or non-manifold edge.");
+        Require(mesh.GetAabb().Size.Z > .43f && mesh.GetAabb().Size.Z < .56f &&
+            mesh.GetAabb().Size.X > .10f && mesh.GetAabb().Size.X < .18f,
+            "Hand/forearm dimensions are not human scale.");
+        Require(right.CastShadow == GeometryInstance3D.ShadowCastingSetting.Off &&
+            left.CastShadow == GeometryInstance3D.ShadowCastingSetting.Off,
+            "Cosmetic viewmodel casts unwanted world shadows.");
+        await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        Require(hands.Visible && hands.GetParent() == camera, "Grounded character does not display camera-local hands.");
+        var beforeRight = right.Transform;
+        var beforeLeft = left.Transform;
+        for (int i = 0; i < 30; i++) hands.AdvancePose(Tick, 0);
+        Require(!right.Transform.IsEqualApprox(beforeRight) && !left.Transform.IsEqualApprox(beforeLeft),
+            "Idle breathing did not animate both wrists.");
+        Require(right.Position.DistanceTo(beforeRight.Origin) < .04f &&
+            left.Position.DistanceTo(beforeLeft.Origin) < .04f &&
+            right.Mesh == mesh && left.Mesh == other, "Idle animation jumps or replaces geometry.");
+        camera._Input(KeyPress(Key.Tab));
+        await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        Require(!hands.Visible, "Hands are visible over the inventory.");
+        camera._Input(KeyPress(Key.Escape));
+        await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
+        Require(hands.Visible, "Closing inventory did not restore the hands.");
+        GD.Print($"Hand geometry: {v.Length} vertices, {ix.Length / 3} triangles per hand, {nails} nail vertices.");
     }
 
     private static InputEventKey KeyPress(Key key, bool echo = false) =>
@@ -267,6 +346,8 @@ public partial class PlayerMovementCheck : Node3D
         var terrain = scene.GetNode<ChunkTerrain>("Terrain");
         var camera = scene.GetNode<FreeCamera>("FreeCamera");
         Require(!camera.Flying && camera.start_in_player_mode, "Actual startup still entered fly mode.");
+        Require(camera.GetNodeOrNull<FirstPersonHands>("FirstPersonHands") is not null,
+            "Actual F5 startup is missing first-person hands.");
         Require(camera.GetNodeOrNull<PlayerInventoryHud>("PlayerInventory") is { IsOpen: false },
             "Actual F5 startup is missing the inventory HUD.");
         var body = camera.GetNode<GroundPlayer>("PlayerBody");
