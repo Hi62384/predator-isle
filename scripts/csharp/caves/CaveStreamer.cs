@@ -2295,8 +2295,20 @@ public partial class CaveStreamer : Node3D
         previewPending=true;
     }
 
+    internal static bool CanSpeculateSuccessor(bool hasCommittedCut,bool currentGroundConsidered,bool currentParentPrepared)
+        =>hasCommittedCut||currentGroundConsidered||currentParentPrepared;
+
     private void PrepareNextEntrance(EntranceUpload upload)
     {
+        // UploadInitialEntrance can enqueue its first cell after its early
+        // prewarm check. Offer the newly available lane to the current
+        // entrance's ground cut now, before speculative cache extraction.
+        PrewarmEntranceGroundCut(upload);
+        // Until the first mouth has a validated parent/ground preparation,
+        // its required rim and native cells must win over a second mouth.
+        // Once that work is admitted, use spare lanes as before.
+        if(!CanSpeculateSuccessor(_surface_transaction?.committed==true,
+            upload.GroundPrewarmAttempted,upload.Transaction is not null))return;
         if(previewPending||generatedSurface!=null||Teleport||
             job_count()+(parentCollision.Running==0?1:0)>=auxiliaryWorkerLimit)return;
         var columns=AnticipatedEntranceColumns(_surface_interest,upload.Columns);
