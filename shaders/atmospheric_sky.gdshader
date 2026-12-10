@@ -9,15 +9,16 @@ uniform vec4 radiance_weather = vec4(0.32, 0.2, 0.78, 1.0);
 uniform vec3 sun_direction = vec3(-0.2890356, 0.7880107, 0.5435968);
 uniform bool sky_cloud_shafts = true;
 uniform sampler2D cloud_noise : repeat_enable, filter_linear_mipmap, hint_default_black;
+uniform sampler3D cloud_volume : repeat_enable, filter_linear;
 
 #include "res://shaders/predator_daylight_clouds.gdshaderinc"
 
 vec3 air_color(vec3 dir, vec4 weather) {
     float elevation = clamp(dir.y, 0.0, 1.0);
     float haze = weather.y;
-    vec3 zenith = mix(vec3(0.035, 0.135, 0.345), vec3(0.12, 0.22, 0.33), haze);
-    vec3 horizon = mix(vec3(0.38, 0.53, 0.68), vec3(0.36, 0.42, 0.48), haze);
-    vec3 air = mix(zenith, horizon, pow(1.0 - elevation, 3.1));
+    vec3 zenith = mix(vec3(0.025, 0.084, 0.245), vec3(0.095, 0.16, 0.26), haze);
+    vec3 horizon = mix(vec3(0.32, 0.43, 0.55), vec3(0.29, 0.35, 0.42), haze);
+    vec3 air = mix(zenith, horizon, exp(-elevation * 5.2));
     float alignment = max(dot(dir, sun_direction), 0.0);
     air += vec3(0.94, 0.86, 0.73) *
         (pow(alignment, 12.0) * 0.045 + pow(alignment, 90.0) * 0.10) *

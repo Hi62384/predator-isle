@@ -23,17 +23,23 @@ accelerates the weather clock for testing. Wind continues in fixed previews.
 
 ## Render budget
 
-- Single sky shader with a finite-thickness layered cloud deck, only on
-  visible sky pixels. Balanced quality integrates at most five cloud layers
-  and four conditional cloud-shadow scattering taps. Clear sky and cubemap
-  paths skip the cloud reads. No geometry, extra full-screen cloud pass, or
-  per-chunk materials. One shared seamless 512x512 mipmapped noise texture.
-- The sun is deliberately enlarged to an apparent ~1.6 degree diameter for
-  gameplay visibility. Silver cloud edges, darker interiors and atmospheric
-  shafts share one density field and the actual directional light direction.
-- The shared daylight include exposes economy/balanced/detailed budgets
-  for integration with the separate day/night graphics branch; main currently
-  uses the balanced path. Real GPU timing and image review remain required.
+- Continuous 64x64x64 trilinear cloud noise and the existing shared
+  seamless 512x512 mipmapped weather map. Real finite-thickness integration
+  uses 12 samples in balanced quality and 18 in detailed quality, with early
+  exit and empty-density skipping. The horizon uses a continuous filtered
+  column approximation, not separated height samples. Economy uses only the
+  distant approximation. Clear sky and radiance skip the expensive path.
+- Soft horizon projection and atmospheric perspective remove the former
+  hard denominator clamp and stacked horizontal cloud bands. God rays are
+  broad, cloud-occluded and confined to elevated sun-facing sky; they fade
+  to zero near the horizon instead of forming a light curtain.
+- Larger luminous disk (~2 degrees), a deeper blue atmospheric gradient
+  and stronger cloud shading. The diffuse highlight shoulder retains the
+  original near-white validation limit; the disk remains HDR.
+- Sky validation now includes rendered flight horizon views at Y=498,
+  facing toward and away from the sun, with shaft-disabled comparison
+  and a directional high-frequency striping check. Full visual review
+  and GPU timing on real hardware are still required.
 - Wind and visible weather are global uniforms. The sky shader does not
   reference TIME, POSITION or LIGHT built-ins. Reflection uses a separate
   low-frequency approximation with a 64-pixel incremental cubemap;

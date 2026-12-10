@@ -1,4 +1,4 @@
-[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
 
 [ext_resource type="Shader" path="res://shaders/atmospheric_sky.gdshader" id="1_sky"]
 
@@ -16,7 +16,22 @@ seamless = true
 seamless_blend_skirt = 0.22
 noise = SubResource("Noise_clouds")
 
+[sub_resource type="FastNoiseLite" id="Noise_cloud_volume"]
+seed = 81691
+frequency = 0.065
+fractal_octaves = 4
+fractal_gain = 0.53
+
+[sub_resource type="NoiseTexture3D" id="Texture_cloud_volume"]
+width = 64
+height = 64
+depth = 64
+seamless = true
+seamless_blend_skirt = 0.18
+noise = SubResource("Noise_cloud_volume")
+
 [resource]
 shader = ExtResource("1_sky")
 shader_parameter/cloud_noise = SubResource("Texture_clouds")
+shader_parameter/cloud_volume = SubResource("Texture_cloud_volume")
 shader_parameter/radiance_weather = Vector4(0.32, 0.2, 0.78, 1.0)

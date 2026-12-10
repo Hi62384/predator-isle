@@ -188,6 +188,22 @@ public partial class SkyWeatherChecks : Node
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
             Require(ready, "Cloud noise texture did not become ready.");
+            var volume = skyMaterial.GetShaderParameter("cloud_volume").AsGodotObject() as Texture3D;
+            Require(volume != null, "Continuous cloud density volume is not assigned.");
+            bool volumeReady = false;
+            for (int i = 0; i < 240; i++)
+            {
+                var slices = volume!.GetData();
+                if (slices != null && slices.Count == 64)
+                {
+                    volumeReady = slices[0] != null && !slices[0].IsEmpty() &&
+                        slices[0].GetWidth() == 64 && slices[0].GetHeight() == 64;
+                    foreach (var slice in slices) slice?.Dispose();
+                    if (volumeReady) break;
+                }
+                await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            }
+            Require(volumeReady, "64-cubed cloud volume did not become ready.");
 
             string directory = $"res://data/sky-validation/{renderer}";
             Require(DirAccess.MakeDirRecursiveAbsolute(directory) == Error.Ok, "Could not create sky evidence directory.");
@@ -249,6 +265,32 @@ public partial class SkyWeatherChecks : Node
             GD.Print($"Cloud-shadow scattering difference: {shaftDifference:F4}");
             Require(shaftDifference > 0.001, "Cloud-shadow scattering has no measurable rendered effect.");
             skyMaterial.SetShaderParameter("sky_cloud_shafts", true);
+
+            // Reproduce the reported flight screenshot framing. Wide views
+            // expose the near-horizon bands missed by the old overhead fixture.
+            camera.Position = new Vector3(0, 498, 0);
+            camera.LookAt(camera.GlobalPosition + solarDirection.Lerp(horizonDirection, .70f).Normalized(), Vector3.Up);
+            foreach (var kind in new[] { SkyWeather.Sunny, SkyWeather.PartlyCloudy, SkyWeather.Cloudy })
+            {
+                weather.Preview(kind);
+                skyMaterial.SetShaderParameter("sky_cloud_shafts", true);
+                using var horizon = await Capture(viewport, directory + "/FlightHorizon-" + kind + ".png");
+                skyMaterial.SetShaderParameter("sky_cloud_shafts", false);
+                using var without = await Capture(viewport, directory + "/FlightHorizonNoShafts-" + kind + ".png");
+                var band = HorizonArtifacts(camera, horizon, without);
+                GD.Print($"Flight horizon {kind}: samples {band.Count}, curtain {band.Curtain:F5}, stripe y {band.Vertical:F5}, x {band.Horizontal:F5}");
+                Require(band.Count > 100, "Flight horizon fixture missed the low-angle sky.");
+                Require(band.Curtain < .002, "Cloud shafts produce a visible near-horizon curtain.");
+                Require(band.Vertical < .018 || band.Vertical < band.Horizontal * 3.8,
+                    "High-frequency horizontal cloud-layer striping returned.");
+            }
+            skyMaterial.SetShaderParameter("sky_cloud_shafts", true);
+            camera.LookAt(camera.GlobalPosition + new Vector3(-horizonDirection.X, .31f, -horizonDirection.Z), Vector3.Up);
+            using var away = await Capture(viewport, directory + "/FlightHorizonAway.png");
+            var awayBand = HorizonArtifacts(camera, away, away);
+            Require(awayBand.Count > 100 &&
+                (awayBand.Vertical < .018 || awayBand.Vertical < awayBand.Horizontal * 3.8),
+                "Cloud striping is visible away from the sun.");
         }
         finally
         {
@@ -285,6 +327,34 @@ public partial class SkyWeatherChecks : Node
             count++;
         }
         return (red / count, green / count, blue / count, (double)white / count);
+    }
+
+    private static (int Count, double Curtain, double Vertical, double Horizontal)
+        HorizonArtifacts(Camera3D camera, Image with, Image without)
+    {
+        int count = 0, stripeCount = 0;
+        double curtain = 0, vertical = 0, horizontal = 0;
+        const int step = 2;
+        static double Luma(Color c) => c.R * .2126 + c.G * .7152 + c.B * .0722;
+        for (int y = 4; y < with.GetHeight() - 4; y += 3)
+        for (int x = 4; x < with.GetWidth() - 4; x += 3)
+        {
+            float elevation = camera.ProjectRayNormal(new Vector2(x, y)).Y;
+            double c = Luma(with.GetPixel(x, y));
+            if (elevation > .025f && elevation < .11f)
+            {
+                curtain += Math.Abs(c - Luma(without.GetPixel(x, y)));
+                count++;
+            }
+            if (elevation < .065f || elevation > .32f) continue;
+            // Second differences isolate repeated fine edges instead of
+            // mistaking the natural broad horizon gradient for striping.
+            vertical += Math.Abs(Luma(with.GetPixel(x, y-step)) - 2*c + Luma(with.GetPixel(x, y+step)));
+            horizontal += Math.Abs(Luma(with.GetPixel(x-step, y)) - 2*c + Luma(with.GetPixel(x+step, y)));
+            stripeCount++;
+        }
+        return (count, curtain / Math.Max(count, 1), vertical / Math.Max(stripeCount, 1),
+            horizontal / Math.Max(stripeCount, 1));
     }
 
     private static double Difference(Image a, Image b)
