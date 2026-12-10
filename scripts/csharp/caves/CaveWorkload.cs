@@ -116,7 +116,7 @@ public partial class CaveWorkload : RefCounted
         configuration = configuredResources.Retain(caves.DuplicateDeep(Resource.DeepDuplicateMode.All)); _seed = seed_value; _regions = new();
         var nativeBuilder=new TerrainMeshBuilder{settings=terrain_settings.DuplicateDeep(Resource.DeepDuplicateMode.All),world_seed=seed_value,water_level=water};
         nativeBuilder._configure_noise();builder=nativeBuilder;
-        network = new CaveNetwork(); network.configure(Height, new Callable(builder, "get_water_surface_height"), seed_value, CaveDepthLimit.FromSettings(configuration));
+        network = new CaveNetwork{WalkableTunnelNetworks=true}; network.configure(Height, new Callable(builder, "get_water_surface_height"), seed_value, CaveDepthLimit.FromSettings(configuration));
         network.EntrancesPerRegion=Math.Clamp((int)Number("entrances_per_region"),1,24);
         network.BranchDensity=Number("underground_branch_density");
         network.OceanLevel=water;
@@ -227,7 +227,7 @@ public partial class CaveWorkload : RefCounted
     internal static string EntrancePath(Vector3 mouth) => $"res://data/caves/entrance_{Mathf.RoundToInt(mouth.X)}_{Mathf.RoundToInt(mouth.Z)}.res";
     // Revision 2 uses the canonical clamped empty-bin portal field for
     // both CPU extraction and GPU frontier parity. Reject old baked cells.
-    internal const int EntranceGeometryRevision=2;
+    internal const int EntranceGeometryRevision=3;
     internal static bool HasCurrentEntranceGeometry(Resource resource)
     {
         var revision=resource.GetMeta("geometry_revision",0);

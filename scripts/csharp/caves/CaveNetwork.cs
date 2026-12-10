@@ -21,6 +21,9 @@ public partial class CaveNetwork : RefCounted
     // Native parity fixtures can replay the pre-optimization join decisions
     // against the current procedural generator, not the retired square graph.
     internal bool OptimizeRouteJoins {get;set;}=true;
+    // The production workload opts into the route-first generator. The original
+    // geological model remains callable for its independent scientific fixtures.
+    internal bool WalkableTunnelNetworks {get;set;}
     public double REGION_METRES => 1536; public int MAX_REGIONS => 32;
     private Callable _height,_water;
     private Func<double,double,double>? _sampleHeight,_sampleWater;
@@ -168,6 +171,13 @@ public partial class CaveNetwork : RefCounted
         if (random(cell,17) > activity) { empty["reason"]="inactive_geology"; complete(empty);yield break; }
         var center = ((Vector2)cell + new Vector2((float)(.4 + .2 * random(cell, 1)), (float)(.4 + .2 * random(cell, 2)))) * (float)REGION_METRES;
         var nodes = new A(); var edges = new A(); var entrances = new A();
+        if(WalkableTunnelNetworks)
+        {
+            D walkable=empty;
+            foreach(string stage in BuildWalkableRegion(cell,center,value=>walkable=value))yield return stage;
+            complete(walkable["valid"].AsBool()?FinalizeRegion(walkable):walkable);
+            yield break;
+        }
         var planner = new RegionGrowth(this,cell,center,nodes,edges,entrances);
         foreach(string stage in planner.BuildSteps())yield return stage;
         if (planner.Failure.Length>0) { empty["reason"]=planner.Failure;empty["rejected_growth_candidates"]=planner.Rejections;empty["deepest_world_y"]=double.IsFinite(planner.Deepest)?planner.Deepest:0;complete(empty);yield break; }
@@ -201,12 +211,16 @@ public partial class CaveNetwork : RefCounted
                 edge["procedural_profile"]=true;
             }
         }
+        complete(FinalizeRegion(result));
+    }
+    private D FinalizeRegion(D result)
+    {
         if(region_decorator.Target is CaveHiveNetwork decoration&&region_decorator.Method==nameof(CaveHiveNetwork.decorate))result=decoration.decorate(result,_active_context);else if(Valid(region_decorator))result=region_decorator.Call(result,_active_context).AsGodotDictionary();
         if (chamber_variety && !Get(result,"geology_first",false).AsBool() && !result.ContainsKey("pockets")) { result["pockets"] = Profiles.make(result, height, seed_id, max_depth, minimum_roof); result["pocket_passages"] = Profiles.passages(result, result["pockets"].AsGodotArray()); }
         if(seepage_density>0)result["pools"]=Basins.make(result,seed_id,seepage_density);if(region_finalizer.Target is CaveBiomeRegions finalizer&&region_finalizer.Method==nameof(CaveBiomeRegions.decorate))result=finalizer.decorate(result);else if(Valid(region_finalizer))result=region_finalizer.Call(result).AsGodotDictionary();
         // Geological CSG is immutable after formation. Biome-specific lakes,
         // ice, magma and colony features remain explicit secondary products.
-        complete(result);
+        return result;
     }
     private sealed class RegionCursor(Vector2I cell)
     {
@@ -350,7 +364,14 @@ public partial class CaveNetwork : RefCounted
             foreach(double offset in new[]{0.0,.14,-.14})
             {
                 var solved=route(pair.fromNode,pair.toNode,new[]{p,(p+q)*.5f+side*(float)offset,q},false,reserve);
-                if(solved.Count==0||!supported_join(solved,protectedEdges))continue;
+                if(solved.Count==0)continue;
+                if(Get(a,"tunnel_first",false).AsBool()&&Get(b,"tunnel_first",false).AsBool())
+                {
+                    solved["geological_path"]=true;
+                    solved["traversal"]="walkable";
+                    if(!CaveSupportClearance.Compatible(solved["points"].AsVector3Array(),(float)half_width,(float)headroom,maximum_grade))continue;
+                }
+                if(!supported_join(solved,protectedEdges))continue;
                 solved["id"]=FormattableString.Invariant($"{first.X}:{first.Y}>{second.X}:{second.Y}{(secondary?":secondary":"")}");
                 if(geological_morphology){solved["cross_section_style"]=Get(a,"cross_section_style",0);solved["procedural_profile"]=true;solved["profile_phase"]=random(first,74000+second.X*19L+second.Y*31L)*Math.Tau;}
                 return solved;

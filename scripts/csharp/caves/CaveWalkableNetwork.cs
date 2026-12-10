@@ -1,0 +1,284 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using A=Godot.Collections.Array;
+using D=Godot.Collections.Dictionary;
+
+namespace PredatorIsle.Caves;
+
+public partial class CaveNetwork
+{
+    // Generate useful geometry, not just navigation metadata. Every admitted
+    // ordinary cavity begins with a dry ramp, then grows a connected backbone.
+    // All routes share the same protected floor CSG used by the geological
+    // navigation system. Randomness chooses topology, never whether a floor exists.
+    private const double CollapseChance=.14;
+    private IEnumerable<string> BuildWalkableRegion(Vector2I cell,Vector2 center,Action<D> complete)
+    {
+        var nodes=new A();var edges=new A();var entrances=new A();var volumes=new A();var openings=new A();
+        var origin=(Vector2)cell*(float)REGION_METRES;
+        double R(long salt)=>random(cell,salt);
+        Vector2 Dir(double angle)=>new((float)Math.Cos(angle),(float)Math.Sin(angle));
+        string Id(string kind,int index)=>FormattableString.Invariant($"{cell.X}:{cell.Y}:{kind}:{index}");
+        bool Inside(Vector2 p,float margin=48)=>p.X>=origin.X+margin&&p.Y>=origin.Y+margin&&
+            p.X<=origin.X+REGION_METRES-margin&&p.Y<=origin.Y+REGION_METRES-margin;
+        double H(Vector2 p)=>Height(p.X,p.Y);
+        bool Dry(Vector2 p,double clearance)
+        {
+            double ground=H(p),waterHeight=Water(p.X,p.Y);
+            return double.IsFinite(ground)&&double.IsFinite(waterHeight)&&ground>Math.Max(waterHeight,OceanLevel)+clearance;
+        }
+        bool Access(D edge)
+        {
+            if(access_admission.Target is CaveInsectEntryGuard guard && access_admission.Method==nameof(CaveInsectEntryGuard.clear_access))
+                return guard.clear_access(edge);
+            return !Valid(access_admission)||access_admission.Call(edge).AsBool();
+        }
+        D Room(Vector2 p,double desiredFloor,int index)
+        {
+            if(!Inside(p)||!double.IsFinite(desiredFloor))return new();
+            double ground=H(p);if(!double.IsFinite(ground))return new();
+            var room=node_floor(p,ground-desiredFloor);if(room.Count==0)return room;
+            var point=room["point"].AsVector3();
+            room["id"]=Id("tunnel",index);room["level"]=Math.Max(0,(int)((ground-point.Y)/100));
+            room["local_depth_m"]=ground-point.Y;room["walking_anchor"]=true;room["mandatory"]=true;
+            // Vary chambers without carving under the route floor. The node
+            // solver reserves 18m of ceiling at its entire 24m footprint.
+            room["chamber_radius"]=Math.Max(half_width+2,7+R(82000+index*3)*9);
+            room["chamber_height"]=Math.Max(headroom,Math.Min(18,headroom+2+R(82001+index*3)*6));
+            return room;
+        }
+        D Solve(D from,D to,Vector2[] control,bool entrance)
+        {
+            var path=curve(control);
+            if(path.Any(p=>!Inside(p,24)))return new();
+            var cover=Array.Empty<float>();
+            if(entrance)
+            {
+                cover=new float[path.Length];double total=0;
+                for(int i=1;i<path.Length;i++)total+=path[i-1].DistanceTo(path[i]);
+                double distance=0;
+                for(int i=1;i<path.Length;i++)
+                {
+                    distance+=path[i-1].DistanceTo(path[i]);
+                    // Reserve roof as the access descends. Flat terrain needs a
+                    // shallow trench; an uphill hillside closes over it sooner.
+                    cover[i]=(float)Smooth(0,Math.Min(120,total*.72),distance);
+                }
+            }
+            double reserve=Number(_active_context,"planning_depth_reserve");
+            double grade=maximum_grade*.78;
+            var a=from["point"].AsVector3();var b=to["point"].AsVector3();
+            var solved=Solver is RouteSolver native?native.solve(path,height,half_width,headroom,minimum_roof,
+                CaveDepthLimit.Reserve(max_depth,reserve),grade,a.Y,b.Y,cover,entrance?0:flat_radius,flat_radius):
+                Solver.Call("solve",path,height,half_width,headroom,minimum_roof,CaveDepthLimit.Reserve(max_depth,reserve),
+                    grade,a.Y,b.Y,cover,entrance?0:flat_radius,flat_radius).AsGodotDictionary();
+            if(!Get(solved,"valid",false).AsBool())return new();
+            var points=solved["points"].AsVector3Array();
+            if(!CaveSupportClearance.Compatible(points,(float)half_width,(float)headroom,maximum_grade))return new();
+            var edge=new D{["from"]=from["id"],["to"]=to["id"],["points"]=points,["half_width"]=half_width,
+                ["headroom"]=headroom,["entrance"]=entrance,["geological_path"]=true,["traversal"]="walkable",
+                ["maximum_grade"]=solved["maximum_grade"],["minimum_measured_roof_m"]=solved["minimum_measured_roof_m"],
+                ["maximum_measured_depth_m"]=solved["maximum_measured_depth_m"]};
+            if(!supported_join(edge,edges))return new();
+            if(entrance)
+            {
+                // Only the exposed access segments bypass the rock-cover cap.
+                // Deeper tunnel segments become normal closed walking geometry.
+                int last=-1;float width=(float)half_width+2;
+                for(int i=0;i<points.Length-1;i++)
+                {
+                    var delta=points[i+1]-points[i];var side=Xz(delta).Normalized().Orthogonal();
+                    for(int station=0;station<=2;station++)
+                    {
+                        var p=points[i].Lerp(points[i+1],station*.5f);
+                        for(int lane=-1;lane<=1;lane++)
+                        {
+                            var q=Xz(p)+side*width*lane;
+                            if(H(q)-p.Y<headroom+minimum_roof+2)last=i;
+                        }
+                    }
+                }
+                edge["natural_entry_station"]=last+1;
+                if(!Access(edge))return new();
+                // Every daylight segment stays on dry land; submerged deep
+                // rock is allowed but an entrance must not begin in a lake.
+                for(int i=0;i<=Math.Min(last+1,points.Length-1);i++)
+                    if(!Dry(Xz(points[i]),4))return new();
+            }
+            return edge;
+        }
+        void Add(D node,D edge){nodes.Add(node);edges.Add(edge);}
+        double heading=R(81001)*Math.Tau;
+        D landing=new();
+        // Search a bounded deterministic cohort. Prefer facing rising ground
+        // so entries appear as hillside portals rather than long surface pits.
+        for(int attempt=0;attempt<48&&landing.Count==0;attempt++)
+        {
+            yield return "walkable-entrance";
+            var p=center+Dir(heading+attempt*2.399963229728653)*(float)(170+R(81100+attempt)*380);
+            if(!Inside(p,100)||!Dry(p,10))continue;
+            double inward=Math.Atan2(center.Y-p.Y,center.X-p.X);
+            var directions=Enumerable.Range(0,7).Select(i=>inward+(i-3)*.38)
+                .OrderByDescending(angle=>H(p+Dir(angle)*40)-H(p-Dir(angle)*8)).ToArray();
+            foreach(double angle in directions)
+            {
+                var axis=Dir(angle);var side=axis.Orthogonal();double ground=H(p),lip=ground,high=ground;
+                foreach(float lane in new[]{-1f,-.5f,.5f,1f})
+                {
+                    double h=H(p+side*(float)(half_width+2)*lane);lip=Math.Min(lip,h);high=Math.Max(high,h);
+                }
+                if(!double.IsFinite(lip)||high-lip>3||ground-lip>.8)continue;
+                double approach=H(p-axis*8);
+                if(!double.IsFinite(approach)||Math.Abs(approach-lip)>2.0||!Dry(p-axis*8,6))continue;
+                var entry=new D{["id"]=Id("entrance",0),["point"]=new Vector3(p.X,(float)(lip-.05),p.Y),
+                    ["level"]=-1,["surface_height"]=ground,["inward_direction"]=axis,["mandatory"]=true,
+                    ["entrance_type"]="walkable_tunnel"};
+                float run=(float)(230+R(81200+attempt)*80);
+                var q=p+axis*run;
+                var target=Room(q,lip-(25+R(81300+attempt)*8),1);
+                if(target.Count==0)continue;
+                var access=Solve(entry,target,new[]{p,q},true);
+                if(access.Count==0)continue;
+                access["entrance_type"]="walkable_tunnel";
+                nodes.Add(entry);Add(target,access);entrances.Add(entry["id"]);
+                landing=target;heading=angle;break;
+            }
+        }
+        D Empty()=>new(){["id"]=cell,["nodes"]=new A(),["edges"]=new A(),["entrances"]=new A(),
+            ["valid"]=false,["reason"]="no_admitted_dry_return_route",["tunnel_first"]=true};
+        if(landing.Count==0){complete(Empty());yield break;}
+
+        D Extend(D parent,double direction,int index,double descent,bool branch)
+        {
+            var a=parent["point"].AsVector3();var p=Xz(a);
+            // Try a winding reach first, then a straight reach if its curved
+            // support/roof envelope cannot be admitted. Never publish half a route.
+            for(int attempt=0;attempt<10;attempt++)
+            {
+                double turn=attempt==0?0:((attempt+1)/2)*(attempt%2==0?-1:1)*.43;
+                var axis=Dir(direction+turn);float length=(float)(150+R(82500+index*17+attempt)*90);
+                var q=p+axis*length;if(!Inside(q,60))continue;
+                if(nodes.Any(raw=>Xz(raw.AsGodotDictionary()["point"].AsVector3()).DistanceTo(q)<70))continue;
+                var target=Room(q,a.Y-descent, index);if(target.Count==0)continue;
+                var mid=(p+q)*.5f+axis.Orthogonal()*(float)((R(83000+index*19+attempt)-.5)*length*.32);
+                var edge=Solve(parent,target,new[]{p,mid,q},false);
+                if(edge.Count==0)edge=Solve(parent,target,new[]{p,q},false);
+                if(edge.Count==0)continue;
+                edge["tunnel_role"]=branch?"branch":"backbone";Add(target,edge);return target;
+            }
+            return new D();
+        }
+
+        var spine=new List<D>{landing};var previous=landing;
+        int count=5+(int)(R(84000)*4+Math.Clamp(BranchDensity,0,2)*2);
+        for(int i=0;i<count;i++)
+        {
+            yield return "walkable-backbone";
+            var at=Xz(previous["point"].AsVector3());var toward=center-at;
+            if(!Inside(at+Dir(heading)*240,90)&&toward.LengthSquared()>1)
+                heading=Math.Atan2(toward.Y,toward.X);
+            double turn=(R(84100+i)-.5)*1.7;
+            var next=Extend(previous,heading+turn,nodes.Count,10+R(84200+i)*14,false);
+            if(next.Count==0)break;
+            var delta=next["point"].AsVector3()-previous["point"].AsVector3();heading=Math.Atan2(delta.Z,delta.X);
+            previous=next;spine.Add(next);
+        }
+        // A lone access ramp isn't a cave. Try sideward growth rather than
+        // publishing a shallow tunnel that immediately ends in a wall.
+        if(spine.Count==1)
+        {
+            yield return "walkable-backbone-retry";
+            var next=Extend(landing,heading+Math.PI*.5,nodes.Count,8,false);
+            if(next.Count==0){complete(Empty());yield break;}
+            spine.Add(next);
+        }
+        int branches=Math.Min(spine.Count,1+(int)Math.Round(BranchDensity*2));
+        var sideRooms=new List<D>();
+        for(int i=0;i<branches;i++)
+        {
+            yield return "walkable-branch";
+            var parent=spine[i*spine.Count/branches];
+            double direction=R(85000+i)*Math.Tau;
+            var child=Extend(parent,direction,nodes.Count,(R(85100+i)-.35)*18,true);
+            if(child.Count>0)sideRooms.Add(child);
+        }
+        // Bounded extra links form loops where the actual terrain/support
+        // envelope allows them; a failed loop never disconnects the tree.
+        for(int i=0;i<sideRooms.Count;i++)
+        {
+            yield return "walkable-loop";
+            var a=sideRooms[i];var p=Xz(a["point"].AsVector3());
+            foreach(var b in spine.OrderBy(n=>Xz(n["point"].AsVector3()).DistanceSquaredTo(p)).Take(4))
+            {
+                bool joined=edges.Any(raw=>{var e=raw.AsGodotDictionary();return
+                    e["from"].AsString()==b["id"].AsString()&&e["to"].AsString()==a["id"].AsString();});
+                var q=Xz(b["point"].AsVector3());
+                if(joined||p.DistanceTo(q)<90||p.DistanceTo(q)>320)continue;
+                var link=Solve(a,b,new[]{p,q},false);
+                if(link.Count==0)continue;
+                link["tunnel_role"]="loop";edges.Add(link);break;
+            }
+        }
+
+        // Optional secondary collapse: not the entrance used by the walking
+        // graph. Only connect a pit to a side chamber already reached by a
+        // graded tunnel. A player at its base can leave by the normal route.
+        if(R(86000)<CollapseChance&&sideRooms.Count>0)
+        {
+            yield return "walkable-collapse";
+            foreach(var room in sideRooms)
+            {
+                var floor=room["point"].AsVector3();var p=Xz(floor);double ground=H(p);
+                if(!double.IsFinite(ground)||ground-floor.Y<22||ground-floor.Y>72||!Inside(p,100))continue;
+                bool ravine=R(86001)<.4;float radius=(float)(9+R(86002)*6),vertical=9;
+                var shift=ravine?Dir(R(86003)*Math.Tau)*18:Vector2.Zero;
+                var top=p+shift;double topHeight=H(top);
+                if(!double.IsFinite(topHeight))continue;
+                bool dry=true;
+                for(int k=0;k<12;k++)if(!Dry(top+Dir(k*Math.Tau/12)*(radius+8),8)||!Dry(p+Dir(k*Math.Tau/12)*(radius+8),8)){dry=false;break;}
+                if(!dry||!Dry(top,8)||!Dry(p,8))continue;
+                var lower=floor+Vector3.Up*vertical;
+                var upper=new Vector3(top.X,(float)topHeight+4,top.Y);
+                var middle=lower.Lerp(upper,.55f);
+                var first=new CaveErosionPlan.Volume(lower,middle,radius*.85f,vertical,default,1);
+                var second=new CaveErosionPlan.Volume(middle,upper,radius,vertical,default,1);
+                if(!CaveField.FitsSpatialIndex(first.A,first.B,new(radius*.85f,vertical),7,8)||
+                   !CaveField.FitsSpatialIndex(second.A,second.B,new(radius,vertical),7,8))continue;
+                var bounds=first.Bounds.Merge(second.Bounds).Grow(CaveGeologicalSurface.AxisBound+4);
+                var lip=new Vector3(top.X,(float)topHeight,top.Y);
+                // The existing guard expects a walkable direction at the
+                // surface; supply the horizontal footprint of the opening.
+                var axis=Dir(R(86004)*Math.Tau);
+                if(!Access(new D{["points"]=new[]{lip,lip+new Vector3(axis.X,0,axis.Y)*radius},
+                    ["half_width"]=radius,["headroom"]=vertical*2,["entrance"]=true}))continue;
+                // Reject a collapse if its footprint reaches the original
+                // dry access or any other chamber at an incompatible level.
+                if(nodes.Any(raw=>{var n=raw.AsGodotDictionary();var v=n["point"].AsVector3();
+                    return n["id"].AsString()!=room["id"].AsString()&&
+                    Xz(v).DistanceTo(top)<radius+30&&v.Y>=floor.Y-4&&v.Y<=upper.Y+8;}))continue;
+                foreach(var v in new[]{first,second})volumes.Add(new D{["a"]=v.A,["b"]=v.B,["radius"]=v.Radius,
+                    ["height"]=v.Height,["kind"]=7,["parent"]=room["id"],["material_cell"]=default(Vector3I),
+                    ["erosion"]=1.0,["hydraulic_exchange"]=false});
+                openings.Add(new D{["point"]=lip,["bounds"]=bounds,["minimum_exposed_floor"]=bounds.Position.Y,
+                    ["natural_surface_opening"]=true,["entrance_type"]=ravine?"ravine":"sinkhole",
+                    ["return_anchor"]=room["id"],["overburden_metres"]=ground-floor.Y,
+                    ["unsupported_span_metres"]=radius*2,"roof_failure_ratio"]=1.0});
+                break;
+            }
+        }
+        int geology=Math.Min(5,(int)(R(102)*6));
+        var result=new D{["id"]=cell,["center"]=center,["nodes"]=nodes,["edges"]=edges,["entrances"]=entrances,
+            ["valid"]=true,["reason"]="",["default_biome_id"]=0,["geology"]=geology,
+            ["procedural_growth"]=true,["tunnel_first"]=true,["geology_first"]=false,
+            ["geological_volumes"]=volumes,["geological_remnants"]=new A(),["geological_shafts"]=new A(),
+            ["natural_surface_openings"]=openings,["return_anchor"]=entrances[0],["geological_components"]=1,
+            ["deepest_world_y"]=nodes.Select(v=>v.AsGodotDictionary()["point"].AsVector3().Y).Min(),
+            ["depth_extent_kind"]="walkable_floor_bounds",["pockets"]=new A(),["pocket_passages"]=new A()};
+        if(geological_morphology)result["cross_section_style"]=geology;
+        LastGenerationProfile=new D{["region"]=cell,["walkable_nodes"]=nodes.Count,["walkable_edges"]=edges.Count,
+            ["surface_weathering_openings"]=openings.Count,["tunnel_first"]=true};
+        complete(result);
+    }
+}
