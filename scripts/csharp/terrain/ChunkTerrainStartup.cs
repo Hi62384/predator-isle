@@ -171,6 +171,19 @@ public partial class ChunkTerrain
         return new PlaneMesh{Material=material,SubdivideWidth=subdivisions,SubdivideDepth=subdivisions};
     }
 
+    // The imported, original RGBA data tile is shared by both ocean
+    // variants. Only rendered worlds load it; server/headless startup
+    // remains on the existing flat water and cave-mask path.
+    internal static Texture2D? BindOceanDetail(ShaderMaterial material)
+    {
+        if(DisplayServer.GetName()=="headless")return null;
+        var texture=GD.Load<Texture2D>("res://materials/ocean_detail.png");
+        if(texture is null)return null;
+        material.SetShaderParameter("ocean_detail_map",texture);
+        material.SetShaderParameter("ocean_detail_enabled",true);
+        return texture;
+    }
+
     internal static void ApplyOceanAppearance(ShaderMaterial material,Resource settings,bool useLegacyPalette)
     {
         // CaveLayoutSignature hashes every stored terrain property, even
@@ -186,9 +199,9 @@ public partial class ChunkTerrain
         Color shallowColor=shallow.AsColor(),deepColor=deep.AsColor();
         double rough=roughness.AsDouble();
         material.SetShaderParameter("shallow_color",
-            !useLegacyPalette&&shallowColor==new Color(.055f,.19f,.17f)?new Color(.09f,.48f,.43f):shallowColor);
+            !useLegacyPalette&&shallowColor==new Color(.055f,.19f,.17f)?new Color(.105f,.37f,.35f):shallowColor);
         material.SetShaderParameter("deep_color",
-            !useLegacyPalette&&deepColor==new Color(.025f,.075f,.10f)?new Color(.025f,.15f,.24f):deepColor);
+            !useLegacyPalette&&deepColor==new Color(.025f,.075f,.10f)?new Color(.026f,.105f,.18f):deepColor);
         material.SetShaderParameter("water_roughness",
             !useLegacyPalette&&Math.Abs(rough-.32)<.000001?.14:rough);
     }
@@ -198,6 +211,7 @@ public partial class ChunkTerrain
         if(authority_only||!B("water_enabled"))return;
         var material=new ShaderMaterial{Shader=GD.Load<Shader>(ocean_shore_detail?"res://shaders/coastal_ocean.gdshader":"res://shaders/ocean.gdshader")};
         ApplyOceanAppearance(material,_settings_snapshot,ocean_use_legacy_palette);
+        BindOceanDetail(material);
         // Headless streaming and server-side checks need the canonical plane
         // and cave mask bindings, not 32,768 invisible render triangles.
         bool geometry=ocean_wave_geometry&&DisplayServer.GetName()!="headless";

@@ -54,6 +54,32 @@ internal static class OceanSurfaceChecks
         using var coast=new ShaderMaterial{Shader=coastShader};
         using var open=new ShaderMaterial{Shader=openShader};
         VerifySavedWorld(coast,require);
+        var coastDetail=ChunkTerrain.BindOceanDetail(coast);
+        var openDetail=ChunkTerrain.BindOceanDetail(open);
+        require(coastDetail is not null&&openDetail==coastDetail,
+            "Ocean shaders did not share the imported packed detail texture.");
+        using(var image=coastDetail!.GetImage())
+        {
+            require(image.GetWidth()==256&&image.GetHeight()==256&&image.HasMipmaps(),
+                "Ocean detail texture lost its bounded size or mip filtering.");
+            double foam=0,foamSquared=0,red=0,redSquared=0,green=0,greenSquared=0,macro=0,macroSquared=0;
+            int count=0;
+            for(int y=0;y<256;y+=2)for(int x=0;x<256;x+=2)
+            {
+                var sample=image.GetPixel(x,y);
+                red+=sample.R;redSquared+=sample.R*sample.R;
+                green+=sample.G;greenSquared+=sample.G*sample.G;
+                foam+=sample.B;foamSquared+=sample.B*sample.B;
+                macro+=sample.A;macroSquared+=sample.A*sample.A;
+                count++;
+            }
+            double Variance(double sum,double squares)=>squares/count-Math.Pow(sum/count,2);
+            require(Math.Abs(red/count-.5)<.06&&Math.Abs(green/count-.5)<.06&&
+                Variance(red,redSquared)>.006&&Variance(green,greenSquared)>.006,
+                "Packed ocean slopes are biased, constant or missing.");
+            require(Variance(foam,foamSquared)>.012&&Variance(macro,macroSquared)>.006,
+                "Packed foam veins or wave-group variation are missing.");
+        }
         using var plane=ChunkTerrain.CreateOceanPlane(coast,true);
         using var cheapPlane=ChunkTerrain.CreateOceanPlane(open,false);
         using(var arrays=plane.GetMeshArrays())
