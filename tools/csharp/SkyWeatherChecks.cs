@@ -517,8 +517,24 @@ public partial class SkyWeatherChecks : Node
             using(var away=await Capture(viewport,directory+"/FlightHorizonAway.png"))
             {
                 var metrics=HorizonArtifacts(camera,away,away);
+                GD.Print($"Flight horizon away: samples {metrics.Count}, stripe y {metrics.Vertical:F5}, x {metrics.Horizontal:F5}");
                 RequireVisual(metrics.Count>100 && (metrics.Vertical<.018 || metrics.Vertical<metrics.Horizontal*3.8),
                     "Cloud striping is visible away from the sun.");
+            }
+            if(renderer=="gl_compatibility")
+            {
+                weather.Preview(SkyWeather.Sunny);
+                camera.LookAt(camera.GlobalPosition+solarDirection.Lerp(horizonDirection,.70f).Normalized(),Vector3.Up);
+                foreach(int quality in new[]{0,2,3})
+                {
+                    RenderingServer.GlobalShaderParameterSet("predator_sky_quality",(float)quality);
+                    using var tier=await Capture(viewport,directory+"/FlightHorizonQuality-"+quality+".png");
+                    var metrics=HorizonArtifacts(camera,tier,tier);
+                    GD.Print($"Compatibility flight quality {quality}: stripe y {metrics.Vertical:F5}, x {metrics.Horizontal:F5}");
+                    RequireVisual(metrics.Count>100 && (metrics.Vertical<.018 || metrics.Vertical<metrics.Horizontal*3.8),
+                        "Cloud striping is visible in Compatibility quality "+quality);
+                }
+                RenderingServer.GlobalShaderParameterSet("predator_sky_quality",1f);
             }
             viewport.Size=new Vector2I(480,270);
             foreach(var (height,pitch) in new[]{(32f,.5f),(1700f,.25f),(5200f,-.42f)})

@@ -66,7 +66,9 @@ atmospheric_sky_material.tres on entering the scene.
   1.15 km, variable low-cloud tops up to approximately 6 km, and a separate
   7.2–9 km ice-cloud layer. Tileable 3D Perlin-Worley volume stored as a
   guttered atlas, erosion channels, a spatial coverage/type map with curl
-  distortion, and continuous integer-period wind. Far columns are smoothly
+  distortion, and continuous integer-period wind. The 16km weather tile
+  and 2km density tile repeat together (exactly eight density periods).
+  Far columns are smoothly
   blended with the resolved volume; distant opacity and atmospheric haze
   use physical distance rather than a clamped horizon projection.
 - Beer-Lambert extinction, cloud self-shadow rays, approximate multiple
@@ -87,8 +89,12 @@ atmospheric_sky_material.tres on entering the scene.
   with a full-resolution atmosphere/solar composite. Inactive subpasses
   return transparent immediately. Compatibility uses a bounded
   full-resolution cloud path. Maximum resolved steps: RD 16/32/48/72;
-  Compatibility 12/20/28/36. The far path, low-density rejection, early
-  transmittance termination and distance-based erosion reduce work.
+  Compatibility 16/40/56/72. These are maximum counts, not fixed counts:
+  short intervals use fewer 75m strata. Weather mip filtering and erosion
+  suppression depend on actual integration footprint. Long paths blend
+  into the distant column model as the required sample spacing crosses
+  120–240m, preventing horizontal bands and preserving cloud silhouettes.
+  Low-density rejection and early transmittance termination reduce work.
   Stable ranked spatial jitter decorrelates sampling; no per-frame random
   flicker. Radiance remains a 64px incremental cubemap with throttled local
   uniforms, and does not execute the cloud march.

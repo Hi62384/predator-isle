@@ -13,6 +13,8 @@ groups = {
     "flight": ["FlightHorizon-Sunny", "FlightHorizon-PartlyCloudy", "FlightHorizon-Cloudy",
                "Altitude-32-Cloud", "Altitude-1700-Cloud", "Altitude-5200-Cloud"],
     "lighting": ["Sun", "Dawn", "Dusk", "Midnight", "Moon", "SkyQuality-3"],
+    "horizon": ["FlightHorizonAway", "FlightHorizonQuality-0", "FlightHorizonQuality-2", "FlightHorizonQuality-3",
+                "GroundReferenceShafts", "GroundReferenceNoShafts"],
 }
 for label, names in groups.items():
     available = [(name, root / (name + ".png")) for name in names if (root / (name + ".png")).is_file()]

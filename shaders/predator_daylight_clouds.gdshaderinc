@@ -132,21 +132,31 @@ vec4 far_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
     float facing=column_optical_depth(p.xz+light.xz*0.8,weather,lod);
     float trans=1.0-exp(-optical*1.25);
     float fade=exp(-t*(0.026+weather.y*0.016));
-    float alpha=trans*fade;
+    float alpha=trans*fade*smoothstep(0.0,2.0,interval.y-interval.x);
     vec3 color=cloud_source(facing*0.65,trans,cloud_altitude(p),dot(dir,light),weather,solar_t,day,moon);
     return vec4(color*alpha,alpha);
+}
+
+// A shared bounded sample budget drives both integration and LOD. Never
+// stretch a fixed number of high-frequency density samples across an
+// arbitrarily long shell segment: that produces the repeated cloud bands.
+int cloud_step_budget(float quality) {
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+    return quality<0.5?16:(quality<1.5?40:(quality<2.5?56:72));
+#else
+    return quality<0.5?16:(quality<1.5?32:(quality<2.5?48:72));
+#endif
 }
 
 vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
                    vec3 solar_t,float day,float moon,float quality,float jitter) {
     float span=interval.y-interval.x;
-#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
-    int max_steps=quality<0.5?12:(quality<1.5?20:(quality<2.5?28:36));
-#else
-    int max_steps=quality<0.5?16:(quality<1.5?32:(quality<2.5?48:72));
-#endif
-    float ds=max(span/float(max_steps),0.060);
-    float t=interval.x+ds*(0.18+0.64*jitter);
+    int budget=cloud_step_budget(quality);
+    // Equal strata cover the exact interval, including its final partial
+    // region. The old 60m lower clamp could overshoot short shell segments.
+    int max_steps=int(clamp(ceil(span/0.075),1.0,float(budget)));
+    float ds=span/float(max_steps);
+    float t=interval.x+ds*(0.12+0.76*jitter);
     vec3 accum=vec3(0.0);
     float transmission=1.0;
     float detail=quality<0.5?0.0:1.0;
@@ -154,8 +164,14 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
     for(int i=0;i<72;i++) {
         if(i>=max_steps || t>interval.y || transmission<0.012)break;
         vec3 p=origin+dir*t;
-        float lod=clamp(log2(max(t,1.0))-1.9,0.0,4.0);
-        float density=cloud_density(p,weather,lod,detail*(1.0-smoothstep(6.0,20.0,t)));
+        // Prefilter weather and reduce small-scale erosion when the
+        // integration footprint grows. Fine detail survives close to
+        // the camera, but cannot alias into a sequence of distant sheets.
+        float footprint=max(ds,t*0.0025);
+        float lod=clamp(max(log2(max(t,1.0))-1.9,log2(max(footprint*16.0,1.0))),0.0,5.0);
+        float resolved_detail=detail*(1.0-smoothstep(6.0,20.0,t))*
+            (1.0-smoothstep(0.10,0.24,footprint));
+        float density=cloud_density(p,weather,lod,resolved_detail);
         if(density<0.002) {
             // Conservative one-step skip in empty space, not an unbounded
             // stride that can punch holes through thin cloud silhouettes.
@@ -164,7 +180,9 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
         }
         float optical=cloud_light_depth(p,light,weather,quality);
         vec3 color=cloud_source(optical,density,cloud_altitude(p),alignment,weather,solar_t,day,moon);
-        float alpha=1.0-exp(-density*4.5*min(ds,interval.y-t+ds*0.5));
+        // Each jittered sample represents its whole stratum, not a
+        // direction-dependent partial last step.
+        float alpha=1.0-exp(-density*4.5*ds);
         accum+=transmission*alpha*color;
         transmission*=1.0-alpha;
         t+=ds;
@@ -237,10 +255,14 @@ vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 
     vec4 high=cirrus_cloud(origin,dir,weather,sun_dir,day);
     vec4 low=vec4(0.0);
     if(interval.y>interval.x) {
-        float distant=smoothstep(10.0,28.0,interval.x);
-        // Near-horizontal rays through the layer are very long. The distant
-        // representation is smooth and low-frequency, with no slice banding.
-        distant=max(distant,smoothstep(16.0,40.0,interval.y-interval.x));
+        float span=interval.y-interval.x;
+        float spacing=span/float(cloud_step_budget(quality));
+        // The base volume repeats every 2km with a 32-voxel grid; its
+        // coarse billows span roughly 0.25–0.5km. Fade unresolved paths
+        // into the column integral well before sampling becomes visibly
+        // under-resolved. This also applies to downward views from flight.
+        float distant=max(smoothstep(9.0,25.0,interval.x),
+            smoothstep(0.12,0.24,spacing));
         if(distant>0.001)low=far_cloud(origin,dir,interval,weather,light,solar_t,day,moon);
         if(distant<0.999) {
             float jitter=textureLod(cloud_jitter_map,pixel_uv*vec2(12.0,8.0),0.0).r;
