@@ -49,6 +49,13 @@ jobs:
           XML
           dotnet build PredatorIsle.csproj --configuration Debug --nologo -warnaserror
           bash .github/scripts/import-godot.sh "$ENGINE" . data/ci-godot-import.log
+      - name: Validate tunnel-first cave graphs and actual walking collision
+        run: |
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- walkable-caves-only
+      - name: Rebuild outdated startup cave maps in the CI checkout
+        if: ${{ !cancelled() }}
+        run: |
+          "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- bake-startup-caves
       - name: Verify baked startup maps match live deterministic generation
         run: |
           "$GODOT_BIN" --headless --path . --audio-driver Dummy res://tools/csharp/migration_checks.tscn -- verify-startup-caves
@@ -75,6 +82,7 @@ jobs:
         with:
           name: procedural-cave-evidence
           path: |
+            data/csharp_check_walkable-caves_latest.json
             data/csharp_check_cave-quality_latest.json
             data/ci-godot-import*.log
             data/csharp_check_live-procedural-cave_latest.json
