@@ -20,7 +20,46 @@ uniform bool rest_pose=false;
 uniform bool debug_strain=false;
 uniform float follow_through=.6;
 uniform float wobble=.45;
+uniform int face_count=0;
+uniform float face_detail=1.0;
+uniform vec4 face_centers[4];
+uniform vec4 face_rights[4];
+uniform vec4 face_ups[4];
+uniform vec4 face_forwards[4];
+uniform vec4 face_traits[4];
+uniform vec4 face_motion[4];
+uniform vec4 face_eye_sites[4];
+uniform float face_aperture_heights[4];
+vec3 facial_deform(vec3 rest){
+	vec3 p=rest;
+	for(int i=0;i<face_count;i++){
+		vec3 d=rest-face_centers[i].xyz;
+		float x=dot(d,face_rights[i].xyz)/face_rights[i].w;
+		float y=dot(d,face_ups[i].xyz)/face_ups[i].w;
+		float z=dot(d,face_forwards[i].xyz)/face_forwards[i].w;
+		if(abs(x)>1.24||abs(y)>1.25||z<=.28||z>=1.62)continue;
+		vec4 t=face_traits[i];
+		float fade=smoothstep(.28,.67,z)*(1.0-smoothstep(1.28,1.62,z))*(1.0-smoothstep(.90,1.24,abs(x)))*(1.0-smoothstep(.98,1.25,abs(y)));
+		float mouth=t.z+t.x*clamp(x*x/max(.01,t.w*t.w),0.0,1.0)+t.y*x;
+		float edge=face_aperture_heights[i]*sqrt(max(0.0,1.0-(x/max(.10,t.w))*(x/max(.10,t.w))));
+		float mx=x/max(t.w*1.15,.10),my=(y-mouth+edge+.14)/.29;
+		float lower=exp(-2.0*(mx*mx+my*my))*smoothstep(.005,.10,mouth-y);
+		float upper=(y-mouth-edge-.075)/.18;
+		float lip=exp(-2.0*(mx*mx+upper*upper))*smoothstep(.005,.085,y-mouth);
+		vec4 eyes=face_eye_sites[i];
+		float dx=(x-eyes.x)/.29,dy=(y-eyes.y)/.22;
+		float left=exp(-2.0*(dx*dx+dy*dy))*face_motion[i].z;
+		dx=(x-eyes.z)/.29;dy=(y-eyes.w)/.22;
+		float right=exp(-2.0*(dx*dx+dy*dy))*face_motion[i].w;
+		float lid=max(left,right);
+		float vertical=(-.085*lower+.032*lip)*face_motion[i].x-.19*((y-eyes.y)*left+(y-eyes.w)*right)*face_motion[i].y;
+		float outward=.043*lower*face_motion[i].x+.011*lid*face_motion[i].y;
+		p+=(face_ups[i].xyz*(vertical*face_ups[i].w)+face_forwards[i].xyz*(outward*face_forwards[i].w))*(fade*face_detail);
+	}
+	return p;
+}
 vec3 base_deform(vec3 p){
+	p=facial_deform(p);
 	for(int i=0;i<pulse_count;i++){
 		vec3 d=p-pulse_cells[i].xyz;
 		p+=d*pulse_values[i]*exp(-2.0*dot(d,d)/(pulse_cells[i].w*pulse_cells[i].w));
@@ -65,6 +104,17 @@ mat3 chain_frame(int id,float t,bool posed){
 	vec3 normal=mix(a,b,u-float(i));normal=normalize(normal-tangent*dot(normal,tangent));
 	return mat3(normal,normalize(cross(tangent,normal)),tangent);
 }
+uniform float secondary_time=0.0;
+uniform float secondary_gain=1.0;
+vec3 unbound_deform(vec3 rest,vec4 bind,vec4 anchor){
+	if(bind.z<.7||secondary_gain<=0.0)return base_deform(rest);
+	float range=max(bind.y,.06);
+	float t=clamp((length(rest-anchor.xyz)/range-.12)/.88,0.0,1.0);
+	float gain=t*t*(3.0-2.0*t)*min(range*.095,.13)*anchor.w*secondary_gain;
+	float offset=bind.w*6.28318530718,lag=t*1.9;
+	vec3 motion=vec3(sin(secondary_time*1.7+offset-lag),sin(secondary_time*1.13+offset*1.7-lag)*.42,cos(secondary_time*1.37+offset+lag));
+	return base_deform(rest+motion*gain);
+}
 vec3 deform_vertex(vec3 rest,vec4 bind,vec4 chain,vec4 anchor){
 	if(rest_pose)return rest;
 	int id=int(chain.x+.1)-1;
@@ -78,7 +128,7 @@ vec3 deform_vertex(vec3 rest,vec4 bind,vec4 chain,vec4 anchor){
 		}
 	}
 	if(id>=0&&id<chain_count)return chain_point(id,chain.y,true)+chain_frame(id,chain.y,true)*anchor.xyz;
-	return base_deform(rest);
+	return unbound_deform(rest,bind,anchor);
 }
 mat3 sheet_frame(int first,int second,float t,bool posed){
 	vec3 x=normalize(chain_point(second,t,posed)-chain_point(first,t,posed));
@@ -86,14 +136,14 @@ mat3 sheet_frame(int first,int second,float t,bool posed){
 	y=normalize(y-x*dot(x,y));
 	return mat3(x,y,normalize(cross(x,y)));
 }
-vec3 deform_normal(vec3 rest,vec3 normal,vec4 bind,vec4 chain){
+vec3 deform_normal(vec3 rest,vec3 normal,vec4 bind,vec4 chain,vec4 anchor){
 	if(rest_pose)return normal;
 	int id=int(chain.x+.1)-1;
 	if(bind.z<-.5){int other=int(chain.z+.1)-1;if(id>=0&&other>=0&&id<chain_count&&other<chain_count)return normalize(sheet_frame(id,other,chain.y,true)*transpose(sheet_frame(id,other,chain.y,false))*normal);}
 	if(id>=0&&id<chain_count)return normalize(chain_frame(id,chain.y,true)*transpose(chain_frame(id,chain.y,false))*normal);
-	float e=.0007;vec3 p=base_deform(rest);
-	vec3 x=(base_deform(rest+vec3(e,0,0))-p)/e;
-	vec3 y=(base_deform(rest+vec3(0,e,0))-p)/e;
-	vec3 z=(base_deform(rest+vec3(0,0,e))-p)/e;
+	float e=.0007;vec3 p=unbound_deform(rest,bind,anchor);
+	vec3 x=(unbound_deform(rest+vec3(e,0,0),bind,anchor)-p)/e;
+	vec3 y=(unbound_deform(rest+vec3(0,e,0),bind,anchor)-p)/e;
+	vec3 z=(unbound_deform(rest+vec3(0,0,e),bind,anchor)-p)/e;
 	return normalize(cross(y,z)*normal.x+cross(z,x)*normal.y+cross(x,y)*normal.z);
 }

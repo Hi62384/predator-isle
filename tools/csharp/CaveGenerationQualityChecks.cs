@@ -20,6 +20,8 @@ internal static class CaveGenerationQualityChecks
     private const int KnownSyntheticFacetCase=6,KnownWorldFacetCase=7;
     internal static void Run(Action<bool, string> require, bool extended, bool focused=false)
     {
+        // Pin the production script bindings before GC-heavy standalone tests.
+        PredatorIsle.Terrain.TerrainWorkerScripts.Prepare();
         if(!focused)CaveWalkableNetworkChecks.Run(require);
         CaveErosionPlanChecks.Run(require);
         CaveSupportClearanceChecks.Run(require);

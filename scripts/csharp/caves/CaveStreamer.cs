@@ -519,7 +519,11 @@ public partial class CaveStreamer : Node3D
         // Foreground cave work must not cancel or suppress the one directional
         // region forecast. Its center product is what lets the next entrance
         // start extraction before the player reaches the boundary.
-        PreloadAcrossBoundary(point);
+        // Protect the first nearby mouth's required lanes before optional
+        // directional forecasts, preserving main's verified policy.
+        if (!DeferInitialEntranceForecast(_surface_transaction?.committed==true,
+            EntranceInStreamingRange(point,128), PreparingEntrance))
+            PreloadAcrossBoundary(point);
         bool parallelDiscovery=NeedsParallelDiscoveryWork;
         long workerCount=host!.Get("worker_count").AsInt64();
         long parallelLanes=Math.Min(4,Math.Max(1,workerCount-2));
@@ -2019,6 +2023,9 @@ public partial class CaveStreamer : Node3D
     }
     // A flight can cross a region boundary before normal discovery finishes.
     // Build the projected landing area's entrance while the current region streams.
+    internal static bool DeferInitialEntranceForecast(bool committed,bool nearMouth,bool preparing)
+        =>!committed&&nearMouth&&preparing;
+
     private void PreloadAcrossBoundary(Vector3 point)
     {
         var lead=flightLead.Normalized()*Math.Clamp(flightLead.Length(),1152f,1400f);
@@ -2315,8 +2322,15 @@ public partial class CaveStreamer : Node3D
         previewPending=true;
     }
 
+    internal static bool CanSpeculateSuccessor(bool hasCommittedCut,bool currentGroundConsidered,bool currentParentPrepared)
+        =>hasCommittedCut||currentGroundConsidered||currentParentPrepared;
+
     private void PrepareNextEntrance(EntranceUpload upload)
     {
+        // Offer the available lane to the required current ground cut first.
+        PrewarmEntranceGroundCut(upload);
+        if(!CanSpeculateSuccessor(_surface_transaction?.committed==true,
+            upload.GroundPrewarmAttempted,upload.Transaction is not null))return;
         if(previewPending||generatedSurface!=null||Teleport||
             job_count()+(parentCollision.Running==0?1:0)>=auxiliaryWorkerLimit)return;
         var columns=AnticipatedEntranceColumns(_surface_interest,upload.Columns);

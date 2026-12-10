@@ -30,22 +30,78 @@ internal sealed partial class BlobAnatomicalGrowth
     {
         int style=host["face_style"].AsInt32();
         // Narrow masks, wide amphibious faces, long angular faces and soft rounded faces.
-        float spacing=(float)(style==1?R(.43,.51):style==2?R(.30,.39):style==3?R(.43,.50):R(.36,.45));
-        float eyeWidth=(float)(style==1?R(.23,.28):style==2?R(.15,.20):style==3?R(.20,.26):R(.18,.23));
-        float nose=(float)(style==1?R(.20,.29):style==2?R(.38,.48):style==3?R(.23,.32):R(.28,.38));
-        float mouth=(float)(style==1?R(.53,.65):style==2?R(.33,.42):style==3?R(.46,.58):R(.40,.53));
+        float spacing=(float)(style==1?R(.43,.51):style==2?R(.30,.39):style==3?R(.43,.50):style==4?R(.43,.57):style==5?R(.27,.48):R(.36,.45));
+        float eyeWidth=(float)(style==1?R(.23,.28):style==2?R(.15,.20):style==3?R(.20,.26):style>=4?R(.10,.17):R(.18,.23));
+        float nose=(float)(style==1?R(.20,.29):style==2?R(.38,.48):style==3?R(.23,.32):style>=4?R(.17,.25):R(.28,.38));
+        float mouth=(float)(style==1?R(.53,.65):style==2?R(.33,.42):style==3?R(.46,.58):style==4?R(.41,.56):style==5?R(.30,.45):R(.40,.53));
         host["face_proportions"]=new Vector4(spacing,eyeWidth,nose,mouth);
-        host["face_traits"]=new Vector4((float)R(.18,.28),(float)R(-.49,-.37),(float)R(.86,1.18),(float)R(.72,1.2));
+        float eyeHeight=(float)R(.18,.28),mouthHeight=(float)R(-.49,-.37),intensity=(float)R(.86,1.18),jaw=(float)R(.72,1.2);
+        if(style>=4){eyeHeight+=.17f;mouthHeight+=.16f;}
+        host["face_traits"]=new Vector4(eyeHeight,mouthHeight,intensity,jaw);
         host["face_relief"]=true;host["eye_spacing"]=spacing;host["nose_length"]=nose;
+        bool mimic=S(dna,"profile")=="smooth_mimic";int index=host["face_index"].AsInt32();
+        using(var random=new RandomNumberGenerator{Seed=unchecked((ulong)(dna["seed"].AsInt64()*7349+host["id"].AsInt32()*193))})
+        {
+            host["face_distortion"]=mimic?Vector2.Zero:new Vector2(random.RandfRange(-.27f,.27f),random.RandfRange(-.42f,.42f));
+            host["missing_eye"]=!mimic&&(style==5||index>0&&random.Randf()<.30f)?(random.Randf()<.5f?-1:1):0;
+        }
         host["face_landmarks"]=new A{"brow","eye_socket","eyelids","eyeball","cheek","nose_bridge","nose_tip","nostril","upper_lip","mouth_slit","lower_lip","chin"};
         // The procedural relief is part of the closed implicit host. Expand sampling bounds
         // to include the nose/lips rather than clipping them at the original ellipsoid.
         host["bounds"]=host["bounds"].AsAabb().Grow(V(host,"radii").Z*.52f);
+        // Detail meshes are separately closed and seated on the final extracted
+        // facial surface. They never enlarge the global extraction grid.
+        if(N(controls,"detail")>.05)FaceOrgans(host,BlobFaceShape.Read(host));
+    }
+    private void FaceOrgans(D host,BlobFaceShape shape)
+    {
+        var frame=host["inverse_basis"].AsBasis().Transposed();
+        var radius=V(host,"radii");var center=V(host,"center");int parent=host["id"].AsInt32();
+        void Organ(string kind,string tissue,Vector3 q,Vector3 dimensions,int direction,Basis? orientation=null)
+        {
+            var point=center+frame*(q*radius);
+            int id=Feature(kind,parent,4,point,dimensions,tissue);
+            var organ=F(id);organ["surface_organ"]=true;organ["surface_basis"]=orientation??frame;organ["organ_direction"]=direction;
+            organ["direction"]=frame.Z;organ["points"]=new A{point,point+frame.Z*dimensions.Z};
+            organ["radii_profile"]=new A{dimensions.X,dimensions.X*.6};
+        }
+        foreach(float side in new[]{-1f,1f})
+        {
+            if(!shape.HasEye(side))continue;
+            float w=radius.X*shape.Proportions.Y*.74f;
+            float h=radius.Y*shape.EyeHeight*.76f;
+            Organ("embedded_eye","eye",shape.EyeSite(side),new Vector3(w,h,Math.Min(w,h)*.83f),0);
+        }
+        // Crooked, partially submerged tooth fragments rather than a standard jaw.
+        if(shape.IsMaw)
+        {
+            int teeth=6+parent%4;
+            for(int i=0;i<teeth;i++)
+            {
+                float angle=(i+.17f*MathF.Sin(i*2.4f+parent))*MathF.Tau/teeth;
+                float w=radius.X*(.025f+.012f*((parent+i)%3));float h=radius.Y*(.065f+.014f*((parent+2*i)%4));
+                var outward=(frame.X*MathF.Cos(angle)+frame.Y*MathF.Sin(angle)).Normalized();
+                var toothFrame=new Basis(outward.Cross(frame.Z).Normalized(),outward,frame.Z);
+                Organ("mouth_tooth","cartilage",shape.MawToothSite(angle),new Vector3(w,h,w*.85f),-1,toothFrame);
+            }
+        }
+        else if(shape.Style!=3||parent%2==0)
+        {
+            int teeth=3+parent%3;
+            for(int i=0;i<teeth;i++)
+            {
+                bool upper=(i+parent)%3!=0;
+                float x=((i+.5f)/teeth*1.6f-.8f)*shape.Proportions.W;
+                float w=radius.X*(.035f+.009f*((parent+i)%3));
+                float h=radius.Y*(.052f+.013f*((parent+2*i)%4));
+                Organ("mouth_tooth","cartilage",shape.ToothSite(x,upper),new Vector3(w,h,w*.72f),upper?-1:1);
+            }
+        }
     }
     private void Lattice(D host,bool perforate)
     {
-        var frame=(host.TryGetValue("inverse_basis",out var basisValue)?basisValue.AsBasis():Basis.Identity).Transposed();var r=V(host,"radii");var center=V(host,"center");int count=Math.Clamp((int)(15*N(controls,"detail")),6,24),parent=host["id"].AsInt32();
-        if(perforate)for(int i=0;i<count;i++){double angle=i*2.399963+parent*.37,spread=Math.Sqrt((i+.5)/count)*.84,u=Math.Cos(angle)*spread,v=Math.Sin(angle)*spread,z=Math.Sqrt(Math.Max(.05,1-u*u-v*v));var direction=(frame*Vec(u*.4,v*.4,1)).Normalized();var p=center+frame*Vec(u*r.X,v*r.Y,z*r.Z);double radius=Math.Min(r.X,r.Y)*R(.12,.2);int id=Feature("lattice_opening",parent,5,p,Vec(radius,radius*R(.7,1.25),r.Z*.65),"cavity",true);g._orient(id,direction);}
+        var frame=(host.TryGetValue("inverse_basis",out var basisValue)?basisValue.AsBasis():Basis.Identity).Transposed();var r=V(host,"radii");var center=V(host,"center");int count=Math.Clamp((int)(10*N(controls,"detail")),4,16),parent=host["id"].AsInt32();
+        if(perforate)for(int i=0;i<count;i++){double angle=i*2.399963+parent*.37,spread=Math.Sqrt((i+.5)/count)*.84,u=Math.Cos(angle)*spread,v=Math.Sin(angle)*spread,z=Math.Sqrt(Math.Max(.05,1-u*u-v*v));var direction=(frame*Vec(u*.4,v*.4,1)).Normalized();var p=center+frame*Vec(u*r.X,v*r.Y,z*r.Z);double radius=Math.Min(r.X,r.Y)*R(.085,.17);if(g.features.Any(v=>{var face=v.AsGodotDictionary();return S(face,"feature_type")=="embedded_face"&&g._distance(p,face)<radius*1.25;}))continue;int id=Feature("lattice_opening",parent,5,p,Vec(radius,radius*R(.7,1.25),r.Z*.65),"cavity",true);g._orient(id,direction);}
         for(int i=0;i<7;i++){double a=i*Math.Tau/7,b=(i+1)*Math.Tau/7;var start=center+frame*(Vec(Math.Cos(a)*.8,Math.Sin(a)*.7,.4)*r);var end=center+frame*(Vec(Math.Cos(b)*.8,Math.Sin(b)*.7,.4)*r);var mid=center+frame*(Vec(Math.Cos((a+b)*.5)*.82,Math.Sin((a+b)*.5)*.75,.7)*r);int id=Path("lattice_bridge",parent,new A{start,mid,end},Math.Min(r.X,r.Y)*.1,"sponge","coupled",5);F(id)["fused_path"]=true;}
     }
     internal void PrepareIntegrated()
@@ -63,7 +119,7 @@ internal sealed partial class BlobAnatomicalGrowth
     }
     private void Stalk()
     {
-        var normal=Normal(.6,1.5);var start=g._surface(normal)*.96f;double length=size*R(.8,1.7);var end=start+new Vector3(normal.X*.6f,1,normal.Z*.6f)*(float)length;var middle=start.Lerp(end,.55f)+Vec(R(-.3,.3),.15,.15)*(float)length;double radius=size*R(.055,.095);int id=Path("sensory_stalk",0,new A{start,middle,end},radius,"root","coupled",3);F(id)["radii_profile"]=new A{radius*1.4,radius,radius*.85};Feature("stalk_socket",0,3,start,Vector3.One*(float)radius*2.2f,"flesh");int bulb=Path("sensory_bulb",id,new A{end,end+Vector3.Up*(float)radius*3.5f},radius*3.3,"sponge","coupled",3);F(bulb)["bulb"]=true;F(bulb)["bulb_radii"]=Vec(radius*3.3,radius*3.8,radius*3);F(bulb)["flexibility"]=0.0;
+        var normal=Normal(.6,1.5);var start=g._surface(normal)*.96f;double length=size*R(.38,1.25);var end=start+new Vector3(normal.X*.6f,1,normal.Z*.6f)*(float)length;var middle=start.Lerp(end,.55f)+Vec(R(-.3,.3),.15,.15)*(float)length;double radius=size*R(.055,.095);int id=Path("sensory_stalk",0,new A{start,middle,end},radius,"root","coupled",3);F(id)["radii_profile"]=new A{radius*1.4,radius,radius*.85};Feature("stalk_socket",0,3,start,Vector3.One*(float)radius*2.2f,"flesh");int bulb=Path("sensory_bulb",id,new A{end,end+Vector3.Up*(float)radius*3.5f},radius*3.3,"sponge","coupled",3);F(bulb)["bulb"]=true;F(bulb)["bulb_radii"]=Vec(radius*3.3,radius*3.8,radius*3);F(bulb)["flexibility"]=0.0;
     }
     private void Branches(D host)
     {

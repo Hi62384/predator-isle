@@ -13,7 +13,10 @@ public partial class GroundPlayer : CharacterBody3D
     public const float RunSpeed = 7.5f;
     public const float JumpSpeed = 5.2f;
     public const float Gravity = 12f;
-    private readonly CapsuleShape3D capsule = new() { Height = Height, Radius = Radius };
+    // CollisionShape3D owns the native resource. Retain only its non-owning
+    // RID for synchronous physics queries, not a managed RefCounted wrapper
+    // whose finalizer could run after the Jolt server has shut down.
+    private Rid capsuleRid;
     private bool relocated = true;
 
     public override void _Ready()
@@ -23,6 +26,8 @@ public partial class GroundPlayer : CharacterBody3D
         FloorSnapLength = .35f;
         FloorStopOnSlope = true;
         SafeMargin = .015f;
+        using var capsule = new CapsuleShape3D { Height = Height, Radius = Radius };
+        capsuleRid = capsule.GetRid();
         AddChild(new CollisionShape3D { Shape = capsule, Position = Vector3.Up * (Height / 2) });
         SetActive(false);
     }
@@ -50,7 +55,7 @@ public partial class GroundPlayer : CharacterBody3D
     {
         using var query = new PhysicsShapeQueryParameters3D
         {
-            Shape = capsule,
+            ShapeRid = capsuleRid,
             Transform = new Transform3D(Godot.Basis.Identity, eye + Vector3.Up * (Height / 2 - EyeHeight)),
             CollisionMask = 1,
             CollideWithAreas = false,

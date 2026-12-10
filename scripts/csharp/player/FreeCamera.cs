@@ -1,5 +1,6 @@
 using Godot;
 using System.Text;
+using PredatorIsle.Rendering;
 
 namespace PredatorIsle.Player;
 
@@ -16,6 +17,9 @@ public partial class FreeCamera : Camera3D
     internal bool AwaitingGround => initialGroundPending || collisionPending;
     private GroundPlayer? groundPlayer;
     private PlayerInventoryHud? inventory;
+    private GraphicsSettingsMenu? settingsMenu;
+    private bool SettingsOpen => settingsMenu?.IsOpen == true;
+    internal bool ModalOpen => InventoryOpen || SettingsOpen;
     internal bool InventoryOpen => inventory?.IsOpen == true;
     private Input.MouseModeEnum mouseModeBeforeInventory;
     private Label? modeLabel;
@@ -37,6 +41,7 @@ public partial class FreeCamera : Camera3D
 
     public override void _Ready()
     {
+        settingsMenu = GetNodeOrNull<GraphicsSettingsMenu>("../SettingsMenu");
         distanceLabel = GetNodeOrNull<Label>("../Interface/RayDistance");
         biomeLabel=GetNodeOrNull<Label>("../Interface/Biome");
         positionLabel = GetNodeOrNull<Label>("../Interface/WorldPosition");
@@ -101,6 +106,29 @@ public partial class FreeCamera : Camera3D
 
     public override void _Input(InputEvent input)
     {
+        // Own both modal shortcuts in one place. ESC dismisses inventory first,
+        // then toggles settings when the game is unobstructed.
+        if (settingsMenu != null && input.IsAction("freecam_release_mouse"))
+        {
+            if (input.IsPressed() && !input.IsEcho())
+            {
+                if (InventoryOpen) SetInventoryOpen(false);
+                else if (SettingsOpen) settingsMenu.Close();
+                else
+                {
+                    toggleRequested = false;
+                    settingsMenu.Open();
+                }
+            }
+            GetViewport().SetInputAsHandled();
+            return;
+        }
+        if (SettingsOpen)
+        {
+            // Tab and numbers can navigate controls, but never open inventory
+            // or change a quick slot through this overlay.
+            return;
+        }
         if (inventory is not null)
         {
             // Intercept modal shortcuts before the GUI (Tab would otherwise
@@ -153,7 +181,7 @@ public partial class FreeCamera : Camera3D
 
     public override void _UnhandledInput(InputEvent input)
     {
-        if (InventoryOpen)
+        if (ModalOpen)
         {
             GetViewport().SetInputAsHandled();
             return;
@@ -249,6 +277,7 @@ public partial class FreeCamera : Camera3D
                 ? "PLAYER  |  Waiting for terrain collision…  •  F fly"
                 : "PLAYER  |  WASD move  •  Shift run  •  Space jump  •  F fly";
         if (inventory is not null) text += "  •  Tab inventory";
+        if (settingsMenu != null) text += "  •  Esc settings";
         // Keep the existing movement hint clear of the bottom-center hotbar.
         if (inventory is not null)
         {
@@ -347,12 +376,12 @@ public partial class FreeCamera : Camera3D
         if (toggleRequested)
         {
             toggleRequested = false;
-            ToggleFlight();
+            if (!ModalOpen) ToggleFlight();
         }
         blockedNotice = System.Math.Max(0, blockedNotice - delta);
-        var axes = InventoryOpen ? Vector2.Zero : Input.GetVector("freecam_left", "freecam_right", "freecam_forward", "freecam_back");
+        var axes = ModalOpen ? Vector2.Zero : Input.GetVector("freecam_left", "freecam_right", "freecam_forward", "freecam_back");
         var direction = Basis * new Vector3(axes.X, 0, axes.Y) +
-            Vector3.Up * (InventoryOpen ? 0f : Input.GetAxis("freecam_down", "freecam_up"));
+            Vector3.Up * (ModalOpen ? 0f : Input.GetAxis("freecam_down", "freecam_up"));
         if (direction.LengthSquared() > 0) direction = direction.Normalized();
         double speed = move_speed * (Input.IsActionPressed("freecam_sprint") ? sprint_multiplier : 1);
         if (speedLabel is not null && speedDisplayRemaining > 0)
@@ -364,7 +393,7 @@ public partial class FreeCamera : Camera3D
         if (Flying) GlobalPosition += direction * (float)(speed * delta);
         else
         {
-            bool controls = !InventoryOpen && Input.MouseMode == Input.MouseModeEnum.Captured;
+            bool controls = !ModalOpen && Input.MouseMode == Input.MouseModeEnum.Captured;
             bool running = controls && Input.IsActionPressed("freecam_sprint");
             MoveGrounded(controls ? axes : Vector2.Zero, running,
                 controls && Input.IsActionJustPressed("player_jump"), delta);
@@ -412,8 +441,8 @@ public partial class FreeCamera : Camera3D
         string climate = terrain?.Call("get_climate_description", p).AsString() ?? "";
         var text = new StringBuilder();
         text.AppendLine($"PREDATOR ISLE  |  TERRAIN STREAMING TEST  |  FPS: {Engine.GetFramesPerSecond()}");
-        text.AppendLine(Flying ? "FLY | F player   WASD move   Q/E down/up   Shift boost   Mouse look   Wheel speed   F11 fullscreen   Esc release"
-            : "PLAYER | F fly   WASD move   Shift run   Space jump   Mouse look   F11 fullscreen   Esc release");
+        text.AppendLine(Flying ? "FLY | F player   WASD move   Q/E down/up   Shift boost   Mouse look   Wheel speed   F11 fullscreen   Esc settings/release"
+            : "PLAYER | F fly   WASD move   Shift run   Space jump   Mouse look   F11 fullscreen   Esc settings/release");
         text.AppendLine($"Position: ({p.X:F1}, {p.Y:F1}, {p.Z:F1})   Chunk: {chunk}   Biome below camera: {biome}   Loaded: {loaded}   Speed: {speed:F0}");
         text.Append($"{temperature:F1} C ({climate})   |   F7 scale on/off   P place   Reference: 1.80 m");
         if (terrain != null) text.Append($"\nF5: {terrain.Call("get_debug_view_name")}   Ctrl+F5 shaded   F2 Mountain / Ctrl+F2 views");

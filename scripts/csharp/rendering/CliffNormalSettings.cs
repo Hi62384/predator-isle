@@ -71,12 +71,13 @@ public partial class CliffNormalSettings : Resource
         {
             for (int i = 0; i < Math.Min(layers.Count, 16); i++)
             {
-                using var source = layers[i]?.normal_texture?.GetImage();
-                Image data;
-                if (source is null) { data = Image.CreateEmpty(2048, 2048, false, Image.Format.Rg8); data.Fill(new Color(.5f, .5f, 1)); }
-                else data = (Image)source.Duplicate();
-                // Retain every temporary image in the cleanup list, including conversion failures.
+                // Texture2D.GetImage already returns an independently owned image.
+                // Transfer that temporary directly into the cleanup list rather
+                // than copying every full-resolution, mipmapped normal map twice.
+                var source = layers[i]?.normal_texture?.GetImage();
+                Image data = source ?? Image.CreateEmpty(2048, 2048, false, Image.Format.Rg8);
                 images.Add(data);
+                if (source is null) data.Fill(new Color(.5f, .5f, 1));
                 if (data.GetFormat() != Image.Format.RgtcRg || data.GetSize() != new Vector2I(2048, 2048) || !data.HasMipmaps())
                 {
                     if (data.IsCompressed() && data.Decompress() != Error.Ok) return null;

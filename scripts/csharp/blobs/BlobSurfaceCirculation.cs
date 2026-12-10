@@ -34,6 +34,9 @@ public partial class BlobSurfaceCirculation : RefCounted
     public int contact_count {get;set;}
     public double volume_scale {get;set;}=1;
     public Godot.Collections.Array<D> group_states {get;set;}=new();
+    private readonly BlobFacialMotion facialMotion=new();
+    public double facial_detail{get;set;}=1;
+    public double secondary_detail{get;set;}=1;
     public Vector4[] pulse_cells {get;set;}=System.Array.Empty<Vector4>();
     public float[] pulse_values {get;set;}=System.Array.Empty<float>();
     public Godot.Collections.Array<D> _pulse_states {get;set;}=new();
@@ -50,13 +53,14 @@ public partial class BlobSurfaceCirculation : RefCounted
     private static double N(D d,string key)=>d[key].AsDouble();
     private static double L(double a,double b,double t)=>a+(b-a)*t;
     private static double S(double a,double b,double v){double t=Math.Clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);}
-    private Vector3 Radii=>dna["core_radii"].AsVector3();
+    private Vector3 cachedRadii=Vector3.One;
+    private Vector3 Radii=>cachedRadii;
     public BlobSurfaceCirculation(){MODES.MakeReadOnly();}
     public void configure(D value)=>configure(value,new D(),new D());
     public void configure(D value,D bindingRig)=>configure(value,bindingRig,new D());
     public void configure(D value,D bindingRig,D bodyMesh)
     {
-        dna=value;rig=bindingRig;_rng.Seed=unchecked((ulong)(dna["seed"].AsInt64()*7919+11));var r=Radii;footprint=Vector2.One*Math.Max(r.X,r.Z)*2;track_length=Math.Tau*r.Z;roll_safe=Get(rig,"roll_safe",false).AsBool();use_leg_support=dna["locomotion"].AsString()=="limb";
+        dna=value;rig=bindingRig;cachedRadii=dna["core_radii"].AsVector3();facialMotion.Configure(Get(rig,"facial_motion",new A()).AsGodotArray());_rng.Seed=unchecked((ulong)(dna["seed"].AsInt64()*7919+11));var r=Radii;footprint=Vector2.One*Math.Max(r.X,r.Z)*2;track_length=Math.Tau*r.Z;roll_safe=Get(rig,"roll_safe",false).AsBool();use_leg_support=dna["locomotion"].AsString()=="limb";
         var cells=new List<Vector4>(pulse_cells);var values=new List<float>(pulse_values);
         foreach(var item in Get(rig,"material_groups",new A()).AsGodotArray())
         {
@@ -81,7 +85,7 @@ public partial class BlobSurfaceCirculation : RefCounted
     {if(!contact_enabled)return 0;var c=dna["controls"].AsGodotDictionary();return Math.Clamp(N(c,"softness")*N(c,"gravity")*(.13+Math.Min(Get(dna,"estimated_mass",5).AsDouble()/80,.13))*(1-N(c,"stiffness")*.5),0,.18);}
     public void step(double delta,double requestedSpeed,string mode)
     {
-        motion_mix=mode=="roll"?1:mode=="hybrid"?.4:0;double dt=Math.Clamp(delta,0,.04),previous=current_speed;current_speed=L(current_speed,requestedSpeed,1-Math.Exp(-dt*5));acceleration=(current_speed-previous)/Math.Max(dt,.00001);phase+=dt;
+        motion_mix=mode=="roll"?1:mode=="hybrid"?.4:0;double dt=Math.Clamp(delta,0,.04),previous=current_speed;current_speed=L(current_speed,requestedSpeed,1-Math.Exp(-dt*5));acceleration=(current_speed-previous)/Math.Max(dt,.00001);phase+=dt;facialMotion.Step(phase);
         compression_velocity+=((_target_compression()-compression)*45-compression_velocity*13)*dt;compression=Math.Clamp(compression+compression_velocity*dt,0,.2);
         double dx=((double)ground[5]-ground[3])/(footprint.X*2.0),dz=((double)ground[7]-ground[1])/(footprint.Y*2.0);var normal=new Vector3((float)-dx,1,(float)-dz).Normalized();pose_frame=pose_frame.Slerp(new Basis(new Quaternion(Vector3.Up,normal))*new Basis(Vector3.Up,(float)heading),(float)(1-Math.Exp(-dt*7)));
         _idle_timer+=dt;if(_idle_timer>2.7){_idle_timer=0;_idle_target=new Vector3(_rng.RandfRange(-.006f,.006f),_rng.RandfRange(-.006f,.006f),_rng.RandfRange(-.004f,.004f));}
@@ -101,7 +105,7 @@ public partial class BlobSurfaceCirculation : RefCounted
     public Vector3 map_base(Vector3 rest)=>map_base(rest,1);
     public Vector3 map_base(Vector3 rest,double gain)
     {
-        var p=rest;for(int i=0;i<pulse_cells.Length;i++){var cell=pulse_cells[i];var d=p-new Vector3(cell.X,cell.Y,cell.Z);p+=d*(float)(pulse_values[i]*Math.Exp(-2*d.LengthSquared()/((double)cell.W*cell.W)));}
+        var p=idle_enabled?facialMotion.Apply(rest,(float)facial_detail):rest;for(int i=0;i<pulse_cells.Length;i++){var cell=pulse_cells[i];var d=p-new Vector3(cell.X,cell.Y,cell.Z);p+=d*(float)(pulse_values[i]*Math.Exp(-2*d.LengthSquared()/((double)cell.W*cell.W)));}
         var r=Radii;double angle=roll_safe?-circulation:0,co=Math.Cos(angle),si=Math.Sin(angle),y=p.Y/(double)r.Y,z=p.Z/(double)r.Z;p.Y=(float)((co*y-si*z)*r.Y);p.Z=(float)((si*y+co*z)*r.Z);
         for(int i=0;i<3;i++)
         {
@@ -114,6 +118,24 @@ public partial class BlobSurfaceCirculation : RefCounted
     }
     public Vector3 map_point(Vector3 rest)=>map_base(rest);
     public Vector3 map_bound(Vector3 rest,int group,double weight)=>map_base(rest);
+    internal Vector3 SecondaryRest(Vector3 rest,Vector4 bind,Vector4 anchor)
+    {
+        if(bind.Z<.7f||!secondary_enabled||secondary_detail<=0)return rest;
+        var root=new Vector3(anchor.X,anchor.Y,anchor.Z);float length=(rest-root).Length(),range=Math.Max(bind.Y,.06f);
+        float t=Math.Clamp((length/range-.12f)/.88f,0,1);
+        float gain=t*t*(3-2*t)*Math.Min(range*.095f,.13f)*anchor.W*(float)secondary_detail;
+        float time=(float)phase,offset=bind.W*MathF.Tau,lag=t*1.9f;
+        return rest+new Vector3(MathF.Sin(time*1.7f+offset-lag),MathF.Sin(time*1.13f+offset*1.7f-lag)*.42f,MathF.Cos(time*1.37f+offset+lag))*gain;
+    }
+    internal Vector3 MapSurfacePoint(Vector3 rest,Vector4 bind,Vector4 anchor)=>map_base(SecondaryRest(rest,bind,anchor));
+    internal Vector3 MapSurfaceNormal(Vector3 rest,Vector3 normal,Vector4 bind,Vector4 anchor)
+    {
+        const float e=.0007f;var p=MapSurfacePoint(rest,bind,anchor);
+        var x=(MapSurfacePoint(rest+Vector3.Right*e,bind,anchor)-p)/e;
+        var y=(MapSurfacePoint(rest+Vector3.Up*e,bind,anchor)-p)/e;
+        var z=(MapSurfacePoint(rest+Vector3.Back*e,bind,anchor)-p)/e;
+        return (y.Cross(z)*normal.X+z.Cross(x)*normal.Y+x.Cross(y)*normal.Z).Normalized();
+    }
     public Vector3 map_normal(Vector3 rest,Vector3 normal)
     {double e=Math.Max(.0003,N(dna,"size")*.0005);var p=map_point(rest);var jacobian=new Basis((map_point(rest+Vector3.Right*(float)e)-p)/(float)e,(map_point(rest+Vector3.Up*(float)e)-p)/(float)e,(map_point(rest+Vector3.Back*(float)e)-p)/(float)e);return (jacobian.Inverse().Transposed()*normal).Normalized();}
     public void _solve_support(double dt,bool initial)
@@ -126,5 +148,5 @@ public partial class BlobSurfaceCirculation : RefCounted
     public double ground_at(double x,double z)
     {double u=Math.Clamp(x/footprint.X+1,0,2),v=Math.Clamp(z/footprint.Y+1,0,2);int ix=Math.Min((int)u,1),iz=Math.Min((int)v,1),i=iz*3+ix;return L(L(ground[i],ground[i+1],u-ix),L(ground[i+3],ground[i+4],u-ix),v-iz);}
     public D uniforms()
-    {var cells=new Vector4[8];var values=new float[8];System.Array.Copy(pulse_cells,cells,Math.Min(8,pulse_cells.Length));System.Array.Copy(pulse_values,values,Math.Min(8,pulse_values.Length));return new D{["body_radii"]=Radii,["circulation"]=roll_safe?circulation:0.0,["compression"]=compression,["pose_frame"]=pose_frame,["strain"]=strain,["idle_shear"]=idle_shear,["pulse_count"]=pulse_cells.Length,["pulse_cells"]=cells,["pulse_values"]=values,["body_height"]=height};}
+    {var cells=new Vector4[8];var values=new float[8];System.Array.Copy(pulse_cells,cells,Math.Min(8,pulse_cells.Length));System.Array.Copy(pulse_values,values,Math.Min(8,pulse_values.Length));var uniforms=new D{["body_radii"]=Radii,["circulation"]=roll_safe?circulation:0.0,["compression"]=compression,["pose_frame"]=pose_frame,["strain"]=strain,["idle_shear"]=idle_shear,["pulse_count"]=pulse_cells.Length,["pulse_cells"]=cells,["pulse_values"]=values,["body_height"]=height};facialMotion.AddUniforms(uniforms,idle_enabled?(float)facial_detail:0);uniforms["secondary_time"]=phase;uniforms["secondary_gain"]=secondary_enabled?secondary_detail:0;return uniforms;}
 }

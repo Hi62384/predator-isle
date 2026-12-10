@@ -511,6 +511,14 @@ public partial class ChunkTerrain
                 caves.SelectMany(stream=>stream.PendingRimColumns.Keys).Select(key=>key.AsVector2I()),
                 caves.SelectMany(stream=>stream._surface_columns.Keys).Select(key=>key.AsVector2I()),
                 (float)chunk_size));
+            // Long tunnel mouths straddle fine and middle rings. The
+            // canonical owners needed by the current uncommitted mouth
+            // must not wait behind every unrelated middle/outer tile.
+            // Use current cut demand before the successor lookahead.
+            ringStream.RequirePendingEntranceRegions(CaveRimSupportRegions(
+                caves.SelectMany(stream=>stream._detail_columns.Keys.Any(key=>!stream._surface_columns.ContainsKey(key))
+                    ?stream._detail_columns.Keys:stream.PendingRimColumns.Keys).Select(key=>key.AsVector2I()),
+                Array.Empty<Vector2I>(),(float)chunk_size));
         }
         bool underground=caves.Length==1&&caves[0].underground_interest(point);
         bool deepUnderground=caves.Length==1&&caves[0].DeepUndergroundInterest(point);
