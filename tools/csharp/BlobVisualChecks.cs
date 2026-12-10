@@ -179,26 +179,20 @@ public partial class BlobVisualChecks : Node
         var lip=f0["center"].AsVector3()+frame0*(shape0.ToothSite(0,false)*radii0);
         motion.Step(0);var a=motion.Apply(lip,1);motion.Step(1.7);var b=motion.Apply(lip,1);
         Require(a.IsFinite()&&b.IsFinite()&&a.DistanceTo(b)>1e-5f&&motion.Apply(lip,0)==lip,"Facial rig does not move a lower lip independently or cannot be disabled");
-        var body=data["body"].AsGodotDictionary();var owners=body["feature_ids"].AsInt32Array();var vertices=body["vertices"].AsVector3Array();var colors=body["colors"].AsColorArray();
-        var refinement=body["local_refinement"].AsGodotDictionary();
-        Require(refinement["added_triangles"].AsInt32()>0&&refinement["projected_vertices"].AsInt32()>0&&!refinement["fallback"].AsBool(),"Face received no valid local geometry refinement");
-        var facialTissues=body["uvs"].AsVector2Array();
-        Require(facialTissues.Any(v=>(int)v.X==11)&&facialTissues.Any(v=>(int)v.X==12),"Face lacks differentiated eye and mouth surface materials");
-        var eyes=data["appendages"].AsGodotArray().Select(v=>v.AsGodotDictionary()["feature"].AsGodotDictionary()).Where(f=>f["feature_type"].AsString()=="embedded_eye").ToArray();
-        Require(eyes.Length>0&&eyes.All(f=>f.ContainsKey("surface_attachment")),"Visible face has no safely seated physical eye geometry");
-        foreach(var face in faces)
+        var modules=data["appendages"].AsGodotArray().Select(v=>v.AsGodotDictionary()).Where(v=>v["feature"].AsGodotDictionary().TryGetValue("module_kind",out var k)&&k.AsString()=="face").ToArray();
+        Require(modules.Length>0,"No independently seated local face mesh was produced");
+        foreach(var entry in modules)
         {
-            int id=face["id"].AsInt32();var frame=face["inverse_basis"].AsBasis();var center=face["center"].AsVector3();var radius=face["radii"].AsVector3();
-            int count=0,dark=0;float minZ=float.PositiveInfinity,maxZ=float.NegativeInfinity;
-            for(int i=0;i<vertices.Length;i++)
-            {
-                if(owners[i]!=id)continue;var q=(frame*(vertices[i]-center))/radius;
-                if(q.Z<.3f||Math.Abs(q.X)>.85f||Math.Abs(q.Y)>.85f)continue;
-                count++;minZ=Math.Min(minZ,q.Z);maxZ=Math.Max(maxZ,q.Z);
-                if(colors[i].R<.12f&&colors[i].G<.12f)dark++;
-            }
-            Require(count>=80&&maxZ-minZ>.18f&&dark>0,$"Face {id} is buried, under-resolved or missing eye/mouth pigment ({count} vertices, {dark} dark)");
+            var feature=entry["feature"].AsGodotDictionary();var mesh=entry["mesh"].AsGodotDictionary();
+            var vertices=mesh["vertices"].AsVector3Array();var indices=mesh["indices"].AsInt32Array();var normals=mesh["normals"].AsVector3Array();var uv=mesh["uvs"].AsVector2Array();
+            Require(feature["module_apertures"].AsInt32()>=2&&feature["module_depth"].AsDouble()>.015,"Local face lacks physical aperture depth");
+            Require(vertices.Length>=1000&&BlobLocalRefinement.ValidateClosed(vertices,indices,normals),"Dedicated facial geometry is not a closed high-detail surface");
+            Require(uv.Any(v=>(int)v.X==12)&&uv.Any(v=>(int)v.X==8),"Mouth or socket lacks separate interior tissue");
+            var collars=mesh["mechanics"].AsFloat32Array();
+            Require(Enumerable.Range(0,vertices.Length).Any(i=>collars[i*4+3]>.9f),"Facial module has no buried seam collar");
         }
+        var eyes=data["appendages"].AsGodotArray().Select(v=>v.AsGodotDictionary()["feature"].AsGodotDictionary()).Where(f=>f["feature_type"].AsString()=="embedded_eye").ToArray();
+        Require(eyes.Length>0&&eyes.All(f=>f.TryGetValue("module_seated",out var v)&&v.AsBool()),"Visible eyes were not seated on the local aperture mesh");
     }
     private void CheckGeneratedMeshes()
     {
@@ -217,18 +211,20 @@ public partial class BlobVisualChecks : Node
         }
         // Reproduce the actual reported specimens using the default generator,
         // not a forced showcase profile. Each is a cold direct pipeline build.
-        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int mixedFaces=0;
+        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int mixedFaces=0,modularFaces=0,modularHoles=0;
         for(long seed=22;seed<=32;seed++)
         {
             using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");
             var body=specimen["body"].AsGodotDictionary();
             foreach(var uv in body["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);
+            foreach(var value in specimen["appendages"].AsGodotArray()){var e=value.AsGodotDictionary();foreach(var uv in e["mesh"].AsGodotDictionary()["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);if(e["feature"].AsGodotDictionary().TryGetValue("module_kind",out var k)){if(k.AsString()=="face")modularFaces++;else if(k.AsString()=="cavity")modularHoles++;}}
             int faces=specimen["features"].AsGodotArray().Count(v=>v.AsGodotDictionary()["feature_type"].AsString()=="embedded_face");
             if(faces>=2)mixedFaces++;
             foreach(var value in specimen["features"].AsGodotArray()){var feature=value.AsGodotDictionary();if(feature["feature_type"].AsString()=="embedded_face")faceStyles.Add(feature["face_style"].AsInt32());}
         }
         Require(mixedFaces>=4,"Default specimens still rarely mix embedded faces");
         Require(faceStyles.Contains(4)&&faceStyles.Contains(5),"Default seeds did not generate both nonhuman mouth variants");
+        Require(modularFaces>=8&&modularHoles>=2,"Default seeds lost the dedicated anatomical modules");
         Require(representedTissues.Count>=7,"Default specimens lack regional tissue diversity");
         foreach(long seed in new long[]{7,17,39,58,97,137}){using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");}
         CheckCache();

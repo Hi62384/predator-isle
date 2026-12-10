@@ -93,9 +93,9 @@ internal sealed class BlobVisualField
             }
             var q=delta*InverseRadius;
             float d=(q.Length()-1)*Minimum;
-            if(Face is BlobFaceShape face&&q.Z>0&&Math.Abs(d)<Minimum*.63f)
+            if(Face.HasValue&&q.Z>0)
             {
-                q.Z-=face.Relief(q);d=(q.Length()-1)*Minimum;
+                q.Z-=BlobFaceShape.Foundation(q);d=(q.Length()-1)*Minimum;
             }
             if(Amplitude>0&&Math.Abs(d)<Amplitude*4)
             {
@@ -141,9 +141,10 @@ internal sealed class BlobVisualField
             {
                 var q=Local(p);
                 if(q.Z<.30f||q.Z>1.6f||Math.Abs(q.X)>1.16f||Math.Abs(q.Y)>1.16f)return 0;
-                float importance=Face.Value.LandmarkWeight(q);
-                float target=Math.Max(Minimum*(.095f-.055f*importance),cell*(.32f-.17f*importance));
-                return length>target*1.12f?10+importance*5+length/target:0;
+                float radial=MathF.Sqrt(q.X*q.X+q.Y*q.Y);
+                if(radial<.60f||radial>1.15f)return 0;
+                float target=cell*.74f;
+                return length>target*1.18f?3+length/target:0;
             }
             if(!IsDetailRegion(Kind))return 0;
             // The face still wins the subdivision budget. Other anatomical seams and

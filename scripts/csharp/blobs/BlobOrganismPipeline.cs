@@ -46,9 +46,13 @@ public partial class BlobOrganismPipeline : RefCounted
         integrity["local_refinement_validated"]=refinement["levels"].AsInt32()>0;
         mesh["local_refinement"]=refinement;
         Attribute(mesh,lastPass>=7);visualField=null;if(Cancelled())return new D{["cancelled"]=true};
+        var appendages=new A();
+        Progress(.73,"Seating high-detail facial and cavity modules");
+        BuildLocalModules(mesh,appendages,lastPass>=7);
+        if(Cancelled())return new D{["cancelled"]=true};
         using var surface=new BlobSurfaceAttachments();surface.configure(mesh,Size);var attachmentReport=surface.finalize(features,Size);if(attachmentReport["failures"].AsGodotArray().Count>0)return new D{["error"]="Attachment validation failed",["attachment_report"]=attachmentReport};
         foreach(var value in features){var f=value.AsGodotDictionary();if(f.ContainsKey("points")&&!f.ContainsKey("root_color")){var seat=surface.nearest(f["points"].AsGodotArray()[0].AsVector3());if(seat.Count>0){f["root_color"]=seat["color"];f["root_tissue"]=seat["tissue"];}}}
-        var appendages=new A();foreach(var value in features)
+        foreach(var value in features)
         {
             var f=value.AsGodotDictionary();if(!f.ContainsKey("points")||B(f,"fused_path")||B(f,"omitted"))continue;if(Cancelled())return new D{["cancelled"]=true};var points=f["points"].AsGodotArray();int parent=f["parent"].AsInt32();
             if(f.ContainsKey("parent_along")&&features[parent].AsGodotDictionary().TryGetValue("binding_curve",out var pc)){var parentCurve=pc.AsVector3Array();double t=Bindings.closest_parameter(points[0].AsVector3(),parentCurve);var root=Frames.point(parentCurve,t);var delta=root-points[0].AsVector3();for(int i=0;i<points.Count;i++)points[i]=points[i].AsVector3()+delta;f["center"]=root;f["parent_along"]=t;}

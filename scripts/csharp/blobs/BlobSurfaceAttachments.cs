@@ -63,6 +63,7 @@ public partial class BlobSurfaceAttachments : RefCounted
             var parent=features[Math.Max(f["parent"].AsInt32(),0)].AsGodotDictionary();string type=f["feature_type"].AsString();var points=f["points"].AsGodotArray();
             if(Get(f,"surface_organ",false).AsBool())
             {
+                if(Get(f,"module_seated",false).AsBool()||Get(f,"omitted",false).AsBool())continue;
                 var expected=points[0].AsVector3();var organSeat=nearest(expected);var radii=f["radii"].AsVector3();var basis=f["surface_basis"].AsBasis();
                 // No floating eyes or teeth when another mass covers a face.
                 if(organSeat.Count==0||FaceOwnerWeight(organSeat,parent["id"].AsInt32())<.34f||

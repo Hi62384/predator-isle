@@ -33,7 +33,7 @@ internal static class BlobTissueLibrary
                 texture=candidate;
             }
             catch{candidate.Dispose();throw;}
-            finally{foreach(var image in images)image.Dispose();images.Dispose();}
+            finally{foreach(var image in images)image.Dispose();images.Clear();}
         }
         leases++;return texture;
     }

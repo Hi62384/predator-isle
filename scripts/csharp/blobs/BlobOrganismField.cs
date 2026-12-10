@@ -33,7 +33,7 @@ public partial class BlobOrganismPipeline
         if(f.TryGetValue("inverse_basis",out var basis))delta=basis.AsBasis()*delta;double minimum=Math.Min(radius.X,Math.Min(radius.Y,radius.Z)),distance=(delta/radius).Length()*minimum-minimum;
         if(B(f,"face_relief")&&delta.Z>0)
         {
-            var q=delta/radius;q.Z-=BlobFaceShape.Read(f).Relief(q);
+            var q=delta/radius;q.Z-=BlobFaceShape.Foundation(q);
             distance=q.Length()*minimum-minimum;
         }
         return distance;
@@ -56,7 +56,7 @@ public partial class BlobOrganismPipeline
     }
     private D Extract(int quality)
     {
-        var bounds=new Aabb(Vector3.Zero,Vector3.One*.001f);foreach(var value in features){var f=value.AsGodotDictionary();if((!f.ContainsKey("points")||B(f,"fused_path"))&&!B(f,"subtract"))bounds=bounds.Merge(f["bounds"].AsAabb());}bounds=bounds.Grow((float)(Size*.3));double cell=bounds.Size[(int)bounds.Size.MaxAxisIndex()]/new[]{40.0,60,84}[quality];bounds.Position+=new Vector3(.73f,.37f,.91f)*(float)cell*(float)extraction_offset;
+        var bounds=new Aabb(Vector3.Zero,Vector3.One*.001f);foreach(var value in features){var f=value.AsGodotDictionary();if((!f.ContainsKey("points")||B(f,"fused_path"))&&!B(f,"subtract"))bounds=bounds.Merge(f["bounds"].AsAabb());}bounds=bounds.Grow((float)(Size*.3));double cell=bounds.Size[(int)bounds.Size.MaxAxisIndex()]/new[]{36.0,48,68}[quality];bounds.Position+=new Vector3(.73f,.37f,.91f)*(float)cell*(float)extraction_offset;
         var dims=new Vector3I((int)Math.Ceiling(bounds.Size.X/cell)+1,(int)Math.Ceiling(bounds.Size.Y/cell)+1,(int)Math.Ceiling(bounds.Size.Z/cell)+1);var values=new float[checked(dims.X*dims.Y*dims.Z)];Array.Fill(values,100);
         visualField=new BlobVisualField(features,dna,Tissues,(float)cell,stages.Count>=6);
         static Vector3I Truncate(Vector3 v)=>new((int)v.X,(int)v.Y,(int)v.Z);
@@ -92,20 +92,9 @@ public partial class BlobOrganismPipeline
             float blend=(float)Math.Clamp(.5-(second-nearest)/Math.Max(Size*.16,.001),0,.5);
             int tissue=Math.Max(0,owner.Tissue),otherTissue=Math.Max(0,other.Tissue);
             var color=palette[tissue].Lerp(palette[otherTissue],blend);
-            // Facial material masks are evaluated in the same coordinates as the geometry.
-            // The shader decodes categorical vertex IDs before raster interpolation.
+            // Facial organs are now authored on the independent local face
+            // mesh. The coarse shell is plain supporting tissue.
             int surfaceTissue=tissue,underTissue=otherTissue;float surfaceBlend=blend;
-            if(materials&&owner.Face is BlobFaceShape face)
-            {
-                var q=owner.Local(p);color=face.Pigment(q,color);
-                var masks=face.WetOrganMasks(q);
-                float strength=Math.Max(masks.X,masks.Y)*(1-blend);
-                if(strength>.08f)
-                {
-                    surfaceTissue=masks.X>masks.Y?11:12;
-                    underTissue=tissue;surfaceBlend=1-strength;
-                }
-            }
             colors[i]=materials?color:new Color(.36f,.32f,.26f);
             uvs[i]=new Vector2(surfaceTissue,wetness);uvs2[i]=new Vector2(underTissue,surfaceBlend);
             owners[i]=owner.Id;var center=owner.Center;

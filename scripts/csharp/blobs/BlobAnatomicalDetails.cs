@@ -48,7 +48,7 @@ internal sealed partial class BlobAnatomicalGrowth
         host["face_landmarks"]=new A{"brow","eye_socket","eyelids","eyeball","cheek","nose_bridge","nose_tip","nostril","upper_lip","mouth_slit","lower_lip","chin"};
         // The procedural relief is part of the closed implicit host. Expand sampling bounds
         // to include the nose/lips rather than clipping them at the original ellipsoid.
-        host["bounds"]=host["bounds"].AsAabb().Grow(V(host,"radii").Z*.52f);
+        host["bounds"]=host["bounds"].AsAabb().Grow(V(host,"radii").Z*.08f);
         // Detail meshes are separately closed and seated on the final extracted
         // facial surface. They never enlarge the global extraction grid.
         if(N(controls,"detail")>.05)FaceOrgans(host,BlobFaceShape.Read(host));
@@ -100,8 +100,8 @@ internal sealed partial class BlobAnatomicalGrowth
     }
     private void Lattice(D host,bool perforate)
     {
-        var frame=(host.TryGetValue("inverse_basis",out var basisValue)?basisValue.AsBasis():Basis.Identity).Transposed();var r=V(host,"radii");var center=V(host,"center");int count=Math.Clamp((int)(10*N(controls,"detail")),4,16),parent=host["id"].AsInt32();
-        if(perforate)for(int i=0;i<count;i++){double angle=i*2.399963+parent*.37,spread=Math.Sqrt((i+.5)/count)*.84,u=Math.Cos(angle)*spread,v=Math.Sin(angle)*spread,z=Math.Sqrt(Math.Max(.05,1-u*u-v*v));var direction=(frame*Vec(u*.4,v*.4,1)).Normalized();var p=center+frame*Vec(u*r.X,v*r.Y,z*r.Z);double radius=Math.Min(r.X,r.Y)*R(.085,.17);if(g.features.Any(v=>{var face=v.AsGodotDictionary();return S(face,"feature_type")=="embedded_face"&&g._distance(p,face)<radius*1.25;}))continue;int id=Feature("lattice_opening",parent,5,p,Vec(radius,radius*R(.7,1.25),r.Z*.65),"cavity",true);g._orient(id,direction);}
+        var frame=(host.TryGetValue("inverse_basis",out var basisValue)?basisValue.AsBasis():Basis.Identity).Transposed();var r=V(host,"radii");var center=V(host,"center");int count=Math.Clamp((int)(5*N(controls,"detail")),3,8),parent=host["id"].AsInt32();
+        if(perforate)for(int i=0;i<count;i++){double angle=i*2.399963+parent*.37,spread=Math.Sqrt((i+.5)/count)*.84,u=Math.Cos(angle)*spread,v=Math.Sin(angle)*spread,z=Math.Sqrt(Math.Max(.05,1-u*u-v*v));var direction=(frame*Vec(u*.4,v*.4,1)).Normalized();var p=center+frame*Vec(u*r.X,v*r.Y,z*r.Z);double radius=Math.Min(r.X,r.Y)*R(.15,.26);if(g.features.Any(v=>{var face=v.AsGodotDictionary();return S(face,"feature_type")=="embedded_face"&&g._distance(p,face)<radius*1.25;}))continue;int id=Feature("lattice_opening",parent,5,p,Vec(radius,radius*R(.7,1.25),r.Z*.65),"cavity",true);F(id)["direction"]=direction;g._orient(id,direction);}
         for(int i=0;i<7;i++){double a=i*Math.Tau/7,b=(i+1)*Math.Tau/7;var start=center+frame*(Vec(Math.Cos(a)*.8,Math.Sin(a)*.7,.4)*r);var end=center+frame*(Vec(Math.Cos(b)*.8,Math.Sin(b)*.7,.4)*r);var mid=center+frame*(Vec(Math.Cos((a+b)*.5)*.82,Math.Sin((a+b)*.5)*.75,.7)*r);int id=Path("lattice_bridge",parent,new A{start,mid,end},Math.Min(r.X,r.Y)*.1,"sponge","coupled",5);F(id)["fused_path"]=true;}
     }
     internal void PrepareIntegrated()

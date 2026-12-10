@@ -50,6 +50,14 @@ internal readonly record struct BlobFaceShape(Vector4 Proportions, Vector4 Trait
         return Math.Max(eyes,Math.Max(mouth,nose));
     }
 
+    // The global field only supplies a broad seating pocket. Fine facial
+    // anatomy is meshed locally; no eye/mouth-scale SDF sampling.
+    internal static float Foundation(Vector3 q)
+    {
+        float r=MathF.Sqrt(q.X*q.X+q.Y*q.Y);
+        return -.48f*(1-Smooth(.61f,.99f,r))*Smooth(.04f,.34f,q.Z);
+    }
+
     internal float Relief(Vector3 q)
     {
         if(q.Z<=0||Math.Abs(q.X)>=1||Math.Abs(q.Y)>=1)return 0;

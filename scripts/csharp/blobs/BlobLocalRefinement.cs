@@ -25,7 +25,7 @@ internal static class BlobLocalRefinement
         var normals=mesh["normals"].AsVector3Array();
         int baseTriangles=indices.Length/3;
         // Absolute and proportional limits; facial edges take precedence over minor tissue.
-        int budget=Math.Min(quality==2?18000:14000,Math.Max(1800,(int)(baseTriangles*.55f)));
+        int budget=Math.Min(quality==2?8000:5000,Math.Max(1200,(int)(baseTriangles*.30f)));
         var originalVertices=vertices;var originalIndices=indices;var originalNormals=normals;
         int projected=0,reverted=0,levels=0,initialBudget=budget;
         if(field.HasRegions)

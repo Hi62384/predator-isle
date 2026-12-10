@@ -12,3 +12,7 @@ Research references (techniques and API, no copied external code or assets):
 - https://docs.godotengine.org/en/stable/tutorials/3d/particles/process_material_properties.html
 
 Validation: numerical texture/attribute tests plus real rendered seed gallery. This checkpoint has not yet been visually accepted; dedicated seated anatomical modules and improved particle geometry are follow-up work.
+
+## Local mesh architecture
+
+The coarse body now samples only a broad facial seating pocket at 36/48/68 grid resolution. Separate face meshes use a local structured tessellation, actual traced cutout boundaries, raised aperture rings, inward cavity walls, a recessed floor, and a buried backside. The outer collar samples the actual extracted shell triangles in the face's coordinate system and inherits their pigment, tissue and normals. Eye and tooth meshes seat into these local apertures instead of the coarse body. Large hole modules have independent irregular collars and recessed interiors; small pores are texture-driven. The body and all closed local modules retain the existing continuous GPU/CPU deformation field and checked index LODs. Tests validate actual local meshes, aperture depth, interior materials, collar data and eye seating. Unseatable or invalid modules are omitted instead of publishing a floating feature.
