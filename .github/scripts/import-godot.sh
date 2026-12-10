@@ -61,14 +61,43 @@ trap 'exit 143' TERM
 # The parser applies later sections/settings in order. The committed GLBs are
 # used at runtime; optional models/animals/*.blend files are authoring sources.
 printf '\n[filesystem]\nimport/blender/enabled=false\n' >> "$project_file"
-rm -f -- "$log" "$engine_log" "$restore_log"
-if "$engine" --headless --editor --path "$project" --import --quit \
-    --log-file "$engine_log" > "$log" 2>&1; then
-  engine_status=0
-else
-  engine_status=$?
+rm -f -- "$restore_log" "$log.attempt1.log" "$engine_log.attempt1.log"
+
+# Retry exactly one transient editor initialization race, never a failed
+# resource import, parser error, shader error or arbitrary process crash.
+# Keep both logs and apply the same strict validation to the second attempt.
+run_import() {
+  rm -f -- "$log" "$engine_log"
+  if "$engine" --headless --editor --path "$project" --import --quit \
+      --log-file "$engine_log" > "$log" 2>&1; then
+    engine_status=0
+  else
+    engine_status=$?
+  fi
+  cat -- "$log"
+}
+collect_errors() {
+  awk '
+    /ERROR:|Assertion failed|Parse Error/ {
+      line = $0
+      sub(/^[[:space:]]+/, "", line)
+      sub(/[[:space:]]+$/, "", line)
+      if (line != "ERROR: Failed to read the root certificate store.")
+        print line
+    }
+  ' "$log" "$engine_log"
+}
+run_import
+if [[ "$engine_status" -eq 0 && -s "$engine_log" ]]; then
+  errors=$(collect_errors)
+  android_race='ERROR: EditorSettings not instantiated yet when getting setting "export/android/android_sdk_path".'
+  if [[ -n "$errors" ]] && [[ -z "$(printf '%s\n' "$errors" | grep -Fxv -- "$android_race")" ]]; then
+    echo 'Retrying one successful-exit import affected only by the Android EditorSettings initialization race.'
+    cp -- "$log" "$log.attempt1.log"
+    cp -- "$engine_log" "$engine_log.attempt1.log"
+    run_import
+  fi
 fi
-cat -- "$log"
 if [[ "$engine_status" -ne 0 ]]; then
   echo "Godot import exited with code $engine_status." >&2
   exit "$engine_status"
@@ -77,17 +106,7 @@ if [[ ! -s "$engine_log" ]]; then
   echo "Godot import produced no engine log: $engine_log" >&2
   exit 1
 fi
-# Match the existing strict Windows/runner policy. Only the exact restricted-
-# environment certificate-store message is separated from actual engine errors.
-errors=$(awk '
-  /ERROR:|Assertion failed|Parse Error/ {
-    line = $0
-    sub(/^[[:space:]]+/, "", line)
-    sub(/[[:space:]]+$/, "", line)
-    if (line != "ERROR: Failed to read the root certificate store.")
-      print FILENAME ":" FNR ":" $0
-  }
-' "$log" "$engine_log")
+errors=$(collect_errors)
 if [[ -n "$errors" ]]; then
   printf 'Godot import errors:\n%s\n' "$errors" >&2
   exit 1

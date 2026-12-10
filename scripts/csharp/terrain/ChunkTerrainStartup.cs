@@ -112,27 +112,31 @@ public partial class ChunkTerrain
     {
         _terrain_material=(ShaderMaterial)GD.Load<ShaderMaterial>("res://materials/terrain.tres").Duplicate();using var variants=new TerrainShaderVariants();
         _terrain_material.Shader=Caves.CaveSurfaceShader.SharedTerrain(variants.select(_terrain_material.Shader,_settings_snapshot,specialize_terrain_shader)!);
+        if(DisplayServer.GetName()!="headless" && RenderingServer.GetCurrentRenderingMethod()!="gl_compatibility")
+            _terrain_material.SetShaderParameter("cloud_weather_map",GD.Load<Texture2D>("res://assets/sky/cloud_weather.png"));
         foreach(var entry in new[]{("palette_color","palette_color_roughness.tres"),("palette_normal","palette_normals.tres"),("cliff_ambient_normals","cliff_ambient_normals.tres"),("grass_macro","grass_macro.res"),("meso_mask","meso_macro.res")})_terrain_material.SetShaderParameter(entry.Item1,GD.Load<Resource>("res://materials/"+entry.Item2));
         if(_terrain_material.GetShaderParameter("palette_color").As<Texture2DArray>().GetLayers()!=9||_terrain_material.GetShaderParameter("palette_normal").As<Texture2DArray>().GetLayers()!=9)throw new InvalidOperationException("Terrain palette must contain nine layers.");
         _terrain_material.SetShaderParameter("cliff_world_seed",(double)world_seed);_terrain_material.SetShaderParameter("water_level",water_level);_apply_material_settings();
+        var boundBanks=new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
+        void BindTerrainBank(string bank){if(boundBanks.Add(bank))BindBank(_terrain_material,bank);}
         bool extended=P("mountain_coverage")>0||B("rocky_coast_enabled")||B("beaches_enabled")||P("tropical_coverage")>0||P("badlands_coverage")>0;
-        if(extended){BindBank(_terrain_material,"mountain");BindUniforms(_terrain_material,R("mountain"));if(P("swamp_coverage")<=0)_swamp_water_material=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/swamp_water.gdshader")};}
+        if(extended){BindTerrainBank("mountain");BindUniforms(_terrain_material,R("mountain"));if(P("swamp_coverage")<=0)_swamp_water_material=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/swamp_water.gdshader")};}
         if(B("rocky_coast_enabled")||B("beaches_enabled"))BindUniforms(_terrain_material,R("rocky_coast"));
-        if(B("beaches_enabled")){BindBank(_terrain_material,"beach");BindUniforms(_terrain_material,R("beach"));}
+        if(B("beaches_enabled")){BindTerrainBank("beach");BindUniforms(_terrain_material,R("beach"));}
         if(P("tropical_coverage")>0)BindUniforms(_terrain_material,R("tropical"));
-        if(P("badlands_coverage")>0){_terrain_material.SetShaderParameter("badlands_height_multiplier",Math.Max(P("height_multiplier"),.01));BindUniforms(_terrain_material,R("badlands"));BindBank(_terrain_material,"swamp");}
+        if(P("badlands_coverage")>0){_terrain_material.SetShaderParameter("badlands_height_multiplier",Math.Max(P("height_multiplier"),.01));BindUniforms(_terrain_material,R("badlands"));BindTerrainBank("swamp");}
         if(P("swamp_coverage")>0)
         {
-            BindBank(_terrain_material,"swamp");var c=R("swamp");BindUniforms(_terrain_material,c);_terrain_material.SetShaderParameter("swamp_flood_stage",c.Get("flood_stage"));
+            BindTerrainBank("swamp");var c=R("swamp");BindUniforms(_terrain_material,c);_terrain_material.SetShaderParameter("swamp_flood_stage",c.Get("flood_stage"));
             _swamp_water_material=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/swamp_water.gdshader")};
             _swamp_water_material.SetShaderParameter("swamp_water_opacity",c.Get("water_opacity"));_swamp_water_material.SetShaderParameter("swamp_ripple",c.Get("ripple_strength"));_swamp_water_material.SetShaderParameter("swamp_flood_stage",c.Get("flood_stage"));
         }
-        if(P("savanna_coverage")>0||extended){BindBank(_terrain_material,"savanna");BindUniforms(_terrain_material,R("savanna"));}
-        if(P("forest_coverage")>0){BindBank(_terrain_material,"forest");BindUniforms(_terrain_material,R("forest"));}
-        if(P("jungle_coverage")>0||P("forest_coverage")>0||P("swamp_coverage")>0||extended){BindBank(_terrain_material,"jungle");BindUniforms(_terrain_material,R("jungle"));}
+        if(P("savanna_coverage")>0||extended){BindTerrainBank("savanna");BindUniforms(_terrain_material,R("savanna"));}
+        if(P("forest_coverage")>0){BindTerrainBank("forest");BindUniforms(_terrain_material,R("forest"));}
+        if(P("jungle_coverage")>0||P("forest_coverage")>0||P("swamp_coverage")>0||extended){BindTerrainBank("jungle");BindUniforms(_terrain_material,R("jungle"));}
         bool enabled=false;var normals=new float[8];var emissions=new float[8];
         for(int i=0;i<8;i++){string key=TerrainBiomeCatalog.ExtensionKeys[i];var c=R(key);normals[i]=(float)Number(c,"normal_strength");emissions[i]=(float)Number(c,"emission_strength");enabled|=P(key+"_coverage")>0||(i==7&&Number(c,"overlay_strength")>0);}
-        if(enabled){foreach(string bank in new[]{"mountain","savanna","jungle"})BindBank(_terrain_material,bank);_terrain_material.SetShaderParameter("extension_normals",normals);_terrain_material.SetShaderParameter("extension_emission",emissions);_swamp_water_material??=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/swamp_water.gdshader")};}
+        if(enabled){foreach(string bank in new[]{"mountain","savanna","jungle"})BindTerrainBank(bank);_terrain_material.SetShaderParameter("extension_normals",normals);_terrain_material.SetShaderParameter("extension_emission",emissions);_swamp_water_material??=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/swamp_water.gdshader")};}
         bool biology=P("spore_forest_coverage")>0||P("alien_infected_coverage")>0||Number(R("alien_infected"),"overlay_strength")>0;
         if(biology){_terrain_material.SetShaderParameter("biological_colors",GD.Load<Resource>("res://materials/biological_colors_v3.tres"));_terrain_material.SetShaderParameter("alien_tissue_variation_enabled",R("alien_infected").Get("nerve_material_variation"));}
         _extension_materials.Clear();_feature_materials.Clear();

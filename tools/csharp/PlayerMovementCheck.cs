@@ -236,15 +236,27 @@ public partial class PlayerMovementCheck : Node3D
             Require(image is not null && !image.IsEmpty(), "Rendered hand image is empty.");
             Require(image!.SavePng($"{directory}/{file}.png") == Error.Ok, "Could not save hand screenshot.");
             int width = image.GetWidth(), height = image.GetHeight(), left = 0, right = 0;
-            for (int y = height * 38 / 100; y < height * 92 / 100; y += 2)
+            int leftTop = height, rightTop = height, centralPixels = 0;
+            for (int y = height * 30 / 100; y < height * 92 / 100; y += 2)
             for (int x = width / 16; x < width * 15 / 16; x += 2)
             {
                 Color pixel = image.GetPixel(x, y);
                 if (pixel.R < .19f || pixel.R < pixel.G * 1.12f || pixel.G < pixel.B * 1.08f) continue;
-                if (x < width / 2) left++; else right++;
+                if (x < width / 2) { left++; leftTop = Math.Min(leftTop, y); }
+                else { right++; rightTop = Math.Min(rightTop, y); }
+                if (x > width * 46 / 100 && x < width * 54 / 100) centralPixels++;
             }
             int minimum = width * height / 2500;
             Require(left > minimum && right > minimum, $"Both warm-toned hands must render in {file}: {left}, {right}.");
+            if (file is "idle-open" or "idle-breath")
+            {
+                Require(leftTop > height * .30f && leftTop < height * .60f &&
+                    rightTop > height * .30f && rightTop < height * .60f,
+                    "Idle hands are positioned too high or too low relative to the reference framing.");
+                Require(centralPixels < (left + right) * .06f,
+                    "The hands obscure the centre of the first-person view.");
+            }
+            GD.Print($"Hand framing {file}: top = {leftTop}/{rightTop} of {height}, skin pixels = {left}/{right}.");
             return new Vector2I(left, right);
         }
 
@@ -266,6 +278,10 @@ public partial class PlayerMovementCheck : Node3D
         wall.Hide();
         for (int i = 0; i < 60; i++) hands.AdvancePose(Tick, 0);
         await Capture("idle-breath");
+        for (int i = 0; i < 60; i++) hands.AdvancePose(Tick, GroundPlayer.WalkSpeed);
+        await Capture("walking");
+        for (int i = 0; i < 60; i++) hands.AdvancePose(Tick, GroundPlayer.RunSpeed);
+        await Capture("sprinting");
         return new D
         {
             ["open_skin_pixels"] = open, ["near_wall_skin_pixels"] = blocked,
@@ -273,84 +289,123 @@ public partial class PlayerMovementCheck : Node3D
         };
     }
 
+    private static T FindHandPart<T>(Node root) where T : Node
+    {
+        if (root is T match) return match;
+        foreach (Node child in root.GetChildren())
+        {
+            try { return FindHandPart<T>(child); }
+            catch (InvalidOperationException) { }
+        }
+        throw new InvalidOperationException("Missing " + typeof(T).Name + " in authored hand.");
+    }
+
     private async Task CheckHands(SceneTree tree, FreeCamera camera)
     {
         var hands = camera.GetNode<FirstPersonHands>("FirstPersonHands");
-        var right = hands.GetNode<MeshInstance3D>("RightHand");
-        var left = hands.GetNode<MeshInstance3D>("LeftHand");
-        var mesh = right.Mesh as ArrayMesh ?? throw new InvalidOperationException("Hand mesh missing.");
-        var other = left.Mesh as ArrayMesh ?? throw new InvalidOperationException("Left hand mesh missing.");
-        var arrays = mesh.SurfaceGetArrays(0);
-        var mirrored = other.SurfaceGetArrays(0);
-        var v = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-        var n = arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
-        var col = arrays[(int)Mesh.ArrayType.Color].AsColorArray();
-        var ix = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
-        var lv = mirrored[(int)Mesh.ArrayType.Vertex].AsVector3Array();
-        var li = mirrored[(int)Mesh.ArrayType.Index].AsInt32Array();
-        Require(v.Length > 2000 && v.Length < 25000 && ix.Length / 3 < 45000,
-            "Hand mesh density is outside the bounded viewmodel budget.");
-        Require(v.Length == n.Length && v.Length == col.Length && v.Length == lv.Length &&
-            ix.Length == li.Length && ix.Length % 3 == 0, "Hand mesh array dimensions disagree.");
-        int nails = 0;
-        for (int i = 0; i < v.Length; i++)
+        var right = hands.GetNode<Node3D>("RightHand");
+        var left = hands.GetNode<Node3D>("LeftHand");
+        var meshes = new MeshInstance3D[] { FindHandPart<MeshInstance3D>(left), FindHandPart<MeshInstance3D>(right) };
+        var rigs = new Skeleton3D[] { FindHandPart<Skeleton3D>(left), FindHandPart<Skeleton3D>(right) };
+        var beforeBones = new Quaternion[2, 15];
+        var fingerIds = new int[2, 15];
+        for (int h = 0; h < 2; h++)
         {
-            if (!v[i].IsFinite() || !n[i].IsFinite() || Math.Abs(n[i].Length() - 1) > .015f ||
-                !lv[i].IsEqualApprox(new Vector3(-v[i].X, v[i].Y, v[i].Z)))
-                throw new InvalidOperationException("Non-finite, non-unit, or incorrectly mirrored hand vertex.");
-            if (col[i].A > .5f) nails++;
-        }
-        Require(nails > 20, "Fingernail surface detail missing.");
-        var edges = new System.Collections.Generic.Dictionary<(int, int), (int Count, int Orientation)>();
-        var parent = new int[v.Length];
-        for (int i = 0; i < parent.Length; i++) parent[i] = i;
-        int Root(int i)
-        {
-            while (parent[i] != i)
+            var surface = meshes[h];
+            var rig = rigs[h];
+            var mesh = surface.Mesh as ArrayMesh ?? throw new InvalidOperationException("Imported arm mesh missing.");
+            Require(surface.Skin is not null && rig.GetBoneCount() >= 22 && rig.GetBoneCount() <= 32,
+                "Hand is not using a complete imported skeleton and skin.");
+            int fingerCount = 0;
+            for (int i = 0; i < rig.GetBoneCount(); i++)
             {
-                parent[i] = parent[parent[i]];
-                i = parent[i];
+                if (!rig.GetBoneName(i).StartsWith("finger", StringComparison.OrdinalIgnoreCase)) continue;
+                if (fingerCount >= 15) throw new InvalidOperationException("Duplicate finger joint.");
+                fingerIds[h, fingerCount] = i;
+                beforeBones[h, fingerCount++] = rig.GetBonePoseRotation(i);
             }
-            return i;
+            Require(fingerCount == 15, "All fifteen articulated finger joints must exist on each arm.");
+            var arrays = mesh.SurfaceGetArrays(0);
+            var v = arrays[(int)Mesh.ArrayType.Vertex].AsVector3Array();
+            var n = arrays[(int)Mesh.ArrayType.Normal].AsVector3Array();
+            var uv = arrays[(int)Mesh.ArrayType.TexUV].AsVector2Array();
+            var ix = arrays[(int)Mesh.ArrayType.Index].AsInt32Array();
+            var weights = arrays[(int)Mesh.ArrayType.Weights].AsFloat32Array();
+            Require(v.Length > 5000 && v.Length < 20000 && ix.Length / 3 > 12000 &&
+                ix.Length / 3 < 25000 && n.Length == v.Length && uv.Length == v.Length,
+                "The imported detailed human arm mesh/UVs are missing or exceed the viewmodel budget.");
+            Require(weights.Length == v.Length * 4 || weights.Length == v.Length * 8, "Arm is missing skin weights.");
+            int stride = weights.Length / v.Length;
+            for (int i = 0; i < v.Length; i++)
+            {
+                float sum = 0;
+                for (int k = 0; k < stride; k++) sum += weights[i * stride + k];
+                if (!v[i].IsFinite() || !n[i].IsFinite() || !uv[i].IsFinite() ||
+                    Math.Abs(sum - 1) > .015f || uv[i].X < 0 || uv[i].X > 1 ||
+                    uv[i].Y < 0 || uv[i].Y > 1)
+                    throw new InvalidOperationException("Invalid imported vertex, UV, or skin weights.");
+            }
+            var size = mesh.GetAabb().Size;
+            Require(size.Z > .45f && size.Z < .65f && size.X > .10f && size.X < .28f && size.Y < .18f,
+                "Arm contains unrelated geometry or incorrect scale.");
+            // UV seams duplicate vertices. Weld positions only for the
+            // connectivity check; a proximal cut is expected off-camera.
+            var positions = new System.Collections.Generic.Dictionary<Vector3I, int>();
+            var roots = new int[v.Length];
+            int Root(int i)
+            {
+                while (roots[i] != i) { roots[i] = roots[roots[i]]; i = roots[i]; }
+                return i;
+            }
+            for (int i = 0; i < v.Length; i++)
+            {
+                roots[i] = i;
+                Vector3 p = v[i] * 100000f;
+                var key = new Vector3I(Mathf.RoundToInt(p.X), Mathf.RoundToInt(p.Y), Mathf.RoundToInt(p.Z));
+                if (positions.TryGetValue(key, out int previous)) roots[i] = previous;
+                else positions[key] = i;
+            }
+            for (int i = 0; i < ix.Length; i += 3)
+            {
+                int a = ix[i], b = ix[i + 1], c = ix[i + 2];
+                if ((uint)a >= v.Length || (uint)b >= v.Length || (uint)c >= v.Length)
+                    throw new InvalidOperationException("Invalid arm mesh index.");
+                roots[Root(a)] = Root(b); roots[Root(b)] = Root(c);
+            }
+            int root = Root(0);
+            for (int i = 1; i < roots.Length; i++)
+                if (Root(i) != root) throw new InvalidOperationException("Disconnected imported body geometry.");
+            var material = surface.MaterialOverride as ShaderMaterial
+                ?? throw new InvalidOperationException("Missing realistic skin shader.");
+            var texture = material.GetShaderParameter("skin_albedo").AsGodotObject() as Texture2D;
+            Require(texture is not null && texture.GetWidth() >= 400 && texture.GetHeight() >= 1000,
+                "Original arm skin texture is missing or was replaced with a flat color.");
+            Require(surface.CastShadow == GeometryInstance3D.ShadowCastingSetting.Off,
+                "First person surface casts unwanted world shadows.");
+            GD.Print($"Authored arm {h}: {v.Length} vertices, {ix.Length / 3} triangles, {rig.GetBoneCount()} bones, " +
+                $"{texture!.GetWidth()}x{texture.GetHeight()} skin atlas.");
         }
-        void AddEdge(int a, int b)
-        {
-            var key = a < b ? (a, b) : (b, a);
-            edges.TryGetValue(key, out var info);
-            edges[key] = (info.Count + 1, info.Orientation + (a < b ? 1 : -1));
-            parent[Root(a)] = Root(b);
-        }
-        for (int i = 0; i < ix.Length; i += 3)
-        {
-            int a = ix[i], b = ix[i + 1], c = ix[i + 2];
-            if ((uint)a >= v.Length || (uint)b >= v.Length || (uint)c >= v.Length ||
-                a == b || b == c || c == a || li[i] != a || li[i + 1] != c || li[i + 2] != b)
-                throw new InvalidOperationException("Invalid or incorrectly mirrored hand triangle.");
-            AddEdge(a, b); AddEdge(b, c); AddEdge(c, a);
-        }
-        foreach (var edge in edges.Values)
-            if (edge.Count != 2 || edge.Orientation != 0)
-                throw new InvalidOperationException("Hand surface has an open, non-manifold, or inconsistently wound edge.");
-        int root = Root(0);
-        for (int i = 1; i < parent.Length; i++)
-            if (Root(i) != root) throw new InvalidOperationException("Hand anatomy is disconnected.");
-        Require(mesh.GetAabb().Size.Z > .43f && mesh.GetAabb().Size.Z < .56f &&
-            mesh.GetAabb().Size.X > .10f && mesh.GetAabb().Size.X < .18f,
-            "Hand/forearm dimensions are not human scale.");
-        Require(right.CastShadow == GeometryInstance3D.ShadowCastingSetting.Off &&
-            left.CastShadow == GeometryInstance3D.ShadowCastingSetting.Off,
-            "Cosmetic viewmodel casts unwanted world shadows.");
         await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         Require(hands.Visible && hands.GetParent() == camera, "Grounded character does not display camera-local hands.");
         var beforeRight = right.Transform;
         var beforeLeft = left.Transform;
+        var meshRight = meshes[1].Mesh;
+        var meshLeft = meshes[0].Mesh;
         for (int i = 0; i < 30; i++) hands.AdvancePose(Tick, 0);
         Require(!right.Transform.IsEqualApprox(beforeRight) && !left.Transform.IsEqualApprox(beforeLeft),
             "Idle breathing did not animate both wrists.");
+        for (int h = 0; h < 2; h++)
+        {
+            int articulated = 0;
+            for (int i = 0; i < 15; i++)
+                if (!rigs[h].GetBonePoseRotation(fingerIds[h, i]).IsEqualApprox(beforeBones[h, i])) articulated++;
+            Require(articulated >= 10, "Idle animation does not articulate the fingers independently.");
+        }
         Require(right.Position.DistanceTo(beforeRight.Origin) < .04f &&
             left.Position.DistanceTo(beforeLeft.Origin) < .04f &&
-            right.Mesh == mesh && left.Mesh == other, "Idle animation jumps or replaces geometry.");
+            meshes[1].Mesh == meshRight && meshes[0].Mesh == meshLeft,
+            "Idle animation jumps or recreates the imported assets.");
         camera._Input(KeyPress(Key.Tab));
         await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
@@ -359,7 +414,6 @@ public partial class PlayerMovementCheck : Node3D
         await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
         Require(hands.Visible, "Closing inventory did not restore the hands.");
-        GD.Print($"Hand geometry: {v.Length} vertices, {ix.Length / 3} triangles per hand, {nails} nail vertices.");
     }
 
     private static InputEventKey KeyPress(Key key, bool echo = false) =>
@@ -396,6 +450,10 @@ public partial class PlayerMovementCheck : Node3D
         Require(panel.GetGlobalRect().Size.X > 0 && panel.GetGlobalRect().Size.Y > 0,
             "Inventory panel was not laid out.");
         Require(!panel.GetGlobalRect().Intersects(hotbar.GetGlobalRect()), "Inventory overlaps the hotbar.");
+        Require(root.FindChild("CharacterPreview", true, false) is TextureRect, "Equipment character preview missing.");
+        Require(root.FindChild("ItemInspectorPanel", true, false) is PanelContainer, "Item inspector missing.");
+        Require(root.FindChild("BackpackGrid", true, false) is GridContainer { Columns: 6 }, "Backpack grid must have six columns.");
+        Require(root.FindChild("BackpackCapacity", true, false) is ProgressBar { MaxValue: 30, Value: 0 }, "Empty backpack count is incorrect.");
         camera._Input(KeyPress(Key.F));
         camera._UnhandledInput(KeyPress(Key.F));
         var previousRotation = camera.Rotation;
@@ -421,6 +479,8 @@ public partial class PlayerMovementCheck : Node3D
             ?? throw new InvalidOperationException("Backpack slot missing.");
         storage.EmitSignal(BaseButton.SignalName.Pressed);
         Require(storage.ButtonPressed && hud.SelectedQuickSlot == 4, "Storage inspection changed equipped quick slot.");
+        Require(root.FindChild("SelectionTitle", true, false) is Label { Text: "Backpack slot 1" }, "Inspector did not follow selected slot.");
+        Require(root.FindChild("ActionEquip", true, false) is Button { Disabled: true }, "Empty item can be equipped.");
         camera._Input(KeyPress(Key.Escape));
         Require(!camera.InventoryOpen && !overlay.Visible && hotbar.IsVisibleInTree(),
             "Escape failed to close only the inventory.");

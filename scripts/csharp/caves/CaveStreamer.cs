@@ -567,10 +567,11 @@ public partial class CaveStreamer : Node3D
         _protected_point=protected_point;collect();Mark("collect");var cell=Region(point);
         foreach(var controller in _biome_runtime_controllers)controller.AsGodotObject().Call("update",this,protected_point);
         SelectRegion(cell);
-        // Foreground cave work must not cancel or suppress the one directional
-        // region forecast. Its center product is what lets the next entrance
-        // start extraction before the player reaches the boundary.
-        PreloadAcrossBoundary(point);
+        // A nearby unpublished mouth gets its required lanes before optional
+        // directional forecasts; committed entrances retain ordinary prewarming.
+        if(!DeferInitialEntranceForecast(_surface_transaction?.committed==true,
+            EntranceInStreamingRange(point,128),PreparingEntrance))
+            PreloadAcrossBoundary(point);
         bool parallelDiscovery=NeedsParallelDiscoveryWork;
         long workerCount=host!.Get("worker_count").AsInt64();
         long parallelLanes=Math.Min(4,Math.Max(1,workerCount-2));
@@ -2337,12 +2338,29 @@ public partial class CaveStreamer : Node3D
         previewPending=true;
     }
 
+    internal static bool DeferInitialEntranceForecast(bool committed,bool nearMouth,bool preparing)
+        =>!committed&&nearMouth&&preparing;
+
+    internal static bool CanSpeculateSuccessor(bool hasCommittedCut,bool currentGroundConsidered,bool currentParentPrepared)
+        =>hasCommittedCut||currentGroundConsidered||currentParentPrepared;
+
+    // A pending canonical preview owns its exact new-column ocean samples.
+    // The speculative main-thread prewarmer need not duplicate that work.
+    internal bool PreparingEntranceOceanSamples(D columns)
+        =>previewPending&&attemptedColumns is not null&&attemptedColumns.RecursiveEqual(columns);
+
     internal static bool CanPrewarmFollowingEntrance(long allowance,int jobs,int nativeRunning,bool groundStillNeeded)
         =>allowance-jobs>(nativeRunning==0?1:0)+(groundStillNeeded?1:0);
 
     private void PrepareNextEntrance(EntranceUpload upload)
     {
-        bool groundStillNeeded=upload.RequireRim&&upload.GroundBatch is null&&upload.Transaction is null;
+        // Offer the current ground-cut dependency a newly available lane
+        // immediately after the first detached cell.
+        PrewarmEntranceGroundCut(upload);
+        if(!CanSpeculateSuccessor(_surface_transaction?.committed==true,
+            upload.GroundPrewarmAttempted,upload.Transaction is not null))return;
+        bool groundStillNeeded=upload.RequireRim&&!upload.GroundPrewarmAttempted&&
+            upload.GroundBatch is null&&upload.Transaction is null;
         if(previewPending||generatedSurface!=null||Teleport||
             !CanPrewarmFollowingEntrance(auxiliaryWorkerLimit,job_count(),parentCollision.Running,groundStillNeeded))return;
         var columns=AnticipatedEntranceColumns(_surface_interest,upload.Columns);
@@ -2702,7 +2720,13 @@ public partial class CaveStreamer : Node3D
         var liveParents=active_parent_nodes();
         if(upload.GroundBatch is not null && (upload.GroundPrevious!=_surface_transaction||upload.Snapshot is null||
             !_renderer.matches(upload.Snapshot,liveParents,upload.Columns)))
-        {upload.GroundBatch.Dispose();upload.GroundBatch=null;upload.Snapshot=null;upload.GroundPrevious=null;}
+        {
+            upload.GroundBatch.Dispose();upload.GroundBatch=null;upload.Snapshot=null;upload.GroundPrevious=null;
+            upload.GroundPrewarmAttempted=false;
+        }
+        // A surviving batch already owns validated immutable parent inputs.
+        // Do not reconstruct those inputs on every tick while it runs.
+        if(upload.GroundBatch is {IsCompleted:false})return;
         if(upload.Transaction is not null &&
             (upload.Transaction.previous!=_surface_transaction ||
              !_renderer.matches(upload.Snapshot!,liveParents,upload.Columns)))
@@ -2710,6 +2734,7 @@ public partial class CaveStreamer : Node3D
             // The entrance meshes remain hidden and reusable. Only the stale
             // parent cut is discarded while its immutable native query finishes.
             upload.Transaction.Abandon();upload.Transaction=null;
+            upload.GroundPrewarmAttempted=false;
         }
         if(upload.Transaction is null)
         {

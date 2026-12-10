@@ -23,7 +23,11 @@ internal static class TerrainWorkerScripts
             "res://scripts/csharp/terrain/LodBiomeStructureGeometry.cs",
             "res://scripts/csharp/terrain/StructureCollisionIndex.cs",
             "res://scripts/csharp/terrain/TerrainCollision.cs",
-            "res://scripts/csharp/biomes/AlienTissueCoordinates.cs"
+            "res://scripts/csharp/biomes/AlienTissueCoordinates.cs",
+            // These long-lived cave helpers are repeatedly constructed in
+            // worker and survey loops. Pin their native C# bindings as well.
+            "res://scripts/csharp/caves/CaveSurfaceContext.cs",
+            "res://scripts/csharp/caves/CaveSurfacePayload.cs"
         };
         var scripts = new CSharpScript[paths.Length];
         for (int i = 0; i < paths.Length; i++)

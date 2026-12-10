@@ -118,16 +118,21 @@ internal static class CaveOceanPublicationChecks
             require(!terrain.PrepareCaveOceanMask(foreignMask),"An entrance result populated an unowned ocean column.");
         streamer.host=null;
         var first=new D{[new Vector2I(0,0)]=true};
+        require(!terrain.TryPublishSampledCaveOceanMask(first)&&!terrain.TryPublishSampledCaveOceanMask(first),
+            "Worker-pending ocean prewarm performed synchronous terrain sampling.");
         require(!terrain.PrepareCaveOceanMask(first),"An unsampled entrance was marked water-ready");
-        require(terrain.PrepareCaveOceanMask(first),"Sampled first entrance did not become ready");
+        require(terrain.TryPublishSampledCaveOceanMask(first),"Sampled first entrance did not become ready");
         var previous=material.GetShaderParameter("cave_ground_lookup").As<ImageTexture>();
         require(material.GetShaderParameter("cave_ground_lookup_size").AsInt32()>=2,"Initial ocean lookup is missing");
         streamer._surface_columns=first;
         var next=new D{[new Vector2I(1,0)]=true};
+        require(!terrain.TryPublishSampledCaveOceanMask(next)&&
+            material.GetShaderParameter("cave_ground_lookup").As<ImageTexture>()==previous,
+            "Worker-pending ocean prewarm removed the previously published atlas.");
         require(!terrain.PrepareCaveOceanMask(next),"New entrance bypassed ocean sampling");
         require(material.GetShaderParameter("cave_ground_lookup").As<ImageTexture>()==previous,
             "Sampling a new entrance invalidated the previous exclusion");
-        require(terrain.PrepareCaveOceanMask(next),"Sampled replacement did not become water-ready");
+        require(terrain.TryPublishSampledCaveOceanMask(next),"Sampled replacement did not become water-ready");
         require(terrain.LastCaveOceanTilesWritten==1,
             "Adding one entrance rewrote unchanged ocean height tiles.");
         var texture=material.GetShaderParameter("cave_ground_height").As<ImageTexture>();

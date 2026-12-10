@@ -1,56 +1,122 @@
-# Atmospheric sky and daytime weather
+# Atmospheric sky, day/night and graphics settings
 
-The playable main scene uses the authored material `config/world/atmospheric_sky_material.tres` and
-`WorldWeather` instead of the former gradient-only sky. The existing
-`atmospheric_sky.tres` remains a standalone editor-preview Sky resource.
-The world constructs its unique 64-pixel incremental Sky only upon entering
-the tree, avoiding native Sky template duplication in detached scenes.
+The playable world retains the seven weather presets (clear, sunny, bright blue,
+cirrus, partly cloudy, cloudy and overcast), their 90–210 second holds, and
+30–50 second transitions. Weather and the celestial clock are independent.
 
-## Weather
+## Day/night
 
-The C# controller shuffles seven daytime presets without consecutive repeats:
-clear deep blue, sunny, bright blue, high cirrus, partly cloudy, cloudy, and
-overcast. Each state holds for 90–210 seconds, then blends for 30–50 seconds.
-This is daytime weather, not a day/night or precipitation system. A fixed
-sun direction keeps the existing shadow orientation. Sun energy, ambient
-energy and fog tint follow weather; fog density and shadow distance do not
-change.
+A full day lasts 20 real minutes by default and starts at 14:00. The sun rises
+in the east at 06:00 and sets in the west at 18:00. Twilight blends the sky,
+clouds, sunlight and distance haze; nighttime has a rotating star field,
+galactic dust, a textured moon, and intermittent short meteor trails. Clouds
+hide stars and meteors; the moon supplies weak cool directional illumination.
+The moon follows an artistic opposite-sun orbit with a fixed gibbous phase,
+not an astronomical ephemeris. The same directional light supplies sunlight
+and moonlight, so there is no second directional shadow pass.
 
-For a visual preview in the main scene's Weather node Inspector, disable
-`automatic_weather` and choose `fixed_weather`. In automatic mode a
-nonzero `weather_seed` gives a repeatable sequence; `weather_time_scale`
-accelerates the weather clock for testing. Wind continues in fixed previews.
+On the Weather node, use `automatic_day_night`, `start_hour` and
+`day_length_seconds` to preview a fixed time or change the day length.
+`automatic_weather`, `fixed_weather`, `weather_seed` and
+`weather_time_scale` still control weather separately.
 
-## Render budget
+## ESC settings
 
-- Single sky shader, only visible background pixels; no extra full-screen
-  cloud pass, ray marching, geometry, or per-chunk sky materials.
-- One shared seamless 512x512 noise texture with mipmaps, generated once
-  by Godot. Four filtered texture reads in the cloudy background path;
-  clear sky and cubemap path skip the reads.
-- Wind and visible weather are global uniforms. The sky shader does not
-  reference TIME, POSITION or LIGHT built-ins. Reflection uses a separate
-  low-frequency approximation with a 64-pixel incremental cubemap;
-  the controller changes its local uniform no more often than every
-  12 seconds during a transition, plus the exact endpoint. This intentionally
-  trades detailed cloud reflections for a smaller render budget.
-- World light and fog tint are throttled to eight updates per second while
-  conditions change; stationary weather does not rewrite them.
+ESC closes an open Tab inventory first. Otherwise ESC opens the graphics panel
+and releases the mouse; ESC or Resume applies
+pending changes and returns mouse capture. Terrain streaming and the celestial
+clock continue while the menu is open, but gameplay controls are suspended.
+The quality bar selects Performance, Balanced (default), High, or Ultra.
+Manual graphics changes show Custom. Apply commits a staged selection once,
+rather than reallocating render targets as a slider is dragged. The reset
+button restores Balanced graphics without changing display preferences.
 
-No GPU frame-time improvement or visual realism score is claimed without
-hardware measurements. To compare GPU cost, use the Godot visual profiler
-with the same camera position, resolution, renderer, and terrain state
-against main; test overhead at a clear sky, overcast sky and inside a cave.
+| Option | Performance | Balanced | High | Ultra |
+| --- | --- | --- | --- | --- |
+| 3D resolution | 65% | 80% | 100% | 100% |
+| Anti-aliasing | Off | FXAA | MSAA 2x | MSAA 4x |
+| Shadow distance | 180 m | 500 m | 500 m | 850 m |
+| Sky detail | Economy | Balanced | High | Ultra |
+| Fog | On | On | On | On |
+| Glow | Off | Off | On | On |
+| Ambient occlusion | Off | Off | Off | Forward+ only |
 
-## Regression checks
+The menu also includes independent resolution, anti-aliasing, shadows, sky,
+haze, glow, AO, FPS cap, VSync and display mode controls. Compatibility uses
+AA off in place of FXAA unless the user explicitly selects MSAA; AO is deliberately disabled outside Forward+.
+The sky shader converts its linear lighting output for Compatibility's sRGB input,
+including its low-luminance night colors. The renderer remains Mobile by default; no renderer restart or change to the
+terrain mesh, compute, collision, or streaming settings is required.
+Settings are stored in `user://graphics.cfg` and validated at load. The hidden
+settings interface is allocated only when first opened. Headless worlds
+advance their day/night and weather clocks without allocating a sky or issuing
+sky uniform updates; live graphical worlds create one Sky from the authored
+atmospheric_sky_material.tres on entering the scene.
 
-The Atmospheric sky validation workflow builds the .NET project, runs
-deterministic C# weather timeline checks and renders the production sky
-on Mobile and OpenGL Compatibility using Mesa. Captured PNGs for every
-preset and sun alignment are attached to workflow artifacts. It checks
-color separation, white washout, reflection update cadence, sunlight
-dimming, texture readiness, and renderer identity. Software rendering
-is a functional check, not a GPU performance benchmark.
+## Physically based atmosphere and cloud renderer
+
+- Offline deterministic lookup baking (tools/rendering/bake-atmosphere.mjs):
+  spherical Earth-sized atmosphere, Rayleigh and Mie optical depth, ozone
+  absorption, ground occlusion, approximate isotropic multiple scattering,
+  four altitude slices, six azimuth slices and separate phase-free Rayleigh
+  and Mie radiance. The full-resolution shader reconstructs the phase
+  functions, solar extinction and sharp HDR disc. Assets are linear data
+  with square-root encoding, not color textures.
+- Real world-space cloud coordinates in curved shells: condensation base
+  1.15 km, variable low-cloud tops up to approximately 6 km, and a separate
+  7.2–9 km ice-cloud layer. Tileable 3D Perlin-Worley volume stored as a
+  guttered atlas, erosion channels, a spatial coverage/type map with curl
+  distortion, and continuous integer-period wind. The 16km weather tile
+  and 2km density tile repeat together (exactly eight density periods).
+  Far columns are smoothly
+  blended with the resolved volume; distant opacity and atmospheric haze
+  use physical distance rather than a clamped horizon projection.
+- Beer-Lambert extinction, cloud self-shadow rays, approximate multiple
+  scattering, blue-sky ambient fill and forward scattering, including
+  shadowed-air integration beneath the clouds. Direct sky rays and terrain
+  cloud shadows share the projected column optical-depth function. The
+  terrain integration uses one map sample in RD (Mobile/Forward+) and does
+  not add a sampler to Compatibility's constrained terrain shader.
+- Directional light and distance haze use a bounded CPU atmospheric optical
+  integration at the existing 8 Hz lighting update. Fog is an altitude-aware
+  engine exponential approximation, not a full depth-resolved aerial
+  perspective volume. A CPU sampler of the same baked density field adds
+  local immersion fog when flying inside clouds, including world geometry,
+  without per-frame GPU readbacks. Bloom remains an optional graphics setting, enabled
+  in High and Ultra. The sky glare is present independently of bloom.
+- Mobile and Forward+ use native quarter-resolution (Economy),
+  half-resolution (Balanced/High) and full-resolution (Ultra) cloud passes
+  with a full-resolution atmosphere/solar composite. Inactive subpasses
+  return transparent immediately. Compatibility uses a bounded
+  full-resolution cloud path. Maximum resolved steps: RD 16/32/48/72;
+  Compatibility 16/40/56/72. These are maximum counts, not fixed counts:
+  short intervals use fewer 75m strata. Weather mip filtering and erosion
+  suppression depend on actual integration footprint. Long paths blend
+  into the distant column model as the required sample spacing crosses
+  120–240m, preventing horizontal bands and preserving cloud silhouettes.
+  Low-density rejection and early transmittance termination reduce work.
+  Stable ranked spatial jitter decorrelates sampling; no per-frame random
+  flicker. Radiance remains a 64px incremental cubemap with throttled local
+  uniforms, and does not execute the cloud march.
+- Explicit limitations: Godot's native sky subpass does not expose temporal
+  history or depth. Custom temporal reprojection, depth-aware cloud
+  upsampling, and a full volumetric aerial-perspective pass are not
+  implemented by this change. Cloud shadow
+  column depth and multiple scattering are approximations, not a complete
+  atmospheric radiative-transfer simulation.
+
+## Regression and visual review
+
+The sky CI runs C# build, deterministic weather, celestial/graphics,
+atmospheric extinction, resource ownership and actual rendered fixtures
+on Mobile, Compatibility and Forward+. Captures include all weather states,
+sun/moon, dawn/dusk, night, flight horizon views with/without shafts at
+Y=498, ground/inside/above-cloud heights, local immersion fog, wind wrap
+and four quality tiers. Actual rendered contact sheets are included in
+the CI evidence and emitted in bounded log chunks for visual review.
+Compare rendered images against the approved reference before calling
+the appearance final. Mesa software tests do not establish a hardware
+GPU frame-time budget or photorealism score.
 
 ## Compatibility resource lifetime
 Godot 4.6.1 GLES3 queues a dirty Sky pointer when its radiance size/material changes; its RID-free path does not remove a pending dirty-list entry. The renderer reports two 21,844-byte allocations for a 64-pixel RGBA8 mip chain (radiance and raw radiance). This matches the two repeated shutdown diagnostics on the combined ocean/sky PR. The runtime now holds a temporary native reference only until a completed render, including cancellation before the first frame. An interrupted process startup drains the remaining dirty work before releasing those references. The rendered sky test creates and frees detached and just-entered production sky worlds before the first draw, verifies the pending-reference lifecycle, and then retains every existing weather appearance assertion. The renderer leak/error gates remain unchanged. This is a source-supported targeted repair; clean CI exits are still required to verify it.

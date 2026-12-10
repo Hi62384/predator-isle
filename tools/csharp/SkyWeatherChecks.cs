@@ -3,21 +3,31 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using PredatorIsle.Rendering;
+using PredatorIsle.Player;
 
 namespace PredatorIsle.Checks;
 
 public partial class SkyWeatherChecks : Node
 {
     private int checks;
+    private readonly List<string> visualFailures = new();
 
     public override async void _Ready()
     {
         try
         {
             CheckSchedule();
-            if(DisplayServer.GetName()=="headless")CheckHeadlessWeather();
+            CheckCelestialClock();
+            CheckGraphicsProfiles();
+            CheckAtmosphereOptics();
+            if (DisplayServer.GetName() == "headless") await CheckHeadlessWorldClock();
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "schedule-only") < 0)
+            {
                 await CheckRenderedSky();
+                await CheckSettingsMenu();
+            }
+            if (visualFailures.Count != 0)
+                throw new InvalidOperationException("Visual regression failures ("+visualFailures.Count+"): "+string.Join(" | ",visualFailures));
             GD.Print($"Atmospheric sky checks passed: {checks}");
             GetTree().CallDeferred(SceneTree.MethodName.Quit, 0);
         }
@@ -34,26 +44,14 @@ public partial class SkyWeatherChecks : Node
         if (!condition) throw new InvalidOperationException(message);
     }
 
-    private void CheckHeadlessWeather()
+    // Report every appearance failure in a single CI run, without weakening
+    // any tolerance. Missing resources and render setup still fail immediately.
+    private void RequireVisual(bool condition,string message)
     {
-        var world=new Node3D();
-        var environment=new Godot.Environment();
-        var worldEnvironment=new WorldEnvironment{Name="WorldEnvironment",Environment=environment};
-        var sun=new DirectionalLight3D{Name="Sun"};
-        var weather=new WorldWeather{Name="Weather",weather_seed=17};
-        world.AddChild(worldEnvironment);world.AddChild(sun);world.AddChild(weather);
-        AddChild(world);
-        try
-        {
-            Require(environment.Sky is null&&weather.RadianceWrites==0,
-                "Headless weather allocated visual sky resources");
-            var start=weather.CurrentSample;
-            for(int i=0;i<300;i++)weather._Process(1);
-            Require(environment.Sky is null&&weather.RadianceWrites==0,
-                "Headless weather updates allocated render resources");
-            Require(weather.CurrentSample!=start,"Headless weather stopped advancing its deterministic cycle");
-        }
-        finally{world.Free();}
+        checks++;
+        if(condition)return;
+        visualFailures.Add(message);
+        GD.Print("VISUAL REGRESSION: "+message);
     }
 
     private void CheckSchedule()
@@ -99,6 +97,212 @@ public partial class SkyWeatherChecks : Node
         }
         Require(SkyWeatherSample.Preset(SkyWeather.Overcast).SunMultiplier <
             SkyWeatherSample.Preset(SkyWeather.ClearBlue).SunMultiplier, "Overcast does not reduce direct sunlight.");
+    }
+
+    private void CheckCelestialClock()
+    {
+        var clock = new DayNightClock(6);
+        Require(clock.SunDirection.X > .999f && Math.Abs(clock.SunDirection.Y) < .0001f, "Sunrise is not east.");
+        clock.Advance(300, 1200);
+        Require(clock.SunDirection.Y > .85f, "Noon sun is not above the horizon.");
+        clock.Advance(300, 1200);
+        Require(clock.SunDirection.X < -.999f, "Sunset is not west.");
+        clock.Advance(300, 1200);
+        Require(clock.SunDirection.Y < -.85f && clock.Hour == 0, "Midnight did not wrap.");
+        var coarse = new DayNightClock(23.9);
+        var fine = new DayNightClock(23.9);
+        coarse.Advance(5123, 1200);
+        for (int i = 0; i < 5123; i++) fine.Advance(1, 1200);
+        Require(coarse.SunDirection.DistanceTo(fine.SunDirection) < .0001f, "Solar clock depends on frame rate.");
+        coarse.Advance(double.NaN, 1200);
+        coarse.Advance(1, 0);
+        Require(double.IsFinite(coarse.Hour), "Invalid time poisoned the solar clock.");
+        var meteor = new MeteorTimeline(84);
+        int seen = 0;
+        bool previous = false;
+        for (int i = 0; i < 6000; i++)
+        {
+            meteor.Advance(.02);
+            var m = meteor.Sample;
+            bool visible = m.Strength > 0;
+            if (visible && !previous) seen++;
+            if (visible)
+                Require(m.Head.Y > 0 && Math.Abs(m.Head.Length() - 1) < .001f &&
+                    Math.Abs(m.Head.Dot(m.Tangent)) < .001f && m.Tail > 0 && m.Strength <= 1,
+                    "Invalid meteor trajectory.");
+            previous = visible;
+        }
+        Require(seen is >= 3 and <= 15, "Meteors are missing or excessively frequent.");
+    }
+
+    private void CheckAtmosphereOptics()
+    {
+        var zenith = AtmosphereLightModel.Transmission(0, 1);
+        var horizon = AtmosphereLightModel.Transmission(0, .025f);
+        var high = AtmosphereLightModel.Transmission(8, .65f);
+        var low = AtmosphereLightModel.Transmission(0, .65f);
+        Require(zenith.X > zenith.Y && zenith.Y > zenith.Z && zenith.Z > 0,
+            "Atmospheric extinction lost its wavelength dependence.");
+        Require(horizon.X < zenith.X && horizon.Z < horizon.X,
+            "Low sun did not traverse a longer, warmer atmospheric path.");
+        Require(high.X > low.X && high.Z > low.Z, "Altitude did not reduce atmospheric extinction.");
+        Require(AtmosphereLightModel.Transmission(0, -.3f) == Vector3.Zero,
+            "Sunlight passed through the planet.");
+        var haze = AtmosphereLightModel.HorizonTint(0, .75f);
+        Require(float.IsFinite(haze.R) && haze.B > haze.R, "Aerial perspective lost blue atmospheric scattering.");
+    }
+
+    private void CheckGraphicsProfiles()
+    {
+        var d = GraphicsOptions.Default;
+        Require(d.PresetIndex == 1 && d.RenderScale == .8f && !d.Bloom, "Default rendering budget changed.");
+        for (int i = 0; i < 4; i++)
+        {
+            var p = (d with { FrameLimit = 120, VSync = false, WindowMode = 2 }).WithPreset(i);
+            Require(p.PresetIndex == i && p.FrameLimit == 120 && !p.VSync && p.WindowMode == 2,
+                "Quality preset reset unrelated display preferences.");
+        }
+        Require(d.EffectiveAa("gl_compatibility") == 0 && d.EffectiveAa("mobile") == 1,
+            "Renderer AA fallback is incorrect.");
+        var ultra = GraphicsOptions.Preset(3);
+        Require(ultra.EffectiveOcclusion("forward_plus") && !ultra.EffectiveOcclusion("mobile"),
+            "Unsupported occlusion was enabled.");
+        var invalid = (d with { RenderScale = float.NaN, Aa = 80, Sky = -3, FrameLimit = 23 }).Normalize();
+        Require(invalid.RenderScale == .8f && invalid.Aa == 3 && invalid.Sky == 0 && invalid.FrameLimit == 0,
+            "Malformed graphics settings were not normalized.");
+        string path = $"user://graphics-regression-{Guid.NewGuid():N}.cfg";
+        var custom = ultra with { RenderScale = .75f, WindowMode = 0, FrameLimit = 144, VSync = false, Fog = false };
+        try
+        {
+            Require(GraphicsSettingsStore.Load(path) == d, "Missing settings did not return defaults.");
+            Require(GraphicsSettingsStore.Save(custom, path) == Error.Ok, "Graphics settings could not be saved.");
+            Require(GraphicsSettingsStore.Load(path) == custom && custom.PresetIndex == -1,
+                "Custom graphics options failed to round-trip.");
+            using var malformed = new ConfigFile();
+            malformed.SetValue("graphics", "render_scale", "wrong type");
+            malformed.SetValue("graphics", "aa", 900);
+            Require(malformed.Save(path) == Error.Ok, "Could not create corrupt-value fixture.");
+            var loaded = GraphicsSettingsStore.Load(path);
+            Require(loaded.RenderScale == .8f && loaded.Aa == 3, "Wrong-typed persisted settings were not repaired.");
+        }
+        finally { if (FileAccess.FileExists(path)) DirAccess.RemoveAbsolute(path); }
+    }
+
+    private async Task CheckHeadlessWorldClock()
+    {
+        var world = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        foreach (var child in world.GetChildren())
+        {
+            string name = child.Name.ToString();
+            if (name is "WorldEnvironment" or "Sun" or "Weather") continue;
+            world.RemoveChild(child);
+            child.Free();
+        }
+        var weather = world.GetNode<WorldWeather>("Weather");
+        var env = world.GetNode<WorldEnvironment>("WorldEnvironment").Environment;
+        AddChild(world);
+        try
+        {
+            weather.SetProcess(false);
+            Require(env.Sky == null && !weather.HasRenderSky, "Headless world allocated a render-only sky.");
+            double hour = weather.Hour;
+            var startingWeather = weather.CurrentSample;
+            weather._Process(60);
+            Require(Math.Abs(weather.Hour - hour - 1.2) < .001, "Headless day/night clock stopped advancing.");
+            for(int i=0;i<300;i++)weather._Process(1);
+            Require(weather.CurrentSample!=startingWeather,"Headless weather stopped advancing its deterministic cycle");
+            Require(env.Sky is null&&weather.RadianceWrites==0,"Headless weather updates allocated render resources");
+        }
+        finally
+        {
+            world.QueueFree();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
+    }
+
+    private async Task CheckSettingsMenu()
+    {
+        var world = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        var camera = world.GetNode<FreeCamera>("FreeCamera");
+        camera.terrain = null;
+        camera.debug_label = null;
+        camera.start_in_player_mode = true;
+        foreach (string name in new[] { "Terrain", "BlobWorkshop" })
+        {
+            var child = world.GetNode(name);
+            world.RemoveChild(child);
+            child.Free();
+        }
+        var viewport = new SubViewport { Size = new Vector2I(1280, 720), OwnWorld3D = true,
+            RenderTargetUpdateMode = SubViewport.UpdateMode.Always };
+        AddChild(viewport);
+        viewport.AddChild(world);
+        camera.SetPhysicsProcess(false);
+        var menu = world.GetNode<GraphicsSettingsMenu>("SettingsMenu");
+        var environment = world.GetNode<WorldEnvironment>("WorldEnvironment").Environment!;
+        var sun = world.GetNode<DirectionalLight3D>("Sun");
+        try
+        {
+            Require(!menu.IsOpen && menu.Applied.PresetIndex == 1, "Menu did not start hidden on Balanced.");
+            Require(menu.GetChildCount() == 0, "Hidden settings allocated UI during startup.");
+            if (RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility")
+                Require((int)viewport.Msaa3D == 0, "Balanced silently enabled expensive Compatibility multisampling.");
+            camera._Input(new InputEventKey { PhysicalKeycode = Key.Tab, Pressed = true });
+            Require(camera.InventoryOpen && !menu.IsOpen, "Tab did not open inventory independently.");
+            camera._Input(new InputEventKey { PhysicalKeycode = Key.Escape, Pressed = true });
+            Require(!camera.InventoryOpen && !menu.IsOpen, "ESC opened settings before dismissing inventory.");
+            camera.ToggleFlight();
+            Require(camera.Flying, "Fixture failed to enable flight.");
+            Require(camera.GetNodeOrNull<FirstPersonHands>("FirstPersonHands") is not null,
+                "Merged graphics settings removed first-person hands.");
+            camera._Input(new InputEventKey { PhysicalKeycode = Key.Escape, Pressed = true });
+            Require(menu.IsOpen && Input.MouseMode == Input.MouseModeEnum.Visible, "ESC did not open menu and release mouse.");
+            var inventory = camera.GetNode<PlayerInventoryHud>("PlayerInventory");
+            int selected = inventory.SelectedQuickSlot;
+            camera._Input(new InputEventKey { PhysicalKeycode = Key.Tab, Pressed = true });
+            camera._Input(new InputEventKey { PhysicalKeycode = Key.Key4, Pressed = true });
+            Require(menu.IsOpen && !camera.InventoryOpen && inventory.SelectedQuickSlot == selected,
+                "Settings leaked Tab or number shortcuts to inventory.");
+            double originalSpeed = camera.move_speed;
+            var position = camera.GlobalPosition;
+            camera._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.WheelUp, Pressed = true });
+            camera._UnhandledInput(new InputEventKey { PhysicalKeycode = Key.F, Pressed = true });
+            camera._PhysicsProcess(1);
+            Require(camera.move_speed == originalSpeed && camera.Flying && camera.GlobalPosition == position,
+                "Menu leaked input to the flight camera.");
+            var quality = (HSlider)menu.FindChild("GraphicsPreset", true, false);
+            quality.Value = 0;
+            Require(menu.Draft.PresetIndex == 0 && menu.Applied.PresetIndex == 1,
+                "Preset did not stage changes before apply.");
+            menu.ApplyDraft();
+            Require(menu.Applied.PresetIndex == 0 && Mathf.IsEqualApprox(viewport.Scaling3DScale, .65f) &&
+                Mathf.IsEqualApprox(sun.DirectionalShadowMaxDistance, 180f) && !environment.GlowEnabled,
+                "Performance preset did not update render settings.");
+            quality.Value = 2;
+            var scale = (HSlider)menu.FindChild("RenderScale", true, false);
+            scale.Value = 90;
+            Require(menu.Draft.PresetIndex == -1, "Manual adjustment did not identify Custom settings.");
+            menu.ApplyDraft();
+            Require(environment.GlowEnabled && Mathf.IsEqualApprox(viewport.Scaling3DScale, .9f),
+                "Custom render settings were not applied.");
+            string renderer = RenderingServer.GetCurrentRenderingMethod();
+            string directory = $"res://data/sky-validation/{renderer}";
+            using var menuImage = await Capture(viewport, directory + "/GraphicsMenu.png");
+            camera._Input(new InputEventKey { PhysicalKeycode = Key.Escape, Pressed = true });
+            Require(!menu.IsOpen && Input.MouseMode == Input.MouseModeEnum.Captured, "ESC did not resume mouse capture.");
+            camera._UnhandledInput(new InputEventMouseButton { ButtonIndex = MouseButton.WheelUp, Pressed = true });
+            Require(camera.move_speed > originalSpeed, "Flight scroll did not resume after closing settings.");
+        }
+        finally
+        {
+            // Flush queued node deletion and physics-server synchronization
+            // before the fixture exits. A real player's capsule was created.
+            viewport.QueueFree();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+            Input.MouseMode = Input.MouseModeEnum.Visible;
+        }
     }
 
     private async Task CheckRenderedSky()
@@ -158,17 +362,22 @@ public partial class SkyWeatherChecks : Node
         var world = SkyWorld();
         var weather = world.GetNode<WorldWeather>("Weather");
         weather.weather_seed = 23;
+        weather.automatic_day_night = false;
         var environment = world.GetNode<WorldEnvironment>("WorldEnvironment").Environment;
         var sun = world.GetNode<DirectionalLight3D>("Sun");
         var camera = new Camera3D { Current = true, Fov = 75, RotationDegrees = new Vector3(48, 0, 0) };
         world.AddChild(camera);
+        Require(environment.Sky == null, "Unentered production scene allocated a sky resource.");
         viewport.AddChild(world);
         weather.SetProcess(false);
         try
         {
-            Require(environment.Sky.SkyMaterial is ShaderMaterial, "Main scene does not use the atmospheric shader.");
-            var skyMaterial = (ShaderMaterial)environment.Sky.SkyMaterial;
-            Require((int)environment.Sky.RadianceSize == 1 && (int)environment.Sky.ProcessMode == 2,
+            var renderSky = environment.Sky
+                ?? throw new InvalidOperationException("Entering the graphical world did not initialize its sky.");
+            var skyMaterial = renderSky.SkyMaterial as ShaderMaterial
+                ?? throw new InvalidOperationException("Main scene does not use the atmospheric shader.");
+            Require(weather.HasRenderSky, "World weather does not own an active graphical sky.");
+            Require((int)renderSky.RadianceSize == 1 && (int)renderSky.ProcessMode == 2,
                 "Sky radiance budget changed from 64px incremental.");
             Require(weather.RadianceWrites == 1, "Initial reflection was not published exactly once.");
             for (int i = 0; i < 120; i++) weather._Process(0.25);
@@ -188,6 +397,16 @@ public partial class SkyWeatherChecks : Node
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
             Require(ready, "Cloud noise texture did not become ready.");
+            foreach (var (parameter,w,h) in new[] {
+                ("atmosphere_transmittance",128,48), ("atmosphere_rayleigh",48,576),
+                ("atmosphere_mie",48,576), ("cloud_volume_atlas",272,136),
+                ("cloud_weather_map",256,256), ("cloud_jitter_map",64,64) })
+            {
+                var texture=skyMaterial.GetShaderParameter(parameter).AsGodotObject() as Texture2D;
+                Require(texture != null && texture.GetWidth()==w && texture.GetHeight()==h,
+                    "Missing or incorrectly imported sky data: "+parameter);
+            }
+            RenderingServer.GlobalShaderParameterSet("predator_sky_quality",1f);
 
             string directory = $"res://data/sky-validation/{renderer}";
             Require(DirAccess.MakeDirRecursiveAbsolute(directory) == Error.Ok, "Could not create sky evidence directory.");
@@ -195,8 +414,8 @@ public partial class SkyWeatherChecks : Node
             float clearSun = sun.LightEnergy;
             using var clear = await Capture(viewport, directory + "/ClearBlue.png");
             var clearStats = Measure(clear);
-            Require(clearStats.Blue - clearStats.Red > 0.08, "Clear sky is not blue or was not drawn.");
-            Require(clearStats.WhiteFraction < 0.02, "Clear sky washed out to white.");
+            RequireVisual(clearStats.Blue - clearStats.Red > 0.08, "Clear sky is not blue or was not drawn.");
+            RequireVisual(clearStats.WhiteFraction < 0.02, "Clear sky washed out to white.");
 
             foreach (var kind in Enum.GetValues<SkyWeather>())
             {
@@ -209,12 +428,12 @@ public partial class SkyWeatherChecks : Node
                 var stats = Measure(image);
                 double difference = Difference(clear, image);
                 GD.Print($"Sky {kind}: mean RGB {stats.Red:F3} {stats.Green:F3} {stats.Blue:F3}, difference {difference:F3}");
-                Require(stats.WhiteFraction < 0.02, $"{kind} washed out to white.");
+                RequireVisual(stats.WhiteFraction < 0.02, $"{kind} washed out to white.");
                 if (kind is SkyWeather.PartlyCloudy or SkyWeather.Cloudy or SkyWeather.Overcast)
-                    Require(difference > 0.015, $"{kind} looks identical to clear sky.");
+                    RequireVisual(difference > 0.015, $"{kind} looks identical to clear sky.");
                 if (kind == SkyWeather.Overcast)
                 {
-                    Require(stats.Blue - stats.Red < clearStats.Blue - clearStats.Red, "Overcast is not less saturated than clear sky.");
+                    RequireVisual(stats.Blue - stats.Red < clearStats.Blue - clearStats.Red, "Overcast is not less saturated than clear sky.");
                     Require(sun.LightEnergy < clearSun * 0.5f, "Overcast did not dim terrain sunlight.");
                 }
             }
@@ -227,12 +446,191 @@ public partial class SkyWeatherChecks : Node
             int cx = solar.GetWidth() / 2, cy = solar.GetHeight() / 2;
             var center = solar.GetPixel(cx, cy);
             var nearby = solar.GetPixel(cx + 24, cy);
-            Require(center.R + center.G + center.B > nearby.R + nearby.G + nearby.B + 0.12f,
+            var extendedDisk = solar.GetPixel(cx + 4, cy);
+            RequireVisual(center.R + center.G + center.B > nearby.R + nearby.G + nearby.B + 0.12f,
                 "The solar disk is missing or points away from the directional light.");
+            RequireVisual(extendedDisk.R + extendedDisk.G + extendedDisk.B > nearby.R + nearby.G + nearby.B + 0.12f,
+                "The solar disk shrank back to a pinprick.");
+
+            // Capture the real cloud model at the approved reference framing,
+            // then disable only atmospheric shafts to measure their contribution.
+            weather.Preview(SkyWeather.PartlyCloudy);
+            viewport.Size = new Vector2I(960, 540);
+            camera.Fov = 75;
+            Vector3 solarDirection = sun.GlobalTransform.Basis.Z.Normalized();
+            Vector3 horizonDirection = new Vector3(solarDirection.X, 0, solarDirection.Z).Normalized();
+            camera.LookAt(camera.GlobalPosition + solarDirection.Lerp(horizonDirection, .40f).Normalized(), Vector3.Up);
+            skyMaterial.SetShaderParameter("sky_cloud_shafts", true);
+            using var shafts = await Capture(viewport, directory + "/ReferenceDaylight.png");
+            skyMaterial.SetShaderParameter("sky_cloud_shafts", false);
+            using var noShafts = await Capture(viewport, directory + "/ReferenceWithoutShafts.png");
+            double shaftDifference = Difference(shafts, noShafts);
+            GD.Print($"Cloud-shadow scattering difference: {shaftDifference:F4}");
+            RequireVisual(shaftDifference > 0.001, "Cloud-shadow scattering has no measurable rendered effect.");
+            skyMaterial.SetShaderParameter("sky_cloud_shafts", true);
+
+            // Confirm real local solar occlusion, independently of the sky
+            // image. Both clear gaps and cloudy columns must exist nearby.
+            var opticalField=weather.OpticalField ?? throw new InvalidOperationException("CPU cloud field missing.");
+            var partial=SkyWeatherSample.Preset(SkyWeather.PartlyCloudy);
+            float minTransmission=1f,maxTransmission=0f;
+            for(int z=-8;z<=8;z++)for(int x=-8;x<=8;x++)
+            {
+                float v=opticalField.ProjectedTransmission(new Vector3(x*250,32,z*250),
+                    solarDirection,weather.WindOffset,partial);
+                minTransmission=Math.Min(minTransmission,v);
+                maxTransmission=Math.Max(maxTransmission,v);
+            }
+            GD.Print($"Reference cloud shadow transmission range: {minTransmission:F3}..{maxTransmission:F3}");
+            RequireVisual(maxTransmission-minTransmission>.25f,
+                "Partly cloudy weather lacks nearby illuminated/shadowed regions.");
+            camera.Position=new Vector3(1254,32,828);
+            weather.PublishView();
+            using var groundShafts=await Capture(viewport,directory+"/GroundReferenceShafts.png");
+            skyMaterial.SetShaderParameter("sky_cloud_shafts",false);
+            using var groundNoShafts=await Capture(viewport,directory+"/GroundReferenceNoShafts.png");
+            double groundDifference=Difference(groundShafts,groundNoShafts);
+            GD.Print($"Ground reference cloud-shadow scattering difference: {groundDifference:F4}");
+            RequireVisual(groundDifference>.001,"Ground reference cloud shafts have no measurable effect.");
+            skyMaterial.SetShaderParameter("sky_cloud_shafts",true);
+
+            // Exact reported viewing altitude and low-angle framing, plus
+            // ground and above-cloud views. The previous tests missed this.
+            camera.Position=new Vector3(1254,498,828);
+            camera.LookAt(camera.GlobalPosition+solarDirection.Lerp(horizonDirection,.70f).Normalized(),Vector3.Up);
+            weather.PublishView();
+            foreach(var kind in new[]{SkyWeather.Sunny,SkyWeather.PartlyCloudy,SkyWeather.Cloudy})
+            {
+                weather.Preview(kind);
+                using var frame=await Capture(viewport,directory+"/FlightHorizon-"+kind+".png");
+                skyMaterial.SetShaderParameter("sky_cloud_shafts",false);
+                using var noRays=await Capture(viewport,directory+"/FlightHorizonNoShafts-"+kind+".png");
+                skyMaterial.SetShaderParameter("sky_cloud_shafts",true);
+                var metrics=HorizonArtifacts(camera,frame,noRays);
+                GD.Print($"Flight horizon {kind}: samples {metrics.Count}, curtain {metrics.Curtain:F5}, stripe y {metrics.Vertical:F5}, x {metrics.Horizontal:F5}");
+                Require(metrics.Count>100,"Flight horizon fixture missed the near-horizontal sky.");
+                RequireVisual(metrics.Curtain<.002,"Cloud shafts returned as a horizon curtain.");
+                RequireVisual(metrics.Vertical<.018 || metrics.Vertical<metrics.Horizontal*3.8,
+                    "High-frequency horizontal cloud striping returned.");
+            }
+            camera.LookAt(camera.GlobalPosition+new Vector3(-horizonDirection.X,.31f,-horizonDirection.Z),Vector3.Up);
+            using(var away=await Capture(viewport,directory+"/FlightHorizonAway.png"))
+            {
+                var metrics=HorizonArtifacts(camera,away,away);
+                GD.Print($"Flight horizon away: samples {metrics.Count}, stripe y {metrics.Vertical:F5}, x {metrics.Horizontal:F5}");
+                RequireVisual(metrics.Count>100 && (metrics.Vertical<.018 || metrics.Vertical<metrics.Horizontal*3.8),
+                    "Cloud striping is visible away from the sun.");
+            }
+            if(renderer=="gl_compatibility")
+            {
+                weather.Preview(SkyWeather.Sunny);
+                camera.LookAt(camera.GlobalPosition+solarDirection.Lerp(horizonDirection,.70f).Normalized(),Vector3.Up);
+                foreach(int quality in new[]{0,2,3})
+                {
+                    RenderingServer.GlobalShaderParameterSet("predator_sky_quality",(float)quality);
+                    using var tier=await Capture(viewport,directory+"/FlightHorizonQuality-"+quality+".png");
+                    var metrics=HorizonArtifacts(camera,tier,tier);
+                    GD.Print($"Compatibility flight quality {quality}: stripe y {metrics.Vertical:F5}, x {metrics.Horizontal:F5}");
+                    RequireVisual(metrics.Count>100 && (metrics.Vertical<.018 || metrics.Vertical<metrics.Horizontal*3.8),
+                        "Cloud striping is visible in Compatibility quality "+quality);
+                }
+                RenderingServer.GlobalShaderParameterSet("predator_sky_quality",1f);
+            }
+            viewport.Size=new Vector2I(480,270);
+            foreach(var (height,pitch) in new[]{(32f,.5f),(1700f,.25f),(5200f,-.42f)})
+            {
+                camera.Position=new Vector3(1254,height,828);
+                camera.LookAt(camera.GlobalPosition+new Vector3(horizonDirection.X,pitch,horizonDirection.Z),Vector3.Up);
+                weather.PublishView();
+                weather.Preview(SkyWeather.ClearBlue);
+                using var open=await Capture(viewport,directory+$"/Altitude-{height:F0}-Clear.png");
+                weather.Preview(SkyWeather.Overcast);
+                using var thick=await Capture(viewport,directory+$"/Altitude-{height:F0}-Cloud.png");
+                RequireVisual(Difference(open,thick)>.012,"Cloud volume vanished at altitude "+height);
+            }
+            // Find a dense point in the actual baked volume, then exercise
+            // the world fog on entering and leaving it.
+            var field=weather.OpticalField ?? throw new InvalidOperationException("CPU cloud field missing.");
+            var overcast=SkyWeatherSample.Preset(SkyWeather.Overcast);
+            Vector3 densePoint=Vector3.Zero;
+            float denseValue=0;
+            for(int z=0;z<20;z++)for(int x=0;x<20;x++)
+            {
+                var point=new Vector3(x*1700,1700,z*1700);
+                float d=field.DensityAt(point,weather.WindOffset,overcast);
+                if(d>denseValue){denseValue=d;densePoint=point;}
+            }
+            RequireVisual(denseValue>.20f,"No dense interior exists in the baked overcast volume.");
+            camera.Position=densePoint;
+            weather.Preview(SkyWeather.Overcast);
+            RequireVisual(weather.CloudImmersion>.25f && environment.FogDensity>.00035f,
+                "Entering real cloud density did not increase local world fog.");
+            camera.Position=new Vector3(1254,32,828);
+            camera.LookAt(camera.GlobalPosition+solarDirection.Lerp(horizonDirection,.4f).Normalized(),Vector3.Up);
+            weather.PublishView();
+            weather.Preview(SkyWeather.PartlyCloudy);
+            RequireVisual(weather.CloudImmersion==0 && environment.FogDensity<.0002f,
+                "Leaving the cloud did not restore ordinary atmospheric fog.");
+            RenderingServer.GlobalShaderParameterSet("predator_sky_drift",new Vector2(.99999f,.99999f));
+            using var beforeWrap=await Capture(viewport,directory+"/WindBeforeWrap.png");
+            RenderingServer.GlobalShaderParameterSet("predator_sky_drift",new Vector2(.00001f,.00001f));
+            using var afterWrap=await Capture(viewport,directory+"/WindAfterWrap.png");
+            RequireVisual(Difference(beforeWrap,afterWrap)<.006,"Cloud wind wraps with a visible discontinuity.");
+            RenderingServer.GlobalShaderParameterSet("predator_sky_drift",new Vector2(.03f,.012f));
+            using var advected=await Capture(viewport,directory+"/WindAdvected.png");
+            RequireVisual(Difference(afterWrap,advected)>.004,"Cloud weather does not advect through world space.");
+            foreach(int quality in new[]{0,1,2,3})
+            {
+                RenderingServer.GlobalShaderParameterSet("predator_sky_quality",(float)quality);
+                using var profile=await Capture(viewport,directory+"/SkyQuality-"+quality+".png");
+                RequireVisual(Measure(profile).WhiteFraction<.02,"Quality profile washed out the cloud radiance.");
+            }
+            RenderingServer.GlobalShaderParameterSet("predator_sky_quality",1f);
+            RenderingServer.GlobalShaderParameterSet("predator_sky_drift",Vector2.Zero);
+            camera.Position=Vector3.Zero;
+            weather.PublishView();
+            viewport.Size = new Vector2I(480, 270);
+            weather.Preview(SkyWeather.ClearBlue);
+            weather.PreviewTime(0);
+            Require(sun.LightEnergy < clearSun * .15f && sun.GlobalTransform.Basis.Z.Y > 0,
+                "Midnight did not replace sunlight with weak overhead moonlight.");
+            camera.Fov = 75;
+            camera.RotationDegrees = new Vector3(48, 0, 0);
+            using var night = await Capture(viewport, directory + "/Midnight.png");
+            var nightStats = Measure(night);
+            GD.Print($"Sky Midnight: mean RGB {nightStats.Red:F4} {nightStats.Green:F4} {nightStats.Blue:F4}");
+            RequireVisual(nightStats.Red + nightStats.Green + nightStats.Blue <
+                (clearStats.Red + clearStats.Green + clearStats.Blue) * .72,
+                "Night sky is not substantially darker than daytime.");
+            RequireVisual(nightStats.Blue > .015 && nightStats.Blue - nightStats.Red > .005,
+                "Night sky is crushed to black or has no cool atmospheric tint.");
+            camera.Fov = 35;
+            camera.LookAt(camera.GlobalPosition + sun.GlobalTransform.Basis.Z, Vector3.Up);
+            using var lunar = await Capture(viewport, directory + "/Moon.png");
+            var moonCenter = lunar.GetPixel(lunar.GetWidth()/2, lunar.GetHeight()/2);
+            var moonNearby = lunar.GetPixel(lunar.GetWidth()/2 + 24, lunar.GetHeight()/2);
+            RequireVisual(moonCenter.R + moonCenter.G + moonCenter.B >
+                moonNearby.R + moonNearby.G + moonNearby.B + .12f,
+                "The moon disk is missing or not aligned with moonlight.");
+            weather.PreviewTime(6);
+            camera.Fov = 75;
+            camera.LookAt(camera.GlobalPosition + new Vector3(1, .12f, 0), Vector3.Up);
+            using var dawn = await Capture(viewport, directory + "/Dawn.png");
+            weather.PreviewTime(18);
+            camera.LookAt(camera.GlobalPosition + new Vector3(-1, .12f, 0), Vector3.Up);
+            using var dusk = await Capture(viewport, directory + "/Dusk.png");
+            RequireVisual(Difference(night, dawn) > .03 && Difference(night, dusk) > .03, "Twilight did not change the sky.");
+            weather.PreviewTime(14);
+            Require(sun.LightEnergy > clearSun * .9f, "Daylight did not return after midnight.");
+            weather.automatic_day_night = true;
+            int previousWrites = weather.RadianceWrites;
+            for (int i = 0; i < 40; i++) weather._Process(.25);
+            Require(weather.RadianceWrites == previousWrites, "Solar motion rebuilt radiance before its budget interval.");
         }
         finally
         {
             viewport.QueueFree();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         }
     }
 
@@ -265,6 +663,26 @@ public partial class SkyWeatherChecks : Node
             count++;
         }
         return (red / count, green / count, blue / count, (double)white / count);
+    }
+
+    private static (int Count,double Curtain,double Vertical,double Horizontal)
+        HorizonArtifacts(Camera3D camera,Image with,Image without)
+    {
+        int count=0,stripes=0;
+        double curtain=0,vertical=0,horizontal=0;
+        static double Luma(Color c)=>.2126*c.R+.7152*c.G+.0722*c.B;
+        for(int y=4;y<with.GetHeight()-4;y+=3)
+        for(int x=4;x<with.GetWidth()-4;x+=3)
+        {
+            float elevation=camera.ProjectRayNormal(new Vector2(x,y)).Y;
+            double c=Luma(with.GetPixel(x,y));
+            if(elevation>.025f && elevation<.11f){curtain+=Math.Abs(c-Luma(without.GetPixel(x,y)));count++;}
+            if(elevation<.065f || elevation>.32f)continue;
+            vertical+=Math.Abs(Luma(with.GetPixel(x,y-2))-2*c+Luma(with.GetPixel(x,y+2)));
+            horizontal+=Math.Abs(Luma(with.GetPixel(x-2,y))-2*c+Luma(with.GetPixel(x+2,y)));
+            stripes++;
+        }
+        return(count,curtain/Math.Max(count,1),vertical/Math.Max(stripes,1),horizontal/Math.Max(stripes,1));
     }
 
     private static double Difference(Image a, Image b)

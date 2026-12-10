@@ -109,7 +109,14 @@ public partial class ChunkTerrain
             SetOceanExclusion(oceanRefractedMaterial,height,lookup,size);
     }
 
-    internal bool PrepareCaveOceanMask(D requested)
+    internal bool PrepareCaveOceanMask(D requested)=>PrepareCaveOceanMask(requested,true);
+
+    // Worker-owned entrance sampling can finish off the main thread while
+    // solid terrain is still visible. Actual commit retains its one-column
+    // synchronous fallback for missing or invalid samples.
+    internal bool TryPublishSampledCaveOceanMask(D requested)=>PrepareCaveOceanMask(requested,false);
+
+    private bool PrepareCaveOceanMask(D requested,bool allowSampling)
     {
         if(authority_only || _water?.Mesh is not PlaneMesh plane || plane.Material is not ShaderMaterial material)
             return true;
@@ -132,6 +139,7 @@ public partial class ChunkTerrain
         foreach(var cell in cells.OrderBy(p=>p.X).ThenBy(p=>p.Y))
         {
             if(oceanCaveSamples.ContainsKey(cell))continue;
+            if(!allowSampling)return false;
             var values=new float[64];
             for(int z=0;z<8;z++)for(int x=0;x<8;x++)
             {
@@ -208,7 +216,9 @@ public partial class ChunkTerrain
     {
         if(_cave_streamer is null)return;
         if(oceanCavePending.Count>0&&!oceanCavePendingReady)
-            oceanCavePendingReady=PrepareCaveOceanMask(oceanCavePending);
+            oceanCavePendingReady=_cave_streamer.PreparingEntranceOceanSamples(oceanCavePending)
+                ?TryPublishSampledCaveOceanMask(oceanCavePending)
+                :PrepareCaveOceanMask(oceanCavePending);
         if(_cave_streamer._surface_columns.Count!=0||HasPublishedOceanCaveCells())
         {
             if(oceanCaveNeedsRefresh)PrepareCaveOceanMask(_cave_streamer._surface_columns);
