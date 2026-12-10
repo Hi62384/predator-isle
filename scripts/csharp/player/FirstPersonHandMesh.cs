@@ -14,7 +14,8 @@ internal static class FirstPersonHandMesh
 {
     private const float Step = .0045f;
     private static readonly Vector3 Min = new(-.095f, -.095f, -.215f);
-    private const int Nx = 43, Ny = 36, Nz = 134;
+    private const int Nx = 43, Ny = 36, Nz = 101;
+    private const int FineZSlices = 57;
     private static readonly int[,] Tetrahedra =
     {
         { 0, 5, 1, 6 }, { 0, 1, 2, 6 }, { 0, 2, 3, 6 },
@@ -125,14 +126,11 @@ internal static class FirstPersonHandMesh
         foreach (var digit in Digits)
             d = Join(d, digit.Distance(p), .0035f);
         // Slight dorsal metacarpal ridges, blended into the hand, not separate meshes.
-        if (p.Z < -.023f && p.Z > -.106f && p.Y > .006f)
+        for (int i = 0; i < 4; i++)
         {
-            for (int i = 0; i < 4; i++)
-            {
-                Vector3 joint = Digits[i].Proximal.A;
-                d = Join(d, Ellipsoid(p, joint + new Vector3(0, .012f, .012f),
-                    new Vector3(.0095f, .0095f, .027f)), .002f);
-            }
+            Vector3 joint = Digits[i].Proximal.A;
+            d = Join(d, Ellipsoid(p, joint + new Vector3(0, .012f, .012f),
+                new Vector3(.0095f, .0095f, .027f)), .002f);
         }
         return d + .000013f;
     }
@@ -171,7 +169,10 @@ internal static class FirstPersonHandMesh
     private static Vector3 Point(int id)
     {
         int x = id % Nx, y = id / Nx % Ny, z = id / (Nx * Ny);
-        return Min + new Vector3(x, y, z) * Step;
+        // Keep full resolution on digits and wrist; the broader forearm is
+        // sampled more coarsely along its length to avoid wasted triangles.
+        float depth = Math.Min(z, FineZSlices) * Step + Math.Max(z - FineZSlices, 0) * .008f;
+        return Min + new Vector3(x * Step, y * Step, depth);
     }
 
     internal static (ArrayMesh Right, ArrayMesh Left) BuildPair()
@@ -198,11 +199,13 @@ internal static class FirstPersonHandMesh
             return id;
         }
 
-        void Triangle(int a, int b, int c)
+        void Triangle(int a, int b, int c, Vector3 outward)
         {
-            // Godot front faces are clockwise. The field gradients point out.
+            // Godot front faces are clockwise. A vector from an inside to
+            // an outside tetrahedron corner is guaranteed to cross its
+            // interpolated isosurface outward, even on tiny curved facets.
             if ((vertices[b] - vertices[a]).Cross(vertices[c] - vertices[a])
-                .Dot(normals[a] + normals[b] + normals[c]) > 0)
+                .Dot(outward) > 0)
                 (b, c) = (c, b);
             indices.Add(a); indices.Add(b); indices.Add(c);
         }
@@ -229,15 +232,17 @@ internal static class FirstPersonHandMesh
                     if (field[id] < 0) inside[ni++] = id;
                     else outside[no++] = id;
                 }
+                if (ni == 0 || ni == 4) continue;
+                Vector3 outward = Point(outside[0]) - Point(inside[0]);
                 if (ni == 1)
-                    Triangle(Edge(inside[0], outside[0]), Edge(inside[0], outside[1]), Edge(inside[0], outside[2]));
+                    Triangle(Edge(inside[0], outside[0]), Edge(inside[0], outside[1]), Edge(inside[0], outside[2]), outward);
                 else if (ni == 3)
-                    Triangle(Edge(outside[0], inside[0]), Edge(outside[0], inside[1]), Edge(outside[0], inside[2]));
+                    Triangle(Edge(outside[0], inside[0]), Edge(outside[0], inside[1]), Edge(outside[0], inside[2]), outward);
                 else if (ni == 2)
                 {
                     int ac = Edge(inside[0], outside[0]), ad = Edge(inside[0], outside[1]);
                     int bc = Edge(inside[1], outside[0]), bd = Edge(inside[1], outside[1]);
-                    Triangle(ac, ad, bd); Triangle(ac, bd, bc);
+                    Triangle(ac, ad, bd, outward); Triangle(ac, bd, bc, outward);
                 }
             }
         }
