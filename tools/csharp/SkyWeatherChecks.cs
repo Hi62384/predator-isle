@@ -18,6 +18,7 @@ public partial class SkyWeatherChecks : Node
             CheckSchedule();
             CheckCelestialClock();
             CheckGraphicsProfiles();
+            CheckAtmosphereOptics();
             if (DisplayServer.GetName() == "headless") await CheckHeadlessWorldClock();
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "schedule-only") < 0)
             {
@@ -119,6 +120,23 @@ public partial class SkyWeatherChecks : Node
             previous = visible;
         }
         Require(seen is >= 3 and <= 15, "Meteors are missing or excessively frequent.");
+    }
+
+    private void CheckAtmosphereOptics()
+    {
+        var zenith = AtmosphereLightModel.Transmission(0, 1);
+        var horizon = AtmosphereLightModel.Transmission(0, .025f);
+        var high = AtmosphereLightModel.Transmission(8, .65f);
+        var low = AtmosphereLightModel.Transmission(0, .65f);
+        Require(zenith.X > zenith.Y && zenith.Y > zenith.Z && zenith.Z > 0,
+            "Atmospheric extinction lost its wavelength dependence.");
+        Require(horizon.X < zenith.X && horizon.Z < horizon.X,
+            "Low sun did not traverse a longer, warmer atmospheric path.");
+        Require(high.X > low.X && high.Z > low.Z, "Altitude did not reduce atmospheric extinction.");
+        Require(AtmosphereLightModel.Transmission(0, -.3f) == Vector3.Zero,
+            "Sunlight passed through the planet.");
+        var haze = AtmosphereLightModel.HorizonTint(0, .75f);
+        Require(float.IsFinite(haze.R) && haze.B > haze.R, "Aerial perspective lost blue atmospheric scattering.");
     }
 
     private void CheckGraphicsProfiles()
@@ -366,6 +384,16 @@ public partial class SkyWeatherChecks : Node
                 await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
             }
             Require(ready, "Cloud noise texture did not become ready.");
+            foreach (var (parameter,w,h) in new[] {
+                ("atmosphere_transmittance",128,48), ("atmosphere_rayleigh",48,576),
+                ("atmosphere_mie",48,576), ("cloud_volume_atlas",272,136),
+                ("cloud_weather_map",256,256), ("cloud_jitter_map",64,64) })
+            {
+                var texture=skyMaterial.GetShaderParameter(parameter).AsGodotObject() as Texture2D;
+                Require(texture != null && texture.GetWidth()==w && texture.GetHeight()==h,
+                    "Missing or incorrectly imported sky data: "+parameter);
+            }
+            RenderingServer.GlobalShaderParameterSet("predator_sky_quality",1f);
 
             string directory = $"res://data/sky-validation/{renderer}";
             Require(DirAccess.MakeDirRecursiveAbsolute(directory) == Error.Ok, "Could not create sky evidence directory.");
@@ -427,6 +455,67 @@ public partial class SkyWeatherChecks : Node
             GD.Print($"Cloud-shadow scattering difference: {shaftDifference:F4}");
             Require(shaftDifference > 0.001, "Cloud-shadow scattering has no measurable rendered effect.");
             skyMaterial.SetShaderParameter("sky_cloud_shafts", true);
+
+            // Exact reported viewing altitude and low-angle framing, plus
+            // ground and above-cloud views. The previous tests missed this.
+            camera.Position=new Vector3(1254,498,828);
+            camera.LookAt(camera.GlobalPosition+solarDirection.Lerp(horizonDirection,.70f).Normalized(),Vector3.Up);
+            weather.PublishView();
+            foreach(var kind in new[]{SkyWeather.Sunny,SkyWeather.PartlyCloudy,SkyWeather.Cloudy})
+            {
+                weather.Preview(kind);
+                using var frame=await Capture(viewport,directory+"/FlightHorizon-"+kind+".png");
+                skyMaterial.SetShaderParameter("sky_cloud_shafts",false);
+                using var noRays=await Capture(viewport,directory+"/FlightHorizonNoShafts-"+kind+".png");
+                skyMaterial.SetShaderParameter("sky_cloud_shafts",true);
+                var metrics=HorizonArtifacts(camera,frame,noRays);
+                GD.Print($"Flight horizon {kind}: samples {metrics.Count}, curtain {metrics.Curtain:F5}, stripe y {metrics.Vertical:F5}, x {metrics.Horizontal:F5}");
+                Require(metrics.Count>100,"Flight horizon fixture missed the near-horizontal sky.");
+                Require(metrics.Curtain<.002,"Cloud shafts returned as a horizon curtain.");
+                Require(metrics.Vertical<.018 || metrics.Vertical<metrics.Horizontal*3.8,
+                    "High-frequency horizontal cloud striping returned.");
+            }
+            camera.LookAt(camera.GlobalPosition+new Vector3(-horizonDirection.X,.31f,-horizonDirection.Z),Vector3.Up);
+            using(var away=await Capture(viewport,directory+"/FlightHorizonAway.png"))
+            {
+                var metrics=HorizonArtifacts(camera,away,away);
+                Require(metrics.Count>100 && (metrics.Vertical<.018 || metrics.Vertical<metrics.Horizontal*3.8),
+                    "Cloud striping is visible away from the sun.");
+            }
+            viewport.Size=new Vector2I(480,270);
+            foreach(var (height,pitch) in new[]{(32f,.5f),(1700f,.25f),(5200f,-.42f)})
+            {
+                camera.Position=new Vector3(1254,height,828);
+                camera.LookAt(camera.GlobalPosition+new Vector3(horizonDirection.X,pitch,horizonDirection.Z),Vector3.Up);
+                weather.PublishView();
+                weather.Preview(SkyWeather.ClearBlue);
+                using var open=await Capture(viewport,directory+$"/Altitude-{height:F0}-Clear.png");
+                weather.Preview(SkyWeather.Overcast);
+                using var thick=await Capture(viewport,directory+$"/Altitude-{height:F0}-Cloud.png");
+                Require(Difference(open,thick)>.012,"Cloud volume vanished at altitude "+height);
+            }
+            camera.Position=new Vector3(1254,32,828);
+            camera.LookAt(camera.GlobalPosition+solarDirection.Lerp(horizonDirection,.4f).Normalized(),Vector3.Up);
+            weather.PublishView();
+            weather.Preview(SkyWeather.PartlyCloudy);
+            RenderingServer.GlobalShaderParameterSet("predator_sky_drift",new Vector2(.99999f,.99999f));
+            using var beforeWrap=await Capture(viewport,directory+"/WindBeforeWrap.png");
+            RenderingServer.GlobalShaderParameterSet("predator_sky_drift",new Vector2(.00001f,.00001f));
+            using var afterWrap=await Capture(viewport,directory+"/WindAfterWrap.png");
+            Require(Difference(beforeWrap,afterWrap)<.006,"Cloud wind wraps with a visible discontinuity.");
+            RenderingServer.GlobalShaderParameterSet("predator_sky_drift",new Vector2(.03f,.012f));
+            using var advected=await Capture(viewport,directory+"/WindAdvected.png");
+            Require(Difference(afterWrap,advected)>.004,"Cloud weather does not advect through world space.");
+            foreach(int quality in new[]{0,1,2,3})
+            {
+                RenderingServer.GlobalShaderParameterSet("predator_sky_quality",(float)quality);
+                using var profile=await Capture(viewport,directory+"/SkyQuality-"+quality+".png");
+                Require(Measure(profile).WhiteFraction<.02,"Quality profile washed out the cloud radiance.");
+            }
+            RenderingServer.GlobalShaderParameterSet("predator_sky_quality",1f);
+            RenderingServer.GlobalShaderParameterSet("predator_sky_drift",Vector2.Zero);
+            camera.Position=Vector3.Zero;
+            weather.PublishView();
             viewport.Size = new Vector2I(480, 270);
             weather.Preview(SkyWeather.ClearBlue);
             weather.PreviewTime(0);
@@ -501,6 +590,26 @@ public partial class SkyWeatherChecks : Node
             count++;
         }
         return (red / count, green / count, blue / count, (double)white / count);
+    }
+
+    private static (int Count,double Curtain,double Vertical,double Horizontal)
+        HorizonArtifacts(Camera3D camera,Image with,Image without)
+    {
+        int count=0,stripes=0;
+        double curtain=0,vertical=0,horizontal=0;
+        static double Luma(Color c)=>.2126*c.R+.7152*c.G+.0722*c.B;
+        for(int y=4;y<with.GetHeight()-4;y+=3)
+        for(int x=4;x<with.GetWidth()-4;x+=3)
+        {
+            float elevation=camera.ProjectRayNormal(new Vector2(x,y)).Y;
+            double c=Luma(with.GetPixel(x,y));
+            if(elevation>.025f && elevation<.11f){curtain+=Math.Abs(c-Luma(without.GetPixel(x,y)));count++;}
+            if(elevation<.065f || elevation>.32f)continue;
+            vertical+=Math.Abs(Luma(with.GetPixel(x,y-2))-2*c+Luma(with.GetPixel(x,y+2)));
+            horizontal+=Math.Abs(Luma(with.GetPixel(x-2,y))-2*c+Luma(with.GetPixel(x+2,y)));
+            stripes++;
+        }
+        return(count,curtain/Math.Max(count,1),vertical/Math.Max(stripes,1),horizontal/Math.Max(stripes,1));
     }
 
     private static double Difference(Image a, Image b)

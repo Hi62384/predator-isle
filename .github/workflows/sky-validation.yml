@@ -6,6 +6,10 @@ on:
     paths:
       - 'shaders/atmospheric_sky.gdshader'
       - 'shaders/predator_atmosphere.gdshaderinc'
+      - 'shaders/predator_cloud_optics.gdshaderinc'
+      - 'shaders/terrain_biomes.gdshader'
+      - 'scripts/csharp/rendering/AtmosphereLightModel.cs'
+      - 'scripts/csharp/terrain/ChunkTerrainStartup.cs'
       - 'assets/sky/**'
       - 'tools/rendering/**'
       - 'shaders/predator_daylight_clouds.gdshaderinc'
@@ -26,6 +30,10 @@ on:
     paths:
       - 'shaders/atmospheric_sky.gdshader'
       - 'shaders/predator_atmosphere.gdshaderinc'
+      - 'shaders/predator_cloud_optics.gdshaderinc'
+      - 'shaders/terrain_biomes.gdshader'
+      - 'scripts/csharp/rendering/AtmosphereLightModel.cs'
+      - 'scripts/csharp/terrain/ChunkTerrainStartup.cs'
       - 'assets/sky/**'
       - 'tools/rendering/**'
       - 'shaders/predator_daylight_clouds.gdshaderinc'
@@ -54,11 +62,11 @@ jobs:
   sky:
     name: Weather and sky rendering (${{ matrix.renderer }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 22
     strategy:
       fail-fast: false
       matrix:
-        renderer: [mobile, gl_compatibility]
+        renderer: [mobile, gl_compatibility, forward_plus]
     env:
       DOTNET_ROLL_FORWARD: LatestMinor
       LIBGL_ALWAYS_SOFTWARE: '1'
@@ -100,7 +108,7 @@ jobs:
       - name: Import project
         run: bash .github/scripts/import-godot.sh "$GODOT_BIN" . data/ci-sky-import.log
       - name: Run deterministic weather simulation and capture rendered sky
-        timeout-minutes: 4
+        timeout-minutes: 8
         run: |
           set -euo pipefail
           test ! -e override.cfg

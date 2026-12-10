@@ -78,3 +78,8 @@ predator_sky_camera={
 "type": "vec3",
 "value": Vector3(0, 0, 0)
 }
+
+predator_cloud_shadows_enabled={
+"type": "bool",
+"value": false
+}

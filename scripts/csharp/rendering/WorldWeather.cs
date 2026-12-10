@@ -31,7 +31,9 @@ public partial class WorldWeather : Node
     private ShaderMaterial? material;
     private WorldEnvironmentResource environment = null!;
     private DirectionalLight3D sun = null!;
-    private float baseSun, baseAmbient;
+    private float baseSun, baseAmbient, baseFogDensity;
+    private Vector3 viewPosition;
+    private float lightAltitude = float.NaN;
     private Color baseSunColor, baseFogColor;
     private SkyWeatherSample? visualSample, lightSample, radianceSample;
     private Vector3 visualDirection, lightDirection, radianceDirection;
@@ -52,6 +54,7 @@ public partial class WorldWeather : Node
         baseAmbient = environment.AmbientLightEnergy;
         baseSunColor = sun.LightColor;
         baseFogColor = environment.FogLightColor;
+        baseFogDensity = environment.FogDensity;
         clock = new DayNightClock(start_hour);
         meteors = new MeteorTimeline(weather_seed);
         cycle = new SkyWeatherCycle(weather_seed, automatic_weather ? null : fixed_weather);
@@ -70,6 +73,7 @@ public partial class WorldWeather : Node
             environment.Sky = sky;
             RenderingServer.GlobalShaderParameterSet(Drift, Vector2.Zero);
             PublishView();
+            RenderingServer.GlobalShaderParameterSet("predator_cloud_shadows_enabled", true);
             RenderingServer.GlobalShaderParameterSet(MeteorHead, Vector4.Zero);
             RenderingServer.GlobalShaderParameterSet(MeteorTail, Vector4.Zero);
         }
@@ -116,7 +120,8 @@ public partial class WorldWeather : Node
     {
         if (material is null) return;
         var camera = GetViewport().GetCamera3D();
-        RenderingServer.GlobalShaderParameterSet("predator_sky_camera", camera?.GlobalPosition ?? Vector3.Zero);
+        viewPosition = camera?.GlobalPosition ?? Vector3.Zero;
+        RenderingServer.GlobalShaderParameterSet("predator_sky_camera", viewPosition);
     }
 
     private static Vector4 ShaderValues(SkyWeatherSample sample) =>
@@ -154,7 +159,8 @@ public partial class WorldWeather : Node
     private void ApplyLighting(SkyWeatherSample sample)
     {
         var direction = clock.SunDirection;
-        if (lightSample == sample && lightDirection == direction) return;
+        float altitude = Math.Max(viewPosition.Y * .001f, 0f);
+        if (lightSample == sample && lightDirection == direction && Math.Abs(lightAltitude-altitude)<.10f) return;
         float elevation = direction.Y;
         float day = DayNightClock.Smooth(-.16f, .20f, elevation);
         float direct = DayNightClock.Smooth(0, .23f, elevation);
@@ -162,13 +168,18 @@ public partial class WorldWeather : Node
         // One shadow-casting directional light. Switch to the moon only when
         // solar energy has reached zero, rather than render two shadow maps.
         sun.LookAt(sun.GlobalPosition - (elevation >= 0 ? direction : -direction), Vector3.Up);
-        sun.LightEnergy = baseSun * sample.SunMultiplier * (direct + .085f * moon);
-        var golden = new Color(1f, .58f, .32f).Lerp(baseSunColor, DayNightClock.Smooth(0, .45f, elevation));
+        var transmission = AtmosphereLightModel.Transmission(altitude, elevation);
+        float solarEnergy = Math.Clamp((transmission.X + transmission.Y + transmission.Z) / 2.65f, .04f, 1.05f);
+        sun.LightEnergy = baseSun * sample.SunMultiplier * (direct * solarEnergy + .085f * moon);
+        float peak = Math.Max(.0001f, Math.Max(transmission.X, Math.Max(transmission.Y, transmission.Z)));
+        var solarTint = new Color(transmission.X / peak, transmission.Y / peak, transmission.Z / peak);
         sun.LightColor = elevation >= 0
-            ? golden.Lerp(new Color(.89f, .93f, 1f), sample.Coverage * .55f)
+            ? solarTint.Lerp(new Color(.89f, .93f, 1f), sample.Coverage * .35f)
             : new Color(.58f, .70f, .95f);
         environment.AmbientLightEnergy = baseAmbient * sample.AmbientMultiplier * (.42f + .58f * day);
-        var daytimeFog = baseFogColor.Lerp(new Color(.57f, .63f, .69f), sample.Haze);
+        var physicalHorizon = AtmosphereLightModel.HorizonTint(altitude, elevation);
+        var daytimeFog = baseFogColor.Lerp(physicalHorizon, .72f).Lerp(new Color(.57f, .63f, .69f), sample.Haze * .52f);
+        environment.FogDensity = baseFogDensity * Math.Clamp((1f + sample.Haze * .45f) * MathF.Exp(-altitude / 7.5f), .12f, 1.35f);
         float twilight = (1 - DayNightClock.Smooth(.02f, .28f, elevation)) *
             DayNightClock.Smooth(-.22f, -.02f, elevation);
         daytimeFog = daytimeFog.Lerp(new Color(.70f, .40f, .27f), twilight * .46f);
@@ -177,6 +188,7 @@ public partial class WorldWeather : Node
         environment.FogLightColor = new Color(.023f, .035f, .075f).Lerp(daytimeFog, day);
         lightSample = sample;
         lightDirection = direction;
+        lightAltitude = altitude;
     }
 
     private void ApplyRadiance(SkyWeatherSample sample)
@@ -194,6 +206,7 @@ public partial class WorldWeather : Node
     {
         // Main's process barrier owns any Sky still pending its first
         // renderer update; never destroy a queued GLES3 sky prematurely.
+        if (material is not null) RenderingServer.GlobalShaderParameterSet("predator_cloud_shadows_enabled", false);
         if (GodotObject.IsInstanceValid(environment)) environment.Sky = null;
         material = null;
         environment = null!;

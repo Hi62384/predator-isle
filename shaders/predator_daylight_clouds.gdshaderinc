@@ -1,26 +1,8 @@
 // World-space spherical cloud shells in km. Continuous Perlin-Worley
 // volume, separate erosion and curl-distorted weather/type map.
 uniform sampler2D cloud_volume_atlas : repeat_disable, filter_linear;
-uniform sampler2D cloud_weather_map : repeat_enable, filter_linear_mipmap;
 uniform sampler2D cloud_jitter_map : repeat_enable, filter_nearest;
-const float CLOUD_PLANET_RADIUS=6360.0;
-const float CLOUD_BASE=1.15;
-
-float cloud_altitude(vec3 p) {
-    float d=dot(p,p)+2.0*CLOUD_PLANET_RADIUS*p.y;
-    return d/(sqrt(max(CLOUD_PLANET_RADIUS*CLOUD_PLANET_RADIUS+d,1.0))+CLOUD_PLANET_RADIUS);
-}
-
-vec2 cloud_sphere(vec3 o,vec3 d,float height) {
-    float b=dot(o,d)+CLOUD_PLANET_RADIUS*d.y;
-    float c=dot(o,o)+2.0*CLOUD_PLANET_RADIUS*(o.y-height)-height*height;
-    float disc=b*b-c;
-    if(disc<0.0)return vec2(1.0,-1.0);
-    float s=sqrt(disc),q=-b-(b>=0.0?s:-s);
-    if(abs(q)<0.00001)return vec2(-b-s,-b+s);
-    float t=c/q;
-    return vec2(min(q,t),max(q,t));
-}
+#include "res://shaders/predator_cloud_optics.gdshaderinc"
 
 vec2 cloud_shell(vec3 o,vec3 d,float bottom,float top) {
     vec2 outer=cloud_sphere(o,d,top);
@@ -47,14 +29,6 @@ vec3 volume_noise(vec3 uvw) {
     vec3 a=textureLod(cloud_volume_atlas,(tile0+p.xy+1.5)/vec2(272.0,136.0),0.0).rgb;
     vec3 b=textureLod(cloud_volume_atlas,(tile1+p.xy+1.5)/vec2(272.0,136.0),0.0).rgb;
     return mix(a,b,fract(p.z));
-}
-
-vec4 cloud_weather_at(vec2 xz,float lod) {
-    return textureLod(cloud_weather_map,xz/64.0+predator_sky_drift,lod);
-}
-
-float cloud_threshold(vec4 weather) {
-    return mix(0.78,0.26,pow(clamp(weather.x,0.0,1.0),0.68))+(1.0-weather.z)*0.13;
 }
 
 float cloud_top(vec4 field,vec4 weather,float mask) {
@@ -87,12 +61,6 @@ float cloud_density(vec3 p,vec4 weather,float lod,float detail) {
         shape-=(1.0-erosion)*0.15*detail*(1.0-smoothstep(0.58,0.88,shape));
     }
     return smoothstep(0.37,0.65,shape)*profile*mask*weather.z;
-}
-
-float column_optical_depth(vec2 xz,vec4 weather,float lod) {
-    vec4 field=cloud_weather_at(xz,lod);
-    float mask=smoothstep(cloud_threshold(weather)-0.10,cloud_threshold(weather)+0.12,field.r);
-    return mask*weather.z*mix(1.7,5.4,field.g)*smoothstep(0.0,0.35,weather.x);
 }
 
 float cloud_light_depth(vec3 p,vec3 sun_dir,vec4 weather,float quality) {
@@ -235,17 +203,14 @@ vec4 atmospheric_shafts(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float qua
         if(i>=taps)break;
         float t=(float(i)+0.5)/float(taps)*length_ray;
         vec3 p=origin+dir*t;
-        vec2 sun_hit=cloud_sphere(p,sun_dir,CLOUD_BASE+0.55);
-        vec3 q=p+sun_dir*max(0.0,sun_hit.y);
-        float depth=column_optical_depth(q.xz,weather,1.1);
-        float v=exp(-depth/max(sun_dir.y,0.14));
+        float v=projected_cloud_transmission(p,sun_dir,weather,1.1);
         visibility+=v;shadowed+=1.0-v;
     }
     visibility/=float(taps);shadowed/=float(taps);
     float contrast=smoothstep(0.03,0.35,shadowed);
     float strength=smoothstep(0.10,0.30,dir.y)*smoothstep(0.56,0.80,align)*
         pow(max(align,0.0),5.0)*contrast*(1.0-smoothstep(0.76,0.99,weather.x))*day;
-    float alpha=(1.0-exp(-length_ray*0.07))*strength*0.52;
+    float alpha=(1.0-exp(-length_ray*0.095))*strength*0.78;
     vec3 solar_t=atmosphere_transmission(max(cloud_altitude(origin),0.0),sun_dir.y);
     vec3 scattering=mix(vec3(0.045,0.073,0.115),vec3(0.38,0.42,0.47)+solar_t*0.26,visibility);
     return vec4(scattering*alpha,alpha);
