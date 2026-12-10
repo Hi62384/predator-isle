@@ -166,8 +166,9 @@ public partial class BlobVisualChecks : Node
         Require(indices.Length/3==refinement["base_triangles"].AsInt32()+added,"Triangle accounting disagrees with actual mesh");
         int limit=quality==0?42:quality==1?62:86;
         Require(stats["grid_samples"].AsInt32()<=limit*limit*limit,"Body grid exceeded its bounded resolution");
+        Require(stats["module_triangles"].AsInt32()>=0&&stats["body_triangles"].AsInt32()+stats["module_triangles"].AsInt32()<=stats["triangles"].AsInt32(),"Local module triangle accounting is invalid");
         Require(stats["triangles"].AsInt32()>0&&stats["generation_ms"].AsDouble()>0&&double.IsFinite(stats["generation_ms"].AsDouble()),"Missing build statistics");
-        GD.Print($"BLOB_VISUAL seed={seed} quality={quality} profile={data["dna"].AsGodotDictionary()["profile"]} triangles={stats["triangles"]} local={added} projected={refinement["projected_vertices"]} grid={stats["grid_samples"]} lod_medium={stats["lod_medium_triangles"]} lod_far={stats["lod_far_triangles"]} ms={stats["generation_ms"]}");
+        GD.Print($"BLOB_VISUAL seed={seed} quality={quality} profile={data["dna"].AsGodotDictionary()["profile"]} triangles={stats["triangles"]} local={added} projected={refinement["projected_vertices"]} grid={stats["grid_samples"]} body={stats["body_triangles"]} modules={stats["module_count"]}/{stats["module_triangles"]} lod_medium={stats["lod_medium_triangles"]} lod_far={stats["lod_far_triangles"]} ms={stats["generation_ms"]}");
         return data;
     }
     private void CheckFace(D data)
@@ -288,6 +289,7 @@ public partial class BlobVisualChecks : Node
                 try
                 {
                     actor.configure(data);
+                    Require(actor.materials.All(m=>m.GetShaderParameter("tissue_maps_ready").AsBool()),"Rendered material did not receive the shared mipmapped tissue library");
                     var body=data["body"].AsGodotDictionary();var vertices=body["vertices"].AsVector3Array();
                     var bounds=new Aabb(vertices[0],Vector3.Zero);foreach(var v in vertices)bounds=bounds.Expand(v);
                     foreach(var raw in data["appendages"].AsGodotArray())foreach(var v in raw.AsGodotDictionary()["mesh"].AsGodotDictionary()["vertices"].AsVector3Array())bounds=bounds.Expand(v);
@@ -305,6 +307,17 @@ public partial class BlobVisualChecks : Node
                         camera.Size=Math.Max(radii.Y*2.5f,radii.X*2.7f);
                         camera.Position=target+direction*5;camera.LookAt(target);
                         await Capture(viewport,item.Item2+"-face");
+                    }
+                    if(item.Item3<0&&item.Item1 is 23 or 28)
+                    {
+                        var cavity=data["features"].AsGodotArray().Select(v=>v.AsGodotDictionary()).FirstOrDefault(v=>v.TryGetValue("module_kind",out var k)&&k.AsString()=="cavity");
+                        if(cavity is not null)
+                        {
+                            var r=cavity["radii"].AsVector3();var normal=cavity["inverse_basis"].AsBasis().Transposed().Z;
+                            var focus=actor.body.GlobalPosition+cavity["center"].AsVector3();camera.Size=Math.Max(r.X,r.Y)*4.5f;
+                            camera.Position=focus+normal*3.5f+Vector3.Up*.25f;camera.LookAt(focus);
+                            await Capture(viewport,item.Item2+"-cavity-closeup");
+                        }
                     }
                     if(item.Item3<0&&item.Item1==26)
                     {

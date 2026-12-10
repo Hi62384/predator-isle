@@ -20,3 +20,7 @@ The coarse body now samples only a broad facial seating pocket at 36/48/68 grid 
 ## Biological fluids and attachment collars
 
 Purple spheres are replaced by asymmetric tapered droplet meshes, velocity-oriented contact splashes, transparent wet highlights, and soft camera-facing wisps of cavity mist. Mouth anchors come from the actual local mouth meshes. Filaments lengthen, thin, sag and detach into a bounded falling-drop pool; impacts reuse ground/water residue and splash pools. Active sources remain limited to three per blob and 24 globally. Limb roots are buried deeper, smoothly flared, and blend nearby actual shell normals and pigment in the attachment collar. These are visual fluid approximations; not a volumetric fluid solver.
+
+## Bounded rendering and generation work
+
+Vascular patterns now come from a periodic tapered branching graph rather than disconnected sinusoidal stripes. Region influence ellipsoids follow anatomical orientations. Explicit texture gradients permit skipping inactive material overlays without breaking mip filtering; detail fades with distance. Attachment seating certifies the nearest triangle using expanding grid bounds and an exhaustive fallback, and merged render buffers are accumulated once rather than repeatedly concatenated. Statistics separate coarse-body and local-module triangles. Render validation captures cavity close-ups and verifies the shared texture array reached the real materials.

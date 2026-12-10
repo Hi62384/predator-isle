@@ -10,7 +10,7 @@ namespace PredatorIsle.Blobs;
 /// appendage vertex, including seams. No material-ID interpolation artifacts.</summary>
 internal sealed class BlobRegionalSurface
 {
-    private readonly record struct Zone(Vector3 Center,Vector3 InverseRadius,Vector4 Weight);
+    private readonly record struct Zone(Vector3 Center,Vector3 InverseRadius,Basis Inverse,Vector4 Weight);
     private readonly List<Zone> zones=new();
     private readonly Vector3 phase;
     private readonly float size,veins,detail,boils,holes;
@@ -40,7 +40,8 @@ internal sealed class BlobRegionalSurface
             var r=f["radii"].AsVector3()*1.65f+Vector3.One*size*.085f;
             var center=f["center"].AsVector3();
             if(f.TryGetValue("surface_attachment",out var seat))center=seat.AsGodotDictionary()["point"].AsVector3();
-            zones.Add(new Zone(center,new Vector3(1/Math.Max(r.X,.035f),1/Math.Max(r.Y,.035f),1/Math.Max(r.Z,.035f)),weight));
+            var inverse=f.TryGetValue("inverse_basis",out var basis)?basis.AsBasis():Basis.Identity;
+            zones.Add(new Zone(center,new Vector3(1/Math.Max(r.X,.035f),1/Math.Max(r.Y,.035f),1/Math.Max(r.Z,.035f)),inverse,weight));
         }
     }
     private static float S(float a,float b,float x){float t=Math.Clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
@@ -52,7 +53,7 @@ internal sealed class BlobRegionalSurface
         var result=new Vector4(S(.05f,.8f,slow)*.52f,S(.15f,.86f,cross)*.65f,S(.38f,.88f,-slow)*.48f,0);
         foreach(var zone in zones)
         {
-            float t=((p-zone.Center)*zone.InverseRadius).LengthSquared();
+            float t=((zone.Inverse*(p-zone.Center))*zone.InverseRadius).LengthSquared();
             if(t>=1.55f)continue;
             float influence=1-S(.12f,1.55f,t);
             var w=zone.Weight*influence;

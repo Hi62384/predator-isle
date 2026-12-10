@@ -3,13 +3,14 @@ uniform sampler2DArray tissue_patterns : filter_linear_mipmap, repeat_enable;
 uniform bool tissue_maps_ready=false;
 uniform float tissue_unit=1.0;
 struct TissueSample { vec3 slope; float pigment; float pattern; };
-TissueSample tissue_sample(vec3 p,vec3 weights,float layer,float scale){
+TissueSample tissue_sample(vec3 p,vec3 weights,float layer,float scale,vec3 px,vec3 py){
 	TissueSample result;
 	if(!tissue_maps_ready){result.slope=vec3(0.0);result.pigment=.5;result.pattern=0.0;return result;}
-	vec3 q=p*scale/max(tissue_unit,.12);
-	vec4 a=texture(tissue_patterns,vec3(q.zy,layer));
-	vec4 b=texture(tissue_patterns,vec3(q.xz,layer));
-	vec4 c=texture(tissue_patterns,vec3(q.xy,layer));
+	float density=scale/max(tissue_unit,.12);
+	vec3 q=p*density,dx=px*density,dy=py*density;
+	vec4 a=textureGrad(tissue_patterns,vec3(q.zy,layer),dx.zy,dy.zy);
+	vec4 b=textureGrad(tissue_patterns,vec3(q.xz,layer),dx.xz,dy.xz);
+	vec4 c=textureGrad(tissue_patterns,vec3(q.xy,layer),dx.xy,dy.xy);
 	vec2 ax=a.rg*2.0-1.0,by=b.rg*2.0-1.0,cz=c.rg*2.0-1.0;
 	result.slope=vec3(0.0,ax.y,ax.x)*weights.x+vec3(by.x,0.0,by.y)*weights.y+vec3(cz.x,cz.y,0.0)*weights.z;
 	result.pigment=dot(vec3(a.b,b.b,c.b),weights);

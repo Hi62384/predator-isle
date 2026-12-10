@@ -15,8 +15,9 @@ void vertex(){
 #include "res://shaders/blob_regional_tissue.gdshaderinc"
 void fragment(){
 	vec3 w=tissue_weights(tissue_rest_normal);
-	TissueSample membrane=tissue_sample(tissue_position,w,2.0,1.05);
-	TissueSample fibers=tissue_sample(tissue_position,w,1.0,1.0);
+	vec3 px=dFdx(tissue_position),py=dFdy(tissue_position);
+	TissueSample membrane=tissue_sample(tissue_position,w,2.0,1.05,px,py);
+	TissueSample fibers=membrane;if(detail_quality>.12)fibers=tissue_sample(tissue_position,w,1.0,1.0,px,py);
 	float tension=.25+.45*regional_fields.w;
 	float vein=membrane.pattern*max(.48,regional_fields.x);
 	ALBEDO=COLOR.rgb*(.61+membrane.pigment*.65)*(1.0-vein*.44);

@@ -75,14 +75,42 @@ internal static class BlobTissueLibrary
     }
     // Branching vascular network: wavy primary trunks, forked diagonals,
     // small capillaries. Frequencies are integer periodic in both axes.
-    private static float Vessels(float u,float v,int seed)
+    // A seeded branching vascular graph, rasterized into a periodic tile.
+    // Widths decrease at each bifurcation; fine capillaries share actual
+    // junctions with primary vessels instead of independent sine stripes.
+    private static float[] VesselNetwork(int n,int seed)
     {
-        float warp=(Noise(u,v,4,5,seed)-.5f)*.24f;
-        float a=MathF.Abs(MathF.Sin(MathF.Tau*(u*3+warp+.13f*MathF.Sin(MathF.Tau*v*2))));
-        float b=MathF.Abs(MathF.Sin(MathF.Tau*(u*5+v*3+warp*.7f)));
-        float c=MathF.Abs(MathF.Sin(MathF.Tau*(u*11-v*5+warp*1.8f)));
-        float branch=S(.22f,.65f,Noise(u,v,7,6,seed+13));
-        return Sat((1-S(.04f,.17f,a))*.9f+(1-S(.025f,.095f,b))*branch*.65f+(1-S(.012f,.064f,c))*branch*.34f);
+        var result=new float[n*n];var random=new Random(seed*733+17);
+        float R(float a,float b)=>a+(float)random.NextDouble()*(b-a);
+        void Stamp(Vector2 a,Vector2 b,float w0,float w1,float strength)
+        {
+            var d=b-a;float length=Math.Max(d.LengthSquared(),.001f),pad=Math.Max(w0,w1)+2;
+            int loX=(int)MathF.Floor(Math.Min(a.X,b.X)-pad),hiX=(int)MathF.Ceiling(Math.Max(a.X,b.X)+pad);
+            int loY=(int)MathF.Floor(Math.Min(a.Y,b.Y)-pad),hiY=(int)MathF.Ceiling(Math.Max(a.Y,b.Y)+pad);
+            for(int y=loY;y<=hiY;y++)for(int x=loX;x<=hiX;x++)
+            {
+                var p=new Vector2(x+.5f,y+.5f);float t=Math.Clamp((p-a).Dot(d)/length,0,1);
+                float distance=p.DistanceTo(a+d*t),width=L(w0,w1,t);
+                float value=(1-S(Math.Max(.05f,width*.40f),width+1.15f,distance))*strength;
+                int i=Wrap(y,n)*n+Wrap(x,n);result[i]=Math.Max(result[i],value);
+            }
+        }
+        void Branch(Vector2 origin,float angle,float length,float width,int depth)
+        {
+            int steps=depth==0?9:depth==1?6:4;var point=origin;
+            float strength=depth==0?.98f:depth==1?.75f:depth==2?.49f:.28f;
+            for(int i=0;i<steps;i++)
+            {
+                float t=(float)i/steps;angle+=R(-.38f,.38f)*(1+depth*.2f);
+                var next=point+new Vector2(MathF.Cos(angle),MathF.Sin(angle))*length/steps;
+                Stamp(point,next,width*(1-t*.48f),width*(1-(t+1f/steps)*.48f),strength);
+                if(depth<3&&(i==steps/3||i==steps*2/3))
+                    Branch(next,angle+(i%2==0?1:-1)*R(.52f,1.24f),length*R(.36f,.62f),width*R(.43f,.62f),depth+1);
+                point=next;
+            }
+        }
+        for(int i=0;i<6;i++)Branch(new Vector2(R(0,n),R(0,n)),R(0,MathF.Tau),n*R(.48f,.91f),R(1.4f,3.2f),0);
+        return result;
     }
     internal static byte[][] Build()
     {
@@ -90,7 +118,7 @@ internal static class BlobTissueLibrary
         for(int layer=0;layer<Layers;layer++)
         {
             int n=Resolution,seed=73+layer*97;
-            var heights=new float[n*n];var shades=new float[n*n];var masks=new float[n*n];
+            var heights=new float[n*n];var shades=new float[n*n];var masks=new float[n*n];var vascular=layer==2?VesselNetwork(n,seed):Array.Empty<float>();
             for(int y=0;y<n;y++)for(int x=0;x<n;x++)
             {
                 float u=(x+.5f)/n,v=(y+.5f)/n;
@@ -115,7 +143,7 @@ internal static class BlobTissueLibrary
                 }
                 else if(layer==2) // thin sac membrane and vessels
                 {
-                    float veins=Vessels(u,v,seed);
+                    float veins=vascular[y*n+x];
                     h=.30f*broad+.12f*medium+.075f*veins+.018f*fine;
                     shade=.45f+broad*.32f-veins*.28f;mask=veins;
                 }

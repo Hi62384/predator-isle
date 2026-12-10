@@ -52,7 +52,8 @@ void vertex() {
 }
 #include "res://shaders/blob_regional_tissue.gdshaderinc"
 void fragment() {
-	vec3 p=tissue_position+surface_phase*tissue_unit*.38;
+	vec3 p=tissue_position*clamp(surface_scale,.65,1.55)+surface_phase*tissue_unit*.38;
+	vec3 px=dFdx(p),py=dFdy(p);
 	vec3 w=tissue_weights(tissue_rest_normal);
 	float sac=tissue_masks.x,root=tissue_masks.y,membrane=tissue_masks.z,cavity=tissue_masks.w;
 	float porous=anatomy_masks.x,armor=anatomy_masks.y,face=anatomy_masks.z,muscle=anatomy_masks.w;
@@ -73,25 +74,31 @@ void fragment() {
 	float pit=max(regional_fields.z,porous*.85)*(1.0-organ)*(1.0-face*.66);
 	float seam=regional_fields.w;
 	float strain_amount=clamp(tissue_strain*4.0,0.0,1.0);
-	TissueSample skin=tissue_sample(p,w,0.0,1.25);
-	TissueSample fiber=tissue_sample(p,w,1.0,1.15);
-	TissueSample thin=tissue_sample(p,w,2.0,.88);
-	TissueSample pust=tissue_sample(p,w,3.0,1.05);
-	TissueSample pores=tissue_sample(p,w,4.0,1.17);
-	TissueSample hard=tissue_sample(p,w,5.0,1.28);
 	float f=clamp(muscle*.95+root*.65+seam*.34,0.0,1.0)*(1.0-sac);
 	float thin_weight=clamp(max(sac,membrane)*.84+vascular*.23,0.0,1.0);
+	TissueSample skin=tissue_sample(p,w,0.0,1.25,px,py);
+	TissueSample fiber=skin,thin=skin,pust=skin,pores=skin,hard=skin;
+	fiber.pattern=0.0;thin.pattern=0.0;pust.pattern=0.0;pores.pattern=0.0;hard.pattern=0.0;
+	// Explicit pre-branch gradients retain correct mip filtering while skipping
+	// inactive overlays. Far meshes retain their base material silhouette.
+	float rich=smoothstep(.03,.45,detail_quality);
+	if(f>.035&&rich>.01)fiber=tissue_sample(p,w,1.0,1.15,px,py);
+	if(max(thin_weight,vascular)>.035&&rich>.01)thin=tissue_sample(p,w,2.0,.88,px,py);
+	if(boil>.035&&rich>.01)pust=tissue_sample(p,w,3.0,1.05,px,py);
+	if(pit>.035&&rich>.01)pores=tissue_sample(p,w,4.0,1.17,px,py);
+	if(armor>.035&&rich>.01)hard=tissue_sample(p,w,5.0,1.28,px,py);
+	f*=rich;boil*=rich;pit*=rich;armor*=rich;
 	vec3 slope=mix(skin.slope,fiber.slope,f);
 	float pigment=mix(skin.pigment,fiber.pigment,f);
-	slope=mix(slope,thin.slope,thin_weight);
-	pigment=mix(pigment,thin.pigment,thin_weight);
+	slope=mix(slope,thin.slope,thin_weight*rich);
+	pigment=mix(pigment,thin.pigment,thin_weight*rich);
 	slope=mix(slope,hard.slope,armor*.80);
 	pigment=mix(pigment,hard.pigment,armor*.80);
 	slope=mix(slope,pust.slope,boil*.72);
 	pigment=mix(pigment,pust.pigment,boil*.72);
 	slope=mix(slope,pores.slope,pit*.88);
 	pigment=mix(pigment,pores.pigment,pit*.85);
-	float vein=thin.pattern*vascular*(1.0-organ);
+	float vein=thin.pattern*vascular*(1.0-organ)*rich;
 	float boil_surface=pust.pattern*boil;
 	float pit_surface=pores.pattern*pit;
 	float bruise=clamp(seam*.40+boil*.26+vein*.55+skin.pattern*.13,0.0,1.0);

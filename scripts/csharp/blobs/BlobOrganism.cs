@@ -89,7 +89,9 @@ public partial class BlobOrganism : CharacterBody3D
         locomotion=Dna["locomotion"].AsString();var core=Dna["core_radii"].AsVector3();
         for(int cell=0;cell<3;cell++)foreach(double edge in new[]{-1.0,1.0}){var target=new Vector3(0,(float)(-core.Y*.85),(float)((cell-1.0)*core.Z*.45+edge*core.Z*.24));double best=double.PositiveInfinity;int selected=0;for(int i=0;i<vertices.Length;i++){double score=vertices[i].DistanceSquaredTo(target);if(score<best){best=score;selected=i;}}bodyContactRest.Add(vertices[selected]);}
         solver.configure(Dna,Rig,bodyMesh);tissueTexture=BlobTissueLibrary.Acquire();AddChild(body);body.Name="DeformableShell";
-        var coupled=EmptyGroup();var membranes=EmptyGroup();foreach(var value in appendages){var item=value.AsGodotDictionary();var f=item["feature"].AsGodotDictionary();Merge(f["tissue"].AsString()=="membrane"?membranes:coupled,item["mesh"].AsGodotDictionary());attachments.Add(new D{["feature"]=f});}
+        var coupledMeshes=new List<D>();var membraneMeshes=new List<D>();
+        foreach(var value in appendages){var item=value.AsGodotDictionary();var f=item["feature"].AsGodotDictionary();(f["tissue"].AsString()=="membrane"?membraneMeshes:coupledMeshes).Add(item["mesh"].AsGodotDictionary());attachments.Add(new D{["feature"]=f});}
+        using var coupled=MergeGroups(coupledMeshes);using var membranes=MergeGroups(membraneMeshes);
         var groups=new[]{bodyMesh,coupled,membranes};for(int index=0;index<groups.Length;index++){var group=groups[index];if(group["vertices"].AsVector3Array().Length==0)continue;var instance=MakeInstance(group,MakeMaterial(index==2));body.AddChild(instance);render_instances.Add(instance);}
         skeleton.Name="AnatomicalCage";body.AddChild(skeleton);var bones=Rig["bone_positions"].AsGodotArray();for(int i=0;i<bones.Count;i++){skeleton.AddBone($"mass_{i}");if(i>0)skeleton.SetBoneParent(i,0);var parent=i>0?bones[0].AsVector3():Vector3.Zero;skeleton.SetBoneRest(i,new Transform3D(Basis.Identity,bones[i].AsVector3()-parent));}skeleton.ResetBonePoses();
         foreach(var value in Rig["collision_proxies"].AsGodotArray().Take(5))
@@ -131,22 +133,34 @@ public partial class BlobOrganism : CharacterBody3D
         using var importer=new ImporterMesh();importer.AddSurface(Mesh.PrimitiveType.Triangles,arrays,new Godot.Collections.Array<A>(),lods,material,"anatomical_surface",flags);
         lod_count+=importer.GetSurfaceLodCount(0);var core=Dna["core_radii"].AsVector3();return new MeshInstance3D{Mesh=importer.GetMesh(),MaterialOverride=material,ExtraCullMargin=(float)(Math.Max(core.Y,core.Z)*1.5),LodBias=.8f};
     }
-    private static D EmptyGroup()=>new(){["vertices"]=Array.Empty<Vector3>(),["normals"]=Array.Empty<Vector3>(),["indices"]=Array.Empty<int>(),["colors"]=Array.Empty<Color>(),["uvs"]=Array.Empty<Vector2>(),["uvs2"]=Array.Empty<Vector2>(),["anchors"]=Array.Empty<float>(),["mechanics"]=Array.Empty<float>(),["binds"]=Array.Empty<float>(),["chain_binds"]=Array.Empty<float>(),["lod_medium"]=Array.Empty<int>(),["lod_far"]=Array.Empty<int>(),["regions"]=Array.Empty<float>()};
-    private static void Merge(D group,D mesh)
+    // Copy each native packed buffer once. Repeated Concat on the accumulated
+    // group was quadratic in appendage count and caused large temporary RAM spikes.
+    private static D MergeGroups(List<D> meshes)
     {
-        int offset=group["vertices"].AsVector3Array().Length;
-        foreach(string level in new[]{"lod_medium","lod_far"}){var indices=mesh.TryGetValue(level,out var reduced)?reduced.AsInt32Array():mesh["indices"].AsInt32Array();group[level]=group[level].AsInt32Array().Concat(indices.Select(i=>i+offset)).ToArray();}
-        foreach(string key in new[]{"vertices","normals"})group[key]=group[key].AsVector3Array().Concat(mesh[key].AsVector3Array()).ToArray();
-        group["colors"]=group["colors"].AsColorArray().Concat(mesh["colors"].AsColorArray()).ToArray();foreach(string key in new[]{"uvs","uvs2"})group[key]=group[key].AsVector2Array().Concat(mesh[key].AsVector2Array()).ToArray();foreach(string key in new[]{"anchors","mechanics","binds","chain_binds","regions"})group[key]=group[key].AsFloat32Array().Concat(mesh[key].AsFloat32Array()).ToArray();group["indices"]=group["indices"].AsInt32Array().Concat(mesh["indices"].AsInt32Array().Select(i=>i+offset)).ToArray();
+        var vertices=new List<Vector3>();var normals=new List<Vector3>();var colors=new List<Color>();
+        var uv=new List<Vector2>();var uv2=new List<Vector2>();var anchors=new List<float>();var mechanics=new List<float>();var binds=new List<float>();var chains=new List<float>();var regions=new List<float>();
+        var indices=new List<int>();var medium=new List<int>();var far=new List<int>();
+        foreach(var mesh in meshes)
+        {
+            int offset=vertices.Count;
+            vertices.AddRange(mesh["vertices"].AsVector3Array());normals.AddRange(mesh["normals"].AsVector3Array());colors.AddRange(mesh["colors"].AsColorArray());
+            uv.AddRange(mesh["uvs"].AsVector2Array());uv2.AddRange(mesh["uvs2"].AsVector2Array());
+            anchors.AddRange(mesh["anchors"].AsFloat32Array());mechanics.AddRange(mesh["mechanics"].AsFloat32Array());binds.AddRange(mesh["binds"].AsFloat32Array());chains.AddRange(mesh["chain_binds"].AsFloat32Array());regions.AddRange(mesh["regions"].AsFloat32Array());
+            var full=mesh["indices"].AsInt32Array();
+            foreach(int i in full)indices.Add(i+offset);
+            foreach(int i in mesh.TryGetValue("lod_medium",out var m)?m.AsInt32Array():full)medium.Add(i+offset);
+            foreach(int i in mesh.TryGetValue("lod_far",out var l)?l.AsInt32Array():full)far.Add(i+offset);
+        }
+        return new D{["vertices"]=vertices.ToArray(),["normals"]=normals.ToArray(),["colors"]=colors.ToArray(),["uvs"]=uv.ToArray(),["uvs2"]=uv2.ToArray(),["anchors"]=anchors.ToArray(),["mechanics"]=mechanics.ToArray(),["binds"]=binds.ToArray(),["chain_binds"]=chains.ToArray(),["regions"]=regions.ToArray(),["indices"]=indices.ToArray(),["lod_medium"]=medium.ToArray(),["lod_far"]=far.ToArray()};
     }
     public override void _Process(double delta)
     {
         if(anatomy.Count==0||!IsInstanceValid(body))return;
         var camera=GetViewport().GetCamera3D();
         float distance=camera is null?float.PositiveInfinity:camera.GlobalPosition.DistanceTo(GlobalPosition);
-        float detail=distance<24?1:distance<65?.48f:0;
+        float detail=1-Math.Clamp((distance-22)/48,0,1);
         solver.facial_detail=1-Math.Clamp((distance-32)/45,0,1);solver.secondary_detail=1-Math.Clamp((distance-32)/55,0,1);
-        if(detail!=materialDetail){materialDetail=detail;foreach(var material in materials)material.SetShaderParameter("detail_quality",detail);}
+        if(Math.Abs(detail-materialDetail)>.055f||detail==0&&materialDetail!=0||detail==1&&materialDetail!=1){materialDetail=detail;foreach(var material in materials)material.SetShaderParameter("detail_quality",detail);}
         livingEffects?.Update(distance);
         var contact=contactFeedback?.Update(delta,distance);
         biologicalAudio?.Update(distance,contact);

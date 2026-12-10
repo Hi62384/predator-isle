@@ -12,6 +12,7 @@ public partial class BlobSurfaceAttachments : RefCounted
     public D mesh {get;set;}=new();
     public double cell {get;set;}=.5;
     private readonly Dictionary<Vector3I,List<int>> _buckets=new();
+    private readonly HashSet<int> _visited=new();
     private Vector3[] _vertices=System.Array.Empty<Vector3>(),_normals=System.Array.Empty<Vector3>();
     private int[] _indices=System.Array.Empty<int>(),_owners=System.Array.Empty<int>();
     private Color[] _colors=System.Array.Empty<Color>();
@@ -29,20 +30,42 @@ public partial class BlobSurfaceAttachments : RefCounted
     }
     public D nearest(Vector3 point)
     {
-        var key=(Vector3I)(point/(float)cell).Floor();var candidates=new List<int>();var seen=new HashSet<int>();
-        foreach(int radius in new[]{1,2,3,5})
+        if(!point.IsFinite()||_indices.Length<3)return new D();
+        float width=(float)cell;var key=(Vector3I)(point/width).Floor();
+        _visited.Clear();float best=float.PositiveInfinity;int chosen=-1;var nearest=Vector3.Zero;
+        void Consider(int triangle)
         {
-            for(int z=-radius;z<=radius;z++)for(int y=-radius;y<=radius;y++)for(int x=-radius;x<=radius;x++)if(_buckets.TryGetValue(key+new Vector3I(x,y,z),out var bucket))foreach(int triangle in bucket)if(seen.Add(triangle))candidates.Add(triangle);
-            if(candidates.Count>8)break;
+            if(!_visited.Add(triangle))return;
+            int ia=_indices[triangle],ib=_indices[triangle+1],ic=_indices[triangle+2];
+            var a=_vertices[ia];var b=_vertices[ib];var c=_vertices[ic];
+            var outside=(a.Min(b).Min(c)-point).Max(point-a.Max(b).Max(c)).Max(Vector3.Zero);
+            if(outside.LengthSquared()>best)return;
+            var q=_closest_triangle(point,a,b,c);float distance=point.DistanceSquaredTo(q);
+            if(distance<best||distance==best&&triangle<chosen){best=distance;chosen=triangle;nearest=q;}
         }
-        double best=double.PositiveInfinity;var result=new D();
-        foreach(int triangle in candidates)
+        bool certified=false;
+        for(int radius=0;radius<=5;radius++)
         {
-            int ia=_indices[triangle],ib=_indices[triangle+1],ic=_indices[triangle+2];var a=_vertices[ia];var b=_vertices[ib];var c=_vertices[ic];var p=_closest_triangle(point,a,b,c);double distance=point.DistanceSquaredTo(p);if(distance>=best)continue;best=distance;
-            var w=barycentric(p,a,b,c);var color=_colors[ia]*w.X+_colors[ib]*w.Y+_colors[ic]*w.Z;var normal=(_normals[ia]*w.X+_normals[ib]*w.Y+_normals[ic]*w.Z).Normalized();
-            result=new D{["point"]=p,["normal"]=normal,["distance"]=Math.Sqrt(distance),["color"]=color,["tissue"]=(int)_uvs[ia].X,["owner"]=_owners[ia],["triangle"]=triangle,["weights"]=w};
+            for(int z=-radius;z<=radius;z++)for(int y=-radius;y<=radius;y++)for(int x=-radius;x<=radius;x++)
+            {
+                if(Math.Max(Math.Abs(x),Math.Max(Math.Abs(y),Math.Abs(z)))!=radius)continue;
+                if(_buckets.TryGetValue(key+new Vector3I(x,y,z),out var bucket))foreach(int triangle in bucket)Consider(triangle);
+            }
+            var lower=((Vector3)key-Vector3.One*radius)*width;
+            var upper=((Vector3)key+Vector3.One*(radius+1))*width;
+            var d=(point-lower).Min(upper-point);
+            float minimum=Math.Min(d.X,Math.Min(d.Y,d.Z));
+            if(chosen>=0&&best<=minimum*minimum){certified=true;break;}
         }
-        return result;
+        // A distant or sparse candidate must not silently choose a wrong seat.
+        if(!certified)for(int triangle=0;triangle<_indices.Length;triangle+=3)Consider(triangle);
+        if(chosen<0)return new D();
+        int ia=_indices[chosen],ib=_indices[chosen+1],ic=_indices[chosen+2];
+        var w=barycentric(nearest,_vertices[ia],_vertices[ib],_vertices[ic]);
+        var color=_colors[ia]*w.X+_colors[ib]*w.Y+_colors[ic]*w.Z;
+        var normal=(_normals[ia]*w.X+_normals[ib]*w.Y+_normals[ic]*w.Z).Normalized();
+        int dominant=w.X>=w.Y&&w.X>=w.Z?ia:w.Y>=w.Z?ib:ic;
+        return new D{["point"]=nearest,["normal"]=normal,["distance"]=Math.Sqrt(best),["color"]=color,["tissue"]=(int)_uvs[dominant].X,["owner"]=_owners[dominant],["triangle"]=chosen,["weights"]=w};
     }
     private float FaceOwnerWeight(D seat,int owner)
     {
