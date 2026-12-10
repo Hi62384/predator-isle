@@ -73,6 +73,7 @@ public partial class ChunkTerrain
         // The scene tree owns these nodes and frees their native resources.
         // These assignments release managed aliases; they do not free nodes.
         _water = null;
+        oceanBaseMaterial=oceanRefractedMaterial=null;
         previewSeams = null;
         ringDebugMap = null;
     }

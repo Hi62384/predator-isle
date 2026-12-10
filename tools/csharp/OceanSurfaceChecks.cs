@@ -54,6 +54,10 @@ internal static class OceanSurfaceChecks
         using var coast=new ShaderMaterial{Shader=coastShader};
         using var open=new ShaderMaterial{Shader=openShader};
         VerifySavedWorld(coast,require);
+        require(ChunkTerrain.UseOceanRefraction(2,false)&&ChunkTerrain.UseOceanRefraction(30,true)&&
+            !ChunkTerrain.UseOceanRefraction(30,false)&&!ChunkTerrain.UseOceanRefraction(82,true)&&
+            !ChunkTerrain.UseOceanRefraction(-4,true),
+            "Ocean refraction altitude hysteresis admitted distant/underground rendering.");
         var coastDetail=ChunkTerrain.BindOceanDetail(coast);
         var openDetail=ChunkTerrain.BindOceanDetail(open);
         require(coastDetail is not null&&openDetail==coastDetail,
@@ -344,6 +348,81 @@ internal static class OceanSurfaceChecks
             require(detailPixels>detailSamples/100,
                 $"Aerial ocean lost visible detail at the real rendering scale: {detailPixels}/{detailSamples}.");
             GD.Print($"OCEAN_AERIAL_DIAGNOSTICS detail={detailPixels}/{detailSamples},similar_at_primary_period={repeated}/{repeatSamples}");
+            // Exercise the real screen-color variant using a visibly marked
+            // opaque bed. A strength toggle isolates the refractive composite
+            // from wave geometry, foam and lighting changes.
+            D refractionMeasurements=new();
+            using var refractedShader=GD.Load<Shader>("res://shaders/coastal_ocean_refracted.gdshader");
+            using var refracted=new ShaderMaterial{Shader=refractedShader};
+            var detailTexture=ChunkTerrain.BindOceanDetail(refracted);
+            require(detailTexture==coastDetail,"Refraction did not share the ocean detail map.");
+            using var markedShader=new Shader{Code="""
+                shader_type spatial;
+                render_mode unshaded;
+                void fragment(){
+                    vec2 p=UV*100.0;
+                    float pattern=smoothstep(-.3,.3,sin(p.x*5.7+sin(p.y*1.3))+.65*sin(p.y*4.1));
+                    ALBEDO=mix(vec3(.19,.10,.045),vec3(.72,.53,.28),pattern);
+                }
+                """};
+            using var markedBed=new ShaderMaterial{Shader=markedShader};
+            try
+            {
+                bottom.Material=markedBed;
+                ground.Visible=true;
+                plane.Material=refracted;
+                viewport.Size=new Vector2I(Resolution,Resolution);
+                viewport.Scaling3DScale=1f;
+                camera.Projection=Camera3D.ProjectionType.Orthogonal;
+                camera.Size=60;camera.Far=200;
+                camera.Position=new Vector3(0,55,0);
+                camera.LookAt(Vector3.Zero,Vector3.Forward);
+                refracted.SetShaderParameter("ocean_span",2048f);
+                refracted.SetShaderParameter("wave_height",1f);
+                refracted.SetShaderParameter("wave_speed",1f);
+                refracted.SetShaderParameter("ocean_time_override",1.4f);
+                refracted.SetShaderParameter("coast_foam_strength",0f);
+                refracted.SetShaderParameter("coast_refraction_strength",0f);
+                using var noRefraction=await Capture();
+                refracted.SetShaderParameter("coast_refraction_strength",1f);
+                using var withRefraction=await Capture();
+                int refractionPixels=0,dryRefractionPixels=0;
+                for(int y=0;y<Resolution;y++)for(int x=0;x<Resolution;x++)
+                {
+                    var ray=camera.ProjectRayOrigin(new Vector2(x+.5f,y+.5f));
+                    var offset=ray-ground.GlobalPosition;
+                    float heightAt=ground.GlobalPosition.Y-
+                        (groundNormal.X*offset.X+groundNormal.Z*offset.Z)/groundNormal.Y;
+                    if(Difference(noRefraction.GetPixel(x,y),withRefraction.GetPixel(x,y))>.012f)
+                    {
+                        if(heightAt<-.18f)refractionPixels++;
+                        // Beyond the maximum wave crest no water can cover land.
+                        if(heightAt>1.3f)dryRefractionPixels++;
+                    }
+                }
+                require(refractionPixels>100&&dryRefractionPixels<=16,
+                    $"Refraction did not reveal a distorted submerged bed or changed dry land: wet={refractionPixels},dry={dryRefractionPixels}.");
+                string refractionFile=SaveCapture(withRefraction,"refraction-submerged-bed");
+                ground.Visible=false;
+                using var clearRefract=await Capture();
+                refracted.SetShaderParameter("coast_refraction_strength",0f);
+                using var clearUnrefract=await Capture();
+                int falseRefraction=0;
+                for(int y=0;y<Resolution;y++)for(int x=0;x<Resolution;x++)
+                    if(Difference(clearRefract.GetPixel(x,y),clearUnrefract.GetPixel(x,y))>.012f)falseRefraction++;
+                require(falseRefraction<=16,"Clear depth caused false background refraction.");
+                refractionMeasurements["wet_changed_pixels"]=refractionPixels;
+                refractionMeasurements["dry_changed_pixels"]=dryRefractionPixels;
+                refractionMeasurements["clear_depth_changed_pixels"]=falseRefraction;
+                refractionMeasurements["capture"]=refractionFile;
+            }
+            finally
+            {
+                plane.Material=coast;
+                bottom.Material=sand;
+                refracted.Shader=null;
+                markedBed.Shader=null;
+            }
             return new D
             {
                 ["renderer"]=RenderingServer.GetCurrentRenderingMethod(),["water_pixels"]=water,
@@ -360,6 +439,7 @@ internal static class OceanSurfaceChecks
                 ["aerial_visible_detail_samples"]=detailPixels,["aerial_total_samples"]=detailSamples,
                 ["aerial_similar_at_primary_tile_period"]=repeated,["aerial_period_samples"]=repeatSamples,
                 ["shore_capture"]=shoreFile,["aerial_capture"]=aerialFile,["high_altitude_capture"]=farFile,
+                ["refraction"]=refractionMeasurements,
                 ["shore_without_water"]=shoreBase,["shore_with_water"]=shoreWater,
                 ["aerial_without_water"]=aerialBase,["aerial_with_water"]=aerialWater,
                 ["scope"]="Native coverage and real-scale eye/aerial shader captures, with isolated viewport timings. Synthetic seabed and software renderer are not full-world art approval or hardware GPU performance evidence."

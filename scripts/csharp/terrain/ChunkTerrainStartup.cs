@@ -159,6 +159,34 @@ public partial class ChunkTerrain
     [ExportCategory("Ocean Rendering")]
     [Export] public bool ocean_shore_detail { get; set; } = true;
     [Export] public bool ocean_wave_geometry { get; set; } = true;
+    [Export] public bool ocean_refraction { get; set; } = true;
+    private ShaderMaterial? oceanBaseMaterial,oceanRefractedMaterial;
+
+    // Hysteresis prevents reassigning the material at the altitude boundary.
+    // Screen-color reads/copies do not exist in the far/headless shader.
+    internal static bool UseOceanRefraction(float altitude,bool alreadyActive)
+        => float.IsFinite(altitude)&&altitude>=-.5f&&altitude<=(alreadyActive?36f:24f);
+
+    private void SelectOceanMaterial(PlaneMesh plane,Vector3 eye)
+    {
+        if(oceanBaseMaterial is null||oceanRefractedMaterial is null)return;
+        bool active=plane.Material==oceanRefractedMaterial;
+        var selected=ocean_refraction&&ocean_shore_detail&&
+            UseOceanRefraction(eye.Y-(float)water_level,active)?oceanRefractedMaterial:oceanBaseMaterial;
+        if(plane.Material==selected)return;
+        selected.SetShaderParameter("ocean_span",plane.SubdivideWidth>0?plane.Size.X:0f);
+        // The active material receives every atomic cave mask publication.
+        // Before exchanging variants, copy the latest complete mask (or
+        // explicitly clear it), never reveal an obsolete cave exclusion.
+        if(oceanPublishedCells.Count>0&&oceanLandTexture is not null&&oceanLookupTexture is not null)
+        {
+            selected.SetShaderParameter("cave_ground_height",oceanLandTexture);
+            selected.SetShaderParameter("cave_ground_lookup",oceanLookupTexture);
+            selected.SetShaderParameter("cave_ground_lookup_size",oceanLookupTexture.GetWidth());
+        }
+        else selected.SetShaderParameter("cave_ground_lookup_size",0);
+        plane.Material=selected;
+    }
     // Preserve existing custom Water colors; opt into the literal old palette
     // when the configured colors are still the historical defaults.
     [Export] public bool ocean_use_legacy_palette { get; set; } = false;
@@ -212,6 +240,13 @@ public partial class ChunkTerrain
         var material=new ShaderMaterial{Shader=GD.Load<Shader>(ocean_shore_detail?"res://shaders/coastal_ocean.gdshader":"res://shaders/ocean.gdshader")};
         ApplyOceanAppearance(material,_settings_snapshot,ocean_use_legacy_palette);
         BindOceanDetail(material);
+        oceanBaseMaterial=material;
+        if(ocean_shore_detail&&ocean_refraction&&DisplayServer.GetName()!="headless")
+        {
+            oceanRefractedMaterial=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/coastal_ocean_refracted.gdshader")};
+            ApplyOceanAppearance(oceanRefractedMaterial,_settings_snapshot,ocean_use_legacy_palette);
+            BindOceanDetail(oceanRefractedMaterial);
+        }
         // Headless streaming and server-side checks need the canonical plane
         // and cave mask bindings, not 32,768 invisible render triangles.
         bool geometry=ocean_wave_geometry&&DisplayServer.GetName()!="headless";
@@ -249,6 +284,7 @@ public partial class ChunkTerrain
             if(plane.Material is ShaderMaterial material)
                 material.SetShaderParameter("ocean_span",plane.SubdivideWidth>0?span:0f);
         }
+        SelectOceanMaterial(plane,center);
         // Both one- and two-metre near grids remain world-aligned when
         // snapping on the two-metre lattice. Phase is always world anchored.
         float x=Mathf.Floor(center.X/OceanGridStep)*OceanGridStep;
