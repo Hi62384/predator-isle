@@ -305,9 +305,12 @@ public partial class SkyWeatherChecks : Node
         weather.SetProcess(false);
         try
         {
-            Require(weather.HasRenderSky && environment.Sky.SkyMaterial is ShaderMaterial, "Main scene does not use the atmospheric shader.");
-            var skyMaterial = (ShaderMaterial)environment.Sky.SkyMaterial;
-            Require((int)environment.Sky.RadianceSize == 1 && (int)environment.Sky.ProcessMode == 2,
+            var renderSky = environment.Sky
+                ?? throw new InvalidOperationException("Entering the graphical world did not initialize its sky.");
+            var skyMaterial = renderSky.SkyMaterial as ShaderMaterial
+                ?? throw new InvalidOperationException("Main scene does not use the atmospheric shader.");
+            Require(weather.HasRenderSky, "World weather does not own an active graphical sky.");
+            Require((int)renderSky.RadianceSize == 1 && (int)renderSky.ProcessMode == 2,
                 "Sky radiance budget changed from 64px incremental.");
             Require(weather.RadianceWrites == 1, "Initial reflection was not published exactly once.");
             for (int i = 0; i < 120; i++) weather._Process(0.25);
