@@ -150,7 +150,7 @@ public partial class CaveNetwork
             ["valid"]=false,["reason"]="no_admitted_dry_return_route",["tunnel_first"]=true};
         if(landing.Count==0){complete(Empty());yield break;}
 
-        D Extend(D parent,double direction,int index,double descent,bool branch)
+        D Extend(D parent,double direction,int index,double descent,bool branch,bool deep=false)
         {
             var a=parent["point"].AsVector3();var p=Xz(a);
             // Try a winding reach first, then a straight reach if its curved
@@ -158,10 +158,13 @@ public partial class CaveNetwork
             for(int attempt=0;attempt<10;attempt++)
             {
                 double turn=attempt==0?0:((attempt+1)/2)*(attempt%2==0?-1:1)*.43;
-                var axis=Dir(direction+turn);float length=(float)(150+R(82500+index*17+attempt)*90);
+                var axis=Dir(direction+turn);float length=(float)((deep?320:150)+R(82500+index*17+attempt)*(deep?140:90));
                 var q=p+axis*length;if(!Inside(q,60))continue;
-                if(nodes.Any(raw=>Xz(raw.AsGodotDictionary()["point"].AsVector3()).DistanceTo(q)<70))continue;
                 var target=Room(q,a.Y-descent, index);if(target.Count==0)continue;
+                var targetPoint=target["point"].AsVector3();
+                if(nodes.Any(raw=>{var n=raw.AsGodotDictionary();var v=n["point"].AsVector3();
+                    return Xz(v).DistanceTo(q)<70&&Math.Abs(v.Y-targetPoint.Y)<Math.Max(30,headroom+20);}))continue;
+                if(deep&&a.Y-targetPoint.Y<8)continue;
                 var mid=(p+q)*.5f+axis.Orthogonal()*(float)((R(83000+index*19+attempt)-.5)*length*.32);
                 var edge=Solve(parent,target,new[]{p,mid,q},false);
                 if(edge.Count==0)edge=Solve(parent,target,new[]{p,q},false);
@@ -192,7 +195,25 @@ public partial class CaveNetwork
             yield return "walkable-backbone-retry";
             var next=Extend(landing,heading+Math.PI*.5,nodes.Count,8,false);
             if(next.Count==0){complete(Empty());yield break;}
-            spine.Add(next);
+            spine.Add(next);previous=next;
+        }
+        // A small cohort keeps growing downward across vertically separated
+        // levels. This uses the same slope admission and world-depth bounds
+        // instead of a shaft or a required jump. Stop at a bounded budget.
+        if(R(84400)<.10)
+        {
+            int deeper=12+(int)(R(84401)*16);
+            for(int i=0;i<deeper;i++)
+            {
+                yield return "walkable-deep-backbone";
+                var at=Xz(previous["point"].AsVector3());var toward=center-at;
+                if(!Inside(at+Dir(heading)*400,90)&&toward.LengthSquared()>1)
+                    heading=Math.Atan2(toward.Y,toward.X);
+                var next=Extend(previous,heading+(R(84500+i)-.5)*1.1,nodes.Count,32+R(84600+i)*13,false,true);
+                if(next.Count==0)break;
+                var delta=next["point"].AsVector3()-previous["point"].AsVector3();heading=Math.Atan2(delta.Z,delta.X);
+                previous=next;spine.Add(next);
+            }
         }
         int branches=Math.Min(spine.Count,1+(int)Math.Round(BranchDensity*2));
         var sideRooms=new List<D>();
@@ -222,6 +243,43 @@ public partial class CaveNetwork
             }
         }
 
+        // Additional mouths are a bounded opportunity, not a requirement to
+        // punch holes through the terrain. Prefer joining a shallow existing
+        // chamber and keep each approach separated from the original mouth.
+        for(int extra=1;extra<Math.Min(3,EntrancesPerRegion);extra++)
+        {
+            if(R(85500+extra)>.65)continue;
+            yield return "walkable-extra-entrance";
+            bool added=false;
+            foreach(var target in spine.Concat(sideRooms).OrderBy(n=>Number(n,"local_depth_m")).Take(4))
+            {
+                var destination=target["point"].AsVector3();var q=Xz(destination);
+                for(int attempt=0;attempt<8;attempt++)
+                {
+                    var axis=Dir(R(85520+extra)*Math.Tau+attempt*Math.Tau/8);
+                    var p=q-axis*(float)(250+R(85540+extra*8+attempt)*100);
+                    if(!Inside(p,100)||!Dry(p,10)||nodes.Any(raw=>{
+                        var n=raw.AsGodotDictionary();return Get(n,"level",0).AsInt32()<0&&
+                            Xz(n["point"].AsVector3()).DistanceTo(p)<150;}))continue;
+                    var side=axis.Orthogonal();double ground=H(p),lip=ground,high=ground;
+                    foreach(float lane in new[]{-1f,-.5f,.5f,1f})
+                    {
+                        double h=H(p+side*(float)(half_width+2)*lane);lip=Math.Min(lip,h);high=Math.Max(high,h);
+                    }
+                    if(!double.IsFinite(lip)||high-lip>3||ground-lip>.8||
+                        Math.Abs(H(p-axis*8)-lip)>2||!Dry(p-axis*8,6))continue;
+                    var entry=new D{["id"]=Id("entrance",extra),["point"]=new Vector3(p.X,(float)(lip-.05),p.Y),
+                        ["level"]=-1,["surface_height"]=ground,["inward_direction"]=axis,["mandatory"]=true,
+                        ["entrance_type"]="walkable_tunnel"};
+                    var access=Solve(entry,target,new[]{p,q},true);
+                    if(access.Count==0)continue;
+                    access["entrance_type"]="walkable_tunnel";
+                    Add(entry,access);entrances.Add(entry["id"]);added=true;break;
+                }
+                if(added)break;
+            }
+        }
+
         // Optional secondary collapse: not the entrance used by the walking
         // graph. Only connect a pit to a side chamber already reached by a
         // graded tunnel. A player at its base can leave by the normal route.
@@ -239,11 +297,16 @@ public partial class CaveNetwork
                 bool dry=true;
                 for(int k=0;k<12;k++)if(!Dry(top+Dir(k*Math.Tau/12)*(radius+8),8)||!Dry(p+Dir(k*Math.Tau/12)*(radius+8),8)){dry=false;break;}
                 if(!dry||!Dry(top,8)||!Dry(p,8))continue;
-                var lower=floor+Vector3.Up*vertical;
+                // Geological deformation can move a small shaft by several
+                // metres. Map its intended axis into field space and verify
+                // the entire shaft in the real scalar before admitting it.
+                var lower=floor+Vector3.Up*5;
                 var upper=new Vector3(top.X,(float)topHeight+4,top.Y);
                 var middle=lower.Lerp(upper,.55f);
-                var first=new CaveErosionPlan.Volume(lower,middle,radius*.85f,vertical,default,1);
-                var second=new CaveErosionPlan.Volume(middle,upper,radius,vertical,default,1);
+                uint geologySeed=CaveGeologicalSurface.FoldSeed(seed_id);
+                Vector3 Warp(Vector3 point)=>CaveGeologicalSurface.Warp(point,geologySeed,true);
+                var first=new CaveErosionPlan.Volume(Warp(lower),Warp(middle),radius*.85f,vertical,default,1);
+                var second=new CaveErosionPlan.Volume(first.B,Warp(upper),radius,vertical,default,1);
                 if(!CaveField.FitsSpatialIndex(first.A,first.B,new(radius*.85f,vertical),7,8)||
                    !CaveField.FitsSpatialIndex(second.A,second.B,new(radius,vertical),7,8))continue;
                 var bounds=first.Bounds.Merge(second.Bounds).Grow(CaveGeologicalSurface.AxisBound+4);
@@ -258,6 +321,15 @@ public partial class CaveNetwork
                 if(nodes.Any(raw=>{var n=raw.AsGodotDictionary();var v=n["point"].AsVector3();
                     return n["id"].AsString()!=room["id"].AsString()&&
                     Xz(v).DistanceTo(top)<radius+30&&v.Y>=floor.Y-4&&v.Y<=upper.Y+8;}))continue;
+                using var shaft=new CaveField{height=height,maximum_depth=max_depth,minimum_roof=minimum_roof,
+                    opening_rock_cover=0,GeologicalSeed=geologySeed,StratigraphyEnabled=true};
+                if(!shaft.append_feature(first.A,first.B,new(radius*.85f,vertical),7,8)||
+                    !shaft.append_feature(second.A,second.B,new(radius,vertical),7,8))continue;
+                bool connected=shaft.sample(floor+Vector3.Up*2)<-1&&shaft.sample(lip-Vector3.Up*2)<-1;
+                int probes=Math.Max(2,(int)Math.Ceiling(lower.DistanceTo(upper)/2));
+                for(int probe=0;connected&&probe<=probes;probe++)
+                    connected=shaft.sample(lower.Lerp(upper,(float)probe/probes))<-.5;
+                if(!connected)continue;
                 foreach(var v in new[]{first,second})volumes.Add(new D{["a"]=v.A,["b"]=v.B,["radius"]=v.Radius,
                     ["height"]=v.Height,["kind"]=7,["parent"]=room["id"],["material_cell"]=default(Vector3I),
                     ["erosion"]=1.0,["hydraulic_exchange"]=false});
