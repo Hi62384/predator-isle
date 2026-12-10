@@ -40,6 +40,16 @@ public partial class BlobOrganism : CharacterBody3D
     public Node? terrain{get;set;}
     public bool travel_enabled{get;set;}
     public bool simulation_enabled{get;set;}=true;
+    public bool effects_enabled{get;set;}=true;
+    public bool biological_audio_enabled{get;set;}=true;
+    public int contact_effect_count=>contactFeedback?.ActiveDrops??0;
+    internal BlobContactFeedback? ContactFeedback=>contactFeedback;
+    private BlobContactFeedback? contactFeedback;
+    private BlobBiologicalAudio? biologicalAudio;
+    private double poseUploadAccumulator;
+    public int biological_emitters=>livingEffects?.ActiveCount??0;
+    private BlobLivingEffects? livingEffects;
+    private float materialDetail=1;
     public bool debug_circulation{get;set;}
     public double phase{get;set;}
     public double roll_angle{get;set;}
@@ -57,7 +67,7 @@ public partial class BlobOrganism : CharacterBody3D
         ShadingMode=BaseMaterial3D.ShadingModeEnum.Unshaded,
         VertexColorUseAsAlbedo=true
     };
-    private readonly List<int> bodyVertexIds=new();
+    private readonly List<Vector3> bodyContactRest=new();
     private readonly Dictionary<int,Vector3> bodyGrips=new();
     private readonly List<CollisionShape3D> collisionNodes=new();
     private readonly BlobCurveFrames Frames=new();
@@ -75,7 +85,7 @@ public partial class BlobOrganism : CharacterBody3D
             var volumes=new A();Rig["obstacle_volumes"]=volumes;foreach(var value in features){var f=value.AsGodotDictionary();var radii=f["radii"].AsVector3();if(f.ContainsKey("points")||f["subtract"].AsBool()||radii[(int)radii.MaxAxisIndex()]<Dna["size"].AsDouble()*.18)continue;volumes.Add(new D{["center"]=f["center"],["radii"]=radii,["basis"]=(f.TryGetValue("inverse_basis",out var basis)?basis.AsBasis():Basis.Identity).Transposed(),["feature_id"]=f["id"]});}
         }
         locomotion=Dna["locomotion"].AsString();var core=Dna["core_radii"].AsVector3();
-        for(int cell=0;cell<3;cell++)foreach(double edge in new[]{-1.0,1.0}){var target=new Vector3(0,(float)(-core.Y*.85),(float)((cell-1.0)*core.Z*.45+edge*core.Z*.24));double best=double.PositiveInfinity;int selected=0;for(int i=0;i<vertices.Length;i++){double score=vertices[i].DistanceSquaredTo(target);if(score<best){best=score;selected=i;}}bodyVertexIds.Add(selected);}
+        for(int cell=0;cell<3;cell++)foreach(double edge in new[]{-1.0,1.0}){var target=new Vector3(0,(float)(-core.Y*.85),(float)((cell-1.0)*core.Z*.45+edge*core.Z*.24));double best=double.PositiveInfinity;int selected=0;for(int i=0;i<vertices.Length;i++){double score=vertices[i].DistanceSquaredTo(target);if(score<best){best=score;selected=i;}}bodyContactRest.Add(vertices[selected]);}
         solver.configure(Dna,Rig,bodyMesh);AddChild(body);body.Name="DeformableShell";
         var coupled=EmptyGroup();var membranes=EmptyGroup();foreach(var value in appendages){var item=value.AsGodotDictionary();var f=item["feature"].AsGodotDictionary();Merge(f["tissue"].AsString()=="membrane"?membranes:coupled,item["mesh"].AsGodotDictionary());attachments.Add(new D{["feature"]=f});}
         var groups=new[]{bodyMesh,coupled,membranes};for(int index=0;index<groups.Length;index++){var group=groups[index];if(group["vertices"].AsVector3Array().Length==0)continue;var instance=MakeInstance(group,MakeMaterial(index==2));body.AddChild(instance);render_instances.Add(instance);}
@@ -93,6 +103,12 @@ public partial class BlobOrganism : CharacterBody3D
         SetMeta("blob_dna",Dna);SetMeta("blob_rig",Rig);AddChild(debugMesh);
         if(!Dna.ContainsKey("roll_compatibility"))Dna["roll_compatibility"]=features.Any(v=>v.AsGodotDictionary()["feature_type"].AsString()=="embedded_face")?.28:Rig["chains"].AsGodotArray().Any(v=>v.AsGodotDictionary()["kind"].AsString()=="leg")?.5:1.0;
         contacts.configure(this,Rig["chains"].AsGodotArray());set_locomotion(locomotion);UpdateUniforms();
+        if(anatomy["stages"].AsGodotArray()[^1].AsGodotDictionary()["pass"].AsInt32()==7)
+        {
+            livingEffects=new BlobLivingEffects(this,bodyMesh);
+            contactFeedback=new BlobContactFeedback(this);
+            biologicalAudio=new BlobBiologicalAudio(this,BlobLivingEffects.SelectAnchors(bodyMesh));
+        }
     }
     private ShaderMaterial MakeMaterial(bool membrane)
     {
@@ -103,16 +119,39 @@ public partial class BlobOrganism : CharacterBody3D
     {
         var arrays=new A();arrays.Resize((int)Mesh.ArrayType.Max);foreach(var pair in new[]{("vertices",Mesh.ArrayType.Vertex),("normals",Mesh.ArrayType.Normal),("indices",Mesh.ArrayType.Index),("colors",Mesh.ArrayType.Color),("uvs",Mesh.ArrayType.TexUV),("uvs2",Mesh.ArrayType.TexUV2),("anchors",Mesh.ArrayType.Custom0),("binds",Mesh.ArrayType.Custom1),("chain_binds",Mesh.ArrayType.Custom2)})arrays[(int)pair.Item2]=data[pair.Item1];
         ulong flags=((ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)Mesh.ArrayFormat.FormatCustom0Shift)|((ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)Mesh.ArrayFormat.FormatCustom1Shift)|((ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)Mesh.ArrayFormat.FormatCustom2Shift);
-        using var importer=new ImporterMesh();importer.AddSurface(Mesh.PrimitiveType.Triangles,arrays,new Godot.Collections.Array<A>(),new D(),material,"anatomical_surface",flags);
-        // Simplified LODs remain withheld until deformation attributes can be certified.
+        var lods=new D();var indices=data["indices"].AsInt32Array();int previous=indices.Length;
+        foreach(var level in new[]{("lod_medium",.045f),("lod_far",.14f)})
+        {
+            if(!data.TryGetValue(level.Item1,out var value))continue;var reduced=value.AsInt32Array();
+            if(reduced.Length>0&&reduced.Length<previous){lods[level.Item2]=reduced;previous=reduced.Length;}
+        }
+        using var importer=new ImporterMesh();importer.AddSurface(Mesh.PrimitiveType.Triangles,arrays,new Godot.Collections.Array<A>(),lods,material,"anatomical_surface",flags);
         lod_count+=importer.GetSurfaceLodCount(0);var core=Dna["core_radii"].AsVector3();return new MeshInstance3D{Mesh=importer.GetMesh(),MaterialOverride=material,ExtraCullMargin=(float)(Math.Max(core.Y,core.Z)*1.5),LodBias=.8f};
     }
-    private static D EmptyGroup()=>new(){["vertices"]=Array.Empty<Vector3>(),["normals"]=Array.Empty<Vector3>(),["indices"]=Array.Empty<int>(),["colors"]=Array.Empty<Color>(),["uvs"]=Array.Empty<Vector2>(),["uvs2"]=Array.Empty<Vector2>(),["anchors"]=Array.Empty<float>(),["mechanics"]=Array.Empty<float>(),["binds"]=Array.Empty<float>(),["chain_binds"]=Array.Empty<float>()};
+    private static D EmptyGroup()=>new(){["vertices"]=Array.Empty<Vector3>(),["normals"]=Array.Empty<Vector3>(),["indices"]=Array.Empty<int>(),["colors"]=Array.Empty<Color>(),["uvs"]=Array.Empty<Vector2>(),["uvs2"]=Array.Empty<Vector2>(),["anchors"]=Array.Empty<float>(),["mechanics"]=Array.Empty<float>(),["binds"]=Array.Empty<float>(),["chain_binds"]=Array.Empty<float>(),["lod_medium"]=Array.Empty<int>(),["lod_far"]=Array.Empty<int>()};
     private static void Merge(D group,D mesh)
     {
         int offset=group["vertices"].AsVector3Array().Length;
+        foreach(string level in new[]{"lod_medium","lod_far"}){var indices=mesh.TryGetValue(level,out var reduced)?reduced.AsInt32Array():mesh["indices"].AsInt32Array();group[level]=group[level].AsInt32Array().Concat(indices.Select(i=>i+offset)).ToArray();}
         foreach(string key in new[]{"vertices","normals"})group[key]=group[key].AsVector3Array().Concat(mesh[key].AsVector3Array()).ToArray();
         group["colors"]=group["colors"].AsColorArray().Concat(mesh["colors"].AsColorArray()).ToArray();foreach(string key in new[]{"uvs","uvs2"})group[key]=group[key].AsVector2Array().Concat(mesh[key].AsVector2Array()).ToArray();foreach(string key in new[]{"anchors","mechanics","binds","chain_binds"})group[key]=group[key].AsFloat32Array().Concat(mesh[key].AsFloat32Array()).ToArray();group["indices"]=group["indices"].AsInt32Array().Concat(mesh["indices"].AsInt32Array().Select(i=>i+offset)).ToArray();
+    }
+    public override void _Process(double delta)
+    {
+        if(anatomy.Count==0||!IsInstanceValid(body))return;
+        var camera=GetViewport().GetCamera3D();
+        float distance=camera is null?float.PositiveInfinity:camera.GlobalPosition.DistanceTo(GlobalPosition);
+        float detail=distance<24?1:distance<65?.48f:0;
+        solver.facial_detail=1-Math.Clamp((distance-32)/45,0,1);solver.secondary_detail=1-Math.Clamp((distance-32)/55,0,1);
+        if(detail!=materialDetail){materialDetail=detail;foreach(var material in materials)material.SetShaderParameter("detail_quality",detail);}
+        livingEffects?.Update(distance);
+        var contact=contactFeedback?.Update(delta,distance);
+        biologicalAudio?.Update(distance,contact);
+    }
+    public override void _ExitTree()
+    {
+        livingEffects?.Release();livingEffects=null;contactFeedback?.Release();contactFeedback=null;
+        biologicalAudio?.Release();biologicalAudio=null;
     }
     public override void _PhysicsProcess(double delta){if(simulation_enabled&&!rest_pose_enabled)simulate(delta);}
     public void simulate(double delta)
@@ -133,7 +172,7 @@ public partial class BlobOrganism : CharacterBody3D
         solver.advance_distance(distance);solver._solve_support(0,false);phase=solver.phase;roll_angle=solver.circulation;contacts.gait_enabled=gait_enabled;contacts.secondary_enabled=solver.secondary_enabled;contacts.step(dt,locomotion,steering,solver.current_speed);
         int cycles=contacts.chains.Sum(c=>c.AsGodotDictionary()["cycles"].AsInt32());if(cycles>lastCycles)stallTime=0;else if(travel_enabled&&gait_enabled&&Math.Abs(speed)>.2&&Is(locomotion,"vine","limb","drag","multicontact"))stallTime+=dt;if(!gait_enabled)stallTime=0;lastCycles=cycles;
         if(stallTime>1.8){string previousMode=locomotion;set_locomotion("contractile");gait_fallback_reason=$"{previousMode.Capitalize()} could not establish a safe grip; using contraction";}
-        UpdateUniforms();var bones=Rig["bone_positions"].AsGodotArray();for(int i=0;i<skeleton.GetBoneCount();i++){var parent=i>0?solver.map_point(bones[0].AsVector3()):Vector3.Zero;skeleton.SetBonePosePosition(i,solver.map_point(bones[i].AsVector3())-parent);}var proxies=Rig["collision_proxies"].AsGodotArray();for(int i=0;i<collisionNodes.Count;i++)collisionNodes[i].Position=solver.map_point(proxies[i].AsGodotDictionary()["center"].AsVector3())+Vector3.Up*(float)solver.height;DrawDebug();last_simulation_usec=Time.GetTicksUsec()-started;
+        poseUploadAccumulator+=dt;double uploadInterval=materialDetail>=.9f?0:materialDetail>.1f?1.0/30:1.0/15;if(!simulation_enabled||poseUploadAccumulator>=uploadInterval||debug_contacts){UpdateUniforms();poseUploadAccumulator=0;}var bones=Rig["bone_positions"].AsGodotArray();for(int i=0;i<skeleton.GetBoneCount();i++){var parent=i>0?solver.map_point(bones[0].AsVector3()):Vector3.Zero;skeleton.SetBonePosePosition(i,solver.map_point(bones[i].AsVector3())-parent);}var proxies=Rig["collision_proxies"].AsGodotArray();for(int i=0;i<collisionNodes.Count;i++)collisionNodes[i].Position=solver.map_point(proxies[i].AsGodotDictionary()["center"].AsVector3())+Vector3.Up*(float)solver.height;DrawDebug();last_simulation_usec=Time.GetTicksUsec()-started;
     }
     private void SampleGround()
     {
@@ -142,13 +181,13 @@ public partial class BlobOrganism : CharacterBody3D
     }
     public void UpdateUniforms()
     {
-        var p=body.Position;p.Y=(float)(rest_pose_enabled?rest_height:solver.height);body.Position=p;var uniforms=solver.uniforms();uniforms.Merge(contacts.uniforms(),true);foreach(var material in materials){foreach(var pair in uniforms)material.SetShaderParameter(pair.Key.AsStringName(),pair.Value);material.SetShaderParameter("debug_circulation",debug_circulation);material.SetShaderParameter("debug_features",debug_features);material.SetShaderParameter("debug_strain",debug_strain);material.SetShaderParameter("rest_pose",rest_pose_enabled);}
+        var p=body.Position;p.Y=(float)(rest_pose_enabled?rest_height:solver.height);body.Position=p;var uniforms=solver.uniforms();uniforms.Merge(contacts.uniforms(),true);foreach(var material in materials){foreach(var pair in uniforms)material.SetShaderParameter(pair.Key.AsStringName(),pair.Value);material.SetShaderParameter("debug_circulation",debug_circulation);material.SetShaderParameter("debug_features",debug_features);material.SetShaderParameter("debug_strain",debug_strain);material.SetShaderParameter("rest_pose",rest_pose_enabled);if(material.Shader?.ResourcePath.EndsWith("/blob_organism.gdshader",StringComparison.Ordinal)==true){material.SetShaderParameter("biology_time",solver.phase);material.SetShaderParameter("biology_idle",solver.idle_enabled);}}
     }
     public void _update_uniforms()=>UpdateUniforms();
     public Vector3 attachment_position(int featureId)
     {
         var features=anatomy["features"].AsGodotArray();var f=features[featureId].AsGodotDictionary();var ids=Rig["chain_ids"].AsGodotDictionary();int id=featureId;
-        for(int steps=0;id>=0;steps++){if(id>=features.Count||steps>=features.Count)throw new ArgumentException("Anatomical attachments require an acyclic hierarchy.");if(ids.TryGetValue(id,out var chainId)){var c=contacts.chains[chainId.AsInt32()].AsGodotDictionary();var points=c["points"].AsVector3Array();if(id==featureId)return points[0];if(Is(f["feature_type"].AsString(),"sensory_bulb","gripping_digit"))return points[^1];return Frames.point(points,f.TryGetValue("parent_along",out var along)?along.AsDouble():.5);}id=features[id].AsGodotDictionary()["parent"].AsInt32();}return GlobalPosition+Vector3.Up*(float)solver.height+solver.map_point(f["center"].AsVector3());
+        for(int steps=0;id>=0;steps++){if(id>=features.Count||steps>=features.Count)throw new ArgumentException("Anatomical attachments require an acyclic hierarchy.");if(ids.TryGetValue(id,out var chainId)){var c=contacts.chains[chainId.AsInt32()].AsGodotDictionary();var points=c["points"].AsVector3Array();if(id==featureId)return points[0];if(Is(f["feature_type"].AsString(),"sensory_bulb","gripping_digit","gripping_palm"))return points[^1];return Frames.point(points,f.TryGetValue("parent_along",out var along)?along.AsDouble():.5);}id=features[id].AsGodotDictionary()["parent"].AsInt32();}return GlobalPosition+Vector3.Up*(float)solver.height+solver.map_point(f["center"].AsVector3());
     }
     public void set_locomotion(string mode)
     {
@@ -168,7 +207,7 @@ public partial class BlobOrganism : CharacterBody3D
     }
     private Vector3[] BodyContactPoints()
     {
-        var mesh=anatomy["body"].AsGodotDictionary();var vertices=mesh["vertices"].AsVector3Array();var binds=mesh["binds"].AsFloat32Array();return bodyVertexIds.Select(i=>solver.map_bound(vertices[i],(int)binds[i*4]-1,binds[i*4+1])+Vector3.Up*(float)solver.height).ToArray();
+        return bodyContactRest.Select(p=>solver.map_point(p)+Vector3.Up*(float)solver.height).ToArray();
     }
     private Vector3 BodyContactDrive(Vector3[] previous)
     {
@@ -184,7 +223,7 @@ public partial class BlobOrganism : CharacterBody3D
     {
         try
         {
-            if(token!=seek_token||!IsInsideTree()||IsQueuedForDeletion())return;simulation_enabled=false;rest_pose_enabled=false;GlobalTransform=initial_transform;solver=new BlobSurfaceCirculation();solver.configure(Dna,Rig,anatomy["body"].AsGodotDictionary());contacts=new BlobAppendageContacts();contacts.configure(this,Rig["chains"].AsGodotArray());strokeTime=0;rearLag=0;rearLagVelocity=0;bodyGrips.Clear();phase=0;roll_angle=0;stallTime=0;lastCycles=0;set_locomotion(locomotion);
+            if(token!=seek_token||!IsInsideTree()||IsQueuedForDeletion())return;simulation_enabled=false;rest_pose_enabled=false;contactFeedback?.Reset();biologicalAudio?.Stop();livingEffects?.Release();GlobalTransform=initial_transform;solver=new BlobSurfaceCirculation();solver.configure(Dna,Rig,anatomy["body"].AsGodotDictionary());contacts=new BlobAppendageContacts();contacts.configure(this,Rig["chains"].AsGodotArray());strokeTime=0;rearLag=0;rearLagVelocity=0;bodyGrips.Clear();phase=0;roll_angle=0;stallTime=0;lastCycles=0;set_locomotion(locomotion);
             for(int frame=0;frame<(int)Math.Ceiling(Math.Clamp(seconds,0,12)*30);frame++){if(token!=seek_token||!IsInstanceValid(this)||IsQueuedForDeletion())return;simulate(1.0/30);if(frame%8==0)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);}if(token==seek_token&&IsInstanceValid(this)&&!IsQueuedForDeletion())UpdateUniforms();
         }
         catch(Exception error){if(IsInstanceValid(this)&&!IsQueuedForDeletion()){simulation_enabled=false;GD.PushError("Organism replay stopped: "+error.Message);}}

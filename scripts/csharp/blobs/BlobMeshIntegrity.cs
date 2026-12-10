@@ -9,7 +9,7 @@ namespace PredatorIsle.Blobs;
 /// <summary>Actual-triangle manifold cleanup and deformation limits; repairs retain authored vertex positions.</summary>
 public partial class BlobMeshIntegrity : RefCounted
 {
-    private static readonly string[] Attributes={"vertices","normals","colors","uvs","uvs2","feature_ids","anchors","mechanics","binds","chain_binds"};
+    private static readonly string[] Attributes={"vertices","normals","colors","uvs","uvs2","feature_ids","anchors","mechanics","binds","chain_binds","sheet_params","sheet_offsets"};
     private static int Stride(string name)=>name is "anchors" or "mechanics" or "binds" or "chain_binds"?4:1;
     private static Vector2I Key(int a,int b)=>new(Math.Min(a,b),Math.Max(a,b));
     private static Vector2I[] Edges(int a,int b,int c)=>new[]{new Vector2I(a,b),new Vector2I(b,c),new Vector2I(c,a)};

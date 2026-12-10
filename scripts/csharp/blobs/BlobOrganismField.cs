@@ -40,7 +40,7 @@ public partial class BlobOrganismPipeline
     }
     public void _orient(int id,Vector3 normal)
     {
-        var side=Vector3.Up.Cross(normal).Normalized();if(side.LengthSquared()<.1)side=Vector3.Right;var frame=new Basis(side,normal.Cross(side).Normalized(),normal);var f=features[id].AsGodotDictionary();var radii=V(f,"radii");f["inverse_basis"]=frame.Transposed();var extent=frame.X.Abs()*radii.X+frame.Y.Abs()*radii.Y+frame.Z.Abs()*radii.Z;f["bounds"]=new Aabb(V(f,"center")-extent,extent*2);
+        var side=Vector3.Up.Cross(normal).Normalized();if(side.LengthSquared()<.1)side=Vector3.Right;var f=features[id].AsGodotDictionary();if(f.TryGetValue("face_roll",out var roll))side=side.Rotated(normal,roll.AsSingle());var frame=new Basis(side,normal.Cross(side).Normalized(),normal);var radii=V(f,"radii");f["inverse_basis"]=frame.Transposed();var extent=frame.X.Abs()*radii.X+frame.Y.Abs()*radii.Y+frame.Z.Abs()*radii.Z;f["bounds"]=new Aabb(V(f,"center")-extent,extent*2);
     }
     public Vector3 _surface(Vector3 normal)
     {
@@ -82,27 +82,32 @@ public partial class BlobOrganismPipeline
     private void Attribute(D mesh,bool materials)
     {
         var vertices=mesh["vertices"].AsVector3Array();var colors=new Color[vertices.Length];var uvs=new Vector2[vertices.Length];var uvs2=new Vector2[vertices.Length];var anchors=new float[vertices.Length*4];var mechanics=new float[vertices.Length*4];var owners=new int[vertices.Length];
-        var primitives=visualField!.All;
         var palette=Tissues.Select(TissueColor).ToArray();
         var stiffness=Tissues.Select(Stiffness).ToArray();
         float wetness=(float)N(dna,"wetness");
         for(int i=0;i<vertices.Length;i++)
         {
             if((i&255)==0&&Cancelled())return;
-            var p=vertices[i];float nearest=float.PositiveInfinity,second=float.PositiveInfinity;
-            var owner=primitives[0];var other=owner;
-            foreach(var primitive in primitives)
-            {
-                float distance=Math.Abs(primitive.Distance(p))*(primitive.Subtract?.88f:1);
-                if(distance<nearest){second=nearest;other=owner;nearest=distance;owner=primitive;}
-                else if(distance<second){second=distance;other=primitive;}
-            }
+            var p=vertices[i];var (owner,other,nearest,second)=visualField!.Owners(p);
             float blend=(float)Math.Clamp(.5-(second-nearest)/Math.Max(Size*.16,.001),0,.5);
             int tissue=Math.Max(0,owner.Tissue),otherTissue=Math.Max(0,other.Tissue);
             var color=palette[tissue].Lerp(palette[otherTissue],blend);
-            if(materials&&owner.Face is BlobFaceShape face)color=face.Pigment(owner.Local(p),color);
+            // Facial material masks are evaluated in the same coordinates as the geometry.
+            // The shader decodes categorical vertex IDs before raster interpolation.
+            int surfaceTissue=tissue,underTissue=otherTissue;float surfaceBlend=blend;
+            if(materials&&owner.Face is BlobFaceShape face)
+            {
+                var q=owner.Local(p);color=face.Pigment(q,color);
+                var masks=face.WetOrganMasks(q);
+                float strength=Math.Max(masks.X,masks.Y)*(1-blend);
+                if(strength>.08f)
+                {
+                    surfaceTissue=masks.X>masks.Y?11:12;
+                    underTissue=tissue;surfaceBlend=1-strength;
+                }
+            }
             colors[i]=materials?color:new Color(.36f,.32f,.26f);
-            uvs[i]=new Vector2(tissue,wetness);uvs2[i]=new Vector2(otherTissue,blend);
+            uvs[i]=new Vector2(surfaceTissue,wetness);uvs2[i]=new Vector2(underTissue,surfaceBlend);
             owners[i]=owner.Id;var center=owner.Center;
             anchors[i*4]=center.X;anchors[i*4+1]=center.Y;anchors[i*4+2]=center.Z;mechanics[i*4]=(float)stiffness[tissue];
         }
@@ -110,7 +115,29 @@ public partial class BlobOrganismPipeline
     }
     private Color TissueColor(string tissue)
     {
-        var color=new[]{new Color(.30f,.24f,.15f),new Color(.25f,.27f,.29f),new Color(.18f,.28f,.17f),new Color(.34f,.19f,.16f),new Color(.28f,.21f,.31f)}[Math.Clamp(dna["palette"].AsInt32(),0,4)];float shift=(float)N(dna,"pigment_shift");color=color.Lerp(shift>0?new Color(.42f,.29f,.17f):new Color(.18f,.22f,.29f),Math.Abs(shift));return tissue switch{"sac"=>color.Lightened(.065f),"sponge"=>color.Lightened(.025f),"root"=>color.Lerp(new Color(.16f,.105f,.075f),.32f),"cavity"=>color.Darkened(.52f),"face"=>color.Lightened(.085f),"membrane"=>color.Lerp(new Color(.26f,.17f,.13f),.22f),"belly"=>color.Darkened(.12f),"leg"=>color.Darkened(.04f),"cartilage"=>color.Lightened(.12f),"vein"=>color.Lerp(new Color(.18f,.1f,.085f),.38f),_=>color};
+        // Linear-space pigments, deliberately restricted to bruised violet and charcoal.
+        // Tissue contrast is driven by anatomy, not by picking a single skin color.
+        var baseColor=new[]{new Color(.145f,.139f,.155f),new Color(.165f,.161f,.174f),
+            new Color(.104f,.100f,.119f),new Color(.154f,.132f,.162f),new Color(.120f,.108f,.135f)}
+            [Math.Clamp(dna["palette"].AsInt32(),0,4)];
+        float shift=(float)N(dna,"pigment_shift");
+        baseColor=baseColor.Lerp(shift>0?new Color(.145f,.103f,.157f):new Color(.080f,.086f,.111f),Math.Abs(shift));
+        return tissue switch
+        {
+            "sac"=>baseColor.Lerp(new Color(.205f,.165f,.210f),.66f),
+            "sponge"=>baseColor.Lerp(new Color(.083f,.072f,.094f),.65f),
+            "root"=>baseColor.Lerp(new Color(.145f,.115f,.140f),.52f),
+            "cavity"=>baseColor.Lerp(new Color(.015f,.010f,.021f),.86f),
+            "face"=>baseColor.Lerp(new Color(.180f,.149f,.181f),.58f),
+            "membrane"=>baseColor.Lerp(new Color(.165f,.127f,.158f),.71f),
+            "belly"=>baseColor.Lerp(new Color(.058f,.047f,.069f),.65f),
+            "leg"=>baseColor.Lerp(new Color(.146f,.125f,.144f),.55f),
+            "cartilage"=>baseColor.Lerp(new Color(.053f,.052f,.070f),.72f),
+            "vein"=>baseColor.Lerp(new Color(.040f,.019f,.055f),.82f),
+            "eye"=>new Color(.022f,.017f,.032f),
+            "mouth"=>new Color(.034f,.013f,.026f),
+            _=>baseColor
+        };
     }
     private static double Stiffness(string tissue)=>tissue switch{"face"=>.85,"cartilage"=>.9,"sponge"=>.7,"leg"=>.6,"sac"=>.25,"membrane"=>.1,_=>.4};
 }

@@ -18,7 +18,7 @@ internal sealed class BlobVisualField
         internal readonly Vector3 Center, Radii, InverseRadius, Phase, Direction;
         internal readonly Basis Inverse;
         internal readonly bool Subtract, Torus;
-        internal readonly float Minimum, Blend, Frequency, Amplitude, Size;
+        internal readonly float Minimum, Maximum, Blend, Frequency, Amplitude, Size;
         internal readonly Aabb Box;
         internal readonly BlobFaceShape? Face;
         private readonly Vector3[] points;
@@ -29,7 +29,7 @@ internal sealed class BlobVisualField
             Id=f["id"].AsInt32();Kind=f["feature_type"].AsString();Tissue=Array.IndexOf(tissues,f["tissue"].AsString());
             Center=f["center"].AsVector3();Radii=f["radii"].AsVector3();Direction=f["direction"].AsVector3();
             InverseRadius=new Vector3(1/Radii.X,1/Radii.Y,1/Radii.Z);
-            Minimum=Math.Min(Radii.X,Math.Min(Radii.Y,Radii.Z));
+            Minimum=Math.Min(Radii.X,Math.Min(Radii.Y,Radii.Z));Maximum=Math.Max(Radii.X,Math.Max(Radii.Y,Radii.Z));
             Inverse=f.TryGetValue("inverse_basis",out var b)?b.AsBasis():Basis.Identity;
             Subtract=Flag(f,"subtract");Torus=Flag(f,"torus");
             Pass=Subtract?1:Kind=="cavity_organ"?2:0;
@@ -49,17 +49,31 @@ internal sealed class BlobVisualField
             // Geometry styles respond to biological tissue, with coherent per-region variation.
             int style=dna["surface_style"].AsInt32();
             Style=Kind switch{"inflated_sac" or "satellite_sac"=>style==2?1:0,
-                "porous_mantle"=>2,"cartilage_plate" or "weight_buttress"=>4,
+                "porous_mantle"=>2,"cartilage_plate" or "weight_buttress" or "limb_socket" or "muscle_shoulder"=>4,"hanging_lobe"=>Id%3==0?0:4,
                 "growth_nodule"=>style==2?2:1,_=>(Id%5==3?(style+Id%3+1)%6:style)};
             if(!detail||Subtract||Torus||Face.HasValue||points.Length>0||
-                !(Kind is "core" or "primary_mass" or "inflated_sac" or "satellite_sac" or "porous_mantle" or "growth_nodule" or "cartilage_plate" or "weight_buttress" or "belly_contact"))Style=-1;
+                !(Kind is "core" or "primary_mass" or "inflated_sac" or "satellite_sac" or "porous_mantle" or "growth_nodule" or "cartilage_plate" or "weight_buttress" or "belly_contact" or "limb_socket" or "muscle_shoulder" or "hanging_lobe"))Style=-1;
             Phase=dna["surface_phase"].AsVector3()+new Vector3(Id*.41f,Id*.73f,Id*.29f);
-            Frequency=Math.Min(19*(float)dna["surface_scale"].AsDouble(),1.42f*Size/cell);
+            Frequency=Math.Min(15*(float)dna["surface_scale"].AsDouble(),1.12f*Size/cell);
             float intensity=Math.Clamp((float)dna["detail_intensity"].AsDouble(),0,1.6f);
-            Amplitude=Style<0?0:Math.Min(Size*.06f,Minimum*.19f)*intensity*(Style==0?.38f:Kind=="belly_contact"?.35f:1);
+            bool layered=Kind is "hanging_lobe" or "limb_socket" or "muscle_shoulder";
+            Amplitude=Style<0?0:Math.Min(Size*(layered?.069f:.042f),Minimum*(layered?.22f:.13f))*intensity*(Style==0?.48f:Kind=="belly_contact"?.35f:Style==2?.62f:1);
             Box=f["bounds"].AsAabb().Grow(Blend+cell*2+Amplitude*1.5f);
         }
         internal Vector3 Local(Vector3 p)=>(Inverse*(p-Center))*InverseRadius;
+        // Conservative lower bound, preserving exact ordered nearest-owner selection.
+        internal bool CannotBeat(Vector3 p,float second)
+        {
+            if(!float.IsFinite(second))return false;
+            float threshold=second/(Subtract?.88f:1)+.0002f;
+            if(points.Length>0)
+            {
+                var outside=(Box.Position-p).Max(p-Box.End).Max(Vector3.Zero);
+                return outside.LengthSquared()>threshold*threshold;
+            }
+            float radius=Torus?Radii.X+Radii.Y+threshold:Maximum*(1+threshold/Minimum+Amplitude*1.5f/Minimum+(Face.HasValue?.46f:0));
+            return p.DistanceSquaredTo(Center)>radius*radius;
+        }
         internal float Distance(Vector3 p)
         {
             if(points.Length>0)
@@ -103,6 +117,12 @@ internal sealed class BlobVisualField
                     4=>MathF.Sin(u.Y*Frequency*.68f+u.X*Frequency*.25f+1.7f*c)*.65f+low*.26f, // layered folds
                     _=>(Math.Abs(a*.62f+b*.38f)-.38f)*.83f+low*.26f // irregular crumpled skin
                 };
+                if(Style==4||Kind is "hanging_lobe" or "limb_socket" or "muscle_shoulder")
+                {
+                    float fold=.5f+.5f*MathF.Sin(q.Y*18+q.X*3+2*MathF.Sin(q.Z*4+Id));
+                    float transverse=.5f+.5f*MathF.Sin(q.Y*10+q.Z*5+MathF.Sin(q.X*4+Id));
+                    pattern=pattern*.50f+(fold*fold*fold-.28f)*.72f+(transverse*transverse-.35f)*.20f;
+                }
                 float fade=1-Math.Clamp((Math.Abs(d)/Amplitude-1.5f)/2.5f,0,1);
                 d+=Amplitude*pattern*fade;
             }
@@ -125,16 +145,23 @@ internal sealed class BlobVisualField
                 float target=Math.Max(Minimum*(.095f-.055f*importance),cell*(.32f-.17f*importance));
                 return length>target*1.12f?10+importance*5+length/target:0;
             }
-            if(Kind is not ("porous_mantle" or "recess"))return 0;
-            float localTarget=cell*.62f;
-            return length>localTarget*1.2f?length/localTarget:0;
+            if(!IsDetailRegion(Kind))return 0;
+            // The face still wins the subdivision budget. Other anatomical seams and
+            // cavities receive detail only close to their own surface.
+            if(Math.Abs(Distance(p))>cell*1.35f)return 0;
+            float localTarget=cell*(Kind is "recess" or "lattice_opening" or "limb_socket"?.44f:.63f);
+            return length>localTarget*1.2f?Math.Min(8,length/localTarget):0;
         }
         private static bool Flag(D d,string key)=>d.TryGetValue(key,out var v)&&v.AsBool();
     }
 
+    private static bool IsDetailRegion(string kind)=>kind is "porous_mantle" or "recess" or "lattice_opening" or "cavity_organ" or "limb_socket" or "muscle_shoulder" or "vine_socket" or "cartilage_plate" or "anatomical_fold" or "vascular_trunk" or "vascular_branch" or "hanging_lobe";
+
     internal readonly Primitive[] All;
     internal readonly Primitive[] Ordered;
     private readonly Primitive[] regions;
+    private readonly Dictionary<Vector3I,List<Primitive>> fieldBuckets=new(),detailBuckets=new();
+    private readonly float bucketSize;
     internal readonly float Cell;
     internal BlobVisualField(A features,D dna,string[] tissues,float cell,bool detail)
     {
@@ -144,21 +171,41 @@ internal sealed class BlobVisualField
             var f=item.AsGodotDictionary();
             if(f.ContainsKey("points")&&(!f.TryGetValue("fused_path",out var fused)||!fused.AsBool()))continue;
             var p=new Primitive(f,dna,tissues,cell,detail);all.Add(p);
-            if(p.Face.HasValue||detail&&p.Kind is ("porous_mantle" or "recess"))local.Add(p);
+            if(p.Face.HasValue||detail&&IsDetailRegion(p.Kind))local.Add(p);
         }
         for(int pass=0;pass<3;pass++)foreach(var p in all)if(p.Pass==pass)ordered.Add(p);
         All=all.ToArray();Ordered=ordered.ToArray();regions=local.ToArray();
+        bucketSize=Math.Max(cell*6,(float)dna["size"].AsDouble()*.38f);foreach(var p in Ordered)Insert(fieldBuckets,p);foreach(var p in regions)Insert(detailBuckets,p);
+    }
+    private Vector3I Bucket(Vector3 p)=>(Vector3I)(p/bucketSize).Floor();
+    private void Insert(Dictionary<Vector3I,List<Primitive>> buckets,Primitive p)
+    {
+        var lo=Bucket(p.Box.Position);var hi=Bucket(p.Box.End);
+        for(int z=lo.Z;z<=hi.Z;z++)for(int y=lo.Y;y<=hi.Y;y++)for(int x=lo.X;x<=hi.X;x++)
+        {var key=new Vector3I(x,y,z);if(!buckets.TryGetValue(key,out var list))buckets[key]=list=new List<Primitive>();list.Add(p);}
     }
     internal bool HasRegions=>regions.Length>0;
+    internal (Primitive Owner,Primitive Other,float Nearest,float Second) Owners(Vector3 p,bool accelerated=true)
+    {
+        float nearest=float.PositiveInfinity,second=float.PositiveInfinity;var owner=All[0];var other=owner;
+        foreach(var primitive in All)
+        {
+            if(accelerated&&primitive.CannotBeat(p,second))continue;
+            float distance=Math.Abs(primitive.Distance(p))*(primitive.Subtract?.88f:1);
+            if(distance<nearest){second=nearest;other=owner;nearest=distance;owner=primitive;}
+            else if(distance<second){second=distance;other=primitive;}
+        }
+        return (owner,other,nearest,second);
+    }
     internal float Evaluate(Vector3 p)
     {
         float d=100;
-        foreach(var primitive in Ordered)if(primitive.Box.HasPoint(p))d=primitive.Combine(d,primitive.Distance(p));
+        if(fieldBuckets.TryGetValue(Bucket(p),out var candidates))foreach(var primitive in candidates)if(primitive.Box.HasPoint(p))d=primitive.Combine(d,primitive.Distance(p));
         return d;
     }
     internal float DetailScore(Vector3 p,float edgeLength)
     {
-        float score=0;foreach(var region in regions)score=Math.Max(score,region.DetailScore(p,edgeLength,Cell));return score;
+        float score=0;if(detailBuckets.TryGetValue(Bucket(p),out var candidates))foreach(var region in candidates)score=Math.Max(score,region.DetailScore(p,edgeLength,Cell));return score;
     }
     internal Vector3 Project(Vector3 p,Vector3 normal,float limit)
     {

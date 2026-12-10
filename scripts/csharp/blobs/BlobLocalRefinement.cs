@@ -127,6 +127,9 @@ internal static class BlobLocalRefinement
             budget=initialBudget;levels=projected=reverted=0;rejected=true;
         }
         mesh["vertices"]=vertices;mesh["indices"]=indices;mesh["normals"]=normals;
+        // The original shell's vertex IDs are an unchanged prefix of the
+        // refined shell; retain its valid closed index buffer as a safe LOD.
+        if(levels>0)mesh["coarse_indices"]=originalIndices;
         return new D{["base_triangles"]=baseTriangles,["added_triangles"]=indices.Length/3-baseTriangles,
             ["projected_vertices"]=projected,["linear_vertices"]=reverted,["levels"]=levels,
             ["budget_remaining"]=budget,["triangle_budget"]=initialBudget,["fallback"]=rejected};

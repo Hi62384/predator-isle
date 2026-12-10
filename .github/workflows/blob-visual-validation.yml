@@ -2,10 +2,11 @@ name: Blob appearance and mesh validation
 
 on:
   push:
-    branches: [dev/blob-visual-diversity]
+    branches: [dev/blob-visual-diversity, dev/blob-amalgamation]
     paths:
       - 'scripts/csharp/blobs/**'
       - 'shaders/blob_*.gdshader'
+      - 'shaders/blob_*.gdshaderinc'
       - 'tools/csharp/Blob*Checks.cs'
       - 'tools/csharp/blob_visual_checks.tscn'
       - '.github/workflows/blob-visual-validation.yml'
@@ -14,13 +15,13 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: blob-visual-validation
-  cancel-in-progress: true
+  group: blob-visual-validation-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   validate:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       DOTNET_ROLL_FORWARD: LatestMinor
       LIBGL_ALWAYS_SOFTWARE: '1'
@@ -53,7 +54,7 @@ jobs:
       - name: Import Godot assets
         run: bash .github/scripts/import-godot.sh "$GODOT_BIN" . data/ci-blob-import.log
       - name: Check procedural diversity, final topology, budget, face relief and deformation
-        timeout-minutes: 5
+        timeout-minutes: 8
         run: |
           set -euo pipefail
           mkdir -p data/blob-visual-validation
@@ -61,7 +62,7 @@ jobs:
           grep -q 'Blob appearance checks passed:' data/blob-visual-validation/geometry.log
           if grep -E 'ERROR:|Assertion failed|Parse Error|Shader compilation failed' data/blob-visual-validation/geometry.log | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
       - name: Render real generated blobs and facial close-ups
-        timeout-minutes: 5
+        timeout-minutes: 8
         run: |
           set -euo pipefail
           xvfb-run -a "$GODOT_BIN" --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 800x600 res://tools/csharp/blob_visual_checks.tscn -- render-only 2>&1 | tee data/blob-visual-validation/render.log

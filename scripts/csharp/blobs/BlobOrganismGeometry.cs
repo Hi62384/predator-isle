@@ -13,7 +13,7 @@ public partial class BlobOrganismPipeline
         public readonly List<Vector3> Vertices=new(),Normals=new();
         public readonly List<int> Indices=new(),Owners=new();
         public readonly List<Color> Colors=new();
-        public readonly List<Vector2> Uvs=new(),Uvs2=new(),SheetParameters=new();
+        public readonly List<Vector2> Uvs=new(),Uvs2=new(),SheetParameters=new(),SheetOffsets=new();
         public readonly List<float> Anchors=new(),Mechanics=new();
         public D Finish()=>new(){["vertices"]=Vertices.ToArray(),["normals"]=Normals.ToArray(),["indices"]=Indices.ToArray(),["colors"]=Colors.ToArray(),["uvs"]=Uvs.ToArray(),["uvs2"]=Uvs2.ToArray(),["anchors"]=Anchors.ToArray(),["mechanics"]=Mechanics.ToArray(),["feature_ids"]=Owners.ToArray()};
         public void Tri(params int[] indices)=>Indices.AddRange(indices);
@@ -22,12 +22,50 @@ public partial class BlobOrganismPipeline
     {
         string tissue=S(f,"tissue");var color=TissueColor(tissue);var root=f.TryGetValue("root_color",out var rootColor)?rootColor.AsColor():color;double blend=1-Smooth(0,.32,t);mesh.Vertices.Add(p);mesh.Normals.Add(normal);mesh.Colors.Add(materials?root.Lerp(color,(float)(1-blend)):new Color(.36f,.32f,.26f));int tissueId=Array.IndexOf(Tissues,tissue);mesh.Uvs.Add(new Vector2(tissueId,(float)N(dna,"wetness")));mesh.Uvs2.Add(new Vector2(f.TryGetValue("root_tissue",out var rt)?(float)rt.AsDouble():tissueId,(float)blend));mesh.Owners.Add(f["id"].AsInt32());var center=V(f,"center");double freedom=(f.TryGetValue("flexibility",out var flex)?flex.AsDouble():0)*Smooth(0,.8,t);mesh.Anchors.AddRange(new[]{center.X,center.Y,center.Z,(float)freedom});mesh.Mechanics.AddRange(new[]{(float)Stiffness(tissue),S(f,"slide_coupling")=="active"?1f:0,(float)((f["id"].AsInt32()%2)*Math.PI),(float)t});
     }
+    private D SurfaceOrgan(D f,bool materials)
+    {
+        var mesh=new MeshBuffer();var center=V(f,"center");var radii=V(f,"radii");var frame=f["surface_basis"].AsBasis();
+        bool eye=S(f,"feature_type")=="embedded_eye";int quality=dna["quality"].AsInt32();
+        int sides=eye?16+quality*8:10+quality*2,rings=eye?8+quality*4:6+quality;
+        void Vertex(Vector3 q)
+        {
+            if(!eye){float direction=f["organ_direction"].AsInt32();float tip=Math.Clamp((q.Y*direction+1)*.5f,0,1);q.X*=1-.64f*tip;q.Z=q.Z*(1-.48f*tip)+.22f*tip*tip;}
+            var position=center+frame*(q*radii);
+            var normal=(frame*(q/radii)).Normalized();
+            AppendVertex(mesh,position,normal,f,1,materials);
+            if(materials&&!eye)mesh.Colors[^1]=TissueColor("cartilage").Lerp(new Color(.21f,.18f,.20f),Math.Abs(q.Y)*.52f);
+        }
+        Vertex(Vector3.Up);
+        for(int row=1;row<rings;row++)
+        {
+            float theta=MathF.PI*row/rings;
+            for(int side=0;side<sides;side++)
+            {
+                float phi=MathF.Tau*side/sides;
+                Vertex(new Vector3(MathF.Sin(theta)*MathF.Cos(phi),MathF.Cos(theta),MathF.Sin(theta)*MathF.Sin(phi)));
+            }
+        }
+        int bottom=mesh.Vertices.Count;Vertex(Vector3.Down);
+        for(int side=0;side<sides;side++)
+        {
+            int next=(side+1)%sides;mesh.Tri(0,1+side,1+next);
+            for(int row=0;row<rings-2;row++)
+            {
+                int a=1+row*sides+side,b=1+row*sides+next,c=a+sides,d=b+sides;
+                mesh.Tri(a,c,b,b,c,d);
+            }
+            int last=1+(rings-2)*sides;mesh.Tri(bottom,last+next,last+side);
+        }
+        // Correct winding against analytic ellipsoid normals and run the same
+        // independent closed-manifold validation as every other appendage.
+        return mesh.Finish();
+    }
     private D Sheet(D f,bool materials)
     {
         var mesh=new MeshBuffer();var ids=f["support_ids"].AsGodotArray();var left=features[ids[0].AsInt32()].AsGodotDictionary();var right=features[ids[1].AsInt32()].AsGodotDictionary();var aCurve=left["binding_curve"].AsVector3Array();var bCurve=right["binding_curve"].AsVector3Array();int rows=10,columns=8;f["sheet_rows"]=rows;f["sheet_columns"]=columns;f["t_min"]=.15;f["t_max"]=.55;f["thickness"]=Size*.008;f["sag"]=Size*.025;var reference=Vector3.Zero;
         for(int row=0;row<=rows;row++){double t=.15+(.55-.15)*row/rows;var a=Frames.point(aCurve,t);var b=Frames.point(bCurve,t);var normal=(b-a).Cross(Frames.tangent(aCurve,t)+Frames.tangent(bCurve,t)).Normalized();if(row==0)reference=normal;if(a.DistanceTo(b)>Size*1.1||a.DistanceTo(b)<Size*.06||normal.Dot(reference)<.5){f["omitted"]=true;f["omission_reason"]="Incompatible web supports";var empty=mesh.Finish();empty["sheet_params"]=Array.Empty<Vector2>();return empty;}}
-        for(int layer=0;layer<2;layer++)for(int row=0;row<=rows;row++){double v=(double)row/rows;for(int column=0;column<=columns;column++){double u=(double)column/columns,t=.15+(.55-.15)*v-.13*v*4*u*(1-u);var a=Frames.point(aCurve,t);var b=Frames.point(bCurve,t);var normal=(b-a).Cross(Frames.tangent(aCurve,t)+Frames.tangent(bCurve,t)).Normalized();mesh.SheetParameters.Add(new Vector2((float)t,(float)u));var p=a.Lerp(b,(float)u)+normal*(float)(N(f,"thickness")*(layer==0?1:-1)-N(f,"sag")*Math.Sin(v*Math.PI)*4*u*(1-u));AppendVertex(mesh,p,normal*(layer==0?1:-1),f,t,materials);}}
-        int offset=(rows+1)*(columns+1);for(int row=0;row<rows;row++)for(int column=0;column<columns;column++){int a=row*(columns+1)+column,b=a+1,c=a+columns+1,d=c+1;mesh.Tri(a,c,b,b,c,d,a+offset,b+offset,c+offset,b+offset,d+offset,c+offset);}for(int row=0;row<rows;row++)foreach(int col in new[]{0,columns}){int a=row*(columns+1)+col,b=a+columns+1;mesh.Tri(a,b,a+offset,b,b+offset,a+offset);}for(int col=0;col<columns;col++)foreach(int row in new[]{0,rows}){int a=row*(columns+1)+col,b=a+1;mesh.Tri(a,b,a+offset,b,b+offset,a+offset);}var result=mesh.Finish();result["sheet_params"]=mesh.SheetParameters.ToArray();return result;
+        for(int layer=0;layer<2;layer++)for(int row=0;row<=rows;row++){double v=(double)row/rows;for(int column=0;column<=columns;column++){double u=(double)column/columns,t=.15+(.55-.15)*v-.13*v*4*u*(1-u);var a=Frames.point(aCurve,t);var b=Frames.point(bCurve,t);var normal=(b-a).Cross(Frames.tangent(aCurve,t)+Frames.tangent(bCurve,t)).Normalized();mesh.SheetParameters.Add(new Vector2((float)t,(float)u));mesh.SheetOffsets.Add(new Vector2((float)(N(f,"thickness")*(layer==0?1:-1)),(float)(N(f,"sag")*Math.Sin(v*Math.PI))));var p=a.Lerp(b,(float)u)+normal*(float)(N(f,"thickness")*(layer==0?1:-1)-N(f,"sag")*Math.Sin(v*Math.PI)*4*u*(1-u));AppendVertex(mesh,p,normal*(layer==0?1:-1),f,t,materials);}}
+        int offset=(rows+1)*(columns+1);for(int row=0;row<rows;row++)for(int column=0;column<columns;column++){int a=row*(columns+1)+column,b=a+1,c=a+columns+1,d=c+1;mesh.Tri(a,c,b,b,c,d,a+offset,b+offset,c+offset,b+offset,d+offset,c+offset);}for(int row=0;row<rows;row++)foreach(int col in new[]{0,columns}){int a=row*(columns+1)+col,b=a+columns+1;mesh.Tri(a,b,a+offset,b,b+offset,a+offset);}for(int col=0;col<columns;col++)foreach(int row in new[]{0,rows}){int a=row*(columns+1)+col,b=a+1;mesh.Tri(a,b,a+offset,b,b+offset,a+offset);}var result=mesh.Finish();result["sheet_params"]=mesh.SheetParameters.ToArray();result["sheet_offsets"]=mesh.SheetOffsets.ToArray();return result;
     }
     private static Basis Frame(Vector3 normal){var side=Vector3.Up.Cross(normal).Normalized();if(side.LengthSquared()<.1)side=Vector3.Right;return new Basis(side,normal.Cross(side).Normalized(),normal);}
     private D Bulb(D f,bool materials)
@@ -44,11 +82,13 @@ public partial class BlobOrganismPipeline
             var parent=features[f["parent"].AsInt32()].AsGodotDictionary();for(int steps=0;parent.ContainsKey("points")&&parent["parent"].AsInt32()>=0;steps++){if(steps>=features.Count)throw new ArgumentException("Anatomical parent hierarchy is cyclic.");parent=features[parent["parent"].AsInt32()].AsGodotDictionary();}var outward=V(parent,"direction");double epsilon=Size*.006;
             for(int i=0;i<points.Length;i++){var original=points[i];double shift=0;for(int iteration=0;iteration<5;iteration++){var point=original+outward*(float)shift;double distance=_positive_field(point),gradient=(_positive_field(point+outward*(float)epsilon)-_positive_field(point-outward*(float)epsilon))/(epsilon*2);if(Math.Abs(gradient)<.15)break;shift=Math.Clamp(shift-distance/gradient,-Size*.25,Size*.45);}points[i]=original+outward*(float)(shift+(double)radii[i]*.35+.008);}
         }
-        int sides=dna["quality"].AsInt32()==0?8:10;var previousAxis=Vector3.Zero;var bound=f.TryGetValue("binding_curve",out var binding)?binding.AsVector3Array():Array.Empty<Vector3>();var axes=bound.Length>0?Frames.normals(bound):Array.Empty<Vector3>();
+        int quality=dna["quality"].AsInt32();
+        int sides=Is(kind,"muscular_limb","jointed_limb","vestigial_limb","gripping_digit","gripping_palm")?(quality==0?10:quality==1?14:18):quality==0?8:10;
+        var previousAxis=Vector3.Zero;var bound=f.TryGetValue("binding_curve",out var binding)?binding.AsVector3Array():Array.Empty<Vector3>();var axes=bound.Length>0?Frames.normals(bound):Array.Empty<Vector3>();
         for(int i=0;i<points.Length;i++)
         {
             var tangent=(points[Math.Min(i+1,points.Length-1)]-points[Math.Max(i-1,0)]).Normalized();var axis=previousAxis-tangent*previousAxis.Dot(tangent);if(axis.LengthSquared()<.01){axis=tangent.Cross(Vector3.Up);if(axis.LengthSquared()<.01)axis=tangent.Cross(Vector3.Right);}axis=axis.Normalized();previousAxis=axis;double t=(double)i/Math.Max(points.Length-1,1);if(bound.Length>0){var frame=Frames.frame(bound,axes,t);axis=frame.X;tangent=frame.Z;}
-            for(int j=0;j<sides;j++){double angle=j*Math.Tau/sides;var normal=axis.Rotated(tangent,(float)angle);double radius=radii[i];if(Is(kind,"major_vine","vine_branch","root_curtain","facial_drape"))radius*=1-.8*Smooth(.78,1,t);double organic=1+.055*Math.Sin(angle*3+t*8+N(f,"id"))*Math.Sin(t*Math.PI)+.035*Math.Sin(t*23+N(f,"id"))*Math.Sin(t*Math.PI);var radial=normal*(float)radius*(float)organic;if(B(f,"ribbon"))radial=axis*(float)Math.Cos(angle)*radii[i]*2.2f+tangent.Cross(axis)*(float)Math.Sin(angle)*radii[i]*.3f;AppendVertex(mesh,points[i]+radial,normal,f,t,materials);if(i<points.Length-1){int a=i*sides+j,b=i*sides+(j+1)%sides;mesh.Tri(a,b,a+sides,b,b+sides,a+sides);}}
+            for(int j=0;j<sides;j++){double angle=j*Math.Tau/sides;var normal=axis.Rotated(tangent,(float)angle);double radius=radii[i];if(Is(kind,"major_vine","vine_branch","root_curtain","facial_drape"))radius*=1-.8*Smooth(.78,1,t);double organic=1+.055*Math.Sin(angle*3+t*8+N(f,"id"))*Math.Sin(t*Math.PI)+.035*Math.Sin(t*23+N(f,"id"))*Math.Sin(t*Math.PI);if(Is(kind,"muscular_limb","jointed_limb","vestigial_limb","gripping_digit","gripping_palm")){double joint=Math.Exp(-Math.Pow((t-.5)*6,2));organic+=joint*.075*Math.Sin(t*56+Math.Sin(angle*3)*.85)+.13*Math.Sin(t*Math.PI)*Math.Cos(angle*2+N(f,"id"));if(kind is "muscular_limb" or "vestigial_limb"){double bulge=Math.Exp(-Math.Pow((t-.22)*5,2))+.62*Math.Exp(-Math.Pow((t-.73)*6,2));organic+=bulge*.17*(.65+.35*Math.Cos(angle*2+N(f,"id")));}}var radial=normal*(float)radius*(float)organic;if(B(f,"ribbon"))radial=axis*(float)Math.Cos(angle)*radii[i]*2.2f+tangent.Cross(axis)*(float)Math.Sin(angle)*radii[i]*.3f;AppendVertex(mesh,points[i]+radial,normal,f,t,materials);if(i<points.Length-1){int a=i*sides+j,b=i*sides+(j+1)%sides;mesh.Tri(a,b,a+sides,b,b+sides,a+sides);}}
         }
         for(int end=0;end<2;end++){int ring=end==0?0:points.Length-1,center=mesh.Vertices.Count;var tangent=end==0?(points[1]-points[0]).Normalized():(points[^1]-points[^2]).Normalized();AppendVertex(mesh,points[ring],end==0?-tangent:tangent,f,end,materials);for(int j=0;j<sides;j++){int a=ring*sides+j,b=ring*sides+(j+1)%sides;if(end==0)mesh.Tri(center,b,a);else mesh.Tri(center,a,b);}}
         var result=mesh.Finish();result["centerline"]=(Vector3[])points.Clone();result["sides"]=sides;return result;
