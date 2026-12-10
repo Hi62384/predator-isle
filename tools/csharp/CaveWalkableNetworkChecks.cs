@@ -148,7 +148,8 @@ internal static class CaveWalkableNetworkChecks
             require(gentleRegion["entrances"].AsGodotArray().Count==1,"Strict grade lost its return entrance");
         }
         require(meshChecked&&scalarSamples>0&&branches>=admitted,"No actual traversable cave geometry tested");
-        require(walkable>=admitted&&collapses<walkable*.35,"Collapse openings dominate normal entrances");
+        require(walkable>=admitted&&collapses>0&&collapses<walkable*.35,
+            "The fixed collapse-opportunity cohort must retain occasional openings without dominating walking entrances");
         using var flooded=new CaveNetwork{WalkableTunnelNetworks=true,activity=1};
         flooded.configure(Callable.From<double,double,double>((x,z)=>-20),
             Callable.From<double,double,double>((x,z)=>0),73921,-1000);
