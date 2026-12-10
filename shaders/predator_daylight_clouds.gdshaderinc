@@ -53,12 +53,13 @@ float cloud_density(vec3 p,vec4 weather,float lod,float detail) {
     float profile=smoothstep(0.0,0.10,h)*(1.0-smoothstep(mix(0.52,0.80,strat),1.0,h));
     if(profile<0.004)return 0.0;
     vec2 warp=(field.ba-0.5)*0.28;
-    vec3 uvw=p/4.0+vec3(predator_sky_drift.x*16.0+warp.x,0.0,predator_sky_drift.y*16.0+warp.y);
+    // 16km weather repeat / 2km volume repeat = 8 exactly; both advect together.
+    vec3 uvw=p/2.0+vec3(predator_sky_drift.x*8.0+warp.x,0.0,predator_sky_drift.y*8.0+warp.y);
     vec3 noise=volume_noise(uvw);
-    float shape=noise.r+(mask-0.5)*0.45-(1.0-profile)*0.19;
+    float shape=noise.r+(mask-0.5)*0.48-(1.0-profile)*0.24;
     if(detail>0.0) {
         float erosion=volume_noise(uvw*3.0+vec3(0.31,0.17,0.57)).g;
-        shape-=(1.0-erosion)*0.15*detail*(1.0-smoothstep(0.58,0.88,shape));
+        shape-=(1.0-erosion)*0.19*detail*(1.0-smoothstep(0.58,0.88,shape));
     }
     return smoothstep(0.37,0.65,shape)*profile*mask*weather.z;
 }
@@ -126,7 +127,7 @@ vec4 far_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
     // Limit detail where a ray footprint exceeds the cloud voxel size.
     float t=mix(interval.x,interval.y,0.22);
     vec3 p=origin+dir*t;
-    float lod=clamp(log2(max(t,1.0))-2.0,0.0,5.0);
+    float lod=clamp(log2(max(t,1.0))-1.0,0.0,5.0);
     float optical=column_optical_depth(p.xz,weather,lod);
     float facing=column_optical_depth(p.xz+light.xz*0.8,weather,lod);
     float trans=1.0-exp(-optical*1.25);
@@ -153,7 +154,7 @@ vec4 raymarch_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
     for(int i=0;i<72;i++) {
         if(i>=max_steps || t>interval.y || transmission<0.012)break;
         vec3 p=origin+dir*t;
-        float lod=clamp(log2(max(t,1.0))-2.8,0.0,3.0);
+        float lod=clamp(log2(max(t,1.0))-1.9,0.0,4.0);
         float density=cloud_density(p,weather,lod,detail*(1.0-smoothstep(6.0,20.0,t)));
         if(density<0.002) {
             // Conservative one-step skip in empty space, not an unbounded
@@ -177,12 +178,13 @@ vec4 cirrus_cloud(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float day) {
     if(hit.y<=hit.x)return vec4(0.0);
     float t=mix(hit.x,hit.y,0.35);
     vec3 p=origin+dir*t;
-    vec2 uv=p.xz/vec2(72.0,24.0)+predator_sky_drift*2.0+vec2(0.21,0.61);
+    vec2 uv=p.xz/vec2(80.0,44.0)+predator_sky_drift*2.0+vec2(0.21,0.61);
     float lod=clamp(log2(max(t,1.0))-2.0,0.0,5.0);
     float ice=textureLod(cloud_noise,uv,lod).r;
     float filaments=textureLod(cloud_noise,uv*3.0+vec2(0.35,0.18),lod).r;
     float mass=smoothstep(0.49,0.80,ice*0.77+filaments*0.23);
-    float alpha=mass*(1.0-weather.z*0.62)*min(weather.x*2.4,1.0)*exp(-t*0.019)*0.62;
+    float cirrus_weight=mix(0.25,0.62,1.0-smoothstep(0.20,0.68,weather.z));
+    float alpha=mass*(1.0-weather.z*0.62)*min(weather.x*2.4,1.0)*exp(-t*0.024)*cirrus_weight;
     vec3 solar_t=atmosphere_transmission(8.0,sun_dir.y);
     vec3 color=mix(vec3(0.014,0.023,0.045),vec3(0.26,0.33,0.43)+solar_t*0.37,day);
     return vec4(color*alpha*weather.w,alpha);
@@ -197,22 +199,29 @@ vec4 atmospheric_shafts(vec3 origin,vec3 dir,vec4 weather,vec3 sun_dir,float qua
     vec2 base_hit=cloud_sphere(origin,dir,CLOUD_BASE);
     float length_ray=min(base_hit.y,15.0);
     if(length_ray<=0.0)return vec4(0.0);
-    float visibility=0.0,shadowed=0.0;
-    int taps=quality>=1.5?10:6;
-    for(int i=0;i<10;i++) {
+    // Weighted shadowed-air integration retains the variation of the
+    // actual sunlight visibility along the ray, including penumbrae.
+    float visibility=0.0,weight_sum=0.0,minimum=1.0,maximum=0.0;
+    int taps=quality>=2.5?12:(quality>=1.5?10:8);
+    for(int i=0;i<12;i++) {
         if(i>=taps)break;
         float t=(float(i)+0.5)/float(taps)*length_ray;
         vec3 p=origin+dir*t;
-        float v=projected_cloud_transmission(p,sun_dir,weather,1.1);
-        visibility+=v;shadowed+=1.0-v;
+        float v=projected_cloud_transmission(p,sun_dir,weather,1.0);
+        float weight=exp(-max(cloud_altitude(p),0.0)/1.8)*exp(-t*0.04);
+        visibility+=v*weight;weight_sum+=weight;
+        minimum=min(minimum,v);maximum=max(maximum,v);
     }
-    visibility/=float(taps);shadowed/=float(taps);
-    float contrast=smoothstep(0.03,0.35,shadowed);
-    float strength=smoothstep(0.10,0.30,dir.y)*smoothstep(0.56,0.80,align)*
-        pow(max(align,0.0),5.0)*contrast*(1.0-smoothstep(0.76,0.99,weather.x))*day;
-    float alpha=(1.0-exp(-length_ray*0.095))*strength*0.78;
+    visibility/=max(weight_sum,0.0001);
+    float edge_contrast=smoothstep(0.015,0.45,maximum-minimum);
+    float shadow_contrast=smoothstep(0.015,0.30,1.0-visibility);
+    float contrast=max(shadow_contrast,edge_contrast*0.85);
+    // Zero in clear sky and at the horizon; no arbitrary radial beams.
+    float strength=smoothstep(0.12,0.33,dir.y)*smoothstep(0.56,0.78,align)*
+        pow(max(align,0.0),3.5)*contrast*(1.0-smoothstep(0.76,0.99,weather.x))*day;
+    float alpha=(1.0-exp(-length_ray*0.19))*strength*0.96;
     vec3 solar_t=atmosphere_transmission(max(cloud_altitude(origin),0.0),sun_dir.y);
-    vec3 scattering=mix(vec3(0.045,0.073,0.115),vec3(0.38,0.42,0.47)+solar_t*0.26,visibility);
+    vec3 scattering=mix(vec3(0.025,0.047,0.085),vec3(0.39,0.43,0.48)+solar_t*0.32,visibility);
     return vec4(scattering*alpha,alpha);
 }
 

@@ -10,6 +10,7 @@ namespace PredatorIsle.Checks;
 public partial class SkyWeatherChecks : Node
 {
     private int checks;
+    private readonly List<string> visualFailures = new();
 
     public override async void _Ready()
     {
@@ -25,6 +26,8 @@ public partial class SkyWeatherChecks : Node
                 await CheckRenderedSky();
                 await CheckSettingsMenu();
             }
+            if (visualFailures.Count != 0)
+                throw new InvalidOperationException("Visual regression failures ("+visualFailures.Count+"): "+string.Join(" | ",visualFailures));
             GD.Print($"Atmospheric sky checks passed: {checks}");
             GetTree().CallDeferred(SceneTree.MethodName.Quit, 0);
         }
@@ -39,6 +42,16 @@ public partial class SkyWeatherChecks : Node
     {
         checks++;
         if (!condition) throw new InvalidOperationException(message);
+    }
+
+    // Report every appearance failure in a single CI run, without weakening
+    // any tolerance. Missing resources and render setup still fail immediately.
+    private void RequireVisual(bool condition,string message)
+    {
+        checks++;
+        if(condition)return;
+        visualFailures.Add(message);
+        GD.Print("VISUAL REGRESSION: "+message);
     }
 
     private void CheckSchedule()
@@ -401,8 +414,8 @@ public partial class SkyWeatherChecks : Node
             float clearSun = sun.LightEnergy;
             using var clear = await Capture(viewport, directory + "/ClearBlue.png");
             var clearStats = Measure(clear);
-            Require(clearStats.Blue - clearStats.Red > 0.08, "Clear sky is not blue or was not drawn.");
-            Require(clearStats.WhiteFraction < 0.02, "Clear sky washed out to white.");
+            RequireVisual(clearStats.Blue - clearStats.Red > 0.08, "Clear sky is not blue or was not drawn.");
+            RequireVisual(clearStats.WhiteFraction < 0.02, "Clear sky washed out to white.");
 
             foreach (var kind in Enum.GetValues<SkyWeather>())
             {
@@ -415,12 +428,12 @@ public partial class SkyWeatherChecks : Node
                 var stats = Measure(image);
                 double difference = Difference(clear, image);
                 GD.Print($"Sky {kind}: mean RGB {stats.Red:F3} {stats.Green:F3} {stats.Blue:F3}, difference {difference:F3}");
-                Require(stats.WhiteFraction < 0.02, $"{kind} washed out to white.");
+                RequireVisual(stats.WhiteFraction < 0.02, $"{kind} washed out to white.");
                 if (kind is SkyWeather.PartlyCloudy or SkyWeather.Cloudy or SkyWeather.Overcast)
-                    Require(difference > 0.015, $"{kind} looks identical to clear sky.");
+                    RequireVisual(difference > 0.015, $"{kind} looks identical to clear sky.");
                 if (kind == SkyWeather.Overcast)
                 {
-                    Require(stats.Blue - stats.Red < clearStats.Blue - clearStats.Red, "Overcast is not less saturated than clear sky.");
+                    RequireVisual(stats.Blue - stats.Red < clearStats.Blue - clearStats.Red, "Overcast is not less saturated than clear sky.");
                     Require(sun.LightEnergy < clearSun * 0.5f, "Overcast did not dim terrain sunlight.");
                 }
             }
@@ -434,9 +447,9 @@ public partial class SkyWeatherChecks : Node
             var center = solar.GetPixel(cx, cy);
             var nearby = solar.GetPixel(cx + 24, cy);
             var extendedDisk = solar.GetPixel(cx + 4, cy);
-            Require(center.R + center.G + center.B > nearby.R + nearby.G + nearby.B + 0.12f,
+            RequireVisual(center.R + center.G + center.B > nearby.R + nearby.G + nearby.B + 0.12f,
                 "The solar disk is missing or points away from the directional light.");
-            Require(extendedDisk.R + extendedDisk.G + extendedDisk.B > nearby.R + nearby.G + nearby.B + 0.12f,
+            RequireVisual(extendedDisk.R + extendedDisk.G + extendedDisk.B > nearby.R + nearby.G + nearby.B + 0.12f,
                 "The solar disk shrank back to a pinprick.");
 
             // Capture the real cloud model at the approved reference framing,
@@ -453,8 +466,33 @@ public partial class SkyWeatherChecks : Node
             using var noShafts = await Capture(viewport, directory + "/ReferenceWithoutShafts.png");
             double shaftDifference = Difference(shafts, noShafts);
             GD.Print($"Cloud-shadow scattering difference: {shaftDifference:F4}");
-            Require(shaftDifference > 0.001, "Cloud-shadow scattering has no measurable rendered effect.");
+            RequireVisual(shaftDifference > 0.001, "Cloud-shadow scattering has no measurable rendered effect.");
             skyMaterial.SetShaderParameter("sky_cloud_shafts", true);
+
+            // Confirm real local solar occlusion, independently of the sky
+            // image. Both clear gaps and cloudy columns must exist nearby.
+            var opticalField=weather.OpticalField ?? throw new InvalidOperationException("CPU cloud field missing.");
+            var partial=SkyWeatherSample.Preset(SkyWeather.PartlyCloudy);
+            float minTransmission=1f,maxTransmission=0f;
+            for(int z=-8;z<=8;z++)for(int x=-8;x<=8;x++)
+            {
+                float v=opticalField.ProjectedTransmission(new Vector3(x*250,32,z*250),
+                    solarDirection,weather.WindOffset,partial);
+                minTransmission=Math.Min(minTransmission,v);
+                maxTransmission=Math.Max(maxTransmission,v);
+            }
+            GD.Print($"Reference cloud shadow transmission range: {minTransmission:F3}..{maxTransmission:F3}");
+            RequireVisual(maxTransmission-minTransmission>.25f,
+                "Partly cloudy weather lacks nearby illuminated/shadowed regions.");
+            camera.Position=new Vector3(1254,32,828);
+            weather.PublishView();
+            using var groundShafts=await Capture(viewport,directory+"/GroundReferenceShafts.png");
+            skyMaterial.SetShaderParameter("sky_cloud_shafts",false);
+            using var groundNoShafts=await Capture(viewport,directory+"/GroundReferenceNoShafts.png");
+            double groundDifference=Difference(groundShafts,groundNoShafts);
+            GD.Print($"Ground reference cloud-shadow scattering difference: {groundDifference:F4}");
+            RequireVisual(groundDifference>.001,"Ground reference cloud shafts have no measurable effect.");
+            skyMaterial.SetShaderParameter("sky_cloud_shafts",true);
 
             // Exact reported viewing altitude and low-angle framing, plus
             // ground and above-cloud views. The previous tests missed this.
@@ -471,15 +509,15 @@ public partial class SkyWeatherChecks : Node
                 var metrics=HorizonArtifacts(camera,frame,noRays);
                 GD.Print($"Flight horizon {kind}: samples {metrics.Count}, curtain {metrics.Curtain:F5}, stripe y {metrics.Vertical:F5}, x {metrics.Horizontal:F5}");
                 Require(metrics.Count>100,"Flight horizon fixture missed the near-horizontal sky.");
-                Require(metrics.Curtain<.002,"Cloud shafts returned as a horizon curtain.");
-                Require(metrics.Vertical<.018 || metrics.Vertical<metrics.Horizontal*3.8,
+                RequireVisual(metrics.Curtain<.002,"Cloud shafts returned as a horizon curtain.");
+                RequireVisual(metrics.Vertical<.018 || metrics.Vertical<metrics.Horizontal*3.8,
                     "High-frequency horizontal cloud striping returned.");
             }
             camera.LookAt(camera.GlobalPosition+new Vector3(-horizonDirection.X,.31f,-horizonDirection.Z),Vector3.Up);
             using(var away=await Capture(viewport,directory+"/FlightHorizonAway.png"))
             {
                 var metrics=HorizonArtifacts(camera,away,away);
-                Require(metrics.Count>100 && (metrics.Vertical<.018 || metrics.Vertical<metrics.Horizontal*3.8),
+                RequireVisual(metrics.Count>100 && (metrics.Vertical<.018 || metrics.Vertical<metrics.Horizontal*3.8),
                     "Cloud striping is visible away from the sun.");
             }
             viewport.Size=new Vector2I(480,270);
@@ -492,7 +530,7 @@ public partial class SkyWeatherChecks : Node
                 using var open=await Capture(viewport,directory+$"/Altitude-{height:F0}-Clear.png");
                 weather.Preview(SkyWeather.Overcast);
                 using var thick=await Capture(viewport,directory+$"/Altitude-{height:F0}-Cloud.png");
-                Require(Difference(open,thick)>.012,"Cloud volume vanished at altitude "+height);
+                RequireVisual(Difference(open,thick)>.012,"Cloud volume vanished at altitude "+height);
             }
             // Find a dense point in the actual baked volume, then exercise
             // the world fog on entering and leaving it.
@@ -506,30 +544,30 @@ public partial class SkyWeatherChecks : Node
                 float d=field.DensityAt(point,weather.WindOffset,overcast);
                 if(d>denseValue){denseValue=d;densePoint=point;}
             }
-            Require(denseValue>.20f,"No dense interior exists in the baked overcast volume.");
+            RequireVisual(denseValue>.20f,"No dense interior exists in the baked overcast volume.");
             camera.Position=densePoint;
             weather.Preview(SkyWeather.Overcast);
-            Require(weather.CloudImmersion>.25f && environment.FogDensity>.00035f,
+            RequireVisual(weather.CloudImmersion>.25f && environment.FogDensity>.00035f,
                 "Entering real cloud density did not increase local world fog.");
             camera.Position=new Vector3(1254,32,828);
             camera.LookAt(camera.GlobalPosition+solarDirection.Lerp(horizonDirection,.4f).Normalized(),Vector3.Up);
             weather.PublishView();
             weather.Preview(SkyWeather.PartlyCloudy);
-            Require(weather.CloudImmersion==0 && environment.FogDensity<.0002f,
+            RequireVisual(weather.CloudImmersion==0 && environment.FogDensity<.0002f,
                 "Leaving the cloud did not restore ordinary atmospheric fog.");
             RenderingServer.GlobalShaderParameterSet("predator_sky_drift",new Vector2(.99999f,.99999f));
             using var beforeWrap=await Capture(viewport,directory+"/WindBeforeWrap.png");
             RenderingServer.GlobalShaderParameterSet("predator_sky_drift",new Vector2(.00001f,.00001f));
             using var afterWrap=await Capture(viewport,directory+"/WindAfterWrap.png");
-            Require(Difference(beforeWrap,afterWrap)<.006,"Cloud wind wraps with a visible discontinuity.");
+            RequireVisual(Difference(beforeWrap,afterWrap)<.006,"Cloud wind wraps with a visible discontinuity.");
             RenderingServer.GlobalShaderParameterSet("predator_sky_drift",new Vector2(.03f,.012f));
             using var advected=await Capture(viewport,directory+"/WindAdvected.png");
-            Require(Difference(afterWrap,advected)>.004,"Cloud weather does not advect through world space.");
+            RequireVisual(Difference(afterWrap,advected)>.004,"Cloud weather does not advect through world space.");
             foreach(int quality in new[]{0,1,2,3})
             {
                 RenderingServer.GlobalShaderParameterSet("predator_sky_quality",(float)quality);
                 using var profile=await Capture(viewport,directory+"/SkyQuality-"+quality+".png");
-                Require(Measure(profile).WhiteFraction<.02,"Quality profile washed out the cloud radiance.");
+                RequireVisual(Measure(profile).WhiteFraction<.02,"Quality profile washed out the cloud radiance.");
             }
             RenderingServer.GlobalShaderParameterSet("predator_sky_quality",1f);
             RenderingServer.GlobalShaderParameterSet("predator_sky_drift",Vector2.Zero);
@@ -545,17 +583,17 @@ public partial class SkyWeatherChecks : Node
             using var night = await Capture(viewport, directory + "/Midnight.png");
             var nightStats = Measure(night);
             GD.Print($"Sky Midnight: mean RGB {nightStats.Red:F4} {nightStats.Green:F4} {nightStats.Blue:F4}");
-            Require(nightStats.Red + nightStats.Green + nightStats.Blue <
+            RequireVisual(nightStats.Red + nightStats.Green + nightStats.Blue <
                 (clearStats.Red + clearStats.Green + clearStats.Blue) * .72,
                 "Night sky is not substantially darker than daytime.");
-            Require(nightStats.Blue > .015 && nightStats.Blue - nightStats.Red > .005,
+            RequireVisual(nightStats.Blue > .015 && nightStats.Blue - nightStats.Red > .005,
                 "Night sky is crushed to black or has no cool atmospheric tint.");
             camera.Fov = 35;
             camera.LookAt(camera.GlobalPosition + sun.GlobalTransform.Basis.Z, Vector3.Up);
             using var lunar = await Capture(viewport, directory + "/Moon.png");
             var moonCenter = lunar.GetPixel(lunar.GetWidth()/2, lunar.GetHeight()/2);
             var moonNearby = lunar.GetPixel(lunar.GetWidth()/2 + 24, lunar.GetHeight()/2);
-            Require(moonCenter.R + moonCenter.G + moonCenter.B >
+            RequireVisual(moonCenter.R + moonCenter.G + moonCenter.B >
                 moonNearby.R + moonNearby.G + moonNearby.B + .12f,
                 "The moon disk is missing or not aligned with moonlight.");
             weather.PreviewTime(6);
@@ -565,7 +603,7 @@ public partial class SkyWeatherChecks : Node
             weather.PreviewTime(18);
             camera.LookAt(camera.GlobalPosition + new Vector3(-1, .12f, 0), Vector3.Up);
             using var dusk = await Capture(viewport, directory + "/Dusk.png");
-            Require(Difference(night, dawn) > .03 && Difference(night, dusk) > .03, "Twilight did not change the sky.");
+            RequireVisual(Difference(night, dawn) > .03 && Difference(night, dusk) > .03, "Twilight did not change the sky.");
             weather.PreviewTime(14);
             Require(sun.LightEnergy > clearSun * .9f, "Daylight did not return after midnight.");
             weather.automatic_day_night = true;

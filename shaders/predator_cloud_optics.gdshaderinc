@@ -2,6 +2,8 @@
 uniform sampler2D cloud_weather_map : repeat_enable, filter_linear_mipmap;
 const float CLOUD_PLANET_RADIUS=6360.0;
 const float CLOUD_BASE=1.15;
+// Five broad cells per 16km tile give local kilometre-scale clouds.
+const float CLOUD_WEATHER_PERIOD=16.0;
 
 float cloud_altitude(vec3 p) {
     float d=dot(p,p)+2.0*CLOUD_PLANET_RADIUS*p.y;
@@ -20,7 +22,7 @@ vec2 cloud_sphere(vec3 o,vec3 d,float height) {
 }
 
 vec4 cloud_weather_at(vec2 xz,float lod) {
-    return textureLod(cloud_weather_map,xz/64.0+predator_sky_drift,lod);
+    return textureLod(cloud_weather_map,xz/CLOUD_WEATHER_PERIOD+predator_sky_drift,lod);
 }
 
 float cloud_threshold(vec4 weather) {

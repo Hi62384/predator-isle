@@ -52,7 +52,7 @@ internal sealed class CloudOpticalField
 
     private Vector4 Weather(Vector3 p,Vector2 drift)
     {
-        float x=(p.X/64f+drift.X)*256-.5f,y=(p.Z/64f+drift.Y)*256-.5f;
+        float x=(p.X/16f+drift.X)*256-.5f,y=(p.Z/16f+drift.Y)*256-.5f;
         return Sample(weather,256,256,x,y,true);
     }
 
@@ -69,6 +69,25 @@ internal sealed class CloudOpticalField
         var p=worldMetres*.001f;
         float d=p.LengthSquared()+2*Radius*p.Y;
         return d/(MathF.Sqrt(Math.Max(Radius*Radius+d,1))+Radius);
+    }
+
+    internal float ProjectedTransmission(Vector3 worldMetres,Vector3 light,Vector2 drift,SkyWeatherSample sample)
+    {
+        if(sample.Coverage<=.001f || light.Y<=.045f || AltitudeKm(worldMetres)>Base+.55f)return 1;
+        Vector3 p=worldMetres*.001f;
+        double b=p.Dot(light)+Radius*light.Y;
+        double h=Base+.55f;
+        double c=p.LengthSquared()+2*Radius*(p.Y-h)-h*h;
+        double disc=b*b-c;
+        if(disc<0)return 1;
+        double root=Math.Sqrt(disc),q=-b-(b>=0?root:-root);
+        double far=Math.Abs(q)<.00001?(-b+root):Math.Max(q,c/q);
+        if(far<=0)return 1;
+        var field=Weather(p+light*(float)far,drift);
+        float threshold=Mix(.78f,.26f,MathF.Pow(Math.Clamp(sample.Coverage,0,1),.68f))+(1-sample.CloudDensity)*.13f;
+        float mask=Smooth(threshold-.10f,threshold+.12f,field.X);
+        float depth=mask*sample.CloudDensity*Mix(1.7f,5.4f,field.Y)*Smooth(0,.35f,sample.Coverage);
+        return Mix(1,MathF.Exp(-depth/Math.Max(light.Y,.14f)),Smooth(.045f,.16f,light.Y));
     }
 
     internal float DensityAt(Vector3 worldMetres,Vector2 drift,SkyWeatherSample sample)
@@ -88,10 +107,10 @@ internal sealed class CloudOpticalField
         float strat=Smooth(.58f,.95f,sample.Coverage)*(1-Smooth(.32f,.72f,field.Y));
         float profile=Smooth(0,.10f,h)*(1-Smooth(Mix(.52f,.80f,strat),1,h));
         if(profile<.004f)return 0;
-        var uvw=p/4+new Vector3(drift.X*16+(field.Z-.5f)*.28f,0,drift.Y*16+(field.W-.5f)*.28f);
-        float shape=Volume(uvw).X+(mask-.5f)*.45f-(1-profile)*.19f;
+        var uvw=p/2+new Vector3(drift.X*8+(field.Z-.5f)*.28f,0,drift.Y*8+(field.W-.5f)*.28f);
+        float shape=Volume(uvw).X+(mask-.5f)*.48f-(1-profile)*.24f;
         float erosion=Volume(uvw*3+new Vector3(.31f,.17f,.57f)).Y;
-        shape-=(1-erosion)*.15f*(1-Smooth(.58f,.88f,shape));
+        shape-=(1-erosion)*.19f*(1-Smooth(.58f,.88f,shape));
         return Smooth(.37f,.65f,shape)*profile*mask*sample.CloudDensity;
     }
 }
