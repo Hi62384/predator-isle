@@ -412,6 +412,28 @@ public partial class ChunkTerrain
         return ringStream.RunningJobs;
     }
 
+    // Material loading and cave initialization can take hundreds of ms.
+    // Join completed numerical jobs at safe main-thread checkpoints so
+    // their private native collider and stitch work can overlap the rest of
+    // startup. This is nonblocking and uses the existing publication lane,
+    // generation checks and cancellation/ownership path. Do not refill
+    // numerical jobs from these checkpoints or publish scene nodes here.
+    private bool AdvancePrimedCpuRings()
+    {
+        if(!CanPrimeInitialCpuRings||ringStream is not {} stream||
+            stream.Requested is null||last_error.Length!=0||!stream.HasCompletedWork)return false;
+        int slots=Math.Min(2,Math.Min(worker_count,FrameWorkerLimit)-1);
+        if(slots<=0)return false;
+        int prior=stream.MaxStartsPerTick;
+        try
+        {
+            stream.MaxStartsPerTick=0;
+            stream.Tick(slots,CreateRingWorker);
+        }
+        finally {stream.MaxStartsPerTick=prior;}
+        return true;
+    }
+
     private void TickRings(double delta,Vector3 point)
     {
         if(ringStream is null||ringBudget is null){last_error="Restart the scene after changing the terrain streaming mode.";return;}

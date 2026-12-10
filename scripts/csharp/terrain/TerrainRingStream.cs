@@ -939,6 +939,10 @@ public sealed class TerrainRingStream : IDisposable
     }
     public int RunningJobs=>jobs.Count+(preparation is not null?1:0)+(independentTask is not null?1:0);
     internal int NumericalJobs=>ConcurrentPublication?jobs.Count:RunningJobs;
+    // Read only on the main thread. This enables nonblocking startup
+    // collection without walking the requested plan when no result is ready.
+    internal bool HasCompletedWork=>jobs.Values.Any(job=>job.Task.IsCompleted)||
+        preparation is {IsCompleted:true}||independentTask is {IsCompleted:true};
     public int PendingPatches=>pending.Count(key=>wanted.Contains(key));
     // NeedsWorker also includes a completed cut awaiting publication. That
     // acknowledgment must not withhold an otherwise idle slot from its own
