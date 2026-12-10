@@ -49,6 +49,27 @@ internal static class OceanSurfaceChecks
     internal static async Task<D> Run(Node host,Action<bool,string> require)
     {
         require(DisplayServer.GetName()!="headless","Ocean surface check needs rendered pixels.");
+        // Exercise the exact planner used by the live streamed ocean.
+        var plan=new OceanShorePlan();
+        static float? Slope(Vector2 p)=>-1.8f-p.X*.21255656f;
+        plan.Rebuild(Vector2.Zero,0,Slope,_=>false);
+        require(plan.Count>=3&&plan.Count<=OceanShorePlan.MaximumSegments&&
+            plan.Samples<=OceanShorePlan.GridSide*OceanShorePlan.GridSide+
+                (OceanShorePlan.GridSide-1)*(OceanShorePlan.GridSide-1)*9,
+            "Nearshore contour plan escaped its fixed segment/sample bounds.");
+        foreach(var anchor in plan.Anchors)
+            require(anchor.Shoreward.Dot(Vector2.Left)>.99f&&Math.Abs(Slope(anchor.Position)!.Value+1.25f)<.02f,
+                "Breaker anchor did not follow the shallow contour toward land.");
+        plan.Rebuild(Vector2.Zero,0,Slope,p=>Math.Abs(p.Y)<64);
+        require(plan.Count==0,"Cave-excluded contour emitted breakers.");
+        plan.Rebuild(Vector2.Zero,0,_=>-15,_=>false);
+        require(plan.Count==0,"Deep open ocean emitted shoreline breakers.");
+        plan.Rebuild(Vector2.Zero,0,_=>3,_=>false);
+        require(plan.Count==0,"Dry land emitted shoreline breakers.");
+        plan.Rebuild(Vector2.Zero,0,_=>null,_=>false);
+        require(plan.Count==0,"Unpublished terrain emitted shoreline breakers.");
+        require(OceanShoreRenderer.MaxSheetTriangles==3584&&OceanShoreRenderer.MaxSprayTriangles==576,
+            "Breaker/spray geometry exceeded its fixed visual budget.");
         using var coastShader=GD.Load<Shader>("res://shaders/coastal_ocean.gdshader");
         using var openShader=GD.Load<Shader>("res://shaders/ocean.gdshader");
         using var coast=new ShaderMaterial{Shader=coastShader};
@@ -423,6 +444,59 @@ internal static class OceanSurfaceChecks
                 refracted.Shader=null;
                 markedBed.Shader=null;
             }
+            // Render the actual instanced curling sheet and synchronized
+            // spray at eye height, not a numerical or concept-art proxy.
+            ground.Visible=true;plane.Material=coast;
+            viewport.Size=new Vector2I(512,288);viewport.Scaling3DScale=.8f;
+            camera.Projection=Camera3D.ProjectionType.Perspective;camera.Fov=72;camera.Far=750;
+            camera.Position=new Vector3(-10.5f,2.2f,0);
+            camera.LookAt(new Vector3(22,0,0),Vector3.Up);
+            coast.SetShaderParameter("ocean_time_override",3.54f);
+            coast.SetShaderParameter("wave_height",1f);
+            coast.SetShaderParameter("coast_foam_strength",.9f);
+            using var flatShore=await Capture();
+            var effects=new OceanShoreRenderer(viewport,coast,true);
+            D breakerMeasurements=new();
+            try
+            {
+                var anchors=new[]{new OceanShorePlan.Anchor(new Vector2(-2.6f,-5.4f),Vector2.Left,7.3f,.9f,0),
+                    new OceanShorePlan.Anchor(new Vector2(-2.6f,0),Vector2.Left,7.3f,.9f,0),
+                    new OceanShorePlan.Anchor(new Vector2(-2.6f,5.4f),Vector2.Left,7.3f,.9f,0)};
+                effects.Publish(Vector2.Zero,anchors,0);
+                effects.SetTimeOverride(3.54f);
+                effects.SetSprayVisible(false);
+                require(effects.ActiveSegments==anchors.Length&&effects.ActiveSpraySprites==0,
+                    "Breaker instance count or spray disable failed.");
+                using var curled=await Capture();
+                effects.SetSprayVisible(true);
+                require(effects.ActiveSpraySprites==anchors.Length*OceanShoreRenderer.DropletsPerSegment,
+                    "Spray pool did not match the active breakers.");
+                using var sprayed=await Capture();
+                int sheetPixels=0,sprayPixels=0;
+                for(int y=0;y<sprayed.GetHeight();y++)for(int x=0;x<sprayed.GetWidth();x++)
+                {
+                    if(Difference(flatShore.GetPixel(x,y),curled.GetPixel(x,y))>.018f)sheetPixels++;
+                    if(Difference(curled.GetPixel(x,y),sprayed.GetPixel(x,y))>.018f)sprayPixels++;
+                }
+                require(sheetPixels>100&&sprayPixels>3,
+                    $"Curl or spray did not contribute visible rendered pixels: sheet={sheetPixels}, spray={sprayPixels}.");
+                string curlFile=SaveCapture(curled,"curling-breaker");
+                string sprayFile=SaveCapture(sprayed,"breaking-wave-spray");
+                RenderingServer.ViewportSetMeasureRenderTime(viewportRid,true);
+                using var effectsTiming=await Timings(true);
+                RenderingServer.ViewportSetMeasureRenderTime(viewportRid,false);
+                breakerMeasurements["sheet_changed_pixels"]=sheetPixels;
+                breakerMeasurements["spray_changed_pixels"]=sprayPixels;
+                breakerMeasurements["sheet_capture"]=curlFile;
+                breakerMeasurements["spray_capture"]=sprayFile;
+                breakerMeasurements["with_breakers_and_spray"]=effectsTiming;
+                breakerMeasurements["max_sheet_triangles"]=OceanShoreRenderer.MaxSheetTriangles;
+                breakerMeasurements["max_spray_triangles"]=OceanShoreRenderer.MaxSprayTriangles;
+                effects.Hide();
+                require(effects.ActiveSegments==0&&effects.ActiveSpraySprites==0&&!effects.Root.Visible,
+                    "Invalidated nearshore effects retained a live draw.");
+            }
+            finally{effects.Root.Free();}
             return new D
             {
                 ["renderer"]=RenderingServer.GetCurrentRenderingMethod(),["water_pixels"]=water,
@@ -440,6 +514,7 @@ internal static class OceanSurfaceChecks
                 ["aerial_similar_at_primary_tile_period"]=repeated,["aerial_period_samples"]=repeatSamples,
                 ["shore_capture"]=shoreFile,["aerial_capture"]=aerialFile,["high_altitude_capture"]=farFile,
                 ["refraction"]=refractionMeasurements,
+                ["nearshore_breakers"]=breakerMeasurements,
                 ["shore_without_water"]=shoreBase,["shore_with_water"]=shoreWater,
                 ["aerial_without_water"]=aerialBase,["aerial_with_water"]=aerialWater,
                 ["scope"]="Native coverage and real-scale eye/aerial shader captures, with isolated viewport timings. Synthetic seabed and software renderer are not full-world art approval or hardware GPU performance evidence."

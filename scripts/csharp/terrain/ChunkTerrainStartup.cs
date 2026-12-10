@@ -160,6 +160,8 @@ public partial class ChunkTerrain
     [Export] public bool ocean_shore_detail { get; set; } = true;
     [Export] public bool ocean_wave_geometry { get; set; } = true;
     [Export] public bool ocean_refraction { get; set; } = true;
+    [Export] public bool ocean_breaking_waves { get; set; } = true;
+    [Export] public bool ocean_spray { get; set; } = true;
     private ShaderMaterial? oceanBaseMaterial,oceanRefractedMaterial;
 
     // Hysteresis prevents reassigning the material at the altitude boundary.
@@ -291,5 +293,6 @@ public partial class ChunkTerrain
         float z=Mathf.Floor(center.Z/OceanGridStep)*OceanGridStep;
         var snapped=new Vector3(x,(float)water_level,z);
         if(_water.GlobalPosition!=snapped)_water.GlobalPosition=snapped;
+        UpdateOceanShoreEffects(center);
     }
 }

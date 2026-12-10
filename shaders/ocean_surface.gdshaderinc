@@ -3,11 +3,9 @@
 // layer of an original packed tile supply irregular slopes and foam.
 uniform vec3 shallow_color : source_color = vec3(0.105, 0.37, 0.35);
 uniform vec3 deep_color : source_color = vec3(0.026, 0.105, 0.18);
-uniform float wave_height = 1.0;
-uniform float wave_speed = 1.0;
+#include "res://shaders/ocean_wave_field.gdshaderinc"
 uniform float water_roughness = 0.14;
 uniform float ocean_span = 0.0;
-uniform float ocean_time_override = -1.0;
 uniform sampler2D ocean_detail_map : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform bool ocean_detail_enabled = false;
 varying vec3 world_position;
@@ -15,30 +13,6 @@ varying vec3 world_position;
 // only in the dense part of the grid; both height and slope fade to zero
 // before the large outer triangles. No high-frequency vertex aliasing.
 varying vec3 ocean_geometry;
-
-float ocean_time(){
-    return (ocean_time_override >= 0.0 ? ocean_time_override : TIME) * clamp(wave_speed,0.0,5.0);
-}
-
-// A bent traveling wave with a slightly steeper crest and flatter trough.
-// The derivative includes the cross-wave phase change (not just the main
-// direction). All six waves remain world anchored across grid recentering.
-vec3 ocean_band(vec2 p,float t,vec2 k,float amplitude,float omega,float phase,float bend_frequency){
-    vec2 perpendicular=normalize(vec2(-k.y,k.x));
-    float bend=dot(p,perpendicular)*bend_frequency+t*.075+phase;
-    float arg=dot(p,k)-t*omega+phase+.58*sin(bend);
-    float s=sin(arg);
-    vec2 derivative=k+perpendicular*(.58*bend_frequency*cos(bend));
-    return vec3(amplitude*(s+.19*(s*s-.5)),amplitude*cos(arg)*(1.0+.38*s)*derivative);
-}
-vec3 ocean_swell(vec2 p,float t){
-    return ocean_band(p,t,vec2(.186,.095),.24,1.43,.7,.040)
-          +ocean_band(p,t,vec2(-.244,.218),.18,1.80,2.9,.057)
-          +ocean_band(p,t,vec2(.070,-.435),.15,2.08,4.4,.081)
-          +ocean_band(p,t,vec2(.449,.282),.105,2.28,1.2,.065)
-          +ocean_band(p,t,vec2(-.604,-.195),.075,2.50,5.6,.091)
-          +ocean_band(p,t,vec2(.058,.148),.17,1.25,3.5,.029);
-}
 
 // Redistribute the same 128 intervals: 1m knots within +/-32m, 2m
 // knots out to +/-64m, and 16 coarse intervals per outer side. With

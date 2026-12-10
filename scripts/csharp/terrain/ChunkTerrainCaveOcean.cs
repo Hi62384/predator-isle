@@ -158,6 +158,9 @@ public partial class ChunkTerrain
         }
         var texture=ImageTexture.CreateFromImage(next);
         var lookupTexture=ImageTexture.CreateFromImage(lookup);
+        // Retire nearby breaker/spray overlays before a new cave mouth
+        // can be exposed. The next bounded contour scan excludes its cells.
+        InvalidateOceanShoreEffects();
         material.SetShaderParameter("cave_ground_height",texture);
         material.SetShaderParameter("cave_ground_lookup",lookupTexture);
         material.SetShaderParameter("cave_ground_lookup_size",table.Length);
@@ -189,6 +192,7 @@ public partial class ChunkTerrain
         if(oceanCavePending.Count>0||oceanPublishedCells.Count==0)return;
         if(_water?.Mesh is PlaneMesh plane&&plane.Material is ShaderMaterial material)
             material.SetShaderParameter("cave_ground_lookup_size",0);
+        InvalidateOceanShoreEffects();
         oceanPublishedCells.Clear();oceanCaveSlots.Clear();LastCaveOceanTilesWritten=0;oceanLand=null;oceanLandTexture=null;oceanLookup=null;oceanLookupTexture=null;
     }
 }

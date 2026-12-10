@@ -74,6 +74,7 @@ public partial class ChunkTerrain
         // These assignments release managed aliases; they do not free nodes.
         _water = null;
         oceanBaseMaterial=oceanRefractedMaterial=null;
+        oceanShoreRenderer=null;oceanShorePlan=null;oceanShoreNextScan=0;oceanShoreLastFocus=Vector2.Inf;
         previewSeams = null;
         ringDebugMap = null;
     }
