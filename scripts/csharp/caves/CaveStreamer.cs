@@ -2337,7 +2337,7 @@ public partial class CaveStreamer : Node3D
         previewPending=true;
     }
 
-    internal static bool CanPrewarmFollowingEntrance(int allowance,int jobs,int nativeRunning,bool groundStillNeeded)
+    internal static bool CanPrewarmFollowingEntrance(long allowance,int jobs,int nativeRunning,bool groundStillNeeded)
         =>allowance-jobs>(nativeRunning==0?1:0)+(groundStillNeeded?1:0);
 
     private void PrepareNextEntrance(EntranceUpload upload)
