@@ -11,6 +11,7 @@ public partial class TerrainResourceScopeFixture : Resource
     [Export] public A nested_array {get;set;}=new();
     [Export] public D nested_dictionary {get;set;}=new();
     public bool ReturnNonnumeric {get;set;}
+    public int NumericGetterReads {get;private set;}
 
     public override Godot.Collections.Array<D> _GetPropertyList()=>new()
     {
@@ -18,6 +19,10 @@ public partial class TerrainResourceScopeFixture : Resource
             ["usage"]=(int)PropertyUsageFlags.Default}
     };
 
-    public override Variant _Get(StringName property)=>property=="grass_probe_number"
-        ?ReturnNonnumeric?Variant.From("invalid numeric getter"):Variant.From(3.125):default;
+    public override Variant _Get(StringName property)
+    {
+        if(property!="grass_probe_number")return default;
+        NumericGetterReads++;
+        return ReturnNonnumeric?Variant.From("invalid numeric getter"):Variant.From(3.125);
+    }
 }

@@ -20,6 +20,12 @@ internal sealed class TerrainResourceScope : IDisposable
     private bool disposed;
     internal int Count => managed.Count;
 
+    // Numeric, string, vector and packed-array properties cannot retain a
+    // Resource. Read their values only in the numerical settings snapshot,
+    // not while constructing each ownership graph. Nil also covers Variant.
+    internal static bool CanContainResources(Variant.Type type)=>type is
+        Variant.Type.Nil or Variant.Type.Object or Variant.Type.Array or Variant.Type.Dictionary;
+
     internal T Retain<T>(T resource) where T : Resource
     {
         ObjectDisposedException.ThrowIf(disposed,this);
@@ -28,15 +34,26 @@ internal sealed class TerrainResourceScope : IDisposable
         // Keep only the native Array's reference, not the implicit owning
         // Variant created to add the Resource to that Array.
         using(Variant reference=resource)native.Add(reference);
+        // Native rendering resources own their dependencies already. Walking
+        // their storage properties can materialize temporary CPU Image views
+        // (and GPU readbacks), which do not belong to a configuration graph.
+        // Retain the actual texture/material, not those transient views.
+        if(resource.GetType().Assembly!=typeof(TerrainResourceScope).Assembly&&
+            resource is (Texture2D or TextureLayered or Texture3D or Image or Material or Shader or Script))return resource;
         using A properties=(A)resource.GetPropertyList();
+        using Variant typeKey="type";
         using Variant usageKey="usage";
         using Variant nameKey="name";
         for(int i=0;i<properties.Count;i++)
         {
             using var raw=properties[i];
             using var property=raw.AsGodotDictionary();
+            using var typeValue=property[typeKey];
+            if(!CanContainResources((Variant.Type)typeValue.AsInt32()))continue;
             using var usageValue=property[usageKey];
-            if((usageValue.AsInt64()&(long)PropertyUsageFlags.Storage)==0)continue;
+            long usage=usageValue.AsInt64();
+            if((usage&(long)PropertyUsageFlags.Storage)==0||
+                (usage&(long)PropertyUsageFlags.ResourceNotPersistent)!=0)continue;
             using var nameValue=property[nameKey];
             string name=nameValue.AsString();
             if(name=="script")continue;

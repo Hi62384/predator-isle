@@ -1,8 +1,10 @@
 # Atmospheric sky and daytime weather
 
-The playable main scene uses `config/world/atmospheric_sky.tres` and
-`WorldWeather` instead of the former gradient-only sky. No terrain or cave
-generation code is involved.
+The playable main scene uses the authored material `config/world/atmospheric_sky_material.tres` and
+`WorldWeather` instead of the former gradient-only sky. The existing
+`atmospheric_sky.tres` remains a standalone editor-preview Sky resource.
+The world constructs its unique 64-pixel incremental Sky only upon entering
+the tree, avoiding native Sky template duplication in detached scenes.
 
 ## Weather
 
@@ -49,3 +51,6 @@ preset and sun alignment are attached to workflow artifacts. It checks
 color separation, white washout, reflection update cadence, sunlight
 dimming, texture readiness, and renderer identity. Software rendering
 is a functional check, not a GPU performance benchmark.
+
+## Compatibility resource lifetime
+Godot 4.6.1 GLES3 queues a dirty Sky pointer when its radiance size/material changes; its RID-free path does not remove a pending dirty-list entry. The renderer reports two 21,844-byte allocations for a 64-pixel RGBA8 mip chain (radiance and raw radiance). This matches the two repeated shutdown diagnostics on the combined ocean/sky PR. The runtime now holds a temporary native reference only until a completed render, including cancellation before the first frame. An interrupted process startup drains the remaining dirty work before releasing those references. The rendered sky test creates and frees detached and just-entered production sky worlds before the first draw, verifies the pending-reference lifecycle, and then retains every existing weather appearance assertion. The renderer leak/error gates remain unchanged. This is a source-supported targeted repair; clean CI exits are still required to verify it.

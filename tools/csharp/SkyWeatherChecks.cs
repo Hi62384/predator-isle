@@ -15,6 +15,7 @@ public partial class SkyWeatherChecks : Node
         try
         {
             CheckSchedule();
+            if(DisplayServer.GetName()=="headless")CheckHeadlessWeather();
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "schedule-only") < 0)
                 await CheckRenderedSky();
             GD.Print($"Atmospheric sky checks passed: {checks}");
@@ -31,6 +32,28 @@ public partial class SkyWeatherChecks : Node
     {
         checks++;
         if (!condition) throw new InvalidOperationException(message);
+    }
+
+    private void CheckHeadlessWeather()
+    {
+        var world=new Node3D();
+        var environment=new Godot.Environment();
+        var worldEnvironment=new WorldEnvironment{Name="WorldEnvironment",Environment=environment};
+        var sun=new DirectionalLight3D{Name="Sun"};
+        var weather=new WorldWeather{Name="Weather",weather_seed=17};
+        world.AddChild(worldEnvironment);world.AddChild(sun);world.AddChild(weather);
+        AddChild(world);
+        try
+        {
+            Require(environment.Sky is null&&weather.RadianceWrites==0,
+                "Headless weather allocated visual sky resources");
+            var start=weather.CurrentSample;
+            for(int i=0;i<300;i++)weather._Process(1);
+            Require(environment.Sky is null&&weather.RadianceWrites==0,
+                "Headless weather updates allocated render resources");
+            Require(weather.CurrentSample!=start,"Headless weather stopped advancing its deterministic cycle");
+        }
+        finally{world.Free();}
     }
 
     private void CheckSchedule()
@@ -88,13 +111,18 @@ public partial class SkyWeatherChecks : Node
 
         // Load the exact production scene and retain its real environment,
         // directional light and weather script, without starting the terrain.
-        var world = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
-        foreach (var child in world.GetChildren())
+        var packed = GD.Load<PackedScene>("res://scenes/main.tscn");
+        Node3D SkyWorld()
         {
-            string name = child.Name.ToString();
-            if (name is "WorldEnvironment" or "Sun" or "Weather") continue;
-            world.RemoveChild(child);
-            child.Free();
+            var instance = packed.Instantiate<Node3D>();
+            foreach (var child in instance.GetChildren())
+            {
+                string name = child.Name.ToString();
+                if (name is "WorldEnvironment" or "Sun" or "Weather") continue;
+                instance.RemoveChild(child);
+                child.Free();
+            }
+            return instance;
         }
         var viewport = new SubViewport
         {
@@ -103,6 +131,31 @@ public partial class SkyWeatherChecks : Node
             RenderTargetUpdateMode = SubViewport.UpdateMode.Always
         };
         AddChild(viewport);
+        // Exercise the two production ownership paths that led to the
+        // paired GLES3 sky leaks in general and high-altitude CI. An unused
+        // packed world must not allocate a native sky. A live world retired
+        // before the renderer's first update must retain its native RID
+        // until a real completed draw, then release the temporary reference.
+        var barrier = GetTree().Root.GetNode<RuntimeShutdownBarrier>("RuntimeShutdownBarrier");
+        Require(barrier.PendingSkyCount == 0, "Unexpected initial pending sky ownership.");
+        for (int i = 0; i < 3; i++)
+        {
+            var detached = SkyWorld();
+            Require(detached.GetNode<WorldEnvironment>("WorldEnvironment").Environment.Sky == null,
+                "Detached scene still constructs an unused native sky.");
+            detached.Free();
+            var interrupted = SkyWorld();
+            viewport.AddChild(interrupted);
+            Require(interrupted.GetNode<WorldEnvironment>("WorldEnvironment").Environment.Sky != null,
+                "Runtime weather did not install a sky.");
+            if (renderer == "gl_compatibility")
+                Require(barrier.PendingSkyCount == i+1, "Unflushed GLES3 sky lost its native hold.");
+            interrupted.Free();
+        }
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        await ToSignal(RenderingServer.Singleton, RenderingServer.SignalName.FramePostDraw);
+        Require(barrier.PendingSkyCount == 0, "Completed rendering retained cancelled sky initialization.");
+        var world = SkyWorld();
         var weather = world.GetNode<WorldWeather>("Weather");
         weather.weather_seed = 23;
         var environment = world.GetNode<WorldEnvironment>("WorldEnvironment").Environment;

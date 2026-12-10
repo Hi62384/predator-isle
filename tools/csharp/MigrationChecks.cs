@@ -79,6 +79,14 @@ public partial class MigrationChecks : Node
                 GD.Print($"Cave entrance admission checks passed: {_checks}");
                 await Finish();return;
             }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), "ocean-surface") >= 0)
+            {
+                _mode="ocean-surface";
+                var evidence=await OceanSurfaceChecks.Run(this,Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Production ocean surface checks passed: {_checks}");
+                await Finish();return;
+            }
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "cave-ocean-render") >= 0)
             {
                 Require(DisplayServer.GetName()!="headless","Cave ocean rendering requires a graphical renderer");
@@ -637,6 +645,9 @@ public partial class MigrationChecks : Node
             {
                 _mode="gpu-materials";
                 await TerrainGpuMaterialSamplingChecks.Run(this,Require);
+                // Existing Compatibility, Mobile and Forward+ CI runs exercise
+                // the production water shaders without a separate workflow.
+                TerrainGpuMaterialSamplingChecks.Measurements["ocean_surface"]=await OceanSurfaceChecks.Run(this,Require);
                 MigrationEvidence.Write(_mode,_checks,true,TerrainGpuMaterialSamplingChecks.Measurements);
                 GD.Print($"C# all-biome GPU material checks passed: {_checks}");
                 await Finish();return;
