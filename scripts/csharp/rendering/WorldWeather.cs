@@ -69,6 +69,7 @@ public partial class WorldWeather : Node
             sky.SkyMaterial = material;
             environment.Sky = sky;
             RenderingServer.GlobalShaderParameterSet(Drift, Vector2.Zero);
+            PublishView();
             RenderingServer.GlobalShaderParameterSet(MeteorHead, Vector4.Zero);
             RenderingServer.GlobalShaderParameterSet(MeteorTail, Vector4.Zero);
         }
@@ -91,6 +92,7 @@ public partial class WorldWeather : Node
             windX = (windX + delta * 0.00115) % 1.0;
             windY = (windY + delta * 0.00047) % 1.0;
             RenderingServer.GlobalShaderParameterSet(Drift, new Vector2((float)windX, (float)windY));
+            PublishView();
             meteors.Advance(delta);
             ApplyMeteor(meteors.Sample);
         }
@@ -108,6 +110,13 @@ public partial class WorldWeather : Node
             ApplyRadiance(sample);
         }
         wasTransitioning = cycle.IsTransitioning;
+    }
+
+    internal void PublishView()
+    {
+        if (material is null) return;
+        var camera = GetViewport().GetCamera3D();
+        RenderingServer.GlobalShaderParameterSet("predator_sky_camera", camera?.GlobalPosition ?? Vector3.Zero);
     }
 
     private static Vector4 ShaderValues(SkyWeatherSample sample) =>
@@ -195,6 +204,7 @@ public partial class WorldWeather : Node
     internal void Preview(SkyWeather kind)
     {
         SetProcess(false);
+        PublishView();
         lightElapsed = radianceElapsed = 0;
         var sample = SkyWeatherSample.Preset(kind);
         ApplyVisual(sample);
@@ -205,6 +215,7 @@ public partial class WorldWeather : Node
     internal void PreviewTime(double hour)
     {
         SetProcess(false);
+        PublishView();
         lightElapsed = radianceElapsed = 0;
         clock.SetHour(hour);
         var sample = CurrentSample;

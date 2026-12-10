@@ -2,9 +2,12 @@ name: Atmospheric sky validation
 
 on:
   push:
-    branches: [main, dev/atmospheric-sky, dev/sky-inventory-visual-overhaul, dev/day-night-graphics]
+    branches: [main, dev/atmospheric-sky, dev/sky-inventory-visual-overhaul, dev/day-night-graphics, dev/physical-atmosphere-volumetric-sky]
     paths:
       - 'shaders/atmospheric_sky.gdshader'
+      - 'shaders/predator_atmosphere.gdshaderinc'
+      - 'assets/sky/**'
+      - 'tools/rendering/**'
       - 'shaders/predator_daylight_clouds.gdshaderinc'
       - 'config/world/atmospheric_sky.tres'
       - 'config/world/atmospheric_sky_material.tres'
@@ -22,6 +25,9 @@ on:
     branches: [main]
     paths:
       - 'shaders/atmospheric_sky.gdshader'
+      - 'shaders/predator_atmosphere.gdshaderinc'
+      - 'assets/sky/**'
+      - 'tools/rendering/**'
       - 'shaders/predator_daylight_clouds.gdshaderinc'
       - 'config/world/atmospheric_sky.tres'
       - 'config/world/atmospheric_sky_material.tres'

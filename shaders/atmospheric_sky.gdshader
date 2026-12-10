@@ -15,31 +15,26 @@ uniform vec3 sun_direction = vec3(-0.2890356, 0.7880107, 0.5435968);
 uniform bool sky_cloud_shafts = true;
 uniform sampler2D cloud_noise : repeat_enable, filter_linear_mipmap, hint_default_black;
 
+#include "res://shaders/predator_atmosphere.gdshaderinc"
 #include "res://shaders/predator_daylight_clouds.gdshaderinc"
 
-vec3 air_color(vec3 dir, vec4 weather, vec3 sun_dir) {
-    float elevation = clamp(dir.y, 0.0, 1.0);
-    float haze = weather.y;
-    // A compact Rayleigh/Mie-inspired fit: saturated blue overhead, warmer
-    // scattering near the sun, desaturated blue-gray at the distant horizon.
-    vec3 zenith = mix(vec3(0.035, 0.135, 0.345), vec3(0.12, 0.22, 0.33), haze);
-    vec3 horizon = mix(vec3(0.38, 0.53, 0.68), vec3(0.36, 0.42, 0.48), haze);
-    vec3 air = mix(zenith, horizon, pow(1.0 - elevation, 3.1));
-    float sun_dot = max(dot(dir, sun_dir), 0.0);
-    air += vec3(0.94, 0.86, 0.73) *
-        (pow(sun_dot, 12.0) * 0.045 + pow(sun_dot, 90.0) * 0.10) *
-        (1.0 - weather.x * 0.7);
-    // Blend below the horizon instead of extending the cloud plane under it.
-    air = mix(vec3(0.21, 0.265, 0.31), air, smoothstep(-0.20, -0.015, dir.y));
-    float daylight = smoothstep(-0.19, 0.22, sun_dir.y);
-    float sunset = (1.0 - smoothstep(0.02, 0.34, sun_dir.y)) * smoothstep(-0.23, -0.02, sun_dir.y);
-    float horizon_glow = pow(1.0 - elevation, 5.0) * (0.24 + 0.76 * pow(sun_dot, 5.0));
-    air = mix(air, vec3(0.52, 0.16, 0.055), sunset * horizon_glow * 0.85);
-    air += vec3(0.36, 0.09, 0.025) * sunset * pow(sun_dot, 20.0);
-    vec3 night = mix(vec3(0.0017, 0.0032, 0.009), vec3(0.012, 0.022, 0.045),
-        pow(1.0 - elevation, 4.0));
-    night += vec3(0.012, 0.019, 0.035) * pow(max(dot(dir, -sun_dir), 0.0), 24.0);
-    return mix(night, air * weather.w, daylight);
+vec3 air_color(vec3 dir, vec4 weather, vec3 sun_dir, float km) {
+    float elevation=clamp(dir.y,0.0,1.0);
+    float sun_dot=max(dot(dir,sun_dir),0.0);
+    vec3 air=physical_atmosphere(dir,sun_dir,km,weather.y);
+    // A sea-level background below the geometric horizon is normally
+    // covered by terrain. Blend it smoothly instead of drawing a hard rim.
+    vec3 horizon_air=physical_atmosphere(normalize(vec3(dir.x,0.01,dir.z)+vec3(0.00001,0.0,0.00001)),
+        sun_dir,km,weather.y);
+    air=mix(horizon_air*0.65,air,smoothstep(-0.11,0.025,dir.y));
+    float daylight=smoothstep(-0.19,0.12,sun_dir.y);
+    float twilight=(1.0-smoothstep(0.025,0.30,sun_dir.y))*smoothstep(-0.22,-0.01,sun_dir.y);
+    air+=vec3(0.17,0.047,0.012)*twilight*pow(1.0-elevation,4.0)*(0.25+0.75*pow(sun_dot,6.0));
+    vec3 night=mix(vec3(0.0017,0.0032,0.009),vec3(0.012,0.022,0.045),pow(1.0-elevation,4.0));
+    night+=vec3(0.012,0.019,0.035)*pow(max(dot(dir,-sun_dir),0.0),24.0);
+    // Scattering is baked in linear radiance; only a small artistic
+    // exposure shoulder protects the existing game tonemapper.
+    return mix(night,diffuse_sky_shoulder(air*weather.w),daylight);
 }
 
 vec3 star_hash(vec2 p, float face) {
@@ -140,7 +135,7 @@ vec3 sky_output(vec3 linear_color) {
 void sky() {
     if (AT_CUBEMAP_PASS) {
         // Incremental low-frequency lighting only; no animated global state.
-        vec3 air = air_color(EYEDIR, radiance_weather, sun_direction);
+        vec3 air = air_color(EYEDIR, radiance_weather, sun_direction, 0.0);
         float daylight = smoothstep(-0.19, 0.22, sun_direction.y);
         vec3 overcast = mix(vec3(0.009, 0.014, 0.028), vec3(0.33, 0.39, 0.46) * radiance_weather.w, daylight);
         COLOR = sky_output(mix(air, overcast, radiance_weather.x * radiance_weather.z *
@@ -148,7 +143,7 @@ void sky() {
     } else {
         vec4 weather = predator_sky_weather;
         vec3 sun_dir = normalize(predator_sky_sun);
-        vec3 air = air_color(EYEDIR, weather, sun_dir);
+        vec3 air = air_color(EYEDIR, weather, sun_dir, max(predator_sky_camera.y,0.0)*0.001);
         float darkness = 1.0 - smoothstep(-0.19, -0.045, sun_dir.y);
         if (darkness > 0.001 && EYEDIR.y > 0.0) {
             float fade = smoothstep(0.0, 0.18, EYEDIR.y);

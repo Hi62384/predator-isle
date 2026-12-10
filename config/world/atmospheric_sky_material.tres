@@ -1,6 +1,9 @@
-[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+[gd_resource type="ShaderMaterial" load_steps=7 format=3]
 
 [ext_resource type="Shader" path="res://shaders/atmospheric_sky.gdshader" id="1_sky"]
+[ext_resource type="Texture2D" path="res://assets/sky/transmittance.png" id="2_trans"]
+[ext_resource type="Texture2D" path="res://assets/sky/rayleigh.png" id="3_ray"]
+[ext_resource type="Texture2D" path="res://assets/sky/mie.png" id="4_mie"]
 
 [sub_resource type="FastNoiseLite" id="Noise_clouds"]
 seed = 48277
@@ -18,5 +21,8 @@ noise = SubResource("Noise_clouds")
 
 [resource]
 shader = ExtResource("1_sky")
+shader_parameter/atmosphere_transmittance = ExtResource("2_trans")
+shader_parameter/atmosphere_rayleigh = ExtResource("3_ray")
+shader_parameter/atmosphere_mie = ExtResource("4_mie")
 shader_parameter/cloud_noise = SubResource("Texture_clouds")
 shader_parameter/radiance_weather = Vector4(0.32, 0.2, 0.78, 1.0)
