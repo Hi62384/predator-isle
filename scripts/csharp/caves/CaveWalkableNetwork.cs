@@ -179,7 +179,8 @@ public partial class CaveNetwork
             for(int attempt=0;attempt<10;attempt++)
             {
                 double turn=attempt==0?0:((attempt+1)/2)*(attempt%2==0?-1:1)*.43;
-                var axis=Dir(direction+turn);float length=(float)((deep?320:150)+R(82500+index*17+attempt)*(deep?140:90));
+                var axis=Dir(direction+turn);float length=(float)(Math.Max(deep?320:150,Math.Abs(descent)/(grade*.8)+flat_radius*2+12)
+                    +R(82500+index*17+attempt)*(deep?140:90));
                 var q=p+axis*length;if(!Inside(q,60))continue;
                 var target=Room(q,a.Y-descent, index);if(target.Count==0)continue;
                 var targetPoint=target["point"].AsVector3();
@@ -358,7 +359,7 @@ public partial class CaveNetwork
                 openings.Add(new D{["point"]=lip,["bounds"]=bounds,["minimum_exposed_floor"]=bounds.Position.Y,
                     ["natural_surface_opening"]=true,["entrance_type"]=ravine?"ravine":"sinkhole",
                     ["return_anchor"]=room["id"],["overburden_metres"]=ground-floor.Y,
-                    ["unsupported_span_metres"]=radius*2,"roof_failure_ratio"]=1.0});
+                    ["unsupported_span_metres"]=radius*2,["roof_failure_ratio"]=1.0});
                 break;
             }
         }
