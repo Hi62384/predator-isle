@@ -1,0 +1,37 @@
+name: Prepare licensed sky textures
+on:
+  push:
+    branches: [dev/visual-realism-followup]
+    paths: ['tools/rendering/import-photographic-*.py', '.github/workflows/photographic-sky-assets.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/dev/visual-realism-followup'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install offline baking dependencies
+        run: python -m pip install pillow numpy opencv-python-headless
+      - name: Import official NASA lunar map
+        run: |
+          mkdir -p data/photographic-sky
+          python tools/rendering/import-photographic-moon.py
+          cp assets/sky/moon_surface.png data/photographic-sky/moon_surface.png
+          python -c 'import base64,pathlib; s=base64.b64encode(pathlib.Path("data/photographic-sky/moon_surface.png").read_bytes()).decode(); [print("MOON_ASSET_B64 "+s[i:i+3000]) for i in range(0,len(s),3000)]'
+      - name: Bake a cloud weather candidate from CC0 HDRI
+        if: always()
+        run: |
+          python tools/rendering/import-photographic-clouds.py
+          python -c 'import base64,pathlib; s=base64.b64encode(pathlib.Path("data/photographic-sky/cloud_weather_photo.png").read_bytes()).decode(); [print("CLOUD_ASSET_B64 "+s[i:i+3000]) for i in range(0,len(s),3000)]'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: licensed-sky-textures
+          path: data/photographic-sky/
+          if-no-files-found: error
