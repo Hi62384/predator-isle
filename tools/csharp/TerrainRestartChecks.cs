@@ -69,6 +69,9 @@ public partial class TerrainRestartChecks : Node
             var worldScene = GD.Load<PackedScene>("res://scenes/main.tscn");
             bool sawTerrainJob = false, sawCaveJob = false;
             D generatedStop = new();
+            ulong[]? materialSourceIds=null;
+            (double Seed,double Span) authoredMaterialState=default;
+            var worldMaterialIds=new HashSet<ulong>();
             double baselineNodes = Performance.GetMonitor(Performance.Monitor.ObjectNodeCount);
             double baselineOrphans = Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount);
             int cycleCount = 6;
@@ -80,6 +83,21 @@ public partial class TerrainRestartChecks : Node
                 Node? world = worldScene.Instantiate();
                 var terrain = world.GetNode<ChunkTerrain>("Terrain");
                 AddChild(world);
+                var materialTemplate=shutdownBarrier!.CurrentTerrainMaterialTemplate;
+                Require(materialTemplate is not null&&materialTemplate.HasNativeOwnership,
+                    "Terrain startup lost its bounded immutable material lease.");
+                var ids=materialTemplate!.ResourceIdentities();
+                if(materialSourceIds is null)
+                {
+                    materialSourceIds=ids;
+                    authoredMaterialState=materialTemplate.AuthoredState();
+                }
+                Require(ids.AsSpan().SequenceEqual(materialSourceIds)&&ids.Length==7&&
+                    materialTemplate.AuthoredState()==authoredMaterialState,
+                    "A world restart reloaded, expanded or mutated its immutable terrain material source graph.");
+                ulong worldMaterialId=terrain._terrain_material.GetInstanceId();
+                Require(!ids.Contains(worldMaterialId)&&worldMaterialIds.Add(worldMaterialId),
+                    "World startup reused a shared or previous world's mutable terrain material.");
                 var cave = terrain._cave_streamer;
                 Require(cave is not null, "Saved world did not start its configured cave streamer.");
                 int primed=terrain.startup_timings["primed_cpu_jobs"].AsInt32();
@@ -141,6 +159,11 @@ public partial class TerrainRestartChecks : Node
                 await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
                 // Collection is a test-only pressure probe, never a runtime policy.
                 GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
+                Require(shutdownBarrier.CurrentTerrainMaterialTemplate is {} retainedMaterial&&
+                    retainedMaterial.HasNativeOwnership&&
+                    retainedMaterial.ResourceIdentities().AsSpan().SequenceEqual(materialSourceIds)&&
+                    retainedMaterial.AuthoredState()==authoredMaterialState,
+                    "Owner-free world restart or forced collection invalidated the fixed material graph.");
                 await ToSignal(tree, SceneTree.SignalName.ProcessFrame);
                 Require(Performance.GetMonitor(Performance.Monitor.ObjectNodeCount) == baselineNodes &&
                     Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount) == baselineOrphans,
@@ -192,6 +215,9 @@ public partial class TerrainRestartChecks : Node
                 ["cycles"] = cycles, ["startup_interruptions"] = 4,
                 ["shader_interruptions"] = shaderInterruptions,
                 ["generated_stop_holders"] = generatedStop,
+                ["fixed_material_resources"]=materialSourceIds?.Length??0,
+                ["distinct_world_materials"]=worldMaterialIds.Count,
+                ["fixed_material_graph_survived_collection"]=true,
                 ["journal_read_with_live_writer"] = true,
                 ["journal_append_with_reader_open"] = true,
                 ["renderer"] = RenderingServer.GetCurrentRenderingMethod(),

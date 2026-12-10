@@ -110,11 +110,19 @@ public partial class ChunkTerrain
     {material.SetShaderParameter(name+"_colors",GD.Load<Resource>("res://materials/"+name+"_colors.tres"));material.SetShaderParameter(name+"_normals",GD.Load<Resource>("res://materials/"+name+"_normals.tres"));}
     private void SetupMaterials()
     {
-        _terrain_material=(ShaderMaterial)GD.Load<ShaderMaterial>("res://materials/terrain.tres").Duplicate();using var variants=new TerrainShaderVariants();
+        // Keep the authored material and its exact texture wrappers pinned
+        // across real world restarts. Private copies still receive all of the
+        // world's configured uniforms; editor previews remain uncached.
+        var template=Engine.IsEditorHint()?null:
+            GetTree().Root.GetNodeOrNull<RuntimeShutdownBarrier>("RuntimeShutdownBarrier")?.GetTerrainMaterialTemplate();
+        _terrain_material=template?.CreateMaterial()??
+            (ShaderMaterial)GD.Load<ShaderMaterial>("res://materials/terrain.tres").Duplicate();
+        using var variants=new TerrainShaderVariants();
         _terrain_material.Shader=Caves.CaveSurfaceShader.SharedTerrain(variants.select(_terrain_material.Shader,_settings_snapshot,specialize_terrain_shader)!);
         if(DisplayServer.GetName()!="headless" && RenderingServer.GetCurrentRenderingMethod()!="gl_compatibility")
             _terrain_material.SetShaderParameter("cloud_weather_map",GD.Load<Texture2D>("res://assets/sky/cloud_weather.png"));
-        foreach(var entry in new[]{("palette_color","palette_color_roughness.tres"),("palette_normal","palette_normals.tres"),("cliff_ambient_normals","cliff_ambient_normals.tres"),("grass_macro","grass_macro.res"),("meso_mask","meso_macro.res")})_terrain_material.SetShaderParameter(entry.Item1,GD.Load<Resource>("res://materials/"+entry.Item2));
+        if(template is not null)template.BindFixedBanks(_terrain_material);
+        else foreach(var entry in new[]{("palette_color","palette_color_roughness.tres"),("palette_normal","palette_normals.tres"),("cliff_ambient_normals","cliff_ambient_normals.tres"),("grass_macro","grass_macro.res"),("meso_mask","meso_macro.res")})_terrain_material.SetShaderParameter(entry.Item1,GD.Load<Resource>("res://materials/"+entry.Item2));
         if(_terrain_material.GetShaderParameter("palette_color").As<Texture2DArray>().GetLayers()!=9||_terrain_material.GetShaderParameter("palette_normal").As<Texture2DArray>().GetLayers()!=9)throw new InvalidOperationException("Terrain palette must contain nine layers.");
         _terrain_material.SetShaderParameter("cliff_world_seed",(double)world_seed);_terrain_material.SetShaderParameter("water_level",water_level);_apply_material_settings();
         var boundBanks=new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
