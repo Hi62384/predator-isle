@@ -61,7 +61,7 @@ public partial class BlobOrganism : CharacterBody3D
         ShadingMode=BaseMaterial3D.ShadingModeEnum.Unshaded,
         VertexColorUseAsAlbedo=true
     };
-    private readonly List<int> bodyVertexIds=new();
+    private readonly List<Vector3> bodyContactRest=new();
     private readonly Dictionary<int,Vector3> bodyGrips=new();
     private readonly List<CollisionShape3D> collisionNodes=new();
     private readonly BlobCurveFrames Frames=new();
@@ -79,7 +79,7 @@ public partial class BlobOrganism : CharacterBody3D
             var volumes=new A();Rig["obstacle_volumes"]=volumes;foreach(var value in features){var f=value.AsGodotDictionary();var radii=f["radii"].AsVector3();if(f.ContainsKey("points")||f["subtract"].AsBool()||radii[(int)radii.MaxAxisIndex()]<Dna["size"].AsDouble()*.18)continue;volumes.Add(new D{["center"]=f["center"],["radii"]=radii,["basis"]=(f.TryGetValue("inverse_basis",out var basis)?basis.AsBasis():Basis.Identity).Transposed(),["feature_id"]=f["id"]});}
         }
         locomotion=Dna["locomotion"].AsString();var core=Dna["core_radii"].AsVector3();
-        for(int cell=0;cell<3;cell++)foreach(double edge in new[]{-1.0,1.0}){var target=new Vector3(0,(float)(-core.Y*.85),(float)((cell-1.0)*core.Z*.45+edge*core.Z*.24));double best=double.PositiveInfinity;int selected=0;for(int i=0;i<vertices.Length;i++){double score=vertices[i].DistanceSquaredTo(target);if(score<best){best=score;selected=i;}}bodyVertexIds.Add(selected);}
+        for(int cell=0;cell<3;cell++)foreach(double edge in new[]{-1.0,1.0}){var target=new Vector3(0,(float)(-core.Y*.85),(float)((cell-1.0)*core.Z*.45+edge*core.Z*.24));double best=double.PositiveInfinity;int selected=0;for(int i=0;i<vertices.Length;i++){double score=vertices[i].DistanceSquaredTo(target);if(score<best){best=score;selected=i;}}bodyContactRest.Add(vertices[selected]);}
         solver.configure(Dna,Rig,bodyMesh);AddChild(body);body.Name="DeformableShell";
         var coupled=EmptyGroup();var membranes=EmptyGroup();foreach(var value in appendages){var item=value.AsGodotDictionary();var f=item["feature"].AsGodotDictionary();Merge(f["tissue"].AsString()=="membrane"?membranes:coupled,item["mesh"].AsGodotDictionary());attachments.Add(new D{["feature"]=f});}
         var groups=new[]{bodyMesh,coupled,membranes};for(int index=0;index<groups.Length;index++){var group=groups[index];if(group["vertices"].AsVector3Array().Length==0)continue;var instance=MakeInstance(group,MakeMaterial(index==2));body.AddChild(instance);render_instances.Add(instance);}
@@ -108,14 +108,20 @@ public partial class BlobOrganism : CharacterBody3D
     {
         var arrays=new A();arrays.Resize((int)Mesh.ArrayType.Max);foreach(var pair in new[]{("vertices",Mesh.ArrayType.Vertex),("normals",Mesh.ArrayType.Normal),("indices",Mesh.ArrayType.Index),("colors",Mesh.ArrayType.Color),("uvs",Mesh.ArrayType.TexUV),("uvs2",Mesh.ArrayType.TexUV2),("anchors",Mesh.ArrayType.Custom0),("binds",Mesh.ArrayType.Custom1),("chain_binds",Mesh.ArrayType.Custom2)})arrays[(int)pair.Item2]=data[pair.Item1];
         ulong flags=((ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)Mesh.ArrayFormat.FormatCustom0Shift)|((ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)Mesh.ArrayFormat.FormatCustom1Shift)|((ulong)Mesh.ArrayCustomFormat.RgbaFloat<<(int)Mesh.ArrayFormat.FormatCustom2Shift);
-        using var importer=new ImporterMesh();importer.AddSurface(Mesh.PrimitiveType.Triangles,arrays,new Godot.Collections.Array<A>(),new D(),material,"anatomical_surface",flags);
-        // Simplified LODs remain withheld until deformation attributes can be certified.
+        var lods=new D();var indices=data["indices"].AsInt32Array();int previous=indices.Length;
+        foreach(var level in new[]{("lod_medium",.045f),("lod_far",.14f)})
+        {
+            if(!data.TryGetValue(level.Item1,out var value))continue;var reduced=value.AsInt32Array();
+            if(reduced.Length>0&&reduced.Length<previous){lods[level.Item2]=reduced;previous=reduced.Length;}
+        }
+        using var importer=new ImporterMesh();importer.AddSurface(Mesh.PrimitiveType.Triangles,arrays,new Godot.Collections.Array<A>(),lods,material,"anatomical_surface",flags);
         lod_count+=importer.GetSurfaceLodCount(0);var core=Dna["core_radii"].AsVector3();return new MeshInstance3D{Mesh=importer.GetMesh(),MaterialOverride=material,ExtraCullMargin=(float)(Math.Max(core.Y,core.Z)*1.5),LodBias=.8f};
     }
-    private static D EmptyGroup()=>new(){["vertices"]=Array.Empty<Vector3>(),["normals"]=Array.Empty<Vector3>(),["indices"]=Array.Empty<int>(),["colors"]=Array.Empty<Color>(),["uvs"]=Array.Empty<Vector2>(),["uvs2"]=Array.Empty<Vector2>(),["anchors"]=Array.Empty<float>(),["mechanics"]=Array.Empty<float>(),["binds"]=Array.Empty<float>(),["chain_binds"]=Array.Empty<float>()};
+    private static D EmptyGroup()=>new(){["vertices"]=Array.Empty<Vector3>(),["normals"]=Array.Empty<Vector3>(),["indices"]=Array.Empty<int>(),["colors"]=Array.Empty<Color>(),["uvs"]=Array.Empty<Vector2>(),["uvs2"]=Array.Empty<Vector2>(),["anchors"]=Array.Empty<float>(),["mechanics"]=Array.Empty<float>(),["binds"]=Array.Empty<float>(),["chain_binds"]=Array.Empty<float>(),["lod_medium"]=Array.Empty<int>(),["lod_far"]=Array.Empty<int>()};
     private static void Merge(D group,D mesh)
     {
         int offset=group["vertices"].AsVector3Array().Length;
+        foreach(string level in new[]{"lod_medium","lod_far"}){var indices=mesh.TryGetValue(level,out var reduced)?reduced.AsInt32Array():mesh["indices"].AsInt32Array();group[level]=group[level].AsInt32Array().Concat(indices.Select(i=>i+offset)).ToArray();}
         foreach(string key in new[]{"vertices","normals"})group[key]=group[key].AsVector3Array().Concat(mesh[key].AsVector3Array()).ToArray();
         group["colors"]=group["colors"].AsColorArray().Concat(mesh["colors"].AsColorArray()).ToArray();foreach(string key in new[]{"uvs","uvs2"})group[key]=group[key].AsVector2Array().Concat(mesh[key].AsVector2Array()).ToArray();foreach(string key in new[]{"anchors","mechanics","binds","chain_binds"})group[key]=group[key].AsFloat32Array().Concat(mesh[key].AsFloat32Array()).ToArray();group["indices"]=group["indices"].AsInt32Array().Concat(mesh["indices"].AsInt32Array().Select(i=>i+offset)).ToArray();
     }
@@ -125,6 +131,7 @@ public partial class BlobOrganism : CharacterBody3D
         var camera=GetViewport().GetCamera3D();
         float distance=camera is null?float.PositiveInfinity:camera.GlobalPosition.DistanceTo(GlobalPosition);
         float detail=distance<24?1:distance<65?.48f:0;
+        solver.facial_detail=1-Math.Clamp((distance-32)/45,0,1);
         if(detail!=materialDetail){materialDetail=detail;foreach(var material in materials)material.SetShaderParameter("detail_quality",detail);}
         livingEffects?.Update(distance);
     }
@@ -183,7 +190,7 @@ public partial class BlobOrganism : CharacterBody3D
     }
     private Vector3[] BodyContactPoints()
     {
-        var mesh=anatomy["body"].AsGodotDictionary();var vertices=mesh["vertices"].AsVector3Array();var binds=mesh["binds"].AsFloat32Array();return bodyVertexIds.Select(i=>solver.map_bound(vertices[i],(int)binds[i*4]-1,binds[i*4+1])+Vector3.Up*(float)solver.height).ToArray();
+        return bodyContactRest.Select(p=>solver.map_point(p)+Vector3.Up*(float)solver.height).ToArray();
     }
     private Vector3 BodyContactDrive(Vector3[] previous)
     {

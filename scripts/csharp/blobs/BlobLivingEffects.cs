@@ -104,7 +104,7 @@ internal sealed class BlobLivingEffects
         Node3D node;Action<bool> emit;
         if(RenderingServer.GetCurrentRenderingMethod()=="gl_compatibility")
         {
-            var particles=new CPUParticles3D{Amount=vapor?9:14,Lifetime=vapor?2.2f:1.4f,Randomness=.75f,FixedFps=30,LocalCoords=false,
+            var particles=new CpuParticles3D{Amount=vapor?9:14,Lifetime=vapor?2.2f:1.4f,Randomness=.75f,FixedFps=30,LocalCoords=false,
                 Direction=direction,Spread=vapor?45:28,Gravity=gravity,InitialVelocityMin=.10f,InitialVelocityMax=vapor?.45f:.8f,
                 Mesh=mesh,Emitting=false,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
             node=particles;emit=on=>particles.Emitting=on;
@@ -113,7 +113,7 @@ internal sealed class BlobLivingEffects
         {
             using var process=new ParticleProcessMaterial{Direction=direction,Spread=vapor?45:28,Gravity=gravity,
                 InitialVelocityMin=.10f,InitialVelocityMax=vapor?.45f:.8f};
-            var particles=new GPUParticles3D{Amount=vapor?9:14,Lifetime=vapor?2.2f:1.4f,Randomness=.75f,FixedFps=30,LocalCoords=false,
+            var particles=new GpuParticles3D{Amount=vapor?9:14,Lifetime=vapor?2.2f:1.4f,Randomness=.75f,FixedFps=30,LocalCoords=false,
                 ProcessMaterial=process,DrawPass1=mesh,Emitting=false,VisibilityAabb=new Aabb(new Vector3(-4,-5,-4),new Vector3(8,9,8)),
                 CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
             node=particles;emit=on=>particles.Emitting=on;

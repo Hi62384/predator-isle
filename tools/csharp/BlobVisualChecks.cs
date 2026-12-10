@@ -110,6 +110,18 @@ public partial class BlobVisualChecks : Node
         var colors=body["colors"].AsColorArray();
         Require(uv.Length==vertices.Length&&uv2.Length==vertices.Length&&uv.All(v=>v.IsFinite()&&v.X>=0&&v.X<=12)&&uv2.All(v=>v.IsFinite()&&v.X>=0&&v.X<=12&&v.Y>=0&&v.Y<=1),"Regional material attributes are invalid");
         Require(colors.All(c=>float.IsFinite(c.R)&&float.IsFinite(c.G)&&float.IsFinite(c.B)&&Math.Max(c.R,Math.Max(c.G,c.B))<=.30f),"Body pigment escaped the charcoal/violet palette");
+        foreach(string name in new[]{"lod_medium","lod_far"})
+        {
+            var level=body[name].AsInt32Array();
+            Require(level.Length<=indices.Length&&BlobLocalRefinement.ValidateClosed(vertices,level,normals),"Body LOD is not a valid shared-attribute closed mesh");
+        }
+        foreach(var value in data["appendages"].AsGodotArray())
+        {
+            var mesh=value.AsGodotDictionary()["mesh"].AsGodotDictionary();var v=mesh["vertices"].AsVector3Array();var n=mesh["normals"].AsVector3Array();
+            foreach(string name in new[]{"lod_medium","lod_far"})
+                Require(BlobLocalRefinement.ValidateClosed(v,mesh[name].AsInt32Array(),n),"Appendage LOD is invalid");
+        }
+        Require(stats["lod_far_triangles"].AsInt32()<=stats["lod_medium_triangles"].AsInt32()&&stats["lod_medium_triangles"].AsInt32()<=stats["triangles"].AsInt32(),"LOD triangle accounting is invalid");
         var refinement=stats["local_refinement"].AsGodotDictionary();
         int added=refinement["added_triangles"].AsInt32();
         Require(added>=0&&added<=refinement["triangle_budget"].AsInt32()&&added<=(quality==2?18000:14000),"Local triangle budget exceeded");
@@ -117,13 +129,18 @@ public partial class BlobVisualChecks : Node
         int limit=quality==0?42:quality==1?62:86;
         Require(stats["grid_samples"].AsInt32()<=limit*limit*limit,"Body grid exceeded its bounded resolution");
         Require(stats["triangles"].AsInt32()>0&&stats["generation_ms"].AsDouble()>0&&double.IsFinite(stats["generation_ms"].AsDouble()),"Missing build statistics");
-        GD.Print($"BLOB_VISUAL seed={seed} quality={quality} profile={data["dna"].AsGodotDictionary()["profile"]} triangles={stats["triangles"]} local={added} projected={refinement["projected_vertices"]} grid={stats["grid_samples"]} ms={stats["generation_ms"]}");
+        GD.Print($"BLOB_VISUAL seed={seed} quality={quality} profile={data["dna"].AsGodotDictionary()["profile"]} triangles={stats["triangles"]} local={added} projected={refinement["projected_vertices"]} grid={stats["grid_samples"]} lod_medium={stats["lod_medium_triangles"]} lod_far={stats["lod_far_triangles"]} ms={stats["generation_ms"]}");
         return data;
     }
     private void CheckFace(D data)
     {
         var faces=data["features"].AsGodotArray().Where(v=>v.AsGodotDictionary()["feature_type"].AsString()=="embedded_face").Select(v=>v.AsGodotDictionary()).ToArray();
         Require(faces.Length>0,"Face-enabled mimic produced no face");
+        var motion=new BlobFacialMotion();motion.Configure(data["rig"].AsGodotDictionary()["facial_motion"].AsGodotArray());
+        var f0=faces[0];var frame0=f0["inverse_basis"].AsBasis().Transposed();var radii0=f0["radii"].AsVector3();var shape0=BlobFaceShape.Read(f0);
+        var lip=f0["center"].AsVector3()+frame0*(shape0.ToothSite(0,false)*radii0);
+        motion.Step(0);var a=motion.Apply(lip,1);motion.Step(1.7);var b=motion.Apply(lip,1);
+        Require(a.IsFinite()&&b.IsFinite()&&a.DistanceTo(b)>1e-5f&&motion.Apply(lip,0)==lip,"Facial rig does not move a lower lip independently or cannot be disabled");
         var body=data["body"].AsGodotDictionary();var owners=body["feature_ids"].AsInt32Array();var vertices=body["vertices"].AsVector3Array();var colors=body["colors"].AsColorArray();
         var refinement=body["local_refinement"].AsGodotDictionary();
         Require(refinement["added_triangles"].AsInt32()>0&&refinement["projected_vertices"].AsInt32()>0&&!refinement["fallback"].AsBool(),"Face received no valid local geometry refinement");

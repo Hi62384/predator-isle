@@ -42,6 +42,7 @@ public partial class BlobDeformationBindings : RefCounted
             chainIds[f["id"]]=chains.Count;double phase=f["id"].AsDouble()*.61803398875;phase-=Math.Floor(phase);
             chains.Add(new D{["feature_id"]=f["id"],["kind"]=kind=="major_vine"?"vine":Is(kind,"sensory_stalk","sensory_sprout","membrane_support")?"passive":"leg",["rest"]=rest,["lengths"]=lengths,["length"]=length,["radius"]=f["radii"].AsVector3().X,["phase"]=phase,["stiffness"]=Is(kind,"muscular_limb","jointed_limb")?.85:.4,["group"]=groupIds.TryGetValue(f["id"],out var group)?group.AsInt32():-1});
         }
+        rig["facial_motion"]=BlobFacialMotion.Author(features);
         rig["material_groups"]=groups;rig["chains"]=chains;rig["chain_ids"]=chainIds;rig["group_ids"]=groupIds;
         BindMesh(data["body"].AsGodotDictionary(),features,groupIds,chains,chainIds,-1);
         foreach(var value in data["appendages"].AsGodotArray()){var item=value.AsGodotDictionary();BindMesh(item["mesh"].AsGodotDictionary(),features,groupIds,chains,chainIds,item["feature"].AsGodotDictionary()["id"].AsInt32());}
@@ -78,7 +79,7 @@ public partial class BlobDeformationBindings : RefCounted
                 var q=f["surface_basis"].AsBasis().Transposed()*(vertices[i]-f["center"].AsVector3())/f["radii"].AsVector3();
                 binds[at+1]=Math.Clamp((q.X+1)*.5f,0,1);
                 binds[at+3]=Math.Clamp((q.Y+1)*.5f,0,1);
-                float phase=(float)(owner*.61803398875-Math.Floor(owner*.61803398875));
+                int parent=f["parent"].AsInt32();float phase=(float)(parent*.61803398875-Math.Floor(parent*.61803398875));
                 anchors[at+3]=1+phase;
             }
             if(Flag(f,"sheet"))

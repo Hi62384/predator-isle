@@ -20,7 +20,38 @@ uniform bool rest_pose=false;
 uniform bool debug_strain=false;
 uniform float follow_through=.6;
 uniform float wobble=.45;
+uniform int face_count=0;
+uniform float face_detail=1.0;
+uniform vec4 face_centers[4];
+uniform vec4 face_rights[4];
+uniform vec4 face_ups[4];
+uniform vec4 face_forwards[4];
+uniform vec4 face_traits[4];
+uniform vec4 face_motion[4];
+vec3 facial_deform(vec3 rest){
+	vec3 p=rest;
+	for(int i=0;i<face_count;i++){
+		vec3 d=rest-face_centers[i].xyz;
+		float x=dot(d,face_rights[i].xyz)/face_rights[i].w;
+		float y=dot(d,face_ups[i].xyz)/face_ups[i].w;
+		float z=dot(d,face_forwards[i].xyz)/face_forwards[i].w;
+		if(abs(x)>1.24||abs(y)>1.25||z<=.28||z>=1.62)continue;
+		vec4 t=face_traits[i];
+		float fade=smoothstep(.28,.67,z)*(1.0-smoothstep(1.28,1.62,z))*(1.0-smoothstep(.90,1.24,abs(x)))*(1.0-smoothstep(.98,1.25,abs(y)));
+		float mx=x/max(t.w*1.15,.10),my=(y-t.z+.14)/.29;
+		float lower=exp(-2.0*(mx*mx+my*my))*smoothstep(.005,.10,t.z-y);
+		float upper=(y-t.z-.075)/.18;
+		float lip=exp(-2.0*(mx*mx+upper*upper))*smoothstep(.005,.085,y-t.z);
+		float dx=(abs(x)-t.x)/.29,dy=(y-t.y)/.22;
+		float lid=exp(-2.0*(dx*dx+dy*dy));
+		float vertical=(-.085*lower+.032*lip)*face_motion[i].x-.19*(y-t.y)*lid*face_motion[i].y;
+		float outward=.043*lower*face_motion[i].x+.011*lid*face_motion[i].y;
+		p+=(face_ups[i].xyz*(vertical*face_ups[i].w)+face_forwards[i].xyz*(outward*face_forwards[i].w))*(fade*face_detail);
+	}
+	return p;
+}
 vec3 base_deform(vec3 p){
+	p=facial_deform(p);
 	for(int i=0;i<pulse_count;i++){
 		vec3 d=p-pulse_cells[i].xyz;
 		p+=d*pulse_values[i]*exp(-2.0*dot(d,d)/(pulse_cells[i].w*pulse_cells[i].w));
