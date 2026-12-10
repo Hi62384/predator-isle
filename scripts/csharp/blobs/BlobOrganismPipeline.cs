@@ -23,7 +23,7 @@ public partial class BlobOrganismPipeline : RefCounted
     private readonly BlobAnatomicalGrowth Growth;
     public BlobOrganismPipeline(){Growth=new BlobAnatomicalGrowth(this);}
     private static readonly string[] PassNames={"Biological blueprint","Mass composition","Weight-bearing anatomy","Primary biology","Organic integration","Regional geometry","Connected anatomy","Tissue materials"};
-    private static readonly string[] Tissues={"flesh","sac","sponge","root","face","membrane","belly","leg","cavity","cartilage","vein"};
+    private static readonly string[] Tissues={"flesh","sac","sponge","root","face","membrane","belly","leg","cavity","cartilage","vein","eye","mouth"};
     private bool Cancelled()=>controls is BlobBuildControls job?job.is_cancelled():controls is not null&&controls.Call("is_cancelled").AsBool();
     private void Progress(double progress,string message){if(controls is BlobBuildControls job)job.set_progress(progress,message);else controls?.Call("set_progress",progress,message);}
     private void Snapshot(int pass)=>stages.Add(new D{["pass"]=pass,["label"]=PassNames[pass],["feature_count"]=features.Count,["features"]=features.Duplicate(true)});

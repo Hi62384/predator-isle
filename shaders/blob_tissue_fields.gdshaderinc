@@ -9,5 +9,5 @@ vec3 sample_tissue_color(vec3 pigment,vec3 p){
 	float mottles=noise(p*5.0);
 	float bruise=smoothstep(.54,.78,noise(p*1.8))*smoothstep(.35,.72,noise(p*7.0))*.3;
 	vec3 color=pigment*(.78+mottles*.38+grain*.13);
-	return mix(color,color*vec3(.73,.48,.66),bruise);
+	return mix(color,color*vec3(.65,.47,.79),bruise);
 }

@@ -45,7 +45,7 @@ internal readonly record struct BlobFaceShape(Vector4 Proportions, Vector4 Trait
             +.10f*G(ax-noseWidth*.75f,y-(tip-.04f),noseWidth*.72f,.095f)
             -.15f*G(ax-noseWidth*.73f,y-(tip-.085f),noseWidth*.35f,.046f);
         float my=y-MouthLine(x),mw=Proportions.W;
-        float mouth=-.24f*G(x,my,mw,.045f)
+        float mouth=-.31f*G(x,my,mw,.061f)
             +.15f*G(x,my-.065f,mw*1.03f,.072f)
             +.20f*G(x,my+.078f,mw*.90f,.09f)
             -.09f*G(ax-mw*.93f,my,.08f,.09f);
@@ -53,6 +53,16 @@ internal readonly record struct BlobFaceShape(Vector4 Proportions, Vector4 Trait
         float forehead=.065f*G(x,y-.64f,.73f,.33f);
         float mask=Smooth(0,.35f,q.Z)*Smooth(0,.25f,1-ax)*Smooth(0,.22f,1-Math.Abs(y));
         return Math.Clamp((eye+cheek+nose+mouth+chin+forehead)*Traits.Z*mask,-.33f,.45f);
+    }
+
+    internal Vector2 WetOrganMasks(Vector3 q)
+    {
+        if(q.Z<.28f||Math.Abs(q.X)>.94f||Math.Abs(q.Y)>.94f)return Vector2.Zero;
+        float x=q.X,y=q.Y,dx=Math.Abs(x)-Proportions.X,dy=y-EyeY(x);
+        float h=Style==1?.145f:Style==2?.105f:Style==3?.083f:.115f;
+        float eye=Smooth(.14f,.75f,G(dx,dy,Proportions.Y*.90f,h*.85f));
+        float mouth=Smooth(.08f,.62f,G(x,y-MouthLine(x),Proportions.W,.075f));
+        return new Vector2(eye,mouth);
     }
 
     internal Color Pigment(Vector3 q,Color skin)
@@ -63,13 +73,13 @@ internal readonly record struct BlobFaceShape(Vector4 Proportions, Vector4 Trait
         float socket=G(dx,dy,w*1.33f,h*1.43f);
         var result=skin.Lerp(skin.Darkened(.52f),socket*.76f);
         float globe=G(dx,dy,w*.89f,h*.75f);
-        var iris=Style switch{0=>new Color(.34f,.30f,.17f),1=>new Color(.28f,.35f,.23f),2=>new Color(.32f,.23f,.17f),_=>new Color(.37f,.31f,.25f)};
+        var iris=Style switch{0=>new Color(.17f,.10f,.19f),1=>new Color(.14f,.15f,.18f),2=>new Color(.18f,.10f,.15f),_=>new Color(.22f,.15f,.24f)};
         result=result.Lerp(iris, Smooth(.10f,.60f,globe)*.93f);
         float pupil=G(dx,dy,w*(Style==2?.24f:.43f),h*.66f);
-        result=result.Lerp(new Color(.025f,.018f,.012f),Smooth(.17f,.66f,pupil)*.96f);
+        result=result.Lerp(new Color(.008f,.006f,.014f),Smooth(.17f,.66f,pupil)*.96f);
         float mouth=G(x,y-MouthLine(x),Proportions.W,.051f);
-        result=result.Lerp(new Color(.065f,.026f,.023f),mouth*.88f);
+        result=result.Lerp(new Color(.021f,.007f,.020f),mouth*.88f);
         float lip=G(x,y-MouthLine(x)+.07f,Proportions.W*.92f,.085f);
-        return result.Lerp(skin.Lerp(new Color(.23f,.085f,.068f),.34f),lip*.42f);
+        return result.Lerp(skin.Lerp(new Color(.21f,.075f,.15f),.34f),lip*.42f);
     }
 }

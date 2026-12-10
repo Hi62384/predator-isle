@@ -54,9 +54,9 @@ internal sealed class BlobVisualField
             if(!detail||Subtract||Torus||Face.HasValue||points.Length>0||
                 !(Kind is "core" or "primary_mass" or "inflated_sac" or "satellite_sac" or "porous_mantle" or "growth_nodule" or "cartilage_plate" or "weight_buttress" or "belly_contact"))Style=-1;
             Phase=dna["surface_phase"].AsVector3()+new Vector3(Id*.41f,Id*.73f,Id*.29f);
-            Frequency=Math.Min(19*(float)dna["surface_scale"].AsDouble(),1.42f*Size/cell);
+            Frequency=Math.Min(15*(float)dna["surface_scale"].AsDouble(),1.12f*Size/cell);
             float intensity=Math.Clamp((float)dna["detail_intensity"].AsDouble(),0,1.6f);
-            Amplitude=Style<0?0:Math.Min(Size*.06f,Minimum*.19f)*intensity*(Style==0?.38f:Kind=="belly_contact"?.35f:1);
+            Amplitude=Style<0?0:Math.Min(Size*.042f,Minimum*.13f)*intensity*(Style==0?.48f:Kind=="belly_contact"?.35f:Style==2?.62f:1);
             Box=f["bounds"].AsAabb().Grow(Blend+cell*2+Amplitude*1.5f);
         }
         internal Vector3 Local(Vector3 p)=>(Inverse*(p-Center))*InverseRadius;
@@ -125,12 +125,17 @@ internal sealed class BlobVisualField
                 float target=Math.Max(Minimum*(.095f-.055f*importance),cell*(.32f-.17f*importance));
                 return length>target*1.12f?10+importance*5+length/target:0;
             }
-            if(Kind is not ("porous_mantle" or "recess"))return 0;
-            float localTarget=cell*.62f;
-            return length>localTarget*1.2f?length/localTarget:0;
+            if(!IsDetailRegion(Kind))return 0;
+            // The face still wins the subdivision budget. Other anatomical seams and
+            // cavities receive detail only close to their own surface.
+            if(Math.Abs(Distance(p))>cell*1.35f)return 0;
+            float localTarget=cell*(Kind is "recess" or "lattice_opening" or "limb_socket"?.44f:.63f);
+            return length>localTarget*1.2f?Math.Min(8,length/localTarget):0;
         }
         private static bool Flag(D d,string key)=>d.TryGetValue(key,out var v)&&v.AsBool();
     }
+
+    private static bool IsDetailRegion(string kind)=>kind is "porous_mantle" or "recess" or "lattice_opening" or "cavity_organ" or "limb_socket" or "muscle_shoulder" or "vine_socket" or "cartilage_plate" or "anatomical_fold" or "vascular_trunk" or "vascular_branch";
 
     internal readonly Primitive[] All;
     internal readonly Primitive[] Ordered;
@@ -144,7 +149,7 @@ internal sealed class BlobVisualField
             var f=item.AsGodotDictionary();
             if(f.ContainsKey("points")&&(!f.TryGetValue("fused_path",out var fused)||!fused.AsBool()))continue;
             var p=new Primitive(f,dna,tissues,cell,detail);all.Add(p);
-            if(p.Face.HasValue||detail&&p.Kind is ("porous_mantle" or "recess"))local.Add(p);
+            if(p.Face.HasValue||detail&&IsDetailRegion(p.Kind))local.Add(p);
         }
         for(int pass=0;pass<3;pass++)foreach(var p in all)if(p.Pass==pass)ordered.Add(p);
         All=all.ToArray();Ordered=ordered.ToArray();regions=local.ToArray();

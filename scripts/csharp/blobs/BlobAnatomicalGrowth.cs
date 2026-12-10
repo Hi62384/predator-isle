@@ -49,25 +49,58 @@ internal sealed partial class BlobAnatomicalGrowth
         for(int i=0,n=Count("nodule",10);i<n;i++){var normal=Normal(-.3,.8);var site=g._surface(normal);double radius=size*R(.12,.3);int id=Feature("growth_nodule",0,3,site-normal*(float)radius*.5f,Vec(radius,radius*R(.7,1.5),radius),rng.Randf()<.6?"sac":"cartilage");F(id)["direction"]=normal;}
         for(int i=0,n=Count("lattice",4);i<n;i++){var normal=Normal(.2,1.5);var site=g._surface(normal);double radius=size*R(.45,.75);int id=Feature("porous_mantle",0,3,site-normal*(float)radius*.62f,Vec(radius,radius*.8,radius*.75),"sponge");F(id)["direction"]=normal;g._orient(id,normal);}
         for(int i=0,n=Count("cavity",3);i<n;i++){var normal=Normal(-.05,.9);var site=g._surface(normal);double radius=size*R(.2,.42);int id=Feature("recess",0,3,site-normal*(float)radius*.1f,Vec(radius*R(.65,1.5),radius*R(.6,1.3),radius*.75),"cavity",true);F(id)["direction"]=normal;g._orient(id,normal);}
-        bool soft=S(dna,"locomotion")=="roll"&&Is(S(dna,"profile"),"swollen","porous","clustered","hollow")&&Is(S(dna,"body_plan"),"compact","multilobe","cluster");dna["soft_roller"]=soft;int limbs=soft?0:Count("limb",6);if(S(dna,"locomotion")=="limb")limbs=Math.Max(2,limbs);
+        bool soft=S(dna,"locomotion")=="roll"&&Is(S(dna,"profile"),"swollen","porous","clustered","hollow")&&Is(S(dna,"body_plan"),"compact","multilobe","cluster");dna["soft_roller"]=soft;int limbs=soft?0:Count("limb",6);
+        // A morphology may have mismatched limbs even when it moves by contraction.
+        // Preserve explicit zero controls and the compact rolling safety case.
+        if(!soft&&N(controls,"limbs")>.01)
+        {
+            int minimum=S(dna,"locomotion")=="limb"?2:(int)Math.Round(N(controls,"limbs")*R(1,2.8));
+            limbs=Math.Clamp(Math.Max(minimum,limbs),0,7);
+        }
+        else limbs=0;
         for(int i=0;i<limbs;i++)
         {
-            double angle=Math.Tau*i/limbs+R(-.2,.2);var normal=Vec(Math.Cos(angle),-.6,Math.Sin(angle)).Normalized();var start=g._surface(normal)*.92f;bool thick=S(dna,"profile")=="muscular"||rng.Randf()<.4;double radius=size*(thick?R(.17,.27):R(.055,.1));var end=Vec(start.X+normal.X*size*.65,-V(dna,"core_radii").Y*.97,start.Z+normal.Z*size*.7);var joint=start.Lerp(end,.5f)+Vector3.Up*(float)size*.25f+normal*(float)size*.18f;int limb=Path(thick?"muscular_limb":"jointed_limb",0,new A{start,joint,end},radius,"leg","active",3);F(limb)["radii_profile"]=new A{radius,radius*.7,radius*.38};Feature("limb_socket",0,3,start,Vector3.One*(float)radius*1.65f,"leg");if(thick)Feature("muscle_shoulder",0,3,start-normal*(float)radius*.3f,Vec(radius*1.7,radius*1.3,radius*1.5),"leg");for(int digit=0;digit<(thick?3:2);digit++){var tip=end+Vec((digit-1.0)*radius*.7,-.02,-radius*1.3);Path("gripping_digit",limb,new A{end,end.Lerp(tip,.5f)+Vector3.Up*(float)radius*.15f,tip},radius*.32,"leg","active",3);}
+            double angle=Math.Tau*i/limbs+R(-.44,.44);
+            var normal=Vec(Math.Cos(angle),R(-.72,-.38),Math.Sin(angle)).Normalized();
+            var start=g._surface(normal)*.92f;
+            bool thick=rng.Randf()<(S(dna,"profile")=="muscular"?.68:.43);
+            double radius=size*(thick?R(.145,.28):R(.052,.13));
+            double reach=R(.42,1.05);
+            var end=Vec(start.X+normal.X*size*reach,-V(dna,"core_radii").Y*.97,start.Z+normal.Z*size*reach);
+            var side=Vector3.Up.Cross(normal).Normalized();
+            var joint=start.Lerp(end,(float)R(.38,.66))+Vector3.Up*(float)(size*R(.12,.32))+normal*(float)(size*R(.08,.25))+side*(float)(size*R(-.13,.13));
+            int limb=Path(thick?"muscular_limb":"jointed_limb",0,new A{start,joint,end},radius,"leg","active",3);
+            F(limb)["radii_profile"]=new A{radius,radius*R(.56,.86),radius*R(.32,.52)};
+            Feature("limb_socket",0,3,start,Vec(radius*1.6,radius*R(1.3,1.9),radius*1.65),"leg");
+            if(thick)Feature("muscle_shoulder",0,3,start-normal*(float)radius*.3f,Vec(radius*1.7,radius*1.3,radius*1.5),"leg");
+            int digits=rng.RandiRange(thick?2:1,thick?4:3);
+            for(int digit=0;digit<digits;digit++)
+            {
+                float spread=(digit-(digits-1)*.5f)*(float)(radius*.8);
+                var tip=end+side*spread+normal*(float)(radius*R(.85,1.75))+Vector3.Down*(float)(radius*.08);
+                Path("gripping_digit",limb,new A{end,end.Lerp(tip,.5f)+Vector3.Up*(float)radius*.15f,tip},radius*R(.24,.36),"leg","active",3);
+            }
         }
         for(int i=0,n=soft?0:Count("stalk",5);i<n;i++)Stalk();
         for(int i=0,n=soft?0:Count("tendril",7);i<n;i++){var normal=Normal(-.3,.8);var start=g._surface(normal)*.94f;double radius=size*R(.06,.18);var end=start+normal*(float)size*(float)R(.5,1.1)+Vector3.Down*(float)size*(float)R(.5,1.1);end.Y=Math.Max(end.Y,(float)(-V(dna,"core_radii").Y*.9));var middle=start.Lerp(end,.55f)+Vector3.Up*(float)size*.35f;int id=Path("major_vine",0,new A{start,middle,end,end+new Vector3(-normal.Z,.2f,normal.X)*(float)size*.25f},radius,"root","drag",3);Feature("vine_socket",0,3,start,Vector3.One*(float)radius*1.8f,"root");F(id)["ribbon"]=rng.Randf()<.18;}
         // Reserve a visible facial plane after growing body sacs, mantles and sockets.
         // Each face has a different aspect ratio and is separated angularly from its siblings.
-        int faces=Math.Min(4,Count("face",3));if(N(weights,"face")>.65)faces=Math.Max(faces,1);
+        int faces=Math.Min(4,Count("face",3));
+        if(N(controls,"faces")>.01)
+        {
+            int minimum=soft?0:(int)Math.Round(N(controls,"faces")*R(1.7,3.4));
+            faces=Math.Clamp(Math.Max(faces,Math.Max(minimum,N(weights,"face")>.65?1:0)),0,4);
+        }
+        else faces=0;
         double faceAzimuth=R(0,Math.Tau);
         for(int i=0;i<faces;i++)
         {
             int style=rng.RandiRange(0,3);double angle=faceAzimuth+Math.Tau*i/Math.Max(faces,1)+R(-.19,.19);
-            var normal=Vec(Math.Cos(angle),R(-.10,.38),Math.Sin(angle)).Normalized();var site=g._surface(normal);
-            double radius=size*R(.39,.61);double width=style==1?R(.98,1.17):style==2?R(.65,.83):R(.81,1.02);
+            var normal=Vec(Math.Cos(angle),R(-.30,.60),Math.Sin(angle)).Normalized();var site=g._surface(normal);
+            double radius=size*R(.35,.66);double width=style==1?R(.98,1.17):style==2?R(.65,.83):R(.81,1.02);
             double height=style==1?R(.90,1.16):style==2?R(1.32,1.65):R(1.14,1.40);
-            int id=Feature("embedded_face",0,3,site-normal*(float)(radius*.18),Vec(radius*width,radius*height,radius*R(.56,.77)),"face");
-            var face=F(id);face["direction"]=normal;face["exposure"]=R(.65,.95);face["face_style"]=style;g._orient(id,normal);
+            int id=Feature("embedded_face",0,3,site-normal*(float)(radius*R(.025,.12)),Vec(radius*width,radius*height,radius*R(.69,.91)),"face");
+            var face=F(id);face["direction"]=normal;face["exposure"]=R(.65,.95);face["face_style"]=style;face["face_roll"]=R(-.55,.55);g._orient(id,normal);
         }
     }
     internal int Path(string kind,int parent,A points,double radius,string tissue,string coupling,int pass)

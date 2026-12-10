@@ -86,10 +86,10 @@ public partial class BlobVisualChecks : Node
             Require(face.LandmarkWeight(new Vector3(.40f,.22f,1))>.95f,"Eye is not a high-detail region");
         }
     }
-    private D Generate(long seed,int quality,D options)
+    private D Generate(long seed,int quality,D options,string mode="contractile")
     {
         using var pipeline=new BlobOrganismPipeline();
-        var data=pipeline.build(seed,quality,"contractile",7,null,options);
+        var data=pipeline.build(seed,quality,mode,7,null,options);
         Require(!data.ContainsKey("error")&&!data.ContainsKey("cancelled"),$"Blob {seed}/{quality} failed: {data}");
         var stats=data["statistics"].AsGodotDictionary();var body=data["body"].AsGodotDictionary();
         var vertices=body["vertices"].AsVector3Array();var indices=body["indices"].AsInt32Array();var normals=body["normals"].AsVector3Array();
@@ -106,6 +106,10 @@ public partial class BlobVisualChecks : Node
         }
         Require(trianglesValid&&incidence.Values.All(v=>v.Count==2&&v.Direction==0),"Final body is not an oriented closed triangle surface");
         Require(body["colors"].AsColorArray().Length==vertices.Length&&body["feature_ids"].AsInt32Array().Length==vertices.Length&&body["binds"].AsFloat32Array().Length==vertices.Length*4&&body["chain_binds"].AsFloat32Array().Length==vertices.Length*4,"Geometry lost vertex attributes or skin bindings");
+        var uv=body["uvs"].AsVector2Array();var uv2=body["uvs2"].AsVector2Array();
+        var colors=body["colors"].AsColorArray();
+        Require(uv.Length==vertices.Length&&uv2.Length==vertices.Length&&uv.All(v=>v.IsFinite()&&v.X>=0&&v.X<=12)&&uv2.All(v=>v.IsFinite()&&v.X>=0&&v.X<=12&&v.Y>=0&&v.Y<=1),"Regional material attributes are invalid");
+        Require(colors.All(c=>float.IsFinite(c.R)&&float.IsFinite(c.G)&&float.IsFinite(c.B)&&Math.Max(c.R,Math.Max(c.G,c.B))<=.30f),"Body pigment escaped the charcoal/violet palette");
         var refinement=stats["local_refinement"].AsGodotDictionary();
         int added=refinement["added_triangles"].AsInt32();
         Require(added>=0&&added<=refinement["triangle_budget"].AsInt32()&&added<=(quality==2?18000:14000),"Local triangle budget exceeded");
@@ -152,6 +156,19 @@ public partial class BlobVisualChecks : Node
         {
             Require(!a["body"].AsGodotDictionary()["vertices"].AsVector3Array().SequenceEqual(b["body"].AsGodotDictionary()["vertices"].AsVector3Array()),"Different body types produced identical meshes");
         }
+        // Reproduce the actual reported specimens using the default generator,
+        // not a forced showcase profile. Each is a cold direct pipeline build.
+        var representedTissues=new HashSet<int>();int mixedFaces=0;
+        for(long seed=22;seed<=32;seed++)
+        {
+            using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");
+            var body=specimen["body"].AsGodotDictionary();
+            foreach(var uv in body["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);
+            int faces=specimen["features"].AsGodotArray().Count(v=>v.AsGodotDictionary()["feature_type"].AsString()=="embedded_face");
+            if(faces>=2)mixedFaces++;
+        }
+        Require(mixedFaces>=4,"Default specimens still rarely mix embedded faces");
+        Require(representedTissues.Count>=7,"Default specimens lack regional tissue diversity");
         using var cancellation=new BlobBuildControls();cancellation.cancel();
         using var pipeline=new BlobOrganismPipeline();using var cancelled=pipeline.build(7,1,"auto",7,cancellation,new D());
         Require(cancelled.TryGetValue("cancelled",out var flag)&&flag.AsBool(),"Pre-cancelled build generated a published organism");
@@ -185,10 +202,10 @@ public partial class BlobVisualChecks : Node
         var camera=lab.GetNode<BlobLabCamera>("Camera");camera.HOffset=0;camera.VOffset=0;camera.Current=true;
         try
         {
-            foreach(var item in new[]{(22L,"mimic",0),(43L,"porous",2),(81L,"rooted",3)})
+            foreach(var item in new[]{(22L,"mimic",0),(43L,"porous",2),(81L,"rooted",3)}.Concat(Enumerable.Range(22,11).Select(s=>((long)s,"seed-"+s,-1))))
             {
-                using var options=item.Item2=="mimic"?FaceOptions():new D{["profile"]=item.Item2,["surface_style"]=item.Item3,["faces"]=0.0};
-                using var data=Generate(item.Item1,item.Item2=="mimic"?1:0,options);
+                using var options=item.Item3<0?new D():item.Item2=="mimic"?FaceOptions():new D{["profile"]=item.Item2,["surface_style"]=item.Item3,["faces"]=0.0};
+                using var data=Generate(item.Item1,item.Item3<0||item.Item2=="mimic"?1:0,options,item.Item3<0?"auto":"contractile");
                 var actor=new BlobOrganism{simulation_enabled=false,travel_enabled=false,rest_pose_enabled=true};
                 lab.AddChild(actor);
                 try
@@ -203,7 +220,7 @@ public partial class BlobVisualChecks : Node
                     camera.Projection=Camera3D.ProjectionType.Orthogonal;
                     camera.Size=bounds.Size.Length()*1.16f;camera.Position=target+direction*(bounds.Size.Length()+3);camera.LookAt(target);
                     await Capture(viewport,item.Item2+"-body");
-                    if(face is not null)
+                    if(face is not null&&item.Item2=="mimic")
                     {
                         CheckFace(data);
                         var radii=face["radii"].AsVector3();target=actor.body.GlobalPosition+face["center"].AsVector3()+direction*radii.Z*.65f;
