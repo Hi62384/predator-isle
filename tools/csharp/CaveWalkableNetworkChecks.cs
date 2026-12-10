@@ -54,6 +54,7 @@ internal static class CaveWalkableNetworkChecks
             Verify(mouths.Length==region["entrances"].AsGodotArray().Count,"Entrance graph inconsistent");
             Verify(ordinary.Length>=1,"Entrance leads nowhere");
             Verify(pits.Count<=1,"Region has multiple collapse openings");
+            Verify(mouths.Length+pits.Count<=network.EntrancesPerRegion,"Total entrance cap exceeded");
             CaveGenerationQualityChecks.CheckMandatoryConnectivity(region,nodes,edges,Verify);
             walkable+=mouths.Length;collapses+=pits.Count;branches+=ordinary.Length;
             using var field=new CaveField{maximum_depth=-1000,minimum_roof=network.minimum_roof};
@@ -119,6 +120,16 @@ internal static class CaveWalkableNetworkChecks
             }
         }
         require(flat==10&&sloped>0&&admitted>=11,"Walkable networks disappeared from dry landscapes");
+        // The lowest supported configured grade previously made the fixed
+        // 120m cover transition mathematically impossible on flat ground.
+        using(var gentle=new CaveNetwork{WalkableTunnelNetworks=true,activity=1,EntrancesPerRegion=1,maximum_grade=.1})
+        {
+            gentle.configure(Callable.From<double,double,double>((x,z)=>120),
+                Callable.From<double,double,double>((x,z)=>0),73921,-1000);
+            var gentleRegion=gentle.region(Vector2I.Zero);
+            require(gentleRegion["valid"].AsBool(),"Ten-percent slope setting rejected a dry flat region");
+            require(gentleRegion["entrances"].AsGodotArray().Count==1,"Strict grade lost its return entrance");
+        }
         require(meshChecked&&scalarSamples>0&&branches>=admitted,"No actual traversable cave geometry tested");
         require(walkable>=admitted&&collapses<walkable*.35,"Collapse openings dominate normal entrances");
         using var flooded=new CaveNetwork{WalkableTunnelNetworks=true,activity=1};

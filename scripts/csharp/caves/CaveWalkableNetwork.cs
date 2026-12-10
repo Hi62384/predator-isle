@@ -49,6 +49,14 @@ public partial class CaveNetwork
             room["chamber_height"]=Math.Max(headroom,Math.Min(18,headroom+2+R(82001+index*3)*6));
             return room;
         }
+        // SmoothStep has a maximum average rise of 1.125 times its
+        // endpoint rise / length. Leave margin for the terrain samples and
+        // the route solver's flat landing instead of demanding an impossible
+        // initial grade on level ground.
+        double grade=maximum_grade*.78;
+        double roofTransition=(minimum_roof+headroom)*1.35/grade;
+        float AccessRun(double depth,double variation)=>(float)(Math.Max(230,
+            Math.Max(roofTransition+flat_radius+12,(depth+3)/(grade*.88)+flat_radius))+variation);
         D Solve(D from,D to,Vector2[] control,bool entrance)
         {
             var path=curve(control);
@@ -64,11 +72,10 @@ public partial class CaveNetwork
                     distance+=path[i-1].DistanceTo(path[i]);
                     // Reserve roof as the access descends. Flat terrain needs a
                     // shallow trench; an uphill hillside closes over it sooner.
-                    cover[i]=(float)Smooth(0,Math.Min(120,total*.72),distance);
+                    cover[i]=(float)Smooth(0,Math.Min(total,Math.Max(roofTransition,total*.48)),distance);
                 }
             }
             double reserve=Number(_active_context,"planning_depth_reserve");
-            double grade=maximum_grade*.78;
             var a=from["point"].AsVector3();var b=to["point"].AsVector3();
             var solved=Solver is RouteSolver native?native.solve(path,height,half_width,headroom,minimum_roof,
                 CaveDepthLimit.Reserve(max_depth,reserve),grade,a.Y,b.Y,cover,entrance?0:flat_radius,flat_radius):
@@ -105,7 +112,20 @@ public partial class CaveNetwork
                 // Every daylight segment stays on dry land; submerged deep
                 // rock is allowed but an entrance must not begin in a lake.
                 for(int i=0;i<=Math.Min(last+1,points.Length-1);i++)
-                    if(!Dry(Xz(points[i]),4))return new();
+                {
+                    var a0=points[i];var b0=points[Math.Min(i+1,points.Length-1)];
+                    var lateral=Xz(b0-points[Math.Max(0,i-1)]).Normalized().Orthogonal();
+                    for(int lane=-1;lane<=1;lane++)
+                    for(int sample=0;sample<=2;sample++)
+                    {
+                        var point=a0.Lerp(b0,sample*.5f);
+                        var column=Xz(point)+lateral*(float)half_width*lane;
+                        double ground=H(column),waterHeight=Water(column.X,column.Y);
+                        if(!double.IsFinite(ground)||!double.IsFinite(waterHeight))return new();
+                        if(ground-point.Y<headroom+2 &&
+                            (ground<=Math.Max(waterHeight,OceanLevel)+4||point.Y<=Math.Max(waterHeight,OceanLevel)+2))return new();
+                    }
+                }
             }
             return edge;
         }
@@ -135,9 +155,10 @@ public partial class CaveNetwork
                 var entry=new D{["id"]=Id("entrance",0),["point"]=new Vector3(p.X,(float)(lip-.05),p.Y),
                     ["level"]=-1,["surface_height"]=ground,["inward_direction"]=axis,["mandatory"]=true,
                     ["entrance_type"]="walkable_tunnel"};
-                float run=(float)(230+R(81200+attempt)*80);
+                double depth=Math.Max(minimum_roof+18,25+R(81300+attempt)*8);
+                float run=AccessRun(depth,R(81200+attempt)*64);
                 var q=p+axis*run;
-                var target=Room(q,lip-(25+R(81300+attempt)*8),1);
+                var target=Room(q,lip-depth,1);
                 if(target.Count==0)continue;
                 var access=Solve(entry,target,new[]{p,q},true);
                 if(access.Count==0)continue;
@@ -257,7 +278,8 @@ public partial class CaveNetwork
                 for(int attempt=0;attempt<8;attempt++)
                 {
                     var axis=Dir(R(85520+extra)*Math.Tau+attempt*Math.Tau/8);
-                    var p=q-axis*(float)(250+R(85540+extra*8+attempt)*100);
+                    var p=q-axis*AccessRun(Math.Max(minimum_roof+18,Number(target,"local_depth_m")),
+                        24+R(85540+extra*8+attempt)*80);
                     if(!Inside(p,100)||!Dry(p,10)||nodes.Any(raw=>{
                         var n=raw.AsGodotDictionary();return Get(n,"level",0).AsInt32()<0&&
                             Xz(n["point"].AsVector3()).DistanceTo(p)<150;}))continue;
@@ -283,7 +305,7 @@ public partial class CaveNetwork
         // Optional secondary collapse: not the entrance used by the walking
         // graph. Only connect a pit to a side chamber already reached by a
         // graded tunnel. A player at its base can leave by the normal route.
-        if(R(86000)<CollapseChance&&sideRooms.Count>0)
+        if(R(86000)<CollapseChance&&sideRooms.Count>0&&entrances.Count<EntrancesPerRegion)
         {
             yield return "walkable-collapse";
             foreach(var room in sideRooms)
