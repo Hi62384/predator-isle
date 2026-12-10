@@ -11,6 +11,8 @@ render_mode disable_fog, use_half_res_pass, use_quarter_res_pass;
 global uniform vec4 predator_sky_weather; // coverage, haze, low-cloud density, brightness
 global uniform vec2 predator_sky_drift;
 global uniform vec3 predator_sky_sun;
+global uniform vec3 predator_sky_moon;
+uniform sampler2D moon_surface_map : source_color, repeat_disable, filter_linear;
 global uniform vec4 predator_meteor_head;
 global uniform vec4 predator_meteor_tail;
 global uniform float predator_sky_quality; // 0 economy, 1 balanced, 2 high, 3 ultra
@@ -26,7 +28,7 @@ vec3 air_color(vec3 dir, vec4 weather, vec3 sun_dir, float km) {
     float elevation=clamp(dir.y,0.0,1.0);
     float sun_dot=max(dot(dir,sun_dir),0.0);
     vec3 night=mix(vec3(0.0017,0.0032,0.009),vec3(0.012,0.022,0.045),pow(1.0-elevation,4.0));
-    night+=vec3(0.012,0.019,0.035)*pow(max(dot(dir,-sun_dir),0.0),24.0);
+    // The actual moving moon contributes its halo in the background pass.
     float daylight=smoothstep(-0.19,0.12,sun_dir.y);
     if(daylight<=0.0001)return night;
     vec3 air=physical_atmosphere(dir,sun_dir,km,weather.y);
@@ -94,20 +96,33 @@ vec3 stars(vec3 dir, vec3 sun_dir) {
     return result;
 }
 
-vec3 moon_color(vec3 dir, vec3 moon_dir) {
-    float md = max(dot(dir, moon_dir), 0.0);
-    float disk = smoothstep(0.999966, 0.999979, md);
-    vec3 result = vec3(0.12, 0.18, 0.32) * pow(md, 800.0);
-    if (disk > 0.0) {
-        vec3 east = normalize(cross(vec3(0.0, 1.0, 0.0), moon_dir));
-        vec3 north = cross(moon_dir, east);
-        vec2 uv = vec2(dot(dir, east), dot(dir, north)) / 0.00825;
-        float sphere = sqrt(max(0.0, 1.0 - dot(uv, uv)));
-        float phase = smoothstep(-0.07, 0.09, sphere * 0.78 + uv.x * 0.63);
-        float maria = texture(cloud_noise, uv * 0.67 + vec2(0.3, 0.5)).r;
-        result += disk * vec3(1.1, 1.19, 1.28) * (0.14 + 0.86 * phase) * (0.65 + 0.35 * maria);
+vec3 moon_color(vec3 dir, vec3 moon_dir,vec3 sun_dir,float km) {
+    float md=dot(dir,moon_dir);
+    if(md<=0.0||moon_dir.y<=-0.018)return vec3(0.0);
+    float phase_fraction=clamp(0.5-0.5*dot(sun_dir,moon_dir),0.0,1.0);
+    float visibility=smoothstep(-0.018,0.025,moon_dir.y);
+    vec3 trans=atmosphere_transmission(km,moon_dir.y);
+    // Visible surface contrast rather than an HDR clipped white disc.
+    // Deliberate slight angular enlargement for recognition at gameplay FOV.
+    const float radius=0.013;
+    vec3 east=normalize(cross(vec3(0.0,1.0,0.0),moon_dir));
+    vec3 north=cross(moon_dir,east);
+    vec2 uv=vec2(dot(dir,east),dot(dir,north))/radius;
+    float r2=dot(uv,uv);
+    float disk=1.0-smoothstep(0.91,1.04,r2);
+    vec3 result=vec3(0.21,0.25,0.33)*(pow(md,3400.0)*0.35+pow(md,600.0)*0.12+pow(md,70.0)*0.022)*phase_fraction;
+    if(disk>0.0) {
+        float sphere=sqrt(max(0.0,1.0-r2));
+        vec3 normal=east*uv.x+north*uv.y-moon_dir*sphere;
+        float incident=max(dot(normal,sun_dir),0.0);
+        // Airless lunar regolith is closer to a backscattering
+        // Lommel-Seeliger surface than an ideal Lambertian sphere.
+        float lighting=incident/max(incident+sphere,0.001);
+        float maria=texture(moon_surface_map,vec2(0.5+uv.x*0.5,0.5-uv.y*0.5)).r;
+        float surface=mix(0.065,0.83,maria)*(0.012+1.7*lighting);
+        result+=disk*vec3(1.0,0.98,0.92)*surface;
     }
-    return result;
+    return result*trans*visibility;
 }
 
 vec3 meteor_color(vec3 dir) {
@@ -164,13 +179,18 @@ void sky() {
         vec3 sun_dir = normalize(predator_sky_sun);
         vec3 air = air_color(EYEDIR, weather, sun_dir, max(predator_sky_camera.y,0.0)*0.001);
         float darkness = 1.0 - smoothstep(-0.19, -0.045, sun_dir.y);
+        vec3 moon_dir=normalize(predator_sky_moon);
+        float moon_fraction=clamp(0.5-0.5*dot(sun_dir,moon_dir),0.0,1.0);
         if (darkness > 0.001 && EYEDIR.y > 0.0) {
             float fade = smoothstep(0.0, 0.18, EYEDIR.y);
-            float cloud_dimming = 1.0 - smoothstep(0.55, 1.0, weather.x) * 0.90;
-            float moon_glare = 1.0 - 0.75 * pow(max(dot(EYEDIR, -sun_dir), 0.0), 48.0);
-            air += (stars(EYEDIR, sun_dir) * moon_glare + meteor_color(EYEDIR)) * darkness * fade * cloud_dimming;
-            air += moon_color(EYEDIR, -sun_dir) * darkness * fade * cloud_dimming;
+            float moon_glare = 1.0 - 0.82 * moon_fraction * pow(max(dot(EYEDIR, moon_dir), 0.0), 48.0);
+            float moon_occlusion=1.0-smoothstep(0.99988,0.99992,dot(EYEDIR,moon_dir));
+            air += (stars(EYEDIR, sun_dir)*moon_glare*moon_occlusion+meteor_color(EYEDIR))*darkness*fade;
         }
+        // Cloud transmittance in the final composite determines visibility,
+        // not a second global coverage fade that hides the moon in clear gaps.
+        if(EYEDIR.y>0.0)air+=moon_color(EYEDIR,moon_dir,sun_dir,max(predator_sky_camera.y,0.0)*0.001)
+            *mix(0.22,1.0,darkness);
         vec4 clouds;
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
         clouds=predator_cloud_layer(EYEDIR,weather,sun_dir,predator_sky_quality,SCREEN_UV);

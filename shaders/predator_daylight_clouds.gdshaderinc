@@ -46,32 +46,41 @@ float cloud_density(vec3 p,vec4 weather,float lod,float detail) {
     float threshold=cloud_threshold(weather);
     float mask=smoothstep(threshold-0.09,threshold+0.13,field.r);
     if(mask<0.006)return 0.0;
-    float h=(altitude-CLOUD_BASE)/max(cloud_top(field,weather,mask)-CLOUD_BASE,0.1);
-    if(h>=1.0)return 0.0;
-    // Flat lifted-condensation base and type-dependent rounded tops.
-    float strat=smoothstep(0.58,0.95,weather.x)*(1.0-smoothstep(0.32,0.72,field.g));
-    float profile=smoothstep(0.0,0.10,h)*(1.0-smoothstep(mix(0.52,0.80,strat),1.0,h));
-    if(profile<0.004)return 0.0;
     vec2 warp=(field.ba-0.5)*0.28;
-    // 16km weather repeat / 2km volume repeat = 8 exactly; both advect together.
     vec3 uvw=p/2.0+vec3(predator_sky_drift.x*8.0+warp.x,0.0,predator_sky_drift.y*8.0+warp.y);
     vec3 noise=volume_noise(uvw);
-    float shape=noise.r+(mask-0.5)*0.48-(1.0-profile)*0.24;
+    // A lifted condensation level with irregular billows, NOT a hard
+    // planar bottom and a hard cutout from the 2D weather texture.
+    float base_lift=0.20*(1.0-mask)+0.24*(1.0-noise.g)+0.08*field.g;
+    float h=(altitude-CLOUD_BASE-base_lift)/max(cloud_top(field,weather,mask)-CLOUD_BASE-base_lift,0.18);
+    if(h<=0.0||h>=1.0)return 0.0;
+    float strat=smoothstep(0.62,0.97,weather.x)*(1.0-smoothstep(0.32,0.72,field.g));
+    float profile=smoothstep(0.0,mix(0.28,0.17,strat),h)*(1.0-smoothstep(mix(0.46,0.70,strat),1.0,h));
+    if(profile<0.004)return 0.0;
+    // Contrast the actual 3D Perlin-Worley field; do not let a saturated
+    // horizontal coverage mask turn the whole volume into an opaque plate.
+    float shape=(noise.r-0.5)*1.6+0.5+(mask-0.5)*0.32-(1.0-profile)*0.25;
     if(detail>0.0) {
-        float erosion=volume_noise(uvw*3.0+vec3(0.31,0.17,0.57)).g;
-        shape-=(1.0-erosion)*0.19*detail*(1.0-smoothstep(0.58,0.88,shape));
+        vec3 erosion=volume_noise(uvw*3.0+vec3(0.31,0.17,0.57));
+        shape-=(1.0-erosion.g)*0.23*detail*(1.0-smoothstep(0.62,0.94,shape));
+        shape+=(erosion.b-0.5)*0.14*detail;
     }
-    return smoothstep(0.37,0.65,shape)*profile*mask*weather.z;
+    return smoothstep(0.29,0.78,shape)*profile*mask*weather.z;
 }
 
 float cloud_light_depth(vec3 p,vec3 sun_dir,vec4 weather,float quality) {
     float optical=0.0;
-    int taps=quality>=2.5?5:(quality>=1.5?4:2);
-    float ds=quality>=1.5?0.28:0.50;
+    int taps=quality>=2.5?5:(quality>=1.5?4:3);
+    // Near taps resolve the lit edges; longer taps account for shadowing
+    // deep inside the billow without an unbounded second ray march.
+    float distance_along=0.0;
+    float ds=quality>=1.5?0.20:0.27;
     for(int i=0;i<5;i++) {
         if(i>=taps)break;
-        vec3 q=p+sun_dir*(float(i)+0.75)*ds;
-        optical+=cloud_density(q,weather,0.8,0.0)*ds*4.2;
+        vec3 q=p+sun_dir*(distance_along+0.5*ds);
+        optical+=cloud_density(q,weather,0.65+float(i)*0.35,0.0)*ds*4.6;
+        distance_along+=ds;
+        ds*=1.75;
     }
     return optical;
 }
@@ -82,17 +91,20 @@ float solar_visibility(vec3 sun_dir,vec4 weather) {
 
 vec3 solar_disk(vec3 dir,vec3 sun_dir,vec4 weather,float km) {
     float mu=dot(dir,sun_dir);
-    // Physically small core, modest photographic apparent enlargement;
-    // glow/scattering are separate from the sharp solar disc.
-    float disk=smoothstep(0.999920,0.999951,mu);
+    // Keep a defined core; surrounding angular glare supplies the apparent
+    // brightness instead of turning the sun into an oversized opaque ball.
+    float disk=smoothstep(0.999910,0.999956,mu);
     vec3 trans=atmosphere_transmission(km,sun_dir.y);
-    return vec3(9.5,9.5,9.5)*trans*disk*solar_visibility(sun_dir,weather);
+    return vec3(16.0)*trans*disk*solar_visibility(sun_dir,weather);
 }
 
 vec3 solar_glow(vec3 dir,vec3 sun_dir,vec4 weather,float km) {
     float mu=max(dot(dir,sun_dir),0.0);
     vec3 trans=atmosphere_transmission(km,sun_dir.y);
-    return trans*(pow(mu,1250.0)*0.34+pow(mu,135.0)*0.065)*solar_visibility(sun_dir,weather);
+    // A tight HDR aureole, a broad aerosol halo and a soft intermediate
+    // shoulder. This analytic glare remains present in GLES3 without bloom.
+    return trans*(pow(mu,18000.0)*2.4+pow(mu,1900.0)*0.57
+        +pow(mu,270.0)*0.15+pow(mu,45.0)*0.027)*solar_visibility(sun_dir,weather);
 }
 
 vec3 diffuse_sky_shoulder(vec3 c) {
@@ -104,37 +116,52 @@ vec3 diffuse_sky_shoulder(vec3 c) {
 vec3 cloud_source(float optical,float density,float height,float alignment,vec4 weather,
                   vec3 solar_t,float day,float moon) {
     float direct=exp(-optical);
-    float ms=exp(-optical*0.27);
+    float ms=exp(-optical*0.40);
     float storm=smoothstep(0.65,0.99,weather.x);
     float h=clamp((height-CLOUD_BASE)/2.5,0.0,1.0);
-    // Direct light, low-order multiple scattering, blue sky fill and ground
-    // bounce. Deep clouds retain a shaded base, not uniform white noise.
-    vec3 ambient=mix(vec3(0.075,0.115,0.17),vec3(0.20,0.24,0.28),h);
-    ambient*=mix(1.0,0.65,storm);
+    // Blue skylight and ground bounce are weaker at the thick shaded base.
+    // Do not light opaque, thick and thin clouds with the same gray value.
+    vec3 ambient=mix(vec3(0.035,0.060,0.095),vec3(0.15,0.19,0.25),h);
+    ambient*=mix(0.52,1.0,ms)*mix(1.0,0.72,storm);
     float powder=1.0-exp(-density*2.0);
-    float g=0.57;
-    float phase=(1.0-g*g)/pow(max(1.0+g*g-2.0*g*alignment,0.12),1.5);
-    float edge=(1.0-smoothstep(0.18,0.62,density))*smoothstep(0.015,0.15,density);
-    vec3 sun=solar_t*(0.45*direct+0.18*ms*(0.65+0.35*powder)+
-        0.06*phase*direct+0.18*edge*pow(max(alignment,0.0),12.0));
-    vec3 color=(ambient+sun)*mix(1.0,0.72,storm)*weather.w;
-    return mix(vec3(0.006,0.011,0.022)+vec3(0.024,0.035,0.058)*direct*moon,color,day);
+    float g=0.63;
+    float phase=(1.0-g*g)/pow(max(1.0+g*g-2.0*g*alignment,0.10),1.5);
+    float edge=(1.0-smoothstep(0.10,0.58,density))*smoothstep(0.005,0.09,density);
+    vec3 sunlight=solar_t*(0.92*direct+0.24*ms*(0.60+0.40*powder)
+        +0.085*phase*direct+0.27*edge*pow(max(alignment,0.0),16.0)*ms);
+    vec3 color=(ambient+sunlight)*mix(1.0,0.76,storm)*weather.w;
+    return mix(vec3(0.003,0.006,0.012)+vec3(0.040,0.052,0.082)*(0.22+0.78*direct)*moon,color,day);
 }
 
 vec4 far_cloud(vec3 origin,vec3 dir,vec2 interval,vec4 weather,vec3 light,
                vec3 solar_t,float day,float moon) {
-    // One smoothly filtered distant column, NOT several offset planes.
-    // Limit detail where a ray footprint exceeds the cloud voxel size.
-    float t=mix(interval.x,interval.y,0.22);
-    vec3 p=origin+dir*t;
-    float lod=clamp(log2(max(t,1.0))-1.0,0.0,5.0);
-    float optical=column_optical_depth(p.xz,weather,lod);
-    float facing=column_optical_depth(p.xz+light.xz*0.8,weather,lod);
-    float trans=1.0-exp(-optical*1.25);
-    float fade=exp(-t*(0.026+weather.y*0.016));
-    float alpha=trans*fade*smoothstep(0.0,2.0,interval.y-interval.x);
-    vec3 color=cloud_source(facing*0.65,trans,cloud_altitude(p),dot(dir,light),weather,solar_t,day,moon);
-    return vec4(color*alpha,alpha);
+    // Coarse continuous shell quadrature. No single planar weather-column
+    // cutout: opacity and illumination vary with distance AND height.
+    float span=interval.y-interval.x;
+    float ds=span/8.0;
+    vec3 accum=vec3(0.0);
+    float transmission=1.0;
+    for(int i=0;i<8;i++) {
+        float t=interval.x+(float(i)+0.5)*ds;
+        vec3 p=origin+dir*t;
+        float altitude=cloud_altitude(p);
+        float lod=clamp(log2(max(t,1.0))-0.6,1.0,5.0);
+        vec4 field=cloud_weather_at(p.xz,lod);
+        float threshold=cloud_threshold(weather);
+        float mask=smoothstep(threshold-0.10,threshold+0.15,field.r);
+        float base_lift=0.20*(1.0-mask)+0.15;
+        float h=(altitude-CLOUD_BASE-base_lift)/max(cloud_top(field,weather,mask)-CLOUD_BASE-base_lift,0.18);
+        float profile=smoothstep(0.0,0.24,h)*(1.0-smoothstep(0.48,1.0,h));
+        float density=mask*profile*weather.z*0.34;
+        float optical=column_optical_depth(p.xz+light.xz*0.8,weather,lod)*0.65;
+        vec3 color=cloud_source(optical,density,altitude,dot(dir,light),weather,solar_t,day,moon);
+        float alpha=1.0-exp(-density*ds*1.5);
+        accum+=transmission*alpha*color;
+        transmission*=1.0-alpha;
+        if(transmission<0.015)break;
+    }
+    float fade=exp(-interval.x*(0.022+weather.y*0.012));
+    return vec4(accum*fade,(1.0-transmission)*fade);
 }
 
 // A shared bounded sample budget drives both integration and LOD. Never
@@ -248,8 +275,9 @@ vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 
     vec3 origin=predator_sky_camera*0.001;
     origin.y=max(origin.y,0.01);
     float day=smoothstep(-0.19,0.16,sun_dir.y);
-    float moon=smoothstep(0.02,0.3,-sun_dir.y);
-    vec3 light=sun_dir.y>=0.0?sun_dir:-sun_dir;
+    vec3 moon_dir=normalize(predator_sky_moon);
+    float moon=smoothstep(0.02,0.3,moon_dir.y)*(0.5-0.5*dot(sun_dir,moon_dir));
+    vec3 light=sun_dir.y>=0.0?sun_dir:moon_dir;
     vec3 solar_t=atmosphere_transmission(2.0,sun_dir.y);
     vec2 interval=cloud_shell(origin,dir,CLOUD_BASE,mix(3.9,6.15,smoothstep(0.65,0.98,weather.x)));
     vec4 high=cirrus_cloud(origin,dir,weather,sun_dir,day);
@@ -261,8 +289,8 @@ vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 
         // coarse billows span roughly 0.25–0.5km. Fade unresolved paths
         // into the column integral well before sampling becomes visibly
         // under-resolved. This also applies to downward views from flight.
-        float distant=max(smoothstep(9.0,25.0,interval.x),
-            smoothstep(0.12,0.24,spacing));
+        float distant=max(smoothstep(12.0,30.0,interval.x),
+            smoothstep(0.16,0.34,spacing));
         if(distant>0.001)low=far_cloud(origin,dir,interval,weather,light,solar_t,day,moon);
         if(distant<0.999) {
             float jitter=textureLod(cloud_jitter_map,pixel_uv*vec2(12.0,8.0),0.0).r;
@@ -281,6 +309,9 @@ vec4 predator_cloud_layer(vec3 dir,vec4 weather,vec3 sun_dir,float quality,vec2 
 vec3 composite_predator_clouds(vec3 air,vec3 dir,vec4 weather,vec3 sun_dir,vec4 clouds) {
     float km=max(cloud_altitude(predator_sky_camera*0.001),0.0);
     float transmission=1.0-clamp(clouds.a,0.0,1.0);
-    vec3 diffuse=(air+solar_glow(dir,sun_dir,weather,km))*transmission+clouds.rgb;
-    return diffuse_sky_shoulder(diffuse)+solar_disk(dir,sun_dir,weather,km)*transmission;
+    vec3 diffuse=air*transmission+clouds.rgb;
+    vec3 glare=solar_glow(dir,sun_dir,weather,km);
+    // Do not clamp the solar aureole together with diffuse sky radiance.
+    // Transmission retains a defined disc and halo through thin clouds.
+    return diffuse_sky_shoulder(diffuse)+(solar_disk(dir,sun_dir,weather,km)+glare)*transmission;
 }

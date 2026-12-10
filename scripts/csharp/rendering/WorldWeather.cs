@@ -19,6 +19,7 @@ public partial class WorldWeather : Node
     private static readonly StringName VisualWeather = new("predator_sky_weather");
     private static readonly StringName Drift = new("predator_sky_drift");
     private static readonly StringName VisualSun = new("predator_sky_sun");
+    private static readonly StringName VisualMoon = new("predator_sky_moon");
     private static readonly StringName MeteorHead = new("predator_meteor_head");
     private static readonly StringName MeteorTail = new("predator_meteor_tail");
     private static readonly StringName RadianceWeather = new("radiance_weather");
@@ -38,7 +39,7 @@ public partial class WorldWeather : Node
     private CloudOpticalField? cloudField;
     private float cloudImmersion, lightLocalDensity;
     private SkyWeatherSample? visualSample, lightSample, radianceSample;
-    private Vector3 visualDirection, lightDirection, radianceDirection;
+    private Vector3 visualDirection, visualMoonDirection, lightDirection, lightMoonDirection, radianceDirection;
     private double lightElapsed, radianceElapsed, windX, windY;
     private bool wasTransitioning, meteorVisible;
 
@@ -146,6 +147,12 @@ public partial class WorldWeather : Node
             if (material is not null) RenderingServer.GlobalShaderParameterSet(VisualSun, direction);
             visualDirection = direction;
         }
+        var moonDirection=clock.MoonDirection;
+        if(visualMoonDirection!=moonDirection)
+        {
+            if(material is not null)RenderingServer.GlobalShaderParameterSet(VisualMoon,moonDirection);
+            visualMoonDirection=moonDirection;
+        }
     }
 
     private void ApplyMeteor(MeteorSample sample)
@@ -168,17 +175,19 @@ public partial class WorldWeather : Node
         float altitude = Math.Max(CloudOpticalField.AltitudeKm(viewPosition), 0f);
         float localDensity = cloudField?.DensityAt(viewPosition, WindOffset, sample) ?? 0f;
         float immersion = DayNightClock.Smooth(.015f,.36f,localDensity);
-        if (lightSample == sample && lightDirection == direction &&
+        var moonDirection=clock.MoonDirection;
+        if (lightSample == sample && lightDirection == direction && lightMoonDirection==moonDirection &&
             Math.Abs(lightAltitude-altitude)<.10f && Math.Abs(lightLocalDensity-localDensity)<.004f) return;
         cloudImmersion = immersion;
         lightLocalDensity = localDensity;
         float elevation = direction.Y;
         float day = DayNightClock.Smooth(-.16f, .20f, elevation);
         float direct = DayNightClock.Smooth(0, .23f, elevation);
-        float moon = DayNightClock.Smooth(.02f, .30f, -elevation);
+        float moon = DayNightClock.Smooth(.02f,.30f,moonDirection.Y)*clock.MoonIllumination
+            *(1-DayNightClock.Smooth(-.10f,.0f,elevation));
         // One shadow-casting directional light. Switch to the moon only when
         // solar energy has reached zero, rather than render two shadow maps.
-        sun.LookAt(sun.GlobalPosition - (elevation >= 0 ? direction : -direction), Vector3.Up);
+        sun.LookAt(sun.GlobalPosition - (elevation >= 0 ? direction : moonDirection), Vector3.Up);
         var transmission = AtmosphereLightModel.Transmission(altitude, elevation);
         float solarEnergy = Math.Clamp((transmission.X + transmission.Y + transmission.Z) / 2.65f, .04f, 1.05f);
         sun.LightEnergy = baseSun * sample.SunMultiplier * (direct * solarEnergy + .085f * moon);
@@ -202,6 +211,7 @@ public partial class WorldWeather : Node
         environment.FogLightColor = ambientMist.Lerp(cloudMist, cloudImmersion);
         lightSample = sample;
         lightDirection = direction;
+        lightMoonDirection=moonDirection;
         lightAltitude = altitude;
     }
 
@@ -238,6 +248,13 @@ public partial class WorldWeather : Node
         ApplyVisual(sample);
         ApplyLighting(sample);
         ApplyRadiance(sample);
+    }
+
+    internal void PreviewLunarAge(double days)
+    {
+        clock.SetLunarAge(days);
+        ApplyVisual(CurrentSample);
+        ApplyLighting(CurrentSample);
     }
 
     internal void PreviewTime(double hour)
