@@ -102,7 +102,7 @@ vec3 predator_clouds(vec3 air, vec3 dir, vec4 weather, vec3 sun_dir, float quali
     vec3 result = air * transmittance + integrated;
     // Air perspective at distant cloud bases (not a hard horizon seam).
     result = mix(air, result, mix(0.48, 1.0, smoothstep(0.03, 0.25, dir.y)));
-    if (quality >= 0.5 && sun_dir.y > 0.04 && alignment > 0.48 && weather.z > 0.32) {
+    if (sky_cloud_shafts && quality >= 0.5 && sun_dir.y > 0.04 && alignment > 0.48 && weather.z > 0.32) {
         float beam = cloud_light_shafts(slope, light_slope, threshold, lod, quality);
         float forward_scatter = pow(alignment, 5.5) * smoothstep(0.48, 0.69, alignment);
         float ray_strength = forward_scatter * horizon * day * (1.0 - storm) *

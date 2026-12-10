@@ -396,6 +396,10 @@ public partial class PlayerMovementCheck : Node3D
         Require(panel.GetGlobalRect().Size.X > 0 && panel.GetGlobalRect().Size.Y > 0,
             "Inventory panel was not laid out.");
         Require(!panel.GetGlobalRect().Intersects(hotbar.GetGlobalRect()), "Inventory overlaps the hotbar.");
+        Require(root.FindChild("CharacterPreview", true, false) is TextureRect, "Equipment character preview missing.");
+        Require(root.FindChild("ItemInspectorPanel", true, false) is PanelContainer, "Item inspector missing.");
+        Require(root.FindChild("BackpackGrid", true, false) is GridContainer { Columns: 6 }, "Backpack grid must have six columns.");
+        Require(root.FindChild("BackpackCapacity", true, false) is ProgressBar { MaxValue: 30, Value: 0 }, "Empty backpack count is incorrect.");
         camera._Input(KeyPress(Key.F));
         camera._UnhandledInput(KeyPress(Key.F));
         var previousRotation = camera.Rotation;
@@ -421,6 +425,8 @@ public partial class PlayerMovementCheck : Node3D
             ?? throw new InvalidOperationException("Backpack slot missing.");
         storage.EmitSignal(BaseButton.SignalName.Pressed);
         Require(storage.ButtonPressed && hud.SelectedQuickSlot == 4, "Storage inspection changed equipped quick slot.");
+        Require(root.FindChild("SelectionTitle", true, false) is Label { Text: "Backpack slot 1" }, "Inspector did not follow selected slot.");
+        Require(root.FindChild("ActionEquip", true, false) is Button { Disabled: true }, "Empty item can be equipped.");
         camera._Input(KeyPress(Key.Escape));
         Require(!camera.InventoryOpen && !overlay.Visible && hotbar.IsVisibleInTree(),
             "Escape failed to close only the inventory.");

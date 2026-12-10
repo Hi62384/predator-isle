@@ -7,6 +7,7 @@ global uniform vec4 predator_sky_weather;
 global uniform vec2 predator_sky_drift;
 uniform vec4 radiance_weather = vec4(0.32, 0.2, 0.78, 1.0);
 uniform vec3 sun_direction = vec3(-0.2890356, 0.7880107, 0.5435968);
+uniform bool sky_cloud_shafts = true;
 uniform sampler2D cloud_noise : repeat_enable, filter_linear_mipmap, hint_default_black;
 
 #include "res://shaders/predator_daylight_clouds.gdshaderinc"

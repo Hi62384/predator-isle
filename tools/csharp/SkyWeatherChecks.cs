@@ -174,8 +174,28 @@ public partial class SkyWeatherChecks : Node
             int cx = solar.GetWidth() / 2, cy = solar.GetHeight() / 2;
             var center = solar.GetPixel(cx, cy);
             var nearby = solar.GetPixel(cx + 24, cy);
+            var extendedDisk = solar.GetPixel(cx + 4, cy);
             Require(center.R + center.G + center.B > nearby.R + nearby.G + nearby.B + 0.12f,
                 "The solar disk is missing or points away from the directional light.");
+            Require(extendedDisk.R + extendedDisk.G + extendedDisk.B > nearby.R + nearby.G + nearby.B + 0.12f,
+                "The solar disk shrank back to a pinprick.");
+
+            // Capture the real cloud model at the approved reference framing,
+            // then disable only atmospheric shafts to measure their contribution.
+            weather.Preview(SkyWeather.PartlyCloudy);
+            viewport.Size = new Vector2I(960, 540);
+            camera.Fov = 75;
+            Vector3 solarDirection = sun.GlobalTransform.Basis.Z.Normalized();
+            Vector3 horizonDirection = new Vector3(solarDirection.X, 0, solarDirection.Z).Normalized();
+            camera.LookAt(camera.GlobalPosition + solarDirection.Lerp(horizonDirection, .40f).Normalized(), Vector3.Up);
+            skyMaterial.SetShaderParameter("sky_cloud_shafts", true);
+            using var shafts = await Capture(viewport, directory + "/ReferenceDaylight.png");
+            skyMaterial.SetShaderParameter("sky_cloud_shafts", false);
+            using var noShafts = await Capture(viewport, directory + "/ReferenceWithoutShafts.png");
+            double shaftDifference = Difference(shafts, noShafts);
+            GD.Print($"Cloud-shadow scattering difference: {shaftDifference:F4}");
+            Require(shaftDifference > 0.001, "Cloud-shadow scattering has no measurable rendered effect.");
+            skyMaterial.SetShaderParameter("sky_cloud_shafts", true);
         }
         finally
         {
