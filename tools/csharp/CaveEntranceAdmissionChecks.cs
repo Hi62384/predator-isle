@@ -15,6 +15,13 @@ internal static class CaveEntranceAdmissionChecks
 {
     internal static D Run(Node owner,Action<bool,string> require)
     {
+        require(!CaveStreamer.CanPrewarmFollowingEntrance(2,0,0,true)&&
+            !CaveStreamer.CanPrewarmFollowingEntrance(2,1,1,true)&&
+            CaveStreamer.CanPrewarmFollowingEntrance(3,0,0,true)&&
+            CaveStreamer.CanPrewarmFollowingEntrance(2,0,0,false)&&
+            !CaveStreamer.CanPrewarmFollowingEntrance(1,0,0,false),
+            "Optional successor preparation stole an unadmitted native or managed entrance dependency.");
+
         var forecastRegion=new Vector2I(-1,2);
         var bakedForecast=new D{["cell"]=forecastRegion,["baked_signature"]="verified-on-read"};
         require(CaveStreamer.PreferBakedForecast(bakedForecast,forecastRegion,true) &&

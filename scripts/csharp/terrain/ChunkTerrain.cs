@@ -295,6 +295,11 @@ public partial class ChunkTerrain : Node3D
         {
             TerrainStartupDiagnostics.Mark("production materials loading");
             SetupMaterials();Mark("materials_ms");
+            if(primeCpu)
+            {
+                AdvancePrimedCpuRings();
+                Mark("cpu_ring_advance_after_materials_ms");
+            }
             _refresh_cliff_settings(true);_refresh_ground_settings(true);_create_water();Mark("surface_resources_ms");
         }
         if(!primeCpu)SurfaceResources();
@@ -308,35 +313,41 @@ public partial class ChunkTerrain : Node3D
         if (!authority_only && target is PredatorIsle.Player.FreeCamera { start_in_player_mode: true } player)
             PrepareInitialPlayerSpawn(player);
         Mark("initial_position_ms");
+        int primedCaves=0;
+        void InitializeCaves(bool early)
+        {
+            if(cave_settings is null||!cave_settings.Get("enabled").AsBool())return;
+            using var errors=cave_settings.Call("validation_errors").AsGodotArray();
+            if(errors.Count!=0){GD.PushWarning("Cave foundation disabled: "+errors);return;}
+            _cave_streamer=new CaveStreamer{Name="CaveStreaming"};
+            AddChild(_cave_streamer);
+            Vector3? point=early&&Valid(target)&&ringStream is {} initialRings&&
+                Math.Min(worker_count,FrameWorkerLimit)>initialRings.RunningJobs&&last_error.Length==0
+                ?target!.GlobalPosition:null;
+            primedCaves=_cave_streamer.InitializeForStartup(this,point);
+        }
         if(primeCpu)
         {
             _refresh_visible_chunks();
             startup_timings["primed_cpu_jobs"]=PrimeInitialCpuRings();
             Mark("cpu_ring_prime_ms");
+            // Start cave discovery while the first terrain products and
+            // material banks are still being prepared, without publishing
+            // either kind of geometry before all visual resources exist.
+            InitializeCaves(true);
+            Mark("early_cave_setup_ms");
+            AdvancePrimedCpuRings();
+            Mark("cpu_ring_advance_before_materials_ms");
             SurfaceResources();
         }
-        else startup_timings["primed_cpu_jobs"]=0;
-        if (cave_settings is not null && cave_settings.Get("enabled").AsBool())
+        else
         {
-            var errors = cave_settings.Call("validation_errors").AsGodotArray();
-            if (errors.Count == 0) { _cave_streamer = new CaveStreamer { Name = "CaveStreaming" }; AddChild(_cave_streamer); _cave_streamer.initialize(this); }
-            else GD.PushWarning("Cave foundation disabled: " + errors);
+            startup_timings["primed_cpu_jobs"]=0;
+            InitializeCaves(false);
         }
         _refresh_visible_chunks();
-        // The initial CPU terrain admission can finish during material
-        // loading. Start the nearest canonical cave map probe on its already
-        // reserved lane as part of the same startup, rather than making
-        // entrance discovery wait behind the first published ground. A
-        // subsequent region change uses the normal cancellation/adoption path.
-        int primedCaves=0;
-        if(primeCpu&&Valid(target)&&_cave_streamer is {} initialCaves&&ringStream is {} initialRings&&
-            Math.Min(worker_count,FrameWorkerLimit)>initialRings.NumericalJobs&&last_error.Length==0)
-        {
-            var point=target!.GlobalPosition;
-            initialCaves.tick(point,point,1,true);
-            primedCaves=initialCaves.job_count();
-        }
         startup_timings["primed_cave_jobs"]=primedCaves;
+        startup_timings["primed_cpu_ready"]=primeCpu?ringStream?.ReadyPatches??0:0;
         Mark("cave_setup_and_plan_ms");
         TerrainStartupDiagnostics.Mark("terrain streaming started", $"seed={world_seed}; workers={worker_count}; nested={nested_rings}");
         if (OS.GetCmdlineUserArgs().Contains("smoke-test"))

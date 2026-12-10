@@ -89,9 +89,18 @@ public partial class TerrainRestartChecks : Node
                     "Concurrent startup cave probe exceeded the shared worker capacity.");
                 Require(primed>=0&&primed<=Math.Min(2,Math.Max(0,terrain.worker_count-1)),
                     "Startup CPU overlap exceeded the shared worker budget.");
+                int prepared=terrain.startup_timings["primed_cpu_ready"].AsInt32();
                 if(DisplayServer.GetName()=="headless"&&terrain.nested_rings&&!terrain.authority_only&&terrain.worker_count>1)
-                    Require(primed>0&&terrain.ActiveTerrainJobs>=primed&&terrain._active_chunks.Count==0,
-                        "CPU startup did not prime canonical jobs before material setup without early publication.");
+                {
+                    Require(primed>0&&terrain.ActiveTerrainJobs+prepared>=primed&&terrain._active_chunks.Count==0,
+                        "CPU startup did not retain its primed canonical jobs/products without early publication.");
+                    Require(terrain.startup_timings.ContainsKey("cpu_ring_advance_before_materials_ms")&&
+                        terrain.startup_timings.ContainsKey("cpu_ring_advance_after_materials_ms")&&
+                        terrain.startup_timings.ContainsKey("early_cave_setup_ms"),
+                        "CPU startup did not advance its existing numerical work across the resource-loading stages.");
+                    Require(cavePrimed==1&&cave!.job_count()==1&&cave._surface_transaction is null,
+                        "CPU startup failed to admit one private discovery probe before loading resources.");
+                }
                 var timer = Stopwatch.StartNew();
                 int active = 0, caveActive = 0;
                 do
