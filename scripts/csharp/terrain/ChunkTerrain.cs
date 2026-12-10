@@ -186,6 +186,14 @@ public partial class ChunkTerrain : Node3D
     {
         if(configurationResources is not null&&ReferenceEquals(retainedConfigurationSource,settings)&&
             ReferenceEquals(retainedCaveSource,cave_settings)&&ReferenceEquals(retainedConfigurationSnapshot,_settings_snapshot))return;
+        // During initial startup the source graph is already pinned before
+        // DuplicateDeep. Extend that same owner with the new snapshot instead
+        // of walking and retaining all unchanged source graphs a second time.
+        if(configurationResources is not null&&ReferenceEquals(retainedConfigurationSource,settings)&&
+            ReferenceEquals(retainedCaveSource,cave_settings)&&retainedConfigurationSnapshot is null&&_settings_snapshot is not null)
+        {
+            configurationResources.Retain(_settings_snapshot);retainedConfigurationSnapshot=_settings_snapshot;return;
+        }
         var next=new TerrainResourceScope();
         try
         {

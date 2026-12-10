@@ -195,6 +195,7 @@ internal static class TerrainResourceScopeChecks
         var before=graph.Select(resource=>resource.GetReferenceCount()).ToArray();
         using var scope=new TerrainResourceScope();scope.Retain(root);scope.Retain(root);
         require(scope.Count==4,"Direct, nested-array and nested-dictionary resources were not retained exactly once");
+        require(root.NumericGetterReads==0,"Ownership graph traversed unrelated numerical configuration getters");
         for(int i=0;i<graph.Length;i++)require(graph[i].GetReferenceCount()>=before[i]+1,
             "A recursively retained settings resource lacks its native ownership reference");
         ForceGc();

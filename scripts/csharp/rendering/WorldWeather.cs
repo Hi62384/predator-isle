@@ -20,7 +20,7 @@ public partial class WorldWeather : Node
     private const double LightingInterval = 0.125;
     private const double RadianceInterval = 12.0;
     private SkyWeatherCycle cycle = null!;
-    private ShaderMaterial material = null!;
+    private ShaderMaterial? material;
     private WorldEnvironmentResource environment = null!;
     private DirectionalLight3D sun = null!;
     private float baseSun, baseAmbient;
@@ -37,29 +37,35 @@ public partial class WorldWeather : Node
         environment = GetNode<WorldEnvironment>("../WorldEnvironment").Environment
             ?? throw new InvalidOperationException("World weather requires an environment.");
         sun = GetNode<DirectionalLight3D>("../Sun");
-        var source = atmosphere_material ?? GD.Load<ShaderMaterial>("res://config/world/atmospheric_sky_material.tres")
-            ?? throw new InvalidOperationException("World weather requires the atmospheric sky material.");
-        // A local-to-scene Sky template produces an unused, dirty native Sky
-        // RID while PackedScene duplicates it. Godot 4.6.1 GLES3 frees such a
-        // RID without removing it from its dirty-sky list. Keep the authored
-        // material (and shared noise texture), but create the sole native
-        // Sky only when the actual weather node enters a live world.
-        material = (ShaderMaterial)source.Duplicate();
-        var sky = new Sky();
-        GetTree().Root.GetNode<RuntimeShutdownBarrier>("RuntimeShutdownBarrier").RetainPendingSky(sky);
-        sky.Set("radiance_size", 1); // 64 pixels, unchanged reflection budget.
-        sky.Set("process_mode", 2); // Incremental, not per-frame cubemap filtering.
-        sky.SkyMaterial = material;
-        environment.Sky = sky;
+        // The sky is exclusively visual. A headless world still runs the
+        // same weather cycle and lighting state, but does not load a 512px
+        // cloud-noise resource or schedule a sky render with no display.
+        if(DisplayServer.GetName()!="headless")
+        {
+            var source = atmosphere_material ?? GD.Load<ShaderMaterial>("res://config/world/atmospheric_sky_material.tres")
+                ?? throw new InvalidOperationException("World weather requires the atmospheric sky material.");
+            // A local-to-scene Sky template produces an unused, dirty native Sky
+            // RID while PackedScene duplicates it. Godot 4.6.1 GLES3 frees such a
+            // RID without removing it from its dirty-sky list. Keep the authored
+            // material (and shared noise texture), but create the sole native
+            // Sky only when the actual weather node enters a live world.
+            material = (ShaderMaterial)source.Duplicate();
+            var sky = new Sky();
+            GetTree().Root.GetNode<RuntimeShutdownBarrier>("RuntimeShutdownBarrier").RetainPendingSky(sky);
+            sky.Set("radiance_size", 1); // 64 pixels, unchanged reflection budget.
+            sky.Set("process_mode", 2); // Incremental, not per-frame cubemap filtering.
+            sky.SkyMaterial = material;
+            environment.Sky = sky;
+            // Directional lights emit along -Z; the disk is opposite.
+            material.SetShaderParameter(SunDirection, sun.GlobalTransform.Basis.Z.Normalized());
+        }
 
         baseSun = sun.LightEnergy;
         baseAmbient = environment.AmbientLightEnergy;
         baseSunColor = sun.LightColor;
         baseFogColor = environment.FogLightColor;
-        // Directional lights emit along -Z; the disk is in the opposite direction.
-        material.SetShaderParameter(SunDirection, sun.GlobalTransform.Basis.Z.Normalized());
         cycle = new SkyWeatherCycle(weather_seed, automatic_weather ? null : fixed_weather);
-        RenderingServer.GlobalShaderParameterSet(Drift, Vector2.Zero);
+        if(material is not null)RenderingServer.GlobalShaderParameterSet(Drift, Vector2.Zero);
         ApplyVisual(cycle.Sample);
         ApplyLighting(cycle.Sample);
         ApplyRadiance(cycle.Sample);
@@ -71,7 +77,7 @@ public partial class WorldWeather : Node
         // dispose its authored material or shared cloud texture. A not-yet-
         // rendered Sky remains owned by the process barrier until safe.
         if (GodotObject.IsInstanceValid(environment)) environment.Sky = null;
-        material = null!;
+        material = null;
         environment = null!;
         sun = null!;
     }
@@ -83,7 +89,7 @@ public partial class WorldWeather : Node
         // are integers so crossing the wrap point cannot jump the clouds.
         windX = (windX + delta * 0.00115) % 1.0;
         windY = (windY + delta * 0.00047) % 1.0;
-        RenderingServer.GlobalShaderParameterSet(Drift, new Vector2((float)windX, (float)windY));
+        if(material is not null)RenderingServer.GlobalShaderParameterSet(Drift, new Vector2((float)windX, (float)windY));
         if (!automatic_weather) return;
 
         cycle.Advance(delta * Math.Clamp(weather_time_scale, 0.1f, 20f));
@@ -111,7 +117,7 @@ public partial class WorldWeather : Node
     private void ApplyVisual(SkyWeatherSample sample)
     {
         if (visualSample == sample) return;
-        RenderingServer.GlobalShaderParameterSet(VisualWeather, ShaderValues(sample));
+        if(material is not null)RenderingServer.GlobalShaderParameterSet(VisualWeather, ShaderValues(sample));
         visualSample = sample;
     }
 
@@ -131,7 +137,7 @@ public partial class WorldWeather : Node
 
     private void ApplyRadiance(SkyWeatherSample sample)
     {
-        if (radianceSample == sample) return;
+        if (material is null || radianceSample == sample) return;
         material.SetShaderParameter(RadianceWeather, ShaderValues(sample));
         radianceSample = sample;
         RadianceWrites++;

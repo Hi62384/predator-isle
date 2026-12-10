@@ -9,6 +9,33 @@ namespace PredatorIsle.Checks;
 
 internal static class TerrainRingChecks
 {
+    private static void CheckCanonicalTransferAdmission(Action<bool,string> require)
+    {
+        var topology=new TerrainRingTopology();
+        using var stream=new TerrainRingStream(topology);
+        var first=new TerrainRingLayout.Patch(new Vector3I(0,0,0),32,TerrainRingLayout.Mask.None);
+        var second=new TerrainRingLayout.Patch(new Vector3I(1,0,0),32,TerrainRingLayout.Mask.None);
+        var plan=new TerrainRingLayout.Plan(new[]{first,second},new Rect2(0,0,64,32),Vector2.Zero,32,0);
+        stream.Request(plan,16,1);
+        // Reproduce the exact inventory transition: a pinned remask result
+        // already exists for a canonical key still in the pending queue.
+        const System.Reflection.BindingFlags flags=System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic;
+        var pending=(List<TerrainRingStream.Key>)typeof(TerrainRingStream).GetField("pending",flags)!.GetValue(stream)!;
+        var transfers=(Dictionary<TerrainRingStream.Key,TerrainRingMeshGeometry.Data>)typeof(TerrainRingStream).GetField("transferReady",flags)!.GetValue(stream)!;
+        var key=pending.Single(k=>k.Patch==first);
+        transfers.Add(key,Surface(first,topology));
+        require(stream.NextBuild(out var next)&&next.Patch==second&&stream.ReadyPatches==1&&transfers.Count==0,
+            "A completed canonical remask was discarded instead of admitted to the exact ready inventory");
+        // The second obligation was dequeued but no worker owns it. The
+        // quiescent recovery must enqueue it once, without changing quality,
+        // source revision, or any already-ready product.
+        require(stream.ReconcileIdleCanonicalWork()==1&&stream.RecoveredCanonicalPatches==1&&
+            pending.Count==1&&pending[0]==next&&stream.ReadyPatches==1,
+            "A drained queue permanently lost an exact requested terrain owner");
+        require(stream.ReconcileIdleCanonicalWork()==0&&pending.Count==1,
+            "Idle canonical reconciliation duplicated pending work");
+    }
+
     private static void CheckPreviewKnotScratch(Action<bool,string> require)
     {
         var reuse=new List<double>(128);
@@ -31,6 +58,7 @@ internal static class TerrainRingChecks
     internal static void Run(Action<bool,string> require)
     {
         CheckPreviewKnotScratch(require);
+        CheckCanonicalTransferAdmission(require);
         TerrainSchedulingRepairChecks.Run(require);
         TerrainRingResidencyChecks.Run(require);
         TerrainRingSidecarChecks.Run(require);

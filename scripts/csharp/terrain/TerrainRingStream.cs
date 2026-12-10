@@ -151,7 +151,7 @@ public sealed class TerrainRingStream : IDisposable
                 ["independent_publications"]=IndependentPublications,["independent_rejections"]=IndependentRejections,
                 ["flight_interest_active"]=flightWindow is not null,["flight_queue_patches"]=flightQueue.Count,
                 ["flight_focus"]=FlightFocus,["flight_velocity"]=flightVelocity,
-                ["outer_distance_layers"]=OuterLayerProgress,
+                ["outer_distance_layers"]=OuterLayerProgress,["recovered_canonical_patches"]=RecoveredCanonicalPatches,
                 ["recent_completion_latency_ms"]=completionLatencyMilliseconds.ToArray(),
                 ["recent_publication_latency_ms"]=publicationLatency.Select(p=>p.ReadyMilliseconds).ToArray(),
                 ["recent_chunk_latencies"]=PublicationLatencySnapshot(),
@@ -233,7 +233,46 @@ public sealed class TerrainRingStream : IDisposable
     internal int PendingCellTransfers=>transfers.Count;
     internal int ReadyCellTransfers=>transfers.Keys.Count(HasTransferProduct);
     private bool WorkWanted(Key key)=>wanted.Contains(key)||transfers.ContainsKey(key);
-    private bool HasTransferProduct(Key key)=>ready.ContainsKey(key)||transferReady.ContainsKey(key);
+    private bool HasTransferProduct(Key key)=>ready.ContainsKey(key)||!wanted.Contains(key)&&transferReady.ContainsKey(key);
+
+    // A temporary parent remask can become an exact canonical owner on a
+    // later request. Its pinned transfer product must then live in ready,
+    // not merely satisfy the temporary-transfer queue's completion test.
+    private void PromoteCanonicalTransfer(Key key)
+    {
+        if(!wanted.Contains(key)||!transferReady.Remove(key,out var product))return;
+        if(ready.TryAdd(key,product))RecordReady(key,Time.GetTicksUsec(),0,true,true);
+    }
+
+    internal long RecoveredCanonicalPatches{get;private set;}
+
+    // Requests and transfer retirement may race logically with completed
+    // numerical products, although all inventory changes run on this thread.
+    // If the queue drains before the exact requested set is ready, restore
+    // missing obligations from immutable products or the ordinary work queue.
+    // Run only at quiescence; never scan the horizon on every active frame.
+    internal int ReconcileIdleCanonicalWork()
+    {
+        if(requested is null||IsCoverageComplete||LastError.Length>0||jobs.Count!=0||
+            pending.Count!=0||ready.Count>=wanted.Count)return 0;
+        int recovered=0;
+        foreach(var key in wanted)
+        {
+            if(ready.ContainsKey(key))continue;
+            PromoteCanonicalTransfer(key);
+            if(!ready.ContainsKey(key))
+            {
+                if(flightReady.TryGetValue(key,out var flight))
+                {ready[key]=flight;RecordReady(key,Time.GetTicksUsec(),0,true,true);}
+                else if(cache.TryGetValue(key,out var cached))
+                {ready[key]=cached.Data;Touch(cached);RecordReady(key,Time.GetTicksUsec(),0,true,true);}
+                else pending.Add(key);
+            }
+            recovered++;
+        }
+        if(recovered>0){RecoveredCanonicalPatches+=recovered;SortPending();}
+        return recovered;
+    }
 
     private readonly HashSet<Key> prefetch=new();
     private readonly HashSet<Key> prefetched=new();
@@ -858,6 +897,7 @@ public sealed class TerrainRingStream : IDisposable
         for(int index=0;index<pending.Count;)
         {
             var candidate=pending[index];
+            PromoteCanonicalTransfer(candidate);
             if(!(WorkWanted(candidate)||prefetch.Contains(candidate))||HasTransferProduct(candidate))
             {pending.RemoveAt(index);continue;}
             if(RunnableInMode(candidate)&&!LatticeJobPending(candidate))Consider(candidate,false);
@@ -960,11 +1000,11 @@ public sealed class TerrainRingStream : IDisposable
             foreach(var key in transfers.Keys.ToArray())
             {
                 var transfer=transfers[key];
+                PromoteCanonicalTransfer(key);
                 if(!wanted.Contains(KeyFor(transfer.Child))||
                     RequiredSurfaceSupport(transfer.Child)||RequiredSurfaceSupport(transfer.Parent)||
                     !TerrainLocalPublication.TryCellTransfer(committed.Patches,transfer.Child,out var current)||current!=transfer)
                 {transfers.Remove(key);transferReady.Remove(key);continue;}
-                if(wanted.Contains(key)&&transferReady.Remove(key,out var promoted))ready[key]=promoted;
                 if(!wanted.Contains(key)&&ready.TryGetValue(key,out var retained))transferReady[key]=retained;
                 if(!wanted.Contains(key)&&!HasTransferProduct(key)&&!jobs.ContainsKey(key))pending.Add(key);
             }
@@ -1249,7 +1289,7 @@ public sealed class TerrainRingStream : IDisposable
             finally{independentTask=null;independentCancellation?.Dispose();independentCancellation=null;}
         }
         MarkScheduling("collect");
-        Trim();if(LastError.Length>0)return;int allowance=Math.Max(0,Math.Min(MaximumWorkers,availableSharedWorkers));
+        Trim();if(LastError.Length>0)return;ReconcileIdleCanonicalWork();int allowance=Math.Max(0,Math.Min(MaximumWorkers,availableSharedWorkers));
         if(outerCoreReady==0 && requested?.Residency is not null)
         {
             bool found=false,allReady=true;
@@ -1516,6 +1556,7 @@ public sealed class TerrainRingStream : IDisposable
         foreach(var key in transfers.Keys.ToArray())
         {
             var transfer=transfers[key];
+            PromoteCanonicalTransfer(key);
             if(!existing.Contains(transfer.Parent)||existing.Contains(transfer.Child)||
                 !wanted.Contains(KeyFor(transfer.Child))||RequiredSurfaceSupport(transfer.Child)||
                 RequiredSurfaceSupport(transfer.Parent)||
@@ -1546,7 +1587,9 @@ public sealed class TerrainRingStream : IDisposable
             if(ready.ContainsKey(key))continue;
             if(cache.TryGetValue(key,out var cached))
             {
-                transferReady[key]=cached.Data;Touch(cached);
+                if(wanted.Contains(key)){ready[key]=cached.Data;RecordReady(key,Time.GetTicksUsec(),0,true,true);}
+                else transferReady[key]=cached.Data;
+                Touch(cached);
             }
             else if(!pending.Contains(key)&&!jobs.ContainsKey(key))pending.Add(key);
         }
