@@ -78,10 +78,14 @@ atmospheric_sky_material.tres on entering the scene.
 - Directional light and distance haze use a bounded CPU atmospheric optical
   integration at the existing 8 Hz lighting update. Fog is an altitude-aware
   engine exponential approximation, not a full depth-resolved aerial
-  perspective volume. Bloom remains an optional graphics setting, enabled
+  perspective volume. A CPU sampler of the same baked density field adds
+  local immersion fog when flying inside clouds, including world geometry,
+  without per-frame GPU readbacks. Bloom remains an optional graphics setting, enabled
   in High and Ultra. The sky glare is present independently of bloom.
-- Mobile and Forward+ use the native half-resolution sky subpass and a
-  full-resolution atmosphere/solar composite; Compatibility uses a bounded
+- Mobile and Forward+ use native quarter-resolution (Economy),
+  half-resolution (Balanced/High) and full-resolution (Ultra) cloud passes
+  with a full-resolution atmosphere/solar composite. Inactive subpasses
+  return transparent immediately. Compatibility uses a bounded
   full-resolution cloud path. Maximum resolved steps: RD 16/32/48/72;
   Compatibility 12/20/28/36. The far path, low-density rejection, early
   transmittance termination and distance-based erosion reduce work.
@@ -90,8 +94,8 @@ atmospheric_sky_material.tres on entering the scene.
   uniforms, and does not execute the cloud march.
 - Explicit limitations: Godot's native sky subpass does not expose temporal
   history or depth. Custom temporal reprojection, depth-aware cloud
-  upsampling, a separate quarter-resolution tier, and a full volumetric
-  aerial-perspective pass are not implemented by this change. Cloud shadow
+  upsampling, and a full volumetric aerial-perspective pass are not
+  implemented by this change. Cloud shadow
   column depth and multiple scattering are approximations, not a complete
   atmospheric radiative-transfer simulation.
 
@@ -101,7 +105,9 @@ The sky CI runs C# build, deterministic weather, celestial/graphics,
 atmospheric extinction, resource ownership and actual rendered fixtures
 on Mobile, Compatibility and Forward+. Captures include all weather states,
 sun/moon, dawn/dusk, night, flight horizon views with/without shafts at
-Y=498, ground/inside/above-cloud heights, wind wrap and four quality tiers.
+Y=498, ground/inside/above-cloud heights, local immersion fog, wind wrap
+and four quality tiers. Actual rendered contact sheets are included in
+the CI evidence and emitted in bounded log chunks for visual review.
 Compare rendered images against the approved reference before calling
 the appearance final. Mesa software tests do not establish a hardware
 GPU frame-time budget or photorealism score.

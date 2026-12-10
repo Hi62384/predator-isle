@@ -34,7 +34,9 @@ public partial class WorldWeather : Node
     private float baseSun, baseAmbient, baseFogDensity;
     private Vector3 viewPosition;
     private float lightAltitude = float.NaN;
-    private Color baseSunColor, baseFogColor;
+    private Color baseFogColor;
+    private CloudOpticalField? cloudField;
+    private float cloudImmersion, lightLocalDensity;
     private SkyWeatherSample? visualSample, lightSample, radianceSample;
     private Vector3 visualDirection, lightDirection, radianceDirection;
     private double lightElapsed, radianceElapsed, windX, windY;
@@ -44,6 +46,9 @@ public partial class WorldWeather : Node
     internal SkyWeatherSample CurrentSample => visualSample ?? cycle.Sample;
     internal double Hour => clock.Hour;
     internal bool HasRenderSky => material is not null && environment.Sky != null;
+    internal float CloudImmersion => cloudImmersion;
+    internal CloudOpticalField? OpticalField => cloudField;
+    internal Vector2 WindOffset => new((float)windX,(float)windY);
 
     public override void _Ready()
     {
@@ -52,7 +57,6 @@ public partial class WorldWeather : Node
         sun = GetNode<DirectionalLight3D>("../Sun");
         baseSun = sun.LightEnergy;
         baseAmbient = environment.AmbientLightEnergy;
-        baseSunColor = sun.LightColor;
         baseFogColor = environment.FogLightColor;
         baseFogDensity = environment.FogDensity;
         clock = new DayNightClock(start_hour);
@@ -65,6 +69,8 @@ public partial class WorldWeather : Node
             var source = atmosphere_material ?? GD.Load<ShaderMaterial>("res://config/world/atmospheric_sky_material.tres")
                 ?? throw new InvalidOperationException("World weather requires the atmospheric sky material.");
             material = (ShaderMaterial)source.Duplicate();
+            // One CPU copy of the baked data, no per-frame GPU readbacks.
+            cloudField = CloudOpticalField.FromMaterial(source);
             var sky = new Sky();
             GetTree().Root.GetNode<RuntimeShutdownBarrier>("RuntimeShutdownBarrier").RetainPendingSky(sky);
             sky.Set("radiance_size", 1);
@@ -159,8 +165,13 @@ public partial class WorldWeather : Node
     private void ApplyLighting(SkyWeatherSample sample)
     {
         var direction = clock.SunDirection;
-        float altitude = Math.Max(viewPosition.Y * .001f, 0f);
-        if (lightSample == sample && lightDirection == direction && Math.Abs(lightAltitude-altitude)<.10f) return;
+        float altitude = Math.Max(CloudOpticalField.AltitudeKm(viewPosition), 0f);
+        float localDensity = cloudField?.DensityAt(viewPosition, WindOffset, sample) ?? 0f;
+        float immersion = DayNightClock.Smooth(.015f,.36f,localDensity);
+        if (lightSample == sample && lightDirection == direction &&
+            Math.Abs(lightAltitude-altitude)<.10f && Math.Abs(lightLocalDensity-localDensity)<.004f) return;
+        cloudImmersion = immersion;
+        lightLocalDensity = localDensity;
         float elevation = direction.Y;
         float day = DayNightClock.Smooth(-.16f, .20f, elevation);
         float direct = DayNightClock.Smooth(0, .23f, elevation);
@@ -179,13 +190,16 @@ public partial class WorldWeather : Node
         environment.AmbientLightEnergy = baseAmbient * sample.AmbientMultiplier * (.42f + .58f * day);
         var physicalHorizon = AtmosphereLightModel.HorizonTint(altitude, elevation);
         var daytimeFog = baseFogColor.Lerp(physicalHorizon, .72f).Lerp(new Color(.57f, .63f, .69f), sample.Haze * .52f);
-        environment.FogDensity = baseFogDensity * Math.Clamp((1f + sample.Haze * .45f) * MathF.Exp(-altitude / 7.5f), .12f, 1.35f);
+        environment.FogDensity = baseFogDensity * Math.Clamp((1f + sample.Haze * .45f) * MathF.Exp(-altitude / 7.5f), .12f, 1.35f)
+            + localDensity * .0038f;
         float twilight = (1 - DayNightClock.Smooth(.02f, .28f, elevation)) *
             DayNightClock.Smooth(-.22f, -.02f, elevation);
         daytimeFog = daytimeFog.Lerp(new Color(.70f, .40f, .27f), twilight * .46f);
         daytimeFog = new Color(daytimeFog.R * sample.Brightness, daytimeFog.G * sample.Brightness,
             daytimeFog.B * sample.Brightness, 1);
-        environment.FogLightColor = new Color(.023f, .035f, .075f).Lerp(daytimeFog, day);
+        var ambientMist = new Color(.023f, .035f, .075f).Lerp(daytimeFog, day);
+        var cloudMist = new Color(.075f,.10f,.16f).Lerp(new Color(.61f,.68f,.74f), day);
+        environment.FogLightColor = ambientMist.Lerp(cloudMist, cloudImmersion);
         lightSample = sample;
         lightDirection = direction;
         lightAltitude = altitude;
@@ -209,6 +223,7 @@ public partial class WorldWeather : Node
         if (material is not null) RenderingServer.GlobalShaderParameterSet("predator_cloud_shadows_enabled", false);
         if (GodotObject.IsInstanceValid(environment)) environment.Sky = null;
         material = null;
+        cloudField = null;
         environment = null!;
         sun = null!;
     }

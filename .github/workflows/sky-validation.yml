@@ -9,6 +9,7 @@ on:
       - 'shaders/predator_cloud_optics.gdshaderinc'
       - 'shaders/terrain_biomes.gdshader'
       - 'scripts/csharp/rendering/AtmosphereLightModel.cs'
+      - 'scripts/csharp/rendering/CloudOpticalField.cs'
       - 'scripts/csharp/terrain/ChunkTerrainStartup.cs'
       - 'assets/sky/**'
       - 'tools/rendering/**'
@@ -33,6 +34,7 @@ on:
       - 'shaders/predator_cloud_optics.gdshaderinc'
       - 'shaders/terrain_biomes.gdshader'
       - 'scripts/csharp/rendering/AtmosphereLightModel.cs'
+      - 'scripts/csharp/rendering/CloudOpticalField.cs'
       - 'scripts/csharp/terrain/ChunkTerrainStartup.cs'
       - 'assets/sky/**'
       - 'tools/rendering/**'
@@ -80,7 +82,7 @@ jobs:
       - name: Install Godot and software graphics drivers
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq unzip xvfb libvulkan1 mesa-vulkan-drivers
+          sudo apt-get install -y -qq unzip xvfb libvulkan1 mesa-vulkan-drivers python3-pil
           mkdir -p .tools/godot-ci
           curl --fail --location --retry 3 --retry-delay 2 \
             'https://github.com/godotengine/godot-builds/releases/download/4.6.1-stable/Godot_v4.6.1-stable_mono_linux_x86_64.zip' \
@@ -128,6 +130,9 @@ jobs:
             data/sky-validation/{schedule,render}.log | grep -v 'ERROR: Failed to read the root certificate store.'; then
             exit 1
           fi
+      - name: Create actual rendered visual-review contact sheets
+        if: always()
+        run: /usr/bin/python3 tools/rendering/sky-contact-sheet.py "data/sky-validation/$PREDATOR_SKY_RENDERER"
       - name: Upload sky render evidence
         if: always()
         uses: actions/upload-artifact@v4

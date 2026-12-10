@@ -494,10 +494,29 @@ public partial class SkyWeatherChecks : Node
                 using var thick=await Capture(viewport,directory+$"/Altitude-{height:F0}-Cloud.png");
                 Require(Difference(open,thick)>.012,"Cloud volume vanished at altitude "+height);
             }
+            // Find a dense point in the actual baked volume, then exercise
+            // the world fog on entering and leaving it.
+            var field=weather.OpticalField ?? throw new InvalidOperationException("CPU cloud field missing.");
+            var overcast=SkyWeatherSample.Preset(SkyWeather.Overcast);
+            Vector3 densePoint=Vector3.Zero;
+            float denseValue=0;
+            for(int z=0;z<20;z++)for(int x=0;x<20;x++)
+            {
+                var point=new Vector3(x*1700,1700,z*1700);
+                float d=field.DensityAt(point,weather.WindOffset,overcast);
+                if(d>denseValue){denseValue=d;densePoint=point;}
+            }
+            Require(denseValue>.20f,"No dense interior exists in the baked overcast volume.");
+            camera.Position=densePoint;
+            weather.Preview(SkyWeather.Overcast);
+            Require(weather.CloudImmersion>.25f && environment.FogDensity>.00035f,
+                "Entering real cloud density did not increase local world fog.");
             camera.Position=new Vector3(1254,32,828);
             camera.LookAt(camera.GlobalPosition+solarDirection.Lerp(horizonDirection,.4f).Normalized(),Vector3.Up);
             weather.PublishView();
             weather.Preview(SkyWeather.PartlyCloudy);
+            Require(weather.CloudImmersion==0 && environment.FogDensity<.0002f,
+                "Leaving the cloud did not restore ordinary atmospheric fog.");
             RenderingServer.GlobalShaderParameterSet("predator_sky_drift",new Vector2(.99999f,.99999f));
             using var beforeWrap=await Capture(viewport,directory+"/WindBeforeWrap.png");
             RenderingServer.GlobalShaderParameterSet("predator_sky_drift",new Vector2(.00001f,.00001f));
