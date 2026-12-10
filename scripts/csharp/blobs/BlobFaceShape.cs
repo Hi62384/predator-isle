@@ -18,14 +18,23 @@ internal readonly record struct BlobFaceShape(Vector4 Proportions, Vector4 Trait
     internal float MouthCurve=>Style==1?.14f:Style==2?-.10f:.055f;
     internal float MouthSlope=>Distortion.Y*.28f;
     private float MouthLine(float x)=>Traits.Y+MouthCurve*Math.Clamp(x*x/(Proportions.W*Proportions.W),0,1)+x*MouthSlope;
-    private float EyeSpacing(float x)=>Proportions.X*(1+Distortion.X*Math.Sign(x));
-    private float EyeY(float x)=>Traits.X+(Style==2?.14f:Style==1?-.075f:Style==3?-.20f:.035f)*(Math.Abs(x)-EyeSpacing(x))+Distortion.Y*Math.Sign(x)*.19f;
+    private float EyeSpacing(float side)=>Proportions.X*(1+Distortion.X*side);
+    private float EyeSlope=>Style==2?.14f:Style==1?-.075f:Style==3?-.20f:.035f;
+    private float EyeY(float side,float x)=>Traits.X+EyeSlope*(side*x-EyeSpacing(side))+Distortion.Y*side*.19f;
     internal bool HasEye(float side)=>MissingEye==0||Math.Sign(side)!=MissingEye;
+    // Evaluate both eyes everywhere; selecting by sign(x) produces a
+    // discontinuity at the centerline of strongly distorted/missing-eye faces.
+    private float EyeField(float x,float y,float w,float h,float yOffset=0)
+    {
+        float left=HasEye(-1)?G(x+EyeSpacing(-1),y-EyeY(-1,x)-yOffset,w,h):0;
+        float right=HasEye(1)?G(x-EyeSpacing(1),y-EyeY(1,x)-yOffset,w,h):0;
+        return Math.Max(left,right);
+    }
 
     internal float LandmarkWeight(Vector3 q)
     {
         float x=q.X,y=q.Y;
-        float eyes=HasEye(x)?G(Math.Abs(x)-EyeSpacing(x),y-EyeY(x),Proportions.Y*1.7f,.24f):0;
+        float eyes=EyeField(x,y,Proportions.Y*1.7f,.24f);
         float mouth=G(x,y-MouthLine(x),Proportions.W*1.15f,.13f);
         float nose=G(x,y-Traits.X+Proportions.Z*.60f,.24f,Proportions.Z*.95f);
         return Math.Max(eyes,Math.Max(mouth,nose));
@@ -34,13 +43,12 @@ internal readonly record struct BlobFaceShape(Vector4 Proportions, Vector4 Trait
     internal float Relief(Vector3 q)
     {
         if(q.Z<=0||Math.Abs(q.X)>=1||Math.Abs(q.Y)>=1)return 0;
-        float x=q.X,y=q.Y,ax=Math.Abs(x),eyeX=ax-EyeSpacing(x),eyeY=y-EyeY(x);
+        float x=q.X,y=q.Y,ax=Math.Abs(x);
         float w=Proportions.Y,h=Style==1?.145f:Style==2?.105f:Style==3?.083f:.115f;
-        float eye=-.29f*G(eyeX,eyeY,w*1.45f,h*1.65f)
-            +.22f*G(eyeX,eyeY,w*.83f,h*.72f)
-            +.17f*G(eyeX,eyeY-h*1.45f,w*1.38f,h*.65f)
-            +.105f*G(eyeX,eyeY+h*.83f,w*1.13f,h*.38f);
-        if(!HasEye(x))eye=0;
+        float eye=-.29f*EyeField(x,y,w*1.45f,h*1.65f)
+            +.22f*EyeField(x,y,w*.83f,h*.72f)
+            +.17f*EyeField(x,y,w*1.38f,h*.65f,h*1.45f)
+            +.105f*EyeField(x,y,w*1.13f,h*.38f,-h*.83f);
         float cheek=(Style==3?.24f:.16f)*G(ax-.57f,y+.04f,.29f,.31f)
             +Traits.W*.11f*G(ax-.49f,y+.41f,.35f,.37f);
         float noseWidth=Style==1?.29f:Style==2?.12f:Style==3?.23f:.18f;
@@ -63,7 +71,7 @@ internal readonly record struct BlobFaceShape(Vector4 Proportions, Vector4 Trait
     internal Vector3 EyeSite(float side)
     {
         float x=side*EyeSpacing(side);
-        return SurfaceSite(x,EyeY(x));
+        return SurfaceSite(x,EyeY(side,x));
     }
     internal Vector3 ToothSite(float x,bool upper)=>SurfaceSite(x,MouthLine(x)+(upper?.072f:-.080f));
     private Vector3 SurfaceSite(float x,float y)
@@ -75,9 +83,9 @@ internal readonly record struct BlobFaceShape(Vector4 Proportions, Vector4 Trait
     internal Vector2 WetOrganMasks(Vector3 q)
     {
         if(q.Z<.28f||Math.Abs(q.X)>.94f||Math.Abs(q.Y)>.94f)return Vector2.Zero;
-        float x=q.X,y=q.Y,dx=Math.Abs(x)-EyeSpacing(x),dy=y-EyeY(x);
+        float x=q.X,y=q.Y;
         float h=Style==1?.145f:Style==2?.105f:Style==3?.083f:.115f;
-        float eye=HasEye(x)?Smooth(.14f,.75f,G(dx,dy,Proportions.Y*.90f,h*.85f)):0;
+        float eye=Smooth(.14f,.75f,EyeField(x,y,Proportions.Y*.90f,h*.85f));
         float mouth=Smooth(.08f,.62f,G(x,y-MouthLine(x),Proportions.W,.075f));
         return new Vector2(eye,mouth);
     }
@@ -85,14 +93,14 @@ internal readonly record struct BlobFaceShape(Vector4 Proportions, Vector4 Trait
     internal Color Pigment(Vector3 q,Color skin)
     {
         if(q.Z<.28f||Math.Abs(q.X)>.94f||Math.Abs(q.Y)>.94f)return skin;
-        float x=q.X,y=q.Y,ax=Math.Abs(x),dx=ax-EyeSpacing(x),dy=y-EyeY(x);
+        float x=q.X,y=q.Y;
         float w=Proportions.Y,h=Style==1?.145f:Style==2?.105f:Style==3?.083f:.115f;
-        float socket=HasEye(x)?G(dx,dy,w*1.33f,h*1.43f):0;
+        float socket=EyeField(x,y,w*1.33f,h*1.43f);
         var result=skin.Lerp(skin.Darkened(.52f),socket*.76f);
-        float globe=HasEye(x)?G(dx,dy,w*.89f,h*.75f):0;
+        float globe=EyeField(x,y,w*.89f,h*.75f);
         var iris=Style switch{0=>new Color(.17f,.10f,.19f),1=>new Color(.14f,.15f,.18f),2=>new Color(.18f,.10f,.15f),_=>new Color(.22f,.15f,.24f)};
         result=result.Lerp(iris, Smooth(.10f,.60f,globe)*.93f);
-        float pupil=HasEye(x)?G(dx,dy,w*(Style==2?.24f:.43f),h*.66f):0;
+        float pupil=EyeField(x,y,w*(Style==2?.24f:.43f),h*.66f);
         result=result.Lerp(new Color(.008f,.006f,.014f),Smooth(.17f,.66f,pupil)*.96f);
         float mouth=G(x,y-MouthLine(x),Proportions.W,.073f);
         result=result.Lerp(new Color(.021f,.007f,.020f),mouth*.88f);

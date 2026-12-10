@@ -13,6 +13,7 @@ internal sealed class BlobFacialMotion
     private const int Maximum=4;
     private readonly Vector4[] centers=new Vector4[Maximum],rights=new Vector4[Maximum],
         ups=new Vector4[Maximum],forwards=new Vector4[Maximum],traits=new Vector4[Maximum],motion=new Vector4[Maximum],eyeSites=new Vector4[Maximum];
+    private readonly Vector2[] eyeEnabled=new Vector2[Maximum];
     private int count;
     internal static A Author(A features)
     {
@@ -25,7 +26,7 @@ internal sealed class BlobFacialMotion
             var radii=f["radii"].AsVector3();int id=f["id"].AsInt32();
             result.Add(new D{["center"]=f["center"],["right"]=frame.X,["up"]=frame.Y,["forward"]=frame.Z,
                 ["radii"]=radii,["traits"]=new Vector4(shape.MouthCurve,shape.MouthSlope,shape.Traits.Y,shape.Proportions.W),["eye_sites"]=new Vector4(shape.EyeSite(-1).X,shape.EyeSite(-1).Y,shape.EyeSite(1).X,shape.EyeSite(1).Y),
-                ["phase"]=(float)(id*.61803398875-Math.Floor(id*.61803398875))});
+                ["eye_enabled"]=new Vector2(shape.HasEye(-1)?1:0,shape.HasEye(1)?1:0),["phase"]=(float)(id*.61803398875-Math.Floor(id*.61803398875))});
             if(result.Count>=Maximum)break;
         }
         return result;
@@ -42,7 +43,7 @@ internal sealed class BlobFacialMotion
             rights[i]=Packed(f["right"].AsVector3(),Math.Max(.01f,radii.X));
             ups[i]=Packed(f["up"].AsVector3(),Math.Max(.01f,radii.Y));
             forwards[i]=Packed(f["forward"].AsVector3(),Math.Max(.01f,radii.Z));
-            traits[i]=f["traits"].AsVector4();eyeSites[i]=f["eye_sites"].AsVector4();
+            traits[i]=f["traits"].AsVector4();eyeSites[i]=f["eye_sites"].AsVector4();eyeEnabled[i]=f["eye_enabled"].AsVector2();
         }
     }
     private static float S(float a,float b,float x){float t=Math.Clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
@@ -56,7 +57,7 @@ internal sealed class BlobFacialMotion
         return new Vector2(jaw,blink);
     }
     internal void Step(double seconds)
-    {for(int i=0;i<count;i++){var m=MotionAt(seconds,centers[i].W);motion[i]=new Vector4(m.X,m.Y,0,0);}}
+    {for(int i=0;i<count;i++){var m=MotionAt(seconds,centers[i].W);motion[i]=new Vector4(m.X,m.Y,eyeEnabled[i].X,eyeEnabled[i].Y);}}
     internal Vector3 Apply(Vector3 rest,float detail)
     {
         if(detail<=0||count==0)return rest;
@@ -73,12 +74,14 @@ internal sealed class BlobFacialMotion
             float lower=MathF.Exp(-2*(mx*mx+my*my))*S(.005f,.10f,mouth-y);
             float upper=(y-mouth-.075f)/.18f;
             float lip=MathF.Exp(-2*(mx*mx+upper*upper))*S(.005f,.085f,y-mouth);
-            var eyes=eyeSites[i];float eyeX=x<0?eyes.X:eyes.Z,eyeY=x<0?eyes.Y:eyes.W;
-            float dx=(x-eyeX)/.29f,dy=(y-eyeY)/.22f;
-            float lid=MathF.Exp(-2*(dx*dx+dy*dy));
+            var eyes=eyeSites[i];float dx=(x-eyes.X)/.29f,dy=(y-eyes.Y)/.22f;
+            float left=MathF.Exp(-2*(dx*dx+dy*dy))*motion[i].Z;
+            dx=(x-eyes.Z)/.29f;dy=(y-eyes.W)/.22f;
+            float right=MathF.Exp(-2*(dx*dx+dy*dy))*motion[i].W;
+            float lid=Math.Max(left,right);
             // A small smooth deformation keeps the local Jacobian positive;
             // separate lower teeth share exactly the same jaw field.
-            float vertical=(-.085f*lower+.032f*lip)*motion[i].X-.19f*(y-eyeY)*lid*motion[i].Y;
+            float vertical=(-.085f*lower+.032f*lip)*motion[i].X-.19f*((y-eyes.Y)*left+(y-eyes.W)*right)*motion[i].Y;
             float outward=.043f*lower*motion[i].X+.011f*lid*motion[i].Y;
             p+=(up*(vertical*ups[i].W)+forward*(outward*forwards[i].W))*(fade*detail);
         }

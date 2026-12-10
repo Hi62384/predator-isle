@@ -44,10 +44,13 @@ vec3 facial_deform(vec3 rest){
 		float lower=exp(-2.0*(mx*mx+my*my))*smoothstep(.005,.10,mouth-y);
 		float upper=(y-mouth-.075)/.18;
 		float lip=exp(-2.0*(mx*mx+upper*upper))*smoothstep(.005,.085,y-mouth);
-		vec4 eyes=face_eye_sites[i];float eye_x=x<0.0?eyes.x:eyes.z,eye_y=x<0.0?eyes.y:eyes.w;
-		float dx=(x-eye_x)/.29,dy=(y-eye_y)/.22;
-		float lid=exp(-2.0*(dx*dx+dy*dy));
-		float vertical=(-.085*lower+.032*lip)*face_motion[i].x-.19*(y-eye_y)*lid*face_motion[i].y;
+		vec4 eyes=face_eye_sites[i];
+		float dx=(x-eyes.x)/.29,dy=(y-eyes.y)/.22;
+		float left=exp(-2.0*(dx*dx+dy*dy))*face_motion[i].z;
+		dx=(x-eyes.z)/.29;dy=(y-eyes.w)/.22;
+		float right=exp(-2.0*(dx*dx+dy*dy))*face_motion[i].w;
+		float lid=max(left,right);
+		float vertical=(-.085*lower+.032*lip)*face_motion[i].x-.19*((y-eyes.y)*left+(y-eyes.w)*right)*face_motion[i].y;
 		float outward=.043*lower*face_motion[i].x+.011*lid*face_motion[i].y;
 		p+=(face_ups[i].xyz*(vertical*face_ups[i].w)+face_forwards[i].xyz*(outward*face_forwards[i].w))*(fade*face_detail);
 	}

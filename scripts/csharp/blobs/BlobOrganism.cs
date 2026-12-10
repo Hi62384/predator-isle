@@ -43,6 +43,7 @@ public partial class BlobOrganism : CharacterBody3D
     public bool effects_enabled{get;set;}=true;
     public bool biological_audio_enabled{get;set;}=true;
     public int contact_effect_count=>contactFeedback?.ActiveDrops??0;
+    internal BlobContactFeedback? ContactFeedback=>contactFeedback;
     private BlobContactFeedback? contactFeedback;
     private BlobBiologicalAudio? biologicalAudio;
     private double poseUploadAccumulator;

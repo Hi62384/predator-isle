@@ -16,7 +16,7 @@ permissions:
   contents: read
 concurrency:
   group: blob-visual-validation-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   validate:

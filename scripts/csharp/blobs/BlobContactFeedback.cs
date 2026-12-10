@@ -56,13 +56,18 @@ internal sealed class BlobContactFeedback
         }
         if(cloud is not null)Advance(Math.Min(delta*actor.playback_rate,.05));
         var hit=Observe();
-        if(hit is Contact contact&&actor.effects_enabled)
-        {
-            if(cloud is null&&activePools<GlobalPoolLimit)Allocate();
-            if(cloud is not null)Burst(contact);
-        }
+        if(hit is Contact contact&&actor.effects_enabled)EmitContact(contact);
         return hit;
     }
+    internal bool EmitContact(Contact contact)
+    {
+        if(!actor.effects_enabled||!contact.Position.IsFinite()||!contact.Normal.IsFinite())return false;
+        if(cloud is null&&activePools<GlobalPoolLimit)Allocate();
+        if(cloud is null)return false;Burst(contact);return true;
+    }
+    internal int ActiveMarks=>marks.FindAll(mark=>mark.Node.Visible).Count;
+    internal static bool IsWaterContact(bool enabled,float water,float ground,float contactHeight)
+        =>enabled&&float.IsFinite(water)&&float.IsFinite(ground)&&float.IsFinite(contactHeight)&&water>ground+.025f&&contactHeight<=water+.45f;
     private void ResetSampler()
     {
         lastPhase=-1;traveled=0;cycles.Clear();
@@ -111,7 +116,7 @@ internal sealed class BlobContactFeedback
             if(GodotObject.IsInstanceValid(settings)&&settings.Get("water_enabled").AsBool())
             {
                 water=(float)terrain._sampler.get_water_surface_height(point.X,point.Z);
-                wet=float.IsFinite(water)&&water>ground+.025f&&point.Y<=water+.45f;
+                wet=IsWaterContact(true,water,ground,point.Y);
             }
         }
         point.Y=wet?water:ground;

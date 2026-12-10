@@ -55,3 +55,7 @@ Earlier rendered specimens still showed too many smooth isolated masses and repe
 ### Attachment and secondary motion integrity
 
 Topology repair now preserves membrane parameters and signed thickness/sag metadata, and curve binding uses the original per-vertex parameter instead of compacted vertex IDs. Web supports get priority in the bounded chain allocation; a missing support falls back to body deformation instead of reading an invalid shader index. Unbound flexible facial drapes and roots receive a small phase-shifted secondary deformation with a stationary root, shared by the CPU oracle and GPU shaders. The secondary toggle and distance gain apply to this field. The regression fixture validates every appendage's bound buffers and tests independent secondary motion, root attachment and actual native mesh LOD registration.
+
+### Continuous distorted faces and effects regression
+
+Independent left/right face fields replace a sign-based centerline switch, including incomplete eyes and the matching animated eyelid displacement. Unbound flexible child structures inherit their parent field so palms, digits and branch roots stay together. The rendered fixture now drives the actual contact observer on a grounded lab actor and checks emitted droplets, ground residue, positional audio, resource release and a separately labeled synthetic water-plane splash. It does not establish open-world water physics or hardware FPS. CI preserves a running rendered evidence job when a follow-up checkpoint is published.

@@ -71,9 +71,20 @@ public partial class BlobDeformationBindings : RefCounted
         var parameters=mesh.TryGetValue("sheet_params",out var sheetParameters)?sheetParameters.AsVector2Array():Array.Empty<Vector2>();
         var sheetOffsets=mesh.TryGetValue("sheet_offsets",out var sheetData)?sheetData.AsVector2Array():Array.Empty<Vector2>();var mechanics=mesh["mechanics"].AsFloat32Array();
         var rests=chains.Select(v=>v.AsGodotDictionary()["rest"].AsVector3Array()).ToArray();var normals=rests.Select(r=>Frames.normals(r)).ToArray();
-        var feature=features[featureId].AsGodotDictionary();float freeLength=0;
-        if(feature.TryGetValue("flexibility",out var flexibility)&&flexibility.AsDouble()>.05&&feature.ContainsKey("points"))
-        {var points=feature["points"].AsGodotArray();for(int j=1;j<points.Count;j++)freeLength+=points[j-1].AsVector3().DistanceTo(points[j].AsVector3());}
+        float freeLength=0,freeFlexibility=0;int freeOwner=featureId;var freeRoot=Vector3.Zero;
+        // Children of an unbound flexible branch must inherit the same field;
+        // independently moving a finger and its parent palm detaches them.
+        for(int id=featureId;id>=0;)
+        {
+            var host=features[id].AsGodotDictionary();
+            if(host.TryGetValue("flexibility",out var flex)&&flex.AsDouble()>.05&&host.ContainsKey("points"))
+            {
+                var points=host["points"].AsGodotArray();float length=0;
+                for(int j=1;j<points.Count;j++)length+=points[j-1].AsVector3().DistanceTo(points[j].AsVector3());
+                if(length>.06f){freeOwner=id;freeLength=length;freeFlexibility=(float)Math.Clamp(flex.AsDouble(),0,.9);freeRoot=host["center"].AsVector3();}
+            }
+            id=host["parent"].AsInt32();
+        }
         for(int i=0;i<vertices.Length;i++)
         {
             int owner=featureId>=0?featureId:owners[i],at=i*4;var f=features[owner].AsGodotDictionary();binds[at]=ancestor(owner,features,groups)+1;binds[at+2]=.4f;
@@ -110,9 +121,9 @@ public partial class BlobDeformationBindings : RefCounted
                 // This marker is distinct from sheet (-1) and ordinary body
                 // (.4) bindings. Eye data uses .4, so no collision of layouts.
                 binds[at+2]=.8f;binds[at+1]=freeLength;
-                binds[at+3]=(float)(owner*.61803398875-Math.Floor(owner*.61803398875));
-                var root=f["center"].AsVector3();anchors[at]=root.X;anchors[at+1]=root.Y;anchors[at+2]=root.Z;
-                anchors[at+3]=(float)Math.Clamp(flexibility.AsDouble(),0,.9);
+                binds[at+3]=(float)(freeOwner*.61803398875-Math.Floor(freeOwner*.61803398875));
+                anchors[at]=freeRoot.X;anchors[at+1]=freeRoot.Y;anchors[at+2]=freeRoot.Z;
+                anchors[at+3]=freeFlexibility;
             }
         }
         mesh["binds"]=binds;mesh["chain_binds"]=chainBinds;mesh["anchors"]=anchors;

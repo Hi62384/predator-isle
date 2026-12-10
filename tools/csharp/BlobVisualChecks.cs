@@ -84,6 +84,15 @@ public partial class BlobVisualChecks : Node
             for(int i=0;i<180;i++){var p=new Vector3(MathF.Sin(i*2.1f)*4,MathF.Cos(i*.71f)*2,MathF.Sin(i*.41f)*3);var fast=field.Owners(p);var slow=field.Owners(p,false);Require(fast.Owner.Id==slow.Owner.Id&&fast.Other.Id==slow.Other.Id&&fast.Nearest==slow.Nearest&&fast.Second==slow.Second,"Accelerated attribute search changed exact owner selection");}
         }
         Require(signatures.Count==6,"Skin styles share the same geometry");
+        var distorted=new BlobFaceShape(new Vector4(.38f,.26f,.32f,.46f),new Vector4(.22f,-.44f,1,1),1,new Vector2(.25f,-.38f),1);
+        Require(!distorted.HasEye(1)&&distorted.HasEye(-1),"Incomplete face DNA was not respected");
+        for(int i=0;i<30;i++)
+        {
+            float y=-.8f+i*1.6f/29;
+            float left=distorted.Relief(new Vector3(-.00001f,y,1)),right=distorted.Relief(new Vector3(.00001f,y,1));
+            Require(Math.Abs(left-right)<.001f,"Distorted facial relief contains a centerline discontinuity");
+        }
+        Require(BlobContactFeedback.IsWaterContact(true,.5f,0,.4f)&&!BlobContactFeedback.IsWaterContact(false,.5f,0,.4f)&&!BlobContactFeedback.IsWaterContact(true,.5f,.6f,.4f)&&!BlobContactFeedback.IsWaterContact(true,.5f,0,1.1f),"Water contact classification is invalid");
         for(int style=0;style<4;style++)
         {
             var face=new BlobFaceShape(new Vector4(.40f,.21f,.32f,.46f),new Vector4(.22f,-.44f,1,1),style);
@@ -295,7 +304,29 @@ public partial class BlobVisualChecks : Node
                         await Capture(viewport,"seed-26-animated");
                         var anchors=BlobLivingEffects.SelectAnchors(body);
                         if(anchors.Count>0)Require(actor.biological_emitters>0&&actor.biological_emitters<=3,"Biological effects were not created within the per-blob budget");
+                        // A controlled displacement on the real actor exercises the
+                        // contact observer, pooled particles, marks and audio. It is
+                        // a flat-lab fixture, not a terrain locomotion benchmark.
+                        actor.SetPhysicsProcess(false);actor.SetProcess(false);
+                        actor.set_locomotion("contractile");actor.travel_enabled=true;
+                        actor.solver.use_leg_support=false;actor.solver._solve_support(0,true);
+                        actor.UpdateUniforms();Require(actor.solver.contact_count>0,"Flat contact fixture has no grounded body samples");
+                        actor.ContactFeedback!.Reset();actor._Process(1.0/60);
+                        actor.GlobalPosition+=new Vector3(.65f,0,0);actor.solver.phase+=.4;actor._Process(1.0/60);actor._Process(1.0/60);
+                        Require(actor.contact_effect_count>0&&actor.contact_effect_count<=12&&actor.ContactFeedback.ActiveMarks>0,"Real contact observer failed to create bounded feedback");
+                        var audio=actor.GetNodeOrNull<AudioStreamPlayer3D>("BiologicalVoice");
+                        Require(audio is not null&&audio.Stream is AudioStreamWav,"Ground contact did not trigger synthesized positional sound");
+                        await Capture(viewport,"seed-26-contact-feedback");
+                        // Exercise the exact same pool and ripple shader on a
+                        // synthetic water plane, separately from terrain sampling.
+                        var waterPoint=actor.GlobalPosition+Vector3.Right*.8f;
+                        Require(actor.ContactFeedback.EmitContact(new BlobContactFeedback.Contact(waterPoint,Vector3.Up,true,.9f,false)),"Water splash pool rejected a valid contact");
+                        actor._Process(1.0/60);Require(actor.ContactFeedback.ActiveMarks<=4&&actor.contact_effect_count<=12,"Water feedback exceeded its pool budget");
+                        await Capture(viewport,"seed-26-water-feedback");
                         actor.effects_enabled=false;actor.biological_audio_enabled=false;
+                        actor._Process(1.0/60);
+                        Require(actor.contact_effect_count==0&&actor.ContactFeedback.ActiveMarks==0,"Disabling contact effects left live pooled resources");
+                        actor.SetProcess(true);
                         for(int i=0;i<3;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                         Require(actor.biological_emitters==0,"Disabling biological effects did not release emitters");
                     }
