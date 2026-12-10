@@ -13,6 +13,7 @@ groups = {
     "flight": ["FlightHorizon-Sunny", "FlightHorizon-PartlyCloudy", "FlightHorizon-Cloudy",
                "Altitude-32-Cloud", "Altitude-1700-Cloud", "Altitude-5200-Cloud"],
     "lighting": ["Sun", "Dawn", "Dusk", "Midnight", "Moon", "SkyQuality-3"],
+    "reported-views": ["GroundZenith-Cloudy", "GroundZenith-Clear", "MoonSurface", "MoonQuarter"],
     "horizon": ["FlightHorizonAway", "FlightHorizonQuality-0", "FlightHorizonQuality-2", "FlightHorizonQuality-3",
                 "GroundReferenceShafts", "GroundReferenceNoShafts"],
 }

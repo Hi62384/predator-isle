@@ -17,7 +17,7 @@ from PIL import Image
 ASSET = "kloofendal_48d_partly_cloudy_puresky"
 API = f"https://api.polyhaven.com/files/{ASSET}"
 OUT = Path("data/photographic-sky")
-SOURCE = Path("assets/sky/cloud_weather.png")
+SOURCE = Path("assets/sky/cloud_weather_procedural.png")
 
 def get(url, maximum):
     request = urllib.request.Request(url, headers={"User-Agent":"PredatorIsle/1.0 offline CC0 asset import"})
