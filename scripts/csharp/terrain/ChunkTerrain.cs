@@ -415,7 +415,10 @@ public partial class ChunkTerrain : Node3D
         ReleaseFlightReferences();
         ringGpuGrids.Clear();_collision.ClearGroundShapeCache();
         _ready_chunks.Clear();_mesh_cache.Clear();_ready_cut_cache.Clear();
-        _ready_edge_certificates.Clear();_staged.Clear();_active_chunks.Clear();_chunk_pool.Clear();
+        _ready_edge_certificates.Clear();
+        // Scene nodes are destroyed by their owning tree. Release our map
+        // aliases rather than clearing a potentially borrowed publication map.
+        _staged=new D();_active_chunks=new D();_chunk_pool.Clear();
         ReleaseConfiguredSampler();ReleaseConfigurationResources();
         ReleaseGeneratedTerrainReferences();
         TerrainStartupDiagnostics.Mark("terrain shutdown completed");
