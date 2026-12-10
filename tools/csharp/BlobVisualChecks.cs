@@ -103,6 +103,13 @@ public partial class BlobVisualChecks : Node
             Require(nose>.15f&&lip>slit+.10f&&pupil.R<.10f,$"Face style {style} does not have readable nose, mouth and eye structure");
             Require(face.LandmarkWeight(new Vector3(.40f,.22f,1))>.95f,"Eye is not a high-detail region");
         }
+        for(int style=4;style<=5;style++)
+        {
+            var maw=new BlobFaceShape(new Vector4(.48f,.14f,.22f,.46f),new Vector4(.43f,-.22f,1,1),style,new Vector2(.15f,-.16f));
+            var center=new Vector3(0,-.22f,1);var rim=maw.MawToothSite(0);
+            Require(maw.Relief(center)<-.18f&&maw.Relief(rim)>maw.Relief(center)+.18f&&maw.WetOrganMasks(center).Y>.8f,"Maw did not create a recessed wet opening and raised rim");
+            Require(maw.LandmarkWeight(center)>.9f&&rim.IsFinite(),"Maw landmarks are not valid refinement/attachment targets");
+        }
     }
     private D Generate(long seed,int quality,D options,string mode="contractile")
     {
@@ -205,7 +212,7 @@ public partial class BlobVisualChecks : Node
         }
         // Reproduce the actual reported specimens using the default generator,
         // not a forced showcase profile. Each is a cold direct pipeline build.
-        var representedTissues=new HashSet<int>();int mixedFaces=0;
+        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int mixedFaces=0;
         for(long seed=22;seed<=32;seed++)
         {
             using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");
@@ -213,8 +220,10 @@ public partial class BlobVisualChecks : Node
             foreach(var uv in body["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);
             int faces=specimen["features"].AsGodotArray().Count(v=>v.AsGodotDictionary()["feature_type"].AsString()=="embedded_face");
             if(faces>=2)mixedFaces++;
+            foreach(var value in specimen["features"].AsGodotArray()){var feature=value.AsGodotDictionary();if(feature["feature_type"].AsString()=="embedded_face")faceStyles.Add(feature["face_style"].AsInt32());}
         }
         Require(mixedFaces>=4,"Default specimens still rarely mix embedded faces");
+        Require(faceStyles.Contains(4)&&faceStyles.Contains(5),"Default seeds did not generate both nonhuman mouth variants");
         Require(representedTissues.Count>=7,"Default specimens lack regional tissue diversity");
         foreach(long seed in new long[]{7,17,39,58,97,137}){using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");}
         CheckCache();
@@ -283,7 +292,7 @@ public partial class BlobVisualChecks : Node
                     foreach(var raw in data["appendages"].AsGodotArray())foreach(var v in raw.AsGodotDictionary()["mesh"].AsGodotDictionary()["vertices"].AsVector3Array())bounds=bounds.Expand(v);
                     var target=actor.body.GlobalPosition+bounds.GetCenter();
                     var face=data["features"].AsGodotArray().Select(v=>v.AsGodotDictionary()).FirstOrDefault(f=>f["feature_type"].AsString()=="embedded_face");
-                    var direction=face is null?new Vector3(.6f,.24f,1).Normalized():face["direction"].AsVector3();
+                    var direction=face is null?new Vector3(.6f,.24f,1).Normalized():face["direction"].AsVector3();direction.Y=Math.Max(.16f,direction.Y);direction=direction.Normalized();
                     camera.Projection=Camera3D.ProjectionType.Orthogonal;
                     camera.Position=target+direction*(bounds.Size.Length()+3);camera.LookAt(target);
                     var extent=bounds.Size*.5f;var right=camera.GlobalBasis.X.Abs();var up=camera.GlobalBasis.Y.Abs();camera.Size=Math.Max(extent.Dot(up)*2,extent.Dot(right)*1.5f)*1.12f;

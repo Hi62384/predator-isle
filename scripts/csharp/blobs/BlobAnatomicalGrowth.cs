@@ -96,11 +96,15 @@ internal sealed partial class BlobAnatomicalGrowth
         double faceAzimuth=R(0,Math.Tau);
         for(int i=0;i<faces;i++)
         {
-            int style=rng.RandiRange(0,3);double angle=faceAzimuth+Math.Tau*i/Math.Max(faces,1)+R(-.19,.19);
+            int style=rng.RandiRange(0,3);
+            bool mimic=Is(S(dna,"profile"),"mimic","smooth_mimic");
+            if(!mimic){ulong variant=unchecked((ulong)dna["seed"].AsInt64()*11400714819323198485UL+(ulong)i*7046029254386353131UL);int selection=(int)((variant>>27)%6);if(selection>=3)style=selection==3?4:selection==4?5:style;}
+            double angle=faceAzimuth+Math.Tau*i/Math.Max(faces,1)+R(-.19,.19);
             var normal=Vec(Math.Cos(angle),R(-.30,.60),Math.Sin(angle)).Normalized();var site=g._surface(normal);
-            double radius=size*R(.35,.66);double width=style==1?R(.98,1.17):style==2?R(.65,.83):R(.81,1.02);
-            double height=style==1?R(.90,1.16):style==2?R(1.32,1.65):R(1.14,1.40);
-            int id=Feature("embedded_face",0,3,site-normal*(float)(radius*R(.025,.12)),Vec(radius*width,radius*height,radius*R(.69,.91)),"face");
+            double radius=size*R(.35,.66);double width=style==1?R(.98,1.17):style==2?R(.65,.83):style==4?R(1.04,1.27):style==5?R(.83,1.08):R(.81,1.02);
+            double height=style==1?R(.90,1.16):style==2?R(1.32,1.65):style==4?R(.98,1.25):style==5?R(1.18,1.48):R(1.14,1.40);
+            double burial=R(.025,.12);if(!mimic)burial+=i==0?.08:.17+.05*(i%3);
+            int id=Feature("embedded_face",0,3,site-normal*(float)(radius*burial),Vec(radius*width,radius*height,radius*R(.69,.91)),"face");
             var face=F(id);face["direction"]=normal;face["exposure"]=R(.65,.95);face["face_style"]=style;face["face_index"]=i;face["face_roll"]=R(-.55,.55);g._orient(id,normal);
         }
     }

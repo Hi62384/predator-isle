@@ -29,6 +29,7 @@ public partial class BlobOrganismPipeline
         int sides=eye?16+quality*8:10+quality*2,rings=eye?8+quality*4:6+quality;
         void Vertex(Vector3 q)
         {
+            if(!eye){float direction=f["organ_direction"].AsInt32();float tip=Math.Clamp((q.Y*direction+1)*.5f,0,1);q.X*=1-.64f*tip;q.Z=q.Z*(1-.48f*tip)+.22f*tip*tip;}
             var position=center+frame*(q*radii);
             var normal=(frame*(q/radii)).Normalized();
             AppendVertex(mesh,position,normal,f,1,materials);

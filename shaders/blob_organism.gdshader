@@ -65,6 +65,11 @@ void fragment() {
 	eye*=1.0-lid_cover;
 	float wet_organ=clamp(eye+mouth,0.0,1.0);
 	float grain=detail_quality>.1?noise(p*42.0):.5;
+	// Uneven cellular creases and finer pores, rather than a single
+	// isotropic grain covering every anatomical region.
+	float cells=detail_quality>.55?noise(p*19.0+vec3(grain,grain*.35,-grain)*1.1):.5;
+	float creases=detail_quality>.55?pow(clamp(1.0-abs(cells*2.0-1.0),0.0,1.0),12.0):0.0;
+	float fine=detail_quality>.55?noise(p*86.0):.5;
 	float mottles=noise(p*4.7);
 	float warp=detail_quality>.1?noise(p*8.0):.5;
 	float fibers=pow(.5+.5*sin(p.y*53.0+warp*6.0+p.x*4.0),6.0);
@@ -84,7 +89,9 @@ void fragment() {
 	float wetness=clamp(UV.y*(.22+.36*wet_patch)+sac*.45+membrane*.41+mouth*.55+mouth_pulse*.13+eye*.75+cavity*.20,0.0,1.0);
 	float style_relief=surface_style==0?grain*.05:surface_style==1?mottles*.17:surface_style==2?pores*.20:surface_style==3?fibers*.17:surface_style==4?wrinkles*.21:grain*.20;
 	float relief=(grain*.15+style_relief+wrinkles*(.12+muscle*.33+contraction*.10)+fibers*(root*.31+muscle*.18)+pores*porous*.36+veins*sac*.16+grain*armor*.19);
-	relief*=mix(1.0,.25,sac)*mix(1.0,.75,face)*mix(1.0,.04,wet_organ);
+	float leather_detail=1.0-max(max(sac,membrane),wet_organ);
+	relief+=(fine*.065-creases*.23)*leather_detail+fine*sac*.025;
+	relief*=mix(1.0,.38,sac)*mix(1.0,.85,face)*mix(1.0,.04,wet_organ);
 	ALBEDO=COLOR.rgb;
 	if(tissue_enabled){
 		float bruise=smoothstep(.44,.80,mottles);
@@ -92,7 +99,7 @@ void fragment() {
 		pigment=mix(pigment,pigment*vec3(.68,.50,.79),bruise*.48*(1.0-wet_organ));
 		float leather=(1.0-max(max(sac,membrane),wet_organ));
 		pigment=mix(pigment,vec3(dot(pigment,vec3(.299,.587,.114)))*vec3(.99,.94,1.02),leather*(1.0-bruise)*.38);
-		pigment*=1.0-clamp(veins*(sac*.24+membrane*.13)+wrinkles*(muscle*.22+armor*.13)+pores*porous*.22,0.0,.55);
+		pigment*=1.0-clamp(veins*(sac*.24+membrane*.13)+wrinkles*(muscle*.22+armor*.13)+pores*porous*.22+creases*leather_detail*.20,0.0,.55);
 		ALBEDO=mix(pigment,COLOR.rgb*(.82+grain*.18),wet_organ*.8);
 		if(lens>.5){
 			vec2 gaze=biology_idle&&!rest_pose?vec2(sin(living_time*.73+phase*11.0),sin(living_time*.51+phase*17.0))*.115:vec2(0.0);
@@ -101,9 +108,9 @@ void fragment() {
 			float iris=1.0-smoothstep(.49,.61,iris_radius);
 			float pupil=1.0-smoothstep(.21,.29,iris_radius);
 			float streak=.5+.5*sin(atan(q.y,q.x)*31.0+iris_radius*36.0);
-			vec3 lens_color=mix(vec3(.028,.018,.041),vec3(.18,.09,.22)*(.66+.34*streak),iris);
+			vec3 lens_color=mix(vec3(.017,.014,.025),vec3(.064,.046,.085)*(.54+.46*streak),iris);
 			lens_color=mix(lens_color,vec3(.004,.003,.008),pupil);
-			ALBEDO=mix(lens_color,vec3(.115,.085,.123),lid_cover);
+			ALBEDO=mix(lens_color,vec3(.115,.103,.123),lid_cover);
 		}
 		vec3 dx=dFdx(VERTEX),dy=dFdy(VERTEX);
 		vec3 r1=cross(dy,NORMAL),r2=cross(NORMAL,dx);

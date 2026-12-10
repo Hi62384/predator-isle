@@ -14,6 +14,7 @@ internal sealed class BlobFacialMotion
     private readonly Vector4[] centers=new Vector4[Maximum],rights=new Vector4[Maximum],
         ups=new Vector4[Maximum],forwards=new Vector4[Maximum],traits=new Vector4[Maximum],motion=new Vector4[Maximum],eyeSites=new Vector4[Maximum];
     private readonly Vector2[] eyeEnabled=new Vector2[Maximum];
+    private readonly float[] apertureHeights=new float[Maximum];
     private int count;
     internal static A Author(A features)
     {
@@ -26,7 +27,7 @@ internal sealed class BlobFacialMotion
             var radii=f["radii"].AsVector3();int id=f["id"].AsInt32();
             result.Add(new D{["center"]=f["center"],["right"]=frame.X,["up"]=frame.Y,["forward"]=frame.Z,
                 ["radii"]=radii,["traits"]=new Vector4(shape.MouthCurve,shape.MouthSlope,shape.Traits.Y,shape.Proportions.W),["eye_sites"]=new Vector4(shape.EyeSite(-1).X,shape.EyeSite(-1).Y,shape.EyeSite(1).X,shape.EyeSite(1).Y),
-                ["eye_enabled"]=new Vector2(shape.HasEye(-1)?1:0,shape.HasEye(1)?1:0),["phase"]=(float)(id*.61803398875-Math.Floor(id*.61803398875))});
+                ["eye_enabled"]=new Vector2(shape.HasEye(-1)?1:0,shape.HasEye(1)?1:0),["aperture_height"]=shape.IsMaw?shape.MouthHeight:0,["phase"]=(float)(id*.61803398875-Math.Floor(id*.61803398875))});
             if(result.Count>=Maximum)break;
         }
         return result;
@@ -43,7 +44,7 @@ internal sealed class BlobFacialMotion
             rights[i]=Packed(f["right"].AsVector3(),Math.Max(.01f,radii.X));
             ups[i]=Packed(f["up"].AsVector3(),Math.Max(.01f,radii.Y));
             forwards[i]=Packed(f["forward"].AsVector3(),Math.Max(.01f,radii.Z));
-            traits[i]=f["traits"].AsVector4();eyeSites[i]=f["eye_sites"].AsVector4();eyeEnabled[i]=f["eye_enabled"].AsVector2();
+            traits[i]=f["traits"].AsVector4();eyeSites[i]=f["eye_sites"].AsVector4();eyeEnabled[i]=f["eye_enabled"].AsVector2();apertureHeights[i]=f["aperture_height"].AsSingle();
         }
     }
     private static float S(float a,float b,float x){float t=Math.Clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
@@ -70,9 +71,10 @@ internal sealed class BlobFacialMotion
             var t=traits[i];float depth=S(.28f,.67f,z)*(1-S(1.28f,1.62f,z));
             float fade=depth*(1-S(.90f,1.24f,Math.Abs(x)))*(1-S(.98f,1.25f,Math.Abs(y)));
             float mouth=t.Z+t.X*Math.Clamp(x*x/Math.Max(.01f,t.W*t.W),0,1)+t.Y*x;
-            float mx=x/Math.Max(t.W*1.15f,.10f),my=(y-mouth+.14f)/.29f;
+            float edge=apertureHeights[i]*MathF.Sqrt(Math.Max(0,1-MathF.Pow(x/Math.Max(.10f,t.W),2)));
+            float mx=x/Math.Max(t.W*1.15f,.10f),my=(y-mouth+edge+.14f)/.29f;
             float lower=MathF.Exp(-2*(mx*mx+my*my))*S(.005f,.10f,mouth-y);
-            float upper=(y-mouth-.075f)/.18f;
+            float upper=(y-mouth-edge-.075f)/.18f;
             float lip=MathF.Exp(-2*(mx*mx+upper*upper))*S(.005f,.085f,y-mouth);
             var eyes=eyeSites[i];float dx=(x-eyes.X)/.29f,dy=(y-eyes.Y)/.22f;
             float left=MathF.Exp(-2*(dx*dx+dy*dy))*motion[i].Z;
@@ -91,6 +93,6 @@ internal sealed class BlobFacialMotion
     {
         uniforms["face_count"]=detail>0?count:0;uniforms["face_detail"]=detail;
         uniforms["face_centers"]=centers;uniforms["face_rights"]=rights;uniforms["face_ups"]=ups;
-        uniforms["face_forwards"]=forwards;uniforms["face_traits"]=traits;uniforms["face_motion"]=motion;uniforms["face_eye_sites"]=eyeSites;
+        uniforms["face_forwards"]=forwards;uniforms["face_traits"]=traits;uniforms["face_motion"]=motion;uniforms["face_eye_sites"]=eyeSites;uniforms["face_aperture_heights"]=apertureHeights;
     }
 }

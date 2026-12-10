@@ -59,3 +59,7 @@ Topology repair now preserves membrane parameters and signed thickness/sag metad
 ### Continuous distorted faces and effects regression
 
 Independent left/right face fields replace a sign-based centerline switch, including incomplete eyes and the matching animated eyelid displacement. Unbound flexible child structures inherit their parent field so palms, digits and branch roots stay together. The rendered fixture now drives the actual contact observer on a grounded lab actor and checks emitted droplets, ground residue, positional audio, resource release and a separately labeled synthetic water-plane splash. It does not establish open-world water physics or hardware FPS. CI preserves a running rendered evidence job when a follow-up checkpoint is published.
+
+### Nonhuman mouth and tissue variation
+
+Default non-mimic creatures mix the original facial masks with two independently seeded irregular maw types. These use deep implicit bowls, raised lobed rims, darker wet interiors, crooked tapered teeth and partly submerged secondary faces. The shared face animation field follows the wider aperture. Leathery regions receive localized larger geometry folds and creased skin shading; sac, skin, membrane and eye pigments stay within a more neutral charcoal/violet family. The default seed gallery tests both new shapes and avoids below-floor camera views. This is a procedural approximation of the target reference, not a claim of artist-quality parity.

@@ -56,7 +56,8 @@ internal sealed class BlobVisualField
             Phase=dna["surface_phase"].AsVector3()+new Vector3(Id*.41f,Id*.73f,Id*.29f);
             Frequency=Math.Min(15*(float)dna["surface_scale"].AsDouble(),1.12f*Size/cell);
             float intensity=Math.Clamp((float)dna["detail_intensity"].AsDouble(),0,1.6f);
-            Amplitude=Style<0?0:Math.Min(Size*.042f,Minimum*.13f)*intensity*(Style==0?.48f:Kind=="belly_contact"?.35f:Style==2?.62f:1);
+            bool layered=Kind is "hanging_lobe" or "limb_socket" or "muscle_shoulder";
+            Amplitude=Style<0?0:Math.Min(Size*(layered?.069f:.042f),Minimum*(layered?.22f:.13f))*intensity*(Style==0?.48f:Kind=="belly_contact"?.35f:Style==2?.62f:1);
             Box=f["bounds"].AsAabb().Grow(Blend+cell*2+Amplitude*1.5f);
         }
         internal Vector3 Local(Vector3 p)=>(Inverse*(p-Center))*InverseRadius;
@@ -119,7 +120,8 @@ internal sealed class BlobVisualField
                 if(Style==4||Kind is "hanging_lobe" or "limb_socket" or "muscle_shoulder")
                 {
                     float fold=.5f+.5f*MathF.Sin(q.Y*18+q.X*3+2*MathF.Sin(q.Z*4+Id));
-                    pattern=pattern*.62f+(fold*fold*fold-.28f)*.65f;
+                    float transverse=.5f+.5f*MathF.Sin(q.Y*10+q.Z*5+MathF.Sin(q.X*4+Id));
+                    pattern=pattern*.50f+(fold*fold*fold-.28f)*.72f+(transverse*transverse-.35f)*.20f;
                 }
                 float fade=1-Math.Clamp((Math.Abs(d)/Amplitude-1.5f)/2.5f,0,1);
                 d+=Amplitude*pattern*fade;
@@ -153,7 +155,7 @@ internal sealed class BlobVisualField
         private static bool Flag(D d,string key)=>d.TryGetValue(key,out var v)&&v.AsBool();
     }
 
-    private static bool IsDetailRegion(string kind)=>kind is "porous_mantle" or "recess" or "lattice_opening" or "cavity_organ" or "limb_socket" or "muscle_shoulder" or "vine_socket" or "cartilage_plate" or "anatomical_fold" or "vascular_trunk" or "vascular_branch";
+    private static bool IsDetailRegion(string kind)=>kind is "porous_mantle" or "recess" or "lattice_opening" or "cavity_organ" or "limb_socket" or "muscle_shoulder" or "vine_socket" or "cartilage_plate" or "anatomical_fold" or "vascular_trunk" or "vascular_branch" or "hanging_lobe";
 
     internal readonly Primitive[] All;
     internal readonly Primitive[] Ordered;
