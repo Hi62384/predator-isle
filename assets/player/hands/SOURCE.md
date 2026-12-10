@@ -1,0 +1,14 @@
+# First-person arm assets
+
+Human surface topology, young-adult male morph, skeletal joint definitions and skin weights are derived from MakeHuman's artist-made CC0 assets at commit a8bc2d54ff0ac92e78ff71431b1023eda42bf482:
+
+- https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/3dobjs/base.obj
+- https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/macrodetails/caucasian-male-young.target
+- https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/rigs/default.mhskel
+- https://github.com/makehumancommunity/makehuman/blob/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/rigs/default_weights.mhw
+
+Copyright (C) 2020 Data Collection AB, Joel Palmius, Jonas Hauquier; source mesh and associated artwork were released under CC0 1.0. The original files contain additional attribution. https://creativecommons.org/publicdomain/zero/1.0/
+
+Only the left and right arm surface groups are retained, in metre-scale hand-local coordinates. One Catmull-Clark subdivision pass preserves the original anatomy and UV seams; skeletal weights are interpolated and normalized to four influences. The resulting glTF files each have an independent wrist, metacarpals, and three joints per finger. The proximal cut lies off-screen in the authored first-person pose. No Hoogie assets are used.
+
+The skin atlas is derived from MakeHuman's CC0 young Caucasian male material (see https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html). The pinned source mirror is https://github.com/vidya-hub/makehuman-core/blob/06e129ac920593f9f315e03d6d5b3f843504de7f/data/skins/young_caucasian_male/young_lightskinned_male_diffuse.png . The source material explicitly identifies the CC0 re-release: https://github.com/vidya-hub/makehuman-core/blob/06e129ac920593f9f315e03d6d5b3f843504de7f/data/skins/young_caucasian_male/young_caucasian_male.mhmat .
