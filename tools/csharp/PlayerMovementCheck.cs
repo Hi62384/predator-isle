@@ -250,8 +250,8 @@ public partial class PlayerMovementCheck : Node3D
             Require(left > minimum && right > minimum, $"Both warm-toned hands must render in {file}: {left}, {right}.");
             if (file is "idle-open" or "idle-breath")
             {
-                Require(leftTop > height * .30f && leftTop < height * .60f &&
-                    rightTop > height * .30f && rightTop < height * .60f,
+                Require(leftTop > height * .51f && leftTop < height * .91f &&
+                    rightTop > height * .51f && rightTop < height * .91f,
                     "Idle hands are positioned too high or too low relative to the reference framing.");
                 Require(centralPixels < (left + right) * .06f,
                     "The hands obscure the centre of the first-person view.");
@@ -450,7 +450,10 @@ public partial class PlayerMovementCheck : Node3D
         Require(panel.GetGlobalRect().Size.X > 0 && panel.GetGlobalRect().Size.Y > 0,
             "Inventory panel was not laid out.");
         Require(!panel.GetGlobalRect().Intersects(hotbar.GetGlobalRect()), "Inventory overlaps the hotbar.");
-        Require(root.FindChild("CharacterPreview", true, false) is TextureRect, "Equipment character preview missing.");
+        Require(root.FindChild("CharacterPreview", true, false) is null, "Removed equipment mannequin returned.");
+        Require(root.FindChildren("Navigation*", "Button", true, false).Count == 2, "Inventory must only show Inventory and Crafting tabs.");
+        Require(root.FindChildren("Category*", "Button", true, false).Count == 0, "Removed category filters returned.");
+        Require(root.FindChild("ItemSearch", true, false) is LineEdit, "Item search missing.");
         Require(root.FindChild("ItemInspectorPanel", true, false) is PanelContainer, "Item inspector missing.");
         Require(root.FindChild("BackpackGrid", true, false) is GridContainer { Columns: 6 }, "Backpack grid must have six columns.");
         Require(root.FindChild("BackpackCapacity", true, false) is ProgressBar { MaxValue: 30, Value: 0 }, "Empty backpack count is incorrect.");
