@@ -44,6 +44,11 @@ public partial class BlobSurfaceAttachments : RefCounted
         }
         return result;
     }
+    private float FaceOwnerWeight(D seat,int owner)
+    {
+        int triangle=seat["triangle"].AsInt32();var w=seat["weights"].AsVector3();
+        return (_owners[_indices[triangle]]==owner?w.X:0)+(_owners[_indices[triangle+1]]==owner?w.Y:0)+(_owners[_indices[triangle+2]]==owner?w.Z:0);
+    }
     public Vector3 barycentric(Vector3 p,Vector3 a,Vector3 b,Vector3 c)
     {
         var v0=b-a;var v1=c-a;var v2=p-a;double denominator=(double)v0.Dot(v0)*v1.Dot(v1)-(double)v0.Dot(v1)*v0.Dot(v1);if(Math.Abs(denominator)<.0000000001)return new Vector3(1,0,0);
@@ -60,8 +65,8 @@ public partial class BlobSurfaceAttachments : RefCounted
             {
                 var expected=points[0].AsVector3();var organSeat=nearest(expected);var radii=f["radii"].AsVector3();var basis=f["surface_basis"].AsBasis();
                 // No floating eyes or teeth when another mass covers a face.
-                if(organSeat.Count==0||organSeat["owner"].AsInt32()!=parent["id"].AsInt32()||
-                    organSeat["distance"].AsDouble()>Math.Max(size*.06,radii.X*.8f)||
+                if(organSeat.Count==0||FaceOwnerWeight(organSeat,parent["id"].AsInt32())<.34f||
+                    organSeat["distance"].AsDouble()>Math.Max(size*.085,radii.X*.95f)||
                     organSeat["normal"].AsVector3().Dot(basis.Z)<.15f)
                 {
                     f["omitted"]=true;f["omission_reason"]="Facial organ is occluded or has no safe visible seat";continue;
@@ -73,8 +78,8 @@ public partial class BlobSurfaceAttachments : RefCounted
                 f["surface_attachment"]=new D{["point"]=organSeat["point"],["normal"]=organSeat["normal"],["triangle"]=organSeat["triangle"],["burial"]=radii.Z*.32f};
                 corrected++;continue;
             }
-            if(parent.ContainsKey("points")&&(type is "gripping_digit" or "sensory_bulb"))
-            {var parentPoints=parent["points"].AsGodotArray();var delta=parentPoints[^1].AsVector3()-points[0].AsVector3();for(int i=0;i<points.Count;i++)points[i]=points[i].AsVector3()+delta;f["center"]=points[0];f["terminal_parent"]=parent["id"];continue;}
+            if(parent.ContainsKey("points")&&(type is "gripping_digit" or "gripping_palm" or "sensory_bulb"))
+            {var parentPoints=parent["points"].AsGodotArray();var delta=parentPoints[^1].AsVector3()+Get(f,"terminal_offset",Vector3.Zero).AsVector3()-points[0].AsVector3();for(int i=0;i<points.Count;i++)points[i]=points[i].AsVector3()+delta;f["center"]=points[0];f["terminal_parent"]=parent["id"];continue;}
             if(parent.ContainsKey("points")&&(type is "vine_branch" or "attachment_fiber"))
             {
                 var curve=Curves.sample(new D{["points"]=_arrays(parent["points"].AsGodotArray()),["radii"]=parent["radii_profile"]},7)["points"].AsVector3Array();var nearest=curve[0];double best=double.PositiveInfinity,along=0;

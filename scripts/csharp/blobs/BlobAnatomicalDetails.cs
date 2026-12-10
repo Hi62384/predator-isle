@@ -98,7 +98,7 @@ internal sealed partial class BlobAnatomicalGrowth
     }
     private void Stalk()
     {
-        var normal=Normal(.6,1.5);var start=g._surface(normal)*.96f;double length=size*R(.8,1.7);var end=start+new Vector3(normal.X*.6f,1,normal.Z*.6f)*(float)length;var middle=start.Lerp(end,.55f)+Vec(R(-.3,.3),.15,.15)*(float)length;double radius=size*R(.055,.095);int id=Path("sensory_stalk",0,new A{start,middle,end},radius,"root","coupled",3);F(id)["radii_profile"]=new A{radius*1.4,radius,radius*.85};Feature("stalk_socket",0,3,start,Vector3.One*(float)radius*2.2f,"flesh");int bulb=Path("sensory_bulb",id,new A{end,end+Vector3.Up*(float)radius*3.5f},radius*3.3,"sponge","coupled",3);F(bulb)["bulb"]=true;F(bulb)["bulb_radii"]=Vec(radius*3.3,radius*3.8,radius*3);F(bulb)["flexibility"]=0.0;
+        var normal=Normal(.6,1.5);var start=g._surface(normal)*.96f;double length=size*R(.38,1.25);var end=start+new Vector3(normal.X*.6f,1,normal.Z*.6f)*(float)length;var middle=start.Lerp(end,.55f)+Vec(R(-.3,.3),.15,.15)*(float)length;double radius=size*R(.055,.095);int id=Path("sensory_stalk",0,new A{start,middle,end},radius,"root","coupled",3);F(id)["radii_profile"]=new A{radius*1.4,radius,radius*.85};Feature("stalk_socket",0,3,start,Vector3.One*(float)radius*2.2f,"flesh");int bulb=Path("sensory_bulb",id,new A{end,end+Vector3.Up*(float)radius*3.5f},radius*3.3,"sponge","coupled",3);F(bulb)["bulb"]=true;F(bulb)["bulb_radii"]=Vec(radius*3.3,radius*3.8,radius*3);F(bulb)["flexibility"]=0.0;
     }
     private void Branches(D host)
     {

@@ -22,7 +22,7 @@ public partial class BlobDeformationBindings : RefCounted
         for(int pass=0;pass<2;pass++)foreach(var value in features)
         {
             var f=value.AsGodotDictionary();string kind=Text(f,"feature_type"),tissue=Text(f,"tissue");
-            bool protect=Is(kind,"embedded_face","sensory_stalk","sensory_sprout","muscular_limb","jointed_limb","major_vine");
+            bool protect=Is(kind,"embedded_face","sensory_stalk","sensory_sprout","muscular_limb","jointed_limb","major_vine","vestigial_limb");
             if(protect!=(pass==0)||(!protect&&!Is(kind,"inflated_sac","satellite_sac","growth_nodule","porous_mantle","cartilage_plate","bruise_patch"))||groups.Count>=MAX_GROUPS)continue;
             var radii=f["radii"].AsVector3();var direction=f["direction"].AsVector3();
             if(f.ContainsKey("points")){var points=f["points"].AsGodotArray();radii=Vector3.One*(float)Math.Max((double)radii.X*3,size*.22);direction=(points[1].AsVector3()-points[0].AsVector3()).Normalized();}
@@ -30,7 +30,7 @@ public partial class BlobDeformationBindings : RefCounted
             groupIds[f["id"]]=groups.Count;
             groups.Add(new D{["feature_id"]=f["id"],["center"]=f["center"],["radii"]=radii,["direction"]=direction,["stiffness"]=stiffness,["protected"]=protect,["minimum_scale"]=stiffness>.8?.91:.74,["circulation_gain"]=protect?0.0:1.0,["tissue"]=tissue});
         }
-        foreach(string kind in new[]{"muscular_limb","jointed_limb","major_vine","sensory_stalk","sensory_sprout","membrane_support"})foreach(var value in features)
+        foreach(string kind in new[]{"muscular_limb","jointed_limb","major_vine","vestigial_limb","sensory_stalk","sensory_sprout","membrane_support"})foreach(var value in features)
         {
             var f=value.AsGodotDictionary();if(Text(f,"feature_type")!=kind||chains.Count>=MAX_CHAINS||Flag(f,"omitted"))continue;
             var points=new A();foreach(var p in f["points"].AsGodotArray()){var v=p.AsVector3();points.Add(new A{v.X,v.Y,v.Z});}
@@ -40,7 +40,7 @@ public partial class BlobDeformationBindings : RefCounted
             f["binding_curve"]=rest;var lengths=new float[JOINTS-1];double length=0;
             for(int i=0;i<lengths.Length;i++){lengths[i]=rest[i].DistanceTo(rest[i+1]);length+=lengths[i];}
             chainIds[f["id"]]=chains.Count;double phase=f["id"].AsDouble()*.61803398875;phase-=Math.Floor(phase);
-            chains.Add(new D{["feature_id"]=f["id"],["kind"]=kind=="major_vine"?"vine":Is(kind,"sensory_stalk","sensory_sprout","membrane_support")?"passive":"leg",["rest"]=rest,["lengths"]=lengths,["length"]=length,["radius"]=f["radii"].AsVector3().X,["phase"]=phase,["stiffness"]=Is(kind,"muscular_limb","jointed_limb")?.85:.4,["group"]=groupIds.TryGetValue(f["id"],out var group)?group.AsInt32():-1});
+            chains.Add(new D{["feature_id"]=f["id"],["kind"]=kind=="major_vine"?"vine":Is(kind,"sensory_stalk","sensory_sprout","membrane_support","vestigial_limb")?"passive":"leg",["rest"]=rest,["lengths"]=lengths,["length"]=length,["radius"]=f["radii"].AsVector3().X,["phase"]=phase,["stiffness"]=Is(kind,"muscular_limb","jointed_limb")?.85:.4,["group"]=groupIds.TryGetValue(f["id"],out var group)?group.AsInt32():-1});
         }
         rig["facial_motion"]=BlobFacialMotion.Author(features);
         rig["material_groups"]=groups;rig["chains"]=chains;rig["chain_ids"]=chainIds;rig["group_ids"]=groupIds;
@@ -94,7 +94,7 @@ public partial class BlobDeformationBindings : RefCounted
                 double t=1;
                 if(chainIds.ContainsKey(owner)){var curve=mesh.TryGetValue("centerline",out var cv)?cv.AsVector3Array():Array.Empty<Vector3>();int sides=mesh.TryGetValue("sides",out var sv)?sv.AsInt32():8;t=i<curve.Length*sides?(double)(i/sides)/(curve.Length-1):i==curve.Length*sides?0:1;}
                 else if(f.TryGetValue("parent_along",out var along))t=along.AsDouble();
-                else if(!Is(Text(f,"feature_type"),"gripping_digit","sensory_bulb"))t=closest_parameter(f["center"].AsVector3(),rests[chain]);
+                else if(!Is(Text(f,"feature_type"),"gripping_digit","gripping_palm","sensory_bulb"))t=closest_parameter(f["center"].AsVector3(),rests[chain]);
                 var offset=Frames.frame(rests[chain],normals[chain],t).Transposed()*(vertices[i]-Frames.point(rests[chain],t));anchors[at]=offset.X;anchors[at+1]=offset.Y;anchors[at+2]=offset.Z;chainBinds[at]=chain+1;chainBinds[at+1]=(float)t;
             }
         }
