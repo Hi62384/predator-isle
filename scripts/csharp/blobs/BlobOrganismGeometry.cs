@@ -22,6 +22,43 @@ public partial class BlobOrganismPipeline
     {
         string tissue=S(f,"tissue");var color=TissueColor(tissue);var root=f.TryGetValue("root_color",out var rootColor)?rootColor.AsColor():color;double blend=1-Smooth(0,.32,t);mesh.Vertices.Add(p);mesh.Normals.Add(normal);mesh.Colors.Add(materials?root.Lerp(color,(float)(1-blend)):new Color(.36f,.32f,.26f));int tissueId=Array.IndexOf(Tissues,tissue);mesh.Uvs.Add(new Vector2(tissueId,(float)N(dna,"wetness")));mesh.Uvs2.Add(new Vector2(f.TryGetValue("root_tissue",out var rt)?(float)rt.AsDouble():tissueId,(float)blend));mesh.Owners.Add(f["id"].AsInt32());var center=V(f,"center");double freedom=(f.TryGetValue("flexibility",out var flex)?flex.AsDouble():0)*Smooth(0,.8,t);mesh.Anchors.AddRange(new[]{center.X,center.Y,center.Z,(float)freedom});mesh.Mechanics.AddRange(new[]{(float)Stiffness(tissue),S(f,"slide_coupling")=="active"?1f:0,(float)((f["id"].AsInt32()%2)*Math.PI),(float)t});
     }
+    private D SurfaceOrgan(D f,bool materials)
+    {
+        var mesh=new MeshBuffer();var center=V(f,"center");var radii=V(f,"radii");var frame=f["surface_basis"].AsBasis();
+        bool eye=S(f,"feature_type")=="embedded_eye";int quality=dna["quality"].AsInt32();
+        int sides=eye?16+quality*8:10+quality*2,rings=eye?8+quality*4:6+quality;
+        void Vertex(Vector3 q)
+        {
+            var position=center+frame*(q*radii);
+            var normal=(frame*(q/radii)).Normalized();
+            AppendVertex(mesh,position,normal,f,1,materials);
+            if(materials&&!eye)mesh.Colors[^1]=TissueColor("cartilage").Lerp(new Color(.21f,.18f,.20f),Math.Abs(q.Y)*.52f);
+        }
+        Vertex(Vector3.Up);
+        for(int row=1;row<rings;row++)
+        {
+            float theta=MathF.PI*row/rings;
+            for(int side=0;side<sides;side++)
+            {
+                float phi=MathF.Tau*side/sides;
+                Vertex(new Vector3(MathF.Sin(theta)*MathF.Cos(phi),MathF.Cos(theta),MathF.Sin(theta)*MathF.Sin(phi)));
+            }
+        }
+        int bottom=mesh.Vertices.Count;Vertex(Vector3.Down);
+        for(int side=0;side<sides;side++)
+        {
+            int next=(side+1)%sides;mesh.Tri(0,1+side,1+next);
+            for(int row=0;row<rings-2;row++)
+            {
+                int a=1+row*sides+side,b=1+row*sides+next,c=a+sides,d=b+sides;
+                mesh.Tri(a,c,b,b,c,d);
+            }
+            int last=1+(rings-2)*sides;mesh.Tri(bottom,last+next,last+side);
+        }
+        // Correct winding against analytic ellipsoid normals and run the same
+        // independent closed-manifold validation as every other appendage.
+        return mesh.Finish();
+    }
     private D Sheet(D f,bool materials)
     {
         var mesh=new MeshBuffer();var ids=f["support_ids"].AsGodotArray();var left=features[ids[0].AsInt32()].AsGodotDictionary();var right=features[ids[1].AsInt32()].AsGodotDictionary();var aCurve=left["binding_curve"].AsVector3Array();var bCurve=right["binding_curve"].AsVector3Array();int rows=10,columns=8;f["sheet_rows"]=rows;f["sheet_columns"]=columns;f["t_min"]=.15;f["t_max"]=.55;f["thickness"]=Size*.008;f["sag"]=Size*.025;var reference=Vector3.Zero;

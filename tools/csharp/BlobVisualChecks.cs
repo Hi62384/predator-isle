@@ -127,6 +127,10 @@ public partial class BlobVisualChecks : Node
         var body=data["body"].AsGodotDictionary();var owners=body["feature_ids"].AsInt32Array();var vertices=body["vertices"].AsVector3Array();var colors=body["colors"].AsColorArray();
         var refinement=body["local_refinement"].AsGodotDictionary();
         Require(refinement["added_triangles"].AsInt32()>0&&refinement["projected_vertices"].AsInt32()>0&&!refinement["fallback"].AsBool(),"Face received no valid local geometry refinement");
+        var facialTissues=body["uvs"].AsVector2Array();
+        Require(facialTissues.Any(v=>(int)v.X==11)&&facialTissues.Any(v=>(int)v.X==12),"Face lacks differentiated eye and mouth surface materials");
+        var eyes=data["appendages"].AsGodotArray().Select(v=>v.AsGodotDictionary()["feature"].AsGodotDictionary()).Where(f=>f["feature_type"].AsString()=="embedded_eye").ToArray();
+        Require(eyes.Length>0&&eyes.All(f=>f.ContainsKey("surface_attachment")),"Visible face has no safely seated physical eye geometry");
         foreach(var face in faces)
         {
             int id=face["id"].AsInt32();var frame=face["inverse_basis"].AsBasis();var center=face["center"].AsVector3();var radius=face["radii"].AsVector3();
@@ -173,7 +177,7 @@ public partial class BlobVisualChecks : Node
         using var pipeline=new BlobOrganismPipeline();using var cancelled=pipeline.build(7,1,"auto",7,cancellation,new D());
         Require(cancelled.TryGetValue("cancelled",out var flag)&&flag.AsBool(),"Pre-cancelled build generated a published organism");
     }
-    private async Task Capture(SubViewport viewport,string filename)
+    private async Task Capture(SubViewport viewport,string filename,Image? sheet=null,int slot=-1)
     {
         for(int i=0;i<3;i++)
         {
@@ -189,6 +193,7 @@ public partial class BlobVisualChecks : Node
         }
         Require(colors.Count>12,"Blob screenshot appears blank or unshaded");
         Require(image.SavePng("res://data/blob-visual-validation/"+filename+".png")==Error.Ok,"Could not save rendered blob evidence");
+        if(sheet is not null&&slot>=0){image.Resize(320,240,Image.Interpolation.Lanczos);if(image.GetFormat()!=Image.Format.Rgba8)image.Convert(Image.Format.Rgba8);sheet.BlitRect(image,new Rect2I(0,0,320,240),new Vector2I(slot%5*320,slot/5*240));}
     }
     private async Task CheckRendered()
     {
@@ -200,6 +205,7 @@ public partial class BlobVisualChecks : Node
         lab.GetNode("Workshop").Free();lab.GetNode("UI").Free();lab.GetNode("Floor").Free();
         viewport.AddChild(lab);
         var camera=lab.GetNode<BlobLabCamera>("Camera");camera.HOffset=0;camera.VOffset=0;camera.Current=true;
+        using var sheet=Image.CreateEmpty(1600,480,false,Image.Format.Rgba8);sheet.Fill(new Color(.12f,.12f,.13f));
         try
         {
             foreach(var item in new[]{(22L,"mimic",0),(43L,"porous",2),(81L,"rooted",3)}.Concat(Enumerable.Range(22,11).Select(s=>((long)s,"seed-"+s,-1))))
@@ -219,7 +225,7 @@ public partial class BlobVisualChecks : Node
                     var direction=face is null?new Vector3(.6f,.24f,1).Normalized():face["direction"].AsVector3();
                     camera.Projection=Camera3D.ProjectionType.Orthogonal;
                     camera.Size=bounds.Size.Length()*1.16f;camera.Position=target+direction*(bounds.Size.Length()+3);camera.LookAt(target);
-                    await Capture(viewport,item.Item2+"-body");
+                    await Capture(viewport,item.Item2+"-body",item.Item3<0&&item.Item1>=23?sheet:null,(int)item.Item1-23);
                     if(face is not null&&item.Item2=="mimic")
                     {
                         CheckFace(data);
@@ -228,6 +234,18 @@ public partial class BlobVisualChecks : Node
                         camera.Position=target+direction*5;camera.LookAt(target);
                         await Capture(viewport,item.Item2+"-face");
                     }
+                    if(item.Item3<0&&item.Item1==26)
+                    {
+                        actor.rest_pose_enabled=false;actor.simulation_enabled=true;actor.effects_enabled=true;
+                        actor.UpdateUniforms();camera.Position=target+direction*Math.Min(bounds.Size.Length()+3,20);
+                        for(int i=0;i<20;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                        await Capture(viewport,"seed-26-animated");
+                        var anchors=BlobLivingEffects.SelectAnchors(body);
+                        if(anchors.Count>0)Require(actor.biological_emitters>0&&actor.biological_emitters<=3,"Biological effects were not created within the per-blob budget");
+                        actor.effects_enabled=false;
+                        for(int i=0;i<3;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                        Require(actor.biological_emitters==0,"Disabling biological effects did not release emitters");
+                    }
                 }
                 finally{actor.Free();}
                 // Process the removal of the actor's collision owners while its
@@ -235,6 +253,7 @@ public partial class BlobVisualChecks : Node
                 await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);
                 await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             }
+            Require(sheet.SavePng("res://data/blob-visual-validation/seeds-23-32-contact-sheet.png")==Error.Ok,"Could not save default seed contact sheet");
         }
         finally
         {

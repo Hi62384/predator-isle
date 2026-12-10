@@ -40,6 +40,10 @@ public partial class BlobOrganism : CharacterBody3D
     public Node? terrain{get;set;}
     public bool travel_enabled{get;set;}
     public bool simulation_enabled{get;set;}=true;
+    public bool effects_enabled{get;set;}=true;
+    public int biological_emitters=>livingEffects?.ActiveCount??0;
+    private BlobLivingEffects? livingEffects;
+    private float materialDetail=1;
     public bool debug_circulation{get;set;}
     public double phase{get;set;}
     public double roll_angle{get;set;}
@@ -93,6 +97,7 @@ public partial class BlobOrganism : CharacterBody3D
         SetMeta("blob_dna",Dna);SetMeta("blob_rig",Rig);AddChild(debugMesh);
         if(!Dna.ContainsKey("roll_compatibility"))Dna["roll_compatibility"]=features.Any(v=>v.AsGodotDictionary()["feature_type"].AsString()=="embedded_face")?.28:Rig["chains"].AsGodotArray().Any(v=>v.AsGodotDictionary()["kind"].AsString()=="leg")?.5:1.0;
         contacts.configure(this,Rig["chains"].AsGodotArray());set_locomotion(locomotion);UpdateUniforms();
+        if(anatomy["stages"].AsGodotArray()[^1].AsGodotDictionary()["pass"].AsInt32()==7)livingEffects=new BlobLivingEffects(this,bodyMesh);
     }
     private ShaderMaterial MakeMaterial(bool membrane)
     {
@@ -114,6 +119,16 @@ public partial class BlobOrganism : CharacterBody3D
         foreach(string key in new[]{"vertices","normals"})group[key]=group[key].AsVector3Array().Concat(mesh[key].AsVector3Array()).ToArray();
         group["colors"]=group["colors"].AsColorArray().Concat(mesh["colors"].AsColorArray()).ToArray();foreach(string key in new[]{"uvs","uvs2"})group[key]=group[key].AsVector2Array().Concat(mesh[key].AsVector2Array()).ToArray();foreach(string key in new[]{"anchors","mechanics","binds","chain_binds"})group[key]=group[key].AsFloat32Array().Concat(mesh[key].AsFloat32Array()).ToArray();group["indices"]=group["indices"].AsInt32Array().Concat(mesh["indices"].AsInt32Array().Select(i=>i+offset)).ToArray();
     }
+    public override void _Process(double delta)
+    {
+        if(anatomy.Count==0||!IsInstanceValid(body))return;
+        var camera=GetViewport().GetCamera3D();
+        float distance=camera is null?float.PositiveInfinity:camera.GlobalPosition.DistanceTo(GlobalPosition);
+        float detail=distance<24?1:distance<65?.48f:0;
+        if(detail!=materialDetail){materialDetail=detail;foreach(var material in materials)material.SetShaderParameter("detail_quality",detail);}
+        livingEffects?.Update(distance);
+    }
+    public override void _ExitTree(){livingEffects?.Release();livingEffects=null;}
     public override void _PhysicsProcess(double delta){if(simulation_enabled&&!rest_pose_enabled)simulate(delta);}
     public void simulate(double delta)
     {
@@ -142,7 +157,7 @@ public partial class BlobOrganism : CharacterBody3D
     }
     public void UpdateUniforms()
     {
-        var p=body.Position;p.Y=(float)(rest_pose_enabled?rest_height:solver.height);body.Position=p;var uniforms=solver.uniforms();uniforms.Merge(contacts.uniforms(),true);foreach(var material in materials){foreach(var pair in uniforms)material.SetShaderParameter(pair.Key.AsStringName(),pair.Value);material.SetShaderParameter("debug_circulation",debug_circulation);material.SetShaderParameter("debug_features",debug_features);material.SetShaderParameter("debug_strain",debug_strain);material.SetShaderParameter("rest_pose",rest_pose_enabled);}
+        var p=body.Position;p.Y=(float)(rest_pose_enabled?rest_height:solver.height);body.Position=p;var uniforms=solver.uniforms();uniforms.Merge(contacts.uniforms(),true);foreach(var material in materials){foreach(var pair in uniforms)material.SetShaderParameter(pair.Key.AsStringName(),pair.Value);material.SetShaderParameter("debug_circulation",debug_circulation);material.SetShaderParameter("debug_features",debug_features);material.SetShaderParameter("debug_strain",debug_strain);material.SetShaderParameter("rest_pose",rest_pose_enabled);if(material.Shader.ResourcePath.EndsWith("/blob_organism.gdshader",StringComparison.Ordinal)){material.SetShaderParameter("biology_time",solver.phase);material.SetShaderParameter("biology_idle",solver.idle_enabled);}}
     }
     public void _update_uniforms()=>UpdateUniforms();
     public Vector3 attachment_position(int featureId)

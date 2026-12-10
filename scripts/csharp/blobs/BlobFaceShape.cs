@@ -55,6 +55,18 @@ internal readonly record struct BlobFaceShape(Vector4 Proportions, Vector4 Trait
         return Math.Clamp((eye+cheek+nose+mouth+chin+forehead)*Traits.Z*mask,-.33f,.45f);
     }
 
+    internal Vector3 EyeSite(float side)
+    {
+        float x=side*Proportions.X;
+        return SurfaceSite(x,EyeY(x));
+    }
+    internal Vector3 ToothSite(float x,bool upper)=>SurfaceSite(x,MouthLine(x)+(upper?.072f:-.080f));
+    private Vector3 SurfaceSite(float x,float y)
+    {
+        var q=new Vector3(x,y,MathF.Sqrt(Math.Max(.08f,1-x*x-y*y)));
+        q.Z+=Relief(q);return q;
+    }
+
     internal Vector2 WetOrganMasks(Vector3 q)
     {
         if(q.Z<.28f||Math.Abs(q.X)>.94f||Math.Abs(q.Y)>.94f)return Vector2.Zero;

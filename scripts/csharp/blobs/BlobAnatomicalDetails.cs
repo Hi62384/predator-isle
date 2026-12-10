@@ -41,6 +41,41 @@ internal sealed partial class BlobAnatomicalGrowth
         // The procedural relief is part of the closed implicit host. Expand sampling bounds
         // to include the nose/lips rather than clipping them at the original ellipsoid.
         host["bounds"]=host["bounds"].AsAabb().Grow(V(host,"radii").Z*.52f);
+        // Detail meshes are separately closed and seated on the final extracted
+        // facial surface. They never enlarge the global extraction grid.
+        if(N(controls,"detail")>.05)FaceOrgans(host,BlobFaceShape.Read(host));
+    }
+    private void FaceOrgans(D host,BlobFaceShape shape)
+    {
+        var frame=host["inverse_basis"].AsBasis().Transposed();
+        var radius=V(host,"radii");var center=V(host,"center");int parent=host["id"].AsInt32();
+        void Organ(string kind,string tissue,Vector3 q,Vector3 dimensions,int direction)
+        {
+            var point=center+frame*(q*radius);
+            int id=Feature(kind,parent,4,point,dimensions,tissue);
+            var organ=F(id);organ["surface_organ"]=true;organ["surface_basis"]=frame;organ["organ_direction"]=direction;
+            organ["direction"]=frame.Z;organ["points"]=new A{point,point+frame.Z*dimensions.Z};
+            organ["radii_profile"]=new A{dimensions.X,dimensions.X*.6};
+        }
+        foreach(float side in new[]{-1f,1f})
+        {
+            float w=radius.X*shape.Proportions.Y*.74f;
+            float h=radius.Y*(shape.Style==1?.145f:shape.Style==2?.105f:shape.Style==3?.083f:.115f)*.76f;
+            Organ("embedded_eye","eye",shape.EyeSite(side),new Vector3(w,h,Math.Min(w,h)*.83f),0);
+        }
+        // Crooked, partially submerged tooth fragments rather than a standard jaw.
+        if(shape.Style!=3||parent%2==0)
+        {
+            int teeth=3+parent%3;
+            for(int i=0;i<teeth;i++)
+            {
+                bool upper=(i+parent)%3!=0;
+                float x=((i+.5f)/teeth*1.6f-.8f)*shape.Proportions.W;
+                float w=radius.X*(.035f+.009f*((parent+i)%3));
+                float h=radius.Y*(.052f+.013f*((parent+2*i)%4));
+                Organ("mouth_tooth","cartilage",shape.ToothSite(x,upper),new Vector3(w,h,w*.72f),upper?-1:1);
+            }
+        }
     }
     private void Lattice(D host,bool perforate)
     {

@@ -53,7 +53,7 @@ public partial class BlobOrganismPipeline : RefCounted
             var f=value.AsGodotDictionary();if(!f.ContainsKey("points")||B(f,"fused_path")||B(f,"omitted"))continue;if(Cancelled())return new D{["cancelled"]=true};var points=f["points"].AsGodotArray();int parent=f["parent"].AsInt32();
             if(f.ContainsKey("parent_along")&&features[parent].AsGodotDictionary().TryGetValue("binding_curve",out var pc)){var parentCurve=pc.AsVector3Array();double t=Bindings.closest_parameter(points[0].AsVector3(),parentCurve);var root=Frames.point(parentCurve,t);var delta=root-points[0].AsVector3();for(int i=0;i<points.Count;i++)points[i]=points[i].AsVector3()+delta;f["center"]=root;f["parent_along"]=t;}
             D detail;
-            if(B(f,"bulb"))detail=Bulb(f,lastPass>=7);else if(B(f,"sheet"))detail=Sheet(f,lastPass>=7);else
+            if(B(f,"surface_organ"))detail=SurfaceOrgan(f,lastPass>=7);else if(B(f,"bulb"))detail=Bulb(f,lastPass>=7);else if(B(f,"sheet"))detail=Sheet(f,lastPass>=7);else
             {
                 var curve=Curves.sample(new D{["points"]=PointArrays(points),["radii"]=f["radii_profile"],["shape"]=new D{["swelling"]=.08,["twist"]=0.0}},quality==0?5:7,true);
                 if(Is(S(f,"feature_type"),"major_vine","muscular_limb","jointed_limb","sensory_stalk","sensory_sprout","membrane_support"))

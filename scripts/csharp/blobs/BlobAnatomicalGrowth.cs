@@ -89,7 +89,7 @@ internal sealed partial class BlobAnatomicalGrowth
         if(N(controls,"faces")>.01)
         {
             int minimum=soft?0:(int)Math.Round(N(controls,"faces")*R(1.7,3.4));
-            faces=Math.Clamp(Math.Max(faces,Math.Max(minimum,N(weights,"face")>.65?1:0)),0,4);
+            faces=Math.Clamp(Math.Max(faces,Math.Max(minimum,N(weights,"face")>.65?1:0)),0,N(controls,"faces")<.65?1:4);
         }
         else faces=0;
         double faceAzimuth=R(0,Math.Tau);

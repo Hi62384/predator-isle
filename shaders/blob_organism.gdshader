@@ -8,11 +8,15 @@ uniform float microdetail = 0.6;
 uniform int surface_style = 0;
 uniform vec3 surface_phase = vec3(0.0);
 uniform float surface_scale = 1.0;
+uniform float biology_time = 0.0;
+uniform bool biology_idle = true;
+uniform float detail_quality = 1.0;
 varying vec3 tissue_position;
 varying vec4 tissue_masks;
 varying vec4 anatomy_masks;
 varying vec2 wet_organs;
 varying float tissue_strain;
+varying vec3 lens_coordinates;
 varying float debug_band;
 varying float strain_heat;
 vec4 decode_tissue(float category) {
@@ -23,6 +27,7 @@ vec2 decode_wet_organs(float c){return vec2(exp(-pow((c-11.0)*2.5,2.0)),exp(-pow
 void vertex() {
 	vec3 rest = VERTEX;
 	tissue_position = rest;
+	lens_coordinates=vec3(CUSTOM1.y,CUSTOM1.w,CUSTOM0.w);
 	anatomy_masks=mix(decode_anatomy(UV.x),decode_anatomy(UV2.x),UV2.y);
 	tissue_masks = mix(decode_tissue(UV.x), decode_tissue(UV2.x), UV2.y);
 	wet_organs=mix(decode_wet_organs(UV.x),decode_wet_organs(UV2.x),UV2.y);
@@ -44,17 +49,29 @@ void fragment() {
 	float sac=tissue_masks.x,root=tissue_masks.y,membrane=tissue_masks.z,cavity=tissue_masks.w;
 	float porous=anatomy_masks.x,armor=anatomy_masks.y,face=anatomy_masks.z,muscle=anatomy_masks.w;
 	float eye=wet_organs.x,mouth=wet_organs.y;
+	float lens=step(.999,lens_coordinates.z)*step(.55,eye);
+	float blink=0.0;
+	float living_time=biology_idle&&!rest_pose?biology_time:0.0;
+	float phase=fract(lens_coordinates.z);
+	if(lens>.5&&biology_idle&&!rest_pose){
+		float interval=3.1+phase*4.2;
+		float t=fract(living_time/interval+phase);
+		blink=smoothstep(.88,.94,t)*(1.0-smoothstep(.96,1.0,t));
+	}
+	float lid_cover=lens*smoothstep(.06,.15,blink)*smoothstep(1.03-blink,1.09-blink,lens_coordinates.y);
+	eye*=1.0-lid_cover;
 	float wet_organ=clamp(eye+mouth,0.0,1.0);
-	float grain=noise(p*42.0);
+	float grain=detail_quality>.1?noise(p*42.0):.5;
 	float mottles=noise(p*4.7);
-	float warp=noise(p*8.0);
+	float warp=detail_quality>.1?noise(p*8.0):.5;
 	float fibers=pow(.5+.5*sin(p.y*53.0+warp*6.0+p.x*4.0),6.0);
 	float wrinkles=pow(.5+.5*sin(p.y*23.0+warp*9.0+p.z*4.0),8.0);
-	float vein_noise=noise(p*vec3(13.0,5.0,14.0));
+	float vein_noise=detail_quality>.1?noise(p*vec3(13.0,5.0,14.0)):.7;
 	float veins=clamp(vein_visibility,0.0,2.0)*(1.0-smoothstep(.015,.055,abs(vein_noise-.5)));
 	float pores=smoothstep(.38,.44,grain)*(1.0-smoothstep(.49,.57,grain));
 	float contraction=clamp(tissue_strain*4.0,0.0,1.0);
-	float wetness=clamp(UV.y*.55+sac*.34+membrane*.35+mouth*.61+eye*.75+cavity*.20,0.0,1.0);
+	float mouth_pulse=mouth*(.5+.5*sin(living_time*2.3+p.z*.85));
+	float wetness=clamp(UV.y*.55+sac*.34+membrane*.35+mouth*.55+mouth_pulse*.13+eye*.75+cavity*.20,0.0,1.0);
 	float style_relief=surface_style==0?grain*.05:surface_style==1?mottles*.17:surface_style==2?pores*.20:surface_style==3?fibers*.17:surface_style==4?wrinkles*.21:grain*.20;
 	float relief=(grain*.15+style_relief+wrinkles*(.12+muscle*.33+contraction*.10)+fibers*(root*.31+muscle*.18)+pores*porous*.36+veins*sac*.16+grain*armor*.19);
 	relief*=mix(1.0,.25,sac)*mix(1.0,.75,face)*mix(1.0,.04,wet_organ);
@@ -65,10 +82,21 @@ void fragment() {
 		pigment=mix(pigment,pigment*vec3(.60,.43,.75),bruise*.68*(1.0-wet_organ));
 		pigment*=1.0-clamp(veins*(sac*.24+membrane*.13)+wrinkles*(muscle*.22+armor*.13)+pores*porous*.22,0.0,.55);
 		ALBEDO=mix(pigment,COLOR.rgb*(.82+grain*.18),wet_organ*.8);
+		if(lens>.5){
+			vec2 gaze=biology_idle&&!rest_pose?vec2(sin(living_time*.73+phase*11.0),sin(living_time*.51+phase*17.0))*.115:vec2(0.0);
+			vec2 q=(lens_coordinates.xy*2.0-1.0)-gaze;
+			float iris_radius=length(q*vec2(1.0,.84));
+			float iris=1.0-smoothstep(.49,.61,iris_radius);
+			float pupil=1.0-smoothstep(.21,.29,iris_radius);
+			float streak=.5+.5*sin(atan(q.y,q.x)*31.0+iris_radius*36.0);
+			vec3 lens_color=mix(vec3(.028,.018,.041),vec3(.18,.09,.22)*(.66+.34*streak),iris);
+			lens_color=mix(lens_color,vec3(.004,.003,.008),pupil);
+			ALBEDO=mix(lens_color,vec3(.115,.085,.123),lid_cover);
+		}
 		vec3 dx=dFdx(VERTEX),dy=dFdy(VERTEX);
 		vec3 r1=cross(dy,NORMAL),r2=cross(NORMAL,dx);
 		float determinant=dot(dx,r1);
-		vec3 gradient=microdetail*sign(determinant)*(dFdx(relief)*r1+dFdy(relief)*r2);
+		vec3 gradient=microdetail*detail_quality*sign(determinant)*(dFdx(relief)*r1+dFdy(relief)*r2);
 		vec3 perturbed=abs(determinant)*NORMAL-gradient*.010;
 		if(dot(perturbed,perturbed)>1e-18)NORMAL=normalize(perturbed);
 	}

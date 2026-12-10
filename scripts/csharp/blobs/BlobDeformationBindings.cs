@@ -73,6 +73,14 @@ public partial class BlobDeformationBindings : RefCounted
         {
             int owner=featureId>=0?featureId:owners[i],at=i*4;var f=features[owner].AsGodotDictionary();binds[at]=ancestor(owner,features,groups)+1;binds[at+2]=.4f;
             int chain=featureId>=0?ancestor(owner,features,chainIds):-1;
+            if(Text(f,"feature_type")=="embedded_eye")
+            {
+                var q=f["surface_basis"].AsBasis().Transposed()*(vertices[i]-f["center"].AsVector3())/f["radii"].AsVector3();
+                binds[at+1]=Math.Clamp((q.X+1)*.5f,0,1);
+                binds[at+3]=Math.Clamp((q.Y+1)*.5f,0,1);
+                float phase=(float)(owner*.61803398875-Math.Floor(owner*.61803398875));
+                anchors[at+3]=1+phase;
+            }
             if(Flag(f,"sheet"))
             {
                 var ids=f["support_ids"].AsGodotArray();int a=chainIds.TryGetValue(ids[0],out var av)?av.AsInt32():-1,b=chainIds.TryGetValue(ids[1],out var bv)?bv.AsInt32():-1;
