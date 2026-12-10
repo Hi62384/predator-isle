@@ -7,6 +7,7 @@ uniform bool coast_foam_debug = false;
 #ifdef OCEAN_REFRACTION
 uniform sampler2D coast_screen : hint_screen_texture,repeat_disable,filter_linear;
 uniform float coast_refraction_strength : hint_range(0.0,1.0) = 1.0;
+uniform float coast_refractive_index : hint_range(1.0,1.5) = 1.333;
 #endif
 
 // Return mean vertical depth, actual optical path, and the lateral offset
@@ -95,8 +96,9 @@ void fragment(){
     ALPHA=mix(opacity,1.0,smoothstep(.0,.85,foam));
 #ifdef OCEAN_REFRACTION
     // One bounded screen-color sample and one additional depth lookup,
-    // only for nearby shallow water with a real opaque seabed. Distort in
-    // screen pixels using the view-space perturbation, not the flat normal.
+    // only for nearby shallow water with a real opaque seabed. Apply
+    // Snell's law at the disturbed normal and project a bounded local
+    // seabed intersection back into the opaque screen color.
     // Fade at the horizon, dry edge, depth discontinuities and screen edge.
     float refraction=coast_refraction_strength*
         (1.0-smoothstep(38.0,115.0,distance_to_eye))*
@@ -106,12 +108,21 @@ void fragment(){
         (1.0-smoothstep(.2,1.1,depth_span))*(1.0-foam);
     if(refraction>.001 && !coast_foam_debug){
         vec2 pixel=1.0/max(VIEWPORT_SIZE,vec2(1.0));
-        vec2 perturb=(mat3(VIEW_MATRIX)*vec3(-slope.x,0.0,-slope.y)).xy;
-        vec2 displacement=clamp(perturb*31.0*smoothstep(.06,1.5,bottom.y),
-            vec2(-8.0),vec2(8.0))*pixel;
+        vec3 ray=refract(-VIEW,NORMAL,1.0/max(coast_refractive_index,1.0));
+        vec3 up_view=mat3(VIEW_MATRIX)*vec3(0.0,1.0,0.0);
+        float down=-dot(ray,up_view);
+        // The opaque depth gives the local mean seabed elevation. Account
+        // for actual wave displacement before estimating this intersection.
+        float thickness=clamp(depth+ocean_geometry.x,.02,8.0);
+        float distance_through=min(thickness/max(down,.08),22.0);
+        vec4 projected=PROJECTION_MATRIX*vec4(VERTEX+ray*distance_through,1.0);
+        vec2 refracted_uv=projected.xy/max(projected.w,.00001)*.5+.5;
+        vec2 displacement=clamp((refracted_uv-SCREEN_UV)/pixel,
+            vec2(-12.0),vec2(12.0))*pixel;
         vec2 warped_uv=SCREEN_UV+displacement*refraction;
+        if(down<=.08||projected.w<=.00001)refraction=0.0;
         vec2 margin=pixel*2.0;
-        if(all(greaterThan(warped_uv,margin))&&all(lessThan(warped_uv,vec2(1.0)-margin))){
+        if(refraction>.001&&all(greaterThan(warped_uv,margin))&&all(lessThan(warped_uv,vec2(1.0)-margin))){
             vec3 hit=ocean_bottom(warped_uv,INV_PROJECTION_MATRIX,INV_VIEW_MATRIX,VERTEX,world_position);
             // Never pull a rock, dry beach, foreground object, clear sky
             // or a discontinuous distant depth sample through the surface.

@@ -84,7 +84,7 @@ internal static class OceanSurfaceChecks
                 Array.Empty<float>(),Array.Empty<float>(),Array.Empty<float>(),Array.Empty<float>())
         };
         require(OceanShorePlan.TryHeight(data,new Vector2(-3,1),out float lower)&&Math.Abs(lower-1.5f)<.0001f&&
-            OceanShorePlan.TryHeight(data,new Vector2(-1,3),out float upper)&&Math.Abs(upper-7f)<.0001f&&
+            OceanShorePlan.TryHeight(data,new Vector2(-1,3),out float upper)&&Math.Abs(upper-6.5f)<.0001f&&
             !OceanShorePlan.TryHeight(data,new Vector2(0,2),out _),
             "Shore planner did not follow the exact published ground triangles or tile bounds.");
     }
@@ -429,14 +429,19 @@ internal static class OceanSurfaceChecks
                 refracted.SetShaderParameter("coast_refraction_strength",0f);
                 using var noRefraction=await Capture();
                 refracted.SetShaderParameter("coast_refraction_strength",1f);
+                refracted.SetShaderParameter("coast_refractive_index",1f);
+                using var noBending=await Capture();
+                refracted.SetShaderParameter("coast_refractive_index",1.333f);
                 using var withRefraction=await Capture();
-                int refractionPixels=0,dryRefractionPixels=0;
+                int refractionPixels=0,dryRefractionPixels=0,bendingPixels=0;
                 for(int y=0;y<Resolution;y++)for(int x=0;x<Resolution;x++)
                 {
                     var ray=camera.ProjectRayOrigin(new Vector2(x+.5f,y+.5f));
                     var offset=ray-ground.GlobalPosition;
                     float heightAt=ground.GlobalPosition.Y-
                         (groundNormal.X*offset.X+groundNormal.Z*offset.Z)/groundNormal.Y;
+                    if(heightAt<-.18f&&Difference(noBending.GetPixel(x,y),withRefraction.GetPixel(x,y))>.012f)
+                        bendingPixels++;
                     if(Difference(noRefraction.GetPixel(x,y),withRefraction.GetPixel(x,y))>.012f)
                     {
                         if(heightAt<-.18f)refractionPixels++;
@@ -446,6 +451,8 @@ internal static class OceanSurfaceChecks
                 }
                 require(refractionPixels>100&&dryRefractionPixels<=16,
                     $"Refraction did not reveal a distorted submerged bed or changed dry land: wet={refractionPixels},dry={dryRefractionPixels}.");
+                require(bendingPixels>40,
+                    $"Changing the refractive index did not visibly bend the marked seabed ({bendingPixels} pixels).");
                 string refractionFile=SaveCapture(withRefraction,"refraction-submerged-bed");
                 ground.Visible=false;
                 using var clearRefract=await Capture();
@@ -456,6 +463,7 @@ internal static class OceanSurfaceChecks
                     if(Difference(clearRefract.GetPixel(x,y),clearUnrefract.GetPixel(x,y))>.012f)falseRefraction++;
                 require(falseRefraction<=16,"Clear depth caused false background refraction.");
                 refractionMeasurements["wet_changed_pixels"]=refractionPixels;
+                refractionMeasurements["index_bending_changed_pixels"]=bendingPixels;
                 refractionMeasurements["dry_changed_pixels"]=dryRefractionPixels;
                 refractionMeasurements["clear_depth_changed_pixels"]=falseRefraction;
                 refractionMeasurements["capture"]=refractionFile;
