@@ -66,6 +66,13 @@ public partial class MigrationChecks : Node
                 GD.Print($"Cave native collision checks passed: {_checks}");
                 await Finish();return;
             }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), "walkable-caves-only") >= 0)
+            {
+                _mode="walkable-caves";var evidence=CaveWalkableNetworkChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Walkable cave generation checks passed: {_checks}");
+                await Finish();return;
+            }
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "cave-entrance-admission-only") >= 0)
             {
                 CaveEntranceAdmissionChecks.Run(this,Require);

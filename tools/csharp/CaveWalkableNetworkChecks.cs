@@ -1,0 +1,132 @@
+using Godot;
+using System;
+using System.Linq;
+using PredatorIsle.Caves;
+using A=Godot.Collections.Array;
+using D=Godot.Collections.Dictionary;
+
+namespace PredatorIsle.Checks;
+
+/// <summary>Regression for the live tunnel-first topology and actual walking
+/// geometry, independent of the legacy erosion counterfactual survey.</summary>
+internal static class CaveWalkableNetworkChecks
+{
+    internal static D Run(Action<bool,string> require)
+    {
+        int admitted=0,flat=0,sloped=0,walkable=0,collapses=0,branches=0,scalarSamples=0;
+        double maxGrade=0;
+        bool meshChecked=false;
+        var evidence=new A();
+        // Fixed seed cohort, not search-until-pass. Include both calm and
+        // mountainous surfaces and explicitly exercise fully flooded terrain.
+        for(int i=0;i<16;i++)
+        {
+            int landscape=i<10?0:i<14?1:2;
+            long seed=73921+i*7919;
+            double H(double x,double z)=>landscape switch
+            {
+                0=>120,
+                1=>280+22*Math.Sin(x*.003)+16*Math.Cos(z*.003),
+                _=>800+120*Math.Sin(x*.002)+90*Math.Cos(z*.002)
+            };
+            var surface=Callable.From<double,double,double>(H);
+            var water=Callable.From<double,double,double>((x,z)=>0);
+            using var network=new CaveNetwork{WalkableTunnelNetworks=true,activity=1,EntrancesPerRegion=3,
+                chamber_variety=true,geological_morphology=true};
+            network.configure(surface,water,seed,-1000);
+            var cell=new Vector2I(i%3-1,i%5-2);
+            var region=network.region(cell);
+            void Verify(bool ok,string message)=>require(ok,$"Walkable caves {seed}/{cell}: {message}");
+            if(!region["valid"].AsBool())
+            {
+                Verify(region["entrances"].AsGodotArray().Count==0,"Rejected region still publishes an entrance");
+                Verify(landscape!=0,"Dry flat terrain lost all walkable caves");
+                continue;
+            }
+            admitted++;if(landscape==0)flat++;else sloped++;
+            Verify(region["tunnel_first"].AsBool()&&!region["geology_first"].AsBool(),"Wrong generation mode");
+            var nodes=region["nodes"].AsGodotArray().Select(v=>v.AsGodotDictionary()).ToDictionary(n=>n["id"].AsString());
+            var edges=region["edges"].AsGodotArray().Select(v=>v.AsGodotDictionary()).ToArray();
+            var mouths=edges.Where(e=>e["entrance"].AsBool()).ToArray();
+            var ordinary=edges.Where(e=>!e["entrance"].AsBool()).ToArray();
+            var pits=region["natural_surface_openings"].AsGodotArray();
+            Verify(mouths.Length>=1&&mouths.Length<=network.EntrancesPerRegion,"Missing or excessive walkable mouths");
+            Verify(mouths.Length==region["entrances"].AsGodotArray().Count,"Entrance graph inconsistent");
+            Verify(ordinary.Length>=1,"Entrance leads nowhere");
+            Verify(pits.Count<=1,"Region has multiple collapse openings");
+            CaveGenerationQualityChecks.CheckMandatoryConnectivity(region,nodes,edges,Verify);
+            walkable+=mouths.Length;collapses+=pits.Count;branches+=ordinary.Length;
+            using var field=new CaveField{maximum_depth=-1000,minimum_roof=network.minimum_roof};
+            Verify(field.compile(new A{region},surface),"Native scalar compilation failed");
+            using var traversal=new CaveTraversalSurface(field,edges,Verify);
+            foreach(var edge in edges)
+            {
+                Verify(edge["geological_path"].AsBool(),"Unprotected mandatory walking route");
+                var points=edge["points"].AsVector3Array();
+                Verify(points.Length>=2,"Empty walking route");
+                for(int j=1;j<points.Length;j++)
+                {
+                    var a=points[j-1];var b=points[j];var delta=b-a;
+                    double horizontal=new Vector2(delta.X,delta.Z).Length();
+                    Verify(horizontal>.01,"Vertical-only walking route");
+                    double grade=Math.Abs(delta.Y)/Math.Max(horizontal,.001);
+                    maxGrade=Math.Max(maxGrade,grade);
+                    Verify(grade<=network.maximum_grade+.001,"Route cannot be traversed in both directions");
+                    int steps=Math.Max(1,(int)Math.Ceiling(delta.Length()/4));
+                    var side=new Vector3(-delta.Z,0,delta.X).Normalized();
+                    for(int k=0;k<=steps;k++)
+                    {
+                        var p=a.Lerp(b,(float)k/steps);
+                        foreach(float lane in new[]{-.4f,0f,.4f})
+                        {
+                            var foot=p+side*lane;
+                            // Test actual player-size air and floor, not just
+                            // whether the graph contains a slope-limited line.
+                            Verify(traversal.Field.sample(foot+Vector3.Up*.6f)<0&&
+                                traversal.Field.sample(foot+Vector3.Up*1.9f)<0,"Blocked walking capsule");
+                            Verify(traversal.Field.sample(foot-Vector3.Up*.75f)>=0,"No floor under walking route");
+                            scalarSamples++;
+                        }
+                    }
+                }
+            }
+            foreach(var raw in pits)
+            {
+                var pit=raw.AsGodotDictionary().Duplicate();pit["region"]=region["id"];
+                Verify(nodes.ContainsKey(pit["return_anchor"].AsString()),"Collapse does not reach a walking anchor");
+                Verify(CaveOpeningFootprint.TryVolumes(pit,new A{region},out var volumes)&&volumes.Length==2,
+                    "Collapse cannot publish its native surface geometry");
+                var p=pit["point"].AsVector3();var floor=nodes[pit["return_anchor"].AsString()]["point"].AsVector3();
+                Verify(field.sample(p-Vector3.Up*2)<0,"Collapse lip is blocked after deformation");
+                Verify(field.sample(floor+Vector3.Up*2)<0,"Collapse chamber is blocked");
+            }
+            if(!meshChecked&&landscape==0)
+            {
+                var selected=new[]{mouths[0],ordinary[0]};
+                evidence.Add(CaveTraversalMeshChecks.Run(traversal.Field,selected,network.maximum_grade,Verify));
+                meshChecked=true;
+            }
+            if(i==0)
+            {
+                // Regeneration after cache loss and unrelated discovery must
+                // produce exactly the same serializable graph.
+                using var reverse=new CaveNetwork{WalkableTunnelNetworks=true,activity=1,EntrancesPerRegion=3,
+                    chamber_variety=true,geological_morphology=true};
+                reverse.configure(surface,water,seed,-1000);
+                reverse.region(cell+Vector2I.Right);
+                Verify(GD.VarToBytes(region).AsSpan().SequenceEqual(GD.VarToBytes(reverse.region(cell))),
+                    "Walking network depends on region discovery order");
+            }
+        }
+        require(flat==10&&sloped>0&&admitted>=11,"Walkable networks disappeared from dry landscapes");
+        require(meshChecked&&scalarSamples>0&&branches>=admitted,"No actual traversable cave geometry tested");
+        require(walkable>=admitted&&collapses<walkable*.35,"Collapse openings dominate normal entrances");
+        using var flooded=new CaveNetwork{WalkableTunnelNetworks=true,activity=1};
+        flooded.configure(Callable.From<double,double,double>((x,z)=>-20),
+            Callable.From<double,double,double>((x,z)=>0),73921,-1000);
+        require(!flooded.region(Vector2I.Zero)["valid"].AsBool(),"Flooded region published an unsafe walking entrance");
+        return new D{["admitted_regions"]=admitted,["flat_regions"]=flat,["sloped_regions"]=sloped,
+            ["walkable_mouths"]=walkable,["collapse_mouths"]=collapses,["interior_routes"]=branches,
+            ["max_centerline_grade"]=maxGrade,["scalar_capsule_samples"]=scalarSamples,["mesh_collision"]=evidence};
+    }
+}

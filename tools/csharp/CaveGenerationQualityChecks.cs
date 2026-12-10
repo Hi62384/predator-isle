@@ -20,6 +20,7 @@ internal static class CaveGenerationQualityChecks
     private const int KnownSyntheticFacetCase=6,KnownWorldFacetCase=7;
     internal static void Run(Action<bool, string> require, bool extended, bool focused=false)
     {
+        if(!focused)CaveWalkableNetworkChecks.Run(require);
         CaveErosionPlanChecks.Run(require);
         CaveSupportClearanceChecks.Run(require);
         CaveGeologicalNavigationChecks.Run(require);
