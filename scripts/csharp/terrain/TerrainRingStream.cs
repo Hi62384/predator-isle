@@ -939,6 +939,7 @@ public sealed class TerrainRingStream : IDisposable
     }
     public int RunningJobs=>jobs.Count+(preparation is not null?1:0)+(independentTask is not null?1:0);
     internal int NumericalJobs=>ConcurrentPublication?jobs.Count:RunningJobs;
+    internal long CompletedJobs=>completedJobs;
     // Read only on the main thread. This enables nonblocking startup
     // collection without walking the requested plan when no result is ready.
     internal bool HasCompletedWork=>jobs.Values.Any(job=>job.Task.IsCompleted)||

@@ -19,6 +19,8 @@ public static class TerrainGpuSamplerChecks
         // otherwise lets collection finalize shared cached C# resource handles.
         using var resources=TerrainGpuPipelineChecks.FixtureResources();
         require(DisplayServer.GetName()!="headless","GPU sampler checks require a rendered Compatibility viewport.");
+        bool softwareVulkan=TerrainGpuSampler.SoftwareVulkanVertexUnsupported(
+            RenderingServer.GetCurrentRenderingMethod(),RenderingServer.GetVideoAdapterName());
         var sampler=new TerrainGpuSampler{RequestTimeoutSeconds=120};host.AddChild(sampler);
         require(sampler.Available,"GPU sampler was not available.");
         var points=new List<Vector2>();
@@ -49,10 +51,21 @@ public static class TerrainGpuSamplerChecks
                 }
                 totalCpuMs+=timer.Elapsed.TotalMilliseconds;
                 timer.Restart();
-                using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(120));
-                var actual=await sampler.SampleAsync(field,samples,timeout.Token);
+                // The first full fragment draw can JIT compile for over
+                // two minutes on loaded software Vulkan runners. Give only
+                // this cold validation draw an explicit extra bounded
+                // allowance; all subsequent requests retain the 120s test
+                // deadline and runtime defaults remain unchanged. The
+                // sampler already owns a deadline: a duplicate caller
+                // cancellation previously hid the actual timeout reason.
+                sampler.RequestTimeoutSeconds=softwareVulkan&&compared==0?
+                    TerrainGpuSampler.MaximumRequestTimeoutSeconds:120;
+                GD.Print($"GPU sampler start seed={seed} profile={profile} deadline={sampler.RequestTimeoutSeconds:F0}s");
+                var actual=await sampler.SampleAsync(field,samples);
                 totalGpuMs+=timer.Elapsed.TotalMilliseconds;gpuTimes.Add(timer.Elapsed.TotalMilliseconds);
-                require(actual is not null,"GPU generation failed: "+sampler.LastFailure);
+                require(actual is not null,
+                    $"GPU generation failed seed={seed} profile={profile} elapsed_ms={timer.Elapsed.TotalMilliseconds:F0} "+
+                    $"readbacks={sampler.Readbacks} completed={sampler.CompletedRequests}: {sampler.LastFailure}");
                 require(actual!.Length==expected.Length,"GPU sample count changed.");
                 double seedValueError=0,seedControlError=0;
                 for(int i=0;i<actual.Length;i++)
@@ -65,6 +78,7 @@ public static class TerrainGpuSamplerChecks
                 maxValueError=Math.Max(maxValueError,seedValueError);maxControlError=Math.Max(maxControlError,seedControlError);
                 GD.Print($"GPU sampler seed={seed} profile={profile} max value error={seedValueError:R}, control={seedControlError:R}");
             }
+            sampler.RequestTimeoutSeconds=120;
             Measurements=new(){["samples"]=samples.Length*6,["scalars_compared"]=compared,["maximum_value_error"]=maxValueError,["maximum_control_error"]=maxControlError,["cpu_sample_ms"]=totalCpuMs,["gpu_request_ms_including_compile_and_frames"]=totalGpuMs,["readback_ms"]=sampler.ReadbackMilliseconds,["readback_bytes"]=sampler.ReadbackBytes,["gpu_request_ms_per_case"]=gpuTimes.ToArray()};
             require(maxValueError<=.01,"GPU grassland heights exceeded the 0.01 m parity budget: "+maxValueError);
             require(maxControlError<=.001,"GPU grassland material controls exceeded the 0.001 parity budget: "+maxControlError);
