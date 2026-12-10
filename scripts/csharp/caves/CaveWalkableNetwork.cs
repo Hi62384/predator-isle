@@ -272,9 +272,10 @@ public partial class CaveNetwork
         var result=new D{["id"]=cell,["center"]=center,["nodes"]=nodes,["edges"]=edges,["entrances"]=entrances,
             ["valid"]=true,["reason"]="",["default_biome_id"]=0,["geology"]=geology,
             ["procedural_growth"]=true,["tunnel_first"]=true,["geology_first"]=false,
+            ["geological_seed"]=seed_id,["geological_stratigraphy"]=true,
             ["geological_volumes"]=volumes,["geological_remnants"]=new A(),["geological_shafts"]=new A(),
             ["natural_surface_openings"]=openings,["return_anchor"]=entrances[0],["geological_components"]=1,
-            ["deepest_world_y"]=nodes.Select(v=>v.AsGodotDictionary()["point"].AsVector3().Y).Min(),
+            ["deepest_world_y"]=edges.SelectMany(v=>v.AsGodotDictionary()["points"].AsVector3Array()).Min(p=>p.Y),
             ["depth_extent_kind"]="walkable_floor_bounds",["pockets"]=new A(),["pocket_passages"]=new A()};
         if(geological_morphology)result["cross_section_style"]=geology;
         LastGenerationProfile=new D{["region"]=cell,["walkable_nodes"]=nodes.Count,["walkable_edges"]=edges.Count,

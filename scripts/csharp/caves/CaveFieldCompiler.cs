@@ -107,7 +107,7 @@ internal static class CaveFieldCompiler
             if (f.BiomeFields.Count > 0 && family is 6 or 7) f._biome_locks[region["id"]] = true;
             int style = Int(region, "cross_section_style");
             bool geological = Flag(region,"geology_first");
-            if(geological)
+            if(geological || Flag(region,"tunnel_first"))
             {
                 if(!region.TryGetValue("geological_seed",out var seedValue) || seedValue.VariantType!=Variant.Type.Int)return Failed();
                 long seed=seedValue.AsInt64();
@@ -135,7 +135,7 @@ internal static class CaveFieldCompiler
                 var volume=raw.AsGodotDictionary();string parent=Text(volume,"parent");
                 if(!f.append_feature(volume["a"].AsVector3(),volume["b"].AsVector3(),
                     new Vector2((float)Num(volume,"radius"),(float)Num(volume,"height")),
-                    Int(volume,"kind"),(geological || Int(volume,"kind")==0)?style+8:style))return Failed();
+                    Int(volume,"kind"),(geological || Int(volume,"kind")==0 || Int(volume,"kind")==7)?style+8:style))return Failed();
                 if(volume.ContainsKey("section_bed"))
                 {
                     if(!volume.ContainsKey("section_fault") || !volume.ContainsKey("section_limits"))return Failed();
