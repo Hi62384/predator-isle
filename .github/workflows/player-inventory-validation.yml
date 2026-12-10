@@ -2,12 +2,14 @@ name: Player inventory and movement validation
 
 on:
   push:
-    branches: [dev/player-inventory-ui, dev/first-person-hands]
+    branches: [dev/player-inventory-ui, dev/first-person-hands, dev/realistic-hand-assets]
     paths:
       - 'scripts/csharp/**'
       - 'tools/csharp/**'
       - 'tools/csharp-runner/**'
       - 'scenes/**'
+      - 'assets/player/hands/**'
+      - 'shaders/first_person_skin.gdshader'
       - 'project.godot'
       - 'PredatorIsle.csproj'
       - '.github/workflows/player-inventory-validation.yml'
@@ -57,7 +59,7 @@ jobs:
         timeout-minutes: 5
         run: dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- player-movement player-world-startup
       - name: Render first-person hands and verify near-wall depth
-        if: github.ref_name == 'dev/first-person-hands'
+        if: github.ref_name == 'dev/first-person-hands' || github.ref_name == 'dev/realistic-hand-assets'
         timeout-minutes: 3
         run: |
           set -o pipefail
