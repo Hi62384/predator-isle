@@ -303,49 +303,49 @@
   "buffers": [
     {
       "uri": "left.bin",
-      "byteLength": 565924
+      "byteLength": 521656
     }
   ],
   "bufferViews": [
     {
       "buffer": 0,
       "byteOffset": 0,
-      "byteLength": 107244,
+      "byteLength": 98712,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 107244,
-      "byteLength": 107244,
+      "byteOffset": 98712,
+      "byteLength": 98712,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 214488,
-      "byteLength": 71496,
+      "byteOffset": 197424,
+      "byteLength": 65808,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 285984,
-      "byteLength": 35748,
+      "byteOffset": 263232,
+      "byteLength": 32904,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 321732,
-      "byteLength": 142992,
+      "byteOffset": 296136,
+      "byteLength": 131616,
       "target": 34962
     },
     {
       "buffer": 0,
-      "byteOffset": 464724,
-      "byteLength": 99792,
+      "byteOffset": 427752,
+      "byteLength": 92496,
       "target": 34963
     },
     {
       "buffer": 0,
-      "byteOffset": 564516,
+      "byteOffset": 520248,
       "byteLength": 1408
     }
   ],
@@ -353,12 +353,12 @@
     {
       "bufferView": 0,
       "componentType": 5126,
-      "count": 8937,
+      "count": 8226,
       "type": "VEC3",
       "min": [
-        -0.6177412867546082,
-        -0.9040150046348572,
-        -0.37284255027770996
+        -0.06848501414060593,
+        -0.06973344832658768,
+        -0.2001909762620926
       ],
       "max": [
         0.15903961658477783,
@@ -369,31 +369,31 @@
     {
       "bufferView": 1,
       "componentType": 5126,
-      "count": 8937,
+      "count": 8226,
       "type": "VEC3"
     },
     {
       "bufferView": 2,
       "componentType": 5126,
-      "count": 8937,
+      "count": 8226,
       "type": "VEC2"
     },
     {
       "bufferView": 3,
       "componentType": 5121,
-      "count": 8937,
+      "count": 8226,
       "type": "VEC4"
     },
     {
       "bufferView": 4,
       "componentType": 5126,
-      "count": 8937,
+      "count": 8226,
       "type": "VEC4"
     },
     {
       "bufferView": 5,
       "componentType": 5123,
-      "count": 49896,
+      "count": 46248,
       "type": "SCALAR"
     },
     {
@@ -422,7 +422,7 @@
   ],
   "images": [
     {
-      "uri": "skin_albedo.png"
+      "uri": "left_albedo.png"
     }
   ]
 }
