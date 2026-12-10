@@ -46,9 +46,8 @@ internal static class OceanSurfaceChecks
         ChunkTerrain.ApplyOceanAppearance(material,settings,false);
     }
 
-    internal static async Task<D> Run(Node host,Action<bool,string> require)
+    private static void CheckShorePlanner(Action<bool,string> require)
     {
-        require(DisplayServer.GetName()!="headless","Ocean surface check needs rendered pixels.");
         // Exercise the exact planner used by the live streamed ocean.
         var plan=new OceanShorePlan();
         static float? Slope(Vector2 p)=>-1.8f-p.X*.21255656f;
@@ -70,6 +69,30 @@ internal static class OceanSurfaceChecks
         require(plan.Count==0,"Unpublished terrain emitted shoreline breakers.");
         require(OceanShoreRenderer.MaxSheetTriangles==3584&&OceanShoreRenderer.MaxSprayTriangles==576,
             "Breaker/spray geometry exceeded its fixed visual budget.");
+        // Exact triangular interpolation on a nonplanar quad is not the
+        // same as bilinear interpolation. Shore effects must use the actual
+        // published surface rather than invent a smoother seabed.
+        var topology=new TerrainRingTopology();
+        var grid=topology.Get(1,false,TerrainRingLayout.Mask.None);
+        var patch=new TerrainRingLayout.Patch(new Vector3I(-1,0,0),4,TerrainRingLayout.Mask.None);
+        using var arrays=new Godot.Collections.Array();
+        var data=new TerrainRingMeshGeometry.Data(patch,grid,arrays,Array.Empty<byte>(),0,0,0,Array.Empty<byte>(),0)
+        {
+            Products=new TerrainVertexProducts(new[]{new Vector3(0,0,0),new Vector3(4,2,0),
+                new Vector3(0,4,4),new Vector3(4,10,4)},
+                Array.Empty<Vector3>(),Array.Empty<Color>(),Array.Empty<Vector2>(),Array.Empty<Vector2>(),
+                Array.Empty<float>(),Array.Empty<float>(),Array.Empty<float>(),Array.Empty<float>())
+        };
+        require(OceanShorePlan.TryHeight(data,new Vector2(-3,1),out float lower)&&Math.Abs(lower-1.5f)<.0001f&&
+            OceanShorePlan.TryHeight(data,new Vector2(-1,3),out float upper)&&Math.Abs(upper-7f)<.0001f&&
+            !OceanShorePlan.TryHeight(data,new Vector2(0,2),out _),
+            "Shore planner did not follow the exact published ground triangles or tile bounds.");
+    }
+
+    internal static async Task<D> Run(Node host,Action<bool,string> require)
+    {
+        require(DisplayServer.GetName()!="headless","Ocean surface check needs rendered pixels.");
+        CheckShorePlanner(require);
         using var coastShader=GD.Load<Shader>("res://shaders/coastal_ocean.gdshader");
         using var openShader=GD.Load<Shader>("res://shaders/ocean.gdshader");
         using var coast=new ShaderMaterial{Shader=coastShader};
@@ -372,7 +395,7 @@ internal static class OceanSurfaceChecks
             // Exercise the real screen-color variant using a visibly marked
             // opaque bed. A strength toggle isolates the refractive composite
             // from wave geometry, foam and lighting changes.
-            D refractionMeasurements=new();
+            using var refractionMeasurements=new D();
             using var refractedShader=GD.Load<Shader>("res://shaders/coastal_ocean_refracted.gdshader");
             using var refracted=new ShaderMaterial{Shader=refractedShader};
             var detailTexture=ChunkTerrain.BindOceanDetail(refracted);
@@ -456,7 +479,7 @@ internal static class OceanSurfaceChecks
             coast.SetShaderParameter("coast_foam_strength",.9f);
             using var flatShore=await Capture();
             var effects=new OceanShoreRenderer(viewport,coast,true);
-            D breakerMeasurements=new();
+            using var breakerMeasurements=new D();
             try
             {
                 var anchors=new[]{new OceanShorePlan.Anchor(new Vector2(-2.6f,-5.4f),Vector2.Left,7.3f,.9f,0),

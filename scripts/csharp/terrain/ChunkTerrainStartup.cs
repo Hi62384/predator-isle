@@ -177,16 +177,10 @@ public partial class ChunkTerrain
             UseOceanRefraction(eye.Y-(float)water_level,active)?oceanRefractedMaterial:oceanBaseMaterial;
         if(plane.Material==selected)return;
         selected.SetShaderParameter("ocean_span",plane.SubdivideWidth>0?plane.Size.X:0f);
-        // The active material receives every atomic cave mask publication.
-        // Before exchanging variants, copy the latest complete mask (or
-        // explicitly clear it), never reveal an obsolete cave exclusion.
-        if(oceanPublishedCells.Count>0&&oceanLandTexture is not null&&oceanLookupTexture is not null)
-        {
-            selected.SetShaderParameter("cave_ground_height",oceanLandTexture);
-            selected.SetShaderParameter("cave_ground_lookup",oceanLookupTexture);
-            selected.SetShaderParameter("cave_ground_lookup_size",oceanLookupTexture.GetWidth());
-        }
-        else selected.SetShaderParameter("cave_ground_lookup_size",0);
+        // Before exchanging variants, bind the latest complete mask (or
+        // clear it). Both materials normally share the current atlas.
+        SetOceanExclusion(selected,oceanLandTexture,oceanLookupTexture,
+            oceanPublishedCells.Count>0&&oceanLookupTexture is not null?oceanLookupTexture.GetWidth():0);
         plane.Material=selected;
     }
     // Preserve existing custom Water colors; opt into the literal old palette

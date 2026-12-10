@@ -11,8 +11,14 @@ public partial class ChunkTerrain
     private Vector2 oceanShoreLastFocus=Vector2.Inf;
     private bool BlockedOceanShore(Vector2 point)
     {
-        var cell=new Vector2I(Mathf.FloorToInt(point.X/64f),Mathf.FloorToInt(point.Y/64f));
-        return oceanPublishedCells.Contains(cell);
+        if(oceanPublishedCells.Count==0)return false;
+        // Expand the point by the maximum local sheet/spray excursion.
+        // Even a diagonal corner of an excluded 64m cell stays clear.
+        int x0=Mathf.FloorToInt((point.X-6f)/64f),x1=Mathf.FloorToInt((point.X+6f)/64f);
+        int z0=Mathf.FloorToInt((point.Y-6f)/64f),z1=Mathf.FloorToInt((point.Y+6f)/64f);
+        for(int z=z0;z<=z1;z++)for(int x=x0;x<=x1;x++)
+            if(oceanPublishedCells.Contains(new Vector2I(x,z)))return true;
+        return false;
     }
     private float? PublishedOceanHeight(Vector2 point)
     {
@@ -24,7 +30,10 @@ public partial class ChunkTerrain
     }
     private void InvalidateOceanShoreEffects()
     {
-        oceanShoreRenderer?.Hide();oceanShoreNextScan=0;oceanShoreLastFocus=Vector2.Inf;
+        // Hide immediately, but keep the admission deadline. A rapid
+        // camera teleport or successive cave publications cannot bypass
+        // the strict two-scans-per-second limit.
+        oceanShoreRenderer?.Hide();oceanShoreLastFocus=Vector2.Inf;
     }
     private void UpdateOceanShoreEffects(Vector3 eye)
     {

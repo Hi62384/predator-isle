@@ -13,7 +13,7 @@ void vertex(){
     float birth=mix(.47,.66,UV2.y);
     float life=mix(.43,.94,UV2.x);
     float age=clamp((phase-birth)*BREAKER_PERIOD,0.0,life);
-    float active=step(birth,phase)*(1.0-step(life,(phase-birth)*BREAKER_PERIOD));
+    float live_drop=step(birth,phase)*(1.0-step(life,(phase-birth)*BREAKER_PERIOD));
     float q=age/life;
     float along=mix(-.40,.40,UV2.x);
     float emitted_time=t-age;
@@ -30,11 +30,11 @@ void vertex(){
     radius=mix(radius,.13+.11*q,droplet_mist);
     float fade=breaker_eye_fade(anchor,CAMERA_POSITION_WORLD)*
         (1.0-smoothstep(18.0,30.0,length(anchor.xz-CAMERA_POSITION_WORLD.xz)));
-    droplet_alpha=active*fade*smoothstep(.015,.16,q)*(1.0-smoothstep(.48,1.0,q))*
+    droplet_alpha=live_drop*fade*smoothstep(.015,.16,q)*(1.0-smoothstep(.48,1.0,q))*
         smoothstep(.04,.2,wave_height)*mix(.83,.18,droplet_mist);
     // The same two triangles form a view-facing drop at every instance.
     vec3 view_center=(VIEW_MATRIX*vec4(center,1.0)).xyz;
-    VERTEX=view_center+vec3(VERTEX.xy*radius*active,0.0);
+    VERTEX=view_center+vec3(VERTEX.xy*radius*live_drop,0.0);
     NORMAL=vec3(0.0,0.0,1.0);
 }
 void fragment(){

@@ -27,7 +27,8 @@ void vertex(){
     vec2 next=breaker_profile(min(1.0,UV.y+.003),local_phase,INSTANCE_CUSTOM.y);
     vec2 prev=breaker_profile(max(0.0,UV.y-.003),local_phase,INSTANCE_CUSTOM.y);
     vec2 tangent=next-prev;
-    NORMAL=normalize(vec3(0.0,max(abs(tangent.x)+abs(tangent.y),.00001)>0.0?tangent.x:1.0,-tangent.y*taper)+vec3(0.0,.00001,0.0));
+    vec3 profile_normal=vec3(0.0,tangent.x,-tangent.y*taper);
+    NORMAL=dot(profile_normal,profile_normal)>.00000001?normalize(profile_normal):vec3(0.0,1.0,0.0);
     breaker_world=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
     float fade=breaker_eye_fade(anchor,CAMERA_POSITION_WORLD);
     breaker_alpha=breaker_activity(phase)*taper*fade*smoothstep(.02,.21,UV.y)*

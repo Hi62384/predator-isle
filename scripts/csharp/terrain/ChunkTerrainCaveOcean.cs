@@ -82,6 +82,33 @@ public partial class ChunkTerrain
         return Array.Empty<int>();
     }
 
+    private static void SetOceanExclusion(ShaderMaterial material,ImageTexture? height,
+        ImageTexture? lookup,int size)
+    {
+        if(size>0&&height is not null&&lookup is not null)
+        {
+            material.SetShaderParameter("cave_ground_height",height);
+            material.SetShaderParameter("cave_ground_lookup",lookup);
+            material.SetShaderParameter("cave_ground_lookup_size",size);
+        }
+        else
+        {
+            material.SetShaderParameter("cave_ground_lookup_size",0);
+            material.SetShaderParameter("cave_ground_height",default(Variant));
+            material.SetShaderParameter("cave_ground_lookup",default(Variant));
+        }
+    }
+    private void PublishOceanExclusion(ShaderMaterial current,ImageTexture? height,ImageTexture? lookup,int size)
+    {
+        SetOceanExclusion(current,height,lookup,size);
+        // Both variants own the same current atlas. The inactive shader
+        // must not retain an older, potentially large native texture.
+        if(oceanBaseMaterial is not null&&oceanBaseMaterial!=current)
+            SetOceanExclusion(oceanBaseMaterial,height,lookup,size);
+        if(oceanRefractedMaterial is not null&&oceanRefractedMaterial!=current)
+            SetOceanExclusion(oceanRefractedMaterial,height,lookup,size);
+    }
+
     internal bool PrepareCaveOceanMask(D requested)
     {
         if(authority_only || _water?.Mesh is not PlaneMesh plane || plane.Material is not ShaderMaterial material)
@@ -161,9 +188,7 @@ public partial class ChunkTerrain
         // Retire nearby breaker/spray overlays before a new cave mouth
         // can be exposed. The next bounded contour scan excludes its cells.
         InvalidateOceanShoreEffects();
-        material.SetShaderParameter("cave_ground_height",texture);
-        material.SetShaderParameter("cave_ground_lookup",lookupTexture);
-        material.SetShaderParameter("cave_ground_lookup_size",table.Length);
+        PublishOceanExclusion(material,texture,lookupTexture,table.Length);
         // Publish all uniforms in this main-thread call before the matching
         // entrance transaction can expose its cut.
         oceanLand=next;oceanLandTexture=texture;oceanLookup=lookup;oceanLookupTexture=lookupTexture;
@@ -191,7 +216,7 @@ public partial class ChunkTerrain
         }
         if(oceanCavePending.Count>0||oceanPublishedCells.Count==0)return;
         if(_water?.Mesh is PlaneMesh plane&&plane.Material is ShaderMaterial material)
-            material.SetShaderParameter("cave_ground_lookup_size",0);
+            PublishOceanExclusion(material,null,null,0);
         InvalidateOceanShoreEffects();
         oceanPublishedCells.Clear();oceanCaveSlots.Clear();LastCaveOceanTilesWritten=0;oceanLand=null;oceanLandTexture=null;oceanLookup=null;oceanLookupTexture=null;
     }

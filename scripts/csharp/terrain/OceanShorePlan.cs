@@ -72,9 +72,9 @@ internal sealed class OceanShorePlan
             // Check the whole bounded sheet/spray footprint. No effect is
             // allowed in excluded cave columns or unsupported terrain.
             bool valid=true;
-            foreach(float along in new[]{-4f,0f,4f})
+            for(int along=-1;along<=1;along++)
             {
-                Vector2 line=center+tangent*along;
+                Vector2 line=center+tangent*(along*4f);
                 float offshore=Sample(line-normal*4.5f),shore=Sample(line+normal*4.5f);
                 float middle=Sample(line);
                 if(!float.IsFinite(offshore)||!float.IsFinite(shore)||!float.IsFinite(middle)||

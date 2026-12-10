@@ -21,6 +21,10 @@ internal sealed class OceanShoreRenderer
     private readonly MultiMeshInstance3D? sprayNode;
     private readonly ShaderMaterial sheetMaterial;
     private readonly ShaderMaterial? sprayMaterial;
+    private readonly OceanShorePlan.Anchor[] published=new OceanShorePlan.Anchor[OceanShorePlan.MaximumSegments];
+    private int publishedCount;
+    private Vector2 publishedOrigin=Vector2.Inf;
+    private float publishedSea=float.NaN;
     internal Node3D Root=>root;
     internal int ActiveSegments=>sheets.VisibleInstanceCount;
     internal int ActiveSpraySprites=>spray is not null&&sprayNode is {Visible:true}?spray.VisibleInstanceCount*DropletsPerSegment:0;
@@ -66,10 +70,13 @@ internal sealed class OceanShoreRenderer
     {
         int count=Math.Min(anchors.Length,OceanShorePlan.MaximumSegments);
         if(count==0){Hide();return;}
-        root.GlobalPosition=new Vector3(origin.X,sea,origin.Y);
+        bool originChanged=origin!=publishedOrigin||sea!=publishedSea;
+        if(originChanged)root.GlobalPosition=new Vector3(origin.X,sea,origin.Y);
         for(int i=0;i<count;i++)
         {
             var a=anchors[i];
+            if(!originChanged&&i<publishedCount&&published[i]==a)continue;
+            published[i]=a;
             var shore=new Vector3(a.Shoreward.X,0,a.Shoreward.Y);
             var tangent=new Vector3(a.Shoreward.Y,0,-a.Shoreward.X)*a.Width;
             var local=a.Position-origin;
@@ -79,8 +86,9 @@ internal sealed class OceanShoreRenderer
             if(spray is not null)
             {spray.SetInstanceTransform(i,transform);spray.SetInstanceCustomData(i,parameters);}
         }
-        sheets.VisibleInstanceCount=count;
-        if(spray is not null)spray.VisibleInstanceCount=count;
+        publishedOrigin=origin;publishedSea=sea;publishedCount=count;
+        if(sheets.VisibleInstanceCount!=count)sheets.VisibleInstanceCount=count;
+        if(spray is not null&&spray.VisibleInstanceCount!=count)spray.VisibleInstanceCount=count;
         if(!root.Visible)root.Show();
     }
     internal void Hide()
