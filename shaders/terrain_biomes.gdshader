@@ -1,6 +1,14 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://shaders/terrain_material_sampling.gdshaderinc"
+#if CURRENT_RENDERER != RENDERER_COMPATIBILITY
+global uniform vec4 predator_sky_weather;
+global uniform vec2 predator_sky_drift;
+global uniform vec3 predator_sky_sun;
+global uniform float predator_sky_quality;
+global uniform bool predator_cloud_shadows_enabled;
+#include "res://shaders/predator_cloud_optics.gdshaderinc"
+#endif
 uniform sampler2DArray palette_color : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray palette_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2DArray cliff_ambient_normals : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -980,6 +988,20 @@ if(.001<jungle_control.z && coast_control.x<=.999 && dot(extension_weights_a,vec
   if(debug_view>=200 && debug_view<=211){ALBEDO=vec3(0);EMISSION=beach_debug(n,mapped,cm);SPECULAR=0.0;}
  }
 
+ // A single prefiltered, advected column sample attenuates direct lighting
+ // and ambient occlusion only in ordinary rendered terrain. The material
+ // albedo and diagnostic emissions remain unchanged. Compatibility's
+ // sampler-constrained terrain variants retain the weather light multiplier.
+#if CURRENT_RENDERER != RENDERER_COMPATIBILITY
+ if(predator_cloud_shadows_enabled && predator_sky_quality>=0.5 &&
+    debug_view==0 && cliff_normal_debug==0 && diagnostic_surface==0 &&
+    world_position.y>=-2.0) {
+  float cloud_visibility=projected_cloud_transmission(world_position*0.001,
+      normalize(predator_sky_sun),predator_sky_weather,1.6);
+  AO=mix(1.0,cloud_visibility,0.48);
+  AO_LIGHT_AFFECT=1.0;
+ }
+#endif
  // Overlay blending must not restore physical lighting to emitted-value views.
  // Keep physical shading and both normal-off modes unchanged.
  if(debug_view==3 || debug_view==4 || debug_view==8 || (debug_view>=260 && debug_view<=264)){ALBEDO=vec3(0);ROUGHNESS=1.0;SPECULAR=0.0;}

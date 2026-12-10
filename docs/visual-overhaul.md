@@ -16,9 +16,7 @@ shader and controls (both 1280x720 and 1536x1024 inventory layouts) and
 exercise the original movement/input regressions. Image quality and GPU
 frame times still require visual review on real hardware.
 
-The day/night graphics change is a separate ongoing branch. The new shader
-include takes the solar direction and quality budget explicitly, to allow
-reuse from that branch without modifying its celestial timeline or night
-sky. If integrating the branches, retain its stars, moon, meteors and
-dynamic sun uniforms, declare sky_cloud_shafts, replace its old cloud layer
-and solar disk with the shared helper functions, and rerun both workflows.
+The day/night graphics integration retains the daylight cloud model, dynamic sun,
+night stars, moon and meteors. Graphics quality controls the same shared cloud
+budget, and ESC settings coexist with Tab inventory and the first-person hands.
+The combined branch reruns sky, movement, inventory and terrain regressions.

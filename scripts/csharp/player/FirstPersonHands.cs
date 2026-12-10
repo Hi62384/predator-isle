@@ -139,7 +139,7 @@ public partial class FirstPersonHands : Node3D
 
     public override void _Process(double delta)
     {
-        bool display = camera.Current && !camera.Flying && !camera.AwaitingGround && !camera.InventoryOpen;
+        bool display = camera.Current && !camera.Flying && !camera.AwaitingGround && !camera.ModalOpen;
         if (Visible != display) Visible = display;
         if (!display) return;
         float speed = new Vector2(body.Velocity.X, body.Velocity.Z).Length();

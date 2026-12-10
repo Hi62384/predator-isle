@@ -20,6 +20,9 @@ internal static class CaveGenerationQualityChecks
     private const int KnownSyntheticFacetCase=6,KnownWorldFacetCase=7;
     internal static void Run(Action<bool, string> require, bool extended, bool focused=false)
     {
+        // This survey does not enter a terrain scene. Register the same
+        // script handles as production before the extended GC-heavy cohort.
+        PredatorIsle.Terrain.TerrainWorkerScripts.Prepare();
         CaveErosionPlanChecks.Run(require);
         CaveSupportClearanceChecks.Run(require);
         CaveGeologicalNavigationChecks.Run(require);

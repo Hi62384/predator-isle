@@ -15,6 +15,16 @@ on:
       - 'project.godot'
       - 'PredatorIsle.csproj'
       - '.github/workflows/player-inventory-validation.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'scripts/csharp/player/**'
+      - 'scripts/csharp/rendering/Graphics*.cs'
+      - 'assets/player/hands/**'
+      - 'shaders/first_person_skin.gdshader'
+      - 'tools/csharp/PlayerMovementCheck.cs'
+      - 'scenes/main.tscn'
+      - '.github/workflows/player-inventory-validation.yml'
   workflow_dispatch:
 
 permissions:
@@ -61,7 +71,7 @@ jobs:
         timeout-minutes: 5
         run: dotnet run --project tools/csharp-runner/PredatorIsle.Checks.csproj --no-build -- player-movement player-world-startup
       - name: Render first-person hands and verify near-wall depth
-        if: github.ref_name == 'dev/first-person-hands' || github.ref_name == 'dev/realistic-hand-assets' || github.ref_name == 'main'
+        if: github.ref_name == 'dev/first-person-hands' || github.ref_name == 'dev/realistic-hand-assets' || github.ref_name == 'main' || github.event_name == 'pull_request'
         timeout-minutes: 3
         run: |
           set -o pipefail
@@ -70,7 +80,7 @@ jobs:
           grep -q 'player-hands-visual: PASS' data/first-person-hands/render.log
           if grep -E 'ERROR:|Assertion failed|Parse Error|Shader compilation failed' data/first-person-hands/render.log | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
       - name: Render the inventory at desktop and taller aspect ratios
-        if: github.ref_name == 'dev/sky-inventory-visual-overhaul' || github.ref_name == 'dev/realistic-hand-assets' || github.ref_name == 'main'
+        if: github.ref_name == 'dev/sky-inventory-visual-overhaul' || github.ref_name == 'dev/realistic-hand-assets' || github.ref_name == 'main' || github.event_name == 'pull_request'
         timeout-minutes: 4
         run: |
           set -o pipefail
