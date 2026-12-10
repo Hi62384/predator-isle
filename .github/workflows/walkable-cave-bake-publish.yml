@@ -11,6 +11,7 @@ on:
       - 'scripts/csharp/caves/CaveFieldCompiler.cs'
       - 'scripts/csharp/caves/CaveWorkload.cs'
       - 'scripts/csharp/terrain/TerrainWorldIdentity.cs'
+      - 'tools/csharp/CaveWorkloadChecks.cs'
 permissions:
   contents: read
 concurrency:
