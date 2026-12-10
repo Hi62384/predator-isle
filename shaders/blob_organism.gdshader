@@ -38,7 +38,7 @@ void vertex() {
 	tissue_strain=rest_pose?0.0:mix(strain[int(min(floor(chamber),1.0))],strain[int(min(floor(chamber)+1.0,2.0))],fract(chamber));
 	debug_band = sin(atan(rest.z / body_radii.z, rest.y / body_radii.y) * 6.0) * 0.5 + 0.5;
 	vec3 deformed=deform_vertex(rest,CUSTOM1,CUSTOM2,CUSTOM0);
-	NORMAL=deform_normal(rest,NORMAL,CUSTOM1,CUSTOM2);
+	NORMAL=deform_normal(rest,NORMAL,CUSTOM1,CUSTOM2,CUSTOM0);
 	strain_heat=0.0;
 	if(debug_strain){
 		float e=.005;

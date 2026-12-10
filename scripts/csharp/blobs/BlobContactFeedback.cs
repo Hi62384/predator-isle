@@ -48,7 +48,7 @@ internal sealed class BlobContactFeedback
     {
         if(DisplayServer.GetName()=="headless")return null;
         bool near=actor.Visible&&distance<(cloud is null?24:32);
-        if(!near||!actor.effects_enabled)Release();
+        if(!near||!actor.effects_enabled||actor.rest_pose_enabled)Release();
         if(!near||!Running)
         {
             // Pausing and seeking cannot replay a backlog of footfalls.

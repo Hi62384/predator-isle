@@ -30,7 +30,7 @@ public partial class BlobDeformationBindings : RefCounted
             groupIds[f["id"]]=groups.Count;
             groups.Add(new D{["feature_id"]=f["id"],["center"]=f["center"],["radii"]=radii,["direction"]=direction,["stiffness"]=stiffness,["protected"]=protect,["minimum_scale"]=stiffness>.8?.91:.74,["circulation_gain"]=protect?0.0:1.0,["tissue"]=tissue});
         }
-        foreach(string kind in new[]{"muscular_limb","jointed_limb","major_vine","vestigial_limb","sensory_stalk","sensory_sprout","membrane_support"})foreach(var value in features)
+        foreach(string kind in new[]{"membrane_support","muscular_limb","jointed_limb","major_vine","vestigial_limb","sensory_stalk","sensory_sprout"})foreach(var value in features)
         {
             var f=value.AsGodotDictionary();if(Text(f,"feature_type")!=kind||chains.Count>=MAX_CHAINS||Flag(f,"omitted"))continue;
             var points=new A();foreach(var p in f["points"].AsGodotArray()){var v=p.AsVector3();points.Add(new A{v.X,v.Y,v.Z});}
@@ -69,7 +69,11 @@ public partial class BlobDeformationBindings : RefCounted
         }
         var anchors=mesh["anchors"].AsFloat32Array();
         var parameters=mesh.TryGetValue("sheet_params",out var sheetParameters)?sheetParameters.AsVector2Array():Array.Empty<Vector2>();
+        var sheetOffsets=mesh.TryGetValue("sheet_offsets",out var sheetData)?sheetData.AsVector2Array():Array.Empty<Vector2>();var mechanics=mesh["mechanics"].AsFloat32Array();
         var rests=chains.Select(v=>v.AsGodotDictionary()["rest"].AsVector3Array()).ToArray();var normals=rests.Select(r=>Frames.normals(r)).ToArray();
+        var feature=features[featureId].AsGodotDictionary();float freeLength=0;
+        if(feature.TryGetValue("flexibility",out var flexibility)&&flexibility.AsDouble()>.05&&feature.ContainsKey("points"))
+        {var points=feature["points"].AsGodotArray();for(int j=1;j<points.Count;j++)freeLength+=points[j-1].AsVector3().DistanceTo(points[j].AsVector3());}
         for(int i=0;i<vertices.Length;i++)
         {
             int owner=featureId>=0?featureId:owners[i],at=i*4;var f=features[owner].AsGodotDictionary();binds[at]=ancestor(owner,features,groups)+1;binds[at+2]=.4f;
@@ -85,17 +89,30 @@ public partial class BlobDeformationBindings : RefCounted
             if(Flag(f,"sheet"))
             {
                 var ids=f["support_ids"].AsGodotArray();int a=chainIds.TryGetValue(ids[0],out var av)?av.AsInt32():-1,b=chainIds.TryGetValue(ids[1],out var bv)?bv.AsInt32():-1;
-                int rows=f["sheet_rows"].AsInt32(),columns=f["sheet_columns"].AsInt32(),surface=(rows+1)*(columns+1),row=(i%surface)/(columns+1);
-                chainBinds[at]=a+1;chainBinds[at+1]=parameters[i].X;chainBinds[at+2]=b+1;chainBinds[at+3]=parameters[i].Y;binds[at+2]=-1;
-                anchors[at]=(float)(f["thickness"].AsDouble()*(i<surface?1:-1));anchors[at+1]=(float)((f.TryGetValue("sag",out var sag)?sag.AsDouble():.01)*Math.Sin((double)row/rows*Math.PI));
+                // A partially allocated sheet cannot be skinned to one support.
+                // Retain its valid continuous body deformation instead.
+                if(a>=0&&b>=0&&parameters.Length==vertices.Length&&sheetOffsets.Length==vertices.Length)
+                {
+                    chainBinds[at]=a+1;chainBinds[at+1]=parameters[i].X;chainBinds[at+2]=b+1;chainBinds[at+3]=parameters[i].Y;binds[at+2]=-1;
+                    anchors[at]=sheetOffsets[i].X;anchors[at+1]=sheetOffsets[i].Y;anchors[at+2]=0;anchors[at+3]=0;
+                }
             }
             else if(chain>=0)
             {
                 double t=1;
-                if(chainIds.ContainsKey(owner)){var curve=mesh.TryGetValue("centerline",out var cv)?cv.AsVector3Array():Array.Empty<Vector3>();int sides=mesh.TryGetValue("sides",out var sv)?sv.AsInt32():8;t=i<curve.Length*sides?(double)(i/sides)/(curve.Length-1):i==curve.Length*sides?0:1;}
+                if(chainIds.ContainsKey(owner))t=Math.Clamp(mechanics[at+3],0,1);
                 else if(f.TryGetValue("parent_along",out var along))t=along.AsDouble();
                 else if(!Is(Text(f,"feature_type"),"gripping_digit","gripping_palm","sensory_bulb"))t=closest_parameter(f["center"].AsVector3(),rests[chain]);
                 var offset=Frames.frame(rests[chain],normals[chain],t).Transposed()*(vertices[i]-Frames.point(rests[chain],t));anchors[at]=offset.X;anchors[at+1]=offset.Y;anchors[at+2]=offset.Z;chainBinds[at]=chain+1;chainBinds[at+1]=(float)t;
+            }
+            else if(freeLength>.06f)
+            {
+                // This marker is distinct from sheet (-1) and ordinary body
+                // (.4) bindings. Eye data uses .4, so no collision of layouts.
+                binds[at+2]=.8f;binds[at+1]=freeLength;
+                binds[at+3]=(float)(owner*.61803398875-Math.Floor(owner*.61803398875));
+                var root=f["center"].AsVector3();anchors[at]=root.X;anchors[at+1]=root.Y;anchors[at+2]=root.Z;
+                anchors[at+3]=(float)Math.Clamp(flexibility.AsDouble(),0,.9);
             }
         }
         mesh["binds"]=binds;mesh["chain_binds"]=chainBinds;mesh["anchors"]=anchors;

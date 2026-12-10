@@ -141,7 +141,7 @@ public partial class BlobOrganism : CharacterBody3D
         var camera=GetViewport().GetCamera3D();
         float distance=camera is null?float.PositiveInfinity:camera.GlobalPosition.DistanceTo(GlobalPosition);
         float detail=distance<24?1:distance<65?.48f:0;
-        solver.facial_detail=1-Math.Clamp((distance-32)/45,0,1);
+        solver.facial_detail=1-Math.Clamp((distance-32)/45,0,1);solver.secondary_detail=1-Math.Clamp((distance-32)/55,0,1);
         if(detail!=materialDetail){materialDetail=detail;foreach(var material in materials)material.SetShaderParameter("detail_quality",detail);}
         livingEffects?.Update(distance);
         var contact=contactFeedback?.Update(delta,distance);
@@ -186,7 +186,7 @@ public partial class BlobOrganism : CharacterBody3D
     public Vector3 attachment_position(int featureId)
     {
         var features=anatomy["features"].AsGodotArray();var f=features[featureId].AsGodotDictionary();var ids=Rig["chain_ids"].AsGodotDictionary();int id=featureId;
-        for(int steps=0;id>=0;steps++){if(id>=features.Count||steps>=features.Count)throw new ArgumentException("Anatomical attachments require an acyclic hierarchy.");if(ids.TryGetValue(id,out var chainId)){var c=contacts.chains[chainId.AsInt32()].AsGodotDictionary();var points=c["points"].AsVector3Array();if(id==featureId)return points[0];if(Is(f["feature_type"].AsString(),"sensory_bulb","gripping_digit"))return points[^1];return Frames.point(points,f.TryGetValue("parent_along",out var along)?along.AsDouble():.5);}id=features[id].AsGodotDictionary()["parent"].AsInt32();}return GlobalPosition+Vector3.Up*(float)solver.height+solver.map_point(f["center"].AsVector3());
+        for(int steps=0;id>=0;steps++){if(id>=features.Count||steps>=features.Count)throw new ArgumentException("Anatomical attachments require an acyclic hierarchy.");if(ids.TryGetValue(id,out var chainId)){var c=contacts.chains[chainId.AsInt32()].AsGodotDictionary();var points=c["points"].AsVector3Array();if(id==featureId)return points[0];if(Is(f["feature_type"].AsString(),"sensory_bulb","gripping_digit","gripping_palm"))return points[^1];return Frames.point(points,f.TryGetValue("parent_along",out var along)?along.AsDouble():.5);}id=features[id].AsGodotDictionary()["parent"].AsInt32();}return GlobalPosition+Vector3.Up*(float)solver.height+solver.map_point(f["center"].AsVector3());
     }
     public void set_locomotion(string mode)
     {

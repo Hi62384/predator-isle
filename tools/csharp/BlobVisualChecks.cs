@@ -124,9 +124,17 @@ public partial class BlobVisualChecks : Node
             var level=body[name].AsInt32Array();
             Require(level.Length<=indices.Length&&BlobLocalRefinement.ValidateClosed(vertices,level,normals),"Body LOD is not a valid shared-attribute closed mesh");
         }
+        int chainCount=data["rig"].AsGodotDictionary()["chains"].AsGodotArray().Count;
+        Require(chainCount<=BlobDeformationBindings.MAX_CHAINS,"Generated chain count exceeded the shader allocation");
         foreach(var value in data["appendages"].AsGodotArray())
         {
-            var mesh=value.AsGodotDictionary()["mesh"].AsGodotDictionary();var v=mesh["vertices"].AsVector3Array();var n=mesh["normals"].AsVector3Array();
+            var entry=value.AsGodotDictionary();var mesh=entry["mesh"].AsGodotDictionary();var v=mesh["vertices"].AsVector3Array();var n=mesh["normals"].AsVector3Array();
+            var binds=mesh["binds"].AsFloat32Array();var cb=mesh["chain_binds"].AsFloat32Array();var anchors=mesh["anchors"].AsFloat32Array();
+            Require(binds.Length==v.Length*4&&cb.Length==v.Length*4&&anchors.Length==v.Length*4&&binds.All(float.IsFinite)&&cb.All(float.IsFinite)&&anchors.All(float.IsFinite),"Appendage repair lost per-vertex motion metadata");
+            bool valid=true;
+            for(int i=0;i<v.Length;i++){int j=i*4;if(cb[j]<0||cb[j]>chainCount||cb[j+1]<0||cb[j+1]>1||cb[j+2]<0||cb[j+2]>chainCount||binds[j+2]<-.5f&&(cb[j]<1||cb[j+2]<1))valid=false;}
+            Require(valid,"Appendage references missing or invalid chain support");
+            if(mesh.TryGetValue("sheet_params",out var sheet))Require(sheet.AsVector2Array().Length==v.Length&&mesh["sheet_offsets"].AsVector2Array().Length==v.Length,"Membrane repair lost surface parameters");
             foreach(string name in new[]{"lod_medium","lod_far"})
                 Require(BlobLocalRefinement.ValidateClosed(v,mesh[name].AsInt32Array(),n),"Appendage LOD is invalid");
         }
