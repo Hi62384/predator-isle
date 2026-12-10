@@ -89,8 +89,8 @@ public partial class WorldWeather : Node
         {
             // Wrap whole texture periods. Headless weather advances the same
             // clocks and light state without loading render-only resources.
-            windX = (windX + delta * 0.00115) % 1.0;
-            windY = (windY + delta * 0.00047) % 1.0;
+            windX = (windX + delta * 0.00022) % 1.0;
+            windY = (windY + delta * 0.00009) % 1.0;
             RenderingServer.GlobalShaderParameterSet(Drift, new Vector2((float)windX, (float)windY));
             PublishView();
             meteors.Advance(delta);

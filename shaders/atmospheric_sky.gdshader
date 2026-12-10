@@ -1,5 +1,9 @@
 shader_type sky;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 render_mode disable_fog;
+#else
+render_mode disable_fog, use_half_res_pass;
+#endif
 
 // The main world owns these cheap global parameters. They affect only the
 // background branch; the reflection branch uses its own slowly updated uniform.
@@ -9,7 +13,7 @@ global uniform vec2 predator_sky_drift;
 global uniform vec3 predator_sky_sun;
 global uniform vec4 predator_meteor_head;
 global uniform vec4 predator_meteor_tail;
-global uniform float predator_sky_quality; // 0 economy, 1 balanced, 2 detailed
+global uniform float predator_sky_quality; // 0 economy, 1 balanced, 2 high, 3 ultra
 uniform vec4 radiance_weather = vec4(0.32, 0.2, 0.78, 1.0);
 uniform vec3 sun_direction = vec3(-0.2890356, 0.7880107, 0.5435968);
 uniform bool sky_cloud_shafts = true;
@@ -24,9 +28,10 @@ vec3 air_color(vec3 dir, vec4 weather, vec3 sun_dir, float km) {
     vec3 air=physical_atmosphere(dir,sun_dir,km,weather.y);
     // A sea-level background below the geometric horizon is normally
     // covered by terrain. Blend it smoothly instead of drawing a hard rim.
-    vec3 horizon_air=physical_atmosphere(normalize(vec3(dir.x,0.01,dir.z)+vec3(0.00001,0.0,0.00001)),
-        sun_dir,km,weather.y);
-    air=mix(horizon_air*0.65,air,smoothstep(-0.11,0.025,dir.y));
+    if(dir.y<0.025) {
+        vec3 horizon_air=physical_atmosphere(normalize(vec3(dir.x,0.01,dir.z)+vec3(0.00001,0.0,0.00001)),sun_dir,km,weather.y);
+        air=mix(horizon_air*0.65,air,smoothstep(-0.11,0.025,dir.y));
+    }
     float daylight=smoothstep(-0.19,0.12,sun_dir.y);
     float twilight=(1.0-smoothstep(0.025,0.30,sun_dir.y))*smoothstep(-0.22,-0.01,sun_dir.y);
     air+=vec3(0.17,0.047,0.012)*twilight*pow(1.0-elevation,4.0)*(0.25+0.75*pow(sun_dot,6.0));
@@ -134,12 +139,20 @@ vec3 sky_output(vec3 linear_color) {
 
 void sky() {
     if (AT_CUBEMAP_PASS) {
+        if (AT_HALF_RES_PASS) { COLOR=vec3(0.0); ALPHA=0.0; } else {
         // Incremental low-frequency lighting only; no animated global state.
         vec3 air = air_color(EYEDIR, radiance_weather, sun_direction, 0.0);
         float daylight = smoothstep(-0.19, 0.22, sun_direction.y);
         vec3 overcast = mix(vec3(0.009, 0.014, 0.028), vec3(0.33, 0.39, 0.46) * radiance_weather.w, daylight);
         COLOR = sky_output(mix(air, overcast, radiance_weather.x * radiance_weather.z *
             smoothstep(-0.08, 0.25, EYEDIR.y) * 0.72));
+        }
+#if CURRENT_RENDERER != RENDERER_COMPATIBILITY
+    } else if(AT_HALF_RES_PASS) {
+        vec4 clouds=predator_cloud_layer(EYEDIR,predator_sky_weather,normalize(predator_sky_sun),predator_sky_quality,SCREEN_UV);
+        COLOR=clouds.rgb;
+        ALPHA=clouds.a;
+#endif
     } else {
         vec4 weather = predator_sky_weather;
         vec3 sun_dir = normalize(predator_sky_sun);
@@ -152,6 +165,17 @@ void sky() {
             air += (stars(EYEDIR, sun_dir) * moon_glare + meteor_color(EYEDIR)) * darkness * fade * cloud_dimming;
             air += moon_color(EYEDIR, -sun_dir) * darkness * fade * cloud_dimming;
         }
-        COLOR = sky_output(predator_clouds(air, EYEDIR, weather, sun_dir, predator_sky_quality));
+        vec4 clouds;
+#if CURRENT_RENDERER == RENDERER_COMPATIBILITY
+        clouds=predator_cloud_layer(EYEDIR,weather,sun_dir,predator_sky_quality,SCREEN_UV);
+#else
+        clouds=HALF_RES_COLOR;
+        // Mobile stores sky subpasses with a 0.5 radiance multiplier; the
+        // engine restores RGB but also divides the unscaled alpha by it.
+#if CURRENT_RENDERER == RENDERER_MOBILE
+        clouds.a*=0.5;
+#endif
+#endif
+        COLOR=sky_output(composite_predator_clouds(air,EYEDIR,weather,sun_dir,clouds));
     }
 }

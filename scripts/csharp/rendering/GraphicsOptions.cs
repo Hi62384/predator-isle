@@ -16,7 +16,7 @@ internal readonly record struct GraphicsOptions(float RenderScale, int Aa, int S
         0 => new(.65f, 0, 1, 0, true, false, false, 0, true, 1),
         1 => new(.80f, 1, 2, 1, true, false, false, 0, true, 1),
         2 => new(1f, 2, 2, 2, true, true, false, 0, true, 1),
-        _ => new(1f, 3, 3, 2, true, true, true, 0, true, 1)
+        _ => new(1f, 3, 3, 3, true, true, true, 0, true, 1)
     };
 
     internal GraphicsOptions WithPreset(int index) => Preset(index) with
@@ -39,7 +39,7 @@ internal readonly record struct GraphicsOptions(float RenderScale, int Aa, int S
         RenderScale = float.IsFinite(RenderScale) ? Math.Clamp(RenderScale, .5f, 1f) : .8f,
         Aa = Math.Clamp(Aa, 0, 3),
         Shadows = Math.Clamp(Shadows, 0, 3),
-        Sky = Math.Clamp(Sky, 0, 2),
+        Sky = Math.Clamp(Sky, 0, 3),
         FrameLimit = Array.IndexOf(FrameLimits, FrameLimit) < 0 ? 0 : FrameLimit,
         WindowMode = Math.Clamp(WindowMode, 0, 2)
     };

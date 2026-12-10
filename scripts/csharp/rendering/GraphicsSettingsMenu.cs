@@ -252,7 +252,7 @@ public partial class GraphicsSettingsMenu : CanvasLayer
         shadows = Choice(Row(rows, "Sun & moon shadows", "Higher tiers extend shadow distance and improve cascade coverage."),
             "Shadows", new[] { "Off", "Low · 180 m", "Medium · 500 m", "High · 850 m" }, i => Change(draft with { Shadows = i }));
         sky = Choice(Row(rows, "Sky detail", "Controls cloud sampling and star detail without affecting the day/night clock."),
-            "SkyDetail", new[] { "Economy", "Balanced", "Detailed" }, i => Change(draft with { Sky = i }));
+            "SkyDetail", new[] { "Economy", "Balanced", "High", "Ultra" }, i => Change(draft with { Sky = i }));
         fog = Toggle(Row(rows, "Atmospheric haze", "Distance fog blends terrain into the changing sky."),
             "AtmosphericFog", value => Change(draft with { Fog = value }));
         bloom = Toggle(Row(rows, "Highlight glow", "Subtle bloom for bright sunlight and luminous highlights; extra post-processing."),
