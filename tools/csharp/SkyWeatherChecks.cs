@@ -503,6 +503,21 @@ public partial class SkyWeatherChecks : Node
             RequireVisual(groundDifference>.001,"Ground reference cloud shafts have no measurable effect.");
             skyMaterial.SetShaderParameter("sky_cloud_shafts",true);
 
+            // Native Mobile's two-bit alpha buffer used to quantize cloud
+            // boundaries into four opaque contour levels. Compare the
+            // actual packed low-res alpha to the same full-res ray budget.
+            if(renderer=="mobile")
+            {
+                skyMaterial.SetShaderParameter("sky_debug_cloud_alpha",true);
+                using var packedAlpha=await Capture(viewport,directory+"/MobileCloudAlphaPacked.png");
+                skyMaterial.SetShaderParameter("sky_debug_full_cloud_resolution",true);
+                using var directAlpha=await Capture(viewport,directory+"/MobileCloudAlphaDirect.png");
+                skyMaterial.SetShaderParameter("sky_debug_full_cloud_resolution",false);
+                skyMaterial.SetShaderParameter("sky_debug_cloud_alpha",false);
+                double opacityDifference=Difference(packedAlpha,directAlpha);
+                GD.Print($"Mobile cloud opacity reconstruction difference: {opacityDifference:F5}");
+                RequireVisual(opacityDifference<.035,"Mobile reduced-resolution cloud opacity has visible quantization or reconstruction errors.");
+            }
             // Ground-level, nearly zenith view: the old single-column
             // approximation was especially visible as flat plastic sheets.
             camera.Position=new Vector3(-27,19,39);

@@ -19,6 +19,10 @@ global uniform float predator_sky_quality; // 0 economy, 1 balanced, 2 high, 3 u
 uniform vec4 radiance_weather = vec4(0.32, 0.2, 0.78, 1.0);
 uniform vec3 sun_direction = vec3(-0.2890356, 0.7880107, 0.5435968);
 uniform bool sky_cloud_shafts = true;
+// Diagnostics only, default off; compare identical integration budgets with
+// and without the native low-resolution render target.
+uniform bool sky_debug_cloud_alpha = false;
+uniform bool sky_debug_full_cloud_resolution = false;
 uniform sampler2D cloud_noise : repeat_enable, filter_linear_mipmap, hint_default_black;
 
 #include "res://shaders/predator_atmosphere.gdshaderinc"
@@ -153,6 +157,26 @@ vec3 sky_output(vec3 linear_color) {
 #endif
 }
 
+// Godot 4.6.1 Mobile stores its sky resolution buffers as A2B10G10R10
+// UNORM, so ALPHA has only four representable values. Multiplying the
+// sampled alpha by 0.5 corrects the renderer scale but cannot restore
+// those lost bits. Store opacity in a 10-bit RGB component instead.
+// The cloud radiance has a smooth atmospheric tint: preserve exact luma
+// and red/blue contrast, approximating green between the two. Both
+// quantities are premultiplied, so bilinear upsampling stays valid.
+vec3 pack_mobile_cloud(vec4 cloud) {
+    float y=dot(cloud.rgb,vec3(0.2126,0.7152,0.0722));
+    float rb=clamp(cloud.b-cloud.r,-cloud.a,cloud.a);
+    return vec3(y,0.5*(cloud.a+rb),cloud.a);
+}
+vec4 unpack_mobile_cloud(vec3 packed_cloud) {
+    float alpha=clamp(packed_cloud.b,0.0,1.0);
+    float rb=clamp(2.0*packed_cloud.g-alpha,-alpha,alpha);
+    float red=packed_cloud.r-0.4298*rb;
+    vec3 rgb=max(vec3(red,red+0.5*rb,red+rb),vec3(0.0));
+    return vec4(rgb,alpha);
+}
+
 void sky() {
     if (AT_CUBEMAP_PASS) {
         if (AT_HALF_RES_PASS || AT_QUARTER_RES_PASS) { COLOR=vec3(0.0); ALPHA=0.0; } else {
@@ -166,13 +190,18 @@ void sky() {
 #if CURRENT_RENDERER != RENDERER_COMPATIBILITY
     } else if(AT_HALF_RES_PASS || AT_QUARTER_RES_PASS) {
         // Integrate clouds in exactly one resolution tier.
-        bool active=(AT_QUARTER_RES_PASS && predator_sky_quality<0.5) ||
-            (AT_HALF_RES_PASS && predator_sky_quality>=0.5 && predator_sky_quality<2.5);
+        bool active=!sky_debug_full_cloud_resolution&&((AT_QUARTER_RES_PASS && predator_sky_quality<0.5) ||
+            (AT_HALF_RES_PASS && predator_sky_quality>=0.5 && predator_sky_quality<2.5));
         vec4 clouds=vec4(0.0);
         if(active)clouds=predator_cloud_layer(EYEDIR,predator_sky_weather,
             normalize(predator_sky_sun),predator_sky_quality,SCREEN_UV);
+#if CURRENT_RENDERER == RENDERER_MOBILE
+        COLOR=pack_mobile_cloud(clouds);
+        ALPHA=0.0;
+#else
         COLOR=clouds.rgb;
         ALPHA=clouds.a;
+#endif
 #endif
     } else {
         vec4 weather = predator_sky_weather;
@@ -195,16 +224,18 @@ void sky() {
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
         clouds=predator_cloud_layer(EYEDIR,weather,sun_dir,predator_sky_quality,SCREEN_UV);
 #else
-        if(predator_sky_quality>=2.5) {
+        if(predator_sky_quality>=2.5||sky_debug_full_cloud_resolution) {
             clouds=predator_cloud_layer(EYEDIR,weather,sun_dir,predator_sky_quality,SCREEN_UV);
         } else {
             clouds=predator_sky_quality<0.5?QUARTER_RES_COLOR:HALF_RES_COLOR;
 #if CURRENT_RENDERER == RENDERER_MOBILE
-            // Native Mobile subpass storage scales RGB, not alpha.
-            clouds.a*=0.5;
+            // RGB is already rescaled by the engine when read through
+            // HALF_RES_COLOR / QUARTER_RES_COLOR.
+            clouds=unpack_mobile_cloud(clouds.rgb);
 #endif
         }
 #endif
-        COLOR=sky_output(composite_predator_clouds(air,EYEDIR,weather,sun_dir,clouds));
+        COLOR=sky_debug_cloud_alpha?sky_output(vec3(clamp(clouds.a,0.0,1.0))):
+            sky_output(composite_predator_clouds(air,EYEDIR,weather,sun_dir,clouds));
     }
 }

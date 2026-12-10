@@ -68,9 +68,11 @@ atmospheric_sky_material.tres on entering the scene.
   guttered atlas, erosion channels, a spatial coverage/type map with curl
   distortion, and continuous integer-period wind. The 16km weather tile
   and 2km density tile repeat together (exactly eight density periods).
-  Far columns are smoothly
-  blended with the resolved volume; distant opacity and atmospheric haze
-  use physical distance rather than a clamped horizon projection.
+  Far cloud strata are analytically integrated over their vertical density
+  profile and use a horizontal weather mip matched to the entire ray
+  footprint. Distant opacity and atmospheric haze use physical distance
+  rather than a clamped horizon projection. The base 3D density octave is
+  also progressively filtered when its voxel/billow frequency is unresolved.
 - Beer-Lambert extinction, cloud self-shadow rays, approximate multiple
   scattering, blue-sky ambient fill and forward scattering, including
   shadowed-air integration beneath the clouds. Direct sky rays and terrain
@@ -92,8 +94,11 @@ atmospheric_sky_material.tres on entering the scene.
   Compatibility 16/40/56/72. These are maximum counts, not fixed counts:
   short intervals use fewer 75m strata. Weather mip filtering and erosion
   suppression depend on actual integration footprint. Long paths blend
-  into the distant column model as the required sample spacing crosses
-  120–240m, preventing horizontal bands and preserving cloud silhouettes.
+  into the distant integrated field as required sample spacing crosses
+  120–250m. Mobile stores low-resolution cloud opacity in a 10-bit RGB
+  channel (rather than Godot's 2-bit alpha), with luminance and red/blue
+  chroma reconstruction. Forward+ keeps full RGB and alpha. This preserves
+  the existing reduced-resolution performance strategy.
   Low-density rejection and early transmittance termination reduce work.
   Stable ranked spatial jitter decorrelates sampling; no per-frame random
   flicker. Radiance remains a 64px incremental cubemap with throttled local
