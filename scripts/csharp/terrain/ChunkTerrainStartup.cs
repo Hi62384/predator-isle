@@ -239,6 +239,7 @@ public partial class ChunkTerrain
         // Wave phase never depends on the moving plane origin.
         float x=Mathf.Floor(center.X/OceanGridStep)*OceanGridStep;
         float z=Mathf.Floor(center.Z/OceanGridStep)*OceanGridStep;
-        _water.GlobalPosition = new Vector3(x, (float)water_level, z);
+        var snapped=new Vector3(x,(float)water_level,z);
+        if(_water.GlobalPosition!=snapped)_water.GlobalPosition=snapped;
     }
 }

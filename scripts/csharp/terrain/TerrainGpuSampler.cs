@@ -299,8 +299,19 @@ public partial class TerrainGpuSampler : Node
             if(!Available||FrameGate is {AllowSubmission:false}||queued>=MaximumQueuedRequests)return Task.FromResult<float[]?>(null);
             Interlocked.Increment(ref queued);
             var request=new Request(parameters,positions,hydrology,coordinates,cancellation,RequestTimeoutSeconds);
-            pending.Enqueue(request);return request.Completion.Task;
+            pending.Enqueue(request);return AwaitRequest(request,cancellation);
         }
+    }
+
+    private async Task<float[]?> AwaitRequest(Request request,CancellationToken caller)
+    {
+        var values=await request.Completion.Task.ConfigureAwait(false);
+        // The deadline also fires while the rendering thread is blocked in
+        // driver compilation. Record the cause on the waiting side, without
+        // waiting for another rendered frame or mislabeling caller cancellation.
+        if(values is null&&request.Cancellation.IsCancellationRequested&&!caller.IsCancellationRequested)
+            LastFailure=$"GPU numerical request timed out ({request.Positions.Length} raw samples; {Math.Clamp(RequestTimeoutSeconds,1,120):F0}s deadline).";
+        return values;
     }
 
     public override void _Process(double delta)

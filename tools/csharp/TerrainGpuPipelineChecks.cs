@@ -266,6 +266,8 @@ internal static class TerrainGpuPipelineChecks
             var finished=await Task.WhenAny(timedOut,Task.Delay(4000));
             require(ReferenceEquals(finished,timedOut)&&await timedOut is null,
                 "GPU request timeout did not unblock a suspended terrain worker");
+             require(sampler.LastFailure.Contains("timed out",StringComparison.Ordinal),
+                 "GPU request timeout lost its diagnostic cause");
         }
         finally { sampler.Shutdown(); sampler.Free(); }
 

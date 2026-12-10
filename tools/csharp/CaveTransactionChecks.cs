@@ -57,6 +57,11 @@ internal static class CaveTransactionChecks
         {
             require(first.prepare(new A { parent, removed }, new A { patch }, columns, Vector2.Zero)
                 && first.commit(), "Retained cut fixture failed to publish");
+            using(var absent=first.baseline(patch))
+                require(absent.Count==0,"Unrelated streamed node acquired a cave baseline");
+            int writes=first.StateWrites;
+            for(int i=0;i<20;i++){first.apply_node(patch);first.release_node(patch);}
+            require(first.StateWrites==writes&&patch.Visible,"Unrelated streaming changed cave state");
             var cutShape = heightfield.Shape;
             var cutTransform = heightfield.Transform;
             var cutMaterial = parent.GetSurfaceOverrideMaterial(0);
