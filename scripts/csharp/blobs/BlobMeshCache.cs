@@ -18,7 +18,7 @@ public partial class BlobMeshCache : RefCounted
     {
         foreach(string name in new[]{"dna","body","rig","finalization"})if(!result.TryGetValue(name,out var value)||value.VariantType!=Variant.Type.Dictionary)return false;
         foreach(string name in new[]{"features","appendages"})if(!result.TryGetValue(name,out var value)||value.VariantType!=Variant.Type.Array)return false;
-        var body=result["body"].AsGodotDictionary();return body.TryGetValue("vertices",out var vertices)&&vertices.VariantType==Variant.Type.PackedVector3Array&&vertices.AsVector3Array().Length>0&&body.TryGetValue("indices",out var indices)&&indices.VariantType==Variant.Type.PackedInt32Array&&indices.AsInt32Array().Length>0;
+        var body=result["body"].AsGodotDictionary();if(!body.ContainsKey("lod_medium")||!body.ContainsKey("lod_far")||!result["rig"].AsGodotDictionary().ContainsKey("facial_motion"))return false;return body.TryGetValue("vertices",out var vertices)&&vertices.VariantType==Variant.Type.PackedVector3Array&&vertices.AsVector3Array().Length>0&&body.TryGetValue("indices",out var indices)&&indices.VariantType==Variant.Type.PackedInt32Array&&indices.AsInt32Array().Length>0;
     }
     public string key(long seed,int quality,string mode,int lastPass,D options)
     {

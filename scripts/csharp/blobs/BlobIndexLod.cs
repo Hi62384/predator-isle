@@ -20,7 +20,7 @@ internal static class BlobIndexLod
         var bind=mesh["binds"].AsFloat32Array();var chains=mesh["chain_binds"].AsFloat32Array();
         var medium=body&&mesh.TryGetValue("coarse_indices",out var coarse)?coarse.AsInt32Array():full;
         if(medium.Length==full.Length&&full.Length>=900)medium=Simplify(full,.76f,2);
-        var far=medium.Length>=900?Simplify(medium,.56f,5):medium;
+        var far=medium.Length>=900?Simplify(medium,.56f,4):medium;
         mesh.Remove("coarse_indices");
         mesh["lod_medium"]=medium.Length<full.Length&&BlobLocalRefinement.ValidateClosed(vertices,medium,normals)?medium:full;
         mesh["lod_far"]=far.Length<medium.Length&&BlobLocalRefinement.ValidateClosed(vertices,far,normals)?far:mesh["lod_medium"];
@@ -59,10 +59,8 @@ internal static class BlobIndexLod
                 {
                     if(cancelled())break;if(reserved[e.A]||reserved[e.B])continue;
                     na.Clear();nb.Clear();Neighbors(e.A,na);Neighbors(e.B,nb);
-                    int common=0;bool overlaps=false;
-                    foreach(int n in na){if(nb.Contains(n))common++;if(reserved[n])overlaps=true;}
-                    foreach(int n in nb)if(reserved[n])overlaps=true;
-                    if(overlaps||common!=2)continue;
+                    int common=0;foreach(int n in na)if(nb.Contains(n))common++;
+                    if(common!=2)continue;
                     // Try both original endpoints. An incident triangle's
                     // orientation must remain aligned with its original face.
                     int keep=e.A,remove=e.B;

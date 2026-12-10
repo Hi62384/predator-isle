@@ -67,6 +67,8 @@ public partial class BlobVisualChecks : Node
             using var pipeline=new BlobOrganismPipeline();
             pipeline.dna=blueprint.plan(17,"contractile",options);
             pipeline._feature("core",-1,1,Vector3.Zero,Vector3.One,"flesh");
+            pipeline._feature("primary_mass",0,1,new Vector3(2,.5f,0),new Vector3(.5f,1.4f,.8f),"flesh");
+            pipeline._feature("recess",0,3,new Vector3(.5f,.4f,.2f),new Vector3(.15f,.25f,.4f),"flesh",true);
             var field=new BlobVisualField(pipeline.features,pipeline.dna,new[]{"flesh"},.08f,true);
             var values=new float[120];
             for(int i=0;i<values.Length;i++)
@@ -78,7 +80,8 @@ public partial class BlobVisualChecks : Node
             Require(values.All(float.IsFinite)&&values.Max()-values.Min()>.004f,$"Style {style} has no actual geometric surface variation");
             signatures.Add(string.Join(",",values.Select(v=>MathF.Round(v*10000))));
             var smooth=new BlobVisualField(pipeline.features,pipeline.dna,new[]{"flesh"},.08f,false);
-            Require(Math.Abs(smooth.Evaluate(Vector3.Right))<.00001f,"Smooth base stage contains cosmetic displacement");
+            Require(Math.Abs(smooth.Evaluate(Vector3.Left))<.00001f,"Smooth base stage contains cosmetic displacement");
+            for(int i=0;i<180;i++){var p=new Vector3(MathF.Sin(i*2.1f)*4,MathF.Cos(i*.71f)*2,MathF.Sin(i*.41f)*3);var fast=field.Owners(p);var slow=field.Owners(p,false);Require(fast.Owner.Id==slow.Owner.Id&&fast.Other.Id==slow.Other.Id&&fast.Nearest==slow.Nearest&&fast.Second==slow.Second,"Accelerated attribute search changed exact owner selection");}
         }
         Require(signatures.Count==6,"Skin styles share the same geometry");
         for(int style=0;style<4;style++)
@@ -196,9 +199,27 @@ public partial class BlobVisualChecks : Node
         }
         Require(mixedFaces>=4,"Default specimens still rarely mix embedded faces");
         Require(representedTissues.Count>=7,"Default specimens lack regional tissue diversity");
+        foreach(long seed in new long[]{7,17,39,58,97,137}){using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");}
+        CheckCache();
         using var cancellation=new BlobBuildControls();cancellation.cancel();
         using var pipeline=new BlobOrganismPipeline();using var cancelled=pipeline.build(7,1,"auto",7,cancellation,new D());
         Require(cancelled.TryGetValue("cancelled",out var flag)&&flag.AsBool(),"Pre-cancelled build generated a published organism");
+    }
+    private void CheckCache()
+    {
+        using var cache=new BlobMeshCache();using var options=FaceOptions();options["validation_nonce"]=Time.GetTicksUsec().ToString();
+        string key=cache.key(22,0,"contractile",7,options);string path=cache.DIRECTORY+"/"+key+".bin";
+        try
+        {
+            var timer=System.Diagnostics.Stopwatch.StartNew();
+            using var cold=cache.build(22,0,"contractile",7,null,options);double coldMs=timer.Elapsed.TotalMilliseconds;
+            timer.Restart();using var hot=cache.build(22,0,"contractile",7,null,options);double hotMs=timer.Elapsed.TotalMilliseconds;
+            Require(!cold.ContainsKey("error")&&!hot.ContainsKey("error")&&!cold["cache_hit"].AsBool()&&hot["cache_hit"].AsBool(),"Cold/cache replay did not use the expected paths");
+            var a=cold["body"].AsGodotDictionary();var b=hot["body"].AsGodotDictionary();
+            Require(a["vertices"].AsVector3Array().SequenceEqual(b["vertices"].AsVector3Array())&&a["indices"].AsInt32Array().SequenceEqual(b["indices"].AsInt32Array())&&a["lod_far"].AsInt32Array().SequenceEqual(b["lod_far"].AsInt32Array()),"Cached geometry or LOD changed the specimen");
+            GD.Print($"BLOB_CACHE cold_ms={coldMs:F2} cached_ms={hotMs:F2}");
+        }
+        finally{if(FileAccess.FileExists(path))DirAccess.RemoveAbsolute(path);}
     }
     private async Task Capture(SubViewport viewport,string filename,Image? sheet=null,int slot=-1)
     {
@@ -225,7 +246,7 @@ public partial class BlobVisualChecks : Node
         var viewport=new SubViewport{Size=new Vector2I(800,600),OwnWorld3D=true,RenderTargetUpdateMode=SubViewport.UpdateMode.Always};
         AddChild(viewport);
         var lab=GD.Load<PackedScene>("res://scenes/labs/blob_lab.tscn").Instantiate<Node3D>();
-        lab.GetNode("Workshop").Free();lab.GetNode("UI").Free();lab.GetNode("Floor").Free();
+        lab.GetNode("Workshop").Free();lab.GetNode("UI").Free();
         viewport.AddChild(lab);
         var camera=lab.GetNode<BlobLabCamera>("Camera");camera.HOffset=0;camera.VOffset=0;camera.Current=true;
         using var sheet=Image.CreateEmpty(1600,480,false,Image.Format.Rgba8);sheet.Fill(new Color(.12f,.12f,.13f));
@@ -247,7 +268,8 @@ public partial class BlobVisualChecks : Node
                     var face=data["features"].AsGodotArray().Select(v=>v.AsGodotDictionary()).FirstOrDefault(f=>f["feature_type"].AsString()=="embedded_face");
                     var direction=face is null?new Vector3(.6f,.24f,1).Normalized():face["direction"].AsVector3();
                     camera.Projection=Camera3D.ProjectionType.Orthogonal;
-                    camera.Size=bounds.Size.Length()*1.16f;camera.Position=target+direction*(bounds.Size.Length()+3);camera.LookAt(target);
+                    camera.Position=target+direction*(bounds.Size.Length()+3);camera.LookAt(target);
+                    var extent=bounds.Size*.5f;var right=camera.GlobalBasis.X.Abs();var up=camera.GlobalBasis.Y.Abs();camera.Size=Math.Max(extent.Dot(up)*2,extent.Dot(right)*1.5f)*1.12f;
                     await Capture(viewport,item.Item2+"-body",item.Item3<0&&item.Item1>=23?sheet:null,(int)item.Item1-23);
                     if(face is not null&&item.Item2=="mimic")
                     {

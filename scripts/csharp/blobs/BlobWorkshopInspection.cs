@@ -47,6 +47,6 @@ public partial class BlobWorkshop
     {
         lighting_preset=index;var environment=LabEnvironment;var key=GetParent().GetNode<DirectionalLight3D>("Key");var fill=GetParent().GetNode<DirectionalLight3D>("Fill");
         if(environment.Sky is null){environment.Sky=new Sky{SkyMaterial=new ProceduralSkyMaterial{SkyTopColor=new Color(.23f,.31f,.42f),SkyHorizonColor=new Color(.65f,.7f,.72f),EnergyMultiplier=.4f}};environment.ReflectedLightSource=Godot.Environment.ReflectionSource.Sky;}
-        key.LightAngularDistance=.5f;key.LightEnergy=new[]{1.5f,1.9f,.65f,2,.7f,1.2f}[index];fill.LightEnergy=new[]{.8f,.35f,.5f,.25f,.9f,.6f}[index];environment.AmbientLightEnergy=new[]{.6f,.55f,.9f,.3f,.12f,.65f}[index];key.LightColor=index==3?new Color(1,.63f,.35f):new Color(1,.92f,.82f);key.RotationDegrees=new Vector3(index==3?-12:-45,-35,0);fill.LightColor=index==4?new Color(.5f,.65f,1):new Color(.75f,.85f,1);if(HasCreature)foreach(var mat in creature!.materials)mat.SetShaderParameter("tissue_enabled",index!=5);
+        key.LightAngularDistance=.5f;key.LightEnergy=new[]{1.5f,1.9f,.65f,2,.7f,1.2f}[index];fill.LightEnergy=new[]{1.1f,.35f,.5f,.25f,.9f,.6f}[index];environment.AmbientLightEnergy=new[]{.85f,.55f,.9f,.3f,.12f,.65f}[index];key.LightColor=index==3?new Color(1,.63f,.35f):new Color(1,.96f,.93f);key.RotationDegrees=new Vector3(index==3?-12:-45,-35,0);fill.LightColor=index==4?new Color(.5f,.65f,1):new Color(.85f,.89f,1);if(HasCreature)foreach(var mat in creature!.materials)mat.SetShaderParameter("tissue_enabled",index!=5);
     }
 }

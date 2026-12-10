@@ -82,21 +82,13 @@ public partial class BlobOrganismPipeline
     private void Attribute(D mesh,bool materials)
     {
         var vertices=mesh["vertices"].AsVector3Array();var colors=new Color[vertices.Length];var uvs=new Vector2[vertices.Length];var uvs2=new Vector2[vertices.Length];var anchors=new float[vertices.Length*4];var mechanics=new float[vertices.Length*4];var owners=new int[vertices.Length];
-        var primitives=visualField!.All;
         var palette=Tissues.Select(TissueColor).ToArray();
         var stiffness=Tissues.Select(Stiffness).ToArray();
         float wetness=(float)N(dna,"wetness");
         for(int i=0;i<vertices.Length;i++)
         {
             if((i&255)==0&&Cancelled())return;
-            var p=vertices[i];float nearest=float.PositiveInfinity,second=float.PositiveInfinity;
-            var owner=primitives[0];var other=owner;
-            foreach(var primitive in primitives)
-            {
-                float distance=Math.Abs(primitive.Distance(p))*(primitive.Subtract?.88f:1);
-                if(distance<nearest){second=nearest;other=owner;nearest=distance;owner=primitive;}
-                else if(distance<second){second=distance;other=primitive;}
-            }
+            var p=vertices[i];var (owner,other,nearest,second)=visualField!.Owners(p);
             float blend=(float)Math.Clamp(.5-(second-nearest)/Math.Max(Size*.16,.001),0,.5);
             int tissue=Math.Max(0,owner.Tissue),otherTissue=Math.Max(0,other.Tissue);
             var color=palette[tissue].Lerp(palette[otherTissue],blend);
@@ -125,8 +117,8 @@ public partial class BlobOrganismPipeline
     {
         // Linear-space pigments, deliberately restricted to bruised violet and charcoal.
         // Tissue contrast is driven by anatomy, not by picking a single skin color.
-        var baseColor=new[]{new Color(.100f,.083f,.107f),new Color(.135f,.132f,.146f),
-            new Color(.085f,.075f,.108f),new Color(.144f,.096f,.140f),new Color(.093f,.067f,.113f)}
+        var baseColor=new[]{new Color(.145f,.132f,.158f),new Color(.165f,.160f,.174f),
+            new Color(.104f,.090f,.132f),new Color(.154f,.110f,.160f),new Color(.120f,.088f,.145f)}
             [Math.Clamp(dna["palette"].AsInt32(),0,4)];
         float shift=(float)N(dna,"pigment_shift");
         baseColor=baseColor.Lerp(shift>0?new Color(.145f,.103f,.157f):new Color(.080f,.086f,.111f),Math.Abs(shift));

@@ -17,6 +17,7 @@ varying vec4 anatomy_masks;
 varying vec2 wet_organs;
 varying float tissue_strain;
 varying vec3 lens_coordinates;
+varying vec4 limb_coordinates;
 varying float debug_band;
 varying float strain_heat;
 vec4 decode_tissue(float category) {
@@ -28,6 +29,8 @@ void vertex() {
 	vec3 rest = VERTEX;
 	tissue_position = rest;
 	lens_coordinates=vec3(CUSTOM1.y,CUSTOM1.w,CUSTOM0.w);
+	vec2 radial=CUSTOM0.xy/max(length(CUSTOM0.xy),.001);
+	limb_coordinates=vec4(CUSTOM2.x>.5&&CUSTOM1.z>=-.5?1.0:0.0,CUSTOM2.y,radial.x,radial.y);
 	anatomy_masks=mix(decode_anatomy(UV.x),decode_anatomy(UV2.x),UV2.y);
 	tissue_masks = mix(decode_tissue(UV.x), decode_tissue(UV2.x), UV2.y);
 	wet_organs=mix(decode_wet_organs(UV.x),decode_wet_organs(UV2.x),UV2.y);
@@ -66,20 +69,29 @@ void fragment() {
 	float warp=detail_quality>.1?noise(p*8.0):.5;
 	float fibers=pow(.5+.5*sin(p.y*53.0+warp*6.0+p.x*4.0),6.0);
 	float wrinkles=pow(.5+.5*sin(p.y*23.0+warp*9.0+p.z*4.0),8.0);
+	float limb_angle=atan(limb_coordinates.w,limb_coordinates.z);
+	float joint=exp(-pow((limb_coordinates.y-.50)*5.0,2.0));
+	float limb_wrinkles=pow(.5+.5*sin(limb_coordinates.y*76.0+sin(limb_angle*3.0)*1.4),7.0)*(.32+.68*joint);
+	float limb_fibers=pow(.5+.5*sin(limb_angle*9.0+limb_coordinates.y*9.0+warp*3.0),5.0);
+	wrinkles=mix(wrinkles,limb_wrinkles,limb_coordinates.x*muscle*.9);
+	fibers=mix(fibers,limb_fibers,limb_coordinates.x*muscle*.85);
 	float vein_noise=detail_quality>.1?noise(p*vec3(13.0,5.0,14.0)):.7;
 	float veins=clamp(vein_visibility,0.0,2.0)*(1.0-smoothstep(.015,.055,abs(vein_noise-.5)));
 	float pores=smoothstep(.38,.44,grain)*(1.0-smoothstep(.49,.57,grain));
 	float contraction=clamp(tissue_strain*4.0,0.0,1.0);
 	float mouth_pulse=mouth*(.5+.5*sin(living_time*2.3+p.z*.85));
-	float wetness=clamp(UV.y*.55+sac*.34+membrane*.35+mouth*.55+mouth_pulse*.13+eye*.75+cavity*.20,0.0,1.0);
+	float wet_patch=smoothstep(.49,.83,mottles);
+	float wetness=clamp(UV.y*(.22+.36*wet_patch)+sac*.45+membrane*.41+mouth*.55+mouth_pulse*.13+eye*.75+cavity*.20,0.0,1.0);
 	float style_relief=surface_style==0?grain*.05:surface_style==1?mottles*.17:surface_style==2?pores*.20:surface_style==3?fibers*.17:surface_style==4?wrinkles*.21:grain*.20;
 	float relief=(grain*.15+style_relief+wrinkles*(.12+muscle*.33+contraction*.10)+fibers*(root*.31+muscle*.18)+pores*porous*.36+veins*sac*.16+grain*armor*.19);
 	relief*=mix(1.0,.25,sac)*mix(1.0,.75,face)*mix(1.0,.04,wet_organ);
 	ALBEDO=COLOR.rgb;
 	if(tissue_enabled){
 		float bruise=smoothstep(.44,.80,mottles);
-		vec3 pigment=ALBEDO*(.68+mottles*.58+grain*.14);
-		pigment=mix(pigment,pigment*vec3(.60,.43,.75),bruise*.68*(1.0-wet_organ));
+		vec3 pigment=ALBEDO*(.83+mottles*.46+grain*.13);
+		pigment=mix(pigment,pigment*vec3(.68,.50,.79),bruise*.48*(1.0-wet_organ));
+		float leather=(1.0-max(max(sac,membrane),wet_organ));
+		pigment=mix(pigment,vec3(dot(pigment,vec3(.299,.587,.114)))*vec3(.99,.94,1.02),leather*(1.0-bruise)*.38);
 		pigment*=1.0-clamp(veins*(sac*.24+membrane*.13)+wrinkles*(muscle*.22+armor*.13)+pores*porous*.22,0.0,.55);
 		ALBEDO=mix(pigment,COLOR.rgb*(.82+grain*.18),wet_organ*.8);
 		if(lens>.5){
@@ -97,12 +109,12 @@ void fragment() {
 		vec3 r1=cross(dy,NORMAL),r2=cross(NORMAL,dx);
 		float determinant=dot(dx,r1);
 		vec3 gradient=microdetail*detail_quality*sign(determinant)*(dFdx(relief)*r1+dFdy(relief)*r2);
-		vec3 perturbed=abs(determinant)*NORMAL-gradient*.010;
+		vec3 perturbed=abs(determinant)*NORMAL-gradient*.015;
 		if(dot(perturbed,perturbed)>1e-18)NORMAL=normalize(perturbed);
 	}
 	float regional_roughness=.78+porous*.10+armor*.11+muscle*.04+grain*.06-sac*.24-membrane*.17-cavity*.13-eye*.53-mouth*.39-wetness*.19+wrinkles*.035-contraction*muscle*.035;
 	ROUGHNESS=tissue_enabled?clamp(regional_roughness*roughness_scale,.095,.95):.86;
-	CLEARCOAT=tissue_enabled?clamp(wetness*.37+eye*.35+mouth*.16,0.0,.72):0.0;
+	CLEARCOAT=tissue_enabled?clamp(wetness*.32+eye*.35+mouth*.16,0.0,.72):0.0;
 	CLEARCOAT_ROUGHNESS=clamp(.39-wetness*.25+armor*.14,.09,.6);
 	SPECULAR=tissue_enabled?clamp(.28+wetness*.28+eye*.22,.2,.8):.24;
 	RIM=membrane*.27+sac*.16;

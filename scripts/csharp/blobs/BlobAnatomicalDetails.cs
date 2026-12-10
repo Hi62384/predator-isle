@@ -37,6 +37,12 @@ internal sealed partial class BlobAnatomicalGrowth
         host["face_proportions"]=new Vector4(spacing,eyeWidth,nose,mouth);
         host["face_traits"]=new Vector4((float)R(.18,.28),(float)R(-.49,-.37),(float)R(.86,1.18),(float)R(.72,1.2));
         host["face_relief"]=true;host["eye_spacing"]=spacing;host["nose_length"]=nose;
+        bool mimic=S(dna,"profile")=="smooth_mimic";int index=host["face_index"].AsInt32();
+        using(var random=new RandomNumberGenerator{Seed=unchecked((ulong)(dna["seed"].AsInt64()*7349+host["id"].AsInt32()*193))})
+        {
+            host["face_distortion"]=mimic?Vector2.Zero:new Vector2(random.RandfRange(-.27f,.27f),random.RandfRange(-.42f,.42f));
+            host["missing_eye"]=!mimic&&index>0&&random.Randf()<.30f?(random.Randf()<.5f?-1:1):0;
+        }
         host["face_landmarks"]=new A{"brow","eye_socket","eyelids","eyeball","cheek","nose_bridge","nose_tip","nostril","upper_lip","mouth_slit","lower_lip","chin"};
         // The procedural relief is part of the closed implicit host. Expand sampling bounds
         // to include the nose/lips rather than clipping them at the original ellipsoid.
@@ -59,6 +65,7 @@ internal sealed partial class BlobAnatomicalGrowth
         }
         foreach(float side in new[]{-1f,1f})
         {
+            if(!shape.HasEye(side))continue;
             float w=radius.X*shape.Proportions.Y*.74f;
             float h=radius.Y*(shape.Style==1?.145f:shape.Style==2?.105f:shape.Style==3?.083f:.115f)*.76f;
             Organ("embedded_eye","eye",shape.EyeSite(side),new Vector3(w,h,Math.Min(w,h)*.83f),0);

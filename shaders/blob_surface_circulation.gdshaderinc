@@ -28,6 +28,7 @@ uniform vec4 face_ups[4];
 uniform vec4 face_forwards[4];
 uniform vec4 face_traits[4];
 uniform vec4 face_motion[4];
+uniform vec4 face_eye_sites[4];
 vec3 facial_deform(vec3 rest){
 	vec3 p=rest;
 	for(int i=0;i<face_count;i++){
@@ -38,13 +39,15 @@ vec3 facial_deform(vec3 rest){
 		if(abs(x)>1.24||abs(y)>1.25||z<=.28||z>=1.62)continue;
 		vec4 t=face_traits[i];
 		float fade=smoothstep(.28,.67,z)*(1.0-smoothstep(1.28,1.62,z))*(1.0-smoothstep(.90,1.24,abs(x)))*(1.0-smoothstep(.98,1.25,abs(y)));
-		float mx=x/max(t.w*1.15,.10),my=(y-t.z+.14)/.29;
-		float lower=exp(-2.0*(mx*mx+my*my))*smoothstep(.005,.10,t.z-y);
-		float upper=(y-t.z-.075)/.18;
-		float lip=exp(-2.0*(mx*mx+upper*upper))*smoothstep(.005,.085,y-t.z);
-		float dx=(abs(x)-t.x)/.29,dy=(y-t.y)/.22;
+		float mouth=t.z+t.x*clamp(x*x/max(.01,t.w*t.w),0.0,1.0)+t.y*x;
+		float mx=x/max(t.w*1.15,.10),my=(y-mouth+.14)/.29;
+		float lower=exp(-2.0*(mx*mx+my*my))*smoothstep(.005,.10,mouth-y);
+		float upper=(y-mouth-.075)/.18;
+		float lip=exp(-2.0*(mx*mx+upper*upper))*smoothstep(.005,.085,y-mouth);
+		vec4 eyes=face_eye_sites[i];float eye_x=x<0.0?eyes.x:eyes.z,eye_y=x<0.0?eyes.y:eyes.w;
+		float dx=(x-eye_x)/.29,dy=(y-eye_y)/.22;
 		float lid=exp(-2.0*(dx*dx+dy*dy));
-		float vertical=(-.085*lower+.032*lip)*face_motion[i].x-.19*(y-t.y)*lid*face_motion[i].y;
+		float vertical=(-.085*lower+.032*lip)*face_motion[i].x-.19*(y-eye_y)*lid*face_motion[i].y;
 		float outward=.043*lower*face_motion[i].x+.011*lid*face_motion[i].y;
 		p+=(face_ups[i].xyz*(vertical*face_ups[i].w)+face_forwards[i].xyz*(outward*face_forwards[i].w))*(fade*face_detail);
 	}
