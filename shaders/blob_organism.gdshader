@@ -22,11 +22,12 @@ varying vec3 lens_coordinates;
 varying vec4 limb_coordinates;
 varying float debug_band;
 varying float strain_heat;
+float tissue_weight(float category,float target){float d=(category-target)*2.5;return exp(-d*d);}
 vec4 decode_tissue(float category) {
-	return vec4(exp(-pow((category-1.0)*2.5,2.0)), exp(-pow((category-3.0)*2.5,2.0)), exp(-pow((category-5.0)*2.5,2.0)), exp(-pow((category-8.0)*2.5,2.0)));
+	return vec4(tissue_weight(category,1.0), tissue_weight(category,3.0), tissue_weight(category,5.0), tissue_weight(category,8.0));
 }
-vec4 decode_anatomy(float c){return vec4(exp(-pow((c-2.0)*2.5,2.0)),exp(-pow((c-9.0)*2.5,2.0)),exp(-pow((c-4.0)*2.5,2.0)),exp(-pow((c-7.0)*2.5,2.0)));}
-vec2 decode_wet_organs(float c){return vec2(exp(-pow((c-11.0)*2.5,2.0)),exp(-pow((c-12.0)*2.5,2.0)));}
+vec4 decode_anatomy(float c){return vec4(tissue_weight(c,2.0),tissue_weight(c,9.0),tissue_weight(c,4.0),tissue_weight(c,7.0));}
+vec2 decode_wet_organs(float c){return vec2(tissue_weight(c,11.0),tissue_weight(c,12.0));}
 void vertex() {
 	vec3 rest = VERTEX;
 	tissue_position = rest;
@@ -114,8 +115,11 @@ void fragment() {
 		vec2 q=(lens_coordinates.xy*2.0-1.0)-gaze;
 		float r=length(q*vec2(1.0,.84));
 		float iris=1.0-smoothstep(.49,.62,r),pupil=1.0-smoothstep(.22,.31,r);
-		vec3 lens_color=mix(vec3(.013,.010,.017),vec3(.042,.032,.049),iris);
-		lens_color=mix(lens_color,vec3(.003,.002,.005),pupil);
+		float angle=atan(q.y,q.x);
+		float radial_fiber=.5+.5*sin(angle*29.0+sin(angle*9.0)*1.6+r*12.0);
+		float cloud=iris*(1.0-pupil)*(.28+.60*radial_fiber);
+		vec3 lens_color=mix(vec3(.028,.025,.032),vec3(.095,.076,.086),cloud);
+		lens_color=mix(lens_color,vec3(.005,.003,.008),pupil*.91);
 		ALBEDO=mix(lens_color,vec3(.071,.053,.074),lid);
 	}
 	if(tissue_enabled){

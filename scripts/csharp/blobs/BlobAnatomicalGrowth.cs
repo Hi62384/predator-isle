@@ -159,8 +159,35 @@ internal sealed partial class BlobAnatomicalGrowth
     {
         foreach(var value in g.features.Duplicate()){var host=value.AsGodotDictionary();string kind=S(host,"feature_type");if(kind=="embedded_face")Face(host);if(kind=="inflated_sac"&&rng.Randf()<.5){int count=rng.RandiRange(1,3);for(int j=0;j<count;j++){double r=V(host,"radii").X*R(.2,.4);var p=V(host,"center")+Normal(-.3,.7)*V(host,"radii")*.8f;Feature("satellite_sac",host["id"].AsInt32(),4,p,Vector3.One*(float)r,"sac");}}if(Is(kind,"muscular_limb","jointed_limb")){var p=host["points"].AsGodotArray()[0].AsVector3();double r=V(host,"radii").X;Path("attachment_fiber",host["id"].AsInt32(),new A{p+Vector3.Right*(float)r,p+Vector3.Up*(float)r*1.2f,p-Vector3.Right*(float)r},r*.18,"root","coupled",4);}}
     }
+    // Sparse groups of real medium-scale pustules, leaving the dense
+    // micro-pustules to the shared texture layer. A separate RNG preserves
+    // the existing face, body and locomotion choices.
+    private void GrowBoilIslands()
+    {
+        if(N(controls,"sacs")<.05||N(controls,"detail")<.15||S(dna,"profile")=="smooth_mimic")return;
+        using var random=new RandomNumberGenerator{Seed=unchecked((ulong)dna["seed"].AsInt64()*15485863UL+9277UL)};
+        int islands=0;
+        foreach(var value in g.features.Duplicate())
+        {
+            var host=value.AsGodotDictionary();if(!Is(S(host,"feature_type"),"inflated_sac","growth_nodule","hanging_lobe")||random.Randf()>.38f)continue;
+            var r=V(host,"radii");var n=V(host,"direction").Normalized();if(n.LengthSquared()<.1f)n=V(host,"center").Normalized();if(n.LengthSquared()<.1f)n=Vector3.Up;
+            var frame=Frame(n);float extent=Math.Min(r.X,r.Y);
+            for(int j=0;j<3;j++)
+            {
+                float angle=j*2.4f+random.RandfRange(-.35f,.35f);
+                var normal=(n+frame.X*MathF.Cos(angle)*.60f+frame.Y*MathF.Sin(angle)*.60f).Normalized();
+                float radius=Math.Min((float)size*.13f,extent*random.RandfRange(.19f,.32f));
+                if(radius<size*.035)continue;
+                var center=V(host,"center")+normal*r*.86f;
+                int id=Feature("boil_nodule",host["id"].AsInt32(),5,center,Vec(radius*1.15,radius*.82,radius),"sac");
+                F(id)["direction"]=normal;g._orient(id,normal);
+            }
+            if(++islands>=3)break;
+        }
+    }
     internal void Detail()
     {
         foreach(var value in g.features.Duplicate()){var host=value.AsGodotDictionary();string kind=S(host,"feature_type"),tissue=S(host,"tissue");if(kind=="porous_mantle")Lattice(host,true);if(Is(kind,"inflated_sac","embedded_face","weight_buttress")){if(Is(tissue,"sac","root")&&N(controls,"veins")>.05)Vascular(host);if(Is(tissue,"sac","leg")&&rng.Randf()<N(weights,"fold"))Folds(host);if(Is(tissue,"sac","sponge","stalk")&&N(weights,"lattice")>.4&&rng.Randf()<N(controls,"combinations")*.5)Lattice(host,false);}if(kind=="recess"){double r=V(host,"radii").X;Feature("cavity_organ",host["parent"].AsInt32(),5,V(host,"center")-V(host,"direction")*(float)r*.65f,Vector3.One*(float)r*.27f,"sac");}if(Is(kind,"major_vine","sensory_stalk"))Branches(host);}
+        GrowBoilIslands();
     }
 }

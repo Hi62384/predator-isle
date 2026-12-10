@@ -9,7 +9,18 @@ namespace PredatorIsle.Blobs;
 
 public partial class BlobOrganismPipeline
 {
-    private readonly record struct Aperture(Vector2 Center,Vector2 Radius,int EyeSide);
+    private readonly record struct Aperture(Vector2 Center,Vector2 Radius,int EyeSide,float Curve=0,float Slope=0)
+    {
+        private float Offset(float x)=>Curve*Math.Clamp(x*x/(Radius.X*Radius.X),0,1)+x*Slope;
+        internal Vector2 Coordinates(Vector2 p)
+        {
+            var d=p-Center;return new Vector2(d.X/Radius.X,(d.Y-Offset(d.X))/Radius.Y);
+        }
+        internal Vector2 Point(Vector2 q)
+        {
+            var d=q*Radius;return Center+new Vector2(d.X,d.Y+Offset(d.X));
+        }
+    }
     private readonly record struct ApertureSeat(Aperture Shape,float Rim,float Floor);
     private static float Smooth01(float a,float b,float v)
     {float t=Math.Clamp((v-a)/(b-a),0,1);return t*t*(3-2*t);}
@@ -56,7 +67,7 @@ public partial class BlobOrganismPipeline
             bool cut=false;
             if(q.LengthSquared()<.82f*.82f)foreach(var opening in apertures)
             {
-                var p=(q-opening.Center)/opening.Radius;
+                var p=opening.Coordinates(q);
                 if(p.LengthSquared()<shrink*shrink){cut=true;break;}
             }
             if(cut)continue;tris.AddRange(new[]{a,c,b,b,c,d});
@@ -90,7 +101,7 @@ public partial class BlobOrganismPipeline
             else
             {
                 centroid/=loop.Count;float best=float.PositiveInfinity;
-                for(int k=0;k<apertures.Count;k++){float d=((centroid-apertures[k].Center)/apertures[k].Radius).LengthSquared();if(d<best){aperture=k;best=d;}}
+                for(int k=0;k<apertures.Count;k++){float d=apertures[k].Coordinates(centroid).LengthSquared();if(d<best){aperture=k;best=d;}}
                 if(aperture<0||best>1||!usedApertures.Add(aperture))return false;
             }
             loops.Add((loop.ToArray(),aperture));
@@ -106,11 +117,33 @@ public partial class BlobOrganismPipeline
         {
             var eye=shape.EyeSite(side);apertures.Add(new Aperture(new Vector2(eye.X,eye.Y),new Vector2(shape.Proportions.Y*1.12f,shape.EyeHeight*1.38f),side));
         }
-        apertures.Add(new Aperture(new Vector2(0,shape.Traits.Y),new Vector2(shape.Proportions.W*.93f,Math.Max(.115f,shape.MouthHeight*.96f)),0));
+        apertures.Add(new Aperture(new Vector2(0,shape.Traits.Y),new Vector2(shape.Proportions.W*.93f,Math.Max(.13f,shape.MouthHeight*.96f)),0,shape.MouthCurve,shape.MouthSlope));
         int n=quality==0?34:quality==1?44:54;
         if(!FaceTopology(n,apertures,1,out var xy,out var front,out var loops)&&
            !FaceTopology(n,apertures,.82f,out xy,out front,out loops)&&
            !FaceTopology(n,apertures,.70f,out xy,out front,out loops))return null;
+        // Remove the staircase at cut-cell boundaries, but preserve the actual
+        // front topology and fall back if a planar triangle would invert.
+        var smoothed=(Vector2[])xy.Clone();
+        foreach(var boundary in loops.Where(l=>l.Aperture>=0))
+        {
+            var ring=boundary.Loop;
+            for(int i=0;i<ring.Length;i++)
+            {
+                var a=xy[ring[(i+ring.Length-1)%ring.Length]];
+                var b=xy[ring[(i+1)%ring.Length]];
+                smoothed[ring[i]]=xy[ring[i]].Lerp((a+b)*.5f,.22f);
+            }
+        }
+        bool planar=true;
+        for(int i=0;i<front.Length;i+=3)
+        {
+            int a=front[i],b=front[i+1],c=front[i+2];
+            float old=(xy[b]-xy[a]).Cross(xy[c]-xy[a]);
+            float now=(smoothed[b]-smoothed[a]).Cross(smoothed[c]-smoothed[a]);
+            if(old*now<=0||Math.Abs(now)<Math.Abs(old)*.12f){planar=false;break;}
+        }
+        if(planar)xy=smoothed;
         var mesh=new MeshBuffer();var local=new List<Vector3>();var faceColor=TissueColor("face");
         int missing=0;float lowest=float.PositiveInfinity;
         int Put(Vector3 q,int tissue,Color color,float collar,BlobModuleProjection.Seat seat)
@@ -127,19 +160,48 @@ public partial class BlobOrganismPipeline
             if(projection.Sample(q,out var seat))return seat;
             return new BlobModuleProjection.Seat(MathF.Sqrt(Math.Max(.003f,1-q.LengthSquared()))-.32f,projection.Frame.Z,faceColor,4,host["id"].AsInt32(),-1);
         }
-        foreach(var q in xy)
+        // A single conservative interior floor per socket prevents separate
+        // wall vertices being forced forward into sawtooth triangles by
+        // the underlying coarse shell. Sample the real cutout footprint.
+        var floors=new float[apertures.Count];var rimOwner=Enumerable.Repeat(-1,xy.Length).ToArray();
+        foreach(var boundary in loops.Where(l=>l.Aperture>=0))
         {
-            float radial=q.Length();var seat=Sample(q);
+            var opening=apertures[boundary.Aperture];
+            float floor=Sample(opening.Center).Z+.035f;
+            foreach(int i in boundary.Loop)
+            {
+                rimOwner[i]=boundary.Aperture;
+                var delta=opening.Coordinates(xy[i]);
+                foreach(float scale in new[]{.18f,.40f,.63f,.83f})
+                    floor=Math.Max(floor,Sample(opening.Point(delta*scale)).Z+.035f);
+            }
+            floors[boundary.Aperture]=floor;
+        }
+        int hostId=host["id"].AsInt32();
+        for(int i=0;i<xy.Length;i++)
+        {
+            var q=xy[i];float radial=q.Length();var seat=Sample(q);
             if(radial>.93f&&seat.Triangle<0)missing++;
-            float collar=Smooth01(.63f,.985f,radial);
+            float angle=MathF.Atan2(q.Y,q.X);
+            // Uneven skin overlap rather than a perfectly oval mask border.
+            float onset=.48f+.06f*MathF.Sin(3*angle+hostId*.71f)+.035f*MathF.Sin(7*angle-hostId*.23f);
+            float collar=Smooth01(onset,.975f,radial);
             float baseZ=MathF.Sqrt(Math.Max(.006f,1-q.LengthSquared()));
             float relief=shape.Relief(new Vector3(q.X,q.Y,baseZ));
-            // A raised anatomical core bridges over the broad support pocket;
-            // the outer collar converges to the real surface and goes under it.
-            float sculpt=baseZ+relief*.88f+.045f*(1-collar);
-            float raised=Math.Max(sculpt,seat.Z+.27f);
+            float sculpt=baseZ+relief*.88f;
+            float raised=Math.Max(sculpt,seat.Z+.21f);
             float z=Mix(raised,seat.Z-.035f,collar);
-            Put(new Vector3(q.X,q.Y,z),4,faceColor,collar,seat);
+            for(int k=0;k<apertures.Count;k++)
+            {
+                float d=apertures[k].Coordinates(q).Length();
+                float influence=rimOwner[i]==k?1:1-Smooth01(.95f,1.65f,d);
+                float rimHeight=floors[k]+(apertures[k].EyeSide==0?.21f:.17f);
+                z+=Math.Max(0,rimHeight-z)*influence*(1-Smooth01(.84f,.98f,radial));
+            }
+            // Preserve the host pigment even through the inner face; avoid
+            // a conspicuous material change where the two meshes meet.
+            var color=faceColor.Lerp(seat.Color,.44f);
+            Put(new Vector3(q.X,q.Y,z),4,color,collar,seat);
         }
         if(missing>n/2)return null;
         mesh.Indices.AddRange(front);
@@ -156,7 +218,7 @@ public partial class BlobOrganismPipeline
             float rim=ring.Average(i=>local[i].Z);
             float depth=opening.EyeSide==0?.38f:.23f;
             var floorSeat=Sample(opening.Center);
-            float floor=Math.Max(floorSeat.Z+.023f,rim-depth);
+            float floor=Math.Max(floors[boundary.Aperture],rim-depth);
             // Nonplanar but coherent rims: interpolate from the actual cutout
             // boundary, then progressively narrow toward the cavity floor.
             var original=ring.Select(i=>local[i]).ToArray();
@@ -166,13 +228,12 @@ public partial class BlobOrganismPipeline
                 float descent=stage==0?-.025f:stage==1?.22f:stage==2?.69f:1;
                 for(int i=0;i<next.Length;i++)
                 {
-                    var p=original[i];var delta=new Vector2(p.X,p.Y)-opening.Center;
-                    var radial=delta/opening.Radius;
-                    float angle=MathF.Atan2(radial.Y,radial.X);
-                    float irregular=1+.055f*MathF.Sin(angle*5+host["id"].AsInt32());
-                    var q=opening.Center+delta*scale*irregular;
-                    var seat=Sample(q);float z=stage==0?p.Z+.018f:Mix(p.Z,floor,descent);
-                    z=Math.Max(z,seat.Z+.018f);
+                    var p=original[i];var delta=opening.Coordinates(new Vector2(p.X,p.Y));
+                    var q=opening.Point(delta*scale);
+                    var seat=Sample(q);
+                    // Concentric rings share their direction and a coherent
+                    // bowl floor. Do not independently clamp wall heights.
+                    float z=stage==0?p.Z+.018f:Mix(Math.Max(p.Z,floor+.075f),floor,descent);
                     int category=stage==0?4:opening.EyeSide==0?12:8;
                     var color=stage==0?faceColor.Lerp(new Color(.085f,.038f,.062f),.46f):TissueColor(category==12?"mouth":"cavity").Lerp(faceColor,stage==1?.24f:.06f);
                     next[i]=Put(new Vector3(q.X,q.Y,z),category,color,0,seat);
@@ -212,9 +273,9 @@ public partial class BlobOrganismPipeline
             }
             else
             {
-                var d=(new Vector2(q.X,q.Y)-location)/socket.Shape.Radius;
+                var d=socket.Shape.Coordinates(new Vector2(q.X,q.Y));
                 if(d.LengthSquared()<.001f)d=Vector2.Up;
-                location+=d.Normalized()*socket.Shape.Radius*.79f;
+                location=socket.Shape.Point(d.Normalized()*.79f);
                 z=projection.Sample(location,out var lip)?lip.Z-r.Z/projection.Radii.Z*.22f:socket.Rim-.07f;
             }
             var point=projection.World(new Vector3(location.X,location.Y,z));

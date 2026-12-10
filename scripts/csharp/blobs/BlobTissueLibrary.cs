@@ -127,11 +127,12 @@ internal static class BlobTissueLibrary
                 float h=0,shade=.5f,mask=0;
                 if(layer==0) // folded leathery skin
                 {
-                    var cells=Cells(u+dx,v+dy,19,21,seed);
-                    float creases=1-S(.018f,.145f,cells.Edge);
-                    float fold=MathF.Pow(.5f+.5f*MathF.Sin(MathF.Tau*(v*8+medium*.63f+u*2)),4);
-                    h=.42f*broad+.17f*medium+.11f*fine-.20f*creases+.18f*fold;
-                    shade=.42f+broad*.32f+medium*.17f-creases*.24f;mask=creases;
+                    var cells=Cells(u+dx*1.8f,v+dy*1.8f,12,17,seed);
+                    float region=S(.26f,.70f,Noise(u,v,5,7,seed+31));
+                    float creases=(1-S(.02f,.16f,cells.Edge))*(.20f+.65f*region);
+                    float fold=MathF.Pow(.5f+.5f*MathF.Sin(MathF.Tau*(v*8+medium*.88f+u*2)),3);
+                    h=.46f*broad+.20f*medium+.065f*fine-.12f*creases+.23f*fold*region;
+                    shade=.39f+broad*.36f+medium*.16f-creases*.16f;mask=creases;
                 }
                 else if(layer==1) // longitudinal bundled muscles and tendons
                 {

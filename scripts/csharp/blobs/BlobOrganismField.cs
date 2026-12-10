@@ -106,22 +106,22 @@ public partial class BlobOrganismPipeline
     {
         // Linear-space pigments, deliberately restricted to bruised violet and charcoal.
         // Tissue contrast is driven by anatomy, not by picking a single skin color.
-        var baseColor=new[]{new Color(.058f,.054f,.066f),new Color(.079f,.075f,.080f),
-            new Color(.040f,.035f,.053f),new Color(.074f,.048f,.076f),new Color(.052f,.043f,.066f)}
+        var baseColor=new[]{new Color(.096f,.090f,.105f),new Color(.119f,.114f,.123f),
+            new Color(.073f,.065f,.087f),new Color(.102f,.073f,.109f),new Color(.086f,.074f,.099f)}
             [Math.Clamp(dna["palette"].AsInt32(),0,4)];
         float shift=(float)N(dna,"pigment_shift");
-        baseColor=baseColor.Lerp(shift>0?new Color(.085f,.049f,.092f):new Color(.044f,.049f,.059f),Math.Abs(shift));
+        baseColor=baseColor.Lerp(shift>0?new Color(.111f,.074f,.117f):new Color(.077f,.083f,.095f),Math.Abs(shift));
         return tissue switch
         {
             "sac"=>baseColor.Lerp(new Color(.119f,.073f,.120f),.66f),
             "sponge"=>baseColor.Lerp(new Color(.043f,.035f,.054f),.65f),
             "root"=>baseColor.Lerp(new Color(.095f,.067f,.085f),.52f),
             "cavity"=>baseColor.Lerp(new Color(.015f,.010f,.021f),.86f),
-            "face"=>baseColor.Lerp(new Color(.090f,.077f,.085f),.58f),
+            "face"=>baseColor.Lerp(new Color(.099f,.087f,.097f),.32f),
             "membrane"=>baseColor.Lerp(new Color(.105f,.064f,.100f),.71f),
             "belly"=>baseColor.Lerp(new Color(.058f,.047f,.069f),.65f),
             "leg"=>baseColor.Lerp(new Color(.088f,.056f,.075f),.55f),
-            "cartilage"=>baseColor.Lerp(new Color(.036f,.037f,.042f),.72f),
+            "cartilage"=>baseColor.Lerp(new Color(.063f,.066f,.067f),.58f),
             "vein"=>baseColor.Lerp(new Color(.040f,.019f,.055f),.82f),
             "eye"=>new Color(.022f,.017f,.032f),
             "mouth"=>new Color(.034f,.013f,.026f),

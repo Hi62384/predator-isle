@@ -29,7 +29,7 @@ internal sealed class BlobRegionalSurface
             Vector4 weight=kind switch
             {
                 "inflated_sac" or "satellite_sac"=>new(.95f,.42f,0,0),
-                "growth_nodule" or "hanging_lobe"=>new(.24f,.92f,.12f,.18f),
+                "growth_nodule" or "hanging_lobe" or "boil_nodule"=>new(.24f,.92f,.12f,.18f),
                 "porous_mantle" or "lattice_opening"=>new(.12f,.18f,1,.18f),
                 "recess" or "cavity_organ"=>new(.30f,0,.95f,.56f),
                 "embedded_face" or "anatomical_face_module"=>new(.55f,.1f,.14f,.78f),

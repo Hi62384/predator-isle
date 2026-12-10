@@ -191,6 +191,7 @@ public partial class BlobVisualChecks : Node
             Require(uv.Any(v=>(int)v.X==12)&&uv.Any(v=>(int)v.X==8),"Mouth or socket lacks separate interior tissue");
             var collars=mesh["mechanics"].AsFloat32Array();
             Require(Enumerable.Range(0,vertices.Length).Any(i=>collars[i*4+3]>.9f),"Facial module has no buried seam collar");
+            Require(Enumerable.Range(0,vertices.Length).Count(i=>collars[i*4+3]>.15f&&collars[i*4+3]<.85f)>12,"Face lacks a substantial gradual fusion zone");
         }
         var eyes=data["appendages"].AsGodotArray().Select(v=>v.AsGodotDictionary()["feature"].AsGodotDictionary()).Where(f=>f["feature_type"].AsString()=="embedded_eye").ToArray();
         Require(eyes.Length>0&&eyes.All(f=>f.TryGetValue("module_seated",out var v)&&v.AsBool()),"Visible eyes were not seated on the local aperture mesh");
