@@ -43,11 +43,14 @@ button restores Balanced graphics without changing display preferences.
 
 The menu also includes independent resolution, anti-aliasing, shadows, sky,
 haze, glow, AO, FPS cap, VSync and display mode controls. Compatibility uses
-2x MSAA in place of FXAA; AO is deliberately disabled outside Forward+.
+AA off in place of FXAA unless the user explicitly selects MSAA; AO is deliberately disabled outside Forward+.
 The sky shader converts its linear lighting output for Compatibility's sRGB input,
 including its low-luminance night colors. The renderer remains Mobile by default; no renderer restart or change to the
 terrain mesh, compute, collision, or streaming settings is required.
-Settings are stored in `user://graphics.cfg` and validated at load.
+Settings are stored in `user://graphics.cfg` and validated at load. The hidden
+settings interface is allocated only when first opened. Headless worlds
+advance their day/night and weather clocks without allocating a sky or issuing
+render updates; live graphical worlds load one sky on entering the scene.
 
 ## Rendering budget and verification
 

@@ -10,7 +10,7 @@ public partial class GraphicsSettingsMenu : CanvasLayer
 {
     private GraphicsOptions applied, draft;
     private string renderer = "";
-    private bool syncing, persist;
+    private bool syncing, persist, built;
     private WorldEnvironmentResource environment = null!;
     private DirectionalLight3D sun = null!;
     private HSlider preset = null!, renderScale = null!;
@@ -43,10 +43,13 @@ public partial class GraphicsSettingsMenu : CanvasLayer
             FrameLimit = Array.IndexOf(GraphicsOptions.FrameLimits, Engine.MaxFps) >= 0 ? Engine.MaxFps : 0
         };
         draft = applied;
-        applied.ApplyGraphics(GetViewport(), environment, sun, renderer);
-        if (saved) applied.ApplyDisplay();
-        Build();
-        Sync();
+        if (DisplayServer.GetName() != "headless")
+        {
+            applied.ApplyGraphics(GetViewport(), environment, sun, renderer);
+            if (saved) applied.ApplyDisplay();
+        }
+        // The menu is not a startup dependency. Create controls on the first
+        // ESC, after terrain has had a chance to publish its first chunks.
     }
 
     // FreeCamera owns ESC dispatch so inventory and settings cannot open together.
@@ -59,6 +62,11 @@ public partial class GraphicsSettingsMenu : CanvasLayer
     internal void Open()
     {
         if (IsOpen) return;
+        if (!built)
+        {
+            Build();
+            built = true;
+        }
         draft = applied;
         if (persist) draft = draft with { WindowMode = GraphicsOptions.ReadWindowMode() };
         Visible = true;
@@ -239,7 +247,7 @@ public partial class GraphicsSettingsMenu : CanvasLayer
         scaleLabel.CustomMinimumSize = new Vector2(56, 0);
         scaleRow.AddChild(scaleLabel);
         aa = Choice(Row(rows, "Anti-aliasing", "FXAA is inexpensive; MSAA improves geometry edges at a higher cost."),
-            "AntiAliasing", new[] { "Off", renderer == "gl_compatibility" ? "FXAA fallback: 2× MSAA" : "FXAA", "2× MSAA", "4× MSAA" },
+            "AntiAliasing", new[] { "Off", renderer == "gl_compatibility" ? "FXAA unavailable (Off)" : "FXAA", "2× MSAA", "4× MSAA" },
             i => Change(draft with { Aa = i }));
         shadows = Choice(Row(rows, "Sun & moon shadows", "Higher tiers extend shadow distance and improve cascade coverage."),
             "Shadows", new[] { "Off", "Low · 180 m", "Medium · 500 m", "High · 850 m" }, i => Change(draft with { Shadows = i }));

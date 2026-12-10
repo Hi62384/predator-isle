@@ -44,8 +44,9 @@ internal readonly record struct GraphicsOptions(float RenderScale, int Aa, int S
         WindowMode = Math.Clamp(WindowMode, 0, 2)
     };
 
-    // Mobile and Forward+ support FXAA. Compatibility uses MSAA instead.
-    internal int EffectiveAa(string renderer) => Aa == 1 && renderer == "gl_compatibility" ? 2 : Aa;
+    // FXAA is not supported on Compatibility. Do not silently substitute
+    // costly multisampling in Balanced; MSAA remains an explicit choice.
+    internal int EffectiveAa(string renderer) => Aa == 1 && renderer == "gl_compatibility" ? 0 : Aa;
     internal bool EffectiveOcclusion(string renderer) => Occlusion && renderer == "forward_plus";
 
     internal void ApplyGraphics(Viewport viewport, WorldEnvironmentResource environment, DirectionalLight3D sun,

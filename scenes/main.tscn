@@ -4,14 +4,12 @@
 [ext_resource type="Script" path="res://scripts/csharp/player/FreeCamera.cs" id="2_camera"]
 [ext_resource type="Script" path="res://scripts/csharp/blobs/BlobWorkshop.cs" id="3_blob"]
 
-[ext_resource type="Sky" path="res://config/world/atmospheric_sky.tres" id="4_sky"]
 [ext_resource type="Script" path="res://scripts/csharp/rendering/WorldWeather.cs" id="5_weather"]
 [ext_resource type="Script" path="res://scripts/csharp/rendering/GraphicsSettingsMenu.cs" id="6_settings"]
 
 [sub_resource type="Environment" id="Environment_main"]
 background_mode = 2
 resource_local_to_scene = true
-sky = ExtResource("4_sky")
 ambient_light_source = 3
 ambient_light_color = Color(0.72, 0.8, 0.9, 1)
 ambient_light_energy = 0.5

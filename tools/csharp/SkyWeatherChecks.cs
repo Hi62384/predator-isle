@@ -18,6 +18,7 @@ public partial class SkyWeatherChecks : Node
             CheckSchedule();
             CheckCelestialClock();
             CheckGraphicsProfiles();
+            if (DisplayServer.GetName() == "headless") await CheckHeadlessWorldClock();
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "schedule-only") < 0)
             {
                 await CheckRenderedSky();
@@ -130,7 +131,7 @@ public partial class SkyWeatherChecks : Node
             Require(p.PresetIndex == i && p.FrameLimit == 120 && !p.VSync && p.WindowMode == 2,
                 "Quality preset reset unrelated display preferences.");
         }
-        Require(d.EffectiveAa("gl_compatibility") == 2 && d.EffectiveAa("mobile") == 1,
+        Require(d.EffectiveAa("gl_compatibility") == 0 && d.EffectiveAa("mobile") == 1,
             "Renderer AA fallback is incorrect.");
         var ultra = GraphicsOptions.Preset(3);
         Require(ultra.EffectiveOcclusion("forward_plus") && !ultra.EffectiveOcclusion("mobile"),
@@ -154,6 +155,34 @@ public partial class SkyWeatherChecks : Node
             Require(loaded.RenderScale == .8f && loaded.Aa == 3, "Wrong-typed persisted settings were not repaired.");
         }
         finally { if (FileAccess.FileExists(path)) DirAccess.RemoveAbsolute(path); }
+    }
+
+    private async Task CheckHeadlessWorldClock()
+    {
+        var world = GD.Load<PackedScene>("res://scenes/main.tscn").Instantiate<Node3D>();
+        foreach (var child in world.GetChildren())
+        {
+            string name = child.Name.ToString();
+            if (name is "WorldEnvironment" or "Sun" or "Weather") continue;
+            world.RemoveChild(child);
+            child.Free();
+        }
+        var weather = world.GetNode<WorldWeather>("Weather");
+        var env = world.GetNode<WorldEnvironment>("WorldEnvironment").Environment;
+        AddChild(world);
+        try
+        {
+            weather.SetProcess(false);
+            Require(env.Sky == null && !weather.HasRenderSky, "Headless world allocated a render-only sky.");
+            double hour = weather.Hour;
+            weather._Process(60);
+            Require(Math.Abs(weather.Hour - hour - 1.2) < .001, "Headless day/night clock stopped advancing.");
+        }
+        finally
+        {
+            world.QueueFree();
+            await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        }
     }
 
     private async Task CheckSettingsMenu()
@@ -180,6 +209,9 @@ public partial class SkyWeatherChecks : Node
         try
         {
             Require(!menu.IsOpen && menu.Applied.PresetIndex == 1, "Menu did not start hidden on Balanced.");
+            Require(menu.GetChildCount() == 0, "Hidden settings allocated UI during startup.");
+            if (RenderingServer.GetCurrentRenderingMethod() == "gl_compatibility")
+                Require((int)viewport.Msaa3D == 0, "Balanced silently enabled expensive Compatibility multisampling.");
             camera._Input(new InputEventKey { PhysicalKeycode = Key.Tab, Pressed = true });
             Require(camera.InventoryOpen && !menu.IsOpen, "Tab did not open inventory independently.");
             camera._Input(new InputEventKey { PhysicalKeycode = Key.Escape, Pressed = true });
@@ -268,11 +300,12 @@ public partial class SkyWeatherChecks : Node
         var sun = world.GetNode<DirectionalLight3D>("Sun");
         var camera = new Camera3D { Current = true, Fov = 75, RotationDegrees = new Vector3(48, 0, 0) };
         world.AddChild(camera);
+        Require(environment.Sky == null, "Unentered production scene allocated a sky resource.");
         viewport.AddChild(world);
         weather.SetProcess(false);
         try
         {
-            Require(environment.Sky.SkyMaterial is ShaderMaterial, "Main scene does not use the atmospheric shader.");
+            Require(weather.HasRenderSky && environment.Sky.SkyMaterial is ShaderMaterial, "Main scene does not use the atmospheric shader.");
             var skyMaterial = (ShaderMaterial)environment.Sky.SkyMaterial;
             Require((int)environment.Sky.RadianceSize == 1 && (int)environment.Sky.ProcessMode == 2,
                 "Sky radiance budget changed from 64px incremental.");
