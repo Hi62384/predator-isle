@@ -295,12 +295,19 @@ public sealed class TerrainRingStream : IDisposable
     private readonly HashSet<Key> essentialSurfaceWork=new();
     private Rect2[] requiredSurfaceRegions=Array.Empty<Rect2>();
     private readonly HashSet<Vector2I> urgentCaveRims=new();
+    private readonly HashSet<Vector3I> foregroundEntranceRimOwners=new();
     private long requiredSurfaceRevision,essentialSurfaceRevision=-1,essentialGeneration=-1,essentialEntranceVersion=-1;
     private Dictionary<TerrainRingLayout.Patch,int>? essentialDependencyGroups;
     internal void RequireSurfaceRegions(Rect2[] regions)
     {
         if(requiredSurfaceRegions.AsSpan().SequenceEqual(regions))return;
         requiredSurfaceRegions=regions;requiredSurfaceRevision++;priorityRevision++;
+    }
+    internal void RequireForegroundEntranceRimOwners(IReadOnlyCollection<Vector3I> owners)
+    {
+        if(foregroundEntranceRimOwners.SetEquals(owners))return;
+        foregroundEntranceRimOwners.Clear();foregroundEntranceRimOwners.UnionWith(owners);
+        priorityRevision++;requiredSurfaceRevision++;
     }
     internal void RequireUrgentCaveRims(IEnumerable<Vector2I> cells)
     {
@@ -363,7 +370,7 @@ public sealed class TerrainRingStream : IDisposable
     }
     private bool RequiredSurfaceSupport(TerrainRingLayout.Patch patch)
     {
-        if(EntranceSupport?.Invoke(patch)==true)return true;
+        if(foregroundEntranceRimOwners.Contains(patch.Key)||EntranceSupport?.Invoke(patch)==true)return true;
         if(requiredSurfaceRegions.Length==0)return false;
         var origin=new Vector2((float)patch.OriginX,(float)patch.OriginZ);
         var envelope=new Rect2(origin,Vector2.One*(float)patch.Size);
@@ -387,6 +394,11 @@ public sealed class TerrainRingStream : IDisposable
                 foreach(var point in requested.CollisionInterests)
                     if(key.Patch.Contains(point.X,point.Y)){contains=true;break;}
             if(contains)return new(0,0);
+            // Preserve tier zero for the actual player footprint, but let
+            // the first mouth's exact missing canonical owners (including a
+            // coarse parent) run before unrelated near/middle ring work.
+            if(requestedWork&&foregroundEntranceRimOwners.Contains(key.Patch.Key))
+                return new(1,Math.Min(distance,Math.Pow(requested?.BaseSize??32,2)));
             if(key.Patch.Key.Z==0&&urgentCaveRims.Contains(new Vector2I(key.Patch.Key.X,key.Patch.Key.Y)))
                 return new(1,Math.Min(distance,Math.Pow(requested?.BaseSize??32,2)));
             if(distance<=Math.Pow((requested?.BaseSize??32)*2,2))return new(1,distance);
@@ -908,6 +920,7 @@ public sealed class TerrainRingStream : IDisposable
         if(best is not {} selected){key=default;return false;}
         double immediateRadius=requested?.BaseSize??32;
         bool critical=Priority(selected).Tier==0||LiveDistance(selected.Patch)<=immediateRadius*immediateRadius||
+            foregroundEntranceRimOwners.Contains(selected.Patch.Key)||
             selected.Patch.Key.Z==0&&RequiredSurfaceSupport(selected.Patch);
         if(needForward&&!critical&&forward is {} nextForward)selected=nextForward;
         if(selected.Patch.Key.Z==2)nearBuildsSinceForward=0;
@@ -1819,7 +1832,7 @@ public sealed class TerrainRingStream : IDisposable
         committedSources=preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();
         preparedCut=null;committed=preparedPlan=requested=null;cacheBytes=0;
         priorities.Clear();transfers.Clear();transferReady.Clear();transferScan=null;essentialSurfaceOwners.Clear();essentialSurfaceWork.Clear();essentialDependencyGroups=null;
-        requiredSurfaceRegions=Array.Empty<Rect2>();
+        requiredSurfaceRegions=Array.Empty<Rect2>();foregroundEntranceRimOwners.Clear();
         priorityRegions.Clear();coverageTiers.Clear();dependencyGroups.Clear();
         publicationTimings.Clear();publicationLatency.Clear();completionLatencyMilliseconds.Clear();schedulingHistory.Clear();
         entranceGroups=Array.Empty<HashSet<TerrainRingLayout.Patch>>();dependencyCommitted=null;

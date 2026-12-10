@@ -418,6 +418,17 @@ public partial class CaveStreamer : Node3D
     // numerical lane; a hidden upload can overlap one ground cut/cache read
     // with its native collision lane, while a multi-part extraction may
     // genuinely use more. Waiting for a rim is not a four-worker workload.
+    internal D? ForegroundEntranceRimColumns(Vector3 point)
+    {
+        // Only a nearby, first unpublished mouth gets this extra ordering
+        // hint. Do not preempt a player's traversal or promote distant
+        // speculative mouths after a visible cut already exists.
+        if(stopped||Teleport||_surface_transaction?.committed==true||
+            host is not ChunkTerrain {nested_rings:true,authority_only:false})return null;
+        var columns=initialUpload?.Columns??_detail_columns;
+        return columns.Count>0&&EntranceInStreamingRange(point,128)?columns:null;
+    }
+
     internal int EntranceLaneDemand
     {
         get
@@ -1929,7 +1940,6 @@ public partial class CaveStreamer : Node3D
             // terrain. Keep the published cut while waiting for rim support
             // for another mouth, without preventing ordinary terrain builds.
             if(!teleport && host is ChunkTerrain {nested_rings:true,authority_only:false} terrain &&
-                (committed || new Vector2(item.Data["point"].AsVector3().X-origin.X,item.Data["point"].AsVector3().Z-origin.Y).LengthSquared()>128*128) &&
                 !mouthColumns.Keys.All(key=>publishedColumns.ContainsKey(key)) &&
                 !terrain.HasCaveRimCoverage(proposed))
             {
@@ -1937,8 +1947,14 @@ public partial class CaveStreamer : Node3D
                 // rim streams. Publication still waits for that exact rim in
                 // UploadInitialEntrance; delaying extraction until the rim is
                 // already resident caused fast movers to reach an empty mouth.
+                // Even the close first mouth (which is admitted without
+                // visible rim coverage) needs its own support request. A
+                // later mouth must not claim that request before the current
+                // opening has a complete surrounding terrain surface.
                 pendingRim??=proposed;
-                if(!prepareHidden)break;
+                var mouthPoint=item.Data["point"].AsVector3();
+                bool waitForRim=committed||new Vector2(mouthPoint.X-origin.X,mouthPoint.Z-origin.Y).LengthSquared()>128*128;
+                if(!prepareHidden&&waitForRim)break;
             }
             // A still-admitted published mouth may be outside the narrower
             // retention envelope. Re-adding it to this proposal is not new

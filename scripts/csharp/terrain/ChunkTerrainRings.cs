@@ -118,6 +118,7 @@ public partial class ChunkTerrain
     private (Vector2 Position,ulong Ticks)? ringFlightSample;
     private Vector2 ringFlightVelocity;
     private readonly Dictionary<CaveStreamer,(D Detail,D Rim)> previousEntranceSupports=new();
+    private readonly HashSet<Vector3I> foregroundEntranceRimOwners=new();
     private bool preferCaveLane=true;
     private string ringPublicationWait="";
     private int ringTerrainSlots,ringCaveJobs,ringCapacity,ringPublicationNativeReservation;
@@ -537,6 +538,15 @@ public partial class ChunkTerrain
                 caves.SelectMany(stream=>stream._surface_columns.Keys).Select(key=>key.AsVector2I()),
                 (float)chunk_size));
         }
+        // An initial mouth must not wait behind unrelated terrain work
+        // for the handful of owners that actually supply its missing rim.
+        // Recompute against current displayed coverage and the current plan.
+        foregroundEntranceRimOwners.Clear();
+        if(!authority_only&&!_teleport_pending&&ringStream.Requested is {} rimPlan)
+            foreach(var cave in caves)
+                if(cave.ForegroundEntranceRimColumns(point) is {} columns)
+                    CollectMissingEntranceRimOwners(columns,rimPlan,foregroundEntranceRimOwners);
+        ringStream.RequireForegroundEntranceRimOwners(foregroundEntranceRimOwners);
         bool underground=caves.Length==1&&caves[0].underground_interest(point);
         bool deepUnderground=caves.Length==1&&caves[0].DeepUndergroundInterest(point);
         // Every authoritative requested owner is an actor/entrance collision

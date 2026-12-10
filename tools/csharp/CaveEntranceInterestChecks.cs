@@ -116,9 +116,57 @@ internal static class CaveEntranceInterestChecks
         D Mouth(float x,int column)=>new(){["point"]=new Vector3(x,25,32),["columns"]=Column(column)};
         try
         {
-            PublishThrough(0);
             stream._bundle=new D{["entrances"]=new A{Mouth(32,0),Mouth(96,1),Mouth(300,4),Mouth(500,7)}};
             byte[] originalMap=GD.VarToBytes(stream._bundle);
+            PublishThrough(-2);
+            var first=stream.nearby_columns(Vector3.Zero);
+            require(first.Count==1&&first.ContainsKey(Vector2I.Zero)&&
+                stream.PendingRimColumns.RecursiveEqual(first),
+                "A close first entrance requested a speculative successor rim instead of its own missing support.");
+            var initialRim=stream.PendingRimColumns;
+            require(stream.PreparationColumns(Vector3.Zero).RecursiveEqual(first)&&
+                ReferenceEquals(initialRim,stream.PendingRimColumns),
+                "Repeated initial rim requests changed the stable demand or blocked hidden extraction.");
+
+            // Exercise the real scheduler, including a missing coarse owner
+            // outside the immediate player footprint. Only the exact border
+            // cells contribute; no interior cell or successor mouth is added.
+            var layout=(TerrainRingLayout)layoutField.GetValue(host)!;
+            var plan=layout.Select(Vector2.Zero);
+            using(var scheduler=new TerrainRingStream(new TerrainRingTopology()))
+            {
+                scheduler.Request(plan,32,1);
+                var owners=new HashSet<Vector3I>();
+                using var missing=Column(4);
+                host.CollectMissingEntranceRimOwners(missing,plan,owners);
+                var cells=new[]{new Vector2I(7,0),new Vector2I(7,1),
+                    new Vector2I(10,0),new Vector2I(10,1),
+                    new Vector2I(8,-1),new Vector2I(9,-1),
+                    new Vector2I(8,2),new Vector2I(9,2)};
+                var expected=cells.Select(cell=>plan.Owner((cell.X+.5)*32,(cell.Y+.5)*32))
+                    .Where(owner=>owner.HasValue).Select(owner=>owner!.Value.Key).ToHashSet();
+                require(expected.Count>0&&owners.SetEquals(expected),
+                    "Initial rim scheduling promoted an unrelated owner or missed an exact external cell.");
+                Dictionary<Vector3I,int> Priorities()
+                {
+                    using var pending=scheduler.PendingWork;
+                    return pending.Select(value=>value.AsGodotDictionary()).ToDictionary(
+                        row=>row["key"].AsVector3I(),row=>row["effective_priority"].AsInt32());
+                }
+                var before=Priorities();
+                require(owners.Any(key=>before[key]>1),
+                    "Foreground rim priority fixture has no deferred owner to promote.");
+                scheduler.RequireForegroundEntranceRimOwners(owners);
+                var during=Priorities();
+                require(owners.All(key=>during[key]<=1)&&
+                    before.Where(pair=>!owners.Contains(pair.Key)).All(pair=>during[pair.Key]==pair.Value),
+                    "Required rim work failed to advance independently of unrelated terrain priorities.");
+                scheduler.RequireForegroundEntranceRimOwners(Array.Empty<Vector3I>());
+                var after=Priorities();
+                require(before.All(pair=>after[pair.Key]==pair.Value),
+                    "Retiring the initial rim demand left unrelated urgent priorities behind.");
+            }
+            PublishThrough(0);
             var firstAndReady=Column(0);firstAndReady[new Vector2I(1,0)]=true;
             require(host.HasCaveRimCoverage(firstAndReady)&&!host.HasCaveRimCoverage(Column(4)),
                 "Rim lookahead fixture did not cover the next mouth while leaving the later mouth unsupported");
