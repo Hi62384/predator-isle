@@ -249,8 +249,8 @@ public partial class ChunkTerrain
             if(plane.Material is ShaderMaterial material)
                 material.SetShaderParameter("ocean_span",plane.SubdivideWidth>0?span:0f);
         }
-        // The inner two-metre grid samples the same world points as we travel.
-        // Wave phase never depends on the moving plane origin.
+        // Both one- and two-metre near grids remain world-aligned when
+        // snapping on the two-metre lattice. Phase is always world anchored.
         float x=Mathf.Floor(center.X/OceanGridStep)*OceanGridStep;
         float z=Mathf.Floor(center.Z/OceanGridStep)*OceanGridStep;
         var snapped=new Vector3(x,(float)water_level,z);

@@ -256,6 +256,94 @@ internal static class OceanSurfaceChecks
             for(int y=0;y<Resolution;y++)for(int x=0;x<Resolution;x++)
                 if(Difference(open0.GetPixel(x,y),open1.GetPixel(x,y))>.01f)openAnimated++;
             require(openAnimated>500,"Depth-free ocean shader did not render animated waves.");
+
+            // The original coverage fixture deliberately uses native pixels
+            // and a small orthographic view. Also exercise the real 0.8x
+            // game scale and perspective views that exposed the art defects.
+            // These images are actual shader output, not concept art.
+            plane.Material=coast;plane.Size=Vector2.One*2048;
+            coast.SetShaderParameter("ocean_span",2048f);
+            coast.SetShaderParameter("wave_height",1f);
+            coast.SetShaderParameter("coast_foam_strength",.9f);
+            coast.SetShaderParameter("ocean_time_override",1.4f);
+            viewport.Size=new Vector2I(512,288);
+            viewport.Scaling3DScale=.8f;
+            camera.Far=750;
+            string renderer=RenderingServer.GetCurrentRenderingMethod().ToString();
+            string captures=ProjectSettings.GlobalizePath("res://.godot/ocean_captures");
+            System.IO.Directory.CreateDirectory(captures);
+            string SaveCapture(Image image,string view)
+            {
+                string path=System.IO.Path.Combine(captures,renderer+"-"+view+".png");
+                require(image.SavePng(path)==Error.Ok,"Could not retain rendered ocean evidence: "+view);
+                return System.IO.Path.GetFileName(path);
+            }
+            Rid viewportRid=viewport.GetViewportRid();
+            RenderingServer.ViewportSetMeasureRenderTime(viewportRid,true);
+            async Task<D> Timings(bool visible)
+            {
+                ocean.Visible=visible;
+                // Warm the changed draw state, then record six consecutive
+                // completed frames. Software timings are evidence only.
+                for(int i=0;i<3;i++)await host.ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                var gpu=new double[6];var cpu=new double[6];
+                for(int i=0;i<gpu.Length;i++)
+                {
+                    await host.ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                    gpu[i]=RenderingServer.ViewportGetMeasuredRenderTimeGpu(viewportRid);
+                    cpu[i]=RenderingServer.ViewportGetMeasuredRenderTimeCpu(viewportRid);
+                }
+                Array.Sort(gpu);Array.Sort(cpu);
+                return new D{["gpu_median_ms"]=(gpu[2]+gpu[3])*.5,["cpu_median_ms"]=(cpu[2]+cpu[3])*.5,
+                    ["gpu_max_ms"]=gpu[^1],["cpu_max_ms"]=cpu[^1],["samples"]=gpu.Length};
+            }
+            ground.Visible=true;
+            camera.Projection=Camera3D.ProjectionType.Perspective;
+            camera.Fov=72;
+            camera.Position=new Vector3(-10.5f,2.2f,0);
+            camera.LookAt(new Vector3(22,0,0),Vector3.Up);
+            using var shore=await Capture();
+            string shoreFile=SaveCapture(shore,"shore-eye-height");
+            using var shoreBase=await Timings(false);
+            using var shoreWater=await Timings(true);
+            camera.Position=new Vector3(-45,82,0);
+            camera.LookAt(new Vector3(52,0,0),Vector3.Up);
+            using var aerial=await Capture();
+            string aerialFile=SaveCapture(aerial,"aerial-coast");
+            using var aerialBase=await Timings(false);
+            using var aerialWater=await Timings(true);
+            RenderingServer.ViewportSetMeasureRenderTime(viewportRid,false);
+
+            // At 300m the actual geometry is flat. Verify the detail map
+            // still visibly contributes without relying on vertex motion,
+            // and record the remaining repetition at the first tile period.
+            ground.Visible=false;
+            camera.Projection=Camera3D.ProjectionType.Orthogonal;
+            camera.Size=160;
+            camera.Position=new Vector3(0,300,0);
+            camera.LookAt(Vector3.Zero,Vector3.Forward);
+            using var aerialDetail=await Capture();
+            string farFile=SaveCapture(aerialDetail,"high-altitude-open");
+            coast.SetShaderParameter("ocean_detail_enabled",false);
+            using var aerialFlat=await Capture();
+            coast.SetShaderParameter("ocean_detail_enabled",true);
+            int detailPixels=0,detailSamples=0,repeated=0,repeatSamples=0;
+            int width=aerialDetail.GetWidth(),height=aerialDetail.GetHeight();
+            int shift=Mathf.RoundToInt(39.7f/160f*height);
+            for(int y=8;y<height-8;y+=2)for(int x=8;x<width-8;x+=2)
+            {
+                var pixel=aerialDetail.GetPixel(x,y);
+                if(Difference(pixel,aerialFlat.GetPixel(x,y))>.008f)detailPixels++;
+                detailSamples++;
+                if(x+shift<width-8)
+                {
+                    if(Difference(pixel,aerialDetail.GetPixel(x+shift,y))<=.008f)repeated++;
+                    repeatSamples++;
+                }
+            }
+            require(detailPixels>detailSamples/100,
+                $"Aerial ocean lost visible detail at the real rendering scale: {detailPixels}/{detailSamples}.");
+            GD.Print($"OCEAN_AERIAL_DIAGNOSTICS detail={detailPixels}/{detailSamples},similar_at_primary_period={repeated}/{repeatSamples}");
             return new D
             {
                 ["renderer"]=RenderingServer.GetCurrentRenderingMethod(),["water_pixels"]=water,
@@ -267,7 +355,14 @@ internal static class OceanSurfaceChecks
                 ["clear_depth_false_surf_pixels"]=falseSurf,["opaque_animated_pixels"]=openAnimated,
                 ["mesh_vertices"]=(ChunkTerrain.OceanGridIntervals+1)*(ChunkTerrain.OceanGridIntervals+1),
                 ["mesh_triangles"]=ChunkTerrain.OceanGridIntervals*ChunkTerrain.OceanGridIntervals*2,
-                ["scope"]="Deterministic rendered slope, shore, depth clear, geometry recenter, cave exclusion and opaque fallback. Not a full-world art review or hardware GPU benchmark."
+                ["detail_asset_sha256"]=Godot.FileAccess.GetSha256("res://materials/ocean_detail.png"),
+                ["detail_texture_bytes_with_mips"]=349524,
+                ["aerial_visible_detail_samples"]=detailPixels,["aerial_total_samples"]=detailSamples,
+                ["aerial_similar_at_primary_tile_period"]=repeated,["aerial_period_samples"]=repeatSamples,
+                ["shore_capture"]=shoreFile,["aerial_capture"]=aerialFile,["high_altitude_capture"]=farFile,
+                ["shore_without_water"]=shoreBase,["shore_with_water"]=shoreWater,
+                ["aerial_without_water"]=aerialBase,["aerial_with_water"]=aerialWater,
+                ["scope"]="Native coverage and real-scale eye/aerial shader captures, with isolated viewport timings. Synthetic seabed and software renderer are not full-world art approval or hardware GPU performance evidence."
             };
         }
         finally

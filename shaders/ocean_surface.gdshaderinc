@@ -1,6 +1,6 @@
 // One world-anchored ocean surface. Only the dense near grid evaluates the
-// gravity-wave spectrum. Two filtered samples of an original, packed tile
-// supply the irregular slopes, foam veins and group variation at pixel scale.
+// gravity-wave spectrum. Two wide filtered layers plus a near-only fine
+// layer of an original packed tile supply irregular slopes and foam.
 uniform vec3 shallow_color : source_color = vec3(0.105, 0.37, 0.35);
 uniform vec3 deep_color : source_color = vec3(0.026, 0.105, 0.18);
 uniform float wave_height = 1.0;
@@ -40,13 +40,19 @@ vec3 ocean_swell(vec2 p,float t){
           +ocean_band(p,t,vec2(.058,.148),.17,1.25,3.5,.029);
 }
 
-// The same 128-interval grid and exact 2m inner sample lattice as the
-// validated production mesh. Never change the canonical sea-level varying.
+// Redistribute the same 128 intervals: 1m knots within +/-32m, 2m
+// knots out to +/-64m, and 16 coarse intervals per outer side. With
+// the 2m snapped origin, both inner lattices remain world-aligned.
+// Small non-production spans still map monotonically.
 float ocean_grid_axis(float value){
     float half_span=ocean_span*.5;
     float u=clamp(abs(value)/half_span,0.0,1.0);
-    float inner=min(96.0,half_span*.75);
-    float mapped=u<=.75 ? u*inner/.75 : mix(inner,half_span,(u-.75)*4.0);
+    float core=min(32.0,half_span*.25);
+    float middle=min(64.0,half_span*.75);
+    float mapped;
+    if(u<=.5)mapped=u*core*2.0;
+    else if(u<=.75)mapped=mix(core,middle,(u-.5)*4.0);
+    else mapped=mix(middle,half_span,(u-.75)*4.0);
     return sign(value)*mapped;
 }
 void vertex(){
@@ -59,9 +65,15 @@ void vertex(){
     if(ocean_span>0.0 && wave_height>0.0){
         float edge=max(abs(VERTEX.x),abs(VERTEX.z));
         float altitude=abs(CAMERA_POSITION_WORLD.y-world_position.y);
-        float fade=(1.0-smoothstep(62.0,94.0,edge))*(1.0-smoothstep(110.0,260.0,altitude));
+        float fade=(1.0-smoothstep(42.0,62.0,edge))*(1.0-smoothstep(110.0,260.0,altitude));
         if(fade>0.0){
             ocean_geometry=ocean_swell(world_position.xz,ocean_time())*clamp(wave_height,0.0,5.0)*fade;
+            // Modest Gerstner-like crest compression, bounded below half
+            // a core grid interval so adjacent vertices cannot fold over.
+            // Use the rendered horizontal position for cave/shore lookup,
+            // but keep the canonical sea level in world_position.y.
+            VERTEX.xz+=clamp(ocean_geometry.yz*.72,vec2(-.24),vec2(.24));
+            world_position=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz;
             VERTEX.y+=ocean_geometry.x;
         }
     }
@@ -77,15 +89,23 @@ vec4 ocean_detail(vec2 p,float time,vec2 dx,vec2 dy,float distance_to_eye,float 
     const float wide_scale=1.0/39.7;
     vec4 wide=textureGrad(ocean_detail_map,p*wide_scale+vec2(.010,-.007)*time,dx*wide_scale,dy*wide_scale);
     float broad_fade=(1.0-smoothstep(1100.0,4200.0,distance_to_eye))*(1.0-smoothstep(7.0,26.0,footprint));
-    vec2 slope=(wide.rg*2.0-1.0)*.42*broad_fade;
-    float lace=wide.b,group=wide.a;
+    // A second independent large-scale layer stays present in aerial
+    // views even after the close ripples have faded. Combining rotated
+    // incommensurate periods prevents a visible 39.7m tiling lattice.
+    const mat2 cross_rotation=mat2(vec2(.438,.899),vec2(-.899,.438));
+    const float cross_scale=1.0/63.1;
+    vec4 cross_wave=textureGrad(ocean_detail_map,cross_rotation*p*cross_scale+vec2(-.006,.004)*time+vec2(.31,.73),
+        cross_rotation*dx*cross_scale,cross_rotation*dy*cross_scale);
+    vec2 slope=((wide.rg*2.0-1.0)*.30+
+        transpose(cross_rotation)*(cross_wave.rg*2.0-1.0)*.27)*broad_fade;
+    float lace=mix(wide.b,cross_wave.b,.42),group=mix(wide.a,cross_wave.a,.47);
     float fine_fade=(1.0-smoothstep(140.0,650.0,distance_to_eye))*(1.0-smoothstep(.65,2.5,footprint));
     if(fine_fade>.001){
         const mat2 rotation=mat2(vec2(.788,.616),vec2(-.616,.788));
-        const float fine_scale=1.0/5.83;
+        const float fine_scale=1.0/4.81;
         vec4 fine=textureGrad(ocean_detail_map,rotation*p*fine_scale+vec2(-.026,.019)*time,
             rotation*dx*fine_scale,rotation*dy*fine_scale);
-        slope+=transpose(rotation)*(fine.rg*2.0-1.0)*.31*fine_fade;
+        slope+=transpose(rotation)*(fine.rg*2.0-1.0)*.28*fine_fade;
         lace=mix(lace,fine.b,fine_fade*.87);
         group=mix(group,fine.a,.25*fine_fade);
     }
