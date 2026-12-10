@@ -90,7 +90,7 @@ public partial class FirstPersonHands : Node3D
         surface.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;
         // The original mesh is lit by the scene, but must not pollute
         // world reflection/GI bakes or have its fingertips culled while flexing.
-        surface.GiMode = GeometryInstance3D.GIMode.Disabled;
+        surface.GIMode = GeometryInstance3D.GIModeEnum.Disabled;
         surface.ExtraCullMargin = .15f;
 
         var rig = new HandRig { Pivot = root, Skeleton = skeleton, Surface = surface,
