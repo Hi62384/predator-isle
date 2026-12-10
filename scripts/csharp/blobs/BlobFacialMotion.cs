@@ -79,11 +79,11 @@ internal sealed class BlobFacialMotion
             var eyes=eyeSites[i];float dx=(x-eyes.X)/.29f,dy=(y-eyes.Y)/.22f;
             float left=MathF.Exp(-2*(dx*dx+dy*dy))*motion[i].Z;
             dx=(x-eyes.Z)/.29f;dy=(y-eyes.W)/.22f;
-            float right=MathF.Exp(-2*(dx*dx+dy*dy))*motion[i].W;
-            float lid=Math.Max(left,right);
+            float rightLid=MathF.Exp(-2*(dx*dx+dy*dy))*motion[i].W;
+            float lid=Math.Max(left,rightLid);
             // A small smooth deformation keeps the local Jacobian positive;
             // separate lower teeth share exactly the same jaw field.
-            float vertical=(-.085f*lower+.032f*lip)*motion[i].X-.19f*((y-eyes.Y)*left+(y-eyes.W)*right)*motion[i].Y;
+            float vertical=(-.085f*lower+.032f*lip)*motion[i].X-.19f*((y-eyes.Y)*left+(y-eyes.W)*rightLid)*motion[i].Y;
             float outward=.043f*lower*motion[i].X+.011f*lid*motion[i].Y;
             p+=(up*(vertical*ups[i].W)+forward*(outward*forwards[i].W))*(fade*detail);
         }
