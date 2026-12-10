@@ -80,7 +80,16 @@ public partial class BlobOrganism : CharacterBody3D
         var coupled=EmptyGroup();var membranes=EmptyGroup();foreach(var value in appendages){var item=value.AsGodotDictionary();var f=item["feature"].AsGodotDictionary();Merge(f["tissue"].AsString()=="membrane"?membranes:coupled,item["mesh"].AsGodotDictionary());attachments.Add(new D{["feature"]=f});}
         var groups=new[]{bodyMesh,coupled,membranes};for(int index=0;index<groups.Length;index++){var group=groups[index];if(group["vertices"].AsVector3Array().Length==0)continue;var instance=MakeInstance(group,MakeMaterial(index==2));body.AddChild(instance);render_instances.Add(instance);}
         skeleton.Name="AnatomicalCage";body.AddChild(skeleton);var bones=Rig["bone_positions"].AsGodotArray();for(int i=0;i<bones.Count;i++){skeleton.AddBone($"mass_{i}");if(i>0)skeleton.SetBoneParent(i,0);var parent=i>0?bones[0].AsVector3():Vector3.Zero;skeleton.SetBoneRest(i,new Transform3D(Basis.Identity,bones[i].AsVector3()-parent));}skeleton.ResetBonePoses();
-        foreach(var value in Rig["collision_proxies"].AsGodotArray().Take(5)){var proxy=value.AsGodotDictionary();var radii=proxy["radii"].AsVector3();var collision=new CollisionShape3D{Shape=new SphereShape3D{Radius=(float)Math.Max(.12,Math.Min(radii.X,Math.Min(radii.Y,radii.Z))*.9)},Position=solver.map_point(proxy["center"].AsVector3())+Vector3.Up*(float)solver.height};AddChild(collision);collisionNodes.Add(collision);}
+        foreach(var value in Rig["collision_proxies"].AsGodotArray().Take(5))
+        {
+            var proxy=value.AsGodotDictionary();var radii=proxy["radii"].AsVector3();
+            // The native CollisionShape3D retains the shape resource. Release our
+            // temporary managed reference immediately, rather than relying on
+            // finalization after an organism or its physics world is destroyed.
+            using var shape=new SphereShape3D{Radius=(float)Math.Max(.12,Math.Min(radii.X,Math.Min(radii.Y,radii.Z))*.9)};
+            var collision=new CollisionShape3D{Shape=shape,Position=solver.map_point(proxy["center"].AsVector3())+Vector3.Up*(float)solver.height};
+            AddChild(collision);collisionNodes.Add(collision);
+        }
         SetMeta("blob_dna",Dna);SetMeta("blob_rig",Rig);AddChild(debugMesh);
         if(!Dna.ContainsKey("roll_compatibility"))Dna["roll_compatibility"]=features.Any(v=>v.AsGodotDictionary()["feature_type"].AsString()=="embedded_face")?.28:Rig["chains"].AsGodotArray().Any(v=>v.AsGodotDictionary()["kind"].AsString()=="leg")?.5:1.0;
         contacts.configure(this,Rig["chains"].AsGodotArray());set_locomotion(locomotion);UpdateUniforms();

@@ -213,8 +213,19 @@ public partial class BlobVisualChecks : Node
                     }
                 }
                 finally{actor.Free();}
+                // Process the removal of the actor's collision owners while its
+                // private World3D is still live (including the last specimen).
+                await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);
+                await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             }
         }
-        finally{viewport.QueueFree();}
+        finally
+        {
+            // The isolated render world must be destroyed before the test
+            // reports completion. Do not defer its deletion to engine teardown.
+            viewport.Free();
+        }
+        await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);
+        await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
     }
 }
