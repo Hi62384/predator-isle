@@ -45,7 +45,7 @@ void sky() {
             smoothstep(-0.08, 0.25, EYEDIR.y) * 0.72));
     } else {
         vec4 weather = predator_sky_weather;
-        vec3 air = air_color(EYEDIR, weather) + solar_radiance(EYEDIR, sun_direction, weather);
+        vec3 air = air_color(EYEDIR, weather);
         COLOR = sky_output(predator_clouds(air, EYEDIR, weather, sun_direction, 1.0));
     }
 }

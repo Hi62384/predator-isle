@@ -155,7 +155,7 @@ public partial class SkyWeatherChecks : Node
                 using var image = await Capture(viewport, directory + "/" + kind + ".png");
                 var stats = Measure(image);
                 double difference = Difference(clear, image);
-                GD.Print($"Sky {kind}: mean RGB {stats.Red:F3} {stats.Green:F3} {stats.Blue:F3}, difference {difference:F3}");
+                GD.Print($"Sky {kind}: mean RGB {stats.Red:F3} {stats.Green:F3} {stats.Blue:F3}, difference {difference:F3}, near-white fraction {stats.WhiteFraction:P2}");
                 Require(stats.WhiteFraction < 0.02, $"{kind} washed out to white.");
                 if (kind is SkyWeather.PartlyCloudy or SkyWeather.Cloudy or SkyWeather.Overcast)
                     Require(difference > 0.015, $"{kind} looks identical to clear sky.");

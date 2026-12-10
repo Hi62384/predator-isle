@@ -8,18 +8,37 @@ float cloud_field(vec2 uv, float lod, float detail_weight) {
     return mix(broad, billows, detail_weight);
 }
 
-vec3 solar_radiance(vec3 dir, vec3 sun_dir, vec4 weather) {
+float solar_visibility(vec3 sun_dir, vec4 weather) {
+    return smoothstep(-0.02, 0.015, sun_dir.y) *
+        (1.0 - smoothstep(0.65, 1.0, weather.x) * 0.85);
+}
+
+vec3 solar_glow(vec3 dir, vec3 sun_dir, vec4 weather) {
     float alignment = max(dot(dir, sun_dir), 0.0);
-    // Slightly enlarged apparent disk (roughly 1.6 degrees) for the
-    // gameplay camera, not a pinprick or an oversized fantasy sun.
-    float disk = smoothstep(0.999875, 0.999918, alignment);
     float inner = pow(alignment, 1600.0);
     float corona = pow(alignment, 175.0);
-    float visible = smoothstep(-0.02, 0.015, sun_dir.y);
-    float storm = smoothstep(0.65, 1.0, weather.x);
-    return visible * (1.0 - storm * 0.85) *
-        (vec3(7.0, 6.6, 5.8) * disk + vec3(1.0, 0.84, 0.64) * inner * 0.36 +
-         vec3(0.24, 0.20, 0.14) * corona);
+    return solar_visibility(sun_dir, weather) *
+        (vec3(1.0, 0.84, 0.64) * inner * 0.24 +
+         vec3(0.24, 0.20, 0.14) * corona * 0.8);
+}
+
+vec3 solar_disk(vec3 dir, vec3 sun_dir, vec4 weather) {
+    // The disk is the only deliberately HDR-white part of the sky.
+    float alignment = max(dot(dir, sun_dir), 0.0);
+    float disk = smoothstep(0.999875, 0.999918, alignment);
+    return vec3(7.0, 6.6, 5.8) * disk * solar_visibility(sun_dir, weather);
+}
+
+// Keep diffuse scattering below the scene's display-white shoulder without
+// clipping individual channels. Preserve hue, cloud detail, and the HDR sun.
+// This is a radiance rolloff, not an exposure change to the terrain or HUD.
+vec3 diffuse_sky_shoulder(vec3 color) {
+    float peak = max(color.r, max(color.g, color.b));
+    float knee = 0.53;
+    float span = 0.17;
+    if (peak <= knee) return color;
+    float mapped = knee + span * (1.0 - exp(-(peak - knee) / span));
+    return color * (mapped / peak);
 }
 
 // Integrate cloud-shadowed sunlight through the air below the deck. Every
@@ -41,7 +60,11 @@ float cloud_light_shafts(vec2 view_slope, vec2 light_slope, float threshold, flo
 
 vec3 predator_clouds(vec3 air, vec3 dir, vec4 weather, vec3 sun_dir, float quality) {
     float coverage = weather.x;
-    if (coverage <= 0.001 || dir.y <= 0.012) return air;
+    vec3 direct_sun = solar_disk(dir, sun_dir, weather);
+    air += solar_glow(dir, sun_dir, weather);
+    if (coverage <= 0.001 || dir.y <= 0.012)
+        return diffuse_sky_shoulder(air) + direct_sun;
+    float cirrus_transmittance = 1.0;
     float horizon = smoothstep(0.012, 0.115, dir.y);
     float lod = mix(2.0, 0.0, smoothstep(0.05, 0.55, dir.y));
     vec2 slope = dir.xz / max(dir.y, 0.095);
@@ -63,6 +86,7 @@ vec3 predator_clouds(vec3 air, vec3 dir, vec4 weather, vec3 sun_dir, float quali
         vec3 ice_color = mix(vec3(0.012, 0.018, 0.034), vec3(0.62, 0.70, 0.79), day);
         ice_color = mix(ice_color, vec3(0.52, 0.27, 0.18), twilight);
         air = mix(air, ice_color * weather.w, cirrus);
+        cirrus_transmittance = 1.0 - cirrus;
     }
 
     // Sample a finite-thickness cumulus deck front-to-back. Large coherent
@@ -85,13 +109,15 @@ vec3 predator_clouds(vec3 air, vec3 dir, vec4 weather, vec3 sun_dir, float quali
         float density = smoothstep(threshold - 0.045, threshold + 0.105, mass - shape);
         if (density <= 0.002) continue;
         float upstream = textureLod(cloud_noise, uv + light_offset, lod).r;
-        float light = clamp(0.46 + (mass - upstream) * 4.5 + h * 0.34 - density * 0.16, 0.0, 1.0);
+        float light = clamp(0.39 + (mass - upstream) * 3.8 + h * 0.26 - density * 0.21, 0.0, 1.0);
         vec3 underside = mix(vec3(0.17, 0.23, 0.32), vec3(0.11, 0.14, 0.19), storm);
-        vec3 lit = mix(vec3(0.92, 0.91, 0.86), vec3(0.47, 0.51, 0.56), storm);
+        vec3 lit = mix(vec3(0.75, 0.74, 0.70), vec3(0.43, 0.47, 0.52), storm);
         vec3 cloud = mix(underside, lit, light);
-        // Forward scattering and bright silver edges on sun-facing billows.
-        cloud += vec3(0.48, 0.41, 0.30) * pow(alignment, 19.0) *
-            (1.0 - density) * light * (1.0 - storm);
+        // Concentrate silver linings at optically thin, illuminated billows
+        // instead of adding unbounded light across the whole cloud deck.
+        float edge = smoothstep(0.02, 0.25, density) * (1.0 - smoothstep(0.25, 0.72, density));
+        cloud += vec3(0.31, 0.28, 0.22) * pow(alignment, 19.0) *
+            edge * light * (1.0 - storm);
         cloud = mix(vec3(0.008, 0.013, 0.025) + vec3(0.022, 0.031, 0.052) * light, cloud, day);
         cloud = mix(cloud, vec3(0.43, 0.19, 0.11) * (0.4 + light * 0.6), twilight * 0.75);
         float opacity = 1.0 - exp(-density * weather.z * grazing * horizon * 5.8 / float(steps));
@@ -101,7 +127,8 @@ vec3 predator_clouds(vec3 air, vec3 dir, vec4 weather, vec3 sun_dir, float quali
 
     vec3 result = air * transmittance + integrated;
     // Air perspective at distant cloud bases (not a hard horizon seam).
-    result = mix(air, result, mix(0.48, 1.0, smoothstep(0.03, 0.25, dir.y)));
+    float deck_visibility = mix(0.48, 1.0, smoothstep(0.03, 0.25, dir.y));
+    result = mix(air, result, deck_visibility);
     if (sky_cloud_shafts && quality >= 0.5 && sun_dir.y > 0.04 && alignment > 0.48 && weather.z > 0.32) {
         float beam = cloud_light_shafts(slope, light_slope, threshold, lod, quality);
         float forward_scatter = pow(alignment, 5.5) * smoothstep(0.48, 0.69, alignment);
@@ -114,5 +141,8 @@ vec3 predator_clouds(vec3 air, vec3 dir, vec4 weather, vec3 sun_dir, float quali
         result += vec3(0.30, 0.28, 0.24) * beam * ray_strength *
             mix(0.35, 1.0, transmittance);
     }
-    return result;
+    // Keep the core emissive and occlude it with the same cloud integration.
+    // The diffuse shoulder cannot flatten or shrink the solar disk.
+    float sun_transmittance = cirrus_transmittance * mix(1.0, transmittance, deck_visibility);
+    return diffuse_sky_shoulder(result) + direct_sun * sun_transmittance;
 }
