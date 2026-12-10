@@ -67,6 +67,19 @@ public partial class FirstPersonHands : Node3D
         return null;
     }
 
+    private static Texture2D LoadNormalMap(string path)
+    {
+        var texture = GD.Load<Texture2D>(path)
+            ?? throw new InvalidOperationException("Missing baked skin normal map: " + path);
+        if (DisplayServer.GetName() == "headless") return texture;
+        using var image = texture.GetImage();
+        if (image == null || image.IsEmpty() || image.HasMipmaps()) return texture;
+        if (image.IsCompressed() && image.Decompress() != Error.Ok)
+            throw new InvalidOperationException("Cannot decompress skin normal map: " + path);
+        image.GenerateMipmaps(true);
+        return ImageTexture.CreateFromImage(image);
+    }
+
     private HandRig LoadHand(string name, string asset, float side)
     {
         var packed = GD.Load<PackedScene>(AssetPath + asset + ".gltf")
@@ -75,6 +88,8 @@ public partial class FirstPersonHands : Node3D
             ?? throw new InvalidOperationException("Missing human skin shader.");
         var albedo = GD.Load<Texture2D>(AssetPath + asset + "_albedo.png")
             ?? throw new InvalidOperationException("Missing original human skin texture: " + asset);
+        var anatomicalNormal = LoadNormalMap(AssetPath + asset + "_normal.png");
+        var microNormal = LoadNormalMap(AssetPath + "skin_micro_normal.png");
         var root = new Node3D { Name = name };
         AddChild(root);
         var model = packed.Instantiate<Node3D>();
@@ -85,6 +100,8 @@ public partial class FirstPersonHands : Node3D
             throw new InvalidOperationException("Imported hand has no skinned mesh.");
         var material = new ShaderMaterial { Shader = shader };
         material.SetShaderParameter("skin_albedo", albedo);
+        material.SetShaderParameter("skin_anatomical_normal", anatomicalNormal);
+        material.SetShaderParameter("skin_micro_normal", microNormal);
         material.SetShaderParameter("hand_side", side);
         surface.MaterialOverride = material;
         surface.CastShadow = GeometryInstance3D.ShadowCastingSetting.Off;

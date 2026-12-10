@@ -380,6 +380,11 @@ public partial class PlayerMovementCheck : Node3D
             var texture = material.GetShaderParameter("skin_albedo").AsGodotObject() as Texture2D;
             Require(texture is not null && texture.GetWidth() >= 400 && texture.GetHeight() >= 1000,
                 "Original arm skin texture is missing or was replaced with a flat color.");
+            var anatomicalNormal = material.GetShaderParameter("skin_anatomical_normal").AsGodotObject() as Texture2D;
+            var poreNormal = material.GetShaderParameter("skin_micro_normal").AsGodotObject() as Texture2D;
+            Require(anatomicalNormal is not null && anatomicalNormal.GetWidth() == 512 &&
+                anatomicalNormal.GetHeight() == 800 && poreNormal is not null && poreNormal.GetWidth() == 128,
+                "Dedicated anatomical and pore normal maps were not bound to the skin.");
             Require(surface.CastShadow == GeometryInstance3D.ShadowCastingSetting.Off,
                 "First person surface casts unwanted world shadows.");
             GD.Print($"Authored arm {h}: {v.Length} vertices, {ix.Length / 3} triangles, {rig.GetBoneCount()} bones, " +

@@ -5,6 +5,8 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 // to the forearms and hands. The imported mesh supplies smooth normals,
 // tangent space, and skeletal weights rather than generated tissue spheres.
 uniform sampler2D skin_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform sampler2D skin_anatomical_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform sampler2D skin_micro_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float hand_side = 1.0;
 varying vec3 skin_local;
 
@@ -57,22 +59,20 @@ void fragment() {
     skin *= vec3(0.93, 0.88, 0.82);
     float hair = forearm_hair(skin_local);
     ALBEDO = mix(skin, skin * vec3(0.42, 0.36, 0.31), hair * 0.72);
-    // Very restrained relief from the original skin's fine pigmentation.
-    // This is a texture-derived microdetail approximation, not a scanned
-    // displacement map. The large forms are the actual sculpted mesh.
-    vec2 texel = 1.0 / vec2(textureSize(skin_albedo, 0));
-    float l = luminance(texture(skin_albedo, UV - vec2(texel.x, 0.0)).rgb);
-    float r = luminance(texture(skin_albedo, UV + vec2(texel.x, 0.0)).rgb);
-    float t = luminance(texture(skin_albedo, UV - vec2(0.0, texel.y)).rgb);
-    float b = luminance(texture(skin_albedo, UV + vec2(0.0, texel.y)).rgb);
-    vec3 relief = normalize(vec3(clamp((l-r)*1.5, -0.24, 0.24),
-        clamp((b-t)*1.5, -0.24, 0.24), 1.0));
+    // Separate UV-aligned macro relief (dorsal veins, creases and wrist)
+    // and tileable pore microstructure. Mip filtering suppresses aliasing.
+    vec3 anatomical = texture(skin_anatomical_normal, UV).xyz * 2.0 - 1.0;
+    vec3 pores = texture(skin_micro_normal, UV * vec2(18.0, 27.0)).xyz * 2.0 - 1.0;
+    float nail_area = smoothstep(0.37, 0.53, luminance(skin)) *
+        (1.0 - smoothstep(-0.17, -0.115, skin_local.z));
+    vec3 relief = normalize(vec3(anatomical.xy * 0.92 + pores.xy * (0.36 - 0.25 * nail_area),
+        max(0.25, anatomical.z * pores.z)));
     NORMAL_MAP = relief * 0.5 + 0.5;
-    NORMAL_MAP_DEPTH = 0.7;
-    // Low dielectric specular, variable matte finish. The actual photo
-    // atlas carries the nail beds, fine creases, and skin pigmentation.
+    NORMAL_MAP_DEPTH = 0.92;
+    // The original authored nail/pigmentation atlas remains the color
+    // source; the smoother distal nail area has a tighter highlight.
     float pale = smoothstep(0.20, 0.46, luminance(skin));
-    ROUGHNESS = mix(0.71, 0.57, pale);
-    SPECULAR = 0.30;
+    ROUGHNESS = mix(mix(0.72, 0.53, pale), 0.39, nail_area * 0.72);
+    SPECULAR = mix(0.34, 0.46, nail_area);
     METALLIC = 0.0;
 }
