@@ -65,7 +65,11 @@ public partial class ChunkTerrain
     // the camera crossed a preview interest boundary.
     private bool CaveRimNeedsFallback(Vector2I cell)
     {
-        if(_cave_streamer is not {} stream || CaveOwnsTerrainCell(cell) || ringLayout is null)return false;
+        if(_cave_streamer is not {} stream || ringLayout is null)return false;
+        // Ordinary flight with no published cave or requested rim cannot
+        // need this fallback. Avoid all owner and native dictionary probes.
+        if(stream._surface_transaction is not {committed:true}&&stream.PendingRimColumns.Count==0)return false;
+        if(CaveOwnsTerrainCell(cell))return false;
         // A coarse committed owner is coverage, but it is not equivalent to
         // the fine preview at a portal edge. Retire that preview only after a
         // level-zero owner replaces it; otherwise the cave can suddenly be
@@ -80,8 +84,10 @@ public partial class ChunkTerrain
                 (int)Math.Floor((candidate.Y+.5)*size/64));
             return stream.PendingRimColumns.ContainsKey(column);
         }
-        return FlightSides.Any(side=>CaveOwnsTerrainCell(cell+side)) ||
-            !PendingOwns(cell)&&FlightSides.Any(side=>PendingOwns(cell+side));
+        foreach(var side in FlightSides)if(CaveOwnsTerrainCell(cell+side))return true;
+        if(stream.PendingRimColumns.Count==0||PendingOwns(cell))return false;
+        foreach(var side in FlightSides)if(PendingOwns(cell+side))return true;
+        return false;
     }
     private bool CaveRimNeedsMiddleFallback(Vector3I key,int span)
     {

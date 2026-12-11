@@ -1,3 +1,4 @@
+using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -46,12 +47,13 @@ internal static class TerrainLocalPublication
             ExactGroundCells=parent.LocalGround?parent.ExactGroundCells&~covered:parent.ExactGroundCells
         };
         var region=new Rectangle(child.OriginX,child.OriginZ,child.OriginX+child.Size,child.OriginZ+child.Size);
+        Span<Rect2> scratch=stackalloc Rect2[TerrainRingLayout.Nesting*TerrainRingLayout.Nesting];
         foreach(var other in published)
         {
             if(other==parent)continue;
             if(other.OriginX>region.X1||other.OriginX+other.Size<region.X0||
                 other.OriginZ>region.Z1||other.OriginZ+other.Size<region.Z0)continue;
-            foreach(var rect in other.OwnedRegions())
+            foreach(var rect in scratch[..other.CopyOwnedRegions(scratch)])
             {
                 var world=new Rectangle(other.OriginX+rect.Position.X,other.OriginZ+rect.Position.Y,
                     other.OriginX+rect.End.X,other.OriginZ+rect.End.Y);
@@ -137,7 +139,13 @@ internal static class TerrainLocalPublication
         {
             if(!EnvelopesMeet(a,b,true))return false;
             if(overlapping.TryGetValue((a,b),out bool cached))return cached;
-            bool hit=Regions(a).Any(x=>Regions(b).Any(x.Overlaps));
+            var left=Regions(a);var right=Regions(b);
+            bool hit=false;
+            foreach(var x in left)
+            {
+                foreach(var y in right)if(x.Overlaps(y)){hit=true;break;}
+                if(hit)break;
+            }
             overlapping[(a,b)]=hit;return hit;
         }
         // A tile key identifies one mesh, even when two ownership variants do not overlap.
@@ -146,12 +154,17 @@ internal static class TerrainLocalPublication
         {
             if(!EnvelopesMeet(a,b,false))return false;
             if(touching.TryGetValue((a,b),out bool cached))return cached;
-            bool hit=Regions(a).Any(x=>Regions(b).Any(x.Touches));
+            var left=Regions(a);var right=Regions(b);
+            bool hit=false;
+            foreach(var x in left)
+            {
+                foreach(var y in right)if(x.Touches(y)){hit=true;break;}
+                if(hit)break;
+            }
             touching[(a,b)]=hit;return hit;
         }
-        bool CoversRetiredOwners(IEnumerable<TerrainRingLayout.Patch> retired, IEnumerable<TerrainRingLayout.Patch> incoming)
+        bool CoversRetiredOwners(HashSet<TerrainRingLayout.Patch> retired, HashSet<TerrainRingLayout.Patch> replacements)
         {
-            var replacements = incoming.ToHashSet();
             // Only the part inside the new view needs a successor. Requiring
             // coverage outside it holds a retiring edge tile until the final swap.
             foreach (var old in retired)
@@ -168,12 +181,34 @@ internal static class TerrainLocalPublication
         int maximumPublished = Math.Max(published.Length, requested.Length * 2);
         // Near owners get the first opportunity. Disjoint distant closures can also complete.
         int added = 0;
+        // Keep scratch local to this synchronous selection. Do not allocate
+        // closures, LINQ iterators, and new membership sets for every owner
+        // considered by every expansion of the dependency closure.
+        var additions=new HashSet<TerrainRingLayout.Patch>();
+        var removals=new HashSet<TerrainRingLayout.Patch>();
+        var mixed=new List<TerrainRingLayout.Patch>(published.Length+requested.Length);
+        bool HasIncomingConflict(TerrainRingLayout.Patch old)
+        {
+            foreach(var p in additions)if(Conflicts(old,p))return true;
+            return false;
+        }
+        bool HasRetiringConflict(TerrainRingLayout.Patch next)
+        {
+            foreach(var p in removals)if(Conflicts(p,next))return true;
+            return false;
+        }
+        bool HasRequestedConflict(TerrainRingLayout.Patch old)
+        {
+            foreach(var next in requested)if(Conflicts(old,next))return true;
+            return false;
+        }
         foreach(var seed in requested)
         {
             if(cancelled?.Invoke()==true)throw new OperationCanceledException();
             if(accepted.Contains(seed))continue;
             if(!ready.Contains(seed))continue;
-            var additions=new HashSet<TerrainRingLayout.Patch>{seed};var removals=new HashSet<TerrainRingLayout.Patch>();bool valid=true,changed=true;
+            additions.Clear();removals.Clear();additions.Add(seed);
+            bool valid=true,changed=true;
             while(changed&&valid)
             {
                 changed=false;
@@ -189,11 +224,15 @@ internal static class TerrainLocalPublication
                     if(!valid)break;
                 }
                 if(!valid)break;
-                foreach(var old in accepted)if(!removals.Contains(old)&&additions.Any(p=>Conflicts(old,p))){removals.Add(old);changed=true;}
-                foreach(var next in requested)if(!additions.Contains(next)&&removals.Any(p=>Conflicts(p,next)))
+                foreach(var old in accepted)if(!removals.Contains(old)&&HasIncomingConflict(old)){removals.Add(old);changed=true;}
+                foreach(var next in requested)if(!additions.Contains(next)&&HasRetiringConflict(next))
                 {if(!ready.Contains(next)&&!accepted.Contains(next)){valid=false;break;}additions.Add(next);changed=true;}
                 if(!valid)break;
-                var mixed=accepted.Where(p=>!removals.Contains(p)).Concat(additions).Distinct().ToArray();
+                // Preserve the exact former Distinct ordering and snapshot:
+                // removals may grow while this mixed cut is inspected.
+                mixed.Clear();
+                foreach(var patch in accepted)if(!removals.Contains(patch))mixed.Add(patch);
+                foreach(var patch in additions)if(!accepted.Contains(patch)||removals.Contains(patch))mixed.Add(patch);
                 // Retained neighbors already passed the edge check in the visible cut.
                 foreach(var incoming in additions)
                 {
@@ -233,7 +272,7 @@ internal static class TerrainLocalPublication
             foreach(var old in published)
             {
                 if(cancelled?.Invoke()==true)throw new OperationCanceledException();
-                if(Protected(old)||forbiddenOwners?.Contains(old)==true||requested.Any(next=>Conflicts(old,next)))continue;
+                if(Protected(old)||forbiddenOwners?.Contains(old)==true||HasRequestedConflict(old))continue;
                 accepted.Remove(old);
                 if(++added>=additionBudget)break;
             }

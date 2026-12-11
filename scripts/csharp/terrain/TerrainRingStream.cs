@@ -1067,7 +1067,9 @@ public sealed class TerrainRingStream : IDisposable
     {
         if (patch.Key.Z < PriorityLayerCount) return 0;
         if (published is null) return 1;
-        foreach (var local in patch.OwnedRegions())
+        Span<Rect2> candidateRegions=stackalloc Rect2[TerrainRingLayout.Nesting*TerrainRingLayout.Nesting];
+        Span<Rect2> ownerRegions=stackalloc Rect2[TerrainRingLayout.Nesting*TerrainRingLayout.Nesting];
+        foreach (var local in candidateRegions[..patch.CopyOwnedRegions(candidateRegions)])
         {
             var region = new Rect2(local.Position + new Vector2((float)patch.OriginX, (float)patch.OriginZ), local.Size);
             double uncovered = (double)region.Size.X * region.Size.Y;
@@ -1076,7 +1078,7 @@ public sealed class TerrainRingStream : IDisposable
                 if (owner.OriginX >= region.End.X || owner.OriginX + owner.Size <= region.Position.X ||
                     owner.OriginZ >= region.End.Y || owner.OriginZ + owner.Size <= region.Position.Y)
                     continue;
-                foreach (var owned in owner.OwnedRegions())
+                foreach (var owned in ownerRegions[..owner.CopyOwnedRegions(ownerRegions)])
                 {
                     var intersection = region.Intersection(new Rect2(
                         owned.Position + new Vector2((float)owner.OriginX, (float)owner.OriginZ), owned.Size));
@@ -1133,7 +1135,9 @@ public sealed class TerrainRingStream : IDisposable
             return dx*dx+dz*dz;
         }
         double nearest = double.PositiveInfinity;
-        foreach (var region in ownedRegions??patch.OwnedRegions())
+        Span<Rect2> scratch=stackalloc Rect2[TerrainRingLayout.Nesting*TerrainRingLayout.Nesting];
+        ReadOnlySpan<Rect2> regions=ownedRegions is null?scratch[..patch.CopyOwnedRegions(scratch)]:ownedRegions;
+        foreach (var region in regions)
         {
             double dx = Math.Max(0, Math.Max(patch.OriginX + region.Position.X - focus.X, focus.X - patch.OriginX - region.End.X));
             double dz = Math.Max(0, Math.Max(patch.OriginZ + region.Position.Y - focus.Y, focus.Y - patch.OriginZ - region.End.Y));
