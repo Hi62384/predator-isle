@@ -25,7 +25,24 @@ internal sealed partial class BlobAnatomicalGrowth
         GrowTissueFringes();
         if(N(weights,"membrane")>.25&&!B(dna,"soft_roller"))
         {
-            var normal=new Vector3(.25f,.9f,.2f).Normalized();var frame=Frame(normal);var basis=g._surface(normal)*.96f;var supports=new A();foreach(double side in new[]{-1.0,1.0}){var root=basis+frame.X*(float)size*.17f*(float)side;var tip=root+normal*(float)size*.72f+frame.X*(float)size*.12f*(float)side;int support=Path("membrane_support",0,new A{root,root.Lerp(tip,.5f)+frame.Y*(float)size*.08f,tip},size*.045,"cartilage","coupled",6);supports.Add(support);}int id=Feature("supported_membrane",supports[0].AsInt32(),6,basis,Vector3.One*(float)size*.4f,"membrane");F(id)["sheet"]=true;F(id)["points"]=new A{F(supports[0].AsInt32())["points"].AsGodotArray()[0],F(supports[1].AsInt32())["points"].AsGodotArray()[0]};F(id)["support_ids"]=supports;
+            using var webRandom=new RandomNumberGenerator{Seed=unchecked((ulong)dna["seed"].AsInt64()*86028121UL+9349UL)};
+            float angle=webRandom.RandfRange(0,MathF.Tau);
+            var normal=Vec(Math.Cos(angle),webRandom.RandfRange(.38f,.92f),Math.Sin(angle)).Normalized();
+            var frame=Frame(normal);var basis=g._surface(normal)*.95f;var supports=new A();
+            bool prominent=S(dna,"profile")=="membranous";
+            float spread=prominent?.40f:.25f,reach=prominent?1.21f:.82f;
+            foreach(float side in new[]{-1f,1f})
+            {
+                var n=(normal+frame.X*side*.22f).Normalized();
+                var root=g._surface(n)*.95f;
+                var tip=root+normal*(float)size*reach*webRandom.RandfRange(.72f,1.06f)+frame.X*(float)size*spread*side+Vector3.Up*(float)size*.14f;
+                var mid=root.Lerp(tip,.47f)+frame.X*side*(float)size*.12f+frame.Y*(float)size*.14f;
+                int support=Path("membrane_support",0,new A{root,mid,tip},size*.052,"cartilage","coupled",6);
+                F(support)["radii_profile"]=new A{size*.060,size*.035,size*.012};supports.Add(support);
+            }
+            int id=Feature("supported_membrane",supports[0].AsInt32(),6,basis,Vector3.One*(float)size*.4f,"membrane");
+            var sheet=F(id);sheet["sheet"]=true;sheet["points"]=new A{F(supports[0].AsInt32())["points"].AsGodotArray()[0],F(supports[1].AsInt32())["points"].AsGodotArray()[0]};
+            sheet["support_ids"]=supports;sheet["web_notch"]=webRandom.RandfRange(.24f,.37f);sheet["web_holes"]=prominent||webRandom.Randf()<.4f;
         }
     }
     private void Face(D host)
@@ -104,9 +121,25 @@ internal sealed partial class BlobAnatomicalGrowth
     }
     private void Lattice(D host,bool perforate)
     {
-        var frame=(host.TryGetValue("inverse_basis",out var basisValue)?basisValue.AsBasis():Basis.Identity).Transposed();var r=V(host,"radii");var center=V(host,"center");int count=Math.Clamp((int)(5*N(controls,"detail")),3,8),parent=host["id"].AsInt32();
-        if(perforate)for(int i=0;i<count;i++){double angle=i*2.399963+parent*.37,spread=Math.Sqrt((i+.5)/count)*.84,u=Math.Cos(angle)*spread,v=Math.Sin(angle)*spread,z=Math.Sqrt(Math.Max(.05,1-u*u-v*v));var direction=(frame*Vec(u*.4,v*.4,1)).Normalized();var p=center+frame*Vec(u*r.X,v*r.Y,z*r.Z);double radius=Math.Min(r.X,r.Y)*R(.15,.26);if(g.features.Any(v=>{var face=v.AsGodotDictionary();return S(face,"feature_type")=="embedded_face"&&g._distance(p,face)<radius*1.25;}))continue;int id=Feature("lattice_opening",parent,5,p,Vec(radius,radius*R(.7,1.25),r.Z*.65),"cavity",true);F(id)["direction"]=direction;g._orient(id,direction);}
-        for(int i=0;i<7;i++){double a=i*Math.Tau/7,b=(i+1)*Math.Tau/7;var start=center+frame*(Vec(Math.Cos(a)*.8,Math.Sin(a)*.7,.4)*r);var end=center+frame*(Vec(Math.Cos(b)*.8,Math.Sin(b)*.7,.4)*r);var mid=center+frame*(Vec(Math.Cos((a+b)*.5)*.82,Math.Sin((a+b)*.5)*.75,.7)*r);int id=Path("lattice_bridge",parent,new A{start,mid,end},Math.Min(r.X,r.Y)*.1,"sponge","coupled",5);F(id)["fused_path"]=true;}
+        var frame=(host.TryGetValue("inverse_basis",out var basisValue)?basisValue.AsBasis():Basis.Identity).Transposed();var r=V(host,"radii");var center=V(host,"center");int count=Math.Clamp((int)(6*N(controls,"detail")),4,8),parent=host["id"].AsInt32();
+        if(perforate)
+        {
+            var sites=new System.Collections.Generic.List<(Vector2 Point,float Radius)>();
+            for(int i=0;i<count;i++)
+            {
+                double angle=(i-1)*Math.Tau/Math.Max(1,count-1)+parent*.37+R(-.14,.14),spread=i==0?R(.025,.10):R(.48,.57);
+                double u=Math.Cos(angle)*spread,v=Math.Sin(angle)*spread,z=Math.Sqrt(Math.Max(.05,1-u*u-v*v));
+                var direction=(frame*Vec(u*.24,v*.24,1)).Normalized();var p=center+frame*Vec(u*r.X,v*r.Y,z*r.Z);
+                double radius=Math.Min(r.X,r.Y)*R(i==0?.22:.135,i==0?.28:.215);
+                float normalized=(float)(radius/Math.Min(r.X,r.Y));
+                var q=new Vector2((float)u,(float)v);
+                if(sites.Any(s=>s.Point.DistanceTo(q)<(s.Radius+normalized)*1.13f))continue;
+                if(g.features.Any(value=>{var face=value.AsGodotDictionary();return S(face,"feature_type")=="embedded_face"&&g._distance(p,face)<radius*1.35;}))continue;
+                int id=Feature("lattice_opening",parent,5,p,Vec(radius,radius*R(.75,1.18),r.Z*.80),"cavity",true);
+                F(id)["direction"]=direction;g._orient(id,direction);sites.Add((q,normalized));
+            }
+        }
+        for(int i=0;i<5;i++){double a=i*Math.Tau/5+parent*.13,b=a+Math.Tau/6;var start=center+frame*(Vec(Math.Cos(a)*.8,Math.Sin(a)*.7,.4)*r);var end=center+frame*(Vec(Math.Cos(b)*.8,Math.Sin(b)*.7,.4)*r);var mid=center+frame*(Vec(Math.Cos((a+b)*.5)*.82,Math.Sin((a+b)*.5)*.75,.7)*r);int id=Path("lattice_bridge",parent,new A{start,mid,end},Math.Min(r.X,r.Y)*.1,"sponge","coupled",5);F(id)["fused_path"]=true;}
     }
     // Sculptural hanging flesh, not random free-floating decorative strands.
     // Face roots are reseated on the actual local face module after meshing.

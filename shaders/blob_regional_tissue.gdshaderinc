@@ -3,6 +3,11 @@ uniform sampler2DArray tissue_patterns : filter_linear_mipmap, repeat_enable;
 uniform bool tissue_maps_ready=false;
 uniform float tissue_unit=1.0;
 struct TissueSample { vec3 slope; float pigment; float pattern; };
+vec3 tissue_output_color(vec3 linear_color,bool srgb){
+	vec3 c=max(linear_color,vec3(0.0));
+	if(!srgb)return c;
+	return mix(c*12.92,1.055*pow(c,vec3(1.0/2.4))-.055,step(vec3(.0031308),c));
+}
 TissueSample tissue_sample(vec3 p,vec3 weights,float layer,float scale,vec3 px,vec3 py){
 	TissueSample result;
 	if(!tissue_maps_ready){result.slope=vec3(0.0);result.pigment=.5;result.pattern=0.0;return result;}

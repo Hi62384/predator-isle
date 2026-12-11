@@ -47,7 +47,7 @@ internal sealed class BlobLivingEffects
         foreach(var value in data["appendages"].AsGodotArray())
         {
             var entry=value.AsGodotDictionary();var feature=entry["feature"].AsGodotDictionary();
-            if(feature["id"].AsInt32()!=main.Owner||!feature.TryGetValue("module_kind",out var kind)||kind.AsString()!="face")continue;
+            if(feature["id"].AsInt32()!=main.Owner||!feature.TryGetValue("module_kind",out var kind)||!IsWetModule(kind.AsString()))continue;
             var mesh=entry["mesh"].AsGodotDictionary();var p=mesh["vertices"].AsVector3Array();var n=mesh["normals"].AsVector3Array();
             var uv=mesh["uvs"].AsVector2Array();var blend=mesh["uvs2"].AsVector2Array();
             var axis=Vector3.Up.Cross(main.Normal).Normalized();if(axis.LengthSquared()<.1f)axis=Vector3.Right;
@@ -57,7 +57,7 @@ internal sealed class BlobLivingEffects
                 var target=main.Rest+axis*side*scale*.095f+Vector3.Up*scale*.035f;
                 for(int i=0;i<p.Length;i++)
                 {
-                    if((int)uv[i].X!=12||blend[i].Y>.55f||p[i].DistanceSquaredTo(main.Rest)>scale*scale*.14f||n[i].Dot(main.Normal)<-.5f)continue;
+                    if((int)uv[i].X!=(kind.AsString()=="face"?12:8)||blend[i].Y>.55f||p[i].DistanceSquaredTo(main.Rest)>scale*scale*.14f||n[i].Dot(main.Normal)<-.5f)continue;
                     bool separated=true;foreach(var site in result)if(p[i].DistanceSquaredTo(site.Rest)<scale*scale*.002f){separated=false;break;}
                     if(!separated)continue;
                     float d=p[i].DistanceSquaredTo(target);
@@ -69,10 +69,11 @@ internal sealed class BlobLivingEffects
         }
         return result.ToArray();
     }
+    private static bool IsWetModule(string kind)=>kind is "face" or "cavity" or "nest";
     internal static List<Anchor> SelectAnchors(D data)
     {
         var candidates=new Dictionary<(int,bool),(Anchor Anchor,float Score)>();
-        void Add(D mesh,bool face,bool module)
+        void Add(D mesh,bool face,bool module,bool chamber=false)
         {
             var vertices=mesh["vertices"].AsVector3Array();var normals=mesh["normals"].AsVector3Array();
             var ids=mesh["feature_ids"].AsInt32Array();var uvs=mesh["uvs"].AsVector2Array();var blend=mesh["uvs2"].AsVector2Array();
@@ -84,6 +85,12 @@ internal sealed class BlobLivingEffects
                 score+=(module?.65f:0)+(vapor?vertices[i].Y*.04f:-vertices[i].Y*.18f)+Math.Abs(normals[i].Y)*.07f;
                 var anchor=new Anchor(vertices[i],vapor,ids[i],normals[i]);var key=(ids[i],vapor);
                 if(!candidates.TryGetValue(key,out var current)||score>current.Score)candidates[key]=(anchor,score);
+                if(chamber&&vapor&&normals[i].Y<.30f)
+                {
+                    var ooze=new Anchor(vertices[i],false,ids[i],normals[i]);var oozeKey=(ids[i],false);
+                    float wetScore=score-.75f-vertices[i].Y*.26f;
+                    if(!candidates.TryGetValue(oozeKey,out var old)||wetScore>old.Score)candidates[oozeKey]=(ooze,wetScore);
+                }
             }
         }
         if(data.ContainsKey("body"))
@@ -92,7 +99,7 @@ internal sealed class BlobLivingEffects
             foreach(var raw in data["appendages"].AsGodotArray())
             {
                 var item=raw.AsGodotDictionary();var feature=item["feature"].AsGodotDictionary();
-                if(feature.TryGetValue("module_kind",out var k))Add(item["mesh"].AsGodotDictionary(),k.AsString()=="face",true);
+                if(feature.TryGetValue("module_kind",out var k))Add(item["mesh"].AsGodotDictionary(),k.AsString()=="face",true,k.AsString() is "nest" or "cavity");
             }
         }
         else Add(data,false,false);

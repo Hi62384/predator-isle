@@ -62,10 +62,56 @@ public partial class BlobOrganismPipeline
     }
     private D Sheet(D f,bool materials)
     {
-        var mesh=new MeshBuffer();var ids=f["support_ids"].AsGodotArray();var left=features[ids[0].AsInt32()].AsGodotDictionary();var right=features[ids[1].AsInt32()].AsGodotDictionary();var aCurve=left["binding_curve"].AsVector3Array();var bCurve=right["binding_curve"].AsVector3Array();int rows=10,columns=8;f["sheet_rows"]=rows;f["sheet_columns"]=columns;f["t_min"]=.15;f["t_max"]=.55;f["thickness"]=Size*.008;f["sag"]=Size*.025;var reference=Vector3.Zero;
-        for(int row=0;row<=rows;row++){double t=.15+(.55-.15)*row/rows;var a=Frames.point(aCurve,t);var b=Frames.point(bCurve,t);var normal=(b-a).Cross(Frames.tangent(aCurve,t)+Frames.tangent(bCurve,t)).Normalized();if(row==0)reference=normal;if(a.DistanceTo(b)>Size*1.1||a.DistanceTo(b)<Size*.06||normal.Dot(reference)<.5){f["omitted"]=true;f["omission_reason"]="Incompatible web supports";var empty=mesh.Finish();empty["sheet_params"]=Array.Empty<Vector2>();return empty;}}
-        for(int layer=0;layer<2;layer++)for(int row=0;row<=rows;row++){double v=(double)row/rows;for(int column=0;column<=columns;column++){double u=(double)column/columns,t=.15+(.55-.15)*v-.13*v*4*u*(1-u);var a=Frames.point(aCurve,t);var b=Frames.point(bCurve,t);var normal=(b-a).Cross(Frames.tangent(aCurve,t)+Frames.tangent(bCurve,t)).Normalized();mesh.SheetParameters.Add(new Vector2((float)t,(float)u));mesh.SheetOffsets.Add(new Vector2((float)(N(f,"thickness")*(layer==0?1:-1)),(float)(N(f,"sag")*Math.Sin(v*Math.PI))));var p=a.Lerp(b,(float)u)+normal*(float)(N(f,"thickness")*(layer==0?1:-1)-N(f,"sag")*Math.Sin(v*Math.PI)*4*u*(1-u));AppendVertex(mesh,p,normal*(layer==0?1:-1),f,t,materials);}}
-        int offset=(rows+1)*(columns+1);for(int row=0;row<rows;row++)for(int column=0;column<columns;column++){int a=row*(columns+1)+column,b=a+1,c=a+columns+1,d=c+1;mesh.Tri(a,c,b,b,c,d,a+offset,b+offset,c+offset,b+offset,d+offset,c+offset);}for(int row=0;row<rows;row++)foreach(int col in new[]{0,columns}){int a=row*(columns+1)+col,b=a+columns+1;mesh.Tri(a,b,a+offset,b,b+offset,a+offset);}for(int col=0;col<columns;col++)foreach(int row in new[]{0,rows}){int a=row*(columns+1)+col,b=a+1;mesh.Tri(a,b,a+offset,b,b+offset,a+offset);}var result=mesh.Finish();result["sheet_params"]=mesh.SheetParameters.ToArray();result["sheet_offsets"]=mesh.SheetOffsets.ToArray();return result;
+        var mesh=new MeshBuffer();var ids=f["support_ids"].AsGodotArray();
+        var left=features[ids[0].AsInt32()].AsGodotDictionary();var right=features[ids[1].AsInt32()].AsGodotDictionary();
+        if(!left.ContainsKey("binding_curve")||!right.ContainsKey("binding_curve"))return mesh.Finish();
+        var aCurve=left["binding_curve"].AsVector3Array();var bCurve=right["binding_curve"].AsVector3Array();
+        int rows=18,columns=14,stride=columns+1;double tMin=.075,tMax=.88,thickness=Size*.0055,sag=Size*.065;
+        double notch=f.TryGetValue("web_notch",out var authored)?authored.AsDouble():.29;
+        f["sheet_rows"]=rows;f["sheet_columns"]=columns;f["t_min"]=tMin;f["t_max"]=tMax;f["thickness"]=thickness;f["sag"]=sag;
+        var reference=Vector3.Zero;
+        for(int row=0;row<=rows;row++)
+        {
+            double t=tMin+(tMax-tMin)*row/rows;var a=Frames.point(aCurve,t);var b=Frames.point(bCurve,t);
+            var normal=(b-a).Cross(Frames.tangent(aCurve,t)+Frames.tangent(bCurve,t)).Normalized();
+            if(row==0)reference=normal;
+            if(a.DistanceTo(b)>Size*1.85||a.DistanceTo(b)<Size*.06||normal.LengthSquared()<.5||normal.Dot(reference)<.34)
+            {f["omitted"]=true;f["omission_reason"]="Incompatible web supports";return mesh.Finish();}
+        }
+        for(int layer=0;layer<2;layer++)for(int row=0;row<=rows;row++)
+        {
+            double v=(double)row/rows;
+            for(int column=0;column<=columns;column++)
+            {
+                double u=(double)column/columns,span=4*u*(1-u);
+                // Scalloped edge with an organic asymmetric notch; the roots
+                // and the side rails keep identical support parameters.
+                double t=tMin+(tMax-tMin)*v-notch*v*span-.035*v*span*Math.Sin(u*3*Math.PI);
+                var a=Frames.point(aCurve,t);var b=Frames.point(bCurve,t);
+                var normal=(b-a).Cross(Frames.tangent(aCurve,t)+Frames.tangent(bCurve,t)).Normalized();
+                float bend=(float)(sag*Math.Sin(v*Math.PI)*(1+.19*Math.Sin(u*8+v*5)));
+                float half=(float)(thickness*(layer==0?1:-1));
+                mesh.SheetParameters.Add(new Vector2((float)t,(float)u));mesh.SheetOffsets.Add(new Vector2(half,bend));
+                var p=a.Lerp(b,(float)u)+normal*(half-bend*(float)span);
+                AppendVertex(mesh,p,normal*(layer==0?1:-1),f,t,materials);
+            }
+        }
+        int offset=(rows+1)*stride;
+        var edges=new Dictionary<long,(int A,int B,int Count)>();
+        void Edge(int a,int b){long key=((long)Math.Min(a,b)<<32)|(uint)Math.Max(a,b);if(edges.TryGetValue(key,out var e))edges[key]=(e.A,e.B,e.Count+1);else edges[key]=(a,b,1);}
+        void Front(int a,int b,int c){mesh.Tri(a,b,c,a+offset,c+offset,b+offset);Edge(a,b);Edge(b,c);Edge(c,a);}
+        bool fenestrated=B(f,"web_holes");int removed=0;
+        for(int row=0;row<rows;row++)for(int column=0;column<columns;column++)
+        {
+            // Two well-separated, non-boundary holes. Each cut edge is
+            // sealed between the thin front and back surfaces below.
+            bool hole=fenestrated&&((row>=6&&row<=8&&column>=3&&column<=4)||(row>=11&&row<=12&&column>=9&&column<=10));
+            if(hole){removed++;continue;}
+            int a=row*stride+column,b=a+1,c=a+stride,d=c+1;
+            Front(a,c,b);Front(b,c,d);
+        }
+        foreach(var e in edges.Values)if(e.Count==1)mesh.Tri(e.B,e.A,e.A+offset,e.B,e.A+offset,e.B+offset);
+        var result=mesh.Finish();result["sheet_params"]=mesh.SheetParameters.ToArray();result["sheet_offsets"]=mesh.SheetOffsets.ToArray();f["web_hole_cells"]=removed;return result;
     }
     private static Basis Frame(Vector3 normal){var side=Vector3.Up.Cross(normal).Normalized();if(side.LengthSquared()<.1)side=Vector3.Right;return new Basis(side,normal.Cross(side).Normalized(),normal);}
     private D Bulb(D f,bool materials)

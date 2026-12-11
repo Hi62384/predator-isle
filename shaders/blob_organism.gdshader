@@ -153,6 +153,7 @@ void fragment() {
 	RIM_TINT=.35;
 	BACKLIGHT=ALBEDO*thin_weight*.18;
 	AO=clamp(1.0-cavity*.53-pit_surface*.39-mouth*.24-seam*.09-scar.pattern*scar_weight*.16,.28,1.0);
+	if(tissue_enabled){ALBEDO=tissue_output_color(ALBEDO*.72,OUTPUT_IS_SRGB);BACKLIGHT=tissue_output_color(BACKLIGHT*.72,OUTPUT_IS_SRGB);}
 	if(!tissue_enabled){ALBEDO=vec3(.36,.32,.26);ROUGHNESS=.86;SPECULAR=.24;CLEARCOAT=0.0;BACKLIGHT=vec3(0.0);AO=1.0;}
 	if(debug_strain)ALBEDO=mix(vec3(.1,.6,.3),vec3(.9,.12,.05),clamp(strain_heat*2.0,0.0,1.0));
 	if(debug_features)ALBEDO=.25+.65*fract(vec3(UV.x*.37,UV.x*.61,UV.x*.83));

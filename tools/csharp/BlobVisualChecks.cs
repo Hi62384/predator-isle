@@ -153,6 +153,9 @@ public partial class BlobVisualChecks : Node
         {
             var entry=value.AsGodotDictionary();var mesh=entry["mesh"].AsGodotDictionary();var v=mesh["vertices"].AsVector3Array();var n=mesh["normals"].AsVector3Array();
             var binds=mesh["binds"].AsFloat32Array();var cb=mesh["chain_binds"].AsFloat32Array();var anchors=mesh["anchors"].AsFloat32Array();
+            var anatomical=entry["feature"].AsGodotDictionary();
+            if(anatomical.TryGetValue("module_kind",out var module)&&module.AsString()=="nest"){Require(anatomical["module_apertures"].AsInt32()>=3&&anatomical["module_depth"].AsDouble()>.015,"Connected nest lacks real recessed chambers");Require(mesh["uvs"].AsVector2Array().Any(x=>(int)x.X==8),"Nest lacks cavity tissue");}
+            if(anatomical.TryGetValue("web_hole_cells",out var cells))Require(cells.AsInt32() is 0 or 10,"Unexpected web topology cutout budget");
             var fields=mesh["regions"].AsFloat32Array();Require(fields.Length==v.Length*4&&fields.All(x=>float.IsFinite(x)&&x>=0&&x<=1),"Appendage lost shared regional field attributes");
             Require(binds.Length==v.Length*4&&cb.Length==v.Length*4&&anchors.Length==v.Length*4&&binds.All(float.IsFinite)&&cb.All(float.IsFinite)&&anchors.All(float.IsFinite),"Appendage repair lost per-vertex motion metadata");
             bool valid=true;
@@ -225,7 +228,7 @@ public partial class BlobVisualChecks : Node
             using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");
             var body=specimen["body"].AsGodotDictionary();
             foreach(var uv in body["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);
-            foreach(var value in specimen["appendages"].AsGodotArray()){var e=value.AsGodotDictionary();foreach(var uv in e["mesh"].AsGodotDictionary()["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);if(e["feature"].AsGodotDictionary().TryGetValue("module_kind",out var k)){if(k.AsString()=="face")modularFaces++;else if(k.AsString()=="cavity")modularHoles++;else if(k.AsString()=="graft")grafts++;}}
+            foreach(var value in specimen["appendages"].AsGodotArray()){var e=value.AsGodotDictionary();foreach(var uv in e["mesh"].AsGodotDictionary()["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);if(e["feature"].AsGodotDictionary().TryGetValue("module_kind",out var k)){if(k.AsString()=="face")modularFaces++;else if(k.AsString() is "cavity" or "nest")modularHoles++;else if(k.AsString()=="graft")grafts++;}}
             seatedFringes+=specimen["appendages"].AsGodotArray().Count(v=>{var feature=v.AsGodotDictionary()["feature"].AsGodotDictionary();return feature["feature_type"].AsString()=="hanging_tissue"&&feature.TryGetValue("module_seated",out var seated)&&seated.AsBool();});
             structuralBands+=specimen["features"].AsGodotArray().Count(v=>{var q=v.AsGodotDictionary();return q["feature_type"].AsString()=="structural_muscle_band"&&q.TryGetValue("fused_path",out var fused)&&fused.AsBool();});
             int faces=specimen["features"].AsGodotArray().Count(v=>v.AsGodotDictionary()["feature_type"].AsString()=="embedded_face");
@@ -334,7 +337,7 @@ public partial class BlobVisualChecks : Node
                     }
                     if(item.Item3<0&&item.Item1 is 23 or 28)
                     {
-                        var cavity=data["features"].AsGodotArray().Select(v=>v.AsGodotDictionary()).FirstOrDefault(v=>v.TryGetValue("module_kind",out var k)&&k.AsString()=="cavity");
+                        var cavity=data["features"].AsGodotArray().Select(v=>v.AsGodotDictionary()).FirstOrDefault(v=>v.TryGetValue("module_kind",out var k)&&k.AsString() is "cavity" or "nest");
                         if(cavity is not null)
                         {
                             var r=cavity["radii"].AsVector3();var normal=cavity["inverse_basis"].AsBasis().Transposed().Z;

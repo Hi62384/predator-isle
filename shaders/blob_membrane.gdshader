@@ -20,10 +20,11 @@ void fragment(){
 	TissueSample fibers=membrane;if(detail_quality>.12)fibers=tissue_sample(tissue_position,w,1.0,1.0,px,py);
 	float tension=.25+.45*regional_fields.w;
 	float vein=membrane.pattern*max(.48,regional_fields.x);
-	ALBEDO=COLOR.rgb*(.61+membrane.pigment*.65)*(1.0-vein*.44);
+	ALBEDO=COLOR.rgb*(.56+membrane.pigment*.83)*(1.0-vein*.59);
 	ROUGHNESS=clamp(.53+fibers.pattern*.18-vein*.12,.35,.78);
 	CLEARCOAT=.15;CLEARCOAT_ROUGHNESS=.42;SPECULAR=.35;
-	BACKLIGHT=ALBEDO*.45*translucency;
+	BACKLIGHT=ALBEDO*.60*translucency;
 	if(tissue_enabled)NORMAL=bounded_tissue_normal(normalize(NORMAL),VERTEX,tissue_position,mix(membrane.slope,fibers.slope,tension),detail_quality*.55);
+	if(tissue_enabled){ALBEDO=tissue_output_color(ALBEDO*.72,OUTPUT_IS_SRGB);BACKLIGHT=tissue_output_color(BACKLIGHT*.72,OUTPUT_IS_SRGB);}
 	if(!tissue_enabled){ALBEDO=vec3(.36,.32,.26);ROUGHNESS=.86;CLEARCOAT=0.0;BACKLIGHT=vec3(0.0);}
 }
