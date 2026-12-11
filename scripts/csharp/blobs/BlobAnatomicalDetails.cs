@@ -35,10 +35,10 @@ internal sealed partial class BlobAnatomicalGrowth
         float spacing=(float)(style==1?R(.43,.51):style==2?R(.30,.39):style==3?R(.43,.50):style==4?R(.43,.57):style==5?R(.27,.48):R(.36,.45));
         float eyeWidth=(float)(style==1?R(.23,.28):style==2?R(.15,.20):style==3?R(.20,.26):style>=4?R(.10,.17):R(.18,.23));
         float nose=(float)(style==1?R(.20,.29):style==2?R(.38,.48):style==3?R(.23,.32):style>=4?R(.17,.25):R(.28,.38));
-        float mouth=(float)(style==1?R(.53,.65):style==2?R(.33,.42):style==3?R(.46,.58):style==4?R(.41,.56):style==5?R(.30,.45):R(.40,.53));
+        float mouth=(float)(style==1?R(.53,.65):style==2?R(.33,.42):style==3?R(.46,.58):style==4?R(.47,.61):style==5?R(.30,.43):R(.40,.53));
         host["face_proportions"]=new Vector4(spacing,eyeWidth,nose,mouth);
         float eyeHeight=(float)R(.18,.28),mouthHeight=(float)R(-.49,-.37),intensity=(float)R(.86,1.18),jaw=(float)R(.72,1.2);
-        if(style>=4){eyeHeight+=.17f;mouthHeight+=.16f;}
+        if(style>=4){eyeHeight+=.24f;mouthHeight+=.19f;}
         host["face_traits"]=new Vector4(eyeHeight,mouthHeight,intensity,jaw);
         host["face_relief"]=true;host["eye_spacing"]=spacing;host["nose_length"]=nose;
         bool mimic=S(dna,"profile")=="smooth_mimic";int index=host["face_index"].AsInt32();
@@ -77,11 +77,13 @@ internal sealed partial class BlobAnatomicalGrowth
         // Crooked, partially submerged tooth fragments rather than a standard jaw.
         if(shape.IsMaw)
         {
-            int teeth=6+parent%4;
+            int teeth=8+parent%5;
             for(int i=0;i<teeth;i++)
             {
-                float angle=(i+.17f*MathF.Sin(i*2.4f+parent))*MathF.Tau/teeth;
-                float w=radius.X*(.025f+.012f*((parent+i)%3));float h=radius.Y*(.065f+.014f*((parent+2*i)%4));
+                // Unequal upper/lower groups with gaps, not a radial saw blade.
+                bool upper=i<teeth/2+1;int groupCount=upper?teeth/2+1:teeth-(teeth/2+1),slot=upper?i:i-(teeth/2+1);
+                float angle=(upper?.18f:MathF.PI+.24f)+(slot+.45f+.16f*MathF.Sin(i*2.4f+parent))*(MathF.PI-.48f)/Math.Max(1,groupCount);
+                float w=radius.X*(.021f+.010f*((parent+i)%3));float h=radius.Y*(.088f+.022f*((parent+2*i)%5));
                 var outward=(frame.X*MathF.Cos(angle)+frame.Y*MathF.Sin(angle)).Normalized();
                 var toothFrame=new Basis(outward.Cross(frame.Z).Normalized(),outward,frame.Z);
                 Organ("mouth_tooth","cartilage",shape.MawToothSite(angle),new Vector3(w,h,w*.85f),-1,toothFrame);

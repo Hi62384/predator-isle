@@ -33,7 +33,7 @@ internal sealed class BlobRegionalSurface
                 "porous_mantle" or "lattice_opening"=>new(.12f,.18f,1,.18f),
                 "recess" or "cavity_organ"=>new(.30f,0,.95f,.56f),
                 "embedded_face" or "anatomical_face_module"=>new(.55f,.1f,.14f,.78f),
-                "limb_socket" or "muscle_shoulder" or "vine_socket" or "stalk_socket" or "tissue_graft"=>new(.48f,0,.1f,1),
+                "limb_socket" or "muscle_shoulder" or "vine_socket" or "stalk_socket" or "tissue_graft" or "structural_muscle_band"=>new(.48f,0,.1f,1),
                 "vascular_trunk"=>new(1,0,0,.10f),_=>Vector4.Zero
             };
             if(weight==Vector4.Zero)continue;

@@ -74,7 +74,10 @@ jobs:
           set -euo pipefail
           ICD="$(find /usr/share/vulkan/icd.d -type f -name 'lvp_icd*.json' | head -n 1)"
           test -n "$ICD"
-          VK_DRIVER_FILES="$ICD" xvfb-run -a "$GODOT_BIN" --path . --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan --resolution 800x600 res://tools/csharp/blob_visual_checks.tscn -- render-only smoke-render 2>&1 | tee data/blob-visual-validation/vulkan-render.log
+          test ! -e override.cfg
+          trap 'rm -f override.cfg' EXIT
+          printf '[threading]\nworker_pool/max_threads=2\n' > override.cfg
+          VK_DRIVER_FILES="$ICD" xvfb-run -a "$GODOT_BIN" --path . --render-thread safe --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan --resolution 800x600 res://tools/csharp/blob_visual_checks.tscn -- render-only smoke-render 2>&1 | tee data/blob-visual-validation/vulkan-render.log
           grep -q 'Blob appearance checks passed:' data/blob-visual-validation/vulkan-render.log
           if grep -E 'ERROR:|Assertion failed|Parse Error|Shader compilation failed' data/blob-visual-validation/vulkan-render.log | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
       - name: Upload numerical and rendered evidence

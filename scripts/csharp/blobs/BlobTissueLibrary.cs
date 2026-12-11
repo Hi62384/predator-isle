@@ -9,7 +9,7 @@ namespace PredatorIsle.Blobs;
 /// textures, copyrighted assets, or screen-space differentiation of noise.</summary>
 internal static class BlobTissueLibrary
 {
-    internal const int Resolution=256,Layers=7;
+    internal const int Resolution=256,Layers=8;
     private static Texture2DArray? texture;
     private static int leases;
     private static byte[][]? pixels;
@@ -175,12 +175,23 @@ internal static class BlobTissueLibrary
                     h=.32f*broad+.25f*ribs-.12f*creases+.045f*fine;
                     shade=.37f+.30f*ribs+.18f*broad-.15f*creases;mask=ribs;
                 }
-                else // wet interior tissue: broad mucosal folds, no outer-skin pores
+                else if(layer==6) // wet interior tissue: broad mucosal folds, no outer-skin pores
                 {
                     float folds=MathF.Pow(.5f+.5f*MathF.Sin(MathF.Tau*(v*6+medium*.55f+.14f*MathF.Sin(MathF.Tau*u*3))),3);
                     float channels=Noise(u,v,8,12,seed+17);
                     h=.28f*broad+.24f*folds+.07f*channels;
                     shade=.25f+.38f*broad+.24f*folds;mask=folds;
+                }
+                else // puckered, interwoven fibrotic skin and fusion scars
+                {
+                    var cells=Cells(u+dx*2.5f,v+dy*2.2f,8,11,seed);
+                    float warp=Noise(u,v,7,9,seed+13);
+                    float crease=1-S(.024f,.16f,cells.Edge);
+                    float longitudinal=MathF.Pow(.5f+.5f*MathF.Sin(MathF.Tau*(u*9+warp*.85f+v*2)),3);
+                    float small=Noise(u,v,34,39,seed+19);
+                    float islands=S(.19f,.72f,broad);
+                    h=.38f*broad+.20f*medium+.30f*longitudinal*islands-.20f*crease+.065f*small;
+                    shade=.34f+.40f*broad+.14f*longitudinal-.21f*crease;mask=crease;
                 }
                 int k=y*n+x;heights[k]=h;shades[k]=Sat(shade);masks[k]=Sat(mask);
             }

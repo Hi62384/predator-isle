@@ -219,7 +219,7 @@ public partial class BlobVisualChecks : Node
         }
         // Reproduce the actual reported specimens using the default generator,
         // not a forced showcase profile. Each is a cold direct pipeline build.
-        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int mixedFaces=0,modularFaces=0,modularHoles=0,grafts=0,seatedFringes=0;
+        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int mixedFaces=0,modularFaces=0,modularHoles=0,grafts=0,seatedFringes=0,structuralBands=0;
         for(long seed=22;seed<=32;seed++)
         {
             using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");
@@ -227,6 +227,7 @@ public partial class BlobVisualChecks : Node
             foreach(var uv in body["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);
             foreach(var value in specimen["appendages"].AsGodotArray()){var e=value.AsGodotDictionary();foreach(var uv in e["mesh"].AsGodotDictionary()["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);if(e["feature"].AsGodotDictionary().TryGetValue("module_kind",out var k)){if(k.AsString()=="face")modularFaces++;else if(k.AsString()=="cavity")modularHoles++;else if(k.AsString()=="graft")grafts++;}}
             seatedFringes+=specimen["appendages"].AsGodotArray().Count(v=>{var feature=v.AsGodotDictionary()["feature"].AsGodotDictionary();return feature["feature_type"].AsString()=="hanging_tissue"&&feature.TryGetValue("module_seated",out var seated)&&seated.AsBool();});
+            structuralBands+=specimen["features"].AsGodotArray().Count(v=>{var q=v.AsGodotDictionary();return q["feature_type"].AsString()=="structural_muscle_band"&&q.TryGetValue("fused_path",out var fused)&&fused.AsBool();});
             int faces=specimen["features"].AsGodotArray().Count(v=>v.AsGodotDictionary()["feature_type"].AsString()=="embedded_face");
             if(faces>=2)mixedFaces++;
             foreach(var value in specimen["features"].AsGodotArray()){var feature=value.AsGodotDictionary();if(feature["feature_type"].AsString()=="embedded_face")faceStyles.Add(feature["face_style"].AsInt32());}
@@ -236,6 +237,7 @@ public partial class BlobVisualChecks : Node
         Require(modularFaces>=8&&modularHoles>=2,"Default seeds lost the dedicated anatomical modules");
         Require(grafts>=5,"Default seeds lack surface-fitted layered tissue grafts");
         Require(seatedFringes>=3,"The default population lacks actual module-seated hanging tissue");
+        Require(structuralBands>=8,"Default population lacks fused structural muscle composition");
         Require(representedTissues.Count>=7,"Default specimens lack regional tissue diversity");
         foreach(long seed in new long[]{7,17,39,58,97,137}){using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");}
         CheckCache();

@@ -30,12 +30,42 @@ internal sealed partial class BlobAnatomicalGrowth
     private int Count(string family,int maximum){double weight=N(weights,family);if(weight<.16)return 0;return Math.Clamp((int)Math.Round(weight*maximum*R(.55,1.1),MidpointRounding.AwayFromZero),0,maximum*2);}
     internal void Blockout()
     {
-        var r=V(dna,"core_radii");int count=dna["mass_count"].AsInt32();string plan=S(dna,"body_plan");var central=plan=="compact"?new Vector3(.94f,.94f,.94f):plan=="cluster"?new Vector3(.6f,.65f,.65f):new Vector3(.72f,.72f,.72f);Feature("core",-1,1,Vector3.Zero,r*central,"flesh");
+        var r=V(dna,"core_radii");int count=dna["mass_count"].AsInt32();string plan=S(dna,"body_plan");var central=plan=="compact"?new Vector3(.94f,.94f,.94f):plan=="cluster"?new Vector3(.6f,.65f,.65f):new Vector3(.72f,.72f,.72f);
+        bool composed=N(controls,"combinations")>.15&&N(controls,"diversity")>.10&&!Is(S(dna,"profile"),"smooth_mimic")&&!B(dna,"explicit_roll");
+        // Keep a connected volume below deliberately offset skeletal/muscle
+        // masses rather than giving every lobe the same spherical proportions.
+        if(composed&&!Is(plan,"flattened","elongated","sagging"))
+            central*=new Vector3(.84f,.94f,.83f);
+        using var form=new RandomNumberGenerator{Seed=unchecked((ulong)dna["seed"].AsInt64()*104729UL+89119UL)};
+        float lean=form.RandfRange(-.28f,.28f),azimuth=form.RandfRange(0,MathF.Tau);
+        Feature("core",-1,1,Vector3.Zero,r*central,"flesh");
         for(int i=1;i<count;i++)
         {
             double t=(double)i/Math.Max(count-1,1),angle=rng.Randf()*Math.Tau;var p=Vector3.Zero;var proportions=Vector3.One*(float)R(.48,.78);
             switch(plan){case "compact":p=Vec(Math.Cos(angle),R(-.3,.4),Math.Sin(angle))*r*.3f;break;case "flattened":p=Vec(Math.Cos(angle),-.12,Math.Sin(angle))*r*.6f;proportions.Y=(float)R(.6,.9);break;case "tower":p=Vec(Math.Sin(t*4)*.25,t*1.1-.25,Math.Cos(t*5)*.24)*r;proportions.Y=(float)R(.45,.7);break;case "elongated":p=Vec(Math.Sin(t*5)*.4,-.06,t*1.7-.8)*r;proportions.Z=(float)R(.42,.62);break;case "lopsided":p=Vec(t*.92,t*.45-.2,Math.Sin(t*4)*.3)*r;proportions*=(float)L(.8,1.05,t);break;case "sagging":p=Vec(Math.Cos(angle)*.6,-Math.Abs(Math.Sin(angle))*.36,Math.Sin(angle)*.7)*r;proportions.Y=(float)R(.4,.7);break;case "muscular":p=Vec(Math.Cos(angle)*.55,-.18,Math.Sin(angle)*.5)*r;proportions.Y=.8f;break;default:p=Vec(Math.Cos(angle)*.65,R(-.22,.65),Math.Sin(angle)*.65)*r;break;}
-            p.X+=(float)(Math.Sin(t*9)*r.X*N(dna,"asymmetry")*.18);double variance=L(1,R(.64,1.35),Math.Min(1,N(controls,"mass_variation")*.72));var shape=new Vector3((float)R(.76,1.24),(float)R(.78,1.23),(float)R(.76,1.24));proportions*=Vector3.One.Lerp(shape,(float)Math.Min(1,N(controls,"mass_variation")*.75));Feature("primary_mass",0,1,p,r*proportions*(float)variance,"flesh");
+            p.X+=(float)(Math.Sin(t*9)*r.X*N(dna,"asymmetry")*.18);double variance=L(1,R(.64,1.35),Math.Min(1,N(controls,"mass_variation")*.72));var shape=new Vector3((float)R(.76,1.24),(float)R(.78,1.23),(float)R(.76,1.24));proportions*=Vector3.One.Lerp(shape,(float)Math.Min(1,N(controls,"mass_variation")*.75));if(composed)
+            {
+                float rise=(float)t;
+                if(!Is(plan,"elongated","flattened","sagging"))
+                {
+                    // Alternating raised and low load-bearing lobes form an
+                    // asymmetric trunk, crown and folded basal masses.
+                    float layer=i%3==1?.32f:i%3==2?-.28f:.48f;
+                    p.Y+=r.Y*layer;
+                    p.X+=MathF.Cos(azimuth)*r.X*lean*rise;
+                    p.Z+=MathF.Sin(azimuth)*r.Z*lean*rise;
+                    proportions*=i%3==1?new Vector3(.76f,1.22f,.80f):i%3==2?new Vector3(1.02f,.86f,.83f):new Vector3(.81f,1.10f,.86f);
+                }
+                else proportions*=i%2==0?new Vector3(.81f,1.17f,1.12f):new Vector3(1.14f,.91f,.79f);
+            }
+            string tissue=composed&&i%3==2?"leg":"flesh";
+            int mass=Feature("primary_mass",0,1,p,r*proportions*(float)variance,tissue);
+            if(composed)
+            {
+                var outward=Vec(Math.Cos(angle+azimuth*.25),form.RandfRange(-.36f,.36f),Math.Sin(angle+azimuth*.25)).Normalized();
+                var feature=F(mass);feature["direction"]=outward;feature["face_roll"]=form.RandfRange(-.58f,.58f);
+                g._orient(mass,outward);
+            }
         }
         var bounds=F(0)["bounds"].AsAabb();foreach(var value in g.features)bounds=bounds.Merge(value.AsGodotDictionary()["bounds"].AsAabb());var offset=bounds.GetCenter();foreach(var value in g.features){var f=value.AsGodotDictionary();f["center"]=V(f,"center")-offset;var b=f["bounds"].AsAabb();b.Position-=offset;f["bounds"]=b;}dna["core_radii"]=bounds.Size*.5f;dna["ground_contact"]=new Vector3(0,-V(dna,"core_radii").Y,0);
     }
@@ -64,26 +94,27 @@ internal sealed partial class BlobAnatomicalGrowth
             var normal=Vec(Math.Cos(angle),R(-.72,-.38),Math.Sin(angle)).Normalized();
             var start=g._surface(normal)*.92f;
             bool thick=rng.Randf()<(S(dna,"profile")=="muscular"?.68:.43);
-            double radius=size*(thick?R(.145,.28):R(.052,.13));
-            double reach=R(.42,1.05);
+            double radius=size*(thick?R(.18,.32):R(.075,.155));
+            double reach=R(.60,1.24);
             var end=Vec(start.X+normal.X*size*reach,-V(dna,"core_radii").Y*.97,start.Z+normal.Z*size*reach);
             var side=Vector3.Up.Cross(normal).Normalized();
-            var joint=start.Lerp(end,(float)R(.38,.66))+Vector3.Up*(float)(size*R(.12,.32))+normal*(float)(size*R(.08,.25))+side*(float)(size*R(-.13,.13));
+            var joint=start.Lerp(end,(float)R(.34,.61))+Vector3.Up*(float)(size*R(.20,.55))+normal*(float)(size*R(.13,.36))+side*(float)(size*R(-.20,.20));
             int limb=Path(thick?"muscular_limb":"jointed_limb",0,new A{start,joint,end},radius,"leg","active",3);
-            F(limb)["radii_profile"]=new A{radius,radius*R(.56,.86),radius*R(.32,.52)};
+            F(limb)["radii_profile"]=new A{radius,radius*R(.65,.90),radius*R(.43,.60)};
             Feature("limb_socket",0,3,start,Vec(radius*1.6,radius*R(1.3,1.9),radius*1.65),"leg");
             if(thick)Feature("muscle_shoulder",0,3,start-normal*(float)radius*.3f,Vec(radius*1.7,radius*1.3,radius*1.5),"leg");
-            int digits=rng.RandiRange(thick?2:1,thick?4:3);if(thick)GrowPalm(limb,end,(end-joint).Normalized(),normal,radius);
+            int digits=rng.RandiRange(thick?2:1,thick?4:3);GrowPalm(limb,end,(end-joint).Normalized(),normal,radius*(thick?1:.80));
             for(int digit=0;digit<digits;digit++)
             {
                 float spread=(digit-(digits-1)*.5f)*(float)(radius*.8);
-                var tip=end+side*spread+normal*(float)(radius*R(.85,1.75))+Vector3.Down*(float)(radius*.08);
+                var tip=end+side*spread+normal*(float)(radius*R(1.12,2.05))+Vector3.Down*(float)(radius*.12);
                 var offset=side*spread*.43f+normal*(float)(radius*.20);var root=end+offset;int finger=Path("gripping_digit",limb,new A{root,root.Lerp(tip,.5f)+Vector3.Up*(float)radius*.15f,tip},radius*R(.24,.36),"leg","active",3);F(finger)["terminal_offset"]=offset;
             }
         }
         for(int i=0,n=soft?0:Math.Min(Count("stalk",4),4);i<n;i++)Stalk(i);
         for(int i=0,n=soft?0:Count("tendril",7);i<n;i++){var normal=Normal(-.3,.8);var start=g._surface(normal)*.94f;double radius=size*R(.06,.18);var end=start+normal*(float)size*(float)R(.5,1.1)+Vector3.Down*(float)size*(float)R(.5,1.1);end.Y=Math.Max(end.Y,(float)(-V(dna,"core_radii").Y*.9));var middle=start.Lerp(end,.55f)+Vector3.Up*(float)size*.35f;int id=Path("major_vine",0,new A{start,middle,end,end+new Vector3(-normal.Z,.2f,normal.X)*(float)size*.25f},radius,"root","drag",3);Feature("vine_socket",0,3,start,Vector3.One*(float)radius*1.8f,"root");F(id)["ribbon"]=rng.Randf()<.18;}
         GrowAccessoryAnatomy(soft);
+        GrowStructuralBands(soft);
         // Reserve a visible facial plane after growing body sacs, mantles and sockets.
         // Each face has a different aspect ratio and is separated angularly from its siblings.
         int faces=Math.Min(4,Count("face",3));
@@ -100,12 +131,45 @@ internal sealed partial class BlobAnatomicalGrowth
             bool mimic=Is(S(dna,"profile"),"mimic","smooth_mimic");
             if(!mimic){ulong variant=unchecked((ulong)dna["seed"].AsInt64()*11400714819323198485UL+(ulong)i*7046029254386353131UL);int selection=(int)((variant>>27)%8);if(selection>=3||i==0&&Is(S(dna,"profile"),"hollow","porous","sensory"))style=(selection%2==0?4:5);}
             double angle=faceAzimuth+Math.Tau*i/Math.Max(faces,1)+R(-.19,.19);
-            var normal=Vec(Math.Cos(angle),R(-.30,.60),Math.Sin(angle)).Normalized();var site=g._surface(normal);
-            double radius=size*R(i==0?.40:.26,i==0?.69:.57);double width=style==1?R(.98,1.17):style==2?R(.65,.83):style==4?R(1.04,1.27):style==5?R(.83,1.08):R(.81,1.02);
+            var normal=Vec(Math.Cos(angle),R(-.15,i==0?.84:.75),Math.Sin(angle)).Normalized();var site=g._surface(normal);
+            double radius=size*R(i==0?.48:.28,i==0?.78:.59);double width=style==1?R(.98,1.17):style==2?R(.65,.83):style==4?R(1.04,1.27):style==5?R(.83,1.08):R(.81,1.02);
             double height=style==1?R(.90,1.16):style==2?R(1.32,1.65):style==4?R(.98,1.25):style==5?R(1.18,1.48):R(1.14,1.40);
             double burial=R(.025,.12);if(!mimic)burial+=i==0?.13:.26+.06*(i%3);
             int id=Feature("embedded_face",0,3,site-normal*(float)(radius*burial),Vec(radius*width,radius*height,radius*R(.69,.91)),"face");
             var face=F(id);face["direction"]=normal;face["exposure"]=R(.65,.95);face["face_style"]=style;face["face_index"]=i;face["face_roll"]=R(mimic?-.32:-.92,mimic?.32:.92);g._orient(id,normal);
+        }
+    }
+    // Broad structural bands are actual fused body volumes. Small muscle
+    // striations remain in the filtered material maps; no global subdivision.
+    private void GrowStructuralBands(bool soft)
+    {
+        if(soft||B(dna,"explicit_roll")||S(dna,"profile")=="smooth_mimic"||N(controls,"folds")<.15||N(controls,"combinations")<.20)return;
+        using var form=new RandomNumberGenerator{Seed=unchecked((ulong)dna["seed"].AsInt64()*67867967UL+55313UL)};
+        float Q(float a,float b)=>form.RandfRange(a,b);
+        int groups=Math.Clamp((int)Math.Round(N(controls,"combinations")*Q(2,3.9f)),1,4);
+        float start=Q(0,MathF.Tau);
+        for(int group=0;group<groups;group++)
+        {
+            float angle=start+group*2.399963f,span=Q(.28f,.85f),baseRadius=(float)size*Q(.085f,.16f);
+            int strips=group%2==0?2:1;
+            for(int strip=0;strip<strips;strip++)
+            {
+                var points=new A();var profile=new A();
+                for(int j=0;j<5;j++)
+                {
+                    float t=j/4f,y=-.58f+t*1.48f;
+                    float az=angle+(t-.5f)*span+strip*.18f+.10f*MathF.Sin(t*MathF.Tau+group);
+                    var normal=Vec(Math.Cos(az),y,Math.Sin(az)).Normalized();
+                    float rad=baseRadius*(.64f+.53f*MathF.Sin(MathF.PI*t))*(strip==0?1:.70f);
+                    points.Add(g._surface(normal)-normal*rad*.33f);
+                    profile.Add(rad);
+                }
+                int id=Path("structural_muscle_band",0,points,baseRadius,"leg","coupled",3);
+                var feature=F(id);feature["radii_profile"]=profile;feature["fused_path"]=true;
+                var bounds=new Aabb(points[0].AsVector3(),Vector3.Zero);
+                foreach(var point in points)bounds=bounds.Expand(point.AsVector3());
+                feature["bounds"]=bounds.Grow(baseRadius*1.5f);
+            }
         }
     }
     private void GrowPalm(int limb,Vector3 end,Vector3 tangent,Vector3 outward,double radius)
@@ -134,8 +198,8 @@ internal sealed partial class BlobAnatomicalGrowth
         {
             double angle=azimuth+1.1+i*2.7;var normal=Vec(Math.Cos(angle),Q(.05,.56),Math.Sin(angle)).Normalized();
             var start=g._surface(normal)*.95f;var side=Vector3.Up.Cross(normal).Normalized();
-            double radius=size*Q(.095,.205);var elbow=start+normal*(float)(size*Q(.32,.64))+Vector3.Up*(float)(size*Q(-.23,.24));
-            var end=elbow+side*(float)(size*Q(-.35,.35))+normal*(float)(size*Q(.10,.46))+Vector3.Down*(float)(size*Q(.35,.66));
+            double radius=size*Q(.13,.25);var elbow=start+normal*(float)(size*Q(.38,.78))+Vector3.Up*(float)(size*Q(-.23,.24));
+            var end=elbow+side*(float)(size*Q(-.35,.35))+normal*(float)(size*Q(.22,.62))+Vector3.Down*(float)(size*Q(.35,.66));
             end.Y=Math.Max(end.Y,-V(dna,"core_radii").Y*.75f);
             int arm=Path("vestigial_limb",0,new A{start,elbow,end},radius,"leg","drag",3);
             F(arm)["radii_profile"]=new A{radius,radius*Q(.62,.86),radius*.43};

@@ -28,6 +28,6 @@ vec3 bounded_tissue_normal(vec3 n,vec3 position,vec3 rest,vec3 slope,float stren
 	vec3 gradient=(dot(slope,dFdx(rest))*r1+dot(slope,dFdy(rest))*r2)/det;
 	gradient-=n*dot(gradient,n);
 	float magnitude=length(gradient);
-	gradient*=min(1.0,.32/max(magnitude,.00001));
+	gradient*=min(1.0,.49/max(magnitude,.00001));
 	return normalize(n-gradient*clamp(strength,0.0,1.0));
 }

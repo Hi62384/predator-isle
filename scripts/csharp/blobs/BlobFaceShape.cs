@@ -17,11 +17,11 @@ internal readonly record struct BlobFaceShape(Vector4 Proportions, Vector4 Trait
     private static float Smooth(float a,float b,float x){float t=Math.Clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
     internal bool IsMaw=>Style>=4;
     internal float EyeHeight=>Style==1?.145f:Style==2?.105f:Style==3?.083f:Style>=4?.092f:.115f;
-    internal float MouthHeight=>Style==4?.245f:Style==5?.31f:.078f;
+    internal float MouthHeight=>Style==4?.315f:Style==5?.405f:.078f;
     internal float MouthCurve=>IsMaw?0:Style==1?.14f:Style==2?-.10f:.055f;
     internal float MouthSlope=>Distortion.Y*.28f;
     private float MouthLine(float x)=>Traits.Y+MouthCurve*Math.Clamp(x*x/(Proportions.W*Proportions.W),0,1)+x*MouthSlope;
-    private float ApertureContour(float angle)=>1+.10f*MathF.Sin(angle*3+Distortion.X*5)+.07f*MathF.Sin(angle*7+Distortion.Y*4);
+    internal float ApertureContour(float angle)=>1+.13f*MathF.Sin(angle*3+Distortion.X*5)+.065f*MathF.Sin(angle*5+Distortion.Y*4);
     private float ApertureRadius(float x,float y)
     {
         float u=x/Math.Max(Proportions.W,.1f),v=(y-MouthLine(x))/MouthHeight;
