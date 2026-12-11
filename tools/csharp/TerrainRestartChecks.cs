@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using D = Godot.Collections.Dictionary;
 using A = Godot.Collections.Array;
@@ -72,6 +73,9 @@ public partial class TerrainRestartChecks : Node
             ulong[]? materialSourceIds=null;
             (double Seed,double Span) authoredMaterialState=default;
             var worldMaterialIds=new HashSet<ulong>();
+            var ringField=typeof(ChunkTerrain).GetField("ringStream",BindingFlags.Instance|BindingFlags.NonPublic)
+                ??throw new InvalidOperationException("Missing production terrain ring worker owner.");
+            int pinnedWorkerCycles=0;
             double baselineNodes = Performance.GetMonitor(Performance.Monitor.ObjectNodeCount);
             double baselineOrphans = Performance.GetMonitor(Performance.Monitor.ObjectOrphanNodeCount);
             int cycleCount = 6;
@@ -140,10 +144,16 @@ public partial class TerrainRestartChecks : Node
                         "cache_bytes", "ground_cell_cache_bytes", "local_publications", "publication_wait" })
                         before[key] = progress.GetValueOrDefault(key);
                 using var terminal = i == 0 ? TerrainStoppedGeneratedReferencesChecks.Capture(terrain, Require) : null;
+                var ring=ringField.GetValue(terrain) as TerrainRingStream;
+                Require(ring is not null&&ring.StableWorkerOwnership,
+                    "An active or pooled terrain builder lost its stable native ownership.");
+                if(ring!.RetainedWorkerCount>0)pinnedWorkerCycles++;
                 timer.Restart();
                 world.Free();
                 double stopMs = timer.Elapsed.TotalMilliseconds;
                 world = null;
+                Require(ring.RetainedWorkerCount==0&&ring.StableWorkerOwnership&&ring.RunningJobs==0,
+                    "Stopped terrain retained worker references or released them before its work joined.");
                 Require(GodotObject.IsInstanceValid(shutdownBarrier)&&shutdownBarrier!.IsInsideTree()&&shutdownBarrier.DrainCount==0,
                     "A normal world restart ran or removed the process-only shutdown barrier.");
                 Require(!GodotObject.IsInstanceValid(terrain) && !GodotObject.IsInstanceValid(cave),
@@ -183,6 +193,7 @@ public partial class TerrainRestartChecks : Node
                 });
             }
             Require(sawTerrainJob && sawCaveJob, "Restart workload never interrupted both terrain and cave work.");
+            Require(pinnedWorkerCycles>0,"Restart workload never exercised a retained ring builder.");
             string journalPath = TerrainStartupDiagnostics.JournalPath;
             Require(File.Exists(journalPath), "No persistent startup diagnostic journal was produced.");
             // The process intentionally retains the journal's write handle.
@@ -218,6 +229,8 @@ public partial class TerrainRestartChecks : Node
                 ["fixed_material_resources"]=materialSourceIds?.Length??0,
                 ["distinct_world_materials"]=worldMaterialIds.Count,
                 ["fixed_material_graph_survived_collection"]=true,
+                ["native_worker_lease_cycles"]=pinnedWorkerCycles,
+                ["native_worker_leases_released"]=true,
                 ["journal_read_with_live_writer"] = true,
                 ["journal_append_with_reader_open"] = true,
                 ["renderer"] = RenderingServer.GetCurrentRenderingMethod(),

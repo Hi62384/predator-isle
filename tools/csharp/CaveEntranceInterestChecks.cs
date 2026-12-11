@@ -121,12 +121,20 @@ internal static class CaveEntranceInterestChecks
             PublishThrough(-2);
             var first=stream.nearby_columns(Vector3.Zero);
             require(first.Count==1&&first.ContainsKey(Vector2I.Zero)&&
-                stream.PendingRimColumns.RecursiveEqual(first),
-                "A close first entrance requested a speculative successor rim instead of its own missing support.");
+                stream.PendingRimColumns.Count==2&&first.Keys.All(stream.PendingRimColumns.ContainsKey)&&
+                stream.PendingRimColumns.ContainsKey(new Vector2I(1,0))&&
+                !stream.PendingRimColumns.ContainsKey(new Vector2I(4,0)),
+                "A close first mouth lost its own support or the bounded one-mouth lookahead.");
+            stream._detail_columns=first.Duplicate();
+            var foreground=stream.ForegroundEntranceRimColumns(Vector3.Zero);
+            require(foreground is not null&&foreground.RecursiveEqual(first)&&
+                !foreground.ContainsKey(new Vector2I(1,0)),
+                "The exact foreground rim included a speculative successor instead of only the admitted cut.");
             var initialRim=stream.PendingRimColumns;
             require(stream.PreparationColumns(Vector3.Zero).RecursiveEqual(first)&&
                 ReferenceEquals(initialRim,stream.PendingRimColumns),
                 "Repeated initial rim requests changed the stable demand or blocked hidden extraction.");
+            stream._detail_columns=new D();
 
             // Exercise the real scheduler, including a missing coarse owner
             // outside the immediate player footprint. Only the exact border

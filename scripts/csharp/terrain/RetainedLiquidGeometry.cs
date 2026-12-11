@@ -19,7 +19,8 @@ public partial class RetainedLiquidGeometry : RefCounted
             rim=Math.Min(rim,Height(builder,q.X,q.Y));
         }
         double level=Math.Min(center+Math.Max(2,(rim-center)*.35),rim-.5);
-        return new D {["retained"]=double.IsFinite(center)&&double.IsFinite(rim)&&double.IsFinite(level)&&!(level<center+.5||level<builder.Get("water_level").AsDouble()+2),["surface_y"]=level,["bed_y"]=center,["rim_y"]=rim};
+        double waterLevel=builder is TerrainMeshBuilder native?native.water_level:builder.Get("water_level").AsDouble();
+        return new D {["retained"]=double.IsFinite(center)&&double.IsFinite(rim)&&double.IsFinite(level)&&!(level<center+.5||level<waterLevel+2),["surface_y"]=level,["bed_y"]=center,["rim_y"]=rim};
     }
     // The production mesher writes into stack-owned storage and never needs a
     // temporary polygon array. Keep the public array API for legacy/GDScript

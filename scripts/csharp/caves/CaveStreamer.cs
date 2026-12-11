@@ -1932,7 +1932,11 @@ public partial class CaveStreamer : Node3D
                 if(!teleport&&host is ChunkTerrain {nested_rings:true,authority_only:false} nextTerrain)
                 {
                     if(nextTerrain.HasCaveRimCoverage(proposed))continue;
-                    pendingRim??=proposed;
+                    // This proposal contains the current mouth plus exactly
+                    // one new mouth. Keep the original bounded lookahead
+                    // even if the current rim is incomplete. The separate
+                    // foreground owner hint gives its missing cells priority.
+                    pendingRim=proposed;
                 }
                 break;
             }
@@ -1947,10 +1951,10 @@ public partial class CaveStreamer : Node3D
                 // rim streams. Publication still waits for that exact rim in
                 // UploadInitialEntrance; delaying extraction until the rim is
                 // already resident caused fast movers to reach an empty mouth.
-                // Even the close first mouth (which is admitted without
-                // visible rim coverage) needs its own support request. A
-                // later mouth must not claim that request before the current
-                // opening has a complete surrounding terrain surface.
+                // Even a close first mouth admitted without visible rim
+                // coverage needs its own support request. If the lookahead
+                // also needs support, its bounded union includes this mouth;
+                // ForegroundEntranceRimColumns prioritizes this exact cut.
                 pendingRim??=proposed;
                 var mouthPoint=item.Data["point"].AsVector3();
                 bool waitForRim=committed||new Vector2(mouthPoint.X-origin.X,mouthPoint.Z-origin.Y).LengthSquared()>128*128;

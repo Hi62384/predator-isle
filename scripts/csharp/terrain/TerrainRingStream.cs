@@ -221,6 +221,38 @@ public sealed class TerrainRingStream : IDisposable
     private readonly Dictionary<Key,Cached> cache=new();
     private readonly LinkedList<Key> lru=new();
     private readonly Queue<(long Revision,TerrainMeshBuilder Builder)> idle=new();
+    // Ring workers are managed RefCounted scripts. Geometry helpers still
+    // use some native Get/Call/Callable bridges (including reference paths).
+    // Keep a native ref for the whole pool lifetime, so temporary Variants
+    // and their finalizers cannot toggle an active builder's GCHandle between
+    // weak and strong ownership while its numerical task is reading it.
+    // Only the main-thread pool owns these leases; no worker adds/releases one.
+    private readonly Dictionary<TerrainMeshBuilder,Variant> workerReferences=new(ReferenceEqualityComparer.Instance);
+    internal int RetainedWorkerCount=>workerReferences.Count;
+    internal bool StableWorkerOwnership=>workerReferences.Count==jobs.Count+idle.Count&&
+        workerReferences.Keys.All(builder=>GodotObject.IsInstanceValid(builder)&&builder.GetReferenceCount()>=2);
+
+    private TerrainMeshBuilder AcquireBuilder(Func<TerrainMeshBuilder> createBuilder)
+    {
+        if(idle.TryDequeue(out var entry))return entry.Builder;
+        var builder=createBuilder();
+        try
+        {
+            var reference=Variant.From(builder);
+            try{workerReferences.Add(builder,reference);}
+            catch{reference.Dispose();throw;}
+            return builder;
+        }
+        catch{builder.Dispose();throw;}
+    }
+    // All callers have joined the numerical/native continuation, or never
+    // dispatched it. Drop the private native ref while the wrapper is still
+    // alive, then dispose the exclusively owned builder and its settings scope.
+    private void ReleaseBuilder(TerrainMeshBuilder builder)
+    {
+        try{if(workerReferences.Remove(builder,out var reference))reference.Dispose();}
+        finally{builder.Dispose();}
+    }
     private readonly HashSet<Key> wanted=new();
     private readonly Dictionary<Vector3I,Key> wantedByTile=new();
     // Intermediate coverage masks are not part of the canonical requested
@@ -1031,7 +1063,7 @@ public sealed class TerrainRingStream : IDisposable
             ready.Remove(key);
         }
         foreach(var key in publicationTimings.Keys.ToArray())if(!wanted.Contains(key))publicationTimings.Remove(key);
-        if(newSource){sharedSamples=new();groundCells=new();foreach(var item in idle)item.Builder.Dispose();idle.Clear();foreach(var key in cache.Keys.Where(k=>k.SourceRevision!=sourceRevision).ToArray())RemoveCache(key);}
+        if(newSource){sharedSamples=new();groundCells=new();foreach(var item in idle)ReleaseBuilder(item.Builder);idle.Clear();foreach(var key in cache.Keys.Where(k=>k.SourceRevision!=sourceRevision).ToArray())RemoveCache(key);}
         sharedSamples.Protect(plan.Camera.X,plan.Camera.Y,plan.BaseSize*2+2);
         ulong requestedAt=Time.GetTicksUsec();
         var visible=committedSourceRevision==revision&&committedResolution==resolution?committed?.Patches.ToHashSet():null;
@@ -1255,7 +1287,7 @@ public sealed class TerrainRingStream : IDisposable
                     job.Progress.PhysicsPreparation=null;
                     jobs.Remove(job.Key);job.Cancellation.Dispose();
                     if(job.Key.SourceRevision==revision&&idle.Count<Math.Max(Math.Max(availableSharedWorkers,MaximumWorkers),1))idle.Enqueue((revision,job.Builder));
-                    else job.Builder.Dispose();
+                    else ReleaseBuilder(job.Builder);
                 }
             }
         }
@@ -1328,7 +1360,7 @@ public sealed class TerrainRingStream : IDisposable
             MarkScheduling("select next job");
             startedJobs++;
             TerrainMeshBuilder builder;ulong builderStart=Time.GetTicksUsec();
-            try{builder=idle.Count>0?idle.Dequeue().Builder:createBuilder();}
+            try{builder=AcquireBuilder(createBuilder);}
             catch(Exception error){LastError=error.ToString();pending.Insert(0,key);return;}
             finally{builderSetupMilliseconds+=(Time.GetTicksUsec()-builderStart)/1000.0;}
             MarkScheduling("acquire builder");
@@ -1444,7 +1476,16 @@ public sealed class TerrainRingStream : IDisposable
                 }
                 MarkScheduling("start worker");
             }
-            catch(Exception error){builder.Dispose();cancellation.Dispose();LastError=error.ToString();pending.Insert(0,key);return;}
+            catch(Exception error)
+            {
+                // A diagnostic failure after successful admission must not
+                // release a worker still owned by the task. Collection/stop
+                // will join it and release its reference exactly once.
+                if(jobs.TryGetValue(key,out var admitted)&&ReferenceEquals(admitted.Builder,builder))
+                    admitted.Cancellation.Cancel();
+                else{ReleaseBuilder(builder);cancellation.Dispose();}
+                LastError=error.ToString();pending.Insert(0,key);return;
+            }
         }
         MarkScheduling("dispatch");
         TryStartPreparation(allowance);
@@ -1799,7 +1840,7 @@ public sealed class TerrainRingStream : IDisposable
             finally
             {
                 job.Progress.UnpublishedShape?.Dispose();job.Progress.UnpublishedShape=null;
-                job.Cancellation.Dispose();job.Builder.Dispose();
+                job.Cancellation.Dispose();ReleaseBuilder(job.Builder);
             }
         }
         jobs.Clear();
@@ -1822,7 +1863,7 @@ public sealed class TerrainRingStream : IDisposable
         committedTransition?.Clear();committedTransition=null;committedCut=null;
         foreach(var service in physicsPreparations)service.Dispose();
         physicsPreparations.Clear();
-        foreach(var entry in idle)entry.Builder.Dispose();
+        foreach(var entry in idle)ReleaseBuilder(entry.Builder);
         idle.Clear();ready.Clear();cache.Clear();lru.Clear();wanted.Clear();wantedByTile.Clear();
         prefetch.Clear();prefetched.Clear();pending.Clear();transitionCache.Clear();
         outerTimings.Clear();outerStartDistances.Clear();outerTimingIdentity=null;
