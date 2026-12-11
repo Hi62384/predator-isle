@@ -129,15 +129,16 @@ internal sealed partial class BlobAnatomicalGrowth
     }
     internal void PrepareIntegrated()
     {
+        var positive=new BlobPositiveProjection(g.features,dna);double scale=size;
         foreach(var value in g.features)
         {
             var f=value.AsGodotDictionary();if(!f.ContainsKey("points")||!Is(S(f,"feature_type"),"vascular_trunk","vascular_branch","capillary","anatomical_fold","eyelid","face_transition","lattice_bridge","lattice_arch"))continue;var points=f["points"].AsGodotArray();var radii=f["radii_profile"].AsGodotArray();
             if(!B(f,"fused_path"))
             {
-                var host=F(Math.Max(f["parent"].AsInt32(),0));for(int steps=0;host.ContainsKey("points")&&host["parent"].AsInt32()>=0;steps++){if(steps>=g.features.Count)throw new ArgumentException("Anatomical parent hierarchy is cyclic.");host=F(host["parent"].AsInt32());}var outward=V(host,"direction");double epsilon=size*.004;
-                for(int i=0;i<points.Count;i++){var original=points[i].AsVector3();double shift=0;for(int iteration=0;iteration<5;iteration++){var point=original+outward*(float)shift;double distance=g._positive_field(point),gradient=(g._positive_field(point+outward*(float)epsilon)-g._positive_field(point-outward*(float)epsilon))/(2*epsilon);if(Math.Abs(gradient)<.15)break;shift=Math.Clamp(shift-distance/gradient,-size*.35,size*.5);}points[i]=original+outward*(float)(shift+radii[i].AsDouble()*.15);}for(int i=0;i<radii.Count;i++)radii[i]=Math.Max(radii[i].AsDouble()*1.6,size*.016);
+                var host=F(Math.Max(f["parent"].AsInt32(),0));for(int steps=0;host.ContainsKey("points")&&host["parent"].AsInt32()>=0;steps++){if(steps>=g.features.Count)throw new ArgumentException("Anatomical parent hierarchy is cyclic.");host=F(host["parent"].AsInt32());}var outward=V(host,"direction");double epsilon=scale*.004;
+                for(int i=0;i<points.Count;i++){var original=points[i].AsVector3();double shift=0;for(int iteration=0;iteration<5;iteration++){var point=original+outward*(float)shift;double distance=positive.Evaluate(point),gradient=(positive.Evaluate(point+outward*(float)epsilon)-positive.Evaluate(point-outward*(float)epsilon))/(2*epsilon);if(Math.Abs(gradient)<.15)break;shift=Math.Clamp(shift-distance/gradient,-size*.35,size*.5);}points[i]=original+outward*(float)(shift+radii[i].AsDouble()*.15);}for(int i=0;i<radii.Count;i++)radii[i]=Math.Max(radii[i].AsDouble()*1.6,size*.016);
             }
-            f["fused_path"]=true;var bounds=new Aabb(points[0].AsVector3(),Vector3.Zero);foreach(var p in points)bounds=bounds.Expand(p.AsVector3());f["bounds"]=bounds.Grow((float)(radii.Max(v=>v.AsDouble())*1.5));
+            f["fused_path"]=true;var bounds=new Aabb(points[0].AsVector3(),Vector3.Zero);foreach(var p in points)bounds=bounds.Expand(p.AsVector3());f["bounds"]=bounds.Grow((float)(radii.Max(v=>v.AsDouble())*1.5));positive.Update(f);
         }
     }
     private void Stalk(int ordinal)

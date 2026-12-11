@@ -35,20 +35,22 @@ public partial class BlobOrganismPipeline : RefCounted
     public D build(long seed,int quality,string mode,int lastPass,RefCounted? job)=>build(seed,quality,mode,lastPass,job,new D());
     public D build(long seed,int quality,string mode,int lastPass,RefCounted? job,D options)
     {
-        var generationClock=System.Diagnostics.Stopwatch.StartNew();controls=job;extraction_offset=0;visualField=null;features.Clear();stages.Clear();lastPass=Math.Clamp(lastPass,1,7);quality=Math.Clamp(quality,0,2);dna=Blueprint.plan(seed,mode,options);rng.Seed=("blob_anatomy_v2:"+seed.ToString(System.Globalization.CultureInfo.InvariantCulture)).Hash();dna["quality"]=quality;Snapshot(0);
-        Growth.Blockout();Snapshot(1);if(lastPass>=2){Growth.Development();Snapshot(2);}FitEnvelope();if(lastPass>=3){Growth.Primary();Snapshot(3);}if(lastPass>=4){Growth.Integrate();Snapshot(4);}if(lastPass>=5){if(N(Controls,"detail")>.001)Growth.Detail();Snapshot(5);}if(lastPass>=6){Growth.Additional();Snapshot(6);}if(Cancelled())return new D{["cancelled"]=true};Growth.PrepareIntegrated();Progress(.2,"Extracting composed anatomy");var mesh=Extract(quality);if(Failed(mesh))return mesh;Progress(.65,"Blending anatomical tissue fields");var integrity=Integrity.clean(mesh,true);
+        var generationClock=System.Diagnostics.Stopwatch.StartNew();var timings=new D();double stageStart=0;
+        void Mark(string stage){double now=generationClock.Elapsed.TotalMilliseconds;timings[stage]=now-stageStart;stageStart=now;}
+        controls=job;extraction_offset=0;visualField=null;features.Clear();stages.Clear();lastPass=Math.Clamp(lastPass,1,7);quality=Math.Clamp(quality,0,2);dna=Blueprint.plan(seed,mode,options);rng.Seed=("blob_anatomy_v2:"+seed.ToString(System.Globalization.CultureInfo.InvariantCulture)).Hash();dna["quality"]=quality;Snapshot(0);
+        Growth.Blockout();Snapshot(1);if(lastPass>=2){Growth.Development();Snapshot(2);}FitEnvelope();if(lastPass>=3){Growth.Primary();Snapshot(3);}if(lastPass>=4){Growth.Integrate();Snapshot(4);}if(lastPass>=5){if(N(Controls,"detail")>.001)Growth.Detail();Snapshot(5);}if(lastPass>=6){Growth.Additional();Snapshot(6);}if(Cancelled())return new D{["cancelled"]=true};Growth.PrepareIntegrated();Mark("anatomy");Progress(.2,"Extracting composed anatomy");var mesh=Extract(quality);if(Failed(mesh))return mesh;Progress(.65,"Blending anatomical tissue fields");var integrity=Integrity.clean(mesh,true);
         bool Closed(D report)=>report["boundary_edges"].AsInt32()==0&&report["nonmanifold_edges"].AsInt32()==0&&report["inconsistent_edges"].AsInt32()==0;
         for(int attempt=0;attempt<2&&!Closed(integrity);attempt++){extraction_offset=(attempt+1)*.173;mesh=Extract(quality);if(Failed(mesh))return mesh;integrity=Integrity.clean(mesh,true);}if(!Closed(integrity))return new D{["error"]="Body topology could not be repaired safely",["integrity"]=integrity};
-        Progress(.69,"Refining facial and regional geometry");
+        Mark("shell_extraction");Progress(.69,"Refining facial and regional geometry");
         var refinement=BlobLocalRefinement.Refine(mesh,visualField!,quality,Cancelled);
         if(Cancelled())return new D{["cancelled"]=true};
         integrity["triangles"]=mesh["indices"].AsInt32Array().Length/3;
         integrity["local_refinement_validated"]=refinement["levels"].AsInt32()>0;
         mesh["local_refinement"]=refinement;
-        Attribute(mesh,lastPass>=7);visualField=null;if(Cancelled())return new D{["cancelled"]=true};
+        Attribute(mesh,lastPass>=7);Mark("refinement_attributes");visualField=null;if(Cancelled())return new D{["cancelled"]=true};
         var appendages=new A();
         Progress(.73,"Seating high-detail facial and cavity modules");
-        BuildLocalModules(mesh,appendages,lastPass>=7);
+        BuildLocalModules(mesh,appendages,lastPass>=7);Mark("modules");
         if(Cancelled())return new D{["cancelled"]=true};
         using var surface=new BlobSurfaceAttachments();surface.configure(mesh,Size);var attachmentReport=surface.finalize(features,Size);if(attachmentReport["failures"].AsGodotArray().Count>0)return new D{["error"]="Attachment validation failed",["attachment_report"]=attachmentReport};
         foreach(var value in features){var f=value.AsGodotDictionary();if(f.ContainsKey("points")&&!B(f,"surface_graft")&&!f.ContainsKey("root_color")){var seat=surface.nearest(f["points"].AsGodotArray()[0].AsVector3());if(seat.Count>0){f["root_color"]=seat["color"];f["root_tissue"]=seat["tissue"];}}}
@@ -69,7 +71,7 @@ public partial class BlobOrganismPipeline : RefCounted
             }
             var vertices=detail["vertices"].AsVector3Array();if(vertices.Length==0)continue;AlignWinding(detail);var report=Integrity.clean(detail);f["mesh_integrity"]=report;if(detail["indices"].AsInt32Array().Length==0||!Closed(report)){f["omitted"]=true;f["omission_reason"]="Appendage failed closed-manifold validation";continue;}BlendAppendageCollar(detail,f,surface,lastPass>=7);vertices=detail["vertices"].AsVector3Array();var bounds=new Aabb(vertices[0],Vector3.Zero);foreach(var point in vertices)bounds=bounds.Expand(point);f["bounds"]=bounds;appendages.Add(new D{["feature"]=f,["mesh"]=detail});
         }
-        if(lastPass>=7)Snapshot(7);var moment=Vector3.Zero;double totalMass=0;var rig=new D{["rolling_axis"]=Vector3.Right,["contact_zones"]=new A(),["active_legs"]=new A(),["passive_trailing"]=new A(),["roll_coupled"]=new A(),["secondary_motion_groups"]=new A(),["squish_regions"]=new A(),["collision_proxies"]=new A(),["cage"]=dna["envelope"],["bone_positions"]=new A()};
+        Mark("appendages");if(lastPass>=7)Snapshot(7);var moment=Vector3.Zero;double totalMass=0;var rig=new D{["rolling_axis"]=Vector3.Right,["contact_zones"]=new A(),["active_legs"]=new A(),["passive_trailing"]=new A(),["roll_coupled"]=new A(),["secondary_motion_groups"]=new A(),["squish_regions"]=new A(),["collision_proxies"]=new A(),["cage"]=dna["envelope"],["bone_positions"]=new A()};
         foreach(var value in features)
         {
             var f=value.AsGodotDictionary();string kind=S(f,"feature_type"),tissue=S(f,"tissue");void Add(string name)=>rig[name].AsGodotArray().Add(f["id"]);if(kind=="belly_contact")Add("contact_zones");if(Is(kind,"muscular_limb","jointed_limb"))Add("active_legs");if(S(f,"roll_coupling")=="drag")Add("passive_trailing");if(S(f,"roll_coupling")=="coupled")Add("roll_coupled");if(tissue=="sac")Add("secondary_motion_groups");if(B(f,"subtract")||f.ContainsKey("points"))continue;var r=V(f,"radii");double mass=(double)r.X*r.Y*r.Z;moment+=V(f,"center")*(float)mass;totalMass+=mass;Add("squish_regions");if(f["pass_created"].AsInt32()<=2&&kind!="belly_contact"){rig["collision_proxies"].AsGodotArray().Add(new D{["center"]=f["center"],["radii"]=r*.83f});rig["bone_positions"].AsGodotArray().Add(f["center"]);}
@@ -78,11 +80,11 @@ public partial class BlobOrganismPipeline : RefCounted
         foreach(var value in features){var f=value.AsGodotDictionary();var r=V(f,"radii");if(f.ContainsKey("points")||B(f,"subtract")||r[(int)r.MaxAxisIndex()]<Size*.18)continue;obstacles.Add(new D{["center"]=f["center"],["radii"]=r,["basis"]=(f.TryGetValue("inverse_basis",out var basis)?basis.AsBasis():Basis.Identity).Transposed(),["feature_id"]=f["id"]});}rig["attachment_validation"]=attachmentReport;
         var regionalSurface=new BlobRegionalSurface(dna,features);regionalSurface.Paint(mesh,lastPass>=7);
         foreach(var value in appendages)regionalSurface.Paint(value.AsGodotDictionary()["mesh"].AsGodotDictionary(),lastPass>=7);
-        result["finalization"]=Bindings.finalize(result);
+        result["finalization"]=Bindings.finalize(result);Mark("regional_bindings");
         Progress(.91,"Preparing topology-checked anatomical LODs");
         BlobIndexLod.Build(mesh,true,Cancelled);
         foreach(var value in appendages){if(Cancelled())return new D{["cancelled"]=true};BlobIndexLod.Build(value.AsGodotDictionary()["mesh"].AsGodotDictionary(),false,Cancelled);}
-        result["mesh_integrity"]=integrity;Progress(.94,"Validating connected anatomy");if(Cancelled())return new D{["cancelled"]=true};var statistics=Statistics(result);statistics["generation_ms"]=generationClock.Elapsed.TotalMilliseconds;statistics["grid_samples"]=mesh["grid_samples"];statistics["local_refinement"]=mesh["local_refinement"];result["statistics"]=statistics;Progress(1,"Anatomy and deformation bindings ready");return result;
+        Mark("lods");result["mesh_integrity"]=integrity;Progress(.94,"Validating connected anatomy");if(Cancelled())return new D{["cancelled"]=true};var statistics=Statistics(result);Mark("statistics");statistics["generation_ms"]=generationClock.Elapsed.TotalMilliseconds;statistics["stage_ms"]=timings;statistics["grid_samples"]=mesh["grid_samples"];statistics["local_refinement"]=mesh["local_refinement"];result["statistics"]=statistics;Progress(1,"Anatomy and deformation bindings ready");return result;
     }
     private static bool Failed(D result)=>result.ContainsKey("error")||B(result,"cancelled");
     private D Statistics(D result)

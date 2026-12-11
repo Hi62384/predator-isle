@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using A=Godot.Collections.Array;
 using D=Godot.Collections.Dictionary;
 
@@ -85,36 +86,58 @@ public partial class BlobDeformationBindings : RefCounted
             }
             id=host["parent"].AsInt32();
         }
+        // Decode the mesh's single owner and chain once. Per-vertex native
+        // dictionary lookups dominated detailed face/graft binding cost.
+        int owner=featureId,group=ancestor(owner,features,groups)+1,chain=ancestor(owner,features,chainIds);
+        var f=features[owner].AsGodotDictionary();string kind=Text(f,"feature_type");
+        bool eye=kind=="embedded_eye",sheet=Flag(f,"sheet"),direct=chainIds.ContainsKey(owner);
+        var eyeInverse=eye?f["surface_basis"].AsBasis().Transposed():Basis.Identity;
+        var eyeCenter=eye?f["center"].AsVector3():Vector3.Zero;var eyeRadii=eye?f["radii"].AsVector3():Vector3.One;
+        int parent=f["parent"].AsInt32();float phase=(float)(parent*.61803398875-Math.Floor(parent*.61803398875));
+        int supportA=-1,supportB=-1;
+        if(sheet){var ids=f["support_ids"].AsGodotArray();supportA=chainIds.TryGetValue(ids[0],out var av)?av.AsInt32():-1;supportB=chainIds.TryGetValue(ids[1],out var bv)?bv.AsInt32():-1;}
+        bool validSheet=sheet&&supportA>=0&&supportB>=0&&parameters.Length==vertices.Length&&sheetOffsets.Length==vertices.Length;
+        double fixedT=1;float collarEnd=.18f;
+        if(chain>=0)
+        {
+            if(!direct){if(f.TryGetValue("parent_along",out var along))fixedT=along.AsDouble();else if(!Is(kind,"gripping_digit","gripping_palm","sensory_bulb"))fixedT=closest_parameter(f["center"].AsVector3(),rests[chain]);}
+            var c=chains[chain].AsGodotDictionary();collarEnd=c["kind"].AsString()=="web"?0:Math.Clamp(c["radius"].AsSingle()*2.3f/Math.Max(.05f,c["length"].AsSingle()),.085f,.24f);
+            int chainFeature=c["feature_id"].AsInt32();
+            if(Text(features[chainFeature].AsGodotDictionary(),"feature_type")=="membrane_support")collarEnd=0;
+        }
+        var frameCache=new Dictionary<double,(Vector3 Point,Basis Inverse)>();
         for(int i=0;i<vertices.Length;i++)
         {
-            int owner=featureId>=0?featureId:owners[i],at=i*4;var f=features[owner].AsGodotDictionary();binds[at]=ancestor(owner,features,groups)+1;binds[at+2]=.4f;
-            int chain=featureId>=0?ancestor(owner,features,chainIds):-1;
-            if(Text(f,"feature_type")=="embedded_eye")
+            int at=i*4;binds[at]=group;binds[at+2]=.4f;
+            if(eye)
             {
-                var q=f["surface_basis"].AsBasis().Transposed()*(vertices[i]-f["center"].AsVector3())/f["radii"].AsVector3();
+                var q=eyeInverse*(vertices[i]-eyeCenter)/eyeRadii;
                 binds[at+1]=Math.Clamp((q.X+1)*.5f,0,1);
                 binds[at+3]=Math.Clamp((q.Y+1)*.5f,0,1);
-                int parent=f["parent"].AsInt32();float phase=(float)(parent*.61803398875-Math.Floor(parent*.61803398875));
                 anchors[at+3]=1+phase;
             }
-            if(Flag(f,"sheet"))
+            if(sheet)
             {
-                var ids=f["support_ids"].AsGodotArray();int a=chainIds.TryGetValue(ids[0],out var av)?av.AsInt32():-1,b=chainIds.TryGetValue(ids[1],out var bv)?bv.AsInt32():-1;
                 // A partially allocated sheet cannot be skinned to one support.
                 // Retain its valid continuous body deformation instead.
-                if(a>=0&&b>=0&&parameters.Length==vertices.Length&&sheetOffsets.Length==vertices.Length)
+                if(validSheet)
                 {
-                    chainBinds[at]=a+1;chainBinds[at+1]=parameters[i].X;chainBinds[at+2]=b+1;chainBinds[at+3]=parameters[i].Y;binds[at+2]=-1;
+                    chainBinds[at]=supportA+1;chainBinds[at+1]=parameters[i].X;chainBinds[at+2]=supportB+1;chainBinds[at+3]=parameters[i].Y;binds[at+2]=-1;
                     anchors[at]=sheetOffsets[i].X;anchors[at+1]=sheetOffsets[i].Y;anchors[at+2]=0;anchors[at+3]=0;
                 }
             }
             else if(chain>=0)
             {
-                double t=1;
-                if(chainIds.ContainsKey(owner))t=Math.Clamp(mechanics[at+3],0,1);
-                else if(f.TryGetValue("parent_along",out var along))t=along.AsDouble();
-                else if(!Is(Text(f,"feature_type"),"gripping_digit","gripping_palm","sensory_bulb"))t=closest_parameter(f["center"].AsVector3(),rests[chain]);
-                var offset=Frames.frame(rests[chain],normals[chain],t).Transposed()*(vertices[i]-Frames.point(rests[chain],t));anchors[at]=offset.X;anchors[at+1]=offset.Y;anchors[at+2]=offset.Z;chainBinds[at]=chain+1;chainBinds[at+1]=(float)t;
+                double t=direct?Math.Clamp(mechanics[at+3],0,1):fixedT;
+                if(!frameCache.TryGetValue(t,out var frame))
+                {
+                    frame=(Frames.point(rests[chain],t),Frames.frame(rests[chain],normals[chain],t).Transposed());
+                    frameCache.Add(t,frame);
+                }
+                var offset=frame.Inverse*(vertices[i]-frame.Point);
+                anchors[at]=offset.X;anchors[at+1]=offset.Y;anchors[at+2]=offset.Z;
+                chainBinds[at]=chain+1;chainBinds[at+1]=(float)t;
+                chainBinds[at+3]=RootBlendWeight((float)t,collarEnd);
             }
             else if(freeLength>.06f)
             {
@@ -127,6 +150,11 @@ public partial class BlobDeformationBindings : RefCounted
             }
         }
         mesh["binds"]=binds;mesh["chain_binds"]=chainBinds;mesh["anchors"]=anchors;
+    }
+    internal static float RootBlendWeight(float t,float end)
+    {
+        if(end<=.0001f)return 1;
+        float u=Math.Clamp(t/end,0,1);return u*u*(3-2*u);
     }
     public int ancestor(int id,A features,D table)
     {

@@ -127,7 +127,7 @@ vec3 deform_vertex(vec3 rest,vec4 bind,vec4 chain,vec4 anchor){
 			return mix(a,b,chain.w)+n*(anchor.x-anchor.y*4.0*chain.w*(1.0-chain.w));
 		}
 	}
-	if(id>=0&&id<chain_count)return chain_point(id,chain.y,true)+chain_frame(id,chain.y,true)*anchor.xyz;
+	if(id>=0&&id<chain_count){vec3 posed=chain_point(id,chain.y,true)+chain_frame(id,chain.y,true)*anchor.xyz;if(chain.w>=.999)return posed;return mix(base_deform(rest),posed,chain.w);}
 	return unbound_deform(rest,bind,anchor);
 }
 mat3 sheet_frame(int first,int second,float t,bool posed){
@@ -140,10 +140,12 @@ vec3 deform_normal(vec3 rest,vec3 normal,vec4 bind,vec4 chain,vec4 anchor){
 	if(rest_pose)return normal;
 	int id=int(chain.x+.1)-1;
 	if(bind.z<-.5){int other=int(chain.z+.1)-1;if(id>=0&&other>=0&&id<chain_count&&other<chain_count)return normalize(sheet_frame(id,other,chain.y,true)*transpose(sheet_frame(id,other,chain.y,false))*normal);}
-	if(id>=0&&id<chain_count)return normalize(chain_frame(id,chain.y,true)*transpose(chain_frame(id,chain.y,false))*normal);
+	if(id>=0&&id<chain_count&&chain.w>=.999)return normalize(chain_frame(id,chain.y,true)*transpose(chain_frame(id,chain.y,false))*normal);
 	float e=.0007;vec3 p=unbound_deform(rest,bind,anchor);
 	vec3 x=(unbound_deform(rest+vec3(e,0,0),bind,anchor)-p)/e;
 	vec3 y=(unbound_deform(rest+vec3(0,e,0),bind,anchor)-p)/e;
 	vec3 z=(unbound_deform(rest+vec3(0,0,e),bind,anchor)-p)/e;
-	return normalize(cross(y,z)*normal.x+cross(z,x)*normal.y+cross(x,y)*normal.z);
+	vec3 shell=normalize(cross(y,z)*normal.x+cross(z,x)*normal.y+cross(x,y)*normal.z);
+	if(id>=0&&id<chain_count){vec3 posed=normalize(chain_frame(id,chain.y,true)*transpose(chain_frame(id,chain.y,false))*normal);return normalize(mix(shell,posed,chain.w));}
+	return shell;
 }

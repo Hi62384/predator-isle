@@ -83,10 +83,13 @@ public partial class BlobVisualChecks : Node
             Require(values.All(float.IsFinite)&&values.Max()-values.Min()>.004f,$"Style {style} has no actual geometric surface variation");
             signatures.Add(string.Join(",",values.Select(v=>MathF.Round(v*10000))));
             var smooth=new BlobVisualField(pipeline.features,pipeline.dna,new[]{"flesh"},.08f,false);
+            var projection=new BlobPositiveProjection(pipeline.features,pipeline.dna);
+            for(int i=0;i<40;i++){var p=new Vector3(MathF.Sin(i*2.1f)*4,MathF.Cos(i*.71f)*2,MathF.Sin(i*.41f)*3);Require(Math.Abs(projection.Evaluate(p)-pipeline._positive_field(p))<.0001,"Cached structural projection changed the positive field");}
             Require(Math.Abs(smooth.Evaluate(Vector3.Left))<.00001f,"Smooth base stage contains cosmetic displacement");
             for(int i=0;i<180;i++){var p=new Vector3(MathF.Sin(i*2.1f)*4,MathF.Cos(i*.71f)*2,MathF.Sin(i*.41f)*3);var fast=field.Owners(p);var slow=field.Owners(p,false);Require(fast.Owner.Id==slow.Owner.Id&&fast.Other.Id==slow.Other.Id&&fast.Nearest==slow.Nearest&&fast.Second==slow.Second,"Accelerated attribute search changed exact owner selection");}
         }
         Require(signatures.Count==6,"Skin styles share the same geometry");
+        Require(BlobDeformationBindings.RootBlendWeight(0,.2f)==0&&BlobDeformationBindings.RootBlendWeight(.2f,.2f)==1&&Math.Abs(BlobDeformationBindings.RootBlendWeight(.1f,.2f)-.5f)<.0001f,"Chain collar no longer anchors smoothly to the body");
         var distorted=new BlobFaceShape(new Vector4(.38f,.26f,.32f,.46f),new Vector4(.22f,-.44f,1,1),1,new Vector2(.25f,-.38f),1);
         Require(!distorted.HasEye(1)&&distorted.HasEye(-1),"Incomplete face DNA was not respected");
         for(int i=0;i<30;i++)
@@ -153,7 +156,7 @@ public partial class BlobVisualChecks : Node
             var fields=mesh["regions"].AsFloat32Array();Require(fields.Length==v.Length*4&&fields.All(x=>float.IsFinite(x)&&x>=0&&x<=1),"Appendage lost shared regional field attributes");
             Require(binds.Length==v.Length*4&&cb.Length==v.Length*4&&anchors.Length==v.Length*4&&binds.All(float.IsFinite)&&cb.All(float.IsFinite)&&anchors.All(float.IsFinite),"Appendage repair lost per-vertex motion metadata");
             bool valid=true;
-            for(int i=0;i<v.Length;i++){int j=i*4;if(cb[j]<0||cb[j]>chainCount||cb[j+1]<0||cb[j+1]>1||cb[j+2]<0||cb[j+2]>chainCount||binds[j+2]<-.5f&&(cb[j]<1||cb[j+2]<1))valid=false;}
+            for(int i=0;i<v.Length;i++){int j=i*4;if(cb[j]<0||cb[j]>chainCount||cb[j+1]<0||cb[j+1]>1||cb[j+2]<0||cb[j+2]>chainCount||cb[j+3]<0||cb[j+3]>1||binds[j+2]<-.5f&&(cb[j]<1||cb[j+2]<1))valid=false;}
             Require(valid,"Appendage references missing or invalid chain support");
             if(mesh.TryGetValue("sheet_params",out var sheet))Require(sheet.AsVector2Array().Length==v.Length&&mesh["sheet_offsets"].AsVector2Array().Length==v.Length,"Membrane repair lost surface parameters");
             foreach(string name in new[]{"lod_medium","lod_far"})
@@ -168,6 +171,8 @@ public partial class BlobVisualChecks : Node
         Require(stats["grid_samples"].AsInt32()<=limit*limit*limit,"Body grid exceeded its bounded resolution");
         Require(stats["module_triangles"].AsInt32()>=0&&stats["body_triangles"].AsInt32()+stats["module_triangles"].AsInt32()<=stats["triangles"].AsInt32(),"Local module triangle accounting is invalid");
         Require(stats["triangles"].AsInt32()>0&&stats["generation_ms"].AsDouble()>0&&double.IsFinite(stats["generation_ms"].AsDouble()),"Missing build statistics");
+        var timing=stats["stage_ms"].AsGodotDictionary();Require(timing.Count>=7&&timing.Values.All(x=>double.IsFinite(x.AsDouble())&&x.AsDouble()>=0),"Generation stage timings are invalid");
+        GD.Print($"BLOB_STAGES seed={seed} quality={quality} {timing}");
         GD.Print($"BLOB_VISUAL seed={seed} quality={quality} profile={data["dna"].AsGodotDictionary()["profile"]} triangles={stats["triangles"]} local={added} projected={refinement["projected_vertices"]} grid={stats["grid_samples"]} body={stats["body_triangles"]} modules={stats["module_count"]}/{stats["module_triangles"]} lod_medium={stats["lod_medium_triangles"]} lod_far={stats["lod_far_triangles"]} ms={stats["generation_ms"]}");
         return data;
     }
