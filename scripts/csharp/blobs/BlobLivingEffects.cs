@@ -10,16 +10,15 @@ namespace PredatorIsle.Blobs;
 /// renderer; only the atmospheric particles use native particle simulation.</summary>
 internal sealed class BlobLivingEffects
 {
-    private const int GlobalEmitterLimit=24,PerBlobLimit=3,DropLimit=8,Segments=5;
+    private const int GlobalEmitterLimit=24,PerBlobLimit=3,DropLimit=8,Segments=5,MaxFilaments=3;
     private static int liveEmitters;
     internal readonly record struct Anchor(Vector3 Rest,bool Vapor,int Owner,Vector3 Normal);
     private sealed record MistSource(Node3D Node,Action<bool> Emit,Anchor Anchor);
     private sealed class DripSource
     {
-        internal Anchor Anchor;
-        internal MeshInstance3D Tip=null!;
-        internal readonly List<MeshInstance3D> Strands=new();
-        internal double Offset,Interval,LastCycle=-1;
+        internal Anchor[] Sites=Array.Empty<Anchor>();
+        internal double Offset,Interval;
+        internal double[] LastCycle=Array.Empty<double>();
         internal float Length;
     }
     private struct Drop {internal Vector3 Position,Velocity;internal float Life,Size;}
@@ -28,12 +27,48 @@ internal sealed class BlobLivingEffects
     private readonly List<MistSource> mist=new();
     private readonly List<DripSource> drips=new();
     private readonly Drop[] drops=new Drop[DropLimit];
-    private MultiMeshInstance3D? dropCloud;
+    private MultiMeshInstance3D? dropCloud,filamentCloud;
+    private readonly Dictionary<int,Anchor[]> lipSites=new();
+    private int detachedVisible;
     private double lastPhase=-1;
     internal int ActiveCount=>mist.Count+drips.Count;
-    internal int VisibleDropCount=>dropCloud?.Multimesh?.VisibleInstanceCount??0;
-    internal BlobLivingEffects(BlobOrganism owner,D data){actor=owner;anchors=SelectAnchors(data);}
+    internal int VisibleDropCount=>detachedVisible;
+    internal int VisibleFilamentSegments=>filamentCloud?.Multimesh?.VisibleInstanceCount??0;
+    internal BlobLivingEffects(BlobOrganism owner,D data)
+    {
+        actor=owner;anchors=SelectAnchors(data);
+        float scale=Math.Max(.1f,data["dna"].AsGodotDictionary()["size"].AsSingle());
+        foreach(var anchor in anchors)if(!anchor.Vapor)lipSites[anchor.Owner]=FindLipSites(data,anchor,scale);
+    }
 
+    private static Anchor[] FindLipSites(D data,Anchor main,float scale)
+    {
+        var result=new List<Anchor>{main};
+        foreach(var value in data["appendages"].AsGodotArray())
+        {
+            var entry=value.AsGodotDictionary();var feature=entry["feature"].AsGodotDictionary();
+            if(feature["id"].AsInt32()!=main.Owner||!feature.TryGetValue("module_kind",out var kind)||kind.AsString()!="face")continue;
+            var mesh=entry["mesh"].AsGodotDictionary();var p=mesh["vertices"].AsVector3Array();var n=mesh["normals"].AsVector3Array();
+            var uv=mesh["uvs"].AsVector2Array();var blend=mesh["uvs2"].AsVector2Array();
+            var axis=Vector3.Up.Cross(main.Normal).Normalized();if(axis.LengthSquared()<.1f)axis=Vector3.Right;
+            foreach(float side in new[]{-1f,1f})
+            {
+                int best=-1;float score=float.PositiveInfinity;
+                var target=main.Rest+axis*side*scale*.095f+Vector3.Up*scale*.035f;
+                for(int i=0;i<p.Length;i++)
+                {
+                    if((int)uv[i].X!=12||blend[i].Y>.55f||p[i].DistanceSquaredTo(main.Rest)>scale*scale*.14f||n[i].Dot(main.Normal)<-.5f)continue;
+                    bool separated=true;foreach(var site in result)if(p[i].DistanceSquaredTo(site.Rest)<scale*scale*.002f){separated=false;break;}
+                    if(!separated)continue;
+                    float d=p[i].DistanceSquaredTo(target);
+                    if(d<score){best=i;score=d;}
+                }
+                if(best>=0)result.Add(new Anchor(p[best],false,main.Owner,n[best]));
+            }
+            break;
+        }
+        return result.ToArray();
+    }
     internal static List<Anchor> SelectAnchors(D data)
     {
         var candidates=new Dictionary<(int,bool),(Anchor Anchor,float Score)>();
@@ -91,7 +126,12 @@ internal sealed class BlobLivingEffects
             emitter.Node.Position=actor.solver.map_point(emitter.Anchor.Rest);
             emitter.Emit(active);emitter.Node.ProcessMode=active?Node.ProcessModeEnum.Inherit:Node.ProcessModeEnum.Disabled;
         }
-        if(active){foreach(var drip in drips)AnimateDrip(drip,phase);AdvanceDrops((float)dt);}
+        if(active&&dropCloud?.Multimesh is MultiMesh dropsMesh&&filamentCloud?.Multimesh is MultiMesh strandsMesh)
+        {
+            int tips=0,segments=0;
+            foreach(var drip in drips)AnimateDrip(drip,phase,dropsMesh,strandsMesh,ref tips,ref segments);
+            strandsMesh.VisibleInstanceCount=segments;AdvanceDrops((float)dt,dropsMesh,tips);
+        }
     }
     private void AddMist(Anchor anchor)
     {
@@ -115,52 +155,59 @@ internal sealed class BlobLivingEffects
     }
     private void AddDrip(Anchor anchor)
     {
-        using var dropMesh=BlobEffectMeshes.Droplet();
         if(dropCloud is null)
         {
-            using var pool=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=dropMesh,InstanceCount=DropLimit,VisibleInstanceCount=0};
-            dropCloud=new MultiMeshInstance3D{Name="DetachedSalivaDrops",Multimesh=pool,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};actor.AddChild(dropCloud);
+            using var dropMesh=BlobEffectMeshes.Droplet();
+            using var pool=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=dropMesh,InstanceCount=DropLimit+PerBlobLimit*MaxFilaments,VisibleInstanceCount=0};
+            dropCloud=new MultiMeshInstance3D{Name="BiologicalSaliva",Multimesh=pool,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};actor.AddChild(dropCloud);
+            using var material=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/blob_liquid_drop.gdshader")};
+            using var thread=new CylinderMesh{BottomRadius=.0058f,TopRadius=.0034f,Height=1,RadialSegments=7,Rings=1,Material=material};
+            using var strands=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,Mesh=thread,InstanceCount=PerBlobLimit*MaxFilaments*Segments,VisibleInstanceCount=0};
+            filamentCloud=new MultiMeshInstance3D{Name="BiologicalFilaments",Multimesh=strands,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};actor.body.AddChild(filamentCloud);
         }
-        var state=new DripSource{Anchor=anchor,Offset=anchor.Owner*.61803398875%1,Interval=2.4+anchor.Owner%5*.37,
-            Length=.19f+(anchor.Owner%7)*.047f};
-        using var material=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/blob_liquid_drop.gdshader")};
-        using var thread=new CylinderMesh{TopRadius=.0065f,BottomRadius=.0035f,Height=1,RadialSegments=7,Rings=1,Material=material};
-        for(int i=0;i<Segments;i++)
-        {
-            var piece=new MeshInstance3D{Mesh=thread,Visible=false,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};actor.body.AddChild(piece);state.Strands.Add(piece);
-        }
-        state.Tip=new MeshInstance3D{Mesh=dropMesh,Visible=false,CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};actor.body.AddChild(state.Tip);drips.Add(state);
+        var sites=lipSites.TryGetValue(anchor.Owner,out var points)?points:new[]{anchor};
+        var state=new DripSource{Sites=sites,LastCycle=new double[sites.Length],Offset=anchor.Owner*.61803398875%1,Interval=2.4+anchor.Owner%5*.37,
+            Length=.23f+(anchor.Owner%7)*.061f};
+        Array.Fill(state.LastCycle,-1);drips.Add(state);
     }
-    private void AnimateDrip(DripSource state,double phase)
+    private void AnimateDrip(DripSource state,double phase,MultiMesh dropsMesh,MultiMesh strandsMesh,ref int tips,ref int segments)
     {
-        double clock=phase/state.Interval+state.Offset,cycle=clock-Math.Floor(clock);
-        var source=actor.solver.map_point(state.Anchor.Rest);
-        float grow=(float)Math.Clamp(cycle/.77,0,1);grow=grow*grow*(3-2*grow);
-        bool hanging=cycle<.79;
-        var end=source+Vector3.Down*state.Length*(.17f+.83f*grow)+new Vector3(MathF.Sin((float)phase*2.2f+(float)state.Offset*5),0,MathF.Cos((float)phase*1.6f))*.042f*grow;
-        Vector3 Point(float t)=>source.Lerp(end,t)+new Vector3(MathF.Sin(t*MathF.PI+(float)phase*1.2f),0,MathF.Cos(t*MathF.PI))*.023f*MathF.Sin(t*MathF.PI)*grow;
-        if(state.LastCycle>=0&&state.LastCycle<.79&&cycle>=.79)
+        for(int index=0;index<state.Sites.Length;index++)
         {
-            for(int i=0;i<drops.Length;i++)if(drops[i].Life<=0)
+            var anchor=state.Sites[index];double clock=phase/(state.Interval*(1+index*.17))+state.Offset+index*.31,cycle=clock-Math.Floor(clock);
+            var normal=actor.solver.map_normal(anchor.Rest,anchor.Normal);
+            var source=actor.solver.map_point(anchor.Rest)+normal*.012f;
+            float grow=(float)Math.Clamp(cycle/.79,0,1);grow=grow*grow*(3-2*grow);
+            bool hanging=cycle<.81;
+            float length=state.Length*(1-index*.17f);
+            var down=actor.body.GlobalBasis.Inverse()*Vector3.Down;
+            var end=source+down*length*(.16f+.84f*grow)+normal*(.025f+.045f*grow)+new Vector3(MathF.Sin((float)phase*1.8f+index*2.3f),0,MathF.Cos((float)phase*1.3f+index))*.027f*grow;
+            Vector3 Point(float t)=>source.Lerp(end,t)+new Vector3(MathF.Sin(t*MathF.PI+(float)phase*1.2f+index),0,MathF.Cos(t*MathF.PI))*.018f*MathF.Sin(t*MathF.PI)*grow;
+            if(state.LastCycle[index]>=0&&state.LastCycle[index]<.81&&cycle>=.81)
             {
-                drops[i]=new Drop{Position=actor.body.ToGlobal(end),Velocity=Vector3.Down*.20f,Life=2.1f,Size=.024f+(state.Anchor.Owner%3)*.004f};break;
+                for(int i=0;i<drops.Length;i++)if(drops[i].Life<=0)
+                {
+                    drops[i]=new Drop{Position=actor.body.ToGlobal(end),Velocity=Vector3.Down*.20f,Life=2.1f,Size=.024f+(anchor.Owner%3)*.004f};break;
+                }
+            }
+            state.LastCycle[index]=cycle;
+            if(!hanging)continue;
+            for(int i=0;i<Segments;i++)
+            {
+                var a=Point((float)i/Segments);var b=Point((float)(i+1)/Segments);var axis=b-a;
+                float thickness=(1-.66f*grow)*(1-.40f*i/Segments)*(1-index*.16f);
+                strandsMesh.SetInstanceTransform(segments++,new Transform3D(BlobEffectMeshes.VelocityBasis(axis,thickness,Math.Max(.001f,axis.Length())+.002f),(a+b)*.5f));
+            }
+            if(grow>.20f)
+            {
+                var tip=actor.ToLocal(actor.body.ToGlobal(end));
+                dropsMesh.SetInstanceTransform(tips++,new Transform3D(BlobEffectMeshes.VelocityBasis(Vector3.Up,.017f+.010f*grow,.025f+.035f*grow),tip));
             }
         }
-        state.LastCycle=cycle;
-        for(int i=0;i<state.Strands.Count;i++)
-        {
-            var part=state.Strands[i];part.Visible=hanging;if(!hanging)continue;
-            var a=Point((float)i/Segments);var b=Point((float)(i+1)/Segments);var axis=b-a;
-            float thickness=(1-.58f*grow)*(1-.40f*i/Segments);
-            part.Transform=new Transform3D(BlobEffectMeshes.VelocityBasis(axis,thickness,Math.Max(.001f,axis.Length())),(a+b)*.5f);
-        }
-        state.Tip.Visible=hanging&&grow>.26f;
-        state.Tip.Transform=new Transform3D(BlobEffectMeshes.VelocityBasis(Vector3.Up,.021f+.010f*grow,.022f+.025f*grow),end);
     }
-    private void AdvanceDrops(float dt)
+    private void AdvanceDrops(float dt,MultiMesh mesh,int tips)
     {
-        if(dropCloud?.Multimesh is not MultiMesh mesh)return;
-        int visible=0;
+        int visible=tips;
         for(int i=0;i<drops.Length;i++)
         {
             ref var drop=ref drops[i];if(drop.Life<=0)continue;
@@ -170,17 +217,14 @@ internal sealed class BlobLivingEffects
             float stretch=1+Math.Min(drop.Velocity.Length()*.28f,1.6f);
             mesh.SetInstanceTransform(visible++,new Transform3D(BlobEffectMeshes.VelocityBasis(-drop.Velocity,drop.Size/MathF.Sqrt(stretch),drop.Size*stretch),actor.ToLocal(drop.Position)));
         }
-        mesh.VisibleInstanceCount=visible;
+        detachedVisible=visible-tips;mesh.VisibleInstanceCount=visible;
     }
     internal void Release()
     {
         int count=ActiveCount;
         foreach(var emitter in mist)if(GodotObject.IsInstanceValid(emitter.Node)&&!emitter.Node.IsQueuedForDeletion())emitter.Node.QueueFree();
-        foreach(var drip in drips)
-        {
-            foreach(var strand in drip.Strands)if(GodotObject.IsInstanceValid(strand)&&!strand.IsQueuedForDeletion())strand.QueueFree();
-            if(GodotObject.IsInstanceValid(drip.Tip)&&!drip.Tip.IsQueuedForDeletion())drip.Tip.QueueFree();
-        }
+        if(filamentCloud is not null&&GodotObject.IsInstanceValid(filamentCloud)&&!filamentCloud.IsQueuedForDeletion())filamentCloud.QueueFree();
+        filamentCloud=null;detachedVisible=0;
         if(dropCloud is not null&&GodotObject.IsInstanceValid(dropCloud)&&!dropCloud.IsQueuedForDeletion())dropCloud.QueueFree();
         liveEmitters=Math.Max(0,liveEmitters-count);mist.Clear();drips.Clear();dropCloud=null;Array.Clear(drops,0,drops.Length);lastPhase=-1;
     }

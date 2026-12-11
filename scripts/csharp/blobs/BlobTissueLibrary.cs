@@ -9,7 +9,7 @@ namespace PredatorIsle.Blobs;
 /// textures, copyrighted assets, or screen-space differentiation of noise.</summary>
 internal static class BlobTissueLibrary
 {
-    internal const int Resolution=256,Layers=6;
+    internal const int Resolution=256,Layers=7;
     private static Texture2DArray? texture;
     private static int leases;
     private static byte[][]? pixels;
@@ -167,13 +167,20 @@ internal static class BlobTissueLibrary
                     h=.26f*broad+.10f*medium-.35f*pit+.15f*rim+.025f*fine;
                     shade=.42f+.26f*broad-.44f*pit+.15f*rim;mask=pit;
                 }
-                else // directional cartilage ridges, scar tissue
+                else if(layer==5) // directional cartilage ridges, scar tissue
                 {
                     float ribs=MathF.Pow(.5f+.5f*MathF.Sin(MathF.Tau*(v*11+medium*.76f+u*2)),3);
                     var cells=Cells(u+dx,v+dy,12,18,seed);
                     float creases=1-S(.02f,.17f,cells.Edge);
                     h=.32f*broad+.25f*ribs-.12f*creases+.045f*fine;
                     shade=.37f+.30f*ribs+.18f*broad-.15f*creases;mask=ribs;
+                }
+                else // wet interior tissue: broad mucosal folds, no outer-skin pores
+                {
+                    float folds=MathF.Pow(.5f+.5f*MathF.Sin(MathF.Tau*(v*6+medium*.55f+.14f*MathF.Sin(MathF.Tau*u*3))),3);
+                    float channels=Noise(u,v,8,12,seed+17);
+                    h=.28f*broad+.24f*folds+.07f*channels;
+                    shade=.25f+.38f*broad+.24f*folds;mask=folds;
                 }
                 int k=y*n+x;heights[k]=h;shades[k]=Sat(shade);masks[k]=Sat(mask);
             }

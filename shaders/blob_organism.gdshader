@@ -71,14 +71,14 @@ void fragment() {
 	eye*=1.0-lid;
 	float organ=clamp(eye+mouth,0.0,1.0);
 	float vascular=clamp(max(regional_fields.x,sac*.85)*vein_visibility,0.0,1.0);
-	float boil=regional_fields.y*(1.0-organ)*(1.0-face*.60);
-	float pit=max(regional_fields.z,porous*.85)*(1.0-organ)*(1.0-face*.66);
+	float boil=regional_fields.y*(1.0-organ)*(1.0-face*.60)*(1.0-cavity*.97);
+	float pit=max(regional_fields.z,porous*.85)*(1.0-organ)*(1.0-face*.66)*(1.0-cavity*.98);
 	float seam=regional_fields.w;
 	float strain_amount=clamp(tissue_strain*4.0,0.0,1.0);
 	float f=clamp(muscle*.95+root*.65+seam*.34,0.0,1.0)*(1.0-sac);
 	float thin_weight=clamp(max(sac,membrane)*.84+vascular*.23,0.0,1.0);
 	TissueSample skin=tissue_sample(p,w,0.0,1.25,px,py);
-	TissueSample fiber=skin,thin=skin,pust=skin,pores=skin,hard=skin;
+	TissueSample fiber=skin,thin=skin,pust=skin,pores=skin,hard=skin,interior=skin;
 	fiber.pattern=0.0;thin.pattern=0.0;pust.pattern=0.0;pores.pattern=0.0;hard.pattern=0.0;
 	// Explicit pre-branch gradients retain correct mip filtering while skipping
 	// inactive overlays. Far meshes retain their base material silhouette.
@@ -88,6 +88,8 @@ void fragment() {
 	if(boil>.035&&rich>.01)pust=tissue_sample(p,w,3.0,1.05,px,py);
 	if(pit>.035&&rich>.01)pores=tissue_sample(p,w,4.0,1.17,px,py);
 	if(armor>.035&&rich>.01)hard=tissue_sample(p,w,5.0,1.28,px,py);
+	float internal_tissue=clamp(cavity+mouth,0.0,1.0);
+	if(internal_tissue>.035&&rich>.01)interior=tissue_sample(p,w,6.0,.93,px,py);
 	f*=rich;boil*=rich;pit*=rich;armor*=rich;
 	vec3 slope=mix(skin.slope,fiber.slope,f);
 	float pigment=mix(skin.pigment,fiber.pigment,f);
@@ -99,16 +101,23 @@ void fragment() {
 	pigment=mix(pigment,pust.pigment,boil*.72);
 	slope=mix(slope,pores.slope,pit*.88);
 	pigment=mix(pigment,pores.pigment,pit*.85);
-	float vein=thin.pattern*vascular*(1.0-organ)*rich;
+	slope=mix(slope,interior.slope*.65,internal_tissue*rich);
+	pigment=mix(pigment,interior.pigment,internal_tissue*rich);
+	float vein=thin.pattern*vascular*(1.0-organ)*(1.0-cavity)*rich;
 	float boil_surface=pust.pattern*boil;
 	float pit_surface=pores.pattern*pit;
 	float bruise=clamp(seam*.40+boil*.26+vein*.55+skin.pattern*.13,0.0,1.0);
-	float liquid=clamp(UV.y*.25+thin_weight*.34+boil_surface*.40+cavity*.38+mouth*.68+eye*.84+seam*.15,0.0,1.0);
-	vec3 color=COLOR.rgb*(.63+pigment*.65);
+	float liquid=clamp(UV.y*.22+thin_weight*.37+boil_surface*.40+cavity*.22+mouth*.55+eye*.84+seam*.20,0.0,1.0);
+	liquid*=1.0-internal_tissue*.13;
+	liquid=clamp(liquid+mouth*.07*(.5+.5*sin(time*1.7+phase*8.0))+seam*strain_amount*.07,0.0,1.0);
+	vec3 qmacro=p/max(tissue_unit,.12);
+	float mottling=.5+.27*sin(qmacro.x*5.3+sin(qmacro.z*3.1))*cos(qmacro.y*4.7-qmacro.z*2.3)+.13*sin(qmacro.z*9.1+qmacro.x*3.7+qmacro.y*1.9);
+	vec3 color=COLOR.rgb*(.61+pigment*.74)*(.72+mottling*.48);
+	color=mix(color,vec3(dot(color,vec3(.299,.587,.114)))*vec3(.97,.98,1.04),(1.0-mottling)*.44*(1.0-internal_tissue));
 	color=mix(color,color*vec3(.76,.53,.78),bruise*.55);
 	color=mix(color,vec3(.105,.061,.106),boil_surface*.42);
 	color=mix(color,vec3(.020,.012,.028),vein*.55);
-	color*=1.0-clamp(pit_surface*.76+cavity*.38+mouth*.28,0.0,.83);
+	color*=1.0-clamp(pit_surface*.68+cavity*.49+mouth*.31,0.0,.87);
 	ALBEDO=mix(color,COLOR.rgb*.66,organ*.68);
 	if(lens>.5){
 		vec2 gaze=biology_idle&&!rest_pose?vec2(sin(time*.73+phase*11.0),sin(time*.51+phase*17.0))*.09:vec2(0.0);
@@ -125,12 +134,13 @@ void fragment() {
 	if(tissue_enabled){
 		NORMAL=bounded_tissue_normal(normalize(NORMAL),VERTEX,tissue_position,slope,detail_quality*microdetail*(1.0-organ*.96));
 	}
-	float rough=.83+skin.pattern*.07+armor*.11-f*.10-thin_weight*.27-liquid*.24-mouth*.13-eye*.32;
+	float rough=.81+skin.pattern*.11+armor*.12-f*.16-thin_weight*.24-liquid*.21-mouth*.07-eye*.30;
+	rough=mix(rough,.54+.12*interior.pigment,internal_tissue*.70);
 	// Keep the normal-map highlight wide enough to avoid subpixel sparkle.
 	ROUGHNESS=clamp(rough*roughness_scale+length(slope)*.10,.27,.94);
-	CLEARCOAT=clamp(liquid*.25+eye*.24+mouth*.13,0.0,.48);
+	CLEARCOAT=clamp(liquid*.29+eye*.24+mouth*.09,0.0,.48)*(1.0-cavity*.55);
 	CLEARCOAT_ROUGHNESS=clamp(.50-liquid*.18,.30,.58);
-	SPECULAR=clamp(.23+liquid*.19+eye*.14,.18,.60);
+	SPECULAR=clamp(.23+liquid*.21+eye*.14-cavity*.12,.14,.60);
 	RIM=thin_weight*.15;
 	RIM_TINT=.35;
 	BACKLIGHT=ALBEDO*thin_weight*.18;

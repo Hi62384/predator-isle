@@ -357,17 +357,22 @@ public partial class BlobOrganismPipeline
         var rim=new float[sides];float mean=0,lowest=float.PositiveInfinity;
         Vector2 Q(int i,float r)
         {
-            float a=MathF.Tau*i/sides,k=1+.065f*MathF.Sin(a*3+id)+.045f*MathF.Cos(a*5-id*.4f);
+            float a=MathF.Tau*i/sides,k=1+.10f*MathF.Sin(a*3+id)+.055f*MathF.Cos(a*5-id*.4f);
             return new Vector2(MathF.Cos(a),MathF.Sin(a))*r*k;
         }
         var fallback=new BlobModuleProjection.Seat(0,projection.Frame.Z,TissueColor("flesh"),0,0,-1);
         for(int i=0;i<sides;i++)
         {
-            if(!projection.Sample(Q(i,1.24f),out var seat))return null;
+            if(!projection.Sample(Q(i,1.24f),out var seat)||!projection.Sample(Q(i,1.42f),out _))return null;
             rim[i]=seat.Z;mean+=seat.Z/sides;
         }
-        float floor=projection.Sample(Vector2.Zero,out var centerSeat)?centerSeat.Z+.018f:mean-.72f;
+        if(!projection.Sample(Vector2.Zero,out var centerSeat))return null;
+        float floor=centerSeat.Z+.027f;
+        for(int i=0;i<sides;i++)if(projection.Sample(Q(i,.28f),out var inner))floor=Math.Max(floor,inner.Z+.027f);
         if(mean-floor<.13f||mean>2.4f)return null;
+        // Smooth the angular rim before building the nested wall rings.
+        var originalRim=(float[])rim.Clone();
+        for(int i=0;i<sides;i++)rim[i]=originalRim[i]*.58f+(originalRim[(i+1)%sides]+originalRim[(i+sides-1)%sides])*.21f;
         int Put(Vector2 q,float z,int tissue,Color color,float collar,BlobModuleProjection.Seat seat)
         {
             lowest=Math.Min(lowest,z);int i=mesh.Vertices.Count;
@@ -383,10 +388,10 @@ public partial class BlobOrganismPipeline
             for(int i=0;i<sides;i++)
             {
                 var q=Q(i,radii[stage]);bool seated=projection.Sample(q,out var seat);if(!seated)seat=fallback;
-                float z=stage==0?seat.Z-.035f:stage==1?seat.Z+.022f:stage==2?rim[i]+.055f:Mix(rim[i],floor,(stage-2)/4f);
-                if(stage>=2&&seated)z=Math.Max(z,seat.Z+.023f);
-                float collar=stage==0?1:stage==1?.74f:stage==2?.18f:0;
-                int tissue=stage<3?0:8;var color=TissueColor(stage<3?"flesh":"cavity");
+                float z=stage==0?seat.Z-.045f:stage==1?seat.Z+.012f:stage==2?rim[i]+.075f:Mix(rim[i],floor,(stage-2)/4f);
+                if(stage>=2&&seated){float difference=seat.Z+.018f-z;z+=Math.Max(0,difference);}
+                float collar=stage==0?1:stage==1?.83f:stage==2?.33f:0;
+                int tissue=stage<3?0:8;var color=stage<3?TissueColor("flesh").Lerp(seat.Color,.50f):TissueColor("cavity");
                 next[i]=Put(q,z,tissue,color,collar,seat);
             }
             if(stage==0)outside=next;
