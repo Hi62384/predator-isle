@@ -519,10 +519,8 @@ public partial class CaveStreamer : Node3D
         // Foreground cave work must not cancel or suppress the one directional
         // region forecast. Its center product is what lets the next entrance
         // start extraction before the player reaches the boundary.
-        // If a nearby first mouth is still unpublished, reserve the
-        // foreground lane before admitting optional directional forecasts.
-        // This does not suppress forecast for moving players with a committed
-        // opening, or for a player still far from the next mouth.
+        // Protect the first nearby mouth's required lanes before optional
+        // directional forecasts, preserving main's verified policy.
         if (!DeferInitialEntranceForecast(_surface_transaction?.committed==true,
             EntranceInStreamingRange(point,128), PreparingEntrance))
             PreloadAcrossBoundary(point);
@@ -1031,10 +1029,25 @@ public partial class CaveStreamer : Node3D
         if(trace && Time.GetTicksUsec()-collectStart>12000)
             GD.Print($"Cave completed jobs took {(Time.GetTicksUsec()-collectStart)/1000.0:F1} ms");
         ulong begin=Time.GetTicksUsec();
-        if(host!.Get("upload_budget_ms").AsDouble()>0)CompleteCellUpload();
+        bool firstEntrancePending=initialUpload is not null&&_surface_transaction?.committed!=true&&!wasUnderground;
+        bool UrgentInterior(Vector3I key)=>TraversalCell(key,_protected_point)||TraversalCell(key,_surface_interest);
+        if(host!.Get("upload_budget_ms").AsDouble()>0&&(!firstEntrancePending||cellUpload is null||UrgentInterior(cellUploadKey)))
+            CompleteCellUpload();
         while(cellUpload==null&&_ready.Count>0&&host!.Get("upload_budget_ms").AsDouble()>0)
         {
-            var data=_ready[0].AsGodotDictionary();_ready.RemoveAt(0);var key=data["key"].AsVector3I();if(!_wanted.ContainsKey(key)||_cells.ContainsKey(key)||initialUpload?.CellKeys.Contains(key)==true)continue;
+            int readyIndex=0;
+            if(firstEntrancePending)
+            {
+                // Already completed speculative interior products stay in
+                // the bounded ready queue; the hidden mouth owns the main
+                // thread's upload work until it can publish. Never defer the
+                // cell physically occupied by either protected actor.
+                readyIndex=-1;
+                for(int i=0;i<_ready.Count;i++)
+                    if(UrgentInterior(_ready[i].AsGodotDictionary()["key"].AsVector3I())){readyIndex=i;break;}
+                if(readyIndex<0)break;
+            }
+            var data=_ready[readyIndex].AsGodotDictionary();_ready.RemoveAt(readyIndex);var key=data["key"].AsVector3I();if(!_wanted.ContainsKey(key)||_cells.ContainsKey(key)||initialUpload?.CellKeys.Contains(key)==true)continue;
             if(!data["valid"].AsBool()){last_error="Cave worker field compilation rejected";continue;}
             var arrays=data["arrays"].AsGodotArray();var features=Get(data,"features",new A()).AsGodotArray();var frontiers=Get(data,"frontiers",new D()).AsGodotDictionary();
             if(arrays.Count==0&&features.Count==0&&frontiers.Count==0)
@@ -1848,7 +1861,12 @@ public partial class CaveStreamer : Node3D
         {
             var mouth = entrance["point"].AsVector3();
             var offset = new Vector2(mouth.X,mouth.Z)-origin;
-            if (teleport || leadSquared<1) return offset.LengthSquared();
+            // Do not let a distant forecast mouth outrank the opening the
+            // player is already standing over. Other predictive ordering is
+            // unchanged, and all publication/rim checks still apply.
+            float distance=offset.LengthSquared();
+            if(distance<=128f*128f)return distance-128f*128f;
+            if (teleport || leadSquared<1) return distance;
             float ahead = Mathf.Clamp(offset.Dot(flightLead)/leadSquared,0,1);
             return (offset-flightLead*ahead).LengthSquared() + offset.LengthSquared()*.015f;
         }
@@ -2307,19 +2325,22 @@ public partial class CaveStreamer : Node3D
     internal static bool CanSpeculateSuccessor(bool hasCommittedCut,bool currentGroundConsidered,bool currentParentPrepared)
         =>hasCommittedCut||currentGroundConsidered||currentParentPrepared;
 
+    internal bool PreparingEntranceOceanSamples(D columns)
+        =>previewPending&&attemptedColumns is not null&&attemptedColumns.RecursiveEqual(columns);
+
+    internal static bool CanPrewarmFollowingEntrance(long allowance,int jobs,int nativeRunning,bool groundStillNeeded)
+        =>allowance-jobs>(nativeRunning==0?1:0)+(groundStillNeeded?1:0);
+
     private void PrepareNextEntrance(EntranceUpload upload)
     {
-        // UploadInitialEntrance can enqueue its first cell after its early
-        // prewarm check. Offer the newly available lane to the current
-        // entrance's ground cut now, before speculative cache extraction.
+        // Offer the available lane to the required current ground cut first.
         PrewarmEntranceGroundCut(upload);
-        // Until the first mouth has a validated parent/ground preparation,
-        // its required rim and native cells must win over a second mouth.
-        // Once that work is admitted, use spare lanes as before.
         if(!CanSpeculateSuccessor(_surface_transaction?.committed==true,
             upload.GroundPrewarmAttempted,upload.Transaction is not null))return;
+        bool groundStillNeeded=upload.RequireRim&&!upload.GroundPrewarmAttempted&&
+            upload.GroundBatch is null&&upload.Transaction is null;
         if(previewPending||generatedSurface!=null||Teleport||
-            job_count()+(parentCollision.Running==0?1:0)>=auxiliaryWorkerLimit)return;
+            !CanPrewarmFollowingEntrance(auxiliaryWorkerLimit,job_count(),parentCollision.Running,groundStillNeeded))return;
         var columns=AnticipatedEntranceColumns(_surface_interest,upload.Columns);
         if(columns.RecursiveEqual(upload.Columns)||!upload.Columns.Keys.All(columns.ContainsKey)||
             attemptedColumns?.RecursiveEqual(columns)==true)return;
@@ -2676,7 +2697,14 @@ public partial class CaveStreamer : Node3D
         var liveParents=active_parent_nodes();
         if(upload.GroundBatch is not null && (upload.GroundPrevious!=_surface_transaction||upload.Snapshot is null||
             !_renderer.matches(upload.Snapshot,liveParents,upload.Columns)))
-        {upload.GroundBatch.Dispose();upload.GroundBatch=null;upload.Snapshot=null;upload.GroundPrevious=null;}
+        {
+            upload.GroundBatch.Dispose();upload.GroundBatch=null;upload.Snapshot=null;upload.GroundPrevious=null;
+            upload.GroundPrewarmAttempted=false;
+        }
+        // The active batch owns the validated immutable parent inputs.
+        // Wait for that batch without reconstructing the same parent
+        // arrays and metadata or allocating discarded patch/product lists.
+        if(upload.GroundBatch is {IsCompleted:false})return;
         if(upload.Transaction is not null &&
             (upload.Transaction.previous!=_surface_transaction ||
              !_renderer.matches(upload.Snapshot!,liveParents,upload.Columns)))
@@ -2684,6 +2712,7 @@ public partial class CaveStreamer : Node3D
             // The entrance meshes remain hidden and reusable. Only the stale
             // parent cut is discarded while its immutable native query finishes.
             upload.Transaction.Abandon();upload.Transaction=null;
+            upload.GroundPrewarmAttempted=false;
         }
         if(upload.Transaction is null)
         {
@@ -2705,7 +2734,6 @@ public partial class CaveStreamer : Node3D
             var preparedGround=new Dictionary<Vector3I,CaveSurfaceCut.GroundCut>();
             if(upload.GroundBatch is not null)
             {
-                if(!upload.GroundBatch.IsCompleted)return;
                 try{foreach(var output in upload.GroundBatch.Result())preparedGround[output.Tile]=output.Cut;}
                 catch(Exception error){last_error="Background entrance collision cut failed: "+error;CancelInitialUpload();return;}
                 upload.GroundBatch.Dispose();upload.GroundBatch=null;upload.GroundPrevious=null;
@@ -2755,7 +2783,19 @@ public partial class CaveStreamer : Node3D
         // current cave. Do not suppress the only directional terrain-mouth
         // prewarm in that case; the previous above-ground gate was the reason
         // such exits waited until the player crossed the opening.
-        if(!Teleport && _bundle.Count>0 && flightLead.LengthSquared()>100*100 &&
+        bool immediateUnpublished=false;
+        if(!Teleport&&flightLead.LengthSquared()>100*100)
+            foreach(var raw in Get(_bundle,"entrances",new A()).AsGodotArray())
+            {
+                var entry=raw.AsGodotDictionary();var mouth=entry["point"].AsVector3();
+                if(new Vector2(mouth.X-point.X,mouth.Z-point.Z).LengthSquared()>128f*128f)continue;
+                if(!MouthColumns(entry).Keys.All(_surface_columns.ContainsKey))
+                {immediateUnpublished=true;break;}
+            }
+        // The predictive fast-flight branch previously bypassed the nearby
+        // planner's nearest-mouth priority. Do not start a remote entrance
+        // when an uncommitted mouth is already under the player.
+        if(!immediateUnpublished&&!Teleport && _bundle.Count>0 && flightLead.LengthSquared()>100*100 &&
             now-lastFlightEntranceCheck>=100000)
         {
             lastFlightEntranceCheck=now;

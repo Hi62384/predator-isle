@@ -291,11 +291,17 @@ public partial class ChunkTerrain : Node3D
         // before the main thread loads the visual resources. GPU preparation
         // and single-worker worlds retain their existing initialization order.
         bool primeCpu=CanPrimeInitialCpuRings;
+        int startupAdvances=0;
+        void AdvanceCpuStartup()
+        {
+            if(primeCpu&&AdvancePrimedCpuRings())startupAdvances++;
+        }
         void SurfaceResources()
         {
             TerrainStartupDiagnostics.Mark("production materials loading");
-            SetupMaterials();Mark("materials_ms");
+            SetupMaterials(primeCpu?AdvanceCpuStartup:null);Mark("materials_ms");
             _refresh_cliff_settings(true);_refresh_ground_settings(true);_create_water();Mark("surface_resources_ms");
+            AdvanceCpuStartup();
         }
         if(!primeCpu)SurfaceResources();
         target ??= GetViewport().GetCamera3D();
@@ -322,7 +328,22 @@ public partial class ChunkTerrain : Node3D
             if (errors.Count == 0) { _cave_streamer = new CaveStreamer { Name = "CaveStreaming" }; AddChild(_cave_streamer); _cave_streamer.initialize(this); }
             else GD.PushWarning("Cave foundation disabled: " + errors);
         }
-        _refresh_visible_chunks();
+        // The primed CPU plan has the same focus and no cave detail until
+        // the first map is adopted. Avoid rebuilding that unchanged plan.
+        // Keep the normal refresh for a changed target, failed request, or
+        // any initialized cave controller that actually requests detail.
+        if(!primeCpu||ringStream?.Requested is null||last_error.Length!=0||!Valid(target)||
+            _teleport_pending||_last_plan_position!=new Vector2(target!.GlobalPosition.X,target.GlobalPosition.Z)||
+            CaveStreams().Any(stream=>stream.detail_rectangles().Count>0))
+            _refresh_visible_chunks();
+        AdvanceCpuStartup();
+        startup_timings["cpu_startup_advances"]=startupAdvances;
+        // Startup checkpoints can finish the original numerical jobs or
+        // start their stitch. Record the actual disposition of the primed
+        // jobs, not just the count still executing at the end of _Ready.
+        startup_timings["cpu_primed_completed_jobs"]=primeCpu?ringStream?.CompletedJobs??0:0;
+        startup_timings["cpu_primed_running_jobs"]=primeCpu?ringStream?.NumericalJobs??0:0;
+        startup_timings["cpu_primed_cancelled_jobs"]=primeCpu?ringStream?.CancelledJobs??0:0;
         // The initial CPU terrain admission can finish during material
         // loading. Start the nearest canonical cave map probe on its already
         // reserved lane as part of the same startup, rather than making
@@ -330,7 +351,7 @@ public partial class ChunkTerrain : Node3D
         // subsequent region change uses the normal cancellation/adoption path.
         int primedCaves=0;
         if(primeCpu&&Valid(target)&&_cave_streamer is {} initialCaves&&ringStream is {} initialRings&&
-            Math.Min(worker_count,FrameWorkerLimit)>initialRings.NumericalJobs&&last_error.Length==0)
+            Math.Min(worker_count,FrameWorkerLimit)>initialRings.RunningJobs&&last_error.Length==0)
         {
             var point=target!.GlobalPosition;
             initialCaves.tick(point,point,1,true);
@@ -404,7 +425,11 @@ public partial class ChunkTerrain : Node3D
         ReleaseFlightReferences();
         ringGpuGrids.Clear();_collision.ClearGroundShapeCache();
         _ready_chunks.Clear();_mesh_cache.Clear();_ready_cut_cache.Clear();
-        _ready_edge_certificates.Clear();_staged.Clear();_active_chunks.Clear();_chunk_pool.Clear();
+        _ready_edge_certificates.Clear();
+        // The owner maps can be borrowed (ringNext can become the
+        // committed map). Release our aliases rather than emptying a
+        // caller's snapshot. The scene tree still frees all owned nodes.
+        _staged=new D();_active_chunks=new D();_chunk_pool.Clear();
         ReleaseConfiguredSampler();ReleaseConfigurationResources();
         ReleaseGeneratedTerrainReferences();
         TerrainStartupDiagnostics.Mark("terrain shutdown completed");

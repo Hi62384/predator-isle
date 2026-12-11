@@ -412,6 +412,28 @@ public partial class ChunkTerrain
         return ringStream.RunningJobs;
     }
 
+    // Material loading and cave initialization can take hundreds of ms.
+    // Join completed numerical jobs at safe main-thread checkpoints so
+    // their private native collider and stitch work can overlap the rest of
+    // startup. This is nonblocking and uses the existing publication lane,
+    // generation checks and cancellation/ownership path. Do not refill
+    // numerical jobs from these checkpoints or publish scene nodes here.
+    private bool AdvancePrimedCpuRings()
+    {
+        if(!CanPrimeInitialCpuRings||ringStream is not {} stream||
+            stream.Requested is null||last_error.Length!=0||!stream.HasCompletedWork)return false;
+        int slots=Math.Min(2,Math.Min(worker_count,FrameWorkerLimit)-1);
+        if(slots<=0)return false;
+        int prior=stream.MaxStartsPerTick;
+        try
+        {
+            stream.MaxStartsPerTick=0;
+            stream.Tick(slots,CreateRingWorker);
+        }
+        finally {stream.MaxStartsPerTick=prior;}
+        return true;
+    }
+
     private void TickRings(double delta,Vector3 point)
     {
         if(ringStream is null||ringBudget is null){last_error="Restart the scene after changing the terrain streaming mode.";return;}
@@ -511,6 +533,14 @@ public partial class ChunkTerrain
                 caves.SelectMany(stream=>stream.PendingRimColumns.Keys).Select(key=>key.AsVector2I()),
                 caves.SelectMany(stream=>stream._surface_columns.Keys).Select(key=>key.AsVector2I()),
                 (float)chunk_size));
+            // Long tunnel mouths straddle fine and middle rings. The
+            // canonical owners needed by the current uncommitted mouth
+            // must not wait behind every unrelated middle/outer tile.
+            // Use current cut demand before the successor lookahead.
+            ringStream.RequirePendingEntranceRegions(CaveRimSupportRegions(
+                caves.SelectMany(stream=>stream._detail_columns.Keys.Any(key=>!stream._surface_columns.ContainsKey(key))
+                    ?stream._detail_columns.Keys:stream.PendingRimColumns.Keys).Select(key=>key.AsVector2I()),
+                Array.Empty<Vector2I>(),(float)chunk_size));
         }
         bool underground=caves.Length==1&&caves[0].underground_interest(point);
         bool deepUnderground=caves.Length==1&&caves[0].DeepUndergroundInterest(point);

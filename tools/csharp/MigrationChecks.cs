@@ -66,6 +66,13 @@ public partial class MigrationChecks : Node
                 GD.Print($"Cave native collision checks passed: {_checks}");
                 await Finish();return;
             }
+            if (Array.IndexOf(OS.GetCmdlineUserArgs(), "walkable-caves-only") >= 0)
+            {
+                _mode="walkable-caves";var evidence=CaveWalkableNetworkChecks.Run(Require);
+                MigrationEvidence.Write(_mode,_checks,true,evidence);
+                GD.Print($"Walkable cave generation checks passed: {_checks}");
+                await Finish();return;
+            }
             if (Array.IndexOf(OS.GetCmdlineUserArgs(), "cave-entrance-admission-only") >= 0)
             {
                 CaveEntranceAdmissionChecks.Run(this,Require);
@@ -233,7 +240,15 @@ public partial class MigrationChecks : Node
                 if(probeBakedCave||probeAllBakedCaves)
                 {
                     _mode=probeAllBakedCaves?"cave-bake-payload-cohort":"cave-bake-payload-probe";
-                    string path="res://data/caves/entrance_-473_203.res";
+                    string path="";
+                    foreach(string name in DirAccess.GetFilesAt("res://data/caves"))
+                    {
+                        if(!name.StartsWith("entrance_",StringComparison.Ordinal)||!name.EndsWith(".res",StringComparison.Ordinal))continue;
+                        string candidate="res://data/caves/"+name;
+                        using var asset=ResourceLoader.Load<Resource>(candidate,"",ResourceLoader.CacheMode.Ignore);
+                        if(asset is not null&&CaveWorkload.HasCurrentEntranceGeometry(asset)&&
+                            asset.GetMeta("signature","").AsString()==signature){path=candidate;break;}
+                    }
                     foreach(string argument in OS.GetCmdlineUserArgs())
                         if(argument.StartsWith("entrance-bake=",StringComparison.Ordinal))path=argument["entrance-bake=".Length..];
                     var evidence=probeAllBakedCaves?CaveBakePayloadProbe.RunAll(work,signature,Require):

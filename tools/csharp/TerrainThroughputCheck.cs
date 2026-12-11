@@ -175,6 +175,11 @@ public partial class TerrainThroughputCheck:Node
             ["compiled_cache_hits"]=profile.GetValueOrDefault("cave_compiled_cache_hits"),
             ["compiled_field_builds"]=profile.GetValueOrDefault("cave_compiled_field_builds")
         };
+        // The fixture is also compiled against historical trees that
+        // predate startup-stage instrumentation. Preserve their workload
+        // and measurements; attach available production timing evidence.
+        if(terrain.GetType().GetProperty("startup_timings")?.GetValue(terrain) is D startup)
+            result["startup_timings"]=startup;
         GD.Print("THROUGHPUT_RESULT "+Json.Stringify(result));
         GetTree().Quit(holes==0&&coverageSamples>0?0:1);
         SetProcess(false);

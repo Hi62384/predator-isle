@@ -90,8 +90,20 @@ public partial class TerrainRestartChecks : Node
                 Require(primed>=0&&primed<=Math.Min(2,Math.Max(0,terrain.worker_count-1)),
                     "Startup CPU overlap exceeded the shared worker budget.");
                 if(DisplayServer.GetName()=="headless"&&terrain.nested_rings&&!terrain.authority_only&&terrain.worker_count>1)
-                    Require(primed>0&&terrain.ActiveTerrainJobs>=primed&&terrain._active_chunks.Count==0,
-                        "CPU startup did not prime canonical jobs before material setup without early publication.");
+                {
+                    int completed=terrain.startup_timings["cpu_primed_completed_jobs"].AsInt32();
+                    int running=terrain.startup_timings["cpu_primed_running_jobs"].AsInt32();
+                    int cancelled=terrain.startup_timings["cpu_primed_cancelled_jobs"].AsInt32();
+                    Require(primed>0&&completed>=0&&running>=0&&cancelled==0&&
+                        completed+running==primed&&terrain.ActiveTerrainJobs>=running&&
+                        terrain._active_chunks.Count==0&&terrain._staged.Count==0,
+                        "CPU startup lost, duplicated or prematurely published a canonical primed job: "+
+                        Json.Stringify(terrain.startup_timings));
+                    // A stitch may now be running independently of the two
+                    // original numerical jobs. It also consumes a real slot.
+                    Require(terrain.ActiveTerrainJobs+cave!.job_count()<=terrain.worker_count,
+                        "Startup stitch/native preparation exceeded shared worker capacity.");
+                }
                 var timer = Stopwatch.StartNew();
                 int active = 0, caveActive = 0;
                 do

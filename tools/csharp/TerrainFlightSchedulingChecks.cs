@@ -144,6 +144,38 @@ internal static class TerrainFlightSchedulingChecks
                 "Prioritizing a requested cave rim displaced the camera footprint.");
         }
         {
+            // Reproduce the first walking entrance's mixed ring stall: a
+            // middle owner of its exposed rim previously ranked below all
+            // unrelated ordinary near/middle tiles. No promotion of a
+            // retired mouth, no change to ownership or camera priority.
+            var camera=new Vector2(16,16);
+            var immediate=new TerrainRingLayout.Patch(new Vector3I(0,0,0),32,default);
+            var unrelated=new TerrainRingLayout.Patch(new Vector3I(3,0,0),32,default);
+            var rimOwner=new TerrainRingLayout.Patch(new Vector3I(1,0,1),160,default);
+            var plan=new TerrainRingLayout.Plan(new[]{immediate,unrelated,rimOwner},
+                new Rect2(0,0,320,160),camera,32,2);
+            using var stream=new TerrainRingStream(new TerrainRingTopology());
+            stream.Request(plan,32,1);
+            var rim=new[]{new Rect2(160,0,32,32)};
+            stream.RequireSurfaceRegions(rim);
+            stream.RequirePendingEntranceRegions(rim);
+            require(stream.NextBuild(out var first)&&first.Patch==immediate,
+                "Pending coarse entrance rim displaced the camera footprint");
+            require(stream.NextBuild(out var second)&&second.Patch==rimOwner,
+                "A required coarse cave rim waited behind unrelated near terrain");
+            require(stream.NextBuild(out var third)&&third.Patch==unrelated,
+                "Prioritizing the cave rim lost another requested owner");
+            using var retired=new TerrainRingStream(new TerrainRingTopology());
+            retired.Request(plan,32,1);
+            retired.RequireSurfaceRegions(rim);
+            retired.RequirePendingEntranceRegions(rim);
+            retired.RequirePendingEntranceRegions(Array.Empty<Rect2>());
+            require(retired.NextBuild(out first)&&first.Patch==immediate&&
+                retired.NextBuild(out second)&&second.Patch==unrelated&&
+                retired.NextBuild(out third)&&third.Patch==rimOwner,
+                "A retired entrance left its coarse owner at urgent priority");
+        }
+        {
             var camera=new Vector2(16,16);
             var forward=new TerrainRingLayout.Patch(new Vector3I(1,0,2),800,default);
             var plan=new TerrainRingLayout.Plan(new[]{forward},forward.Bounds,camera,32,2);
