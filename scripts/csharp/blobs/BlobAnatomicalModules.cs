@@ -266,7 +266,9 @@ public partial class BlobOrganismPipeline
         var projection=new BlobModuleProjection(new BlobModuleProjection.Source(module),original.Center,original.Radii,original.Frame);
         foreach(var raw in features)
         {
-            var f=raw.AsGodotDictionary();if(!B(f,"surface_organ")||f["parent"].AsInt32()!=host["id"].AsInt32())continue;
+            var f=raw.AsGodotDictionary();if(f["parent"].AsInt32()!=host["id"].AsInt32())continue;
+            if(B(f,"module_root")){SeatModuleFringe(host,f,projection,sockets);continue;}
+            if(!B(f,"surface_organ"))continue;
             var q=projection.Local(V(f,"center"));bool eye=S(f,"feature_type")=="embedded_eye";
             int side=eye?(q.X<0?-1:1):0;
             var found=sockets.FindIndex(a=>a.Shape.EyeSide==side);
@@ -291,6 +293,30 @@ public partial class BlobOrganismPipeline
             f["module_seated"]=true;f["root_color"]=TissueColor(eye?"eye":"mouth");f["root_tissue"]=eye?11:12;
             f["surface_attachment"]=new D{["point"]=point,["normal"]=orientation.Z,["burial"]=r.Z*.35f,["module"]=host["id"]};
         }
+    }
+    private void SeatModuleFringe(D host,D feature,BlobModuleProjection projection,List<ApertureSeat> sockets)
+    {
+        var q=projection.Local(V(feature,"center"));var xy=new Vector2(q.X,q.Y);
+        // Avoid putting a wide strip through the mouth or eye opening.
+        foreach(var socket in sockets)
+        {
+            var uv=socket.Shape.Coordinates(xy);
+            if(uv.LengthSquared()>=1.35f)continue;
+            if(uv.LengthSquared()<.001f)uv=Vector2.Down;
+            xy=socket.Shape.Point(uv.Normalized()*1.18f);
+        }
+        if(xy.LengthSquared()>.91f*.91f)xy=xy.Normalized()*.91f;
+        if(!projection.Sample(xy,out var seat)||seat.Normal.Dot(projection.Frame.Z)<.10f)return;
+        var points=feature["points"].AsGodotArray();float radius=V(feature,"radii").X;
+        var surface=projection.World(new Vector3(xy.X,xy.Y,seat.Z));
+        float burial=radius*.78f;var root=surface-seat.Normal*burial;var delta=root-points[0].AsVector3();
+        if(delta.Length()>Size*.45)return;
+        for(int i=0;i<points.Count;i++)
+        {
+            float t=(float)i/Math.Max(points.Count-1,1);points[i]=points[i].AsVector3()+delta*(1-t)*(1-t);
+        }
+        feature["center"]=root;feature["module_seated"]=true;feature["root_color"]=seat.Color;feature["root_tissue"]=seat.Tissue;
+        feature["surface_attachment"]=new D{["point"]=surface,["normal"]=seat.Normal,["triangle"]=seat.Triangle,["burial"]=burial,["module"]=host["id"]};
     }
     /// <summary>Closed surface-following strips: large folded muscles,
     /// torn skin bands and tendinous sheaths. The visible front follows real

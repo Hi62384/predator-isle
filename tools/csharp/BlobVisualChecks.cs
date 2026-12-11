@@ -169,11 +169,12 @@ public partial class BlobVisualChecks : Node
         Require(indices.Length/3==refinement["base_triangles"].AsInt32()+added,"Triangle accounting disagrees with actual mesh");
         int limit=quality==0?42:quality==1?62:86;
         Require(stats["grid_samples"].AsInt32()<=limit*limit*limit,"Body grid exceeded its bounded resolution");
+        Require(stats["visible_far_triangles"].AsInt32()>0&&stats["visible_far_triangles"].AsInt32()<=stats["lod_far_triangles"].AsInt32(),"Distant visible triangle budget is invalid");
         Require(stats["module_triangles"].AsInt32()>=0&&stats["body_triangles"].AsInt32()+stats["module_triangles"].AsInt32()<=stats["triangles"].AsInt32(),"Local module triangle accounting is invalid");
         Require(stats["triangles"].AsInt32()>0&&stats["generation_ms"].AsDouble()>0&&double.IsFinite(stats["generation_ms"].AsDouble()),"Missing build statistics");
         var timing=stats["stage_ms"].AsGodotDictionary();Require(timing.Count>=7&&timing.Values.All(x=>double.IsFinite(x.AsDouble())&&x.AsDouble()>=0),"Generation stage timings are invalid");
         GD.Print($"BLOB_STAGES seed={seed} quality={quality} {timing}");
-        GD.Print($"BLOB_VISUAL seed={seed} quality={quality} profile={data["dna"].AsGodotDictionary()["profile"]} triangles={stats["triangles"]} local={added} projected={refinement["projected_vertices"]} grid={stats["grid_samples"]} body={stats["body_triangles"]} modules={stats["module_count"]}/{stats["module_triangles"]} lod_medium={stats["lod_medium_triangles"]} lod_far={stats["lod_far_triangles"]} ms={stats["generation_ms"]}");
+        GD.Print($"BLOB_VISUAL seed={seed} quality={quality} profile={data["dna"].AsGodotDictionary()["profile"]} triangles={stats["triangles"]} local={added} projected={refinement["projected_vertices"]} grid={stats["grid_samples"]} body={stats["body_triangles"]} modules={stats["module_count"]}/{stats["module_triangles"]} lod_medium={stats["lod_medium_triangles"]} lod_far={stats["lod_far_triangles"]} visible_far={stats["visible_far_triangles"]} ms={stats["generation_ms"]}");
         return data;
     }
     private void CheckFace(D data)
@@ -218,13 +219,14 @@ public partial class BlobVisualChecks : Node
         }
         // Reproduce the actual reported specimens using the default generator,
         // not a forced showcase profile. Each is a cold direct pipeline build.
-        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int mixedFaces=0,modularFaces=0,modularHoles=0,grafts=0;
+        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int mixedFaces=0,modularFaces=0,modularHoles=0,grafts=0,seatedFringes=0;
         for(long seed=22;seed<=32;seed++)
         {
             using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");
             var body=specimen["body"].AsGodotDictionary();
             foreach(var uv in body["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);
             foreach(var value in specimen["appendages"].AsGodotArray()){var e=value.AsGodotDictionary();foreach(var uv in e["mesh"].AsGodotDictionary()["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);if(e["feature"].AsGodotDictionary().TryGetValue("module_kind",out var k)){if(k.AsString()=="face")modularFaces++;else if(k.AsString()=="cavity")modularHoles++;else if(k.AsString()=="graft")grafts++;}}
+            seatedFringes+=specimen["appendages"].AsGodotArray().Count(v=>{var feature=v.AsGodotDictionary()["feature"].AsGodotDictionary();return feature["feature_type"].AsString()=="hanging_tissue"&&feature.TryGetValue("module_seated",out var seated)&&seated.AsBool();});
             int faces=specimen["features"].AsGodotArray().Count(v=>v.AsGodotDictionary()["feature_type"].AsString()=="embedded_face");
             if(faces>=2)mixedFaces++;
             foreach(var value in specimen["features"].AsGodotArray()){var feature=value.AsGodotDictionary();if(feature["feature_type"].AsString()=="embedded_face")faceStyles.Add(feature["face_style"].AsInt32());}
@@ -233,6 +235,7 @@ public partial class BlobVisualChecks : Node
         Require(faceStyles.Contains(4)&&faceStyles.Contains(5),"Default seeds did not generate both nonhuman mouth variants");
         Require(modularFaces>=8&&modularHoles>=2,"Default seeds lost the dedicated anatomical modules");
         Require(grafts>=5,"Default seeds lack surface-fitted layered tissue grafts");
+        Require(seatedFringes>=3,"The default population lacks actual module-seated hanging tissue");
         Require(representedTissues.Count>=7,"Default specimens lack regional tissue diversity");
         foreach(long seed in new long[]{7,17,39,58,97,137}){using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");}
         CheckCache();
@@ -256,7 +259,7 @@ public partial class BlobVisualChecks : Node
         }
         finally{if(FileAccess.FileExists(path))DirAccess.RemoveAbsolute(path);}
     }
-    private async Task Capture(SubViewport viewport,string filename,Image? sheet=null,int slot=-1)
+    private async Task Capture(SubViewport viewport,string filename,Image? sheet=null,int slot=-1,Image? background=null)
     {
         for(int i=0;i<3;i++)
         {
@@ -271,6 +274,13 @@ public partial class BlobVisualChecks : Node
             var c=image.GetPixel(x,y);colors.Add(((int)(c.R*31)<<10)|((int)(c.G*31)<<5)|(int)(c.B*31));
         }
         Require(colors.Count>12,"Blob screenshot appears blank or unshaded");
+        if(background is not null)
+        {
+            int changed=0;for(int y=0;y<image.GetHeight();y+=4)for(int x=0;x<image.GetWidth();x+=4){var a=image.GetPixel(x,y);var b=background.GetPixel(x,y);if(Math.Abs(a.R-b.R)+Math.Abs(a.G-b.G)+Math.Abs(a.B-b.B)>.09f)changed++;}
+            Require(changed>=80,"Rendered specimen did not substantially differ from the empty studio");
+            GD.Print($"BLOB_RENDER {filename} changed_samples={changed} renderer={RenderingServer.GetCurrentRenderingMethod()}");
+        }
+        if(OS.GetCmdlineUserArgs().Contains("smoke-render"))filename=RenderingServer.GetCurrentRenderingMethod()+"-"+filename;
         Require(image.SavePng("res://data/blob-visual-validation/"+filename+".png")==Error.Ok,"Could not save rendered blob evidence");
         if(sheet is not null&&slot>=0){image.Resize(320,240,Image.Interpolation.Lanczos);if(image.GetFormat()!=Image.Format.Rgba8)image.Convert(Image.Format.Rgba8);sheet.BlitRect(image,new Rect2I(0,0,320,240),new Vector2I(slot%5*320,slot/5*240));}
     }
@@ -287,7 +297,9 @@ public partial class BlobVisualChecks : Node
         using var sheet=Image.CreateEmpty(1600,480,false,Image.Format.Rgba8);sheet.Fill(new Color(.12f,.12f,.13f));
         try
         {
-            foreach(var item in new[]{(22L,"mimic",0),(43L,"porous",2),(81L,"rooted",3)}.Concat(Enumerable.Range(22,11).Select(s=>((long)s,"seed-"+s,-1))))
+            bool smoke=OS.GetCmdlineUserArgs().Contains("smoke-render");
+            var specimens=smoke?new[]{(22L,"mimic",0),(26L,"seed-26",-1),(28L,"seed-28",-1)}.AsEnumerable():new[]{(22L,"mimic",0),(43L,"porous",2),(81L,"rooted",3)}.Concat(Enumerable.Range(22,11).Select(s=>((long)s,"seed-"+s,-1)));
+            foreach(var item in specimens)
             {
                 using var options=item.Item3<0?new D():item.Item2=="mimic"?FaceOptions():new D{["profile"]=item.Item2,["surface_style"]=item.Item3,["faces"]=0.0};
                 using var data=Generate(item.Item1,item.Item3<0||item.Item2=="mimic"?1:0,options,item.Item3<0?"auto":"contractile");
@@ -306,7 +318,10 @@ public partial class BlobVisualChecks : Node
                     camera.Projection=Camera3D.ProjectionType.Orthogonal;
                     camera.Position=target+direction*(bounds.Size.Length()+3);camera.LookAt(target);
                     var extent=bounds.Size*.5f;var right=camera.GlobalBasis.X.Abs();var up=camera.GlobalBasis.Y.Abs();camera.Size=Math.Max(extent.Dot(up)*2,extent.Dot(right)*1.5f)*1.12f;
-                    await Capture(viewport,item.Item2+"-body",item.Item3<0&&item.Item1>=23?sheet:null,(int)item.Item1-23);
+                    actor.Visible=false;
+                    await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
+                    using var background=viewport.GetTexture().GetImage();actor.Visible=true;
+                    await Capture(viewport,item.Item2+"-body",!smoke&&item.Item3<0&&item.Item1>=23?sheet:null,(int)item.Item1-23,background);
                     if(face is not null&&item.Item2=="mimic")
                     {
                         CheckFace(data);
@@ -369,7 +384,7 @@ public partial class BlobVisualChecks : Node
                 await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);
                 await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             }
-            Require(sheet.SavePng("res://data/blob-visual-validation/seeds-23-32-contact-sheet.png")==Error.Ok,"Could not save default seed contact sheet");
+            if(!smoke)Require(sheet.SavePng("res://data/blob-visual-validation/seeds-23-32-contact-sheet.png")==Error.Ok,"Could not save default seed contact sheet");
             // Exercise native shader import even when the isolated studio has
             // no moving ground contacts and therefore no residue instances.
             using var residue=GD.Load<Shader>("res://shaders/blob_contact_residue.gdshader");

@@ -90,10 +90,17 @@ public partial class BlobOrganism : CharacterBody3D
         locomotion=Dna["locomotion"].AsString();var core=Dna["core_radii"].AsVector3();
         for(int cell=0;cell<3;cell++)foreach(double edge in new[]{-1.0,1.0}){var target=new Vector3(0,(float)(-core.Y*.85),(float)((cell-1.0)*core.Z*.45+edge*core.Z*.24));double best=double.PositiveInfinity;int selected=0;for(int i=0;i<vertices.Length;i++){double score=vertices[i].DistanceSquaredTo(target);if(score<best){best=score;selected=i;}}bodyContactRest.Add(vertices[selected]);}
         solver.configure(Dna,Rig,bodyMesh);tissueTexture=BlobTissueLibrary.Acquire();AddChild(body);body.Name="DeformableShell";
-        var coupledMeshes=new List<D>();var membraneMeshes=new List<D>();
-        foreach(var value in appendages){var item=value.AsGodotDictionary();var f=item["feature"].AsGodotDictionary();(f["tissue"].AsString()=="membrane"?membraneMeshes:coupledMeshes).Add(item["mesh"].AsGodotDictionary());attachments.Add(new D{["feature"]=f});}
-        using var coupled=MergeGroups(coupledMeshes);using var membranes=MergeGroups(membraneMeshes);
-        var groups=new[]{bodyMesh,coupled,membranes};for(int index=0;index<groups.Length;index++){var group=groups[index];if(group["vertices"].AsVector3Array().Length==0)continue;var instance=MakeInstance(group,MakeMaterial(index==2));body.AddChild(instance);render_instances.Add(instance);}
+        var coupledMeshes=new List<D>();var membraneMeshes=new List<D>();var detailMeshes=new List<D>();
+        foreach(var value in appendages){var item=value.AsGodotDictionary();var f=item["feature"].AsGodotDictionary();(f["tissue"].AsString()=="membrane"?membraneMeshes:IsNearDetail(f)?detailMeshes:coupledMeshes).Add(item["mesh"].AsGodotDictionary());attachments.Add(new D{["feature"]=f});}
+        using var coupled=MergeGroups(coupledMeshes);using var membranes=MergeGroups(membraneMeshes);using var micro=MergeGroups(detailMeshes);
+        var groups=new[]{bodyMesh,coupled,membranes,micro};
+        for(int index=0;index<groups.Length;index++)
+        {
+            var group=groups[index];if(group["vertices"].AsVector3Array().Length==0)continue;
+            var instance=MakeInstance(group,MakeMaterial(index==2));
+            if(index==3){instance.Name="NearAnatomicalDetail";instance.VisibilityRangeEnd=55;instance.VisibilityRangeEndMargin=8;}
+            body.AddChild(instance);render_instances.Add(instance);
+        }
         skeleton.Name="AnatomicalCage";body.AddChild(skeleton);var bones=Rig["bone_positions"].AsGodotArray();for(int i=0;i<bones.Count;i++){skeleton.AddBone($"mass_{i}");if(i>0)skeleton.SetBoneParent(i,0);var parent=i>0?bones[0].AsVector3():Vector3.Zero;skeleton.SetBoneRest(i,new Transform3D(Basis.Identity,bones[i].AsVector3()-parent));}skeleton.ResetBonePoses();
         foreach(var value in Rig["collision_proxies"].AsGodotArray().Take(5))
         {
@@ -120,6 +127,12 @@ public partial class BlobOrganism : CharacterBody3D
         var mat=new ShaderMaterial{Shader=GD.Load<Shader>(membrane?"res://shaders/blob_membrane.gdshader":"res://shaders/blob_organism.gdshader")};var stages=anatomy["stages"].AsGodotArray();mat.SetShaderParameter("tissue_enabled",stages[^1].AsGodotDictionary()["pass"].AsInt32()==7);var controls=Dna["controls"].AsGodotDictionary();
         if(membrane)mat.SetShaderParameter("translucency",controls["translucency"]);else{mat.SetShaderParameter("roughness_scale",controls["roughness"]);mat.SetShaderParameter("vein_visibility",controls["veins"]);mat.SetShaderParameter("microdetail",controls["microdetail"]);if(Dna.TryGetValue("surface_style",out var style))mat.SetShaderParameter("surface_style",style);if(Dna.TryGetValue("surface_phase",out var phase))mat.SetShaderParameter("surface_phase",phase);if(Dna.TryGetValue("surface_scale",out var scale))mat.SetShaderParameter("surface_scale",scale);}if(tissueTexture is not null){mat.SetShaderParameter("tissue_patterns",tissueTexture);mat.SetShaderParameter("tissue_maps_ready",true);}
         mat.SetShaderParameter("tissue_unit",Math.Max(.12,Dna["size"].AsDouble()));mat.SetShaderParameter("follow_through",controls["follow_through"]);mat.SetShaderParameter("wobble",controls["wobble"]);materials.Add(mat);return mat;
+    }
+    internal static bool IsNearDetail(D feature)
+    {
+        string kind=feature["feature_type"].AsString();
+        if(kind is "embedded_eye" or "mouth_tooth" or "capillary" or "attachment_fiber" or "facial_drape" or "root_curtain" or "tissue_graft")return true;
+        return feature.TryGetValue("module_kind",out var module)&&module.AsString()=="cavity";
     }
     private MeshInstance3D MakeInstance(D data,Material material)
     {
@@ -161,7 +174,7 @@ public partial class BlobOrganism : CharacterBody3D
         float distance=camera is null?float.PositiveInfinity:camera.GlobalPosition.DistanceTo(GlobalPosition);
         float detail=1-Math.Clamp((distance-22)/48,0,1);
         solver.facial_detail=1-Math.Clamp((distance-32)/45,0,1);solver.secondary_detail=1-Math.Clamp((distance-32)/55,0,1);
-        if(Math.Abs(detail-materialDetail)>.055f||detail==0&&materialDetail!=0||detail==1&&materialDetail!=1){materialDetail=detail;foreach(var material in materials)material.SetShaderParameter("detail_quality",detail);}
+        if(Math.Abs(detail-materialDetail)>.055f||detail==0&&materialDetail!=0||detail==1&&materialDetail!=1){materialDetail=detail;foreach(var material in materials)material.SetShaderParameter("detail_quality",detail);foreach(var instance in render_instances)instance.LodBias=Mathf.Lerp(.42f,.80f,detail);}
         livingEffects?.Update(distance);
         var contact=contactFeedback?.Update(delta,distance);
         biologicalAudio?.Update(distance,contact);

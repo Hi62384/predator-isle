@@ -22,6 +22,7 @@ internal sealed partial class BlobAnatomicalGrowth
             for(int j=0;j<count;j++){var r=V(host,"radii");var frame=host.TryGetValue("inverse_basis",out var localBasis)?localBasis.AsBasis().Transposed():Frame(V(host,"direction"));var start=V(host,"center")+frame*(S(host,"tissue")=="face"?Vec((j%2==0?-1:1)*r.X*(.78+.06*(j/2)), -r.Y*.58,r.Z*.30):Vec(((double)j/Math.Max(count-1,1)-.5)*r.X*1.7,0,r.Z*.75));var end=start+Vec(R(-.2,.2),-size*R(.5,1.2),.25);end.Y=Math.Max(end.Y,(float)(-V(dna,"core_radii").Y*.95));Path(S(host,"tissue")=="face"?"facial_drape":"root_curtain",host["id"].AsInt32(),new A{start,start.Lerp(end,.5f)+Vector3.Forward*.12f,end},size*R(.018,.035),"root","drag",6);}
         }
         GrowSurfaceGrafts();
+        GrowTissueFringes();
         if(N(weights,"membrane")>.25&&!B(dna,"soft_roller"))
         {
             var normal=new Vector3(.25f,.9f,.2f).Normalized();var frame=Frame(normal);var basis=g._surface(normal)*.96f;var supports=new A();foreach(double side in new[]{-1.0,1.0}){var root=basis+frame.X*(float)size*.17f*(float)side;var tip=root+normal*(float)size*.72f+frame.X*(float)size*.12f*(float)side;int support=Path("membrane_support",0,new A{root,root.Lerp(tip,.5f)+frame.Y*(float)size*.08f,tip},size*.045,"cartilage","coupled",6);supports.Add(support);}int id=Feature("supported_membrane",supports[0].AsInt32(),6,basis,Vector3.One*(float)size*.4f,"membrane");F(id)["sheet"]=true;F(id)["points"]=new A{F(supports[0].AsInt32())["points"].AsGodotArray()[0],F(supports[1].AsInt32())["points"].AsGodotArray()[0]};F(id)["support_ids"]=supports;
@@ -104,6 +105,46 @@ internal sealed partial class BlobAnatomicalGrowth
         var frame=(host.TryGetValue("inverse_basis",out var basisValue)?basisValue.AsBasis():Basis.Identity).Transposed();var r=V(host,"radii");var center=V(host,"center");int count=Math.Clamp((int)(5*N(controls,"detail")),3,8),parent=host["id"].AsInt32();
         if(perforate)for(int i=0;i<count;i++){double angle=i*2.399963+parent*.37,spread=Math.Sqrt((i+.5)/count)*.84,u=Math.Cos(angle)*spread,v=Math.Sin(angle)*spread,z=Math.Sqrt(Math.Max(.05,1-u*u-v*v));var direction=(frame*Vec(u*.4,v*.4,1)).Normalized();var p=center+frame*Vec(u*r.X,v*r.Y,z*r.Z);double radius=Math.Min(r.X,r.Y)*R(.15,.26);if(g.features.Any(v=>{var face=v.AsGodotDictionary();return S(face,"feature_type")=="embedded_face"&&g._distance(p,face)<radius*1.25;}))continue;int id=Feature("lattice_opening",parent,5,p,Vec(radius,radius*R(.7,1.25),r.Z*.65),"cavity",true);F(id)["direction"]=direction;g._orient(id,direction);}
         for(int i=0;i<7;i++){double a=i*Math.Tau/7,b=(i+1)*Math.Tau/7;var start=center+frame*(Vec(Math.Cos(a)*.8,Math.Sin(a)*.7,.4)*r);var end=center+frame*(Vec(Math.Cos(b)*.8,Math.Sin(b)*.7,.4)*r);var mid=center+frame*(Vec(Math.Cos((a+b)*.5)*.82,Math.Sin((a+b)*.5)*.75,.7)*r);int id=Path("lattice_bridge",parent,new A{start,mid,end},Math.Min(r.X,r.Y)*.1,"sponge","coupled",5);F(id)["fused_path"]=true;}
+    }
+    // Sculptural hanging flesh, not random free-floating decorative strands.
+    // Face roots are reseated on the actual local face module after meshing.
+    private void GrowTissueFringes()
+    {
+        if(B(dna,"soft_roller")||N(controls,"fibers")<.15||N(controls,"combinations")<.20||S(dna,"profile")=="smooth_mimic")return;
+        using var random=new RandomNumberGenerator{Seed=unchecked((ulong)dna["seed"].AsInt64()*49979687UL+7129UL)};
+        double Q(double a,double b)=>random.RandfRange((float)a,(float)b);
+        int count=0;
+        foreach(var value in g.features.Duplicate())
+        {
+            var host=value.AsGodotDictionary();string kind=S(host,"feature_type");
+            bool facial=kind=="embedded_face";
+            if(!facial&&!Is(kind,"porous_mantle","hanging_lobe","inflated_sac"))continue;
+            if(!facial&&random.Randf()>.48f)continue;
+            var r=V(host,"radii");if(r.Length()<size*.24)continue;
+            var normal=V(host,"direction").Normalized();if(normal.LengthSquared()<.1f)continue;
+            var frame=host.TryGetValue("inverse_basis",out var localBasis)?localBasis.AsBasis().Transposed():Frame(normal);
+            int number=facial?random.RandiRange(2,4):random.RandiRange(1,3);
+            for(int j=0;j<number&&count<12;j++)
+            {
+                float side=j%2==0?-1:1;
+                float x=side*(float)Q(.38,.68),y=(float)Q(-.68,-.36);
+                float z=MathF.Sqrt(Math.Max(.08f,1-x*x-y*y));
+                var start=V(host,"center")+frame*(new Vector3(x,y,z)*r);
+                float length=(float)(size*Q(.32,.82)),radius=(float)(size*Q(.027,.058));
+                var outward=(normal+frame.X*side*.40f).Normalized();
+                var end=start+Vector3.Down*length+outward*length*.28f+frame.X*side*length*.12f;
+                end.Y=Math.Max(end.Y,-V(dna,"core_radii").Y*.94f);
+                if(start.DistanceTo(end)<radius*3)continue;
+                var shoulder=start.Lerp(end,.26f)+outward*length*.16f;
+                var fold=start.Lerp(end,.65f)+frame.X*(float)(length*Q(-.17,.17));
+                int id=Path("hanging_tissue",host["id"].AsInt32(),new A{start,shoulder,fold,end},radius,j%3==0?"leg":"root","drag",6);
+                var tissue=F(id);tissue["direction"]=outward;tissue["fringe_style"]=random.RandiRange(0,2);
+                tissue["radii_profile"]=new A{radius*1.08,radius*Q(.91,1.35),radius*Q(.42,.73),radius*.085};
+                if(facial)tissue["module_root"]=true;
+                count++;
+            }
+            if(count>=12)break;
+        }
     }
     private void GrowSurfaceGrafts()
     {
