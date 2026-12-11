@@ -341,6 +341,15 @@ public sealed class TerrainRingStream : IDisposable
         foregroundEntranceRimOwners.Clear();foregroundEntranceRimOwners.UnionWith(owners);
         priorityRevision++;requiredSurfaceRevision++;
     }
+    // Pending, unpublished cuts have actual publication dependencies.
+    // Keep them separate from the retained/predictive surface region set:
+    // a published distant cave must not displace ordinary nearby work.
+    private Rect2[] pendingEntranceRegions=Array.Empty<Rect2>();
+    internal void RequirePendingEntranceRegions(Rect2[] regions)
+    {
+        if(pendingEntranceRegions.AsSpan().SequenceEqual(regions))return;
+        pendingEntranceRegions=regions;requiredSurfaceRevision++;priorityRevision++;
+    }
     internal void RequireUrgentCaveRims(IEnumerable<Vector2I> cells)
     {
         var next=cells.ToHashSet();
@@ -403,10 +412,17 @@ public sealed class TerrainRingStream : IDisposable
     private bool RequiredSurfaceSupport(TerrainRingLayout.Patch patch)
     {
         if(foregroundEntranceRimOwners.Contains(patch.Key)||EntranceSupport?.Invoke(patch)==true)return true;
-        if(requiredSurfaceRegions.Length==0)return false;
+        return IntersectsOwnedSurface(patch,requiredSurfaceRegions)||
+            IntersectsOwnedSurface(patch,pendingEntranceRegions);
+    }
+    private bool PendingEntranceSupport(TerrainRingLayout.Patch patch)
+        =>IntersectsOwnedSurface(patch,pendingEntranceRegions);
+    private bool IntersectsOwnedSurface(TerrainRingLayout.Patch patch,Rect2[] regions)
+    {
+        if(regions.Length==0)return false;
         var origin=new Vector2((float)patch.OriginX,(float)patch.OriginZ);
         var envelope=new Rect2(origin,Vector2.One*(float)patch.Size);
-        foreach(var required in requiredSurfaceRegions)
+        foreach(var required in regions)
         {
             if(!envelope.Intersects(required))continue;
             if(patch.Hole.Empty)return true;
@@ -439,6 +455,12 @@ public sealed class TerrainRingStream : IDisposable
             // camera footprint remains tier zero; other rim work competes with
             // the near ring instead of waiting for an observed large correction.
             if(key.Patch.Key.Z==0&&(requiredSupport??RequiredSurfaceSupport(key.Patch)))
+                return new(1,Math.Min(distance,Math.Pow((requested?.BaseSize??32)*2,2)));
+            // A long walking portal can span beyond the fine ring. A
+            // missing coarse rim owner is just as mandatory as a fine one.
+            // Promote only its real owned footprint, not its hole or the
+            // entire replacement component. Camera ground remains tier 0.
+            if(requestedWork&&key.Patch.Key.Z>0&&PendingEntranceSupport(key.Patch))
                 return new(1,Math.Min(distance,Math.Pow((requested?.BaseSize??32)*2,2)));
             // A requested middle tile can also be the forward flight preview.
             // Do not let its requested status demote it behind an endless
@@ -953,7 +975,8 @@ public sealed class TerrainRingStream : IDisposable
         double immediateRadius=requested?.BaseSize??32;
         bool critical=Priority(selected).Tier==0||LiveDistance(selected.Patch)<=immediateRadius*immediateRadius||
             foregroundEntranceRimOwners.Contains(selected.Patch.Key)||
-            selected.Patch.Key.Z==0&&RequiredSurfaceSupport(selected.Patch);
+            (selected.Patch.Key.Z==0&&RequiredSurfaceSupport(selected.Patch))||
+            (wanted.Contains(selected)&&PendingEntranceSupport(selected.Patch));
         if(needForward&&!critical&&forward is {} nextForward)selected=nextForward;
         if(selected.Patch.Key.Z==2)nearBuildsSinceForward=0;
         else if(selected.Patch.Key.Z<=1)nearBuildsSinceForward=Math.Min(8,nearBuildsSinceForward+1);
@@ -961,6 +984,11 @@ public sealed class TerrainRingStream : IDisposable
     }
     public int RunningJobs=>jobs.Count+(preparation is not null?1:0)+(independentTask is not null?1:0);
     internal int NumericalJobs=>ConcurrentPublication?jobs.Count:RunningJobs;
+    internal long CompletedJobs=>completedJobs;
+    // Read only on the main thread. This enables nonblocking startup
+    // collection without walking the requested plan when no result is ready.
+    internal bool HasCompletedWork=>jobs.Values.Any(job=>job.Task.IsCompleted)||
+        preparation is {IsCompleted:true}||independentTask is {IsCompleted:true};
     public int PendingPatches=>pending.Count(key=>wanted.Contains(key));
     // NeedsWorker also includes a completed cut awaiting publication. That
     // acknowledgment must not withhold an otherwise idle slot from its own
@@ -1513,7 +1541,8 @@ public sealed class TerrainRingStream : IDisposable
         double immediateRadius=requested?.BaseSize??32;
         bool criticalUrgent=urgent.Any(key=>Priority(key).Tier==0||
             LiveDistance(key.Patch)<=immediateRadius*immediateRadius||
-            key.Patch.Key.Z==0&&RequiredSurfaceSupport(key.Patch));
+            (key.Patch.Key.Z==0&&RequiredSurfaceSupport(key.Patch))||
+            (wanted.Contains(key)&&PendingEntranceSupport(key.Patch)));
         var protectedForward=!sprinting||criticalUrgent?null:jobs.Values
             .Where(job=>job.Key.Patch.Key.Z==2&&flightQueue.Contains(job.Key)&&
                 !job.Cancellation.IsCancellationRequested&&!job.Task.IsCompleted)
@@ -1873,7 +1902,7 @@ public sealed class TerrainRingStream : IDisposable
         committedSources=preparedSources=Array.Empty<TerrainRingMeshGeometry.Data>();
         preparedCut=null;committed=preparedPlan=requested=null;cacheBytes=0;
         priorities.Clear();transfers.Clear();transferReady.Clear();transferScan=null;essentialSurfaceOwners.Clear();essentialSurfaceWork.Clear();essentialDependencyGroups=null;
-        requiredSurfaceRegions=Array.Empty<Rect2>();foregroundEntranceRimOwners.Clear();
+        requiredSurfaceRegions=Array.Empty<Rect2>();pendingEntranceRegions=Array.Empty<Rect2>();foregroundEntranceRimOwners.Clear();
         priorityRegions.Clear();coverageTiers.Clear();dependencyGroups.Clear();
         publicationTimings.Clear();publicationLatency.Clear();completionLatencyMilliseconds.Clear();schedulingHistory.Clear();
         entranceGroups=Array.Empty<HashSet<TerrainRingLayout.Patch>>();dependencyCommitted=null;

@@ -413,12 +413,12 @@ public partial class ChunkTerrain
         return ringStream.RunningJobs;
     }
 
-    private void AdvancePrimedCpuRings()
+    private bool AdvancePrimedCpuRings()
     {
         if(!CanPrimeInitialCpuRings||ringStream is not {} stream||stream.Requested is null||
-            stream.LastError.Length!=0||last_error.Length!=0)return;
-        int allowance=Math.Max(0,Math.Min(worker_count,FrameWorkerLimit)-(_cave_streamer?.job_count()??0));
-        if(allowance==0)return;
+            stream.LastError.Length!=0||last_error.Length!=0||!stream.HasCompletedWork)return false;
+        int allowance=Math.Min(2,Math.Max(0,Math.Min(worker_count,FrameWorkerLimit)-Math.Max(1,_cave_streamer?.job_count()??0)));
+        if(allowance==0)return false;
         // The initial numerical tasks may already be finished after the
         // material bank loads. Collect them and start their existing native
         // continuation/stitch on a real free lane instead of serializing
@@ -436,6 +436,7 @@ public partial class ChunkTerrain
             stream.MaxStartsPerTick=priorStarts;
             stream.ConcurrentPublication=priorConcurrent;
         }
+        return true;
     }
 
     private void TickRings(double delta,Vector3 point)
@@ -537,6 +538,14 @@ public partial class ChunkTerrain
                 caves.SelectMany(stream=>stream.PendingRimColumns.Keys).Select(key=>key.AsVector2I()),
                 caves.SelectMany(stream=>stream._surface_columns.Keys).Select(key=>key.AsVector2I()),
                 (float)chunk_size));
+            // Long tunnel mouths straddle fine and middle rings. The
+            // canonical owners needed by the current uncommitted mouth
+            // must not wait behind every unrelated middle/outer tile.
+            // Use current cut demand before the successor lookahead.
+            ringStream.RequirePendingEntranceRegions(CaveRimSupportRegions(
+                caves.SelectMany(stream=>stream._detail_columns.Keys.Any(key=>!stream._surface_columns.ContainsKey(key))
+                    ?stream._detail_columns.Keys:stream.PendingRimColumns.Keys).Select(key=>key.AsVector2I()),
+                Array.Empty<Vector2I>(),(float)chunk_size));
         }
         // An initial mouth must not wait behind unrelated terrain work
         // for the handful of owners that actually supply its missing rim.

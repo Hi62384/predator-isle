@@ -291,16 +291,22 @@ public partial class ChunkTerrain : Node3D
         // before the main thread loads the visual resources. GPU preparation
         // and single-worker worlds retain their existing initialization order.
         bool primeCpu=CanPrimeInitialCpuRings;
+        int startupAdvances=0;
+        void AdvanceCpuStartup()
+        {
+            if(primeCpu&&AdvancePrimedCpuRings())startupAdvances++;
+        }
         void SurfaceResources()
         {
             TerrainStartupDiagnostics.Mark("production materials loading");
-            SetupMaterials();Mark("materials_ms");
+            SetupMaterials(primeCpu?AdvanceCpuStartup:null);Mark("materials_ms");
             if(primeCpu)
             {
-                AdvancePrimedCpuRings();
+                AdvanceCpuStartup();
                 Mark("cpu_ring_advance_after_materials_ms");
             }
             _refresh_cliff_settings(true);_refresh_ground_settings(true);_create_water();Mark("surface_resources_ms");
+            AdvanceCpuStartup();
         }
         if(!primeCpu)SurfaceResources();
         target ??= GetViewport().GetCamera3D();
@@ -336,7 +342,7 @@ public partial class ChunkTerrain : Node3D
             // either kind of geometry before all visual resources exist.
             InitializeCaves(true);
             Mark("early_cave_setup_ms");
-            AdvancePrimedCpuRings();
+            AdvanceCpuStartup();
             Mark("cpu_ring_advance_before_materials_ms");
             SurfaceResources();
         }
@@ -345,7 +351,16 @@ public partial class ChunkTerrain : Node3D
             startup_timings["primed_cpu_jobs"]=0;
             InitializeCaves(false);
         }
-        _refresh_visible_chunks();
+        // Keep the initial CPU plan unless focus or cave demand changed.
+        if(!primeCpu||ringStream?.Requested is null||last_error.Length!=0||!Valid(target)||
+            _teleport_pending||_last_plan_position!=new Vector2(target!.GlobalPosition.X,target.GlobalPosition.Z)||
+            CaveStreams().Any(stream=>stream.detail_rectangles().Count>0))
+            _refresh_visible_chunks();
+        AdvanceCpuStartup();
+        startup_timings["cpu_startup_advances"]=startupAdvances;
+        startup_timings["cpu_primed_completed_jobs"]=primeCpu?ringStream?.CompletedJobs??0:0;
+        startup_timings["cpu_primed_running_jobs"]=primeCpu?ringStream?.NumericalJobs??0:0;
+        startup_timings["cpu_primed_cancelled_jobs"]=primeCpu?ringStream?.CancelledJobs??0:0;
         startup_timings["primed_cave_jobs"]=primedCaves;
         startup_timings["primed_cpu_ready"]=primeCpu?ringStream?.ReadyPatches??0:0;
         Mark("cave_setup_and_plan_ms");

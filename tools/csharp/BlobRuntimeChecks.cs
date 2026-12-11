@@ -25,6 +25,15 @@ internal static class BlobRuntimeChecks
                 using var shape=collision.Shape;
                 require(shape is SphereShape3D sphere&&sphere.Radius>=.12f&&shape.GetRid().IsValid,"Blob collision shape did not retain a live native resource");
             }
+            require(actor.lod_count>0,"Generated anatomical index LODs did not reach the render meshes");
+            var bind=new Vector4(0,1,.8f,.3f);var anchor=new Vector4(0,0,0,.8f);
+            var root=Vector3.Zero;var tip=new Vector3(0,-.8f,0);
+            double previousPhase=actor.solver.phase;actor.solver.phase=0;var before=actor.solver.SecondaryRest(tip,bind,anchor);
+            actor.solver.phase=1.8;var after=actor.solver.SecondaryRest(tip,bind,anchor);
+            require(before.DistanceTo(after)>.001f&&actor.solver.SecondaryRest(root,bind,anchor)==root,"Unbound tendril motion lost independent movement or root attachment");
+            actor.solver.secondary_enabled=false;
+            require(actor.solver.SecondaryRest(tip,bind,anchor)==tip,"Disabling secondary motion did not restore the unbound rest field");
+            actor.solver.secondary_enabled=true;actor.solver.phase=previousPhase;
             foreach(string mode in new[]{"roll","vine","limb","contractile","peristaltic","drag","pulse","multicontact"})
             {
                 actor.set_locomotion(mode);for(int frame=0;frame<12;frame++)actor.simulate(1.0/60);

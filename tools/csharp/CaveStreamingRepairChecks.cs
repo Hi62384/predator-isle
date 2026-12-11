@@ -120,6 +120,10 @@ internal static class CaveStreamingRepairChecks
         using var work=new CaveWorkload();
         require(work.configure(GD.Load<Resource>("res://config/world/terrain_settings.tres"),
             GD.Load<Resource>("res://config/caves/cave_settings.tres"),73921,0),"Production layout parity configuration failed");
+        // Preserve the independently measured original geometry baseline on
+        // its original generator. The new production layout has a separate
+        // exact cold/sliced/discovery-order and actual field regression below.
+        work.network.WalkableTunnelNetworks=false;
         var rows=new A();
         foreach(var expected in baseline.Production)
         {
@@ -135,16 +139,57 @@ internal static class CaveStreamingRepairChecks
                 ["expected_sha256"]=expected.Sha256,["expected_payload_bytes"]=expected.Bytes});
             GD.Print($"CAVE_LAYOUT_PARITY matched region{cell}, elapsed_ms={timer.Elapsed.TotalMilliseconds:0.0}, sha256={actual}");
         }
+        using var current=new CaveWorkload();
+        using var independent=new CaveWorkload();
+        var terrain=GD.Load<Resource>("res://config/world/terrain_settings.tres");
+        var caves=GD.Load<Resource>("res://config/caves/cave_settings.tres");
+        require(current.configure(terrain,caves,73921,0)&&independent.configure(terrain,caves,73921,0),
+            "Walking layout parity workers failed configuration");
+        foreach(var expected in baseline.Production)
+        {
+            var cell=expected.Region;var generated=current.network.region(cell);
+            independent.network.region(cell+Vector2I.Right);
+            D sliced;while(!independent.network.TryRegion(cell,2,out sliced)){}
+            require(GD.VarToBytes(generated).AsSpan().SequenceEqual(GD.VarToBytes(sliced)),
+                "New production walking layout changed with discovery order or time slicing at "+cell);
+            if(generated["valid"].AsBool())
+                require(generated["tunnel_first"].AsBool()&&generated["entrances"].AsGodotArray().Count>0,
+                    "Production cave lacks its walking exit at "+cell);
+            rows.Add(new D{["seed"]=73921,["region"]=cell,["layout"]="tunnel-first",
+                ["sha256"]=Convert.ToHexString(SHA256.HashData(GD.VarToBytes(generated)))});
+        }
         return rows;
     }
 
     private static void VerifyOverlappingCachedMouth(Action<bool,string> require)
     {
-        using var saved=ResourceLoader.Load<Resource>(CaveWorkload.StartupMapPath(new(-1,0)),"",ResourceLoader.CacheMode.Ignore);
-        var map=GD.BytesToVar(saved.GetMeta("map").AsByteArray()).AsGodotDictionary();
-        map["baked_signature"]=saved.GetMeta("signature");
-        var mouth=map["entrances"].AsGodotArray().Select(value=>value.AsGodotDictionary())
-            .Single(value=>CaveWorkload.EntrancePath(value["point"].AsVector3())=="res://data/caves/entrance_-131_198.res");
+        // Select an actual current, verified, multi-column startup mouth.
+        // The former fixed coordinates belong to the retired cave layout.
+        D? selectedMap=null,selectedMouth=null;
+        using(var fixture=new CaveWorkload())
+        {
+            require(fixture.configure(GD.Load<Resource>("res://config/world/terrain_settings.tres"),
+                GD.Load<Resource>("res://config/caves/cave_settings.tres"),73921,0),"Startup cache fixture configuration failed");
+            for(int z=-1;z<=1&&selectedMap is null;z++)for(int x=-1;x<=1&&selectedMap is null;x++)
+            {
+                var scope=new Vector2I(x,z);var candidate=fixture.ReadStartupMap(scope);
+                if(candidate is null)continue;
+                foreach(var raw in candidate["entrances"].AsGodotArray())
+                {
+                    var entry=raw.AsGodotDictionary();
+                    if(entry["region"].AsVector2I()!=scope||
+                        CaveWorkload.FootprintColumns(entry,candidate["regions"].AsGodotArray()).Count<2)continue;
+                    string path=CaveWorkload.EntrancePath(entry["point"].AsVector3());
+                    if(!ResourceLoader.Exists(path))continue;
+                    using var asset=ResourceLoader.Load<Resource>(path,"",ResourceLoader.CacheMode.Ignore);
+                    if(asset is null||!CaveWorkload.HasCurrentEntranceGeometry(asset)||
+                        asset.GetMeta("signature","").AsString()!=fixture.MapSignature())continue;
+                    selectedMap=candidate;selectedMouth=entry;break;
+                }
+            }
+        }
+        require(selectedMap is not null&&selectedMouth is not null,"No current multi-column production entrance bake; regenerate startup caves");
+        var map=selectedMap!;var mouth=selectedMouth!;
         using var bake=ResourceLoader.Load<Resource>(CaveWorkload.EntrancePath(mouth["point"].AsVector3()),"",ResourceLoader.CacheMode.Ignore);
         var original=CaveWorkload.ReadEntranceCells(bake)!;
         using var host=new ChunkTerrain{nested_rings=false};
@@ -265,7 +310,7 @@ internal static class CaveStreamingRepairChecks
             stream._bundle["entrances"]=new A{mouth};
             require(!stream.TryCachedEntrance(addition,addition,out _,out _,out _),
                 "A partial mouth without its overlapping published columns was accepted as a complete cut");
-            stream._bundle["cell"]=new Vector2I(-1,-1);
+            stream._bundle["cell"]=map["cell"].AsVector2I()+Vector2I.Right;
             require(!stream.TryCachedEntrance(requested,addition,out _,out _,out _),
                 "A bake from another canonical discovery halo was reused despite differing regional geometry");
             stream._bundle["cell"]=map["cell"];stream._bundle["baked_signature"]="stale";

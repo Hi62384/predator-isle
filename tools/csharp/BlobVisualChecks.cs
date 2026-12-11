@@ -42,6 +42,12 @@ public partial class BlobVisualChecks : Node
     }
     private void CheckBlueprintsAndFields()
     {
+        // Deterministic, non-silent, bounded PCM for every biological sound.
+        foreach(var kind in Enum.GetValues<BlobBiologicalAudio.Kind>())
+        {
+            var pcm=BlobBiologicalAudio.Make(kind);
+            Require(pcm.Length>1000&&pcm.Length<100000&&pcm.SequenceEqual(BlobBiologicalAudio.Make(kind))&&pcm.Any(x=>x!=0),"Biological audio is empty, nondeterministic or oversized");
+        }
         using var blueprint=new BlobBlueprint();
         var plans=new HashSet<string>();var profiles=new HashSet<string>();var styles=new HashSet<int>();
         var fingerprints=new HashSet<Vector3>();
@@ -61,6 +67,8 @@ public partial class BlobVisualChecks : Node
             using var pipeline=new BlobOrganismPipeline();
             pipeline.dna=blueprint.plan(17,"contractile",options);
             pipeline._feature("core",-1,1,Vector3.Zero,Vector3.One,"flesh");
+            pipeline._feature("primary_mass",0,1,new Vector3(2,.5f,0),new Vector3(.5f,1.4f,.8f),"flesh");
+            pipeline._feature("recess",0,3,new Vector3(.5f,.4f,.2f),new Vector3(.15f,.25f,.4f),"flesh",true);
             var field=new BlobVisualField(pipeline.features,pipeline.dna,new[]{"flesh"},.08f,true);
             var values=new float[120];
             for(int i=0;i<values.Length;i++)
@@ -72,9 +80,19 @@ public partial class BlobVisualChecks : Node
             Require(values.All(float.IsFinite)&&values.Max()-values.Min()>.004f,$"Style {style} has no actual geometric surface variation");
             signatures.Add(string.Join(",",values.Select(v=>MathF.Round(v*10000))));
             var smooth=new BlobVisualField(pipeline.features,pipeline.dna,new[]{"flesh"},.08f,false);
-            Require(Math.Abs(smooth.Evaluate(Vector3.Right))<.00001f,"Smooth base stage contains cosmetic displacement");
+            Require(Math.Abs(smooth.Evaluate(Vector3.Left))<.00001f,"Smooth base stage contains cosmetic displacement");
+            for(int i=0;i<180;i++){var p=new Vector3(MathF.Sin(i*2.1f)*4,MathF.Cos(i*.71f)*2,MathF.Sin(i*.41f)*3);var fast=field.Owners(p);var slow=field.Owners(p,false);Require(fast.Owner.Id==slow.Owner.Id&&fast.Other.Id==slow.Other.Id&&fast.Nearest==slow.Nearest&&fast.Second==slow.Second,"Accelerated attribute search changed exact owner selection");}
         }
         Require(signatures.Count==6,"Skin styles share the same geometry");
+        var distorted=new BlobFaceShape(new Vector4(.38f,.26f,.32f,.46f),new Vector4(.22f,-.44f,1,1),1,new Vector2(.25f,-.38f),1);
+        Require(!distorted.HasEye(1)&&distorted.HasEye(-1),"Incomplete face DNA was not respected");
+        for(int i=0;i<30;i++)
+        {
+            float y=-.8f+i*1.6f/29;
+            float left=distorted.Relief(new Vector3(-.00001f,y,1)),right=distorted.Relief(new Vector3(.00001f,y,1));
+            Require(Math.Abs(left-right)<.001f,"Distorted facial relief contains a centerline discontinuity");
+        }
+        Require(BlobContactFeedback.IsWaterContact(true,.5f,0,.4f)&&!BlobContactFeedback.IsWaterContact(false,.5f,0,.4f)&&!BlobContactFeedback.IsWaterContact(true,.5f,.6f,.4f)&&!BlobContactFeedback.IsWaterContact(true,.5f,0,1.1f),"Water contact classification is invalid");
         for(int style=0;style<4;style++)
         {
             var face=new BlobFaceShape(new Vector4(.40f,.21f,.32f,.46f),new Vector4(.22f,-.44f,1,1),style);
@@ -85,11 +103,18 @@ public partial class BlobVisualChecks : Node
             Require(nose>.15f&&lip>slit+.10f&&pupil.R<.10f,$"Face style {style} does not have readable nose, mouth and eye structure");
             Require(face.LandmarkWeight(new Vector3(.40f,.22f,1))>.95f,"Eye is not a high-detail region");
         }
+        for(int style=4;style<=5;style++)
+        {
+            var maw=new BlobFaceShape(new Vector4(.48f,.14f,.22f,.46f),new Vector4(.43f,-.22f,1,1),style,new Vector2(.15f,-.16f));
+            var center=new Vector3(0,-.22f,1);var rim=maw.MawToothSite(0);
+            Require(maw.Relief(center)<-.18f&&maw.Relief(rim)>maw.Relief(center)+.18f&&maw.WetOrganMasks(center).Y>.8f,"Maw did not create a recessed wet opening and raised rim");
+            Require(maw.LandmarkWeight(center)>.9f&&rim.IsFinite(),"Maw landmarks are not valid refinement/attachment targets");
+        }
     }
-    private D Generate(long seed,int quality,D options)
+    private D Generate(long seed,int quality,D options,string mode="contractile")
     {
         using var pipeline=new BlobOrganismPipeline();
-        var data=pipeline.build(seed,quality,"contractile",7,null,options);
+        var data=pipeline.build(seed,quality,mode,7,null,options);
         Require(!data.ContainsKey("error")&&!data.ContainsKey("cancelled"),$"Blob {seed}/{quality} failed: {data}");
         var stats=data["statistics"].AsGodotDictionary();var body=data["body"].AsGodotDictionary();
         var vertices=body["vertices"].AsVector3Array();var indices=body["indices"].AsInt32Array();var normals=body["normals"].AsVector3Array();
@@ -106,6 +131,30 @@ public partial class BlobVisualChecks : Node
         }
         Require(trianglesValid&&incidence.Values.All(v=>v.Count==2&&v.Direction==0),"Final body is not an oriented closed triangle surface");
         Require(body["colors"].AsColorArray().Length==vertices.Length&&body["feature_ids"].AsInt32Array().Length==vertices.Length&&body["binds"].AsFloat32Array().Length==vertices.Length*4&&body["chain_binds"].AsFloat32Array().Length==vertices.Length*4,"Geometry lost vertex attributes or skin bindings");
+        var uv=body["uvs"].AsVector2Array();var uv2=body["uvs2"].AsVector2Array();
+        var colors=body["colors"].AsColorArray();
+        Require(uv.Length==vertices.Length&&uv2.Length==vertices.Length&&uv.All(v=>v.IsFinite()&&v.X>=0&&v.X<=12)&&uv2.All(v=>v.IsFinite()&&v.X>=0&&v.X<=12&&v.Y>=0&&v.Y<=1),"Regional material attributes are invalid");
+        Require(colors.All(c=>float.IsFinite(c.R)&&float.IsFinite(c.G)&&float.IsFinite(c.B)&&Math.Max(c.R,Math.Max(c.G,c.B))<=.30f),"Body pigment escaped the charcoal/violet palette");
+        foreach(string name in new[]{"lod_medium","lod_far"})
+        {
+            var level=body[name].AsInt32Array();
+            Require(level.Length<=indices.Length&&BlobLocalRefinement.ValidateClosed(vertices,level,normals),"Body LOD is not a valid shared-attribute closed mesh");
+        }
+        int chainCount=data["rig"].AsGodotDictionary()["chains"].AsGodotArray().Count;
+        Require(chainCount<=BlobDeformationBindings.MAX_CHAINS,"Generated chain count exceeded the shader allocation");
+        foreach(var value in data["appendages"].AsGodotArray())
+        {
+            var entry=value.AsGodotDictionary();var mesh=entry["mesh"].AsGodotDictionary();var v=mesh["vertices"].AsVector3Array();var n=mesh["normals"].AsVector3Array();
+            var binds=mesh["binds"].AsFloat32Array();var cb=mesh["chain_binds"].AsFloat32Array();var anchors=mesh["anchors"].AsFloat32Array();
+            Require(binds.Length==v.Length*4&&cb.Length==v.Length*4&&anchors.Length==v.Length*4&&binds.All(float.IsFinite)&&cb.All(float.IsFinite)&&anchors.All(float.IsFinite),"Appendage repair lost per-vertex motion metadata");
+            bool valid=true;
+            for(int i=0;i<v.Length;i++){int j=i*4;if(cb[j]<0||cb[j]>chainCount||cb[j+1]<0||cb[j+1]>1||cb[j+2]<0||cb[j+2]>chainCount||binds[j+2]<-.5f&&(cb[j]<1||cb[j+2]<1))valid=false;}
+            Require(valid,"Appendage references missing or invalid chain support");
+            if(mesh.TryGetValue("sheet_params",out var sheet))Require(sheet.AsVector2Array().Length==v.Length&&mesh["sheet_offsets"].AsVector2Array().Length==v.Length,"Membrane repair lost surface parameters");
+            foreach(string name in new[]{"lod_medium","lod_far"})
+                Require(BlobLocalRefinement.ValidateClosed(v,mesh[name].AsInt32Array(),n),"Appendage LOD is invalid");
+        }
+        Require(stats["lod_far_triangles"].AsInt32()>0&&stats["lod_far_triangles"].AsInt32()<=stats["lod_medium_triangles"].AsInt32()&&stats["lod_medium_triangles"].AsInt32()<=stats["triangles"].AsInt32(),"LOD triangle accounting is invalid");
         var refinement=stats["local_refinement"].AsGodotDictionary();
         int added=refinement["added_triangles"].AsInt32();
         Require(added>=0&&added<=refinement["triangle_budget"].AsInt32()&&added<=(quality==2?18000:14000),"Local triangle budget exceeded");
@@ -113,16 +162,25 @@ public partial class BlobVisualChecks : Node
         int limit=quality==0?42:quality==1?62:86;
         Require(stats["grid_samples"].AsInt32()<=limit*limit*limit,"Body grid exceeded its bounded resolution");
         Require(stats["triangles"].AsInt32()>0&&stats["generation_ms"].AsDouble()>0&&double.IsFinite(stats["generation_ms"].AsDouble()),"Missing build statistics");
-        GD.Print($"BLOB_VISUAL seed={seed} quality={quality} profile={data["dna"].AsGodotDictionary()["profile"]} triangles={stats["triangles"]} local={added} projected={refinement["projected_vertices"]} grid={stats["grid_samples"]} ms={stats["generation_ms"]}");
+        GD.Print($"BLOB_VISUAL seed={seed} quality={quality} profile={data["dna"].AsGodotDictionary()["profile"]} triangles={stats["triangles"]} local={added} projected={refinement["projected_vertices"]} grid={stats["grid_samples"]} lod_medium={stats["lod_medium_triangles"]} lod_far={stats["lod_far_triangles"]} ms={stats["generation_ms"]}");
         return data;
     }
     private void CheckFace(D data)
     {
         var faces=data["features"].AsGodotArray().Where(v=>v.AsGodotDictionary()["feature_type"].AsString()=="embedded_face").Select(v=>v.AsGodotDictionary()).ToArray();
         Require(faces.Length>0,"Face-enabled mimic produced no face");
+        var motion=new BlobFacialMotion();motion.Configure(data["rig"].AsGodotDictionary()["facial_motion"].AsGodotArray());
+        var f0=faces[0];var frame0=f0["inverse_basis"].AsBasis().Transposed();var radii0=f0["radii"].AsVector3();var shape0=BlobFaceShape.Read(f0);
+        var lip=f0["center"].AsVector3()+frame0*(shape0.ToothSite(0,false)*radii0);
+        motion.Step(0);var a=motion.Apply(lip,1);motion.Step(1.7);var b=motion.Apply(lip,1);
+        Require(a.IsFinite()&&b.IsFinite()&&a.DistanceTo(b)>1e-5f&&motion.Apply(lip,0)==lip,"Facial rig does not move a lower lip independently or cannot be disabled");
         var body=data["body"].AsGodotDictionary();var owners=body["feature_ids"].AsInt32Array();var vertices=body["vertices"].AsVector3Array();var colors=body["colors"].AsColorArray();
         var refinement=body["local_refinement"].AsGodotDictionary();
         Require(refinement["added_triangles"].AsInt32()>0&&refinement["projected_vertices"].AsInt32()>0&&!refinement["fallback"].AsBool(),"Face received no valid local geometry refinement");
+        var facialTissues=body["uvs"].AsVector2Array();
+        Require(facialTissues.Any(v=>(int)v.X==11)&&facialTissues.Any(v=>(int)v.X==12),"Face lacks differentiated eye and mouth surface materials");
+        var eyes=data["appendages"].AsGodotArray().Select(v=>v.AsGodotDictionary()["feature"].AsGodotDictionary()).Where(f=>f["feature_type"].AsString()=="embedded_eye").ToArray();
+        Require(eyes.Length>0&&eyes.All(f=>f.ContainsKey("surface_attachment")),"Visible face has no safely seated physical eye geometry");
         foreach(var face in faces)
         {
             int id=face["id"].AsInt32();var frame=face["inverse_basis"].AsBasis();var center=face["center"].AsVector3();var radius=face["radii"].AsVector3();
@@ -152,11 +210,44 @@ public partial class BlobVisualChecks : Node
         {
             Require(!a["body"].AsGodotDictionary()["vertices"].AsVector3Array().SequenceEqual(b["body"].AsGodotDictionary()["vertices"].AsVector3Array()),"Different body types produced identical meshes");
         }
+        // Reproduce the actual reported specimens using the default generator,
+        // not a forced showcase profile. Each is a cold direct pipeline build.
+        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int mixedFaces=0;
+        for(long seed=22;seed<=32;seed++)
+        {
+            using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");
+            var body=specimen["body"].AsGodotDictionary();
+            foreach(var uv in body["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);
+            int faces=specimen["features"].AsGodotArray().Count(v=>v.AsGodotDictionary()["feature_type"].AsString()=="embedded_face");
+            if(faces>=2)mixedFaces++;
+            foreach(var value in specimen["features"].AsGodotArray()){var feature=value.AsGodotDictionary();if(feature["feature_type"].AsString()=="embedded_face")faceStyles.Add(feature["face_style"].AsInt32());}
+        }
+        Require(mixedFaces>=4,"Default specimens still rarely mix embedded faces");
+        Require(faceStyles.Contains(4)&&faceStyles.Contains(5),"Default seeds did not generate both nonhuman mouth variants");
+        Require(representedTissues.Count>=7,"Default specimens lack regional tissue diversity");
+        foreach(long seed in new long[]{7,17,39,58,97,137}){using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");}
+        CheckCache();
         using var cancellation=new BlobBuildControls();cancellation.cancel();
         using var pipeline=new BlobOrganismPipeline();using var cancelled=pipeline.build(7,1,"auto",7,cancellation,new D());
         Require(cancelled.TryGetValue("cancelled",out var flag)&&flag.AsBool(),"Pre-cancelled build generated a published organism");
     }
-    private async Task Capture(SubViewport viewport,string filename)
+    private void CheckCache()
+    {
+        using var cache=new BlobMeshCache();using var options=FaceOptions();options["validation_nonce"]=Time.GetTicksUsec().ToString();
+        string key=cache.key(22,0,"contractile",7,options);string path=cache.DIRECTORY+"/"+key+".bin";
+        try
+        {
+            var timer=System.Diagnostics.Stopwatch.StartNew();
+            using var cold=cache.build(22,0,"contractile",7,null,options);double coldMs=timer.Elapsed.TotalMilliseconds;
+            timer.Restart();using var hot=cache.build(22,0,"contractile",7,null,options);double hotMs=timer.Elapsed.TotalMilliseconds;
+            Require(!cold.ContainsKey("error")&&!hot.ContainsKey("error")&&!cold["cache_hit"].AsBool()&&hot["cache_hit"].AsBool(),"Cold/cache replay did not use the expected paths");
+            var a=cold["body"].AsGodotDictionary();var b=hot["body"].AsGodotDictionary();
+            Require(a["vertices"].AsVector3Array().SequenceEqual(b["vertices"].AsVector3Array())&&a["indices"].AsInt32Array().SequenceEqual(b["indices"].AsInt32Array())&&a["lod_far"].AsInt32Array().SequenceEqual(b["lod_far"].AsInt32Array()),"Cached geometry or LOD changed the specimen");
+            GD.Print($"BLOB_CACHE cold_ms={coldMs:F2} cached_ms={hotMs:F2}");
+        }
+        finally{if(FileAccess.FileExists(path))DirAccess.RemoveAbsolute(path);}
+    }
+    private async Task Capture(SubViewport viewport,string filename,Image? sheet=null,int slot=-1)
     {
         for(int i=0;i<3;i++)
         {
@@ -172,6 +263,7 @@ public partial class BlobVisualChecks : Node
         }
         Require(colors.Count>12,"Blob screenshot appears blank or unshaded");
         Require(image.SavePng("res://data/blob-visual-validation/"+filename+".png")==Error.Ok,"Could not save rendered blob evidence");
+        if(sheet is not null&&slot>=0){image.Resize(320,240,Image.Interpolation.Lanczos);if(image.GetFormat()!=Image.Format.Rgba8)image.Convert(Image.Format.Rgba8);sheet.BlitRect(image,new Rect2I(0,0,320,240),new Vector2I(slot%5*320,slot/5*240));}
     }
     private async Task CheckRendered()
     {
@@ -180,15 +272,16 @@ public partial class BlobVisualChecks : Node
         var viewport=new SubViewport{Size=new Vector2I(800,600),OwnWorld3D=true,RenderTargetUpdateMode=SubViewport.UpdateMode.Always};
         AddChild(viewport);
         var lab=GD.Load<PackedScene>("res://scenes/labs/blob_lab.tscn").Instantiate<Node3D>();
-        lab.GetNode("Workshop").Free();lab.GetNode("UI").Free();lab.GetNode("Floor").Free();
+        lab.GetNode("Workshop").Free();lab.GetNode("UI").Free();
         viewport.AddChild(lab);
         var camera=lab.GetNode<BlobLabCamera>("Camera");camera.HOffset=0;camera.VOffset=0;camera.Current=true;
+        using var sheet=Image.CreateEmpty(1600,480,false,Image.Format.Rgba8);sheet.Fill(new Color(.12f,.12f,.13f));
         try
         {
-            foreach(var item in new[]{(22L,"mimic",0),(43L,"porous",2),(81L,"rooted",3)})
+            foreach(var item in new[]{(22L,"mimic",0),(43L,"porous",2),(81L,"rooted",3)}.Concat(Enumerable.Range(22,11).Select(s=>((long)s,"seed-"+s,-1))))
             {
-                using var options=item.Item2=="mimic"?FaceOptions():new D{["profile"]=item.Item2,["surface_style"]=item.Item3,["faces"]=0.0};
-                using var data=Generate(item.Item1,item.Item2=="mimic"?1:0,options);
+                using var options=item.Item3<0?new D():item.Item2=="mimic"?FaceOptions():new D{["profile"]=item.Item2,["surface_style"]=item.Item3,["faces"]=0.0};
+                using var data=Generate(item.Item1,item.Item3<0||item.Item2=="mimic"?1:0,options,item.Item3<0?"auto":"contractile");
                 var actor=new BlobOrganism{simulation_enabled=false,travel_enabled=false,rest_pose_enabled=true};
                 lab.AddChild(actor);
                 try
@@ -199,17 +292,52 @@ public partial class BlobVisualChecks : Node
                     foreach(var raw in data["appendages"].AsGodotArray())foreach(var v in raw.AsGodotDictionary()["mesh"].AsGodotDictionary()["vertices"].AsVector3Array())bounds=bounds.Expand(v);
                     var target=actor.body.GlobalPosition+bounds.GetCenter();
                     var face=data["features"].AsGodotArray().Select(v=>v.AsGodotDictionary()).FirstOrDefault(f=>f["feature_type"].AsString()=="embedded_face");
-                    var direction=face is null?new Vector3(.6f,.24f,1).Normalized():face["direction"].AsVector3();
+                    var direction=face is null?new Vector3(.6f,.24f,1).Normalized():face["direction"].AsVector3();direction.Y=Math.Max(.16f,direction.Y);direction=direction.Normalized();
                     camera.Projection=Camera3D.ProjectionType.Orthogonal;
-                    camera.Size=bounds.Size.Length()*1.16f;camera.Position=target+direction*(bounds.Size.Length()+3);camera.LookAt(target);
-                    await Capture(viewport,item.Item2+"-body");
-                    if(face is not null)
+                    camera.Position=target+direction*(bounds.Size.Length()+3);camera.LookAt(target);
+                    var extent=bounds.Size*.5f;var right=camera.GlobalBasis.X.Abs();var up=camera.GlobalBasis.Y.Abs();camera.Size=Math.Max(extent.Dot(up)*2,extent.Dot(right)*1.5f)*1.12f;
+                    await Capture(viewport,item.Item2+"-body",item.Item3<0&&item.Item1>=23?sheet:null,(int)item.Item1-23);
+                    if(face is not null&&item.Item2=="mimic")
                     {
                         CheckFace(data);
                         var radii=face["radii"].AsVector3();target=actor.body.GlobalPosition+face["center"].AsVector3()+direction*radii.Z*.65f;
                         camera.Size=Math.Max(radii.Y*2.5f,radii.X*2.7f);
                         camera.Position=target+direction*5;camera.LookAt(target);
                         await Capture(viewport,item.Item2+"-face");
+                    }
+                    if(item.Item3<0&&item.Item1==26)
+                    {
+                        actor.rest_pose_enabled=false;actor.simulation_enabled=true;actor.effects_enabled=true;
+                        actor.UpdateUniforms();camera.Position=target+direction*Math.Min(bounds.Size.Length()+3,20);
+                        for(int i=0;i<20;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                        await Capture(viewport,"seed-26-animated");
+                        var anchors=BlobLivingEffects.SelectAnchors(body);
+                        if(anchors.Count>0)Require(actor.biological_emitters>0&&actor.biological_emitters<=3,"Biological effects were not created within the per-blob budget");
+                        // A controlled displacement on the real actor exercises the
+                        // contact observer, pooled particles, marks and audio. It is
+                        // a flat-lab fixture, not a terrain locomotion benchmark.
+                        actor.SetPhysicsProcess(false);actor.SetProcess(false);
+                        actor.set_locomotion("contractile");actor.travel_enabled=true;
+                        actor.solver.use_leg_support=false;actor.solver._solve_support(0,true);
+                        actor.UpdateUniforms();Require(actor.solver.contact_count>0,"Flat contact fixture has no grounded body samples");
+                        actor.ContactFeedback!.Reset();actor._Process(1.0/60);
+                        actor.GlobalPosition+=new Vector3(.65f,0,0);actor.solver.phase+=.4;actor._Process(1.0/60);actor._Process(1.0/60);
+                        Require(actor.contact_effect_count>0&&actor.contact_effect_count<=12&&actor.ContactFeedback.ActiveMarks>0,"Real contact observer failed to create bounded feedback");
+                        var audio=actor.GetNodeOrNull<AudioStreamPlayer3D>("BiologicalVoice");
+                        Require(audio is not null&&audio.Stream is AudioStreamWav,"Ground contact did not trigger synthesized positional sound");
+                        await Capture(viewport,"seed-26-contact-feedback");
+                        // Exercise the exact same pool and ripple shader on a
+                        // synthetic water plane, separately from terrain sampling.
+                        var waterPoint=actor.GlobalPosition+Vector3.Right*.8f;
+                        Require(actor.ContactFeedback.EmitContact(new BlobContactFeedback.Contact(waterPoint,Vector3.Up,true,.9f,false)),"Water splash pool rejected a valid contact");
+                        actor._Process(1.0/60);Require(actor.ContactFeedback.ActiveMarks<=4&&actor.contact_effect_count<=12,"Water feedback exceeded its pool budget");
+                        await Capture(viewport,"seed-26-water-feedback");
+                        actor.effects_enabled=false;actor.biological_audio_enabled=false;
+                        actor._Process(1.0/60);
+                        Require(actor.contact_effect_count==0&&actor.ContactFeedback.ActiveMarks==0,"Disabling contact effects left live pooled resources");
+                        actor.SetProcess(true);
+                        for(int i=0;i<3;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
+                        Require(actor.biological_emitters==0,"Disabling biological effects did not release emitters");
                     }
                 }
                 finally{actor.Free();}
@@ -218,6 +346,11 @@ public partial class BlobVisualChecks : Node
                 await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);
                 await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             }
+            Require(sheet.SavePng("res://data/blob-visual-validation/seeds-23-32-contact-sheet.png")==Error.Ok,"Could not save default seed contact sheet");
+            // Exercise native shader import even when the isolated studio has
+            // no moving ground contacts and therefore no residue instances.
+            using var residue=GD.Load<Shader>("res://shaders/blob_contact_residue.gdshader");
+            Require(residue is not null,"Contact residue shader did not load");
         }
         finally
         {

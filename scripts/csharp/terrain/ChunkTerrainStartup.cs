@@ -108,7 +108,7 @@ public partial class ChunkTerrain
     private static void BindUniforms(ShaderMaterial material,Resource config){var uniforms=config.Call("uniforms").AsGodotDictionary();foreach(var key in uniforms.Keys)material.SetShaderParameter(key.AsStringName(),uniforms[key]);}
     private static void BindBank(ShaderMaterial material,string name)
     {material.SetShaderParameter(name+"_colors",GD.Load<Resource>("res://materials/"+name+"_colors.tres"));material.SetShaderParameter(name+"_normals",GD.Load<Resource>("res://materials/"+name+"_normals.tres"));}
-    private void SetupMaterials()
+    private void SetupMaterials(Action? advanceCpuStartup=null)
     {
         // Keep the authored material and its exact texture wrappers pinned
         // across real world restarts. Private copies still receive all of the
@@ -125,6 +125,10 @@ public partial class ChunkTerrain
         else foreach(var entry in new[]{("palette_color","palette_color_roughness.tres"),("palette_normal","palette_normals.tres"),("cliff_ambient_normals","cliff_ambient_normals.tres"),("grass_macro","grass_macro.res"),("meso_mask","meso_macro.res")})_terrain_material.SetShaderParameter(entry.Item1,GD.Load<Resource>("res://materials/"+entry.Item2));
         if(_terrain_material.GetShaderParameter("palette_color").As<Texture2DArray>().GetLayers()!=9||_terrain_material.GetShaderParameter("palette_normal").As<Texture2DArray>().GetLayers()!=9)throw new InvalidOperationException("Terrain palette must contain nine layers.");
         _terrain_material.SetShaderParameter("cliff_world_seed",(double)world_seed);_terrain_material.SetShaderParameter("water_level",water_level);_apply_material_settings();
+        // Prime jobs can already have produced their immutable triangles.
+        // Advance native collision while the remaining texture banks load.
+        // No scene nodes are created and no incomplete material is published.
+        advanceCpuStartup?.Invoke();
         var boundBanks=new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal);
         void BindTerrainBank(string bank){if(boundBanks.Add(bank))BindBank(_terrain_material,bank);}
         bool extended=P("mountain_coverage")>0||B("rocky_coast_enabled")||B("beaches_enabled")||P("tropical_coverage")>0||P("badlands_coverage")>0;
@@ -147,6 +151,7 @@ public partial class ChunkTerrain
         if(enabled){foreach(string bank in new[]{"mountain","savanna","jungle"})BindTerrainBank(bank);_terrain_material.SetShaderParameter("extension_normals",normals);_terrain_material.SetShaderParameter("extension_emission",emissions);_swamp_water_material??=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/swamp_water.gdshader")};}
         bool biology=P("spore_forest_coverage")>0||P("alien_infected_coverage")>0||Number(R("alien_infected"),"overlay_strength")>0;
         if(biology){_terrain_material.SetShaderParameter("biological_colors",GD.Load<Resource>("res://materials/biological_colors_v3.tres"));_terrain_material.SetShaderParameter("alien_tissue_variation_enabled",R("alien_infected").Get("nerve_material_variation"));}
+        advanceCpuStartup?.Invoke();
         _extension_materials.Clear();_feature_materials.Clear();
         for(int i=0;i<4;i++){var m=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/terrain_features.gdshader")};m.SetShaderParameter("kind",i);_feature_materials.Add(m);}
         for(int i=0;i<3;i++)
