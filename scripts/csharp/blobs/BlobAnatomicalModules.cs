@@ -400,7 +400,7 @@ public partial class BlobOrganismPipeline
     private D? CavityNest(D host,BlobModuleProjection projection,int quality,bool materials)
     {
         int owner=host["id"].AsInt32();
-        var candidates=new List<(D Feature,Aperture Opening)>();
+        var candidates=new List<(D? Feature,Aperture Opening)>();
         foreach(var value in features)
         {
             var child=value.AsGodotDictionary();
@@ -416,20 +416,52 @@ public partial class BlobOrganismPipeline
                 float angle=MathF.Tau*k/12;var q=aperture.Point(new Vector2(MathF.Cos(angle),MathF.Sin(angle))*1.24f);
                 if(projection.Sample(q,out var seat)){rim+=seat.Z;supported++;}
             }
-            if(supported<10||rim/supported-floor.Z<.105f)continue;
+            if(supported<10||floor.Z>rim/supported+.18f)continue;
             candidates.Add((child,aperture));if(candidates.Count>=6)break;
         }
+        // Local meshing is intentionally independent of the coarse SDF
+        // grid. Supply additional physically modelled bowls when a tiny
+        // subtractive opening was not resolved by that grid. They occupy
+        // only an existing porous host with supported, exposed surface.
+        if(candidates.Count<4)
+        {
+            int wanted=4+owner%2;
+            for(int attempt=0;attempt<28&&candidates.Count<wanted;attempt++)
+            {
+                float angle=attempt*2.399963f+owner*.71f;
+                float distance=attempt==0?.07f:.22f+.32f*((attempt*7%13)/12f);
+                var xy=new Vector2(MathF.Cos(angle),MathF.Sin(angle))*distance;
+                float radius=.125f+.075f*((attempt*11+owner*3)%17)/16f;
+                var aperture=new Aperture(xy,new Vector2(radius,radius*(.83f+.28f*MathF.Sin(angle+owner))),0,0,0,
+                    new Vector2(MathF.Sin(angle*2)*.28f,MathF.Cos(angle*3)*.34f),true);
+                float extent=Math.Max(aperture.Radius.X,aperture.Radius.Y);
+                if(xy.Length()+extent*1.22f>.79f)continue;
+                if(candidates.Any(c=>c.Opening.Center.DistanceTo(xy)<(Math.Max(c.Opening.Radius.X,c.Opening.Radius.Y)+extent)*1.31f))continue;
+                if(!projection.Sample(xy,out var floor)||floor.Z>1.9f||floor.Normal.Dot(projection.Frame.Z)<.16f)continue;
+                int supported=0;
+                for(int k=0;k<12;k++)
+                {
+                    float a=MathF.Tau*k/12;var q=aperture.Point(new Vector2(MathF.Cos(a),MathF.Sin(a))*1.25f);
+                    if(projection.Sample(q,out var seat)&&seat.Z>-.65f&&Math.Abs(seat.Z-floor.Z)<.53f&&seat.Normal.Dot(projection.Frame.Z)>.04f)supported++;
+                }
+                if(supported>=11)candidates.Add((null,aperture));
+            }
+        }
         if(candidates.Count<3)return null;
-        int n=quality==0?26:quality==1?34:42;
+        int n=quality==0?30:quality==1?40:48;
         var apertures=candidates.Select(x=>x.Opening).ToList();Vector2[] xyGrid=Array.Empty<Vector2>();int[] front=Array.Empty<int>();var loops=new List<(int[] Loop,int Aperture)>();
         bool fitted=false;
-        foreach(float scale in new[]{1f,.88f,.76f})
+        while(candidates.Count>=3&&!fitted)
         {
-            apertures=candidates.Select(x=>x.Opening with{Radius=x.Opening.Radius*scale}).ToList();
-            if(FaceTopology(n,apertures,1,out xyGrid,out front,out loops)){fitted=true;break;}
+            foreach(float scale in new[]{1f,.88f,.76f})
+            {
+                apertures=candidates.Select(x=>x.Opening with{Radius=x.Opening.Radius*scale}).ToList();
+                if(FaceTopology(n,apertures,1,out xyGrid,out front,out loops)){fitted=true;break;}
+            }
+            if(!fitted)candidates.RemoveAt(candidates.Count-1);
         }
         if(!fitted)return null;
-        var mesh=new MeshBuffer();var local=new List<Vector3>();var floors=new float[apertures.Count];var depth=new float[apertures.Count];
+        var mesh=new MeshBuffer();var local=new List<Vector3>();var floors=new float[apertures.Count];var depth=new float[apertures.Count];var rimHeights=new float[apertures.Count];
         var tissue=TissueColor("sponge");float minimum=float.PositiveInfinity;
         foreach(var loop in loops.Where(x=>x.Aperture>=0))
         {
@@ -446,13 +478,15 @@ public partial class BlobOrganismPipeline
                 }
             }
             floors[loop.Aperture]=z;
+            float worldRadius=Math.Min(aperture.Radius.X*projection.Radii.X,aperture.Radius.Y*projection.Radii.Y);
+            rimHeights[loop.Aperture]=Math.Clamp(worldRadius*.98f/projection.Radii.Z,.17f,.34f);
         }
         int Add(Vector3 p,int category,Color pigment,float collar,BlobModuleProjection.Seat seat)
         {
             minimum=Math.Min(minimum,p.Z);int index=local.Count;local.Add(p);
             AppendVertex(mesh,projection.World(p),projection.Frame.Z,host,1,materials);
             mesh.Colors[^1]=materials?pigment.Lerp(seat.Color,collar):new Color(.36f,.32f,.26f);
-            mesh.Uvs[^1]=new Vector2(category,(float)N(dna,"wetness"));
+            mesh.Uvs[^1]=new Vector2(category,category==8?.97f:(float)N(dna,"wetness"));
             mesh.Uvs2[^1]=new Vector2(collar>.001f?seat.Tissue:category,collar);mesh.Mechanics[^1]=collar;return index;
         }
         foreach(var q in xyGrid)
@@ -460,15 +494,18 @@ public partial class BlobOrganismPipeline
             if(!projection.Sample(q,out var seat)||seat.Z>2.5f)return null;
             float angle=MathF.Atan2(q.Y,q.X);
             float collar=Smooth01(.63f+.055f*MathF.Sin(angle*5+owner),.982f,q.Length());
-            float rise=.025f+.038f*MathF.Sin(q.X*12+q.Y*8+owner)*MathF.Cos(q.Y*11);
-            foreach(var aperture in apertures)
+            float rise=.018f+.041f*MathF.Sin(q.X*12+q.Y*8+owner)*MathF.Cos(q.Y*11);
+            float lip=0;
+            for(int index=0;index<apertures.Count;index++)
             {
-                int index=apertures.IndexOf(aperture);float d=aperture.Coordinates(q).Length();
-                float rim=1-Smooth01(.95f,1.45f,d);
-                rise=Math.Max(rise,Math.Max(0,floors[index]+.19f-seat.Z)*rim);
+                var aperture=apertures[index];float d=aperture.Coordinates(q).Length();
+                float rim=1-Smooth01(1.04f,1.56f,d);
+                rise=Math.Max(rise,Math.Max(0,floors[index]+rimHeights[index]-seat.Z)*rim);
+                lip=Math.Max(lip,1-Smooth01(.14f,.48f,Math.Abs(d-1)));
             }
             float z=seat.Z+Mix(rise,-.044f,collar);
-            Add(new Vector3(q.X,q.Y,z),2,tissue.Lerp(seat.Color,.68f),collar,seat);
+            int vertex=Add(new Vector3(q.X,q.Y,z),2,tissue.Lerp(seat.Color,.68f),collar,seat);
+            if(lip>.05f)mesh.Uvs[vertex]=new Vector2(2,Mathf.Lerp((float)N(dna,"wetness"),.94f,lip*(1-collar)));
         }
         mesh.Indices.AddRange(front);
         void Join(int[] a,int[] b){for(int i=0;i<a.Length;i++){int j=(i+1)%a.Length;mesh.Tri(a[j],a[i],b[i]);mesh.Tri(a[j],b[i],b[j]);}}
@@ -488,9 +525,10 @@ public partial class BlobOrganismPipeline
                 {
                     var p=original[i];var d=aperture.Coordinates(new Vector2(p.X,p.Y));
                     var q=aperture.Point(d*factor);if(!projection.Sample(q,out var seat))return null;
-                    float z=stage==0?p.Z+.018f:Mix(Math.Max(p.Z,floor+.055f),floor,descent);
+                    float z=stage==0?p.Z+.023f:Mix(Math.Max(p.Z,floor+.055f),floor,descent);
                     int category=stage==0?2:8;
-                    next[i]=Add(new Vector3(q.X,q.Y,z),category,stage==0?tissue.Lerp(seat.Color,.52f):TissueColor("cavity").Lerp(tissue,stage==1?.28f:.06f),0,seat);
+                    next[i]=Add(new Vector3(q.X,q.Y,z),category,stage==0?tissue.Lerp(seat.Color,.52f):TissueColor("cavity").Lerp(tissue,stage==1?.18f:.035f),0,seat);
+                    if(stage==0)mesh.Uvs[next[i]]=new Vector2(2,.96f);
                 }
                 Join(ring,next);ring=next;
             }
@@ -501,7 +539,8 @@ public partial class BlobOrganismPipeline
         Cap(exterior,Add(new Vector3(0,0,minimum-.24f),2,tissue,0,default));
         var result=CompleteModule(mesh,projection);
         if(result is null)return null;
-        foreach(var child in candidates)child.Feature["nest_seated"]=true;
+        foreach(var child in candidates)if(child.Feature is D authored)authored["nest_seated"]=true;
+        host["local_only_apertures"]=candidates.Count(x=>x.Feature is null);
         host["module_apertures"]=apertures.Count;host["module_depth"]=depth.Max();host["module_triangles"]=result["indices"].AsInt32Array().Length/3;
         return result;
     }

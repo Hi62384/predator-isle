@@ -188,7 +188,7 @@ public partial class BlobOrganismPipeline
             feature["surface_attachment"]=new D{["point"]=start.Point,["normal"]=start.Normal,["triangle"]=start.Triangle,["owner"]=start.Owner,["burial"]=widths[0]*.88f};
             if(end is NetworkSeat other)feature["end_attachment"]=new D{["point"]=other.Point,["normal"]=other.Normal,["triangle"]=other.Triangle,["owner"]=other.Owner,["burial"]=widths[^1]*.85f};
             using var curve=new D{["points"]=points,["radii"]=widths};
-            var mesh=Tube(curve,feature,materials);AlignWinding(mesh);
+            var mesh=Tube(curve,feature,materials);Integrity.orient(mesh);
             var v=mesh["vertices"].AsVector3Array();var n=mesh["normals"].AsVector3Array();var ids=mesh["indices"].AsInt32Array();
             if(!BlobLocalRefinement.ValidateClosed(v,ids,n)||triangles+ids.Length/3>NetworkTriangleLimit)
             {feature["omitted"]=true;feature["omission_reason"]="Invalid or over-budget surface network";mesh.Dispose();return;}

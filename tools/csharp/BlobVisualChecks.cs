@@ -197,7 +197,7 @@ public partial class BlobVisualChecks : Node
         Require(stats["triangles"].AsInt32()>0&&stats["generation_ms"].AsDouble()>0&&double.IsFinite(stats["generation_ms"].AsDouble()),"Missing build statistics");
         var timing=stats["stage_ms"].AsGodotDictionary();Require(timing.Count>=7&&timing.Values.All(x=>double.IsFinite(x.AsDouble())&&x.AsDouble()>=0),"Generation stage timings are invalid");
         GD.Print($"BLOB_STAGES seed={seed} quality={quality} {timing}");
-        GD.Print($"BLOB_VISUAL seed={seed} quality={quality} profile={data["dna"].AsGodotDictionary()["profile"]} triangles={stats["triangles"]} local={added} projected={refinement["projected_vertices"]} grid={stats["grid_samples"]} body={stats["body_triangles"]} modules={stats["module_count"]}/{stats["module_triangles"]} lod_medium={stats["lod_medium_triangles"]} lod_far={stats["lod_far_triangles"]} visible_far={stats["visible_far_triangles"]} ms={stats["generation_ms"]}");
+        GD.Print($"BLOB_VISUAL seed={seed} quality={quality} profile={data["dna"].AsGodotDictionary()["profile"]} triangles={stats["triangles"]} local={added} projected={refinement["projected_vertices"]} grid={stats["grid_samples"]} body={stats["body_triangles"]} modules={stats["module_count"]}/{stats["module_triangles"]} lod_medium={stats["lod_medium_triangles"]} lod_far={stats["lod_far_triangles"]} visible_far={stats["visible_far_triangles"]} networks={stats["network_count"]}/{stats["network_triangles"]} ms={stats["generation_ms"]}");
         return data;
     }
     private void CheckFace(D data)
@@ -322,6 +322,7 @@ public partial class BlobVisualChecks : Node
         var camera=lab.GetNode<BlobLabCamera>("Camera");camera.HOffset=0;camera.VOffset=0;camera.Current=true;
         bool wide=OS.GetCmdlineUserArgs().Contains("reference-gallery");
         using var sheet=Image.CreateEmpty(wide?2560:1600,wide?1200:480,false,Image.Format.Rgba8);sheet.Fill(new Color(.12f,.12f,.13f));
+        var textureLease=BlobTissueLibrary.Acquire();
         try
         {
             bool smoke=OS.GetCmdlineUserArgs().Contains("smoke-render");
@@ -349,7 +350,8 @@ public partial class BlobVisualChecks : Node
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
                     using var background=viewport.GetTexture().GetImage();actor.Visible=true;
                     await Capture(viewport,item.Item2+"-body",!smoke&&item.Item3<0&&(wide||item.Item1>=23)?sheet:null,wide?(int)item.Item1-1:(int)item.Item1-23,background);
-                    if(wide)continue;
+                    if(!wide)
+                    {
                     if(face is not null&&item.Item2=="mimic")
                     {
                         CheckFace(data);
@@ -409,6 +411,7 @@ public partial class BlobVisualChecks : Node
                         for(int i=0;i<3;i++)await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
                         Require(actor.biological_emitters==0&&actor.DetachedSalivaCount==0&&actor.SalivaFilamentSegments==0,"Disabling biological effects did not release emitters");
                     }
+                    }
                 }
                 finally{actor.Free();}
                 // Process the removal of the actor's collision owners while its
@@ -427,6 +430,7 @@ public partial class BlobVisualChecks : Node
             // The isolated render world must be destroyed before the test
             // reports completion. Do not defer its deletion to engine teardown.
             viewport.Free();
+            if(textureLease is not null)BlobTissueLibrary.Release();
         }
         await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);
         await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);

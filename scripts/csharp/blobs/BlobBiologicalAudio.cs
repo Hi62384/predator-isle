@@ -71,7 +71,7 @@ internal sealed class BlobBiologicalAudio
             Play(hit.Water?Kind.Splash:hit.Drag?Kind.Drag:Kind.WetStep,hit.Position,hit.Strength);return;
         }
         if(phase<nextBreath||player.Playing||!actor.solver.idle_enabled)return;
-        int mouth=anchors.FindIndex(a=>!a.Vapor);
+        int mouth=anchors.FindIndex(a=>!a.Vapor&&a.Bind.Z<.7f);
         var point=mouth>=0?actor.body.ToGlobal(anchors[mouth].Position(actor.solver)):
             actor.GlobalPosition+Vector3.Up*(float)actor.solver.height;
         Play(mouth>=0&&random.NextDouble()>.55?Kind.Gurgle:Kind.Breath,point,.32f);
