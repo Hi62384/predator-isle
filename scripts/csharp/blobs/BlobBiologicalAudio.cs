@@ -72,7 +72,7 @@ internal sealed class BlobBiologicalAudio
         }
         if(phase<nextBreath||player.Playing||!actor.solver.idle_enabled)return;
         int mouth=anchors.FindIndex(a=>!a.Vapor);
-        var point=mouth>=0?actor.body.ToGlobal(actor.solver.map_point(anchors[mouth].Rest)):
+        var point=mouth>=0?actor.body.ToGlobal(anchors[mouth].Position(actor.solver)):
             actor.GlobalPosition+Vector3.Up*(float)actor.solver.height;
         Play(mouth>=0&&random.NextDouble()>.55?Kind.Gurgle:Kind.Breath,point,.32f);
         nextBreath=phase+2.1+random.NextDouble()*3.3;

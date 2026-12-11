@@ -11,6 +11,11 @@ on:
       - 'tools/csharp/blob_visual_checks.tscn'
       - '.github/workflows/blob-visual-validation.yml'
   workflow_dispatch:
+    inputs:
+      reference_gallery:
+        description: Render the 40-seed reference comparison at draft quality
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -21,7 +26,7 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 50
     env:
       DOTNET_ROLL_FORWARD: LatestMinor
       LIBGL_ALWAYS_SOFTWARE: '1'
@@ -80,6 +85,14 @@ jobs:
           VK_DRIVER_FILES="$ICD" xvfb-run -a "$GODOT_BIN" --path . --render-thread safe --audio-driver Dummy --rendering-method forward_plus --rendering-driver vulkan --resolution 800x600 res://tools/csharp/blob_visual_checks.tscn -- render-only smoke-render 2>&1 | tee data/blob-visual-validation/vulkan-render.log
           grep -q 'Blob appearance checks passed:' data/blob-visual-validation/vulkan-render.log
           if grep -E 'ERROR:|Assertion failed|Parse Error|Shader compilation failed' data/blob-visual-validation/vulkan-render.log | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
+      - name: Render 40-seed comparison with the approved reference
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.reference_gallery }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          xvfb-run -a "$GODOT_BIN" --path . --audio-driver Dummy --rendering-method gl_compatibility --rendering-driver opengl3 --resolution 800x600 res://tools/csharp/blob_visual_checks.tscn -- render-only reference-gallery 2>&1 | tee data/blob-visual-validation/reference-gallery.log
+          grep -q 'Blob appearance checks passed:' data/blob-visual-validation/reference-gallery.log
+          if grep -E 'ERROR:|Assertion failed|Parse Error|Shader compilation failed' data/blob-visual-validation/reference-gallery.log | grep -v 'ERROR: Failed to read the root certificate store.'; then exit 1; fi
       - name: Upload numerical and rendered evidence
         if: always()
         uses: actions/upload-artifact@v4

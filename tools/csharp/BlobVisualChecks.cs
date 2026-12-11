@@ -165,6 +165,14 @@ public partial class BlobVisualChecks : Node
             var entry=value.AsGodotDictionary();var mesh=entry["mesh"].AsGodotDictionary();var v=mesh["vertices"].AsVector3Array();var n=mesh["normals"].AsVector3Array();
             var binds=mesh["binds"].AsFloat32Array();var cb=mesh["chain_binds"].AsFloat32Array();var anchors=mesh["anchors"].AsFloat32Array();
             var anatomical=entry["feature"].AsGodotDictionary();
+            if(anatomical.TryGetValue("surface_network",out var network)&&network.AsBool())
+            {
+                Require(anatomical.ContainsKey("surface_attachment")&&anatomical["module_seated"].AsBool(),"Connective tissue has no real surface seat");
+                var seat=anatomical["surface_attachment"].AsGodotDictionary();var point=anatomical["points"].AsGodotArray()[0].AsVector3();
+                Require(point.IsFinite()&&(point-seat["point"].AsVector3()).Dot(seat["normal"].AsVector3())<0,"Connective root is not buried");
+                Require(mesh["indices"].AsInt32Array().Length/3<=240,"Small connective anatomy exceeds local detail budget");
+                if(anatomical["network_bridge"].AsBool())Require(anatomical.ContainsKey("end_attachment")&&anatomical["flexibility"].AsSingle()==0,"Bridge has an independently moving attached end");
+            }
             if(anatomical.TryGetValue("module_kind",out var module)&&module.AsString()=="nest"){Require(anatomical["module_apertures"].AsInt32()>=3&&anatomical["module_depth"].AsDouble()>.015,"Connected nest lacks real recessed chambers");Require(mesh["uvs"].AsVector2Array().Any(x=>(int)x.X==8),"Nest lacks cavity tissue");}
             if(anatomical.TryGetValue("web_hole_cells",out var cells))Require(cells.AsInt32() is 0 or 10,"Unexpected web topology cutout budget");
             var fields=mesh["regions"].AsFloat32Array();Require(fields.Length==v.Length*4&&fields.All(x=>float.IsFinite(x)&&x>=0&&x<=1),"Appendage lost shared regional field attributes");
@@ -184,6 +192,7 @@ public partial class BlobVisualChecks : Node
         int limit=quality==0?42:quality==1?62:86;
         Require(stats["grid_samples"].AsInt32()<=limit*limit*limit,"Body grid exceeded its bounded resolution");
         Require(stats["visible_far_triangles"].AsInt32()>0&&stats["visible_far_triangles"].AsInt32()<=stats["lod_far_triangles"].AsInt32(),"Distant visible triangle budget is invalid");
+        Require(stats["network_count"].AsInt32()<=BlobOrganismPipeline.NetworkLimit&&stats["network_triangles"].AsInt32()<=BlobOrganismPipeline.NetworkTriangleLimit,"Connective anatomy exceeded its bounded allocation");
         Require(stats["module_triangles"].AsInt32()>=0&&stats["body_triangles"].AsInt32()+stats["module_triangles"].AsInt32()<=stats["triangles"].AsInt32(),"Local module triangle accounting is invalid");
         Require(stats["triangles"].AsInt32()>0&&stats["generation_ms"].AsDouble()>0&&double.IsFinite(stats["generation_ms"].AsDouble()),"Missing build statistics");
         var timing=stats["stage_ms"].AsGodotDictionary();Require(timing.Count>=7&&timing.Values.All(x=>double.IsFinite(x.AsDouble())&&x.AsDouble()>=0),"Generation stage timings are invalid");
@@ -233,11 +242,11 @@ public partial class BlobVisualChecks : Node
         }
         // Reproduce the actual reported specimens using the default generator,
         // not a forced showcase profile. Each is a cold direct pipeline build.
-        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int mixedFaces=0,modularFaces=0,modularHoles=0,grafts=0,seatedFringes=0,structuralBands=0;
+        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int mixedFaces=0,modularFaces=0,modularHoles=0,grafts=0,seatedFringes=0,structuralBands=0,networks=0;
         for(long seed=22;seed<=32;seed++)
         {
             using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");
-            var body=specimen["body"].AsGodotDictionary();
+            var body=specimen["body"].AsGodotDictionary();networks+=specimen["statistics"].AsGodotDictionary()["network_count"].AsInt32();
             foreach(var uv in body["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);
             foreach(var value in specimen["appendages"].AsGodotArray()){var e=value.AsGodotDictionary();foreach(var uv in e["mesh"].AsGodotDictionary()["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);if(e["feature"].AsGodotDictionary().TryGetValue("module_kind",out var k)){if(k.AsString()=="face")modularFaces++;else if(k.AsString() is "cavity" or "nest")modularHoles++;else if(k.AsString()=="graft")grafts++;}}
             seatedFringes+=specimen["appendages"].AsGodotArray().Count(v=>{var feature=v.AsGodotDictionary()["feature"].AsGodotDictionary();return feature["feature_type"].AsString()=="hanging_tissue"&&feature.TryGetValue("module_seated",out var seated)&&seated.AsBool();});
@@ -252,6 +261,7 @@ public partial class BlobVisualChecks : Node
         Require(grafts>=5,"Default seeds lack surface-fitted layered tissue grafts");
         Require(seatedFringes>=3,"The default population lacks actual module-seated hanging tissue");
         Require(structuralBands>=8,"Default population lacks fused structural muscle composition");
+        Require(networks>=55,"Default population lacks densely seated secondary connective anatomy");
         Require(representedTissues.Count>=7,"Default specimens lack regional tissue diversity");
         foreach(long seed in new long[]{7,17,39,58,97,137}){using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");}
         CheckCache();
@@ -298,7 +308,7 @@ public partial class BlobVisualChecks : Node
         }
         if(OS.GetCmdlineUserArgs().Contains("smoke-render"))filename=RenderingServer.GetCurrentRenderingMethod()+"-"+filename;
         Require(image.SavePng("res://data/blob-visual-validation/"+filename+".png")==Error.Ok,"Could not save rendered blob evidence");
-        if(sheet is not null&&slot>=0){image.Resize(320,240,Image.Interpolation.Lanczos);if(image.GetFormat()!=Image.Format.Rgba8)image.Convert(Image.Format.Rgba8);sheet.BlitRect(image,new Rect2I(0,0,320,240),new Vector2I(slot%5*320,slot/5*240));}
+        if(sheet is not null&&slot>=0){image.Resize(320,240,Image.Interpolation.Lanczos);if(image.GetFormat()!=Image.Format.Rgba8)image.Convert(Image.Format.Rgba8);int columns=sheet.GetWidth()/320;sheet.BlitRect(image,new Rect2I(0,0,320,240),new Vector2I(slot%columns*320,slot/columns*240));}
     }
     private async Task CheckRendered()
     {
@@ -310,15 +320,16 @@ public partial class BlobVisualChecks : Node
         lab.GetNode("Workshop").Free();lab.GetNode("UI").Free();
         viewport.AddChild(lab);
         var camera=lab.GetNode<BlobLabCamera>("Camera");camera.HOffset=0;camera.VOffset=0;camera.Current=true;
-        using var sheet=Image.CreateEmpty(1600,480,false,Image.Format.Rgba8);sheet.Fill(new Color(.12f,.12f,.13f));
+        bool wide=OS.GetCmdlineUserArgs().Contains("reference-gallery");
+        using var sheet=Image.CreateEmpty(wide?2560:1600,wide?1200:480,false,Image.Format.Rgba8);sheet.Fill(new Color(.12f,.12f,.13f));
         try
         {
             bool smoke=OS.GetCmdlineUserArgs().Contains("smoke-render");
-            var specimens=smoke?new[]{(22L,"mimic",0),(26L,"seed-26",-1),(28L,"seed-28",-1)}.AsEnumerable():new[]{(22L,"mimic",0),(43L,"porous",2),(81L,"rooted",3)}.Concat(Enumerable.Range(22,11).Select(s=>((long)s,"seed-"+s,-1)));
+            var specimens=wide?Enumerable.Range(1,40).Select(s=>((long)s,"reference-seed-"+s,-1)):smoke?new[]{(22L,"mimic",0),(26L,"seed-26",-1),(28L,"seed-28",-1)}.AsEnumerable():new[]{(22L,"mimic",0),(43L,"porous",2),(81L,"rooted",3)}.Concat(Enumerable.Range(22,11).Select(s=>((long)s,"seed-"+s,-1)));
             foreach(var item in specimens)
             {
                 using var options=item.Item3<0?new D():item.Item2=="mimic"?FaceOptions():new D{["profile"]=item.Item2,["surface_style"]=item.Item3,["faces"]=0.0};
-                using var data=Generate(item.Item1,item.Item3<0||item.Item2=="mimic"?1:0,options,item.Item3<0?"auto":"contractile");
+                using var data=Generate(item.Item1,!wide&&(item.Item3<0||item.Item2=="mimic")?1:0,options,item.Item3<0?"auto":"contractile");
                 var actor=new BlobOrganism{simulation_enabled=false,travel_enabled=false,rest_pose_enabled=true};
                 lab.AddChild(actor);
                 try
@@ -337,7 +348,8 @@ public partial class BlobVisualChecks : Node
                     actor.Visible=false;
                     await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);await ToSignal(RenderingServer.Singleton,RenderingServer.SignalName.FramePostDraw);
                     using var background=viewport.GetTexture().GetImage();actor.Visible=true;
-                    await Capture(viewport,item.Item2+"-body",!smoke&&item.Item3<0&&item.Item1>=23?sheet:null,(int)item.Item1-23,background);
+                    await Capture(viewport,item.Item2+"-body",!smoke&&item.Item3<0&&(wide||item.Item1>=23)?sheet:null,wide?(int)item.Item1-1:(int)item.Item1-23,background);
+                    if(wide)continue;
                     if(face is not null&&item.Item2=="mimic")
                     {
                         CheckFace(data);
@@ -345,6 +357,10 @@ public partial class BlobVisualChecks : Node
                         camera.Size=Math.Max(radii.Y*2.5f,radii.X*2.7f);
                         camera.Position=target+direction*5;camera.LookAt(target);
                         await Capture(viewport,item.Item2+"-face");
+                    }
+                    if(item.Item3<0&&item.Item1 is 26 or 28)
+                    {
+                        actor.debug_regions=true;actor.UpdateUniforms();await Capture(viewport,item.Item2+"-material-regions");actor.debug_regions=false;actor.UpdateUniforms();
                     }
                     if(item.Item3<0&&item.Item1 is 23 or 28)
                     {
@@ -400,7 +416,7 @@ public partial class BlobVisualChecks : Node
                 await ToSignal(GetTree(),SceneTree.SignalName.PhysicsFrame);
                 await ToSignal(GetTree(),SceneTree.SignalName.ProcessFrame);
             }
-            if(!smoke)Require(sheet.SavePng("res://data/blob-visual-validation/seeds-23-32-contact-sheet.png")==Error.Ok,"Could not save default seed contact sheet");
+            if(!smoke)Require(sheet.SavePng(wide?"res://data/blob-visual-validation/reference-seeds-01-40.png":"res://data/blob-visual-validation/seeds-23-32-contact-sheet.png")==Error.Ok,"Could not save seed contact sheet");
             // Exercise native shader import even when the isolated studio has
             // no moving ground contacts and therefore no residue instances.
             using var residue=GD.Load<Shader>("res://shaders/blob_contact_residue.gdshader");

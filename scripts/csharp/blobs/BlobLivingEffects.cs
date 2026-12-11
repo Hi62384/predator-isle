@@ -12,7 +12,11 @@ internal sealed class BlobLivingEffects
 {
     private const int GlobalEmitterLimit=24,PerBlobLimit=3,DropLimit=8,Segments=5,MaxFilaments=3;
     private static int liveEmitters;
-    internal readonly record struct Anchor(Vector3 Rest,bool Vapor,int Owner,Vector3 Normal);
+    internal readonly record struct Anchor(Vector3 Rest,bool Vapor,int Owner,Vector3 Normal,Vector4 Bind=default,Vector4 MotionAnchor=default)
+    {
+        internal Vector3 Position(BlobSurfaceCirculation solver)=>Bind.Z>=.7f?solver.MapSurfacePoint(Rest,Bind,MotionAnchor):solver.map_point(Rest);
+        internal Vector3 Direction(BlobSurfaceCirculation solver)=>Bind.Z>=.7f?solver.MapSurfaceNormal(Rest,Normal,Bind,MotionAnchor):solver.map_normal(Rest,Normal);
+    }
     private sealed record MistSource(Node3D Node,Action<bool> Emit,Anchor Anchor);
     private sealed class DripSource
     {
@@ -93,6 +97,7 @@ internal sealed class BlobLivingEffects
                 }
             }
         }
+        Anchor? cordTip=null;float tipScore=float.NegativeInfinity;
         if(data.ContainsKey("body"))
         {
             Add(data["body"].AsGodotDictionary(),false,false);
@@ -100,6 +105,16 @@ internal sealed class BlobLivingEffects
             {
                 var item=raw.AsGodotDictionary();var feature=item["feature"].AsGodotDictionary();
                 if(feature.TryGetValue("module_kind",out var k))Add(item["mesh"].AsGodotDictionary(),k.AsString()=="face",true,k.AsString() is "nest" or "cavity");
+                if(feature["feature_type"].AsString()=="slime_cord")
+                {
+                    var mesh=item["mesh"].AsGodotDictionary();var positions=mesh["vertices"].AsVector3Array();var normals=mesh["normals"].AsVector3Array();var binds=mesh["binds"].AsFloat32Array();var attached=mesh["anchors"].AsFloat32Array();var mechanics=mesh["mechanics"].AsFloat32Array();
+                    for(int i=0;i<positions.Length;i++)
+                    {
+                        int at=i*4;if(mechanics[at+3]<.94f||binds[at+2]<.7f)continue;
+                        float score=mechanics[at+3]+Math.Abs(normals[i].Y)*.12f+positions[i].Y*.035f;
+                        if(score>tipScore){tipScore=score;cordTip=new Anchor(positions[i],false,feature["id"].AsInt32(),normals[i],new Vector4(binds[at],binds[at+1],binds[at+2],binds[at+3]),new Vector4(attached[at],attached[at+1],attached[at+2],attached[at+3]));}
+                    }
+                }
             }
         }
         else Add(data,false,false);
@@ -110,7 +125,8 @@ internal sealed class BlobLivingEffects
         mouths.Sort(Order);pores.Sort(Order);var result=new List<Anchor>();
         if(mouths.Count>0)result.Add(mouths[0].Anchor);
         if(pores.Count>0)result.Add(pores[0].Anchor);
-        if(mouths.Count>1)result.Add(mouths[1].Anchor);
+        if(cordTip is Anchor tip&&result.Count<PerBlobLimit)result.Add(tip);
+        else if(mouths.Count>1)result.Add(mouths[1].Anchor);
         else if(pores.Count>1)result.Add(pores[1].Anchor);
         return result;
     }
@@ -130,7 +146,7 @@ internal sealed class BlobLivingEffects
         lastPhase=phase;
         foreach(var emitter in mist)
         {
-            emitter.Node.Position=actor.solver.map_point(emitter.Anchor.Rest);
+            emitter.Node.Position=emitter.Anchor.Position(actor.solver);
             emitter.Emit(active);emitter.Node.ProcessMode=active?Node.ProcessModeEnum.Inherit:Node.ProcessModeEnum.Disabled;
         }
         if(active&&dropCloud?.Multimesh is MultiMesh dropsMesh&&filamentCloud?.Multimesh is MultiMesh strandsMesh)
@@ -158,7 +174,7 @@ internal sealed class BlobLivingEffects
                 DrawPass1=mesh,Emitting=false,VisibilityAabb=new Aabb(new Vector3(-2,-1,-2),new Vector3(4,5,4)),CastShadow=GeometryInstance3D.ShadowCastingSetting.Off};
             node=particles;emit=on=>particles.Emitting=on;
         }
-        node.Name="BiologicalCavityMist";node.Position=actor.solver.map_point(anchor.Rest);actor.body.AddChild(node);mist.Add(new MistSource(node,emit,anchor));
+        node.Name="BiologicalCavityMist";node.Position=anchor.Position(actor.solver);actor.body.AddChild(node);mist.Add(new MistSource(node,emit,anchor));
     }
     private void AddDrip(Anchor anchor)
     {
@@ -182,8 +198,8 @@ internal sealed class BlobLivingEffects
         for(int index=0;index<state.Sites.Length;index++)
         {
             var anchor=state.Sites[index];double clock=phase/(state.Interval*(1+index*.17))+state.Offset+index*.31,cycle=clock-Math.Floor(clock);
-            var normal=actor.solver.map_normal(anchor.Rest,anchor.Normal);
-            var source=actor.solver.map_point(anchor.Rest)+normal*.012f;
+            var normal=anchor.Direction(actor.solver);
+            var source=anchor.Position(actor.solver)+normal*.012f;
             float grow=(float)Math.Clamp(cycle/.79,0,1);grow=grow*grow*(3-2*grow);
             bool hanging=cycle<.81;
             float length=state.Length*(1-index*.17f);

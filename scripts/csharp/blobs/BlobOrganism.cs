@@ -133,6 +133,7 @@ public partial class BlobOrganism : CharacterBody3D
     internal static bool IsNearDetail(D feature)
     {
         string kind=feature["feature_type"].AsString();
+        if(feature.TryGetValue("network_near_only",out var near)&&near.AsBool())return true;
         if(kind is "embedded_eye" or "mouth_tooth" or "capillary" or "attachment_fiber" or "facial_drape" or "root_curtain" or "tissue_graft")return true;
         return feature.TryGetValue("module_kind",out var module)&&module.AsString()=="cavity";
     }

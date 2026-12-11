@@ -139,9 +139,9 @@ void fragment() {
 		slope+=micro.slope*(skin_w+cord_w+scar_w)*.20;
 	}
 	if(tissue_enabled)NORMAL=bounded_tissue_normal(normalize(NORMAL),VERTEX,tissue_position,slope,detail_quality*microdetail*(1.0-eye));
-	float wet=clamp(UV.y*(.10+.20*streak)+sac_w*.73+membrane_w*.52+cord_w*.30+pit_w*.25+inner*.82+eye*.95+pustules*.18+regional_fields.w*.10,0.0,1.0);
+	float wet=clamp(UV.y*(.10+.20*streak)+sac_w*.73+membrane_w*.52+cord_w*(.26+.25*root)+pit_w*.25+inner*.82+eye*.95+pustules*.18+regional_fields.w*.10,0.0,1.0);
 	wet=clamp(wet+mouth*.07*(.5+.5*sin(time*1.7+phase*8.0))+regional_fields.w*clamp(tissue_strain*4.0,0.0,1.0)*.04,0.0,1.0);
-	float rough=skin_w*(.76+.14*skin.pattern)+sac_w*(.23+.16*smooth_sac.pigment)+membrane_w*.43+pit_w*(.47+.20*pores.pattern)+boil_w*.31+cord_w*(.41+.22*fibers.pattern)+hard_w*.72+scar_w*.81+inner*.31+eye*.24;
+	float rough=skin_w*(.76+.14*skin.pattern)+sac_w*(.23+.16*smooth_sac.pigment)+membrane_w*.43+pit_w*(.47+.20*pores.pattern)+boil_w*.31+cord_w*(.41+.22*fibers.pattern-.12*root)+hard_w*.72+scar_w*.81+inner*.31+eye*.24;
 	ROUGHNESS=clamp(rough*roughness_scale-wet*.055+length(slope)*.075,.21,.96);
 	CLEARCOAT=clamp(wet*(.24+sac_w*.28+inner*.17),0.0,.58);
 	CLEARCOAT_ROUGHNESS=clamp(.42-wet*.19,.25,.54);

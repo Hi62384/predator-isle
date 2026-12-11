@@ -69,6 +69,21 @@ public partial class BlobDeformationBindings : RefCounted
             mesh["binds"]=binds;mesh["chain_binds"]=chainBinds;return;
         }
         var anchors=mesh["anchors"].AsFloat32Array();
+        var feature=features[featureId].AsGodotDictionary();
+        if(Flag(feature,"surface_network"))
+        {
+            int g=ancestor(featureId,features,groups)+1;float length=0;
+            var points=feature["points"].AsGodotArray();
+            for(int j=1;j<points.Count;j++)length+=points[j-1].AsVector3().DistanceTo(points[j].AsVector3());
+            var root=feature["center"].AsVector3();float flex=feature["flexibility"].AsSingle();
+            float phaseValue=(float)(featureId*.61803398875-Math.Floor(featureId*.61803398875));
+            for(int i=0;i<vertices.Length;i++)
+            {
+                int j=i*4;binds[j]=g;binds[j+2]=flex>.01f?.8f:.4f;
+                if(flex>.01f){binds[j+1]=Math.Max(.06f,length);binds[j+3]=phaseValue;anchors[j]=root.X;anchors[j+1]=root.Y;anchors[j+2]=root.Z;anchors[j+3]=flex;}
+            }
+            mesh["binds"]=binds;mesh["chain_binds"]=chainBinds;mesh["anchors"]=anchors;return;
+        }
         var parameters=mesh.TryGetValue("sheet_params",out var sheetParameters)?sheetParameters.AsVector2Array():Array.Empty<Vector2>();
         var sheetOffsets=mesh.TryGetValue("sheet_offsets",out var sheetData)?sheetData.AsVector2Array():Array.Empty<Vector2>();var mechanics=mesh["mechanics"].AsFloat32Array();
         var rests=chains.Select(v=>v.AsGodotDictionary()["rest"].AsVector3Array()).ToArray();var normals=rests.Select(r=>Frames.normals(r)).ToArray();
