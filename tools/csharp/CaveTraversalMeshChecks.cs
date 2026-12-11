@@ -160,7 +160,14 @@ internal static class CaveTraversalMeshChecks
                             {
                                 failedFacets++;
                                 if(diagnoseFacets&&facetDiagnostics.Count<16)
-                                    facetDiagnostics.Add(DescribeFacet(field,unrelaxed,label,lane,point,start,tangent,distance,normal,facet,grade));
+                                {
+                                    var diagnostic=DescribeFacet(field,unrelaxed,label,lane,point,start,tangent,distance,normal,facet,grade);
+                                    facetDiagnostics.Add(diagnostic);
+                                    // Require throws immediately in CI. Emit
+                                    // the triangle/root evidence before that
+                                    // exception, not only in the final report.
+                                    GD.Print("CAVE_FAILED_FACET "+Json.Stringify(diagnostic));
+                                }
                             }
                             require(grade<=maximumGrade+.05,
                                 $"Collision floor facet exceeds protected grade on {label} at {floor}, lane {lane}: {grade} > {maximumGrade} + 0.05");

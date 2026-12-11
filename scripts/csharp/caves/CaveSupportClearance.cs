@@ -65,9 +65,41 @@ internal static class CaveSupportClearance
         return segments;
     }
 
+    // Index long route supports once. This is only a conservative candidate
+    // broad phase; the exact ordered capsule-intersection tests below are
+    // unchanged. Tiny or unusually large-coordinate fixtures use the old scan.
+    private static Dictionary<(int X,int Z),List<int>>? SupportIndex(Segment[] traces,Segment[] supports)
+    {
+        if(supports.Length<48)return null;
+        double halo=0;
+        foreach(var trace in traces)
+            halo=Math.Max(halo,Math.Min(trace.Width*.98,Math.Min(.55,trace.Width*.25)+2*Math.Sqrt(2)));
+        var result=new Dictionary<(int X,int Z),List<int>>();
+        int references=0;
+        for(int i=0;i<supports.Length;i++)
+        {
+            var s=supports[i];double pad=s.Width+halo+.0001;
+            if(Math.Max(Math.Abs(s.X),Math.Abs(s.Z))+Math.Max(Math.Abs(s.Dx),Math.Abs(s.Dz))+pad>1e9)return null;
+            int x0=(int)Math.Floor((Math.Min(s.X,s.X+s.Dx)-pad)/32),
+                x1=(int)Math.Floor((Math.Max(s.X,s.X+s.Dx)+pad)/32);
+            int z0=(int)Math.Floor((Math.Min(s.Z,s.Z+s.Dz)-pad)/32),
+                z1=(int)Math.Floor((Math.Max(s.Z,s.Z+s.Dz)+pad)/32);
+            if((long)(x1-x0+1)*(z1-z0+1)>4096)return null;
+            for(int z=z0;z<=z1;z++)for(int x=x0;x<=x1;x++)
+            {
+                if(++references>65536)return null;
+                if(!result.TryGetValue((x,z),out var list))result[(x,z)]=list=new();
+                list.Add(i);
+            }
+        }
+        return result;
+    }
+
     private static bool Check(Segment[] traces,Segment[] supports,double grade)
     {
         var critical=new List<double>(32);var nearby=new List<Segment>(24);
+        var index=SupportIndex(traces,supports);
+        var candidates=new List<int>(48);var marks=new int[supports.Length];int stamp=0;
         foreach(var trace in traces)
         {
             double laneWidth=Math.Min(.55,trace.Width*.25);
@@ -76,9 +108,29 @@ internal static class CaveSupportClearance
             // that halo as well as the actual player lanes. These are bounded
             // geometric guards, not a substitute for extracted collision tests.
             double halo=Math.Min(trace.Width*.98,laneWidth+2*Math.Sqrt(2));
-            nearby.Clear();
-            foreach(var support in supports)
+            nearby.Clear();candidates.Clear();
+            bool indexed=index is not null&&Math.Max(Math.Abs(trace.X),Math.Abs(trace.Z))+
+                Math.Max(Math.Abs(trace.Dx),Math.Abs(trace.Dz))<=1e9;
+            if(indexed)
             {
+                int x0=(int)Math.Floor(Math.Min(trace.X,trace.X+trace.Dx)/32),
+                    x1=(int)Math.Floor(Math.Max(trace.X,trace.X+trace.Dx)/32);
+                int z0=(int)Math.Floor(Math.Min(trace.Z,trace.Z+trace.Dz)/32),
+                    z1=(int)Math.Floor(Math.Max(trace.Z,trace.Z+trace.Dz)/32);
+                if((long)(x1-x0+1)*(z1-z0+1)>4096)indexed=false;
+                else
+                {
+                    stamp++;
+                    for(int z=z0;z<=z1;z++)for(int x=x0;x<=x1;x++)
+                        if(index!.TryGetValue((x,z),out var list))
+                            foreach(int i in list)if(marks[i]!=stamp){marks[i]=stamp;candidates.Add(i);}
+                    candidates.Sort();
+                }
+            }
+            int countCandidates=indexed?candidates.Count:supports.Length;
+            for(int candidate=0;candidate<countCandidates;candidate++)
+            {
+                var support=supports[indexed?candidates[candidate]:candidate];
                 double radius=halo+support.Width;
                 if(Math.Max(trace.X,trace.X+trace.Dx)+radius<Math.Min(support.X,support.X+support.Dx)||
                    Math.Min(trace.X,trace.X+trace.Dx)-radius>Math.Max(support.X,support.X+support.Dx)||

@@ -191,7 +191,10 @@ internal static class CaveEntranceAdmissionChecks
 
     private static D VerifyDeferredCanonicalRefinement(Node owner,Action<bool,string> require)
     {
-        using var saved=ResourceLoader.Load<Resource>(CaveWorkload.StartupMapPath(Vector2I.Zero),"",ResourceLoader.CacheMode.Ignore);
+        // This is an exact scheduling/partition golden, not current world
+        // generation. Keep the old coordinates and all fallback assertions
+        // intact while the production startup maps evolve.
+        using var saved=ResourceLoader.Load<Resource>("res://tools/csharp/fixtures/legacy_cave_spawn_map.res","",ResourceLoader.CacheMode.Ignore);
         var map=GD.BytesToVar(saved.GetMeta("map").AsByteArray()).AsGodotDictionary();
         map["baked_signature"]=saved.GetMeta("signature");map[CaveCompiledFields.BundleId]=41L;
         var mouth=map["entrances"].AsGodotArray().Select(value=>value.AsGodotDictionary())

@@ -19,7 +19,7 @@ internal static class CaveLifetimeChecks
         using var sources=new TerrainBenchmarkResources();
         var terrain=sources.Retain(GD.Load<Resource>("res://config/world/terrain_settings.tres"));
         var caves=sources.Retain(GD.Load<Resource>("res://config/caves/cave_settings.tres"));
-        var counts=new A();var rows=new A();int measured=0;
+        var counts=new A();var rows=new A();int measured=0,primaryAdmitted=0;
         for(int cycle=0;cycle<16;cycle++)
         {
             Exercise(cycle);
@@ -31,7 +31,7 @@ internal static class CaveLifetimeChecks
             GD.Print($"CAVE_LIFETIME cycle={cycle} objects={objects} managed={GC.GetTotalMemory(false)}");
         }
         require(measured>8,"Lifetime fixture generated insufficient active geological regions");
-        return new D{["cycles"]=16,["active_regions"]=measured,["native_object_counts_after_collection"]=counts,
+        return new D{["cycles"]=16,["active_regions"]=measured,["primary_regions_admitted"]=primaryAdmitted,["native_object_counts_after_collection"]=counts,
             ["cases"]=rows,["managed_bytes_after_collection"]=GC.GetTotalMemory(false),
             ["working_set_bytes"]=Process.GetCurrentProcess().WorkingSet64,
             ["scope"]="One-process production worker disposal/recreation and active-field survival across forced collections. Source resources retained for fixture lifetime; no worker history retained. Collection timings are excluded from performance claims."};
@@ -42,7 +42,23 @@ internal static class CaveLifetimeChecks
             using var work=new CaveWorkload();
             require(work.configure(terrain,caves,seed,0),"Lifetime worker configuration rejected");
             var map=work.BuildLocalMap(region);var data=map["regions"].AsGodotArray()[0].AsGodotDictionary();
-            var record=new D{["cycle"]=cycle,["seed"]=seed,["region"]=region,["valid"]=data["valid"]};rows.Add(record);
+            bool primary=data["valid"].AsBool();if(primary)primaryAdmitted++;
+            var attempts=new A{new D{["region"]=region,["valid"]=data["valid"],["reason"]=data["reason"]}};
+            // A lifetime check requires active objects to collect and retain.
+            // The previous arbitrary world coordinates now include intentionally
+            // rejected ocean regions. Preserve the original cohort's admission
+            // evidence and exercise a bounded, fixed set of neighboring land
+            // candidates, keeping the original >8 active-lifetime requirement.
+            var start=region;
+            for(int i=0;i<8&&!data["valid"].AsBool();i++)
+            {
+                region=start+new Vector2I(i%3-1,i/3-1);
+                if(region==start)continue;
+                map=work.BuildLocalMap(region);data=map["regions"].AsGodotArray()[0].AsGodotDictionary();
+                attempts.Add(new D{["region"]=region,["valid"]=data["valid"],["reason"]=data["reason"]});
+            }
+            var record=new D{["cycle"]=cycle,["seed"]=seed,["region"]=region,["valid"]=data["valid"],
+                ["primary_admitted"]=primary,["attempts"]=attempts};rows.Add(record);
             if(!data["valid"].AsBool())return;
             measured++;require(work.use_bundle(map),"Lifetime worker could not compile its generated region");
             var field=(PortalCaveField)work.field;field.include_surface_air=false;

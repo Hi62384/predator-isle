@@ -175,7 +175,8 @@ foreach (string mode in modes)
     // The full material comparison also needs extra time on software Vulkan.
     // All memory limits and individual semantic assertions remain unchanged.
     int deadlineSeconds=explicitScene?sceneMode.Deadline:mode=="network" ? 360 :
-        mode=="gpu-materials" && (testRenderer is "forward_plus" or "mobile") ? 300 : 180;
+        mode=="gpu-materials" && (testRenderer is "forward_plus" or "mobile") ? 300 :
+        mode=="gpu-sampler" && (testRenderer is "forward_plus" or "mobile") ? 240 : 180;
     DateTime started = DateTime.UtcNow; long peak = 0; string failure = "";
     using var process = Process.Start(start) ?? throw new IOException("Could not start owned Godot check.");
     Task<string> stdout = process.StandardOutput.ReadToEndAsync(), stderr = process.StandardError.ReadToEndAsync();

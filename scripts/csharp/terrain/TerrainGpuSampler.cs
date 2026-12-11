@@ -35,6 +35,9 @@ public partial class TerrainGpuSampler : Node
     public int MaximumReadbacksPerFrame { get; set; } = 1;
     public int MaximumQueuedRequests { get; set; } = 16;
     public double RequestTimeoutSeconds { get; set; } = 30;
+    // Runtime retains its 30s default. Explicit software-Vulkan validation
+    // can opt into a longer bounded cold-driver compilation allowance.
+    internal const double MaximumRequestTimeoutSeconds=180;
     public bool Available => Volatile.Read(ref available)!=0&&Volatile.Read(ref disabledByValidation)==0;
     internal bool AcceptingNumericalWork=>Available&&FrameGate is not {AllowSubmission:false};
     private const int AutomaticRawBatch=8192;
@@ -65,11 +68,15 @@ public partial class TerrainGpuSampler : Node
         public readonly CancellationToken Cancellation;
         public readonly CancellationTokenSource Lifetime;
         public CancellationTokenRegistration Registration;
+        public readonly double TimeoutSeconds;
+        public readonly ulong Started=Time.GetTicksUsec();
+        public string Stage="queued";
         public Request(GrasslandGpuParameters parameters,Vector2[] positions,GrasslandGpuHydrology hydrology,Vector4[] coordinates,CancellationToken cancellation,double timeoutSeconds)
         {
             Parameters=parameters;Positions=positions;Hydrology=hydrology;Coordinates=coordinates;
             Lifetime=CancellationTokenSource.CreateLinkedTokenSource(cancellation);
-            Lifetime.CancelAfter(TimeSpan.FromSeconds(Math.Clamp(timeoutSeconds,1,120)));
+            TimeoutSeconds=Math.Clamp(timeoutSeconds,1,MaximumRequestTimeoutSeconds);
+            Lifetime.CancelAfter(TimeSpan.FromSeconds(TimeoutSeconds));
             Cancellation=Lifetime.Token;
             // Register the linked lifetime token, not just the caller token:
             // CancelAfter must unblock a worker even if the renderer never draws.
@@ -309,8 +316,13 @@ public partial class TerrainGpuSampler : Node
         // The deadline also fires while the rendering thread is blocked in
         // driver compilation. Record the cause on the waiting side, without
         // waiting for another rendered frame or mislabeling caller cancellation.
-        if(values is null&&request.Cancellation.IsCancellationRequested&&!caller.IsCancellationRequested)
-            LastFailure=$"GPU numerical request timed out ({request.Positions.Length} raw samples; {Math.Clamp(RequestTimeoutSeconds,1,120):F0}s deadline).";
+        if(values is null&&request.Cancellation.IsCancellationRequested)
+        {
+            string reason=caller.IsCancellationRequested?"cancelled by caller":"timed out";
+            LastFailure=$"GPU numerical request {reason} ({request.Positions.Length} raw samples; "+
+                $"{request.TimeoutSeconds:F0}s deadline; stage={Volatile.Read(ref request.Stage)}; "+
+                $"elapsed={(Time.GetTicksUsec()-request.Started)/1000.0:F1}ms).";
+        }
         return values;
     }
 
@@ -370,6 +382,7 @@ public partial class TerrainGpuSampler : Node
                 Readbacks++;ReadbackBytes+=bytes.LongLength;GeneratedRawSamples+=flight.SampleCount;
                 int count=flight.SampleCount,columns=flight.Columns,rows=flight.Rows;bool sampleMajor=flight.SampleMajor;
                 var maps=flight.SampleIndices;
+                foreach(var request in flight.Requests)Volatile.Write(ref request.Stage,"readback decoding");
                 flight.DecodeTask=Task.Run(()=>DecodeFlight(bytes,count,columns,rows,sampleMajor,maps));
             }
             catch(Exception error)
@@ -395,7 +408,12 @@ public partial class TerrainGpuSampler : Node
                 if(!pending.TryDequeue(out next))continue;
                 Interlocked.Decrement(ref queued);points+=next.Positions.Length;batch.Add(next);
             }
-            try{Dispatch(batch.ToArray());}
+            try
+            {
+                foreach(var item in batch)Volatile.Write(ref item.Stage,"shader dispatch");
+                Dispatch(batch.ToArray());
+                foreach(var item in batch)Volatile.Write(ref item.Stage,"waiting for draw/readback");
+            }
             catch(Exception error)
             {
                 if(PreferVertexBake)PreferVertexBake=false;

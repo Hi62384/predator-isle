@@ -76,7 +76,9 @@ internal sealed class TerrainStoppedGeneratedReferencesChecks : IDisposable
             if (value.AsGodotObject() is Resource material) Borrow("actual LOD material", material);
         foreach (var material in terrain._feature_materials) Borrow("actual feature material", material);
         foreach (var material in terrain._extension_materials) Borrow("actual extension material", material);
-        KeepDictionary("ring staging", (D)Read("ringNext")!);
+        KeepNodeMap("ring staging", (D)Read("ringNext")!,require);
+        KeepNodeMap("active terrain owners",terrain._active_chunks,require);
+        KeepNodeMap("detached terrain staging",terrain._staged,require);
         KeepDictionary("ocean pending columns", (D)Read("oceanCavePending")!);
         foreach (DictionaryEntry entry in (IDictionary)Read("previousEntranceSupports")!)
             if (entry.Value is ValueTuple<D, D> support)
@@ -92,6 +94,35 @@ internal sealed class TerrainStoppedGeneratedReferencesChecks : IDisposable
                 Borrow("actual terrain shape", shape);
             break;
         }
+    }
+
+    // Scene-owned Nodes, unlike the borrowed Resource controls below,
+    // must die when the world is freed. Godot serializes dead object
+    // Variants differently from live instance IDs, so byte equality across
+    // Node destruction is not a dictionary mutation proof. Check exact
+    // membership and each original node's actual lifetime instead.
+    private void KeepNodeMap(string name,D dictionary,Action<bool,string> require)
+    {
+        nativeOwner!.Add(dictionary);
+        var entries=dictionary.Select(pair=>(Key:pair.Key.AsVector3I(),
+            Node:pair.Value.AsGodotObject() as Node)).ToArray();
+        require(entries.All(entry=>GodotObject.IsInstanceValid(entry.Node)),
+            "The live "+name+" contains a missing or freed owner");
+        observed.Add(name+" entries="+entries.Length);
+        borrowed.Add((name,()=>
+        {
+            if(dictionary.Count!=entries.Length)return false;
+            foreach(var entry in entries)
+            {
+                if(GodotObject.IsInstanceValid(entry.Node)||!dictionary.TryGetValue(entry.Key,out var value))return false;
+                using(value)
+                {
+                    if(value.VariantType==Variant.Type.Nil)continue;
+                    if(value.VariantType!=Variant.Type.Object||GodotObject.IsInstanceValid(value.AsGodotObject()))return false;
+                }
+            }
+            return true;
+        }));
     }
 
     private void KeepDictionary(string name, D dictionary)
@@ -155,7 +186,8 @@ internal sealed class TerrainStoppedGeneratedReferencesChecks : IDisposable
             !(bool)Read("oceanCavePendingReady")! && !(bool)Read("oceanCaveNeedsRefresh")!,
             "Stopped terrain retains ocean atlas columns, samples, slots or pending work");
         require(((IDictionary)Read("previousEntranceSupports")!).Count == 0 &&
-            ((D)Read("ringNext")!).Count == 0, "Stopped terrain retains borrowed entrance/staging holders");
+            ((D)Read("ringNext")!).Count == 0&&host!._active_chunks.Count==0&&host._staged.Count==0,
+            "Stopped terrain retains borrowed entrance/staging holders");
         require(Read("_water") is null && Read("previewSeams") is null && Read("ringDebugMap") is null,
             "Stopped terrain retains generated scene-node aliases");
         foreach (var item in borrowed) require(item.Preserved(), "Terminal terrain release modified or disposed borrowed " + item.Name);
