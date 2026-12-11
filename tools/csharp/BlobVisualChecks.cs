@@ -213,13 +213,13 @@ public partial class BlobVisualChecks : Node
         }
         // Reproduce the actual reported specimens using the default generator,
         // not a forced showcase profile. Each is a cold direct pipeline build.
-        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int mixedFaces=0,modularFaces=0,modularHoles=0;
+        var representedTissues=new HashSet<int>();var faceStyles=new HashSet<int>();int mixedFaces=0,modularFaces=0,modularHoles=0,grafts=0;
         for(long seed=22;seed<=32;seed++)
         {
             using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");
             var body=specimen["body"].AsGodotDictionary();
             foreach(var uv in body["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);
-            foreach(var value in specimen["appendages"].AsGodotArray()){var e=value.AsGodotDictionary();foreach(var uv in e["mesh"].AsGodotDictionary()["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);if(e["feature"].AsGodotDictionary().TryGetValue("module_kind",out var k)){if(k.AsString()=="face")modularFaces++;else if(k.AsString()=="cavity")modularHoles++;}}
+            foreach(var value in specimen["appendages"].AsGodotArray()){var e=value.AsGodotDictionary();foreach(var uv in e["mesh"].AsGodotDictionary()["uvs"].AsVector2Array())representedTissues.Add((int)uv.X);if(e["feature"].AsGodotDictionary().TryGetValue("module_kind",out var k)){if(k.AsString()=="face")modularFaces++;else if(k.AsString()=="cavity")modularHoles++;else if(k.AsString()=="graft")grafts++;}}
             int faces=specimen["features"].AsGodotArray().Count(v=>v.AsGodotDictionary()["feature_type"].AsString()=="embedded_face");
             if(faces>=2)mixedFaces++;
             foreach(var value in specimen["features"].AsGodotArray()){var feature=value.AsGodotDictionary();if(feature["feature_type"].AsString()=="embedded_face")faceStyles.Add(feature["face_style"].AsInt32());}
@@ -227,6 +227,7 @@ public partial class BlobVisualChecks : Node
         Require(mixedFaces>=4,"Default specimens still rarely mix embedded faces");
         Require(faceStyles.Contains(4)&&faceStyles.Contains(5),"Default seeds did not generate both nonhuman mouth variants");
         Require(modularFaces>=8&&modularHoles>=2,"Default seeds lost the dedicated anatomical modules");
+        Require(grafts>=5,"Default seeds lack surface-fitted layered tissue grafts");
         Require(representedTissues.Count>=7,"Default specimens lack regional tissue diversity");
         foreach(long seed in new long[]{7,17,39,58,97,137}){using var defaults=new D();using var specimen=Generate(seed,0,defaults,"auto");}
         CheckCache();

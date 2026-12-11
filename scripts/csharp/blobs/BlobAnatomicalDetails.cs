@@ -21,6 +21,7 @@ internal sealed partial class BlobAnatomicalGrowth
             var host=value.AsGodotDictionary();if(!Is(S(host,"feature_type"),"embedded_face","porous_mantle")||rng.Randf()>=Math.Max(N(weights,"tendril"),.25))continue;int count=N(controls,"fibers")>.001?(int)L(2,8,N(controls,"fibers")*N(weights,"tendril")):0;
             for(int j=0;j<count;j++){var r=V(host,"radii");var frame=host.TryGetValue("inverse_basis",out var localBasis)?localBasis.AsBasis().Transposed():Frame(V(host,"direction"));var start=V(host,"center")+frame*(S(host,"tissue")=="face"?Vec((j%2==0?-1:1)*r.X*(.78+.06*(j/2)), -r.Y*.58,r.Z*.30):Vec(((double)j/Math.Max(count-1,1)-.5)*r.X*1.7,0,r.Z*.75));var end=start+Vec(R(-.2,.2),-size*R(.5,1.2),.25);end.Y=Math.Max(end.Y,(float)(-V(dna,"core_radii").Y*.95));Path(S(host,"tissue")=="face"?"facial_drape":"root_curtain",host["id"].AsInt32(),new A{start,start.Lerp(end,.5f)+Vector3.Forward*.12f,end},size*R(.018,.035),"root","drag",6);}
         }
+        GrowSurfaceGrafts();
         if(N(weights,"membrane")>.25&&!B(dna,"soft_roller"))
         {
             var normal=new Vector3(.25f,.9f,.2f).Normalized();var frame=Frame(normal);var basis=g._surface(normal)*.96f;var supports=new A();foreach(double side in new[]{-1.0,1.0}){var root=basis+frame.X*(float)size*.17f*(float)side;var tip=root+normal*(float)size*.72f+frame.X*(float)size*.12f*(float)side;int support=Path("membrane_support",0,new A{root,root.Lerp(tip,.5f)+frame.Y*(float)size*.08f,tip},size*.045,"cartilage","coupled",6);supports.Add(support);}int id=Feature("supported_membrane",supports[0].AsInt32(),6,basis,Vector3.One*(float)size*.4f,"membrane");F(id)["sheet"]=true;F(id)["points"]=new A{F(supports[0].AsInt32())["points"].AsGodotArray()[0],F(supports[1].AsInt32())["points"].AsGodotArray()[0]};F(id)["support_ids"]=supports;
@@ -104,6 +105,28 @@ internal sealed partial class BlobAnatomicalGrowth
         if(perforate)for(int i=0;i<count;i++){double angle=i*2.399963+parent*.37,spread=Math.Sqrt((i+.5)/count)*.84,u=Math.Cos(angle)*spread,v=Math.Sin(angle)*spread,z=Math.Sqrt(Math.Max(.05,1-u*u-v*v));var direction=(frame*Vec(u*.4,v*.4,1)).Normalized();var p=center+frame*Vec(u*r.X,v*r.Y,z*r.Z);double radius=Math.Min(r.X,r.Y)*R(.15,.26);if(g.features.Any(v=>{var face=v.AsGodotDictionary();return S(face,"feature_type")=="embedded_face"&&g._distance(p,face)<radius*1.25;}))continue;int id=Feature("lattice_opening",parent,5,p,Vec(radius,radius*R(.7,1.25),r.Z*.65),"cavity",true);F(id)["direction"]=direction;g._orient(id,direction);}
         for(int i=0;i<7;i++){double a=i*Math.Tau/7,b=(i+1)*Math.Tau/7;var start=center+frame*(Vec(Math.Cos(a)*.8,Math.Sin(a)*.7,.4)*r);var end=center+frame*(Vec(Math.Cos(b)*.8,Math.Sin(b)*.7,.4)*r);var mid=center+frame*(Vec(Math.Cos((a+b)*.5)*.82,Math.Sin((a+b)*.5)*.75,.7)*r);int id=Path("lattice_bridge",parent,new A{start,mid,end},Math.Min(r.X,r.Y)*.1,"sponge","coupled",5);F(id)["fused_path"]=true;}
     }
+    private void GrowSurfaceGrafts()
+    {
+        if(B(dna,"soft_roller")||N(controls,"combinations")<.15||N(controls,"detail")<.15||S(dna,"profile")=="smooth_mimic")return;
+        using var random=new RandomNumberGenerator{Seed=unchecked((ulong)dna["seed"].AsInt64()*32452843UL+1907UL)};
+        double Q(double a,double b)=>random.RandfRange((float)a,(float)b);
+        int count=0;var hosts=g.features.Duplicate();
+        foreach(var raw in hosts)
+        {
+            var host=raw.AsGodotDictionary();string kind=S(host,"feature_type");
+            if(!Is(kind,"primary_mass","inflated_sac","hanging_lobe","limb_socket","porous_mantle")||random.Randf()>.58f)continue;
+            var r=V(host,"radii");if(r.Length()<size*.20)continue;
+            var normal=V(host,"direction").Normalized();if(kind=="primary_mass")normal=V(host,"center").Normalized();
+            if(normal.LengthSquared()<.1f)normal=Normal(.2,.6);
+            int id=Feature("tissue_graft",host["id"].AsInt32(),6,V(host,"center"),r*Vec(Q(.55,.84),Q(.70,1.05),Q(.75,1.05)),count%3==0?"root":"leg");
+            var graft=F(id);graft["direction"]=normal;graft["surface_graft"]=true;graft["graft_style"]=random.RandiRange(0,2);g._orient(id,normal);
+            // A point marker excludes the graft from global extraction, just
+            // like an appendage. It is built against the actual host mesh later.
+            graft["points"]=new A{V(graft,"center"),V(graft,"center")+normal*(float)(size*.10)};
+            graft["radii_profile"]=new A{r.X*.18,r.X*.12};
+            if(++count>=6)break;
+        }
+    }
     internal void PrepareIntegrated()
     {
         foreach(var value in g.features)
@@ -117,9 +140,37 @@ internal sealed partial class BlobAnatomicalGrowth
             f["fused_path"]=true;var bounds=new Aabb(points[0].AsVector3(),Vector3.Zero);foreach(var p in points)bounds=bounds.Expand(p.AsVector3());f["bounds"]=bounds.Grow((float)(radii.Max(v=>v.AsDouble())*1.5));
         }
     }
-    private void Stalk()
+    private void Stalk(int ordinal)
     {
-        var normal=Normal(.6,1.5);var start=g._surface(normal)*.96f;double length=size*R(.38,1.25);var end=start+new Vector3(normal.X*.6f,1,normal.Z*.6f)*(float)length;var middle=start.Lerp(end,.55f)+Vec(R(-.3,.3),.15,.15)*(float)length;double radius=size*R(.055,.095);int id=Path("sensory_stalk",0,new A{start,middle,end},radius,"root","coupled",3);F(id)["radii_profile"]=new A{radius*1.4,radius,radius*.85};Feature("stalk_socket",0,3,start,Vector3.One*(float)radius*2.2f,"flesh");int bulb=Path("sensory_bulb",id,new A{end,end+Vector3.Up*(float)radius*3.5f},radius*3.3,"sponge","coupled",3);F(bulb)["bulb"]=true;F(bulb)["bulb_radii"]=Vec(radius*3.3,radius*3.8,radius*3);F(bulb)["flexibility"]=0.0;
+        var normal=Normal(.15,1.15);var start=g._surface(normal)*.93f;
+        double length=size*R(.42,1.17);
+        var side=Frame(normal).X;
+        var end=start+normal*(float)(length*.83)+side*(float)(length*R(-.42,.42))+Vector3.Up*(float)(length*R(-.12,.18));
+        var middle=start.Lerp(end,.53f)+side*(float)(length*R(-.23,.23))+Vector3.Up*(float)(length*.18);
+        double radius=size*R(.055,.105);
+        int id=Path("sensory_stalk",0,new A{start,middle,end},radius,"root","drag",3);
+        // Biological forms instead of repeated spherical antenna terminals:
+        // thick tapering horn, fork, flattened frond, occasional swollen pod.
+        int variety=(int)((unchecked((ulong)dna["seed"].AsInt64())+3UL*(ulong)ordinal)%4);
+        F(id)["sensory_form"]=variety;
+        F(id)["radii_profile"]=new A{radius*1.55,radius*(variety==2?1.08:.66),radius*(variety==3?.64:.19)};
+        Feature("stalk_socket",0,3,start,Vec(radius*2.4,radius*1.65,radius*2.1),"flesh");
+        if(variety==3)
+        {
+            var axis=(end-middle).Normalized();int bulb=Path("sensory_bulb",id,new A{end,end+axis*(float)radius*2.4f},radius*1.7,"sponge","coupled",3);
+            F(bulb)["bulb"]=true;F(bulb)["bulb_radii"]=Vec(radius*1.45,radius*2.15,radius*1.20);F(bulb)["flexibility"]=0.0;
+        }
+        else if(variety==1||variety==2)
+        {
+            for(int j=0;j<(variety==1?2:3);j++)
+            {
+                float u=(j-1)*.45f;var root=middle.Lerp(end,.58f+j*.12f);
+                var direction=(normal+side*u+Vector3.Down*.31f).Normalized();
+                var tip=root+direction*(float)(length*(.29+.09*j));var bend=root.Lerp(tip,.47f)+side*(float)(length*.13*(j%2==0?1:-1));
+                int branch=Path("vine_branch",id,new A{root,bend,tip},radius*(variety==2?.41:.48),"root","drag",3);
+                F(branch)["ribbon"]=variety==2;F(branch)["radii_profile"]=new A{radius*.43,radius*.28,radius*.055};
+            }
+        }
     }
     private void Branches(D host)
     {

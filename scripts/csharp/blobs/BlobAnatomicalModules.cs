@@ -34,11 +34,12 @@ public partial class BlobOrganismPipeline
             if(Cancelled())return;var host=raw.AsGodotDictionary();string kind=S(host,"feature_type");
             bool face=kind=="embedded_face"&&B(host,"face_relief");
             bool hole=Is(kind,"recess","lattice_opening")&&holes<12;
-            if(!face&&!hole)continue;
+            bool graft=B(host,"surface_graft");
+            if(!face&&!hole&&!graft)continue;
             var radii=V(host,"radii");if(radii.X<.025f||radii.Y<.025f||radii.Z<.025f)continue;
             var frame=host.TryGetValue("inverse_basis",out var basis)?basis.AsBasis().Transposed():Frame(V(host,"direction"));
             var projection=new BlobModuleProjection(source,V(host,"center"),radii,frame);
-            D? mesh=face?FaceModule(host,projection,quality,materials):HoleModule(host,projection,quality,materials);
+            D? mesh=face?FaceModule(host,projection,quality,materials):graft?TissueGraft(host,projection,quality,materials):HoleModule(host,projection,quality,materials);
             if(mesh is null)
             {
                 host["module_omission"]="No valid visible seating pocket or closed local geometry";
@@ -48,7 +49,7 @@ public partial class BlobOrganismPipeline
                 }
                 continue;
             }
-            host["module_kind"]=face?"face":"cavity";
+            host["module_kind"]=face?"face":graft?"graft":"cavity";
             output.Add(new D{["feature"]=host,["mesh"]=mesh});
             if(hole)holes++;
         }
@@ -184,23 +185,29 @@ public partial class BlobOrganismPipeline
             if(radial>.93f&&seat.Triangle<0)missing++;
             float angle=MathF.Atan2(q.Y,q.X);
             // Uneven skin overlap rather than a perfectly oval mask border.
-            float onset=.48f+.06f*MathF.Sin(3*angle+hostId*.71f)+.035f*MathF.Sin(7*angle-hostId*.23f);
+            float onset=.36f+.09f*MathF.Sin(3*angle+hostId*.71f)+.055f*MathF.Sin(7*angle-hostId*.23f);
             float collar=Smooth01(onset,.975f,radial);
             float baseZ=MathF.Sqrt(Math.Max(.006f,1-q.LengthSquared()));
             float relief=shape.Relief(new Vector3(q.X,q.Y,baseZ));
-            float sculpt=baseZ+relief*.88f;
-            float raised=Math.Max(sculpt,seat.Z+.21f);
-            float z=Mix(raised,seat.Z-.035f,collar);
+            // Local anatomical elevation instead of an entire raised ellipsoid mask.
+            // The face can extend above the shell only at the anatomical core,
+            // and converges into it with a zero-slope irregular outer collar.
+            float landmark=shape.LandmarkWeight(new Vector3(q.X,q.Y,baseZ));
+            float crest=Math.Max(0,relief)*.93f;
+            float structural=.065f+.14f*landmark+crest;
+            float broad=Math.Max(0,baseZ-seat.Z)*.26f;
+            float raised=seat.Z+structural+broad;
+            float z=Mix(raised,seat.Z-.042f,collar);
             for(int k=0;k<apertures.Count;k++)
             {
                 float d=apertures[k].Coordinates(q).Length();
                 float influence=rimOwner[i]==k?1:1-Smooth01(.95f,1.65f,d);
-                float rimHeight=floors[k]+(apertures[k].EyeSide==0?.21f:.17f);
+                float rimHeight=floors[k]+(apertures[k].EyeSide==0?(shape.IsMaw?.32f:.24f):.20f);
                 z+=Math.Max(0,rimHeight-z)*influence*(1-Smooth01(.84f,.98f,radial));
             }
             // Preserve the host pigment even through the inner face; avoid
             // a conspicuous material change where the two meshes meet.
-            var color=faceColor.Lerp(seat.Color,.44f);
+            var color=faceColor.Lerp(seat.Color,.70f);
             Put(new Vector3(q.X,q.Y,z),4,color,collar,seat);
         }
         if(missing>n/2)return null;
@@ -216,7 +223,7 @@ public partial class BlobOrganismPipeline
         {
             var opening=apertures[boundary.Aperture];int[] ring=boundary.Loop;
             float rim=ring.Average(i=>local[i].Z);
-            float depth=opening.EyeSide==0?.38f:.23f;
+            float depth=opening.EyeSide==0?(shape.IsMaw?.55f:.37f):.25f;
             var floorSeat=Sample(opening.Center);
             float floor=Math.Max(floors[boundary.Aperture],rim-depth);
             // Nonplanar but coherent rims: interpolate from the actual cutout
@@ -284,6 +291,64 @@ public partial class BlobOrganismPipeline
             f["module_seated"]=true;f["root_color"]=TissueColor(eye?"eye":"mouth");f["root_tissue"]=eye?11:12;
             f["surface_attachment"]=new D{["point"]=point,["normal"]=orientation.Z,["burial"]=r.Z*.35f,["module"]=host["id"]};
         }
+    }
+    /// <summary>Closed surface-following strips: large folded muscles,
+    /// torn skin bands and tendinous sheaths. The visible front follows real
+    /// body triangles; tapered edges converge below the body with matching
+    /// tissue normals. Unlike an SDF noise bump, direction and cross-section
+    /// are explicit and independent of the global mesh resolution.</summary>
+    private D? TissueGraft(D host,BlobModuleProjection projection,int quality,bool materials)
+    {
+        int rows=quality==0?18:quality==1?25:32,columns=quality==0?10:14;
+        int id=host["id"].AsInt32(),style=host["graft_style"].AsInt32();
+        var mesh=new MeshBuffer();var front=new List<Vector3>();var edge=new List<int>();
+        var color=TissueColor(S(host,"tissue"));float low=float.PositiveInfinity;
+        for(int row=0;row<=rows;row++)
+        {
+            float t=(float)row/rows;float y=Mix(-.94f,.94f,t);
+            float arch=MathF.Sin(MathF.PI*t);float width=(.16f+.66f*MathF.Pow(Math.Max(0,arch),.58f))*(style==2?.72f:1);
+            float center=.18f*MathF.Sin(t*5.6f+id*.73f)+.13f*MathF.Sin(t*9.4f+id*.3f);
+            for(int col=0;col<=columns;col++)
+            {
+                float u=(float)col/columns*2-1;var q=new Vector2(center+u*width,y+.035f*MathF.Sin(u*4+id)*arch);
+                if(!projection.Sample(q,out var seat)||seat.Normal.Dot(projection.Frame.Z)<.05f||seat.Z>2.2f)return null;
+                float collar=1-(1-Smooth01(.48f,1,Math.Abs(u)))*Smooth01(0,.20f,t)*(1-Smooth01(.80f,1,t));
+                float fiber=.5f+.5f*MathF.Sin(u*(style==0?11:17)+MathF.Sin(t*5+id)*1.65f);
+                float wave=MathF.Sin(t*(style==1?24:13)+u*2+id);
+                float ridge=(style==0?.20f:style==1?.15f:.13f)*MathF.Pow(fiber,2)*(.75f+wave*.24f);
+                float profile=(.065f+ridge)*arch;
+                float z=seat.Z+Mix(profile,-.045f,collar);
+                var local=new Vector3(q.X,q.Y,z);
+                front.Add(local);low=Math.Min(low,z);
+                AppendVertex(mesh,projection.World(local),seat.Normal,host,1,materials);
+                mesh.Colors[^1]=materials?color.Lerp(seat.Color,.27f+collar*.73f):new Color(.36f,.32f,.26f);
+                mesh.Uvs2[^1]=new Vector2(seat.Tissue,collar);mesh.Mechanics[^1]=collar;
+            }
+        }
+        int stride=columns+1;
+        for(int i=0;i<rows;i++)for(int j=0;j<columns;j++)
+        {int a=i*stride+j,b=a+1,c=a+stride,d=c+1;mesh.Tri(a,c,b,b,c,d);}
+        for(int j=0;j<columns;j++)edge.Add(j);
+        for(int i=0;i<rows;i++)edge.Add(i*stride+columns);
+        for(int j=columns;j>0;j--)edge.Add(rows*stride+j);
+        for(int i=rows;i>0;i--)edge.Add(i*stride);
+        // Follow the shell on the buried back, not a flat triangle fan that
+        // could extend outside concave tissue. Duplicate the full lattice.
+        int offset=mesh.Vertices.Count;
+        for(int i=0;i<front.Count;i++)
+        {
+            var p=front[i];var q=new Vector2(p.X,p.Y);if(!projection.Sample(q,out var seat))return null;
+            p.Z=seat.Z-.12f;
+            AppendVertex(mesh,projection.World(p),-seat.Normal,host,1,materials);
+            mesh.Colors[^1]=materials?seat.Color:new Color(.36f,.32f,.26f);
+            mesh.Uvs2[^1]=new Vector2(seat.Tissue,1);mesh.Mechanics[^1]=0;
+        }
+        for(int i=0;i<rows;i++)for(int j=0;j<columns;j++)
+        {int a=offset+i*stride+j,b=a+1,c=a+stride,d=c+1;mesh.Tri(a,b,c,b,d,c);}
+        for(int i=0;i<edge.Count;i++){int a=edge[i],b=edge[(i+1)%edge.Count];mesh.Tri(a,b,a+offset,b,b+offset,a+offset);}
+        var result=CompleteModule(mesh,projection);
+        if(result is not null)host["module_triangles"]=result["indices"].AsInt32Array().Length/3;
+        return result;
     }
     private D? HoleModule(D host,BlobModuleProjection projection,int quality,bool materials)
     {

@@ -71,7 +71,7 @@ internal sealed class BlobVisualField
                 var outside=(Box.Position-p).Max(p-Box.End).Max(Vector3.Zero);
                 return outside.LengthSquared()>threshold*threshold;
             }
-            float radius=Torus?Radii.X+Radii.Y+threshold:Maximum*(1+threshold/Minimum+Amplitude*1.5f/Minimum+(Face.HasValue?.46f:0));
+            float radius=Torus?Radii.X+Radii.Y+threshold:Maximum*(1+threshold/Minimum+Amplitude*1.5f/Minimum+(Face.HasValue?.50f:0));
             return p.DistanceSquaredTo(Center)>radius*radius;
         }
         internal float Distance(Vector3 p)

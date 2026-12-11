@@ -45,7 +45,7 @@ internal sealed partial class BlobAnatomicalGrowth
     }
     internal void Primary()
     {
-        for(int i=0,n=Count("sac",9);i<n;i++){var normal=Normal(0,.9);var site=g._surface(normal);double radius=size*R(.3,.58);var shape=Vec(radius*R(.7,1.2),radius*R(.7,1.8),radius*R(.65,1));int id=Feature("inflated_sac",0,3,site+normal*(float)radius*.08f,shape,"sac");F(id)["direction"]=normal;F(id)["exposure"]=R(.4,.95);g._orient(id,normal);}
+        for(int i=0,n=Count("sac",9);i<n;i++){var normal=Normal(0,.9);var site=g._surface(normal);double radius=size*R(.25,.51);var shape=Vec(radius*R(.7,1.35),radius*R(.82,2.1),radius*R(.57,.95));int id=Feature("inflated_sac",0,3,site+normal*(float)radius*.08f,shape,"sac");F(id)["direction"]=normal;F(id)["exposure"]=R(.4,.95);g._orient(id,normal);}
         for(int i=0,n=Count("nodule",10);i<n;i++){var normal=Normal(-.3,.8);var site=g._surface(normal);double radius=size*R(.12,.3);int id=Feature("growth_nodule",0,3,site-normal*(float)radius*.5f,Vec(radius,radius*R(.7,1.5),radius),rng.Randf()<.6?"sac":"cartilage");F(id)["direction"]=normal;}
         for(int i=0,n=Count("lattice",4);i<n;i++){var normal=Normal(.2,1.5);var site=g._surface(normal);double radius=size*R(.45,.75);int id=Feature("porous_mantle",0,3,site-normal*(float)radius*.62f,Vec(radius,radius*.8,radius*.75),"sponge");F(id)["direction"]=normal;g._orient(id,normal);}
         for(int i=0,n=Count("cavity",3);i<n;i++){var normal=Normal(-.05,.9);var site=g._surface(normal);double radius=size*R(.2,.42);int id=Feature("recess",0,3,site-normal*(float)radius*.1f,Vec(radius*R(.65,1.5),radius*R(.6,1.3),radius*.75),"cavity",true);F(id)["direction"]=normal;g._orient(id,normal);}
@@ -81,7 +81,7 @@ internal sealed partial class BlobAnatomicalGrowth
                 var offset=side*spread*.43f+normal*(float)(radius*.20);var root=end+offset;int finger=Path("gripping_digit",limb,new A{root,root.Lerp(tip,.5f)+Vector3.Up*(float)radius*.15f,tip},radius*R(.24,.36),"leg","active",3);F(finger)["terminal_offset"]=offset;
             }
         }
-        for(int i=0,n=soft?0:Count("stalk",5);i<n;i++)Stalk();
+        for(int i=0,n=soft?0:Math.Min(Count("stalk",4),4);i<n;i++)Stalk(i);
         for(int i=0,n=soft?0:Count("tendril",7);i<n;i++){var normal=Normal(-.3,.8);var start=g._surface(normal)*.94f;double radius=size*R(.06,.18);var end=start+normal*(float)size*(float)R(.5,1.1)+Vector3.Down*(float)size*(float)R(.5,1.1);end.Y=Math.Max(end.Y,(float)(-V(dna,"core_radii").Y*.9));var middle=start.Lerp(end,.55f)+Vector3.Up*(float)size*.35f;int id=Path("major_vine",0,new A{start,middle,end,end+new Vector3(-normal.Z,.2f,normal.X)*(float)size*.25f},radius,"root","drag",3);Feature("vine_socket",0,3,start,Vector3.One*(float)radius*1.8f,"root");F(id)["ribbon"]=rng.Randf()<.18;}
         GrowAccessoryAnatomy(soft);
         // Reserve a visible facial plane after growing body sacs, mantles and sockets.
@@ -98,14 +98,14 @@ internal sealed partial class BlobAnatomicalGrowth
         {
             int style=rng.RandiRange(0,3);
             bool mimic=Is(S(dna,"profile"),"mimic","smooth_mimic");
-            if(!mimic){ulong variant=unchecked((ulong)dna["seed"].AsInt64()*11400714819323198485UL+(ulong)i*7046029254386353131UL);int selection=(int)((variant>>27)%6);if(selection>=3)style=selection==3?4:selection==4?5:style;}
+            if(!mimic){ulong variant=unchecked((ulong)dna["seed"].AsInt64()*11400714819323198485UL+(ulong)i*7046029254386353131UL);int selection=(int)((variant>>27)%8);if(selection>=3||i==0&&Is(S(dna,"profile"),"hollow","porous","sensory"))style=(selection%2==0?4:5);}
             double angle=faceAzimuth+Math.Tau*i/Math.Max(faces,1)+R(-.19,.19);
             var normal=Vec(Math.Cos(angle),R(-.30,.60),Math.Sin(angle)).Normalized();var site=g._surface(normal);
-            double radius=size*R(.35,.66);double width=style==1?R(.98,1.17):style==2?R(.65,.83):style==4?R(1.04,1.27):style==5?R(.83,1.08):R(.81,1.02);
+            double radius=size*R(i==0?.40:.26,i==0?.69:.57);double width=style==1?R(.98,1.17):style==2?R(.65,.83):style==4?R(1.04,1.27):style==5?R(.83,1.08):R(.81,1.02);
             double height=style==1?R(.90,1.16):style==2?R(1.32,1.65):style==4?R(.98,1.25):style==5?R(1.18,1.48):R(1.14,1.40);
-            double burial=R(.025,.12);if(!mimic)burial+=i==0?.08:.17+.05*(i%3);
+            double burial=R(.025,.12);if(!mimic)burial+=i==0?.13:.26+.06*(i%3);
             int id=Feature("embedded_face",0,3,site-normal*(float)(radius*burial),Vec(radius*width,radius*height,radius*R(.69,.91)),"face");
-            var face=F(id);face["direction"]=normal;face["exposure"]=R(.65,.95);face["face_style"]=style;face["face_index"]=i;face["face_roll"]=R(-.55,.55);g._orient(id,normal);
+            var face=F(id);face["direction"]=normal;face["exposure"]=R(.65,.95);face["face_style"]=style;face["face_index"]=i;face["face_roll"]=R(mimic?-.32:-.92,mimic?.32:.92);g._orient(id,normal);
         }
     }
     private void GrowPalm(int limb,Vector3 end,Vector3 tangent,Vector3 outward,double radius)

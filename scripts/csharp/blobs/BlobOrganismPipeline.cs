@@ -51,10 +51,10 @@ public partial class BlobOrganismPipeline : RefCounted
         BuildLocalModules(mesh,appendages,lastPass>=7);
         if(Cancelled())return new D{["cancelled"]=true};
         using var surface=new BlobSurfaceAttachments();surface.configure(mesh,Size);var attachmentReport=surface.finalize(features,Size);if(attachmentReport["failures"].AsGodotArray().Count>0)return new D{["error"]="Attachment validation failed",["attachment_report"]=attachmentReport};
-        foreach(var value in features){var f=value.AsGodotDictionary();if(f.ContainsKey("points")&&!f.ContainsKey("root_color")){var seat=surface.nearest(f["points"].AsGodotArray()[0].AsVector3());if(seat.Count>0){f["root_color"]=seat["color"];f["root_tissue"]=seat["tissue"];}}}
+        foreach(var value in features){var f=value.AsGodotDictionary();if(f.ContainsKey("points")&&!B(f,"surface_graft")&&!f.ContainsKey("root_color")){var seat=surface.nearest(f["points"].AsGodotArray()[0].AsVector3());if(seat.Count>0){f["root_color"]=seat["color"];f["root_tissue"]=seat["tissue"];}}}
         foreach(var value in features)
         {
-            var f=value.AsGodotDictionary();if(!f.ContainsKey("points")||B(f,"fused_path")||B(f,"omitted"))continue;if(Cancelled())return new D{["cancelled"]=true};var points=f["points"].AsGodotArray();int parent=f["parent"].AsInt32();
+            var f=value.AsGodotDictionary();if(!f.ContainsKey("points")||B(f,"fused_path")||B(f,"omitted")||B(f,"surface_graft"))continue;if(Cancelled())return new D{["cancelled"]=true};var points=f["points"].AsGodotArray();int parent=f["parent"].AsInt32();
             if(f.ContainsKey("parent_along")&&features[parent].AsGodotDictionary().TryGetValue("binding_curve",out var pc)){var parentCurve=pc.AsVector3Array();double t=Bindings.closest_parameter(points[0].AsVector3(),parentCurve);var root=Frames.point(parentCurve,t);var delta=root-points[0].AsVector3();for(int i=0;i<points.Count;i++)points[i]=points[i].AsVector3()+delta;f["center"]=root;f["parent_along"]=t;}
             D detail;
             if(B(f,"surface_organ"))detail=SurfaceOrgan(f,lastPass>=7);else if(B(f,"bulb"))detail=Bulb(f,lastPass>=7);else if(B(f,"sheet"))detail=Sheet(f,lastPass>=7);else

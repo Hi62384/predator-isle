@@ -82,7 +82,7 @@ public partial class BlobSurfaceAttachments : RefCounted
         int corrected=0;var failures=new Godot.Collections.Array<string>();
         foreach(var item in features)
         {
-            var f=item.AsGodotDictionary();if(!f.ContainsKey("points")||Get(f,"sheet",false).AsBool()||Get(f,"fused_path",false).AsBool())continue;
+            var f=item.AsGodotDictionary();if(!f.ContainsKey("points")||Get(f,"sheet",false).AsBool()||Get(f,"fused_path",false).AsBool()||Get(f,"surface_graft",false).AsBool())continue;
             var parent=features[Math.Max(f["parent"].AsInt32(),0)].AsGodotDictionary();string type=f["feature_type"].AsString();var points=f["points"].AsGodotArray();
             if(Get(f,"surface_organ",false).AsBool())
             {
