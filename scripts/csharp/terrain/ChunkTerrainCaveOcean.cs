@@ -107,6 +107,8 @@ public partial class ChunkTerrain
             SetOceanExclusion(oceanBaseMaterial,height,lookup,size);
         if(oceanRefractedMaterial is not null&&oceanRefractedMaterial!=current)
             SetOceanExclusion(oceanRefractedMaterial,height,lookup,size);
+        if(oceanFarMaterial is not null&&oceanFarMaterial!=current)
+            SetOceanExclusion(oceanFarMaterial,height,lookup,size);
     }
 
     internal bool PrepareCaveOceanMask(D requested)=>PrepareCaveOceanMask(requested,true);

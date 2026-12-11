@@ -17,7 +17,7 @@ internal sealed class TerrainStoppedGeneratedReferencesChecks : IDisposable
         "_terrain_material", "_swamp_water_material", "_cliff_array", "_settings_snapshot",
         "flightMask", "flightTexture", "middleMask", "middleTexture", "seamMaterial",
         "oceanLand", "oceanLandTexture", "oceanLookup", "oceanLookupTexture",
-        "oceanBaseMaterial", "oceanRefractedMaterial"
+        "oceanBaseMaterial", "oceanRefractedMaterial", "oceanFarMaterial"
     };
     private static readonly string[] dictionaryNames = {
         "_lod_materials", "_cliff_uniform_cache", "_ground_uniform_cache",

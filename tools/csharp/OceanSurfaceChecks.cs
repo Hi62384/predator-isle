@@ -102,6 +102,10 @@ internal static class OceanSurfaceChecks
             !ChunkTerrain.UseOceanRefraction(30,false)&&!ChunkTerrain.UseOceanRefraction(82,true)&&
             !ChunkTerrain.UseOceanRefraction(-4,true),
             "Ocean refraction altitude hysteresis admitted distant/underground rendering.");
+        require(ChunkTerrain.UseOpaqueFarOcean(21850,false)&&ChunkTerrain.UseOpaqueFarOcean(3900,true)&&
+            !ChunkTerrain.UseOpaqueFarOcean(3900,false)&&!ChunkTerrain.UseOpaqueFarOcean(3599,true)&&
+            !ChunkTerrain.UseOpaqueFarOcean(300,false)&&!ChunkTerrain.UseOpaqueFarOcean(float.NaN,true),
+            "Opaque aerial ocean did not respect the coastal depth fade and altitude hysteresis.");
         var coastDetail=ChunkTerrain.BindOceanDetail(coast);
         var openDetail=ChunkTerrain.BindOceanDetail(open);
         require(coastDetail is not null&&openDetail==coastDetail,
@@ -140,6 +144,17 @@ internal static class OceanSurfaceChecks
         }
         require(cheapPlane.SubdivideWidth==0&&cheapPlane.SubdivideDepth==0,
             "Cheap ocean mode still allocates the dense grid.");
+        require(ChunkTerrain.ConfigureOceanGrid(cheapPlane,true)&&
+            cheapPlane.SubdivideWidth==ChunkTerrain.OceanGridIntervals-1&&
+            cheapPlane.SubdivideDepth==ChunkTerrain.OceanGridIntervals-1&&
+            !ChunkTerrain.ConfigureOceanGrid(cheapPlane,true),
+            "Returning to the shore did not restore the dense wave grid exactly once.");
+        require(ChunkTerrain.ConfigureOceanGrid(cheapPlane,false)&&
+            !ChunkTerrain.ConfigureOceanGrid(cheapPlane,false),
+            "Aerial grid transition rebuilt an unchanged mesh or retained subdivisions.");
+        using(var flatArrays=cheapPlane.GetMeshArrays())
+            require(flatArrays[(int)Mesh.ArrayType.Index].AsInt32Array().Length==6,
+                "Aerial water must contain exactly two triangles.");
         plane.Size=Vector2.One*512;
         foreach(var material in new[]{coast,open})
         {

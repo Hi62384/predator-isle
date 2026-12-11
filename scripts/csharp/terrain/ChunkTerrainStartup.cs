@@ -174,23 +174,44 @@ public partial class ChunkTerrain
     [Export] public bool ocean_refraction { get; set; } = true;
     [Export] public bool ocean_breaking_waves { get; set; } = true;
     [Export] public bool ocean_spray { get; set; } = true;
-    private ShaderMaterial? oceanBaseMaterial,oceanRefractedMaterial;
+    private ShaderMaterial? oceanBaseMaterial,oceanRefractedMaterial,oceanFarMaterial;
 
     // Hysteresis prevents reassigning the material at the altitude boundary.
     // Screen-color reads/copies do not exist in the far/headless shader.
     internal static bool UseOceanRefraction(float altitude,bool alreadyActive)
         => float.IsFinite(altitude)&&altitude>=-.5f&&altitude<=(alreadyActive?36f:24f);
 
+    // At 3600m camera altitude even the nearest sea fragment is beyond
+    // the coastal shader's depth/opacity fade, and geometric waves have
+    // long since faded to zero. Use the same opaque open-water shading
+    // on a single quad instead of requesting a depth copy and submitting
+    // 32768 flat triangles on every distant aerial frame.
+    internal static bool UseOpaqueFarOcean(float altitude,bool alreadyActive)
+        =>float.IsFinite(altitude)&&altitude>=(alreadyActive?3600f:4200f);
+
+    internal static bool ConfigureOceanGrid(PlaneMesh plane,bool geometry)
+    {
+        int divisions=geometry?OceanGridIntervals-1:0;
+        if(plane.SubdivideWidth==divisions&&plane.SubdivideDepth==divisions)return false;
+        plane.SubdivideWidth=divisions;plane.SubdivideDepth=divisions;
+        return true;
+    }
+
     private void SelectOceanMaterial(PlaneMesh plane,Vector3 eye)
     {
-        if(oceanBaseMaterial is null||oceanRefractedMaterial is null)return;
-        bool active=plane.Material==oceanRefractedMaterial;
-        var selected=ocean_refraction&&ocean_shore_detail&&
-            UseOceanRefraction(eye.Y-(float)water_level,active)?oceanRefractedMaterial:oceanBaseMaterial;
-        if(plane.Material==selected)return;
+        if(oceanBaseMaterial is null)return;
+        float altitude=eye.Y-(float)water_level;
+        bool farActive=oceanFarMaterial is not null&&plane.Material==oceanFarMaterial;
+        bool far=oceanFarMaterial is not null&&UseOpaqueFarOcean(altitude,farActive);
+        var selected=far?oceanFarMaterial!:
+            ocean_refraction&&ocean_shore_detail&&oceanRefractedMaterial is not null&&
+            UseOceanRefraction(altitude,plane.Material==oceanRefractedMaterial)?
+                oceanRefractedMaterial:oceanBaseMaterial;
+        bool gridChanged=ConfigureOceanGrid(plane,ocean_wave_geometry&&DisplayServer.GetName()!="headless"&&!far);
+        if(plane.Material==selected&&!gridChanged)return;
         selected.SetShaderParameter("ocean_span",plane.SubdivideWidth>0?plane.Size.X:0f);
         // Before exchanging variants, bind the latest complete mask (or
-        // clear it). Both materials normally share the current atlas.
+        // clear it). All ocean materials share the current atlas.
         SetOceanExclusion(selected,oceanLandTexture,oceanLookupTexture,
             oceanPublishedCells.Count>0&&oceanLookupTexture is not null?oceanLookupTexture.GetWidth():0);
         plane.Material=selected;
@@ -249,6 +270,12 @@ public partial class ChunkTerrain
         ApplyOceanAppearance(material,_settings_snapshot,ocean_use_legacy_palette);
         BindOceanDetail(material);
         oceanBaseMaterial=material;
+        if(ocean_shore_detail&&DisplayServer.GetName()!="headless")
+        {
+            oceanFarMaterial=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/ocean.gdshader")};
+            ApplyOceanAppearance(oceanFarMaterial,_settings_snapshot,ocean_use_legacy_palette);
+            BindOceanDetail(oceanFarMaterial);
+        }
         if(ocean_shore_detail&&ocean_refraction&&DisplayServer.GetName()!="headless")
         {
             oceanRefractedMaterial=new ShaderMaterial{Shader=GD.Load<Shader>("res://shaders/coastal_ocean_refracted.gdshader")};
