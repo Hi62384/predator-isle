@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 using A=Godot.Collections.Array;
 using D=Godot.Collections.Dictionary;
 
@@ -75,17 +76,36 @@ internal sealed partial class BlobAnatomicalGrowth
     }
     internal void Primary()
     {
-        for(int i=0,n=Count("sac",9);i<n;i++){var normal=Normal(0,.9);var site=g._surface(normal);double radius=size*R(.25,.51);var shape=Vec(radius*R(.7,1.35),radius*R(.82,2.1),radius*R(.57,.95));int id=Feature("inflated_sac",0,3,site+normal*(float)radius*.08f,shape,"sac");F(id)["direction"]=normal;F(id)["exposure"]=R(.4,.95);g._orient(id,normal);}
-        for(int i=0,n=Count("nodule",10);i<n;i++){var normal=Normal(-.3,.8);var site=g._surface(normal);double radius=size*R(.12,.3);int id=Feature("growth_nodule",0,3,site-normal*(float)radius*.5f,Vec(radius,radius*R(.7,1.5),radius),rng.Randf()<.6?"sac":"cartilage");F(id)["direction"]=normal;}
+        var territories=new BlobRegionalComposition(dna);
+        int sacs=Math.Min(9,Count("sac",9));
+        if(territories.Active&&N(controls,"sacs")>.35&&N(weights,"sac")>.19)sacs=Math.Max(sacs,2);
+        // Plan against the pre-sac shell, so a cluster grows sideways into
+        // its neighbours rather than piling spheres endlessly onto spheres.
+        var sacSites=new List<(Vector3 Normal,Vector3 Center,Vector3 Radii,double Exposure)>();
+        for(int i=0;i<sacs;i++)
+        {
+            var normal=territories.Direction(Normal(0,.9),0,i,sacs);var site=g._surface(normal);
+            double radius=size*R(.25,.51);if(territories.Active&&i>0)radius*=i%3==0?.63:.82;
+            var shape=Vec(radius*R(.7,1.35),radius*R(.82,2.1),radius*R(.57,.95));
+            var center=site-normal*(float)radius*(territories.Active?.11f:-.08f);
+            sacSites.Add((normal,center,shape,R(.4,.95)));
+            if(!territories.Active){int id=Feature("inflated_sac",0,3,center,shape,"sac");F(id)["direction"]=normal;F(id)["exposure"]=sacSites[^1].Exposure;g._orient(id,normal);}
+        }
+        if(territories.Active)foreach(var site in sacSites)
+        {
+            int id=Feature("inflated_sac",0,3,site.Center,site.Radii,"sac");
+            F(id)["direction"]=site.Normal;F(id)["exposure"]=site.Exposure;F(id)["regional_island"]=1;g._orient(id,site.Normal);
+        }
+        for(int i=0,n=Count("nodule",10);i<n;i++){var normal=territories.Direction(Normal(-.3,.8),0,i,n);var site=g._surface(normal);double radius=size*R(.12,.3);int id=Feature("growth_nodule",0,3,site-normal*(float)radius*.5f,Vec(radius,radius*R(.7,1.5),radius),rng.Randf()<.6?"sac":"cartilage");F(id)["direction"]=normal;}
         int mantles=Math.Min(4,Count("lattice",4));
         if(!B(dna,"explicit_roll")&&N(controls,"lattice")>.35&&N(controls,"combinations")>.2&&Is(S(dna,"profile"),"clustered","hollow","porous","rooted"))mantles=Math.Max(1,mantles);
         for(int i=0;i<mantles;i++)
         {
-            var normal=Normal(.12,1.15);var site=g._surface(normal);double radius=size*R(.48,.79);
+            var normal=territories.Direction(Normal(.12,1.15),1,i,mantles);var site=g._surface(normal);double radius=size*R(.48,.79);
             int id=Feature("porous_mantle",0,3,site-normal*(float)radius*.30f,Vec(radius,radius*R(.88,1.17),radius*.78),"sponge");
-            F(id)["direction"]=normal;g._orient(id,normal);
+            F(id)["direction"]=normal;if(territories.Active)F(id)["regional_island"]=2;g._orient(id,normal);
         }
-        for(int i=0,n=Count("cavity",3);i<n;i++){var normal=Normal(-.05,.9);var site=g._surface(normal);double radius=size*R(.2,.42);int id=Feature("recess",0,3,site-normal*(float)radius*.1f,Vec(radius*R(.65,1.5),radius*R(.6,1.3),radius*.75),"cavity",true);F(id)["direction"]=normal;g._orient(id,normal);}
+        for(int i=0,n=Count("cavity",3);i<n;i++){var normal=territories.Direction(Normal(-.05,.9),1,i,n);var site=g._surface(normal);double radius=size*R(.2,.42);int id=Feature("recess",0,3,site-normal*(float)radius*.1f,Vec(radius*R(.65,1.5),radius*R(.6,1.3),radius*.75),"cavity",true);F(id)["direction"]=normal;g._orient(id,normal);}
         bool soft=S(dna,"locomotion")=="roll"&&Is(S(dna,"profile"),"swollen","porous","clustered","hollow")&&Is(S(dna,"body_plan"),"compact","multilobe","cluster")&&(B(dna,"explicit_roll")||unchecked((ulong)dna["seed"].AsInt64())%5==0);dna["soft_roller"]=soft;int limbs=soft?0:Count("limb",6);
         // A morphology may have mismatched limbs even when it moves by contraction.
         // Preserve explicit zero controls and the compact rolling safety case.

@@ -89,6 +89,17 @@ public partial class BlobVisualChecks : Node
             for(int i=0;i<180;i++){var p=new Vector3(MathF.Sin(i*2.1f)*4,MathF.Cos(i*.71f)*2,MathF.Sin(i*.41f)*3);var fast=field.Owners(p);var slow=field.Owners(p,false);Require(fast.Owner.Id==slow.Owner.Id&&fast.Other.Id==slow.Other.Id&&fast.Nearest==slow.Nearest&&fast.Second==slow.Second,"Accelerated attribute search changed exact owner selection");}
         }
         Require(signatures.Count==6,"Skin styles share the same geometry");
+        using(var regionalPipeline=new BlobOrganismPipeline())
+        {
+            regionalPipeline.dna=blueprint.plan(17,"contractile",new D());
+            regionalPipeline._feature("core",-1,1,Vector3.Zero,Vector3.One,"flesh");
+            regionalPipeline._feature("inflated_sac",0,3,Vector3.Right*2,Vector3.One*.5f,"sac");
+            regionalPipeline._feature("porous_mantle",0,3,Vector3.Left*2,Vector3.One*.5f,"sponge");
+            regionalPipeline._feature("boil_nodule",0,5,Vector3.Up*2,Vector3.One*.4f,"sac");
+            var regions=new BlobRegionalSurface(regionalPipeline.dna,regionalPipeline.features);
+            var sac=regions.Sample(Vector3.Right*2);var pores=regions.Sample(Vector3.Left*2);var boils=regions.Sample(Vector3.Up*2);var empty=regions.Sample(Vector3.Back*4);
+            Require(sac.X>.8f&&sac.Z<.1f&&pores.Z>.8f&&pores.Y<.1f&&boils.Y>.8f&&boils.Z<.1f&&empty.Y==0&&empty.Z==0,"Anatomical regions are not separated or paint holes/boils on unrelated tissue");
+        }
         Require(BlobDeformationBindings.RootBlendWeight(0,.2f)==0&&BlobDeformationBindings.RootBlendWeight(.2f,.2f)==1&&Math.Abs(BlobDeformationBindings.RootBlendWeight(.1f,.2f)-.5f)<.0001f,"Chain collar no longer anchors smoothly to the body");
         var distorted=new BlobFaceShape(new Vector4(.38f,.26f,.32f,.46f),new Vector4(.22f,-.44f,1,1),1,new Vector2(.25f,-.38f),1);
         Require(!distorted.HasEye(1)&&distorted.HasEye(-1),"Incomplete face DNA was not respected");

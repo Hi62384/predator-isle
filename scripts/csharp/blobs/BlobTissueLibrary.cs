@@ -9,7 +9,7 @@ namespace PredatorIsle.Blobs;
 /// textures, copyrighted assets, or screen-space differentiation of noise.</summary>
 internal static class BlobTissueLibrary
 {
-    internal const int Resolution=256,Layers=8;
+    internal const int Resolution=256,Families=8,Layers=16;
     private static Texture2DArray? texture;
     private static int leases;
     private static byte[][]? pixels;
@@ -117,40 +117,40 @@ internal static class BlobTissueLibrary
         var output=new byte[Layers][];
         for(int layer=0;layer<Layers;layer++)
         {
-            int n=Resolution,seed=73+layer*97;
-            var heights=new float[n*n];var shades=new float[n*n];var masks=new float[n*n];var vascular=layer==2?VesselNetwork(n,seed):Array.Empty<float>();
+            int n=Resolution,seed=73+layer*97,family=layer%Families,variant=layer/Families;
+            var heights=new float[n*n];var shades=new float[n*n];var masks=new float[n*n];var vascular=family==2?VesselNetwork(n,seed):Array.Empty<float>();
             for(int y=0;y<n;y++)for(int x=0;x<n;x++)
             {
                 float u=(x+.5f)/n,v=(y+.5f)/n;
                 float broad=Noise(u,v,5,5,seed),medium=Noise(u,v,13,11,seed+3),fine=Noise(u,v,43,47,seed+6);
                 float dx=(medium-.5f)*.035f,dy=(broad-.5f)*.045f;
                 float h=0,shade=.5f,mask=0;
-                if(layer==0) // folded leathery skin
+                if(family==0) // folded leathery skin
                 {
-                    var cells=Cells(u+dx*1.8f,v+dy*1.8f,12,17,seed);
+                    var cells=Cells(u+dx*2.4f,v+dy*2.0f,variant==0?9:14,variant==0?15:10,seed);
                     float region=S(.26f,.70f,Noise(u,v,5,7,seed+31));
                     float creases=(1-S(.02f,.16f,cells.Edge))*(.20f+.65f*region);
-                    float fold=MathF.Pow(.5f+.5f*MathF.Sin(MathF.Tau*(v*8+medium*.88f+u*2)),3);
-                    h=.46f*broad+.20f*medium+.065f*fine-.12f*creases+.23f*fold*region;
+                    float fold=MathF.Pow(.5f+.5f*MathF.Sin(MathF.Tau*(v*(variant==0?7:11)+medium*1.28f+u*2)),3);
+                    h=.39f*broad+.17f*medium+.06f*fine-.19f*creases+.32f*fold*region;
                     shade=.39f+broad*.36f+medium*.16f-creases*.16f;mask=creases;
                 }
-                else if(layer==1) // longitudinal bundled muscles and tendons
+                else if(family==1) // longitudinal bundled muscles and tendons
                 {
-                    float cord=MathF.Pow(.5f+.5f*MathF.Sin(MathF.Tau*(u*14+(Noise(u,v,5,3,seed)-.5f)*1.1f)),2.6f);
+                    float cord=MathF.Pow(.5f+.5f*MathF.Sin(MathF.Tau*(u*(variant==0?12:19)+(Noise(u,v,5,3,seed)-.5f)*1.5f)),2.6f);
                     float fibers=.5f+.5f*MathF.Sin(MathF.Tau*(u*49+medium*.38f));
                     float cross=.5f+.5f*MathF.Sin(MathF.Tau*(v*7+u*2+medium*.4f));
                     h=.34f*cord+.07f*fibers+.12f*cross+.25f*broad+.03f*fine;
                     shade=.34f+cord*.31f+broad*.22f;mask=cord;
                 }
-                else if(layer==2) // thin sac membrane and vessels
+                else if(family==2) // thin sac membrane and vessels
                 {
                     float veins=vascular[y*n+x];
-                    h=.30f*broad+.12f*medium+.075f*veins+.018f*fine;
+                    h=.23f*broad+.065f*medium+.040f*veins+.008f*fine;
                     shade=.45f+broad*.32f-veins*.28f;mask=veins;
                 }
-                else if(layer==3) // raised pustule islands with collars
+                else if(family==3) // raised pustule islands with collars
                 {
-                    var cells=Cells(u+dx,v+dy,13,15,seed);
+                    var cells=Cells(u+dx*1.4f,v+dy*1.4f,variant==0?10:17,variant==0?13:14,seed);
                     float radius=.19f+.17f*cells.Type;
                     float dome=1-S(radius*.22f,radius,cells.Near);
                     float collar=S(radius*.78f,radius,cells.Near)*(1-S(radius,radius*1.65f,cells.Near));
@@ -158,16 +158,16 @@ internal static class BlobTissueLibrary
                     h=.22f*broad+.13f*medium+.47f*dome*cluster-.07f*collar;
                     shade=.43f+.25f*broad+.27f*dome-.22f*collar;mask=dome*cluster;
                 }
-                else if(layer==4) // pitted tissue; holes below geometry scale
+                else if(family==4) // pitted tissue; holes below geometry scale
                 {
-                    var cells=Cells(u+dx,v+dy,15,17,seed);
-                    float radius=.16f+.19f*cells.Type;
+                    var cells=Cells(u+dx*1.8f,v+dy*1.4f,variant==0?9:17,variant==0?11:19,seed);
+                    float radius=.17f+.24f*cells.Type;
                     float pit=1-S(radius*.64f,radius,cells.Near);
                     float rim=S(radius*.76f,radius,cells.Near)*(1-S(radius,radius*1.55f,cells.Near));
                     h=.26f*broad+.10f*medium-.35f*pit+.15f*rim+.025f*fine;
-                    shade=.42f+.26f*broad-.44f*pit+.15f*rim;mask=pit;
+                    shade=.43f+.26f*broad-.53f*pit+.14f*rim;mask=pit;
                 }
-                else if(layer==5) // directional cartilage ridges, scar tissue
+                else if(family==5) // directional cartilage ridges, scar tissue
                 {
                     float ribs=MathF.Pow(.5f+.5f*MathF.Sin(MathF.Tau*(v*11+medium*.76f+u*2)),3);
                     var cells=Cells(u+dx,v+dy,12,18,seed);
@@ -175,7 +175,7 @@ internal static class BlobTissueLibrary
                     h=.32f*broad+.25f*ribs-.12f*creases+.045f*fine;
                     shade=.37f+.30f*ribs+.18f*broad-.15f*creases;mask=ribs;
                 }
-                else if(layer==6) // wet interior tissue: broad mucosal folds, no outer-skin pores
+                else if(family==6) // wet interior tissue: broad mucosal folds, no outer-skin pores
                 {
                     float folds=MathF.Pow(.5f+.5f*MathF.Sin(MathF.Tau*(v*6+medium*.55f+.14f*MathF.Sin(MathF.Tau*u*3))),3);
                     float channels=Noise(u,v,8,12,seed+17);

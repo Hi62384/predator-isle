@@ -15,6 +15,7 @@ public partial class BlobOrganism : CharacterBody3D
     public BlobSurfaceCirculation solver{get;set;}=new();
     public double playback_rate{get;set;}=1;
     public bool debug_features{get;set;}
+    public bool debug_regions{get;set;}
     public bool debug_strain{get;set;}
     public bool rest_pose_enabled{get;set;}
     public Transform3D initial_transform{get;set;}=Transform3D.Identity;
@@ -125,7 +126,8 @@ public partial class BlobOrganism : CharacterBody3D
     private ShaderMaterial MakeMaterial(bool membrane)
     {
         var mat=new ShaderMaterial{Shader=GD.Load<Shader>(membrane?"res://shaders/blob_membrane.gdshader":"res://shaders/blob_organism.gdshader")};var stages=anatomy["stages"].AsGodotArray();mat.SetShaderParameter("tissue_enabled",stages[^1].AsGodotDictionary()["pass"].AsInt32()==7);var controls=Dna["controls"].AsGodotDictionary();
-        if(membrane)mat.SetShaderParameter("translucency",controls["translucency"]);else{mat.SetShaderParameter("roughness_scale",controls["roughness"]);mat.SetShaderParameter("vein_visibility",controls["veins"]);mat.SetShaderParameter("microdetail",controls["microdetail"]);if(Dna.TryGetValue("surface_style",out var style))mat.SetShaderParameter("surface_style",style);if(Dna.TryGetValue("surface_phase",out var phase))mat.SetShaderParameter("surface_phase",phase);if(Dna.TryGetValue("surface_scale",out var scale))mat.SetShaderParameter("surface_scale",scale);}if(tissueTexture is not null){mat.SetShaderParameter("tissue_patterns",tissueTexture);mat.SetShaderParameter("tissue_maps_ready",true);}
+        mat.SetShaderParameter("translucency",controls["translucency"]);mat.SetShaderParameter("tissue_variant_seed",(float)(Dna["seed"].AsInt64()%8191));
+        if(!membrane){mat.SetShaderParameter("roughness_scale",controls["roughness"]);mat.SetShaderParameter("vein_visibility",controls["veins"]);mat.SetShaderParameter("microdetail",controls["microdetail"]);if(Dna.TryGetValue("surface_style",out var style))mat.SetShaderParameter("surface_style",style);if(Dna.TryGetValue("surface_phase",out var phase))mat.SetShaderParameter("surface_phase",phase);if(Dna.TryGetValue("surface_scale",out var scale))mat.SetShaderParameter("surface_scale",scale);}if(tissueTexture is not null){mat.SetShaderParameter("tissue_patterns",tissueTexture);mat.SetShaderParameter("tissue_maps_ready",true);}
         mat.SetShaderParameter("tissue_unit",Math.Max(.12,Dna["size"].AsDouble()));mat.SetShaderParameter("follow_through",controls["follow_through"]);mat.SetShaderParameter("wobble",controls["wobble"]);materials.Add(mat);return mat;
     }
     internal static bool IsNearDetail(D feature)
@@ -213,7 +215,7 @@ public partial class BlobOrganism : CharacterBody3D
     }
     public void UpdateUniforms()
     {
-        var p=body.Position;p.Y=(float)(rest_pose_enabled?rest_height:solver.height);body.Position=p;var uniforms=solver.uniforms();uniforms.Merge(contacts.uniforms(),true);foreach(var material in materials){foreach(var pair in uniforms)material.SetShaderParameter(pair.Key.AsStringName(),pair.Value);material.SetShaderParameter("debug_circulation",debug_circulation);material.SetShaderParameter("debug_features",debug_features);material.SetShaderParameter("debug_strain",debug_strain);material.SetShaderParameter("rest_pose",rest_pose_enabled);if(material.Shader?.ResourcePath.EndsWith("/blob_organism.gdshader",StringComparison.Ordinal)==true){material.SetShaderParameter("biology_time",solver.phase);material.SetShaderParameter("biology_idle",solver.idle_enabled);}}
+        var p=body.Position;p.Y=(float)(rest_pose_enabled?rest_height:solver.height);body.Position=p;var uniforms=solver.uniforms();uniforms.Merge(contacts.uniforms(),true);foreach(var material in materials){foreach(var pair in uniforms)material.SetShaderParameter(pair.Key.AsStringName(),pair.Value);material.SetShaderParameter("debug_circulation",debug_circulation);material.SetShaderParameter("debug_features",debug_features);material.SetShaderParameter("debug_regions",debug_regions);material.SetShaderParameter("debug_strain",debug_strain);material.SetShaderParameter("rest_pose",rest_pose_enabled);if(material.Shader?.ResourcePath.EndsWith("/blob_organism.gdshader",StringComparison.Ordinal)==true){material.SetShaderParameter("biology_time",solver.phase);material.SetShaderParameter("biology_idle",solver.idle_enabled);}}
     }
     public void _update_uniforms()=>UpdateUniforms();
     public Vector3 attachment_position(int featureId)

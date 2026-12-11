@@ -6,8 +6,9 @@ using D=Godot.Collections.Dictionary;
 
 namespace PredatorIsle.Blobs;
 
-/// <summary>Continuous rest-space anatomical fields shared by every body and
-/// appendage vertex, including seams. No material-ID interpolation artifacts.</summary>
+/// <summary>Rest-space vascular, pustule, porous and connective zones.
+/// Compact influences are tied to actual anatomy; dominant regions are
+/// mutually suppressed so the skin does not become a uniform mixture.</summary>
 internal sealed class BlobRegionalSurface
 {
     private readonly record struct Zone(Vector3 Center,Vector3 InverseRadius,Basis Inverse,Vector4 Weight);
@@ -28,39 +29,47 @@ internal sealed class BlobRegionalSurface
             if(f.TryGetValue("omitted",out var omitted)&&omitted.AsBool())continue;
             Vector4 weight=kind switch
             {
-                "inflated_sac" or "satellite_sac"=>new(.95f,.42f,0,0),
-                "growth_nodule" or "hanging_lobe" or "boil_nodule"=>new(.24f,.92f,.12f,.18f),
-                "porous_mantle" or "lattice_opening"=>new(.12f,.18f,1,.18f),
-                "recess" or "cavity_organ"=>new(.30f,0,.95f,.56f),
-                "embedded_face" or "anatomical_face_module"=>new(.55f,.1f,.14f,.78f),
-                "limb_socket" or "muscle_shoulder" or "vine_socket" or "stalk_socket" or "tissue_graft" or "structural_muscle_band"=>new(.48f,0,.1f,1),
-                "vascular_trunk"=>new(1,0,0,.10f),_=>Vector4.Zero
+                "inflated_sac" or "satellite_sac"=>new(1,.18f,0,0),
+                "growth_nodule" or "boil_nodule"=>new(.24f,1,0,.08f),
+                "hanging_lobe"=>new(.12f,.48f,0,.42f),
+                "porous_mantle"=>new(.08f,0,1,.20f),
+                "lattice_opening" or "recess" or "cavity_organ"=>new(.12f,0,1,.72f),
+                "embedded_face"=>new(.18f,0,.05f,.65f),
+                "limb_socket" or "muscle_shoulder" or "vine_socket" or "stalk_socket" or "tissue_graft" or "structural_muscle_band"=>new(.36f,0,0,1),
+                "vascular_trunk" or "vascular_branch"=>new(1,0,0,.1f),
+                "hanging_tissue" or "slime_cord" or "tissue_bridge"=>new(.30f,0,0,.95f),
+                _=>Vector4.Zero
             };
             if(weight==Vector4.Zero)continue;
-            var r=f["radii"].AsVector3()*1.65f+Vector3.One*size*.085f;
+            var r=f["radii"].AsVector3();
+            // At an actual opening preserve the broad rim field, while
+            // thin decorative tendrils affect only their insertion.
+            float factor=kind=="porous_mantle"?1.52f:kind is "lattice_opening" or "recess"?1.32f:1.24f;
+            r=r*factor+Vector3.One*size*(kind is "slime_cord" or "tissue_bridge"?.032f:.065f);
             var center=f["center"].AsVector3();
             if(f.TryGetValue("surface_attachment",out var seat))center=seat.AsGodotDictionary()["point"].AsVector3();
             var inverse=f.TryGetValue("inverse_basis",out var basis)?basis.AsBasis():Basis.Identity;
-            zones.Add(new Zone(center,new Vector3(1/Math.Max(r.X,.035f),1/Math.Max(r.Y,.035f),1/Math.Max(r.Z,.035f)),inverse,weight));
+            zones.Add(new Zone(center,new Vector3(1/Math.Max(r.X,.025f),1/Math.Max(r.Y,.025f),1/Math.Max(r.Z,.025f)),inverse,weight));
         }
     }
     private static float S(float a,float b,float x){float t=Math.Clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
     internal Vector4 Sample(Vector3 p)
     {
         var q=p/size+phase;
-        float slow=MathF.Sin(q.X*3.1f+MathF.Sin(q.Z*2.3f))*MathF.Cos(q.Y*2.9f+q.Z);
-        float cross=MathF.Sin(q.Z*3.7f+q.Y*1.6f)*MathF.Cos(q.X*2.5f);
-        var result=new Vector4(S(.05f,.8f,slow)*.52f,S(.15f,.86f,cross)*.65f,S(.38f,.88f,-slow)*.48f,0);
+        // Restrained patchy background capillaries. Holes and pustules
+        // are never painted uniformly on an otherwise smooth creature.
+        float patches=MathF.Sin(q.X*2.7f+MathF.Sin(q.Z*1.8f))*MathF.Cos(q.Y*2.3f+q.Z);
+        var result=new Vector4(S(.28f,.85f,patches)*.18f,0,0,0);
         foreach(var zone in zones)
         {
             float t=((zone.Inverse*(p-zone.Center))*zone.InverseRadius).LengthSquared();
-            if(t>=1.55f)continue;
-            float influence=1-S(.12f,1.55f,t);
-            var w=zone.Weight*influence;
+            if(t>=1.45f)continue;
+            var w=zone.Weight*(1-S(.38f,1.45f,t));
             result=new Vector4(Math.Max(result.X,w.X),Math.Max(result.Y,w.Y),Math.Max(result.Z,w.Z),Math.Max(result.W,w.W));
         }
-        return new Vector4(Math.Clamp(result.X*veins,0,1),Math.Clamp(result.Y*boils*detail,0,1),
-            Math.Clamp(result.Z*holes*detail,0,1),Math.Clamp(result.W,0,1));
+        float porous=Math.Clamp(result.Z*holes*detail,0,1);
+        float pustule=Math.Clamp(result.Y*boils*detail,0,1)*(1-porous*.94f);
+        return new Vector4(Math.Clamp(result.X*veins,0,1),pustule,porous,Math.Clamp(result.W,0,1));
     }
     internal void Paint(D mesh,bool enabled)
     {
