@@ -1,0 +1,22 @@
+{
+  "release": "0.81.0",
+  "base_source_library_version": 86,
+  "base_source_sha256": "d4363bd96cc11bb7f36e17f9f3afa406ab190a2b3262269795c77a4283a8ea5e",
+  "runtime_changed": [
+    "CharacterCreatorRebuild/scripts/grooming/groom_builder.gd",
+    "CharacterCreatorRebuild/scripts/studio.gd"
+  ],
+  "script_compile": {
+    "passed": 153,
+    "failed": 0
+  },
+  "hair_ui_legacy_retained_groom_gates": 31,
+  "clothing_panel_gates": 222,
+  "drawing_image_control_gates": 61,
+  "import_exit": 0,
+  "windows_export_exit": 0,
+  "actual_embedded_pack_headless_startup_exit": 0,
+  "native_windows_v081_execution": "not_run",
+  "visual_realtime_acceptance": false,
+  "exe_sha256": "5f21ec07fff04c7629981981382d2c805e113dd023763b55003b46fb17d3f124"
+}
